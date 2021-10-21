@@ -1,0 +1,68 @@
+// colors
+$BlackTextColor: #3C4146;
+$GrayTextColor : #657786;
+$DarkLineColor : #D0D6E0;
+$LightLineColor : #E6ECF0;
+
+$Background: #F0F2F5;
+$LightBackground: #F7F8F9;
+$WhiteBackground: #FFFFFF;
+
+$BrandColor: #0499A8;
+$LightBrandColor: #20CECC;
+
+$FollowBorderColor: #AFE1E1;
+$FollowBackground: #F0FFFF;
+
+// shared variables
+$HeaderHeight: 60px;
+$BorderRadius: 8px;
+$Baseurl: "";
+
+$xs: 0px;
+$sm: 576px;
+$md: 768px;
+$lg: 992px;
+$xl: 1200px;
+
+@mixin smUp {
+  @media (min-width: #{$sm}) {
+    @content;
+  }
+}
+
+@mixin mdUp {
+  @media (min-width: #{$md}) {
+    @content;
+  }
+}
+
+@mixin lgUp {
+  @media (min-width: #{$lg}) {
+    @content;
+  }
+}
+
+@mixin xlUp {
+  @media (min-width: #{$xl}) {
+    @content;
+  }
+}
+
+@mixin sxOnly {
+  @media (max-width: #{$md - 0.2px}) {
+    @content;
+  }
+}
+
+@mixin mdOnly {
+  @media (min-width: #{$md}) and (max-width: #{$lg - 0.2px}) {
+    @content;
+  }
+}
+
+@mixin lgOnly {
+  @media (min-width: #{$lg}) and (max-width: #{$xl - 0.2px}) {
+    @content;
+  }
+}
