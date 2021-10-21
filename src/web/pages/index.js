@@ -4,11 +4,12 @@ import { useDispatch } from 'react-redux'
 import { END } from 'redux-saga'
 import { wrapper } from '../redux/store'
 import Link from 'next/link'
-import styled from 'styled-components';
+import styled, { StyleSheetManager } from 'styled-components';
 import { user } from '../redux/actions'
 import { PrimaryButton } from '../components/common/button'
-import styles from '../styles/Home.module.scss'
+import styles from '../styles/home.module.scss'
 import { device } from '../styles/break-points'
+import GlobalStyle from '../styles/global-style'
 
 const Container = styled.div`
   background: #0671CA;
@@ -42,34 +43,48 @@ const Index = () => {
 
   return (
     <>
-      <div className={styles.cardContainer}>
-        <div className={styles.card}> Hello!
-          <div>login: {is_login ? 'true' : 'false'} </div>
-          {
-            is_login === false && (
-              <>
-                <PrimaryButton onClick={loginHandler}>Login</PrimaryButton>
-              </>
-            )
-          }
-          {
-            is_login && (
-              <>
-                <PrimaryButton onClick={logoutHandler}>Logout</PrimaryButton>
-              </>
-            )
-          }
-          <div>
-            <Link href={`/account/`}>
-              <a>Tài khoản</a>
-            </Link>
+       <GlobalStyle />
+      <StyleSheetManager disableVendorPrefixes>
+       
+
+        <div className={styles.cardContainer}>
+          <div className={styles.card}> Hello!
+            <div>login: {is_login ? 'true' : 'false'} </div>
+            {
+              is_login === false && (
+                <>
+                  <PrimaryButton onClick={loginHandler}>Login</PrimaryButton>
+                </>
+              )
+            }
+            {
+              is_login && (
+                <>
+                  <PrimaryButton onClick={logoutHandler}>Logout</PrimaryButton>
+                </>
+              )
+            }
+            <div>
+              <Link href={`/account/`}>
+                <a>Tài khoản</a>
+              </Link>
+            </div>
+
           </div>
 
+          <Container>
+            <PrimaryButton onClick={loginHandler}>Login</PrimaryButton>
+          </Container>
+          <Container />
+          <Container />
+          <div className="container">
+            <PrimaryButton onClick={loginHandler}>Login</PrimaryButton>
+          </div>
+          <div className={styles["cardContainer--card1"]}>
+            <PrimaryButton onClick={loginHandler}>Login 2</PrimaryButton>
+          </div>
         </div>
-
-        {/* <Container /> */}
-      </div>
-
+      </StyleSheetManager>
     </>
   )
 }

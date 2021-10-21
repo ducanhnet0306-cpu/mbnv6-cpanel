@@ -1,4 +1,5 @@
 import { wrapper } from '../redux/store'
+import '../styles/_common.scss'
 
 function App({ Component, pageProps }) {
   return <Component {...pageProps} />
