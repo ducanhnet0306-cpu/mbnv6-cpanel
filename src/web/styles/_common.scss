@@ -50,7 +50,14 @@ $xl: 1200px;
 }
 
 @mixin sxOnly {
-  @media (max-width: #{$md - 0.2px}) {
+  @media (max-width: #{$sm - 0.2px}) {
+    @content;
+  }
+}
+
+
+@mixin smOnly {
+  @media (min-width: #{$sm}) and (max-width: #{$md - 0.2px}) {
     @content;
   }
 }

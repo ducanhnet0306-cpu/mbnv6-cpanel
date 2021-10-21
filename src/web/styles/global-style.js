@@ -19,13 +19,20 @@ a {
 }
 
 .container {
-  min-height: 100vh;
   padding: 0 0.5rem;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  height: 100vh;
+  background-color: green;
+  padding: 8px 24px;
+  border-radius: 8px;
+  border: 1px;
+  margin-left: 1rem;
+  margin-right: 1rem;
+  box-shadow: 5px 5px 20px rgb(0 0 0 / 10%);
+  padding: 1rem;
+  width: 100%;
 }
 
 .main {
@@ -98,3 +105,4 @@ a {
   margin-left: 0.5rem;
 }
 `
+export default GlobalStyle
