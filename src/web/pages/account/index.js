@@ -4,7 +4,7 @@ import Link from 'next/link'
 import styled from 'styled-components';
 import { user } from '../../redux/actions'
 import { PrimaryButton } from '../../components/common/button'
-import styles from '../../styles/Home.module.scss'
+import styles from '../../styles/home.module.scss'
 import { device } from '../../styles/break-points'
 
 const Container = styled.div`
@@ -35,7 +35,6 @@ const Account = () => {
         <div className={styles.card}>
           <ul>
             {
-            
             compactCpanels && compactCpanels.map((item) => (
               <li key={item.id}>
                 <Link href={`/account/profile/${item.id}`}>

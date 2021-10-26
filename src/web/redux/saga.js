@@ -1,4 +1,4 @@
-import { all, call, fork, select, delay, put, take, takeLatest } from 'redux-saga/effects'
+import { all, call, fork, select, delay, put, take, takeEvery, takeLatest } from 'redux-saga/effects'
 import es6promise from 'es6-promise'
 import 'isomorphic-unfetch'
 
@@ -68,11 +68,11 @@ function* watchLoginFlow() {
     }
   }
 }
+
 function* watchGetUserById() {
   while (true) {
     const p = yield take(user.getById.REQUEST);
     const resp = yield call(getUserById, p)
-    console.log('watchGetUserById', resp.id)
     yield put(user.getById.success(null, resp));
   }
 }
