@@ -1,5 +1,5 @@
-import { useSelector, useDispatch } from 'react-redux'
-import { useEffect } from 'react'
+import React, { useEffect } from 'react'
+import { useSelector, useDispatch, shallowEqual } from 'react-redux'
 import { NextPage } from 'next';
 import { useRouter } from 'next/router'
 import Link from 'next/link'
@@ -9,7 +9,7 @@ import { wrapper } from '../../../../redux/store'
 import { connect } from "react-redux";
 import { user } from '../../../../redux/actions'
 import { PrimaryButton } from '../../../../components/common/button'
-import styles from '../../../../styles/Home.module.scss'
+import styles from '../../../../styles/home.module.scss'
 import { device } from '../../../../styles/break-points'
 
 const Container = styled.div`
@@ -31,19 +31,10 @@ const Container = styled.div`
 const Profile = (props) => {
   const dispatch = useDispatch()
   const router = useRouter()
-
-  console.log(router.query);
-  const userInfo = useSelector(state => state.user.getById)
-
-  //const userInfo = props.state.user.getById
+  let userInfo = useSelector(state => state.user.getById, shallowEqual)
+  if (!userInfo) userInfo = props.data;
   const loading = !(userInfo && userInfo.id === parseInt(router.query.id))
-
-  useEffect(() => {
-    if (router.isReady) {
-      dispatch(user.getById.request({ id: router.query.id }))
-    }
-  }, [router.isReady])
-
+  console.log('loading', loading)
 
   return (
     <>
@@ -61,7 +52,6 @@ const Profile = (props) => {
           }
         </div>
       </div>
-
     </>
   )
 }
@@ -72,5 +62,20 @@ const Profile = (props) => {
 //   await store.sagaTask.toPromise()
 //   return { props: { state: store.getState() } }
 // })
+
+
+Profile.getInitialProps = wrapper.getInitialPageProps((store) => async ({ query, req }) => {
+  if (req) {
+    store.dispatch(user.getById.request({ id: query.id }))
+    return {};
+  }
+  
+  console.log('cookie', req.cookies)
+  await store.dispatch(user.getById.request({ id: query.id }))
+  store.dispatch(END);
+  await store.sagaTask.toPromise();
+  const data = store.getState().user.getById;
+  return { data }
+})
 
 export default Profile
