@@ -5,6 +5,7 @@ import 'isomorphic-unfetch'
 import { api } from '../services/api'
 import userServices from '../services/user-services';
 import { user, category } from './actions'
+import { func } from './actions/function-action';
 //import { enqueueError as notifyError, enqueueInfo as notifyInfo } from './actions/notifyAction'
 
 es6promise.polyfill()
@@ -36,6 +37,7 @@ function* fetchEntity(act, apiFn, p) {
 export const login = fetchEntity.bind(null, user.login, userServices.login);
 export const getCompactCpanels = fetchEntity.bind(null, user.compactCpanels, userServices.compactCpanels)
 export const getUserById = fetchEntity.bind(null, user.getById, userServices.getById)
+export const getFunctions = fetchEntity.bind(null, func.getAllFunctions, userServices.getFunctions)
 
 function* authorize(phone, password, captcha) {
   try {
@@ -85,11 +87,20 @@ function* watchCompactCpanels() {
   }
 }
 
+function* watchGetFunctions() {
+  while(true) {
+    const { offset, limit, keyword } = yield take(func.getAllFunctions.REQUEST);
+    const res = yield call(getFunctions, {offset, limit, keyword}, "GET", true);
+    yield put(func.getAllFunctions.success({offset, limit, keyword}, res));
+  }
+}
+
 function* rootSaga() {
   yield all([
     call(watchLoginFlow),
     call(watchCompactCpanels),
     call(watchGetUserById),
+    call(watchGetFunctions)
   ])
 }
 

@@ -23,4 +23,7 @@ export default {
   getById: (p) => getApi(`/v1/users/${p.id}`, null, true),
 
   compactCpanels: () => getApi(`/v1/users/compact-cpanels`, null, true),
+
+
+  getFunctions: (p) => callApi(`/v1/functions?offset=${p.offset}&limit=${p.limit}&keyword=${p.keyword}`, p ,'GET', true),
 }

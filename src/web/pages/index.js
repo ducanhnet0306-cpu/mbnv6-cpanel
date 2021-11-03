@@ -34,7 +34,7 @@ const Index = () => {
   // }, [dispatch])
 
   const loginHandler = () => {
-    dispatch(user.login.request({ phone: '0918425068', password: '123456', captcha: 'captcha' }))
+    dispatch(user.login.request({ phone: '0000000001', password: '123456', captcha: 'captcha' }))
   }
   const logoutHandler = () => {
     dispatch(user.logout.request({}))

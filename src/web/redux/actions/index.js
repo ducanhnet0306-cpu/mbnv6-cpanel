@@ -2,7 +2,7 @@ const REQUEST = 'REQUEST'
 const SUCCESS = 'SUCCESS'
 const FAILURE = 'FAILURE'
 
-function createRequestTypes(base) {
+export function createRequestTypes(base) {
   let resp = [REQUEST, SUCCESS, FAILURE].reduce((acc, type) => {
     acc[type] = `${base}_${type}`
     return acc
@@ -24,6 +24,7 @@ function createActions(act) {
 }
 
 function action(type, payload = {}) {
+  console.log({type: type, payload: payload});
   return { type, ...payload }
 }
 
