@@ -22,6 +22,7 @@ async function call(url, p, method = 'POST', authorize) {
   }
   try {
     const response = await fetch(url, requestOptions);
+    
     // special treatment for 401 and 403
     if (response.status == 401) {
       return ({ response: { message: resource.auth.authorize }, success: false });
@@ -32,10 +33,10 @@ async function call(url, p, method = 'POST', authorize) {
 
     // other non-succes non-400 status will be handled generally
     // as our API won't make these types of response
-    if (!response.ok && response.status !== 400) {
+    if (!response.ok && response.status !== 400 && response.status !== 404) {
       return Promise.reject(response);
     }
-
+    
     const content = await response.text();
     const json = content.length > 0 ? JSON.parse(content) : {};
 

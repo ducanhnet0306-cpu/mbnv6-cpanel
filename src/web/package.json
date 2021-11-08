@@ -13,9 +13,12 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@emotion/react": "^11.5.0",
+    "@emotion/styled": "11.3.0",
+    "@mui/icons-material": "^5.0.5",
     "@mui/material": "^5.0.6",
-    "@mui/styled-engine-sc": "^5.0.4",
-    "@mui/styled-engine": "npm:@mui/styled-engine-sc@latest",
+    "@mui/styles": "^5.0.2",
+    "@mui/x-data-grid": "next",
     "cookie-parser": "^1.4.5",
     "dotenv": "^10.0.0",
     "es6-promise": "^4.2.8",
@@ -36,9 +39,6 @@
     "sass": "^1.43.2",
     "styled-components": "^5.3.3",
     "styled-jsx": "^4.0.1"
-  },
-  "resolutions": {
-    "@mui/styled-engine": "npm:@mui/styled-engine-sc@latest"
   },
   "devDependencies": {
     "babel-plugin-styled-components": "^1.13.2",

@@ -26,4 +26,5 @@ export default {
 
 
   getFunctions: (p) => callApi(`/v1/functions?offset=${p.offset}&limit=${p.limit}&keyword=${p.keyword}`, p ,'GET', true),
+  deleteFunctionById: (p) => callApi(`/v1/functions/${p.id}`, p, "DELETE", true),
 }

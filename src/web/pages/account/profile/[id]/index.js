@@ -1,16 +1,17 @@
 import React, { useEffect } from 'react'
-import { useSelector, useDispatch, shallowEqual } from 'react-redux'
-import { NextPage } from 'next';
-import { useRouter } from 'next/router'
-import Link from 'next/link'
+import { shallowEqual, useDispatch, useSelector } from 'react-redux'
+
 import { END } from 'redux-saga'
-import styled from 'styled-components';
-import { wrapper } from '../../../../redux/store'
-import { connect } from "react-redux";
-import { user } from '../../../../redux/actions'
+import Link from 'next/link'
+import { NextPage } from 'next';
 import { PrimaryButton } from '../../../../components/common/button'
-import styles from '../../../../styles/home.module.scss'
+import { connect } from "react-redux";
 import { device } from '../../../../styles/break-points'
+import styled from 'styled-components';
+import styles from '../../../../styles/home.module.scss'
+import { useRouter } from 'next/router'
+import { user } from '../../../../redux/actions'
+import { wrapper } from '../../../../redux/store'
 
 const Container = styled.div`
   background: #0671CA;
