@@ -1,8 +1,8 @@
-import { getPageInfo, addIndex } from "../../utils";
-
-import { functionAction } from "../actions";
+import { addIndex, getPageInfo } from "../../utils";
+import { functionAction, singleFunctionActions } from "../actions";
 
 export const initialState = {
+  _items: [],
   items: [],
   offset: 0,
   limit: 0,
@@ -10,12 +10,15 @@ export const initialState = {
   pageCount: 0,
   keyword: '',
   total: 0,
-  error: null,
+  message: { type: null, content: null },
+  open: false,
 };
+
 function functionReducer(state = initialState, action) {
   let res = action.response || {}
   let p = action.p || {}
   switch (action.type) {
+    // GET
     case functionAction.getFunctions.SUCCESS: {
       const pageInfo = getPageInfo(p.offset, p.limit, res.total);
       const items = res.functions;
@@ -23,6 +26,7 @@ function functionReducer(state = initialState, action) {
       return {
         ...state,
         items: [...items],
+        _items: [...items],
         ...p,
         ...pageInfo,
         total: res.total,
@@ -31,16 +35,20 @@ function functionReducer(state = initialState, action) {
     }
 
     case functionAction.getFunctions.REQUEST: {
-      return { ...state, loading: true }
+      return { ...state, loading: true, open: false }
     }
 
     case functionAction.getFunctions.FAILURE: {
-      return { ...initialState, loading: false, error: action.error.message }
+      return {
+        ...initialState, loading: false, open: true, message: { type: 'error', content: action.error.message }
+      }
     }
 
     // DELETE
     case functionAction.deleteFunctionById.SUCCESS: {
-      return { ...initialState, ...{ loading: false }, success: action.response.message }
+      return {
+        ...initialState, ...{ loading: false }, open: true, message: { type: 'success', content: action.response.message }
+      }
     }
 
     case functionAction.deleteFunctionById.REQUEST: {
@@ -48,12 +56,35 @@ function functionReducer(state = initialState, action) {
     }
 
     case functionAction.deleteFunctionById.FAILURE: {
-      return { ...state, ...{ loading: false }, error: action.error.message }
+      return { ...state, ...{ loading: false }, open: true, message: { type: 'error', content: action.error.message } }
+    }
+
+    // FILTER
+    case singleFunctionActions.IS_ACTIVE: {
+      switch (p.is_active) {
+        case '': {
+          return { ...state, items: [...state._items] }
+        }
+
+        case 'true': {
+          let _temp = [...state._items];
+          _temp = _temp.filter(item => item.is_active);
+          return { ...state, items: [..._temp] }
+        }
+
+        case 'false': {
+          let _temp = [...state._items];
+          _temp = _temp.filter(item => !item.is_active);
+          return { ...state, items: [..._temp] }
+        }
+
+        default: return state;
+      }
     }
 
     // CLEAN MESSAGE
-    case functionAction.CLEAN_MESSAGE: {
-      return { ...state, error: null, success: null }
+    case singleFunctionActions.CLEAN_MESSAGE: {
+      return { ...state, open: false, message: { type: null, content: null } }
     }
 
     default:
