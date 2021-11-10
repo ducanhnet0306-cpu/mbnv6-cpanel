@@ -1,81 +1,42 @@
-import { Alert, Snackbar } from '@mui/material';
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-
-import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
-import CheckIcon from '@mui/icons-material/Check';
-import CloseIcon from '@mui/icons-material/Close';
+import {
+  Alert, Snackbar, Box, Button, CheckIcon, CloseIcon, FormControl, InputLabel,
+  LinearProgress, MenuItem, Pagination, Paper, Select, Stack, TextField
+} from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
-import FormControl from '@mui/material/FormControl';
-import InputLabel from '@mui/material/InputLabel';
-import LinearProgress from '@mui/material/LinearProgress';
-import MenuItem from '@mui/material/MenuItem';
-import Pagination from '@mui/material/Pagination';
-import Paper from '@mui/material/Paper';
-import Select from '@mui/material/Select';
-import Stack from '@mui/material/Stack';
-import TextField from '@mui/material/TextField';
-import { func } from '../../redux/actions/function-action';
+import { functionAction } from '../../redux/actions';
 import styles from './chuc-nang.module.scss';
 
 const Function = () => {
-  // globalStates
   const dispatch = useDispatch();
-  const getAllFunctions = ({ offset, limit, keyword }) => {
-    dispatch(func.getAllFunctions.request({ offset: offset, limit: limit, keyword: keyword }))
-  }
-
-  const deleteFunctionById = ({ id }) => {
-    dispatch(func.deleteFunctionById.request({ id }))
-  }
-
-  const cleanMessage = () => {
-    (dispatch(func.cleanMessage()))
-  };
-
-  // states.
-  const functions = useSelector((state) => state.func);
+  const [open, setOpen] = useState(false);
+  const [isActive, setIsActive] = useState('');
   const [input, setInput] = useState({
     offset: 0,
     limit: 20,
     keyword: '',
   })
 
+  const functions = useSelector((state) => state.func);
 
-  const [isActive, setIsActive] = useState('');
+  const getFunctions = ({ offset, limit, keyword }) => {
+    dispatch(functionAction.getFunctions.request({ offset, limit, keyword }))
+  }
 
-  const [dataGrid, setDataGrid] = useState({
-    items: [],
-    offset: 0,
-    limit: 0,
-    page: 0,
-    pageCount: 0,
-    total: 0,
-  });
+  const cleanMessage = () => {
+    (dispatch(functionAction.cleanMessage()))
+  };
 
-  // effects.
-  useEffect(() => {
-    if (functions) {
-      if (functions.error || functions.success) {
-        setOpen(true);
-      }
-      setDataGrid({
-        ...functions,
-      })
-      setIsActive('');
-    }
-  }, [functions])
+  // useEffect(() => {
+  //   if (functions.success) {
+  //     getFunctions({ ...input });
+  //   }
+  // }, [functions.success])
 
-  useEffect(() => {
-    if (functions.success) {
-      getAllFunctions({ offset: input.offset, limit: input.limit, keyword: input.keyword });
-    }
-  }, [functions.success])
-
-  useEffect(() => {
-    handleIsActiveFilter(isActive);
-  }, [isActive])
+  // useEffect(() => {
+  //   handleIsActiveFilter(isActive);
+  // }, [isActive])
 
   // functions
   const handleChange = (value) => (event) => {
@@ -85,47 +46,46 @@ const Function = () => {
     setIsActive(event.target.value)
   }
 
-  const handleIsActiveFilter = (state) => {
-    switch (state) {
-      case '': {
-        setDataGrid({ ...functions });
-        break;
-      }
-      case 'true': {
-        let _temp = functions.items.filter(item => item.is_active == true);
-        setDataGrid({ ...functions, items: [..._temp] });
-        break;
-      }
+  // const handleIsActiveFilter = (state) => {
+  //   switch (state) {
+  //     case '': {
+  //       setDataGrid({ ...functions });
+  //       break;
+  //     }
+  //     case 'true': {
+  //       let _temp = functions.items.filter(item => item.is_active == true);
+  //       setDataGrid({ ...functions, items: [..._temp] });
+  //       break;
+  //     }
 
-      case 'false': {
-        let _temp = functions.items.filter(item => item.is_active == false);
-        setDataGrid({ ...functions, items: [..._temp] });
-        break;
-      }
+  //     case 'false': {
+  //       let _temp = functions.items.filter(item => item.is_active == false);
+  //       setDataGrid({ ...functions, items: [..._temp] });
+  //       break;
+  //     }
 
-      default: {
-        setDataGrid({ ...functions });
-        break;
-      }
-    }
-  }
+  //     default: {
+  //       setDataGrid({ ...functions });
+  //       break;
+  //     }
+  //   }
+  // }
 
-  const post = (event) => {
-    event.preventDefault();
+  const handlePost = (e) => {
+    e.preventDefault();
     setOpen(false);
-    getAllFunctions({ offset: input.offset, limit: input.limit, keyword: input.keyword })
+    getFunctions({ ...input, offset: 0 })
   }
 
-  const deleteFunc = (event, id) => {
-    event.preventDefault();
-    deleteFunctionById({ id: id });
+  const handleDelete = (e) => {
+    e.preventDefault();
+    dispatch(functionAction.deleteFunctionById.request({ id: e.target.id }))
   }
 
-  const handlePageChange = (event, value) => {
-    let _temp = { ...input, offset: (value - 1) * dataGrid.limit }
-    setInput(_temp)
-
-    getAllFunctions({ offset: _temp.offset, limit: _temp.limit, keyword: _temp.keyword })
+  const handlePageChange = (e, value) => {
+    const newInput = { ...input, offset: (value - 1) * input.limit }
+    setInput(newInput)
+    getFunctions(newInput)
   }
 
   const handleOnClose = () => {
@@ -135,6 +95,7 @@ const Function = () => {
 
   // render
   const renderButton = (params) => {
+    const { id, total_roles } = params.row;
     return <>
       <Stack direction="row" spacing={2}>
         <Button
@@ -150,10 +111,10 @@ const Function = () => {
           variant="contained"
           color="error"
           size="small"
-          onClick={(e) => { deleteFunc(e, params.row.id) }}
-          disabled={params.row.total_roles == 0 ? false : true}
+          onClick={handleDelete}
+          disabled={total_roles !== 0}
+          id={id}
         >
-
           {"Xoá"}
         </Button>
 
@@ -177,20 +138,19 @@ const Function = () => {
     { field: 'index', align: 'center', headerName: 'STT', headerAlign: 'center', type: 'number', minWidth: 50, hideSortIcons: true, sortable: false },
     { field: 'code', headerName: 'Mã', headerAlign: 'center', width: 200, hideSortIcons: true, sortable: false },
     { field: 'name', headerName: 'Tên', headerAlign: 'center', width: 200, hideSortIcons: true, sortable: false },
-    { field: 'description', headerName: 'Diễn giải', headerAlign: 'center', width: 350, hideSortIcons: true, sortable: false },
-    {
-      field: 'is_active', align: 'center', headerName: 'Trạng thái', headerAlign: 'center', width: 150, hideSortIcons: true, sortable: false,
-      renderCell: renderIsActive,
-    },
-    { field: 'total_roles', align: 'left', headerName: 'Số vai trò', headerAlign: 'center', type: 'number', width: 100, hideSortIcons: true, sortable: false },
+    // { field: 'description', headerName: 'Diễn giải', headerAlign: 'center', width: 350, hideSortIcons: true, sortable: false },
+    // {
+    //   field: 'is_active', align: 'center', headerName: 'Trạng thái', headerAlign: 'center', width: 150, hideSortIcons: true, sortable: false,
+    //   renderCell: renderIsActive,
+    // },
+    // { field: 'total_roles', align: 'left', headerName: 'Số vai trò', headerAlign: 'center', type: 'number', width: 100, hideSortIcons: true, sortable: false },
     {
       field: '', headerClassName: {}, width: 400, hideSortIcons: true, sortable: false,
       renderCell: renderButton
     }
   ]
-
-  //Test SnackBar
-  const [open, setOpen] = useState(false);
+  const { items, page, pageCount } = functions;
+  const showGrid = items.length > 0;
 
   return <>
     <Stack direction="row" spacing={3}>
@@ -207,7 +167,8 @@ const Function = () => {
       <Button
         style={{ height: '3.5rem' }}
         variant='contained'
-        onClick={(e) => { setOpen(false); post(e) }}
+        onClick={handlePost}
+        id="abc"
       >Hiển thị</Button>
 
       <FormControl style={{ width: 150 }}>
@@ -229,18 +190,18 @@ const Function = () => {
 
     <Paper className={styles.dataGridWrapper}>
       <div style={{ height: 2 }}>
-        {functions && functions.loading &&
-        <Box>
-          <LinearProgress />
-        </Box>
-      }
+        {functions.loading &&
+          <Box>
+            <LinearProgress />
+          </Box>
+        }
       </div>
-      {dataGrid && dataGrid.items.length > 0 &&
+      {showGrid &&
         <DataGrid
           className={styles.dataGrid}
-          pageSize={dataGrid.limit}
+          pageSize={functions.limit}
           columns={columns}
-          rows={dataGrid.items}
+          rows={functions.items}
           hideFooterPagination
           disableColumnMenu
           disableColumnFilter
@@ -249,11 +210,11 @@ const Function = () => {
           hideFooterSelectedRowCount
         />
       }
-      {dataGrid && dataGrid.items.length > 0 &&
+      {showGrid &&
         <Pagination
           className={styles.pagination}
-          page={dataGrid.page}
-          count={dataGrid.pageCount}  
+          page={functions.page}
+          count={functions.pageCount}
           siblingCount={2}
           boundaryCount={0}
           onChange={handlePageChange}
@@ -262,17 +223,16 @@ const Function = () => {
           showLastButton
           size="medium"
         />}
-
     </Paper>
 
-    {functions && functions.error &&
+    {functions.error &&
       <Snackbar open={open} autoHideDuration={3000} onClose={handleOnClose} anchorOrigin={{ vertical: 'top', horizontal: 'right' }}>
         <Alert onClose={handleOnClose} severity="error" variant="filled" sx={{ width: '100%' }}>
           {functions.error}
         </Alert>
       </Snackbar>
     }
-    {functions && functions.success &&
+    {functions.success &&
       <Snackbar open={open} autoHideDuration={3000} onClose={handleOnClose} anchorOrigin={{ vertical: 'top', horizontal: 'right' }}>
         <Alert onClose={handleOnClose} severity="success" variant="filled" sx={{ width: '100%' }}>
           {functions.success}

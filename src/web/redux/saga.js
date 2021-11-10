@@ -1,12 +1,12 @@
 import 'isomorphic-unfetch'
 
 import { all, call, delay, fork, put, select, take, takeEvery, takeLatest } from 'redux-saga/effects'
-import { category, user } from './actions'
+import { category, userAction } from './actions'
 
 import { api } from '../services/api'
 import es6promise from 'es6-promise'
-import { func } from './actions/function-action';
-import userServices from '../services/user-services';
+import { functionAction } from './actions';
+import { userServices } from '../services'
 
 //import { enqueueError as notifyError, enqueueInfo as notifyInfo } from './actions/notifyAction'
 
@@ -36,41 +36,40 @@ function* fetchEntity(act, apiFn, p) {
 
 // export const getTopicByCode = fetchEntity.bind(null, category, api.getTopicByCode);
 // export const getTopicMajors = fetchEntity.bind(null, category.majors, api.getTopicMajors);
-
 //export const getUserInfo = fetchEntity.bind(null, user.userInfo, api.user.info)
-export const login = fetchEntity.bind(null, user.login, userServices.login);
-export const getCompactCpanels = fetchEntity.bind(null, user.compactCpanels, userServices.compactCpanels)
-export const getUserById = fetchEntity.bind(null, user.getById, userServices.getById)
-export const getFunctions = fetchEntity.bind(null, func.getAllFunctions, userServices.getFunctions)
-export const deleteFunctionById = fetchEntity.bind(null, func.deleteFunctionById, userServices.deleteFunctionById)
+export const login = fetchEntity.bind(null, userAction.login, userServices.login);
+export const getCompactCpanels = fetchEntity.bind(null, userAction.compactCpanels, userServices.compactCpanels)
+export const getUserById = fetchEntity.bind(null, userAction.getById, userServices.getById)
+//export const getFunctions = fetchEntity.bind(null, func.getAllFunctions, userServices.getFunctions)
+//export const deleteFunctionById = fetchEntity.bind(null, func.deleteFunctionById, userServices.deleteFunctionById)
 
 function* authorize(phone, password, captcha) {
   try {
     const resp = yield call(login, { phone, password, captcha })
-    yield put(user.login.success(resp));
+    yield put(userAction.login.success(resp));
     return resp.access_token;
   } catch (error) {
-    yield put(user.login.failure(p, error));
+    yield put(userAction.login.failure(p, error));
   }
 }
 
 function* logout() {
   try {
     //const resp = yield call(logout)
-    yield put(user.logout.success());
+    yield put(userAction.logout.success());
     return resp.access_token;
   } catch (error) {
-    yield put(user.logout.failure(null, error));
+    yield put(userAction.logout.failure(null, error));
   }
 }
 
 function* watchLoginFlow() {
   while (true) {
-    const { phone, password, captcha } = yield take(user.login.REQUEST);
+    const { phone, password, captcha } = yield take(userAction.login.REQUEST);
     const token = yield call(authorize, phone, password, captcha)
     if (token) {
       api.addCache('token', token)
-      yield take(user.logout.REQUEST);
+      yield take(userAction.logout.REQUEST);
       yield call(logout)
       api.removeCache('token')
     }
@@ -79,33 +78,33 @@ function* watchLoginFlow() {
 
 function* watchGetUserById() {
   while (true) {
-    const p = yield take(user.getById.REQUEST);
+    const p = yield take(userAction.getById.REQUEST);
     const resp = yield call(getUserById, p)
-    yield put(user.getById.success(null, resp));
+    yield put(userAction.getById.success(null, resp));
   }
 }
 
 function* watchCompactCpanels() {
   while (true) {
-    yield take(user.compactCpanels.REQUEST);
+    yield take(userAction.compactCpanels.REQUEST);
     const resp = yield call(getCompactCpanels)
-    yield put(user.compactCpanels.success(null, resp));
+    yield put(userAction.compactCpanels.success(null, resp));
   }
 }
 
-function* watchGetFunctions() {
-  while (true) {
-    const { offset, limit, keyword } = yield take(func.getAllFunctions.REQUEST);
-    yield call(getFunctions, { offset, limit, keyword });
-  }
-}
+// function* watchGetFunctions() {
+//   while (true) {
+//     const { offset, limit, keyword } = yield take(func.getAllFunctions.REQUEST);
+//     yield call(getFunctions, { offset, limit, keyword });
+//   }
+// }
 
-function* watchDeleteFunctionById() {
-  while (true) {
-    const { id } = yield take(func.deleteFunctionById.REQUEST)
-    yield call(deleteFunctionById, { id });
-  }
-}
+// function* watchDeleteFunctionById() {
+//   while (true) {
+//     const { id } = yield take(func.deleteFunctionById.REQUEST)
+//     yield call(deleteFunctionById, { id });
+//   }
+// }
 
 function* watchCleanMessage() {
   while (true)
@@ -115,11 +114,12 @@ function* watchCleanMessage() {
 function* rootSaga() {
   yield all([
     call(watchLoginFlow),
-    call(watchCompactCpanels),
-    call(watchGetUserById),
-    call(watchGetFunctions),
-    call(watchDeleteFunctionById),
-    call(watchCleanMessage),
+    call(functionAction.saga.watchAll),
+    //call(watchCompactCpanels),
+    //call(watchGetUserById),
+    // call(watchGetFunctions),
+    //call(watchDeleteFunctionById),
+    //call(watchCleanMessage),
   ])
 }
 

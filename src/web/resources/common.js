@@ -1,4 +1,4 @@
-export default {
+export const resources = {
   generalError: "Có lỗi xảy ra trong quá trình xử lý, bạn hãy thử lại sau!",
   auth: {
     login: "Đăng nhập",

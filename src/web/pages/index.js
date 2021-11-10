@@ -5,7 +5,7 @@ import { END } from 'redux-saga'
 import { wrapper } from '../redux/store'
 import Link from 'next/link'
 import styled, { StyleSheetManager } from 'styled-components';
-import { user } from '../redux/actions'
+import { userAction } from '../redux/actions'
 import { PrimaryButton } from '../components/common/button'
 import styles from '../styles/home.module.scss'
 import { device } from '../styles/break-points'
@@ -34,10 +34,10 @@ const Index = () => {
   // }, [dispatch])
 
   const loginHandler = () => {
-    dispatch(user.login.request({ phone: '0000000001', password: '123456', captcha: 'captcha' }))
+    dispatch(userAction.login.request({ phone: '0000000001', password: '123456', captcha: 'captcha' }))
   }
   const logoutHandler = () => {
-    dispatch(user.logout.request({}))
+    dispatch(userAction.logout.request({}))
   }
   const is_login = userState.is_login;
 
