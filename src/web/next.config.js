@@ -23,24 +23,23 @@ const nextConfig = {
 
     //console.log(config.module.rules[3]);
     if (!dev)
-    config.module.rules[3].oneOf.forEach((moduleLoader, i) => {
-      Array.isArray(moduleLoader.use) &&
-        moduleLoader.use.forEach((l) => {
-          console.log(l)
-          if (
-            l.loader.includes("css-loader") && !l.loader.includes("postcss-loader")
-          ) {
-            const { getLocalIdent, ...others } = l.options.modules;
-            l.options = {
-              ...l.options,
-              modules: {
-                ...others,
-                localIdentName: "[hash:base64:6]",
-              },
-            };
-          }
-        });
-    });
+      config.module.rules[3].oneOf.forEach((moduleLoader, i) => {
+        Array.isArray(moduleLoader.use) &&
+          moduleLoader.use.forEach((l) => {
+            if (
+              l.loader.includes("css-loader") && !l.loader.includes("postcss-loader")
+            ) {
+              const { getLocalIdent, ...others } = l.options.modules;
+              l.options = {
+                ...l.options,
+                modules: {
+                  ...others,
+                  localIdentName: "[hash:base64:6]",
+                },
+              };
+            }
+          });
+      });
 
     return config;
   }

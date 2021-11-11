@@ -1,9 +1,9 @@
-import { END } from 'redux-saga'
 import { wrapper } from '../redux/store'
+import { Layout } from '../components/layout'
 import '../styles/_common.scss'
 
 function App({ Component, pageProps }) {
-  return <Component {...pageProps} />
+  return (<Layout><Component {...pageProps} /></Layout>)
 }
 
 // App.getInitialProps = wrapper.getInitialAppProps(appContext => async ({ Component, ctx }) => {

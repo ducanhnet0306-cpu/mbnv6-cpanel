@@ -1,4 +1,4 @@
-import { user, cdn } from '../actions'
+import { userAction, cdn } from '../actions'
 const initialState = {
   roles: [],
   setting: {},
@@ -12,7 +12,7 @@ const initialState = {
   compactCpanels: [],
   getById: null,
 }
-
+const user = userAction;
 function userReducer(state = initialState, action) {
   var resp = action.response || {};
 

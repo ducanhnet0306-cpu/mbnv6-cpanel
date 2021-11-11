@@ -18,7 +18,7 @@ const ts = Date.now()
 const loginEndpoint = `${process.env.BASE_PATH}/login`;
 const signupEndpoint = `${process.env.BASE_PATH}/signup`;
 const callbackEndpoint = encodeURIComponent(`${process.env.ROOT}/login?action=openid`);
-console.log(loginToken)
+// console.log(loginToken)
 const httpsOptions = {
   key: fs.readFileSync("./certificates/localhost.key"),
   cert: fs.readFileSync("./certificates/localhost.crt"),
