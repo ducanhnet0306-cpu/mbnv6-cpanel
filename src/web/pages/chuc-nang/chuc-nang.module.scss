@@ -1,5 +1,16 @@
 .body {
     display: flex;
     flex-direction: column;
+
     max-height: 960px;
+
+    * {
+        font-family: "Segoe UI", Arial, sans-serif;
+    }
+}
+
+.filterButton {
+    text-transform: none;
+    padding: 5px;
+    font-weight: 500;
 }

@@ -36,7 +36,6 @@ export const utilAction = {
       return response;
     }
     else {
-      console.log('hit fetCh fail')
       yield put(act.failure(p, response))
       return null;
     }

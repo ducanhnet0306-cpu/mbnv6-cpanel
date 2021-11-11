@@ -20,39 +20,62 @@ import { DataGrid } from '@mui/x-data-grid';
 import { functionAction } from '../../redux/actions';
 import globalStyles from '../../styles/global.module.scss';
 import styles from './chuc-nang.module.scss';
+import { useRouter } from 'next/router';
 
 const Function = () => {
   const dispatch = useDispatch();
+
+  const router = useRouter();
+
   const [isActive, setIsActive] = useState('');
-  const [input, setInput] = useState({
-    offset: 0,
-    limit: 20,
-    keyword: '',
-  })
+
+  const [input, setInput] = useState({offset: 0, limit: 20, keyword: ''})
 
   const functions = useSelector((state) => state.func);
 
   const getFunctions = ({ offset, limit, keyword }) => {
     dispatch(functionAction.getFunctions.request({ offset, limit, keyword }))
   }
-
+  
   const cleanMessage = () => {
     (dispatch(functionAction.cleanMessage()))
   };
+
+  useEffect(() => {
+    if (Object.getOwnPropertyNames(router.query).length > 0 && functions && functions.isFirstLoad) {
+      const params = {
+        offset: parseInt(router.query.offset) || 0,
+        limit: parseInt(router.query.limit) || 20,
+        keyword: router.query.keyword || ""
+      }
+      getFunctions({...params});
+      setInput(params);
+    }
+  }, [router.query])
 
   // functions
   const handleChange = (value) => (event) => {
     setInput({ ...input, [value]: event.target.value });
   }
-  const handleValueChange = (event) => {
+  const handleIsActiveChange = (event) => {
     dispatch(functionAction.filterIsActive({ is_active: event.target.value }))
     setIsActive(event.target.value)
   }
 
   const handlePost = (e) => {
     e.preventDefault();
+    const _input = { ...input }
+
+    if (_input.keyword != '') {
+      _input.offset = 0;
+    }
+
+    router.push({
+      query: { ..._input }
+    })
+
     cleanMessage();
-    getFunctions({ ...input })
+    getFunctions({ ..._input })
   }
 
   const handleDelete = (e) => {
@@ -63,6 +86,9 @@ const Function = () => {
   const handlePageChange = (e, value) => {
     const newInput = { ...input, offset: (value - 1) * input.limit }
     setInput(newInput)
+    router.push({
+      query: { ...newInput }
+    })
     getFunctions(newInput)
   }
 
@@ -74,7 +100,8 @@ const Function = () => {
         <Button
           variant="contained"
           color="warning"
-          size="small"
+          size="medium"
+          className={styles.filterButton}
           onClick={(e) => { e.preventDefault(); alert('Sửa ' + `${params.row.id}`) }}
         >
           {"Sửa"}
@@ -83,7 +110,8 @@ const Function = () => {
         <Button
           variant="contained"
           color="error"
-          size="small"
+          size="medium"
+          className={styles.filterButton}
           onClick={handleDelete}
           disabled={total_roles !== 0}
           id={id}
@@ -94,7 +122,8 @@ const Function = () => {
         <Button
           variant="contained"
           color="info"
-          size="small"
+          size="medium"
+          className={styles.filterButton}
           onClick={(e) => { e.preventDefault(); console.log('Vai trò: click ' + params.row.is_active) }}
         >
           {"Danh sách vai trò"}
@@ -127,19 +156,21 @@ const Function = () => {
   const showGrid = items.length > 0;
 
   return <div className={styles.body}>
-    <Stack direction="row" spacing={3}>
+    <Stack direction="row" spacing={2}>
       <TextField
         id="keyword"
         variant="outlined"
         label="Từ khoá"
         color="primary"
         type="search"
+        value={input?.keyword || ""}
         placeholder="Nhập từ khoá để tìm kiếm"
         onChange={handleChange("keyword")}
       />
       <Button
-        style={{ height: '3.5rem' }}
-        variant='contained'
+        color="info"
+        variant="contained"
+        className={styles.filterButton}
         onClick={handlePost}
         id="abc"
       >Hiển thị</Button>
@@ -152,13 +183,21 @@ const Function = () => {
           label="Active"
           variant="outlined"
           value={isActive}
-          onChange={handleValueChange}
+          onChange={handleIsActiveChange}
         >
           <MenuItem value={""}> Không chọn </MenuItem>
           <MenuItem value={"true"}>Đang sử dụng</MenuItem>
           <MenuItem value={"false"}>Không sử dụng</MenuItem>
         </Select>
       </FormControl>
+      <Button
+        color="primary"
+        style={{marginLeft: 80}}
+        variant="contained"
+        className={styles.filterButton}
+        onClick={(e) => { e.preventDefault(); console.log(router.query, input, functions) }}
+        id="abc"
+      >Thêm mới</Button>
     </Stack>
 
     <Box className={globalStyles.dataGridWrapper}>
