@@ -1,6 +1,7 @@
 import cookies from 'js-cookie'
 import { resources } from '../resources';
 import { storage } from './storage';
+
 const API_ROOT = process.env.API_ROOT;
 const isBrowser = typeof window !== 'undefined'
 
@@ -23,39 +24,46 @@ export const useApi = (baseUrl, useToken = false) => {
     try {
       if (response.status == 401) {
         return {
-          response: { message: Resources.auth.authorize },
+          response: { message: resources.auth.authorize },
           success: false,
         };
       }
 
       if (response.status == 403) {
         return {
-          response: { message: Resources.auth.forbidden },
+          response: { message: resources.auth.forbidden },
           success: false,
         };
-      }
-
-      if (!response.ok && response.status !== 400) {
-        return Promise.reject(response);
       }
 
       const content = await response.text();
       const json = content.length > 0 ? JSON.parse(content) : {};
 
+      if (response.status == 404) {
+        return {
+          response: { message: json.message },
+          success: false,
+        }
+      }
+
+      if (!response.ok && response.status !== 400 && response) {
+        return Promise.reject(response);
+      }
+
       return { response: json, success: response.ok };
+
     } catch (error) {
       // underlying logic error. Eg: json parse error
       // return Promise.reject(error.message);
       return {
         error: error.message || 'Something bad happened',
-        response: { message: Resources.generalError },
+        response: { message: resources.generalError },
       };
     }
   };
 
   return client;
 };
-
 class http {
   constructor(baseUrl) {
     this.baseUrl = baseUrl;
@@ -116,7 +124,6 @@ class http {
     );
   };
 }
-
 
 async function call(url, p, method = 'POST', authorize) {
   const headers = { 'Content-Type': 'application/json' };

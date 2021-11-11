@@ -36,13 +36,14 @@ export const utilAction = {
       return response;
     }
     else {
+      console.log('hit fetCh fail')
       yield put(act.failure(p, response))
       return null;
     }
   },
   *watchAll(items) {
     yield all(items.map(saga =>
-      fork(function* () {
+      call(function* () {
         while (true) {
           try {
             yield fork(saga)

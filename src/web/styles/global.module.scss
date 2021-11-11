@@ -1,0 +1,46 @@
+.dataGridWrapper {
+    display: flex;
+    flex-direction: column;
+  
+    width: 100%;
+    height: 860px;
+  
+    margin-top: 20px;
+  }
+  
+.dataGrid {
+    box-shadow: rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.06) 0px 2px 4px -1px;
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: 'Roboto', sans-serif;
+    }
+
+        /*Scrollbar*/
+        *::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+
+        *::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+
+        *::-webkit-scrollbar-thumb {
+            background: #ccc;
+            border-radius: 8px;
+        }
+
+
+        *::-webkit-scrollbar-thumb:hover {
+                background: #555;
+        }
+}
+
+.pagination {
+    align-self: center;
+    margin: 10px 0;
+}
