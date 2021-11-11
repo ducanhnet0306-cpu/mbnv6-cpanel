@@ -46,7 +46,7 @@ export const utilAction = {
       fork(function* () {
         while (true) {
           try {
-            yield fork(saga)
+            yield call(saga)
             break
           } catch (e) {
             console.log(e)
