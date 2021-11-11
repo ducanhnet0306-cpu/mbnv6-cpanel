@@ -2,6 +2,7 @@ import { addIndex, getPageInfo } from "../../utils";
 import { functionAction, singleFunctionActions } from "../actions";
 
 export const initialState = {
+  isFirstLoad: true,
   _items: [],
   items: [],
   offset: 0,
@@ -35,19 +36,32 @@ function functionReducer(state = initialState, action) {
     }
 
     case functionAction.getFunctions.REQUEST: {
-      return { ...state, loading: true, open: false }
+      return { 
+        ...state, 
+        isFirstLoad: false, 
+        loading: true, 
+        open: false }
     }
 
     case functionAction.getFunctions.FAILURE: {
       return {
-        ...initialState, loading: false, open: true, message: { type: 'error', content: action.error.message }
+        ...initialState,
+        
+        loading: false,
+        open: true,
+        message: { type: 'error', content: action.error.message }
       }
     }
 
     // DELETE
     case functionAction.deleteFunctionById.SUCCESS: {
       return {
-        ...initialState, ...{ loading: false }, open: true, message: { type: 'success', content: action.response.message }
+        ...state,
+        _items: [...state._items.filter(item => item.id != p.id)],
+        items: [...state.items.filter(item => item.id != p.id)],
+        ...{ loading: false },
+        open: true,
+        message: { type: 'success', content: action.response.message }
       }
     }
 
@@ -56,7 +70,12 @@ function functionReducer(state = initialState, action) {
     }
 
     case functionAction.deleteFunctionById.FAILURE: {
-      return { ...state, ...{ loading: false }, open: true, message: { type: 'error', content: action.error.message } }
+      return {
+        ...state,
+        ...{ loading: false },
+        open: true,
+        message: { type: 'error', content: action.error.message }
+      }
     }
 
     // FILTER

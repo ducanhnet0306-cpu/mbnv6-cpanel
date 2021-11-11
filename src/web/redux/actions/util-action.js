@@ -43,7 +43,7 @@ export const utilAction = {
   },
   *watchAll(items) {
     yield all(items.map(saga =>
-      fork(function* () {
+      call(function* () {
         while (true) {
           try {
             yield call(saga)

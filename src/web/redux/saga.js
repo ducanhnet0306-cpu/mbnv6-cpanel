@@ -39,9 +39,7 @@ function* fetchEntity(act, apiFn, p) {
 //export const getUserInfo = fetchEntity.bind(null, user.userInfo, api.user.info)
 export const login = fetchEntity.bind(null, userAction.login, userServices.login);
 export const getCompactCpanels = fetchEntity.bind(null, userAction.compactCpanels, userServices.compactCpanels)
-export const getUserById = fetchEntity.bind(null, userAction.getById, userServices.getById)
-//export const getFunctions = fetchEntity.bind(null, func.getAllFunctions, userServices.getFunctions)
-//export const deleteFunctionById = fetchEntity.bind(null, func.deleteFunctionById, userServices.deleteFunctionById)
+export const getUserById = fetchEntity.bind(null, userAction.getById, userServices.getById);
 
 function* authorize(phone, password, captcha) {
   try {
@@ -74,53 +72,13 @@ function* watchLoginFlow() {
       api.removeCache('token')
     }
   }
-}
-
-function* watchGetUserById() {
-  while (true) {
-    const p = yield take(userAction.getById.REQUEST);
-    const resp = yield call(getUserById, p)
-    yield put(userAction.getById.success(null, resp));
-  }
-}
-
-function* watchCompactCpanels() {
-  while (true) {
-    yield take(userAction.compactCpanels.REQUEST);
-    const resp = yield call(getCompactCpanels)
-    yield put(userAction.compactCpanels.success(null, resp));
-  }
-}
-
-// function* watchGetFunctions() {
-//   while (true) {
-//     const { offset, limit, keyword } = yield take(func.getAllFunctions.REQUEST);
-//     yield call(getFunctions, { offset, limit, keyword });
-//   }
-// }
-
-// function* watchDeleteFunctionById() {
-//   while (true) {
-//     const { id } = yield take(func.deleteFunctionById.REQUEST)
-//     yield call(deleteFunctionById, { id });
-//   }
-// }
-
-function* watchCleanMessage() {
-  while (true)
-    yield take(func.CLEAN_MESSAGE);
-}
+};
 
 function* rootSaga() {
   yield all([
     call(watchLoginFlow),
     call(functionAction.saga.watchAll),
-    //call(watchCompactCpanels),
-    //call(watchGetUserById),
-    // call(watchGetFunctions),
-    //call(watchDeleteFunctionById),
-    //call(watchCleanMessage),
-  ])
+  ]);
 }
 
-export default rootSaga
+export default rootSaga;

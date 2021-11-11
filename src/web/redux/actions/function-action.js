@@ -6,7 +6,7 @@ import { userServices } from '../../services';
 
 export const singleFunctionActions = {
   CLEAN_MESSAGE: 'FUNCTION_CLEAN_MESSAGE',
-  IS_ACTIVE: 'FUNCTION_FILTER_IS_ACTIVE'
+  IS_ACTIVE: 'FUNCTION_FILTER_IS_ACTIVE',
 }
 
 export const functionAction = {
@@ -28,7 +28,7 @@ export const functionAction = {
     },
 
     *watchDeleteFunctionById() {
-      yield takeEvery(functionAction.deleteFunctionById.REQUEST, deleteFunctionById)
+      yield takeEvery(functionAction.deleteFunctionById.REQUEST, deleteFunctionById);
     },
 
     *watchCleanMessage() {
@@ -36,8 +36,7 @@ export const functionAction = {
     },
 
     *watchIsFilter() {
-      ;
-      yield takeEvery(singleFunctionActions.IS_ACTIVE, filterIsActive)
+      yield takeEvery(singleFunctionActions.IS_ACTIVE, filterIsActive);
     }
   },
 }
