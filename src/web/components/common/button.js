@@ -1,8 +1,8 @@
-import PropTypes from 'prop-types'
+import PropTypes from 'prop-types';
 import styled from 'styled-components';
 
 export const Button = styled.button`
-  font-size: ${props => props.fontSize || "15px"};
+  font-size: ${props => props.fontSize || '15px'};
   padding: 8px 24px;
   border-radius: 8px;
   border: 0;
@@ -14,13 +14,13 @@ export const Button = styled.button`
   }
   :disabled {
     pointer-events: none;
-    opacity: .65;
+    opacity: 0.65;
   }
 `;
 
 export const PrimaryButton = styled(Button)`
-  color: #fff;  
-  background: #0671CA;
+  color: #fff;
+  background: #0671ca;
   border-radius: 24px;
 `;
 
@@ -30,10 +30,10 @@ export const LightButton = styled(Button)`
 `;
 
 Button.propTypes = {
-  onClick: PropTypes.func,
-}
+  onClick: PropTypes.func
+};
 
 Button.defaultProps = {
-  fontSize: "15px",
-  onClick: null,
-}
+  fontSize: '15px',
+  onClick: null
+};

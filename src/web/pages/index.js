@@ -1,18 +1,18 @@
-import { useSelector } from 'react-redux'
-import { useEffect } from 'react'
-import { useDispatch } from 'react-redux'
-import { END } from 'redux-saga'
-import { wrapper } from '../redux/store'
-import Link from 'next/link'
+import { useSelector } from 'react-redux';
+import { useEffect } from 'react';
+import { useDispatch } from 'react-redux';
+import { END } from 'redux-saga';
+import { wrapper } from '../redux/store';
+import Link from 'next/link';
 import styled, { StyleSheetManager } from 'styled-components';
-import { userAction } from '../redux/actions'
-import { PrimaryButton } from '../components/common/button'
-import styles from '../styles/home.module.scss'
-import { device } from '../styles/break-points'
-import GlobalStyle from '../styles/global-style'
+import { userAction } from '../redux/actions';
+import { PrimaryButton } from '../components/common/button';
+import styles from '../styles/home.module.scss';
+import { device } from '../styles/break-points';
+import GlobalStyle from '../styles/global-style';
 
 const Container = styled.div`
-  background: #0671CA;
+  background: #0671ca;
   padding: 8px 24px;
   border-radius: 8px;
   border: 1px;
@@ -27,49 +27,50 @@ const Container = styled.div`
 `;
 
 const Index = () => {
-  const dispatch = useDispatch()
-  const userState = useSelector(state => state.user)
+  const dispatch = useDispatch();
+  const userState = useSelector(state => state.user);
   // useEffect(() => {
   //   dispatch(startClock())
   // }, [dispatch])
 
   const loginHandler = () => {
-    dispatch(userAction.login.request({ phone: '0000000001', password: '123456', captcha: 'captcha' }))
-  }
+    dispatch(
+      userAction.login.request({
+        phone: '0000000001',
+        password: '123456',
+        captcha: 'captcha'
+      })
+    );
+  };
   const logoutHandler = () => {
-    dispatch(userAction.logout.request({}))
-  }
+    dispatch(userAction.logout.request({}));
+  };
   const is_login = userState.is_login;
 
   return (
     <>
-       <GlobalStyle />
+      <GlobalStyle />
       <StyleSheetManager disableVendorPrefixes>
-       
-
         <div className={styles.cardContainer}>
-          <div className={styles.card}> Hello!
+          <div className={styles.card}>
+            {' '}
+            Hello!
             <div>login: {is_login ? 'true' : 'false'} </div>
-            {
-              is_login === false && (
-                <>
-                  <PrimaryButton onClick={loginHandler}>Login</PrimaryButton>
-                </>
-              )
-            }
-            {
-              is_login && (
-                <>
-                  <PrimaryButton onClick={logoutHandler}>Logout</PrimaryButton>
-                </>
-              )
-            }
+            {is_login === false && (
+              <>
+                <PrimaryButton onClick={loginHandler}>Login</PrimaryButton>
+              </>
+            )}
+            {is_login && (
+              <>
+                <PrimaryButton onClick={logoutHandler}>Logout</PrimaryButton>
+              </>
+            )}
             <div>
               <Link href={`/account/`}>
                 <a>Tài khoản</a>
               </Link>
             </div>
-
           </div>
 
           <Container>
@@ -77,17 +78,17 @@ const Index = () => {
           </Container>
           <Container />
           <Container />
-          <div className="container">
+          <div className='container'>
             <PrimaryButton onClick={loginHandler}>Login</PrimaryButton>
           </div>
-          <div className={styles["cardContainer--card1"]}>
+          <div className={styles['cardContainer--card1']}>
             <PrimaryButton onClick={loginHandler}>Login 2</PrimaryButton>
           </div>
         </div>
       </StyleSheetManager>
     </>
-  )
-}
+  );
+};
 
 // export const getStaticProps = wrapper.getStaticProps(async ({ store }) => {
 //   store.dispatch({ type: 'LOGIN' })
@@ -104,4 +105,4 @@ const Index = () => {
 //   //await store.sagaTask.toPromise()
 // })
 
-export default Index
+export default Index;

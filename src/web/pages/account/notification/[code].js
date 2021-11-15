@@ -1,5 +1,5 @@
 function NotificationDetail() {
-  return <div>NotificationDetail</div>
+  return <div>NotificationDetail</div>;
 }
 
-export default NotificationDetail
+export default NotificationDetail;

@@ -1,27 +1,26 @@
 import React from 'react';
-import PropTypes from 'prop-types'
-import {
-  Box,
-  Pagination
-} from '@mui/material';
+import PropTypes from 'prop-types';
+import { Box, Pagination } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
-import { Loading } from './loading'
+import { Loading } from './loading';
 import styles from './data-grid.module.scss';
 
-export const renderIsActive = (params) => {
-  return (params.row.is_active ? <CheckIcon fontSize="large" color="success" /> : <CloseIcon fontSize="large" color="error" />)
-}
+export const renderIsActive = params => {
+  return params.row.is_active ? (
+    <CheckIcon fontSize='large' color='success' />
+  ) : (
+    <CloseIcon fontSize='large' color='error' />
+  );
+};
 
-export const DataGridWrapper = (props) => {
+export const DataGridWrapper = props => {
   const { columns, items, limit, page, pageCount, onChange, loading } = props;
   const show = items && items.length > 0;
 
   return (
     <Box className={styles.dataGridWrapper}>
-      <Loading
-        loading={loading}
-      />
-      {show &&
+      <Loading loading={loading} />
+      {show && (
         <DataGrid
           className={styles.dataGrid}
           pageSize={limit}
@@ -34,8 +33,8 @@ export const DataGridWrapper = (props) => {
           hideFooter
           hideFooterSelectedRowCount
         />
-      }
-      {show &&
+      )}
+      {show && (
         <Pagination
           className={styles.pagination}
           page={page}
@@ -43,14 +42,15 @@ export const DataGridWrapper = (props) => {
           siblingCount={2}
           boundaryCount={0}
           onChange={onChange}
-          color="primary"
+          color='primary'
           showFirstButton
           showLastButton
-          size="medium"
+          size='medium'
         />
-      }
-    </Box>)
-}
+      )}
+    </Box>
+  );
+};
 
 DataGridWrapper.propTypes = {
   loading: PropTypes.bool,
@@ -60,4 +60,4 @@ DataGridWrapper.propTypes = {
   page: PropTypes.number,
   pageCount: PropTypes.number,
   onChange: PropTypes.func.isRequired
-}
+};

@@ -1,4 +1,4 @@
-import { createGlobalStyle } from "styled-components"
+import { createGlobalStyle } from 'styled-components';
 
 const GlobalStyle = createGlobalStyle`
 * {
@@ -113,5 +113,5 @@ a {
   height: 1em;
   margin-left: 0.5rem;
 }
-`
-export default GlobalStyle
+`;
+export default GlobalStyle;

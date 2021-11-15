@@ -1,9 +1,13 @@
-import { wrapper } from '../redux/store'
-import { Layout } from '../components/layout'
-import '../styles/_common.scss'
+import { wrapper } from '../redux/store';
+import { Layout } from '../components/layout';
+import '../styles/_common.scss';
 
 function App({ Component, pageProps }) {
-  return (<Layout><Component {...pageProps} /></Layout>)
+  return (
+    <Layout>
+      <Component {...pageProps} />
+    </Layout>
+  );
 }
 
 // App.getInitialProps = wrapper.getInitialAppProps(appContext => async ({ Component, ctx }) => {
@@ -15,4 +19,4 @@ function App({ Component, pageProps }) {
 //   return { pageProps };
 // })
 
-export default wrapper.withRedux(App)
+export default wrapper.withRedux(App);

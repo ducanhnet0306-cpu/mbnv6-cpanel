@@ -22,10 +22,8 @@ export const Layout = ({ children }) => {
       <GlobalStyle />
       <Main>
         <LeftSideBar>LeftSideBar</LeftSideBar>
-        <MainContent>
-          {children}
-        </MainContent>
+        <MainContent>{children}</MainContent>
       </Main>
     </>
-  )
-}
+  );
+};

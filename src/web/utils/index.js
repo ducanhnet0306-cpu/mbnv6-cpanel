@@ -1,1 +1,1 @@
-export * from './pageConverter'
+export * from './pageConverter';
