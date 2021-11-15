@@ -1,5 +1,5 @@
 function Agent() {
-  return <div>Agent</div>
+  return <div>Agent</div>;
 }
 
-export default Agent
+export default Agent;

@@ -1,10 +1,10 @@
-import { createRequestTypes } from './util-action'
+import { createRequestTypes } from './util-action';
 
 export const userAction = {
   login: { ...createRequestTypes('USER_LOGIN') },
   logout: { ...createRequestTypes('USER_LOGOUT') },
   SHOW_LOGIN: 'USER_SHOW_LOGIN',
-  showLogin: (p) => action(user.SHOW_LOGIN, { p, response: p }),
+  showLogin: p => action(user.SHOW_LOGIN, { p, response: p }),
   NOTIFICATION: 'USER_NOTIFICATION',
   notification: (p, response) => action(user.NOTIFICATION, { p, response }),
   self: { ...createRequestTypes('USER_SELF') },
@@ -20,5 +20,5 @@ export const userAction = {
   updateSetting: { ...createRequestTypes('USER_UPDATE_SETTING') },
 
   getById: { ...createRequestTypes('USER_GET_BY_ID') },
-  compactCpanels: { ...createRequestTypes('USER_COMPACT_CPANELS') },
-}
+  compactCpanels: { ...createRequestTypes('USER_COMPACT_CPANELS') }
+};
