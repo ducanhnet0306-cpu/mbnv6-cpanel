@@ -1,0 +1,1 @@
+export const specialCharacter = new RegExp("[~`!@#$%^&()_={}\\[\\]\\:;,\\.\\/<>\\\\*\\-+\\?']");

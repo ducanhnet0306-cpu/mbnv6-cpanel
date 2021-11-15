@@ -22,8 +22,8 @@ export function createActions(act) {
 }
 
 export function action(type, payload = {}) {
-  console.log({ type: type, payload: payload });
-  return { type, ...payload };
+  // console.log({ type: type, payload: payload });
+  return { type, ...payload }
 }
 
 export const utilAction = {
@@ -34,9 +34,9 @@ export const utilAction = {
     if (success) {
       yield put(act.success(p, response));
       return response;
-    } else {
-      console.log('hit fetCh fail');
-      yield put(act.failure(p, response));
+    }
+    else {
+      yield put(act.failure(p, response))
       return null;
     }
   },

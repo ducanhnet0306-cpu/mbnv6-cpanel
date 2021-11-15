@@ -1,6 +1,3 @@
-import React, { useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
-import { Check, Close } from '@mui/icons-material';
 import {
   Button,
   FormControl,
@@ -10,13 +7,19 @@ import {
   Stack,
   TextField
 } from '@mui/material';
+import { Check, Close } from '@mui/icons-material';
 import {
+  DataGridWrapper,
   MainContent,
-  SnackbarWrapper,
-  DataGridWrapper
+  SnackbarWrapper
 } from '../../components/common';
+import React, { useEffect, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 
+import { CustomInput } from '../../components/common/input';
+import { formatInputKeyword } from '../../utils/inputParser';
 import { functionAction } from '../../redux/actions';
+import { useRouter } from 'next/router';
 
 export const RenderCommand = params => {
   const { id, total_roles } = params.row;
@@ -142,12 +145,35 @@ const columns = [
 
 const Function = () => {
   const dispatch = useDispatch();
-  const [isActive, setIsActive] = useState('');
+
+
+  const router = useRouter();
+
+  // const [isActive, setIsActive] = useState('');
+
   const [input, setInput] = useState({
     offset: 0,
     limit: 20,
-    keyword: ''
+    keyword: '',
+    is_active: '',
+    test: '',
   });
+
+  useEffect(() => {
+    if (Object.getOwnPropertyNames(router.query).length > 0 && functions && functions.isFirstLoad) {
+      const params = {
+        offset: parseInt(router.query.offset) || 0,
+        limit: parseInt(router.query.limit) || 20,
+        keyword: router.query.keyword || "",
+        is_active: router.query.is_active
+      }
+      console.log(params);
+      getFunctions({ ...params });
+      setInput(params);
+      console.log(params);
+    }
+  }, [router.query])
+
 
   const functions = useSelector(state => state.func);
   const { message, open } = functions;
@@ -162,59 +188,69 @@ const Function = () => {
 
   const handleChange = value => event => {
     setInput({ ...input, [value]: event.target.value });
-  };
-  const handleValueChange = event => {
-    dispatch(functionAction.filterIsActive({ is_active: event.target.value }));
-    setIsActive(event.target.value);
-  };
+  }
 
   const handlePost = e => {
     e.preventDefault();
+
+    if (input.keyword !== '') {
+      input.offset = 0;
+    }
+    
+    router.push({
+      query: { ...input }
+    })
+    
     cleanMessage();
-    getFunctions({ ...input, offset: 0 });
-  };
+    
+    input.keyword = formatInputKeyword({keyword: input.keyword});
+    getFunctions({ ...input, offset: 0 })
+  }
 
   const handlePageChange = (e, value) => {
-    const newInput = { ...input, offset: (value - 1) * input.limit };
+    const newInput = { ...input, offset: (value - 1) * input.limit }
+    
+    router.push({
+      query: { ...newInput }
+    });
+
     setInput(newInput);
     getFunctions(newInput);
-  };
+  }
 
   return (
     <MainContent>
       <Stack direction="row" spacing={3}>
-        <TextField
+        <CustomInput
           id="keyword"
           variant="outlined"
           label="Từ khoá"
           color="primary"
           type="search"
+          inputType="code"
+          value={input?.keyword || ""}
           placeholder="Nhập từ khoá để tìm kiếm"
-          onChange={handleChange('keyword')}
+          onChange={handleChange("keyword")}
         />
         <Button
           style={{ height: '3.5rem' }}
           variant="contained"
           onClick={handlePost}
-        >
-          Hiển thị
-        </Button>
+        >Hiển thị</Button>
 
         <FormControl style={{ width: 150 }}>
-          <InputLabel id="is-active-label" variant="outlined">
-            Active
-          </InputLabel>
+          <InputLabel id="is-active-label" variant="outlined">Active</InputLabel>
           <Select
             labelId="is-active-label"
             id="is-active"
             label="Active"
             variant="outlined"
-            value={isActive}
-            onChange={handleValueChange}
+            value={input.is_active}
+            onChange={handleChange("is_active")}
           >
-            <MenuItem value={''}> Không chọn </MenuItem>
-            <MenuItem value={'true'}>Đang sử dụng</MenuItem>
-            <MenuItem value={'false'}>Không sử dụng</MenuItem>
+            <MenuItem value={""}> Không chọn </MenuItem>
+            <MenuItem value={"true"}>Đang sử dụng</MenuItem>
+            <MenuItem value={"false"}>Không sử dụng</MenuItem>
           </Select>
         </FormControl>
       </Stack>
@@ -225,17 +261,16 @@ const Function = () => {
         onChange={handlePageChange}
       />
 
-      {/* {message &&
-      <SnackbarWrapper
-        key={message.type}
-        open={open}
-        handleClose={() => cleanMessage}
-        color={message.type}
-        content={message.content}
-      />
-    } */}
-    </MainContent>
-  );
-};
+      {message &&
+        <SnackbarWrapper
+          key={message.type}
+          open={open}
+          handleClose={() => cleanMessage}
+          color={message.type}
+          content={message.content}
+        />
+      }
+    </MainContent>)
+}
 
 export default React.memo(Function);
