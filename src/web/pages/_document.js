@@ -52,52 +52,52 @@ class MyDocument extends Document {
 
   render() {
     return (
-      <Html id={this.props.isOnCPanel ? 'cpanel-root' : null} lang='vi'>
+      <Html id={this.props.isOnCPanel ? 'cpanel-root' : null} lang="vi">
         <Head>
           <link
-            rel='preconnect'
+            rel="preconnect"
             href={API_ROOT}
-            crossOrigin='use-credentials'
+            crossOrigin="use-credentials"
           />
-          <link rel='dns-prefetch' href={API_ROOT} />
-          <link rel='preconnect' href={CDN_URL} crossOrigin='' />
-          <link rel='dns-prefetch' href={CDN_URL} />
+          <link rel="dns-prefetch" href={API_ROOT} />
+          <link rel="preconnect" href={CDN_URL} crossOrigin="" />
+          <link rel="dns-prefetch" href={CDN_URL} />
           <link
-            rel='preconnect'
-            href='https://fonts.googleapis.com/'
-            crossOrigin=''
+            rel="preconnect"
+            href="https://fonts.googleapis.com/"
+            crossOrigin=""
           />
-          <link rel='dns-prefetch' href='https://fonts.googleapis.com/' />
+          <link rel="dns-prefetch" href="https://fonts.googleapis.com/" />
           <link
-            rel='preconnect'
-            href='https://fonts.gstatic.com/'
-            crossOrigin=''
+            rel="preconnect"
+            href="https://fonts.gstatic.com/"
+            crossOrigin=""
           />
-          <link rel='dns-prefetch' href='https://fonts.gstatic.com/' />
+          <link rel="dns-prefetch" href="https://fonts.gstatic.com/" />
           <link
-            rel='preconnect'
-            href='https://www.googleadservices.com/'
-            crossOrigin=''
+            rel="preconnect"
+            href="https://www.googleadservices.com/"
+            crossOrigin=""
           />
-          <link rel='dns-prefetch' href='https://www.googleadservices.com/' />
+          <link rel="dns-prefetch" href="https://www.googleadservices.com/" />
           <link
-            rel='preconnect'
-            href='https://www.googletagmanager.com/'
-            crossOrigin=''
+            rel="preconnect"
+            href="https://www.googletagmanager.com/"
+            crossOrigin=""
           />
-          <link rel='dns-prefetch' href='https://www.googletagmanager.com/' />
+          <link rel="dns-prefetch" href="https://www.googletagmanager.com/" />
           <link
-            rel='preconnect'
-            href='https://www.google-analytics.com/'
-            crossOrigin=''
+            rel="preconnect"
+            href="https://www.google-analytics.com/"
+            crossOrigin=""
           />
-          <link rel='dns-prefetch' href='https://www.google-analytics.com/' />
+          <link rel="dns-prefetch" href="https://www.google-analytics.com/" />
           <link
-            rel='preconnect'
-            href='https://connect.facebook.net/'
-            crossOrigin=''
+            rel="preconnect"
+            href="https://connect.facebook.net/"
+            crossOrigin=""
           />
-          <link rel='dns-prefetch' href='https://connect.facebook.net/' />
+          <link rel="dns-prefetch" href="https://connect.facebook.net/" />
         </Head>
         <body>
           <Main />

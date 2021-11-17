@@ -27,11 +27,11 @@ export const RenderCommand = params => {
 
   return (
     <>
-      <Stack direction='row' spacing={2}>
+      <Stack direction="row" spacing={2}>
         <Button
-          variant='contained'
-          color='warning'
-          size='small'
+          variant="contained"
+          color="warning"
+          size="small"
           onClick={e => {
             e.preventDefault();
             alert('Sửa ' + `${params.row.id}`);
@@ -41,9 +41,9 @@ export const RenderCommand = params => {
         </Button>
 
         <Button
-          variant='contained'
-          color='error'
-          size='small'
+          variant="contained"
+          color="error"
+          size="small"
           onClick={handleDelete}
           disabled={total_roles !== 0}
           id={id}
@@ -52,9 +52,9 @@ export const RenderCommand = params => {
         </Button>
 
         <Button
-          variant='contained'
-          color='info'
-          size='small'
+          variant="contained"
+          color="info"
+          size="small"
           onClick={e => {
             e.preventDefault();
             console.log('Vai trò: click ' + params.row.is_active);
@@ -69,9 +69,9 @@ export const RenderCommand = params => {
 
 const RenderIsActive = params => {
   return params.row.is_active ? (
-    <Check fontSize='large' color='success' />
+    <Check fontSize="large" color="success" />
   ) : (
-    <Close fontSize='large' color='error' />
+    <Close fontSize="large" color="error" />
   );
 };
 
@@ -182,33 +182,33 @@ const Function = () => {
 
   return (
     <MainContent>
-      <Stack direction='row' spacing={3}>
+      <Stack direction="row" spacing={3}>
         <TextField
-          id='keyword'
-          variant='outlined'
-          label='Từ khoá'
-          color='primary'
-          type='search'
-          placeholder='Nhập từ khoá để tìm kiếm'
+          id="keyword"
+          variant="outlined"
+          label="Từ khoá"
+          color="primary"
+          type="search"
+          placeholder="Nhập từ khoá để tìm kiếm"
           onChange={handleChange('keyword')}
         />
         <Button
           style={{ height: '3.5rem' }}
-          variant='contained'
+          variant="contained"
           onClick={handlePost}
         >
           Hiển thị
         </Button>
 
         <FormControl style={{ width: 150 }}>
-          <InputLabel id='is-active-label' variant='outlined'>
+          <InputLabel id="is-active-label" variant="outlined">
             Active
           </InputLabel>
           <Select
-            labelId='is-active-label'
-            id='is-active'
-            label='Active'
-            variant='outlined'
+            labelId="is-active-label"
+            id="is-active"
+            label="Active"
+            variant="outlined"
             value={isActive}
             onChange={handleValueChange}
           >
