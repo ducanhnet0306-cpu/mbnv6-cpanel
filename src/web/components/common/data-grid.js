@@ -7,9 +7,9 @@ import styles from './data-grid.module.scss';
 
 export const renderIsActive = params => {
   return params.row.is_active ? (
-    <CheckIcon fontSize='large' color='success' />
+    <CheckIcon fontSize="large" color="success" />
   ) : (
-    <CloseIcon fontSize='large' color='error' />
+    <CloseIcon fontSize="large" color="error" />
   );
 };
 
@@ -42,10 +42,10 @@ export const DataGridWrapper = props => {
           siblingCount={2}
           boundaryCount={0}
           onChange={onChange}
-          color='primary'
+          color="primary"
           showFirstButton
           showLastButton
-          size='medium'
+          size="medium"
         />
       )}
     </Box>

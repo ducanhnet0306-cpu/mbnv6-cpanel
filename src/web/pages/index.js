@@ -78,7 +78,7 @@ const Index = () => {
           </Container>
           <Container />
           <Container />
-          <div className='container'>
+          <div className="container">
             <PrimaryButton onClick={loginHandler}>Login</PrimaryButton>
           </div>
           <div className={styles['cardContainer--card1']}>
