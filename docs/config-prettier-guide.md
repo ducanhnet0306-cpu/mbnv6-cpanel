@@ -8,15 +8,11 @@
 
 ### 2. Copy config bên dưới vào file cấu hình của `VSCode` và lưu lại. (File cấu hình tìm theo đường dẫn sau trên Windows: `C:\Users\[Your user]\AppData\Roaming\Code\User\settings.json`)
 
-Config
+Config: Chọn tool formatter mặc định là `Prettier` và `Format code khi Lưu`
 
 ```
     "editor.defaultFormatter": "esbenp.prettier-vscode,
-    "editor.formatOnSave": true,
-    "prettier.arrowParens": "avoid",
-    "prettier.jsxSingleQuote": true,
-    "prettier.singleQuote": true,
-    "prettier.trailingComma": "none"
+    "editor.formatOnSave": true
 ```
 
 ## Cách 2. Chạy command-line của Prettier
