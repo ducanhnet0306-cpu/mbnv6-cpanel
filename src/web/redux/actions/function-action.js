@@ -35,9 +35,15 @@ export const functionAction = {
 
     *watchCleanMessage() {
       yield takeEvery(singleFunctionActions.CLEAN_MESSAGE, cleanMessage);
-    },
-  },
-}
+    }
+  }
+};
 
-const getFunctions = utilAction.bind(functionAction.getFunctions, userServices.getFunctions)
-const deleteFunctionById = utilAction.bind(functionAction.deleteFunctionById, userServices.deleteFunctionById)
+const getFunctions = utilAction.bind(
+  functionAction.getFunctions,
+  userServices.getFunctions
+);
+const deleteFunctionById = utilAction.bind(
+  functionAction.deleteFunctionById,
+  userServices.deleteFunctionById
+);

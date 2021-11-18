@@ -1,19 +1,19 @@
+import GlobalStyle from '../../styles/global-style';
+import { MainContent } from '../common';
 import React from 'react';
 import styled from 'styled-components';
-import { MainContent } from '../common';
-import GlobalStyle from '../../styles/global-style';
 
 export const Main = styled.div`
   display: flex;
   flex-direction: row;
-  width: 100%;
   height: 100%;
+  width: 100%;
 `;
 
 export const LeftSideBar = styled.div`
   display: flex;
-  flex-direction: column;
   flex-basis: 200px;
+  flex-direction: column;
 `;
 
 export const Layout = ({ children }) => {

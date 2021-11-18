@@ -4,25 +4,21 @@ import {
   InputLabel,
   MenuItem,
   Select,
-  Stack,
-  TextField
+  Stack
 } from '@mui/material';
-import { Check, Close } from '@mui/icons-material';
-import {
-  DataGridWrapper,
-  MainContent,
-  SnackbarWrapper
-} from '../../components/common';
-import React, { useEffect, useState } from 'react';
+import DataTable, { RenderIsActive } from '../../components/common/data-table';
+import { MainContent, SnackbarWrapper } from '../../components/common';
 import { useDispatch, useSelector } from 'react-redux';
+import { useEffect, useMemo, useState } from 'react';
 
 import { CustomInput } from '../../components/common/input';
+import { Title } from '../../components/common/title';
 import { formatInputKeyword } from '../../utils/inputParser';
 import { functionAction } from '../../redux/actions';
 import { useRouter } from 'next/router';
 
-export const RenderCommand = params => {
-  const { id, total_roles } = params.row;
+export const RenderCommand = ({ cell }) => {
+  const { id, total_roles } = cell.row.values;
   const handleDelete = e => {
     e.preventDefault();
     dispatch(functionAction.deleteFunctionById.request({ id: e.target.id }));
@@ -32,35 +28,34 @@ export const RenderCommand = params => {
     <>
       <Stack direction="row" spacing={2}>
         <Button
-          variant="contained"
-          color="warning"
-          size="small"
+          color='warning'
+          size='small'
+          variant='contained'
           onClick={e => {
             e.preventDefault();
-            alert('Sửa ' + `${params.row.id}`);
+            console.log('Sửa: click ', id);
           }}
         >
           {'Sửa'}
         </Button>
 
         <Button
-          variant="contained"
-          color="error"
-          size="small"
+          color='error'
+          size='small'
+          variant='contained'
           onClick={handleDelete}
           disabled={total_roles !== 0}
-          id={id}
         >
           {'Xoá'}
         </Button>
 
         <Button
-          variant="contained"
-          color="info"
-          size="small"
+          color='info'
+          size='small'
+          variant='contained'
           onClick={e => {
             e.preventDefault();
-            console.log('Vai trò: click ' + params.row.is_active);
+            console.log('Vai trò: click ', id);
           }}
         >
           {'Danh sách vai trò'}
@@ -70,116 +65,42 @@ export const RenderCommand = params => {
   );
 };
 
-const RenderIsActive = params => {
-  return params.row.is_active ? (
-    <Check fontSize="large" color="success" />
-  ) : (
-    <Close fontSize="large" color="error" />
-  );
-};
-
-const columns = [
-  {
-    field: 'index',
-    align: 'center',
-    headerName: 'STT',
-    headerAlign: 'center',
-    type: 'number',
-    minWidth: 50,
-    hideSortIcons: true,
-    sortable: false
-  },
-  {
-    field: 'code',
-    headerName: 'Mã',
-    headerAlign: 'center',
-    width: 200,
-    hideSortIcons: true,
-    sortable: false
-  },
-  {
-    field: 'name',
-    headerName: 'Tên',
-    headerAlign: 'center',
-    width: 200,
-    hideSortIcons: true,
-    sortable: false
-  },
-  {
-    field: 'description',
-    headerName: 'Diễn giải',
-    headerAlign: 'center',
-    width: 350,
-    hideSortIcons: true,
-    sortable: false
-  },
-  {
-    field: 'is_active',
-    align: 'center',
-    headerName: 'Trạng thái',
-    headerAlign: 'center',
-    width: 150,
-    hideSortIcons: true,
-    sortable: false,
-    renderCell: RenderIsActive
-  },
-  {
-    field: 'total_roles',
-    align: 'left',
-    headerName: 'Số vai trò',
-    headerAlign: 'center',
-    type: 'number',
-    width: 100,
-    hideSortIcons: true,
-    sortable: false
-  },
-  {
-    field: '',
-    headerClassName: {},
-    width: 400,
-    hideSortIcons: true,
-    sortable: false,
-    renderCell: RenderCommand
-  }
-];
-
 const Function = () => {
   const dispatch = useDispatch();
 
-
   const router = useRouter();
-
-  // const [isActive, setIsActive] = useState('');
 
   const [input, setInput] = useState({
     offset: 0,
     limit: 20,
     keyword: '',
-    is_active: '',
-    test: '',
+    is_active: ''
   });
 
   useEffect(() => {
-    if (Object.getOwnPropertyNames(router.query).length > 0 && functions && functions.isFirstLoad) {
+    if (
+      Object.getOwnPropertyNames(router.query).length > 0 &&
+      functions &&
+      functions.isFirstLoad
+    ) {
       const params = {
         offset: parseInt(router.query.offset) || 0,
         limit: parseInt(router.query.limit) || 20,
-        keyword: router.query.keyword || "",
+        keyword: router.query.keyword || '',
         is_active: router.query.is_active
-      }
-      console.log(params);
+      };
       getFunctions({ ...params });
       setInput(params);
-      console.log(params);
     }
-  }, [router.query])
-
+  }, [router.query]);
 
   const functions = useSelector(state => state.func);
-  const { message, open } = functions;
+  const { message, open, items } = functions;
 
-  const getFunctions = ({ offset, limit, keyword }) => {
-    dispatch(functionAction.getFunctions.request({ offset, limit, keyword }));
+  const getFunctions = ({ offset, limit, keyword, is_active }) => {
+    dispatch(
+      functionAction.getFunctions.request({ offset, limit, keyword, is_active })
+    );
   };
 
   const cleanMessage = () => {
@@ -188,7 +109,7 @@ const Function = () => {
 
   const handleChange = value => event => {
     setInput({ ...input, [value]: event.target.value });
-  }
+  };
 
   const handlePost = e => {
     e.preventDefault();
@@ -196,72 +117,123 @@ const Function = () => {
     if (input.keyword !== '') {
       input.offset = 0;
     }
-    
+
     router.push({
       query: { ...input }
-    })
-    
+    });
+
     cleanMessage();
-    
-    input.keyword = formatInputKeyword({keyword: input.keyword});
-    getFunctions({ ...input, offset: 0 })
-  }
+
+    input.keyword = formatInputKeyword({ keyword: input.keyword });
+    getFunctions({ ...input, offset: 0 });
+  };
 
   const handlePageChange = (e, value) => {
-    const newInput = { ...input, offset: (value - 1) * input.limit }
-    
+    const newInput = { ...input, offset: (value - 1) * input.limit };
+
     router.push({
       query: { ...newInput }
     });
 
     setInput(newInput);
     getFunctions(newInput);
-  }
+  };
+
+  const columns = useMemo(
+    () => [
+      {
+        Header: '#',
+        headerAlign: 'center',
+        align: 'center',
+        accessor: 'index',
+        width: 100
+      },
+      {
+        accessor: 'id',
+        Header: 'ID'
+      },
+      {
+        Header: 'Mã',
+        accessor: 'code'
+      },
+      {
+        Header: 'Tên',
+        accessor: 'name'
+      },
+      {
+        Header: 'Diễn giải',
+        accessor: 'description'
+      },
+      {
+        Header: 'Trạng thái',
+        accessor: 'is_active',
+        headerAlign: 'center',
+        align: 'center',
+        Cell: RenderIsActive
+      },
+      {
+        Header: 'Số vai trò',
+        accessor: 'total_roles'
+      },
+      {
+        id: 'commands',
+        Header: '',
+        Cell: RenderCommand
+      }
+    ],
+    []
+  );
 
   return (
     <MainContent>
-      <Stack direction="row" spacing={3}>
+      <Title name='Chức năng' />
+      <Stack direction='row' spacing={3}>
         <CustomInput
-          id="keyword"
-          variant="outlined"
-          label="Từ khoá"
-          color="primary"
-          type="search"
-          inputType="code"
-          value={input?.keyword || ""}
-          placeholder="Nhập từ khoá để tìm kiếm"
-          onChange={handleChange("keyword")}
+          id='keyword'
+          variant='outlined'
+          label='Từ khoá'
+          color='primary'
+          type='search'
+          inputType='code'
+          value={input?.keyword || ''}
+          placeholder='Nhập từ khoá để tìm kiếm'
+          onChange={handleChange('keyword')}
         />
         <Button
           style={{ height: '3.5rem' }}
           variant="contained"
           onClick={handlePost}
-        >Hiển thị</Button>
+        >
+          Hiển thị
+        </Button>
 
         <FormControl style={{ width: 150 }}>
-          <InputLabel id="is-active-label" variant="outlined">Active</InputLabel>
+          <InputLabel id='is-active-label' variant='outlined'>
+            Active
+          </InputLabel>
           <Select
-            labelId="is-active-label"
-            id="is-active"
-            label="Active"
-            variant="outlined"
+            labelId='is-active-label'
+            id='is-active'
+            label='Active'
+            variant='outlined'
             value={input.is_active}
-            onChange={handleChange("is_active")}
+            onChange={handleChange('is_active')}
           >
-            <MenuItem value={""}> Không chọn </MenuItem>
-            <MenuItem value={"true"}>Đang sử dụng</MenuItem>
-            <MenuItem value={"false"}>Không sử dụng</MenuItem>
+            <MenuItem value={''}> Không chọn </MenuItem>
+            <MenuItem value={'true'}>Đang sử dụng</MenuItem>
+            <MenuItem value={'false'}>Không sử dụng</MenuItem>
           </Select>
         </FormControl>
       </Stack>
 
-      <DataGridWrapper
-        {...functions}
+      <DataTable
+        leading={true}
         columns={columns}
+        {...functions}
         onChange={handlePageChange}
       />
 
-      {message &&
+      {message && (
         <SnackbarWrapper
           key={message.type}
           open={open}
@@ -269,8 +241,9 @@ const Function = () => {
           color={message.type}
           content={message.content}
         />
-      }
-    </MainContent>)
-}
+      )}
+    </MainContent>
+  );
+};
 
-export default React.memo(Function);
+export default Function;

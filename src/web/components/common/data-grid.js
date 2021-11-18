@@ -6,14 +6,6 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import styles from './data-grid.module.scss';
 
-export const renderIsActive = params => {
-  return params.row.is_active ? (
-    <CheckIcon fontSize="large" color="success" />
-  ) : (
-    <CloseIcon fontSize="large" color="error" />
-  );
-};
-
 export const DataGridWrapper = props => {
   const { columns, items, limit, page, pageCount, onChange, loading } = props;
   const show = items && items.length > 0;
@@ -65,5 +57,5 @@ DataGridWrapper.propTypes = {
 
 DataGridWrapper.defaultProps = {
   loading: false,
-  limit: 20,
-}
+  limit: 20
+};
