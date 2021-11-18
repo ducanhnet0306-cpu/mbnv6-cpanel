@@ -15,22 +15,23 @@ import { CustomInput } from '../../components/common/input';
 import { Title } from '../../components/common/title';
 import { formatInputKeyword } from '../../utils/inputParser';
 import { functionAction } from '../../redux/actions';
+import { memo } from 'react';
 import { useRouter } from 'next/router';
 
-export const RenderCommand = ({ cell }) => {
+export const RenderCommand = ({ cell, dispatch }) => {
   const { id, total_roles } = cell.row.values;
   const handleDelete = e => {
     e.preventDefault();
-    dispatch(functionAction.deleteFunctionById.request({ id: e.target.id }));
+    dispatch(functionAction.deleteFunctionById.request({ id: id }));
   };
 
   return (
     <>
       <Stack direction="row" spacing={2}>
         <Button
-          color='warning'
-          size='small'
-          variant='contained'
+          color="warning"
+          size="small"
+          variant="contained"
           onClick={e => {
             e.preventDefault();
             console.log('Sửa: click ', id);
@@ -40,9 +41,9 @@ export const RenderCommand = ({ cell }) => {
         </Button>
 
         <Button
-          color='error'
-          size='small'
-          variant='contained'
+          color="error"
+          size="small"
+          variant="contained"
           onClick={handleDelete}
           disabled={total_roles !== 0}
         >
@@ -50,9 +51,9 @@ export const RenderCommand = ({ cell }) => {
         </Button>
 
         <Button
-          color='info'
-          size='small'
-          variant='contained'
+          color="info"
+          size="small"
+          variant="contained"
           onClick={e => {
             e.preventDefault();
             console.log('Vai trò: click ', id);
@@ -95,7 +96,7 @@ const Function = () => {
   }, [router.query]);
 
   const functions = useSelector(state => state.func);
-  const { message, open, items } = functions;
+  const { message, open } = functions;
 
   const getFunctions = ({ offset, limit, keyword, is_active }) => {
     dispatch(
@@ -119,7 +120,7 @@ const Function = () => {
     }
 
     router.push({
-      query: { ...input }
+      query: input
     });
 
     cleanMessage();
@@ -132,7 +133,7 @@ const Function = () => {
     const newInput = { ...input, offset: (value - 1) * input.limit };
 
     router.push({
-      query: { ...newInput }
+      query: newInput
     });
 
     setInput(newInput);
@@ -146,7 +147,7 @@ const Function = () => {
         headerAlign: 'center',
         align: 'center',
         accessor: 'index',
-        width: 100
+        width: 70
       },
       {
         accessor: 'id',
@@ -154,21 +155,25 @@ const Function = () => {
       },
       {
         Header: 'Mã',
-        accessor: 'code'
+        accessor: 'code',
+        width: 170
       },
       {
         Header: 'Tên',
-        accessor: 'name'
+        accessor: 'name',
+        width: 170
       },
       {
         Header: 'Diễn giải',
-        accessor: 'description'
+        accessor: 'description',
+        width: 200
       },
       {
         Header: 'Trạng thái',
         accessor: 'is_active',
         headerAlign: 'center',
         align: 'center',
+        width: 80,
         Cell: RenderIsActive
       },
       {
@@ -178,7 +183,7 @@ const Function = () => {
       {
         id: 'commands',
         Header: '',
-        Cell: RenderCommand
+        Cell: cell => RenderCommand({ cell, dispatch })
       }
     ],
     []
@@ -186,36 +191,29 @@ const Function = () => {
 
   return (
     <MainContent>
-      <Title name='Chức năng' />
-      <Stack direction='row' spacing={3}>
+      <Title name="Chức năng" />
+      <Stack direction="row" spacing={3}>
         <CustomInput
-          id='keyword'
-          variant='outlined'
-          label='Từ khoá'
-          color='primary'
-          type='search'
-          inputType='code'
-          value={input?.keyword || ''}
-          placeholder='Nhập từ khoá để tìm kiếm'
+          id="keyword"
+          label="Từ khoá"
+          inputType="code"
+          value={input.keyword}
+          placeholder="Nhập từ khoá để tìm kiếm"
           onChange={handleChange('keyword')}
         />
-        <Button
-          style={{ height: '3.5rem' }}
-          variant="contained"
-          onClick={handlePost}
-        >
+        <Button variant="contained" onClick={handlePost}>
           Hiển thị
         </Button>
 
         <FormControl style={{ width: 150 }}>
-          <InputLabel id='is-active-label' variant='outlined'>
+          <InputLabel id="is-active-label" variant="outlined">
             Active
           </InputLabel>
           <Select
-            labelId='is-active-label'
-            id='is-active'
-            label='Active'
-            variant='outlined'
+            labelId="is-active-label"
+            id="is-active"
+            label="Active"
+            variant="outlined"
             value={input.is_active}
             onChange={handleChange('is_active')}
           >
@@ -226,12 +224,7 @@ const Function = () => {
         </FormControl>
       </Stack>
 
-      <DataTable
-        leading={true}
-        columns={columns}
-        {...functions}
-        onChange={handlePageChange}
-      />
+      <DataTable columns={columns} onChange={handlePageChange} {...functions} />
 
       {message && (
         <SnackbarWrapper
@@ -246,4 +239,4 @@ const Function = () => {
   );
 };
 
-export default Function;
+export default memo(Function);

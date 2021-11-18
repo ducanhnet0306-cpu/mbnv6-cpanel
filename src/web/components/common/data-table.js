@@ -7,20 +7,21 @@ import {
   TableHead,
   TableRow
 } from '@mui/material';
-import { useResizeColumns, useTable } from 'react-table';
 
 import CheckIcon from '@mui/icons-material/Check';
 import CloseIcon from '@mui/icons-material/Close';
 import { Loading } from './loading';
+import PropTypes from 'prop-types';
 import styles from './data-grid.module.scss';
 import { useMemo } from 'react';
+import { useTable } from 'react-table';
 
 export const RenderIsActive = ({ cell }) => {
   const { is_active } = cell.row.values;
   return is_active ? (
-    <CheckIcon fontSize='large' color='success' />
+    <CheckIcon fontSize="large" color="success" />
   ) : (
-    <CloseIcon fontSize='large' color='error' />
+    <CloseIcon fontSize="large" color="error" />
   );
 };
 
@@ -45,9 +46,8 @@ const DataTable = props => {
   const { getTableProps, getTableBodyProps, headerGroups, rows, prepareRow } =
     useTable({
       columns,
-      data: [...items],
+      data: items,
       defaultColumn,
-      useResizeColumns,
       initialState: {
         hiddenColumns: [...(hiddenColumns || []), 'id']
       }
@@ -60,7 +60,7 @@ const DataTable = props => {
       <Box className={styles.dataGridWrapper}>
         {show && (
           <Table
-            padding='none'
+            padding="none"
             {...getTableProps()}
             className={styles.dataGrid}
           >
@@ -92,7 +92,7 @@ const DataTable = props => {
                         <TableCell
                           sx={{ padding: '5px' }}
                           className={
-                            row.values.index % 2 == 0
+                            row.values.index % 2
                               ? styles.evenRow
                               : styles.oddRow
                           }
@@ -116,14 +116,14 @@ const DataTable = props => {
         <Pagination
           boundaryCount={0}
           className={styles.pagination}
-          color='primary'
+          color="primary"
           count={pageCount}
           onChange={onChange}
           page={page}
           showFirstButton
           showLastButton
           siblingCount={2}
-          size='medium'
+          size="medium"
         />
       )}
     </>
@@ -131,3 +131,18 @@ const DataTable = props => {
 };
 
 export default DataTable;
+
+DataTable.propTypes = {
+  loading: PropTypes.bool,
+  columns: PropTypes.array.isRequired,
+  items: PropTypes.array,
+  limit: PropTypes.number,
+  page: PropTypes.number,
+  pageCount: PropTypes.number,
+  onChange: PropTypes.func.isRequired
+};
+
+DataTable.defaultProps = {
+  loading: false,
+  limit: 20
+};
