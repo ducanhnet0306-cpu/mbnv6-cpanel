@@ -1,17 +1,10 @@
-import React from 'react';
-import PropTypes from 'prop-types';
 import { Box, Pagination } from '@mui/material';
+
 import { DataGrid } from '@mui/x-data-grid';
 import { Loading } from './loading';
+import PropTypes from 'prop-types';
+import React from 'react';
 import styles from './data-grid.module.scss';
-
-export const renderIsActive = params => {
-  return params.row.is_active ? (
-    <CheckIcon fontSize="large" color="success" />
-  ) : (
-    <CloseIcon fontSize="large" color="error" />
-  );
-};
 
 export const DataGridWrapper = props => {
   const { columns, items, limit, page, pageCount, onChange, loading } = props;
@@ -60,4 +53,9 @@ DataGridWrapper.propTypes = {
   page: PropTypes.number,
   pageCount: PropTypes.number,
   onChange: PropTypes.func.isRequired
+};
+
+DataGridWrapper.defaultProps = {
+  loading: false,
+  limit: 20
 };

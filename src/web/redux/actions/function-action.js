@@ -13,7 +13,6 @@ export const functionAction = {
   getFunctions: { ...createRequestTypes('FUNCTION_GET_ALL') },
   deleteFunctionById: { ...createRequestTypes('FUNCTION_DELETE_BY_ID') },
   cleanMessage: () => action(singleFunctionActions.CLEAN_MESSAGE, {}),
-  filterIsActive: p => action(singleFunctionActions.IS_ACTIVE, { p }),
 
   // Saga watchers
   saga: {
@@ -36,10 +35,6 @@ export const functionAction = {
 
     *watchCleanMessage() {
       yield takeEvery(singleFunctionActions.CLEAN_MESSAGE, cleanMessage);
-    },
-
-    *watchIsFilter() {
-      yield takeEvery(singleFunctionActions.IS_ACTIVE, filterIsActive);
     }
   }
 };

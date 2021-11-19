@@ -27,7 +27,6 @@ function functionReducer(state = initialState, action) {
       return {
         ...state,
         items: [...items],
-        _items: [...items],
         ...p,
         ...pageInfo,
         total: res.total,
@@ -41,7 +40,7 @@ function functionReducer(state = initialState, action) {
         isFirstLoad: false,
         loading: true,
         open: false
-      };
+      }
     }
 
     case functionAction.getFunctions.FAILURE: {
@@ -58,7 +57,6 @@ function functionReducer(state = initialState, action) {
     case functionAction.deleteFunctionById.SUCCESS: {
       return {
         ...state,
-        _items: [...state._items.filter(item => item.id != p.id)],
         items: [...state.items.filter(item => item.id != p.id)],
         ...{ loading: false },
         open: true,
@@ -77,30 +75,6 @@ function functionReducer(state = initialState, action) {
         open: true,
         message: { type: 'error', content: action.error.message }
       };
-    }
-
-    // FILTER
-    case singleFunctionActions.IS_ACTIVE: {
-      switch (p.is_active) {
-        case '': {
-          return { ...state, items: [...state._items] };
-        }
-
-        case 'true': {
-          let _temp = [...state._items];
-          _temp = _temp.filter(item => item.is_active);
-          return { ...state, items: [..._temp] };
-        }
-
-        case 'false': {
-          let _temp = [...state._items];
-          _temp = _temp.filter(item => !item.is_active);
-          return { ...state, items: [..._temp] };
-        }
-
-        default:
-          return state;
-      }
     }
 
     // CLEAN MESSAGE
