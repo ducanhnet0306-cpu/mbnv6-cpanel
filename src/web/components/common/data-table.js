@@ -5,6 +5,7 @@ import {
   TableBody,
   TableCell,
   TableHead,
+  TablePagination,
   TableRow
 } from '@mui/material';
 
@@ -25,13 +26,53 @@ export const RenderIsActive = ({ cell }) => {
   );
 };
 
-export const RenderHeader = props => {
-  return <label className={styles.header}>{props && props.name}</label>;
+const Paginator = props => {
+  const { page, pageCount, onChange, hasNext } = props;
+  switch (props.mode) {
+    case 'normal':
+      return (
+        <Pagination
+          boundaryCount={0}
+          className={styles.pagination}
+          color="primary"
+          count={pageCount}
+          onChange={onChange}
+          page={page}
+          showFirstButton
+          showLastButton
+          siblingCount={2}
+          size="medium"
+        />
+      );
+
+    case 'unlimited':
+      return (
+        <TablePagination
+          component="div" // div vì nằm ngoài table.
+          labelRowsPerPage="" // k hiển thị chọn Item/page
+          labelDisplayedRows={() => ``} //
+          rowsPerPageOptions={[-1]}
+          rowsPerPage={-1} // required.
+          page={page - 1} // zero-based index.
+          count={-1} // k biết số lượng trang.
+          backIconButtonProps={{
+            title: 'Trang trước'
+          }}
+          nextIconButtonProps={{
+            disabled: !hasNext, // hasNext truyền từ props.
+            title: 'Trang sau'
+          }}
+          onPageChange={onChange}
+        />
+      );
+
+    default:
+      return <></>;
+  }
 };
 
 const DataTable = props => {
-  const { columns, items, page, pageCount, onChange, loading, hiddenColumns } =
-    props;
+  const { columns, items, loading, hiddenColumns } = props;
 
   //TODO: Resizable columns
   const defaultColumn = useMemo(
@@ -112,20 +153,7 @@ const DataTable = props => {
           </Table>
         )}
       </Box>
-      {show && (
-        <Pagination
-          boundaryCount={0}
-          className={styles.pagination}
-          color="primary"
-          count={pageCount}
-          onChange={onChange}
-          page={page}
-          showFirstButton
-          showLastButton
-          siblingCount={2}
-          size="medium"
-        />
-      )}
+      {show && <Paginator {...props} />}
     </>
   );
 };
