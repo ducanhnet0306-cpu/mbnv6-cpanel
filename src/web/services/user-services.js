@@ -22,5 +22,11 @@ export const userServices = {
   compactCpanels: () => usePrivateApi().get(`/v1/users/compact-cpanels`),
 
   getFunctions: p => usePrivateApi().get(`/v1/functions?${stringify(p)}`),
-  deleteFunctionById: p => usePrivateApi().delete(`/v1/functions/${p.id}`)
+  deleteFunctionById: p => usePrivateApi().delete(`/v1/functions/${p.id}`),
+
+  getUserTypes: () => usePrivateApi().get('/v1/users/user-types'),
+  filterUsers: params => usePrivateApi().get(`/v1/users?${stringify(params)}`),
+
+  checkPhone: p => usePrivateApi().post('/v1/users/check-phone', p),
+  createUser: p => usePrivateApi().post('/v1/users/create', p)
 };

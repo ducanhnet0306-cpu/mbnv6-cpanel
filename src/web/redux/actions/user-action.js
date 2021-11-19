@@ -1,3 +1,6 @@
+import { takeEvery } from '@redux-saga/core/effects';
+import { utilAction } from '.';
+import { userServices } from '../../services';
 import { createRequestTypes } from './util-action';
 
 export const userAction = {
@@ -20,5 +23,56 @@ export const userAction = {
   updateSetting: { ...createRequestTypes('USER_UPDATE_SETTING') },
 
   getById: { ...createRequestTypes('USER_GET_BY_ID') },
-  compactCpanels: { ...createRequestTypes('USER_COMPACT_CPANELS') }
+  compactCpanels: { ...createRequestTypes('USER_COMPACT_CPANELS') },
+
+  // User management.
+  filterUsers: { ...createRequestTypes('USER_FILTER_USERS') },
+  getUserTypes: { ...createRequestTypes('USER_GET_USER_TYPES') },
+
+  checkPhone: { ...createRequestTypes('USER_CHECK_PHONE') },
+  createUser: { ...createRequestTypes('USER_CREATE_USER') },
+
+  saga: {
+    *watchAll() {
+      const saga = userAction.saga;
+      const items = [
+        saga.watchFilterUsers,
+        saga.watchGetUserTypes,
+        saga.watchCheckPhone,
+        saga.watchCreateuser
+      ];
+      yield utilAction.watchAll(items);
+    },
+    *watchFilterUsers() {
+      yield takeEvery(userAction.filterUsers.REQUEST, filterUsers);
+    },
+    *watchGetUserTypes() {
+      yield takeEvery(userAction.getUserTypes.REQUEST, getUserTypes);
+    },
+
+    *watchCheckPhone() {
+      yield takeEvery(userAction.checkPhone.REQUEST, checkPhone);
+    },
+    *watchCreateuser() {
+      yield takeEvery(userAction.createUser.REQUEST, createUser);
+    }
+  }
 };
+
+const filterUsers = utilAction.bind(
+  userAction.filterUsers,
+  userServices.filterUsers
+);
+const getUserTypes = utilAction.bind(
+  userAction.getUserTypes,
+  userServices.getUserTypes
+);
+
+const checkPhone = utilAction.bind(
+  userAction.checkPhone,
+  userServices.checkPhone
+);
+const createUser = utilAction.bind(
+  userAction.createUser,
+  userServices.createUser
+);
