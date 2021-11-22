@@ -11,7 +11,7 @@ import {
   takeEvery,
   takeLatest
 } from 'redux-saga/effects';
-import { category, userAction } from './actions';
+import { category, otpAction, userAction } from './actions';
 
 import { api } from '../services/api';
 import es6promise from 'es6-promise';
@@ -96,7 +96,12 @@ function* watchLoginFlow() {
 }
 
 function* rootSaga() {
-  yield all([call(watchLoginFlow), call(functionAction.saga.watchAll)]);
+  yield all([
+    call(watchLoginFlow),
+    call(functionAction.saga.watchAll),
+    call(userAction.saga.watchAll),
+    call(otpAction.saga.watchAll)
+  ]);
 }
 
 export default rootSaga;

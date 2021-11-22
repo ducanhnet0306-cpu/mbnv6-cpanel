@@ -10,11 +10,25 @@ const initialState = {
   is_login: false,
 
   compactCpanels: [],
-  getById: null
+  getById: null,
+
+  filteredUser: {
+    users: [],
+    hasNext: false,
+    loading: false,
+    error: undefined
+  },
+  userType: {
+    userTypes: [],
+    error: undefined
+  },
+
+  checkPhone: { loading: false, response: undefined, error: undefined },
+  createUser: { loading: false, user: undefined, error: undefined }
 };
 const user = userAction;
 function userReducer(state = initialState, action) {
-  var resp = action.response || {};
+  const resp = action.response || {};
 
   switch (action.type) {
     case user.login.SUCCESS: {
@@ -64,6 +78,110 @@ function userReducer(state = initialState, action) {
     case user.getById.SUCCESS: {
       return { ...state, getById: resp };
     }
+
+    // cpanels.
+    case user.filterUsers.REQUEST:
+      return {
+        ...state,
+        filteredUser: {
+          ...state.filteredUser,
+          loading: true,
+          error: undefined
+        }
+      };
+    case user.filterUsers.SUCCESS: {
+      // Add 'index' property.
+      const { p } = action;
+      const users = resp.cpanels.map((user, index) => ({
+        ...user,
+        index: p.offset + index + 1
+      }));
+      return {
+        ...state,
+        filteredUser: {
+          ...state.filteredUser,
+          users,
+          hasNext: resp.has_next,
+          loading: false,
+          error: undefined
+        }
+      };
+    }
+    case user.filterUsers.FAILURE:
+      return {
+        ...state,
+        filteredUser: {
+          ...state.filteredUser,
+          users: [],
+          loading: false,
+          error: action.error
+        }
+      };
+
+    // User types.
+    case user.getUserTypes.REQUEST:
+      return { ...state };
+    case user.getUserTypes.SUCCESS: {
+      // Mapping giá trị cho component.
+      const userTypes = resp.map(item => ({
+        id: item.user_types.id,
+        name: item.user_types.name
+      }));
+      return { ...state, userType: { userTypes, error: undefined } };
+    }
+    case user.getUserTypes.FAILURE:
+      return {
+        ...state,
+        userType: { ...state.userType, error: action.error }
+      };
+
+    // Check phone.
+    case user.checkPhone.REQUEST:
+      return {
+        ...state,
+        checkPhone: { ...state.checkPhone, loading: true, error: undefined }
+      };
+
+    case user.checkPhone.SUCCESS:
+      return {
+        ...state,
+        checkPhone: {
+          ...state.checkPhone,
+          response: resp,
+          loading: false,
+          error: undefined
+        }
+      };
+
+    case user.checkPhone.FAILURE:
+      return {
+        ...state,
+        checkPhone: { ...state.checkPhone, loading: false, error: action.error }
+      };
+
+    // Create user.
+    case user.createUser.REQUEST:
+      return {
+        ...state,
+        createUser: {
+          ...state.createUser,
+          loading: true,
+          user: undefined,
+          error: undefined
+        }
+      };
+
+    case user.createUser.SUCCESS:
+      return {
+        ...state,
+        createUser: { ...state.createUser, loading: false, user: resp }
+      };
+
+    case user.createUser.FAILURE:
+      return {
+        ...state,
+        createUser: { ...state.createUser, loading: false, error: action.error }
+      };
 
     default:
       return state;

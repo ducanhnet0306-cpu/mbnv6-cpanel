@@ -18,8 +18,8 @@ import { useMemo } from 'react';
 import { useTable } from 'react-table';
 
 export const RenderIsActive = ({ cell }) => {
-  const { is_active } = cell.row.values;
-  return is_active ? (
+  const isActive = cell.value;
+  return isActive ? (
     <CheckIcon fontSize="large" color="success" />
   ) : (
     <CloseIcon fontSize="large" color="error" />
@@ -27,7 +27,7 @@ export const RenderIsActive = ({ cell }) => {
 };
 
 const Paginator = props => {
-  const { page, pageCount, onChange, hasNext } = props;
+  const { page, pageCount, limit, onChange, hasNext } = props;
   switch (props.mode) {
     case 'normal':
       return (
@@ -49,17 +49,17 @@ const Paginator = props => {
       return (
         <TablePagination
           component="div" // div vì nằm ngoài table.
-          labelRowsPerPage="" // k hiển thị chọn Item/page
-          labelDisplayedRows={() => ``} //
-          rowsPerPageOptions={[-1]}
-          rowsPerPage={-1} // required.
-          page={page - 1} // zero-based index.
-          count={-1} // k biết số lượng trang.
+          labelRowsPerPage="" // Chưa chọn limit.
+          labelDisplayedRows={({ from, to }) => `Hiển thị ${from} - ${to}`}
+          rowsPerPageOptions={[-1]} // Hiện tại chưa cho chọn limit.
+          rowsPerPage={limit}
+          page={page} // zero-based index (Bắt đầu từ 0).
+          count={-1}
           backIconButtonProps={{
             title: 'Trang trước'
           }}
           nextIconButtonProps={{
-            disabled: !hasNext, // hasNext truyền từ props.
+            disabled: !hasNext,
             title: 'Trang sau'
           }}
           onPageChange={onChange}
@@ -72,7 +72,7 @@ const Paginator = props => {
 };
 
 const DataTable = props => {
-  const { columns, items, loading, hiddenColumns } = props;
+  const { columns, items, loading, hiddenColumns, stickyHeader } = props;
 
   //TODO: Resizable columns
   const defaultColumn = useMemo(
@@ -104,6 +104,7 @@ const DataTable = props => {
             padding="none"
             {...getTableProps()}
             className={styles.dataGrid}
+            stickyHeader={stickyHeader}
           >
             <TableHead>
               {headerGroups.map(headerGroup => (
@@ -162,15 +163,28 @@ export default DataTable;
 
 DataTable.propTypes = {
   loading: PropTypes.bool,
+  stickyHeader: PropTypes.bool,
+  /**
+   * Mode của Pagination, nhận 1 trong 2 giá trị 'normal' hoặc 'unlimited'.
+   */
+  mode: PropTypes.oneOf(['normal', 'unlimited']),
   columns: PropTypes.array.isRequired,
   items: PropTypes.array,
   limit: PropTypes.number,
+  /**
+   * Trang hiện tại.
+   * Mode 'normal': trang bắt đầu từ 1. Mode 'unlimited': trang bắt đầu từ 0.
+   */
   page: PropTypes.number,
+  /**
+   * Tổng số trang (mode 'normal').
+   */
   pageCount: PropTypes.number,
   onChange: PropTypes.func.isRequired
 };
 
 DataTable.defaultProps = {
   loading: false,
-  limit: 20
+  limit: 20,
+  mode: 'normal'
 };
