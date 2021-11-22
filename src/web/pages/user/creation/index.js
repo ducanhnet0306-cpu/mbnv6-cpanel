@@ -11,12 +11,9 @@ import { useEffect, useState } from 'react';
 import { MainContent, VerifyOtp } from 'components/common';
 import { userAction } from 'redux/actions';
 import { useDispatch, useSelector } from 'react-redux';
+import { isPhoneValid } from 'utils';
 
 const defaultSx = { width: 350 };
-
-const isPhoneValid = (phone = '') => {
-  return /^0\d{9}$/.test(phone);
-};
 
 const NewUserInfo = ({ user }) => {
   const [showPassword, setShowPassword] = useState(false);
@@ -75,7 +72,7 @@ const AccountCreation = ({}) => {
   }, [checkPhone.error]);
 
   useEffect(() => {
-    if (checkPhone.response && checkPhone.response.code === 'success') {
+    if (checkPhone.response?.code === 'success') {
       setOpenVerifyOtp(true);
     }
   }, [checkPhone.response]);

@@ -13,7 +13,7 @@ import { Box } from '@mui/system';
 import PropTypes from 'prop-types';
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { otpAction } from '../../redux/actions';
+import { otpAction } from 'redux/actions';
 
 const propTypes = {
   /**
@@ -51,7 +51,8 @@ const defaultProps = {
   phone: '',
   captcha: '',
   isRegister: false,
-  sendOtpWhenOpen: false
+  sendOtpWhenOpen: false,
+  closeHandler: () => void 0
 };
 
 const isOtpValid = (otp = '') => /^[0-9]{1,6}$/.test(otp);
@@ -84,7 +85,7 @@ export const VerifyOtp = ({
   }, [open]);
 
   useEffect(() => {
-    if (verifyOtp.otpVerify && closeHandler) {
+    if (verifyOtp.otpVerify) {
       closeHandler({ otp, phone, otpVerify: verifyOtp.otpVerify });
     }
   }, [verifyOtp.otpVerify]);
