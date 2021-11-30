@@ -64,14 +64,7 @@ export const RenderCommand = ({ cell, dispatch, router }) => {
           variant="contained"
           onClick={e => {
             e.preventDefault();
-            router.push(
-              {
-                pathname: '/function/edit',
-                hash: `id=${id}&description=${description}`
-              },
-              null,
-              { shallow: true }
-            );
+            alert('Clicked');
           }}
         >
           {'Danh sách vai trò'}
@@ -109,18 +102,6 @@ const Function = () => {
       setInput(params);
     }
   }, [router.isReady]);
-
-  useEffect(() => {
-    const onHashChangeStart = url => {
-      console.log(`Path changing to ${url}`);
-    };
-
-    router.events.on('hashChangeStart', onHashChangeStart);
-
-    return () => {
-      router.events.off('hashChangeStart', onHashChangeStart);
-    };
-  }, [router.events]);
 
   const functions = useSelector(state => state.func);
   const { message, open } = functions;
@@ -235,9 +216,6 @@ const Function = () => {
           <Button variant="contained" onClick={handlePost}>
             Hiển thị
           </Button>
-          <Button variant="contained" onClick={handleEditNav}>
-            Go
-          </Button>
 
           <FormControl style={{ width: 150 }}>
             <InputLabel id="is-active-label" variant="outlined">
@@ -256,6 +234,23 @@ const Function = () => {
               <MenuItem value="false">Không sử dụng</MenuItem>
             </Select>
           </FormControl>
+
+          <Button
+            variant="contained"
+            onClick={e => {
+              e.preventDefault();
+              router.push(
+                {
+                  pathname: '/function/add',
+                  hash: ''
+                },
+                null,
+                { shallow: true }
+              );
+            }}
+          >
+            Thêm mới
+          </Button>
         </Stack>
 
         <DataTable

@@ -1,4 +1,6 @@
-export const normal = /^[A-Za-z0-9_. ]+$/;
+export const normalWithSpaceAndDot = /^[A-Za-z0-9_. ]+$/;
+
+export const onlyAlphabetAndNumeric = /^[a-z0-9]+$/;
 
 export const specialCharacter = new RegExp(
   "[~`!@#$%^&()_={}\\[\\]\\:;,\\.\\/<>\\\\*\\-+\\?']"

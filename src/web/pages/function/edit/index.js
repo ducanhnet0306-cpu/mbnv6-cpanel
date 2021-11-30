@@ -10,16 +10,17 @@ import {
   TextField
 } from '@mui/material';
 import { Controller, useForm } from 'react-hook-form';
-import React, { useEffect } from 'react';
+import { MainContent, SnackbarWrapper } from 'components/common';
+import { memo, useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 
-import { MainContent } from 'components/common';
 import { Title } from 'components/common/title';
+import { functionAction } from 'redux/actions';
 import queryString from 'query-string';
+import { resources } from 'resources';
 import styles from 'pages/function/function.module.scss';
 import { useRouter } from 'next/router';
 import { yupResolver } from '@hookform/resolvers/yup';
-
-let renderCount = 0;
 
 const editFunctionSchema = yup
   .object()
@@ -28,9 +29,9 @@ const editFunctionSchema = yup
     code: yup.string(),
     name: yup
       .string()
-      .min(1, 'Thiếu thông tin tên chức năng')
-      .max(150, 'Tên chức năng dài tối đa 150 ký tự')
-      .required('Thiếu tên chức năng'),
+      .min(1, resources.func.functionNameIsInvalidLength)
+      .max(150, resources.func.functionNameIsInvalidLength)
+      .required(resources.func.functionNameIsRequired),
     description: yup.string(),
     is_active: yup.string()
   })
@@ -38,7 +39,10 @@ const editFunctionSchema = yup
 
 const EditFunction = () => {
   // init
-  console.log(renderCount++);
+  const dispatch = useDispatch();
+
+  const { message, open } = useSelector(state => state.func);
+
   const router = useRouter();
 
   const {
@@ -54,26 +58,27 @@ const EditFunction = () => {
       code: '',
       name: '',
       description: '',
-      is_active: ''
+      is_active: 'true'
     }
   });
 
-  console.log(
-    'errors: ',
-    errors,
-    'isDirty:',
-    isDirty,
-    'isSubmitting: ',
-    isSubmitting
-  );
-
   //functions
+  const cleanMessage = () => {
+    dispatch(functionAction.cleanMessage());
+  };
+
   const onSubmit = (data, e) => {
     e.preventDefault();
 
     const { id, code, name, description, is_active } = data;
 
+    cleanMessage();
+
+    dispatch(functionAction.editFunctionById.request({ ...data }));
+
     const hash = `id=${id}&code=${code}&name=${name}&description=${description}&is_active=${is_active}`;
+
+    reset({ ...data }, { keepDirty: false });
 
     router.push(
       {
@@ -86,18 +91,17 @@ const EditFunction = () => {
   };
 
   // effect
-
   useEffect(() => {
     const result = queryString.parse(location.hash);
     reset({ ...result });
-  }, [router.events]);
+  }, []);
 
   return (
     <>
       <MainContent>
         <Title name="Chức năng: Sửa" />
         <form className={styles.formStyle} onSubmit={handleSubmit(onSubmit)}>
-          <Stack direction="column" spacing={3}>
+          <Stack direction="column" spacing={5}>
             <Controller
               name="code"
               control={control}
@@ -111,6 +115,7 @@ const EditFunction = () => {
                 />
               )}
             />
+
             <Controller
               name="name"
               control={control}
@@ -127,6 +132,7 @@ const EditFunction = () => {
                 />
               )}
             />
+
             <Controller
               name="description"
               control={control}
@@ -145,7 +151,7 @@ const EditFunction = () => {
             <Controller
               name="is_active"
               control={control}
-              render={({ field: { onChange, onBlur, value, name } }) => (
+              render={({ field: { onChange, onBlur, value, name, ref } }) => (
                 <FormControl style={{ width: 200 }}>
                   <InputLabel id="is-active-label" variant="outlined">
                     Active
@@ -176,9 +182,19 @@ const EditFunction = () => {
             </Button>
           </Stack>
         </form>
+
+        {message && (
+          <SnackbarWrapper
+            key={message.type}
+            open={open}
+            handleClose={() => cleanMessage}
+            color={message.type}
+            content={message.content}
+          />
+        )}
       </MainContent>
     </>
   );
 };
 
-export default React.memo(EditFunction);
+export default memo(EditFunction);

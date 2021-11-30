@@ -18,6 +18,7 @@ export const initialState = {
 function functionReducer(state = initialState, action) {
   let res = action.response || {};
   let p = action.p || {};
+
   switch (action.type) {
     // GET
     case functionAction.getFunctions.SUCCESS: {
@@ -40,7 +41,7 @@ function functionReducer(state = initialState, action) {
         isFirstLoad: false,
         loading: true,
         open: false
-      }
+      };
     }
 
     case functionAction.getFunctions.FAILURE: {
@@ -48,6 +49,50 @@ function functionReducer(state = initialState, action) {
         ...initialState,
 
         loading: false,
+        open: true,
+        message: { type: 'error', content: action.error.message }
+      };
+    }
+
+    // POST
+    case functionAction.addFunction.SUCCESS: {
+      return {
+        ...state,
+        open: true,
+        message: { type: 'success', content: action.response.message }
+      };
+    }
+
+    case functionAction.addFunction.REQUEST: {
+      return { ...state, ...{ loading: true } };
+    }
+
+    case functionAction.addFunction.FAILURE: {
+      return {
+        ...state,
+        ...{ loading: false },
+        open: true,
+        message: { type: 'error', content: action.error.message }
+      };
+    }
+
+    // PUT
+    case functionAction.editFunctionById.SUCCESS: {
+      return {
+        ...state,
+        open: true,
+        message: { type: 'success', content: action.response.message }
+      };
+    }
+
+    case functionAction.editFunctionById.REQUEST: {
+      return { ...state, ...{ loading: true } };
+    }
+
+    case functionAction.editFunctionById.FAILURE: {
+      return {
+        ...state,
+        ...{ loading: false },
         open: true,
         message: { type: 'error', content: action.error.message }
       };
