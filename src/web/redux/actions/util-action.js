@@ -22,7 +22,7 @@ export function createActions(act) {
 }
 
 export function action(type, payload = {}) {
-  console.log({ type: type, payload: payload });
+  // console.log({ type: type, payload: payload });
   return { type, ...payload };
 }
 

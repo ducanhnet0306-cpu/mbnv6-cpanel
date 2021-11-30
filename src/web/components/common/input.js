@@ -1,6 +1,6 @@
 import PropTypes from 'prop-types';
 import { TextField } from '@mui/material';
-import { specialCharacter } from '../../utils/const';
+import { specialCharacter } from 'utils';
 
 export const CustomInput = props => {
   const onKeyPress = e => {

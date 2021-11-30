@@ -25,8 +25,7 @@ export const SnackbarWrapper = props => {
 SnackbarWrapper.propTypes = {
   align: PropTypes.object,
   content: PropTypes.string,
-  key: PropTypes.string,
-  onClose: PropTypes.func.isRequired,
+  handleClose: PropTypes.func.isRequired,
   open: PropTypes.bool.isRequired
 };
 
