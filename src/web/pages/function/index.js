@@ -8,24 +8,22 @@ import {
 } from '@mui/material';
 import DataTable, { RenderIsActive } from 'components/common/data-table';
 import { MainContent, SnackbarWrapper } from 'components/common';
+import { memo, useCallback, useEffect, useMemo, useState } from 'react';
+import { parse, stringify } from 'query-string';
 import { useDispatch, useSelector } from 'react-redux';
-import { useEffect, useMemo, useState } from 'react';
 
 import { CustomInput } from 'components/common/input';
 import { Title } from 'components/common/title';
 import { functionAction } from 'redux/actions';
-import { memo } from 'react';
 import { useRouter } from 'next/router';
 
 export const RenderCommand = ({ cell, dispatch, router }) => {
-  const { id, name, code, description, is_active, total_roles } =
-    cell.row.values;
+  const { id, total_roles } = cell.row.values;
 
   const handleDelete = e => {
     e.preventDefault();
     dispatch(functionAction.deleteFunctionById.request({ id: id }));
   };
-
   return (
     <>
       <Stack direction="row" spacing={2}>
@@ -38,7 +36,7 @@ export const RenderCommand = ({ cell, dispatch, router }) => {
             router.push(
               {
                 pathname: '/function/edit',
-                hash: `id=${id}&code=${code}&name=${name}&description=${description}&is_active=${is_active}`
+                hash: stringify({ id })
               },
               null,
               { shallow: true }
@@ -87,21 +85,13 @@ const Function = () => {
   });
 
   useEffect(() => {
-    if (
-      Object.getOwnPropertyNames(router.query).length > 0 &&
-      functions &&
-      functions.isFirstLoad
-    ) {
-      const params = {
-        offset: parseInt(router.query.offset) || 0,
-        limit: parseInt(router.query.limit) || 20,
-        keyword: router.query.keyword || '',
-        is_active: router.query.is_active
-      };
-      getFunctions({ ...params });
+    if (location.hash) {
+      const params = parse(location.hash, { parseNumbers: true });
+      console.log(params);
+      getFunctions(params);
       setInput(params);
     }
-  }, [router.isReady]);
+  }, []);
 
   const functions = useSelector(state => state.func);
   const { message, open } = functions;
@@ -127,9 +117,14 @@ const Function = () => {
       input.offset = 0;
     }
 
-    router.push({
-      query: input
-    });
+    router.push(
+      {
+        pathname: '/function',
+        hash: stringify(input)
+      },
+      undefined,
+      { shallow: true }
+    );
 
     cleanMessage();
 
@@ -139,9 +134,14 @@ const Function = () => {
   const handlePageChange = (e, value) => {
     const newInput = { ...input, offset: (value - 1) * input.limit };
 
-    router.push({
-      query: newInput
-    });
+    router.push(
+      {
+        pathname: '/function',
+        hash: stringify(newInput)
+      },
+      undefined,
+      { shallow: true }
+    );
 
     setInput(newInput);
     getFunctions(newInput);
@@ -195,10 +195,6 @@ const Function = () => {
     ],
     []
   );
-
-  const handleEditNav = () => {
-    router.push();
-  };
 
   return (
     <>

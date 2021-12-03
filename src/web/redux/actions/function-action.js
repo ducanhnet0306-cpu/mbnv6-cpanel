@@ -13,7 +13,8 @@ export const functionAction = {
   addFunction: { ...createRequestTypes('FUNCTION_ADD') },
   cleanMessage: () => action(singleFunctionActions.CLEAN_MESSAGE, {}),
   deleteFunctionById: { ...createRequestTypes('FUNCTION_DELETE_BY_ID') },
-  editFunctionById: { ...createRequestTypes('FUNCTION_EDIT') },
+  editFunctionById: { ...createRequestTypes('FUNCTION_EDIT_BY_ID') },
+  getFunctionById: { ...createRequestTypes('FUNCTION_GET_BY_ID') },
   getFunctions: { ...createRequestTypes('FUNCTION_GET_ALL') },
 
   // Saga watchers
@@ -22,6 +23,7 @@ export const functionAction = {
       const saga = functionAction.saga;
       const items = [
         saga.watchAddFunction,
+        saga.watchGetFunctionById,
         saga.watchGetFunctions,
         saga.watchDeleteFunctionById,
         saga.watchEditFunctionById
@@ -42,6 +44,10 @@ export const functionAction = {
         functionAction.deleteFunctionById.REQUEST,
         deleteFunctionById
       );
+    },
+
+    *watchGetFunctionById() {
+      yield takeEvery(functionAction.getFunctionById.REQUEST, getFunctionById);
     },
 
     *watchGetFunctions() {
@@ -70,6 +76,11 @@ const deleteFunctionById = utilAction.bind(
 const editFunctionById = utilAction.bind(
   functionAction.editFunctionById,
   userServices.editFunctionById
+);
+
+const getFunctionById = utilAction.bind(
+  functionAction.getFunctionById,
+  userServices.getFunctionById
 );
 
 const getFunctions = utilAction.bind(

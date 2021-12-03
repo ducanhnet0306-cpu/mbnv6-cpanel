@@ -82,8 +82,7 @@ const AddFunction = () => {
 
     router.push(
       {
-        pathname: '/function/add',
-        hash: hash
+        pathname: '/function/add'
       },
       undefined,
       { shallow: true }
@@ -95,10 +94,10 @@ const AddFunction = () => {
   };
 
   // effect
-  useEffect(() => {
-    const result = queryString.parse(location.hash);
-    reset({ ...result });
-  }, []);
+  // useEffect(() => {
+  //   const result = queryString.parse(location.hash);
+  //   reset({ ...result });
+  // }, []);
 
   return (
     <>

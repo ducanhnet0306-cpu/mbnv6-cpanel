@@ -30,5 +30,6 @@ export const userServices = {
   addFunction: p => usePrivateApi().post(`/v1/functions`, p),
   deleteFunctionById: p => usePrivateApi().delete(`/v1/functions/${p.id}`, p),
   editFunctionById: p => usePrivateApi().put(`/v1/functions/${p.id}`, p),
+  getFunctionById: p => usePrivateApi().get(`/v1/functions/${p.id}`),
   getFunctions: p => usePrivateApi().get(`/v1/functions?${stringify(p)}`)
 };

@@ -1,5 +1,6 @@
 import FlareIcon from '@mui/icons-material/Flare';
-import { Stack } from '@mui/material';
+import Link from 'next/link';
+import PropTypes from 'prop-types';
 import styled from 'styled-components';
 
 const TitleWrapper = styled.div`
@@ -10,6 +11,7 @@ const TitleWrapper = styled.div`
   padding: 5px;
   align-items: center;
   margin-bottom: 10px;
+  cursor: pointer;
   > span {
     margin-left: 15px;
     color: rgb(245, 115, 1);
@@ -21,16 +23,28 @@ const TitleWrapper = styled.div`
 
 export const Title = props => {
   return (
-    <TitleWrapper>
-      <FlareIcon
-        sx={{
-          fontSize: 50,
-          backgroundColor: 'rgb(245, 115, 1)',
-          color: 'white',
-          borderRadius: 15
-        }}
-      />
-      <span>{props.name}</span>
-    </TitleWrapper>
+    <Link href={props.url}>
+      <TitleWrapper>
+        <FlareIcon
+          sx={{
+            fontSize: 50,
+            backgroundColor: 'rgb(245, 115, 1)',
+            color: 'white',
+            borderRadius: 15
+          }}
+        />
+        <span>{props.name}</span>
+      </TitleWrapper>
+    </Link>
   );
+};
+
+Title.propTypes = {
+  name: PropTypes.string,
+  url: PropTypes.string
+};
+
+Title.defaultProps = {
+  name: '#',
+  url: '#'
 };

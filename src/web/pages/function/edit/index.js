@@ -11,12 +11,12 @@ import {
 } from '@mui/material';
 import { Controller, useForm } from 'react-hook-form';
 import { MainContent, SnackbarWrapper } from 'components/common';
-import { memo, useEffect } from 'react';
+import { memo, useCallback, useEffect } from 'react';
+import { parse, stringify } from 'query-string';
 import { useDispatch, useSelector } from 'react-redux';
 
 import { Title } from 'components/common/title';
 import { functionAction } from 'redux/actions';
-import queryString from 'query-string';
 import { resources } from 'resources';
 import styles from 'pages/function/function.module.scss';
 import { useRouter } from 'next/router';
@@ -41,7 +41,7 @@ const EditFunction = () => {
   // init
   const dispatch = useDispatch();
 
-  const { message, open } = useSelector(state => state.func);
+  const { message, open, item } = useSelector(state => state.func);
 
   const router = useRouter();
 
@@ -63,6 +63,10 @@ const EditFunction = () => {
   });
 
   //functions
+  const getFunctionById = ({ id }) => {
+    dispatch(functionAction.getFunctionById.request({ id }));
+  };
+
   const cleanMessage = () => {
     dispatch(functionAction.cleanMessage());
   };
@@ -70,20 +74,18 @@ const EditFunction = () => {
   const onSubmit = (data, e) => {
     e.preventDefault();
 
-    const { id, code, name, description, is_active } = data;
+    const { id } = data;
 
     cleanMessage();
 
     dispatch(functionAction.editFunctionById.request({ ...data }));
-
-    const hash = `id=${id}&code=${code}&name=${name}&description=${description}&is_active=${is_active}`;
 
     reset({ ...data }, { keepDirty: false });
 
     router.push(
       {
         pathname: '/function/edit',
-        hash: hash
+        hash: stringify({ id })
       },
       undefined,
       { shallow: true }
@@ -92,9 +94,31 @@ const EditFunction = () => {
 
   // effect
   useEffect(() => {
-    const result = queryString.parse(location.hash);
-    reset({ ...result });
+    if (!item) {
+      const { id } = parse(location.hash, { parseNumbers: true });
+      getFunctionById({ id });
+    } else {
+      reset(item);
+    }
+  }, [item]);
+
+  const handleHashChange = useCallback((url, { shallow }) => {
+    console.log(url, shallow);
   }, []);
+
+  useEffect(() => {
+    router.events.on('routeChangeStart', handleHashChange);
+    router.events.on('routeChangeComplete', handleHashChange);
+    router.events.on('routeChangeError', handleHashChange);
+    router.events.on('hashChangeStart', handleHashChange);
+
+    return () => {
+      router.events.off('routeChangeStart', handleHashChange);
+      router.events.off('routeChangeComplete', handleHashChange);
+      router.events.off('routeChangeError', handleHashChange);
+      router.events.off('hashChangeStart', handleHashChange);
+    };
+  }, [router]);
 
   return (
     <>
@@ -179,6 +203,17 @@ const EditFunction = () => {
               disabled={!isDirty || isSubmitting}
             >
               Áp dụng
+            </Button>
+            <Button
+              variant="contained"
+              sx={{ maxWidth: 200, alignSelf: 'flex-end' }}
+              color="primary"
+              onClick={e => {
+                e.preventDefault();
+                console.log(isDirty);
+              }}
+            >
+              Test
             </Button>
           </Stack>
         </form>

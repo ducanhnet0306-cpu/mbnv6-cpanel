@@ -3,7 +3,6 @@ import { functionAction, singleFunctionActions } from '../actions';
 
 export const initialState = {
   isFirstLoad: true,
-  _items: [],
   items: [],
   offset: 0,
   limit: 0,
@@ -18,9 +17,26 @@ export const initialState = {
 function functionReducer(state = initialState, action) {
   let res = action.response || {};
   let p = action.p || {};
-
   switch (action.type) {
-    // GET
+    // GET: BY ID
+    case functionAction.getFunctionById.SUCCESS: {
+      return { ...state, item: res, loading: false };
+    }
+
+    case functionAction.getFunctionById.REQUEST: {
+      return { ...state, loading: true, open: false };
+    }
+
+    case functionAction.getFunctionById.FAILURE: {
+      return {
+        ...initialState,
+        loading: false,
+        open: true,
+        message: { type: 'error', content: action.error.message }
+      };
+    }
+
+    // GET: ALL
     case functionAction.getFunctions.SUCCESS: {
       const pageInfo = getPageInfo(p.offset, p.limit, res.total);
       const items = res.functions;
@@ -47,7 +63,6 @@ function functionReducer(state = initialState, action) {
     case functionAction.getFunctions.FAILURE: {
       return {
         ...initialState,
-
         loading: false,
         open: true,
         message: { type: 'error', content: action.error.message }
