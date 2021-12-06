@@ -6,25 +6,24 @@ import {
   Select,
   Stack
 } from '@mui/material';
-import DataTable, { RenderIsActive } from '../../components/common/data-table';
-import { MainContent, SnackbarWrapper } from '../../components/common';
+import DataTable, { RenderIsActive } from 'components/common/data-table';
+import { MainContent, SnackbarWrapper } from 'components/common';
+import { memo, useEffect, useMemo, useState } from 'react';
+import { parse, stringify } from 'query-string';
 import { useDispatch, useSelector } from 'react-redux';
-import { useEffect, useMemo, useState } from 'react';
 
-import { CustomInput } from '../../components/common/input';
-import { Title } from '../../components/common/title';
-import { formatInputKeyword } from '../../utils/inputParser';
-import { functionAction } from '../../redux/actions';
-import { memo } from 'react';
+import { CustomInput } from 'components/common/input';
+import { Title } from 'components/common/title';
+import { functionAction } from 'redux/actions';
 import { useRouter } from 'next/router';
 
-export const RenderCommand = ({ cell, dispatch }) => {
+export const RenderCommand = ({ cell, dispatch, router }) => {
   const { id, total_roles } = cell.row.values;
+
   const handleDelete = e => {
     e.preventDefault();
     dispatch(functionAction.deleteFunctionById.request({ id: id }));
   };
-
   return (
     <>
       <Stack direction="row" spacing={2}>
@@ -34,7 +33,14 @@ export const RenderCommand = ({ cell, dispatch }) => {
           variant="contained"
           onClick={e => {
             e.preventDefault();
-            console.log('Sửa: click ', id);
+            router.push(
+              {
+                pathname: '/function/edit',
+                hash: stringify({ id })
+              },
+              null,
+              { shallow: true }
+            );
           }}
         >
           {'Sửa'}
@@ -56,7 +62,7 @@ export const RenderCommand = ({ cell, dispatch }) => {
           variant="contained"
           onClick={e => {
             e.preventDefault();
-            console.log('Vai trò: click ', id);
+            alert('Clicked');
           }}
         >
           {'Danh sách vai trò'}
@@ -79,21 +85,12 @@ const Function = () => {
   });
 
   useEffect(() => {
-    if (
-      Object.getOwnPropertyNames(router.query).length > 0 &&
-      functions &&
-      functions.isFirstLoad
-    ) {
-      const params = {
-        offset: parseInt(router.query.offset) || 0,
-        limit: parseInt(router.query.limit) || 20,
-        keyword: router.query.keyword || '',
-        is_active: router.query.is_active
-      };
-      getFunctions({ ...params });
+    if (location.hash) {
+      const params = parse(location.hash, { parseNumbers: true });
+      getFunctions(params);
       setInput(params);
     }
-  }, [router.query]);
+  }, []);
 
   const functions = useSelector(state => state.func);
   const { message, open } = functions;
@@ -119,22 +116,31 @@ const Function = () => {
       input.offset = 0;
     }
 
-    router.push({
-      query: input
-    });
+    router.push(
+      {
+        pathname: '/function',
+        hash: stringify(input)
+      },
+      undefined,
+      { shallow: true }
+    );
 
     cleanMessage();
 
-    input.keyword = formatInputKeyword({ keyword: input.keyword });
     getFunctions({ ...input, offset: 0 });
   };
 
   const handlePageChange = (e, value) => {
     const newInput = { ...input, offset: (value - 1) * input.limit };
 
-    router.push({
-      query: newInput
-    });
+    router.push(
+      {
+        pathname: '/function',
+        hash: stringify(newInput)
+      },
+      undefined,
+      { shallow: true }
+    );
 
     setInput(newInput);
     getFunctions(newInput);
@@ -183,59 +189,83 @@ const Function = () => {
       {
         id: 'commands',
         Header: '',
-        Cell: cell => RenderCommand({ cell, dispatch })
+        Cell: cell => RenderCommand({ cell, dispatch, router })
       }
     ],
     []
   );
 
   return (
-    <MainContent>
-      <Title name="Chức năng" />
-      <Stack direction="row" spacing={3}>
-        <CustomInput
-          id="keyword"
-          label="Từ khoá"
-          inputType="code"
-          value={input.keyword}
-          placeholder="Nhập từ khoá để tìm kiếm"
-          onChange={handleChange('keyword')}
-        />
-        <Button variant="contained" onClick={handlePost}>
-          Hiển thị
-        </Button>
+    <>
+      <MainContent>
+        <Title name="Chức năng" />
+        <Stack direction="row" spacing={3}>
+          <CustomInput
+            id="keyword"
+            label="Từ khoá"
+            inputType="code"
+            value={input.keyword}
+            placeholder="Nhập từ khoá để tìm kiếm"
+            onChange={handleChange('keyword')}
+          />
+          <Button variant="contained" onClick={handlePost}>
+            Hiển thị
+          </Button>
 
-        <FormControl style={{ width: 150 }}>
-          <InputLabel id="is-active-label" variant="outlined">
-            Active
-          </InputLabel>
-          <Select
-            labelId="is-active-label"
-            id="is-active"
-            label="Active"
-            variant="outlined"
-            value={input.is_active}
-            onChange={handleChange('is_active')}
+          <FormControl style={{ width: 150 }}>
+            <InputLabel id="is-active-label" variant="outlined">
+              Active
+            </InputLabel>
+            <Select
+              labelId="is-active-label"
+              id="is-active"
+              label="Active"
+              variant="outlined"
+              value={input.is_active}
+              onChange={handleChange('is_active')}
+            >
+              <MenuItem value=""> Không chọn </MenuItem>
+              <MenuItem value="true">Đang sử dụng</MenuItem>
+              <MenuItem value="false">Không sử dụng</MenuItem>
+            </Select>
+          </FormControl>
+
+          <Button
+            variant="contained"
+            onClick={e => {
+              e.preventDefault();
+              router.push(
+                {
+                  pathname: '/function/add',
+                  hash: ''
+                },
+                null,
+                { shallow: true }
+              );
+            }}
           >
-            <MenuItem value={''}> Không chọn </MenuItem>
-            <MenuItem value={'true'}>Đang sử dụng</MenuItem>
-            <MenuItem value={'false'}>Không sử dụng</MenuItem>
-          </Select>
-        </FormControl>
-      </Stack>
+            Thêm mới
+          </Button>
+        </Stack>
 
-      <DataTable columns={columns} onChange={handlePageChange} {...functions} />
-
-      {message && (
-        <SnackbarWrapper
-          key={message.type}
-          open={open}
-          handleClose={() => cleanMessage}
-          color={message.type}
-          content={message.content}
+        <DataTable
+          columns={columns}
+          onChange={handlePageChange}
+          {...functions}
+          mode="normal"
         />
-      )}
-    </MainContent>
+
+        {message && (
+          <SnackbarWrapper
+            key={message.type}
+            open={open}
+            handleClose={() => cleanMessage}
+            color={message.type}
+            content={message.content}
+          />
+        )}
+      </MainContent>
+    </>
   );
 };
 
