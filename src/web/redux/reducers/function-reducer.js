@@ -2,7 +2,6 @@ import { addIndex, getPageInfo } from '../../utils';
 import { functionAction, singleFunctionActions } from '../actions';
 
 export const initialState = {
-  isFirstLoad: true,
   items: [],
   offset: 0,
   limit: 0,
@@ -24,7 +23,7 @@ function functionReducer(state = initialState, action) {
     }
 
     case functionAction.getFunctionById.REQUEST: {
-      return { ...state, loading: true, open: false };
+      return { ...state, ...{ loading: true }, open: false };
     }
 
     case functionAction.getFunctionById.FAILURE: {
@@ -54,9 +53,7 @@ function functionReducer(state = initialState, action) {
     case functionAction.getFunctions.REQUEST: {
       return {
         ...state,
-        isFirstLoad: false,
-        loading: true,
-        open: false
+        ...{ loading: true }
       };
     }
 
@@ -73,6 +70,7 @@ function functionReducer(state = initialState, action) {
     case functionAction.addFunction.SUCCESS: {
       return {
         ...state,
+        loading: false,
         open: true,
         message: { type: 'success', content: action.response.message }
       };
@@ -85,7 +83,7 @@ function functionReducer(state = initialState, action) {
     case functionAction.addFunction.FAILURE: {
       return {
         ...state,
-        ...{ loading: false },
+        loading: false,
         open: true,
         message: { type: 'error', content: action.error.message }
       };
@@ -95,6 +93,7 @@ function functionReducer(state = initialState, action) {
     case functionAction.editFunctionById.SUCCESS: {
       return {
         ...state,
+        loading: false,
         open: true,
         message: { type: 'success', content: action.response.message }
       };
@@ -107,7 +106,7 @@ function functionReducer(state = initialState, action) {
     case functionAction.editFunctionById.FAILURE: {
       return {
         ...state,
-        ...{ loading: false },
+        loading: false,
         open: true,
         message: { type: 'error', content: action.error.message }
       };
@@ -118,7 +117,7 @@ function functionReducer(state = initialState, action) {
       return {
         ...state,
         items: [...state.items.filter(item => item.id != p.id)],
-        ...{ loading: false },
+        loading: false,
         open: true,
         message: { type: 'success', content: action.response.message }
       };
@@ -131,7 +130,7 @@ function functionReducer(state = initialState, action) {
     case functionAction.deleteFunctionById.FAILURE: {
       return {
         ...state,
-        ...{ loading: false },
+        loading: false,
         open: true,
         message: { type: 'error', content: action.error.message }
       };

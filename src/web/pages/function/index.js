@@ -8,7 +8,7 @@ import {
 } from '@mui/material';
 import DataTable, { RenderIsActive } from 'components/common/data-table';
 import { MainContent, SnackbarWrapper } from 'components/common';
-import { memo, useCallback, useEffect, useMemo, useState } from 'react';
+import { memo, useEffect, useMemo, useState } from 'react';
 import { parse, stringify } from 'query-string';
 import { useDispatch, useSelector } from 'react-redux';
 
@@ -87,7 +87,6 @@ const Function = () => {
   useEffect(() => {
     if (location.hash) {
       const params = parse(location.hash, { parseNumbers: true });
-      console.log(params);
       getFunctions(params);
       setInput(params);
     }

@@ -35,10 +35,6 @@ export const functionAction = {
       yield takeEvery(functionAction.addFunction.REQUEST, addFunction);
     },
 
-    *watchCleanMessage() {
-      yield takeEvery(singleFunctionActions.CLEAN_MESSAGE, cleanMessage);
-    },
-
     *watchDeleteFunctionById() {
       yield takeEvery(
         functionAction.deleteFunctionById.REQUEST,

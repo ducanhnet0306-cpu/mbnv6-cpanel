@@ -11,16 +11,14 @@ import {
 } from '@mui/material';
 import { Controller, useForm } from 'react-hook-form';
 import { MainContent, SnackbarWrapper } from 'components/common';
-import { memo, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
 import { Title } from 'components/common/title';
 import { functionAction } from 'redux/actions';
+import { memo } from 'react';
 import { onlyAlphabetAndNumeric } from 'utils';
-import queryString from 'query-string';
 import { resources } from 'resources';
 import styles from 'pages/function/function.module.scss';
-import { useRouter } from 'next/router';
 import { yupResolver } from '@hookform/resolvers/yup';
 
 const addFunctionSchema = yup
@@ -28,15 +26,10 @@ const addFunctionSchema = yup
   .shape({
     code: yup
       .string()
+      .required(resources.func.functionCodeIsRequired)
       .min(3, resources.func.functionCodeIsInvalidLength)
-      .max(50, resources.func.functionCodeIsInvalidLength)
-      .matches(onlyAlphabetAndNumeric, resources.func.functionCodeIsInvalid)
-      .required(resources.func.functionCodeIsRequired),
-    name: yup
-      .string()
-      .min(1, resources.func.functionNameIsInvalidLength)
-      .max(150, resources.func.functionNameIsInvalidLength)
-      .required(resources.func.functionNameIsRequired),
+      .matches(onlyAlphabetAndNumeric, resources.func.functionCodeIsInvalid),
+    name: yup.string().required(resources.func.functionNameIsRequired),
     description: yup.string(),
     is_active: yup.string()
   })
@@ -47,8 +40,6 @@ const AddFunction = () => {
   const dispatch = useDispatch();
 
   const { message, open } = useSelector(state => state.func);
-
-  const router = useRouter();
 
   const {
     control,
@@ -70,22 +61,17 @@ const AddFunction = () => {
   const onSubmit = (data, e) => {
     e.preventDefault();
 
-    const { code, name, description, is_active } = data;
-
     dispatch(functionAction.addFunction.request({ ...data }));
 
     cleanMessage();
 
-    const hash = `code=${code}&name=${name}&description=${description}&is_active=${is_active}`;
-
-    reset({ ...data }, { keepDirty: false });
-
-    router.push(
+    reset(
+      { ...null },
       {
-        pathname: '/function/add'
-      },
-      undefined,
-      { shallow: true }
+        keepDirty: false,
+        keepDefaultValues: true,
+        keepValues: false
+      }
     );
   };
 
@@ -93,16 +79,10 @@ const AddFunction = () => {
     dispatch(functionAction.cleanMessage());
   };
 
-  // effect
-  // useEffect(() => {
-  //   const result = queryString.parse(location.hash);
-  //   reset({ ...result });
-  // }, []);
-
   return (
     <>
       <MainContent>
-        <Title name="Chức năng: Thêm mới" />
+        <Title name="Chức năng: Thêm mới" url="/function" />
         <form className={styles.formStyle} onSubmit={handleSubmit(onSubmit)}>
           <Stack direction="column" spacing={5}>
             <Controller
@@ -112,7 +92,9 @@ const AddFunction = () => {
                 <TextField
                   id={name}
                   label="Mã chức năng"
+                  type="text"
                   value={value}
+                  inputProps={{ maxLength: 50 }}
                   onChange={onChange}
                   onBlur={onBlur}
                   error={!!errors.code}
@@ -129,7 +111,9 @@ const AddFunction = () => {
                 <TextField
                   id={name}
                   label="Tên chức năng"
+                  type="text"
                   value={value}
+                  inputProps={{ maxLength: 150 }}
                   onChange={onChange}
                   onBlur={onBlur}
                   error={!!errors.name}

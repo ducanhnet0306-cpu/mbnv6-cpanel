@@ -11,7 +11,7 @@ import {
 } from '@mui/material';
 import { Controller, useForm } from 'react-hook-form';
 import { MainContent, SnackbarWrapper } from 'components/common';
-import { memo, useCallback, useEffect } from 'react';
+import { memo, useEffect } from 'react';
 import { parse, stringify } from 'query-string';
 import { useDispatch, useSelector } from 'react-redux';
 
@@ -27,11 +27,7 @@ const editFunctionSchema = yup
   .shape({
     id: yup.number().required(),
     code: yup.string(),
-    name: yup
-      .string()
-      .min(1, resources.func.functionNameIsInvalidLength)
-      .max(150, resources.func.functionNameIsInvalidLength)
-      .required(resources.func.functionNameIsRequired),
+    name: yup.string().required(resources.func.functionNameIsRequired),
     description: yup.string(),
     is_active: yup.string()
   })
@@ -102,28 +98,10 @@ const EditFunction = () => {
     }
   }, [item]);
 
-  const handleHashChange = useCallback((url, { shallow }) => {
-    console.log(url, shallow);
-  }, []);
-
-  useEffect(() => {
-    router.events.on('routeChangeStart', handleHashChange);
-    router.events.on('routeChangeComplete', handleHashChange);
-    router.events.on('routeChangeError', handleHashChange);
-    router.events.on('hashChangeStart', handleHashChange);
-
-    return () => {
-      router.events.off('routeChangeStart', handleHashChange);
-      router.events.off('routeChangeComplete', handleHashChange);
-      router.events.off('routeChangeError', handleHashChange);
-      router.events.off('hashChangeStart', handleHashChange);
-    };
-  }, [router]);
-
   return (
     <>
       <MainContent>
-        <Title name="Chức năng: Sửa" />
+        <Title name="Chức năng: Sửa" url="/function" url="/function" />
         <form className={styles.formStyle} onSubmit={handleSubmit(onSubmit)}>
           <Stack direction="column" spacing={5}>
             <Controller
@@ -148,6 +126,8 @@ const EditFunction = () => {
                   id={name}
                   label="Tên chức năng"
                   value={value}
+                  type="text"
+                  inputProps={{ maxLength: 150 }}
                   onChange={onChange}
                   onBlur={onBlur}
                   error={!!errors.name}
@@ -164,6 +144,7 @@ const EditFunction = () => {
                 <TextField
                   id={name}
                   label="Mô tả"
+                  type="text"
                   value={value}
                   onChange={onChange}
                   onBlur={onBlur}
@@ -203,17 +184,6 @@ const EditFunction = () => {
               disabled={!isDirty || isSubmitting}
             >
               Áp dụng
-            </Button>
-            <Button
-              variant="contained"
-              sx={{ maxWidth: 200, alignSelf: 'flex-end' }}
-              color="primary"
-              onClick={e => {
-                e.preventDefault();
-                console.log(isDirty);
-              }}
-            >
-              Test
             </Button>
           </Stack>
         </form>
