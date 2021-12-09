@@ -2,6 +2,8 @@
 
 .cardContainer {
   display: flex;
+  flex-wrap: wrap;
+  overflow: auto;
   &--card1 {
     margin-left: 1rem;
     margin-right: 1rem;

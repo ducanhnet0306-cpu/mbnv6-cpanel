@@ -1,29 +1,27 @@
-import GlobalStyle from '../../styles/global-style';
-import { MainContent } from '../common';
-import React from 'react';
-import styled from 'styled-components';
-
-export const Main = styled.div`
-  display: flex;
-  flex-direction: row;
-  height: 100%;
-  width: 100%;
-`;
-
-export const LeftSideBar = styled.div`
-  display: flex;
-  flex-basis: 200px;
-  flex-direction: column;
-`;
+import { useContext } from 'react';
+import { LayoutContext } from './common';
+import { LayoutType } from 'resources';
+import { HorizontalLayout, MinimalLayout, VerticalLayout } from './types';
 
 export const Layout = ({ children }) => {
-  return (
-    <>
-      <GlobalStyle />
-      <Main>
-        <LeftSideBar>LeftSideBar</LeftSideBar>
-        <MainContent>{children}</MainContent>
-      </Main>
-    </>
-  );
+  const layoutContext = useContext(LayoutContext);
+
+  const Render = () => {
+    switch (layoutContext.theme) {
+      case LayoutType.horizontal: {
+        return <HorizontalLayout>{children}</HorizontalLayout>;
+      }
+      case LayoutType.vertical: {
+        return <VerticalLayout>{children}</VerticalLayout>;
+      }
+      case LayoutType.minimal: {
+        return <MinimalLayout>{children}</MinimalLayout>;
+      }
+      default: {
+        return <MinimalLayout>{children}</MinimalLayout>;
+      }
+    }
+  };
+
+  return <Render />;
 };
