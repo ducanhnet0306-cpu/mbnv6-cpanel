@@ -14,6 +14,9 @@ import PropTypes from 'prop-types';
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { otpAction } from 'redux/actions';
+import { yupResolver } from '@hookform/resolvers/yup';
+import { Controller, useForm } from 'react-hook-form';
+import * as yup from 'yup';
 
 const propTypes = {
   /**
@@ -55,8 +58,13 @@ const defaultProps = {
   closeHandler: () => void 0
 };
 
-const isOtpValid = (otp = '') => /^[0-9]{1,6}$/.test(otp);
-const otpLength = 6;
+const schema = yup
+  .object({
+    otp: yup
+      .string()
+      .matches(/^[0-9]{6}$/, 'Phải là ký tự số và có độ dài bằng 6')
+  })
+  .required();
 
 export const VerifyOtp = ({
   open,
@@ -66,7 +74,18 @@ export const VerifyOtp = ({
   sendOtpWhenOpen,
   closeHandler
 }) => {
-  const [otp, setOtp] = useState('');
+  const {
+    control,
+    handleSubmit,
+    getValues,
+    formState: { errors }
+  } = useForm({
+    defaultValues: {
+      otp: ''
+    },
+    resolver: yupResolver(schema),
+    mode: 'onBlur'
+  });
   const { sendOtp, verifyOtp } = useSelector(state => state.otp);
 
   const dispatch = useDispatch();
@@ -86,19 +105,16 @@ export const VerifyOtp = ({
 
   useEffect(() => {
     if (verifyOtp.otpVerify) {
-      closeHandler({ otp, phone, otpVerify: verifyOtp.otpVerify });
+      closeHandler({
+        otp: getValues('otp'),
+        phone,
+        otpVerify: verifyOtp.otpVerify
+      });
     }
   }, [verifyOtp.otpVerify]);
 
-  const changeOtpHandler = e => {
-    const { value } = e.target;
-    if (value === '' || isOtpValid(value)) {
-      setOtp(value);
-    }
-  };
-
-  const verifyOtpHandler = () => {
-    dispatch(otpAction.verifyOtp.request({ phone, otp, captcha }));
+  const verifyOtpHandler = values => {
+    dispatch(otpAction.verifyOtp.request({ ...values, phone, captcha }));
   };
 
   const copyOtpVerifyHandler = () => {
@@ -107,66 +123,78 @@ export const VerifyOtp = ({
 
   return (
     <Dialog open={open} maxWidth={false}>
-      <DialogTitle>Xác thực số điện thoại {phone}</DialogTitle>
-      <DialogContent>
-        <Box
-          sx={{
-            display: 'flex',
-            flexDirection: 'column',
-            m: 'auto',
-            width: 'fit-content',
-            alignContent: 'center',
-            alignItems: 'center'
-          }}
-        >
-          <TextField
-            label="Mã xác thực OTP"
-            helperText="Phải là ký tự số và có độ dài bằng 6"
-            value={otp}
-            onChange={changeOtpHandler}
-          />
-          <DialogContentText>Chưa nhận được mã OTP?</DialogContentText>
-          <Button sx={{ maxWidth: 100 }} onClick={sendOtpHandler}>
-            Gửi lại
-          </Button>
-
-          {verifyOtp.otpVerify && (
-            <DialogContentText>
-              Mã xác thực otp: {verifyOtp.otpVerify}
-              <Button
-                title="Sao chép"
-                startIcon={<ContentCopyIcon />}
-                onClick={copyOtpVerifyHandler}
-              />
-            </DialogContentText>
-          )}
-
-          {/* Error */}
-          {sendOtp.error && (
-            <Alert severity="error">{sendOtp.error.message}</Alert>
-          )}
-          {sendOtp.response && <Alert>{sendOtp.response.message}</Alert>}
-
-          {verifyOtp.error && (
-            <Alert severity="error">{verifyOtp.error.message}</Alert>
-          )}
-          {/* End of Error */}
-        </Box>
-        <DialogActions>
-          <Button
-            variant="outlined"
-            disabled={
-              otp.length < otpLength || verifyOtp.otpVerify !== undefined
-            }
-            onClick={verifyOtpHandler}
+      <form onSubmit={handleSubmit(verifyOtpHandler)}>
+        <DialogTitle>Xác thực số điện thoại {phone}</DialogTitle>
+        <DialogContent>
+          <Box
+            sx={{
+              display: 'flex',
+              flexDirection: 'column',
+              m: 'auto',
+              width: 'fit-content',
+              alignContent: 'center',
+              alignItems: 'center'
+            }}
           >
-            Xác thực OTP
-          </Button>
-          <Button variant="outlined" onClick={closeHandler}>
-            Đóng
-          </Button>
-        </DialogActions>
-      </DialogContent>
+            <Controller
+              control={control}
+              name="otp"
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  id="otp"
+                  label="Mã xác thực OTP"
+                  error={!!errors.otp}
+                  helperText={errors.otp?.message}
+                  inputProps={{ maxLength: 6 }}
+                />
+              )}
+            />
+
+            <DialogContentText>Chưa nhận được mã OTP?</DialogContentText>
+            <Button sx={{ maxWidth: 100 }} onClick={sendOtpHandler}>
+              Gửi lại
+            </Button>
+
+            {verifyOtp.otpVerify && (
+              <DialogContentText>
+                Mã xác thực otp: {verifyOtp.otpVerify}
+                <Button
+                  title="Sao chép"
+                  startIcon={<ContentCopyIcon />}
+                  onClick={copyOtpVerifyHandler}
+                />
+              </DialogContentText>
+            )}
+
+            {/* Error */}
+            {sendOtp.error && (
+              <Alert severity="error">{sendOtp.error.message}</Alert>
+            )}
+            {sendOtp.response && <Alert>{sendOtp.response.message}</Alert>}
+
+            {verifyOtp.error && (
+              <Alert severity="error">{verifyOtp.error.message}</Alert>
+            )}
+            {/* End of Error */}
+          </Box>
+          <DialogActions>
+            <Button
+              variant="outlined"
+              disabled={
+                Object.keys(errors).length > 0 ||
+                verifyOtp.otpVerify !== undefined
+              }
+              type="submit"
+            >
+              Xác thực OTP
+            </Button>
+            <Button variant="outlined" onClick={closeHandler}>
+              Đóng
+            </Button>
+          </DialogActions>
+        </DialogContent>
+      </form>
     </Dialog>
   );
 };

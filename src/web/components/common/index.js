@@ -7,3 +7,4 @@ export * from './loading';
 export * from './main-content';
 export * from './snackbar';
 export * from './title';
+export * from './verify-otp';
