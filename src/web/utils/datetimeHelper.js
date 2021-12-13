@@ -10,19 +10,22 @@ export function isDateValid(date) {
 }
 
 export const defaultDateTimeFormat = 'dd/MM/yyyy HH:mm';
+export const defaultDateFormat = 'dd/MM/yyyy';
+export const defaultDateMask = '__/__/____';
 
 /**
- * Format date sang string, định dạng mặc định 'dd/MM/yyyy HH:mm'.
+ * Format date sang string.
  * @param {Date | string} date
+ * @param {string} dateFormat @default 'dd/MM/yyyy HH:mm'
  * @returns Giá trị Date đã format sang string.
  */
-export function formatDateTime(date) {
+export function formatDateTime(date, dateFormat = defaultDateTimeFormat) {
   try {
     if (date !== undefined) {
       if (date instanceof Date) {
-        return format(date, defaultDateTimeFormat);
+        return format(date, dateFormat);
       } else {
-        return format(new Date(date), defaultDateTimeFormat);
+        return format(new Date(date), dateFormat);
       }
     }
 
@@ -31,4 +34,9 @@ export function formatDateTime(date) {
     console.error(e);
     return '';
   }
+}
+
+export function resetTime(date, hours, minutes, seconds, milliseconds = 0) {
+  date.setHours(hours, minutes, seconds, milliseconds);
+  return date;
 }
