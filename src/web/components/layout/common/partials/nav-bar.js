@@ -6,7 +6,7 @@ export const NavBar = () => {
     <LayoutNavBar>
       {data.map((x, index) => (
         <DropDown key={'navbar-' + index} items={x.subMenu}>
-          {x.menu}
+          <>{x.menu}</>
         </DropDown>
       ))}
     </LayoutNavBar>

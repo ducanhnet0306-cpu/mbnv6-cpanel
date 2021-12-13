@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Collapse } from 'components/common';
 import { Header, LayoutVertical, Main, MainContent, SideBar } from '../common';
-import GlobalStyle from '../../../styles/global-style';
+import GlobalStyle from 'styles/global-style';
 
 export const VerticalLayout = ({ children }) => {
   const [collapse, setCollapse] = useState(false);

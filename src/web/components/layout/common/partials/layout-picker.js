@@ -3,31 +3,15 @@ import { LayoutType } from 'resources';
 import { IconButton, Typography } from '@mui/material';
 import {
   LayoutContext,
-  LayoutIcon,
-  LayoutImage,
-  LayoutName,
   LayoutPicker,
   LayoutPickerContent,
   LayoutPickerHeader,
-  LayoutTypeFrame
+  LayoutThumbnail
 } from '..';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import CloseIcon from '@mui/icons-material/Close';
 
 export const Picker = ({ onClick }) => {
   const layoutContext = useContext(LayoutContext);
-
-  const LayoutComponent = ({ src, alt, name, onClick }) => {
-    return (
-      <LayoutTypeFrame onClick={onClick}>
-        <LayoutImage src={src} alt={alt} />
-        {name === layoutContext.theme && (
-          <LayoutIcon as={CheckCircleIcon} color="success" />
-        )}
-        <LayoutName>{name}</LayoutName>
-      </LayoutTypeFrame>
-    );
-  };
 
   return (
     <LayoutPicker>
@@ -39,19 +23,21 @@ export const Picker = ({ onClick }) => {
       </LayoutPickerHeader>
 
       <LayoutPickerContent>
-        <LayoutComponent
+        <LayoutThumbnail
           src="/images/horizontal.png"
           alt="Horizontal Layout"
           name="Horizontal"
           onClick={() => layoutContext.changeTheme(LayoutType.horizontal)}
         />
-        <LayoutComponent
+
+        <LayoutThumbnail
           src="/images/vertical.png"
           alt="Vertical Layout"
           name="Vertical"
           onClick={() => layoutContext.changeTheme(LayoutType.vertical)}
         />
-        <LayoutComponent
+
+        <LayoutThumbnail
           src="/images/minimal.png"
           alt="Minimal Layout"
           name="Minimal"

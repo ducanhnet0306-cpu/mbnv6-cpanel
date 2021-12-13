@@ -10,10 +10,8 @@ import DataTable, { RenderIsActive } from 'components/common/data-table';
 import { memo, useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { parse, stringify } from 'query-string';
-import { SnackbarWrapper } from '../../components/common';
-import { MainContent } from '../../components/layout/common';
-import { CustomInput } from 'components/common/input';
-import { Title } from 'components/common/title';
+import { CustomInput, SnackbarWrapper, Title } from 'components/common';
+import { MainContent } from 'components/layout/common';
 import { functionAction } from 'redux/actions';
 import { useRouter } from 'next/router';
 
@@ -250,7 +248,7 @@ const Function = () => {
           </Stack>
 
           <DataTable
-            stickyHeader="stickyHeader"
+            stickyHeader
             columns={columns}
             onChange={handlePageChange}
             {...functions}
