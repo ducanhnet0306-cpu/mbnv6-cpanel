@@ -24,7 +24,7 @@ const LayoutHeader = styled.div`
 const LayoutHeaderContent = styled.div`
   align-items: center;
   display: flex;
-  flexgrow: 1;
+  flex-grow: 1;
   justify-content: space-around;
   height: 100%;
   width: 100%;

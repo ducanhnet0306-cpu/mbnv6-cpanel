@@ -2,15 +2,38 @@ import { addIndex, getPageInfo } from '../../utils';
 import { functionAction, singleFunctionActions } from '../actions';
 
 export const initialState = {
-  items: [],
-  offset: 0,
-  limit: 0,
-  page: 0,
-  pageCount: 0,
-  keyword: '',
-  total: 0,
+  isFirstLoad: true,
+  loading: false,
   message: { type: null, content: null },
-  open: false
+  open: false,
+
+  func: { value: {}, _id: 0 },
+
+  functions: {
+    items: [],
+    total: 0,
+
+    page: 0,
+    pageCount: 0,
+
+    // GET /functions's params
+    keyword: '',
+    is_active: '',
+    offset: 0,
+    limit: 20
+  },
+
+  roles: {
+    items: [],
+    page: 0,
+    pageCount: 0,
+    total: 0,
+
+    // GET /roles/by-function's params
+    keyword: '',
+    offset: 0,
+    limit: 20
+  }
 };
 
 function functionReducer(state = initialState, action) {
@@ -19,16 +42,16 @@ function functionReducer(state = initialState, action) {
   switch (action.type) {
     // GET: BY ID
     case functionAction.getFunctionById.SUCCESS: {
-      return { ...state, item: res, loading: false };
+      return { ...state, func: { value: res, _id: p.id }, loading: false };
     }
 
     case functionAction.getFunctionById.REQUEST: {
-      return { ...state, ...{ loading: true }, open: false };
+      return { ...state, loading: true, open: false };
     }
 
     case functionAction.getFunctionById.FAILURE: {
       return {
-        ...initialState,
+        ...state,
         loading: false,
         open: true,
         message: { type: 'error', content: action.error.message }
@@ -38,14 +61,12 @@ function functionReducer(state = initialState, action) {
     // GET: ALL
     case functionAction.getFunctions.SUCCESS: {
       const pageInfo = getPageInfo(p.offset, p.limit, res.total);
-      const items = res.functions;
-      addIndex(items, p.offset);
+      const functions = res.functions;
+      addIndex(functions, p.offset);
       return {
         ...state,
-        items: [...items],
-        ...p,
-        ...pageInfo,
-        total: res.total,
+        isFirstLoad: false,
+        functions: { items: functions, ...p, ...pageInfo, total: res.total },
         loading: false
       };
     }
@@ -53,11 +74,41 @@ function functionReducer(state = initialState, action) {
     case functionAction.getFunctions.REQUEST: {
       return {
         ...state,
-        ...{ loading: true }
+        roles: { ...initialState.roles },
+        loading: true
       };
     }
 
     case functionAction.getFunctions.FAILURE: {
+      return {
+        ...initialState,
+        isFirstLoad: false,
+        loading: false,
+        open: true,
+        message: { type: 'error', content: action.error.message }
+      };
+    }
+
+    // GET: ROLES BY FUNCTIONID
+    case functionAction.getRolesByFunctionId.SUCCESS: {
+      const pageInfo = getPageInfo(p.offset, p.limit, res.total);
+      const roles = res.roles;
+      addIndex(roles, p.offset);
+      return {
+        ...state,
+        roles: { items: roles, ...p, ...pageInfo, total: res.total },
+        loading: false
+      };
+    }
+
+    case functionAction.getRolesByFunctionId.REQUEST: {
+      return {
+        ...state,
+        loading: true
+      };
+    }
+
+    case functionAction.getRolesByFunctionId.FAILURE: {
       return {
         ...initialState,
         loading: false,
@@ -77,7 +128,7 @@ function functionReducer(state = initialState, action) {
     }
 
     case functionAction.addFunction.REQUEST: {
-      return { ...state, ...{ loading: true } };
+      return { ...state, loading: true };
     }
 
     case functionAction.addFunction.FAILURE: {
@@ -100,13 +151,13 @@ function functionReducer(state = initialState, action) {
     }
 
     case functionAction.editFunctionById.REQUEST: {
-      return { ...state, ...{ loading: true } };
+      return { ...state, loading: true };
     }
 
     case functionAction.editFunctionById.FAILURE: {
       return {
         ...state,
-        loading: false,
+        loading: true,
         open: true,
         message: { type: 'error', content: action.error.message }
       };
@@ -116,7 +167,10 @@ function functionReducer(state = initialState, action) {
     case functionAction.deleteFunctionById.SUCCESS: {
       return {
         ...state,
-        items: [...state.items.filter(item => item.id != p.id)],
+        functions: {
+          ...state.functions,
+          items: [...state.functions.items.filter(item => item.id != p.id)]
+        },
         loading: false,
         open: true,
         message: { type: 'success', content: action.response.message }
@@ -124,7 +178,7 @@ function functionReducer(state = initialState, action) {
     }
 
     case functionAction.deleteFunctionById.REQUEST: {
-      return { ...state, ...{ loading: true } };
+      return { ...state, loading: true };
     }
 
     case functionAction.deleteFunctionById.FAILURE: {

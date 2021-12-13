@@ -24,7 +24,7 @@ const TitleWrapper = styled.div`
 export const Title = props => {
   return (
     <Link href={props.url}>
-      <TitleWrapper>
+      <TitleWrapper onClick={props.onClick}>
         <FlareIcon
           sx={{
             fontSize: 50,
@@ -41,10 +41,12 @@ export const Title = props => {
 
 Title.propTypes = {
   name: PropTypes.string,
-  url: PropTypes.string
+  url: PropTypes.oneOfType([PropTypes.string, PropTypes.object]), // Input: urlString or urlObject (ref: NodeJS urlObject)
+  onClick: PropTypes.func.isRequired // Use cleanMessage as default
 };
 
 Title.defaultProps = {
   name: '#',
-  url: '#'
+  url: '#',
+  onClick: () => void {}
 };

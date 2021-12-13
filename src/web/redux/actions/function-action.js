@@ -16,6 +16,7 @@ export const functionAction = {
   editFunctionById: { ...createRequestTypes('FUNCTION_EDIT_BY_ID') },
   getFunctionById: { ...createRequestTypes('FUNCTION_GET_BY_ID') },
   getFunctions: { ...createRequestTypes('FUNCTION_GET_ALL') },
+  getRolesByFunctionId: { ...createRequestTypes('FUNCTION_GET_ROLES') },
 
   // Saga watchers
   saga: {
@@ -23,10 +24,11 @@ export const functionAction = {
       const saga = functionAction.saga;
       const items = [
         saga.watchAddFunction,
+        saga.watchDeleteFunctionById,
+        saga.watchEditFunctionById,
         saga.watchGetFunctionById,
         saga.watchGetFunctions,
-        saga.watchDeleteFunctionById,
-        saga.watchEditFunctionById
+        saga.watchGetRolesByFunctionID
       ];
       yield utilAction.watchAll(items);
     },
@@ -42,6 +44,13 @@ export const functionAction = {
       );
     },
 
+    *watchEditFunctionById() {
+      yield takeEvery(
+        functionAction.editFunctionById.REQUEST,
+        editFunctionById
+      );
+    },
+
     *watchGetFunctionById() {
       yield takeEvery(functionAction.getFunctionById.REQUEST, getFunctionById);
     },
@@ -50,10 +59,10 @@ export const functionAction = {
       yield takeEvery(functionAction.getFunctions.REQUEST, getFunctions);
     },
 
-    *watchEditFunctionById() {
+    *watchGetRolesByFunctionID() {
       yield takeEvery(
-        functionAction.editFunctionById.REQUEST,
-        editFunctionById
+        functionAction.getRolesByFunctionId.REQUEST,
+        getRolesByFunctionId
       );
     }
   }
@@ -82,4 +91,9 @@ const getFunctionById = utilAction.bind(
 const getFunctions = utilAction.bind(
   functionAction.getFunctions,
   userServices.getFunctions
+);
+
+const getRolesByFunctionId = utilAction.bind(
+  functionAction.getRolesByFunctionId,
+  userServices.getRolesByFunctionId
 );
