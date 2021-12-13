@@ -1,16 +1,19 @@
 import { wrapper } from '../redux/store';
 import { Layout } from '../components/layout';
+import { LayoutProvider } from '../components/layout/common';
 import { LocalizationProvider } from '@mui/lab';
 import AdapterDateFns from '@mui/lab/AdapterDateFns';
 import '../styles/_common.scss';
 
 function App({ Component, pageProps }) {
   return (
-    <Layout>
-      <LocalizationProvider dateAdapter={AdapterDateFns}>
-        <Component {...pageProps} />
-      </LocalizationProvider>
-    </Layout>
+    <LayoutProvider>
+      <Layout>
+        <LocalizationProvider dateAdapter={AdapterDateFns}>
+          <Component {...pageProps} />
+        </LocalizationProvider>
+      </Layout>
+    </LayoutProvider>
   );
 }
 

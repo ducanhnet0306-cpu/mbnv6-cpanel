@@ -7,13 +7,11 @@ import {
   Stack
 } from '@mui/material';
 import DataTable, { RenderIsActive } from 'components/common/data-table';
-import { MainContent, SnackbarWrapper } from 'components/common';
 import { memo, useEffect, useMemo, useState } from 'react';
-import { parse, stringify } from 'query-string';
 import { useDispatch, useSelector } from 'react-redux';
-
-import { CustomInput } from 'components/common/input';
-import { Title } from 'components/common/title';
+import { parse, stringify } from 'query-string';
+import { CustomInput, SnackbarWrapper, Title } from 'components/common';
+import { MainContent } from 'components/layout/common';
 import { functionAction } from 'redux/actions';
 import { useRouter } from 'next/router';
 
@@ -198,72 +196,75 @@ const Function = () => {
   return (
     <>
       <MainContent>
-        <Title name="Chức năng" />
-        <Stack direction="row" spacing={3}>
-          <CustomInput
-            id="keyword"
-            label="Từ khoá"
-            inputType="code"
-            value={input.keyword}
-            placeholder="Nhập từ khoá để tìm kiếm"
-            onChange={handleChange('keyword')}
-          />
-          <Button variant="contained" onClick={handlePost}>
-            Hiển thị
-          </Button>
+        <div style={{ paddingTop: '15px' }}>
+          <Title name="Chức năng" />
+          <Stack direction="row" spacing={3}>
+            <CustomInput
+              id="keyword"
+              label="Từ khoá"
+              inputType="code"
+              value={input.keyword}
+              placeholder="Nhập từ khoá để tìm kiếm"
+              onChange={handleChange('keyword')}
+            />
+            <Button variant="contained" onClick={handlePost}>
+              Hiển thị
+            </Button>
 
-          <FormControl style={{ width: 150 }}>
-            <InputLabel id="is-active-label" variant="outlined">
-              Active
-            </InputLabel>
-            <Select
-              labelId="is-active-label"
-              id="is-active"
-              label="Active"
-              variant="outlined"
-              value={input.is_active}
-              onChange={handleChange('is_active')}
+            <FormControl style={{ width: 150 }}>
+              <InputLabel id="is-active-label" variant="outlined">
+                Active
+              </InputLabel>
+              <Select
+                labelId="is-active-label"
+                id="is-active"
+                label="Active"
+                variant="outlined"
+                value={input.is_active}
+                onChange={handleChange('is_active')}
+              >
+                <MenuItem value=""> Không chọn </MenuItem>
+                <MenuItem value="true">Đang sử dụng</MenuItem>
+                <MenuItem value="false">Không sử dụng</MenuItem>
+              </Select>
+            </FormControl>
+
+            <Button
+              variant="contained"
+              onClick={e => {
+                e.preventDefault();
+                router.push(
+                  {
+                    pathname: '/function/add',
+                    hash: ''
+                  },
+                  null,
+                  { shallow: true }
+                );
+              }}
             >
-              <MenuItem value=""> Không chọn </MenuItem>
-              <MenuItem value="true">Đang sử dụng</MenuItem>
-              <MenuItem value="false">Không sử dụng</MenuItem>
-            </Select>
-          </FormControl>
+              Thêm mới
+            </Button>
+          </Stack>
 
-          <Button
-            variant="contained"
-            onClick={e => {
-              e.preventDefault();
-              router.push(
-                {
-                  pathname: '/function/add',
-                  hash: ''
-                },
-                null,
-                { shallow: true }
-              );
-            }}
-          >
-            Thêm mới
-          </Button>
-        </Stack>
-
-        <DataTable
-          columns={columns}
-          onChange={handlePageChange}
-          {...functions}
-          mode="normal"
-        />
-
-        {message && (
-          <SnackbarWrapper
-            key={message.type}
-            open={open}
-            handleClose={() => cleanMessage}
-            color={message.type}
-            content={message.content}
+          <DataTable
+            stickyHeader
+            columns={columns}
+            onChange={handlePageChange}
+            {...functions}
+            mode="normal"
           />
-        )}
+
+          {message && (
+            <SnackbarWrapper
+              key={message.type}
+              open={open}
+              handleClose={() => cleanMessage}
+              color={message.type}
+              content={message.content}
+            />
+          )}
+        </div>
       </MainContent>
     </>
   );
