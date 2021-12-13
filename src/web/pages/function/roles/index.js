@@ -1,15 +1,11 @@
 import { Button, Stack } from '@mui/material';
-import {
-  CustomInput,
-  MainContent,
-  SnackbarWrapper,
-  Title
-} from 'components/common';
+import { CustomInput, SnackbarWrapper, Title } from 'components/common';
 import { parse, stringify } from 'query-string';
 import { useDispatch, useSelector } from 'react-redux';
 import { useEffect, useMemo, useState } from 'react';
 
 import DataTable from 'components/common/data-table';
+import { MainContent } from 'components/layout/common';
 import { functionAction } from 'redux/actions';
 import { useRouter } from 'next/router';
 
@@ -123,45 +119,47 @@ const RolesByFunction = () => {
 
   return (
     <MainContent>
-      <Title
-        name="Chức năng: Danh sách vai trò"
-        url={{
-          pathname: '/function',
-          hash: stringify({ offset, limit, keyword, is_active })
-        }}
-        onClick={() => {
-          cleanMessage();
-        }}
-      />
-      <Stack direction="row" spacing={3}>
-        <CustomInput
-          id="keyword"
-          label="Từ khoá"
-          inputType="code"
-          value={input.keyword}
-          placeholder="Nhập từ khoá để tìm kiếm"
-          onChange={handleChange('keyword')}
+      <div style={{ paddingTop: 15 }}>
+        <Title
+          name="Chức năng: Danh sách vai trò"
+          url={{
+            pathname: '/function',
+            hash: stringify({ offset, limit, keyword, is_active })
+          }}
+          onClick={() => {
+            cleanMessage();
+          }}
         />
-        <Button variant="contained" onClick={handlePost}>
-          Hiển thị
-        </Button>
-      </Stack>
-      <DataTable
-        {...roles}
-        loading={loading}
-        columns={columns}
-        onChange={handlePageChange}
-        mode="normal"
-      />
-      {message && (
-        <SnackbarWrapper
-          key={message.type}
-          open={open}
-          handleClose={() => cleanMessage}
-          color={message.type}
-          content={message.content}
+        <Stack direction="row" spacing={3}>
+          <CustomInput
+            id="keyword"
+            label="Từ khoá"
+            inputType="code"
+            value={input.keyword}
+            placeholder="Nhập từ khoá để tìm kiếm"
+            onChange={handleChange('keyword')}
+          />
+          <Button variant="contained" onClick={handlePost}>
+            Hiển thị
+          </Button>
+        </Stack>
+        <DataTable
+          {...roles}
+          loading={loading}
+          columns={columns}
+          onChange={handlePageChange}
+          mode="normal"
         />
-      )}
+        {message && (
+          <SnackbarWrapper
+            key={message.type}
+            open={open}
+            handleClose={() => cleanMessage}
+            color={message.type}
+            content={message.content}
+          />
+        )}
+      </div>
     </MainContent>
   );
 };

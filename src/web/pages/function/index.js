@@ -6,11 +6,12 @@ import {
   Select,
   Stack
 } from '@mui/material';
+import { CustomInput, SnackbarWrapper, Title } from 'components/common';
 import DataTable, { RenderIsActive } from 'components/common/data-table';
 import { memo, useEffect, useMemo, useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
 import { parse, stringify } from 'query-string';
-import { CustomInput, SnackbarWrapper, Title } from 'components/common';
+import { useDispatch, useSelector } from 'react-redux';
+
 import { MainContent } from 'components/layout/common';
 import { functionAction } from 'redux/actions';
 import { useRouter } from 'next/router';
@@ -208,25 +209,26 @@ const Function = () => {
   return (
     <>
       <MainContent>
-        <Title
-          name="Chức năng"
-          url={{ pathname: '/function' }}
-          onClick={() => {
-            cleanMessage();
-          }}
-        />
-        <Stack direction="row" spacing={3}>
-          <CustomInput
-            id="keyword"
-            label="Từ khoá"
-            inputType="code"
-            value={input.keyword}
-            placeholder="Nhập từ khoá để tìm kiếm"
-            onChange={handleChange('keyword')}
+        <div style={{ paddingTop: 15 }}>
+          <Title
+            name="Chức năng"
+            url={{ pathname: '/function' }}
+            onClick={() => {
+              cleanMessage();
+            }}
           />
-          <Button variant="contained" onClick={handlePost}>
-            Hiển thị
-          </Button>
+          <Stack direction="row" spacing={3}>
+            <CustomInput
+              id="keyword"
+              label="Từ khoá"
+              inputType="code"
+              value={input.keyword}
+              placeholder="Nhập từ khoá để tìm kiếm"
+              onChange={handleChange('keyword')}
+            />
+            <Button variant="contained" onClick={handlePost}>
+              Hiển thị
+            </Button>
 
             <FormControl style={{ width: 150 }}>
               <InputLabel id="is-active-label" variant="outlined">
@@ -264,14 +266,14 @@ const Function = () => {
             </Button>
           </Stack>
 
-              <DataTable
-                  stickyHeader
-          {...functions}
-          loading={loading}
-          columns={columns}
-          onChange={handlePageChange}
-          mode="normal"
-        />
+          <DataTable
+            stickyHeader
+            {...functions}
+            loading={loading}
+            columns={columns}
+            onChange={handlePageChange}
+            mode="normal"
+          />
 
           {message && (
             <SnackbarWrapper

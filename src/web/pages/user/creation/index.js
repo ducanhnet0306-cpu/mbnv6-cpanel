@@ -1,3 +1,5 @@
+import * as yup from 'yup';
+
 import {
   Button,
   IconButton,
@@ -5,15 +7,16 @@ import {
   Stack,
   TextField
 } from '@mui/material';
+import { Controller, useForm } from 'react-hook-form';
+import { useDispatch, useSelector } from 'react-redux';
+import { useEffect, useState } from 'react';
+
+import { MainContent } from 'components/layout/common';
+import { VerifyOtp } from 'components/common';
 import Visibility from '@mui/icons-material/Visibility';
 import VisibilityOff from '@mui/icons-material/VisibilityOff';
-import { useEffect, useState } from 'react';
-import { MainContent, VerifyOtp } from 'components/common';
 import { userAction } from 'redux/actions';
-import { useDispatch, useSelector } from 'react-redux';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { Controller, useForm } from 'react-hook-form';
-import * as yup from 'yup';
 
 const defaultSx = { width: 350 };
 
@@ -120,42 +123,44 @@ const AccountCreation = ({}) => {
 
   return (
     <MainContent>
-      <VerifyOtp
-        open={openVerifyOtp}
-        phone={getValues('phone')}
-        captcha="123" // TODO: Sau này áp dụng reCaptcha vào phải handle dữ liệu này.
-        isRegister={true}
-        sendOtpWhenOpen={true}
-        closeHandler={closeVerifyOtpHandler}
-      />
+      <div style={{ paddingTop: 15 }}>
+        <VerifyOtp
+          open={openVerifyOtp}
+          phone={getValues('phone')}
+          captcha="123" // TODO: Sau này áp dụng reCaptcha vào phải handle dữ liệu này.
+          isRegister={true}
+          sendOtpWhenOpen={true}
+          closeHandler={closeVerifyOtpHandler}
+        />
 
-      {createUser.user === undefined ? (
-        <form onSubmit={handleSubmit(checkPhoneHandler)}>
-          <Stack spacing={2}>
-            <Controller
-              control={control}
-              name="phone"
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  id="phone_to_creation"
-                  label="Số điện thoại"
-                  sx={defaultSx}
-                  error={!!errors.phone}
-                  helperText={errors.phone?.message}
-                  inputProps={{ maxLength: 10 }}
-                />
-              )}
-            />
+        {createUser.user === undefined ? (
+          <form onSubmit={handleSubmit(checkPhoneHandler)}>
+            <Stack spacing={2}>
+              <Controller
+                control={control}
+                name="phone"
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    id="phone_to_creation"
+                    label="Số điện thoại"
+                    sx={defaultSx}
+                    error={!!errors.phone}
+                    helperText={errors.phone?.message}
+                    inputProps={{ maxLength: 10 }}
+                  />
+                )}
+              />
 
-            <Button variant="outlined" sx={defaultSx} type="submit">
-              Tiếp tục
-            </Button>
-          </Stack>
-        </form>
-      ) : (
-        <NewUserInfo user={createUser.user} />
-      )}
+              <Button variant="outlined" sx={defaultSx} type="submit">
+                Tiếp tục
+              </Button>
+            </Stack>
+          </form>
+        ) : (
+          <NewUserInfo user={createUser.user} />
+        )}
+      </div>
     </MainContent>
   );
 };

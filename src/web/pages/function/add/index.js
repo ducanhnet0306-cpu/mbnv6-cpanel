@@ -10,9 +10,10 @@ import {
   TextField
 } from '@mui/material';
 import { Controller, useForm } from 'react-hook-form';
-import { Loading, MainContent, SnackbarWrapper } from 'components/common';
+import { Loading, SnackbarWrapper } from 'components/common';
 import { useDispatch, useSelector } from 'react-redux';
 
+import { MainContent } from 'components/layout/common';
 import { Title } from 'components/common/title';
 import { functionAction } from 'redux/actions';
 import { memo } from 'react';
@@ -82,113 +83,115 @@ const AddFunction = () => {
   return (
     <>
       <MainContent>
-        <Title
-          name="Chức năng: Thêm mới"
-          url="/function"
-          onClick={() => {
-            cleanMessage();
-          }}
-        />
-        <form className={styles.formStyle} onSubmit={handleSubmit(onSubmit)}>
-          <Loading loading={loading} />
-          <Stack direction="column" spacing={5}>
-            <Controller
-              name="code"
-              control={control}
-              render={({ field: { onChange, onBlur, value, name, ref } }) => (
-                <TextField
-                  id={name}
-                  label="Mã chức năng"
-                  type="text"
-                  value={value}
-                  inputProps={{ maxLength: 50 }}
-                  onChange={onChange}
-                  onBlur={onBlur}
-                  error={!!errors.code}
-                  helperText={errors.code ? errors.code?.message : ''}
-                  inputRef={ref}
-                />
-              )}
-            />
-
-            <Controller
-              name="name"
-              control={control}
-              render={({ field: { onChange, onBlur, value, name, ref } }) => (
-                <TextField
-                  id={name}
-                  label="Tên chức năng"
-                  type="text"
-                  value={value}
-                  inputProps={{ maxLength: 150 }}
-                  onChange={onChange}
-                  onBlur={onBlur}
-                  error={!!errors.name}
-                  helperText={errors.name ? errors.name?.message : ''}
-                  inputRef={ref}
-                />
-              )}
-            />
-
-            <Controller
-              name="description"
-              control={control}
-              render={({ field: { onChange, onBlur, value, name, ref } }) => (
-                <TextField
-                  id={name}
-                  label="Mô tả"
-                  value={value}
-                  onChange={onChange}
-                  onBlur={onBlur}
-                  inputRef={ref}
-                />
-              )}
-            />
-
-            <Controller
-              name="is_active"
-              control={control}
-              render={({ field: { onChange, onBlur, value, name } }) => (
-                <FormControl style={{ width: 200 }}>
-                  <InputLabel id="is-active-label" variant="outlined">
-                    Active
-                  </InputLabel>
-                  <Select
-                    labelId="is-active-label"
+        <div style={{ paddingTop: 15 }}>
+          <Title
+            name="Chức năng: Thêm mới"
+            url="/function"
+            onClick={() => {
+              cleanMessage();
+            }}
+          />
+          <form className={styles.formStyle} onSubmit={handleSubmit(onSubmit)}>
+            <Loading loading={loading} />
+            <Stack direction="column" spacing={5}>
+              <Controller
+                name="code"
+                control={control}
+                render={({ field: { onChange, onBlur, value, name, ref } }) => (
+                  <TextField
                     id={name}
-                    label="Active"
-                    variant="outlined"
+                    label="Mã chức năng"
+                    type="text"
+                    value={value}
+                    inputProps={{ maxLength: 50 }}
+                    onChange={onChange}
+                    onBlur={onBlur}
+                    error={!!errors.code}
+                    helperText={errors.code ? errors.code?.message : ''}
+                    inputRef={ref}
+                  />
+                )}
+              />
+
+              <Controller
+                name="name"
+                control={control}
+                render={({ field: { onChange, onBlur, value, name, ref } }) => (
+                  <TextField
+                    id={name}
+                    label="Tên chức năng"
+                    type="text"
+                    value={value}
+                    inputProps={{ maxLength: 150 }}
+                    onChange={onChange}
+                    onBlur={onBlur}
+                    error={!!errors.name}
+                    helperText={errors.name ? errors.name?.message : ''}
+                    inputRef={ref}
+                  />
+                )}
+              />
+
+              <Controller
+                name="description"
+                control={control}
+                render={({ field: { onChange, onBlur, value, name, ref } }) => (
+                  <TextField
+                    id={name}
+                    label="Mô tả"
                     value={value}
                     onChange={onChange}
                     onBlur={onBlur}
-                  >
-                    <MenuItem value="true">Sử dụng</MenuItem>
-                    <MenuItem value="false">Không sử dụng</MenuItem>
-                  </Select>
-                </FormControl>
-              )}
-            />
-            <Button
-              type="submit"
-              variant="contained"
-              sx={{ maxWidth: 200, alignSelf: 'flex-end' }}
-              color="primary"
-              disabled={!isDirty || isSubmitting}
-            >
-              Thêm
-            </Button>
-          </Stack>
-        </form>
+                    inputRef={ref}
+                  />
+                )}
+              />
 
-        {message && (
-          <SnackbarWrapper
-            key={message.type}
-            open={open}
-            handleClose={() => cleanMessage}
-            color={message.type}
-            content={message.content}
-          />
-        )}
+              <Controller
+                name="is_active"
+                control={control}
+                render={({ field: { onChange, onBlur, value, name } }) => (
+                  <FormControl style={{ width: 200 }}>
+                    <InputLabel id="is-active-label" variant="outlined">
+                      Active
+                    </InputLabel>
+                    <Select
+                      labelId="is-active-label"
+                      id={name}
+                      label="Active"
+                      variant="outlined"
+                      value={value}
+                      onChange={onChange}
+                      onBlur={onBlur}
+                    >
+                      <MenuItem value="true">Sử dụng</MenuItem>
+                      <MenuItem value="false">Không sử dụng</MenuItem>
+                    </Select>
+                  </FormControl>
+                )}
+              />
+              <Button
+                type="submit"
+                variant="contained"
+                sx={{ maxWidth: 200, alignSelf: 'flex-end' }}
+                color="primary"
+                disabled={!isDirty || isSubmitting}
+              >
+                Thêm
+              </Button>
+            </Stack>
+          </form>
+
+          {message && (
+            <SnackbarWrapper
+              key={message.type}
+              open={open}
+              handleClose={() => cleanMessage}
+              color={message.type}
+              content={message.content}
+            />
+          )}
+        </div>
       </MainContent>
     </>
   );
