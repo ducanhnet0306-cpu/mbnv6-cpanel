@@ -10,7 +10,7 @@ import {
   TextField
 } from '@mui/material';
 import { Controller, useForm } from 'react-hook-form';
-import { MainContent, SnackbarWrapper } from 'components/common';
+import { Loading, MainContent, SnackbarWrapper } from 'components/common';
 import { memo, useEffect } from 'react';
 import { parse, stringify } from 'query-string';
 import { useDispatch, useSelector } from 'react-redux';
@@ -37,7 +37,10 @@ const EditFunction = () => {
   // init
   const dispatch = useDispatch();
 
-  const { message, open, item } = useSelector(state => state.func);
+  const { message, open, func, loading, functions } = useSelector(
+    state => state.func
+  );
+  const { offset, limit, keyword, is_active } = functions;
 
   const router = useRouter();
 
@@ -90,19 +93,29 @@ const EditFunction = () => {
 
   // effect
   useEffect(() => {
-    if (!item) {
-      const { id } = parse(location.hash, { parseNumbers: true });
+    const { value, _id } = func;
+    const { id } = parse(location.hash, { parseNumbers: true });
+    if (id != _id || !value) {
       getFunctionById({ id });
     } else {
-      reset(item);
+      reset({ ...value });
     }
-  }, [item]);
+  }, [func]);
 
   return (
     <>
       <MainContent>
-        <Title name="Chức năng: Sửa" url="/function" url="/function" />
+        <Title
+          name="Chức năng: Sửa"
+          url={{
+            pathname: '/function',
+            hash: stringify({ offset, limit, keyword, is_active })
+          }}
+          onClick={() => cleanMessage()}
+        />
+
         <form className={styles.formStyle} onSubmit={handleSubmit(onSubmit)}>
+          <Loading loading={loading} />
           <Stack direction="column" spacing={5}>
             <Controller
               name="code"

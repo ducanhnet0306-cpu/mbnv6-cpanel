@@ -17,6 +17,7 @@ import { useRouter } from 'next/router';
 
 export const RenderCommand = ({ cell, dispatch, router }) => {
   const { id, total_roles } = cell.row.values;
+  let has_roles = total_roles !== 0;
 
   const handleDelete = e => {
     e.preventDefault();
@@ -49,7 +50,7 @@ export const RenderCommand = ({ cell, dispatch, router }) => {
           size="small"
           variant="contained"
           onClick={handleDelete}
-          disabled={total_roles !== 0}
+          disabled={has_roles}
         >
           {'Xoá'}
         </Button>
@@ -58,9 +59,17 @@ export const RenderCommand = ({ cell, dispatch, router }) => {
           color="info"
           size="small"
           variant="contained"
+          disabled={!has_roles}
           onClick={e => {
             e.preventDefault();
-            alert('Clicked');
+            router.push(
+              {
+                pathname: '/function/roles',
+                hash: stringify({ function_id: id })
+              },
+              null,
+              { shallow: true }
+            );
           }}
         >
           {'Danh sách vai trò'}
@@ -71,6 +80,7 @@ export const RenderCommand = ({ cell, dispatch, router }) => {
 };
 
 const Function = () => {
+  // Init
   const dispatch = useDispatch();
 
   const router = useRouter();
@@ -82,17 +92,11 @@ const Function = () => {
     is_active: ''
   });
 
-  useEffect(() => {
-    if (location.hash) {
-      const params = parse(location.hash, { parseNumbers: true });
-      getFunctions(params);
-      setInput(params);
-    }
-  }, []);
+  const { message, open, isFirstLoad, loading, functions } = useSelector(
+    state => state.func
+  );
 
-  const functions = useSelector(state => state.func);
-  const { message, open } = functions;
-
+  //Functions
   const getFunctions = ({ offset, limit, keyword, is_active }) => {
     dispatch(
       functionAction.getFunctions.request({ offset, limit, keyword, is_active })
@@ -109,10 +113,6 @@ const Function = () => {
 
   const handlePost = e => {
     e.preventDefault();
-
-    if (input.keyword !== '') {
-      input.offset = 0;
-    }
 
     router.push(
       {
@@ -144,6 +144,18 @@ const Function = () => {
     getFunctions(newInput);
   };
 
+  // Effects
+  useEffect(() => {
+    if (location.hash) {
+      const params = parse(location.hash, { parseNumbers: true });
+      getFunctions(params);
+      setInput(params);
+    } else if (!isFirstLoad) {
+      getFunctions(input);
+    }
+  }, []);
+
+  // Render
   const columns = useMemo(
     () => [
       {
@@ -196,20 +208,25 @@ const Function = () => {
   return (
     <>
       <MainContent>
-        <div style={{ paddingTop: '15px' }}>
-          <Title name="Chức năng" />
-          <Stack direction="row" spacing={3}>
-            <CustomInput
-              id="keyword"
-              label="Từ khoá"
-              inputType="code"
-              value={input.keyword}
-              placeholder="Nhập từ khoá để tìm kiếm"
-              onChange={handleChange('keyword')}
-            />
-            <Button variant="contained" onClick={handlePost}>
-              Hiển thị
-            </Button>
+        <Title
+          name="Chức năng"
+          url={{ pathname: '/function' }}
+          onClick={() => {
+            cleanMessage();
+          }}
+        />
+        <Stack direction="row" spacing={3}>
+          <CustomInput
+            id="keyword"
+            label="Từ khoá"
+            inputType="code"
+            value={input.keyword}
+            placeholder="Nhập từ khoá để tìm kiếm"
+            onChange={handleChange('keyword')}
+          />
+          <Button variant="contained" onClick={handlePost}>
+            Hiển thị
+          </Button>
 
             <FormControl style={{ width: 150 }}>
               <InputLabel id="is-active-label" variant="outlined">
@@ -247,13 +264,14 @@ const Function = () => {
             </Button>
           </Stack>
 
-          <DataTable
-            stickyHeader
-            columns={columns}
-            onChange={handlePageChange}
-            {...functions}
-            mode="normal"
-          />
+              <DataTable
+                  stickyHeader
+          {...functions}
+          loading={loading}
+          columns={columns}
+          onChange={handlePageChange}
+          mode="normal"
+        />
 
           {message && (
             <SnackbarWrapper

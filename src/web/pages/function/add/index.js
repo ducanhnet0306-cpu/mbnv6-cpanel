@@ -10,7 +10,7 @@ import {
   TextField
 } from '@mui/material';
 import { Controller, useForm } from 'react-hook-form';
-import { MainContent, SnackbarWrapper } from 'components/common';
+import { Loading, MainContent, SnackbarWrapper } from 'components/common';
 import { useDispatch, useSelector } from 'react-redux';
 
 import { Title } from 'components/common/title';
@@ -39,7 +39,7 @@ const AddFunction = () => {
   // init
   const dispatch = useDispatch();
 
-  const { message, open } = useSelector(state => state.func);
+  const { message, open, loading } = useSelector(state => state.func);
 
   const {
     control,
@@ -82,8 +82,15 @@ const AddFunction = () => {
   return (
     <>
       <MainContent>
-        <Title name="Chức năng: Thêm mới" url="/function" />
+        <Title
+          name="Chức năng: Thêm mới"
+          url="/function"
+          onClick={() => {
+            cleanMessage();
+          }}
+        />
         <form className={styles.formStyle} onSubmit={handleSubmit(onSubmit)}>
+          <Loading loading={loading} />
           <Stack direction="column" spacing={5}>
             <Controller
               name="code"
