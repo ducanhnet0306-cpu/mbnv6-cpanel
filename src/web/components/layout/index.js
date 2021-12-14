@@ -3,7 +3,7 @@ import { LayoutContext } from './common';
 import { LayoutType } from 'resources';
 import { HorizontalLayout, MinimalLayout, VerticalLayout } from './types';
 
-const Render = ({ children }) => {
+export const Layout = ({ children }) => {
   const layoutContext = useContext(LayoutContext);
 
   switch (layoutContext.theme) {
@@ -20,8 +20,4 @@ const Render = ({ children }) => {
       return <MinimalLayout>{children}</MinimalLayout>;
     }
   }
-};
-
-export const Layout = ({ children }) => {
-  return <Render>{children}</Render>;
 };
