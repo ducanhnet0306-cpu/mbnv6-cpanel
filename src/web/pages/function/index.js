@@ -208,84 +208,82 @@ const Function = () => {
 
   return (
     <>
-      <MainContent>
-        <div style={{ paddingTop: 15 }}>
-          <Title
-            name="Chức năng"
-            url={{ pathname: '/function' }}
-            onClick={() => {
-              cleanMessage();
-            }}
+      <div style={{ paddingTop: 15 }}>
+        <Title
+          name="Chức năng"
+          url={{ pathname: '/function' }}
+          onClick={() => {
+            cleanMessage();
+          }}
+        />
+        <Stack direction="row" spacing={3}>
+          <CustomInput
+            id="keyword"
+            label="Từ khoá"
+            inputType="code"
+            value={input.keyword}
+            placeholder="Nhập từ khoá để tìm kiếm"
+            onChange={handleChange('keyword')}
           />
-          <Stack direction="row" spacing={3}>
-            <CustomInput
-              id="keyword"
-              label="Từ khoá"
-              inputType="code"
-              value={input.keyword}
-              placeholder="Nhập từ khoá để tìm kiếm"
-              onChange={handleChange('keyword')}
-            />
-            <Button variant="contained" onClick={handlePost}>
-              Hiển thị
-            </Button>
+          <Button variant="contained" onClick={handlePost}>
+            Hiển thị
+          </Button>
 
-            <FormControl style={{ width: 150 }}>
-              <InputLabel id="is-active-label" variant="outlined">
-                Active
-              </InputLabel>
-              <Select
-                labelId="is-active-label"
-                id="is-active"
-                label="Active"
-                variant="outlined"
-                value={input.is_active}
-                onChange={handleChange('is_active')}
-              >
-                <MenuItem value=""> Không chọn </MenuItem>
-                <MenuItem value="true">Đang sử dụng</MenuItem>
-                <MenuItem value="false">Không sử dụng</MenuItem>
-              </Select>
-            </FormControl>
-
-            <Button
-              variant="contained"
-              onClick={e => {
-                e.preventDefault();
-                router.push(
-                  {
-                    pathname: '/function/add',
-                    hash: ''
-                  },
-                  null,
-                  { shallow: true }
-                );
-              }}
+          <FormControl style={{ width: 150 }}>
+            <InputLabel id="is-active-label" variant="outlined">
+              Active
+            </InputLabel>
+            <Select
+              labelId="is-active-label"
+              id="is-active"
+              label="Active"
+              variant="outlined"
+              value={input.is_active}
+              onChange={handleChange('is_active')}
             >
-              Thêm mới
-            </Button>
-          </Stack>
+              <MenuItem value=""> Không chọn </MenuItem>
+              <MenuItem value="true">Đang sử dụng</MenuItem>
+              <MenuItem value="false">Không sử dụng</MenuItem>
+            </Select>
+          </FormControl>
 
-          <DataTable
-            stickyHeader
-            {...functions}
-            loading={loading}
-            columns={columns}
-            onChange={handlePageChange}
-            mode="normal"
+          <Button
+            variant="contained"
+            onClick={e => {
+              e.preventDefault();
+              router.push(
+                {
+                  pathname: '/function/add',
+                  hash: ''
+                },
+                null,
+                { shallow: true }
+              );
+            }}
+          >
+            Thêm mới
+          </Button>
+        </Stack>
+
+        <DataTable
+          stickyHeader
+          {...functions}
+          loading={loading}
+          columns={columns}
+          onChange={handlePageChange}
+          mode="normal"
+        />
+
+        {message && (
+          <SnackbarWrapper
+            key={message.type}
+            open={open}
+            handleClose={() => cleanMessage}
+            color={message.type}
+            content={message.content}
           />
-
-          {message && (
-            <SnackbarWrapper
-              key={message.type}
-              open={open}
-              handleClose={() => cleanMessage}
-              color={message.type}
-              content={message.content}
-            />
-          )}
-        </div>
-      </MainContent>
+        )}
+      </div>
     </>
   );
 };
