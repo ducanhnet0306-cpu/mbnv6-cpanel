@@ -4,7 +4,7 @@ concurrency: sandbox_environment
 on:
   push:
     branches:
-      - 'development'
+      - 'MBNV6-20211216'
 
 env:
   REGISTRY: mbcr.muaban.net
