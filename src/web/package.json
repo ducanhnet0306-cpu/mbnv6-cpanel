@@ -11,7 +11,7 @@
     "next-dev": "next dev",
     "next-start": "next start",
     "lint": "next lint",
-    "prepare": "cd .. && cd.. && husky install src/web/.husky"
+    "prepare": "cd .. && cd .. && husky install src/web/.husky"
   },
   "dependencies": {
     "@emotion/react": "^11.5.0",
