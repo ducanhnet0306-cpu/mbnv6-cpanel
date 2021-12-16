@@ -2,10 +2,10 @@ import { useSelector, useDispatch } from 'react-redux';
 import { useEffect } from 'react';
 import Link from 'next/link';
 import styled from 'styled-components';
-import { user } from '../../redux/actions';
-import { PrimaryButton } from '../../components/common/button';
-import styles from '../../styles/home.module.scss';
-import { device } from '../../styles/break-points';
+import { user } from 'redux/actions';
+import { PrimaryButton } from 'components/common/button';
+import styles from 'styles/home.module.scss';
+import { device } from 'styles/break-points';
 
 const Container = styled.div`
   background: #0671ca;
