@@ -1,4 +1,4 @@
-import { user } from '../actions'
+import { userAction } from '../actions';
 
 export const initialState = {
   latest: { total: 0, is_view_more: false, items: [] },
@@ -14,14 +14,16 @@ function markAsRead(items, id) {
 }
 
 function deleteMessage(items, id) {
-  return items.filter(m => { return m.id !== id });
+  return items.filter(m => {
+    return m.id !== id;
+  });
 }
 
 function inboxReducer(state = initialState, action) {
   if (typeof action.response === undefined) {
     return state;
   }
-  const acts = user.inboxes;
+  const acts = userAction.inboxes;
   switch (action.type) {
     case acts.markAsRead.SUCCESS: {
       const { id } = action.p;
@@ -38,12 +40,16 @@ function inboxReducer(state = initialState, action) {
       if (!is_read) {
         total = Math.max(0, total - 1);
       }
-      let latest = { ...latest, total: total, items: items1 }
-      return { ...state, items: items2, latest: { ...latest, total: total, items: items1 } };
+      let latest = { ...latest, total: total, items: items1 };
+      return {
+        ...state,
+        items: items2,
+        latest: { ...latest, total: total, items: items1 }
+      };
     }
     default:
-      return state
+      return state;
   }
 }
 
-export default inboxReducer
+export default inboxReducer;

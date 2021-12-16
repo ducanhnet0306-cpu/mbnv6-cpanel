@@ -1,27 +1,41 @@
-import { all, call, fork, select, delay, put, take, takeEvery, takeLatest } from 'redux-saga/effects'
-import es6promise from 'es6-promise'
-import 'isomorphic-unfetch'
+import 'isomorphic-unfetch';
 
-import { api } from '../services/api'
-import userServices from '../services/user-services';
-import { user, category } from './actions'
+import {
+  all,
+  call,
+  delay,
+  fork,
+  put,
+  select,
+  take,
+  takeEvery,
+  takeLatest
+} from 'redux-saga/effects';
+import { category, otpAction, userAction } from './actions';
+
+import { api } from '../services/api';
+import es6promise from 'es6-promise';
+import { functionAction } from './actions';
+import { userServices } from '../services';
+
 //import { enqueueError as notifyError, enqueueInfo as notifyInfo } from './actions/notifyAction'
 
-es6promise.polyfill()
+es6promise.polyfill();
 
-export const isBrowser = typeof window !== 'undefined'
+export const isBrowser = typeof window !== 'undefined';
 
 function* fetchEntity(act, apiFn, p) {
-  const { response, success } = yield call(apiFn, p)
+  const { response, success } = yield call(apiFn, p);
+
   if (success) {
-    yield put(act.success(p, response))
+    yield put(act.success(p, response));
     // if (response.showNotification && response.message) {
     //   yield put(notifyInfo(response.message));
     // }
     return response;
-  }
-  else {
-    yield put(act.failure(p, response))
+  } else {
+    yield put(act.failure(p, response));
+
     // if (response) {
     //   yield put(notifyError(response.message));
     // }
@@ -31,66 +45,63 @@ function* fetchEntity(act, apiFn, p) {
 
 // export const getTopicByCode = fetchEntity.bind(null, category, api.getTopicByCode);
 // export const getTopicMajors = fetchEntity.bind(null, category.majors, api.getTopicMajors);
-
 //export const getUserInfo = fetchEntity.bind(null, user.userInfo, api.user.info)
-export const login = fetchEntity.bind(null, user.login, userServices.login);
-export const getCompactCpanels = fetchEntity.bind(null, user.compactCpanels, userServices.compactCpanels)
-export const getUserById = fetchEntity.bind(null, user.getById, userServices.getById)
+export const login = fetchEntity.bind(
+  null,
+  userAction.login,
+  userServices.login
+);
+export const getCompactCpanels = fetchEntity.bind(
+  null,
+  userAction.compactCpanels,
+  userServices.compactCpanels
+);
+export const getUserById = fetchEntity.bind(
+  null,
+  userAction.getById,
+  userServices.getById
+);
 
 function* authorize(phone, password, captcha) {
   try {
-    const resp = yield call(login, { phone, password, captcha })
-    yield put(user.login.success(resp));
+    const resp = yield call(login, { phone, password, captcha });
+    yield put(userAction.login.success(resp));
     return resp.access_token;
   } catch (error) {
-    yield put(user.login.failure(p, error));
+    yield put(userAction.login.failure(p, error));
   }
 }
+
 function* logout() {
   try {
     //const resp = yield call(logout)
-    yield put(user.logout.success());
+    yield put(userAction.logout.success());
     return resp.access_token;
   } catch (error) {
-    yield put(user.logout.failure(null, error));
+    yield put(userAction.logout.failure(null, error));
   }
 }
 
 function* watchLoginFlow() {
   while (true) {
-    const { phone, password, captcha } = yield take(user.login.REQUEST);
-    const token = yield call(authorize, phone, password, captcha)
+    const { phone, password, captcha } = yield take(userAction.login.REQUEST);
+    const token = yield call(authorize, phone, password, captcha);
     if (token) {
-      api.addCache('token', token)
-      yield take(user.logout.REQUEST);
-      yield call(logout)
-      api.removeCache('token')
+      api.addCache('token', token);
+      yield take(userAction.logout.REQUEST);
+      yield call(logout);
+      api.removeCache('token');
     }
-  }
-}
-
-function* watchGetUserById() {
-  while (true) {
-    const p = yield take(user.getById.REQUEST);
-    const resp = yield call(getUserById, p)
-    yield put(user.getById.success(null, resp));
-  }
-}
-
-function* watchCompactCpanels() {
-  while (true) {
-    yield take(user.compactCpanels.REQUEST);
-    const resp = yield call(getCompactCpanels)
-    yield put(user.compactCpanels.success(null, resp));
   }
 }
 
 function* rootSaga() {
   yield all([
     call(watchLoginFlow),
-    call(watchCompactCpanels),
-    call(watchGetUserById),
-  ])
+    call(functionAction.saga.watchAll),
+    call(userAction.saga.watchAll),
+    call(otpAction.saga.watchAll)
+  ]);
 }
 
-export default rootSaga
+export default rootSaga;

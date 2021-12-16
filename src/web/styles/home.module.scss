@@ -1,7 +1,9 @@
-@use  './common' as m;
+@use './common' as m;
 
 .cardContainer {
   display: flex;
+  flex-wrap: wrap;
+  overflow: auto;
   &--card1 {
     margin-left: 1rem;
     margin-right: 1rem;
@@ -32,7 +34,7 @@
     }
 
     @include m.sxOnly {
-      background-color:green;
+      background-color: green;
       border-width: 5px;
       border-color: #000;
       color: #fff;
