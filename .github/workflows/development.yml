@@ -1,0 +1,44 @@
+name: "CPanel - Sandbox Deployment"
+concurrency: sandbox_environment
+
+on:
+  push:
+    branches:
+      - 'development'
+
+env:
+  REGISTRY: mbcr.muaban.net
+  IMAGE_NAME: mbnv6_cpanel
+
+jobs:
+  build:
+    runs-on: [self-hosted, sandbox]
+
+    steps:
+      - uses: actions/checkout@v2
+      - name: Docker build
+        run: |
+          docker build --tag ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest -f ./src/web/Dockerfile .
+      - name: Push Image
+        run: |
+          docker login ${{ env.REGISTRY }} -u ${{secrets.MBN_USER}} -p ${{secrets.MBN_TOKEN}}
+          docker push ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
+      - name: Clean up
+        run: |
+          docker system prune -f
+          docker logout ${{ env.REGISTRY }}
+  deploy:
+    runs-on: [self-hosted, sandbox]
+    needs: build
+    steps:
+      - name: Get Docker Registry Credential
+        run: |
+          echo -e $"docker_host: ${{ env.REGISTRY }}\ndocker_user: ${{secrets.MBN_USER}}\ndocker_pass: ${{secrets.MBN_TOKEN}}" > /ansible/group_vars/all.yml
+      - name: Deploy to Sand Box
+        run: |
+          cd /ansible
+          ansible all --list-host
+          ansible-playbook deploy.yml
+      - name: Remove Credential
+        run: rm -f /ansible/group_vars/all.yml
+
