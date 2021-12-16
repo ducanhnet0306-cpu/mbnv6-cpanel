@@ -18,13 +18,13 @@ export const VerticalLayout = ({ children }) => {
         <Main>
           <Collapse
             collapse={collapse}
-            initialSize="57px"
-            isHover
-            width="250px"
+            minWidth="57px"
+            maxWidth="250px"
+            isVertical
           >
             <SideBar />
           </Collapse>
-          <MainContent>{children}</MainContent>
+          <MainContent vertical={true}>{children}</MainContent>
         </Main>
       </LayoutVertical>
     </>

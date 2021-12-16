@@ -2,45 +2,47 @@ import { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 
 export const Collapse = props => {
-  const {
-    children,
-    collapse,
-    initialSize = 0,
-    isHover = false,
-    width = '100%'
-  } = props;
+  const { children, collapse, minWidth, maxWidth, isVertical, isMinimal } =
+    props;
 
-  const [size, setSize] = useState(initialSize);
+  const [width, setWidth] = useState(minWidth);
+  const [hover, setHover] = useState(false);
 
   useEffect(() => {
-    collapse ? setSize(width) : setSize(initialSize);
+    collapse ? setWidth(maxWidth) : setWidth(minWidth);
   }, [collapse]);
 
   const handleOnMouseOver = () => {
-    if (isHover && !collapse) setSize(width);
+    if (isVertical && !collapse) setHover(true);
   };
 
   const handleOnMouseLeave = () => {
-    if (isHover && !collapse) setSize(initialSize);
+    if (isVertical && !collapse) setHover(false);
   };
 
   const wrapper = {
     flexShrink: 0,
     height: '100%',
     left: 0,
-    overflow: 'hidden',
-    position: isHover && collapse ? 'static' : 'absolute',
     top: 0,
-    transition: 'width .5s',
-    width: size,
-    zIndex: 9
+    transition: 'all ease .3s',
+    width: isVertical ? width : minWidth,
+    zIndex: 1000
   };
 
+  const is_overlap =
+    (isVertical && !collapse && hover) || (isMinimal && collapse);
   const container = {
     height: '100%',
-    width: width
+    transition: 'all ease .3s',
+    minWidth: isVertical ? '57px' : '0',
+    width: is_overlap ? '250px' : width,
+    overflowX: 'clip',
+    overflowY: 'auto',
+    paddingBottom: '50px',
+    borderRight: '1px solid #ccc',
+    backgroundColor: '#fff'
   };
-
   return (
     <div style={{ ...wrapper }}>
       <div
@@ -57,7 +59,14 @@ export const Collapse = props => {
 Collapse.propTypes = {
   children: PropTypes.element,
   collapse: PropTypes.bool,
-  initialSize: PropTypes.string,
-  isHover: PropTypes.bool,
-  width: PropTypes.string
+  minWidth: PropTypes.string,
+  maxWidth: PropTypes.string,
+  isVertical: PropTypes.bool
+};
+
+Collapse.defaultProps = {
+  isVertical: false,
+  isMinimal: false,
+  minWidth: '0',
+  maxWidth: '250px'
 };

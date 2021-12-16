@@ -16,7 +16,7 @@ export const MinimalLayout = ({ children }) => {
       <LayoutMinimal>
         <Header onClick={toggleCollapse} />
         <Main>
-          <Collapse collapse={collapse} width="250px">
+          <Collapse collapse={collapse} isMinimal width="250px">
             <SideBar />
           </Collapse>
           <MainContent>{children}</MainContent>

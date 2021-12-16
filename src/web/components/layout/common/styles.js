@@ -17,7 +17,7 @@ const LayoutHeader = styled.div`
   flex-shrink: 0;
   height: 50px;
   justify-content: space-between;
-  padding: 0 5%;
+  padding: 0;
   width: 100%;
 `;
 
@@ -98,18 +98,16 @@ const LayoutPickerHeader = styled.div`
 `;
 
 const LayoutSideBar = styled.div`
-  background-color: #fff;
-  border-right: 1px solid rgb(200, 200, 200);
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
   height: inherit;
-  width: 100%;
+  max-width: 250px;
 `;
 
 const LayoutSideBarContent = styled.div`
-  flex-grow: 1;
-  overflow: overlay;
+  align-items: flex-start;
+  max-width: 250px;
 `;
 
 const LayoutSideBarHeader = styled.div`
@@ -120,7 +118,6 @@ const LayoutSideBarHeader = styled.div`
   align-items: center;
   min-height: 15%;
   padding: 5px;
-  width: 100%;
 `;
 
 const LayoutTextEllipsis = styled.p`
@@ -154,9 +151,11 @@ const MainContent = styled.div`
   flex-direction: column;
   flex-grow: 1;
   max-width: 100%;
+  max-height: 100%;
   overflow: auto;
-  padding: 0 1% 0 2.5%;
+  padding: 0 10px;
 `;
+//padding-left: ${(props) => (props.vertical ? "70px" : "10px")};
 
 export {
   LayoutButtonGroup,
