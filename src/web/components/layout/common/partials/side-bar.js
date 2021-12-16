@@ -11,7 +11,7 @@ import {
 } from '..';
 import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
 
-export const SideBar = () => {
+export const SideBar = ({ width }) => {
   const [expanded, setExpanded] = useState('');
 
   const handleChange = panel => (event, newExpanded) => {

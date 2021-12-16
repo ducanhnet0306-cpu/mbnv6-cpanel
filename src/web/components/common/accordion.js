@@ -1,4 +1,5 @@
 import { LayoutTextEllipsis } from '../layout/common';
+import styled from 'styled-components';
 import {
   Divider,
   List,
@@ -15,15 +16,20 @@ import MuiAccordionDetails from '@mui/material/AccordionDetails';
 import Link from 'next/link';
 import styles from 'styles/styles.module.scss';
 
+const GroupIcon = styled.div`
+  margin: 0 20px 0 0;
+`;
+
 const Accordion = muiStyled(props => (
   <MuiAccordion disableGutters elevation={0} square {...props} />
 ))(({ theme }) => ({
-  border: `1px solid ${theme.palette.divider}`,
-  '&:not(:last-child)': {
-    borderBottom: 0
-  },
   '&:before': {
     display: 'none'
+  },
+  padding: '0 10px 0 0',
+  '& .MuiAccordionSummary-root': {
+    justifyContent: 'start',
+    padding: 0
   }
 }));
 
@@ -32,16 +38,16 @@ const AccordionSummary = muiStyled(props => <MuiAccordionSummary {...props} />)(
     '& .MuiAccordionSummary-content': {
       alignItems: 'center',
       display: 'flex',
-      height: '48px',
-      margin: 0
+      margin: 0,
+      padding: 0
     }
   })
 );
 
 const AccordionDetails = muiStyled(MuiAccordionDetails)(({ theme }) => ({
-  borderTop: '1px solid rgba(0, 0, 0, .125)',
+  //borderTop: '1px solid rgba(0, 0, 0, .125)',
   display: 'flex',
-  padding: '0 15px 0 55px'
+  padding: '0'
 }));
 
 export const CustomAccordion = props => {
@@ -51,23 +57,17 @@ export const CustomAccordion = props => {
     <>
       <Accordion expanded={expanded} onChange={onChange}>
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-          {icon}
-          <div style={{ width: '15px' }}></div>
-          <Divider orientation="vertical" flexItem />
           <ListItemButton>
-            <Typography sx={{ width: '80%' }}>{group}</Typography>
+            <GroupIcon>{icon}</GroupIcon>
+            <Typography>{group}</Typography>
           </ListItemButton>
         </AccordionSummary>
 
         <AccordionDetails>
-          <Divider orientation="vertical" flexItem />
           <List disablePadding sx={{ width: '100%' }}>
             {items.map((x, index) => (
               <Link key={index} href={x.link} passHref>
                 <ListItemButton className={styles['styled-icon']}>
-                  <div className={styles['styled-icon--fade']}>
-                    <ArrowRightAltIcon />
-                  </div>
                   <Tooltip title={x.name} placement="right-start">
                     <LayoutTextEllipsis>{x.name}</LayoutTextEllipsis>
                   </Tooltip>
