@@ -21,10 +21,11 @@ const callbackEndpoint = encodeURIComponent(
   `${process.env.ROOT}/login?action=openid`
 );
 // console.log(loginToken)
-const httpsOptions = {
-  key: fs.readFileSync('./certificates/localhost.key'),
-  cert: fs.readFileSync('./certificates/localhost.crt')
-};
+let httpsOptions = {};
+if (dev) {
+  httpsOptions.key = fs.readFileSync('./certificates/localhost.key');
+  httpsOptions.cert = fs.readFileSync('./certificates/localhost.crt');
+}
 
 app.prepare().then(() => {
   const server = express();

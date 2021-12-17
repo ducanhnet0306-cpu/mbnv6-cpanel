@@ -6,12 +6,12 @@
     "dev": "node server.js",
     "dev1": "next dev",
     "build": "next build",
-    "start": "cross-env NODE_ENV=production node server.js",
-    "prod": "cross-env NODE_ENV=production node server.js",
+    "start": "cross-env NODE_ENV=production PORT=80 node server.js",
+    "prod": "cross-env NODE_ENV=production PORT=80 node server.js",
     "next-dev": "next dev",
     "next-start": "next start",
     "lint": "next lint",
-    "prepare": "cd .. && cd.. && husky install src/web/.husky"
+    "prepare": "cd .. && cd .. && husky install src/web/.husky"
   },
   "dependencies": {
     "@emotion/react": "^11.5.0",
@@ -23,6 +23,7 @@
     "@mui/styles": "^5.0.2",
     "@mui/x-data-grid": "next",
     "cookie-parser": "^1.4.5",
+    "cross-env": "^7.0.3",
     "date-fns": "^2.25.0",
     "dotenv": "^10.0.0",
     "es6-promise": "^4.2.8",

@@ -4,14 +4,14 @@ import { shallowEqual, useDispatch, useSelector } from 'react-redux';
 import { END } from 'redux-saga';
 import Link from 'next/link';
 import { NextPage } from 'next';
-import { PrimaryButton } from '../../../../components/common/button';
+import { PrimaryButton } from 'components/common/button';
 import { connect } from 'react-redux';
-import { device } from '../../../../styles/break-points';
+import { device } from 'styles/break-points';
 import styled from 'styled-components';
-import styles from '../../../../styles/home.module.scss';
+import styles from 'styles/home.module.scss';
 import { useRouter } from 'next/router';
-import { user } from '../../../../redux/actions';
-import { wrapper } from '../../../../redux/store';
+import { user } from 'redux/actions';
+import { wrapper } from 'redux/store';
 
 const Container = styled.div`
   background: #0671ca;
