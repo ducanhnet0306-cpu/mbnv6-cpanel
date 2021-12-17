@@ -46,6 +46,7 @@ export const Collapse = props => {
   return (
     <div style={{ ...wrapper }}>
       <div
+        className="sx-scrollbar"
         style={{ ...container }}
         onMouseOver={handleOnMouseOver}
         onMouseLeave={handleOnMouseLeave}
