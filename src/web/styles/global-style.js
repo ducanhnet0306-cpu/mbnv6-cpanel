@@ -45,6 +45,10 @@ body {
   width: 10px;
   height: 10px;
 }
+.sx-scrollbar::-webkit-scrollbar {
+  width: 3px;
+  height: 3px;
+}
 
 *::-webkit-scrollbar-track {
   background: #f1f1f1;
