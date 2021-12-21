@@ -20,5 +20,13 @@ export const resources = {
     functionCodeIsExisted: 'Mã chức năng đã tồn tại',
     functionNameIsRequired: 'Thiếu thông tin tên chức năng',
     functionNameIsInvalidLength: 'Tên chức năng phải từ 1-150 ký tự'
+  },
+  role: {
+    roleCodeIsRequired: 'Thiếu thông tin mã vai trò',
+    roleCodeIsInvalidLength: 'Mã vai trò phải từ 3-50 ký tự',
+    roleCodeIsInvalid: 'Mã vai trò chỉ chấp nhận các ký tự [a-z0-9]',
+    roleNameIsRequired: 'Thiếu thông tin tên vai trò',
+    roleNameIsInvalidLength: 'Tên vai trò phải từ 1-150 ký tự',
+    roleIsNotExisted: 'Không tồn tại vai trò'
   }
 };

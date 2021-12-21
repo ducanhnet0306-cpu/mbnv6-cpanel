@@ -15,7 +15,7 @@ import { category, otpAction, userAction } from './actions';
 
 import { api } from '../services/api';
 import es6promise from 'es6-promise';
-import { functionAction } from './actions';
+import { functionAction, roleAction } from './actions';
 import { userServices } from '../services';
 
 //import { enqueueError as notifyError, enqueueInfo as notifyInfo } from './actions/notifyAction'
@@ -100,6 +100,7 @@ function* rootSaga() {
     call(watchLoginFlow),
     call(functionAction.saga.watchAll),
     call(userAction.saga.watchAll),
+    call(roleAction.saga.watchAll),
     call(otpAction.saga.watchAll)
   ]);
 }

@@ -33,5 +33,15 @@ export const userServices = {
   getFunctionById: p => usePrivateApi().get(`/v1/functions/${p.id}`),
   getFunctions: p => usePrivateApi().get(`/v1/functions?${stringify(p)}`),
   getRolesByFunctionId: p =>
-    usePrivateApi().get(`/v1/roles/by-function?${stringify(p)}`)
+    usePrivateApi().get(`/v1/roles/by-function?${stringify(p)}`),
+
+  addRole: p => usePrivateApi().post(`/v1/roles`, p),
+  deleteRole: p => usePrivateApi().delete(`/v1/roles/${p.id}`),
+  editRole: p => usePrivateApi().put(`/v1/roles/${p.id}`, p),
+  getRoleById: p => usePrivateApi().get(`/v1/roles/${p.id}`, p),
+  getRoles: p => usePrivateApi().get(`/v1/roles?${stringify(p)}`),
+  getUsersByRoleId: p =>
+    usePrivateApi().get(
+      `/v1/roles/${p.id}/users?keyword=${p.keyword}&offset=${p.offset}&limit=${p.limit}`
+    )
 };
