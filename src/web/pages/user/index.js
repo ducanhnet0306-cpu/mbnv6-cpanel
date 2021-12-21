@@ -96,7 +96,7 @@ const schema = yup
   })
   .required();
 
-const columns = [
+const columns = router => [
   { Header: '#', accessor: 'index', width: 70 },
   { accessor: 'id', Header: 'ID' },
   { Header: 'Điện thoại', accessor: 'phone', width: 170 },
@@ -121,7 +121,27 @@ const columns = [
   {
     id: 'commands',
     Header: '',
-    Cell: cell => <Button variant="outlined">Sửa</Button>
+    Cell: cell => {
+      const { id } = cell.row.values;
+      return (
+        <Button
+          type="hr"
+          variant="outlined"
+          onClick={() =>
+            router.push(
+              {
+                pathname: '/user/login-info',
+                hash: stringify({ id })
+              },
+              null,
+              { shallow: true }
+            )
+          }
+        >
+          Sửa
+        </Button>
+      );
+    }
   }
 ];
 
@@ -504,7 +524,7 @@ const Account = () => {
           )}
 
           <DataTable
-            columns={columns}
+            columns={columns(router)}
             items={users}
             limit={defaultLimit}
             loading={loading}
