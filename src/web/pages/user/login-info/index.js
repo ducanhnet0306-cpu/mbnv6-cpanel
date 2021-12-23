@@ -37,7 +37,6 @@ import { useEffect, useState } from 'react';
 import { userAction } from 'redux/actions';
 import { parse } from 'query-string';
 import { Loading, SnackbarWrapper } from 'components/common';
-import { MSG_TYPES } from 'utils';
 import styles from 'pages/user/login-info/login-info.module.scss';
 
 const defaultSpacing = 3;
@@ -97,7 +96,7 @@ const LoginInfo = () => {
     handleSubmit,
     reset,
     getValues,
-    formState: { errors, isDirty }
+    formState: { errors, isDirty, isSubmitting }
   } = useForm({
     defaultValues,
     resolver: yupResolver(schema),
@@ -124,12 +123,6 @@ const LoginInfo = () => {
 
   useEffect(() => {
     setOpenSnackbar(updateInfo.message?.content?.length > 0);
-
-    // Reset form để isDirty = false.
-    if (updateInfo.message.type === MSG_TYPES.SUCCESS) {
-      const values = getValues();
-      reset({ ...values });
-    }
   }, [updateInfo.message]);
 
   const saveHandler = values => {
@@ -141,6 +134,9 @@ const LoginInfo = () => {
     };
 
     dispatch(userAction.updateInfo.request(body));
+
+    // Reset form values để trigger isDirty = false (disable button Save).
+    reset({ ...values });
   };
 
   const user = getValues();
@@ -404,7 +400,7 @@ const LoginInfo = () => {
                 loading={updateInfo.loading}
                 type="submit"
                 variant="outlined"
-                disabled={Object.keys(errors).length > 0 || !isDirty}
+                disabled={isSubmitting || !isDirty}
               >
                 Lưu
               </LoadingButton>
