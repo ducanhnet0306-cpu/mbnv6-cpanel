@@ -23,6 +23,7 @@ export const userAction = {
   updateSetting: { ...createRequestTypes('USER_UPDATE_SETTING') },
 
   getById: { ...createRequestTypes('USER_GET_BY_ID') },
+  updateInfo: { ...createRequestTypes('USER_UPDATE_INFO') },
   compactCpanels: { ...createRequestTypes('USER_COMPACT_CPANELS') },
 
   // User management.
@@ -39,7 +40,9 @@ export const userAction = {
         saga.watchFilterUsers,
         saga.watchGetUserTypes,
         saga.watchCheckPhone,
-        saga.watchCreateuser
+        saga.watchCreateUser,
+        saga.watchGetById,
+        saga.updateInfo
       ];
       yield utilAction.watchAll(items);
     },
@@ -53,8 +56,14 @@ export const userAction = {
     *watchCheckPhone() {
       yield takeEvery(userAction.checkPhone.REQUEST, checkPhone);
     },
-    *watchCreateuser() {
+    *watchCreateUser() {
       yield takeEvery(userAction.createUser.REQUEST, createUser);
+    },
+    *watchGetById() {
+      yield takeEvery(userAction.getById.REQUEST, getById);
+    },
+    *updateInfo() {
+      yield takeEvery(userAction.updateInfo.REQUEST, updateInfo);
     }
   }
 };
@@ -75,4 +84,10 @@ const checkPhone = utilAction.bind(
 const createUser = utilAction.bind(
   userAction.createUser,
   userServices.createUser
+);
+
+const getById = utilAction.bind(userAction.getById, userServices.getById);
+const updateInfo = utilAction.bind(
+  userAction.updateInfo,
+  userServices.updateInfo
 );

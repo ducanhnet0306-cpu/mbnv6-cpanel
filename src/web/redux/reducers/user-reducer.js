@@ -1,3 +1,4 @@
+import { MSG_TYPES } from 'utils';
 import { userAction, cdn } from '../actions';
 const initialState = {
   roles: [],
@@ -10,7 +11,8 @@ const initialState = {
   is_login: false,
 
   compactCpanels: [],
-  getById: null,
+  getById: { loading: false, user: undefined },
+  updateInfo: { loading: false, message: { type: null, content: '' } },
 
   filteredUser: {
     users: [],
@@ -75,9 +77,57 @@ function userReducer(state = initialState, action) {
     case user.compactCpanels.SUCCESS: {
       return { ...state, compactCpanels: resp };
     }
+
+    // Get user info.
+    case user.getById.REQUEST:
+      return {
+        ...state,
+        getById: { ...state.getById, loading: true, user: undefined }
+      };
     case user.getById.SUCCESS: {
-      return { ...state, getById: resp };
+      return {
+        ...state,
+        getById: {
+          ...state.getById,
+          loading: false,
+          user: resp
+        }
+      };
     }
+    case user.getById.FAILURE:
+      return {
+        ...state,
+        getById: { ...state.getById, loading: false }
+      };
+
+    // Update user info.
+    case user.updateInfo.REQUEST:
+      return {
+        ...state,
+        updateInfo: {
+          ...state.updateInfo,
+          loading: true,
+          message: { type: null, content: '' }
+        }
+      };
+    case user.updateInfo.SUCCESS:
+      return {
+        ...state,
+        updateInfo: {
+          ...state.updateInfo,
+          loading: false,
+          message: { type: MSG_TYPES.SUCCESS, content: resp.message }
+        }
+      };
+    case user.updateInfo.FAILURE:
+      return {
+        ...state,
+        updateInfo: {
+          ...state.updateInfo,
+          loading: false,
+          message: { type: MSG_TYPES.ERROR, content: action.error.message }
+        }
+      };
 
     // cpanels.
     case user.filterUsers.REQUEST:
