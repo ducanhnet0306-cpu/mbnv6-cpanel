@@ -1,7 +1,7 @@
-import { takeEvery } from '@redux-saga/core/effects';
+import { takeEvery, call } from '@redux-saga/core/effects';
 import { utilAction } from '.';
-import { userServices } from '../../services';
-import { createRequestTypes } from './util-action';
+import { userServices } from 'services';
+import { createRequestTypes, action } from './util-action';
 
 export const userAction = {
   login: { ...createRequestTypes('USER_LOGIN') },
@@ -31,7 +31,15 @@ export const userAction = {
   getUserTypes: { ...createRequestTypes('USER_GET_USER_TYPES') },
 
   checkPhone: { ...createRequestTypes('USER_CHECK_PHONE') },
+  CLEAR_CHECK_PHONE: 'USER_CLEAR_CHECK_PHONE',
+  clearCheckPhone: () => action(userAction.CLEAR_CHECK_PHONE),
   createUser: { ...createRequestTypes('USER_CREATE_USER') },
+
+  // User's phones.
+  getUserPhones: { ...createRequestTypes('USER_GET_PHONES') },
+  addUserPhone: { ...createRequestTypes('USER_ADD_PHONE') },
+  setDefaultPhone: { ...createRequestTypes('USER_SET_DEFAULT_PHONE') },
+  deleteUserPhone: { ...createRequestTypes('USER_DELETE_PHONE') },
 
   saga: {
     *watchAll() {
@@ -42,7 +50,11 @@ export const userAction = {
         saga.watchCheckPhone,
         saga.watchCreateUser,
         saga.watchGetById,
-        saga.updateInfo
+        saga.updateInfo,
+        saga.getUserPhones,
+        saga.addUserPhone,
+        saga.setDefaultPhone,
+        saga.deleteUserPhone
       ];
       yield utilAction.watchAll(items);
     },
@@ -64,6 +76,18 @@ export const userAction = {
     },
     *updateInfo() {
       yield takeEvery(userAction.updateInfo.REQUEST, updateInfo);
+    },
+    *getUserPhones() {
+      yield takeEvery(userAction.getUserPhones.REQUEST, getUserPhones);
+    },
+    *addUserPhone() {
+      yield takeEvery(userAction.addUserPhone.REQUEST, addUserPhone);
+    },
+    *setDefaultPhone() {
+      yield takeEvery(userAction.setDefaultPhone.REQUEST, setDefaultPhone);
+    },
+    *deleteUserPhone() {
+      yield takeEvery(userAction.deleteUserPhone.REQUEST, deleteUserPhone);
     }
   }
 };
@@ -90,4 +114,21 @@ const getById = utilAction.bind(userAction.getById, userServices.getById);
 const updateInfo = utilAction.bind(
   userAction.updateInfo,
   userServices.updateInfo
+);
+
+const getUserPhones = utilAction.bind(
+  userAction.getUserPhones,
+  userServices.getUserPhones
+);
+const addUserPhone = utilAction.bind(
+  userAction.addUserPhone,
+  userServices.addUserPhone
+);
+const setDefaultPhone = utilAction.bind(
+  userAction.setDefaultPhone,
+  userServices.setDefaultPhone
+);
+const deleteUserPhone = utilAction.bind(
+  userAction.deleteUserPhone,
+  userServices.deleteUserPhone
 );
