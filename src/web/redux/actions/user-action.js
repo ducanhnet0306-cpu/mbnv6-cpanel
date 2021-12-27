@@ -1,4 +1,4 @@
-import { takeEvery, call } from '@redux-saga/core/effects';
+import { takeEvery } from '@redux-saga/core/effects';
 import { utilAction } from '.';
 import { userServices } from 'services';
 import { createRequestTypes, action } from './util-action';
