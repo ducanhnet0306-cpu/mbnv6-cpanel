@@ -125,7 +125,6 @@ const columns = router => [
       const { id } = cell.row.values;
       return (
         <Button
-          type="hr"
           variant="outlined"
           onClick={() =>
             router.push(

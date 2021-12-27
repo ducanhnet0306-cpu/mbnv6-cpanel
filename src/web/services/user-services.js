@@ -44,5 +44,10 @@ export const userServices = {
   getUsersByRoleId: p =>
     usePrivateApi().get(
       `/v1/roles/${p.id}/users?keyword=${p.keyword}&offset=${p.offset}&limit=${p.limit}`
-    )
+    ),
+  getUserPhones: p => usePrivateApi().get(`/v1/users/${p.id}/phones`),
+  addUserPhone: p => usePrivateApi().post(`/v1/users/${p.id}/phones`, p),
+  setDefaultPhone: p => usePrivateApi().put(`/v1/users/${p.id}/phones`, p),
+  deleteUserPhone: p =>
+    usePrivateApi().delete(`/v1/users/${p.id}/phones?phone=${p.phone}`)
 };

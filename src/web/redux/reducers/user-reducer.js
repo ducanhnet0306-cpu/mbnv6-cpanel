@@ -1,5 +1,6 @@
-import { MSG_TYPES } from 'utils';
+import { DEFAULT_MSG, MSG_TYPES } from 'utils';
 import { userAction, cdn } from '../actions';
+
 const initialState = {
   roles: [],
   setting: {},
@@ -26,9 +27,15 @@ const initialState = {
   },
 
   checkPhone: { loading: false, response: undefined, error: undefined },
-  createUser: { loading: false, user: undefined, error: undefined }
+  createUser: { loading: false, user: undefined, error: undefined },
+
+  getUserPhones: { loading: false, phones: [], message: { ...DEFAULT_MSG } },
+  setDefaultPhone: { loading: false, message: { ...DEFAULT_MSG } },
+  deleteUserPhone: { loading: false, message: { ...DEFAULT_MSG } },
+  addUserPhone: { loading: false, message: { ...DEFAULT_MSG } }
 };
 const user = userAction;
+
 function userReducer(state = initialState, action) {
   const resp = action.response || {};
 
@@ -209,6 +216,13 @@ function userReducer(state = initialState, action) {
         checkPhone: { ...state.checkPhone, loading: false, error: action.error }
       };
 
+    // Clear check phone.
+    case user.CLEAR_CHECK_PHONE:
+      return {
+        ...state,
+        checkPhone: { loading: false, response: undefined, error: undefined }
+      };
+
     // Create user.
     case user.createUser.REQUEST:
       return {
@@ -231,6 +245,111 @@ function userReducer(state = initialState, action) {
       return {
         ...state,
         createUser: { ...state.createUser, loading: false, error: action.error }
+      };
+
+    // Get user phones.
+    case user.getUserPhones.REQUEST:
+      return {
+        ...state,
+        getUserPhones: {
+          loading: true,
+          phones: [],
+          message: { ...DEFAULT_MSG }
+        }
+      };
+    case user.getUserPhones.SUCCESS: {
+      const phones = resp.map((item, index) => ({ ...item, index: index + 1 }));
+      return {
+        ...state,
+        getUserPhones: { ...state.getUserPhones, loading: false, phones }
+      };
+    }
+    case user.getUserPhones.FAILURE:
+      return {
+        ...state,
+        getUserPhones: {
+          ...state.getUserPhones,
+          loading: false,
+          message: { type: MSG_TYPES.ERROR, content: action.error.message }
+        }
+      };
+
+    // Set default phone.
+    case user.setDefaultPhone.REQUEST:
+      return {
+        ...state,
+        setDefaultPhone: {
+          loading: true,
+          message: { ...DEFAULT_MSG }
+        }
+      };
+    case user.setDefaultPhone.SUCCESS:
+      return {
+        ...state,
+        setDefaultPhone: {
+          loading: false,
+          message: { type: MSG_TYPES.SUCCESS, content: resp.message }
+        }
+      };
+    case user.setDefaultPhone.FAILURE:
+      return {
+        ...state,
+        setDefaultPhone: {
+          loading: false,
+          message: { type: MSG_TYPES.ERROR, content: action.error.message }
+        }
+      };
+
+    // Delete user phone.
+    case user.deleteUserPhone.REQUEST:
+      return {
+        ...state,
+        deleteUserPhone: {
+          loading: true,
+          message: { ...DEFAULT_MSG }
+        }
+      };
+    case user.deleteUserPhone.SUCCESS:
+      return {
+        ...state,
+        deleteUserPhone: {
+          loading: false,
+          message: { type: MSG_TYPES.SUCCESS, content: resp.message }
+        }
+      };
+    case user.deleteUserPhone.FAILURE:
+      return {
+        ...state,
+        deleteUserPhone: {
+          loading: false,
+          message: { type: MSG_TYPES.ERROR, content: action.error.message }
+        }
+      };
+
+    // Add user phone
+    case user.addUserPhone.REQUEST:
+      return {
+        ...state,
+        addUserPhone: {
+          loading: true,
+          message: { ...DEFAULT_MSG }
+        }
+      };
+    case user.addUserPhone.SUCCESS:
+      return {
+        ...state,
+        addUserPhone: {
+          loading: false,
+          message: { type: MSG_TYPES.SUCCESS, content: resp.message }
+        }
+      };
+    case user.addUserPhone.FAILURE:
+      return {
+        ...state,
+        addUserPhone: {
+          loading: false,
+          message: { type: MSG_TYPES.ERROR, content: action.error.message }
+        }
       };
 
     default:

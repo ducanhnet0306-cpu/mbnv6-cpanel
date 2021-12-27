@@ -4,6 +4,10 @@ import { LayoutProvider } from '../components/layout/common';
 import { LocalizationProvider } from '@mui/lab';
 import AdapterDateFns from '@mui/lab/AdapterDateFns';
 import '../styles/_common.scss';
+import { toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+
+toast.configure({});
 
 function App({ Component, pageProps }) {
   return (
