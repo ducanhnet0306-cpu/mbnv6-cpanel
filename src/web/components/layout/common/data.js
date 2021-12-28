@@ -23,11 +23,11 @@ const data = [
     menu: 'account',
     subMenu: [
       {
-        name: 'Danh sách tài khoản MBN',
-        link: '/account/mbn'
+        name: 'Danh sách tài khoản',
+        link: '/user'
       },
       {
-        name: 'Danh sách thiết bị cài đặt app MB',
+        name: 'Thêm vai trò cho tài khoản',
         link: '/account/list-device-install-app-MB'
       },
       {
