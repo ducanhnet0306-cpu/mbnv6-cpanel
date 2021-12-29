@@ -44,7 +44,7 @@ const AccordionSummary = muiStyled(props => <MuiAccordionSummary {...props} />)(
 
 const AccordionDetails = muiStyled(MuiAccordionDetails)(({ theme }) => ({
   display: 'flex',
-  padding: '0 0 0 12.5px'
+  padding: '0 0 0 15px'
 }));
 
 export const CustomAccordion = props => {
