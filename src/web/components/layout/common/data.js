@@ -23,16 +23,8 @@ const data = [
     menu: 'account',
     subMenu: [
       {
-        name: 'Danh sách tài khoản MBN',
-        link: '/account/mbn'
-      },
-      {
-        name: 'Danh sách thiết bị cài đặt app MB',
-        link: '/account/list-device-install-app-MB'
-      },
-      {
-        name: 'Mở khóa xác thực điện thoại',
-        link: '/account/unblock-mobile'
+        name: 'Danh sách tài khoản',
+        link: '/user'
       }
     ],
     icon: <AccountBoxIcon />
@@ -123,36 +115,12 @@ const data = [
     menu: 'management',
     subMenu: [
       {
-        name: 'Tài khoản cpanel',
-        link: '/bo-user'
-      },
-      {
-        name: 'Danh sách nhóm',
+        name: 'Danh sách vai trò',
         link: '/role'
-      },
-      {
-        name: 'Danh sách thông tin nhân viên',
-        link: '/bo-user/profile'
       },
       {
         name: 'Danh sách chức năng',
         link: '/function'
-      },
-      {
-        name: 'Danh sách chức năng cho nhóm',
-        link: '/role/function'
-      },
-      {
-        name: 'Danh sách thông báo',
-        link: '/inbox-message'
-      },
-      {
-        name: 'Kiểm tra push',
-        link: '/push-check'
-      },
-      {
-        name: 'Danh sách chuyên trang rao vặt',
-        link: '/tag-page'
       }
     ],
     icon: <DehazeIcon />

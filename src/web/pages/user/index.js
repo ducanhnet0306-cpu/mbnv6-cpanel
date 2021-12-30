@@ -121,24 +121,43 @@ const columns = router => [
   {
     id: 'commands',
     Header: '',
+    width: 270,
     Cell: cell => {
       const { id } = cell.row.values;
       return (
-        <Button
-          variant="outlined"
-          onClick={() =>
-            router.push(
-              {
-                pathname: '/user/login-info',
-                hash: stringify({ id })
-              },
-              null,
-              { shallow: true }
-            )
-          }
-        >
-          Sửa
-        </Button>
+        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+          <Button
+            variant="outlined"
+            onClick={() =>
+              router.push(
+                {
+                  pathname: '/user/login-info',
+                  hash: stringify({ id })
+                },
+                null,
+                { shallow: true }
+              )
+            }
+          >
+            Sửa
+          </Button>
+
+          <Button
+            variant="outlined"
+            onClick={() => {
+              router.push(
+                {
+                  pathname: '/user/user-role',
+                  hash: stringify({ id: id })
+                },
+                null,
+                { shallow: true }
+              );
+            }}
+          >
+            Danh sách vai trò
+          </Button>
+        </div>
       );
     }
   }

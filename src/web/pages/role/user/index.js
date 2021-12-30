@@ -30,12 +30,11 @@ const GetUsers = () => {
 
   // Effects.
   useEffect(() => {
-    if (location.hash) {
-      const { id } = parse(location.hash, { parseNumbers: true });
+    // First load/Redirect to/Refresh page, hash is available for routing.
+    const { id } = parse(location.hash, { parseNumbers: true });
 
-      setInput({ ...input, id: id });
-      getUsersByRoleId({ ...input, id: id });
-    }
+    setInput({ ...input, id: id });
+    getUsersByRoleId({ ...input, id: id });
   }, []);
 
   // Functions.
