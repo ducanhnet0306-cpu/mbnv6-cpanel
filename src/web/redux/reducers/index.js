@@ -1,10 +1,11 @@
 import { combineReducers } from 'redux';
-import inboxesReducer from './inbox-reducer';
-import userReducer from './user-reducer';
 import functionReducer from './function-reducer';
-import roleReducer from './role-reducer';
+import inboxesReducer from './inbox-reducer';
 import otpReducer from './otp-reducer';
+import roleReducer from './role-reducer';
+import userReducer from './user-reducer';
 import userRoleReducer from './userRole-reducer';
+
 // import notify from './notifyReducer';
 // import suggest from './suggestReducer'
 

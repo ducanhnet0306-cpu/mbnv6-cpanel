@@ -80,7 +80,7 @@ export const userAction = {
         saga.addUserPhone,
         saga.setDefaultPhone,
         saga.deleteUserPhone,
-        saga.watchCreateuser,
+        saga.watchCreateUser,
         saga.watchLookupCustomer,
         saga.watchGetVerificationById,
         saga.watchEditVerificationById,
