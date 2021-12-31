@@ -1,10 +1,7 @@
-import { action, utilAction } from '.';
+import { action, createRequestTypes, utilAction } from '.';
 
-import { createRequestTypes } from './util-action';
 import { takeEvery } from '@redux-saga/core/effects';
-import { utilAction } from '.';
 import { userServices } from 'services';
-import { createRequestTypes, action } from './util-action';
 
 export const userAction = {
   CLEAN_MESSAGE: 'USER_CLEAN_MESSAGE',
@@ -82,7 +79,7 @@ export const userAction = {
         saga.getUserPhones,
         saga.addUserPhone,
         saga.setDefaultPhone,
-        saga.deleteUserPhone
+        saga.deleteUserPhone,
         saga.watchCreateuser,
         saga.watchLookupCustomer,
         saga.watchGetVerificationById,

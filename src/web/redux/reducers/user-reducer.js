@@ -2,8 +2,6 @@ import { DEFAULT_MSG, MSG_TYPES } from 'utils';
 import { userAction, cdn } from '../actions';
 
 import { addIndex, genderBinder, nameBinder } from 'utils';
-import { cdn, userAction } from '../actions';
-
 import { resources } from 'resources';
 
 const initialState = {
