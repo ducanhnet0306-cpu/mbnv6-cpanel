@@ -41,7 +41,7 @@ export const initialState = {
 function functionReducer(state = initialState, action) {
   let res = action.response || {};
   let p = action.p || {};
-  console.log(action);
+
   switch (action.type) {
     // GET: BY ID
     case functionAction.getFunctionById.SUCCESS: {

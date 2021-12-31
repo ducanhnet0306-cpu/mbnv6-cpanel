@@ -1,14 +1,6 @@
-import {
-  Button,
-  FormControl,
-  InputLabel,
-  MenuItem,
-  Select,
-  Stack,
-  TextField
-} from '@mui/material';
-import { CustomInput, SnackbarWrapper, Title } from 'components/common';
+import { Button, MenuItem, Stack, TextField } from '@mui/material';
 import DataTable, { RenderIsActive } from 'components/common/data-table';
+import { SnackbarWrapper, Title } from 'components/common';
 import { memo, useEffect, useMemo, useState } from 'react';
 import { parse, stringify } from 'query-string';
 import { useDispatch, useSelector } from 'react-redux';
@@ -17,7 +9,7 @@ import { MainContent } from 'components/layout/common';
 import { functionAction } from 'redux/actions';
 import { useRouter } from 'next/router';
 
-export const RenderCommand = ({ cell, dispatch, router }) => {
+const RenderCommand = ({ cell, dispatch, router }) => {
   const { id, total_roles } = cell.row.values;
   let has_roles = total_roles !== 0;
 
@@ -81,6 +73,21 @@ export const RenderCommand = ({ cell, dispatch, router }) => {
   );
 };
 
+const types = [
+  {
+    value: '',
+    label: 'Tất cả'
+  },
+  {
+    value: 'true',
+    label: 'Đang sử dụng'
+  },
+  {
+    value: 'false',
+    label: 'Không sử dụng'
+  }
+];
+
 const Function = () => {
   // Init
   const dispatch = useDispatch();
@@ -91,7 +98,7 @@ const Function = () => {
     state => state.func
   );
 
-  console.log(isFirstLoad, functions.isReload);
+  const { offset, limit, keyword, is_active } = functions;
 
   const [input, setInput] = useState();
 
@@ -140,8 +147,6 @@ const Function = () => {
 
   // Effects
   useEffect(() => {
-    const { offset, limit, keyword, is_active } = functions;
-
     // FirstLoad
     if (isFirstLoad) {
       // Refresh
@@ -231,30 +236,31 @@ const Function = () => {
             <TextField
               id="keyword"
               label="Từ khoá"
-              defaultValue=""
+              value={input?.keyword ? input.keyword : keyword}
               placeholder="Nhập từ khoá để tìm kiếm"
               onChange={handleChange('keyword')}
             />
+
+            <TextField
+              id="is-active"
+              select
+              label="Active"
+              variant="outlined"
+              value={input?.is_active ? input.is_active : is_active}
+              onChange={handleChange('is_active')}
+              sx={{ width: 150 }}
+            >
+              {types.map(option => (
+                <MenuItem key={option.value} value={option.value}>
+                  {option.label}
+                </MenuItem>
+              ))}
+            </TextField>
+
             <Button variant="contained" onClick={e => handlePost(e)}>
               Hiển thị
             </Button>
-            <FormControl style={{ width: 150 }}>
-              <InputLabel id="is-active-label" variant="outlined">
-                Active
-              </InputLabel>
-              <Select
-                labelId="is-active-label"
-                id="is-active"
-                label="Active"
-                variant="outlined"
-                defaultValue=""
-                onChange={handleChange('is_active')}
-              >
-                <MenuItem value=""> Không chọn </MenuItem>
-                <MenuItem value="true">Đang sử dụng</MenuItem>
-                <MenuItem value="false">Không sử dụng</MenuItem>
-              </Select>
-            </FormControl>
+
             <Button
               color="warning"
               variant="contained"

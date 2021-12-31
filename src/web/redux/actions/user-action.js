@@ -1,13 +1,28 @@
+import { action, utilAction } from '.';
+
+import { createRequestTypes } from './util-action';
 import { takeEvery } from '@redux-saga/core/effects';
 import { utilAction } from '.';
 import { userServices } from 'services';
 import { createRequestTypes, action } from './util-action';
 
 export const userAction = {
+  CLEAN_MESSAGE: 'USER_CLEAN_MESSAGE',
+  cleanMessage: () => action(userAction.CLEAN_MESSAGE, {}),
+
+  CLOSE_DETAIL: 'USER_CLOSE_DETAIL',
+  closeDetail: () => action(userAction.CLOSE_DETAIL, {}),
+
+  OPEN_DETAIL: 'USER_OPEN_DETAIL',
+  openDetail: () => action(userAction.OPEN_DETAIL, {}),
+
+  TOGGLE_IMAGE: 'USER_TOGGLE_IMAGE',
+  toggleImage: () => action(userAction.TOGGLE_IMAGE, {}),
+
   login: { ...createRequestTypes('USER_LOGIN') },
   logout: { ...createRequestTypes('USER_LOGOUT') },
   SHOW_LOGIN: 'USER_SHOW_LOGIN',
-  showLogin: p => action(user.SHOW_LOGIN, { p, response: p }),
+  showLogin: p => action(userAction.SHOW_LOGIN, { p, response: p }),
   NOTIFICATION: 'USER_NOTIFICATION',
   notification: (p, response) => action(user.NOTIFICATION, { p, response }),
   self: { ...createRequestTypes('USER_SELF') },
@@ -41,6 +56,19 @@ export const userAction = {
   setDefaultPhone: { ...createRequestTypes('USER_SET_DEFAULT_PHONE') },
   deleteUserPhone: { ...createRequestTypes('USER_DELETE_PHONE') },
 
+  lookupCustomer: {
+    ...createRequestTypes('USER_VERIFICATION_LOOKUP')
+  },
+  getVerificationById: {
+    ...createRequestTypes('USER_VERIFICATION_GET_BY_ID')
+  },
+  editVerificationById: {
+    ...createRequestTypes('USER_VERIFICATION_EDIT_BY_ID')
+  },
+  deleteVerificationById: {
+    ...createRequestTypes('USER_VERIFICATION_DELETE_BY_ID')
+  },
+
   saga: {
     *watchAll() {
       const saga = userAction.saga;
@@ -55,6 +83,11 @@ export const userAction = {
         saga.addUserPhone,
         saga.setDefaultPhone,
         saga.deleteUserPhone
+        saga.watchCreateuser,
+        saga.watchLookupCustomer,
+        saga.watchGetVerificationById,
+        saga.watchEditVerificationById,
+        saga.watchDeleteVerificationById
       ];
       yield utilAction.watchAll(items);
     },
@@ -88,6 +121,27 @@ export const userAction = {
     },
     *deleteUserPhone() {
       yield takeEvery(userAction.deleteUserPhone.REQUEST, deleteUserPhone);
+    },
+    *watchLookupCustomer() {
+      yield takeEvery(userAction.lookupCustomer.REQUEST, lookupCustomer);
+    },
+    *watchGetVerificationById() {
+      yield takeEvery(
+        userAction.getVerificationById.REQUEST,
+        getVerificationById
+      );
+    },
+    *watchEditVerificationById() {
+      yield takeEvery(
+        userAction.editVerificationById.REQUEST,
+        editVerificationById
+      );
+    },
+    *watchDeleteVerificationById() {
+      yield takeEvery(
+        userAction.deleteVerificationById.REQUEST,
+        deleteVerificationById
+      );
     }
   }
 };
@@ -131,4 +185,24 @@ const setDefaultPhone = utilAction.bind(
 const deleteUserPhone = utilAction.bind(
   userAction.deleteUserPhone,
   userServices.deleteUserPhone
+);
+
+const lookupCustomer = utilAction.bind(
+  userAction.lookupCustomer,
+  userServices.lookupCustomer
+);
+
+const getVerificationById = utilAction.bind(
+  userAction.getVerificationById,
+  userServices.getVerificationById
+);
+
+const editVerificationById = utilAction.bind(
+  userAction.editVerificationById,
+  userServices.editVerificationById
+);
+
+const deleteVerificationById = utilAction.bind(
+  userAction.deleteVerificationById,
+  userServices.deleteVerificationById
 );

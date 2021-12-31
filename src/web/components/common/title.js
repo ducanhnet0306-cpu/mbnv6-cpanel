@@ -6,7 +6,7 @@ import styled from 'styled-components';
 const TitleWrapper = styled.div`
   display: flex;
   flex-direction: row;
-  width: 100%;
+  width: 'auto';
   height: 50px;
   padding: 5px;
   align-items: center;
