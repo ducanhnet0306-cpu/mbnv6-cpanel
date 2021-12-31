@@ -1,4 +1,5 @@
 import { addIndex, getPageInfo } from '../../utils';
+
 import { userRoleAction } from '../actions/userRole-action';
 
 export const initialState = {
@@ -23,8 +24,6 @@ export const initialState = {
 
 function userRoleReducer(state = initialState, action) {
   let { type, response, error, p } = action;
-
-  console.log('action', action);
 
   switch (type) {
     // GET.
@@ -120,8 +119,6 @@ function userRoleReducer(state = initialState, action) {
       let _offset =
         total % limit === 1 && page === pageCount ? offset - limit : offset;
 
-      console.log('total', total);
-      console.log('_offset', _offset);
       return {
         ...state,
         offset: _offset,

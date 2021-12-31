@@ -14,7 +14,6 @@ import { useDispatch, useSelector } from 'react-redux';
 import AddPhotoAlternateIcon from '@mui/icons-material/AddPhotoAlternate';
 import ImageModal from './image-modal';
 import { Loading } from 'components/common';
-import { de } from 'date-fns/locale';
 import { resources } from 'resources';
 import { stringify } from 'query-string';
 import styles from 'pages/user/user-verification/user.module.scss';

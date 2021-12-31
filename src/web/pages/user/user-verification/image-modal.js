@@ -1,32 +1,21 @@
+import { Button, ImageList, ImageListItem, Modal, Paper } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 
-import { MainContent } from 'components/layout/common';
-import React from 'react';
 import styled from 'styled-components';
 import { userAction } from 'redux/actions';
-
-const {
-  Modal,
-  Paper,
-  Button,
-  ImageList,
-  ImageListItem
-} = require('@mui/material');
 
 const ImageModal = () => {
   const dispatch = useDispatch();
   const { verificationDetail } = useSelector(state => state.user);
 
-  const { images } = verificationDetail.detail;
+  const { detail, toggleImages } = verificationDetail;
+
+  const { images } = detail;
 
   const toggleImage = () => dispatch(userAction.toggleImage());
+
   return (
-    <Modal
-      hideBackdrop
-      open={verificationDetail.toggleImages || false}
-      onClose={() => toggleImage()}
-      keepMounted
-    >
+    <Modal open={toggleImages} onClose={() => toggleImage()}>
       <Paper
         style={{
           position: 'absolute',
@@ -41,23 +30,25 @@ const ImageModal = () => {
           padding: '3%'
         }}
       >
-        <Wrapper>
-          <ImageList cols={3}>
-            {images.map(item => (
-              <ImageListItem key={item}>
-                <img src={item} />
-              </ImageListItem>
-            ))}
-          </ImageList>
+        {images && images.length > 0 && (
+          <Wrapper>
+            <ImageList cols={3}>
+              {images.map(item => (
+                <ImageListItem key={item}>
+                  <img src={item} />
+                </ImageListItem>
+              ))}
+            </ImageList>
+          </Wrapper>
+        )}
 
-          <Button
-            sx={{ width: 200, alignSelf: 'flex-end' }}
-            variant="outlined"
-            onClick={() => toggleImage()}
-          >
-            Đóng
-          </Button>
-        </Wrapper>
+        <Button
+          sx={{ width: 200, alignSelf: 'flex-end' }}
+          variant="outlined"
+          onClick={() => toggleImage()}
+        >
+          Đóng
+        </Button>
       </Paper>
     </Modal>
   );
