@@ -28,6 +28,14 @@ export const userServices = {
   checkPhone: p => usePrivateApi().post('/v1/users/check-phone', p),
   createUser: p => usePrivateApi().post('/v1/users/create', p),
 
+  lookupCustomer: p => usePrivateApi().post('/v1/users/lookup-customer', p),
+  getVerificationById: p =>
+    usePrivateApi().get(`/v1/users/${p.id}/verification`),
+  editVerificationById: p =>
+    usePrivateApi().put(`/v1/users/${p.id}/verification`, p),
+  deleteVerificationById: p =>
+    usePrivateApi().delete(`/v1/user/${p.id}/verification`, p),
+
   addFunction: p => usePrivateApi().post(`/v1/functions`, p),
   deleteFunctionById: p => usePrivateApi().delete(`/v1/functions/${p.id}`, p),
   editFunctionById: p => usePrivateApi().put(`/v1/functions/${p.id}`, p),

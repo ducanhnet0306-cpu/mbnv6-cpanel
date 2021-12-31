@@ -5,8 +5,7 @@ import { takeEvery } from 'redux-saga/effects';
 import { userServices } from '../../services';
 
 export const singleFunctionActions = {
-  CLEAN_MESSAGE: 'FUNCTION_CLEAN_MESSAGE',
-  IS_ACTIVE: 'FUNCTION_FILTER_IS_ACTIVE'
+  CLEAN_MESSAGE: 'FUNCTION_CLEAN_MESSAGE'
 };
 
 export const functionAction = {

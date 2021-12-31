@@ -25,6 +25,18 @@ const data = [
       {
         name: 'Danh sách tài khoản',
         link: '/user'
+      },
+      {
+        name: 'Quản lý tài khoản - Thông tin xác thực',
+        link: '/user/user-verification'
+      },
+      {
+        name: 'Danh sách thiết bị cài đặt app MB',
+        link: '/account/list-device-install-app-MB'
+      },
+      {
+        name: 'Mở khóa xác thực điện thoại',
+        link: '/account/unblock-mobile'
       }
     ],
     icon: <AccountBoxIcon />

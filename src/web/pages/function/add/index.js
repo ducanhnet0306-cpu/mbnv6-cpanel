@@ -19,6 +19,7 @@ import { functionAction } from 'redux/actions';
 import { memo } from 'react';
 import { onlyAlphabetAndNumeric } from 'utils';
 import { resources } from 'resources';
+import { stringify } from 'query-string';
 import styles from 'pages/function/function.module.scss';
 import { yupResolver } from '@hookform/resolvers/yup';
 
@@ -37,10 +38,14 @@ const addFunctionSchema = yup
   .required();
 
 const AddFunction = () => {
-  // init
+  // Init
   const dispatch = useDispatch();
 
-  const { message, open, loading } = useSelector(state => state.func);
+  const { message, open, loading, functions } = useSelector(
+    state => state.func
+  );
+
+  const { offset, limit, keyword, is_active } = functions;
 
   const {
     control,
@@ -58,26 +63,20 @@ const AddFunction = () => {
     }
   });
 
-  //functions
+  // Functions
   const onSubmit = (data, e) => {
     e.preventDefault();
 
     dispatch(functionAction.addFunction.request({ ...data }));
 
-    cleanMessage();
-
     reset(
-      { ...null },
+      { ...data },
       {
         keepDirty: false,
         keepDefaultValues: true,
-        keepValues: false
+        keepValues: true
       }
     );
-  };
-
-  const cleanMessage = () => {
-    dispatch(functionAction.cleanMessage());
   };
 
   return (
@@ -85,10 +84,10 @@ const AddFunction = () => {
       <MainContent>
         <div style={{ paddingTop: 15 }}>
           <Title
-            name="Chức năng: Thêm mới"
-            url="/function"
-            onClick={() => {
-              cleanMessage();
+            name="Chức năng: Sửa"
+            url={{
+              pathname: '/function',
+              hash: stringify({ offset, limit, keyword, is_active })
             }}
           />
           <form className={styles.formStyle} onSubmit={handleSubmit(onSubmit)}>
@@ -170,15 +169,35 @@ const AddFunction = () => {
                   </FormControl>
                 )}
               />
-              <Button
-                type="submit"
-                variant="contained"
-                sx={{ maxWidth: 200, alignSelf: 'flex-end' }}
-                color="primary"
-                disabled={!isDirty || isSubmitting}
-              >
-                Thêm
-              </Button>
+
+              <Stack direction="row" spacing={3} sx={{ alignSelf: 'flex-end' }}>
+                <Button
+                  variant="outlined"
+                  sx={{ maxWidth: 200 }}
+                  color="info"
+                  disabled={!isDirty}
+                  onClick={() =>
+                    reset(
+                      { ...null },
+                      {
+                        keepDirty: false,
+                        keepDefaultValues: true
+                      }
+                    )
+                  }
+                >
+                  Đặt lại
+                </Button>
+                <Button
+                  type="submit"
+                  variant="contained"
+                  sx={{ maxWidth: 200, alignSelf: 'flex-end' }}
+                  color="warning"
+                  disabled={!isDirty || isSubmitting}
+                >
+                  Thêm
+                </Button>
+              </Stack>
             </Stack>
           </form>
 
@@ -186,7 +205,7 @@ const AddFunction = () => {
             <SnackbarWrapper
               key={message.type}
               open={open}
-              handleClose={() => cleanMessage}
+              handleClose={() => dispatch(functionAction.cleanMessage())}
               color={message.type}
               content={message.content}
             />

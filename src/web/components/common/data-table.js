@@ -66,6 +66,9 @@ const Paginator = props => {
         />
       );
 
+    case 'none':
+      return <></>;
+
     default:
       return <></>;
   }
@@ -167,7 +170,7 @@ DataTable.propTypes = {
   /**
    * Mode của Pagination, nhận 1 trong 2 giá trị 'normal' hoặc 'unlimited'.
    */
-  mode: PropTypes.oneOf(['normal', 'unlimited']),
+  mode: PropTypes.oneOf(['normal', 'unlimited', 'none']),
   columns: PropTypes.array.isRequired,
   items: PropTypes.array,
   limit: PropTypes.number,

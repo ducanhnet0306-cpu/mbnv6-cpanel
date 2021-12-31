@@ -5,14 +5,17 @@ export const resources = {
     authorize: 'Bạn cần đăng nhập!',
     forbidden: 'Bạn không thể thực hiện thao tác này!'
   },
+
   url: {
     rootUrl: `${process.env.ROOT}`
   },
+
   icon: {
     staticUrl: `${process.env.STATIC_URL}`,
     logo: `${process.env.STATIC_URL}${process.env.IMAGE_LOGO}`,
     userDefault: `${process.env.STATIC_URL}${process.env.IMAGE_USER_DEFAULT}`
   },
+
   func: {
     functionCodeIsRequired: 'Thiếu thông tin mã chức năng',
     functionCodeIsInvalid: 'Mã chức năng chỉ chấp nhận các ký tự [a-z0-9]',
@@ -28,5 +31,15 @@ export const resources = {
     roleNameIsRequired: 'Thiếu thông tin tên vai trò',
     roleNameIsInvalidLength: 'Tên vai trò phải từ 1-150 ký tự',
     roleIsNotExisted: 'Không tồn tại vai trò'
+  },
+
+  user: {
+    verificationCodeIsInvalid: 'IdCard/Passport không hợp lệ',
+    verificationCustomerIdIsInvalid: 'Mã khách hàng không hợp lệ',
+    verificationTaxCodeIsInvalid: 'Tax Code không hợp lệ',
+    verificationFullNameIsInvalid: 'Tên đầy đủ không hợp lệ',
+    verificationGenderIsInvalid: 'Giới tính không hợp lệ',
+    verificationAddressIsInvalid: 'Địa chỉ không hợp lệ',
+    verificationTotalImageIsInvalid: 'Số lượng hình không hợp lệ'
   }
 };

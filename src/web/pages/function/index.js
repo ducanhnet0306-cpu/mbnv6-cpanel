@@ -1,13 +1,6 @@
-import {
-  Button,
-  FormControl,
-  InputLabel,
-  MenuItem,
-  Select,
-  Stack
-} from '@mui/material';
-import { CustomInput, SnackbarWrapper, Title } from 'components/common';
+import { Button, MenuItem, Stack, TextField } from '@mui/material';
 import DataTable, { RenderIsActive } from 'components/common/data-table';
+import { SnackbarWrapper, Title } from 'components/common';
 import { memo, useEffect, useMemo, useState } from 'react';
 import { parse, stringify } from 'query-string';
 import { useDispatch, useSelector } from 'react-redux';
@@ -16,7 +9,7 @@ import { MainContent } from 'components/layout/common';
 import { functionAction } from 'redux/actions';
 import { useRouter } from 'next/router';
 
-export const RenderCommand = ({ cell, dispatch, router }) => {
+const RenderCommand = ({ cell, dispatch, router }) => {
   const { id, total_roles } = cell.row.values;
   let has_roles = total_roles !== 0;
 
@@ -39,7 +32,7 @@ export const RenderCommand = ({ cell, dispatch, router }) => {
                 hash: stringify({ id })
               },
               null,
-              { shallow: true }
+              { shallow: false }
             );
           }}
         >
@@ -80,32 +73,40 @@ export const RenderCommand = ({ cell, dispatch, router }) => {
   );
 };
 
+const types = [
+  {
+    value: '',
+    label: 'Tất cả'
+  },
+  {
+    value: 'true',
+    label: 'Đang sử dụng'
+  },
+  {
+    value: 'false',
+    label: 'Không sử dụng'
+  }
+];
+
 const Function = () => {
   // Init
   const dispatch = useDispatch();
 
   const router = useRouter();
 
-  const [input, setInput] = useState({
-    offset: 0,
-    limit: 20,
-    keyword: '',
-    is_active: ''
-  });
-
   const { message, open, isFirstLoad, loading, functions } = useSelector(
     state => state.func
   );
 
-  //Functions
+  const { offset, limit, keyword, is_active } = functions;
+
+  const [input, setInput] = useState();
+
+  // Functions
   const getFunctions = ({ offset, limit, keyword, is_active }) => {
     dispatch(
       functionAction.getFunctions.request({ offset, limit, keyword, is_active })
     );
-  };
-
-  const cleanMessage = () => {
-    dispatch(functionAction.cleanMessage());
   };
 
   const handleChange = value => event => {
@@ -124,12 +125,11 @@ const Function = () => {
       { shallow: true }
     );
 
-    cleanMessage();
-
     getFunctions({ ...input, offset: 0 });
   };
 
   const handlePageChange = (e, value) => {
+    e.preventDefault();
     const newInput = { ...input, offset: (value - 1) * input.limit };
 
     router.push(
@@ -147,14 +147,35 @@ const Function = () => {
 
   // Effects
   useEffect(() => {
-    if (location.hash) {
-      const params = parse(location.hash, { parseNumbers: true });
-      getFunctions(params);
-      setInput(params);
-    } else if (!isFirstLoad) {
-      getFunctions(input);
+    // FirstLoad
+    if (isFirstLoad) {
+      // Refresh
+      if (location.hash) {
+        const params = parse(location.hash, { parseNumbers: true });
+        getFunctions({ ...params });
+        setInput({ ...params });
+      }
+      // True firstLoad
+      else {
+        //Extract initialState from store then setLocalInput (input)
+        setInput({ offset, limit, keyword, is_active });
+      }
     }
-  }, []);
+
+    // Redirect, Reload
+    else {
+      router.push(
+        {
+          pathname: '/function',
+          hash: stringify({ offset, limit, keyword, is_active })
+        },
+        undefined,
+        { shallow: true }
+      );
+      getFunctions({ offset, limit, keyword, is_active });
+      setInput({ offset, limit, keyword, is_active });
+    }
+  }, [functions.isReload]);
 
   // Render
   const columns = useMemo(
@@ -208,62 +229,56 @@ const Function = () => {
 
   return (
     <>
-      <div style={{ paddingTop: 15 }}>
-        <Title
-          name="Chức năng"
-          url={{ pathname: '/function' }}
-          onClick={() => {
-            cleanMessage();
-          }}
-        />
-        <Stack direction="row" spacing={3}>
-          <CustomInput
-            id="keyword"
-            label="Từ khoá"
-            inputType="code"
-            value={input.keyword}
-            placeholder="Nhập từ khoá để tìm kiếm"
-            onChange={handleChange('keyword')}
-          />
-          <Button variant="contained" onClick={handlePost}>
-            Hiển thị
-          </Button>
+      <MainContent>
+        <div style={{ paddingTop: 15 }}>
+          <Title name="Chức năng" url={{ pathname: '/function' }} />
+          <Stack direction="row" spacing={3}>
+            <TextField
+              id="keyword"
+              label="Từ khoá"
+              value={input?.keyword ? input.keyword : keyword}
+              placeholder="Nhập từ khoá để tìm kiếm"
+              onChange={handleChange('keyword')}
+            />
 
-          <FormControl style={{ width: 150 }}>
-            <InputLabel id="is-active-label" variant="outlined">
-              Active
-            </InputLabel>
-            <Select
-              labelId="is-active-label"
+            <TextField
               id="is-active"
+              select
               label="Active"
               variant="outlined"
-              value={input.is_active}
+              value={input?.is_active ? input.is_active : is_active}
               onChange={handleChange('is_active')}
+              sx={{ width: 150 }}
             >
-              <MenuItem value=""> Không chọn </MenuItem>
-              <MenuItem value="true">Đang sử dụng</MenuItem>
-              <MenuItem value="false">Không sử dụng</MenuItem>
-            </Select>
-          </FormControl>
+              {types.map(option => (
+                <MenuItem key={option.value} value={option.value}>
+                  {option.label}
+                </MenuItem>
+              ))}
+            </TextField>
 
-          <Button
-            variant="contained"
-            onClick={e => {
-              e.preventDefault();
-              router.push(
-                {
-                  pathname: '/function/add',
-                  hash: ''
-                },
-                null,
-                { shallow: true }
-              );
-            }}
-          >
-            Thêm mới
-          </Button>
-        </Stack>
+            <Button variant="contained" onClick={e => handlePost(e)}>
+              Hiển thị
+            </Button>
+
+            <Button
+              color="warning"
+              variant="contained"
+              onClick={e => {
+                e.preventDefault();
+                router.push(
+                  {
+                    pathname: '/function/add',
+                    hash: ''
+                  },
+                  null,
+                  { shallow: true }
+                );
+              }}
+            >
+              Thêm mới chức năng
+            </Button>
+          </Stack>
 
         <DataTable
           stickyHeader
@@ -274,16 +289,17 @@ const Function = () => {
           mode="normal"
         />
 
-        {message && (
-          <SnackbarWrapper
-            key={message.type}
-            open={open}
-            handleClose={() => cleanMessage}
-            color={message.type}
-            content={message.content}
-          />
-        )}
-      </div>
+          {message && (
+            <SnackbarWrapper
+              key={message.type}
+              open={open}
+              handleClose={() => dispatch(functionAction.cleanMessage())}
+              color={message.type}
+              content={message.content}
+            />
+          )}
+        </div>
+      </MainContent>
     </>
   );
 };
