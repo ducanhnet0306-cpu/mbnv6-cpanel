@@ -1,7 +1,7 @@
 import { DEFAULT_MSG, MSG_TYPES } from 'utils';
-import { userAction, cdn } from '../actions';
-
 import { addIndex, genderBinder, nameBinder } from 'utils';
+import { cdn, userAction } from '../actions';
+
 import { resources } from 'resources';
 
 const initialState = {
@@ -63,6 +63,7 @@ function userReducer(state = initialState, action) {
   const p = action.p || null;
   const resp = action.response || {};
   const error = action.error || resources.generalError;
+
   switch (action.type) {
     case user.login.SUCCESS: {
       return { ...state, is_login: true, token: resp.access_token };
@@ -337,6 +338,7 @@ function userReducer(state = initialState, action) {
         ...state,
         loading: false,
         verificationDetail: {
+          ...state.verificationDetail,
           open: true,
           detail: {
             ...resp,
@@ -353,6 +355,7 @@ function userReducer(state = initialState, action) {
         open: true,
         message: { type: 'error', content: action.error.message },
         verificationDetail: {
+          ...state.verificationDetail,
           open: false,
           detail: null
         }
