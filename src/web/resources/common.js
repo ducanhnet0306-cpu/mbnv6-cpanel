@@ -28,5 +28,18 @@ export const resources = {
     roleNameIsRequired: 'Thiếu thông tin tên vai trò',
     roleNameIsInvalidLength: 'Tên vai trò phải từ 1-150 ký tự',
     roleIsNotExisted: 'Không tồn tại vai trò'
+  },
+  city: {
+    cityCodeIsRequired: 'Thiếu thông tin mã tỉnh/thành phố',
+    cityCodeIsInvalidLength: 'Mã tỉnh/thành phố phải từ 1-10 ký tự',
+    cityCodeIsInvalid: 'Mã tỉnh/thành phố chỉ chấp nhận các ký tự [a-z0-9]',
+    cityPostalCodeIsRequired: 'Thiếu thông tin tên tỉnh/thành phố',
+    cityPostalCodeIsInvalidLength: 'Tên tỉnh/thành phố phải từ 1-10 ký tự',
+    cityCodeUrlIsRequired: 'Thiếu thông tin tên tỉnh/thành phố',
+    cityCodeUrlIsInvalidLength: 'Tên tỉnh/thành phố phải từ 1-100 ký tự',
+    cityNameIsRequired: 'Thiếu thông tin tên tỉnh/thành phố',
+    cityNameIsInvalidLength: 'Tên tỉnh/thành phố phải từ 1-150 ký tự',
+    citySortIsInvalid: 'Sort phải lớn hơn hoặc bằng 0',
+    cityIsNotExisted: 'Không tồn tại tỉnh/thành phố'
   }
 };
