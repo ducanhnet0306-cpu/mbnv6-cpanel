@@ -48,8 +48,7 @@ function roleReducer(state = initialState, action) {
 
     case roleAction.getRoleById.FAILURE: {
       return {
-        ...state,
-        loading: false,
+        ...initialState,
         open: true,
         message: {
           type: 'error',
@@ -60,13 +59,8 @@ function roleReducer(state = initialState, action) {
 
     // GET (roles).
     case roleAction.getRoles.REQUEST: {
-      let { keyword, offset, limit } = action;
-
       return {
         ...state,
-        keyword: keyword,
-        offset: offset,
-        limit: limit,
         loading: true,
         message: null
       };
@@ -76,10 +70,15 @@ function roleReducer(state = initialState, action) {
       delete p.type;
 
       let { role, total } = response;
-      let { offset, limit } = p;
-      let pageInfo = getPageInfo(offset, limit, total);
+      let pageInfo = getPageInfo(p.offset, p.limit, total);
 
-      addIndex(role, offset);
+      if (p.noPaging) {
+        delete p.keyword;
+        delete p.offset;
+        delete p.limit;
+      }
+
+      addIndex(role, p.offset);
 
       return {
         ...state,
@@ -96,8 +95,7 @@ function roleReducer(state = initialState, action) {
 
     case roleAction.getRoles.FAILURE: {
       return {
-        ...state,
-        loading: false,
+        ...initialState,
         open: true,
         message: {
           type: 'error',
@@ -138,8 +136,7 @@ function roleReducer(state = initialState, action) {
 
     case roleAction.getUsersByRoleId.FAILURE: {
       return {
-        ...state,
-        loading: false,
+        ...initialState,
         open: true,
         message: {
           type: 'error',

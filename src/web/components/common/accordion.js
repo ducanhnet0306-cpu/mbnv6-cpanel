@@ -1,14 +1,12 @@
 import { LayoutTextEllipsis } from '../layout/common';
 import styled from 'styled-components';
 import {
-  Divider,
   List,
   ListItemButton,
   Tooltip,
   Typography,
   styled as muiStyled
 } from '@mui/material';
-import ArrowRightAltIcon from '@mui/icons-material/ArrowRightAlt';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import MuiAccordion from '@mui/material/Accordion';
 import MuiAccordionSummary from '@mui/material/AccordionSummary';
@@ -45,9 +43,8 @@ const AccordionSummary = muiStyled(props => <MuiAccordionSummary {...props} />)(
 );
 
 const AccordionDetails = muiStyled(MuiAccordionDetails)(({ theme }) => ({
-  //borderTop: '1px solid rgba(0, 0, 0, .125)',
   display: 'flex',
-  padding: '0'
+  padding: '0 0 0 15px'
 }));
 
 export const CustomAccordion = props => {

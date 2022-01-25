@@ -1,7 +1,15 @@
 import { DEFAULT_MSG, MSG_TYPES } from 'utils';
-import { userAction, cdn } from '../actions';
+import { addIndex, genderBinder, nameBinder } from 'utils';
+import { cdn, userAction } from '../actions';
+
+import { resources } from 'resources';
 
 const initialState = {
+  isFirstLoad: true,
+  isReload: false,
+  loading: false,
+  open: false,
+  message: { type: null, content: null },
   roles: [],
   setting: {},
   user_uid: null,
@@ -21,9 +29,24 @@ const initialState = {
     loading: false,
     error: undefined
   },
+
   userType: {
     userTypes: [],
     error: undefined
+  },
+
+  lookupCustomer: {
+    items: [],
+
+    // POST /users/lookup-customer's params
+    code: '',
+    code_type: 'idcard'
+  },
+
+  verificationDetail: {
+    open: false,
+    toggleImages: false,
+    detail: {}
   },
 
   checkPhone: { loading: false, response: undefined, error: undefined },
@@ -37,7 +60,9 @@ const initialState = {
 const user = userAction;
 
 function userReducer(state = initialState, action) {
+  const p = action.p || null;
   const resp = action.response || {};
+  const error = action.error || resources.generalError;
 
   switch (action.type) {
     case user.login.SUCCESS: {
@@ -246,6 +271,198 @@ function userReducer(state = initialState, action) {
         ...state,
         createUser: { ...state.createUser, loading: false, error: action.error }
       };
+
+    // LOOKUP CUSTOMER
+    case user.lookupCustomer.REQUEST: {
+      return {
+        ...state,
+        message: null,
+        open: false,
+        loading: true
+      };
+    }
+
+    case user.lookupCustomer.SUCCESS: {
+      // Transform Object to Array
+      const newItems = [];
+      const { images, customer_id, user_id, gender } = resp;
+
+      delete resp['images'];
+      delete resp['customer_id'];
+      delete resp['user_id'];
+
+      resp['gender'] = genderBinder({ gender });
+
+      for (const key in Object(resp)) {
+        newItems.push({
+          column_name: nameBinder({ name: key }),
+          column_value: resp[key]
+        });
+      }
+
+      newItems[0].images = images;
+      newItems[0].customer_id = customer_id;
+      newItems[0].user_id = user_id;
+
+      addIndex(newItems, 0);
+      return {
+        ...state,
+        lookupCustomer: { items: newItems, ...action.p },
+        loading: false,
+        message: null,
+        isFirstLoad: false
+      };
+    }
+
+    case user.lookupCustomer.FAILURE: {
+      return {
+        ...state,
+        lookupCustomer: { ...initialState.lookupCustomer },
+        loading: false,
+        open: true,
+        message: { type: 'error', content: error.message },
+        isFirstLoad: false
+      };
+    }
+
+    // GET VERIFICATION BY ID
+    case user.getVerificationById.REQUEST: {
+      return {
+        ...state,
+        loading: true
+      };
+    }
+
+    case user.getVerificationById.SUCCESS: {
+      return {
+        ...state,
+        loading: false,
+        verificationDetail: {
+          ...state.verificationDetail,
+          open: true,
+          detail: {
+            ...resp,
+            id: p.id
+          }
+        }
+      };
+    }
+
+    case user.getVerificationById.FAILURE: {
+      return {
+        ...state,
+        loading: false,
+        open: true,
+        message: { type: 'error', content: action.error.message },
+        verificationDetail: {
+          ...state.verificationDetail,
+          open: false,
+          detail: null
+        }
+      };
+    }
+
+    // EDIT VERIFICATION BY ID
+    case user.editVerificationById.REQUEST: {
+      return {
+        ...state,
+        loading: true,
+        open: false,
+        message: null
+      };
+    }
+
+    case user.editVerificationById.SUCCESS: {
+      return {
+        ...state,
+        loading: false,
+        open: true,
+        message: { type: 'success', content: resp.message }
+      };
+    }
+
+    case user.editVerificationById.FAILURE: {
+      return {
+        ...state,
+        loading: false,
+        open: true,
+        message: { type: 'error', content: action.error.message }
+      };
+    }
+
+    // DELETE VERIFICATION BY ID
+    case user.deleteVerificationById.REQUEST: {
+      return {
+        ...state,
+        loading: true,
+        open: false,
+        message: null
+      };
+    }
+
+    case user.deleteVerificationById.SUCCESS: {
+      return {
+        ...state,
+        loading: false,
+        open: true,
+        message: { type: 'success', content: resp.message },
+        isReload: !state.isReload,
+        verificationDetail: {
+          ...initialState.verificationDetail
+        }
+      };
+    }
+
+    case user.deleteVerificationById.FAILURE: {
+      return {
+        ...state,
+        loading: false,
+        open: true,
+        message: { type: 'error', content: action.error.message }
+      };
+    }
+
+    // CLEAN MESSAGE
+    case user.CLEAN_MESSAGE: {
+      return {
+        ...state,
+        open: false,
+        message: null
+      };
+    }
+
+    // TEST OPEN
+    case user.OPEN_DETAIL: {
+      return {
+        ...state,
+        verificationDetail: {
+          ...state.verificationDetail,
+          open: true
+        }
+      };
+    }
+
+    // CLOSE DETAIL
+    case user.CLOSE_DETAIL: {
+      return {
+        ...state,
+        verificationDetail: {
+          ...state.verificationDetail,
+          open: false
+        }
+      };
+    }
+
+    // TOGGLE IMAGES
+    case user.TOGGLE_IMAGE: {
+      return {
+        ...state,
+        verificationDetail: {
+          ...state.verificationDetail,
+          toggleImages: !state.verificationDetail.toggleImages
+        }
+      };
+    }
 
     // Get user phones.
     case user.getUserPhones.REQUEST:

@@ -4,6 +4,14 @@
 
 ## **1. Controlled Components**
 
+---
+
+### **Lưu ý: phải reset({{...values}) form khi load page tránh trường hợp components của form không được set mặc định dẫn đến lỗi hoặc nhập nhằng với uncontrolled component.**
+
+- Thường dùng 1 useEffect(() => { reset...}, [])
+
+---
+
 ### **1.1 useForm**
 
 ```JSX
@@ -198,4 +206,10 @@ const Example = () => {
 }
 ```
 
+---
+
 ## **2. Uncontrolled Components**
+
+### **Tham khảo project MBNV6-APP**
+
+# ref: [mbnv6-app](https://github.com/muabanjsc/mbnv6-app)
