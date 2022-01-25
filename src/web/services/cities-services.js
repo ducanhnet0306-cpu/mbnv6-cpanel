@@ -5,7 +5,7 @@ const MBNV6_API_URL = process.env.MBNV6_API_URL;
 const usePublicApi = () => useApi(MBNV6_API_URL, false);
 
 export const cityServices = {
-  getCitiesByParentId: p =>
+  getDistrictByParentId: p =>
     usePublicApi().get(`/listing/v1/cities/${p.parent_id}/by-parent`),
   getCities: () => usePublicApi().get(`/listing/v1/cities`),
   getCityById: p => usePublicApi().get(`/listing/v1/cities/${p.id}`),

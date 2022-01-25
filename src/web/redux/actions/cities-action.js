@@ -1,6 +1,5 @@
 import { takeEvery } from '@redux-saga/core/effects';
-import { utilAction } from '.';
-import { createRequestTypes, action } from './util-action';
+import { utilAction, createRequestTypes, action } from '.';
 import { cityServices } from 'services';
 
 export const singleCityActions = {
@@ -9,7 +8,7 @@ export const singleCityActions = {
 };
 
 export const cityAction = {
-  getCitiesByParentId: { ...createRequestTypes('GET_CITIES_BY_PARENT_ID') },
+  getDistrictByParentId: { ...createRequestTypes('GET_DISTRICT_BY_PARENT_ID') },
   getCities: { ...createRequestTypes('GET_CITIES') },
   getCityById: { ...createRequestTypes('GET_CITY_BY_ID') },
   cleanMessage: () => action(singleCityActions.CLEAN_MESSAGE, {}),
@@ -21,19 +20,19 @@ export const cityAction = {
     *watchAll() {
       const saga = cityAction.saga;
       const items = [
-        saga.watchGetCitiesByParentId,
+        saga.watchGetDistrictByParentId,
         saga.watchGetCities,
         saga.watchGetCityById,
         saga.watchEditCityById,
         saga.watchDeleteCityById,
-        saga.watchaddDistrict
+        saga.watchAddDistrict
       ];
       yield utilAction.watchAll(items);
     },
-    *watchGetCitiesByParentId() {
+    *watchGetDistrictByParentId() {
       yield takeEvery(
-        cityAction.getCitiesByParentId.REQUEST,
-        getCitiesByParentId
+        cityAction.getDistrictByParentId.REQUEST,
+        getDistrictByParentId
       );
     },
     *watchGetCities() {
@@ -48,15 +47,15 @@ export const cityAction = {
     *watchDeleteCityById() {
       yield takeEvery(cityAction.deleteCityById.REQUEST, deleteCityById);
     },
-    *watchaddDistrict() {
+    *watchAddDistrict() {
       yield takeEvery(cityAction.addDistrict.REQUEST, addDistrict);
     }
   }
 };
 
-const getCitiesByParentId = utilAction.bind(
-  cityAction.getCitiesByParentId,
-  cityServices.getCitiesByParentId
+const getDistrictByParentId = utilAction.bind(
+  cityAction.getDistrictByParentId,
+  cityServices.getDistrictByParentId
 );
 
 const getCities = utilAction.bind(cityAction.getCities, cityServices.getCities);

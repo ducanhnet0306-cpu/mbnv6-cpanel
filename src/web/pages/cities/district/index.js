@@ -9,19 +9,22 @@ import {
 
 import { SnackbarWrapper, Title } from 'components/common';
 import DataTable from 'components/common/data-table';
-import React, { memo, useEffect, useMemo, useState } from 'react';
+import React, { memo, useEffect, useMemo, useState, useRef } from 'react';
 import { parse, stringify } from 'query-string';
 import { useRouter } from 'next/router';
 import { useDispatch, useSelector } from 'react-redux';
 import { MainContent } from 'components/layout/common';
 import { cityAction } from 'redux/actions';
-import { Breadcrumbs, Typography, Link } from '@mui/material';
+import { Breadcrumbs, Typography } from '@mui/material';
 
 export const RenderCommand = ({ cell, dispatch, router }) => {
-  const { id, total_roles } = cell.row.values;
+  const { id } = cell.row.values;
+
+  const cleanMessage = () => {
+    dispatch(cityAction.cleanMessage());
+  };
 
   const handleDelete = e => {
-    console.log(id);
     e.preventDefault();
     dispatch(cityAction.deleteCityById.request({ id: id }));
   };
@@ -52,6 +55,7 @@ export const RenderCommand = ({ cell, dispatch, router }) => {
           size="small"
           variant="contained"
           onClick={handleDelete}
+          handleClose={() => cleanMessage()}
         >
           {'Xoá'}
         </Button>
@@ -61,20 +65,19 @@ export const RenderCommand = ({ cell, dispatch, router }) => {
 };
 
 // Render
-function GetCitiesByParentId(props) {
+function GetDistrictByParentId(props) {
   const dispatch = useDispatch();
 
   const router = useRouter();
+  const routeRef = useRef();
 
-  const { getCities, cities, loading, message, open } = useSelector(
+  const { getCities, cities, loading, message, open, isState } = useSelector(
     state => state.cities
   );
 
-  const [parentId, setParentId] = useState({
-    parent_id: undefined
-  });
+  const [parentId, setParentId] = useState();
 
-  const [district, setDistrict] = useState({
+  const [city, setCity] = useState({
     parent_id: 0
   });
 
@@ -90,11 +93,12 @@ function GetCitiesByParentId(props) {
     );
 
     setParentId({ parent_id });
-    setDistrict(event.target.value);
+    setCity(event.target.value);
+    getDistrict({ parent_id });
   };
 
   const getDistrict = parentId => {
-    dispatch(cityAction.getCitiesByParentId.request(parentId));
+    dispatch(cityAction.getDistrictByParentId.request(parentId));
   };
 
   const getCity = () => {
@@ -106,14 +110,10 @@ function GetCitiesByParentId(props) {
   };
 
   useEffect(() => {
-    getDistrict(parentId);
-  }, [parentId]);
-
-  useEffect(() => {
     getCity();
     if (location.hash) {
-      const params = parse(location.hash, { parseNumbers: true });
-      setParentId(params);
+      routeRef.current = parse(location.hash, { parseNumbers: true });
+      getDistrict(routeRef.current);
     }
   }, []);
 
@@ -160,6 +160,7 @@ function GetCitiesByParentId(props) {
         <Stack direction="row" spacing={3}>
           <Button
             variant="contained"
+            disabled={isState ? false : true}
             onClick={e => {
               e.preventDefault();
               router.push(
@@ -183,7 +184,7 @@ function GetCitiesByParentId(props) {
               id="demo-simple-select"
               label="Tỉnh/Thành"
               onChange={handleChangeCity}
-              value={district}
+              value={city}
             >
               {cities_2.map((item, key) => {
                 return (
@@ -195,7 +196,7 @@ function GetCitiesByParentId(props) {
             </Select>
           </FormControl>
           <Typography color="primary" variant="h5">
-            {district.name}
+            {city.name}
           </Typography>
         </Breadcrumbs>
         <DataTable
@@ -211,7 +212,7 @@ function GetCitiesByParentId(props) {
           <SnackbarWrapper
             key={message.type}
             open={open}
-            handleClose={() => cleanMessage}
+            handleClose={() => cleanMessage()}
             color={message.type}
             content={message.content}
           />
@@ -221,4 +222,4 @@ function GetCitiesByParentId(props) {
   );
 }
 
-export default memo(GetCitiesByParentId);
+export default memo(GetDistrictByParentId);

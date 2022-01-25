@@ -5,9 +5,16 @@ const initialState = {
   isFirstLoad: true,
   open: false,
   loading: false,
+  isState: false,
   message: { type: null, content: null },
   cities: { items: [], _id: 0 },
-  district: { value: {}, _id: 0 },
+  district: {
+    value: {},
+    _id: 0,
+    page: 0,
+    pageCount: 0,
+    total: 0
+  },
 
   getCities: { loading: false, response: undefined, error: undefined }
 };
@@ -18,19 +25,20 @@ function citiesReducer(state = initialState, action) {
 
   switch (action.type) {
     //Get District.
-    case cityAction.getCitiesByParentId.SUCCESS: {
+    case cityAction.getDistrictByParentId.SUCCESS: {
       return {
         ...state,
         cities: { items: res, _id: p.id },
         loading: false,
-        isFirstLoad: false
+        isFirstLoad: false,
+        isState: true
       };
     }
-    case cityAction.getCitiesByParentId.REQUEST: {
+    case cityAction.getDistrictByParentId.REQUEST: {
       return { ...state, loading: false, open: false };
     }
 
-    case cityAction.getCitiesByParentId.FAILURE: {
+    case cityAction.getDistrictByParentId.FAILURE: {
       return {
         ...state,
         loading: false,

@@ -11,7 +11,7 @@ import {
 } from '@mui/material';
 import { Controller, useForm } from 'react-hook-form';
 import { Loading, SnackbarWrapper } from 'components/common';
-import { memo, useEffect } from 'react';
+import { memo, useEffect, useRef } from 'react';
 import { parse, stringify } from 'query-string';
 import { useDispatch, useSelector } from 'react-redux';
 
@@ -22,19 +22,22 @@ import styles from 'pages/function/function.module.scss';
 import { useRouter } from 'next/router';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { resources } from 'resources';
+import { onlyNumeric } from 'utils';
 
 const editCitiesSchema = yup
   .object()
   .shape({
-    code: yup.string(),
+    code: yup
+      .string()
+      .required(resources.cities.cityCodeIsRequired)
+      .min(4, resources.cities.cityCodeIsInvalidLength)
+      .matches(onlyNumeric, resources.cities.cityCodeIsInvalid),
     postal_code: yup
       .string()
-      .required(resources.cities.cityPostalCodeIsRequired)
-      .min(1, resources.cities.cityPostalCodeIsInvalidLength),
-    name: yup.string(),
-    code_url: yup.string(),
-    sort: yup.number(),
-    enabled: yup.string()
+      .required(resources.cities.cityPostalCodeIsRequired),
+    name: yup.string().required(resources.cities.cityNameIsRequired),
+    code_url: yup.string().required(resources.cities.cityCodeUrlIsRequired),
+    sort: yup.number().integer().min(0)
   })
   .required();
 
@@ -47,6 +50,7 @@ const EditCity = () => {
   );
 
   const router = useRouter();
+  const routeRef = useRef();
 
   const {
     control,
@@ -103,6 +107,7 @@ const EditCity = () => {
     } else {
       reset({ ...value });
     }
+    routeRef.current = value.parent_id;
   }, [district]);
 
   return (
@@ -113,7 +118,7 @@ const EditCity = () => {
             name="Quận Huyện: Chỉnh sửa"
             url={{
               pathname: '/cities/district',
-              hash: stringify({ parent_id: district.value.parent_id })
+              hash: stringify({ parent_id: routeRef.current })
             }}
             onClick={() => {
               cleanMessage();
@@ -134,8 +139,8 @@ const EditCity = () => {
                     inputProps={{ maxLength: 150 }}
                     onChange={onChange}
                     onBlur={onBlur}
-                    error={!!errors.name}
-                    helperText={errors.name ? errors.name?.message : ''}
+                    error={!!errors.code}
+                    helperText={errors.code ? errors.code?.message : ''}
                     inputRef={ref}
                   />
                 )}
@@ -193,6 +198,8 @@ const EditCity = () => {
                     onChange={onChange}
                     onBlur={onBlur}
                     inputRef={ref}
+                    error={!!errors.code_url}
+                    helperText={errors.code_url ? errors.code_url?.message : ''}
                   />
                 )}
               />
@@ -204,11 +211,13 @@ const EditCity = () => {
                   <TextField
                     id={name}
                     label="Sort"
-                    type="text"
+                    type="number"
                     value={value}
                     onChange={onChange}
                     onBlur={onBlur}
                     inputRef={ref}
+                    error={!!errors.sort}
+                    helperText={errors.sort ? errors.sort?.message : ''}
                   />
                 )}
               />
@@ -253,7 +262,7 @@ const EditCity = () => {
             <SnackbarWrapper
               key={message.type}
               open={open}
-              handleClose={() => cleanMessage}
+              handleClose={() => cleanMessage()}
               color={message.type}
               content={message.content}
             />

@@ -21,6 +21,7 @@ import { memo, useEffect, useState } from 'react';
 import { resources } from 'resources';
 import styles from 'pages/function/function.module.scss';
 import { yupResolver } from '@hookform/resolvers/yup';
+import { onlyNumeric } from 'utils';
 
 const addDistrictSchema = yup
   .object()
@@ -28,21 +29,14 @@ const addDistrictSchema = yup
     code: yup
       .string()
       .required(resources.cities.cityCodeIsRequired)
-      .min(3, resources.cities.cityCodeIsInvalidLength),
+      .min(4, resources.cities.cityCodeIsInvalidLength)
+      .matches(onlyNumeric, resources.cities.cityCodeIsInvalid),
     postal_code: yup
       .string()
-      .required(resources.cities.cityPostalCodeIsRequired)
-      .min(1, resources.cities.cityPostalCodeIsInvalidLength),
-    name: yup
-      .string()
-      .required(resources.cities.cityNameIsRequired)
-      .min(1, resources.cities.cityNameIsInvalidLength),
-    code_url: yup
-      .string()
-      .required(resources.cities.cityCodeUrlIsRequired)
-      .min(1, resources.cities.cityCodeUrlIsInvalidLength),
-    sort: yup.number(),
-    enabled: yup.boolean()
+      .required(resources.cities.cityPostalCodeIsRequired),
+    name: yup.string().required(resources.cities.cityNameIsRequired),
+    code_url: yup.string().required(resources.cities.cityCodeUrlIsRequired),
+    sort: yup.number().integer().min(0)
   })
   .required();
 
@@ -205,11 +199,13 @@ const AddDistrict = () => {
                   <TextField
                     id={name}
                     label="Sort"
-                    type="text"
+                    type="number"
                     value={value}
                     onChange={onChange}
                     onBlur={onBlur}
                     inputRef={ref}
+                    error={!!errors.sort}
+                    helperText={errors.sort ? errors.sort?.message : ''}
                   />
                 )}
               />
@@ -253,7 +249,7 @@ const AddDistrict = () => {
             <SnackbarWrapper
               key={message.type}
               open={open}
-              handleClose={() => cleanMessage}
+              handleClose={() => cleanMessage()}
               color={message.type}
               content={message.content}
             />
