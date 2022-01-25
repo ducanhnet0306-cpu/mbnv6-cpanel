@@ -11,14 +11,13 @@ import {
 } from '@mui/material';
 import { Controller, useForm } from 'react-hook-form';
 import { Loading, SnackbarWrapper } from 'components/common';
-import { memo, useEffect, useState } from 'react';
+import { memo, useEffect } from 'react';
 import { parse, stringify } from 'query-string';
 import { useDispatch, useSelector } from 'react-redux';
 
 import { MainContent } from 'components/layout/common';
 import { Title } from 'components/common/title';
 import { cityAction } from 'redux/actions/cities-action';
-import { resources } from 'resources';
 import styles from 'pages/city/city.module.scss';
 import { useRouter } from 'next/router';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -26,12 +25,15 @@ import { yupResolver } from '@hookform/resolvers/yup';
 const editCitiesSchema = yup
   .object()
   .shape({
-    code: yup.string(),
-    postal_code: yup.string(),
-    name: yup.string(),
-    code_url: yup.string(),
-    sort: yup.number(),
-    enabled: yup.string()
+    code: yup
+      .string()
+      .required(resources.city.cityCodeIsRequired)
+      .min(4, resources.cities.cityCodeIsInvalidLength)
+      .matches(onlyNumeric, resources.city.cityCodeIsInvalid),
+    postal_code: yup.string().required(resources.city.cityPostalCodeIsRequired),
+    name: yup.string().required(resources.city.cityNameIsRequired),
+    code_url: yup.string().required(resources.city.cityCodeUrlIsRequired),
+    sort: yup.number().min(0, resources.city.citySortIsInvalid)
   })
   .required();
 
@@ -75,8 +77,6 @@ const EditCity = () => {
     e.preventDefault();
 
     const { id } = data;
-
-    console.log('data', data);
 
     cleanMessage();
 
@@ -188,6 +188,9 @@ const EditCity = () => {
                     onChange={onChange}
                     onBlur={onBlur}
                     inputRef={ref}
+                    error={!!errors.code_url}
+                    helperText={errors.code_url ? errors.code_url?.message : ''}
+                    inputRef={ref}
                   />
                 )}
               />
@@ -203,6 +206,9 @@ const EditCity = () => {
                     value={value}
                     onChange={onChange}
                     onBlur={onBlur}
+                    inputRef={ref}
+                    error={!!errors.sort}
+                    helperText={errors.sort ? errors.sort?.message : ''}
                     inputRef={ref}
                   />
                 )}

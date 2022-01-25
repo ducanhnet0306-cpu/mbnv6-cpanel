@@ -12,16 +12,15 @@ import {
 import { Controller, useForm } from 'react-hook-form';
 import { Loading, SnackbarWrapper } from 'components/common';
 import { useDispatch, useSelector } from 'react-redux';
-import { useState, useEffect } from 'react';
 
 import { MainContent } from 'components/layout/common';
 import { Title } from 'components/common/title';
 import { cityAction } from 'redux/actions/cities-action';
 import { memo } from 'react';
-import { onlyAlphabetAndNumeric } from 'utils';
 import { resources } from 'resources';
 import styles from 'pages/city/city.module.scss';
 import { yupResolver } from '@hookform/resolvers/yup';
+import { onlyNumeric } from 'utils';
 
 const addCitySchema = yup
   .object()
@@ -29,13 +28,12 @@ const addCitySchema = yup
     code: yup
       .string()
       .required(resources.city.cityCodeIsRequired)
-      .min(1, resources.city.cityCodeIsInvalidLength)
-      .matches(onlyAlphabetAndNumeric, resources.city.cityCodeIsInvalid),
+      .min(4, resources.cities.cityCodeIsInvalidLength)
+      .matches(onlyNumeric, resources.city.cityCodeIsInvalid),
     postal_code: yup.string().required(resources.city.cityPostalCodeIsRequired),
     name: yup.string().required(resources.city.cityNameIsRequired),
     code_url: yup.string().required(resources.city.cityCodeUrlIsRequired),
-    sort: yup.number().min(0, resources.city.citySortIsInvalid),
-    enable: yup.string()
+    sort: yup.number().min(0, resources.city.citySortIsInvalid)
   })
   .required();
 
@@ -44,8 +42,6 @@ const AddCity = () => {
   const dispatch = useDispatch();
 
   const { message, open, loading } = useSelector(state => state.cities);
-
-  console.log('message', message);
 
   const {
     control,
@@ -67,8 +63,6 @@ const AddCity = () => {
 
   const onSubmit = (data, e) => {
     e.preventDefault();
-
-    console.log('data', data);
 
     dispatch(cityAction.addCity.request({ ...data }));
 

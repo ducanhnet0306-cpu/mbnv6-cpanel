@@ -1,6 +1,5 @@
 import { takeEvery } from '@redux-saga/core/effects';
-import { utilAction } from '.';
-import { createRequestTypes, action } from './util-action';
+import { utilAction, createRequestTypes, action } from '.';
 import { cityServices } from 'services/cities-services';
 
 export const singleCitytActions = {

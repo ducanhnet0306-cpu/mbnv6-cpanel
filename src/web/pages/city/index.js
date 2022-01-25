@@ -7,20 +7,18 @@ import {
   Stack
 } from '@mui/material';
 
-import { CustomInput, SnackbarWrapper, Title } from 'components/common';
+import { SnackbarWrapper, Title } from 'components/common';
 import DataTable from 'components/common/data-table';
-import { memo, useEffect, useMemo, useState } from 'react';
+import { memo, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/router';
 import { useDispatch, useSelector } from 'react-redux';
 import { MainContent } from 'components/layout/common';
 import { cityAction } from 'redux/actions/cities-action';
-import { Breadcrumbs, Typography, Link } from '@mui/material';
-import { parse, stringify } from 'query-string';
+import { stringify } from 'query-string';
 
 export const RenderCommand = ({ cell, dispatch, router }) => {
   const { id, total_roles } = cell.row.values;
   const handleDelete = e => {
-    console.log('id', id);
     e.preventDefault();
     dispatch(cityAction.deleteCity.request({ id }));
   };
@@ -66,7 +64,6 @@ function GetCities(props) {
   const router = useRouter();
 
   const { message, open, isFirstLoad, loading, cities } = useSelector(state => {
-    console.log(state);
     return state.cities;
   });
 
@@ -116,10 +113,7 @@ function GetCities(props) {
   return (
     <MainContent>
       <div style={{ paddingTop: 15 }}>
-        <Title
-          name="Danh sách Tỉnh/Thành"
-          url={{ pathname: '/cities/district' }}
-        />
+        <Title name="Danh sách Tỉnh/Thành" url={{ pathname: '/city' }} />
         <Stack direction="row" spacing={3}>
           <Button
             variant="contained"
@@ -151,7 +145,7 @@ function GetCities(props) {
           <SnackbarWrapper
             key={message.type}
             open={open}
-            handleClose={() => cleanMessage}
+            handleClose={() => cleanMessage()}
             color={message.type}
             content={message.content}
           />

@@ -11,11 +11,10 @@ import {
   takeEvery,
   takeLatest
 } from 'redux-saga/effects';
-import { category, otpAction, userAction } from './actions';
+import { functionAction, roleAction, otpAction, userAction } from './actions';
 
 import { api } from '../services/api';
 import es6promise from 'es6-promise';
-import { functionAction, roleAction } from './actions';
 import { userServices } from '../services';
 import { cityAction } from './actions/cities-action';
 
