@@ -205,7 +205,7 @@ function GetDistrictByParentId(props) {
           loading={loading}
           columns={columns}
           onChange={() => {}}
-          mode="unlimited"
+          mode="normal"
         />
 
         {message && (

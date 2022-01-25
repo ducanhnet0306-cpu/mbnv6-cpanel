@@ -123,7 +123,7 @@ const AddDistrict = () => {
                     label="Mã Quận/Huyện"
                     type="text"
                     value={value}
-                    inputProps={{ maxLength: 50 }}
+                    inputProps={{ maxLength: 10 }}
                     onChange={onChange}
                     onBlur={onBlur}
                     error={!!errors.code}
@@ -142,7 +142,7 @@ const AddDistrict = () => {
                     label="PostalCode Quận/Huyện"
                     type="text"
                     value={value}
-                    inputProps={{ maxLength: 50 }}
+                    inputProps={{ maxLength: 10 }}
                     onChange={onChange}
                     onBlur={onBlur}
                     error={!!errors.postal_code}
@@ -163,7 +163,7 @@ const AddDistrict = () => {
                     label="Tên Quận/Huyện"
                     type="text"
                     value={value}
-                    inputProps={{ maxLength: 150 }}
+                    inputProps={{ maxLength: 100 }}
                     onChange={onChange}
                     onBlur={onBlur}
                     error={!!errors.name}
@@ -182,7 +182,7 @@ const AddDistrict = () => {
                     label="CodeUrl"
                     type="text"
                     value={value}
-                    inputProps={{ maxLength: 150 }}
+                    inputProps={{ maxLength: 100 }}
                     onChange={onChange}
                     onBlur={onBlur}
                     error={!!errors.code_url}

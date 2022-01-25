@@ -136,7 +136,7 @@ const EditCity = () => {
                     label="Mã Thành Phố"
                     value={value}
                     type="text"
-                    inputProps={{ maxLength: 150 }}
+                    inputProps={{ maxLength: 10 }}
                     onChange={onChange}
                     onBlur={onBlur}
                     error={!!errors.code}
@@ -155,7 +155,7 @@ const EditCity = () => {
                     label="Mã Vùng"
                     value={value}
                     type="text"
-                    inputProps={{ maxLength: 150 }}
+                    inputProps={{ maxLength: 10 }}
                     onChange={onChange}
                     onBlur={onBlur}
                     error={!!errors.postal_code}
@@ -176,7 +176,7 @@ const EditCity = () => {
                     label="Tên Thành Phố"
                     value={value}
                     type="text"
-                    inputProps={{ maxLength: 150 }}
+                    inputProps={{ maxLength: 100 }}
                     onChange={onChange}
                     onBlur={onBlur}
                     error={!!errors.name}
@@ -194,6 +194,7 @@ const EditCity = () => {
                     id={name}
                     label="Mã URL"
                     type="text"
+                    inputProps={{ maxLength: 100 }}
                     value={value}
                     onChange={onChange}
                     onBlur={onBlur}
