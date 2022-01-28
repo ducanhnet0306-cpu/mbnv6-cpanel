@@ -1,15 +1,8 @@
-import {
-  Button,
-  FormControl,
-  InputLabel,
-  MenuItem,
-  Select,
-  Stack
-} from '@mui/material';
+import { Button, Stack } from '@mui/material';
 
 import { SnackbarWrapper, Title } from 'components/common';
 import DataTable from 'components/common/data-table';
-import { memo, useEffect, useMemo } from 'react';
+import { memo, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/router';
 import { useDispatch, useSelector } from 'react-redux';
 import { MainContent } from 'components/layout/common';
@@ -17,11 +10,16 @@ import { cityAction } from 'redux/actions/cities-action';
 import { stringify } from 'query-string';
 
 export const RenderCommand = ({ cell, dispatch, router }) => {
-  const { id, total_roles } = cell.row.values;
+  const { id } = cell.row.values;
   const handleDelete = e => {
     e.preventDefault();
     dispatch(cityAction.deleteCity.request({ id }));
   };
+
+  const cleanMessage = () => {
+    dispatch(cityAction.cleanMessage());
+  };
+
   return (
     <>
       <Stack direction="row" spacing={2}>
@@ -49,6 +47,7 @@ export const RenderCommand = ({ cell, dispatch, router }) => {
           size="small"
           variant="contained"
           onClick={handleDelete}
+          handleClose={() => cleanMessage()}
         >
           {'Xoá'}
         </Button>
@@ -63,12 +62,26 @@ function GetCities(props) {
 
   const router = useRouter();
 
+  const [input, setInput] = useState({
+    offset: 0,
+    limit: 20
+  });
+
   const { message, open, isFirstLoad, loading, cities } = useSelector(state => {
     return state.cities;
   });
 
+  const handlePageChange = (e, value) => {
+    const newInput = { ...input, offset: (value - 1) * input.limit };
+    setInput(newInput);
+    dispatch(cityAction.getCities.request(newInput));
+  };
+
   useEffect(() => {
-    dispatch(cityAction.getCities.request());
+    if (location.hash) {
+      const params = parse(location.hash, { parseNumbers: true });
+    }
+    dispatch(cityAction.getCities.request({ offset: 0, limit: 20 }));
   }, []);
 
   const cleanMessage = () => {
@@ -137,7 +150,7 @@ function GetCities(props) {
           {...cities}
           loading={loading}
           columns={columns}
-          onChange={() => {}}
+          onChange={handlePageChange}
           mode="normal"
         />
 

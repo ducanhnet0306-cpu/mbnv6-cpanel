@@ -32,7 +32,7 @@ export const resources = {
   city: {
     cityCodeIsRequired: 'Thiếu thông tin mã tỉnh/thành phố',
     cityCodeIsInvalidLength: 'Mã tỉnh/thành phố phải từ 1-10 ký tự',
-    cityCodeIsInvalid: 'Mã tỉnh/thành phố chỉ chấp nhận các ký tự [a-z0-9]',
+    cityCodeIsInvalid: 'Mã tỉnh/thành phố chỉ chấp nhận các ký tự [0-9]',
     cityPostalCodeIsRequired: 'Thiếu thông tin mã vùng tỉnh/thành phố',
     cityPostalCodeIsInvalidLength: 'Mã vùng tỉnh/thành phố phải từ 1-10 ký tự',
     cityCodeUrlIsRequired: 'Thiếu thông tin Mã URL tỉnh/thành phố',

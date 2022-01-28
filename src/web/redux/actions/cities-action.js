@@ -13,7 +13,7 @@ export const cityAction = {
   cleanMessage: () => action(singleCitytActions.CLEAN_MESSAGE, {}),
   deleteCity: { ...createRequestTypes('DELETE_CITY') },
   updateCity: { ...createRequestTypes('UPDATE_CITY') },
-  getCityById: { ...createRequestTypes('GETE_CITY_BY_ID') },
+  getCityById: { ...createRequestTypes('GET_CITY_BY_ID') },
 
   saga: {
     *watchAll() {

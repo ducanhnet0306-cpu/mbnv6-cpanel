@@ -21,6 +21,8 @@ import { cityAction } from 'redux/actions/cities-action';
 import styles from 'pages/city/city.module.scss';
 import { useRouter } from 'next/router';
 import { yupResolver } from '@hookform/resolvers/yup';
+import { resources } from 'resources';
+import { onlyNumeric } from 'utils';
 
 const editCitiesSchema = yup
   .object()
@@ -28,7 +30,7 @@ const editCitiesSchema = yup
     code: yup
       .string()
       .required(resources.city.cityCodeIsRequired)
-      .min(4, resources.cities.cityCodeIsInvalidLength)
+      .min(4, resources.city.cityCodeIsInvalidLength)
       .matches(onlyNumeric, resources.city.cityCodeIsInvalid),
     postal_code: yup.string().required(resources.city.cityPostalCodeIsRequired),
     name: yup.string().required(resources.city.cityNameIsRequired),
@@ -131,8 +133,8 @@ const EditCity = () => {
                     inputProps={{ maxLength: 150 }}
                     onChange={onChange}
                     onBlur={onBlur}
-                    error={!!errors.name}
-                    helperText={errors.name ? errors.name?.message : ''}
+                    error={!!errors.code}
+                    helperText={errors.code ? errors.code?.message : ''}
                     inputRef={ref}
                   />
                 )}
@@ -150,8 +152,10 @@ const EditCity = () => {
                     inputProps={{ maxLength: 150 }}
                     onChange={onChange}
                     onBlur={onBlur}
-                    error={!!errors.name}
-                    helperText={errors.name ? errors.name?.message : ''}
+                    error={!!errors.postal_code}
+                    helperText={
+                      errors.postal_code ? errors.postal_code?.message : ''
+                    }
                     inputRef={ref}
                   />
                 )}
@@ -202,7 +206,7 @@ const EditCity = () => {
                   <TextField
                     id={name}
                     label="Sort"
-                    type="text"
+                    type="number"
                     value={value}
                     onChange={onChange}
                     onBlur={onBlur}

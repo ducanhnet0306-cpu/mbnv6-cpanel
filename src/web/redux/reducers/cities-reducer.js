@@ -1,3 +1,4 @@
+import { getPageInfo } from '../../utils';
 import { cityAction } from '../actions/cities-action';
 
 const initialState = {
@@ -9,13 +10,15 @@ const initialState = {
     items: [],
     total: 0,
     page: 0,
-    pageCount: 0
+    pageCount: 0,
+
+    offset: 0,
+    limit: 20
   },
   city: { value: {}, _id: 0 }
 };
 
 function citiesReducer(state = initialState, action) {
-  console.log(action);
   let res = action.response || {};
   let p = action.p || {};
 
@@ -27,13 +30,17 @@ function citiesReducer(state = initialState, action) {
         loading: true
       };
 
-    case cityAction.getCities.SUCCESS:
-      const items = res.filter(item => item.parent_id === 0);
+    case cityAction.getCities.SUCCESS: {
+      const cities = res.filter(item => item.parent_id === 0);
+      const total = cities.length;
+      const pageInfo = getPageInfo(p.offset, p.limit, total);
+      const items = cities.slice(p.offset, p.offset + p.limit);
       return {
         ...state,
-        cities: { items: items, ...p, total: items.length },
+        cities: { items: items, ...p, total: total, ...pageInfo },
         loading: false
       };
+    }
 
     case cityAction.getCities.FAILURE:
       return {

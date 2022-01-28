@@ -28,7 +28,7 @@ const addCitySchema = yup
     code: yup
       .string()
       .required(resources.city.cityCodeIsRequired)
-      .min(4, resources.cities.cityCodeIsInvalidLength)
+      .min(4, resources.city.cityCodeIsInvalidLength)
       .matches(onlyNumeric, resources.city.cityCodeIsInvalid),
     postal_code: yup.string().required(resources.city.cityPostalCodeIsRequired),
     name: yup.string().required(resources.city.cityNameIsRequired),
@@ -185,6 +185,9 @@ const AddCity = () => {
                     value={value}
                     onChange={onChange}
                     onBlur={onBlur}
+                    inputRef={ref}
+                    error={!!errors.sort}
+                    helperText={errors.sort ? errors.sort?.message : ''}
                     inputRef={ref}
                   />
                 )}
