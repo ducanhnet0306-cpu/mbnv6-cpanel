@@ -70,5 +70,20 @@ export const resources = {
     verificationGenderIsInvalid: 'Giới tính không hợp lệ',
     verificationAddressIsInvalid: 'Địa chỉ không hợp lệ',
     verificationTotalImageIsInvalid: 'Số lượng hình không hợp lệ'
+  },
+
+  ward: {
+    codeIsInvalid: 'Code phải là chuỗi gồm 4 ký tự số',
+    codeIsRequired: 'Thiếu thông tin Code',
+    codeUrlIsInvalid: 'Code Url tối đa 100 ký tự',
+    districtIdIsRequired: 'Thiếu thông tin District ID',
+    enableIsRequired: 'Thiếu thông tin Enable',
+    isoCodeIsInvalid: 'ISO Code phải từ 1 - 10 ký tự số',
+    isoCodeIsRequired: 'Thiếu thông tin ISO Code',
+    nameIsInvalid: 'Name không hợp lệ',
+    nameIsRequired: 'Thiếu thông tin Name',
+    postalCodeIsInvalid: 'Postal Code là chuỗi gồm 5 ký tự số',
+    postalCodeIsRequired: 'Thiếu thông tin Postal Code',
+    sortIsInvalid: 'Sort phải lớn hơn 0'
   }
 };

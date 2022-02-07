@@ -27,9 +27,9 @@ const EditRole = () => {
 
   const dispatch = useDispatch();
 
-  const state = useSelector(state => state.role);
-
-  const { keyword, offset, limit, result, open, message } = state;
+  const { keyword, offset, limit, result, open, message } = useSelector(
+    state => state.role
+  );
 
   const {
     control,
@@ -150,11 +150,11 @@ const EditRole = () => {
           </Stack>
         </form>
 
-        {state && state.message && (
+        {message && (
           <SnackbarWrapper
-            id={message.type}
+            key={message.type}
             open={open}
-            handleClose={() => handleClean}
+            handleClose={() => handleClean()}
             color={message.type}
             content={message.content}
           />

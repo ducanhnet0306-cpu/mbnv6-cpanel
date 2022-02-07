@@ -20,25 +20,25 @@ export const RenderCommand = ({ cell, dispatch, router }) => {
     dispatch(cityAction.cleanMessage());
   };
 
-  return (
-    <>
-      <Stack direction="row" spacing={2}>
-        <Button
-          color="warning"
-          size="small"
-          variant="contained"
-          onClick={e => {
-            e.preventDefault();
-            router.push(
-              {
+    return (
+      <>
+        <Stack direction="row" spacing={2}>
+          <Button
+            color="warning"
+            size="small"
+            variant="contained"
+            onClick={e => {
+              e.preventDefault();
+              router.push(
+                {
                 pathname: '/city/edit',
                 hash: stringify({ id })
-              },
-              null,
-              { shallow: true }
-            );
-          }}
-        >
+                },
+                null,
+                { shallow: true }
+              );
+            }}
+          >
           {'Sửa'}
         </Button>
 
@@ -50,11 +50,11 @@ export const RenderCommand = ({ cell, dispatch, router }) => {
           handleClose={() => cleanMessage()}
         >
           {'Xoá'}
-        </Button>
-      </Stack>
-    </>
-  );
-};
+          </Button>
+        </Stack>
+      </>
+    );
+  };
 
 // Render
 function GetCities(props) {
@@ -128,41 +128,41 @@ function GetCities(props) {
       <div style={{ paddingTop: 15 }}>
         <Title name="Danh sách Tỉnh/Thành" url={{ pathname: '/city' }} />
         <Stack direction="row" spacing={3}>
-          <Button
-            variant="contained"
-            onClick={e => {
-              e.preventDefault();
-              router.push(
-                {
-                  pathname: '/city/add',
-                  hash: ''
-                },
-                null,
-                { shallow: true }
-              );
-            }}
-          >
+        <Button
+          variant="contained"
+          onClick={e => {
+            e.preventDefault();
+            router.push(
+              {
+                pathname: '/city/add',
+                hash: ''
+              },
+              null,
+              { shallow: true }
+            );
+          }}
+        >
             Thêm mới
-          </Button>
-        </Stack>
-        <DataTable
-          stickyHeader
+        </Button>
+      </Stack>
+      <DataTable
+        stickyHeader
           {...cities}
-          loading={loading}
-          columns={columns}
+        loading={loading}
+        columns={columns}
           onChange={handlePageChange}
           mode="normal"
-        />
+      />
 
-        {message && (
-          <SnackbarWrapper
+      {message && (
+        <SnackbarWrapper
             key={message.type}
-            open={open}
+          open={open}
             handleClose={() => cleanMessage()}
-            color={message.type}
-            content={message.content}
-          />
-        )}
+          color={message.type}
+          content={message.content}
+        />
+      )}
       </div>
     </MainContent>
   );

@@ -90,42 +90,26 @@ const data = [
     icon: <CategoryIcon />
   },
   {
-    menu: 'invoice',
+    menu: 'LISTING',
     subMenu: [
       {
-        name: 'Danh sách hóa đơn',
-        link: '/invoice/list'
+        name: 'Danh sách tỉnh/thành - quận/huyện',
+        link: '/city'
       },
       {
-        name: 'Thanh toán hộ',
-        link: '/invoice/pay-for-user'
-      },
-      {
-        name: 'Báo giá dịch vụ',
-        link: '/invoice/service-quotes'
-      },
-      {
-        name: 'Zalopay',
-        link: '/invoice/zalopay'
-      },
-      {
-        name: 'Momo',
-        link: '/invoice/momo'
-      },
-      {
-        name: 'Payoo',
-        link: '/invoice/payoo'
-      },
-      {
-        name: 'Viettel',
-        link: '/invoice/viettel'
+        name: 'Danh sách phường/xã',
+        link: '/ward'
       }
     ],
     icon: <ReceiptIcon />
   },
   {
-    menu: 'management',
+    menu: 'IDENTITY',
     subMenu: [
+      {
+        name: 'Danh sách tài khoản',
+        link: '/user'
+      },
       {
         name: 'Danh sách vai trò',
         link: '/role'

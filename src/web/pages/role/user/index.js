@@ -15,9 +15,8 @@ const GetUsers = () => {
 
   const dispatch = useDispatch();
 
-  const state = useSelector(state => state.role);
-
-  const { results, keyword, offset, limit, loading, open, message } = state;
+  const { results, keyword, offset, limit, loading, open, message } =
+    useSelector(state => state.role);
 
   const [input, setInput] = useState({
     id: 0,
@@ -147,11 +146,11 @@ const GetUsers = () => {
         {...results}
       />
 
-      {state && state.message && (
+      {message && (
         <SnackbarWrapper
-          id={message.type}
+          key={message.type}
           open={open}
-          handleClose={() => handleClean}
+          handleClose={() => handleClean()}
           color={message.type}
           content={message.content}
         />

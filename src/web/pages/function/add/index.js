@@ -155,6 +155,7 @@ const AddFunction = () => {
                       Active
                     </InputLabel>
                     <Select
+                      defaultValue={0}
                       labelId="is-active-label"
                       id={name}
                       label="Active"

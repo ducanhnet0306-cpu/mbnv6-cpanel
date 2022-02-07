@@ -11,11 +11,18 @@ import {
   takeEvery,
   takeLatest
 } from 'redux-saga/effects';
-import { functionAction, roleAction, otpAction, userAction } from './actions';
-import { category, otpAction, userAction, cityAction } from './actions';
 import { all, call, put, take } from 'redux-saga/effects';
-import { category, otpAction, userAction } from './actions';
-import { functionAction, roleAction, userRoleAction } from './actions';
+import {
+  category,
+  functionAction,
+  roleAction,
+  otpAction,
+  userAction,
+  userRoleAction,
+  wardAction,
+  cityAction,
+  districtAction
+} from './actions';
 
 import { api } from '../services/api';
 import es6promise from 'es6-promise';
@@ -106,8 +113,10 @@ function* rootSaga() {
     call(userAction.saga.watchAll),
     call(roleAction.saga.watchAll),
     call(otpAction.saga.watchAll),
+    call(userRoleAction.saga.watchAll),
+    call(wardAction.saga.watchAll),
     call(cityAction.saga.watchAll),
-    call(userRoleAction.saga.watchAll)
+    call(districtAction.saga.watchAll)
   ]);
 }
 

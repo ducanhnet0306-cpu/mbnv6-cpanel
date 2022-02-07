@@ -6,3 +6,6 @@ export * from './otp-action';
 export * from './role-action';
 export * from './cities-action';
 export * from './userRole-action';
+export * from './ward-action';
+export * from './city-action';
+export * from './district-action';

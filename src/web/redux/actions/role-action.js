@@ -1,5 +1,4 @@
-import { createRequestTypes, utilAction } from './index';
-import { action } from './util-action';
+import { action, createRequestTypes, utilAction } from '.';
 import { takeEvery } from 'redux-saga/effects';
 import { userServices } from '../../services';
 
