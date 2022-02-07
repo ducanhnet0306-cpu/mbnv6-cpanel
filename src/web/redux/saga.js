@@ -1,5 +1,17 @@
 import 'isomorphic-unfetch';
 
+import {
+  all,
+  call,
+  delay,
+  fork,
+  put,
+  select,
+  take,
+  takeEvery,
+  takeLatest
+} from 'redux-saga/effects';
+import { category, otpAction, userAction, cityAction } from './actions';
 import { all, call, put, take } from 'redux-saga/effects';
 import { category, otpAction, userAction } from './actions';
 import { functionAction, roleAction, userRoleAction } from './actions';
@@ -92,6 +104,7 @@ function* rootSaga() {
     call(userAction.saga.watchAll),
     call(roleAction.saga.watchAll),
     call(otpAction.saga.watchAll),
+    call(cityAction.saga.watchAll),
     call(userRoleAction.saga.watchAll)
   ]);
 }
