@@ -11,6 +11,7 @@ import {
   takeEvery,
   takeLatest
 } from 'redux-saga/effects';
+import { functionAction, roleAction, otpAction, userAction } from './actions';
 import { category, otpAction, userAction, cityAction } from './actions';
 import { all, call, put, take } from 'redux-saga/effects';
 import { category, otpAction, userAction } from './actions';
@@ -19,6 +20,7 @@ import { functionAction, roleAction, userRoleAction } from './actions';
 import { api } from '../services/api';
 import es6promise from 'es6-promise';
 import { userServices } from '../services';
+import { cityAction } from './actions/cities-action';
 
 //import { enqueueError as notifyError, enqueueInfo as notifyInfo } from './actions/notifyAction'
 

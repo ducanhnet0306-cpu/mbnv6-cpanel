@@ -32,6 +32,21 @@ export const resources = {
     roleNameIsInvalidLength: 'Tên vai trò phải từ 1-150 ký tự',
     roleIsNotExisted: 'Không tồn tại vai trò'
   },
+  
+  city: {
+    cityCodeIsRequired: 'Thiếu thông tin mã tỉnh/thành phố',
+    cityCodeIsInvalidLength: 'Mã tỉnh/thành phố phải từ 1-10 ký tự',
+    cityCodeIsInvalid: 'Mã tỉnh/thành phố chỉ chấp nhận các ký tự [0-9]',
+    cityPostalCodeIsRequired: 'Thiếu thông tin mã vùng tỉnh/thành phố',
+    cityPostalCodeIsInvalidLength: 'Mã vùng tỉnh/thành phố phải từ 1-10 ký tự',
+    cityCodeUrlIsRequired: 'Thiếu thông tin Mã URL tỉnh/thành phố',
+    cityCodeUrlIsInvalidLength: 'Mã URL tỉnh/thành phố phải từ 1-100 ký tự',
+    cityNameIsRequired: 'Thiếu thông tin tên tỉnh/thành phố',
+    cityNameIsInvalidLength: 'Tên tỉnh/thành phố phải từ 1-150 ký tự',
+    citySortIsInvalid: 'Sort phải lớn hơn hoặc bằng 0',
+    cityIsNotExisted: 'Không tồn tại tỉnh/thành phố'
+  },
+      
   cities: {
     cityCodeIsRequired: 'Thiếu thông tin mã thành/phố, quận/huyện',
     cityCodeIsInvalidLength: 'Mã thành/phố, quận/huyện phải từ 1-10 ký tự',
@@ -46,6 +61,7 @@ export const resources = {
     cityCodeUrlIsInvalidLength:
       'Code_url thành/phố, quận/huyện phải từ 1-100 ký tự'
   },
+    
   user: {
     verificationCodeIsInvalid: 'IdCard/Passport không hợp lệ',
     verificationCustomerIdIsInvalid: 'Mã khách hàng không hợp lệ',
