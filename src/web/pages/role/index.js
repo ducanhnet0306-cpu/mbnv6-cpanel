@@ -28,11 +28,13 @@ const GetRoles = () => {
   // Effects.
   useEffect(() => {
     if (location.hash) {
+      // Refresh page, hash is available for routing.
       const params = parse(location.hash, { parseNumbers: true });
 
       getRoles(params);
       setInput(params);
     } else {
+      // First load/Redirect to page through the menu bar, hash is not available for routing.
       handleGet();
     }
   }, []);
@@ -108,7 +110,7 @@ const GetRoles = () => {
             variant="contained"
             onClick={handleDelete}
           >
-            Xoá
+            Xóa
           </Button>
 
           <Button

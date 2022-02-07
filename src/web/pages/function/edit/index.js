@@ -35,7 +35,7 @@ const editFunctionSchema = yup
   .required();
 
 const EditFunction = () => {
-  // init
+  // Init
   const dispatch = useDispatch();
 
   const { message, open, func, loading, functions } = useSelector(
@@ -62,21 +62,15 @@ const EditFunction = () => {
     }
   });
 
-  //functions
+  // Functions
   const getFunctionById = ({ id }) => {
     dispatch(functionAction.getFunctionById.request({ id }));
-  };
-
-  const cleanMessage = () => {
-    dispatch(functionAction.cleanMessage());
   };
 
   const onSubmit = (data, e) => {
     e.preventDefault();
 
     const { id } = data;
-
-    cleanMessage();
 
     dispatch(functionAction.editFunctionById.request({ ...data }));
 
@@ -92,7 +86,7 @@ const EditFunction = () => {
     );
   };
 
-  // effect
+  // Effects
   useEffect(() => {
     const { value, _id } = func;
     const { id } = parse(location.hash, { parseNumbers: true });
@@ -113,7 +107,6 @@ const EditFunction = () => {
               pathname: '/function',
               hash: stringify({ offset, limit, keyword, is_active })
             }}
-            onClick={() => cleanMessage()}
           />
 
           <form className={styles.formStyle} onSubmit={handleSubmit(onSubmit)}>
@@ -207,7 +200,7 @@ const EditFunction = () => {
             <SnackbarWrapper
               key={message.type}
               open={open}
-              handleClose={() => cleanMessage}
+              handleClose={() => dispatch(functionAction.cleanMessage())}
               color={message.type}
               content={message.content}
             />

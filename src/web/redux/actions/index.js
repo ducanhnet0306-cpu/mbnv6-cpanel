@@ -4,3 +4,5 @@ export * from './function-action';
 export * from './user-action';
 export * from './otp-action';
 export * from './role-action';
+export * from './cities-action';
+export * from './userRole-action';

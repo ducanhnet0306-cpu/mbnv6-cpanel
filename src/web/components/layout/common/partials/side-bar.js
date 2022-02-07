@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Avatar, Divider } from '@mui/material';
+import { Avatar, Button, Divider, IconButton } from '@mui/material';
 import { CustomAccordion, DropDown } from 'components/common';
 import {
   LayoutSideBar,
@@ -10,6 +10,9 @@ import {
   data
 } from '..';
 import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
+import LoginIcon from '@mui/icons-material/Login';
+import LogoutIcon from '@mui/icons-material/Logout';
+import ManageAccountsIcon from '@mui/icons-material/ManageAccounts';
 
 export const SideBar = ({ width }) => {
   const [expanded, setExpanded] = useState('');
@@ -21,22 +24,12 @@ export const SideBar = ({ width }) => {
   return (
     <LayoutSideBar>
       <LayoutSideBarHeader>
-        <div style={{ padding: '15px 0' }}>
-          <Avatar alt="avatar" src="" />
-        </div>
-        <DropDown items={avatar}>
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'center',
-              paddingLeft: '32.5px',
-              width: '100%'
-            }}
-          >
-            <LayoutTextEllipsis>admin@muaban.net</LayoutTextEllipsis>
-            <ArrowDropDownIcon />
-          </div>
-        </DropDown>
+        <Button
+          startIcon={<ManageAccountsIcon />}
+          sx={{ paddingLeft: '32.5px', width: '100%' }}
+        >
+          <LayoutTextEllipsis>admin@muaban.net</LayoutTextEllipsis>
+        </Button>
       </LayoutSideBarHeader>
 
       <Divider />
@@ -53,6 +46,16 @@ export const SideBar = ({ width }) => {
           />
         ))}
       </LayoutSideBarContent>
+
+      <Divider />
+
+      <IconButton color="primary" component="span">
+        <LoginIcon />
+      </IconButton>
+
+      <IconButton color="success" component="span">
+        <LogoutIcon />
+      </IconButton>
     </LayoutSideBar>
   );
 };

@@ -27,10 +27,6 @@ const RolesByFunction = () => {
   });
 
   // Functions
-  const cleanMessage = () => {
-    dispatch(functionAction.cleanMessage());
-  };
-
   const getRoles = ({ function_id, offset, limit, keyword }) => {
     dispatch(
       functionAction.getRolesByFunctionId.request({
@@ -73,8 +69,6 @@ const RolesByFunction = () => {
       undefined,
       { shallow: true }
     );
-
-    cleanMessage();
 
     getRoles({ ...input, offset: 0 });
   };
@@ -126,9 +120,6 @@ const RolesByFunction = () => {
             pathname: '/function',
             hash: stringify({ offset, limit, keyword, is_active })
           }}
-          onClick={() => {
-            cleanMessage();
-          }}
         />
         <Stack direction="row" spacing={3}>
           <CustomInput
@@ -154,7 +145,7 @@ const RolesByFunction = () => {
           <SnackbarWrapper
             key={message.type}
             open={open}
-            handleClose={() => cleanMessage}
+            handleClose={() => dispatch(functionAction.cleanMessage())}
             color={message.type}
             content={message.content}
           />
