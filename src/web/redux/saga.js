@@ -1,35 +1,17 @@
 import 'isomorphic-unfetch';
-
-import {
-  all,
-  call,
-  delay,
-  fork,
-  put,
-  select,
-  take,
-  takeEvery,
-  takeLatest
-} from 'redux-saga/effects';
+import es6promise from 'es6-promise';
 import { all, call, put, take } from 'redux-saga/effects';
+import { api, userServices } from 'services';
 import {
-  category,
+  cityAction,
+  districtAction,
   functionAction,
-  roleAction,
   otpAction,
+  roleAction,
   userAction,
   userRoleAction,
-  wardAction,
-  cityAction,
-  districtAction
+  wardAction
 } from './actions';
-
-import { api } from '../services/api';
-import es6promise from 'es6-promise';
-import { userServices } from '../services';
-import { cityAction } from './actions/cities-action';
-
-//import { enqueueError as notifyError, enqueueInfo as notifyInfo } from './actions/notifyAction'
 
 es6promise.polyfill();
 
@@ -40,33 +22,27 @@ function* fetchEntity(act, apiFn, p) {
 
   if (success) {
     yield put(act.success(p, response));
-    // if (response.showNotification && response.message) {
-    //   yield put(notifyInfo(response.message));
-    // }
+
     return response;
   } else {
     yield put(act.failure(p, response));
 
-    // if (response) {
-    //   yield put(notifyError(response.message));
-    // }
     return null;
   }
 }
 
-// export const getTopicByCode = fetchEntity.bind(null, category, api.getTopicByCode);
-// export const getTopicMajors = fetchEntity.bind(null, category.majors, api.getTopicMajors);
-//export const getUserInfo = fetchEntity.bind(null, user.userInfo, api.user.info)
 export const login = fetchEntity.bind(
   null,
   userAction.login,
   userServices.login
 );
+
 export const getCompactCpanels = fetchEntity.bind(
   null,
   userAction.compactCpanels,
   userServices.compactCpanels
 );
+
 export const getUserById = fetchEntity.bind(
   null,
   userAction.getById,
@@ -77,6 +53,7 @@ function* authorize(phone, password, captcha) {
   try {
     const resp = yield call(login, { phone, password, captcha });
     yield put(userAction.login.success(resp));
+
     return resp.access_token;
   } catch (error) {
     yield put(userAction.login.failure(p, error));
@@ -85,8 +62,8 @@ function* authorize(phone, password, captcha) {
 
 function* logout() {
   try {
-    //const resp = yield call(logout)
     yield put(userAction.logout.success());
+
     return resp.access_token;
   } catch (error) {
     yield put(userAction.logout.failure(null, error));
@@ -97,6 +74,7 @@ function* watchLoginFlow() {
   while (true) {
     const { phone, password, captcha } = yield take(userAction.login.REQUEST);
     const token = yield call(authorize, phone, password, captcha);
+
     if (token) {
       api.addCache('token', token);
       yield take(userAction.logout.REQUEST);
@@ -109,14 +87,13 @@ function* watchLoginFlow() {
 function* rootSaga() {
   yield all([
     call(watchLoginFlow),
-    call(functionAction.saga.watchAll),
-    call(userAction.saga.watchAll),
-    call(roleAction.saga.watchAll),
-    call(otpAction.saga.watchAll),
-    call(userRoleAction.saga.watchAll),
-    call(wardAction.saga.watchAll),
     call(cityAction.saga.watchAll),
-    call(districtAction.saga.watchAll)
+    call(functionAction.saga.watchAll),
+    call(otpAction.saga.watchAll),
+    call(roleAction.saga.watchAll),
+    call(userAction.saga.watchAll),
+    call(userRoleAction.saga.watchAll),
+    call(wardAction.saga.watchAll)
   ]);
 }
 

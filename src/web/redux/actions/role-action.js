@@ -1,12 +1,12 @@
 import { action, createRequestTypes, utilAction } from '.';
 import { takeEvery } from 'redux-saga/effects';
-import { userServices } from '../../services';
+import { roleServices } from 'services';
 
 export const roleAction = {
   addRole: { ...createRequestTypes('ROLE_ADD') },
   deleteRole: { ...createRequestTypes('ROLE_DELETE') },
   editRole: { ...createRequestTypes('ROLE_EDIT') },
-  getRoleById: { ...createRequestTypes('ROLE_GET_ROLE') },
+  getRole: { ...createRequestTypes('ROLE_GET_ROLE') },
   getRoles: { ...createRequestTypes('ROLE_GET_ROLES') },
   getUsersByRoleId: { ...createRequestTypes('ROLE_GET_USERS') },
 
@@ -19,9 +19,9 @@ export const roleAction = {
       const saga = roleAction.saga;
       const items = [
         saga.watchAddRole,
-        saga.watchdeleteRole,
+        saga.watchDeleteRole,
         saga.watchEditRole,
-        saga.watchGetRoleById,
+        saga.watchGetRole,
         saga.watchGetRoles,
         saga.watchGetUsersByRoleId
       ];
@@ -33,7 +33,7 @@ export const roleAction = {
       yield takeEvery(roleAction.addRole.REQUEST, addRole);
     },
 
-    *watchdeleteRole() {
+    *watchDeleteRole() {
       yield takeEvery(roleAction.deleteRole.REQUEST, deleteRole);
     },
 
@@ -41,8 +41,8 @@ export const roleAction = {
       yield takeEvery(roleAction.editRole.REQUEST, editRole);
     },
 
-    *watchGetRoleById() {
-      yield takeEvery(roleAction.getRoleById.REQUEST, getRoleById);
+    *watchGetRole() {
+      yield takeEvery(roleAction.getRole.REQUEST, getRole);
     },
 
     *watchGetRoles() {
@@ -59,18 +59,20 @@ export const roleAction = {
   }
 };
 
-const addRole = utilAction.bind(roleAction.addRole, userServices.addRole);
+const addRole = utilAction.bind(roleAction.addRole, roleServices.addRole);
+
 const deleteRole = utilAction.bind(
   roleAction.deleteRole,
-  userServices.deleteRole
+  roleServices.deleteRole
 );
-const editRole = utilAction.bind(roleAction.editRole, userServices.editRole);
-const getRoleById = utilAction.bind(
-  roleAction.getRoleById,
-  userServices.getRoleById
-);
-const getRoles = utilAction.bind(roleAction.getRoles, userServices.getRoles);
+
+const editRole = utilAction.bind(roleAction.editRole, roleServices.editRole);
+
+const getRole = utilAction.bind(roleAction.getRole, roleServices.getRole);
+
+const getRoles = utilAction.bind(roleAction.getRoles, roleServices.getRoles);
+
 const getUsersByRoleId = utilAction.bind(
   roleAction.getUsersByRoleId,
-  userServices.getUsersByRoleId
+  roleServices.getUsersByRoleId
 );

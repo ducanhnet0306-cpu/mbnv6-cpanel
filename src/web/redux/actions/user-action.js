@@ -1,5 +1,4 @@
 import { action, createRequestTypes, utilAction } from '.';
-
 import { takeEvery } from '@redux-saga/core/effects';
 import { userServices } from 'services';
 
@@ -33,7 +32,6 @@ export const userAction = {
   },
   getSetting: { ...createRequestTypes('USER_GET_SETTING') },
   updateSetting: { ...createRequestTypes('USER_UPDATE_SETTING') },
-
   getById: { ...createRequestTypes('USER_GET_BY_ID') },
   updateInfo: { ...createRequestTypes('USER_UPDATE_INFO') },
   compactCpanels: { ...createRequestTypes('USER_COMPACT_CPANELS') },
@@ -88,9 +86,11 @@ export const userAction = {
       ];
       yield utilAction.watchAll(items);
     },
+
     *watchFilterUsers() {
       yield takeEvery(userAction.filterUsers.REQUEST, filterUsers);
     },
+
     *watchGetUserTypes() {
       yield takeEvery(userAction.getUserTypes.REQUEST, getUserTypes);
     },
@@ -98,42 +98,53 @@ export const userAction = {
     *watchCheckPhone() {
       yield takeEvery(userAction.checkPhone.REQUEST, checkPhone);
     },
+
     *watchCreateUser() {
       yield takeEvery(userAction.createUser.REQUEST, createUser);
     },
+
     *watchGetById() {
       yield takeEvery(userAction.getById.REQUEST, getById);
     },
+
     *updateInfo() {
       yield takeEvery(userAction.updateInfo.REQUEST, updateInfo);
     },
+
     *getUserPhones() {
       yield takeEvery(userAction.getUserPhones.REQUEST, getUserPhones);
     },
+
     *addUserPhone() {
       yield takeEvery(userAction.addUserPhone.REQUEST, addUserPhone);
     },
+
     *setDefaultPhone() {
       yield takeEvery(userAction.setDefaultPhone.REQUEST, setDefaultPhone);
     },
+
     *deleteUserPhone() {
       yield takeEvery(userAction.deleteUserPhone.REQUEST, deleteUserPhone);
     },
+
     *watchLookupCustomer() {
       yield takeEvery(userAction.lookupCustomer.REQUEST, lookupCustomer);
     },
+
     *watchGetVerificationById() {
       yield takeEvery(
         userAction.getVerificationById.REQUEST,
         getVerificationById
       );
     },
+
     *watchEditVerificationById() {
       yield takeEvery(
         userAction.editVerificationById.REQUEST,
         editVerificationById
       );
     },
+
     *watchDeleteVerificationById() {
       yield takeEvery(
         userAction.deleteVerificationById.REQUEST,
@@ -147,6 +158,7 @@ const filterUsers = utilAction.bind(
   userAction.filterUsers,
   userServices.filterUsers
 );
+
 const getUserTypes = utilAction.bind(
   userAction.getUserTypes,
   userServices.getUserTypes
@@ -156,12 +168,14 @@ const checkPhone = utilAction.bind(
   userAction.checkPhone,
   userServices.checkPhone
 );
+
 const createUser = utilAction.bind(
   userAction.createUser,
   userServices.createUser
 );
 
 const getById = utilAction.bind(userAction.getById, userServices.getById);
+
 const updateInfo = utilAction.bind(
   userAction.updateInfo,
   userServices.updateInfo
@@ -171,14 +185,17 @@ const getUserPhones = utilAction.bind(
   userAction.getUserPhones,
   userServices.getUserPhones
 );
+
 const addUserPhone = utilAction.bind(
   userAction.addUserPhone,
   userServices.addUserPhone
 );
+
 const setDefaultPhone = utilAction.bind(
   userAction.setDefaultPhone,
   userServices.setDefaultPhone
 );
+
 const deleteUserPhone = utilAction.bind(
   userAction.deleteUserPhone,
   userServices.deleteUserPhone

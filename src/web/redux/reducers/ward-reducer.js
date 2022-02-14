@@ -1,21 +1,14 @@
-import { addIndex, getPageInfo } from 'utils';
+import { addIndex } from 'utils';
 import { wardAction } from '../actions/ward-action';
 
 export const initialState = {
-  offset: 0,
-  limit: 5,
   result: {
     id: 0,
     code: '',
     code_url: '',
     name: ''
   },
-  results: {
-    items: [],
-    total: 0,
-    page: 0,
-    pageCount: 0
-  },
+  results: [],
   loading: false,
   open: false,
   message: {
@@ -27,10 +20,12 @@ export const initialState = {
 
 function wardReducer(state = initialState, action) {
   let { type, response, error, p } = action;
-  console.log('action', action);
+
+  console.log('act', action);
+
   switch (type) {
     // GET (ward).
-    case wardAction.getWardById.REQUEST: {
+    case wardAction.getWard.REQUEST: {
       return {
         ...state,
         loading: true,
@@ -38,7 +33,7 @@ function wardReducer(state = initialState, action) {
       };
     }
 
-    case wardAction.getWardById.SUCCESS: {
+    case wardAction.getWard.SUCCESS: {
       return {
         ...state,
         result: { ...response },
@@ -46,7 +41,7 @@ function wardReducer(state = initialState, action) {
       };
     }
 
-    case wardAction.getWardById.FAILURE: {
+    case wardAction.getWard.FAILURE: {
       return {
         ...initialState,
         open: true,
@@ -67,24 +62,13 @@ function wardReducer(state = initialState, action) {
     }
 
     case wardAction.getWardsByDistrictId.SUCCESS: {
-      delete p.type;
+      addIndex(response, 0);
 
-      let { offset, limit } = p;
-      let total = response.length;
-      let pageInfo = getPageInfo(offset, limit, total);
-      let temp = response.slice(offset, offset + limit);
-
-      addIndex(temp, offset);
-      console.log('res', response);
       return {
         ...state,
-        ...p,
-        results: {
-          items: temp,
-          total: total,
-          ...pageInfo
-        },
-        loading: false
+        results: response,
+        loading: false,
+        onDelete: false
       };
     }
 
@@ -101,6 +85,7 @@ function wardReducer(state = initialState, action) {
 
     // POST.
     case wardAction.addWard.REQUEST: {
+      console.log('p', p);
       return {
         ...state,
         loading: true,
@@ -178,17 +163,8 @@ function wardReducer(state = initialState, action) {
     }
 
     case wardAction.deleteWard.SUCCESS: {
-      let {
-        offset,
-        limit,
-        results: { total, page, pageCount }
-      } = state;
-      let _offset =
-        total % limit === 1 && page === pageCount ? offset - limit : offset;
-
       return {
         ...state,
-        offset: _offset,
         loading: false,
         open: true,
         message: {

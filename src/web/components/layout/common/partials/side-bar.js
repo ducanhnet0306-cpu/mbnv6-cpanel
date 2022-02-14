@@ -1,20 +1,21 @@
 import { useState } from 'react';
-import { Avatar, Button, Divider, IconButton } from '@mui/material';
-import { CustomAccordion, DropDown } from 'components/common';
+import { useSelector } from 'react-redux';
+import { Button, Divider, IconButton, Tooltip } from '@mui/material';
+import { CustomAccordion } from 'components/common';
 import {
   LayoutSideBar,
   LayoutSideBarHeader,
   LayoutSideBarContent,
   LayoutTextEllipsis,
-  avatar,
   data
 } from '..';
-import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
 import LoginIcon from '@mui/icons-material/Login';
 import LogoutIcon from '@mui/icons-material/Logout';
 import ManageAccountsIcon from '@mui/icons-material/ManageAccounts';
 
 export const SideBar = ({ width }) => {
+  const { is_login } = useSelector(state => state.user);
+
   const [expanded, setExpanded] = useState('');
 
   const handleChange = panel => (event, newExpanded) => {
@@ -49,13 +50,21 @@ export const SideBar = ({ width }) => {
 
       <Divider />
 
-      <IconButton color="primary" component="span">
-        <LoginIcon />
-      </IconButton>
+      {!is_login && (
+        <Tooltip title="Login" placement="bottom">
+          <IconButton color="primary" component="span">
+            <LoginIcon />
+          </IconButton>
+        </Tooltip>
+      )}
 
-      <IconButton color="success" component="span">
-        <LogoutIcon />
-      </IconButton>
+      {is_login && (
+        <Tooltip title="Logout" placement="bottom">
+          <IconButton color="warning" component="span">
+            <LogoutIcon />
+          </IconButton>
+        </Tooltip>
+      )}
     </LayoutSideBar>
   );
 };

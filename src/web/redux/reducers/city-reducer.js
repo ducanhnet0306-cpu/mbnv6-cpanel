@@ -1,23 +1,17 @@
-import { addIndex, getPageInfo } from 'utils';
+import { addIndex } from 'utils';
 import { cityAction } from '../actions/city-action';
 
 export const initialState = {
-  offset: 0,
-  limit: 20,
   result: {
     id: 0,
-    parent_id: 0,
     code: '',
     code_url: '',
     name: '',
-    sort: 0
+    sort: 0,
+    enabled: '', // Response schema does not include this property.
+    postal_code: '' // Response schema does not include this property.
   },
-  results: {
-    items: [],
-    total: 0,
-    page: 0,
-    pageCount: 0
-  },
+  results: [],
   loading: false,
   open: false,
   message: {
@@ -31,6 +25,34 @@ function cityReducer(state = initialState, action) {
   let { type, response, error, p } = action;
 
   switch (type) {
+    // GET (city).
+    case cityAction.getCity.REQUEST: {
+      return {
+        ...state,
+        loading: true,
+        message: null
+      };
+    }
+
+    case cityAction.getCity.SUCCESS: {
+      return {
+        ...state,
+        result: { ...response },
+        loading: false
+      };
+    }
+
+    case cityAction.getCity.FAILURE: {
+      return {
+        ...initialState,
+        open: true,
+        message: {
+          type: 'error',
+          content: error.message
+        }
+      };
+    }
+
     // GET (cities).
     case cityAction.getCities.REQUEST: {
       return {
@@ -41,30 +63,186 @@ function cityReducer(state = initialState, action) {
     }
 
     case cityAction.getCities.SUCCESS: {
-      delete p.type;
-
-      let { offset, limit } = p;
-      let total = response.length;
-      let pageInfo = getPageInfo(offset, limit, total);
-      let temp = response.slice(offset, offset + limit);
-
-      addIndex(temp, offset);
+      addIndex(response, 0);
 
       return {
         ...state,
-        ...p,
-        results: {
-          items: temp,
-          total: total,
-          ...pageInfo
-        },
-        loading: false
+        results: response,
+        loading: false,
+        onDelete: false
       };
     }
 
     case cityAction.getCities.FAILURE: {
       return {
         ...initialState,
+        open: true,
+        message: {
+          type: 'error',
+          content: error.message
+        }
+      };
+    }
+
+    // GET (districts of a specific city).
+    case cityAction.getDistrictsByCityId.REQUEST: {
+      return {
+        ...state,
+        loading: true,
+        message: null
+      };
+    }
+
+    case cityAction.getDistrictsByCityId.SUCCESS: {
+      addIndex(response, 0);
+
+      return {
+        ...state,
+        results: response,
+        loading: false,
+        onDelete: false
+      };
+    }
+
+    case cityAction.getDistrictsByCityId.FAILURE: {
+      return {
+        ...initialState,
+        open: true,
+        message: {
+          type: 'error',
+          content: error.message
+        }
+      };
+    }
+
+    // POST (city).
+    case cityAction.addCity.REQUEST: {
+      return {
+        ...state,
+        loading: true,
+        message: null
+      };
+    }
+
+    case cityAction.addCity.SUCCESS: {
+      return {
+        ...state,
+        loading: false,
+        open: true,
+        message: {
+          type: 'success',
+          content: response.message
+        }
+      };
+    }
+
+    case cityAction.addCity.FAILURE: {
+      return {
+        ...state,
+        loading: false,
+        open: true,
+        message: {
+          type: 'error',
+          content: error.message
+        }
+      };
+    }
+
+    // POST (district).
+    case cityAction.addDistrict.REQUEST: {
+      return {
+        ...state,
+        loading: true,
+        message: null
+      };
+    }
+
+    case cityAction.addDistrict.SUCCESS: {
+      return {
+        ...state,
+        loading: false,
+        open: true,
+        message: {
+          type: 'success',
+          content: response.message
+        }
+      };
+    }
+
+    case cityAction.addDistrict.FAILURE: {
+      return {
+        ...state,
+        loading: false,
+        open: true,
+        message: {
+          type: 'error',
+          content: error.message
+        }
+      };
+    }
+
+    // PUT (city/district).
+    case cityAction.editCity.REQUEST: {
+      return {
+        ...state,
+        loading: true,
+        message: null
+      };
+    }
+
+    case cityAction.editCity.SUCCESS: {
+      delete p.type;
+
+      return {
+        ...state,
+        result: { ...p },
+        loading: false,
+        open: true,
+        message: {
+          type: 'success',
+          content: response.message
+        }
+      };
+    }
+
+    case cityAction.editCity.FAILURE: {
+      return {
+        ...state,
+        loading: false,
+        open: true,
+        message: {
+          type: 'error',
+          content: error.message
+        }
+      };
+    }
+
+    // DELETE (city/district).
+    case cityAction.deleteCity.REQUEST: {
+      return {
+        ...state,
+        loading: true,
+        message: null
+      };
+    }
+
+    case cityAction.deleteCity.SUCCESS: {
+      return {
+        ...state,
+        loading: false,
+        open: true,
+        message: {
+          type: 'success',
+          content: response.message
+        },
+        onDelete: true
+      };
+    }
+
+    case cityAction.deleteCity.FAILURE: {
+      return {
+        ...state,
+        loading: false,
         open: true,
         message: {
           type: 'error',

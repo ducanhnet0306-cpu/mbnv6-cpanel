@@ -1,34 +1,33 @@
-import { createRequestTypes, utilAction } from './index';
-
-import { action } from './util-action';
+import { action, createRequestTypes, utilAction } from '.';
+import { functionServices } from '../../services';
 import { takeEvery } from 'redux-saga/effects';
-import { userServices } from '../../services';
 
 export const singleFunctionActions = {
   CLEAN_MESSAGE: 'FUNCTION_CLEAN_MESSAGE'
 };
 
 export const functionAction = {
-  addFunction: { ...createRequestTypes('FUNCTION_ADD') },
+  addFunction: { ...createRequestTypes('FUNCTION_ADD_FUNCTION') },
   cleanMessage: () => action(singleFunctionActions.CLEAN_MESSAGE, {}),
-  deleteFunctionById: { ...createRequestTypes('FUNCTION_DELETE_BY_ID') },
-  editFunctionById: { ...createRequestTypes('FUNCTION_EDIT_BY_ID') },
-  getFunctionById: { ...createRequestTypes('FUNCTION_GET_BY_ID') },
-  getFunctions: { ...createRequestTypes('FUNCTION_GET_ALL') },
+  deleteFunction: { ...createRequestTypes('FUNCTION_DELETE_FUNCTION') },
+  editFunction: { ...createRequestTypes('FUNCTION_EDIT_FUNCTION') },
+  getFunction: { ...createRequestTypes('FUNCTION_GET_FUNCTION') },
+  getFunctions: { ...createRequestTypes('FUNCTION_GET_FUNCTIONS') },
   getRolesByFunctionId: { ...createRequestTypes('FUNCTION_GET_ROLES') },
 
-  // Saga watchers
+  // Saga watchers.
   saga: {
     *watchAll() {
       const saga = functionAction.saga;
       const items = [
         saga.watchAddFunction,
-        saga.watchDeleteFunctionById,
-        saga.watchEditFunctionById,
-        saga.watchGetFunctionById,
+        saga.watchDeleteFunction,
+        saga.watchEditFunction,
+        saga.watchGetFunction,
         saga.watchGetFunctions,
         saga.watchGetRolesByFunctionID
       ];
+
       yield utilAction.watchAll(items);
     },
 
@@ -36,22 +35,16 @@ export const functionAction = {
       yield takeEvery(functionAction.addFunction.REQUEST, addFunction);
     },
 
-    *watchDeleteFunctionById() {
-      yield takeEvery(
-        functionAction.deleteFunctionById.REQUEST,
-        deleteFunctionById
-      );
+    *watchDeleteFunction() {
+      yield takeEvery(functionAction.deleteFunction.REQUEST, deleteFunction);
     },
 
-    *watchEditFunctionById() {
-      yield takeEvery(
-        functionAction.editFunctionById.REQUEST,
-        editFunctionById
-      );
+    *watchEditFunction() {
+      yield takeEvery(functionAction.editFunction.REQUEST, editFunction);
     },
 
-    *watchGetFunctionById() {
-      yield takeEvery(functionAction.getFunctionById.REQUEST, getFunctionById);
+    *watchGetFunction() {
+      yield takeEvery(functionAction.getFunction.REQUEST, getFunction);
     },
 
     *watchGetFunctions() {
@@ -69,30 +62,30 @@ export const functionAction = {
 
 const addFunction = utilAction.bind(
   functionAction.addFunction,
-  userServices.addFunction
+  functionServices.addFunction
 );
 
-const deleteFunctionById = utilAction.bind(
-  functionAction.deleteFunctionById,
-  userServices.deleteFunctionById
+const deleteFunction = utilAction.bind(
+  functionAction.deleteFunction,
+  functionServices.deleteFunction
 );
 
-const editFunctionById = utilAction.bind(
-  functionAction.editFunctionById,
-  userServices.editFunctionById
+const editFunction = utilAction.bind(
+  functionAction.editFunction,
+  functionServices.editFunction
 );
 
-const getFunctionById = utilAction.bind(
-  functionAction.getFunctionById,
-  userServices.getFunctionById
+const getFunction = utilAction.bind(
+  functionAction.getFunction,
+  functionServices.getFunction
 );
 
 const getFunctions = utilAction.bind(
   functionAction.getFunctions,
-  userServices.getFunctions
+  functionServices.getFunctions
 );
 
 const getRolesByFunctionId = utilAction.bind(
   functionAction.getRolesByFunctionId,
-  userServices.getRolesByFunctionId
+  functionServices.getRolesByFunctionId
 );

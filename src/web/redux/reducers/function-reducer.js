@@ -44,15 +44,15 @@ function functionReducer(state = initialState, action) {
 
   switch (action.type) {
     // GET: BY ID
-    case functionAction.getFunctionById.SUCCESS: {
+    case functionAction.getFunction.SUCCESS: {
       return { ...state, func: { value: res, _id: p.id }, loading: false };
     }
 
-    case functionAction.getFunctionById.REQUEST: {
+    case functionAction.getFunction.REQUEST: {
       return { ...state, loading: true, open: false };
     }
 
-    case functionAction.getFunctionById.FAILURE: {
+    case functionAction.getFunction.FAILURE: {
       return {
         ...state,
         loading: false,
@@ -153,7 +153,7 @@ function functionReducer(state = initialState, action) {
     }
 
     // PUT
-    case functionAction.editFunctionById.SUCCESS: {
+    case functionAction.editFunction.SUCCESS: {
       return {
         ...state,
         func: { ...state.func, value: { ...p } },
@@ -163,11 +163,11 @@ function functionReducer(state = initialState, action) {
       };
     }
 
-    case functionAction.editFunctionById.REQUEST: {
+    case functionAction.editFunction.REQUEST: {
       return { ...state, loading: true, message: null };
     }
 
-    case functionAction.editFunctionById.FAILURE: {
+    case functionAction.editFunction.FAILURE: {
       return {
         ...state,
         loading: true,
@@ -177,7 +177,7 @@ function functionReducer(state = initialState, action) {
     }
 
     // DELETE
-    case functionAction.deleteFunctionById.SUCCESS: {
+    case functionAction.deleteFunction.SUCCESS: {
       const { offset, limit } = state.functions;
       return {
         ...state,
@@ -192,7 +192,7 @@ function functionReducer(state = initialState, action) {
       };
     }
 
-    case functionAction.deleteFunctionById.REQUEST: {
+    case functionAction.deleteFunction.REQUEST: {
       return {
         ...state,
         loading: true,
@@ -200,7 +200,7 @@ function functionReducer(state = initialState, action) {
       };
     }
 
-    case functionAction.deleteFunctionById.FAILURE: {
+    case functionAction.deleteFunction.FAILURE: {
       return {
         ...state,
         loading: false,

@@ -1,4 +1,4 @@
-import { addIndex, getPageInfo } from '../../utils';
+import { addIndex, getPageInfo } from 'utils';
 import { roleAction } from '../actions/role-action';
 
 export const initialState = {
@@ -30,7 +30,7 @@ function roleReducer(state = initialState, action) {
 
   switch (type) {
     // GET (role).
-    case roleAction.getRoleById.REQUEST: {
+    case roleAction.getRole.REQUEST: {
       return {
         ...state,
         loading: true,
@@ -38,7 +38,7 @@ function roleReducer(state = initialState, action) {
       };
     }
 
-    case roleAction.getRoleById.SUCCESS: {
+    case roleAction.getRole.SUCCESS: {
       return {
         ...state,
         result: { ...response },
@@ -46,7 +46,7 @@ function roleReducer(state = initialState, action) {
       };
     }
 
-    case roleAction.getRoleById.FAILURE: {
+    case roleAction.getRole.FAILURE: {
       return {
         ...initialState,
         open: true,
