@@ -25,7 +25,7 @@ function classifiedReducer(state = initialState, action) {
   let p = action.p || {};
 
   switch (action.type) {
-    // GET (districts of a specific city).
+    // GET CLASSIFIED BY PHONE.
     case classifiedAction.getClassifiedByPhoneNumber.REQUEST: {
       return {
         ...state,
@@ -122,7 +122,7 @@ function classifiedReducer(state = initialState, action) {
     case classifiedAction.restoreClassified.SUCCESS: {
       return {
         ...state,
-        results: response,
+        results: res,
         loading: false,
         status: true,
         open: true,

@@ -29,7 +29,7 @@ const data = [
       },
       {
         name: 'Phục hồi tin quá hạn',
-        link: '/classifieds/restoreClassified'
+        link: '/classifieds/restore-classified'
       },
 
       {
