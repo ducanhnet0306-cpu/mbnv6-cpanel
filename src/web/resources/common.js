@@ -91,7 +91,7 @@ export const resources = {
   },
 
   classified: {
-    classifiedIdIsInvalid: 'Số điện thoại bao gồm từ 0-9',
+    classifiedIdIsInvalid: 'Số điện thoại phải bắt đầu từ 0 và bao gồm 10 số',
     classifiedIdIsRequired: 'Thiếu thông tin số điện thoại',
     /** Tin đăng */
     pageTitle: 'Tin đăng',

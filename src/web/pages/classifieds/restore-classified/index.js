@@ -7,11 +7,10 @@ import { classifiedAction } from 'redux/actions';
 import { MainContent } from 'components/layout/common';
 import { useRouter } from 'next/router';
 import { resources } from 'resources';
-import { onlyNumeric } from 'utils';
 import { Controller, useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import { number } from 'prop-types';
+import { phonePattern, onlyNumeric } from 'utils';
 
 const undoClassifiedSchema = yup
   .object()
@@ -19,7 +18,11 @@ const undoClassifiedSchema = yup
     id: yup
       .string()
       .required(resources.classified.classifiedIdIsRequired)
-      .matches(onlyNumeric, resources.classified.classifiedIdIsInvalid)
+      .matches(phonePattern, resources.classified.classifiedIdIsInvalid),
+    number_day: yup
+      .string()
+      .required(resources.classified.classifiedDayNumberIsRequired)
+      .matches(onlyNumeric, resources.classified.classifiedDayNumberIsInvalid)
   })
   .required();
 
@@ -33,7 +36,7 @@ const RestoreClassified = () => {
     state => state.classified
   );
 
-  let total = results.day_number;
+  let total = results.total;
 
   const {
     control,
@@ -44,7 +47,8 @@ const RestoreClassified = () => {
     resolver: yupResolver(undoClassifiedSchema),
     mode: 'onBlur',
     defaultValues: {
-      id: ''
+      id: '',
+      number_day: ''
     }
   });
 
@@ -60,12 +64,16 @@ const RestoreClassified = () => {
     dispatch(classifiedAction.cleanMessage());
   };
 
-  const handleClick = () => {};
+  const handleClick = () => {
+    dispatch(classifiedAction.restoreClassified.request());
+  };
 
   const onSubmit = (data, e) => {
     e.preventDefault();
 
-    dispatch(classifiedAction.getClassifiedByPhoneNumber.request({ ...data }));
+    //dispatch(classifiedAction.getClassifiedByPhoneNumber.request({ ...data }));
+
+    dispatch(classifiedAction.getClassifiedByPhoneNumber.request());
 
     setIsStatus(false);
     reset(
@@ -104,25 +112,25 @@ const RestoreClassified = () => {
               />
             )}
           />
-          {/* <Controller
-                            name="id"
-                            control={control}
-                            render={({ field: { value, name, ref, onBlur, onChange } }) => (
-                                <TextField
-                                    type="text"
-                                    id={name}
-                                    label="Nhập số ngày"
-                                    value={value}
-                                    inputProps={{ maxLength: 5 }}
-                                    onBlur={onBlur}
-                                    onChange={onChange}
-                                    error={!!errors.id}
-                                    helperText={errors.id ? errors.id?.message : ''}
-                                    inputRef={ref}
-                                    size="small"
-                                />
-                            )}
-                        /> */}
+          <Controller
+            name="number_day"
+            control={control}
+            render={({ field: { value, name, ref, onBlur, onChange } }) => (
+              <TextField
+                type="text"
+                id={name}
+                label="Nhập số ngày"
+                value={value}
+                inputProps={{ maxLength: 5 }}
+                onBlur={onBlur}
+                onChange={onChange}
+                error={!!errors.number_day}
+                helperText={errors.number_day ? errors.number_day?.message : ''}
+                inputRef={ref}
+                size="small"
+              />
+            )}
+          />
           <Button
             type="submit"
             sx={{ height: '2.5rem' }}
@@ -138,7 +146,6 @@ const RestoreClassified = () => {
             style={{ height: '2.5rem' }}
             variant="contained"
             onClick={() => router.back()}
-            startIcon={<ArrowBackIcon />}
           >
             Back
           </Button>

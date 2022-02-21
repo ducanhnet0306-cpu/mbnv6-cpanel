@@ -111,6 +111,39 @@ function classifiedReducer(state = initialState, action) {
         }
       };
 
+    case classifiedAction.restoreClassified.REQUEST: {
+      return {
+        ...state,
+        loading: true,
+        message: null
+      };
+    }
+
+    case classifiedAction.restoreClassified.SUCCESS: {
+      return {
+        ...state,
+        results: response,
+        loading: false,
+        status: true,
+        open: true,
+        message: {
+          type: 'success',
+          content: 'Phục hồi tin thành công'
+        }
+      };
+    }
+
+    case classifiedAction.restoreClassified.FAILURE: {
+      return {
+        ...initialState,
+        open: true,
+        message: {
+          type: 'error',
+          content: 'Phục hồi tin thất bại'
+        }
+      };
+    }
+
     // CLEAN MESSAGE
     case singleClassifiedActions.CLEAN_MESSAGE: {
       return { ...state, open: false, message: { type: null, content: null } };

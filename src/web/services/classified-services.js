@@ -34,5 +34,25 @@ export const classifiedServices = {
     );
   },
   // classified.
-  getClassifiedByPhoneNumber: p => usePrivateApi().get(`classified/${p.id}`, p)
+  //getClassifiedByPhoneNumber: p => usePrivateApi().get(`classified/${p.id}`, p),
+  getClassifiedByPhoneNumber: p => {
+    return new Promise(
+      (resolve, reject) =>
+        // Test thành công:
+        resolve({ success: true, response: { total: 1 } })
+      // Test thất bại (400):
+      // resolve({success: false, response: {code: 'error', message: 'Không tìm thấy'}})
+    );
+  },
+
+  restoreClassified: p => {
+    // return usePrivateApi().post('/v1/cpanel/classifieds/restore', p)}
+    return new Promise((resolve, reject) =>
+      // Test thành công:
+      resolve({
+        success: true,
+        response: { code: 'success', message: 'Phục hồi tin thành công' }
+      })
+    );
+  }
 };
