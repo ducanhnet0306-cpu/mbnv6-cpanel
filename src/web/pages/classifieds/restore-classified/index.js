@@ -1,6 +1,6 @@
 import * as yup from 'yup';
 import { Button, Container, Divider, Stack, TextField } from '@mui/material';
-import { memo, useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { SnackbarWrapper } from 'components/common';
 import { classifiedAction } from 'redux/actions';
@@ -70,8 +70,6 @@ const RestoreClassified = () => {
 
   const onSubmit = (data, e) => {
     e.preventDefault();
-
-    //dispatch(classifiedAction.getClassifiedByPhoneNumber.request({ ...data }));
 
     dispatch(classifiedAction.getClassifiedByPhoneNumber.request());
 
@@ -183,4 +181,4 @@ const RestoreClassified = () => {
   );
 };
 
-export default memo(RestoreClassified);
+export default RestoreClassified;
