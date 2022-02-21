@@ -39,18 +39,17 @@ function classifiedReducer(state = initialState, action) {
         ...state,
         results: res,
         loading: false,
-        onDelete: false,
         status: true
       };
     }
 
-    case classified.getClassifiedByPhoneNumber.FAILURE: {
+    case classifiedAction.getClassifiedByPhoneNumber.FAILURE: {
       return {
         ...initialState,
         open: true,
         message: {
           type: 'error',
-          content: error.message
+          content: 'Không tìm thấy thông tin!'
         }
       };
     }

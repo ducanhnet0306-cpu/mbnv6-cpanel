@@ -33,6 +33,8 @@ const RestoreClassified = () => {
     state => state.classified
   );
 
+  let total = results.day_number;
+
   const {
     control,
     handleSubmit,
@@ -59,8 +61,6 @@ const RestoreClassified = () => {
   };
 
   const handleClick = () => {};
-
-  let total = results.day_number;
 
   const onSubmit = (data, e) => {
     e.preventDefault();
@@ -145,7 +145,9 @@ const RestoreClassified = () => {
         </Stack>
       </form>
       <br />
-      <div>{!isStatus ? `Tổng số tin quá hạn: ${total | number}` : ''}</div>
+      <div>
+        {!isStatus && total > 0 ? `Tổng số tin quá hạn: ${total | number}` : ''}
+      </div>
 
       <br />
       <Stack direction="row" spacing={3}>
@@ -154,7 +156,7 @@ const RestoreClassified = () => {
           sx={{ height: '2.5rem' }}
           variant="contained"
           color="primary"
-          disabled={isStatus}
+          disabled={!isStatus && total > 0 ? false : true}
           onClick={handleClick}
         >
           Xác nhận

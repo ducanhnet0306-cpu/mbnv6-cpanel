@@ -49,7 +49,7 @@ export const classifiedAction = {
 
     *watchClassifiedByPhoneNumber() {
       yield takeEvery(
-        classified.getClassifiedByPhoneNumber.REQUEST,
+        classifiedAction.getClassifiedByPhoneNumber.REQUEST,
         getClassifiedByPhoneNumber
       );
     }
