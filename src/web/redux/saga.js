@@ -10,7 +10,8 @@ import {
   roleAction,
   userAction,
   userRoleAction,
-  wardAction
+  wardAction,
+  classifiedAction
 } from './actions';
 
 es6promise.polyfill();
@@ -93,7 +94,8 @@ function* rootSaga() {
     call(roleAction.saga.watchAll),
     call(userAction.saga.watchAll),
     call(userRoleAction.saga.watchAll),
-    call(wardAction.saga.watchAll)
+    call(wardAction.saga.watchAll),
+    call(classifiedAction.saga.watchAll)
   ]);
 }
 
