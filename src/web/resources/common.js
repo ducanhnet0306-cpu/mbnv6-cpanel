@@ -1,6 +1,11 @@
 export const resources = {
   generalError: 'Có lỗi xảy ra trong quá trình xử lý, bạn hãy thử lại sau!',
 
+  common: {
+    /** Số điện thoại phải đủ 10 số và bắt đầu bằng số 0 */
+    phoneIsInvalidLength: 'Số điện thoại phải đủ 10 số và bắt đầu bằng số 0'
+  },
+
   auth: {
     login: 'Đăng nhập',
     authorize: 'Bạn cần đăng nhập!',
@@ -83,5 +88,12 @@ export const resources = {
     wardPostalCodeIsInvalid: 'Mã bưu điện là chuỗi gồm 5 ký tự số',
     wardPostalCodeIsRequired: 'Thiếu thông tin mã bưu điện',
     wardSortIsInvalid: 'Sort phải lớn hơn 0'
+  },
+
+  classified: {
+    /** Tin đăng */
+    pageTitle: 'Tin đăng',
+    /** Chuyển tin qua tài khoản khác */
+    transferTitle: 'Chuyển tin qua tài khoản khác'
   }
 };

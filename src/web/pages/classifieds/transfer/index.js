@@ -4,9 +4,10 @@ import { useDispatch, useSelector } from 'react-redux';
 import { classifiedAction } from 'redux/actions';
 import { toast } from 'react-toastify';
 import { phonePattern } from 'utils';
+import { resources } from 'resources';
+import Head from 'next/head';
 
 const defaultSx = { width: 350 };
-const phoneErrorMsg = 'Số điện thoại phải đủ 10 số và bắt đầu bằng số 0';
 
 const TransferClassified = () => {
   const dispatch = useDispatch();
@@ -25,7 +26,7 @@ const TransferClassified = () => {
       setPhoneError('');
       dispatch(classifiedAction.getClassifiedNotExpired.request());
     } else {
-      setPhoneError(phoneErrorMsg);
+      setPhoneError(resources.common.phoneIsInvalidLength);
     }
   };
 
@@ -34,7 +35,7 @@ const TransferClassified = () => {
       setPhoneToTransferError('');
       dispatch(classifiedAction.transfer.request({ phone: phoneToTransfer }));
     } else {
-      setPhoneToTransferError(phoneErrorMsg);
+      setPhoneToTransferError(resources.common.phoneIsInvalidLength);
     }
   };
 
@@ -53,44 +54,51 @@ const TransferClassified = () => {
   }, [transfer.error, transfer.response]);
 
   return (
-    <Stack spacing={2}>
-      <TextField
-        label="Số điện thoại"
-        variant="outlined"
-        value={phone}
-        onChange={e => setPhone(e.target.value)}
-        error={phoneError.length > 0}
-        helperText={phoneError}
-        inputProps={{ maxLength: 10 }}
-        sx={defaultSx}
-      />
+    <>
+      <Head>
+        <title>
+          {`${resources.classified.pageTitle} | ${resources.classified.transferTitle}`}
+        </title>
+      </Head>
+      <Stack spacing={2}>
+        <TextField
+          label="Số điện thoại"
+          variant="outlined"
+          value={phone}
+          onChange={e => setPhone(e.target.value)}
+          error={phoneError.length > 0}
+          helperText={phoneError}
+          inputProps={{ maxLength: 10 }}
+          sx={defaultSx}
+        />
 
-      <Button variant="outlined" onClick={clickCheckHandler} sx={defaultSx}>
-        Kiểm tra
-      </Button>
+        <Button variant="outlined" onClick={clickCheckHandler} sx={defaultSx}>
+          Kiểm tra
+        </Button>
 
-      {getClassifiedNotExpired.total > 0 && (
-        <>
-          <TextField
-            label="Chuyển số điện thoại"
-            variant="outlined"
-            value={phoneToTransfer}
-            onChange={e => setPhoneToTransfer(e.target.value)}
-            error={phoneToTransferError.length > 0}
-            helperText={phoneToTransferError}
-            inputProps={{ maxLength: 10 }}
-            sx={defaultSx}
-          />
-          <Button
-            variant="outlined"
-            onClick={clickConfirmTransferHandler}
-            sx={defaultSx}
-          >
-            Xác nhận
-          </Button>
-        </>
-      )}
-    </Stack>
+        {getClassifiedNotExpired.total > 0 && (
+          <>
+            <TextField
+              label="Chuyển số điện thoại"
+              variant="outlined"
+              value={phoneToTransfer}
+              onChange={e => setPhoneToTransfer(e.target.value)}
+              error={phoneToTransferError.length > 0}
+              helperText={phoneToTransferError}
+              inputProps={{ maxLength: 10 }}
+              sx={defaultSx}
+            />
+            <Button
+              variant="outlined"
+              onClick={clickConfirmTransferHandler}
+              sx={defaultSx}
+            >
+              Xác nhận
+            </Button>
+          </>
+        )}
+      </Stack>
+    </>
   );
 };
 

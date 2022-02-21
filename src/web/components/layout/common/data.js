@@ -6,6 +6,7 @@ import DescriptionIcon from '@mui/icons-material/Description';
 import ReceiptIcon from '@mui/icons-material/Receipt';
 import RedeemIcon from '@mui/icons-material/Redeem';
 import ScreenSearchDesktopIcon from '@mui/icons-material/ScreenSearchDesktop';
+import DynamicFeedIcon from '@mui/icons-material/DynamicFeed';
 
 const avatar = [
   {
@@ -19,6 +20,20 @@ const avatar = [
 ];
 
 const data = [
+  {
+    menu: 'Tin Đăng',
+    subMenu: [
+      {
+        name: 'Phục hồi tin',
+        link: '/classifieds/undo-classified'
+      },
+      {
+        name: 'Chuyển tin qua tài khoản khác',
+        link: '/classifieds/transfer'
+      }
+    ],
+    icon: <DynamicFeedIcon />
+  },
   {
     menu: 'CMS',
     subMenu: [
