@@ -9,6 +9,7 @@ import { VerifyOtp } from 'components/common';
 import { otpAction, userAction } from 'redux/actions';
 import { yupResolver } from '@hookform/resolvers/yup';
 import PropTypes from 'prop-types';
+import { resources } from 'resources';
 
 const defaultSx = { width: 350 };
 
@@ -16,7 +17,7 @@ const schema = yup
   .object({
     phone: yup
       .string()
-      .matches(/^0\d{9}$/, 'Số điện thoại phải đủ 10 số và bắt đầu bằng số 0')
+      .matches(/^0\d{9}$/, resources.common.phoneIsInvalidLength)
   })
   .required();
 

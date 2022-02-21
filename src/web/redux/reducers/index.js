@@ -7,6 +7,7 @@ import roleReducer from './role-reducer';
 import userReducer from './user-reducer';
 import userRoleReducer from './user-role-reducer';
 import wardReducer from './ward-reducer';
+import classifiedReducer from './classified-reducer';
 
 const rootReducer = combineReducers({
   city: cityReducer,
@@ -16,7 +17,8 @@ const rootReducer = combineReducers({
   role: roleReducer,
   user: userReducer,
   userRole: userRoleReducer,
-  ward: wardReducer
+  ward: wardReducer,
+  classified: classifiedReducer
 });
 
 export default rootReducer;

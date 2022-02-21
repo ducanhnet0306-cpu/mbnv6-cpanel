@@ -7,3 +7,4 @@ export * from './role-action';
 export * from './user-action';
 export * from './user-role-action';
 export * from './ward-action';
+export * from './classified-action';
