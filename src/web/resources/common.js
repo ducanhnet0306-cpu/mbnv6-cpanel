@@ -91,6 +91,8 @@ export const resources = {
   },
 
   classified: {
+    classifiedIdIsInvalid: 'Số điện thoại bao gồm từ 0-9',
+    classifiedIdIsRequired: 'Thiếu thông tin số điện thoại',
     /** Tin đăng */
     pageTitle: 'Tin đăng',
     /** Chuyển tin qua tài khoản khác */

@@ -1,11 +1,21 @@
 import { takeEvery } from 'redux-saga/effects';
 import { classifiedServices } from 'services';
-import { utilAction } from '.';
 import { createRequestTypes } from './util-action';
+import { action, utilAction } from '.';
+
+export const singleClassifiedActions = {
+  CLEAN_MESSAGE: 'FUNCTION_CLEAN_MESSAGE'
+};
 
 export const classifiedAction = {
   getById: { ...createRequestTypes('CLASSIFIED_GET_BY_ID') },
   getClassifieds: { ...createRequestTypes('CLASSIFIED_GET_CLASSIFIEDS') },
+  getClassifiedByPhoneNumber: {
+    ...createRequestTypes('CLASSIFIED_GET_CLASSIFIEDS_BY_PHONE_NUMBER')
+  },
+
+  cleanMessage: () => action(singleClassifiedActions.CLEAN_MESSAGE, {}),
+
   SHOW_REPORT: 'CLASSIFIED_SHOW_REPORT',
   showReport: p => action(classifiedAction.SHOW_REPORT, { p }),
   getClassifiedNotExpired: {
@@ -18,7 +28,11 @@ export const classifiedAction = {
   saga: {
     *watchAll() {
       const saga = classifiedAction.saga;
-      const items = [saga.watchGetClassifiedNotExpired, saga.watchTransfer];
+      const items = [
+        saga.watchGetClassifiedNotExpired,
+        saga.watchTransfer,
+        saga.watchClassifiedByPhoneNumber
+      ];
       yield utilAction.watchAll(items);
     },
 
@@ -31,6 +45,13 @@ export const classifiedAction = {
 
     *watchTransfer() {
       yield takeEvery(classifiedAction.transfer.REQUEST, transferClassified);
+    },
+
+    *watchClassifiedByPhoneNumber() {
+      yield takeEvery(
+        classified.getClassifiedByPhoneNumber.REQUEST,
+        getClassifiedByPhoneNumber
+      );
     }
   }
 };
@@ -42,4 +63,9 @@ const getClassifiedNotExpired = utilAction.bind(
 const transferClassified = utilAction.bind(
   classifiedAction.transfer,
   classifiedServices.transfer
+);
+
+const getClassifiedByPhoneNumber = utilAction.bind(
+  classifiedAction.getClassifiedByPhoneNumber,
+  classifiedServices.getClassifiedByPhoneNumber
 );

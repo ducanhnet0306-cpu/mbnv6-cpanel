@@ -1,4 +1,4 @@
-const { classifiedAction } = require('redux/actions');
+const { classifiedAction, singleClassifiedActions } = require('redux/actions');
 
 const initialState = {
   getClassifiedNotExpired: {
@@ -10,6 +10,13 @@ const initialState = {
     loading: false,
     response: undefined,
     error: undefined
+  },
+  results: [],
+  loading: false,
+  open: false,
+  message: {
+    type: null,
+    content: null
   }
 };
 
@@ -18,6 +25,36 @@ function classifiedReducer(state = initialState, action) {
   let p = action.p || {};
 
   switch (action.type) {
+    // GET (districts of a specific city).
+    case classifiedAction.getClassifiedByPhoneNumber.REQUEST: {
+      return {
+        ...state,
+        loading: true,
+        message: null
+      };
+    }
+
+    case classifiedAction.getClassifiedByPhoneNumber.SUCCESS: {
+      return {
+        ...state,
+        results: res,
+        loading: false,
+        onDelete: false,
+        status: true
+      };
+    }
+
+    case classified.getClassifiedByPhoneNumber.FAILURE: {
+      return {
+        ...initialState,
+        open: true,
+        message: {
+          type: 'error',
+          content: error.message
+        }
+      };
+    }
+
     case classifiedAction.getClassifiedNotExpired.REQUEST:
       return {
         ...state,
@@ -27,6 +64,7 @@ function classifiedReducer(state = initialState, action) {
           error: undefined
         }
       };
+
     case classifiedAction.getClassifiedNotExpired.SUCCESS:
       return {
         ...state,
@@ -73,6 +111,11 @@ function classifiedReducer(state = initialState, action) {
           error: action.error
         }
       };
+
+    // CLEAN MESSAGE
+    case singleClassifiedActions.CLEAN_MESSAGE: {
+      return { ...state, open: false, message: { type: null, content: null } };
+    }
 
     default:
       return state;

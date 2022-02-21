@@ -1,7 +1,8 @@
 import { useApi } from './api';
 
-const usePrivateApi = () => useApi(process.env.MBNV6_API_URL, true);
-const usePublicApi = () => useApi(process.env.MBNV6_API_URL, false);
+const LISTING_API_URL = process.env.MBNV6_API_URL + '/listing/v1/';
+const usePrivateApi = () => useApi(LISTING_API_URL, true);
+const usePublicApi = () => useApi(LISTING_API_URL, false);
 
 export const classifiedServices = {
   getClassifiedNotExpired: p => {
@@ -31,5 +32,7 @@ export const classifiedServices = {
       //   response: { code: 'error', message: 'Chuyển tin thất bại' }
       // })
     );
-  }
+  },
+  // classified.
+  getClassifiedByPhoneNumber: p => usePrivateApi().get(`classified/${p.id}`, p)
 };
