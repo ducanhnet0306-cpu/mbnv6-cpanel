@@ -47,12 +47,18 @@ export const classifiedServices = {
 
   restoreClassified: p => {
     // return usePrivateApi().post('/v1/cpanel/classifieds/restore', p)}
-    return new Promise((resolve, reject) =>
-      // Test thành công:
-      resolve({
-        success: true,
-        response: { code: 'success', message: 'Phục hồi tin thành công' }
-      })
+    return new Promise(
+      (resolve, reject) =>
+        // Test thành công:
+        resolve({
+          success: true,
+          response: { code: 'success', message: 'Phục hồi tin thành công' }
+        })
+      // Test thất bại (404):
+      // resolve({
+      //   success: false,
+      //   response: { code: 'error', message: 'Phục hồi tin thất bại' }
+      // })
     );
   }
 };
