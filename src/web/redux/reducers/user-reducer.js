@@ -18,6 +18,7 @@ const initialState = {
   token: null,
   show_login: false,
   is_login: false,
+  phone: '',
 
   compactCpanels: [],
   getById: { loading: false, user: undefined },
@@ -65,8 +66,27 @@ function userReducer(state = initialState, action) {
   const error = action.error || resources.generalError;
 
   switch (action.type) {
+    case user.login.REQUEST: {
+      return {
+        ...state,
+        phone: action.phone,
+        loading: true,
+        message: null
+      };
+    }
     case user.login.SUCCESS: {
       return { ...state, is_login: true, token: resp.access_token };
+    }
+    case user.login.FAILURE: {
+      return {
+        ...state,
+        loading: false,
+        open: true,
+        message: {
+          type: 'error',
+          content: error.message
+        }
+      };
     }
     case user.logout.SUCCESS: {
       return { ...initialState };
