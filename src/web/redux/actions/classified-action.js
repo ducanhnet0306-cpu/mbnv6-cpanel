@@ -13,7 +13,7 @@ export const classifiedAction = {
   getClassifiedByPhoneNumber: {
     ...createRequestTypes('CLASSIFIED_GET_CLASSIFIEDS_BY_PHONE_NUMBER')
   },
-  restoreClassified: { ...createRequestTypes('RESTORE_CLASSIFIED') },
+  restoreClassified: { ...createRequestTypes('CLASSIFIED_RESTORE_CLASSIFIED') },
 
   cleanMessage: () => action(singleClassifiedActions.CLEAN_MESSAGE, {}),
 

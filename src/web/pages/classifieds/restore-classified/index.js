@@ -20,9 +20,8 @@ const undoClassifiedSchema = yup
       .required(resources.classified.classifiedIdIsRequired)
       .matches(phonePattern, resources.classified.classifiedIdIsInvalid),
     number_day: yup
-      .string()
-      .required(resources.classified.classifiedDayNumberIsRequired)
-      .matches(onlyNumeric, resources.classified.classifiedDayNumberIsInvalid)
+      .number()
+      .min(0, resources.classified.classifiedDayNumberIsInvalid)
   })
   .required();
 
@@ -48,7 +47,7 @@ const RestoreClassified = () => {
     mode: 'onBlur',
     defaultValues: {
       id: '',
-      number_day: ''
+      number_day: 0
     }
   });
 
@@ -115,7 +114,7 @@ const RestoreClassified = () => {
             control={control}
             render={({ field: { value, name, ref, onBlur, onChange } }) => (
               <TextField
-                type="text"
+                type="number"
                 id={name}
                 label="Nhập số ngày"
                 value={value}
