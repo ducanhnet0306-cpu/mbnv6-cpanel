@@ -6,6 +6,7 @@ import ReceiptIcon from '@mui/icons-material/Receipt';
 import RedeemIcon from '@mui/icons-material/Redeem';
 import ScreenSearchDesktopIcon from '@mui/icons-material/ScreenSearchDesktop';
 import DynamicFeedIcon from '@mui/icons-material/DynamicFeed';
+import ManageAccountsIcon from '@mui/icons-material/ManageAccounts';
 
 const avatar = [
   {
@@ -20,6 +21,19 @@ const avatar = [
 ];
 
 const data = [
+  {
+    menu: 'Quản lý',
+    icon: <ManageAccountsIcon />,
+    subMenu: [
+      { name: 'Quản lý vai trò', link: '/roles' },
+      { name: 'Quản lý chức năng', link: '/functions' },
+      { name: 'Quản lý tài khoản', link: '/users' },
+      {
+        name: 'Quản lý tài khoản - Thông tin xác thực',
+        link: '/users/user-verification'
+      }
+    ]
+  },
   {
     menu: 'Tin Đăng',
     subMenu: [

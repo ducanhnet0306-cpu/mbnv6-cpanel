@@ -16,7 +16,7 @@ import ImageModal from './image-modal';
 import { Loading } from 'components/common';
 import { resources } from 'resources';
 import { stringify } from 'query-string';
-import styles from 'pages/user/user-verification/user.module.scss';
+import styles from 'pages/users/user-verification/user.module.scss';
 import { useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { userAction } from 'redux/actions';
