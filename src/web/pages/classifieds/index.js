@@ -51,20 +51,20 @@ const active = [
   { label: 'Đã xóa', value: 4 }
 ];
 
-const website = [
+const websites = [
   { label: 'Muaban.net', value: 0 },
   { label: 'Mogi.vn', value: 1 }
 ];
 
 const cate = [{ label: 'Chuyên mục cấp 1', value: 0 }];
 
-const typeService = [
+const typeServices = [
   { label: 'Vip 3', value: 0 },
   { label: 'Vip 2', value: 1 },
   { label: 'Vip 1', value: 2 }
 ];
 
-const staffcare = [
+const staffscare = [
   { label: 'Chưa có nhân viên chăm sóc', value: 0 },
   { label: 'abc', value: 1 }
 ];
@@ -74,12 +74,12 @@ const code = [
   { label: 'Số hợp đồng', value: 1 }
 ];
 
-const staffedit = [
+const staffsedit = [
   { label: 'Chưa có nhân viên chăm sóc', value: 0 },
   { label: 'abc', value: 1 }
 ];
 
-const staffapprove = [
+const staffsapprove = [
   { label: 'Chưa có nhân viên chăm sóc', value: 0 },
   { label: 'abc', value: 1 }
 ];
@@ -94,13 +94,13 @@ const Classifieds = () => {
   } = useForm({
     defaultValues: {
       is_active: active[0].value,
-      website: website[0].value,
+      website: websites[0].value,
       cate: cate[0].value,
-      typeService: typeService[0].value,
-      staffcare: typeService[0].value,
+      typeService: typeServices[0].value,
+      staffcare: staffscare[0].value,
       code: code[0].value,
-      staffedit: staffedit[0].values,
-      staffapprove: staffapprove[0].values,
+      staffedit: staffsedit[0].values,
+      staffapprove: staffsapprove[0].values,
       start_date: null,
       date_post: null,
       date_edit: null
@@ -279,7 +279,7 @@ const Classifieds = () => {
                       size={defaultSize}
                       MenuProps={MenuProps}
                     >
-                      {website.map(item => (
+                      {websites.map(item => (
                         <MenuItem key={item.value} value={item.value}>
                           {item.label}
                         </MenuItem>
@@ -351,7 +351,7 @@ const Classifieds = () => {
                       size={defaultSize}
                       MenuProps={MenuProps}
                     >
-                      {typeService.map(item => (
+                      {typeServices.map(item => (
                         <MenuItem key={item.value} value={item.value}>
                           {item.label}
                         </MenuItem>
@@ -385,8 +385,6 @@ const Classifieds = () => {
                         {...params}
                         size={defaultSize}
                         sx={defaultSx}
-                        error={!!errors.start_date}
-                        helperText={errors.start_date?.message}
                       />
                     )}
                   />
@@ -417,8 +415,6 @@ const Classifieds = () => {
                         {...params}
                         size={defaultSize}
                         sx={defaultSx}
-                        error={!!errors.start_date}
-                        helperText={errors.start_date?.message}
                       />
                     )}
                   />
@@ -449,8 +445,6 @@ const Classifieds = () => {
                         {...params}
                         size={defaultSize}
                         sx={defaultSx}
-                        error={!!errors.start_date}
-                        helperText={errors.start_date?.message}
                       />
                     )}
                   />
@@ -474,7 +468,7 @@ const Classifieds = () => {
                         size={defaultSize}
                         MenuProps={MenuProps}
                       >
-                        {staffcare.map(item => (
+                        {staffscare.map(item => (
                           <MenuItem key={item.value} value={item.value}>
                             {item.label}
                           </MenuItem>
@@ -535,7 +529,7 @@ const Classifieds = () => {
                         size={defaultSize}
                         MenuProps={MenuProps}
                       >
-                        {staffedit.map(item => (
+                        {staffsedit.map(item => (
                           <MenuItem key={item.value} value={item.value}>
                             {item.label}
                           </MenuItem>
@@ -559,7 +553,7 @@ const Classifieds = () => {
                         size={defaultSize}
                         MenuProps={MenuProps}
                       >
-                        {staffapprove.map(item => (
+                        {staffsapprove.map(item => (
                           <MenuItem key={item.value} value={item.value}>
                             {item.label}
                           </MenuItem>
@@ -574,26 +568,16 @@ const Classifieds = () => {
                 </Button>
               </Stack>
             </div>
-
-            <DataTable
-              stickyHeader
-              mode="normal"
-              loading={loading}
-              columns={columns}
-              onChange={() => 0}
-              items={items}
-            />
-
-            {/* {message && (
-            <SnackbarWrapper
-              key={message.type}
-              open={open}
-              handleClose={() => dispatch(functionAction.cleanMessage())}
-              color={message.type}
-              content={message.content}
-            />
-          )} */}
           </form>
+
+          <DataTable
+            stickyHeader
+            mode="normal"
+            loading={loading}
+            columns={columns}
+            onChange={() => 0}
+            items={items}
+          />
         </div>
       </MainContent>
     </>
