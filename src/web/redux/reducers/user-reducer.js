@@ -70,6 +70,12 @@ const initialState = {
   getByPhone: {
     user: undefined,
     message: { ...DEFAULT_MSG }
+  },
+
+  resetPassword: {
+    loading: false,
+    response: undefined,
+    error: undefined
   }
 };
 const user = userAction;
@@ -708,6 +714,37 @@ function userReducer(state = initialState, action) {
             type: MSG_TYPES.ERROR,
             content: error.message
           }
+        }
+      };
+
+    // Reset password.
+    case user.resetPassword.REQUEST:
+      return {
+        ...state,
+        resetPassword: {
+          loading: true,
+          response: undefined,
+          error: undefined
+        }
+      };
+
+    case user.resetPassword.SUCCESS:
+      return {
+        ...state,
+        resetPassword: {
+          ...state.resetPassword,
+          loading: false,
+          response: resp
+        }
+      };
+
+    case user.resetPassword.FAILURE:
+      return {
+        ...state,
+        resetPassword: {
+          ...state.resetPassword,
+          loading: false,
+          error: error
         }
       };
 

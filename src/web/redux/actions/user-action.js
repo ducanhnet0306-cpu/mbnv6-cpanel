@@ -38,6 +38,7 @@ export const userAction = {
   CLEAR_GET_BY_PHONE: 'USER_CLEAR_GET_BY_PHONE',
   clearGetByPhone: () => action(userAction.CLEAR_GET_BY_PHONE),
   getByPhone: { ...createRequestTypes('USER_GET_BY_PHONE') },
+  resetPassword: { ...createRequestTypes('USER_RESET_PASSWORD') },
 
   // User management.
   filterUsers: { ...createRequestTypes('USER_FILTER_USERS') },
@@ -94,7 +95,8 @@ export const userAction = {
         saga.watchEditVerificationById,
         saga.watchDeleteVerificationById,
         saga.watchRequestDeposit,
-        saga.watchGetByPhone
+        saga.watchGetByPhone,
+        saga.watchResetPassword
       ];
       yield utilAction.watchAll(items);
     },
@@ -174,6 +176,10 @@ export const userAction = {
 
     *watchGetByPhone() {
       yield takeEvery(userAction.getByPhone.REQUEST, getByPhone);
+    },
+
+    *watchResetPassword() {
+        yield takeEvery(userAction.resetPassword.REQUEST, resetPassword);
     }
   }
 };
@@ -258,4 +264,9 @@ const requestDeposit = utilAction.bind(
 const getByPhone = utilAction.bind(
   userAction.getByPhone,
   userServices.getByPhone
+);
+
+const resetPassword = utilAction.bind(
+  userAction.resetPassword,
+  userServices.resetPassword
 );

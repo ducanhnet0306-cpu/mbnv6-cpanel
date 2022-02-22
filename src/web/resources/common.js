@@ -34,7 +34,9 @@ export const resources = {
     verificationFullNameIsInvalid: 'Tên đầy đủ không hợp lệ',
     verificationGenderIsInvalid: 'Giới tính không hợp lệ',
     verificationAddressIsInvalid: 'Địa chỉ không hợp lệ',
-    verificationTotalImageIsInvalid: 'Số lượng hình không hợp lệ'
+    verificationTotalImageIsInvalid: 'Số lượng hình không hợp lệ',
+    passwordIsInvalid: 'Password phải có độ dài từ 6-50 ký tự',
+    passwordIsRequired: 'Thiếu thông tin password'
   },
 
   func: {

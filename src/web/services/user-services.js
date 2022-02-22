@@ -20,6 +20,7 @@ export const userServices = {
   self: () => usePrivateApi().get('users/self', null, 'GET'),
   requestDeposit: p => usePrivateApi().post('users/deposit', p),
   getByPhone: p => usePrivateApi().get(`users/by-phone?phone=${p.phone}`),
+  resetPassword: p => usePrivateApi().put(`users/${p.id}/reset-password`, p),
 
   // User-Message.
   deleteMessage: p =>
