@@ -1,4 +1,3 @@
-import AccountBoxIcon from '@mui/icons-material/AccountBox';
 import CategoryIcon from '@mui/icons-material/Category';
 import CommentIcon from '@mui/icons-material/Comment';
 import DehazeIcon from '@mui/icons-material/Dehaze';
@@ -15,7 +14,8 @@ const avatar = [
   },
   {
     name: 'Đăng xuất',
-    link: '/logout'
+    link: '/',
+    clickable: true
   }
 ];
 

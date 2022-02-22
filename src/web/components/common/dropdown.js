@@ -5,7 +5,7 @@ import PropTypes from 'prop-types';
 import commonStyles from 'styles/styles.module.scss';
 import styles from './dropdown.module.scss';
 
-export const DropDown = ({ children, items }) => {
+export const DropDown = ({ children, items, onClick }) => {
   return (
     <div className={styles.dropdown}>
       <div className={styles['dropdown__menu']}>
@@ -18,6 +18,7 @@ export const DropDown = ({ children, items }) => {
               <ListItemButton
                 className={commonStyles['styled-icon']}
                 sx={{ maxWidth: '100%' }}
+                onClick={x.clickable ? onClick : () => 0}
               >
                 <div className={commonStyles['styled-icon--fade']}>
                   <ArrowRightAltIcon />

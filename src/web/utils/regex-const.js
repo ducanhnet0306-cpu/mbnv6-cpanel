@@ -4,6 +4,8 @@ export const onlyAlphabetAndNumeric = /^[a-z0-9_]+$/;
 
 export const onlyNumeric = /^[0-9]+$/;
 
+export const phoneNumber = /^0[0-9]{9}$/; // It's not accurate, but there's a case where the phone number is '0000000001', so it has to be used temporarily.
+
 export const specialCharacter = new RegExp(
   "[~`!@#$%^&()_={}\\[\\]\\:;,\\.\\/<>\\\\*\\-+\\?']"
 );

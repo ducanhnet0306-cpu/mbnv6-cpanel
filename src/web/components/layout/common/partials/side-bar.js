@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { Button, Divider, IconButton, Tooltip } from '@mui/material';
 import { CustomAccordion } from 'components/common';
 import {
@@ -9,12 +9,19 @@ import {
   LayoutTextEllipsis,
   data
 } from '..';
+import { useRouter } from 'next/router';
+import { userAction } from 'redux/actions';
 import LoginIcon from '@mui/icons-material/Login';
 import LogoutIcon from '@mui/icons-material/Logout';
 import ManageAccountsIcon from '@mui/icons-material/ManageAccounts';
 
-export const SideBar = ({ width }) => {
-  const { is_login } = useSelector(state => state.user);
+export const SideBar = () => {
+  // Init.
+  const dispatch = useDispatch();
+
+  const router = useRouter();
+
+  const { is_login, phone } = useSelector(state => state.user);
 
   const [expanded, setExpanded] = useState('');
 
@@ -22,15 +29,37 @@ export const SideBar = ({ width }) => {
     setExpanded(newExpanded ? panel : false);
   };
 
+  // Effects.
+
+  // Functions.
+  const handleLogout = () => {
+    dispatch(userAction.logout.request({}));
+  };
+
+  // Render.
   return (
     <LayoutSideBar>
       <LayoutSideBarHeader>
-        <Button
-          startIcon={<ManageAccountsIcon />}
-          sx={{ paddingLeft: '32.5px', width: '100%' }}
-        >
-          <LayoutTextEllipsis>admin@muaban.net</LayoutTextEllipsis>
-        </Button>
+        {!is_login && (
+          <Tooltip title="Login" placement="bottom">
+            <IconButton
+              color="primary"
+              component="span"
+              onClick={() => router.push('/login')}
+            >
+              <LoginIcon />
+            </IconButton>
+          </Tooltip>
+        )}
+
+        {is_login && (
+          <Button
+            startIcon={<ManageAccountsIcon />}
+            sx={{ paddingLeft: '32.5px', width: '100%' }}
+          >
+            <LayoutTextEllipsis>{phone}</LayoutTextEllipsis>
+          </Button>
+        )}
       </LayoutSideBarHeader>
 
       <Divider />
@@ -50,17 +79,9 @@ export const SideBar = ({ width }) => {
 
       <Divider />
 
-      {!is_login && (
-        <Tooltip title="Login" placement="bottom">
-          <IconButton color="primary" component="span">
-            <LoginIcon />
-          </IconButton>
-        </Tooltip>
-      )}
-
       {is_login && (
         <Tooltip title="Logout" placement="bottom">
-          <IconButton color="warning" component="span">
+          <IconButton color="warning" component="span" onClick={handleLogout}>
             <LogoutIcon />
           </IconButton>
         </Tooltip>

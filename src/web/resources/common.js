@@ -23,6 +23,9 @@ export const resources = {
   },
 
   user: {
+    userPhoneIsRequired: 'Thiếu thông tin số điện thoại',
+    userPhoneIsInvalid: 'Số điện thoại phải đủ 10 số và bắt đầu bằng số 0',
+    userPasswordIsRequired: 'Thiếu thông tin mật khẩu',
     verificationCodeIsInvalid: 'IdCard/Passport không hợp lệ',
     verificationCustomerIdIsInvalid: 'Mã khách hàng không hợp lệ',
     verificationTaxCodeIsInvalid: 'Tax Code không hợp lệ',
