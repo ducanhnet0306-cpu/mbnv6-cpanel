@@ -1,3 +1,4 @@
+import { addIndex } from 'utils';
 const { classifiedAction, singleClassifiedActions } = require('redux/actions');
 
 const initialState = {
@@ -17,7 +18,9 @@ const initialState = {
   message: {
     type: null,
     content: null
-  }
+  },
+  items: [],
+  nDelete: false
 };
 
 function classifiedReducer(state = initialState, action) {
@@ -73,6 +76,7 @@ function classifiedReducer(state = initialState, action) {
           total: res.total
         }
       };
+
     case classifiedAction.getClassifiedNotExpired.FAILURE:
       return {
         ...state,
@@ -82,6 +86,34 @@ function classifiedReducer(state = initialState, action) {
           error: action.error
         }
       };
+
+    case classifiedAction.getClassifieds.REQUEST: {
+      return {
+        ...state,
+        loading: true,
+        message: null
+      };
+    }
+    case classifiedAction.getClassifieds.SUCCESS: {
+      addIndex(res, 0);
+
+      return {
+        ...state,
+        items: res,
+        loading: false,
+        onDelete: false
+      };
+    }
+    case classifiedAction.getClassifieds.FAILURE: {
+      return {
+        ...initialState,
+        open: true,
+        message: {
+          type: 'error',
+          content: action.error.message
+        }
+      };
+    }
 
     case classifiedAction.transfer.REQUEST:
       return {
