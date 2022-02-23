@@ -94,6 +94,9 @@ export const resources = {
   },
 
   classified: {
+    classifiedIdIsInvalid: 'Số điện thoại phải bắt đầu từ 0 và bao gồm 10 số',
+    classifiedIdIsRequired: 'Thiếu thông tin số điện thoại',
+    classifiedDayNumberIsInvalid: 'Số ngày phải lớn hơn hoặc bằng 0',
     /** Tin đăng */
     pageTitle: 'Tin đăng',
     /** Chuyển tin qua tài khoản khác */

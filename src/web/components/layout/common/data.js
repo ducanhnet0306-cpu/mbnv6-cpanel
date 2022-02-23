@@ -42,6 +42,11 @@ const data = [
         link: '/classifieds/undo-classified'
       },
       {
+        name: 'Phục hồi tin quá hạn',
+        link: '/classifieds/restore-classified'
+      },
+
+      {
         name: 'Chuyển tin qua tài khoản khác',
         link: '/classifieds/transfer'
       }
