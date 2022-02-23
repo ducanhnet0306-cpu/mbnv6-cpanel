@@ -38,6 +38,10 @@ const data = [
     menu: 'Tin Đăng',
     subMenu: [
       {
+        name: 'Quản lý tin đăng',
+        link: '/classifieds'
+      },
+      {
         name: 'Phục hồi tin',
         link: '/classifieds/undo-classified'
       },

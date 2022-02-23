@@ -33,7 +33,8 @@ export const classifiedAction = {
         saga.watchGetClassifiedNotExpired,
         saga.watchTransfer,
         saga.watchClassifiedByPhoneNumber,
-        saga.watchRestoreClassified
+        saga.watchRestoreClassified,
+        saga.watchGetClassifieds
       ];
       yield utilAction.watchAll(items);
     },
@@ -61,6 +62,9 @@ export const classifiedAction = {
         classifiedAction.restoreClassified.REQUEST,
         restoreClassified
       );
+    },
+    *watchGetClassifieds() {
+      yield takeEvery(classifiedAction.getClassifieds.REQUEST, getClassifieds);
     }
   }
 };
@@ -82,4 +86,9 @@ const getClassifiedByPhoneNumber = utilAction.bind(
 const restoreClassified = utilAction.bind(
   classifiedAction.restoreClassified,
   classifiedServices.restoreClassified
+);
+
+const getClassifieds = utilAction.bind(
+  classifiedAction.getClassifieds,
+  classifiedServices.getClassifieds
 );
