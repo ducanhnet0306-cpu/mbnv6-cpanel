@@ -44,7 +44,7 @@ export const userAction = {
   CLEAR_CHECK_PHONE: 'USER_CLEAR_CHECK_PHONE',
   clearCheckPhone: () => action(userAction.CLEAR_CHECK_PHONE),
   createUser: { ...createRequestTypes('USER_CREATE_USER') },
-
+  getCpanels: { ...createRequestTypes('USER_GET_CPANELS') },
   // User's phones.
   getUserPhones: { ...createRequestTypes('USER_GET_PHONES') },
   addUserPhone: { ...createRequestTypes('USER_ADD_PHONE') },
@@ -70,6 +70,7 @@ export const userAction = {
       const items = [
         saga.watchFilterUsers,
         saga.watchGetUserTypes,
+        saga.watchGetCpanels,
         saga.watchCheckPhone,
         saga.watchCreateUser,
         saga.watchGetById,
@@ -93,6 +94,10 @@ export const userAction = {
 
     *watchGetUserTypes() {
       yield takeEvery(userAction.getUserTypes.REQUEST, getUserTypes);
+    },
+
+    *watchGetCpanels() {
+      yield takeEvery(userAction.getCpanels.REQUEST, getCpanels);
     },
 
     *watchCheckPhone() {
@@ -162,6 +167,11 @@ const filterUsers = utilAction.bind(
 const getUserTypes = utilAction.bind(
   userAction.getUserTypes,
   userServices.getUserTypes
+);
+
+const getCpanels = utilAction.bind(
+  userAction.getCpanels,
+  userServices.getCpanels
 );
 
 const checkPhone = utilAction.bind(

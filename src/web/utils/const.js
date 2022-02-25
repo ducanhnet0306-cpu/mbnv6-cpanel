@@ -20,3 +20,11 @@ export const constNames = {
   passport: 'Passport',
   tax_code: 'Mã số thuế'
 };
+
+// roles
+export const roles = {
+  administrator: 1,
+  manager: 2,
+  agent: 3,
+  cpanels: 4
+};
