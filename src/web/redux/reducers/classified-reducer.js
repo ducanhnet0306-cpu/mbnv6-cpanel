@@ -2,6 +2,7 @@ import { addIndex } from 'utils';
 const { classifiedAction, singleClassifiedActions } = require('redux/actions');
 
 const initialState = {
+  result: {},
   getClassifiedNotExpired: {
     loading: false,
     total: undefined,
@@ -53,6 +54,39 @@ function classifiedReducer(state = initialState, action) {
         message: {
           type: 'error',
           content: 'Không tìm thấy thông tin!'
+        }
+      };
+    }
+    // Undelete Classifieds.
+    case classifiedAction.undoClassifieds.REQUEST: {
+      return {
+        ...state,
+        loading: true,
+        message: null
+      };
+    }
+
+    case classifiedAction.undoClassifieds.SUCCESS: {
+      return {
+        ...state,
+        result: { ...p },
+        loading: false,
+        open: true,
+        message: {
+          type: 'success',
+          content: res.message
+        }
+      };
+    }
+
+    case classifiedAction.undoClassifieds.FAILURE: {
+      return {
+        ...state,
+        loading: false,
+        open: true,
+        message: {
+          type: 'error',
+          content: action.error.message
         }
       };
     }

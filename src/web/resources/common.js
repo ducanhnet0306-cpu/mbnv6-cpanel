@@ -96,6 +96,8 @@ export const resources = {
   },
 
   classified: {
+    classifiedIsInvalid: 'Mã tin phải là giá trị gồm 8 ký tự số',
+    classifiedIsRequired: 'Thiếu thông tin mã tin',
     classifiedIdIsInvalid: 'Số điện thoại phải bắt đầu từ 0 và bao gồm 10 số',
     classifiedIdIsRequired: 'Thiếu thông tin số điện thoại',
     classifiedDayNumberIsInvalid: 'Số ngày phải lớn hơn hoặc bằng 0',
