@@ -10,3 +10,4 @@ export * from './user-role-action';
 export * from './ward-action';
 export * from './classified-action';
 export * from './invoice-action';
+export * from './wallet-action';

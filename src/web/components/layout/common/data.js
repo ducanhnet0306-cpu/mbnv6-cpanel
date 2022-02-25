@@ -64,7 +64,11 @@ const data = [
       {
         name: 'Nạp tiền mặt',
         link: '/deposits/cash'
-      }
+        },
+        {
+            name: 'Hủy bỏ giao dịch',
+            link: '/transactions/refund'
+        }
     ],
     icon: <AttachMoneyIcon />
   },
