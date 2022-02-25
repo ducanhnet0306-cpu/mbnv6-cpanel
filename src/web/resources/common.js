@@ -3,7 +3,9 @@ export const resources = {
 
   common: {
     /** Số điện thoại phải đủ 10 số và bắt đầu bằng số 0 */
-    phoneIsInvalidLength: 'Số điện thoại phải đủ 10 số và bắt đầu bằng số 0'
+    phoneIsInvalidLength: 'Số điện thoại phải đủ 10 số và bắt đầu bằng số 0',
+    /** Thiếu thông tin số điện thoại */
+    phoneIsRequired: 'Thiếu thông tin số điện thoại'
   },
 
   auth: {
@@ -101,5 +103,15 @@ export const resources = {
     pageTitle: 'Tin đăng',
     /** Chuyển tin qua tài khoản khác */
     transferTitle: 'Chuyển tin qua tài khoản khác'
+  },
+  deposit: {
+    /** Ví MBN */
+    pageTitle: 'Ví MBN',
+    /** Nạp tiền mặt */
+    cashDepositPageTitle: 'Nạp tiền mặt',
+    /** Thiếu thông tin Số tiền */
+    amountIsRequired: 'Thiếu thông tin Số tiền',
+    /** Số tiền phải lớn hơn ${min} */
+    amountMustBeMoreThanZero: min => `Số tiền phải lớn hơn ${min}`
   }
 };

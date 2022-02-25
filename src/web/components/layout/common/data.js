@@ -7,6 +7,7 @@ import RedeemIcon from '@mui/icons-material/Redeem';
 import ScreenSearchDesktopIcon from '@mui/icons-material/ScreenSearchDesktop';
 import DynamicFeedIcon from '@mui/icons-material/DynamicFeed';
 import ManageAccountsIcon from '@mui/icons-material/ManageAccounts';
+import AttachMoneyIcon from '@mui/icons-material/AttachMoney';
 
 const avatar = [
   {
@@ -56,6 +57,16 @@ const data = [
       }
     ],
     icon: <DynamicFeedIcon />
+  },
+  {
+    menu: 'Ví MBN',
+    subMenu: [
+      {
+        name: 'Nạp tiền mặt',
+        link: '/deposits/cash'
+      }
+    ],
+    icon: <AttachMoneyIcon />
   },
   {
     menu: 'CMS',
