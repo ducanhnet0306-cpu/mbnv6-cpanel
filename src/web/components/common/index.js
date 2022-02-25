@@ -7,6 +7,8 @@ export * from './data-table';
 export * from './dropdown';
 export * from './input';
 export * from './loading';
+export * from './number-input';
+export * from './phone-input';
 export * from './snackbar';
 export * from './title';
 export * from './verify-otp';

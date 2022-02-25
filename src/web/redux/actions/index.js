@@ -1,6 +1,7 @@
 export * from './util-action';
 export * from './city-action';
 export * from './common-action';
+export * from './deposit-action';
 export * from './function-action';
 export * from './otp-action';
 export * from './role-action';

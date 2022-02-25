@@ -1,0 +1,214 @@
+import { Box, Button, Stack, TextField } from '@mui/material';
+import { Controller, useForm } from 'react-hook-form';
+import { useDispatch, useSelector } from 'react-redux';
+import { resources } from 'resources';
+import { formatCurrency, phonePattern } from 'utils';
+import * as yup from 'yup';
+import { yupResolver } from '@hookform/resolvers/yup';
+import { NumberInput, PhoneInput } from 'components/common';
+import Head from 'next/head';
+import { depositAction, userAction } from 'redux/actions';
+import { useEffect } from 'react';
+import { toast } from 'react-toastify';
+import { Tran } from 'components/trans';
+
+const defaultSize = 'small';
+const defaultSpacing = 3;
+const defaultSx = { width: 300 };
+
+const minDepositAmount = process.env.MIN_DEPOSIT_AMOUNT;
+
+const schema = yup
+  .object({
+    phone: yup
+      .string()
+      .required(resources.common.phoneIsRequired)
+      .matches(phonePattern, resources.common.phoneIsInvalidLength),
+    amount: yup
+      .number()
+      .typeError(resources.deposit.amountIsRequired)
+      .min(minDepositAmount, ({ min }) =>
+        resources.deposit.amountMustBeMoreThanZero(formatCurrency(min))
+      )
+  })
+  .required();
+
+const defaultValues = {
+  phone: '',
+  amount: minDepositAmount,
+  description: ''
+};
+
+const CashDeposit = () => {
+  const dispatch = useDispatch();
+
+  const cashDeposit = useSelector(state => state.deposit);
+  const { user, message: getUserMessage } = useSelector(
+    state => state.user.getByPhone
+  );
+  const { requestDeposit } = useSelector(state => state.user);
+
+  const {
+    control,
+    reset,
+    handleSubmit,
+    getValues,
+    setError,
+    clearErrors,
+    formState: { errors }
+  } = useForm({
+    defaultValues,
+    resolver: yupResolver(schema),
+    mode: 'onBlur'
+  });
+
+  useEffect(() => {
+    if (!user && getUserMessage.content) {
+      setError('phone', { type: 'value', message: getUserMessage.content });
+    } else {
+      clearErrors('phone');
+    }
+  }, [user, getUserMessage]);
+
+  useEffect(() => {
+    if (requestDeposit.response) {
+      const {
+        site_id,
+        agent_id: agent_user_id,
+        bonus
+      } = requestDeposit.response;
+      // user_id là người được nạp tiền, k phải người thực hiện giao dịch.
+      const { id: user_id } = user;
+      const { phone, amount, description } = getValues();
+      const cashDepositParam = {
+        site_id,
+        user_id,
+        phone,
+        agent_user_id,
+        amount,
+        bonus,
+        description
+      };
+      dispatch(depositAction.cashDeposit.request(cashDepositParam));
+    } else if (requestDeposit.message.content) {
+      toast(requestDeposit.message.content, {
+        type: requestDeposit.type,
+        onClose: () => dispatch(userAction.clearRequestDepositMessage())
+      });
+    }
+  }, [requestDeposit]);
+
+  useEffect(() => {
+    if (cashDeposit.message.content) {
+      toast(cashDeposit.message.content, {
+        type: cashDeposit.message.type,
+        onClose: () => dispatch(depositAction.clearMessage())
+      });
+    }
+  }, [cashDeposit]);
+
+  const onSubmit = data => {
+    dispatch(userAction.requestDeposit.request({ amount: data.amount }));
+  };
+
+  const onPhoneBlur = () => {
+    const phone = getValues('phone');
+    if ((!user || user.phone !== phone) && phonePattern.test(phone)) {
+      dispatch(userAction.getByPhone.request({ phone }));
+    }
+  };
+
+  // Reset reducer liên quan và form.
+  const resetCashDeposit = () => {
+    dispatch(userAction.clearGetByPhone());
+    dispatch(userAction.clearRequestDeposit());
+    dispatch(depositAction.clearDeposit());
+    reset({ ...defaultValues });
+  };
+
+  const isSubmitDisabled = () =>
+    cashDeposit.loading || Object.keys(errors).length > 0;
+
+  return (
+    <>
+      <Head>
+        <title>{`${resources.deposit.pageTitle} | ${resources.deposit.cashDepositPageTitle}`}</title>
+      </Head>
+
+      <Box m={4}>
+        {cashDeposit.tran ? (
+          <>
+            <h2>Kết quả giao dịch nạp tiền mặt</h2>
+            <Tran {...cashDeposit.tran} />
+            <Button variant="outlined" onClick={resetCashDeposit}>
+              Thực hiện lại giao dịch
+            </Button>
+          </>
+        ) : (
+          <form onSubmit={handleSubmit(onSubmit)}>
+            <Stack spacing={defaultSpacing}>
+              <Controller
+                name="phone"
+                control={control}
+                render={({ field }) => (
+                  <PhoneInput
+                    {...field}
+                    sx={defaultSx}
+                    label="Số điện thoại"
+                    size={defaultSize}
+                    error={!!errors.phone}
+                    helperText={
+                      errors.phone ? errors.phone.message : user?.name
+                    }
+                    onBlur={onPhoneBlur}
+                  />
+                )}
+              />
+
+              <Controller
+                name="amount"
+                control={control}
+                render={({ field }) => (
+                  <NumberInput
+                    {...field}
+                    isCurrency={true}
+                    sx={defaultSx}
+                    label="Số tiền"
+                    size={defaultSize}
+                    error={!!errors.amount}
+                    helperText={errors.amount?.message}
+                  />
+                )}
+              />
+
+              <Controller
+                name="description"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    sx={defaultSx}
+                    label="Diễn giải"
+                    size={defaultSize}
+                  />
+                )}
+              />
+            </Stack>
+
+            <Stack direction="row" sx={{ marginTop: 3 }}>
+              <Button
+                type="submit"
+                variant="outlined"
+                disabled={isSubmitDisabled()}
+              >
+                Thực hiện
+              </Button>
+            </Stack>
+          </form>
+        )}
+      </Box>
+    </>
+  );
+};
+
+export default CashDeposit;
