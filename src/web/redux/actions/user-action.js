@@ -35,6 +35,9 @@ export const userAction = {
   getById: { ...createRequestTypes('USER_GET_BY_ID') },
   updateInfo: { ...createRequestTypes('USER_UPDATE_INFO') },
   compactCpanels: { ...createRequestTypes('USER_COMPACT_CPANELS') },
+  CLEAR_GET_BY_PHONE: 'USER_CLEAR_GET_BY_PHONE',
+  clearGetByPhone: () => action(userAction.CLEAR_GET_BY_PHONE),
+  getByPhone: { ...createRequestTypes('USER_GET_BY_PHONE') },
 
   // User management.
   filterUsers: { ...createRequestTypes('USER_FILTER_USERS') },
@@ -63,6 +66,12 @@ export const userAction = {
   deleteVerificationById: {
     ...createRequestTypes('USER_VERIFICATION_DELETE_BY_ID')
   },
+  requestDeposit: { ...createRequestTypes('USER_REQUEST_DEPOSIT') },
+  CLEAR_REQUEST_DEPOSIT: 'USER_CLEAR_REQUEST_DEPOSIT',
+  clearRequestDeposit: () => action(userAction.CLEAR_REQUEST_DEPOSIT),
+  CLEAR_REQUEST_DEPOSIT_MESSAGE: 'USER_CLEAR_REQUEST_DEPOSIT_MESSAGE',
+  clearRequestDepositMessage: () =>
+    action(userAction.CLEAR_REQUEST_DEPOSIT_MESSAGE),
 
   saga: {
     *watchAll() {
@@ -83,7 +92,9 @@ export const userAction = {
         saga.watchLookupCustomer,
         saga.watchGetVerificationById,
         saga.watchEditVerificationById,
-        saga.watchDeleteVerificationById
+        saga.watchDeleteVerificationById,
+        saga.watchRequestDeposit,
+        saga.watchGetByPhone
       ];
       yield utilAction.watchAll(items);
     },
@@ -155,6 +166,14 @@ export const userAction = {
         userAction.deleteVerificationById.REQUEST,
         deleteVerificationById
       );
+    },
+
+    *watchRequestDeposit() {
+      yield takeEvery(userAction.requestDeposit.REQUEST, requestDeposit);
+    },
+
+    *watchGetByPhone() {
+      yield takeEvery(userAction.getByPhone.REQUEST, getByPhone);
     }
   }
 };
@@ -229,4 +248,14 @@ const editVerificationById = utilAction.bind(
 const deleteVerificationById = utilAction.bind(
   userAction.deleteVerificationById,
   userServices.deleteVerificationById
+);
+
+const requestDeposit = utilAction.bind(
+  userAction.requestDeposit,
+  userServices.requestDeposit
+);
+
+const getByPhone = utilAction.bind(
+  userAction.getByPhone,
+  userServices.getByPhone
 );

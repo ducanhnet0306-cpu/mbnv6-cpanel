@@ -18,6 +18,8 @@ export const userServices = {
   login: p => usePublicApi().post('users/login', p),
   logout: () => usePrivateApi().post('users/logout'),
   self: () => usePrivateApi().get('users/self', null, 'GET'),
+  requestDeposit: p => usePrivateApi().post('users/deposit', p),
+  getByPhone: p => usePrivateApi().get(`users/by-phone?phone=${p.phone}`),
 
   // User-Message.
   deleteMessage: p =>

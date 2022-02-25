@@ -1,5 +1,7 @@
 import { combineReducers } from 'redux';
 import cityReducer from './city-reducer';
+import classifiedReducer from './classified-reducer';
+import depositReducer from './deposit-reducer';
 import functionReducer from './function-reducer';
 import inboxesReducer from './inbox-reducer';
 import otpReducer from './otp-reducer';
@@ -9,8 +11,11 @@ import userRoleReducer from './user-role-reducer';
 import wardReducer from './ward-reducer';
 import classifiedReducer from './classified-reducer';
 import invoiceReducer from './invoice-reducer';
+
 const rootReducer = combineReducers({
   city: cityReducer,
+  classified: classifiedReducer,
+  deposit: depositReducer,
   func: functionReducer,
   inbox: inboxesReducer,
   otp: otpReducer,

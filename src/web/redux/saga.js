@@ -14,6 +14,7 @@ import {
   classifiedAction,
   invoiceAction
 } from './actions';
+import { depositAction } from './actions/deposit-action';
 
 es6promise.polyfill();
 
@@ -90,6 +91,7 @@ function* rootSaga() {
   yield all([
     call(watchLoginFlow),
     call(cityAction.saga.watchAll),
+    call(depositAction.saga.watchAll),
     call(functionAction.saga.watchAll),
     call(otpAction.saga.watchAll),
     call(roleAction.saga.watchAll),

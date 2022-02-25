@@ -61,7 +61,16 @@ const initialState = {
   getUserPhones: { loading: false, phones: [], message: { ...DEFAULT_MSG } },
   setDefaultPhone: { loading: false, message: { ...DEFAULT_MSG } },
   deleteUserPhone: { loading: false, message: { ...DEFAULT_MSG } },
-  addUserPhone: { loading: false, message: { ...DEFAULT_MSG } }
+  addUserPhone: { loading: false, message: { ...DEFAULT_MSG } },
+
+  requestDeposit: {
+    response: undefined,
+    message: { ...DEFAULT_MSG }
+  },
+  getByPhone: {
+    user: undefined,
+    message: { ...DEFAULT_MSG }
+  }
 };
 const user = userAction;
 
@@ -617,6 +626,88 @@ function userReducer(state = initialState, action) {
         addUserPhone: {
           loading: false,
           message: { type: MSG_TYPES.ERROR, content: action.error.message }
+        }
+      };
+
+    // Clear request deposit message.
+    case user.CLEAR_REQUEST_DEPOSIT_MESSAGE:
+      return {
+        ...state,
+        requestDeposit: {
+          ...state.requestDeposit,
+          message: { ...DEFAULT_MSG }
+        }
+      };
+
+    // Clear request deposit.
+    case user.CLEAR_REQUEST_DEPOSIT:
+      return {
+        ...state,
+        requestDeposit: { ...state.requestDeposit, response: undefined }
+      };
+
+    // Request deposit.
+    case user.requestDeposit.REQUEST:
+      return {
+        ...state,
+        requestDeposit: {
+          response: undefined,
+          message: { ...DEFAULT_MSG }
+        }
+      };
+    case user.requestDeposit.SUCCESS:
+      return {
+        ...state,
+        requestDeposit: {
+          ...state.requestDeposit,
+          response: resp
+        }
+      };
+    case user.requestDeposit.FAILURE:
+      return {
+        ...state,
+        requestDeposit: {
+          ...state.requestDeposit,
+          message: { type: MSG_TYPES.ERROR, content: error.message }
+        }
+      };
+
+    // Clear get by phone.
+    case user.CLEAR_GET_BY_PHONE:
+      return {
+        ...state,
+        getByPhone: {
+          ...state.getByPhone,
+          user: undefined
+        }
+      };
+
+    // Get info by phone.
+    case user.getByPhone.REQUEST:
+      return {
+        ...state,
+        getByPhone: {
+          user: undefined,
+          message: { ...DEFAULT_MSG }
+        }
+      };
+    case user.getByPhone.SUCCESS:
+      return {
+        ...state,
+        getByPhone: {
+          ...state.getByPhone,
+          user: resp
+        }
+      };
+    case user.getByPhone.FAILURE:
+      return {
+        ...state,
+        getByPhone: {
+          ...state.getByPhone,
+          message: {
+            type: MSG_TYPES.ERROR,
+            content: error.message
+          }
         }
       };
 
