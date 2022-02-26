@@ -23,7 +23,6 @@ const rootReducer = combineReducers({
   user: userReducer,
   userRole: userRoleReducer,
   ward: wardReducer,
-  classified: classifiedReducer,
   invoice: invoiceReducer
 });
 
