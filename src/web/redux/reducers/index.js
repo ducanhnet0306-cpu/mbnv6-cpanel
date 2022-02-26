@@ -9,7 +9,6 @@ import roleReducer from './role-reducer';
 import userReducer from './user-reducer';
 import userRoleReducer from './user-role-reducer';
 import wardReducer from './ward-reducer';
-import classifiedReducer from './classified-reducer';
 import invoiceReducer from './invoice-reducer';
 
 const rootReducer = combineReducers({
