@@ -30,11 +30,11 @@ export const TRAN_TYPES = {
   /* Chuyển tiền */
   TRANSFER: 4,
   /* Hủy nạp tiền */
-  DEPOSITREFUND: 51,
-  /* Thanh thanh toán */
-  PAYMENTREFUND: 53,
-  /* Chuyển chuyển tiền */
-  TRANSFERREFUND: 54
+  DEPOSIT_REFUND: 51,
+  /* Hủy thanh toán */
+  PAYMENT_REFUND: 53,
+  /* Hủy chuyển tiền */
+  TRANSFER_REFUND: 54
 };
 
 // roles
