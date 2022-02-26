@@ -7,3 +7,4 @@ export * from './role-services';
 export * from './user-services';
 export * from './ward-services';
 export * from './wallet-services';
+export * from './trans-services';

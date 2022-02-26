@@ -11,6 +11,7 @@ import userRoleReducer from './user-role-reducer';
 import wardReducer from './ward-reducer';
 import invoiceReducer from './invoice-reducer';
 import walletReducer from './wallet-reducer';
+import transReducer from './trans-reducer';
 
 const rootReducer = combineReducers({
   city: cityReducer,
@@ -24,7 +25,8 @@ const rootReducer = combineReducers({
   userRole: userRoleReducer,
   ward: wardReducer,
   invoice: invoiceReducer,
-  wallet: walletReducer
+  wallet: walletReducer,
+  trans: transReducer,
 });
 
 export default rootReducer;
