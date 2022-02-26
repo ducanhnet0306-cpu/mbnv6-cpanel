@@ -1,26 +1,25 @@
-import { createRequestTypes, utilAction } from '.';
+import { createRequestTypes, utilAction, action } from '.';
 import { walletServices } from 'services';
 import { takeEvery } from 'redux-saga/effects';
 
 export const walletAction = {
-  getTrantypes: { ...createRequestTypes('GET_TRAN_TYPES') },
   refund: { ...createRequestTypes('POST_TRANS_REFUND') },
   getTrantypesValid: { ...createRequestTypes('GET_TRAN_TYPES_VALID') },
+  CLEAR_REQUEST_TRAN_TYPE_VALID_MESSAGE:
+    'TRAN_CLEAR_REQUEST_TRAN_TYPE_VALID_MESSAGE',
+  clearRequestTrantypesValidMessage: () =>
+    action(walletAction.CLEAR_REQUEST_TRAN_TYPE_VALID_MESSAGE),
+  CLEAR_REQUEST_TRAN_REFUND_MESSAGE: 'TRAN_CLEAR_REQUEST_TRAN_REFUND_MESSAGE',
+  clearRequestRefundMessage: () =>
+    action(walletAction.CLEAR_REQUEST_TRAN_REFUND_MESSAGE),
 
   // Saga Watchers.
   saga: {
     *watchAll() {
       const saga = walletAction.saga;
-      const items = [
-        saga.watchGetTrantypes,
-        saga.watchRefund,
-        saga.watchGetTrantypesValid
-      ];
+      const items = [saga.watchRefund, saga.watchGetTrantypesValid];
 
       yield utilAction.watchAll(items);
-    },
-    *watchGetTrantypes() {
-      yield takeEvery(walletAction.getTrantypes.REQUEST, getTrantypes);
     },
 
     *watchRefund() {
@@ -35,11 +34,6 @@ export const walletAction = {
     }
   }
 };
-
-const getTrantypes = utilAction.bind(
-  walletAction.getTrantypes,
-  walletServices.getTrantypes
-);
 
 const refund = utilAction.bind(walletAction.refund, walletServices.refund);
 

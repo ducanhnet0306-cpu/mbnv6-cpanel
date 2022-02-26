@@ -17,7 +17,7 @@ import { useRouter } from 'next/router';
 import { resources } from 'resources';
 import { Controller, useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { onlyNumeric, normalWithSpaceAndDot } from 'utils';
+import { onlyNumeric, normalWithSpaceAndDot, TRAN_TYPES } from 'utils';
 import { toast } from 'react-toastify';
 import { FormHelperText } from '@mui/material';
 
@@ -44,13 +44,15 @@ const RefundTransaction = () => {
   const [tranTypeId, setTranTypeId] = useState(0);
   const [tranTypeIdError, settranTypeIdError] = useState('');
 
-  const { getTrantypes, refund, getTrantypesValid } = useSelector(
-    state => state.wallet
-  );
+  const { refund, getTrantypesValid } = useSelector(state => state.wallet);
 
-  let items = getTrantypes.response || [];
+  const tranTypes = [
+    { label: 'Nạp tiền', value: TRAN_TYPES.DEPOSIT },
+    { label: 'Thanh toán', value: TRAN_TYPES.PAYMENT },
+    { label: 'Chuyển tiền', value: TRAN_TYPES.TRANSFER }
+  ];
 
-  const [isStatus, setIsStatus] = useState(false);
+  const [isTranValid, setIsTranValid] = useState(false);
 
   const {
     control,
@@ -94,21 +96,21 @@ const RefundTransaction = () => {
     if (getTrantypesValid.message) {
       toast(getTrantypesValid.message.content, {
         type: getTrantypesValid.message.type,
-        onClose: () => (getTrantypesValid.message.content = null)
+        onClose: () =>
+          dispatch(walletAction.clearRequestTrantypesValidMessage())
       });
       if (getTrantypesValid.message.type == 'error') {
-        setIsStatus(false);
+        setIsTranValid(false);
       }
       if (getTrantypesValid.message.type == 'success') {
-        setIsStatus(true);
+        setIsTranValid(true);
       }
     }
   }, [getTrantypesValid.message]);
 
   useEffect(() => {
-    dispatch(walletAction.getTrantypes.request());
     if (!isDirty) {
-      setIsStatus(false);
+      setIsTranValid(false);
     }
   }, []);
 
@@ -136,7 +138,7 @@ const RefundTransaction = () => {
     if (refund.message) {
       toast(refund.message.content, {
         type: refund.message.type,
-        onClose: () => (refund.message.content = null)
+        onClose: () => dispatch(walletAction.clearRequestRefundMessage())
       });
     }
   }, [refund.message]);
@@ -178,7 +180,7 @@ const RefundTransaction = () => {
         </Stack>
         <br />
 
-        {isStatus && (
+        {isTranValid && (
           <form onSubmit={handleSubmit(onSubmit)}>
             <Stack spacing={2}>
               <Controller
@@ -199,14 +201,14 @@ const RefundTransaction = () => {
                       onBlur={onBlur}
                       error={!!errors.request_id}
                     >
-                      {items.map(item => (
-                        <MenuItem key={item.id} value={item.id}>
-                          {item.name}
+                      {tranTypes.map(item => (
+                        <MenuItem key={item.value} value={item.value}>
+                          {item.label}
                         </MenuItem>
                       ))}
                     </Select>
                     <FormHelperText error>
-                      {errors.request_id ? errors.request_id?.message : ''}
+                      {errors.request_id?.message}
                     </FormHelperText>
                   </FormControl>
                 )}
@@ -225,7 +227,7 @@ const RefundTransaction = () => {
                     onBlur={onBlur}
                     onChange={onChange}
                     error={!!errors.trans_id}
-                    helperText={errors.trans_id ? errors.trans_id?.message : ''}
+                    helperText={errors.trans_id?.message}
                     inputRef={ref}
                   />
                 )}
@@ -242,9 +244,7 @@ const RefundTransaction = () => {
                     onBlur={onBlur}
                     onChange={onChange}
                     error={!!errors.description}
-                    helperText={
-                      errors.description ? errors.description?.message : ''
-                    }
+                    helperText={errors.description?.message}
                     inputRef={ref}
                   />
                 )}

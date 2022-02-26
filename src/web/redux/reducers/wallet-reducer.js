@@ -1,10 +1,6 @@
 import { walletAction } from 'redux/actions';
 
 const initialState = {
-  getTrantypes: {
-    loading: false,
-    response: undefined
-  },
   refund: {
     loading: false,
     response: undefined,
@@ -22,32 +18,6 @@ function walletReducer(state = initialState, action) {
   let p = action.p || {};
 
   switch (action.type) {
-    case walletAction.getTrantypes.REQUEST:
-      return {
-        ...state,
-        getTrantypes: {
-          loading: true,
-          response: undefined
-        }
-      };
-    case walletAction.getTrantypes.SUCCESS:
-      return {
-        ...state,
-        getTrantypes: {
-          ...state.getTrantypes,
-          loading: false,
-          response: res.filter(item => item.id < 10)
-        }
-      };
-    case walletAction.getTrantypes.FAILURE:
-      return {
-        ...state,
-        getTrantypes: {
-          ...state.getTrantypes,
-          loading: false
-        }
-      };
-
     case walletAction.refund.REQUEST:
       return {
         ...state,
@@ -103,6 +73,26 @@ function walletReducer(state = initialState, action) {
           ...state.getTrantypesValid,
           loading: false,
           message: { type: 'error', content: action.error.message }
+        }
+      };
+
+    // Clear request trantypesvalid message.
+    case walletAction.CLEAR_REQUEST_TRAN_TYPE_VALID_MESSAGE:
+      return {
+        ...state,
+        getTrantypesValid: {
+          response: undefined,
+          message: { type: null, content: null }
+        }
+      };
+
+    // Clear request tranrefund message.
+    case walletAction.CLEAR_REQUEST_TRAN_REFUND_MESSAGE:
+      return {
+        ...state,
+        refund: {
+          response: undefined,
+          message: { type: null, content: null }
         }
       };
 

@@ -5,7 +5,6 @@ const usePrivateApi = () => useApi(WALLET_API_URL, true);
 const usePublicApi = () => useApi(WALLET_API_URL, false);
 
 export const walletServices = {
-  getTrantypes: () => usePublicApi().get(`trans/tran-types`),
   refund: p => usePrivateApi().post(`trans/refund`, p),
   getTrantypesValid: p =>
     usePublicApi().get(
