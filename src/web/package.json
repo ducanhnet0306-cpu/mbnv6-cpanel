@@ -50,7 +50,8 @@
     "sass": "^1.43.2",
     "styled-components": "^5.3.3",
     "styled-jsx": "^4.0.1",
-    "yup": "^0.32.11"
+    "yup": "^0.32.11",
+    "uuid": "3.4.0"
   },
   "devDependencies": {
     "babel-plugin-styled-components": "^1.13.2",

@@ -36,6 +36,11 @@ const initialState = {
     error: undefined
   },
 
+  cpanel: {
+    cpanels: [],
+    total: 0
+  },
+
   lookupCustomer: {
     items: [],
 
@@ -226,6 +231,32 @@ function userReducer(state = initialState, action) {
           users: [],
           loading: false,
           error: action.error
+        }
+      };
+
+    // Cpanels
+    case user.getCpanels.REQUEST:
+      return {
+        ...state
+      };
+
+    case user.getCpanels.SUCCESS:
+      return {
+        ...state,
+        cpanel: {
+          ...state.cpanel,
+          cpanels: resp.cpanels,
+          total: resp.total
+        }
+      };
+
+    case user.getCpanels.FAILURE:
+      return {
+        ...state,
+        cpanel: {
+          ...state.cpanel,
+          cpanels: [],
+          total: 0
         }
       };
 

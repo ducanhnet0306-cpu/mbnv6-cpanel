@@ -11,7 +11,8 @@ import {
   userAction,
   userRoleAction,
   wardAction,
-  classifiedAction
+  classifiedAction,
+  invoiceAction
 } from './actions';
 import { depositAction } from './actions/deposit-action';
 
@@ -97,7 +98,8 @@ function* rootSaga() {
     call(userAction.saga.watchAll),
     call(userRoleAction.saga.watchAll),
     call(wardAction.saga.watchAll),
-    call(classifiedAction.saga.watchAll)
+    call(classifiedAction.saga.watchAll),
+    call(invoiceAction.saga.watchAll)
   ]);
 }
 

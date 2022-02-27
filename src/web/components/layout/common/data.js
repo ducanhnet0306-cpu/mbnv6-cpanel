@@ -106,6 +106,10 @@ const data = [
       {
         name: 'Location',
         link: '/cities'
+      },
+      {
+        name: 'Hóa đơn',
+        link: '/invoices'
       }
     ],
     icon: <ReceiptIcon />

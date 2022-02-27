@@ -7,6 +7,8 @@ const usePrivateApi = () => useApi(IDENTITY_API_URL, true);
 
 export const userServices = {
   // User.
+  getCpanels: params =>
+    usePrivateApi().get(`users/cpanels?${stringify(params)}`),
   checkPhone: p => usePrivateApi().post('users/check-phone', p),
   compactCpanels: () => usePrivateApi().get(`users/compact-cpanels`),
   createUser: p => usePrivateApi().post('users/create', p),
