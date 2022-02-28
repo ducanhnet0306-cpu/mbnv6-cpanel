@@ -9,5 +9,5 @@ const usePrivateListingApi = () => useApi(LISTING_API_URL, true);
 
 export const transServices = {
   getUserByPhone: p => usePrivateApi().get(`users/by-phone?${stringify(p)}`),
-  transfer: p => usePrivateListingApi().post('cpanels/trans/transfer', p)
+  transfer: p => usePrivateListingApi().post('cpanel/trans/transfer', p)
 };
