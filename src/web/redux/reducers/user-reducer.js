@@ -723,8 +723,7 @@ function userReducer(state = initialState, action) {
         ...state,
         resetPassword: {
           loading: true,
-          response: undefined,
-          error: undefined
+          response: undefined
         }
       };
 
