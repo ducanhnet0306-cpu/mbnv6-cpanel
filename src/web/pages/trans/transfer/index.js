@@ -12,13 +12,15 @@ import { useCallback, useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { transAction } from 'redux/actions';
-import { constSiteID, constSourceID } from 'utils';
+import { PAY_SOURCES } from 'utils';
 import { v4 } from 'uuid';
 
 const columnSchema = [
   { field: 'type', headerName: 'Tên', width: 200 },
   { field: 'value', headerName: 'Giá trị', width: 300 }
 ];
+
+const site_id = process.env.SITE_ID || 1;
 
 function TransTransfer() {
   // state
@@ -53,8 +55,8 @@ function TransTransfer() {
     const builderParams = {
       ...input,
       request_id: v4(),
-      site_id: constSiteID.MuaBan,
-      source_id: constSourceID.Staff,
+      site_id,
+      source_id: PAY_SOURCES.STAFF,
       created_by: 0,
       from_user_id: fromUser.id,
       from_phone: fromUser.phone,
