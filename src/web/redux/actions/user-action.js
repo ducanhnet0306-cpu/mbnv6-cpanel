@@ -5,6 +5,10 @@ import { userServices } from 'services';
 export const userAction = {
   CLEAN_MESSAGE: 'USER_CLEAN_MESSAGE',
   cleanMessage: () => action(userAction.CLEAN_MESSAGE, {}),
+  CLEAN_REQUEST_RESET_PASSWORD_MESSAGE:
+    'USER_CLEAN_REQUEST_RESET_PASSWORD_MESSAGE',
+  cleanRequestResetPasswordMessage: () =>
+    action(userAction.CLEAN_REQUEST_RESET_PASSWORD_MESSAGE),
 
   CLOSE_DETAIL: 'USER_CLOSE_DETAIL',
   closeDetail: () => action(userAction.CLOSE_DETAIL, {}),

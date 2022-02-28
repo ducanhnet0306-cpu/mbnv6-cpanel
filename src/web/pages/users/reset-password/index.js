@@ -1,10 +1,8 @@
-import * as yup from 'yup';
 import { useState, useEffect, useRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { userAction } from 'redux/actions';
 import { toast } from 'react-toastify';
 import { resources } from 'resources';
-import { Controller, useForm } from 'react-hook-form';
 import Visibility from '@mui/icons-material/Visibility';
 import VisibilityOff from '@mui/icons-material/VisibilityOff';
 import {
@@ -16,54 +14,32 @@ import {
   TextField,
   Divider
 } from '@mui/material';
-import { yupResolver } from '@hookform/resolvers/yup';
 import { MainContent } from 'components/layout/common';
 import { parse } from 'query-string';
-import React, { Component } from 'react';
+import React from 'react';
 
 const defaultSx = { width: 400 };
 
-const passwordSchema = yup
-  .object()
-  .shape({
-    password: yup
-      .string()
-      .required(resources.user.passwordIsRequired)
-      .min(6, resources.user.passwordIsInvalid)
-  })
-  .required();
-
 const ResetPassword = () => {
   const dispatch = useDispatch();
+
   const [showPassword, setShowPassword] = useState(false);
   const [password, setPassword] = useState('');
+  const [passWordError, setPasswordError] = useState('');
   const [id, setId] = useState(0);
 
   const { resetPassword } = useSelector(state => state.user);
 
-  console.log('id', id);
   const ref = useRef();
 
-  const {
-    control,
-    handleSubmit,
-    reset,
-    formState: { errors, isSubmitting, isDirty }
-  } = useForm({
-    resolver: yupResolver(passwordSchema),
-    mode: 'onBlur',
-    defaultValues: {
-      password: password
-    }
-  });
-
   useEffect(() => {
-    if (resetPassword.error) {
-      toast(resetPassword.error.message, { type: 'error' });
-    } else if (resetPassword.response) {
-      toast(resetPassword.response.message);
+    if (resetPassword.message) {
+      toast(resetPassword.message.content, {
+        type: resetPassword.message.type,
+        onClose: () => dispatch(userAction.cleanRequestResetPasswordMessage())
+      });
     }
-  }, [resetPassword.error, resetPassword.response]);
+  }, [resetPassword.message]);
 
   useEffect(() => {
     if (location.hash) {
@@ -72,30 +48,17 @@ const ResetPassword = () => {
     }
   }, []);
 
+  // Random passowrd.
   const getRandomString = () => {
-    var u = '',
+    var result = '',
       i = 0;
     while (i++ < 36) {
       var c = 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'[i - 1],
         r = (Math.random() * 16) | 0,
         v = c == 'x' ? r : (r & 0x3) | 0x8;
-      u += c == '-' || c == '4' ? c : v.toString(16);
+      result += c == '-' || c == '4' ? c : v.toString(16);
     }
-    return u;
-  };
-
-  const onSubmit = (data, e) => {
-    e.preventDefault();
-
-    dispatch(userAction.resetPassword.request({ id: id.id, ...data }));
-    reset(
-      { ...null },
-      {
-        keepDirty: false,
-        keepDefaultValues: true,
-        keepValues: false
-      }
-    );
+    return result;
   };
 
   const handleClick = () => {
@@ -103,57 +66,57 @@ const ResetPassword = () => {
     setPassword(newPassword);
   };
 
+  const checkHandleClick = () => {
+    if (password.length < 6 || password.length > 50) {
+      setPasswordError(resources.user.passwordIsInvalid);
+    } else {
+      dispatch(
+        userAction.resetPassword.request({ id: id.id, password: password })
+      );
+      setPasswordError('');
+    }
+  };
+
   return (
     <MainContent>
       <h1>Quản lý tài khoản - Mật khẩu</h1>
       <Container maxWidth="xs">
         <br />
-        <form onSubmit={handleSubmit(onSubmit)}>
-          <Stack spacing={2} divider={<Divider flexItem />}>
-            <Controller
-              name="password"
-              control={control}
-              render={({ field: { onChange, onBlur, value, name, ref } }) => (
-                <TextField
-                  type={showPassword ? 'text' : 'password'}
-                  id={name}
-                  sx={defaultSx}
-                  label="Mật khẩu mới"
-                  value={password}
-                  onChange={e => setPassword(e.target.value)}
-                  inputRef={ref}
-                  onBlur={onBlur}
-                  inputProps={{ maxLength: 50 }}
-                  error={!!errors.password}
-                  helperText={errors.password ? errors.password?.message : ''}
-                  size="small"
-                  InputProps={{
-                    endAdornment: (
-                      <InputAdornment position="end">
-                        <IconButton
-                          onClick={() => setShowPassword(!showPassword)}
-                          edge="end"
-                        >
-                          {showPassword ? <VisibilityOff /> : <Visibility />}
-                        </IconButton>
-                      </InputAdornment>
-                    )
-                  }}
-                />
-              )}
-            />
-
-            <Button
-              type="submit"
-              sx={{ height: '3rem' }}
-              variant="contained"
-              color="primary"
-              disabled={!isDirty || isSubmitting}
-            >
-              Tạo mật khẩu mới
-            </Button>
-          </Stack>
-        </form>
+        <Stack spacing={2} divider={<Divider flexItem />}>
+          <TextField
+            type={showPassword ? 'text' : 'password'}
+            sx={defaultSx}
+            label="Mật khẩu mới"
+            value={password}
+            onChange={e => setPassword(e.target.value)}
+            inputProps={{ maxLength: 50 }}
+            error={passWordError.length > 0}
+            helperText={passWordError}
+            size="small"
+            InputProps={{
+              endAdornment: (
+                <InputAdornment position="end">
+                  <IconButton
+                    onClick={() => setShowPassword(!showPassword)}
+                    edge="end"
+                  >
+                    {showPassword ? <VisibilityOff /> : <Visibility />}
+                  </IconButton>
+                </InputAdornment>
+              )
+            }}
+          />
+          <Button
+            type="submit"
+            sx={{ height: '3rem' }}
+            variant="contained"
+            color="primary"
+            onClick={checkHandleClick}
+            disabled={password ? false : true}
+          >
+            Tạo mật khẩu mới
+          </Button>
+        </Stack>
         <br />
         <Stack spacing={2} divider={<Divider flexItem />}>
           <Button

@@ -75,7 +75,7 @@ const initialState = {
   resetPassword: {
     loading: false,
     response: undefined,
-    error: undefined
+    message: { type: null, content: null }
   }
 };
 const user = userAction;
@@ -734,7 +734,11 @@ function userReducer(state = initialState, action) {
         resetPassword: {
           ...state.resetPassword,
           loading: false,
-          response: resp
+          response: resp,
+          message: {
+            type: 'success',
+            content: resp.message
+          }
         }
       };
 
@@ -744,7 +748,23 @@ function userReducer(state = initialState, action) {
         resetPassword: {
           ...state.resetPassword,
           loading: false,
-          error: error
+          message: {
+            type: 'error',
+            content: error.message
+          }
+        }
+      };
+
+    // Clean request reset password.
+    case user.CLEAN_REQUEST_RESET_PASSWORD_MESSAGE:
+      return {
+        ...state,
+        resetPassword: {
+          response: undefined,
+          message: {
+            type: null,
+            content: null
+          }
         }
       };
 
