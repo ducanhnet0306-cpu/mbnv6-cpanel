@@ -1,9 +1,9 @@
 import { RenderIsActive } from 'components/common';
 import { formatCurrency, formatDateTime } from 'utils';
 
-const site_id = process.env.SITE_ID || 1;
+const site_id = Number.parseInt(process.env.SITE_ID) || 1;
 
-export const Tran = tran => {
+export const TranResult = tran => {
   return (
     <table cellSpacing={20}>
       <tbody>

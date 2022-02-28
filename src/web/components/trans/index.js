@@ -1,1 +1,1 @@
-export * from './trans';
+export * from './tran-result';

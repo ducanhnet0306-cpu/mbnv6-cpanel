@@ -10,7 +10,7 @@ import Head from 'next/head';
 import { depositAction, userAction } from 'redux/actions';
 import { useEffect } from 'react';
 import { toast } from 'react-toastify';
-import { Tran } from 'components/trans';
+import { TranResult } from 'components/trans';
 
 const defaultSize = 'small';
 const defaultSpacing = 3;
@@ -28,7 +28,7 @@ const schema = yup
       .number()
       .typeError(resources.deposit.amountIsRequired)
       .min(minDepositAmount, ({ min }) =>
-        resources.deposit.amountMustBeMoreThanZero(formatCurrency(min))
+        resources.deposit.minDepositAmount(formatCurrency(min))
       )
   })
   .required();
@@ -139,7 +139,7 @@ const CashDeposit = () => {
         {cashDeposit.tran ? (
           <>
             <h2>Kết quả giao dịch nạp tiền mặt</h2>
-            <Tran {...cashDeposit.tran} />
+            <TranResult {...cashDeposit.tran} />
             <Button variant="outlined" onClick={resetCashDeposit}>
               Thực hiện lại giao dịch
             </Button>

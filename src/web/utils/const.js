@@ -45,6 +45,7 @@ export const roles = {
   cpanels: 4
 };
 
+/** Kênh thanh toán. */
 export const PAY_SOURCES = {
   /** Khách hàng. */
   SELF: 1,

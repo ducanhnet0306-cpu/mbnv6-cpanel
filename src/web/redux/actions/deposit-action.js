@@ -9,16 +9,36 @@ export const depositAction = {
   cashDeposit: { ...createRequestTypes('DESPOSIT_CASH_DEPOSIT') },
   CLEAR_MESSAGE: 'DEPOSIT_CLEAR_MESSAGE',
   clearMessage: () => action(depositAction.CLEAR_MESSAGE),
+  getPaygates: { ...createRequestTypes('DEPOSIT_GET_PAYGATES') },
+  bankDeposit: { ...createRequestTypes('DEPOSIT_BANK_DEPOSIT') },
+  walletDeposit: { ...createRequestTypes('DEPOSIT_WALLET_DEPOSIT') },
 
   saga: {
     *watchAll() {
       const saga = depositAction.saga;
-      const items = [saga.cashDeposit];
+      const items = [
+        saga.watchCashDeposit,
+        saga.watchBankDeposit,
+        saga.watchWalletDeposit,
+        saga.watchGetPaygates
+      ];
       yield utilAction.watchAll(items);
     },
 
-    *cashDeposit() {
+    *watchCashDeposit() {
       yield takeEvery(depositAction.cashDeposit.REQUEST, cashDeposit);
+    },
+
+    *watchBankDeposit() {
+      yield takeEvery(depositAction.bankDeposit.REQUEST, bankDeposit);
+    },
+
+    *watchWalletDeposit() {
+      yield takeEvery(depositAction.walletDeposit.REQUEST, walletDeposit);
+    },
+
+    *watchGetPaygates() {
+      yield takeEvery(depositAction.getPaygates.REQUEST, getPaygates);
     }
   }
 };
@@ -26,4 +46,19 @@ export const depositAction = {
 const cashDeposit = utilAction.bind(
   depositAction.cashDeposit,
   depositServices.cashDeposit
+);
+
+const bankDeposit = utilAction.bind(
+  depositAction.bankDeposit,
+  depositServices.bankDeposit
+);
+
+const getPaygates = utilAction.bind(
+  depositAction.getPaygates,
+  depositServices.getPaygates
+);
+
+const walletDeposit = utilAction.bind(
+  depositAction.walletDeposit,
+  depositServices.walletDeposit
 );
