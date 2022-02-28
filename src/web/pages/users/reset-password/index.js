@@ -17,6 +17,7 @@ import {
 import { MainContent } from 'components/layout/common';
 import { parse } from 'query-string';
 import React from 'react';
+import { utils } from 'utils';
 
 const defaultSx = { width: 400 };
 
@@ -48,21 +49,8 @@ const ResetPassword = () => {
     }
   }, []);
 
-  // Random passowrd.
-  const getRandomString = () => {
-    var result = '',
-      i = 0;
-    while (i++ < 36) {
-      var c = 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'[i - 1],
-        r = (Math.random() * 16) | 0,
-        v = c == 'x' ? r : (r & 0x3) | 0x8;
-      result += c == '-' || c == '4' ? c : v.toString(16);
-    }
-    return result;
-  };
-
   const handleClick = () => {
-    let newPassword = getRandomString();
+    let newPassword = utils.getRandomString();
     setPassword(newPassword);
   };
 
