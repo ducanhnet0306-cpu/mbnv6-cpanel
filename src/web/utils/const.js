@@ -21,6 +21,22 @@ export const constNames = {
   tax_code: 'Mã số thuế'
 };
 
+// Loại giao dịch.
+export const TRAN_TYPES = {
+  /* Nạp tiền */
+  DEPOSIT: 1,
+  /* Thanh toán */
+  PAYMENT: 3,
+  /* Chuyển tiền */
+  TRANSFER: 4,
+  /* Hủy nạp tiền */
+  DEPOSIT_REFUND: 51,
+  /* Hủy thanh toán */
+  PAYMENT_REFUND: 53,
+  /* Hủy chuyển tiền */
+  TRANSFER_REFUND: 54
+};
+
 // roles
 export const roles = {
   administrator: 1,

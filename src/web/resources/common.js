@@ -113,5 +113,14 @@ export const resources = {
     amountIsRequired: 'Thiếu thông tin Số tiền',
     /** Số tiền phải lớn hơn ${min} */
     amountMustBeMoreThanZero: min => `Số tiền phải lớn hơn ${min}`
+  },
+
+  wallet: {
+    tranIdIsInvalid: 'Mã giao dịch chỉ chứa các ký tự số',
+    tranIdIsRequired: 'Thiếu thông tin mã giao dịch',
+    requestIdIsRequired: 'Thiếu thông tin loại giao dịch',
+    descriptionIsRequried: 'Thiếu thông tin diễn giải',
+    tranCodeIsRequired: 'Thiếu thông tin Code',
+    tranTypeIdInvalid: 'Mã loại giao dịch phải lớn hơn 0'
   }
 };
