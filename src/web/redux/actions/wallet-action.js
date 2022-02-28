@@ -3,13 +3,13 @@ import { walletServices } from 'services';
 import { takeEvery } from 'redux-saga/effects';
 
 export const walletAction = {
-  refund: { ...createRequestTypes('POST_TRANS_REFUND') },
-  getTrantypesValid: { ...createRequestTypes('GET_TRAN_TYPES_VALID') },
+  refund: { ...createRequestTypes('TRANS_REFUND') },
+  getTrantypesValid: { ...createRequestTypes('TRANS_GET_TRAN_TYPES_VALID') },
   CLEAR_REQUEST_TRAN_TYPE_VALID_MESSAGE:
-    'TRAN_CLEAR_REQUEST_TRAN_TYPE_VALID_MESSAGE',
+    'TRANS_CLEAR_REQUEST_TRAN_TYPE_VALID_MESSAGE',
   clearRequestTrantypesValidMessage: () =>
     action(walletAction.CLEAR_REQUEST_TRAN_TYPE_VALID_MESSAGE),
-  CLEAR_REQUEST_TRAN_REFUND_MESSAGE: 'TRAN_CLEAR_REQUEST_TRAN_REFUND_MESSAGE',
+  CLEAR_REQUEST_TRAN_REFUND_MESSAGE: 'TRANS_CLEAR_REQUEST_TRAN_REFUND_MESSAGE',
   clearRequestRefundMessage: () =>
     action(walletAction.CLEAR_REQUEST_TRAN_REFUND_MESSAGE),
 
