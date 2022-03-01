@@ -32,6 +32,10 @@ const data = [
       {
         name: 'Quản lý tài khoản - Thông tin xác thực',
         link: '/users/user-verification'
+      },
+      {
+        name: 'Quản lý tài khoản - Mật khẩu',
+        link: '/users/reset-password'
       }
     ]
   },
