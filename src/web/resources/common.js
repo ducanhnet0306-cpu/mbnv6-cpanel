@@ -113,8 +113,16 @@ export const resources = {
     cashDepositPageTitle: 'Nạp tiền mặt',
     /** Thiếu thông tin Số tiền */
     amountIsRequired: 'Thiếu thông tin Số tiền',
-    /** Số tiền phải lớn hơn ${min} */
-    amountMustBeMoreThanZero: min => `Số tiền phải lớn hơn ${min}`
+    /** Số tiền nạp tối thiểu là ${min} */
+    minDepositAmount: min => `Số tiền nạp tối thiểu là ${min}`,
+    /** Nạp chuyển khoản. */
+    bankDepositPageTitle: 'Nạp chuyển khoản',
+    /** Thiếu thông tin Ngày ngân hàng. */
+    bankDateIsRequired: 'Thiếu thông tin Ngày ngân hàng',
+    /** Ngày ngân hàng không hợp lệ. */
+    bankDateIsInvalid: 'Ngày ngân hàng không hợp lệ',
+    /** Thiếu thông tin Mã ngân hàng. */
+    bankCodeIsRequired: 'Thiếu thông tin Mã ngân hàng'
   },
 
   wallet: {

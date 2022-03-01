@@ -15,8 +15,8 @@ import {
   invoiceAction,
   walletAction,
   transAction,
+  depositAction
 } from './actions';
-import { depositAction } from './actions/deposit-action';
 
 es6promise.polyfill();
 

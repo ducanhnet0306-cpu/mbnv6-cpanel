@@ -5,5 +5,8 @@ const usePublicApi = () => useApi(WALLET_API_URL, false);
 const usePrivateApi = () => useApi(WALLET_API_URL, true);
 
 export const depositServices = {
-  cashDeposit: p => usePrivateApi().post('deposits/cash', p)
+  cashDeposit: p => usePrivateApi().post('deposits/cash', p),
+  bankDeposit: p => usePrivateApi().post('deposits/bank', p),
+  walletDeposit: p => usePrivateApi().post('deposits/wallet', p),
+  getPaygates: p => usePrivateApi().get(`paygates/by-source/${p.source_id}`)
 };

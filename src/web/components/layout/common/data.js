@@ -70,6 +70,10 @@ const data = [
         link: '/deposits/cash'
       },
       {
+        name: 'Nạp chuyển khoản',
+        link: '/deposits/bank'
+      },
+      {
         name: 'Hủy bỏ giao dịch',
         link: '/transactions/refund'
       },
