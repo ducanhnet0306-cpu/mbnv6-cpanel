@@ -44,3 +44,18 @@ export const roles = {
   agent: 3,
   cpanels: 4
 };
+
+export const PAY_SOURCES = {
+  /** Khách hàng. */
+  SELF: 1,
+  /** Nhân viên. */
+  STAFF: 2,
+  /** Nạp tiền mặt. */
+  CASH: 5,
+  /** Nạp chuyển khoản */
+  BANK: 6,
+  /** Nạp thẻ cào */
+  CARD: 7,
+  /** Nạp qua ví điện tử */
+  WALLET: 8
+};

@@ -13,7 +13,8 @@ import {
   wardAction,
   classifiedAction,
   invoiceAction,
-  walletAction
+  walletAction,
+  transAction,
 } from './actions';
 import { depositAction } from './actions/deposit-action';
 
@@ -101,7 +102,8 @@ function* rootSaga() {
     call(wardAction.saga.watchAll),
     call(classifiedAction.saga.watchAll),
     call(invoiceAction.saga.watchAll),
-    call(walletAction.saga.watchAll)
+    call(walletAction.saga.watchAll),
+    call(transAction.saga.watchAll),
   ]);
 }
 

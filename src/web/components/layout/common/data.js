@@ -68,7 +68,8 @@ const data = [
       {
         name: 'Hủy bỏ giao dịch',
         link: '/transactions/refund'
-      }
+      },
+      { name: 'Chuyển tiền', link: '/trans/transfer' },
     ],
     icon: <AttachMoneyIcon />
   },
