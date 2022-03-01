@@ -54,7 +54,6 @@ const data = [
         name: 'Phục hồi tin quá hạn',
         link: '/classifieds/restore-classified'
       },
-
       {
         name: 'Chuyển tin qua tài khoản khác',
         link: '/classifieds/transfer'
@@ -65,6 +64,10 @@ const data = [
   {
     menu: 'Ví MBN',
     subMenu: [
+      {
+        name: 'Quản lý giao dịch',
+        link: '/trans'
+      },
       {
         name: 'Nạp tiền mặt',
         link: '/deposits/cash'
@@ -77,7 +80,7 @@ const data = [
         name: 'Hủy bỏ giao dịch',
         link: '/transactions/refund'
       },
-      { name: 'Chuyển tiền', link: '/trans/transfer' },
+      { name: 'Chuyển tiền', link: '/trans/transfer' }
     ],
     icon: <AttachMoneyIcon />
   },

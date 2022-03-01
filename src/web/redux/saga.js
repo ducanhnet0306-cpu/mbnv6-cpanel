@@ -4,17 +4,16 @@ import { all, call, put, take } from 'redux-saga/effects';
 import { api, userServices } from 'services';
 import {
   cityAction,
-  districtAction,
   functionAction,
   otpAction,
   roleAction,
+  transAction,
   userAction,
   userRoleAction,
   wardAction,
   classifiedAction,
   invoiceAction,
   walletAction,
-  transAction,
   depositAction
 } from './actions';
 
@@ -97,13 +96,14 @@ function* rootSaga() {
     call(functionAction.saga.watchAll),
     call(otpAction.saga.watchAll),
     call(roleAction.saga.watchAll),
+    call(transAction.saga.watchAll),
     call(userAction.saga.watchAll),
     call(userRoleAction.saga.watchAll),
     call(wardAction.saga.watchAll),
     call(classifiedAction.saga.watchAll),
     call(invoiceAction.saga.watchAll),
     call(walletAction.saga.watchAll),
-    call(transAction.saga.watchAll),
+    call(transAction.saga.watchAll)
   ]);
 }
 
