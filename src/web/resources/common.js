@@ -5,7 +5,11 @@ export const resources = {
     /** Số điện thoại phải đủ 10 số và bắt đầu bằng số 0 */
     phoneIsInvalidLength: 'Số điện thoại phải đủ 10 số và bắt đầu bằng số 0',
     /** Thiếu thông tin số điện thoại */
-    phoneIsRequired: 'Thiếu thông tin số điện thoại'
+    phoneIsRequired: 'Thiếu thông tin số điện thoại',
+    startDateIsInvalid: 'Ngày bắt đầu không hợp lệ',
+    endDateIsInvalid: 'Ngày kết thúc không hợp lệ',
+    startDateMustLessThanEndDate: 'Ngày bắt đầu phải nhỏ hơn ngày kết thúc',
+    endDateMustGreaterThanStartDate: 'Ngày kết thúc phải lớn hơn ngày bắt đầu'
   },
 
   auth: {
@@ -132,5 +136,12 @@ export const resources = {
     descriptionIsRequried: 'Thiếu thông tin diễn giải',
     tranCodeIsRequired: 'Thiếu thông tin Code',
     tranTypeIdInvalid: 'Mã loại giao dịch phải lớn hơn 0'
+  },
+
+  transaction: {
+    codeTypeIsRequired: 'Thiếu thông tin loại mã',
+    codeIsRequired: 'Thiếu thông tin mã',
+    tranTypeIsRequired: 'Thiếu thông tin loại giao dịch',
+    dateTypeIsRequired: 'Thiếu thông tin loại ngày'
   }
 };

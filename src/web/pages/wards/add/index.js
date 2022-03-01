@@ -82,10 +82,10 @@ const AddWard = () => {
   const handleClean = () => {
     dispatch(wardAction.cleanMessage());
   };
-  console.log('ref', ref.current);
+
   const onSubmit = (data, e) => {
     e.preventDefault();
-    console.log('acbc');
+
     dispatch(
       wardAction.addWard.request({
         district_id: ref.current.districtId,

@@ -1,14 +1,33 @@
 import { transAction } from 'redux/actions';
-import { DEFAULT_MSG, MSG_TYPES } from 'utils';
+import { DEFAULT_MSG, MSG_TYPES, addIndex, getPageInfo } from 'utils';
 
 const apiState = { loading: false, message: { ...DEFAULT_MSG } };
 
 export const initialState = {
   fromUser: null,
+
   toUser: null,
+
   getUserInfo: { ...apiState },
+
   trans: null,
-  transfer: { ...apiState }
+
+  transfer: { ...apiState },
+
+  getTransaction: {
+    ...apiState,
+    result: null
+  },
+
+  getTransactions: {
+    ...apiState,
+    results: {
+      items: [],
+      total: 0,
+      page: 0,
+      pageCount: 0
+    }
+  }
 };
 
 function transReducer(state = initialState, action) {
@@ -69,6 +88,78 @@ function transReducer(state = initialState, action) {
           message: { type: MSG_TYPES.ERROR, message: error.message }
         },
         trans: null
+      };
+    }
+
+    // GET (transaction).
+    case transAction.getTransaction.REQUEST: {
+      return {
+        ...state,
+        getTransaction: {
+          ...state.getTransaction,
+          loading: true
+        }
+      };
+    }
+
+    case transAction.getTransaction.SUCCESS: {
+      return {
+        ...state,
+        getTransaction: {
+          ...state.getTransactions,
+          loading: false,
+          result: response
+        }
+      };
+    }
+
+    case transAction.getTransaction.FAILURE: {
+      return {
+        ...state,
+        getTransaction: {
+          ...apiState,
+          message: { type: MSG_TYPES.ERROR, message: error.message }
+        }
+      };
+    }
+
+    // GET (transactions).
+    case transAction.getTransactions.REQUEST: {
+      return {
+        ...state,
+        getTransactions: {
+          ...state.getTransactions,
+          loading: true
+        }
+      };
+    }
+
+    case transAction.getTransactions.SUCCESS: {
+      let { items, total } = response;
+      let pageInfo = getPageInfo(p.offset, p.limit, total);
+
+      addIndex(items, p.offset);
+
+      return {
+        ...state,
+        getTransactions: {
+          ...state.getTransactions,
+          loading: false,
+          results: {
+            ...response,
+            ...pageInfo
+          }
+        }
+      };
+    }
+
+    case transAction.getTransactions.FAILURE: {
+      return {
+        ...state,
+        getTransactions: {
+          ...apiState,
+          message: { type: MSG_TYPES.ERROR, message: error.message }
+        }
       };
     }
 

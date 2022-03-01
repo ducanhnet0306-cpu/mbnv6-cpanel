@@ -6,12 +6,12 @@ import functionReducer from './function-reducer';
 import inboxesReducer from './inbox-reducer';
 import otpReducer from './otp-reducer';
 import roleReducer from './role-reducer';
+import transReducer from './trans-reducer';
 import userReducer from './user-reducer';
 import userRoleReducer from './user-role-reducer';
 import wardReducer from './ward-reducer';
 import invoiceReducer from './invoice-reducer';
 import walletReducer from './wallet-reducer';
-import transReducer from './trans-reducer';
 
 const rootReducer = combineReducers({
   city: cityReducer,
@@ -21,12 +21,13 @@ const rootReducer = combineReducers({
   inbox: inboxesReducer,
   otp: otpReducer,
   role: roleReducer,
+  trans: transReducer,
   user: userReducer,
   userRole: userRoleReducer,
   ward: wardReducer,
   invoice: invoiceReducer,
   wallet: walletReducer,
-  trans: transReducer,
+  trans: transReducer
 });
 
 export default rootReducer;

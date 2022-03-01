@@ -4,6 +4,7 @@ export * from './classified-services';
 export * from './function-services';
 export * from './otp-services';
 export * from './role-services';
+export * from './trans-services';
 export * from './user-services';
 export * from './ward-services';
 export * from './wallet-services';
