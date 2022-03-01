@@ -1,13 +1,11 @@
 import { useApi } from './api';
 
-//const usePrivateApi = () => useApi(process.env.MBNV6_API_URL, true);
-//const usePublicApi = () => useApi(process.env.MBNV6_API_URL, false);
 const LISTING_API_URL_DataMock =
   process.env.DataMock + '/v1/cpanel/classifieds/';
-const usePrivateApi = () => useApi(LISTING_API_URL_DataMock, true);
+const usePrivateApi2 = () => useApi(LISTING_API_URL_DataMock, true);
 const LISTING_API_URL = process.env.MBNV6_API_URL + '/listing/v1/';
-//const usePrivateApi = () => useApi(LISTING_API_URL, true);
 const usePublicApi = () => useApi(LISTING_API_URL, false);
+const usePrivateApi = () => useApi(LISTING_API_URL, true);
 
 export const classifiedServices = {
   getClassifiedNotExpired: p => {
@@ -66,5 +64,7 @@ export const classifiedServices = {
       // })
     );
   },
-  getClassifieds: () => usePrivateApi().get(`classifieds`)
+  getClassifieds: () => usePrivateApi2().get(`classifieds`),
+  // classified.
+  undoClassifieds: p => usePrivateApi().put(`classifieds/${p.id}/undelete`, p)
 };

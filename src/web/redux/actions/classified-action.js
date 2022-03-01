@@ -14,6 +14,7 @@ export const classifiedAction = {
     ...createRequestTypes('CLASSIFIED_GET_CLASSIFIEDS_BY_PHONE_NUMBER')
   },
   restoreClassified: { ...createRequestTypes('CLASSIFIED_RESTORE_CLASSIFIED') },
+  undoClassifieds: { ...createRequestTypes('CLASSIFIED_UNDELETE_ID') },
 
   cleanMessage: () => action(singleClassifiedActions.CLEAN_MESSAGE, {}),
 
@@ -34,7 +35,8 @@ export const classifiedAction = {
         saga.watchTransfer,
         saga.watchClassifiedByPhoneNumber,
         saga.watchRestoreClassified,
-        saga.watchGetClassifieds
+        saga.watchGetClassifieds,
+        saga.watchUndoClassifieds
       ];
       yield utilAction.watchAll(items);
     },
@@ -65,6 +67,12 @@ export const classifiedAction = {
     },
     *watchGetClassifieds() {
       yield takeEvery(classifiedAction.getClassifieds.REQUEST, getClassifieds);
+    },
+    *watchUndoClassifieds() {
+      yield takeEvery(
+        classifiedAction.undoClassifieds.REQUEST,
+        undoClassifieds
+      );
     }
   }
 };
@@ -91,4 +99,9 @@ const restoreClassified = utilAction.bind(
 const getClassifieds = utilAction.bind(
   classifiedAction.getClassifieds,
   classifiedServices.getClassifieds
+);
+
+const undoClassifieds = utilAction.bind(
+  classifiedAction.undoClassifieds,
+  classifiedServices.undoClassifieds
 );
