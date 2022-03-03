@@ -6,6 +6,7 @@ import functionReducer from './function-reducer';
 import inboxesReducer from './inbox-reducer';
 import otpReducer from './otp-reducer';
 import roleReducer from './role-reducer';
+import roleFunctionReducer from './role-function-reducer';
 import transReducer from './trans-reducer';
 import userReducer from './user-reducer';
 import userRoleReducer from './user-role-reducer';
@@ -20,6 +21,7 @@ const rootReducer = combineReducers({
   func: functionReducer,
   inbox: inboxesReducer,
   otp: otpReducer,
+  roleFunction: roleFunctionReducer,
   role: roleReducer,
   trans: transReducer,
   user: userReducer,

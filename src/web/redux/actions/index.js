@@ -4,6 +4,7 @@ export * from './common-action';
 export * from './deposit-action';
 export * from './function-action';
 export * from './otp-action';
+export * from './role-function-action';
 export * from './role-action';
 export * from './trans-action';
 export * from './user-action';
