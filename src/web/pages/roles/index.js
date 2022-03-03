@@ -119,7 +119,7 @@ const GetRoles = () => {
               e.preventDefault();
               router.push(
                 {
-                  pathname: '/roles/user',
+                  pathname: '/roles/users',
                   hash: stringify({ id: id })
                 },
                 null,
@@ -128,6 +128,25 @@ const GetRoles = () => {
             }}
           >
             Danh sách tài khoản
+          </Button>
+
+          <Button
+            color="warning"
+            size="small"
+            variant="contained"
+            onClick={e => {
+              e.preventDefault();
+              router.push(
+                {
+                  pathname: '/roles/functions',
+                  hash: stringify({ roleId: id })
+                },
+                null,
+                { shallow: true }
+              );
+            }}
+          >
+            Danh sách chức năng
           </Button>
         </Stack>
       </>
