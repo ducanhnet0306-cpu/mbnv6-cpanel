@@ -67,7 +67,6 @@ const Postingfield = () => {
     dispatch(postingfieldAction.deletePostingfield.request({ id: id }));
   };
 
-  // Functions.
   const getPostingfields = ({ table_name, group_id, sort }) => {
     dispatch(
       postingfieldAction.getPostingfields.request({
