@@ -13,6 +13,7 @@ import userRoleReducer from './user-role-reducer';
 import wardReducer from './ward-reducer';
 import invoiceReducer from './invoice-reducer';
 import walletReducer from './wallet-reducer';
+import postingFlowReducer from './posting-flow-reducer';
 
 const rootReducer = combineReducers({
   city: cityReducer,
@@ -29,7 +30,8 @@ const rootReducer = combineReducers({
   ward: wardReducer,
   invoice: invoiceReducer,
   wallet: walletReducer,
-  trans: transReducer
+  trans: transReducer,
+  postingFlow: postingFlowReducer
 });
 
 export default rootReducer;

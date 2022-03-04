@@ -145,5 +145,14 @@ export const resources = {
     codeIsRequired: 'Thiếu thông tin mã',
     tranTypeIsRequired: 'Thiếu thông tin loại giao dịch',
     dateTypeIsRequired: 'Thiếu thông tin loại ngày'
+  },
+
+  postingFlow: {
+    /** Flow đăng tin. */
+    pageTitle: 'Flow đăng tin',
+    /** Danh sách flow đăng tin. */
+    listPageTitle: 'Danh sách flow đăng tin',
+    /** Thiếu thông tin Từ khóa. */
+    keywordIsRequired: 'Thiếu thông tin Từ khóa'
   }
 };

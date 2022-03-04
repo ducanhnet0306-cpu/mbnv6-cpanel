@@ -10,3 +10,4 @@ export * from './user-services';
 export * from './ward-services';
 export * from './wallet-services';
 export * from './trans-services';
+export * from './posting-flow-services';
