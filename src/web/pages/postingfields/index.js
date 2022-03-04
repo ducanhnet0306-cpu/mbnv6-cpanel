@@ -127,7 +127,6 @@ const Postingfield = () => {
         const params = parse(location.hash, { parseNumbers: true });
         getPostingfields({ ...params });
         setInput({ ...params });
-        console.log('eee');
       }
       // True firstLoad
       else {
