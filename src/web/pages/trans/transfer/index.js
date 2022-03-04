@@ -47,10 +47,8 @@ function TransTransfer() {
 
   function processTransfer() {
     let text = 'Bạn có chắc sẽ thực hiện chuyển tiền chứ?';
-    if (confirm(text) == true) {
-      text = 'You pressed OK!';
-    } else {
-      text = 'You canceled!';
+    if (!confirm(text)) {
+      return;
     }
     const builderParams = {
       ...input,
