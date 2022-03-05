@@ -8,6 +8,7 @@ import ScreenSearchDesktopIcon from '@mui/icons-material/ScreenSearchDesktop';
 import DynamicFeedIcon from '@mui/icons-material/DynamicFeed';
 import ManageAccountsIcon from '@mui/icons-material/ManageAccounts';
 import AttachMoneyIcon from '@mui/icons-material/AttachMoney';
+import PostAddIcon from '@mui/icons-material/PostAdd';
 
 const avatar = [
   {
@@ -86,8 +87,9 @@ const data = [
   },
   {
     menu: 'Posting UI',
-    icon: '',
-    subMenu: [{ name: 'Danh sách flow đăng tin', link: '/posting-flows' }]
+    icon: <PostAddIcon />,
+      subMenu: [{ name: 'Danh sách flow đăng tin', link: '/posting-flows' },
+                {name: 'Danh sách trường dữ liệu',link: '/postingfields'}]
   },
   {
     menu: 'CMS',
