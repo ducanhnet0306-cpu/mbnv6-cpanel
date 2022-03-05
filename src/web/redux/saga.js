@@ -18,7 +18,7 @@ import {
   depositAction,
   postingFlowAction,
   postingFlowFieldAction,
-  categoryAction
+  categoryAction,
   postingfieldAction,
   postingAction
 } from './actions';
@@ -112,7 +112,7 @@ function* rootSaga() {
     call(walletAction.saga.watchAll),
     call(postingFlowAction.saga.watchAll),
     call(postingFlowFieldAction.saga.watchAll),
-    call(categoryAction.saga.watchAll)
+    call(categoryAction.saga.watchAll),
     call(postingfieldAction.saga.watchAll),
     call(postingAction.saga.watchAll)
   ]);

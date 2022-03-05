@@ -37,10 +37,6 @@ export const categoryAction = {
         categoryAction.updateCategoryFlowById.REQUEST,
         updateCategoryFlowById
       );
-    },
-
-    *watchCleanMessage() {
-      yield takeEvery(categoryAction.CLEAN_MESSAGE, cleanMessage);
     }
   }
 };
