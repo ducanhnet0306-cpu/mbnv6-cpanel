@@ -16,6 +16,11 @@ import PropTypes from 'prop-types';
 import styles from './data-grid.module.scss';
 import { useMemo } from 'react';
 import { useTable } from 'react-table';
+import { formatDateTime } from 'utils';
+
+export const RenderDate = ({ cell, dateFormat }) => {
+  return <>{formatDateTime(cell.value, dateFormat)}</>;
+};
 
 export const RenderIsActive = ({ cell }) => {
   const isActive = cell.value;

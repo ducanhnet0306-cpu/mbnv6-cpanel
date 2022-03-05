@@ -13,3 +13,4 @@ export * from './ward-action';
 export * from './classified-action';
 export * from './invoice-action';
 export * from './wallet-action';
+export * from './posting-flow-action';

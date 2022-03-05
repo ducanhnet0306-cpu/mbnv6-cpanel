@@ -85,6 +85,11 @@ const data = [
     icon: <AttachMoneyIcon />
   },
   {
+    menu: 'Posting UI',
+    icon: '',
+    subMenu: [{ name: 'Danh sách flow đăng tin', link: '/posting-flows' }]
+  },
+  {
     menu: 'CMS',
     subMenu: [
       {
