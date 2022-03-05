@@ -270,7 +270,7 @@ const Postingfield = () => {
               select
               label="Bảng dữ liệu"
               variant="outlined"
-              value={input?.table_name ? input.table_name : table_name}
+              value={input?.table_name ? input.table_name : ''}
               onChange={handleChange('table_name')}
               sx={{ width: 150 }}
             >
@@ -286,7 +286,7 @@ const Postingfield = () => {
               select
               label="Bảng dữ liệu"
               variant="outlined"
-              value={input?.group_id ? input.group_id : group_id}
+              value={input?.group_id ? input.group_id : ''}
               onChange={handleChange('group_id')}
               sx={{ width: 250 }}
             >
@@ -301,7 +301,7 @@ const Postingfield = () => {
               id="sort"
               select
               label="Sắp xếp"
-              value={input?.sort ? input.sort : sort}
+              value={input?.sort ? input.sort : ''}
               onChange={handleChange('sort')}
               sx={{ width: 150 }}
             >
