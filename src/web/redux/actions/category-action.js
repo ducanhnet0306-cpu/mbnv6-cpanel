@@ -41,10 +41,6 @@ export const categoryAction = {
 
     *watchCleanMessage() {
       yield takeEvery(categoryAction.CLEAN_MESSAGE, cleanMessage);
-    },
-
-    *watchCleanData() {
-      yield takeEvery(categoryAction.CLEAN_DATA, cleanData);
     }
   }
 };
