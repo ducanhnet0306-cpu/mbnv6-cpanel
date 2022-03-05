@@ -153,6 +153,12 @@ export const resources = {
     /** Danh sách flow đăng tin. */
     listPageTitle: 'Danh sách flow đăng tin',
     /** Thiếu thông tin Từ khóa. */
-    keywordIsRequired: 'Thiếu thông tin Từ khóa'
+    keywordIsRequired: 'Thiếu thông tin Từ khóa',
+    /** Thêm mới Flow. */
+    addPageTitle: 'Thêm mới Flow',
+    /** Chỉnh sửa Flow. */
+    updatePageTitle: 'Chỉnh sửa Flow',
+    /** Thiếu thông tin Tên. */
+    nameIsRequired: 'Thiếu thông tin Tên Flow'
   }
 };

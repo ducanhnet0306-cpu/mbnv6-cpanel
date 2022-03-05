@@ -8,7 +8,16 @@ const initialState = {
     pageCount: 0,
     postingFlows: []
   },
-  deletePostingFlow: { ...DEFAULT_MSG }
+  deletePostingFlow: { ...DEFAULT_MSG },
+  getPostingFlow: {
+    postingFlow: undefined,
+    message: { ...DEFAULT_MSG }
+  },
+  /** Item chung cho add/modify. */
+  modifyPostingFlow: {
+    loading: false,
+    message: { ...DEFAULT_MSG }
+  }
 };
 
 export default function postingFlowReducer(state = initialState, action) {
@@ -29,6 +38,19 @@ export default function postingFlowReducer(state = initialState, action) {
       return {
         ...state,
         deletePostingFlow: { ...DEFAULT_MSG }
+      };
+    case postingFlowAction.CLEAR_GET_POSTING_FLOW_MESSAGE:
+      return {
+        ...state,
+        getPostingFlow: { message: { ...DEFAULT_MSG } }
+      };
+    case postingFlowAction.CLEAR_MODIFY_POSTING_FLOW_MESSAGE:
+      return {
+        ...state,
+        modifyPostingFlow: {
+          ...state.modifyPostingFlow,
+          message: { ...DEFAULT_MSG }
+        }
       };
 
     // Get posting flows.
@@ -90,6 +112,68 @@ export default function postingFlowReducer(state = initialState, action) {
         deletePostingFlow: {
           type: MSG_TYPES.ERROR,
           content: action.error?.message
+        }
+      };
+
+    // Get posting flow.
+    case postingFlowAction.getPostingFlow.REQUEST:
+      return {
+        ...state,
+        getPostingFlow: {
+          postingFlow: undefined,
+          message: { ...DEFAULT_MSG }
+        }
+      };
+
+    case postingFlowAction.getPostingFlow.SUCCESS:
+      return {
+        ...state,
+        getPostingFlow: {
+          ...state.getPostingFlow,
+          postingFlow: resp
+        }
+      };
+
+    case postingFlowAction.getPostingFlow.FAILURE:
+      return {
+        ...state,
+        getPostingFlow: {
+          ...state.getPostingFlow,
+          message: { type: MSG_TYPES.ERROR, content: action.error?.message }
+        }
+      };
+
+    // Modify posting flow (Add/Update).
+    case postingFlowAction.addPostingFlow.REQUEST:
+    case postingFlowAction.updatePostingFlow.REQUEST:
+      return {
+        ...state,
+        modifyPostingFlow: {
+          loading: true,
+          message: { ...DEFAULT_MSG }
+        }
+      };
+
+    case postingFlowAction.addPostingFlow.SUCCESS:
+    case postingFlowAction.updatePostingFlow.SUCCESS:
+      return {
+        ...state,
+        modifyPostingFlow: {
+          loading: false,
+          message: { type: MSG_TYPES.SUCCESS, content: resp.message }
+        }
+      };
+
+    case postingFlowAction.addPostingFlow.FAILURE:
+    case postingFlowAction.updatePostingFlow.FAILURE:
+      return {
+        ...state,
+        modifyPostingFlow: {
+          loading: false,
+          message: {
+            type: MSG_TYPES.ERROR,
+            content: action.error?.message
+          }
         }
       };
 

@@ -7,5 +7,8 @@ const usePublicApi = () => useApi(LISTING_API_URL, false);
 
 export const postingFlowServices = {
   getPostingFlows: p => usePrivateApi().get(`postingflows?${stringify(p)}`),
-  deletePostingFlow: p => usePrivateApi().delete(`postingflows/${p.id}`)
+  getPostingFlow: p => usePrivateApi().get(`postingflows/${p.id}`),
+  deletePostingFlow: p => usePrivateApi().delete(`postingflows/${p.id}`),
+  addPostingFlow: p => usePrivateApi().post('postingflows', p),
+  updatePostingFlow: p => usePrivateApi().put(`postingflows/${p.id}`, p)
 };
