@@ -196,11 +196,19 @@ const data = [
     subMenu: [
       {
         name: 'PostingFlowFields tồn tại',
-        link: '/posting-flow/posting-flow-fields/#id=1'
+        link: '/posting-flows/posting-flow/posting-flow-fields/#flow_id=1'
       },
       {
         name: 'PostingFlowFields không tồn tại',
-        link: '/posting-flow/posting-flow-fields/#id=9283092'
+        link: '/posting-flows/posting-flow/posting-flow-fields/#flow_id=9283092'
+      },
+      {
+        name: 'Edit PostingFlowFields tồn tại',
+        link: '/posting-flows/posting-flow/posting-flow-fields/edit/#id=1121'
+      },
+      {
+        name: 'Edit PostingFlowFields ko tồn tại',
+        link: '/posting-flows/posting-flow/posting-flow-fields/edit/#id=1919191'
       }
     ],
     icon: <ScreenSearchDesktopIcon />

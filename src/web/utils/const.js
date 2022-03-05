@@ -60,3 +60,42 @@ export const PAY_SOURCES = {
   /** Nạp qua ví điện tử */
   WALLET: 8
 };
+
+export const InputTypeDataSouce = [
+  {
+    label: 'list',
+    value: 'list'
+  },
+  {
+    label: 'list_tree',
+    value: 'list_tree'
+  },
+  {
+    label: 'upload',
+    value: 'upload'
+  },
+  {
+    label: 'currency',
+    value: 'currency'
+  },
+  {
+    label: 'number',
+    value: 'number'
+  },
+  {
+    label: 'textbox',
+    value: 'textbox'
+  },
+  {
+    label: 'textarea',
+    value: 'textarea'
+  },
+  {
+    label: 'text_readonly',
+    value: 'text_readonly'
+  },
+  {
+    label: 'multicheckbox',
+    value: 'multicheckbox'
+  }
+];

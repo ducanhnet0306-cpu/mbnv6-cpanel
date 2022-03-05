@@ -12,6 +12,11 @@ export const postingFlowFieldAction = {
   },
   addPostingFlowField: { ...createRequestTypes('POSTING_FLOW_FIELD_ADD') },
 
+  getPostingFlowField: {
+    ...createRequestTypes('POSTING_FLOW_FIELD_GET_SINGLE')
+  },
+  putPostingFlowField: { ...createRequestTypes('POSTING_FLOW_FIELD_PUT') },
+
   // Saga watchers.
   saga: {
     *watchAll() {
@@ -21,7 +26,9 @@ export const postingFlowFieldAction = {
         saga.watchGetPostingGroup,
         saga.watchGetPostingFlowFields,
         saga.watchDeletePostingFlowField,
-        saga.watchAddPostingFlowField
+        saga.watchAddPostingFlowField,
+        saga.watchGetPostingFlowField,
+        saga.watchPutPostingFlowField
       ];
 
       yield utilAction.watchAll(items);
@@ -60,6 +67,20 @@ export const postingFlowFieldAction = {
         postingFlowFieldAction.addPostingFlowField.REQUEST,
         addPostingFlowField
       );
+    },
+
+    *watchGetPostingFlowField() {
+      yield takeEvery(
+        postingFlowFieldAction.getPostingFlowField.REQUEST,
+        getPostingFlowField
+      );
+    },
+
+    *watchPutPostingFlowField() {
+      yield takeEvery(
+        postingFlowFieldAction.putPostingFlowField.REQUEST,
+        putPostingFlowField
+      );
     }
   }
 };
@@ -87,4 +108,14 @@ const deletePostingFlowField = utilAction.bind(
 const addPostingFlowField = utilAction.bind(
   postingFlowFieldAction.addPostingFlowField,
   postingFlowFieldServices.addPostingFlowField
+);
+
+const getPostingFlowField = utilAction.bind(
+  postingFlowFieldAction.getPostingFlowField,
+  postingFlowFieldServices.getPostingFlowField
+);
+
+const putPostingFlowField = utilAction.bind(
+  postingFlowFieldAction.putPostingFlowField,
+  postingFlowFieldServices.putPostingFlowField
 );

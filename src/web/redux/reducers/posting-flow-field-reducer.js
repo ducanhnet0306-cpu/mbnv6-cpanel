@@ -8,7 +8,9 @@ export const initialState = {
   getPostingGroup: { ...apiState },
   getPostingFlowFields: { ...apiState },
   deletePostingFlowField: { ...apiState },
-  addPostingFlowField: { ...apiState }
+  addPostingFlowField: { ...apiState },
+  getPostingFlowField: { ...apiState },
+  putPostingFlowField: { ...apiState }
 };
 
 function postingFlowFieldReducer(state = initialState, action) {
@@ -149,6 +151,56 @@ function postingFlowFieldReducer(state = initialState, action) {
       return {
         ...state,
         addPostingFlowField: {
+          ...apiState,
+          message: { type: MSG_TYPES.ERROR, message: error.message }
+        }
+      };
+    }
+
+    // getPostingFlowField
+    case postingFlowFieldAction.getPostingFlowField.REQUEST: {
+      return {
+        ...state,
+        getPostingFlowField: { ...apiState, loading: true }
+      };
+    }
+
+    case postingFlowFieldAction.getPostingFlowField.SUCCESS: {
+      return {
+        ...state,
+        getPostingFlowField: { ...apiState, result: response }
+      };
+    }
+
+    case postingFlowFieldAction.getPostingFlowField.FAILURE: {
+      return {
+        ...state,
+        getPostingFlowField: {
+          ...apiState,
+          message: { type: MSG_TYPES.ERROR, message: error.message }
+        }
+      };
+    }
+
+    // putPostingFlowField
+    case postingFlowFieldAction.putPostingFlowField.REQUEST: {
+      return {
+        ...state,
+        putPostingFlowField: { ...apiState, loading: true }
+      };
+    }
+
+    case postingFlowFieldAction.putPostingFlowField.SUCCESS: {
+      return {
+        ...state,
+        putPostingFlowField: { ...apiState, result: response }
+      };
+    }
+
+    case postingFlowFieldAction.putPostingFlowField.FAILURE: {
+      return {
+        ...state,
+        putPostingFlowField: {
           ...apiState,
           message: { type: MSG_TYPES.ERROR, message: error.message }
         }
