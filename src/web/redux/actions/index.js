@@ -14,4 +14,4 @@ export * from './classified-action';
 export * from './invoice-action';
 export * from './wallet-action';
 export * from './posting-flow-action';
-export * from './postingflowfield-action';
+export * from './posting-flow-field-action';

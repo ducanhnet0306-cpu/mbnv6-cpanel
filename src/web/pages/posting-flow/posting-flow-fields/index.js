@@ -1,5 +1,5 @@
 import { parse } from 'query-string';
-const {
+import {
   Backdrop,
   CircularProgress,
   Stack,
@@ -8,14 +8,14 @@ const {
   InputLabel,
   FormControl,
   Button
-} = require('@mui/material');
+} from '@mui/material';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import SimpleTable from 'components/common/simpletable';
 import { useRouter } from 'next/router';
-const { useEffect, useCallback, useState, useMemo, useRef } = require('react');
-const { useDispatch, useSelector } = require('react-redux');
-const { toast } = require('react-toastify');
-const { postingFlowFieldAction } = require('redux/actions');
+import { useEffect, useCallback, useState, useMemo, useRef } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { toast } from 'react-toastify';
+import { postingFlowFieldAction } from 'redux/actions';
 
 // define hardcode data
 const TableFilter_Item = [

@@ -196,11 +196,11 @@ const data = [
     subMenu: [
       {
         name: 'PostingFlowFields tồn tại',
-        link: '/posting-flow/postingflowfields/#id=1'
+        link: '/posting-flow/posting-flow-fields/#id=1'
       },
       {
         name: 'PostingFlowFields không tồn tại',
-        link: '/posting-flow/postingflowfields/#id=9283092'
+        link: '/posting-flow/posting-flow-fields/#id=9283092'
       }
     ],
     icon: <ScreenSearchDesktopIcon />
