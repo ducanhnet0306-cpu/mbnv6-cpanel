@@ -190,6 +190,20 @@ const data = [
       }
     ],
     icon: <ScreenSearchDesktopIcon />
+  },
+  {
+    menu: 'Demo màn hình PostingFlowFields',
+    subMenu: [
+      {
+        name: 'PostingFlowFields tồn tại',
+        link: '/posting-flow/posting-flow-fields/#id=1'
+      },
+      {
+        name: 'PostingFlowFields không tồn tại',
+        link: '/posting-flow/posting-flow-fields/#id=9283092'
+      }
+    ],
+    icon: <ScreenSearchDesktopIcon />
   }
 ];
 
