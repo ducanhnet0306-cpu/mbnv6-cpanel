@@ -7,7 +7,9 @@ import {
   TextField,
   Checkbox,
   FormControlLabel,
-  Container
+  Container,
+  FormControl,
+  Select
 } from '@mui/material';
 import { Controller, useForm } from 'react-hook-form';
 import { Loading } from 'components/common';
@@ -22,10 +24,19 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { TextareaAutosize } from '@mui/base';
 import { formatDateTime } from 'utils';
 import { toast } from 'react-toastify';
-import { utils } from 'utils';
 import { useRouter } from 'next/router';
 
 const defaultSx = { width: 300 };
+const ITEM_HEIGHT = 48;
+const ITEM_PADDING_TOP = 8;
+const MenuProps = {
+  PaperProps: {
+    style: {
+      maxHeight: ITEM_HEIGHT * 4.5 + ITEM_PADDING_TOP,
+      width: 200
+    }
+  }
+};
 
 const dataTables = [
   {
@@ -61,7 +72,8 @@ const inputTypes = [
   { value: 'number' },
   { value: 'upload' },
   { value: 'textarea' },
-  { value: 'list_tree' }
+  { value: 'list' },
+  { value: 'tree' }
 ];
 
 const UIPostingfieldSchema = yup
@@ -74,8 +86,7 @@ const UIPostingfieldSchema = yup
     parent_id: yup
       .number()
       .nullable()
-      .typeError(resources.postingfield.parentIdInvalid)
-      .min(1, resources.postingfield.parentIdInvalid),
+      .typeError(resources.postingfield.parentIdInvalid),
     disabled_by: yup.number(),
     name: yup.string().required(resources.postingfield.nameIsRequired),
     label: yup.string().required(resources.postingfield.labelIsRequired),
@@ -137,7 +148,6 @@ const UIPostingfield = () => {
 
   const { postingGroups } = useSelector(state => state.posting);
 
-  const [dataSourceError, setDataSourceError] = useState('');
   const [isEditPostingfield, setIsEditPostingfield] = useState(false);
 
   let postingGroupItems = postingGroups.response || [];
@@ -149,9 +159,10 @@ const UIPostingfield = () => {
     dispatch(postingfieldAction.getPostingfields.request());
   }, []);
 
-  // Xử lý mảng trùng lập.
-  const parentId = postingfieldItems.map(item => item.parent_id);
-  const parentIdItems = utils.unique(parentId);
+  let parentIds = postingfieldItems;
+  if (isEditPostingfield) {
+    parentIds = postingfieldItems.filter(item => item.id != postingfield._id);
+  }
 
   useEffect(() => {
     if (location.hash) {
@@ -170,6 +181,9 @@ const UIPostingfield = () => {
     control,
     handleSubmit,
     reset,
+    getValues,
+    setError,
+    clearErrors,
     formState: { errors, isSubmitting, isDirty }
   } = useForm({
     resolver: yupResolver(UIPostingfieldSchema),
@@ -198,27 +212,17 @@ const UIPostingfield = () => {
     }
   });
 
-  let status = true;
   // Functions
   const onSubmit = (data, e) => {
     e.preventDefault();
 
-    try {
-      if (data.data_source) {
-        JSON.parse(data.data_source);
-        setDataSourceError('');
-        status = true;
-      }
-    } catch (error) {
-      setDataSourceError(resources.postingfield.dataSourceInvalid);
-      status = false;
+    if (data.parent_id === 0) {
+      data.parent_id = null;
     }
 
-    if (isEditPostingfield && status) {
+    if (isEditPostingfield) {
       dispatch(postingfieldAction.editPostingfieldById.request({ ...data }));
-    }
-
-    if (!isEditPostingfield && status) {
+    } else {
       dispatch(postingfieldAction.addPostingfield.request({ ...data }));
     }
 
@@ -230,6 +234,21 @@ const UIPostingfield = () => {
         keepValues: true
       }
     );
+  };
+
+  const onBlurData = () => {
+    const data_source = getValues('data_source');
+    try {
+      if (data_source) {
+        JSON.parse(data_source);
+        clearErrors('data_source');
+      }
+    } catch (error) {
+      setError('data_source', {
+        type: 'error',
+        message: resources.postingfield.dataSourceInvalid
+      });
+    }
   };
 
   // Show thông báo
@@ -308,33 +327,36 @@ const UIPostingfield = () => {
                     </TextField>
                   )}
                 />
-
-                <Controller
-                  name="parent_id"
-                  control={control}
-                  render={({
-                    field: { value, name, ref, onBlur, onChange }
-                  }) => (
-                    <TextField
-                      select
-                      id={name}
-                      label="Cấp cha"
-                      value={value || ''}
-                      onBlur={onBlur}
-                      onChange={onChange}
-                      error={!!errors.parent_id}
-                      helperText={errors.parent_id?.message}
-                      inputRef={ref}
-                      sx={defaultSx}
-                    >
-                      {parentIdItems.map(option => (
-                        <MenuItem key={option} value={option}>
-                          {option}
-                        </MenuItem>
-                      ))}
-                    </TextField>
-                  )}
-                />
+                <FormControl sx={{ minWidth: 200 }}>
+                  <InputLabel id="parent_id">Cấp cha</InputLabel>
+                  <Controller
+                    name="parent_id"
+                    control={control}
+                    render={({
+                      field: { value, name, ref, onBlur, onChange }
+                    }) => (
+                      <Select
+                        labelId="parent_id"
+                        label="Cấp cha"
+                        sx={defaultSx}
+                        id={name}
+                        value={value || ''}
+                        inputRef={ref}
+                        onBlur={onBlur}
+                        onChange={onChange}
+                        error={!!errors.parent_id}
+                        helperText={errors.parent_id?.message}
+                        MenuProps={MenuProps}
+                      >
+                        {parentIds.map(option => (
+                          <MenuItem key={option.id} value={option.id}>
+                            {option.name}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    )}
+                  />
+                </FormControl>
 
                 <Controller
                   name="name"
@@ -587,15 +609,15 @@ const UIPostingfield = () => {
                       minRows={3}
                       value={value}
                       onChange={onChange}
-                      onBlur={onBlur}
+                      onBlur={onBlurData}
                       inputRef={ref}
                       style={{ width: 300, border: '1px solid ' }}
                     />
                   )}
                 />
-                {dataSourceError && (
+                {errors.data_source && (
                   <InputLabel sx={{ fontSize: 14 }} error>
-                    {dataSourceError}
+                    {errors.data_source.message}
                   </InputLabel>
                 )}
 
@@ -681,40 +703,44 @@ const UIPostingfield = () => {
                   />
                 </Stack>
 
-                <TextField
-                  label="Ngày tạo"
-                  value={formatDateTime(postingfield.value.created)}
-                  sx={defaultSx}
-                  disabled
-                />
+                {isEditPostingfield && (
+                  <>
+                    <TextField
+                      label="Ngày tạo"
+                      value={formatDateTime(postingfield.value.created)}
+                      sx={defaultSx}
+                      disabled
+                    />
 
-                <TextField
-                  label="Người tạo"
-                  value={
-                    postingfield.value.created_by
-                      ? postingfield.value.created_by
-                      : 0
-                  }
-                  sx={defaultSx}
-                  disabled
-                />
-                <TextField
-                  label="Ngày cập nhật"
-                  value={formatDateTime(postingfield.value.updated)}
-                  sx={defaultSx}
-                  disabled
-                />
+                    <TextField
+                      label="Người tạo"
+                      value={
+                        postingfield.value.created_by
+                          ? postingfield.value.created_by
+                          : 0
+                      }
+                      sx={defaultSx}
+                      disabled
+                    />
+                    <TextField
+                      label="Ngày cập nhật"
+                      value={formatDateTime(postingfield.value.updated)}
+                      sx={defaultSx}
+                      disabled
+                    />
 
-                <TextField
-                  label="Người cập nhật cập nhật"
-                  value={
-                    postingfield.value.updated_by
-                      ? postingfield.value.updated_by
-                      : 0
-                  }
-                  sx={defaultSx}
-                  disabled
-                />
+                    <TextField
+                      label="Người nhật cập nhật"
+                      value={
+                        postingfield.value.updated_by
+                          ? postingfield.value.updated_by
+                          : 0
+                      }
+                      sx={defaultSx}
+                      disabled
+                    />
+                  </>
+                )}
 
                 <Stack
                   direction="row"
