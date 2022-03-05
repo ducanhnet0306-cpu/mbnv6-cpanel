@@ -12,3 +12,4 @@ export * from './wallet-services';
 export * from './trans-services';
 export * from './posting-flow-services';
 export * from './posting-flow-fied-services';
+export * from './category-services';

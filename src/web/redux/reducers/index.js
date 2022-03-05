@@ -15,7 +15,7 @@ import invoiceReducer from './invoice-reducer';
 import walletReducer from './wallet-reducer';
 import postingFlowReducer from './posting-flow-reducer';
 import postingFlowFieldReducer from './posting-flow-field-reducer';
-
+import categoryReducer from './category-reducer';
 const rootReducer = combineReducers({
   city: cityReducer,
   classified: classifiedReducer,
@@ -32,7 +32,8 @@ const rootReducer = combineReducers({
   invoice: invoiceReducer,
   wallet: walletReducer,
   postingFlow: postingFlowReducer,
-  postingFlowField: postingFlowFieldReducer
+  postingFlowField: postingFlowFieldReducer,
+  category: categoryReducer
 });
 
 export default rootReducer;

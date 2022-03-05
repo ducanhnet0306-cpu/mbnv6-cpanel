@@ -17,7 +17,8 @@ import {
   walletAction,
   depositAction,
   postingFlowAction,
-  postingFlowFieldAction
+  postingFlowFieldAction,
+  categoryAction
 } from './actions';
 
 es6promise.polyfill();
@@ -108,7 +109,8 @@ function* rootSaga() {
     call(invoiceAction.saga.watchAll),
     call(walletAction.saga.watchAll),
     call(postingFlowAction.saga.watchAll),
-    call(postingFlowFieldAction.saga.watchAll)
+    call(postingFlowFieldAction.saga.watchAll),
+    call(categoryAction.saga.watchAll)
   ]);
 }
 

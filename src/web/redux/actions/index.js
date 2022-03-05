@@ -15,3 +15,4 @@ export * from './invoice-action';
 export * from './wallet-action';
 export * from './posting-flow-action';
 export * from './posting-flow-field-action';
+export * from './category-action';
