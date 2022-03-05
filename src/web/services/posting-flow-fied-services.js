@@ -11,5 +11,7 @@ export const postingFlowFieldServices = {
     usePrivateApi().get('postingflowfields?' + stringify(p)),
   deletePostingFlowField: p =>
     usePrivateApi().delete('/postingflowfields/' + p.id),
-  addPostingFlowField: p => usePrivateApi().post('/postingflowfields', p)
+  addPostingFlowField: p => usePrivateApi().post('/postingflowfields', p),
+  getPostingFlowField: p => usePrivateApi().get('/postingflowfields/' + p.id),
+  putPostingFlowField: p => usePrivateApi().put('/postingflowfields/' + p.id, p)
 };

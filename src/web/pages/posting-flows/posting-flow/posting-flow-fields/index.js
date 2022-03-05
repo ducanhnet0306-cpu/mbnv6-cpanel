@@ -62,9 +62,8 @@ function PostingFlowField() {
   // effect
 
   useEffect(() => {
-    const { id } = parse(location.hash, { parseNumbers: true });
-
-    dispatch(postingFlowFieldAction.getPostingFlow.request({ id }));
+    const { flow_id } = parse(location.hash, { parseNumbers: true });
+    dispatch(postingFlowFieldAction.getPostingFlow.request({ id: flow_id }));
     dispatch(postingFlowFieldAction.getPostingGroup.request());
 
     return () => dispatch(postingFlowFieldAction.resetState);
