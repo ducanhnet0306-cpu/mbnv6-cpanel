@@ -88,8 +88,10 @@ const data = [
   {
     menu: 'Posting UI',
     icon: <PostAddIcon />,
-      subMenu: [{ name: 'Danh sách flow đăng tin', link: '/posting-flows' },
-                {name: 'Danh sách trường dữ liệu',link: '/postingfields'}]
+    subMenu: [
+      { name: 'Danh sách flow đăng tin', link: '/posting-flows' },
+      { name: 'Danh sách trường dữ liệu', link: '/postingfields' }
+    ]
   },
   {
     menu: 'CMS',
@@ -198,19 +200,19 @@ const data = [
     subMenu: [
       {
         name: 'PostingFlowFields tồn tại',
-        link: '/posting-flows/posting-flow/posting-flow-fields/#flow_id=1'
+        link: '/posting-flows/posting-flow-fields/#flow_id=1'
       },
       {
         name: 'PostingFlowFields không tồn tại',
-        link: '/posting-flows/posting-flow/posting-flow-fields/#flow_id=9283092'
+        link: '/posting-flows/posting-flow-fields/#flow_id=9283092'
       },
       {
         name: 'Edit PostingFlowFields tồn tại',
-        link: '/posting-flows/posting-flow/posting-flow-fields/edit/#id=1121'
+        link: '/posting-flows/posting-flow-fields/edit/#id=1121'
       },
       {
         name: 'Edit PostingFlowFields ko tồn tại',
-        link: '/posting-flows/posting-flow/posting-flow-fields/edit/#id=1919191'
+        link: '/posting-flows/posting-flow-fields/edit/#id=1919191'
       }
     ],
     icon: <ScreenSearchDesktopIcon />

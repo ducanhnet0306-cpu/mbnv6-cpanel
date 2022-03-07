@@ -167,6 +167,21 @@ const PostingFlows = () => {
                   onClick={() =>
                     router.push(
                       {
+                        pathname: '/posting-flows/posting-flow-fields',
+                        hash: stringify({ flow_id: id })
+                      },
+                      null,
+                      { shallow: true }
+                    )
+                  }
+                >
+                  Thiết lập
+                </Button>
+                <Button
+                  variant="outlined"
+                  onClick={() =>
+                    router.push(
+                      {
                         pathname: '/posting-flows/posting-flow',
                         hash: stringify({ id })
                       },
