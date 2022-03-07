@@ -9,7 +9,6 @@ import {
   FormControl,
   Button,
   TextField,
-  Chip,
   Checkbox,
   FormControlLabel
 } from '@mui/material';
@@ -19,9 +18,10 @@ import { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { postingFlowFieldAction } from 'redux/actions';
-import { formatDateTime, InputTypeDataSouce } from 'utils';
+import { InputTypeDataSouce } from 'utils';
 import { Controller, useForm } from 'react-hook-form';
 import { Loading } from 'components/common';
+import InfoChip from 'components/common/infochip';
 
 // Schema
 const numberSchema = yup
@@ -507,9 +507,16 @@ function PostingFlowFieldEdit() {
 
       {/* Info */}
       <Stack sx={{ mb: 2 }} gap={2} direction="row" flexWrap="wrap">
-        <Chip label={'Ngày tạo: ' + formatDateTime(postingFlowField.created)} />
-        <Chip
-          label={'Ngày cập nhật: ' + formatDateTime(postingFlowField.updated)}
+        <InfoChip
+          label="tạo"
+          created_by={postingFlowField.created_by}
+          createddate={postingFlowField.created}
+        />
+
+        <InfoChip
+          label="cập nhật"
+          created_by={postingFlowField.updated_by}
+          createddate={postingFlowField.updated}
         />
       </Stack>
 

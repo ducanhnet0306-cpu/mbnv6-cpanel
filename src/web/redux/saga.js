@@ -87,6 +87,7 @@ function* watchLoginFlow() {
 
     if (token) {
       api.addCache('token', token);
+      yield call(getCompactCpanels);
       yield take(userAction.logout.REQUEST);
       yield call(logout);
       api.removeCache('token');
