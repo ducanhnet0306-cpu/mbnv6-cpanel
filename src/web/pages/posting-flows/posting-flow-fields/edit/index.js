@@ -63,6 +63,7 @@ const defaultValues = {
   is_hidden: true,
   input_type: '',
   is_editable: true,
+  sort: 0,
   created_by: 0,
   updated_by: 0,
   created: '',
@@ -181,30 +182,35 @@ function PostingFlowFieldEdit() {
           sx={{ minWidth: 224 }}
           label="Bảng"
           variant="outlined"
+          value={postingFlowField.table_name}
           disabled
         />
         <TextField
           sx={{ minWidth: 224 }}
           label="Nhóm"
           variant="outlined"
+          value={postingFlowField.group_name}
           disabled
         />
         <TextField
           sx={{ minWidth: 224 }}
           label="Cấp cha"
           variant="outlined"
+          value={postingFlowField.parent_table_name}
           disabled
         />
         <TextField
           sx={{ minWidth: 224 }}
           label="Tên trường dữ liệu"
           variant="outlined"
+          value={postingFlowField.name}
           disabled
         />
         <TextField
           sx={{ minWidth: 224 }}
           label="Kiểu dữ liệu"
           variant="outlined"
+          value={postingFlowField.data_type}
           disabled
         />
       </Stack>
@@ -226,7 +232,6 @@ function PostingFlowFieldEdit() {
               />
             )}
           />
-          {/* API PUT chưa có field */}
           <Controller
             name="input_type"
             control={control}
@@ -239,7 +244,6 @@ function PostingFlowFieldEdit() {
                   onChange={onChange}
                   onBlur={onBlur}
                   inputRef={ref}
-                  disabled
                 >
                   {InputTypeDataSouce.map(x => (
                     <MenuItem key={x.value} value={x.value}>
@@ -266,7 +270,6 @@ function PostingFlowFieldEdit() {
               />
             )}
           />
-          {/* API PUT chưa có field */}
           <Controller
             name="min_value"
             control={control}
@@ -276,14 +279,13 @@ function PostingFlowFieldEdit() {
                 label="Min value"
                 onChange={onChange}
                 onBlur={onBlur}
-                value={value}
+                value={value || ''}
                 inputRef={ref}
                 error={!!errors[name]}
                 helperText={errors[name]?.message}
               />
             )}
           />
-          {/* API PUT chưa có field */}
           <Controller
             name="max_value"
             control={control}
@@ -293,7 +295,7 @@ function PostingFlowFieldEdit() {
                 label="Max value"
                 onChange={onChange}
                 onBlur={onBlur}
-                value={value}
+                value={value || ''}
                 inputRef={ref}
                 error={!!errors[name]}
                 helperText={errors[name]?.message}
@@ -334,7 +336,6 @@ function PostingFlowFieldEdit() {
             )}
           />
 
-          {/* API PUT chưa có field */}
           <Controller
             name="suggest"
             control={control}
@@ -485,7 +486,6 @@ function PostingFlowFieldEdit() {
             )}
           />
 
-          {/* API PUT chưa có field */}
           <Controller
             name="is_editable"
             control={control}
