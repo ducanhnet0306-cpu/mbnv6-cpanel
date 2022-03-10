@@ -30,7 +30,8 @@ import {
   paymentsStaffAction,
   bannerAction,
   filterCategoryAction,
-  userCpanelAction
+  userCpanelAction,
+  userSettingAction
 } from './actions';
 
 es6promise.polyfill();
@@ -65,7 +66,8 @@ function* rootSaga() {
     call(paymentsStaffAction.saga.watchAll),
     call(filterCategoryAction.saga.watchAll),
     call(bannerAction.saga.watchAll),
-    call(userCpanelAction.saga.watchAll)
+    call(userCpanelAction.saga.watchAll),
+    call(userSettingAction.saga.watchAll)
   ]);
 }
 
