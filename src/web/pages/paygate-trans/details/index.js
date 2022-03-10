@@ -25,7 +25,7 @@ import { useForm, Controller } from 'react-hook-form';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { DatePicker } from '@mui/lab';
-import { MSG_TYPES } from 'utils';
+import { websites, MSG_TYPES } from 'utils';
 import { stringify } from 'query-string';
 import {
   formatDateTime,
@@ -35,36 +35,10 @@ import {
 } from 'utils/datetimeHelper';
 import { CheckBox } from '@mui/icons-material';
 import { toast } from 'react-toastify';
+import { paygateAction } from 'redux/actions/paygate-action';
+import useGetUsernameById from 'hooks/useGetUsernameById';
 const defaultWidth = { width: 800 };
 const defaultSize = 'small';
-const payGates = [
-  {
-    value: 1,
-    label: 'Vietcombank'
-  },
-  {
-    value: 2,
-    label: 'Thanh toán qua Ví điện tử Momo'
-  },
-  {
-    value: 3,
-    label: 'Thanh toán qua Ví điện tử ZaloPay'
-  },
-  {
-    value: 4,
-    label: 'Thanh toán qua mạng'
-  }
-];
-const websites = [
-  {
-    label: 'Muaban.net',
-    value: 1
-  },
-  {
-    label: 'Mogi.vn',
-    value: 2
-  }
-];
 
 const Item = styled(Paper)(({ theme }) => ({
   ...theme.typography.body2,
@@ -97,15 +71,18 @@ const schema = yup
   })
   .required();
 const PaygateTranDetails = () => {
+  const getUsernameById = useGetUsernameById();
   const dispatch = useDispatch();
   const { paygateTran, loading, message, refesh } = useSelector(
     state => state.paygateTran
   );
+  const { paygates } = useSelector(state => state.paygate);
   const router = useRouter();
   const {
     control,
     handleSubmit,
     setValue,
+    reset,
     formState: { errors }
   } = useForm({
     defaultValues: {
@@ -142,20 +119,30 @@ const PaygateTranDetails = () => {
   const fetchPaygateTran = id => {
     dispatch(paygateTransAction.getPaygateTran.request({ id: id }));
   };
+  const fetchPaygates = () => {
+    dispatch(paygateAction.getPaygates.request());
+  };
   useEffect(() => {
     if (location.hash) {
       const { id } = parse(location.hash, { parseNumbers: true });
       fetchPaygateTran(id);
     }
+    fetchPaygates();
   }, []);
 
   useEffect(() => {
     if (paygateTran !== undefined) {
-      setValue('payment_date', paygateTran?.payment_date ?? null);
-      setValue('wallet_paytype', paygateTran?.wallet_paytype ?? '');
-      setValue('wallet_tran_code', paygateTran?.wallet_tran_code ?? '');
-      setValue('wallet_status', paygateTran?.wallet_status ?? 0);
-      setValue('wallet_response', paygateTran?.wallet_response ?? null);
+      reset({
+        ...paygateTran,
+        payment_date:
+          paygateTran.payment_date !== undefined
+            ? paygateTran.payment_date
+            : null,
+        wallet_response:
+          paygateTran.wallet_response !== undefined
+            ? paygateTran.wallet_response
+            : null
+      });
     }
   }, [paygateTran]);
 
@@ -164,8 +151,11 @@ const PaygateTranDetails = () => {
       message !== null &&
       (message.type === MSG_TYPES.SUCCESS || message.type === MSG_TYPES.ERROR)
     ) {
-      toast(message.content);
-      dispatch(paygateTransAction.paygateTranscleanMessage());
+      let { type, content } = message;
+      toast(content, {
+        type,
+        onClose: () => dispatch(paygateTransAction.paygateTranscleanMessage())
+      });
     }
   }, [message]);
 
@@ -209,10 +199,7 @@ const PaygateTranDetails = () => {
               <br />
               ID: {paygateTran.id} <br />
               Ví điện tử:{' '}
-              {
-                payGates.find(p => p.value === paygateTran.paygate_id)?.label
-              }{' '}
-              <br />
+              {paygates.find(p => p.id === paygateTran.paygate_id)?.name} <br />
               Website:{' '}
               {websites.find(p => p.value === paygateTran.site_id)?.label}{' '}
               <br />
@@ -242,9 +229,9 @@ const PaygateTranDetails = () => {
               Khuyến mãi: {paygateTran.bonus} <br />
               <br />
               Ngày tạo: {formatDateTime(paygateTran.created)} <br />
-              Người tạo: {paygateTran.created_by} <br />
+              Người tạo: {getUsernameById(paygateTran.created_by)} <br />
               Ngày cập nhật: {formatDateTime(paygateTran.updated)} <br />
-              Người cập nhật: {paygateTran?.updated_by} <br />
+              Người cập nhật: {getUsernameById(paygateTran?.updated_by)} <br />
             </Item>
             <Item style={{ width: 500 }}>
               <h2>Thanh toán:</h2>

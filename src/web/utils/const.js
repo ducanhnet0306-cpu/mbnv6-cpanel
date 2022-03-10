@@ -99,3 +99,25 @@ export const InputTypeDataSouce = [
     value: 'multicheckbox'
   }
 ];
+
+export const websites = [
+  {
+    label: 'Muaban.net',
+    value: 1
+  },
+  {
+    label: 'Mogi.vn',
+    value: 2
+  }
+];
+
+export const dateTypes = [
+  {
+    value: 'create',
+    label: 'Ngày tạo'
+  },
+  {
+    value: 'payment',
+    label: 'Ngày thanh toán'
+  }
+];

@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { parse, stringify } from 'query-string';
 import { useDispatch, useSelector } from 'react-redux';
-import { paygateTransAction } from 'redux/actions';
+import { paygateAction, paygateTransAction } from 'redux/actions';
 import { useRouter } from 'next/router';
 import { useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -9,7 +9,7 @@ import { useState } from 'react';
 import { Title } from 'components/common';
 import * as yup from 'yup';
 import DataTable from 'components/common/data-table';
-import { MSG_TYPES } from 'utils';
+import { websites, MSG_TYPES, dateTypes } from 'utils';
 import { format } from 'date-fns';
 import {
   Backdrop,
@@ -39,7 +39,7 @@ const defaultPage = 0;
 const defaultWidth = { width: 200 };
 const defaultSize = 'small';
 const limitDays = 180;
-
+const websitesFilter = [{ value: 0, label: 'Tất cả' }, ...websites];
 const getEndDateValid = (start_date, end_date, limit) => {
   let startDate = new Date(start_date);
   let endDate = resetTime(end_date, 23, 59, 59, 999);
@@ -94,17 +94,6 @@ const schema = yup
     keyword: yup.string()
   })
   .required();
-
-const dateTypes = [
-  {
-    value: 'create',
-    label: 'Ngày tạo'
-  },
-  {
-    value: 'payment',
-    label: 'Ngày thanh toán'
-  }
-];
 
 const status = [
   {
@@ -163,26 +152,9 @@ const payGates = [
   }
 ];
 
-const websites = [
-  {
-    label: 'Tất cả',
-    value: 0
-  },
-  {
-    label: 'Muaban.net',
-    value: 1
-  },
-  {
-    label: 'Mogi.vn',
-    value: 2
-  }
-];
-
 const renderStatus = cell => {
   const { is_paid, is_error } = cell.row.values;
-  return (
-    <>{is_error ? 'Lỗi' : is_paid ? 'Đã thanh toán' : 'Chưa thanh toán'}</>
-  );
+  return is_error ? 'Lỗi' : is_paid ? 'Đã thanh toán' : 'Chưa thanh toán';
 };
 const renderActions = ({ cell, dispatch }) => {
   const { id } = cell.row.values;
@@ -306,7 +278,7 @@ const PaygateTrans = () => {
   } = useForm({
     defaultValues: {
       date_type: dateTypes[0].value,
-      site_id: websites[0].value,
+      site_id: websitesFilter[0].value,
       start_date: defaultStartDate,
       end_date: new Date(),
       paygate_id: payGates[0].value,
@@ -320,6 +292,7 @@ const PaygateTrans = () => {
   const { paygateTrans, loading, message, defaultLimit } = useSelector(
     state => state.paygateTran
   );
+  const { paygates } = useSelector(state => state.paygate);
   const { items, total, page, pageCount } = paygateTrans;
   useEffect(() => {
     if (location.hash) {
@@ -333,7 +306,9 @@ const PaygateTrans = () => {
       reset(params);
       fetchPaygateTrans(params, params.offset, params.limit);
     }
+    fetchPaygates();
   }, []);
+
   const onPageChange = (e, page) => {
     const values = getValues();
     let offset = page === 1 ? 0 : (page - 1) * defaultLimit;
@@ -363,11 +338,17 @@ const PaygateTrans = () => {
   };
   useEffect(() => {
     if (message !== null && message.type === MSG_TYPES.ERROR) {
-      toast(message.content);
-      dispatch(paygateTransAction.paygateTranscleanMessage());
+      let { type, content } = message;
+      toast(content, {
+        type,
+        onClose: () => dispatch(paygateTransAction.paygateTranscleanMessage())
+      });
     }
   }, [message]);
 
+  const fetchPaygates = () => {
+    dispatch(paygateAction.getPaygates.request());
+  };
   const fetchPaygateTrans = (params, offset, limit) => {
     params.offset = offset;
     params.limit = limit;
@@ -524,9 +505,9 @@ const PaygateTrans = () => {
                     variant="outlined"
                     size={defaultSize}
                   >
-                    {payGates.map(option => (
-                      <MenuItem key={option.value} value={option.value}>
-                        {option.label}
+                    {paygates.map(option => (
+                      <MenuItem key={option.id} value={option.id}>
+                        {option.name}
                       </MenuItem>
                     ))}
                   </Select>
@@ -546,7 +527,7 @@ const PaygateTrans = () => {
                     variant="outlined"
                     size={defaultSize}
                   >
-                    {websites.map(option => (
+                    {websitesFilter.map(option => (
                       <MenuItem key={option.value} value={option.value}>
                         {option.label}
                       </MenuItem>

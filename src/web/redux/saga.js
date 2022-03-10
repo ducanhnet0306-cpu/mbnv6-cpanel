@@ -21,7 +21,8 @@ import {
   categoryAction,
   postingfieldAction,
   postingAction,
-  paygateTransAction
+  paygateTransAction,
+  paygateAction
 } from './actions';
 
 es6promise.polyfill();
@@ -117,7 +118,8 @@ function* rootSaga() {
     call(categoryAction.saga.watchAll),
     call(postingfieldAction.saga.watchAll),
     call(postingAction.saga.watchAll),
-    call(paygateTransAction.saga.watchAll)
+    call(paygateTransAction.saga.watchAll),
+    call(paygateAction.saga.watchAll)
   ]);
 }
 
