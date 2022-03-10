@@ -119,15 +119,13 @@ const PaygateTranDetails = () => {
   const fetchPaygateTran = id => {
     dispatch(paygateTransAction.getPaygateTran.request({ id: id }));
   };
-  const fetchPaygates = () => {
-    dispatch(paygateAction.getPaygates.request());
-  };
+
   useEffect(() => {
     if (location.hash) {
       const { id } = parse(location.hash, { parseNumbers: true });
       fetchPaygateTran(id);
     }
-    fetchPaygates();
+    dispatch(paygateAction.getPaygates.request());
   }, []);
 
   useEffect(() => {

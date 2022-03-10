@@ -133,25 +133,6 @@ const keywordTypes = [
   }
 ];
 
-const payGates = [
-  {
-    value: 0,
-    label: 'Tất cả'
-  },
-  {
-    value: 1,
-    label: 'Vietcombank'
-  },
-  {
-    value: 2,
-    label: 'Thanh toán qua Ví điện tử Momo'
-  },
-  {
-    value: 3,
-    label: 'Thanh toán qua Ví điện tử ZaloPay'
-  }
-];
-
 const renderStatus = cell => {
   const { is_paid, is_error } = cell.row.values;
   return is_error ? 'Lỗi' : is_paid ? 'Đã thanh toán' : 'Chưa thanh toán';
@@ -306,7 +287,7 @@ const PaygateTrans = () => {
       reset(params);
       fetchPaygateTrans(params, params.offset, params.limit);
     }
-    fetchPaygates();
+    dispatch(paygateAction.getPaygates.request());
   }, []);
 
   const onPageChange = (e, page) => {
@@ -346,9 +327,6 @@ const PaygateTrans = () => {
     }
   }, [message]);
 
-  const fetchPaygates = () => {
-    dispatch(paygateAction.getPaygates.request());
-  };
   const fetchPaygateTrans = (params, offset, limit) => {
     params.offset = offset;
     params.limit = limit;
