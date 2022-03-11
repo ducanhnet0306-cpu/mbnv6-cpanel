@@ -154,7 +154,6 @@ const EditAgent = () => {
   }, [updateAgentMessage]);
 
   const onSubmit = data => {
-    console.log('data', data);
     dispatch(agentAction.updateAgent.request(data));
   };
 

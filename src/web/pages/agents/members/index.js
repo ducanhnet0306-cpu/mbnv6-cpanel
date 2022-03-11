@@ -222,6 +222,8 @@ const Agent = () => {
     []
   );
 
+  const data = { id, phoneNumber, agentName };
+
   return (
     <>
       <MainContent>
@@ -277,9 +279,7 @@ const Agent = () => {
             title="Xóa đại lý"
             content="Bạn muốn xóa đại lý?"
             open={openConfirmDelete}
-            data={id}
-            phoneNumber={phoneNumber}
-            agentName={agentName}
+            data={data}
             onConfirm={onConfirmDelete}
             onCancel={onCancel}
           />

@@ -23,11 +23,7 @@ const propTypes = {
   title: PropTypes.string,
   onConfirm: PropTypes.func,
   onCancel: PropTypes.func,
-  data: PropTypes.any,
-  phoneNumber: PropTypes.string,
-  agentName: PropTypes.string,
-  commissionTypes: PropTypes.array,
-  reviewed_date: PropTypes.instanceOf(Date)
+  data: PropTypes.object
 };
 
 const defaultProps = {
@@ -43,11 +39,7 @@ const CommissionAgentConfirmation = ({
   title,
   onConfirm,
   onCancel,
-  data,
-  phoneNumber,
-  agentName,
-  commissionTypes,
-  reviewed_date
+  data
 }) => {
   const [commissionTypesId, setCommissionTypesId] = useState(0);
   const [isReview, setIsReview] = useState(true);
@@ -55,10 +47,10 @@ const CommissionAgentConfirmation = ({
   const [commissionError, setCommissionError] = useState('');
 
   useEffect(() => {
-    setIsReviewDate(reviewed_date);
-  }, [reviewed_date]);
+    setIsReviewDate(data.reviewDate);
+  }, [data.reviewDate]);
 
-  let commisstionTypeItems = commissionTypes || [];
+  let commisstionTypeItems = data.commissionTypes || [];
 
   if (!isReviewDate) {
     setIsReviewDate(maxDate);
@@ -67,7 +59,7 @@ const CommissionAgentConfirmation = ({
   const clickCheckHandler = () => {
     if (commissionTypesId) {
       setCommissionError('');
-      onConfirm(data, commissionTypesId, isReview, isReviewDate);
+      onConfirm(data.id, commissionTypesId, isReview, isReviewDate);
     } else {
       setCommissionError('Bạn cần chọn hình thức nhận hoa hồng');
     }
@@ -77,10 +69,10 @@ const CommissionAgentConfirmation = ({
     <Dialog open={open}>
       <DialogTitle>{title}</DialogTitle>
       <DialogContent>
-        <DialogContentText>Tên đại lý:{agentName}</DialogContentText>
+        <DialogContentText>Tên đại lý:{data.agentName}</DialogContentText>
       </DialogContent>
       <DialogContent>
-        <DialogContentText>Số điện thoại:{phoneNumber}</DialogContentText>
+        <DialogContentText>Số điện thoại:{data.phoneNumber}</DialogContentText>
       </DialogContent>
       <DialogActions>
         <FormControl fullWidth error={commissionError.length > 0}>
@@ -90,7 +82,7 @@ const CommissionAgentConfirmation = ({
           <Select
             labelId="commission-types-label"
             id="commission-type-select"
-            value={commissionTypesId}
+            value={commissionTypesId || ''}
             label="Hình thức nhận hoa hồng"
             onChange={e => setCommissionTypesId(e.target.value)}
           >

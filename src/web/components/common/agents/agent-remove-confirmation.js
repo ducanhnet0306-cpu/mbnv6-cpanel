@@ -16,9 +16,7 @@ const propTypes = {
   content: PropTypes.string,
   onConfirm: PropTypes.func,
   onCancel: PropTypes.func,
-  data: PropTypes.any,
-  phoneNumber: PropTypes.string,
-  agentName: PropTypes.string
+  data: PropTypes.object
 };
 
 const defaultProps = {
@@ -33,9 +31,7 @@ const RemoveAgentConfirmation = ({
   content,
   onConfirm,
   onCancel,
-  data,
-  phoneNumber,
-  agentName
+  data
 }) => {
   const [confirmPhoneNumber, setConfirmPhoneNumber] = useState('');
 
@@ -52,10 +48,10 @@ const RemoveAgentConfirmation = ({
         </DialogContentText>
       </DialogContent>
       <DialogContent>
-        <DialogContentText>Tên đại lý:{agentName}</DialogContentText>
+        <DialogContentText>Tên đại lý:{data.agentName}</DialogContentText>
       </DialogContent>
       <DialogContent>
-        <DialogContentText>Số điện thoại:{phoneNumber}</DialogContentText>
+        <DialogContentText>Số điện thoại:{data.phoneNumber}</DialogContentText>
       </DialogContent>
       <DialogActions>
         <TextField
@@ -65,9 +61,9 @@ const RemoveAgentConfirmation = ({
       </DialogActions>
       <DialogActions>
         <Button
-          onClick={() => onConfirm(data)}
+          onClick={() => onConfirm(data.id)}
           disabled={
-            confirmPhoneNumber == phoneNumber || phoneNumber == null
+            confirmPhoneNumber == data.phoneNumber || data.phoneNumber == null
               ? false
               : true
           }

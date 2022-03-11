@@ -19,10 +19,7 @@ const propTypes = {
   content: PropTypes.string,
   onConfirm: PropTypes.func,
   onCancel: PropTypes.func,
-  phoneNumber: PropTypes.string,
-  agentName: PropTypes.string,
-  reviewed_date: PropTypes.instanceOf(Date),
-  data: PropTypes.any
+  data: PropTypes.object
 };
 
 const defaultProps = {
@@ -38,17 +35,14 @@ const ReviewAgentConfirmation = ({
   title,
   onConfirm,
   data,
-  onCancel,
-  phoneNumber,
-  agentName,
-  reviewed_date
+  onCancel
 }) => {
   const [isReview, setIsReview] = useState(true);
   const [isReviewDate, setIsReviewDate] = useState(null);
 
   useEffect(() => {
-    setIsReviewDate(reviewed_date);
-  }, [reviewed_date]);
+    setIsReviewDate(data.reviewDate);
+  }, [data.reviewDate]);
 
   const handleChange = e => {
     setIsReview(e.target.checked);
@@ -62,10 +56,10 @@ const ReviewAgentConfirmation = ({
     <Dialog open={open}>
       <DialogTitle>{title}</DialogTitle>
       <DialogContent>
-        <DialogContentText>Tên đại lý:{agentName}</DialogContentText>
+        <DialogContentText>Tên đại lý:{data.agentName}</DialogContentText>
       </DialogContent>
       <DialogContent>
-        <DialogContentText>Số điện thoại:{phoneNumber}</DialogContentText>
+        <DialogContentText>Số điện thoại:{data.phoneNumber}</DialogContentText>
       </DialogContent>
       <DialogContent>
         <DialogContentText>
@@ -94,7 +88,7 @@ const ReviewAgentConfirmation = ({
         />
       </DialogContent>
       <DialogActions>
-        <Button onClick={() => onConfirm(data, isReview, isReviewDate)}>
+        <Button onClick={() => onConfirm(data.id, isReview, isReviewDate)}>
           Xác nhận
         </Button>
         <Button onClick={onCancel}>Bỏ qua</Button>

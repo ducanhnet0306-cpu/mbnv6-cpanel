@@ -7,7 +7,10 @@ import {
   Select,
   FormControl
 } from '@mui/material';
-import DataTable, { RenderIsActive } from 'components/common/data-table';
+import DataTable, {
+  RenderIsActive,
+  RenderDate
+} from 'components/common/data-table';
 import { memo, useEffect, useMemo, useState, useCallback } from 'react';
 import { parse, stringify } from 'query-string';
 import { useDispatch, useSelector } from 'react-redux';
@@ -15,7 +18,6 @@ import { toast } from 'react-toastify';
 import { MainContent } from 'components/layout/common';
 import { useRouter } from 'next/router';
 import { cityAction, userAction, agentAction } from 'redux/actions';
-import { formatDateTime, defaultDateFormat } from 'utils';
 import { MSG_TYPES, roles } from 'utils';
 import { Controller, useForm } from 'react-hook-form';
 import {
@@ -184,6 +186,11 @@ const Agent = () => {
       const { content, type } = reviewAgentMessage;
       const onClose = () => dispatch(agentAction.clearReviewAgentMessage());
       toast(content, { type, onClose });
+      if (type === MSG_TYPES.SUCCESS) {
+        const data = getValues();
+        let page = curPage;
+        pushRouteAndGetAgents(data, page);
+      }
     }
   }, [reviewAgentMessage]);
 
@@ -193,6 +200,11 @@ const Agent = () => {
       const onClose = () =>
         dispatch(agentAction.clearUpdateCommissionMessage());
       toast(content, { type, onClose });
+      if (type === MSG_TYPES.SUCCESS) {
+        const data = getValues();
+        let page = curPage;
+        pushRouteAndGetAgents(data, page);
+      }
     }
   }, [updateCommissionMessage]);
 
@@ -305,6 +317,7 @@ const Agent = () => {
     setReviewDate(null);
   };
 
+  const data = { id, phoneNumber, agentName, reviewDate, commissionTypes };
   // Render
   const columns = useMemo(
     () => (router, onDelete, onReview, onCommission) =>
@@ -358,11 +371,7 @@ const Agent = () => {
           Header: 'Ngày ký hợp đồng',
           accessor: 'contract_date',
           width: 100,
-          Cell: cell => (
-            <>
-              {formatDateTime(cell.row.values.contract_date, defaultDateFormat)}
-            </>
-          )
+          Cell: RenderDate
         },
         {
           id: 'commands',
@@ -685,9 +694,7 @@ const Agent = () => {
             title="Xóa đại lý"
             content="Bạn muốn xóa đại lý?"
             open={openConfirmDelete}
-            data={id}
-            phoneNumber={phoneNumber}
-            agentName={agentName}
+            data={data}
             onConfirm={onConfirmDelete}
             onCancel={onCancel}
           />
@@ -695,22 +702,15 @@ const Agent = () => {
           <ReviewAgentConfirmation
             title="Xét duyệt đại lý"
             open={openConfirmReview}
-            data={id}
-            phoneNumber={phoneNumber}
-            agentName={agentName}
+            data={data}
             onConfirm={onConfirmReview}
-            reviewed_date={reviewDate}
             onCancel={onCancel}
           />
 
           <CommissionAgentConfirmation
             title="Cập nhật hoa hồng"
             open={openConfirmCommission}
-            data={id}
-            phoneNumber={phoneNumber}
-            agentName={agentName}
-            commissionTypes={commissionTypes}
-            reviewed_date={reviewDate}
+            data={data}
             onConfirm={onConfirmCommission}
             onCancel={onCancel}
           />
