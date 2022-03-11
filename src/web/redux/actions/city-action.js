@@ -12,6 +12,9 @@ export const cityAction = {
   getDistrictsByCityId: {
     ...createRequestTypes('DISTRICT_GET_DISTRICTS_BY_CITY_ID')
   },
+  getCityById: {
+    ...createRequestTypes('CITY_GET_CITY_BY_ID')
+  },
 
   CLEAN_MESSAGE: 'CITY_CLEAN_MESSAGE',
   cleanMessage: () => action(cityAction.CLEAN_MESSAGE, {}),
@@ -27,7 +30,8 @@ export const cityAction = {
         saga.watchEditCity,
         saga.watchGetCity,
         saga.watchGetCities,
-        saga.watchGetDistrictsByCityId
+        saga.watchGetDistrictsByCityId,
+        saga.watchGetCityById
       ];
 
       yield utilAction.watchAll(items);
@@ -64,6 +68,10 @@ export const cityAction = {
       );
     },
 
+    *watchGetCityById() {
+      yield takeEvery(cityAction.getCityById.REQUEST, getCityById);
+    },
+
     *watchCleanMessage() {
       yield takeEvery(cityAction.CLEAN_MESSAGE, cleanMessage);
     }
@@ -91,4 +99,9 @@ const getCities = utilAction.bind(cityAction.getCities, cityServices.getCities);
 const getDistrictsByCityId = utilAction.bind(
   cityAction.getDistrictsByCityId,
   cityServices.getDistrictsByCityId
+);
+
+const getCityById = utilAction.bind(
+  cityAction.getCityById,
+  cityServices.getCityById
 );

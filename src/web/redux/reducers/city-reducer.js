@@ -11,14 +11,16 @@ export const initialState = {
     enabled: '', // Response schema does not include this property.
     postal_code: '' // Response schema does not include this property.
   },
-  results: [],
+  cities: [],
+  districts: [],
   loading: false,
   open: false,
   message: {
     type: null,
     content: null
   },
-  onDelete: false
+  onDelete: false,
+  city: { value: {}, _id: 0 }
 };
 
 function cityReducer(state = initialState, action) {
@@ -67,7 +69,7 @@ function cityReducer(state = initialState, action) {
 
       return {
         ...state,
-        results: response,
+        cities: response,
         loading: false,
         onDelete: false
       };
@@ -98,7 +100,7 @@ function cityReducer(state = initialState, action) {
 
       return {
         ...state,
-        results: response,
+        districts: response,
         loading: false,
         onDelete: false
       };
@@ -243,6 +245,31 @@ function cityReducer(state = initialState, action) {
       return {
         ...state,
         loading: false,
+        open: true,
+        message: {
+          type: 'error',
+          content: error.message
+        }
+      };
+    }
+
+    case cityAction.getCityById.REQUEST: {
+      return {
+        ...state,
+        loading: true,
+        message: null
+      };
+    }
+
+    case cityAction.getCityById.SUCCESS: {
+      addIndex(response, 0);
+
+      return { ...state, city: { value: response, _id: p.id }, loading: false };
+    }
+
+    case cityAction.getCityById.FAILURE: {
+      return {
+        ...initialState,
         open: true,
         message: {
           type: 'error',

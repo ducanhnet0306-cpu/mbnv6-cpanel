@@ -15,7 +15,8 @@ export const initialState = {
     type: null,
     content: null
   },
-  onDelete: false
+  onDelete: false,
+  ward: { value: {}, _id: 0 }
 };
 
 function wardReducer(state = initialState, action) {
@@ -179,6 +180,30 @@ function wardReducer(state = initialState, action) {
       return {
         ...state,
         loading: false,
+        open: true,
+        message: {
+          type: 'error',
+          content: error.message
+        }
+      };
+    }
+
+    //get ward by id
+    case wardAction.getWardById.REQUEST: {
+      return {
+        ...state,
+        loading: true,
+        message: null
+      };
+    }
+
+    case wardAction.getWardById.SUCCESS: {
+      return { ...state, ward: { value: response, _id: p.id }, loading: false };
+    }
+
+    case wardAction.getWardById.FAILURE: {
+      return {
+        ...initialState,
         open: true,
         message: {
           type: 'error',

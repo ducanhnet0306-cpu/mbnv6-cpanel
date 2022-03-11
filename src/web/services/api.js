@@ -77,6 +77,17 @@ class http {
     response: undefined
   };
 
+  createRequestWithInterceptorUpload = async (method, body = undefined) => {
+    const request = {
+      method: method
+    };
+    if (body) request.body = body;
+    if (typeof this.interceptors.request === 'function') {
+      return await this.interceptors.request(request);
+    }
+    return request;
+  };
+
   createRequestWithInterceptor = async (method, body = undefined) => {
     const request = {
       method: method,
@@ -121,6 +132,14 @@ class http {
 
   delete = async (pathAndQuery, body) => {
     const request = await this.createRequestWithInterceptor('DELETE', body);
+    return await this.fetchWithInterceptor(
+      this.baseUrl + pathAndQuery,
+      request
+    );
+  };
+
+  upload = async (pathAndQuery, body) => {
+    const request = await this.createRequestWithInterceptorUpload('POST', body);
     return await this.fetchWithInterceptor(
       this.baseUrl + pathAndQuery,
       request

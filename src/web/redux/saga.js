@@ -23,7 +23,11 @@ import {
   postingAction,
   paygateTransAction,
   paygateAction,
-  agentAction
+  agentAction,
+  seoAction,
+  streetAction,
+  projectAction,
+  mediaAction
 } from './actions';
 
 es6promise.polyfill();
@@ -121,7 +125,11 @@ function* rootSaga() {
     call(postingAction.saga.watchAll),
     call(paygateTransAction.saga.watchAll),
     call(paygateAction.saga.watchAll),
-    call(agentAction.saga.watchAll)
+    call(agentAction.saga.watchAll),
+    call(seoAction.saga.watchAll),
+    call(streetAction.saga.watchAll),
+    call(projectAction.saga.watchAll),
+    call(mediaAction.saga.watchAll)
   ]);
 }
 
