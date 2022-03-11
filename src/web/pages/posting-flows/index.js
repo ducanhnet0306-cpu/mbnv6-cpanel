@@ -250,7 +250,6 @@ const PostingFlows = () => {
           items={postingFlows}
           limit={defaultLimit}
           loading={loading}
-          stickyHeader
           mode="normal"
           page={curPage}
           pageCount={pageCount}

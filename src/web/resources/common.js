@@ -160,28 +160,37 @@ export const resources = {
     updatePageTitle: 'Chỉnh sửa Flow',
     /** Thiếu thông tin Tên. */
     nameIsRequired: 'Thiếu thông tin Tên Flow'
-    },
+  },
 
-   postingfield: {
-        tableNameIsRequired: 'Thiếu thông tin bảng dữ liệu',
-        groupIdIsRequired: 'Thiếu thông tin nhóm',
-        nameIsRequired: 'Thiếu thông tin tên trường dữ liệu',
-        labelIsRequired: 'Thiếu thông tin tên nhãn',
-        dataTypeIsRequired: 'Thiếu thông tin kiểu dữ liệu',
-        dataSourceInvalid: 'Data source không hợp lệ',
-        inputTypeIsRequired: 'Thiếu thông tin đầu vào dữ liệu',
-        minValueInvalid: 'Giá trị nhỏ nhất không hợp lệ',
-        minValueMustLessThanMaxValue:
-            'Giá trị nhỏ nhất phải nhỏ hơn giá trị lớn nhất',
-        maxValueInvalid: 'Giá trị lớn nhất không hợp lệ',
-        maxValueMustLessThanMinValue:
-            'Giá trị lớn nhất phải lớn hơn giá trị nhỏ nhất',
-        minLengthInvalid: 'Độ dài nhỏ nhất không hợp lệ',
-        minLengthMustLessThanMaxLength:
-            'Độ dài nhỏ nhất phải nhỏ hơn độ dài lớn nhất',
-        maxLengthInvalid: 'Độ dài lớn nhất không hợp lệ',
-        maxLengthMustLessThanMinLength:
-            'Độ dài lớn nhất phải lớn hơn độ dài nhỏ nhất',
-        parentIdInvalid: 'Giá trị cấp cha phải lớn hơn 0'
-    }
+  postingfield: {
+    tableNameIsRequired: 'Thiếu thông tin bảng dữ liệu',
+    groupIdIsRequired: 'Thiếu thông tin nhóm',
+    nameIsRequired: 'Thiếu thông tin tên trường dữ liệu',
+    labelIsRequired: 'Thiếu thông tin tên nhãn',
+    dataTypeIsRequired: 'Thiếu thông tin kiểu dữ liệu',
+    dataSourceInvalid: 'Data source không hợp lệ',
+    inputTypeIsRequired: 'Thiếu thông tin đầu vào dữ liệu',
+    minValueInvalid: 'Giá trị nhỏ nhất không hợp lệ',
+    minValueMustLessThanMaxValue:
+      'Giá trị nhỏ nhất phải nhỏ hơn giá trị lớn nhất',
+    maxValueInvalid: 'Giá trị lớn nhất không hợp lệ',
+    maxValueMustLessThanMinValue:
+      'Giá trị lớn nhất phải lớn hơn giá trị nhỏ nhất',
+    minLengthInvalid: 'Độ dài nhỏ nhất không hợp lệ',
+    minLengthMustLessThanMaxLength:
+      'Độ dài nhỏ nhất phải nhỏ hơn độ dài lớn nhất',
+    maxLengthInvalid: 'Độ dài lớn nhất không hợp lệ',
+    maxLengthMustLessThanMinLength:
+      'Độ dài lớn nhất phải lớn hơn độ dài nhỏ nhất',
+    parentIdInvalid: 'Giá trị cấp cha phải lớn hơn 0'
+  },
+
+  agent: {
+    parentIdIsRequired: 'Thiếu thông tin cấp cha',
+    cityIdIsRequired: 'Thiếu thông tin tỉnh thành',
+    agentTypeIdIsRequired: 'Thiếu thông tin loại đại lý',
+    agentNameIsRequired: 'Thiếu thông tin tên đại lý',
+    agentAddressIsRequired: 'Thiếu thông tin địa chỉ',
+    bankNameIsRequired: 'Thiếu thông tin tên ngân hàng'
+  }
 };

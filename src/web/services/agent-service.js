@@ -1,0 +1,19 @@
+import { stringify } from 'query-string';
+import { useApi } from './api';
+
+const IDENTITY_API_URL = process.env.IDENTITY_API_URL + '/v1/';
+const usePrivateApi = () => useApi(IDENTITY_API_URL, true);
+
+export const agentServices = {
+  getAgents: p => usePrivateApi().get(`agents?${stringify(p)}`),
+  deleteAgent: p => usePrivateApi().delete(`agents/${p.id}`, p),
+  getAgent: p => usePrivateApi().get(`agents/${p.id}`),
+  updateAgent: p => usePrivateApi().put(`agents/${p.user_id}`, p),
+  reviewAgent: p => usePrivateApi().put(`agents/${p.id}/review`, p),
+  getAgentSelfChilds: p =>
+    usePrivateApi().get(`agents/${p.parent_id}/self-childs?${stringify(p)}`),
+  addInvitation: p => usePrivateApi().post(`agents/${p.id}/invites`, p),
+  getCommissionTypes: p => usePrivateApi().get(`agents/commission-types`),
+  updateAgentCommission: p =>
+    usePrivateApi().put(`agents/${p.id}/commission`, p)
+};

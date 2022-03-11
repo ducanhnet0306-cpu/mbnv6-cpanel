@@ -13,3 +13,7 @@ export * from './phone-input';
 export * from './snackbar';
 export * from './title';
 export * from './verify-otp';
+export * from './agents/removeAgentConfirmation';
+export * from './agents/reviewAgentConfirmation';
+export * from './agents/addAgentConfirmation';
+export * from './agents/commissionAgentConfirmation';
