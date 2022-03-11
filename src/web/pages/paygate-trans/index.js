@@ -262,7 +262,7 @@ const PaygateTrans = () => {
       site_id: websitesFilter[0].value,
       start_date: defaultStartDate,
       end_date: new Date(),
-      paygate_id: payGates[0].value,
+      paygate_id: 0,
       status: status[0].value,
       keyword_type: keywordTypes[0].value,
       keyword: ''
