@@ -30,6 +30,7 @@ import {
   defaultDateMask,
   resetTime
 } from 'utils/datetimeHelper';
+import { Title } from 'components/common';
 
 const defaultSize = 'small';
 const defaultWidth = { width: 200 };
@@ -304,7 +305,7 @@ const Invoices = () => {
 
   return (
     <Box m={4}>
-      <h1>Danh sách hóa đơn</h1>
+      <Title name="Danh sách hóa đơn" />
       <br />
       <Backdrop
         open={loading}

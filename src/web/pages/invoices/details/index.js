@@ -107,7 +107,7 @@ const InvoiceDetails = () => {
   return (
     <Box m={4}>
       <Breadcrumbs separator="›" aria-label="breadcrumb">
-        <Chip label="< Danh sách hóa đơn" onClick={() => router.back()} />
+        <Chip label="< Quay lại" onClick={() => router.back()} />
       </Breadcrumbs>
       <h1>Chi tiết hóa đơn</h1>
       {error !== undefined && <Alert severity="warning">{error.message}</Alert>}

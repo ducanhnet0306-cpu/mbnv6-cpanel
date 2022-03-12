@@ -15,3 +15,5 @@ export * from './posting-flow-fied-services';
 export * from './category-services';
 export * from './postingfield-services';
 export * from './posting-services';
+export * from './paygate-trans-services';
+export * from './paygate-services';

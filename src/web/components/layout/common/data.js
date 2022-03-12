@@ -191,6 +191,10 @@ const data = [
       {
         name: 'Transfer History',
         link: '/history'
+      },
+      {
+        name: 'Giao dịch',
+        link: '/paygate-trans'
       }
     ],
     icon: <ScreenSearchDesktopIcon />

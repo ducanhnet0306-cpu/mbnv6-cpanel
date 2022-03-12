@@ -18,6 +18,8 @@ import postingFlowFieldReducer from './posting-flow-field-reducer';
 import categoryReducer from './category-reducer';
 import postingfieldReducer from './postingfield-reducer';
 import postingReducer from './posting-reducer';
+import paygateTransReducer from './paygate-trans-reducer';
+import paygateReducer from './paygate-reducer';
 
 const rootReducer = combineReducers({
   city: cityReducer,
@@ -38,7 +40,9 @@ const rootReducer = combineReducers({
   postingFlowField: postingFlowFieldReducer,
   category: categoryReducer,
   postingfield: postingfieldReducer,
-  posting: postingReducer
+  posting: postingReducer,
+  paygateTran: paygateTransReducer,
+  paygate: paygateReducer
 });
 
 export default rootReducer;

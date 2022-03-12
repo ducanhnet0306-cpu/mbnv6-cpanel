@@ -18,3 +18,5 @@ export * from './posting-flow-field-action';
 export * from './category-action';
 export * from './postingfield-action';
 export * from './posting-action';
+export * from './paygate-trans-action';
+export * from './paygate-action';
