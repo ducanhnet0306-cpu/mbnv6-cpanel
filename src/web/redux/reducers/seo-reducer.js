@@ -3,7 +3,7 @@ const { seoAction, singleSeoActions } = require('redux/actions');
 
 const initialState = {
   uploadImage: null,
-  items: [],
+  seos: [],
   loading: false,
   open: false,
   message: {
@@ -29,7 +29,7 @@ function seoReducer(state = initialState, action) {
 
       return {
         ...state,
-        items: res,
+        seos: res,
         loading: false,
         onDelete: false
       };
@@ -90,7 +90,7 @@ function seoReducer(state = initialState, action) {
     case seoAction.addSeo.SUCCESS: {
       return {
         ...state,
-        items: res,
+        seos: res,
         loading: false,
         status: true,
         open: true,
@@ -123,7 +123,7 @@ function seoReducer(state = initialState, action) {
     case seoAction.editSeo.SUCCESS: {
       return {
         ...state,
-        items: res,
+        seos: res,
         loading: false,
         status: true,
         open: true,

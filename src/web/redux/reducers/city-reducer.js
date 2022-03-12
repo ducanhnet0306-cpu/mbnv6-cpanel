@@ -253,31 +253,6 @@ function cityReducer(state = initialState, action) {
       };
     }
 
-    case cityAction.getCityById.REQUEST: {
-      return {
-        ...state,
-        loading: true,
-        message: null
-      };
-    }
-
-    case cityAction.getCityById.SUCCESS: {
-      addIndex(response, 0);
-
-      return { ...state, city: { value: response, _id: p.id }, loading: false };
-    }
-
-    case cityAction.getCityById.FAILURE: {
-      return {
-        ...initialState,
-        open: true,
-        message: {
-          type: 'error',
-          content: error.message
-        }
-      };
-    }
-
     // CLEAN.
     case cityAction.CLEAN_MESSAGE: {
       return {

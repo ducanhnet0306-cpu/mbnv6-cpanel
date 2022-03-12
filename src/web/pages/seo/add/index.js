@@ -18,26 +18,29 @@ import { seoAction, cityAction, wardAction } from 'redux/actions';
 import { Fragment, memo, useEffect, useState } from 'react';
 import styles from 'pages/functions/function.module.scss';
 import EditorWrapper from 'components/common/editor';
-import { toast } from 'react-toastify';
 import { parse } from 'query-string';
-import cities from 'pages/cities';
 
 const addSeo = () => {
-  const { items, open, message, status } = useSelector(state => state.seo);
   const dispatch = useDispatch();
   const onSubmit = (data, e) => {
     e.preventDefault();
 
-    dispatch(seoAction.addSeo.request({ ...data }));
+    if (seos.id == undefined) {
+      dispatch(seoAction.addSeo.request({ ...data }));
+    }
 
-    reset(
-      { ...null },
-      {
-        keepDirty: false,
-        keepDefaultValues: true,
-        keepValues: false
-      }
-    );
+    if (seos.id > 0) {
+      dispatch(seoAction.editSeo.request({ ...data }));
+    }
+
+    // reset(
+    //   { ...null },
+    //   {
+    //     keepDirty: false,
+    //     keepDefaultValues: true,
+    //     keepValues: false
+    //   }
+    // );
   };
 
   const [input, setInput] = useState({});
@@ -45,47 +48,41 @@ const addSeo = () => {
   const [currentCity, setCurrentCity] = useState(null);
   const [currentDistrict, setCurrentDistrict] = useState(null);
 
+  const { seos, open, message, status } = useSelector(state => state.seo);
+  const { result } = useSelector(state => state.city);
+  const { wardById } = useSelector(state => state.ward);
+
+  const getCity = ({ id }) => {
+    dispatch(cityAction.getCity.request({ id: id }));
+  };
+  const getWard = ({ id }) => {
+    dispatch(wardAction.getWard.request({ id: id }));
+  };
+
+  useEffect(() => {
+    if (result.id == input?.cities) {
+      setCurrentCity(result);
+    }
+    if (result.id == input?.districts) {
+      setCurrentDistrict(result);
+    }
+  }, [result]);
+
   useEffect(() => {
     if (location.hash) {
       const params = parse(location.hash, { parseNumbers: true });
       setInput(params);
-      getCityById({ id: params.cities });
-      getCityById({ id: params.districts });
-      getWardById({ id: params.FilterId });
+      getCity({ id: params.cities });
+      setCurrentCity(result);
+      getCity({ id: params.districts });
+      setCurrentDistrict(result);
+      getWard({ id: params.FilterId });
     }
   }, []);
-
-  const { city } = useSelector(state => state.city);
-  const getCityById = ({ id }) => {
-    dispatch(cityAction.getCityById.request({ id }));
-  };
-
-  const { ward } = useSelector(state => state.ward);
-  const getWardById = ({ id }) => {
-    dispatch(wardAction.getWardById.request({ id }));
-  };
-
-  useEffect(() => {
-    if (city.value.id == input?.cities) {
-      setCurrentCity(city);
-    }
-    if (city.value.id == input?.districts) {
-      setCurrentDistrict(city);
-    }
-  }, [city]);
 
   const handleClean = () => {
     dispatch(seoAction.cleanMessage());
   };
-
-  useEffect(() => {
-    if (message) {
-      toast(message.content, {
-        type: message.type,
-        onClose: () => dispatch(seoAction.cleanMessage())
-      });
-    }
-  }, [message]);
 
   const {
     control,
@@ -159,10 +156,8 @@ const addSeo = () => {
             <Fragment>
               {input?.cities > 0 && (
                 <Typography variant="subtitle2">
-                  Khu vực: {currentDistrict.value.name}
-                  {input?.cities > 0 && (
-                    <span> - {currentCity.value.name}</span>
-                  )}
+                  Khu vực: {currentDistrict.name}
+                  {input?.cities > 0 && <span> - {currentCity.name}</span>}
                 </Typography>
               )}
             </Fragment>
@@ -170,9 +165,9 @@ const addSeo = () => {
             {input?.refer_type_id == 8 && (
               <Fragment>
                 <Typography variant="subtitle2">
-                  Phường: {ward.value.name}
-                  <span> - {currentDistrict.value.name}</span>
-                  <span> - {currentCity.value.name}</span>
+                  Phường: {wardById.name}
+                  <span> - {currentDistrict.name}</span>
+                  <span> - {currentCity.name}</span>
                 </Typography>
               </Fragment>
             )}
@@ -365,9 +360,8 @@ const addSeo = () => {
                 variant="contained"
                 sx={{ maxWidth: 200, alignSelf: 'flex-end' }}
                 color="warning"
-                // disabled={!isDirty || isSubmitting}
               >
-                Thêm mới
+                Cập nhật
               </Button>
             </Stack>
           </Stack>

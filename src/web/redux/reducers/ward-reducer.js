@@ -2,7 +2,7 @@ import { addIndex } from 'utils';
 import { wardAction } from '../actions/ward-action';
 
 export const initialState = {
-  result: {
+  wardById: {
     id: 0,
     code: '',
     code_url: '',
@@ -37,7 +37,7 @@ function wardReducer(state = initialState, action) {
     case wardAction.getWard.SUCCESS: {
       return {
         ...state,
-        result: { ...response },
+        wardById: { ...response },
         loading: false
       };
     }
@@ -180,30 +180,6 @@ function wardReducer(state = initialState, action) {
       return {
         ...state,
         loading: false,
-        open: true,
-        message: {
-          type: 'error',
-          content: error.message
-        }
-      };
-    }
-
-    //get ward by id
-    case wardAction.getWardById.REQUEST: {
-      return {
-        ...state,
-        loading: true,
-        message: null
-      };
-    }
-
-    case wardAction.getWardById.SUCCESS: {
-      return { ...state, ward: { value: response, _id: p.id }, loading: false };
-    }
-
-    case wardAction.getWardById.FAILURE: {
-      return {
-        ...initialState,
         open: true,
         message: {
           type: 'error',

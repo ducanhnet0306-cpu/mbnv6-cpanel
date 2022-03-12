@@ -46,7 +46,11 @@ export const seoServices = {
         // Test thành công:
         resolve({
           success: true,
-          response: { code: 'success', message: 'Cập nhật thành công' }
+          response: {
+            id: 175808,
+            code: 'success',
+            message: 'Cập nhật thành công'
+          }
         })
       // Test thất bại (404):
       // resolve({

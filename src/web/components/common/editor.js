@@ -67,7 +67,7 @@ const EditorWrapper = props => {
   const [images, setImages] = useState([]);
   const dispatch = useDispatch();
   const [openDialog, setOpenDialog] = useState(false);
-  const { uploadImage, items } = useSelector(state => state.seo);
+  const { uploadImage, seos } = useSelector(state => state.seo);
   const medias = useSelector(state => state.media.medias);
 
   const handleDialogClose = () => {
@@ -83,8 +83,8 @@ const EditorWrapper = props => {
   };
 
   useEffect(() => {
-    if (items.id) {
-      getMediasByReferId({ referId: items.id });
+    if (seos.id) {
+      getMediasByReferId({ referId: seos.id });
     }
   }, [medias]);
 
@@ -95,7 +95,7 @@ const EditorWrapper = props => {
         mac: uploadImage.mac,
         path: uploadImage.path,
         refer_type_id: 12,
-        refer_id: items.id,
+        refer_id: seos.id,
         media_type: 1,
         width: 0,
         height: 0,
@@ -151,7 +151,7 @@ const EditorWrapper = props => {
 
   return (
     <Fragment>
-      {items.id >= 0 && (
+      {seos.id >= 0 && (
         <Stack
           direction="row"
           alignItems="flex-start"
@@ -248,7 +248,7 @@ const EditorWrapper = props => {
               input.click();
             }
           }}
-        ></Editor>
+        />
       </Stack>
 
       <BootstrapDialog onClose={handleDialogClose} open={openDialog}>

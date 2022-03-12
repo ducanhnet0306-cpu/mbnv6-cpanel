@@ -39,8 +39,6 @@ const defaultSx = { width: 200 };
 const RenderCommand = ({ cell, dispatch, router }) => {
   const { id, active } = cell.row.original;
 
-  let has_roles = active !== 0;
-
   const handleDelete = e => {
     e.preventDefault();
     dispatch(seoAction.deleteSeo.request({ id: id }));
@@ -56,7 +54,7 @@ const RenderCommand = ({ cell, dispatch, router }) => {
             e.preventDefault();
             router.push(
               {
-                pathname: '/seo/edit',
+                pathname: '/seo/add',
                 hash: stringify({ id })
               },
               null,
@@ -193,13 +191,16 @@ const active_approve = [
 
 const Seo = () => {
   const dispatch = useDispatch();
+  const ref = useRef();
+  const router = useRouter();
+
   const [input, setInput] = useState({});
+  const [referType, setReferType] = useState('');
+  const [filter, setFilter] = useState([]);
 
   const handleChange = value => event => {
     setInput({ ...input, [value]: event.target.value });
   };
-
-  const router = useRouter();
 
   const handlePost = e => {
     e.preventDefault();
@@ -216,68 +217,62 @@ const Seo = () => {
     getSeo({ ...input, offset: 0 });
   };
 
-  const { items, loading } = useSelector(state => state.seo);
+  const { seos, loading } = useSelector(state => state.seo);
+  const { districts, cities } = useSelector(state => state.city);
+  const { results } = useSelector(state => state.ward);
+  const { streets } = useSelector(state => state.street);
+  const { projects } = useSelector(state => state.project);
 
   const getSeo = () => {
     dispatch(seoAction.getSeo.request());
   };
+  const getCities = () => {
+    dispatch(cityAction.getCities.request());
+  };
+  const getDistrictsByCityId = ({ cityId }) => {
+    dispatch(cityAction.getDistrictsByCityId.request({ cityId }));
+  };
+  const getWardsByDistrictId = ({ districtId }) => {
+    dispatch(wardAction.getWardsByDistrictId.request({ districtId }));
+  };
+  const getStreetsByDistrictId = ({ districtId }) => {
+    dispatch(wardAction.getWardsByDistrictId.request({ districtId }));
+  };
+  const getProjectsByDistrictId = ({ districtId }) => {
+    dispatch(projectAction.getProjectsByDistrictId.request({ districtId }));
+  };
 
-  const { cities } = useSelector(state => state.city);
-
+  // Effects.
   useEffect(() => {
     getCities();
   }, []);
 
-  const getCities = () => {
-    dispatch(cityAction.getCities.request());
-  };
-
-  const { districts } = useSelector(state => state.city);
-
-  const ref = useRef();
-  // Effects.
   useEffect(() => {
     ref.current = parse(location.hash, { parseNumbers: true });
 
     getDistrictsByCityId({ cityId: ref.current.cityId });
   }, []);
 
-  const getDistrictsByCityId = ({ cityId }) => {
-    dispatch(cityAction.getDistrictsByCityId.request({ cityId }));
-  };
-
-  const { results } = useSelector(state => state.ward);
-
-  // Effects.
   useEffect(() => {
     ref.current = parse(location.hash, { parseNumbers: true });
 
     getWardsByDistrictId({ districtId: ref.current.districtId });
   }, []);
 
-  const [value, setValue] = useState('');
-  const [data, setData] = useState([]);
-
   useEffect(() => {
-    if (value == 0) {
-      setData([]);
+    if (referType == 0) {
+      setFilter([]);
     }
-    if (value == 3) {
-      setData(streets);
+    if (referType == 3) {
+      setFilter(streets);
     }
-    if (value == 8) {
-      setData(results);
+    if (referType == 8) {
+      setFilter(results);
     }
-    if (value == 5) {
-      setData(projects);
+    if (referType == 5) {
+      setFilter(projects);
     }
-  }, [value]);
-
-  const getWardsByDistrictId = ({ districtId }) => {
-    dispatch(wardAction.getWardsByDistrictId.request({ districtId }));
-  };
-
-  const { streets } = useSelector(state => state.street);
+  }, [referType]);
 
   useEffect(() => {
     ref.current = parse(location.hash, { parseNumbers: true });
@@ -285,26 +280,15 @@ const Seo = () => {
     getStreetsByDistrictId({ districtId: ref.current.districtId });
   }, []);
 
-  const getStreetsByDistrictId = ({ districtId }) => {
-    dispatch(wardAction.getWardsByDistrictId.request({ districtId }));
-  };
-
-  const { projects } = useSelector(state => state.project);
-
   useEffect(() => {
     ref.current = parse(location.hash, { parseNumbers: true });
 
     getProjectsByDistrictId({ districtId: ref.current.districtId });
   }, []);
 
-  const getProjectsByDistrictId = ({ districtId }) => {
-    dispatch(projectAction.getProjectsByDistrictId.request({ districtId }));
-  };
-
   // Render
   const renderPage = cell => {
     const { original } = cell.row;
-    console.log('cell', cell);
     return (
       <Fragment>
         <Typography variant="subtitle2">1. {original.namePage}</Typography>
@@ -501,18 +485,7 @@ const Seo = () => {
                 value={input?.refer_type_id}
                 onChange={event => {
                   const item = event.target.value;
-                  if (item == 0) {
-                    setValue(0);
-                  }
-                  if (item == 3) {
-                    setValue(3);
-                  }
-                  if (item == 8) {
-                    setValue(8);
-                  }
-                  if (item == 5) {
-                    setValue(5);
-                  }
+                  setReferType(item);
 
                   setInput(state => ({
                     ...state,
@@ -538,7 +511,7 @@ const Seo = () => {
                 disabled={districts.length === 0}
                 onChange={handleChange('FilterId')}
               >
-                {data.map(option => (
+                {filter.map(option => (
                   <MenuItem key={option.id} value={option.id}>
                     {option.name}
                   </MenuItem>
@@ -648,7 +621,7 @@ const Seo = () => {
           loading={loading}
           columns={columns}
           onChange={() => 0}
-          items={items}
+          items={seos}
         />
       </MainContent>
     </>
