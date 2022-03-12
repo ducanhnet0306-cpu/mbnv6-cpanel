@@ -1,0 +1,130 @@
+import { action, utilAction, createRequestTypes } from '.';
+import { takeEvery } from 'redux-saga/effects';
+import { agentServices } from 'services';
+
+export const agentAction = {
+  CLEAR_GET_AGENTS_MESSAGE: 'AGENT_CLEAN_GET_AGENT_MESSAGE',
+  clearGetAgentsMessage: () => action(agentAction.CLEAR_GET_AGENTS_MESSAGE, {}),
+  CLEAR_DELETE_AGENT_MESSAGE: 'AGENT_CLEAR_DELETE_AGENT_MESSAGE',
+  clearDeleteAgentMessage: () => action(agentAction.CLEAR_DELETE_AGENT_MESSAGE),
+  CLEAR_GET_AGENT_MESSAGE: 'AGENT_CLEAR_GET_AGENT_MESSAGE',
+  clearGetAgentMessage: () => action(agentAction.CLEAR_GET_AGENT_MESSAGE),
+  CLEAR_UPDATE_AGENT_MESSAGE: 'AGENT_CLEAR_UPDATE_AGENT_MESSAGE',
+  clearUpdateAgentMessage: () => action(agentAction.CLEAR_UPDATE_AGENT_MESSAGE),
+  CLEAR_REVIEW_AGENT_MESSAGE: 'AGENT_CLEAR_REVIEW_AGENT_MESSAGE',
+  clearReviewAgentMessage: () => action(agentAction.CLEAR_REVIEW_AGENT_MESSAGE),
+  CLEAR_ADD_INVITATION_MESSAGE: 'AGENT_CLEAR_ADD_INVITATION_MESSAGE',
+  clearAddInvitationMessage: () =>
+    action(agentAction.CLEAR_ADD_INVITATION_MESSAGE),
+  CLEAR_GET_AGENT_SELF_CHILDS_MESSAGE:
+    'AGENT_CLEAR_GET_AGENT_SELF_CHILDS_MESSAGE',
+  clearGetAgentSelfChildsMessage: () =>
+    action(agentAction.CLEAR_GET_AGENT_SELF_CHILDS_MESSAGE),
+  CLEAR_UPDATE_COMMISSION_MESSAGE: 'AGENT_CLEAR_UPDATE_COMMISSION_MESSAGE',
+  clearUpdateCommissionMessage: () =>
+    action(agentAction.CLEAR_UPDATE_COMMISSION_MESSAGE),
+  getAgents: { ...createRequestTypes('AGENT_GET_AGENTS') },
+  deleteAgent: { ...createRequestTypes('AGENT_DELETE_AGENT') },
+  getAgent: { ...createRequestTypes('AGENT_GET_AGENT') },
+  updateAgent: { ...createRequestTypes('AGENT_PUT_AGENTS') },
+  reviewAgent: { ...createRequestTypes('AGENT_REVIEW_AGENTS') },
+  getAgentSelfChilds: { ...createRequestTypes('AGENT_GET_SELF_CHILDS_AGENTS') },
+  addInvitation: { ...createRequestTypes('AGENT_ADD_INVITATION_AGENTS') },
+  getCommissionTypes: {
+    ...createRequestTypes('AGENT_GET_COMMISSION_TYPES_AGENTS')
+  },
+  updateAgentCommission: {
+    ...createRequestTypes('AGENT_PUT_COMMISSION_AGENTS')
+  },
+
+  // Saga Watchers.
+  saga: {
+    *watchAll() {
+      const saga = agentAction.saga;
+      const items = [
+        saga.watchGetAgents,
+        saga.watchDeleteAgent,
+        saga.watchGetAgent,
+        saga.watchUpdateAgent,
+        saga.watchReviewAgent,
+        saga.watchGetAgentSelfChilds,
+        saga.watchAddInvitation,
+        saga.watchGetCommissionTypes,
+        saga.watchUpdateAgentCommission
+      ];
+
+      yield utilAction.watchAll(items);
+    },
+
+    *watchGetAgents() {
+      yield takeEvery(agentAction.getAgents.REQUEST, getAgents);
+    },
+    *watchDeleteAgent() {
+      yield takeEvery(agentAction.deleteAgent.REQUEST, deleteAgent);
+    },
+    *watchGetAgent() {
+      yield takeEvery(agentAction.getAgent.REQUEST, getAgent);
+    },
+    *watchUpdateAgent() {
+      yield takeEvery(agentAction.updateAgent.REQUEST, updateAgent);
+    },
+    *watchReviewAgent() {
+      yield takeEvery(agentAction.reviewAgent.REQUEST, reviewAgent);
+    },
+    *watchGetAgentSelfChilds() {
+      yield takeEvery(
+        agentAction.getAgentSelfChilds.REQUEST,
+        getAgentSelfChilds
+      );
+    },
+    *watchAddInvitation() {
+      yield takeEvery(agentAction.addInvitation.REQUEST, addInvitation);
+    },
+    *watchGetCommissionTypes() {
+      yield takeEvery(
+        agentAction.getCommissionTypes.REQUEST,
+        getCommissionTypes
+      );
+    },
+    *watchUpdateAgentCommission() {
+      yield takeEvery(
+        agentAction.updateAgentCommission.REQUEST,
+        updateAgentCommission
+      );
+    }
+  }
+};
+
+const getAgents = utilAction.bind(
+  agentAction.getAgents,
+  agentServices.getAgents
+);
+const deleteAgent = utilAction.bind(
+  agentAction.deleteAgent,
+  agentServices.deleteAgent
+);
+const getAgent = utilAction.bind(agentAction.getAgent, agentServices.getAgent);
+const updateAgent = utilAction.bind(
+  agentAction.updateAgent,
+  agentServices.updateAgent
+);
+const reviewAgent = utilAction.bind(
+  agentAction.reviewAgent,
+  agentServices.reviewAgent
+);
+const getAgentSelfChilds = utilAction.bind(
+  agentAction.getAgentSelfChilds,
+  agentServices.getAgentSelfChilds
+);
+const addInvitation = utilAction.bind(
+  agentAction.addInvitation,
+  agentServices.addInvitation
+);
+const getCommissionTypes = utilAction.bind(
+  agentAction.getCommissionTypes,
+  agentServices.getCommissionTypes
+);
+const updateAgentCommission = utilAction.bind(
+  agentAction.updateAgentCommission,
+  agentServices.updateAgentCommission
+);

@@ -37,7 +37,8 @@ const data = [
       {
         name: 'Quản lý tài khoản - Mật khẩu',
         link: '/users/reset-password'
-      }
+      },
+      { name: 'Quản lý tài khoản đại lý', link: '/agents' }
     ]
   },
   {
