@@ -18,3 +18,4 @@ export * from './posting-services';
 export * from './paygate-trans-services';
 export * from './paygate-services';
 export * from './agent-service';
+export * from './payments-staff-services';
