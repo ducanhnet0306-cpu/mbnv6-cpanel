@@ -109,25 +109,27 @@ const page = [
   }
 ];
 
+const ReferTypes = { eight: 8, three: 3, five: 5, zero: 0 };
+
 const refer_type_id = [
   {
     value: '',
     label: ''
   },
   {
-    value: 0,
+    value: ReferTypes.zero,
     label: 'Đường/Phường'
   },
   {
-    value: 3,
+    value: ReferTypes.three,
     label: 'Đường'
   },
   {
-    value: 8,
+    value: ReferTypes.eight,
     label: 'Phường'
   },
   {
-    value: 5,
+    value: ReferTypes.five,
     label: 'Dự án'
   }
 ];
@@ -260,16 +262,16 @@ const Seo = () => {
   }, []);
 
   useEffect(() => {
-    if (referType == 0) {
+    if (referType == ReferTypes.zero) {
       setFilter([]);
     }
-    if (referType == 3) {
+    if (referType == ReferTypes.three) {
       setFilter(streets);
     }
-    if (referType == 8) {
+    if (referType == ReferTypes.eight) {
       setFilter(results);
     }
-    if (referType == 5) {
+    if (referType == ReferTypes.five) {
       setFilter(projects);
     }
   }, [referType]);

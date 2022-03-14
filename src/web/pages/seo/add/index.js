@@ -19,6 +19,7 @@ import { Fragment, memo, useEffect, useState } from 'react';
 import styles from 'pages/functions/function.module.scss';
 import EditorWrapper from 'components/common/editor';
 import { parse } from 'query-string';
+import { toast } from 'react-toastify';
 
 const addSeo = () => {
   const dispatch = useDispatch();
@@ -47,6 +48,8 @@ const addSeo = () => {
 
   const [currentCity, setCurrentCity] = useState(null);
   const [currentDistrict, setCurrentDistrict] = useState(null);
+
+  const ReferTypes = { eight: 8, three: 3, five: 5, zero: 0 };
 
   const { seos, open, message, status } = useSelector(state => state.seo);
   const { result } = useSelector(state => state.city);
@@ -79,6 +82,16 @@ const addSeo = () => {
       getWard({ id: params.FilterId });
     }
   }, []);
+
+  // Show thông báo.
+  useEffect(() => {
+    if (message) {
+      toast(message.content, {
+        type: message.type,
+        onClose: () => dispatch(seoAction.cleanMessage())
+      });
+    }
+  }, [message]);
 
   const handleClean = () => {
     dispatch(seoAction.cleanMessage());
@@ -125,12 +138,12 @@ const addSeo = () => {
       is_auto: true,
       is_approved: true,
       approved_by: 0,
-      approved_at: '2022-03-04T02:44:39.520Z',
+      approved_at: new Date(),
       created_by: 0,
       updated_by: 0,
-      generated_at: '2022-03-04T02:44:39.520Z',
-      created: '2022-03-04T02:44:39.520Z',
-      updated: '2022-03-04T02:44:39.520Z',
+      generated_at: new Date(),
+      created: new Date(),
+      updated: new Date(),
       see_more: false,
       sector: ''
     }
@@ -149,38 +162,38 @@ const addSeo = () => {
         <form className={styles.formStyle} onSubmit={handleSubmit(onSubmit)}>
           {/* <Loading loading={loading} /> */}
           <Stack direction="column" spacing={5}>
-            <Fragment>
+            <>
               <Typography variant="subtitle2">Trang:</Typography>
-            </Fragment>
+            </>
 
-            <Fragment>
+            <>
               {input?.cities > 0 && (
                 <Typography variant="subtitle2">
                   Khu vực: {currentDistrict.name}
                   {input?.cities > 0 && <span> - {currentCity.name}</span>}
                 </Typography>
               )}
-            </Fragment>
+            </>
 
-            {input?.refer_type_id == 8 && (
-              <Fragment>
+            {input?.refer_type_id == ReferTypes.eight && (
+              <>
                 <Typography variant="subtitle2">
                   Phường: {wardById.name}
                   <span> - {currentDistrict.name}</span>
                   <span> - {currentCity.name}</span>
                 </Typography>
-              </Fragment>
+              </>
             )}
 
-            {/* <Fragment>
+            {/* <>
               <Typography variant="subtitle2">
                 Phường: {ward.value.name}
               </Typography>
-            </Fragment> */}
+            </> */}
 
-            <Fragment>
+            <>
               <Typography variant="subtitle2">Nhãn hiệu:</Typography>
-            </Fragment>
+            </>
 
             <Controller
               name="property"
@@ -278,7 +291,14 @@ const addSeo = () => {
               name="footer"
               control={control}
               render={({ field: { onChange, onBlur, value, name, ref } }) => (
-                <EditorWrapper />
+                <EditorWrapper
+                  id={name}
+                  onChange={onChange}
+                  value={value}
+                  onBlur={onBlur}
+                  inputRef={ref}
+                  footer={seos?.footer ?? ''}
+                />
               )}
             />
 
@@ -289,6 +309,8 @@ const addSeo = () => {
                 <FormControlLabel
                   id={name}
                   value={value}
+                  checked={value}
+                  onChange={onChange}
                   control={<Checkbox />}
                   label="Hiệu lực"
                 />
@@ -301,6 +323,8 @@ const addSeo = () => {
                 <FormControlLabel
                   id={name}
                   value={value}
+                  checked={value}
+                  onChange={onChange}
                   control={<Checkbox />}
                   label="Xem thêm"
                 />
@@ -366,16 +390,6 @@ const addSeo = () => {
             </Stack>
           </Stack>
         </form>
-
-        {message && (
-          <SnackbarWrapper
-            key={message.type}
-            open={open}
-            handleClose={() => handleClean()}
-            color={message.type}
-            content={message.content}
-          />
-        )}
       </div>
     </MainContent>
   );

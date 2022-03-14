@@ -188,7 +188,7 @@ const EditorWrapper = props => {
       <Stack direction="column">
         <Editor
           onInit={(evt, editor) => (editorRef.current = editor)}
-          initialValue="<p>Text mặc định.</p>"
+          initialValue={props.footer}
           tinymceScriptSrc="/tinymce/tinymce.min.js"
           init={{
             height: 500,
