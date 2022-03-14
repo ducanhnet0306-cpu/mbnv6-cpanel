@@ -11,6 +11,7 @@ export const cityServices = {
   editCity: p => usePublicApi().put(`cities/${p.id}`, p),
   getCity: p => usePublicApi().get(`cities/${p.id}`),
   getCities: () => usePublicApi().get(`cities/0/by-parent`),
+  getCitiesConfig: () => usePublicApi().get('cities/config'),
 
   // District.
   addDistrict: p => usePrivateApi().post(`cities/${p.cityId}/by-parent`, p),

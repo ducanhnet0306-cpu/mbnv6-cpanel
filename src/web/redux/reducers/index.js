@@ -8,6 +8,7 @@ import otpReducer from './otp-reducer';
 import roleReducer from './role-reducer';
 import roleFunctionReducer from './role-function-reducer';
 import transReducer from './trans-reducer';
+import streetReducer from './street-reducer';
 import userReducer from './user-reducer';
 import userRoleReducer from './user-role-reducer';
 import wardReducer from './ward-reducer';
@@ -46,7 +47,8 @@ const rootReducer = combineReducers({
   paygateTran: paygateTransReducer,
   paygate: paygateReducer,
   agent: agentReducer,
-  paymentsStaff: paymentsStaffReducer
+  paymentsStaff: paymentsStaffReducer,
+  street: streetReducer
 });
 
 export default rootReducer;
