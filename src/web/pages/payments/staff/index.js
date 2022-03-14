@@ -158,8 +158,13 @@ const columns = [
     filterable: false
   },
   { field: 'code', headerName: 'Mã hóa đơn', width: 130 },
-  { field: 'amount', headerName: 'Số tiền', width: 130 },
-  { field: 'service_code', headerName: 'Dịch vụ', width: 130 },
+  { field: 'amount', headerName: 'Số tiền', width: 150 },
+  {
+    field: 'service',
+    headerName: 'Dịch vụ',
+    width: 230,
+    valueGetter: p => `${p.row.service_code}-${p.row.service_name}`
+  },
   { field: 'quantity', headerName: 'Số ngày', width: 130 }
 ];
 
