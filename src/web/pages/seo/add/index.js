@@ -49,7 +49,7 @@ const addSeo = () => {
   const [currentCity, setCurrentCity] = useState(null);
   const [currentDistrict, setCurrentDistrict] = useState(null);
 
-  const ReferTypes = { eight: 8, three: 3, five: 5, zero: 0 };
+  const ReferTypes = { ward: 8, street: 3, project: 5, wardOrStreet: 0 };
 
   const { seos, open, message, status } = useSelector(state => state.seo);
   const { result } = useSelector(state => state.city);
@@ -175,7 +175,7 @@ const addSeo = () => {
               )}
             </>
 
-            {input?.refer_type_id == ReferTypes.eight && (
+            {input?.refer_type_id == ReferTypes.ward && (
               <>
                 <Typography variant="subtitle2">
                   Phường: {wardById.name}

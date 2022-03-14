@@ -109,7 +109,7 @@ const page = [
   }
 ];
 
-const ReferTypes = { eight: 8, three: 3, five: 5, zero: 0 };
+const ReferTypes = { ward: 8, street: 3, project: 5, wardOrStreet: 0 };
 
 const refer_type_id = [
   {
@@ -117,19 +117,19 @@ const refer_type_id = [
     label: ''
   },
   {
-    value: ReferTypes.zero,
+    value: ReferTypes.wardOrStreet,
     label: 'Đường/Phường'
   },
   {
-    value: ReferTypes.three,
+    value: ReferTypes.street,
     label: 'Đường'
   },
   {
-    value: ReferTypes.eight,
+    value: ReferTypes.ward,
     label: 'Phường'
   },
   {
-    value: ReferTypes.five,
+    value: ReferTypes.project,
     label: 'Dự án'
   }
 ];
@@ -262,16 +262,16 @@ const Seo = () => {
   }, []);
 
   useEffect(() => {
-    if (referType == ReferTypes.zero) {
+    if (referType == ReferTypes.wardOrStreet) {
       setFilter([]);
     }
-    if (referType == ReferTypes.three) {
+    if (referType == ReferTypes.street) {
       setFilter(streets);
     }
-    if (referType == ReferTypes.eight) {
+    if (referType == ReferTypes.ward) {
       setFilter(results);
     }
-    if (referType == ReferTypes.five) {
+    if (referType == ReferTypes.project) {
       setFilter(projects);
     }
   }, [referType]);
