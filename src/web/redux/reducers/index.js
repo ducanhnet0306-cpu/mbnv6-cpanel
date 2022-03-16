@@ -33,6 +33,7 @@ import userSettingReducer from './user-setting-reducer';
 import brandReducer from './brand-reducer';
 import serviceReducer from './service-reducer';
 import couponReducer from './coupon-reducer';
+import filterReducer from './filter-reducer';
 
 const rootReducer = combineReducers({
   city: cityReducer,
@@ -68,7 +69,8 @@ const rootReducer = combineReducers({
   userSetting: userSettingReducer,
   brand: brandReducer,
   service: serviceReducer,
-  coupon: couponReducer
+  coupon: couponReducer,
+  filter: filterReducer
 });
 
 export default rootReducer;

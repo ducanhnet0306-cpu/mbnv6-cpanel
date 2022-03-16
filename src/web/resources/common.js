@@ -266,5 +266,14 @@ export const resources = {
     nameIsRequired: 'Thiếu thông tin tên chuyên mục',
     codeUrlIsRequired: 'Thiếu url chuyên mục',
     sortIsInvalid: 'Sort phải lớn hơn 0'
+  },
+  filter: {
+    stringLengthIs: ' Số ký tự đã nhập là ',
+    maxLengthInvalid: ' Số ký tự phải nhỏ hơn ',
+    parendIdIsRequired: 'Chọn cấp cha',
+    codeIsRequired: 'Thiếu thông tin mã bộ lọc',
+    nameIsRequired: 'Thiếu thông tin tên bộ lọc',
+    labelIsRequired: 'Thiếu thông tin nhãn bộ lọc',
+    suffixIsRequired: 'Thiếu thông tin hậu tố bộ lọc'
   }
 };

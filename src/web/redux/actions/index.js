@@ -33,3 +33,4 @@ export * from './user-setting-action';
 export * from './brand-action';
 export * from './service-action';
 export * from './coupon-action';
+export * from './filter-action';
