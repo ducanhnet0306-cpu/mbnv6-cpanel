@@ -88,7 +88,6 @@ const UIPostingfieldSchema = yup
       .nullable()
       .typeError(resources.postingfield.parentIdInvalid),
     disabled_by: yup.number(),
-    disabled_by: yup.number(),
     name: yup.string().required(resources.postingfield.nameIsRequired),
     label: yup.string().required(resources.postingfield.labelIsRequired),
     placeholder: yup.string(),
@@ -202,7 +201,7 @@ const UIPostingfield = () => {
       table_name: '',
       group_id: '',
       parent_id: null,
-      disabled_by: '',
+      disabled_by: 0,
       name: '',
       label: '',
       placeholder: '',
@@ -381,7 +380,7 @@ const UIPostingfield = () => {
                         label="Vô hiệu bởi trường"
                         sx={defaultSx}
                         id={name}
-                        value={value || ''}
+                        value={value}
                         inputRef={ref}
                         onBlur={onBlur}
                         onChange={onChange}
