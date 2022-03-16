@@ -12,26 +12,6 @@ const imageUploadApi = () => useApi(IMAGE_UPLOAD, true);
 export const seoServices = {
   getSeo: () => usePrivateApiDataMock().get(`seo`),
   deleteSeo: p => usePrivateApiDataMock().delete(`seo/${p.id}`, p),
-  // addSeo: p => {
-  //   return new Promise(
-  //     (resolve, reject) =>
-  //       // Test thành công:
-  //       resolve({
-  //         success: true,
-  //         response: {
-  //           id: 1,
-  //           code: 'success',
-  //           message: 'Thêm mới thành công'
-  //         }
-  //       })
-  //     // Test thất bại (404):
-  //     // resolve({
-  //     //   success: false,
-  //     //   response: { code: 'error', message: 'Thêm mới thất bại' }
-  //     // })
-  //   );
-  // },
-
   addSeo: p => usePrivateApi().post(`seo`, { entity: p }),
 
   uploadImage: p => {

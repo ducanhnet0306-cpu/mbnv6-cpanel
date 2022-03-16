@@ -250,18 +250,6 @@ const Seo = () => {
   }, []);
 
   useEffect(() => {
-    ref.current = parse(location.hash, { parseNumbers: true });
-
-    getDistrictsByCityId({ cityId: ref.current.cityId });
-  }, []);
-
-  useEffect(() => {
-    ref.current = parse(location.hash, { parseNumbers: true });
-
-    getWardsByDistrictId({ districtId: ref.current.districtId });
-  }, []);
-
-  useEffect(() => {
     if (referType == ReferTypes.wardOrStreet) {
       setFilter([]);
     }
@@ -275,18 +263,6 @@ const Seo = () => {
       setFilter(projects);
     }
   }, [referType]);
-
-  useEffect(() => {
-    ref.current = parse(location.hash, { parseNumbers: true });
-
-    getStreetsByDistrictId({ districtId: ref.current.districtId });
-  }, []);
-
-  useEffect(() => {
-    ref.current = parse(location.hash, { parseNumbers: true });
-
-    getProjectsByDistrictId({ districtId: ref.current.districtId });
-  }, []);
 
   // Render
   const renderPage = cell => {
@@ -413,7 +389,7 @@ const Seo = () => {
                 sx={defaultSx}
                 size={defaultSize}
                 MenuProps={MenuProps}
-                value={input?.cities ?? ''}
+                value={input?.cities ? input?.cities : ''}
                 onChange={event => {
                   const cityId = event.target.value;
                   dispatch(
@@ -443,7 +419,7 @@ const Seo = () => {
                 size={defaultSize}
                 MenuProps={MenuProps}
                 disabled={districts.length === 0}
-                value={input?.districts ?? ''}
+                value={input?.districts ? input?.districts : ''}
                 onChange={event => {
                   const districtId = event.target.value;
                   dispatch(
@@ -484,7 +460,7 @@ const Seo = () => {
                 size={defaultSize}
                 MenuProps={MenuProps}
                 disabled={districts.length === 0}
-                value={input?.refer_type_id}
+                value={input?.refer_type_id ?? ''}
                 onChange={event => {
                   const item = event.target.value;
                   setReferType(item);
@@ -509,7 +485,7 @@ const Seo = () => {
                 sx={defaultSx}
                 size={defaultSize}
                 MenuProps={MenuProps}
-                value={input?.data}
+                value={input?.FilterId ? input?.FilterId : ''}
                 disabled={districts.length === 0}
                 onChange={handleChange('FilterId')}
               >

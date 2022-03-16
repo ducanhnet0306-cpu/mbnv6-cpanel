@@ -33,15 +33,6 @@ const addSeo = () => {
     if (seos.id > 0) {
       dispatch(seoAction.editSeo.request({ ...data }));
     }
-
-    // reset(
-    //   { ...null },
-    //   {
-    //     keepDirty: false,
-    //     keepDefaultValues: true,
-    //     keepValues: false
-    //   }
-    // );
   };
 
   const [input, setInput] = useState({});
@@ -195,20 +186,6 @@ const addSeo = () => {
               <Typography variant="subtitle2">Nhãn hiệu:</Typography>
             </>
 
-            <Controller
-              name="property"
-              control={control}
-              render={({ field: { onBlur, value, name, ref } }) => (
-                <TextField
-                  id="property"
-                  label="Loại/Kiểu BĐS"
-                  defaultValue="0"
-                  InputProps={{
-                    readOnly: true
-                  }}
-                />
-              )}
-            />
             <Controller
               name="title"
               control={control}
@@ -385,7 +362,7 @@ const addSeo = () => {
                 sx={{ maxWidth: 200, alignSelf: 'flex-end' }}
                 color="warning"
               >
-                Cập nhật
+                Lưu thay đổi
               </Button>
             </Stack>
           </Stack>
