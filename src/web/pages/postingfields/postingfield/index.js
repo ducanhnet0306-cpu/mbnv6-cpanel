@@ -164,13 +164,22 @@ const UIPostingfield = () => {
     parentIds = postingfieldItems.filter(item => item.id != postingfield._id);
   }
 
+  let disabledBy = [];
+  postingfieldItems.forEach(item => {
+    if (item.disabled_by != undefined) {
+      disabledBy.push(item.disabled_by);
+    }
+  });
+
+  let disabledByItems = [...new Set(disabledBy)];
+
   useEffect(() => {
     if (location.hash) {
+      setIsEditPostingfield(true);
       const { value, _id } = postingfield;
       const { id } = parse(location.hash, { parseNumbers: true });
       if (id != _id || !value) {
         dispatch(postingfieldAction.getPostingfieldById.request({ id: id }));
-        setIsEditPostingfield(true);
       } else {
         reset({ ...value });
       }
@@ -351,6 +360,35 @@ const UIPostingfield = () => {
                         {parentIds.map(option => (
                           <MenuItem key={option.id} value={option.id}>
                             {option.name}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    )}
+                  />
+                </FormControl>
+
+                <FormControl sx={{ minWidth: 200 }}>
+                  <InputLabel id="disabled_by">Vô hiệu bởi trường</InputLabel>
+                  <Controller
+                    name="disabled_by"
+                    control={control}
+                    render={({
+                      field: { value, name, ref, onBlur, onChange }
+                    }) => (
+                      <Select
+                        labelId="disabled_by"
+                        label="Vô hiệu bởi trường"
+                        sx={defaultSx}
+                        id={name}
+                        value={value}
+                        inputRef={ref}
+                        onBlur={onBlur}
+                        onChange={onChange}
+                        MenuProps={MenuProps}
+                      >
+                        {disabledByItems.map(option => (
+                          <MenuItem key={option} value={option}>
+                            {option}
                           </MenuItem>
                         ))}
                       </Select>
