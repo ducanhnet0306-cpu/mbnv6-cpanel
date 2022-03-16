@@ -88,6 +88,7 @@ const UIPostingfieldSchema = yup
       .nullable()
       .typeError(resources.postingfield.parentIdInvalid),
     disabled_by: yup.number(),
+    disabled_by: yup.number(),
     name: yup.string().required(resources.postingfield.nameIsRequired),
     label: yup.string().required(resources.postingfield.labelIsRequired),
     placeholder: yup.string(),
@@ -164,6 +165,15 @@ const UIPostingfield = () => {
     parentIds = postingfieldItems.filter(item => item.id != postingfield._id);
   }
 
+  let disabledBy = [];
+  postingfieldItems.forEach(item => {
+    if (item.disabled_by != undefined) {
+      disabledBy.push(item.disabled_by);
+    }
+  });
+
+  let disabledByItems = [...new Set(disabledBy)];
+
   useEffect(() => {
     if (location.hash) {
       setIsEditPostingfield(true);
@@ -192,7 +202,7 @@ const UIPostingfield = () => {
       table_name: '',
       group_id: '',
       parent_id: null,
-      disabled_by: 0,
+      disabled_by: '',
       name: '',
       label: '',
       placeholder: '',
@@ -351,6 +361,35 @@ const UIPostingfield = () => {
                         {parentIds.map(option => (
                           <MenuItem key={option.id} value={option.id}>
                             {option.name}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    )}
+                  />
+                </FormControl>
+
+                <FormControl sx={{ minWidth: 200 }}>
+                  <InputLabel id="disabled_by">Vô hiệu bởi trường</InputLabel>
+                  <Controller
+                    name="disabled_by"
+                    control={control}
+                    render={({
+                      field: { value, name, ref, onBlur, onChange }
+                    }) => (
+                      <Select
+                        labelId="disabled_by"
+                        label="Vô hiệu bởi trường"
+                        sx={defaultSx}
+                        id={name}
+                        value={value || ''}
+                        inputRef={ref}
+                        onBlur={onBlur}
+                        onChange={onChange}
+                        MenuProps={MenuProps}
+                      >
+                        {disabledByItems.map(option => (
+                          <MenuItem key={option} value={option}>
+                            {option}
                           </MenuItem>
                         ))}
                       </Select>
