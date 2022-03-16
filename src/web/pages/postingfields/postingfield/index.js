@@ -166,11 +166,11 @@ const UIPostingfield = () => {
 
   useEffect(() => {
     if (location.hash) {
+      setIsEditPostingfield(true);
       const { value, _id } = postingfield;
       const { id } = parse(location.hash, { parseNumbers: true });
       if (id != _id || !value) {
         dispatch(postingfieldAction.getPostingfieldById.request({ id: id }));
-        setIsEditPostingfield(true);
       } else {
         reset({ ...value });
       }
