@@ -145,6 +145,7 @@ const UIPostingfield = () => {
   const { message, postingfields, loading, postingfield } = useSelector(
     state => state.postingfield
   );
+  const [id, setId] = useState(null);
 
   const { postingGroups } = useSelector(state => state.posting);
 
@@ -178,6 +179,7 @@ const UIPostingfield = () => {
       setIsEditPostingfield(true);
       const { value, _id } = postingfield;
       const { id } = parse(location.hash, { parseNumbers: true });
+      setId(id);
       if (id != _id || !value) {
         dispatch(postingfieldAction.getPostingfieldById.request({ id: id }));
       } else {
@@ -231,6 +233,7 @@ const UIPostingfield = () => {
 
     if (isEditPostingfield) {
       dispatch(postingfieldAction.editPostingfieldById.request({ ...data }));
+      dispatch(postingfieldAction.getPostingfieldById.request({ id: id }));
     } else {
       dispatch(postingfieldAction.addPostingfield.request({ ...data }));
     }
