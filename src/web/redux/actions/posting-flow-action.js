@@ -1,5 +1,4 @@
 import { takeEvery } from '@redux-saga/core/effects';
-import { add } from 'date-fns';
 import { postingFlowServices } from 'services';
 import { action, createRequestTypes, utilAction } from '.';
 
@@ -24,9 +23,15 @@ export const postingFlowAction = {
   updatePostingFlow: {
     ...createRequestTypes('POSTING_FLOW_UPDATE_POSTING_FLOW')
   },
-  CLEAR_MODIFY_POSTING_FLOW_MESSAGE: 'POSTING_FLOW_CLEAR_MODIFY_POSTING_FLOW',
-  clearModifyPostingFLow: () =>
+  CLEAR_MODIFY_POSTING_FLOW_MESSAGE:
+    'POSTING_FLOW_CLEAR_MODIFY_POSTING_FLOW_MESSAGE',
+  clearModifyPostingFLowMessage: () =>
     action(postingFlowAction.CLEAR_MODIFY_POSTING_FLOW_MESSAGE),
+  CLEAR_POSTING_FLOW: 'POSTING_FLOW_CLEAR_POSTING_FLOW',
+  clearPostingFlow: () => action(postingFlowAction.CLEAR_POSTING_FLOW),
+  CLEAR_ALL_GET_POSTING_FLOWS: 'POSTING_FLOW_CLEAR_ALL_GET_POSTING_FLOWS',
+  clearAllGetPostingFlows: () =>
+    action(postingFlowAction.CLEAR_ALL_GET_POSTING_FLOWS),
 
   saga: {
     *watchAll() {
