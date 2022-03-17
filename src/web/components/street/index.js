@@ -23,7 +23,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import { LoadingButton } from '@mui/lab';
 import { MSG_TYPES } from 'utils';
-import { parse } from 'query-string';
+import { parse, stringify } from 'query-string';
 import { Title } from 'components/common';
 
 const defaultSize = 'small';
@@ -50,22 +50,27 @@ const formDefaultValues = {
 
 let cities = [];
 
-const Street = () => {
+const Street = ({ isAdd }) => {
   const dispatch = useDispatch();
   const router = useRouter();
 
   const {
     citiesConfig: { citiesConfigs }
   } = useSelector(state => state.city);
-  const { loading, message: modifyStreetMessage } = useSelector(
-    state => state.street.modifyStreet
-  );
+  const {
+    id,
+    loading,
+    message: modifyStreetMessage
+  } = useSelector(state => state.street.modifyStreet);
   const { street, message: getStreetMessage } = useSelector(
     state => state.street.getStreet
   );
 
   const [districts, setDistricts] = useState([]);
-  const [pageTitle, setPageTitle] = useState(resources.street.addPageTitle);
+  const [pageTitle, setPageTitle] = useState(
+    isAdd ? resources.street.addPageTitle : resources.street.updatePageTitle
+  );
+  const [getStreetError, setGetStreetError] = useState(false);
 
   const {
     control,
@@ -79,6 +84,11 @@ const Street = () => {
     resolver: yupResolver(schema),
     mode: 'onBlur'
   });
+
+  // Clear all when unmount.
+  useEffect(() => {
+    return () => dispatch(streetAction.clearAllModifyStreet());
+  }, []);
 
   // Fetch cities config.
   useEffect(() => {
@@ -116,7 +126,6 @@ const Street = () => {
     if (location.hash) {
       const { id } = parse(location.hash, { parseNumbers: true });
       if (id) {
-        setPageTitle(resources.postingFlow.updatePageTitle);
         dispatch(streetAction.getStreet.request({ id }));
       }
     }
@@ -145,18 +154,19 @@ const Street = () => {
       }
 
       reset({ ...currentValue, city_id, ...street });
-
-      // Clear thông tin street khi unmount.
-      return () => dispatch(streetAction.clearStreet());
     }
   }, [street, citiesConfigs]);
 
   // Thông báo lấy data.
   useEffect(() => {
-    if (!street && getStreetMessage.content) {
+    if (getStreetMessage.content) {
       const { type, content } = getStreetMessage;
-      const onClose = () => dispatch(streetAction.clearGetStreetMessage());
-      toast(content, { type, onClose });
+      if (type === MSG_TYPES.ERROR) {
+        setGetStreetError(true);
+        toast(content, { type });
+      } else {
+        setGetStreetError(false);
+      }
     }
   }, [getStreetMessage]);
 
@@ -164,43 +174,25 @@ const Street = () => {
   useEffect(() => {
     if (modifyStreetMessage.content) {
       const { type, content } = modifyStreetMessage;
-      const onClose = () => dispatch(streetAction.clearModifyStreetMessage());
-      toast(content, { type, onClose });
+      toast(content, { type });
 
       if (modifyStreetMessage.type === MSG_TYPES.SUCCESS) {
-        // Nếu update thành công thì refresh data.
-        if (street) {
+        if (isAdd) {
+          dispatch(streetAction.clearAllModifyStreet());
+          // Không set option shallow = true vì khi back lại form add sẽ k clear state.
+          router.push({ pathname: '/streets/edit', hash: stringify({ id }) });
+        } else if (street) {
           dispatch(streetAction.getStreet.request({ id: street.id }));
-        } else {
-          // Thêm thành công thì refresh lại form.
-          let city_id = '';
-          let district_id = '';
-          if (cities && cities.length > 0) {
-            city_id = cities[0].id;
-          }
-          const districts = [];
-          const districtIds = citiesConfigs[city_id]?.childs;
-          districtIds.forEach(districtId => {
-            districts.push(citiesConfigs[districtId]);
-          });
-
-          if (districts.length > 0) {
-            district_id = districts[0].id;
-          }
-
-          setDistricts(districts);
-          reset({ ...formDefaultValues, city_id, district_id });
         }
       }
     }
   }, [modifyStreetMessage]);
 
   const onSubmit = data => {
-    // Nếu có data là form Update.
-    if (street) {
-      dispatch(streetAction.updateStreet.request(data));
-    } else {
+    if (isAdd) {
       dispatch(streetAction.addStreet.request(data));
+    } else {
+      dispatch(streetAction.updateStreet.request(data));
     }
   };
 
@@ -219,7 +211,17 @@ const Street = () => {
     field.onChange(e);
   };
 
-  const disabledSubmit = () => !isDirty;
+  const onBackToList = () => {
+    router.push({ pathname: '/streets' });
+  };
+
+  const disabledSubmit = () => {
+    if (isAdd) {
+      return !isDirty;
+    } else {
+      return getStreetError || (!getStreetError && !isDirty);
+    }
+  };
 
   return (
     <>
@@ -244,7 +246,7 @@ const Street = () => {
                     label="Tỉnh/thành"
                     sx={defaultSx}
                     size={defaultSize}
-                    disabled={!!street}
+                    disabled={!isAdd}
                     onChange={e => onCityChange(e, field)}
                   >
                     {cities.map(item => (
@@ -269,7 +271,7 @@ const Street = () => {
                     label="Quận/huyện"
                     sx={defaultSx}
                     size={defaultSize}
-                    disabled={!!street}
+                    disabled={!isAdd}
                   >
                     {districts.map(item => (
                       <MenuItem key={item.id} value={item.id}>
@@ -363,7 +365,7 @@ const Street = () => {
               Lưu
             </LoadingButton>
 
-            <Button variant="outlined" onClick={() => router.back()}>
+            <Button variant="outlined" onClick={onBackToList}>
               Quay lại danh sách
             </Button>
           </Stack>

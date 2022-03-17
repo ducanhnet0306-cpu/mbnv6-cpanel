@@ -4,23 +4,14 @@ import { createRequestTypes, utilAction, action } from '.';
 
 export const streetAction = {
   getStreets: { ...createRequestTypes('STREET_GET_STREETS') },
-  CLEAR_ALL_GET_STREETS_MESSAGE: 'STREET_CLEAR_ALL_GET_STREETS_MESSAGE',
-  clearAllGetStreetsMessage: () =>
-    action(streetAction.CLEAR_ALL_GET_STREETS_MESSAGE),
+  CLEAR_ALL_GET_STREETS: 'STREET_CLEAR_ALL_GET_STREETS',
+  clearAllGetStreets: () => action(streetAction.CLEAR_ALL_GET_STREETS),
   addStreet: { ...createRequestTypes('STREET_ADD') },
   getStreet: { ...createRequestTypes('STREET_GET_STREET') },
-  CLEAR_GET_STREET_MESSAGE: 'STREET_CLEAR_GET_STREET_MESSAGE',
-  clearGetStreetMessage: () => action(streetAction.CLEAR_GET_STREET_MESSAGE),
   updateStreet: { ...createRequestTypes('STREET_UPDATE') },
   deleteStreet: { ...createRequestTypes('STREET_DELETE_STREET') },
-  CLEAR_DELETE_STREET_MESSAGE: 'STREET_CLEAR_DELETE_STREET_MESSAGE',
-  clearDeleteStreetMessage: () =>
-    action(streetAction.CLEAR_DELETE_STREET_MESSAGE),
-  CLEAR_MODIFY_STREET_MESSAGE: 'STREET_CLEAR_MODIFY_STREET_MESSAGE',
-  clearModifyStreetMessage: () =>
-    action(streetAction.CLEAR_MODIFY_STREET_MESSAGE),
-  CLEAR_STREET: 'STREET_CLEAR_STREET',
-  clearStreet: () => action(streetAction.CLEAR_STREET),
+  CLEAR_ALL_MODIFY_STREET: 'STREET_CLEAR_ALL_MODIFY_STREET',
+  clearAllModifyStreet: () => action(streetAction.CLEAR_ALL_MODIFY_STREET),
 
   saga: {
     *watchAll() {

@@ -68,8 +68,6 @@ const Streets = () => {
     mode: 'onBlur'
   });
 
-  const selectedCityId = watch('city_id');
-
   // Fetch cities config.
   useEffect(() => {
     if (!citiesConfigs) {
@@ -117,7 +115,7 @@ const Streets = () => {
 
   // Clear reducer when unmount.
   useEffect(() => {
-    return () => dispatch(streetAction.clearAllGetStreetsMessage());
+    return () => dispatch(streetAction.clearAllGetStreets());
   }, []);
 
   // Get data message.
@@ -132,8 +130,7 @@ const Streets = () => {
   useEffect(() => {
     if (deleteStreetMessage.content) {
       const { content, type } = deleteStreetMessage;
-      const onClose = () => dispatch(streetAction.clearDeleteStreetMessage());
-      toast(content, { type, onClose });
+      toast(content, { type });
       if (type === MSG_TYPES.SUCCESS) {
         const data = getValues();
         let page = curPage;
@@ -162,12 +159,14 @@ const Streets = () => {
   const pushRouteAndGetStreets = (data, page) => {
     data.offset = page > 1 ? (page - 1) * defaultLimit : 0;
     data.limit = defaultLimit;
-    router.push({ pathname: '/streets', hash: stringify(data) });
+    router.push({ pathname: '/streets', hash: stringify(data) }, undefined, {
+      shallow: true
+    });
     filterData(data);
   };
 
   const onAdd = () => {
-    router.push({ pathname: '/streets/street' }, undefined, { shallow: true });
+    router.push({ pathname: '/streets/add' }, undefined, { shallow: true });
   };
 
   const onDelete = useCallback(id => {
@@ -226,7 +225,7 @@ const Streets = () => {
                 variant="outlined"
                 onClick={() =>
                   router.push(
-                    { pathname: '/streets/street', hash: stringify({ id }) },
+                    { pathname: '/streets/edit', hash: stringify({ id }) },
                     null,
                     { shallow: true }
                   )

@@ -30,7 +30,7 @@ import {
   REFER_TYPES
 } from 'utils';
 import { parse, stringify } from 'query-string';
-import { Upload } from 'components/common';
+import { Title, Upload } from 'components/common';
 
 const defaultSize = 'small';
 const defaultSpacing = 3;
@@ -142,7 +142,6 @@ const Banner = ({ isAdd }) => {
     if (location.hash) {
       const { id } = parse(location.hash, { parseNumbers: true });
       if (id) {
-        setPageTitle(resources.banner.updatePageTitle);
         dispatch(bannerAction.getBanner.request({ id }));
       }
     }
@@ -215,7 +214,7 @@ const Banner = ({ isAdd }) => {
     setImages(prev => ({ ...prev, [name]: files }));
   };
 
-  const onBack = () => {
+  const onBackToList = () => {
     router.push({ pathname: '/banners' });
   };
 
@@ -234,7 +233,7 @@ const Banner = ({ isAdd }) => {
       </Head>
 
       <MainContent>
-        <h1>{pageTitle}</h1>
+        <Title name={pageTitle} />
 
         <form onSubmit={handleSubmit(onSubmit)}>
           <Stack spacing={defaultSpacing}>
@@ -599,7 +598,7 @@ const Banner = ({ isAdd }) => {
               Lưu
             </LoadingButton>
 
-            <Button variant="outlined" onClick={onBack}>
+            <Button variant="outlined" onClick={onBackToList}>
               Quay lại danh sách
             </Button>
           </Stack>

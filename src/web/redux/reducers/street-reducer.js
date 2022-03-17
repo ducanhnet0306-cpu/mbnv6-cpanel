@@ -11,7 +11,7 @@ const initialState = {
   deleteStreet: { ...DEFAULT_MSG },
   getStreet: { street: undefined, message: { ...DEFAULT_MSG } },
   /** Item chung cho Add/Modify. */
-  modifyStreet: { loading: false, message: { ...DEFAULT_MSG } }
+  modifyStreet: { id: undefined, loading: false, message: { ...DEFAULT_MSG } }
 };
 
 export default function streetReducer(state = initialState, action) {
@@ -19,8 +19,8 @@ export default function streetReducer(state = initialState, action) {
   const resp = action.response || {};
 
   switch (action.type) {
-    // Clear messages.
-    case streetAction.CLEAR_ALL_GET_STREETS_MESSAGE: {
+    // Clear banner (1 item/list).
+    case streetAction.CLEAR_ALL_GET_STREETS: {
       return {
         ...state,
         getStreets: {
@@ -28,27 +28,21 @@ export default function streetReducer(state = initialState, action) {
           pageCount: 0,
           streets: [],
           message: { ...DEFAULT_MSG }
+        },
+        deleteStreet: { ...DEFAULT_MSG }
+      };
+    }
+    case streetAction.CLEAR_ALL_MODIFY_STREET: {
+      return {
+        ...state,
+        getStreet: { street: undefined, message: { ...DEFAULT_MSG } },
+        modifyStreet: {
+          id: undefined,
+          loading: false,
+          message: { ...DEFAULT_MSG }
         }
       };
     }
-    case streetAction.CLEAR_GET_STREET_MESSAGE:
-      return {
-        ...state,
-        getStreet: { ...state.getStreet, message: { ...DEFAULT_MSG } }
-      };
-    case streetAction.CLEAR_DELETE_STREET_MESSAGE: {
-      return { ...state, deleteStreet: { ...DEFAULT_MSG } };
-    }
-    case streetAction.CLEAR_MODIFY_STREET_MESSAGE: {
-      return {
-        ...state,
-        modifyStreet: { ...state.modifyStreet, message: { ...DEFAULT_MSG } }
-      };
-    }
-
-    // Clear street.
-    case streetAction.CLEAR_STREET:
-      return { ...state, getStreet: { ...state.getStreet, street: undefined } };
 
     // Get streets.
     case streetAction.getStreets.REQUEST:
@@ -61,7 +55,6 @@ export default function streetReducer(state = initialState, action) {
           message: { ...DEFAULT_MSG }
         }
       };
-
     case streetAction.getStreets.SUCCESS:
       // Add 'index' property.
       const { total, items } = resp;
@@ -79,7 +72,6 @@ export default function streetReducer(state = initialState, action) {
           streets
         }
       };
-
     case streetAction.getStreets.FAILURE:
       return {
         ...state,
@@ -111,18 +103,12 @@ export default function streetReducer(state = initialState, action) {
     case streetAction.getStreet.REQUEST:
       return {
         ...state,
-        getStreet: {
-          street: undefined,
-          message: { ...DEFAULT_MSG }
-        }
+        getStreet: { street: undefined, message: { ...DEFAULT_MSG } }
       };
     case streetAction.getStreet.SUCCESS:
       return {
         ...state,
-        getStreet: {
-          ...state.getStreet,
-          street: resp
-        }
+        getStreet: { ...state.getStreet, street: resp }
       };
     case streetAction.getStreet.FAILURE:
       return {
@@ -138,13 +124,26 @@ export default function streetReducer(state = initialState, action) {
     case streetAction.updateStreet.REQUEST:
       return {
         ...state,
-        modifyStreet: { loading: true, message: { ...DEFAULT_MSG } }
+        modifyStreet: {
+          ...state.modifyStreet,
+          loading: true,
+          message: { ...DEFAULT_MSG }
+        }
       };
     case streetAction.addStreet.SUCCESS:
+      return {
+        ...state,
+        modifyStreet: {
+          id: resp.id,
+          loading: false,
+          message: { type: MSG_TYPES.SUCCESS, content: resp.message }
+        }
+      };
     case streetAction.updateStreet.SUCCESS:
       return {
         ...state,
         modifyStreet: {
+          ...state.modifyStreet,
           loading: false,
           message: { type: MSG_TYPES.SUCCESS, content: resp.message }
         }
