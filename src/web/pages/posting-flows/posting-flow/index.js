@@ -68,6 +68,7 @@ const PostingFlow = () => {
   useEffect(() => {
     if (postingFlow) {
       reset({ ...postingFlow });
+      return () => dispatch(postingFlowAction.clearPostingFlow());
     }
   }, [postingFlow]);
 
@@ -86,14 +87,18 @@ const PostingFlow = () => {
     if (modifyPostingFlowMessage.content) {
       const { type, content } = modifyPostingFlowMessage;
       const onClose = () =>
-        dispatch(postingFlowAction.clearModifyPostingFLow());
+        dispatch(postingFlowAction.clearModifyPostingFLowMessage());
       toast(content, { type, onClose });
 
-      // Nếu update thành công thì refresh data.
-      if (postingFlow && modifyPostingFlowMessage.type === MSG_TYPES.SUCCESS) {
-        dispatch(
-          postingFlowAction.getPostingFlow.request({ id: postingFlow.id })
-        );
+      // Nếu thêm/cập nhật thành công thì reset.
+      if (modifyPostingFlowMessage.type === MSG_TYPES.SUCCESS) {
+        if (postingFlow) {
+          dispatch(
+            postingFlowAction.getPostingFlow.request({ id: postingFlow.id })
+          );
+        } else {
+          reset({ ...formDefaultValues });
+        }
       }
     }
   }, [modifyPostingFlowMessage]);

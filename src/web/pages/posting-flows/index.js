@@ -45,6 +45,11 @@ const PostingFlows = () => {
     mode: 'onBlur'
   });
 
+  // Clear data when unmount.
+  useEffect(() => {
+    return () => dispatch(postingFlowAction.clearAllGetPostingFlows());
+  }, []);
+
   // Get data message.
   useEffect(() => {
     if (getPostingFlowsMessage.content) {
