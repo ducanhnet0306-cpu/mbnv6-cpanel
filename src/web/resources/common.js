@@ -243,5 +243,12 @@ export const resources = {
     widthMustGreaterThanZero: 'Rộng phải lớn hơn 0',
     /** Thiếu thông tin Cao. */
     heightMustGreaterThanZero: 'Cao phải lớn hơn 0'
-  }
+    },
+
+    category: {
+        codeIsRequired: 'Thiếu thông tin mã chuyên mục',
+        nameIsRequired: 'Thiếu thông tin tên chuyên mục',
+        codeUrlIsRequired: 'Thiếu url chuyên mục',
+        sortIsInvalid: 'Sort phải lớn hơn 0'
+    }
 };

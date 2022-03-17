@@ -1,0 +1,279 @@
+import * as yup from 'yup';
+import { useEffect } from 'react';
+import { Button, Container, Divider, Stack, TextField } from '@mui/material';
+import { Controller, useForm } from 'react-hook-form';
+import { useDispatch, useSelector } from 'react-redux';
+import { parse, stringify } from 'query-string';
+import { MainContent } from 'components/layout/common';
+import { resources } from 'resources';
+import { categoryAction } from 'redux/actions';
+import { yupResolver } from '@hookform/resolvers/yup';
+import { toast } from 'react-toastify';
+import { useRouter } from 'next/router';
+
+const schema = yup
+  .object()
+  .shape({
+    code: yup.string().required(resources.category.codeIsRequired),
+    name: yup.string().required(resources.category.nameIsRequired),
+    code_url: yup.string().required(resources.category.codeUrlIsRequired),
+    sort: yup.number().min(0, resources.category.sortIsInvalid)
+  })
+  .required();
+
+const ModifyCategory = () => {
+  // Init.
+  const router = useRouter();
+
+  const dispatch = useDispatch();
+
+  const { addCategory } = useSelector(state => state.category);
+
+  const {
+    editCategory,
+    getCategory: { result }
+  } = useSelector(state => state.category);
+
+  const {
+    control,
+    handleSubmit,
+    reset,
+    formState: { errors, isSubmitting, isDirty }
+  } = useForm({
+    resolver: yupResolver(schema),
+    mode: 'onBlur',
+    defaultValues: {
+      code: '',
+      name: '',
+      code_url: '',
+      icon_url: '',
+      flow_id: 0,
+      sort: 0
+    }
+  });
+
+  const { id, parent_id, parent_code } = parse(location.hash, {
+    parseNumbers: true
+  });
+
+  // Check the action is adding or editing.
+  let isAdding = true;
+
+  if (id !== undefined) isAdding = false;
+
+  // Effects.
+  // If the action is editing, fill in input fields with the current values of the record that you want to edit.
+  if (!isAdding) {
+    useEffect(() => {
+      router.push(
+        {
+          pathname: '/categories/edit',
+          hash: stringify({ id })
+        },
+        undefined,
+        { shallow: true }
+      );
+
+      result?.id !== id ? getCategory({ id }) : reset({ ...result });
+    }, [result]);
+  }
+
+  useEffect(() => {
+    if (addCategory.message.type) toast(addCategory.message.content);
+  }, [addCategory.message.type]);
+
+  useEffect(() => {
+    if (editCategory.message.type) toast(editCategory.message.content);
+  }, [editCategory.message.type]);
+
+  // Functions.
+  const getCategory = ({ id }) => {
+    dispatch(categoryAction.getCategory.request({ id }));
+  };
+
+  const onSubmit = (data, e) => {
+    e.preventDefault();
+
+    if (isAdding) {
+      let params = parent_id
+        ? { ...data, parent_id, code: parent_code + data.code }
+        : { ...data };
+
+      dispatch(categoryAction.addCategory.request(params));
+    } else {
+      dispatch(categoryAction.editCategory.request({ id: result.id, ...data }));
+    }
+
+    reset(
+      { ...null },
+      {
+        keepDirty: false,
+        keepDefaultValues: true,
+        keepValues: false
+      }
+    );
+  };
+
+  // Render.
+  return (
+    <MainContent>
+      <Container maxWidth="sm">
+        {isAdding ? (
+          parent_code ? (
+            <h1>Thêm chuyên mục cấp con</h1>
+          ) : (
+            <h1>Thêm chuyên mục</h1>
+          )
+        ) : (
+          <h1>Chỉnh sửa chuyên mục</h1>
+        )}
+
+        <br />
+
+        <form onSubmit={handleSubmit(onSubmit)}>
+          <Stack spacing={2} divider={<Divider flexItem />}>
+            <>
+              {parent_id && (
+                <Stack spacing={2} divider={<Divider flexItem />}>
+                  <TextField
+                    disabled
+                    defaultValue={parent_id}
+                    label="ID chuyên mục cấp cha"
+                  />
+
+                  <TextField
+                    disabled
+                    label="Mã chuyên mục cấp cha"
+                    defaultValue={parent_code}
+                  />
+                </Stack>
+              )}
+
+              <Controller
+                name="code"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    id={field.name}
+                    label="Mã chuyên mục"
+                    value={field.value || ''}
+                    inputProps={{ maxLength: 10 }}
+                    error={!!errors.code}
+                    helperText={errors.code ? errors.code?.message : ''}
+                    inputRef={field.ref}
+                  />
+                )}
+              />
+
+              <Controller
+                name="name"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    id={field.name}
+                    label="Tên chuyên mục"
+                    value={field.value || ''}
+                    inputProps={{ maxLength: 100 }}
+                    error={!!errors.name}
+                    helperText={errors.name ? errors.name?.message : ''}
+                    inputRef={field.ref}
+                  />
+                )}
+              />
+
+              <Controller
+                name="code_url"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    id={field.name}
+                    label="Mã URL"
+                    value={field.value || ''}
+                    inputProps={{ maxLength: 100 }}
+                    error={!!errors.code_url}
+                    helperText={errors.code_url ? errors.code_url?.message : ''}
+                    inputRef={field.ref}
+                  />
+                )}
+              />
+
+              <Controller
+                name="icon_url"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    id={field.name}
+                    label="Icon URL"
+                    value={field.value || ''}
+                    inputProps={{ maxLength: 255 }}
+                    error={!!errors.icon_url}
+                    helperText={errors.icon_url ? errors.icon_url?.message : ''}
+                    inputRef={field.ref}
+                  />
+                )}
+              />
+
+              <Controller
+                name="flow_id"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    type="number"
+                    id={field.name}
+                    label="Flow ID"
+                    value={field.value || ''}
+                    error={!!errors.flow_id}
+                    helperText={errors.flow_id ? errors.flow_id?.message : ''}
+                    inputRef={field.ref}
+                  />
+                )}
+              />
+
+              <Controller
+                name="sort"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    type="number"
+                    id={field.name}
+                    label="Sort"
+                    value={field.value || ''}
+                    error={!!errors.sort}
+                    helperText={errors.sort ? errors.sort?.message : ''}
+                    inputRef={field.ref}
+                  />
+                )}
+              />
+            </>
+
+            <Button
+              type="submit"
+              sx={{ height: '3.5rem' }}
+              variant="contained"
+              color="primary"
+              disabled={!isDirty || isSubmitting}
+            >
+              {isAdding ? <>Thêm mới</> : <>Chỉnh sửa</>}
+            </Button>
+
+            <Button
+              style={{ height: '3.5rem' }}
+              variant="contained"
+              onClick={() => router.push('/categories')}
+            >
+              Back
+            </Button>
+          </Stack>
+        </form>
+      </Container>
+    </MainContent>
+  );
+};
+
+export default ModifyCategory;
