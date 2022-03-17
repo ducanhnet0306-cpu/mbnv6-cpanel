@@ -23,6 +23,7 @@ import paygateTransReducer from './paygate-trans-reducer';
 import paygateReducer from './paygate-reducer';
 import agentReducer from './agent-reducer';
 import paymentsStaffReducer from './payments-staff-reducer';
+import bannerReducer from './banner-reducers';
 
 const rootReducer = combineReducers({
   city: cityReducer,
@@ -48,7 +49,8 @@ const rootReducer = combineReducers({
   paygate: paygateReducer,
   agent: agentReducer,
   paymentsStaff: paymentsStaffReducer,
-  street: streetReducer
+  street: streetReducer,
+  banner: bannerReducer
 });
 
 export default rootReducer;

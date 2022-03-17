@@ -20,3 +20,6 @@ export * from './paygate-services';
 export * from './agent-service';
 export * from './payments-staff-services';
 export * from './street-services';
+export * from './banner-services';
+export * from './upload-aws-services';
+export * from './medias-services';

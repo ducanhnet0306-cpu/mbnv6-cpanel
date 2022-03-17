@@ -23,3 +23,4 @@ export * from './paygate-action';
 export * from './agent-action';
 export * from './payments-staff-action';
 export * from './street-action';
+export * from './banner-action';

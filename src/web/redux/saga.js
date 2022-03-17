@@ -25,7 +25,8 @@ import {
   paygateAction,
   agentAction,
   paymentsStaffAction,
-  streetAction
+  streetAction,
+  bannerAction
 } from './actions';
 
 es6promise.polyfill();
@@ -125,7 +126,8 @@ function* rootSaga() {
     call(paygateAction.saga.watchAll),
     call(agentAction.saga.watchAll),
     call(paymentsStaffAction.saga.watchAll),
-    call(streetAction.saga.watchAll)
+    call(streetAction.saga.watchAll),
+    call(bannerAction.saga.watchAll)
   ]);
 }
 
