@@ -82,10 +82,8 @@ const data = [
         name: 'Hủy bỏ giao dịch',
         link: '/transactions/refund'
       },
-      {
-        name: 'Chuyển tiền',
-        link: '/trans/transfer'
-      },
+      { name: 'Chuyển tiền', link: '/trans/transfer' },
+      { name: 'Thanh toán hộ', link: '/payments/staff' },
       {
         name: 'Giao dịch',
         link: '/paygate-trans'

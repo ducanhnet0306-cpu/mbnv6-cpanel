@@ -21,6 +21,7 @@ import postingReducer from './posting-reducer';
 import paygateTransReducer from './paygate-trans-reducer';
 import paygateReducer from './paygate-reducer';
 import agentReducer from './agent-reducer';
+import paymentsStaffReducer from './payments-staff-reducer';
 
 const rootReducer = combineReducers({
   city: cityReducer,
@@ -44,7 +45,8 @@ const rootReducer = combineReducers({
   posting: postingReducer,
   paygateTran: paygateTransReducer,
   paygate: paygateReducer,
-  agent: agentReducer
+  agent: agentReducer,
+  paymentsStaff: paymentsStaffReducer
 });
 
 export default rootReducer;
