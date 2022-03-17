@@ -53,6 +53,23 @@ export default function postingFlowReducer(state = initialState, action) {
         }
       };
 
+    // Clear get posting-flow (1 item, list).
+    case postingFlowAction.CLEAR_POSTING_FLOW:
+      return {
+        ...state,
+        getPostingFlow: { postingFlow: undefined, message: { ...DEFAULT_MSG } }
+      };
+    case postingFlowAction.CLEAR_ALL_GET_POSTING_FLOWS:
+      return {
+        ...state,
+        getPostingFlows: {
+          loading: false,
+          pageCount: 0,
+          postingFlows: [],
+          message: { ...DEFAULT_MSG }
+        }
+      };
+
     // Get posting flows.
     case postingFlowAction.getPostingFlows.REQUEST:
       return {

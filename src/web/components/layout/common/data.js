@@ -83,7 +83,11 @@ const data = [
         link: '/transactions/refund'
       },
       { name: 'Chuyển tiền', link: '/trans/transfer' },
-      { name: 'Thanh toán hộ', link: '/payments/staff' }
+      { name: 'Thanh toán hộ', link: '/payments/staff' },
+      {
+        name: 'Giao dịch',
+        link: '/paygate-trans'
+      }
     ],
     icon: <AttachMoneyIcon />
   },
@@ -96,42 +100,10 @@ const data = [
     ]
   },
   {
-    menu: 'CMS',
+    menu: 'Danh sách',
     subMenu: [
       {
-        name: 'News',
-        link: '/news'
-      },
-      {
-        name: 'Banners',
-        link: '/banners'
-      },
-      {
-        name: 'Categories',
-        link: '/categories'
-      }
-    ],
-    icon: <DescriptionIcon />
-  },
-  {
-    menu: 'Tracking',
-    subMenu: [
-      {
-        name: 'Saved Searches',
-        link: '/saved-searches'
-      },
-      {
-        name: 'Favorites',
-        link: '/favorites'
-      }
-    ],
-    icon: <CategoryIcon />
-  },
-  {
-    menu: 'Listing',
-    subMenu: [
-      {
-        name: 'Location',
+        name: 'Địa chỉ',
         link: '/cities'
       },
       {
@@ -140,88 +112,6 @@ const data = [
       }
     ],
     icon: <ReceiptIcon />
-  },
-  {
-    menu: 'Identity',
-    subMenu: [
-      {
-        name: 'Users',
-        link: '/users'
-      },
-      {
-        name: 'Roles',
-        link: '/roles'
-      },
-      {
-        name: 'Functions',
-        link: '/functions'
-      }
-    ],
-    icon: <DehazeIcon />
-  },
-  {
-    menu: 'SEO',
-    subMenu: [
-      {
-        name: 'Common',
-        link: '/common'
-      },
-      {
-        name: 'SEO',
-        link: '/seo'
-      }
-    ],
-    icon: <RedeemIcon />
-  },
-  {
-    menu: 'Media',
-    subMenu: [
-      {
-        name: 'Media',
-        link: '/media'
-      }
-    ],
-    icon: <CommentIcon />
-  },
-  {
-    menu: 'Wallet',
-    subMenu: [
-      {
-        name: 'Balance',
-        link: '/balance'
-      },
-      {
-        name: 'Transfer History',
-        link: '/history'
-      },
-      {
-        name: 'Giao dịch',
-        link: '/paygate-trans'
-      }
-    ],
-    icon: <ScreenSearchDesktopIcon />
-  },
-  {
-    menu: 'Demo màn hình PostingFlowFields',
-    subMenu: [
-      {
-        name: 'PostingFlowFields tồn tại',
-        link: '/posting-flows/posting-flow-fields/#flow_id=1'
-      },
-      {
-        name: 'PostingFlowFields không tồn tại',
-        link: '/posting-flows/posting-flow-fields/#flow_id=9283092'
-      },
-      {
-        name: 'Edit PostingFlowFields tồn tại',
-        link: '/posting-flows/posting-flow-fields/edit/#id=1121'
-      },
-      {
-        name: 'Edit PostingFlowFields ko tồn tại',
-        link: '/posting-flows/posting-flow-fields/edit/#id=1919191'
-      }
-    ],
-    icon: <ScreenSearchDesktopIcon />
   }
 ];
 
