@@ -52,6 +52,10 @@ const Login = () => {
     }
   });
 
+  useEffect(() => {
+    toast.success('test react-toastify css');
+  }, []);
+
   // Effects.
   useEffect(() => {
     if (!is_login) {
