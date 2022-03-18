@@ -188,6 +188,8 @@ function TableBox() {
 
   const isNext = selectionModel.length > 0;
 
+  if (!getInvoicesByPhone.result) return '';
+
   return (
     <Stack sx={{ m: 2 }} gap={2}>
       <div style={{ height: 400, width: '100%' }}>
