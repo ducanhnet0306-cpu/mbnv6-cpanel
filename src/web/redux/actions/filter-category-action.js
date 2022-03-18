@@ -15,6 +15,10 @@ export const filterCategoryAction = {
     'FILTER_CLEAR_UPDATE_FILTER_CATEGORY_MESSAGE',
   clearUpdateFilterCategoryMessage: () =>
     action(filterCategoryAction.CLEAR_UPDATE_FILTER_CATEGORY_MESSAGE, {}),
+  CLEAR_CREATE_FILTER_CATEGORY_MESSAGE:
+    'FILTER_CLEAR_CREATE_FILTER_CATEGORY_MESSAGE',
+  clearCreateFilterCategoryMessage: () =>
+    action(filterCategoryAction.CLEAR_CREATE_FILTER_CATEGORY_MESSAGE, {}),
   getFilterCategories: {
     ...createRequestTypes('FILTER_GET_FILTER_CATEGORIES')
   },
@@ -24,6 +28,9 @@ export const filterCategoryAction = {
   updateFilterCategory: {
     ...createRequestTypes('FILTER_UPDATE_FILTER_CATEGORY')
   },
+  createFilterCategory: {
+    ...createRequestTypes('FILTER_CREATE_FILTER_CATEGORY')
+  },
 
   saga: {
     *watchAll() {
@@ -31,7 +38,8 @@ export const filterCategoryAction = {
       const items = [
         saga.watchGetFilterCategories,
         saga.watchDeleteFilterCategory,
-        saga.watchUpdateFilterCategory
+        saga.watchUpdateFilterCategory,
+        saga.watchCreateFilterCategory
       ];
 
       yield utilAction.watchAll(items);
@@ -54,6 +62,12 @@ export const filterCategoryAction = {
         filterCategoryAction.updateFilterCategory.REQUEST,
         updateFilterCategory
       );
+    },
+    *watchCreateFilterCategory() {
+      yield takeEvery(
+        filterCategoryAction.createFilterCategory.REQUEST,
+        createFilterCategory
+      );
     }
   }
 };
@@ -69,4 +83,8 @@ const deleteFilterCategory = utilAction.bind(
 const updateFilterCategory = utilAction.bind(
   filterCategoryAction.updateFilterCategory,
   filterServices.updateFilterCategory
+);
+const createFilterCategory = utilAction.bind(
+  filterCategoryAction.createFilterCategory,
+  filterServices.createFilterCategory
 );

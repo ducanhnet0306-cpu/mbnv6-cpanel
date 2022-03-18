@@ -29,8 +29,8 @@ const defaultProps = {
 };
 
 const UpdateConfirmation = ({ open, title, onConfirm, onCancel, data }) => {
-  const [web, setWeb] = useState(false);
-  const [app, setApp] = useState(false);
+  const [is_web, setIs_Web] = useState(false);
+  const [is_app, setIs_App] = useState(false);
   const [id, setId] = useState(data.id);
   const [sort, setSort] = useState(0);
 
@@ -42,18 +42,18 @@ const UpdateConfirmation = ({ open, title, onConfirm, onCancel, data }) => {
     setId(data.id);
   }, [data.id]);
 
-  const updateItems = { id, web, app, sort };
+  const updateItems = { id, is_web, is_app, sort };
 
   const onClickCancel = () => {
-    setWeb(false);
-    setApp(false);
+    setIs_Web(false);
+    setIs_App(false);
     setSort(0);
     onCancel();
   };
 
   const onHandleClick = () => {
-    setWeb(false);
-    setApp(false);
+    setIs_Web(false);
+    setIs_App(false);
     setSort(0);
     onConfirm(updateItems);
   };
@@ -72,8 +72,8 @@ const UpdateConfirmation = ({ open, title, onConfirm, onCancel, data }) => {
           <FormControlLabel
             control={
               <Checkbox
-                checked={web}
-                onChange={e => setWeb(e.target.checked)}
+                checked={is_web}
+                onChange={e => setIs_Web(e.target.checked)}
                 inputProps={{ 'aria-label': 'controlled' }}
                 sx={{ width: 50 }}
               />
@@ -85,8 +85,8 @@ const UpdateConfirmation = ({ open, title, onConfirm, onCancel, data }) => {
           <FormControlLabel
             control={
               <Checkbox
-                checked={app}
-                onChange={e => setApp(e.target.checked)}
+                checked={is_app}
+                onChange={e => setIs_App(e.target.checked)}
                 inputProps={{ 'aria-label': 'controlled' }}
                 sx={{ width: 50 }}
               />

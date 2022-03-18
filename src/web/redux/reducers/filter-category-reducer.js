@@ -6,7 +6,6 @@ const initialState = {
   message: DEFAULT_MSG,
   getFilterCategories: {
     filterCategories: [],
-    pageCount: 0,
     loading: false,
     message: { ...DEFAULT_MSG }
   },
@@ -14,6 +13,9 @@ const initialState = {
     message: { ...DEFAULT_MSG }
   },
   updateFilterCategory: {
+    message: { ...DEFAULT_MSG }
+  },
+  createFilterCategory: {
     message: { ...DEFAULT_MSG }
   }
 };
@@ -64,14 +66,16 @@ export default function filterCategoryReducer(state = initialState, action) {
           message: { ...DEFAULT_MSG }
         }
       };
+
     case filterCategoryAction.deleteFilterCategory.SUCCESS:
       return {
         ...state,
         deleteFilterCategory: {
           ...state.deleteFilterCategory,
-          message: { type: 'success', content: 'Xóa thành công!' }
+          message: { type: 'success', content: resp.message }
         }
       };
+
     case filterCategoryAction.deleteFilterCategory.FAILURE:
       return {
         ...state,
@@ -79,7 +83,7 @@ export default function filterCategoryReducer(state = initialState, action) {
           ...state.deleteFilterCategory,
           message: {
             type: 'error',
-            content: 'Không tìm thấy, Xóa không thành công!'
+            content: action.error.message
           }
         }
       };
@@ -97,7 +101,7 @@ export default function filterCategoryReducer(state = initialState, action) {
         ...state,
         updateFilterCategory: {
           ...state.updateFilterCategory,
-          message: { type: 'success', content: 'Cập nhật thành công!' }
+          message: { type: 'success', content: resp.message }
         }
       };
     case filterCategoryAction.updateFilterCategory.FAILURE:
@@ -105,7 +109,33 @@ export default function filterCategoryReducer(state = initialState, action) {
         ...state,
         updateFilterCategory: {
           ...state.updateFilterCategory,
-          message: { type: 'error', content: 'Cập nhật không thành công!' }
+          message: { type: 'error', content: action.error.message }
+        }
+      };
+    // Create Filter Category.
+    case filterCategoryAction.createFilterCategory.REQUEST:
+      return {
+        ...state,
+        createFilterCategory: {
+          message: { ...DEFAULT_MSG }
+        }
+      };
+
+    case filterCategoryAction.createFilterCategory.SUCCESS:
+      return {
+        ...state,
+        createFilterCategory: {
+          ...state.createFilterCategory,
+          message: { type: 'success', content: resp.message }
+        }
+      };
+
+    case filterCategoryAction.createFilterCategory.FAILURE:
+      return {
+        ...state,
+        createFilterCategory: {
+          ...state.createFilterCategory,
+          message: { type: 'error', content: action.error.message }
         }
       };
 
@@ -133,6 +163,15 @@ export default function filterCategoryReducer(state = initialState, action) {
         ...state,
         updateFilterCategory: {
           ...state.updateFilterCategory,
+          message: { type: null, content: null }
+        }
+      };
+
+    case filterCategoryAction.CLEAR_CREATE_FILTER_CATEGORY_MESSAGE:
+      return {
+        ...state,
+        createFilterCategory: {
+          ...state.createFilterCategory,
           message: { type: null, content: null }
         }
       };

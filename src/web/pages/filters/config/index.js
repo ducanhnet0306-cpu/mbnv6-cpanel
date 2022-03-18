@@ -12,7 +12,6 @@ import { useForm, Controller } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { filterCategoryAction, categoryAction } from 'redux/actions';
-import { resources } from 'resources';
 import { MSG_TYPES } from 'utils';
 import { MainContent } from 'components/layout/common';
 import { useRouter } from 'next/router';
@@ -51,10 +50,11 @@ const FilterConfig = () => {
     getFilterCategories: {
       filterCategories,
       loading,
-      message: getFilterConfigMessage
+      message: getFilterCategoriesMessage
     },
     deleteFilterCategory: { message: deleteFilterCategoryMessage },
-    updateFilterCategory: { message: updateFilterCategoryMessage }
+    updateFilterCategory: { message: updateFilterCategoryMessage },
+    createFilterCategory: { message: createFilterCategoryMessage }
   } = useSelector(state => state.filterCategory);
 
   const {
@@ -65,12 +65,13 @@ const FilterConfig = () => {
   const [openConfirmUpdate, setOpenConfirmUpdate] = useState(false);
   const [id, setId] = useState(null);
   const [categoryId, setCategoryId] = useState(null);
+  const [status, setStatus] = useState(1);
   const [items, setItems] = useState({
     id: 0,
     name: '',
     field_name: '',
-    web: '',
-    app: '',
+    is_web: '',
+    is_app: '',
     sort: 0
   });
   const [isResetCategories_1, setIsResetCategories_1] = useState(null);
@@ -97,10 +98,25 @@ const FilterConfig = () => {
         dispatch(filterCategoryAction.clearDeleteFilterCategoryMessage());
       toast(content, { type, onClose });
       if (type === MSG_TYPES.SUCCESS) {
-        dispatch(filterCategoryAction.getFilterCategories.request());
+        dispatch(
+          filterCategoryAction.getFilterCategories.request({
+            category_id: categoryId,
+            status
+          })
+        );
       }
     }
   }, [deleteFilterCategoryMessage]);
+
+  // Get Filter Categories message.
+  useEffect(() => {
+    if (getFilterCategoriesMessage.content) {
+      const { content, type } = getFilterCategoriesMessage;
+      const onClose = () =>
+        dispatch(filterCategoryAction.clearGetFilterCategoriesMessage());
+      toast(content, { type, onClose });
+    }
+  }, [getFilterCategoriesMessage]);
 
   // Updated message.
   useEffect(() => {
@@ -110,10 +126,33 @@ const FilterConfig = () => {
         dispatch(filterCategoryAction.clearUpdateFilterCategoryMessage());
       toast(content, { type, onClose });
       if (type === MSG_TYPES.SUCCESS) {
-        dispatch(filterCategoryAction.getFilterCategories.request());
+        dispatch(
+          filterCategoryAction.getFilterCategories.request({
+            category_id: categoryId,
+            status
+          })
+        );
       }
     }
   }, [updateFilterCategoryMessage]);
+
+  // Create message.
+  useEffect(() => {
+    if (createFilterCategoryMessage.content) {
+      const { content, type } = createFilterCategoryMessage;
+      const onClose = () =>
+        dispatch(filterCategoryAction.clearCreateFilterCategoryMessage());
+      toast(content, { type, onClose });
+      if (type === MSG_TYPES.SUCCESS) {
+        dispatch(
+          filterCategoryAction.getFilterCategories.request({
+            category_id: categoryId,
+            status
+          })
+        );
+      }
+    }
+  }, [createFilterCategoryMessage]);
 
   const onDelete = useCallback(id => {
     setOpenConfirmDelete(true);
@@ -125,8 +164,13 @@ const FilterConfig = () => {
     setItems(data);
   });
 
-  const onCreate = useCallback(filter_id => {
-    console.log('data', { filter_id, categoryId });
+  const onCreate = useCallback(current_filter_id => {
+    dispatch(
+      filterCategoryAction.createFilterCategory.request({
+        filter_id: current_filter_id,
+        category_id: categoryId
+      })
+    );
   });
 
   const onConfirmDelete = id => {
@@ -146,17 +190,23 @@ const FilterConfig = () => {
 
   const onSubmit = data => {
     let category_id = 0;
-    if (data.category_3) {
-      category_id = data.category_3;
-    } else if (data.category_2) {
-      category_id = data.category_2;
+    if (data.categories_3) {
+      category_id = data.categories_3;
+    } else if (data.categories_2) {
+      category_id = data.categories_2;
     } else {
-      category_id = data.category_1;
+      category_id = data.categories_1;
     }
-
+    //   setData(data)
+    router.push({ pathname: '/filters/config', hash: stringify(data) });
     setCategoryId(category_id);
-    console.log('data', { status: data.status, category_id });
-    dispatch(filterCategoryAction.getFilterCategories.request());
+    setStatus(data.status);
+    dispatch(
+      filterCategoryAction.getFilterCategories.request({
+        status: data.status,
+        category_id
+      })
+    );
   };
 
   useEffect(() => {
@@ -214,6 +264,26 @@ const FilterConfig = () => {
   useEffect(() => {
     if (getCategoryConfig) {
       if (getCategoryConfig[0]) {
+        let data = [];
+        if (location.hash) {
+          data = parse(location.hash, { parseNumbers: true });
+          let category_id = 0;
+          if (data.categories_3) {
+            category_id = data.categories_3;
+          } else if (data.categories_2) {
+            category_id = data.categories_2;
+          } else {
+            category_id = data.categories_1;
+          }
+          dispatch(
+            filterCategoryAction.getFilterCategories.request({
+              category_id,
+              status: data.status
+            })
+          );
+          setCategoryId(category_id);
+          setStatus(data.status);
+        }
         // Lấy danh sách chuyên mục cấp 1.
         const categoriesItems_1 = [];
         getCategoryConfig[0].childs.forEach(item => {
@@ -226,12 +296,18 @@ const FilterConfig = () => {
 
         setCategories_1(categoriesItems);
         const defaultCategories = getCategoryConfig[0].childs[0];
-        setValue('categories_1', defaultCategories);
+        setValue(
+          'categories_1',
+          location.hash ? data.categories_1 : defaultCategories
+        );
 
         // Lấy danh sách chuyên mục cấp 2.
         const categoryItems_2 = [];
         let defaultCategory_2 = '';
-        const categories_2 = getCategoryConfig[defaultCategories]?.childs || [];
+        const categories_2 =
+          getCategoryConfig[
+            location.hash ? data.categories_1 : defaultCategories
+          ]?.childs || [];
 
         categories_2.forEach(category => {
           categoryItems_2.push(getCategoryConfig[category]);
@@ -239,19 +315,31 @@ const FilterConfig = () => {
 
         defaultCategory_2 = categories_2[0];
         setCategories_2(categoryItems_2);
-        setValue('categories_2', defaultCategory_2);
+        setValue(
+          'categories_2',
+          location.hash ? data.categories_2 : defaultCategory_2
+        );
 
         // Lấy danh sách chuyên mục cấp 3.
         const categoryItems_3 = [];
         let defaultCategories_3 = '';
-        const categories_3 = getCategoryConfig[defaultCategory_2]?.childs || [];
+        const categories_3 =
+          getCategoryConfig[
+            location.hash ? data.categories_2 : defaultCategory_2
+          ]?.childs || [];
         categories_3.forEach(category => {
           categoryItems_3.push(getCategoryConfig[category]);
         });
 
         defaultCategories_3 = categories_3[0];
         setCategories_3(categoryItems_3);
-        setValue('categories_3', defaultCategories_3);
+        setValue(
+          'categories_3',
+          location.hash ? data.categories_3 : defaultCategories_3
+        );
+
+        // Status.
+        setValue('status', location.hash ? data.status : 1);
       }
     }
   }, [getCategoryConfig]);
@@ -260,9 +348,9 @@ const FilterConfig = () => {
     () => (router, onDelete, onUpdate, onCreate) =>
       [
         { Header: '#', accessor: 'index', width: 70 },
-        { accessor: 'name', Header: 'Tên bộ lọc', width: 150 },
-        { Header: 'Web', accessor: 'web', width: 150, Cell: RenderIsActive },
-        { Header: 'App', accessor: 'app', width: 150, Cell: RenderIsActive },
+        { accessor: 'name', Header: 'Tên bộ lọc', width: 200 },
+        { Header: 'Web', accessor: 'is_web', width: 150, Cell: RenderIsActive },
+        { Header: 'App', accessor: 'is_app', width: 150, Cell: RenderIsActive },
         { Header: 'Sắp xếp', accessor: 'sort', width: 100 },
         { Header: 'Người sửa', accessor: 'updated_by', width: 100 },
         {
@@ -275,9 +363,16 @@ const FilterConfig = () => {
           id: 'commands',
           Header: '',
           Cell: cell => {
-            const { id, web, app, name, field_name, sort } = cell.row.original;
-            const data = { id, web, app, name, field_name, sort };
-            const filter_id = 1;
+            const {
+              id,
+              is_web,
+              is_app,
+              name,
+              field_name,
+              sort,
+              current_filter_id
+            } = cell.row.original;
+            const data = { id, is_web, is_app, name, field_name, sort };
             return (
               <Stack spacing={2} direction="row">
                 <Button
@@ -287,13 +382,18 @@ const FilterConfig = () => {
                 >
                   Sửa
                 </Button>
-                <Button variant="outlined" onClick={() => onCreate(filter_id)}>
+                <Button
+                  variant="outlined"
+                  onClick={() => onCreate(current_filter_id)}
+                  disabled={id ? true : false}
+                >
                   Sử dụng
                 </Button>
                 <Button
                   color="error"
                   variant="outlined"
                   onClick={() => onDelete(id)}
+                  disabled={id ? false : true}
                 >
                   Xoá
                 </Button>

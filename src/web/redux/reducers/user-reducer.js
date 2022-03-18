@@ -22,7 +22,7 @@ const initialState = {
   self: {},
   token: null,
   show_login: false,
-  is_login: true,
+  is_login: false,
   phone: '',
 
   compactCpanels: [],
