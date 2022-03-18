@@ -7,6 +7,7 @@ import AddRoadIcon from '@mui/icons-material/AddRoad';
 import ViewCarouselIcon from '@mui/icons-material/ViewCarousel';
 import AccountBalanceWalletIcon from '@mui/icons-material/AccountBalanceWallet';
 import RedeemIcon from '@mui/icons-material/Redeem';
+import FilterAltIcon from '@mui/icons-material/FilterAlt';
 
 const avatar = [
   {
@@ -148,6 +149,16 @@ const data = [
     menu: 'Banner',
     icon: <ViewCarouselIcon />,
     subMenu: [{ name: 'Danh sách', link: '/banners' }]
+  },
+  {
+    menu: 'Bộ lọc',
+    subMenu: [
+        {
+            name: 'Thiết lập',
+            link: '/filters/config'
+        }
+    ],
+    icon: <FilterAltIcon />
   }
 ];
 

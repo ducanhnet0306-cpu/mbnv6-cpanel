@@ -19,3 +19,4 @@ export * from './agents/agent-add-confirmation';
 export * from './agents/agent-commission-confirmation';
 export * from './upload';
 export * from './modal';
+export * from './update-comfirmation';
