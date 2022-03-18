@@ -168,7 +168,7 @@ const Banners = () => {
       // Fetch lại data.
       if (type === MSG_TYPES.SUCCESS) {
         const data = getValues();
-        filterBanners(data);
+        pushRouteAndGetBanners(data, curPage);
       }
     }
   }, [publishBannerMessage]);
