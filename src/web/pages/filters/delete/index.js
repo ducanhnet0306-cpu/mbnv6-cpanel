@@ -1,5 +1,4 @@
 import { Paper, Stack } from '@mui/material';
-import { useEffect, useState } from 'react';
 import { Button } from '@mui/material';
 const DeleteFilter = props => {
   return (
@@ -10,15 +9,9 @@ const DeleteFilter = props => {
           <Button variant="contained" fullWidth onClick={() => props.onClose()}>
             Hủy
           </Button>
-          {hideDeleteButton && (
-            <Button
-              variant="contained"
-              fullWidth
-              onClick={() => props.onClick()}
-            >
-              Xác nhận
-            </Button>
-          )}
+          <Button variant="contained" fullWidth onClick={() => props.onClick()}>
+            Xác nhận
+          </Button>
         </Stack>
       </Stack>
     </Paper>
