@@ -1,0 +1,43 @@
+import { useApi } from './api';
+import { stringify } from 'query-string';
+
+const SEO_LOCAL_API_URL = process.env.SEO_URL + '/v1/seo/';
+const usePrivateApiLocal = () => useApi(SEO_LOCAL_API_URL, true);
+
+const SEO_API_URL = process.env.MBNV6_API_URL + '/seo/v1/';
+const usePrivateApi = () => useApi(SEO_API_URL, true);
+
+const IMAGE_UPLOAD = process.env.CDN_URL;
+const imageUploadApi = () => useApi(IMAGE_UPLOAD, true);
+
+export const seoTemplateServices = {
+  getSeoTemplates: p => usePrivateApiLocal().get(`templates?${stringify(p)}`),
+  deleteSeoTemplate: p => usePrivateApiLocal().delete(`templates/${p.id}`, p)
+  // addSeo: p => usePrivateApi().post(`seo`, { entity: p }),
+
+  // uploadImage: p => {
+  //   const formData = new FormData();
+  //   formData.append('file', p.file);
+  //   return imageUploadApi().upload('articles', formData);
+  // },
+
+  // editSeo: p => {
+  //   return new Promise(
+  //     (resolve, reject) =>
+  //       // Test thành công:
+  //       resolve({
+  //         success: true,
+  //         response: {
+  //           id: 175808,
+  //           code: 'success',
+  //           message: 'Cập nhật thành công'
+  //         }
+  //       })
+  //     // Test thất bại (404):
+  //     // resolve({
+  //     //   success: false,
+  //     //   response: { code: 'error', message: 'Cập nhật thất bại' }
+  //     // })
+  //   );
+  // }
+};

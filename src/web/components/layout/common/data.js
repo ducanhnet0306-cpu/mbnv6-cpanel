@@ -167,7 +167,7 @@ const data = [
       },
       {
         name: 'SEO',
-        link: '/seo'
+        link: '/seos/templates'
       }
     ],
     icon: <RedeemIcon />

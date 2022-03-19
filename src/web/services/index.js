@@ -18,7 +18,7 @@ export * from './posting-services';
 export * from './paygate-trans-services';
 export * from './paygate-services';
 export * from './agent-service';
-export * from './seo-services';
+export * from './seo-template-services';
 export * from './street-services';
 export * from './project-services';
 export * from './media-services';

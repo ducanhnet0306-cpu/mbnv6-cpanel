@@ -1,9 +1,9 @@
 import { addIndex } from 'utils';
-const { seoAction, singleSeoActions } = require('redux/actions');
+const { seoTemplateAction, singleSeoActions } = require('redux/actions');
 
 const initialState = {
   uploadImage: null,
-  seos: [],
+  seoTemplates: [],
   loading: false,
   open: false,
   message: {
@@ -12,29 +12,30 @@ const initialState = {
   }
 };
 
-function seoReducer(state = initialState, action) {
+function seoTemplateReducer(state = initialState, action) {
   let res = action.response || {};
   let p = action.p || {};
 
   switch (action.type) {
-    case seoAction.getSeo.REQUEST: {
+    case seoTemplateAction.getSeoTemplates.REQUEST: {
       return {
         ...state,
         loading: true,
+        seoTemplates: [],
         message: null
       };
     }
-    case seoAction.getSeo.SUCCESS: {
+    case seoTemplateAction.getSeoTemplates.SUCCESS: {
       addIndex(res, 0);
 
       return {
         ...state,
-        seos: res,
+        seoTemplates: res.items,
         loading: false,
         onDelete: false
       };
     }
-    case seoAction.getSeo.FAILURE: {
+    case seoTemplateAction.getSeoTemplates.FAILURE: {
       return {
         ...initialState,
         open: true,
@@ -46,7 +47,7 @@ function seoReducer(state = initialState, action) {
     }
 
     //delete
-    case seoAction.deleteSeo.REQUEST: {
+    case seoTemplateAction.deleteSeoTemplate.REQUEST: {
       return {
         ...state,
         loading: true,
@@ -54,7 +55,7 @@ function seoReducer(state = initialState, action) {
       };
     }
 
-    case seoAction.deleteSeo.SUCCESS: {
+    case seoTemplateAction.deleteSeoTemplate.SUCCESS: {
       return {
         ...state,
         loading: false,
@@ -67,7 +68,7 @@ function seoReducer(state = initialState, action) {
       };
     }
 
-    case seoAction.deleteSeo.FAILURE: {
+    case seoTemplateAction.deleteSeoTemplate.FAILURE: {
       return {
         ...state,
         loading: false,
@@ -79,7 +80,7 @@ function seoReducer(state = initialState, action) {
       };
     }
 
-    case seoAction.addSeo.REQUEST: {
+    case seoTemplateAction.addSeo.REQUEST: {
       return {
         ...state,
         loading: true,
@@ -87,7 +88,7 @@ function seoReducer(state = initialState, action) {
       };
     }
 
-    case seoAction.addSeo.SUCCESS: {
+    case seoTemplateAction.addSeo.SUCCESS: {
       return {
         ...state,
         seos: res,
@@ -101,7 +102,7 @@ function seoReducer(state = initialState, action) {
       };
     }
 
-    case seoAction.addSeo.FAILURE: {
+    case seoTemplateAction.addSeo.FAILURE: {
       return {
         ...initialState,
         open: true,
@@ -112,7 +113,7 @@ function seoReducer(state = initialState, action) {
       };
     }
 
-    case seoAction.editSeo.REQUEST: {
+    case seoTemplateAction.editSeo.REQUEST: {
       return {
         ...state,
         loading: true,
@@ -120,7 +121,7 @@ function seoReducer(state = initialState, action) {
       };
     }
 
-    case seoAction.editSeo.SUCCESS: {
+    case seoTemplateAction.editSeo.SUCCESS: {
       return {
         ...state,
         seos: res,
@@ -134,7 +135,7 @@ function seoReducer(state = initialState, action) {
       };
     }
 
-    case seoAction.editSeo.FAILURE: {
+    case seoTemplateAction.editSeo.FAILURE: {
       return {
         ...initialState,
         open: true,
@@ -146,7 +147,7 @@ function seoReducer(state = initialState, action) {
     }
 
     // begin upload image
-    case seoAction.uploadImage.REQUEST: {
+    case seoTemplateAction.uploadImage.REQUEST: {
       return {
         ...state,
         loading: true,
@@ -154,7 +155,7 @@ function seoReducer(state = initialState, action) {
       };
     }
 
-    case seoAction.uploadImage.SUCCESS: {
+    case seoTemplateAction.uploadImage.SUCCESS: {
       return {
         ...state,
         uploadImage: res,
@@ -162,7 +163,7 @@ function seoReducer(state = initialState, action) {
       };
     }
 
-    case seoAction.uploadImage.FAILURE: {
+    case seoTemplateAction.uploadImage.FAILURE: {
       return {
         ...initialState,
         open: true,
@@ -184,4 +185,4 @@ function seoReducer(state = initialState, action) {
   }
 }
 
-export default seoReducer;
+export default seoTemplateReducer;

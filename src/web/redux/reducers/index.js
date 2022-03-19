@@ -21,7 +21,7 @@ import postingReducer from './posting-reducer';
 import paygateTransReducer from './paygate-trans-reducer';
 import paygateReducer from './paygate-reducer';
 import agentReducer from './agent-reducer';
-import seoReducer from './seo-reducer';
+import seoTemplateReducer from './seo-template-reducer';
 import streetReducer from './streets-reducer';
 import projectReducer from './project-reducer';
 import mediaReducer from './media-reducer';
@@ -49,7 +49,7 @@ const rootReducer = combineReducers({
   paygateTran: paygateTransReducer,
   paygate: paygateReducer,
   agent: agentReducer,
-  seo: seoReducer,
+  seoTemplate: seoTemplateReducer,
   street: streetReducer,
   project: projectReducer,
   media: mediaReducer
