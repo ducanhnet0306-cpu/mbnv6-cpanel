@@ -14,101 +14,82 @@ import { transAction } from 'redux/actions';
 import { useRouter } from 'next/router';
 import { toast } from 'react-toastify';
 
-const columns = [
+const data = [
   {
     Header: 'Mã GD',
-    accessor: 'tran_code',
-    width: 50
+    accessor: 'code'
   },
   {
     Header: 'Ngày GD',
-    accessor: 'tran_date',
-    width: 50
+    accessor: 'tran_date'
   },
   {
     Header: 'Ngày NH',
-    accessor: 'bank_date',
-    width: 50
+    accessor: 'bank_date'
   },
   {
     Header: 'Mã ngân hàng',
-    accessor: 'bank_code',
-    width: 50
+    accessor: 'bank_code'
   },
   {
     Header: 'Loại GD',
-    accessor: 'tran_type',
-    width: 50
+    accessor: 'tran_type_id'
   },
   {
     Header: 'Từ TK',
-    accessor: 'from_account_no',
-    width: 50
+    accessor: 'from_account_no'
   },
   {
     Header: 'Đến TK',
-    accessor: 'to_account_no',
-    width: 50
+    accessor: 'to_account_no'
   },
   {
     Header: 'Mã HĐ',
-    accessor: 'invoice_code',
-    width: 50
+    accessor: 'invoice_code'
   },
   {
     Header: 'Kênh GD',
-    accessor: 'paygate_name',
-    width: 50
+    accessor: 'paygate_id'
   },
   {
     Header: 'Số tiền',
-    accessor: 'total',
-    width: 50
+    accessor: 'total'
   },
   {
     Header: 'TKC',
-    accessor: 'amount',
-    width: 50
+    accessor: 'amount'
   },
   {
     Header: 'Khuyến mãi',
-    accessor: 'bonus',
-    width: 50
+    accessor: 'bonus'
   },
   {
     Header: 'Diễn giải',
-    accessor: 'description',
-    width: 50
+    accessor: 'description'
   },
   {
     Header: 'Đã xuất VAT',
-    accessor: 'is_vat',
-    width: 50
+    accessor: 'is_vat'
   },
   {
     Header: 'Đã hoàn tiền',
-    accessor: 'is_refunded',
-    width: 50
+    accessor: 'is_refunded'
   },
   {
     Header: 'Số dư từ TK',
-    accessor: 'from_balance_amount',
-    width: 50
+    accessor: 'from_balance_amount'
   },
   {
     Header: 'Số dư đến TK',
-    accessor: 'to_balance_amount',
-    width: 50
+    accessor: 'to_balance_amount'
   },
   {
     Header: 'Ngày tạo',
-    accessor: 'created',
-    width: 50
+    accessor: 'created'
   },
   {
     Header: 'Người tạo',
-    accessor: 'created_by',
-    width: 50
+    accessor: 'created_by'
   }
 ];
 
@@ -155,7 +136,7 @@ const GetTransaction = () => {
       {result && (
         <Table>
           <TableBody>
-            {columns.map(x => (
+            {data.map(x => (
               <TableRow key={x.accessor}>
                 <TableCell>{x.Header}</TableCell>
                 <TableCell>
