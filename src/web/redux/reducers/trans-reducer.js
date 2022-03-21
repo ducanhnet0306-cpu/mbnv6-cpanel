@@ -129,6 +129,7 @@ function transReducer(state = initialState, action) {
         ...state,
         getTransactions: {
           ...state.getTransactions,
+          ...apiState,
           loading: true
         }
       };
@@ -158,7 +159,13 @@ function transReducer(state = initialState, action) {
         ...state,
         getTransactions: {
           ...apiState,
-          message: { type: MSG_TYPES.ERROR, message: error.message }
+          message: { type: MSG_TYPES.ERROR, content: error.message },
+          results: {
+            items: [],
+            total: 0,
+            page: 0,
+            pageCount: 0
+          }
         }
       };
     }
