@@ -1,42 +1,65 @@
 import { useState } from 'react';
-import { Avatar, Divider } from '@mui/material';
-import { CustomAccordion, DropDown } from 'components/common';
+import { useDispatch, useSelector } from 'react-redux';
+import { Button, Divider, IconButton, Tooltip } from '@mui/material';
+import { CustomAccordion } from 'components/common';
 import {
   LayoutSideBar,
   LayoutSideBarHeader,
   LayoutSideBarContent,
   LayoutTextEllipsis,
-  avatar,
   data
 } from '..';
-import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
+import { useRouter } from 'next/router';
+import { userAction } from 'redux/actions';
+import LoginIcon from '@mui/icons-material/Login';
+import LogoutIcon from '@mui/icons-material/Logout';
+import ManageAccountsIcon from '@mui/icons-material/ManageAccounts';
 
-export const SideBar = ({ width }) => {
+export const SideBar = () => {
+  // Init.
+  const dispatch = useDispatch();
+
+  const router = useRouter();
+
+  const { is_login, phone } = useSelector(state => state.user);
+
   const [expanded, setExpanded] = useState('');
 
   const handleChange = panel => (event, newExpanded) => {
     setExpanded(newExpanded ? panel : false);
   };
 
+  // Effects.
+
+  // Functions.
+  const handleLogout = () => {
+    dispatch(userAction.logout.request({}));
+  };
+
+  // Render.
   return (
     <LayoutSideBar>
       <LayoutSideBarHeader>
-        <div style={{ padding: '15px 0' }}>
-          <Avatar alt="avatar" src="" />
-        </div>
-        <DropDown items={avatar}>
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'center',
-              paddingLeft: '32.5px',
-              width: '100%'
-            }}
+        {!is_login && (
+          <Tooltip title="Login" placement="bottom">
+            <IconButton
+              color="primary"
+              component="span"
+              onClick={() => router.push('/login')}
+            >
+              <LoginIcon />
+            </IconButton>
+          </Tooltip>
+        )}
+
+        {is_login && (
+          <Button
+            startIcon={<ManageAccountsIcon />}
+            sx={{ paddingLeft: '32.5px', width: '100%' }}
           >
-            <LayoutTextEllipsis>admin@muaban.net</LayoutTextEllipsis>
-            <ArrowDropDownIcon />
-          </div>
-        </DropDown>
+            <LayoutTextEllipsis>{phone}</LayoutTextEllipsis>
+          </Button>
+        )}
       </LayoutSideBarHeader>
 
       <Divider />
@@ -53,6 +76,16 @@ export const SideBar = ({ width }) => {
           />
         ))}
       </LayoutSideBarContent>
+
+      <Divider />
+
+      {is_login && (
+        <Tooltip title="Logout" placement="bottom">
+          <IconButton color="warning" component="span" onClick={handleLogout}>
+            <LogoutIcon />
+          </IconButton>
+        </Tooltip>
+      )}
     </LayoutSideBar>
   );
 };

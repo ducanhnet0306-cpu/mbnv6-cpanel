@@ -1,18 +1,47 @@
 export const resources = {
   generalError: 'Có lỗi xảy ra trong quá trình xử lý, bạn hãy thử lại sau!',
+
+  common: {
+    /** Số điện thoại phải đủ 10 số và bắt đầu bằng số 0 */
+    phoneIsInvalidLength: 'Số điện thoại phải đủ 10 số và bắt đầu bằng số 0',
+    /** Thiếu thông tin số điện thoại */
+    phoneIsRequired: 'Thiếu thông tin số điện thoại',
+    startDateIsInvalid: 'Ngày bắt đầu không hợp lệ',
+    endDateIsInvalid: 'Ngày kết thúc không hợp lệ',
+    startDateMustLessThanEndDate: 'Ngày bắt đầu phải nhỏ hơn ngày kết thúc'
+  },
+
   auth: {
     login: 'Đăng nhập',
     authorize: 'Bạn cần đăng nhập!',
     forbidden: 'Bạn không thể thực hiện thao tác này!'
   },
+
   url: {
     rootUrl: `${process.env.ROOT}`
   },
+
   icon: {
     staticUrl: `${process.env.STATIC_URL}`,
     logo: `${process.env.STATIC_URL}${process.env.IMAGE_LOGO}`,
     userDefault: `${process.env.STATIC_URL}${process.env.IMAGE_USER_DEFAULT}`
   },
+
+  user: {
+    userPhoneIsRequired: 'Thiếu thông tin số điện thoại',
+    userPhoneIsInvalid: 'Số điện thoại phải đủ 10 số và bắt đầu bằng số 0',
+    userPasswordIsRequired: 'Thiếu thông tin mật khẩu',
+    verificationCodeIsInvalid: 'IdCard/Passport không hợp lệ',
+    verificationCustomerIdIsInvalid: 'Mã khách hàng không hợp lệ',
+    verificationTaxCodeIsInvalid: 'Tax Code không hợp lệ',
+    verificationFullNameIsInvalid: 'Tên đầy đủ không hợp lệ',
+    verificationGenderIsInvalid: 'Giới tính không hợp lệ',
+    verificationAddressIsInvalid: 'Địa chỉ không hợp lệ',
+    verificationTotalImageIsInvalid: 'Số lượng hình không hợp lệ',
+    passwordIsInvalid: 'Password phải có độ dài từ 6-50 ký tự',
+    passwordIsRequired: 'Thiếu thông tin password'
+  },
+
   func: {
     functionCodeIsRequired: 'Thiếu thông tin mã chức năng',
     functionCodeIsInvalid: 'Mã chức năng chỉ chấp nhận các ký tự [a-z0-9]',
@@ -20,5 +49,140 @@ export const resources = {
     functionCodeIsExisted: 'Mã chức năng đã tồn tại',
     functionNameIsRequired: 'Thiếu thông tin tên chức năng',
     functionNameIsInvalidLength: 'Tên chức năng phải từ 1-150 ký tự'
+  },
+
+  role: {
+    roleCodeIsRequired: 'Thiếu thông tin mã vai trò',
+    roleCodeIsInvalidLength: 'Mã vai trò phải từ 3-50 ký tự',
+    roleCodeIsInvalid: 'Mã vai trò chỉ chấp nhận các ký tự [a-z0-9]',
+    roleNameIsRequired: 'Thiếu thông tin tên vai trò',
+    roleNameIsInvalidLength: 'Tên vai trò phải từ 1-150 ký tự',
+    roleIsNotExisted: 'Không tồn tại vai trò'
+  },
+
+  city: {
+    cityCodeIsRequired: 'Thiếu thông tin mã tỉnh/thành',
+    cityCodeIsInvalid: 'Mã tỉnh/thành là chuỗi gồm 2 ký tự số',
+    cityCodeUrlIsInvalid: 'Mã URL phải từ 1-100 ký tự',
+    cityCodeUrlIsRequired: 'Thiếu thông tin mã URL',
+    cityEnabledIsRequired: 'Thiếu thông tin Enabled',
+    cityPostalCodeIsRequired: 'Thiếu thông tin mã bưu điện',
+    cityPostalCodeIsInvalid: 'Mã bưu điện là chuỗi gồm 5 ký tự số',
+    cityNameIsRequired: 'Thiếu thông tin tên tỉnh/thành',
+    cityNameIsInvalid: 'Tên tỉnh/thành phải từ 1-150 ký tự',
+    citySortIsInvalid: 'Sort phải lớn hơn hoặc bằng 0'
+  },
+
+  district: {
+    districtCodeIsRequired: 'Thiếu thông tin mã quận/huyện',
+    districtCodeIsInvalid: 'Mã quận/huyện là chuỗi gồm 4 ký tự số',
+    districtCodeUrlIsInvalid: 'Mã URL phải từ 1-100 ký tự',
+    districtCodeUrlIsRequired: 'Thiếu thông tin mã URL',
+    districtEnabledIsRequired: 'Thiếu thông tin Enabled',
+    districtPostalCodeIsRequired: 'Thiếu thông tin mã bưu điện',
+    districtPostalCodeIsInvalid: 'Mã bưu điện là chuỗi gồm 5 ký tự số',
+    districtNameIsRequired: 'Thiếu thông tin tên quận/huyện',
+    districtNameIsInvalid: 'Tên quận/huyện phải từ 1-150 ký tự',
+    districtSortIsInvalid: 'Sort phải lớn hơn hoặc bằng 0'
+  },
+
+  ward: {
+    wardCodeIsInvalid: 'Mã phường/xã phải là chuỗi gồm 6 ký tự số',
+    wardCodeIsRequired: 'Thiếu thông tin mã phường/xã',
+    wardCodeUrlIsInvalid: 'Mã Url tối đa 100 ký tự',
+    wardEnabledIsRequired: 'Thiếu thông tin Enabled',
+    wardIsoCodeIsInvalid: 'Mã ISO phải từ 1-10 ký tự số',
+    wardIsoCodeIsRequired: 'Thiếu thông tin mã ISO',
+    wardNameIsInvalid: 'Tên phường/xã không hợp lệ',
+    wardNameIsRequired: 'Thiếu thông tin tên phường/xã',
+    wardPostalCodeIsInvalid: 'Mã bưu điện là chuỗi gồm 5 ký tự số',
+    wardPostalCodeIsRequired: 'Thiếu thông tin mã bưu điện',
+    wardSortIsInvalid: 'Sort phải lớn hơn 0'
+  },
+
+  classified: {
+    classifiedIsInvalid: 'Mã tin phải là giá trị gồm 8 ký tự số',
+    classifiedIsRequired: 'Thiếu thông tin mã tin',
+    classifiedIdIsInvalid: 'Số điện thoại phải bắt đầu từ 0 và bao gồm 10 số',
+    classifiedIdIsRequired: 'Thiếu thông tin số điện thoại',
+    classifiedDayNumberIsInvalid: 'Số ngày phải lớn hơn hoặc bằng 0',
+    /** Tin đăng */
+    pageTitle: 'Tin đăng',
+    /** Chuyển tin qua tài khoản khác */
+    transferTitle: 'Chuyển tin qua tài khoản khác'
+  },
+  deposit: {
+    /** Ví MBN */
+    pageTitle: 'Ví MBN',
+    /** Nạp tiền mặt */
+    cashDepositPageTitle: 'Nạp tiền mặt',
+    /** Thiếu thông tin Số tiền */
+    amountIsRequired: 'Thiếu thông tin Số tiền',
+    /** Số tiền nạp tối thiểu là ${min} */
+    minDepositAmount: min => `Số tiền nạp tối thiểu là ${min}`,
+    /** Nạp chuyển khoản. */
+    bankDepositPageTitle: 'Nạp chuyển khoản',
+    /** Thiếu thông tin Ngày ngân hàng. */
+    bankDateIsRequired: 'Thiếu thông tin Ngày ngân hàng',
+    /** Ngày ngân hàng không hợp lệ. */
+    bankDateIsInvalid: 'Ngày ngân hàng không hợp lệ',
+    /** Thiếu thông tin Mã ngân hàng. */
+    bankCodeIsRequired: 'Thiếu thông tin Mã ngân hàng'
+  },
+
+  wallet: {
+    tranIdIsInvalid: 'Mã giao dịch chỉ chứa các ký tự số',
+    tranIdIsRequired: 'Thiếu thông tin mã giao dịch',
+    requestIdIsRequired: 'Thiếu thông tin loại giao dịch',
+    descriptionIsRequried: 'Thiếu thông tin diễn giải',
+    tranCodeIsRequired: 'Thiếu thông tin Code',
+    tranTypeIdInvalid: 'Mã loại giao dịch phải lớn hơn 0'
+  },
+
+  postingFlow: {
+    /** Flow đăng tin. */
+    pageTitle: 'Flow đăng tin',
+    /** Danh sách flow đăng tin. */
+    listPageTitle: 'Danh sách flow đăng tin',
+    /** Thiếu thông tin Từ khóa. */
+    keywordIsRequired: 'Thiếu thông tin Từ khóa',
+    /** Thêm mới Flow. */
+    addPageTitle: 'Thêm mới Flow',
+    /** Chỉnh sửa Flow. */
+    updatePageTitle: 'Chỉnh sửa Flow',
+    /** Thiếu thông tin Tên. */
+    nameIsRequired: 'Thiếu thông tin Tên Flow'
+  },
+
+  postingfield: {
+    tableNameIsRequired: 'Thiếu thông tin bảng dữ liệu',
+    groupIdIsRequired: 'Thiếu thông tin nhóm',
+    nameIsRequired: 'Thiếu thông tin tên trường dữ liệu',
+    labelIsRequired: 'Thiếu thông tin tên nhãn',
+    dataTypeIsRequired: 'Thiếu thông tin kiểu dữ liệu',
+    dataSourceInvalid: 'Data source không hợp lệ',
+    inputTypeIsRequired: 'Thiếu thông tin đầu vào dữ liệu',
+    minValueInvalid: 'Giá trị nhỏ nhất không hợp lệ',
+    minValueMustLessThanMaxValue:
+      'Giá trị nhỏ nhất phải nhỏ hơn giá trị lớn nhất',
+    maxValueInvalid: 'Giá trị lớn nhất không hợp lệ',
+    maxValueMustLessThanMinValue:
+      'Giá trị lớn nhất phải lớn hơn giá trị nhỏ nhất',
+    minLengthInvalid: 'Độ dài nhỏ nhất không hợp lệ',
+    minLengthMustLessThanMaxLength:
+      'Độ dài nhỏ nhất phải nhỏ hơn độ dài lớn nhất',
+    maxLengthInvalid: 'Độ dài lớn nhất không hợp lệ',
+    maxLengthMustLessThanMinLength:
+      'Độ dài lớn nhất phải lớn hơn độ dài nhỏ nhất',
+    parentIdInvalid: 'Giá trị cấp cha phải lớn hơn 0'
+  },
+
+  agent: {
+    parentIdIsRequired: 'Thiếu thông tin cấp cha',
+    cityIdIsRequired: 'Thiếu thông tin tỉnh thành',
+    agentTypeIdIsRequired: 'Thiếu thông tin loại đại lý',
+    agentNameIsRequired: 'Thiếu thông tin tên đại lý',
+    agentAddressIsRequired: 'Thiếu thông tin địa chỉ',
+    bankNameIsRequired: 'Thiếu thông tin tên ngân hàng'
   }
 };

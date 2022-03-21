@@ -1,19 +1,52 @@
 import { combineReducers } from 'redux';
-import inboxesReducer from './inbox-reducer';
-import userReducer from './user-reducer';
+import cityReducer from './city-reducer';
+import classifiedReducer from './classified-reducer';
+import depositReducer from './deposit-reducer';
 import functionReducer from './function-reducer';
+import inboxesReducer from './inbox-reducer';
 import otpReducer from './otp-reducer';
-// import notify from './notifyReducer';
-// import suggest from './suggestReducer'
+import roleReducer from './role-reducer';
+import roleFunctionReducer from './role-function-reducer';
+import transReducer from './trans-reducer';
+import userReducer from './user-reducer';
+import userRoleReducer from './user-role-reducer';
+import wardReducer from './ward-reducer';
+import invoiceReducer from './invoice-reducer';
+import walletReducer from './wallet-reducer';
+import postingFlowReducer from './posting-flow-reducer';
+import postingFlowFieldReducer from './posting-flow-field-reducer';
+import categoryReducer from './category-reducer';
+import postingfieldReducer from './postingfield-reducer';
+import postingReducer from './posting-reducer';
+import paygateTransReducer from './paygate-trans-reducer';
+import paygateReducer from './paygate-reducer';
+import agentReducer from './agent-reducer';
+import paymentsStaffReducer from './payments-staff-reducer';
 
 const rootReducer = combineReducers({
+  city: cityReducer,
+  classified: classifiedReducer,
+  deposit: depositReducer,
   func: functionReducer,
   inbox: inboxesReducer,
+  otp: otpReducer,
+  roleFunction: roleFunctionReducer,
+  role: roleReducer,
+  trans: transReducer,
   user: userReducer,
-  otp: otpReducer
-
-  // notify: notifyReducer,
-  // suggest: suggestReducer,
+  userRole: userRoleReducer,
+  ward: wardReducer,
+  invoice: invoiceReducer,
+  wallet: walletReducer,
+  postingFlow: postingFlowReducer,
+  postingFlowField: postingFlowFieldReducer,
+  category: categoryReducer,
+  postingfield: postingfieldReducer,
+  posting: postingReducer,
+  paygateTran: paygateTransReducer,
+  paygate: paygateReducer,
+  agent: agentReducer,
+  paymentsStaff: paymentsStaffReducer
 });
 
 export default rootReducer;

@@ -3,6 +3,7 @@ import { functionAction, singleFunctionActions } from '../actions';
 
 export const initialState = {
   isFirstLoad: true,
+
   loading: false,
   message: { type: null, content: null },
   open: false,
@@ -10,6 +11,7 @@ export const initialState = {
   func: { value: {}, _id: 0 },
 
   functions: {
+    isReload: false,
     items: [],
     total: 0,
 
@@ -39,17 +41,18 @@ export const initialState = {
 function functionReducer(state = initialState, action) {
   let res = action.response || {};
   let p = action.p || {};
+
   switch (action.type) {
     // GET: BY ID
-    case functionAction.getFunctionById.SUCCESS: {
+    case functionAction.getFunction.SUCCESS: {
       return { ...state, func: { value: res, _id: p.id }, loading: false };
     }
 
-    case functionAction.getFunctionById.REQUEST: {
+    case functionAction.getFunction.REQUEST: {
       return { ...state, loading: true, open: false };
     }
 
-    case functionAction.getFunctionById.FAILURE: {
+    case functionAction.getFunction.FAILURE: {
       return {
         ...state,
         loading: false,
@@ -66,8 +69,15 @@ function functionReducer(state = initialState, action) {
       return {
         ...state,
         isFirstLoad: false,
-        functions: { items: functions, ...p, ...pageInfo, total: res.total },
-        loading: false
+        functions: {
+          ...state.functions,
+          items: functions,
+          ...p,
+          ...pageInfo,
+          total: res.total
+        },
+        loading: false,
+        message: null
       };
     }
 
@@ -75,7 +85,8 @@ function functionReducer(state = initialState, action) {
       return {
         ...state,
         roles: { ...initialState.roles },
-        loading: true
+        loading: true,
+        message: null
       };
     }
 
@@ -104,7 +115,8 @@ function functionReducer(state = initialState, action) {
     case functionAction.getRolesByFunctionId.REQUEST: {
       return {
         ...state,
-        loading: true
+        loading: true,
+        message: null
       };
     }
 
@@ -128,7 +140,7 @@ function functionReducer(state = initialState, action) {
     }
 
     case functionAction.addFunction.REQUEST: {
-      return { ...state, loading: true };
+      return { ...state, loading: true, message: null };
     }
 
     case functionAction.addFunction.FAILURE: {
@@ -141,20 +153,21 @@ function functionReducer(state = initialState, action) {
     }
 
     // PUT
-    case functionAction.editFunctionById.SUCCESS: {
+    case functionAction.editFunction.SUCCESS: {
       return {
         ...state,
+        func: { ...state.func, value: { ...p } },
         loading: false,
         open: true,
         message: { type: 'success', content: action.response.message }
       };
     }
 
-    case functionAction.editFunctionById.REQUEST: {
-      return { ...state, loading: true };
+    case functionAction.editFunction.REQUEST: {
+      return { ...state, loading: true, message: null };
     }
 
-    case functionAction.editFunctionById.FAILURE: {
+    case functionAction.editFunction.FAILURE: {
       return {
         ...state,
         loading: true,
@@ -164,12 +177,14 @@ function functionReducer(state = initialState, action) {
     }
 
     // DELETE
-    case functionAction.deleteFunctionById.SUCCESS: {
+    case functionAction.deleteFunction.SUCCESS: {
+      const { offset, limit } = state.functions;
       return {
         ...state,
         functions: {
           ...state.functions,
-          items: [...state.functions.items.filter(item => item.id != p.id)]
+          isReload: !state.functions.isReload,
+          offset: state.functions.items.length == 1 ? offset - limit : offset
         },
         loading: false,
         open: true,
@@ -177,11 +192,15 @@ function functionReducer(state = initialState, action) {
       };
     }
 
-    case functionAction.deleteFunctionById.REQUEST: {
-      return { ...state, loading: true };
+    case functionAction.deleteFunction.REQUEST: {
+      return {
+        ...state,
+        loading: true,
+        message: null
+      };
     }
 
-    case functionAction.deleteFunctionById.FAILURE: {
+    case functionAction.deleteFunction.FAILURE: {
       return {
         ...state,
         loading: false,

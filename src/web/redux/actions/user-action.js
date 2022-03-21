@@ -1,13 +1,28 @@
+import { action, createRequestTypes, utilAction } from '.';
 import { takeEvery } from '@redux-saga/core/effects';
-import { utilAction } from '.';
-import { userServices } from '../../services';
-import { createRequestTypes } from './util-action';
+import { userServices } from 'services';
 
 export const userAction = {
+  CLEAN_MESSAGE: 'USER_CLEAN_MESSAGE',
+  cleanMessage: () => action(userAction.CLEAN_MESSAGE, {}),
+  CLEAN_REQUEST_RESET_PASSWORD_MESSAGE:
+    'USER_CLEAN_REQUEST_RESET_PASSWORD_MESSAGE',
+  cleanRequestResetPasswordMessage: () =>
+    action(userAction.CLEAN_REQUEST_RESET_PASSWORD_MESSAGE),
+
+  CLOSE_DETAIL: 'USER_CLOSE_DETAIL',
+  closeDetail: () => action(userAction.CLOSE_DETAIL, {}),
+
+  OPEN_DETAIL: 'USER_OPEN_DETAIL',
+  openDetail: () => action(userAction.OPEN_DETAIL, {}),
+
+  TOGGLE_IMAGE: 'USER_TOGGLE_IMAGE',
+  toggleImage: () => action(userAction.TOGGLE_IMAGE, {}),
+
   login: { ...createRequestTypes('USER_LOGIN') },
   logout: { ...createRequestTypes('USER_LOGOUT') },
   SHOW_LOGIN: 'USER_SHOW_LOGIN',
-  showLogin: p => action(user.SHOW_LOGIN, { p, response: p }),
+  showLogin: p => action(userAction.SHOW_LOGIN, { p, response: p }),
   NOTIFICATION: 'USER_NOTIFICATION',
   notification: (p, response) => action(user.NOTIFICATION, { p, response }),
   self: { ...createRequestTypes('USER_SELF') },
@@ -21,16 +36,47 @@ export const userAction = {
   },
   getSetting: { ...createRequestTypes('USER_GET_SETTING') },
   updateSetting: { ...createRequestTypes('USER_UPDATE_SETTING') },
-
   getById: { ...createRequestTypes('USER_GET_BY_ID') },
+  updateInfo: { ...createRequestTypes('USER_UPDATE_INFO') },
   compactCpanels: { ...createRequestTypes('USER_COMPACT_CPANELS') },
+  CLEAR_GET_BY_PHONE: 'USER_CLEAR_GET_BY_PHONE',
+  clearGetByPhone: () => action(userAction.CLEAR_GET_BY_PHONE),
+  getByPhone: { ...createRequestTypes('USER_GET_BY_PHONE') },
+  resetPassword: { ...createRequestTypes('USER_RESET_PASSWORD') },
 
   // User management.
   filterUsers: { ...createRequestTypes('USER_FILTER_USERS') },
   getUserTypes: { ...createRequestTypes('USER_GET_USER_TYPES') },
 
   checkPhone: { ...createRequestTypes('USER_CHECK_PHONE') },
+  CLEAR_CHECK_PHONE: 'USER_CLEAR_CHECK_PHONE',
+  clearCheckPhone: () => action(userAction.CLEAR_CHECK_PHONE),
   createUser: { ...createRequestTypes('USER_CREATE_USER') },
+  getCpanels: { ...createRequestTypes('USER_GET_CPANELS') },
+  // User's phones.
+  getUserPhones: { ...createRequestTypes('USER_GET_PHONES') },
+  addUserPhone: { ...createRequestTypes('USER_ADD_PHONE') },
+  setDefaultPhone: { ...createRequestTypes('USER_SET_DEFAULT_PHONE') },
+  deleteUserPhone: { ...createRequestTypes('USER_DELETE_PHONE') },
+
+  lookupCustomer: {
+    ...createRequestTypes('USER_VERIFICATION_LOOKUP')
+  },
+  getVerificationById: {
+    ...createRequestTypes('USER_VERIFICATION_GET_BY_ID')
+  },
+  editVerificationById: {
+    ...createRequestTypes('USER_VERIFICATION_EDIT_BY_ID')
+  },
+  deleteVerificationById: {
+    ...createRequestTypes('USER_VERIFICATION_DELETE_BY_ID')
+  },
+  requestDeposit: { ...createRequestTypes('USER_REQUEST_DEPOSIT') },
+  CLEAR_REQUEST_DEPOSIT: 'USER_CLEAR_REQUEST_DEPOSIT',
+  clearRequestDeposit: () => action(userAction.CLEAR_REQUEST_DEPOSIT),
+  CLEAR_REQUEST_DEPOSIT_MESSAGE: 'USER_CLEAR_REQUEST_DEPOSIT_MESSAGE',
+  clearRequestDepositMessage: () =>
+    action(userAction.CLEAR_REQUEST_DEPOSIT_MESSAGE),
 
   saga: {
     *watchAll() {
@@ -38,23 +84,106 @@ export const userAction = {
       const items = [
         saga.watchFilterUsers,
         saga.watchGetUserTypes,
+        saga.watchGetCpanels,
         saga.watchCheckPhone,
-        saga.watchCreateuser
+        saga.watchCreateUser,
+        saga.watchGetById,
+        saga.updateInfo,
+        saga.getUserPhones,
+        saga.addUserPhone,
+        saga.setDefaultPhone,
+        saga.deleteUserPhone,
+        saga.watchCreateUser,
+        saga.watchLookupCustomer,
+        saga.watchGetVerificationById,
+        saga.watchEditVerificationById,
+        saga.watchDeleteVerificationById,
+        saga.watchRequestDeposit,
+        saga.watchGetByPhone,
+        saga.watchResetPassword
       ];
       yield utilAction.watchAll(items);
     },
+
     *watchFilterUsers() {
       yield takeEvery(userAction.filterUsers.REQUEST, filterUsers);
     },
+
     *watchGetUserTypes() {
       yield takeEvery(userAction.getUserTypes.REQUEST, getUserTypes);
+    },
+
+    *watchGetCpanels() {
+      yield takeEvery(userAction.getCpanels.REQUEST, getCpanels);
     },
 
     *watchCheckPhone() {
       yield takeEvery(userAction.checkPhone.REQUEST, checkPhone);
     },
-    *watchCreateuser() {
+
+    *watchCreateUser() {
       yield takeEvery(userAction.createUser.REQUEST, createUser);
+    },
+
+    *watchGetById() {
+      yield takeEvery(userAction.getById.REQUEST, getById);
+    },
+
+    *updateInfo() {
+      yield takeEvery(userAction.updateInfo.REQUEST, updateInfo);
+    },
+
+    *getUserPhones() {
+      yield takeEvery(userAction.getUserPhones.REQUEST, getUserPhones);
+    },
+
+    *addUserPhone() {
+      yield takeEvery(userAction.addUserPhone.REQUEST, addUserPhone);
+    },
+
+    *setDefaultPhone() {
+      yield takeEvery(userAction.setDefaultPhone.REQUEST, setDefaultPhone);
+    },
+
+    *deleteUserPhone() {
+      yield takeEvery(userAction.deleteUserPhone.REQUEST, deleteUserPhone);
+    },
+
+    *watchLookupCustomer() {
+      yield takeEvery(userAction.lookupCustomer.REQUEST, lookupCustomer);
+    },
+
+    *watchGetVerificationById() {
+      yield takeEvery(
+        userAction.getVerificationById.REQUEST,
+        getVerificationById
+      );
+    },
+
+    *watchEditVerificationById() {
+      yield takeEvery(
+        userAction.editVerificationById.REQUEST,
+        editVerificationById
+      );
+    },
+
+    *watchDeleteVerificationById() {
+      yield takeEvery(
+        userAction.deleteVerificationById.REQUEST,
+        deleteVerificationById
+      );
+    },
+
+    *watchRequestDeposit() {
+      yield takeEvery(userAction.requestDeposit.REQUEST, requestDeposit);
+    },
+
+    *watchGetByPhone() {
+      yield takeEvery(userAction.getByPhone.REQUEST, getByPhone);
+    },
+
+    *watchResetPassword() {
+        yield takeEvery(userAction.resetPassword.REQUEST, resetPassword);
     }
   }
 };
@@ -63,16 +192,85 @@ const filterUsers = utilAction.bind(
   userAction.filterUsers,
   userServices.filterUsers
 );
+
 const getUserTypes = utilAction.bind(
   userAction.getUserTypes,
   userServices.getUserTypes
+);
+
+const getCpanels = utilAction.bind(
+  userAction.getCpanels,
+  userServices.getCpanels
 );
 
 const checkPhone = utilAction.bind(
   userAction.checkPhone,
   userServices.checkPhone
 );
+
 const createUser = utilAction.bind(
   userAction.createUser,
   userServices.createUser
+);
+
+const getById = utilAction.bind(userAction.getById, userServices.getById);
+
+const updateInfo = utilAction.bind(
+  userAction.updateInfo,
+  userServices.updateInfo
+);
+
+const getUserPhones = utilAction.bind(
+  userAction.getUserPhones,
+  userServices.getUserPhones
+);
+
+const addUserPhone = utilAction.bind(
+  userAction.addUserPhone,
+  userServices.addUserPhone
+);
+
+const setDefaultPhone = utilAction.bind(
+  userAction.setDefaultPhone,
+  userServices.setDefaultPhone
+);
+
+const deleteUserPhone = utilAction.bind(
+  userAction.deleteUserPhone,
+  userServices.deleteUserPhone
+);
+
+const lookupCustomer = utilAction.bind(
+  userAction.lookupCustomer,
+  userServices.lookupCustomer
+);
+
+const getVerificationById = utilAction.bind(
+  userAction.getVerificationById,
+  userServices.getVerificationById
+);
+
+const editVerificationById = utilAction.bind(
+  userAction.editVerificationById,
+  userServices.editVerificationById
+);
+
+const deleteVerificationById = utilAction.bind(
+  userAction.deleteVerificationById,
+  userServices.deleteVerificationById
+);
+
+const requestDeposit = utilAction.bind(
+  userAction.requestDeposit,
+  userServices.requestDeposit
+);
+
+const getByPhone = utilAction.bind(
+  userAction.getByPhone,
+  userServices.getByPhone
+);
+
+const resetPassword = utilAction.bind(
+  userAction.resetPassword,
+  userServices.resetPassword
 );

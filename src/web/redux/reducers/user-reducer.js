@@ -1,5 +1,15 @@
-import { userAction, cdn } from '../actions';
+import { DEFAULT_MSG, MSG_TYPES } from 'utils';
+import { addIndex, genderBinder, nameBinder } from 'utils';
+import { cdn, userAction } from '../actions';
+
+import { resources } from 'resources';
+
 const initialState = {
+  isFirstLoad: true,
+  isReload: false,
+  loading: false,
+  open: false,
+  message: { type: null, content: null },
   roles: [],
   setting: {},
   user_uid: null,
@@ -8,9 +18,11 @@ const initialState = {
   token: null,
   show_login: false,
   is_login: false,
+  phone: '',
 
   compactCpanels: [],
-  getById: null,
+  getById: { loading: false, user: undefined },
+  updateInfo: { loading: false, message: { type: null, content: '' } },
 
   filteredUser: {
     users: [],
@@ -18,21 +30,83 @@ const initialState = {
     loading: false,
     error: undefined
   },
+
   userType: {
     userTypes: [],
     error: undefined
   },
 
+  cpanel: {
+    cpanels: [],
+    total: 0
+  },
+
+  lookupCustomer: {
+    items: [],
+
+    // POST /users/lookup-customer's params
+    code: '',
+    code_type: 'idcard'
+  },
+
+  verificationDetail: {
+    open: false,
+    toggleImages: false,
+    detail: {}
+  },
+
   checkPhone: { loading: false, response: undefined, error: undefined },
-  createUser: { loading: false, user: undefined, error: undefined }
+  createUser: { loading: false, user: undefined, error: undefined },
+
+  getUserPhones: { loading: false, phones: [], message: { ...DEFAULT_MSG } },
+  setDefaultPhone: { loading: false, message: { ...DEFAULT_MSG } },
+  deleteUserPhone: { loading: false, message: { ...DEFAULT_MSG } },
+  addUserPhone: { loading: false, message: { ...DEFAULT_MSG } },
+
+  requestDeposit: {
+    response: undefined,
+    message: { ...DEFAULT_MSG }
+  },
+  getByPhone: {
+    user: undefined,
+    message: { ...DEFAULT_MSG }
+  },
+
+  resetPassword: {
+    loading: false,
+    response: undefined,
+    message: { type: null, content: null }
+  }
 };
 const user = userAction;
+
 function userReducer(state = initialState, action) {
+  const p = action.p || null;
   const resp = action.response || {};
+  const error = action.error || resources.generalError;
 
   switch (action.type) {
+    case user.login.REQUEST: {
+      return {
+        ...state,
+        phone: action.phone,
+        loading: true,
+        message: null
+      };
+    }
     case user.login.SUCCESS: {
       return { ...state, is_login: true, token: resp.access_token };
+    }
+    case user.login.FAILURE: {
+      return {
+        ...state,
+        loading: false,
+        open: true,
+        message: {
+          type: 'error',
+          content: error.message
+        }
+      };
     }
     case user.logout.SUCCESS: {
       return { ...initialState };
@@ -75,9 +149,57 @@ function userReducer(state = initialState, action) {
     case user.compactCpanels.SUCCESS: {
       return { ...state, compactCpanels: resp };
     }
+
+    // Get user info.
+    case user.getById.REQUEST:
+      return {
+        ...state,
+        getById: { ...state.getById, loading: true, user: undefined }
+      };
     case user.getById.SUCCESS: {
-      return { ...state, getById: resp };
+      return {
+        ...state,
+        getById: {
+          ...state.getById,
+          loading: false,
+          user: resp
+        }
+      };
     }
+    case user.getById.FAILURE:
+      return {
+        ...state,
+        getById: { ...state.getById, loading: false }
+      };
+
+    // Update user info.
+    case user.updateInfo.REQUEST:
+      return {
+        ...state,
+        updateInfo: {
+          ...state.updateInfo,
+          loading: true,
+          message: { type: null, content: '' }
+        }
+      };
+    case user.updateInfo.SUCCESS:
+      return {
+        ...state,
+        updateInfo: {
+          ...state.updateInfo,
+          loading: false,
+          message: { type: MSG_TYPES.SUCCESS, content: resp.message }
+        }
+      };
+    case user.updateInfo.FAILURE:
+      return {
+        ...state,
+        updateInfo: {
+          ...state.updateInfo,
+          loading: false,
+          message: { type: MSG_TYPES.ERROR, content: action.error.message }
+        }
+      };
 
     // cpanels.
     case user.filterUsers.REQUEST:
@@ -115,6 +237,32 @@ function userReducer(state = initialState, action) {
           users: [],
           loading: false,
           error: action.error
+        }
+      };
+
+    // Cpanels
+    case user.getCpanels.REQUEST:
+      return {
+        ...state
+      };
+
+    case user.getCpanels.SUCCESS:
+      return {
+        ...state,
+        cpanel: {
+          ...state.cpanel,
+          cpanels: resp.cpanels,
+          total: resp.total
+        }
+      };
+
+    case user.getCpanels.FAILURE:
+      return {
+        ...state,
+        cpanel: {
+          ...state.cpanel,
+          cpanels: [],
+          total: 0
         }
       };
 
@@ -159,6 +307,13 @@ function userReducer(state = initialState, action) {
         checkPhone: { ...state.checkPhone, loading: false, error: action.error }
       };
 
+    // Clear check phone.
+    case user.CLEAR_CHECK_PHONE:
+      return {
+        ...state,
+        checkPhone: { loading: false, response: undefined, error: undefined }
+      };
+
     // Create user.
     case user.createUser.REQUEST:
       return {
@@ -181,6 +336,435 @@ function userReducer(state = initialState, action) {
       return {
         ...state,
         createUser: { ...state.createUser, loading: false, error: action.error }
+      };
+
+    // LOOKUP CUSTOMER
+    case user.lookupCustomer.REQUEST: {
+      return {
+        ...state,
+        message: null,
+        open: false,
+        loading: true
+      };
+    }
+
+    case user.lookupCustomer.SUCCESS: {
+      // Transform Object to Array
+      const newItems = [];
+      const { images, customer_id, user_id, gender } = resp;
+
+      delete resp['images'];
+      delete resp['customer_id'];
+      delete resp['user_id'];
+
+      resp['gender'] = genderBinder({ gender });
+
+      for (const key in Object(resp)) {
+        newItems.push({
+          column_name: nameBinder({ name: key }),
+          column_value: resp[key]
+        });
+      }
+
+      newItems[0].images = images;
+      newItems[0].customer_id = customer_id;
+      newItems[0].user_id = user_id;
+
+      addIndex(newItems, 0);
+      return {
+        ...state,
+        lookupCustomer: { items: newItems, ...action.p },
+        loading: false,
+        message: null,
+        isFirstLoad: false
+      };
+    }
+
+    case user.lookupCustomer.FAILURE: {
+      return {
+        ...state,
+        lookupCustomer: { ...initialState.lookupCustomer },
+        loading: false,
+        open: true,
+        message: { type: 'error', content: error.message },
+        isFirstLoad: false
+      };
+    }
+
+    // GET VERIFICATION BY ID
+    case user.getVerificationById.REQUEST: {
+      return {
+        ...state,
+        loading: true
+      };
+    }
+
+    case user.getVerificationById.SUCCESS: {
+      return {
+        ...state,
+        loading: false,
+        verificationDetail: {
+          ...state.verificationDetail,
+          open: true,
+          detail: {
+            ...resp,
+            id: p.id
+          }
+        }
+      };
+    }
+
+    case user.getVerificationById.FAILURE: {
+      return {
+        ...state,
+        loading: false,
+        open: true,
+        message: { type: 'error', content: action.error.message },
+        verificationDetail: {
+          ...state.verificationDetail,
+          open: false,
+          detail: null
+        }
+      };
+    }
+
+    // EDIT VERIFICATION BY ID
+    case user.editVerificationById.REQUEST: {
+      return {
+        ...state,
+        loading: true,
+        open: false,
+        message: null
+      };
+    }
+
+    case user.editVerificationById.SUCCESS: {
+      return {
+        ...state,
+        loading: false,
+        open: true,
+        message: { type: 'success', content: resp.message }
+      };
+    }
+
+    case user.editVerificationById.FAILURE: {
+      return {
+        ...state,
+        loading: false,
+        open: true,
+        message: { type: 'error', content: action.error.message }
+      };
+    }
+
+    // DELETE VERIFICATION BY ID
+    case user.deleteVerificationById.REQUEST: {
+      return {
+        ...state,
+        loading: true,
+        open: false,
+        message: null
+      };
+    }
+
+    case user.deleteVerificationById.SUCCESS: {
+      return {
+        ...state,
+        loading: false,
+        open: true,
+        message: { type: 'success', content: resp.message },
+        isReload: !state.isReload,
+        verificationDetail: {
+          ...initialState.verificationDetail
+        }
+      };
+    }
+
+    case user.deleteVerificationById.FAILURE: {
+      return {
+        ...state,
+        loading: false,
+        open: true,
+        message: { type: 'error', content: action.error.message }
+      };
+    }
+
+    // CLEAN MESSAGE
+    case user.CLEAN_MESSAGE: {
+      return {
+        ...state,
+        open: false,
+        message: null
+      };
+    }
+
+    // TEST OPEN
+    case user.OPEN_DETAIL: {
+      return {
+        ...state,
+        verificationDetail: {
+          ...state.verificationDetail,
+          open: true
+        }
+      };
+    }
+
+    // CLOSE DETAIL
+    case user.CLOSE_DETAIL: {
+      return {
+        ...state,
+        verificationDetail: {
+          ...state.verificationDetail,
+          open: false
+        }
+      };
+    }
+
+    // TOGGLE IMAGES
+    case user.TOGGLE_IMAGE: {
+      return {
+        ...state,
+        verificationDetail: {
+          ...state.verificationDetail,
+          toggleImages: !state.verificationDetail.toggleImages
+        }
+      };
+    }
+
+    // Get user phones.
+    case user.getUserPhones.REQUEST:
+      return {
+        ...state,
+        getUserPhones: {
+          loading: true,
+          phones: [],
+          message: { ...DEFAULT_MSG }
+        }
+      };
+    case user.getUserPhones.SUCCESS: {
+      const phones = resp.map((item, index) => ({ ...item, index: index + 1 }));
+      return {
+        ...state,
+        getUserPhones: { ...state.getUserPhones, loading: false, phones }
+      };
+    }
+    case user.getUserPhones.FAILURE:
+      return {
+        ...state,
+        getUserPhones: {
+          ...state.getUserPhones,
+          loading: false,
+          message: { type: MSG_TYPES.ERROR, content: action.error.message }
+        }
+      };
+
+    // Set default phone.
+    case user.setDefaultPhone.REQUEST:
+      return {
+        ...state,
+        setDefaultPhone: {
+          loading: true,
+          message: { ...DEFAULT_MSG }
+        }
+      };
+    case user.setDefaultPhone.SUCCESS:
+      return {
+        ...state,
+        setDefaultPhone: {
+          loading: false,
+          message: { type: MSG_TYPES.SUCCESS, content: resp.message }
+        }
+      };
+    case user.setDefaultPhone.FAILURE:
+      return {
+        ...state,
+        setDefaultPhone: {
+          loading: false,
+          message: { type: MSG_TYPES.ERROR, content: action.error.message }
+        }
+      };
+
+    // Delete user phone.
+    case user.deleteUserPhone.REQUEST:
+      return {
+        ...state,
+        deleteUserPhone: {
+          loading: true,
+          message: { ...DEFAULT_MSG }
+        }
+      };
+    case user.deleteUserPhone.SUCCESS:
+      return {
+        ...state,
+        deleteUserPhone: {
+          loading: false,
+          message: { type: MSG_TYPES.SUCCESS, content: resp.message }
+        }
+      };
+    case user.deleteUserPhone.FAILURE:
+      return {
+        ...state,
+        deleteUserPhone: {
+          loading: false,
+          message: { type: MSG_TYPES.ERROR, content: action.error.message }
+        }
+      };
+
+    // Add user phone
+    case user.addUserPhone.REQUEST:
+      return {
+        ...state,
+        addUserPhone: {
+          loading: true,
+          message: { ...DEFAULT_MSG }
+        }
+      };
+    case user.addUserPhone.SUCCESS:
+      return {
+        ...state,
+        addUserPhone: {
+          loading: false,
+          message: { type: MSG_TYPES.SUCCESS, content: resp.message }
+        }
+      };
+    case user.addUserPhone.FAILURE:
+      return {
+        ...state,
+        addUserPhone: {
+          loading: false,
+          message: { type: MSG_TYPES.ERROR, content: action.error.message }
+        }
+      };
+
+    // Clear request deposit message.
+    case user.CLEAR_REQUEST_DEPOSIT_MESSAGE:
+      return {
+        ...state,
+        requestDeposit: {
+          ...state.requestDeposit,
+          message: { ...DEFAULT_MSG }
+        }
+      };
+
+    // Clear request deposit.
+    case user.CLEAR_REQUEST_DEPOSIT:
+      return {
+        ...state,
+        requestDeposit: { ...state.requestDeposit, response: undefined }
+      };
+
+    // Request deposit.
+    case user.requestDeposit.REQUEST:
+      return {
+        ...state,
+        requestDeposit: {
+          response: undefined,
+          message: { ...DEFAULT_MSG }
+        }
+      };
+    case user.requestDeposit.SUCCESS:
+      return {
+        ...state,
+        requestDeposit: {
+          ...state.requestDeposit,
+          response: resp
+        }
+      };
+    case user.requestDeposit.FAILURE:
+      return {
+        ...state,
+        requestDeposit: {
+          ...state.requestDeposit,
+          message: { type: MSG_TYPES.ERROR, content: error.message }
+        }
+      };
+
+    // Clear get by phone.
+    case user.CLEAR_GET_BY_PHONE:
+      return {
+        ...state,
+        getByPhone: {
+          ...state.getByPhone,
+          user: undefined
+        }
+      };
+
+    // Get info by phone.
+    case user.getByPhone.REQUEST:
+      return {
+        ...state,
+        getByPhone: {
+          user: undefined,
+          message: { ...DEFAULT_MSG }
+        }
+      };
+    case user.getByPhone.SUCCESS:
+      return {
+        ...state,
+        getByPhone: {
+          ...state.getByPhone,
+          user: resp
+        }
+      };
+    case user.getByPhone.FAILURE:
+      return {
+        ...state,
+        getByPhone: {
+          ...state.getByPhone,
+          message: {
+            type: MSG_TYPES.ERROR,
+            content: error.message
+          }
+        }
+      };
+
+    // Reset password.
+    case user.resetPassword.REQUEST:
+      return {
+        ...state,
+        resetPassword: {
+          loading: true,
+          response: undefined
+        }
+      };
+
+    case user.resetPassword.SUCCESS:
+      return {
+        ...state,
+        resetPassword: {
+          ...state.resetPassword,
+          loading: false,
+          response: resp,
+          message: {
+            type: 'success',
+            content: resp.message
+          }
+        }
+      };
+
+    case user.resetPassword.FAILURE:
+      return {
+        ...state,
+        resetPassword: {
+          ...state.resetPassword,
+          loading: false,
+          message: {
+            type: 'error',
+            content: error.message
+          }
+        }
+      };
+
+    // Clean request reset password.
+    case user.CLEAN_REQUEST_RESET_PASSWORD_MESSAGE:
+      return {
+        ...state,
+        resetPassword: {
+          response: undefined,
+          message: {
+            type: null,
+            content: null
+          }
+        }
       };
 
     default:

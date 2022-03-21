@@ -1,0 +1,123 @@
+export const MSG_TYPES = {
+  SUCCESS: 'success',
+  INFO: 'info',
+  WARNING: 'warning',
+  ERROR: 'error',
+  DEFAULT: 'default'
+};
+
+export const DEFAULT_MSG = {
+  type: null,
+  content: ''
+};
+
+// Định danh dùng bind 1 số column_name.
+export const constNames = {
+  address: 'Địa chỉ',
+  full_name: 'Họ và tên',
+  gender: 'Giới tính',
+  idcard: 'CMT/CCCD',
+  passport: 'Passport',
+  tax_code: 'Mã số thuế'
+};
+
+// Loại giao dịch.
+export const TRAN_TYPES = {
+  /* Nạp tiền */
+  DEPOSIT: 1,
+  /* Thanh toán */
+  PAYMENT: 3,
+  /* Chuyển tiền */
+  TRANSFER: 4,
+  /* Hủy nạp tiền */
+  DEPOSIT_REFUND: 51,
+  /* Hủy thanh toán */
+  PAYMENT_REFUND: 53,
+  /* Hủy chuyển tiền */
+  TRANSFER_REFUND: 54
+};
+
+// roles
+export const roles = {
+  administrator: 1,
+  manager: 2,
+  agent: 3,
+  cpanels: 4
+};
+
+/** Kênh thanh toán. */
+export const PAY_SOURCES = {
+  /** Khách hàng. */
+  SELF: 1,
+  /** Nhân viên. */
+  STAFF: 2,
+  /** Nạp tiền mặt. */
+  CASH: 5,
+  /** Nạp chuyển khoản */
+  BANK: 6,
+  /** Nạp thẻ cào */
+  CARD: 7,
+  /** Nạp qua ví điện tử */
+  WALLET: 8
+};
+
+export const InputTypeDataSouce = [
+  {
+    label: 'list',
+    value: 'list'
+  },
+  {
+    label: 'list_tree',
+    value: 'list_tree'
+  },
+  {
+    label: 'upload',
+    value: 'upload'
+  },
+  {
+    label: 'currency',
+    value: 'currency'
+  },
+  {
+    label: 'number',
+    value: 'number'
+  },
+  {
+    label: 'textbox',
+    value: 'textbox'
+  },
+  {
+    label: 'textarea',
+    value: 'textarea'
+  },
+  {
+    label: 'text_readonly',
+    value: 'text_readonly'
+  },
+  {
+    label: 'multicheckbox',
+    value: 'multicheckbox'
+  }
+];
+
+export const websites = [
+  {
+    label: 'Muaban.net',
+    value: 1
+  },
+  {
+    label: 'Mogi.vn',
+    value: 2
+  }
+];
+
+export const dateTypes = [
+  {
+    value: 'create',
+    label: 'Ngày tạo'
+  },
+  {
+    value: 'payment',
+    label: 'Ngày thanh toán'
+  }
+];

@@ -1,10 +1,14 @@
 import { takeEvery } from '@redux-saga/core/effects';
-import { createRequestTypes, utilAction } from '.';
+import { action, createRequestTypes, utilAction } from '.';
 import { otpServices } from '../../services';
 
 export const otpAction = {
   sendOtp: { ...createRequestTypes('OTP_SEND_OTP') },
   verifyOtp: { ...createRequestTypes('OTP_VERIFY_OTP') },
+  CLEAR_OTP: 'OTP_CLEAR_OTP',
+  clearOtp: () => action(otpAction.CLEAR_OTP),
+  CLEAR_VERIFY_OTP: 'OTP_CLEAR_VERIFY_OTP',
+  clearVerifyOtp: () => action(otpAction.CLEAR_VERIFY_OTP),
 
   saga: {
     *watchAll() {

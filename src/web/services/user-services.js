@@ -1,37 +1,60 @@
 import { stringify } from 'query-string';
 import { useApi } from './api';
 
-const IDENTITY_API_URL = process.env.IDENTITY_API_URL;
+const IDENTITY_API_URL = process.env.IDENTITY_API_URL + '/v1/';
 const usePublicApi = () => useApi(IDENTITY_API_URL, false);
 const usePrivateApi = () => useApi(IDENTITY_API_URL, true);
 
 export const userServices = {
-  login: p => usePublicApi().post('/v1/users/login', p),
-  self: () => usePrivateApi().get('/v1/users/self', null, 'GET'),
-  logout: () => usePrivateApi().post('/v1/users/logout'),
-  getSetting: () => usePrivateApi().post('/v1/users/get-setting'),
-  updateSetting: p => usePrivateApi().put('/v1/users/update-setting', p),
-  getMessagses: p => usePrivateApi().get('/v1/users/get-notifications', p),
-  readMessage: p =>
-    usePrivateApi().put(`/v1/users/read-message?${stringify(p)}`),
+  // User.
+  getCpanels: params =>
+    usePrivateApi().get(`users/cpanels?${stringify(params)}`),
+  checkPhone: p => usePrivateApi().post('users/check-phone', p),
+  compactCpanels: () => usePrivateApi().get(`users/compact-cpanels`),
+  createUser: p => usePrivateApi().post('users/create', p),
+  filterUsers: params => usePrivateApi().get(`users?${stringify(params)}`),
+  getById: p => usePrivateApi().get(`users/${p.id}`),
+  getUserTypes: () => usePrivateApi().get('users/user-types'),
+  login: p => usePublicApi().post('users/login', p),
+  logout: () => usePrivateApi().post('users/logout'),
+  self: () => usePrivateApi().get('users/self', null, 'GET'),
+  requestDeposit: p => usePrivateApi().post('users/deposit', p),
+  getByPhone: p => usePrivateApi().get(`users/by-phone?phone=${p.phone}`),
+  resetPassword: p => usePrivateApi().put(`users/${p.id}/reset-password`, p),
+
+  // User-Message.
   deleteMessage: p =>
-    usePrivateApi().delete(`/v1/users/delete-message?${stringify(p)}`),
-  readAllMessages: () => usePrivateApi().put(`/v1/users/read-all-messages`),
-  getById: p => usePrivateApi().get(`/v1/users/${p.id}`, null, true),
+    usePrivateApi().delete(`users/delete-message?${stringify(p)}`),
+  getMessagses: p => usePrivateApi().get('users/get-notifications', p),
+  readMessage: p => usePrivateApi().put(`users/read-message?${stringify(p)}`),
+  readAllMessages: () => usePrivateApi().put(`users/read-all-messages`),
+  updateInfo: p => usePrivateApi().put(`users/${p.id}/self`, p),
 
-  compactCpanels: () => usePrivateApi().get(`/v1/users/compact-cpanels`),
+  // User-Phone.
+  addUserPhone: p => usePrivateApi().post(`users/${p.id}/phones`, p),
+  deleteUserPhone: p =>
+    usePrivateApi().delete(`users/${p.id}/phones?phone=${p.phone}`),
+  getUserPhones: p => usePrivateApi().get(`users/${p.id}/phones`),
+  setDefaultPhone: p => usePrivateApi().put(`users/${p.id}/phones`, p),
 
-  getUserTypes: () => usePrivateApi().get('/v1/users/user-types'),
-  filterUsers: params => usePrivateApi().get(`/v1/users?${stringify(params)}`),
+  // User-Role.
+  addUserRole: p => usePrivateApi().post(`users/${p.id}/role`, p),
+  deleteUserRole: p =>
+    usePrivateApi().delete(`users/${p.id}/role?role_id=${p.role_id}`, p),
+  getRolesByUserId: p =>
+    usePrivateApi().get(
+      `users/${p.id}/roles?keyword=${p.keyword}&offset=${p.offset}&limit=${p.limit}`
+    ),
 
-  checkPhone: p => usePrivateApi().post('/v1/users/check-phone', p),
-  createUser: p => usePrivateApi().post('/v1/users/create', p),
+  // User-Setting.
+  getSetting: () => usePrivateApi().post('users/get-setting'),
+  updateSetting: p => usePrivateApi().put('users/update-setting', p),
 
-  addFunction: p => usePrivateApi().post(`/v1/functions`, p),
-  deleteFunctionById: p => usePrivateApi().delete(`/v1/functions/${p.id}`, p),
-  editFunctionById: p => usePrivateApi().put(`/v1/functions/${p.id}`, p),
-  getFunctionById: p => usePrivateApi().get(`/v1/functions/${p.id}`),
-  getFunctions: p => usePrivateApi().get(`/v1/functions?${stringify(p)}`),
-  getRolesByFunctionId: p =>
-    usePrivateApi().get(`/v1/roles/by-function?${stringify(p)}`)
+  // User-Verification.
+  deleteVerificationById: p =>
+    usePrivateApi().delete(`user/${p.id}/verification`, p),
+  editVerificationById: p =>
+    usePrivateApi().put(`users/${p.id}/verification`, p),
+  getVerificationById: p => usePrivateApi().get(`users/${p.id}/verification`),
+  lookupCustomer: p => usePrivateApi().post('users/lookup-customer', p)
 };

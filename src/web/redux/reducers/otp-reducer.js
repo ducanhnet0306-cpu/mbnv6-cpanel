@@ -1,8 +1,20 @@
 import { otpAction } from '../actions';
 
+const defaultSendOtp = {
+  loading: false,
+  response: undefined,
+  error: undefined
+};
+
+const defaultVerifyOtp = {
+  loading: false,
+  otpVerify: undefined,
+  error: undefined
+};
+
 const initialState = {
-  sendOtp: { loading: false, response: undefined, error: undefined },
-  verifyOtp: { loading: false, otpVerify: undefined, error: undefined }
+  sendOtp: { ...defaultSendOtp },
+  verifyOtp: { ...defaultVerifyOtp }
 };
 
 export default function otpReducer(state = initialState, action) {
@@ -29,6 +41,10 @@ export default function otpReducer(state = initialState, action) {
         sendOtp: { ...state.sendOtp, loading: false, error: action.error }
       };
 
+    // Clear otp.
+    case otpAction.CLEAR_OTP:
+      return { ...state, sendOtp: { ...defaultSendOtp } };
+
     // Verify otp.
     case otpAction.verifyOtp.REQUEST:
       return {
@@ -53,6 +69,11 @@ export default function otpReducer(state = initialState, action) {
         ...state,
         verifyOtp: { ...state.verifyOtp, loading: false, error: action.error }
       };
+
+    // Clear otp verify.
+    case otpAction.CLEAR_VERIFY_OTP:
+      return { ...state, verifyOtp: { ...defaultVerifyOtp } };
+
     default:
       return state;
   }

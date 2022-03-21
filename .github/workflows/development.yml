@@ -18,6 +18,7 @@ jobs:
       - uses: actions/checkout@v2
       - name: Docker build
         run: |
+          cp /ansible/deployments/.env.local ./src/web/.env.local
           docker build --tag ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest -f ./src/web/Dockerfile .
       - name: Push Image
         run: |

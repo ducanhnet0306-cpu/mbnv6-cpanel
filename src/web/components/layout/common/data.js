@@ -1,4 +1,3 @@
-import AccountBoxIcon from '@mui/icons-material/AccountBox';
 import CategoryIcon from '@mui/icons-material/Category';
 import CommentIcon from '@mui/icons-material/Comment';
 import DehazeIcon from '@mui/icons-material/Dehaze';
@@ -6,6 +5,10 @@ import DescriptionIcon from '@mui/icons-material/Description';
 import ReceiptIcon from '@mui/icons-material/Receipt';
 import RedeemIcon from '@mui/icons-material/Redeem';
 import ScreenSearchDesktopIcon from '@mui/icons-material/ScreenSearchDesktop';
+import DynamicFeedIcon from '@mui/icons-material/DynamicFeed';
+import ManageAccountsIcon from '@mui/icons-material/ManageAccounts';
+import AttachMoneyIcon from '@mui/icons-material/AttachMoney';
+import PostAddIcon from '@mui/icons-material/PostAdd';
 
 const avatar = [
   {
@@ -14,222 +17,101 @@ const avatar = [
   },
   {
     name: 'Đăng xuất',
-    link: '/logout'
+    link: '/',
+    clickable: true
   }
 ];
 
 const data = [
   {
-    menu: 'account',
+    menu: 'Quản lý',
+    icon: <ManageAccountsIcon />,
     subMenu: [
+      { name: 'Quản lý vai trò', link: '/roles' },
+      { name: 'Quản lý chức năng', link: '/functions' },
+      { name: 'Quản lý tài khoản', link: '/users' },
       {
-        name: 'Danh sách tài khoản MBN',
-        link: '/account/mbn'
+        name: 'Quản lý tài khoản - Thông tin xác thực',
+        link: '/users/user-verification'
       },
       {
-        name: 'Danh sách thiết bị cài đặt app MB',
-        link: '/account/list-device-install-app-MB'
+        name: 'Quản lý tài khoản - Mật khẩu',
+        link: '/users/reset-password'
       },
-      {
-        name: 'Mở khóa xác thực điện thoại',
-        link: '/account/unblock-mobile'
-      }
-    ],
-    icon: <AccountBoxIcon />
+      { name: 'Quản lý tài khoản đại lý', link: '/agents' }
+    ]
   },
   {
-    menu: 'article',
+    menu: 'Tin Đăng',
     subMenu: [
       {
-        name: 'Danh sách tin đăng',
-        link: '/article/list'
+        name: 'Quản lý tin đăng',
+        link: '/classifieds'
       },
       {
         name: 'Phục hồi tin',
-        link: '/article/del-undo'
+        link: '/classifieds/undo-classified'
       },
       {
-        name: 'Danh sách tin làm mới trong ngày',
-        link: '/article/today-up'
+        name: 'Phục hồi tin quá hạn',
+        link: '/classifieds/restore-classified'
+      },
+      {
+        name: 'Chuyển tin qua tài khoản khác',
+        link: '/classifieds/transfer'
       }
     ],
-    icon: <DescriptionIcon />
+    icon: <DynamicFeedIcon />
   },
   {
-    menu: 'category',
+    menu: 'Ví MBN',
     subMenu: [
       {
-        name: 'Báo vi phạm',
-        link: '/category/feedback-type'
+        name: 'Quản lý giao dịch',
+        link: '/trans'
       },
       {
-        name: 'Tên miền không hiển thị',
-        link: '/category/classified-domain-list'
+        name: 'Nạp tiền mặt',
+        link: '/deposits/cash'
       },
       {
-        name: 'Tên đường',
-        link: '/category/street-list'
+        name: 'Nạp chuyển khoản',
+        link: '/deposits/bank'
       },
       {
-        name: 'Điểm nhận tin',
-        link: '/category/news-receiving-point'
+        name: 'Hủy bỏ giao dịch',
+        link: '/transactions/refund'
       },
+      { name: 'Chuyển tiền', link: '/trans/transfer' },
+      { name: 'Thanh toán hộ', link: '/payments/staff' },
       {
-        name: 'Dự án bất động sản',
-        link: '/category/realestate-project-list'
-      },
-      {
-        name: 'Dịch vụ',
-        link: '/category/service'
+        name: 'Giao dịch',
+        link: '/paygate-trans'
       }
     ],
-    icon: <CategoryIcon />
+    icon: <AttachMoneyIcon />
   },
   {
-    menu: 'invoice',
+    menu: 'Posting UI',
+    icon: <PostAddIcon />,
+    subMenu: [
+      { name: 'Danh sách flow đăng tin', link: '/posting-flows' },
+      { name: 'Danh sách trường dữ liệu', link: '/postingfields' }
+    ]
+  },
+  {
+    menu: 'Danh sách',
     subMenu: [
       {
-        name: 'Danh sách hóa đơn',
-        link: '/invoice/list'
+        name: 'Địa chỉ',
+        link: '/cities'
       },
       {
-        name: 'Thanh toán hộ',
-        link: '/invoice/pay-for-user'
-      },
-      {
-        name: 'Báo giá dịch vụ',
-        link: '/invoice/service-quotes'
-      },
-      {
-        name: 'Zalopay',
-        link: '/invoice/zalopay'
-      },
-      {
-        name: 'Momo',
-        link: '/invoice/momo'
-      },
-      {
-        name: 'Payoo',
-        link: '/invoice/payoo'
-      },
-      {
-        name: 'Viettel',
-        link: '/invoice/viettel'
+        name: 'Hóa đơn',
+        link: '/invoices'
       }
     ],
     icon: <ReceiptIcon />
-  },
-  {
-    menu: 'management',
-    subMenu: [
-      {
-        name: 'Tài khoản cpanel',
-        link: '/bo-user'
-      },
-      {
-        name: 'Danh sách nhóm',
-        link: '/role'
-      },
-      {
-        name: 'Danh sách thông tin nhân viên',
-        link: '/bo-user/profile'
-      },
-      {
-        name: 'Danh sách chức năng',
-        link: '/function'
-      },
-      {
-        name: 'Danh sách chức năng cho nhóm',
-        link: '/role/function'
-      },
-      {
-        name: 'Danh sách thông báo',
-        link: '/inbox-message'
-      },
-      {
-        name: 'Kiểm tra push',
-        link: '/push-check'
-      },
-      {
-        name: 'Danh sách chuyên trang rao vặt',
-        link: '/tag-page'
-      }
-    ],
-    icon: <DehazeIcon />
-  },
-  {
-    menu: 'promotion',
-    subMenu: [
-      {
-        name: 'Tặng mã thưởng cho khách hàng',
-        link: '/promotion/giveaway-for-customer'
-      },
-      {
-        name: 'Khuyến mãi báo giấy',
-        link: '/promotion/newpaper-promotion'
-      },
-      {
-        name: 'Mã thưởng của nhân viên',
-        link: '/promotion/agent-coupou-list'
-      },
-      {
-        name: 'Mã thưởng của khách hàng',
-        link: '/promotion/customer-coupou-list'
-      },
-      {
-        name: 'Mã thưởng mời cài app',
-        link: '/promotion/coupou-list'
-      }
-    ],
-    icon: <RedeemIcon />
-  },
-  {
-    menu: 'report',
-    subMenu: [
-      {
-        name: 'Báo cáo duyệt tin và SEO',
-        link: '/report'
-      },
-      {
-        name: 'Thống kê xử lý chuyển dịch vụ tin lỗi',
-        link: '/spam'
-      },
-      {
-        name: 'Thống kê xử lý phản hồi',
-        link: '/feedback'
-      },
-      {
-        name: 'Thống kê tin đăng',
-        link: '/classified'
-      },
-      {
-        name: 'Thống kê tin đăng theo nguồn',
-        link: '/classified/source'
-      },
-      {
-        name: 'Thống kê tài khoản',
-        link: '/member'
-      },
-      {
-        name: 'Thống kê tài khoản spam',
-        link: '/user-spam'
-      },
-      {
-        name: 'Báo cáo danh sách user thanh toán nhiều hơn 700.000đ',
-        link: '/rich-member'
-      }
-    ],
-    icon: <CommentIcon />
-  },
-  {
-    menu: 'seo',
-    subMenu: [
-      {
-        name: 'Danh sách internal link container',
-        link: '/seo/internal-link-containers'
-      }
-    ],
-    icon: <ScreenSearchDesktopIcon />
   }
 ];
 

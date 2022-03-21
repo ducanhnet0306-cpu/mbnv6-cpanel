@@ -1,15 +1,30 @@
 import { useContext, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import { DropDown } from 'components/common';
 import { LayoutType } from 'resources';
-import { Avatar, Drawer, Tooltip } from '@mui/material';
-import { LayoutButtonGroup, LayoutContext, Picker, avatar } from '..';
-import Badge from '@mui/material/Badge';
+import { Button, Drawer, Tooltip } from '@mui/material';
+import {
+  LayoutButtonGroup,
+  LayoutContext,
+  LayoutTextEllipsis,
+  Picker,
+  avatar
+} from '..';
+import { useRouter } from 'next/router';
+import { userAction } from 'redux/actions';
 import IconButton from '@mui/material/IconButton';
-import MailOutlineIcon from '@mui/icons-material/MailOutline';
-import NotificationsNoneIcon from '@mui/icons-material/NotificationsNone';
+import LoginIcon from '@mui/icons-material/Login';
 import SettingsIcon from '@mui/icons-material/Settings';
+import ManageAccountsIcon from '@mui/icons-material/ManageAccounts';
 
 export const ButtonGroup = () => {
+  // Init.
+  const dispatch = useDispatch();
+
+  const router = useRouter();
+
+  const { is_login, phone } = useSelector(state => state.user);
+
   const layoutContext = useContext(LayoutContext);
 
   const [open, setOpen] = useState(false);
@@ -18,20 +33,16 @@ export const ButtonGroup = () => {
     setOpen(!open);
   };
 
+  // Effects.
+
+  // Functions.
+  const handleLogout = () => {
+    dispatch(userAction.logout.request({}));
+  };
+
+  // Render.
   return (
     <LayoutButtonGroup>
-      <div style={{ flexGrow: 1 }}>
-        <Badge badgeContent={10} color="primary">
-          <NotificationsNoneIcon color="action" />
-        </Badge>
-      </div>
-
-      <div style={{ flexGrow: 1 }}>
-        <Badge badgeContent={5} color="primary">
-          <MailOutlineIcon color="action" />
-        </Badge>
-      </div>
-
       {layoutContext.browserWidth > 1024 && (
         <div style={{ flexGrow: 1 }}>
           <Tooltip title="Change layout setting">
@@ -48,13 +59,28 @@ export const ButtonGroup = () => {
 
       {layoutContext.theme === LayoutType.horizontal && (
         <div style={{ display: 'flex', flexGrow: 4, height: '100%' }}>
-          <DropDown items={avatar}>
-            <Avatar
-              alt="avatar"
-              src=""
-              sx={{ height: '30px', width: '30px' }}
-            />
-          </DropDown>
+          {!is_login && (
+            <Tooltip title="Login" placement="bottom">
+              <IconButton
+                color="primary"
+                component="span"
+                onClick={() => router.push('/login')}
+              >
+                <LoginIcon />
+              </IconButton>
+            </Tooltip>
+          )}
+
+          {is_login && (
+            <DropDown items={avatar} onClick={handleLogout}>
+              <Button
+                startIcon={<ManageAccountsIcon />}
+                sx={{ paddingLeft: '32.5px', width: '100%' }}
+              >
+                <LayoutTextEllipsis>{phone}</LayoutTextEllipsis>
+              </Button>
+            </DropDown>
+          )}
         </div>
       )}
     </LayoutButtonGroup>

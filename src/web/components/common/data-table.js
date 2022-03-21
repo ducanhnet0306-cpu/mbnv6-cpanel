@@ -16,6 +16,11 @@ import PropTypes from 'prop-types';
 import styles from './data-grid.module.scss';
 import { useMemo } from 'react';
 import { useTable } from 'react-table';
+import { formatDateTime } from 'utils';
+
+export const RenderDate = ({ cell, dateFormat }) => {
+  return <>{formatDateTime(cell.value, dateFormat)}</>;
+};
 
 export const RenderIsActive = ({ cell }) => {
   const isActive = cell.value;
@@ -65,6 +70,9 @@ const Paginator = props => {
           onPageChange={onChange}
         />
       );
+
+    case 'none':
+      return <></>;
 
     default:
       return <></>;
@@ -167,7 +175,7 @@ DataTable.propTypes = {
   /**
    * Mode của Pagination, nhận 1 trong 2 giá trị 'normal' hoặc 'unlimited'.
    */
-  mode: PropTypes.oneOf(['normal', 'unlimited']),
+  mode: PropTypes.oneOf(['normal', 'unlimited', 'none']),
   columns: PropTypes.array.isRequired,
   items: PropTypes.array,
   limit: PropTypes.number,

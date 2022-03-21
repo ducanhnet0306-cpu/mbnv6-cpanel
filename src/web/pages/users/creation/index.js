@@ -1,0 +1,78 @@
+import { IconButton, InputAdornment, Stack, TextField } from '@mui/material';
+import { useDispatch, useSelector } from 'react-redux';
+import { useState } from 'react';
+
+import { MainContent } from 'components/layout/common';
+import Visibility from '@mui/icons-material/Visibility';
+import VisibilityOff from '@mui/icons-material/VisibilityOff';
+import { userAction } from 'redux/actions';
+import CheckPhone from 'components/check-phone';
+
+const defaultSx = { width: 350 };
+
+const NewUserInfo = ({ user }) => {
+  const [showPassword, setShowPassword] = useState(false);
+
+  return (
+    <Stack spacing={2}>
+      <TextField
+        disabled
+        sx={defaultSx}
+        label="Số điện thoại"
+        defaultValue={user.phone}
+      />
+
+      <TextField
+        disabled
+        sx={defaultSx}
+        label="Mật khẩu"
+        type={showPassword ? 'text' : 'password'}
+        defaultValue={user.password}
+        InputProps={{
+          endAdornment: (
+            <InputAdornment position="end">
+              <IconButton
+                onClick={() => setShowPassword(!showPassword)}
+                edge="end"
+              >
+                {showPassword ? <VisibilityOff /> : <Visibility />}
+              </IconButton>
+            </InputAdornment>
+          )
+        }}
+      />
+
+      <TextField
+        disabled
+        sx={defaultSx}
+        id="manage_user_name"
+        label="Nhân viên chăm sóc"
+        defaultValue={user.manage_user_name}
+      />
+    </Stack>
+  );
+};
+
+const AccountCreation = ({}) => {
+  const { createUser } = useSelector(state => state.user);
+
+  const dispatch = useDispatch();
+
+  const createAccountHandler = data => {
+    dispatch(userAction.createUser.request(data));
+  };
+
+  return (
+    <MainContent>
+      <div style={{ paddingTop: 15 }}>
+        {createUser.user === undefined ? (
+          <CheckPhone isRegister onSuccess={createAccountHandler} />
+        ) : (
+          <NewUserInfo user={createUser.user} />
+        )}
+      </div>
+    </MainContent>
+  );
+};
+
+export default AccountCreation;

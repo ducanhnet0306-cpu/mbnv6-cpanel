@@ -46,6 +46,10 @@ export const useApi = (baseUrl, useToken = false) => {
         };
       }
 
+      if (response.status == 500) {
+        return { response: { message: json.message }, success: response.ok };
+      }
+
       if (!response.ok && response.status !== 400 && response) {
         return Promise.reject(response);
       }

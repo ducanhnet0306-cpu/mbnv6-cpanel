@@ -12,27 +12,57 @@ export function isDateValid(date) {
 export const defaultDateTimeFormat = 'dd/MM/yyyy HH:mm';
 export const defaultDateFormat = 'dd/MM/yyyy';
 export const defaultDateMask = '__/__/____';
-
+export const dateTimeFormatForUpdate = 'yyyy/MM/dd HH:mm';
 /**
  * Format date sang string.
  * @param {Date | string} date
  * @param {string} dateFormat @default 'dd/MM/yyyy HH:mm'
- * @returns Giá trị Date đã format sang string.
+ * @returns Giá trị Date đã format sang string khi hợp lệ, nếu không thì trả về date chưa format.
  */
 export function formatDateTime(date, dateFormat = defaultDateTimeFormat) {
   try {
-    if (date !== undefined) {
-      if (date instanceof Date) {
+    if (date) {
+      if (date instanceof Date || typeof date === 'number') {
         return format(date, dateFormat);
-      } else {
-        return format(new Date(date), dateFormat);
+      } else if (typeof date === 'string') {
+        const parsedDate = Date.parse(date);
+        return format(parsedDate, dateFormat);
       }
+    } else {
+      // Nếu giá trị "falsy" thì trả về empty string.
+      return '';
     }
 
-    return '';
+    // Khác falsy và format không được thì trả về input.
+    return date;
   } catch (e) {
-    console.error(e);
-    return '';
+    console.log('Invalid date', date);
+    return date;
+  }
+}
+
+export function formatDateTimeForUpdate(
+  date,
+  dateFormat = dateTimeFormatForUpdate
+) {
+  try {
+    if (date) {
+      if (date instanceof Date || typeof date === 'number') {
+        return format(date, dateFormat);
+      } else if (typeof date === 'string') {
+        const parsedDate = Date.parse(date);
+        return format(parsedDate, dateFormat);
+      }
+    } else {
+      // Nếu giá trị "falsy" thì trả về empty string.
+      return '';
+    }
+
+    // Khác falsy và format không được thì trả về input.
+    return date;
+  } catch (e) {
+    console.log('Invalid date', date);
+    return date;
   }
 }
 
