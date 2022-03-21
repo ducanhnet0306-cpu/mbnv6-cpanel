@@ -24,6 +24,8 @@ ENV NODE_ENV production
 RUN addgroup -g 1001 -S nodejs
 RUN adduser -S nextjs -u 1001
 
+RUN apk update && apk add bash
+
 # You only need to copy next.config.js if you are NOT using the default configuration
 COPY --from=builder /app/next.config.js ./
 COPY --from=builder /app/public ./public
@@ -32,7 +34,7 @@ COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/package.json ./package.json
 COPY --from=builder /app/server.js ./server.js
 COPY --from=builder /app/.env ./.env
-COPY --from=builder /app/.env.production ./.env.production
+#COPY --from=builder /app/.env.production ./.env.production
 EXPOSE 80
 
 USER nextjs
