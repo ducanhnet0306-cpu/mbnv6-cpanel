@@ -24,6 +24,7 @@ import { toast } from 'react-toastify';
 const addSeo = () => {
   const dispatch = useDispatch();
   const onSubmit = (data, e) => {
+    var content = tinymce.get('text_editor').getContent();
     e.preventDefault();
 
     if (seoTemplates.id == undefined) {

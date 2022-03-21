@@ -1,18 +1,18 @@
 import { useApi } from './api';
 import { stringify } from 'query-string';
 
-const SEO_LOCAL_API_URL = process.env.SEO_URL + '/v1/seo/';
-const usePrivateApiLocal = () => useApi(SEO_LOCAL_API_URL, true);
+// const SEO_LOCAL_API_URL = process.env.SEO_URL + '/v1/seo/';
+// const usePrivateApiLocal = () => useApi(SEO_LOCAL_API_URL, true);
 
-const SEO_API_URL = process.env.MBNV6_API_URL + '/seo/v1/';
+const SEO_API_URL = process.env.MBNV6_API_URL + '/seo/v1/seo/';
 const usePrivateApi = () => useApi(SEO_API_URL, true);
 
 const IMAGE_UPLOAD = process.env.CDN_URL;
 const imageUploadApi = () => useApi(IMAGE_UPLOAD, true);
 
 export const seoTemplateServices = {
-  getSeoTemplates: p => usePrivateApiLocal().get(`templates?${stringify(p)}`),
-  deleteSeoTemplate: p => usePrivateApiLocal().delete(`templates/${p.id}`, p),
+  getSeoTemplates: p => usePrivateApi().get(`templates?${stringify(p)}`),
+  deleteSeoTemplate: p => usePrivateApi().delete(`templates/${p.id}`, p),
   // addSeo: p => usePrivateApi().post(`seo`, { entity: p }),
 
   uploadImage: p => {

@@ -87,7 +87,7 @@ const EditorWrapper = props => {
     //   getMediasByReferId({ referId: seoTemplates.id });
     // }
 
-    getMediasByReferId({ referId: 0 });
+    getMediasByReferId({ referId: 1 });
   }, [medias]);
 
   // step 2
@@ -183,6 +183,7 @@ const EditorWrapper = props => {
 
       <Stack direction="column">
         <Editor
+          id="text_editor"
           onInit={(evt, editor) => (editorRef.current = editor)}
           initialValue={props.footer}
           tinymceScriptSrc="/tinymce/tinymce.min.js"
