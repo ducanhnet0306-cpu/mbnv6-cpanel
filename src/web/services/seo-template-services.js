@@ -12,14 +12,14 @@ const imageUploadApi = () => useApi(IMAGE_UPLOAD, true);
 
 export const seoTemplateServices = {
   getSeoTemplates: p => usePrivateApiLocal().get(`templates?${stringify(p)}`),
-  deleteSeoTemplate: p => usePrivateApiLocal().delete(`templates/${p.id}`, p)
+  deleteSeoTemplate: p => usePrivateApiLocal().delete(`templates/${p.id}`, p),
   // addSeo: p => usePrivateApi().post(`seo`, { entity: p }),
 
-  // uploadImage: p => {
-  //   const formData = new FormData();
-  //   formData.append('file', p.file);
-  //   return imageUploadApi().upload('articles', formData);
-  // },
+  uploadImage: p => {
+    const formData = new FormData();
+    formData.append('file', p.file);
+    return imageUploadApi().upload('articles', formData);
+  }
 
   // editSeo: p => {
   //   return new Promise(

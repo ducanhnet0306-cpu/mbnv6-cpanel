@@ -599,7 +599,7 @@ const Seo = () => {
                 e.preventDefault();
                 router.push(
                   {
-                    pathname: '/seos/templates/add',
+                    pathname: '/seo/add',
                     hash: stringify({ ...input })
                   },
                   null,

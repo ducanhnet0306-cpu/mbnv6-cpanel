@@ -14,7 +14,7 @@ import { useDispatch, useSelector } from 'react-redux';
 
 import { MainContent } from 'components/layout/common';
 import { Title } from 'components/common/title';
-import { seoAction, cityAction, wardAction } from 'redux/actions';
+import { seoTemplateAction, cityAction, wardAction } from 'redux/actions';
 import { Fragment, memo, useEffect, useState } from 'react';
 import styles from 'pages/functions/function.module.scss';
 import EditorWrapper from 'components/common/editor';
@@ -26,12 +26,12 @@ const addSeo = () => {
   const onSubmit = (data, e) => {
     e.preventDefault();
 
-    if (seos.id == undefined) {
-      dispatch(seoAction.addSeo.request({ ...data }));
+    if (seoTemplates.id == undefined) {
+      dispatch(seoTemplateAction.addSeo.request({ ...data }));
     }
 
-    if (seos.id > 0) {
-      dispatch(seoAction.editSeo.request({ ...data }));
+    if (seoTemplates.id > 0) {
+      dispatch(seoTemplateAction.editSeo.request({ ...data }));
     }
   };
 
@@ -42,7 +42,9 @@ const addSeo = () => {
 
   const ReferTypes = { ward: 8, street: 3, project: 5, wardOrStreet: 0 };
 
-  const { seos, open, message, status } = useSelector(state => state.seo);
+  const { seoTemplates, open, message, status } = useSelector(
+    state => state.seoTemplate
+  );
   const { result } = useSelector(state => state.city);
   const { wardById } = useSelector(state => state.ward);
 
@@ -79,13 +81,13 @@ const addSeo = () => {
     if (message) {
       toast(message.content, {
         type: message.type,
-        onClose: () => dispatch(seoAction.cleanMessage())
+        onClose: () => dispatch(seoTemplateAction.cleanMessage())
       });
     }
   }, [message]);
 
   const handleClean = () => {
-    dispatch(seoAction.cleanMessage());
+    dispatch(seoTemplateAction.cleanMessage());
   };
 
   const {
@@ -274,7 +276,7 @@ const addSeo = () => {
                   value={value}
                   onBlur={onBlur}
                   inputRef={ref}
-                  footer={seos?.footer ?? ''}
+                  footer={seoTemplates?.footer ?? ''}
                 />
               )}
             />

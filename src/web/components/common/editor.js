@@ -9,7 +9,7 @@ import {
   ImageListItem
 } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
-import { seoAction } from 'redux/actions';
+import { seoTemplateAction } from 'redux/actions';
 import { mediaAction } from 'redux/actions';
 import Dialog from '@mui/material/Dialog';
 import DialogTitle from '@mui/material/DialogTitle';
@@ -67,7 +67,7 @@ const EditorWrapper = props => {
   const [images, setImages] = useState([]);
   const dispatch = useDispatch();
   const [openDialog, setOpenDialog] = useState(false);
-  const { uploadImage, seos } = useSelector(state => state.seo);
+  const { uploadImage, seoTemplates } = useSelector(state => state.seoTemplate);
   const medias = useSelector(state => state.media.medias);
 
   const handleDialogClose = () => {
@@ -83,9 +83,11 @@ const EditorWrapper = props => {
   };
 
   useEffect(() => {
-    if (seos.id) {
-      getMediasByReferId({ referId: seos.id });
-    }
+    // if (seoTemplates.id) {
+    //   getMediasByReferId({ referId: seoTemplates.id });
+    // }
+
+    getMediasByReferId({ referId: 0 });
   }, [medias]);
 
   // step 2
@@ -95,7 +97,7 @@ const EditorWrapper = props => {
         mac: uploadImage.mac,
         path: uploadImage.path,
         refer_type_id: 12,
-        refer_id: seos.id,
+        refer_id: seoTemplates.id,
         media_type: 1,
         width: 0,
         height: 0,
@@ -151,39 +153,33 @@ const EditorWrapper = props => {
 
   return (
     <Fragment>
-      {seos.id >= 0 && (
-        <Stack
-          direction="row"
-          alignItems="flex-start"
-          justifyContent="flex-start"
-          spacing={2}
-        >
-          <label htmlFor="seo_image_content">
-            <Input
-              accept="image/*"
-              id="seo_image_content"
-              multiple
-              type="file"
-              onChange={event => {
-                const files = event.target.files;
-                Array.prototype.forEach.call(files, async file => {
-                  dispatch(seoAction.uploadImage.request({ file: file }));
-                });
-              }}
-            />
-            <Button variant="contained" component="span">
-              Thêm hình
-            </Button>
-          </label>
-          <Button
-            variant="contained"
-            component="span"
-            onClick={handleDialogOpen}
-          >
-            Xem hình
+      <Stack
+        direction="row"
+        alignItems="flex-start"
+        justifyContent="flex-start"
+        spacing={2}
+      >
+        <label htmlFor="seo_image_content">
+          <Input
+            accept="image/*"
+            id="seo_image_content"
+            multiple
+            type="file"
+            onChange={event => {
+              const files = event.target.files;
+              Array.prototype.forEach.call(files, async file => {
+                dispatch(seoTemplateAction.uploadImage.request({ file: file }));
+              });
+            }}
+          />
+          <Button variant="contained" component="span">
+            Thêm hình
           </Button>
-        </Stack>
-      )}
+        </label>
+        <Button variant="contained" component="span" onClick={handleDialogOpen}>
+          Xem hình
+        </Button>
+      </Stack>
 
       <Stack direction="column">
         <Editor
