@@ -65,7 +65,7 @@ function roleFunctionReducer(state = initialState, action) {
         ...state,
         getFunctionsByRoleId: {
           ...initialState.getFunctionsByRoleId,
-          message: { type: MSG_TYPES.ERROR, message: error.message }
+          message: { type: MSG_TYPES.ERROR, content: error.message }
         }
       };
     }
