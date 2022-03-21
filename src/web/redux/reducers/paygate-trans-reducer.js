@@ -1,6 +1,6 @@
 import { paygateTransAction } from '../actions';
 import { addIndex, getPageInfo, MSG_TYPES } from 'utils';
-
+import { resources } from 'resources';
 const initialState = {
   paygateTrans: {
     items: [],
@@ -9,7 +9,8 @@ const initialState = {
     page: 0,
     pageCount: 0
   },
-  paygateTran: {},
+  paygateTran: undefined,
+
   loading: false,
   message: {
     type: null,
@@ -75,7 +76,6 @@ export default function paygateTransReducer(state = initialState, action) {
     case paygateTransAction.getPaygateTran.FAILURE: {
       return {
         ...initialState,
-        paygateTran: undefined,
         loading: false,
         message: {
           type: MSG_TYPES.ERROR,
@@ -97,7 +97,7 @@ export default function paygateTransReducer(state = initialState, action) {
         loading: false,
         message: {
           type: MSG_TYPES.SUCCESS,
-          content: 'Cập nhật thành công'
+          content: resources.common.updateSuccess
         },
         refesh: true
       };
@@ -117,16 +117,18 @@ export default function paygateTransReducer(state = initialState, action) {
       return {
         ...state,
         loading: true,
-        message: null
+        message: null,
+        refesh: false
       };
     }
     case paygateTransAction.checkPaygateTranStatus.SUCCESS: {
       return {
         ...state,
         loading: false,
+        refesh: true,
         message: {
           type: MSG_TYPES.SUCCESS,
-          content: response.message
+          content: resources.common.updateSuccess
         }
       };
     }
@@ -134,6 +136,7 @@ export default function paygateTransReducer(state = initialState, action) {
       return {
         ...state,
         loading: false,
+        refesh: false,
         message: {
           type: MSG_TYPES.ERROR,
           content: error.message

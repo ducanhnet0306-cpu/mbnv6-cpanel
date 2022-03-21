@@ -4,11 +4,8 @@ import {
   TextField,
   Backdrop,
   CircularProgress,
-  FormControl,
-  InputLabel,
   Paper,
   Stack,
-  TextareaAutosize,
   FormGroup,
   FormControlLabel,
   Link
@@ -151,9 +148,9 @@ const PaygateTranDetails = () => {
     ) {
       let { type, content } = message;
       toast(content, {
-        type,
-        onClose: () => dispatch(paygateTransAction.paygateTranscleanMessage())
+        type
       });
+      dispatch(paygateTransAction.paygateTranscleanMessage());
     }
   }, [message]);
 
