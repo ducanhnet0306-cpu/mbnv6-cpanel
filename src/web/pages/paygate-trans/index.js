@@ -150,7 +150,7 @@ const renderActions = ({ cell, dispatch }) => {
         color="warning"
         size="small"
         variant="contained"
-        style={{ marginRight: 2 }}
+        style={{ width: 90, marginRight: 2 }}
         onClick={checkPaygateTranStatusHandler}
       >
         Cập nhật
@@ -159,6 +159,7 @@ const renderActions = ({ cell, dispatch }) => {
         color="warning"
         size="small"
         variant="contained"
+        style={{ width: 90 }}
         onClick={() => {
           router.push(
             {
@@ -246,6 +247,7 @@ const PaygateTrans = () => {
     {
       id: 'actions',
       align: 'center',
+      width: 180,
       Cell: cell => renderActions({ cell, dispatch })
     }
   ];
