@@ -1,4 +1,4 @@
-name: "CPanel - Sandbox Deployment"
+name: "CPanel - QC Deployment"
 concurrency: sandbox_environment
 
 on:
