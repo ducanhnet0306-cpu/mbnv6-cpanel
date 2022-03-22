@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { parse, stringify } from 'query-string';
 import { useDispatch, useSelector } from 'react-redux';
-import { paygateAction, paygateTransAction } from 'redux/actions';
+import { paygateTransAction } from 'redux/actions';
 import { useRouter } from 'next/router';
 import { useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -131,6 +131,16 @@ const keywordTypes = [
   }
 ];
 
+const paygates = [
+  {
+    value: 4,
+    label: 'MomoPay'
+  },
+  {
+    value: 5,
+    label: 'ZaloPay'
+  }
+];
 const renderStatus = cell => {
   const { is_paid, is_error } = cell.row.values;
   return is_error ? 'Lỗi' : is_paid ? 'Đã thanh toán' : 'Chưa thanh toán';
@@ -266,7 +276,7 @@ const PaygateTrans = () => {
       site_id: websitesFilter[0].value,
       start_date: defaultStartDate,
       end_date: new Date(),
-      paygate_id: 0,
+      paygate_id: paygates[0].value,
       status: status[0].value,
       keyword_type: keywordTypes[0].value,
       keyword: ''
@@ -274,10 +284,10 @@ const PaygateTrans = () => {
     resolver: yupResolver(schema),
     mode: 'onBlur'
   });
-  const { paygateTrans, loading, message, defaultLimit } = useSelector(
+  const { paygateTrans, loading, message, defaultLimit, refesh } = useSelector(
     state => state.paygateTran
   );
-  const { paygates, refesh } = useSelector(state => state.paygate);
+
   const { items, total, page, pageCount } = paygateTrans;
 
   useEffect(() => {
@@ -292,7 +302,6 @@ const PaygateTrans = () => {
       reset(params);
       fetchPaygateTrans(params, params.offset, params.limit);
     }
-    dispatch(paygateAction.getPaygates.request());
   }, []);
 
   const onPageChange = (e, page) => {
@@ -470,7 +479,7 @@ const PaygateTrans = () => {
                   <Select
                     {...field}
                     labelId="status_label"
-                    label="Loại thời gian"
+                    label="Trạng thái giao dịch"
                     variant="outlined"
                     size={defaultSize}
                   >
@@ -499,8 +508,8 @@ const PaygateTrans = () => {
                     size={defaultSize}
                   >
                     {paygates.map(option => (
-                      <MenuItem key={option.id} value={option.id}>
-                        {option.name}
+                      <MenuItem key={option.value} value={option.value}>
+                        {option.label}
                       </MenuItem>
                     ))}
                   </Select>
