@@ -15,6 +15,10 @@ export const seoTemplateServices = {
   deleteSeoTemplate: p => usePrivateApi().delete(`templates/${p.id}`, p),
   // addSeo: p => usePrivateApi().post(`seo`, { entity: p }),
 
+  addSeoTemplate: p => usePrivateApi().post(`templates`, p),
+  getSeoTemplate: p => usePrivateApi().get(`templates/${p.id}`),
+  putSeoTemplate: p => usePrivateApi().put(`templates/${p.id}`, p),
+
   uploadImage: p => {
     const formData = new FormData();
     formData.append('file', p.file);

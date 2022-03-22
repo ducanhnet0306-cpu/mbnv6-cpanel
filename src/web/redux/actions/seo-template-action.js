@@ -8,10 +8,17 @@ export const singleSeoActions = {
 };
 
 export const seoTemplateAction = {
+  resetState: { type: 'SEO_TEMPLATE_INIT' },
+
   getSeoTemplates: { ...createRequestTypes('SEO_GET_SEO_TEMPLATES') },
   deleteSeoTemplate: { ...createRequestTypes('SEO_DELETE_SEO_TEMPLATES') },
-  addSeo: { ...createRequestTypes('SEO_ADD_SEO') },
-  editSeo: { ...createRequestTypes('SEO_EDIT_SEO') },
+
+  fakeSeoTemplates: { type: 'SEO_FAKE_SEO_TEMPLATES' },
+
+  addSeoTemplate: { ...createRequestTypes('SEO_TEMPLATE_ADD') },
+  getSeoTemplate: { ...createRequestTypes('SEO_TEMPLATE_GET') },
+  putSeoTemplate: { ...createRequestTypes('SEO_TEMPLATE_PUT') },
+
   uploadImage: { ...createRequestTypes('SEO_UPLOAD_IMAGE_SEO') },
 
   cleanMessage: () => action(singleSeoActions.CLEAN_MESSAGE, {}),
@@ -25,8 +32,9 @@ export const seoTemplateAction = {
       const items = [
         saga.watchGetSeoTemplates,
         saga.watchDeleteSeoTemplate,
-        saga.watchAddSeo,
-        saga.watchEditSeo,
+        saga.watchAddSeoTemplate,
+        saga.watchGetSeoTemplate,
+        saga.watchPutSeoTemplate,
         saga.watchUploadImageSeo
       ];
       yield utilAction.watchAll(items);
@@ -44,11 +52,14 @@ export const seoTemplateAction = {
         deleteSeoTemplate
       );
     },
-    *watchAddSeo() {
-      yield takeEvery(seoTemplateAction.addSeo.REQUEST, addSeo);
+    *watchAddSeoTemplate() {
+      yield takeEvery(seoTemplateAction.addSeoTemplate.REQUEST, addSeoTemplate);
     },
-    *watchEditSeo() {
-      yield takeEvery(seoTemplateAction.editSeo.REQUEST, editSeo);
+    *watchGetSeoTemplate() {
+      yield takeEvery(seoTemplateAction.getSeoTemplate.REQUEST, getSeoTemplate);
+    },
+    *watchPutSeoTemplate() {
+      yield takeEvery(seoTemplateAction.putSeoTemplate.REQUEST, putSeoTemplate);
     },
     *watchUploadImageSeo() {
       yield takeEvery(seoTemplateAction.uploadImage.REQUEST, uploadImage);
@@ -64,13 +75,17 @@ const deleteSeoTemplate = utilAction.bind(
   seoTemplateAction.deleteSeoTemplate,
   seoTemplateServices.deleteSeoTemplate
 );
-const addSeo = utilAction.bind(
-  seoTemplateAction.addSeo,
-  seoTemplateServices.addSeo
+const addSeoTemplate = utilAction.bind(
+  seoTemplateAction.addSeoTemplate,
+  seoTemplateServices.addSeoTemplate
 );
-const editSeo = utilAction.bind(
-  seoTemplateAction.editSeo,
-  seoTemplateServices.editSeo
+const getSeoTemplate = utilAction.bind(
+  seoTemplateAction.getSeoTemplate,
+  seoTemplateServices.getSeoTemplate
+);
+const putSeoTemplate = utilAction.bind(
+  seoTemplateAction.putSeoTemplate,
+  seoTemplateServices.putSeoTemplate
 );
 const uploadImage = utilAction.bind(
   seoTemplateAction.uploadImage,

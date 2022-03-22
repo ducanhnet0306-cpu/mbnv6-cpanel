@@ -83,11 +83,9 @@ const EditorWrapper = props => {
   };
 
   useEffect(() => {
-    // if (seoTemplates.id) {
-    //   getMediasByReferId({ referId: seoTemplates.id });
-    // }
-
-    getMediasByReferId({ referId: 1 });
+    if (seoTemplates.id) {
+      // getMediasByReferId({ referId: seoTemplates.id });
+    }
   }, [medias]);
 
   // step 2
