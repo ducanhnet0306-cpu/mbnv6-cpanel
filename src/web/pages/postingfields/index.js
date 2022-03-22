@@ -81,6 +81,11 @@ const Postingfield = () => {
     );
   };
 
+  // Add option All.
+  useEffect(() => {
+    postingGroupItems.splice(0, 0, { id: 0, name: 'Tất cả' });
+  }, [postingGroups]);
+
   const handleChange = value => event => {
     setInput({ ...input, [value]: event.target.value });
   };
@@ -288,7 +293,7 @@ const Postingfield = () => {
             <TextField
               id="group_id"
               select
-              label="Bảng dữ liệu"
+              label="Nhóm"
               variant="outlined"
               value={input?.group_id ? input.group_id : ''}
               onChange={handleChange('group_id')}
