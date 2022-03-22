@@ -5,6 +5,7 @@ import AttachMoneyIcon from '@mui/icons-material/AttachMoney';
 import PostAddIcon from '@mui/icons-material/PostAdd';
 import AddRoadIcon from '@mui/icons-material/AddRoad';
 import ViewCarouselIcon from '@mui/icons-material/ViewCarousel';
+import AccountBalanceWalletIcon from '@mui/icons-material/AccountBalanceWallet';
 
 const avatar = [
   {
@@ -90,7 +91,8 @@ const data = [
         name: 'Giao dịch',
         link: '/paygate-trans'
       }
-    ]
+    ],
+    icon: <AccountBalanceWalletIcon />
   },
   {
     menu: 'Posting UI',
