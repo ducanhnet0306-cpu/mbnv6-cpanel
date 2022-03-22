@@ -284,7 +284,7 @@ const BankDeposit = () => {
                 render={({ field }) => (
                   <DatePicker
                     {...field}
-                    label="Ngày ngân hàng"
+                    label="Ngày giao dịch"
                     inputFormat={defaultDateFormat}
                     mask={defaultDateMask}
                     renderInput={params => (
@@ -307,7 +307,7 @@ const BankDeposit = () => {
                   <TextField
                     {...field}
                     sx={defaultSx}
-                    label="Mã ngân hàng"
+                    label="Mã giao dịch"
                     size={defaultSize}
                     error={!!errors.bank_code}
                     helperText={errors.bank_code?.message}
