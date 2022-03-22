@@ -54,7 +54,7 @@ const RenderCommand = ({ cell, dispatch, router }) => {
             e.preventDefault();
             router.push(
               {
-                pathname: '/seos/templates/add',
+                pathname: '/seos/templates/edit',
                 hash: stringify({ id })
               },
               null,
