@@ -81,11 +81,6 @@ const Postingfield = () => {
     );
   };
 
-  // Add option All.
-  useEffect(() => {
-    postingGroupItems.splice(0, 0, { id: 0, name: 'Tất cả' });
-  }, [postingGroups]);
-
   const handleChange = value => event => {
     setInput({ ...input, [value]: event.target.value });
   };
