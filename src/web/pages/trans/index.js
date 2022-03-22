@@ -1,5 +1,6 @@
+import { format } from 'date-fns';
 import * as yup from 'yup';
-import { memo, useEffect } from 'react';
+import { memo, useEffect, useState } from 'react';
 import { Button, Stack, TextField, MenuItem } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { stringify } from 'query-string';
@@ -12,66 +13,62 @@ import DataTable from 'components/common/data-table';
 import { useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { resources } from 'resources';
-import { phoneNumber } from 'utils';
 import { toast } from 'react-toastify';
-import {
-  isDateValid,
-  formatDateTime,
-  defaultDateFormat,
-  defaultDateMask
-} from 'utils/datetimeHelper';
+import { defaultDateFormat, defaultDateMask } from 'utils/datetimeHelper';
 
-const defaultLimit = 5;
+const defaultLimit = 20;
 const defaultSize = 'small';
 const defaultWidth = { width: 200 };
+const defaultStartDate = new Date(new Date().setDate(new Date().getDate() - 1));
+const defaultEndDate = new Date();
 
 const schema = yup
   .object({
     phone: yup
       .string()
-      .required(resources.common.phoneIsRequired)
-      .matches(phoneNumber, resources.common.phoneIsInvalidLength),
-    code_type: yup.string().required(resources.transaction.codeTypeIsRequired),
-    code: yup.string().required(resources.transaction.codeIsRequired),
-    pay_gate_id: yup
-      .string()
-      .required(resources.transaction.tranTypeIsRequired),
-    tran_type_id: yup
-      .string()
-      .required(resources.transaction.tranTypeIsRequired),
-    date_type: yup.string().required(resources.transaction.dateTypeIsRequired),
+      .matches(/(^$)||\d/, resources.common.phoneIsInvalidLength),
+    code_type: yup.string(),
+    code: yup.string(),
+    paygate_id: yup.string(),
+    tran_type_id: yup.string(),
+    date_type: yup.string(),
     start_date: yup
       .date()
-      .nullable()
-      .typeError(resources.common.startDateIsInvalid)
       .max(yup.ref('end_date'), resources.common.startDateMustLessThanEndDate),
     end_date: yup
       .date()
-      .nullable()
-      .typeError(resources.common.endDateIsInvalid)
-      .min(
-        yup.ref('start_date'),
-        resources.common.endDateMustGreaterThanStartDate
-      )
+      .min(yup.ref('start_date'), resources.common.startDateMustLessThanEndDate)
   })
   .required();
 
 const codeTypes = [
   {
-    value: 'invoiceCode',
+    value: '-',
+    label: '---'
+  },
+  {
+    value: 'all',
+    label: 'Tất cả'
+  },
+  {
+    value: 'invoice_code',
     label: 'Mã hóa đơn'
   },
   {
-    value: 'transCode',
+    value: 'tran_code',
     label: 'Mã giao dịch'
   },
   {
-    value: 'bankCode',
+    value: 'bank_code',
     label: 'Mã ngân hàng'
   }
 ];
 
 const transTypes = [
+  {
+    value: '0',
+    label: 'Tất cả'
+  },
   {
     value: '1',
     label: 'Nạp tiền'
@@ -100,26 +97,38 @@ const transTypes = [
 
 const dateTypes = [
   {
-    value: 'creationDate',
+    value: '-',
+    label: '---'
+  },
+  {
+    value: 'all',
+    label: 'Tất cả'
+  },
+  {
+    value: 'created',
     label: 'Ngày tạo'
   },
   {
-    value: 'bankDate',
+    value: 'bank_date',
     label: 'Ngày ngân hàng'
   }
 ];
 
 const payGates = [
   {
-    value: 0,
-    label: 'Vietcombank'
+    value: '0',
+    label: 'Tất cả'
   },
   {
     value: 1,
-    label: 'Momo'
+    label: 'Vietcombank'
   },
   {
     value: 2,
+    label: 'Momo'
+  },
+  {
+    value: 3,
     label: 'ZaloPay'
   }
 ];
@@ -171,18 +180,16 @@ const columns = [
   {
     Header: 'Ngày GD',
     accessor: 'tran_date',
-    width: 50,
-    Cell: cell => <>{formatDateTime(cell.row.values.tran_date)}</>
+    width: 50
   },
   {
     Header: 'Ngày NH',
     accessor: 'bank_date',
-    width: 50,
-    Cell: cell => <>{formatDateTime(cell.row.values.bank_date)}</>
+    width: 50
   },
   {
     Header: 'Loại GD',
-    accessor: 'tran_type_name',
+    accessor: 'tran_type_id',
     width: 50
   },
   {
@@ -207,7 +214,7 @@ const columns = [
   },
   {
     Header: 'Kênh GD',
-    accessor: 'paygate_name',
+    accessor: 'paygate_id',
     width: 50
   },
   {
@@ -241,6 +248,7 @@ const GetTransactions = () => {
   const dispatch = useDispatch();
 
   const {
+    getTransactions,
     getTransactions: { results, loading, message }
   } = useSelector(state => state.trans);
 
@@ -257,13 +265,18 @@ const GetTransactions = () => {
     defaultValues: {
       code: '',
       phone: '',
-      code_type: '',
-      pay_gate_id: '',
-      tran_type_id: '',
-      date_type: '',
-      startDate: null,
-      endDate: null
+      code_type: codeTypes[0].value,
+      paygate_id: payGates[0].value,
+      tran_type_id: transTypes[0].value,
+      date_type: dateTypes[0].value,
+      start_date: defaultStartDate,
+      end_date: defaultEndDate
     }
+  });
+
+  const [input, setInput] = useState({
+    codeType: '-',
+    dateType: '-'
   });
 
   // Effects.
@@ -280,10 +293,23 @@ const GetTransactions = () => {
     dispatch(transAction.getTransactions.request(params));
   };
 
+  const handleSelect = value => e => {
+    setInput({ ...input, [value]: e.target.dataset.value });
+  };
+
   const handleGet = (e, page = 1) => {
     let offset = (page - 1) * defaultLimit;
     let queries = getValues();
-    let params = { ...queries, offset: offset, limit: defaultLimit };
+    let startDate = format(queries.start_date, 'yyyy-MM-dd');
+    let endDate = format(queries.end_date, 'yyyy-MM-dd');
+
+    let params = {
+      ...queries,
+      start_date: startDate,
+      end_date: endDate,
+      offset: offset,
+      limit: defaultLimit
+    };
 
     router.push(
       {
@@ -300,9 +326,7 @@ const GetTransactions = () => {
   const onSubmit = (data, e) => {
     e.preventDefault();
 
-    let params = { ...data, offset: 0, limit: defaultLimit };
-
-    GetTransactions(params);
+    handleGet();
   };
 
   // Render.
@@ -364,7 +388,7 @@ const GetTransactions = () => {
               />
 
               <Controller
-                name="pay_gate_id"
+                name="paygate_id"
                 control={control}
                 render={({ field: { value, name, ref, onBlur, onChange } }) => (
                   <TextField
@@ -375,9 +399,9 @@ const GetTransactions = () => {
                     value={value}
                     onBlur={onBlur}
                     onChange={onChange}
-                    error={!!errors.pay_gate_id}
+                    error={!!errors.paygate_id}
                     helperText={
-                      errors.pay_gate_id ? errors.pay_gate_id?.message : ''
+                      errors.paygate_id ? errors.paygate_id?.message : ''
                     }
                     inputRef={ref}
                   >
@@ -395,15 +419,15 @@ const GetTransactions = () => {
               <Controller
                 name="code_type"
                 control={control}
-                render={({ field: { value, name, ref, onBlur, onChange } }) => (
+                render={({ field: { value, name, ref, onChange } }) => (
                   <TextField
                     select
                     fullWidth
                     id={name}
                     label="Loại mã"
                     value={value}
-                    onBlur={onBlur}
                     onChange={onChange}
+                    onClick={handleSelect('codeType')}
                     error={!!errors.code_type}
                     helperText={
                       errors.code_type ? errors.code_type?.message : ''
@@ -425,11 +449,12 @@ const GetTransactions = () => {
                 render={({ field: { value, name, ref, onBlur, onChange } }) => (
                   <TextField
                     fullWidth
+                    disabled={input.codeType === '-'}
                     type="text"
                     id={name}
                     label="Mã"
                     value={value}
-                    inputProps={{ maxLength: 10 }}
+                    inputProps={{ maxLength: 15 }}
                     onBlur={onBlur}
                     onChange={onChange}
                     error={!!errors.code}
@@ -444,15 +469,15 @@ const GetTransactions = () => {
               <Controller
                 name="date_type"
                 control={control}
-                render={({ field: { value, name, ref, onBlur, onChange } }) => (
+                render={({ field: { value, name, ref, onChange } }) => (
                   <TextField
                     sx={{ width: '25ch' }}
                     select
                     id={name}
                     label="Loại ngày"
                     value={value}
-                    onBlur={onBlur}
                     onChange={onChange}
+                    onClick={handleSelect('dateType')}
                     error={!!errors.date_type}
                     helperText={
                       errors.date_type ? errors.date_type?.message : ''
@@ -474,19 +499,11 @@ const GetTransactions = () => {
                 render={({ field }) => (
                   <DatePicker
                     {...field}
+                    disabled={input.dateType === '-'}
                     label="Ngày bắt đầu"
                     inputFormat={defaultDateFormat}
                     mask={defaultDateMask}
-                    maxDate={watch('end_date') || new Date()}
-                    onChange={date => {
-                      if (date !== null && isDateValid(date)) {
-                        const endDate = getValues('end_date');
-                        if (endDate === null) {
-                          setValue('end_date', new Date());
-                        }
-                      }
-                      field.onChange(date);
-                    }}
+                    maxDate={watch('end_date') || defaultEndDate}
                     renderInput={params => (
                       <TextField
                         {...params}
@@ -506,20 +523,12 @@ const GetTransactions = () => {
                 render={({ field }) => (
                   <DatePicker
                     {...field}
+                    disabled={input.dateType === '-'}
                     label="Ngày kết thúc"
                     inputFormat={defaultDateFormat}
                     mask={defaultDateMask}
                     minDate={watch('start_date')}
-                    maxDate={new Date()}
-                    onChange={date => {
-                      if (date !== null && isDateValid(date)) {
-                        const startDate = getValues('start_date');
-                        if (startDate === null) {
-                          setValue('start_date', new Date());
-                        }
-                      }
-                      field.onChange(date);
-                    }}
+                    maxDate={defaultEndDate}
                     renderInput={params => (
                       <TextField
                         {...params}
@@ -547,7 +556,7 @@ const GetTransactions = () => {
         </Stack>
       </form>
 
-      {results.page > 0 && (
+      {results.total > 0 && (
         <DataTable
           stickyHeader
           mode="normal"

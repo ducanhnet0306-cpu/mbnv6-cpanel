@@ -224,6 +224,7 @@ function PostingFlowFieldEdit() {
             control={control}
             render={({ field: { onChange, onBlur, value, ref } }) => (
               <TextField
+                sx={{ minWidth: 224 }}
                 label="Tên nhãn"
                 onChange={onChange}
                 onBlur={onBlur}

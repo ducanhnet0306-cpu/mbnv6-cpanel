@@ -101,9 +101,17 @@ class http {
   };
 
   fetchWithInterceptor = async (url, request) => {
-    if (typeof this.interceptors.response === 'function')
-      return await fetch(url, request).then(this.interceptors.response);
-    return await fetch(this.baseUrl + pathAndQuery, request);
+    try {
+      if (typeof this.interceptors.response === 'function')
+        return await fetch(url, request).then(this.interceptors.response);
+      return await fetch(this.baseUrl + pathAndQuery, request);
+    } catch (error) {
+      console.error('Lỗi gọi api', error);
+      return {
+        error: "'Failed to fetch",
+        response: { message: resources.generalError }
+      };
+    }
   };
 
   get = async pathAndQuery => {

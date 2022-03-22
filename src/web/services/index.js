@@ -22,3 +22,7 @@ export * from './seo-template-services';
 export * from './street-services';
 export * from './project-services';
 export * from './media-services';
+export * from './payments-staff-services';
+export * from './banner-services';
+export * from './upload-aws-services';
+export * from './medias-services';

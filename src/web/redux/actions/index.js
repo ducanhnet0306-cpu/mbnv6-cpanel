@@ -25,3 +25,5 @@ export * from './seo-template-action';
 export * from './street-action';
 export * from './project-action';
 export * from './media-action';
+export * from './payments-staff-action';
+export * from './banner-action';

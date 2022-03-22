@@ -35,3 +35,5 @@ yarn-error.log*
 
 #TinyMCE
 public/tinymce/*
+
+package-lock.json

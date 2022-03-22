@@ -171,6 +171,7 @@ function PostingFlowField() {
         minWidth: 170,
         format: id => groupList.find(x => x.id == id)?.name || id
       },
+      { id: 'sort', label: 'Sắp xếp', minWidth: 100 },
       {
         id: 'fn',
         label: 'Chức năng',

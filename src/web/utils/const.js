@@ -122,6 +122,44 @@ export const dateTypes = [
   }
 ];
 
+export const UPLOAD_IMAGE_STATUS = {
+  /** 0 - Chờ upload aws. */
+  WAITING: 0,
+  /** 1 - Bắt đầu upload (aws + medias). */
+  START: 1,
+  /** 2 - Upload thành công (aws + medias). */
+  SUCCESS: 2,
+  /** Upload thất bại (aws hoặc medias). */
+  ERROR: 3
+};
+
+export const LOAD_IMAGE_STATUS = {
+  /** error. */
+  ERROR: 'error'
+};
+
+export const REFER_TYPES = {
+  /** 1. Tin đăng. */
+  CLASSIFIEDS: 1,
+  /** 10. Quảng cáo. */
+  BANNERS: 10,
+  /** 11. Tin tức. */
+  NEWS: 11,
+  /** 12. Seo OnPage. */
+  ARTICLES: 12
+};
+
+export const LAYOUT_WIDTH = {
+  /** sm - 576px. */
+  SM: 576,
+  /** md - 768px. */
+  MD: 768,
+  /** lg - 992px. */
+  LG: 992,
+  /** xl - 1200px. */
+  XL: 1200
+};
+
 export const ReferTypesDataBase = {
   ward: 8,
   street: 3,

@@ -8,6 +8,7 @@ import otpReducer from './otp-reducer';
 import roleReducer from './role-reducer';
 import roleFunctionReducer from './role-function-reducer';
 import transReducer from './trans-reducer';
+import streetReducer from './street-reducer';
 import userReducer from './user-reducer';
 import userRoleReducer from './user-role-reducer';
 import wardReducer from './ward-reducer';
@@ -22,9 +23,10 @@ import paygateTransReducer from './paygate-trans-reducer';
 import paygateReducer from './paygate-reducer';
 import agentReducer from './agent-reducer';
 import seoTemplateReducer from './seo-template-reducer';
-import streetReducer from './streets-reducer';
 import projectReducer from './project-reducer';
 import mediaReducer from './media-reducer';
+import paymentsStaffReducer from './payments-staff-reducer';
+import bannerReducer from './banner-reducers';
 
 const rootReducer = combineReducers({
   city: cityReducer,
@@ -52,7 +54,9 @@ const rootReducer = combineReducers({
   seoTemplate: seoTemplateReducer,
   street: streetReducer,
   project: projectReducer,
-  media: mediaReducer
+  media: mediaReducer,
+  paymentsStaff: paymentsStaffReducer,
+  banner: bannerReducer
 });
 
 export default rootReducer;

@@ -12,6 +12,10 @@ import { formatDateTime } from 'utils';
 
 const dataTables = [
   {
+    value: '',
+    label: 'Tất cả'
+  },
+  {
     value: 'classifieds',
     label: 'Rao vặt'
   },
@@ -176,17 +180,17 @@ const Postingfield = () => {
     {
       Header: 'Nhóm',
       accessor: 'group_id',
-      width: 100
+      width: 50
     },
     {
       Header: 'Tên trường',
       accessor: 'name',
-      width: 50
+      width: 200
     },
     {
       Header: 'Label',
       accessor: 'label',
-      width: 150
+      width: 100
     },
     {
       Header: 'Placeholder',
@@ -284,7 +288,7 @@ const Postingfield = () => {
             <TextField
               id="group_id"
               select
-              label="Bảng dữ liệu"
+              label="Nhóm"
               variant="outlined"
               value={input?.group_id ? input.group_id : ''}
               onChange={handleChange('group_id')}

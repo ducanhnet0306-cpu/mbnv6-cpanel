@@ -27,7 +27,9 @@ import {
   seoTemplateAction,
   streetAction,
   projectAction,
-  mediaAction
+  mediaAction,
+  paymentsStaffAction,
+  bannerAction
 } from './actions';
 
 es6promise.polyfill();
@@ -70,7 +72,6 @@ function* authorize(phone, password, captcha) {
   try {
     const resp = yield call(login, { phone, password, captcha });
     yield put(userAction.login.success(resp));
-
     return resp.access_token;
   } catch (error) {
     yield put(userAction.login.failure(p, error));
@@ -84,6 +85,14 @@ function* logout() {
     return resp.access_token;
   } catch (error) {
     yield put(userAction.logout.failure(null, error));
+  }
+}
+
+function* watchLogout() {
+  while (true) {
+    yield take(userAction.logout.REQUEST);
+    yield call(logout);
+    api.removeCache('token');
   }
 }
 
@@ -105,6 +114,7 @@ function* watchLoginFlow() {
 function* rootSaga() {
   yield all([
     call(watchLoginFlow),
+    call(watchLogout),
     call(cityAction.saga.watchAll),
     call(depositAction.saga.watchAll),
     call(functionAction.saga.watchAll),
@@ -129,7 +139,9 @@ function* rootSaga() {
     call(seoTemplateAction.saga.watchAll),
     call(streetAction.saga.watchAll),
     call(projectAction.saga.watchAll),
-    call(mediaAction.saga.watchAll)
+    call(mediaAction.saga.watchAll),
+    call(paymentsStaffAction.saga.watchAll),
+    call(bannerAction.saga.watchAll)
   ]);
 }
 

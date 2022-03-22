@@ -1,4 +1,4 @@
-import { action, createRequestTypes, districtAction, utilAction } from '.';
+import { action, createRequestTypes, utilAction } from '.';
 import { cityServices } from 'services';
 import { takeEvery } from 'redux-saga/effects';
 
@@ -15,6 +15,9 @@ export const cityAction = {
 
   CLEAN_MESSAGE: 'CITY_CLEAN_MESSAGE',
   cleanMessage: () => action(cityAction.CLEAN_MESSAGE, {}),
+  getCitiesConfig: {
+    ...createRequestTypes('CITY_GET_CITIES_CONFIG')
+  },
 
   // Saga watchers.
   saga: {
@@ -27,7 +30,8 @@ export const cityAction = {
         saga.watchEditCity,
         saga.watchGetCity,
         saga.watchGetCities,
-        saga.watchGetDistrictsByCityId
+        saga.watchGetDistrictsByCityId,
+        saga.watchGetCitiesConfig
       ];
 
       yield utilAction.watchAll(items);
@@ -66,6 +70,10 @@ export const cityAction = {
 
     *watchCleanMessage() {
       yield takeEvery(cityAction.CLEAN_MESSAGE, cleanMessage);
+    },
+
+    *watchGetCitiesConfig() {
+      yield takeEvery(cityAction.getCitiesConfig.REQUEST, getCitiesConfig);
     }
   }
 };
@@ -91,4 +99,9 @@ const getCities = utilAction.bind(cityAction.getCities, cityServices.getCities);
 const getDistrictsByCityId = utilAction.bind(
   cityAction.getDistrictsByCityId,
   cityServices.getDistrictsByCityId
+);
+
+const getCitiesConfig = utilAction.bind(
+  cityAction.getCitiesConfig,
+  cityServices.getCitiesConfig
 );

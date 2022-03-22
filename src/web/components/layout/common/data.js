@@ -1,14 +1,12 @@
-import CategoryIcon from '@mui/icons-material/Category';
-import CommentIcon from '@mui/icons-material/Comment';
-import DehazeIcon from '@mui/icons-material/Dehaze';
-import DescriptionIcon from '@mui/icons-material/Description';
 import ReceiptIcon from '@mui/icons-material/Receipt';
-import RedeemIcon from '@mui/icons-material/Redeem';
-import ScreenSearchDesktopIcon from '@mui/icons-material/ScreenSearchDesktop';
 import DynamicFeedIcon from '@mui/icons-material/DynamicFeed';
 import ManageAccountsIcon from '@mui/icons-material/ManageAccounts';
 import AttachMoneyIcon from '@mui/icons-material/AttachMoney';
 import PostAddIcon from '@mui/icons-material/PostAdd';
+import AddRoadIcon from '@mui/icons-material/AddRoad';
+import ViewCarouselIcon from '@mui/icons-material/ViewCarousel';
+import AccountBalanceWalletIcon from '@mui/icons-material/AccountBalanceWallet';
+import RedeemIcon from '@mui/icons-material/Redeem';
 
 const avatar = [
   {
@@ -64,7 +62,7 @@ const data = [
     icon: <DynamicFeedIcon />
   },
   {
-    menu: 'Ví MBN',
+    menu: 'Ví MBN Plus',
     subMenu: [
       {
         name: 'Quản lý giao dịch',
@@ -82,9 +80,20 @@ const data = [
         name: 'Hủy bỏ giao dịch',
         link: '/transactions/refund'
       },
-      { name: 'Chuyển tiền', link: '/trans/transfer' }
+      { name: 'Chuyển tiền', link: '/trans/transfer' },
+      { name: 'Thanh toán hộ', link: '/payments/staff' }
     ],
     icon: <AttachMoneyIcon />
+  },
+  {
+    menu: 'Ví điện tử',
+    subMenu: [
+      {
+        name: 'Giao dịch',
+        link: '/paygate-trans'
+      }
+    ],
+    icon: <AccountBalanceWalletIcon />
   },
   {
     menu: 'Posting UI',
@@ -95,42 +104,10 @@ const data = [
     ]
   },
   {
-    menu: 'CMS',
+    menu: 'Danh sách',
     subMenu: [
       {
-        name: 'News',
-        link: '/news'
-      },
-      {
-        name: 'Banners',
-        link: '/banners'
-      },
-      {
-        name: 'Categories',
-        link: '/categories'
-      }
-    ],
-    icon: <DescriptionIcon />
-  },
-  {
-    menu: 'Tracking',
-    subMenu: [
-      {
-        name: 'Saved Searches',
-        link: '/saved-searches'
-      },
-      {
-        name: 'Favorites',
-        link: '/favorites'
-      }
-    ],
-    icon: <CategoryIcon />
-  },
-  {
-    menu: 'Listing',
-    subMenu: [
-      {
-        name: 'Location',
+        name: 'Địa chỉ',
         link: '/cities'
       },
       {
@@ -139,24 +116,6 @@ const data = [
       }
     ],
     icon: <ReceiptIcon />
-  },
-  {
-    menu: 'Identity',
-    subMenu: [
-      {
-        name: 'Users',
-        link: '/users'
-      },
-      {
-        name: 'Roles',
-        link: '/roles'
-      },
-      {
-        name: 'Functions',
-        link: '/functions'
-      }
-    ],
-    icon: <DehazeIcon />
   },
   {
     menu: 'SEO',
@@ -178,54 +137,14 @@ const data = [
     icon: <RedeemIcon />
   },
   {
-    menu: 'Media',
-    subMenu: [
-      {
-        name: 'Media',
-        link: '/media'
-      }
-    ],
-    icon: <CommentIcon />
+    menu: 'Đường',
+    icon: <AddRoadIcon />,
+    subMenu: [{ name: 'Danh sách', link: '/streets' }]
   },
   {
-    menu: 'Wallet',
-    subMenu: [
-      {
-        name: 'Balance',
-        link: '/balance'
-      },
-      {
-        name: 'Transfer History',
-        link: '/history'
-      },
-      {
-        name: 'Giao dịch',
-        link: '/paygate-trans'
-      }
-    ],
-    icon: <ScreenSearchDesktopIcon />
-  },
-  {
-    menu: 'Demo màn hình PostingFlowFields',
-    subMenu: [
-      {
-        name: 'PostingFlowFields tồn tại',
-        link: '/posting-flows/posting-flow-fields/#flow_id=1'
-      },
-      {
-        name: 'PostingFlowFields không tồn tại',
-        link: '/posting-flows/posting-flow-fields/#flow_id=9283092'
-      },
-      {
-        name: 'Edit PostingFlowFields tồn tại',
-        link: '/posting-flows/posting-flow-fields/edit/#id=1121'
-      },
-      {
-        name: 'Edit PostingFlowFields ko tồn tại',
-        link: '/posting-flows/posting-flow-fields/edit/#id=1919191'
-      }
-    ],
-    icon: <ScreenSearchDesktopIcon />
+    menu: 'Banner',
+    icon: <ViewCarouselIcon />,
+    subMenu: [{ name: 'Danh sách', link: '/banners' }]
   }
 ];
 
