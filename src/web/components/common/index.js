@@ -1,7 +1,7 @@
 export * from './accordion';
 export * from './button';
 export * from './collapse';
-export * from './comfirmation';
+export * from './confirmation';
 export * from './container';
 export * from './data-grid';
 export * from './data-table';
@@ -17,3 +17,5 @@ export * from './agents/agent-remove-confirmation';
 export * from './agents/agent-review-confirmation';
 export * from './agents/agent-add-confirmation';
 export * from './agents/agent-commission-confirmation';
+export * from './upload';
+export * from './modal';

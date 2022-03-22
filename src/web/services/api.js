@@ -77,6 +77,17 @@ class http {
     response: undefined
   };
 
+  createRequestWithInterceptorUpload = async (method, body = undefined) => {
+    const request = {
+      method: method
+    };
+    if (body) request.body = body;
+    if (typeof this.interceptors.request === 'function') {
+      return await this.interceptors.request(request);
+    }
+    return request;
+  };
+
   createRequestWithInterceptor = async (method, body = undefined) => {
     const request = {
       method: method,
@@ -90,9 +101,17 @@ class http {
   };
 
   fetchWithInterceptor = async (url, request) => {
-    if (typeof this.interceptors.response === 'function')
-      return await fetch(url, request).then(this.interceptors.response);
-    return await fetch(this.baseUrl + pathAndQuery, request);
+    try {
+      if (typeof this.interceptors.response === 'function')
+        return await fetch(url, request).then(this.interceptors.response);
+      return await fetch(this.baseUrl + pathAndQuery, request);
+    } catch (error) {
+      console.error('Lỗi gọi api', error);
+      return {
+        error: "'Failed to fetch",
+        response: { message: resources.generalError }
+      };
+    }
   };
 
   get = async pathAndQuery => {
@@ -121,6 +140,22 @@ class http {
 
   delete = async (pathAndQuery, body) => {
     const request = await this.createRequestWithInterceptor('DELETE', body);
+    return await this.fetchWithInterceptor(
+      this.baseUrl + pathAndQuery,
+      request
+    );
+  };
+
+  patch = async (pathAndQuery, body) => {
+    const request = await this.createRequestWithInterceptor('PATCH', body);
+    return await this.fetchWithInterceptor(
+      this.baseUrl + pathAndQuery,
+      request
+    );
+  };
+
+  upload = async (pathAndQuery, body) => {
+    const request = await this.createRequestWithInterceptorUpload('POST', body);
     return await this.fetchWithInterceptor(
       this.baseUrl + pathAndQuery,
       request

@@ -1,4 +1,4 @@
-import { addIndex } from 'utils';
+import { addIndex, DEFAULT_MSG, MSG_TYPES } from 'utils';
 import { cityAction } from '../actions/city-action';
 
 export const initialState = {
@@ -18,7 +18,8 @@ export const initialState = {
     type: null,
     content: null
   },
-  onDelete: false
+  onDelete: false,
+  citiesConfig: { citiesConfigs: null, message: { ...DEFAULT_MSG } }
 };
 
 function cityReducer(state = initialState, action) {
@@ -259,6 +260,25 @@ function cityReducer(state = initialState, action) {
         open: false
       };
     }
+
+    case cityAction.getCitiesConfig.REQUEST:
+      return {
+        ...state,
+        citiesConfig: { citiesConfigs: null, message: { ...DEFAULT_MSG } }
+      };
+    case cityAction.getCitiesConfig.SUCCESS:
+      return {
+        ...state,
+        citiesConfig: { ...state.citiesConfig, citiesConfigs: response }
+      };
+    case cityAction.getCitiesConfig.FAILURE:
+      return {
+        ...state,
+        citiesConfig: {
+          ...state.citiesConfig,
+          message: { type: MSG_TYPES.ERROR, content: error?.message }
+        }
+      };
 
     default:
       return state;

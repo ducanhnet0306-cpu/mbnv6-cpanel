@@ -1,14 +1,10 @@
-import CategoryIcon from '@mui/icons-material/Category';
-import CommentIcon from '@mui/icons-material/Comment';
-import DehazeIcon from '@mui/icons-material/Dehaze';
-import DescriptionIcon from '@mui/icons-material/Description';
 import ReceiptIcon from '@mui/icons-material/Receipt';
-import RedeemIcon from '@mui/icons-material/Redeem';
-import ScreenSearchDesktopIcon from '@mui/icons-material/ScreenSearchDesktop';
 import DynamicFeedIcon from '@mui/icons-material/DynamicFeed';
 import ManageAccountsIcon from '@mui/icons-material/ManageAccounts';
 import AttachMoneyIcon from '@mui/icons-material/AttachMoney';
 import PostAddIcon from '@mui/icons-material/PostAdd';
+import AddRoadIcon from '@mui/icons-material/AddRoad';
+import ViewCarouselIcon from '@mui/icons-material/ViewCarousel';
 
 const avatar = [
   {
@@ -112,6 +108,16 @@ const data = [
       }
     ],
     icon: <ReceiptIcon />
+  },
+  {
+    menu: 'Đường',
+    icon: <AddRoadIcon />,
+    subMenu: [{ name: 'Danh sách', link: '/streets' }]
+  },
+  {
+    menu: 'Banner',
+    icon: <ViewCarouselIcon />,
+    subMenu: [{ name: 'Danh sách', link: '/banners' }]
   }
 ];
 
