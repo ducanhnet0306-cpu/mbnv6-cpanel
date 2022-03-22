@@ -606,7 +606,7 @@ const Seo = () => {
           loading={loading}
           columns={columns}
           onChange={() => 0}
-          items={seoTemplates}
+          items={Array.isArray(seoTemplates) ? seoTemplates : []}
         />
 
         {message && (
