@@ -37,7 +37,6 @@ import { toast } from 'react-toastify';
 const defaultWidth = { width: 200 };
 const defaultSize = 'small';
 const limitDays = 180;
-const websitesFilter = [{ value: 0, label: 'Tất cả' }, ...websites];
 const getEndDateValid = (start_date, end_date, limit) => {
   let startDate = new Date(start_date);
   let endDate = resetTime(end_date, 23, 59, 59, 999);
@@ -273,7 +272,7 @@ const PaygateTrans = () => {
   } = useForm({
     defaultValues: {
       date_type: dateTypes[0].value,
-      site_id: websitesFilter[0].value,
+      site_id: websites[0].value,
       start_date: defaultStartDate,
       end_date: new Date(),
       paygate_id: paygates[0].value,
@@ -529,7 +528,7 @@ const PaygateTrans = () => {
                     variant="outlined"
                     size={defaultSize}
                   >
-                    {websitesFilter.map(option => (
+                    {websites.map(option => (
                       <MenuItem key={option.value} value={option.value}>
                         {option.label}
                       </MenuItem>
