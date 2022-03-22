@@ -1,6 +1,11 @@
-import { DEFAULT_MSG, MSG_TYPES } from 'utils';
-import { addIndex, genderBinder, nameBinder } from 'utils';
-import { cdn, userAction } from '../actions';
+import {
+  addIndex,
+  genderBinder,
+  nameBinder,
+  DEFAULT_MSG,
+  MSG_TYPES
+} from 'utils';
+import { cdn, userAction } from 'redux/actions';
 
 import { resources } from 'resources';
 
@@ -86,34 +91,37 @@ function userReducer(state = initialState, action) {
   const error = action.error || resources.generalError;
 
   switch (action.type) {
+    // Login.
     case user.login.REQUEST: {
       return {
         ...state,
-        phone: action.phone,
-        loading: true,
-        message: null
+        is_login: false,
+        token: null,
+        message: { ...DEFAULT_MSG }
       };
     }
     case user.login.SUCCESS: {
-      return { ...state, is_login: true, token: resp.access_token };
+      const { token } = resp;
+      return { ...state, is_login: true, token };
     }
     case user.login.FAILURE: {
       return {
         ...state,
-        loading: false,
-        open: true,
-        message: {
-          type: 'error',
-          content: error.message
-        }
+        message: { type: MSG_TYPES.ERROR, content: error.message }
       };
     }
+
+    // Logout.
     case user.logout.SUCCESS: {
       return { ...initialState };
     }
+
+    // Self.
     case user.self.SUCCESS: {
-      return { ...state, id: resp.id, user_uid: resp.user_uid, self: resp };
+      const { id, user_uid, phone } = resp;
+      return { ...state, id, user_uid, phone, self: resp };
     }
+
     case user.SHOW_LOGIN: {
       return { ...state, show_login: resp };
     }

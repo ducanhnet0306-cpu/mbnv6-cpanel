@@ -9,7 +9,7 @@ export const DropDown = ({ children, items, onClick }) => {
   return (
     <div className={styles.dropdown}>
       <div className={styles['dropdown__menu']}>
-        <button className={styles['dropdown__button']}>{children}</button>
+        <div className={styles['dropdown__button']}>{children}</div>
       </div>
       <div className={styles['dropdown__sub-menu']}>
         <List disablePadding>

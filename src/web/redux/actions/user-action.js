@@ -1,6 +1,6 @@
 import { action, createRequestTypes, utilAction } from '.';
-import { takeEvery } from '@redux-saga/core/effects';
-import { userServices } from 'services';
+import { call, put, takeEvery } from '@redux-saga/core/effects';
+import { api, userServices } from 'services';
 
 export const userAction = {
   CLEAN_MESSAGE: 'USER_CLEAN_MESSAGE',
@@ -21,8 +21,8 @@ export const userAction = {
 
   login: { ...createRequestTypes('USER_LOGIN') },
   logout: { ...createRequestTypes('USER_LOGOUT') },
-  SHOW_LOGIN: 'USER_SHOW_LOGIN',
-  showLogin: p => action(userAction.SHOW_LOGIN, { p, response: p }),
+  // SHOW_LOGIN: 'USER_SHOW_LOGIN',
+  // showLogin: p => action(userAction.SHOW_LOGIN, { p, response: p }),
   NOTIFICATION: 'USER_NOTIFICATION',
   notification: (p, response) => action(user.NOTIFICATION, { p, response }),
   self: { ...createRequestTypes('USER_SELF') },
@@ -100,7 +100,10 @@ export const userAction = {
         saga.watchDeleteVerificationById,
         saga.watchRequestDeposit,
         saga.watchGetByPhone,
-        saga.watchResetPassword
+        saga.watchResetPassword,
+        saga.watchLogin,
+        saga.watchLogout,
+        saga.watchGetCompactCpanel
       ];
       yield utilAction.watchAll(items);
     },
@@ -183,7 +186,17 @@ export const userAction = {
     },
 
     *watchResetPassword() {
-        yield takeEvery(userAction.resetPassword.REQUEST, resetPassword);
+      yield takeEvery(userAction.resetPassword.REQUEST, resetPassword);
+    },
+
+    *watchLogin() {
+      yield takeEvery(userAction.login.REQUEST, login);
+    },
+    *watchLogout() {
+      yield takeEvery(userAction.logout.REQUEST, logout);
+    },
+    *watchGetCompactCpanel() {
+      yield takeEvery(userAction.compactCpanels.REQUEST, getCompactCpanels);
     }
   }
 };
@@ -273,4 +286,39 @@ const getByPhone = utilAction.bind(
 const resetPassword = utilAction.bind(
   userAction.resetPassword,
   userServices.resetPassword
+);
+
+function* login(p) {
+  const { response, success } = yield call(userServices.login, p);
+  if (success) {
+    const token = response.access_token;
+    api.addCache('token', token);
+    yield put(userAction.login.success(p, { token }));
+    yield call(actionsAfterLogin);
+  } else {
+    yield put(userAction.login.failure(p, response));
+  }
+}
+
+function* logout() {
+  const { response, success } = yield call(userServices.logout);
+  if (success) {
+    api.removeCache('token');
+    yield put(userAction.logout.success());
+  } else {
+    yield put(userAction.logout.failure(p, response));
+  }
+}
+
+// Generator gọi các api cần thiết cho user đang đăng nhập.
+function* actionsAfterLogin() {
+  yield call(getSelf);
+  yield call(getCompactCpanels);
+}
+
+const getSelf = utilAction.bind(userAction.self, userServices.self);
+
+const getCompactCpanels = utilAction.bind(
+  userAction.compactCpanels,
+  userServices.compactCpanels
 );

@@ -1,15 +1,15 @@
 import * as yup from 'yup';
 import {
-  Button,
   Container,
   InputAdornment,
   Stack,
   TextField,
-  Divider
+  Divider,
+  IconButton
 } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { Controller, useForm } from 'react-hook-form';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { MainContent } from 'components/layout/common';
 import { userAction } from 'redux/actions';
@@ -18,7 +18,10 @@ import { phoneNumber } from 'utils';
 import { toast } from 'react-toastify';
 import LocalPhoneRoundedIcon from '@mui/icons-material/LocalPhoneRounded';
 import KeyRoundedIcon from '@mui/icons-material/KeyRounded';
-import router from 'next/router';
+import { LoadingButton } from '@mui/lab';
+import { useRouter } from 'next/router';
+import Visibility from '@mui/icons-material/Visibility';
+import VisibilityOff from '@mui/icons-material/VisibilityOff';
 
 const loginSchema = yup
   .object()
@@ -26,30 +29,31 @@ const loginSchema = yup
     phone: yup
       .string()
       .required(resources.user.userPhoneIsRequired)
-      .min(10, resources.user.userPhoneIsInvalid)
       .matches(phoneNumber, resources.user.userPhoneIsInvalid),
-    password: yup.string().required(resources.user.userPasswordIsRequired)
+    password: yup
+      .string()
+      .min(6, resources.user.userPasswordIsInvalid)
+      .required(resources.user.userPasswordIsRequired)
   })
   .required();
 
 const Login = () => {
   // Init.
+  const router = useRouter();
   const dispatch = useDispatch();
 
   const { is_login, message } = useSelector(state => state.user);
 
+  const [showPassword, setShowPassword] = useState(false);
+
   const {
     control,
     handleSubmit,
-    reset,
     formState: { errors, isSubmitting, isDirty }
   } = useForm({
     resolver: yupResolver(loginSchema),
     mode: 'onBlur',
-    defaultValues: {
-      phone: '',
-      password: ''
-    }
+    defaultValues: { phone: '', password: '' }
   });
 
   // Effects.
@@ -62,23 +66,18 @@ const Login = () => {
   }, []);
 
   useEffect(() => {
-    if (message) toast(message.content);
+    if (message.content) {
+      toast(message.content, { type: message.type });
+    }
   }, [message]);
 
   // Functions.
-  const onSubmit = (data, e) => {
-    e.preventDefault();
-
+  const onSubmit = data => {
     dispatch(userAction.login.request({ ...data, captcha: 'captcha' }));
+  };
 
-    reset(
-      { ...null },
-      {
-        keepDirty: false,
-        keepDefaultValues: true,
-        keepValues: false
-      }
-    );
+  const onShowPassword = () => {
+    setShowPassword(prev => !prev);
   };
 
   // Render.
@@ -97,10 +96,10 @@ const Login = () => {
               <Controller
                 name="phone"
                 control={control}
-                render={({ field: { value, name, ref, onBlur, onChange } }) => (
+                render={({ field }) => (
                   <TextField
+                    {...field}
                     type="text"
-                    id={name}
                     label="Số điện thoại"
                     InputProps={{
                       startAdornment: (
@@ -109,13 +108,9 @@ const Login = () => {
                         </InputAdornment>
                       )
                     }}
-                    value={value}
                     inputProps={{ maxLength: 10 }}
-                    onBlur={onBlur}
-                    onChange={onChange}
                     error={!!errors.phone}
-                    helperText={errors.phone ? errors.phone?.message : ''}
-                    inputRef={ref}
+                    helperText={errors.phone?.message}
                   />
                 )}
               />
@@ -123,39 +118,43 @@ const Login = () => {
               <Controller
                 name="password"
                 control={control}
-                render={({ field: { value, name, ref, onBlur, onChange } }) => (
+                render={({ field }) => (
                   <TextField
-                    type="password"
-                    id={name}
+                    {...field}
+                    type={showPassword ? 'text' : 'password'}
                     label="Mật khẩu"
                     InputProps={{
                       startAdornment: (
                         <InputAdornment position="start">
                           <KeyRoundedIcon />
                         </InputAdornment>
+                      ),
+                      endAdornment: (
+                        <InputAdornment position="end">
+                          <IconButton onClick={onShowPassword} edge="end">
+                            {showPassword ? <VisibilityOff /> : <Visibility />}
+                          </IconButton>
+                        </InputAdornment>
                       )
                     }}
-                    value={value}
                     inputProps={{ maxLength: 50 }}
-                    onBlur={onBlur}
-                    onChange={onChange}
                     error={!!errors.password}
-                    helperText={errors.password ? errors.password?.message : ''}
-                    inputRef={ref}
+                    helperText={errors.password?.message}
                   />
                 )}
               />
             </>
 
-            <Button
+            <LoadingButton
               type="submit"
               sx={{ height: '3.5rem' }}
               variant="contained"
               color="primary"
-              disabled={!isDirty || isSubmitting}
+              loading={isSubmitting}
+              disabled={!isDirty}
             >
               Đăng nhập
-            </Button>
+            </LoadingButton>
           </Stack>
         </form>
       </Container>
