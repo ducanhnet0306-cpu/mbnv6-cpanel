@@ -829,7 +829,7 @@ function userReducer(state = initialState, action) {
         }
       };
 
-    case user.CLEAN_CHANGE_MANAGA_MESSAGE:
+    case user.CLEAN_CHANGE_MANAGE_MESSAGE:
       return {
         ...state,
         changeManage: {

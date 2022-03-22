@@ -47,27 +47,23 @@ const ChangeManage = () => {
     setCurrentManage(self.manage_by);
   }, [self]);
 
-  const getCpanels = () => {
-    useEffect(() => {
-      let params = {
-        keyword_type: 'Tên đăng nhập',
-        keyword: '',
-        status: 'Hiệu lực',
-        role_id: roles.cpanels
-      };
+  useEffect(() => {
+    let params = {
+      keyword_type: 'Tên đăng nhập',
+      keyword: '',
+      status: 'Hiệu lực',
+      role_id: roles.cpanels
+    };
 
-      dispatch(userAction.getCpanels.request(params));
-    }, []);
-  };
-
-  getCpanels();
+    dispatch(userAction.getCpanels.request(params));
+  }, []);
 
   useEffect(() => {
     if (changeManage.message) {
       toast(changeManage.message.content, {
-        type: changeManage.message.type
+        type: changeManage.message.type,
+        onClose: () => dispatch(userAction.cleanMessageChangeManageMessage())
       });
-      dispatch(userAction.cleanMessageChangeManageMessage());
     }
   }, [changeManage.message]);
 
@@ -97,41 +93,22 @@ const ChangeManage = () => {
             </Select>
           </FormControl>
           <Stack direction="column" spacing={2}>
-            {currentManage !== self.manage_by ? (
-              <Button
-                type="submit"
-                sx={{ height: '3rem' }}
-                variant="contained"
-                color="primary"
-                onClick={() => {
-                  dispatch(
-                    userAction.changeManage.request({
-                      id: currentUserId,
-                      manage_by: currentManage
-                    })
-                  );
-                }}
-              >
-                Thay đổi
-              </Button>
-            ) : (
-              <Button
-                type="submit"
-                sx={{ height: '3rem' }}
-                variant="contained"
-                color="primary"
-                onClick={() => {
-                  dispatch(
-                    userAction.changeManage.request({
-                      id: currentUserId,
-                      manage_by: currentManage
-                    })
-                  );
-                }}
-              >
-                Xóa
-              </Button>
-            )}
+            <Button
+              type="submit"
+              sx={{ height: '3rem' }}
+              variant="contained"
+              color="primary"
+              onClick={() => {
+                dispatch(
+                  userAction.changeManage.request({
+                    id: currentUserId,
+                    manage_by: currentManage
+                  })
+                );
+              }}
+            >
+              {currentManage !== self.manage_by ? 'Thay đổi' : 'Xóa'}
+            </Button>
           </Stack>
         </Stack>
       </Container>

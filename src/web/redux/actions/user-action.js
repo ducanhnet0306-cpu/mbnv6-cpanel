@@ -110,7 +110,7 @@ export const userAction = {
         saga.watchLogout,
         saga.watchGetCompactCpanel,
         saga.watchChangeManage,
-        saga.watchSelt
+        saga.watchSelf
       ];
       yield utilAction.watchAll(items);
     },
@@ -208,7 +208,7 @@ export const userAction = {
     *watchChangeManage() {
       yield takeEvery(userAction.changeManage.REQUEST, changeManage);
     },
-    *watchSelt() {
+    *watchSelf() {
       yield takeEvery(userAction.self.REQUEST, self);
     }
   }
