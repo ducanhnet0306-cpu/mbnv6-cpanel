@@ -1,5 +1,5 @@
+import { SeoTemplate } from 'components/seos-templates';
 import { useEffect, useState } from 'react';
-import { Template } from './template';
 
 export default function EditSeoTemplate() {
   // Screen render too fast so unmount dispatch still not yet successfuly
@@ -12,5 +12,5 @@ export default function EditSeoTemplate() {
   if (!isFirstLoad) return '';
   // Done
 
-  return <Template mode="edit" />;
+  return <SeoTemplate mode="edit" />;
 }

@@ -43,7 +43,10 @@ const defaultValues = {
   is_deleted: false
 };
 
-export function Template({ mode }) {
+const defaultDateFormat = 'dd/MM/yyyy';
+const minWidth = 224;
+
+export function SeoTemplate({ mode }) {
   const router = useRouter();
 
   const dispatch = useDispatch();
@@ -210,34 +213,34 @@ export function Template({ mode }) {
         justifyContent="space-between"
       >
         <TextField
-          sx={{ minWidth: 224 }}
+          sx={{ minWidth }}
           label="Trang"
           variant="outlined"
           value={getValues('page_id')}
           disabled
         />
         <TextField
-          sx={{ minWidth: 224 }}
+          sx={{ minWidth }}
           label="Chuyên mục"
           variant="outlined"
           value={getValues('category_id')}
           disabled
         />
         <TextField
-          sx={{ minWidth: 224 }}
+          sx={{ minWidth }}
           label="Tỉnh / Thành phố"
           variant="outlined"
           value={getValues('city_id')}
           disabled
         />
         <TextField
-          sx={{ minWidth: 224 }}
+          sx={{ minWidth }}
           label="Quận / Huyện"
           variant="outlined"
           value={getValues('district_id')}
           disabled
         />
-        <FormControl disabled sx={{ minWidth: 224 }}>
+        <FormControl disabled sx={{ minWidth }}>
           <InputLabel>Loại lọc</InputLabel>
           <Select label="Loại lọc" value={getValues('refer_type_id')}>
             {ReferTypesDataSource.map(x => (
@@ -248,7 +251,7 @@ export function Template({ mode }) {
           </Select>
         </FormControl>
         <TextField
-          sx={{ minWidth: 224 }}
+          sx={{ minWidth }}
           label="Giá trị"
           variant="outlined"
           value={getValues('refer_id')}
@@ -443,6 +446,7 @@ export function Template({ mode }) {
             render={({ field: { onChange, onBlur, value, ref } }) => (
               <DatePicker
                 label="approved_at"
+                inputFormat={defaultDateFormat}
                 value={value}
                 onChange={onChange}
                 renderInput={p => <TextField {...p} />}

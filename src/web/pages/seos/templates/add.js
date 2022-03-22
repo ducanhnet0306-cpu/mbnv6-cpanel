@@ -1,8 +1,8 @@
+import { SeoTemplate } from 'components/seos-templates';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { seoTemplateAction } from 'redux/actions';
-import { Template } from './template';
 
 export default function AddSeoTemplate() {
   const router = useRouter();
@@ -22,5 +22,5 @@ export default function AddSeoTemplate() {
   if (!isFirstLoad) return '';
   // Done
 
-  return <Template mode="add" />;
+  return <SeoTemplate mode="add" />;
 }
