@@ -124,12 +124,12 @@ export const resources = {
     minDepositAmount: min => `Số tiền nạp tối thiểu là ${min}`,
     /** Nạp chuyển khoản. */
     bankDepositPageTitle: 'Nạp chuyển khoản',
-    /** Thiếu thông tin Ngày ngân hàng. */
-    bankDateIsRequired: 'Thiếu thông tin Ngày ngân hàng',
-    /** Ngày ngân hàng không hợp lệ. */
-    bankDateIsInvalid: 'Ngày ngân hàng không hợp lệ',
-    /** Thiếu thông tin Mã ngân hàng. */
-    bankCodeIsRequired: 'Thiếu thông tin Mã ngân hàng'
+    /** Thiếu thông tin Ngày giao dịch. */
+    bankDateIsRequired: 'Thiếu thông tin Ngày giao dịch',
+    /** Ngày giao dịch không hợp lệ. */
+    bankDateIsInvalid: 'Ngày giao dịch không hợp lệ',
+    /** Thiếu thông tin Mã giao dịch. */
+    bankCodeIsRequired: 'Thiếu thông tin Mã giao dịch'
   },
 
   wallet: {
