@@ -1,6 +1,5 @@
 import {
   Stack,
-  TextField,
   Button,
   FormControl,
   InputLabel,
@@ -11,7 +10,7 @@ import {
 import DataTable, { RenderIsActive } from 'components/common/data-table';
 import { SnackbarWrapper, Title } from 'components/common';
 import { memo, useEffect, useMemo, useState, useRef, Fragment } from 'react';
-import { parse, stringify } from 'query-string';
+import { stringify } from 'query-string';
 import { useDispatch, useSelector } from 'react-redux';
 
 import { MainContent } from 'components/layout/common';
@@ -237,18 +236,6 @@ const Seo = () => {
   const getCities = () => {
     dispatch(cityAction.getCities.request());
   };
-  const getDistrictsByCityId = ({ cityId }) => {
-    dispatch(cityAction.getDistrictsByCityId.request({ cityId }));
-  };
-  const getWardsByDistrictId = ({ districtId }) => {
-    dispatch(wardAction.getWardsByDistrictId.request({ districtId }));
-  };
-  const getStreetsByDistrictId = ({ districtId }) => {
-    dispatch(wardAction.getWardsByDistrictId.request({ districtId }));
-  };
-  const getProjectsByDistrictId = ({ districtId }) => {
-    dispatch(projectAction.getProjectsByDistrictId.request({ districtId }));
-  };
 
   // Effects.
   useEffect(() => {
@@ -366,6 +353,7 @@ const Seo = () => {
               <Select
                 labelId="page_id"
                 label="Trang SEO"
+                defaultValues={page[1].value}
                 sx={defaultSx}
                 size={defaultSize}
                 MenuProps={MenuProps}
@@ -599,7 +587,7 @@ const Seo = () => {
                 e.preventDefault();
                 router.push(
                   {
-                    pathname: '/seo/add',
+                    pathname: '/seos/templates/add',
                     hash: stringify({ ...input })
                   },
                   null,
