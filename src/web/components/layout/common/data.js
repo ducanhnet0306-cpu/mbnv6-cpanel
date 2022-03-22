@@ -60,7 +60,7 @@ const data = [
     icon: <DynamicFeedIcon />
   },
   {
-    menu: 'Ví MBN',
+    menu: 'Ví MBN Plus',
     subMenu: [
       {
         name: 'Quản lý giao dịch',
@@ -79,13 +79,18 @@ const data = [
         link: '/transactions/refund'
       },
       { name: 'Chuyển tiền', link: '/trans/transfer' },
-      { name: 'Thanh toán hộ', link: '/payments/staff' },
+      { name: 'Thanh toán hộ', link: '/payments/staff' }
+    ],
+    icon: <AttachMoneyIcon />
+  },
+  {
+    menu: 'Ví điện tử',
+    subMenu: [
       {
         name: 'Giao dịch',
         link: '/paygate-trans'
       }
-    ],
-    icon: <AttachMoneyIcon />
+    ]
   },
   {
     menu: 'Posting UI',

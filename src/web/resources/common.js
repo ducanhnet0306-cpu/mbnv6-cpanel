@@ -8,7 +8,9 @@ export const resources = {
     phoneIsRequired: 'Thiếu thông tin số điện thoại',
     startDateIsInvalid: 'Ngày bắt đầu không hợp lệ',
     endDateIsInvalid: 'Ngày kết thúc không hợp lệ',
-    startDateMustLessThanEndDate: 'Ngày bắt đầu phải nhỏ hơn ngày kết thúc'
+    startDateMustLessThanEndDate: 'Ngày bắt đầu phải nhỏ hơn ngày kết thúc',
+    endDateMustGreaterThanStartDate: 'Ngày kết thúc phải lớn hơn ngày bắt đầu',
+    updateSuccess: 'Cập nhật thành công'
   },
 
   auth: {
