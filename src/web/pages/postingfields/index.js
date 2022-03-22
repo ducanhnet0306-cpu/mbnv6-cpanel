@@ -12,6 +12,10 @@ import { formatDateTime } from 'utils';
 
 const dataTables = [
   {
+    value: '',
+    label: 'Tất cả'
+  },
+  {
     value: 'classifieds',
     label: 'Rao vặt'
   },

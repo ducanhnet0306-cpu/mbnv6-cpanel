@@ -1,14 +1,10 @@
-import CategoryIcon from '@mui/icons-material/Category';
-import CommentIcon from '@mui/icons-material/Comment';
-import DehazeIcon from '@mui/icons-material/Dehaze';
-import DescriptionIcon from '@mui/icons-material/Description';
 import ReceiptIcon from '@mui/icons-material/Receipt';
-import RedeemIcon from '@mui/icons-material/Redeem';
-import ScreenSearchDesktopIcon from '@mui/icons-material/ScreenSearchDesktop';
 import DynamicFeedIcon from '@mui/icons-material/DynamicFeed';
 import ManageAccountsIcon from '@mui/icons-material/ManageAccounts';
 import AttachMoneyIcon from '@mui/icons-material/AttachMoney';
 import PostAddIcon from '@mui/icons-material/PostAdd';
+import AddRoadIcon from '@mui/icons-material/AddRoad';
+import ViewCarouselIcon from '@mui/icons-material/ViewCarousel';
 
 const avatar = [
   {
@@ -64,7 +60,7 @@ const data = [
     icon: <DynamicFeedIcon />
   },
   {
-    menu: 'Ví MBN',
+    menu: 'Ví MBN Plus',
     subMenu: [
       {
         name: 'Quản lý giao dịch',
@@ -83,13 +79,18 @@ const data = [
         link: '/transactions/refund'
       },
       { name: 'Chuyển tiền', link: '/trans/transfer' },
-      { name: 'Thanh toán hộ', link: '/payments/staff' },
+      { name: 'Thanh toán hộ', link: '/payments/staff' }
+    ],
+    icon: <AttachMoneyIcon />
+  },
+  {
+    menu: 'Ví điện tử',
+    subMenu: [
       {
         name: 'Giao dịch',
         link: '/paygate-trans'
       }
-    ],
-    icon: <AttachMoneyIcon />
+    ]
   },
   {
     menu: 'Posting UI',
@@ -112,6 +113,16 @@ const data = [
       }
     ],
     icon: <ReceiptIcon />
+  },
+  {
+    menu: 'Đường',
+    icon: <AddRoadIcon />,
+    subMenu: [{ name: 'Danh sách', link: '/streets' }]
+  },
+  {
+    menu: 'Banner',
+    icon: <ViewCarouselIcon />,
+    subMenu: [{ name: 'Danh sách', link: '/banners' }]
   }
 ];
 

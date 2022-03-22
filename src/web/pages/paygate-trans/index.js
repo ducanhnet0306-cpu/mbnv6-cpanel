@@ -5,7 +5,6 @@ import { paygateAction, paygateTransAction } from 'redux/actions';
 import { useRouter } from 'next/router';
 import { useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useState } from 'react';
 import { Title } from 'components/common';
 import * as yup from 'yup';
 import DataTable from 'components/common/data-table';
@@ -35,7 +34,6 @@ import {
 import { DatePicker } from '@mui/lab';
 import { toast } from 'react-toastify';
 
-const defaultPage = 0;
 const defaultWidth = { width: 200 };
 const defaultSize = 'small';
 const limitDays = 180;
@@ -139,17 +137,20 @@ const renderStatus = cell => {
 };
 const renderActions = ({ cell, dispatch }) => {
   const { id } = cell.row.values;
+
   const checkPaygateTranStatusHandler = e => {
     e.preventDefault();
-    dispatch(paygateTransAction.checkPaygateTranStatus.request(id));
+
+    dispatch(paygateTransAction.checkPaygateTranStatus.request({ id: id }));
   };
+
   return (
     <>
       <Button
         color="warning"
         size="small"
         variant="contained"
-        style={{ marginRight: 2 }}
+        style={{ width: 90, marginRight: 2 }}
         onClick={checkPaygateTranStatusHandler}
       >
         Cập nhật
@@ -158,6 +159,7 @@ const renderActions = ({ cell, dispatch }) => {
         color="warning"
         size="small"
         variant="contained"
+        style={{ width: 90 }}
         onClick={() => {
           router.push(
             {
@@ -174,11 +176,12 @@ const renderActions = ({ cell, dispatch }) => {
     </>
   );
 };
-const curDate = new Date();
-const defaultStartDate = new Date(curDate.setDate(curDate.getDate() - 180));
+
 const PaygateTrans = () => {
   const router = useRouter();
   const dispatch = useDispatch();
+  const curDate = new Date();
+  const defaultStartDate = new Date(curDate.setDate(curDate.getDate() - 180));
 
   // Render
   const columns = [
@@ -244,6 +247,7 @@ const PaygateTrans = () => {
     {
       id: 'actions',
       align: 'center',
+      width: 180,
       Cell: cell => renderActions({ cell, dispatch })
     }
   ];
@@ -273,8 +277,9 @@ const PaygateTrans = () => {
   const { paygateTrans, loading, message, defaultLimit } = useSelector(
     state => state.paygateTran
   );
-  const { paygates } = useSelector(state => state.paygate);
+  const { paygates, refesh } = useSelector(state => state.paygate);
   const { items, total, page, pageCount } = paygateTrans;
+
   useEffect(() => {
     if (location.hash) {
       const params = parse(location.hash, { parseNumbers: true });
@@ -314,18 +319,28 @@ const PaygateTrans = () => {
     fetchPaygateTrans(values, 0, defaultLimit);
   };
 
-  const onCheckPaygateTranStatus = id => {
-    dispatch(paygateTransAction.checkPaygateTranStatus.request({ id: id }));
-  };
   useEffect(() => {
-    if (message !== null && message.type === MSG_TYPES.ERROR) {
+    if (
+      message !== null &&
+      (message.type === MSG_TYPES.ERROR || message.type === MSG_TYPES.SUCCESS)
+    ) {
       let { type, content } = message;
+
       toast(content, {
-        type,
-        onClose: () => dispatch(paygateTransAction.paygateTranscleanMessage())
+        type
       });
+      dispatch(paygateTransAction.paygateTranscleanMessage());
     }
   }, [message]);
+
+  useEffect(() => {
+    if (refesh) {
+      if (location.hash) {
+        const params = parse(location.hash, { parseNumbers: true });
+        fetchPaygateTrans(params, params.offset, params.limit);
+      }
+    }
+  }, [refesh]);
 
   const fetchPaygateTrans = (params, offset, limit) => {
     params.offset = offset;

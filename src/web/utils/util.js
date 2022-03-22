@@ -1,3 +1,5 @@
+import { LAYOUT_WIDTH, REFER_TYPES } from './const';
+
 export const utils = {
   getRandomString: () => {
     var result = '',
@@ -9,5 +11,47 @@ export const utils = {
       result += c == '-' || c == '4' ? c : v.toString(16);
     }
     return result;
+  }
+};
+
+export function dataURItoBlob(dataURI) {
+  let byteString;
+  if (dataURI.split(',')[0].indexOf('base64') >= 0) {
+    byteString = atob(dataURI.split(',')[1]);
+  } else {
+    byteString = unescape(dataURI.split(',')[1]);
+  }
+  let mimeString = dataURI.split(',')[0].split(':')[1].split(';')[0];
+  let ia = new Uint8Array(byteString.length);
+  for (let i = 0; i < byteString.length; i++) {
+    ia[i] = byteString.charCodeAt(i);
+  }
+  return new Blob([ia], { type: mimeString });
+}
+
+export const bodyOverflow = active => {
+  if (active) {
+    document.body.style.setProperty('overflow', 'hidden');
+    if (
+      window.innerWidth > LAYOUT_WIDTH.LG &&
+      document.body.scrollHeight > document.documentElement.clientHeight
+    ) {
+      document.body.style.setProperty('padding-right', '18px');
+    }
+  } else {
+    document.body.removeAttribute('style');
+  }
+};
+
+export const getUploadAWSSuffix = refer_type_id => {
+  switch (refer_type_id) {
+    case REFER_TYPES.CLASSIFIEDS:
+      return 'images';
+    case REFER_TYPES.BANNERS:
+      return 'banners';
+    case REFER_TYPES.NEWS:
+      return 'news';
+    case REFER_TYPES.ARTICLES:
+      return 'articles';
   }
 };

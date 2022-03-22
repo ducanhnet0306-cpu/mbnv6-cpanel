@@ -8,7 +8,9 @@ export const resources = {
     phoneIsRequired: 'Thiếu thông tin số điện thoại',
     startDateIsInvalid: 'Ngày bắt đầu không hợp lệ',
     endDateIsInvalid: 'Ngày kết thúc không hợp lệ',
-    startDateMustLessThanEndDate: 'Ngày bắt đầu phải nhỏ hơn ngày kết thúc'
+    startDateMustLessThanEndDate: 'Ngày bắt đầu phải nhỏ hơn ngày kết thúc',
+    endDateMustGreaterThanStartDate: 'Ngày kết thúc phải lớn hơn ngày bắt đầu',
+    updateSuccess: 'Cập nhật thành công'
   },
 
   auth: {
@@ -122,12 +124,12 @@ export const resources = {
     minDepositAmount: min => `Số tiền nạp tối thiểu là ${min}`,
     /** Nạp chuyển khoản. */
     bankDepositPageTitle: 'Nạp chuyển khoản',
-    /** Thiếu thông tin Ngày ngân hàng. */
-    bankDateIsRequired: 'Thiếu thông tin Ngày ngân hàng',
-    /** Ngày ngân hàng không hợp lệ. */
-    bankDateIsInvalid: 'Ngày ngân hàng không hợp lệ',
-    /** Thiếu thông tin Mã ngân hàng. */
-    bankCodeIsRequired: 'Thiếu thông tin Mã ngân hàng'
+    /** Thiếu thông tin Ngày giao dịch. */
+    bankDateIsRequired: 'Thiếu thông tin Ngày giao dịch',
+    /** Ngày giao dịch không hợp lệ. */
+    bankDateIsInvalid: 'Ngày giao dịch không hợp lệ',
+    /** Thiếu thông tin Mã giao dịch. */
+    bankCodeIsRequired: 'Thiếu thông tin Mã giao dịch'
   },
 
   wallet: {
@@ -184,5 +186,61 @@ export const resources = {
     agentNameIsRequired: 'Thiếu thông tin tên đại lý',
     agentAddressIsRequired: 'Thiếu thông tin địa chỉ',
     bankNameIsRequired: 'Thiếu thông tin tên ngân hàng'
+  },
+
+  street: {
+    /** Đường. */
+    pageTitle: 'Đường',
+    /** Danh sách tên đường. */
+    listPageTitle: 'Danh sách tên đường',
+    /** Thêm mới tên đường. */
+    addPageTitle: 'Thêm mới tên đường',
+    /** Cập nhật tên đường. */
+    updatePageTitle: 'Cập nhật tên đường',
+    /** Thiếu thông tin Mã. */
+    codeIsRequired: 'Thiếu thông tin Mã',
+    /** Thiếu thông tin Url. */
+    codeUrlIsRequired: 'Thiếu thông tin Url',
+    /** Thiếu thông tin Tên. */
+    nameIsRequired: 'Thiếu thông tin Tên'
+  },
+
+  banner: {
+    /** Banner. */
+    pageTitle: 'Banner',
+    /** Danh sách Banner. */
+    listPageTitle: 'Quản lý Banner',
+    /** Thêm mới Banner. */
+    addPageTitle: 'Thêm mới Banner',
+    /** Cập nhật Banner. */
+    updatePageTitle: 'Cập nhật Banner',
+    /** Thiếu thông tin Ngày bắt đầu. */
+    startDateIsRequired: 'Thiếu thông tin Ngày bắt đầu',
+    /** Ngày bắt đầu không hợp lệ. */
+    startDateIsInvalid: 'Ngày bắt đầu không hợp lệ',
+    /** Thiếu thông tin Ngày kết thúc. */
+    endDateIsRequired: 'Thiếu thông tin Ngày bắt đầu',
+    /** Ngày kết thúc không hợp lệ. */
+    endDateIsInvalid: 'Ngày kết thúc không hợp lệ',
+    /** Ngày bắt đầu không được lớn hơn Ngày kết thúc. */
+    startDateMustLessThanEndDate:
+      'Ngày bắt đầu không được lớn hơn Ngày kết thúc',
+    /** Ngày kết thúc không được nhỏ hơn Ngày bắt đầu. */
+    endDateMustGreaterThanStartDate:
+      'Ngày kết thúc không được nhỏ hơn Ngày bắt đầu',
+    /** Thiếu thông tin Trang. */
+    pageIsRequired: 'Thiếu thông tin Trang',
+    /** Ngày bắt đầu không hợp lệ. */
+    publisAtIsInvalid: 'Ngày bắt đầu không hợp lệ',
+    /** Ngày hết hạn không hợp lệ. */
+    expiredAtIsInvalid: 'Ngày hết hạn không hợp lệ',
+    /** Thiếu thông tin Vị trí. */
+    codeIsRequired: 'Thiếu thông tin Vị trí',
+    /** Thiếu thông tin Url. */
+    urlIsRequired: 'Thiếu thông tin Url',
+    /** Thiếu thông tin Rộng. */
+    widthMustGreaterThanZero: 'Rộng phải lớn hơn 0',
+    /** Thiếu thông tin Cao. */
+    heightMustGreaterThanZero: 'Cao phải lớn hơn 0'
   }
 };
