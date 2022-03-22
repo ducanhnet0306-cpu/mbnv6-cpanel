@@ -454,7 +454,7 @@ const GetTransactions = () => {
                     id={name}
                     label="Mã"
                     value={value}
-                    inputProps={{ maxLength: 10 }}
+                    inputProps={{ maxLength: 15 }}
                     onBlur={onBlur}
                     onChange={onChange}
                     error={!!errors.code}
