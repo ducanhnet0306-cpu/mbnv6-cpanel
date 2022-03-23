@@ -23,7 +23,7 @@ const TableFilter_Item = [
   { value: 'classifieds', label: 'Chung' },
   { value: 'properties', label: 'Bất động sản' },
   { value: 'jobs', label: 'Việc làm' },
-  { value: 'vehicle', label: 'Ô tô, xe máy' }
+  { value: 'vehicles', label: 'Ô tô, xe máy' }
 ];
 const StatusFilter_Item = [
   { value: 'true', label: 'Sử dụng' },
