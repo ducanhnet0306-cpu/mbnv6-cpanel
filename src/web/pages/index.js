@@ -11,7 +11,9 @@ const Index = () => {
   return (
     <MainContent>
       <Container>
-        <div>Chào mừng {getUsernameById(id)} đến với Cpanel của Muaban.net</div>
+        <div>
+          Chào mừng {getUsernameById(id)} đến với Cpanel của Muaban.net.
+        </div>
       </Container>
     </MainContent>
   );
