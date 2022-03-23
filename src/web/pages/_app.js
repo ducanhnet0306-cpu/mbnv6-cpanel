@@ -7,11 +7,12 @@ import { toast } from 'react-toastify';
 import { useDispatch, useSelector } from 'react-redux';
 import AdapterDateFns from '@mui/lab/AdapterDateFns';
 import Login from 'pages/login';
-import 'react-toastify/dist/ReactToastify.css';
+// import 'react-toastify/dist/ReactToastify.css';
 import 'styles/_common.scss';
 import { api, userServices } from 'services';
 import { userAction } from 'redux/actions';
 import { Backdrop, CircularProgress } from '@mui/material';
+import ToastifyStyle from 'styles/toastify';
 
 toast.configure({});
 
@@ -54,13 +55,17 @@ function App({ Component, pageProps }) {
   }
 
   return (
-    <LayoutProvider>
-      <Layout>
-        <LocalizationProvider dateAdapter={AdapterDateFns}>
-          <Component {...pageProps} />
-        </LocalizationProvider>
-      </Layout>
-    </LayoutProvider>
+    <>
+      <ToastifyStyle />
+
+      <LayoutProvider>
+        <Layout>
+          <LocalizationProvider dateAdapter={AdapterDateFns}>
+            <Component {...pageProps} />
+          </LocalizationProvider>
+        </Layout>
+      </LayoutProvider>
+    </>
   );
 }
 
