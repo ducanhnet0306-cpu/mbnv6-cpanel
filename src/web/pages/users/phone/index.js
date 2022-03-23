@@ -79,8 +79,14 @@ const Phone = () => {
   const [openAddPhone, setOpenAddPhone] = useState(false);
   const [phoneToDelete, setPhoneToDelete] = useState(null);
 
-  const { getUserPhones, setDefaultPhone, deleteUserPhone, addUserPhone } =
-    useSelector(state => state.user);
+  const {
+    getUserPhones,
+    setDefaultPhone,
+    deleteUserPhone,
+    addUserPhone,
+    id: currentUserId,
+    self
+  } = useSelector(state => state.user);
 
   const fetchUserPhones = id => {
     dispatch(userAction.getUserPhones.request({ id }));
@@ -116,10 +122,12 @@ const Phone = () => {
   // Fetch phones.
   useEffect(() => {
     const { id } = parse(location.hash, { parseNumbers: true });
-    userId = id;
     if (id) {
-      fetchUserPhones(id);
+      userId = id;
+    } else {
+      userId = currentUserId;
     }
+    fetchUserPhones(userId);
   }, []);
 
   // Show thông báo lấy sđt.
