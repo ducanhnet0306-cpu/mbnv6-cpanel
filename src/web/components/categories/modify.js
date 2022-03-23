@@ -59,35 +59,46 @@ const ModifyCategory = () => {
   // Check the action is adding or editing.
   let isAdding = true;
 
-  if (id !== undefined) isAdding = false;
+  if (id !== undefined || addCategory.id !== undefined) isAdding = false;
 
   // Effects.
-  // If the action is editing, fill in input fields with the current values of the record that you want to edit.
-  if (!isAdding) {
-    useEffect(() => {
-      router.push(
-        {
-          pathname: '/categories/edit',
-          hash: stringify({ id })
-        },
-        undefined,
-        { shallow: true }
-      );
+  useEffect(() => {
+    // Access edit page from category list page.
+    if (!isAdding) {
+      if (result?.id !== id && addCategory.id === undefined)
+        getCategory({ id });
 
-      result?.id !== id ? getCategory({ id }) : reset({ ...result });
-    }, [result]);
-  }
+      reset({ ...result });
+    }
+  }, [result]);
 
   useEffect(() => {
-    if (addCategory.message.type) toast(addCategory.message.content);
+    if (addCategory.message.type && id === undefined)
+      toast(addCategory.message.content);
   }, [addCategory.message.type]);
 
   useEffect(() => {
     if (editCategory.message.type) toast(editCategory.message.content);
   }, [editCategory.message.type]);
 
+  useEffect(() => {
+    // Redirect to the edit page after successfully adding a new category.
+    if (addCategory.id !== undefined && id === undefined) {
+      getCategory({ id: addCategory.id });
+    }
+  }, [addCategory.id]);
+
   // Functions.
   const getCategory = ({ id }) => {
+    router.push(
+      {
+        pathname: '/categories/edit',
+        hash: stringify({ id })
+      },
+      undefined,
+      { shallow: true }
+    );
+
     dispatch(categoryAction.getCategory.request({ id }));
   };
 
@@ -103,15 +114,6 @@ const ModifyCategory = () => {
     } else {
       dispatch(categoryAction.editCategory.request({ id: result.id, ...data }));
     }
-
-    reset(
-      { ...null },
-      {
-        keepDirty: false,
-        keepDefaultValues: true,
-        keepValues: false
-      }
-    );
   };
 
   // Render.

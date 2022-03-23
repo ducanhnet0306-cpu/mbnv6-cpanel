@@ -93,7 +93,7 @@ const actions = cell => {
             router.push(
               {
                 pathname: '/categories/edit',
-                hash: stringify({ id, parent_id })
+                hash: stringify({ id })
               },
               null,
               { shallow: true }

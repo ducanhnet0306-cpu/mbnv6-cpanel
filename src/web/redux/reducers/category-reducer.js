@@ -5,7 +5,8 @@ const apiState = { loading: false, message: { ...DEFAULT_MSG } };
 
 export const initialState = {
   addCategory: {
-    ...apiState
+    ...apiState,
+    id: undefined
   },
 
   editCategory: {
@@ -140,7 +141,8 @@ function categoryReducer(state = initialState, action) {
       return {
         ...state,
         addCategory: {
-          ...apiState
+          ...apiState,
+          id: undefined
         },
         editCategory: {
           ...apiState
@@ -230,7 +232,8 @@ function categoryReducer(state = initialState, action) {
           message: {
             type: MSG_TYPES.SUCCESS,
             content: response.message
-          }
+          },
+          id: response.id
         }
       };
     }
