@@ -6,6 +6,7 @@ import PostAddIcon from '@mui/icons-material/PostAdd';
 import AddRoadIcon from '@mui/icons-material/AddRoad';
 import ViewCarouselIcon from '@mui/icons-material/ViewCarousel';
 import AccountBalanceWalletIcon from '@mui/icons-material/AccountBalanceWallet';
+import RedeemIcon from '@mui/icons-material/Redeem';
 
 const avatar = [
   {
@@ -115,6 +116,25 @@ const data = [
       }
     ],
     icon: <ReceiptIcon />
+  },
+  {
+    menu: 'SEO',
+    subMenu: [
+      {
+        name: 'Common',
+        link: '/common'
+      },
+      {
+        name: 'SEO',
+        link: '/seos/templates'
+      },
+      { name: 'Edit SeoTemplate', link: '/seos/templates/edit#id=1933' },
+      {
+        name: 'Add SeoTemplate',
+        link: '/seos/templates/add#city_id=30&district_id=363&refer_id=10876&refer_type_id=8'
+      }
+    ],
+    icon: <RedeemIcon />
   },
   {
     menu: 'Đường',

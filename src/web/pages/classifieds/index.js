@@ -142,7 +142,7 @@ const Classifieds = () => {
 
   const router = useRouter();
 
-  const { results } = useSelector(state => state.city);
+  const { cities } = useSelector(state => state.city);
 
   useEffect(() => {
     getCities();
@@ -303,7 +303,7 @@ const Classifieds = () => {
                       size={defaultSize}
                       MenuProps={MenuProps}
                     >
-                      {results.map(item => (
+                      {cities.map(item => (
                         <MenuItem key={item.id} value={item.name}>
                           {item.name}
                         </MenuItem>

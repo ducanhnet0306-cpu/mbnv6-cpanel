@@ -1,0 +1,216 @@
+import { addIndex, DEFAULT_MSG, MSG_TYPES } from 'utils';
+const { seoTemplateAction, singleSeoActions } = require('redux/actions');
+
+const apiState = { loading: false, message: { ...DEFAULT_MSG }, result: null };
+
+const initialState = {
+  uploadImage: null,
+  seoTemplates: [],
+  loading: false,
+  open: false,
+  message: {
+    type: null,
+    content: null
+  },
+  addSeoTemplate: { ...apiState },
+  getSeoTemplate: { ...apiState },
+  putSeoTemplate: { ...apiState }
+};
+
+function seoTemplateReducer(state = initialState, action) {
+  let res = action.response || {};
+  let p = action.p || {};
+
+  let { response, error } = action;
+
+  switch (action.type) {
+    case seoTemplateAction.resetState.type: {
+      return initialState;
+    }
+
+    case seoTemplateAction.fakeSeoTemplates.type: {
+      return {
+        ...state,
+        seoTemplates: { id: 0 }
+      };
+    }
+
+    case seoTemplateAction.getSeoTemplates.REQUEST: {
+      return {
+        ...state,
+        loading: true,
+        seoTemplates: [],
+        message: null
+      };
+    }
+    case seoTemplateAction.getSeoTemplates.SUCCESS: {
+      addIndex(res, 0);
+
+      return {
+        ...state,
+        seoTemplates: res.items,
+        loading: false,
+        onDelete: false
+      };
+    }
+    case seoTemplateAction.getSeoTemplates.FAILURE: {
+      return {
+        ...initialState,
+        open: true,
+        message: {
+          type: 'error',
+          content: action.error.message
+        }
+      };
+    }
+
+    //delete
+    case seoTemplateAction.deleteSeoTemplate.REQUEST: {
+      return {
+        ...state,
+        loading: true,
+        message: null
+      };
+    }
+
+    case seoTemplateAction.deleteSeoTemplate.SUCCESS: {
+      return {
+        ...state,
+        loading: false,
+        open: true,
+        message: {
+          type: 'success',
+          content: response.message
+        },
+        onDelete: true
+      };
+    }
+
+    case seoTemplateAction.deleteSeoTemplate.FAILURE: {
+      return {
+        ...state,
+        loading: false,
+        open: true,
+        message: {
+          type: 'error',
+          content: action.error.message
+        }
+      };
+    }
+
+    // begin upload image
+    case seoTemplateAction.uploadImage.REQUEST: {
+      return {
+        ...state,
+        loading: true,
+        message: null
+      };
+    }
+
+    case seoTemplateAction.uploadImage.SUCCESS: {
+      return {
+        ...state,
+        uploadImage: res,
+        loading: false
+      };
+    }
+
+    case seoTemplateAction.uploadImage.FAILURE: {
+      return {
+        ...initialState,
+        open: true,
+        message: {
+          type: 'error',
+          content: action.error.message
+        }
+      };
+    }
+    // end upload image
+
+    // CLEAN MESSAGE
+    case singleSeoActions.CLEAN_MESSAGE: {
+      return { ...state, open: false, message: { type: null, content: null } };
+    }
+
+    // addSeoTemplate
+    case seoTemplateAction.addSeoTemplate.REQUEST: {
+      return {
+        ...state,
+        addSeoTemplate: { ...apiState, loading: true }
+      };
+    }
+
+    case seoTemplateAction.addSeoTemplate.SUCCESS: {
+      return {
+        ...state,
+        addSeoTemplate: { ...apiState, result: response }
+      };
+    }
+
+    case seoTemplateAction.addSeoTemplate.FAILURE: {
+      return {
+        ...state,
+        addSeoTemplate: {
+          ...apiState,
+          message: { type: MSG_TYPES.ERROR, message: error.message }
+        }
+      };
+    }
+
+    // getSeoTemplate
+    case seoTemplateAction.getSeoTemplate.REQUEST: {
+      return {
+        ...state,
+        getSeoTemplate: { ...apiState, loading: true }
+      };
+    }
+
+    case seoTemplateAction.getSeoTemplate.SUCCESS: {
+      return {
+        ...state,
+        getSeoTemplate: { ...apiState, result: response },
+        seoTemplates: response
+      };
+    }
+
+    case seoTemplateAction.getSeoTemplate.FAILURE: {
+      return {
+        ...state,
+        getSeoTemplate: {
+          ...apiState,
+          message: { type: MSG_TYPES.ERROR, message: error.message }
+        }
+      };
+    }
+
+    // putSeoTemplate
+    case seoTemplateAction.putSeoTemplate.REQUEST: {
+      return {
+        ...state,
+        putSeoTemplate: { ...apiState, loading: true }
+      };
+    }
+
+    case seoTemplateAction.putSeoTemplate.SUCCESS: {
+      return {
+        ...state,
+        putSeoTemplate: { ...apiState, result: response }
+      };
+    }
+
+    case seoTemplateAction.putSeoTemplate.FAILURE: {
+      return {
+        ...state,
+        putSeoTemplate: {
+          ...apiState,
+          message: { type: MSG_TYPES.ERROR, message: error.message }
+        }
+      };
+    }
+
+    default:
+      return state;
+  }
+}
+
+export default seoTemplateReducer;

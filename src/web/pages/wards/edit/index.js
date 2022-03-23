@@ -50,7 +50,7 @@ const EditWard = () => {
 
   const dispatch = useDispatch();
 
-  const { result, message, open } = useSelector(state => state.ward);
+  const { wardById, message, open } = useSelector(state => state.ward);
 
   const {
     control,
@@ -74,8 +74,8 @@ const EditWard = () => {
   useEffect(() => {
     const { id } = parse(location.hash, { parseNumbers: true });
 
-    result.id !== id ? getWard({ id }) : reset({ ...result });
-  }, [result]);
+    wardById.id !== id ? getWard({ id }) : reset({ ...wardById });
+  }, [wardById]);
 
   // Functions.
   const getWard = ({ id }) => {

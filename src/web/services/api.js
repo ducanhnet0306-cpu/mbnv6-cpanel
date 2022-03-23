@@ -146,14 +146,6 @@ class http {
     );
   };
 
-  patch = async (pathAndQuery, body) => {
-    const request = await this.createRequestWithInterceptor('PATCH', body);
-    return await this.fetchWithInterceptor(
-      this.baseUrl + pathAndQuery,
-      request
-    );
-  };
-
   upload = async (pathAndQuery, body) => {
     const request = await this.createRequestWithInterceptorUpload('POST', body);
     return await this.fetchWithInterceptor(

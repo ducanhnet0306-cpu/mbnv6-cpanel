@@ -23,8 +23,11 @@ import {
   paygateTransAction,
   paygateAction,
   agentAction,
-  paymentsStaffAction,
+  seoTemplateAction,
   streetAction,
+  projectAction,
+  mediaAction,
+  paymentsStaffAction,
   bannerAction
 } from './actions';
 
@@ -53,8 +56,11 @@ function* rootSaga() {
     call(paygateTransAction.saga.watchAll),
     call(paygateAction.saga.watchAll),
     call(agentAction.saga.watchAll),
-    call(paymentsStaffAction.saga.watchAll),
+    call(seoTemplateAction.saga.watchAll),
     call(streetAction.saga.watchAll),
+    call(projectAction.saga.watchAll),
+    call(mediaAction.saga.watchAll),
+    call(paymentsStaffAction.saga.watchAll),
     call(bannerAction.saga.watchAll)
   ]);
 }

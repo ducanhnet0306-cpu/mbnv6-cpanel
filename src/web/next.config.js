@@ -1,4 +1,5 @@
 const path = require('path');
+const CopyPlugin = require('copy-webpack-plugin');
 // const OptimizeCSSAssetsPlugin = require("optimize-css-assets-webpack-plugin");
 
 console.log(path.join(__dirname, 'styles/_common.scss'));
@@ -23,6 +24,18 @@ const nextConfig = {
 
     // by default nextjs builder will load in order .evn.local/.evn.production, .evn
     config.plugins.push(new webpack.EnvironmentPlugin({ ...process.env }));
+
+    // TinyMCE.
+    config.plugins.push(
+      new CopyPlugin({
+        patterns: [
+          {
+            from: path.join(__dirname, 'node_modules/tinymce'),
+            to: path.join(__dirname, 'public/tinymce')
+          }
+        ]
+      })
+    );
 
     //console.log(config.module.rules[3]);
     if (!dev)
