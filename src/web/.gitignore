@@ -33,7 +33,4 @@ yarn-error.log*
 # vercel
 .vercel
 
-#TinyMCE
-public/tinymce/*
-
 package-lock.json
