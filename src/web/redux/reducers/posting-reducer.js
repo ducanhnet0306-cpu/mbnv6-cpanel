@@ -19,7 +19,7 @@ function postingReducer(state = initialState, action) {
         ...state,
         postingGroups: {
           ...state.postingGroups,
-          response: res
+          response: [{ id: 0, name: 'Tất cả' }, ...res]
         },
         loading: false,
         message: null

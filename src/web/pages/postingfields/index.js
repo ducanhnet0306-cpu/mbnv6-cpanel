@@ -288,7 +288,7 @@ const Postingfield = () => {
             <TextField
               id="group_id"
               select
-              label="Bảng dữ liệu"
+              label="Nhóm"
               variant="outlined"
               value={input?.group_id ? input.group_id : ''}
               onChange={handleChange('group_id')}

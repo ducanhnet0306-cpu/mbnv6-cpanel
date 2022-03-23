@@ -15,7 +15,7 @@ const GetDistricts = () => {
 
   const dispatch = useDispatch();
 
-  const { results, loading, open, message, onDelete } = useSelector(
+  const { districts, loading, open, message, onDelete } = useSelector(
     state => state.city
   );
 
@@ -187,7 +187,7 @@ const GetDistricts = () => {
         loading={loading}
         columns={columns}
         onChange={() => 0}
-        items={results}
+        items={districts}
       />
 
       {message && (

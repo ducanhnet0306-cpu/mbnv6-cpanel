@@ -22,6 +22,9 @@ import postingReducer from './posting-reducer';
 import paygateTransReducer from './paygate-trans-reducer';
 import paygateReducer from './paygate-reducer';
 import agentReducer from './agent-reducer';
+import seoTemplateReducer from './seo-template-reducer';
+import projectReducer from './project-reducer';
+import mediaReducer from './media-reducer';
 import paymentsStaffReducer from './payments-staff-reducer';
 import bannerReducer from './banner-reducers';
 
@@ -48,8 +51,11 @@ const rootReducer = combineReducers({
   paygateTran: paygateTransReducer,
   paygate: paygateReducer,
   agent: agentReducer,
-  paymentsStaff: paymentsStaffReducer,
+  seoTemplate: seoTemplateReducer,
   street: streetReducer,
+  project: projectReducer,
+  media: mediaReducer,
+  paymentsStaff: paymentsStaffReducer,
   banner: bannerReducer
 });
 

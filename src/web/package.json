@@ -22,6 +22,7 @@
     "@mui/material": "^5.0.6",
     "@mui/styles": "^5.0.2",
     "@mui/x-data-grid": "next",
+    "@tinymce/tinymce-react": "^3.13.1",
     "blueimp-load-image": "^5.16.0",
     "cookie-parser": "^1.4.5",
     "cross-env": "^7.0.3",
@@ -58,8 +59,9 @@
     "sass": "^1.43.2",
     "styled-components": "^5.3.3",
     "styled-jsx": "^4.0.1",
+    "yup": "^0.32.11",
     "uuid": "3.4.0",
-    "yup": "^0.32.11"
+    "tinymce": "^5.10.3"
   },
   "devDependencies": {
     "babel-plugin-styled-components": "^1.13.2",

@@ -8,6 +8,7 @@ const initialState = {
     pageCount: 0,
     streets: []
   },
+  streetsByDistrictId: [],
   deleteStreet: { ...DEFAULT_MSG },
   getStreet: { street: undefined, message: { ...DEFAULT_MSG } },
   /** Item chung cho Add/Modify. */
@@ -157,6 +158,34 @@ export default function streetReducer(state = initialState, action) {
           message: { type: MSG_TYPES.ERROR, content: action.error?.message }
         }
       };
+
+    case streetAction.getStreetsByDistrictId.REQUEST: {
+      return {
+        ...state,
+        loading: true,
+        message: null
+      };
+    }
+
+    case streetAction.getStreetsByDistrictId.SUCCESS: {
+      return {
+        ...state,
+        streetsByDistrictId: resp,
+        loading: false,
+        onDelete: false
+      };
+    }
+
+    case streetAction.getStreetsByDistrictId.FAILURE: {
+      return {
+        ...initialState,
+        open: true,
+        message: {
+          type: 'error',
+          content: error.message
+        }
+      };
+    }
 
     default:
       return state;

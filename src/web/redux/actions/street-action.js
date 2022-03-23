@@ -10,6 +10,9 @@ export const streetAction = {
   getStreet: { ...createRequestTypes('STREET_GET_STREET') },
   updateStreet: { ...createRequestTypes('STREET_UPDATE') },
   deleteStreet: { ...createRequestTypes('STREET_DELETE_STREET') },
+  getStreetsByDistrictId: {
+    ...createRequestTypes('STREET_GET_STREET_BY_DistrictId_STREET')
+  },
   CLEAR_ALL_MODIFY_STREET: 'STREET_CLEAR_ALL_MODIFY_STREET',
   clearAllModifyStreet: () => action(streetAction.CLEAR_ALL_MODIFY_STREET),
 
@@ -21,7 +24,8 @@ export const streetAction = {
         saga.watchGetStreet,
         saga.watchAddStreet,
         saga.watchUpdateStreet,
-        saga.watchDeleteStreet
+        saga.watchDeleteStreet,
+        saga.watchGetStreetsByDistrictId
       ];
 
       yield utilAction.watchAll(items);
@@ -45,6 +49,12 @@ export const streetAction = {
 
     *watchDeleteStreet() {
       yield takeEvery(streetAction.deleteStreet.REQUEST, deleteStreet);
+    },
+    *watchGetStreetsByDistrictId() {
+      yield takeEvery(
+        streetAction.getStreetsByDistrictId.REQUEST,
+        getStreetsByDistrictId
+      );
     }
   }
 };
@@ -72,4 +82,9 @@ const deleteStreet = utilAction.bind(
 const getStreet = utilAction.bind(
   streetAction.getStreet,
   streetServices.getStreet
+);
+
+const getStreetsByDistrictId = utilAction.bind(
+  streetAction.getStreetsByDistrictId,
+  streetServices.getStreetsByDistrictId
 );

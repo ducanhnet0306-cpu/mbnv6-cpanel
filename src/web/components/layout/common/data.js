@@ -5,6 +5,8 @@ import AttachMoneyIcon from '@mui/icons-material/AttachMoney';
 import PostAddIcon from '@mui/icons-material/PostAdd';
 import AddRoadIcon from '@mui/icons-material/AddRoad';
 import ViewCarouselIcon from '@mui/icons-material/ViewCarousel';
+import AccountBalanceWalletIcon from '@mui/icons-material/AccountBalanceWallet';
+import RedeemIcon from '@mui/icons-material/Redeem';
 
 const avatar = [
   {
@@ -34,7 +36,11 @@ const data = [
         name: 'Quản lý tài khoản - Mật khẩu',
         link: '/users/reset-password'
       },
-      { name: 'Quản lý tài khoản đại lý', link: '/agents' }
+      { name: 'Quản lý tài khoản đại lý', link: '/agents' },
+      {
+        name: 'Quản lý tài khoản - Số điện thoại',
+        link: '/users/phone/'
+      }
     ]
   },
   {
@@ -90,7 +96,8 @@ const data = [
         name: 'Giao dịch',
         link: '/paygate-trans'
       }
-    ]
+    ],
+    icon: <AccountBalanceWalletIcon />
   },
   {
     menu: 'Posting UI',
@@ -113,6 +120,20 @@ const data = [
       }
     ],
     icon: <ReceiptIcon />
+  },
+  {
+    menu: 'SEO',
+    subMenu: [
+      {
+        name: 'Common',
+        link: '/common'
+      },
+      {
+        name: 'SEO',
+        link: '/seos/templates'
+      }
+    ],
+    icon: <RedeemIcon />
   },
   {
     menu: 'Đường',
