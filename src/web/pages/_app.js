@@ -51,7 +51,12 @@ function App({ Component, pageProps }) {
   }
 
   if (!is_login) {
-    return <Login />;
+    return (
+      <>
+        <ToastifyStyle />
+        <Login />
+      </>
+    );
   }
 
   return (
