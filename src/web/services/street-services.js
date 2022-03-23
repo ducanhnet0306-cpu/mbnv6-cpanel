@@ -10,5 +10,7 @@ export const streetServices = {
   addStreet: p => usePrivateApi().post('streets', p),
   getStreet: p => usePublicApi().get(`streets/${p.id}`),
   updateStreet: p => usePrivateApi().put(`streets/${p.id}`, p),
-  deleteStreet: p => usePrivateApi().delete(`streets/${p.id}`)
+  deleteStreet: p => usePrivateApi().delete(`streets/${p.id}`),
+  getStreetsByDistrictId: p =>
+    usePublicApi().get(`streets/${p.districtId}/by-parent`)
 };

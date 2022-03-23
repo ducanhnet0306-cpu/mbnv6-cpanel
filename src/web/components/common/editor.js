@@ -75,18 +75,13 @@ const EditorWrapper = props => {
   };
 
   const handleDialogOpen = () => {
+    getMediasByReferId({ referId: seoTemplates.id });
     setOpenDialog(true);
   };
 
   const getMediasByReferId = ({ referId }) => {
     dispatch(mediaAction.getMediasByReferId.request({ referId }));
   };
-
-  useEffect(() => {
-    if (seoTemplates.id) {
-      // getMediasByReferId({ referId: seoTemplates.id });
-    }
-  }, [medias]);
 
   // step 2
   useEffect(() => {
@@ -106,19 +101,12 @@ const EditorWrapper = props => {
     }
   }, [uploadImage]);
 
-  // step 3
-  useEffect(() => {
-    if (medias) {
-      // step 2 làm ở đây
-    }
-  }, [medias]);
-
   const formatImage = path => {
-    return process.env.CDN_URL.concat('articles/thumb-list').concat(path);
+    return process.env.CDN_URL.concat('articles/thumb-list/').concat(path);
   };
 
   const setImageStyle = path => {
-    const imageUrl = process.env.CDN_URL.concat('articles/thumb-list').concat(
+    const imageUrl = process.env.CDN_URL.concat('articles/thumb-list/').concat(
       path
     );
     if (images.find(x => x === imageUrl)) {
@@ -151,33 +139,42 @@ const EditorWrapper = props => {
 
   return (
     <Fragment>
-      <Stack
-        direction="row"
-        alignItems="flex-start"
-        justifyContent="flex-start"
-        spacing={2}
-      >
-        <label htmlFor="seo_image_content">
-          <Input
-            accept="image/*"
-            id="seo_image_content"
-            multiple
-            type="file"
-            onChange={event => {
-              const files = event.target.files;
-              Array.prototype.forEach.call(files, async file => {
-                dispatch(seoTemplateAction.uploadImage.request({ file: file }));
-              });
-            }}
-          />
-          <Button variant="contained" component="span">
-            Thêm hình
+      {seoTemplates.id > 0 && (
+        <Stack
+          direction="row"
+          alignItems="flex-start"
+          justifyContent="flex-start"
+          spacing={2}
+        >
+          <label htmlFor="seo_image_content">
+            <Input
+              accept="image/*"
+              id="seo_image_content"
+              multiple
+              type="file"
+              onChange={event => {
+                const files = event.target.files;
+                Array.prototype.forEach.call(files, async file => {
+                  dispatch(
+                    seoTemplateAction.uploadImage.request({ file: file })
+                  );
+                });
+              }}
+            />
+
+            <Button variant="contained" component="span">
+              Thêm hình
+            </Button>
+          </label>
+          <Button
+            variant="contained"
+            component="span"
+            onClick={handleDialogOpen}
+          >
+            Xem hình
           </Button>
-        </label>
-        <Button variant="contained" component="span" onClick={handleDialogOpen}>
-          Xem hình
-        </Button>
-      </Stack>
+        </Stack>
+      )}
 
       <Stack direction="column">
         <Editor
@@ -210,37 +207,19 @@ const EditorWrapper = props => {
             toolbar:
               'undo redo | formatselect |bold italic backcolor | alignleft aligncenter ' +
               'alignright alignjustify | bullist numlist outdent indent | ' +
-              'removeformat | link image | code | muabanImgLibrary ',
+              'removeformat | code | muabanImgLibrary ',
             image_title: true,
             automatic_uploads: true,
             file_picker_types: 'image',
             setup: editor => {
-              editor.ui.registry.addButton('muabanImgLibrary', {
-                text: 'Thư viện hình ảnh',
-                tooltip: 'Thư viện hình ảnh',
-                onAction: handleDialogOpen
-              });
-            },
-            file_picker_callback: function (cb, value, meta) {
-              var input = document.createElement('input');
-              input.setAttribute('type', 'file');
-              input.setAttribute('accept', 'image/*');
-              input.onchange = function () {
-                var file = this.files[0];
-
-                var reader = new FileReader();
-                reader.onload = function () {
-                  var id = 'blobid' + new Date().getTime();
-                  var blobCache = tinymce.activeEditor.editorUpload.blobCache;
-                  var base64 = reader.result.split(',')[1];
-                  var blobInfo = blobCache.create(id, file, base64);
-                  blobCache.add(blobInfo);
-                  cb(blobInfo.blobUri(), { title: file.name });
-                };
-                reader.readAsDataURL(file);
-              };
-
-              input.click();
+              {
+                seoTemplates.id > 0 &&
+                  editor.ui.registry.addButton('muabanImgLibrary', {
+                    text: 'Thư viện hình ảnh',
+                    tooltip: 'Thư viện hình ảnh',
+                    onAction: handleDialogOpen
+                  });
+              }
             }
           }}
         />

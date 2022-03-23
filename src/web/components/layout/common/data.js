@@ -131,11 +131,6 @@ const data = [
       {
         name: 'SEO',
         link: '/seos/templates'
-      },
-      { name: 'Edit SeoTemplate', link: '/seos/templates/edit#id=1933' },
-      {
-        name: 'Add SeoTemplate',
-        link: '/seos/templates/add#city_id=30&district_id=363&refer_id=10876&refer_type_id=8'
       }
     ],
     icon: <RedeemIcon />
