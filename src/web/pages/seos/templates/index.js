@@ -227,7 +227,7 @@ const Seo = () => {
   );
   const { districts, cities } = useSelector(state => state.city);
   const { results } = useSelector(state => state.ward);
-  const { streets } = useSelector(state => state.street);
+  const { streetsByDistrictId } = useSelector(state => state.street);
   const { projects } = useSelector(state => state.project);
 
   const getSeoTemplates = data => {
@@ -247,7 +247,7 @@ const Seo = () => {
       setFilter([]);
     }
     if (referType == ReferTypes.street) {
-      setFilter(streets);
+      setFilter(streetsByDistrictId);
     }
     if (referType == ReferTypes.ward) {
       setFilter(results);
