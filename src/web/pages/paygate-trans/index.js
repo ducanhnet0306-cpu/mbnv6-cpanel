@@ -344,8 +344,8 @@ const PaygateTrans = () => {
   useEffect(() => {
     if (refesh) {
       if (location.hash) {
-        const params = parse(location.hash, { parseNumbers: true });
-        fetchPaygateTrans(params, params.offset, params.limit);
+        const values = getValues();
+        fetchPaygateTrans(values, values.offset, values.limit);
       }
     }
   }, [refesh]);
