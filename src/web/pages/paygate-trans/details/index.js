@@ -438,7 +438,7 @@ const PaygateTranDetails = () => {
                 document.getElementById('update_paygate_tran').click();
               }}
             >
-              Cập nhật
+              Xác nhận thanh toán
             </Button>
           )}
         </Stack>
