@@ -55,7 +55,7 @@ const codeTypes = [
     label: 'Mã hóa đơn'
   },
   {
-    value: 'tran_code',
+    value: 'code',
     label: 'Mã giao dịch'
   },
   {
@@ -294,7 +294,7 @@ const GetTransactions = () => {
   };
 
   const handleSelect = value => e => {
-    setInput({ ...input, [value]: e.target.dataset.value });
+    setInput({ ...input, [value]: e.target.dataset.value || '-' });
   };
 
   const handleGet = (e, page = 1) => {
