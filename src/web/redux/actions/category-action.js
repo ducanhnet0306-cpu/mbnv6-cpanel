@@ -24,7 +24,7 @@ export const categoryAction = {
   cleanMessage: () => action(categoryAction.CLEAN_MESSAGE, {}),
   CLEAN_DATA: 'CATEGORY_CLEAN_DATA',
   cleanData: () => action(categoryAction.CLEAN_DATA, {}),
-  getCategoryConfig: { ...createRequestTypes('CATEGORY_GET_CATEGORIES') },
+  getCategoryConfig: { ...createRequestTypes('CATEGORY_GET_CATEGORY_CONFIG') },
 
   saga: {
     *watchAll() {

@@ -143,8 +143,8 @@ export default function filterCategoryReducer(state = initialState, action) {
     case filterCategoryAction.CLEAR_GET_FILTER_CATEGORIES_MESSAGE:
       return {
         ...state,
-        getFilterConfigs: {
-          ...state.getFilterConfigs,
+        getFilterCategories: {
+          ...state.getFilterCategories,
           message: { type: null, content: null }
         }
       };
