@@ -117,6 +117,10 @@ const data = [
       {
         name: 'Hóa đơn',
         link: '/invoices'
+      },
+      {
+        name: 'Chuyên mục',
+        link: '/categories'
       }
     ],
     icon: <ReceiptIcon />
