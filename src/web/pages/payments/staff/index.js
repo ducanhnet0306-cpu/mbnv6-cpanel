@@ -232,6 +232,7 @@ async function ProcessInvoice(invoiceList, userInfo) {
         ...builderParams,
         invoice_amount: invoice.amount,
         invoice_code: invoice.code,
+        invoice_id: invoice.id,
         description: invoice.description
       };
       const { response, success } = await paymentsStaffServices.paymentsStaff(
