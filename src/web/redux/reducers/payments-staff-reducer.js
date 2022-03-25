@@ -40,9 +40,10 @@ export default function paymentsStaffReducer(state = initialState, action) {
     }
 
     case paymentsStaffAction.getInvoicesByPhone.SUCCESS: {
+      const { items = [] } = response;
       return {
         ...state,
-        getInvoicesByPhone: { ...apiState, result: response }
+        getInvoicesByPhone: { ...apiState, result: items }
       };
     }
 
