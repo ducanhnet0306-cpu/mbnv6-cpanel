@@ -270,7 +270,7 @@ function PostingFlowField() {
   }
 
   return (
-    <Stack sx={{ mt: 2 }}>
+    <Stack sx={{ mt: 2, overflow: 'hidden' }}>
       {/* Title */}
       <Stack gap={2} direction="row">
         <Button
@@ -314,7 +314,7 @@ function PostingFlowField() {
       </Stack>
 
       {/* Table */}
-      <Stack>
+      <Stack sx={{ overflow: 'auto' }}>
         <SimpleTable columns={columns} rows={postingFlowFiedList} />
       </Stack>
     </Stack>
