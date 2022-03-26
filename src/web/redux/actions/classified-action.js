@@ -10,9 +10,17 @@ export const singleClassifiedActions = {
 export const classifiedAction = {
   getById: { ...createRequestTypes('CLASSIFIED_GET_BY_ID') },
   getClassifieds: { ...createRequestTypes('CLASSIFIED_GET_CLASSIFIEDS') },
-  getClassifiedByPhoneNumber: {
-    ...createRequestTypes('CLASSIFIED_GET_CLASSIFIEDS_BY_PHONE_NUMBER')
+  CLEAR_GET_CLASSIFIED_EXPIRES_BY_USER_ID_MESSAGE:
+    'CLASSIFIED_CLEAR_GET_CLASSIFIED_EXPIRES_BY_USER_ID_MESSAGE',
+  clearGetClassifiedExpiresByUserIdMessage: () =>
+    action(classifiedAction.CLEAR_GET_CLASSIFIED_EXPIRES_BY_USER_ID_MESSAGE),
+  getClassifiedExpiresByUserId: {
+    ...createRequestTypes('CLASSIFIED_GET_CLASSIFIEDS_EXPIRES_BY_USER_ID')
   },
+  CLEAR_RESTORE_CLASSIFIED_MESSAGE:
+    'CLASSIFIED_CLEAR_RESTORE_CLASSIFIED_MESSAGE',
+  clearRestoreClassifiedMessage: () =>
+    action(classifiedAction.CLEAR_RESTORE_CLASSIFIED_MESSAGE),
   restoreClassified: { ...createRequestTypes('CLASSIFIED_RESTORE_CLASSIFIED') },
   undoClassifieds: { ...createRequestTypes('CLASSIFIED_UNDELETE_ID') },
 
@@ -23,6 +31,9 @@ export const classifiedAction = {
   getClassifiedNotExpired: {
     ...createRequestTypes('CLASSIFIED_GET_NOT_EXPIRED')
   },
+  transfer: {
+    ...createRequestTypes('CLASSIFIED_TRANSFER')
+  },
   CLEAR_TRANSFER: 'CLASSIFIED_CLEAR_TRANSFER',
   clearTransfer: () => action(classifiedAction.CLEAR_TRANSFER),
 
@@ -31,7 +42,8 @@ export const classifiedAction = {
       const saga = classifiedAction.saga;
       const items = [
         saga.watchGetClassifiedNotExpired,
-        saga.watchClassifiedByPhoneNumber,
+        saga.watchTransfer,
+        saga.watchGetClassifiedExpiresByUserId,
         saga.watchRestoreClassified,
         saga.watchGetClassifieds,
         saga.watchUndoClassifieds
@@ -46,10 +58,14 @@ export const classifiedAction = {
       );
     },
 
-    *watchClassifiedByPhoneNumber() {
+    *watchTransfer() {
+      yield takeEvery(classifiedAction.transfer.REQUEST, transferClassified);
+    },
+
+    *watchGetClassifiedExpiresByUserId() {
       yield takeEvery(
-        classifiedAction.getClassifiedByPhoneNumber.REQUEST,
-        getClassifiedByPhoneNumber
+        classifiedAction.getClassifiedExpiresByUserId.REQUEST,
+        getClassifiedExpiresByUserId
       );
     },
 
@@ -75,10 +91,14 @@ const getClassifiedNotExpired = utilAction.bind(
   classifiedAction.getClassifiedNotExpired,
   classifiedServices.getClassifiedNotExpired
 );
+const transferClassified = utilAction.bind(
+  classifiedAction.transfer,
+  classifiedServices.transfer
+);
 
-const getClassifiedByPhoneNumber = utilAction.bind(
-  classifiedAction.getClassifiedByPhoneNumber,
-  classifiedServices.getClassifiedByPhoneNumber
+const getClassifiedExpiresByUserId = utilAction.bind(
+  classifiedAction.getClassifiedExpiresByUserId,
+  classifiedServices.getClassifiedExpiresByUserId
 );
 
 const restoreClassified = utilAction.bind(

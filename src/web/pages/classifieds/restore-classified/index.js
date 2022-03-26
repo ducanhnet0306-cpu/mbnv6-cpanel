@@ -1,8 +1,7 @@
 import * as yup from 'yup';
-import { Button, Container, Divider, Stack, TextField } from '@mui/material';
+import { Button, Stack, TextField } from '@mui/material';
 import { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { SnackbarWrapper } from 'components/common';
 import { classifiedAction } from 'redux/actions';
 import { MainContent } from 'components/layout/common';
 import { useRouter } from 'next/router';
@@ -10,18 +9,17 @@ import { resources } from 'resources';
 import { Controller, useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { number } from 'prop-types';
-import { phonePattern, onlyNumeric } from 'utils';
+import { phonePattern } from 'utils';
+import { toast } from 'react-toastify';
 
 const undoClassifiedSchema = yup
   .object()
   .shape({
-    id: yup
+    phone: yup
       .string()
       .required(resources.classified.classifiedIdIsRequired)
       .matches(phonePattern, resources.classified.classifiedIdIsInvalid),
-    number_day: yup
-      .number()
-      .min(0, resources.classified.classifiedDayNumberIsInvalid)
+    days: yup.number().min(0, resources.classified.classifiedDayNumberIsInvalid)
   })
   .required();
 
@@ -31,12 +29,14 @@ const RestoreClassified = () => {
 
   const dispatch = useDispatch();
 
-  const { results, open, message, status } = useSelector(
-    state => state.classified
-  );
-
-  let total = results.total;
-
+  const {
+    getClassifiedExpiresByUserId: {
+      total,
+      message: classifiedExpiresMessage,
+      loading
+    },
+    restoreClassified: { message: restoreClassifiedMessage }
+  } = useSelector(state => state.classified);
   const {
     control,
     handleSubmit,
@@ -46,12 +46,53 @@ const RestoreClassified = () => {
     resolver: yupResolver(undoClassifiedSchema),
     mode: 'onBlur',
     defaultValues: {
-      id: '',
-      number_day: 0
+      phone: '',
+      days: 0
     }
   });
 
-  const [isStatus, setIsStatus] = useState(status);
+  const [isStatus, setIsStatus] = useState(false);
+  const [totalClassified, setTotalClassified] = useState(total);
+
+  const [data, setData] = useState({
+    phone: '',
+    days: 0
+  });
+
+  useEffect(() => {
+    if (classifiedExpiresMessage.content) {
+      const { content, type } = classifiedExpiresMessage;
+      const onClose = () =>
+        dispatch(classifiedAction.clearGetClassifiedExpiresByUserIdMessage());
+      toast(content, { type, onClose });
+    }
+  }, [classifiedExpiresMessage]);
+
+  useEffect(() => {
+    setTotalClassified(total);
+  }, [total]);
+
+  useEffect(() => {
+    if (restoreClassifiedMessage.content) {
+      const { content, type } = restoreClassifiedMessage;
+      const onClose = () =>
+        dispatch(classifiedAction.clearRestoreClassifiedMessage());
+      if (totalClassified > 100) {
+        toast(`đã phục hồi 100/${totalClassified} tin thành công`, {
+          type,
+          onClose
+        });
+      } else {
+        toast(`đã phục hồi ${totalClassified} tin thành công`, {
+          type,
+          onClose
+        });
+      }
+      if ((restoreClassifiedMessage.type = 'success')) {
+        setIsStatus(true);
+      }
+    }
+  }, [restoreClassifiedMessage]);
 
   useEffect(() => {
     if (!isDirty) {
@@ -59,20 +100,17 @@ const RestoreClassified = () => {
     }
   }, []);
 
-  const handleClean = () => {
-    dispatch(classifiedAction.cleanMessage());
-  };
-
   const handleClick = () => {
-    dispatch(classifiedAction.restoreClassified.request());
+    dispatch(classifiedAction.restoreClassified.request(data));
   };
 
   const onSubmit = (data, e) => {
     e.preventDefault();
 
-    dispatch(classifiedAction.getClassifiedByPhoneNumber.request());
+    dispatch(classifiedAction.getClassifiedExpiresByUserId.request(data));
 
     setIsStatus(false);
+    setData(data);
     reset(
       { ...null },
       {
@@ -91,7 +129,7 @@ const RestoreClassified = () => {
       <form onSubmit={handleSubmit(onSubmit)}>
         <Stack direction="row" spacing={3}>
           <Controller
-            name="id"
+            name="phone"
             control={control}
             render={({ field: { value, name, ref, onBlur, onChange } }) => (
               <TextField
@@ -102,15 +140,15 @@ const RestoreClassified = () => {
                 inputProps={{ maxLength: 10 }}
                 onBlur={onBlur}
                 onChange={onChange}
-                error={!!errors.id}
-                helperText={errors.id ? errors.id?.message : ''}
+                error={!!errors.phone}
+                helperText={errors.phone?.message}
                 inputRef={ref}
                 size="small"
               />
             )}
           />
           <Controller
-            name="number_day"
+            name="days"
             control={control}
             render={({ field: { value, name, ref, onBlur, onChange } }) => (
               <TextField
@@ -121,8 +159,8 @@ const RestoreClassified = () => {
                 inputProps={{ maxLength: 5 }}
                 onBlur={onBlur}
                 onChange={onChange}
-                error={!!errors.number_day}
-                helperText={errors.number_day ? errors.number_day?.message : ''}
+                error={!!errors.days}
+                helperText={errors.days?.message}
                 inputRef={ref}
                 size="small"
               />
@@ -166,16 +204,6 @@ const RestoreClassified = () => {
           Xác nhận
         </Button>
       </Stack>
-
-      {message && (
-        <SnackbarWrapper
-          key={message.type}
-          open={open}
-          handleClose={() => handleClean()}
-          color={message.type}
-          content={message.content}
-        />
-      )}
     </MainContent>
   );
 };
