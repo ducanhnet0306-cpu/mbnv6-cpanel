@@ -1,27 +1,21 @@
-import { addIndex } from 'utils';
+import { addIndex, DEFAULT_MSG, MSG_TYPES } from 'utils';
 const { classifiedAction, singleClassifiedActions } = require('redux/actions');
 
+// Dữ liệu mặc định, tách ra biến riêng để khi reset
+// sử dụng lại cho tiện.
+const getClassifiedNotExpired = {
+  loading: false,
+  total: undefined,
+  message: { ...DEFAULT_MSG }
+};
 const initialState = {
   result: {},
-  getClassifiedNotExpired: {
-    loading: false,
-    total: undefined,
-    error: undefined
-  },
-  transfer: {
-    loading: false,
-    response: undefined,
-    error: undefined
-  },
+  getClassifiedNotExpired,
   results: [],
   loading: false,
   open: false,
-  message: {
-    type: null,
-    content: null
-  },
-  items: [],
-  nDelete: false
+  message: { type: null, content: null },
+  items: []
 };
 
 function classifiedReducer(state = initialState, action) {
@@ -91,14 +85,11 @@ function classifiedReducer(state = initialState, action) {
       };
     }
 
+    // Thống kê số tin chưa quá hạn theo user.
     case classifiedAction.getClassifiedNotExpired.REQUEST:
       return {
         ...state,
-        getClassifiedNotExpired: {
-          loading: true,
-          total: undefined,
-          error: undefined
-        }
+        getClassifiedNotExpired: { ...getClassifiedNotExpired }
       };
 
     case classifiedAction.getClassifiedNotExpired.SUCCESS:
@@ -117,8 +108,15 @@ function classifiedReducer(state = initialState, action) {
         getClassifiedNotExpired: {
           ...state.getClassifiedNotExpired,
           loading: false,
-          error: action.error
+          message: { type: MSG_TYPES.ERROR, content: action.error?.message }
         }
+      };
+
+    // Clear data của transfer.
+    case classifiedAction.CLEAR_TRANSFER:
+      return {
+        ...state,
+        getClassifiedNotExpired: { ...getClassifiedNotExpired }
       };
 
     case classifiedAction.getClassifieds.REQUEST: {
@@ -148,34 +146,6 @@ function classifiedReducer(state = initialState, action) {
         }
       };
     }
-
-    case classifiedAction.transfer.REQUEST:
-      return {
-        ...state,
-        transfer: {
-          loading: true,
-          response: undefined,
-          error: undefined
-        }
-      };
-    case classifiedAction.transfer.SUCCESS:
-      return {
-        ...state,
-        transfer: {
-          ...state.transfer,
-          loading: false,
-          response: res
-        }
-      };
-    case classifiedAction.transfer.FAILURE:
-      return {
-        ...state,
-        transfer: {
-          ...state.transfer,
-          loading: false,
-          error: action.error
-        }
-      };
 
     case classifiedAction.restoreClassified.REQUEST: {
       return {
