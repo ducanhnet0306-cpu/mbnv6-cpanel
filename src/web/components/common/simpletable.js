@@ -29,7 +29,7 @@ function RenderColumn(columns) {
   ));
 }
 
-function renderCheckBox(value) {
+export function renderCheckBox(value) {
   return (
     <CheckIcon key="_" fontSize="large" color={value ? 'success' : 'error'} />
   );

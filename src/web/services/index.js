@@ -27,3 +27,4 @@ export * from './banner-services';
 export * from './upload-aws-services';
 export * from './medias-services';
 export * from './filter-category-services';
+export * from './user-cpanel-services';
