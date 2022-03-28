@@ -108,7 +108,7 @@ const PaygateTranDetails = () => {
       id: paygateTran.id,
       code: paygateTran.code,
       is_paid: true,
-      error_msg: paygateTran?.error_msg ?? ''
+      error_msg: ''
     };
 
     dispatch(paygateTransAction.updatePaygateTran.request(values));
@@ -438,7 +438,7 @@ const PaygateTranDetails = () => {
                 document.getElementById('update_paygate_tran').click();
               }}
             >
-              Thanh toán
+              Xác nhận thanh toán
             </Button>
           )}
         </Stack>

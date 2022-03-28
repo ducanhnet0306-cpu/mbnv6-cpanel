@@ -86,7 +86,6 @@ function wardReducer(state = initialState, action) {
 
     // POST.
     case wardAction.addWard.REQUEST: {
-      console.log('p', p);
       return {
         ...state,
         loading: true,

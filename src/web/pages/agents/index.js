@@ -129,7 +129,7 @@ const Agent = () => {
     updateCommission: { message: updateCommissionMessage }
   } = useSelector(state => state.agent);
 
-  const { results } = useSelector(state => state.city);
+  const { cities } = useSelector(state => state.city);
 
   const { cpanel } = useSelector(state => state.user);
 
@@ -146,6 +146,8 @@ const Agent = () => {
     defaultValues: formDefaultValues,
     mode: 'onBlur'
   });
+
+  let cityItems = cities || [];
 
   const getCities = () => {
     dispatch(cityAction.getCities.request());
@@ -661,7 +663,7 @@ const Agent = () => {
                         sx={defaultSx}
                         MenuProps={MenuProps}
                       >
-                        {results.map(option => (
+                        {cityItems.map(option => (
                           <MenuItem key={option.id} value={option.id}>
                             {option.name}
                           </MenuItem>
