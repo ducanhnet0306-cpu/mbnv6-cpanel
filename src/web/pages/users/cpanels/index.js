@@ -17,6 +17,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { userCpanelAction } from 'redux/actions';
+import { SelectFilter } from 'components/common';
 
 // define hardcode data
 const KeywordTypeFilter_Item = [
@@ -280,40 +281,6 @@ export default function UsersCpanels() {
       <Stack sx={{ flex: 1, overflow: 'auto' }}>
         <SimpleTable columns={columns} rows={cpanelList} />
       </Stack>
-    </Stack>
-  );
-}
-
-function SelectFilter({ onChange, value, label, dataSource, attribute }) {
-  let mapField = {};
-  if (attribute) {
-    mapField = { ...attribute };
-  } else {
-    mapField.value = 'value';
-    mapField.label = 'label';
-  }
-
-  const handleChange = useCallback(
-    event => {
-      if (onChange) {
-        onChange(event.target.value);
-      }
-    },
-    [onChange]
-  );
-
-  return (
-    <Stack flex="1" flexBasis="20%">
-      <FormControl sx={{ m: 1 }}>
-        <InputLabel>{label}</InputLabel>
-        <Select value={value} label={label} onChange={handleChange}>
-          {dataSource.map(x => (
-            <MenuItem key={x[mapField.value]} value={x[mapField.value]}>
-              {x[mapField.label]}
-            </MenuItem>
-          ))}
-        </Select>
-      </FormControl>
     </Stack>
   );
 }
