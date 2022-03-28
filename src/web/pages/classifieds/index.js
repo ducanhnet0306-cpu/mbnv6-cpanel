@@ -24,8 +24,10 @@ import {
 import { classifiedAction } from 'redux/actions';
 import { useRouter } from 'next/router';
 import { stringify } from 'query-string';
+import Link from 'next/link';
 
 const defaultSx = { width: 200 };
+const MUABAN_URL = process.env.MUABAN_URL;
 
 const ITEM_HEIGHT = 48;
 const ITEM_PADDING_TOP = 8;
@@ -229,6 +231,22 @@ const Classifieds = () => {
         Header: 'Thông tin',
         width: 70,
         Cell: cell => renderInformation(cell)
+      },
+      {
+        id: 'commands',
+        Header: '',
+        Cell: cell => {
+          const { id } = cell.row.values;
+          return (
+            <Stack direction="row" spacing={1}>
+              <Button variant="outlined">
+                <Link href={`${MUABAN_URL}dang-tin#id=${id}`}>
+                  <a target="_blank">Sửa tin</a>
+                </Link>
+              </Button>
+            </Stack>
+          );
+        }
       }
     ],
     []
