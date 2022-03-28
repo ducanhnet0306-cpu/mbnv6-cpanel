@@ -112,7 +112,21 @@ export const resources = {
     /** Tin đăng */
     pageTitle: 'Tin đăng',
     /** Chuyển tin qua tài khoản khác */
-    transferTitle: 'Chuyển tin qua tài khoản khác'
+    transferTitle: 'Chuyển tin qua tài khoản khác',
+    /** Thiếu thông tin Ngày bắt đầu. */
+    startDateIsRequired: 'Thiếu thông tin Ngày bắt đầu',
+    /** Ngày bắt đầu không hợp lệ. */
+    startDateIsInvalid: 'Ngày bắt đầu không hợp lệ',
+    /** Thiếu thông tin Ngày kết thúc. */
+    endDateIsRequired: 'Thiếu thông tin Ngày kết thúc',
+    /** Ngày kết thúc không hợp lệ. */
+    endDateIsInvalid: 'Ngày kết thúc không hợp lệ',
+    /** Ngày bắt đầu không được lớn hơn Ngày kết thúc. */
+    startDateMustLessThanEndDate:
+      'Ngày bắt đầu không được lớn hơn Ngày kết thúc',
+    /** Ngày kết thúc không được nhỏ hơn Ngày bắt đầu. */
+    endDateMustGreaterThanStartDate:
+      'Ngày kết thúc không được nhỏ hơn Ngày bắt đầu'
   },
   deposit: {
     /** Ví MBN */
@@ -220,7 +234,7 @@ export const resources = {
     /** Ngày bắt đầu không hợp lệ. */
     startDateIsInvalid: 'Ngày bắt đầu không hợp lệ',
     /** Thiếu thông tin Ngày kết thúc. */
-    endDateIsRequired: 'Thiếu thông tin Ngày bắt đầu',
+    endDateIsRequired: 'Thiếu thông tin Ngày kết thúc',
     /** Ngày kết thúc không hợp lệ. */
     endDateIsInvalid: 'Ngày kết thúc không hợp lệ',
     /** Ngày bắt đầu không được lớn hơn Ngày kết thúc. */
@@ -243,12 +257,12 @@ export const resources = {
     widthMustGreaterThanZero: 'Rộng phải lớn hơn 0',
     /** Thiếu thông tin Cao. */
     heightMustGreaterThanZero: 'Cao phải lớn hơn 0'
-    },
+  },
 
-    category: {
-        codeIsRequired: 'Thiếu thông tin mã chuyên mục',
-        nameIsRequired: 'Thiếu thông tin tên chuyên mục',
-        codeUrlIsRequired: 'Thiếu url chuyên mục',
-        sortIsInvalid: 'Sort phải lớn hơn 0'
-    }
+  category: {
+    codeIsRequired: 'Thiếu thông tin mã chuyên mục',
+    nameIsRequired: 'Thiếu thông tin tên chuyên mục',
+    codeUrlIsRequired: 'Thiếu url chuyên mục',
+    sortIsInvalid: 'Sort phải lớn hơn 0'
+  }
 };

@@ -23,16 +23,14 @@ export const classifiedAction = {
   getClassifiedNotExpired: {
     ...createRequestTypes('CLASSIFIED_GET_NOT_EXPIRED')
   },
-  transfer: {
-    ...createRequestTypes('CLASSIFIED_TRANSFER')
-  },
+  CLEAR_TRANSFER: 'CLASSIFIED_CLEAR_TRANSFER',
+  clearTransfer: () => action(classifiedAction.CLEAR_TRANSFER),
 
   saga: {
     *watchAll() {
       const saga = classifiedAction.saga;
       const items = [
         saga.watchGetClassifiedNotExpired,
-        saga.watchTransfer,
         saga.watchClassifiedByPhoneNumber,
         saga.watchRestoreClassified,
         saga.watchGetClassifieds,
@@ -46,10 +44,6 @@ export const classifiedAction = {
         classifiedAction.getClassifiedNotExpired.REQUEST,
         getClassifiedNotExpired
       );
-    },
-
-    *watchTransfer() {
-      yield takeEvery(classifiedAction.transfer.REQUEST, transferClassified);
     },
 
     *watchClassifiedByPhoneNumber() {
@@ -80,10 +74,6 @@ export const classifiedAction = {
 const getClassifiedNotExpired = utilAction.bind(
   classifiedAction.getClassifiedNotExpired,
   classifiedServices.getClassifiedNotExpired
-);
-const transferClassified = utilAction.bind(
-  classifiedAction.transfer,
-  classifiedServices.transfer
 );
 
 const getClassifiedByPhoneNumber = utilAction.bind(

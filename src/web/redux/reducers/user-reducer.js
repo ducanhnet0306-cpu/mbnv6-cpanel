@@ -73,6 +73,7 @@ const initialState = {
     message: { ...DEFAULT_MSG }
   },
   getByPhone: {
+    loading: false,
     user: undefined,
     message: { ...DEFAULT_MSG }
   },
@@ -691,8 +692,9 @@ function userReducer(state = initialState, action) {
       return {
         ...state,
         getByPhone: {
-          ...state.getByPhone,
-          user: undefined
+          loading: false,
+          user: undefined,
+          message: { ...DEFAULT_MSG }
         }
       };
 
@@ -701,6 +703,7 @@ function userReducer(state = initialState, action) {
       return {
         ...state,
         getByPhone: {
+          loading: true,
           user: undefined,
           message: { ...DEFAULT_MSG }
         }
@@ -710,6 +713,7 @@ function userReducer(state = initialState, action) {
         ...state,
         getByPhone: {
           ...state.getByPhone,
+          loading: false,
           user: resp
         }
       };
@@ -718,6 +722,7 @@ function userReducer(state = initialState, action) {
         ...state,
         getByPhone: {
           ...state.getByPhone,
+          loading: false,
           message: {
             type: MSG_TYPES.ERROR,
             content: error.message
