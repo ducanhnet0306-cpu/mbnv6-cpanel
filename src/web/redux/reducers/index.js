@@ -27,6 +27,7 @@ import projectReducer from './project-reducer';
 import mediaReducer from './media-reducer';
 import paymentsStaffReducer from './payments-staff-reducer';
 import bannerReducer from './banner-reducers';
+import filterCategoryReducer from './filter-category-reducer';
 
 const rootReducer = combineReducers({
   city: cityReducer,
@@ -56,7 +57,9 @@ const rootReducer = combineReducers({
   project: projectReducer,
   media: mediaReducer,
   paymentsStaff: paymentsStaffReducer,
-  banner: bannerReducer
+  street: streetReducer,
+  banner: bannerReducer,
+  filterCategory: filterCategoryReducer
 });
 
 export default rootReducer;

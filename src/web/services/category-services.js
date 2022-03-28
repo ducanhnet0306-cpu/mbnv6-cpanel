@@ -17,5 +17,6 @@ export const categoryServices = {
   getCategories: p => usePublicApi().get(`cpanel/categories?${stringify(p)}`),
   getCategoriesByParentId: p =>
     usePublicApi().get(`categories/${p.id}/by-parent`),
-  getCategory: p => usePublicApi().get(`categories/${p.id}`)
+  getCategory: p => usePublicApi().get(`categories/${p.id}`),
+  getCategoryConfig: () => usePublicApi().get(`categories/config`)
 };

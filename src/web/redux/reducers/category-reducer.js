@@ -31,6 +31,12 @@ export const initialState = {
 
   categories: [],
 
+  getCategoryConfig: {
+    loading: false,
+    getCategoryConfig: [],
+    message: { type: null, content: null }
+  },
+
   message: {
     type: null,
     content: null
@@ -332,6 +338,36 @@ function categoryReducer(state = initialState, action) {
         }
       };
     }
+    // Get All Config.
+    case categoryAction.getCategoryConfig.REQUEST:
+      return {
+        ...state,
+        getCategoryConfig: {
+          ...state.getCategoryConfig,
+          loading: true,
+          getCategoryConfig: []
+        }
+      };
+
+    case categoryAction.getCategoryConfig.SUCCESS:
+      return {
+        ...state,
+        getCategoryConfig: {
+          ...state.getCategoryConfig,
+          loading: false,
+          getCategoryConfig: response
+        }
+      };
+
+    case categoryAction.getCategoryConfig.FAILURE:
+      return {
+        ...state,
+        getCategoryConfig: {
+          ...state.getCategoryConfig,
+          loading: false,
+          message: { type: 'error', content: error.message }
+        }
+      };
 
     // CLEAN.
     case categoryAction.CLEAN_MESSAGE: {

@@ -27,3 +27,4 @@ export * from './project-action';
 export * from './media-action';
 export * from './payments-staff-action';
 export * from './banner-action';
+export * from './filter-category-action';
