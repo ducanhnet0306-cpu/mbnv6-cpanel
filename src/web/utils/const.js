@@ -103,11 +103,11 @@ export const InputTypeDataSouce = [
 export const websites = [
   {
     label: 'Muaban.net',
-    value: 1
+    value: 9
   },
   {
     label: 'Mogi.vn',
-    value: 2
+    value: 7
   }
 ];
 

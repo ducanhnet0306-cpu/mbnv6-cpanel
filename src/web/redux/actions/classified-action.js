@@ -34,6 +34,13 @@ export const classifiedAction = {
   transfer: {
     ...createRequestTypes('CLASSIFIED_TRANSFER')
   },
+  CLEAR_CLASSIFIED_APPROVAL_MESSAGE:
+    'CLASSIFIED_CLEAR_CLASSIFIED_APPROVAL_MESSAGE',
+  clearClassifiedApprovalMessage: () =>
+    action(classifiedAction.CLEAR_CLASSIFIED_APPROVAL_MESSAGE, {}),
+  getClassifiedApproval: {
+    ...createRequestTypes('CLASSIFIED_GET_CLASSIFIED_APPROVAL')
+  },
   CLEAR_TRANSFER: 'CLASSIFIED_CLEAR_TRANSFER',
   clearTransfer: () => action(classifiedAction.CLEAR_TRANSFER),
 
@@ -46,7 +53,8 @@ export const classifiedAction = {
         saga.watchGetClassifiedExpiresByUserId,
         saga.watchRestoreClassified,
         saga.watchGetClassifieds,
-        saga.watchUndoClassifieds
+        saga.watchUndoClassifieds,
+        saga.watchGetClassifiedApproval
       ];
       yield utilAction.watchAll(items);
     },
@@ -83,6 +91,12 @@ export const classifiedAction = {
         classifiedAction.undoClassifieds.REQUEST,
         undoClassifieds
       );
+    },
+    *watchGetClassifiedApproval() {
+      yield takeEvery(
+        classifiedAction.getClassifiedApproval.REQUEST,
+        getClassifiedApproval
+      );
     }
   }
 };
@@ -114,4 +128,9 @@ const getClassifieds = utilAction.bind(
 const undoClassifieds = utilAction.bind(
   classifiedAction.undoClassifieds,
   classifiedServices.undoClassifieds
+);
+
+const getClassifiedApproval = utilAction.bind(
+  classifiedAction.getClassifiedApproval,
+  classifiedServices.getClassifiedApproval
 );

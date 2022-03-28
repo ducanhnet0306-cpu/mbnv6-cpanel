@@ -28,7 +28,16 @@ const initialState = {
   restoreClassified: {
     loading: false,
     message: { type: null, content: null }
-  }
+    },
+  getClassifiedApproval: {
+    total: 0,
+    classifiedApproval: [],
+
+    page: 0,
+    pageCount: 0,
+    message: { type: null, content: null }
+  },
+  defaultLimit: 20,
 };
 
 function classifiedReducer(state = initialState, action) {
@@ -224,6 +233,34 @@ function classifiedReducer(state = initialState, action) {
       };
     }
 
+    case classifiedAction.getClassifiedApproval.REQUEST:
+      return {
+        ...initialState,
+        getClassifiedApproval: {
+          ...state.getClassifiedApproval,
+          classifiedApproval: []
+        }
+      };
+
+    case classifiedAction.getClassifiedApproval.SUCCESS:
+      addIndex(res, 0);
+      return {
+        ...initialState,
+        getClassifiedApproval: {
+          ...state.getClassifiedApproval,
+          classifiedApproval: res
+        }
+      };
+
+    case classifiedAction.getClassifiedApproval.FAILURE:
+      return {
+        ...initialState,
+        getClassifiedApproval: {
+          ...state.getClassifiedApproval,
+          message: { type: 'error', content: 'Không tìm thấy' }
+        }
+      };
+
     // CLEAN MESSAGE
     case singleClassifiedActions.CLEAN_MESSAGE: {
       return { ...state, open: false, message: { type: null, content: null } };
@@ -243,6 +280,15 @@ function classifiedReducer(state = initialState, action) {
         ...state,
         restoreClassified: {
           ...state.restoreClassified,
+          message: { type: null, content: null }
+        }
+      };
+
+    case classifiedAction.CLEAR_CLASSIFIED_APPROVAL_MESSAGE:
+      return {
+        ...state,
+        getClassifiedApproval: {
+          ...state.getClassifiedApproval,
           message: { type: null, content: null }
         }
       };
