@@ -27,7 +27,7 @@ const KeywordTypeFilter_Item = [
 const StatusFilter_Item = [
   { value: 'Tất cả', label: 'Tất cả' },
   { value: 'Hiệu lực', label: 'Hiệu lực' },
-  { value: 'Khóa', label: 'Khóa' }
+  { value: 'Không hiệu lực', label: 'Không hiệu lực' }
 ];
 const RoleFilter_Attribute = { value: 'id', label: 'name' };
 
@@ -134,7 +134,6 @@ export default function UsersCpanels() {
       { id: 'adbooking', label: 'Adbooking', minWidth: 170 },
       { id: 'agency', label: 'Agency', minWidth: 170 },
       { id: 'is_sales', label: 'NVKD', minWidth: 80, type: 'checkbox' },
-      { id: 'enabled', label: 'Hiệu lực', minWidth: 80, type: 'checkbox' },
       { id: 'created', label: 'Ngày tạo', minWidth: 170, type: 'datetime' },
       { id: 'updated', label: 'Cập nhật', minWidth: 170, type: 'datetime' },
       {
