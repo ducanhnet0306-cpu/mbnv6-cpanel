@@ -21,6 +21,8 @@ export const seoTemplateAction = {
 
   uploadImage: { ...createRequestTypes('SEO_UPLOAD_IMAGE_SEO') },
 
+  getPageInitial: { ...createRequestTypes('SEO_GET_PAGE_INITIAL') },
+
   cleanMessage: () => action(singleSeoActions.CLEAN_MESSAGE, {}),
 
   SHOW_REPORT: 'SEO_SHOW_REPORT',
@@ -35,7 +37,8 @@ export const seoTemplateAction = {
         saga.watchAddSeoTemplate,
         saga.watchGetSeoTemplate,
         saga.watchPutSeoTemplate,
-        saga.watchUploadImageSeo
+        saga.watchUploadImageSeo,
+        saga.watchGetPageInitial
       ];
       yield utilAction.watchAll(items);
     },
@@ -63,6 +66,9 @@ export const seoTemplateAction = {
     },
     *watchUploadImageSeo() {
       yield takeEvery(seoTemplateAction.uploadImage.REQUEST, uploadImage);
+    },
+    *watchGetPageInitial() {
+      yield takeEvery(seoTemplateAction.getPageInitial.REQUEST, getPageInitial);
     }
   }
 };
@@ -90,4 +96,8 @@ const putSeoTemplate = utilAction.bind(
 const uploadImage = utilAction.bind(
   seoTemplateAction.uploadImage,
   seoTemplateServices.uploadImage
+);
+const getPageInitial = utilAction.bind(
+  seoTemplateAction.getPageInitial,
+  seoTemplateServices.getPageInitial
 );

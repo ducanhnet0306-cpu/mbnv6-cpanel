@@ -19,6 +19,7 @@ export const categoryAction = {
     ...createRequestTypes('CATEGORY_GET_CATEGORIES_BY_PARENT_ID')
   },
   getCategory: { ...createRequestTypes('CATEGORY_GET_CATEGORY') },
+  getCategoryConfig: { ...createRequestTypes('CATEGORY_GET_CATEGORY_CONFIG') },
 
   CLEAN_MESSAGE: 'CATEGORY_CLEAN_MESSAGE',
   cleanMessage: () => action(categoryAction.CLEAN_MESSAGE, {}),

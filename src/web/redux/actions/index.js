@@ -30,3 +30,4 @@ export * from './banner-action';
 export * from './filter-category-action';
 export * from './user-cpanel-action';
 export * from './user-setting-action';
+export * from './brand-action';
