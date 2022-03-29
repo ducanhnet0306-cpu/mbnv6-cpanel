@@ -41,7 +41,8 @@ const data = [
       {
         name: 'Quản lý tài khoản - Số điện thoại',
         link: '/users/phone/'
-      }
+      },
+      { name: 'Quản lý tài khoản nhân viên', link: '/users/cpanels' }
     ]
   },
   {

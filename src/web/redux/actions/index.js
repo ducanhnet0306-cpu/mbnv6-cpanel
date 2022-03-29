@@ -28,3 +28,4 @@ export * from './media-action';
 export * from './payments-staff-action';
 export * from './banner-action';
 export * from './filter-category-action';
+export * from './user-cpanel-action';
