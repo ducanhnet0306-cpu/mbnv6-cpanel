@@ -175,8 +175,7 @@ function classifiedReducer(state = initialState, action) {
           classifiedItems: items,
           total: total,
 
-          ...pageInfo,
-          message: null
+          ...pageInfo
         },
         loading: false
       };

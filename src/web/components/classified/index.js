@@ -287,7 +287,7 @@ const Classified = ({ isClassifiedApproval }) => {
       classifiedItems,
       page,
       pageCount,
-      message: getClassifiedMessgae
+      message: getClassifiedMessage
     }
   } = useSelector(state => state.classified);
   const {
@@ -329,13 +329,13 @@ const Classified = ({ isClassifiedApproval }) => {
   }, []);
 
   useEffect(() => {
-    if (getClassifiedMessgae.content) {
-      const { content, type } = getClassifiedMessgae;
+    if (getClassifiedMessage.content) {
+      const { content, type } = getClassifiedMessage;
       const onClose = () =>
         dispatch(classifiedAction.clearGetClassifiedMessage());
       toast(content, { type, onClose });
     }
-  }, [getClassifiedMessgae]);
+  }, [getClassifiedMessage]);
 
   useEffect(() => {
     if (getCategoryConfig) {
