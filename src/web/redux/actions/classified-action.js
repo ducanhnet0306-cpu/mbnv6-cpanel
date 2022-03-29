@@ -9,6 +9,9 @@ export const singleClassifiedActions = {
 
 export const classifiedAction = {
   getById: { ...createRequestTypes('CLASSIFIED_GET_BY_ID') },
+  CLEAR_GET_CLASSIFIED_MESSAGE: 'CLASSIFIED_CLEAR_GET_CLASSIFIED_MESSAGE',
+  clearGetClassifiedMessage: () =>
+    action(classifiedAction.CLEAR_GET_CLASSIFIED_MESSAGE),
   getClassifieds: { ...createRequestTypes('CLASSIFIED_GET_CLASSIFIEDS') },
   CLEAR_GET_CLASSIFIED_EXPIRES_BY_USER_ID_MESSAGE:
     'CLASSIFIED_CLEAR_GET_CLASSIFIED_EXPIRES_BY_USER_ID_MESSAGE',

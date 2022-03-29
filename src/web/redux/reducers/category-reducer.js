@@ -33,7 +33,7 @@ export const initialState = {
 
   getCategoryConfig: {
     loading: false,
-    getCategoryConfig: [],
+    getCategoryConfig: undefined,
     message: { type: null, content: null }
   },
 
@@ -345,7 +345,7 @@ function categoryReducer(state = initialState, action) {
         getCategoryConfig: {
           ...state.getCategoryConfig,
           loading: true,
-          getCategoryConfig: []
+          getCategoryConfig: undefined
         }
       };
 
