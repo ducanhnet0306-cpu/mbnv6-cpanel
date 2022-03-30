@@ -11,14 +11,15 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { number } from 'prop-types';
 import { phonePattern } from 'utils';
 import { toast } from 'react-toastify';
+import { classifiedServices } from 'services';
 
 const undoClassifiedSchema = yup
   .object()
   .shape({
     phone: yup
       .string()
-      .required(resources.classified.classifiedIdIsRequired)
-      .matches(phonePattern, resources.classified.classifiedIdIsInvalid),
+      .required(resources.classified.classifiedPhoneIsRequired)
+      .matches(phonePattern, resources.classified.classifiedPhoneIsInvalid),
     days: yup.number().min(0, resources.classified.classifiedDayNumberIsInvalid)
   })
   .required();
@@ -30,17 +31,13 @@ const RestoreClassified = () => {
   const dispatch = useDispatch();
 
   const {
-    getClassifiedExpiresByUserId: {
-      total,
-      message: classifiedExpiresMessage,
-      loading
-    },
-    restoreClassified: { message: restoreClassifiedMessage }
+    getClassifiedExpiresByUserId: { total, message: classifiedExpiresMessage }
   } = useSelector(state => state.classified);
   const {
     control,
     handleSubmit,
     reset,
+    getValues,
     formState: { errors, isSubmitting, isDirty }
   } = useForm({
     resolver: yupResolver(undoClassifiedSchema),
@@ -52,7 +49,7 @@ const RestoreClassified = () => {
   });
 
   const [isStatus, setIsStatus] = useState(false);
-  const [totalClassified, setTotalClassified] = useState(total);
+  const [totalClassified, setTotalClassified] = useState(0);
 
   const [data, setData] = useState({
     phone: '',
@@ -65,34 +62,12 @@ const RestoreClassified = () => {
       const onClose = () =>
         dispatch(classifiedAction.clearGetClassifiedExpiresByUserIdMessage());
       toast(content, { type, onClose });
-    }
-  }, [classifiedExpiresMessage]);
-
-  useEffect(() => {
-    setTotalClassified(total);
-  }, [total]);
-
-  useEffect(() => {
-    if (restoreClassifiedMessage.content) {
-      const { content, type } = restoreClassifiedMessage;
-      const onClose = () =>
-        dispatch(classifiedAction.clearRestoreClassifiedMessage());
-      if (totalClassified > 100) {
-        toast(`đã phục hồi 100/${totalClassified} tin thành công`, {
-          type,
-          onClose
-        });
-      } else {
-        toast(`đã phục hồi ${totalClassified} tin thành công`, {
-          type,
-          onClose
-        });
-      }
-      if ((restoreClassifiedMessage.type = 'success')) {
+      if (type === 'error') {
+        setTotalClassified(0);
         setIsStatus(true);
       }
     }
-  }, [restoreClassifiedMessage]);
+  }, [classifiedExpiresMessage]);
 
   useEffect(() => {
     if (!isDirty) {
@@ -100,13 +75,32 @@ const RestoreClassified = () => {
     }
   }, []);
 
-  const handleClick = () => {
-    dispatch(classifiedAction.restoreClassified.request(data));
+  const handleClick = async () => {
+    while (true) {
+      const { response, success } = await classifiedServices.restoreClassified(
+        data
+      );
+      let isRestoreSuccess = success;
+      if (isRestoreSuccess) {
+        const { is_continue } = response;
+        if (is_continue) {
+          setTotalClassified(prev => prev + RESTORE_LIMIT);
+        } else {
+          setTotalClassified(total);
+          break;
+        }
+      } else {
+        const error =
+          response.message ||
+          'Có lỗi xảy ra khi phục hồi tin, vui lòng thử lại sau';
+        toast.error(error);
+        onSubmit(getValues());
+        break;
+      }
+    }
   };
 
-  const onSubmit = (data, e) => {
-    e.preventDefault();
-
+  const onSubmit = data => {
     dispatch(classifiedAction.getClassifiedExpiresByUserId.request(data));
 
     setIsStatus(false);
@@ -182,7 +176,7 @@ const RestoreClassified = () => {
             variant="contained"
             onClick={() => router.back()}
           >
-            Back
+            Quay lại
           </Button>
         </Stack>
       </form>
@@ -190,7 +184,10 @@ const RestoreClassified = () => {
       <div>
         {!isStatus && total > 0 ? `Tổng số tin quá hạn: ${total | number}` : ''}
       </div>
-
+      <br />
+      {totalClassified > 0 && (
+        <div>{`Đã phục hồi ${totalClassified}/${total} tin`}</div>
+      )}
       <br />
       <Stack direction="row" spacing={3}>
         <Button
