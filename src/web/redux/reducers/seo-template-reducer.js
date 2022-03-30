@@ -14,7 +14,18 @@ const initialState = {
   },
   addSeoTemplate: { ...apiState },
   getSeoTemplate: { ...apiState },
-  putSeoTemplate: { ...apiState }
+  putSeoTemplate: { ...apiState },
+
+  pageInitial: {
+    seo_pages: [],
+    refer_types: []
+  },
+
+  getCategoryConfig: {
+    ...apiState,
+    result: null,
+    loading: false
+  }
 };
 
 function seoTemplateReducer(state = initialState, action) {
@@ -56,6 +67,12 @@ function seoTemplateReducer(state = initialState, action) {
     case seoTemplateAction.getSeoTemplates.FAILURE: {
       return {
         ...initialState,
+        pageInitial: {
+          ...state.pageInitial
+        },
+        getCategoryConfig: {
+          ...state.getCategoryConfig
+        },
         open: true,
         message: {
           type: 'error',
@@ -126,6 +143,41 @@ function seoTemplateReducer(state = initialState, action) {
       };
     }
     // end upload image
+
+    // Page Initial.
+    case seoTemplateAction.getPageInitial.REQUEST: {
+      return {
+        ...state,
+        pageInitial: {
+          ...initialState.pageInitial
+        },
+        loading: true
+      };
+    }
+    case seoTemplateAction.getPageInitial.SUCCESS: {
+      return {
+        ...state,
+        pageInitial: {
+          ...initialState.pageInitial,
+          seo_pages: response.seo_pages,
+          refer_types: response.refer_types
+        },
+        loading: false
+      };
+    }
+    case seoTemplateAction.getPageInitial.FAILURE: {
+      return {
+        ...state,
+        pageInitial: {
+          ...initialState.pageInitial
+        },
+        loading: false,
+        message: {
+          type: MSG_TYPES.ERROR,
+          content: error.message
+        }
+      };
+    }
 
     // CLEAN MESSAGE
     case singleSeoActions.CLEAN_MESSAGE: {
@@ -207,7 +259,41 @@ function seoTemplateReducer(state = initialState, action) {
         }
       };
     }
-
+    // GET Category Config.
+    case seoTemplateAction.getCategoryConfig.REQUEST: {
+      return {
+        ...state,
+        getCategoryConfig: {
+          ...initialState.getCategoryConfig,
+          loading: true,
+          message: null
+        }
+      };
+    }
+    case seoTemplateAction.getCategoryConfig.SUCCESS: {
+      return {
+        ...state,
+        getCategoryConfig: {
+          ...initialState.getCategoryConfig,
+          result: response,
+          message: null
+        }
+      };
+    }
+    case seoTemplateAction.getCategoryConfig.FAILURE: {
+      return {
+        ...state,
+        getCategoryConfig: {
+          ...initialState.getCategoryConfig,
+          loading: false,
+          message: {
+            type: MSG_TYPES.ERROR,
+            content: error.message
+          }
+        }
+      };
+    }
+    // GET CategoryConfig.
     default:
       return state;
   }
