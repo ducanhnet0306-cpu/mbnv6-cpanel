@@ -6,11 +6,13 @@ const CategoryFilter = props => {
   const parentGroup = [];
   const maxLevel = props.setting.category_level;
 
-  Object.entries(props.data).forEach(([key, value]) => {
-    if (value.parent == 0) {
-      parentGroup.push(value);
-    }
-  });
+  if (props.data) {
+    Object.entries(props.data).forEach(([key, value]) => {
+      if (value.parent == 0) {
+        parentGroup.push(value);
+      }
+    });
+  }
 
   const handleSetParams = item => event => {
     var clear = false;
