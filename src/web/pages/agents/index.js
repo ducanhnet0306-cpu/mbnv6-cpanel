@@ -157,7 +157,7 @@ const Agent = () => {
     let params = {
       keyword_type: 'Tên đăng nhập',
       keyword: '',
-      status: 'Hiệu lực',
+      status: 'Tất cả',
       role_id: roles.cpanels
     };
 

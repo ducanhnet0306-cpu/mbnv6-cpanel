@@ -676,7 +676,7 @@ const Classified = ({ isClassifiedApproval }) => {
                     label="Số ĐT, Mã tin, Nhân viên sửa, Nhân viên chăm duyệt"
                     variant="outlined"
                     sx={defaultSx}
-                  ></TextField>
+                  />
                 )}
               />
             </FormControl>
