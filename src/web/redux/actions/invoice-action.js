@@ -31,10 +31,6 @@ export const invoiceAction = {
 
     *watchPaidInvoice() {
       yield takeEvery(invoiceAction.paidInvoice.REQUEST, paidInvoice);
-    },
-
-    *watchCleanMessage() {
-      yield takeEvery(roleAction.CLEAN_MESSAGE, cleanMessage);
     }
   }
 };

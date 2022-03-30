@@ -3,7 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import router, { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import { parse, stringify } from 'query-string';
-import { invoiceAction, userAction } from 'redux/actions';
+import { invoiceAction, paygateAction, userAction } from 'redux/actions';
 import {
   Box,
   Select,
@@ -15,8 +15,7 @@ import {
   MenuItem,
   Paper,
   Stack,
-  TextField,
-  Alert
+  TextField
 } from '@mui/material';
 import { DatePicker } from '@mui/lab';
 import DataTable from 'components/common/data-table';
@@ -31,17 +30,18 @@ import {
   resetTime
 } from 'utils/datetimeHelper';
 import { Title } from 'components/common';
+import { toast } from 'react-toastify';
 
 const defaultSize = 'small';
 const defaultWidth = { width: 200 };
 const defaultLimit = 20;
-const defaultPage = 0;
 const schema = yup
   .object({
     date_type: yup.string(),
     start_date: yup
       .date()
       .nullable()
+      .required('Ngày bắt đầu không được để trống')
       .typeError('Ngày bắt đầu không hợp lệ')
       .max(
         yup.ref('end_date'),
@@ -50,6 +50,7 @@ const schema = yup
     end_date: yup
       .date()
       .nullable()
+      .required('Ngày kết thúc không được để trống')
       .typeError('Ngày kết thúc không hợp lệ')
       .min(
         yup.ref('start_date'),
@@ -64,7 +65,7 @@ const schema = yup
   .required();
 const dateTypes = [
   {
-    value: 'create',
+    value: 'created',
     label: 'Ngày tạo'
   },
   {
@@ -88,21 +89,6 @@ const paymentStatus = [
   }
 ];
 
-const payGates = [
-  {
-    value: 0,
-    label: 'Vietcombank'
-  },
-  {
-    value: 1,
-    label: 'Thanh toán qua Ví điện tử Momo'
-  },
-  {
-    value: 2,
-    label: 'Thanh toán qua Ví điện tử ZaloPay'
-  }
-];
-
 const keywordTypes = [
   {
     value: 'invoice',
@@ -115,6 +101,10 @@ const keywordTypes = [
   {
     value: 'classified',
     label: 'Mã tin'
+  },
+  {
+    value: 'tran',
+    label: 'Mã giao dịch'
   }
 ];
 
@@ -194,6 +184,9 @@ const columns = [
     Cell: cell => renderShowDetails(cell)
   }
 ];
+const curDate = new Date();
+const defaultStartDate = new Date(curDate.setDate(curDate.getDate() - 30));
+
 const Invoices = () => {
   // Init.
   const router = useRouter();
@@ -209,9 +202,9 @@ const Invoices = () => {
   } = useForm({
     defaultValues: {
       date_type: dateTypes[0].value,
-      start_date: null,
-      end_date: null,
-      paygate_id: payGates[0].value,
+      start_date: defaultStartDate,
+      end_date: new Date(),
+      paygate_id: 0,
       status: paymentStatus[0].value,
       manage_by: 0,
       keyword_type: keywordTypes[0].value,
@@ -221,9 +214,9 @@ const Invoices = () => {
     mode: 'onBlur'
   });
   const { invoices } = useSelector(state => state.invoice);
-  const { items, error, loading, hasNext } = invoices;
-  const [curPage, setCurPage] = useState(defaultPage);
+  const { items, message, loading, page, pageCount } = invoices;
   const { cpanel } = useSelector(state => state.user);
+  const { paygates } = useSelector(state => state.paygate);
 
   useEffect(() => {
     if (location.hash) {
@@ -235,12 +228,20 @@ const Invoices = () => {
         params.end_date = new Date(params.end_date);
       }
       reset(params);
-      setCurPage(params.offset / params.limit);
       fetchInvoices(params, params.offset, params.limit);
     }
 
     getCpanels();
+    dispatch(paygateAction.getPaygates.request());
   }, []);
+
+  useEffect(() => {
+    if (message !== null) {
+      let { type, content } = message;
+      toast(content, { type });
+      dispatch(invoiceAction.cleanMessage());
+    }
+  }, [message]);
 
   const getCpanels = () => {
     let params = {
@@ -252,6 +253,7 @@ const Invoices = () => {
 
     dispatch(userAction.getCpanels.request(params));
   };
+
   const fetchInvoices = (params, offset, limit) => {
     params.offset = offset;
     params.limit = limit;
@@ -277,7 +279,6 @@ const Invoices = () => {
 
   const onFilterInvoices = values => {
     fetchInvoices(values, 0, defaultLimit);
-    setCurPage(0);
   };
 
   const onSubmit = e => {
@@ -299,8 +300,8 @@ const Invoices = () => {
   const onPageChange = (e, page) => {
     const values = getValues();
 
-    fetchInvoices(values, page * defaultLimit, defaultLimit);
-    setCurPage(page);
+    let offset = page === 1 ? 0 : (page - 1) * defaultLimit;
+    fetchInvoices(values, offset, defaultLimit);
   };
 
   return (
@@ -316,214 +317,227 @@ const Invoices = () => {
 
       <Paper sx={{ padding: 2 }}>
         <form onSubmit={onSubmit}>
-          <Stack direction="row" spacing={2} style={{ paddingTop: '10px' }}>
-            <FormControl style={defaultWidth}>
-              <InputLabel id="keyword_type_label">Loại từ khóa</InputLabel>
-              <Controller
-                name="keyword_type"
-                control={control}
-                render={({ field }) => (
-                  <Select
-                    {...field}
-                    label="Loại từ khóa"
-                    variant="outlined"
-                    size={defaultSize}
-                  >
-                    {keywordTypes.map(option => (
-                      <MenuItem key={option.value} value={option.value}>
-                        {option.label}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                )}
-              />
-            </FormControl>
-            <Controller
-              name="keyword"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  style={{ width: 550 }}
-                  id="keyword"
-                  label="Từ khóa"
-                  size={defaultSize}
-                />
-              )}
-            />
-            <FormControl style={defaultWidth}>
-              <InputLabel id="status_label">Trạng thái thanh toán</InputLabel>
-              <Controller
-                name="status"
-                control={control}
-                render={({ field }) => (
-                  <Select
-                    {...field}
-                    labelId="Trạng thái thanh toán"
-                    variant="outlined"
-                    size={defaultSize}
-                  >
-                    {paymentStatus.map(option => (
-                      <MenuItem key={option.value} value={option.value}>
-                        {option.label}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                )}
-              />
-            </FormControl>
-            <FormControl style={defaultWidth}>
-              <InputLabel id="manage_by_label">Nhân viên chăm sóc</InputLabel>
-              <Controller
-                name="manage_by"
-                control={control}
-                render={({ field }) => (
-                  <Select
-                    {...field}
-                    label="Nhân viên chăm sóc"
-                    variant="outlined"
-                    size={defaultSize}
-                  >
-                    {cpanel.cpanels.map(option => (
-                      <MenuItem key={option.id} value={option.id}>
-                        {option.full_name}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                )}
-              />
-            </FormControl>
-          </Stack>
-          <Stack direction="row" spacing={2} style={{ paddingTop: '10px' }}>
-            <FormControl style={defaultWidth}>
-              <InputLabel id="date_type_label">Loại thời gian</InputLabel>
-              <Controller
-                name="date_type"
-                control={control}
-                render={({ field }) => (
-                  <Select
-                    {...field}
-                    labelId="date_type_label"
-                    label="Loại thời gian"
-                    variant="outlined"
-                    size={defaultSize}
-                  >
-                    {dateTypes.map(option => (
-                      <MenuItem key={option.value} value={option.value}>
-                        {option.label}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                )}
-              />
-            </FormControl>
-            <Controller
-              name="start_date"
-              control={control}
-              render={({ field }) => (
-                <DatePicker
-                  {...field}
-                  label="Ngày bắt đầu"
-                  inputFormat={defaultDateFormat}
-                  mask={defaultDateMask}
-                  maxDate={watch('end_date') || new Date()}
-                  onChange={date => {
-                    if (date !== null && isDateValid(date)) {
-                      const endDate = getValues('end_date');
-                      if (endDate === null) {
-                        setValue('end_date', new Date());
-                      }
-                    }
-                    field.onChange(date);
-                  }}
-                  renderInput={params => (
+          <Stack direction="row" spacing={1}>
+            <Stack>
+              <Stack direction="row" spacing={2} style={{ paddingTop: '10px' }}>
+                <FormControl style={defaultWidth}>
+                  <InputLabel id="keyword_type_label">Loại từ khóa</InputLabel>
+                  <Controller
+                    name="keyword_type"
+                    control={control}
+                    render={({ field }) => (
+                      <Select
+                        {...field}
+                        label="Loại từ khóa"
+                        variant="outlined"
+                        size={defaultSize}
+                      >
+                        {keywordTypes.map(option => (
+                          <MenuItem key={option.value} value={option.value}>
+                            {option.label}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    )}
+                  />
+                </FormControl>
+                <Controller
+                  name="keyword"
+                  control={control}
+                  render={({ field }) => (
                     <TextField
-                      {...params}
-                      style={defaultWidth}
+                      {...field}
+                      style={{ width: 550 }}
+                      id="keyword"
+                      label="Từ khóa"
                       size={defaultSize}
-                      error={!!errors.start_date}
-                      helperText={errors.start_date?.message}
                     />
                   )}
                 />
-              )}
-            />
-            <Controller
-              name="end_date"
-              control={control}
-              render={({ field }) => (
-                <DatePicker
-                  {...field}
-                  label="Ngày kết thúc"
-                  inputFormat={defaultDateFormat}
-                  mask={defaultDateMask}
-                  minDate={watch('start_date')}
-                  maxDate={new Date()}
-                  onChange={date => {
-                    if (date !== null && isDateValid(date)) {
-                      const startDate = getValues('start_date');
-                      if (startDate === null) {
-                        setValue('start_date', new Date());
-                      }
-                    }
-                    field.onChange(date);
-                  }}
-                  renderInput={params => (
-                    <TextField
-                      {...params}
-                      style={defaultWidth}
-                      size={defaultSize}
-                      error={!!errors.end_date}
-                      helperText={errors.end_date?.message}
+                <FormControl style={defaultWidth}>
+                  <InputLabel id="status_label">
+                    Trạng thái thanh toán
+                  </InputLabel>
+                  <Controller
+                    name="status"
+                    control={control}
+                    render={({ field }) => (
+                      <Select
+                        {...field}
+                        labelId="Trạng thái thanh toán"
+                        label="Trạng thái thanh toán"
+                        variant="outlined"
+                        size={defaultSize}
+                      >
+                        {paymentStatus.map(option => (
+                          <MenuItem key={option.value} value={option.value}>
+                            {option.label}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    )}
+                  />
+                </FormControl>
+              </Stack>
+              <Stack direction="row" spacing={2} style={{ paddingTop: '10px' }}>
+                <FormControl style={defaultWidth}>
+                  <InputLabel id="date_type_label">Loại thời gian</InputLabel>
+                  <Controller
+                    name="date_type"
+                    control={control}
+                    render={({ field }) => (
+                      <Select
+                        {...field}
+                        labelId="date_type_label"
+                        label="Loại thời gian"
+                        variant="outlined"
+                        size={defaultSize}
+                      >
+                        {dateTypes.map(option => (
+                          <MenuItem key={option.value} value={option.value}>
+                            {option.label}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    )}
+                  />
+                </FormControl>
+                <Controller
+                  name="start_date"
+                  control={control}
+                  render={({ field }) => (
+                    <DatePicker
+                      {...field}
+                      label="Ngày bắt đầu"
+                      inputFormat={defaultDateFormat}
+                      mask={defaultDateMask}
+                      maxDate={watch('end_date') || new Date()}
+                      onChange={date => {
+                        if (date !== null && isDateValid(date)) {
+                          const endDate = getValues('end_date');
+                          if (endDate === null) {
+                            setValue('end_date', new Date());
+                          }
+                        }
+                        field.onChange(date);
+                      }}
+                      renderInput={params => (
+                        <TextField
+                          {...params}
+                          style={defaultWidth}
+                          size={defaultSize}
+                          error={!!errors.start_date}
+                          helperText={errors.start_date?.message}
+                        />
+                      )}
                     />
                   )}
                 />
-              )}
-            />
-            <FormControl style={{ width: 335 }}>
-              <InputLabel id="paygate_id_label">Cổng thanh toán</InputLabel>
-              <Controller
-                name="paygate_id"
-                control={control}
-                render={({ field }) => (
-                  <Select
-                    {...field}
-                    labelId="paygate_id_label"
-                    label="Cổng thanh toán"
-                    variant="outlined"
-                    size={defaultSize}
-                  >
-                    {payGates.map(option => (
-                      <MenuItem key={option.value} value={option.value}>
-                        {option.label}
+                <Controller
+                  name="end_date"
+                  control={control}
+                  render={({ field }) => (
+                    <DatePicker
+                      {...field}
+                      label="Ngày kết thúc"
+                      inputFormat={defaultDateFormat}
+                      mask={defaultDateMask}
+                      minDate={watch('start_date')}
+                      maxDate={new Date()}
+                      onChange={date => {
+                        if (date !== null && isDateValid(date)) {
+                          const startDate = getValues('start_date');
+                          if (startDate === null) {
+                            setValue('start_date', new Date());
+                          }
+                        }
+                        field.onChange(date);
+                      }}
+                      renderInput={params => (
+                        <TextField
+                          {...params}
+                          style={defaultWidth}
+                          size={defaultSize}
+                          error={!!errors.end_date}
+                          helperText={errors.end_date?.message}
+                        />
+                      )}
+                    />
+                  )}
+                />
+                <FormControl style={{ width: 335 }}>
+                  <InputLabel id="paygate_id_label">Cổng thanh toán</InputLabel>
+                  <Controller
+                    name="paygate_id"
+                    control={control}
+                    render={({ field }) => (
+                      <Select
+                        {...field}
+                        labelId="paygate_id_label"
+                        label="Cổng thanh toán"
+                        variant="outlined"
+                        size={defaultSize}
+                      >
+                        <MenuItem key={0} value={0}>
+                          Tất cả
+                        </MenuItem>
+                        {paygates.map(paygate => (
+                          <MenuItem key={paygate.id} value={paygate.id}>
+                            {paygate.name}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    )}
+                  />
+                </FormControl>
+              </Stack>
+            </Stack>
+            <Stack style={{ paddingTop: '10px' }} spacing={1}>
+              <FormControl style={defaultWidth}>
+                <InputLabel id="manage_by_label">Nhân viên chăm sóc</InputLabel>
+                <Controller
+                  name="manage_by"
+                  control={control}
+                  render={({ field }) => (
+                    <Select
+                      {...field}
+                      label="Nhân viên chăm sóc"
+                      variant="outlined"
+                      size={defaultSize}
+                    >
+                      <MenuItem key={0} value={0}>
+                        Tất cả
                       </MenuItem>
-                    ))}
-                  </Select>
-                )}
-              />
-            </FormControl>
-
-            <Button
-              style={defaultWidth}
-              variant="contained"
-              type="Submit"
-              disabled={loading}
-            >
-              Tìm kiếm
-            </Button>
+                      {cpanel.cpanels.map(option => (
+                        <MenuItem key={option.id} value={option.id}>
+                          {option.full_name}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  )}
+                />
+              </FormControl>
+              <Button
+                style={{ width: 200, marginTop: '10px' }}
+                variant="contained"
+                type="Submit"
+                disabled={loading}
+              >
+                Tìm kiếm
+              </Button>
+            </Stack>
           </Stack>
         </form>
       </Paper>
-      {error !== undefined && <Alert severity="warning">{error.message}</Alert>}
 
       <DataTable
         columns={columns}
-        items={items}
+        items={items !== undefined && items.length > 0 ? items : []}
         limit={defaultLimit}
         stickyHeader
-        mode="unlimited"
-        page={curPage}
-        hasNext={hasNext}
+        mode="normal"
+        page={page}
+        pageCount={pageCount}
         onChange={onPageChange}
       />
     </Box>
