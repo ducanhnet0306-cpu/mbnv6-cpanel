@@ -14,7 +14,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { Title } from 'components/common';
 import * as yup from 'yup';
 import DataTable from 'components/common/data-table';
-import { websites, MSG_TYPES, roles } from 'utils';
+import { websites, roles } from 'utils';
 import { format } from 'date-fns';
 import Truncate from 'components/truncate';
 import {
@@ -31,10 +31,8 @@ import {
   Select,
   Typography
 } from '@mui/material';
-import router from 'next/router';
 import {
   isDateValid,
-  formatDateTime,
   resetTime,
   defaultDateFormat,
   defaultDateMask
@@ -57,7 +55,7 @@ const MenuProps = {
 };
 
 const limitDays = 180;
-const getEndDateValid = (start_date, end_date, limit) => {
+const getEndDateValid = (start_date, end_date) => {
   let startDate = new Date(start_date);
   let endDate = resetTime(end_date, 23, 59, 59, 999);
 
@@ -300,7 +298,7 @@ const Classified = ({ isClassifiedApproval }) => {
     let params = {
       keyword_type: 'Tên đăng nhập',
       keyword: '',
-      status: 'Hiệu lực',
+      status: 'Tất cả',
       role_id: roles.cpanels
     };
 
