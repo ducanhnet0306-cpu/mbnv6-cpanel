@@ -1,12 +1,9 @@
 import { SeoTemplate } from 'components/seos-templates';
-import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { seoTemplateAction } from 'redux/actions';
 
 export default function AddSeoTemplate() {
-  const router = useRouter();
-
   const dispatch = useDispatch();
   // Refactor later...
   useEffect(() => {

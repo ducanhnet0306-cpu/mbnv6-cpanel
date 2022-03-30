@@ -8,7 +8,7 @@ import {
   Typography
 } from '@mui/material';
 import DataTable, { RenderIsActive } from 'components/common/data-table';
-import { SnackbarWrapper, Title } from 'components/common';
+import { Title } from 'components/common';
 import { useEffect, useState, Fragment } from 'react';
 import { stringify } from 'query-string';
 import { useDispatch, useSelector } from 'react-redux';
@@ -17,7 +17,6 @@ import { MainContent } from 'components/layout/common';
 import { useRouter } from 'next/router';
 import { cityAction } from 'redux/actions';
 import { wardAction } from 'redux/actions';
-import { categoryAction } from 'redux/actions';
 import { seoTemplateAction } from 'redux/actions';
 import { streetAction } from 'redux/actions';
 import { projectAction } from 'redux/actions';
@@ -76,7 +75,7 @@ const RenderCommand = ({ cell, dispatch, router }) => {
             );
           }}
         >
-          {'Sửa'}
+          Sửa
         </Button>
 
         <Button
@@ -85,7 +84,7 @@ const RenderCommand = ({ cell, dispatch, router }) => {
           variant="contained"
           onClick={handleDelete}
         >
-          {'Xoá'}
+          Xoá
         </Button>
       </Stack>
     </>
@@ -140,9 +139,8 @@ const Seo = () => {
   // paramsReferTypeFilter lưu thông tin của brand_id và model_id trường hợp có hiện thị brand và model.
   const [paramsReferTypeFilter, setParamsReferTypeFilter] = useState(null);
 
-  const { pageInitial, seoTemplates, loading, message } = useSelector(
-    state => state.seoTemplate
-  );
+  const { pageInitial, seoTemplates, loading, message, getCategoryConfig } =
+    useSelector(state => state.seoTemplate);
   const { seo_pages, refer_types } = pageInitial;
   const {
     citiesConfig: { citiesConfigs }
@@ -150,7 +148,6 @@ const Seo = () => {
   const { results } = useSelector(state => state.ward);
   const { streetsByDistrictId } = useSelector(state => state.street);
   const { projects } = useSelector(state => state.project);
-  const { getCategoryConfig } = useSelector(state => state.category);
   const [districts, setDistricts] = useState([]);
 
   // Function
@@ -193,6 +190,10 @@ const Seo = () => {
       ...input,
       page_id: page_id,
       category_id: 0,
+      city_id: 0,
+      district_id: 0,
+      refer_type_id: 0,
+      refer_id: 0,
       params_category_filter: defaultParamsCategoryFilter,
       params_refer_type_filter: defaultParamsReferTypeFilter
     });
@@ -271,7 +272,7 @@ const Seo = () => {
     }
 
     dispatch(cityAction.getCities.request());
-    dispatch(categoryAction.getCategoryConfig.request());
+    dispatch(seoTemplateAction.getCategoryConfig.request());
     dispatch(seoTemplateAction.getPageInitial.request());
 
     if (!citiesConfigs) {
@@ -304,9 +305,16 @@ const Seo = () => {
 
   useEffect(() => {
     if (settingFilter !== null) {
-      if (settingFilter.has_brand && settingFilter.has_model) {
-        if (paramsReferTypeFilter) {
+      if (
+        settingFilter.has_brand &&
+        settingFilter.has_model &&
+        refer_types.length > 0
+      ) {
+        // paramsReferTypeFilter chỉ cần sử dụng khi brand và model điều hiển thị
+        let referCode = refer_types.find(r => r.id === input?.refer_id)?.code;
+        if (paramsReferTypeFilter && referCode === 'model') {
           // Set trị cho refer_id trường hợp có hiển thị brand và model
+
           if (paramsReferTypeFilter.model_id > 0) {
             setInput({
               ...input,
@@ -321,7 +329,7 @@ const Seo = () => {
         }
       }
     }
-  }, [paramsReferTypeFilter]);
+  }, [paramsReferTypeFilter, refer_types, input?.refer_id]);
 
   useEffect(() => {
     if (refer_types.length > 0) {
@@ -479,7 +487,9 @@ const Seo = () => {
           <Title name="Danh sách SEO" url={{ pathname: '/seos/templates' }} />
           <Stack direction="row" spacing={3}>
             <FormControl sx={{ minWidth: 200 }}>
-              <InputLabel id="page_id">Trang SEO</InputLabel>
+              <InputLabel size={defaultSize} id="page_id">
+                Trang SEO
+              </InputLabel>
               <Select
                 labelId="page_id"
                 label="Trang SEO"
@@ -487,7 +497,7 @@ const Seo = () => {
                 size={defaultSize}
                 MenuProps={MenuProps}
                 value={
-                  input?.page_id !== undefined
+                  input?.page_id !== undefined && seo_pages.length > 0
                     ? input.page_id
                     : seo_pages.length > 0
                     ? seo_pages[0].id
@@ -495,6 +505,11 @@ const Seo = () => {
                 }
                 onChange={handleCategoryFilter()}
               >
+                {seo_pages.length < 1 && (
+                  <MenuItem key={0} value={0}>
+                    <br />
+                  </MenuItem>
+                )}
                 {seo_pages.map(seo_page => (
                   <MenuItem key={seo_page.id} value={seo_page.id}>
                     {seo_page.name}
@@ -504,7 +519,9 @@ const Seo = () => {
             </FormControl>
             {settingFilter !== null && settingFilter.has_city && (
               <FormControl sx={{ minWidth: 200 }}>
-                <InputLabel id="city">Tỉnh thành</InputLabel>
+                <InputLabel size={defaultSize} id="city">
+                  Tỉnh thành
+                </InputLabel>
                 <Select
                   labelId="city"
                   label="Tỉnh thành"
@@ -555,7 +572,9 @@ const Seo = () => {
 
             {settingFilter !== null && settingFilter.has_district && (
               <FormControl sx={{ minWidth: 200 }}>
-                <InputLabel id="district">Quận/Huyện</InputLabel>
+                <InputLabel size={defaultSize} id="district">
+                  Quận/Huyện
+                </InputLabel>
                 <Select
                   id="districtId"
                   labelId="district"
@@ -587,7 +606,9 @@ const Seo = () => {
         <br />
         <Stack direction="row" spacing={3}>
           <FormControl sx={{ minWidth: 200 }}>
-            <InputLabel id="refer_type_id">Loại hình</InputLabel>
+            <InputLabel size={defaultSize} id="refer_type_id">
+              Loại hình
+            </InputLabel>
             <Select
               labelId="refer_type_id"
               label="Loại hình"
@@ -659,7 +680,9 @@ const Seo = () => {
         <div style={{ paddingTop: 15 }}>
           <Stack direction="row" spacing={3}>
             <FormControl sx={{ minWidth: 200 }}>
-              <InputLabel id="is_active">Trạng thái</InputLabel>
+              <InputLabel size={defaultSize} id="is_active">
+                Trạng thái
+              </InputLabel>
               <Select
                 labelId="is_active"
                 label="Trạng thái"
@@ -680,7 +703,9 @@ const Seo = () => {
             </FormControl>
 
             <FormControl sx={{ minWidth: 200 }}>
-              <InputLabel id="active_approve">Trạng thái phê duyệt</InputLabel>
+              <InputLabel size={defaultSize} id="active_approve">
+                Trạng thái phê duyệt
+              </InputLabel>
               <Select
                 labelId="active_approve"
                 label="Trạng thái phê duyệt"
@@ -708,10 +733,13 @@ const Seo = () => {
               variant="contained"
               onClick={e => {
                 e.preventDefault();
+                let inputCompact = input;
+                delete inputCompact['params_category_filter'];
+                delete inputCompact['params_refer_type_filter'];
                 router.push(
                   {
                     pathname: '/seos/templates/add',
-                    hash: stringify({ ...input })
+                    hash: stringify({ ...inputCompact })
                   },
                   null,
                   { shallow: true }

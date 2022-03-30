@@ -19,6 +19,12 @@ const initialState = {
   pageInitial: {
     seo_pages: [],
     refer_types: []
+  },
+
+  getCategoryConfig: {
+    ...apiState,
+    result: null,
+    loading: false
   }
 };
 
@@ -63,6 +69,9 @@ function seoTemplateReducer(state = initialState, action) {
         ...initialState,
         pageInitial: {
           ...state.pageInitial
+        },
+        getCategoryConfig: {
+          ...state.getCategoryConfig
         },
         open: true,
         message: {
@@ -250,7 +259,41 @@ function seoTemplateReducer(state = initialState, action) {
         }
       };
     }
-
+    // GET Category Config.
+    case seoTemplateAction.getCategoryConfig.REQUEST: {
+      return {
+        ...state,
+        getCategoryConfig: {
+          ...initialState.getCategoryConfig,
+          loading: true,
+          message: null
+        }
+      };
+    }
+    case seoTemplateAction.getCategoryConfig.SUCCESS: {
+      return {
+        ...state,
+        getCategoryConfig: {
+          ...initialState.getCategoryConfig,
+          result: response,
+          message: null
+        }
+      };
+    }
+    case seoTemplateAction.getCategoryConfig.FAILURE: {
+      return {
+        ...state,
+        getCategoryConfig: {
+          ...initialState.getCategoryConfig,
+          loading: false,
+          message: {
+            type: MSG_TYPES.ERROR,
+            content: error.message
+          }
+        }
+      };
+    }
+    // GET CategoryConfig.
     default:
       return state;
   }

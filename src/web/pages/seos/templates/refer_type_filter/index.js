@@ -19,7 +19,9 @@ const MenuProps = {
 const renderFilter = (filter, code, name, value, disabled, onChange) => {
   return (
     <FormControl sx={{ minWidth: 200 }}>
-      <InputLabel id={code}>{name}</InputLabel>
+      <InputLabel size={defaultSize} id={code}>
+        {name}
+      </InputLabel>
       <Select
         id={code}
         labelId={code}
@@ -34,6 +36,11 @@ const renderFilter = (filter, code, name, value, disabled, onChange) => {
         <MenuItem key={code} value={0}>
           <br />
         </MenuItem>
+        {filter.length < 1 && (
+          <MenuItem key={0} value={0}>
+            <br />
+          </MenuItem>
+        )}
         {filter.map(option => (
           <MenuItem key={option.id} value={option.id}>
             {option.name}
@@ -153,6 +160,7 @@ const ReferTypeFilter = props => {
             ? params.brand_id
             : 0,
           hasDistrictId ||
+            brands.length == 0 ||
             (referTypeCode !== 'brand' && referTypeCode !== 'model'),
           referTypeCode === 'brand' || referTypeCode === 'model'
             ? handleBrandIdChange
@@ -164,8 +172,10 @@ const ReferTypeFilter = props => {
           models,
           referTypeCode,
           refer_types.find(r => r.code == 'model')?.name,
-          params?.model_id !== undefined ? params.model_id : 0,
-          hasDistrictId || brands.length == 0 || referTypeCode !== 'model',
+          params?.model_id !== undefined && models.length > 0
+            ? params.model_id
+            : 0,
+          hasDistrictId || models.length == 0 || referTypeCode !== 'model',
           referTypeCode === 'brand' || referTypeCode === 'model'
             ? handleModelIdChange
             : () => 0

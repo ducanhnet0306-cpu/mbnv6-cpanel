@@ -29,12 +29,6 @@ export const initialState = {
     results: []
   },
 
-  getCategoryConfig: {
-    ...apiState,
-    result: null,
-    loading: false
-  },
-
   categories: [],
 
   getCategoryConfig: {
@@ -224,42 +218,6 @@ function categoryReducer(state = initialState, action) {
         }
       };
     }
-
-    // GET Category Config.
-    case categoryAction.getCategoryConfig.REQUEST: {
-      return {
-        ...state,
-        getCategoryConfig: {
-          ...initialState.getCategoryConfig,
-          loading: true,
-          message: null
-        }
-      };
-    }
-    case categoryAction.getCategoryConfig.SUCCESS: {
-      return {
-        ...state,
-        getCategoryConfig: {
-          ...initialState.getCategoryConfig,
-          result: response,
-          message: null
-        }
-      };
-    }
-    case categoryAction.getCategoryConfig.FAILURE: {
-      return {
-        ...state,
-        getCategoryConfig: {
-          ...initialState.getCategoryConfig,
-          loading: false,
-          message: {
-            type: MSG_TYPES.ERROR,
-            content: error.message
-          }
-        }
-      };
-    }
-    // GET CategoryConfig.
 
     // POST.
     case categoryAction.addCategory.REQUEST: {

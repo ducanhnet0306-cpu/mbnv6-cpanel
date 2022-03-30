@@ -60,6 +60,11 @@ const CategoryFilter = props => {
           value={params !== null ? params[0] : 0}
           onChange={handleSetParams(0)}
         >
+          {group.length < 1 && (
+            <MenuItem key={0} value={0}>
+              <br />
+            </MenuItem>
+          )}
           {group.map(member => (
             <MenuItem key={member.id} value={member.id}>
               {member.name}
@@ -86,7 +91,10 @@ const CategoryFilter = props => {
             var child = [];
 
             // Nếu category không có cấp con thì dừng lại.
-            if (props.data[value].childs === undefined) {
+            if (
+              props.data[value] === undefined ||
+              props.data[value].childs === undefined
+            ) {
               return;
             }
 
