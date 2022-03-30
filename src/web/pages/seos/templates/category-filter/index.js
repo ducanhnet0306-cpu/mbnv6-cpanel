@@ -75,7 +75,7 @@ const CategoryFilter = props => {
   };
 
   useEffect(() => {
-    if (params !== null) {
+    if (params !== null && props.data !== undefined) {
       props.setParams(params);
       var renderComponent = [];
       var levelShow = 0;
