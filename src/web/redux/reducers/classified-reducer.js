@@ -14,8 +14,21 @@ const initialState = {
   results: [],
   loading: false,
   open: false,
-  message: { type: null, content: null },
-  items: []
+  message: {
+    type: null,
+    content: null
+  },
+  items: [],
+  nDelete: false,
+  getClassifiedExpiresByUserId: {
+    total: 0,
+    loading: false,
+    message: { type: null, content: null }
+  },
+  restoreClassified: {
+    loading: false,
+    message: { type: null, content: null }
+  }
 };
 
 function classifiedReducer(state = initialState, action) {
@@ -24,30 +37,36 @@ function classifiedReducer(state = initialState, action) {
 
   switch (action.type) {
     // GET CLASSIFIED BY PHONE.
-    case classifiedAction.getClassifiedByPhoneNumber.REQUEST: {
+    case classifiedAction.getClassifiedExpiresByUserId.REQUEST: {
       return {
         ...state,
-        loading: true,
-        message: null
+        getClassifiedExpiresByUserId: {
+          ...state.getClassifiedExpiresByUserId,
+          total: 0,
+          loading: true
+        }
       };
     }
 
-    case classifiedAction.getClassifiedByPhoneNumber.SUCCESS: {
+    case classifiedAction.getClassifiedExpiresByUserId.SUCCESS: {
       return {
         ...state,
-        results: res,
-        loading: false,
-        status: true
+        getClassifiedExpiresByUserId: {
+          ...state.getClassifiedExpiresByUserId,
+          total: res.total,
+          loading: false
+        }
       };
     }
 
-    case classifiedAction.getClassifiedByPhoneNumber.FAILURE: {
+    case classifiedAction.getClassifiedExpiresByUserId.FAILURE: {
       return {
-        ...initialState,
-        open: true,
-        message: {
-          type: 'error',
-          content: 'Không tìm thấy thông tin!'
+        ...state,
+        getClassifiedExpiresByUserId: {
+          ...state.getClassifiedExpiresByUserId,
+          total: 0,
+          loading: false,
+          message: { type: 'error', content: action.error.message }
         }
       };
     }
@@ -147,24 +166,50 @@ function classifiedReducer(state = initialState, action) {
       };
     }
 
+    case classifiedAction.transfer.REQUEST:
+      return {
+        ...state,
+        transfer: {
+          loading: true,
+          response: undefined,
+          error: undefined
+        }
+      };
+    case classifiedAction.transfer.SUCCESS:
+      return {
+        ...state,
+        transfer: {
+          ...state.transfer,
+          loading: false,
+          response: res
+        }
+      };
+    case classifiedAction.transfer.FAILURE:
+      return {
+        ...state,
+        transfer: {
+          ...state.transfer,
+          loading: false,
+          error: action.error
+        }
+      };
+
     case classifiedAction.restoreClassified.REQUEST: {
       return {
         ...state,
-        loading: true,
-        message: null
+        restoreClassified: {
+          ...state.restoreClassified,
+          loading: true
+        }
       };
     }
 
     case classifiedAction.restoreClassified.SUCCESS: {
       return {
         ...state,
-        results: res,
-        loading: false,
-        status: true,
-        open: true,
-        message: {
-          type: 'success',
-          content: 'Phục hồi tin thành công'
+        restoreClassified: {
+          loading: false,
+          message: { type: 'success', content: 'Phục hồi tin thành công' }
         }
       };
     }
@@ -172,10 +217,9 @@ function classifiedReducer(state = initialState, action) {
     case classifiedAction.restoreClassified.FAILURE: {
       return {
         ...initialState,
-        open: true,
-        message: {
-          type: 'error',
-          content: 'Phục hồi tin thất bại'
+        restoreClassified: {
+          loading: false,
+          message: { type: 'error', content: action.error.message }
         }
       };
     }
@@ -184,6 +228,24 @@ function classifiedReducer(state = initialState, action) {
     case singleClassifiedActions.CLEAN_MESSAGE: {
       return { ...state, open: false, message: { type: null, content: null } };
     }
+
+    case classifiedAction.CLEAR_GET_CLASSIFIED_EXPIRES_BY_USER_ID_MESSAGE:
+      return {
+        ...state,
+        getClassifiedExpiresByUserId: {
+          ...state.getClassifiedExpiresByUserId,
+          message: { type: null, content: null }
+        }
+      };
+
+    case classifiedAction.CLEAR_RESTORE_CLASSIFIED_MESSAGE:
+      return {
+        ...state,
+        restoreClassified: {
+          ...state.restoreClassified,
+          message: { type: null, content: null }
+        }
+      };
 
     default:
       return state;
