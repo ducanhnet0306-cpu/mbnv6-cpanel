@@ -31,6 +31,7 @@ import filterCategoryReducer from './filter-category-reducer';
 import userCpanelReducer from './user-cpanel-reducer';
 import userSettingReducer from './user-setting-reducer';
 import brandReducer from './brand-reducer';
+import serviceReducer from './service-reducer';
 
 const rootReducer = combineReducers({
   city: cityReducer,
@@ -64,7 +65,8 @@ const rootReducer = combineReducers({
   banner: bannerReducer,
   userCpanel: userCpanelReducer,
   userSetting: userSettingReducer,
-  brand: brandReducer
+  brand: brandReducer,
+  service: serviceReducer
 });
 
 export default rootReducer;

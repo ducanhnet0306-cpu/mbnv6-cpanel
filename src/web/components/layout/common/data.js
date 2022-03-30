@@ -64,6 +64,10 @@ const data = [
       {
         name: 'Chuyển tin qua tài khoản khác',
         link: '/classifieds/transfer'
+      },
+      {
+        name: 'Tin chờ duyệt',
+        link: 'classifieds/wait-for-approval'
       }
     ],
     icon: <DynamicFeedIcon />

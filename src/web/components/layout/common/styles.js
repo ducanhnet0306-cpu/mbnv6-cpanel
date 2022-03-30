@@ -1,4 +1,4 @@
-import styled from 'styled-components';
+import styled, { css } from 'styled-components';
 
 const LayoutButtonGroup = styled.div`
   align-items: center;
@@ -155,6 +155,19 @@ const MainContent = styled.div`
   overflow: auto;
   padding: 0 10px;
 `;
+
+const Text = styled.div`
+  ${({ $line }) =>
+    $line &&
+    css`
+      -webkit-line-clamp: ${$line} !important;
+    `};
+  overflow: hidden;
+  text-overflow: ellipsis;
+  -webkit-line-clamp: 3;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+`;
 //padding-left: ${(props) => (props.vertical ? "70px" : "10px")};
 
 export {
@@ -177,5 +190,6 @@ export {
   LayoutTypeFrame,
   LayoutVertical,
   Main,
-  MainContent
+  MainContent,
+  Text
 };

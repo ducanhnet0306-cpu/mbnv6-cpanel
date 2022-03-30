@@ -17,7 +17,9 @@ export const classifiedServices = {
     usePrivateApi().get(`cpanel/classifieds/expires-by-user?${stringify(p)}`),
 
   restoreClassified: p => usePrivateApi().post(`cpanel/classifieds/restore`, p),
-  getClassifieds: () => usePrivateApi2().get(`classifieds`),
+  getClassifieds: p =>
+    usePrivateApi().get(`cpanel/classifieds?${stringify(p)}`),
+  getClassifiedApproval: () => usePrivateApi2().get(`classifieds`),
   // classified.
   undoClassifieds: p => usePrivateApi().put(`classifieds/${p.id}/undelete`, p)
 };
