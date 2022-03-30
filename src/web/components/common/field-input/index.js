@@ -1,10 +1,4 @@
-import {
-  FormControlLabel,
-  List,
-  ListItem,
-  ListItemIcon,
-  ListItemText
-} from '@mui/material';
+import { List, ListItem, ListItemIcon, ListItemText } from '@mui/material';
 import { formatCurrency, formatDateTime, formatNumber } from 'utils';
 import CheckIcon from '@mui/icons-material/Check';
 import {
@@ -15,13 +9,14 @@ import {
   wardServices
 } from 'services';
 import React, { useEffect, useState } from 'react';
-import { CheckBox } from '@mui/icons-material';
-import { LabelWrapper } from './styles';
+import { FieldInputWrapper, LabelWrapper } from './styles';
+import CheckBoxIcon from '@mui/icons-material/CheckBox';
+import CheckBoxOutlineBlankIcon from '@mui/icons-material/CheckBoxOutlineBlank';
 
 const FieldInput = React.memo(props => {
   const { label, input_type, value } = props;
   const [displayValue, setDisplayValue] = useState(undefined);
-  const [displayLabel, setDisplayLabel] = useState(true);
+  const [displayAsFlex, setDisplayAsFlex] = useState(false);
 
   useEffect(() => {
     getDisplayValue();
@@ -33,15 +28,12 @@ const FieldInput = React.memo(props => {
 
     switch (input_type) {
       case 'checkbox':
-        newDisplayValue = (
-          <FormControlLabel
-            sx={{ margin: 0 }}
-            label={label + ':'}
-            labelPlacement="start"
-            control={<CheckBox color="success" checked={value} disabled />}
-          />
+        newDisplayValue = value ? (
+          <CheckBoxIcon color="success" />
+        ) : (
+          <CheckBoxOutlineBlankIcon color="success" />
         );
-        setDisplayLabel(false);
+        setDisplayAsFlex(true);
         break;
 
       case 'text':
@@ -106,10 +98,10 @@ const FieldInput = React.memo(props => {
   };
 
   return (
-    <div>
-      {displayLabel && <LabelWrapper>{label + ': '}</LabelWrapper>}
+    <FieldInputWrapper flex={displayAsFlex}>
+      <LabelWrapper>{label + ': '}</LabelWrapper>
       {displayValue}
-    </div>
+    </FieldInputWrapper>
   );
 });
 
