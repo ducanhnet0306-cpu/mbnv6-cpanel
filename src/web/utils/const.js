@@ -172,3 +172,17 @@ export const ReferTypesDataSource = [
   { value: ReferTypesDataBase.project, label: 'Dự án' },
   { value: ReferTypesDataBase.wardOrStreet, label: 'Đường / Phường' }
 ];
+
+/** Trạng thái tin đăng. */
+export const CLASSIFIED_STATES = {
+  /** 1 - Máy duyệt. */
+  MACHINE: 1,
+  /** 2 - Chờ duyệt. */
+  WATING_TO_APPROVE: 2,
+  /** 5 - Đăng trước duyệt sau. */
+  POSTED_AND_WAITING_TO_APPROVE: 3,
+  /** 6 - Được đăng. */
+  APPROVED: 6,
+  /** 8 - Không đăng. */
+  REJECTED: 8
+};

@@ -47,6 +47,8 @@ export const classifiedAction = {
   CLEAR_TRANSFER: 'CLASSIFIED_CLEAR_TRANSFER',
   clearTransfer: () => action(classifiedAction.CLEAR_TRANSFER),
 
+  getReview: { ...createRequestTypes('CLASSIFIED_GET_REVIEW') },
+
   saga: {
     *watchAll() {
       const saga = classifiedAction.saga;
@@ -57,7 +59,8 @@ export const classifiedAction = {
         saga.watchRestoreClassified,
         saga.watchGetClassifieds,
         saga.watchUndoClassifieds,
-        saga.watchGetClassifiedApproval
+        saga.watchGetClassifiedApproval,
+        saga.watchGetReview
       ];
       yield utilAction.watchAll(items);
     },
@@ -100,6 +103,10 @@ export const classifiedAction = {
         classifiedAction.getClassifiedApproval.REQUEST,
         getClassifiedApproval
       );
+    },
+
+    *watchGetReview() {
+      yield takeEvery(classifiedAction.getReview.REQUEST, getReview);
     }
   }
 };
@@ -136,4 +143,9 @@ const undoClassifieds = utilAction.bind(
 const getClassifiedApproval = utilAction.bind(
   classifiedAction.getClassifiedApproval,
   classifiedServices.getClassifiedApproval
+);
+
+const getReview = utilAction.bind(
+  classifiedAction.getReview,
+  classifiedServices.getReview
 );
