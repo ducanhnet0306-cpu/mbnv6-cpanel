@@ -658,7 +658,7 @@ const ReviewClassified = () => {
             </Stack>
           </Grid>
 
-          <Grid item xs={1}>
+          <Grid item xs="auto">
             <Divider orientation="vertical" />
           </Grid>
 
