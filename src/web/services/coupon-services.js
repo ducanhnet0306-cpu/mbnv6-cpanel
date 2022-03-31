@@ -1,0 +1,14 @@
+import { useApi } from './api';
+import { stringify } from 'query-string';
+
+const WALLET_API_URL = process.env.MBNV6_API_URL + '/wallet/v1/';
+
+const useWalletPrivateApi = () => useApi(WALLET_API_URL, true);
+
+export const couponServices = {
+  getCoupons: p => useWalletPrivateApi().get(`coupons?${stringify(p)}`),
+  getRewards: p => useWalletPrivateApi().get(`rewards/all`),
+  getRewardTypes: p => useWalletPrivateApi().get(`reward-types/all`),
+
+  activeCoupon: p => useWalletPrivateApi().put(`coupons/${p.id}/active`, p)
+};

@@ -12,7 +12,8 @@ export function SelectFilter({
   value,
   label,
   dataSource,
-  attribute
+  attribute,
+  sx
 }) {
   let mapField = {};
   if (attribute) {
@@ -32,7 +33,7 @@ export function SelectFilter({
   );
 
   return (
-    <Stack flex="1" flexBasis="20%">
+    <Stack flex="1" flexBasis="20%" {...sx}>
       <FormControl sx={{ m: 1 }}>
         <InputLabel>{label}</InputLabel>
         <Select value={value} label={label} onChange={handleChange}>

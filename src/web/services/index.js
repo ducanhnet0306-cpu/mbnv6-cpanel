@@ -31,3 +31,4 @@ export * from './user-cpanel-services';
 export * from './user-setting-services';
 export * from './brand-services';
 export * from './service-services';
+export * from './coupon-services';
