@@ -107,6 +107,16 @@ const data = [
     icon: <AccountBalanceWalletIcon />
   },
   {
+    menu: 'Khuyến mãi',
+    subMenu: [
+      {
+        name: 'Danh sách',
+        link: '/coupons'
+      }
+    ],
+    icon: <AccountBalanceWalletIcon />
+  },
+  {
     menu: 'Posting UI',
     icon: <PostAddIcon />,
     subMenu: [
@@ -159,10 +169,10 @@ const data = [
   {
     menu: 'Bộ lọc',
     subMenu: [
-        {
-            name: 'Thiết lập',
-            link: '/filters/config'
-        }
+      {
+        name: 'Thiết lập',
+        link: '/filters/config'
+      }
     ],
     icon: <FilterAltIcon />
   }
