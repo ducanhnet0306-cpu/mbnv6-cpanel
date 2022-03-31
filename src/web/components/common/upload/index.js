@@ -23,10 +23,10 @@ import {
   StepUploadImgWrapper,
   ImageUploadWrapper,
   ImageNumberWrapper,
-  Error,
-  TitleWrapper
+  Error
 } from './style';
 import PropTypes from 'prop-types';
+import { LabelWrapper } from '../field-input';
 
 const propTypes = {
   /** Định danh component. */
@@ -258,7 +258,7 @@ const Upload = props => {
   return (
     <>
       <StepUploadImgWrapper>
-        <TitleWrapper>{title}</TitleWrapper>
+        <LabelWrapper>{title}</LabelWrapper>
 
         {files.length > 0 ? (
           <>

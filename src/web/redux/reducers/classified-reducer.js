@@ -28,7 +28,7 @@ const initialState = {
   restoreClassified: {
     loading: false,
     message: { type: null, content: null }
-    },
+  },
   getClassifiedApproval: {
     total: 0,
     classifiedApproval: [],
@@ -45,6 +45,7 @@ const initialState = {
     message: { type: null, content: null }
   },
   defaultLimit: 20,
+  getReview: { classified: undefined, message: { ...DEFAULT_MSG } }
 };
 
 function classifiedReducer(state = initialState, action) {
@@ -319,6 +320,22 @@ function classifiedReducer(state = initialState, action) {
         }
       };
     }
+    // Get classified to review.
+    case classifiedAction.getReview.REQUEST:
+      return {
+        ...state,
+        getReview: { classified: undefined, message: { ...DEFAULT_MSG } }
+      };
+    case classifiedAction.getReview.SUCCESS:
+      return { ...state, getReview: { ...state.getReview, classified: res } };
+    case classifiedAction.getReview.FAILURE:
+      return {
+        ...state,
+        getReview: {
+          ...state.getReview,
+          message: { type: MSG_TYPES.ERROR, content: action.error?.message }
+        }
+      };
 
     default:
       return state;

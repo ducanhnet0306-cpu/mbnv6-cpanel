@@ -5,5 +5,6 @@ const usePrivateApi = () => useApi(LISTING_API_URL, true);
 const usePublicApi = () => useApi(LISTING_API_URL, false);
 
 export const postingServices = {
-  getPostingGroups: () => usePublicApi().get(`postings/groups`)
+  getPostingGroups: () => usePublicApi().get(`postings/groups`),
+  getPostingConfig: p => usePublicApi().get('postings/config/' + p.flow_id)
 };

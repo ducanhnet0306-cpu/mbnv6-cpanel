@@ -127,7 +127,8 @@ export const resources = {
       'Ngày bắt đầu không được lớn hơn Ngày kết thúc',
     /** Ngày kết thúc không được nhỏ hơn Ngày bắt đầu. */
     endDateMustGreaterThanStartDate:
-      'Ngày kết thúc không được nhỏ hơn Ngày bắt đầu'
+      'Ngày kết thúc không được nhỏ hơn Ngày bắt đầu',
+    reviewPageTitle: 'Duyệt tin'
   },
   deposit: {
     /** Ví MBN */
