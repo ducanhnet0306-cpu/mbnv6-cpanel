@@ -175,6 +175,7 @@ const TransferClassified = () => {
       const data = {
         from_user_id: fromUser.user.id,
         to_user_id: toUser.user.id,
+        to_agent_id: toUser.user.agent_user_id,
         start_date,
         end_date
       };
