@@ -14,8 +14,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { Title } from 'components/common';
 import * as yup from 'yup';
 import DataTable from 'components/common/data-table';
-import { websites, roles } from 'utils';
-import { format } from 'date-fns';
+import { classified_source, roles } from 'utils';
 import Truncate from 'components/truncate';
 import {
   Backdrop,
@@ -54,24 +53,6 @@ const MenuProps = {
   }
 };
 
-const limitDays = 180;
-const getEndDateValid = (start_date, end_date) => {
-  let startDate = new Date(start_date);
-  let endDate = resetTime(end_date, 23, 59, 59, 999);
-
-  let newEndDate = new Date(startDate.setDate(startDate.getDate() + limitDays));
-  newEndDate = resetTime(newEndDate, 23, 59, 59, 999);
-
-  const checkDate =
-    (newEndDate.getTime() - endDate.getTime()) / (1000 * 60 * 60 * 24);
-
-  if (checkDate.toFixed() < 0) {
-    return newEndDate;
-  } else {
-    return endDate;
-  }
-};
-
 const schema = yup
   .object({
     date_type: yup.string(),
@@ -91,17 +72,6 @@ const schema = yup
         yup.ref('start_date'),
         'Ngày kết thúc không được nhỏ hơn ngày bắt đầu'
       )
-      .when('start_date', (start_date, field, obj) => {
-        if (isDateValid(start_date) && isDateValid(obj.value)) {
-          let endDateValid = getEndDateValid(start_date, obj.value, limitDays);
-          return field.max(
-            endDateValid,
-            'Ngày kết thúc không được vượt 180 hơn ngày bắt đầu.(' +
-              format(endDateValid, 'dd/MM/yyyy') +
-              ')'
-          );
-        }
-      })
   })
   .required();
 
@@ -221,6 +191,35 @@ const Classified = ({ isClassifiedApproval }) => {
     );
   };
 
+  const renderActions = cell => {
+    const { id } = cell.row.original;
+
+    return (
+      <>
+        <Stack direction="row" spacing={2}>
+          <Button
+            color="warning"
+            size="small"
+            variant="contained"
+            onClick={e => {
+              e.preventDefault();
+              router.push(
+                {
+                  pathname: '/classifieds/review',
+                  hash: stringify({ id: id })
+                },
+                null,
+                { shallow: true }
+              );
+            }}
+          >
+            Duyệt tin
+          </Button>
+        </Stack>
+      </>
+    );
+  };
+
   const columns = useMemo(
     () => [
       {
@@ -232,13 +231,19 @@ const Classified = ({ isClassifiedApproval }) => {
       },
       {
         Header: 'Nội Dung',
-        width: 150,
+        width: 300,
         Cell: cell => renderContent(cell)
       },
       {
         Header: 'Thông tin',
-        width: 70,
+        width: 150,
         Cell: cell => renderInformation(cell)
+      },
+      {
+        id: 'actions',
+        Header: 'Thao tác',
+        width: 50,
+        Cell: cell => renderActions(cell)
       }
     ],
     []
@@ -256,7 +261,7 @@ const Classified = ({ isClassifiedApproval }) => {
     defaultValues: {
       process_state: process_state_type[0].value,
       date_type: dateTypes[0].value,
-      source_id: websites[0].value,
+      source_id: classified_source[0].value,
       start_date: defaultStartDate,
       end_date: new Date(),
       keyword_type: '',
@@ -388,17 +393,30 @@ const Classified = ({ isClassifiedApproval }) => {
       // Ngày kết thúc cần có time là '23:59:59'.
       params.end_date = resetTime(end_date, 23, 59, 59, 999).toISOString();
     }
-    router.push(
-      {
-        pathname: '/classifieds/wait-for-approval',
-        hash: stringify(params)
-      },
-      undefined,
-      { shallow: true }
-    );
+    if (isClassifiedApproval) {
+      router.push(
+        {
+          pathname: '/classifieds',
+          hash: stringify(params)
+        },
+        undefined,
+        { shallow: true }
+      );
 
-    dispatch(classifiedAction.getClassifieds.request(params));
+      dispatch(classifiedAction.getClassifieds.request(params));
+    } else {
+      router.push(
+        {
+          pathname: '/classifieds/wait-for-approval',
+          hash: stringify(params)
+        },
+        undefined,
+        { shallow: true }
+      );
+      dispatch(classifiedAction.getClassifieds.request(params));
+    }
   };
+
   return (
     <Box m={4}>
       {isClassifiedApproval ? (
@@ -451,7 +469,7 @@ const Classified = ({ isClassifiedApproval }) => {
                     label="Website"
                     variant="outlined"
                   >
-                    {websites.map(option => (
+                    {classified_source.map(option => (
                       <MenuItem key={option.value} value={option.value}>
                         {option.label}
                       </MenuItem>
