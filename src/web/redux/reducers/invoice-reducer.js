@@ -1,6 +1,7 @@
 import { addIndex, getPageInfo, MSG_TYPES, unicode } from 'utils';
 import { invoiceAction } from 'redux/actions/invoice-action';
 import { fabClasses } from '@mui/material';
+import { resources } from 'resources';
 
 export const initialState = {
   isFirstLoad: true,
@@ -85,6 +86,14 @@ export const initialState = {
     ]
   },
 
+  paidInvoice: {
+    loading: false,
+    message: {
+      type: null,
+      content: null
+    },
+    refesh: false
+  },
   paidError: undefined
 };
 
@@ -142,7 +151,6 @@ function invoiceReducer(state = initialState, action) {
           loading: true,
           message: null
         },
-        paidError: undefined,
         phones: []
       };
     }
@@ -154,8 +162,7 @@ function invoiceReducer(state = initialState, action) {
           ...response,
           loading: false,
           message: null
-        },
-        paidError: undefined
+        }
       };
     }
 
@@ -170,7 +177,6 @@ function invoiceReducer(state = initialState, action) {
             content: error.message
           }
         },
-        paidError: undefined,
         phones: []
       };
     }
@@ -178,23 +184,40 @@ function invoiceReducer(state = initialState, action) {
     case invoiceAction.paidInvoice.REQUEST: {
       return {
         ...state,
-        paidError: undefined
+        paidInvoice: {
+          ...initialState.paidInvoice,
+          loading: true,
+          message: null
+        }
       };
     }
 
     case invoiceAction.paidInvoice.SUCCESS: {
       return {
         ...state,
-        paidError: undefined
+        paidInvoice: {
+          ...initialState.paidInvoice,
+          loading: false,
+          message: {
+            type: MSG_TYPES.SUCCESS,
+            content: resources.common.updateSuccess
+          },
+          refesh: true
+        }
       };
     }
 
     case invoiceAction.paidInvoice.FAILURE: {
       return {
         ...state,
-        paidError: {
-          type: MSG_TYPES.ERROR,
-          content: error.message
+        paidInvoice: {
+          ...initialState.paidInvoice,
+          loading: false,
+          message: {
+            type: MSG_TYPES.ERROR,
+            content: error.message
+          },
+          refesh: false
         }
       };
     }
@@ -210,7 +233,10 @@ function invoiceReducer(state = initialState, action) {
           ...state.invoice,
           message: null
         },
-        paidError: undefined
+        paidInvoice: {
+          ...state,
+          message: null
+        }
       };
     }
     default:

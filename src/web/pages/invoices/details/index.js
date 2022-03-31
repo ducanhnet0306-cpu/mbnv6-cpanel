@@ -40,13 +40,17 @@ const InvoiceDetails = () => {
 
   // handle modal PaidInvoice
   const [open, setOpen] = useState(false);
-  const [refesh, setRefesh] = useState(false);
-  const handleOpen = () => setOpen(true);
+  const [paymentDate, setPaymentDate] = useState(new Date());
+  const handleOpen = () => {
+    setOpen(true);
+    setPaymentDate(new Date());
+  };
   const handleClose = () => setOpen(false);
 
-  const { invoice, invoiceDetails, paidError } = useSelector(
+  const { invoice, invoiceDetails, paidInvoice } = useSelector(
     state => state.invoice
   );
+  const { loading: paidLoading, message: paidMessage, refesh } = paidInvoice;
   const { loading, message } = invoice;
   const { phones } = useSelector(state => state.user.getUserPhones);
   const { details, service, customerInfo } = invoiceDetails;
@@ -69,11 +73,8 @@ const InvoiceDetails = () => {
 
   useEffect(() => {
     if (refesh) {
-      if (paidError !== undefined) {
-        getInvoiceById(invoice.id);
-      }
+      getInvoiceById(invoice.id);
     }
-    setRefesh(false);
     handleClose();
   }, [refesh]);
 
@@ -83,15 +84,24 @@ const InvoiceDetails = () => {
       toast(content, { type });
       dispatch(invoiceAction.cleanMessage());
     }
-  }, [message]);
-
-  useEffect(() => {
-    if (paidError !== undefined && paidError.type === MSG_TYPES.ERROR) {
-      let { type, content } = paidError;
+    if (paidMessage !== null) {
+      let { type, content } = paidMessage;
       toast(content, { type });
       dispatch(invoiceAction.cleanMessage());
     }
-  }, [paidError]);
+  }, [message, paidMessage]);
+
+  useEffect(() => {
+    if (
+      paidMessage !== null &&
+      paidMessage.type === MSG_TYPES.ERROR &&
+      paidMessage.type === MSG_TYPES.SUCCESS
+    ) {
+      let { type, content } = paidMessage;
+      toast(content, { type });
+      dispatch(invoiceAction.cleanMessage());
+    }
+  }, [paidMessage]);
   const getInvoiceById = id => {
     dispatch(invoiceAction.getInvoiceById.request({ id }));
   };
@@ -100,7 +110,7 @@ const InvoiceDetails = () => {
     dispatch(userAction.getUserPhones.request({ id }));
   };
 
-  const paidInvoice = (id, paygate_id, payment_date, tran_code) => {
+  const handlePaidInvoice = (id, paygate_id, payment_date, tran_code) => {
     dispatch(
       invoiceAction.paidInvoice.request({
         id,
@@ -109,7 +119,6 @@ const InvoiceDetails = () => {
         tran_code
       })
     );
-    setRefesh(true);
   };
 
   const Item = styled(Paper)(({ theme }) => ({
@@ -134,7 +143,7 @@ const InvoiceDetails = () => {
       <h1>Chi tiết hóa đơn</h1>
 
       <Backdrop
-        open={loading}
+        open={loading || paidLoading}
         sx={{ zIndex: theme => theme.zIndex.drawer + 1 }}
       >
         <CircularProgress />
@@ -223,13 +232,13 @@ const InvoiceDetails = () => {
                   code={invoice.code}
                   paygate_id={invoice.paygate_id}
                   tran_code={invoice.tran_code}
-                  payment_date={invoice.payment_date}
+                  payment_date={paymentDate}
                   onClose={() => handleClose()}
                   onClick={() =>
-                    paidInvoice(
+                    handlePaidInvoice(
                       invoice.id,
                       invoice.paygate_id,
-                      invoice.payment_date,
+                      paymentDate,
                       invoice.tran_code
                     )
                   }
