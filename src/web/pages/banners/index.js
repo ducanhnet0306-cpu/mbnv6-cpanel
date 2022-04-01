@@ -22,13 +22,13 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
-import { bannerAction } from 'redux/actions/banner-action';
+import { bannerAction } from 'redux/actions';
 import { resources } from 'resources';
 import {
   defaultDateFormat,
   defaultDateMask,
-  MSG_TYPES,
-  resetTime
+  formatDateTime,
+  MSG_TYPES
 } from 'utils';
 import * as yup from 'yup';
 
@@ -53,23 +53,20 @@ const dateFields = [
   { label: 'Ngày tạo', value: 'created' }
 ];
 
+const dateFormat = 'yyyy-MM-dd';
+
 const schema = yup
   .object({
     start_date: yup
       .date()
       .required(resources.banner.startDateIsRequired)
       .nullable()
-      .typeError(resources.banner.startDateIsInvalid)
-      .max(yup.ref('end_date'), resources.banner.startDateMustLessThanEndDate),
+      .typeError(resources.banner.startDateIsInvalid),
     end_date: yup
       .date()
       .required(resources.banner.endDateIsRequired)
       .nullable()
       .typeError(resources.banner.endDateIsInvalid)
-      .min(
-        yup.ref('start_date'),
-        resources.banner.endDateMustGreaterThanStartDate
-      )
   })
   .required();
 
@@ -177,8 +174,8 @@ const Banners = () => {
   const filterBanners = data => {
     const { start_date, end_date } = data;
     if (start_date !== null && end_date !== null) {
-      data.start_date = resetTime(start_date, 0, 0, 0).toISOString();
-      data.end_date = resetTime(end_date, 23, 59, 59, 999).toISOString();
+      data.start_date = formatDateTime(start_date, dateFormat);
+      data.end_date = formatDateTime(end_date, dateFormat);
     }
     // status kiểu bool nên treat chỗ này.
     if (data.status === 0) {
@@ -240,8 +237,16 @@ const Banners = () => {
       { Header: 'Trang', accessor: 'page', width: 170 },
       { Header: 'Vị trí', accessor: 'code', width: 170 },
       { Header: 'Hiệu lực', accessor: 'publish', Cell: RenderIsActive },
-      { Header: 'Ngày bắt đầu', accessor: 'publish_at', Cell: RenderDate },
-      { Header: 'Ngày hết hạn', accessor: 'expired_at', Cell: RenderDate },
+      {
+        Header: 'Ngày bắt đầu',
+        accessor: 'publish_at',
+        Cell: ({ cell }) => RenderDate({ cell, dateFormat: defaultDateFormat })
+      },
+      {
+        Header: 'Ngày hết hạn',
+        accessor: 'expired_at',
+        Cell: ({ cell }) => RenderDate({ cell, dateFormat: defaultDateFormat })
+      },
       { Header: 'Ngày cập nhật', accessor: 'updated', Cell: RenderDate },
       {
         id: 'commands',
@@ -387,7 +392,7 @@ const Banners = () => {
                   label="Ngày bắt đầu"
                   inputFormat={defaultDateFormat}
                   mask={defaultDateMask}
-                  maxDate={watch('end_date') || new Date()}
+                  maxDate={watch('end_date') || null}
                   renderInput={params => (
                     <TextField
                       {...params}
@@ -411,7 +416,6 @@ const Banners = () => {
                   inputFormat={defaultDateFormat}
                   mask={defaultDateMask}
                   minDate={watch('start_date')}
-                  maxDate={new Date()}
                   renderInput={params => (
                     <TextField
                       {...params}
