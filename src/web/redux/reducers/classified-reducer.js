@@ -8,16 +8,14 @@ const getClassifiedNotExpired = {
   total: undefined,
   message: { ...DEFAULT_MSG }
 };
+
 const initialState = {
   result: {},
   getClassifiedNotExpired,
   results: [],
   loading: false,
   open: false,
-  message: {
-    type: null,
-    content: null
-  },
+  message: { type: null, content: null },
   items: [],
   nDelete: false,
   getClassifiedExpiresByUserId: {
@@ -25,10 +23,7 @@ const initialState = {
     loading: false,
     message: { type: null, content: null }
   },
-  restoreClassified: {
-    loading: false,
-    message: { type: null, content: null }
-  },
+  restoreClassified: { loading: false, message: { type: null, content: null } },
   getClassifiedApproval: {
     total: 0,
     classifiedApproval: [],
@@ -45,7 +40,8 @@ const initialState = {
     message: { type: null, content: null }
   },
   defaultLimit: 20,
-  getReview: { classified: undefined, message: { ...DEFAULT_MSG } }
+  getReview: { classified: undefined, message: { ...DEFAULT_MSG } },
+  classifiedErrors: null
 };
 
 function classifiedReducer(state = initialState, action) {
@@ -320,14 +316,25 @@ function classifiedReducer(state = initialState, action) {
         }
       };
     }
+
     // Get classified to review.
     case classifiedAction.getReview.REQUEST:
       return {
         ...state,
-        getReview: { classified: undefined, message: { ...DEFAULT_MSG } }
+        getReview: {
+          classified: undefined,
+          is_locked: false,
+          message: { ...DEFAULT_MSG }
+        }
       };
     case classifiedAction.getReview.SUCCESS:
-      return { ...state, getReview: { ...state.getReview, classified: res } };
+      const message = { ...DEFAULT_MSG };
+      // Có thông báo trả về.
+      if (res.message) {
+        message.type = MSG_TYPES.WARNING;
+        message.content = res.message;
+      }
+      return { ...state, getReview: { ...state.getReview, ...res, message } };
     case classifiedAction.getReview.FAILURE:
       return {
         ...state,
@@ -336,6 +343,23 @@ function classifiedReducer(state = initialState, action) {
           message: { type: MSG_TYPES.ERROR, content: action.error?.message }
         }
       };
+
+    // Clear review data.
+    case classifiedAction.CLEAR_REVIEW:
+      return {
+        ...state,
+        getReview: {
+          classified: undefined,
+          is_lock: false,
+          message: { ...DEFAULT_MSG }
+        }
+      };
+
+    // Classified errors.
+    case classifiedAction.getClassifiedErrors.SUCCESS:
+      return { ...state, classifiedErrors: res };
+    case classifiedAction.getClassifiedErrors.FAILURE:
+      return { ...state, classifiedErrors: null };
 
     default:
       return state;

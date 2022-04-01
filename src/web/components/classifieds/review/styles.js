@@ -9,3 +9,10 @@ export const ActionWrapper = styled.div`
   padding-bottom: 3px;
   z-index: 1000;
 `;
+
+export const WarningMessageWrapper = styled.div`
+  margin-top: 5px;
+  display: flex;
+  color: #ed6c02;
+  gap: 5px;
+`;

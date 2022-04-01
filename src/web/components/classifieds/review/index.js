@@ -42,7 +42,8 @@ import {
 import { classifiedServices, postingServices } from 'services';
 import { toast } from 'react-toastify';
 import Link from 'next/link';
-import { ActionWrapper } from './styles';
+import { ActionWrapper, WarningMessageWrapper } from './styles';
+import WarningIcon from '@mui/icons-material/Warning';
 
 const MUABAN_URL = process.env.MUABAN_URL;
 
@@ -57,17 +58,6 @@ const refer_type_id = REFER_TYPES.CLASSIFIEDS;
 const dateTimeFormat = 'HH:mm dd/MM/yyyy';
 
 const buttonIds = { save: 'save', save_and_next: 'save_and_next' };
-
-const errorOptions = [
-  { label: '0 - Lỗi Trùng Lặp Nội Dung (Spam)', value: 0 },
-  { label: '1 - Lỗi Dùng Tiếng Việt Không Dấu', value: 1 },
-  { label: '2 - Lỗi In Hoa Nội Dung', value: 2 },
-  { label: '3 - Lỗi Nội Dung Quá Ngắn', value: 3 },
-  { label: '4 - Lỗi Hình Ảnh', value: 4 },
-  { label: '5 - Lỗi Thiếu Giấy Tờ', value: 5 },
-  { label: '6 - Lỗi Quy Định Chung', value: 6 },
-  { label: '7 - Ngưng theo yêu cầu khách', value: 7 }
-];
 
 /** Danh sách key của trường nằm ở mục chính (Có thể cho chỉnh sửa). */
 const mainFields = [
@@ -123,8 +113,8 @@ const formDefaultValues = {
   phone: '',
   contact_name: '',
   price: 0,
-  covers: [''],
-  images: '',
+  covers: [],
+  images: [],
   video_url: '',
   total_images: 0,
   has_video: true,
@@ -151,38 +141,6 @@ const formDefaultValues = {
   updated_by: 0,
   created: '',
   updated: '',
-  is_property: true,
-  is_job: true,
-  is_vehicle: true,
-
-  classified_id: '',
-  property_type: 0,
-  property_subtype: 0,
-  street_id: '',
-  project_id: '',
-  bedroom: 0,
-  bathroom: 0,
-  area: 0,
-  land_area: 0,
-  living_area: 0,
-  width: 0,
-  length: 0,
-  road_width: 0,
-  street_number: '',
-  street_number_display: true,
-  unit_number: '',
-  unit_number_display: true,
-  block: '',
-  floor_number: 0,
-  floors: 0,
-  direction_id: 0,
-  balcony_direction_id: '',
-  legal_id: '',
-  features: [0],
-  furnishing: 0,
-  latitude: 0,
-  longitude: 0,
-  is_owner: true,
 
   publish: true,
   publish_at: '',
@@ -200,8 +158,7 @@ const formDefaultValues = {
   total_views: 0,
   total_favorites: 0,
 
-  status_id: CLASSIFIED_STATES.APPROVED,
-  errors: []
+  status_id: CLASSIFIED_STATES.APPROVED
 };
 
 let cities = [];
@@ -217,12 +174,12 @@ const ReviewClassified = () => {
     citiesConfig: { citiesConfigs }
   } = useSelector(state => state.city);
   const {
-    getReview: { classified, message: getClassifiedMessage }
+    getReview: { classified, is_locked, message: getClassifiedMessage },
+    classifiedErrors
   } = useSelector(state => state.classified);
 
   const [districts, setDistricts] = useState([]);
   const [postingConfigs, setPostingConfigs] = useState(undefined);
-  const [images, setImages] = useState([]);
   const [loadingButtons, setLoadingButtons] = useState({
     [buttonIds.save]: false,
     [buttonIds.save_and_next]: false
@@ -243,6 +200,18 @@ const ReviewClassified = () => {
     resolver: yupResolver(schema),
     mode: 'onBlur'
   });
+
+  // Clear data when unmount.
+  useEffect(() => {
+    return () => dispatch(classifiedAction.clearReview());
+  }, []);
+
+  // Fetch classified errors.
+  useEffect(() => {
+    if (!classifiedErrors || classifiedErrors.length === 0) {
+      dispatch(classifiedAction.getClassifiedErrors.request());
+    }
+  }, []);
 
   // Fetch cities config.
   useEffect(() => {
@@ -316,22 +285,16 @@ const ReviewClassified = () => {
       let category = `${categoryName} > ${subCategoryName}`;
 
       // Hình ảnh.
-      let images = [];
-      if (classified.images) {
-        if (typeof classified.images === 'string') {
-          try {
-            images = JSON.parse(classified.images);
-          } catch (err) {
-            console.error('classified.images', err);
-          }
-        } else if (typeof classified.images === 'object') {
-          images = classified.images;
-        }
-        setImages(images.map(img => ({ id: img.ImageId, url: img.url })));
+      const images = classified.images || [];
+
+      // Dựa vào error_id để biết trạng thái trước đó là Đăng hay Không đăng.
+      let status_id = CLASSIFIED_STATES.APPROVED;
+      if (classified.error_id > 0) {
+        status_id = CLASSIFIED_STATES.REJECTED;
       }
 
       // Reset form data.
-      reset({ ...currentValue, ...classified, category, images });
+      reset({ ...currentValue, ...classified, status_id, category, images });
 
       // Gọi api lấy posting configs.
       getPostingConfigs(classified.flow_id);
@@ -346,10 +309,11 @@ const ReviewClassified = () => {
     }
   }, [getClassifiedMessage]);
 
-  // Scroll tới vùng chọn lỗi.
+  // Scroll tới vùng chọn lỗi, dùng useEffect vì khi chưa chọn "Không đăng"
+  // thì danh sách lỗi chưa được render, nên scroll hoạt động không đúng mong muôn.
   useEffect(() => {
     if (watch('status_id') == CLASSIFIED_STATES.REJECTED) {
-      errorsRef.current.scrollIntoView({ behavior: 'smooth' });
+      errorsRef.current?.scrollIntoView({ behavior: 'smooth' });
     }
   }, [watch('status_id')]);
 
@@ -382,8 +346,11 @@ const ReviewClassified = () => {
     setLoadingButtons({ ...loadingButtons, [buttonId]: false });
   };
 
-  /** Kiểm tra nếu 1 button đang `loading` thì disable các button còn lại. */
   const disabledButton = () => {
+    if (is_locked) {
+      return true;
+    }
+
     for (const buttonId in loadingButtons) {
       if (loadingButtons[buttonId] === true) {
         return true;
@@ -392,13 +359,19 @@ const ReviewClassified = () => {
     return false;
   };
 
-  const onFilesChange = (name, files) => {
-    setImages(files);
-  };
+  const onFilesChange = (name, files) => setValue(name, files);
 
   const onSave = async data => {
-    // TODO: Khi có api cần chỉnh lại images cho phù hợp với input của api.
-    const { response, success } = await classifiedServices.review(data);
+    // Chuẩn bị dữ liệu gọi api.
+    const body = { ...data };
+    if (body.status_id == CLASSIFIED_STATES.APPROVED) {
+      body.is_approved = true;
+    } else {
+      body.is_rejected = true;
+    }
+
+    // Thực hiện gọi api review.
+    const { response, success } = await classifiedServices.review(body);
     const type = success ? MSG_TYPES.SUCCESS : MSG_TYPES.ERROR;
     toast(response.message, { type });
 
@@ -425,9 +398,46 @@ const ReviewClassified = () => {
       );
       dispatch(classifiedAction.getReview.success({}, response));
     } else {
-      toast.error(response.message);
+      const error = response.message || 'Có lỗi xảy ra khi lấy tin kế tiếp';
+      toast.error(error);
     }
   };
+
+  // Render danh sách lỗi tin đăng.
+  const renderClassifiedErrors = () => (
+    <div ref={errorsRef}>
+      <Divider />
+      <FormControl>
+        <FormLabel>Lỗi khi không duyệt</FormLabel>
+        <FormGroup>
+          {classifiedErrors.map(errorOption => {
+            const { id, name } = errorOption;
+            const error_id = watch('error_id');
+
+            return (
+              <FormControlLabel
+                key={id}
+                label={name}
+                control={
+                  <Checkbox
+                    value={id}
+                    checked={(error_id & id) > 0}
+                    onChange={(e, checked) => {
+                      const currentErrorId = checked
+                        ? error_id | id
+                        : (error_id | id) ^ id;
+
+                      setValue('error_id', currentErrorId);
+                    }}
+                  />
+                }
+              />
+            );
+          })}
+        </FormGroup>
+      </FormControl>
+    </div>
+  );
 
   return (
     <MainContent>
@@ -569,7 +579,7 @@ const ReviewClassified = () => {
                 multiple
                 refer_type_id={refer_type_id}
                 onChange={onFilesChange}
-                data={images}
+                data={watch('images')}
               />
 
               <Controller
@@ -613,48 +623,8 @@ const ReviewClassified = () => {
               </div>
 
               {/* Lỗi tin đăng. */}
-              {watch('status_id') == CLASSIFIED_STATES.REJECTED && (
-                <div ref={errorsRef}>
-                  <Divider />
-                  <FormControl>
-                    <FormLabel>Lỗi khi không duyệt</FormLabel>
-                    <FormGroup>
-                      <Controller
-                        name="errors"
-                        control={control}
-                        render={({ field }) => (
-                          <>
-                            {errorOptions.map(errorOption => (
-                              <FormControlLabel
-                                key={errorOption.value}
-                                label={errorOption.label}
-                                control={
-                                  <Checkbox
-                                    value={errorOption.value}
-                                    checked={field.value.includes(
-                                      errorOption.value
-                                    )}
-                                    onChange={(e, checked) => {
-                                      const value = errorOption.value;
-                                      if (checked) {
-                                        field.onChange([...field.value, value]);
-                                      } else {
-                                        field.onChange(
-                                          field.value.filter(e => e !== value)
-                                        );
-                                      }
-                                    }}
-                                  />
-                                }
-                              />
-                            ))}
-                          </>
-                        )}
-                      />
-                    </FormGroup>
-                  </FormControl>
-                </div>
-              )}
+              {watch('status_id') == CLASSIFIED_STATES.REJECTED &&
+                renderClassifiedErrors()}
             </Stack>
           </Grid>
 
@@ -698,6 +668,14 @@ const ReviewClassified = () => {
         {/* Actions */}
         <ActionWrapper>
           <Stack spacing={defaultSpacing} alignItems="center">
+            <>
+              {is_locked && (
+                <WarningMessageWrapper>
+                  <WarningIcon /> {getClassifiedMessage.content}
+                </WarningMessageWrapper>
+              )}
+            </>
+
             <Controller
               name="status_id"
               control={control}
@@ -747,7 +725,7 @@ const ReviewClassified = () => {
               </Button>
 
               <Button variant="outlined" disabled={disabledButton()}>
-                <Link href={`${MUABAN_URL}sua-tin#id=${classified?.id}`}>
+                <Link href={`${MUABAN_URL}dang-tin#id=${classified?.id}`}>
                   <a target="_blank">Sửa tin</a>
                 </Link>
               </Button>
