@@ -175,19 +175,6 @@ export const LAYOUT_WIDTH = {
   XL: 1200
 };
 
-export const ReferTypesDataBase = {
-  ward: 8,
-  street: 3,
-  project: 5,
-  wardOrStreet: 0
-};
-export const ReferTypesDataSource = [
-  { value: ReferTypesDataBase.ward, label: 'Phường' },
-  { value: ReferTypesDataBase.street, label: 'Đường' },
-  { value: ReferTypesDataBase.project, label: 'Dự án' },
-  { value: ReferTypesDataBase.wardOrStreet, label: 'Đường / Phường' }
-];
-
 /** Trạng thái tin đăng. */
 export const CLASSIFIED_STATES = {
   /** 1 - Máy duyệt. */

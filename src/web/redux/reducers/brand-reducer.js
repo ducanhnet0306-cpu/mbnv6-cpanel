@@ -9,7 +9,10 @@ const initialState = {
   message: {
     type: null,
     content: null
-  }
+  },
+
+  brand: null,
+  model: null
 };
 
 function brandReducer(state = initialState, action) {
@@ -69,6 +72,35 @@ function brandReducer(state = initialState, action) {
         }
       };
     }
+
+    case brandAction.getBrand.REQUEST:
+    case brandAction.getBrand.FAILURE: {
+      return {
+        ...state,
+        brand: null
+      };
+    }
+    case brandAction.getBrand.SUCCESS: {
+      return {
+        ...state,
+        brand: response
+      };
+    }
+
+    case brandAction.getModel.REQUEST:
+    case brandAction.getModel.FAILURE: {
+      return {
+        ...state,
+        model: null
+      };
+    }
+    case brandAction.getModel.SUCCESS: {
+      return {
+        ...state,
+        model: response
+      };
+    }
+
     default:
       return state;
   }

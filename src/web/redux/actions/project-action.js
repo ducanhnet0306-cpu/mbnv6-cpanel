@@ -6,6 +6,7 @@ export const projectAction = {
   getProjectsByDistrictId: {
     ...createRequestTypes('PROJECT_GET_PROJECT_BY_DISTRICT_ID')
   },
+  getProject: { ...createRequestTypes('PROJECT_GET_PROJECT') },
 
   CLEAN_MESSAGE: 'PROJECT_CLEAN_MESSAGE',
   cleanMessage: () => action(projectAction.CLEAN_MESSAGE, {}),
@@ -14,7 +15,7 @@ export const projectAction = {
   saga: {
     *watchAll() {
       const saga = projectAction.saga;
-      const items = [saga.watchGetProjectsByDistrictId];
+      const items = [saga.watchGetProjectsByDistrictId, saga.watchGetProject];
 
       yield utilAction.watchAll(items);
     },
@@ -26,6 +27,10 @@ export const projectAction = {
       );
     },
 
+    *watchGetProject() {
+      yield takeEvery(projectAction.getProject.REQUEST, getProject);
+    },
+
     *watchCleanMessage() {
       yield takeEvery(projectAction.CLEAN_MESSAGE, cleanMessage);
     }
@@ -35,4 +40,9 @@ export const projectAction = {
 const getProjectsByDistrictId = utilAction.bind(
   projectAction.getProjectsByDistrictId,
   projectServices.getProjectsByDistrictId
+);
+
+const getProject = utilAction.bind(
+  projectAction.getProject,
+  projectServices.getProject
 );

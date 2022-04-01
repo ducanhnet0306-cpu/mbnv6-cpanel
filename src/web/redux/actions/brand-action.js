@@ -9,13 +9,17 @@ export const brandAction = {
   getModelsByParentId: {
     ...createRequestTypes('BRAND_GET_MODELS_BY_PARENT_ID')
   },
+  getBrand: { ...createRequestTypes('BRAND_GET_BRAND') },
+  getModel: { ...createRequestTypes('BRAND_GET_MODEL') },
 
   saga: {
     *watchAll() {
       const saga = brandAction.saga;
       const items = [
         saga.watchGetBrandsByParentId,
-        saga.watchGetModelsByParentId
+        saga.watchGetModelsByParentId,
+        saga.watchGetBrand,
+        saga.watchGetModel
       ];
       yield utilAction.watchAll(items);
     },
@@ -32,6 +36,14 @@ export const brandAction = {
         brandAction.getModelsByParentId.REQUEST,
         getModelsByParentId
       );
+    },
+
+    *watchGetBrand() {
+      yield takeEvery(brandAction.getBrand.REQUEST, getBrand);
+    },
+
+    *watchGetModel() {
+      yield takeEvery(brandAction.getModel.REQUEST, getModel);
     }
   }
 };
@@ -45,3 +57,7 @@ const getModelsByParentId = utilAction.bind(
   brandAction.getModelsByParentId,
   brandServices.getModelsByParentId
 );
+
+const getBrand = utilAction.bind(brandAction.getBrand, brandServices.getBrand);
+
+const getModel = utilAction.bind(brandAction.getModel, brandServices.getModel);
