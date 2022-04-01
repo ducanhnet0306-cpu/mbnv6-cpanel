@@ -17,7 +17,7 @@ import {
   Chip
 } from '@mui/material';
 import { styled } from '@mui/material/styles';
-import { formatDateTime } from 'utils/datetimeHelper';
+import { formatDateTime } from 'utils';
 import PaidInvoice from '../paid';
 import { toast } from 'react-toastify';
 import { MSG_TYPES } from 'utils';

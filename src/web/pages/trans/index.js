@@ -14,7 +14,7 @@ import { useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { resources } from 'resources';
 import { toast } from 'react-toastify';
-import { defaultDateFormat, defaultDateMask } from 'utils/datetimeHelper';
+import { defaultDateFormat, defaultDateMask } from 'utils';
 
 const defaultLimit = 20;
 const defaultSize = 'small';

@@ -8,7 +8,7 @@ import {
   Stack
 } from '@mui/material';
 import DataTable, { RenderIsActive } from 'components/common/data-table';
-import { formatDateTime } from 'utils/datetimeHelper';
+import { formatDateTime } from 'utils';
 import { useDispatch, useSelector } from 'react-redux';
 import { useEffect, useState } from 'react';
 import { userAction } from 'redux/actions';

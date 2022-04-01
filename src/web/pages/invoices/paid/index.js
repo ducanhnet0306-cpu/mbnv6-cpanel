@@ -1,5 +1,5 @@
 import { Button, Stack } from '@mui/material';
-import { formatDateTime } from 'utils/datetimeHelper';
+import { formatDateTime } from 'utils';
 import CloseIcon from '@mui/icons-material/Close';
 const PaidInvoice = props => {
   return (
