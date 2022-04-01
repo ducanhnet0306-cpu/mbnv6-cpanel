@@ -157,11 +157,11 @@ const ReferTypeFilter = props => {
           referTypeCode,
           refer_types.find(r => r.code == 'brand')?.name,
           params?.brand_id !== undefined && brands.length > 0
-            ? params.brand_id
-            : 0,
-          hasDistrictId ||
-            brands.length == 0 ||
-            (referTypeCode !== 'brand' && referTypeCode !== 'model'),
+            ? params.brand_id !== 0
+              ? params.brand_id
+              : ''
+            : '',
+          referTypeCode !== 'brand' && referTypeCode !== 'model',
           referTypeCode === 'brand' || referTypeCode === 'model'
             ? handleBrandIdChange
             : () => 0
@@ -169,13 +169,15 @@ const ReferTypeFilter = props => {
       {settingFilter.has_brand &&
         settingFilter.has_model &&
         renderFilter(
-          models,
+          params?.brand_id !== undefined && params?.brand_id > 0 ? models : [],
           referTypeCode,
           refer_types.find(r => r.code == 'model')?.name,
           params?.model_id !== undefined && models.length > 0
-            ? params.model_id
-            : 0,
-          hasDistrictId || models.length == 0 || referTypeCode !== 'model',
+            ? params.model_id !== 0
+              ? params.model_id
+              : ''
+            : '',
+          referTypeCode !== 'model' || brands.length === 0,
           referTypeCode === 'brand' || referTypeCode === 'model'
             ? handleModelIdChange
             : () => 0

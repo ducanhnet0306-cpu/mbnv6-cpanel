@@ -55,7 +55,7 @@ const CategoryFilter = props => {
         <Select
           labelId="category"
           label="Danh mục"
-          sx={{ width: 200 }}
+          sx={{ width: 250 }}
           size="small"
           value={params !== null ? params[0] : 0}
           onChange={handleSetParams(0)}

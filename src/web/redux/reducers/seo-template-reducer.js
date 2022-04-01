@@ -55,7 +55,7 @@ function seoTemplateReducer(state = initialState, action) {
       };
     }
     case seoTemplateAction.getSeoTemplates.SUCCESS: {
-      addIndex(res, 0);
+      addIndex(res.items, 0);
 
       return {
         ...state,
