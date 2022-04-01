@@ -5,11 +5,7 @@ import {
   Button,
   Checkbox,
   CircularProgress,
-  FormControl,
   FormControlLabel,
-  InputLabel,
-  MenuItem,
-  Select,
   Stack,
   TextField
 } from '@mui/material';
@@ -17,12 +13,12 @@ import EditorWrapper from 'components/common/editor';
 import InfoChip from 'components/common/infochip';
 import { useRouter } from 'next/router';
 import { parse } from 'query-string';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { seoTemplateAction } from 'redux/actions';
-import { ReferTypesDataSource } from 'utils';
+import { InfoSeo } from './info-seo';
 
 const defaultValues = {
   page_id: 0,
@@ -204,59 +200,15 @@ export function SeoTemplate({ mode }) {
       </Stack>
       <br />
 
-      {/* Readonly */}
+      {/* Info */}
       <Stack
         sx={{ mb: 2 }}
         gap={2}
         direction="row"
         flexWrap="wrap"
-        justifyContent="space-between"
+        justifyContent="center"
       >
-        <TextField
-          sx={{ minWidth }}
-          label="Trang"
-          variant="outlined"
-          value={getValues('page_id')}
-          disabled
-        />
-        <TextField
-          sx={{ minWidth }}
-          label="Chuyên mục"
-          variant="outlined"
-          value={getValues('category_id')}
-          disabled
-        />
-        <TextField
-          sx={{ minWidth }}
-          label="Tỉnh / Thành phố"
-          variant="outlined"
-          value={getValues('city_id')}
-          disabled
-        />
-        <TextField
-          sx={{ minWidth }}
-          label="Quận / Huyện"
-          variant="outlined"
-          value={getValues('district_id')}
-          disabled
-        />
-        <FormControl disabled sx={{ minWidth }}>
-          <InputLabel>Loại lọc</InputLabel>
-          <Select label="Loại lọc" value={getValues('refer_type_id')}>
-            {ReferTypesDataSource.map(x => (
-              <MenuItem key={x.value} value={x.value}>
-                {x.label}
-              </MenuItem>
-            ))}
-          </Select>
-        </FormControl>
-        <TextField
-          sx={{ minWidth }}
-          label="Giá trị"
-          variant="outlined"
-          value={getValues('refer_id')}
-          disabled
-        />
+        <InfoSeo mode={mode} />
       </Stack>
 
       {/* Editable */}
