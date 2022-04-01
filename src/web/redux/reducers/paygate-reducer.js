@@ -2,12 +2,7 @@ import { paygateAction } from '../actions';
 import { MSG_TYPES } from 'utils';
 
 const initialState = {
-  paygates: [
-    {
-      id: 0,
-      name: 'Tất cả'
-    }
-  ],
+  paygates: [],
   loading: false,
   message: null
 };
