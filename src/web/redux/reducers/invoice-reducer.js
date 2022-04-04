@@ -1,16 +1,23 @@
-import { addIndex, getPageInfo, unicode } from 'utils';
+import { addIndex, getPageInfo, MSG_TYPES, unicode } from 'utils';
 import { invoiceAction } from 'redux/actions/invoice-action';
 import { fabClasses } from '@mui/material';
+import { resources } from 'resources';
 
 export const initialState = {
   isFirstLoad: true,
+  defaultLimit: 20,
 
   invoices: {
     items: [],
     total: 0,
-    hasNext: false,
     loading: false,
-    error: undefined,
+    message: {
+      type: null,
+      content: null
+    },
+
+    page: 0,
+    pageCount: 0,
 
     // GET /invoices
     date_type: '',
@@ -32,7 +39,7 @@ export const initialState = {
     coupon_code: '',
     coupon_amount: 0,
     amount: 0,
-    is_paid: 0,
+    is_paid: false,
     payment_date: null,
     paygate_date: null,
     tran_code: '',
@@ -47,12 +54,15 @@ export const initialState = {
     created_by: '',
 
     loading: false,
-    error: undefined
+    message: {
+      type: null,
+      content: null
+    }
   },
   invoiceDetails: {
     details: [
       { id: 1, name: 'Mã hóa đơn', typeName: 'code' },
-      { id: 2, name: 'Mã tin', typeName: 'tran_id' },
+      { id: 2, name: 'Mã tin', typeName: 'tran_code' },
       { id: 3, name: 'Chiết khấu', typeName: 'discount_amount' },
       { id: 4, name: 'Mã giảm giá', typeName: 'coupon_code' },
       { id: 5, name: 'Số tiền giảm giá', typeName: 'coupon_amount' },
@@ -76,6 +86,14 @@ export const initialState = {
     ]
   },
 
+  paidInvoice: {
+    loading: false,
+    message: {
+      type: null,
+      content: null
+    },
+    refesh: false
+  },
   paidError: undefined
 };
 
@@ -87,15 +105,17 @@ function invoiceReducer(state = initialState, action) {
       return {
         ...state,
         invoices: {
-          ...state.invoices,
+          ...initialState.invoices,
           loading: true,
-          error: undefined
+          message: null
         }
       };
     }
 
     case invoiceAction.getInvoices.SUCCESS: {
-      let { items, total, has_next } = response;
+      let { items, total } = response;
+      let pageInfo = getPageInfo(p.offset, p.limit, total);
+
       addIndex(items, parseInt(p.offset));
       return {
         ...state,
@@ -103,8 +123,9 @@ function invoiceReducer(state = initialState, action) {
           items: items,
           total: total,
           loading: false,
-          hasNext: has_next,
-          error: undefined
+          message: null,
+
+          ...pageInfo
         }
       };
     }
@@ -113,20 +134,24 @@ function invoiceReducer(state = initialState, action) {
       return {
         ...state,
         invoices: {
-          error: error
+          ...initialState.invoices,
+          message: {
+            type: MSG_TYPES.ERROR,
+            content: error.message
+          }
         }
       };
     }
 
     case invoiceAction.getInvoiceById.REQUEST: {
       return {
-        ...state,
+        ...initialState,
         invoice: {
-          ...state.invoice,
+          ...initialState.invoice,
           loading: true,
-          error: undefined
+          message: null
         },
-        paidError: undefined
+        phones: []
       };
     }
 
@@ -136,9 +161,8 @@ function invoiceReducer(state = initialState, action) {
         invoice: {
           ...response,
           loading: false,
-          error: undefined
-        },
-        paidError: undefined
+          message: null
+        }
       };
     }
 
@@ -146,31 +170,73 @@ function invoiceReducer(state = initialState, action) {
       return {
         ...state,
         invoice: {
+          ...initialState.invoice,
           loading: false,
-          error: error
+          message: {
+            type: MSG_TYPES.ERROR,
+            content: error.message
+          }
         },
-        paidError: undefined
+        phones: []
       };
     }
 
     case invoiceAction.paidInvoice.REQUEST: {
       return {
         ...state,
-        paidError: undefined
+        paidInvoice: {
+          ...initialState.paidInvoice,
+          loading: true,
+          message: null
+        }
       };
     }
 
     case invoiceAction.paidInvoice.SUCCESS: {
       return {
         ...state,
-        paidError: undefined
+        paidInvoice: {
+          ...initialState.paidInvoice,
+          loading: false,
+          message: {
+            type: MSG_TYPES.SUCCESS,
+            content: resources.common.updateSuccess
+          },
+          refesh: true
+        }
       };
     }
 
     case invoiceAction.paidInvoice.FAILURE: {
       return {
         ...state,
-        paidError: error
+        paidInvoice: {
+          ...initialState.paidInvoice,
+          loading: false,
+          message: {
+            type: MSG_TYPES.ERROR,
+            content: error.message
+          },
+          refesh: false
+        }
+      };
+    }
+
+    case invoiceAction.CLEAN_MESSAGE: {
+      return {
+        ...state,
+        invoice: {
+          ...state.invoice,
+          message: null
+        },
+        invoices: {
+          ...state.invoice,
+          message: null
+        },
+        paidInvoice: {
+          ...state,
+          message: null
+        }
       };
     }
     default:

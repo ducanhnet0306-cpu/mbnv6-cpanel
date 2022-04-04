@@ -1,0 +1,49 @@
+import {
+  FormControl,
+  InputLabel,
+  MenuItem,
+  Select,
+  Stack
+} from '@mui/material';
+import { useCallback } from 'react';
+
+export function SelectFilter({
+  onChange,
+  value,
+  label,
+  dataSource,
+  attribute,
+  sx
+}) {
+  let mapField = {};
+  if (attribute) {
+    mapField = { ...attribute };
+  } else {
+    mapField.value = 'value';
+    mapField.label = 'label';
+  }
+
+  const handleChange = useCallback(
+    event => {
+      if (onChange) {
+        onChange(event.target.value);
+      }
+    },
+    [onChange]
+  );
+
+  return (
+    <Stack flex="1" flexBasis="20%" {...sx}>
+      <FormControl sx={{ m: 1 }}>
+        <InputLabel>{label}</InputLabel>
+        <Select value={value} label={label} onChange={handleChange}>
+          {dataSource.map(x => (
+            <MenuItem key={x[mapField.value]} value={x[mapField.value]}>
+              {x[mapField.label]}
+            </MenuItem>
+          ))}
+        </Select>
+      </FormControl>
+    </Stack>
+  );
+}

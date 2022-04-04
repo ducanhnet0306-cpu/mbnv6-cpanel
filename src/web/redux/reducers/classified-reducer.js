@@ -1,18 +1,16 @@
-import { addIndex } from 'utils';
+import { addIndex, DEFAULT_MSG, MSG_TYPES, getPageInfo } from 'utils';
 const { classifiedAction, singleClassifiedActions } = require('redux/actions');
 
+// Dữ liệu mặc định, tách ra biến riêng để khi reset
+// sử dụng lại cho tiện.
+const getClassifiedNotExpired = {
+  loading: false,
+  total: undefined,
+  message: { ...DEFAULT_MSG }
+};
 const initialState = {
   result: {},
-  getClassifiedNotExpired: {
-    loading: false,
-    total: undefined,
-    error: undefined
-  },
-  transfer: {
-    loading: false,
-    response: undefined,
-    error: undefined
-  },
+  getClassifiedNotExpired,
   results: [],
   loading: false,
   open: false,
@@ -21,7 +19,33 @@ const initialState = {
     content: null
   },
   items: [],
-  nDelete: false
+  nDelete: false,
+  getClassifiedExpiresByUserId: {
+    total: 0,
+    loading: false,
+    message: { type: null, content: null }
+  },
+  restoreClassified: {
+    loading: false,
+    message: { type: null, content: null }
+  },
+  getClassifiedApproval: {
+    total: 0,
+    classifiedApproval: [],
+
+    page: 0,
+    pageCount: 0,
+    message: { type: null, content: null }
+  },
+  getClassifieds: {
+    total: 0,
+    classifiedItems: [],
+    page: 0,
+    pageCount: 0,
+    message: { type: null, content: null }
+  },
+  defaultLimit: 20,
+  getReview: { classified: undefined, message: { ...DEFAULT_MSG } }
 };
 
 function classifiedReducer(state = initialState, action) {
@@ -30,30 +54,36 @@ function classifiedReducer(state = initialState, action) {
 
   switch (action.type) {
     // GET CLASSIFIED BY PHONE.
-    case classifiedAction.getClassifiedByPhoneNumber.REQUEST: {
+    case classifiedAction.getClassifiedExpiresByUserId.REQUEST: {
       return {
         ...state,
-        loading: true,
-        message: null
+        getClassifiedExpiresByUserId: {
+          ...state.getClassifiedExpiresByUserId,
+          total: 0,
+          loading: true
+        }
       };
     }
 
-    case classifiedAction.getClassifiedByPhoneNumber.SUCCESS: {
+    case classifiedAction.getClassifiedExpiresByUserId.SUCCESS: {
       return {
         ...state,
-        results: res,
-        loading: false,
-        status: true
+        getClassifiedExpiresByUserId: {
+          ...state.getClassifiedExpiresByUserId,
+          total: res.total,
+          loading: false
+        }
       };
     }
 
-    case classifiedAction.getClassifiedByPhoneNumber.FAILURE: {
+    case classifiedAction.getClassifiedExpiresByUserId.FAILURE: {
       return {
-        ...initialState,
-        open: true,
-        message: {
-          type: 'error',
-          content: 'Không tìm thấy thông tin!'
+        ...state,
+        getClassifiedExpiresByUserId: {
+          ...state.getClassifiedExpiresByUserId,
+          total: 0,
+          loading: false,
+          message: { type: 'error', content: action.error.message }
         }
       };
     }
@@ -91,14 +121,11 @@ function classifiedReducer(state = initialState, action) {
       };
     }
 
+    // Thống kê số tin chưa quá hạn theo user.
     case classifiedAction.getClassifiedNotExpired.REQUEST:
       return {
         ...state,
-        getClassifiedNotExpired: {
-          loading: true,
-          total: undefined,
-          error: undefined
-        }
+        getClassifiedNotExpired: { ...getClassifiedNotExpired }
       };
 
     case classifiedAction.getClassifiedNotExpired.SUCCESS:
@@ -117,35 +144,52 @@ function classifiedReducer(state = initialState, action) {
         getClassifiedNotExpired: {
           ...state.getClassifiedNotExpired,
           loading: false,
-          error: action.error
+          message: { type: MSG_TYPES.ERROR, content: action.error?.message }
         }
+      };
+
+    // Clear data của transfer.
+    case classifiedAction.CLEAR_TRANSFER:
+      return {
+        ...state,
+        getClassifiedNotExpired: { ...getClassifiedNotExpired }
       };
 
     case classifiedAction.getClassifieds.REQUEST: {
       return {
         ...state,
-        loading: true,
-        message: null
+        getClassifieds: {
+          ...state.getClassifieds,
+          classifiedItems: []
+        },
+        loading: true
       };
     }
     case classifiedAction.getClassifieds.SUCCESS: {
-      addIndex(res, 0);
-
+      let { items, total } = res;
+      let pageInfo = getPageInfo(p.offset, p.limit, total);
+      addIndex(items, parseInt(p.offset));
       return {
         ...state,
-        items: res,
-        loading: false,
-        onDelete: false
+        getClassifieds: {
+          ...state.getClassifieds,
+          classifiedItems: items,
+          total: total,
+
+          ...pageInfo
+        },
+        loading: false
       };
     }
     case classifiedAction.getClassifieds.FAILURE: {
       return {
         ...initialState,
         open: true,
-        message: {
-          type: 'error',
-          content: action.error.message
-        }
+        getClassifieds: {
+          ...state.getClassifieds,
+          message: { type: 'error', content: action.error.message }
+        },
+        loading: false
       };
     }
 
@@ -180,21 +224,19 @@ function classifiedReducer(state = initialState, action) {
     case classifiedAction.restoreClassified.REQUEST: {
       return {
         ...state,
-        loading: true,
-        message: null
+        restoreClassified: {
+          ...state.restoreClassified,
+          loading: true
+        }
       };
     }
 
     case classifiedAction.restoreClassified.SUCCESS: {
       return {
         ...state,
-        results: res,
-        loading: false,
-        status: true,
-        open: true,
-        message: {
-          type: 'success',
-          content: 'Phục hồi tin thành công'
+        restoreClassified: {
+          loading: false,
+          message: { type: 'success', content: 'Phục hồi tin thành công' }
         }
       };
     }
@@ -202,18 +244,98 @@ function classifiedReducer(state = initialState, action) {
     case classifiedAction.restoreClassified.FAILURE: {
       return {
         ...initialState,
-        open: true,
-        message: {
-          type: 'error',
-          content: 'Phục hồi tin thất bại'
+        restoreClassified: {
+          loading: false,
+          message: { type: 'error', content: action.error.message }
         }
       };
     }
+
+    case classifiedAction.getClassifiedApproval.REQUEST:
+      return {
+        ...initialState,
+        getClassifiedApproval: {
+          ...state.getClassifiedApproval,
+          classifiedApproval: []
+        }
+      };
+
+    case classifiedAction.getClassifiedApproval.SUCCESS:
+      addIndex(res, 0);
+      return {
+        ...initialState,
+        getClassifiedApproval: {
+          ...state.getClassifiedApproval,
+          classifiedApproval: res
+        }
+      };
+
+    case classifiedAction.getClassifiedApproval.FAILURE:
+      return {
+        ...initialState,
+        getClassifiedApproval: {
+          ...state.getClassifiedApproval,
+          message: { type: 'error', content: 'Không tìm thấy' }
+        }
+      };
 
     // CLEAN MESSAGE
     case singleClassifiedActions.CLEAN_MESSAGE: {
       return { ...state, open: false, message: { type: null, content: null } };
     }
+
+    case classifiedAction.CLEAR_GET_CLASSIFIED_EXPIRES_BY_USER_ID_MESSAGE:
+      return {
+        ...state,
+        getClassifiedExpiresByUserId: {
+          ...state.getClassifiedExpiresByUserId,
+          message: { type: null, content: null }
+        }
+      };
+
+    case classifiedAction.CLEAR_RESTORE_CLASSIFIED_MESSAGE:
+      return {
+        ...state,
+        restoreClassified: {
+          ...state.restoreClassified,
+          message: { type: null, content: null }
+        }
+      };
+
+    case classifiedAction.CLEAR_CLASSIFIED_APPROVAL_MESSAGE:
+      return {
+        ...state,
+        getClassifiedApproval: {
+          ...state.getClassifiedApproval,
+          message: { type: null, content: null }
+        }
+      };
+
+    case classifiedAction.CLEAR_GET_CLASSIFIED_MESSAGE: {
+      return {
+        ...state,
+        getClassifieds: {
+          ...state.getClassifieds,
+          message: { type: null, content: null }
+        }
+      };
+    }
+    // Get classified to review.
+    case classifiedAction.getReview.REQUEST:
+      return {
+        ...state,
+        getReview: { classified: undefined, message: { ...DEFAULT_MSG } }
+      };
+    case classifiedAction.getReview.SUCCESS:
+      return { ...state, getReview: { ...state.getReview, classified: res } };
+    case classifiedAction.getReview.FAILURE:
+      return {
+        ...state,
+        getReview: {
+          ...state.getReview,
+          message: { type: MSG_TYPES.ERROR, content: action.error?.message }
+        }
+      };
 
     default:
       return state;

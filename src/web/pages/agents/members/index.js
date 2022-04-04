@@ -1,5 +1,4 @@
 import { Button, Stack, TextField } from '@mui/material';
-import DataTable from 'components/common/data-table';
 import { memo, useEffect, useMemo, useState, useCallback } from 'react';
 import { parse, stringify } from 'query-string';
 import { useDispatch, useSelector } from 'react-redux';
@@ -10,7 +9,8 @@ import { agentAction } from 'redux/actions';
 import { Controller, useForm } from 'react-hook-form';
 import {
   RemoveAgentConfirmation,
-  AddAgentConfirmation
+  AddAgentConfirmation,
+  DataTable
 } from 'components/common';
 import { MSG_TYPES } from 'utils';
 

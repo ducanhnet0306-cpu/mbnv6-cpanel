@@ -9,10 +9,21 @@ export const singleClassifiedActions = {
 
 export const classifiedAction = {
   getById: { ...createRequestTypes('CLASSIFIED_GET_BY_ID') },
+  CLEAR_GET_CLASSIFIED_MESSAGE: 'CLASSIFIED_CLEAR_GET_CLASSIFIED_MESSAGE',
+  clearGetClassifiedMessage: () =>
+    action(classifiedAction.CLEAR_GET_CLASSIFIED_MESSAGE),
   getClassifieds: { ...createRequestTypes('CLASSIFIED_GET_CLASSIFIEDS') },
-  getClassifiedByPhoneNumber: {
-    ...createRequestTypes('CLASSIFIED_GET_CLASSIFIEDS_BY_PHONE_NUMBER')
+  CLEAR_GET_CLASSIFIED_EXPIRES_BY_USER_ID_MESSAGE:
+    'CLASSIFIED_CLEAR_GET_CLASSIFIED_EXPIRES_BY_USER_ID_MESSAGE',
+  clearGetClassifiedExpiresByUserIdMessage: () =>
+    action(classifiedAction.CLEAR_GET_CLASSIFIED_EXPIRES_BY_USER_ID_MESSAGE),
+  getClassifiedExpiresByUserId: {
+    ...createRequestTypes('CLASSIFIED_GET_CLASSIFIEDS_EXPIRES_BY_USER_ID')
   },
+  CLEAR_RESTORE_CLASSIFIED_MESSAGE:
+    'CLASSIFIED_CLEAR_RESTORE_CLASSIFIED_MESSAGE',
+  clearRestoreClassifiedMessage: () =>
+    action(classifiedAction.CLEAR_RESTORE_CLASSIFIED_MESSAGE),
   restoreClassified: { ...createRequestTypes('CLASSIFIED_RESTORE_CLASSIFIED') },
   undoClassifieds: { ...createRequestTypes('CLASSIFIED_UNDELETE_ID') },
 
@@ -26,6 +37,17 @@ export const classifiedAction = {
   transfer: {
     ...createRequestTypes('CLASSIFIED_TRANSFER')
   },
+  CLEAR_CLASSIFIED_APPROVAL_MESSAGE:
+    'CLASSIFIED_CLEAR_CLASSIFIED_APPROVAL_MESSAGE',
+  clearClassifiedApprovalMessage: () =>
+    action(classifiedAction.CLEAR_CLASSIFIED_APPROVAL_MESSAGE, {}),
+  getClassifiedApproval: {
+    ...createRequestTypes('CLASSIFIED_GET_CLASSIFIED_APPROVAL')
+  },
+  CLEAR_TRANSFER: 'CLASSIFIED_CLEAR_TRANSFER',
+  clearTransfer: () => action(classifiedAction.CLEAR_TRANSFER),
+
+  getReview: { ...createRequestTypes('CLASSIFIED_GET_REVIEW') },
 
   saga: {
     *watchAll() {
@@ -33,10 +55,12 @@ export const classifiedAction = {
       const items = [
         saga.watchGetClassifiedNotExpired,
         saga.watchTransfer,
-        saga.watchClassifiedByPhoneNumber,
+        saga.watchGetClassifiedExpiresByUserId,
         saga.watchRestoreClassified,
         saga.watchGetClassifieds,
-        saga.watchUndoClassifieds
+        saga.watchUndoClassifieds,
+        saga.watchGetClassifiedApproval,
+        saga.watchGetReview
       ];
       yield utilAction.watchAll(items);
     },
@@ -52,10 +76,10 @@ export const classifiedAction = {
       yield takeEvery(classifiedAction.transfer.REQUEST, transferClassified);
     },
 
-    *watchClassifiedByPhoneNumber() {
+    *watchGetClassifiedExpiresByUserId() {
       yield takeEvery(
-        classifiedAction.getClassifiedByPhoneNumber.REQUEST,
-        getClassifiedByPhoneNumber
+        classifiedAction.getClassifiedExpiresByUserId.REQUEST,
+        getClassifiedExpiresByUserId
       );
     },
 
@@ -73,6 +97,16 @@ export const classifiedAction = {
         classifiedAction.undoClassifieds.REQUEST,
         undoClassifieds
       );
+    },
+    *watchGetClassifiedApproval() {
+      yield takeEvery(
+        classifiedAction.getClassifiedApproval.REQUEST,
+        getClassifiedApproval
+      );
+    },
+
+    *watchGetReview() {
+      yield takeEvery(classifiedAction.getReview.REQUEST, getReview);
     }
   }
 };
@@ -86,9 +120,9 @@ const transferClassified = utilAction.bind(
   classifiedServices.transfer
 );
 
-const getClassifiedByPhoneNumber = utilAction.bind(
-  classifiedAction.getClassifiedByPhoneNumber,
-  classifiedServices.getClassifiedByPhoneNumber
+const getClassifiedExpiresByUserId = utilAction.bind(
+  classifiedAction.getClassifiedExpiresByUserId,
+  classifiedServices.getClassifiedExpiresByUserId
 );
 
 const restoreClassified = utilAction.bind(
@@ -104,4 +138,14 @@ const getClassifieds = utilAction.bind(
 const undoClassifieds = utilAction.bind(
   classifiedAction.undoClassifieds,
   classifiedServices.undoClassifieds
+);
+
+const getClassifiedApproval = utilAction.bind(
+  classifiedAction.getClassifiedApproval,
+  classifiedServices.getClassifiedApproval
+);
+
+const getReview = utilAction.bind(
+  classifiedAction.getReview,
+  classifiedServices.getReview
 );

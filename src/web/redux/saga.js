@@ -22,13 +22,20 @@ import {
   postingAction,
   paygateTransAction,
   paygateAction,
+  paymentsStaffAction,
   agentAction,
   seoTemplateAction,
   streetAction,
   projectAction,
   mediaAction,
-  paymentsStaffAction,
-  bannerAction
+  bannerAction,
+  filterCategoryAction,
+  userCpanelAction,
+  userSettingAction,
+  brandAction,
+  serviceAction,
+  couponAction,
+  filterAction
 } from './actions';
 
 es6promise.polyfill();
@@ -61,7 +68,14 @@ function* rootSaga() {
     call(projectAction.saga.watchAll),
     call(mediaAction.saga.watchAll),
     call(paymentsStaffAction.saga.watchAll),
-    call(bannerAction.saga.watchAll)
+    call(filterCategoryAction.saga.watchAll),
+    call(bannerAction.saga.watchAll),
+    call(userCpanelAction.saga.watchAll),
+    call(userSettingAction.saga.watchAll),
+    call(brandAction.saga.watchAll),
+    call(serviceAction.saga.watchAll),
+    call(couponAction.saga.watchAll),
+    call(filterAction.saga.watchAll)
   ]);
 }
 

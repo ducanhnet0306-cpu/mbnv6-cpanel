@@ -7,10 +7,6 @@ import {
   Select,
   FormControl
 } from '@mui/material';
-import DataTable, {
-  RenderIsActive,
-  RenderDate
-} from 'components/common/data-table';
 import { memo, useEffect, useMemo, useState, useCallback } from 'react';
 import { parse, stringify } from 'query-string';
 import { useDispatch, useSelector } from 'react-redux';
@@ -23,7 +19,10 @@ import { Controller, useForm } from 'react-hook-form';
 import {
   RemoveAgentConfirmation,
   ReviewAgentConfirmation,
-  CommissionAgentConfirmation
+  CommissionAgentConfirmation,
+  DataTable,
+  RenderIsActive,
+  RenderDate
 } from 'components/common';
 
 const defaultSx = { width: 200 };
@@ -157,7 +156,7 @@ const Agent = () => {
     let params = {
       keyword_type: 'Tên đăng nhập',
       keyword: '',
-      status: 'Hiệu lực',
+      status: 'Tất cả',
       role_id: roles.cpanels
     };
 

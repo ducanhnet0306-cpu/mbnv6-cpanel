@@ -13,13 +13,14 @@ import {
   Fade,
   Modal,
   CircularProgress,
-  Alert,
   Breadcrumbs,
   Chip
 } from '@mui/material';
 import { styled } from '@mui/material/styles';
-import { formatDateTime } from 'utils/datetimeHelper';
+import { formatDateTime } from 'utils';
 import PaidInvoice from '../paid';
+import { toast } from 'react-toastify';
+import { MSG_TYPES } from 'utils';
 
 const InvoiceDetails = () => {
   const router = useRouter();
@@ -39,17 +40,21 @@ const InvoiceDetails = () => {
 
   // handle modal PaidInvoice
   const [open, setOpen] = useState(false);
-  const [refesh, setRefesh] = useState(false);
-  const handleOpen = () => setOpen(true);
+  const [paymentDate, setPaymentDate] = useState(new Date());
+  const handleOpen = () => {
+    setOpen(true);
+    setPaymentDate(new Date());
+  };
   const handleClose = () => setOpen(false);
 
-  const { invoice, invoiceDetails, paidError } = useSelector(
+  const { invoice, invoiceDetails, paidInvoice } = useSelector(
     state => state.invoice
   );
-  const { loading, error } = invoice;
+  const { loading: paidLoading, message: paidMessage, refesh } = paidInvoice;
+  const { loading, message } = invoice;
   const { phones } = useSelector(state => state.user.getUserPhones);
   const { details, service, customerInfo } = invoiceDetails;
-  invoice.phones = phones;
+  const [phonesOfCustomer, setPhonesOfCustomer] = useState([]);
 
   useEffect(() => {
     const { id } = parse(location.hash, { parseNumbers: true });
@@ -61,15 +66,42 @@ const InvoiceDetails = () => {
   }, [invoice.customer_id]);
 
   useEffect(() => {
-    if (refesh) {
-      if (paidError !== undefined) {
-        getInvoiceById(invoice.id);
-      }
+    if (phones) {
+      setPhonesOfCustomer(phones);
     }
-    setRefesh(false);
+  }, [phones]);
+
+  useEffect(() => {
+    if (refesh) {
+      getInvoiceById(invoice.id);
+    }
     handleClose();
   }, [refesh]);
 
+  useEffect(() => {
+    if (message !== null && message.type === MSG_TYPES.ERROR) {
+      let { type, content } = message;
+      toast(content, { type });
+      dispatch(invoiceAction.cleanMessage());
+    }
+    if (paidMessage !== null) {
+      let { type, content } = paidMessage;
+      toast(content, { type });
+      dispatch(invoiceAction.cleanMessage());
+    }
+  }, [message, paidMessage]);
+
+  useEffect(() => {
+    if (
+      paidMessage !== null &&
+      paidMessage.type === MSG_TYPES.ERROR &&
+      paidMessage.type === MSG_TYPES.SUCCESS
+    ) {
+      let { type, content } = paidMessage;
+      toast(content, { type });
+      dispatch(invoiceAction.cleanMessage());
+    }
+  }, [paidMessage]);
   const getInvoiceById = id => {
     dispatch(invoiceAction.getInvoiceById.request({ id }));
   };
@@ -78,7 +110,7 @@ const InvoiceDetails = () => {
     dispatch(userAction.getUserPhones.request({ id }));
   };
 
-  const paidInvoice = (id, paygate_id, payment_date, tran_code) => {
+  const handlePaidInvoice = (id, paygate_id, payment_date, tran_code) => {
     dispatch(
       invoiceAction.paidInvoice.request({
         id,
@@ -87,7 +119,6 @@ const InvoiceDetails = () => {
         tran_code
       })
     );
-    setRefesh(true);
   };
 
   const Item = styled(Paper)(({ theme }) => ({
@@ -110,58 +141,52 @@ const InvoiceDetails = () => {
         <Chip label="< Quay lại" onClick={() => router.back()} />
       </Breadcrumbs>
       <h1>Chi tiết hóa đơn</h1>
-      {error !== undefined && <Alert severity="warning">{error.message}</Alert>}
-      {paidError !== undefined && (
-        <Alert severity="warning">{paidError.message}</Alert>
-      )}
+
       <Backdrop
-        open={loading}
+        open={loading || paidLoading}
         sx={{ zIndex: theme => theme.zIndex.drawer + 1 }}
       >
         <CircularProgress />
       </Backdrop>
-      {error === undefined && (
-        <Stack direction="row" spacing="3%">
-          <Item style={{ width: '100%', height: 460 }}>
-            <h2>Thông tin hóa đơn:</h2>
-            {details.map(item => (
-              <Stack key={item.id} direction="row">
+      <Stack direction="row" spacing="3%">
+        <Item style={{ width: '100%', height: 460 }}>
+          <h2>Thông tin hóa đơn:</h2>
+          {details.map(item => (
+            <Stack key={item.id} direction="row">
+              <ItemCompact style={{ boxShadow: 0 }}>{item.name}:</ItemCompact>
+              <ItemCompact>
+                {item.typeName !== 'is_paid' && invoice[item.typeName]}
+                {item.typeName === 'is_paid' &&
+                  (invoice[item.typeName] == true ? (
+                    <p style={{ color: 'green' }}>
+                      Đã thanh toán - {formatDateTime(invoice['payment_date'])}
+                    </p>
+                  ) : (
+                    <p style={{ color: 'red' }}>Chưa thanh toán</p>
+                  ))}
+              </ItemCompact>
+            </Stack>
+          ))}
+        </Item>
+
+        <Stack spacing="5%">
+          <Item style={{ width: 400, height: 230 }}>
+            <h2>Dịch vụ:</h2>
+            {service.map(item => (
+              <Stack direction="row" key={item.id}>
                 <ItemCompact style={{ boxShadow: 0 }}>{item.name}:</ItemCompact>
                 <ItemCompact>
-                  {item.typeName !== 'is_paid' && invoice[item.typeName]}
-                  {item.typeName === 'is_paid' &&
-                    (invoice[item.typeName] == true ? (
-                      <p style={{ color: 'green' }}>
-                        Đã thanh toán -{' '}
-                        {formatDateTime(invoice['payment_date'])}
-                      </p>
-                    ) : (
-                      <p style={{ color: 'red' }}>Chưa thanh toán</p>
-                    ))}
+                  {item.typeName != 'service_date' && invoice[item.typeName]}
+                  {item.typeName == 'service_date' &&
+                    formatDateTime(invoice[item.typeName])}
                 </ItemCompact>
               </Stack>
             ))}
           </Item>
-
-          <Stack spacing="5%">
-            <Item style={{ width: 400, height: 230 }}>
-              <h2>Dịch vụ:</h2>
-              {service.map(item => (
-                <Stack direction="row" key={item.id}>
-                  <ItemCompact style={{ boxShadow: 0 }}>
-                    {item.name}:
-                  </ItemCompact>
-                  <ItemCompact>
-                    {item.typeName != 'service_date' && invoice[item.typeName]}
-                    {item.typeName == 'service_date' &&
-                      formatDateTime(invoice[item.typeName])}
-                  </ItemCompact>
-                </Stack>
-              ))}
-            </Item>
-            <Item style={{ width: 400, height: 150 }}>
-              <h2>Thông tin khách hàng:</h2>
-              {customerInfo.map(item => (
+          <Item style={{ width: 400, height: 150 }}>
+            <h2>Thông tin khách hàng:</h2>
+            {customerInfo !== undefined &&
+              customerInfo.map(item => (
                 <Stack direction="row" key={item.id}>
                   <ItemCompact style={{ boxShadow: 0 }}>
                     {item.name}:
@@ -172,7 +197,8 @@ const InvoiceDetails = () => {
                       <>
                         {item.typeName == 'phones' &&
                           invoice[item.typeName] != undefined &&
-                          invoice[item.typeName].map(item => (
+                          phonesOfCustomer !== undefined &&
+                          phonesOfCustomer.map(item => (
                             <p key={item.phone}>{item.phone}</p>
                           ))}
                       </>
@@ -180,49 +206,48 @@ const InvoiceDetails = () => {
                   </ItemCompact>
                 </Stack>
               ))}
-            </Item>
-            <Button
-              variant="contained"
-              disabled={invoice.is_paid}
-              onClick={handleOpen}
-            >
-              Thanh toán
-            </Button>
-            <Modal
-              aria-labelledby="transition-modal-title"
-              aria-describedby="transition-modal-description"
-              open={open}
-              onClose={handleClose}
-              closeAfterTransition
-              BackdropComponent={Backdrop}
-              BackdropProps={{
-                timeout: 500
-              }}
-            >
-              <Fade in={open}>
-                <Box sx={style}>
-                  <PaidInvoice
-                    id={invoice.id}
-                    code={invoice.code}
-                    paygate_id={invoice.paygate_id}
-                    tran_code={invoice.tran_code}
-                    payment_date={invoice.payment_date}
-                    onClose={() => handleClose()}
-                    onClick={() =>
-                      paidInvoice(
-                        invoice.id,
-                        invoice.paygate_id,
-                        invoice.payment_date,
-                        invoice.tran_code
-                      )
-                    }
-                  ></PaidInvoice>
-                </Box>
-              </Fade>
-            </Modal>
-          </Stack>
+          </Item>
+          <Button
+            variant="contained"
+            disabled={invoice.is_paid || invoice?.id === undefined}
+            onClick={handleOpen}
+          >
+            Thanh toán
+          </Button>
+          <Modal
+            aria-labelledby="transition-modal-title"
+            aria-describedby="transition-modal-description"
+            open={open}
+            onClose={handleClose}
+            closeAfterTransition
+            BackdropComponent={Backdrop}
+            BackdropProps={{
+              timeout: 500
+            }}
+          >
+            <Fade in={open}>
+              <Box sx={style}>
+                <PaidInvoice
+                  id={invoice.id}
+                  code={invoice.code}
+                  paygate_id={invoice.paygate_id}
+                  tran_code={invoice.tran_code}
+                  payment_date={paymentDate}
+                  onClose={() => handleClose()}
+                  onClick={() =>
+                    handlePaidInvoice(
+                      invoice.id,
+                      invoice.paygate_id,
+                      paymentDate,
+                      invoice.tran_code
+                    )
+                  }
+                ></PaidInvoice>
+              </Box>
+            </Fade>
+          </Modal>
         </Stack>
-      )}
+      </Stack>
     </Box>
   );
 };

@@ -1,4 +1,4 @@
-import { addIndex } from 'utils';
+import { addIndex, DEFAULT_MSG } from 'utils';
 import { projectAction } from 'redux/actions';
 
 export const initialState = {
@@ -9,13 +9,35 @@ export const initialState = {
     type: null,
     content: null
   },
-  onDelete: false
+  onDelete: false,
+
+  getProject: { project: undefined, message: { ...DEFAULT_MSG } }
 };
 
 function projectReducer(state = initialState, action) {
   let { type, response, error, p } = action;
 
   switch (type) {
+    // Get project.
+    case projectAction.getProject.REQUEST:
+      return {
+        ...state,
+        getProject: { project: undefined, message: { ...DEFAULT_MSG } }
+      };
+    case projectAction.getProject.SUCCESS:
+      return {
+        ...state,
+        getProject: { ...state.getProject, project: response }
+      };
+    case projectAction.getProject.FAILURE:
+      return {
+        ...state,
+        getProject: {
+          ...state.getProject,
+          message: { type: MSG_TYPES.ERROR, content: action.error?.message }
+        }
+      };
+
     case projectAction.getProjectsByDistrictId.REQUEST: {
       return {
         ...state,

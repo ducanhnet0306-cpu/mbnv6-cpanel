@@ -2,11 +2,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button, Stack, TextField } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { parse, stringify } from 'query-string';
-import { SnackbarWrapper } from 'components/common';
+import { DataTable, SnackbarWrapper } from 'components/common';
 import { MainContent } from 'components/layout/common';
 import { userRoleAction } from 'redux/actions';
 import { useRouter } from 'next/router';
-import DataTable from 'components/common/data-table';
 
 const GetRoles = () => {
   // Init.

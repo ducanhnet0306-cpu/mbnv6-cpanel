@@ -29,7 +29,7 @@ import {
   MSG_TYPES,
   REFER_TYPES
 } from 'utils';
-import { parse, stringify } from 'query-string';
+import { parse } from 'query-string';
 import { Title, Upload } from 'components/common';
 
 const defaultSize = 'small';
@@ -114,7 +114,7 @@ const Banner = ({ isAdd }) => {
     state => state.banner.getBanner
   );
 
-  const [pageTitle, setPageTitle] = useState(
+  const [pageTitle] = useState(
     isAdd ? resources.banner.addPageTitle : resources.banner.updatePageTitle
   );
   const [getBannerError, setGetBannerError] = useState(false);
@@ -125,6 +125,7 @@ const Banner = ({ isAdd }) => {
     handleSubmit,
     reset,
     setValue,
+    watch,
     formState: { errors, isDirty }
   } = useForm({
     defaultValues: formDefaultValues,
@@ -187,9 +188,8 @@ const Banner = ({ isAdd }) => {
 
       if (modifyBannerMessage.type === MSG_TYPES.SUCCESS) {
         if (isAdd) {
-          dispatch(bannerAction.clearAllModifyBanner());
-          // Không set option shallow = true vì khi back lại form add sẽ k clear state.
-          router.push({ pathname: '/banners/edit', hash: stringify({ id }) });
+          // Thêm mới thành công thì quay về trang danh sách.
+          router.back();
         } else if (banner) {
           dispatch(bannerAction.getBanner.request({ id: banner.id }));
         }
@@ -215,7 +215,7 @@ const Banner = ({ isAdd }) => {
   };
 
   const onBackToList = () => {
-    router.push({ pathname: '/banners' });
+    router.back();
   };
 
   const disabledSubmit = () => {
@@ -272,6 +272,7 @@ const Banner = ({ isAdd }) => {
                   size={defaultSize}
                   error={!!errors.page}
                   helperText={errors.page?.message}
+                  disabled={!isAdd}
                 />
               )}
             />
@@ -397,49 +398,53 @@ const Banner = ({ isAdd }) => {
               )}
             />
 
-            <Controller
-              name="publish_at"
-              control={control}
-              render={({ field }) => (
-                <DatePicker
-                  {...field}
-                  label="Ngày bắt đầu"
-                  inputFormat={defaultDateFormat}
-                  mask={defaultDateMask}
-                  renderInput={params => (
-                    <TextField
-                      {...params}
-                      size={defaultSize}
-                      sx={defaultSx}
-                      error={!!errors.publish_at}
-                      helperText={errors.publish_at?.message}
+            {watch('publish') === true && (
+              <>
+                <Controller
+                  name="publish_at"
+                  control={control}
+                  render={({ field }) => (
+                    <DatePicker
+                      {...field}
+                      label="Ngày bắt đầu"
+                      inputFormat={defaultDateFormat}
+                      mask={defaultDateMask}
+                      renderInput={params => (
+                        <TextField
+                          {...params}
+                          size={defaultSize}
+                          sx={defaultSx}
+                          error={!!errors.publish_at}
+                          helperText={errors.publish_at?.message}
+                        />
+                      )}
                     />
                   )}
                 />
-              )}
-            />
 
-            <Controller
-              name="expired_at"
-              control={control}
-              render={({ field }) => (
-                <DatePicker
-                  {...field}
-                  label="Ngày hết hạn"
-                  inputFormat={defaultDateFormat}
-                  mask={defaultDateMask}
-                  renderInput={params => (
-                    <TextField
-                      {...params}
-                      size={defaultSize}
-                      sx={defaultSx}
-                      error={!!errors.expired_at}
-                      helperText={errors.expired_at?.message}
+                <Controller
+                  name="expired_at"
+                  control={control}
+                  render={({ field }) => (
+                    <DatePicker
+                      {...field}
+                      label="Ngày hết hạn"
+                      inputFormat={defaultDateFormat}
+                      mask={defaultDateMask}
+                      renderInput={params => (
+                        <TextField
+                          {...params}
+                          size={defaultSize}
+                          sx={defaultSx}
+                          error={!!errors.expired_at}
+                          helperText={errors.expired_at?.message}
+                        />
+                      )}
                     />
                   )}
                 />
-              )}
-            />
+              </>
+            )}
 
             <Controller
               name="sort"

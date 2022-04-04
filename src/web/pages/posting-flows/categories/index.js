@@ -4,18 +4,10 @@ import { categoryAction, postingFlowAction } from 'redux/actions';
 import { parse } from 'query-string';
 import { toast } from 'react-toastify';
 import { MSG_TYPES } from 'utils';
-import {
-  CircularProgress,
-  Backdrop,
-  Box,
-  Button,
-  Modal,
-  Stack,
-  TextField
-} from '@mui/material';
+import { Box, Button, Modal, Stack, TextField } from '@mui/material';
 import { MainContent } from 'components/layout/common';
-import { Title } from 'components/common';
-import DataTable from 'components/common/data-table';
+import { DataTable, Title } from 'components/common';
+
 const CatgoriesByFlowId = () => {
   const style = {
     position: 'absolute',

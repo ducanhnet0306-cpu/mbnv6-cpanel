@@ -1,4 +1,4 @@
-name: "CPanel - QC Deployment"
+name: "CPanel - QC"
 concurrency: sandbox_environment
 
 on:
@@ -8,7 +8,7 @@ on:
 
 env:
   REGISTRY: mbcr.muaban.net
-  IMAGE_NAME: mbnv6_cpanel
+  IMAGE_NAME: mbnv6_cpanel_qc
 
 jobs:
   build:
@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@v2
       - name: Docker build
         run: |
-          cp /ansible/deployments/.env.local ./src/web/.env.local
+          cp /ansible/deployments/.env.development.local ./src/web/.env.local
           docker build --tag ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest -f ./src/web/Dockerfile .
       - name: Push Image
         run: |
