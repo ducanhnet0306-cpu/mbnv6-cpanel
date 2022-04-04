@@ -68,7 +68,9 @@ const FieldInput = React.memo(props => {
         break;
 
       case 'number':
-        newDisplayValue = formatNumber(value) + ' ' + (props.suffix || '');
+        if (!isNaN(value)) {
+          newDisplayValue = formatNumber(value) + ' ' + (props.suffix || '');
+        }
         break;
 
       // list, list_tree xử lí tương tự nhau.
