@@ -138,10 +138,6 @@ const data = [
       {
         name: 'Chuyên mục',
         link: '/categories'
-      },
-      {
-        name: 'Bộ lọc',
-        link: '/filters'
       }
     ],
     icon: <ReceiptIcon />
@@ -173,6 +169,7 @@ const data = [
   {
     menu: 'Bộ lọc',
     subMenu: [
+      { name: 'Danh sách', link: '/filters' },
       {
         name: 'Thiết lập',
         link: '/filters/config'
