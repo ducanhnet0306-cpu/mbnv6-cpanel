@@ -19,10 +19,10 @@ import {
   Confirmation,
   DataTable,
   RenderDate,
-  RenderIsActive,
-  UpdateConfirmation
+  RenderIsActive
 } from 'components/common';
 import { parse, stringify } from 'query-string';
+import { UpdateModal } from 'components/filters/config/update-modal';
 
 const defaultSx = { width: 250 };
 
@@ -72,8 +72,8 @@ const FilterConfig = () => {
     id: 0,
     name: '',
     field_name: '',
-    is_web: '',
-    is_app: '',
+    is_web: false,
+    is_app: false,
     sort: 0
   });
   const [isResetCategories_1, setIsResetCategories_1] = useState(null);
@@ -226,7 +226,6 @@ const FilterConfig = () => {
     setValue('categories_3', '');
   }, [isResetCategories_2]);
 
-  let value;
   const onChangeHandler_Category_1 = (e, field) => {
     const { value: categories } = e.target;
     if (categories > 0) {
@@ -241,8 +240,7 @@ const FilterConfig = () => {
     field.onChange(e);
 
     setValue('categories_1', e.target.value);
-    value = getValues('categories_1');
-    setIsResetCategories_1(value);
+    setIsResetCategories_1(getValues('categories_1'));
   };
 
   const onChangeHandler_Category_2 = (e, field) => {
@@ -259,7 +257,6 @@ const FilterConfig = () => {
     field.onChange(e);
 
     setValue('categories_2', e.target.value);
-    value = getValues('categories_2');
     setIsResetCategories_2(e.target.value);
   };
 
@@ -347,63 +344,62 @@ const FilterConfig = () => {
   }, [getCategoryConfig]);
 
   const columns = useMemo(
-    () => (router, onDelete, onUpdate, onCreate) =>
-      [
-        { Header: '#', accessor: 'index', width: 70 },
-        { accessor: 'name', Header: 'Tên bộ lọc', width: 200 },
-        { Header: 'Web', accessor: 'is_web', width: 150, Cell: RenderIsActive },
-        { Header: 'App', accessor: 'is_app', width: 150, Cell: RenderIsActive },
-        { Header: 'Sắp xếp', accessor: 'sort', width: 100 },
-        { Header: 'Người sửa', accessor: 'updated_by', width: 100 },
-        {
-          Header: 'Ngày cập nhật',
-          accessor: 'updated',
-          Cell: RenderDate,
-          width: 200
-        },
-        {
-          id: 'commands',
-          Header: '',
-          Cell: cell => {
-            const {
-              id,
-              is_web,
-              is_app,
-              name,
-              field_name,
-              sort,
-              current_filter_id
-            } = cell.row.original;
-            const data = { id, is_web, is_app, name, field_name, sort };
-            return (
-              <Stack spacing={2} direction="row">
-                <Button
-                  color="warning"
-                  variant="outlined"
-                  onClick={() => onUpdate(data)}
-                >
-                  Sửa
-                </Button>
-                <Button
-                  variant="outlined"
-                  onClick={() => onCreate(current_filter_id)}
-                  disabled={id ? true : false}
-                >
-                  Sử dụng
-                </Button>
-                <Button
-                  color="error"
-                  variant="outlined"
-                  onClick={() => onDelete(id)}
-                  disabled={id ? false : true}
-                >
-                  Xoá
-                </Button>
-              </Stack>
-            );
-          }
+    () => [
+      { Header: '#', accessor: 'index', width: 70 },
+      { accessor: 'name', Header: 'Tên bộ lọc', width: 200 },
+      { Header: 'Web', accessor: 'is_web', width: 150, Cell: RenderIsActive },
+      { Header: 'App', accessor: 'is_app', width: 150, Cell: RenderIsActive },
+      { Header: 'Sắp xếp', accessor: 'sort', width: 100 },
+      { Header: 'Người sửa', accessor: 'updated_by', width: 100 },
+      {
+        Header: 'Ngày cập nhật',
+        accessor: 'updated',
+        Cell: RenderDate,
+        width: 200
+      },
+      {
+        id: 'commands',
+        Header: '',
+        Cell: cell => {
+          const {
+            id,
+            is_web,
+            is_app,
+            name,
+            field_name,
+            sort,
+            current_filter_id
+          } = cell.row.original;
+          const data = { id, is_web, is_app, name, field_name, sort };
+          return (
+            <Stack spacing={2} direction="row">
+              <Button
+                color="warning"
+                variant="outlined"
+                onClick={() => onUpdate(data)}
+              >
+                Sửa
+              </Button>
+              <Button
+                variant="outlined"
+                onClick={() => onCreate(current_filter_id)}
+                disabled={id ? true : false}
+              >
+                Sử dụng
+              </Button>
+              <Button
+                color="error"
+                variant="outlined"
+                onClick={() => onDelete(id)}
+                disabled={id ? false : true}
+              >
+                Xoá
+              </Button>
+            </Stack>
+          );
         }
-      ],
+      }
+    ],
     []
   );
 
@@ -519,7 +515,7 @@ const FilterConfig = () => {
 
         <DataTable
           stickyHeader
-          columns={columns(router, onDelete, onUpdate, onCreate)}
+          columns={columns}
           items={filterCategories}
           loading={loading}
           mode="none"
@@ -536,7 +532,7 @@ const FilterConfig = () => {
           onCancel={onCancel}
         />
 
-        <UpdateConfirmation
+        <UpdateModal
           title="Chỉnh sửa"
           open={openConfirmUpdate}
           data={items}
