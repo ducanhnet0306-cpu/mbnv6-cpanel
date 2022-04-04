@@ -181,8 +181,10 @@ export const CLASSIFIED_STATES = {
   MACHINE: 1,
   /** 2 - Chờ duyệt. */
   WATING_TO_APPROVE: 2,
-  /** 5 - Đăng trước duyệt sau. */
+  /** 3 - Đăng trước duyệt sau. */
   POSTED_AND_WAITING_TO_APPROVE: 3,
+  /** 4 - Chờ duyệt lại. */
+  WAIT_TO_PRE_REVIEW: 4,
   /** 6 - Được đăng. */
   APPROVED: 6,
   /** 8 - Không đăng. */
