@@ -1,5 +1,5 @@
 import { takeEvery } from 'redux-saga/effects';
-import { seoTemplateServices } from 'services';
+import { categoryServices, seoTemplateServices } from 'services';
 import { createRequestTypes } from './util-action';
 import { action, utilAction } from '.';
 
@@ -21,11 +21,14 @@ export const seoTemplateAction = {
 
   uploadImage: { ...createRequestTypes('SEO_UPLOAD_IMAGE_SEO') },
 
+  getPageInitial: { ...createRequestTypes('SEO_GET_PAGE_INITIAL') },
+
   cleanMessage: () => action(singleSeoActions.CLEAN_MESSAGE, {}),
 
   SHOW_REPORT: 'SEO_SHOW_REPORT',
   showReport: p => action(seoTemplateAction.SHOW_REPORT, { p }),
 
+  getCategoryConfig: { ...createRequestTypes('SEO_GET_CATEGORY_CONFIG') },
   saga: {
     *watchAll() {
       const saga = seoTemplateAction.saga;
@@ -35,7 +38,9 @@ export const seoTemplateAction = {
         saga.watchAddSeoTemplate,
         saga.watchGetSeoTemplate,
         saga.watchPutSeoTemplate,
-        saga.watchUploadImageSeo
+        saga.watchUploadImageSeo,
+        saga.watchGetPageInitial,
+        saga.watchGetCategoryConfig
       ];
       yield utilAction.watchAll(items);
     },
@@ -63,6 +68,15 @@ export const seoTemplateAction = {
     },
     *watchUploadImageSeo() {
       yield takeEvery(seoTemplateAction.uploadImage.REQUEST, uploadImage);
+    },
+    *watchGetPageInitial() {
+      yield takeEvery(seoTemplateAction.getPageInitial.REQUEST, getPageInitial);
+    },
+    *watchGetCategoryConfig() {
+      yield takeEvery(
+        seoTemplateAction.getCategoryConfig.REQUEST,
+        getCategoryConfig
+      );
     }
   }
 };
@@ -90,4 +104,12 @@ const putSeoTemplate = utilAction.bind(
 const uploadImage = utilAction.bind(
   seoTemplateAction.uploadImage,
   seoTemplateServices.uploadImage
+);
+const getPageInitial = utilAction.bind(
+  seoTemplateAction.getPageInitial,
+  seoTemplateServices.getPageInitial
+);
+const getCategoryConfig = utilAction.bind(
+  seoTemplateAction.getCategoryConfig,
+  categoryServices.getCategoryConfig
 );

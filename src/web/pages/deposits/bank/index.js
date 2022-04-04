@@ -79,9 +79,11 @@ const BankDeposit = () => {
     message: bankDepositMessage,
     getPaygates
   } = useSelector(state => state.deposit);
-  const { user, message: getUserMessage } = useSelector(
-    state => state.user.getByPhone
-  );
+  const {
+    user,
+    loading: getUserLoading,
+    message: getUserMessage
+  } = useSelector(state => state.user.getByPhone);
   const { requestDeposit } = useSelector(state => state.user);
 
   const {
@@ -329,6 +331,7 @@ const BankDeposit = () => {
                       errors.phone ? errors.phone.message : user?.name
                     }
                     onBlur={onPhoneBlur}
+                    loading={getUserLoading}
                   />
                 )}
               />

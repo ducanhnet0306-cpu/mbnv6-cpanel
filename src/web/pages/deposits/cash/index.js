@@ -43,9 +43,11 @@ const CashDeposit = () => {
   const dispatch = useDispatch();
 
   const cashDeposit = useSelector(state => state.deposit);
-  const { user, message: getUserMessage } = useSelector(
-    state => state.user.getByPhone
-  );
+  const {
+    user,
+    loading: getUserLoading,
+    message: getUserMessage
+  } = useSelector(state => state.user.getByPhone);
   const { requestDeposit } = useSelector(state => state.user);
 
   const {
@@ -161,6 +163,7 @@ const CashDeposit = () => {
                       errors.phone ? errors.phone.message : user?.name
                     }
                     onBlur={onPhoneBlur}
+                    loading={getUserLoading}
                   />
                 )}
               />

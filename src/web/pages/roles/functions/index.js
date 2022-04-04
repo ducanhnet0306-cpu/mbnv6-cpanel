@@ -6,7 +6,7 @@ import { MainContent } from 'components/layout/common';
 import { roleFunctionAction } from 'redux/actions';
 import { useRouter } from 'next/router';
 import { toast } from 'react-toastify';
-import DataTable from 'components/common/data-table';
+import { DataTable } from 'components/common';
 
 const defaultLimit = 5;
 

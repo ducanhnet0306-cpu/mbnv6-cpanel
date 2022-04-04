@@ -9,6 +9,7 @@ const {
   TableCell
 } = require('@mui/material');
 import { tableCellClasses } from '@mui/material/TableCell';
+import { formatDateTime } from 'utils';
 
 const StyledTableCell = styled(TableCell)(({}) => ({
   [`&.${tableCellClasses.head}`]: {
@@ -28,7 +29,7 @@ function RenderColumn(columns) {
   ));
 }
 
-function renderCheckBox(value) {
+export function renderCheckBox(value) {
   return (
     <CheckIcon key="_" fontSize="large" color={value ? 'success' : 'error'} />
   );
@@ -53,6 +54,8 @@ function RenderRow(columns, rows) {
               value = column.format(value);
             } else if (type === 'checkbox') {
               value = renderCheckBox(value);
+            } else if (type === 'datetime') {
+              value = formatDateTime(value);
             }
           }
 
@@ -66,13 +69,13 @@ function RenderRow(columns, rows) {
     );
   });
 }
-export default function SimpleTable({ columns, rows }) {
+export default function SimpleTable({ columns, rows, sx = {} }) {
   if (!rows || rows.length === 0) {
     return '';
   }
   return (
     <>
-      <TableContainer sx={{ maxHeight: 400, mt: 1 }}>
+      <TableContainer sx={{ mt: 1, ...sx }}>
         <Table stickyHeader>
           <TableHead>
             <TableRow>{RenderColumn(columns)}</TableRow>

@@ -1,9 +1,8 @@
 import { Button, MenuItem, Stack, TextField } from '@mui/material';
-import DataTable from 'components/common/data-table';
+import { DataTable } from 'components/common';
 import { memo, useEffect, useState } from 'react';
 import { parse, stringify } from 'query-string';
 import { useDispatch, useSelector } from 'react-redux';
-
 import { MainContent } from 'components/layout/common';
 import { postingfieldAction, postingAction } from 'redux/actions';
 import { useRouter } from 'next/router';

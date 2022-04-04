@@ -13,22 +13,22 @@ import {
   Backdrop,
   Alert
 } from '@mui/material';
-import DataTable, { RenderIsActive } from 'components/common/data-table';
+import { DataTable, RenderDate, RenderIsActive } from 'components/common';
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { userAction } from 'redux/actions';
 import {
   isDateValid,
-  formatDateTime,
   defaultDateMask,
   defaultDateFormat,
   resetTime
-} from 'utils/datetimeHelper';
+} from 'utils';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Controller, useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import { useRouter } from 'next/router';
 import { parse, stringify } from 'query-string';
+import Link from 'next/link';
 
 const defaultSize = 'small';
 const defaultSpacing = 3;
@@ -62,6 +62,8 @@ const manageTypes = [
   { label: 'Chưa chăm sóc', value: 'not_manage' },
   { label: 'Khác', value: 'others' }
 ];
+
+const MUABAN_URL = process.env.MUABAN_URL;
 
 const defaultLimit = 20;
 const defaultPage = 0;
@@ -97,43 +99,29 @@ const schema = yup
   .required();
 
 const columns = router => [
-  { Header: '#', accessor: 'index', width: 70 },
+  { Header: '#', accessor: 'index', width: 30 },
   { accessor: 'id', Header: 'ID' },
-  { Header: 'Điện thoại', accessor: 'phone', width: 170 },
-  { Header: 'Tên đăng nhập', accessor: 'username', width: 170 },
+  { Header: 'Điện thoại', accessor: 'phone', width: 120 },
+  { Header: 'Tên đăng nhập', accessor: 'username', width: 120 },
   { Header: 'Họ và Tên', accessor: 'full_name', width: 170 },
-  { Header: 'BNet', accessor: 'is_agent', Cell: RenderIsActive },
-  { Header: 'CPanel', accessor: 'is_cpanel', Cell: RenderIsActive },
-  { Header: 'Khóa', accessor: 'is_locked', Cell: RenderIsActive },
-  { Header: 'NVCS', accessor: 'manage_user_name', width: 170 },
-  {
-    Header: 'Ngày tạo',
-    accessor: 'created',
-    width: 250,
-    Cell: cell => <>{formatDateTime(cell.row.values.created)}</>
-  },
-  {
-    Header: 'Ngày cập nhật',
-    accessor: 'updated',
-    width: 250,
-    Cell: cell => <>{formatDateTime(cell.row.values.updated)}</>
-  },
+  { Header: 'BNet', accessor: 'is_agent', Cell: RenderIsActive, width: 50 },
+  { Header: 'CPanel', accessor: 'is_cpanel', Cell: RenderIsActive, width: 50 },
+  { Header: 'Khóa', accessor: 'is_locked', Cell: RenderIsActive, width: 50 },
+  { Header: 'NVCS', accessor: 'manage_user_name', width: 120 },
+  { Header: 'Ngày tạo', accessor: 'created', Cell: RenderDate },
+  { Header: 'Ngày cập nhật', accessor: 'updated', Cell: RenderDate },
   {
     id: 'commands',
     Header: '',
-    width: 270,
     Cell: cell => {
       const { id } = cell.row.values;
       return (
-        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+        <Stack direction="row" spacing={1}>
           <Button
             variant="outlined"
             onClick={() =>
               router.push(
-                {
-                  pathname: '/users/login-info',
-                  hash: stringify({ id })
-                },
+                { pathname: '/users/login-info', hash: stringify({ id }) },
                 null,
                 { shallow: true }
               )
@@ -146,10 +134,7 @@ const columns = router => [
             variant="outlined"
             onClick={() => {
               router.push(
-                {
-                  pathname: '/users/user-role',
-                  hash: stringify({ id: id })
-                },
+                { pathname: '/users/user-role', hash: stringify({ id }) },
                 null,
                 { shallow: true }
               );
@@ -157,7 +142,13 @@ const columns = router => [
           >
             Danh sách vai trò
           </Button>
-        </div>
+
+          <Button variant="outlined">
+            <Link href={`${MUABAN_URL}dang-tin#user_id=${id}`}>
+              <a target="_blank">Đăng tin</a>
+            </Link>
+          </Button>
+        </Stack>
       );
     }
   }

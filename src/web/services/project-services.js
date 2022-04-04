@@ -6,5 +6,6 @@ const usePublicApi = () => useApi(LISTING_API_URL, false);
 
 export const projectServices = {
   getProjectsByDistrictId: p =>
-    usePublicApi().get(`projects/${p.districtId}/by-parent`)
+    usePublicApi().get(`projects/${p.districtId}/by-parent`),
+  getProject: p => usePublicApi().get(`projects/${p.id}`)
 };

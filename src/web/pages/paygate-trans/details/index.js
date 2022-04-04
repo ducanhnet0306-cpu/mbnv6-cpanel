@@ -22,19 +22,18 @@ import { useForm, Controller } from 'react-hook-form';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { DatePicker } from '@mui/lab';
-import { websites, MSG_TYPES } from 'utils';
-import { stringify } from 'query-string';
 import {
+  websites,
+  MSG_TYPES,
   formatDateTime,
   formatDateTimeForUpdate,
   defaultDateFormat,
   defaultDateMask
-} from 'utils/datetimeHelper';
-import { CheckBox } from '@mui/icons-material';
+} from 'utils';
+import { stringify } from 'query-string';
 import { toast } from 'react-toastify';
 import { paygateAction } from 'redux/actions/paygate-action';
 import useGetUsernameById from 'hooks/useGetUsernameById';
-const defaultWidth = { width: 800 };
 const defaultSize = 'small';
 
 const Item = styled(Paper)(({ theme }) => ({

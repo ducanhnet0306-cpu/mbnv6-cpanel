@@ -16,6 +16,7 @@ import { useEffect, useCallback, useState, useMemo, useRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { postingFlowFieldAction } from 'redux/actions';
+import { SelectFilter } from 'components/common';
 
 // define hardcode data
 const TableFilter_Item = [
@@ -270,7 +271,7 @@ function PostingFlowField() {
   }
 
   return (
-    <Stack sx={{ mt: 2 }}>
+    <Stack sx={{ mt: 2, overflow: 'hidden' }}>
       {/* Title */}
       <Stack gap={2} direction="row">
         <Button
@@ -314,43 +315,9 @@ function PostingFlowField() {
       </Stack>
 
       {/* Table */}
-      <Stack>
+      <Stack sx={{ overflow: 'auto' }}>
         <SimpleTable columns={columns} rows={postingFlowFiedList} />
       </Stack>
-    </Stack>
-  );
-}
-
-function SelectFilter({ onChange, value, label, dataSource, attribute }) {
-  let mapField = {};
-  if (attribute) {
-    mapField = { ...attribute };
-  } else {
-    mapField.value = 'value';
-    mapField.label = 'label';
-  }
-
-  const handleChange = useCallback(
-    event => {
-      if (onChange) {
-        onChange(event.target.value);
-      }
-    },
-    [onChange]
-  );
-
-  return (
-    <Stack flex="1" flexBasis="20%">
-      <FormControl sx={{ m: 1 }}>
-        <InputLabel>{label}</InputLabel>
-        <Select value={value} label={label} onChange={handleChange}>
-          {dataSource.map(x => (
-            <MenuItem key={x[mapField.value]} value={x[mapField.value]}>
-              {x[mapField.label]}
-            </MenuItem>
-          ))}
-        </Select>
-      </FormControl>
     </Stack>
   );
 }

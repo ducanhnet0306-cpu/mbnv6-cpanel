@@ -1,0 +1,29 @@
+import { action, createRequestTypes, utilAction } from './util-action';
+import { takeEvery } from 'redux-saga/effects';
+import { serviceServices } from 'services';
+
+export const serviceAction = {
+  CLEAR_GET_SERVICES_MESSAGE: 'SERVICE_CLEAR_GET_SERVICES_MESSAGE',
+  clearGetServicesMessage: () =>
+    action(serviceAction.CLEAR_GET_SERVICES_MESSAGE),
+  getServices: { ...createRequestTypes('SERVICE_GET_SERVICES') },
+
+  // Saga Watchers.
+  saga: {
+    *watchAll() {
+      const saga = serviceAction.saga;
+      const items = [saga.watchGetServices];
+
+      yield utilAction.watchAll(items);
+    },
+
+    *watchGetServices() {
+      yield takeEvery(serviceAction.getServices.REQUEST, getServices);
+    }
+  }
+};
+
+const getServices = utilAction.bind(
+  serviceAction.getServices,
+  serviceServices.getServices
+);

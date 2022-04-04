@@ -7,6 +7,7 @@ import AddRoadIcon from '@mui/icons-material/AddRoad';
 import ViewCarouselIcon from '@mui/icons-material/ViewCarousel';
 import AccountBalanceWalletIcon from '@mui/icons-material/AccountBalanceWallet';
 import RedeemIcon from '@mui/icons-material/Redeem';
+import FilterAltIcon from '@mui/icons-material/FilterAlt';
 
 const avatar = [
   {
@@ -40,7 +41,9 @@ const data = [
       {
         name: 'Quản lý tài khoản - Số điện thoại',
         link: '/users/phone/'
-      }
+      },
+      { name: 'Quản lý tài khoản nhân viên', link: '/users/cpanels' },
+      { name: 'Quản lý tài khoản - Cài đặt', link: '/users/setting' }
     ]
   },
   {
@@ -61,6 +64,10 @@ const data = [
       {
         name: 'Chuyển tin qua tài khoản khác',
         link: '/classifieds/transfer'
+      },
+      {
+        name: 'Tin chờ duyệt',
+        link: 'classifieds/wait-for-approval'
       }
     ],
     icon: <DynamicFeedIcon />
@@ -100,6 +107,16 @@ const data = [
     icon: <AccountBalanceWalletIcon />
   },
   {
+    menu: 'Khuyến mãi',
+    subMenu: [
+      {
+        name: 'Danh sách',
+        link: '/coupons'
+      }
+    ],
+    icon: <AccountBalanceWalletIcon />
+  },
+  {
     menu: 'Posting UI',
     icon: <PostAddIcon />,
     subMenu: [
@@ -121,6 +138,10 @@ const data = [
       {
         name: 'Chuyên mục',
         link: '/categories'
+      },
+      {
+        name: 'Bộ lọc',
+        link: '/filters'
       }
     ],
     icon: <ReceiptIcon />
@@ -148,6 +169,16 @@ const data = [
     menu: 'Banner',
     icon: <ViewCarouselIcon />,
     subMenu: [{ name: 'Danh sách', link: '/banners' }]
+  },
+  {
+    menu: 'Bộ lọc',
+    subMenu: [
+      {
+        name: 'Thiết lập',
+        link: '/filters/config'
+      }
+    ],
+    icon: <FilterAltIcon />
   }
 ];
 

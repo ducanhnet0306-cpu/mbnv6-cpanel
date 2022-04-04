@@ -106,13 +106,29 @@ export const resources = {
   classified: {
     classifiedIsInvalid: 'Mã tin phải là giá trị gồm 8 ký tự số',
     classifiedIsRequired: 'Thiếu thông tin mã tin',
-    classifiedIdIsInvalid: 'Số điện thoại phải bắt đầu từ 0 và bao gồm 10 số',
-    classifiedIdIsRequired: 'Thiếu thông tin số điện thoại',
+    classifiedPhoneIsInvalid:
+      'Số điện thoại phải bắt đầu từ 0 và bao gồm 10 số',
+    classifiedPhoneIsRequired: 'Thiếu thông tin số điện thoại',
     classifiedDayNumberIsInvalid: 'Số ngày phải lớn hơn hoặc bằng 0',
     /** Tin đăng */
     pageTitle: 'Tin đăng',
     /** Chuyển tin qua tài khoản khác */
-    transferTitle: 'Chuyển tin qua tài khoản khác'
+    transferTitle: 'Chuyển tin qua tài khoản khác',
+    /** Thiếu thông tin Ngày bắt đầu. */
+    startDateIsRequired: 'Thiếu thông tin Ngày bắt đầu',
+    /** Ngày bắt đầu không hợp lệ. */
+    startDateIsInvalid: 'Ngày bắt đầu không hợp lệ',
+    /** Thiếu thông tin Ngày kết thúc. */
+    endDateIsRequired: 'Thiếu thông tin Ngày kết thúc',
+    /** Ngày kết thúc không hợp lệ. */
+    endDateIsInvalid: 'Ngày kết thúc không hợp lệ',
+    /** Ngày bắt đầu không được lớn hơn Ngày kết thúc. */
+    startDateMustLessThanEndDate:
+      'Ngày bắt đầu không được lớn hơn Ngày kết thúc',
+    /** Ngày kết thúc không được nhỏ hơn Ngày bắt đầu. */
+    endDateMustGreaterThanStartDate:
+      'Ngày kết thúc không được nhỏ hơn Ngày bắt đầu',
+    reviewPageTitle: 'Duyệt tin'
   },
   deposit: {
     /** Ví MBN */
@@ -220,7 +236,7 @@ export const resources = {
     /** Ngày bắt đầu không hợp lệ. */
     startDateIsInvalid: 'Ngày bắt đầu không hợp lệ',
     /** Thiếu thông tin Ngày kết thúc. */
-    endDateIsRequired: 'Thiếu thông tin Ngày bắt đầu',
+    endDateIsRequired: 'Thiếu thông tin Ngày kết thúc',
     /** Ngày kết thúc không hợp lệ. */
     endDateIsInvalid: 'Ngày kết thúc không hợp lệ',
     /** Ngày bắt đầu không được lớn hơn Ngày kết thúc. */
@@ -243,12 +259,21 @@ export const resources = {
     widthMustGreaterThanZero: 'Rộng phải lớn hơn 0',
     /** Thiếu thông tin Cao. */
     heightMustGreaterThanZero: 'Cao phải lớn hơn 0'
-    },
+  },
 
-    category: {
-        codeIsRequired: 'Thiếu thông tin mã chuyên mục',
-        nameIsRequired: 'Thiếu thông tin tên chuyên mục',
-        codeUrlIsRequired: 'Thiếu url chuyên mục',
-        sortIsInvalid: 'Sort phải lớn hơn 0'
-    }
+  category: {
+    codeIsRequired: 'Thiếu thông tin mã chuyên mục',
+    nameIsRequired: 'Thiếu thông tin tên chuyên mục',
+    codeUrlIsRequired: 'Thiếu url chuyên mục',
+    sortIsInvalid: 'Sort phải lớn hơn 0'
+  },
+  filter: {
+    stringLengthIs: ' Số ký tự đã nhập là ',
+    maxLengthInvalid: ' Số ký tự phải nhỏ hơn ',
+    parendIdIsRequired: 'Chọn cấp cha',
+    codeIsRequired: 'Thiếu thông tin mã bộ lọc',
+    nameIsRequired: 'Thiếu thông tin tên bộ lọc',
+    labelIsRequired: 'Thiếu thông tin nhãn bộ lọc',
+    suffixIsRequired: 'Thiếu thông tin hậu tố bộ lọc'
+  }
 };
