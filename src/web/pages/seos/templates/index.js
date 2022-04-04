@@ -8,8 +8,7 @@ import {
   Typography,
   Paper
 } from '@mui/material';
-import DataTable, { RenderIsActive } from 'components/common/data-table';
-import { Title } from 'components/common';
+import { DataTable, RenderIsActive, Title } from 'components/common';
 import { useEffect, useState, Fragment } from 'react';
 import { stringify } from 'query-string';
 import { useDispatch, useSelector } from 'react-redux';

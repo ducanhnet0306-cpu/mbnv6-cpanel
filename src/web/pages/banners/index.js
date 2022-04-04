@@ -9,11 +9,12 @@ import {
   Stack,
   TextField
 } from '@mui/material';
-import { Confirmation } from 'components/common';
-import DataTable, {
+import {
+  Confirmation,
+  DataTable,
   RenderIsActive,
   RenderDate
-} from 'components/common/data-table';
+} from 'components/common';
 import { MainContent } from 'components/layout/common';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
