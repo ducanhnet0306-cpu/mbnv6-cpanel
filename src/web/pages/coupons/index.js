@@ -15,7 +15,13 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { couponAction } from 'redux/actions';
-import { formatDateTimeForUpdate, websites } from 'utils';
+import {
+  formatDateTimeForUpdate,
+  getNextDate,
+  getOnlyDate,
+  parseDate,
+  websites
+} from 'utils';
 
 const defaultDateFormat = 'dd/MM/yyyy';
 const NameAttribute = { value: 'id', label: 'name' };
@@ -80,8 +86,8 @@ export default function Coupons() {
       keyword_type: keyword_type || KeywordTypeFilter_Item[0].value,
       use_type: use_type || UseTypeFilter_Item[0].value,
       date_type: date_type || DateTypeFilter_Item[0].value,
-      start_date: start_date || new Date(),
-      end_date: end_date || new Date(),
+      start_date: parseDate(start_date) || new Date(),
+      end_date: parseDate(end_date) || new Date(),
       site_id: site_id || 1,
       reward_id: reward_id >= 0 ? reward_id : 0,
       reward_type_id: reward_type_id >= 0 ? reward_type_id : 0,
@@ -149,17 +155,18 @@ export default function Coupons() {
       dispatch(couponAction.getCoupons.request(currentParamsRef.current));
       return;
     }
-
     let buildParams = {
       ...input,
-      start_date: formatDateTimeForUpdate(input.start_date),
-      end_date: formatDateTimeForUpdate(input.end_date),
+      start_date: getOnlyDate(input.start_date),
+      end_date: getOnlyDate(input.end_date),
       site_id: +input.site_id,
       status: +input.status
     };
-    currentParamsRef.current = { ...buildParams };
-    dispatch(couponAction.getCoupons.request(buildParams));
     router.push('#' + stringify(buildParams), undefined, { shallow: true });
+
+    (buildParams.end_date = getOnlyDate(getNextDate(input.end_date))),
+      (currentParamsRef.current = { ...buildParams });
+    dispatch(couponAction.getCoupons.request(buildParams));
   }
 
   // define column of table
