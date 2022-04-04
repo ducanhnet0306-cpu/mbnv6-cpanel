@@ -248,6 +248,7 @@ const Classified = ({ isClassifiedApproval }) => {
     []
   );
 
+  console.log(classified_source);
   const {
     control,
     reset,
@@ -429,285 +430,294 @@ const Classified = ({ isClassifiedApproval }) => {
       >
         <CircularProgress />
       </Backdrop>
-      <Paper sx={{ padding: 2 }}>
-        <form onSubmit={onSubmit}>
-          <Stack direction="row" spacing={2} style={{ padding: '10px' }}>
-            {isClassifiedApproval && (
-              <FormControl sx={{ minWidth: 200 }}>
-                <InputLabel id="process_state">Trạng thái</InputLabel>
+      {!isClassifiedApproval && (
+        <Paper sx={{ padding: 2 }}>
+          <form onSubmit={onSubmit}>
+            <Stack direction="row" spacing={2} style={{ padding: '10px' }}>
+              {isClassifiedApproval && (
+                <FormControl sx={{ minWidth: 200 }}>
+                  <InputLabel id="process_state">Trạng thái</InputLabel>
+                  <Controller
+                    name="process_state"
+                    control={control}
+                    render={({ field }) => (
+                      <Select
+                        {...field}
+                        labelId="process_state"
+                        label="Trạng thái"
+                        sx={defaultWidth}
+                        MenuProps={MenuProps}
+                      >
+                        {process_state_type.map(item => (
+                          <MenuItem key={item.value} value={item.value}>
+                            {item.label}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    )}
+                  />
+                </FormControl>
+              )}
+              <FormControl style={defaultWidth}>
+                <InputLabel id="source_id_label">Website</InputLabel>
                 <Controller
-                  name="process_state"
+                  name="source_id"
                   control={control}
                   render={({ field }) => (
                     <Select
                       {...field}
-                      labelId="process_state"
-                      label="Trạng thái"
-                      sx={defaultWidth}
-                      MenuProps={MenuProps}
+                      labelId="source_id_label"
+                      label="Website"
+                      variant="outlined"
                     >
-                      {process_state_type.map(item => (
-                        <MenuItem key={item.value} value={item.value}>
-                          {item.label}
+                      {classified_source.map(option => (
+                        <MenuItem key={option.value} value={option.value}>
+                          {option.label}
                         </MenuItem>
                       ))}
                     </Select>
                   )}
                 />
               </FormControl>
-            )}
-            <FormControl style={defaultWidth}>
-              <InputLabel id="source_id_label">Website</InputLabel>
-              <Controller
-                name="source_id"
-                control={control}
-                render={({ field }) => (
-                  <Select
-                    {...field}
-                    labelId="source_id_label"
-                    label="Website"
-                    variant="outlined"
-                  >
-                    {classified_source.map(option => (
-                      <MenuItem key={option.value} value={option.value}>
-                        {option.label}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                )}
-              />
-            </FormControl>
 
-            <FormControl style={defaultWidth}>
-              <InputLabel id="date_type_label">Loại thời gian</InputLabel>
-              <Controller
-                name="date_type"
-                control={control}
-                render={({ field }) => (
-                  <Select
-                    {...field}
-                    labelId="date_type_label"
-                    label="Loại thời gian"
-                    variant="outlined"
-                  >
-                    {dateTypes.map(option => (
-                      <MenuItem key={option.value} value={option.value}>
-                        {option.label}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                )}
-              />
-            </FormControl>
-            <Controller
-              name="start_date"
-              control={control}
-              render={({ field }) => (
-                <DatePicker
-                  {...field}
-                  label="Ngày bắt đầu"
-                  inputFormat={defaultDateFormat}
-                  mask={defaultDateMask}
-                  maxDate={watch('end_date') || new Date()}
-                  onChange={date => {
-                    if (date !== null && isDateValid(date)) {
-                      const endDate = getValues('end_date');
-                      if (endDate === null) {
-                        setValue('end_date', new Date());
-                      }
-                    }
-                    field.onChange(date);
-                  }}
-                  renderInput={params => (
-                    <TextField
-                      {...params}
-                      style={defaultWidth}
-                      error={!!errors.start_date}
-                      helperText={errors.start_date?.message}
-                    />
+              <FormControl style={defaultWidth}>
+                <InputLabel id="date_type_label">Loại thời gian</InputLabel>
+                <Controller
+                  name="date_type"
+                  control={control}
+                  render={({ field }) => (
+                    <Select
+                      {...field}
+                      labelId="date_type_label"
+                      label="Loại thời gian"
+                      variant="outlined"
+                    >
+                      {dateTypes.map(option => (
+                        <MenuItem key={option.value} value={option.value}>
+                          {option.label}
+                        </MenuItem>
+                      ))}
+                    </Select>
                   )}
                 />
-              )}
-            />
-            <Controller
-              name="end_date"
-              control={control}
-              render={({ field }) => (
-                <DatePicker
-                  {...field}
-                  label="Ngày kết thúc"
-                  inputFormat={defaultDateFormat}
-                  mask={defaultDateMask}
-                  minDate={watch('start_date')}
-                  maxDate={new Date()}
-                  onChange={date => {
-                    if (date !== null && isDateValid(date)) {
-                      const startDate = getValues('start_date');
-                      if (startDate === null) {
-                        setValue('start_date', new Date());
+              </FormControl>
+              <Controller
+                name="start_date"
+                control={control}
+                render={({ field }) => (
+                  <DatePicker
+                    {...field}
+                    label="Ngày bắt đầu"
+                    inputFormat={defaultDateFormat}
+                    mask={defaultDateMask}
+                    maxDate={watch('end_date') || new Date()}
+                    onChange={date => {
+                      if (date !== null && isDateValid(date)) {
+                        const endDate = getValues('end_date');
+                        if (endDate === null) {
+                          setValue('end_date', new Date());
+                        }
                       }
-                    }
-                    field.onChange(date);
-                  }}
-                  renderInput={params => (
-                    <TextField
-                      {...params}
-                      style={defaultWidth}
-                      error={!!errors.end_date}
-                      helperText={errors.end_date?.message}
-                    />
-                  )}
-                />
-              )}
-            />
-            <FormControl style={defaultWidth}>
-              <InputLabel id="service_type_label">Loại dịch vụ</InputLabel>
-              <Controller
-                name="service_id"
-                control={control}
-                render={({ field }) => (
-                  <Select
-                    {...field}
-                    labelId="service_type_label"
-                    label="Loại dịch vụ"
-                    variant="outlined"
-                  >
-                    {serviceItems.map(option => (
-                      <MenuItem key={option.id} value={option.id}>
-                        {option.name}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                )}
-              />
-            </FormControl>
-          </Stack>
-          <Stack direction="row" spacing={2} style={{ padding: '10px' }}>
-            <FormControl style={defaultWidth}>
-              <InputLabel id="city_id_label">Tỉnh thành</InputLabel>
-              <Controller
-                name="city_id"
-                control={control}
-                render={({ field: { value, name, ref, onBlur, onChange } }) => (
-                  <Select
-                    id={name}
-                    value={value || ''}
-                    ref={ref}
-                    onBlur={onBlur}
-                    onChange={onChange}
-                    labelId="city_id_label"
-                    label="Tỉnh thành"
-                    variant="outlined"
-                    MenuProps={MenuProps}
-                  >
-                    {cityItems.map(option => (
-                      <MenuItem key={option.id} value={option.id}>
-                        {option.name}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                )}
-              />
-            </FormControl>
-            <FormControl sx={{ minWidth: 200 }}>
-              <InputLabel id="category_id">Chuyên mục cấp 1</InputLabel>
-              <Controller
-                name="category_id"
-                control={control}
-                render={({ field: { value, name, ref, onBlur, onChange } }) => (
-                  <Select
-                    id={name}
-                    value={value || ''}
-                    ref={ref}
-                    onBlur={onBlur}
-                    onChange={onChange}
-                    labelId="category_id"
-                    label="Chuyên mục cấp 1"
-                    variant="outlined"
-                    sx={defaultWidth}
-                    MenuProps={MenuProps}
-                  >
-                    {categories_1.map(option => (
-                      <MenuItem key={option.id} value={option.id}>
-                        {option.name}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                )}
-              />
-            </FormControl>
-            <FormControl style={defaultWidth}>
-              <InputLabel id="manage_by_label">Nhân viên chăm sóc</InputLabel>
-              <Controller
-                name="manage_by"
-                control={control}
-                render={({ field: { value, name, ref, onBlur, onChange } }) => (
-                  <Select
-                    id={name}
-                    value={value || ''}
-                    ref={ref}
-                    onBlur={onBlur}
-                    onChange={onChange}
-                    labelId="manage_by_label"
-                    label="Nhân viên chăm sóc"
-                    variant="outlined"
-                    MenuProps={MenuProps}
-                  >
-                    {cpanel.cpanels.map(option => (
-                      <MenuItem key={option.id} value={option.id}>
-                        {option.full_name}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                )}
-              />
-            </FormControl>
-            <FormControl style={defaultWidth}>
-              <InputLabel id="keyword_type_label">Loại từ khóa</InputLabel>
-              <Controller
-                name="keyword_type"
-                control={control}
-                render={({ field }) => (
-                  <Select
-                    {...field}
-                    labelId="keyword_type_label"
-                    label="Loại từ khóa"
-                    variant="outlined"
-                  >
-                    {keywordTypes.map(option => (
-                      <MenuItem key={option.value} value={option.value}>
-                        {option.label}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                )}
-              />
-            </FormControl>
-            <FormControl sx={{ minWidth: 200 }}>
-              <Controller
-                name="keyword"
-                control={control}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    label="Số ĐT, Mã tin, Nhân viên sửa, Nhân viên chăm duyệt"
-                    variant="outlined"
-                    sx={defaultSx}
+                      field.onChange(date);
+                    }}
+                    renderInput={params => (
+                      <TextField
+                        {...params}
+                        style={defaultWidth}
+                        error={!!errors.start_date}
+                        helperText={errors.start_date?.message}
+                      />
+                    )}
                   />
                 )}
               />
-            </FormControl>
-            <Button
-              style={{ width: 150 }}
-              variant="contained"
-              type="Submit"
-              disabled={loading}
-            >
-              Tìm kiếm
-            </Button>
-          </Stack>
-        </form>
-      </Paper>
+              <Controller
+                name="end_date"
+                control={control}
+                render={({ field }) => (
+                  <DatePicker
+                    {...field}
+                    label="Ngày kết thúc"
+                    inputFormat={defaultDateFormat}
+                    mask={defaultDateMask}
+                    minDate={watch('start_date')}
+                    maxDate={new Date()}
+                    onChange={date => {
+                      if (date !== null && isDateValid(date)) {
+                        const startDate = getValues('start_date');
+                        if (startDate === null) {
+                          setValue('start_date', new Date());
+                        }
+                      }
+                      field.onChange(date);
+                    }}
+                    renderInput={params => (
+                      <TextField
+                        {...params}
+                        style={defaultWidth}
+                        error={!!errors.end_date}
+                        helperText={errors.end_date?.message}
+                      />
+                    )}
+                  />
+                )}
+              />
+              <FormControl style={defaultWidth}>
+                <InputLabel id="service_type_label">Loại dịch vụ</InputLabel>
+                <Controller
+                  name="service_id"
+                  control={control}
+                  render={({ field }) => (
+                    <Select
+                      {...field}
+                      labelId="service_type_label"
+                      label="Loại dịch vụ"
+                      variant="outlined"
+                    >
+                      {serviceItems.map(option => (
+                        <MenuItem key={option.id} value={option.id}>
+                          {option.name}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  )}
+                />
+              </FormControl>
+            </Stack>
+            <Stack direction="row" spacing={2} style={{ padding: '10px' }}>
+              <FormControl style={defaultWidth}>
+                <InputLabel id="city_id_label">Tỉnh thành</InputLabel>
+                <Controller
+                  name="city_id"
+                  control={control}
+                  render={({
+                    field: { value, name, ref, onBlur, onChange }
+                  }) => (
+                    <Select
+                      id={name}
+                      value={value || ''}
+                      ref={ref}
+                      onBlur={onBlur}
+                      onChange={onChange}
+                      labelId="city_id_label"
+                      label="Tỉnh thành"
+                      variant="outlined"
+                      MenuProps={MenuProps}
+                    >
+                      {cityItems.map(option => (
+                        <MenuItem key={option.id} value={option.id}>
+                          {option.name}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  )}
+                />
+              </FormControl>
+              <FormControl sx={{ minWidth: 200 }}>
+                <InputLabel id="category_id">Chuyên mục cấp 1</InputLabel>
+                <Controller
+                  name="category_id"
+                  control={control}
+                  render={({
+                    field: { value, name, ref, onBlur, onChange }
+                  }) => (
+                    <Select
+                      id={name}
+                      value={value || ''}
+                      ref={ref}
+                      onBlur={onBlur}
+                      onChange={onChange}
+                      labelId="category_id"
+                      label="Chuyên mục cấp 1"
+                      variant="outlined"
+                      sx={defaultWidth}
+                      MenuProps={MenuProps}
+                    >
+                      {categories_1.map(option => (
+                        <MenuItem key={option.id} value={option.id}>
+                          {option.name}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  )}
+                />
+              </FormControl>
+              <FormControl style={defaultWidth}>
+                <InputLabel id="manage_by_label">Nhân viên chăm sóc</InputLabel>
+                <Controller
+                  name="manage_by"
+                  control={control}
+                  render={({
+                    field: { value, name, ref, onBlur, onChange }
+                  }) => (
+                    <Select
+                      id={name}
+                      value={value || ''}
+                      ref={ref}
+                      onBlur={onBlur}
+                      onChange={onChange}
+                      labelId="manage_by_label"
+                      label="Nhân viên chăm sóc"
+                      variant="outlined"
+                      MenuProps={MenuProps}
+                    >
+                      {cpanel.cpanels.map(option => (
+                        <MenuItem key={option.id} value={option.id}>
+                          {option.full_name}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  )}
+                />
+              </FormControl>
+              <FormControl style={defaultWidth}>
+                <InputLabel id="keyword_type_label">Loại từ khóa</InputLabel>
+                <Controller
+                  name="keyword_type"
+                  control={control}
+                  render={({ field }) => (
+                    <Select
+                      {...field}
+                      labelId="keyword_type_label"
+                      label="Loại từ khóa"
+                      variant="outlined"
+                    >
+                      {keywordTypes.map(option => (
+                        <MenuItem key={option.value} value={option.value}>
+                          {option.label}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  )}
+                />
+              </FormControl>
+              <FormControl sx={{ minWidth: 200 }}>
+                <Controller
+                  name="keyword"
+                  control={control}
+                  render={({ field }) => (
+                    <TextField
+                      {...field}
+                      label="Số ĐT, Mã tin, Nhân viên sửa, Nhân viên chăm duyệt"
+                      variant="outlined"
+                      sx={defaultSx}
+                    />
+                  )}
+                />
+              </FormControl>
+              <Button
+                style={{ width: 150 }}
+                variant="contained"
+                type="Submit"
+                disabled={loading}
+              >
+                Tìm kiếm
+              </Button>
+            </Stack>
+          </form>
+        </Paper>
+      )}
+
       <DataTable
         columns={columns}
         items={classifiedItems}

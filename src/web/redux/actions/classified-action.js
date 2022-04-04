@@ -54,6 +54,10 @@ export const classifiedAction = {
   CLEAR_REVIEW: 'CLASSIFIED_CLEAR_REVIEW',
   clearReview: () => action(classifiedAction.CLEAR_REVIEW),
 
+  GetClassifiedsWaitForReview: {
+    ...createRequestTypes('CLASSIFIED_GET_CLASSIFIEDS_WAIT_FOR_REVIEW')
+  },
+
   saga: {
     *watchAll() {
       const saga = classifiedAction.saga;
@@ -66,7 +70,8 @@ export const classifiedAction = {
         saga.watchUndoClassifieds,
         saga.watchGetClassifiedApproval,
         saga.watchGetReview,
-        saga.watchGetClassifiedErrors
+        saga.watchGetClassifiedErrors,
+        saga.watchGetClassifiedsWaitForReview
       ];
       yield utilAction.watchAll(items);
     },
@@ -119,6 +124,13 @@ export const classifiedAction = {
         classifiedAction.getClassifiedErrors.REQUEST,
         getClassifiedErrors
       );
+    },
+
+    *watchGetClassifiedsWaitForReview() {
+      yield takeEvery(
+        classifiedAction.GetClassifiedsWaitForReview.REQUEST,
+        GetClassifiedsWaitForReview
+      );
     }
   }
 };
@@ -165,4 +177,9 @@ const getReview = utilAction.bind(
 const getClassifiedErrors = utilAction.bind(
   classifiedAction.getClassifiedErrors,
   classifiedServices.getClassifiedErrors
+);
+
+const GetClassifiedsWaitForReview = utilAction.bind(
+  classifiedAction.GetClassifiedsWaitForReview,
+  classifiedServices.GetClassifiedsWaitForReview
 );

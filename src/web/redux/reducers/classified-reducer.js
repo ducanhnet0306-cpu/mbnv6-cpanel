@@ -39,6 +39,15 @@ const initialState = {
     pageCount: 0,
     message: { type: null, content: null }
   },
+
+  getClassifiedsWaitForReview: {
+    total: 0,
+    classifiedsWaitForReviewItems: [],
+    page: 0,
+    pageCount: 0,
+    message: { type: null, content: null }
+  },
+  loading: false,
   defaultLimit: 20,
   getReview: { classified: undefined, message: { ...DEFAULT_MSG } },
   classifiedErrors: null
@@ -360,6 +369,43 @@ function classifiedReducer(state = initialState, action) {
       return { ...state, classifiedErrors: res };
     case classifiedAction.getClassifiedErrors.FAILURE:
       return { ...state, classifiedErrors: null };
+    case classifiedAction.GetClassifiedsWaitForReview.REQUEST: {
+      return {
+        ...state,
+        getClassifieds: {
+          ...state.getClassifieds,
+          classifiedItems: []
+        },
+        loading: true
+      };
+    }
+    case classifiedAction.GetClassifiedsWaitForReview.SUCCESS: {
+      let { items, total } = res;
+      let pageInfo = getPageInfo(p.offset, p.limit, total);
+      addIndex(items, parseInt(p.offset));
+      return {
+        ...state,
+        getClassifiedsWaitForReview: {
+          ...state.getClassifiedsWaitForReview,
+          classifiedsWaitForReviewItems: items,
+          total: total,
+
+          ...pageInfo
+        },
+        loading: false
+      };
+    }
+    case classifiedAction.GetClassifiedsWaitForReview.FAILURE: {
+      return {
+        ...initialState,
+        open: true,
+        getClassifiedsWaitForReview: {
+          ...state.getClassifiedsWaitForReview,
+          message: { type: 'error', content: action.error.message }
+        },
+        loading: false
+      };
+    }
 
     default:
       return state;
