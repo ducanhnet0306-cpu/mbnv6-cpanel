@@ -70,3 +70,18 @@ export function resetTime(date, hours, minutes, seconds, milliseconds = 0) {
   date.setHours(hours, minutes, seconds, milliseconds);
   return date;
 }
+
+export function parseDate(str) {
+  if (str) return new Date(str);
+  return null;
+}
+
+export function getOnlyDate(date) {
+  return date.toJSON().substr(0, 10);
+}
+
+export function getNextDate(date, k = 1) {
+  let nextDate = new Date(date);
+  nextDate.setDate(nextDate.getDate() + k);
+  return nextDate;
+}
