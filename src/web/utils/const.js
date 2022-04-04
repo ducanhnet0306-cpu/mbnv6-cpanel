@@ -111,6 +111,21 @@ export const websites = [
   }
 ];
 
+export const classified_source = [
+  {
+    value: 0,
+    label: 'Nguồn đăng'
+  },
+  {
+    value: 7,
+    label: 'Mogi.vn'
+  },
+  {
+    value: 9,
+    label: 'Muaban.net'
+  }
+];
+
 export const dateTypes = [
   {
     value: 'create',
@@ -160,15 +175,16 @@ export const LAYOUT_WIDTH = {
   XL: 1200
 };
 
-export const ReferTypesDataBase = {
-  ward: 8,
-  street: 3,
-  project: 5,
-  wardOrStreet: 0
+/** Trạng thái tin đăng. */
+export const CLASSIFIED_STATES = {
+  /** 1 - Máy duyệt. */
+  MACHINE: 1,
+  /** 2 - Chờ duyệt. */
+  WATING_TO_APPROVE: 2,
+  /** 5 - Đăng trước duyệt sau. */
+  POSTED_AND_WAITING_TO_APPROVE: 3,
+  /** 6 - Được đăng. */
+  APPROVED: 6,
+  /** 8 - Không đăng. */
+  REJECTED: 8
 };
-export const ReferTypesDataSource = [
-  { value: ReferTypesDataBase.ward, label: 'Phường' },
-  { value: ReferTypesDataBase.street, label: 'Đường' },
-  { value: ReferTypesDataBase.project, label: 'Dự án' },
-  { value: ReferTypesDataBase.wardOrStreet, label: 'Đường / Phường' }
-];

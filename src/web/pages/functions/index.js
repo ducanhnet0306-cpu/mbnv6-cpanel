@@ -1,6 +1,10 @@
 import { Button, MenuItem, Stack, TextField } from '@mui/material';
-import DataTable, { RenderIsActive } from 'components/common/data-table';
-import { SnackbarWrapper, Title } from 'components/common';
+import {
+  DataTable,
+  RenderIsActive,
+  SnackbarWrapper,
+  Title
+} from 'components/common';
 import { memo, useEffect, useMemo, useState } from 'react';
 import { parse, stringify } from 'query-string';
 import { useDispatch, useSelector } from 'react-redux';

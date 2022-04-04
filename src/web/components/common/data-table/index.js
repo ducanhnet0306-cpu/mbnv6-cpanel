@@ -1,22 +1,19 @@
-import {
-  Box,
-  Pagination,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TablePagination,
-  TableRow
-} from '@mui/material';
-
+import { TableBody, TableHead, TableRow } from '@mui/material';
 import CheckIcon from '@mui/icons-material/Check';
 import CloseIcon from '@mui/icons-material/Close';
-import { Loading } from './loading';
+import { Loading } from '../loading';
 import PropTypes from 'prop-types';
-import styles from './data-grid.module.scss';
 import { useMemo } from 'react';
 import { useTable } from 'react-table';
 import { formatDateTime } from 'utils';
+import { Paginator } from './paginator';
+import {
+  BodyCellWrapper,
+  BoxWrapper,
+  HeaderCellWrapper,
+  TableRowWrapper,
+  TableWrapper
+} from './styles';
 
 export const RenderDate = ({ cell, dateFormat }) => {
   return <>{formatDateTime(cell.value, dateFormat)}</>;
@@ -29,54 +26,6 @@ export const RenderIsActive = ({ cell }) => {
   ) : (
     <CloseIcon fontSize="large" color="error" />
   );
-};
-
-const Paginator = props => {
-  const { page, pageCount, limit, onChange, hasNext } = props;
-  switch (props.mode) {
-    case 'normal':
-      return (
-        <Pagination
-          boundaryCount={0}
-          className={styles.pagination}
-          color="primary"
-          count={pageCount}
-          onChange={onChange}
-          page={page}
-          showFirstButton
-          showLastButton
-          siblingCount={2}
-          size="medium"
-        />
-      );
-
-    case 'unlimited':
-      return (
-        <TablePagination
-          component="div" // div vì nằm ngoài table.
-          labelRowsPerPage="" // Chưa chọn limit.
-          labelDisplayedRows={({ from, to }) => `Hiển thị ${from} - ${to}`}
-          rowsPerPageOptions={[-1]} // Hiện tại chưa cho chọn limit.
-          rowsPerPage={limit}
-          page={page} // zero-based index (Bắt đầu từ 0).
-          count={-1}
-          backIconButtonProps={{
-            title: 'Trang trước'
-          }}
-          nextIconButtonProps={{
-            disabled: !hasNext,
-            title: 'Trang sau'
-          }}
-          onPageChange={onChange}
-        />
-      );
-
-    case 'none':
-      return <></>;
-
-    default:
-      return <></>;
-  }
 };
 
 const DataTable = props => {
@@ -106,28 +55,21 @@ const DataTable = props => {
   return (
     <>
       <Loading loading={loading} />
-      <Box className={styles.dataGridWrapper}>
+      <BoxWrapper>
         {show && (
-          <Table
-            padding="none"
-            {...getTableProps()}
-            className={styles.dataGrid}
-            stickyHeader={stickyHeader}
-          >
+          <TableWrapper {...getTableProps()} stickyHeader={stickyHeader}>
             <TableHead>
               {headerGroups.map(headerGroup => (
                 <TableRow {...headerGroup.getHeaderGroupProps()}>
                   {headerGroup.headers.map(column => (
-                    <TableCell
-                      sx={{ padding: '5px' }}
-                      className={styles.header}
+                    <HeaderCellWrapper
                       {...column.getHeaderProps({
                         align: column.headerAlign,
                         width: column.width || 100
                       })}
                     >
                       {column.render('Header')}
-                    </TableCell>
+                    </HeaderCellWrapper>
                   ))}
                 </TableRow>
               ))}
@@ -136,38 +78,30 @@ const DataTable = props => {
               {rows.map(row => {
                 prepareRow(row);
                 return (
-                  <TableRow {...row.getRowProps()}>
-                    {row.cells.map(cell => {
-                      return (
-                        <TableCell
-                          sx={{ padding: '5px' }}
-                          className={
-                            row.values.index % 2
-                              ? styles.evenRow
-                              : styles.oddRow
-                          }
-                          {...cell.getCellProps({
-                            align: cell.column.align,
-                            width: cell.column.width || 100
-                          })}
-                        >
-                          {cell.render('Cell')}
-                        </TableCell>
-                      );
-                    })}
-                  </TableRow>
+                  <TableRowWrapper {...row.getRowProps()}>
+                    {row.cells.map(cell => (
+                      <BodyCellWrapper
+                        {...cell.getCellProps({
+                          align: cell.column.align,
+                          width: cell.column.width || 100
+                        })}
+                      >
+                        {cell.render('Cell')}
+                      </BodyCellWrapper>
+                    ))}
+                  </TableRowWrapper>
                 );
               })}
             </TableBody>
-          </Table>
+          </TableWrapper>
         )}
-      </Box>
+      </BoxWrapper>
       {show && <Paginator {...props} />}
     </>
   );
 };
 
-export default DataTable;
+export { DataTable };
 
 DataTable.propTypes = {
   loading: PropTypes.bool,

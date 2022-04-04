@@ -1,7 +1,6 @@
 import { LoadingButton } from '@mui/lab';
 import { Button, Stack, TextField } from '@mui/material';
-import { Confirmation } from 'components/common';
-import DataTable, { RenderDate } from 'components/common/data-table';
+import { Confirmation, DataTable, RenderDate } from 'components/common';
 import { MainContent } from 'components/layout/common';
 import Head from 'next/head';
 import { useRouter } from 'next/router';

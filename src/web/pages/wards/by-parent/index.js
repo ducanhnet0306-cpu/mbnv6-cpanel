@@ -2,11 +2,10 @@ import { useEffect, useMemo, useRef } from 'react';
 import { Button, Breadcrumbs, Chip, Stack } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { parse, stringify } from 'query-string';
-import { SnackbarWrapper } from 'components/common';
+import { DataTable, SnackbarWrapper } from 'components/common';
 import { MainContent } from 'components/layout/common';
 import { wardAction } from 'redux/actions';
 import { useRouter } from 'next/router';
-import DataTable from 'components/common/data-table';
 
 const GetWards = () => {
   // Init.

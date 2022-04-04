@@ -27,6 +27,13 @@ import projectReducer from './project-reducer';
 import mediaReducer from './media-reducer';
 import paymentsStaffReducer from './payments-staff-reducer';
 import bannerReducer from './banner-reducers';
+import filterCategoryReducer from './filter-category-reducer';
+import userCpanelReducer from './user-cpanel-reducer';
+import userSettingReducer from './user-setting-reducer';
+import brandReducer from './brand-reducer';
+import serviceReducer from './service-reducer';
+import couponReducer from './coupon-reducer';
+import filterReducer from './filter-reducer';
 
 const rootReducer = combineReducers({
   city: cityReducer,
@@ -56,7 +63,14 @@ const rootReducer = combineReducers({
   project: projectReducer,
   media: mediaReducer,
   paymentsStaff: paymentsStaffReducer,
-  banner: bannerReducer
+  filterCategory: filterCategoryReducer,
+  banner: bannerReducer,
+  userCpanel: userCpanelReducer,
+  userSetting: userSettingReducer,
+  brand: brandReducer,
+  service: serviceReducer,
+  coupon: couponReducer,
+  filter: filterReducer
 });
 
 export default rootReducer;

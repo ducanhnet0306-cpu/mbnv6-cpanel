@@ -21,10 +21,6 @@ export const StepUploadImgWrapper = styled.div`
 `}
 `;
 
-export const TitleWrapper = styled.div`
-  text-align: left;
-`;
-
 export const ImageUploadWrapper = styled.div`
   width: 100%;
   display: flex;

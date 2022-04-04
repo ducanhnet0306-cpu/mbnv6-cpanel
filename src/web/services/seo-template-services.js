@@ -23,8 +23,9 @@ export const seoTemplateServices = {
     const formData = new FormData();
     formData.append('file', p.file);
     return imageUploadApi().upload('articles', formData);
-  }
+  },
 
+  getPageInitial: () => usePrivateApi().get(`templates/page-initial`)
   // editSeo: p => {
   //   return new Promise(
   //     (resolve, reject) =>

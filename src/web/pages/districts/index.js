@@ -6,9 +6,7 @@ import {
   Select,
   Stack
 } from '@mui/material';
-
-import { SnackbarWrapper, Title } from 'components/common';
-import DataTable from 'components/common/data-table';
+import { DataTable, SnackbarWrapper, Title } from 'components/common';
 import React, { memo, useEffect, useMemo, useState, useRef } from 'react';
 import { parse, stringify } from 'query-string';
 import { useRouter } from 'next/router';

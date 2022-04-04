@@ -19,11 +19,13 @@ export const categoryAction = {
     ...createRequestTypes('CATEGORY_GET_CATEGORIES_BY_PARENT_ID')
   },
   getCategory: { ...createRequestTypes('CATEGORY_GET_CATEGORY') },
+  getCategoryConfig: { ...createRequestTypes('CATEGORY_GET_CATEGORY_CONFIG') },
 
   CLEAN_MESSAGE: 'CATEGORY_CLEAN_MESSAGE',
   cleanMessage: () => action(categoryAction.CLEAN_MESSAGE, {}),
   CLEAN_DATA: 'CATEGORY_CLEAN_DATA',
   cleanData: () => action(categoryAction.CLEAN_DATA, {}),
+  getCategoryConfig: { ...createRequestTypes('CATEGORY_GET_CATEGORY_CONFIG') },
 
   saga: {
     *watchAll() {
@@ -36,7 +38,8 @@ export const categoryAction = {
         saga.watchDeleteCategory,
         saga.watchGetCategories,
         saga.watchGetCategoriesByParentId,
-        saga.watchGetCategory
+        saga.watchGetCategory,
+        saga.watchGetCategoryConfig
       ];
 
       yield utilAction.watchAll(items);
@@ -81,6 +84,13 @@ export const categoryAction = {
 
     *watchGetCategory() {
       yield takeEvery(categoryAction.getCategory.REQUEST, getCategory);
+    },
+
+    *watchGetCategoryConfig() {
+      yield takeEvery(
+        categoryAction.getCategoryConfig.REQUEST,
+        getCategoryConfig
+      );
     }
   }
 };
@@ -123,4 +133,9 @@ const getCategories = utilAction.bind(
 const getCategory = utilAction.bind(
   categoryAction.getCategory,
   categoryServices.getCategory
+);
+
+const getCategoryConfig = utilAction.bind(
+  categoryAction.getCategoryConfig,
+  categoryServices.getCategoryConfig
 );
