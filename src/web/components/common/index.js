@@ -22,3 +22,4 @@ export * from './modal';
 export * from './update-filter-category-comfirmation';
 export * from './selectfilter';
 export * from './field-input';
+export * from './truncate';

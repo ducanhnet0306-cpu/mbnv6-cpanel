@@ -25,12 +25,10 @@ import {
   TextField
 } from '@mui/material';
 import { DatePicker } from '@mui/lab';
-import DataTable from 'components/common/data-table';
 import { useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
-
-import { Title } from 'components/common';
+import { DataTable, Title } from 'components/common';
 import { toast } from 'react-toastify';
 
 const defaultSize = 'small';

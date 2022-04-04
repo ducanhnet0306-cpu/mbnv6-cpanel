@@ -15,8 +15,7 @@ import {
 import { useRouter } from 'next/router';
 import { MSG_TYPES } from 'utils';
 import { toast } from 'react-toastify';
-import DataTable from 'components/common/data-table';
-import { Title } from 'components/common';
+import { DataTable, Title } from 'components/common';
 import { parse, stringify } from 'query-string';
 import DeleteFilter from './delete';
 

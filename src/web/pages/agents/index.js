@@ -7,10 +7,6 @@ import {
   Select,
   FormControl
 } from '@mui/material';
-import DataTable, {
-  RenderIsActive,
-  RenderDate
-} from 'components/common/data-table';
 import { memo, useEffect, useMemo, useState, useCallback } from 'react';
 import { parse, stringify } from 'query-string';
 import { useDispatch, useSelector } from 'react-redux';
@@ -23,7 +19,10 @@ import { Controller, useForm } from 'react-hook-form';
 import {
   RemoveAgentConfirmation,
   ReviewAgentConfirmation,
-  CommissionAgentConfirmation
+  CommissionAgentConfirmation,
+  DataTable,
+  RenderIsActive,
+  RenderDate
 } from 'components/common';
 
 const defaultSx = { width: 200 };

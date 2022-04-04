@@ -1,10 +1,13 @@
 import { Button, Stack } from '@mui/material';
-import { CustomInput, SnackbarWrapper, Title } from 'components/common';
+import {
+  CustomInput,
+  DataTable,
+  SnackbarWrapper,
+  Title
+} from 'components/common';
 import { parse, stringify } from 'query-string';
 import { useDispatch, useSelector } from 'react-redux';
 import { useEffect, useMemo, useState } from 'react';
-
-import DataTable from 'components/common/data-table';
 import { MainContent } from 'components/layout/common';
 import { functionAction } from 'redux/actions';
 import { useRouter } from 'next/router';

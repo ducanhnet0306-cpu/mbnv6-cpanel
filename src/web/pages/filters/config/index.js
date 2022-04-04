@@ -15,11 +15,13 @@ import { filterCategoryAction, categoryAction } from 'redux/actions';
 import { MSG_TYPES } from 'utils';
 import { MainContent } from 'components/layout/common';
 import { useRouter } from 'next/router';
-import DataTable, {
+import {
+  Confirmation,
+  DataTable,
   RenderDate,
-  RenderIsActive
-} from 'components/common/data-table';
-import { Confirmation, UpdateConfirmation } from 'components/common';
+  RenderIsActive,
+  UpdateConfirmation
+} from 'components/common';
 import { parse, stringify } from 'query-string';
 
 const defaultSx = { width: 250 };

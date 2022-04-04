@@ -5,9 +5,8 @@ import { paygateTransAction } from 'redux/actions';
 import { useRouter } from 'next/router';
 import { useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { Title } from 'components/common';
+import { DataTable, Title } from 'components/common';
 import * as yup from 'yup';
-import DataTable from 'components/common/data-table';
 import {
   websites,
   MSG_TYPES,

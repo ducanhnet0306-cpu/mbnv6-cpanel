@@ -13,10 +13,7 @@ import {
   Backdrop,
   Alert
 } from '@mui/material';
-import DataTable, {
-  RenderDate,
-  RenderIsActive
-} from 'components/common/data-table';
+import { DataTable, RenderDate, RenderIsActive } from 'components/common';
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { userAction } from 'redux/actions';

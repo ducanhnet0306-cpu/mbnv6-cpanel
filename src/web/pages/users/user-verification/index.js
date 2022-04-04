@@ -1,11 +1,9 @@
 import { Button, MenuItem, Stack, TextField } from '@mui/material';
-import { SnackbarWrapper, Title } from 'components/common';
-import { action, userAction } from 'redux/actions';
+import { DataTable, SnackbarWrapper, Title } from 'components/common';
+import { userAction } from 'redux/actions';
 import { parse, stringify } from 'query-string';
 import { useDispatch, useSelector } from 'react-redux';
 import { useEffect, useMemo, useState } from 'react';
-
-import DataTable from 'components/common/data-table';
 import { MainContent } from 'components/layout/common';
 import VerificationDetail from './detail';
 import { useRouter } from 'next/router';
