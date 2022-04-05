@@ -248,7 +248,6 @@ const Classified = ({ isClassifiedApproval }) => {
     []
   );
 
-  console.log(classified_source);
   const {
     control,
     reset,
@@ -283,7 +282,7 @@ const Classified = ({ isClassifiedApproval }) => {
   } = useSelector(state => state.service);
 
   const {
-    getClassifiedApproval: { classifiedApproval },
+    getClassifiedsWaitForReview: { classifiedsWaitForReviewItems },
     loading,
     defaultLimit,
     getClassifieds: {
@@ -293,6 +292,19 @@ const Classified = ({ isClassifiedApproval }) => {
       message: getClassifiedMessage
     }
   } = useSelector(state => state.classified);
+
+  // const getClassifiedsWaitForReview = () => {
+  //   dispatch(
+  //     classifiedAction.getClassifiedsWaitForReview.request({ offset: 0 })
+  //   );
+  // };
+
+  useEffect(() => {
+    if (!isClassifiedApproval) {
+      fetchClassifieds({ offset: 0, limit: 0 }, 0, 20);
+    }
+  }, []);
+
   const {
     getCategoryConfig: { getCategoryConfig }
   } = useSelector(state => state.category);
@@ -386,14 +398,14 @@ const Classified = ({ isClassifiedApproval }) => {
     params.offset = offset;
     params.limit = limit;
 
-    const { start_date, end_date } = params;
-    if (start_date !== null && end_date !== null) {
-      // Ngày bắt đầu cần có time là '00:00:00'.
-      params.start_date = resetTime(start_date, 0, 0, 0).toISOString();
-      // Ngày kết thúc cần có time là '23:59:59'.
-      params.end_date = resetTime(end_date, 23, 59, 59, 999).toISOString();
-    }
     if (isClassifiedApproval) {
+      const { start_date, end_date } = params;
+      if (start_date !== null && end_date !== null) {
+        // Ngày bắt đầu cần có time là '00:00:00'.
+        params.start_date = resetTime(start_date, 0, 0, 0).toISOString();
+        // Ngày kết thúc cần có time là '23:59:59'.
+        params.end_date = resetTime(end_date, 23, 59, 59, 999).toISOString();
+      }
       router.push(
         {
           pathname: '/classifieds',
@@ -407,13 +419,13 @@ const Classified = ({ isClassifiedApproval }) => {
     } else {
       router.push(
         {
-          pathname: '/classifieds/wait-for-approval',
+          pathname: '/classifieds/wait-for-review',
           hash: stringify(params)
         },
         undefined,
         { shallow: true }
       );
-      dispatch(classifiedAction.getClassifieds.request(params));
+      dispatch(classifiedAction.getClassifiedsWaitForReview.request(params));
     }
   };
 
@@ -430,7 +442,7 @@ const Classified = ({ isClassifiedApproval }) => {
       >
         <CircularProgress />
       </Backdrop>
-      {!isClassifiedApproval && (
+      {isClassifiedApproval && (
         <Paper sx={{ padding: 2 }}>
           <form onSubmit={onSubmit}>
             <Stack direction="row" spacing={2} style={{ padding: '10px' }}>
@@ -720,7 +732,9 @@ const Classified = ({ isClassifiedApproval }) => {
 
       <DataTable
         columns={columns}
-        items={classifiedItems}
+        items={
+          isClassifiedApproval ? classifiedItems : classifiedsWaitForReviewItems
+        }
         limit={defaultLimit}
         stickyHeader
         mode="normal"

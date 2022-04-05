@@ -369,17 +369,17 @@ function classifiedReducer(state = initialState, action) {
       return { ...state, classifiedErrors: res };
     case classifiedAction.getClassifiedErrors.FAILURE:
       return { ...state, classifiedErrors: null };
-    case classifiedAction.GetClassifiedsWaitForReview.REQUEST: {
+    case classifiedAction.getClassifiedsWaitForReview.REQUEST: {
       return {
         ...state,
-        getClassifieds: {
-          ...state.getClassifieds,
-          classifiedItems: []
+        getClassifiedsWaitForReview: {
+          ...state.getClassifiedsWaitForReview,
+          classifiedsWaitForReviewItems: []
         },
         loading: true
       };
     }
-    case classifiedAction.GetClassifiedsWaitForReview.SUCCESS: {
+    case classifiedAction.getClassifiedsWaitForReview.SUCCESS: {
       let { items, total } = res;
       let pageInfo = getPageInfo(p.offset, p.limit, total);
       addIndex(items, parseInt(p.offset));
@@ -395,7 +395,7 @@ function classifiedReducer(state = initialState, action) {
         loading: false
       };
     }
-    case classifiedAction.GetClassifiedsWaitForReview.FAILURE: {
+    case classifiedAction.getClassifiedsWaitForReview.FAILURE: {
       return {
         ...initialState,
         open: true,

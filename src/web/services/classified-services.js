@@ -22,7 +22,7 @@ export const classifiedServices = {
   getClassifiedApproval: () => usePrivateApi2().get(`classifieds`),
   // classified.
   undoClassifieds: p => usePrivateApi().put(`classifieds/${p.id}/undelete`, p),
-  GetClassifiedsWaitForReview: p =>
+  getClassifiedsWaitForReview: p =>
     usePublicApi().get(`classifieds/wait-for-review?${stringify(p)}`),
   getClassifiedErrors: () => usePrivateApi().get('common/classified-errors'),
   getReview: p => usePrivateApi().get(`cpanel/classifieds/${p.id}/review`),

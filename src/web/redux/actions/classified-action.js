@@ -54,7 +54,7 @@ export const classifiedAction = {
   CLEAR_REVIEW: 'CLASSIFIED_CLEAR_REVIEW',
   clearReview: () => action(classifiedAction.CLEAR_REVIEW),
 
-  GetClassifiedsWaitForReview: {
+  getClassifiedsWaitForReview: {
     ...createRequestTypes('CLASSIFIED_GET_CLASSIFIEDS_WAIT_FOR_REVIEW')
   },
 
@@ -128,8 +128,8 @@ export const classifiedAction = {
 
     *watchGetClassifiedsWaitForReview() {
       yield takeEvery(
-        classifiedAction.GetClassifiedsWaitForReview.REQUEST,
-        GetClassifiedsWaitForReview
+        classifiedAction.getClassifiedsWaitForReview.REQUEST,
+        getClassifiedsWaitForReview
       );
     }
   }
@@ -179,7 +179,7 @@ const getClassifiedErrors = utilAction.bind(
   classifiedServices.getClassifiedErrors
 );
 
-const GetClassifiedsWaitForReview = utilAction.bind(
-  classifiedAction.GetClassifiedsWaitForReview,
-  classifiedServices.GetClassifiedsWaitForReview
+const getClassifiedsWaitForReview = utilAction.bind(
+  classifiedAction.getClassifiedsWaitForReview,
+  classifiedServices.getClassifiedsWaitForReview
 );
