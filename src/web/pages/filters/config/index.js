@@ -166,14 +166,14 @@ const FilterConfig = () => {
     setItems(data);
   });
 
-  const onCreate = useCallback(current_filter_id => {
+  const onCreate = (current_filter_id, category_id) => {
     dispatch(
       filterCategoryAction.createFilterCategory.request({
         filter_id: current_filter_id,
-        category_id: categoryId
+        category_id
       })
     );
-  });
+  };
 
   const onConfirmDelete = id => {
     setOpenConfirmDelete(false);
@@ -342,64 +342,65 @@ const FilterConfig = () => {
   }, [getCategoryConfig]);
 
   const columns = useMemo(
-    () => [
-      { Header: '#', accessor: 'index', width: 70 },
-      { accessor: 'name', Header: 'Tên bộ lọc', width: 200 },
-      { Header: 'Web', accessor: 'is_web', width: 150, Cell: RenderIsActive },
-      { Header: 'App', accessor: 'is_app', width: 150, Cell: RenderIsActive },
-      { Header: 'Sắp xếp', accessor: 'sort', width: 100 },
-      { Header: 'Người sửa', accessor: 'updated_by', width: 100 },
-      { Header: 'Ngày cập nhật', accessor: 'updated', Cell: RenderDate },
-      {
-        id: 'commands',
-        Header: '',
-        Cell: cell => {
-          const {
-            id,
-            is_web,
-            is_app,
-            name,
-            field_name,
-            sort,
-            current_filter_id
-          } = cell.row.original;
-          const data = { id, is_web, is_app, name, field_name, sort };
-          return (
-            <Stack spacing={2} direction="row">
-              {/* Đã sử dụng mới được sửa. */}
-              {id > 0 && (
-                <Button
-                  color="warning"
-                  variant="outlined"
-                  onClick={() => onUpdate(data)}
-                >
-                  Sửa
-                </Button>
-              )}
+    () => category_id =>
+      [
+        { Header: '#', accessor: 'index', width: 70 },
+        { accessor: 'name', Header: 'Tên bộ lọc', width: 200 },
+        { Header: 'Web', accessor: 'is_web', width: 150, Cell: RenderIsActive },
+        { Header: 'App', accessor: 'is_app', width: 150, Cell: RenderIsActive },
+        { Header: 'Sắp xếp', accessor: 'sort', width: 100 },
+        { Header: 'Người sửa', accessor: 'updated_by', width: 100 },
+        { Header: 'Ngày cập nhật', accessor: 'updated', Cell: RenderDate },
+        {
+          id: 'commands',
+          Header: '',
+          Cell: cell => {
+            const {
+              id,
+              is_web,
+              is_app,
+              name,
+              field_name,
+              sort,
+              current_filter_id
+            } = cell.row.original;
+            const data = { id, is_web, is_app, name, field_name, sort };
+            return (
+              <Stack spacing={2} direction="row">
+                {/* Đã sử dụng mới được sửa. */}
+                {id > 0 && (
+                  <Button
+                    color="warning"
+                    variant="outlined"
+                    onClick={() => onUpdate(data)}
+                  >
+                    Sửa
+                  </Button>
+                )}
 
-              {/* Chưa sử dụng không hiển thị button Sử dụng */}
-              {id === 0 && (
-                <Button
-                  variant="outlined"
-                  onClick={() => onCreate(current_filter_id)}
-                >
-                  Sử dụng
-                </Button>
-              )}
+                {/* Chưa sử dụng không hiển thị button Sử dụng */}
+                {id === 0 && (
+                  <Button
+                    variant="outlined"
+                    onClick={() => onCreate(current_filter_id, category_id)}
+                  >
+                    Sử dụng
+                  </Button>
+                )}
 
-              <Button
-                color="error"
-                variant="outlined"
-                onClick={() => onDelete(id)}
-                disabled={id ? false : true}
-              >
-                Xoá
-              </Button>
-            </Stack>
-          );
+                <Button
+                  color="error"
+                  variant="outlined"
+                  onClick={() => onDelete(id)}
+                  disabled={id ? false : true}
+                >
+                  Xoá
+                </Button>
+              </Stack>
+            );
+          }
         }
-      }
-    ],
+      ],
     []
   );
 
@@ -515,7 +516,7 @@ const FilterConfig = () => {
 
         <DataTable
           stickyHeader
-          columns={columns}
+          columns={columns(categoryId)}
           items={filterCategories}
           loading={loading}
           mode="none"
