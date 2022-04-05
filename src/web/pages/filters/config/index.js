@@ -179,6 +179,7 @@ const FilterConfig = () => {
     setOpenConfirmDelete(false);
     dispatch(filterCategoryAction.deleteFilterCategory.request({ id }));
   };
+
   const onConfirmUpdate = data => {
     setOpenConfirmUpdate(false);
     dispatch(filterCategoryAction.updateFilterCategory.request(data));
@@ -261,85 +262,82 @@ const FilterConfig = () => {
   };
 
   useEffect(() => {
-    if (getCategoryConfig) {
-      if (getCategoryConfig[0]) {
-        let data = [];
-        if (location.hash) {
-          data = parse(location.hash, { parseNumbers: true });
-          let category_id = 0;
-          if (data.categories_3) {
-            category_id = data.categories_3;
-          } else if (data.categories_2) {
-            category_id = data.categories_2;
-          } else {
-            category_id = data.categories_1;
-          }
-          dispatch(
-            filterCategoryAction.getFilterCategories.request({
-              category_id,
-              status: data.status
-            })
-          );
-          setCategoryId(category_id);
-          setStatus(data.status);
+    if (getCategoryConfig && getCategoryConfig[0]) {
+      let data = {};
+      if (location.hash) {
+        data = parse(location.hash, { parseNumbers: true });
+        let category_id = 0;
+        if (data.categories_3) {
+          category_id = data.categories_3;
+        } else if (data.categories_2) {
+          category_id = data.categories_2;
+        } else {
+          category_id = data.categories_1;
         }
-        // Lấy danh sách chuyên mục cấp 1.
-        const categoriesItems_1 = [];
-        getCategoryConfig[0].childs.forEach(item => {
-          categoriesItems_1.push(getCategoryConfig[item]);
-        });
-
-        let categoriesItems = categoriesItems_1.filter(
-          item => item != undefined
+        dispatch(
+          filterCategoryAction.getFilterCategories.request({
+            category_id,
+            status: data.status
+          })
         );
+        setCategoryId(category_id);
+        setStatus(data.status);
+      }
 
-        setCategories_1(categoriesItems);
-        const defaultCategories = getCategoryConfig[0].childs[0];
-        setValue(
-          'categories_1',
-          location.hash ? data.categories_1 : defaultCategories
-        );
+      // Lấy danh sách chuyên mục cấp 1.
+      const categoriesItems_1 = [];
+      getCategoryConfig['0'].childs.forEach(item => {
+        const categoryLevel1 = getCategoryConfig[item];
+        if (categoryLevel1) {
+          categoriesItems_1.push(categoryLevel1);
+        }
+      });
 
-        // Lấy danh sách chuyên mục cấp 2.
+      setCategories_1(categoriesItems_1);
+      let defaultCategoryLevel1 = categoriesItems_1[0]?.id || '';
+      if (data.categories_1) {
+        defaultCategoryLevel1 = data.categories_1;
+      }
+      setValue('categories_1', defaultCategoryLevel1);
+
+      // Lấy danh sách chuyên mục cấp 2.
+      if (getCategoryConfig[defaultCategoryLevel1]?.childs.length > 0) {
         const categoryItems_2 = [];
-        let defaultCategory_2 = '';
-        const categories_2 =
-          getCategoryConfig[
-            location.hash ? data.categories_1 : defaultCategories
-          ]?.childs || [];
+        const categories_2 = getCategoryConfig[defaultCategoryLevel1].childs;
 
         categories_2.forEach(category => {
           categoryItems_2.push(getCategoryConfig[category]);
         });
 
-        defaultCategory_2 = categories_2[0];
+        // Mặc định không chọn lv2 nếu k có hash.
+        let defaultCategory_2 = '';
+        if (data.categories_2) {
+          defaultCategory_2 = data.categories_2;
+        }
+
         setCategories_2(categoryItems_2);
-        setValue(
-          'categories_2',
-          location.hash ? data.categories_2 : defaultCategory_2
-        );
+        setValue('categories_2', defaultCategory_2);
 
         // Lấy danh sách chuyên mục cấp 3.
-        const categoryItems_3 = [];
-        let defaultCategories_3 = '';
-        const categories_3 =
-          getCategoryConfig[
-            location.hash ? data.categories_2 : defaultCategory_2
-          ]?.childs || [];
-        categories_3.forEach(category => {
-          categoryItems_3.push(getCategoryConfig[category]);
-        });
+        if (getCategoryConfig[defaultCategory_2]?.childs.length > 0) {
+          const categoryItems_3 = [];
+          const categories_3 = getCategoryConfig[defaultCategory_2].childs;
+          categories_3.forEach(category => {
+            categoryItems_3.push(getCategoryConfig[category]);
+          });
 
-        defaultCategories_3 = categories_3[0];
-        setCategories_3(categoryItems_3);
-        setValue(
-          'categories_3',
-          location.hash ? data.categories_3 : defaultCategories_3
-        );
+          let defaultCategories_3 = '';
+          if (data.categories_3) {
+            defaultCategories_3 = data.categories_3;
+          }
 
-        // Status.
-        setValue('status', location.hash ? data.status : 1);
+          setCategories_3(categoryItems_3);
+          setValue('categories_3', defaultCategories_3);
+        }
       }
+
+      // Status.
+      setValue('status', data.status || 1);
     }
   }, [getCategoryConfig]);
 
@@ -351,12 +349,7 @@ const FilterConfig = () => {
       { Header: 'App', accessor: 'is_app', width: 150, Cell: RenderIsActive },
       { Header: 'Sắp xếp', accessor: 'sort', width: 100 },
       { Header: 'Người sửa', accessor: 'updated_by', width: 100 },
-      {
-        Header: 'Ngày cập nhật',
-        accessor: 'updated',
-        Cell: RenderDate,
-        width: 200
-      },
+      { Header: 'Ngày cập nhật', accessor: 'updated', Cell: RenderDate },
       {
         id: 'commands',
         Header: '',
@@ -373,20 +366,27 @@ const FilterConfig = () => {
           const data = { id, is_web, is_app, name, field_name, sort };
           return (
             <Stack spacing={2} direction="row">
-              <Button
-                color="warning"
-                variant="outlined"
-                onClick={() => onUpdate(data)}
-              >
-                Sửa
-              </Button>
-              <Button
-                variant="outlined"
-                onClick={() => onCreate(current_filter_id)}
-                disabled={id ? true : false}
-              >
-                Sử dụng
-              </Button>
+              {/* Đã sử dụng mới được sửa. */}
+              {id > 0 && (
+                <Button
+                  color="warning"
+                  variant="outlined"
+                  onClick={() => onUpdate(data)}
+                >
+                  Sửa
+                </Button>
+              )}
+
+              {/* Chưa sử dụng không hiển thị button Sử dụng */}
+              {id === 0 && (
+                <Button
+                  variant="outlined"
+                  onClick={() => onCreate(current_filter_id)}
+                >
+                  Sử dụng
+                </Button>
+              )}
+
               <Button
                 color="error"
                 variant="outlined"
