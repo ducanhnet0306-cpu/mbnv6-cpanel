@@ -41,6 +41,8 @@ import { toast } from 'react-toastify';
 const defaultWidth = { width: 200 };
 const defaultSx = { width: 200 };
 
+const limit = 20;
+
 const ITEM_HEIGHT = 48;
 const ITEM_PADDING_TOP = 8;
 const MenuProps = {
@@ -281,29 +283,8 @@ const Classified = ({ isClassifiedApproval }) => {
     getServices: { serviceItems }
   } = useSelector(state => state.service);
 
-  const {
-    getClassifiedsWaitForReview: { classifiedsWaitForReviewItems },
-    loading,
-    defaultLimit,
-    getClassifieds: {
-      classifiedItems,
-      page,
-      pageCount,
-      message: getClassifiedMessage
-    }
-  } = useSelector(state => state.classified);
-
-  // const getClassifiedsWaitForReview = () => {
-  //   dispatch(
-  //     classifiedAction.getClassifiedsWaitForReview.request({ offset: 0 })
-  //   );
-  // };
-
-  useEffect(() => {
-    if (!isClassifiedApproval) {
-      fetchClassifieds({ offset: 0, limit: 0 }, 0, 20);
-    }
-  }, []);
+  const { getClassifiedsWaitForReview, loading, defaultLimit, getClassifieds } =
+    useSelector(state => state.classified);
 
   const {
     getCategoryConfig: { getCategoryConfig }
@@ -325,11 +306,11 @@ const Classified = ({ isClassifiedApproval }) => {
   useEffect(() => {
     dispatch(categoryAction.getCategoryConfig.request());
     dispatch(serviceAction.getServices.request());
+    dispatch(cityAction.getCities.request());
+    getCpanels();
   }, []);
 
   useEffect(() => {
-    getCpanels();
-    dispatch(cityAction.getCities.request());
     if (location.hash) {
       const params = parse(location.hash, { parseNumbers: true });
       if (params.start_date) {
@@ -340,17 +321,26 @@ const Classified = ({ isClassifiedApproval }) => {
       }
       reset(params);
       fetchClassifieds(params, params.offset, params.limit);
+    } else if (!isClassifiedApproval) {
+      fetchClassifieds();
     }
   }, []);
 
   useEffect(() => {
-    if (getClassifiedMessage.content) {
-      const { content, type } = getClassifiedMessage;
+    if (getClassifieds.message.content) {
+      const { content, type } = getClassifieds.message;
       const onClose = () =>
         dispatch(classifiedAction.clearGetClassifiedMessage());
       toast(content, { type, onClose });
     }
-  }, [getClassifiedMessage]);
+  }, [getClassifieds.message]);
+
+  useEffect(() => {
+    if (getClassifiedsWaitForReview.message.content) {
+      const { content, type } = getClassifiedsWaitForReview.message;
+      toast(content, { type });
+    }
+  }, [getClassifiedsWaitForReview.message]);
 
   useEffect(() => {
     if (getCategoryConfig) {
@@ -395,10 +385,9 @@ const Classified = ({ isClassifiedApproval }) => {
   };
 
   const fetchClassifieds = (params, offset, limit) => {
-    params.offset = offset;
-    params.limit = limit;
-
     if (isClassifiedApproval) {
+      params.offset = offset;
+      params.limit = limit;
       const { start_date, end_date } = params;
       if (start_date !== null && end_date !== null) {
         // Ngày bắt đầu cần có time là '00:00:00'.
@@ -417,17 +406,13 @@ const Classified = ({ isClassifiedApproval }) => {
 
       dispatch(classifiedAction.getClassifieds.request(params));
     } else {
-      router.push(
-        {
-          pathname: '/classifieds/wait-for-review',
-          hash: stringify(params)
-        },
-        undefined,
-        { shallow: true }
-      );
-      dispatch(classifiedAction.getClassifiedsWaitForReview.request(params));
+      dispatch(classifiedAction.getClassifiedsWaitForReview.request());
     }
   };
+
+  const tableItems = isClassifiedApproval
+    ? getClassifieds
+    : getClassifiedsWaitForReview;
 
   return (
     <Box m={4}>
@@ -732,15 +717,13 @@ const Classified = ({ isClassifiedApproval }) => {
 
       <DataTable
         columns={columns}
-        items={
-          isClassifiedApproval ? classifiedItems : classifiedsWaitForReviewItems
-        }
         limit={defaultLimit}
         stickyHeader
-        mode="normal"
+        mode={isClassifiedApproval ? 'normal' : 'none'}
         onChange={onPageChange}
-        page={page}
-        pageCount={pageCount}
+        items={tableItems.items || []}
+        page={tableItems.page}
+        pageCount={tableItems.pageCount}
         hiddenColumns={['id', 'is_error', 'is_paid']}
       />
     </Box>

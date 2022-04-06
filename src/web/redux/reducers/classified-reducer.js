@@ -34,17 +34,14 @@ const initialState = {
   },
   getClassifieds: {
     total: 0,
-    classifiedItems: [],
+    items: [],
     page: 0,
     pageCount: 0,
     message: { type: null, content: null }
   },
 
   getClassifiedsWaitForReview: {
-    total: 0,
-    classifiedsWaitForReviewItems: [],
-    page: 0,
-    pageCount: 0,
+    items: [],
     message: { type: null, content: null }
   },
   loading: false,
@@ -165,7 +162,7 @@ function classifiedReducer(state = initialState, action) {
         ...state,
         getClassifieds: {
           ...state.getClassifieds,
-          classifiedItems: []
+          items: []
         },
         loading: true
       };
@@ -178,7 +175,7 @@ function classifiedReducer(state = initialState, action) {
         ...state,
         getClassifieds: {
           ...state.getClassifieds,
-          classifiedItems: items,
+          items,
           total: total,
 
           ...pageInfo
@@ -374,23 +371,20 @@ function classifiedReducer(state = initialState, action) {
         ...state,
         getClassifiedsWaitForReview: {
           ...state.getClassifiedsWaitForReview,
-          classifiedsWaitForReviewItems: []
+          items: []
         },
         loading: true
       };
     }
     case classifiedAction.getClassifiedsWaitForReview.SUCCESS: {
-      let { items, total } = res;
-      let pageInfo = getPageInfo(p.offset, p.limit, total);
-      addIndex(items, parseInt(p.offset));
+      let { items } = res;
+      addIndex(items, 0);
+
       return {
         ...state,
         getClassifiedsWaitForReview: {
           ...state.getClassifiedsWaitForReview,
-          classifiedsWaitForReviewItems: items,
-          total: total,
-
-          ...pageInfo
+          items
         },
         loading: false
       };
@@ -401,7 +395,7 @@ function classifiedReducer(state = initialState, action) {
         open: true,
         getClassifiedsWaitForReview: {
           ...state.getClassifiedsWaitForReview,
-          message: { type: 'error', content: action.error.message }
+          message: { type: MSG_TYPES.ERROR, content: action.error.message }
         },
         loading: false
       };
