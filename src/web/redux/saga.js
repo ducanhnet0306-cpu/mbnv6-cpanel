@@ -1,6 +1,7 @@
 import 'isomorphic-unfetch';
 import es6promise from 'es6-promise';
 import { all, call } from 'redux-saga/effects';
+import { userServices } from 'services';
 import {
   cityAction,
   functionAction,
