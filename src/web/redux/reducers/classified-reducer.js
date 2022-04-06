@@ -34,11 +34,17 @@ const initialState = {
   },
   getClassifieds: {
     total: 0,
-    classifiedItems: [],
+    items: [],
     page: 0,
     pageCount: 0,
     message: { type: null, content: null }
   },
+
+  getClassifiedsWaitForReview: {
+    items: [],
+    message: { type: null, content: null }
+  },
+  loading: false,
   defaultLimit: 20,
   getReview: { classified: undefined, message: { ...DEFAULT_MSG } },
   classifiedErrors: null
@@ -156,7 +162,7 @@ function classifiedReducer(state = initialState, action) {
         ...state,
         getClassifieds: {
           ...state.getClassifieds,
-          classifiedItems: []
+          items: []
         },
         loading: true
       };
@@ -169,7 +175,7 @@ function classifiedReducer(state = initialState, action) {
         ...state,
         getClassifieds: {
           ...state.getClassifieds,
-          classifiedItems: items,
+          items,
           total: total,
 
           ...pageInfo
@@ -360,6 +366,40 @@ function classifiedReducer(state = initialState, action) {
       return { ...state, classifiedErrors: res };
     case classifiedAction.getClassifiedErrors.FAILURE:
       return { ...state, classifiedErrors: null };
+    case classifiedAction.getClassifiedsWaitForReview.REQUEST: {
+      return {
+        ...state,
+        getClassifiedsWaitForReview: {
+          ...state.getClassifiedsWaitForReview,
+          items: []
+        },
+        loading: true
+      };
+    }
+    case classifiedAction.getClassifiedsWaitForReview.SUCCESS: {
+      let { items } = res;
+      addIndex(items, 0);
+
+      return {
+        ...state,
+        getClassifiedsWaitForReview: {
+          ...state.getClassifiedsWaitForReview,
+          items
+        },
+        loading: false
+      };
+    }
+    case classifiedAction.getClassifiedsWaitForReview.FAILURE: {
+      return {
+        ...initialState,
+        open: true,
+        getClassifiedsWaitForReview: {
+          ...state.getClassifiedsWaitForReview,
+          message: { type: MSG_TYPES.ERROR, content: action.error.message }
+        },
+        loading: false
+      };
+    }
 
     default:
       return state;
