@@ -307,7 +307,9 @@ const Classified = ({ isClassifiedApproval }) => {
     dispatch(categoryAction.getCategoryConfig.request());
     dispatch(serviceAction.getServices.request());
     dispatch(cityAction.getCities.request());
-    getCpanels();
+    if (isClassifiedApproval) {
+      getCpanels();
+    }
   }, []);
 
   useEffect(() => {
