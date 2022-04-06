@@ -82,6 +82,11 @@ const initialState = {
     loading: false,
     response: undefined,
     message: { type: null, content: null }
+  },
+  changeManage: {
+    loading: false,
+    response: undefined,
+    message: { type: null, content: null }
   }
 };
 const user = userAction;
@@ -121,6 +126,13 @@ function userReducer(state = initialState, action) {
     case user.self.SUCCESS: {
       const { id, user_uid, phone } = resp;
       return { ...state, id, user_uid, phone, self: resp };
+    }
+
+    case user.self.REQUEST: {
+      return { ...state, ...{ loading: true } };
+    }
+    case user.self.FAILURE: {
+      return { ...state, ...{ loading: false } };
     }
 
     case user.SHOW_LOGIN: {
@@ -780,6 +792,54 @@ function userReducer(state = initialState, action) {
         }
       };
 
+    //changeManage
+    case user.changeManage.REQUEST:
+      return {
+        ...state,
+        changeManage: {
+          loading: true,
+          response: undefined
+        }
+      };
+
+    case user.changeManage.SUCCESS:
+      return {
+        ...state,
+        changeManage: {
+          ...state.changeManage,
+          loading: false,
+          response: resp,
+          message: {
+            type: 'success',
+            content: resp.message
+          }
+        }
+      };
+
+    case user.changeManage.FAILURE:
+      return {
+        ...state,
+        changeManage: {
+          ...state.changeManage,
+          loading: false,
+          message: {
+            type: 'error',
+            content: error.message
+          }
+        }
+      };
+
+    case user.CLEAN_CHANGE_MANAGE_MESSAGE:
+      return {
+        ...state,
+        changeManage: {
+          response: undefined,
+          message: {
+            type: null,
+            content: null
+          }
+        }
+      };
     default:
       return state;
   }
