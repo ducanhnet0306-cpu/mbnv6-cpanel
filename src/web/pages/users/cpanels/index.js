@@ -4,16 +4,12 @@ import {
   Backdrop,
   Button,
   CircularProgress,
-  FormControl,
-  InputLabel,
-  MenuItem,
-  Select,
   Stack,
   TextField
 } from '@mui/material';
 import SimpleTable from 'components/common/simpletable';
 import { useRouter } from 'next/router';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { userCpanelAction } from 'redux/actions';
@@ -21,14 +17,14 @@ import { SelectFilter } from 'components/common';
 
 // define hardcode data
 const KeywordTypeFilter_Item = [
-  { value: 'Số điện thoại', label: 'Số điện thoại' },
-  { value: 'Tên đăng nhập', label: 'Tên đăng nhập' },
-  { value: 'Mã nhân viên', label: 'Mã nhân viên' }
+  { value: 'phone', label: 'Số điện thoại' },
+  { value: 'user_name', label: 'Tên đăng nhập' },
+  { value: 'code', label: 'Mã nhân viên' }
 ];
 const StatusFilter_Item = [
-  { value: 'Tất cả', label: 'Tất cả' },
-  { value: 'Hiệu lực', label: 'Hiệu lực' },
-  { value: 'Không hiệu lực', label: 'Không hiệu lực' }
+  { value: 0, label: 'Tất cả' },
+  { value: 1, label: 'Hiệu lực' },
+  { value: 2, label: 'Không hiệu lực' }
 ];
 const RoleFilter_Attribute = { value: 'id', label: 'name' };
 
@@ -213,7 +209,6 @@ export default function UsersCpanels() {
 
   // Loading initial
   if (getRoles.loading || !roleList) {
-    console.log('call');
     return (
       <Backdrop
         sx={{ color: '#fff', zIndex: theme => theme.zIndex.drawer + 1 }}

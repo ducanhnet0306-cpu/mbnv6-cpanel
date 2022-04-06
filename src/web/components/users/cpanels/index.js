@@ -155,7 +155,7 @@ export function UsersCpanel() {
     e.preventDefault();
 
     const buildParams = { ...data };
-    buildParams.id = +data.user_id; // transform to call api
+    // buildParams.id = +data.user_id; // transform to call api
     if (isEdit) dispatch(userCpanelAction.putCpanel.request(buildParams));
     else dispatch(userCpanelAction.addCpanel.request(buildParams));
   };
