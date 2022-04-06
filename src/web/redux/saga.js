@@ -1,7 +1,6 @@
 import 'isomorphic-unfetch';
 import es6promise from 'es6-promise';
 import { all, call } from 'redux-saga/effects';
-import { userServices } from 'services';
 import {
   cityAction,
   functionAction,
@@ -40,79 +39,6 @@ import {
 } from './actions';
 
 es6promise.polyfill();
-
-export const isBrowser = typeof window !== 'undefined';
-
-function* fetchEntity(act, apiFn, p) {
-  const { response, success } = yield call(apiFn, p);
-
-  if (success) {
-    yield put(act.success(p, response));
-
-    return response;
-  } else {
-    yield put(act.failure(p, response));
-
-    return null;
-  }
-}
-
-export const login = fetchEntity.bind(
-  null,
-  userAction.login,
-  userServices.login
-);
-
-export const getCompactCpanels = fetchEntity.bind(
-  null,
-  userAction.compactCpanels,
-  userServices.compactCpanels
-);
-
-const getSelf = fetchEntity.bind(null, userAction.self, userServices.self);
-
-export const getUserById = fetchEntity.bind(
-  null,
-  userAction.getById,
-  userServices.getById
-);
-
-function* authorize(phone, password, captcha) {
-  try {
-    const resp = yield call(login, { phone, password, captcha });
-    yield put(userAction.login.success(resp));
-
-    return resp.access_token;
-  } catch (error) {
-    yield put(userAction.login.failure(p, error));
-  }
-}
-
-function* logout() {
-  try {
-    yield put(userAction.logout.success());
-
-    return resp.access_token;
-  } catch (error) {
-    yield put(userAction.logout.failure(null, error));
-  }
-}
-
-function* watchLoginFlow() {
-  while (true) {
-    const { phone, password, captcha } = yield take(userAction.login.REQUEST);
-    const token = yield call(authorize, phone, password, captcha);
-
-    if (token) {
-      api.addCache('token', token);
-      yield call(getSelf);
-      yield call(getCompactCpanels);
-      yield take(userAction.logout.REQUEST);
-      yield call(logout);
-      api.removeCache('token');
-    }
-  }
-}
 
 function* rootSaga() {
   yield all([
