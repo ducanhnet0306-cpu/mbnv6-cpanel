@@ -66,7 +66,7 @@ function userCpanelReducer(state = initialState, action) {
         ...state,
         getCpanels: {
           ...apiState,
-          result: response.cpanels
+          result: response.items
         }
       };
     }

@@ -7,9 +7,9 @@ const usePrivateApi = () => useApi(IDENTITY_API_URL, true);
 
 export const userCpanelServices = {
   getRoles: () => usePrivateApi().get('roles/all'),
-  getCpanels: p => usePrivateApi().get('users/cpanels?' + stringify(p)),
-  deleteCpanel: p => usePrivateApi().delete('users/cpanels/' + p.id),
-  addCpanel: p => usePrivateApi().post('users/cpanels/', p),
-  getCpanel: p => usePrivateApi().get('users/cpanels/' + p.user_id),
-  putCpanel: p => usePrivateApi().put('users/cpanels/' + p.user_id, p)
+  getCpanels: p => usePrivateApi().get('usercpanels?' + stringify(p)),
+  deleteCpanel: p => usePrivateApi().delete('usercpanels/' + p.id),
+  addCpanel: p => usePrivateApi().post('usercpanels/' + p.user_id, p),
+  getCpanel: p => usePrivateApi().get('usercpanels/' + p.user_id),
+  putCpanel: p => usePrivateApi().put('usercpanels/' + p.user_id, p)
 };
