@@ -11,7 +11,6 @@ const {
 const { MainContent } = require('components/layout/common');
 import { useDispatch, useSelector } from 'react-redux';
 import { useEffect, useState } from 'react';
-import { roles } from 'utils';
 import { toast } from 'react-toastify';
 import { userAction } from 'redux/actions';
 
@@ -33,7 +32,7 @@ const ChangeManage = () => {
   const {
     id: currentUserId,
     self,
-    cpanel,
+    compactCpanels,
     changeManage
   } = useSelector(state => state.user);
 
@@ -46,17 +45,6 @@ const ChangeManage = () => {
   useEffect(() => {
     setCurrentManage(self.manage_by);
   }, [self]);
-
-  useEffect(() => {
-    let params = {
-      keyword_type: 'Tên đăng nhập',
-      keyword: '',
-      status: 'Hiệu lực',
-      role_id: roles.cpanels
-    };
-
-    dispatch(userAction.getCpanels.request(params));
-  }, []);
 
   useEffect(() => {
     if (changeManage.message) {
@@ -85,9 +73,9 @@ const ChangeManage = () => {
                 setCurrentManage(event.target.value);
               }}
             >
-              {cpanel.cpanels.map(option => (
+              {compactCpanels.map(option => (
                 <MenuItem key={option.id} value={option.id}>
-                  {option.full_name}
+                  {option.user_name}
                 </MenuItem>
               ))}
             </Select>

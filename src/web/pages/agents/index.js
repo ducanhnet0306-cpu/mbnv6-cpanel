@@ -13,8 +13,8 @@ import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { MainContent } from 'components/layout/common';
 import { useRouter } from 'next/router';
-import { cityAction, userAction, agentAction } from 'redux/actions';
-import { MSG_TYPES, roles } from 'utils';
+import { cityAction, agentAction } from 'redux/actions';
+import { MSG_TYPES } from 'utils';
 import { Controller, useForm } from 'react-hook-form';
 import {
   RemoveAgentConfirmation,
@@ -130,7 +130,7 @@ const Agent = () => {
 
   const { cities } = useSelector(state => state.city);
 
-  const { cpanel } = useSelector(state => state.user);
+  const { compactCpanels } = useSelector(state => state.user);
 
   const [curPage, setCurPage] = useState(defaultPage);
   const [openConfirmDelete, setOpenConfirmDelete] = useState(false);
@@ -150,17 +150,6 @@ const Agent = () => {
 
   const getCities = () => {
     dispatch(cityAction.getCities.request());
-  };
-
-  const getCpanels = () => {
-    let params = {
-      keyword_type: 'Tên đăng nhập',
-      keyword: '',
-      status: 'Tất cả',
-      role_id: roles.cpanels
-    };
-
-    dispatch(userAction.getCpanels.request(params));
   };
 
   // Delete message.
@@ -224,7 +213,6 @@ const Agent = () => {
       setCurPage(data.offset / data.limit + 1);
       filterData(data);
     }
-    getCpanels();
     getCities();
     dispatch(agentAction.getCommissionTypes.request());
   }, []);
@@ -597,9 +585,9 @@ const Agent = () => {
                         label="Nhân viên chăm sóc"
                         variant="outlined"
                       >
-                        {cpanel.cpanels.map(option => (
+                        {compactCpanels.map(option => (
                           <MenuItem key={option.id} value={option.id}>
-                            {option.full_name}
+                            {option.user_name}
                           </MenuItem>
                         ))}
                       </Select>
