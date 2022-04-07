@@ -1,4 +1,4 @@
-import { DEFAULT_MSG, MSG_TYPES, addIndex } from 'utils';
+import { DEFAULT_MSG, MSG_TYPES, addIndex, getPageInfo } from 'utils';
 import { categoryAction } from '../actions/category-action';
 
 const apiState = { loading: false, message: { ...DEFAULT_MSG } };
@@ -26,7 +26,8 @@ export const initialState = {
 
   getCategoriesByParentId: {
     ...apiState,
-    results: []
+    results: {},
+    onDelete: false
   },
 
   categories: [],
@@ -189,22 +190,38 @@ function categoryReducer(state = initialState, action) {
     case categoryAction.getCategoriesByParentId.REQUEST: {
       return {
         ...state,
+        addCategory: {
+          ...apiState,
+          id: undefined
+        },
+        editCategory: {
+          ...apiState
+        },
         getCategoriesByParentId: {
           ...state.getCategoriesByParentId,
+          ...apiState,
           loading: true
         }
       };
     }
 
     case categoryAction.getCategoriesByParentId.SUCCESS: {
-      addIndex(response, 0);
+      let { total, items } = response;
+      let pageInfo = getPageInfo(p.offset, 20, total);
+
+      addIndex(items, p.offset);
 
       return {
         ...state,
         getCategoriesByParentId: {
           ...state.getCategoriesByParentId,
           loading: false,
-          results: response
+          results: {
+            items: items,
+            total: total,
+            ...pageInfo
+          },
+          onDelete: false
         }
       };
     }
@@ -214,7 +231,8 @@ function categoryReducer(state = initialState, action) {
         ...state,
         getCategoriesByParentId: {
           ...apiState,
-          message: { type: MSG_TYPES.ERROR, message: error.message }
+          message: { type: MSG_TYPES.ERROR, content: error.message },
+          results: {}
         }
       };
     }
@@ -305,8 +323,8 @@ function categoryReducer(state = initialState, action) {
     case categoryAction.deleteCategory.REQUEST: {
       return {
         ...state,
-        getCategories: {
-          ...state.getCategories,
+        getCategoriesByParentId: {
+          ...state.getCategoriesByParentId,
           loading: true
         }
       };
@@ -315,8 +333,8 @@ function categoryReducer(state = initialState, action) {
     case categoryAction.deleteCategory.SUCCESS: {
       return {
         ...state,
-        getCategories: {
-          ...state.getCategories,
+        getCategoriesByParentId: {
+          ...state.getCategoriesByParentId,
           message: {
             type: MSG_TYPES.SUCCESS,
             content: response.message
@@ -329,7 +347,7 @@ function categoryReducer(state = initialState, action) {
     case categoryAction.deleteCategory.FAILURE: {
       return {
         ...state,
-        getCategories: {
+        getCategoriesByParentId: {
           ...apiState,
           message: {
             type: MSG_TYPES.ERROR,
@@ -338,6 +356,7 @@ function categoryReducer(state = initialState, action) {
         }
       };
     }
+
     // Get All Config.
     case categoryAction.getCategoryConfig.REQUEST:
       return {

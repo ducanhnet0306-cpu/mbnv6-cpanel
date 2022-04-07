@@ -1,3 +1,4 @@
+import AppsIcon from '@mui/icons-material/Apps';
 import ReceiptIcon from '@mui/icons-material/Receipt';
 import DynamicFeedIcon from '@mui/icons-material/DynamicFeed';
 import ManageAccountsIcon from '@mui/icons-material/ManageAccounts';
@@ -71,7 +72,7 @@ const data = [
       },
       {
         name: 'Tin chờ duyệt',
-        link: 'classifieds/wait-for-review'
+        link: '/classifieds/wait-for-review'
       }
     ],
     icon: <DynamicFeedIcon />
@@ -138,10 +139,6 @@ const data = [
       {
         name: 'Hóa đơn',
         link: '/invoices'
-      },
-      {
-        name: 'Chuyên mục',
-        link: '/categories'
       }
     ],
     icon: <ReceiptIcon />
@@ -180,6 +177,16 @@ const data = [
       }
     ],
     icon: <FilterAltIcon />
+  },
+  {
+    menu: 'Chuyên mục',
+    subMenu: [
+      {
+        name: 'Danh sách',
+        link: '/categories'
+      }
+    ],
+    icon: <AppsIcon />
   }
 ];
 
