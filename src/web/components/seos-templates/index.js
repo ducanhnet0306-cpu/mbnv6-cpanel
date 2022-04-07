@@ -287,42 +287,6 @@ export function SeoTemplate({ mode }) {
           <EditorWrapper footer={result?.footer || ''} />
         </Stack>
 
-        <Stack sx={{ mb: 2 }}>
-          <Controller
-            name="data"
-            control={control}
-            render={({ field: { onChange, onBlur, value, ref } }) => (
-              <TextField
-                label="data"
-                onChange={onChange}
-                onBlur={onBlur}
-                value={value}
-                inputRef={ref}
-                multiline
-                minRows={3}
-              />
-            )}
-          />
-        </Stack>
-
-        <Stack sx={{ mb: 2 }}>
-          <Controller
-            name="macros"
-            control={control}
-            render={({ field: { onChange, onBlur, value, ref } }) => (
-              <TextField
-                label="macros"
-                onChange={onChange}
-                onBlur={onBlur}
-                value={value}
-                inputRef={ref}
-                multiline
-                minRows={3}
-              />
-            )}
-          />
-        </Stack>
-
         <Stack sx={{ mb: 2 }} gap={2} direction="row" flexWrap="wrap">
           <Controller
             name="publish"
@@ -392,19 +356,24 @@ export function SeoTemplate({ mode }) {
             )}
           />
 
-          <Controller
-            name="approved_at"
-            control={control}
-            render={({ field: { onChange, onBlur, value, ref } }) => (
-              <DatePicker
-                label="approved_at"
-                inputFormat={defaultDateFormat}
-                value={value}
-                onChange={onChange}
-                renderInput={p => <TextField {...p} />}
+          {result?.is_approved && (
+            <>
+              <Controller
+                name="approved_at"
+                control={control}
+                render={({ field: { onChange, onBlur, value, ref } }) => (
+                  <DatePicker
+                    disabled
+                    label="approved_at"
+                    inputFormat={defaultDateFormat}
+                    value={value}
+                    onChange={onChange}
+                    renderInput={p => <TextField {...p} />}
+                  />
+                )}
               />
-            )}
-          />
+            </>
+          )}
         </Stack>
       </form>
 

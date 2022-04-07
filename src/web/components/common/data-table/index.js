@@ -122,11 +122,12 @@ DataTable.propTypes = {
    * Tổng số trang (mode 'normal').
    */
   pageCount: PropTypes.number,
-  onChange: PropTypes.func.isRequired
+  onChange: PropTypes.func
 };
 
 DataTable.defaultProps = {
   loading: false,
   limit: 20,
-  mode: 'normal'
+  mode: 'normal',
+  onChange: () => void 0
 };
