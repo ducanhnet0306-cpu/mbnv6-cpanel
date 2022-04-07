@@ -7,8 +7,7 @@ const usePrivateApi = () => useApi(IDENTITY_API_URL, true);
 
 export const userServices = {
   // User.
-  getCpanels: params =>
-    usePrivateApi().get(`users/cpanels?${stringify(params)}`),
+  getCpanels: params => usePrivateApi().get(`usercpanels?${stringify(params)}`),
   checkPhone: p => usePrivateApi().post('users/check-phone', p),
   compactCpanels: () => usePrivateApi().get(`users/compact-cpanels`),
   createUser: p => usePrivateApi().post('users/create', p),
@@ -21,6 +20,7 @@ export const userServices = {
   requestDeposit: p => usePrivateApi().post('users/deposit', p),
   getByPhone: p => usePrivateApi().get(`users/by-phone?phone=${p.phone}`),
   resetPassword: p => usePrivateApi().put(`users/${p.id}/reset-password`, p),
+  changeManage: p => usePrivateApi().put(`users/${p.id}/change-manage`, p),
 
   // User-Message.
   deleteMessage: p =>

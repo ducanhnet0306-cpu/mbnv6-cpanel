@@ -37,7 +37,7 @@ const MenuProps = {
 };
 
 const defaultSize = 'small';
-const defaultSx = { width: 200 };
+const defaultSx = { width: 250 };
 const defaultParamsReferTypeFilter = {
   brand_id: 0,
   model_id: 0
@@ -198,6 +198,8 @@ const Seo = () => {
       params_refer_type_filter: defaultParamsReferTypeFilter
     });
 
+    setFilter([]);
+    setDistricts([]);
     setSettingByPageId(page_id);
     setParamsCategoryFilter(defaultParamsCategoryFilter);
     setParamsReferTypeFilter(defaultParamsReferTypeFilter);
@@ -525,84 +527,7 @@ const Seo = () => {
                   ))}
                 </Select>
               </FormControl>
-              {settingFilter !== null && settingFilter.has_city && (
-                <FormControl sx={{ minWidth: 200 }}>
-                  <InputLabel size={defaultSize} id="city">
-                    Tỉnh thành
-                  </InputLabel>
-                  <Select
-                    labelId="city"
-                    label="Tỉnh thành"
-                    sx={defaultSx}
-                    size={defaultSize}
-                    MenuProps={MenuProps}
-                    value={
-                      input?.city_id !== undefined && cities.length > 0
-                        ? input.city_id
-                        : 0
-                    }
-                    onChange={e => {
-                      const { value: city_id } = e.target;
-                      if (city_id > 0) {
-                        const districtIds = citiesConfigs[city_id].childs || [];
-                        let districts = [];
-                        districtIds.forEach(districtId => {
-                          districts.push(citiesConfigs[districtId]);
-                        });
-                        setDistricts(districts);
-                      } else {
-                        setDistricts([]);
-                      }
-                      setInput({
-                        ...input,
-                        city_id: e.target.value,
-                        district_id: 0
-                      });
-                    }}
-                  >
-                    <MenuItem key="refer_type_id" value={0}>
-                      <br />
-                    </MenuItem>
-                    {cities.map(option => (
-                      <MenuItem key={option.id} value={option.id}>
-                        {option.name}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
-              )}
 
-              {settingFilter !== null && settingFilter.has_district && (
-                <FormControl sx={{ minWidth: 200 }}>
-                  <InputLabel size={defaultSize} id="district">
-                    Quận/Huyện
-                  </InputLabel>
-                  <Select
-                    id="districtId"
-                    labelId="district"
-                    label="Quận/Huyện"
-                    sx={defaultSx}
-                    size={defaultSize}
-                    MenuProps={MenuProps}
-                    disabled={districts.length === 0}
-                    value={
-                      input?.district_id !== undefined && districts.length > 0
-                        ? input.district_id
-                        : 0
-                    }
-                    onChange={handleDistrictsChange}
-                  >
-                    <MenuItem key="refer_type_id" value={0}>
-                      <br />
-                    </MenuItem>
-                    {districts.map(option => (
-                      <MenuItem key={option.id} value={option.id}>
-                        {option.name}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
-              )}
               <FormControl sx={{ minWidth: 200 }}>
                 <InputLabel size={defaultSize} id="is_active">
                   Trạng thái
@@ -654,16 +579,107 @@ const Seo = () => {
               </FormControl>
             </Stack>
           </div>
+          {showCategoryFilter && getCategoryConfig.result !== null && (
+            <div style={{ paddingTop: 15, paddingLeft: 15 }}>
+              <Stack direction="row" spacing={3}>
+                <CategoryFilter
+                  data={getCategoryConfig.result}
+                  setting={settingFilter}
+                  setParams={setParamsCategoryFilter}
+                  paramsFilter={paramsCategoryFilter}
+                  setParamsReferTypeFilter={setParamsReferTypeFilter}
+                />
+              </Stack>
+            </div>
+          )}
           <br />
           <Stack style={{ paddingLeft: 15 }} direction="row" spacing={3}>
+            {settingFilter !== null && settingFilter.has_city && (
+              <FormControl sx={{ minWidth: 200 }}>
+                <InputLabel size={defaultSize} id="city">
+                  Tỉnh thành
+                </InputLabel>
+                <Select
+                  labelId="city"
+                  label="Tỉnh thành"
+                  sx={{ width: 250 }}
+                  size={defaultSize}
+                  MenuProps={MenuProps}
+                  value={
+                    input?.city_id !== undefined && cities.length > 0
+                      ? input.city_id
+                      : 0
+                  }
+                  onChange={e => {
+                    const { value: city_id } = e.target;
+                    if (city_id > 0) {
+                      const districtIds = citiesConfigs[city_id].childs || [];
+                      let districts = [];
+                      districtIds.forEach(districtId => {
+                        districts.push(citiesConfigs[districtId]);
+                      });
+                      setDistricts(districts);
+                    } else {
+                      setDistricts([]);
+                    }
+                    setInput({
+                      ...input,
+                      city_id: e.target.value,
+                      district_id: 0
+                    });
+                  }}
+                >
+                  <MenuItem key="refer_type_id" value={0}>
+                    <br />
+                  </MenuItem>
+                  {cities.map(option => (
+                    <MenuItem key={option.id} value={option.id}>
+                      {option.name}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+            )}
+
+            {settingFilter !== null && settingFilter.has_district && (
+              <FormControl sx={{ minWidth: 200 }}>
+                <InputLabel size={defaultSize} id="district">
+                  Quận/Huyện
+                </InputLabel>
+                <Select
+                  id="districtId"
+                  labelId="district"
+                  label="Quận/Huyện"
+                  sx={defaultSx}
+                  size={defaultSize}
+                  MenuProps={MenuProps}
+                  disabled={districts.length === 0}
+                  value={
+                    input?.district_id !== undefined && districts.length > 0
+                      ? input.district_id
+                      : 0
+                  }
+                  onChange={handleDistrictsChange}
+                >
+                  <MenuItem key="refer_type_id" value={0}>
+                    <br />
+                  </MenuItem>
+                  {districts.map(option => (
+                    <MenuItem key={option.id} value={option.id}>
+                      {option.name}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+            )}
             <FormControl sx={{ minWidth: 200 }}>
               <InputLabel size={defaultSize} id="refer_type_id">
-                Loại hình
+                Loại
               </InputLabel>
               <Select
                 labelId="refer_type_id"
-                label="Loại hình"
-                sx={{ width: 250 }}
+                label="Loại"
+                sx={defaultSx}
                 size={defaultSize}
                 MenuProps={MenuProps}
                 value={
@@ -710,28 +726,15 @@ const Seo = () => {
               />
             )}
           </Stack>
-          {showCategoryFilter && getCategoryConfig.result !== null && (
-            <div style={{ paddingTop: 15, paddingLeft: 15 }}>
-              <Stack direction="row" spacing={3}>
-                <CategoryFilter
-                  data={getCategoryConfig.result}
-                  setting={settingFilter}
-                  setParams={setParamsCategoryFilter}
-                  paramsFilter={paramsCategoryFilter}
-                  setParamsReferTypeFilter={setParamsReferTypeFilter}
-                />
-              </Stack>
-            </div>
-          )}
+
           <div
             style={{
-              direction: 'rtl',
               paddingTop: 15,
               paddingLeft: 15,
               paddingBottom: 15
             }}
           >
-            <Stack direction="row" spacing={3}>
+            <Stack direction="row" spacing={1}>
               <Button
                 style={{ marginRight: 15 }}
                 variant="contained"

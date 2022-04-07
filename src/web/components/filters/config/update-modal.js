@@ -28,34 +28,27 @@ const defaultProps = {
   onCancel: () => void 0
 };
 
-const UpdateConfirmation = ({ open, title, onConfirm, onCancel, data }) => {
-  const [is_web, setIs_Web] = useState(false);
-  const [is_app, setIs_App] = useState(false);
-  const [id, setId] = useState(data.id);
-  const [sort, setSort] = useState(0);
-
-  const handleChange = e => {
-    setSort(e.target.value);
-  };
+const UpdateModal = ({ open, title, onConfirm, onCancel, data }) => {
+  const [input, setInput] = useState({
+    is_web: false,
+    is_app: false,
+    sort: 0
+  });
 
   useEffect(() => {
-    setId(data.id);
-  }, [data.id]);
+    setInput({ ...data });
+  }, [data]);
 
-  const updateItems = { id, is_web, is_app, sort };
+  const onInputChange = e => {
+    const target = e.target;
+    const value = target.type === 'checkbox' ? target.checked : target.value;
+    const name = target.name;
 
-  const onClickCancel = () => {
-    setIs_Web(false);
-    setIs_App(false);
-    setSort(0);
-    onCancel();
+    setInput({ ...input, [name]: value });
   };
 
   const onHandleClick = () => {
-    setIs_Web(false);
-    setIs_App(false);
-    setSort(0);
-    onConfirm(updateItems);
+    onConfirm({ ...input });
   };
 
   return (
@@ -72,10 +65,9 @@ const UpdateConfirmation = ({ open, title, onConfirm, onCancel, data }) => {
           <FormControlLabel
             control={
               <Checkbox
-                checked={is_web}
-                onChange={e => setIs_Web(e.target.checked)}
-                inputProps={{ 'aria-label': 'controlled' }}
-                sx={{ width: 50 }}
+                name="is_web"
+                checked={input.is_web}
+                onChange={onInputChange}
               />
             }
             label="Web"
@@ -85,10 +77,9 @@ const UpdateConfirmation = ({ open, title, onConfirm, onCancel, data }) => {
           <FormControlLabel
             control={
               <Checkbox
-                checked={is_app}
-                onChange={e => setIs_App(e.target.checked)}
-                inputProps={{ 'aria-label': 'controlled' }}
-                sx={{ width: 50 }}
+                name="is_app"
+                checked={input.is_app}
+                onChange={onInputChange}
               />
             }
             label="App"
@@ -96,11 +87,12 @@ const UpdateConfirmation = ({ open, title, onConfirm, onCancel, data }) => {
         </DialogContentText>
         <DialogContentText>
           <TextField
+            name="sort"
             placeholder="Sắp xếp"
             label="Sắp xếp"
-            value={sort}
+            value={input.sort}
             type="number"
-            onChange={handleChange}
+            onChange={onInputChange}
           />
         </DialogContentText>
       </DialogContent>
@@ -108,7 +100,7 @@ const UpdateConfirmation = ({ open, title, onConfirm, onCancel, data }) => {
         <Button variant="contained" onClick={onHandleClick}>
           Cập nhật
         </Button>
-        <Button color="warning" variant="contained" onClick={onClickCancel}>
+        <Button color="warning" variant="contained" onClick={onCancel}>
           Hủy
         </Button>
       </DialogActions>
@@ -116,7 +108,7 @@ const UpdateConfirmation = ({ open, title, onConfirm, onCancel, data }) => {
   );
 };
 
-UpdateConfirmation.propTypes = propTypes;
-UpdateConfirmation.defaultProps = defaultProps;
+UpdateModal.propTypes = propTypes;
+UpdateModal.defaultProps = defaultProps;
 
-export { UpdateConfirmation };
+export { UpdateModal };

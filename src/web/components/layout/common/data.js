@@ -43,7 +43,11 @@ const data = [
         link: '/users/phone/'
       },
       { name: 'Quản lý tài khoản nhân viên', link: '/users/cpanels' },
-      { name: 'Quản lý tài khoản - Cài đặt', link: '/users/setting' }
+      { name: 'Quản lý tài khoản - Cài đặt', link: '/users/setting' },
+      {
+        name: 'Quản lý tài khoản - Thay đổi nhân viên chăm sóc',
+        link: '/users/change-manage'
+      }
     ]
   },
   {
@@ -67,7 +71,7 @@ const data = [
       },
       {
         name: 'Tin chờ duyệt',
-        link: 'classifieds/wait-for-approval'
+        link: 'classifieds/wait-for-review'
       }
     ],
     icon: <DynamicFeedIcon />
