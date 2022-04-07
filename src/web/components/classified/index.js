@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { parse, stringify } from 'query-string';
 import { useDispatch, useSelector } from 'react-redux';
 import {
-  userAction,
   cityAction,
   classifiedAction,
   categoryAction,
@@ -15,7 +14,6 @@ import { DataTable, Title, Truncate } from 'components/common';
 import * as yup from 'yup';
 import {
   classified_source,
-  roles,
   isDateValid,
   resetTime,
   defaultDateFormat,
@@ -277,7 +275,7 @@ const Classified = ({ isClassifiedApproval }) => {
   });
   const [categories_1, setCategories_1] = useState([]);
 
-  const { cpanel } = useSelector(state => state.user);
+  const { compactCpanels } = useSelector(state => state.user);
   const { cities } = useSelector(state => state.city);
   const {
     getServices: { serviceItems }
@@ -292,24 +290,10 @@ const Classified = ({ isClassifiedApproval }) => {
 
   let cityItems = cities || [];
 
-  const getCpanels = () => {
-    let params = {
-      keyword_type: 'Tên đăng nhập',
-      keyword: '',
-      status: 'Tất cả',
-      role_id: roles.cpanels
-    };
-
-    dispatch(userAction.getCpanels.request(params));
-  };
-
   useEffect(() => {
     dispatch(categoryAction.getCategoryConfig.request());
     dispatch(serviceAction.getServices.request());
     dispatch(cityAction.getCities.request());
-    if (isClassifiedApproval) {
-      getCpanels();
-    }
   }, []);
 
   useEffect(() => {
@@ -660,9 +644,9 @@ const Classified = ({ isClassifiedApproval }) => {
                       variant="outlined"
                       MenuProps={MenuProps}
                     >
-                      {cpanel.cpanels.map(option => (
+                      {compactCpanels.map(option => (
                         <MenuItem key={option.id} value={option.id}>
-                          {option.full_name}
+                          {option.user_name}
                         </MenuItem>
                       ))}
                     </Select>
