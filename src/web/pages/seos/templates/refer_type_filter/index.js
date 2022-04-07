@@ -4,7 +4,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { brandAction } from 'redux/actions';
 
 const defaultSize = 'small';
-const defaultSx = { width: 200 };
+const defaultSx = { width: 250 };
 const ITEM_HEIGHT = 48;
 const ITEM_PADDING_TOP = 8;
 const MenuProps = {
@@ -110,48 +110,53 @@ const ReferTypeFilter = props => {
   return (
     <>
       {settingFilter.has_project &&
+        referTypeCode === 'project' &&
         renderFilter(
           referTypeCode === 'project' ? filter : [],
           referTypeCode,
           refer_types.find(r => r.code == 'project')?.name,
           referTypeCode === 'project' && filter.length > 0 ? refer_id : '',
-          hasDistrictId || referTypeCode !== 'project',
+          hasDistrictId,
           referTypeCode === 'project' ? onChange : () => 0
         )}
       {settingFilter.has_ward &&
+        referTypeCode == 'ward' &&
         renderFilter(
           referTypeCode == 'ward' ? filter : [],
           referTypeCode,
           refer_types.find(r => r.code == 'ward')?.name,
           referTypeCode === 'ward' && filter.length > 0 ? refer_id : '',
-          hasDistrictId || referTypeCode !== 'ward',
+          hasDistrictId,
           referTypeCode === 'ward' ? onChange : () => 0
         )}
       {settingFilter.has_street &&
+        referTypeCode == 'street' &&
         renderFilter(
           referTypeCode == 'street' ? filter : [],
           referTypeCode,
           refer_types.find(r => r.code == 'street')?.name,
           referTypeCode === 'street' && filter.length > 0 ? refer_id : '',
-          hasDistrictId || referTypeCode !== 'street',
+          hasDistrictId,
           referTypeCode === 'street' ? onChange : () => 0
         )}
       {
         // Trường hơp này sử dụng onChange tương tự các field khác để dễ sử lý.
         settingFilter.has_brand &&
           !settingFilter.has_model &&
+          referTypeCode == 'brand' &&
           renderFilter(
             referTypeCode == 'brand' ? brands : [],
             referTypeCode,
             refer_types.find(r => r.code == 'brand')?.name,
             referTypeCode === 'brand' && brands.length > 0 ? refer_id : '',
-            hasDistrictId || referTypeCode !== 'brand',
+            false,
             referTypeCode === 'brand' ? onChange : () => 0
           )
       }
       {/* Trường hơp này không dùng props.onChange gì phải xử lý brand_id và model_id cùng lúc */}
       {settingFilter.has_brand &&
         settingFilter.has_model &&
+        (referTypeCode === 'brand' || referTypeCode === 'model') &&
         renderFilter(
           brands,
           referTypeCode,
@@ -161,13 +166,14 @@ const ReferTypeFilter = props => {
               ? params.brand_id
               : ''
             : '',
-          referTypeCode !== 'brand' && referTypeCode !== 'model',
+          false,
           referTypeCode === 'brand' || referTypeCode === 'model'
             ? handleBrandIdChange
             : () => 0
         )}
       {settingFilter.has_brand &&
         settingFilter.has_model &&
+        referTypeCode === 'model' &&
         renderFilter(
           params?.brand_id !== undefined && params?.brand_id > 0 ? models : [],
           referTypeCode,
@@ -177,7 +183,7 @@ const ReferTypeFilter = props => {
               ? params.model_id
               : ''
             : '',
-          referTypeCode !== 'model' || brands.length === 0,
+          brands.length === 0,
           referTypeCode === 'brand' || referTypeCode === 'model'
             ? handleModelIdChange
             : () => 0

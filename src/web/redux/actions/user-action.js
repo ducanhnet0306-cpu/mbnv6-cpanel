@@ -10,6 +10,10 @@ export const userAction = {
   cleanRequestResetPasswordMessage: () =>
     action(userAction.CLEAN_REQUEST_RESET_PASSWORD_MESSAGE),
 
+  CLEAN_CHANGE_MANAGE_MESSAGE: 'USER_CLEAN_CHANGE_MANAGE_MESSAGE',
+  cleanMessageChangeManageMessage: () =>
+    action(userAction.CLEAN_CHANGE_MANAGE_MESSAGE, {}),
+
   CLOSE_DETAIL: 'USER_CLOSE_DETAIL',
   closeDetail: () => action(userAction.CLOSE_DETAIL, {}),
 
@@ -43,6 +47,7 @@ export const userAction = {
   clearGetByPhone: () => action(userAction.CLEAR_GET_BY_PHONE),
   getByPhone: { ...createRequestTypes('USER_GET_BY_PHONE') },
   resetPassword: { ...createRequestTypes('USER_RESET_PASSWORD') },
+  changeManage: { ...createRequestTypes('USER_CHANGE_MANAGE') },
 
   // User management.
   filterUsers: { ...createRequestTypes('USER_FILTER_USERS') },
@@ -103,7 +108,9 @@ export const userAction = {
         saga.watchResetPassword,
         saga.watchLogin,
         saga.watchLogout,
-        saga.watchGetCompactCpanel
+        saga.watchGetCompactCpanel,
+        saga.watchChangeManage,
+        saga.watchSelf
       ];
       yield utilAction.watchAll(items);
     },
@@ -197,6 +204,12 @@ export const userAction = {
     },
     *watchGetCompactCpanel() {
       yield takeEvery(userAction.compactCpanels.REQUEST, getCompactCpanels);
+    },
+    *watchChangeManage() {
+      yield takeEvery(userAction.changeManage.REQUEST, changeManage);
+    },
+    *watchSelf() {
+      yield takeEvery(userAction.self.REQUEST, self);
     }
   }
 };
@@ -322,3 +335,9 @@ const getCompactCpanels = utilAction.bind(
   userAction.compactCpanels,
   userServices.compactCpanels
 );
+const changeManage = utilAction.bind(
+  userAction.changeManage,
+  userServices.changeManage
+);
+
+const self = utilAction.bind(userAction.self, userServices.self);

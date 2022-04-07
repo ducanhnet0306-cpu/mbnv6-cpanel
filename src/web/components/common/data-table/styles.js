@@ -14,19 +14,21 @@ export const TableWrapper = styled(Table)`
 `;
 
 export const HeaderCellWrapper = styled(TableCell)`
-  background: #5f74a0;
-  color: #ffffff;
-  font-weight: 700;
-  padding: 5px;
+  &&& {
+    background: #5f74a0;
+    color: #ffffff;
+    font-weight: 700;
+    padding: 5px;
+  }
 `;
 
 export const TableRowWrapper = styled(TableRow)`
   &:nth-child(odd) {
-    background: #f6f6f6;
+    background: #f6f6f6 !important;
   }
   ,
   &:nth-child(even) {
-    background: #e9e9e9;
+    background: #e9e9e9 !important;
   }
 `;
 

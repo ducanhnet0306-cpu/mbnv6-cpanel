@@ -55,12 +55,9 @@ const schema = yup
       .max(100, object => {
         return createInvalidLengthMessage(object.value.length, 100);
       }),
-    suffix: yup
-      .string()
-      .required(resources.filter.suffixIsRequired)
-      .max(100, object => {
-        return createInvalidLengthMessage(object.value.length, 100);
-      }),
+    suffix: yup.string().max(100, object => {
+      return createInvalidLengthMessage(object.value.length, 100);
+    }),
     field_name: yup.string().max(100, object => {
       return createInvalidLengthMessage(object.value.length, 100);
     }),
@@ -360,6 +357,7 @@ const UpdateFilter = () => {
                 <Select
                   {...field}
                   labelId="input_type_label"
+                  label="Loại"
                   variant="outlined"
                   size="small"
                 >
