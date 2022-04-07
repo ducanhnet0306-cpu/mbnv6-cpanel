@@ -9,8 +9,8 @@ import AdapterDateFns from '@mui/lab/AdapterDateFns';
 import Login from 'pages/login';
 // import 'react-toastify/dist/ReactToastify.css';
 import 'styles/_common.scss';
-import { api, userServices } from 'services';
-import { userAction } from 'redux/actions';
+import { api, menuServices, userServices } from 'services';
+import { menuAction, userAction } from 'redux/actions';
 import { Backdrop, CircularProgress } from '@mui/material';
 import ToastifyStyle from 'styles/toastify';
 
@@ -31,9 +31,13 @@ function App({ Component, pageProps }) {
         dispatch(userAction.self.success(null, resp.response));
         // Get compact cpanels.
         const { response, success } = await userServices.compactCpanels();
+        const getMenu = await menuServices.getMenu();
+
         if (success) {
           dispatch(userAction.compactCpanels.success(null, response));
         }
+
+        dispatch(menuAction.getMenu.success(null, getMenu.response));
       }
       setLoading(false);
     });

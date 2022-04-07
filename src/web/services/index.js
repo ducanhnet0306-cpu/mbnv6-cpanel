@@ -26,6 +26,7 @@ export * from './payments-staff-services';
 export * from './banner-services';
 export * from './upload-aws-services';
 export * from './medias-services';
+export * from './menu-services';
 export * from './filter-category-services';
 export * from './user-cpanel-services';
 export * from './user-setting-services';
