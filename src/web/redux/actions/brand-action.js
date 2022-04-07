@@ -33,6 +33,8 @@ export const brandAction = {
 
   CLEAR_MESSAGE: 'BRAND_CLEAR_MESSAGE',
   clearMessage: () => action(brandAction.CLEAR_MESSAGE),
+  CLEAR_ALL_MODIFY_BRAND: 'BANNER_CLEAR_ALL_MODIFY_BANNER',
+  clearAllModifyBrand: () => action(brandAction.CLEAR_ALL_MODIFY_BRAND),
 
   saga: {
     *watchAll() {
@@ -48,7 +50,9 @@ export const brandAction = {
         saga.watchDeleteBrand,
         saga.watchAddBrand,
         saga.watchUpdateBrand,
-        saga.watchGetBrandById
+        saga.watchGetBrandById,
+        saga.watchAddBrand,
+        saga.watchUpdateBrand
       ];
       yield utilAction.watchAll(items);
     },
