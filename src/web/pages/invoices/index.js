@@ -1,5 +1,4 @@
 import {
-  roles,
   isDateValid,
   formatDateTime,
   defaultDateFormat,
@@ -8,9 +7,9 @@ import {
 } from 'utils';
 import { useDispatch, useSelector } from 'react-redux';
 import router, { useRouter } from 'next/router';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { parse, stringify } from 'query-string';
-import { invoiceAction, paygateAction, userAction } from 'redux/actions';
+import { invoiceAction, paygateAction } from 'redux/actions';
 import {
   Box,
   Select,
@@ -214,7 +213,7 @@ const Invoices = () => {
   });
   const { invoices } = useSelector(state => state.invoice);
   const { items, message, loading, page, pageCount } = invoices;
-  const { cpanel } = useSelector(state => state.user);
+  const { compactCpanels } = useSelector(state => state.user);
   const { paygates } = useSelector(state => state.paygate);
 
   useEffect(() => {
@@ -230,7 +229,6 @@ const Invoices = () => {
       fetchInvoices(params, params.offset, params.limit);
     }
 
-    getCpanels();
     dispatch(paygateAction.getPaygates.request());
   }, []);
 
@@ -241,17 +239,6 @@ const Invoices = () => {
       dispatch(invoiceAction.cleanMessage());
     }
   }, [message]);
-
-  const getCpanels = () => {
-    let params = {
-      keyword_type: 'Tên đăng nhập',
-      keyword: '',
-      status: 'Hiệu lực',
-      role_id: roles.cpanels
-    };
-
-    dispatch(userAction.getCpanels.request(params));
-  };
 
   const fetchInvoices = (params, offset, limit) => {
     params.offset = offset;
@@ -507,9 +494,9 @@ const Invoices = () => {
                       <MenuItem key={0} value={0}>
                         Tất cả
                       </MenuItem>
-                      {cpanel.cpanels.map(option => (
+                      {compactCpanels.map(option => (
                         <MenuItem key={option.id} value={option.id}>
-                          {option.full_name}
+                          {option.user_name}
                         </MenuItem>
                       ))}
                     </Select>

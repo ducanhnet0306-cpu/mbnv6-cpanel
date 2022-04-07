@@ -121,6 +121,14 @@ const active_approve = [
   }
 ];
 
+let defaultInput = {
+  category_id: 0,
+  city_id: 0,
+  district_id: 0,
+  refer_type_id: 0,
+  refer_id: 0
+};
+
 const Seo = () => {
   const dispatch = useDispatch();
   const router = useRouter();
@@ -223,11 +231,16 @@ const Seo = () => {
   const handlePost = e => {
     e.preventDefault();
 
+    defaultInput = {
+      ...defaultInput,
+      ...input
+    };
+
     router.push(
       {
         pathname: '/seos/templates',
         hash: stringify({
-          ...input,
+          ...defaultInput,
           params_category_filter: JSON.stringify(paramsCategoryFilter),
           params_refer_type_filter: JSON.stringify(paramsReferTypeFilter)
         })
@@ -235,8 +248,7 @@ const Seo = () => {
       undefined,
       { shallow: true }
     );
-
-    dispatch(seoTemplateAction.getSeoTemplates.request({ ...input }));
+    dispatch(seoTemplateAction.getSeoTemplates.request({ ...defaultInput }));
   };
 
   // Effects.
@@ -364,6 +376,12 @@ const Seo = () => {
 
   useEffect(() => {
     if (seo_pages.length > 0) {
+      if (input?.page_id === undefined) {
+        defaultInput = {
+          ...defaultInput,
+          page_id: seo_pages[0].id
+        };
+      }
       setSettingByPageId(
         input?.page_id !== undefined ? input.page_id : seo_pages[0].id
       );
@@ -749,9 +767,17 @@ const Seo = () => {
                 variant="contained"
                 onClick={e => {
                   e.preventDefault();
-                  let inputCompact = input;
+
+                  defaultInput = {
+                    ...defaultInput,
+                    ...input
+                  };
+
+                  let inputCompact = defaultInput;
+
                   delete inputCompact['params_category_filter'];
                   delete inputCompact['params_refer_type_filter'];
+
                   router.push(
                     {
                       pathname: '/seos/templates/add',
