@@ -71,7 +71,7 @@ const data = [
       },
       {
         name: 'Tin chờ duyệt',
-        link: 'classifieds/wait-for-review'
+        link: '/classifieds/wait-for-review'
       }
     ],
     icon: <DynamicFeedIcon />
