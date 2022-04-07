@@ -1,11 +1,22 @@
 import { brandAction } from 'redux/actions';
-import { MSG_TYPES } from 'utils';
+import { resources } from 'resources';
+import { addIndex, getPageInfo, MSG_TYPES } from 'utils';
 
 const initialState = {
   brands: [],
   models: [],
+  brandCategoriesParent: [],
+
+  cpanelBrandsByParentId: {
+    items: [],
+    total: 0,
+
+    page: 0,
+    pageCount: 0
+  },
 
   loading: false,
+  refesh: false,
   message: {
     type: null,
     content: null
@@ -17,6 +28,7 @@ const initialState = {
 
 function brandReducer(state = initialState, action) {
   const { type, error, p, response } = action;
+
   switch (type) {
     case brandAction.getBrandsByParentId.REQUEST: {
       return {
@@ -27,6 +39,7 @@ function brandReducer(state = initialState, action) {
       };
     }
     case brandAction.getBrandsByParentId.SUCCESS: {
+      addIndex(response, 0);
       return {
         ...state,
         brands: [...response],
@@ -72,7 +85,74 @@ function brandReducer(state = initialState, action) {
         }
       };
     }
+    case brandAction.getBrandCategoriesParent.REQUEST: {
+      return {
+        ...state,
+        brandCategoriesParent: [...initialState.brandCategoriesParent],
+        loading: true,
+        message: null
+      };
+    }
+    case brandAction.getBrandCategoriesParent.SUCCESS: {
+      return {
+        ...state,
+        brandCategoriesParent: [...response],
+        loading: false,
+        message: null
+      };
+    }
+    case brandAction.getBrandCategoriesParent.FAILURE: {
+      return {
+        ...state,
+        brandCategoriesParent: [...initialState.brandCategoriesParent],
+        loading: false,
+        message: {
+          type: MSG_TYPES.ERROR,
+          content: error.message
+        }
+      };
+    }
+    case brandAction.cpanelGetBrandsByParentId.REQUEST: {
+      return {
+        ...state,
+        cpanelBrandsByParentId: { ...initialState.cpanelBrandsByParentId },
+        loading: true,
+        message: null,
+        refesh: false
+      };
+    }
+    case brandAction.cpanelGetBrandsByParentId.SUCCESS: {
+      let { items, total } = response;
 
+      let pageInfo = getPageInfo(p.offset, p.limit, total);
+      addIndex(items, parseInt(p.offset));
+
+      return {
+        ...state,
+        cpanelBrandsByParentId: {
+          ...initialState.cpanelBrandsByParentId,
+          items: items,
+          total: total,
+
+          ...pageInfo
+        },
+        loading: false,
+        message: null
+      };
+    }
+    case brandAction.cpanelGetBrandsByParentId.FAILURE: {
+      return {
+        ...state,
+        cpanelBrandsByParentId: {
+          ...initialState.cpanelBrandsByParentId
+        },
+        loading: false,
+        message: {
+          type: MSG_TYPES.ERROR,
+          content: error.message
+        }
+      };
+    }
     case brandAction.getBrand.REQUEST:
     case brandAction.getBrand.FAILURE: {
       return {
@@ -98,6 +178,69 @@ function brandReducer(state = initialState, action) {
       return {
         ...state,
         model: response
+      };
+    }
+
+    case brandAction.enableBrand.REQUEST: {
+      return {
+        ...state,
+        message: null
+      };
+    }
+
+    case brandAction.enableBrand.SUCCESS: {
+      return {
+        ...state,
+        message: {
+          type: MSG_TYPES.SUCCESS,
+          content: resources.common.updateSuccess
+        },
+        refesh: true
+      };
+    }
+
+    case brandAction.enableBrand.FAILURE: {
+      return {
+        ...state,
+        message: {
+          type: MSG_TYPES.ERROR,
+          content: error.message
+        }
+      };
+    }
+
+    case brandAction.deleteBrand.REQUEST: {
+      return {
+        ...state,
+        message: null
+      };
+    }
+
+    case brandAction.deleteBrand.SUCCESS: {
+      return {
+        ...state,
+        message: {
+          type: MSG_TYPES.SUCCESS,
+          content: resources.common.updateSuccess
+        },
+        refesh: true
+      };
+    }
+
+    case brandAction.deleteBrand.FAILURE: {
+      return {
+        ...state,
+        message: {
+          type: MSG_TYPES.ERROR,
+          content: error.message
+        }
+      };
+    }
+
+    case brandAction.CLEAR_MESSAGE: {
+      return {
+        ...state,
+        message: null
       };
     }
 

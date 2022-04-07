@@ -9,8 +9,21 @@ export const brandAction = {
   getModelsByParentId: {
     ...createRequestTypes('BRAND_GET_MODELS_BY_PARENT_ID')
   },
+  getBrandCategoriesParent: {
+    ...createRequestTypes('BRAND_GET_BRAND_CATEGORIES_PARENT')
+  },
   getBrand: { ...createRequestTypes('BRAND_GET_BRAND') },
   getModel: { ...createRequestTypes('BRAND_GET_MODEL') },
+
+  cpanelGetBrandsByParentId: {
+    ...createRequestTypes('BRAND_CPANEL_BRAND_GET_BRANDS_BY_PARENT_ID')
+  },
+
+  enableBrand: { ...createRequestTypes('BRAND_ENABLE_BRAND') },
+  deleteBrand: { ...createRequestTypes('BRAND_DELETE_BRAND') },
+
+  CLEAR_MESSAGE: 'BRAND_CLEAR_MESSAGE',
+  clearMessage: () => action(brandAction.CLEAR_MESSAGE),
 
   saga: {
     *watchAll() {
@@ -18,8 +31,12 @@ export const brandAction = {
       const items = [
         saga.watchGetBrandsByParentId,
         saga.watchGetModelsByParentId,
+        saga.watchGetBrandCategoriesParent,
+        saga.watchCpanelGetBrandsByParentId,
         saga.watchGetBrand,
-        saga.watchGetModel
+        saga.watchGetModel,
+        saga.watchEnableBrand,
+        saga.watchDeleteBrand
       ];
       yield utilAction.watchAll(items);
     },
@@ -37,13 +54,32 @@ export const brandAction = {
         getModelsByParentId
       );
     },
-
+    *watchGetBrandCategoriesParent() {
+      yield takeEvery(
+        brandAction.getBrandCategoriesParent.REQUEST,
+        getBrandCategoriesParent
+      );
+    },
+    *watchCpanelGetBrandsByParentId() {
+      yield takeEvery(
+        brandAction.cpanelGetBrandsByParentId.REQUEST,
+        cpanelGetBrandsByParentId
+      );
+    },
     *watchGetBrand() {
       yield takeEvery(brandAction.getBrand.REQUEST, getBrand);
     },
 
     *watchGetModel() {
       yield takeEvery(brandAction.getModel.REQUEST, getModel);
+    },
+
+    *watchEnableBrand() {
+      yield takeEvery(brandAction.enableBrand.REQUEST, enableBrand);
+    },
+
+    *watchDeleteBrand() {
+      yield takeEvery(brandAction.deleteBrand.REQUEST, deleteBrand);
     }
   }
 };
@@ -58,6 +94,26 @@ const getModelsByParentId = utilAction.bind(
   brandServices.getModelsByParentId
 );
 
+const getBrandCategoriesParent = utilAction.bind(
+  brandAction.getBrandCategoriesParent,
+  brandServices.getBrandCategoriesParent
+);
+
 const getBrand = utilAction.bind(brandAction.getBrand, brandServices.getBrand);
 
 const getModel = utilAction.bind(brandAction.getModel, brandServices.getModel);
+
+const cpanelGetBrandsByParentId = utilAction.bind(
+  brandAction.cpanelGetBrandsByParentId,
+  brandServices.cpanelGetBrandsByParentId
+);
+
+const enableBrand = utilAction.bind(
+  brandAction.enableBrand,
+  brandServices.enableBrand
+);
+
+const deleteBrand = utilAction.bind(
+  brandAction.deleteBrand,
+  brandServices.deleteBrand
+);
