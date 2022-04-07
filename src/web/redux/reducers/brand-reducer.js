@@ -1,6 +1,6 @@
 import { brandAction } from 'redux/actions';
 import { resources } from 'resources';
-import { addIndex, getPageInfo, MSG_TYPES } from 'utils';
+import { addIndex, getPageInfo, MSG_TYPES, DEFAULT_MSG } from 'utils';
 
 const initialState = {
   brands: [],
@@ -23,7 +23,9 @@ const initialState = {
   },
 
   brand: null,
-  model: null
+  model: null,
+  modifyBrand: { id: undefined, loading: false, message: { ...DEFAULT_MSG } },
+  getBrand: { brand: undefined, message: { ...DEFAULT_MSG } }
 };
 
 function brandReducer(state = initialState, action) {
@@ -178,6 +180,88 @@ function brandReducer(state = initialState, action) {
       return {
         ...state,
         model: response
+      };
+    }
+    case brandAction.getBrand.SUCCESS:
+      return {
+        ...state,
+        getBrand: {
+          ...initialState.getBrand,
+          brand: response
+        }
+      };
+    case brandAction.getBrand.FAILURE:
+      return {
+        ...state,
+        getBrand: {
+          ...state.getBrand,
+          message: { type: MSG_TYPES.ERROR, content: action.error?.message }
+        }
+      };
+
+    case brandAction.addBrand.REQUEST: {
+      return {
+        ...state,
+        modifyBrand: {
+          ...state.modifyBrand,
+          loading: true,
+          message: { ...DEFAULT_MSG }
+        }
+      };
+    }
+
+    case brandAction.addBrand.SUCCESS: {
+      return {
+        ...state,
+        modifyBrand: {
+          ...state.modifyBrand,
+          loading: false,
+          message: { type: MSG_TYPES.SUCCESS, content: response.message }
+        }
+      };
+    }
+
+    case brandAction.addBrand.FAILURE: {
+      return {
+        ...state,
+        modifyBrand: {
+          ...state.modifyBrand,
+          loading: false,
+          message: { type: MSG_TYPES.ERROR, content: action.error?.message }
+        }
+      };
+    }
+
+    case brandAction.updateBrand.REQUEST: {
+      return {
+        ...state,
+        modifyBrand: {
+          ...state.modifyBrand,
+          loading: true,
+          message: { ...DEFAULT_MSG }
+        }
+      };
+    }
+
+    case brandAction.updateBrand.SUCCESS: {
+      return {
+        ...state,
+        modifyBrand: {
+          ...state.modifyBrand,
+          loading: false,
+          message: { type: MSG_TYPES.SUCCESS, content: response.message }
+        }
+      };
+    }
+
+    case brandAction.updateBrand.FAILURE: {
+      return {
+        ...state,
+        modifyBrand: {
+          ...state.modifyBrand,
+          loading: false,
+          message: { type: MSG_TYPES.ERROR, content: action.error?.message }
+        }
       };
     }
 
