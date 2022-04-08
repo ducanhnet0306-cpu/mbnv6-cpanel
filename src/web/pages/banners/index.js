@@ -58,16 +58,16 @@ const dateFormat = 'yyyy-MM-dd';
 
 const schema = yup
   .object({
-    start_date: yup
-      .date()
-      .required(resources.banner.startDateIsRequired)
-      .nullable()
-      .typeError(resources.banner.startDateIsInvalid),
-    end_date: yup
-      .date()
-      .required(resources.banner.endDateIsRequired)
-      .nullable()
-      .typeError(resources.banner.endDateIsInvalid)
+    // start_date: yup
+    //   .date()
+    //   .required(resources.banner.startDateIsRequired)
+    //   .nullable()
+    //   .typeError(resources.banner.startDateIsInvalid),
+    // end_date: yup
+    //   .date()
+    //   .required(resources.banner.endDateIsRequired)
+    //   .nullable()
+    //   .typeError(resources.banner.endDateIsInvalid)
   })
   .required();
 
@@ -75,9 +75,9 @@ const formDefaultValues = {
   site_id: 1,
   status: statuses[0].value,
   page: '',
-  date_field: dateFields[0].value,
-  start_date: null,
-  end_date: null,
+  // date_field: dateFields[0].value,
+  // start_date: null,
+  // end_date: null,
   keyword: ''
 };
 
@@ -113,12 +113,12 @@ const Banners = () => {
     if (location.hash) {
       const data = parse(location.hash, { parseNumbers: true });
       // Parse string sang date.
-      if (data.start_date) {
-        data.start_date = new Date(data.start_date);
-      }
-      if (data.end_date) {
-        data.end_date = new Date(data.end_date);
-      }
+      // if (data.start_date) {
+      //   data.start_date = new Date(data.start_date);
+      // }
+      // if (data.end_date) {
+      //   data.end_date = new Date(data.end_date);
+      // }
       // Reset form values, page và thực hiện lấy danh banner.
       reset(data);
       setCurPage(data.offset / data.limit + 1);
@@ -173,11 +173,11 @@ const Banners = () => {
 
   // Dispatch get banners.
   const filterBanners = data => {
-    const { start_date, end_date } = data;
-    if (start_date !== null && end_date !== null) {
-      data.start_date = formatDateTime(start_date, dateFormat);
-      data.end_date = formatDateTime(end_date, dateFormat);
-    }
+    // const { start_date, end_date } = data;
+    // if (start_date !== null && end_date !== null) {
+    //   data.start_date = formatDateTime(start_date, dateFormat);
+    //   data.end_date = formatDateTime(end_date, dateFormat);
+    // }
     // status kiểu bool nên treat chỗ này.
     if (data.status === 0) {
       data.status = '';
@@ -361,7 +361,7 @@ const Banners = () => {
               )}
             />
 
-            <FormControl fullWidth>
+            {/* <FormControl fullWidth>
               <InputLabel id="date_field_label">Loại thời gian</InputLabel>
               <Controller
                 name="date_field"
@@ -428,7 +428,7 @@ const Banners = () => {
                   )}
                 />
               )}
-            />
+            /> */}
 
             <Controller
               name="keyword"
