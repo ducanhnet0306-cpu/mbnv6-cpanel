@@ -17,7 +17,7 @@ import { useRouter } from 'next/dist/client/router';
 import { useEffect, useState } from 'react';
 import { parse, stringify } from 'query-string';
 import { brandAction } from 'redux/actions';
-import DataTable from 'components/common/data-table';
+import { DataTable } from 'components/common';
 import { toast } from 'react-toastify';
 import { formatDateTime } from 'utils';
 import { Check, Clear } from '@mui/icons-material';
@@ -336,7 +336,7 @@ const Brands = () => {
   return (
     <MainContent>
       <br />
-      {input?.type !== undefined && input.type === 'brand' && (
+      {(input?.type === undefined || input.type === 'brand') && (
         <Title name="Danh sách Brand"></Title>
       )}
       {input?.type !== undefined && input.type === 'model' && (
