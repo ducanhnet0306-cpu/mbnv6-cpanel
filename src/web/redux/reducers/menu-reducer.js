@@ -35,7 +35,9 @@ function menuReducer(state = initialState, action) {
         return accumulator;
       }, {});
 
-      let menu = parents.map(x => Menu(x.name, x.url_icon, children[x.id]));
+      let menu = parents.map(x =>
+        Menu(x.name, x.url_icon, children[x.id] || [])
+      );
 
       return {
         ...state,

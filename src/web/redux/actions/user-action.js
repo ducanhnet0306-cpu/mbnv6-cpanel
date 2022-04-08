@@ -1,6 +1,7 @@
 import { action, createRequestTypes, utilAction } from '.';
 import { call, put, takeEvery } from '@redux-saga/core/effects';
-import { api, userServices } from 'services';
+import { api, menuServices, userServices } from 'services';
+import { menuAction } from './menu-action';
 
 export const userAction = {
   CLEAN_MESSAGE: 'USER_CLEAN_MESSAGE',
@@ -327,6 +328,7 @@ function* logout() {
 function* actionsAfterLogin() {
   yield call(getSelf);
   yield call(getCompactCpanels);
+  yield call(getMenu);
 }
 
 const getSelf = utilAction.bind(userAction.self, userServices.self);
@@ -335,6 +337,9 @@ const getCompactCpanels = utilAction.bind(
   userAction.compactCpanels,
   userServices.compactCpanels
 );
+
+const getMenu = utilAction.bind(menuAction.getMenu, menuServices.getMenu);
+
 const changeManage = utilAction.bind(
   userAction.changeManage,
   userServices.changeManage
