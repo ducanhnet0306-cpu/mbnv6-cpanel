@@ -20,6 +20,7 @@ export const brandAction = {
   updateBrand: {
     ...createRequestTypes('BRAND_UPDATE_BRAND')
   },
+  getBrandById: { ...createRequestTypes('BRAND_GET_BRAND_BY_ID') },
   CLEAR_ALL_MODIFY_BRAND: 'BANNER_CLEAR_ALL_MODIFY_BANNER',
   clearAllModifyBrand: () => action(brandAction.CLEAR_ALL_MODIFY_BRAND),
 
@@ -46,7 +47,8 @@ export const brandAction = {
         saga.watchEnableBrand,
         saga.watchDeleteBrand,
         saga.watchAddBrand,
-        saga.watchUpdateBrand
+        saga.watchUpdateBrand,
+        saga.watchGetBrandById
       ];
       yield utilAction.watchAll(items);
     },
@@ -96,6 +98,9 @@ export const brandAction = {
     },
     *watchUpdateBrand() {
       yield takeEvery(brandAction.updateBrand.REQUEST, updateBrand);
+    },
+    *watchGetBrandById() {
+      yield takeEvery(brandAction.getBrandById.REQUEST, getBrandById);
     }
   }
 };
@@ -138,4 +143,9 @@ const addBrand = utilAction.bind(brandAction.addBrand, brandServices.addBrand);
 const updateBrand = utilAction.bind(
   brandAction.updateBrand,
   brandServices.updateBrand
+);
+
+const getBrandById = utilAction.bind(
+  brandAction.getBrandById,
+  brandServices.getBrandById
 );

@@ -62,7 +62,7 @@ const Brand = ({ isAdd, isType }) => {
   } = useSelector(state => state.brand.modifyBrand);
 
   const { brand, message: getBrandMessage } = useSelector(
-    state => state.brand.getBrand
+    state => state.brand.getBrandById
   );
 
   const [pageTitle, setPageTitle] = useState(
@@ -94,7 +94,7 @@ const Brand = ({ isAdd, isType }) => {
       setValue('category_id', category_id);
       setValue('parent_id', parent_id);
       if (id) {
-        dispatch(brandAction.getBrand.request({ id }));
+        dispatch(brandAction.getBrandById.request({ id }));
       }
     }
   }, []);
@@ -117,12 +117,22 @@ const Brand = ({ isAdd, isType }) => {
       toast(content, { type });
 
       if (modifyBrandMessage.type === MSG_TYPES.SUCCESS) {
-        if (isAdd) {
+        if (isAdd && isType == 'brand') {
           dispatch(brandAction.clearAllModifyBrand());
           // Không set option shallow = true vì khi back lại form add sẽ k clear state.
-          router.push({ pathname: '/brand/edit', hash: stringify({ id }) });
+          router.push({
+            pathname: '/brands/edit',
+            hash: stringify({ id: id, type: 'brand' })
+          });
+        } else if (isAdd && isType == 'model') {
+          dispatch(brandAction.clearAllModifyBrand());
+          // Không set option shallow = true vì khi back lại form add sẽ k clear state.
+          router.push({
+            pathname: '/brands/edit',
+            hash: stringify({ id: id, type: 'model' })
+          });
         } else if (brand) {
-          dispatch(brandAction.getBrand.request({ id: brand.id }));
+          dispatch(brandAction.getBrandById.request({ id: brand.id }));
         }
       }
     }
@@ -134,6 +144,10 @@ const Brand = ({ isAdd, isType }) => {
     } else {
       dispatch(brandAction.updateBrand.request(data));
     }
+  };
+
+  const onBackToList = () => {
+    router.push({ pathname: '/brands' });
   };
 
   return (
@@ -287,6 +301,10 @@ const Brand = ({ isAdd, isType }) => {
           <Stack spacing={defaultSpacing} direction="row" sx={{ marginTop: 3 }}>
             <Button type="submit" variant="outlined">
               {isAdd ? 'Thêm mới' : 'Chỉnh sửa'}
+            </Button>
+
+            <Button variant="outlined" onClick={onBackToList}>
+              Quay lại danh sách
             </Button>
           </Stack>
         </form>

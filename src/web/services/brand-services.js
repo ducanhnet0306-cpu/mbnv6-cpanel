@@ -22,7 +22,7 @@ export const brandServices = {
   getModel: GetModel,
   addBrand: p => usePrivateApi().post(`brands`, p),
   updateBrand: p => usePrivateApi().put(`brands/${p.id}`, p),
-  getBrand: p => usePrivateApi().get(`brands/${p.id}`)
+  getBrandById: p => usePrivateApi().get(`brands/${p.id}`)
 };
 
 async function GetModel(p) {
