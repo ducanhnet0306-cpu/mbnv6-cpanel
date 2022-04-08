@@ -437,7 +437,7 @@ const Seo = () => {
       <Fragment>
         <Typography variant="subtitle2">{original.page_name}</Typography>
         <Typography variant="subtitle2">
-          Khu vực: {cities.find(x => x.id == original.city_id)?.name}
+          Khu vực: {citiesConfigs[`${original.city_id}`].name}
         </Typography>
       </Fragment>
     );
