@@ -182,19 +182,25 @@ function brandReducer(state = initialState, action) {
         model: response
       };
     }
-    case brandAction.getBrand.SUCCESS:
+
+    case brandAction.getBrandById.REQUEST:
       return {
         ...state,
-        getBrand: {
-          ...initialState.getBrand,
+        getBrandById: { brand: undefined, message: { ...DEFAULT_MSG } }
+      };
+    case brandAction.getBrandById.SUCCESS:
+      return {
+        ...state,
+        getBrandById: {
+          ...initialState.getBrandById,
           brand: response
         }
       };
-    case brandAction.getBrand.FAILURE:
+    case brandAction.getBrandById.FAILURE:
       return {
         ...state,
-        getBrand: {
-          ...state.getBrand,
+        getBrandById: {
+          ...state.getBrandById,
           message: { type: MSG_TYPES.ERROR, content: action.error?.message }
         }
       };
@@ -214,7 +220,7 @@ function brandReducer(state = initialState, action) {
       return {
         ...state,
         modifyBrand: {
-          ...state.modifyBrand,
+          id: response.id,
           loading: false,
           message: { type: MSG_TYPES.SUCCESS, content: response.message }
         }

@@ -52,7 +52,8 @@ export const brandAction = {
         saga.watchUpdateBrand,
         saga.watchGetBrandById,
         saga.watchAddBrand,
-        saga.watchUpdateBrand
+        saga.watchUpdateBrand,
+        saga.watchGetBrandById
       ];
       yield utilAction.watchAll(items);
     },
