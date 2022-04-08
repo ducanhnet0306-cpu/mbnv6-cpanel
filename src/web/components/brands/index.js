@@ -147,7 +147,7 @@ const Brand = ({ isAdd, isType }) => {
   };
 
   const onBackToList = () => {
-    router.push({ pathname: '/brands' });
+    router.back();
   };
 
   return (
@@ -304,7 +304,7 @@ const Brand = ({ isAdd, isType }) => {
             </Button>
 
             <Button variant="outlined" onClick={onBackToList}>
-              Quay lại danh sách
+              Quay lại
             </Button>
           </Stack>
         </form>
