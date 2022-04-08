@@ -154,7 +154,7 @@ const Brands = () => {
                 pathname: '/brands',
                 hash: stringify({
                   ...newInput,
-                  brandChild: JSON.stringify([...newInput.brandChild])
+                  brandChild: JSON.stringify(newInput.brandChild)
                 })
               },
               null,
@@ -481,7 +481,6 @@ const Brands = () => {
         onChange={onPageChange}
         page={page}
         pageCount={pageCount}
-        hiddenColumns={['id']}
       />
     </MainContent>
   );
