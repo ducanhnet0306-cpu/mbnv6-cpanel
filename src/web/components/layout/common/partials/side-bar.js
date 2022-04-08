@@ -65,7 +65,7 @@ export const SideBar = () => {
       <Divider />
 
       <LayoutSideBarContent>
-        {data.map((x, index) => (
+        {data().map((x, index) => (
           <CustomAccordion
             expanded={expanded === x.menu}
             group={x.menu}

@@ -63,7 +63,7 @@ export const CustomAccordion = props => {
         <AccordionDetails>
           <List disablePadding sx={{ width: '100%' }}>
             {items.map((x, index) => (
-              <Link key={index} href={x.link} passHref>
+              <Link key={index} href={x.url || ''} passHref>
                 <ListItemButton className={styles['styled-icon']}>
                   <Tooltip title={x.name} placement="right-start">
                     <LayoutTextEllipsis>{x.name}</LayoutTextEllipsis>

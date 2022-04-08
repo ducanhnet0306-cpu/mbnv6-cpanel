@@ -14,7 +14,7 @@ export const DropDown = ({ children, items, onClick }) => {
       <div className={styles['dropdown__sub-menu']}>
         <List disablePadding>
           {items.map((x, index) => (
-            <Link key={'dropdown-' + index} href={x.link} passHref>
+            <Link key={'dropdown-' + index} href={x.url || ''} passHref>
               <ListItemButton
                 className={commonStyles['styled-icon']}
                 sx={{ maxWidth: '100%' }}
