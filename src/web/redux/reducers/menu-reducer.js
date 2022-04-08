@@ -1,6 +1,6 @@
 import { menuAction } from '../actions';
 
-var Menu = function (menu, icon, subMenu) {
+var Menu = function (menu, icon, subMenu = []) {
   return {
     menu: menu,
     icon: icon,
