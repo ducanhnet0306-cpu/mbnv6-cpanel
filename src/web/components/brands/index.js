@@ -40,7 +40,7 @@ const formDefaultValues = {
   updated_by: 0
 };
 
-const Brand = ({ isAdd, isType }) => {
+const Brand = ({ isAdd, type }) => {
   const router = useRouter();
   const dispatch = useDispatch();
   const [getBrandError, setGetBrandError] = useState(false);
@@ -78,11 +78,9 @@ const Brand = ({ isAdd, isType }) => {
     return () => dispatch(brandAction.clearAllModifyBrand());
   }, []);
 
-  const [result, setResult] = useState([]);
   useEffect(() => {
     if (brand) {
       reset({ ...brand });
-      setResult(brand);
     }
   }, [brand]);
 
@@ -117,20 +115,8 @@ const Brand = ({ isAdd, isType }) => {
       toast(content, { type });
 
       if (modifyBrandMessage.type === MSG_TYPES.SUCCESS) {
-        if (isAdd && isType == 'brand') {
-          dispatch(brandAction.clearAllModifyBrand());
-          // Không set option shallow = true vì khi back lại form add sẽ k clear state.
-          router.push({
-            pathname: '/brands/edit',
-            hash: stringify({ id: id, type: 'brand' })
-          });
-        } else if (isAdd && isType == 'model') {
-          dispatch(brandAction.clearAllModifyBrand());
-          // Không set option shallow = true vì khi back lại form add sẽ k clear state.
-          router.push({
-            pathname: '/brands/edit',
-            hash: stringify({ id: id, type: 'model' })
-          });
+        if (isAdd) {
+          router.back();
         } else if (brand) {
           dispatch(brandAction.getBrandById.request({ id: brand.id }));
         }
@@ -158,9 +144,9 @@ const Brand = ({ isAdd, isType }) => {
         </title>
       </Head>
       <MainContent>
-        {isType == 'brand' && <Title name={pageTitle} />}
+        {type == 'brand' && <Title name={pageTitle} />}
 
-        {isType == 'model' && <Title name={modelTitle} />}
+        {type == 'model' && <Title name={modelTitle} />}
 
         <form onSubmit={handleSubmit(onSubmit)}>
           <Stack spacing={defaultSpacing}>

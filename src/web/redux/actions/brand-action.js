@@ -21,7 +21,7 @@ export const brandAction = {
     ...createRequestTypes('BRAND_UPDATE_BRAND')
   },
   getBrandById: { ...createRequestTypes('BRAND_GET_BRAND_BY_ID') },
-  CLEAR_ALL_MODIFY_BRAND: 'BANNER_CLEAR_ALL_MODIFY_BANNER',
+  CLEAR_ALL_MODIFY_BRAND: 'BRAND_CLEAR_ALL_MODIFY_BRAND',
   clearAllModifyBrand: () => action(brandAction.CLEAR_ALL_MODIFY_BRAND),
 
   cpanelGetBrandsByParentId: {

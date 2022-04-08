@@ -192,7 +192,7 @@ function brandReducer(state = initialState, action) {
       return {
         ...state,
         getBrandById: {
-          ...initialState.getBrandById,
+          ...state.getBrandById,
           brand: response
         }
       };

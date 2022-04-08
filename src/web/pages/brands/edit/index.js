@@ -11,6 +11,6 @@ const addBrand = () => {
       setType(type);
     }
   }, []);
-  return <Brand isAdd={false} isType={type} />;
+  return <Brand isAdd={false} type={type} />;
 };
 export default addBrand;
