@@ -275,5 +275,15 @@ export const resources = {
     nameIsRequired: 'Thiếu thông tin tên bộ lọc',
     labelIsRequired: 'Thiếu thông tin nhãn bộ lọc',
     suffixIsRequired: 'Thiếu thông tin hậu tố bộ lọc'
+  },
+
+  brand: {
+    addPageTitle: 'Thêm mới Brand',
+    updatePageTitle: 'Chỉnh sửa Brand'
+  },
+
+  model: {
+    addModelTitle: 'Thêm mới Model',
+    updateModelTitle: 'Chỉnh sửa Model'
   }
 };

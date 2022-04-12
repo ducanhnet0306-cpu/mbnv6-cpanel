@@ -14,6 +14,15 @@ export const brandAction = {
   },
   getBrand: { ...createRequestTypes('BRAND_GET_BRAND') },
   getModel: { ...createRequestTypes('BRAND_GET_MODEL') },
+  addBrand: {
+    ...createRequestTypes('BRAND_ADD_BRAND')
+  },
+  updateBrand: {
+    ...createRequestTypes('BRAND_UPDATE_BRAND')
+  },
+  getBrandById: { ...createRequestTypes('BRAND_GET_BRAND_BY_ID') },
+  CLEAR_ALL_MODIFY_BRAND: 'BRAND_CLEAR_ALL_MODIFY_BRAND',
+  clearAllModifyBrand: () => action(brandAction.CLEAR_ALL_MODIFY_BRAND),
 
   cpanelGetBrandsByParentId: {
     ...createRequestTypes('BRAND_CPANEL_BRAND_GET_BRANDS_BY_PARENT_ID')
@@ -24,6 +33,8 @@ export const brandAction = {
 
   CLEAR_MESSAGE: 'BRAND_CLEAR_MESSAGE',
   clearMessage: () => action(brandAction.CLEAR_MESSAGE),
+  CLEAR_ALL_MODIFY_BRAND: 'BANNER_CLEAR_ALL_MODIFY_BANNER',
+  clearAllModifyBrand: () => action(brandAction.CLEAR_ALL_MODIFY_BRAND),
 
   saga: {
     *watchAll() {
@@ -36,7 +47,13 @@ export const brandAction = {
         saga.watchGetBrand,
         saga.watchGetModel,
         saga.watchEnableBrand,
-        saga.watchDeleteBrand
+        saga.watchDeleteBrand,
+        saga.watchAddBrand,
+        saga.watchUpdateBrand,
+        saga.watchGetBrandById,
+        saga.watchAddBrand,
+        saga.watchUpdateBrand,
+        saga.watchGetBrandById
       ];
       yield utilAction.watchAll(items);
     },
@@ -80,6 +97,15 @@ export const brandAction = {
 
     *watchDeleteBrand() {
       yield takeEvery(brandAction.deleteBrand.REQUEST, deleteBrand);
+    },
+    *watchAddBrand() {
+      yield takeEvery(brandAction.addBrand.REQUEST, addBrand);
+    },
+    *watchUpdateBrand() {
+      yield takeEvery(brandAction.updateBrand.REQUEST, updateBrand);
+    },
+    *watchGetBrandById() {
+      yield takeEvery(brandAction.getBrandById.REQUEST, getBrandById);
     }
   }
 };
@@ -116,4 +142,15 @@ const enableBrand = utilAction.bind(
 const deleteBrand = utilAction.bind(
   brandAction.deleteBrand,
   brandServices.deleteBrand
+);
+const addBrand = utilAction.bind(brandAction.addBrand, brandServices.addBrand);
+
+const updateBrand = utilAction.bind(
+  brandAction.updateBrand,
+  brandServices.updateBrand
+);
+
+const getBrandById = utilAction.bind(
+  brandAction.getBrandById,
+  brandServices.getBrandById
 );

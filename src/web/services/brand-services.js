@@ -19,7 +19,10 @@ export const brandServices = {
   deleteBrand: p => usePrivateApi().delete(`brands/${p.id}`),
   getBrandCategoriesParent: p => usePublicApi().get(`brands/categories`),
   getBrand: p => usePrivateApi().get(`brands/${p.id}`),
-  getModel: GetModel
+  getModel: GetModel,
+  addBrand: p => usePrivateApi().post(`brands`, p),
+  updateBrand: p => usePrivateApi().put(`brands/${p.id}`, p),
+  getBrandById: p => usePrivateApi().get(`brands/${p.id}`)
 };
 
 async function GetModel(p) {
