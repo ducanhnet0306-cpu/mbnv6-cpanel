@@ -26,6 +26,8 @@ export const initialState = {
 
   getCategoriesByParentId: {
     ...apiState,
+    parent_id: 0,
+    status: 1,
     results: {},
     onDelete: false
   },
@@ -188,6 +190,7 @@ function categoryReducer(state = initialState, action) {
 
     // GET (categories).
     case categoryAction.getCategoriesByParentId.REQUEST: {
+      console.log('action', action.id);
       return {
         ...state,
         addCategory: {
@@ -200,7 +203,9 @@ function categoryReducer(state = initialState, action) {
         getCategoriesByParentId: {
           ...state.getCategoriesByParentId,
           ...apiState,
-          loading: true
+          loading: true,
+          parent_id: action.id,
+          status: action.status
         }
       };
     }
@@ -230,6 +235,7 @@ function categoryReducer(state = initialState, action) {
       return {
         ...state,
         getCategoriesByParentId: {
+          ...state.getCategoriesByParentId,
           ...apiState,
           message: { type: MSG_TYPES.ERROR, content: error.message },
           results: {}

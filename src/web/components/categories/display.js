@@ -16,22 +16,26 @@ import { toast } from 'react-toastify';
 import { DataTable } from 'components/common';
 import { MSG_TYPES } from 'utils';
 
-function BuildReverseList(array, atrribute, current) {
-  if (current[atrribute] == 0) {
+function BuildReverseList(array, attribute, current) {
+  if (current[attribute] == 0) {
     // Stop.
     return [current];
   }
-  const previous = array[current[atrribute]];
+
+  const previous = array[current[attribute]];
+
   if (previous) {
-    const nodes = BuildReverseList(array, atrribute, previous);
+    const nodes = BuildReverseList(array, attribute, previous);
+
     return [...nodes, current];
   }
+
   return [current];
 }
 
 const defaultLimit = 20;
 
-const status = [
+const display = [
   {
     value: '0',
     label: 'Tất cả'
@@ -52,6 +56,10 @@ const actions = cell => {
   const router = useRouter();
 
   const { id, code, code_url, name, enabled } = cell.row.original;
+
+  const {
+    getCategoriesByParentId: { status }
+  } = useSelector(state => state.category);
 
   const handleDelete = () => {
     dispatch(categoryAction.deleteCategory.request({ id }));
@@ -118,7 +126,7 @@ const actions = cell => {
             router.push(
               {
                 pathname: '/categories/by-parent',
-                hash: stringify({ id, status: 0, code, name })
+                hash: stringify({ id, status: status, code, name })
               },
               null,
               { shallow: true }
@@ -126,7 +134,7 @@ const actions = cell => {
             dispatch(
               categoryAction.getCategoriesByParentId.request({
                 id,
-                status: 0,
+                status: status,
                 offset: 0
               })
             );
@@ -197,44 +205,44 @@ const DisplayCategories = () => {
   const dispatch = useDispatch();
 
   const {
-    getCategoriesByParentId: { offset, results, loading, message, onDelete },
+    getCategoriesByParentId: { parent_id, results, loading, message, onDelete },
     getCategoryConfig: { getCategoryConfig },
     onToggle
   } = useSelector(state => state.category);
 
-  const { id, name, code } = parse(location.hash, { parseNumbers: true });
+  const { id, code } = parse(location.hash, { parseNumbers: true });
 
   const [input, setInput] = useState({
-    id: id || 0,
-    code: code || '',
     name: '',
-    status: 0,
+    status: 1,
     offset: 0,
     onToggle: onToggle
   });
 
   const currentCategory = useMemo(() => {
-    if (getCategoryConfig && input.id !== 0) {
-      if (getCategoryConfig[input.id] !== undefined) {
+    if (getCategoryConfig && parent_id !== 0) {
+      if (getCategoryConfig[parent_id] !== undefined) {
         return BuildReverseList(
           getCategoryConfig,
           'parent',
-          getCategoryConfig[input.id]
+          getCategoryConfig[parent_id]
         );
       }
     }
 
     return null;
-  }, [getCategoryConfig]);
+  }, [getCategoryConfig, parent_id]);
 
   // Effects.
   useEffect(() => {
-    if (input.id === 0)
+    if (parent_id === 0) {
       getCategoriesByParentId({
-        id: input.id,
+        id: parent_id,
         status: input.status,
         offset: input.offset
       });
+    }
+
     dispatch(categoryAction.getCategoryConfig.request());
   }, []);
 
@@ -246,7 +254,7 @@ const DisplayCategories = () => {
   useEffect(() => {
     if (onDelete)
       getCategoriesByParentId({
-        id: input.id,
+        id: parent_id,
         status: input.status,
         offset: input.offset
       });
@@ -255,7 +263,7 @@ const DisplayCategories = () => {
   useEffect(() => {
     if (onToggle !== input.onToggle)
       getCategoriesByParentId({
-        id: input.id,
+        id: parent_id,
         status: input.status,
         offset: input.offset
       });
@@ -263,7 +271,7 @@ const DisplayCategories = () => {
 
   // Functions.
   const getCategoriesByParentId = ({ id, status, offset }) => {
-    setInput({ ...input, offset: offset, onToggle: onToggle });
+    setInput({ ...input, status: status, offset: offset, onToggle: onToggle });
 
     let path = '/categories';
     let hash = { status, offset };
@@ -295,7 +303,7 @@ const DisplayCategories = () => {
     let offset = (value - 1) * defaultLimit;
 
     getCategoriesByParentId({
-      id: input.id,
+      id: parent_id,
       status: input.status,
       offset: offset
     });
@@ -307,12 +315,35 @@ const DisplayCategories = () => {
       <br />
 
       <Breadcrumbs separator="›" aria-label="breadcrumb">
-        <Chip label="Chuyên mục" onClick={() => router.push('/categories')} />
+        <Chip
+          label="Chuyên mục"
+          onClick={() => {
+            router.push('/categories');
+            dispatch(
+              categoryAction.getCategoriesByParentId.request({
+                id: 0,
+                status: input.status,
+                offset: 0
+              })
+            );
+          }}
+        />
+
         {currentCategory &&
           currentCategory.map(x => (
             <Chip
+              key={x.id}
               label={x.name}
-              onClick={() => router.push(`/categories/by-parent#${x.id}`)}
+              onClick={() => {
+                router.push(`/categories/by-parent#${x.id}`);
+                dispatch(
+                  categoryAction.getCategoriesByParentId.request({
+                    id: x.id,
+                    status: input.status,
+                    offset: 0
+                  })
+                );
+              }}
             />
           ))}
       </Breadcrumbs>
@@ -330,10 +361,10 @@ const DisplayCategories = () => {
           variant="outlined"
           label="Trạng thái"
           color="primary"
-          defaultValue={0}
+          value={input.status}
           onChange={handleChange('status')}
         >
-          {status.map(x => (
+          {display.map(x => (
             <MenuItem key={x.value} value={x.value}>
               {x.label}
             </MenuItem>
@@ -345,7 +376,7 @@ const DisplayCategories = () => {
           variant="contained"
           onClick={() =>
             getCategoriesByParentId({
-              id: input.id,
+              id: parent_id,
               status: input.status,
               offset: 0
             })
@@ -360,9 +391,7 @@ const DisplayCategories = () => {
           variant="contained"
           onClick={e => {
             let hash =
-              input.id === 0
-                ? {}
-                : { parent_id: input.id, parent_code: input.code };
+              parent_id === 0 ? {} : { parent_id: id, parent_code: code };
 
             e.preventDefault();
             router.push(
