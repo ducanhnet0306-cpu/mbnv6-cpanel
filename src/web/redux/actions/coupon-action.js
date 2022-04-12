@@ -1,6 +1,7 @@
 import { createRequestTypes, utilAction } from '.';
 import { takeEvery } from 'redux-saga/effects';
 import { couponServices } from 'services';
+import { action } from './util-action';
 
 export const couponAction = {
   resetState: { type: 'COUPON_INIT' },
@@ -8,6 +9,12 @@ export const couponAction = {
   getRewards: { ...createRequestTypes('COUPON_GET_REWARDS') },
   getRewardTypes: { ...createRequestTypes('COUPON_GET_REWARDTYPES') },
   activeCoupon: { ...createRequestTypes('COUPON_ACTIVE') },
+  getRewardRules: { ...createRequestTypes('COUPON_GET_REWARD_RULES') },
+  addCoupon: { ...createRequestTypes('COUPON_ADD') },
+  updateCoupon: { ...createRequestTypes('COUPON_UPDATE') },
+  getCoupon: { ...createRequestTypes('COUPON_GET_COUPON') },
+  CLEAR_ALL_MODIFY_COUPON: 'COUPON_CLEAR_ALL_MODIFY_COUPON',
+  clearAllModifyCoupon: () => action(couponAction.CLEAR_ALL_MODIFY_COUPON),
 
   // Saga watchers.
   saga: {
@@ -17,7 +24,11 @@ export const couponAction = {
         saga.watchGetCoupons,
         saga.watchGetRewards,
         saga.watchGetRewardTypes,
-        saga.watchActiveCoupon
+        saga.watchActiveCoupon,
+        saga.watchGetRewardRules,
+        saga.watchAddCoupon,
+        saga.watchUpdateCoupon,
+        saga.watchGetCoupon
       ];
 
       yield utilAction.watchAll(items);
@@ -37,6 +48,22 @@ export const couponAction = {
 
     *watchActiveCoupon() {
       yield takeEvery(couponAction.activeCoupon.REQUEST, activeCoupon);
+    },
+
+    *watchGetRewardRules() {
+      yield takeEvery(couponAction.getRewardRules.REQUEST, getRewardRules);
+    },
+
+    *watchAddCoupon() {
+      yield takeEvery(couponAction.addCoupon.REQUEST, addCoupon);
+    },
+
+    *watchUpdateCoupon() {
+      yield takeEvery(couponAction.updateCoupon.REQUEST, updateCoupon);
+    },
+
+    *watchGetCoupon() {
+      yield takeEvery(couponAction.getCoupon.REQUEST, getCoupon);
     }
   }
 };
@@ -59,4 +86,24 @@ const getRewardTypes = utilAction.bind(
 const activeCoupon = utilAction.bind(
   couponAction.activeCoupon,
   couponServices.activeCoupon
+);
+
+const getRewardRules = utilAction.bind(
+  couponAction.getRewardRules,
+  couponServices.getRewardRules
+);
+
+const addCoupon = utilAction.bind(
+  couponAction.addCoupon,
+  couponServices.addCoupon
+);
+
+const updateCoupon = utilAction.bind(
+  couponAction.updateCoupon,
+  couponServices.updateCoupon
+);
+
+const getCoupon = utilAction.bind(
+  couponAction.getCoupon,
+  couponServices.getCoupon
 );

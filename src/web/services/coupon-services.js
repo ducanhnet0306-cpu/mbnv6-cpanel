@@ -9,6 +9,10 @@ export const couponServices = {
   getCoupons: p => useWalletPrivateApi().get(`coupons?${stringify(p)}`),
   getRewards: p => useWalletPrivateApi().get(`rewards/all`),
   getRewardTypes: p => useWalletPrivateApi().get(`reward-types/all`),
+  getRewardRules: () => useWalletPrivateApi().get('reward-rules/all'),
 
-  activeCoupon: p => useWalletPrivateApi().put(`coupons/${p.id}/active`, p)
+  activeCoupon: p => useWalletPrivateApi().put(`coupons/${p.id}/active`, p),
+  getCoupon: p => useWalletPrivateApi().get('coupons/my-coupons/' + p.id),
+  addCoupon: p => useWalletPrivateApi().post('coupons', p),
+  updateCoupon: p => useWalletPrivateApi().put('coupons/' + p.id, p)
 };

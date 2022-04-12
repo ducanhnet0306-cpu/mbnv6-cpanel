@@ -1,0 +1,568 @@
+import {
+  Button,
+  Checkbox,
+  FormControl,
+  FormControlLabel,
+  FormGroup,
+  FormHelperText,
+  InputLabel,
+  MenuItem,
+  Select,
+  Stack,
+  TextField
+} from '@mui/material';
+import { MainContent } from 'components/layout/common';
+import Head from 'next/head';
+import { useRouter } from 'next/router';
+import { useEffect, useState } from 'react';
+import { Controller, useForm } from 'react-hook-form';
+import { useDispatch, useSelector } from 'react-redux';
+import { toast } from 'react-toastify';
+import { couponAction } from 'redux/actions';
+import { resources } from 'resources';
+import { yupResolver } from '@hookform/resolvers/yup';
+import * as yup from 'yup';
+import { LoadingButton } from '@mui/lab';
+import { parse } from 'query-string';
+import {
+  Confirmation,
+  NumberInput,
+  PhoneInput,
+  Title
+} from 'components/common';
+import { MSG_TYPES, phonePattern } from 'utils';
+import { couponServices, userServices } from 'services';
+
+const defaultSize = 'small';
+const defaultSpacing = 3;
+const defaultSx = { width: 300 };
+
+const site_id = +(process.env.SITE_ID || 1);
+
+const formDefaultValues = {
+  site_id,
+  user_id: 0,
+  reward_id: '',
+  reward_type_id: '',
+  reward_rule_id: '',
+  phone: '',
+  code: '',
+  refer_code: '',
+  amount: 0,
+  is_actived: false,
+  description: '',
+  is_percent: false,
+  is_multi: false,
+  create_quantity: 0,
+  expire_quantity: 0
+};
+
+// Tham khảo mô tả validation: https://jira-dev.muaban.net/browse/MBN-5734.
+const schema = yup
+  .object({
+    reward_id: yup.number().typeError(resources.coupon.rewardIdIsRequired),
+    reward_type_id: yup
+      .number()
+      .typeError(resources.coupon.rewardTypeIdIsRequired),
+    phone: yup.string().when('is_multi', {
+      is: false,
+      then: s =>
+        s
+          .required(resources.common.phoneIsRequired)
+          .matches(phonePattern, resources.common.phoneIsInvalidLength)
+    }),
+    create_quantity: yup.number().when('is_add', {
+      is: true,
+      then: s => s.moreThan(0, resources.coupon.createQuantityIsInvalid)
+    }),
+    expire_quantity: yup
+      .number()
+      .moreThan(0, resources.coupon.expiredQuantityIsInvalid),
+    code: yup.string().when('is_multi', {
+      is: true,
+      then: s => s.required(resources.coupon.codeIsRequired)
+    }),
+    amount: yup.number().when('is_percent', {
+      is: true,
+      then: s =>
+        s
+          .moreThan(0, resources.coupon.amountIsInvalidPercentage)
+          .max(100, resources.coupon.amountIsInvalidPercentage),
+      otherwise: s => s.min(1000, resources.coupon.amountIsInvalid)
+    })
+  })
+  .required();
+
+const Coupon = ({ isAdd }) => {
+  const router = useRouter();
+  const dispatch = useDispatch();
+
+  const { loading, message: modifyCouponMessage } = useSelector(
+    state => state.coupon.modifyCoupon
+  );
+  const { coupon, message: getCouponMessage } = useSelector(
+    state => state.coupon.getCoupon
+  );
+
+  const [pageTitle] = useState(
+    isAdd ? resources.coupon.addPageTitle : resources.coupon.updatePageTitle
+  );
+  const [getCouponError, setGetCouponError] = useState(false);
+  const [openConfirm, setOpenConfirm] = useState(false);
+  const [showMulti, setShowMulti] = useState(false);
+  const [user, setUser] = useState(null);
+  const [getUserLoading, setGetUserLoading] = useState(false);
+  const [rewards, setRewards] = useState([]);
+  const [rewardRules, setRewardRules] = useState([]);
+  const [rewardTypes, setRewardTypes] = useState([]);
+  const [unmounted, setUnmounted] = useState(false);
+
+  const {
+    control,
+    handleSubmit,
+    reset,
+    setValue,
+    getValues,
+    setError,
+    clearErrors,
+    watch,
+    formState: { errors, isDirty }
+  } = useForm({
+    defaultValues: { ...formDefaultValues, is_add: isAdd },
+    resolver: yupResolver(schema),
+    mode: 'onBlur'
+  });
+
+  // Clear all when unmount.
+  useEffect(() => {
+    return () => {
+      setUnmounted(true);
+      dispatch(couponAction.clearAllModifyCoupon());
+    };
+  }, []);
+
+  // Thông tin chương trình thưởng, loại mã thưởng, quy định.
+  useEffect(() => {
+    getRewards();
+    getRewardTypes();
+    getRewardRules();
+  }, []);
+
+  // Lấy id từ route.
+  useEffect(() => {
+    if (location.hash) {
+      const { id } = parse(location.hash, { parseNumbers: true });
+      if (id) {
+        dispatch(couponAction.getCoupon.request({ id }));
+      }
+    }
+  }, []);
+
+  // Reset form nếu lấy được data.
+  useEffect(() => {
+    if (coupon) {
+      const expire_quantity =
+        new Date(coupon.expired_at).getDate() - new Date().getDate();
+      reset({
+        ...formDefaultValues,
+        ...coupon,
+        expire_quantity,
+        is_add: false
+      });
+      // Nếu có thông tin phone, gọi api lấy thông tin.
+      if (coupon.phone) {
+        getUserByPhone(coupon.phone);
+      }
+    }
+  }, [coupon]);
+
+  // Thông báo lấy data.
+  useEffect(() => {
+    if (getCouponMessage.content) {
+      const { type, content } = getCouponMessage;
+      if (type === MSG_TYPES.ERROR) {
+        setGetCouponError(true);
+        toast(content, { type });
+      } else {
+        setGetCouponError(false);
+      }
+    }
+  }, [getCouponMessage]);
+
+  // Thông báo Add/Update.
+  useEffect(() => {
+    if (modifyCouponMessage.content) {
+      const { type, content } = modifyCouponMessage;
+      toast(content, { type });
+
+      if (modifyCouponMessage.type === MSG_TYPES.SUCCESS) {
+        if (isAdd) {
+          setOpenConfirm(true);
+        } else if (coupon) {
+          dispatch(couponAction.getCoupon.request({ id: coupon.id }));
+        }
+      }
+    }
+  }, [modifyCouponMessage]);
+
+  useEffect(() => {
+    // Nếu checkbox is_multi checked, Số lượng sẽ bị disabled và giá trị là 1.
+    if (watch('is_multi')) {
+      setValue('create_quantity', 1);
+    }
+  }, [watch('is_multi')]);
+
+  useEffect(() => {
+    const rewardRuleId = watch('reward_rule_id');
+    if (rewardRuleId) {
+      const rewardRule = rewardRules.find(r => r.id === rewardRuleId);
+      if (rewardRule) {
+        // showMulti là cờ hiển thị Checkbox is_multi.
+        setShowMulti(rewardRule.reward_multi_coupon);
+        setValue('is_percent', rewardRule.reward_percent);
+      }
+    }
+  }, [watch('reward_rule_id')]);
+
+  const getRewardRules = async () => {
+    const { response, success } = await couponServices.getRewardRules();
+    if (unmounted === false) {
+      if (success) {
+        setRewardRules(response);
+      } else {
+        toast.error(response.message || 'Không lấy được thông tin Quy định');
+      }
+    }
+  };
+
+  const getRewardTypes = async () => {
+    const { response, success } = await couponServices.getRewardTypes();
+    if (unmounted === false) {
+      if (success) {
+        setRewardTypes(response);
+      } else {
+        toast.error(
+          response.message || 'Không lấy được thông tin Loại mã thưởng'
+        );
+      }
+    }
+  };
+
+  const getRewards = async () => {
+    const { response, success } = await couponServices.getRewards();
+    if (unmounted === false) {
+      if (success) {
+        setRewards(response);
+      } else {
+        toast.error(
+          response.message || 'Không lấy được thông tin Chương trình thưởng'
+        );
+      }
+    }
+  };
+
+  const onSubmit = data => {
+    if (isAdd) {
+      dispatch(couponAction.addCoupon.request(data));
+    } else {
+      dispatch(couponAction.updateCoupon.request(data));
+    }
+  };
+
+  const onConfirmAdd = () => {
+    reset({ ...formDefaultValues, is_add: isAdd });
+    setUser(null);
+    setOpenConfirm(false);
+  };
+
+  const onBackToList = () => {
+    router.back();
+  };
+
+  const disabledSubmit = () => {
+    if (isAdd) {
+      return !isDirty;
+    } else {
+      return getCouponError || (!getCouponError && !isDirty);
+    }
+  };
+
+  const getUserByPhone = async phone => {
+    if ((!user || user.phone !== phone) && phonePattern.test(phone)) {
+      setGetUserLoading(true);
+
+      const { success, response } = await userServices.getByPhone({ phone });
+      if (success) {
+        setUser(response);
+        setValue('user_id', response.id);
+        clearErrors('phone');
+      } else {
+        setError('phone', { type: 'custom', message: response.message });
+      }
+
+      setGetUserLoading(false);
+    }
+  };
+
+  const onPhoneBlur = () => {
+    const phone = getValues('phone');
+    getUserByPhone(phone);
+  };
+
+  const isValuePercentage = watch('is_percent');
+  // isMulti là value của check_box is_multi.
+  const isMulti = watch('is_multi');
+
+  return (
+    <>
+      <Head>
+        <title>{`${resources.coupon.pageTitle} | ${pageTitle}`}</title>
+      </Head>
+
+      <MainContent>
+        <Title name={pageTitle} />
+
+        <form onSubmit={handleSubmit(onSubmit)}>
+          <Stack spacing={defaultSpacing}>
+            <FormControl fullWidth size={defaultSize} sx={defaultSx}>
+              <InputLabel id="reward_id_label">Chương trình thưởng</InputLabel>
+              <Controller
+                name="reward_id"
+                control={control}
+                render={({ field }) => (
+                  <>
+                    <Select
+                      {...field}
+                      labelId="reward_id_label"
+                      label="Chương trình thưởng"
+                      error={!!errors.reward_id}
+                    >
+                      {rewards.map(item => (
+                        <MenuItem key={item.id} value={item.id}>
+                          {item.name}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                    {errors.reward_id && (
+                      <FormHelperText error={!!errors.reward_id}>
+                        {errors.reward_id?.message}
+                      </FormHelperText>
+                    )}
+                  </>
+                )}
+              />
+            </FormControl>
+
+            <FormControl fullWidth size={defaultSize} sx={defaultSx}>
+              <InputLabel id="reward_type_id_label">Loại mã thưởng</InputLabel>
+              <Controller
+                name="reward_type_id"
+                control={control}
+                render={({ field }) => (
+                  <>
+                    <Select
+                      {...field}
+                      labelId="reward_type_id_label"
+                      label="Loại mã thưởng"
+                      error={!!errors.reward_type_id}
+                    >
+                      {rewardTypes.map(item => (
+                        <MenuItem key={item.id} value={item.id}>
+                          {item.name}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                    {errors.reward_type_id && (
+                      <FormHelperText error={!!errors.reward_type_id}>
+                        {errors.reward_type_id?.message}
+                      </FormHelperText>
+                    )}
+                  </>
+                )}
+              />
+            </FormControl>
+
+            <FormControl fullWidth size={defaultSize} sx={defaultSx}>
+              <InputLabel id="reward_rule_id_label">Quy định</InputLabel>
+              <Controller
+                name="reward_rule_id"
+                control={control}
+                render={({ field }) => (
+                  <Select
+                    {...field}
+                    labelId="reward_rule_id_label"
+                    label="Quy định"
+                  >
+                    {rewardRules.map(item => (
+                      <MenuItem key={item.id} value={item.id}>
+                        {item.name}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                )}
+              />
+            </FormControl>
+
+            {/* Chỉ hiển thị Số lượng khi Thêm mới. Disable nếu checkbox is_multi checked. */}
+            {isAdd && (
+              <Controller
+                name="create_quantity"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    type="number"
+                    sx={defaultSx}
+                    label="Số lượng"
+                    size={defaultSize}
+                    disabled={isMulti}
+                    error={!!errors.create_quantity}
+                    helperText={errors.create_quantity?.message}
+                  />
+                )}
+              />
+            )}
+
+            <Controller
+              name="amount"
+              control={control}
+              render={({ field }) => (
+                <NumberInput
+                  {...field}
+                  sx={defaultSx}
+                  label="Giá trị"
+                  size={defaultSize}
+                  isCurrency={!isValuePercentage}
+                  suffix={isValuePercentage ? ' %' : ''}
+                  error={!!errors.amount}
+                  helperText={errors.amount?.message}
+                />
+              )}
+            />
+
+            <Controller
+              name="expire_quantity"
+              control={control}
+              render={({ field }) => (
+                <NumberInput
+                  {...field}
+                  sx={defaultSx}
+                  label="Số ngày hết hạn"
+                  size={defaultSize}
+                  suffix=" ngày"
+                  error={!!errors.expire_quantity}
+                  helperText={errors.expire_quantity?.message}
+                />
+              )}
+            />
+
+            {showMulti && (
+              <>
+                <Controller
+                  name="is_multi"
+                  control={control}
+                  render={({ field }) => (
+                    <FormGroup sx={defaultSx}>
+                      <FormControlLabel
+                        control={<Checkbox {...field} checked={field.value} />}
+                        label="Mã dùng chung"
+                      />
+                    </FormGroup>
+                  )}
+                />
+
+                {isMulti && (
+                  <Controller
+                    name="code"
+                    control={control}
+                    render={({ field }) => (
+                      <TextField
+                        {...field}
+                        sx={defaultSx}
+                        label="Mã code"
+                        size={defaultSize}
+                        error={!!errors.code}
+                        helperText={errors.code?.message}
+                      />
+                    )}
+                  />
+                )}
+              </>
+            )}
+
+            <Controller
+              name="phone"
+              control={control}
+              render={({ field }) => (
+                <PhoneInput
+                  {...field}
+                  sx={defaultSx}
+                  label="Số điện thoại"
+                  size={defaultSize}
+                  error={!!errors.phone}
+                  helperText={errors.phone ? errors.phone.message : user?.name}
+                  onBlur={onPhoneBlur}
+                  loading={getUserLoading}
+                  disabled={watch('is_multi')}
+                />
+              )}
+            />
+
+            <Controller
+              name="description"
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  multiline
+                  minRows={3}
+                  sx={defaultSx}
+                  label="Diễn giải"
+                  size={defaultSize}
+                />
+              )}
+            />
+
+            <Controller
+              name="is_actived"
+              control={control}
+              render={({ field }) => (
+                <FormGroup sx={defaultSx}>
+                  <FormControlLabel
+                    control={<Checkbox {...field} checked={field.value} />}
+                    label="Kích hoạt"
+                  />
+                </FormGroup>
+              )}
+            />
+          </Stack>
+
+          <Stack spacing={defaultSpacing} direction="row" mt={3}>
+            <LoadingButton
+              type="submit"
+              variant="outlined"
+              loading={loading}
+              disabled={disabledSubmit()}
+            >
+              Lưu
+            </LoadingButton>
+
+            <Button variant="outlined" onClick={onBackToList}>
+              Quay lại danh sách
+            </Button>
+          </Stack>
+        </form>
+
+        <Confirmation
+          title="Xác nhận tiếp tục thêm mới"
+          content={`Chọn "Xác nhận" để tiếp tục thêm mới, "Hủy" để quay về danh sách`}
+          onConfirm={onConfirmAdd}
+          onCancel={onBackToList}
+          open={openConfirm}
+        />
+      </MainContent>
+    </>
+  );
+};
+
+export { Coupon };

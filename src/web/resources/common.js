@@ -285,5 +285,19 @@ export const resources = {
   model: {
     addModelTitle: 'Thêm mới Model',
     updateModelTitle: 'Chỉnh sửa Model'
+  },
+  
+  coupon: {
+    pageTitle: 'Khuyến mãi',
+    addPageTitle: 'Thêm khuyến mãi',
+    updatePageTitle: 'Cập nhật khuyến mãi',
+    rewardIdIsRequired: 'Thiếu thông tin Chương trình thưởng',
+    rewardTypeIdIsRequired: 'Thiếu thông tin Loại mã thưởng',
+    expiredQuantityIsInvalid: 'Số ngày hết hạn không hợp lệ',
+    createQuantityIsInvalid: 'Số lượng không hợp lệ',
+    codeIsRequired: 'Thiếu mã code',
+    amountIsInvalidPercentage:
+      'Giá trị phải lớn hơn 0 và nhỏ hơn hoặc bằng 100%',
+    amountIsInvalid: 'Giá trị mã thưởng phải từ 1000đ'
   }
 };
