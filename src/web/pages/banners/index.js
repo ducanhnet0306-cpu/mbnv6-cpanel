@@ -48,11 +48,11 @@ const statuses = [
   { label: 'Không hiển thị', value: false },
   { label: 'Hiển thị', value: true }
 ];
-const dateFields = [
-  { label: 'Ngày hiển thị', value: 'publish_at' },
-  { label: 'Ngày hết hạn', value: 'expired_at' },
-  { label: 'Ngày tạo', value: 'created' }
-];
+// const dateFields = [
+//   { label: 'Ngày hiển thị', value: 'publish_at' },
+//   { label: 'Ngày hết hạn', value: 'expired_at' },
+//   { label: 'Ngày tạo', value: 'created' }
+// ];
 
 const dateFormat = 'yyyy-MM-dd';
 
