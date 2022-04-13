@@ -7,7 +7,11 @@ const initialState = {
   getCoupons: { ...apiState },
   getRewards: { ...apiState },
   getRewardTypes: { ...apiState },
-  activeCoupon: { ...apiState }
+  activeCoupon: { ...apiState },
+  getRewardRules: { rewardRules: null, message: { ...DEFAULT_MSG } },
+  getCoupon: { coupon: undefined, message: { ...DEFAULT_MSG } },
+  /** Item chung cho Add/Modify. */
+  modifyCoupon: { id: undefined, loading: false, message: { ...DEFAULT_MSG } }
 };
 
 export default function couponReducer(state = initialState, action) {
@@ -129,6 +133,93 @@ export default function couponReducer(state = initialState, action) {
         }
       };
     }
+
+    // Get coupon.
+    case couponAction.getCoupon.REQUEST:
+      return {
+        ...state,
+        getCoupon: { coupon: undefined, message: { ...DEFAULT_MSG } }
+      };
+    case couponAction.getCoupon.SUCCESS:
+      return {
+        ...state,
+        getCoupon: { ...state.getCoupon, coupon: response }
+      };
+    case couponAction.getCoupon.FAILURE:
+      return {
+        ...state,
+        getCoupon: {
+          ...state.getCoupon,
+          message: { type: MSG_TYPES.ERROR, content: action.error?.message }
+        }
+      };
+
+    // Modify (Add/Update).
+    case couponAction.addCoupon.REQUEST:
+    case couponAction.updateCoupon.REQUEST:
+      return {
+        ...state,
+        modifyCoupon: { id: null, loading: true, message: { ...DEFAULT_MSG } }
+      };
+    case couponAction.addCoupon.SUCCESS:
+      return {
+        ...state,
+        modifyCoupon: {
+          ...state.modifyCoupon,
+          loading: false,
+          message: {
+            type: MSG_TYPES.SUCCESS,
+            content: response.message || 'Thêm mới khuyến mãi thành công'
+          }
+        }
+      };
+    case couponAction.updateCoupon.SUCCESS:
+      return {
+        ...state,
+        modifyCoupon: {
+          ...state.modifyCoupon,
+          loading: false,
+          message: { type: MSG_TYPES.SUCCESS, content: response.message }
+        }
+      };
+    case couponAction.addCoupon.FAILURE:
+    case couponAction.updateCoupon.FAILURE:
+      return {
+        ...state,
+        modifyCoupon: {
+          ...state.modifyCoupon,
+          loading: false,
+          message: { type: MSG_TYPES.ERROR, content: action.error?.message }
+        }
+      };
+
+    // Clear modify data.
+    case couponAction.CLEAR_ALL_MODIFY_COUPON:
+      return {
+        ...state,
+        getCoupon: { coupon: undefined, message: { ...DEFAULT_MSG } },
+        modifyCoupon: { id: null, loading: false, message: { ...DEFAULT_MSG } }
+      };
+
+    // Get reward rules.
+    case couponAction.getRewardRules.REQUEST:
+      return {
+        ...state,
+        getRewardRules: { rewardRules: null, message: { ...DEFAULT_MSG } }
+      };
+    case couponAction.getRewardRules.SUCCESS:
+      return {
+        ...state,
+        getRewardRules: { ...state.getRewardRules, rewardRules: response }
+      };
+    case couponAction.getRewardRules.FAILURE:
+      return {
+        ...state,
+        getRewardRules: {
+          ...state.getRewardRules,
+          message: { type: MSG_TYPES.ERROR, content: action.error?.message }
+        }
+      };
 
     default:
       return state;
