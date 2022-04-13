@@ -51,7 +51,6 @@ export const brandAction = {
         saga.watchAddBrand,
         saga.watchUpdateBrand,
         saga.watchGetBrandById,
-        saga.watchAddBrand,
         saga.watchUpdateBrand,
         saga.watchGetBrandById
       ];

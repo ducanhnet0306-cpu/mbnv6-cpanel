@@ -205,39 +205,6 @@ function brandReducer(state = initialState, action) {
         }
       };
 
-    case brandAction.addBrand.REQUEST: {
-      return {
-        ...state,
-        modifyBrand: {
-          ...state.modifyBrand,
-          loading: true,
-          message: { ...DEFAULT_MSG }
-        }
-      };
-    }
-
-    case brandAction.addBrand.SUCCESS: {
-      return {
-        ...state,
-        modifyBrand: {
-          id: response.id,
-          loading: false,
-          message: { type: MSG_TYPES.SUCCESS, content: response.message }
-        }
-      };
-    }
-
-    case brandAction.addBrand.FAILURE: {
-      return {
-        ...state,
-        modifyBrand: {
-          ...state.modifyBrand,
-          loading: false,
-          message: { type: MSG_TYPES.ERROR, content: action.error?.message }
-        }
-      };
-    }
-
     case brandAction.updateBrand.REQUEST: {
       return {
         ...state,
