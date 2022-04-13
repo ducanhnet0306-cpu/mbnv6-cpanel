@@ -24,6 +24,7 @@ import { formatDateTime } from 'utils';
 import CategoryFilter from './category-filter';
 import ReferTypeFilter from './refer_type_filter';
 import { toast } from 'react-toastify';
+import CheckIcon from '@mui/icons-material/Check';
 
 const ITEM_HEIGHT = 48;
 const ITEM_PADDING_TOP = 8;
@@ -459,6 +460,15 @@ const Seo = () => {
     );
   };
 
+  const RenderIsApprove = ({ cell }) => {
+    const { original } = cell.row;
+    return original.is_approved ? (
+      <CheckIcon fontSize="large" color="success" />
+    ) : (
+      <></>
+    );
+  };
+
   const columns = [
     {
       Header: '#',
@@ -493,12 +503,12 @@ const Seo = () => {
       Cell: cell => <>{formatDateTime(cell.row.values.updated)}</>
     },
     {
-      Header: 'Sử dụng',
-      accessor: 'active',
+      Header: 'Phê duyệt',
+      accessor: 'is_approved',
       headerAlign: 'center',
       align: 'center',
       width: 70,
-      Cell: RenderIsActive
+      Cell: RenderIsApprove
     },
     {
       id: 'commands',
