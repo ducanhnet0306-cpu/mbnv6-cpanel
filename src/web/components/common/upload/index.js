@@ -255,10 +255,18 @@ const Upload = props => {
     ]
   };
 
+  const imageTitle = () => {
+    let displayTitle = title;
+    if (multiple) {
+      displayTitle += ` (${files.length}/${maxFile})`;
+    }
+
+    return displayTitle;
+  };
   return (
     <>
       <StepUploadImgWrapper>
-        <LabelWrapper>{title}</LabelWrapper>
+        <LabelWrapper>{imageTitle()}</LabelWrapper>
 
         {files.length > 0 ? (
           <>
@@ -288,14 +296,6 @@ const Upload = props => {
                 )}
               </ImageUploadWrapper>
             </DndProvider>
-
-            {multiple && (
-              <ImageNumberWrapper>
-                <p>
-                  Tổng {files.length}/{maxFile} hình
-                </p>
-              </ImageNumberWrapper>
-            )}
           </>
         ) : (
           <UploadImage

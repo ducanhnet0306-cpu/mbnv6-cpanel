@@ -101,7 +101,7 @@ const FieldInput = React.memo(props => {
 
   return (
     <FieldInputWrapper flex={displayAsFlex}>
-      <LabelWrapper>{label + ': '}</LabelWrapper>
+      <LabelWrapper>{label + ':'}</LabelWrapper>
       {displayValue}
     </FieldInputWrapper>
   );

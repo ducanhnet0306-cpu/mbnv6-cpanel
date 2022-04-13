@@ -158,7 +158,8 @@ const formDefaultValues = {
   total_views: 0,
   total_favorites: 0,
 
-  status_id: CLASSIFIED_STATES.APPROVED
+  status_id: CLASSIFIED_STATES.APPROVED,
+  category: ''
 };
 
 let cities = [];
@@ -442,14 +443,37 @@ const ReviewClassified = () => {
   return (
     <MainContent>
       <form onSubmit={handleSubmit(onSubmit)}>
-        <Grid container spacing={defaultSpacing} mb={16}>
+        <Grid container spacing={defaultSpacing} mb={16} pt={2}>
           {/* Thông tin chính. */}
           <Grid item xs={7}>
             <Stack spacing={defaultSpacing}>
-              <div>
-                <LabelWrapper>{'Chuyên mục: '}</LabelWrapper>
-                {getValues('category')}
-              </div>
+              <Controller
+                name="id"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    label="Mã tin đăng"
+                    size={defaultSize}
+                    sx={defaultSx}
+                    disabled
+                  />
+                )}
+              />
+
+              <Controller
+                name="category"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    label="Chuyên mục"
+                    size={defaultSize}
+                    sx={defaultSx}
+                    disabled
+                  />
+                )}
+              />
 
               <FormControl fullWidth>
                 <InputLabel id="city_id_label">Tỉnh/thành</InputLabel>
@@ -511,6 +535,7 @@ const ReviewClassified = () => {
                     inputProps={{ maxLength: titleMaxLength }}
                     error={!!errors.title}
                     helperText={errors.title?.message}
+                    sx={{ maxWidth: '700px' }}
                   />
                 )}
               />
@@ -522,12 +547,14 @@ const ReviewClassified = () => {
                   <TextField
                     {...field}
                     multiline
+                    minRows={3}
                     placeholder="Vui lòng nhập tiếng Việt có dấu"
                     label={`Nội dung (${field.value.length}/${bodyMaxLength})`}
                     size={defaultSize}
                     inputProps={{ maxLength: bodyMaxLength }}
                     error={!!errors.body}
                     helperText={errors.body?.message}
+                    sx={{ maxWidth: '700px' }}
                   />
                 )}
               />
@@ -583,20 +610,6 @@ const ReviewClassified = () => {
               />
 
               <Controller
-                name="post_id"
-                control={control}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    label="Mã tin đăng"
-                    size={defaultSize}
-                    sx={defaultSx}
-                    disabled
-                  />
-                )}
-              />
-
-              <Controller
                 name="url"
                 control={control}
                 render={({ field }) => (
@@ -609,18 +622,50 @@ const ReviewClassified = () => {
                 )}
               />
 
-              <div>
-                <LabelWrapper>{'Ngày hiển thị: '}</LabelWrapper>
-                {formatDateTime(getValues('publish_at'), dateTimeFormat)}
-              </div>
-              <div>
-                <LabelWrapper>{'Ngày đăng: '}</LabelWrapper>
-                {formatDateTime(getValues('created'), dateTimeFormat)}
-              </div>
-              <div>
-                <LabelWrapper>{'Ngày cập nhật: '}</LabelWrapper>
-                {formatDateTime(getValues('updated'), dateTimeFormat)}
-              </div>
+              <Controller
+                name="publish_at"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    value={formatDateTime(field.value, dateTimeFormat)}
+                    label="Ngày hiển thị"
+                    size={defaultSize}
+                    sx={defaultSx}
+                    disabled
+                  />
+                )}
+              />
+
+              <Controller
+                name="created"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    value={formatDateTime(field.value, dateTimeFormat)}
+                    label="Ngày đăng"
+                    size={defaultSize}
+                    sx={defaultSx}
+                    disabled
+                  />
+                )}
+              />
+
+              <Controller
+                name="updated"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    value={formatDateTime(field.value, dateTimeFormat)}
+                    label="Ngày cập nhật"
+                    size={defaultSize}
+                    sx={defaultSx}
+                    disabled
+                  />
+                )}
+              />
 
               {/* Lỗi tin đăng. */}
               {watch('status_id') == CLASSIFIED_STATES.REJECTED &&
@@ -676,26 +721,26 @@ const ReviewClassified = () => {
               )}
             </>
 
-            <Controller
-              name="status_id"
-              control={control}
-              render={({ field }) => (
-                <RadioGroup {...field} row>
-                  <FormControlLabel
-                    value={CLASSIFIED_STATES.APPROVED}
-                    control={<Radio />}
-                    label="Duyệt đăng"
-                  />
-                  <FormControlLabel
-                    value={CLASSIFIED_STATES.REJECTED}
-                    control={<Radio />}
-                    label="Không đăng"
-                  />
-                </RadioGroup>
-              )}
-            />
-
             <Stack spacing={defaultSpacing} direction="row">
+              <Controller
+                name="status_id"
+                control={control}
+                render={({ field }) => (
+                  <RadioGroup {...field} row>
+                    <FormControlLabel
+                      value={CLASSIFIED_STATES.APPROVED}
+                      control={<Radio />}
+                      label="Duyệt đăng"
+                    />
+                    <FormControlLabel
+                      value={CLASSIFIED_STATES.REJECTED}
+                      control={<Radio />}
+                      label="Không đăng"
+                    />
+                  </RadioGroup>
+                )}
+              />
+
               <LoadingButton
                 id={buttonIds.save}
                 type="submit"
