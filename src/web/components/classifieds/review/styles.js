@@ -6,8 +6,9 @@ export const ActionWrapper = styled.div`
   bottom: 0;
   position: fixed;
   background-color: #f0ffff;
+  padding-top: 3px;
   padding-bottom: 3px;
-  z-index: 1000;
+  z-index: 999;
 `;
 
 export const WarningMessageWrapper = styled.div`
