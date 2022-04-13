@@ -32,7 +32,7 @@ function brandReducer(state = initialState, action) {
   const { type, error, p, response } = action;
 
   switch (type) {
-    // Clear banner (1 item/list).
+    // Clear brand (1 item/list).
     case brandAction.CLEAR_ALL_MODIFY_BRAND:
       return {
         ...state,
