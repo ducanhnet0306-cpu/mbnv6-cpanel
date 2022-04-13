@@ -48,8 +48,6 @@ export const brandAction = {
         saga.watchDeleteBrand,
         saga.watchAddBrand,
         saga.watchUpdateBrand,
-        saga.watchGetBrandById,
-        saga.watchUpdateBrand,
         saga.watchGetBrandById
       ];
       yield utilAction.watchAll(items);
