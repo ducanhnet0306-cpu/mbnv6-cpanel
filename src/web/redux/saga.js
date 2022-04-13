@@ -36,7 +36,8 @@ import {
   brandAction,
   serviceAction,
   couponAction,
-  filterAction
+  filterAction,
+  rewardAction
 } from './actions';
 
 es6promise.polyfill();
@@ -77,7 +78,8 @@ function* rootSaga() {
     call(brandAction.saga.watchAll),
     call(serviceAction.saga.watchAll),
     call(couponAction.saga.watchAll),
-    call(filterAction.saga.watchAll)
+    call(filterAction.saga.watchAll),
+    call(rewardAction.saga.watchAll)
   ]);
 }
 

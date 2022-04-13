@@ -1,0 +1,10 @@
+import { stringify } from 'query-string';
+import { useApi } from './api';
+
+const WALLET_API_URL = process.env.MBNV6_API_URL + '/wallet/v1/';
+const usePrivateApi = () => useApi(WALLET_API_URL, true);
+
+export const rewardServices = {
+  getRewards: p => usePrivateApi().get(`rewards?${stringify(p)}`),
+  publishReward: p => usePrivateApi().put(`rewards/${p.id}/enabled`, p)
+};
