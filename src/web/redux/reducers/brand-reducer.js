@@ -166,6 +166,13 @@ function brandReducer(state = initialState, action) {
         }
       };
     }
+
+    case brandAction.CLEAR_DATA_CPANEL_GET_BRANDS_BY_PARENT_ID: {
+      return {
+        ...state,
+        cpanelBrandsByParentId: { ...initialState.cpanelBrandsByParentId }
+      };
+    }
     case brandAction.getBrand.REQUEST:
     case brandAction.getBrand.FAILURE: {
       return {

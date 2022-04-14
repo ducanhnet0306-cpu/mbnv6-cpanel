@@ -23,7 +23,7 @@ export const brandAction = {
   getBrandById: { ...createRequestTypes('BRAND_GET_BRAND_BY_ID') },
 
   cpanelGetBrandsByParentId: {
-    ...createRequestTypes('BRAND_CPANEL_BRAND_GET_BRANDS_BY_PARENT_ID')
+    ...createRequestTypes('BRAND_CPANEL_GET_BRANDS_BY_PARENT_ID')
   },
 
   enableBrand: { ...createRequestTypes('BRAND_ENABLE_BRAND') },
@@ -31,6 +31,10 @@ export const brandAction = {
 
   CLEAR_MESSAGE: 'BRAND_CLEAR_MESSAGE',
   clearMessage: () => action(brandAction.CLEAR_MESSAGE),
+  CLEAR_DATA_CPANEL_GET_BRANDS_BY_PARENT_ID:
+    'BRAND_CLEAR_DATA_CPANEL_GET_BRANDS_BY_PARENT_ID',
+  clearDataCpanelGetBrandsByParentId: () =>
+    action(brandAction.CLEAR_DATA_CPANEL_GET_BRANDS_BY_PARENT_ID),
   CLEAR_ALL_MODIFY_BRAND: 'BRAND_CLEAR_ALL_MODIFY_BRAND',
   clearAllModifyBrand: () => action(brandAction.CLEAR_ALL_MODIFY_BRAND),
 
