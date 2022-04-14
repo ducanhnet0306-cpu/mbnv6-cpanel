@@ -124,13 +124,20 @@ const defaultError = {
   isError: false,
   message: ''
 };
-
+const dateFormat = 'yyyy-MM-dd';
+const defaultProps = {
+  width: 300,
+  spacing: 2,
+  direction: 'row',
+  size: 'medium'
+};
 const DateFilterForm = props => {
-  const width = props.width ? { width: props.width } : { width: 300 };
-  const height = props.height ? props.height : 30;
-  const spacing = props.spacing ? props.spacing : 2;
-  const direction = props.direction ? props.direction : 'row';
-  const size = props.size ? props.size : 'medium';
+  const width = props.width
+    ? { width: props.width }
+    : { width: defaultProps.width };
+  const spacing = props.spacing ? props.spacing : defaultProps.spacing;
+  const direction = props.direction ? props.direction : defaultProps.direction;
+  const size = props.size ? props.size : defaultProps.size;
 
   const [key, setKey] = useState(
     props.value.keyDate !== undefined ? props.value.keyDate : dateOptions[0].key
@@ -194,7 +201,7 @@ const DateFilterForm = props => {
         props.onChange({
           error: false,
           beginDate: '',
-          endDate: formatDateTime(to, 'yyyy-MM-dd'),
+          endDate: formatDateTime(to, dateFormat),
           keyDate: '1'
         });
       }
@@ -211,7 +218,7 @@ const DateFilterForm = props => {
       if (date === null || date === '') {
         props.onChange({
           error: false,
-          beginDate: formatDateTime(from, 'yyyy-MM-dd'),
+          beginDate: formatDateTime(from, dateFormat),
           endDate: '',
           keyDate: '1'
         });
@@ -220,14 +227,12 @@ const DateFilterForm = props => {
     }
   };
 
-  const dateChange = (from, to, keyDate) => {
+  const dateChange = (fromDate, toDate, keyDate) => {
     if (props.onChange) {
-      const fromDate = from;
-      const toDate = to;
       props.onChange({
         error: false,
-        beginDate: formatDateTime(fromDate, 'yyyy-MM-dd'),
-        endDate: formatDateTime(toDate, 'yyyy-MM-dd'),
+        beginDate: formatDateTime(fromDate, dateFormat),
+        endDate: formatDateTime(toDate, dateFormat),
         keyDate: keyDate
       });
     }
@@ -314,7 +319,6 @@ const DateFilterForm = props => {
           value={from}
           onChange={onSelectDateFrom}
           inputFormat={defaultDateFormat}
-          height={height}
           renderInput={props => (
             <TextField
               {...props}
@@ -330,8 +334,6 @@ const DateFilterForm = props => {
           value={to}
           onChange={onSelectDateTo}
           inputFormat={defaultDateFormat}
-          width={width}
-          height={height}
           renderInput={props => (
             <TextField
               {...props}
