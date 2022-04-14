@@ -21,8 +21,6 @@ export const brandAction = {
     ...createRequestTypes('BRAND_UPDATE_BRAND')
   },
   getBrandById: { ...createRequestTypes('BRAND_GET_BRAND_BY_ID') },
-  CLEAR_ALL_MODIFY_BRAND: 'BRAND_CLEAR_ALL_MODIFY_BRAND',
-  clearAllModifyBrand: () => action(brandAction.CLEAR_ALL_MODIFY_BRAND),
 
   cpanelGetBrandsByParentId: {
     ...createRequestTypes('BRAND_CPANEL_BRAND_GET_BRANDS_BY_PARENT_ID')
@@ -33,7 +31,7 @@ export const brandAction = {
 
   CLEAR_MESSAGE: 'BRAND_CLEAR_MESSAGE',
   clearMessage: () => action(brandAction.CLEAR_MESSAGE),
-  CLEAR_ALL_MODIFY_BRAND: 'BANNER_CLEAR_ALL_MODIFY_BANNER',
+  CLEAR_ALL_MODIFY_BRAND: 'BRAND_CLEAR_ALL_MODIFY_BRAND',
   clearAllModifyBrand: () => action(brandAction.CLEAR_ALL_MODIFY_BRAND),
 
   saga: {
@@ -49,8 +47,6 @@ export const brandAction = {
         saga.watchEnableBrand,
         saga.watchDeleteBrand,
         saga.watchAddBrand,
-        saga.watchUpdateBrand,
-        saga.watchGetBrandById,
         saga.watchUpdateBrand,
         saga.watchGetBrandById
       ];

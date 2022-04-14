@@ -32,6 +32,17 @@ function brandReducer(state = initialState, action) {
   const { type, error, p, response } = action;
 
   switch (type) {
+    // Clear brand (1 item/list).
+    case brandAction.CLEAR_ALL_MODIFY_BRAND:
+      return {
+        ...state,
+        getBrandById: { brand: undefined, message: { ...DEFAULT_MSG } },
+        modifyBrand: {
+          id: undefined,
+          loading: false,
+          message: { ...DEFAULT_MSG }
+        }
+      };
     case brandAction.getBrandsByParentId.REQUEST: {
       return {
         ...state,
