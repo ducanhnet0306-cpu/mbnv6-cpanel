@@ -27,11 +27,11 @@ const ModifyCategory = () => {
 
   const dispatch = useDispatch();
 
-  const { addCategory } = useSelector(state => state.category);
-
   const {
+    addCategory,
     editCategory,
-    getCategory: { result }
+    getCategory: { result },
+    getCategoryConfig: { getCategoryConfig }
   } = useSelector(state => state.category);
 
   const {
@@ -61,7 +61,16 @@ const ModifyCategory = () => {
 
   if (id !== undefined || addCategory.id !== undefined) isAdding = false;
 
+  let anchor = 0;
+
+  if (getCategoryConfig && result?.id !== undefined)
+    anchor = getCategoryConfig[result.id]?.parent;
+
   // Effects.
+  useEffect(() => {
+    dispatch(categoryAction.getCategoryConfig.request());
+  }, []);
+
   useEffect(() => {
     // Access edit page from category list page.
     if (!isAdding) {
@@ -267,9 +276,18 @@ const ModifyCategory = () => {
             <Button
               style={{ height: '3.5rem' }}
               variant="contained"
-              onClick={() => router.push('/categories')}
+              onClick={() => {
+                router.push(`/categories/by-parent#id=${anchor || 0}`);
+                dispatch(
+                  categoryAction.getCategoriesByParentId.request({
+                    id: anchor || 0,
+                    status: 1,
+                    offset: 0
+                  })
+                );
+              }}
             >
-              Back
+              Quay Lại
             </Button>
           </Stack>
         </form>
