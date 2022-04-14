@@ -82,6 +82,21 @@ export default function rewardReducer(state = initialState, action) {
         ...state,
         publishReward: { type: MSG_TYPES.ERROR, content: action.error?.message }
       };
+
+    // Delete rewards
+    case rewardAction.deleteReward.REQUEST:
+      return { ...state, deleteReward: { ...DEFAULT_MSG } };
+    case rewardAction.deleteReward.SUCCESS:
+      return {
+        ...state,
+        deleteReward: { type: MSG_TYPES.SUCCESS, content: resp.message }
+      };
+    case rewardAction.deleteReward.FAILURE:
+      return {
+        ...state,
+        deleteReward: { type: MSG_TYPES.ERROR, content: action.error?.message }
+      };
+
     default:
       return state;
   }

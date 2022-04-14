@@ -6,5 +6,6 @@ const usePrivateApi = () => useApi(WALLET_API_URL, true);
 
 export const rewardServices = {
   getRewards: p => usePrivateApi().get(`rewards?${stringify(p)}`),
-  publishReward: p => usePrivateApi().put(`rewards/${p.id}/enabled`, p)
+  publishReward: p => usePrivateApi().put(`rewards/${p.id}/enabled`, p),
+  deleteReward: p => usePrivateApi().delete(`rewards/${p.id}`)
 };

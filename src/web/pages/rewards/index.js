@@ -9,7 +9,7 @@ import {
   TextField,
   Button
 } from '@mui/material';
-import { DatePicker, LoadingButton } from '@mui/lab';
+import { LoadingButton } from '@mui/lab';
 import {
   Confirmation,
   DataTable,
@@ -18,21 +18,14 @@ import {
 } from 'components/common';
 import { Box } from '@mui/system';
 import { Title } from 'components/common';
-import { MainContent } from 'components/layout/common';
 import { Controller, useForm } from 'react-hook-form';
-import * as yup from 'yup';
-import {
-  defaultDateFormat,
-  defaultDateMask,
-  formatDateTime,
-  MSG_TYPES
-} from 'utils';
+import { defaultDateFormat, MSG_TYPES } from 'utils';
 import { useMemo, useState, useEffect, useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useRouter } from 'next/router';
 import { rewardAction } from 'redux/actions';
 import { toast } from 'react-toastify';
-import { parse, stringify } from 'query-string';
+import { stringify, parse } from 'query-string';
 
 const defaultSpacing = 3;
 const defaultSx = { width: 300 };
@@ -45,7 +38,8 @@ const siteIds = [
   { label: 'Mogi.vn', value: 2 }
 ];
 const statuses = [
-  { label: 'Không hiển thị', value: 0 },
+  { label: 'Tất cả', value: 0 },
+  { label: 'Không hiển thị', value: 2 },
   { label: 'Hiển thị', value: 1 }
 ];
 
@@ -69,9 +63,8 @@ const Rewards = () => {
   const {
     control,
     handleSubmit,
-    reset,
     getValues,
-    watch,
+    reset,
     formState: { errors }
   } = useForm({
     defaultValues: formDefaultValues,
@@ -79,12 +72,20 @@ const Rewards = () => {
   });
 
   const [curPage, setCurPage] = useState(defaultPage);
+  const [openConfirmation, setOpenConfirmation] = useState(false);
+  const [idToDelete, setIdToDelete] = useState(null);
 
-  const onPublish = useCallback((id, publish) =>
-    dispatch(rewardAction.publishReward.request({ id, publish }))
-  );
+  useEffect(() => {
+    if (location.hash) {
+      let params = parse(location.hash, { parseNumbers: true });
+      reset(params);
+    }
+  }, []);
 
-  // Publish message.
+  useEffect(() => {
+    return () => dispatch(rewardAction.clearAllGetRewards());
+  }, []);
+
   useEffect(() => {
     if (publishRewardMessage.content) {
       const { content, type } = publishRewardMessage;
@@ -97,8 +98,43 @@ const Rewards = () => {
     }
   }, [publishRewardMessage]);
 
+  // Delete message.
+  useEffect(() => {
+    if (deleteRewardMessage.content) {
+      const { content, type } = deleteRewardMessage;
+      toast(content, { type });
+      if (type === MSG_TYPES.SUCCESS) {
+        const data = getValues();
+        let page = curPage;
+        if (page > 1 && page === pageCount && rewards.length === 1) {
+          page--;
+          setCurPage(page);
+        }
+        pushRouteAndGetRewards(data, page);
+      }
+    }
+  }, [deleteRewardMessage]);
+
+  const onPublish = useCallback((id, publish) =>
+    dispatch(rewardAction.publishReward.request({ id, enabled: publish }))
+  );
+
+  const onDelete = useCallback(id => {
+    setOpenConfirmation(true);
+    setIdToDelete(id);
+  });
+
+  const onConfirmDelete = id => {
+    setOpenConfirmation(false);
+    dispatch(rewardAction.deleteReward.request({ id }));
+  };
+
+  const onCancelDelete = () => {
+    setOpenConfirmation(false);
+    setIdToDelete(null);
+  };
+
   const onSubmit = data => {
-    // Reset trang đầu tiên.
     setCurPage(defaultPage);
     pushRouteAndGetRewards(data, defaultPage);
   };
@@ -165,7 +201,7 @@ const Rewards = () => {
             <Button
               color="error"
               variant="outlined"
-              //onClick={() => onDelete(id)}
+              onClick={() => onDelete(id)}
             >
               Xoá
             </Button>
@@ -177,7 +213,7 @@ const Rewards = () => {
 
   return (
     <Box m={4}>
-      <Title name="Danh sách chương trình thưởng" />
+      <Title name="Danh sách chương trình khuyến mãi" />
       <Paper sx={{ padding: 2 }}>
         <form onSubmit={handleSubmit(onSubmit)}>
           <Stack spacing={defaultSpacing} direction="row">
@@ -246,6 +282,19 @@ const Rewards = () => {
             <LoadingButton type="submit" variant="outlined">
               Hiển thị
             </LoadingButton>
+            <Button
+              variant="outlined"
+              onClick={e => {
+                e.preventDefault();
+                let site_id = getValues('site_id');
+                router.push({
+                  pathname: '/rewards/add',
+                  hash: stringify({ site_id: site_id })
+                });
+              }}
+            >
+              Thêm mới
+            </Button>
           </Stack>
         </form>
       </Paper>
@@ -259,6 +308,15 @@ const Rewards = () => {
         page={curPage}
         pageCount={pageCount}
         onChange={pageChangeHandler}
+      />
+
+      <Confirmation
+        title="Xác nhận xóa"
+        content="Bạn chắc chắn muốn xóa chứ?"
+        open={openConfirmation}
+        data={idToDelete}
+        onConfirm={onConfirmDelete}
+        onCancel={onCancelDelete}
       />
     </Box>
   );

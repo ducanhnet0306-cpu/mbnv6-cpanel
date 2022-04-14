@@ -6,11 +6,16 @@ export const rewardAction = {
   clearAllGetRewards: () => action(rewardAction.CLEAR_ALL_GET_REWARDS),
   getRewards: { ...createRequestTypes('REWARD_GET_REWARDS') },
   publishReward: { ...createRequestTypes('REWARD_PUBLISH_REWARD') },
+  deleteReward: { ...createRequestTypes('REWARD_DELETE_REWARD') },
 
   saga: {
     *watchAll() {
       const saga = rewardAction.saga;
-      const items = [saga.watchGetRewards, saga.watchPublishReward];
+      const items = [
+        saga.watchGetRewards,
+        saga.watchPublishReward,
+        saga.watchDeleteReward
+      ];
 
       yield utilAction.watchAll(items);
     },
@@ -20,6 +25,9 @@ export const rewardAction = {
     },
     *watchPublishReward() {
       yield takeEvery(rewardAction.publishReward.REQUEST, publishReward);
+    },
+    *watchDeleteReward() {
+      yield takeEvery(rewardAction.deleteReward.REQUEST, deleteReward);
     }
   }
 };
@@ -31,4 +39,9 @@ const getRewards = utilAction.bind(
 const publishReward = utilAction.bind(
   rewardAction.publishReward,
   rewardServices.publishReward
+);
+
+const deleteReward = utilAction.bind(
+  rewardAction.deleteReward,
+  rewardServices.deleteReward
 );
