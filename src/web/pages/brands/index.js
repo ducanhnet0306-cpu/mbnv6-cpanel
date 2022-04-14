@@ -289,6 +289,8 @@ const Brands = () => {
       setInput({
         ...params
       });
+    } else {
+      dispatch(brandAction.clearDataCpanelGetBrandsByParentId());
     }
   }, [location.hash]);
 
