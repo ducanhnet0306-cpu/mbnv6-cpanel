@@ -125,19 +125,12 @@ const defaultError = {
   message: ''
 };
 const dateFormat = 'yyyy-MM-dd';
-const defaultProps = {
-  width: 300,
-  spacing: 2,
-  direction: 'row',
-  size: 'medium'
-};
+
 const DateFilterForm = props => {
-  const width = props.width
-    ? { width: props.width }
-    : { width: defaultProps.width };
-  const spacing = props.spacing ? props.spacing : defaultProps.spacing;
-  const direction = props.direction ? props.direction : defaultProps.direction;
-  const size = props.size ? props.size : defaultProps.size;
+  const width = { width: props.width };
+  const spacing = props.spacing;
+  const direction = props.direction;
+  const size = props.size;
 
   const [key, setKey] = useState(
     props.value.keyDate !== undefined ? props.value.keyDate : dateOptions[0].key
@@ -349,6 +342,13 @@ const DateFilterForm = props => {
   };
 
   return render();
+};
+
+DateFilterForm.defaultProps = {
+  width: 300,
+  spacing: 2,
+  direction: 'row',
+  size: 'medium'
 };
 
 export { DateFilterForm };
