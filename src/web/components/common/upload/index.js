@@ -217,7 +217,7 @@ const Upload = props => {
                 });
               }
             },
-            { maxWidth: 800, maxHeight: 800, crop: true }
+            { canvas: true, orientation: true, imageSmoothingQuality: 'high' }
           );
         };
       });
