@@ -25,6 +25,7 @@ const initialState = {
   is_login: false,
   phone: '',
 
+  compactCpanelIds: [],
   compactCpanels: [],
   getById: { loading: false, user: undefined },
   updateInfo: { loading: false, message: { type: null, content: '' } },
@@ -168,7 +169,9 @@ function userReducer(state = initialState, action) {
     // setting:end
 
     case user.compactCpanels.SUCCESS: {
-      return { ...state, compactCpanels: resp };
+      let ids = {};
+      resp.forEach(x => (ids[x] = x));
+      return { ...state, compactCpanels: resp, compactCpanelIds: ids };
     }
 
     // Get user info.

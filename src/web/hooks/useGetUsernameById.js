@@ -5,7 +5,7 @@ import { userAction } from 'redux/actions';
 export default function useGetUsernameById() {
   const dispatch = useDispatch();
 
-  const { compactCpanels } = useSelector(x => x.user);
+  const { compactCpanelIds, compactCpanels } = useSelector(x => x.user);
 
   useEffect(() => {
     if (compactCpanels.length === 0) {
@@ -14,7 +14,7 @@ export default function useGetUsernameById() {
   }, []);
 
   return useCallback(
-    id => compactCpanels.find(x => x.id === id)?.user_name || id,
-    [compactCpanels]
+    id => compactCpanelIds[id]?.user_name || id,
+    [compactCpanelIds]
   );
 }
