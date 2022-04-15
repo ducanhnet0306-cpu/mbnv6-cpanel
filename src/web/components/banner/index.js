@@ -36,7 +36,7 @@ const defaultSize = 'small';
 const defaultSpacing = 3;
 const defaultSx = { width: 300 };
 
-const banner_refer_type_id = REFER_TYPES.CLASSIFIEDS;
+const banner_refer_type_id = REFER_TYPES.BANNERS;
 
 const siteIds = [
   { label: 'Muaban.net', value: 1 },
