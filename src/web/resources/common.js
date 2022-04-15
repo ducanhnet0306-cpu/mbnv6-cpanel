@@ -286,7 +286,7 @@ export const resources = {
     addModelTitle: 'Thêm mới Model',
     updateModelTitle: 'Chỉnh sửa Model'
   },
-  
+
   coupon: {
     pageTitle: 'Khuyến mãi',
     addPageTitle: 'Thêm khuyến mãi',
@@ -298,6 +298,10 @@ export const resources = {
     codeIsRequired: 'Thiếu mã code',
     amountIsInvalidPercentage:
       'Giá trị phải lớn hơn 0 và nhỏ hơn hoặc bằng 100%',
-    amountIsInvalid: 'Giá trị mã thưởng phải từ 1000đ'
+    amountIsInvalid: 'Giá trị mã thưởng phải từ 1000đ',
+    createQuantityIsRequired: 'Thiếu thông tin Số lượng',
+    amountIsRequired: 'Thiếu thông tin Giá trị',
+    expiredQuantityIsRequired: 'Thiếu thông tin Số ngày hết hạn',
+    userNotFound: 'Không tìm thấy thông tin tài khoản'
   }
 };
