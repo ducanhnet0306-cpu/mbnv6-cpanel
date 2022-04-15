@@ -31,7 +31,7 @@ import {
   Title
 } from 'components/common';
 import { MSG_TYPES, phonePattern } from 'utils';
-import { couponServices, userServices } from 'services';
+import { couponServices, invoiceServices, userServices } from 'services';
 
 const defaultSize = 'small';
 const defaultSpacing = 3;
@@ -45,6 +45,7 @@ const formDefaultValues = {
   reward_id: '',
   reward_type_id: '',
   reward_rule_id: '',
+  invoice_type_id: '',
   phone: '',
   code: '',
   refer_code: '',
@@ -71,24 +72,35 @@ const schema = yup
           .required(resources.common.phoneIsRequired)
           .matches(phonePattern, resources.common.phoneIsInvalidLength)
     }),
-    create_quantity: yup.number().when('is_add', {
-      is: true,
-      then: s => s.moreThan(0, resources.coupon.createQuantityIsInvalid)
-    }),
+    create_quantity: yup
+      .number()
+      .typeError(resources.coupon.createQuantityIsRequired)
+      .when('is_add', {
+        is: true,
+        then: s => s.moreThan(0, resources.coupon.createQuantityIsInvalid)
+      }),
     expire_quantity: yup
       .number()
+      .typeError(resources.coupon.expiredQuantityIsRequired)
       .moreThan(0, resources.coupon.expiredQuantityIsInvalid),
     code: yup.string().when('is_multi', {
       is: true,
       then: s => s.required(resources.coupon.codeIsRequired)
     }),
-    amount: yup.number().when('is_percent', {
-      is: true,
-      then: s =>
-        s
-          .moreThan(0, resources.coupon.amountIsInvalidPercentage)
-          .max(100, resources.coupon.amountIsInvalidPercentage),
-      otherwise: s => s.min(1000, resources.coupon.amountIsInvalid)
+    amount: yup
+      .number()
+      .typeError(resources.coupon.amountIsRequired)
+      .when('is_percent', {
+        is: true,
+        then: s =>
+          s
+            .moreThan(0, resources.coupon.amountIsInvalidPercentage)
+            .max(100, resources.coupon.amountIsInvalidPercentage),
+        otherwise: s => s.min(1000, resources.coupon.amountIsInvalid)
+      }),
+    user_id: yup.number().when('is_multi', {
+      is: false,
+      then: s => s.moreThan(0, resources.coupon.userNotFound)
     })
   })
   .required();
@@ -110,11 +122,13 @@ const Coupon = ({ isAdd }) => {
   const [getCouponError, setGetCouponError] = useState(false);
   const [openConfirm, setOpenConfirm] = useState(false);
   const [showMulti, setShowMulti] = useState(false);
+  const [showInvoiceType, setShowInvoiceType] = useState(false);
   const [user, setUser] = useState(null);
   const [getUserLoading, setGetUserLoading] = useState(false);
   const [rewards, setRewards] = useState([]);
   const [rewardRules, setRewardRules] = useState([]);
   const [rewardTypes, setRewardTypes] = useState([]);
+  const [invoiceTypes, setInvoiceTypes] = useState([]);
   const [unmounted, setUnmounted] = useState(false);
 
   const {
@@ -146,6 +160,7 @@ const Coupon = ({ isAdd }) => {
     getRewards();
     getRewardTypes();
     getRewardRules();
+    getInvoiceTypes();
   }, []);
 
   // Lấy id từ route.
@@ -219,6 +234,7 @@ const Coupon = ({ isAdd }) => {
       if (rewardRule) {
         // showMulti là cờ hiển thị Checkbox is_multi.
         setShowMulti(rewardRule.reward_multi_coupon);
+        setShowInvoiceType(rewardRule.invoice_type_id > 0);
         setValue('is_percent', rewardRule.reward_percent);
       }
     }
@@ -261,6 +277,19 @@ const Coupon = ({ isAdd }) => {
     }
   };
 
+  const getInvoiceTypes = async () => {
+    const { response, success } = await invoiceServices.getInvoiceTypes();
+    if (unmounted === false) {
+      if (success) {
+        setInvoiceTypes(response);
+      } else {
+        toast.error(
+          response.message || 'Không lấy được thông tin Loại hóa đơn'
+        );
+      }
+    }
+  };
+
   const onSubmit = data => {
     if (isAdd) {
       dispatch(couponAction.addCoupon.request(data));
@@ -295,8 +324,10 @@ const Coupon = ({ isAdd }) => {
       if (success) {
         setUser(response);
         setValue('user_id', response.id);
-        clearErrors('phone');
+        clearErrors(['phone', 'user_id']);
       } else {
+        setUser(null);
+        setValue('user_id', 0);
         setError('phone', { type: 'custom', message: response.message });
       }
 
@@ -308,6 +339,15 @@ const Coupon = ({ isAdd }) => {
     const phone = getValues('phone');
     getUserByPhone(phone);
   };
+
+  const isPhoneError = () => !!(errors.phone || errors.user_id);
+
+  /**
+   * Do phone có 2 loại lỗi, sđt và user_id (gọi từ api) nên cần yup validate cho user_id.
+   * Nếu có lỗi thì hiển thị theo thứ tự: phone > user_id. Nếu không thì hiển thị user.name.
+   */
+  const getPhoneHelperText = () =>
+    errors.phone?.message || errors.user_id?.message || user?.name;
 
   const isValuePercentage = watch('is_percent');
   // isMulti là value của check_box is_multi.
@@ -402,6 +442,29 @@ const Coupon = ({ isAdd }) => {
                 )}
               />
             </FormControl>
+
+            {showInvoiceType && (
+              <FormControl fullWidth size={defaultSize} sx={defaultSx}>
+                <InputLabel id="invoice_type_id_label">Loại hóa đơn</InputLabel>
+                <Controller
+                  name="invoice_type_id"
+                  control={control}
+                  render={({ field }) => (
+                    <Select
+                      {...field}
+                      labelId="invoice_type_id_label"
+                      label="Loại hóa đơn"
+                    >
+                      {invoiceTypes.map(item => (
+                        <MenuItem key={item.id} value={item.id}>
+                          {item.name}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  )}
+                />
+              </FormControl>
+            )}
 
             {/* Chỉ hiển thị Số lượng khi Thêm mới. Disable nếu checkbox is_multi checked. */}
             {isAdd && (
@@ -499,11 +562,11 @@ const Coupon = ({ isAdd }) => {
                   sx={defaultSx}
                   label="Số điện thoại"
                   size={defaultSize}
-                  error={!!errors.phone}
-                  helperText={errors.phone ? errors.phone.message : user?.name}
+                  error={isPhoneError()}
+                  helperText={getPhoneHelperText()}
                   onBlur={onPhoneBlur}
                   loading={getUserLoading}
-                  disabled={watch('is_multi')}
+                  disabled={isMulti}
                 />
               )}
             />
