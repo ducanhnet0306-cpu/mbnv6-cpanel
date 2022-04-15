@@ -2,6 +2,7 @@ import { createRequestTypes } from './util-action';
 import { action, utilAction } from '.';
 import { takeEvery } from 'redux-saga/effects';
 import { categoryServices } from 'services';
+import { useLayoutEffect } from 'react';
 
 export const categoryAction = {
   majors: { ...createRequestTypes('CATEGORY_MAJORS') },
@@ -21,6 +22,20 @@ export const categoryAction = {
   getCategory: { ...createRequestTypes('CATEGORY_GET_CATEGORY') },
   getCategoryConfig: { ...createRequestTypes('CATEGORY_GET_CATEGORY_CONFIG') },
 
+  addCategoryCms: { ...createRequestTypes('CATEGORY_ADD_CATEGORY_CMS') },
+  editCategoryCms: { ...createRequestTypes('CATEGORY_EDIT_CATEGORY_CMS') },
+  deleteCategoryCms: { ...createRequestTypes('CATEGORY_DELETE_CATEGORY_CMS') },
+  getCategoriesCmsByParentId: {
+    ...createRequestTypes('CATEGORY_GET_CATEGORIES_CMS_BY_PARENT_ID')
+  },
+  getCategoryCms: { ...createRequestTypes('CATEGORY_GET_CATEGORY_CMS') },
+  getCategoryCmsConfig: {
+    ...createRequestTypes('CATEGORY_GET_CATEGORY_CMS_CONFIG')
+  },
+  setDisplayCategoryCms: {
+    ...createRequestTypes('CATEGORY_SET_DISPLAY_CATEGORY_CMS')
+  },
+
   CLEAN_MESSAGE: 'CATEGORY_CLEAN_MESSAGE',
   cleanMessage: () => action(categoryAction.CLEAN_MESSAGE, {}),
   CLEAN_DATA: 'CATEGORY_CLEAN_DATA',
@@ -39,6 +54,13 @@ export const categoryAction = {
         saga.watchGetCategories,
         saga.watchGetCategoriesByParentId,
         saga.watchGetCategory,
+        saga.watchAddCategoryCms,
+        saga.watchEditCategoryCms,
+        saga.watchDeleteCategoryCms,
+        saga.watchGetCategoriesCmsByParentId,
+        saga.watchGetCategoryCms,
+        saga.watchGetCategoryCmsConfig,
+        saga.watchSetDisplayCategoryCms,
         saga.watchGetCategoryConfig
       ];
 
@@ -91,6 +113,46 @@ export const categoryAction = {
         categoryAction.getCategoryConfig.REQUEST,
         getCategoryConfig
       );
+    },
+
+    *watchAddCategoryCms() {
+      yield takeEvery(categoryAction.addCategoryCms.REQUEST, addCategoryCms);
+    },
+
+    *watchEditCategoryCms() {
+      yield takeEvery(categoryAction.editCategoryCms.REQUEST, editCategoryCms);
+    },
+
+    *watchDeleteCategoryCms() {
+      yield takeEvery(
+        categoryAction.deleteCategoryCms.REQUEST,
+        deleteCategoryCms
+      );
+    },
+
+    *watchGetCategoriesCmsByParentId() {
+      yield takeEvery(
+        categoryAction.getCategoriesCmsByParentId.REQUEST,
+        getCategoriesCmsByParentId
+      );
+    },
+
+    *watchGetCategoryCms() {
+      yield takeEvery(categoryAction.getCategoryCms.REQUEST, getCategoryCms);
+    },
+
+    *watchGetCategoryCmsConfig() {
+      yield takeEvery(
+        categoryAction.getCategoryCmsConfig.REQUEST,
+        getCategoryCmsConfig
+      );
+    },
+
+    *watchSetDisplayCategoryCms() {
+      yield takeEvery(
+        categoryAction.setDisplayCategoryCms.REQUEST,
+        setDisplayCategoryCms
+      );
     }
   }
 };
@@ -138,4 +200,39 @@ const getCategory = utilAction.bind(
 const getCategoryConfig = utilAction.bind(
   categoryAction.getCategoryConfig,
   categoryServices.getCategoryConfig
+);
+
+const addCategoryCms = utilAction.bind(
+  categoryAction.addCategoryCms,
+  categoryServices.addCategoryCms
+);
+
+const editCategoryCms = utilAction.bind(
+  categoryAction.editCategoryCms,
+  categoryServices.editCategoryCms
+);
+
+const deleteCategoryCms = utilAction.bind(
+  categoryAction.deleteCategoryCms,
+  categoryServices.deleteCategoryCms
+);
+
+const getCategoriesCmsByParentId = utilAction.bind(
+  categoryAction.getCategoriesCmsByParentId,
+  categoryServices.getCategoriesCmsByParentId
+);
+
+const getCategoryCms = utilAction.bind(
+  categoryAction.getCategoryCms,
+  categoryServices.getCategoryCms
+);
+
+const getCategoryCmsConfig = utilAction.bind(
+  categoryAction.getCategoryCmsConfig,
+  categoryServices.getCategoryCmsConfig
+);
+
+const setDisplayCategoryCms = utilAction.bind(
+  categoryAction.setDisplayCategoryCms,
+  categoryServices.setDisplayCategoryCms
 );
