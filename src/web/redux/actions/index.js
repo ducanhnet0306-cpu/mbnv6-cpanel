@@ -35,3 +35,4 @@ export * from './brand-action';
 export * from './service-action';
 export * from './coupon-action';
 export * from './filter-action';
+export * from './reward-action';
