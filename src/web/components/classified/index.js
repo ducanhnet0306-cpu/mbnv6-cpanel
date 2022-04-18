@@ -10,7 +10,7 @@ import {
 import { useRouter } from 'next/router';
 import { useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { DataTable, Title, Truncate } from 'components/common';
+import { DataTable, RenderDate, Title, Truncate } from 'components/common';
 import * as yup from 'yup';
 import {
   classified_source,
@@ -35,6 +35,7 @@ import {
 } from '@mui/material';
 import { DatePicker } from '@mui/lab';
 import { toast } from 'react-toastify';
+import { DateFilterForm } from 'components/common/date-filter';
 
 const defaultWidth = { width: 200 };
 const defaultSx = { width: 200 };
@@ -55,22 +56,8 @@ const MenuProps = {
 const schema = yup
   .object({
     date_type: yup.string(),
-    start_date: yup
-      .date()
-      .nullable()
-      .typeError('Ngày bắt đầu không hợp lệ')
-      .max(
-        yup.ref('end_date'),
-        'Ngày bắt đầu không được lớn hơn ngày kết thúc'
-      ),
-    end_date: yup
-      .date()
-      .nullable()
-      .typeError('Ngày kết thúc không hợp lệ')
-      .min(
-        yup.ref('start_date'),
-        'Ngày kết thúc không được nhỏ hơn ngày bắt đầu'
-      )
+    start_date: yup.string(),
+    end_date: yup.string()
   })
   .required();
 
@@ -97,15 +84,15 @@ const keywordTypes = [
   {
     value: 'classifiedsId',
     label: 'Mã tin'
-  },
-  {
-    value: 'updatedBy',
-    label: 'Nhân viên sửa'
-  },
-  {
-    value: 'processedBy',
-    label: 'Nhân viên duyệt'
   }
+  // {
+  //   value: 'updatedBy',
+  //   label: 'Nhân viên sửa'
+  // },
+  // {
+  //   value: 'processedBy',
+  //   label: 'Nhân viên duyệt'
+  // }
 ];
 
 const process_state_type = [
@@ -121,6 +108,19 @@ const Classified = ({ isClassifiedApproval }) => {
   const dispatch = useDispatch();
   const curDate = new Date();
   const defaultStartDate = new Date(curDate.setDate(curDate.getDate() - 180));
+
+  const [rangeDate, setRangeDate] = useState({
+    error: false,
+    keyDate: 1,
+    beginDate: new Date(),
+    endDate: new Date()
+  });
+
+  useEffect(() => {
+    setValue('start_date', rangeDate.beginDate);
+    setValue('end_date', rangeDate.endDate);
+    setValue('key_date', rangeDate.keyDate);
+  }, [rangeDate]);
 
   // Render.
   const renderContent = cell => {
@@ -181,7 +181,7 @@ const Classified = ({ isClassifiedApproval }) => {
           Nguồn đăng: {original.source_name}
         </Typography>
         <Typography variant="subtitle1" color="gray">
-          Thời điểm Up: {original.up_schedule}
+          Thời điểm Up: {original.up_schedule_display}
         </Typography>
         <Typography variant="subtitle1" color="gray">
           Lượt xem: {original.total_views}
@@ -261,14 +261,15 @@ const Classified = ({ isClassifiedApproval }) => {
       process_state: process_state_type[0].value,
       date_type: dateTypes[0].value,
       source_id: classified_source[0].value,
-      start_date: defaultStartDate,
-      end_date: new Date(),
+      start_date: '',
+      end_date: '',
       keyword_type: '',
       keyword: '',
       manage_by: 0,
       service_id: '',
       city_id: 0,
-      category_id: 0
+      category_id: 0,
+      key_date: 1
     },
     resolver: yupResolver(schema),
     mode: 'onBlur'
@@ -299,12 +300,6 @@ const Classified = ({ isClassifiedApproval }) => {
   useEffect(() => {
     if (location.hash) {
       const params = parse(location.hash, { parseNumbers: true });
-      if (params.start_date) {
-        params.start_date = new Date(params.start_date);
-      }
-      if (params.end_date) {
-        params.end_date = new Date(params.end_date);
-      }
       reset(params);
       fetchClassifieds(params, params.offset, params.limit);
     } else if (!isClassifiedApproval) {
@@ -354,16 +349,9 @@ const Classified = ({ isClassifiedApproval }) => {
 
   const onSubmit = e => {
     e.preventDefault();
-
-    const [startDate, endDate] = getValues(['start_date', 'end_date']);
-    if (startDate !== null || endDate !== null) {
-      if (startDate === null || !isDateValid(startDate)) {
-        setValue('start_date', new Date());
-      } else if (endDate === null || !isDateValid(endDate)) {
-        setValue('end_date', new Date());
-      }
+    if (!rangeDate.error) {
+      handleSubmit(onGetClassifieds)();
     }
-    handleSubmit(onGetClassifieds)();
   };
 
   const onGetClassifieds = values => {
@@ -374,13 +362,6 @@ const Classified = ({ isClassifiedApproval }) => {
     if (isClassifiedApproval) {
       params.offset = offset;
       params.limit = limit;
-      const { start_date, end_date } = params;
-      if (start_date !== null && end_date !== null) {
-        // Ngày bắt đầu cần có time là '00:00:00'.
-        params.start_date = resetTime(start_date, 0, 0, 0).toISOString();
-        // Ngày kết thúc cần có time là '23:59:59'.
-        params.end_date = resetTime(end_date, 23, 59, 59, 999).toISOString();
-      }
       router.push(
         {
           pathname: '/classifieds',
@@ -484,79 +465,33 @@ const Classified = ({ isClassifiedApproval }) => {
                   )}
                 />
               </FormControl>
-              <Controller
-                name="start_date"
-                control={control}
-                render={({ field }) => (
-                  <DatePicker
-                    {...field}
-                    label="Ngày bắt đầu"
-                    inputFormat={defaultDateFormat}
-                    mask={defaultDateMask}
-                    maxDate={watch('end_date') || new Date()}
-                    onChange={date => {
-                      if (date !== null && isDateValid(date)) {
-                        const endDate = getValues('end_date');
-                        if (endDate === null) {
-                          setValue('end_date', new Date());
-                        }
-                      }
-                      field.onChange(date);
-                    }}
-                    renderInput={params => (
-                      <TextField
-                        {...params}
-                        style={defaultWidth}
-                        error={!!errors.start_date}
-                        helperText={errors.start_date?.message}
-                      />
-                    )}
-                  />
-                )}
+
+              <DateFilterForm
+                width={200}
+                spacing={2}
+                direction="row"
+                value={rangeDate}
+                onChange={setRangeDate}
               />
-              <Controller
-                name="end_date"
-                control={control}
-                render={({ field }) => (
-                  <DatePicker
-                    {...field}
-                    label="Ngày kết thúc"
-                    inputFormat={defaultDateFormat}
-                    mask={defaultDateMask}
-                    minDate={watch('start_date')}
-                    maxDate={new Date()}
-                    onChange={date => {
-                      if (date !== null && isDateValid(date)) {
-                        const startDate = getValues('start_date');
-                        if (startDate === null) {
-                          setValue('start_date', new Date());
-                        }
-                      }
-                      field.onChange(date);
-                    }}
-                    renderInput={params => (
-                      <TextField
-                        {...params}
-                        style={defaultWidth}
-                        error={!!errors.end_date}
-                        helperText={errors.end_date?.message}
-                      />
-                    )}
-                  />
-                )}
-              />
+
               <FormControl style={defaultWidth}>
                 <InputLabel id="service_type_label">Loại dịch vụ</InputLabel>
                 <Controller
                   name="service_id"
                   control={control}
-                  render={({ field }) => (
+                  render={({
+                    field: { value, name, ref, onBlur, onChange }
+                  }) => (
                     <Select
-                      {...field}
                       labelId="service_type_label"
                       label="Loại dịch vụ"
                       variant="outlined"
+                      value={value || 0}
+                      onChange={onChange}
                     >
+                      <MenuItem key={0} value={0}>
+                        Tất cả
+                      </MenuItem>
                       {serviceItems.map(option => (
                         <MenuItem key={option.id} value={option.id}>
                           {option.name}
@@ -578,7 +513,7 @@ const Classified = ({ isClassifiedApproval }) => {
                   }) => (
                     <Select
                       id={name}
-                      value={value || ''}
+                      value={value || 0}
                       ref={ref}
                       onBlur={onBlur}
                       onChange={onChange}
@@ -587,6 +522,9 @@ const Classified = ({ isClassifiedApproval }) => {
                       variant="outlined"
                       MenuProps={MenuProps}
                     >
+                      <MenuItem key={0} value={0}>
+                        Tất cả
+                      </MenuItem>
                       {cityItems.map(option => (
                         <MenuItem key={option.id} value={option.id}>
                           {option.name}
@@ -606,7 +544,7 @@ const Classified = ({ isClassifiedApproval }) => {
                   }) => (
                     <Select
                       id={name}
-                      value={value || ''}
+                      value={value || 0}
                       ref={ref}
                       onBlur={onBlur}
                       onChange={onChange}
@@ -616,6 +554,9 @@ const Classified = ({ isClassifiedApproval }) => {
                       sx={defaultWidth}
                       MenuProps={MenuProps}
                     >
+                      <MenuItem key={0} value={0}>
+                        Tất cả
+                      </MenuItem>
                       {categories_1.map(option => (
                         <MenuItem key={option.id} value={option.id}>
                           {option.name}
@@ -635,7 +576,7 @@ const Classified = ({ isClassifiedApproval }) => {
                   }) => (
                     <Select
                       id={name}
-                      value={value || ''}
+                      value={value || 0}
                       ref={ref}
                       onBlur={onBlur}
                       onChange={onChange}
@@ -644,6 +585,9 @@ const Classified = ({ isClassifiedApproval }) => {
                       variant="outlined"
                       MenuProps={MenuProps}
                     >
+                      <MenuItem key={0} value={0}>
+                        Tất cả
+                      </MenuItem>
                       {compactCpanels.map(option => (
                         <MenuItem key={option.id} value={option.id}>
                           {option.user_name}
