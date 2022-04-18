@@ -31,7 +31,11 @@ import {
   TextField,
   Stack,
   Select,
-  Typography
+  Typography,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions
 } from '@mui/material';
 import { DatePicker } from '@mui/lab';
 import { toast } from 'react-toastify';
@@ -39,8 +43,8 @@ import { DateFilterForm } from 'components/common/date-filter';
 
 const defaultWidth = { width: 200 };
 const defaultSx = { width: 200 };
-
-const limit = 20;
+const defaultSxTime = { width: 100 };
+const defaultSize = 'small';
 
 const ITEM_HEIGHT = 48;
 const ITEM_PADDING_TOP = 8;
@@ -48,7 +52,7 @@ const MenuProps = {
   PaperProps: {
     style: {
       maxHeight: ITEM_HEIGHT * 4.5 + ITEM_PADDING_TOP,
-      width: 200
+      width: 100
     }
   }
 };
@@ -60,6 +64,340 @@ const schema = yup
     end_date: yup.string()
   })
   .required();
+
+const timeData = [
+  {
+    value: '00',
+    label: '00'
+  },
+  {
+    value: '01',
+    label: '01'
+  },
+  {
+    value: '03',
+    label: '03'
+  },
+  {
+    value: '04',
+    label: '04'
+  },
+  {
+    value: '05',
+    label: '05'
+  },
+  {
+    value: '06',
+    label: '06'
+  },
+  {
+    value: '07',
+    label: '07'
+  },
+  {
+    value: '08',
+    label: '08'
+  },
+  {
+    value: '09',
+    label: '09'
+  },
+  {
+    value: '10',
+    label: '10'
+  },
+  {
+    value: '11',
+    label: '11'
+  },
+  {
+    value: '12',
+    label: '12'
+  },
+  {
+    value: '13',
+    label: '13'
+  },
+  {
+    value: '14',
+    label: '14'
+  },
+  {
+    value: '15',
+    label: '15'
+  },
+  {
+    value: '16',
+    label: '16'
+  },
+  {
+    value: '17',
+    label: '17'
+  },
+  {
+    value: '18',
+    label: '18'
+  },
+  {
+    value: '19',
+    label: '19'
+  },
+  {
+    value: '20',
+    label: '20'
+  },
+  {
+    value: '21',
+    label: '21'
+  },
+  {
+    value: '22',
+    label: '22'
+  },
+  {
+    value: '23',
+    label: '23'
+  }
+];
+
+const minsData = [
+  {
+    value: '00',
+    label: '00'
+  },
+  {
+    value: '01',
+    label: '01'
+  },
+  {
+    value: '03',
+    label: '03'
+  },
+  {
+    value: '04',
+    label: '04'
+  },
+  {
+    value: '05',
+    label: '05'
+  },
+  {
+    value: '06',
+    label: '06'
+  },
+  {
+    value: '07',
+    label: '07'
+  },
+  {
+    value: '08',
+    label: '08'
+  },
+  {
+    value: '09',
+    label: '09'
+  },
+  {
+    value: '10',
+    label: '10'
+  },
+  {
+    value: '11',
+    label: '11'
+  },
+  {
+    value: '12',
+    label: '12'
+  },
+  {
+    value: '13',
+    label: '13'
+  },
+  {
+    value: '14',
+    label: '14'
+  },
+  {
+    value: '15',
+    label: '15'
+  },
+  {
+    value: '16',
+    label: '16'
+  },
+  {
+    value: '17',
+    label: '17'
+  },
+  {
+    value: '18',
+    label: '18'
+  },
+  {
+    value: '19',
+    label: '19'
+  },
+  {
+    value: '20',
+    label: '20'
+  },
+  {
+    value: '21',
+    label: '21'
+  },
+  {
+    value: '22',
+    label: '22'
+  },
+  {
+    value: '23',
+    label: '23'
+  },
+  {
+    value: '24',
+    label: '24'
+  },
+  {
+    value: '25',
+    label: '25'
+  },
+  {
+    value: '26',
+    label: '26'
+  },
+  {
+    value: '27',
+    label: '27'
+  },
+  {
+    value: '28',
+    label: '28'
+  },
+  {
+    value: '29',
+    label: '29'
+  },
+  {
+    value: '30',
+    label: '30'
+  },
+  {
+    value: '31',
+    label: '31'
+  },
+  {
+    value: '32',
+    label: '32'
+  },
+  {
+    value: '33',
+    label: '33'
+  },
+  {
+    value: '34',
+    label: '34'
+  },
+  {
+    value: '35',
+    label: '35'
+  },
+  {
+    value: '36',
+    label: '36'
+  },
+  {
+    value: '37',
+    label: '37'
+  },
+  {
+    value: '38',
+    label: '38'
+  },
+  {
+    value: '39',
+    label: '39'
+  },
+  {
+    value: '40',
+    label: '40'
+  },
+  {
+    value: '41',
+    label: '41'
+  },
+  {
+    value: '42',
+    label: '42'
+  },
+  {
+    value: '43',
+    label: '43'
+  },
+  {
+    value: '44',
+    label: '44'
+  },
+  {
+    value: '45',
+    label: '45'
+  },
+  {
+    value: '46',
+    label: '46'
+  },
+  {
+    value: '47',
+    label: '47'
+  },
+  {
+    value: '48',
+    label: '48'
+  },
+  {
+    value: '49',
+    label: '49'
+  },
+  {
+    value: '50',
+    label: '50'
+  },
+  {
+    value: '51',
+    label: '51'
+  },
+  {
+    value: '52',
+    label: '52'
+  },
+  {
+    value: '53',
+    label: '53'
+  },
+  {
+    value: '54',
+    label: '54'
+  },
+  {
+    value: '55',
+    label: '55'
+  },
+  {
+    value: '56',
+    label: '56'
+  },
+  {
+    value: '57',
+    label: '57'
+  },
+  {
+    value: '58',
+    label: '58'
+  },
+  {
+    value: '59',
+    label: '59'
+  }
+];
 
 const dateTypes = [
   {
@@ -108,6 +446,21 @@ const Classified = ({ isClassifiedApproval }) => {
   const dispatch = useDispatch();
   const curDate = new Date();
   const defaultStartDate = new Date(curDate.setDate(curDate.getDate() - 180));
+  const [open, setOpen] = useState(false);
+
+  const handleClickOpen = () => {
+    setOpen(true);
+  };
+
+  const handleClose = () => {
+    setOpen(false);
+  };
+
+  const [inputTime, setInputTime] = useState({});
+
+  const handleChange = value => event => {
+    setInputTime({ ...inputTime, [value]: event.target.value });
+  };
 
   const [rangeDate, setRangeDate] = useState({
     error: false,
@@ -213,6 +566,14 @@ const Classified = ({ isClassifiedApproval }) => {
             }}
           >
             Duyệt tin
+          </Button>
+          <Button
+            color="primary"
+            size="small"
+            variant="contained"
+            onClick={handleClickOpen}
+          >
+            Thởi gian up
           </Button>
         </Stack>
       </>
@@ -656,6 +1017,56 @@ const Classified = ({ isClassifiedApproval }) => {
         pageCount={tableItems.pageCount}
         hiddenColumns={['id', 'is_error', 'is_paid']}
       />
+
+      <div>
+        <Dialog open={open}>
+          <DialogTitle>Thay đổi thời điểm UP</DialogTitle>
+          <DialogContent>
+            <Stack direction="row" spacing={2} style={{ padding: '10px' }}>
+              <h5>Thởi điểm UP:</h5>
+              <FormControl>
+                <Select
+                  id="time"
+                  select
+                  MenuProps={MenuProps}
+                  sx={defaultSxTime}
+                  size={defaultSize}
+                  value={inputTime?.time}
+                  onChange={handleChange('time')}
+                >
+                  {timeData.map(option => (
+                    <MenuItem key={option.value} value={option.value}>
+                      {option.label}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+              <p>:</p>
+              <FormControl>
+                <Select
+                  id="time"
+                  select
+                  MenuProps={MenuProps}
+                  sx={defaultSxTime}
+                  size={defaultSize}
+                  value={inputTime?.mins}
+                  onChange={handleChange('mins')}
+                >
+                  {minsData.map(option => (
+                    <MenuItem key={option.value} value={option.value}>
+                      {option.label}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+            </Stack>
+          </DialogContent>
+          <DialogActions>
+            <Button>Lưu thay đổi</Button>
+            <Button onClick={handleClose}>Cancel</Button>
+          </DialogActions>
+        </Dialog>
+      </div>
     </Box>
   );
 };
