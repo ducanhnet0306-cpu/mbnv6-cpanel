@@ -265,6 +265,7 @@ export const resources = {
     codeIsRequired: 'Thiếu thông tin mã chuyên mục',
     nameIsRequired: 'Thiếu thông tin tên chuyên mục',
     codeUrlIsRequired: 'Thiếu url chuyên mục',
+    publishIsRequired: 'Thiếu thông tin hiển thị',
     sortIsInvalid: 'Sort phải lớn hơn 0'
   },
   filter: {

@@ -40,6 +40,37 @@ export const initialState = {
     message: { type: null, content: null }
   },
 
+  addCategoryCms: {
+    ...apiState,
+    id: undefined
+  },
+
+  editCategoryCms: {
+    ...apiState
+  },
+
+  getCategoryCms: {
+    ...apiState,
+    result: null
+  },
+
+  getCategoriesCmsByParentId: {
+    ...apiState,
+    parent_id: 0,
+    site_id: 0,
+    status: 1,
+    results: {},
+    onDelete: false
+  },
+
+  getCategoryCmsConfig: {
+    loading: false,
+    getCategoryCmsConfig: undefined,
+    message: { type: null, content: null }
+  },
+
+  setDisplayCategoryCms: {},
+
   message: {
     type: null,
     content: null
@@ -354,6 +385,278 @@ function categoryReducer(state = initialState, action) {
       return {
         ...state,
         getCategoriesByParentId: {
+          ...apiState,
+          message: {
+            type: MSG_TYPES.ERROR,
+            content: error.message
+          }
+        }
+      };
+    }
+
+    // GET (category cms).
+    case categoryAction.getCategoryCms.REQUEST: {
+      return {
+        ...state,
+        getCategoryCms: {
+          ...state.getCategoryCms,
+          loading: true
+        }
+      };
+    }
+
+    case categoryAction.getCategoryCms.SUCCESS: {
+      return {
+        ...state,
+        getCategoryCms: {
+          ...apiState,
+          result: response
+        }
+      };
+    }
+
+    case categoryAction.getCategoryCms.FAILURE: {
+      return {
+        ...state,
+        getCategoryCms: {
+          ...apiState,
+          message: { type: MSG_TYPES.ERROR, message: error.message },
+          result: null
+        }
+      };
+    }
+
+    // GET (categories cms).
+    case categoryAction.getCategoriesCmsByParentId.REQUEST: {
+      return {
+        ...state,
+        addCategoryCms: {
+          ...apiState,
+          id: undefined
+        },
+        editCategoryCms: {
+          ...apiState
+        },
+        getCategoriesCmsByParentId: {
+          ...state.getCategoriesByParentId,
+          ...apiState,
+          loading: true,
+          parent_id: action.id,
+          site_id: action.site_id,
+          status: action.status
+        }
+      };
+    }
+
+    case categoryAction.getCategoriesCmsByParentId.SUCCESS: {
+      let { total, items } = response;
+      let pageInfo = getPageInfo(p.offset, 20, total);
+
+      addIndex(items, p.offset);
+
+      return {
+        ...state,
+        getCategoriesCmsByParentId: {
+          ...state.getCategoriesCmsByParentId,
+          loading: false,
+          results: {
+            items: items,
+            total: total,
+            ...pageInfo
+          },
+          onDelete: false
+        }
+      };
+    }
+
+    case categoryAction.getCategoriesCmsByParentId.FAILURE: {
+      return {
+        ...state,
+        getCategoriesCmsByParentId: {
+          ...state.getCategoriesByParentId,
+          ...apiState,
+          message: { type: MSG_TYPES.ERROR, content: error.message },
+          results: {}
+        }
+      };
+    }
+
+    // GET (category cms config).
+    case categoryAction.getCategoryCmsConfig.REQUEST: {
+      return {
+        ...state,
+        getCategoryCmsConfig: {
+          ...state.getCategoryCmsConfig,
+          loading: true,
+          getCategoryCmsConfig: undefined
+        }
+      };
+    }
+
+    case categoryAction.getCategoryCmsConfig.SUCCESS: {
+      return {
+        ...state,
+        getCategoryCmsConfig: {
+          ...state.getCategoryCmsConfig,
+          loading: false,
+          getCategoryCmsConfig: response
+        }
+      };
+    }
+
+    case categoryAction.getCategoryCmsConfig.FAILURE: {
+      return {
+        ...state,
+        getCategoryCmsConfig: {
+          ...state.getCategoryCmsConfig,
+          loading: false,
+          message: { type: 'error', content: error.message }
+        }
+      };
+    }
+
+    // POST (category cms).
+    case categoryAction.addCategoryCms.REQUEST: {
+      return {
+        ...state,
+        addCategoryCms: {
+          ...apiState,
+          loading: true
+        }
+      };
+    }
+
+    case categoryAction.addCategoryCms.SUCCESS: {
+      return {
+        ...state,
+        addCategoryCms: {
+          ...apiState,
+          message: {
+            type: MSG_TYPES.SUCCESS,
+            content: response.message
+          },
+          id: response.id
+        }
+      };
+    }
+
+    case categoryAction.addCategoryCms.FAILURE: {
+      return {
+        ...state,
+        addCategoryCms: {
+          ...apiState,
+          message: {
+            type: MSG_TYPES.ERROR,
+            content: error.message
+          }
+        }
+      };
+    }
+
+    // PUT (category cms).
+    case categoryAction.editCategoryCms.REQUEST: {
+      return {
+        ...state,
+        editCategoryCms: {
+          ...apiState,
+          loading: true
+        }
+      };
+    }
+
+    case categoryAction.editCategoryCms.SUCCESS: {
+      delete p.type;
+
+      return {
+        ...state,
+        editCategoryCms: {
+          ...apiState,
+          message: {
+            type: MSG_TYPES.SUCCESS,
+            content: response.message
+          }
+        },
+        getCategoryCms: {
+          ...apiState,
+          result: { ...p }
+        },
+        onToggle: p.enabled !== undefined ? !state.onToggle : state.onToggle
+      };
+    }
+
+    case categoryAction.editCategoryCms.FAILURE: {
+      return {
+        ...state,
+        editCategoryCms: {
+          ...apiState,
+          message: {
+            type: MSG_TYPES.ERROR,
+            content: error.message
+          }
+        }
+      };
+    }
+
+    // PUT (category cms).
+    case categoryAction.setDisplayCategoryCms.REQUEST: {
+      return {
+        ...state,
+        setDisplayCategoryCms: {
+          ...apiState,
+          loading: true
+        }
+      };
+    }
+
+    case categoryAction.setDisplayCategoryCms.SUCCESS: {
+      return {
+        ...state,
+        onToggle: p.enabled !== undefined ? !state.onToggle : state.onToggle
+      };
+    }
+
+    case categoryAction.editCategoryCms.FAILURE: {
+      return {
+        ...state,
+        setDisplayCategoryCms: {
+          ...apiState,
+          message: {
+            type: MSG_TYPES.ERROR,
+            content: error.message
+          }
+        }
+      };
+    }
+
+    // DELETE (category cms).
+    case categoryAction.deleteCategoryCms.REQUEST: {
+      return {
+        ...state,
+        getCategoriesCmsByParentId: {
+          ...state.getCategoriesCmsByParentId,
+          loading: true
+        }
+      };
+    }
+
+    case categoryAction.deleteCategoryCms.SUCCESS: {
+      return {
+        ...state,
+        getCategoriesCmsByParentId: {
+          ...state.getCategoriesCmsByParentId,
+          message: {
+            type: MSG_TYPES.SUCCESS,
+            content: response.message
+          },
+          onDelete: true
+        }
+      };
+    }
+
+    case categoryAction.deleteCategoryCms.FAILURE: {
+      return {
+        ...state,
+        getCategoriesCmsByParentId: {
           ...apiState,
           message: {
             type: MSG_TYPES.ERROR,

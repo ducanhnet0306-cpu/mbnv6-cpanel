@@ -1,9 +1,12 @@
 import { stringify } from 'query-string';
 import { useApi } from './api';
 
+const CMS_API_URL = process.env.MBNV6_API_URL + '/cms/v1/';
 const LISTING_API_URL = process.env.MBNV6_API_URL + '/listing/v1/';
 const usePrivateApi = () => useApi(LISTING_API_URL, true);
 const usePublicApi = () => useApi(LISTING_API_URL, false);
+const usePrivateCmsApi = () => useApi(CMS_API_URL, true);
+const usePublicCmsApi = () => useApi(CMS_API_URL, false);
 
 export const categoryServices = {
   getCategoriesByFlowId: params =>
@@ -16,7 +19,21 @@ export const categoryServices = {
   deleteCategory: p => usePrivateApi().delete(`categories/${p.id}`),
   getCategories: p => usePublicApi().get(`cpanel/categories?${stringify(p)}`),
   getCategoriesByParentId: p =>
-    usePublicApi().get(`cpanel/categories/${p.id}/by-parent?${stringify(p)}`),
+    usePublicApi().get(
+      `cpanel/categories/${p.id}/by-parent?status=${p.status}&offset=${p.offset}`
+    ),
   getCategory: p => usePublicApi().get(`categories/${p.id}`),
-  getCategoryConfig: () => usePublicApi().get(`categories/config`)
+  getCategoryConfig: () => usePublicApi().get(`categories/config`),
+
+  addCategoryCms: p => usePrivateCmsApi().post(`categories`, p),
+  editCategoryCms: p => usePrivateCmsApi().put(`categories/${p.id}`, p),
+  deleteCategoryCms: p => usePrivateCmsApi().delete(`categories/${p.id}`),
+  getCategoryCms: p => usePrivateCmsApi().get(`categories/${p.id}`),
+  getCategoriesCmsByParentId: p =>
+    usePrivateCmsApi().get(
+      `categories/${p.id}/by-parent?site_id=${p.site_id}&status=${p.status}&offset=${p.offset}`
+    ),
+  getCategoryCmsConfig: () => usePublicCmsApi().get(`categories/config`),
+  setDisplayCategoryCms: p =>
+    usePrivateCmsApi().put(`categories/${p.id}/enabled`, p)
 };
