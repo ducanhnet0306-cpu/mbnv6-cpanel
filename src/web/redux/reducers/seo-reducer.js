@@ -1,0 +1,303 @@
+import { addIndex, DEFAULT_MSG, MSG_TYPES } from 'utils';
+const { seoAction, singleSeoActions } = require('redux/actions');
+
+const apiState = { loading: false, message: { ...DEFAULT_MSG }, result: null };
+
+const initialState = {
+  uploadImage: null,
+  seos: [],
+  loading: false,
+  open: false,
+  message: {
+    type: null,
+    content: null
+  },
+  addSeo: { ...apiState },
+  getSeo: { ...apiState },
+  putSeo: { ...apiState },
+
+  pageInitial: {
+    seo_pages: [],
+    refer_types: []
+  },
+
+  getCategoryConfig: {
+    ...apiState,
+    result: null,
+    loading: false
+  },
+  onDelete: false
+};
+
+function seoReducer(state = initialState, action) {
+  let res = action.response || {};
+  let p = action.p || {};
+
+  let { response, error } = action;
+
+  switch (action.type) {
+    case seoAction.resetState.type: {
+      return initialState;
+    }
+
+    case seoAction.fakeSeos.type: {
+      return {
+        ...state,
+        seos: { id: 0 }
+      };
+    }
+
+    case seoAction.getSeos.REQUEST: {
+      return {
+        ...state,
+        loading: true,
+        seos: [],
+        message: null
+      };
+    }
+    case seoAction.getSeos.SUCCESS: {
+      addIndex(res, 0);
+
+      return {
+        ...state,
+        seos: res,
+        loading: false,
+        onDelete: false
+      };
+    }
+    case seoAction.getSeos.FAILURE: {
+      return {
+        ...initialState,
+        pageInitial: {
+          ...state.pageInitial
+        },
+        getCategoryConfig: {
+          ...state.getCategoryConfig
+        },
+        open: true,
+        message: {
+          type: 'error',
+          content: action.error.message
+        }
+      };
+    }
+
+    //delete
+    case seoAction.deleteSeo.REQUEST: {
+      return {
+        ...state,
+        loading: true,
+        message: null
+      };
+    }
+
+    case seoAction.deleteSeo.SUCCESS: {
+      return {
+        ...state,
+        loading: false,
+        open: true,
+        message: {
+          type: 'success',
+          content: response.message
+        },
+        onDelete: true
+      };
+    }
+
+    case seoAction.deleteSeo.FAILURE: {
+      return {
+        ...state,
+        loading: false,
+        open: true,
+        message: {
+          type: 'error',
+          content: action.error.message
+        }
+      };
+    }
+
+    // begin upload image
+    case seoAction.uploadImage.REQUEST: {
+      return {
+        ...state,
+        loading: true,
+        message: null
+      };
+    }
+
+    case seoAction.uploadImage.SUCCESS: {
+      return {
+        ...state,
+        uploadImage: res,
+        loading: false
+      };
+    }
+
+    case seoAction.uploadImage.FAILURE: {
+      return {
+        ...initialState,
+        open: true,
+        message: {
+          type: 'error',
+          content: action.error.message
+        }
+      };
+    }
+    // end upload image
+
+    // Page Initial.
+    case seoAction.getPageInitial.REQUEST: {
+      return {
+        ...state,
+        pageInitial: {
+          ...initialState.pageInitial
+        },
+        loading: true
+      };
+    }
+    case seoAction.getPageInitial.SUCCESS: {
+      return {
+        ...state,
+        pageInitial: {
+          ...initialState.pageInitial,
+          seo_pages: response.seo_pages,
+          refer_types: response.refer_types
+        },
+        loading: false
+      };
+    }
+    case seoAction.getPageInitial.FAILURE: {
+      return {
+        ...state,
+        pageInitial: {
+          ...initialState.pageInitial
+        },
+        loading: false,
+        message: {
+          type: MSG_TYPES.ERROR,
+          content: error.message
+        }
+      };
+    }
+
+    // CLEAN MESSAGE
+    case singleSeoActions.CLEAN_MESSAGE: {
+      return { ...state, open: false, message: { type: null, content: null } };
+    }
+
+    // addSeo
+    case seoAction.addSeo.REQUEST: {
+      return {
+        ...state,
+        addSeo: { ...apiState, loading: true }
+      };
+    }
+
+    case seoAction.addSeo.SUCCESS: {
+      return {
+        ...state,
+        addSeo: { ...apiState, result: { message: 'success' } }
+      };
+    }
+
+    case seoAction.addSeo.FAILURE: {
+      return {
+        ...state,
+        addSeo: {
+          ...apiState,
+          message: { type: MSG_TYPES.ERROR, message: error.message }
+        }
+      };
+    }
+
+    // getSeo
+    case seoAction.getSeo.REQUEST: {
+      return {
+        ...state,
+        getSeo: { ...apiState, loading: true }
+      };
+    }
+
+    case seoAction.getSeo.SUCCESS: {
+      return {
+        ...state,
+        getSeo: { ...apiState, result: response },
+        seos: response
+      };
+    }
+
+    case seoAction.getSeo.FAILURE: {
+      return {
+        ...state,
+        getSeo: {
+          ...apiState,
+          message: { type: MSG_TYPES.ERROR, message: error.message }
+        }
+      };
+    }
+
+    // putSeo
+    case seoAction.putSeo.REQUEST: {
+      return {
+        ...state,
+        putSeo: { ...apiState, loading: true }
+      };
+    }
+
+    case seoAction.putSeo.SUCCESS: {
+      return {
+        ...state,
+        putSeo: { ...apiState, result: response }
+      };
+    }
+
+    case seoAction.putSeo.FAILURE: {
+      return {
+        ...state,
+        putSeo: {
+          ...apiState,
+          message: { type: MSG_TYPES.ERROR, message: error.message }
+        }
+      };
+    }
+    // GET Category Config.
+    case seoAction.getCategoryConfig.REQUEST: {
+      return {
+        ...state,
+        getCategoryConfig: {
+          ...initialState.getCategoryConfig,
+          loading: true,
+          message: null
+        }
+      };
+    }
+    case seoAction.getCategoryConfig.SUCCESS: {
+      return {
+        ...state,
+        getCategoryConfig: {
+          ...initialState.getCategoryConfig,
+          result: response,
+          message: null
+        }
+      };
+    }
+    case seoAction.getCategoryConfig.FAILURE: {
+      return {
+        ...state,
+        getCategoryConfig: {
+          ...initialState.getCategoryConfig,
+          loading: false,
+          message: {
+            type: MSG_TYPES.ERROR,
+            content: error.message
+          }
+        }
+      };
+    }
+    // GET CategoryConfig.
+    default:
+      return state;
+  }
+}
+
+export default seoReducer;

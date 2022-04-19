@@ -21,8 +21,8 @@ import { seoTemplateAction } from 'redux/actions';
 import { streetAction } from 'redux/actions';
 import { projectAction } from 'redux/actions';
 import { formatDateTime } from 'utils';
-import CategoryFilter from './category-filter';
-import ReferTypeFilter from './refer_type_filter';
+import CategoryFilter from '../category-filter';
+import ReferTypeFilter from '../refer_type_filter';
 import { toast } from 'react-toastify';
 import CheckIcon from '@mui/icons-material/Check';
 

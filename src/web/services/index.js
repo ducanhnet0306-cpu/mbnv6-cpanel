@@ -36,3 +36,4 @@ export * from './coupon-services';
 export * from './invoice-services';
 export * from './reward-services';
 export * from './news-services';
+export * from './seo-services';
