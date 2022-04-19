@@ -22,3 +22,4 @@ export * from './modal';
 export * from './selectfilter';
 export * from './field-input';
 export * from './truncate';
+export * from './categoryselection';

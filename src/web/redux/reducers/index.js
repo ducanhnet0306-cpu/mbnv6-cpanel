@@ -36,6 +36,7 @@ import serviceReducer from './service-reducer';
 import couponReducer from './coupon-reducer';
 import filterReducer from './filter-reducer';
 import rewardReducer from './reward-reducer';
+import newsReducer from './news-reducer';
 
 const rootReducer = combineReducers({
   city: cityReducer,
@@ -74,7 +75,8 @@ const rootReducer = combineReducers({
   service: serviceReducer,
   coupon: couponReducer,
   filter: filterReducer,
-  reward: rewardReducer
+  reward: rewardReducer,
+  news: newsReducer
 });
 
 export default rootReducer;

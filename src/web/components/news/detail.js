@@ -1,0 +1,512 @@
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import { DatePicker } from '@mui/lab';
+import {
+  Backdrop,
+  Button,
+  Checkbox,
+  CircularProgress,
+  FormControlLabel,
+  Stack,
+  TextField
+} from '@mui/material';
+import { CategorySelection, SelectFilter } from 'components/common';
+import EditorWrapper from 'components/news/editor';
+import InfoChip from 'components/common/infochip';
+import { useRouter } from 'next/router';
+import { parse } from 'query-string';
+import { useEffect, useRef, useState } from 'react';
+import { Controller, useForm } from 'react-hook-form';
+import { useDispatch, useSelector } from 'react-redux';
+import { toast } from 'react-toastify';
+import { newsAction } from 'redux/actions';
+import { websites } from 'utils';
+import { hardcodeReferType } from 'services';
+
+const defaultValues = {
+  category_id: 0,
+  site_id: 1,
+  refer_code: '',
+  url: '',
+  title: '',
+  body: '',
+  seo_keyword: '',
+  seo_description: '',
+  seo_canonical: '',
+  seo_breadcrumb: '',
+  seo_robots: '',
+  publish: false,
+  is_focus: false,
+  is_approved: false,
+  sort: 0
+};
+
+const refer_type_id = 11;
+
+const defaultDateFormat = 'dd/MM/yyyy';
+const minWidth = 224;
+
+const CDN_URL = process.env.CDN_URL;
+
+function CategoryWrapper({ value, onChange, categoriesDataSource }) {
+  const api = useRef();
+  useEffect(() => {
+    if (value >= 0 && api.current && categoriesDataSource) {
+      api.current.setCategoryId(value);
+    }
+  }, [categoriesDataSource, value]);
+
+  return (
+    <CategorySelection
+      styles={{ flexBasis: minWidth }}
+      dataSource={categoriesDataSource}
+      label="Chuyên mục"
+      onChange={onChange}
+      refApi={ref => (api.current = ref)}
+    />
+  );
+}
+
+export function NewsInformation({ mode }) {
+  const router = useRouter();
+
+  const dispatch = useDispatch();
+  const {
+    getNews,
+    updateNews,
+    addNews,
+    getCategoriesConfig: { result: categoriesDataSource }
+  } = useSelector(x => x.news);
+
+  const { result } = getNews;
+
+  const {
+    control,
+    handleSubmit,
+    reset,
+    getValues,
+    setValue,
+    formState: { errors, isSubmitting, isDirty }
+  } = useForm({
+    mode: 'onBlur',
+    defaultValues: defaultValues
+  });
+
+  const [medias, setMedias] = useState([]);
+
+  const isEdit = mode === 'edit';
+
+  useEffect(() => {
+    dispatch(newsAction.getCategoriesConfig.request());
+
+    const { id } = parse(location.hash, { parseNumbers: true });
+    if (!isEdit) {
+      reset({
+        ...defaultValues
+      });
+    } else {
+      dispatch(newsAction.getNews.request({ id }));
+    }
+    return () => {
+      dispatch(newsAction.resetState);
+    };
+  }, []);
+
+  // Handle initial data successfully
+  useEffect(() => {
+    if (result) {
+      reset({ ...result });
+    }
+  }, [result]);
+
+  // Handle error of getNews action
+  useEffect(() => {
+    const {
+      message: { type, message },
+      loading
+    } = getNews;
+    if (!loading && type) {
+      toast.error(message);
+    }
+  }, [getNews.loading]);
+
+  // Handle error of updateNews action
+  useEffect(() => {
+    const {
+      message: { type, message },
+      loading
+    } = updateNews;
+    if (!loading && type) {
+      toast.error(message);
+    }
+  }, [updateNews.loading]);
+
+  // Handle error of addNews action
+  useEffect(() => {
+    const {
+      message: { type, message },
+      loading
+    } = addNews;
+    if (!loading && type) {
+      toast.error(message);
+    }
+  }, [addNews.loading]);
+
+  // Handle success of updateNews action
+  useEffect(() => {
+    if (updateNews.result) {
+      const { message } = updateNews.result;
+      toast.success(message);
+      dispatch(newsAction.getNews.request({ id: result.id }));
+    }
+  }, [updateNews.result]);
+
+  // Handle success of addNews action
+  useEffect(() => {
+    if (addNews.result) {
+      const { message } = addNews.result;
+      toast.success(message);
+      setTimeout(() => {
+        router.back();
+      }, 10);
+    }
+  }, [addNews.result]);
+
+  const onSubmit = (data, e) => {
+    e.preventDefault();
+
+    let images = null;
+    if (medias.length > 0) {
+      const db = hardcodeReferType[refer_type_id];
+      images = medias.map(x => ({
+        id: x.id,
+        url: `${CDN_URL}${db.uri}/${x.url}`,
+        thumb_url: `${CDN_URL}${db.uri}/${db.thumb}${x.url}`
+      }));
+    }
+    const buildParams = {
+      ...data,
+      images,
+      body: tinymce.activeEditor.getContent()
+    };
+
+    if (isEdit) {
+      dispatch(newsAction.updateNews.request(buildParams));
+      return;
+    }
+    dispatch(newsAction.addNews.request(buildParams));
+  };
+
+  if (isEdit) {
+    if (getNews.loading) {
+      return (
+        <Backdrop
+          sx={{ color: '#fff', zIndex: theme => theme.zIndex.drawer + 1 }}
+          open
+        >
+          <CircularProgress color="inherit" />
+        </Backdrop>
+      );
+    }
+    if (!result) {
+      return '';
+    }
+  }
+
+  return (
+    <Stack sx={{ mt: 2 }}>
+      {/* Title */}
+      <Stack gap={2} direction="row">
+        <Button
+          variant="contained"
+          startIcon={<ArrowBackIcon />}
+          onClick={() => router.back()}
+        >
+          Quay lại
+        </Button>
+        <h1>{isEdit ? 'Cập nhật' : 'Thêm mới'} tin tức</h1>
+      </Stack>
+      <br />
+
+      {/* Editable */}
+      <form id="form" onSubmit={handleSubmit(onSubmit)}>
+        {/* <Loading loading={putPostingFlowField.loading} /> */}
+
+        <Stack sx={{ mb: 2, mx: -1 }} direction="row">
+          <Controller
+            name="site_id"
+            control={control}
+            render={({ field: { onChange, onBlur, value, ref } }) => (
+              <SelectFilter
+                sx={{ flexBasis: minWidth }}
+                dataSource={websites}
+                label="Site"
+                onChange={onChange}
+                value={value}
+              />
+            )}
+          />
+
+          <Controller
+            name="category_id"
+            control={control}
+            render={({ field: { onChange, onBlur, value, ref } }) => (
+              <CategoryWrapper
+                onChange={onChange}
+                categoriesDataSource={categoriesDataSource}
+                value={value}
+              />
+            )}
+          />
+        </Stack>
+
+        <Stack sx={{ mb: 2 }}>
+          <Controller
+            name="refer_code"
+            control={control}
+            render={({ field: { onChange, onBlur, value, ref } }) => (
+              <TextField
+                label="Mã"
+                onChange={onChange}
+                onBlur={onBlur}
+                value={value}
+                inputRef={ref}
+              />
+            )}
+          />
+        </Stack>
+
+        <Stack sx={{ mb: 2 }}>
+          <Controller
+            name="url"
+            control={control}
+            render={({ field: { onChange, onBlur, value, ref } }) => (
+              <TextField
+                label="Url"
+                onChange={onChange}
+                onBlur={onBlur}
+                value={value}
+                inputRef={ref}
+              />
+            )}
+          />
+        </Stack>
+
+        <Stack sx={{ mb: 2 }}>
+          <Controller
+            name="title"
+            control={control}
+            render={({ field: { onChange, onBlur, value, ref } }) => (
+              <TextField
+                label="Title"
+                onChange={onChange}
+                onBlur={onBlur}
+                value={value}
+                inputRef={ref}
+              />
+            )}
+          />
+        </Stack>
+
+        <Stack sx={{ mb: 2, gap: 2 }}>
+          <EditorWrapper
+            refer_id={result?.id}
+            refer_type_id={refer_type_id}
+            footer={result?.body || ''}
+            onUpdateMedia={setMedias}
+          />
+        </Stack>
+
+        <Stack sx={{ mb: 2 }}>
+          <Controller
+            name="seo_keyword"
+            control={control}
+            render={({ field: { onChange, onBlur, value, ref } }) => (
+              <TextField
+                label="Seo Keyword"
+                onChange={onChange}
+                onBlur={onBlur}
+                value={value}
+                inputRef={ref}
+                multiline
+                minRows={3}
+              />
+            )}
+          />
+        </Stack>
+
+        <Stack sx={{ mb: 2 }}>
+          <Controller
+            name="seo_description"
+            control={control}
+            render={({ field: { onChange, onBlur, value, ref } }) => (
+              <TextField
+                label="Seo Description"
+                onChange={onChange}
+                onBlur={onBlur}
+                value={value}
+                inputRef={ref}
+                multiline
+                minRows={3}
+              />
+            )}
+          />
+        </Stack>
+
+        <Stack sx={{ mb: 2 }}>
+          <Controller
+            name="seo_canonical"
+            control={control}
+            render={({ field: { onChange, onBlur, value, ref } }) => (
+              <TextField
+                label="Seo Canonical"
+                onChange={onChange}
+                onBlur={onBlur}
+                value={value}
+                inputRef={ref}
+                multiline
+                minRows={3}
+              />
+            )}
+          />
+        </Stack>
+
+        <Stack sx={{ mb: 2 }}>
+          <Controller
+            name="seo_breadcrumb"
+            control={control}
+            render={({ field: { onChange, onBlur, value, ref } }) => (
+              <TextField
+                label="Seo Breadcrumb"
+                onChange={onChange}
+                onBlur={onBlur}
+                value={value}
+                inputRef={ref}
+                multiline
+                minRows={3}
+              />
+            )}
+          />
+        </Stack>
+
+        <Stack sx={{ mb: 2 }}>
+          <Controller
+            name="seo_robots"
+            control={control}
+            render={({ field: { onChange, onBlur, value, ref } }) => (
+              <TextField
+                label="Seo Robots"
+                onChange={onChange}
+                onBlur={onBlur}
+                value={value}
+                inputRef={ref}
+                multiline
+                minRows={3}
+              />
+            )}
+          />
+        </Stack>
+
+        <Stack sx={{ mb: 2 }} gap={2} direction="row" flexWrap="wrap">
+          <Controller
+            name="publish"
+            control={control}
+            render={({ field: { onChange, onBlur, value, ref } }) => (
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    onChange={onChange}
+                    checked={value}
+                    inputRef={ref}
+                  />
+                }
+                label="Publish"
+              />
+            )}
+          />
+
+          <Controller
+            name="is_focus"
+            control={control}
+            render={({ field: { onChange, onBlur, value, ref } }) => (
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    onChange={onChange}
+                    checked={value}
+                    inputRef={ref}
+                  />
+                }
+                label="Focus"
+              />
+            )}
+          />
+
+          <Controller
+            name="is_approved"
+            control={control}
+            render={({ field: { onChange, onBlur, value, ref } }) => (
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    onChange={onChange}
+                    checked={value}
+                    inputRef={ref}
+                  />
+                }
+                label="Approved"
+              />
+            )}
+          />
+
+          <Controller
+            name="sort"
+            control={control}
+            render={({ field: { onChange, onBlur, value, ref } }) => (
+              <TextField
+                label="Sort"
+                onChange={onChange}
+                onBlur={onBlur}
+                value={value}
+                inputRef={ref}
+              />
+            )}
+          />
+          {/* */}
+        </Stack>
+      </form>
+
+      {isEdit && (
+        <>
+          {/* Info */}
+          <Stack sx={{ mb: 2 }} gap={2} direction="row" flexWrap="wrap">
+            <InfoChip
+              label="tạo"
+              created_by={result.created_by}
+              createddate={result.created}
+            />
+
+            <InfoChip
+              label="cập nhật"
+              created_by={result.updated_by}
+              createddate={result.updated}
+            />
+          </Stack>
+        </>
+      )}
+
+      {/* Action */}
+      <Stack>
+        <Button
+          sx={{ maxWidth: 415 }}
+          variant="contained"
+          color="success"
+          disabled={isSubmitting}
+          form="form"
+          type="submit"
+        >
+          {isEdit ? 'Áp dụng' : 'Thêm mới'}
+        </Button>
+      </Stack>
+    </Stack>
+  );
+}

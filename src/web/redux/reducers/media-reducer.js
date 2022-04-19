@@ -2,6 +2,7 @@ import { addIndex } from 'utils';
 const { mediaAction, singleMediasActions } = require('redux/actions');
 
 const initialState = {
+  uploadImage: null,
   medias: [],
   loading: false,
   open: false,
@@ -16,6 +17,35 @@ function mediaReducer(state = initialState, action) {
   let p = action.p || {};
 
   switch (action.type) {
+    // begin upload image
+    case mediaAction.uploadImage.REQUEST: {
+      return {
+        ...state,
+        loading: true,
+        message: null
+      };
+    }
+
+    case mediaAction.uploadImage.SUCCESS: {
+      return {
+        ...state,
+        uploadImage: res,
+        loading: false
+      };
+    }
+
+    case mediaAction.uploadImage.FAILURE: {
+      return {
+        ...initialState,
+        open: true,
+        message: {
+          type: 'error',
+          content: action.error.message
+        }
+      };
+    }
+    // end upload image
+
     case mediaAction.addMedia.REQUEST: {
       return {
         ...state,
@@ -50,7 +80,8 @@ function mediaReducer(state = initialState, action) {
     }
 
     //get medias by referID
-    case mediaAction.getMediasByReferId.REQUEST: {
+    case mediaAction.getMediasByReferId.REQUEST:
+    case mediaAction.getMediasByReferTypeIdAndReferId.REQUEST: {
       return {
         ...state,
         loading: true,
@@ -58,7 +89,8 @@ function mediaReducer(state = initialState, action) {
       };
     }
 
-    case mediaAction.getMediasByReferId.SUCCESS: {
+    case mediaAction.getMediasByReferId.SUCCESS:
+    case mediaAction.getMediasByReferTypeIdAndReferId.SUCCESS: {
       addIndex(res, 0);
 
       return {
@@ -69,7 +101,8 @@ function mediaReducer(state = initialState, action) {
       };
     }
 
-    case mediaAction.getMediasByReferId.FAILURE: {
+    case mediaAction.getMediasByReferId.FAILURE:
+    case mediaAction.getMediasByReferTypeIdAndReferId.FAILURE: {
       return {
         ...initialState,
         open: true,
