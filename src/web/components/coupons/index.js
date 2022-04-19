@@ -229,7 +229,7 @@ const Coupon = ({ isAdd }) => {
 
   useEffect(() => {
     const rewardRuleId = watch('reward_rule_id');
-    if (rewardRuleId) {
+    if (rewardRuleId && rewardRules.length > 0) {
       const rewardRule = rewardRules.find(r => r.id === rewardRuleId);
       if (rewardRule) {
         // showMulti là cờ hiển thị Checkbox is_multi.
@@ -238,7 +238,15 @@ const Coupon = ({ isAdd }) => {
         setValue('is_percent', rewardRule.reward_percent);
       }
     }
-  }, [watch('reward_rule_id')]);
+  }, [watch('reward_rule_id'), rewardRules]);
+
+  // Nếu chọn reward_rule.reward_multi_coupon == false thì cần uncheck is_multi
+  // để hoạt động đúng.
+  useEffect(() => {
+    if (!showMulti) {
+      setValue('is_multi', false);
+    }
+  }, [showMulti]);
 
   const getRewardRules = async () => {
     const { response, success } = await couponServices.getRewardRules();
@@ -317,7 +325,7 @@ const Coupon = ({ isAdd }) => {
   };
 
   const getUserByPhone = async phone => {
-    if ((!user || user.phone !== phone) && phonePattern.test(phone)) {
+    if (phonePattern.test(phone) && (!user || user.phone !== phone)) {
       setGetUserLoading(true);
 
       const { success, response } = await userServices.getByPhone({ phone });
@@ -337,7 +345,13 @@ const Coupon = ({ isAdd }) => {
 
   const onPhoneBlur = () => {
     const phone = getValues('phone');
-    getUserByPhone(phone);
+    if (phone === '') {
+      setUser(null);
+      setValue('user_id', 0);
+      clearErrors(['phone', 'user_id']);
+    } else {
+      getUserByPhone(phone);
+    }
   };
 
   const isPhoneError = () => !!(errors.phone || errors.user_id);
