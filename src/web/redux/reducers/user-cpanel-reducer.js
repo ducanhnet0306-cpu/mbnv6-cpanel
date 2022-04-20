@@ -34,6 +34,7 @@ function userCpanelReducer(state = initialState, action) {
         ...x,
         id: '' + x.id
       }));
+      newReponse.unshift({id: '0', name: "Tất cả"})
       return {
         ...state,
         getRoles: { ...apiState, result: newReponse }

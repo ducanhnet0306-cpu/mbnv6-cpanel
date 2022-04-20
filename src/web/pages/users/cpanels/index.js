@@ -51,7 +51,7 @@ export default function UsersCpanels() {
       keyword_type: keyword_type || KeywordTypeFilter_Item[0].value,
       keyword: keyword || '',
       status: status || StatusFilter_Item[0].value,
-      role_id: role_id >= 0 ? role_id : ''
+      role_id: role_id > 0 ? role_id : 0
     };
   });
 
