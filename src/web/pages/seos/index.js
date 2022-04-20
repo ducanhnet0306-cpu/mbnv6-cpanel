@@ -448,6 +448,7 @@ const Seos = () => {
         <Typography variant="subtitle2">
           Khu vực:{' '}
           {citiesConfigs !== undefined &&
+            citiesConfigs !== null &&
             citiesConfigs[`${original.city_id}`].name}
         </Typography>
       </Fragment>

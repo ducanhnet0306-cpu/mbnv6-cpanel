@@ -79,9 +79,12 @@ const SeosEditorWrapper = props => {
     setOpenDialog(true);
   };
 
-  const getMediasByReferId = ({ referId }) => {
+  const getMediasByReferId = ({ refer_id }) => {
     dispatch(
-      mediaAction.getMediasByReferId.request({ referId, referTypeId: 12 })
+      mediaAction.getMediasByReferTypeIdAndReferId.request({
+        refer_id: refer_id,
+        refer_type_id: 12
+      })
     );
   };
 
