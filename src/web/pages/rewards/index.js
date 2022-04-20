@@ -115,6 +115,13 @@ const Rewards = () => {
     }
   }, [deleteRewardMessage]);
 
+  useEffect(() => {
+    if (getRewardsMessage.content) {
+      const { content, type } = getRewardsMessage;
+      toast(content, { type });
+    }
+  }, [getRewardsMessage]);
+
   const onPublish = useCallback((id, publish) =>
     dispatch(rewardAction.publishReward.request({ id, enabled: publish }))
   );
