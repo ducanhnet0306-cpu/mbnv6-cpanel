@@ -1,0 +1,91 @@
+import { takeEvery } from 'redux-saga/effects';
+import { categoryServices, seoServices } from 'services';
+import { createRequestTypes } from './util-action';
+import { action, utilAction } from '.';
+
+export const singleSeoActions = {
+  CLEAN_MESSAGE: 'SEO_CLEAN_MESSAGE'
+};
+
+export const seoAction = {
+  resetState: { type: 'SEOS_INIT' },
+
+  getSeos: { ...createRequestTypes('SEOS_GET_SEOS') },
+  deleteSeo: { ...createRequestTypes('SEOS_DELETE_SEO') },
+
+  fakeSeos: { type: 'SEOS_FAKE_SEOS' },
+
+  addSeo: { ...createRequestTypes('SEOS_ADD') },
+  getSeo: { ...createRequestTypes('SEOS_GET') },
+  putSeo: { ...createRequestTypes('SEOS_PUT') },
+
+  uploadImage: { ...createRequestTypes('SEOS_UPLOAD_IMAGE_SEO') },
+
+  getPageInitial: { ...createRequestTypes('SEOS_GET_PAGE_INITIAL') },
+
+  cleanMessage: () => action(singleSeoActions.CLEAN_MESSAGE, {}),
+
+  SHOW_REPORT: 'SEOS_SHOW_REPORT',
+  showReport: p => action(seoAction.SHOW_REPORT, { p }),
+
+  getCategoryConfig: { ...createRequestTypes('SEOS_GET_CATEGORY_CONFIG') },
+  saga: {
+    *watchAll() {
+      const saga = seoAction.saga;
+      const items = [
+        saga.watchGetSeos,
+        saga.watchDeleteSeo,
+        saga.watchAddSeo,
+        saga.watchGetSeo,
+        saga.watchPutSeo,
+        saga.watchUploadImageSeo,
+        saga.watchGetPageInitial,
+        saga.watchGetCategoryConfig
+      ];
+      yield utilAction.watchAll(items);
+    },
+
+    *watchGetSeos() {
+      yield takeEvery(seoAction.getSeos.REQUEST, getSeos);
+    },
+    *watchDeleteSeo() {
+      yield takeEvery(seoAction.deleteSeo.REQUEST, deleteSeo);
+    },
+    *watchAddSeo() {
+      yield takeEvery(seoAction.addSeo.REQUEST, addSeo);
+    },
+    *watchGetSeo() {
+      yield takeEvery(seoAction.getSeo.REQUEST, getSeo);
+    },
+    *watchPutSeo() {
+      yield takeEvery(seoAction.putSeo.REQUEST, putSeo);
+    },
+    *watchUploadImageSeo() {
+      yield takeEvery(seoAction.uploadImage.REQUEST, uploadImage);
+    },
+    *watchGetPageInitial() {
+      yield takeEvery(seoAction.getPageInitial.REQUEST, getPageInitial);
+    },
+    *watchGetCategoryConfig() {
+      yield takeEvery(seoAction.getCategoryConfig.REQUEST, getCategoryConfig);
+    }
+  }
+};
+
+const getSeos = utilAction.bind(seoAction.getSeos, seoServices.getSeos);
+const deleteSeo = utilAction.bind(seoAction.deleteSeo, seoServices.deleteSeo);
+const addSeo = utilAction.bind(seoAction.addSeo, seoServices.addSeo);
+const getSeo = utilAction.bind(seoAction.getSeo, seoServices.getSeo);
+const putSeo = utilAction.bind(seoAction.putSeo, seoServices.putSeo);
+const uploadImage = utilAction.bind(
+  seoAction.uploadImage,
+  seoServices.uploadImage
+);
+const getPageInitial = utilAction.bind(
+  seoAction.getPageInitial,
+  seoServices.getPageInitial
+);
+const getCategoryConfig = utilAction.bind(
+  seoAction.getCategoryConfig,
+  categoryServices.getCategoryConfig
+);

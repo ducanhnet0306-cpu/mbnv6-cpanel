@@ -37,3 +37,4 @@ export * from './coupon-action';
 export * from './filter-action';
 export * from './reward-action';
 export * from './news-action';
+export * from './seo-action';
