@@ -163,6 +163,7 @@ const Rewards = () => {
     { Header: '#', accessor: 'index', width: 70 },
     { accessor: 'id', Header: 'ID' },
     { Header: 'Tên', accessor: 'name', width: 170 },
+    { Header: 'Tên quy tắc', accessor: 'rule_name', width: 170 },
     { Header: 'Hiệu lực', accessor: 'publish', Cell: RenderIsActive },
     {
       Header: 'Ngày bắt đầu',
