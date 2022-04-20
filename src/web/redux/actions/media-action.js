@@ -8,6 +8,10 @@ export const singleMediasActions = {
 };
 
 export const mediaAction = {
+  getMediasByReferTypeIdAndReferId: {
+    ...createRequestTypes('MEDIA_GET_MEDIA_BY_REFER_TYPE_ID_AND_REFER_ID')
+  },
+  uploadImage: { ...createRequestTypes('MEDIA_UPLOAD_IMAGE') },
   addMedia: { ...createRequestTypes('MEDIA_ADD_MEDIA') },
   getMediasByReferId: {
     ...createRequestTypes('MEDIA_GET_MEDIA_BY_REFER_ID')
@@ -21,7 +25,12 @@ export const mediaAction = {
   saga: {
     *watchAll() {
       const saga = mediaAction.saga;
-      const items = [saga.watchAddMedia, saga.watchGetMediasByReferId];
+      const items = [
+        saga.watchAddMedia,
+        saga.watchGetMediasByReferId,
+        saga.watchGetMediasByReferTypeIdAndReferId,
+        saga.watchUploadImage
+      ];
       yield utilAction.watchAll(items);
     },
 
@@ -33,6 +42,15 @@ export const mediaAction = {
         mediaAction.getMediasByReferId.REQUEST,
         getMediasByReferId
       );
+    },
+    *watchUploadImage() {
+      yield takeEvery(mediaAction.uploadImage.REQUEST, uploadImage);
+    },
+    *watchGetMediasByReferTypeIdAndReferId() {
+      yield takeEvery(
+        mediaAction.getMediasByReferTypeIdAndReferId.REQUEST,
+        getMediasByReferTypeIdAndReferId
+      );
     }
   }
 };
@@ -41,4 +59,12 @@ const addMedia = utilAction.bind(mediaAction.addMedia, mediaServices.addMedia);
 const getMediasByReferId = utilAction.bind(
   mediaAction.getMediasByReferId,
   mediaServices.getMediasByReferId
+);
+const uploadImage = utilAction.bind(
+  mediaAction.uploadImage,
+  mediaServices.uploadImage
+);
+const getMediasByReferTypeIdAndReferId = utilAction.bind(
+  mediaAction.getMediasByReferTypeIdAndReferId,
+  mediaServices.getMediasByReferTypeIdAndReferId
 );

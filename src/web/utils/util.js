@@ -55,3 +55,16 @@ export const getUploadAWSSuffix = refer_type_id => {
       return 'articles';
   }
 };
+
+export function BuildReverseList(array, atrribute, current) {
+  if (current[atrribute] == 0) {
+    // stop
+    return [current];
+  }
+  const previous = array[current[atrribute]];
+  if (previous) {
+    const nodes = BuildReverseList(array, atrribute, previous);
+    return [...nodes, current];
+  }
+  return [current];
+}

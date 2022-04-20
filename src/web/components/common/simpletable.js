@@ -1,5 +1,9 @@
 import CheckIcon from '@mui/icons-material/Check';
+import ClearIcon from '@mui/icons-material/Clear';
+import Pagination from '@mui/material/Pagination';
 import { styled } from '@mui/material/styles';
+import { tableCellClasses } from '@mui/material/TableCell';
+import { formatDateTime } from 'utils';
 const {
   Table,
   TableContainer,
@@ -8,8 +12,6 @@ const {
   TableBody,
   TableCell
 } = require('@mui/material');
-import { tableCellClasses } from '@mui/material/TableCell';
-import { formatDateTime } from 'utils';
 
 const StyledTableCell = styled(TableCell)(({}) => ({
   [`&.${tableCellClasses.head}`]: {
@@ -30,8 +32,15 @@ function RenderColumn(columns) {
 }
 
 export function renderCheckBox(value) {
+  if (value) {
+    return <CheckIcon key="_" fontSize="large" color="success" />;
+  }
+  return <ClearIcon key="_" fontSize="large" color="error" />;
+}
+
+export function renderImage(value) {
   return (
-    <CheckIcon key="_" fontSize="large" color={value ? 'success' : 'error'} />
+    <img key="_" src={value}/>
   );
 }
 
@@ -47,15 +56,18 @@ function RenderRow(columns, rows) {
           } else {
             const type = column.type;
 
-            if (type === 'index') {
-              value = index + 1;
-            }
             if (column.format) {
               value = column.format(value);
+            }
+
+            if (type === 'index') {
+              value = index + 1;
             } else if (type === 'checkbox') {
               value = renderCheckBox(value);
             } else if (type === 'datetime') {
               value = formatDateTime(value);
+            } else if (type === 'image') {
+              value = renderImage(value);
             }
           }
 
@@ -69,10 +81,18 @@ function RenderRow(columns, rows) {
     );
   });
 }
-export default function SimpleTable({ columns, rows, sx = {} }) {
+export default function SimpleTable({
+  columns,
+  rows,
+  sx = {},
+  page,
+  count,
+  onPageChange
+}) {
   if (!rows || rows.length === 0) {
     return '';
   }
+
   return (
     <>
       <TableContainer sx={{ mt: 1, ...sx }}>
@@ -83,6 +103,19 @@ export default function SimpleTable({ columns, rows, sx = {} }) {
           <TableBody>{RenderRow(columns, rows)}</TableBody>
         </Table>
       </TableContainer>
+      {page >= 1 && count > 1 && (
+        <div style={{ margin: 'auto', padding: '10px 0 10px 0' }}>
+          <Pagination
+            showFirstButton
+            showLastButton
+            size="large"
+            color="primary"
+            count={count}
+            page={page}
+            onChange={(_, v) => onPageChange(v)}
+          />
+        </div>
+      )}
     </>
   );
 }
