@@ -34,6 +34,7 @@ import { userAction } from 'redux/actions';
 import { parse } from 'query-string';
 import { Loading, SnackbarWrapper } from 'components/common';
 import styles from 'pages/users/login-info/login-info.module.scss';
+import { toast } from 'react-toastify';
 
 const defaultSpacing = 3;
 const defaultSx = { width: 300 };
@@ -137,6 +138,54 @@ const LoginInfo = () => {
 
   const user = getValues();
 
+  // Bổ sung thêm
+  const { changeUserName } = useSelector(state => state.user);
+
+  const [username, setUserName] = useState('');
+
+  useEffect(() => {
+    return () => dispatch(userAction.clearMyState);
+  }, []);
+  useEffect(() => {
+    setUserName(user.user_name);
+  }, [user.user_name]);
+
+  function ChangeUserNameSubmit() {
+    if (!username) {
+      toast.error('Thiếu thông tin tên đăng nhập');
+      return;
+    }
+    dispatch(
+      userAction.changeUserName.request({
+        id: user.id,
+        user_name: username
+      })
+    );
+  }
+
+  // Handle error of changeUserName action
+  useEffect(() => {
+    const {
+      message: { type, message },
+      loading
+    } = changeUserName;
+    if (!loading && type) {
+      toast.error(message);
+    }
+  }, [changeUserName.loading]);
+
+  // Handle success of changeUserName action
+  useEffect(() => {
+    const { result } = changeUserName;
+    if (result) {
+      const { message } = result;
+      toast.success(message);
+      dispatch(userAction.getById.request({ id: user.id }));
+    }
+  }, [changeUserName.result]);
+
+  // Kết thúc
+
   return (
     <>
       <Loading loading={getById.loading} />
@@ -194,12 +243,22 @@ const LoginInfo = () => {
               disabled
             />
 
-            <TextField
-              label="Tên đăng nhập"
-              value={user.user_name}
-              sx={defaultSx}
-              disabled
-            />
+            <Stack flexDirection="row" gap={1}>
+              <TextField
+                label="Tên đăng nhập"
+                value={username}
+                onChange={e => setUserName(e.target.value)}
+              />
+
+              <Button
+                color="success"
+                variant="contained"
+                disabled={username == user.user_name}
+                onClick={ChangeUserNameSubmit}
+              >
+                Cập nhật
+              </Button>
+            </Stack>
 
             <TextField
               label="Email"

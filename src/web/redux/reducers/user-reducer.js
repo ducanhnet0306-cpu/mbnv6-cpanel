@@ -9,6 +9,8 @@ import { cdn, userAction } from 'redux/actions';
 
 import { resources } from 'resources';
 
+const apiState = { loading: false, message: { ...DEFAULT_MSG }, result: null };
+
 const initialState = {
   isFirstLoad: true,
   isReload: false,
@@ -88,7 +90,9 @@ const initialState = {
     loading: false,
     response: undefined,
     message: { type: null, content: null }
-  }
+  },
+
+  changeUserName: { ...apiState }
 };
 const user = userAction;
 
@@ -843,6 +847,39 @@ function userReducer(state = initialState, action) {
           }
         }
       };
+
+    // changeUserName
+    case user.changeUserName.REQUEST: {
+      return {
+        ...state,
+        changeUserName: { ...apiState, loading: true }
+      };
+    }
+
+    case user.changeUserName.SUCCESS: {
+      return {
+        ...state,
+        changeUserName: { ...apiState, result: action.response }
+      };
+    }
+
+    case user.changeUserName.FAILURE: {
+      return {
+        ...state,
+        changeUserName: {
+          ...apiState,
+          message: { type: MSG_TYPES.ERROR, message: action.error.message }
+        }
+      };
+    }
+
+      // clearMyMessage
+    case user.clearMyState.type:
+      return {
+        ...state,
+        changeUserName: { ...apiState }
+      };
+
     default:
       return state;
   }

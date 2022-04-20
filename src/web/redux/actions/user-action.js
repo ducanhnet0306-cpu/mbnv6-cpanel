@@ -50,6 +50,8 @@ export const userAction = {
   resetPassword: { ...createRequestTypes('USER_RESET_PASSWORD') },
   changeManage: { ...createRequestTypes('USER_CHANGE_MANAGE') },
 
+  changeUserName: { ...createRequestTypes('USER_CHANGE_USER_NAME') },
+
   // User management.
   filterUsers: { ...createRequestTypes('USER_FILTER_USERS') },
   getUserTypes: { ...createRequestTypes('USER_GET_USER_TYPES') },
@@ -84,6 +86,8 @@ export const userAction = {
   clearRequestDepositMessage: () =>
     action(userAction.CLEAR_REQUEST_DEPOSIT_MESSAGE),
 
+  clearMyState: { type: 'USER_CLEAR_MY_STATE' },
+
   saga: {
     *watchAll() {
       const saga = userAction.saga;
@@ -111,7 +115,8 @@ export const userAction = {
         saga.watchLogout,
         saga.watchGetCompactCpanel,
         saga.watchChangeManage,
-        saga.watchSelf
+        saga.watchSelf,
+        saga.watchChangeUserName
       ];
       yield utilAction.watchAll(items);
     },
@@ -211,6 +216,9 @@ export const userAction = {
     },
     *watchSelf() {
       yield takeEvery(userAction.self.REQUEST, self);
+    },
+    *watchChangeUserName() {
+      yield takeEvery(userAction.changeUserName.REQUEST, changeUserName);
     }
   }
 };
@@ -346,3 +354,8 @@ const changeManage = utilAction.bind(
 );
 
 const self = utilAction.bind(userAction.self, userServices.self);
+
+const changeUserName = utilAction.bind(
+  userAction.changeUserName,
+  userServices.changeUserName
+);

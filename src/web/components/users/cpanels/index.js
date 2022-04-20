@@ -17,22 +17,33 @@ import { userCpanelAction } from 'redux/actions';
 import * as yup from 'yup';
 
 // Schema
-const schema = yup
+const shapeCommon = {
+  user_id: yup
+    .number()
+    .typeError('User Id phải là số')
+    .required('Thiếu thông tin User Id'),
+  code: yup.string(),
+  full_name: yup.string(),
+  nick_name: yup.string(),
+  mobile: yup.string(),
+  zalo: yup.string(),
+  skype: yup.string(),
+  adbooking: yup.string(),
+  agency: yup.string()
+};
+
+const schemaAdd = yup
   .object()
   .shape({
-    user_id: yup
-      .number()
-      .typeError('User Id phải là số')
-      .required('Thiếu thông tin User Id'),
-    user_name: yup.string().required('Thiếu thông tin tên đăng nhập'),
-    code: yup.string(),
-    full_name: yup.string(),
-    nick_name: yup.string(),
-    mobile: yup.string(),
-    zalo: yup.string(),
-    skype: yup.string(),
-    adbooking: yup.string(),
-    agency: yup.string()
+    ...shapeCommon,
+    user_name: yup.string().required('Thiếu thông tin tên đăng nhập')
+  })
+  .required();
+
+const schemaEdit = yup
+  .object()
+  .shape({
+    ...shapeCommon
   })
   .required();
 
@@ -68,6 +79,8 @@ export function UsersCpanel() {
 
   const { result: cpanel } = getCpanel;
 
+  let isEdit = user_id >= 0;
+
   const {
     getValues,
     control,
@@ -75,7 +88,7 @@ export function UsersCpanel() {
     reset,
     formState: { errors, isSubmitting, isDirty }
   } = useForm({
-    resolver: yupResolver(schema),
+    resolver: yupResolver(isEdit ? schemaEdit : schemaAdd),
     mode: 'onBlur',
     defaultValues
   });
@@ -149,8 +162,6 @@ export function UsersCpanel() {
 
   // function
 
-  let isEdit = user_id >= 0;
-
   const onSubmit = (data, e) => {
     e.preventDefault();
 
@@ -213,6 +224,7 @@ export function UsersCpanel() {
                 inputRef={ref}
                 error={!!errors.user_name}
                 helperText={errors.user_name?.message}
+                disabled={isEdit}
               />
             )}
           />

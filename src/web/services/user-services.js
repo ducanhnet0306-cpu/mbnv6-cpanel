@@ -22,6 +22,8 @@ export const userServices = {
   resetPassword: p => usePrivateApi().put(`users/${p.id}/reset-password`, p),
   changeManage: p => usePrivateApi().put(`users/${p.id}/change-manage`, p),
 
+  changeUserName: p => usePrivateApi().put(`users/${p.id}/user-name`, p),
+
   // User-Message.
   deleteMessage: p =>
     usePrivateApi().delete(`users/delete-message?${stringify(p)}`),
