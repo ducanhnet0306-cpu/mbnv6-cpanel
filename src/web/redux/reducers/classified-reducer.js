@@ -44,6 +44,14 @@ const initialState = {
     items: [],
     message: { type: null, content: null }
   },
+  getServiceHistory: {
+    total: 0,
+    items: [],
+    page: 0,
+    pageCount: 0,
+    message: { ...DEFAULT_MSG }
+  },
+  refesh: false,
   loading: false,
   defaultLimit: 20,
   getReview: { classified: undefined, message: { ...DEFAULT_MSG } },
@@ -180,7 +188,8 @@ function classifiedReducer(state = initialState, action) {
 
           ...pageInfo
         },
-        loading: false
+        loading: false,
+        refesh: false
       };
     }
     case classifiedAction.getClassifieds.FAILURE: {
@@ -400,6 +409,90 @@ function classifiedReducer(state = initialState, action) {
         loading: false
       };
     }
+
+    case classifiedAction.updateUpSchedule.REQUEST: {
+      return {
+        ...state,
+        loading: true,
+        message: null
+      };
+    }
+
+    case classifiedAction.updateUpSchedule.SUCCESS: {
+      return {
+        ...state,
+        result: { ...p },
+        loading: false,
+        open: true,
+        refesh: true,
+        message: {
+          type: 'success',
+          content: res.message
+        }
+      };
+    }
+
+    case classifiedAction.updateUpSchedule.FAILURE: {
+      return {
+        ...state,
+        loading: false,
+        open: true,
+        message: {
+          type: 'error',
+          content: action.error.message
+        }
+      };
+    }
+
+    //getServiceHistory
+    case classifiedAction.getServiceHistory.REQUEST: {
+      return {
+        ...state,
+        getServiceHistory: {
+          ...state.getServiceHistory,
+          items: []
+        },
+        loading: true
+      };
+    }
+    case classifiedAction.getServiceHistory.SUCCESS: {
+      let { items, total } = res;
+      let pageInfo = getPageInfo(p.offset, p.limit, total);
+      addIndex(items, parseInt(p.offset));
+      return {
+        ...state,
+        getServiceHistory: {
+          ...state.getServiceHistory,
+          items,
+          total: total,
+
+          ...pageInfo
+        },
+        loading: false
+      };
+    }
+    case classifiedAction.getServiceHistory.FAILURE: {
+      return {
+        ...initialState,
+        open: true,
+        getServiceHistory: {
+          ...state.getServiceHistory,
+          message: { type: 'error', content: action.error.message }
+        },
+        loading: false
+      };
+    }
+
+    case classifiedAction.CLEAR_ALL_GET_SERVICE_HISTORY:
+      return {
+        ...state,
+        getServiceHistory: {
+          loading: false,
+          pageCount: 0,
+          items: [],
+          message: { ...DEFAULT_MSG }
+        }
+      };
 
     default:
       return state;
