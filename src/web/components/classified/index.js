@@ -10,15 +10,9 @@ import {
 import { useRouter } from 'next/router';
 import { useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { DataTable, RenderDate, Title, Truncate } from 'components/common';
+import { DataTable, Title, Truncate } from 'components/common';
 import * as yup from 'yup';
-import {
-  classified_source,
-  isDateValid,
-  resetTime,
-  defaultDateFormat,
-  defaultDateMask
-} from 'utils';
+import { classified_source } from 'utils';
 import {
   Backdrop,
   Box,
@@ -31,16 +25,21 @@ import {
   TextField,
   Stack,
   Select,
-  Typography
+  Typography,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions
 } from '@mui/material';
-import { DatePicker } from '@mui/lab';
 import { toast } from 'react-toastify';
 import { DateFilterForm } from 'components/common/date-filter';
+import { formatISO } from 'date-fns';
+import { genHourOptions, genIncreamentDropdownData } from 'utils/util';
 
 const defaultWidth = { width: 200 };
 const defaultSx = { width: 200 };
-
-const limit = 20;
+const defaultSxTime = { width: 100 };
+const defaultSize = 'small';
 
 const ITEM_HEIGHT = 48;
 const ITEM_PADDING_TOP = 8;
@@ -48,7 +47,7 @@ const MenuProps = {
   PaperProps: {
     style: {
       maxHeight: ITEM_HEIGHT * 4.5 + ITEM_PADDING_TOP,
-      width: 200
+      width: 100
     }
   }
 };
@@ -60,6 +59,9 @@ const schema = yup
     end_date: yup.string()
   })
   .required();
+
+const timeData = genHourOptions(true);
+const minsData = genIncreamentDropdownData(60);
 
 const dateTypes = [
   {
@@ -82,17 +84,9 @@ const keywordTypes = [
     label: 'Số điện thoại'
   },
   {
-    value: 'classifiedsId',
+    value: 'classifiedsid',
     label: 'Mã tin'
   }
-  // {
-  //   value: 'updatedBy',
-  //   label: 'Nhân viên sửa'
-  // },
-  // {
-  //   value: 'processedBy',
-  //   label: 'Nhân viên duyệt'
-  // }
 ];
 
 const process_state_type = [
@@ -106,8 +100,36 @@ const process_state_type = [
 const Classified = ({ isClassifiedApproval }) => {
   const router = useRouter();
   const dispatch = useDispatch();
-  const curDate = new Date();
-  const defaultStartDate = new Date(curDate.setDate(curDate.getDate() - 180));
+  const [open, setOpen] = useState(false);
+  const [inputTime, setInputTime] = useState({});
+  const [classifiedId, setClassifiedId] = useState(null);
+
+  const handleClickOpen = (up_schedule, id) => event => {
+    let [hour, minute] = up_schedule.split(':');
+    setInputTime({ hour, minute });
+    setClassifiedId(id);
+    setOpen(true);
+  };
+
+  const handleClose = () => {
+    setOpen(false);
+  };
+
+  const updateUpSchedule = () => {
+    setOpen(false);
+    dispatch(
+      classifiedAction.updateUpSchedule.request({
+        id: classifiedId,
+        up_schedule: formatISO(
+          new Date().setHours(inputTime.hour, inputTime.minute)
+        )
+      })
+    );
+  };
+
+  const handleChange = value => event => {
+    setInputTime({ ...inputTime, [value]: event.target.value });
+  };
 
   const [rangeDate, setRangeDate] = useState({
     error: false,
@@ -115,12 +137,6 @@ const Classified = ({ isClassifiedApproval }) => {
     beginDate: new Date(),
     endDate: new Date()
   });
-
-  useEffect(() => {
-    setValue('start_date', rangeDate.beginDate);
-    setValue('end_date', rangeDate.endDate);
-    setValue('key_date', rangeDate.keyDate);
-  }, [rangeDate]);
 
   // Render.
   const renderContent = cell => {
@@ -191,7 +207,7 @@ const Classified = ({ isClassifiedApproval }) => {
   };
 
   const renderActions = cell => {
-    const { id } = cell.row.original;
+    const { id, up_schedule_display } = cell.row.original;
 
     return (
       <>
@@ -213,6 +229,32 @@ const Classified = ({ isClassifiedApproval }) => {
             }}
           >
             Duyệt tin
+          </Button>
+          <Button
+            color="primary"
+            size="small"
+            variant="contained"
+            onClick={handleClickOpen(up_schedule_display, id)}
+          >
+            Thởi gian up
+          </Button>
+          <Button
+            color="secondary"
+            size="small"
+            variant="contained"
+            onClick={e => {
+              e.preventDefault();
+              router.push(
+                {
+                  pathname: '/classifieds/service_history',
+                  hash: stringify({ id: id, offset: 0, limit: 20 })
+                },
+                null,
+                { shallow: true }
+              );
+            }}
+          >
+            Lịch sử dịch vụ
           </Button>
         </Stack>
       </>
@@ -252,7 +294,6 @@ const Classified = ({ isClassifiedApproval }) => {
     control,
     reset,
     handleSubmit,
-    watch,
     setValue,
     getValues,
     formState: { errors }
@@ -266,6 +307,8 @@ const Classified = ({ isClassifiedApproval }) => {
       keyword_type: '',
       keyword: '',
       manage_by: 0,
+      processed_by: 0,
+      updated_by: 0,
       service_id: '',
       city_id: 0,
       category_id: 0,
@@ -282,14 +325,26 @@ const Classified = ({ isClassifiedApproval }) => {
     getServices: { serviceItems }
   } = useSelector(state => state.service);
 
-  const { getClassifiedsWaitForReview, loading, defaultLimit, getClassifieds } =
-    useSelector(state => state.classified);
+  const {
+    getClassifiedsWaitForReview,
+    loading,
+    defaultLimit,
+    getClassifieds,
+    refesh
+  } = useSelector(state => state.classified);
 
   const {
     getCategoryConfig: { getCategoryConfig }
   } = useSelector(state => state.category);
 
   let cityItems = cities || [];
+
+  useEffect(() => {
+    if (refesh == true) {
+      const data = getValues();
+      fetchClassifieds(data, data.offset, data.limit);
+    }
+  }, [refesh]);
 
   useEffect(() => {
     dispatch(categoryAction.getCategoryConfig.request());
@@ -340,6 +395,12 @@ const Classified = ({ isClassifiedApproval }) => {
       }
     }
   }, [getCategoryConfig]);
+
+  useEffect(() => {
+    setValue('start_date', rangeDate.beginDate);
+    setValue('end_date', rangeDate.endDate);
+    setValue('key_date', rangeDate.keyDate);
+  }, [rangeDate]);
 
   const onPageChange = (e, page) => {
     const values = getValues();
@@ -598,6 +659,68 @@ const Classified = ({ isClassifiedApproval }) => {
                 />
               </FormControl>
               <FormControl style={defaultWidth}>
+                <InputLabel id="processed_by_label">Nhân viên duyệt</InputLabel>
+                <Controller
+                  name="processed_by"
+                  control={control}
+                  render={({
+                    field: { value, name, ref, onBlur, onChange }
+                  }) => (
+                    <Select
+                      id={name}
+                      value={value || 0}
+                      ref={ref}
+                      onBlur={onBlur}
+                      onChange={onChange}
+                      labelId="processed_by_label"
+                      label="Nhân viên duyệt"
+                      variant="outlined"
+                      MenuProps={MenuProps}
+                    >
+                      <MenuItem key={0} value={0}>
+                        Tất cả
+                      </MenuItem>
+                      {compactCpanels.map(option => (
+                        <MenuItem key={option.id} value={option.id}>
+                          {option.user_name}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  )}
+                />
+              </FormControl>
+              <FormControl style={defaultWidth}>
+                <InputLabel id="updated_by_label">Nhân viên sửa</InputLabel>
+                <Controller
+                  name="updated_by"
+                  control={control}
+                  render={({
+                    field: { value, name, ref, onBlur, onChange }
+                  }) => (
+                    <Select
+                      id={name}
+                      value={value || 0}
+                      ref={ref}
+                      onBlur={onBlur}
+                      onChange={onChange}
+                      labelId="updated_by_label"
+                      label="Nhân viên sửa"
+                      variant="outlined"
+                      MenuProps={MenuProps}
+                    >
+                      <MenuItem key={0} value={0}>
+                        Tất cả
+                      </MenuItem>
+                      {compactCpanels.map(option => (
+                        <MenuItem key={option.id} value={option.id}>
+                          {option.user_name}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  )}
+                />
+              </FormControl>
+              <FormControl style={defaultWidth}>
                 <InputLabel id="keyword_type_label">Loại từ khóa</InputLabel>
                 <Controller
                   name="keyword_type"
@@ -656,6 +779,54 @@ const Classified = ({ isClassifiedApproval }) => {
         pageCount={tableItems.pageCount}
         hiddenColumns={['id', 'is_error', 'is_paid']}
       />
+
+      <Dialog open={open}>
+        <DialogTitle>Thay đổi thời điểm UP</DialogTitle>
+        <DialogContent>
+          <Stack direction="row" spacing={2} style={{ padding: '10px' }}>
+            <h5>Thời điểm UP:</h5>
+            <FormControl>
+              <Select
+                id="hour"
+                select="true"
+                MenuProps={MenuProps}
+                sx={defaultSxTime}
+                size={defaultSize}
+                value={inputTime?.hour || ''}
+                onChange={handleChange('hour')}
+              >
+                {timeData.map(option => (
+                  <MenuItem key={option.value} value={option.value}>
+                    {option.label}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+            <p>:</p>
+            <FormControl>
+              <Select
+                id="minute"
+                select="true"
+                MenuProps={MenuProps}
+                sx={defaultSxTime}
+                size={defaultSize}
+                value={inputTime?.minute || ''}
+                onChange={handleChange('minute')}
+              >
+                {minsData.map(option => (
+                  <MenuItem key={option.value} value={option.value}>
+                    {option.label}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+          </Stack>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={updateUpSchedule}>Lưu thay đổi</Button>
+          <Button onClick={handleClose}>Cancel</Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   );
 };

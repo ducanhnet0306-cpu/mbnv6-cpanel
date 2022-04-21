@@ -58,6 +58,15 @@ export const classifiedAction = {
     ...createRequestTypes('CLASSIFIED_GET_CLASSIFIEDS_WAIT_FOR_REVIEW')
   },
 
+  updateUpSchedule: { ...createRequestTypes('CLASSIFIED_UPDATE_UP_SHEDULE') },
+  getServiceHistory: {
+    ...createRequestTypes('CLASSIFIED_GET_SERVICE_HISTORY')
+  },
+
+  CLEAR_ALL_GET_SERVICE_HISTORY: 'CLASSIFIED_CLEAR_ALL_GET_SERVICE_HISTORY',
+  clearAllGetServiceHistory: () =>
+    action(classifiedAction.CLEAR_ALL_GET_SERVICE_HISTORY),
+
   saga: {
     *watchAll() {
       const saga = classifiedAction.saga;
@@ -71,7 +80,9 @@ export const classifiedAction = {
         saga.watchGetClassifiedApproval,
         saga.watchGetReview,
         saga.watchGetClassifiedErrors,
-        saga.watchGetClassifiedsWaitForReview
+        saga.watchGetClassifiedsWaitForReview,
+        saga.watchUpdateUpSchedule,
+        saga.watchGetServiceHistory
       ];
       yield utilAction.watchAll(items);
     },
@@ -131,6 +142,18 @@ export const classifiedAction = {
         classifiedAction.getClassifiedsWaitForReview.REQUEST,
         getClassifiedsWaitForReview
       );
+    },
+    *watchUpdateUpSchedule() {
+      yield takeEvery(
+        classifiedAction.updateUpSchedule.REQUEST,
+        updateUpSchedule
+      );
+    },
+    *watchGetServiceHistory() {
+      yield takeEvery(
+        classifiedAction.getServiceHistory.REQUEST,
+        getServiceHistory
+      );
     }
   }
 };
@@ -182,4 +205,13 @@ const getClassifiedErrors = utilAction.bind(
 const getClassifiedsWaitForReview = utilAction.bind(
   classifiedAction.getClassifiedsWaitForReview,
   classifiedServices.getClassifiedsWaitForReview
+);
+
+const updateUpSchedule = utilAction.bind(
+  classifiedAction.updateUpSchedule,
+  classifiedServices.updateUpSchedule
+);
+const getServiceHistory = utilAction.bind(
+  classifiedAction.getServiceHistory,
+  classifiedServices.getServiceHistory
 );

@@ -68,3 +68,21 @@ export function BuildReverseList(array, atrribute, current) {
   }
   return [current];
 }
+
+export const genIncreamentDropdownData = lastValue => {
+  const options = [];
+  for (let index = 0; index < lastValue; index++) {
+    let value = index.toString();
+    if (index < 10) {
+      value = '0' + value;
+    }
+    options.push({ label: value, value });
+  }
+
+  return options;
+};
+
+export const genHourOptions = (is24h = true) => {
+  const lastValue = is24h ? 24 : 12;
+  return genIncreamentDropdownData(lastValue);
+};
