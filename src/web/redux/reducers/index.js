@@ -34,6 +34,13 @@ import brandReducer from './brand-reducer';
 import serviceReducer from './service-reducer';
 import couponReducer from './coupon-reducer';
 import filterReducer from './filter-reducer';
+import rewardReducer from './reward-reducer';
+import newsReducer from './news-reducer';
+import seoReducer from './seo-reducer';
+import rewardRuleReducer from './reward-rule-reducer';
+import wordBlackListReducer from './word-black-list-reducer';
+import messageTypeReducer from './message-type-reducer';
+import messageReducer from './message-reducer';
 
 const rootReducer = combineReducers({
   city: cityReducer,
@@ -70,7 +77,15 @@ const rootReducer = combineReducers({
   brand: brandReducer,
   service: serviceReducer,
   coupon: couponReducer,
-  filter: filterReducer
+  filter: filterReducer,
+  reward: rewardReducer,
+  news: newsReducer,
+  seo: seoReducer,
+  rewardRule: rewardRuleReducer,
+  seo: seoReducer,
+  wordBlackList: wordBlackListReducer,
+  messageType: messageTypeReducer,
+  message: messageReducer
 });
 
 export default rootReducer;

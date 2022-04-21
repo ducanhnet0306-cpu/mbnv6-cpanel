@@ -10,7 +10,9 @@ export const resources = {
     endDateIsInvalid: 'Ngày kết thúc không hợp lệ',
     startDateMustLessThanEndDate: 'Ngày bắt đầu phải nhỏ hơn ngày kết thúc',
     endDateMustGreaterThanStartDate: 'Ngày kết thúc phải lớn hơn ngày bắt đầu',
-    updateSuccess: 'Cập nhật thành công'
+    updateSuccess: 'Cập nhật thành công',
+    addSuccess: 'Thêm mới thành công',
+    deleteSuccess: 'Xóa thành công'
   },
 
   auth: {

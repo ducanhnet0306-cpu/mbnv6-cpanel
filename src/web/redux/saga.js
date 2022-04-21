@@ -35,7 +35,14 @@ import {
   brandAction,
   serviceAction,
   couponAction,
-  filterAction
+  filterAction,
+  rewardAction,
+  newsAction,
+  seoAction,
+  rewardRuleAction,
+  wordBlackListAction,
+  messageTypeAction,
+  messageAction
 } from './actions';
 
 es6promise.polyfill();
@@ -75,7 +82,14 @@ function* rootSaga() {
     call(brandAction.saga.watchAll),
     call(serviceAction.saga.watchAll),
     call(couponAction.saga.watchAll),
-    call(filterAction.saga.watchAll)
+    call(filterAction.saga.watchAll),
+    call(rewardAction.saga.watchAll),
+    call(newsAction.saga.watchAll),
+    call(seoAction.saga.watchAll),
+    call(rewardRuleAction.saga.watchAll),
+    call(wordBlackListAction.saga.watchAll),
+    call(messageTypeAction.saga.watchAll),
+    call(messageAction.saga.watchAll)
   ]);
 }
 
