@@ -39,3 +39,5 @@ export * from './news-services';
 export * from './seo-services';
 export * from './reward-rule-services';
 export * from './word-black-list-services';
+export * from './message-services';
+export * from './message-type-services';
