@@ -17,7 +17,7 @@ export const Layout = ({ children }) => {
       return <MinimalLayout>{children}</MinimalLayout>;
     }
     default: {
-      return <MinimalLayout>{children}</MinimalLayout>;
+      return null;
     }
   }
 };

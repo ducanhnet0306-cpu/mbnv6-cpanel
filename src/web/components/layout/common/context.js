@@ -4,7 +4,7 @@ import { LayoutType } from 'resources';
 export const LayoutContext = createContext();
 
 export const LayoutProvider = ({ children }) => {
-  const [theme, setTheme] = useState(LayoutType.horizontal);
+  const [theme, setTheme] = useState(null);
 
   const [browserWidth, setBrowserWidth] = useState(0);
 
