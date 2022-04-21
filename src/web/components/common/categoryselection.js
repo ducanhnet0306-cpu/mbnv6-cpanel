@@ -72,7 +72,7 @@ export function CategorySelection({
           )
         );
       } else {
-        setValueSource([0]);
+        setValueSource([Object.values(dataSource)[0].id]);
       }
 
       if (refApi) {

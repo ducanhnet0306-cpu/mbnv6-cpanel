@@ -14,7 +14,7 @@ import EditorWrapper from 'components/news/editor';
 import InfoChip from 'components/common/infochip';
 import { useRouter } from 'next/router';
 import { parse } from 'query-string';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
@@ -74,7 +74,7 @@ export function NewsInformation({ mode }) {
     getNews,
     updateNews,
     addNews,
-    getCategoriesConfig: { result: categoriesDataSource }
+    getCategoriesConfig: { result: _categoriesDataSource }
   } = useSelector(x => x.news);
 
   const { result } = getNews;
@@ -110,6 +110,20 @@ export function NewsInformation({ mode }) {
       dispatch(newsAction.resetState);
     };
   }, []);
+
+  const categoriesDataSource = useMemo(() => {
+    if (_categoriesDataSource) {
+      const ds = { ..._categoriesDataSource };
+      delete ds[Object.keys(ds)[0]];
+      return ds;
+    }
+  }, [_categoriesDataSource]);
+
+  useEffect(() => {
+    if (categoriesDataSource && getValues('category_id') == 0) {
+      setValue('category_id', Object.values(categoriesDataSource)[0].id);
+    }
+  }, [categoriesDataSource]);
 
   // Handle initial data successfully
   useEffect(() => {
