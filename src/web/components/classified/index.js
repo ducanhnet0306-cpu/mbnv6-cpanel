@@ -236,7 +236,7 @@ const Classified = ({ isClassifiedApproval }) => {
             variant="contained"
             onClick={handleClickOpen(up_schedule_display, id)}
           >
-            Thởi gian up
+            Thời gian up
           </Button>
           <Button
             color="secondary"
