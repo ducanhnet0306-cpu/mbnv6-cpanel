@@ -328,5 +328,9 @@ export const resources = {
     ruleCreatedToIsInvalid: 'Thời gian tạo đến không hợp lệ',
     ruleCreatedFromIsMoreThanRuleCreatedTo:
       'Thời gian tạo phải nhỏ hơn thời gian đến'
-  }
+    },
+
+    wordBlackList: {
+        nameIsRequired: 'Thiếu thông tin từ khóa cấm'
+    }
 };

@@ -40,7 +40,8 @@ import {
   rewardAction,
   newsAction,
   seoAction,
-  rewardRuleAction
+  rewardRuleAction,
+  wordBlackListAction
 } from './actions';
 
 es6promise.polyfill();
@@ -85,7 +86,8 @@ function* rootSaga() {
     call(rewardAction.saga.watchAll),
     call(newsAction.saga.watchAll),
     call(seoAction.saga.watchAll),
-    call(rewardRuleAction.saga.watchAll)
+    call(rewardRuleAction.saga.watchAll),
+    call(wordBlackListAction.saga.watchAll)
   ]);
 }
 

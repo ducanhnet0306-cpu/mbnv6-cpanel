@@ -38,3 +38,4 @@ export * from './reward-services';
 export * from './news-services';
 export * from './seo-services';
 export * from './reward-rule-services';
+export * from './word-black-list-services';
