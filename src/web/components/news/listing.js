@@ -448,11 +448,20 @@ function SetNewsFocus(props) {
   const { display, data: news } = dialog.state;
 
   const {
-    getCategoriesConfig: { result: categoriesDataSource }
+    getCategoriesConfig: { result: _categoriesDataSource }
   } = useSelector(x => x.news);
 
   const [categoryId, setCategoryId] = useState();
   const [siteId, setSiteId] = useState(websites[0].value);
+
+  const categoriesDataSource = useMemo(() => {
+    if (_categoriesDataSource) {
+      const ds = { ..._categoriesDataSource };
+      delete ds[Object.keys(ds)[0]];
+      setCategoryId(ds[Object.keys(ds)[0]].id);
+      return ds;
+    }
+  }, [_categoriesDataSource]);
 
   const _onOk = () => onOk(news, categoryId, siteId);
 
