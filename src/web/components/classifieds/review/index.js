@@ -12,6 +12,7 @@ import {
   FormControl,
   FormControlLabel,
   FormGroup,
+  FormHelperText,
   FormLabel,
   Grid,
   InputLabel,
@@ -89,7 +90,11 @@ const schema = yup
       .max(bodyMaxLength, 'Nội dung tối đa 4000 ký tự'),
     phone: yup
       .string()
-      .matches(phonePattern, resources.common.phoneIsInvalidLength)
+      .matches(phonePattern, resources.common.phoneIsInvalidLength),
+    error_id: yup.number().when('status_id', {
+      is: status_id => status_id == CLASSIFIED_STATES.REJECTED,
+      then: s => s.moreThan(0, 'Thiếu thông báo lỗi')
+    })
   })
   .required();
 
@@ -408,7 +413,7 @@ const ReviewClassified = () => {
   const renderClassifiedErrors = () => (
     <div ref={errorsRef}>
       <Divider />
-      <FormControl>
+      <FormControl required error={!!errors.error_id}>
         <FormLabel>Lỗi khi không duyệt</FormLabel>
         <FormGroup>
           {classifiedErrors.map(errorOption => {
@@ -437,8 +442,14 @@ const ReviewClassified = () => {
           })}
         </FormGroup>
       </FormControl>
+      {errors.error_id && (
+        <FormHelperText error>{errors.error_id.message}</FormHelperText>
+      )}
     </div>
   );
+
+  // url hiển thị cần có domain đọc từ environment.
+  const url = process.env.MUABAN_URL + watch('url');
 
   return (
     <MainContent>
@@ -609,18 +620,12 @@ const ReviewClassified = () => {
                 data={watch('images')}
               />
 
-              <Controller
-                name="url"
-                control={control}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    label="Link hiển thị"
-                    size={defaultSize}
-                    sx={defaultSx}
-                  />
-                )}
-              />
+              <div>
+                <LabelWrapper>Link hiển thị:</LabelWrapper>
+                <a href={url} target="_blank">
+                  {url}
+                </a>
+              </div>
 
               <Controller
                 name="publish_at"
