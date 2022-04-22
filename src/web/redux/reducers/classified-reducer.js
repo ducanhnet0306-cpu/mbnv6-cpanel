@@ -63,6 +63,17 @@ function classifiedReducer(state = initialState, action) {
   let p = action.p || {};
 
   switch (action.type) {
+    case classifiedAction.CLEAR_ALL_GET_SERVICE_HISTORY:
+      return {
+        ...state,
+        getServiceHistory: {
+          loading: false,
+          pageCount: 0,
+          items: [],
+          message: { ...DEFAULT_MSG }
+        }
+      };
+
     // GET CLASSIFIED BY PHONE.
     case classifiedAction.getClassifiedExpiresByUserId.REQUEST: {
       return {
