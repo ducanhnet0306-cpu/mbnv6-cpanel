@@ -1,26 +1,6 @@
-import {
-  Avatar,
-  Checkbox,
-  FormControlLabel,
-  FormGroup,
-  Icon,
-  Stack,
-  TextField,
-  Button,
-  FormControl,
-  InputLabel,
-  Select,
-  MenuItem,
-  Box,
-  Tab
-} from '@mui/material';
+import { yupResolver } from '@hookform/resolvers/yup';
 import CheckIcon from '@mui/icons-material/Check';
 import CloseIcon from '@mui/icons-material/Close';
-import { defaultDateFormat, defaultDateMask, formatDateTime } from 'utils';
-
-import { yupResolver } from '@hookform/resolvers/yup';
-import { Controller, useForm } from 'react-hook-form';
-import * as yup from 'yup';
 import {
   DatePicker,
   LoadingButton,
@@ -28,13 +8,33 @@ import {
   TabList,
   TabPanel
 } from '@mui/lab';
-import { useDispatch, useSelector } from 'react-redux';
-import { useEffect, useState } from 'react';
-import { userAction } from 'redux/actions';
-import { parse } from 'query-string';
+import {
+  Avatar,
+  Box,
+  Button,
+  Checkbox,
+  FormControl,
+  FormControlLabel,
+  FormGroup,
+  Icon,
+  InputLabel,
+  MenuItem,
+  Select,
+  Stack,
+  Tab,
+  TextField
+} from '@mui/material';
 import { Loading, SnackbarWrapper } from 'components/common';
+import { useRouter } from 'next/router';
 import styles from 'pages/users/login-info/login-info.module.scss';
+import { parse } from 'query-string';
+import { useEffect, useState } from 'react';
+import { Controller, useForm } from 'react-hook-form';
+import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
+import { userAction } from 'redux/actions';
+import { defaultDateFormat, defaultDateMask, formatDateTime } from 'utils';
+import * as yup from 'yup';
 
 const defaultSpacing = 3;
 const defaultSx = { width: 300 };
@@ -139,6 +139,7 @@ const LoginInfo = () => {
   const user = getValues();
 
   // Bổ sung thêm
+  const router = useRouter();
   const { changeUserName } = useSelector(state => state.user);
 
   const [username, setUserName] = useState('');
@@ -208,43 +209,52 @@ const LoginInfo = () => {
 
         <TabPanel value={'1'}>
           <Stack spacing={defaultSpacing}>
-            <TextField
-              label="Mã tài khoản"
-              value={`${user.id} / ${user.user_uid}`}
-              sx={defaultSx}
-              disabled
-            />
-
             <div className={styles.image}>
               <span>Hình đại diện</span>
               <Avatar variant="rounded" src={user.image_url} />
             </div>
 
             <TextField
-              label="Số điện thoại đăng nhập"
-              value={user.phone}
-              InputProps={{
-                endAdornment: (
-                  <Icon>
-                    {user.phone_verified ? (
-                      <CheckIcon color="success" />
-                    ) : (
-                      <CloseIcon color="warning" />
-                    )}
-                  </Icon>
-                )
-              }}
-              helperText={
-                user.phone_verified
-                  ? 'Số điện thoại đã xác thực'
-                  : 'Số điện thoại chưa xác thực'
-              }
+              label="Mã tài khoản"
+              value={`${user.id} / ${user.user_uid}`}
               sx={defaultSx}
               disabled
             />
+            <Stack flexDirection="row" gap={1}>
+              <TextField
+                label="Số điện thoại đăng nhập"
+                value={user.phone}
+                InputProps={{
+                  endAdornment: (
+                    <Icon>
+                      {user.phone_verified ? (
+                        <CheckIcon color="success" />
+                      ) : (
+                        <CloseIcon color="warning" />
+                      )}
+                    </Icon>
+                  )
+                }}
+                helperText={
+                  user.phone_verified
+                    ? 'Số điện thoại đã xác thực'
+                    : 'Số điện thoại chưa xác thực'
+                }
+                sx={defaultSx}
+                disabled
+              />
+              <Button
+                color="success"
+                variant="contained"
+                onClick={() => router.push(`/users/phone#id=${user.id}`)}
+              >
+                Cập nhật
+              </Button>
+            </Stack>
 
             <Stack flexDirection="row" gap={1}>
               <TextField
+                sx={defaultSx}
                 label="Tên đăng nhập"
                 value={username}
                 onChange={e => setUserName(e.target.value)}

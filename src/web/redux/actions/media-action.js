@@ -12,6 +12,7 @@ export const mediaAction = {
     ...createRequestTypes('MEDIA_GET_MEDIA_BY_REFER_TYPE_ID_AND_REFER_ID')
   },
   uploadImage: { ...createRequestTypes('MEDIA_UPLOAD_IMAGE') },
+  clearUploadImage: { type: 'MEDIA_CLEAR_UPLOAD_IMAGE' },
   addMedia: { ...createRequestTypes('MEDIA_ADD_MEDIA') },
   getMediasByReferId: {
     ...createRequestTypes('MEDIA_GET_MEDIA_BY_REFER_ID')

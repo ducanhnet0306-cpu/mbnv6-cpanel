@@ -105,6 +105,7 @@ const EditorWrapper = props => {
     }
   }, [medias]);
 
+  useEffect(() => () => dispatch(mediaAction.clearUploadImage), []); // Skip upload
   // step 2
   useEffect(() => {
     if (uploadImage) {
