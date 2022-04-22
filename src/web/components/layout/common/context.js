@@ -3,13 +3,34 @@ import { LayoutType } from 'resources';
 
 export const LayoutContext = createContext();
 
+const themeKey = 'currentTheme';
+
 export const LayoutProvider = ({ children }) => {
-  const [theme, setTheme] = useState(LayoutType.horizontal);
+  const [theme, setTheme] = useState(null);
 
   const [browserWidth, setBrowserWidth] = useState(0);
 
+  // Kiểm tra theme hợp lệ mới set, nếu k thì set mặc định Horizontal.
+  const loadSavedTheme = () => {
+    let savedTheme = localStorage.getItem(themeKey);
+    let isSavedThemValid = false;
+
+    for (let [, value] of Object.entries(LayoutType)) {
+      if (value === savedTheme) {
+        isSavedThemValid = true;
+        break;
+      }
+    }
+
+    if (isSavedThemValid === false) {
+      savedTheme = LayoutType.horizontal;
+      localStorage.setItem(themeKey, savedTheme);
+    }
+    setTheme(savedTheme);
+  };
+
   useEffect(() => {
-    setTheme(localStorage.getItem('currentTheme') || LayoutType.horizontal);
+    loadSavedTheme();
   }, []);
 
   useEffect(() => {
@@ -22,7 +43,7 @@ export const LayoutProvider = ({ children }) => {
   }, [browserWidth]);
 
   const changeTheme = temp => {
-    localStorage.setItem('currentTheme', temp);
+    localStorage.setItem(themeKey, temp);
     setTheme(temp);
   };
 
