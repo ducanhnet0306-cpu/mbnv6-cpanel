@@ -38,6 +38,7 @@ import filterReducer from './filter-reducer';
 import rewardReducer from './reward-reducer';
 import newsReducer from './news-reducer';
 import seoReducer from './seo-reducer';
+import rewardRuleReducer from './reward-rule-reducer';
 
 const rootReducer = combineReducers({
   city: cityReducer,
@@ -78,7 +79,8 @@ const rootReducer = combineReducers({
   filter: filterReducer,
   reward: rewardReducer,
   news: newsReducer,
-  seo: seoReducer
+  seo: seoReducer,
+  rewardRule: rewardRuleReducer
 });
 
 export default rootReducer;

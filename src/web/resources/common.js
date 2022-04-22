@@ -10,7 +10,8 @@ export const resources = {
     endDateIsInvalid: 'Ngày kết thúc không hợp lệ',
     startDateMustLessThanEndDate: 'Ngày bắt đầu phải nhỏ hơn ngày kết thúc',
     endDateMustGreaterThanStartDate: 'Ngày kết thúc phải lớn hơn ngày bắt đầu',
-    updateSuccess: 'Cập nhật thành công'
+    updateSuccess: 'Cập nhật thành công',
+    addSuccess: 'Thêm mới thành công'
   },
 
   auth: {
@@ -304,5 +305,10 @@ export const resources = {
     amountIsRequired: 'Thiếu thông tin Giá trị',
     expiredQuantityIsRequired: 'Thiếu thông tin Số ngày hết hạn',
     userNotFound: 'Không tìm thấy thông tin tài khoản'
+  },
+
+  reward: {
+    addPageTitle: 'Thêm mới chương trình khuyến mãi',
+    updatePageTitle: 'Chỉnh sửa chương trình khuyến mãi'
   }
 };

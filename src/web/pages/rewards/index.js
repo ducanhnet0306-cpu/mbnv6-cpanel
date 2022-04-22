@@ -47,8 +47,8 @@ const formDefaultValues = {
   site_id: siteIds[0].value,
   name: '',
   status: statuses[0].value,
-  start_date: '2021-12-31',
-  end_date: '2022-02-01'
+  start_date: '2021-01-01',
+  end_date: '2022-12-31'
 };
 
 const Rewards = () => {
@@ -79,6 +79,7 @@ const Rewards = () => {
     if (location.hash) {
       let params = parse(location.hash, { parseNumbers: true });
       reset(params);
+      filterRewards(params);
     }
   }, []);
 
