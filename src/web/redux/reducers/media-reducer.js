@@ -17,8 +17,17 @@ function mediaReducer(state = initialState, action) {
   let p = action.p || {};
 
   switch (action.type) {
+
+    // clear uploadImage
+    case mediaAction.clearUploadImage.type: {
+      return {
+        ...state,
+        uploadImage: null
+      };
+    }
+
     // begin upload image
-    case mediaAction.uploadImage.REQUEST: {
+    case mediaAction.clearUploadImage.REQUEST: {
       return {
         ...state,
         loading: true,
