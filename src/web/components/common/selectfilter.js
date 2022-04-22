@@ -37,11 +37,12 @@ export function SelectFilter({
       <FormControl sx={{ m: 1 }}>
         <InputLabel>{label}</InputLabel>
         <Select value={value} label={label} onChange={handleChange}>
-          {dataSource.map(x => (
-            <MenuItem key={x[mapField.value]} value={x[mapField.value]}>
-              {x[mapField.label]}
-            </MenuItem>
-          ))}
+          {dataSource &&
+            dataSource.map(x => (
+              <MenuItem key={x[mapField.value]} value={x[mapField.value]}>
+                {x[mapField.label]}
+              </MenuItem>
+            ))}
         </Select>
       </FormControl>
     </Stack>
