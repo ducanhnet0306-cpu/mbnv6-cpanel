@@ -146,7 +146,6 @@ const Upload = props => {
   const uploadMedias = async (data, file) => {
     const resp = await mediasServices.postMedias({
       ...data,
-      path: data.path.startsWith('/') ? data.path : '/' + data.path,
       refer_type_id,
       media_type
     });
