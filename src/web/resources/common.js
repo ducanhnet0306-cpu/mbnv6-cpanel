@@ -310,5 +310,23 @@ export const resources = {
   reward: {
     addPageTitle: 'Thêm mới chương trình khuyến mãi',
     updatePageTitle: 'Chỉnh sửa chương trình khuyến mãi'
+  },
+
+  rewardRule: {
+    pageTitle: 'Quy tắc khuyến mãi',
+    addPageTitle: 'Thêm mới quy tắc khuyến mãi',
+    updatePageTitle: 'Chỉnh sửa quy tắc khuyến mãi',
+    nameIsRequired: 'Thiếu thông tin Tên quy định',
+    rewardTypeIdIsRequired: 'Thiếu thông tin Loại chương trình',
+    ruleQuantityFromIsMoreThanRuleQuantityTo:
+      'Giá trị từ phải nhỏ hơn hoặc bằng Giá trị đến',
+    ruleQuantityFromIsRequired: 'Thiếu thông tin Giá trị từ',
+    ruleQuantityToIsRequired: 'Thiếu thông tin đến',
+    ruleCreatedFromIsRequired: 'Thiếu thông tin Ngày tạo từ',
+    ruleCreatedFromIsInvalid: 'Ngày tạo từ không hợp lệ',
+    ruleCreatedToIsRequired: 'Thiếu thông tin đến',
+    ruleCreatedToIsInvalid: 'Thời gian tạo đến không hợp lệ',
+    ruleCreatedFromIsMoreThanRuleCreatedTo:
+      'Thời gian tạo phải nhỏ hơn thời gian đến'
   }
 };
