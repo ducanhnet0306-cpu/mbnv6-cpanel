@@ -9,10 +9,6 @@ const Index = () => {
 
   const getUsernameById = useGetUsernameById();
 
-  useEffect(() => {
-    console.log('render');
-  }, []);
-
   return (
     <MainContent>
       <Container>

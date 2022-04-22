@@ -51,8 +51,6 @@ const ModifyBlackListWord = () => {
   if (id !== undefined || addBlackListWord.id !== undefined) isAdding = false;
 
   // Effects.
-  useEffect(() => {}, []);
-
   useEffect(() => {
     // Access edit page from category list page.
     if (!isAdding) {
@@ -72,14 +70,6 @@ const ModifyBlackListWord = () => {
     if (editBlackListWord.message.type)
       toast(editBlackListWord.message.content);
   }, [editBlackListWord.message.type]);
-
-  useEffect(() => {
-    // Redirect to the edit page after successfully adding a new category.
-    console.log('addId', addBlackListWord);
-    if (addBlackListWord.id !== undefined && id === undefined) {
-      getBlackListWordById({ id: addBlackListWord.id });
-    }
-  }, [addBlackListWord.id]);
 
   // Functions.
   const getBlackListWordById = ({ id }) => {
