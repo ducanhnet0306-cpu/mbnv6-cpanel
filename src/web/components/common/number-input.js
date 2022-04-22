@@ -1,7 +1,7 @@
-import { formatCurrency, formatNumber, onlyNumeric } from 'utils';
+import { formatNumber, onlyNumeric } from 'utils';
 import { TextField } from '@mui/material';
 import PropTypes from 'prop-types';
-import { forwardRef } from 'react';
+import { forwardRef, useEffect, useState } from 'react';
 
 const propTypes = {
   onChange: PropTypes.func,
@@ -18,7 +18,8 @@ const defaultProps = {
   isCurrency: false,
   suffix: '',
   precision: 0,
-  onBlur: () => void 0
+  onBlur: () => void 0,
+  onError: () => void 0
 };
 
 /** 1 hoặc 1. hoặc 1.2 đều là valid. */
@@ -30,51 +31,52 @@ const onChangeDecimalPattern = (precision = 0) =>
 const validDecimalPattern = (precision = 0) =>
   precision > 0 ? new RegExp(`^\\d+(\\.\\d{1,${precision}})?$`) : onlyNumeric;
 
-const isValidNumber = (value = '', precision = 0) => {
-  if (value === '') {
-    return true;
-  }
+const isValidNumber = (value = '', precision = 0) =>
+  value === '' || onChangeDecimalPattern(precision).test(value);
 
-  return onChangeDecimalPattern(precision).test(value);
-};
+/**
+ * Wrapper của `TextField` chỉ cho phép nhập số.
+ * Cho phép nhập số thập phân.
+ */
+export const NumberInput = forwardRef((props, ref) => {
+  const { isCurrency, suffix, precision, onError, ...rest } = props;
+  const { onChange, value, error, helperText, onBlur, name, label } = rest;
 
-export const NumberInput = forwardRef(
-  ({ isCurrency, suffix, precision, onError, ...rest }, ref) => {
-    const { onChange, value, error, helperText, onBlur, name, label } = rest;
+  const [formattedValue, setFormattedValue] = useState('');
 
-    const numberFormatted =
-      value &&
-      (isCurrency
-        ? formatCurrency(value, precision)
-        : formatNumber(value, precision)) + suffix;
+  useEffect(() => {
+    if (value !== '' && value !== null && value !== undefined) {
+      setFormattedValue(formatNumber(value, precision, isCurrency));
+    } else {
+      setFormattedValue('');
+    }
+  }, [value]);
 
-    const changeValueHandler = e => {
-      const { value } = e.target;
-      if (isValidNumber(value, precision)) {
-        onChange(e);
-      }
-    };
+  const changeValueHandler = e => {
+    const { value } = e.target;
+    if (isValidNumber(value, precision)) {
+      onChange(e);
+    }
+  };
 
-    const onValidate = () => {
-      if (value === '' || validDecimalPattern(precision).test(value)) {
-        onBlur();
-      } else {
-        onError(name, { type: 'custom', message: `${label} không hợp lệ` });
-        onBlur();
-      }
-    };
+  const onValidate = () => {
+    if (value !== '' && validDecimalPattern(precision).test(value) === false) {
+      onError(name, { type: 'custom', message: `${label} không hợp lệ` });
+    }
 
-    return (
-      <TextField
-        {...rest}
-        ref={ref}
-        onChange={changeValueHandler}
-        helperText={error ? helperText : numberFormatted}
-        onBlur={onValidate}
-      />
-    );
-  }
-);
+    onBlur();
+  };
+
+  return (
+    <TextField
+      {...rest}
+      ref={ref}
+      onChange={changeValueHandler}
+      helperText={error ? helperText : formattedValue + suffix}
+      onBlur={onValidate}
+    />
+  );
+});
 
 NumberInput.propTypes = propTypes;
 NumberInput.defaultProps = defaultProps;

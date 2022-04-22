@@ -23,3 +23,5 @@ export * from './selectfilter';
 export * from './field-input';
 export * from './truncate';
 export * from './categoryselection';
+export * from './multi-select';
+export * from './multi-input';
