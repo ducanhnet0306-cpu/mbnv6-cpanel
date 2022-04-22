@@ -1,6 +1,7 @@
 import { messageAction } from 'redux/actions/message-action';
 import { resources } from 'resources';
-import { addIndex, MSG_TYPES } from 'utils';
+import { getPageInfo, addIndex, MSG_TYPES } from 'utils';
+
 const initialState = {
   messages: {
     items: [],
@@ -11,6 +12,10 @@ const initialState = {
     pageCount: 0
   },
 
+  messageById: {
+    value: undefined,
+    isLoaded: false
+  },
   refesh: false,
   loading: false,
   message: {
@@ -21,6 +26,7 @@ const initialState = {
 
 function messageReducer(state = initialState, action) {
   const { type, error, response, p } = action;
+
   switch (type) {
     case messageAction.getMessages.REQUEST: {
       return {
@@ -34,6 +40,7 @@ function messageReducer(state = initialState, action) {
 
     case messageAction.getMessages.SUCCESS: {
       let { items, total } = response;
+
       let pageInfo = getPageInfo(p.offset, p.limit, total);
       addIndex(items, parseInt(p.offset));
 
@@ -62,7 +69,7 @@ function messageReducer(state = initialState, action) {
       };
     }
 
-    case messageAction.enableMesssage.REQUEST: {
+    case messageAction.enableMessage.REQUEST: {
       return {
         ...state,
         loading: true,
@@ -70,7 +77,7 @@ function messageReducer(state = initialState, action) {
       };
     }
 
-    case messageAction.enableMesssage.SUCCESS: {
+    case messageAction.enableMessage.SUCCESS: {
       return {
         ...state,
         loading: false,
@@ -82,7 +89,7 @@ function messageReducer(state = initialState, action) {
       };
     }
 
-    case messageAction.enableMesssage.FAILURE: {
+    case messageAction.enableMessage.FAILURE: {
       return {
         ...state,
         loading: false,
@@ -113,16 +120,15 @@ function messageReducer(state = initialState, action) {
       };
     }
 
-    case messageAction.deleteMessage.FAILURE: {
+    case messageAction.CLEAR_MESSAGE: {
       return {
         ...state,
-        loading: false,
-        message: {
-          type: MSG_TYPES.ERROR,
-          content: error.message
-        }
+        message: initialState.message
       };
     }
+
+    default:
+      return state;
   }
 }
 

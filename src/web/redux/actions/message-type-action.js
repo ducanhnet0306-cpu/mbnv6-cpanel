@@ -17,7 +17,7 @@ export const messageTypeAction = {
 
     *watchGetMessageTypes() {
       yield takeEvery(
-        messageTypeServices.getMessageTypes.request,
+        messageTypeAction.getMessageTypes.REQUEST,
         getMessageTypes
       );
     }
