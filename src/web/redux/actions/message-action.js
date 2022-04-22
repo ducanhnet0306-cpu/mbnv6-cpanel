@@ -24,15 +24,15 @@ export const messageAction = {
     },
 
     *watchGetMessages() {
-      yield takeEvery(messageAction.getMessages, getMessages);
+      yield takeEvery(messageAction.getMessages.REQUEST, getMessages);
     },
 
     *watchEnableMessage() {
-      yield takeEvery(messageAction.enableMessage, enableMessage);
+      yield takeEvery(messageAction.enableMessage.REQUEST, enableMessage);
     },
 
     *watchDeleteMessage() {
-      yield takeEvery(messageAction.deleteMessage, deleteMessage);
+      yield takeEvery(messageAction.deleteMessage.REQUEST, deleteMessage);
     }
   }
 };

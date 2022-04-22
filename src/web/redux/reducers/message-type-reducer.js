@@ -2,7 +2,10 @@ import { messageTypeAction } from 'redux/actions';
 import { MSG_TYPES } from 'utils';
 
 const initialState = {
-  messageTypes: [],
+  messageTypes: {
+    values: [],
+    isLoaded: false
+  },
   loading: false,
   message: {
     type: undefined,
@@ -24,7 +27,10 @@ function messageTypeReducer(state = initialState, action) {
     case messageTypeAction.getMessageTypes.SUCCESS: {
       return {
         ...state,
-        messageTypeAction: response,
+        messageTypes: {
+          values: response,
+          isLoaded: true
+        },
         loading: false,
         message: initialState.message
       };
@@ -32,7 +38,10 @@ function messageTypeReducer(state = initialState, action) {
     case messageTypeAction.getMessageTypes.FAILURE: {
       return {
         ...state,
-        messageTypes: initialState.messageTypes,
+        messageTypes: {
+          ...initialState.messageTypes,
+          isLoaded: true
+        },
         loading: false,
         message: {
           type: MSG_TYPES.ERROR,
