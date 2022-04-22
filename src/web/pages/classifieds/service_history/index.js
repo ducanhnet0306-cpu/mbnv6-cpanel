@@ -6,9 +6,15 @@ import { DataTable, Title, RenderDate } from 'components/common';
 import { parse } from 'query-string';
 import { toast } from 'react-toastify';
 import { defaultDateFormat } from 'utils';
+import { Button } from '@mui/material';
+import { useRouter } from 'next/router';
+
+const defaultSize = 'small';
+const defaultSx = { width: 300 };
 
 const ServiceHistory = () => {
   const dispatch = useDispatch();
+  const router = useRouter();
   const ref = useRef();
   const [id, setId] = useState();
   const {
@@ -21,6 +27,10 @@ const ServiceHistory = () => {
     },
     defaultLimit
   } = useSelector(state => state.classified);
+
+  useEffect(() => {
+    return () => dispatch(classifiedAction.clearAllGetServiceHistory());
+  }, []);
 
   useEffect(() => {
     const params = parse(location.hash, { parseNumbers: true });
@@ -42,6 +52,10 @@ const ServiceHistory = () => {
   const onPageChange = (e, page) => {
     let offset = page === 1 ? 0 : (page - 1) * defaultLimit;
     getServicesHistory(id, offset, defaultLimit);
+  };
+
+  const onBackToList = () => {
+    router.back();
   };
 
   const columns = [
@@ -89,6 +103,14 @@ const ServiceHistory = () => {
   return (
     <MainContent>
       <Title name="Danh sách lịch sử dịch vụ" />
+      <Button
+        sx={defaultSx}
+        size={defaultSize}
+        variant="outlined"
+        onClick={onBackToList}
+      >
+        Quay lại
+      </Button>
       <DataTable
         columns={columns}
         items={items}
