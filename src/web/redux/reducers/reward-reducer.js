@@ -1,4 +1,5 @@
 import { rewardAction } from 'redux/actions/reward-action';
+import { resources } from 'resources';
 import { DEFAULT_MSG, getPageInfo, MSG_TYPES } from 'utils';
 
 const initialState = {
@@ -9,13 +10,26 @@ const initialState = {
     rewards: []
   },
   deleteReward: { ...DEFAULT_MSG },
-  publishReward: { ...DEFAULT_MSG }
+  publishReward: { ...DEFAULT_MSG },
+  modifyReward: { id: undefined, loading: false, message: { ...DEFAULT_MSG } },
+  getRewardById: { reward: undefined, message: { ...DEFAULT_MSG } }
 };
 export default function rewardReducer(state = initialState, action) {
   const p = action.p || null;
   const resp = action.response || {};
 
   switch (action.type) {
+    case rewardAction.CLEAR_ALL_MODIFY_REWARD:
+      return {
+        ...state,
+        getRewardById: { reward: undefined, message: { ...DEFAULT_MSG } },
+        modifyReward: {
+          id: undefined,
+          loading: false,
+          message: { ...DEFAULT_MSG }
+        }
+      };
+
     case rewardAction.CLEAR_ALL_GET_REWARDS:
       return {
         ...state,
@@ -95,6 +109,74 @@ export default function rewardReducer(state = initialState, action) {
       return {
         ...state,
         deleteReward: { type: MSG_TYPES.ERROR, content: action.error?.message }
+      };
+
+    //Reward (add/update )
+    case rewardAction.addReward.REQUEST:
+    case rewardAction.updateReward.REQUEST:
+      return {
+        ...state,
+        modifyReward: {
+          ...state.modifyReward,
+          loading: true,
+          message: { ...DEFAULT_MSG }
+        }
+      };
+
+    case rewardAction.addReward.SUCCESS:
+      return {
+        ...state,
+        modifyReward: {
+          id: resp.id,
+          loading: false,
+          message: {
+            type: MSG_TYPES.SUCCESS,
+            content: resources.common.addSuccess
+          }
+        }
+      };
+    case rewardAction.updateReward.SUCCESS:
+      return {
+        ...state,
+        modifyReward: {
+          ...state.modifyReward,
+          loading: false,
+          message: { type: MSG_TYPES.SUCCESS, content: resp.message }
+        }
+      };
+
+    case rewardAction.addReward.FAILURE:
+    case rewardAction.updateReward.FAILURE:
+      return {
+        ...state,
+        modifyReward: {
+          ...state.modifyReward,
+          loading: false,
+          message: { type: MSG_TYPES.ERROR, content: action.error?.message }
+        }
+      };
+
+    //get reward by id
+    case rewardAction.getRewardById.REQUEST:
+      return {
+        ...state,
+        getRewardById: { reward: undefined, message: { ...DEFAULT_MSG } }
+      };
+    case rewardAction.getRewardById.SUCCESS:
+      return {
+        ...state,
+        getRewardById: {
+          ...initialState.getRewardById,
+          reward: resp
+        }
+      };
+    case rewardAction.getRewardById.FAILURE:
+      return {
+        ...state,
+        getRewardById: {
+          ...state.getRewardById,
+          message: { type: MSG_TYPES.ERROR, content: action.error?.message }
+        }
       };
 
     default:

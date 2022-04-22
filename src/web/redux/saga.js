@@ -39,7 +39,8 @@ import {
   filterAction,
   rewardAction,
   newsAction,
-  seoAction
+  seoAction,
+  rewardRuleAction
 } from './actions';
 
 es6promise.polyfill();
@@ -83,7 +84,8 @@ function* rootSaga() {
     call(filterAction.saga.watchAll),
     call(rewardAction.saga.watchAll),
     call(newsAction.saga.watchAll),
-    call(seoAction.saga.watchAll)
+    call(seoAction.saga.watchAll),
+    call(rewardRuleAction.saga.watchAll)
   ]);
 }
 

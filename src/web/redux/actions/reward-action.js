@@ -7,14 +7,21 @@ export const rewardAction = {
   getRewards: { ...createRequestTypes('REWARD_GET_REWARDS') },
   publishReward: { ...createRequestTypes('REWARD_PUBLISH_REWARD') },
   deleteReward: { ...createRequestTypes('REWARD_DELETE_REWARD') },
-
+  addReward: { ...createRequestTypes('REWARD_ADD_REWARD') },
+  updateReward: { ...createRequestTypes('REWARD_UPDATE_REWARD') },
+  getRewardById: { ...createRequestTypes('REWARD_GET_REWARD_BY_ID') },
+  CLEAR_ALL_MODIFY_REWARD: 'REWARD_CLEAR_ALL_MODIFY_REWARD',
+  clearAllModifyReward: () => action(rewardAction.CLEAR_ALL_MODIFY_REWARD),
   saga: {
     *watchAll() {
       const saga = rewardAction.saga;
       const items = [
         saga.watchGetRewards,
         saga.watchPublishReward,
-        saga.watchDeleteReward
+        saga.watchDeleteReward,
+        saga.watchAddReward,
+        saga.watchUpdateReward,
+        saga.watchGetRewardById
       ];
 
       yield utilAction.watchAll(items);
@@ -28,6 +35,15 @@ export const rewardAction = {
     },
     *watchDeleteReward() {
       yield takeEvery(rewardAction.deleteReward.REQUEST, deleteReward);
+    },
+    *watchAddReward() {
+      yield takeEvery(rewardAction.addReward.REQUEST, addReward);
+    },
+    *watchUpdateReward() {
+      yield takeEvery(rewardAction.updateReward.REQUEST, updateReward);
+    },
+    *watchGetRewardById() {
+      yield takeEvery(rewardAction.getRewardById.REQUEST, getRewardById);
     }
   }
 };
@@ -44,4 +60,19 @@ const publishReward = utilAction.bind(
 const deleteReward = utilAction.bind(
   rewardAction.deleteReward,
   rewardServices.deleteReward
+);
+
+const addReward = utilAction.bind(
+  rewardAction.addReward,
+  rewardServices.addReward
+);
+
+const updateReward = utilAction.bind(
+  rewardAction.updateReward,
+  rewardServices.updateReward
+);
+
+const getRewardById = utilAction.bind(
+  rewardAction.getRewardById,
+  rewardServices.getRewardById
 );
