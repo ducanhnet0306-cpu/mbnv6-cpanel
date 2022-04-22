@@ -239,12 +239,7 @@ export default function Coupons() {
   }, []);
 
   // Loading initial
-  if (
-    getRewards.loading ||
-    !rewards ||
-    getRewardTypes.loading ||
-    !reward_types
-  ) {
+  if (getRewards.loading || getRewardTypes.loading) {
     return (
       <Backdrop
         sx={{ color: '#fff', zIndex: theme => theme.zIndex.drawer + 1 }}
