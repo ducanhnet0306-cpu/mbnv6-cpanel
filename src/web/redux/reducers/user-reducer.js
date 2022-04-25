@@ -174,7 +174,7 @@ function userReducer(state = initialState, action) {
 
     case user.compactCpanels.SUCCESS: {
       let ids = {};
-      resp.forEach(x => (ids[x] = x));
+      resp.forEach(x => (ids[x.id] = x));
       return { ...state, compactCpanels: resp, compactCpanelIds: ids };
     }
 
@@ -873,7 +873,7 @@ function userReducer(state = initialState, action) {
       };
     }
 
-      // clearMyMessage
+    // clearMyMessage
     case user.clearMyState.type:
       return {
         ...state,
