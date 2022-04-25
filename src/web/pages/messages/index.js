@@ -148,28 +148,28 @@ const columns = (messageTypeList, dispatch, onClickEdit) => [
   {
     Header: 'Tiêu đề',
     accessor: 'subject',
-    width: 70
+    width: 100
   },
   {
     Header: 'Link',
     accessor: 'target_url',
-    width: 70
+    width: 100
   },
   {
     Header: 'Hiển thị',
     accessor: 'is_publish',
     Cell: RenderIsActive,
-    width: 70
+    width: 40
   },
   {
     Header: 'Ngày cập nhật',
     accessor: 'updated',
-    width: 70,
+    width: 40,
     Cell: ({ cell }) => RenderDate({ cell, dateFormat: defaultDateFormat })
   },
   {
     id: 'actions',
-    width: '30%',
+    width: '20%',
     Cell: cell => renderFunctions(cell, dispatch, onClickEdit)
   }
 ];
@@ -196,7 +196,6 @@ const Messages = () => {
 
   const [input, setInput] = useState(defaultInput);
   const [rangeDate, setRangeDate] = useState(undefined);
-  const [pageHasLoaded, setPageHasLoaded] = useState(false);
 
   const { messages, refesh, loading, message } = useSelector(
     state => state.message
@@ -204,54 +203,31 @@ const Messages = () => {
   const { items, page, pageCount } = messages;
 
   const { messageTypes } = useSelector(state => state.messageType);
-  const { values: messageTypeList, isLoaded: messageTypesIsLoaded } =
-    messageTypes;
 
   useEffect(() => {
-    dispatch(messageTypeAction.getMessageTypes.request());
-    return () => {
-      dispatch(messageAction.clearDataMessageById());
-      dispatch(messageTypeAction.clearData());
-    };
-  }, []);
+    if (location.hash) {
+      let params = parse(location.hash, { parseNumbers: true });
+      let {
+        site_id,
+        publish_status,
+        message_types,
+        date_types,
+        keyDate,
+        start_date,
+        end_date,
+        offset,
+        limit
+      } = params;
+      setInput({
+        site_id: site_id,
+        publish_status: publish_status,
+        message_types: message_types,
+        date_types: date_types,
+        offset: offset,
+        limit: limit
+      });
 
-  useEffect(() => {
-    if (refesh) {
-      fetchMessages(input, input.offset, input.limit);
-    }
-  }, [refesh]);
-
-  useEffect(() => {
-    console.log(messageTypesIsLoaded);
-    if (messageTypesIsLoaded && !pageHasLoaded) {
-      setPageHasLoaded(true);
-    }
-  }, [messageTypesIsLoaded]);
-
-  useEffect(() => {
-    if (pageHasLoaded) {
-      if (location.hash) {
-        let params = parse(location.hash, { parseNumbers: true });
-        let {
-          site_id,
-          publish_status,
-          message_types,
-          date_types,
-          keyDate,
-          start_date,
-          end_date,
-          offset,
-          limit
-        } = params;
-        setInput({
-          site_id: site_id,
-          publish_status: publish_status,
-          message_types: message_types,
-          date_types: date_types,
-          offset: offset,
-          limit: limit
-        });
-
+      if (keyDate) {
         setRangeDate({
           error: false,
           keyDate: keyDate,
@@ -259,11 +235,21 @@ const Messages = () => {
           endDate: end_date
         });
       } else {
-        setInput(defaultInput);
         setRangeDate(defaultRangeDate);
       }
+    } else {
+      setInput(defaultInput);
+      setRangeDate(defaultRangeDate);
     }
-  }, [pageHasLoaded]);
+
+    dispatch(messageTypeAction.getMessageTypes.request());
+  }, []);
+
+  useEffect(() => {
+    if (refesh) {
+      fetchMessages(input, input.offset, input.limit);
+    }
+  }, [refesh]);
 
   useEffect(() => {
     if (message.type) {
@@ -277,11 +263,16 @@ const Messages = () => {
     input.offset = offset;
     input.limit = limit;
     let params = {
-      ...input,
-      keyDate: rangeDate.keyDate,
-      start_date: rangeDate.beginDate,
-      end_date: rangeDate.endDate
+      ...input
     };
+    if (input.date_types !== 0) {
+      params = {
+        ...params,
+        keyDate: rangeDate.keyDate,
+        start_date: rangeDate.beginDate,
+        end_date: rangeDate.endDate
+      };
+    }
     router.push(
       {
         pathname: '/messages',
@@ -294,7 +285,9 @@ const Messages = () => {
   };
 
   const onClickFind = () => {
-    if (!rangeDate.error) {
+    if (input.date_types !== 0 && !rangeDate.error) {
+      fetchMessages(input, 0, defaultLimit);
+    } else if (input.date_types == 0) {
       fetchMessages(input, 0, defaultLimit);
     }
   };
@@ -326,122 +319,120 @@ const Messages = () => {
       <Box>
         <Title name="Danh sách thông báo chung" />
         <Backdrop
-          open={loading || !pageHasLoaded}
+          open={loading}
           sx={{ zIndex: theme => theme.zIndex.drawer + 1 }}
         >
           <CircularProgress />
         </Backdrop>
       </Box>
       <Paper sx={{ padding: 2 }}>
-        {pageHasLoaded && (
-          <Stack spacing={2}>
-            <Stack direction="row" spacing={2}>
-              <FormControl>
-                <InputLabel id="site_label">Site</InputLabel>
-                <Select
-                  labelId="site_label"
-                  label="Site"
-                  value={input.site_id}
-                  sx={defaultWidth}
-                  size={defaultSize}
-                  onChange={onSelectChange('site_id')}
-                >
-                  {sites.map(option => (
-                    <MenuItem key={option.value} value={option.value}>
-                      {option.label}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
-              <FormControl>
-                <InputLabel id="publish_status_label">Trạng thái</InputLabel>
-                <Select
-                  labelId="publish_status_label"
-                  label="Trạng thái"
-                  value={input.publish_status}
-                  sx={defaultWidth}
-                  size={defaultSize}
-                  onChange={onSelectChange('publish_status')}
-                >
-                  {status.map(option => (
-                    <MenuItem key={option.value} value={option.value}>
-                      {option.label}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
-              <FormControl>
-                <InputLabel id="message_types_label">Loại thông báo</InputLabel>
-                <Select
-                  labelId="message_types_label"
-                  label="Loại thông báo"
-                  value={input.message_types}
-                  sx={defaultWidth}
-                  size={defaultSize}
-                  onChange={onSelectChange('message_types')}
-                >
-                  <MenuItem key={0} value={0}>
-                    Tất cả
+        <Stack spacing={2}>
+          <Stack direction="row" spacing={2}>
+            <FormControl>
+              <InputLabel id="site_label">Site</InputLabel>
+              <Select
+                labelId="site_label"
+                label="Site"
+                value={input.site_id}
+                sx={defaultWidth}
+                size={defaultSize}
+                onChange={onSelectChange('site_id')}
+              >
+                {sites.map(option => (
+                  <MenuItem key={option.value} value={option.value}>
+                    {option.label}
                   </MenuItem>
-                  {messageTypeList.map(messageType => (
-                    <MenuItem key={messageType.id} value={messageType.id}>
-                      {messageType.name}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
-            </Stack>
-            <Stack direction="row" spacing={2}>
-              <FormControl>
-                <InputLabel id="date_types_label">Loại ngày</InputLabel>
-                <Select
-                  labelId="message_types_label"
-                  label="Loại ngày"
-                  value={input.date_types}
-                  sx={defaultWidth}
-                  size={defaultSize}
-                  onChange={onSelectChange('date_types')}
-                >
-                  {dateTypes.map(messageType => (
-                    <MenuItem key={messageType.value} value={messageType.value}>
-                      {messageType.label}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
-              {rangeDate !== undefined && (
-                <DateFilterForm
-                  width={200}
-                  spacing={2}
-                  direction="row"
-                  size={defaultSize}
-                  value={rangeDate}
-                  onChange={setRangeDate}
-                />
-              )}
-              <Button
-                style={{ width: 150, maxHeight: 40 }}
-                variant="contained"
-                onClick={onClickFind}
-                disabled={loading}
+                ))}
+              </Select>
+            </FormControl>
+            <FormControl>
+              <InputLabel id="date_types_label">Loại ngày</InputLabel>
+              <Select
+                labelId="message_types_label"
+                label="Loại ngày"
+                value={input.date_types}
+                sx={defaultWidth}
+                size={defaultSize}
+                onChange={onSelectChange('date_types')}
               >
-                Tìm kiếm
-              </Button>
-              <Button
-                style={{ width: 150, maxHeight: 40 }}
-                variant="contained"
-                onClick={onClickAdd}
-                disabled={loading}
-              >
-                Thêm mới
-              </Button>
-            </Stack>
+                {dateTypes.map(messageType => (
+                  <MenuItem key={messageType.value} value={messageType.value}>
+                    {messageType.label}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+            {input.date_types !== 0 && rangeDate !== undefined && (
+              <DateFilterForm
+                width={200}
+                spacing={2}
+                direction="row"
+                size={defaultSize}
+                value={rangeDate}
+                onChange={setRangeDate}
+              />
+            )}
           </Stack>
-        )}
+          <Stack direction="row" spacing={2}>
+            <FormControl>
+              <InputLabel id="publish_status_label">Trạng thái</InputLabel>
+              <Select
+                labelId="publish_status_label"
+                label="Trạng thái"
+                value={input.publish_status}
+                sx={defaultWidth}
+                size={defaultSize}
+                onChange={onSelectChange('publish_status')}
+              >
+                {status.map(option => (
+                  <MenuItem key={option.value} value={option.value}>
+                    {option.label}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+            <FormControl>
+              <InputLabel id="message_types_label">Loại thông báo</InputLabel>
+              <Select
+                labelId="message_types_label"
+                label="Loại thông báo"
+                value={messageTypes.length > 0 ? input.message_types : 0}
+                sx={defaultWidth}
+                size={defaultSize}
+                onChange={onSelectChange('message_types')}
+              >
+                <MenuItem key={0} value={0}>
+                  Tất cả
+                </MenuItem>
+                {messageTypes.map(messageType => (
+                  <MenuItem key={messageType.id} value={messageType.id}>
+                    {messageType.name}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+            <Button
+              style={{ width: 150, maxHeight: 40 }}
+              variant="contained"
+              onClick={onClickFind}
+              disabled={loading}
+            >
+              Tìm kiếm
+            </Button>
+            <Button
+              style={{ width: 150, maxHeight: 40 }}
+              variant="contained"
+              onClick={onClickAdd}
+              disabled={loading}
+            >
+              Thêm mới
+            </Button>
+          </Stack>
+        </Stack>
       </Paper>
       <DataTable
         stickyHeader
-        columns={columns(messageTypeList, dispatch, onClickEdit)}
+        columns={columns(messageTypes, dispatch, onClickEdit)}
         items={items}
         limit={defaultLimit}
         mode="normal"

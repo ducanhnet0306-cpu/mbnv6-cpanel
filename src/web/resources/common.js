@@ -335,5 +335,11 @@ export const resources = {
 
   wordBlackList: {
     nameIsRequired: 'Thiếu thông tin từ khóa cấm'
+  },
+
+  message: {
+    subjectRequired: 'Thiếu thông tin tiêu đề',
+    subjectInvalid: 'Tiêu đề  chỉ có tối đa 150 ký tự',
+    linkInvalid: 'Link chỉ có tối đa 255 ký tự'
   }
 };
