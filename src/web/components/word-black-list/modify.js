@@ -144,12 +144,6 @@ const ModifyBlackListWord = () => {
               variant="contained"
               onClick={() => {
                 router.push(`/word-black-list`);
-                dispatch(
-                  wordBlackListAction.getWordBlackList.request({
-                    name: '',
-                    offset: 0
-                  })
-                );
               }}
             >
               Quay Lại
