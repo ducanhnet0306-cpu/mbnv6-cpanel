@@ -5,21 +5,22 @@ import { createRequestTypes } from './util-action';
 
 export const messageAction = {
   CLEAR_MESSAGE: 'MESSAGES_CLEAR_MESSAGE',
-  CLEAR_DATA_MESSAGE_BY_ID: 'MESSAGES_CLEAR_DATA_MESSAGE_BY_ID',
 
   getMessages: { ...createRequestTypes('MESSAGES_GET_MESSAGES') },
   getMessage: { ...createRequestTypes('MESSAGES_GET_MESSAGE') },
+  createMessage: { ...createRequestTypes('MESSAGES_CREATE_MESSAGE') },
+  updateMessage: { ...createRequestTypes('MESSAGES_UPDATE_MESSAGE') },
   enableMessage: { ...createRequestTypes('MESSAGES_ENABLE_MESSAGE') },
   deleteMessage: { ...createRequestTypes('MESSAGES_DELETE_MESSAGE') },
   clearMessage: () => action(messageAction.CLEAR_MESSAGE, {}),
-  clearDataMessageById: () =>
-    action(messageAction.CLEAR_DATA_MESSAGE_BY_ID, {}),
 
   saga: {
     *watchAll() {
       const saga = messageAction.saga;
       const items = [
         saga.watchGetMessages,
+        saga.watchCreateMessage,
+        saga.watchUpdateMessage,
         saga.watchEnableMessage,
         saga.watchDeleteMessage,
         saga.watchGetMessage
@@ -30,6 +31,14 @@ export const messageAction = {
 
     *watchGetMessages() {
       yield takeEvery(messageAction.getMessages.REQUEST, getMessages);
+    },
+
+    *watchCreateMessage() {
+      yield takeEvery(messageAction.createMessage.REQUEST, createMessage);
+    },
+
+    *watchUpdateMessage() {
+      yield takeEvery(messageAction.updateMessage.REQUEST, updateMessage);
     },
 
     *watchGetMessage() {
@@ -49,6 +58,16 @@ export const messageAction = {
 const getMessages = utilAction.bind(
   messageAction.getMessages,
   messageServices.getMessages
+);
+
+const createMessage = utilAction.bind(
+  messageAction.createMessage,
+  messageServices.createMessage
+);
+
+const updateMessage = utilAction.bind(
+  messageAction.updateMessage,
+  messageServices.updateMessage
 );
 
 const enableMessage = utilAction.bind(

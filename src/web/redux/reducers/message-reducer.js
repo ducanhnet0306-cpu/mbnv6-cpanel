@@ -12,10 +12,7 @@ const initialState = {
     pageCount: 0
   },
 
-  messageById: {
-    value: undefined,
-    isLoaded: false
-  },
+  messageById: undefined,
   refesh: false,
   loading: false,
   message: {
@@ -81,10 +78,7 @@ function messageReducer(state = initialState, action) {
     case messageAction.getMessage.SUCCESS: {
       return {
         ...state,
-        messageById: {
-          value: response,
-          isLoaded: true
-        },
+        messageById: response,
         loading: false,
         message: initialState.message
       };
@@ -93,10 +87,7 @@ function messageReducer(state = initialState, action) {
     case messageAction.getMessage.FAILURE: {
       return {
         ...state,
-        messageById: {
-          ...initialState.messageById,
-          isLoaded: true
-        },
+        messageById: initialState.messageById,
         loading: false,
         message: {
           type: MSG_TYPES.ERROR,
@@ -136,6 +127,60 @@ function messageReducer(state = initialState, action) {
       };
     }
 
+    case messageAction.createMessage.REQUEST: {
+      return {
+        ...state,
+        message: initialState.message
+      };
+    }
+
+    case messageAction.createMessage.SUCCESS: {
+      return {
+        ...state,
+        message: {
+          type: MSG_TYPES.SUCCESS,
+          content: response.message
+        }
+      };
+    }
+
+    case messageAction.createMessage.FAILURE: {
+      return {
+        ...state,
+        message: {
+          type: MSG_TYPES.ERROR,
+          content: error.message
+        }
+      };
+    }
+
+    case messageAction.updateMessage.REQUEST: {
+      return {
+        ...state,
+        message: initialState.message
+      };
+    }
+
+    case messageAction.updateMessage.SUCCESS: {
+      return {
+        ...state,
+        message: {
+          type: MSG_TYPES.SUCCESS,
+          content: response.message
+        }
+      };
+    }
+
+    case messageAction.updateMessage.FAILURE: {
+      return {
+        ...state,
+        message: {
+          type: MSG_TYPES.ERROR,
+          content: error.message
+        }
+      };
+    }
+
     case messageAction.deleteMessage.REQUEST: {
       return {
         ...state,
@@ -160,13 +205,6 @@ function messageReducer(state = initialState, action) {
       return {
         ...state,
         message: initialState.message
-      };
-    }
-
-    case messageAction.CLEAR_DATA_MESSAGE_BY_ID: {
-      return {
-        ...state,
-        messageById: initialState.messageById
       };
     }
 

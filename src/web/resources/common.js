@@ -277,5 +277,66 @@ export const resources = {
     nameIsRequired: 'Thiếu thông tin tên bộ lọc',
     labelIsRequired: 'Thiếu thông tin nhãn bộ lọc',
     suffixIsRequired: 'Thiếu thông tin hậu tố bộ lọc'
+  },
+
+  brand: {
+    addPageTitle: 'Thêm mới Brand',
+    updatePageTitle: 'Chỉnh sửa Brand'
+  },
+
+  model: {
+    addModelTitle: 'Thêm mới Model',
+    updateModelTitle: 'Chỉnh sửa Model'
+  },
+
+  coupon: {
+    pageTitle: 'Khuyến mãi',
+    addPageTitle: 'Thêm khuyến mãi',
+    updatePageTitle: 'Cập nhật khuyến mãi',
+    rewardIdIsRequired: 'Thiếu thông tin Chương trình thưởng',
+    rewardTypeIdIsRequired: 'Thiếu thông tin Loại mã thưởng',
+    expiredQuantityIsInvalid: 'Số ngày hết hạn không hợp lệ',
+    createQuantityIsInvalid: 'Số lượng không hợp lệ',
+    codeIsRequired: 'Thiếu mã code',
+    amountIsInvalidPercentage:
+      'Giá trị phải lớn hơn 0 và nhỏ hơn hoặc bằng 100%',
+    amountIsInvalid: 'Giá trị mã thưởng phải từ 1000đ',
+    createQuantityIsRequired: 'Thiếu thông tin Số lượng',
+    amountIsRequired: 'Thiếu thông tin Giá trị',
+    expiredQuantityIsRequired: 'Thiếu thông tin Số ngày hết hạn',
+    userNotFound: 'Không tìm thấy thông tin tài khoản'
+  },
+
+  reward: {
+    addPageTitle: 'Thêm mới chương trình khuyến mãi',
+    updatePageTitle: 'Chỉnh sửa chương trình khuyến mãi'
+  },
+
+  rewardRule: {
+    pageTitle: 'Quy tắc khuyến mãi',
+    addPageTitle: 'Thêm mới quy tắc khuyến mãi',
+    updatePageTitle: 'Chỉnh sửa quy tắc khuyến mãi',
+    nameIsRequired: 'Thiếu thông tin Tên quy định',
+    rewardTypeIdIsRequired: 'Thiếu thông tin Loại chương trình',
+    ruleQuantityFromIsMoreThanRuleQuantityTo:
+      'Giá trị từ phải nhỏ hơn hoặc bằng Giá trị đến',
+    ruleQuantityFromIsRequired: 'Thiếu thông tin Giá trị từ',
+    ruleQuantityToIsRequired: 'Thiếu thông tin đến',
+    ruleCreatedFromIsRequired: 'Thiếu thông tin Ngày tạo từ',
+    ruleCreatedFromIsInvalid: 'Ngày tạo từ không hợp lệ',
+    ruleCreatedToIsRequired: 'Thiếu thông tin đến',
+    ruleCreatedToIsInvalid: 'Thời gian tạo đến không hợp lệ',
+    ruleCreatedFromIsMoreThanRuleCreatedTo:
+      'Thời gian tạo phải nhỏ hơn thời gian đến'
+  },
+
+  wordBlackList: {
+    nameIsRequired: 'Thiếu thông tin từ khóa cấm'
+  },
+
+  message: {
+    subjectRequired: 'Thiếu thông tin tiêu đề',
+    subjectInvalid: 'Tiêu đề  chỉ có tối đa 150 ký tự',
+    linkInvalid: 'Link chỉ có tối đa 255 ký tự'
   }
 };
