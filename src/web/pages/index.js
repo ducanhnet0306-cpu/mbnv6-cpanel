@@ -1,6 +1,7 @@
 import { Container } from '@mui/material';
 import { MainContent } from 'components/layout/common';
 import useGetUsernameById from 'hooks/useGetUsernameById';
+import { useEffect } from 'react';
 import { useSelector } from 'react-redux';
 
 const Index = () => {

@@ -39,6 +39,7 @@ import rewardReducer from './reward-reducer';
 import newsReducer from './news-reducer';
 import seoReducer from './seo-reducer';
 import rewardRuleReducer from './reward-rule-reducer';
+import wordBlackListReducer from './word-black-list-reducer';
 
 const rootReducer = combineReducers({
   city: cityReducer,
@@ -80,7 +81,9 @@ const rootReducer = combineReducers({
   reward: rewardReducer,
   news: newsReducer,
   seo: seoReducer,
-  rewardRule: rewardRuleReducer
+  rewardRule: rewardRuleReducer,
+  seo: seoReducer,
+  wordBlackList: wordBlackListReducer
 });
 
 export default rootReducer;
