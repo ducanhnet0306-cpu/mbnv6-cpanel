@@ -5,11 +5,15 @@ import { createRequestTypes } from './util-action';
 
 export const messageAction = {
   CLEAR_MESSAGE: 'MESSAGES_CLEAR_MESSAGE',
+  CLEAR_DATA_MESSAGE_BY_ID: 'MESSAGES_CLEAR_DATA_MESSAGE_BY_ID',
 
   getMessages: { ...createRequestTypes('MESSAGES_GET_MESSAGES') },
+  getMessage: { ...createRequestTypes('MESSAGES_GET_MESSAGE') },
   enableMessage: { ...createRequestTypes('MESSAGES_ENABLE_MESSAGE') },
   deleteMessage: { ...createRequestTypes('MESSAGES_DELETE_MESSAGE') },
   clearMessage: () => action(messageAction.CLEAR_MESSAGE, {}),
+  clearDataMessageById: () =>
+    action(messageAction.CLEAR_DATA_MESSAGE_BY_ID, {}),
 
   saga: {
     *watchAll() {
@@ -17,7 +21,8 @@ export const messageAction = {
       const items = [
         saga.watchGetMessages,
         saga.watchEnableMessage,
-        saga.watchDeleteMessage
+        saga.watchDeleteMessage,
+        saga.watchGetMessage
       ];
 
       yield utilAction.watchAll(items);
@@ -25,6 +30,10 @@ export const messageAction = {
 
     *watchGetMessages() {
       yield takeEvery(messageAction.getMessages.REQUEST, getMessages);
+    },
+
+    *watchGetMessage() {
+      yield takeEvery(messageAction.getMessage.REQUEST, getMessage);
     },
 
     *watchEnableMessage() {
@@ -50,4 +59,9 @@ const enableMessage = utilAction.bind(
 const deleteMessage = utilAction.bind(
   messageAction.deleteMessage,
   messageServices.deleteMessage
+);
+
+const getMessage = utilAction.bind(
+  messageAction.getMessage,
+  messageServices.getMessage
 );
