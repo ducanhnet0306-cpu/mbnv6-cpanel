@@ -35,6 +35,7 @@ import { toast } from 'react-toastify';
 import { DateFilterForm } from 'components/common/date-filter';
 import { formatISO } from 'date-fns';
 import { genHourOptions, genIncreamentDropdownData } from 'utils/util';
+import useGetUsernameById from 'hooks/useGetUsernameById';
 
 const defaultWidth = { width: 200 };
 const defaultSx = { width: 200 };
@@ -97,7 +98,7 @@ const process_state_type = [
   { label: 'Đã xóa', value: 4 }
 ];
 
-const Classified = ({ isClassifiedApproval }) => {
+const Classified = ({ isClassifiedWaitForReview }) => {
   const router = useRouter();
   const dispatch = useDispatch();
   const [open, setOpen] = useState(false);
@@ -142,6 +143,8 @@ const Classified = ({ isClassifiedApproval }) => {
   const renderContent = cell => {
     const { original } = cell.row;
     const [isShow, setIsShow] = useState(false);
+    const getUsernameById = useGetUsernameById();
+
     function handleShow() {
       setIsShow(!isShow);
     }
@@ -173,10 +176,10 @@ const Classified = ({ isClassifiedApproval }) => {
           Khu vực: {original.location}
         </Typography>
         <Typography variant="subtitle1" color="gray">
-          Người duyệt: {original.processed_by}
+          Người duyệt: {getUsernameById(original.processed_by)}
         </Typography>
         <Typography variant="subtitle1" color="gray">
-          Người sửa: {original.updated_by}
+          Người sửa: {getUsernameById(original.updated_by)}
         </Typography>
       </>
     );
@@ -357,7 +360,7 @@ const Classified = ({ isClassifiedApproval }) => {
       const params = parse(location.hash, { parseNumbers: true });
       reset(params);
       fetchClassifieds(params, params.offset, params.limit);
-    } else if (!isClassifiedApproval) {
+    } else if (!isClassifiedWaitForReview) {
       fetchClassifieds();
     }
   }, []);
@@ -420,7 +423,7 @@ const Classified = ({ isClassifiedApproval }) => {
   };
 
   const fetchClassifieds = (params, offset, limit) => {
-    if (isClassifiedApproval) {
+    if (isClassifiedWaitForReview) {
       params.offset = offset;
       params.limit = limit;
       router.push(
@@ -438,13 +441,13 @@ const Classified = ({ isClassifiedApproval }) => {
     }
   };
 
-  const tableItems = isClassifiedApproval
+  const tableItems = isClassifiedWaitForReview
     ? getClassifieds
     : getClassifiedsWaitForReview;
 
   return (
     <Box m={4}>
-      {isClassifiedApproval ? (
+      {isClassifiedWaitForReview ? (
         <Title name="Quản lý tin" />
       ) : (
         <Title name="Tin chờ duyệt" />
@@ -455,11 +458,11 @@ const Classified = ({ isClassifiedApproval }) => {
       >
         <CircularProgress />
       </Backdrop>
-      {isClassifiedApproval && (
+      {isClassifiedWaitForReview && (
         <Paper sx={{ padding: 2 }}>
           <form onSubmit={onSubmit}>
             <Stack direction="row" spacing={2} style={{ padding: '10px' }}>
-              {isClassifiedApproval && (
+              {isClassifiedWaitForReview && (
                 <FormControl sx={{ minWidth: 200 }}>
                   <InputLabel id="process_state">Trạng thái</InputLabel>
                   <Controller
@@ -772,7 +775,7 @@ const Classified = ({ isClassifiedApproval }) => {
         columns={columns}
         limit={defaultLimit}
         stickyHeader
-        mode={isClassifiedApproval ? 'normal' : 'none'}
+        mode="normal"
         onChange={onPageChange}
         items={tableItems.items || []}
         page={tableItems.page}
