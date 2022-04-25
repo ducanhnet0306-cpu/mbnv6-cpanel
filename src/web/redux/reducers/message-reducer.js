@@ -69,6 +69,42 @@ function messageReducer(state = initialState, action) {
       };
     }
 
+    case messageAction.getMessage.REQUEST: {
+      return {
+        ...state,
+        messageById: initialState.messageById,
+        loading: true,
+        message: initialState.message
+      };
+    }
+
+    case messageAction.getMessage.SUCCESS: {
+      return {
+        ...state,
+        messageById: {
+          value: response,
+          isLoaded: true
+        },
+        loading: false,
+        message: initialState.message
+      };
+    }
+
+    case messageAction.getMessage.FAILURE: {
+      return {
+        ...state,
+        messageById: {
+          ...initialState.messageById,
+          isLoaded: true
+        },
+        loading: false,
+        message: {
+          type: MSG_TYPES.ERROR,
+          content: error.message
+        }
+      };
+    }
+
     case messageAction.enableMessage.REQUEST: {
       return {
         ...state,
@@ -124,6 +160,13 @@ function messageReducer(state = initialState, action) {
       return {
         ...state,
         message: initialState.message
+      };
+    }
+
+    case messageAction.CLEAR_DATA_MESSAGE_BY_ID: {
+      return {
+        ...state,
+        messageById: initialState.messageById
       };
     }
 

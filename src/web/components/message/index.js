@@ -6,17 +6,22 @@ import {
   InputLabel,
   MenuItem,
   Paper,
-  TextField
+  TextField,
+  Select,
+  FormControlLabel,
+  Checkbox,
+  Stack
 } from '@mui/material';
 import { Title } from 'components/common';
 import { MainContent } from 'components/layout/common';
 import { useRouter } from 'next/router';
-import { useEffect } from 'react';
-import { Controller } from 'react-hook-form';
+import { useEffect, useState } from 'react';
+import { Controller, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import * as yup from 'yup';
 import { messageAction, messageTypeAction } from 'redux/actions';
 import { parse } from 'query-string';
+import { yupResolver } from '@hookform/resolvers/yup';
 
 const defaultSize = 'small';
 
@@ -30,10 +35,14 @@ const schemaForm = yup
   .required();
 
 const defaultInput = {
-  message_types: 0,
+  message_types: 1,
   subject: '',
   target_url: '',
-  is_publish: false
+  is_enabled: false
+};
+const alertUser = e => {
+  e.preventDefault();
+  e.returnValue = '';
 };
 const Message = ({ isUpdate }) => {
   const router = useRouter();
@@ -50,17 +59,28 @@ const Message = ({ isUpdate }) => {
   const { value: messageValue, isLoaded: messageIsLoaded } = messageById;
 
   useEffect(() => {
+    return () => {
+      dispatch(messageAction.clearData());
+      dispatch(messageTypeAction.clearData());
+    };
+  }, []);
+
+  useEffect(() => {
     if (isUpdate) {
       if (location.hash) {
-        let { id } = parse(location.hash, { parseNumbers: true });
-        dispatch(messageTypeAction.getMesssage.request(id));
+        let params = parse(location.hash, { parseNumbers: true });
+        let { id } = params;
+        dispatch(messageAction.getMessage.request({ id }));
       }
     }
+
     dispatch(messageTypeAction.getMessageTypes.request());
   }, []);
 
   useEffect(() => {
-    if (messageIsLoaded && messageTypesIsLoaded && !pageHasLoaded) {
+    if (messageTypesIsLoaded && !pageHasLoaded) {
+      if (isUpdate && !messageIsLoaded) return;
+      console.log(messageTypes);
       setPageHasLoaded(true);
     }
   }, [messageTypesIsLoaded, messageIsLoaded]);
@@ -68,8 +88,13 @@ const Message = ({ isUpdate }) => {
   useEffect(() => {
     if (pageHasLoaded) {
       if (isUpdate) {
+        reset({
+          ...messageValue,
+          message_types: messageValue.message_type_id,
+          is_enabled: messageValue.is_publish
+        });
       } else {
-        setInput({
+        reset({
           ...defaultInput,
           message_types: messageTypeList[0].id
         });
@@ -89,9 +114,13 @@ const Message = ({ isUpdate }) => {
     defaultValues: {
       ...input
     },
-    resolver: yupResolver(schema),
+    resolver: yupResolver(schemaForm),
     mode: 'onBlur'
   });
+
+  const onSubmit = data => {
+    console.log('TEST');
+  };
 
   return (
     <MainContent>
@@ -103,80 +132,84 @@ const Message = ({ isUpdate }) => {
         />
         <br />
         <Backdrop
-          open={loading}
+          open={!pageHasLoaded}
           sx={{ zIndex: theme => theme.zIndex.drawer + 1 }}
         >
           <CircularProgress />
         </Backdrop>
-        <Paper sx={{ padding: 2 }}>
+        <Paper sx={{ padding: 2 }} style={{ width: 400 }}>
           {pageHasLoaded && (
-            <form onSubmit={onSubmit}>
-              <FormControl>
-                <InputLabel id="message_types_label">Loại thông báo</InputLabel>
+            <form onSubmit={handleSubmit(onSubmit)}>
+              <Stack spacing={2}>
+                <FormControl>
+                  <InputLabel id="message_types_label">
+                    Loại thông báo
+                  </InputLabel>
+                  <Controller
+                    name="message_types"
+                    control={control}
+                    render={({ field }) => (
+                      <Select
+                        {...field}
+                        variant="outlined"
+                        labelId="message_types_label"
+                        label="Loại thông báo"
+                        size={defaultSize}
+                        error={!!errors.message_types}
+                      >
+                        {messageTypeList.map(message => (
+                          <MenuItem key={message.id} value={message.id}>
+                            {message.name}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    )}
+                  />
+                  {!!errors.message_types && (
+                    <FormHelperText>
+                      {errors.message_types?.message}
+                    </FormHelperText>
+                  )}
+                </FormControl>
                 <Controller
-                  name="message_types"
+                  name="subject"
                   control={control}
                   render={({ field }) => (
-                    <Select
+                    <TextField
                       {...field}
                       variant="outlined"
-                      labelId="message_types_label"
-                      label="Loại thông báo"
+                      label="Tiêu đề"
                       size={defaultSize}
-                      error={!!error.message_types}
-                    >
-                      {messageTypeList.map(message => (
-                        <MenuItem key={message.id} value={message.id}>
-                          {message.name}
-                        </MenuItem>
-                      ))}
-                    </Select>
+                      error={!!errors.subject}
+                      helperText={errors.subject?.message}
+                    />
                   )}
                 />
-                {!!error.message_types && (
-                  <FormHelperText>
-                    {errors.message_types?.message}
-                  </FormHelperText>
-                )}
-              </FormControl>
-              <Controller
-                name="subject"
-                control={control}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    variant="outlined"
-                    label="Tiêu đề"
-                    size={defaultSize}
-                    error={!!errors.subject}
-                    helperText={errors.subject?.message}
-                  />
-                )}
-              />
-              <Controller
-                name="target_link"
-                control={control}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    variant="outlined"
-                    label="Link"
-                    size={defaultSize}
-                    error={!!errors.target_link}
-                    helperText={errors.target_link?.message}
-                  />
-                )}
-              />
-              <Controller
-                name="is_publish"
-                control={control}
-                render={({ field: { onChange, value } }) => (
-                  <FormControlLabel
-                    control={<Checkbox onChange={onChange} checked={value} />}
-                    label="Hiển thị"
-                  />
-                )}
-              />
+                <Controller
+                  name="target_link"
+                  control={control}
+                  render={({ field }) => (
+                    <TextField
+                      {...field}
+                      variant="outlined"
+                      label="Link"
+                      size={defaultSize}
+                      error={!!errors.target_link}
+                      helperText={errors.target_link?.message}
+                    />
+                  )}
+                />
+                <Controller
+                  name="is_enabled"
+                  control={control}
+                  render={({ field: { onChange, value } }) => (
+                    <FormControlLabel
+                      control={<Checkbox onChange={onChange} checked={value} />}
+                      label="Hiển thị"
+                    />
+                  )}
+                />
+              </Stack>
             </form>
           )}
         </Paper>

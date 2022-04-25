@@ -4,8 +4,11 @@ import { messageTypeServices } from 'services';
 
 export const messageTypeAction = {
   CLEAR_MESSAGE: 'MESSAGE_TYPES_CLEAR_MESSAGE',
+  CLEAR_DATA: 'MESSAGE_TYPES_CLEAR_DATA',
+
   getMessageTypes: { ...createRequestTypes('MESSAGE_TYPES_GET_MESSAGE_TYPES') },
   clearMessage: () => action(messageTypeAction.CLEAR_MESSAGE, {}),
+  clearData: () => action(messageTypeAction.CLEAR_DATA, {}),
 
   saga: {
     *watchAll() {

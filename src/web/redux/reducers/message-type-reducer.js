@@ -19,7 +19,9 @@ function messageTypeReducer(state = initialState, action) {
     case messageTypeAction.getMessageTypes.REQUEST: {
       return {
         ...state,
-        messageTypes: initialState.messageTypes,
+        messageTypes: {
+          ...initialState.messageTypes
+        },
         loading: true,
         message: initialState.message
       };
@@ -50,10 +52,19 @@ function messageTypeReducer(state = initialState, action) {
       };
     }
 
-    case messageTypeAction.CLEAN_MESSAGE: {
+    case messageTypeAction.CLEAR_MESSAGE: {
       return {
         ...state,
         message: initialState.message
+      };
+    }
+
+    case messageTypeAction.CLEAR_DATA: {
+      return {
+        ...state,
+        messageTypes: {
+          ...initialState.messageTypes
+        }
       };
     }
 

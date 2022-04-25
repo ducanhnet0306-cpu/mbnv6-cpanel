@@ -79,7 +79,7 @@ const RenderMessageName = ({ cell, messageTypeList }) => {
   return <></>;
 };
 
-const renderFunctions = (cell, dispatch, router) => {
+const renderFunctions = (cell, dispatch, onClickEdit) => {
   const { id, is_publish } = cell.row.values;
   return (
     <Stack direction="row" spacing={2}>
@@ -113,12 +113,7 @@ const renderFunctions = (cell, dispatch, router) => {
         color="warning"
         size="small"
         variant="contained"
-        onClick={() =>
-          router.push({
-            pathname: '/messages/edit',
-            hash: stringify({ id })
-          })
-        }
+        onClick={() => onClickEdit(id)}
       >
         Sửa
       </Button>
@@ -133,7 +128,7 @@ const renderFunctions = (cell, dispatch, router) => {
     </Stack>
   );
 };
-const columns = (messageTypeList, dispatch, router) => [
+const columns = (messageTypeList, dispatch, onClickEdit) => [
   {
     Header: 'Stt',
     headerAlign: 'center',
@@ -175,7 +170,7 @@ const columns = (messageTypeList, dispatch, router) => [
   {
     id: 'actions',
     width: '30%',
-    Cell: cell => renderFunctions(cell, dispatch, router)
+    Cell: cell => renderFunctions(cell, dispatch, onClickEdit)
   }
 ];
 
@@ -200,7 +195,7 @@ const Messages = () => {
   const router = useRouter();
 
   const [input, setInput] = useState(defaultInput);
-  const [rangeDate, setRangeDate] = useState(defaultRangeDate);
+  const [rangeDate, setRangeDate] = useState(undefined);
   const [pageHasLoaded, setPageHasLoaded] = useState(false);
 
   const { messages, refesh, loading, message } = useSelector(
@@ -214,11 +209,18 @@ const Messages = () => {
 
   useEffect(() => {
     dispatch(messageTypeAction.getMessageTypes.request());
+    return () => {
+      dispatch(messageAction.clearDataMessageById());
+      dispatch(messageTypeAction.clearData());
+    };
   }, []);
 
   useEffect(() => {
-    fetchMessages(input, input.offset, input.limit);
+    if (refesh) {
+      fetchMessages(input, input.offset, input.limit);
+    }
   }, [refesh]);
+
   useEffect(() => {
     console.log(messageTypesIsLoaded);
     if (messageTypesIsLoaded && !pageHasLoaded) {
@@ -295,6 +297,19 @@ const Messages = () => {
     if (!rangeDate.error) {
       fetchMessages(input, 0, defaultLimit);
     }
+  };
+
+  const onClickEdit = id => {
+    router.push({
+      pathname: 'messages/edit',
+      hash: stringify({ id })
+    });
+  };
+
+  const onClickAdd = () => {
+    router.push({
+      pathname: 'messages/add'
+    });
   };
 
   const onPageChange = (e, page) => {
@@ -394,21 +409,31 @@ const Messages = () => {
                   ))}
                 </Select>
               </FormControl>
-              <DateFilterForm
-                width={200}
-                spacing={2}
-                direction="row"
-                size={defaultSize}
-                value={rangeDate}
-                onChange={setRangeDate}
-              />
+              {rangeDate !== undefined && (
+                <DateFilterForm
+                  width={200}
+                  spacing={2}
+                  direction="row"
+                  size={defaultSize}
+                  value={rangeDate}
+                  onChange={setRangeDate}
+                />
+              )}
               <Button
-                style={{ width: 150 }}
+                style={{ width: 150, maxHeight: 40 }}
                 variant="contained"
                 onClick={onClickFind}
                 disabled={loading}
               >
                 Tìm kiếm
+              </Button>
+              <Button
+                style={{ width: 150, maxHeight: 40 }}
+                variant="contained"
+                onClick={onClickAdd}
+                disabled={loading}
+              >
+                Thêm mới
               </Button>
             </Stack>
           </Stack>
@@ -416,7 +441,7 @@ const Messages = () => {
       </Paper>
       <DataTable
         stickyHeader
-        columns={columns(messageTypeList, dispatch, router)}
+        columns={columns(messageTypeList, dispatch, onClickEdit)}
         items={items}
         limit={defaultLimit}
         mode="normal"

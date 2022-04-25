@@ -6,6 +6,7 @@ const usePrivateApi = () => useApi(MAIL_API_URL, true);
 
 export const messageServices = {
   getMessages: p => usePrivateApi().get(`messages?${stringify(p)}`),
+  getMessage: p => usePrivateApi().get(`messages/${p.id}/detail`),
   enableMessage: p =>
     usePrivateApi().put(`messages/${p.id}/enabled`, {
       is_enabled: p.is_enabled
