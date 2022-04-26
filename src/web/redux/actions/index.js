@@ -40,3 +40,5 @@ export * from './news-action';
 export * from './seo-action';
 export * from './reward-rule-action';
 export * from './word-black-list-action';
+export * from './message-type-action';
+export * from './message-action';
