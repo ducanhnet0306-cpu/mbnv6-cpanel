@@ -15,7 +15,7 @@ export const seoServices = {
   deleteSeo: p => usePrivateApi().delete(`seo/${p.id}`),
 
   addSeo: p => usePrivateApi().post(`seo`, { entity: p }),
-  getSeo: p => usePrivateApi().get(`seo/${p.id}`),
+  getSeo: p => usePrivateApi().get(`seo/${p.id}/edit`),
   putSeo: p => usePrivateApi().put(`seo/${p.id}`, p),
 
   uploadImage: p => {
