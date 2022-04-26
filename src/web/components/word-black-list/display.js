@@ -132,8 +132,7 @@ const DisplayWordBlackList = () => {
   }, []);
 
   useEffect(() => {
-    if (message.type && id !== undefined) toast(message.content);
-    if (message.type === MSG_TYPES.SUCCESS) toast(message.content);
+    if (message.type) toast(message.content);
   }, [message.type]);
 
   useEffect(() => {
