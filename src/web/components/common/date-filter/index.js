@@ -15,7 +15,7 @@
 //     onChange =  {setRangeDate}
 //  />
 //////////////////////////////////////////////////////////////////////////////////////////
-
+import { format } from 'date-fns';
 import { DatePicker } from '@mui/lab';
 import { React, useState, useEffect } from 'react';
 import {
@@ -124,7 +124,20 @@ const defaultError = {
   isError: false,
   message: ''
 };
-const dateFormat = 'yyyy-MM-dd';
+
+const formatBeginDate = date => {
+  if (isDateValid(date)) {
+    return format(resetTime(date, 0, 0, 0), "yyyy-MM-dd'T'HH:mm:ss");
+  }
+  return date;
+};
+
+const formatEndDate = date => {
+  if (isDateValid(date)) {
+    return format(resetTime(date, 23, 59, 59, 999), "yyyy-MM-dd'T'HH:mm:ss");
+  }
+  return date;
+};
 
 const DateFilterForm = props => {
   const width = { width: props.width };
@@ -137,12 +150,12 @@ const DateFilterForm = props => {
   );
   const [from, setFrom] = useState(
     props.value.beginDate != '' && props.value.beginDate !== undefined
-      ? new Date(props.value.beginDate)
+      ? props.value.beginDate
       : ''
   );
   const [to, setTo] = useState(
     props.value.endDate != '' && props.value.endDate !== undefined
-      ? new Date(props.value.endDate)
+      ? props.value.endDate
       : ''
   );
   const [beginDateError, setBeginDateError] = useState(defaultError);
@@ -190,14 +203,6 @@ const DateFilterForm = props => {
       setFrom(date);
       dateChange(date, to, '1');
     } else {
-      if (date === null || date === '') {
-        props.onChange({
-          error: false,
-          beginDate: '',
-          endDate: formatDateTime(to, dateFormat),
-          keyDate: '1'
-        });
-      }
       setFrom(date);
     }
   };
@@ -208,14 +213,6 @@ const DateFilterForm = props => {
       setTo(date);
       dateChange(from, date, '1');
     } else {
-      if (date === null || date === '') {
-        props.onChange({
-          error: false,
-          beginDate: formatDateTime(from, dateFormat),
-          endDate: '',
-          keyDate: '1'
-        });
-      }
       setTo(date);
     }
   };
@@ -224,8 +221,8 @@ const DateFilterForm = props => {
     if (props.onChange) {
       props.onChange({
         error: false,
-        beginDate: formatDateTime(fromDate, dateFormat),
-        endDate: formatDateTime(toDate, dateFormat),
+        beginDate: formatBeginDate(fromDate),
+        endDate: formatEndDate(toDate),
         keyDate: keyDate
       });
     }
@@ -240,6 +237,11 @@ const DateFilterForm = props => {
           message: resources.common.startDateIsInvalid
         });
       }
+    } else {
+      setBeginDateError({
+        isError: true,
+        message: resources.common.startDateIsRequired
+      });
     }
   }, [from]);
 
@@ -252,6 +254,11 @@ const DateFilterForm = props => {
           message: resources.common.endDateIsInvalid
         });
       }
+    } else {
+      setEndDateError({
+        isError: true,
+        message: resources.common.endDateIsRequired
+      });
     }
   }, [to]);
 

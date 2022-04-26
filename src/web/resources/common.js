@@ -11,7 +11,9 @@ export const resources = {
     startDateMustLessThanEndDate: 'Ngày bắt đầu phải nhỏ hơn ngày kết thúc',
     endDateMustGreaterThanStartDate: 'Ngày kết thúc phải lớn hơn ngày bắt đầu',
     updateSuccess: 'Cập nhật thành công',
-    addSuccess: 'Thêm mới thành công'
+    addSuccess: 'Thêm mới thành công',
+    startDateIsRequired: 'Ngày bắt đầu không được để trống',
+    endDateIsRequired: 'Ngày kết thúc không được để trống'
   },
 
   auth: {
@@ -328,9 +330,9 @@ export const resources = {
     ruleCreatedToIsInvalid: 'Thời gian tạo đến không hợp lệ',
     ruleCreatedFromIsMoreThanRuleCreatedTo:
       'Thời gian tạo phải nhỏ hơn thời gian đến'
-    },
+  },
 
-    wordBlackList: {
-        nameIsRequired: 'Thiếu thông tin từ khóa cấm'
-    }
+  wordBlackList: {
+    nameIsRequired: 'Thiếu thông tin từ khóa cấm'
+  }
 };
