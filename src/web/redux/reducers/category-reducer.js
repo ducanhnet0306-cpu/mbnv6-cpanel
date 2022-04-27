@@ -170,7 +170,7 @@ function categoryReducer(state = initialState, action) {
         ...state,
         getCategory: {
           ...apiState,
-          message: { type: MSG_TYPES.ERROR, message: error.message },
+          message: { type: MSG_TYPES.ERROR, content: error.message },
           result: null
         }
       };
@@ -214,7 +214,7 @@ function categoryReducer(state = initialState, action) {
         ...state,
         getCategories: {
           ...apiState,
-          message: { type: MSG_TYPES.ERROR, message: error.message }
+          message: { type: MSG_TYPES.ERROR, content: error.message }
         }
       };
     }
@@ -420,7 +420,7 @@ function categoryReducer(state = initialState, action) {
         ...state,
         getCategoryCms: {
           ...apiState,
-          message: { type: MSG_TYPES.ERROR, message: error.message },
+          message: { type: MSG_TYPES.ERROR, content: error.message },
           result: null
         }
       };
@@ -615,7 +615,7 @@ function categoryReducer(state = initialState, action) {
       };
     }
 
-    case categoryAction.editCategoryCms.FAILURE: {
+    case categoryAction.setDisplayCategoryCms.FAILURE: {
       return {
         ...state,
         setDisplayCategoryCms: {

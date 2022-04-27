@@ -1,5 +1,7 @@
 import { rewardRuleAction } from 'redux/actions';
-import { DEFAULT_MSG, MSG_TYPES } from 'utils';
+import { DEFAULT_MSG, MSG_TYPES, addIndex, getPageInfo } from 'utils';
+
+const apiState = { loading: false, message: { ...DEFAULT_MSG } };
 
 const initialState = {
   getRewardRulesAll: {
@@ -8,11 +10,26 @@ const initialState = {
     message: { ...DEFAULT_MSG }
   },
   getRewardRule: { rewardRule: undefined, message: { ...DEFAULT_MSG } },
+  getRewardRules: {
+    ...apiState,
+    name: '',
+    site_id: 1,
+    status: 1,
+    results: {
+      items: [],
+      total: 0,
+      page: 0,
+      pageCount: 0
+    },
+    onDelete: false
+  },
   /** Item chung cho Add/Modify. */
-  modifyRewardRule: { loading: false, message: { ...DEFAULT_MSG } }
+  modifyRewardRule: { loading: false, message: { ...DEFAULT_MSG } },
+  onToggle: false
 };
 export default function rewardRuleReducer(state = initialState, action) {
   const resp = action.response || {};
+  const { type, error, response, p } = action;
 
   switch (action.type) {
     //Get ALL.
@@ -70,6 +87,127 @@ export default function rewardRuleReducer(state = initialState, action) {
           message: { type: MSG_TYPES.ERROR, content: action.error?.message }
         }
       };
+
+    // GET (reward rules).
+    case rewardRuleAction.getRewardRules.REQUEST: {
+      return {
+        ...state,
+        getRewardRules: {
+          ...state.getRewardRules,
+          ...apiState,
+          name: action.name,
+          site_id: action.site_id,
+          status: action.status,
+          loading: true
+        }
+      };
+    }
+
+    case rewardRuleAction.getRewardRules.SUCCESS: {
+      let { total, items } = response;
+      let pageInfo = getPageInfo(p.offset, 20, total);
+
+      addIndex(items, p.offset);
+
+      return {
+        ...state,
+        getRewardRules: {
+          ...state.getRewardRules,
+          loading: false,
+          results: {
+            items: items,
+            total: total,
+            ...pageInfo
+          },
+          onDelete: false
+        }
+      };
+    }
+
+    case rewardRuleAction.getRewardRules.FAILURE: {
+      return {
+        ...state,
+        getRewardRules: {
+          ...apiState,
+          results: {
+            items: [],
+            total: 0,
+            page: 0,
+            pageCount: 0
+          },
+          message: { type: MSG_TYPES.ERROR, content: error.message }
+        }
+      };
+    }
+
+    // PUT.
+    case rewardRuleAction.setDisplayRewardRule.REQUEST: {
+      return {
+        ...state,
+        setDisplayRewardRule: {
+          ...apiState,
+          loading: true
+        }
+      };
+    }
+
+    case rewardRuleAction.setDisplayRewardRule.SUCCESS: {
+      return {
+        ...state,
+        onToggle: p.is_enabled !== undefined ? !state.onToggle : state.onToggle
+      };
+    }
+
+    case rewardRuleAction.setDisplayRewardRule.FAILURE: {
+      return {
+        ...state,
+        setDisplayRewardRule: {
+          ...apiState,
+          message: {
+            type: MSG_TYPES.ERROR,
+            content: error.message
+          }
+        }
+      };
+    }
+
+    // DELETE.
+    case rewardRuleAction.deleteRewardRule.REQUEST: {
+      return {
+        ...state,
+        getRewardRules: {
+          ...state.getRewardRules,
+          loading: true
+        }
+      };
+    }
+
+    case rewardRuleAction.deleteRewardRule.SUCCESS: {
+      return {
+        ...state,
+        getRewardRules: {
+          ...state.getRewardRules,
+          message: {
+            type: MSG_TYPES.SUCCESS,
+            content: response.message
+          },
+          onDelete: true
+        }
+      };
+    }
+
+    case rewardRuleAction.deleteRewardRule.FAILURE: {
+      return {
+        ...state,
+        getRewardRules: {
+          ...apiState,
+          message: {
+            type: MSG_TYPES.ERROR,
+            content: error.message
+          }
+        }
+      };
+    }
 
     // Modify reward rule (Add/Update).
     case rewardRuleAction.addRewardRule.REQUEST:

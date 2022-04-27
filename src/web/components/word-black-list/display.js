@@ -97,7 +97,7 @@ const columns = [
     width: 50
   },
   {
-    Header: 'Người tạo',
+    Header: 'Người cập nhật',
     accessor: 'updated_by',
     width: 50
   },

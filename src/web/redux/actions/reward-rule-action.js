@@ -1,5 +1,5 @@
 import { takeEvery } from 'redux-saga/effects';
-import { rewardRuleServices } from 'services';
+import { rewardRuleServices, rewardServices } from 'services';
 import { createRequestTypes, utilAction, action } from '.';
 
 export const rewardRuleAction = {
@@ -10,6 +10,11 @@ export const rewardRuleAction = {
   addRewardRule: { ...createRequestTypes('REWARD_RULE_ADD') },
   getRewardRule: { ...createRequestTypes('REWARD_RULE_GET_REWARD_RULE') },
   updateRewardRule: { ...createRequestTypes('REWARD_RULE_UPDATE') },
+  getRewardRules: { ...createRequestTypes('REWARD_RULE_GET_REWARD_RULES') },
+  deleteRewardRule: { ...createRequestTypes('REWARD_RULE_DELETE_REWARD_RULE') },
+  setDisplayRewardRule: {
+    ...createRequestTypes('REWARD_RULE_SET_DISPLAY_REWARD_RULE')
+  },
   CLEAR_ALL_MODIFY_REWARD_RULE: 'REWARD_RULE_CLEAR_ALL_MODIFY_REWARD_RULE',
   clearAllModifyRewardRule: () =>
     action(rewardRuleAction.CLEAR_ALL_MODIFY_REWARD_RULE),
@@ -21,7 +26,10 @@ export const rewardRuleAction = {
         saga.watchGetRewardRulesAll,
         saga.watchGetRewardRule,
         saga.watchAddRewardRule,
-        saga.watchUpdateRewardRule
+        saga.watchUpdateRewardRule,
+        saga.watchGetRewardRules,
+        saga.watchDeleteRewardRule,
+        saga.watchSetDisplayRewardRule
       ];
 
       yield utilAction.watchAll(items);
@@ -46,9 +54,28 @@ export const rewardRuleAction = {
         rewardRuleAction.updateRewardRule.REQUEST,
         updateRewardRule
       );
+    },
+
+    *watchGetRewardRules() {
+      yield takeEvery(rewardRuleAction.getRewardRules.REQUEST, getRewardRules);
+    },
+
+    *watchDeleteRewardRule() {
+      yield takeEvery(
+        rewardRuleAction.deleteRewardRule.REQUEST,
+        deleteRewardRule
+      );
+    },
+
+    *watchSetDisplayRewardRule() {
+      yield takeEvery(
+        rewardRuleAction.setDisplayRewardRule.REQUEST,
+        setDisplayRewardRule
+      );
     }
   }
 };
+
 const getRewardRulesAll = utilAction.bind(
   rewardRuleAction.getRewardRulesAll,
   rewardRuleServices.getRewardRulesAll
@@ -67,4 +94,19 @@ const updateRewardRule = utilAction.bind(
 const getRewardRule = utilAction.bind(
   rewardRuleAction.getRewardRule,
   rewardRuleServices.getRewardRule
+);
+
+const getRewardRules = utilAction.bind(
+  rewardRuleAction.getRewardRules,
+  rewardRuleServices.getRewardRules
+);
+
+const deleteRewardRule = utilAction.bind(
+  rewardRuleAction.deleteRewardRule,
+  rewardRuleServices.deleteRewardRule
+);
+
+const setDisplayRewardRule = utilAction.bind(
+  rewardRuleAction.setDisplayRewardRule,
+  rewardRuleServices.setDisplayRewardRule
 );
