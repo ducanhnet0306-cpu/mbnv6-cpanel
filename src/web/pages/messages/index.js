@@ -186,8 +186,8 @@ const defaultInput = {
 const defaultRangeDate = {
   error: false,
   keyDate: 1,
-  beginDate: formatDateTime(new Date(), 'yyyy-MM-dd'),
-  endDate: formatDateTime(new Date(), 'yyyy-MM-dd')
+  beginDate: new Date(),
+  endDate: new Date()
 };
 
 const Messages = () => {
@@ -362,7 +362,7 @@ const Messages = () => {
                 ))}
               </Select>
             </FormControl>
-            {input.date_types !== 0 && rangeDate !== undefined && (
+            {rangeDate !== undefined && (
               <DateFilterForm
                 width={200}
                 spacing={2}

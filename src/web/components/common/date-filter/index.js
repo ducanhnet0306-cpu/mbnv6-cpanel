@@ -173,6 +173,7 @@ const DateFilterForm = props => {
 
   const setValues = key => {
     var item = dateOptions.find(x => x.key == key);
+
     setBeginDateError(defaultError);
     setEndDateError(defaultError);
     if (item) {
@@ -231,7 +232,7 @@ const DateFilterForm = props => {
   useEffect(() => {
     setBeginDateError(defaultError);
     if (from !== null && from !== '') {
-      if (!isDateValid(from)) {
+      if (!isDateValid(new Date(from))) {
         setBeginDateError({
           isError: true,
           message: resources.common.startDateIsInvalid
@@ -248,7 +249,7 @@ const DateFilterForm = props => {
   useEffect(() => {
     setEndDateError(defaultError);
     if (to !== null && to !== '') {
-      if (!isDateValid(to)) {
+      if (!isDateValid(new Date(to))) {
         setEndDateError({
           isError: true,
           message: resources.common.endDateIsInvalid
@@ -264,7 +265,7 @@ const DateFilterForm = props => {
 
   useEffect(() => {
     if (from !== null && to !== null) {
-      if (isDateValid(from) && isDateValid(to)) {
+      if (isDateValid(new Date(from)) && isDateValid(new Date(to))) {
         setEndDateError(defaultError);
         if (endDateIsInValid()) {
           setEndDateError({
@@ -278,16 +279,21 @@ const DateFilterForm = props => {
 
   useEffect(() => {
     if (beginDateError.isError || endDateError.isError) {
-      props.onChange({ error: true, beginDate: '', endDate: '', keyDate: '1' });
+      props.onChange({
+        error: true,
+        beginDate: from,
+        endDate: to,
+        keyDate: '1'
+      });
     }
   }, [beginDateError, endDateError]);
 
   // end date phải là ngày sau của begin date
   const endDateIsInValid = () => {
-    let begin = resetTime(from, 0, 0, 0);
-    let end = resetTime(to, 0, 0, 0);
-    const checkDate = (end.getTime() - begin.getTime()) / (1000 * 60 * 60 * 24);
+    let begin = resetTime(new Date(from), 0, 0, 0);
+    let end = resetTime(new Date(to), 0, 0, 0);
 
+    const checkDate = (end.getTime() - begin.getTime()) / (1000 * 60 * 60 * 24);
     if (checkDate < 0) {
       return true;
     }
