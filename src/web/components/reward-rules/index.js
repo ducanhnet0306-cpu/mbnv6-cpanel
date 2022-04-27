@@ -41,7 +41,11 @@ import {
   NumberInput,
   Title
 } from 'components/common';
-import { couponServices, invoiceServices, paygateServices } from 'services';
+import {
+  couponServices,
+  invoiceServices,
+  walletPaygateServices
+} from 'services';
 import { compareDesc } from 'date-fns';
 
 const defaultSize = 'small';
@@ -217,7 +221,7 @@ const RewardRule = ({ isAdd }) => {
   };
 
   const getPaygates = async () => {
-    const { response, success } = await paygateServices.getPaygates();
+    const { response, success } = await walletPaygateServices.getAllPaygates();
     if (unmounted === false) {
       if (success) {
         setPaygates(response);
