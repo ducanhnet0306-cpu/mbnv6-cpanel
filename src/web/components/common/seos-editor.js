@@ -75,7 +75,7 @@ const SeosEditorWrapper = props => {
   };
 
   const handleDialogOpen = () => {
-    getMediasByReferId({ referId: seos.id });
+    getMediasByReferId({ refer_id: seos.id });
     setOpenDialog(true);
   };
 
