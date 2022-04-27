@@ -177,30 +177,60 @@ const Reward = ({ isAdd }) => {
         <Title name={pageTitle} />
         <form onSubmit={handleSubmit(onSubmit)}>
           <Stack spacing={defaultSpacing}>
-            <FormControl fullWidth>
-              <InputLabel id="site_id_label">Website</InputLabel>
-              <Controller
-                name="site_id"
-                control={control}
-                render={({ field: { value, name, ref, onBlur, onChange } }) => (
-                  <Select
-                    labelId="site_id_label"
-                    label="Website"
-                    disabled
-                    sx={defaultSx}
-                    size={defaultSize}
-                    value={value || ''}
-                    onChange={onChange}
-                  >
-                    {siteIds.map(item => (
-                      <MenuItem key={item.value} value={item.value}>
-                        {item.label}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                )}
-              />
-            </FormControl>
+            {isAdd ? (
+              <FormControl fullWidth>
+                <InputLabel id="site_id_label">Website</InputLabel>
+                <Controller
+                  name="site_id"
+                  control={control}
+                  render={({
+                    field: { value, name, ref, onBlur, onChange }
+                  }) => (
+                    <Select
+                      labelId="site_id_label"
+                      label="Website"
+                      sx={defaultSx}
+                      size={defaultSize}
+                      value={value || ''}
+                      onChange={onChange}
+                    >
+                      {siteIds.map(item => (
+                        <MenuItem key={item.value} value={item.value}>
+                          {item.label}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  )}
+                />
+              </FormControl>
+            ) : (
+              <FormControl fullWidth>
+                <InputLabel id="site_id_label">Website</InputLabel>
+                <Controller
+                  name="site_id"
+                  control={control}
+                  render={({
+                    field: { value, name, ref, onBlur, onChange }
+                  }) => (
+                    <Select
+                      labelId="site_id_label"
+                      label="Website"
+                      disabled
+                      sx={defaultSx}
+                      size={defaultSize}
+                      value={value || ''}
+                      onChange={onChange}
+                    >
+                      {siteIds.map(item => (
+                        <MenuItem key={item.value} value={item.value}>
+                          {item.label}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  )}
+                />
+              </FormControl>
+            )}
 
             <Controller
               name="name"
@@ -260,7 +290,6 @@ const Reward = ({ isAdd }) => {
                   inputFormat={defaultDateFormat}
                   mask={defaultDateMask}
                   minDate={watch('start_date')}
-                  maxDate={new Date()}
                   onChange={date => {
                     if (date !== null && isDateValid(date)) {
                       const startDate = getValues('start_date');
