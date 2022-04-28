@@ -16,8 +16,6 @@ const defaultSize = 'small';
 const defaultSpacing = 3;
 const defaultSx = { width: 300 };
 
-const minDepositAmount = process.env.MIN_DEPOSIT_AMOUNT;
-
 const schema = yup
   .object({
     phone: yup
@@ -27,15 +25,13 @@ const schema = yup
     amount: yup
       .number()
       .typeError(resources.deposit.amountIsRequired)
-      .min(minDepositAmount, ({ min }) =>
-        resources.deposit.minDepositAmount(formatCurrency(min))
-      )
+      .moreThan(0, resources.deposit.minDepositAmount)
   })
   .required();
 
 const defaultValues = {
   phone: '',
-  amount: minDepositAmount,
+  amount: '',
   description: ''
 };
 
