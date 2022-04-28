@@ -141,8 +141,8 @@ export const resources = {
     cashDepositPageTitle: 'Nạp tiền mặt',
     /** Thiếu thông tin Số tiền */
     amountIsRequired: 'Thiếu thông tin Số tiền',
-    /** Số tiền nạp tối thiểu là ${min} */
-    minDepositAmount: min => `Số tiền nạp tối thiểu là ${min}`,
+    /** Số tiền phải lớn hơn 0 */
+    minDepositAmount: 'Số tiền phải lớn hơn 0',
     /** Nạp chuyển khoản. */
     bankDepositPageTitle: 'Nạp chuyển khoản',
     /** Thiếu thông tin Ngày giao dịch. */

@@ -37,8 +37,6 @@ const paySources = [
   { label: 'Ví điện tử', value: PAY_SOURCES.WALLET }
 ];
 
-const minDepositAmount = process.env.MIN_DEPOSIT_AMOUNT;
-
 const schema = yup
   .object({
     bank_date: yup
@@ -54,9 +52,7 @@ const schema = yup
     amount: yup
       .number()
       .typeError(resources.deposit.amountIsRequired)
-      .min(minDepositAmount, ({ min }) =>
-        resources.deposit.minDepositAmount(formatCurrency(min))
-      )
+      .moreThan(0, resources.deposit.minDepositAmount)
   })
   .required();
 
@@ -66,7 +62,7 @@ const defaultValues = {
   bank_date: new Date(),
   bank_code: '',
   phone: '',
-  amount: minDepositAmount,
+  amount: '',
   description: ''
 };
 
