@@ -2,6 +2,8 @@ import { brandAction } from 'redux/actions';
 import { resources } from 'resources';
 import { addIndex, getPageInfo, MSG_TYPES, DEFAULT_MSG } from 'utils';
 
+const apiState = { loading: false, message: { ...DEFAULT_MSG }, result: null };
+
 const initialState = {
   brands: [],
   models: [],
@@ -25,7 +27,8 @@ const initialState = {
   brand: null,
   model: null,
   modifyBrand: { id: undefined, loading: false, message: { ...DEFAULT_MSG } },
-  getBrandById: { brand: undefined, message: { ...DEFAULT_MSG } }
+  getBrandById: { brand: undefined, message: { ...DEFAULT_MSG } },
+  addBulkModel: { ...apiState }
 };
 
 function brandReducer(state = initialState, action) {
@@ -404,6 +407,40 @@ function brandReducer(state = initialState, action) {
       return {
         ...state,
         message: null
+      };
+    }
+
+    // addBulkModel
+    case brandAction.addBulkModel.REQUEST: {
+      return {
+        ...state,
+        addBulkModel: { ...apiState, loading: true }
+      };
+    }
+
+    case brandAction.addBulkModel.SUCCESS: {
+      return {
+        ...state,
+        addBulkModel: { ...apiState, result: response }
+      };
+    }
+
+    case brandAction.addBulkModel.FAILURE: {
+      return {
+        ...state,
+        addBulkModel: {
+          ...apiState,
+          message: { type: MSG_TYPES.ERROR, message: error.message }
+        }
+      };
+    }
+
+    // clearMsg
+    case brandAction.clearMsg.type: {
+      const { attr } = action;
+      return {
+        ...state,
+        [attr]: { ...apiState }
       };
     }
 

@@ -23,6 +23,12 @@ import { formatDateTime } from 'utils';
 import { Check, Clear } from '@mui/icons-material';
 import { pink } from '@mui/material/colors';
 import { Title } from 'components/common';
+import useDialog from 'hooks/useDialog';
+import { TextField } from '@mui/material';
+import { Dialog } from '@mui/material';
+import { DialogTitle } from '@mui/material';
+import { DialogContent } from '@mui/material';
+import { DialogActions } from '@mui/material';
 
 const defaultLimit = 20;
 const status = [
@@ -437,6 +443,13 @@ const Brands = () => {
           >
             Thêm mới
           </Button>
+          {input?.type === 'model' && (
+            <ModelBulkAdd
+              categoryId={categoryId}
+              input={input}
+              onSuccess={() => getBrands(input)}
+            />
+          )}
         </Stack>
         <br />
       </Paper>
@@ -489,3 +502,103 @@ const Brands = () => {
 };
 
 export default Brands;
+
+function ModelBulkAdd({ categoryId, input, onSuccess }) {
+  const dispatch = useDispatch();
+  const { addBulkModel } = useSelector(state => state.brand);
+
+  const parent_id = input.brandChild[input.brandChild.length - 1].id;
+  const category_id = categoryId;
+
+  const dialog = useDialog();
+
+  // Handle error of addBulkModel action
+  useEffect(() => {
+    const {
+      message: { type, message },
+      loading
+    } = addBulkModel;
+    if (!loading && type) {
+      toast.error(message);
+      dispatch(brandAction.clearMsg.clear('addBulkModel'));
+    }
+  }, [addBulkModel.loading]);
+
+  // Handle success of addBulkModel action
+  useEffect(() => {
+    const { result } = addBulkModel;
+    if (result) {
+      const { message } = result;
+      toast.success(message);
+      dispatch(brandAction.clearMsg.clear('addBulkModel'));
+      dialog.hide();
+      if (onSuccess) {
+        onSuccess();
+      }
+    }
+  }, [addBulkModel.result]);
+
+  const addBulk = name => {
+    dispatch(
+      brandAction.addBulkModel.request({
+        category_id,
+        parent_id,
+        name
+      })
+    );
+  };
+
+  return (
+    <>
+      <Button
+        color="success"
+        size="small"
+        variant="contained"
+        onClick={() => dialog.show()}
+      >
+        Thêm mới đồng loạt
+      </Button>
+
+      <BulkAddForm dialog={dialog} onOk={addBulk} />
+    </>
+  );
+}
+
+function BulkAddForm(props) {
+  const { dialog, onOk } = props;
+  const { display } = dialog.state;
+
+  const [model, setModel] = useState('');
+
+  useEffect(() => {
+    if (display) setModel('');
+  }, [display]);
+
+  const _onOk = () => onOk(model);
+
+  return (
+    <Dialog open={display} maxWidth="xl" fullWidth disableEscapeKeyDown >
+      <DialogTitle>Thêm mới đồng loạt</DialogTitle>
+      <DialogContent>
+        <Stack gap={2} direction="row">
+          <TextField
+            sx={{ m: 1, flex: 1 }}
+            label="Tên"
+            helperText='(mỗi tên model ngăn cách nhau bởi dấu ",")'
+            variant="outlined"
+            value={model}
+            onChange={e => setModel(e.target.value)}
+          />
+        </Stack>
+      </DialogContent>
+      <DialogActions>
+        <Button variant="contained" onClick={_onOk}>
+          Xác nhận
+        </Button>
+        <Button color="error" variant="contained" onClick={dialog.hide}>
+          Hủy
+        </Button>
+      </DialogActions>
+    </Dialog>
+  );
+}
