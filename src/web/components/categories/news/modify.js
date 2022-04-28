@@ -17,6 +17,7 @@ import { categoryAction } from 'redux/actions';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { toast } from 'react-toastify';
 import { useRouter } from 'next/router';
+import { websites } from 'utils';
 
 const schema = yup
   .object()
@@ -29,17 +30,17 @@ const schema = yup
   })
   .required();
 
-const ModifyCategory = () => {
+const ModifyCategory = ({ type }) => {
   // Init.
   const router = useRouter();
 
   const dispatch = useDispatch();
 
   const {
-    addCategoryCms,
-    editCategoryCms,
+    modifyCategoryCms,
     getCategoryCms: { result },
-    getCategoryCmsConfig: { getCategoryCmsConfig }
+    getCategoriesCmsByParentId,
+    getCategoriesCmsByParentId: { site_id, status, offset }
   } = useSelector(state => state.category);
 
   const {
@@ -61,61 +62,32 @@ const ModifyCategory = () => {
     }
   });
 
-  const { id, parent_id } = parse(location.hash, {
-    parseNumbers: true
-  });
-
-  // Check the action is adding or editing.
-  let isAdding = true;
-
-  if (id !== undefined || addCategoryCms.id !== undefined) isAdding = false;
-
-  let anchor = 0;
-
-  if (getCategoryCmsConfig && result?.id !== undefined)
-    anchor = getCategoryCmsConfig[result.id]?.parent;
+  const { id, parent_id } = parse(location.hash, { parseNumbers: true });
 
   // Effects.
   useEffect(() => {
     dispatch(categoryAction.getCategoryCmsConfig.request());
+
+    if (type === 'edit') {
+      getCategory({ id });
+    }
   }, []);
 
   useEffect(() => {
-    // Access edit page from category list page.
-    if (!isAdding) {
-      if (result?.id !== id && addCategoryCms.id === undefined)
-        getCategory({ id });
-
-      reset({ ...result });
-    }
+    if (type === 'edit') reset({ ...result });
   }, [result]);
 
   useEffect(() => {
-    if (addCategoryCms.message.type && id === undefined)
-      toast(addCategoryCms.message.content);
-  }, [addCategoryCms.message.type]);
-
-  useEffect(() => {
-    if (editCategoryCms.message.type) toast(editCategoryCms.message.content);
-  }, [editCategoryCms.message.type]);
-
-  useEffect(() => {
-    // Redirect to the edit page after successfully adding a new category.
-    if (addCategoryCms.id !== undefined && id === undefined) {
-      getCategory({ id: addCategoryCms.id });
-    }
-  }, [addCategoryCms.id]);
+    if (modifyCategoryCms.message.type)
+      toast(modifyCategoryCms.message.content);
+  }, [modifyCategoryCms.message.type]);
 
   // Functions.
   const getCategory = ({ id }) => {
-    router.push(
-      {
-        pathname: '/categories/news/edit',
-        hash: stringify({ id })
-      },
-      undefined,
-      { shallow: true }
-    );
+    router.push({
+      pathname: '/categories/news/edit',
+      hash: stringify({ id })
+    });
 
     dispatch(categoryAction.getCategoryCms.request({ id }));
   };
@@ -123,7 +95,7 @@ const ModifyCategory = () => {
   const onSubmit = (data, e) => {
     e.preventDefault();
 
-    if (isAdding) {
+    if (type === 'add') {
       dispatch(
         categoryAction.addCategoryCms.request({ parent_id: parent_id, ...data })
       );
@@ -138,7 +110,11 @@ const ModifyCategory = () => {
   return (
     <MainContent>
       <Container maxWidth="sm">
-        {isAdding ? <h1>Thêm chuyên mục</h1> : <h1>Chỉnh sửa chuyên mục</h1>}
+        {type === 'add' ? (
+          <h1>Thêm chuyên mục</h1>
+        ) : (
+          <h1>Chỉnh sửa chuyên mục</h1>
+        )}
 
         <br />
 
@@ -162,7 +138,7 @@ const ModifyCategory = () => {
                 )}
               />
 
-              {isAdding && (
+              {type === 'add' && (
                 <Controller
                   name="site_id"
                   control={control}
@@ -177,8 +153,11 @@ const ModifyCategory = () => {
                       helperText={errors.site_id ? errors.site_id?.message : ''}
                       inputRef={field.ref}
                     >
-                      <MenuItem value="1">Mogi</MenuItem>
-                      <MenuItem value="2">Mua Bán</MenuItem>
+                      {websites.map(x => (
+                        <MenuItem key={x.value} value={x.value}>
+                          {x.label}
+                        </MenuItem>
+                      ))}
                     </TextField>
                   )}
                 />
@@ -246,7 +225,7 @@ const ModifyCategory = () => {
                     select
                     id={field.name}
                     label="Hiển thị"
-                    value={(field.value ? 'true' : 'false') || ''}
+                    value={field?.value || ''}
                     error={!!errors.publish}
                     helperText={errors.publish ? errors.publish?.message : ''}
                     inputRef={field.ref}
@@ -282,20 +261,24 @@ const ModifyCategory = () => {
               color="primary"
               disabled={!isDirty || isSubmitting}
             >
-              {isAdding ? <>Thêm mới</> : <>Chỉnh sửa</>}
+              {type === 'add' ? <>Thêm mới</> : <>Chỉnh sửa</>}
             </Button>
 
             <Button
               style={{ height: '3.5rem' }}
               variant="contained"
               onClick={() => {
-                router.push(`/categories/news/by-parent#id=${anchor || 0}`);
+                router.push(
+                  `/categories/news/by-parent#id=${
+                    getCategoriesCmsByParentId.parent_id || 0
+                  }`
+                );
                 dispatch(
                   categoryAction.getCategoriesCmsByParentId.request({
-                    id: anchor || 0,
-                    site_id: 0,
-                    status: 1,
-                    offset: 0
+                    id: getCategoriesCmsByParentId.parent_id,
+                    site_id: site_id,
+                    status: status,
+                    offset: offset
                   })
                 );
               }}

@@ -13,8 +13,8 @@ import { MainContent } from 'components/layout/common';
 import { categoryAction } from 'redux/actions';
 import { useRouter } from 'next/router';
 import { toast } from 'react-toastify';
-import { DataTable } from 'components/common';
-import { MSG_TYPES } from 'utils';
+import { Confirmation, DataTable } from 'components/common';
+import { display, websites } from 'utils';
 
 function BuildReverseList(array, attribute, current) {
   if (current[attribute] == 0) {
@@ -35,48 +35,21 @@ function BuildReverseList(array, attribute, current) {
 
 const defaultLimit = 20;
 
-const display = [
-  {
-    value: '0',
-    label: 'Tất cả'
-  },
-  {
-    value: '1',
-    label: 'Hiệu lực'
-  },
-  {
-    value: '2',
-    label: 'Không hiệu lực'
-  }
-];
-
-const siteId = [
-  {
-    value: '0',
-    label: 'Tất cả'
-  },
-  {
-    value: '1',
-    label: 'Mogi'
-  },
-  {
-    value: '2',
-    label: 'Mua Bán'
-  }
-];
-
 const actions = cell => {
   const dispatch = useDispatch();
 
   const router = useRouter();
 
-  const { id, code, name, publish } = cell.row.original;
+  const { id, publish } = cell.row.original;
 
   const {
     getCategoriesCmsByParentId: { site_id, status }
   } = useSelector(state => state.category);
 
+  const [open, setOpen] = useState(false);
+
   const handleDelete = () => {
+    setOpen(false);
     dispatch(categoryAction.deleteCategoryCms.request({ id }));
   };
 
@@ -84,7 +57,7 @@ const actions = cell => {
     dispatch(
       categoryAction.setDisplayCategoryCms.request({
         id: id,
-        is_enabled: !publish
+        publish: !publish
       })
     );
   };
@@ -107,14 +80,10 @@ const actions = cell => {
           variant="contained"
           onClick={e => {
             e.preventDefault();
-            router.push(
-              {
-                pathname: '/categories/news/edit',
-                hash: stringify({ id })
-              },
-              null,
-              { shallow: true }
-            );
+            router.push({
+              pathname: '/categories/news/edit',
+              hash: stringify({ id })
+            });
           }}
         >
           Sửa
@@ -124,7 +93,7 @@ const actions = cell => {
           color="error"
           size="small"
           variant="contained"
-          onClick={handleDelete}
+          onClick={() => setOpen(true)}
         >
           Xóa
         </Button>
@@ -135,20 +104,14 @@ const actions = cell => {
           variant="contained"
           onClick={e => {
             e.preventDefault();
-            router.push(
-              {
-                pathname: '/categories/news/by-parent',
-                hash: stringify({
-                  id,
-                  site_id: site_id,
-                  status: status,
-                  code,
-                  name
-                })
-              },
-              null,
-              { shallow: true }
-            );
+            router.push({
+              pathname: '/categories/news/by-parent',
+              hash: stringify({
+                id,
+                site_id: site_id,
+                status: status
+              })
+            });
             dispatch(
               categoryAction.getCategoriesCmsByParentId.request({
                 id,
@@ -162,6 +125,14 @@ const actions = cell => {
           Chuyên mục con
         </Button>
       </Stack>
+
+      <Confirmation
+        title="Xác nhận xóa"
+        content={'Bạn có chắc muốn xóa chuyên mục này?'}
+        onConfirm={handleDelete}
+        onCancel={() => setOpen(false)}
+        open={open}
+      />
     </>
   );
 };
@@ -226,6 +197,9 @@ const DisplayCategories = () => {
   const {
     getCategoriesCmsByParentId: {
       parent_id,
+      site_id,
+      status,
+      offset,
       results,
       loading,
       message,
@@ -235,13 +209,14 @@ const DisplayCategories = () => {
     onToggle
   } = useSelector(state => state.category);
 
-  const { id, code } = parse(location.hash, { parseNumbers: true });
+  const { id } = parse(location.hash, { parseNumbers: true });
 
   const [input, setInput] = useState({
     name: '',
-    site_id: 0,
-    status: 1,
-    offset: 0,
+    parent_id: parent_id,
+    site_id: site_id,
+    status: status,
+    offset: offset,
     onToggle: onToggle
   });
 
@@ -274,8 +249,7 @@ const DisplayCategories = () => {
   }, []);
 
   useEffect(() => {
-    if (message.type && id !== undefined) toast(message.content);
-    if (message.type === MSG_TYPES.SUCCESS) toast(message.content);
+    if (message.type) toast(message.content);
   }, [message.type]);
 
   useEffect(() => {
@@ -417,7 +391,7 @@ const DisplayCategories = () => {
           value={input.site_id}
           onChange={handleChange('site_id')}
         >
-          {siteId.map(x => (
+          {websites.map(x => (
             <MenuItem key={x.value} value={x.value}>
               {x.label}
             </MenuItem>
@@ -444,18 +418,11 @@ const DisplayCategories = () => {
           size="small"
           variant="contained"
           onClick={e => {
-            let hash =
-              parent_id === 0 ? {} : { parent_id: id, parent_code: code };
-
             e.preventDefault();
-            router.push(
-              {
-                pathname: '/categories/news/add',
-                hash: stringify(hash)
-              },
-              null,
-              { shallow: true }
-            );
+            router.push({
+              pathname: '/categories/news/add',
+              hash: stringify({ parent_id: id })
+            });
           }}
         >
           Thêm

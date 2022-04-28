@@ -7,7 +7,6 @@ import { wordBlackListAction } from 'redux/actions';
 import { useRouter } from 'next/router';
 import { toast } from 'react-toastify';
 import { Confirmation, DataTable } from 'components/common';
-import { MSG_TYPES } from 'utils';
 
 const defaultLimit = 50;
 

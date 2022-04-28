@@ -27,6 +27,7 @@ export const initialState = {
   getCategoriesByParentId: {
     ...apiState,
     parent_id: 0,
+    site_id: 1,
     status: 1,
     results: {},
     onDelete: false
@@ -40,13 +41,9 @@ export const initialState = {
     message: { type: null, content: null }
   },
 
-  addCategoryCms: {
+  modifyCategoryCms: {
     ...apiState,
     id: undefined
-  },
-
-  editCategoryCms: {
-    ...apiState
   },
 
   getCategoryCms: {
@@ -57,8 +54,9 @@ export const initialState = {
   getCategoriesCmsByParentId: {
     ...apiState,
     parent_id: 0,
-    site_id: 0,
+    site_id: 1,
     status: 1,
+    offset: 0,
     results: {},
     onDelete: false
   },
@@ -221,7 +219,6 @@ function categoryReducer(state = initialState, action) {
 
     // GET (categories).
     case categoryAction.getCategoriesByParentId.REQUEST: {
-      console.log('action', action.id);
       return {
         ...state,
         addCategory: {
@@ -236,6 +233,7 @@ function categoryReducer(state = initialState, action) {
           ...apiState,
           loading: true,
           parent_id: action.id,
+          site_id: action.site_id,
           status: action.status
         }
       };
@@ -430,12 +428,9 @@ function categoryReducer(state = initialState, action) {
     case categoryAction.getCategoriesCmsByParentId.REQUEST: {
       return {
         ...state,
-        addCategoryCms: {
+        modifyCategoryCms: {
           ...apiState,
           id: undefined
-        },
-        editCategoryCms: {
-          ...apiState
         },
         getCategoriesCmsByParentId: {
           ...state.getCategoriesByParentId,
@@ -443,7 +438,8 @@ function categoryReducer(state = initialState, action) {
           loading: true,
           parent_id: action.id,
           site_id: action.site_id,
-          status: action.status
+          status: action.status,
+          offset: action.offset
         }
       };
     }
@@ -519,7 +515,7 @@ function categoryReducer(state = initialState, action) {
     case categoryAction.addCategoryCms.REQUEST: {
       return {
         ...state,
-        addCategoryCms: {
+        modifyCategoryCms: {
           ...apiState,
           loading: true
         }
@@ -529,7 +525,7 @@ function categoryReducer(state = initialState, action) {
     case categoryAction.addCategoryCms.SUCCESS: {
       return {
         ...state,
-        addCategoryCms: {
+        modifyCategoryCms: {
           ...apiState,
           message: {
             type: MSG_TYPES.SUCCESS,
@@ -543,7 +539,7 @@ function categoryReducer(state = initialState, action) {
     case categoryAction.addCategoryCms.FAILURE: {
       return {
         ...state,
-        addCategoryCms: {
+        modifyCategoryCms: {
           ...apiState,
           message: {
             type: MSG_TYPES.ERROR,
@@ -557,7 +553,7 @@ function categoryReducer(state = initialState, action) {
     case categoryAction.editCategoryCms.REQUEST: {
       return {
         ...state,
-        editCategoryCms: {
+        modifyCategoryCms: {
           ...apiState,
           loading: true
         }
@@ -569,7 +565,7 @@ function categoryReducer(state = initialState, action) {
 
       return {
         ...state,
-        editCategoryCms: {
+        modifyCategoryCms: {
           ...apiState,
           message: {
             type: MSG_TYPES.SUCCESS,
@@ -587,7 +583,7 @@ function categoryReducer(state = initialState, action) {
     case categoryAction.editCategoryCms.FAILURE: {
       return {
         ...state,
-        editCategoryCms: {
+        modifyCategoryCms: {
           ...apiState,
           message: {
             type: MSG_TYPES.ERROR,
@@ -611,7 +607,7 @@ function categoryReducer(state = initialState, action) {
     case categoryAction.setDisplayCategoryCms.SUCCESS: {
       return {
         ...state,
-        onToggle: p.enabled !== undefined ? !state.onToggle : state.onToggle
+        onToggle: p.publish !== undefined ? !state.onToggle : state.onToggle
       };
     }
 
