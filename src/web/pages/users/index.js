@@ -63,7 +63,7 @@ const manageTypes = [
   { label: 'Khác', value: 'others' }
 ];
 
-const MUABAN_URL = process.env.MUABAN_URL;
+const MUABAN_URL = process.env.ROOT;
 
 const defaultLimit = 20;
 const defaultPage = 0;
@@ -144,7 +144,7 @@ const columns = router => [
           </Button>
 
           <Button variant="outlined">
-            <Link href={`${MUABAN_URL}dang-tin#user_id=${id}`}>
+            <Link href={`${MUABAN_URL}/dang-tin#user_id=${id}`}>
               <a target="_blank">Đăng tin</a>
             </Link>
           </Button>

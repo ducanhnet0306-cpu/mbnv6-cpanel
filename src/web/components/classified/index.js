@@ -99,7 +99,7 @@ const process_state_type = [
   { label: 'Đã xóa', value: 4 }
 ];
 
-const MUABAN_URL = process.env.MUABAN_URL;
+const MUABAN_URL = process.env.ROOT;
 
 const Classified = ({ isClassifiedWaitForReview }) => {
   const router = useRouter();
@@ -264,13 +264,13 @@ const Classified = ({ isClassifiedWaitForReview }) => {
           </Button>
 
           <Button variant="contained" color="success">
-            <Link href={`${MUABAN_URL}dang-tin#id=${id}`}>
+            <Link href={`${MUABAN_URL}/dang-tin#id=${id}`}>
               <a target="_blank">Sửa tin</a>
             </Link>
           </Button>
 
           <Button variant="contained" color="info">
-            <Link href={`${MUABAN_URL}mua-dich-vu#classified_id=${id}`}>
+            <Link href={`${MUABAN_URL}/mua-dich-vu#classified_id=${id}`}>
               <a target="_blank">Mua dịch vụ</a>
             </Link>
           </Button>
