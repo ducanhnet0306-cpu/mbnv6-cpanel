@@ -46,7 +46,7 @@ import Link from 'next/link';
 import { ActionWrapper, WarningMessageWrapper } from './styles';
 import WarningIcon from '@mui/icons-material/Warning';
 
-const MUABAN_URL = process.env.MUABAN_URL;
+const MUABAN_URL = process.env.ROOT;
 
 const defaultSize = 'small';
 const defaultSpacing = 2;
@@ -449,7 +449,7 @@ const ReviewClassified = () => {
   );
 
   // url hiển thị cần có domain đọc từ environment.
-  const url = process.env.MUABAN_URL + watch('url');
+  const url = MUABAN_URL + '/' + watch('url');
 
   return (
     <MainContent>
@@ -775,7 +775,7 @@ const ReviewClassified = () => {
               </Button>
 
               <Button variant="outlined" disabled={disabledButton()}>
-                <Link href={`${MUABAN_URL}dang-tin#id=${classified?.id}`}>
+                <Link href={`${MUABAN_URL}/dang-tin#id=${classified?.id}`}>
                   <a target="_blank">Sửa tin</a>
                 </Link>
               </Button>
