@@ -22,7 +22,7 @@ import {
   resetTime,
   defaultDateFormat,
   isDateValid,
-  formatDateTime
+  DATE_RANGE_TYPES
 } from 'utils';
 import {
   MenuItem,
@@ -47,7 +47,7 @@ import { resources } from 'resources';
 
 const dateOptions = [
   {
-    key: '1',
+    key: DATE_RANGE_TYPES.FROM_TO,
     text: 'Từ... đến...',
     range: {
       beginDate: new Date(),
@@ -55,7 +55,7 @@ const dateOptions = [
     }
   },
   {
-    key: '2',
+    key: DATE_RANGE_TYPES.TODAY,
     text: 'Hôm nay',
     range: {
       beginDate: new Date(),
@@ -63,7 +63,7 @@ const dateOptions = [
     }
   },
   {
-    key: '3',
+    key: DATE_RANGE_TYPES.YESTERDAY,
     text: 'Hôm qua',
     range: {
       beginDate: new Date(yesterday),
@@ -71,7 +71,7 @@ const dateOptions = [
     }
   },
   {
-    key: '4',
+    key: DATE_RANGE_TYPES.TEN_DAYS,
     text: 'Trong vòng 10 ngày',
     range: {
       beginDate: new Date(tenDaysAgo),
@@ -79,7 +79,7 @@ const dateOptions = [
     }
   },
   {
-    key: '5',
+    key: DATE_RANGE_TYPES.THIRTY_DAYS,
     text: 'Trong vòng 30 ngày',
     range: {
       beginDate: new Date(thirtyDaysAgo),
@@ -87,7 +87,7 @@ const dateOptions = [
     }
   },
   {
-    key: '6',
+    key: DATE_RANGE_TYPES.CURRENT_MONTH,
     text: 'Tháng ' + (firstDay.getMonth() + 1) + '/' + firstDay.getFullYear(),
     range: {
       beginDate: firstDay,
@@ -95,7 +95,7 @@ const dateOptions = [
     }
   },
   {
-    key: '7',
+    key: DATE_RANGE_TYPES.LAST_MONTH,
     text:
       'Tháng ' +
       (firstDayLastMonth.getMonth() + 1) +
@@ -107,7 +107,7 @@ const dateOptions = [
     }
   },
   {
-    key: '8',
+    key: DATE_RANGE_TYPES.TWO_MONTHS_AGO,
     text:
       'Tháng ' +
       (firstDay2MonthsAgo.getMonth() + 1) +
@@ -178,7 +178,7 @@ const DateFilterForm = props => {
     setEndDateError(defaultError);
     if (item) {
       setKey(item.key);
-      if (item.key === '1') {
+      if (item.key === DATE_RANGE_TYPES.FROM_TO) {
         setFrom(
           props.value.beginDate != '' && props.value.beginDate !== undefined
             ? new Date(props.value.beginDate)
@@ -189,7 +189,7 @@ const DateFilterForm = props => {
             ? new Date(props.value.endDate)
             : ''
         );
-        dateChange(from, to, '1');
+        dateChange(from, to, DATE_RANGE_TYPES.FROM_TO);
       } else {
         setFrom(item.range.beginDate);
         setTo(item.range.endDate);
@@ -199,20 +199,20 @@ const DateFilterForm = props => {
   };
 
   const onSelectDateFrom = date => {
-    setKey('1');
+    setKey(DATE_RANGE_TYPES.FROM_TO);
     if (isDateValid(date)) {
       setFrom(date);
-      dateChange(date, to, '1');
+      dateChange(date, to, DATE_RANGE_TYPES.FROM_TO);
     } else {
       setFrom(date);
     }
   };
 
   const onSelectDateTo = date => {
-    setKey('1');
+    setKey(DATE_RANGE_TYPES.FROM_TO);
     if (isDateValid(date)) {
       setTo(date);
-      dateChange(from, date, '1');
+      dateChange(from, date, DATE_RANGE_TYPES.FROM_TO);
     } else {
       setTo(date);
     }
@@ -283,7 +283,14 @@ const DateFilterForm = props => {
         error: true,
         beginDate: from,
         endDate: to,
-        keyDate: '1'
+        keyDate: DATE_RANGE_TYPES.FROM_TO
+      });
+    } else {
+      props.onChange({
+        error: false,
+        beginDate: from,
+        endDate: to,
+        keyDate: DATE_RANGE_TYPES.FROM_TO
       });
     }
   }, [beginDateError, endDateError]);
