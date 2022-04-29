@@ -42,3 +42,4 @@ export * from './reward-rule-action';
 export * from './word-black-list-action';
 export * from './message-type-action';
 export * from './message-action';
+export * from './paygate-transfer-action';
