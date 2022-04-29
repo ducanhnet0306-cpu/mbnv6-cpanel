@@ -37,6 +37,11 @@ export const brandAction = {
     action(brandAction.CLEAR_DATA_CPANEL_GET_BRANDS_BY_PARENT_ID),
   CLEAR_ALL_MODIFY_BRAND: 'BRAND_CLEAR_ALL_MODIFY_BRAND',
   clearAllModifyBrand: () => action(brandAction.CLEAR_ALL_MODIFY_BRAND),
+  addBulkModel: { ...createRequestTypes('BRAND_ADD_BULK_MODEL') },
+  clearMsg: {
+    type: 'BRAND_CLEAR_MSG',
+    clear: attr => ({ type: brandAction.clearMsg.type, attr })
+  },
 
   saga: {
     *watchAll() {
@@ -52,7 +57,8 @@ export const brandAction = {
         saga.watchDeleteBrand,
         saga.watchAddBrand,
         saga.watchUpdateBrand,
-        saga.watchGetBrandById
+        saga.watchGetBrandById,
+        saga.watchAddBulkModel
       ];
       yield utilAction.watchAll(items);
     },
@@ -105,6 +111,9 @@ export const brandAction = {
     },
     *watchGetBrandById() {
       yield takeEvery(brandAction.getBrandById.REQUEST, getBrandById);
+    },
+    *watchAddBulkModel() {
+      yield takeEvery(brandAction.addBulkModel.REQUEST, addBulkModel);
     }
   }
 };
@@ -152,4 +161,9 @@ const updateBrand = utilAction.bind(
 const getBrandById = utilAction.bind(
   brandAction.getBrandById,
   brandServices.getBrandById
+);
+
+const addBulkModel = utilAction.bind(
+  brandAction.addBulkModel,
+  brandServices.addBulkModel
 );
