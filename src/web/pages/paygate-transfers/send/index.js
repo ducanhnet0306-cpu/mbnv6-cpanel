@@ -43,10 +43,10 @@ const defaultPage = 1;
 
 const statuses = [
   { label: 'Tất cả', value: 0 },
-  { label: 'Chưa nhận', value: 1 },
-  { label: 'Đã nhận', value: 2 },
-  { label: 'Đã hủy', value: 4 },
-  { label: 'Không  nhận', value: 8 }
+  { label: 'Chưa nhận', value: PAYGATE_TRANSFER_STATUS.NOT_RECEIVED },
+  { label: 'Đã nhận', value: PAYGATE_TRANSFER_STATUS.ACCEPTED },
+  { label: 'Đã hủy', value: PAYGATE_TRANSFER_STATUS.DELETED },
+  { label: 'Không nhận', value: PAYGATE_TRANSFER_STATUS.REJECT }
 ];
 
 const formDefaultValues = {
