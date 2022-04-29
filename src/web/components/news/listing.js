@@ -180,7 +180,7 @@ export function NewsListing({ mode }) {
       let offset = input.offset;
       let shouldPrevPage = newsList.items.length < 2 && offset > 0;
       if (shouldPrevPage) {
-        offset--;
+        offset -= limit;
       }
       handleSearch({ recall: !shouldPrevPage, offset });
     }
@@ -195,7 +195,7 @@ export function NewsListing({ mode }) {
       let offset = input.offset;
       let shouldPrevPage = newsList.items.length < 2 && offset > 0;
       if (shouldPrevPage) {
-        offset--;
+        offset -= limit;
       }
       handleSearch({ recall: !shouldPrevPage, offset });
     }
