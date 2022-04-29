@@ -12,7 +12,7 @@ import { useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { DataTable, Title, Truncate } from 'components/common';
 import * as yup from 'yup';
-import { classified_source } from 'utils';
+import { classified_source, DATE_RANGE_TYPES } from 'utils';
 import {
   Backdrop,
   Box,
@@ -36,6 +36,7 @@ import { DateFilterForm } from 'components/common/date-filter';
 import { formatISO } from 'date-fns';
 import { genHourOptions, genIncreamentDropdownData } from 'utils/util';
 import useGetUsernameById from 'hooks/useGetUsernameById';
+import Link from 'next/link';
 
 const defaultWidth = { width: 200 };
 const defaultSx = { width: 200 };
@@ -98,6 +99,8 @@ const process_state_type = [
   { label: 'Đã xóa', value: 4 }
 ];
 
+const MUABAN_URL = process.env.MUABAN_URL;
+
 const Classified = ({ isClassifiedWaitForReview }) => {
   const router = useRouter();
   const dispatch = useDispatch();
@@ -134,9 +137,9 @@ const Classified = ({ isClassifiedWaitForReview }) => {
 
   const [rangeDate, setRangeDate] = useState({
     error: false,
-    keyDate: 1,
-    beginDate: new Date(),
-    endDate: new Date()
+    keyDate: DATE_RANGE_TYPES.TEN_DAYS,
+    beginDate: '',
+    endDate: ''
   });
 
   // Render.
@@ -258,6 +261,18 @@ const Classified = ({ isClassifiedWaitForReview }) => {
             }}
           >
             Lịch sử dịch vụ
+          </Button>
+
+          <Button variant="contained" color="success">
+            <Link href={`${MUABAN_URL}dang-tin#id=${id}`}>
+              <a target="_blank">Sửa tin</a>
+            </Link>
+          </Button>
+
+          <Button variant="contained" color="info">
+            <Link href={`${MUABAN_URL}mua-dich-vu#classified_id=${id}`}>
+              <a target="_blank">Mua dịch vụ</a>
+            </Link>
           </Button>
         </Stack>
       </>

@@ -205,3 +205,14 @@ export const CLASSIFIED_STATES = {
   /** 8 - Không đăng. */
   REJECTED: 8
 };
+
+export const DATE_RANGE_TYPES = {
+  FROM_TO: '1',
+  TODAY: '2',
+  YESTERDAY: '3',
+  TEN_DAYS: '4',
+  THIRTY_DAYS: '5',
+  CURRENT_MONTH: '6',
+  LAST_MONTH: '7',
+  TWO_MONTHS_AGO: '8'
+};
