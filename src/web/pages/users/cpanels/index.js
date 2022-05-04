@@ -28,6 +28,8 @@ const StatusFilter_Item = [
 ];
 const RoleFilter_Attribute = { value: 'id', label: 'name' };
 
+const limit = 20;
+
 // Main
 
 export default function UsersCpanels() {
@@ -44,14 +46,16 @@ export default function UsersCpanels() {
   const currentParamsRef = useRef({});
 
   const [input, setInput] = useState(() => {
-    const { keyword_type, keyword, status, role_id } = parse(location.hash, {
-      parseNumbers: true
-    });
+    const { keyword_type, keyword, status, role_id, offset } = parse(
+      location.hash,
+      { parseNumbers: true }
+    );
     return {
       keyword_type: keyword_type || KeywordTypeFilter_Item[0].value,
       keyword: keyword || '',
       status: status || StatusFilter_Item[0].value,
-      role_id: role_id > 0 ? role_id : 0
+      role_id: role_id > 0 ? role_id : 0,
+      offset: offset || 0
     };
   });
 
@@ -106,7 +110,12 @@ export default function UsersCpanels() {
     if (result) {
       const { message } = result;
       toast.success(message);
-      handleSearch({ recall: true });
+      let offset = input.offset;
+      let shouldPrevPage = cpanelList.items.length < 2 && offset > 0;
+      if (shouldPrevPage) {
+        offset -= limit;
+      }
+      handleSearch({ recall: !shouldPrevPage, offset });
     }
   }, [deleteCpanel.result]);
 
@@ -181,6 +190,9 @@ export default function UsersCpanels() {
   // function
 
   function handleChange(type) {
+    if (type === 'page') {
+      return v => handleSearch({ offset: (v - 1) * limit });
+    }
     return v => setInput({ ...input, [type]: v });
   }
 
@@ -188,7 +200,7 @@ export default function UsersCpanels() {
     handleChange('keyword')(e.target.value);
   }
 
-  function handleSearch({ recall = false }) {
+  function handleSearch({ recall = false, offset = -1 }) {
     if (recall) {
       dispatch(userCpanelAction.getCpanels.request(currentParamsRef.current));
       return;
@@ -199,8 +211,13 @@ export default function UsersCpanels() {
       keyword_type,
       keyword,
       status,
-      role_id: +role_id
+      role_id: +role_id,
+      offset: input.offset
     };
+    if (offset >= 0) {
+      handleChange('offset')(offset);
+      buildParams.offset = offset;
+    }
     currentParamsRef.current = { ...buildParams };
     dispatch(userCpanelAction.getCpanels.request(buildParams));
 
@@ -267,14 +284,24 @@ export default function UsersCpanels() {
           attribute={RoleFilter_Attribute}
         />
 
-        <Button sx={{ m: 1 }} variant="contained" onClick={handleSearch}>
+        <Button
+          sx={{ m: 1 }}
+          variant="contained"
+          onClick={() => handleSearch({ offset: 0 })}
+        >
           Tìm kiếm
         </Button>
       </Stack>
 
       {/* Table */}
       <Stack sx={{ flex: 1, overflow: 'auto' }}>
-        <SimpleTable columns={columns} rows={cpanelList} />
+        <SimpleTable
+          columns={columns}
+          rows={cpanelList?.items}
+          page={1 + Math.floor(input?.offset / limit)}
+          count={Math.ceil(cpanelList?.total / limit)}
+          onPageChange={handleChange('page')}
+        />
       </Stack>
     </Stack>
   );
