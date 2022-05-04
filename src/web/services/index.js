@@ -42,3 +42,4 @@ export * from './word-black-list-services';
 export * from './message-services';
 export * from './message-type-services';
 export * from './wallet-paygate-services';
+export * from './paygate-transfer-services';

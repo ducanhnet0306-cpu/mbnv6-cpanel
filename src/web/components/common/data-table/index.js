@@ -5,7 +5,7 @@ import { Loading } from '../loading';
 import PropTypes from 'prop-types';
 import { useMemo } from 'react';
 import { useTable } from 'react-table';
-import { formatDateTime } from 'utils';
+import { formatDateTime, formatNumber } from 'utils';
 import { Paginator } from './paginator';
 import {
   BodyCellWrapper,
@@ -14,6 +14,10 @@ import {
   TableRowWrapper,
   TableWrapper
 } from './styles';
+
+export const RenderCurrency = ({ cell }) => (
+  <>{formatNumber(cell.value, 0, true)}</>
+);
 
 export const RenderDate = ({ cell, dateFormat }) => {
   return <>{formatDateTime(cell.value, dateFormat)}</>;

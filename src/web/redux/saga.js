@@ -43,7 +43,8 @@ import {
   rewardRuleAction,
   wordBlackListAction,
   messageTypeAction,
-  messageAction
+  messageAction,
+  paygateTransferAction
 } from './actions';
 
 es6promise.polyfill();
@@ -91,7 +92,8 @@ function* rootSaga() {
     call(rewardRuleAction.saga.watchAll),
     call(wordBlackListAction.saga.watchAll),
     call(messageTypeAction.saga.watchAll),
-    call(messageAction.saga.watchAll)
+    call(messageAction.saga.watchAll),
+    call(paygateTransferAction.saga.watchAll)
   ]);
 }
 

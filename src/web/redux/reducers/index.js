@@ -42,6 +42,7 @@ import rewardRuleReducer from './reward-rule-reducer';
 import wordBlackListReducer from './word-black-list-reducer';
 import messageTypeReducer from './message-type-reducer';
 import messageReducer from './message-reducer';
+import paygateTransferReducer from './paygate-transfer-reducer';
 
 const rootReducer = combineReducers({
   city: cityReducer,
@@ -87,7 +88,8 @@ const rootReducer = combineReducers({
   seo: seoReducer,
   wordBlackList: wordBlackListReducer,
   messageType: messageTypeReducer,
-  message: messageReducer
+  message: messageReducer,
+  paygateTransfer: paygateTransferReducer
 });
 
 export default rootReducer;

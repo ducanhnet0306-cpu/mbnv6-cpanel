@@ -216,3 +216,14 @@ export const DATE_RANGE_TYPES = {
   LAST_MONTH: '7',
   TWO_MONTHS_AGO: '8'
 };
+
+export const PAYGATE_TRANSFER_STATUS = {
+  /** 1 - Chưa nhận. */
+  NOT_RECEIVED: 1,
+  /** 2 - Đã nhận. */
+  ACCEPTED: 2,
+  /** 4 - Đã hủy. */
+  DELETED: 4,
+  /** 8 - Không nhận. */
+  REJECT: 8
+};

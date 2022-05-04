@@ -13,6 +13,8 @@ export const defaultDateTimeFormat = 'dd/MM/yyyy HH:mm';
 export const defaultDateFormat = 'dd/MM/yyyy';
 export const defaultDateMask = '__/__/____';
 export const dateTimeFormatForUpdate = 'yyyy/MM/dd HH:mm';
+export const timeDateFormat = 'HH:mm dd/MM/yyyy';
+
 /**
  * Format date sang string.
  * @param {Date | string} date

@@ -46,7 +46,7 @@ import {
   invoiceServices,
   walletPaygateServices
 } from 'services';
-import { compareDesc } from 'date-fns';
+import { compareDesc, endOfDay, startOfDay } from 'date-fns';
 
 const defaultSize = 'small';
 const defaultSpacing = 3;
@@ -290,10 +290,17 @@ const RewardRule = ({ isAdd }) => {
   };
 
   const onSaveData = data => {
+    let { rule_created_from, rule_created_to } = data;
+    const body = { ...data };
+    if (rule_created_from && rule_created_to) {
+      body.rule_created_from = startOfDay(rule_created_from);
+      body.rule_created_to = endOfDay(rule_created_to);
+    }
+
     if (isAdd) {
-      dispatch(rewardRuleAction.addRewardRule.request(data));
+      dispatch(rewardRuleAction.addRewardRule.request(body));
     } else {
-      dispatch(rewardRuleAction.updateRewardRule.request(data));
+      dispatch(rewardRuleAction.updateRewardRule.request(body));
     }
   };
 
