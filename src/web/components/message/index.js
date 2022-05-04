@@ -239,7 +239,7 @@ const Message = ({ isUpdate }) => {
                     label="Link"
                     size={defaultSize}
                     error={!!errors.target_url}
-                    helperText={errors.target_link?.message}
+                    helperText={errors.target_url?.message}
                   />
                 )}
               />
