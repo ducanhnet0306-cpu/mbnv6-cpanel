@@ -191,7 +191,7 @@ export default function rewardRuleReducer(state = initialState, action) {
             type: MSG_TYPES.SUCCESS,
             content: response.message
           },
-          onDelete: true
+          onDelete: !state.onDelete
         }
       };
     }
@@ -200,11 +200,13 @@ export default function rewardRuleReducer(state = initialState, action) {
       return {
         ...state,
         getRewardRules: {
+          ...state.getRewardRules,
           ...apiState,
           message: {
             type: MSG_TYPES.ERROR,
             content: error.message
-          }
+          },
+          onDelete: !state.onDelete
         }
       };
     }
