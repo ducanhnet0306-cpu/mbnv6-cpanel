@@ -7,7 +7,7 @@ import { rewardRuleAction } from 'redux/actions';
 import { useRouter } from 'next/router';
 import { toast } from 'react-toastify';
 import { Confirmation, DataTable } from 'components/common';
-import { display, websites } from 'utils';
+import { display, formatDateTime, websites } from 'utils';
 
 const defaultLimit = 20;
 
@@ -92,28 +92,46 @@ const columns = [
   },
   {
     Header: 'Tên quy tắc',
+    headerAlign: 'center',
+    align: 'center',
     accessor: 'name',
     width: 50
   },
   {
+    Header: 'Tên chương trình',
+    headerAlign: 'center',
+    align: 'center',
+    accessor: 'reward_name',
+    width: 50
+  },
+  {
     Header: 'Quy định giá trị',
+    headerAlign: 'center',
+    align: 'center',
     accessor: 'rule_amounts',
     width: 50
   },
   {
     Header: 'Mã loại hóa đơn',
-    accessor: 'rule_invoice_types',
-    width: 50
+    headerAlign: 'center',
+    align: 'center',
+    accessor: 'invoice_type_id',
+    width: 100
   },
   {
     Header: 'Mô tả',
+    headerAlign: 'center',
+    align: 'center',
     accessor: 'description',
     width: 50
   },
   {
     Header: 'Ngày tạo',
+    headerAlign: 'center',
+    align: 'center',
     accessor: 'created',
-    width: 50
+    width: 50,
+    Cell: cell => formatDateTime(cell.value)
   },
   {
     Header: 'Thao tác',
@@ -314,7 +332,7 @@ const RewardRules = () => {
 
       <br />
 
-      {results.total > 0 && (
+      {results?.total > 0 && (
         <DataTable
           stickyHeader
           mode="normal"
