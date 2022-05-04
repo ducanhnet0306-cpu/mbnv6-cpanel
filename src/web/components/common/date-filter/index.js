@@ -281,15 +281,15 @@ const DateFilterForm = props => {
     if (beginDateError.isError || endDateError.isError) {
       props.onChange({
         error: true,
-        beginDate: from,
-        endDate: to,
+        beginDate: formatBeginDate(from),
+        endDate: formatEndDate(to),
         keyDate: DATE_RANGE_TYPES.FROM_TO
       });
     } else {
       props.onChange({
         error: false,
-        beginDate: from,
-        endDate: to,
+        beginDate: formatBeginDate(from),
+        endDate: formatEndDate(to),
         keyDate: DATE_RANGE_TYPES.FROM_TO
       });
     }
