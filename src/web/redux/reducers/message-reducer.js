@@ -137,6 +137,7 @@ function messageReducer(state = initialState, action) {
     case messageAction.createMessage.SUCCESS: {
       return {
         ...state,
+        refesh: true,
         message: {
           type: MSG_TYPES.SUCCESS,
           content: response.message
