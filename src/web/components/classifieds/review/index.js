@@ -46,7 +46,7 @@ import Link from 'next/link';
 import { ActionWrapper, WarningMessageWrapper } from './styles';
 import WarningIcon from '@mui/icons-material/Warning';
 
-const MUABAN_URL = process.env.ROOT;
+const MUABAN_URL = process.env.MBNV6_FE_ROOT;
 
 const defaultSize = 'small';
 const defaultSpacing = 2;
