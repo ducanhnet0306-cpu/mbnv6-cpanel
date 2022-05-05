@@ -16,7 +16,12 @@ const initialState = {
     paygateTransfers: []
   },
   updateReceive: { ...DEFAULT_MSG },
-  updateReject: { ...DEFAULT_MSG }
+  updateReject: { ...DEFAULT_MSG },
+
+  receiveInfo: undefined,
+
+  loading: false,
+  message: null
 };
 
 export default function paygateTransferReducer(state = initialState, action) {
@@ -87,6 +92,68 @@ export default function paygateTransferReducer(state = initialState, action) {
       return {
         ...state,
         rejectSend: { type: MSG_TYPES.ERROR, content: action.error?.message }
+      };
+      case paygateTransferAction.addPaygateTranfer.REQUEST: {
+        return {
+          ...state,
+          loading: true,
+          message: null
+        };
+      }
+      case paygateTransferAction.addPaygateTranfer.SUCCESS: {
+        return {
+          ...state,
+          loading: false,
+          message: {
+            type: MSG_TYPES.SUCCESS,
+            content: resources.common.addSuccess
+          }
+        };
+      }
+      case paygateTransferAction.addPaygateTranfer.FAILURE: {
+        return {
+          ...state,
+          loading: false,
+          message: {
+            type: MSG_TYPES.ERROR,
+            content: error.message
+          }
+        };
+      }
+  
+      case paygateTransferAction.receiveInfo.REQUEST: {
+        return {
+          ...state,
+          receiveInfo: initialState.receiveInfo,
+          loading: true,
+          message: null
+        };
+      }
+      case paygateTransferAction.receiveInfo.SUCCESS: {
+        return {
+          ...state,
+          receiveInfo: response,
+          loading: false,
+          message: null
+        };
+      }
+      case paygateTransferAction.receiveInfo.FAILURE: {
+        return {
+          ...state,
+          receiveInfo: initialState.receiveInfo,
+          loading: false,
+          message: {
+            type: MSG_TYPES.ERROR,
+            content: error.message
+          }
+        };
+      }
+  
+      case paygateTransferAction.CLEAR_MESSAGE: {
+        return {
+          ...state,
+          message: null
+        };
       };
 
     //get paygateTransfers

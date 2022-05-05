@@ -1,8 +1,10 @@
 import { walletPaygateAction } from '../actions';
 import { MSG_TYPES } from 'utils';
+import { resources } from 'resources';
 
 const initialState = {
-  paygatesStaffs: [],
+  totalDebt: 0,
+
   loading: false,
   message: null
 };
@@ -11,30 +13,44 @@ export default function walletPaygateReducer(state = initialState, action) {
   let { type, error, response, p } = action;
 
   switch (type) {
-    case walletPaygateAction.getPaygatesStaffs.REQUEST: {
+    case walletPaygateAction.calculateTotalDebt.REQUEST: {
       return {
         ...state,
+        totalDebt: initialState.totalDebt,
+
         loading: true,
         message: null
       };
     }
-    case walletPaygateAction.getPaygatesStaffs.SUCCESS: {
+    case walletPaygateAction.calculateTotalDebt.SUCCESS: {
       return {
         ...state,
-        paygatesStaffs: [...state.paygatesStaffs, ...response],
+        totalDebt: response.amount,
+
         loading: false,
-        message: null
+        message: {
+          type: MSG_TYPES.SUCCESS,
+          content: resources.common.calculateTotalDebtSuccess
+        }
       };
     }
-    case walletPaygateAction.getPaygatesStaffs.FAILURE: {
+    case walletPaygateAction.calculateTotalDebt.FAILURE: {
       return {
         ...state,
+        totalDebt: initialState.totalDebt,
+
         loading: false,
-        paygatesStaffs: [...state.paygatesStaffs],
         message: {
           type: MSG_TYPES.ERROR,
           content: error.message
         }
+      };
+    }
+
+    case walletPaygateAction.CLEAR_MESSAGE: {
+      return {
+        ...state,
+        message: null
       };
     }
 
