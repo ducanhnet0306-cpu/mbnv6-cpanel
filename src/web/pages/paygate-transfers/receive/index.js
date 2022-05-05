@@ -18,7 +18,7 @@ import { Controller, useForm } from 'react-hook-form';
 import { DateFilterForm } from 'components/common/date-filter';
 import { useMemo, useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { paygateAction, paygateTransfersAction } from 'redux/actions';
+import { paygateAction, paygateTransferAction } from 'redux/actions';
 import { DataTable, RenderDate } from 'components/common';
 import { useRouter } from 'next/router';
 import { stringify, parse } from 'query-string';
@@ -108,7 +108,7 @@ const PaygateTransfers = () => {
     },
     updateReceive: updateReceiveMessage,
     updateReject: updateRejectMessage
-  } = useSelector(state => state.paygateTransfers);
+  } = useSelector(state => state.paygateTransfer);
 
   const { paygatesStaffs } = useSelector(state => state.paygate);
 
@@ -156,7 +156,7 @@ const PaygateTransfers = () => {
   const updateReceive = () => {
     setOpenReceive(false);
     dispatch(
-      paygateTransfersAction.updateReceive.request({
+      paygateTransferAction.updateReceive.request({
         id: id
       })
     );
@@ -171,7 +171,7 @@ const PaygateTransfers = () => {
     }
     setOpenReject(false);
     dispatch(
-      paygateTransfersAction.updateReject.request({
+      paygateTransferAction.updateReject.request({
         id: id,
         to_comment: toComment
       })
@@ -179,7 +179,7 @@ const PaygateTransfers = () => {
   };
 
   const filterPaygateTransfers = data => {
-    dispatch(paygateTransfersAction.getPaygateTransfers.request(data));
+    dispatch(paygateTransferAction.getPaygateTransfers.request(data));
   };
 
   const getPaygatesStaffs = () => {
