@@ -15,7 +15,9 @@ export const resources = {
     startDateIsRequired: 'Ngày bắt đầu không được để trống',
     endDateIsRequired: 'Ngày kết thúc không được để trống',
     deleteSuccess: 'Xóa thành công',
-    calculateTotalDebtSuccess: 'Đã tính tổng nợ'
+    calculateTotalDebtSuccess: 'Đã tính tổng nợ',
+    sortIsInvalid: 'Sort phải lớn hơn hoặc bằng 0',
+    weightIsInvalid: 'Weight phải lớn hơn hoặc bằng 0'
   },
 
   auth: {

@@ -6,7 +6,8 @@ import {
   Select,
   MenuItem,
   Typography,
-  Paper
+  Paper,
+  TextField
 } from '@mui/material';
 import { DataTable, RenderIsActive, Title } from 'components/common';
 import { useEffect, useState, Fragment } from 'react';
@@ -15,7 +16,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { parse } from 'query-string';
 import { MainContent } from 'components/layout/common';
 import { useRouter } from 'next/router';
-import { cityAction } from 'redux/actions';
+import { cityAction, seoTypeAction } from 'redux/actions';
 import { wardAction } from 'redux/actions';
 import { seoAction } from 'redux/actions';
 import { streetAction } from 'redux/actions';
@@ -40,6 +41,7 @@ const MenuProps = {
 
 const defaultSize = 'small';
 const defaultSx = { width: 250 };
+const defaultSx2 = { width: 200 };
 const defaultParamsReferTypeFilter = {
   brand_id: 0,
   model_id: 0
@@ -123,12 +125,62 @@ const active_approve = [
   }
 ];
 
+const sources = [
+  {
+    value: 0,
+    label: 'Tất cả'
+  },
+  {
+    value: 1,
+    label: 'Nhân viên'
+  },
+  {
+    value: 2,
+    label: 'Tự động'
+  }
+];
+
+const seo_template_types = [
+  {
+    value: 0,
+    label: 'Tất cả'
+  },
+  {
+    value: 1,
+    label: 'Không kế thừa'
+  },
+  {
+    value: 2,
+    label: 'Kế thừa'
+  }
+];
+
+const keyword_types = [
+  {
+    value: 'url',
+    label: 'Url'
+  },
+  {
+    value: 'name',
+    label: 'Name'
+  },
+  {
+    value: 'hashurl',
+    label: 'HashUrl'
+  }
+];
+
 let defaultInput = {
   category_id: 0,
   city_id: 0,
   district_id: 0,
   refer_type_id: 0,
-  refer_id: 0
+  refer_id: 0,
+  seo_type_id: 0,
+  source: 0,
+  seo_template_type: 0,
+  keyword_type: 'url',
+  keyword: ''
 };
 
 const Seos = () => {
@@ -158,6 +210,7 @@ const Seos = () => {
   const { results } = useSelector(state => state.ward);
   const { streetsByDistrictId } = useSelector(state => state.street);
   const { projects } = useSelector(state => state.project);
+  const { seoTypes } = useSelector(state => state.seoType);
   const [districts, setDistricts] = useState([]);
 
   // Function
@@ -291,6 +344,7 @@ const Seos = () => {
 
     dispatch(seoAction.getCategoryConfig.request());
     dispatch(seoAction.getPageInitial.request());
+    dispatch(seoTypeAction.getSeoTypes.request());
 
     if (!citiesConfigs) {
       dispatch(cityAction.getCitiesConfig.request());
@@ -534,6 +588,43 @@ const Seos = () => {
         <Title name="Danh sách SEO" url={{ pathname: '/seos' }} />
         <Paper>
           <div style={{ paddingTop: 15, paddingLeft: 15 }}>
+            <Stack spacing={3} direction="row">
+              <FormControl sx={{ minWidth: 200 }}>
+                <InputLabel size={defaultSize} id="keyword_type_label">
+                  Loại từ khóa
+                </InputLabel>
+                <Select
+                  labelId="keyword_type_label"
+                  label="Loại từ khóa"
+                  sx={defaultSx}
+                  size={defaultSize}
+                  MenuProps={MenuProps}
+                  value={
+                    input?.keyword_type !== undefined
+                      ? input.keyword_type
+                      : 'url'
+                  }
+                  onChange={handleChange('keyword_type')}
+                >
+                  {keyword_types.map(keyword_type => (
+                    <MenuItem
+                      key={keyword_type.value}
+                      value={keyword_type.value}
+                    >
+                      {keyword_type.label}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+              <TextField
+                label="Từ khóa"
+                sx={{ width: 1100 }}
+                size={defaultSize}
+                value={input?.keyword !== undefined ? input.keyword : ''}
+                onChange={handleChange('keyword')}
+              />
+            </Stack>
+            <br />
             <Stack direction="row" spacing={3}>
               <FormControl sx={{ minWidth: 200 }}>
                 <InputLabel size={defaultSize} id="page_id">
@@ -542,7 +633,7 @@ const Seos = () => {
                 <Select
                   labelId="page_id"
                   label="Trang SEO"
-                  sx={{ width: 250 }}
+                  sx={defaultSx}
                   size={defaultSize}
                   MenuProps={MenuProps}
                   value={
@@ -566,7 +657,78 @@ const Seos = () => {
                   ))}
                 </Select>
               </FormControl>
-
+              <FormControl sx={{ minWidth: 200 }}>
+                <InputLabel size={defaultSize} id="seo_type_id_label">
+                  Loại Seo
+                </InputLabel>
+                <Select
+                  labelId="seo_type_id_label"
+                  label="Loại Seo"
+                  sx={defaultSx2}
+                  size={defaultSize}
+                  MenuProps={MenuProps}
+                  value={
+                    input?.seo_type_id !== undefined ? input.seo_type_id : 0
+                  }
+                  onChange={handleChange('seo_type_id')}
+                >
+                  <MenuItem key={0} value={0}>
+                    Tất cả
+                  </MenuItem>
+                  {seoTypes.map(option => (
+                    <MenuItem key={option.value} value={option.value}>
+                      {option.label}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+              <FormControl sx={{ minWidth: 200 }}>
+                <InputLabel size={defaultSize} id="source_label">
+                  Nguồn tạo
+                </InputLabel>
+                <Select
+                  labelId="source_label"
+                  label="Nguồn tạo"
+                  sx={defaultSx2}
+                  size={defaultSize}
+                  MenuProps={MenuProps}
+                  value={input?.source !== undefined ? input.source : 0}
+                  onChange={handleChange('source')}
+                >
+                  {sources.map(source => (
+                    <MenuItem key={source.value} value={source.value}>
+                      {source.label}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+              <FormControl sx={{ minWidth: 200 }}>
+                <InputLabel size={defaultSize} id="seo_template_type_label">
+                  Loại mẫu Seo
+                </InputLabel>
+                <Select
+                  labelId="seo_template_type_label"
+                  label="Loại mẫu Seo"
+                  sx={defaultSx2}
+                  size={defaultSize}
+                  MenuProps={MenuProps}
+                  value={
+                    input?.seo_template_type !== undefined
+                      ? input.seo_template_type
+                      : 0
+                  }
+                  onChange={handleChange('seo_template_type')}
+                >
+                  {seo_template_types.map(seo_template_type => (
+                    <MenuItem
+                      key={seo_template_type.value}
+                      value={seo_template_type.value}
+                    >
+                      {seo_template_type.label}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
               <FormControl sx={{ minWidth: 200 }}>
                 <InputLabel size={defaultSize} id="is_active">
                   Trạng thái
@@ -574,7 +736,7 @@ const Seos = () => {
                 <Select
                   labelId="is_active"
                   label="Trạng thái"
-                  sx={defaultSx}
+                  sx={defaultSx2}
                   size={defaultSize}
                   MenuProps={MenuProps}
                   value={
@@ -599,7 +761,7 @@ const Seos = () => {
                 <Select
                   labelId="active_approve"
                   label="Trạng thái phê duyệt"
-                  sx={defaultSx}
+                  sx={defaultSx2}
                   size={defaultSize}
                   MenuProps={MenuProps}
                   value={
