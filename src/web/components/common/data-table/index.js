@@ -1,11 +1,8 @@
 import { TableBody, TableHead, TableRow } from '@mui/material';
-import CheckIcon from '@mui/icons-material/Check';
-import CloseIcon from '@mui/icons-material/Close';
 import { Loading } from '../loading';
 import PropTypes from 'prop-types';
 import { useMemo } from 'react';
 import { useTable } from 'react-table';
-import { formatDateTime, formatNumber } from 'utils';
 import { Paginator } from './paginator';
 import {
   BodyCellWrapper,
@@ -14,23 +11,6 @@ import {
   TableRowWrapper,
   TableWrapper
 } from './styles';
-
-export const RenderCurrency = ({ cell }) => (
-  <>{formatNumber(cell.value, 0, true)}</>
-);
-
-export const RenderDate = ({ cell, dateFormat }) => {
-  return <>{formatDateTime(cell.value, dateFormat)}</>;
-};
-
-export const RenderIsActive = ({ cell }) => {
-  const isActive = cell.value;
-  return isActive ? (
-    <CheckIcon fontSize="large" color="success" />
-  ) : (
-    <CloseIcon fontSize="large" color="error" />
-  );
-};
 
 const DataTable = props => {
   const { columns, items, loading, hiddenColumns, stickyHeader } = props;
@@ -105,6 +85,7 @@ const DataTable = props => {
   );
 };
 
+export * from './render-cell';
 export { DataTable };
 
 DataTable.propTypes = {
