@@ -63,7 +63,7 @@ const manageTypes = [
   { label: 'Khác', value: 'others' }
 ];
 
-const MUABAN_URL = process.env.ROOT;
+const MUABAN_URL = process.env.MBNV6_FE_ROOT;
 
 const defaultLimit = 20;
 const defaultPage = 0;

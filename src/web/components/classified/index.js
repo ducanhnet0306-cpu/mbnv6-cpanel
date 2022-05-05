@@ -99,7 +99,7 @@ const process_state_type = [
   { label: 'Đã xóa', value: 4 }
 ];
 
-const MUABAN_URL = process.env.ROOT;
+const MUABAN_URL = process.env.MBNV6_FE_ROOT;
 
 const Classified = ({ isClassifiedWaitForReview }) => {
   const router = useRouter();
