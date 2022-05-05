@@ -3,6 +3,7 @@ import { MSG_TYPES } from 'utils';
 
 const initialState = {
   paygates: [],
+  paygatesStaffs: [],
   loading: false,
   message: null
 };
@@ -37,6 +38,34 @@ export default function paygateReducer(state = initialState, action) {
         }
       };
     }
+
+    case paygateAction.getPaygatesStaffs.REQUEST: {
+      return {
+        ...state,
+        loading: true,
+        message: null
+      };
+    }
+    case paygateAction.getPaygatesStaffs.SUCCESS: {
+      return {
+        ...state,
+        paygatesStaffs: [...state.paygatesStaffs, ...response],
+        loading: false,
+        message: null
+      };
+    }
+    case paygateAction.getPaygatesStaffs.FAILURE: {
+      return {
+        ...state,
+        loading: false,
+        paygatesStaffs: [...state.paygatesStaffs],
+        message: {
+          type: MSG_TYPES.ERROR,
+          content: error.message
+        }
+      };
+    }
+
     default:
       return state;
   }
