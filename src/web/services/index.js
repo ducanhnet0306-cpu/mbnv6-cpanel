@@ -41,5 +41,6 @@ export * from './reward-rule-services';
 export * from './word-black-list-services';
 export * from './message-services';
 export * from './message-type-services';
+export * from './source-services';
 export * from './wallet-paygate-services';
 export * from './paygate-transfer-services';
