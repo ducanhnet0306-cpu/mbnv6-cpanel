@@ -13,5 +13,7 @@ export const paygateTransferServices = {
     usePrivateApi().get(`paygate-transfers/receive?${stringify(p)}`),
   updateReceive: p =>
     usePrivateApi().put(`paygate-transfers/${p.id}/receive`, p),
-  updateReject: p => usePrivateApi().put(`paygate-transfers/${p.id}/reject`, p)
+  updateReject: p => usePrivateApi().put(`paygate-transfers/${p.id}/reject`, p),
+  addPaygateTranfer: p => usePrivateApi().post(`paygate-transfers`, p),
+  receiveInfo: () => usePrivateApi().get(`paygate-transfers/receive-info`)
 };

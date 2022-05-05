@@ -34,9 +34,9 @@ const Add = () => {
 
   const {
     receiveInfo,
-    loading: paygateTranferLoading,
-    message: paygateTranferMessage
-  } = useSelector(state => state.paygateTranfer);
+    loading: paygateTransferLoading,
+    message: paygateTransferMessage
+  } = useSelector(state => state.paygateTransfer);
 
   const onChange = value => e => {
     setInput({ ...input, [value]: e.target.value });
@@ -52,12 +52,12 @@ const Add = () => {
       toast(content, { type });
       dispatch(walletPaygateAction.clearMessage());
     }
-    if (paygateTranferMessage !== null) {
-      let { type, content } = paygateTranferMessage;
+    if (paygateTransferMessage !== null) {
+      let { type, content } = paygateTransferMessage;
       toast(content, { type });
       dispatch(paygateTransferAction.clearMessage());
     }
-  }, [paygateMessage, paygateTranferMessage]);
+  }, [paygateMessage, paygateTransferMessage]);
 
   useEffect(() => {
     setInput({
@@ -78,7 +78,7 @@ const Add = () => {
     <MainContent>
       <Title name="Nộp Tiền - Thêm mới" />
       <Backdrop
-        open={paygateLoading || paygateTranferLoading}
+        open={paygateLoading || paygateTransferLoading}
         sx={{ zIndex: theme => theme.zIndex.drawer + 1 }}
       >
         <CircularProgress />

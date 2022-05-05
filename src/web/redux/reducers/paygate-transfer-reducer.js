@@ -27,7 +27,7 @@ const initialState = {
 export default function paygateTransferReducer(state = initialState, action) {
   const p = action.p || null;
   const resp = action.response || {};
-
+  const { error, response } = action;
   switch (action.type) {
     case paygateTransferAction.CLEAR_ALL_GET_PAYGATE_TRANSFER_SENDS:
       return {
@@ -93,68 +93,68 @@ export default function paygateTransferReducer(state = initialState, action) {
         ...state,
         rejectSend: { type: MSG_TYPES.ERROR, content: action.error?.message }
       };
-      case paygateTransferAction.addPaygateTranfer.REQUEST: {
-        return {
-          ...state,
-          loading: true,
-          message: null
-        };
-      }
-      case paygateTransferAction.addPaygateTranfer.SUCCESS: {
-        return {
-          ...state,
-          loading: false,
-          message: {
-            type: MSG_TYPES.SUCCESS,
-            content: resources.common.addSuccess
-          }
-        };
-      }
-      case paygateTransferAction.addPaygateTranfer.FAILURE: {
-        return {
-          ...state,
-          loading: false,
-          message: {
-            type: MSG_TYPES.ERROR,
-            content: error.message
-          }
-        };
-      }
-  
-      case paygateTransferAction.receiveInfo.REQUEST: {
-        return {
-          ...state,
-          receiveInfo: initialState.receiveInfo,
-          loading: true,
-          message: null
-        };
-      }
-      case paygateTransferAction.receiveInfo.SUCCESS: {
-        return {
-          ...state,
-          receiveInfo: response,
-          loading: false,
-          message: null
-        };
-      }
-      case paygateTransferAction.receiveInfo.FAILURE: {
-        return {
-          ...state,
-          receiveInfo: initialState.receiveInfo,
-          loading: false,
-          message: {
-            type: MSG_TYPES.ERROR,
-            content: error.message
-          }
-        };
-      }
-  
-      case paygateTransferAction.CLEAR_MESSAGE: {
-        return {
-          ...state,
-          message: null
-        };
+    case paygateTransferAction.addPaygateTranfer.REQUEST: {
+      return {
+        ...state,
+        loading: true,
+        message: null
       };
+    }
+    case paygateTransferAction.addPaygateTranfer.SUCCESS: {
+      return {
+        ...state,
+        loading: false,
+        message: {
+          type: MSG_TYPES.SUCCESS,
+          content: resources.common.addSuccess
+        }
+      };
+    }
+    case paygateTransferAction.addPaygateTranfer.FAILURE: {
+      return {
+        ...state,
+        loading: false,
+        message: {
+          type: MSG_TYPES.ERROR,
+          content: error.message
+        }
+      };
+    }
+
+    case paygateTransferAction.receiveInfo.REQUEST: {
+      return {
+        ...state,
+        receiveInfo: initialState.receiveInfo,
+        loading: true,
+        message: null
+      };
+    }
+    case paygateTransferAction.receiveInfo.SUCCESS: {
+      return {
+        ...state,
+        receiveInfo: response,
+        loading: false,
+        message: null
+      };
+    }
+    case paygateTransferAction.receiveInfo.FAILURE: {
+      return {
+        ...state,
+        receiveInfo: initialState.receiveInfo,
+        loading: false,
+        message: {
+          type: MSG_TYPES.ERROR,
+          content: error.message
+        }
+      };
+    }
+
+    case paygateTransferAction.CLEAR_MESSAGE: {
+      return {
+        ...state,
+        message: null
+      };
+    }
 
     //get paygateTransfers
     case paygateTransferAction.getPaygateTransfers.REQUEST:
