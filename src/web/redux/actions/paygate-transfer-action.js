@@ -11,12 +11,22 @@ export const paygateTransferAction = {
     ...createRequestTypes('PAYGATE_TRANSFER_GET_PAYGATE_TRANSFER_SENDS')
   },
   rejectSend: { ...createRequestTypes('PAYGATE_TRANSFER_REJECT_SEND') },
+  CLEAR_MESSAGE: 'PAYGATE_TRANFERS_CLEAR_MESSAGE',
 
   getPaygateTransfers: {
     ...createRequestTypes('PAYGATETRANSFERS_GET_PAYGATETRANSFERS')
   },
   updateReceive: { ...createRequestTypes('PAYGATETRANSFERS_UPDATE_RECEIVE') },
   updateReject: { ...createRequestTypes('PAYGATETRANSFERS_UPDATE_REJECT') },
+
+  receiveInfo: {
+    ...createRequestTypes('PAYGATE_TRANFERS_RECEIVE_INFO')
+  },
+
+  addPaygateTranfer: {
+    ...createRequestTypes('PAYGATE_TRANFERS_ADD_PAYGATE_TRANFERS')
+  },
+  clearMessage: () => action(paygateTransferAction.CLEAR_MESSAGE, {}),
 
   saga: {
     *watchAll() {
@@ -26,7 +36,9 @@ export const paygateTransferAction = {
         saga.watchRejectSend,
         saga.watchGetPaygateTransfers,
         saga.watchUpdateReceive,
-        saga.watchUpdateReject
+        saga.watchUpdateReject,
+        saga.watchAddPaygateTranfers,
+        saga.watchReceiveInfo
       ];
 
       yield utilAction.watchAll(items);
@@ -58,6 +70,17 @@ export const paygateTransferAction = {
 
     *watchUpdateReject() {
       yield takeEvery(paygateTransferAction.updateReject.REQUEST, updateReject);
+    },
+
+    *watchReceiveInfo() {
+      yield takeEvery(paygateTransferAction.receiveInfo.REQUEST, receiveInfo);
+    },
+
+    *watchAddPaygateTranfers() {
+      yield takeEvery(
+        paygateTransferAction.addPaygateTranfer.REQUEST,
+        addPaygateTranfer
+      );
     }
   }
 };
@@ -85,4 +108,14 @@ const updateReceive = utilAction.bind(
 const updateReject = utilAction.bind(
   paygateTransferAction.updateReject,
   paygateTransferServices.updateReject
+);
+
+const receiveInfo = utilAction.bind(
+  paygateTransferAction.receiveInfo,
+  paygateTransferServices.receiveInfo
+);
+
+const addPaygateTranfer = utilAction.bind(
+  paygateTransferAction.addPaygateTranfer,
+  paygateTransferServices.addPaygateTranfer
 );

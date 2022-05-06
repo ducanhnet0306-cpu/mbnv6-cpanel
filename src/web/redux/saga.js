@@ -47,7 +47,6 @@ import {
   paygateTransferAction,
   walletPaygateAction
 } from './actions';
-import { ca } from 'date-fns/locale';
 
 es6promise.polyfill();
 
