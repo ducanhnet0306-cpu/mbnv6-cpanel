@@ -18,7 +18,7 @@ import { Controller, useForm } from 'react-hook-form';
 import { DateFilterForm } from 'components/common/date-filter';
 import { useMemo, useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { paygateAction, paygateTransferAction } from 'redux/actions';
+import { paygateTransferAction, walletPaygateAction } from 'redux/actions';
 import { DataTable, RenderDate } from 'components/common';
 import { useRouter } from 'next/router';
 import { stringify, parse } from 'query-string';
@@ -186,7 +186,7 @@ const PaygateTransfers = () => {
   };
 
   const getPaygatesStaffs = () => {
-    dispatch(paygateAction.getPaygatesStaffs.request());
+    dispatch(walletPaygateAction.getPaygatesStaffs.request());
   };
 
   const pushRouteAndGetPaygateTransfers = (data, page) => {
