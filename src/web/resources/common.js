@@ -347,5 +347,17 @@ export const resources = {
   paygateTransfer: {
     pageTitle: 'Nộp tiền',
     listPageTitle: 'Danh sách nộp tiền'
+  },
+
+  paygate: {
+    sourceIdIsRequired: 'Thiếu thông tin kênh thanh toán',
+    parentIdIsRequired: 'Thiếu thông tin cấp cha',
+    userIdIsRequired: 'Thiếu thông tin nhân viên',
+    codeIsRequired: 'Thiếu thông tin mã cổng thanh toán',
+    nameIsRequired: 'Thiếu thông tin tên cổng thanh toán',
+    accountNoIsRequired: 'Thiếu thông tin số tài khoản',
+    statusIsRequired: 'Thiếu thông tin trạng thái',
+    debtLimitIsInvalid: 'Hạn mức phải lớn hơn hoặc bằng 0',
+    sortIsInvalid: 'Vị trí phải lớn hơn hoặc bằng 0'
   }
 };

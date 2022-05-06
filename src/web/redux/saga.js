@@ -45,7 +45,8 @@ import {
   messageTypeAction,
   messageAction,
   paygateTransferAction,
-  walletPaygateAction
+  walletPaygateAction,
+  sourceAction
 } from './actions';
 
 es6promise.polyfill();
@@ -95,7 +96,8 @@ function* rootSaga() {
     call(messageTypeAction.saga.watchAll),
     call(messageAction.saga.watchAll),
     call(paygateTransferAction.saga.watchAll),
-    call(walletPaygateAction.saga.watchAll)
+    call(walletPaygateAction.saga.watchAll),
+    call(sourceAction.saga.watchAll)
   ]);
 }
 
