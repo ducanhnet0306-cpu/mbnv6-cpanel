@@ -3,6 +3,7 @@ import { MSG_TYPES } from 'utils';
 import { resources } from 'resources';
 
 const initialState = {
+  paygatesStaffs: [],
   totalDebt: 0,
 
   loading: false,
@@ -13,6 +14,33 @@ export default function walletPaygateReducer(state = initialState, action) {
   let { type, error, response, p } = action;
 
   switch (type) {
+    case walletPaygateAction.getPaygatesStaffs.REQUEST: {
+      return {
+        ...state,
+        loading: true,
+        message: null
+      };
+    }
+    case walletPaygateAction.getPaygatesStaffs.SUCCESS: {
+      return {
+        ...state,
+        paygatesStaffs: [...state.paygatesStaffs, ...response],
+        loading: false,
+        message: null
+      };
+    }
+    case walletPaygateAction.getPaygatesStaffs.FAILURE: {
+      return {
+        ...state,
+        loading: false,
+        paygatesStaffs: [...state.paygatesStaffs],
+        message: {
+          type: MSG_TYPES.ERROR,
+          content: error.message
+        }
+      };
+    }
+
     case walletPaygateAction.calculateTotalDebt.REQUEST: {
       return {
         ...state,

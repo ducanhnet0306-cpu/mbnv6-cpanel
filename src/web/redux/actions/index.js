@@ -44,4 +44,3 @@ export * from './message-type-action';
 export * from './message-action';
 export * from './wallet-paygate-action';
 export * from './paygate-transfer-action';
-export * from './wallet-paygate-action';
