@@ -43,6 +43,7 @@ import wordBlackListReducer from './word-black-list-reducer';
 import messageTypeReducer from './message-type-reducer';
 import messageReducer from './message-reducer';
 import paygateTransferReducer from './paygate-transfer-reducer';
+import walletPaygateReducer from './wallet-paygate-reducer';
 
 const rootReducer = combineReducers({
   city: cityReducer,
@@ -89,7 +90,8 @@ const rootReducer = combineReducers({
   wordBlackList: wordBlackListReducer,
   messageType: messageTypeReducer,
   message: messageReducer,
-  paygateTransfer: paygateTransferReducer
+  paygateTransfer: paygateTransferReducer,
+  walletPaygate: walletPaygateReducer
 });
 
 export default rootReducer;

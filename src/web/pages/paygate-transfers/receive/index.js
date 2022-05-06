@@ -74,17 +74,21 @@ const PaygateTransfers = () => {
 
   const [openReceive, setOpenReceive] = useState(false);
   const [openReject, setOpenReject] = useState(false);
-  const [fromPaygate, setFromPaygate] = useState('');
-  const [transferDate, setTransferDate] = useState('');
-  const [amount, setAmount] = useState('');
-  const [fromComment, setFromComment] = useState('');
   const [toComment, setToComment] = useState('');
   const [curPage, setCurPage] = useState(defaultPage);
-  const [id, setId] = useState(null);
   const [errorToComment, setErrorToComment] = useState(false);
   const [dateRangeType, setDateRangeType] = useState(
     DATE_RANGE_TYPES.CURRENT_MONTH
   );
+
+  const [paygateTransfersItem, setPaygateTransferItem] = useState({
+    fromPaygate: '',
+    transferDate: '',
+    amount: 0,
+    fromComment: '',
+    toComment: '',
+    id: ''
+  });
 
   const {
     control,
@@ -110,7 +114,7 @@ const PaygateTransfers = () => {
     updateReject: updateRejectMessage
   } = useSelector(state => state.paygateTransfer);
 
-  const { paygatesStaffs } = useSelector(state => state.paygate);
+  const { paygatesStaffs } = useSelector(state => state.walletPaygate);
 
   const handleChange = event => {
     setToComment(event.target.value);
@@ -118,15 +122,15 @@ const PaygateTransfers = () => {
 
   const handleClickOpenReceive =
     (id, from_paygate_name, transfer_date, amount) => event => {
-      const formattransferDate = format(
-        new Date(transfer_date),
-        'HH:mm dd/MM/yyyy'
-      );
-      setFromPaygate(from_paygate_name);
-      setTransferDate(formattransferDate);
-      setId(id);
-      setAmount(amount);
       setOpenReceive(true);
+
+      setPaygateTransferItem({
+        ...paygateTransfersItem,
+        fromPaygate: from_paygate_name,
+        transferDate: format(new Date(transfer_date), 'HH:mm dd/MM/yyyy'),
+        amount: amount,
+        id: id
+      });
     };
 
   const handleCloseReceive = () => {
@@ -136,17 +140,16 @@ const PaygateTransfers = () => {
   const handleClickOpenNotReceive =
     (id, from_paygate_name, transfer_date, amount, from_comment, to_comment) =>
     event => {
-      const formattransferDate = format(
-        new Date(transfer_date),
-        'HH:mm dd/MM/yyyy'
-      );
-      setFromPaygate(from_paygate_name);
-      setTransferDate(formattransferDate);
-      setId(id);
-      setAmount(amount);
-      setFromComment(from_comment);
-      setToComment(to_comment);
       setOpenReject(true);
+      setPaygateTransferItem({
+        ...paygateTransfersItem,
+        fromPaygate: from_paygate_name,
+        transferDate: format(new Date(transfer_date), 'HH:mm dd/MM/yyyy'),
+        amount: amount,
+        id: id,
+        from_comment: from_comment,
+        to_comment: to_comment
+      });
     };
 
   const handleCloseNotReceive = () => {
@@ -157,7 +160,7 @@ const PaygateTransfers = () => {
     setOpenReceive(false);
     dispatch(
       paygateTransferAction.updateReceive.request({
-        id: id
+        id: paygateTransfersItem.id
       })
     );
   };
@@ -172,7 +175,7 @@ const PaygateTransfers = () => {
     setOpenReject(false);
     dispatch(
       paygateTransferAction.updateReject.request({
-        id: id,
+        id: paygateTransfersItem.id,
         to_comment: toComment
       })
     );
@@ -211,7 +214,7 @@ const PaygateTransfers = () => {
   };
 
   const onDateChange = ({ error, beginDate, endDate, keyDate }) => {
-    if (true || !error) {
+    if (!error) {
       setValue('start_date', beginDate);
       setValue('end_date', endDate);
       setDateRangeType(keyDate);
@@ -470,15 +473,20 @@ const PaygateTransfers = () => {
               id="user_send"
               label="Người nộp"
               disabled
-              value={fromPaygate}
+              value={paygateTransfersItem.fromPaygate}
             />
             <TextField
               id="transfer_date"
               label="Ngày nộp"
               disabled
-              value={transferDate}
+              value={paygateTransfersItem.transferDate}
             />
-            <TextField id="amount" label="Số tiền" disabled value={amount} />
+            <TextField
+              id="amount"
+              label="Số tiền"
+              disabled
+              value={paygateTransfersItem.amount}
+            />
           </Stack>
         </DialogContent>
         <DialogActions>
@@ -495,15 +503,20 @@ const PaygateTransfers = () => {
               id="user_send"
               label="Người nộp"
               disabled
-              value={fromPaygate}
+              value={paygateTransfersItem.fromPaygate}
             />
             <TextField
               id="transfer_date"
               label="Ngày nộp"
               disabled
-              value={transferDate}
+              value={paygateTransfersItem.transferDate}
             />
-            <TextField id="amount" label="Số tiền" disabled value={amount} />
+            <TextField
+              id="amount"
+              label="Số tiền"
+              disabled
+              value={paygateTransfersItem.amount}
+            />
             <TextField
               error={errorToComment}
               id="note_id"
