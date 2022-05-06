@@ -13,7 +13,7 @@ import SeosEditorWrapper from 'components/common/seos-editor';
 import InfoChip from 'components/common/infochip';
 import { useRouter } from 'next/router';
 import { parse } from 'query-string';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
@@ -22,6 +22,7 @@ import { InfoSeo } from './info-seo';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import { resources } from 'resources';
+import { MSG_TYPES } from 'utils';
 
 const defaultValues = {
   page_id: 0,
@@ -59,8 +60,34 @@ const minWidth = 224;
 export function Seo({ mode }) {
   const router = useRouter();
 
+  // const [approve, setApprove] = useState(false);
+
+  const handleChange = (event, field) => {
+    const { id } = result;
+    const is_approved = event.target.checked;
+    dispatch(seoAction.putSeoApprove.request({ id, is_approved }));
+
+    field.onChange(event);
+  };
+
+  useEffect(() => {
+    if (seoApproveMessage.content) {
+      const { content, type } = seoApproveMessage;
+      toast(content, { type });
+      // Fetch lại data.
+      if (type === MSG_TYPES.SUCCESS) {
+        const data = getValues();
+      }
+    }
+  }, [seoApproveMessage]);
+
   const dispatch = useDispatch();
-  const { addSeo, putSeo, getSeo } = useSelector(x => x.seo);
+  const {
+    addSeo,
+    putSeo,
+    getSeo,
+    putSeoApprove: seoApproveMessage
+  } = useSelector(x => x.seo);
   const { result } = getSeo;
 
   const {
@@ -100,6 +127,9 @@ export function Seo({ mode }) {
     } else {
       dispatch(seoAction.getSeo.request({ id }));
     }
+
+    //setId(id);
+
     return () => {
       dispatch(seoAction.resetState);
     };
@@ -108,7 +138,6 @@ export function Seo({ mode }) {
   // Handle initial data successfully
   useEffect(() => {
     if (result) {
-      console.log('TEST', result.is_inherited);
       reset({ ...result });
     }
   }, [result]);
@@ -452,22 +481,26 @@ export function Seo({ mode }) {
             )}
           />
 
-          <Controller
-            name="is_approved"
-            control={control}
-            render={({ field: { onChange, onBlur, value, ref } }) => (
-              <FormControlLabel
-                control={
-                  <Checkbox
-                    onChange={onChange}
-                    checked={value}
-                    inputRef={ref}
+          {isEdit && (
+            <>
+              <Controller
+                name="is_approved"
+                control={control}
+                render={({ field }) => (
+                  <FormControlLabel
+                    control={
+                      <Checkbox
+                        onChange={e => handleChange(e, field)}
+                        checked={field.value}
+                        inputRef={field.ref}
+                      />
+                    }
+                    label="is_approved"
                   />
-                }
-                label="is_approved"
+                )}
               />
-            )}
-          />
+            </>
+          )}
 
           {result?.is_approved && (
             <>

@@ -21,6 +21,8 @@ const initialState = {
     refer_types: []
   },
 
+  putSeoApprove: { ...DEFAULT_MSG },
+
   getCategoryConfig: {
     ...apiState,
     result: null,
@@ -294,6 +296,22 @@ function seoReducer(state = initialState, action) {
         }
       };
     }
+
+    case seoAction.putSeoApprove.REQUEST:
+      return { ...state, putSeoApprove: { ...DEFAULT_MSG } };
+
+    case seoAction.putSeoApprove.SUCCESS:
+      return {
+        ...state,
+        putSeoApprove: { type: MSG_TYPES.SUCCESS, content: response.message }
+      };
+
+    case seoAction.putSeoApprove.FAILURE:
+      return {
+        ...state,
+        putSeoApprove: { type: MSG_TYPES.ERROR, content: action.error?.message }
+      };
+
     // GET CategoryConfig.
     default:
       return state;
