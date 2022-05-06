@@ -8,7 +8,15 @@ const initialState = {
     pageCount: 0,
     paygateTransferSends: []
   },
-  rejectSend: { ...DEFAULT_MSG }
+  rejectSend: { ...DEFAULT_MSG },
+  GetPaygateTransfers: {
+    loading: false,
+    message: { ...DEFAULT_MSG },
+    pageCount: 0,
+    paygateTransfers: []
+  },
+  updateReceive: { ...DEFAULT_MSG },
+  updateReject: { ...DEFAULT_MSG }
 };
 
 export default function paygateTransferReducer(state = initialState, action) {
@@ -79,6 +87,79 @@ export default function paygateTransferReducer(state = initialState, action) {
       return {
         ...state,
         rejectSend: { type: MSG_TYPES.ERROR, content: action.error?.message }
+      };
+
+    //get paygateTransfers
+    case paygateTransferAction.getPaygateTransfers.REQUEST:
+      return {
+        ...state,
+        GetPaygateTransfers: {
+          loading: true,
+          total: 0,
+          paygateTransfers: [],
+          message: { ...DEFAULT_MSG }
+        }
+      };
+
+    case paygateTransferAction.getPaygateTransfers.SUCCESS:
+      const receivesPageInfo = getPageInfo(p.offset, p.limit, resp.total);
+      const paygateTransfers = resp.items.map((paygateTransfer, index) => ({
+        ...paygateTransfer,
+        index: p.offset + index + 1
+      }));
+      return {
+        ...state,
+        GetPaygateTransfers: {
+          ...state.GetPaygateTransfers,
+          loading: false,
+          pageCount: receivesPageInfo.pageCount,
+          paygateTransfers
+        }
+      };
+
+    case paygateTransferAction.getPaygateTransfers.FAILURE:
+      return {
+        ...state,
+        GetPaygateTransfers: {
+          ...state.GetPaygateTransfers,
+          loading: false,
+          message: {
+            type: MSG_TYPES.ERROR,
+            content: action.error?.message
+          }
+        }
+      };
+
+    //update Receive
+    case paygateTransferAction.updateReceive.REQUEST:
+      return { ...state, updateReceive: { ...DEFAULT_MSG } };
+
+    case paygateTransferAction.updateReceive.SUCCESS:
+      return {
+        ...state,
+        updateReceive: { type: MSG_TYPES.SUCCESS, content: resp.message }
+      };
+
+    case paygateTransferAction.updateReceive.FAILURE:
+      return {
+        ...state,
+        updateReceive: { type: MSG_TYPES.ERROR, content: action.error?.message }
+      };
+
+    //update Reject
+    case paygateTransferAction.updateReject.REQUEST:
+      return { ...state, updateReject: { ...DEFAULT_MSG } };
+
+    case paygateTransferAction.updateReject.SUCCESS:
+      return {
+        ...state,
+        updateReject: { type: MSG_TYPES.SUCCESS, content: resp.message }
+      };
+
+    case paygateTransferAction.updateReject.FAILURE:
+      return {
+        ...state,
+        updateReject: { type: MSG_TYPES.ERROR, content: action.error?.message }
       };
 
     default:

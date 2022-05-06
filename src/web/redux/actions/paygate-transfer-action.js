@@ -12,10 +12,22 @@ export const paygateTransferAction = {
   },
   rejectSend: { ...createRequestTypes('PAYGATE_TRANSFER_REJECT_SEND') },
 
+  getPaygateTransfers: {
+    ...createRequestTypes('PAYGATETRANSFERS_GET_PAYGATETRANSFERS')
+  },
+  updateReceive: { ...createRequestTypes('PAYGATETRANSFERS_UPDATE_RECEIVE') },
+  updateReject: { ...createRequestTypes('PAYGATETRANSFERS_UPDATE_REJECT') },
+
   saga: {
     *watchAll() {
       const saga = paygateTransferAction.saga;
-      const items = [saga.watchGetPaygateTransferSends, saga.watchRejectSend];
+      const items = [
+        saga.watchGetPaygateTransferSends,
+        saga.watchRejectSend,
+        saga.watchGetPaygateTransfers,
+        saga.watchUpdateReceive,
+        saga.watchUpdateReject
+      ];
 
       yield utilAction.watchAll(items);
     },
@@ -29,6 +41,23 @@ export const paygateTransferAction = {
 
     *watchRejectSend() {
       yield takeEvery(paygateTransferAction.rejectSend.REQUEST, rejectSend);
+    },
+    *watchGetPaygateTransfers() {
+      yield takeEvery(
+        paygateTransferAction.getPaygateTransfers.REQUEST,
+        getPaygateTransfers
+      );
+    },
+
+    *watchUpdateReceive() {
+      yield takeEvery(
+        paygateTransferAction.updateReceive.REQUEST,
+        updateReceive
+      );
+    },
+
+    *watchUpdateReject() {
+      yield takeEvery(paygateTransferAction.updateReject.REQUEST, updateReject);
     }
   }
 };
@@ -41,4 +70,19 @@ const getPaygateTransferSends = utilAction.bind(
 const rejectSend = utilAction.bind(
   paygateTransferAction.rejectSend,
   paygateTransferServices.rejectSend
+);
+
+const getPaygateTransfers = utilAction.bind(
+  paygateTransferAction.getPaygateTransfers,
+  paygateTransferServices.getPaygateTransfers
+);
+
+const updateReceive = utilAction.bind(
+  paygateTransferAction.updateReceive,
+  paygateTransferServices.updateReceive
+);
+
+const updateReject = utilAction.bind(
+  paygateTransferAction.updateReject,
+  paygateTransferServices.updateReject
 );

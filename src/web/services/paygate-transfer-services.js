@@ -8,5 +8,10 @@ const usePrivateApi = () => useApi(WALLET_API_URL, true);
 export const paygateTransferServices = {
   getPaygateTransferSends: p =>
     usePrivateApi().get(`paygate-transfers/send?${stringify(p)}`),
-  rejectSend: p => usePrivateApi().put(`paygate-transfers/${p.id}/reject`, p)
+  rejectSend: p => usePrivateApi().put(`paygate-transfers/${p.id}/reject`, p),
+  getPaygateTransfers: p =>
+    usePrivateApi().get(`paygate-transfers/receive?${stringify(p)}`),
+  updateReceive: p =>
+    usePrivateApi().put(`paygate-transfers/${p.id}/receive`, p),
+  updateReject: p => usePrivateApi().put(`paygate-transfers/${p.id}/reject`, p)
 };

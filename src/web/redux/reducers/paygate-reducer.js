@@ -37,6 +37,7 @@ export default function paygateReducer(state = initialState, action) {
         }
       };
     }
+
     default:
       return state;
   }

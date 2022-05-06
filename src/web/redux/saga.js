@@ -44,8 +44,10 @@ import {
   wordBlackListAction,
   messageTypeAction,
   messageAction,
-  paygateTransferAction
+  paygateTransferAction,
+  walletPaygateAction
 } from './actions';
+import { ca } from 'date-fns/locale';
 
 es6promise.polyfill();
 
@@ -93,7 +95,8 @@ function* rootSaga() {
     call(wordBlackListAction.saga.watchAll),
     call(messageTypeAction.saga.watchAll),
     call(messageAction.saga.watchAll),
-    call(paygateTransferAction.saga.watchAll)
+    call(paygateTransferAction.saga.watchAll),
+    call(walletPaygateAction.saga.watchAll)
   ]);
 }
 
