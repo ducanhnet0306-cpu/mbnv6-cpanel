@@ -15,6 +15,7 @@ import { useRouter } from 'next/router';
 import { toast } from 'react-toastify';
 import { DataTable } from 'components/common';
 import { MSG_TYPES } from 'utils';
+import { RenderIsActive } from 'components/common';
 
 function BuildReverseList(array, attribute, current) {
   if (current[attribute] == 0) {
@@ -178,7 +179,8 @@ const columns = [
   {
     Header: 'Hiệu lực',
     accessor: 'enabled',
-    width: 50
+    width: 50,
+    Cell: RenderIsActive
   },
   {
     Header: 'Flow',

@@ -17,6 +17,7 @@ import { paygateAction, sourceAction, userAction } from 'redux/actions';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { toast } from 'react-toastify';
 import { useRouter } from 'next/router';
+import { onlyNumeric } from 'utils';
 
 const schema = yup
   .object()
@@ -35,10 +36,16 @@ const schema = yup
       .min(0, resources.paygate.userIdIsRequired),
     code: yup.string().required(resources.paygate.codeIsRequired),
     name: yup.string().required(resources.paygate.nameIsRequired),
-    account_no: yup.string().required(resources.paygate.accountNoIsRequired),
-    debt_limit: yup.number().min(0, resources.paygate.debtLimitIsInvalid),
+    account_no: yup.string(),
+    debt_limit: yup
+      .string()
+      .matches(onlyNumeric, resources.paygate.debtLimitIsInvalid)
+      .min(0, resources.paygate.debtLimitIsInvalid),
     enabled: yup.string().required(resources.paygate.statusIsRequired),
-    sort: yup.number().min(0, resources.paygate.sortIsInvalid)
+    sort: yup
+      .string()
+      .matches(onlyNumeric, resources.paygate.sortIsInvalid)
+      .min(0, resources.paygate.sortIsInvalid)
   })
   .required();
 
@@ -281,10 +288,10 @@ const ModifyPaygates = ({ type }) => {
                 render={({ field }) => (
                   <TextField
                     {...field}
-                    type="number"
                     id={field.name}
+                    type="number"
                     label="Hạn mức"
-                    value={field.value || ''}
+                    value={field.value || 0}
                     error={!!errors.debt_limit}
                     helperText={
                       errors.debt_limit ? errors.debt_limit?.message : ''
@@ -300,10 +307,10 @@ const ModifyPaygates = ({ type }) => {
                 render={({ field }) => (
                   <TextField
                     {...field}
-                    type="number"
                     id={field.name}
+                    type="number"
                     label="Vị trí"
-                    value={field.value || ''}
+                    value={field.value || 0}
                     error={!!errors.sort}
                     helperText={errors.sort ? errors.sort?.message : ''}
                     inputRef={field.ref}
