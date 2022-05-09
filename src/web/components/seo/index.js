@@ -60,8 +60,6 @@ const minWidth = 224;
 export function Seo({ mode }) {
   const router = useRouter();
 
-  // const [approve, setApprove] = useState(false);
-
   const handleChange = (event, field) => {
     const { id } = result;
     const is_approved = event.target.checked;
@@ -69,17 +67,6 @@ export function Seo({ mode }) {
 
     field.onChange(event);
   };
-
-  useEffect(() => {
-    if (seoApproveMessage.content) {
-      const { content, type } = seoApproveMessage;
-      toast(content, { type });
-      // Fetch lại data.
-      if (type === MSG_TYPES.SUCCESS) {
-        const data = getValues();
-      }
-    }
-  }, [seoApproveMessage]);
 
   const dispatch = useDispatch();
   const {
@@ -134,6 +121,18 @@ export function Seo({ mode }) {
       dispatch(seoAction.resetState);
     };
   }, []);
+
+  useEffect(() => {
+    if (seoApproveMessage.content) {
+      const { content, type } = seoApproveMessage;
+      toast(content, { type });
+      // Fetch lại data.
+      if (type === MSG_TYPES.SUCCESS) {
+        const { id } = result;
+        dispatch(seoAction.getSeo.request({ id }));
+      }
+    }
+  }, [seoApproveMessage]);
 
   // Handle initial data successfully
   useEffect(() => {
