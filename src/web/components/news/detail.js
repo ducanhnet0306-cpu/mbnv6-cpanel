@@ -20,7 +20,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { newsAction } from 'redux/actions';
 import { websites } from 'utils';
-import { hardcodeReferType } from 'services';
+import { hardcodeReferType, ReferTypeConst } from 'services';
 
 const defaultValues = {
   category_id: 0,
@@ -40,7 +40,7 @@ const defaultValues = {
   sort: 0
 };
 
-const refer_type_id = 11;
+const refer_type_id = ReferTypeConst.NEWS;
 
 const defaultDateFormat = 'dd/MM/yyyy';
 const minWidth = 224;
@@ -100,9 +100,7 @@ export function NewsInformation({ mode }) {
 
     const { id } = parse(location.hash, { parseNumbers: true });
     if (!isEdit) {
-      reset({
-        ...defaultValues
-      });
+      dispatch(newsAction.addNews.request(defaultValues));
     } else {
       dispatch(newsAction.getNews.request({ id }));
     }
@@ -177,10 +175,9 @@ export function NewsInformation({ mode }) {
   // Handle success of addNews action
   useEffect(() => {
     if (addNews.result) {
-      const { message } = addNews.result;
-      toast.success(message);
+      const { id } = addNews.result;
       setTimeout(() => {
-        router.back();
+        router.replace('./edit#id=' + id);
       }, 10);
     }
   }, [addNews.result]);
@@ -224,6 +221,8 @@ export function NewsInformation({ mode }) {
     if (!result) {
       return '';
     }
+  } else {
+    return '';
   }
 
   return (
@@ -237,7 +236,7 @@ export function NewsInformation({ mode }) {
         >
           Quay lại
         </Button>
-        <h1>{isEdit ? 'Cập nhật' : 'Thêm mới'} tin tức</h1>
+        <h1>Cập nhật/ thêm mới tin tức</h1>
       </Stack>
       <br />
 
@@ -489,26 +488,21 @@ export function NewsInformation({ mode }) {
         </Stack>
       </form>
 
-      {isEdit && (
-        <>
-          {/* Info */}
-          <Stack sx={{ mb: 2 }} gap={2} direction="row" flexWrap="wrap">
-            <InfoChip
-              label="tạo"
-              created_by={result.created_by}
-              createddate={result.created}
-            />
+      {/* Info */}
+      <Stack sx={{ mb: 2 }} gap={2} direction="row" flexWrap="wrap">
+        <InfoChip
+          label="tạo"
+          created_by={result.created_by}
+          createddate={result.created}
+        />
 
-            <InfoChip
-              label="cập nhật"
-              created_by={result.updated_by}
-              createddate={result.updated}
-            />
-          </Stack>
-        </>
-      )}
+        <InfoChip
+          label="cập nhật"
+          created_by={result.updated_by}
+          createddate={result.updated}
+        />
+      </Stack>
 
-      {/* Action */}
       <Stack>
         <Button
           sx={{ maxWidth: 415 }}
@@ -518,7 +512,7 @@ export function NewsInformation({ mode }) {
           form="form"
           type="submit"
         >
-          {isEdit ? 'Áp dụng' : 'Thêm mới'}
+          Áp dụng
         </Button>
       </Stack>
     </Stack>
