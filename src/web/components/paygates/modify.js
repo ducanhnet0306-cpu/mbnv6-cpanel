@@ -288,7 +288,7 @@ const ModifyPaygates = ({ type }) => {
                     id={field.name}
                     type="number"
                     label="Hạn mức"
-                    value={field.value || 0}
+                    defaultValue={field.value || 0}
                     error={!!errors.debt_limit}
                     helperText={
                       errors.debt_limit ? errors.debt_limit?.message : ''
@@ -307,7 +307,7 @@ const ModifyPaygates = ({ type }) => {
                     id={field.name}
                     type="number"
                     label="Vị trí"
-                    value={field.value || 0}
+                    defaultValue={field.value || 0}
                     error={!!errors.sort}
                     helperText={errors.sort ? errors.sort?.message : ''}
                     inputRef={field.ref}
@@ -324,7 +324,7 @@ const ModifyPaygates = ({ type }) => {
                     select
                     id={field.name}
                     label="Trạng thái"
-                    value={type === 'add' ? '' : field?.value}
+                    defaultValue={type === 'add' ? '' : field?.value}
                     error={!!errors.enabled}
                     helperText={errors.enabled ? errors.enabled?.message : ''}
                     inputRef={field.ref}
