@@ -232,3 +232,5 @@ export const MediaTypeConsts = {
   MediaTypeImage: 1,
   MediaTypeYoutube: 2
 }
+
+export const ICON_COLOR = 'info';

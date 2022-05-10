@@ -1,4 +1,5 @@
-import { LAYOUT_WIDTH, REFER_TYPES } from './const';
+import { ICON_COLOR, LAYOUT_WIDTH, REFER_TYPES } from './const';
+import * as MuiIcon from '@mui/icons-material';
 
 export const utils = {
   getRandomString: () => {
@@ -85,4 +86,13 @@ export const genIncreamentDropdownData = lastValue => {
 export const genHourOptions = (is24h = true) => {
   const lastValue = is24h ? 24 : 12;
   return genIncreamentDropdownData(lastValue);
+};
+
+export const getMuiIcon = iconName => {
+  const Icon = MuiIcon[iconName];
+
+  if (!Icon) {
+    return null;
+  }
+  return <Icon color={ICON_COLOR} />;
 };

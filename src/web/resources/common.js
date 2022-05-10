@@ -22,6 +22,7 @@ export const resources = {
 
   auth: {
     login: 'Đăng nhập',
+    logout: 'Đăng xuất',
     authorize: 'Bạn cần đăng nhập!',
     forbidden: 'Bạn không thể thực hiện thao tác này!'
   },
@@ -361,5 +362,14 @@ export const resources = {
     statusIsRequired: 'Thiếu thông tin trạng thái',
     debtLimitIsInvalid: 'Hạn mức phải lớn hơn hoặc bằng 0',
     sortIsInvalid: 'Vị trí phải lớn hơn hoặc bằng 0'
+  },
+
+  menu: {
+    pageTitle: 'Mục lục',
+    listPageTitle: 'Danh sách mục lục',
+    addPageTitle: 'Thêm mới mục lục',
+    updatePageTitle: 'Chỉnh sửa mục lục',
+    nameIsRequired: 'Thiếu thông tin Tên',
+    urlIsRequired: 'Thiếu thông tin Url'
   }
 };

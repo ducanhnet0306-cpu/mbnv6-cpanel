@@ -1,8 +1,6 @@
 import CheckIcon from '@mui/icons-material/Check';
 import CloseIcon from '@mui/icons-material/Close';
-import * as MuiIcon from '@mui/icons-material';
-
-import { formatDateTime, formatNumber } from 'utils';
+import { formatDateTime, formatNumber, getMuiIcon } from 'utils';
 
 export const RenderCurrency = ({ cell }) => (
   <>{formatNumber(cell.value, 0, true)}</>
@@ -21,7 +19,4 @@ export const RenderIsActive = ({ cell }) => {
   );
 };
 
-export const RenderMuiIcon = ({ cell }) => {
-  const Icon = MuiIcon[cell.value];
-  return <Icon />;
-};
+export const RenderMuiIcon = ({ cell }) => getMuiIcon(cell.value);
