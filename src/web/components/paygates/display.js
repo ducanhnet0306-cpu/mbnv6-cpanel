@@ -144,16 +144,9 @@ const DisplayPaygates = () => {
   const dispatch = useDispatch();
 
   const {
-    getWalletPaygates: {
-      source_id,
-      status,
-      offset,
-      results,
-      loading,
-      message,
-      onDelete
-    },
+    getWalletPaygates: { source_id, status, offset, results, loading, message },
     setDisplayWalletPaygate,
+    onDelete,
     onToggle
   } = useSelector(state => state.paygate);
 
@@ -166,6 +159,7 @@ const DisplayPaygates = () => {
     source_id: source_id,
     status: status,
     offset: offset,
+    onDelete: onDelete,
     onToggle: onToggle
   });
 
@@ -186,13 +180,14 @@ const DisplayPaygates = () => {
   }, [message.type]);
 
   useEffect(() => {
-    if (onDelete)
+    if (onDelete !== input.onDelete) {
       getWalletPaygates({
         keyword: input.keyword,
         source_id: input.source_id,
         status: input.status,
         offset: input.offset
       });
+    }
   }, [onDelete]);
 
   useEffect(() => {
@@ -216,6 +211,7 @@ const DisplayPaygates = () => {
       source_id: source_id,
       status: status,
       offset: offset,
+      onDelete: onDelete,
       onToggle: onToggle
     });
 
@@ -337,7 +333,7 @@ const DisplayPaygates = () => {
 
       <br />
 
-      {results.total > 0 && (
+      {results?.total > 0 && (
         <DataTable
           stickyHeader
           mode="normal"

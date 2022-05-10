@@ -28,8 +28,7 @@ const initialState = {
       total: 0,
       page: 0,
       pageCount: 0
-    },
-    onDelete: false
+    }
   },
 
   getWalletStaff: {
@@ -39,7 +38,10 @@ const initialState = {
 
   setDisplayWalletPaygate: {
     ...apiState
-  }
+  },
+
+  onDelete: false,
+  onToggle: false
 };
 
 export default function paygateReducer(state = initialState, action) {
@@ -141,8 +143,7 @@ export default function paygateReducer(state = initialState, action) {
             items: items,
             total: total,
             ...pageInfo
-          },
-          onDelete: false
+          }
         }
       };
     }
@@ -332,9 +333,9 @@ export default function paygateReducer(state = initialState, action) {
           message: {
             type: MSG_TYPES.SUCCESS,
             content: response.message
-          },
-          onDelete: true
-        }
+          }
+        },
+        onDelete: !state.onDelete
       };
     }
 
@@ -342,12 +343,14 @@ export default function paygateReducer(state = initialState, action) {
       return {
         ...state,
         getWalletPaygates: {
+          ...state.getWalletPaygates,
           ...apiState,
           message: {
             type: MSG_TYPES.ERROR,
             content: error.message
           }
-        }
+        },
+        onDelete: !state.onDelete
       };
     }
 

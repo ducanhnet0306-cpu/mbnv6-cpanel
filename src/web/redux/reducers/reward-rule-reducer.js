@@ -10,6 +10,7 @@ const initialState = {
     message: { ...DEFAULT_MSG }
   },
   getRewardRule: { rewardRule: undefined, message: { ...DEFAULT_MSG } },
+
   getRewardRules: {
     ...apiState,
     name: '',
@@ -23,6 +24,11 @@ const initialState = {
     },
     onDelete: false
   },
+
+  setDisplayRewardRule: {
+    ...apiState
+  },
+
   /** Item chung cho Add/Modify. */
   modifyRewardRule: { loading: false, message: { ...DEFAULT_MSG } },
   onToggle: false
@@ -154,6 +160,13 @@ export default function rewardRuleReducer(state = initialState, action) {
     case rewardRuleAction.setDisplayRewardRule.SUCCESS: {
       return {
         ...state,
+        setDisplayRewardRule: {
+          ...apiState,
+          message: {
+            type: MSG_TYPES.SUCCESS,
+            content: response.message
+          }
+        },
         onToggle: p.is_enabled !== undefined ? !state.onToggle : state.onToggle
       };
     }

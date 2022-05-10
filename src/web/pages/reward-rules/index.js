@@ -7,7 +7,7 @@ import { rewardRuleAction } from 'redux/actions';
 import { useRouter } from 'next/router';
 import { toast } from 'react-toastify';
 import { Confirmation, DataTable } from 'components/common';
-import { display, formatDateTime, websites } from 'utils';
+import { display, formatCurrency, formatDateTime, websites } from 'utils';
 
 const defaultLimit = 20;
 
@@ -109,7 +109,8 @@ const columns = [
     headerAlign: 'center',
     align: 'center',
     accessor: 'rule_amounts',
-    width: 50
+    width: 50,
+    Cell: cell => formatCurrency(cell.value)
   },
   {
     Header: 'Mã loại hóa đơn',
@@ -157,6 +158,7 @@ const RewardRules = () => {
       message,
       onDelete
     },
+    setDisplayRewardRule,
     onToggle
   } = useSelector(state => state.rewardRule);
 
@@ -201,6 +203,8 @@ const RewardRules = () => {
         status: input.status,
         offset: input.offset
       });
+
+      toast(setDisplayRewardRule.message.content);
     }
   }, [onToggle]);
 

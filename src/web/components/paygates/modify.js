@@ -26,10 +26,7 @@ const schema = yup
       .string()
       .required(resources.paygate.sourceIdIsRequired)
       .min(0, resources.paygate.sourceIdIsRequired),
-    parent_id: yup
-      .string()
-      .required(resources.paygate.parentIdIsRequired)
-      .min(0, resources.paygate.parentIdIsRequired),
+    parent_id: yup.string().min(0, resources.paygate.parentIdIsRequired),
     user_id: yup
       .string()
       .required(resources.paygate.userIdIsRequired)
@@ -327,7 +324,7 @@ const ModifyPaygates = ({ type }) => {
                     select
                     id={field.name}
                     label="Trạng thái"
-                    value={field?.value || ''}
+                    value={type === 'add' ? '' : field?.value}
                     error={!!errors.enabled}
                     helperText={errors.enabled ? errors.enabled?.message : ''}
                     inputRef={field.ref}
