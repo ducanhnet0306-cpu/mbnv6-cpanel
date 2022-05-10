@@ -37,7 +37,9 @@ const initialState = {
     results: []
   },
 
-  setDisplayWalletPaygate: {}
+  setDisplayWalletPaygate: {
+    ...apiState
+  }
 };
 
 export default function paygateReducer(state = initialState, action) {
@@ -72,7 +74,6 @@ export default function paygateReducer(state = initialState, action) {
         }
       };
     }
-
 
     // GET (wallet paygate).
     case paygateAction.getWalletPaygate.REQUEST: {
@@ -288,6 +289,13 @@ export default function paygateReducer(state = initialState, action) {
     case paygateAction.setDisplayWalletPaygate.SUCCESS: {
       return {
         ...state,
+        setDisplayWalletPaygate: {
+          ...apiState,
+          message: {
+            type: MSG_TYPES.SUCCESS,
+            content: response.message
+          }
+        },
         onToggle: p.is_enabled !== undefined ? !state.onToggle : state.onToggle
       };
     }

@@ -7,7 +7,8 @@ import { paygateAction, sourceAction } from 'redux/actions';
 import { useRouter } from 'next/router';
 import { toast } from 'react-toastify';
 import { Confirmation, DataTable } from 'components/common';
-import { display } from 'utils';
+import { display, formatCurrency, formatDateTime } from 'utils';
+import { RenderIsActive } from 'components/common';
 
 const defaultLimit = 20;
 
@@ -108,7 +109,8 @@ const columns = [
   {
     Header: 'Hạn mức',
     accessor: 'debt_limit',
-    width: 50
+    width: 50,
+    Cell: cell => formatCurrency(cell.value)
   },
   {
     Header: 'Kênh thanh toán',
@@ -118,12 +120,14 @@ const columns = [
   {
     Header: 'Trạng thái',
     accessor: 'enabled',
-    width: 50
+    width: 50,
+    Cell: RenderIsActive
   },
   {
     Header: 'Ngày cập nhật',
     accessor: 'updated',
-    width: 50
+    width: 50,
+    Cell: cell => formatDateTime(cell.value)
   },
   {
     Header: 'Thao tác',
@@ -149,6 +153,7 @@ const DisplayPaygates = () => {
       message,
       onDelete
     },
+    setDisplayWalletPaygate,
     onToggle
   } = useSelector(state => state.paygate);
 
@@ -191,13 +196,16 @@ const DisplayPaygates = () => {
   }, [onDelete]);
 
   useEffect(() => {
-    if (onToggle !== input.onToggle)
+    if (onToggle !== input.onToggle) {
       getWalletPaygates({
         keyword: input.keyword,
         source_id: input.source_id,
         status: input.status,
         offset: input.offset
       });
+
+      toast(setDisplayWalletPaygate.message.content);
+    }
   }, [onToggle]);
 
   // Functions.
@@ -284,7 +292,7 @@ const DisplayPaygates = () => {
           select
           sx={{ width: '25ch' }}
           variant="outlined"
-          label="Site"
+          label="Kênh thanh toán"
           color="primary"
           value={input.source_id}
           onChange={handleChange('source_id')}

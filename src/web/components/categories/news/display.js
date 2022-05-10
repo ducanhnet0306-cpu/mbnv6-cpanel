@@ -14,7 +14,8 @@ import { categoryAction } from 'redux/actions';
 import { useRouter } from 'next/router';
 import { toast } from 'react-toastify';
 import { Confirmation, DataTable } from 'components/common';
-import { display, websites } from 'utils';
+import { display, formatDateTime, websites } from 'utils';
+import { RenderIsActive } from 'components/common';
 
 function BuildReverseList(array, attribute, current) {
   if (current[attribute] == 0) {
@@ -168,7 +169,8 @@ const columns = [
   {
     Header: 'Hiển thị',
     accessor: 'publish',
-    width: 50
+    width: 50,
+    Cell: RenderIsActive
   },
   {
     Header: 'Sắp xếp',
@@ -178,7 +180,8 @@ const columns = [
   {
     Header: 'Ngày cập nhật',
     accessor: 'updated',
-    width: 50
+    width: 50,
+    Cell: cell => formatDateTime(cell.value)
   },
   {
     Header: 'Thao tác',
