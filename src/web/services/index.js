@@ -44,3 +44,4 @@ export * from './message-type-services';
 export * from './source-services';
 export * from './wallet-paygate-services';
 export * from './paygate-transfer-services';
+export * from './seo-type-services';

@@ -17,6 +17,7 @@ export const seoServices = {
   addSeo: p => usePrivateApi().post(`seo`, { entity: p }),
   getSeo: p => usePrivateApi().get(`seo/${p.id}/edit`),
   putSeo: p => usePrivateApi().put(`seo/${p.id}`, p),
+  putSeoApprove: p => usePrivateApi().put(`seo/${p.id}/approve`, p),
 
   uploadImage: p => {
     const formData = new FormData();

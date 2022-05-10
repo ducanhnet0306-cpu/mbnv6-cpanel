@@ -13,12 +13,16 @@ import SeosEditorWrapper from 'components/common/seos-editor';
 import InfoChip from 'components/common/infochip';
 import { useRouter } from 'next/router';
 import { parse } from 'query-string';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { seoAction } from 'redux/actions';
 import { InfoSeo } from './info-seo';
+import { yupResolver } from '@hookform/resolvers/yup';
+import * as yup from 'yup';
+import { resources } from 'resources';
+import { MSG_TYPES } from 'utils';
 
 const defaultValues = {
   page_id: 0,
@@ -37,17 +41,40 @@ const defaultValues = {
   footer: '',
   data: '',
   publish: false,
-  is_approved: false
+  is_approved: false,
+  weight: 0,
+  popular: false,
+  sort: 0,
+  is_auto: false,
+  is_inherited: false
 };
-
+const schema = yup
+  .object({
+    sort: yup.number().typeError(resources.common.sortIsInvalid),
+    weight: yup.number().typeError(resources.common.weightIsInvalid)
+  })
+  .required();
 const defaultDateFormat = 'dd/MM/yyyy';
 const minWidth = 224;
 
 export function Seo({ mode }) {
   const router = useRouter();
 
+  const handleChange = (event, field) => {
+    const { id } = result;
+    const is_approved = event.target.checked;
+    dispatch(seoAction.putSeoApprove.request({ id, is_approved }));
+
+    field.onChange(event);
+  };
+
   const dispatch = useDispatch();
-  const { addSeo, putSeo, getSeo } = useSelector(x => x.seo);
+  const {
+    addSeo,
+    putSeo,
+    getSeo,
+    putSeoApprove: seoApproveMessage
+  } = useSelector(x => x.seo);
   const { result } = getSeo;
 
   const {
@@ -58,7 +85,8 @@ export function Seo({ mode }) {
     formState: { errors, isSubmitting, isDirty }
   } = useForm({
     mode: 'onBlur',
-    defaultValues: defaultValues
+    defaultValues: defaultValues,
+    resolver: yupResolver(schema)
   });
 
   const isEdit = mode === 'edit';
@@ -86,10 +114,25 @@ export function Seo({ mode }) {
     } else {
       dispatch(seoAction.getSeo.request({ id }));
     }
+
+    //setId(id);
+
     return () => {
       dispatch(seoAction.resetState);
     };
   }, []);
+
+  useEffect(() => {
+    if (seoApproveMessage.content) {
+      const { content, type } = seoApproveMessage;
+      toast(content, { type });
+      // Fetch lại data.
+      if (type === MSG_TYPES.SUCCESS) {
+        const { id } = result;
+        dispatch(seoAction.getSeo.request({ id }));
+      }
+    }
+  }, [seoApproveMessage]);
 
   // Handle initial data successfully
   useEffect(() => {
@@ -158,7 +201,8 @@ export function Seo({ mode }) {
 
     const buildParams = {
       ...data,
-      footer: tinymce.activeEditor.getContent()
+      footer:
+        tinymce.activeEditor != null ? tinymce.activeEditor.getContent() : ''
     };
 
     if (isEdit) {
@@ -215,38 +259,60 @@ export function Seo({ mode }) {
         {/* <Loading loading={putPostingFlowField.loading} /> */}
         <Stack sx={{ mb: 2 }}>
           <Controller
-            name="title"
+            name="is_inherited"
             control={control}
             render={({ field: { onChange, onBlur, value, ref } }) => (
-              <TextField
-                label="title"
-                onChange={onChange}
-                onBlur={onBlur}
-                value={value}
-                inputRef={ref}
-                multiline
-                minRows={3}
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    onChange={onChange}
+                    checked={value}
+                    inputRef={ref}
+                  />
+                }
+                label="Kế thừa"
               />
             )}
           />
         </Stack>
-        <Stack sx={{ mb: 2 }}>
-          <Controller
-            name="head_title"
-            control={control}
-            render={({ field: { onChange, onBlur, value, ref } }) => (
-              <TextField
-                label="head_title"
-                onChange={onChange}
-                onBlur={onBlur}
-                value={value}
-                inputRef={ref}
-                multiline
-                minRows={3}
+        {!getValues('is_inherited') && (
+          <>
+            <Stack sx={{ mb: 2 }}>
+              <Controller
+                name="title"
+                control={control}
+                render={({ field: { onChange, onBlur, value, ref } }) => (
+                  <TextField
+                    label="title"
+                    onChange={onChange}
+                    onBlur={onBlur}
+                    value={value}
+                    inputRef={ref}
+                    multiline
+                    minRows={3}
+                  />
+                )}
               />
-            )}
-          />
-        </Stack>
+            </Stack>
+            <Stack sx={{ mb: 2 }}>
+              <Controller
+                name="head_title"
+                control={control}
+                render={({ field: { onChange, onBlur, value, ref } }) => (
+                  <TextField
+                    label="head_title"
+                    onChange={onChange}
+                    onBlur={onBlur}
+                    value={value}
+                    inputRef={ref}
+                    multiline
+                    minRows={3}
+                  />
+                )}
+              />
+            </Stack>
+          </>
+        )}
         <Stack sx={{ mb: 2 }}>
           <Controller
             name="name"
@@ -298,46 +364,105 @@ export function Seo({ mode }) {
             )}
           />
         </Stack>
-        <Stack sx={{ mb: 2 }}>
-          <Controller
-            name="keyword"
-            control={control}
-            render={({ field: { onChange, onBlur, value, ref } }) => (
-              <TextField
-                label="keyword"
-                onChange={onChange}
-                onBlur={onBlur}
-                value={value}
-                inputRef={ref}
-                multiline
-                minRows={3}
-              />
-            )}
-          />
-        </Stack>
-        <Stack sx={{ mb: 2 }}>
-          <Controller
-            name="description"
-            control={control}
-            render={({ field: { onChange, onBlur, value, ref } }) => (
-              <TextField
-                label="description"
-                onChange={onChange}
-                onBlur={onBlur}
-                value={value}
-                inputRef={ref}
-                multiline
-                minRows={3}
-              />
-            )}
-          />
-        </Stack>
 
-        <Stack sx={{ mb: 2, gap: 2 }}>
-          <SeosEditorWrapper footer={result?.footer || ''} />
+        {!getValues('is_inherited') && (
+          <>
+            <Stack sx={{ mb: 2 }}>
+              <Controller
+                name="keyword"
+                control={control}
+                render={({ field: { onChange, onBlur, value, ref } }) => (
+                  <TextField
+                    label="keyword"
+                    onChange={onChange}
+                    onBlur={onBlur}
+                    value={value}
+                    inputRef={ref}
+                    multiline
+                    minRows={3}
+                  />
+                )}
+              />
+            </Stack>
+            <Stack sx={{ mb: 2 }}>
+              <Controller
+                name="description"
+                control={control}
+                render={({ field: { onChange, onBlur, value, ref } }) => (
+                  <TextField
+                    label="description"
+                    onChange={onChange}
+                    onBlur={onBlur}
+                    value={value}
+                    inputRef={ref}
+                    multiline
+                    minRows={3}
+                  />
+                )}
+              />
+            </Stack>
+          </>
+        )}
+
+        <Stack spacing={2} sx={{ mb: 2 }} direction="row">
+          <Controller
+            name="sort"
+            control={control}
+            render={({ field: { value, name, ref, onBlur, onChange } }) => (
+              <TextField
+                inputProps={{
+                  min: 0
+                }}
+                type="number"
+                id={name}
+                label="Sort"
+                value={value}
+                onBlur={onBlur}
+                onChange={onChange}
+                error={!!errors.sort}
+                helperText={errors.sort ? errors.sort?.message : ''}
+                inputRef={ref}
+              />
+            )}
+          />
+          <Controller
+            name="weight"
+            control={control}
+            render={({ field: { value, name, ref, onBlur, onChange } }) => (
+              <TextField
+                inputProps={{
+                  min: 0
+                }}
+                type="number"
+                id={name}
+                label="Weight"
+                value={value}
+                onBlur={onBlur}
+                onChange={onChange}
+                error={!!errors.weight}
+                helperText={errors.weight ? errors.weight?.message : ''}
+                inputRef={ref}
+              />
+            )}
+          />
         </Stack>
+        {!getValues('is_inherited') && (
+          <Stack sx={{ mb: 2, gap: 2 }}>
+            <SeosEditorWrapper footer={result?.footer || ''} />
+          </Stack>
+        )}
 
         <Stack sx={{ mb: 2 }} gap={2} direction="row" flexWrap="wrap">
+          <Controller
+            name="popular"
+            control={control}
+            render={({ field: { onChange, onBlur, value } }) => (
+              <FormControlLabel
+                control={<Checkbox onChange={onChange} checked={value} />}
+                label="popular"
+              />
+            )}
+          />
           <Controller
             name="publish"
             control={control}
@@ -355,22 +480,26 @@ export function Seo({ mode }) {
             )}
           />
 
-          <Controller
-            name="is_approved"
-            control={control}
-            render={({ field: { onChange, onBlur, value, ref } }) => (
-              <FormControlLabel
-                control={
-                  <Checkbox
-                    onChange={onChange}
-                    checked={value}
-                    inputRef={ref}
+          {isEdit && (
+            <>
+              <Controller
+                name="is_approved"
+                control={control}
+                render={({ field }) => (
+                  <FormControlLabel
+                    control={
+                      <Checkbox
+                        onChange={e => handleChange(e, field)}
+                        checked={field.value}
+                        inputRef={field.ref}
+                      />
+                    }
+                    label="is_approved"
                   />
-                }
-                label="is_approved"
+                )}
               />
-            )}
-          />
+            </>
+          )}
 
           {result?.is_approved && (
             <>

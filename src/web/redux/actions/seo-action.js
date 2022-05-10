@@ -18,6 +18,7 @@ export const seoAction = {
   addSeo: { ...createRequestTypes('SEOS_ADD') },
   getSeo: { ...createRequestTypes('SEOS_GET') },
   putSeo: { ...createRequestTypes('SEOS_PUT') },
+  putSeoApprove: { ...createRequestTypes('SEOS_PUT_APPROVE') },
 
   uploadImage: { ...createRequestTypes('SEOS_UPLOAD_IMAGE_SEO') },
 
@@ -40,7 +41,8 @@ export const seoAction = {
         saga.watchPutSeo,
         saga.watchUploadImageSeo,
         saga.watchGetPageInitial,
-        saga.watchGetCategoryConfig
+        saga.watchGetCategoryConfig,
+        saga.watchPutSeoApprove
       ];
       yield utilAction.watchAll(items);
     },
@@ -68,6 +70,9 @@ export const seoAction = {
     },
     *watchGetCategoryConfig() {
       yield takeEvery(seoAction.getCategoryConfig.REQUEST, getCategoryConfig);
+    },
+    *watchPutSeoApprove() {
+      yield takeEvery(seoAction.putSeoApprove.REQUEST, putSeoApprove);
     }
   }
 };
@@ -88,4 +93,9 @@ const getPageInitial = utilAction.bind(
 const getCategoryConfig = utilAction.bind(
   seoAction.getCategoryConfig,
   categoryServices.getCategoryConfig
+);
+
+const putSeoApprove = utilAction.bind(
+  seoAction.putSeoApprove,
+  seoServices.putSeoApprove
 );
