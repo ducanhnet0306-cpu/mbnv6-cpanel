@@ -187,11 +187,10 @@ const Menus = () => {
 
   const onAdd = () => {
     const parent_id = currentParents[currentParents.length - 1]?.id || 0;
-    router.push(
-      { pathname: router.pathname + '/add', hash: stringify({ parent_id }) },
-      undefined,
-      { shallow: true }
-    );
+    router.push({
+      pathname: router.pathname + '/add',
+      hash: stringify({ parent_id })
+    });
   };
 
   const onDelete = id => {
@@ -255,6 +254,7 @@ const Menus = () => {
                 color="success"
                 variant="outlined"
                 onClick={() => {
+                  setValue('parent_id', id);
                   setCurrentParents(prev => [...prev, { id, name }]);
                   onGetChildren(id);
                 }}
@@ -274,14 +274,10 @@ const Menus = () => {
                 color="info"
                 variant="outlined"
                 onClick={() =>
-                  router.push(
-                    {
-                      pathname: router.pathname + '/edit',
-                      hash: stringify({ id })
-                    },
-                    null,
-                    { shallow: true }
-                  )
+                  router.push({
+                    pathname: router.pathname + '/edit',
+                    hash: stringify({ id })
+                  })
                 }
               >
                 Sửa
@@ -302,20 +298,15 @@ const Menus = () => {
     []
   );
 
-  const onSelectBreadCrumbItem = id => {
-    // Duyệt từ đầu danh sách parent, thêm parent vào danh sách,
-    // nếu gặp đúng item được chọn thì break.
-    const newParents = [];
-    for (const parent of currentParents) {
-      newParents.push(parent);
-      if (parent.id === id) {
-        break;
-      }
-    }
+  const onSelectBreadCrumbItem = index => {
+    const newParents = currentParents.slice(0, index + 1);
     setCurrentParents(newParents);
 
+    const selectedParent = newParents[index];
+    setValue('parent_id', selectedParent.id);
+
     // Filter data.
-    pushRouteAndGetData({ ...getValues(), parent_id: id }, 1);
+    pushRouteAndGetData({ ...getValues(), parent_id: selectedParent.id }, 1);
   };
 
   return (
@@ -328,11 +319,11 @@ const Menus = () => {
         <Title name={resources.menu.listPageTitle} />
 
         <Breadcrumbs separator="›" aria-label="breadcrumb">
-          {currentParents.map(parent => (
+          {currentParents.map((parent, index) => (
             <Chip
               key={parent.id}
               label={parent.name}
-              onClick={() => onSelectBreadCrumbItem(parent.id)}
+              onClick={() => onSelectBreadCrumbItem(index)}
             />
           ))}
         </Breadcrumbs>
