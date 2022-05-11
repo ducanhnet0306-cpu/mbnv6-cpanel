@@ -22,6 +22,7 @@ export const mediaAction = {
 
   SHOW_REPORT: 'MEDIA_SHOW_REPORT',
   showReport: p => action(mediaAction.SHOW_REPORT, { p }),
+  deleteImage: { ...createRequestTypes('MEDIA_DELETE_IMAGE') },
 
   saga: {
     *watchAll() {
@@ -30,7 +31,8 @@ export const mediaAction = {
         saga.watchAddMedia,
         saga.watchGetMediasByReferId,
         saga.watchGetMediasByReferTypeIdAndReferId,
-        saga.watchUploadImage
+        saga.watchUploadImage,
+        saga.watchDeleteImage
       ];
       yield utilAction.watchAll(items);
     },
@@ -52,7 +54,10 @@ export const mediaAction = {
         mediaAction.getMediasByReferTypeIdAndReferId.REQUEST,
         getMediasByReferTypeIdAndReferId
       );
-    }
+    },
+    *watchDeleteImage() {
+      yield takeEvery(mediaAction.deleteImage.REQUEST, deleteImage);
+    },
   }
 };
 
@@ -68,4 +73,8 @@ const uploadImage = utilAction.bind(
 const getMediasByReferTypeIdAndReferId = utilAction.bind(
   mediaAction.getMediasByReferTypeIdAndReferId,
   mediaServices.getMediasByReferTypeIdAndReferId
+);
+const deleteImage = utilAction.bind(
+  mediaAction.deleteImage,
+  mediaServices.deleteImage
 );

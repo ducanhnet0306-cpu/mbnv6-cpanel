@@ -227,3 +227,8 @@ export const PAYGATE_TRANSFER_STATUS = {
   /** 8 - Không nhận. */
   REJECT: 8
 };
+
+export const MediaTypeConsts = {
+  MediaTypeImage: 1,
+  MediaTypeYoutube: 2
+}

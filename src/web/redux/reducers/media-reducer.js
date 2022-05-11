@@ -1,5 +1,7 @@
-import { addIndex } from 'utils';
+import { addIndex, DEFAULT_MSG, MSG_TYPES } from 'utils';
 const { mediaAction, singleMediasActions } = require('redux/actions');
+
+const apiState = { loading: false, message: { ...DEFAULT_MSG }, result: null };
 
 const initialState = {
   uploadImage: null,
@@ -9,12 +11,15 @@ const initialState = {
   message: {
     type: null,
     content: null
-  }
+  },
+  deleteImage: { ...apiState },
 };
 
 function mediaReducer(state = initialState, action) {
   let res = action.response || {};
   let p = action.p || {};
+
+  const { error, response } = action;
 
   switch (action.type) {
 
@@ -22,7 +27,8 @@ function mediaReducer(state = initialState, action) {
     case mediaAction.clearUploadImage.type: {
       return {
         ...state,
-        uploadImage: null
+        uploadImage: null,
+        deleteImage: { ...apiState }
       };
     }
 
@@ -115,9 +121,35 @@ function mediaReducer(state = initialState, action) {
       return {
         ...initialState,
         open: true,
+        medias: [],
         message: {
           type: 'error',
           content: action.error.message
+        }
+      };
+    }
+
+    // deleteImage
+    case mediaAction.deleteImage.REQUEST: {
+      return {
+        ...state,
+        deleteImage: { ...apiState, loading: true }
+      };
+    }
+
+    case mediaAction.deleteImage.SUCCESS: {
+      return {
+        ...state,
+        deleteImage: { ...apiState, result: response }
+      };
+    }
+
+    case mediaAction.deleteImage.FAILURE: {
+      return {
+        ...state,
+        deleteImage: {
+          ...apiState,
+          message: { type: MSG_TYPES.ERROR, message: error.message }
         }
       };
     }

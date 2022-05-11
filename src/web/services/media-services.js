@@ -7,8 +7,12 @@ const usePrivateApi = () => useApi(MEDIA_API_URL, true);
 const UPLOAD_API_URL = process.env.CDN_URL;
 const useUploadPrivateApi = () => useApi(UPLOAD_API_URL, true);
 
+export const ReferTypeConst = {
+  NEWS: 11
+};
+
 export const hardcodeReferType = {
-  11: { uri: 'news', thumb: 'thumb-list/' }
+  [ReferTypeConst.NEWS]: { uri: 'news', thumb: 'thumb-list/' }
 };
 
 export const mediaServices = {
@@ -26,5 +30,6 @@ export const mediaServices = {
       hardcodeReferType[p.refer_type_id].uri,
       formData
     );
-  }
+  },
+  deleteImage: p => usePrivateApi().delete(`medias/${p.id}`)
 };
