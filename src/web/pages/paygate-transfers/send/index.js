@@ -170,7 +170,7 @@ const PaygateTransferSend = () => {
   };
 
   const onDateChange = ({ error, beginDate, endDate, keyDate }) => {
-    if (true || !error) {
+    if (!error) {
       setValue('start_date', beginDate);
       setValue('end_date', endDate);
       setDateRangeType(keyDate);

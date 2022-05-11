@@ -1,6 +1,15 @@
 import { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { Button, Divider, IconButton, Tooltip } from '@mui/material';
+import {
+  Button,
+  Divider,
+  List,
+  ListItem,
+  ListItemButton,
+  ListItemIcon,
+  ListItemText,
+  Tooltip
+} from '@mui/material';
 import { CustomAccordion } from 'components/common';
 import {
   LayoutSideBar,
@@ -11,9 +20,12 @@ import {
 } from '..';
 import { useRouter } from 'next/router';
 import { userAction } from 'redux/actions';
-import LoginIcon from '@mui/icons-material/Login';
 import LogoutIcon from '@mui/icons-material/Logout';
 import ManageAccountsIcon from '@mui/icons-material/ManageAccounts';
+import MenuBookOutlined from '@mui/icons-material/MenuBookOutlined';
+import { resources } from 'resources';
+import { ICON_COLOR } from 'utils';
+import Link from 'next/link';
 
 export const SideBar = () => {
   // Init.
@@ -40,18 +52,6 @@ export const SideBar = () => {
   return (
     <LayoutSideBar>
       <LayoutSideBarHeader>
-        {!is_login && (
-          <Tooltip title="Login" placement="bottom">
-            <IconButton
-              color="primary"
-              component="span"
-              onClick={() => router.push('/login')}
-            >
-              <LoginIcon />
-            </IconButton>
-          </Tooltip>
-        )}
-
         {is_login && (
           <Button
             startIcon={<ManageAccountsIcon />}
@@ -79,13 +79,31 @@ export const SideBar = () => {
 
       <Divider />
 
-      {is_login && (
-        <Tooltip title="Logout" placement="bottom">
-          <IconButton color="warning" component="span" onClick={handleLogout}>
-            <LogoutIcon />
-          </IconButton>
-        </Tooltip>
-      )}
+      <List>
+        <ListItem>
+          <Link href={'/menus'} passHref>
+            <ListItemButton>
+              <ListItemIcon>
+                <MenuBookOutlined color={ICON_COLOR} />
+              </ListItemIcon>
+              <ListItemText primary={resources.menu.pageTitle} />
+            </ListItemButton>
+          </Link>
+        </ListItem>
+
+        <ListItem>
+          <Link href={'/menus'} passHref>
+            <Tooltip title="Logout" placement="right">
+              <ListItemButton onClick={handleLogout}>
+                <ListItemIcon>
+                  <LogoutIcon color="warning" />
+                </ListItemIcon>
+                <ListItemText primary={resources.auth.logout} />
+              </ListItemButton>
+            </Tooltip>
+          </Link>
+        </ListItem>
+      </List>
     </LayoutSideBar>
   );
 };
