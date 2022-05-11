@@ -322,7 +322,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
       source_id: classified_source[0].value,
       start_date: '',
       end_date: '',
-      keyword_type: '',
+      keyword_type: keywordTypes[0].value,
       keyword: '',
       manage_by: 0,
       processed_by: 0,
