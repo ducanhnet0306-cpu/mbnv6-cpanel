@@ -50,7 +50,7 @@ export const NumberInput = forwardRef((props, ref) => {
     } else {
       setFormattedValue('');
     }
-  }, [value]);
+  }, [value, isCurrency, precision]);
 
   const changeValueHandler = e => {
     const { value } = e.target;

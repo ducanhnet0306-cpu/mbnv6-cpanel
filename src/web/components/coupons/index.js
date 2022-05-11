@@ -25,6 +25,8 @@ import * as yup from 'yup';
 import { LoadingButton } from '@mui/lab';
 import { parse } from 'query-string';
 import {
+  CollapseList,
+  CollapseListItem,
   Confirmation,
   NumberInput,
   PhoneInput,
@@ -36,6 +38,7 @@ import { couponServices, invoiceServices, userServices } from 'services';
 const defaultSize = 'small';
 const defaultSpacing = 3;
 const defaultSx = { width: 300 };
+const collapseWitdh = ' 340px';
 
 const site_id = +(process.env.SITE_ID || 1);
 
@@ -227,15 +230,24 @@ const Coupon = ({ isAdd }) => {
     }
   }, [watch('is_multi')]);
 
+  // "Quy tắc thưởng" thay đổi, cần set các giá trị liên quan.
   useEffect(() => {
     const rewardRuleId = watch('reward_rule_id');
-    if (rewardRuleId && rewardRules.length > 0) {
+    if (rewardRuleId > 0 && rewardRules.length > 0) {
       const rewardRule = rewardRules.find(r => r.id === rewardRuleId);
       if (rewardRule) {
         // showMulti là cờ hiển thị Checkbox is_multi.
         setShowMulti(rewardRule.reward_multi_coupon);
         setShowInvoiceType(rewardRule.invoice_type_id > 0);
-        setValue('is_percent', rewardRule.reward_percent);
+
+        setValues({
+          is_percent: rewardRule.reward_percent,
+          reward_type_id: rewardRule.reward_type_id,
+          amount: rewardRule.reward_amounts[0] || 0,
+          is_multi: rewardRule.reward_multi_coupon,
+          expire_quantity: rewardRule.reward_expiration_days,
+          invoice_type_id: rewardRule.invoice_type_id
+        });
       }
     }
   }, [watch('reward_rule_id'), rewardRules]);
@@ -247,6 +259,27 @@ const Coupon = ({ isAdd }) => {
       setValue('is_multi', false);
     }
   }, [showMulti]);
+
+  // "Chương trình thưởng" cần thay đổi các giá trị liên quan.
+  useEffect(() => {
+    const rewardId = watch('reward_id');
+    if (rewardId > 0 && rewards.length > 0) {
+      const reward = rewards.find(r => r.id === rewardId);
+      if (reward) {
+        // showMulti là cờ hiển thị Checkbox is_multi.
+        setShowMulti(reward.reward_multi_coupon);
+        setShowInvoiceType(reward.invoice_type_id > 0);
+
+        setValues({
+          reward_type_id: reward.reward_type_id,
+          amount: reward.reward_amounts,
+          is_multi: reward.reward_multi_coupon,
+          expire_quantity: reward.reward_expiration_days,
+          invoice_type_id: reward.invoice_type_id
+        });
+      }
+    }
+  }, [watch('reward_id'), rewards]);
 
   const getRewardRules = async () => {
     const { response, success } = await couponServices.getRewardRules();
@@ -297,6 +330,11 @@ const Coupon = ({ isAdd }) => {
       }
     }
   };
+
+  const setValues = (values = {}) =>
+    Object.entries(values).forEach(([key, value]) =>
+      setValue(key, value, { shouldDirty: true, shouldValidate: true })
+    );
 
   const onSubmit = data => {
     if (isAdd) {
@@ -363,7 +401,7 @@ const Coupon = ({ isAdd }) => {
   const getPhoneHelperText = () =>
     errors.phone?.message || errors.user_id?.message || user?.name;
 
-  const isValuePercentage = watch('is_percent');
+  // const isValuePercentage = watch('is_percent');
   // isMulti là value của check_box is_multi.
   const isMulti = watch('is_multi');
 
@@ -392,7 +430,11 @@ const Coupon = ({ isAdd }) => {
                       error={!!errors.reward_id}
                     >
                       {rewards.map(item => (
-                        <MenuItem key={item.id} value={item.id}>
+                        <MenuItem
+                          key={item.id}
+                          value={item.id}
+                          title={JSON.stringify(item)}
+                        >
                           {item.name}
                         </MenuItem>
                       ))}
@@ -408,36 +450,7 @@ const Coupon = ({ isAdd }) => {
             </FormControl>
 
             <FormControl fullWidth size={defaultSize} sx={defaultSx}>
-              <InputLabel id="reward_type_id_label">Loại mã thưởng</InputLabel>
-              <Controller
-                name="reward_type_id"
-                control={control}
-                render={({ field }) => (
-                  <>
-                    <Select
-                      {...field}
-                      labelId="reward_type_id_label"
-                      label="Loại mã thưởng"
-                      error={!!errors.reward_type_id}
-                    >
-                      {rewardTypes.map(item => (
-                        <MenuItem key={item.id} value={item.id}>
-                          {item.name}
-                        </MenuItem>
-                      ))}
-                    </Select>
-                    {errors.reward_type_id && (
-                      <FormHelperText error={!!errors.reward_type_id}>
-                        {errors.reward_type_id?.message}
-                      </FormHelperText>
-                    )}
-                  </>
-                )}
-              />
-            </FormControl>
-
-            <FormControl fullWidth size={defaultSize} sx={defaultSx}>
-              <InputLabel id="reward_rule_id_label">Quy định</InputLabel>
+              <InputLabel id="reward_rule_id_label">Quy tắc thưởng</InputLabel>
               <Controller
                 name="reward_rule_id"
                 control={control}
@@ -445,10 +458,14 @@ const Coupon = ({ isAdd }) => {
                   <Select
                     {...field}
                     labelId="reward_rule_id_label"
-                    label="Quy định"
+                    label="Quy tắc thưởng"
                   >
                     {rewardRules.map(item => (
-                      <MenuItem key={item.id} value={item.id}>
+                      <MenuItem
+                        key={item.id}
+                        value={item.id}
+                        title={JSON.stringify(item, null, 4)}
+                      >
                         {item.name}
                       </MenuItem>
                     ))}
@@ -456,6 +473,167 @@ const Coupon = ({ isAdd }) => {
                 )}
               />
             </FormControl>
+
+            <CollapseList
+              title="Thông tin nhận mã thưởng"
+              maxWidth={collapseWitdh}
+            >
+              {showMulti && (
+                <>
+                  <CollapseListItem>
+                    <Controller
+                      name="is_multi"
+                      control={control}
+                      render={({ field }) => (
+                        <FormGroup sx={defaultSx}>
+                          <FormControlLabel
+                            control={
+                              <Checkbox {...field} checked={field.value} />
+                            }
+                            label="Áp dụng mã thưởng cho tất cả"
+                          />
+                        </FormGroup>
+                      )}
+                    />
+                  </CollapseListItem>
+
+                  <CollapseListItem>
+                    {isMulti && (
+                      <Controller
+                        name="code"
+                        control={control}
+                        render={({ field }) => (
+                          <TextField
+                            {...field}
+                            sx={defaultSx}
+                            label="Mã thưởng"
+                            size={defaultSize}
+                            error={!!errors.code}
+                            helperText={errors.code?.message}
+                          />
+                        )}
+                      />
+                    )}
+                  </CollapseListItem>
+                </>
+              )}
+
+              <CollapseListItem>
+                <Controller
+                  name="phone"
+                  control={control}
+                  render={({ field }) => (
+                    <PhoneInput
+                      {...field}
+                      sx={defaultSx}
+                      label="Cá nhân được sử dụng mã thưởng (số điện thoại)"
+                      size={defaultSize}
+                      error={isPhoneError()}
+                      helperText={getPhoneHelperText()}
+                      onBlur={onPhoneBlur}
+                      loading={getUserLoading}
+                      disabled={isMulti}
+                    />
+                  )}
+                />
+              </CollapseListItem>
+            </CollapseList>
+
+            <CollapseList title="Thông tin mã thưởng" maxWidth={collapseWitdh}>
+              {/* Chỉ hiển thị Số lượng khi Thêm mới. Disable nếu checkbox is_multi checked. */}
+              {isAdd && (
+                <CollapseListItem>
+                  <Controller
+                    name="create_quantity"
+                    control={control}
+                    render={({ field }) => (
+                      <TextField
+                        {...field}
+                        type="number"
+                        sx={defaultSx}
+                        label="Số lượng"
+                        size={defaultSize}
+                        disabled={isMulti}
+                        error={!!errors.create_quantity}
+                        helperText={errors.create_quantity?.message}
+                      />
+                    )}
+                  />
+                </CollapseListItem>
+              )}
+
+              <CollapseListItem>
+                <FormControl fullWidth size={defaultSize} sx={defaultSx}>
+                  <InputLabel id="reward_type_id_label">Loại</InputLabel>
+                  <Controller
+                    name="reward_type_id"
+                    control={control}
+                    render={({ field }) => (
+                      <>
+                        <Select
+                          {...field}
+                          labelId="reward_type_id_label"
+                          label="Loại"
+                          error={!!errors.reward_type_id}
+                        >
+                          {rewardTypes.map(item => (
+                            <MenuItem
+                              key={item.id}
+                              value={item.id}
+                              title={JSON.stringify(item, null, 4)}
+                            >
+                              {item.name}
+                            </MenuItem>
+                          ))}
+                        </Select>
+                        {errors.reward_type_id && (
+                          <FormHelperText error={!!errors.reward_type_id}>
+                            {errors.reward_type_id?.message}
+                          </FormHelperText>
+                        )}
+                      </>
+                    )}
+                  />
+                </FormControl>
+              </CollapseListItem>
+
+              <CollapseListItem>
+                <Controller
+                  name="amount"
+                  control={control}
+                  render={({ field }) => (
+                    <NumberInput
+                      {...field}
+                      sx={defaultSx}
+                      label="Giá trị"
+                      size={defaultSize}
+                      // isCurrency={!isValuePercentage}
+                      // suffix={isValuePercentage ? ' %' : ''}
+                      error={!!errors.amount}
+                      helperText={errors.amount?.message}
+                    />
+                  )}
+                />
+              </CollapseListItem>
+
+              <CollapseListItem>
+                <Controller
+                  name="expire_quantity"
+                  control={control}
+                  render={({ field }) => (
+                    <NumberInput
+                      {...field}
+                      sx={defaultSx}
+                      label="Số ngày sử dụng mã thưởng"
+                      size={defaultSize}
+                      suffix=" ngày"
+                      error={!!errors.expire_quantity}
+                      helperText={errors.expire_quantity?.message}
+                    />
+                  )}
+                />
+              </CollapseListItem>
+            </CollapseList>
 
             {showInvoiceType && (
               <FormControl fullWidth size={defaultSize} sx={defaultSx}>
@@ -480,111 +658,6 @@ const Coupon = ({ isAdd }) => {
               </FormControl>
             )}
 
-            {/* Chỉ hiển thị Số lượng khi Thêm mới. Disable nếu checkbox is_multi checked. */}
-            {isAdd && (
-              <Controller
-                name="create_quantity"
-                control={control}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    type="number"
-                    sx={defaultSx}
-                    label="Số lượng"
-                    size={defaultSize}
-                    disabled={isMulti}
-                    error={!!errors.create_quantity}
-                    helperText={errors.create_quantity?.message}
-                  />
-                )}
-              />
-            )}
-
-            <Controller
-              name="amount"
-              control={control}
-              render={({ field }) => (
-                <NumberInput
-                  {...field}
-                  sx={defaultSx}
-                  label="Giá trị"
-                  size={defaultSize}
-                  isCurrency={!isValuePercentage}
-                  suffix={isValuePercentage ? ' %' : ''}
-                  error={!!errors.amount}
-                  helperText={errors.amount?.message}
-                />
-              )}
-            />
-
-            <Controller
-              name="expire_quantity"
-              control={control}
-              render={({ field }) => (
-                <NumberInput
-                  {...field}
-                  sx={defaultSx}
-                  label="Số ngày hết hạn"
-                  size={defaultSize}
-                  suffix=" ngày"
-                  error={!!errors.expire_quantity}
-                  helperText={errors.expire_quantity?.message}
-                />
-              )}
-            />
-
-            {showMulti && (
-              <>
-                <Controller
-                  name="is_multi"
-                  control={control}
-                  render={({ field }) => (
-                    <FormGroup sx={defaultSx}>
-                      <FormControlLabel
-                        control={<Checkbox {...field} checked={field.value} />}
-                        label="Mã dùng chung"
-                      />
-                    </FormGroup>
-                  )}
-                />
-
-                {isMulti && (
-                  <Controller
-                    name="code"
-                    control={control}
-                    render={({ field }) => (
-                      <TextField
-                        {...field}
-                        sx={defaultSx}
-                        label="Mã code"
-                        size={defaultSize}
-                        error={!!errors.code}
-                        helperText={errors.code?.message}
-                      />
-                    )}
-                  />
-                )}
-              </>
-            )}
-
-            <Controller
-              name="phone"
-              control={control}
-              render={({ field }) => (
-                <PhoneInput
-                  {...field}
-                  sx={defaultSx}
-                  label="Số điện thoại"
-                  size={defaultSize}
-                  error={isPhoneError()}
-                  helperText={getPhoneHelperText()}
-                  onBlur={onPhoneBlur}
-                  loading={getUserLoading}
-                  disabled={isMulti}
-                />
-              )}
-            />
-
             <Controller
               name="description"
               control={control}
@@ -594,7 +667,7 @@ const Coupon = ({ isAdd }) => {
                   multiline
                   minRows={3}
                   sx={defaultSx}
-                  label="Diễn giải"
+                  label="Chú thích"
                   size={defaultSize}
                 />
               )}
@@ -607,7 +680,7 @@ const Coupon = ({ isAdd }) => {
                 <FormGroup sx={defaultSx}>
                   <FormControlLabel
                     control={<Checkbox {...field} checked={field.value} />}
-                    label="Kích hoạt"
+                    label="Áp dụng"
                   />
                 </FormGroup>
               )}

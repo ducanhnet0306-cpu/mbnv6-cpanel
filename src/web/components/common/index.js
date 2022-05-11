@@ -27,3 +27,4 @@ export * from './multi-select';
 export * from './multi-input';
 export * from './date-filter';
 export * from './select-icon';
+export * from './collapse-list';
