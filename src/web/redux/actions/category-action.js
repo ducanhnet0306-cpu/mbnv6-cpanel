@@ -42,6 +42,20 @@ export const categoryAction = {
   cleanData: () => action(categoryAction.CLEAN_DATA, {}),
   getCategoryConfig: { ...createRequestTypes('CATEGORY_GET_CATEGORY_CONFIG') },
 
+  getCategoryBrands: { ...createRequestTypes('CATEGORY_GET_CATEGORY_BRANDS') },
+
+  deleteCategoryBrand: {
+    ...createRequestTypes('CATEGORY_DELETE_CATEGORY_BRANDS')
+  },
+  addCategoryBrand: {
+    ...createRequestTypes('CATEGORY_ADD_CATEGORY_BRANDS')
+  },
+
+  CLEAR_ALL_MODIFY_CATEGORY_BRAND:
+    'CATEGORY_BRAND_CLEAR_ALL_MODIFY_CATEGORY_BRAND',
+  clearAllModifyCategoryBrand: () =>
+    action(categoryAction.CLEAR_ALL_MODIFY_CATEGORY_BRAND),
+
   saga: {
     *watchAll() {
       const saga = categoryAction.saga;
@@ -61,7 +75,10 @@ export const categoryAction = {
         saga.watchGetCategoryCms,
         saga.watchGetCategoryCmsConfig,
         saga.watchSetDisplayCategoryCms,
-        saga.watchGetCategoryConfig
+        saga.watchGetCategoryConfig,
+        saga.watchGetCategoryBrands,
+        saga.watchDeleteCategoryBrands,
+        saga.watchAddCategoryBrand
       ];
 
       yield utilAction.watchAll(items);
@@ -153,6 +170,27 @@ export const categoryAction = {
         categoryAction.setDisplayCategoryCms.REQUEST,
         setDisplayCategoryCms
       );
+    },
+
+    *watchGetCategoryBrands() {
+      yield takeEvery(
+        categoryAction.getCategoryBrands.REQUEST,
+        getCategoryBrands
+      );
+    },
+
+    *watchDeleteCategoryBrands() {
+      yield takeEvery(
+        categoryAction.deleteCategoryBrand.REQUEST,
+        deleteCategoryBrand
+      );
+    },
+
+    *watchAddCategoryBrand() {
+      yield takeEvery(
+        categoryAction.addCategoryBrand.REQUEST,
+        addCategoryBrand
+      );
     }
   }
 };
@@ -235,4 +273,19 @@ const getCategoryCmsConfig = utilAction.bind(
 const setDisplayCategoryCms = utilAction.bind(
   categoryAction.setDisplayCategoryCms,
   categoryServices.setDisplayCategoryCms
+);
+
+const getCategoryBrands = utilAction.bind(
+  categoryAction.getCategoryBrands,
+  categoryServices.getCategoryBrands
+);
+
+const deleteCategoryBrand = utilAction.bind(
+  categoryAction.deleteCategoryBrand,
+  categoryServices.deleteCategoryBrand
+);
+
+const addCategoryBrand = utilAction.bind(
+  categoryAction.addCategoryBrand,
+  categoryServices.addCategoryBrand
 );

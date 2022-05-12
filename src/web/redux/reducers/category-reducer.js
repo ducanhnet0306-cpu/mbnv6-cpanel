@@ -1,5 +1,6 @@
 import { DEFAULT_MSG, MSG_TYPES, addIndex, getPageInfo } from 'utils';
 import { categoryAction } from '../actions/category-action';
+import { resources } from 'resources';
 
 const apiState = { loading: false, message: { ...DEFAULT_MSG } };
 
@@ -68,6 +69,20 @@ export const initialState = {
   },
 
   setDisplayCategoryCms: {},
+
+  getCategoryBrands: {
+    loading: false,
+    getCategoryBrands: [],
+    message: { type: null, content: null }
+  },
+
+  deleteCategoryBrand: { ...DEFAULT_MSG },
+
+  modifyCategoryBrand: {
+    id: undefined,
+    loading: false,
+    message: { ...DEFAULT_MSG }
+  },
 
   message: {
     type: null,
@@ -690,6 +705,108 @@ function categoryReducer(state = initialState, action) {
           ...state.getCategoryConfig,
           loading: false,
           message: { type: 'error', content: error.message }
+        }
+      };
+
+    // Get Category_Brands
+    case categoryAction.getCategoryBrands.REQUEST:
+      return {
+        ...state,
+        getCategoryBrands: {
+          ...state.getCategoryBrands,
+          loading: true,
+          getCategoryBrands: []
+        }
+      };
+
+    case categoryAction.getCategoryBrands.SUCCESS:
+      // Add 'index' property.
+      const { total, items } = response;
+      const pageInfo = getPageInfo(p.offset, p.limit, total);
+      const getCategoryBrands = items.map((item, index) => ({
+        ...item,
+        index: p.offset + index + 1
+      }));
+
+      return {
+        ...state,
+        getCategoryBrands: {
+          ...state.getCategoryBrands,
+          loading: false,
+          pageCount: pageInfo.pageCount,
+          getCategoryBrands
+        }
+      };
+    case categoryAction.getCategoryBrands.FAILURE:
+      return {
+        ...state,
+        getCategoryBrands: {
+          ...state.getCategoryBrands,
+          loading: false,
+          message: { type: MSG_TYPES.ERROR, content: action.error?.message }
+        }
+      };
+
+    // Delete Category Brand
+    case categoryAction.deleteCategoryBrand.REQUEST:
+      return { ...state, deleteCategoryBrand: { ...DEFAULT_MSG } };
+
+    case categoryAction.deleteCategoryBrand.SUCCESS:
+      return {
+        ...state,
+        deleteCategoryBrand: {
+          type: MSG_TYPES.SUCCESS,
+          content: response.message
+        }
+      };
+    case categoryAction.deleteCategoryBrand.FAILURE:
+      return {
+        ...state,
+        deleteCategoryBrand: {
+          type: MSG_TYPES.ERROR,
+          content: error?.message
+        }
+      };
+
+    case categoryAction.addCategoryBrand.REQUEST:
+      return {
+        ...state,
+        modifyCategoryBrand: {
+          ...state.modifyCategoryBrand,
+          loading: true,
+          message: { ...DEFAULT_MSG }
+        }
+      };
+
+    case categoryAction.addCategoryBrand.SUCCESS:
+      return {
+        ...state,
+        modifyCategoryBrand: {
+          id: response.id,
+          loading: false,
+          message: {
+            type: MSG_TYPES.SUCCESS,
+            content: resources.common.addSuccess
+          }
+        }
+      };
+    case categoryAction.addCategoryBrand.FAILURE:
+      return {
+        ...state,
+        modifyCategoryBrand: {
+          ...state.modifyCategoryBrand,
+          loading: false,
+          message: { type: MSG_TYPES.ERROR, content: error?.message }
+        }
+      };
+
+    case categoryAction.CLEAR_ALL_MODIFY_CATEGORY_BRAND:
+      return {
+        ...state,
+        modifyCategoryBrand: {
+          id: undefined,
+          loading: false,
+          message: { ...DEFAULT_MSG }
         }
       };
 
