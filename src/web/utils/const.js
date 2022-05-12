@@ -231,6 +231,11 @@ export const PAYGATE_TRANSFER_STATUS = {
 export const MediaTypeConsts = {
   MediaTypeImage: 1,
   MediaTypeYoutube: 2
-}
+};
 
 export const ICON_COLOR = 'info';
+
+export const RewardCouponLaterStatus = {
+  PreUsed: 1,
+  LaterUsed: 2
+};

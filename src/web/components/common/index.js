@@ -28,3 +28,5 @@ export * from './multi-input';
 export * from './date-filter';
 export * from './select-icon';
 export * from './collapse-list';
+export * from './multi-number';
+export * from './specific-value-range';

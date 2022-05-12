@@ -430,11 +430,7 @@ const Coupon = ({ isAdd }) => {
                       error={!!errors.reward_id}
                     >
                       {rewards.map(item => (
-                        <MenuItem
-                          key={item.id}
-                          value={item.id}
-                          title={JSON.stringify(item)}
-                        >
+                        <MenuItem key={item.id} value={item.id}>
                           {item.name}
                         </MenuItem>
                       ))}
@@ -461,11 +457,7 @@ const Coupon = ({ isAdd }) => {
                     label="Quy tắc thưởng"
                   >
                     {rewardRules.map(item => (
-                      <MenuItem
-                        key={item.id}
-                        value={item.id}
-                        title={JSON.stringify(item, null, 4)}
-                      >
+                      <MenuItem key={item.id} value={item.id}>
                         {item.name}
                       </MenuItem>
                     ))}
@@ -577,11 +569,7 @@ const Coupon = ({ isAdd }) => {
                           error={!!errors.reward_type_id}
                         >
                           {rewardTypes.map(item => (
-                            <MenuItem
-                              key={item.id}
-                              value={item.id}
-                              title={JSON.stringify(item, null, 4)}
-                            >
+                            <MenuItem key={item.id} value={item.id}>
                               {item.name}
                             </MenuItem>
                           ))}
