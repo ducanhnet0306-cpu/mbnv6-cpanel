@@ -201,7 +201,6 @@ export function InfoSeo({ mode }) {
           <div style={labelStyle}>Chuyên mục</div>
           <div style={contentStyle}>
             {currentCategory.map(x => x.name).join(' > ')}
-            {/* Bất động sản &gt; Nhà vườn &gt; Bán buôn &gt; hehe */}
           </div>
         </>
       )}

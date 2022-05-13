@@ -9,7 +9,7 @@ import {
   Stack,
   TextField
 } from '@mui/material';
-import EditorWrapper from 'components/common/editor';
+import { Loading } from 'components/common';
 import InfoChip from 'components/common/infochip';
 import { useRouter } from 'next/router';
 import { parse } from 'query-string';
@@ -18,6 +18,8 @@ import { Controller, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { seoTemplateAction } from 'redux/actions';
+import { ReferTypeConst } from 'services';
+import EditorWrapper from './editor';
 import { InfoSeo } from './info-seo';
 
 const defaultValues = {
@@ -39,8 +41,9 @@ const defaultValues = {
   is_deleted: false
 };
 
+const refer_type_id = ReferTypeConst.ARTICLES
+
 const defaultDateFormat = 'dd/MM/yyyy';
-const minWidth = 224;
 
 export function SeoTemplate({ mode }) {
   const router = useRouter();
@@ -75,7 +78,7 @@ export function SeoTemplate({ mode }) {
       refer_id = 0
     } = parse(location.hash, { parseNumbers: true });
     if (!isEdit) {
-      reset({
+      const nextParams = {
         ...defaultValues,
         page_id,
         category_id,
@@ -83,7 +86,8 @@ export function SeoTemplate({ mode }) {
         district_id,
         refer_type_id,
         refer_id
-      });
+      }
+      dispatch(seoTemplateAction.addSeoTemplate.request(nextParams));
     } else {
       dispatch(seoTemplateAction.getSeoTemplate.request({ id }));
     }
@@ -118,6 +122,9 @@ export function SeoTemplate({ mode }) {
     } = addSeoTemplate;
     if (!loading && type) {
       toast.error(message);
+      setTimeout(() => {
+        router.back();
+      }, 10);
     }
   }, [addSeoTemplate.loading]);
 
@@ -137,9 +144,8 @@ export function SeoTemplate({ mode }) {
     const { result } = addSeoTemplate;
     if (result) {
       const { message, id } = result;
-      toast.success(message);
       setTimeout(() => {
-        router.push('./edit#id=' + id);
+        router.replace('./edit#id=' + id);
       }, 10);
     }
   }, [addSeoTemplate.result]);
@@ -183,6 +189,8 @@ export function SeoTemplate({ mode }) {
     if (!result) {
       return '';
     }
+  } else {
+    return <Loading loading/>;
   }
 
   return (
@@ -196,7 +204,7 @@ export function SeoTemplate({ mode }) {
         >
           Quay lại
         </Button>
-        <h1>{isEdit ? 'Cập nhật' : 'Thêm mới'} SEO template</h1>
+        <h1>Cập nhật/ thêm mới SEO template</h1>
       </Stack>
       <br />
 
@@ -213,7 +221,7 @@ export function SeoTemplate({ mode }) {
 
       {/* Editable */}
       <form id="form" onSubmit={handleSubmit(onSubmit)}>
-        {/* <Loading loading={putPostingFlowField.loading} /> */}
+        <Loading loading={putSeoTemplate.loading}/>
         <Stack sx={{ mb: 2 }}>
           <Controller
             name="title"
@@ -284,7 +292,11 @@ export function SeoTemplate({ mode }) {
         </Stack>
 
         <Stack sx={{ mb: 2, gap: 2 }}>
-          <EditorWrapper footer={result?.footer || ''} />
+          <EditorWrapper
+            refer_id={result?.id}
+            refer_type_id={refer_type_id}
+            footer={result?.footer || ''}
+          />
         </Stack>
 
         <Stack sx={{ mb: 2 }} gap={2} direction="row" flexWrap="wrap">
@@ -377,24 +389,20 @@ export function SeoTemplate({ mode }) {
         </Stack>
       </form>
 
-      {isEdit && (
-        <>
-          {/* Info */}
-          <Stack sx={{ mb: 2 }} gap={2} direction="row" flexWrap="wrap">
-            <InfoChip
-              label="tạo"
-              created_by={result.created_by}
-              createddate={result.created}
-            />
+      {/* Info */}
+      <Stack sx={{ mb: 2 }} gap={2} direction="row" flexWrap="wrap">
+        <InfoChip
+          label="tạo"
+          created_by={result.created_by}
+          createddate={result.created}
+        />
 
-            <InfoChip
-              label="cập nhật"
-              created_by={result.updated_by}
-              createddate={result.updated}
-            />
-          </Stack>
-        </>
-      )}
+        <InfoChip
+          label="cập nhật"
+          created_by={result.updated_by}
+          createddate={result.updated}
+        />
+      </Stack>
 
       {/* Action */}
       <Stack>
@@ -406,7 +414,7 @@ export function SeoTemplate({ mode }) {
           form="form"
           type="submit"
         >
-          {isEdit ? 'Áp dụng' : 'Thêm mới'}
+          Áp dụng
         </Button>
       </Stack>
     </Stack>

@@ -1,5 +1,4 @@
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import { DatePicker } from '@mui/lab';
 import {
   Backdrop,
   Button,
@@ -9,9 +8,9 @@ import {
   Stack,
   TextField
 } from '@mui/material';
-import { CategorySelection, SelectFilter } from 'components/common';
-import EditorWrapper from 'components/news/editor';
+import { CategorySelection, Loading, SelectFilter } from 'components/common';
 import InfoChip from 'components/common/infochip';
+import EditorWrapper from 'components/news/editor';
 import { useRouter } from 'next/router';
 import { parse } from 'query-string';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -19,8 +18,8 @@ import { Controller, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { newsAction } from 'redux/actions';
-import { websites } from 'utils';
 import { hardcodeReferType, ReferTypeConst } from 'services';
+import { websites } from 'utils';
 
 const defaultValues = {
   category_id: 0,
@@ -42,7 +41,6 @@ const defaultValues = {
 
 const refer_type_id = ReferTypeConst.NEWS;
 
-const defaultDateFormat = 'dd/MM/yyyy';
 const minWidth = 224;
 
 const CDN_URL = process.env.CDN_URL;
@@ -222,7 +220,7 @@ export function NewsInformation({ mode }) {
       return '';
     }
   } else {
-    return '';
+    return <Loading loading />;
   }
 
   return (
@@ -242,7 +240,7 @@ export function NewsInformation({ mode }) {
 
       {/* Editable */}
       <form id="form" onSubmit={handleSubmit(onSubmit)}>
-        {/* <Loading loading={putPostingFlowField.loading} /> */}
+        <Loading loading={updateNews.loading} />
 
         <Stack sx={{ mb: 2, mx: -1 }} direction="row">
           <Controller
