@@ -334,7 +334,8 @@ export const resources = {
     ruleCreatedToIsRequired: 'Thiếu thông tin đến',
     ruleCreatedToIsInvalid: 'Thời gian tạo đến không hợp lệ',
     ruleCreatedFromIsMoreThanRuleCreatedTo:
-      'Thời gian tạo phải nhỏ hơn thời gian đến'
+      'Thời gian tạo phải nhỏ hơn thời gian đến',
+    rewardAmountsLengthIsNotEqualRuleAmounts: 'Chưa nhập hết giá trị khuyến mãi'
   },
 
   wordBlackList: {
