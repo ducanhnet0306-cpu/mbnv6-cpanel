@@ -145,8 +145,6 @@ const AddCategoryBrand = () => {
     field.onChange(e);
   };
 
-  console.log('ca', category_id);
-
   useEffect(() => {
     if (getCategoryConfig && getCategoryConfig[0]) {
       let data = {};
