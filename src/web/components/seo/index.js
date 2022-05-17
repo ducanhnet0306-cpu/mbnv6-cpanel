@@ -1,3 +1,5 @@
+import { v4 as uuid } from 'uuid';
+import { yupResolver } from '@hookform/resolvers/yup';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import { DatePicker } from '@mui/lab';
 import {
@@ -9,20 +11,21 @@ import {
   Stack,
   TextField
 } from '@mui/material';
-import SeosEditorWrapper from 'components/common/seos-editor';
+import { Loading } from 'components/common';
 import InfoChip from 'components/common/infochip';
 import { useRouter } from 'next/router';
 import { parse } from 'query-string';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { seoAction } from 'redux/actions';
-import { InfoSeo } from './info-seo';
-import { yupResolver } from '@hookform/resolvers/yup';
-import * as yup from 'yup';
 import { resources } from 'resources';
+import { ReferTypeConst } from 'services';
 import { MSG_TYPES } from 'utils';
+import * as yup from 'yup';
+import EditorWrapper from './editor';
+import { InfoSeo } from './info-seo';
 
 const defaultValues = {
   page_id: 0,
@@ -56,6 +59,8 @@ const schema = yup
   .required();
 const defaultDateFormat = 'dd/MM/yyyy';
 const minWidth = 224;
+
+const refer_type_id = ReferTypeConst.POSTS
 
 export function Seo({ mode }) {
   const router = useRouter();
@@ -102,15 +107,17 @@ export function Seo({ mode }) {
       refer_id = 0
     } = parse(location.hash, { parseNumbers: true });
     if (!isEdit) {
-      reset({
+      const buildParams = ({
         ...defaultValues,
         page_id,
         category_id,
         city_id,
         district_id,
         refer_type_id,
-        refer_id
+        refer_id,
+        url: 'chinh-sua-lai-' + uuid()
       });
+      dispatch(seoAction.addSeo.request(buildParams));
     } else {
       dispatch(seoAction.getSeo.request({ id }));
     }
@@ -160,6 +167,9 @@ export function Seo({ mode }) {
     } = addSeo;
     if (!loading && type) {
       toast.error(message);
+      setTimeout(() => {
+        router.back();
+      }, 10);
     }
   }, [addSeo.loading]);
 
@@ -179,9 +189,8 @@ export function Seo({ mode }) {
     const { result } = addSeo;
     if (result) {
       const { message, id } = result;
-      toast.success(message);
       setTimeout(() => {
-        router.back();
+        router.replace('./edit#id='+id);
       }, 10);
     }
   }, [addSeo.result]);
@@ -209,7 +218,6 @@ export function Seo({ mode }) {
       dispatch(seoAction.putSeo.request(buildParams));
       return;
     }
-    dispatch(seoAction.addSeo.request(buildParams));
   };
 
   if (isEdit) {
@@ -227,6 +235,9 @@ export function Seo({ mode }) {
       return '';
     }
   }
+  else {
+    return <Loading loading />;
+  }
 
   return (
     <Stack sx={{ mt: 2 }}>
@@ -239,7 +250,7 @@ export function Seo({ mode }) {
         >
           Quay lại
         </Button>
-        <h1>{isEdit ? 'Cập nhật' : 'Thêm mới'} SEO </h1>
+        <h1>Cập nhật / thêm mới SEO </h1>
       </Stack>
       <br />
 
@@ -448,7 +459,11 @@ export function Seo({ mode }) {
         </Stack>
         {!getValues('is_inherited') && (
           <Stack sx={{ mb: 2, gap: 2 }}>
-            <SeosEditorWrapper footer={result?.footer || ''} />
+            <EditorWrapper
+              refer_id={result?.id}
+              refer_type_id={refer_type_id}
+              footer={result?.footer || ''}
+            />
           </Stack>
         )}
 
@@ -551,7 +566,7 @@ export function Seo({ mode }) {
           form="form"
           type="submit"
         >
-          {isEdit ? 'Áp dụng' : 'Thêm mới'}
+          Áp dụng
         </Button>
       </Stack>
     </Stack>

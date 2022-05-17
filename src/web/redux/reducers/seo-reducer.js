@@ -198,7 +198,7 @@ function seoReducer(state = initialState, action) {
     case seoAction.addSeo.SUCCESS: {
       return {
         ...state,
-        addSeo: { ...apiState, result: { message: 'success' } }
+        addSeo: { ...apiState, result: response }
       };
     }
 

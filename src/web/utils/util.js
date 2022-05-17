@@ -54,6 +54,8 @@ export const getUploadAWSSuffix = refer_type_id => {
       return 'news';
     case REFER_TYPES.ARTICLES:
       return 'articles';
+    case REFER_TYPES.POSTS:
+      return 'posts';
   }
 };
 
