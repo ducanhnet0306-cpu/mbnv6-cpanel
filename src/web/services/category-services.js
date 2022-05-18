@@ -35,5 +35,9 @@ export const categoryServices = {
     ),
   getCategoryCmsConfig: () => usePublicCmsApi().get(`categories/config`),
   setDisplayCategoryCms: p =>
-    usePrivateCmsApi().put(`categories/${p.id}/enabled`, p)
+    usePrivateCmsApi().put(`categories/${p.id}/enabled`, p),
+
+  getCategoryBrands: () => usePrivateApi().get(`categories/brands`),
+  deleteCategoryBrand: p => usePrivateApi().delete(`categories/${p.id}/brands`),
+  addCategoryBrand: p => usePrivateApi().post(`categories/brands`, p)
 };
