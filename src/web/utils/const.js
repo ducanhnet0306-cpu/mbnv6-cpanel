@@ -176,7 +176,9 @@ export const REFER_TYPES = {
   /** 11. Tin tức. */
   NEWS: 11,
   /** 12. Seo OnPage. */
-  ARTICLES: 12
+  ARTICLES: 12,
+  /** 13. Seo */
+  POSTS: 13
 };
 
 export const LAYOUT_WIDTH = {
