@@ -10,5 +10,6 @@ export const paygateTransServices = {
   updatePaygateTran: params =>
     usePrivateApi().put(`paygatetrans/${params.id}/paid`, params),
   checkPaygateTranStatus: params =>
-    usePrivateApi().post(`paygatetrans/${params.id}/check-status`)
+    usePrivateApi().post(`paygatetrans/${params.id}/check-status`),
+  refundPaygateTrans: p => usePrivateApi().put(`paygatetrans/${p.id}/refund`)
 };

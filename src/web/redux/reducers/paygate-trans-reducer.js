@@ -1,6 +1,9 @@
 import { paygateTransAction } from '../actions';
-import { addIndex, getPageInfo, MSG_TYPES } from 'utils';
+import { addIndex, DEFAULT_MSG, getPageInfo, MSG_TYPES } from 'utils';
 import { resources } from 'resources';
+
+const apiState = { loading: false, message: { ...DEFAULT_MSG }, result: null };
+
 const initialState = {
   paygateTrans: {
     items: [],
@@ -17,13 +20,46 @@ const initialState = {
     content: null
   },
   refesh: false,
-  defaultLimit: 20
+  defaultLimit: 20,
+
+  refundPaygateTrans: { ...apiState },
+
 };
 
 export default function paygateTransReducer(state = initialState, action) {
   let { type, error, response, p } = action;
 
   switch (type) {
+
+    case paygateTransAction.resetState.type: {
+      return initialState;
+    }
+
+    // refundPaygateTrans
+    case paygateTransAction.refundPaygateTrans.REQUEST: {
+      return {
+        ...state,
+        refundPaygateTrans: { ...apiState, loading: true }
+      };
+    }
+
+    case paygateTransAction.refundPaygateTrans.SUCCESS: {
+      return {
+        ...state,
+        refundPaygateTrans: { ...apiState, result: response }
+      };
+    }
+
+    case paygateTransAction.refundPaygateTrans.FAILURE: {
+      return {
+        ...state,
+        refundPaygateTrans: {
+          ...apiState,
+          message: { type: MSG_TYPES.ERROR, message: error.message }
+        }
+      };
+    }
+
     case paygateTransAction.getPaygateTrans.REQUEST: {
       return {
         ...initialState,

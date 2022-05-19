@@ -1,11 +1,11 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { parse, stringify } from 'query-string';
 import { useDispatch, useSelector } from 'react-redux';
 import { paygateTransAction } from 'redux/actions';
 import { useRouter } from 'next/router';
 import { useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { DataTable, Title } from 'components/common';
+import { DataTable, DateFilterForm, Title } from 'components/common';
 import * as yup from 'yup';
 import {
   websites,
@@ -169,7 +169,7 @@ const renderActions = ({ cell, dispatch }) => {
         color="warning"
         size="small"
         variant="contained"
-        style={{ width: 90 }}
+        style={{ width: 90, marginRight: 2 }}
         onClick={() => {
           router.push(
             {
@@ -182,6 +182,15 @@ const renderActions = ({ cell, dispatch }) => {
         }}
       >
         Chi tiết
+      </Button>
+      <Button
+        color="error"
+        size="small"
+        variant="contained"
+        style={{ width: 125 }}
+        onClick={() => dispatch(paygateTransAction.refundPaygateTrans.request({id}))}
+      >
+        Hủy giao dịch
       </Button>
     </>
   );
@@ -284,21 +293,62 @@ const PaygateTrans = () => {
     resolver: yupResolver(schema),
     mode: 'onBlur'
   });
-  const { paygateTrans, loading, message, defaultLimit, refesh } = useSelector(
+  const { paygateTrans, loading, message, defaultLimit, refesh, refundPaygateTrans } = useSelector(
     state => state.paygateTran
   );
 
   const { items, total, page, pageCount } = paygateTrans;
 
   useEffect(() => {
+    return () => dispatch(paygateTransAction.resetState);
+  }, []);
+
+  // Handle error of refundPaygateTrans action
+  useEffect(() => {
+    const {
+      message: { type, message },
+      loading
+    } = refundPaygateTrans;
+    if (!loading && type) {
+      toast.error(message);
+    }
+  }, [refundPaygateTrans.loading]);
+
+  // Handle success of refundPaygateTrans action
+  useEffect(() => {
+    const { result } = refundPaygateTrans;
+    if (result) {
+      const { message } = result;
+      toast.success(message);
+      onSubmit({preventDefault: x=>x});
+    }
+  }, [refundPaygateTrans.result]);
+
+  const [rangeDate, setRangeDate] = useState(()=>{
+    const params = parse(location.hash, { parseNumbers: true });
+
+    const nextParams = {
+      error: false,
+      keyDate: 1,
+      beginDate: new Date(), // Ngày default cho ô Ngày bắt đầu
+      endDate: new Date() // Ngày default cho ô Ngày ngày kết thúc
+    };
+    if (params.key_date) {
+      nextParams.keyDate = params.key_date;
+    }
+    if (params.start_date) {
+      nextParams.beginDate = new Date(params.start_date);
+    }
+    if (params.end_date) {
+      nextParams.endDate = new Date(params.end_date);
+    }
+    return nextParams;
+  });
+
+  useEffect(() => {
     if (location.hash) {
       const params = parse(location.hash, { parseNumbers: true });
-      if (params.start_date) {
-        params.start_date = new Date(params.start_date);
-      }
-      if (params.end_date) {
-        params.end_date = new Date(params.end_date);
-      }
+      
       reset(params);
       fetchPaygateTrans(params, params.offset, params.limit);
     }
@@ -313,14 +363,6 @@ const PaygateTrans = () => {
   const onSubmit = e => {
     e.preventDefault();
 
-    const [startDate, endDate] = getValues(['start_date', 'end_date']);
-    if (startDate !== null || endDate !== null) {
-      if (startDate === null || !isDateValid(startDate)) {
-        setValue('start_date', new Date());
-      } else if (endDate === null || !isDateValid(endDate)) {
-        setValue('end_date', new Date());
-      }
-    }
     handleSubmit(onGetPaygateTrans)();
   };
 
@@ -353,12 +395,13 @@ const PaygateTrans = () => {
     params.offset = offset;
     params.limit = limit;
 
-    const { start_date, end_date } = params;
+    const { beginDate: start_date, endDate: end_date, keyDate: key_date } = rangeDate;
     if (start_date !== null && end_date !== null) {
       // Ngày bắt đầu cần có time là '00:00:00'.
-      params.start_date = resetTime(start_date, 0, 0, 0).toISOString();
+      params.start_date = resetTime(new Date(start_date), 0, 0, 0).toISOString();
       // Ngày kết thúc cần có time là '23:59:59'.
-      params.end_date = resetTime(end_date, 23, 59, 59, 999).toISOString();
+      params.end_date = resetTime(new Date(end_date), 23, 59, 59, 999).toISOString();
+      params.key_date = key_date;
     }
     router.push(
       {
@@ -405,68 +448,13 @@ const PaygateTrans = () => {
                 )}
               />
             </FormControl>
-            <Controller
-              name="start_date"
-              control={control}
-              render={({ field }) => (
-                <DatePicker
-                  {...field}
-                  label="Ngày bắt đầu"
-                  inputFormat={defaultDateFormat}
-                  mask={defaultDateMask}
-                  maxDate={watch('end_date') || new Date()}
-                  onChange={date => {
-                    if (date !== null && isDateValid(date)) {
-                      const endDate = getValues('end_date');
-                      if (endDate === null) {
-                        setValue('end_date', new Date());
-                      }
-                    }
-                    field.onChange(date);
-                  }}
-                  renderInput={params => (
-                    <TextField
-                      {...params}
-                      style={defaultWidth}
-                      size={defaultSize}
-                      error={!!errors.start_date}
-                      helperText={errors.start_date?.message}
-                    />
-                  )}
-                />
-              )}
-            />
-            <Controller
-              name="end_date"
-              control={control}
-              render={({ field }) => (
-                <DatePicker
-                  {...field}
-                  label="Ngày kết thúc"
-                  inputFormat={defaultDateFormat}
-                  mask={defaultDateMask}
-                  minDate={watch('start_date')}
-                  maxDate={new Date()}
-                  onChange={date => {
-                    if (date !== null && isDateValid(date)) {
-                      const startDate = getValues('start_date');
-                      if (startDate === null) {
-                        setValue('start_date', new Date());
-                      }
-                    }
-                    field.onChange(date);
-                  }}
-                  renderInput={params => (
-                    <TextField
-                      {...params}
-                      style={defaultWidth}
-                      size={defaultSize}
-                      error={!!errors.end_date}
-                      helperText={errors.end_date?.message}
-                    />
-                  )}
-                />
-              )}
+
+            <DateFilterForm
+              width = {defaultWidth} // Độ dài của ô ngày tháng mặc định là 300
+              spacing = {2} // Khoãng cách giữa các ô mặc định là 2
+              size = {defaultSize} // Kích thước của ô (small/medium) mặc định là medium
+              value = {rangeDate}
+              onChange =  {setRangeDate}
             />
             <FormControl style={defaultWidth}>
               <InputLabel id="status_label">Trạng thái giao dịch</InputLabel>

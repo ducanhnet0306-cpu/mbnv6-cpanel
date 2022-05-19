@@ -14,6 +14,10 @@ export const paygateTransAction = {
   PAYGATE_TRANS_CLEAN_MESSAGE: 'PAYGATE_TRANS_CLEAN_MESSAGE',
   paygateTranscleanMessage: () =>
     action(paygateTransAction.PAYGATE_TRANS_CLEAN_MESSAGE, {}),
+
+  refundPaygateTrans: { ...createRequestTypes('PAYGATE_TRANS_REFUND') },
+  resetState: { type: 'PAYGATE_TRANS_INIT' },
+  
   saga: {
     *watchAll() {
       const saga = paygateTransAction.saga;
@@ -21,7 +25,8 @@ export const paygateTransAction = {
         saga.watchGetPaygateTrans,
         saga.watchGetPaygateTran,
         saga.watchUpdatePaygateTran,
-        saga.watchCheckPaygateTranStatus
+        saga.watchCheckPaygateTranStatus,
+        saga.watchRefundPaygateTrans
       ];
 
       yield utilAction.watchAll(items);
@@ -49,6 +54,12 @@ export const paygateTransAction = {
         paygateTransAction.checkPaygateTranStatus.REQUEST,
         checkPaygateTranStatus
       );
+    },
+    *watchRefundPaygateTrans() {
+      yield takeEvery(
+        paygateTransAction.refundPaygateTrans.REQUEST,
+        refundPaygateTrans
+      );
     }
   }
 };
@@ -71,4 +82,9 @@ const updatePaygateTran = utilAction.bind(
 const checkPaygateTranStatus = utilAction.bind(
   paygateTransAction.checkPaygateTranStatus,
   paygateTransServices.checkPaygateTranStatus
+);
+
+const refundPaygateTrans = utilAction.bind(
+  paygateTransAction.refundPaygateTrans,
+  paygateTransServices.refundPaygateTrans
 );
