@@ -65,6 +65,10 @@ const AddCategoryBrand = () => {
     mode: 'onBlur'
   });
 
+  const onBackToList = () => {
+    router.back();
+  };
+
   useEffect(() => {
     return () => dispatch(categoryAction.clearAllModifyCategoryBrand());
   }, []);
@@ -298,7 +302,9 @@ const AddCategoryBrand = () => {
             Thêm mới
           </Button>
 
-          <Button variant="outlined">Quay lại</Button>
+          <Button variant="outlined" onClick={onBackToList}>
+            Quay lại
+          </Button>
         </Stack>
       </form>
     </MainContent>
