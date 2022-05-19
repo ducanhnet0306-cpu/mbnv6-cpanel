@@ -72,9 +72,11 @@ export const initialState = {
 
   getCategoryBrands: {
     loading: false,
-    getCategoryBrands: [],
-    message: { type: null, content: null }
+    message: { ...DEFAULT_MSG },
+    getCategoryBrands: []
   },
+
+  loadCategoryBrands: { ...DEFAULT_MSG },
 
   deleteCategoryBrand: { ...DEFAULT_MSG },
 
@@ -709,44 +711,43 @@ function categoryReducer(state = initialState, action) {
       };
 
     // Get Category_Brands
-    case categoryAction.getCategoryBrands.REQUEST:
+    case categoryAction.getCategoryBrands.REQUEST: {
       return {
         ...state,
         getCategoryBrands: {
-          ...state.getCategoryBrands,
           loading: true,
-          getCategoryBrands: []
+          getCategoryBrands: [],
+          message: { ...DEFAULT_MSG }
         }
       };
+    }
 
-    case categoryAction.getCategoryBrands.SUCCESS:
-      // Add 'index' property.
-      const { total, items } = response;
-      const pageInfo = getPageInfo(p.offset, p.limit, total);
-      const getCategoryBrands = items.map((item, index) => ({
-        ...item,
-        index: p.offset + index + 1
-      }));
+    case categoryAction.getCategoryBrands.SUCCESS: {
+      addIndex(response, 0);
 
       return {
         ...state,
         getCategoryBrands: {
           ...state.getCategoryBrands,
           loading: false,
-          pageCount: pageInfo.pageCount,
-          getCategoryBrands
+          getCategoryBrands: response
         }
       };
-    case categoryAction.getCategoryBrands.FAILURE:
+    }
+
+    case categoryAction.getCategoryBrands.FAILURE: {
       return {
-        ...state,
+        ...initialState,
         getCategoryBrands: {
           ...state.getCategoryBrands,
           loading: false,
-          message: { type: MSG_TYPES.ERROR, content: action.error?.message }
+          message: {
+            type: MSG_TYPES.ERROR,
+            content: action.error?.message
+          }
         }
       };
-
+    }
     // Delete Category Brand
     case categoryAction.deleteCategoryBrand.REQUEST:
       return { ...state, deleteCategoryBrand: { ...DEFAULT_MSG } };
@@ -800,6 +801,26 @@ function categoryReducer(state = initialState, action) {
         }
       };
 
+    case categoryAction.loadCategoryBrands.REQUEST:
+      return { ...state, loadCategoryBrands: { ...DEFAULT_MSG } };
+
+    case categoryAction.loadCategoryBrands.SUCCESS:
+      return {
+        ...state,
+        loadCategoryBrands: {
+          type: MSG_TYPES.SUCCESS,
+          content: response.message
+        }
+      };
+    case categoryAction.loadCategoryBrands.FAILURE:
+      return {
+        ...state,
+        loadCategoryBrands: {
+          type: MSG_TYPES.ERROR,
+          content: error?.message
+        }
+      };
+
     case categoryAction.CLEAR_ALL_MODIFY_CATEGORY_BRAND:
       return {
         ...state,
@@ -808,6 +829,18 @@ function categoryReducer(state = initialState, action) {
           loading: false,
           message: { ...DEFAULT_MSG }
         }
+      };
+
+    case categoryAction.CLEAR_ALL_GET_CATEGORY_BRANDS:
+      return {
+        ...state,
+        getCategoryBrands: {
+          loading: false,
+          getCategoryBrands: [],
+          message: { ...DEFAULT_MSG }
+        },
+        deleteCategoryBrand: { ...DEFAULT_MSG },
+        loadCategoryBrands: { ...DEFAULT_MSG }
       };
 
     // CLEAN.

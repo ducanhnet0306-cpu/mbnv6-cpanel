@@ -18,9 +18,13 @@ const CategoryBrands = () => {
   const [idToDelete, setIdToDelete] = useState(null);
 
   const {
-    getCategoryBrands: { getCategoryBrands },
-    loading,
-    deleteCategoryBrand: deleteCategoryBrandMessage
+    getCategoryBrands: {
+      getCategoryBrands,
+      loading,
+      message: getCategoryBrandsMessage
+    },
+    deleteCategoryBrand: deleteCategoryBrandMessage,
+    loadCategoryBrands: loadCategoryBrandMessage
   } = useSelector(state => state.category);
 
   const renderCategoryBrands = () => {
@@ -30,6 +34,27 @@ const CategoryBrands = () => {
   useEffect(() => {
     renderCategoryBrands();
   }, []);
+
+  useEffect(() => {
+    if (getCategoryBrandsMessage.content) {
+      const { content, type } = getCategoryBrandsMessage;
+      toast(content, { type });
+    }
+  }, [getCategoryBrandsMessage]);
+
+  useEffect(() => {
+    return () => dispatch(categoryAction.clearAllGetCategoryBrands());
+  }, []);
+
+  useEffect(() => {
+    if (loadCategoryBrandMessage.content) {
+      const { type, content } = loadCategoryBrandMessage;
+      toast(content, { type });
+      if (type === MSG_TYPES.SUCCESS) {
+        renderCategoryBrands();
+      }
+    }
+  }, [loadCategoryBrandMessage]);
 
   // Delete message.
   useEffect(() => {
@@ -57,7 +82,18 @@ const CategoryBrands = () => {
     setIdToDelete(null);
   };
 
+  const onLoadCateBrands = useCallback(() => {
+    dispatch(categoryAction.loadCategoryBrands.request());
+  });
+
   const columns = useMemo(() => [
+    {
+      Header: 'STT',
+      headerAlign: 'center',
+      align: 'center',
+      accessor: 'index',
+      width: 70
+    },
     { accessor: 'category_id', Header: 'ID' },
     { Header: 'Tên', accessor: 'category_name', width: 170 },
     {
@@ -94,14 +130,20 @@ const CategoryBrands = () => {
           variant="outlined"
           onClick={e => {
             e.preventDefault();
-            //let site_id = getValues('site_id');
             router.push({
               pathname: '/categories/category-brands/add'
-              //hash: stringify({ site_id: site_id })
             });
           }}
         >
           Thêm mới
+        </Button>
+
+        <Button
+          color="secondary"
+          variant="outlined"
+          onClick={() => onLoadCateBrands()}
+        >
+          Áp dụng
         </Button>
       </Stack>
 

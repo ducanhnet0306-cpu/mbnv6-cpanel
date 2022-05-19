@@ -51,6 +51,15 @@ export const categoryAction = {
     ...createRequestTypes('CATEGORY_ADD_CATEGORY_BRANDS')
   },
 
+  loadCategoryBrands: {
+    ...createRequestTypes('LOAD_CATEGORY_BRANDS')
+  },
+
+  CLEAR_ALL_GET_CATEGORY_BRANDS:
+    'CATEGORY_BRANDS_CLEAR_ALL_GET_CATEGORY_BRANDS',
+  clearAllGetCategoryBrands: () =>
+    action(categoryAction.CLEAR_ALL_GET_CATEGORY_BRANDS),
+
   CLEAR_ALL_MODIFY_CATEGORY_BRAND:
     'CATEGORY_BRAND_CLEAR_ALL_MODIFY_CATEGORY_BRAND',
   clearAllModifyCategoryBrand: () =>
@@ -78,7 +87,8 @@ export const categoryAction = {
         saga.watchGetCategoryConfig,
         saga.watchGetCategoryBrands,
         saga.watchDeleteCategoryBrands,
-        saga.watchAddCategoryBrand
+        saga.watchAddCategoryBrand,
+        saga.watchLoadCategoryBrand
       ];
 
       yield utilAction.watchAll(items);
@@ -191,6 +201,13 @@ export const categoryAction = {
         categoryAction.addCategoryBrand.REQUEST,
         addCategoryBrand
       );
+    },
+
+    *watchLoadCategoryBrand() {
+      yield takeEvery(
+        categoryAction.loadCategoryBrands.REQUEST,
+        loadCategoryBrands
+      );
     }
   }
 };
@@ -288,4 +305,9 @@ const deleteCategoryBrand = utilAction.bind(
 const addCategoryBrand = utilAction.bind(
   categoryAction.addCategoryBrand,
   categoryServices.addCategoryBrand
+);
+
+const loadCategoryBrands = utilAction.bind(
+  categoryAction.loadCategoryBrands,
+  categoryServices.loadCategoryBrands
 );

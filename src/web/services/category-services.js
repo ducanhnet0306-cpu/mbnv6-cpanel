@@ -39,5 +39,6 @@ export const categoryServices = {
 
   getCategoryBrands: () => usePrivateApi().get(`categories/brands`),
   deleteCategoryBrand: p => usePrivateApi().delete(`categories/${p.id}/brands`),
-  addCategoryBrand: p => usePrivateApi().post(`categories/brands`, p)
+  addCategoryBrand: p => usePrivateApi().post(`categories/brands`, p),
+  loadCategoryBrands: () => usePrivateApi().post(`cache/category_brands`)
 };
