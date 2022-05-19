@@ -258,7 +258,6 @@ const Reward = ({ isAdd }) => {
                   label="Ngày bắt đầu"
                   inputFormat={defaultDateFormat}
                   mask={defaultDateMask}
-                  maxDate={watch('end_date') || new Date()}
                   onChange={date => {
                     if (date !== null && isDateValid(date)) {
                       const endDate = getValues('end_date');
@@ -289,7 +288,6 @@ const Reward = ({ isAdd }) => {
                   label="Ngày kết thúc"
                   inputFormat={defaultDateFormat}
                   mask={defaultDateMask}
-                  minDate={watch('start_date')}
                   onChange={date => {
                     if (date !== null && isDateValid(date)) {
                       const startDate = getValues('start_date');

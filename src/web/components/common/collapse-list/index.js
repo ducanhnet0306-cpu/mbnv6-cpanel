@@ -2,7 +2,11 @@ import { Collapse, ListItem } from '@mui/material';
 import { useState } from 'react';
 import ExpandMore from '@mui/icons-material/ExpandMore';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
-import { CollapseListWrapper, ListSubheaderWrapper } from './styles';
+import {
+  CollapseListWrapper,
+  CollapseTitleWrapper,
+  ListSubheaderWrapper
+} from './styles';
 import PropTypes from 'prop-types';
 
 const propTypes = {
@@ -31,7 +35,7 @@ const CollapseList = props => {
       subheader={
         <ListSubheaderWrapper onClick={toggleCollapse}>
           {open ? <ExpandMore /> : <ChevronRightIcon />}
-          <span>{title}</span>
+          <CollapseTitleWrapper>{title}</CollapseTitleWrapper>
         </ListSubheaderWrapper>
       }
     >

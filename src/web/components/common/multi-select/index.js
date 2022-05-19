@@ -4,11 +4,20 @@ import PropTypes from 'prop-types';
 
 const propTypes = {
   /** Mảng của { id: '', name: '' }. */
-  data: PropTypes.array
+  data: PropTypes.array,
+  /** Key của value (dùng để biết giá trị nào được chọn).
+   * @default 'id' */
+  valueKey: PropTypes.string,
+  /** Key của title (Dùng để biết giá trị nào hiển thị trong options
+   * cũng như `TextField`).
+   * @default 'name' */
+  titleKey: PropTypes.string
 };
 
 const defaultProps = {
-  data: []
+  data: [],
+  valueKey: 'id',
+  titleKey: 'name'
 };
 
 /**
@@ -16,7 +25,10 @@ const defaultProps = {
  * Truyền props của `Select`. Lưu ý data có dạng `[{ id: '', name: '' }]`.
  */
 export const MultiSelect = forwardRef((props, ref) => {
-  const { data, ...rest } = props;
+  const { data, valueKey, titleKey, ...rest } = props;
+
+  const getValue = item => item[valueKey];
+  const getTitle = item => item[titleKey];
 
   return (
     <Select
@@ -26,12 +38,12 @@ export const MultiSelect = forwardRef((props, ref) => {
       renderValue={selected => (
         <Stack flexWrap="wrap" direction="row" gap={0.5}>
           {selected.map(value => {
-            const item = data.find(p => p.id === value);
+            const item = data.find(p => p[valueKey] === value);
             if (item)
               return (
                 <Chip
                   key={value}
-                  label={item.name}
+                  label={getTitle(item)}
                   variant="outlined"
                   color="success"
                 />
@@ -42,8 +54,8 @@ export const MultiSelect = forwardRef((props, ref) => {
       )}
     >
       {data.map(item => (
-        <MenuItem key={item.id} value={item.id}>
-          {item.name}
+        <MenuItem key={item.id} value={getValue(item)}>
+          {getTitle(item)}
         </MenuItem>
       ))}
     </Select>

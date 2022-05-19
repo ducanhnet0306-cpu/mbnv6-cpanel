@@ -48,6 +48,7 @@ import {
 import {
   couponServices,
   invoiceServices,
+  serviceServices,
   walletPaygateServices
 } from 'services';
 import { compareDesc, endOfDay, startOfDay } from 'date-fns';
@@ -133,6 +134,7 @@ const RewardRule = ({ isAdd }) => {
   const [invoiceTypes, setInvoiceTypes] = useState([]);
   const [paygates, setPaygates] = useState([]);
   const [rewardTypes, setRewardTypes] = useState([]);
+  const [services, setServices] = useState([]);
   const [unmounted, setUnmounted] = useState(false);
 
   const {
@@ -163,6 +165,7 @@ const RewardRule = ({ isAdd }) => {
     getPaygates();
     getRewardTypes();
     getInvoiceTypes();
+    getServices();
   }, []);
 
   // Lấy id từ route.
@@ -225,6 +228,17 @@ const RewardRule = ({ isAdd }) => {
         toast.error(
           response.message || 'Không lấy được thông tin Loại hóa đơn'
         );
+      }
+    }
+  };
+
+  const getServices = async () => {
+    const { response, success } = await serviceServices.getServices();
+    if (unmounted === false) {
+      if (success) {
+        setServices(response);
+      } else {
+        toast.error(response.message || 'Không lấy được Danh sách mã dịch vụ');
       }
     }
   };
@@ -402,19 +416,24 @@ const RewardRule = ({ isAdd }) => {
       </CollapseListItem>
 
       <CollapseListItem>
-        <Controller
-          name="rule_service_codes"
-          control={control}
-          render={({ field }) => (
-            <MultiInput
-              {...field}
-              sx={defaultSx}
-              label="Danh sách mã dịch vụ được áp dụng"
-              size={defaultSize}
-              inputProps={{ maxLength: 36 }}
-            />
-          )}
-        />
+        <FormControl fullWidth sx={defaultSx} size={defaultSize}>
+          <InputLabel id="rule_service_codes_label">
+            Danh sách mã dịch vụ được áp dụng
+          </InputLabel>
+          <Controller
+            name="rule_service_codes"
+            control={control}
+            render={({ field }) => (
+              <MultiSelect
+                {...field}
+                labelId="rule_service_codes_label"
+                label="Danh sách mã dịch vụ được áp dụng"
+                valueKey="code"
+                data={services}
+              />
+            )}
+          />
+        </FormControl>
       </CollapseListItem>
 
       <CollapseListItem>
@@ -442,7 +461,7 @@ const RewardRule = ({ isAdd }) => {
             render={({ field }) => (
               <NumberInput
                 {...field}
-                label="Số lượng từ"
+                label="Số ngày dịch vụ từ"
                 size={defaultSize}
                 error={!!errors.rule_quantity_from}
                 helperText={errors.rule_quantity_from?.message}
@@ -597,23 +616,11 @@ const RewardRule = ({ isAdd }) => {
               numberRange={watch('rule_amounts')}
               size={defaultSize}
               error={!!errors.reward_amounts}
-              helperText={errors.reward_amounts?.message}
+              helperText={
+                errors.reward_amounts?.message ||
+                '* Nhập số tiền ứng với khoản tiền được áp dụng'
+              }
             />
-          )}
-        />
-      </CollapseListItem>
-
-      <CollapseListItem>
-        <Controller
-          name="reward_multi_coupon"
-          control={control}
-          render={({ field }) => (
-            <FormGroup sx={defaultSx}>
-              <FormControlLabel
-                control={<Checkbox {...field} checked={field.value} />}
-                label="Áp dụng mã thưởng cho tất cả"
-              />
-            </FormGroup>
           )}
         />
       </CollapseListItem>
@@ -644,6 +651,64 @@ const RewardRule = ({ isAdd }) => {
             <NumberInput
               {...field}
               label="Số ngày sử dụng mã thưởng"
+              size={defaultSize}
+              sx={defaultSx}
+            />
+          )}
+        />
+      </CollapseListItem>
+
+      {watch('reward_coupon_later') == RewardCouponLaterStatus.LaterUsed && (
+        <CollapseListItem>
+          <FormControl fullWidth sx={defaultSx} size={defaultSize}>
+            <InputLabel id="invoice_type_id_label">
+              Áp dụng cho loại hóa đơn dùng sau
+            </InputLabel>
+            <Controller
+              name="invoice_type_id"
+              control={control}
+              render={({ field }) => (
+                <Select
+                  {...field}
+                  labelId="invoice_type_id_label"
+                  label="Áp dụng cho loại hóa đơn dùng sau"
+                >
+                  {invoiceTypes.map(item => (
+                    <MenuItem key={item.id} value={item.id}>
+                      {item.name}
+                    </MenuItem>
+                  ))}
+                </Select>
+              )}
+            />
+          </FormControl>
+        </CollapseListItem>
+      )}
+
+      <CollapseListItem>
+        <Controller
+          name="limit_per_user"
+          control={control}
+          render={({ field }) => (
+            <NumberInput
+              {...field}
+              label="Số lần sử dụng mã thưởng cho 1 tài khoản"
+              size={defaultSize}
+              sx={defaultSx}
+            />
+          )}
+        />
+      </CollapseListItem>
+
+      <CollapseListItem>
+        <Controller
+          name="limit_max_amount"
+          control={control}
+          render={({ field }) => (
+            <NumberInput
+              {...field}
+              label="Giới hạn về số tiền"
+              isCurrency
               size={defaultSize}
               sx={defaultSx}
             />
@@ -708,56 +773,18 @@ const RewardRule = ({ isAdd }) => {
             {/* Group Chương trình thưởng. */}
             {renderRewardGroup()}
 
-            <FormControl fullWidth sx={defaultSx} size={defaultSize}>
-              <InputLabel id="invoice_type_id_label">
-                Áp dụng cho loại hóa đơn dùng sau
-              </InputLabel>
-              <Controller
-                name="invoice_type_id"
-                control={control}
-                render={({ field }) => (
-                  <Select
-                    {...field}
-                    labelId="invoice_type_id_label"
-                    label="Áp dụng cho loại hóa đơn dùng sau"
-                  >
-                    {invoiceTypes.map(item => (
-                      <MenuItem key={item.id} value={item.id}>
-                        {item.name}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                )}
-              />
-            </FormControl>
-
             <Controller
-              name="limit_per_user"
+              name="reward_multi_coupon"
               control={control}
               render={({ field }) => (
-                <NumberInput
-                  {...field}
-                  label="Số lần sử dụng mã thưởng cho 1 tài khoản"
-                  size={defaultSize}
-                  sx={defaultSx}
-                />
+                <FormGroup sx={defaultSx}>
+                  <FormControlLabel
+                    control={<Checkbox {...field} checked={field.value} />}
+                    label="Áp dụng mã thưởng cho tất cả"
+                  />
+                </FormGroup>
               )}
             />
-
-            <Controller
-              name="limit_max_amount"
-              control={control}
-              render={({ field }) => (
-                <NumberInput
-                  {...field}
-                  label="Giới hạn về số tiền"
-                  isCurrency
-                  size={defaultSize}
-                  sx={defaultSx}
-                />
-              )}
-            />
-
             <Controller
               name="publish"
               control={control}

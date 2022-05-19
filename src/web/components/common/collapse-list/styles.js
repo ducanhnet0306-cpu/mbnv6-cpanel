@@ -17,3 +17,7 @@ export const ListSubheaderWrapper = styled('div')`
   cursor: pointer;
   border-bottom: 1px solid #d9d9d9;
 `;
+
+export const CollapseTitleWrapper = styled('span')`
+  font-weight: bold;
+`;
