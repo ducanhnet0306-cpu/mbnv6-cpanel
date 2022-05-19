@@ -72,7 +72,7 @@ export const NumberInput = forwardRef((props, ref) => {
       {...rest}
       ref={ref}
       onChange={changeValueHandler}
-      helperText={error ? helperText : formattedValue + suffix}
+      helperText={helperText || formattedValue + suffix}
       onBlur={onValidate}
     />
   );
