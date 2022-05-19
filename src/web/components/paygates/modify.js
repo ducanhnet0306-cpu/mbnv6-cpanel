@@ -99,10 +99,6 @@ const ModifyPaygates = ({ type }) => {
   }, [result]);
 
   useEffect(() => {
-    if (type === 'edit') reset({ ...result });
-  }, [result]);
-
-  useEffect(() => {
     if (modifyWalletPaygate.message.type)
       toast(modifyWalletPaygate.message.content);
   }, [modifyWalletPaygate.message.type]);
@@ -306,8 +302,7 @@ const ModifyPaygates = ({ type }) => {
                     {...field}
                     id={field.name}
                     type="number"
-                    label="Vị trí"
-                    defaultValue={field.value || 0}
+                    label="Sắp xếp"
                     error={!!errors.sort}
                     helperText={errors.sort ? errors.sort?.message : ''}
                     inputRef={field.ref}

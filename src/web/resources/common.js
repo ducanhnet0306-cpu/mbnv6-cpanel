@@ -372,5 +372,16 @@ export const resources = {
     updatePageTitle: 'Chỉnh sửa mục lục',
     nameIsRequired: 'Thiếu thông tin Tên',
     urlIsRequired: 'Thiếu thông tin Url'
+  },
+
+  link: {
+    linkTypeIdIsRequired: 'Thiếu thông tin loại',
+    nameIsRequired: 'Thiếu thông tin tên',
+    codeIsRequired: 'Thiếu thông tin mã',
+    sortIsRequired: 'Thiếu thông tin sắp xếp',
+    sortIsInvalid: 'Thông tin sắp xếp không hợp lệ',
+    publishRequired: 'Thiếu thông tin trạng thái',
+    noFollowIsRequired: 'Thiếu thông tin theo dõi',
+    targetBlankIsRequired: 'Thiếu thông tin mục tiêu rỗng'
   }
 };

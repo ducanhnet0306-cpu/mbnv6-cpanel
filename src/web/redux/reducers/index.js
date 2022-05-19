@@ -46,6 +46,7 @@ import paygateTransferReducer from './paygate-transfer-reducer';
 import walletPaygateReducer from './wallet-paygate-reducer';
 import sourceReducer from './source-reducer';
 import seoTypeReducer from './seo-type-reducer';
+import linkReducer from './link-reducer';
 
 const rootReducer = combineReducers({
   city: cityReducer,
@@ -95,7 +96,8 @@ const rootReducer = combineReducers({
   paygateTransfer: paygateTransferReducer,
   walletPaygate: walletPaygateReducer,
   source: sourceReducer,
-  seoType: seoTypeReducer
+  seoType: seoTypeReducer,
+  link: linkReducer
 });
 
 export default rootReducer;
