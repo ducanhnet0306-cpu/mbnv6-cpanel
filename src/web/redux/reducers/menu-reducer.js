@@ -24,16 +24,27 @@ function menuReducer(state = initialState, action) {
     case menuAction.getMenu.SUCCESS: {
       const menus = response.menus;
       const parentIds = menus['0'].childs || [];
+      const parents = [];
 
-      const parents = parentIds.map(id => {
+      parentIds.forEach(id => {
         const parent = menus[id];
-        const subMenu = parent.childs.map(childId => menus[childId]);
+        if (parent) {
+          const subMenu = [];
+          if (parent.childs) {
+            parent.childs.forEach(childId => {
+              const child = menus[childId];
+              if (child) {
+                subMenu.push(child);
+              }
+            });
+          }
 
-        return {
-          menu: parent.name,
-          icon: getMuiIcon(parent.icon_url),
-          subMenu
-        };
+          parents.push({
+            menu: parent.name,
+            icon: getMuiIcon(parent.icon_url),
+            subMenu
+          });
+        }
       });
 
       return {
