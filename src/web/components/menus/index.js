@@ -61,6 +61,7 @@ const ModifyMenu = ({ isAdd }) => {
     reset,
     setValue,
     watch,
+    getValues,
     formState: { errors, isDirty }
   } = useForm({
     defaultValues: formDefaultValues,
@@ -139,7 +140,9 @@ const ModifyMenu = ({ isAdd }) => {
   };
 
   const onConfirmAdd = () => {
-    reset({ ...formDefaultValues });
+    // Giữ lại thông tin parent.
+    const { parent_id, parent_name } = getValues();
+    reset({ ...formDefaultValues, parent_id, parent_name });
     setOpenConfirm(false);
   };
 
