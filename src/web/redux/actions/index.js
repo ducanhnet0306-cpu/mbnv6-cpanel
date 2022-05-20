@@ -46,3 +46,4 @@ export * from './wallet-paygate-action';
 export * from './paygate-transfer-action';
 export * from './source-action';
 export * from './seo-type-action';
+export * from './link-action';
