@@ -47,6 +47,8 @@ const defaultParamsReferTypeFilter = {
   model_id: 0
 };
 
+const defaultLimit = 20
+
 const defaultParamsCategoryFilter = {
   0: 0
 };
@@ -283,12 +285,14 @@ const Seos = () => {
     });
   };
 
-  const handlePost = e => {
+  const handlePost = (e, offset) => {
     e.preventDefault();
 
     defaultInput = {
       ...defaultInput,
-      ...input
+      ...input,
+      offset: offset || 0,
+      limit: defaultLimit
     };
 
     router.push(
@@ -304,6 +308,11 @@ const Seos = () => {
       { shallow: true }
     );
     dispatch(seoAction.getSeos.request({ ...defaultInput }));
+  };
+
+  const onPageChange = (e, page) => {
+    let offset = page === 1 ? 0 : (page - 1) * defaultLimit;
+    handlePost({preventDefault:x=>x}, offset);
   };
 
   // Effects.
@@ -978,11 +987,14 @@ const Seos = () => {
         </Paper>
         <DataTable
           stickyHeader
-          mode="none"
+          limit={defaultLimit}
+          mode="normal"
           loading={loading}
           columns={columns}
-          onChange={() => 0}
-          items={Array.isArray(seos) ? seos : []}
+          onChange={onPageChange}
+          items={seos.items || []}
+          page={seos.page}
+          pageCount={seos.pageCount}
         />
       </MainContent>
     </>
