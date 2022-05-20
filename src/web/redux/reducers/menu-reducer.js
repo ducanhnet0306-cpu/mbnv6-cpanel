@@ -1,14 +1,6 @@
 import { menuAction } from 'redux/actions';
 import { DEFAULT_MSG, getMuiIcon, getPageInfo, MSG_TYPES } from 'utils';
 
-var Menu = function (menu, icon, subMenu = []) {
-  return {
-    menu: menu,
-    icon: getMuiIcon(icon),
-    subMenu: subMenu
-  };
-};
-
 export const initialState = {
   getMenu: [],
   menuConfig: null,
@@ -26,36 +18,28 @@ export const initialState = {
 };
 
 function menuReducer(state = initialState, action) {
-  let { type, response, p } = action;
+  const { type, response, p } = action;
 
   switch (type) {
     case menuAction.getMenu.SUCCESS: {
-      let temp = Object.values(response.menus);
+      const menus = response.menus;
+      const parentIds = menus['0'].childs || [];
 
-      let parents = temp.filter(x => (x.parent_id === 0) & (x.id !== 0));
+      const parents = parentIds.map(id => {
+        const parent = menus[id];
+        const subMenu = parent.childs.map(childId => menus[childId]);
 
-      let children = temp.reduce((accumulator, currentValue) => {
-        let key = currentValue['parent_id'];
-
-        if (key === 0) return accumulator;
-
-        if (!accumulator[key]) {
-          accumulator[key] = [];
-        }
-
-        accumulator[key].push(currentValue);
-
-        return accumulator;
-      }, {});
-
-      let menu = parents.map(x =>
-        Menu(x.name, x.icon_url, children[x.id] || [])
-      );
+        return {
+          menu: parent.name,
+          icon: getMuiIcon(parent.icon_url),
+          subMenu
+        };
+      });
 
       return {
         ...state,
-        getMenu: menu,
-        menuConfig: response.menus
+        getMenu: parents,
+        menuConfig: menus
       };
     }
 
