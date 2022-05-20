@@ -49,6 +49,7 @@ const defaultParamsCategoryFilter = {
 };
 
 let cities = [];
+const defaultLimit = 20
 
 const RenderCommand = ({ cell, dispatch, router }) => {
   const { id } = cell.row.original;
@@ -229,14 +230,16 @@ const Seo = () => {
     });
   };
 
-  const handlePost = e => {
+  const handlePost = (e, offset) => {
     e.preventDefault();
 
     defaultInput = {
       ...defaultInput,
-      ...input
+      ...input,
+      offset: offset || 0,
+      limit: defaultLimit
     };
-
+    
     router.push(
       {
         pathname: '/seos/templates',
@@ -250,6 +253,11 @@ const Seo = () => {
       { shallow: true }
     );
     dispatch(seoTemplateAction.getSeoTemplates.request({ ...defaultInput }));
+  };
+
+  const onPageChange = (e, page) => {
+    let offset = page === 1 ? 0 : (page - 1) * defaultLimit;
+    handlePost({preventDefault:x=>x}, offset);
   };
 
   // Effects.
@@ -516,7 +524,7 @@ const Seo = () => {
       Cell: cell => RenderCommand({ cell, dispatch, router })
     }
   ];
-
+  
   return (
     <>
       <MainContent>
@@ -805,11 +813,14 @@ const Seo = () => {
         </Paper>
         <DataTable
           stickyHeader
-          mode="none"
+          limit={defaultLimit}
+          mode="normal"
           loading={loading}
           columns={columns}
-          onChange={() => 0}
-          items={Array.isArray(seoTemplates) ? seoTemplates : []}
+          onChange={onPageChange}
+          items={seoTemplates.items || []}
+          page={seoTemplates.page}
+          pageCount={seoTemplates.pageCount}
         />
       </MainContent>
     </>

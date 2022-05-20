@@ -1,11 +1,17 @@
-import { addIndex, DEFAULT_MSG, MSG_TYPES } from 'utils';
+import { addIndex, DEFAULT_MSG, getPageInfo, MSG_TYPES } from 'utils';
 const { seoTemplateAction, singleSeoActions } = require('redux/actions');
 
 const apiState = { loading: false, message: { ...DEFAULT_MSG }, result: null };
 
 const initialState = {
   uploadImage: null,
-  seoTemplates: [],
+  seoTemplates: {
+    total: 0,
+    items: [],
+    page: 0,
+    pageCount: 0,
+    message: { type: null, content: null }
+  },
   loading: false,
   open: false,
   message: {
@@ -50,16 +56,26 @@ function seoTemplateReducer(state = initialState, action) {
       return {
         ...state,
         loading: true,
-        seoTemplates: [],
+        seoTemplates: {
+          ...state.seoTemplates,
+          items: []
+        },
         message: null
       };
     }
     case seoTemplateAction.getSeoTemplates.SUCCESS: {
-      addIndex(res.items, 0);
-
+      let { items, total } = res;
+      let pageInfo = getPageInfo(p.offset, p.limit, total);
+      addIndex(items, parseInt(p.offset));
       return {
         ...state,
-        seoTemplates: res.items,
+        seoTemplates: {
+          ...state.seoTemplates,
+          items,
+          total: total,
+
+          ...pageInfo
+        },
         loading: false,
         onDelete: false
       };
