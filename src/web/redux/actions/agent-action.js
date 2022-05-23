@@ -37,6 +37,11 @@ export const agentAction = {
     ...createRequestTypes('AGENT_PUT_COMMISSION_AGENTS')
   },
 
+  addAgent: { ...createRequestTypes('AGENT_ADD_AGENT') },
+
+  CLEAR_ALL_ADD_AGENT: 'AGENT_CLEAR_ALL_ADD_AGENT',
+  clearAllAddAgent: () => action(agentAction.CLEAR_ALL_ADD_AGENT),
+
   // Saga Watchers.
   saga: {
     *watchAll() {
@@ -50,7 +55,8 @@ export const agentAction = {
         saga.watchGetAgentSelfChilds,
         saga.watchAddInvitation,
         saga.watchGetCommissionTypes,
-        saga.watchUpdateAgentCommission
+        saga.watchUpdateAgentCommission,
+        saga.watcAddAgent
       ];
 
       yield utilAction.watchAll(items);
@@ -91,6 +97,9 @@ export const agentAction = {
         agentAction.updateAgentCommission.REQUEST,
         updateAgentCommission
       );
+    },
+    *watcAddAgent() {
+      yield takeEvery(agentAction.addAgent.REQUEST, addAgent);
     }
   }
 };
@@ -128,3 +137,5 @@ const updateAgentCommission = utilAction.bind(
   agentAction.updateAgentCommission,
   agentServices.updateAgentCommission
 );
+
+const addAgent = utilAction.bind(agentAction.addAgent, agentServices.addAgent);

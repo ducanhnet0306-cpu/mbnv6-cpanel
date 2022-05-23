@@ -5,7 +5,9 @@ import {
   TextField,
   InputLabel,
   Select,
-  FormControl
+  FormControl,
+  Autocomplete,
+  Popper
 } from '@mui/material';
 import { memo, useEffect, useMemo, useState, useCallback } from 'react';
 import { parse, stringify } from 'query-string';
@@ -22,8 +24,11 @@ import {
   CommissionAgentConfirmation,
   DataTable,
   RenderIsActive,
-  RenderDate
+  RenderDate,
+  ButtonCells
 } from 'components/common';
+import { DateFilterForm } from 'components/common/date-filter';
+import { DATE_RANGE_TYPES } from 'utils';
 
 const defaultSx = { width: 200 };
 const defaultPage = 1;
@@ -38,16 +43,6 @@ const MenuProps = {
       width: 200
     }
   }
-};
-
-const formDefaultValues = {
-  keyword: '',
-  keyword_type: '',
-  agent_type_id: 0,
-  city_id: 0,
-  date_type: '',
-  status: '',
-  manage_by: 0
 };
 
 const keyword_types = [
@@ -110,6 +105,11 @@ const data_agent_types = [
   { id: 21, name: 'Đại lý cấp con' }
 ];
 
+const defaultCompact = [
+  { id: 0, user_name: 'Tất cả' },
+  { id: -1, user_name: 'Tôi chăm sóc' }
+];
+
 const Agent = () => {
   // Init
   const dispatch = useDispatch();
@@ -141,8 +141,32 @@ const Agent = () => {
   const [agentName, setAgentName] = useState(null);
   const [reviewDate, setReviewDate] = useState(null);
 
-  const { control, handleSubmit, reset, getValues } = useForm({
-    defaultValues: formDefaultValues,
+  const [rangeDate, setRangeDate] = useState({
+    error: false,
+    keyDate: DATE_RANGE_TYPES.TEN_DAYS,
+    beginDate: '',
+    endDate: ''
+  });
+
+  useEffect(() => {
+    setValue('start_date', rangeDate.beginDate);
+    setValue('end_date', rangeDate.endDate);
+    setValue('key_date', rangeDate.keyDate);
+  }, [rangeDate]);
+
+  const { control, handleSubmit, reset, getValues, setValue } = useForm({
+    defaultValues: {
+      keyword: '',
+      keyword_type: '',
+      agent_type_id: 0,
+      city_id: 0,
+      date_type: '',
+      status: '',
+      manage_by: 0,
+      start_date: '',
+      end_date: '',
+      key_date: 1
+    },
     mode: 'onBlur'
   });
 
@@ -308,6 +332,181 @@ const Agent = () => {
 
   const data = { id, phoneNumber, agentName, reviewDate, commissionTypes };
   // Render
+
+  const renderActions = cell => {
+    const {
+      user_id: id,
+      contract_no,
+      agent_name,
+      reviewed_date,
+      commission_approved_at,
+      phone,
+      agent_type_id
+    } = cell.row.original;
+
+    const parent_id = id;
+    const user_id = id;
+    return (
+      <div>
+        <ButtonCells
+          buttons={[
+            <Button
+              color="primary"
+              size="small"
+              variant="outlined"
+              onClick={e => {
+                e.preventDefault();
+                router.push(
+                  {
+                    pathname: '/agents/edit',
+                    hash: stringify({ id })
+                  },
+                  null,
+                  { shallow: false }
+                );
+              }}
+            >
+              {'Sửa'}
+            </Button>,
+
+            <Button
+              color="primary"
+              size="small"
+              variant="outlined"
+              onClick={e => {
+                e.preventDefault();
+                router.push(
+                  {
+                    pathname: '/agents'
+                    // hash: stringify({ id })
+                  },
+                  null,
+                  { shallow: false }
+                );
+              }}
+            >
+              {'Thống kê'}
+            </Button>,
+
+            <Button
+              color="primary"
+              size="small"
+              variant="outlined"
+              onClick={() =>
+                onReview(id, contract_no, agent_name, reviewed_date)
+              }
+            >
+              {'Xét duyệt'}
+            </Button>,
+
+            <Button
+              color="primary"
+              size="small"
+              variant="outlined"
+              onClick={() =>
+                onCommission(
+                  id,
+                  contract_no,
+                  agent_name,
+                  commission_approved_at
+                )
+              }
+            >
+              {'Hoa Hồng'}
+            </Button>,
+
+            <Button
+              color="warning"
+              variant="outlined"
+              onClick={() => onDelete(id, contract_no, agent_name)}
+              size="small"
+            >
+              {'Xóa'}
+            </Button>,
+
+            <Button
+              color="warning"
+              size="small"
+              variant="outlined"
+              onClick={e => {
+                e.preventDefault();
+                router.push(
+                  {
+                    pathname: '/classifieds',
+                    hash: stringify({
+                      keyword: phone,
+                      keyword_type: 'phone',
+                      offset: 0,
+                      limit: 20,
+                      category_id: 0,
+                      city_id: 0,
+                      date_type: 'created',
+                      key_date: 1,
+                      keyword_type: 'phone'
+                    })
+                  },
+                  null,
+                  { shallow: false }
+                );
+              }}
+            >
+              {'Quản lý tin'}
+            </Button>,
+
+            <Button
+              color="warning"
+              size="small"
+              variant="outlined"
+              onClick={e => {
+                e.preventDefault();
+                router.push(
+                  {
+                    pathname: '/invoices',
+                    hash: stringify({
+                      date_type: 'created',
+                      end_date: '2022-03-01T00:00:00+07:00',
+                      keyword: phone,
+                      keyword_type: 'phone',
+                      limit: 20,
+                      manage_by: 0,
+                      offset: 0,
+                      paygate_id: 0,
+                      start_date: '2022-03-01T00:00:00+07:00',
+                      status: 0
+                    })
+                  },
+                  null,
+                  { shallow: false }
+                );
+              }}
+            >
+              {'Hóa đơn'}
+            </Button>,
+
+            <Button
+              color="warning"
+              size="small"
+              variant="outlined"
+              onClick={e => {
+                e.preventDefault();
+                router.push(
+                  {
+                    pathname: '/agents/members',
+                    hash: stringify({ parent_id })
+                  },
+                  null,
+                  { shallow: false }
+                );
+              }}
+            >
+              {'Cấp con'}
+            </Button>
+          ]}
+        />
+      </div>
+    );
+  };
+
   const columns = useMemo(
     () => (router, onDelete, onReview, onCommission) =>
       [
@@ -319,12 +518,12 @@ const Agent = () => {
           width: 50
         },
         {
-          accessor: 'contract_no',
+          accessor: 'phone',
           Header: 'Điện thoại',
           width: 50
         },
         {
-          accessor: 'user_id',
+          accessor: 'customer_id',
           Header: 'Mã KH',
           width: 50
         },
@@ -340,7 +539,7 @@ const Agent = () => {
         },
         {
           Header: 'NVCS',
-          accessor: 'created_by',
+          accessor: 'manage_by_name',
           width: 50
         },
         {
@@ -352,7 +551,7 @@ const Agent = () => {
         },
         {
           Header: 'Loại đại lý',
-          accessor: 'agent_type_id',
+          accessor: 'agent_type_name',
           width: 50,
           align: 'center'
         },
@@ -364,131 +563,8 @@ const Agent = () => {
         },
         {
           id: 'commands',
-          Header: '',
-          Cell: cell => {
-            const {
-              user_id: id,
-              contract_no,
-              agent_name,
-              reviewed_date,
-              commission_approved_at
-            } = cell.row.original;
-            const parent_id = id;
-            const user_id = id;
-            return (
-              <Stack direction="row" spacing={2}>
-                <Stack spacing={3}>
-                  <Button
-                    color="warning"
-                    size="small"
-                    variant="outlined"
-                    onClick={e => {
-                      e.preventDefault();
-                      router.push(
-                        {
-                          pathname: '/classifields/manage-listing',
-                          hash: stringify({ id })
-                        },
-                        null,
-                        { shallow: false }
-                      );
-                    }}
-                  >
-                    {'Quản lý tin'}
-                  </Button>
-                  <Button
-                    color="warning"
-                    size="small"
-                    variant="outlined"
-                    onClick={e => {
-                      e.preventDefault();
-                      router.push(
-                        {
-                          pathname: '/invoices/details',
-                          hash: stringify({ id })
-                        },
-                        null,
-                        { shallow: false }
-                      );
-                    }}
-                  >
-                    {'Hóa đơn'}
-                  </Button>
-                  <Button
-                    color="warning"
-                    size="small"
-                    variant="outlined"
-                    onClick={e => {
-                      e.preventDefault();
-                      router.push(
-                        {
-                          pathname: '/agents/members',
-                          hash: stringify({ parent_id })
-                        },
-                        null,
-                        { shallow: false }
-                      );
-                    }}
-                  >
-                    {'Cấp con'}
-                  </Button>
-                </Stack>
-                <Stack spacing={3}>
-                  <Button
-                    color="primary"
-                    size="small"
-                    variant="outlined"
-                    onClick={() =>
-                      onReview(id, contract_no, agent_name, reviewed_date)
-                    }
-                  >
-                    {'Xét duyệt'}
-                  </Button>
-                  <Button
-                    color="primary"
-                    size="small"
-                    variant="outlined"
-                    onClick={e => {
-                      e.preventDefault();
-                      router.push(
-                        {
-                          pathname: '/agents/edit',
-                          hash: stringify({ id })
-                        },
-                        null,
-                        { shallow: false }
-                      );
-                    }}
-                  >
-                    {'Sửa'}
-                  </Button>
-                  <Button
-                    color="primary"
-                    size="small"
-                    variant="outlined"
-                    onClick={() =>
-                      onCommission(
-                        id,
-                        contract_no,
-                        agent_name,
-                        commission_approved_at
-                      )
-                    }
-                  >
-                    {'Hoa Hồng'}
-                  </Button>
-                </Stack>
-                <Button
-                  color="warning"
-                  variant="contained"
-                  onClick={() => onDelete(id, contract_no, agent_name)}
-                  size="small"
-                >
-                  {'Xóa'}
-                </Button>
-              </Stack>
-            );
-          }
+          Header: 'Thao tác',
+          Cell: cell => renderActions(cell)
         }
       ],
     []
@@ -565,7 +641,31 @@ const Agent = () => {
                   />
                 </FormControl>
 
-                <FormControl style={defaultSx}>
+                <Autocomplete
+                  id="manage_by_label"
+                  name="manage_by"
+                  options={[...defaultCompact, ...compactCpanels]}
+                  defaultValue={{ id: 0, user_name: 'Tất cả' }}
+                  renderInput={params => (
+                    <TextField
+                      {...params}
+                      label="Nhân viên chăm sóc"
+                      variant="outlined"
+                    />
+                  )}
+                  getOptionLabel={option => option.user_name}
+                  isOptionEqualToValue={(option, value) =>
+                    option.id === value.id
+                  }
+                  style={{ width: 200 }}
+                  onChange={(_event, newCompactCpanels) => {
+                    if (newCompactCpanels) {
+                      setValue('manage_by', newCompactCpanels.id);
+                    }
+                  }}
+                />
+
+                {/* <FormControl style={defaultSx}>
                   <InputLabel id="manage_by_label">
                     Nhân viên chăm sóc
                   </InputLabel>
@@ -576,7 +676,7 @@ const Agent = () => {
                       field: { value, name, ref, onBlur, onChange }
                     }) => (
                       <Select
-                        value={value || ''}
+                        value={value || 0}
                         id={name}
                         inputRef={ref}
                         onBlur={onBlur}
@@ -585,6 +685,11 @@ const Agent = () => {
                         label="Nhân viên chăm sóc"
                         variant="outlined"
                       >
+                        {staff_care.map(option => (
+                          <MenuItem key={option.value} value={option.value}>
+                            {option.label}
+                          </MenuItem>
+                        ))}
                         {compactCpanels.map(option => (
                           <MenuItem key={option.id} value={option.id}>
                             {option.user_name}
@@ -593,7 +698,7 @@ const Agent = () => {
                       </Select>
                     )}
                   />
-                </FormControl>
+                </FormControl> */}
               </Stack>
               <Stack direction="row" spacing={3}>
                 <FormControl style={defaultSx}>
@@ -630,6 +735,14 @@ const Agent = () => {
                   />
                 </FormControl>
 
+                <DateFilterForm
+                  width={200}
+                  spacing={2}
+                  direction="row"
+                  value={rangeDate}
+                  onChange={setRangeDate}
+                />
+
                 <FormControl sx={{ minWidth: 200 }}>
                   <InputLabel id="cities">Khu vực</InputLabel>
                   <Controller
@@ -662,6 +775,19 @@ const Agent = () => {
 
                 <Button variant="contained" type="submit" sx={{ width: 150 }}>
                   Hiển thị
+                </Button>
+                <Button
+                  variant="outlined"
+                  onClick={e => {
+                    e.preventDefault();
+                    //let site_id = getValues('site_id');
+                    router.push({
+                      pathname: '/agents/add'
+                      // hash: stringify({ site_id: site_id })
+                    });
+                  }}
+                >
+                  Thêm mới
                 </Button>
               </Stack>
             </Stack>

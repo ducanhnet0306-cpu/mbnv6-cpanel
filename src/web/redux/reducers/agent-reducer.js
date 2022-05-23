@@ -42,8 +42,13 @@ export const initialState = {
     message: { type: null, content: null }
   },
 
+  addAgent: {
+    loading: false,
+    message: { type: null, content: null }
+  },
+
   getCommissionTypes: {
-    commissionTypes: undefined,
+    commissionTypes: [],
     message: { ...DEFAULT_MSG }
   },
 
@@ -290,7 +295,7 @@ function agentReducer(state = initialState, action) {
       return {
         ...state,
         getCommissionTypes: {
-          commissionTypes: undefined,
+          commissionTypes: [],
           message: { ...DEFAULT_MSG }
         }
       };
@@ -415,6 +420,46 @@ function agentReducer(state = initialState, action) {
         ...state,
         updateCommission: {
           message: { type: null, content: null }
+        }
+      };
+
+    // add Agent
+    case agentAction.addAgent.REQUEST:
+      return {
+        ...state,
+        addAgent: {
+          loading: true,
+          message: { ...DEFAULT_MSG }
+        }
+      };
+
+    case agentAction.addAgent.SUCCESS:
+      return {
+        ...state,
+        addAgent: {
+          ...state.addAgent,
+          loading: false,
+          message: { type: MSG_TYPES.SUCCESS, content: resp.message }
+        }
+      };
+
+    case agentAction.addAgent.FAILURE:
+      return {
+        ...state,
+        addAgent: {
+          ...state.addAgent,
+          loading: false,
+          message: { type: MSG_TYPES.ERROR, content: action.error.message }
+        }
+      };
+
+    //clean
+    case agentAction.CLEAR_ALL_ADD_AGENT:
+      return {
+        ...state,
+        addAgent: {
+          loading: false,
+          message: { type: MSG_TYPES.SUCCESS, content: resp.message }
         }
       };
 

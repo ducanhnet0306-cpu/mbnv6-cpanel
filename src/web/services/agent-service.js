@@ -15,5 +15,6 @@ export const agentServices = {
   addInvitation: p => usePrivateApi().post(`agents/${p.id}/invites`, p),
   getCommissionTypes: p => usePrivateApi().get(`agents/commission-types`),
   updateAgentCommission: p =>
-    usePrivateApi().put(`agents/${p.id}/commission`, p)
+    usePrivateApi().put(`agents/${p.id}/commission`, p),
+  addAgent: p => usePrivateApi().post(`agents/${p.id}`, p)
 };

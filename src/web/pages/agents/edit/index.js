@@ -91,7 +91,7 @@ const EditAgent = () => {
 
   let agentItems = agent || [];
 
-  const { results } = useSelector(state => state.city);
+  const { cities } = useSelector(state => state.city);
 
   const getCities = () => {
     dispatch(cityAction.getCities.request());
@@ -269,7 +269,7 @@ const EditAgent = () => {
                     error={!!errors.city_id}
                     helperText={errors.city_id?.message}
                   >
-                    {results.map(option => (
+                    {cities.map(option => (
                       <MenuItem key={option.id} value={option.id}>
                         {option.name}
                       </MenuItem>

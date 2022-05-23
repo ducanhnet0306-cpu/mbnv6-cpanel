@@ -86,6 +86,7 @@ const DataTable = props => {
 };
 
 export * from './render-cell';
+export * from './button-cells';
 export { DataTable };
 
 DataTable.propTypes = {
