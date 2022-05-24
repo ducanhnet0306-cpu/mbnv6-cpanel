@@ -55,6 +55,11 @@ export const initialState = {
   updateCommission: {
     loading: false,
     message: { ...DEFAULT_MSG }
+  },
+  getByPhone: {
+    loading: false,
+    user: undefined,
+    message: { ...DEFAULT_MSG }
   }
 };
 
@@ -460,6 +465,38 @@ function agentReducer(state = initialState, action) {
         addAgent: {
           loading: false,
           message: { type: MSG_TYPES.SUCCESS, content: resp.message }
+        }
+      };
+
+    // Get info by phone.
+    case agentAction.getByPhone.REQUEST:
+      return {
+        ...state,
+        getByPhone: {
+          loading: true,
+          user: undefined,
+          message: { ...DEFAULT_MSG }
+        }
+      };
+    case agentAction.getByPhone.SUCCESS:
+      return {
+        ...state,
+        getByPhone: {
+          ...state.getByPhone,
+          loading: false,
+          user: resp
+        }
+      };
+    case agentAction.getByPhone.FAILURE:
+      return {
+        ...state,
+        getByPhone: {
+          ...state.getByPhone,
+          loading: false,
+          message: {
+            type: MSG_TYPES.ERROR,
+            content: action.error.message
+          }
         }
       };
 

@@ -42,6 +42,8 @@ export const agentAction = {
   CLEAR_ALL_ADD_AGENT: 'AGENT_CLEAR_ALL_ADD_AGENT',
   clearAllAddAgent: () => action(agentAction.CLEAR_ALL_ADD_AGENT),
 
+  getByPhone: { ...createRequestTypes('AGENT_GET_BY_PHONE') },
+
   // Saga Watchers.
   saga: {
     *watchAll() {
@@ -56,7 +58,8 @@ export const agentAction = {
         saga.watchAddInvitation,
         saga.watchGetCommissionTypes,
         saga.watchUpdateAgentCommission,
-        saga.watcAddAgent
+        saga.watcAddAgent,
+        saga.watchGetByPhone
       ];
 
       yield utilAction.watchAll(items);
@@ -100,6 +103,9 @@ export const agentAction = {
     },
     *watcAddAgent() {
       yield takeEvery(agentAction.addAgent.REQUEST, addAgent);
+    },
+    *watchGetByPhone() {
+      yield takeEvery(agentAction.getByPhone.REQUEST, getByPhone);
     }
   }
 };
@@ -139,3 +145,8 @@ const updateAgentCommission = utilAction.bind(
 );
 
 const addAgent = utilAction.bind(agentAction.addAgent, agentServices.addAgent);
+
+const getByPhone = utilAction.bind(
+  agentAction.getByPhone,
+  agentServices.getByPhone
+);

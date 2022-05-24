@@ -90,9 +90,7 @@ function PhoneBox() {
     user,
     loading: getUserLoading,
     message: getUserMessage
-  } = useSelector(state => state.user.getByPhone);
-
-  console.log('phone', user);
+  } = useSelector(state => state.agent.getByPhone);
 
   const [phone, setPhone] = useState('');
   const handleBlur = useCallback(e => setPhone(e.target.value), []);
@@ -120,7 +118,7 @@ function PhoneBox() {
       phone: phone
     };
     currentParams.current = { phone };
-    dispatch(userAction.getByPhone.request(buildParams));
+    dispatch(agentAction.getByPhone.request(buildParams));
   }
 
   return (
@@ -153,9 +151,7 @@ function TableBox() {
     user,
     loading: getUserLoading,
     message: getUserMessage
-  } = useSelector(state => state.user.getByPhone);
-
-  console.log('TableBox', user);
+  } = useSelector(state => state.agent.getByPhone);
 
   const { message: addAgentMessage } = useSelector(
     state => state.agent.addAgent

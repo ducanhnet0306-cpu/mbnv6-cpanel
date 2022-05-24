@@ -16,5 +16,7 @@ export const agentServices = {
   getCommissionTypes: p => usePrivateApi().get(`agents/commission-types`),
   updateAgentCommission: p =>
     usePrivateApi().put(`agents/${p.id}/commission`, p),
-  addAgent: p => usePrivateApi().post(`agents/${p.id}`, p)
+  addAgent: p => usePrivateApi().post(`agents/${p.id}`, p),
+  getByPhone: p =>
+    usePrivateApi().get(`users/by-phone?phone=${p.phone}&check_is_agent=true`)
 };
