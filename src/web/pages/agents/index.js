@@ -268,26 +268,26 @@ const Agent = () => {
     pushRouteAndGetAgents(data, page);
   };
 
-  const onDelete = useCallback((id, contract_no, agent_name) => {
+  const onDelete = useCallback((id, phone, agent_name) => {
     setOpenConfirmDelete(true);
     setId(id);
-    setPhoneNumber(contract_no);
+    setPhoneNumber(phone);
     setAgentName(agent_name);
   });
 
-  const onReview = useCallback((id, contract_no, agent_name, reviewed_date) => {
+  const onReview = useCallback((id, phone, agent_name, reviewed_date) => {
     setOpenConfirmReview(true);
     setId(id);
-    setPhoneNumber(contract_no);
+    setPhoneNumber(phone);
     setAgentName(agent_name);
     setReviewDate(reviewed_date);
   });
 
   const onCommission = useCallback(
-    (id, contract_no, agent_name, commission_approved_at) => {
+    (id, phone, agent_name, commission_approved_at) => {
       setOpenConfirmCommission(true);
       setId(id);
-      setPhoneNumber(contract_no);
+      setPhoneNumber(phone);
       setAgentName(agent_name);
       setReviewDate(commission_approved_at);
     }
@@ -336,7 +336,6 @@ const Agent = () => {
   const renderActions = cell => {
     const {
       user_id: id,
-      contract_no,
       agent_name,
       reviewed_date,
       commission_approved_at,
@@ -392,9 +391,7 @@ const Agent = () => {
               color="primary"
               size="small"
               variant="outlined"
-              onClick={() =>
-                onReview(id, contract_no, agent_name, reviewed_date)
-              }
+              onClick={() => onReview(id, phone, agent_name, reviewed_date)}
             >
               {'Xét duyệt'}
             </Button>,
@@ -403,13 +400,9 @@ const Agent = () => {
               color="primary"
               size="small"
               variant="outlined"
+              disabled={agent_type_id === 11 || agent_type_id === 20}
               onClick={() =>
-                onCommission(
-                  id,
-                  contract_no,
-                  agent_name,
-                  commission_approved_at
-                )
+                onCommission(id, phone, agent_name, commission_approved_at)
               }
             >
               {'Hoa Hồng'}
@@ -418,7 +411,7 @@ const Agent = () => {
             <Button
               color="warning"
               variant="outlined"
-              onClick={() => onDelete(id, contract_no, agent_name)}
+              onClick={() => onDelete(id, phone, agent_name)}
               size="small"
             >
               {'Xóa'}
@@ -487,6 +480,7 @@ const Agent = () => {
               color="warning"
               size="small"
               variant="outlined"
+              disabled={agent_type_id === 11 || agent_type_id === 20}
               onClick={e => {
                 e.preventDefault();
                 router.push(
@@ -664,41 +658,6 @@ const Agent = () => {
                     }
                   }}
                 />
-
-                {/* <FormControl style={defaultSx}>
-                  <InputLabel id="manage_by_label">
-                    Nhân viên chăm sóc
-                  </InputLabel>
-                  <Controller
-                    name="manage_by"
-                    control={control}
-                    render={({
-                      field: { value, name, ref, onBlur, onChange }
-                    }) => (
-                      <Select
-                        value={value || 0}
-                        id={name}
-                        inputRef={ref}
-                        onBlur={onBlur}
-                        onChange={onChange}
-                        labelId="manage_by_label"
-                        label="Nhân viên chăm sóc"
-                        variant="outlined"
-                      >
-                        {staff_care.map(option => (
-                          <MenuItem key={option.value} value={option.value}>
-                            {option.label}
-                          </MenuItem>
-                        ))}
-                        {compactCpanels.map(option => (
-                          <MenuItem key={option.id} value={option.id}>
-                            {option.user_name}
-                          </MenuItem>
-                        ))}
-                      </Select>
-                    )}
-                  />
-                </FormControl> */}
               </Stack>
               <Stack direction="row" spacing={3}>
                 <FormControl style={defaultSx}>
