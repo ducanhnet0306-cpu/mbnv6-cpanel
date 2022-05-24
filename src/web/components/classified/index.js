@@ -372,7 +372,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
 
   useEffect(() => {
     if (location.hash) {
-      const params = parse(location.hash, { parseNumbers: true });
+      const params = parse(location.hash, { parsNumbers: true });
       reset(params);
       fetchClassifieds(params, params.offset, params.limit);
     } else if (!isClassifiedWaitForReview) {
@@ -490,6 +490,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                         label="Trạng thái"
                         sx={defaultWidth}
                         MenuProps={MenuProps}
+                        value={field.value || 0}
                       >
                         {process_state_type.map(item => (
                           <MenuItem key={item.value} value={item.value}>
@@ -512,6 +513,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                       labelId="source_id_label"
                       label="Website"
                       variant="outlined"
+                      value={field.value || 0}
                     >
                       {classified_source.map(option => (
                         <MenuItem key={option.value} value={option.value}>
