@@ -435,7 +435,9 @@ const Agent = () => {
                       city_id: 0,
                       date_type: 'created',
                       key_date: 1,
-                      keyword_type: 'phone'
+                      keyword_type: 'phone',
+                      process_state: 0,
+                      classified_source: 0
                     })
                   },
                   null,
@@ -683,7 +685,15 @@ const Agent = () => {
                     name="date_type"
                     control={control}
                     render={({ field }) => (
-                      <Select {...field} label="Loại ngày" variant="outlined">
+                      <Select
+                        {...field}
+                        label="Loại ngày"
+                        variant="outlined"
+                        value={field.value || 0}
+                      >
+                        <MenuItem key={0} value={0}>
+                          Tất cả
+                        </MenuItem>
                         {date_types.map(option => (
                           <MenuItem key={option.label} value={option.label}>
                             {option.label}
