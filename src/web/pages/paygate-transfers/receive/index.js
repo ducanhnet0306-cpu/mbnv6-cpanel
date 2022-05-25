@@ -56,7 +56,9 @@ const status = [
   { label: 'Không nhận', value: PAYGATE_TRANSFER_STATUS.REJECT }
 ];
 
-const option_all = { user_name: 'Tất cả', user_id: 0 };
+const option_all = { user_name: 'Tất cả', paygate_id: 0 };
+const option_send_my_self = { user_name: 'Tôi nộp', paygate_id: -1 };
+const option_receive_my_self = { user_name: 'Tôi nhận', paygate_id: -1 };
 
 const formDefaultValues = {
   from_paygate_id: 0,
@@ -278,7 +280,7 @@ const PaygateTransfers = () => {
     const { response, success } = await walletPaygateServices.getSenders();
     if (unmounted === false) {
       if (success) {
-        setSenders([option_all, ...response]);
+        setSenders([option_all, option_send_my_self, ...response]);
       } else {
         toast.error(response.message || 'Không lấy được Danh sách Người gửi');
       }
@@ -289,7 +291,7 @@ const PaygateTransfers = () => {
     const { response, success } = await walletPaygateServices.getReceivers();
     if (unmounted === false) {
       if (success) {
-        setReceiver([option_all, ...response]);
+        setReceiver([option_all, option_receive_my_self, ...response]);
       } else {
         toast.error(response.message || 'Không lấy được danh sách Người nhận');
       }
