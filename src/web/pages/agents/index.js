@@ -141,6 +141,8 @@ const Agent = () => {
   const [agentName, setAgentName] = useState(null);
   const [reviewDate, setReviewDate] = useState(null);
 
+  const curDate = new Date();
+
   const [rangeDate, setRangeDate] = useState({
     error: false,
     keyDate: DATE_RANGE_TYPES.TEN_DAYS,
@@ -340,10 +342,11 @@ const Agent = () => {
       reviewed_date,
       commission_approved_at,
       phone,
-      agent_type_id
+      agent_type_id,
+      parent_id
     } = cell.row.original;
 
-    const parent_id = id;
+    const parentId = id;
     const user_id = id;
     return (
       <div>
@@ -400,7 +403,7 @@ const Agent = () => {
               color="primary"
               size="small"
               variant="outlined"
-              disabled={agent_type_id === 11 || agent_type_id === 20}
+              disabled={parent_id > 0}
               onClick={() =>
                 onCommission(id, phone, agent_name, commission_approved_at)
               }
@@ -459,14 +462,16 @@ const Agent = () => {
                     pathname: '/invoices',
                     hash: stringify({
                       date_type: 'created',
-                      end_date: '2022-03-01T00:00:00+07:00',
                       keyword: phone,
                       keyword_type: 'phone',
                       limit: 20,
                       manage_by: 0,
                       offset: 0,
                       paygate_id: 0,
-                      start_date: '2022-03-01T00:00:00+07:00',
+                      start_date: new Date(
+                        curDate.setDate(curDate.getDate() - 30)
+                      ),
+                      end_date: new Date(),
                       status: 0
                     })
                   },
@@ -482,13 +487,13 @@ const Agent = () => {
               color="warning"
               size="small"
               variant="outlined"
-              disabled={agent_type_id === 11 || agent_type_id === 20}
+              disabled={parent_id > 0}
               onClick={e => {
                 e.preventDefault();
                 router.push(
                   {
                     pathname: '/agents/members',
-                    hash: stringify({ parent_id })
+                    hash: stringify({ parent_id: parentId })
                   },
                   null,
                   { shallow: false }
@@ -540,7 +545,7 @@ const Agent = () => {
         },
         {
           Header: 'Trạng thái',
-          accessor: 'status',
+          accessor: 'is_reviewed',
           width: 50,
           Cell: RenderIsActive,
           align: 'center'

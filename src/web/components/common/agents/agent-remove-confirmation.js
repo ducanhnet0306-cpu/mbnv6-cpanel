@@ -53,20 +53,20 @@ const RemoveAgentConfirmation = ({
       <DialogContent>
         <DialogContentText>Số điện thoại:{data.phoneNumber}</DialogContentText>
       </DialogContent>
-      <DialogActions>
+      {/* <DialogContent>
         <TextField
           placeholder="Xác nhận số điện thoại"
           onChange={handleChange}
         />
-      </DialogActions>
+      </DialogContent> */}
       <DialogActions>
         <Button
           onClick={() => onConfirm(data.id)}
-          disabled={
-            confirmPhoneNumber == data.phoneNumber || data.phoneNumber == null
-              ? false
-              : true
-          }
+          // disabled={
+          //   confirmPhoneNumber == data.phoneNumber || data.phoneNumber == null
+          //     ? false
+          //     : true
+          // }
         >
           Xác nhận
         </Button>
