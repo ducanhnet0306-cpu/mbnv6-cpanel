@@ -30,6 +30,7 @@ import {
   DATE_RANGE_TYPES
 } from 'utils';
 import { format } from 'date-fns';
+import { walletPaygateServices } from 'services';
 
 const defaultSpacing = 3;
 const defaultWidth = { width: 200 };
@@ -55,14 +56,11 @@ const status = [
   { label: 'Không nhận', value: PAYGATE_TRANSFER_STATUS.REJECT }
 ];
 
-const user_send = [
-  { label: 'Tất cả', value: 0 },
-  { label: 'Tôi nhận', value: -1 }
-];
+const option_all = { user_name: 'Tất cả', user_id: 0 };
 
 const formDefaultValues = {
   from_paygate_id: 0,
-  to_paygate_id: user_send[1].value,
+  to_paygate_id: 0,
   status: status[1].value,
   start_date: '',
   end_date: ''
@@ -80,6 +78,9 @@ const PaygateTransfers = () => {
   const [dateRangeType, setDateRangeType] = useState(
     DATE_RANGE_TYPES.CURRENT_MONTH
   );
+  const [senders, setSenders] = useState([]);
+  const [receiver, setReceiver] = useState([]);
+  const [unmounted, setUnmounted] = useState(false);
 
   const [paygateTransfersItem, setPaygateTransferItem] = useState({
     fromPaygate: '',
@@ -90,15 +91,7 @@ const PaygateTransfers = () => {
     id: ''
   });
 
-  const {
-    control,
-    handleSubmit,
-    getValues,
-    setValue,
-    reset,
-    watch,
-    formState: { errors }
-  } = useForm({
+  const { control, handleSubmit, getValues, setValue, reset, watch } = useForm({
     defaultValues: formDefaultValues,
     mode: 'onBlur'
   });
@@ -113,8 +106,6 @@ const PaygateTransfers = () => {
     updateReceive: updateReceiveMessage,
     updateReject: updateRejectMessage
   } = useSelector(state => state.paygateTransfer);
-
-  const { paygatesStaffs } = useSelector(state => state.walletPaygate);
 
   const handleChange = event => {
     setToComment(event.target.value);
@@ -270,6 +261,41 @@ const PaygateTransfers = () => {
     }
   }, [getPaygateTransfersMessage]);
 
+  // Clear all when unmount.
+  useEffect(() => {
+    return () => {
+      setUnmounted(true);
+    };
+  }, []);
+
+  // Gọi api lấy data cho Select.
+  useEffect(() => {
+    getSenders();
+    getReceivers();
+  }, []);
+
+  const getSenders = async () => {
+    const { response, success } = await walletPaygateServices.getSenders();
+    if (unmounted === false) {
+      if (success) {
+        setSenders([option_all, ...response]);
+      } else {
+        toast.error(response.message || 'Không lấy được Danh sách Người gửi');
+      }
+    }
+  };
+
+  const getReceivers = async () => {
+    const { response, success } = await walletPaygateServices.getReceivers();
+    if (unmounted === false) {
+      if (success) {
+        setReceiver([option_all, ...response]);
+      } else {
+        toast.error(response.message || 'Không lấy được danh sách Người nhận');
+      }
+    }
+  };
+
   const renderActions = cell => {
     const {
       id,
@@ -353,7 +379,7 @@ const PaygateTransfers = () => {
       <Title name="Danh sách nhận tiền" />
       <Paper sx={{ padding: 2 }}>
         <form onSubmit={handleSubmit(onSubmit)}>
-          <Stack spacing={defaultSpacing} direction="row">
+          <Stack spacing={defaultSpacing}>
             <FormControl>
               <InputLabel id="status_label">Trạng thái</InputLabel>
               <Controller
@@ -378,24 +404,21 @@ const PaygateTransfers = () => {
             </FormControl>
 
             <FormControl>
-              <InputLabel id="user_send_label">Người nộp</InputLabel>
+              <InputLabel id="from_paygate_id_id">Người nộp</InputLabel>
               <Controller
-                name="user_send"
+                name="from_paygate_id"
                 control={control}
-                render={({ field: { value, name, ref, onBlur, onChange } }) => (
+                render={({ field }) => (
                   <Select
-                    labelId="user_send_id"
+                    {...field}
+                    labelId="from_paygate_id_id"
                     label="Người nộp"
-                    value={value || 0}
                     sx={defaultWidth}
                     MenuProps={MenuProps}
                   >
-                    <MenuItem key={0} value={0}>
-                      Tất cả
-                    </MenuItem>
-                    {paygatesStaffs.map(option => (
+                    {senders.map(option => (
                       <MenuItem key={option.user_id} value={option.user_id}>
-                        {option.name}
+                        {option.user_name}
                       </MenuItem>
                     ))}
                   </Select>
@@ -408,24 +431,17 @@ const PaygateTransfers = () => {
               <Controller
                 name="to_paygate_id"
                 control={control}
-                render={({ field: { value, name, ref, onBlur, onChange } }) => (
+                render={({ field }) => (
                   <Select
-                    id={name}
+                    {...field}
                     labelId="to_paygate_id"
                     label="Người nhận"
                     sx={defaultWidth}
                     MenuProps={MenuProps}
-                    value={value}
-                    onChange={onChange}
                   >
-                    {user_send.map(item => (
-                      <MenuItem key={item.value} value={item.value}>
-                        {item.label}
-                      </MenuItem>
-                    ))}
-                    {paygatesStaffs.map(option => (
-                      <MenuItem key={option.user_id} value={option.user_id}>
-                        {option.name}
+                    {receiver.map(item => (
+                      <MenuItem key={item.user_id} value={item.user_id}>
+                        {item.user_name}
                       </MenuItem>
                     ))}
                   </Select>
@@ -436,7 +452,7 @@ const PaygateTransfers = () => {
             <DateFilterForm
               width={200}
               spacing={2}
-              direction="row"
+              direction="column"
               value={{
                 error: watch('is_date_error'),
                 keyDate: dateRangeType,
