@@ -5,6 +5,8 @@ const usePrivateApi = () => useApi(WALLET_API_URL, true);
 
 export const walletPaygateServices = {
   getAllPaygates: () => usePrivateApi().get(`paygates/all`),
-  getPaygatesStaffs: () => usePrivateApiWallet().get(`paygates/staff`),
-  calculateTotalDebt: () => usePrivateApi().get(`paygates/debt`)
+  getPaygatesStaffs: () => usePrivateApi().get(`paygates/staff`),
+  calculateTotalDebt: () => usePrivateApi().get(`paygates/debt`),
+  getSenders: () => usePrivateApi().get('paygates/send'),
+  getReceivers: () => usePrivateApi().get('paygates/receive')
 };

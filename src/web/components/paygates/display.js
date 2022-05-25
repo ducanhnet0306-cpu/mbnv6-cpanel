@@ -3,11 +3,11 @@ import { Button, MenuItem, Stack, TextField } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { parse, stringify } from 'query-string';
 import { MainContent } from 'components/layout/common';
-import { paygateAction, sourceAction } from 'redux/actions';
+import { paygateAction } from 'redux/actions';
 import { useRouter } from 'next/router';
 import { toast } from 'react-toastify';
 import { Confirmation, DataTable } from 'components/common';
-import { display, formatCurrency, formatDateTime } from 'utils';
+import { display, formatCurrency, formatDateTime, PAY_SOURCES } from 'utils';
 import { RenderIsActive } from 'components/common';
 
 const defaultLimit = 20;
@@ -113,7 +113,7 @@ const columns = [
     Cell: cell => formatCurrency(cell.value)
   },
   {
-    Header: 'Kênh thanh toán',
+    Header: 'Loại',
     accessor: 'source_id',
     width: 50
   },
@@ -137,6 +137,12 @@ const columns = [
   }
 ];
 
+const sources = [
+  { id: PAY_SOURCES.STAFF, name: 'Nhân viên' },
+  { id: PAY_SOURCES.WALLET, name: 'Ví điện tử' },
+  { id: PAY_SOURCES.BANK, name: 'Ngân hàng' }
+];
+
 const DisplayPaygates = () => {
   // Init.
   const router = useRouter();
@@ -150,13 +156,11 @@ const DisplayPaygates = () => {
     onToggle
   } = useSelector(state => state.paygate);
 
-  const { getAllSources } = useSelector(state => state.source);
-
   const { id } = parse(location.hash, { parseNumbers: true });
 
   const [input, setInput] = useState({
     keyword: '',
-    source_id: source_id,
+    source_id: source_id || sources[0].id,
     status: status,
     offset: offset,
     onDelete: onDelete,
@@ -171,8 +175,6 @@ const DisplayPaygates = () => {
       status: input.status,
       offset: input.offset
     });
-
-    dispatch(sourceAction.getAllSources.request());
   }, []);
 
   useEffect(() => {
@@ -264,7 +266,7 @@ const DisplayPaygates = () => {
           label="Từ khoá"
           color="primary"
           type="search"
-          placeholder="Nhập từ khoá để tìm kiếm"
+          placeholder="Tìm theo mã hoặc số tài khoản"
           onBlur={handleChange('keyword')}
         />
 
@@ -288,12 +290,12 @@ const DisplayPaygates = () => {
           select
           sx={{ width: '25ch' }}
           variant="outlined"
-          label="Kênh thanh toán"
+          label="Loại"
           color="primary"
           value={input.source_id}
           onChange={handleChange('source_id')}
         >
-          {getAllSources?.results.map(x => (
+          {sources.map(x => (
             <MenuItem key={`sid-${x.id}`} value={x.id}>
               {x.name}
             </MenuItem>

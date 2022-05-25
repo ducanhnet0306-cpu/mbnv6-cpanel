@@ -2,8 +2,11 @@ import * as yup from 'yup';
 import { useEffect } from 'react';
 import {
   Button,
+  Checkbox,
   Container,
   Divider,
+  FormControlLabel,
+  FormGroup,
   MenuItem,
   Stack,
   TextField
@@ -157,8 +160,9 @@ const ModifyPaygates = ({ type }) => {
                     {...field}
                     select
                     id={field.name}
-                    label="Kênh thanh toán"
+                    label="Loại"
                     value={field?.value || ''}
+                    disabled={type === 'edit'}
                     error={!!errors.source_id}
                     helperText={
                       errors.source_id ? errors.source_id?.message : ''
@@ -183,6 +187,7 @@ const ModifyPaygates = ({ type }) => {
                     select
                     id={field.name}
                     label="Cấp cha"
+                    disabled={type === 'edit'}
                     value={field?.value || ''}
                     error={!!errors.parent_id}
                     helperText={
@@ -208,6 +213,7 @@ const ModifyPaygates = ({ type }) => {
                     select
                     id={field.name}
                     label="Nhân viên"
+                    disabled={type === 'edit'}
                     value={field?.value || ''}
                     error={!!errors.user_id}
                     helperText={errors.user_id ? errors.user_id?.message : ''}
@@ -314,19 +320,12 @@ const ModifyPaygates = ({ type }) => {
                 name="enabled"
                 control={control}
                 render={({ field }) => (
-                  <TextField
-                    {...field}
-                    select
-                    id={field.name}
-                    label="Trạng thái"
-                    defaultValue={type === 'add' ? '' : field?.value}
-                    error={!!errors.enabled}
-                    helperText={errors.enabled ? errors.enabled?.message : ''}
-                    inputRef={field.ref}
-                  >
-                    <MenuItem value="true">True</MenuItem>
-                    <MenuItem value="false">False</MenuItem>
-                  </TextField>
+                  <FormGroup>
+                    <FormControlLabel
+                      control={<Checkbox {...field} checked={field.value} />}
+                      label="Áp dụng"
+                    />
+                  </FormGroup>
                 )}
               />
             </>

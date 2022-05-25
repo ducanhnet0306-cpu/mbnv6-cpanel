@@ -1,5 +1,6 @@
 import { DEFAULT_MSG, getPageInfo, MSG_TYPES } from 'utils';
 import { paygateTransferAction } from 'redux/actions';
+import { resources } from 'resources';
 
 const initialState = {
   getPaygateTransferSends: {
