@@ -106,7 +106,8 @@ const CashDeposit = () => {
   }, [cashDeposit]);
 
   const onSubmit = data => {
-    dispatch(userAction.requestDeposit.request({ amount: data.amount }));
+    const { id: user_id } = user;
+    dispatch(userAction.requestDeposit.request({ amount: data.amount, user_id }));
   };
 
   const onPhoneBlur = () => {
