@@ -417,7 +417,10 @@ const PaygateTransfers = () => {
                     MenuProps={MenuProps}
                   >
                     {senders.map(option => (
-                      <MenuItem key={option.user_id} value={option.user_id}>
+                      <MenuItem
+                        key={option.paygate_id}
+                        value={option.paygate_id}
+                      >
                         {option.user_name}
                       </MenuItem>
                     ))}
@@ -440,7 +443,7 @@ const PaygateTransfers = () => {
                     MenuProps={MenuProps}
                   >
                     {receiver.map(item => (
-                      <MenuItem key={item.user_id} value={item.user_id}>
+                      <MenuItem key={item.paygate_id} value={item.paygate_id}>
                         {item.user_name}
                       </MenuItem>
                     ))}
