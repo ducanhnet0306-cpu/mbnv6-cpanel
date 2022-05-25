@@ -199,16 +199,7 @@ const Phone = () => {
       </Dialog>
 
       <Stack spacing={3} direction="row">
-        {/* 
-          Disabled Add button vì user phải có sđt, k có sđt tức là user
-          không tồn tại, page này được truy cập bằng cách đổi url.
-          NẾU CÓ YÊU CẦU XỬ LÍ KHÁC THÌ SỬA LẠI.
-        */}
-        <Button
-          variant="outlined"
-          disabled={getUserPhones.phones.length === 0}
-          onClick={() => setOpenAddPhone(true)}
-        >
+        <Button variant="outlined" onClick={() => setOpenAddPhone(true)}>
           Thêm mới
         </Button>
       </Stack>

@@ -104,6 +104,7 @@ const columns = router => [
   { Header: 'Điện thoại', accessor: 'phone', width: 120 },
   { Header: 'Tên đăng nhập', accessor: 'username', width: 120 },
   { Header: 'Họ và Tên', accessor: 'full_name', width: 170 },
+  { Header: 'Loại gói', accessor: 'user_type_name', width: 70 },
   { Header: 'BNet', accessor: 'is_agent', Cell: RenderIsActive, width: 50 },
   { Header: 'CPanel', accessor: 'is_cpanel', Cell: RenderIsActive, width: 50 },
   { Header: 'Khóa', accessor: 'is_locked', Cell: RenderIsActive, width: 50 },
