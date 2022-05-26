@@ -1,7 +1,9 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import {
+  Backdrop,
   Box,
   Button,
+  CircularProgress,
   FormControl,
   InputLabel,
   MenuItem,
@@ -15,7 +17,7 @@ import { resources } from 'resources';
 import {
   defaultDateFormat,
   defaultDateMask,
-  formatCurrency,
+  MSG_TYPES,
   PAY_SOURCES,
   phonePattern
 } from 'utils';
@@ -24,7 +26,7 @@ import Head from 'next/head';
 import { useDispatch, useSelector } from 'react-redux';
 import { depositAction, userAction } from 'redux/actions';
 import { TranResult } from 'components/trans';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { DatePicker, LoadingButton } from '@mui/lab';
 import { toast } from 'react-toastify';
 
@@ -70,7 +72,6 @@ const BankDeposit = () => {
   const dispatch = useDispatch();
 
   const {
-    loading,
     tran,
     message: bankDepositMessage,
     getPaygates
@@ -81,6 +82,8 @@ const BankDeposit = () => {
     message: getUserMessage
   } = useSelector(state => state.user.getByPhone);
   const { requestDeposit } = useSelector(state => state.user);
+
+  const [loading, setLoading] = useState(false);
 
   const {
     control,
@@ -158,6 +161,10 @@ const BankDeposit = () => {
         onClose: () => dispatch(userAction.clearRequestDepositMessage())
       });
     }
+
+    if (requestDeposit?.message?.type === MSG_TYPES.ERROR) {
+      setLoading(false);
+    }
   }, [requestDeposit]);
 
   useEffect(() => {
@@ -166,6 +173,10 @@ const BankDeposit = () => {
         type: bankDepositMessage.type,
         onClose: () => dispatch(depositAction.clearMessage())
       });
+    }
+
+    if (loading) {
+      setLoading(false);
     }
   }, [bankDepositMessage]);
 
@@ -188,8 +199,10 @@ const BankDeposit = () => {
   }, [getPaygates]);
 
   const onSubmit = data => {
+    setLoading(true);
     const { id: user_id } = user;
-    dispatch(userAction.requestDeposit.request({ amount: data.amount,user_id  }));
+    const amount = data.amount;
+    dispatch(userAction.requestDeposit.request({ amount, user_id }));
   };
 
   const onPhoneBlur = () => {
@@ -216,6 +229,13 @@ const BankDeposit = () => {
       <Head>
         <title>{`${resources.deposit.pageTitle} | ${resources.deposit.bankDepositPageTitle}`}</title>
       </Head>
+
+      <Backdrop
+        open={loading}
+        sx={{ zIndex: theme => theme.zIndex.drawer + 1 }}
+      >
+        <CircularProgress />
+      </Backdrop>
 
       <Box m={4}>
         {tran ? (
