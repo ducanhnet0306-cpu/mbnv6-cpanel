@@ -350,7 +350,7 @@ const GetTransactions = () => {
                 control={control}
                 render={({ field }) => (
                   <PhoneInput
-                    fullWidth
+                    sx={{ minWidth: 250 }}
                     {...field}
                     label="Số điện thoại"
                     error={!!errors.phone}
@@ -502,7 +502,7 @@ const GetTransactions = () => {
                     label="Ngày bắt đầu"
                     inputFormat={defaultDateFormat}
                     mask={defaultDateMask}
-                    maxDate={watch('end_date') || defaultEndDate}
+                    // maxDate={watch('end_date') || defaultEndDate}
                     renderInput={params => (
                       <TextField
                         {...params}
@@ -527,7 +527,7 @@ const GetTransactions = () => {
                     inputFormat={defaultDateFormat}
                     mask={defaultDateMask}
                     minDate={watch('start_date')}
-                    maxDate={defaultEndDate}
+                    // maxDate={defaultEndDate}
                     renderInput={params => (
                       <TextField
                         {...params}
@@ -540,18 +540,17 @@ const GetTransactions = () => {
                   />
                 )}
               />
+              <Button
+                type="submit"
+                sx={{ height: '3.5rem' }}
+                variant="contained"
+                color="primary"
+                disabled={isSubmitting}
+              >
+                Hiển thị
+              </Button>
             </Stack>
           </>
-
-          <Button
-            type="submit"
-            sx={{ height: '3.5rem' }}
-            variant="contained"
-            color="primary"
-            disabled={!isDirty || isSubmitting}
-          >
-            Hiển thị
-          </Button>
         </Stack>
       </form>
 
