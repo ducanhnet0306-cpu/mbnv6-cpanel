@@ -1,14 +1,21 @@
-import { Box, Button, Stack, TextField } from '@mui/material';
+import {
+  Backdrop,
+  Box,
+  Button,
+  CircularProgress,
+  Stack,
+  TextField
+} from '@mui/material';
 import { Controller, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { resources } from 'resources';
-import { formatCurrency, phonePattern } from 'utils';
+import { phonePattern } from 'utils';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { NumberInput, PhoneInput } from 'components/common';
 import Head from 'next/head';
 import { depositAction, userAction } from 'redux/actions';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import { TranResult } from 'components/trans';
 
@@ -45,6 +52,8 @@ const CashDeposit = () => {
     message: getUserMessage
   } = useSelector(state => state.user.getByPhone);
   const { requestDeposit } = useSelector(state => state.user);
+
+  const [loading, setLoading] = useState(false);
 
   const {
     control,
@@ -94,6 +103,10 @@ const CashDeposit = () => {
         onClose: () => dispatch(userAction.clearRequestDepositMessage())
       });
     }
+
+    if (requestDeposit?.message?.type === MSG_TYPES.ERROR) {
+      setLoading(false);
+    }
   }, [requestDeposit]);
 
   useEffect(() => {
@@ -103,11 +116,17 @@ const CashDeposit = () => {
         onClose: () => dispatch(depositAction.clearMessage())
       });
     }
+
+    if (loading) {
+      setLoading(false);
+    }
   }, [cashDeposit]);
 
   const onSubmit = data => {
+    setLoading(true);
     const { id: user_id } = user;
-    dispatch(userAction.requestDeposit.request({ amount: data.amount, user_id }));
+    const amount = data.amount;
+    dispatch(userAction.requestDeposit.request({ amount, user_id }));
   };
 
   const onPhoneBlur = () => {
@@ -133,6 +152,13 @@ const CashDeposit = () => {
       <Head>
         <title>{`${resources.deposit.pageTitle} | ${resources.deposit.cashDepositPageTitle}`}</title>
       </Head>
+
+      <Backdrop
+        open={loading}
+        sx={{ zIndex: theme => theme.zIndex.drawer + 1 }}
+      >
+        <CircularProgress />
+      </Backdrop>
 
       <Box m={4}>
         {cashDeposit.tran ? (
