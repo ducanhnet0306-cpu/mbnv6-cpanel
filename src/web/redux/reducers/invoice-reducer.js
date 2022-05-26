@@ -1,6 +1,5 @@
-import { addIndex, getPageInfo, MSG_TYPES, unicode } from 'utils';
+import { addIndex, getPageInfo, MSG_TYPES } from 'utils';
 import { invoiceAction } from 'redux/actions/invoice-action';
-import { fabClasses } from '@mui/material';
 import { resources } from 'resources';
 
 export const initialState = {
@@ -62,7 +61,7 @@ export const initialState = {
   invoiceDetails: {
     details: [
       { id: 1, name: 'Mã hóa đơn', typeName: 'code' },
-      { id: 2, name: 'Mã tin', typeName: 'tran_code' },
+      { id: 2, name: 'Mã tin', typeName: 'classified_id' },
       { id: 3, name: 'Chiết khấu', typeName: 'discount_amount' },
       { id: 4, name: 'Mã giảm giá', typeName: 'coupon_code' },
       { id: 5, name: 'Số tiền giảm giá', typeName: 'coupon_amount' },

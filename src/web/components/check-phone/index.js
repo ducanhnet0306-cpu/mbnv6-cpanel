@@ -1,11 +1,11 @@
 import * as yup from 'yup';
 
-import { Button, Stack, TextField } from '@mui/material';
+import { Button, Stack } from '@mui/material';
 import { Controller, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { useEffect, useState } from 'react';
 
-import { VerifyOtp } from 'components/common';
+import { PhoneInput, VerifyOtp } from 'components/common';
 import { otpAction, userAction } from 'redux/actions';
 import { yupResolver } from '@hookform/resolvers/yup';
 import PropTypes from 'prop-types';
@@ -99,19 +99,18 @@ const CheckPhone = ({ isRegister, onSuccess }) => {
       />
 
       <form onSubmit={handleSubmit(checkPhoneHandler)}>
-        <Stack spacing={2}>
+        <Stack spacing={2} sx={{ pt: 1 }}>
           <Controller
             control={control}
             name="phone"
             render={({ field }) => (
-              <TextField
+              <PhoneInput
                 {...field}
                 id="phone_to_creation"
                 label="Số điện thoại"
                 sx={defaultSx}
                 error={!!errors.phone}
                 helperText={errors.phone?.message}
-                inputProps={{ maxLength: 10 }}
               />
             )}
           />
