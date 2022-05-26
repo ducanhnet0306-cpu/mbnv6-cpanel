@@ -1,5 +1,9 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import { StepLabel } from '@mui/material';
+import { StepContent } from '@mui/material';
+import { Step } from '@mui/material';
+import { Stepper } from '@mui/material';
 import {
   Button,
   Checkbox,
@@ -7,9 +11,10 @@ import {
   Stack,
   TextField
 } from '@mui/material';
+import { Loading } from 'components/common';
 import { useRouter } from 'next/router';
 import { parse } from 'query-string';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
@@ -18,10 +23,6 @@ import * as yup from 'yup';
 
 // Schema
 const shapeCommon = {
-  user_id: yup
-    .number()
-    .typeError('User Id phải là số')
-    .required('Thiếu thông tin User Id'),
   code: yup.string(),
   full_name: yup.string(),
   nick_name: yup.string(),
@@ -50,6 +51,7 @@ const schemaEdit = yup
 // Define form value
 const defaultValues = {
   user_id: 0,
+  phone: '',
   user_name: '',
   code: '',
   full_name: '',
@@ -75,7 +77,9 @@ export function UsersCpanel() {
     return user_id;
   });
 
-  const { addCpanel, getCpanel, putCpanel } = useSelector(x => x.userCpanel);
+  const { addCpanel, getCpanel, putCpanel, checkPhone, step } = useSelector(
+    x => x.userCpanel
+  );
 
   const { result: cpanel } = getCpanel;
 
@@ -103,9 +107,16 @@ export function UsersCpanel() {
   // Handle initial data successfully
   useEffect(() => {
     if (cpanel) {
-      reset({ ...cpanel });
+      reset({ ...cpanel, id: cpanel.user_id });
     }
   }, [cpanel]);
+
+  // Handle initial data successfully
+  useEffect(() => {
+    if (checkPhone.result) {
+      reset({ ...defaultValues, ...checkPhone.result });
+    }
+  }, [checkPhone.result]);
 
   // Handle error of getCpanel action
   useEffect(() => {
@@ -166,48 +177,37 @@ export function UsersCpanel() {
     e.preventDefault();
 
     const buildParams = { ...data };
-    // buildParams.id = +data.user_id; // transform to call api
+    buildParams.user_id = +data.id; // transform to call api
     if (isEdit) dispatch(userCpanelAction.putCpanel.request(buildParams));
     else dispatch(userCpanelAction.addCpanel.request(buildParams));
   };
+
+  function handleBack(){
+    dispatch(userCpanelAction.resetState);
+  }
 
   // Nothing when cpanel is not exists
   if (isEdit && !cpanel) {
     return '';
   }
 
-  return (
-    <Stack sx={{ mt: 2, overflow: 'hidden' }}>
-      {/* Title */}
-      <Stack gap={2} direction="row">
-        <Button
-          variant="contained"
-          startIcon={<ArrowBackIcon />}
-          onClick={() => router.back()}
-        >
-          Quay lại
-        </Button>
-        <h1>{isEdit ? 'Chỉnh sửa' : 'Thêm mới'} tài khoản nhân viên</h1>
-      </Stack>
-      <br />
-
+  const AddUpdateCpanel = (
+    <>
       {/* Editable */}
       <form id="form" onSubmit={handleSubmit(onSubmit)}>
-        {/* <Loading loading={putPostingFlowField.loading} /> */}
+        <Loading loading={putCpanel.loading} />
         <Stack sx={{ mb: 2 }} gap={2} direction="row" flexWrap="wrap">
           <Controller
-            name="user_id"
+            name="phone"
             control={control}
             render={({ field: { onChange, onBlur, value, ref } }) => (
               <TextField
-                label="User Id"
+                label="Số điện thoại đăng nhập"
                 onChange={onChange}
                 onBlur={onBlur}
                 value={value}
                 inputRef={ref}
-                error={!!errors.user_id}
-                helperText={errors.user_id?.message}
-                disabled={isEdit}
+                disabled
               />
             )}
           />
@@ -276,7 +276,7 @@ export function UsersCpanel() {
             control={control}
             render={({ field: { onChange, onBlur, value, ref } }) => (
               <TextField
-                label="Số điện thoại"
+                label="Số điện thoại liên hệ"
                 onChange={onChange}
                 onBlur={onBlur}
                 value={value}
@@ -392,6 +392,94 @@ export function UsersCpanel() {
           {isEdit ? 'Áp dụng' : 'Thêm mới'}
         </Button>
       </Stack>
+    </>
+  );
+
+  return (
+    <Stack sx={{ mt: 2, overflow: 'hidden' }}>
+      {/* Title */}
+      <Stack gap={2} direction="row">
+        <Button
+          variant="contained"
+          startIcon={<ArrowBackIcon />}
+          onClick={() => router.back()}
+        >
+          Quay lại
+        </Button>
+        <h1>{isEdit ? 'Chỉnh sửa' : 'Thêm mới'} tài khoản nhân viên</h1>
+      </Stack>
+      <br />
+
+      {isEdit ? (
+        AddUpdateCpanel
+      ) : (
+        <>
+          <Stepper activeStep={step} orientation="vertical" sx={{ mb: 2 }}>
+            <Step>
+              <StepLabel>Kiểm tra số điện thoại</StepLabel>
+              <StepContent>
+                <PhoneBox />
+              </StepContent>
+            </Step>
+            <Step>
+              <StepLabel>Thêm mới tài khoản nhân viên</StepLabel>
+              <StepContent>
+                <Stack direction="row" justifyContent="space-between" mb={2}>
+                  <Button onClick={handleBack} variant="contained">
+                    Trở lại
+                  </Button>
+                </Stack>
+                {AddUpdateCpanel}
+              </StepContent>
+            </Step>
+          </Stepper>
+        </>
+      )}
+    </Stack>
+  );
+}
+
+function PhoneBox() {
+  const dispatch = useDispatch();
+  const { checkPhone, step } = useSelector(x => x.userCpanel);
+
+  const [phone, setPhone] = useState('');
+
+  // Handle error of checkPhone action
+  useEffect(() => {
+    const {
+      message: { type, message },
+      loading
+    } = checkPhone;
+    if (!loading && type) {
+      toast.error(message);
+    }
+  }, [checkPhone.loading]);
+
+  // Handle success of checkPhone action
+  useEffect(() => {
+    const { result } = checkPhone;
+    if (result) {
+      dispatch(userCpanelAction.setStep.run(step + 1));
+    }
+  }, [checkPhone.result]);
+
+  const handleBlur = useCallback(e => setPhone(e.target.value), []);
+  function handleClick() {
+    dispatch(userCpanelAction.checkPhone.request({ phone }));
+  }
+
+  return (
+    <Stack sx={{ m: 2 }} flexDirection="row" gap={2}>
+      <TextField
+        label="Số điện thoại"
+        variant="outlined"
+        placeholder="Nhập vào số điện thoại"
+        onBlur={handleBlur}
+      />
+      <Button onClick={handleClick} variant="contained">
+        Kiểm tra
+      </Button>
     </Stack>
   );
 }

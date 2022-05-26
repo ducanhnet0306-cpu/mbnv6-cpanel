@@ -17,14 +17,15 @@ import { SelectFilter } from 'components/common';
 
 // define hardcode data
 const KeywordTypeFilter_Item = [
-  { value: 'phone', label: 'Số điện thoại' },
+  { value: 'phone', label: 'Số điện thoại đăng nhập' },
+  { value: 'mobile', label: 'Số điện thoại liên hệ' },
   { value: 'user_name', label: 'Tên đăng nhập' },
   { value: 'code', label: 'Mã nhân viên' }
 ];
 const StatusFilter_Item = [
   { value: 0, label: 'Tất cả' },
-  { value: 1, label: 'Hiệu lực' },
-  { value: 2, label: 'Không hiệu lực' }
+  { value: 1, label: 'Không hiệu lực' }, // BE has changed (1-disable) 
+  { value: 2, label: 'Hiệu lực' } // BE has changed (2-enable) 
 ];
 const RoleFilter_Attribute = { value: 'id', label: 'name' };
 
@@ -48,14 +49,13 @@ export default function UsersCpanels() {
   const [input, setInput] = useState(() => {
     const { keyword_type, keyword, status, role_id, offset } = parse(
       location.hash,
-      { parseNumbers: true }
     );
     return {
       keyword_type: keyword_type || KeywordTypeFilter_Item[0].value,
       keyword: keyword || '',
-      status: status || StatusFilter_Item[0].value,
-      role_id: role_id > 0 ? role_id : 0,
-      offset: offset || 0
+      status: +status || StatusFilter_Item[0].value,
+      role_id: +role_id > 0 ? +role_id : 0,
+      offset: +offset || 0
     };
   });
 
@@ -132,9 +132,10 @@ export default function UsersCpanels() {
     return [
       { id: 'index', type: 'index', label: 'STT', minWidth: 70 },
       { id: 'code', label: 'Mã nhân viên', minWidth: 140 },
+      { id: 'phone', label: 'Số điện thoại đăng nhập', minWidth: 140 },
       { id: 'user_name', label: 'Tên đăng nhập', minWidth: 170 },
       { id: 'full_name', label: 'Họ & tên', minWidth: 180 },
-      { id: 'mobile', label: 'Điện thoại', minWidth: 170 },
+      { id: 'mobile', label: 'Số điện thoại liên hệ', minWidth: 170 },
       { id: 'zalo', label: 'Zalo', minWidth: 170 },
       { id: 'skype', label: 'Skype', minWidth: 170 },
       { id: 'adbooking', label: 'Adbooking', minWidth: 170 },

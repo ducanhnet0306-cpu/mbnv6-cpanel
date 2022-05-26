@@ -13,6 +13,12 @@ export const userCpanelAction = {
   getCpanel: { ...createRequestTypes('USER_CPANEL_GET') },
   putCpanel: { ...createRequestTypes('USER_CPANEL_PUT') },
 
+  checkPhone: { ...createRequestTypes('USER_CPANEL_CHECK_PHONE') },
+  setStep: {
+    type: 'USER_CPANEL_SET_STEP',
+    run: p => ({ p, type: userCpanelAction.setStep.type })
+  },
+
   // Saga watchers.
   saga: {
     *watchAll() {
@@ -23,7 +29,8 @@ export const userCpanelAction = {
         saga.watchDeleteCpanel,
         saga.watchAddCpanel,
         saga.watchGetCpanel,
-        saga.watchPutCpanel
+        saga.watchPutCpanel,
+        saga.watchCheckPhone
       ];
 
       yield utilAction.watchAll(items);
@@ -49,6 +56,9 @@ export const userCpanelAction = {
     },
     *watchPutCpanel() {
       yield takeEvery(userCpanelAction.putCpanel.REQUEST, putCpanel);
+    },
+    *watchCheckPhone() {
+      yield takeEvery(userCpanelAction.checkPhone.REQUEST, checkPhone);
     }
   }
 };
@@ -81,4 +91,9 @@ const getCpanel = utilAction.bind(
 const putCpanel = utilAction.bind(
   userCpanelAction.putCpanel,
   userCpanelServices.putCpanel
+);
+
+const checkPhone = utilAction.bind(
+  userCpanelAction.checkPhone,
+  userCpanelServices.checkPhone
 );
