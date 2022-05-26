@@ -37,7 +37,8 @@ const defaultSx = { width: 300 };
 const keywordTypes = [
   { label: 'Số điện thoại', value: 'phone' },
   { label: 'Email', value: 'email' },
-  { label: 'CMND', value: 'identity_card' }
+  { label: 'CMND', value: 'identity_card' },
+  { label: 'UUID', value: 'uuid' }
 ];
 
 const agentTypes = [
