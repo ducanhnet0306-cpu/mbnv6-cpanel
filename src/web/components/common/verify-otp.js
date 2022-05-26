@@ -6,17 +6,20 @@ import {
   DialogContent,
   DialogContentText,
   DialogTitle,
+  Stack,
   TextField
 } from '@mui/material';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import { Box } from '@mui/system';
 import PropTypes from 'prop-types';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { otpAction } from 'redux/actions';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Controller, useForm } from 'react-hook-form';
 import * as yup from 'yup';
+import { otpServices } from 'services';
+import { toast } from 'react-toastify';
 
 const propTypes = {
   /**
@@ -78,6 +81,7 @@ export const VerifyOtp = ({
     control,
     handleSubmit,
     getValues,
+    setValue,
     formState: { errors }
   } = useForm({
     defaultValues: {
@@ -121,6 +125,15 @@ export const VerifyOtp = ({
     navigator.clipboard.writeText(verifyOtp.otpVerify);
   };
 
+  const getOtp = async () => {
+    const { response, success } = await otpServices.getOtp({ phone });
+    if (success) {
+      setValue('otp', response.otp);
+    } else {
+      toast.error(response.message || 'Không lấy được mã OTP');
+    }
+  };
+
   return (
     <Dialog open={open} maxWidth={false}>
       <form onSubmit={handleSubmit(verifyOtpHandler)}>
@@ -133,7 +146,8 @@ export const VerifyOtp = ({
               m: 'auto',
               width: 'fit-content',
               alignContent: 'center',
-              alignItems: 'center'
+              alignItems: 'center',
+              pt: 1
             }}
           >
             <Controller
@@ -168,17 +182,22 @@ export const VerifyOtp = ({
             )}
 
             {/* Error */}
-            {sendOtp.error && (
-              <Alert severity="error">{sendOtp.error.message}</Alert>
-            )}
-            {sendOtp.response && <Alert>{sendOtp.response.message}</Alert>}
+            <Stack spacing={1}>
+              {sendOtp.error && (
+                <Alert severity="error">{sendOtp.error.message}</Alert>
+              )}
+              {sendOtp.response && <Alert>{sendOtp.response.message}</Alert>}
 
-            {verifyOtp.error && (
-              <Alert severity="error">{verifyOtp.error.message}</Alert>
-            )}
+              {verifyOtp.error && (
+                <Alert severity="error">{verifyOtp.error.message}</Alert>
+              )}
+            </Stack>
             {/* End of Error */}
           </Box>
           <DialogActions>
+            <Button variant="outlined" onClick={getOtp}>
+              Lấy OTP
+            </Button>
             <Button
               variant="outlined"
               disabled={
