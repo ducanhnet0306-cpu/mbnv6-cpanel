@@ -11,5 +11,7 @@ export const userCpanelServices = {
   deleteCpanel: p => usePrivateApi().delete('usercpanels/' + p.id),
   addCpanel: p => usePrivateApi().post('usercpanels/' + p.user_id, p),
   getCpanel: p => usePrivateApi().get('usercpanels/' + p.user_id),
-  putCpanel: p => usePrivateApi().put('usercpanels/' + p.user_id, p)
+  putCpanel: p => usePrivateApi().put('usercpanels/' + p.user_id, p),
+  checkPhone: p =>
+  usePrivateApi().get('users/by-phone?is_check_cpanel=true&phone=' + p.phone)
 };

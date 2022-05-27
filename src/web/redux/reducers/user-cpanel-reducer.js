@@ -4,12 +4,14 @@ import { DEFAULT_MSG, MSG_TYPES } from 'utils';
 const apiState = { loading: false, message: { ...DEFAULT_MSG }, result: null };
 
 export const initialState = {
+  step: 0,
   getRoles: { ...apiState },
   getCpanels: { ...apiState },
   deleteCpanel: { ...apiState },
   addCpanel: { ...apiState },
   getCpanel: { ...apiState },
-  putCpanel: { ...apiState }
+  putCpanel: { ...apiState },
+  checkPhone: { ...apiState }
 };
 
 function userCpanelReducer(state = initialState, action) {
@@ -18,6 +20,10 @@ function userCpanelReducer(state = initialState, action) {
   switch (type) {
     case userCpanelAction.resetState.type: {
       return initialState;
+    }
+
+    case userCpanelAction.setStep.type: {
+      return { ...state, step: p };
     }
 
     // getRoles
@@ -34,7 +40,7 @@ function userCpanelReducer(state = initialState, action) {
         ...x,
         id: '' + x.id
       }));
-      newReponse.unshift({id: '0', name: "Tất cả"})
+      newReponse.unshift({ id: '0', name: 'Tất cả' });
       return {
         ...state,
         getRoles: { ...apiState, result: newReponse }
@@ -176,6 +182,31 @@ function userCpanelReducer(state = initialState, action) {
       return {
         ...state,
         putCpanel: {
+          ...apiState,
+          message: { type: MSG_TYPES.ERROR, message: error.message }
+        }
+      };
+    }
+
+    // checkPhone
+    case userCpanelAction.checkPhone.REQUEST: {
+      return {
+        ...state,
+        checkPhone: { ...apiState, loading: true }
+      };
+    }
+
+    case userCpanelAction.checkPhone.SUCCESS: {
+      return {
+        ...state,
+        checkPhone: { ...apiState, result: response }
+      };
+    }
+
+    case userCpanelAction.checkPhone.FAILURE: {
+      return {
+        ...state,
+        checkPhone: {
           ...apiState,
           message: { type: MSG_TYPES.ERROR, message: error.message }
         }
