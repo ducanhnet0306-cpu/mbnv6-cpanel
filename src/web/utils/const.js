@@ -243,8 +243,12 @@ export const RewardCouponLaterStatus = {
 };
 
 export const AGENT_TYPE_ID = {
-  /** 10 - Đại Lý. */
-  DL: 10,
-  /** 20 - Cộng tác viện */
-  CTV: 20
+  /** 10 - Cộng tác viên. */
+  CTV: 10,
+  /** 20 - Đại lý */
+  DL: 20,
+  /** 11 - Cộng tác viên. */
+  CTVC: 11,
+  /** 21 - Cộng tác viên. */
+  DLC: 21
 };
