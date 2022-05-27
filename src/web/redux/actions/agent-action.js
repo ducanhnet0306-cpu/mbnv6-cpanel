@@ -44,6 +44,9 @@ export const agentAction = {
 
   getByPhone: { ...createRequestTypes('AGENT_GET_BY_PHONE') },
 
+  CLEAR_GET_BY_PHONE: 'AGENT_CLEAR_GET_BY_PHONE',
+  clearGetByPhone: () => action(agentAction.CLEAR_GET_BY_PHONE),
+
   // Saga Watchers.
   saga: {
     *watchAll() {

@@ -16,17 +16,13 @@ import {
 import { MainContent } from 'components/layout/common';
 import { Controller, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
-import {
-  paymentsStaffAction,
-  userAction,
-  cityAction,
-  agentAction
-} from 'redux/actions';
+import { paymentsStaffAction, cityAction, agentAction } from 'redux/actions';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { DatePicker, LoadingButton } from '@mui/lab';
 import { MSG_TYPES, defaultDateFormat, defaultDateMask } from 'utils';
 import { useRouter } from 'next/router';
 import { toast } from 'react-toastify';
+import { AGENT_TYPE_ID } from 'utils';
 
 const defaultSize = 'small';
 const defaultSpacing = 3;
@@ -110,6 +106,8 @@ function PhoneBox() {
   useEffect(() => {
     if (user) {
       dispatch(paymentsStaffAction.setStep.run(step + 1));
+    } else {
+      dispatch(paymentsStaffAction.setStep.run(0));
     }
   }, [user]);
 
@@ -147,6 +145,8 @@ function TableBox() {
   const dispatch = useDispatch();
   const router = useRouter();
 
+  const { step } = useSelector(x => x.paymentsStaff);
+
   const {
     user,
     loading: getUserLoading,
@@ -176,7 +176,7 @@ function TableBox() {
     parent_id: 0,
     contract_date: new Date(),
     is_active: false,
-    id: user.id
+    id: user == undefined ? 0 : user.id
   };
 
   const {
@@ -228,12 +228,60 @@ function TableBox() {
     dispatch(agentAction.addAgent.request(data));
   };
 
+  function handleBack() {
+    dispatch(agentAction.clearGetByPhone());
+    dispatch(paymentsStaffAction.setStep.run(step - 1));
+  }
+
+  const [agentType, setAgentType] = useState(0);
+
+  const handleChange = (event, field) => {
+    const agent_type = +event.target.value;
+
+    setAgentType(agent_type);
+
+    if (agent_type === AGENT_TYPE_ID.DL || agent_type === AGENT_TYPE_ID.CTV) {
+      setValue('parent_id', 0);
+    }
+
+    field.onChange(event);
+  };
+
   return (
     <>
       <MainContent>
         <form onSubmit={handleSubmit(onSubmit)}>
           <Stack spacing={defaultSpacing}>
             <br />
+
+            <FormControl>
+              <InputLabel id="agent_type_id">Loại đại lý</InputLabel>
+              <Controller
+                name="agent_type_id"
+                control={control}
+                render={({ field }) => (
+                  <Select
+                    value={field.value || ''}
+                    id={name}
+                    inputRef={field.ref}
+                    onBlur={field.onBlur}
+                    labelId="agent_type_id"
+                    label="Loại đại lý"
+                    variant="outlined"
+                    sx={defaultSx}
+                    MenuProps={MenuProps}
+                    onChange={e => handleChange(e, field)}
+                  >
+                    {agent_types.map(option => (
+                      <MenuItem key={option.id} value={option.id}>
+                        {option.name}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                )}
+              />
+            </FormControl>
+
             <Controller
               spacing={defaultSpacing}
               name="parent_id"
@@ -245,37 +293,13 @@ function TableBox() {
                   sx={defaultSx}
                   label="Đại lý cấp cha"
                   size={defaultSize}
+                  disabled={
+                    agentType == AGENT_TYPE_ID.DL ||
+                    agentType == AGENT_TYPE_ID.CTV
+                  }
                 />
               )}
             />
-
-            <FormControl>
-              <InputLabel id="agent_type_id">Loại đại lý</InputLabel>
-              <Controller
-                name="agent_type_id"
-                control={control}
-                render={({ field: { value, name, ref, onBlur, onChange } }) => (
-                  <Select
-                    value={value || ''}
-                    id={name}
-                    inputRef={ref}
-                    onBlur={onBlur}
-                    onChange={onChange}
-                    labelId="agent_type_id"
-                    label="Loại đại lý"
-                    variant="outlined"
-                    sx={defaultSx}
-                    MenuProps={MenuProps}
-                  >
-                    {agent_types.map(option => (
-                      <MenuItem key={option.id} value={option.id}>
-                        {option.name}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                )}
-              />
-            </FormControl>
 
             <Controller
               name="contract_no"
@@ -315,8 +339,6 @@ function TableBox() {
                   sx={defaultSx}
                   label="Tên đại lý"
                   size={defaultSize}
-                  error={!!errors.agent_name}
-                  helperText={errors.agent_name?.message}
                 />
               )}
             />
@@ -351,8 +373,6 @@ function TableBox() {
                     variant="outlined"
                     sx={defaultSx}
                     MenuProps={MenuProps}
-                    error={!!errors.city_id}
-                    helperText={errors.city_id?.message}
                   >
                     {cities.map(option => (
                       <MenuItem key={option.id} value={option.id}>
@@ -460,8 +480,8 @@ function TableBox() {
               Lưu
             </LoadingButton>
 
-            <Button variant="outlined" onClick={() => router.back()}>
-              Quay lại danh sách
+            <Button onClick={handleBack} variant="contained">
+              Quay lại
             </Button>
           </Stack>
         </form>
