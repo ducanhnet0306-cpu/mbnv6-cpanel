@@ -68,7 +68,7 @@ const MUABAN_URL = process.env.MBNV6_FE_ROOT;
 
 const defaultLimit = 20;
 const defaultPage = 0;
-const defaultUserType = '';
+const defaultUserType = 0;
 
 const schema = yup
   .object({
@@ -225,18 +225,18 @@ const Account = () => {
   }, []);
 
   // Set default userType (1st item.id).
-  useEffect(() => {
-    if (userTypes && userTypes.length > 0) {
-      const values = getValues();
-      reset({
-        ...values,
-        user_type:
-          values.user_type !== defaultUserType
-            ? values.user_type
-            : userTypes[0].id
-      });
-    }
-  }, [userTypes]);
+  // useEffect(() => {
+  //   if (userTypes && userTypes.length > 0) {
+  //     const values = getValues();
+  //     reset({
+  //       ...values,
+  //       user_type:
+  //         values.user_type !== defaultUserType
+  //           ? values.user_type
+  //           : userTypes[0].id
+  //     });
+  //   }
+  // }, [userTypes]);
 
   // Get hash params.
   useEffect(() => {
@@ -404,6 +404,8 @@ const Account = () => {
                         sx={defaultSx}
                         size={defaultSize}
                       >
+                        <MenuItem value={0}>Tất cả</MenuItem>
+
                         {userTypes.map(item => (
                           <MenuItem key={item.id} value={item.id}>
                             {item.name}
