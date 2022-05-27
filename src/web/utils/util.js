@@ -1,5 +1,6 @@
 import { ICON_COLOR, LAYOUT_WIDTH, REFER_TYPES } from './const';
 import * as MuiIcon from '@mui/icons-material';
+import { parse } from 'query-string';
 
 export const utils = {
   getRandomString: () => {
@@ -97,4 +98,21 @@ export const getMuiIcon = iconName => {
     return null;
   }
   return <Icon color={ICON_COLOR} />;
+};
+
+/**
+ * Parse location.hash, có danh sách key bỏ qua phần `parseNumbers`.
+ * @param {string} hash location.hash.
+ * @param {Array} ignoreParseNumberKeys Danh sách key bỏ qua phần `parseNumbers`.
+ * @returns
+ */
+export const parseHashLocation = (hash = '', ignoreParseNumberKeys = []) => {
+  const parsedValue = parse(hash, { parseNumbers: true });
+  const withoutParseNumber = parse(hash);
+
+  ignoreParseNumberKeys.forEach(key => {
+    parsedValue[key] = withoutParseNumber[key];
+  });
+
+  return parsedValue;
 };
