@@ -247,8 +247,8 @@ export const AGENT_TYPE_ID = {
   CTV: 10,
   /** 20 - Đại lý */
   DL: 20,
-  /** 11 - Cộng tác viên. */
+  /** 11 - Cộng tác viên con. */
   CTVC: 11,
-  /** 21 - Cộng tác viên. */
+  /** 21 - Cộng tác viên con. */
   DLC: 21
 };
