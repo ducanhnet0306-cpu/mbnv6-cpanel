@@ -24,11 +24,6 @@ import { FormHelperText } from '@mui/material';
 const refundTransactionSchema = yup
   .object()
   .shape({
-    trans_id: yup
-      .string()
-      .required(resources.wallet.tranIdIsRequired)
-      .matches(onlyNumeric, resources.wallet.tranIdIsInvalid),
-    request_id: yup.string().required(resources.wallet.requestIdIsRequired),
     description: yup.string().required(resources.wallet.descriptionIsRequried)
   })
   .required();
@@ -41,7 +36,7 @@ const RefundTransaction = () => {
 
   const [tranCode, setTranCode] = useState('');
   const [tranCodeError, setTranCodeError] = useState('');
-  const [tranTypeId, setTranTypeId] = useState(0);
+  const [tranTypeId, setTranTypeId] = useState(TRAN_TYPES.DEPOSIT);
   const [tranTypeIdError, settranTypeIdError] = useState('');
 
   const { refund, getTrantypesValid } = useSelector(state => state.wallet);
@@ -64,7 +59,6 @@ const RefundTransaction = () => {
     mode: 'onBlur',
     defaultValues: {
       trans_id: '',
-      request_id: '',
       description: ''
     }
   });
@@ -104,6 +98,10 @@ const RefundTransaction = () => {
       }
       if (getTrantypesValid.message.type == 'success') {
         setIsTranValid(true);
+        reset({
+            trans_id: getTrantypesValid.response.id,
+            description: ''
+          })
       }
     }
   }, [getTrantypesValid.message]);
@@ -150,7 +148,7 @@ const RefundTransaction = () => {
         <Stack spacing={2}>
           <br />
           <TextField
-            label="Mã code"
+            label="Mã giao dịch"
             variant="outlined"
             value={tranCode}
             onChange={e => setTranCode(e.target.value)}
@@ -159,16 +157,24 @@ const RefundTransaction = () => {
             inputProps={{ maxLength: 36 }}
           />
 
-          <TextField
-            label="Mã loại giao dịch"
-            type="number"
-            variant="outlined"
-            value={tranTypeId}
-            onChange={e => setTranTypeId(e.target.value)}
-            error={tranTypeIdError.length > 0}
-            helperText={tranTypeIdError}
-            inputProps={{ maxLength: 10 }}
-          />
+          <FormControl>
+            <InputLabel variant="outlined">
+              Loại giao dịch
+            </InputLabel>
+            <Select
+              label="Loại giao dịch"
+              variant="outlined"
+              value={tranTypeId}
+              onChange={e => setTranTypeId(e.target.value)}
+            >
+              {tranTypes.map(item => (
+                <MenuItem key={item.value} value={item.value}>
+                  {item.label}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+
           <Button
             variant="contained"
             onClick={clickCheckHandler}
@@ -183,36 +189,6 @@ const RefundTransaction = () => {
         {isTranValid && (
           <form onSubmit={handleSubmit(onSubmit)}>
             <Stack spacing={2}>
-              <Controller
-                name="request_id"
-                control={control}
-                render={({ field: { onChange, onBlur, value, name, ref } }) => (
-                  <FormControl>
-                    <InputLabel id="is-request-id" variant="outlined">
-                      Loại giao dịch
-                    </InputLabel>
-                    <Select
-                      labelId="is-request-id"
-                      id={name}
-                      label="Loại giao dịch"
-                      variant="outlined"
-                      value={value}
-                      onChange={onChange}
-                      onBlur={onBlur}
-                      error={!!errors.request_id}
-                    >
-                      {tranTypes.map(item => (
-                        <MenuItem key={item.value} value={item.value}>
-                          {item.label}
-                        </MenuItem>
-                      ))}
-                    </Select>
-                    <FormHelperText error>
-                      {errors.request_id?.message}
-                    </FormHelperText>
-                  </FormControl>
-                )}
-              />
 
               <Controller
                 name="trans_id"
@@ -229,6 +205,7 @@ const RefundTransaction = () => {
                     error={!!errors.trans_id}
                     helperText={errors.trans_id?.message}
                     inputRef={ref}
+                    disabled
                   />
                 )}
               />
