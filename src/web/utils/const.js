@@ -241,3 +241,10 @@ export const RewardCouponLaterStatus = {
   PreUsed: 1,
   LaterUsed: 2
 };
+
+export const AGENT_TYPE_ID = {
+  /** 10 - Đại Lý. */
+  DL: 10,
+  /** 20 - Cộng tác viện */
+  CTV: 20
+};

@@ -55,7 +55,7 @@ const formDefaultValues = {
   bank_account_name: '',
   bank_account_no: '',
   bank_name: '',
-  city_id: 0,
+  city_id: '',
   commission_type_id: '',
   description: '',
   parent_id: 0,
@@ -115,6 +115,7 @@ const EditAgent = () => {
   useEffect(() => {
     if (location.hash) {
       const { id } = parse(location.hash, { parseNumbers: true });
+
       if (id) {
         dispatch(agentAction.getAgent.request({ id }));
       }
@@ -148,7 +149,7 @@ const EditAgent = () => {
 
       // Nếu update thành công thì refresh data.
       if (agent && updateAgentMessage.type === MSG_TYPES.SUCCESS) {
-        dispatch(agentAction.getAgent.request({ id: agent.id }));
+        dispatch(agentAction.getAgent.request({ id: agent.user_id }));
       }
     }
   }, [updateAgentMessage]);
@@ -179,15 +180,17 @@ const EditAgent = () => {
             />
 
             <Controller
-              name="parent_id"
+              name="user_name"
               control={control}
               render={({ field }) => (
                 <TextField
                   {...field}
                   sx={defaultSx}
                   label="Đại lý cấp cha"
+                  value={field.value || ''}
                   size={defaultSize}
                   disabled
+                  inputRef={field.ref}
                 />
               )}
             />

@@ -500,6 +500,16 @@ function agentReducer(state = initialState, action) {
         }
       };
 
+    case agentAction.CLEAR_GET_BY_PHONE:
+      return {
+        ...state,
+        getByPhone: {
+          loading: false,
+          user: undefined,
+          message: { ...DEFAULT_MSG }
+        }
+      };
+
     default:
       return state;
   }

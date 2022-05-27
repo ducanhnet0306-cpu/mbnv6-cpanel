@@ -108,6 +108,7 @@ function PhoneBox() {
   useEffect(() => {
     const { result } = getUserByPhone;
     if (result) {
+      console.log('result', result);
       dispatch(paymentsStaffAction.setStep.run(step + 1));
     }
   }, [getUserByPhone.result]);

@@ -28,7 +28,7 @@ import {
   ButtonCells
 } from 'components/common';
 import { DateFilterForm } from 'components/common/date-filter';
-import { DATE_RANGE_TYPES } from 'utils';
+import { DATE_RANGE_TYPES, AGENT_TYPE_ID } from 'utils';
 
 const defaultSx = { width: 200 };
 const defaultPage = 1;
@@ -403,7 +403,10 @@ const Agent = () => {
               color="primary"
               size="small"
               variant="outlined"
-              disabled={parent_id > 0}
+              disabled={
+                agent_type_id == AGENT_TYPE_ID.CTV ||
+                agent_type_id == AGENT_TYPE_ID.DL
+              }
               onClick={() =>
                 onCommission(id, phone, agent_name, commission_approved_at)
               }
@@ -487,7 +490,10 @@ const Agent = () => {
               color="warning"
               size="small"
               variant="outlined"
-              disabled={parent_id > 0}
+              disabled={
+                agent_type_id == AGENT_TYPE_ID.CTV ||
+                agent_type_id == AGENT_TYPE_ID.DL
+              }
               onClick={e => {
                 e.preventDefault();
                 router.push(
