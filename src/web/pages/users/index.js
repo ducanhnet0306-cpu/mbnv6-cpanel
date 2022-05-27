@@ -21,13 +21,14 @@ import {
   isDateValid,
   defaultDateMask,
   defaultDateFormat,
-  resetTime
+  resetTime,
+  parseHashLocation
 } from 'utils';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Controller, useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import { useRouter } from 'next/router';
-import { parse, stringify } from 'query-string';
+import { stringify } from 'query-string';
 import Link from 'next/link';
 
 const defaultSize = 'small';
@@ -241,7 +242,7 @@ const Account = () => {
   // Get hash params.
   useEffect(() => {
     if (location.hash) {
-      const params = parse(location.hash, { parseNumbers: true });
+      const params = parseHashLocation(location.hash, ['keyword']);
 
       // Parse string sang date.
       if (params.start_date) {
