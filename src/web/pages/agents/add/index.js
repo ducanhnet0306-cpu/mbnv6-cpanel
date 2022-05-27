@@ -44,6 +44,10 @@ const AddAgent = () => {
   const dispatch = useDispatch();
   const { step } = useSelector(x => x.paymentsStaff);
 
+  useEffect(() => {
+    dispatch(paymentsStaffAction.setStep.run(0));
+  }, []);
+
   // effect
   useEffect(() => {
     return () => dispatch(paymentsStaffAction.resetState);
