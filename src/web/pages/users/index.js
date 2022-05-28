@@ -33,7 +33,7 @@ import Link from 'next/link';
 
 const defaultSize = 'small';
 const defaultSpacing = 3;
-const defaultSx = { width: 300 };
+const defaultSx = { width: 250 };
 
 const keywordTypes = [
   { label: 'Số điện thoại', value: 'phone' },
@@ -77,7 +77,7 @@ const schema = yup
     keyword: yup.string(),
     is_agent: yup.string(),
     is_cpanel: yup.string(),
-    manage_by: yup.string(),
+    manage_by: yup.number(),
     date_type: yup.string(),
     start_date: yup
       .date()
@@ -182,7 +182,7 @@ const Account = () => {
       keyword: '',
       is_agent: agentTypes[0].value,
       is_cpanel: cpanelTypes[0].value,
-      manage_by: '',
+      manage_by: 0,
       date_type: dateTypes[0].value,
       start_date: null,
       end_date: null,
@@ -309,8 +309,12 @@ const Account = () => {
         <Stack spacing={defaultSpacing}>
           <Paper sx={{ padding: 3 }}>
             <form onSubmit={onSubmit}>
-              <Stack spacing={defaultSpacing}>
-                <FormControl fullWidth>
+              <Stack
+                direction={{ xs: 'column', sm: 'row' }}
+                spacing={{ xs: 1, sm: 2, md: 4 }}
+                alignItems="center"
+              >
+                <FormControl margin="normal">
                   <InputLabel id="keyword_type_label">Loại từ khóa</InputLabel>
                   <Controller
                     name="keyword_type"
@@ -332,21 +336,22 @@ const Account = () => {
                     )}
                   />
                 </FormControl>
+                <FormControl margin="normal">
+                  <Controller
+                    name="keyword"
+                    control={control}
+                    render={({ field }) => (
+                      <TextField
+                        {...field}
+                        sx={defaultSx}
+                        label="Từ khóa"
+                        size={defaultSize}
+                      />
+                    )}
+                  />
+                </FormControl>
 
-                <Controller
-                  name="keyword"
-                  control={control}
-                  render={({ field }) => (
-                    <TextField
-                      {...field}
-                      sx={defaultSx}
-                      label="Từ khóa"
-                      size={defaultSize}
-                    />
-                  )}
-                />
-
-                <FormControl fullWidth>
+                <FormControl margin="normal">
                   <InputLabel id="agent_type_label">Loại đại lý</InputLabel>
                   <Controller
                     name="is_agent"
@@ -368,8 +373,13 @@ const Account = () => {
                     )}
                   />
                 </FormControl>
-
-                <FormControl fullWidth>
+              </Stack>
+              <Stack
+                direction={{ xs: 'column', sm: 'row' }}
+                spacing={{ xs: 1, sm: 2, md: 4 }}
+                alignItems="center"
+              >
+                <FormControl margin="normal">
                   <InputLabel id="cpanel_type_label">Loại nhân viên</InputLabel>
                   <Controller
                     name="is_cpanel"
@@ -391,8 +401,7 @@ const Account = () => {
                     )}
                   />
                 </FormControl>
-
-                <FormControl fullWidth>
+                <FormControl margin="normal">
                   <InputLabel id="user_type_label">Loại khách hàng</InputLabel>
                   <Controller
                     name="user_type"
@@ -416,21 +425,27 @@ const Account = () => {
                     )}
                   />
                 </FormControl>
-
-                <Controller
-                  name="manage_by"
-                  control={control}
-                  render={({ field }) => (
-                    <TextField
-                      {...field}
-                      sx={defaultSx}
-                      label="Nhân viên chăm sóc"
-                      size={defaultSize}
-                    />
-                  )}
-                />
-
-                <FormControl>
+                <FormControl margin="normal">
+                  <Controller
+                    name="manage_by"
+                    control={control}
+                    render={({ field }) => (
+                      <TextField
+                        {...field}
+                        sx={defaultSx}
+                        label="Nhân viên chăm sóc"
+                        size={defaultSize}
+                      />
+                    )}
+                  />
+                </FormControl>
+              </Stack>
+              <Stack
+                direction={{ xs: 'column', sm: 'row' }}
+                spacing={{ xs: 1, sm: 2, md: 4 }}
+                alignItems="center"
+              >
+                <FormControl margin="normal">
                   <InputLabel id="date_type_label">Loại thời gian</InputLabel>
                   <Controller
                     name="date_type"
@@ -452,71 +467,73 @@ const Account = () => {
                     )}
                   />
                 </FormControl>
-
-                <Controller
-                  name="start_date"
-                  control={control}
-                  render={({ field }) => (
-                    <DatePicker
-                      {...field}
-                      label="Ngày bắt đầu"
-                      inputFormat={defaultDateFormat}
-                      mask={defaultDateMask}
-                      maxDate={watch('end_date') || new Date()}
-                      onChange={date => {
-                        if (date !== null && isDateValid(date)) {
-                          const endDate = getValues('end_date');
-                          if (endDate === null) {
-                            setValue('end_date', new Date());
+                <FormControl margin="normal">
+                  <Controller
+                    name="start_date"
+                    control={control}
+                    render={({ field }) => (
+                      <DatePicker
+                        {...field}
+                        label="Ngày bắt đầu"
+                        inputFormat={defaultDateFormat}
+                        mask={defaultDateMask}
+                        maxDate={watch('end_date') || new Date()}
+                        onChange={date => {
+                          if (date !== null && isDateValid(date)) {
+                            const endDate = getValues('end_date');
+                            if (endDate === null) {
+                              setValue('end_date', new Date());
+                            }
                           }
-                        }
-                        field.onChange(date);
-                      }}
-                      renderInput={params => (
-                        <TextField
-                          {...params}
-                          size={defaultSize}
-                          sx={defaultSx}
-                          error={!!errors.start_date}
-                          helperText={errors.start_date?.message}
-                        />
-                      )}
-                    />
-                  )}
-                />
-
-                <Controller
-                  name="end_date"
-                  control={control}
-                  render={({ field }) => (
-                    <DatePicker
-                      {...field}
-                      label="Ngày kết thúc"
-                      inputFormat={defaultDateFormat}
-                      mask={defaultDateMask}
-                      minDate={watch('start_date')}
-                      maxDate={new Date()}
-                      onChange={date => {
-                        if (date !== null && isDateValid(date)) {
-                          const endDate = getValues('start_date');
-                          if (endDate === null) {
-                            setValue('start_date', new Date());
+                          field.onChange(date);
+                        }}
+                        renderInput={params => (
+                          <TextField
+                            {...params}
+                            size={defaultSize}
+                            sx={defaultSx}
+                            error={!!errors.start_date}
+                            helperText={errors.start_date?.message}
+                          />
+                        )}
+                      />
+                    )}
+                  />
+                </FormControl>
+                <FormControl margin="normal">
+                  <Controller
+                    name="end_date"
+                    control={control}
+                    render={({ field }) => (
+                      <DatePicker
+                        {...field}
+                        label="Ngày kết thúc"
+                        inputFormat={defaultDateFormat}
+                        mask={defaultDateMask}
+                        minDate={watch('start_date')}
+                        maxDate={new Date()}
+                        onChange={date => {
+                          if (date !== null && isDateValid(date)) {
+                            const endDate = getValues('start_date');
+                            if (endDate === null) {
+                              setValue('start_date', new Date());
+                            }
                           }
-                        }
-                        field.onChange(date);
-                      }}
-                      renderInput={params => (
-                        <TextField
-                          {...params}
-                          size={defaultSize}
-                          sx={defaultSx}
-                          error={!!errors.end_date}
-                          helperText={errors.end_date?.message}
-                        />
-                      )}
-                    />
-                  )}
-                />
+                          field.onChange(date);
+                        }}
+                        renderInput={params => (
+                          <TextField
+                            {...params}
+                            size={defaultSize}
+                            sx={defaultSx}
+                            error={!!errors.end_date}
+                            helperText={errors.end_date?.message}
+                          />
+                        )}
+                      />
+                    )}
+                  />
+                </FormControl>
               </Stack>
               <Stack
                 spacing={defaultSpacing}
