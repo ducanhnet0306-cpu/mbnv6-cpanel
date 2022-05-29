@@ -91,8 +91,8 @@ const schema = yup
     phone: yup
       .string()
       .matches(phonePattern, resources.common.phoneIsInvalidLength),
-    error_id: yup.number().when('status_id', {
-      is: status_id => status_id == CLASSIFIED_STATES.REJECTED,
+    error_id: yup.number().when('process_state', {
+      is: process_state => process_state == CLASSIFIED_STATES.REJECTED,
       then: s => s.moreThan(0, 'Thiếu thông báo lỗi')
     })
   })
@@ -163,7 +163,7 @@ const formDefaultValues = {
   total_views: 0,
   total_favorites: 0,
 
-  status_id: CLASSIFIED_STATES.APPROVED,
+  status_id: 0,
   category: ''
 };
 
@@ -293,14 +293,8 @@ const ReviewClassified = () => {
       // Hình ảnh.
       const images = classified.images || [];
 
-      // Dựa vào error_id để biết trạng thái trước đó là Đăng hay Không đăng.
-      let status_id = CLASSIFIED_STATES.APPROVED;
-      if (classified.error_id > 0) {
-        status_id = CLASSIFIED_STATES.REJECTED;
-      }
-
       // Reset form data.
-      reset({ ...currentValue, ...classified, status_id, category, images });
+      reset({ ...currentValue, ...classified, category, images });
 
       // Gọi api lấy posting configs.
       getPostingConfigs(classified.flow_id);
@@ -318,10 +312,10 @@ const ReviewClassified = () => {
   // Scroll tới vùng chọn lỗi, dùng useEffect vì khi chưa chọn "Không đăng"
   // thì danh sách lỗi chưa được render, nên scroll hoạt động không đúng mong muôn.
   useEffect(() => {
-    if (watch('status_id') == CLASSIFIED_STATES.REJECTED) {
+    if (watch('process_state') == CLASSIFIED_STATES.REJECTED) {
       errorsRef.current?.scrollIntoView({ behavior: 'smooth' });
     }
-  }, [watch('status_id')]);
+  }, [watch('process_state')]);
 
   const getPostingConfigs = async flow_id => {
     const { response, success } = await postingServices.getPostingConfig({
@@ -370,7 +364,7 @@ const ReviewClassified = () => {
   const onSave = async data => {
     // Chuẩn bị dữ liệu gọi api.
     const body = { ...data };
-    if (body.status_id == CLASSIFIED_STATES.APPROVED) {
+    if (body.process_state == CLASSIFIED_STATES.APPROVED) {
       body.is_approved = true;
     } else {
       body.is_rejected = true;
@@ -673,7 +667,7 @@ const ReviewClassified = () => {
               />
 
               {/* Lỗi tin đăng. */}
-              {watch('status_id') == CLASSIFIED_STATES.REJECTED &&
+              {watch('process_state') == CLASSIFIED_STATES.REJECTED &&
                 renderClassifiedErrors()}
             </Stack>
           </Grid>
@@ -728,7 +722,7 @@ const ReviewClassified = () => {
 
             <Stack spacing={defaultSpacing} direction="row">
               <Controller
-                name="status_id"
+                name="process_state"
                 control={control}
                 render={({ field }) => (
                   <RadioGroup {...field} row>

@@ -205,7 +205,8 @@ export const CLASSIFIED_STATES = {
   /** 6 - Được đăng. */
   APPROVED: 6,
   /** 8 - Không đăng. */
-  REJECTED: 8
+  REJECTED: 8,
+  NONE: 0
 };
 
 export const DATE_RANGE_TYPES = {
