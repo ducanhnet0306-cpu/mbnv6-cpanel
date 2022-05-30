@@ -205,7 +205,8 @@ export const CLASSIFIED_STATES = {
   /** 6 - Được đăng. */
   APPROVED: 6,
   /** 8 - Không đăng. */
-  REJECTED: 8
+  REJECTED: 8,
+  NONE: 0
 };
 
 export const DATE_RANGE_TYPES = {
@@ -243,8 +244,12 @@ export const RewardCouponLaterStatus = {
 };
 
 export const AGENT_TYPE_ID = {
-  /** 10 - Đại Lý. */
-  DL: 10,
-  /** 20 - Cộng tác viện */
-  CTV: 20
+  /** 10 - Cộng tác viên. */
+  CTV: 10,
+  /** 20 - Đại lý */
+  DL: 20,
+  /** 11 - Cộng tác viên con. */
+  CTVC: 11,
+  /** 21 - Cộng tác viên con. */
+  DLC: 21
 };
