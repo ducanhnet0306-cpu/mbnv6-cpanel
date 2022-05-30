@@ -180,7 +180,7 @@ const EditAgent = () => {
             />
 
             <Controller
-              name="user_name"
+              name="parent_id"
               control={control}
               render={({ field }) => (
                 <TextField
