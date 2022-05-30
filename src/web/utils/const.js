@@ -253,3 +253,10 @@ export const AGENT_TYPE_ID = {
   /** 21 - Cộng tác viên con. */
   DLC: 21
 };
+
+export const PaygateIds = {
+  /** 16 - Momo. */
+  Momo: 16,
+  /** 14 - ZaloPay. */
+  ZaloPay: 14
+};

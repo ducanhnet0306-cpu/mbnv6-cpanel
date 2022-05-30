@@ -15,7 +15,8 @@ import {
   formatDateTime,
   resetTime,
   defaultDateFormat,
-  defaultDateMask
+  defaultDateMask,
+  PaygateIds
 } from 'utils';
 import { format } from 'date-fns';
 import {
@@ -32,7 +33,7 @@ import {
   Select
 } from '@mui/material';
 import router from 'next/router';
-import { DatePicker } from '@mui/lab';
+// import { DatePicker } from '@mui/lab';
 import { toast } from 'react-toastify';
 
 const defaultWidth = { width: 200 };
@@ -132,14 +133,9 @@ const keywordTypes = [
 ];
 
 const paygates = [
-  {
-    value: 4,
-    label: 'MomoPay'
-  },
-  {
-    value: 5,
-    label: 'ZaloPay'
-  }
+  { label: 'Tất cả', value: 0 },
+  { label: 'MomoPay', value: PaygateIds.Momo },
+  { label: 'ZaloPay', value: PaygateIds.ZaloPay }
 ];
 const renderStatus = cell => {
   const { is_paid, is_error } = cell.row.values;
@@ -188,7 +184,9 @@ const renderActions = ({ cell, dispatch }) => {
         size="small"
         variant="contained"
         style={{ width: 125 }}
-        onClick={() => dispatch(paygateTransAction.refundPaygateTrans.request({id}))}
+        onClick={() =>
+          dispatch(paygateTransAction.refundPaygateTrans.request({ id }))
+        }
       >
         Hủy giao dịch
       </Button>
@@ -293,9 +291,14 @@ const PaygateTrans = () => {
     resolver: yupResolver(schema),
     mode: 'onBlur'
   });
-  const { paygateTrans, loading, message, defaultLimit, refesh, refundPaygateTrans } = useSelector(
-    state => state.paygateTran
-  );
+  const {
+    paygateTrans,
+    loading,
+    message,
+    defaultLimit,
+    refesh,
+    refundPaygateTrans
+  } = useSelector(state => state.paygateTran);
 
   const { items, total, page, pageCount } = paygateTrans;
 
@@ -320,11 +323,11 @@ const PaygateTrans = () => {
     if (result) {
       const { message } = result;
       toast.success(message);
-      onSubmit({preventDefault: x=>x});
+      onSubmit({ preventDefault: x => x });
     }
   }, [refundPaygateTrans.result]);
 
-  const [rangeDate, setRangeDate] = useState(()=>{
+  const [rangeDate, setRangeDate] = useState(() => {
     const params = parse(location.hash, { parseNumbers: true });
 
     const nextParams = {
@@ -348,7 +351,7 @@ const PaygateTrans = () => {
   useEffect(() => {
     if (location.hash) {
       const params = parse(location.hash, { parseNumbers: true });
-      
+
       reset(params);
       fetchPaygateTrans(params, params.offset, params.limit);
     }
@@ -395,12 +398,27 @@ const PaygateTrans = () => {
     params.offset = offset;
     params.limit = limit;
 
-    const { beginDate: start_date, endDate: end_date, keyDate: key_date } = rangeDate;
+    const {
+      beginDate: start_date,
+      endDate: end_date,
+      keyDate: key_date
+    } = rangeDate;
     if (start_date !== null && end_date !== null) {
       // Ngày bắt đầu cần có time là '00:00:00'.
-      params.start_date = resetTime(new Date(start_date), 0, 0, 0).toISOString();
+      params.start_date = resetTime(
+        new Date(start_date),
+        0,
+        0,
+        0
+      ).toISOString();
       // Ngày kết thúc cần có time là '23:59:59'.
-      params.end_date = resetTime(new Date(end_date), 23, 59, 59, 999).toISOString();
+      params.end_date = resetTime(
+        new Date(end_date),
+        23,
+        59,
+        59,
+        999
+      ).toISOString();
       params.key_date = key_date;
     }
     router.push(
@@ -450,11 +468,11 @@ const PaygateTrans = () => {
             </FormControl>
 
             <DateFilterForm
-              width = {defaultWidth} // Độ dài của ô ngày tháng mặc định là 300
-              spacing = {2} // Khoãng cách giữa các ô mặc định là 2
-              size = {defaultSize} // Kích thước của ô (small/medium) mặc định là medium
-              value = {rangeDate}
-              onChange =  {setRangeDate}
+              width={defaultWidth} // Độ dài của ô ngày tháng mặc định là 300
+              spacing={2} // Khoãng cách giữa các ô mặc định là 2
+              size={defaultSize} // Kích thước của ô (small/medium) mặc định là medium
+              value={rangeDate}
+              onChange={setRangeDate}
             />
             <FormControl style={defaultWidth}>
               <InputLabel id="status_label">Trạng thái giao dịch</InputLabel>
