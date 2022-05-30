@@ -385,6 +385,12 @@ const PaygateTranDetails = () => {
                       }
                       label="Hoàn tất"
                     />
+                    <FormControlLabel
+                      control={
+                        <Checkbox checked={paygateTran.is_refunded ?? false} />
+                      }
+                      label="Đã hủy"
+                    />
                   </FormGroup>
                 </ItemCompact>
                 <ItemCompact>
@@ -431,7 +437,7 @@ const PaygateTranDetails = () => {
             <Button
               style={{ width: 200, marginLeft: '70%' }}
               variant="contained"
-              disabled={paygateTran.is_paid}
+              disabled={paygateTran.is_paid || paygateTran.is_refunded}
               size={defaultSize}
               onClick={() => {
                 document.getElementById('update_paygate_tran').click();
