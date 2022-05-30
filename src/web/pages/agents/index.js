@@ -407,8 +407,8 @@ const Agent = () => {
               size="small"
               variant="outlined"
               disabled={
-                agent_type_id == AGENT_TYPE_ID.CTVC ||
-                agent_type_id == AGENT_TYPE_ID.DLC
+                agent_type_id == AGENT_TYPE_ID.CTV ||
+                agent_type_id == AGENT_TYPE_ID.DL
               }
               onClick={() =>
                 onCommission(id, phone, agent_name, commission_approved_at)
@@ -494,8 +494,8 @@ const Agent = () => {
               size="small"
               variant="outlined"
               disabled={
-                agent_type_id == AGENT_TYPE_ID.CTVC ||
-                agent_type_id == AGENT_TYPE_ID.DLC
+                agent_type_id == AGENT_TYPE_ID.CTV ||
+                agent_type_id == AGENT_TYPE_ID.DL
               }
               onClick={e => {
                 e.preventDefault();
