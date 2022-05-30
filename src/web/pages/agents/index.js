@@ -16,7 +16,6 @@ import { toast } from 'react-toastify';
 import { MainContent } from 'components/layout/common';
 import { useRouter } from 'next/router';
 import { cityAction, agentAction } from 'redux/actions';
-import { MSG_TYPES } from 'utils';
 import { Controller, useForm } from 'react-hook-form';
 import {
   RemoveAgentConfirmation,
@@ -28,7 +27,12 @@ import {
   ButtonCells
 } from 'components/common';
 import { DateFilterForm } from 'components/common/date-filter';
-import { DATE_RANGE_TYPES, AGENT_TYPE_ID } from 'utils';
+import {
+  DATE_RANGE_TYPES,
+  AGENT_TYPE_ID,
+  defaultDateFormat,
+  MSG_TYPES
+} from 'utils';
 
 const defaultSx = { width: 200 };
 const defaultPage = 1;
@@ -105,10 +109,9 @@ const data_agent_types = [
   { id: 21, name: 'Đại lý cấp con' }
 ];
 
-const defaultCompact = [
-  { id: 0, user_name: 'Tất cả' },
-  { id: -1, user_name: 'Tôi chăm sóc' }
-];
+const defaultCompact = [{ id: 0, user_name: 'Tất cả' }];
+
+const defaultCity = [{ id: 0, code: '0', code_url: 'Tat_ca', name: 'Tất cả' }];
 
 const Agent = () => {
   // Init
@@ -159,11 +162,11 @@ const Agent = () => {
   const { control, handleSubmit, reset, getValues, setValue } = useForm({
     defaultValues: {
       keyword: '',
-      keyword_type: '',
+      keyword_type: keyword_types[0].label,
       agent_type_id: 0,
       city_id: 0,
       date_type: '',
-      status: '',
+      status: status_types[0].label,
       manage_by: 0,
       start_date: '',
       end_date: '',
@@ -565,8 +568,10 @@ const Agent = () => {
         {
           Header: 'Ngày ký hợp đồng',
           accessor: 'contract_date',
-          width: 100,
-          Cell: RenderDate
+          width: 50,
+          align: 'center',
+          Cell: ({ cell }) =>
+            RenderDate({ cell, dateFormat: defaultDateFormat })
         },
         {
           id: 'commands',
@@ -586,100 +591,18 @@ const Agent = () => {
           <form onSubmit={handleSubmit(onSubmit)}>
             <Stack spacing={2}>
               <Stack direction="row" spacing={3}>
-                <Controller
-                  name="keyword_type"
-                  control={control}
-                  render={({ field }) => (
-                    <TextField
-                      {...field}
-                      select
-                      label="Loại từ khóa"
-                      variant="outlined"
-                      sx={{ width: 200 }}
-                    >
-                      {keyword_types.map(option => (
-                        <MenuItem key={option.label} value={option.label}>
-                          {option.label}
-                        </MenuItem>
-                      ))}
-                    </TextField>
-                  )}
-                />
-
-                <Controller
-                  name="keyword"
-                  control={control}
-                  render={({ field }) => (
-                    <TextField
-                      {...field}
-                      placeholder="Nhập từ khoá để tìm kiếm"
-                      sx={{ width: 200 }}
-                    />
-                  )}
-                />
-
-                <FormControl sx={{ minWidth: 200 }}>
-                  <InputLabel id="agent_type_id">Loại đại lý</InputLabel>
-                  <Controller
-                    name="agent_type_id"
-                    control={control}
-                    render={({
-                      field: { value, name, ref, onBlur, onChange }
-                    }) => (
-                      <Select
-                        value={value || ''}
-                        id={name}
-                        inputRef={ref}
-                        onBlur={onBlur}
-                        onChange={onChange}
-                        labelId="agent_type_id"
-                        label="Loại đại lý"
-                        variant="outlined"
-                        sx={defaultSx}
-                        MenuProps={MenuProps}
-                      >
-                        {data_agent_types.map(option => (
-                          <MenuItem key={option.id} value={option.id}>
-                            {option.name}
-                          </MenuItem>
-                        ))}
-                      </Select>
-                    )}
-                  />
-                </FormControl>
-
-                <Autocomplete
-                  id="manage_by_label"
-                  name="manage_by"
-                  options={[...defaultCompact, ...compactCpanels]}
-                  defaultValue={{ id: 0, user_name: 'Tất cả' }}
-                  renderInput={params => (
-                    <TextField
-                      {...params}
-                      label="Nhân viên chăm sóc"
-                      variant="outlined"
-                    />
-                  )}
-                  getOptionLabel={option => option.user_name}
-                  isOptionEqualToValue={(option, value) =>
-                    option.id === value.id
-                  }
-                  style={{ width: 200 }}
-                  onChange={(_event, newCompactCpanels) => {
-                    if (newCompactCpanels) {
-                      setValue('manage_by', newCompactCpanels.id);
-                    }
-                  }}
-                />
-              </Stack>
-              <Stack direction="row" spacing={3}>
                 <FormControl style={defaultSx}>
                   <InputLabel id="status_label">Trạng thái</InputLabel>
                   <Controller
                     name="status"
                     control={control}
                     render={({ field }) => (
-                      <Select {...field} label="Trạng thái" variant="outlined">
+                      <Select
+                        {...field}
+                        label="Trạng thái"
+                        variant="outlined"
+                        value={field.value}
+                      >
                         {status_types.map(option => (
                           <MenuItem key={option.label} value={option.label}>
                             {option.label}
@@ -722,28 +645,57 @@ const Agent = () => {
                   value={rangeDate}
                   onChange={setRangeDate}
                 />
+              </Stack>
+              <Stack direction="row" spacing={3}>
+                <Autocomplete
+                  id="city_id"
+                  name="city_id"
+                  options={[...defaultCity, ...cityItems]}
+                  defaultValue={{
+                    id: 0,
+                    code: '0',
+                    code_url: 'Tat_ca',
+                    name: 'Tất cả'
+                  }}
+                  renderInput={params => (
+                    <TextField {...params} label="Khu vực" variant="outlined" />
+                  )}
+                  getOptionLabel={option => option.name}
+                  isOptionEqualToValue={(option, value) =>
+                    option.id === value.id
+                  }
+                  style={{ width: 200 }}
+                  onChange={(_event, newCity) => {
+                    if (newCity) {
+                      setValue('city_id', newCity.id);
+                    }
+                  }}
+                />
 
                 <FormControl sx={{ minWidth: 200 }}>
-                  <InputLabel id="cities">Khu vực</InputLabel>
+                  <InputLabel id="agent_type_id">Loại đại lý</InputLabel>
                   <Controller
-                    name="city_id"
+                    name="agent_type_id"
                     control={control}
                     render={({
                       field: { value, name, ref, onBlur, onChange }
                     }) => (
                       <Select
-                        value={value || ''}
+                        value={value || 0}
                         id={name}
                         inputRef={ref}
                         onBlur={onBlur}
                         onChange={onChange}
-                        labelId="cities"
-                        label="Khu vực"
+                        labelId="agent_type_id"
+                        label="Loại đại lý"
                         variant="outlined"
                         sx={defaultSx}
                         MenuProps={MenuProps}
                       >
-                        {cityItems.map(option => (
+                        <MenuItem key={0} value={0}>
+                          Tất cả
+                        </MenuItem>
+                        {data_agent_types.map(option => (
                           <MenuItem key={option.id} value={option.id}>
                             {option.name}
                           </MenuItem>
@@ -752,6 +704,63 @@ const Agent = () => {
                     )}
                   />
                 </FormControl>
+
+                <Autocomplete
+                  id="manage_by_label"
+                  name="manage_by"
+                  options={[...defaultCompact, ...compactCpanels]}
+                  defaultValue={{ id: 0, user_name: 'Tất cả' }}
+                  renderInput={params => (
+                    <TextField
+                      {...params}
+                      label="Nhân viên chăm sóc"
+                      variant="outlined"
+                    />
+                  )}
+                  getOptionLabel={option => option.user_name}
+                  isOptionEqualToValue={(option, value) =>
+                    option.id === value.id
+                  }
+                  style={{ width: 200 }}
+                  onChange={(_event, newCompactCpanels) => {
+                    if (newCompactCpanels) {
+                      setValue('manage_by', newCompactCpanels.id);
+                    }
+                  }}
+                />
+
+                <Controller
+                  name="keyword_type"
+                  control={control}
+                  render={({ field }) => (
+                    <TextField
+                      {...field}
+                      select
+                      label="Loại từ khóa"
+                      variant="outlined"
+                      sx={{ width: 200 }}
+                      value={field.value}
+                    >
+                      {keyword_types.map(option => (
+                        <MenuItem key={option.label} value={option.label}>
+                          {option.label}
+                        </MenuItem>
+                      ))}
+                    </TextField>
+                  )}
+                />
+
+                <Controller
+                  name="keyword"
+                  control={control}
+                  render={({ field }) => (
+                    <TextField
+                      {...field}
+                      placeholder="Nhập từ khoá để tìm kiếm"
+                      sx={{ width: 200 }}
+                    />
+                  )}
+                />
 
                 <Button variant="contained" type="submit" sx={{ width: 150 }}>
                   Hiển thị

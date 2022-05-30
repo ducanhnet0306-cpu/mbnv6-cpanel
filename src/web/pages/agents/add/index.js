@@ -16,7 +16,12 @@ import {
 import { MainContent } from 'components/layout/common';
 import { Controller, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
-import { paymentsStaffAction, cityAction, agentAction } from 'redux/actions';
+import {
+  paymentsStaffAction,
+  cityAction,
+  agentAction,
+  userAction
+} from 'redux/actions';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { DatePicker, LoadingButton } from '@mui/lab';
 import { MSG_TYPES, defaultDateFormat, defaultDateMask } from 'utils';
@@ -161,6 +166,8 @@ function TableBox() {
     state => state.agent.addAgent
   );
 
+  const { detail } = useSelector(state => state.user.verificationDetail);
+
   const {
     getCommissionTypes: { commissionTypes }
   } = useSelector(state => state.agent);
@@ -208,8 +215,17 @@ function TableBox() {
     dispatch(cityAction.getCities.request());
   };
 
+  const getVerificationById = () => {
+    dispatch(
+      userAction.getVerificationById.request({
+        id: user.id
+      })
+    );
+  };
+
   useEffect(() => {
     getCities();
+    getVerificationById();
     dispatch(agentAction.getCommissionTypes.request());
   }, []);
 
@@ -343,6 +359,26 @@ function TableBox() {
                   sx={defaultSx}
                   label="Tên đại lý"
                   size={defaultSize}
+                />
+              )}
+            />
+
+            <Controller
+              name="customer_id"
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  sx={defaultSx}
+                  label="Mã khách "
+                  InputLabelProps={{
+                    shrink: true
+                  }}
+                  disabled
+                  size={defaultSize}
+                  value={
+                    detail == null ? 0 : detail.customer_id || field.value || ''
+                  }
                 />
               )}
             />
