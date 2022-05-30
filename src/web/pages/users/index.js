@@ -30,6 +30,7 @@ import * as yup from 'yup';
 import { useRouter } from 'next/router';
 import { stringify } from 'query-string';
 import Link from 'next/link';
+import ComboBox from 'components/common/combobox';
 
 const defaultSize = 'small';
 const defaultSpacing = 3;
@@ -135,6 +136,13 @@ const columns = router => [
 
           <Button
             variant="outlined"
+            onClick={() => router.push('/users/change-manage#id=' + id)}
+          >
+            NVCS
+          </Button>
+
+          <Button
+            variant="outlined"
             onClick={() => {
               router.push(
                 { pathname: '/users/user-role', hash: stringify({ id }) },
@@ -166,6 +174,9 @@ const Account = () => {
   );
 
   const { userTypes } = useSelector(state => state.user.userType);
+
+  const { compactCpanels } = useSelector(x => x.user);
+
   const [curPage, setCurPage] = useState(defaultPage);
 
   const {
@@ -426,17 +437,17 @@ const Account = () => {
                   />
                 </FormControl>
                 <FormControl margin="normal">
-                  <Controller
-                    name="manage_by"
-                    control={control}
-                    render={({ field }) => (
-                      <TextField
-                        {...field}
-                        sx={defaultSx}
-                        label="Nhân viên chăm sóc"
-                        size={defaultSize}
-                      />
-                    )}
+                  <ComboBox
+                    sx={defaultSx}
+                    options={compactCpanels}
+                    label="Nhân viên chăm sóc"
+                    labelAttribute="user_name"
+                    valueAttribute="id"
+                    value={watch('manage_by')}
+                    onChange={v => {
+                      setValue('manage_by', v || 0);
+                    }}
+                    size={defaultSize}
                   />
                 </FormControl>
               </Stack>

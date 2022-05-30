@@ -13,6 +13,8 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import { userAction } from 'redux/actions';
+import { parse } from 'query-string';
+import { Loading } from 'components/common';
 
 const defaultSize = 'small';
 const defaultSx = { width: 400 };
@@ -30,21 +32,28 @@ const MenuProps = {
 const ChangeManage = () => {
   const dispatch = useDispatch();
   const {
-    id: currentUserId,
+    // id: currentUserId,
     self,
     compactCpanels,
-    changeManage
+    changeManage,
+    getById
   } = useSelector(state => state.user);
+
+  const { id } = parse(location.hash, { parseNumbers: true });
 
   const [currentManage, setCurrentManage] = useState();
 
   useEffect(() => {
-    dispatch(userAction.self.request());
+    // dispatch(userAction.self.request());
+    dispatch(userAction.getById.request({ id }));
   }, [changeManage.response]);
 
   useEffect(() => {
-    setCurrentManage(self.manage_by);
-  }, [self]);
+    const {user} = getById;
+    if (user){
+      setCurrentManage(user.manage_by);
+    }
+  }, [getById.user]);
 
   useEffect(() => {
     if (changeManage.message) {
@@ -54,6 +63,10 @@ const ChangeManage = () => {
       });
     }
   }, [changeManage.message]);
+
+  if (!getById.user){
+    return <Loading loading />
+  }
 
   return (
     <MainContent>
@@ -89,13 +102,14 @@ const ChangeManage = () => {
               onClick={() => {
                 dispatch(
                   userAction.changeManage.request({
-                    id: currentUserId,
+                    id,
                     manage_by: currentManage
                   })
                 );
               }}
             >
-              {currentManage !== self.manage_by ? 'Thay đổi' : 'Xóa'}
+              {/* {currentManage !== self.manage_by ? 'Thay đổi' : 'Xóa'} OLD */}
+              {currentManage !== getById.user.manage_by ? 'Thay đổi' : 'Xóa'}
             </Button>
           </Stack>
         </Stack>
