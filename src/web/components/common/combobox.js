@@ -73,33 +73,33 @@ export default function ComboBox(props) {
   );
 }
 
-export function ComboBox_TEST() {
-  const top100Films = [
-    { label: 'The Shawshank Redemption', year: 1994 },
-    { label: 'The Godfather', year: 1972 },
-    { label: 'The Godfather: Part II', year: 1974 }
-  ];
-  const [value, setValue] = useState();
+// export function ComboBox_TEST() {
+//   const top100Films = [
+//     { label: 'The Shawshank Redemption', year: 1994 },
+//     { label: 'The Godfather', year: 1972 },
+//     { label: 'The Godfather: Part II', year: 1974 }
+//   ];
+//   const [value, setValue] = useState();
 
-  const params = {
-    options: top100Films,
-    label: 'Test',
-    size: 'small',
-    value: value,
-    labelAttribute: 'label',
-    valueAttribute: 'year',
-    noOptionsText: 'Không tìm thấy',
-    onChange: setValue,
-    onRawChange: () => {},
-    inputProps: { sx: { border: '10px solid green' } },
-    sx: { background: 'red' }
-  };
+//   const params = {
+//     options: top100Films,
+//     label: 'Test',
+//     size: 'small',
+//     value: value,
+//     labelAttribute: 'label',
+//     valueAttribute: 'year',
+//     noOptionsText: 'Không tìm thấy',
+//     onChange: setValue,
+//     onRawChange: () => {},
+//     inputProps: { sx: { border: '10px solid green' } },
+//     sx: { background: 'red' }
+//   };
 
-  return (
-    <div>
-      <p>value: {JSON.stringify(value)}</p>
-      <button onClick={() => setValue(top100Films[0].year)}>Click First</button>
-      <ComboBox {...params} />
-    </div>
-  );
-}
+//   return (
+//     <div>
+//       <p>value: {JSON.stringify(value)}</p>
+//       <button onClick={() => setValue(top100Films[0].year)}>Click First</button>
+//       <ComboBox {...params} />
+//     </div>
+//   );
+// }
