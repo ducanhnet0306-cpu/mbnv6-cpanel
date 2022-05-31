@@ -18,6 +18,10 @@ function walletReducer(state = initialState, action) {
   let p = action.p || {};
 
   switch (action.type) {
+    case walletAction.resetState.type:{
+      return initialState;
+    }
+    
     case walletAction.refund.REQUEST:
       return {
         ...state,
@@ -81,7 +85,7 @@ function walletReducer(state = initialState, action) {
       return {
         ...state,
         getTrantypesValid: {
-          response: undefined,
+          ...state.getTrantypesValid,
           message: { type: null, content: null }
         }
       };
