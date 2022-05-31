@@ -10,7 +10,7 @@ import {
 import { useRouter } from 'next/router';
 import { useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { DataTable, Title, Truncate } from 'components/common';
+import { DataTable, Title, Truncate, ButtonCells } from 'components/common';
 import * as yup from 'yup';
 import { classified_source, DATE_RANGE_TYPES } from 'utils';
 import {
@@ -29,7 +29,8 @@ import {
   Dialog,
   DialogTitle,
   DialogContent,
-  DialogActions
+  DialogActions,
+  Autocomplete
 } from '@mui/material';
 import { toast } from 'react-toastify';
 import { DateFilterForm } from 'components/common/date-filter';
@@ -91,6 +92,21 @@ const keywordTypes = [
   }
 ];
 
+const keywordTypesStaff = [
+  {
+    value: 'updatedBy',
+    label: 'Nhân viên sửa'
+  },
+  {
+    value: 'processeBy',
+    label: 'Nhân viên duyệt'
+  },
+  {
+    value: 'manageBy',
+    label: 'Nhân viên chăm sóc'
+  }
+];
+
 const process_state_type = [
   { label: 'Tất cả trạng thái', value: 0 },
   { label: 'Chờ duyệt', value: 1 },
@@ -98,6 +114,10 @@ const process_state_type = [
   { label: 'Không đăng', value: 3 },
   { label: 'Đã xóa', value: 4 }
 ];
+
+const defaultCity = [{ id: 0, code: 0, code_url: '', name: 'Tất cả' }];
+
+const defaultCompact = [{ id: 0, user_name: 'Tất cả' }];
 
 const MUABAN_URL = process.env.MBNV6_FE_ROOT;
 
@@ -217,64 +237,68 @@ const Classified = ({ isClassifiedWaitForReview }) => {
 
     return (
       <>
-        <Stack direction="row" spacing={2}>
-          <Button
-            color="warning"
-            size="small"
-            variant="contained"
-            onClick={e => {
-              e.preventDefault();
-              router.push(
-                {
-                  pathname: '/classifieds/review',
-                  hash: stringify({ id: id })
-                },
-                null,
-                { shallow: true }
-              );
-            }}
-          >
-            Duyệt tin
-          </Button>
-          <Button
-            color="primary"
-            size="small"
-            variant="contained"
-            onClick={handleClickOpen(up_schedule_display, id)}
-          >
-            Thời gian up
-          </Button>
-          <Button
-            color="secondary"
-            size="small"
-            variant="contained"
-            onClick={e => {
-              e.preventDefault();
-              router.push(
-                {
-                  pathname: '/classifieds/service_history',
-                  hash: stringify({ id: id, offset: 0, limit: 20 })
-                },
-                null,
-                { shallow: true }
-              );
-            }}
-          >
-            Lịch sử dịch vụ
-          </Button>
+        <ButtonCells
+          buttons={[
+            <Button
+              color="warning"
+              size="small"
+              variant="contained"
+              onClick={e => {
+                e.preventDefault();
+                router.push(
+                  {
+                    pathname: '/classifieds/review',
+                    hash: stringify({ id: id })
+                  },
+                  null,
+                  { shallow: true }
+                );
+              }}
+            >
+              Duyệt tin
+            </Button>,
 
-          <Button variant="contained" color="success">
-            <Link href={`${MUABAN_URL}/dang-tin#id=${id}`}>
-              <a target="_blank">Sửa tin</a>
-            </Link>
-          </Button>
+            <Button variant="contained" color="success">
+              <Link href={`${MUABAN_URL}/dang-tin#id=${id}`}>
+                <a target="_blank">Sửa tin</a>
+              </Link>
+            </Button>,
 
-          <Button variant="contained" color="info">
-            <Link href={`${MUABAN_URL}/mua-dich-vu#classified_id=${id}`}>
-              <a target="_blank">Mua dịch vụ</a>
-            </Link>
-          </Button>
-        </Stack>
+            <Button
+              color="primary"
+              size="small"
+              variant="contained"
+              onClick={handleClickOpen(up_schedule_display, id)}
+            >
+              Thời gian up
+            </Button>,
+
+            <Button
+              color="secondary"
+              size="small"
+              variant="contained"
+              onClick={e => {
+                e.preventDefault();
+                router.push(
+                  {
+                    pathname: '/classifieds/service_history',
+                    hash: stringify({ id: id, offset: 0, limit: 20 })
+                  },
+                  null,
+                  { shallow: true }
+                );
+              }}
+            >
+              Lịch sử dịch vụ
+            </Button>,
+
+            <Button variant="contained" color="info">
+              <Link href={`${MUABAN_URL}/mua-dich-vu#classified_id=${id}`}>
+                <a target="_blank">Mua dịch vụ</a>
+              </Link>
+            </Button>
+          ]}
+        />
       </>
     );
   };
@@ -301,7 +325,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
       {
         id: 'actions',
         Header: 'Thao tác',
-        width: 50,
+        width: 10,
         Cell: cell => renderActions(cell)
       }
     ],
@@ -323,10 +347,9 @@ const Classified = ({ isClassifiedWaitForReview }) => {
       start_date: '',
       end_date: '',
       keyword_type: keywordTypes[0].value,
+      keyword_type_staff: keywordTypesStaff[0].value,
       keyword: '',
-      manage_by: 0,
-      processed_by: 0,
-      updated_by: 0,
+      keyword_staff: 0,
       service_id: '',
       city_id: 0,
       category_id: 0,
@@ -584,37 +607,28 @@ const Classified = ({ isClassifiedWaitForReview }) => {
               </FormControl>
             </Stack>
             <Stack direction="row" spacing={2} style={{ padding: '10px' }}>
-              <FormControl style={defaultWidth}>
-                <InputLabel id="city_id_label">Tỉnh thành</InputLabel>
-                <Controller
-                  name="city_id"
-                  control={control}
-                  render={({
-                    field: { value, name, ref, onBlur, onChange }
-                  }) => (
-                    <Select
-                      id={name}
-                      value={value || 0}
-                      ref={ref}
-                      onBlur={onBlur}
-                      onChange={onChange}
-                      labelId="city_id_label"
-                      label="Tỉnh thành"
-                      variant="outlined"
-                      MenuProps={MenuProps}
-                    >
-                      <MenuItem key={0} value={0}>
-                        Tất cả
-                      </MenuItem>
-                      {cityItems.map(option => (
-                        <MenuItem key={option.id} value={option.id}>
-                          {option.name}
-                        </MenuItem>
-                      ))}
-                    </Select>
-                  )}
-                />
-              </FormControl>
+              <Autocomplete
+                id="city_id"
+                name="city_id"
+                options={[...defaultCity, ...cityItems]}
+                defaultValue={{ id: 0, code: 0, code_url: '', name: 'Tất cả' }}
+                renderInput={params => (
+                  <TextField
+                    {...params}
+                    label="Tỉnh thành"
+                    variant="outlined"
+                  />
+                )}
+                getOptionLabel={option => option.name}
+                isOptionEqualToValue={(option, value) => option.id === value.id}
+                style={{ width: 200 }}
+                onChange={(_event, newCity) => {
+                  if (newCity) {
+                    setValue('city_id', newCity.id);
+                  }
+                }}
+              />
+
               <FormControl sx={{ minWidth: 200 }}>
                 <InputLabel id="category_id">Chuyên mục cấp 1</InputLabel>
                 <Controller
@@ -647,99 +661,49 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                   )}
                 />
               </FormControl>
+
               <FormControl style={defaultWidth}>
-                <InputLabel id="manage_by_label">Nhân viên chăm sóc</InputLabel>
+                <InputLabel id="keyword_type_staff_label">
+                  Loại nhân viên
+                </InputLabel>
                 <Controller
-                  name="manage_by"
+                  name="keyword_type_staff"
                   control={control}
-                  render={({
-                    field: { value, name, ref, onBlur, onChange }
-                  }) => (
+                  render={({ field }) => (
                     <Select
-                      id={name}
-                      value={value || 0}
-                      ref={ref}
-                      onBlur={onBlur}
-                      onChange={onChange}
-                      labelId="manage_by_label"
-                      label="Nhân viên chăm sóc"
+                      {...field}
+                      labelId="keyword_type_staff_label"
+                      label="Loại nhân viên"
                       variant="outlined"
-                      MenuProps={MenuProps}
                     >
-                      <MenuItem key={0} value={0}>
-                        Tất cả
-                      </MenuItem>
-                      {compactCpanels.map(option => (
-                        <MenuItem key={option.id} value={option.id}>
-                          {option.user_name}
+                      {keywordTypesStaff.map(option => (
+                        <MenuItem key={option.value} value={option.value}>
+                          {option.label}
                         </MenuItem>
                       ))}
                     </Select>
                   )}
                 />
               </FormControl>
-              <FormControl style={defaultWidth}>
-                <InputLabel id="processed_by_label">Nhân viên duyệt</InputLabel>
-                <Controller
-                  name="processed_by"
-                  control={control}
-                  render={({
-                    field: { value, name, ref, onBlur, onChange }
-                  }) => (
-                    <Select
-                      id={name}
-                      value={value || 0}
-                      ref={ref}
-                      onBlur={onBlur}
-                      onChange={onChange}
-                      labelId="processed_by_label"
-                      label="Nhân viên duyệt"
-                      variant="outlined"
-                      MenuProps={MenuProps}
-                    >
-                      <MenuItem key={0} value={0}>
-                        Tất cả
-                      </MenuItem>
-                      {compactCpanels.map(option => (
-                        <MenuItem key={option.id} value={option.id}>
-                          {option.user_name}
-                        </MenuItem>
-                      ))}
-                    </Select>
-                  )}
-                />
-              </FormControl>
-              <FormControl style={defaultWidth}>
-                <InputLabel id="updated_by_label">Nhân viên sửa</InputLabel>
-                <Controller
-                  name="updated_by"
-                  control={control}
-                  render={({
-                    field: { value, name, ref, onBlur, onChange }
-                  }) => (
-                    <Select
-                      id={name}
-                      value={value || 0}
-                      ref={ref}
-                      onBlur={onBlur}
-                      onChange={onChange}
-                      labelId="updated_by_label"
-                      label="Nhân viên sửa"
-                      variant="outlined"
-                      MenuProps={MenuProps}
-                    >
-                      <MenuItem key={0} value={0}>
-                        Tất cả
-                      </MenuItem>
-                      {compactCpanels.map(option => (
-                        <MenuItem key={option.id} value={option.id}>
-                          {option.user_name}
-                        </MenuItem>
-                      ))}
-                    </Select>
-                  )}
-                />
-              </FormControl>
+
+              <Autocomplete
+                id="keyword_staff_id"
+                name="keyword_staff"
+                options={[...defaultCompact, ...compactCpanels]}
+                defaultValue={{ id: 0, user_name: 'Tất cả' }}
+                renderInput={params => (
+                  <TextField {...params} label="Nhân viên" variant="outlined" />
+                )}
+                getOptionLabel={option => option.user_name}
+                isOptionEqualToValue={(option, value) => option.id === value.id}
+                style={{ width: 200 }}
+                onChange={(_event, newCompactCpanels) => {
+                  if (newCompactCpanels) {
+                    setValue('keyword_staff', newCompactCpanels.id);
+                  }
+                }}
+              />
+
               <FormControl style={defaultWidth}>
                 <InputLabel id="keyword_type_label">Loại từ khóa</InputLabel>
                 <Controller
@@ -768,7 +732,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                   render={({ field }) => (
                     <TextField
                       {...field}
-                      label="Số ĐT, Mã tin, Nhân viên sửa, Nhân viên chăm duyệt"
+                      label="Số ĐT, Mã tin"
                       variant="outlined"
                       sx={defaultSx}
                     />

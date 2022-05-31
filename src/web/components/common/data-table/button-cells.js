@@ -1,8 +1,11 @@
-import { Button, Stack } from '@mui/material';
+import { Button, List, ListItemButton, Stack, Typography } from '@mui/material';
+import { purple } from '@mui/material/colors';
 import { Fragment, useState } from 'react';
 
 const defaultProps = { buttons: [] };
 const MAX_SHOW_BUTTONS = 2;
+const defaultWidth = { height: 10 };
+const defaultSx = { width: 50 };
 
 const ButtonCells = ({ buttons }) => {
   const showMore = buttons.length > MAX_SHOW_BUTTONS;
@@ -12,20 +15,31 @@ const ButtonCells = ({ buttons }) => {
   const [open, setOpen] = useState(false);
 
   return (
-    <Stack direction="row" spacing={1}>
-      {showButtons.map((button, index) => {
-        return <Fragment key={index}>{button}</Fragment>;
-      })}
+    <Stack>
+      <List>
+        {showButtons.map((button, index) => {
+          return <ListItemButton key={index}>{button}</ListItemButton>;
+        })}
+      </List>
       {showMore && (
-        <Button variant="outlined" onClick={() => setOpen(!open)}>
-          ...
-        </Button>
+        <Typography style={{ margin: '0 0 0 20px', display: 'flex' }}>
+          <Button
+            variant="outlined"
+            style={defaultWidth}
+            sx={defaultSx}
+            onClick={() => setOpen(!open)}
+          >
+            ...
+          </Button>
+        </Typography>
       )}
       {open && (
         <Stack direction="row" spacing={1}>
-          {hiddenButtons.map((button, index) => {
-            return <Fragment key={index}>{button}</Fragment>;
-          })}
+          <List>
+            {hiddenButtons.map((button, index) => {
+              return <ListItemButton key={index}>{button}</ListItemButton>;
+            })}
+          </List>
         </Stack>
       )}
     </Stack>
