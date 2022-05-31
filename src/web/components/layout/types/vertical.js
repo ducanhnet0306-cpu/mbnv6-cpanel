@@ -1,13 +1,27 @@
-import { useState } from 'react';
-import { Collapse } from 'components/common';
-import { Header, LayoutVertical, Main, MainContent, SideBar } from '../common';
+import { useEffect, useState } from 'react';
+import { Header, LayoutVertical, Main, MainContent, Sidebar } from '../common';
 import GlobalStyle from 'styles/global-style';
+import { Collapse } from '@mui/material';
 
-export const VerticalLayout = ({ children }) => {
-  const [collapse, setCollapse] = useState(false);
+export const VerticalLayout = ({ children, defaultOpen, selectedMenu }) => {
+  const [open, setOpen] = useState(defaultOpen);
+  const [minimal, setMinimal] = useState(!defaultOpen);
+  const [firstRender, setFirstRender] = useState(true);
+
+  useEffect(() => {
+    if (firstRender === false) {
+      toggleCollapse();
+    } else {
+      setFirstRender(false);
+    }
+  }, [defaultOpen]);
 
   const toggleCollapse = () => {
-    setCollapse(!collapse);
+    setOpen(!open);
+  };
+
+  const onCollapsed = () => {
+    setMinimal(!minimal);
   };
 
   return (
@@ -17,14 +31,16 @@ export const VerticalLayout = ({ children }) => {
         <Header onClick={toggleCollapse} />
         <Main>
           <Collapse
-            collapse={collapse}
-            minWidth="57px"
-            maxWidth="250px"
-            isVertical
+            in={open}
+            orientation="horizontal"
+            collapsedSize={80}
+            timeout={300}
+            onExited={onCollapsed}
+            onEnter={onCollapsed}
           >
-            <SideBar />
+            <Sidebar minimal={minimal} selectedMenu={selectedMenu} />
           </Collapse>
-          <MainContent vertical={true}>{children}</MainContent>
+          <MainContent>{children}</MainContent>
         </Main>
       </LayoutVertical>
     </>

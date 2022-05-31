@@ -2,21 +2,21 @@ import { useContext } from 'react';
 import { LayoutType } from 'resources';
 import { IconButton, Typography } from '@mui/material';
 import {
-  LayoutContext,
-  LayoutPicker,
+  LayoutPickerWrapper,
   LayoutPickerContent,
-  LayoutPickerHeader,
-  LayoutThumbnail
-} from '..';
+  LayoutPickerHeader
+} from './styles';
 import CloseIcon from '@mui/icons-material/Close';
+import { LayoutThumbnail } from './layout-thumbnail';
+import { LayoutContext } from '../../context';
 
-export const Picker = ({ onClick }) => {
+export const LayoutPicker = ({ onClick }) => {
   const layoutContext = useContext(LayoutContext);
 
   return (
-    <LayoutPicker>
+    <LayoutPickerWrapper>
       <LayoutPickerHeader>
-        <Typography variant="h6">Theme Settings</Typography>
+        <Typography variant="h6">Chọn bố cục</Typography>
         <IconButton size="small" onClick={onClick}>
           <CloseIcon />
         </IconButton>
@@ -44,6 +44,6 @@ export const Picker = ({ onClick }) => {
           onClick={() => layoutContext.changeTheme(LayoutType.minimal)}
         />
       </LayoutPickerContent>
-    </LayoutPicker>
+    </LayoutPickerWrapper>
   );
 };

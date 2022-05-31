@@ -1,14 +1,11 @@
 import { useContext } from 'react';
 import { LayoutType } from 'resources';
-import { IconButton, Toolbar, Typography } from '@mui/material';
-import {
-  ButtonGroup,
-  LayoutContext,
-  LayoutHeader,
-  LayoutHeaderContent,
-  Logo
-} from '..';
+import { IconButton, Typography } from '@mui/material';
 import MenuIcon from '@mui/icons-material/Menu';
+import Link from 'next/link';
+import { LayoutHeader, LogoWrapper, MenuIconWrapper } from './styles';
+import { LayoutContext } from '../../context';
+import { RightTopbar } from '../topbar/right-topbar';
 
 export const Header = ({ children, onClick }) => {
   const layoutContext = useContext(LayoutContext);
@@ -16,7 +13,7 @@ export const Header = ({ children, onClick }) => {
   return (
     <LayoutHeader>
       {layoutContext.theme !== LayoutType.horizontal && (
-        <Toolbar>
+        <MenuIconWrapper>
           <IconButton
             color="inherit"
             edge="start"
@@ -26,17 +23,17 @@ export const Header = ({ children, onClick }) => {
             <MenuIcon />
           </IconButton>
 
-          <Typography>MENU</Typography>
-        </Toolbar>
+          <Typography>Menu</Typography>
+        </MenuIconWrapper>
       )}
 
-      <Logo />
+      <Link href="/" passHref>
+        <LogoWrapper src="/images/logo.png" alt="logo" />
+      </Link>
 
-      {layoutContext.theme !== LayoutType.minimal && (
-        <LayoutHeaderContent>{children}</LayoutHeaderContent>
-      )}
+      {layoutContext.theme !== LayoutType.minimal && <>{children}</>}
 
-      <ButtonGroup />
+      <RightTopbar />
     </LayoutHeader>
   );
 };

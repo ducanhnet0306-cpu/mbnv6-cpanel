@@ -1,4 +1,4 @@
-import { Header, LayoutHorizontal, Main, MainContent, NavBar } from '../common';
+import { Header, LayoutHorizontal, Main, MainContent, TopBar } from '../common';
 import GlobalStyle from 'styles/global-style';
 
 export const HorizontalLayout = ({ children }) => {
@@ -7,7 +7,7 @@ export const HorizontalLayout = ({ children }) => {
       <GlobalStyle />
       <LayoutHorizontal>
         <Header>
-          <NavBar />
+          <TopBar />
         </Header>
         <Main>
           <MainContent>{children}</MainContent>

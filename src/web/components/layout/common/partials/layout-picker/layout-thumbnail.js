@@ -1,12 +1,7 @@
 import { useContext } from 'react';
-import {
-  LayoutContext,
-  LayoutIcon,
-  LayoutImage,
-  LayoutName,
-  LayoutTypeFrame
-} from '..';
+import { LayoutIcon, LayoutImage, LayoutName, LayoutTypeFrame } from './styles';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import { LayoutContext } from '../../context';
 
 export const LayoutThumbnail = ({ src, alt, name, onClick }) => {
   const layoutContext = useContext(LayoutContext);

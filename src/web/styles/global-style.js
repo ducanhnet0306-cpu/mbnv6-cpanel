@@ -21,15 +21,17 @@ html {
   min-height: 100%;
   width: 100%;
   box-sizing: border-box;
-  font-size: 16px;
-  line-height: 1.5;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 20px;
   color: #16171a;
   padding: 0;
   margin: 0;
   -webkit-font-smoothing: auto;
   -webkit-tap-highlight-color: rgba(0,0,0,0);
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial,
-    sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol';
+  font-family: Arial
+   ;
 }
 
 body {

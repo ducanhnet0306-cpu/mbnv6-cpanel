@@ -26,7 +26,6 @@ export const TableRowWrapper = styled(TableRow)`
   &:nth-child(odd) {
     background: #f6f6f6 !important;
   }
-  ,
   &:nth-child(even) {
     background: #e9e9e9 !important;
   }

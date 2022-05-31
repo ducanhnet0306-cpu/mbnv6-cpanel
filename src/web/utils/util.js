@@ -91,13 +91,13 @@ export const genHourOptions = (is24h = true) => {
   return genIncreamentDropdownData(lastValue);
 };
 
-export const getMuiIcon = iconName => {
+export const getMuiIcon = (iconName, color = ICON_COLOR) => {
   const Icon = MuiIcon[iconName];
 
   if (!Icon) {
     return null;
   }
-  return <Icon color={ICON_COLOR} />;
+  return <Icon color={color} />;
 };
 
 /**

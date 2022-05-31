@@ -1,51 +1,9 @@
 import styled, { css } from 'styled-components';
 
-const LayoutButtonGroup = styled.div`
-  align-items: center;
-  background-color: inherit;
-  display: flex;
-  flex-shrink: 0;
-  height: 100%;
-  justify-content: space-between;
-  min-width: 15%;
-`;
-
-const LayoutHeader = styled.div`
-  align-items: center;
-  background-color: rgb(230, 250, 255);
-  display: flex;
-  flex-shrink: 0;
-  height: 50px;
-  justify-content: space-between;
-  padding: 0;
-  width: 100%;
-`;
-
-const LayoutHeaderContent = styled.div`
-  align-items: center;
-  display: flex;
-  flex-grow: 1;
-  justify-content: space-around;
-  height: 100%;
-  width: 100%;
-`;
-
 const LayoutHorizontal = styled.div`
   display: flex;
   flex-direction: column;
-  height: 100vh;
-`;
-
-const LayoutIcon = styled.div`
-  left: 50%;
-  position: absolute;
-  top: 55%;
-  transform: translate(-50%, -50%);
-`;
-
-const LayoutImage = styled.img`
-  height: 100%;
-  width: 100%;
+  /* height: 100vh; */
 `;
 
 const LayoutMinimal = styled.div`
@@ -55,81 +13,10 @@ const LayoutMinimal = styled.div`
   width: 100vw;
 `;
 
-const LayoutName = styled.div`
-  text-align: center;
-`;
-
-const LayoutNavBar = styled.div`
-  align-items: center;
-  display: flex;
-  justify-content: space-between;
-  height: 100%;
-  width: 100%;
-`;
-
-const LayoutPicker = styled.div`
-  background-color: #fff;
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  justify-content: space-between;
-  width: 300px;
-`;
-
-const LayoutPickerContent = styled.div`
-  align-items: center;
-  display: flex;
-  flex-direction: column;
-  flex-grow: 1;
-  justify-content: space-around;
-`;
-
-const LayoutPickerHeader = styled.div`
-  align-items: center;
-  background-color: #fff;
-  box-shadow: 0px 5px 5px rgba(0, 0, 0, 0.1);
-  display: flex;
-  justify-content: space-between;
-  height: 50px;
-  padding: 15px 10px 15px 15px;
-  position: relative;
-  width: 100%;
-  z-index: 1;
-`;
-
-const LayoutSideBar = styled.div`
-  display: flex;
-  flex-direction: column;
-  flex-shrink: 0;
-  height: inherit;
-  max-width: 250px;
-`;
-
-const LayoutSideBarContent = styled.div`
-  align-items: flex-start;
-  max-width: 250px;
-`;
-
-const LayoutSideBarHeader = styled.div`
-  display: flex;
-  flex-direction: column;
-  flex-shrink: 0;
-  justify-content: space-around;
-  align-items: center;
-  min-height: 15%;
-  padding: 5px;
-`;
-
 const LayoutTextEllipsis = styled.p`
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-`;
-
-const LayoutTypeFrame = styled.div`
-  height: 65px;
-  position: relative;
-  width: 100px;
 `;
 
 const LayoutVertical = styled.div`
@@ -153,7 +40,7 @@ const MainContent = styled.div`
   max-width: 100%;
   max-height: 100%;
   overflow: auto;
-  padding: 0 10px;
+  padding: 5px 10px;
 `;
 
 const Text = styled.div`
@@ -171,23 +58,9 @@ const Text = styled.div`
 //padding-left: ${(props) => (props.vertical ? "70px" : "10px")};
 
 export {
-  LayoutButtonGroup,
   LayoutHorizontal,
-  LayoutHeader,
-  LayoutHeaderContent,
-  LayoutIcon,
-  LayoutImage,
   LayoutMinimal,
-  LayoutName,
-  LayoutNavBar,
-  LayoutPicker,
-  LayoutPickerContent,
-  LayoutPickerHeader,
-  LayoutSideBar,
-  LayoutSideBarContent,
-  LayoutSideBarHeader,
   LayoutTextEllipsis,
-  LayoutTypeFrame,
   LayoutVertical,
   Main,
   MainContent,
