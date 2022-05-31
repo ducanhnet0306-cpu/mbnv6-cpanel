@@ -17,7 +17,12 @@ import { useRouter } from 'next/router';
 import { resources } from 'resources';
 import { Controller, useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { onlyNumeric, normalWithSpaceAndDot, TRAN_TYPES } from 'utils';
+import {
+  onlyNumeric,
+  normalWithSpaceAndDot,
+  TRAN_TYPES,
+  formatCurrency
+} from 'utils';
 import { toast } from 'react-toastify';
 import { FormHelperText } from '@mui/material';
 
@@ -27,6 +32,12 @@ const refundTransactionSchema = yup
     description: yup.string().required(resources.wallet.descriptionIsRequried)
   })
   .required();
+
+const PaygateId_HardCode = {
+  1: 'Nạp tiền',
+  3: 'Thanh toán',
+  4: 'Chuyển tiền'
+};
 
 const RefundTransaction = () => {
   // Init.
@@ -47,8 +58,6 @@ const RefundTransaction = () => {
     { label: 'Chuyển tiền', value: TRAN_TYPES.TRANSFER }
   ];
 
-  const [isTranValid, setIsTranValid] = useState(false);
-
   const {
     control,
     handleSubmit,
@@ -59,7 +68,13 @@ const RefundTransaction = () => {
     mode: 'onBlur',
     defaultValues: {
       trans_id: '',
-      description: ''
+      description: '',
+      code: '',
+      paygate_id: 0,
+      from_account_no: '',
+      to_account_no: '',
+      amount: 0,
+      bonus: 0
     }
   });
 
@@ -93,24 +108,20 @@ const RefundTransaction = () => {
         onClose: () =>
           dispatch(walletAction.clearRequestTrantypesValidMessage())
       });
-      if (getTrantypesValid.message.type == 'error') {
-        setIsTranValid(false);
-      }
+
       if (getTrantypesValid.message.type == 'success') {
-        setIsTranValid(true);
+        const {
+          response: { tran: currentTran }
+        } = getTrantypesValid;
+
         reset({
-            trans_id: getTrantypesValid.response.id,
-            description: ''
-          })
+          ...currentTran,
+          trans_id: currentTran.id,
+          description: ''
+        });
       }
     }
   }, [getTrantypesValid.message]);
-
-  useEffect(() => {
-    if (!isDirty) {
-      setIsTranValid(false);
-    }
-  }, []);
 
   const onSubmit = (data, e) => {
     e.preventDefault();
@@ -121,15 +132,6 @@ const RefundTransaction = () => {
         description: data.description
       })
     );
-
-    reset(
-      { ...null },
-      {
-        keepDirty: false,
-        keepDefaultValues: true,
-        keepValues: false
-      }
-    );
   };
 
   useEffect(() => {
@@ -138,73 +140,145 @@ const RefundTransaction = () => {
         type: refund.message.type,
         onClose: () => dispatch(walletAction.clearRequestRefundMessage())
       });
+      if (refund.message.type === 'success') {
+        dispatch(walletAction.resetState);
+      }
     }
   }, [refund.message]);
+
+  let currentTran = null;
+  if (getTrantypesValid.response && getTrantypesValid.response.tran) {
+    currentTran = getTrantypesValid.response.tran;
+  }
 
   return (
     <MainContent>
       <h1>Hủy bỏ giao dịch</h1>
       <Container maxWidth="xs">
-        <Stack spacing={2}>
-          <br />
-          <TextField
-            label="Mã giao dịch"
-            variant="outlined"
-            value={tranCode}
-            onChange={e => setTranCode(e.target.value)}
-            error={tranCodeError.length > 0}
-            helperText={tranCodeError}
-            inputProps={{ maxLength: 36 }}
-          />
+        {!currentTran && (
+          <>
+            <Stack spacing={2}>
+              <br />
+              <TextField
+                label="Mã giao dịch"
+                variant="outlined"
+                value={tranCode}
+                onChange={e => setTranCode(e.target.value)}
+                error={tranCodeError.length > 0}
+                helperText={tranCodeError}
+                inputProps={{ maxLength: 36 }}
+              />
 
-          <FormControl>
-            <InputLabel variant="outlined">
-              Loại giao dịch
-            </InputLabel>
-            <Select
-              label="Loại giao dịch"
-              variant="outlined"
-              value={tranTypeId}
-              onChange={e => setTranTypeId(e.target.value)}
-            >
-              {tranTypes.map(item => (
-                <MenuItem key={item.value} value={item.value}>
-                  {item.label}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
+              <FormControl>
+                <InputLabel variant="outlined">Loại giao dịch</InputLabel>
+                <Select
+                  label="Loại giao dịch"
+                  variant="outlined"
+                  value={tranTypeId}
+                  onChange={e => setTranTypeId(e.target.value)}
+                >
+                  {tranTypes.map(item => (
+                    <MenuItem key={item.value} value={item.value}>
+                      {item.label}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
 
-          <Button
-            variant="contained"
-            onClick={clickCheckHandler}
-            color="primary"
-            style={{ height: '55px' }}
-          >
-            Kiểm tra
-          </Button>
-        </Stack>
-        <br />
+              <Button
+                variant="contained"
+                onClick={clickCheckHandler}
+                color="primary"
+                style={{ height: '55px' }}
+                disabled={getTrantypesValid.loading}
+              >
+                Kiểm tra
+              </Button>
+            </Stack>
+            <br />
+          </>
+        )}
 
-        {isTranValid && (
+        {currentTran && (
           <form onSubmit={handleSubmit(onSubmit)}>
             <Stack spacing={2}>
-
               <Controller
-                name="trans_id"
+                name="code"
                 control={control}
-                render={({ field: { value, name, ref, onBlur, onChange } }) => (
+                render={({ field }) => (
                   <TextField
+                    {...field}
                     type="text"
-                    id={name}
                     label="Mã giao dịch"
-                    value={value}
                     inputProps={{ maxLength: 5 }}
-                    onBlur={onBlur}
-                    onChange={onChange}
-                    error={!!errors.trans_id}
-                    helperText={errors.trans_id?.message}
-                    inputRef={ref}
+                    disabled
+                  />
+                )}
+              />
+              <Controller
+                name="paygate_id"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    type="text"
+                    label="Hình thức giao dịch"
+                    inputProps={{ maxLength: 5 }}
+                    value={PaygateId_HardCode[field.value] || ''}
+                    disabled
+                  />
+                )}
+              />
+              <Controller
+                name="from_account_no"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    type="text"
+                    label="Từ tài khoản"
+                    inputProps={{ maxLength: 5 }}
+                    disabled
+                  />
+                )}
+              />
+              <Controller
+                name="to_account_no"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    type="text"
+                    label="Đến tài khoản"
+                    inputProps={{ maxLength: 5 }}
+                    disabled
+                  />
+                )}
+              />
+              <Controller
+                name="amount"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    type="text"
+                    label="Số tiền"
+                    inputProps={{ maxLength: 5 }}
+                    value={formatCurrency(field.value)}
+                    disabled
+                  />
+                )}
+              />
+              <Controller
+                name="bonus"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    type="text"
+                    label="Khuyến mãi"
+                    inputProps={{ maxLength: 5 }}
+                    value={formatCurrency(field.value)}
                     disabled
                   />
                 )}
@@ -239,7 +313,7 @@ const RefundTransaction = () => {
               <Button
                 style={{ height: '55px' }}
                 variant="contained"
-                onClick={() => router.back()}
+                onClick={() => dispatch(walletAction.resetState)}
               >
                 Back
               </Button>
