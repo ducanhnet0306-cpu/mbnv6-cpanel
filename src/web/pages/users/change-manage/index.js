@@ -15,6 +15,7 @@ import { toast } from 'react-toastify';
 import { userAction } from 'redux/actions';
 import { parse } from 'query-string';
 import { Loading } from 'components/common';
+import ComboBox from 'components/common/combobox';
 
 const defaultSize = 'small';
 const defaultSx = { width: 400 };
@@ -49,8 +50,8 @@ const ChangeManage = () => {
   }, [changeManage.response]);
 
   useEffect(() => {
-    const {user} = getById;
-    if (user){
+    const { user } = getById;
+    if (user) {
       setCurrentManage(user.manage_by);
     }
   }, [getById.user]);
@@ -64,8 +65,8 @@ const ChangeManage = () => {
     }
   }, [changeManage.message]);
 
-  if (!getById.user){
-    return <Loading loading />
+  if (!getById.user) {
+    return <Loading loading />;
   }
 
   return (
@@ -74,24 +75,22 @@ const ChangeManage = () => {
       <Container maxWidth="xs">
         <Stack spacing={2} divider={<Divider flexItem />}>
           <FormControl sx={{ minWidth: 200 }}>
-            <InputLabel id="changeManage">Nhân viên chăm sóc</InputLabel>
-            <Select
-              labelId="changeManage"
-              label="Nhân viên chăm sóc"
+            <ComboBox
               sx={defaultSx}
-              size={defaultSize}
-              MenuProps={MenuProps}
-              value={currentManage ? currentManage : ''}
-              onChange={event => {
-                setCurrentManage(event.target.value);
+              options={compactCpanels}
+              label="Nhân viên chăm sóc"
+              labelAttribute="user_name"
+              valueAttribute="id"
+              value={currentManage}
+              onChange={v => {
+                if (v !== null) {
+                  setCurrentManage(v);
+                } else {
+                  setCurrentManage(getById.user.manage_by);
+                }
               }}
-            >
-              {compactCpanels.map(option => (
-                <MenuItem key={option.id} value={option.id}>
-                  {option.user_name}
-                </MenuItem>
-              ))}
-            </Select>
+              size={defaultSize}
+            />
           </FormControl>
           <Stack direction="column" spacing={2}>
             <Button
