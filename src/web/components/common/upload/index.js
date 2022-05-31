@@ -159,7 +159,7 @@ const Upload = props => {
         rotateNumber: 0
       };
     } else {
-      toast.error(resp.response.message);
+      toast.error(resp.response.message || 'Không thể upload hình lên medias');
       return { ...file, status: UPLOAD_IMAGE_STATUS.ERROR };
     }
   };
@@ -172,7 +172,7 @@ const Upload = props => {
     if (res.response.success) {
       return await uploadMedias(res.response, file);
     } else {
-      toast.error(res.response.message);
+      toast.error(res.response.message || 'Không thể upload hình lên aws');
       return { ...file, status: UPLOAD_IMAGE_STATUS.ERROR };
     }
   };
@@ -195,7 +195,6 @@ const Upload = props => {
           loadImage(
             reader.result,
             async function (img) {
-              loadFileCount++;
               if (img.type === LOAD_IMAGE_STATUS.ERROR) {
                 newFiles.push({
                   status: UPLOAD_IMAGE_STATUS.ERROR
@@ -203,9 +202,11 @@ const Upload = props => {
                 toast.error('Lỗi khi tải ảnh, vui lòng thử lại.');
               } else {
                 const imgBlob = dataURItoBlob(img.toDataURL());
-                const uploadFile = await uploadAWS(imgBlob);
+                const uploadFile = await uploadAWS(imgBlob, img);
                 newFiles.push(uploadFile);
               }
+
+              loadFileCount++;
 
               // Load xong files.
               if (loadFileCount === totalFile) {
