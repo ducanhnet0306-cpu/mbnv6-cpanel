@@ -11,9 +11,9 @@ const GlobalStyle = createGlobalStyle`
   padding: 0;
   text-decoration: none;
   text-rendering: optimizeLegibility;
-  -webkit-appearance: none;
+  /* -webkit-appearance: none;
   -moz-appearance: none;
-  appearance: none;
+  appearance: none; */
 }
 
 html {
@@ -30,8 +30,8 @@ html {
   margin: 0;
   -webkit-font-smoothing: auto;
   -webkit-tap-highlight-color: rgba(0,0,0,0);
-  font-family: Arial
-   ;
+  font-family: Arial;
+  background-color: #f4f5f7;
 }
 
 body {
