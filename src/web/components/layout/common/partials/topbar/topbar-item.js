@@ -12,7 +12,8 @@ export const TopbarItem = ({
   selected,
   showIcon,
   icon,
-  subItemSelectedId
+  subItemSelectedId,
+  showIconChild
 }) => {
   return (
     <TopbarItemWrapper>
@@ -20,18 +21,26 @@ export const TopbarItem = ({
         {showIcon ? icon : null}
         {name}
       </TopbarParentWrapper>
-      <SubMenuListWrapper className="sub-menu">
-        {items.map(item => (
-          <SubMenuItemWrapper
-            key={item.id}
-            selected={subItemSelectedId === item.id}
-          >
-            <Link href={item.url || ''} passHref>
-              {item.name}
+
+      {items.length > 0 && (
+        <SubMenuListWrapper className="sub-menu">
+          {items.map(item => (
+            <Link key={item.id} href={item.url || ''} passHref>
+              <a>
+                <SubMenuItemWrapper selected={subItemSelectedId === item.id}>
+                  {item.name}
+                </SubMenuItemWrapper>
+              </a>
             </Link>
-          </SubMenuItemWrapper>
-        ))}
-      </SubMenuListWrapper>
+          ))}
+        </SubMenuListWrapper>
+      )}
     </TopbarItemWrapper>
   );
+};
+
+TopbarItem.defaultProps = {
+  items: [],
+  name: '',
+  onClick: () => void 0
 };

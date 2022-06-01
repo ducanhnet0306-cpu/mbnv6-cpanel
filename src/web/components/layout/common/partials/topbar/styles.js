@@ -37,7 +37,13 @@ export const SubMenuListWrapper = styled(List)`
     0px 4px 6px -2px rgba(0, 0, 0, 0.05), 0px 0px 0px 1px rgba(0, 0, 0, 0.05);
 `;
 
+export const RightSubmenuListWrapper = styled(SubMenuListWrapper)`
+  right: 0;
+`;
+
 export const SubMenuItemWrapper = styled(ListItem)`
+  cursor: pointer;
+  gap: 13.87px;
   color: ${props => (props.selected ? '#0671CA' : '#454749')};
   background-color: ${props => (props.selected ? '#ECF6FE' : 'inherit')};
   &:hover {
@@ -54,7 +60,7 @@ export const LayoutTopbar = styled.div`
   height: 36px;
 `;
 
-export const SettingWrapper = styled('div')`
+export const SettingWrapper = styled(TopbarParentWrapper)`
   width: 36px;
   height: 36px;
   border-radius: 18px;
@@ -68,4 +74,9 @@ export const RightTopbarWrapper = styled.div`
   justify-content: space-between;
   margin-right: 16px;
   gap: 16px;
+`;
+
+export const PhoneWrapper = styled('div')`
+  color: #0671ca;
+  font-weight: 400;
 `;
