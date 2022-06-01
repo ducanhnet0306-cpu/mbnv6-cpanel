@@ -25,6 +25,11 @@ import {
 } from 'utils';
 import { toast } from 'react-toastify';
 import { FormHelperText } from '@mui/material';
+import { Dialog } from '@mui/material';
+import { DialogTitle } from '@mui/material';
+import { DialogContent } from '@mui/material';
+import { DialogActions } from '@mui/material';
+import useDialog from 'hooks/useDialog';
 
 const refundTransactionSchema = yup
   .object()
@@ -38,6 +43,8 @@ const PaygateId_HardCode = {
   3: 'Thanh toán',
   4: 'Chuyển tiền'
 };
+
+const account_is_warning = 'account_is_warning';
 
 const RefundTransaction = () => {
   // Init.
@@ -62,6 +69,7 @@ const RefundTransaction = () => {
     control,
     handleSubmit,
     reset,
+    getValues,
     formState: { errors, isSubmitting, isDirty }
   } = useForm({
     resolver: yupResolver(refundTransactionSchema),
@@ -77,6 +85,9 @@ const RefundTransaction = () => {
       bonus: 0
     }
   });
+
+  const refundDialog = useDialog();
+  const warningDialog = useDialog();
 
   const clickCheckHandler = () => {
     if (!tranCode) {
@@ -126,23 +137,38 @@ const RefundTransaction = () => {
   const onSubmit = (data, e) => {
     e.preventDefault();
 
+    refundDialog.show();
+  };
+
+  function onRefundOk(e, is_confirm = false) {
+    const data = getValues();
     dispatch(
       walletAction.refund.request({
         trans_id: data.trans_id,
-        description: data.description
+        description: data.description,
+        is_confirm
       })
     );
-  };
+    refundDialog.hide();
+  }
+  function onWarningOk() {
+    onRefundOk(null, true);
+    warningDialog.hide();
+  }
 
   useEffect(() => {
-    if (refund.message) {
+    if (refund.message?.type) {
+      if (refund.response.code === account_is_warning) {
+        warningDialog.setData(refund.response);
+        warningDialog.show();
+        return;
+      } else if (refund.message.type === 'success') {
+        dispatch(walletAction.resetState);
+      }
       toast(refund.message.content, {
         type: refund.message.type,
         onClose: () => dispatch(walletAction.clearRequestRefundMessage())
       });
-      if (refund.message.type === 'success') {
-        dispatch(walletAction.resetState);
-      }
     }
   }, [refund.message]);
 
@@ -322,8 +348,63 @@ const RefundTransaction = () => {
         )}
         <br />
       </Container>
+
+      <RefundConfirm dialog={refundDialog} onOk={onRefundOk} />
+      <WarningConfirm dialog={warningDialog} onOk={onWarningOk} />
     </MainContent>
   );
 };
 
 export default RefundTransaction;
+
+function RefundConfirm(props) {
+  const { dialog, onOk } = props;
+  const { display } = dialog.state;
+
+  const { refund } = useSelector(state => state.wallet);
+
+  return (
+    <Dialog open={display} maxWidth="md" fullWidth disableEscapeKeyDown>
+      <DialogTitle>Xác nhận hủy giao dịch</DialogTitle>
+      <DialogContent>Bạn có muốn hủy giao dịch này</DialogContent>
+      <DialogActions>
+        <Stack sx={{ flex: 1 }} gap={2} direction="row" justifyContent="center">
+          <Button variant="contained" onClick={onOk} disabled={refund.loading}>
+            Xác nhận
+          </Button>
+          <Button color="error" variant="contained" onClick={dialog.hide}>
+            Đóng
+          </Button>
+        </Stack>
+      </DialogActions>
+    </Dialog>
+  );
+}
+
+function WarningConfirm(props) {
+  const { dialog, onOk } = props;
+  const { display, data } = dialog.state;
+
+  const { refund } = useSelector(state => state.wallet);
+
+  return (
+    <Dialog open={display} maxWidth="md" fullWidth disableEscapeKeyDown>
+      <DialogTitle>Cảnh báo giao dịch tài khoản</DialogTitle>
+      <DialogContent>
+        {data?.message}
+        <br />
+        <i>Mã lỗi: {data?.code}</i>
+      </DialogContent>
+      <DialogActions>
+        <Stack sx={{ flex: 1 }} gap={2} direction="row" justifyContent="center">
+          <Button variant="contained" onClick={onOk} disabled={refund.loading}>
+            Xác nhận
+          </Button>
+          <Button color="error" variant="contained" onClick={dialog.hide}>
+            Đóng
+          </Button>
+        </Stack>
+      </DialogActions>
+    </Dialog>
+  );
+}
