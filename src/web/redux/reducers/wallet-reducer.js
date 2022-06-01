@@ -46,6 +46,7 @@ function walletReducer(state = initialState, action) {
         refund: {
           ...state.refund,
           loading: false,
+          response: res,
           message: { type: 'error', content: action.error.message }
         }
       };

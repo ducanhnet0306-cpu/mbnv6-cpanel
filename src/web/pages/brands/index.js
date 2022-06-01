@@ -577,12 +577,12 @@ function BulkAddForm(props) {
   const _onOk = () => onOk(model);
 
   return (
-    <Dialog open={display} maxWidth="xl" fullWidth disableEscapeKeyDown >
+    <Dialog open={display} maxWidth="xl" fullWidth disableEscapeKeyDown>
       <DialogTitle>Thêm mới đồng loạt</DialogTitle>
       <DialogContent>
         <Stack gap={2} direction="row">
           <TextField
-            sx={{ m: 1, flex: 1 }}
+            fullWidth
             label="Tên"
             helperText='(mỗi tên model ngăn cách nhau bởi dấu ",")'
             variant="outlined"
@@ -592,12 +592,14 @@ function BulkAddForm(props) {
         </Stack>
       </DialogContent>
       <DialogActions>
-        <Button variant="contained" onClick={_onOk}>
-          Xác nhận
-        </Button>
-        <Button color="error" variant="contained" onClick={dialog.hide}>
-          Hủy
-        </Button>
+        <Stack sx={{flex:1}} gap={2} direction="row" justifyContent="center">
+          <Button variant="contained" onClick={_onOk}>
+            Xác nhận
+          </Button>
+          <Button color="error" variant="contained" onClick={dialog.hide}>
+            Hủy
+          </Button>
+        </Stack>
       </DialogActions>
     </Dialog>
   );
