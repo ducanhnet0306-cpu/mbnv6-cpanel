@@ -54,8 +54,7 @@ const RefundTransaction = () => {
 
   const [tranCode, setTranCode] = useState('');
   const [tranCodeError, setTranCodeError] = useState('');
-  const [tranTypeId, setTranTypeId] = useState(TRAN_TYPES.DEPOSIT);
-  const [tranTypeIdError, settranTypeIdError] = useState('');
+  const [tranTypeId, setTranTypeId] = useState('');
 
   const { refund, getTrantypesValid } = useSelector(state => state.wallet);
 
@@ -94,12 +93,6 @@ const RefundTransaction = () => {
       setTranCodeError(resources.wallet.tranCodeIsRequired);
     } else {
       setTranCodeError('');
-    }
-
-    if (tranTypeId < 0 || !tranTypeId) {
-      settranTypeIdError(resources.wallet.tranTypeIdInvalid);
-    } else {
-      settranTypeIdError('');
     }
 
     if (normalWithSpaceAndDot.test(tranCode) && tranTypeId) {
@@ -195,7 +188,7 @@ const RefundTransaction = () => {
                 inputProps={{ maxLength: 36 }}
               />
 
-              <FormControl>
+              <FormControl error={tranTypeId === ''}>
                 <InputLabel variant="outlined">Loại giao dịch</InputLabel>
                 <Select
                   label="Loại giao dịch"
@@ -203,12 +196,16 @@ const RefundTransaction = () => {
                   value={tranTypeId}
                   onChange={e => setTranTypeId(e.target.value)}
                 >
+                  <MenuItem value=""></MenuItem>
                   {tranTypes.map(item => (
                     <MenuItem key={item.value} value={item.value}>
                       {item.label}
                     </MenuItem>
                   ))}
                 </Select>
+                <FormHelperText>
+                  {tranTypeId === '' && 'Yêu cầu chọn loại giao dịch'}
+                </FormHelperText>
               </FormControl>
 
               <Button
