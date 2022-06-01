@@ -8,6 +8,9 @@ export const TopbarItemWrapper = styled('div')`
     .sub-menu {
       display: block;
     }
+    .top-bar-parent {
+      background-color: ${props => (props.selected ? '#ECF6FE' : '#F4F3F6')};
+    }
   }
 `;
 
@@ -29,7 +32,7 @@ export const TopbarParentWrapper = styled('div')`
 export const SubMenuListWrapper = styled(List)`
   display: none;
   position: absolute;
-  z-index: 2;
+  z-index: 10;
   width: 224px;
   border-radius: 6px;
   background-color: #ffffff;

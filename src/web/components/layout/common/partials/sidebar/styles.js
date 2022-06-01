@@ -35,6 +35,9 @@ export const MenuItem = styled('li')`
     color: ${props => (props.selected ? '#FF641E' : '#ECEDEF')};
     font-size: 20px;
   }
+  &:hover {
+    color: #212325;
+  }
 `;
 
 export const MenuItemText = styled('span')`
@@ -50,6 +53,9 @@ export const ParentItem = styled('div')`
   align-items: center;
   color: ${props => (props.selected ? '#0671CA' : '#717375')};
   background-color: ${props => (props.selected ? '#ECF6FE' : 'inherit')};
+  &:hover {
+    color: #212325;
+  }
 `;
 
 export const ParentItemText = styled('span')`
@@ -84,6 +90,9 @@ export const CustomAccordion = muiStyled(props => (
   '& .MuiAccordionSummary-root': {
     justifyContent: 'start',
     padding: 0
+  },
+  '&:hover .custom-parent-item': {
+    color: '#212325'
   }
 }));
 

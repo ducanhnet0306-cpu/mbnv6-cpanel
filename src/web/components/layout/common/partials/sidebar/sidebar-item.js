@@ -32,7 +32,11 @@ export const SidebarItem = props => {
   return (
     <CustomAccordion expanded={expanded} onChange={onChange}>
       <CustomAccordionSummary>
-        <ParentItem selected={selected} minimal={minimal}>
+        <ParentItem
+          selected={selected}
+          minimal={minimal}
+          className="custom-parent-item"
+        >
           {Icon}
           {minimal === false && (
             <>

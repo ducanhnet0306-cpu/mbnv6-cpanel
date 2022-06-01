@@ -16,8 +16,8 @@ export const TopbarItem = ({
   showIconChild
 }) => {
   return (
-    <TopbarItemWrapper>
-      <TopbarParentWrapper selected={selected}>
+    <TopbarItemWrapper selected={selected}>
+      <TopbarParentWrapper selected={selected} className="top-bar-parent">
         {showIcon ? icon : null}
         {name}
       </TopbarParentWrapper>
