@@ -1,13 +1,4 @@
-import {
-  isDateValid,
-  formatDateTime,
-  defaultDateFormat,
-  defaultDateMask,
-  resetTime,
-  formatCurrency,
-  DATE_RANGE_TYPES,
-  formatNumber
-} from 'utils';
+import { formatDateTime, formatNumber } from 'utils';
 import { DateFilterForm } from 'components/common';
 import { useDispatch, useSelector } from 'react-redux';
 import router, { useRouter } from 'next/router';
@@ -433,6 +424,7 @@ const Invoices = () => {
                         size={defaultSize}
                         value={rangeDate}
                         onChange={setRangeDate}
+                        disabled={searchOnlyKeyword}
                       />
                     )}
                     <FormControl style={defaultWidth}>
