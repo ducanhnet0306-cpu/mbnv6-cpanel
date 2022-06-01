@@ -13,6 +13,7 @@
 //     size = "medium" // Kích thước của ô (small/medium) mặc định là medium
 //     value = {rangeDate}
 //     onChange =  {setRangeDate}
+//     disabled = {false} // Khóa không cho chỉnh sửa mặc định là false
 //  />
 //////////////////////////////////////////////////////////////////////////////////////////
 import { format } from 'date-fns';
@@ -144,6 +145,7 @@ const DateFilterForm = props => {
   const spacing = props.spacing;
   const direction = props.direction;
   const size = props.size;
+  const disabled = props.disabled;
 
   const [key, setKey] = useState(
     props.value.keyDate !== undefined ? props.value.keyDate : dateOptions[0].key
@@ -319,6 +321,7 @@ const DateFilterForm = props => {
             value={key}
             onChange={onDateChange}
             size={size}
+            disabled={disabled}
           >
             {dateOptions.map(option => (
               <MenuItem key={option.key} value={option.key}>
@@ -332,6 +335,7 @@ const DateFilterForm = props => {
           value={from}
           onChange={onSelectDateFrom}
           inputFormat={defaultDateFormat}
+          readOnly={disabled}
           renderInput={props => (
             <TextField
               {...props}
@@ -347,6 +351,7 @@ const DateFilterForm = props => {
           value={to}
           onChange={onSelectDateTo}
           inputFormat={defaultDateFormat}
+          readOnly={disabled}
           renderInput={props => (
             <TextField
               {...props}
@@ -368,7 +373,8 @@ DateFilterForm.defaultProps = {
   width: 300,
   spacing: 2,
   direction: 'row',
-  size: 'medium'
+  size: 'medium',
+  disabled: false
 };
 
 export { DateFilterForm };
