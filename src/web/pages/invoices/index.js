@@ -362,14 +362,14 @@ const Invoices = () => {
                       render={({ field }) => (
                         <TextField
                           {...field}
-                          style={{ width: 630 }}
+                          style={{ width: 530 }}
                           id="keyword"
                           label="Từ khóa"
                           size={defaultSize}
                         />
                       )}
                     />
-                    <FormControl style={{ width: 250 }}>
+                    <FormControl style={defaultWidth}>
                       <InputLabel id="status_label">
                         Trạng thái thanh toán
                       </InputLabel>
@@ -427,7 +427,7 @@ const Invoices = () => {
                     </FormControl>
                     {rangeDate !== undefined && (
                       <DateFilterForm
-                        width={200}
+                        width={150}
                         spacing={2}
                         direction="row"
                         size={defaultSize}
@@ -435,7 +435,7 @@ const Invoices = () => {
                         onChange={setRangeDate}
                       />
                     )}
-                    <FormControl style={{ width: 250 }}>
+                    <FormControl style={defaultWidth}>
                       <InputLabel id="paygate_id_label">
                         Cổng thanh toán
                       </InputLabel>
