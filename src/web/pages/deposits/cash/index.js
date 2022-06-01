@@ -9,7 +9,7 @@ import {
 import { Controller, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { resources } from 'resources';
-import { phonePattern } from 'utils';
+import { MSG_TYPES, phonePattern } from 'utils';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { NumberInput, PhoneInput } from 'components/common';
