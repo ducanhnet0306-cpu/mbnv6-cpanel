@@ -59,13 +59,15 @@ export const SidebarItem = props => {
 
               return (
                 <Link key={item.id} href={item.url || ''} passHref>
-                  <MenuItem
-                    selected={subItemSelectedId === item.id}
-                    firstItem={firstItem}
-                    lastItem={lastItem}
-                  >
-                    <MenuItemText>{item.name}</MenuItemText>
-                  </MenuItem>
+                  <a>
+                    <MenuItem
+                      selected={subItemSelectedId === item.id}
+                      firstItem={firstItem}
+                      lastItem={lastItem}
+                    >
+                      <MenuItemText>{item.name}</MenuItemText>
+                    </MenuItem>
+                  </a>
                 </Link>
               );
             })}
