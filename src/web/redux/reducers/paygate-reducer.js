@@ -155,7 +155,7 @@ export default function paygateReducer(state = initialState, action) {
           ...state.getWalletPaygates,
           ...apiState,
           message: { type: MSG_TYPES.ERROR, content: error.message },
-          results: {}
+          results: []
         }
       };
     }
@@ -189,7 +189,7 @@ export default function paygateReducer(state = initialState, action) {
           ...state.getWalletStaff,
           ...apiState,
           message: { type: MSG_TYPES.ERROR, content: error.message },
-          results: {}
+          results: []
         }
       };
     }
