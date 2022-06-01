@@ -229,11 +229,11 @@ function invoiceReducer(state = initialState, action) {
           message: null
         },
         invoices: {
-          ...state.invoice,
+          ...state.invoices,
           message: null
         },
         paidInvoice: {
-          ...state,
+          ...state.paidInvoice,
           message: null
         }
       };
