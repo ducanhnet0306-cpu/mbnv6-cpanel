@@ -92,6 +92,11 @@ const initialState = {
     message: { type: null, content: null }
   },
 
+  getUserAccount: {
+    message: { ...DEFAULT_MSG },
+    userAccount: {}
+  },
+
   changeUserName: { ...apiState }
 };
 const user = userAction;
@@ -872,6 +877,34 @@ function userReducer(state = initialState, action) {
         }
       };
     }
+
+    //Get UserAccount
+    case userAction.getUserAccount.REQUEST:
+      return {
+        ...state,
+        getUserAccount: {
+          userAccount: {},
+          message: { ...DEFAULT_MSG }
+        }
+      };
+
+    case userAction.getUserAccount.SUCCESS:
+      return {
+        ...state,
+        getUserAccount: {
+          ...state.getUserAccount,
+          userAccount: resp
+        }
+      };
+
+    case userAction.getUserAccount.FAILURE:
+      return {
+        ...state,
+        getUserAccount: {
+          ...state.getUserAccount,
+          message: { type: MSG_TYPES.ERROR, content: action.error?.message }
+        }
+      };
 
     // clearMyMessage
     case user.clearMyState.type:

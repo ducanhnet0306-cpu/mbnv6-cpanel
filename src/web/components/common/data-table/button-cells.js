@@ -1,11 +1,18 @@
-import { Button, List, ListItemButton, Stack, Typography } from '@mui/material';
-import { purple } from '@mui/material/colors';
-import { Fragment, useState } from 'react';
+import {
+  Button,
+  ButtonGroup,
+  ClickAwayListener,
+  Grow,
+  Paper,
+  Popper,
+  Stack
+} from '@mui/material';
+import { Fragment, useRef, useState } from 'react';
 
 const defaultProps = { buttons: [] };
 const MAX_SHOW_BUTTONS = 2;
-const defaultWidth = { height: 10 };
-const defaultSx = { width: 50 };
+const defaultWidth = { minHeight: '50px' };
+const defaultSx = { width: 150 };
 
 const ButtonCells = ({ buttons }) => {
   const showMore = buttons.length > MAX_SHOW_BUTTONS;
@@ -13,33 +20,82 @@ const ButtonCells = ({ buttons }) => {
   const hiddenButtons = buttons.slice(MAX_SHOW_BUTTONS);
 
   const [open, setOpen] = useState(false);
+  const anchorRef = useRef(null);
+
+  const handleToggle = () => {
+    setOpen(prevOpen => !prevOpen);
+  };
+
+  const handleClose = event => {
+    if (anchorRef.current && anchorRef.current.contains(event.target)) {
+      return;
+    }
+
+    setOpen(false);
+  };
 
   return (
-    <Stack>
-      <List>
-        {showButtons.map((button, index) => {
-          return <ListItemButton key={index}>{button}</ListItemButton>;
-        })}
-      </List>
+    <Stack direction="row" spacing={1}>
+      {showButtons.map((button, index) => {
+        return <Fragment key={index}>{button}</Fragment>;
+      })}
       {showMore && (
-        <Typography style={{ margin: '0 0 0 20px', display: 'flex' }}>
+        <ButtonGroup
+          style={{ margin: '0 0 0 20px', display: 'flex' }}
+          variant="contained"
+          ref={anchorRef}
+          aria-label="split button"
+        >
           <Button
-            variant="outlined"
-            style={defaultWidth}
-            sx={defaultSx}
-            onClick={() => setOpen(!open)}
+            size="small"
+            aria-controls={open ? 'split-button-menu' : undefined}
+            aria-expanded={open ? 'true' : undefined}
+            aria-label="select merge strategy"
+            aria-haspopup="menu"
+            onClick={handleToggle}
           >
             ...
           </Button>
-        </Typography>
+        </ButtonGroup>
       )}
       {open && (
         <Stack direction="row" spacing={1}>
-          <List>
-            {hiddenButtons.map((button, index) => {
-              return <ListItemButton key={index}>{button}</ListItemButton>;
-            })}
-          </List>
+          <Popper
+            open={open}
+            anchorEl={anchorRef.current}
+            role={undefined}
+            transition
+          >
+            {({ TransitionProps, placement }) => (
+              <Grow
+                {...TransitionProps}
+                style={{
+                  transformOrigin:
+                    placement === 'bottom' ? 'center top' : 'center bottom'
+                }}
+              >
+                <Paper>
+                  <ClickAwayListener onClickAway={handleClose}>
+                    <ButtonGroup
+                      orientation="vertical"
+                      aria-label="vertical contained button group"
+                      variant="contained"
+                      sx={defaultSx}
+                      size="small"
+                    >
+                      {hiddenButtons.map((button, index) => {
+                        return (
+                          <Fragment style={defaultWidth} key={index}>
+                            {button}
+                          </Fragment>
+                        );
+                      })}
+                    </ButtonGroup>
+                  </ClickAwayListener>
+                </Paper>
+              </Grow>
+            )}
+          </Popper>
         </Stack>
       )}
     </Stack>

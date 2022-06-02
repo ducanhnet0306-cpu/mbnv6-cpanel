@@ -60,6 +60,36 @@ export const initialState = {
     loading: false,
     user: undefined,
     message: { ...DEFAULT_MSG }
+  },
+
+  getStatisticMember: {
+    statisticMember: {},
+    message: { ...DEFAULT_MSG }
+  },
+
+  getStatisticTransaction: {
+    message: { ...DEFAULT_MSG },
+    statisticTransaction: []
+  },
+
+  getStatisticCommission: {
+    message: { ...DEFAULT_MSG },
+    statisticCommission: {}
+  },
+
+  getStatisticInvoice: {
+    message: { ...DEFAULT_MSG },
+    statisticInvoice: {}
+  },
+
+  getStatisticPosting: {
+    message: { ...DEFAULT_MSG },
+    statisticPosting: []
+  },
+
+  getCommission: {
+    message: { ...DEFAULT_MSG },
+    commission: {}
   }
 };
 
@@ -497,6 +527,174 @@ function agentReducer(state = initialState, action) {
             type: MSG_TYPES.ERROR,
             content: action.error.message
           }
+        }
+      };
+
+    //get Statistic Member
+    case agentAction.getStatisticMember.REQUEST:
+      return {
+        ...state,
+        getStatisticMember: {
+          statisticMember: {},
+          message: { ...DEFAULT_MSG }
+        }
+      };
+
+    case agentAction.getStatisticMember.SUCCESS:
+      return {
+        ...state,
+        getStatisticMember: {
+          ...state.getStatisticMember,
+          statisticMember: resp
+        }
+      };
+
+    case agentAction.getStatisticMember.FAILURE:
+      return {
+        ...state,
+        getStatisticMember: {
+          ...state.getStatisticMember,
+          message: { type: MSG_TYPES.ERROR, content: action.error?.message }
+        }
+      };
+
+    //get Statistic Transaction
+    case agentAction.getStatisticTransaction.REQUEST:
+      return {
+        ...state,
+        getStatisticTransaction: {
+          statisticTransaction: [],
+          message: { ...DEFAULT_MSG }
+        }
+      };
+
+    case agentAction.getStatisticTransaction.SUCCESS:
+      return {
+        ...state,
+        getStatisticTransaction: {
+          ...state.getStatisticTransaction,
+          statisticTransaction: resp
+        }
+      };
+
+    case agentAction.getStatisticTransaction.FAILURE:
+      return {
+        ...state,
+        getStatisticTransaction: {
+          ...state.getStatisticTransaction,
+          message: { type: MSG_TYPES.ERROR, content: action.error?.message }
+        }
+      };
+
+    //Get Statistic Commission
+
+    case agentAction.getStatisticCommission.REQUEST:
+      return {
+        ...state,
+        getStatisticCommission: {
+          statisticCommission: {},
+          message: { ...DEFAULT_MSG }
+        }
+      };
+
+    case agentAction.getStatisticCommission.SUCCESS:
+      return {
+        ...state,
+        getStatisticCommission: {
+          ...state.getStatisticCommission,
+          statisticCommission: resp
+        }
+      };
+
+    case agentAction.getStatisticCommission.FAILURE:
+      return {
+        ...state,
+        getStatisticCommission: {
+          ...state.getStatisticCommission,
+          message: { type: MSG_TYPES.ERROR, content: action.error?.message }
+        }
+      };
+
+    //get Statistic Invoice
+    case agentAction.getStatisticInvoice.REQUEST:
+      return {
+        ...state,
+        getStatisticInvoice: {
+          statisticInvoice: {},
+          message: { ...DEFAULT_MSG }
+        }
+      };
+
+    case agentAction.getStatisticInvoice.SUCCESS:
+      return {
+        ...state,
+        getStatisticInvoice: {
+          ...state.getStatisticInvoice,
+          statisticInvoice: resp
+        }
+      };
+
+    case agentAction.getStatisticInvoice.FAILURE:
+      return {
+        ...state,
+        getStatisticInvoice: {
+          ...state.getStatisticInvoice,
+          message: { type: MSG_TYPES.ERROR, content: action.error?.message }
+        }
+      };
+
+    //Get Statistic Posting
+    case agentAction.getStatisticPosting.REQUEST:
+      return {
+        ...state,
+        getStatisticPosting: {
+          statisticPosting: [],
+          message: { ...DEFAULT_MSG }
+        }
+      };
+
+    case agentAction.getStatisticPosting.SUCCESS:
+      return {
+        ...state,
+        getStatisticPosting: {
+          ...state.getStatisticPosting,
+          statisticPosting: resp
+        }
+      };
+
+    case agentAction.getStatisticPosting.FAILURE:
+      return {
+        ...state,
+        getStatisticPosting: {
+          ...state.getStatisticPosting,
+          message: { type: MSG_TYPES.ERROR, content: action.error?.message }
+        }
+      };
+
+    case agentAction.getCommission.REQUEST:
+      return {
+        ...state,
+        getCommission: {
+          commission: {},
+          message: { ...DEFAULT_MSG }
+        }
+      };
+
+    case agentAction.getCommission.SUCCESS:
+      return {
+        ...state,
+        getCommission: {
+          ...state.getCommission,
+          commission: resp
+        }
+      };
+
+    case agentAction.getCommission.FAILURE:
+      return {
+        ...state,
+        getCommission: {
+          ...state.getCommission,
+          message: { type: MSG_TYPES.ERROR, content: action.error?.message }
         }
       };
 
