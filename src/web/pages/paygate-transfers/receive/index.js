@@ -24,10 +24,11 @@ import { useRouter } from 'next/router';
 import { stringify, parse } from 'query-string';
 import { toast } from 'react-toastify';
 import {
-  defaultDateFormat,
+  defaultDateTimeFormat,
   MSG_TYPES,
   PAYGATE_TRANSFER_STATUS,
-  DATE_RANGE_TYPES
+  DATE_RANGE_TYPES,
+  formatNumber
 } from 'utils';
 import { format } from 'date-fns';
 import { walletPaygateServices } from 'services';
@@ -353,19 +354,33 @@ const PaygateTransfers = () => {
     },
     { Header: 'Người nộp', accessor: 'from_paygate_name', width: 170 },
     { Header: 'Người nhận', accessor: 'to_paygate_name', width: 170 },
-    { Header: 'Số tiền', accessor: 'amount', width: 170 },
+    {
+      Header: 'Số tiền',
+      accessor: 'amount',
+      width: 170,
+      Cell: cell => (
+        <>
+          {cell.row.values.amount !== undefined &&
+          cell.row.values.amount !== null
+            ? formatNumber(cell.row.values.amount, 0, true)
+            : ''}
+        </>
+      )
+    },
     {
       Header: 'Ngày nộp',
       accessor: 'transfer_date',
       width: 170,
-      Cell: ({ cell }) => RenderDate({ cell, dateFormat: defaultDateFormat })
+      Cell: ({ cell }) =>
+        RenderDate({ cell, dateFormat: defaultDateTimeFormat })
     },
     { Header: 'Trạng thái', accessor: 'status_name', width: 170 },
     {
       Header: 'Ngày xử lý',
       accessor: 'accepted_at',
       width: 170,
-      Cell: ({ cell }) => RenderDate({ cell, dateFormat: defaultDateFormat })
+      Cell: ({ cell }) =>
+        RenderDate({ cell, dateFormat: defaultDateTimeFormat })
     },
     { Header: 'Ghi chú', accessor: 'from_comment', width: 170 },
     {
