@@ -11,7 +11,6 @@ import { Fragment, useRef, useState } from 'react';
 
 const defaultProps = { buttons: [] };
 const MAX_SHOW_BUTTONS = 2;
-const defaultWidth = { minHeight: '50px' };
 const defaultSx = { width: 150 };
 
 const ButtonCells = ({ buttons }) => {
@@ -84,11 +83,7 @@ const ButtonCells = ({ buttons }) => {
                       size="small"
                     >
                       {hiddenButtons.map((button, index) => {
-                        return (
-                          <Fragment style={defaultWidth} key={index}>
-                            {button}
-                          </Fragment>
-                        );
+                        return <Fragment key={index}>{button}</Fragment>;
                       })}
                     </ButtonGroup>
                   </ClickAwayListener>

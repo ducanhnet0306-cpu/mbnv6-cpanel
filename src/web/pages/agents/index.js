@@ -45,7 +45,8 @@ import {
   DATE_RANGE_TYPES,
   AGENT_TYPE_ID,
   defaultDateFormat,
-  MSG_TYPES
+  MSG_TYPES,
+  formatNumber
 } from 'utils';
 
 const defaultSx = { width: 200 };
@@ -596,45 +597,45 @@ const Agent = () => {
         {
           accessor: 'phone',
           Header: 'Điện thoại',
-          width: 50
+          width: 100
         },
         {
           accessor: 'customer_id',
           Header: 'Mã KH',
-          width: 50
+          width: 70
         },
         {
           Header: 'Tên đại lý',
           accessor: 'agent_name',
-          width: 70
+          width: 200
         },
         {
           Header: 'Địa chỉ',
           accessor: 'agent_address',
-          width: 70
+          width: 200
         },
         {
           Header: 'NVCS',
           accessor: 'manage_by_name',
-          width: 50
+          width: 200
         },
         {
           Header: 'Trạng thái',
           accessor: 'is_reviewed',
-          width: 50,
+          width: 70,
           Cell: RenderIsActive,
           align: 'center'
         },
         {
           Header: 'Loại đại lý',
           accessor: 'agent_type_name',
-          width: 50,
+          width: 150,
           align: 'center'
         },
         {
           Header: 'Ngày ký hợp đồng',
           accessor: 'contract_date',
-          width: 50,
+          width: 100,
           align: 'center',
           Cell: ({ cell }) =>
             RenderDate({ cell, dateFormat: defaultDateFormat })
@@ -919,7 +920,11 @@ const Agent = () => {
                   </Typography>
                 </Typography>
                 <Typography variant="subtitle2">
-                  Số dư tài khoản: {userAccount.account_amount}
+                  Số dư tài khoản:{' '}
+                  {userAccount.account_amount !== undefined &&
+                  userAccount.account_amount !== null
+                    ? formatNumber(userAccount.account_amount, 0, true)
+                    : ''}
                 </Typography>
               </Typography>
 
@@ -954,13 +959,27 @@ const Agent = () => {
                           {statisticInvoice.paid_quantity}
                         </TableCell>
                         <TableCell align="center">
-                          {statisticInvoice.paid_amount}
+                          {statisticInvoice.paid_amount !== undefined &&
+                          statisticInvoice.paid_amount !== null
+                            ? formatNumber(
+                                statisticInvoice.paid_amount,
+                                0,
+                                true
+                              )
+                            : ''}
                         </TableCell>
                         <TableCell align="center">
                           {statisticInvoice.unpaid_quantity}
                         </TableCell>
                         <TableCell align="center">
-                          {statisticInvoice.unpaid_amount}
+                          {statisticInvoice.unpaid_amount !== undefined &&
+                          statisticInvoice.unpaid_amount !== null
+                            ? formatNumber(
+                                statisticInvoice.unpaid_amount,
+                                0,
+                                true
+                              )
+                            : ''}
                         </TableCell>
                       </TableRow>
                     </TableBody>
@@ -998,7 +1017,10 @@ const Agent = () => {
                               {transaction.quantity}
                             </TableCell>
                             <TableCell align="right">
-                              {transaction.amount}
+                              {transaction.amount !== undefined &&
+                              transaction.amount !== null
+                                ? formatNumber(transaction.amount, 0, true)
+                                : ''}
                             </TableCell>
                           </TableRow>
                         );
@@ -1009,7 +1031,7 @@ const Agent = () => {
               </CollapseList>
             </DialogContent>
             <DialogActions>
-              <Button onClick={handleClose}>Cancel</Button>
+              <Button onClick={handleClose}>Đóng</Button>
             </DialogActions>
           </Dialog>
         </div>
