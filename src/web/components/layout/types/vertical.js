@@ -50,7 +50,7 @@ export const VerticalLayout = ({ children, defaultOpen }) => {
           <Collapse
             in={open}
             orientation="horizontal"
-            collapsedSize={80}
+            collapsedSize={open ? '256px' : '80px'}
             timeout={100}
             onExited={onCollapsed}
             onEnter={onCollapsed}

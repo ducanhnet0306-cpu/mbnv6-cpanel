@@ -2,6 +2,7 @@ import {
   RightSubmenuListWrapper,
   SettingWrapper,
   SubMenuItemWrapper,
+  TopbarItemDivider,
   TopbarItemWrapper
 } from './styles';
 import SettingsIcon from '@mui/icons-material/SettingsOutlined';
@@ -10,6 +11,8 @@ import HorizontalSplitOutlinedIcon from '@mui/icons-material/HorizontalSplitOutl
 import { useContext } from 'react';
 import { LayoutContext } from '../../context';
 import { LayoutType } from 'resources';
+import Link from 'next/link';
+import MenuBookOutlinedIcon from '@mui/icons-material/MenuBookOutlined';
 
 export const LayoutSetting = () => {
   const layoutContext = useContext(LayoutContext);
@@ -36,6 +39,17 @@ export const LayoutSetting = () => {
           <VerticalSplitOutlinedIcon />
           Menu dọc
         </SubMenuItemWrapper>
+
+        <TopbarItemDivider />
+
+        <Link href="/menus" passHref>
+          <a>
+            <SubMenuItemWrapper>
+              <MenuBookOutlinedIcon />
+              Mục lục
+            </SubMenuItemWrapper>
+          </a>
+        </Link>
       </RightSubmenuListWrapper>
     </TopbarItemWrapper>
   );

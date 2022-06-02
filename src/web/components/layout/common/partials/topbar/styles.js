@@ -68,6 +68,7 @@ export const SettingWrapper = styled(TopbarParentWrapper)`
   height: 36px;
   border-radius: 18px;
   background-color: #f4f3f6;
+  color: #0671ca;
 `;
 
 export const RightTopbarWrapper = styled.div`
@@ -82,4 +83,12 @@ export const RightTopbarWrapper = styled.div`
 export const PhoneWrapper = styled('div')`
   color: #0671ca;
   font-weight: 400;
+`;
+
+export const TopbarItemDivider = styled('div')`
+  height: 1px;
+  background-color: #ecedef;
+  align-self: stretch;
+  flex-grow: 0;
+  margin-top: 14px;
 `;
