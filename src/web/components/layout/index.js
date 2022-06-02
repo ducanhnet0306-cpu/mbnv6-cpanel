@@ -13,7 +13,9 @@ export const Layout = ({ children }) => {
     // Lấy route đầu tiên trong path, theo quy tắc hiện tại đó là
     // menu được chọn.
     const currentPath = '/' + location.pathname.split('/')[1];
-    if (
+    if (currentPath === '/' && layoutContext.selectedMenu !== null) {
+      layoutContext.setSelectedMenu(null);
+    } else if (
       currentPath.length > 1 &&
       currentPath !== layoutContext.selectedMenu?.url &&
       menuConfig
