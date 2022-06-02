@@ -18,5 +18,20 @@ export const agentServices = {
     usePrivateApi().put(`agents/${p.id}/commission`, p),
   addAgent: p => usePrivateApi().post(`agents/${p.id}`, p),
   getByPhone: p =>
-    usePrivateApi().get(`users/by-phone?phone=${p.phone}&check_is_agent=true`)
+    usePrivateApi().get(`users/by-phone?phone=${p.phone}&check_is_agent=true`),
+
+  getStatisticMember: p =>
+    usePrivateApi().get(`agents/statistic-member?${p.id}`),
+
+  getStatisticTransaction: p =>
+    usePrivateApi().get(`agents/statistic-transaction?${stringify(p)}`),
+
+  getStatisticCommission: p =>
+    usePrivateApi().get(`agents/statistic-commission?${stringify(p)}`),
+
+  getStatisticInvoice: p =>
+    usePrivateApi().get(`agents/statistic-invoice?${stringify(p)}`),
+
+  getStatisticPosting: p =>
+    usePrivateApi().get(`agents/statistic-posting?${stringify(p)}`)
 };

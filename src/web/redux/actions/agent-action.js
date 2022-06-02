@@ -47,6 +47,27 @@ export const agentAction = {
   CLEAR_GET_BY_PHONE: 'AGENT_CLEAR_GET_BY_PHONE',
   clearGetByPhone: () => action(agentAction.CLEAR_GET_BY_PHONE),
 
+  getStatisticMember: { ...createRequestTypes('AGENT_GET_STATISTIC_MEMBER') },
+  getStatisticTransaction: {
+    ...createRequestTypes('AGENT_GET_STATISTIC_TRANSACTION')
+  },
+
+  getStatisticCommission: {
+    ...createRequestTypes('AGENT_GET_STATISTIC_COMMISSION')
+  },
+
+  getStatisticInvoice: {
+    ...createRequestTypes('AGENT_GET_STATISTIC_INVOICE')
+  },
+
+  getStatisticPosting: {
+    ...createRequestTypes('AGENT_GET_STATISTIC_POSTING')
+  },
+
+  getCommission: {
+    ...createRequestTypes('AGENT_GET_COMMISSION')
+  },
+
   // Saga Watchers.
   saga: {
     *watchAll() {
@@ -62,7 +83,13 @@ export const agentAction = {
         saga.watchGetCommissionTypes,
         saga.watchUpdateAgentCommission,
         saga.watcAddAgent,
-        saga.watchGetByPhone
+        saga.watchGetByPhone,
+        saga.watchGetStatisticMember,
+        saga.watchGetStatisticTransaction,
+        saga.watchGetStatisticCommission,
+        saga.watchGetStatisticInvoice,
+        saga.watchGetStatisticPosting,
+        saga.watchGetCommission
       ];
 
       yield utilAction.watchAll(items);
@@ -109,6 +136,40 @@ export const agentAction = {
     },
     *watchGetByPhone() {
       yield takeEvery(agentAction.getByPhone.REQUEST, getByPhone);
+    },
+
+    *watchGetStatisticMember() {
+      yield takeEvery(
+        agentAction.getStatisticMember.REQUEST,
+        getStatisticMember
+      );
+    },
+    *watchGetStatisticTransaction() {
+      yield takeEvery(
+        agentAction.getStatisticTransaction.REQUEST,
+        getStatisticTransaction
+      );
+    },
+    *watchGetStatisticCommission() {
+      yield takeEvery(
+        agentAction.getStatisticCommission.REQUEST,
+        getStatisticCommission
+      );
+    },
+    *watchGetStatisticInvoice() {
+      yield takeEvery(
+        agentAction.getStatisticInvoice.REQUEST,
+        getStatisticInvoice
+      );
+    },
+    *watchGetStatisticPosting() {
+      yield takeEvery(
+        agentAction.getStatisticPosting.REQUEST,
+        getStatisticPosting
+      );
+    },
+    *watchGetCommission() {
+      yield takeEvery(agentAction.getCommission.REQUEST, getCommission);
     }
   }
 };
@@ -152,4 +213,34 @@ const addAgent = utilAction.bind(agentAction.addAgent, agentServices.addAgent);
 const getByPhone = utilAction.bind(
   agentAction.getByPhone,
   agentServices.getByPhone
+);
+
+const getStatisticMember = utilAction.bind(
+  agentAction.getStatisticMember,
+  agentServices.getStatisticMember
+);
+
+const getStatisticTransaction = utilAction.bind(
+  agentAction.getStatisticTransaction,
+  agentServices.getStatisticTransaction
+);
+
+const getStatisticCommission = utilAction.bind(
+  agentAction.getStatisticCommission,
+  agentServices.getStatisticCommission
+);
+
+const getStatisticInvoice = utilAction.bind(
+  agentAction.getStatisticInvoice,
+  agentServices.getStatisticInvoice
+);
+
+const getStatisticPosting = utilAction.bind(
+  agentAction.getStatisticPosting,
+  agentServices.getStatisticPosting
+);
+
+const getCommission = utilAction.bind(
+  agentAction.getCommission,
+  agentServices.getStatisticCommission
 );

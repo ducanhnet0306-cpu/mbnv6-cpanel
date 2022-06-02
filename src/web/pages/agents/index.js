@@ -7,7 +7,20 @@ import {
   Select,
   FormControl,
   Autocomplete,
-  Popper
+  Popper,
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  Typography,
+  DialogActions,
+  TableContainer,
+  Paper,
+  Tab,
+  Table,
+  TableHead,
+  TableRow,
+  TableCell,
+  TableBody
 } from '@mui/material';
 import { memo, useEffect, useMemo, useState, useCallback } from 'react';
 import { parse, stringify } from 'query-string';
@@ -15,7 +28,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { MainContent } from 'components/layout/common';
 import { useRouter } from 'next/router';
-import { cityAction, agentAction } from 'redux/actions';
+import { cityAction, agentAction, userAction } from 'redux/actions';
 import { Controller, useForm } from 'react-hook-form';
 import {
   RemoveAgentConfirmation,
@@ -24,7 +37,8 @@ import {
   DataTable,
   RenderIsActive,
   RenderDate,
-  ButtonCells
+  ButtonCells,
+  CollapseList
 } from 'components/common';
 import { DateFilterForm } from 'components/common/date-filter';
 import {
@@ -37,6 +51,7 @@ import {
 const defaultSx = { width: 200 };
 const defaultPage = 1;
 const defaultLimit = 20;
+const collapseWitdh = ' 390px';
 
 const ITEM_HEIGHT = 48;
 const ITEM_PADDING_TOP = 8;
@@ -128,12 +143,21 @@ const Agent = () => {
     deleteAgent: deleteAgentMessage,
     reviewAgent: { message: reviewAgentMessage },
     getCommissionTypes: { commissionTypes },
-    updateCommission: { message: updateCommissionMessage }
+    updateCommission: { message: updateCommissionMessage },
+    getStatisticMember: { statisticMember },
+    getStatisticCommission: { statisticCommission },
+    getStatisticTransaction: { statisticTransaction },
+    getStatisticInvoice: { statisticInvoice },
+    getStatisticPosting: { statisticPosting },
+    getCommission: { commission }
   } = useSelector(state => state.agent);
 
   const { cities } = useSelector(state => state.city);
 
-  const { compactCpanels } = useSelector(state => state.user);
+  const {
+    compactCpanels,
+    getUserAccount: { userAccount }
+  } = useSelector(state => state.user);
 
   const [curPage, setCurPage] = useState(defaultPage);
   const [openConfirmDelete, setOpenConfirmDelete] = useState(false);
@@ -143,6 +167,7 @@ const Agent = () => {
   const [phoneNumber, setPhoneNumber] = useState(null);
   const [agentName, setAgentName] = useState(null);
   const [reviewDate, setReviewDate] = useState(null);
+  const [open, setOpen] = useState(false);
 
   const curDate = new Date();
 
@@ -335,6 +360,57 @@ const Agent = () => {
     setReviewDate(null);
   };
 
+  const today = new Date();
+  const month = today.getMonth() + 1;
+  const beforeMonth = today.getMonth();
+
+  const handleClickOpen = id => event => {
+    dispatch(agentAction.getStatisticMember.request({ user_id: id }));
+
+    dispatch(
+      agentAction.getStatisticCommission.request({
+        user_id: id,
+        month: month
+      })
+    );
+    dispatch(
+      agentAction.getCommission.request({
+        user_id: id,
+        month: beforeMonth
+      })
+    );
+
+    dispatch(
+      agentAction.getStatisticTransaction.request({
+        user_id: id,
+        month: beforeMonth
+      })
+    );
+    dispatch(
+      agentAction.getStatisticInvoice.request({
+        user_id: id,
+        month: month
+      })
+    );
+    dispatch(
+      agentAction.getStatisticPosting.request({
+        user_id: id,
+        month: month
+      })
+    );
+
+    dispatch(
+      userAction.getUserAccount.request({
+        user_id: id
+      })
+    );
+    setOpen(true);
+  };
+
+  const handleClose = () => {
+    setOpen(false);
+  };
+
   const data = { id, phoneNumber, agentName, reviewDate, commissionTypes };
   // Render
 
@@ -378,17 +454,7 @@ const Agent = () => {
               color="primary"
               size="small"
               variant="outlined"
-              onClick={e => {
-                e.preventDefault();
-                router.push(
-                  {
-                    pathname: '/agents'
-                    // hash: stringify({ id })
-                  },
-                  null,
-                  { shallow: false }
-                );
-              }}
+              onClick={handleClickOpen(id)}
             >
               {'Thống kê'}
             </Button>,
@@ -818,6 +884,134 @@ const Agent = () => {
             onConfirm={onConfirmCommission}
             onCancel={onCancel}
           />
+
+          <Dialog open={open}>
+            <DialogTitle>Thống kê</DialogTitle>
+            <DialogContent>
+              <Typography
+                variant="button"
+                display="block"
+                gutterBottom
+                sx={{ fontWeight: 'bold' }}
+              >
+                Hạng mục:
+              </Typography>
+              <Typography sx={{ m: 1.5 }}>
+                <Typography variant="subtitle2">
+                  Số lượng cấp con: {statisticMember.total}
+                </Typography>
+
+                {statisticPosting.map((posting, index) => {
+                  return (
+                    <Typography variant="subtitle2" key={index}>
+                      Số lượng tin đăng: {posting.total}
+                    </Typography>
+                  );
+                })}
+
+                <Typography variant="subtitle2">
+                  Hoa hồng nhận được:
+                  <Typography sx={{ m: 1.5 }} variant="subtitle2">
+                    Hoa hồng tháng {beforeMonth}: {commission.commission}
+                  </Typography>
+                  <Typography sx={{ m: 1.5 }} variant="subtitle2">
+                    Hoa hồng tháng {month}: {statisticCommission.commission}
+                  </Typography>
+                </Typography>
+                <Typography variant="subtitle2">
+                  Số dư tài khoản: {userAccount.account_amount}
+                </Typography>
+              </Typography>
+
+              <CollapseList title="Hóa đơn" maxWidth={collapseWitdh}>
+                <TableContainer component={Paper}>
+                  <Table
+                    sx={{ minWidth: 300 }}
+                    size="small"
+                    aria-label="transaction"
+                  >
+                    <TableHead>
+                      <TableRow>
+                        <TableCell>Số lượng đã thanh toán</TableCell>
+                        <TableCell align="center">
+                          Tổng tiền đã thanh toán
+                        </TableCell>
+                        <TableCell align="center">
+                          Số lượng chưa thanh toán
+                        </TableCell>
+                        <TableCell align="center">
+                          Tổng tiền chưa thanh toán
+                        </TableCell>
+                      </TableRow>
+                    </TableHead>
+                    <TableBody>
+                      <TableRow
+                        sx={{
+                          '&:last-child td, &:last-child th': { border: 0 }
+                        }}
+                      >
+                        <TableCell component="th" scope="row">
+                          {statisticInvoice.paid_quantity}
+                        </TableCell>
+                        <TableCell align="center">
+                          {statisticInvoice.paid_amount}
+                        </TableCell>
+                        <TableCell align="center">
+                          {statisticInvoice.unpaid_quantity}
+                        </TableCell>
+                        <TableCell align="center">
+                          {statisticInvoice.unpaid_amount}
+                        </TableCell>
+                      </TableRow>
+                    </TableBody>
+                  </Table>
+                </TableContainer>
+              </CollapseList>
+
+              <CollapseList title="Giao dịch" maxWidth={collapseWitdh}>
+                <TableContainer component={Paper}>
+                  <Table
+                    sx={{ minWidth: 300 }}
+                    size="small"
+                    aria-label="transaction"
+                  >
+                    <TableHead>
+                      <TableRow>
+                        <TableCell>Loại</TableCell>
+                        <TableCell align="right">Số lượng</TableCell>
+                        <TableCell align="center">Tiền</TableCell>
+                      </TableRow>
+                    </TableHead>
+                    <TableBody>
+                      {statisticTransaction.map((transaction, index) => {
+                        return (
+                          <TableRow
+                            key={index}
+                            sx={{
+                              '&:last-child td, &:last-child th': { border: 0 }
+                            }}
+                          >
+                            <TableCell component="th" scope="row">
+                              {transaction.name}
+                            </TableCell>
+                            <TableCell align="center">
+                              {transaction.quantity}
+                            </TableCell>
+                            <TableCell align="right">
+                              {transaction.amount}
+                            </TableCell>
+                          </TableRow>
+                        );
+                      })}
+                    </TableBody>
+                  </Table>
+                </TableContainer>
+              </CollapseList>
+            </DialogContent>
+            <DialogActions>
+              <Button onClick={handleClose}>Cancel</Button>
+            </DialogActions>
+          </Dialog>
         </div>
       </MainContent>
     </>

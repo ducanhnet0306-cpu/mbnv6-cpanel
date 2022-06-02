@@ -88,6 +88,10 @@ export const userAction = {
 
   clearMyState: { type: 'USER_CLEAR_MY_STATE' },
 
+  getUserAccount: {
+    ...createRequestTypes('GET_USER_ACCOUNT')
+  },
+
   saga: {
     *watchAll() {
       const saga = userAction.saga;
@@ -116,7 +120,8 @@ export const userAction = {
         saga.watchGetCompactCpanel,
         saga.watchChangeManage,
         saga.watchSelf,
-        saga.watchChangeUserName
+        saga.watchChangeUserName,
+        saga.watchGetUserAccount
       ];
       yield utilAction.watchAll(items);
     },
@@ -219,6 +224,9 @@ export const userAction = {
     },
     *watchChangeUserName() {
       yield takeEvery(userAction.changeUserName.REQUEST, changeUserName);
+    },
+    *watchGetUserAccount() {
+      yield takeEvery(userAction.getUserAccount.REQUEST, getUserAccount);
     }
   }
 };
@@ -308,6 +316,11 @@ const getByPhone = utilAction.bind(
 const resetPassword = utilAction.bind(
   userAction.resetPassword,
   userServices.resetPassword
+);
+
+const getUserAccount = utilAction.bind(
+  userAction.getUserAccount,
+  userServices.getUserAccount
 );
 
 function* login(p) {

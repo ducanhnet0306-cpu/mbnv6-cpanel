@@ -314,7 +314,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
       },
       {
         Header: 'Nội Dung',
-        width: 300,
+        width: 500,
         Cell: cell => renderContent(cell)
       },
       {

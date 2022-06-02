@@ -58,5 +58,6 @@ export const userServices = {
   editVerificationById: p =>
     usePrivateApi().put(`users/${p.id}/verification`, p),
   getVerificationById: p => usePrivateApi().get(`users/${p.id}/verification`),
-  lookupCustomer: p => usePrivateApi().post('users/lookup-customer', p)
+  lookupCustomer: p => usePrivateApi().post('users/lookup-customer', p),
+  getUserAccount: p => usePrivateApi().get(`users/account?${p.id}`)
 };
