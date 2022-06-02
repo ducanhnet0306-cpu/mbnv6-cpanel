@@ -4,7 +4,7 @@ import { LayoutContext } from '../../context';
 import { SidebarItem } from './sidebar-item';
 import { LayoutSideBar } from './styles';
 
-export const Sidebar = ({ minimal }) => {
+export const Sidebar = ({ minimal, onHover, onOutHover }) => {
   const { selectedMenu } = useContext(LayoutContext);
   const { getMenu: menus } = useSelector(state => state.menu);
 
@@ -20,9 +20,12 @@ export const Sidebar = ({ minimal }) => {
     setExpandedId(newExpanded ? panel : false);
   };
 
-  // Render.
   return (
-    <LayoutSideBar minimal={minimal}>
+    <LayoutSideBar
+      minimal={minimal}
+      onMouseEnter={onHover}
+      onMouseLeave={onOutHover}
+    >
       {menus.map(menu => (
         <SidebarItem
           key={menu.id}

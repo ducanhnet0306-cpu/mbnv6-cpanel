@@ -22,6 +22,7 @@ export const LayoutSetting = () => {
 
       <RightSubmenuListWrapper className="sub-menu">
         <SubMenuItemWrapper
+          selected={layoutContext.theme === LayoutType.horizontal}
           onClick={() => layoutContext.changeTheme(LayoutType.horizontal)}
         >
           <HorizontalSplitOutlinedIcon />
@@ -29,6 +30,7 @@ export const LayoutSetting = () => {
         </SubMenuItemWrapper>
 
         <SubMenuItemWrapper
+          selected={layoutContext.theme === LayoutType.vertical}
           onClick={() => layoutContext.changeTheme(LayoutType.vertical)}
         >
           <VerticalSplitOutlinedIcon />

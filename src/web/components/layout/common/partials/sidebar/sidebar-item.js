@@ -30,7 +30,11 @@ export const SidebarItem = props => {
   const Icon = getMuiIcon(icon, 'inherit');
 
   return (
-    <CustomAccordion expanded={expanded} onChange={onChange}>
+    <CustomAccordion
+      expanded={expanded}
+      onChange={onChange}
+      selected={selected}
+    >
       <CustomAccordionSummary>
         <ParentItem
           selected={selected}

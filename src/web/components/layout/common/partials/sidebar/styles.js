@@ -1,17 +1,23 @@
 import styled from 'styled-components';
-import { styled as muiStyled } from '@mui/material';
-import MuiAccordion from '@mui/material/Accordion';
-import AccordionSummary from '@mui/material/AccordionSummary';
-import AccordionDetails from '@mui/material/AccordionDetails';
+import {
+  Accordion,
+  AccordionDetails,
+  AccordionSummary,
+  styled as muiStyled
+} from '@mui/material';
 
 export const LayoutSideBar = styled.div`
   display: flex;
   flex-direction: column;
-  top: 64px;
   max-width: ${props => (props.minimal ? '80px' : '256px')};
   padding: 20px 8px;
   box-shadow: 0px 10px 15px -3px rgba(0, 0, 0, 0.1),
     0px 4px 6px -2px rgba(0, 0, 0, 0.05);
+  height: 100%;
+  overflow: clip scroll;
+  &::-webkit-scrollbar {
+    width: 5px;
+  }
 `;
 
 export const LayoutSideBarHeader = styled.div`
@@ -81,8 +87,8 @@ export const MenuDivider = styled('div')`
 `;
 
 // Custom accordion (mui).
-export const CustomAccordion = muiStyled(props => (
-  <MuiAccordion disableGutters elevation={0} {...props} />
+const MuiAccordion = muiStyled(props => (
+  <Accordion disableGutters elevation={0} {...props} />
 ))(({ theme }) => ({
   '&:before': {
     display: 'none'
@@ -90,11 +96,14 @@ export const CustomAccordion = muiStyled(props => (
   '& .MuiAccordionSummary-root': {
     justifyContent: 'start',
     padding: 0
-  },
-  '&:hover .custom-parent-item': {
-    color: '#212325'
   }
 }));
+
+export const CustomAccordion = styled(MuiAccordion)`
+  &:hover .custom-parent-item {
+    color: ${props => (props.selected ? '#0671CA' : '#212325')};
+  }
+`;
 
 export const CustomAccordionSummary = muiStyled(props => (
   <AccordionSummary {...props} />

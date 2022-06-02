@@ -22,24 +22,25 @@ const LayoutTextEllipsis = styled.p`
 const LayoutVertical = styled.div`
   display: flex;
   flex-direction: column;
-  height: 100vh;
 `;
 
 const Main = styled.div`
   display: flex;
-  flex-grow: 1;
+  /* flex-grow: 1; */
   max-height: calc(100% - 50px);
-  max-width: 100%;
-  position: relative;
+  width: 100%;
+  position: absolute;
+  top: 65px;
+  bottom: 0;
 `;
 
 const MainContent = styled.div`
   display: flex;
   flex-direction: column;
-  flex-grow: 1;
-  max-width: 100%;
+  /* flex-grow: 1; */
+  width: 100%;
   max-height: 100%;
-  overflow: auto;
+  overflow: scroll;
   padding: 5px 10px;
 `;
 

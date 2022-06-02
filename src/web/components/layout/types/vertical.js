@@ -3,10 +3,11 @@ import { Header, LayoutVertical, Main, MainContent, Sidebar } from '../common';
 import GlobalStyle from 'styles/global-style';
 import { Collapse } from '@mui/material';
 
-export const VerticalLayout = ({ children, defaultOpen, selectedMenu }) => {
+export const VerticalLayout = ({ children, defaultOpen }) => {
   const [open, setOpen] = useState(defaultOpen);
   const [minimal, setMinimal] = useState(!defaultOpen);
   const [firstRender, setFirstRender] = useState(true);
+  const [toggleHover, setToggleHover] = useState(false);
 
   useEffect(() => {
     if (firstRender === false) {
@@ -24,6 +25,22 @@ export const VerticalLayout = ({ children, defaultOpen, selectedMenu }) => {
     setMinimal(!minimal);
   };
 
+  const onHover = () => {
+    // Nếu đang đóng thì khi hover cần mở mà bật cờ toggleHover = true.
+    if (!open) {
+      setOpen(true);
+      setToggleHover(true);
+    }
+  };
+
+  const onOutHover = () => {
+    // Nếu đang mở và "mở" do hover.
+    if (open && toggleHover) {
+      setOpen(false);
+      setToggleHover(false);
+    }
+  };
+
   return (
     <>
       <GlobalStyle />
@@ -34,11 +51,16 @@ export const VerticalLayout = ({ children, defaultOpen, selectedMenu }) => {
             in={open}
             orientation="horizontal"
             collapsedSize={80}
-            timeout={300}
+            timeout={100}
             onExited={onCollapsed}
             onEnter={onCollapsed}
+            sx={{ backgroundColor: '#FFFFFF' }}
           >
-            <Sidebar minimal={minimal} selectedMenu={selectedMenu} />
+            <Sidebar
+              minimal={minimal}
+              onHover={onHover}
+              onOutHover={onOutHover}
+            />
           </Collapse>
           <MainContent>{children}</MainContent>
         </Main>
