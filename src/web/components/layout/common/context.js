@@ -7,22 +7,23 @@ const themeKey = 'currentTheme';
 
 export const LayoutProvider = ({ children }) => {
   const [theme, setTheme] = useState(null);
+  const [selectedMenu, setSelectedMenu] = useState(null);
 
   const [browserWidth, setBrowserWidth] = useState(0);
 
   // Kiểm tra theme hợp lệ mới set, nếu k thì set mặc định Horizontal.
   const loadSavedTheme = () => {
     let savedTheme = localStorage.getItem(themeKey);
-    let isSavedThemValid = false;
+    let isSavedThemeValid = false;
 
     for (let [, value] of Object.entries(LayoutType)) {
       if (value === savedTheme) {
-        isSavedThemValid = true;
+        isSavedThemeValid = true;
         break;
       }
     }
 
-    if (isSavedThemValid === false) {
+    if (isSavedThemeValid === false) {
       savedTheme = LayoutType.horizontal;
       localStorage.setItem(themeKey, savedTheme);
     }
@@ -50,7 +51,9 @@ export const LayoutProvider = ({ children }) => {
   const value = {
     browserWidth,
     changeTheme,
-    theme
+    theme,
+    selectedMenu,
+    setSelectedMenu
   };
 
   return (

@@ -1,6 +1,4 @@
-export * from './accordion';
 export * from './button';
-export * from './collapse';
 export * from './confirmation';
 export * from './container';
 export * from './data-grid';

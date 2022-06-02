@@ -1,3 +1,3 @@
 export * from './horizontal';
-export * from './minimal';
+// export * from './minimal.bk.js';
 export * from './vertical';

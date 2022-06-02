@@ -260,3 +260,5 @@ export const PaygateIds = {
   /** 14 - ZaloPay. */
   ZaloPay: 14
 };
+
+export const DIVIDER_NAME = 'divider';

@@ -1,5 +1,5 @@
 import { menuAction } from 'redux/actions';
-import { DEFAULT_MSG, getMuiIcon, getPageInfo, MSG_TYPES } from 'utils';
+import { DEFAULT_MSG, getPageInfo, MSG_TYPES } from 'utils';
 
 export const initialState = {
   getMenu: [],
@@ -40,8 +40,9 @@ function menuReducer(state = initialState, action) {
           }
 
           parents.push({
-            menu: parent.name,
-            icon: getMuiIcon(parent.icon_url),
+            id: parent.id,
+            name: parent.name,
+            icon: parent.icon_url,
             subMenu
           });
         }

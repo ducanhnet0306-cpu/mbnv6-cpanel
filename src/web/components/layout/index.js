@@ -1,20 +1,50 @@
-import { useContext } from 'react';
+import { useContext, useEffect } from 'react';
 import { LayoutContext } from './common';
 import { LayoutType } from 'resources';
-import { HorizontalLayout, MinimalLayout, VerticalLayout } from './types';
+import { HorizontalLayout, VerticalLayout } from './types';
+import { useSelector } from 'react-redux';
 
 export const Layout = ({ children }) => {
   const layoutContext = useContext(LayoutContext);
+
+  const { menuConfig } = useSelector(state => state.menu);
+
+  useEffect(() => {
+    // Lấy route đầu tiên trong path, theo quy tắc hiện tại đó là
+    // menu được chọn.
+    const currentPath = '/' + location.pathname.split('/')[1];
+    if (
+      currentPath.length > 1 &&
+      currentPath !== layoutContext.selectedMenu?.url &&
+      menuConfig
+    ) {
+      let selectedMenu = null;
+      // Hiện tại menu chỉ có 2 cấp. Nếu tăng số cấp lên phải
+      // chỉnh lại code đọc menu cha để biết menu nào được chọn.
+      for (const [key, menu] of Object.entries(menuConfig)) {
+        if (menu.url === currentPath) {
+          selectedMenu = menu;
+          break;
+        }
+      }
+
+      if (selectedMenu) {
+        layoutContext.setSelectedMenu(selectedMenu);
+      } else {
+        layoutContext.setSelectedMenu(null);
+      }
+    }
+  }, [location.pathname, menuConfig]);
 
   switch (layoutContext.theme) {
     case LayoutType.horizontal: {
       return <HorizontalLayout>{children}</HorizontalLayout>;
     }
     case LayoutType.vertical: {
-      return <VerticalLayout>{children}</VerticalLayout>;
+      return <VerticalLayout defaultOpen>{children}</VerticalLayout>;
     }
     case LayoutType.minimal: {
-      return <MinimalLayout>{children}</MinimalLayout>;
+      return <VerticalLayout defaultOpen={false}>{children}</VerticalLayout>;
     }
     default: {
       return null;

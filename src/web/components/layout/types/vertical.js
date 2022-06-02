@@ -1,13 +1,44 @@
-import { useState } from 'react';
-import { Collapse } from 'components/common';
-import { Header, LayoutVertical, Main, MainContent, SideBar } from '../common';
+import { useEffect, useState } from 'react';
+import { Header, LayoutVertical, Main, MainContent, Sidebar } from '../common';
 import GlobalStyle from 'styles/global-style';
+import { Collapse } from '@mui/material';
 
-export const VerticalLayout = ({ children }) => {
-  const [collapse, setCollapse] = useState(false);
+export const VerticalLayout = ({ children, defaultOpen }) => {
+  const [open, setOpen] = useState(defaultOpen);
+  const [minimal, setMinimal] = useState(!defaultOpen);
+  const [firstRender, setFirstRender] = useState(true);
+  const [toggleHover, setToggleHover] = useState(false);
+
+  useEffect(() => {
+    if (firstRender === false) {
+      toggleCollapse();
+    } else {
+      setFirstRender(false);
+    }
+  }, [defaultOpen]);
 
   const toggleCollapse = () => {
-    setCollapse(!collapse);
+    setOpen(!open);
+  };
+
+  const onCollapsed = () => {
+    setMinimal(!minimal);
+  };
+
+  const onHover = () => {
+    // Nếu đang đóng thì khi hover cần mở mà bật cờ toggleHover = true.
+    if (!open) {
+      setOpen(true);
+      setToggleHover(true);
+    }
+  };
+
+  const onOutHover = () => {
+    // Nếu đang mở và "mở" do hover.
+    if (open && toggleHover) {
+      setOpen(false);
+      setToggleHover(false);
+    }
   };
 
   return (
@@ -17,14 +48,21 @@ export const VerticalLayout = ({ children }) => {
         <Header onClick={toggleCollapse} />
         <Main>
           <Collapse
-            collapse={collapse}
-            minWidth="57px"
-            maxWidth="250px"
-            isVertical
+            in={open}
+            orientation="horizontal"
+            collapsedSize={80}
+            timeout={100}
+            onExited={onCollapsed}
+            onEnter={onCollapsed}
+            sx={{ backgroundColor: '#FFFFFF' }}
           >
-            <SideBar />
+            <Sidebar
+              minimal={minimal}
+              onHover={onHover}
+              onOutHover={onOutHover}
+            />
           </Collapse>
-          <MainContent vertical={true}>{children}</MainContent>
+          <MainContent>{children}</MainContent>
         </Main>
       </LayoutVertical>
     </>
