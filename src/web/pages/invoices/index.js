@@ -129,7 +129,11 @@ const columns = paygates => [
     accessor: 'code',
     width: 70
   },
-  ,
+  {
+    Header: 'Mã tin',
+    accessor: 'classified_id',
+    width: 70
+  },
   {
     Header: 'Số tiền',
     accessor: 'amount',
@@ -464,7 +468,7 @@ const Invoices = () => {
                 </Stack>
               </Stack>
               <Stack style={{ paddingTop: '10px' }} spacing={1}>
-                <FormControl style={defaultWidth}>
+                <FormControl style={{ with: 190 }}>
                   <Controller
                     name="manage_by"
                     control={control}
@@ -485,7 +489,7 @@ const Invoices = () => {
                   />
                 </FormControl>
                 <Button
-                  style={{ width: 200, marginTop: '10px' }}
+                  style={{ width: 190, marginTop: '10px' }}
                   variant="contained"
                   type="Submit"
                   disabled={
