@@ -60,19 +60,57 @@ export const initialState = {
   },
   invoiceDetails: {
     details: [
-      { id: 1, name: 'Mã hóa đơn', typeName: 'code' },
-      { id: 2, name: 'Mã tin', typeName: 'classified_id' },
-      { id: 3, name: 'Chiết khấu', typeName: 'discount_amount' },
-      { id: 4, name: 'Mã giảm giá', typeName: 'coupon_code' },
-      { id: 5, name: 'Số tiền giảm giá', typeName: 'coupon_amount' },
-      { id: 6, name: 'Số tiền', typeName: 'amount' },
-      { id: 7, name: 'Trạng thái', typeName: 'is_paid' },
-      { id: 8, name: 'Cổng thanh toán', typeName: 'paygate_id' },
-      { id: 9, name: 'Mã giao dịch', typeName: 'tran_code' },
-      { id: 10, name: 'Thụ hưởng', typeName: 'manage_by' },
-      { id: 11, name: 'Ngày tạo', typeName: 'created' },
-      { id: 12, name: 'Tạo bởi', typeName: 'created_by' },
-      { id: 13, name: 'Diễn giải', typeName: 'description' }
+      { id: 1, name: 'Mã hóa đơn', typeName: 'code', displayNormal: true },
+      { id: 2, name: 'Mã tin', typeName: 'classified_id', displayNormal: true },
+      {
+        id: 3,
+        name: 'Chiết khấu',
+        typeName: 'discount_amount',
+        displayNormal: false,
+        isMoney: true
+      },
+      {
+        id: 4,
+        name: 'Mã giảm giá',
+        typeName: 'coupon_code',
+        displayNormal: true
+      },
+      {
+        id: 5,
+        name: 'Số tiền giảm giá',
+        typeName: 'coupon_amount',
+        displayNormal: false,
+        isMoney: true
+      },
+      {
+        id: 6,
+        name: 'Số tiền',
+        typeName: 'amount',
+        displayNormal: false,
+        isMoney: true
+      },
+      { id: 7, name: 'Trạng thái', typeName: 'is_paid', displayNormal: false },
+      {
+        id: 8,
+        name: 'Cổng thanh toán',
+        typeName: 'paygate_id',
+        displayNormal: false
+      },
+      {
+        id: 9,
+        name: 'Mã giao dịch',
+        typeName: 'tran_code',
+        displayNormal: true
+      },
+      { id: 10, name: 'Thụ hưởng', typeName: 'manage_by', displayNormal: true },
+      { id: 11, name: 'Ngày tạo', typeName: 'created', displayNormal: false },
+      { id: 12, name: 'Tạo bởi', typeName: 'created_by', displayNormal: true },
+      {
+        id: 13,
+        name: 'Diễn giải',
+        typeName: 'description',
+        displayNormal: true
+      }
     ],
     service: [
       { id: 14, name: 'Dịch vụ', typeName: 'service_name' },
