@@ -50,9 +50,7 @@ export const PAY_SOURCES = {
   /** Khách hàng. */
   SELF: 1,
   /** Nhân viên. */
-  STAFF: 2,
-  /** Nạp tiền mặt. */
-  CASH: 5,
+  STAFF: 5,
   /** Nạp chuyển khoản */
   BANK: 6,
   /** Nạp thẻ cào */
