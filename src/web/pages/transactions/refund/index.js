@@ -85,7 +85,6 @@ const RefundTransaction = () => {
     }
   });
 
-  const refundDialog = useDialog();
   const warningDialog = useDialog();
 
   const clickCheckHandler = () => {
@@ -130,7 +129,7 @@ const RefundTransaction = () => {
   const onSubmit = (data, e) => {
     e.preventDefault();
 
-    refundDialog.show();
+    onRefundOk();
   };
 
   function onRefundOk(e, is_confirm = false) {
@@ -142,7 +141,6 @@ const RefundTransaction = () => {
         is_confirm
       })
     );
-    refundDialog.hide();
   }
   function onWarningOk() {
     onRefundOk(null, true);
@@ -346,37 +344,12 @@ const RefundTransaction = () => {
         <br />
       </Container>
 
-      <RefundConfirm dialog={refundDialog} onOk={onRefundOk} />
       <WarningConfirm dialog={warningDialog} onOk={onWarningOk} />
     </MainContent>
   );
 };
 
 export default RefundTransaction;
-
-function RefundConfirm(props) {
-  const { dialog, onOk } = props;
-  const { display } = dialog.state;
-
-  const { refund } = useSelector(state => state.wallet);
-
-  return (
-    <Dialog open={display} maxWidth="md" fullWidth disableEscapeKeyDown>
-      <DialogTitle>Xác nhận hủy giao dịch</DialogTitle>
-      <DialogContent>Bạn có muốn hủy giao dịch này</DialogContent>
-      <DialogActions>
-        <Stack sx={{ flex: 1 }} gap={2} direction="row" justifyContent="center">
-          <Button variant="contained" onClick={onOk} disabled={refund.loading}>
-            Xác nhận
-          </Button>
-          <Button color="error" variant="contained" onClick={dialog.hide}>
-            Đóng
-          </Button>
-        </Stack>
-      </DialogActions>
-    </Dialog>
-  );
-}
 
 function WarningConfirm(props) {
   const { dialog, onOk } = props;
