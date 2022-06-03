@@ -10,7 +10,7 @@ export const LayoutSideBar = styled.div`
   display: flex;
   flex-direction: column;
   /* max-width: ${props => (props.minimal ? '80px' : '256px')}; */
-  width: 256px;
+  max-width: 256px;
   padding: 20px 8px;
   box-shadow: 0px 10px 15px -3px rgba(0, 0, 0, 0.1),
     0px 4px 6px -2px rgba(0, 0, 0, 0.05);
