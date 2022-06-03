@@ -176,7 +176,7 @@ function TableBox() {
     user_id: '',
     agent_address: '',
     agent_name: '',
-    agent_type_id: 0,
+    agent_type_id: agent_types[2].id,
     contract_no: '',
     bank_account_name: '',
     bank_account_no: '',
@@ -187,7 +187,8 @@ function TableBox() {
     parent_id: 0,
     contract_date: new Date(),
     is_active: false,
-    id: user == undefined ? 0 : user.id
+    id: user == undefined ? 0 : user.id,
+    customer_id: detail?.customer_id ?? 0
   };
 
   const {
@@ -202,6 +203,12 @@ function TableBox() {
     defaultValues: formDefaultValues,
     mode: 'onBlur'
   });
+
+  React.useEffect(() => {
+    if (detail) {
+      reset({ ...formDefaultValues, customer_id: detail.customer_id });
+    }
+  }, [detail]);
 
   const {
     loading,
@@ -290,6 +297,7 @@ function TableBox() {
                     variant="outlined"
                     sx={defaultSx}
                     MenuProps={MenuProps}
+                    disabled
                     onChange={e => handleChange(e, field)}
                   >
                     {agent_types.map(option => (
@@ -302,7 +310,7 @@ function TableBox() {
               />
             </FormControl>
 
-            <Controller
+            {/* <Controller
               spacing={defaultSpacing}
               name="parent_id"
               control={control}
@@ -313,13 +321,10 @@ function TableBox() {
                   sx={defaultSx}
                   label="Đại lý cấp cha"
                   size={defaultSize}
-                  disabled={
-                    agentType == AGENT_TYPE_ID.DL ||
-                    agentType == AGENT_TYPE_ID.CTV
-                  }
+                  disabled
                 />
               )}
-            />
+            /> */}
 
             <Controller
               name="contract_no"
@@ -363,7 +368,7 @@ function TableBox() {
               )}
             />
 
-            <Controller
+            {/* <Controller
               name="customer_id"
               control={control}
               render={({ field }) => (
@@ -376,12 +381,9 @@ function TableBox() {
                   }}
                   disabled
                   size={defaultSize}
-                  value={
-                    detail == null ? 0 : detail.customer_id || field.value || ''
-                  }
                 />
               )}
-            />
+            /> */}
 
             <Controller
               name="agent_address"
