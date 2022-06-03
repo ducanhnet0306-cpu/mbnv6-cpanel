@@ -326,7 +326,7 @@ const BankDeposit = () => {
                   <TextField
                     {...field}
                     sx={defaultSx}
-                    label="Mã giao dịch"
+                    label="Mã ngân hàng"
                     size={defaultSize}
                     error={!!errors.bank_code}
                     helperText={errors.bank_code?.message}

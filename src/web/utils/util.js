@@ -116,3 +116,39 @@ export const parseHashLocation = (hash = '', ignoreParseNumberKeys = []) => {
 
   return parsedValue;
 };
+
+export const getSourceName = source_id => {
+  switch (source_id) {
+    case 0:
+      return 'Tất cả';
+    case 1:
+      return 'Khách hàng';
+    case 2:
+      return 'Nhân viên';
+    case 5:
+      return 'Nạp tiền mặt';
+    case 6:
+      return 'Ngân hàng';
+    case 7:
+      return 'Thẻ cào';
+    case 8:
+      return 'Ví điện tử';
+  }
+};
+
+export const getTranTypesName = tran_type_id => {
+  switch (tran_type_id) {
+    case 1:
+      return 'Nạp tiền';
+    case 3:
+      return 'Thanh toán';
+    case 4:
+      return 'Chuyển tiền';
+    case 51:
+      return 'Hủy nạp tiền';
+    case 53:
+      return 'Hủy thanh toán';
+    case 54:
+      return 'Hủy chuyển tiền';
+  }
+};
