@@ -1,4 +1,4 @@
-import { formatDateTime, formatNumber } from 'utils';
+import { DATE_RANGE_TYPES, formatDateTime, formatNumber } from 'utils';
 import { DateFilterForm } from 'components/common';
 import { useDispatch, useSelector } from 'react-redux';
 import router, { useRouter } from 'next/router';
@@ -25,7 +25,6 @@ import * as yup from 'yup';
 import { DataTable, Title } from 'components/common';
 import { toast } from 'react-toastify';
 import ComboBox from 'components/common/combobox';
-import { MainContent } from 'components/layout/common';
 import Head from 'next/head';
 
 const defaultSize = 'small';
@@ -130,7 +129,11 @@ const columns = paygates => [
     accessor: 'code',
     width: 70
   },
-  ,
+  {
+    Header: 'Mã tin',
+    accessor: 'classified_id',
+    width: 70
+  },
   {
     Header: 'Số tiền',
     accessor: 'amount',
@@ -181,7 +184,7 @@ const columns = paygates => [
 
 const defaultRangeDate = {
   error: false,
-  keyDate: 1,
+  keyDate: DATE_RANGE_TYPES.TEN_DAYS,
   beginDate: new Date(),
   endDate: new Date()
 };
@@ -192,6 +195,8 @@ const Invoices = () => {
   const dispatch = useDispatch();
   const [rangeDate, setRangeDate] = useState(undefined);
   const [searchOnlyKeyword, setSearchOnlyKeyword] = useState(false);
+  const [keywordTypeIsPhone, setKeywordTypeIsPhone] = useState(false);
+
   const {
     control,
     reset,
@@ -268,6 +273,14 @@ const Invoices = () => {
     }
   }, [watch('keyword')]);
 
+  useEffect(() => {
+    if (getValues('keyword_type') !== 'phone') {
+      setKeywordTypeIsPhone(false);
+    } else {
+      setKeywordTypeIsPhone(true);
+    }
+  }, [watch('keyword_type')]);
+
   const fetchInvoices = (params, offset, limit) => {
     params.offset = offset;
     params.limit = limit;
@@ -304,210 +317,204 @@ const Invoices = () => {
       <Head>
         <title>Danh sách hóa đơn</title>
       </Head>
-      <MainContent>
-        <Box m={4}>
-          <Title name="Danh sách hóa đơn" />
-          <br />
-          <Backdrop
-            open={loading}
-            sx={{ zIndex: theme => theme.zIndex.drawer + 1 }}
-          >
-            <CircularProgress />
-          </Backdrop>
+      <Box m={4}>
+        <Title name="Danh sách hóa đơn" />
+        <br />
+        <Backdrop
+          open={loading}
+          sx={{ zIndex: theme => theme.zIndex.drawer + 1 }}
+        >
+          <CircularProgress />
+        </Backdrop>
 
-          <Paper sx={{ padding: 2 }}>
-            <form onSubmit={onSubmit}>
-              <Stack direction="row" spacing={1}>
-                <Stack>
-                  <Stack
-                    direction="row"
-                    spacing={2}
-                    style={{ paddingTop: '10px' }}
-                  >
-                    <FormControl style={defaultWidth}>
-                      <InputLabel id="keyword_type_label">
-                        Loại từ khóa
-                      </InputLabel>
-                      <Controller
-                        name="keyword_type"
-                        control={control}
-                        render={({ field }) => (
-                          <Select
-                            {...field}
-                            label="Loại từ khóa"
-                            variant="outlined"
-                            size={defaultSize}
-                          >
-                            {keywordTypes.map(option => (
-                              <MenuItem key={option.value} value={option.value}>
-                                {option.label}
-                              </MenuItem>
-                            ))}
-                          </Select>
-                        )}
-                      />
-                    </FormControl>
+        <Paper sx={{ padding: 2 }}>
+          <form onSubmit={onSubmit}>
+            <Stack direction="row" spacing={1}>
+              <Stack>
+                <Stack
+                  direction="row"
+                  spacing={2}
+                  style={{ paddingTop: '10px' }}
+                >
+                  <FormControl style={defaultWidth}>
+                    <InputLabel id="keyword_type_label">
+                      Loại từ khóa
+                    </InputLabel>
                     <Controller
-                      name="keyword"
+                      name="keyword_type"
                       control={control}
                       render={({ field }) => (
-                        <TextField
+                        <Select
                           {...field}
-                          style={{ width: 530 }}
-                          id="keyword"
-                          label="Từ khóa"
+                          label="Loại từ khóa"
+                          variant="outlined"
                           size={defaultSize}
-                        />
-                      )}
-                    />
-                    <FormControl style={defaultWidth}>
-                      <InputLabel id="status_label">
-                        Trạng thái thanh toán
-                      </InputLabel>
-                      <Controller
-                        name="status"
-                        control={control}
-                        render={({ field }) => (
-                          <Select
-                            {...field}
-                            labelId="Trạng thái thanh toán"
-                            label="Trạng thái thanh toán"
-                            variant="outlined"
-                            disabled={searchOnlyKeyword}
-                            size={defaultSize}
-                          >
-                            {paymentStatus.map(option => (
-                              <MenuItem key={option.value} value={option.value}>
-                                {option.label}
-                              </MenuItem>
-                            ))}
-                          </Select>
-                        )}
-                      />
-                    </FormControl>
-                  </Stack>
-                  <Stack
-                    direction="row"
-                    spacing={2}
-                    style={{ paddingTop: '10px' }}
-                  >
-                    <FormControl style={defaultWidth}>
-                      <InputLabel id="date_type_label">
-                        Loại thời gian
-                      </InputLabel>
-                      <Controller
-                        name="date_type"
-                        control={control}
-                        render={({ field }) => (
-                          <Select
-                            {...field}
-                            labelId="date_type_label"
-                            label="Loại thời gian"
-                            variant="outlined"
-                            size={defaultSize}
-                            disabled={searchOnlyKeyword}
-                          >
-                            {dateTypes.map(option => (
-                              <MenuItem key={option.value} value={option.value}>
-                                {option.label}
-                              </MenuItem>
-                            ))}
-                          </Select>
-                        )}
-                      />
-                    </FormControl>
-                    {rangeDate !== undefined && (
-                      <DateFilterForm
-                        width={150}
-                        spacing={2}
-                        direction="row"
-                        size={defaultSize}
-                        value={rangeDate}
-                        onChange={setRangeDate}
-                        disabled={searchOnlyKeyword}
-                      />
-                    )}
-                    <FormControl style={defaultWidth}>
-                      <InputLabel id="paygate_id_label">
-                        Cổng thanh toán
-                      </InputLabel>
-                      <Controller
-                        name="paygate_id"
-                        control={control}
-                        render={({ field }) => (
-                          <Select
-                            {...field}
-                            labelId="paygate_id_label"
-                            label="Cổng thanh toán"
-                            variant="outlined"
-                            size={defaultSize}
-                            disabled={searchOnlyKeyword}
-                          >
-                            <MenuItem key={0} value={0}>
-                              Tất cả
+                        >
+                          {keywordTypes.map(option => (
+                            <MenuItem key={option.value} value={option.value}>
+                              {option.label}
                             </MenuItem>
-                            {paygates.map(paygate => (
-                              <MenuItem key={paygate.id} value={paygate.id}>
-                                {paygate.name}
-                              </MenuItem>
-                            ))}
-                          </Select>
-                        )}
-                      />
-                    </FormControl>
-                  </Stack>
-                </Stack>
-                <Stack style={{ paddingTop: '10px' }} spacing={1}>
-                  <FormControl style={defaultWidth}>
-                    <Controller
-                      name="manage_by"
-                      control={control}
-                      render={({
-                        field: { onChange, value, name, onBlur }
-                      }) => (
-                        <ComboBox
-                          labelAttribute="user_name"
-                          valueAttribute="id"
-                          id={name}
-                          value={parseInt(value)}
-                          onChange={onChange}
-                          options={compactCpanels}
-                          label="Nhân viên chăm sóc"
-                          size={defaultSize}
-                          onBlur={onBlur}
-                          disabled={searchOnlyKeyword}
-                        />
+                          ))}
+                        </Select>
                       )}
                     />
                   </FormControl>
-                  <Button
-                    style={{ width: 200, marginTop: '10px' }}
-                    variant="contained"
-                    type="Submit"
-                    disabled={
-                      loading ||
-                      (rangeDate !== undefined ? rangeDate.error : false)
-                    }
-                  >
-                    Tìm kiếm
-                  </Button>
+                  <Controller
+                    name="keyword"
+                    control={control}
+                    render={({ field }) => (
+                      <TextField
+                        {...field}
+                        style={{ width: 530 }}
+                        id="keyword"
+                        label="Từ khóa"
+                        size={defaultSize}
+                      />
+                    )}
+                  />
+                  <FormControl style={defaultWidth}>
+                    <InputLabel id="status_label">
+                      Trạng thái thanh toán
+                    </InputLabel>
+                    <Controller
+                      name="status"
+                      control={control}
+                      render={({ field }) => (
+                        <Select
+                          {...field}
+                          labelId="Trạng thái thanh toán"
+                          label="Trạng thái thanh toán"
+                          variant="outlined"
+                          disabled={searchOnlyKeyword}
+                          size={defaultSize}
+                        >
+                          {paymentStatus.map(option => (
+                            <MenuItem key={option.value} value={option.value}>
+                              {option.label}
+                            </MenuItem>
+                          ))}
+                        </Select>
+                      )}
+                    />
+                  </FormControl>
+                </Stack>
+                <Stack
+                  direction="row"
+                  spacing={2}
+                  style={{ paddingTop: '10px' }}
+                >
+                  <FormControl style={defaultWidth}>
+                    <InputLabel id="date_type_label">Loại thời gian</InputLabel>
+                    <Controller
+                      name="date_type"
+                      control={control}
+                      render={({ field }) => (
+                        <Select
+                          {...field}
+                          labelId="date_type_label"
+                          label="Loại thời gian"
+                          variant="outlined"
+                          size={defaultSize}
+                          disabled={searchOnlyKeyword}
+                        >
+                          {dateTypes.map(option => (
+                            <MenuItem key={option.value} value={option.value}>
+                              {option.label}
+                            </MenuItem>
+                          ))}
+                        </Select>
+                      )}
+                    />
+                  </FormControl>
+                  {rangeDate !== undefined && (
+                    <DateFilterForm
+                      width={150}
+                      spacing={2}
+                      direction="row"
+                      size={defaultSize}
+                      value={rangeDate}
+                      onChange={setRangeDate}
+                      disabled={searchOnlyKeyword && !keywordTypeIsPhone}
+                    />
+                  )}
+                  <FormControl style={defaultWidth}>
+                    <InputLabel id="paygate_id_label">
+                      Cổng thanh toán
+                    </InputLabel>
+                    <Controller
+                      name="paygate_id"
+                      control={control}
+                      render={({ field }) => (
+                        <Select
+                          {...field}
+                          labelId="paygate_id_label"
+                          label="Cổng thanh toán"
+                          variant="outlined"
+                          size={defaultSize}
+                          disabled={searchOnlyKeyword}
+                        >
+                          <MenuItem key={0} value={0}>
+                            Tất cả
+                          </MenuItem>
+                          {paygates.map(paygate => (
+                            <MenuItem key={paygate.id} value={paygate.id}>
+                              {paygate.name}
+                            </MenuItem>
+                          ))}
+                        </Select>
+                      )}
+                    />
+                  </FormControl>
                 </Stack>
               </Stack>
-            </form>
-          </Paper>
+              <Stack style={{ paddingTop: '10px' }} spacing={1}>
+                <FormControl style={{ with: 190 }}>
+                  <Controller
+                    name="manage_by"
+                    control={control}
+                    render={({ field: { onChange, value, name, onBlur } }) => (
+                      <ComboBox
+                        labelAttribute="user_name"
+                        valueAttribute="id"
+                        id={name}
+                        value={parseInt(value)}
+                        onChange={onChange}
+                        options={compactCpanels}
+                        label="Nhân viên chăm sóc"
+                        size={defaultSize}
+                        onBlur={onBlur}
+                        disabled={searchOnlyKeyword}
+                      />
+                    )}
+                  />
+                </FormControl>
+                <Button
+                  style={{ width: 190, marginTop: '10px' }}
+                  variant="contained"
+                  type="Submit"
+                  disabled={
+                    loading ||
+                    (rangeDate !== undefined ? rangeDate.error : false)
+                  }
+                >
+                  Tìm kiếm
+                </Button>
+              </Stack>
+            </Stack>
+          </form>
+        </Paper>
 
-          <DataTable
-            columns={columns(paygates)}
-            items={items !== undefined && items.length > 0 ? items : []}
-            limit={defaultLimit}
-            stickyHeader
-            mode="normal"
-            page={page}
-            pageCount={pageCount}
-            onChange={onPageChange}
-          />
-        </Box>
-      </MainContent>
+        <DataTable
+          columns={columns(paygates)}
+          items={items !== undefined && items.length > 0 ? items : []}
+          limit={defaultLimit}
+          stickyHeader
+          mode="normal"
+          page={page}
+          pageCount={pageCount}
+          onChange={onPageChange}
+        />
+      </Box>
     </>
   );
 };
