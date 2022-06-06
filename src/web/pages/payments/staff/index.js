@@ -15,6 +15,7 @@ import { toast } from 'react-toastify';
 import { paymentsStaffAction } from 'redux/actions';
 import { paymentsStaffServices } from 'services';
 import { v4 } from 'uuid';
+import { formatNumber } from 'utils';
 
 // Main
 export default function PaymentsStaff() {
@@ -159,7 +160,12 @@ const columns = [
     filterable: false
   },
   { field: 'code', headerName: 'Mã hóa đơn', width: 130 },
-  { field: 'amount', headerName: 'Số tiền', width: 150 },
+  {
+    field: 'amount',
+    headerName: 'Số tiền',
+    width: 150,
+    valueFormatter: p => formatNumber(p.value, 0, true)
+  },
   {
     field: 'service',
     headerName: 'Dịch vụ',
