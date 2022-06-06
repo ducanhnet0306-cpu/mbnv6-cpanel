@@ -37,11 +37,11 @@ const Main = styled.div`
 const MainContent = styled.div`
   display: flex;
   flex-direction: column;
-  /* flex-grow: 1; */
   width: 100%;
   max-height: 100%;
-  overflow: scroll;
-  padding: 5px 10px;
+  overflow: auto;
+  padding: 24px 32px;
+  background-color: #F9F9F9;
 `;
 
 const Text = styled.div`
