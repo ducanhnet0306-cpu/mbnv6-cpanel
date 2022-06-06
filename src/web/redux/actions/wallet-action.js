@@ -4,6 +4,10 @@ import { takeEvery } from 'redux-saga/effects';
 
 export const walletAction = {
   resetState: { type: 'WALLET_INIT' },
+  setStep: {
+    type: 'WALLET_TRANS_REFUND_SET_STEP',
+    run: p => ({ p, type: walletAction.setStep.type })
+  },
   refund: { ...createRequestTypes('TRANS_REFUND') },
   getTrantypesValid: { ...createRequestTypes('TRANS_GET_TRAN_TYPES_VALID') },
   CLEAR_REQUEST_TRAN_TYPE_VALID_MESSAGE:
