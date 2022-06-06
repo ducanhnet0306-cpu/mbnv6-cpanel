@@ -15,7 +15,7 @@ const initialState = {
 
   getWalletPaygate: {
     ...apiState,
-    result: null
+    result: {}
   },
 
   getWalletPaygates: {
