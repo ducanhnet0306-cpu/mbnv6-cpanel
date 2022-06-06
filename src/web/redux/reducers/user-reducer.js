@@ -187,7 +187,8 @@ function userReducer(state = initialState, action) {
     case user.getById.REQUEST:
       return {
         ...state,
-        getById: { ...state.getById, loading: true, user: undefined }
+        getById: { ...state.getById, loading: true, user: undefined },
+        refesh: false
       };
     case user.getById.SUCCESS: {
       return {
@@ -825,7 +826,8 @@ function userReducer(state = initialState, action) {
             type: 'success',
             content: resp.message
           }
-        }
+        },
+        refesh: true
       };
 
     case user.changeManage.FAILURE:
@@ -913,6 +915,14 @@ function userReducer(state = initialState, action) {
         changeUserName: { ...apiState }
       };
 
+    case userAction.CLEAN_CHANGE_MANAGE_MESSAGE:
+      return {
+        ...state,
+        changeManage: {
+          ...state.changeManage,
+          message: { type: null, content: null }
+        }
+      };
     default:
       return state;
   }
