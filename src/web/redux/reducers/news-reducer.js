@@ -12,7 +12,8 @@ export const initialState = {
   updateNews: { ...apiState },
   addNews: { ...apiState },
   filterNewsFocuses: { ...apiState },
-  deleteNewsFocuses: { ...apiState }
+  deleteNewsFocuses: { ...apiState },
+  loadNews: { ...apiState }
 };
 
 function newsReducer(state = initialState, action) {
@@ -247,6 +248,26 @@ function newsReducer(state = initialState, action) {
         }
       };
     }
+
+    case newsAction.loadNews.REQUEST:
+      return { ...state, loadNews: { ...DEFAULT_MSG } };
+
+    case newsAction.loadNews.SUCCESS:
+      return {
+        ...state,
+        loadNews: {
+          type: MSG_TYPES.SUCCESS,
+          content: 'Áp dụng thành công'
+        }
+      };
+    case newsAction.loadNews.FAILURE:
+      return {
+        ...state,
+        loadNews: {
+          type: MSG_TYPES.ERROR,
+          content: action.error?.message
+        }
+      };
 
     default:
       return state;

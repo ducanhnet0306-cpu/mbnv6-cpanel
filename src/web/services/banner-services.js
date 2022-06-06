@@ -11,5 +11,6 @@ export const bannerServices = {
   addBanner: p => usePrivateApi().post('banners', p),
   getBanner: p => usePrivateApi().get(`banners/${p.id}`),
   updateBanner: p => usePrivateApi().put(`banners`, p),
-  deleteBanner: p => usePrivateApi().delete(`banners/${p.id}`)
+  deleteBanner: p => usePrivateApi().delete(`banners/${p.id}`),
+  loadSysCodes: p => usePrivateApi().post(`cache/banners?${stringify(p)}`)
 };

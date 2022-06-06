@@ -15,5 +15,6 @@ export const newsServices = {
 
   filterNewsFocuses: p =>
     usePrivateApi().get(`news-focuses?${stringify(p)}`, p),
-  deleteNewsFocuses: p => usePrivateApi().delete(`news-focuses/${p.id}`)
+  deleteNewsFocuses: p => usePrivateApi().delete(`news-focuses/${p.id}`),
+  loadNews: p => usePrivateApi().post(`cache/news?${stringify(p)}`)
 };

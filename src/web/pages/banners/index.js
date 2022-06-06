@@ -88,7 +88,8 @@ const Banners = () => {
   const {
     getBanners: { pageCount, banners, loading, message: getBannersMessage },
     deleteBanner: deleteBannerMessage,
-    publishBanner: publishBannerMessage
+    publishBanner: publishBannerMessage,
+    loadSysCodes: loadSysCodesMessage
   } = useSelector(state => state.banner);
 
   const [curPage, setCurPage] = useState(defaultPage);
@@ -125,6 +126,13 @@ const Banners = () => {
       filterBanners(data);
     }
   }, []);
+
+  useEffect(() => {
+    if (loadSysCodesMessage.content) {
+      const { type, content } = loadSysCodesMessage;
+      toast(content, { type });
+    }
+  }, [loadSysCodesMessage]);
 
   // Clean reducer when unmount.
   useEffect(() => {
@@ -229,6 +237,10 @@ const Banners = () => {
     const data = getValues();
     pushRouteAndGetBanners(data, page);
   };
+
+  const onLoadBanners = useCallback(() => {
+    dispatch(bannerAction.loadSysCodes.request({ site_id: 0, page: '' }));
+  });
 
   const columns = useMemo(
     () => [
@@ -450,6 +462,9 @@ const Banners = () => {
             </LoadingButton>
             <Button variant="outlined" onClick={onAdd}>
               Thêm mới
+            </Button>
+            <Button variant="outlined" onClick={() => onLoadBanners()}>
+              Áp dụng
             </Button>
           </Stack>
         </form>
