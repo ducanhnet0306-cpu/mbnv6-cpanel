@@ -9,7 +9,7 @@ import SimpleTable from 'components/common/simpletable';
 import useDialog from 'hooks/useDialog';
 import { useRouter } from 'next/router';
 import { parse, stringify } from 'query-string';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { newsAction } from 'redux/actions';
@@ -57,7 +57,8 @@ export function NewsListing({ mode }) {
     deleteNews,
     focusesNews,
     filterNewsFocuses,
-    deleteNewsFocuses
+    deleteNewsFocuses,
+    loadNews: loadNewsMessage
   } = useSelector(x => x.news);
 
   let newsList;
@@ -104,6 +105,13 @@ export function NewsListing({ mode }) {
 
     return () => dispatch(newsAction.resetState);
   }, []);
+
+  useEffect(() => {
+    if (loadNewsMessage.content) {
+      const { type, content } = loadNewsMessage;
+      toast(content, { type });
+    }
+  }, [loadNewsMessage]);
 
   // Handle error of filterNews action
   useEffect(() => {
@@ -251,6 +259,10 @@ export function NewsListing({ mode }) {
     dispatch(newsAction.focusesNews.request(buildParams));
   }
 
+  const onLoadNews = useCallback(() => {
+    dispatch(newsAction.loadNews.request({ site_id: 0, code: '' }));
+  });
+
   // define column of table
   const columns = useMemo(() => {
     function handleDelete(id) {
@@ -358,6 +370,10 @@ export function NewsListing({ mode }) {
               onClick={() => router.push(router.pathname + '/add')}
             >
               Thêm mới
+            </Button>
+
+            <Button variant="outlined" onClick={() => onLoadNews()}>
+              Áp dụng
             </Button>
           </>
         )}

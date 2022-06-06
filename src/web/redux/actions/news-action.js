@@ -15,6 +15,8 @@ export const newsAction = {
   filterNewsFocuses: { ...createRequestTypes('NEWS_FILTER_NEWS_FOCUSES') },
   deleteNewsFocuses: { ...createRequestTypes('NEWS_DELETE_NEWS_FOCUSES') },
 
+  loadNews: { ...createRequestTypes('NEWS_LOAD_NEWS') },
+
   resetState: { type: 'NEWS_INIT' },
 
   saga: {
@@ -29,7 +31,8 @@ export const newsAction = {
         saga.watchUpdateNews,
         saga.watchAddNews,
         saga.watchFilterNewsFocuses,
-        saga.watchDeleteNewsFocuses
+        saga.watchDeleteNewsFocuses,
+        saga.watchLoadNews
       ];
 
       yield utilAction.watchAll(items);
@@ -72,6 +75,10 @@ export const newsAction = {
 
     *watchDeleteNewsFocuses() {
       yield takeEvery(newsAction.deleteNewsFocuses.REQUEST, deleteNewsFocuses);
+    },
+
+    *watchLoadNews() {
+      yield takeEvery(newsAction.loadNews.REQUEST, loadNews);
     }
   }
 };
@@ -108,3 +115,5 @@ const deleteNewsFocuses = utilAction.bind(
   newsAction.deleteNewsFocuses,
   newsServices.deleteNewsFocuses
 );
+
+const loadNews = utilAction.bind(newsAction.loadNews, newsServices.loadNews);

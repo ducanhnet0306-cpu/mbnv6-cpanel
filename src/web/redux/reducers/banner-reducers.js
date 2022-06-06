@@ -12,7 +12,9 @@ const initialState = {
   publishBanner: { ...DEFAULT_MSG },
   getBanner: { banner: undefined, message: { ...DEFAULT_MSG } },
   /** Item chung cho Add/Modify. */
-  modifyBanner: { id: undefined, loading: false, message: { ...DEFAULT_MSG } }
+  modifyBanner: { id: undefined, loading: false, message: { ...DEFAULT_MSG } },
+
+  loadSysCodes: { ...DEFAULT_MSG }
 };
 
 export default function bannerReducer(state = initialState, action) {
@@ -167,6 +169,26 @@ export default function bannerReducer(state = initialState, action) {
           ...state.modifyBanner,
           loading: false,
           message: { type: MSG_TYPES.ERROR, content: action.error?.message }
+        }
+      };
+
+    case bannerAction.loadSysCodes.REQUEST:
+      return { ...state, loadSysCodes: { ...DEFAULT_MSG } };
+
+    case bannerAction.loadSysCodes.SUCCESS:
+      return {
+        ...state,
+        loadSysCodes: {
+          type: MSG_TYPES.SUCCESS,
+          content: 'Áp dụng thành công'
+        }
+      };
+    case bannerAction.loadSysCodes.FAILURE:
+      return {
+        ...state,
+        loadSysCodes: {
+          type: MSG_TYPES.ERROR,
+          content: action.error?.message
         }
       };
 

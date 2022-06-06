@@ -13,6 +13,7 @@ export const bannerAction = {
   deleteBanner: { ...createRequestTypes('BANNER_DELETE_BANNER') },
   CLEAR_ALL_MODIFY_BANNER: 'BANNER_CLEAR_ALL_MODIFY_BANNER',
   clearAllModifyBanner: () => action(bannerAction.CLEAR_ALL_MODIFY_BANNER),
+  loadSysCodes: { ...createRequestTypes('BANNER_LOAD_BANNER') },
 
   saga: {
     *watchAll() {
@@ -23,7 +24,8 @@ export const bannerAction = {
         saga.watchGetBanner,
         saga.watchAddBanner,
         saga.watchUpdateBanner,
-        saga.watchDeleteBanner
+        saga.watchDeleteBanner,
+        saga.watchLoadSysCodes
       ];
 
       yield utilAction.watchAll(items);
@@ -51,6 +53,10 @@ export const bannerAction = {
 
     *watchDeleteBanner() {
       yield takeEvery(bannerAction.deleteBanner.REQUEST, deleteBanner);
+    },
+
+    *watchLoadSysCodes() {
+      yield takeEvery(bannerAction.loadSysCodes.REQUEST, loadSysCodes);
     }
   }
 };
@@ -83,4 +89,9 @@ const deleteBanner = utilAction.bind(
 const getBanner = utilAction.bind(
   bannerAction.getBanner,
   bannerServices.getBanner
+);
+
+const loadSysCodes = utilAction.bind(
+  bannerAction.loadSysCodes,
+  bannerServices.loadSysCodes
 );
