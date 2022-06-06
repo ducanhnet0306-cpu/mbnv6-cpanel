@@ -176,7 +176,7 @@ function TableBox() {
     user_id: '',
     agent_address: '',
     agent_name: '',
-    agent_type_id: agent_types[2].id,
+    agent_type_id: 20,
     contract_no: '',
     bank_account_name: '',
     bank_account_no: '',
