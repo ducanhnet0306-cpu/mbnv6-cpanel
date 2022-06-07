@@ -1,199 +1,143 @@
-import * as yup from 'yup';
+import { yupResolver } from '@hookform/resolvers/yup';
 import {
   Button,
   Container,
-  Stack,
-  TextField,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
   FormControl,
+  FormHelperText,
   InputLabel,
+  MenuItem,
   Select,
-  MenuItem
+  Stack,
+  Step,
+  StepContent,
+  StepLabel,
+  Stepper,
+  TextField
 } from '@mui/material';
-import { useEffect, useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
-import { walletAction } from 'redux/actions';
-import { MainContent } from 'components/layout/common';
-import { useRouter } from 'next/router';
-import { resources } from 'resources';
-import { Controller, useForm } from 'react-hook-form';
-import { yupResolver } from '@hookform/resolvers/yup';
-import {
-  onlyNumeric,
-  normalWithSpaceAndDot,
-  TRAN_TYPES,
-  formatCurrency
-} from 'utils';
-import { toast } from 'react-toastify';
-import { FormHelperText } from '@mui/material';
-import { Dialog } from '@mui/material';
-import { DialogTitle } from '@mui/material';
-import { DialogContent } from '@mui/material';
-import { DialogActions } from '@mui/material';
 import useDialog from 'hooks/useDialog';
+import { useEffect, useState } from 'react';
+import { Controller, useForm } from 'react-hook-form';
+import { useDispatch, useSelector } from 'react-redux';
+import { toast } from 'react-toastify';
+import { walletAction } from 'redux/actions';
+import { resources } from 'resources';
+import { formatCurrency, normalWithSpaceAndDot, TRAN_TYPES } from 'utils';
+import * as yup from 'yup';
 
-const refundTransactionSchema = yup
+const RefundTransaction = () => {
+  const dispatch = useDispatch();
+  const { step } = useSelector(state => state.wallet);
+
+  useEffect(() => () => dispatch(walletAction.resetState), []);
+
+  return (
+    <>
+      <h1>Hủy bỏ giao dịch</h1> <br />
+      <Stepper activeStep={step} orientation="vertical" sx={{ mb: 2 }}>
+        <Step>
+          <StepLabel>Tìm giao dịch</StepLabel>
+          <StepContent>
+            <TransactionBox />
+          </StepContent>
+        </Step>
+        <Step>
+          <StepLabel>Hủy giao dịch</StepLabel>
+          <StepContent>
+            <RefundBox />
+          </StepContent>
+        </Step>
+      </Stepper>
+    </>
+  );
+};
+
+export default RefundTransaction;
+
+const tranTypes = [
+  { label: 'Nạp tiền', value: TRAN_TYPES.DEPOSIT },
+  { label: 'Thanh toán', value: TRAN_TYPES.PAYMENT },
+  { label: 'Chuyển tiền', value: TRAN_TYPES.TRANSFER }
+];
+
+const getTransactionSchema = yup
   .object()
   .shape({
-    description: yup.string().required(resources.wallet.descriptionIsRequried)
+    tran_code: yup
+      .string()
+      .required(resources.wallet.tranIdIsRequired),
+    tran_type_id: yup.string().required(resources.wallet.requestIdIsRequired)
   })
   .required();
 
-const PaygateId_HardCode = {
-  1: 'Nạp tiền',
-  3: 'Thanh toán',
-  4: 'Chuyển tiền'
-};
-
-const account_is_warning = 'account_is_warning';
-
-const RefundTransaction = () => {
-  // Init.
-  const router = useRouter();
-
+function TransactionBox() {
   const dispatch = useDispatch();
-
-  const [tranCode, setTranCode] = useState('');
-  const [tranCodeError, setTranCodeError] = useState('');
-  const [tranTypeId, setTranTypeId] = useState('');
-
-  const { refund, getTrantypesValid } = useSelector(state => state.wallet);
-
-  const tranTypes = [
-    { label: 'Nạp tiền', value: TRAN_TYPES.DEPOSIT },
-    { label: 'Thanh toán', value: TRAN_TYPES.PAYMENT },
-    { label: 'Chuyển tiền', value: TRAN_TYPES.TRANSFER }
-  ];
+  const { getTrantypesValid } = useSelector(state => state.wallet);
 
   const {
     control,
     handleSubmit,
-    reset,
-    getValues,
-    formState: { errors, isSubmitting, isDirty }
+    formState: { isSubmitting, isDirty, errors }
   } = useForm({
-    resolver: yupResolver(refundTransactionSchema),
+    resolver: yupResolver(getTransactionSchema),
     mode: 'onBlur',
     defaultValues: {
-      trans_id: '',
-      description: '',
-      code: '',
-      paygate_id: 0,
-      from_account_no: '',
-      to_account_no: '',
-      amount: 0,
-      bonus: 0
+      tran_code: '',
+      tran_type_id: ''
     }
   });
-
-  const warningDialog = useDialog();
-
-  const clickCheckHandler = () => {
-    if (!tranCode) {
-      setTranCodeError(resources.wallet.tranCodeIsRequired);
-    } else {
-      setTranCodeError('');
-    }
-
-    if (normalWithSpaceAndDot.test(tranCode) && tranTypeId) {
-      dispatch(
-        walletAction.getTrantypesValid.request({
-          tran_code: tranCode,
-          tran_type_id: tranTypeId
-        })
-      );
-    }
-  };
 
   useEffect(() => {
     if (getTrantypesValid.message) {
       toast(getTrantypesValid.message.content, {
-        type: getTrantypesValid.message.type,
-        onClose: () =>
-          dispatch(walletAction.clearRequestTrantypesValidMessage())
+        type: getTrantypesValid.message.type
       });
 
       if (getTrantypesValid.message.type == 'success') {
-        const {
-          response: { tran: currentTran }
-        } = getTrantypesValid;
-
-        reset({
-          ...currentTran,
-          trans_id: currentTran.id,
-          description: ''
-        });
+        dispatch(walletAction.setStep.run(1));
       }
     }
   }, [getTrantypesValid.message]);
 
-  const onSubmit = (data, e) => {
-    e.preventDefault();
-
-    onRefundOk();
-  };
-
-  function onRefundOk(e, is_confirm = false) {
-    const data = getValues();
+  const onSubmit = data => {
     dispatch(
-      walletAction.refund.request({
-        trans_id: data.trans_id,
-        description: data.description,
-        is_confirm
+      walletAction.getTrantypesValid.request({
+        ...data,
+        tran_type_id: +data.tran_type_id
       })
     );
-  }
-  function onWarningOk() {
-    onRefundOk(null, true);
-    warningDialog.hide();
-  }
-
-  useEffect(() => {
-    if (refund.message?.type) {
-      if (refund.response.code === account_is_warning) {
-        warningDialog.setData(refund.response);
-        warningDialog.show();
-        return;
-      } else if (refund.message.type === 'success') {
-        dispatch(walletAction.resetState);
-      }
-      toast(refund.message.content, {
-        type: refund.message.type,
-        onClose: () => dispatch(walletAction.clearRequestRefundMessage())
-      });
-    }
-  }, [refund.message]);
-
-  let currentTran = null;
-  if (getTrantypesValid.response && getTrantypesValid.response.tran) {
-    currentTran = getTrantypesValid.response.tran;
-  }
+  };
 
   return (
-    <MainContent>
-      <h1>Hủy bỏ giao dịch</h1>
-      <Container maxWidth="xs">
-        {!currentTran && (
-          <>
-            <Stack spacing={2}>
-              <br />
+    <Container maxWidth="xs" sx={{ mt: 1 }}>
+      <form onSubmit={handleSubmit(onSubmit)}>
+        <Stack spacing={2}>
+          <Controller
+            name="tran_code"
+            control={control}
+            render={({ field }) => (
               <TextField
+                sx={{ minWidth: 300 }}
+                {...field}
+                type="text"
                 label="Mã giao dịch"
-                variant="outlined"
-                value={tranCode}
-                onChange={e => setTranCode(e.target.value)}
-                error={tranCodeError.length > 0}
-                helperText={tranCodeError}
                 inputProps={{ maxLength: 36 }}
+                error={!!errors.tran_code}
+                helperText={errors.tran_code?.message}
               />
+            )}
+          />
 
-              <FormControl error={tranTypeId === ''}>
-                <InputLabel variant="outlined">Loại giao dịch</InputLabel>
-                <Select
-                  label="Loại giao dịch"
-                  variant="outlined"
-                  value={tranTypeId}
-                  onChange={e => setTranTypeId(e.target.value)}
-                >
+          <FormControl sx={{ minWidth: 300 }} error={!!errors.tran_type_id}>
+            <InputLabel variant="outlined">Loại giao dịch</InputLabel>
+            <Controller
+              name="tran_type_id"
+              control={control}
+              render={({ field }) => (
+                <Select label="Loại giao dịch" {...field}>
                   <MenuItem value=""></MenuItem>
                   {tranTypes.map(item => (
                     <MenuItem key={item.value} value={item.value}>
@@ -201,155 +145,25 @@ const RefundTransaction = () => {
                     </MenuItem>
                   ))}
                 </Select>
-                <FormHelperText>
-                  {tranTypeId === '' && 'Yêu cầu chọn loại giao dịch'}
-                </FormHelperText>
-              </FormControl>
+              )}
+            />
+            <FormHelperText>{errors.tran_type_id?.message}</FormHelperText>
+          </FormControl>
 
-              <Button
-                variant="contained"
-                onClick={clickCheckHandler}
-                color="primary"
-                style={{ height: '55px' }}
-                disabled={getTrantypesValid.loading}
-              >
-                Kiểm tra
-              </Button>
-            </Stack>
-            <br />
-          </>
-        )}
-
-        {currentTran && (
-          <form onSubmit={handleSubmit(onSubmit)}>
-            <Stack spacing={2}>
-              <Controller
-                name="code"
-                control={control}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    type="text"
-                    label="Mã giao dịch"
-                    inputProps={{ maxLength: 5 }}
-                    disabled
-                  />
-                )}
-              />
-              <Controller
-                name="paygate_id"
-                control={control}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    type="text"
-                    label="Hình thức giao dịch"
-                    inputProps={{ maxLength: 5 }}
-                    value={PaygateId_HardCode[field.value] || ''}
-                    disabled
-                  />
-                )}
-              />
-              <Controller
-                name="from_account_no"
-                control={control}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    type="text"
-                    label="Từ tài khoản"
-                    inputProps={{ maxLength: 5 }}
-                    disabled
-                  />
-                )}
-              />
-              <Controller
-                name="to_account_no"
-                control={control}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    type="text"
-                    label="Đến tài khoản"
-                    inputProps={{ maxLength: 5 }}
-                    disabled
-                  />
-                )}
-              />
-              <Controller
-                name="amount"
-                control={control}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    type="text"
-                    label="Số tiền"
-                    inputProps={{ maxLength: 5 }}
-                    value={formatCurrency(field.value)}
-                    disabled
-                  />
-                )}
-              />
-              <Controller
-                name="bonus"
-                control={control}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    type="text"
-                    label="Khuyến mãi"
-                    inputProps={{ maxLength: 5 }}
-                    value={formatCurrency(field.value)}
-                    disabled
-                  />
-                )}
-              />
-              <Controller
-                name="description"
-                control={control}
-                render={({ field: { value, name, ref, onBlur, onChange } }) => (
-                  <TextField
-                    type="text"
-                    id={name}
-                    label="Diễn giải"
-                    value={value}
-                    onBlur={onBlur}
-                    onChange={onChange}
-                    error={!!errors.description}
-                    helperText={errors.description?.message}
-                    inputRef={ref}
-                  />
-                )}
-              />
-              <Button
-                style={{ height: '55px' }}
-                type="submit"
-                variant="contained"
-                color="primary"
-                disabled={!isDirty || isSubmitting}
-              >
-                Thực hiện
-              </Button>
-
-              <Button
-                style={{ height: '55px' }}
-                variant="contained"
-                onClick={() => dispatch(walletAction.resetState)}
-              >
-                Back
-              </Button>
-            </Stack>
-          </form>
-        )}
-        <br />
-      </Container>
-
-      <WarningConfirm dialog={warningDialog} onOk={onWarningOk} />
-    </MainContent>
+          <Button
+            variant="contained"
+            color="primary"
+            style={{ height: '55px' }}
+            type="submit"
+            disabled={!isDirty || isSubmitting || getTrantypesValid.loading}
+          >
+            Kiểm tra
+          </Button>
+        </Stack>
+      </form>
+    </Container>
   );
-};
-
-export default RefundTransaction;
+}
 
 function WarningConfirm(props) {
   const { dialog, onOk } = props;
@@ -376,5 +190,159 @@ function WarningConfirm(props) {
         </Stack>
       </DialogActions>
     </Dialog>
+  );
+}
+
+const refundTransactionSchema = yup
+  .object()
+  .shape({
+    description: yup.string().required(resources.wallet.descriptionIsRequried)
+  })
+  .required();
+
+const PaygateId_HardCode = {
+  1: 'Nạp tiền',
+  3: 'Thanh toán',
+  4: 'Chuyển tiền'
+};
+
+const account_is_warning = 'account_is_warning';
+
+function RefundBox() {
+  // Init.
+  const dispatch = useDispatch();
+  const { refund, getTrantypesValid } = useSelector(state => state.wallet);
+
+  const {
+    control,
+    handleSubmit,
+    reset,
+    getValues,
+    formState: { errors, isSubmitting, isDirty }
+  } = useForm({
+    resolver: yupResolver(refundTransactionSchema),
+    mode: 'onBlur',
+    defaultValues: {
+      description: ''
+    }
+  });
+
+  const warningDialog = useDialog();
+
+  const [currentTran, setCurrentTran] = useState({
+    trans_id: '',
+    code: '',
+    paygate_id: 0,
+    from_account_no: '',
+    to_account_no: '',
+    amount: 0,
+    bonus: 0
+  });
+
+  useEffect(() => {
+    if (getTrantypesValid.message) {
+      if (getTrantypesValid.message.type == 'success') {
+        const {
+          response: { tran: _currentTran }
+        } = getTrantypesValid;
+
+        setCurrentTran({
+          ...currentTran,
+          ..._currentTran,
+          trans_id: _currentTran.id
+        });
+      }
+    }
+  }, [getTrantypesValid.message]);
+
+  useEffect(() => {
+    if (refund.message?.type) {
+      if (refund.response.code === account_is_warning) {
+        warningDialog.setData(refund.response);
+        warningDialog.show();
+        return;
+      } else if (refund.message.type === 'success') {
+        dispatch(walletAction.resetState);
+      }
+      toast(refund.message.content, {
+        type: refund.message.type,
+        onClose: () => dispatch(walletAction.clearRequestRefundMessage())
+      });
+    }
+  }, [refund.message]);
+
+  const onSubmit = data => {
+    onRefundOk();
+  };
+
+  function onRefundOk(e, is_confirm = false) {
+    const data = getValues();
+    dispatch(
+      walletAction.refund.request({
+        ...currentTran,
+        description: data.description,
+        is_confirm
+      })
+    );
+  }
+  function onWarningOk() {
+    onRefundOk(null, true);
+    warningDialog.hide();
+  }
+
+  return (
+    <Container maxWidth="xs" sx={{ mt: 1 }}>
+      <WarningConfirm dialog={warningDialog} onOk={onWarningOk} />
+      <form onSubmit={handleSubmit(onSubmit)}>
+        <Stack spacing={2}>
+          <h3>Mã giao dịch: {currentTran.code}</h3>
+          <h3>
+            Hình thức giao dịch:{' '}
+            {PaygateId_HardCode[currentTran.paygate_id] || ''}
+          </h3>
+          <h3>Từ tài khoản: {currentTran.from_account_no}</h3>
+          <h3>Đến tài khoản: {currentTran.to_account_no}</h3>
+          <h3>Số tiền: {formatCurrency(currentTran.amount)}</h3>
+          <h3>Khuyến mãi: {formatCurrency(currentTran.bonus)}</h3>
+
+          <Controller
+            name="description"
+            control={control}
+            render={({ field: { value, name, ref, onBlur, onChange } }) => (
+              <TextField
+                type="text"
+                id={name}
+                label="Diễn giải"
+                value={value}
+                onBlur={onBlur}
+                onChange={onChange}
+                error={!!errors.description}
+                helperText={errors.description?.message}
+                inputRef={ref}
+                minRows={3}
+                multiline
+              />
+            )}
+          />
+          <Button
+            style={{ height: '55px' }}
+            type="submit"
+            variant="contained"
+            color="primary"
+            disabled={!isDirty || isSubmitting}
+          >
+            Thực hiện
+          </Button>
+
+          <Button
+            style={{ height: '55px' }}
+            variant="contained"
+            onClick={() => dispatch(walletAction.resetState)}
+          >
+            Back
+          </Button>
+        </Stack>
+      </form>
+    </Container>
   );
 }

@@ -1,6 +1,7 @@
 import { walletAction } from 'redux/actions';
 
 const initialState = {
+  step: 0,
   refund: {
     loading: false,
     response: undefined,
@@ -18,10 +19,14 @@ function walletReducer(state = initialState, action) {
   let p = action.p || {};
 
   switch (action.type) {
-    case walletAction.resetState.type:{
+    case walletAction.resetState.type: {
       return initialState;
     }
-    
+
+    case walletAction.setStep.type: {
+      return { ...state, step: p };
+    }
+
     case walletAction.refund.REQUEST:
       return {
         ...state,
