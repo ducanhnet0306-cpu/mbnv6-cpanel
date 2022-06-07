@@ -34,11 +34,31 @@ const renderFilter = (filter, code, name, value, disabled, onChange) => {
         onChange={onChange}
       >
         <MenuItem key={code} value={0}>
-          <br />
+          Tất cả
         </MenuItem>
-        {filter.length < 1 && (
-          <MenuItem key={0} value={0}>
-            <br />
+        {code == 'project' && (
+          <MenuItem key={-1} value={-1}>
+            Chỉ dự án
+          </MenuItem>
+        )}
+        {code == 'ward' && (
+          <MenuItem key={-1} value={-1}>
+            Chỉ phường
+          </MenuItem>
+        )}
+        {code == 'street' && (
+          <MenuItem key={-1} value={-1}>
+            Chỉ đường
+          </MenuItem>
+        )}
+        {code == 'brand' && (
+          <MenuItem key={-1} value={-1}>
+            Chỉ hãng xe
+          </MenuItem>
+        )}
+        {code == 'model' && (
+          <MenuItem key={-1} value={-1}>
+            Chỉ dòng xe
           </MenuItem>
         )}
         {filter.map(option => (
@@ -91,6 +111,7 @@ const ReferTypeFilter = props => {
 
   const handleBrandIdChange = event => {
     let brand_id = event.target.value;
+
     setParams({
       ...params,
       brand_id: event.target.value,
@@ -107,6 +128,9 @@ const ReferTypeFilter = props => {
     });
   };
 
+  useEffect(() => {
+    console.log(params);
+  }, [params]);
   return (
     <>
       {settingFilter.has_project &&
@@ -148,7 +172,7 @@ const ReferTypeFilter = props => {
             referTypeCode == 'brand' ? brands : [],
             referTypeCode,
             refer_types.find(r => r.code == 'brand')?.name,
-            referTypeCode === 'brand' && brands.length > 0 ? refer_id : '',
+            referTypeCode === 'brand' ? refer_id : 0,
             false,
             referTypeCode === 'brand' ? onChange : () => 0
           )
@@ -159,13 +183,9 @@ const ReferTypeFilter = props => {
         (referTypeCode === 'brand' || referTypeCode === 'model') &&
         renderFilter(
           brands,
-          referTypeCode,
+          'brand',
           refer_types.find(r => r.code == 'brand')?.name,
-          params?.brand_id !== undefined && brands.length > 0
-            ? params.brand_id !== 0
-              ? params.brand_id
-              : ''
-            : '',
+          params?.brand_id !== undefined ? params.brand_id : 0,
           false,
           referTypeCode === 'brand' || referTypeCode === 'model'
             ? handleBrandIdChange
@@ -176,13 +196,9 @@ const ReferTypeFilter = props => {
         referTypeCode === 'model' &&
         renderFilter(
           params?.brand_id !== undefined && params?.brand_id > 0 ? models : [],
-          referTypeCode,
+          'model',
           refer_types.find(r => r.code == 'model')?.name,
-          params?.model_id !== undefined && models.length > 0
-            ? params.model_id !== 0
-              ? params.model_id
-              : ''
-            : '',
+          params?.model_id !== undefined ? params.model_id : 0,
           brands.length === 0,
           referTypeCode === 'brand' || referTypeCode === 'model'
             ? handleModelIdChange
