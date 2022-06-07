@@ -17,6 +17,7 @@ export const userServices = {
   login: p => usePublicApi().post('users/login', p),
   logout: () => usePrivateApi().post('users/logout'),
   self: () => usePrivateApi().get('users/self'),
+  validToken: () => usePrivateApi().get('users/valid-token'),
   requestDeposit: p => usePrivateApi().post('users/deposit', p),
   getByPhone: p => usePrivateApi().get(`users/by-phone?phone=${p.phone}`),
   resetPassword: p => usePrivateApi().put(`users/${p.id}/reset-password`, p),
