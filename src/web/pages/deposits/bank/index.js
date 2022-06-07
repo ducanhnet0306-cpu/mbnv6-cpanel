@@ -9,7 +9,8 @@ import {
   MenuItem,
   Select,
   Stack,
-  TextField
+  TextField,
+  TextareaAutosize
 } from '@mui/material';
 import { NumberInput, PhoneInput } from 'components/common';
 import { Controller, useForm } from 'react-hook-form';
@@ -29,6 +30,8 @@ import { TranResult } from 'components/trans';
 import { useEffect, useState } from 'react';
 import { DatePicker, LoadingButton } from '@mui/lab';
 import { toast } from 'react-toastify';
+import { MainContent } from 'components/layout/common';
+import { userServices } from 'services';
 
 const defaultSize = 'small';
 const defaultSpacing = 3;
@@ -76,13 +79,17 @@ const BankDeposit = () => {
     message: bankDepositMessage,
     getPaygates
   } = useSelector(state => state.deposit);
-  const {
-    user,
-    loading: getUserLoading,
-    message: getUserMessage
-  } = useSelector(state => state.user.getByPhone);
+  const { loading: getUserLoading, message: getUserMessage } = useSelector(
+    state => state.user.getByPhone
+  );
   const { requestDeposit } = useSelector(state => state.user);
 
+  const [user, setUser] = useState({
+    id: 0,
+    name: '',
+    phone: '',
+    agent_user_id: 0
+  });
   const [loading, setLoading] = useState(false);
 
   const {
@@ -168,12 +175,12 @@ const BankDeposit = () => {
   }, [requestDeposit]);
 
   useEffect(() => {
-    if (bankDepositMessage.content) {
-      toast(bankDepositMessage.content, {
-        type: bankDepositMessage.type,
-        onClose: () => dispatch(depositAction.clearMessage())
-      });
-    }
+    // if (bankDepositMessage.content) {
+    //   toast(bankDepositMessage.content, {
+    //     type: bankDepositMessage.type,
+    //     onClose: () => dispatch(depositAction.clearMessage())
+    //   });
+    // }
 
     if (loading) {
       setLoading(false);
@@ -205,10 +212,13 @@ const BankDeposit = () => {
     dispatch(userAction.requestDeposit.request({ amount, user_id }));
   };
 
-  const onPhoneBlur = () => {
+  const onPhoneBlur = async () => {
     const phone = getValues('phone');
     if ((!user || user.phone !== phone) && phonePattern.test(phone)) {
-      dispatch(userAction.getByPhone.request({ phone }));
+      const { response, success } = await userServices.getByPhone({ phone });
+      if (success) {
+        setUser(response);
+      }
     }
   };
 
@@ -247,153 +257,161 @@ const BankDeposit = () => {
             </Button>
           </>
         ) : (
-          <form onSubmit={handleSubmit(onSubmit)}>
-            <Stack spacing={defaultSpacing}>
-              <FormControl fullWidth>
-                <InputLabel id="pay_source_label">Kênh giao dịch</InputLabel>
-                <Controller
-                  name="pay_source"
-                  control={control}
-                  render={({ field }) => (
-                    <Select
-                      {...field}
-                      labelId="pay_source_label"
-                      label="Kênh giao dịch"
-                      sx={defaultSx}
-                      size={defaultSize}
-                    >
-                      {paySources.map(item => (
-                        <MenuItem key={item.value} value={item.value}>
-                          {item.label}
-                        </MenuItem>
-                      ))}
-                    </Select>
-                  )}
-                />
-              </FormControl>
+          <MainContent>
+            <h1>Nạp chuyển khoản</h1>
 
-              <FormControl fullWidth>
-                <InputLabel id="paygate_id_label">
-                  Ngân hàng/Ví điện tử
-                </InputLabel>
-                <Controller
-                  name="paygate_id"
-                  control={control}
-                  render={({ field }) => (
-                    <Select
-                      {...field}
-                      labelId="paygate_id_label"
-                      label="Ngân hàng/Ví điện tử"
-                      sx={defaultSx}
-                      size={defaultSize}
-                    >
-                      {getPaygates.paygates.map(item => (
-                        <MenuItem key={item.id} value={item.id}>
-                          {item.name}
-                        </MenuItem>
-                      ))}
-                    </Select>
-                  )}
-                />
-              </FormControl>
+            <br />
 
-              <Controller
-                name="bank_date"
-                control={control}
-                render={({ field }) => (
-                  <DatePicker
-                    {...field}
-                    label="Ngày giao dịch"
-                    inputFormat={defaultDateFormat}
-                    mask={defaultDateMask}
-                    renderInput={params => (
-                      <TextField
-                        {...params}
-                        size={defaultSize}
+            <form onSubmit={handleSubmit(onSubmit)}>
+              <Stack spacing={defaultSpacing}>
+                <FormControl fullWidth>
+                  <InputLabel id="pay_source_label">Kênh giao dịch</InputLabel>
+                  <Controller
+                    name="pay_source"
+                    control={control}
+                    render={({ field }) => (
+                      <Select
+                        {...field}
+                        labelId="pay_source_label"
+                        label="Kênh giao dịch"
                         sx={defaultSx}
-                        error={!!errors.bank_date}
-                        helperText={errors.bank_date?.message}
-                      />
+                        size={defaultSize}
+                      >
+                        {paySources.map(item => (
+                          <MenuItem key={item.value} value={item.value}>
+                            {item.label}
+                          </MenuItem>
+                        ))}
+                      </Select>
                     )}
                   />
-                )}
-              />
+                </FormControl>
 
-              <Controller
-                name="bank_code"
-                control={control}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    sx={defaultSx}
-                    label="Mã ngân hàng"
-                    size={defaultSize}
-                    error={!!errors.bank_code}
-                    helperText={errors.bank_code?.message}
+                <FormControl fullWidth>
+                  <InputLabel id="paygate_id_label">
+                    Ngân hàng/Ví điện tử
+                  </InputLabel>
+                  <Controller
+                    name="paygate_id"
+                    control={control}
+                    render={({ field }) => (
+                      <Select
+                        {...field}
+                        labelId="paygate_id_label"
+                        label="Ngân hàng/Ví điện tử"
+                        sx={defaultSx}
+                        size={defaultSize}
+                      >
+                        {getPaygates.paygates.map(item => (
+                          <MenuItem key={item.id} value={item.id}>
+                            {item.name}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    )}
                   />
-                )}
-              />
+                </FormControl>
 
-              <Controller
-                name="phone"
-                control={control}
-                render={({ field }) => (
-                  <PhoneInput
-                    {...field}
-                    sx={defaultSx}
-                    label="Số điện thoại"
-                    size={defaultSize}
-                    error={!!errors.phone}
-                    helperText={
-                      errors.phone ? errors.phone.message : user?.name
-                    }
-                    onBlur={onPhoneBlur}
-                    loading={getUserLoading}
-                  />
-                )}
-              />
+                <Controller
+                  name="bank_date"
+                  control={control}
+                  render={({ field }) => (
+                    <DatePicker
+                      {...field}
+                      label="Ngày giao dịch"
+                      inputFormat={defaultDateFormat}
+                      mask={defaultDateMask}
+                      renderInput={params => (
+                        <TextField
+                          {...params}
+                          size={defaultSize}
+                          sx={defaultSx}
+                          error={!!errors.bank_date}
+                          helperText={errors.bank_date?.message}
+                        />
+                      )}
+                    />
+                  )}
+                />
 
-              <Controller
-                name="amount"
-                control={control}
-                render={({ field }) => (
-                  <NumberInput
-                    {...field}
-                    isCurrency={true}
-                    sx={defaultSx}
-                    label="Số tiền"
-                    size={defaultSize}
-                    error={!!errors.amount}
-                    helperText={errors.amount?.message}
-                  />
-                )}
-              />
+                <Controller
+                  name="bank_code"
+                  control={control}
+                  render={({ field }) => (
+                    <TextField
+                      {...field}
+                      sx={defaultSx}
+                      label="Mã ngân hàng"
+                      size={defaultSize}
+                      error={!!errors.bank_code}
+                      helperText={errors.bank_code?.message}
+                    />
+                  )}
+                />
 
-              <Controller
-                name="description"
-                control={control}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    sx={defaultSx}
-                    label="Diễn giải"
-                    size={defaultSize}
-                  />
-                )}
-              />
-            </Stack>
+                <Controller
+                  name="phone"
+                  control={control}
+                  render={({ field }) => (
+                    <PhoneInput
+                      {...field}
+                      sx={defaultSx}
+                      label="Số điện thoại"
+                      size={defaultSize}
+                      error={!!errors.phone}
+                      helperText={
+                        errors.phone ? errors.phone.message : user?.name
+                      }
+                      onBlur={onPhoneBlur}
+                      loading={getUserLoading}
+                    />
+                  )}
+                />
 
-            <Stack direction="row" sx={{ marginTop: 3 }}>
-              <LoadingButton
-                loading={loading}
-                type="submit"
-                variant="outlined"
-                disabled={isSubmitDisabled()}
-              >
-                Thực hiện
-              </LoadingButton>
-            </Stack>
-          </form>
+                <Controller
+                  name="amount"
+                  control={control}
+                  render={({ field }) => (
+                    <NumberInput
+                      {...field}
+                      isCurrency={true}
+                      sx={defaultSx}
+                      label="Số tiền"
+                      size={defaultSize}
+                      error={!!errors.amount}
+                      helperText={errors.amount?.message}
+                    />
+                  )}
+                />
+
+                <Controller
+                  name="description"
+                  control={control}
+                  render={({ field }) => (
+                    <TextareaAutosize
+                      {...field}
+                      size={defaultSize}
+                      aria-valuemax={250}
+                      minRows={10}
+                      style={{ border: '1px solid ', width: 300 }}
+                      placeholder="Diễn giải"
+                    />
+                  )}
+                />
+              </Stack>
+
+              <Stack direction="row" sx={{ marginTop: 3 }}>
+                <LoadingButton
+                  loading={loading}
+                  type="submit"
+                  variant="outlined"
+                  disabled={isSubmitDisabled()}
+                >
+                  Thực hiện
+                </LoadingButton>
+              </Stack>
+            </form>
+          </MainContent>
         )}
       </Box>
     </>
