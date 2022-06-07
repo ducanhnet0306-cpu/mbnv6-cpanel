@@ -394,7 +394,7 @@ const BankDeposit = () => {
                       aria-valuemax={250}
                       minRows={10}
                       style={{ border: '1px solid ', width: 300 }}
-                      placeholder="Diễm giải"
+                      placeholder="Diễn giải"
                     />
                   )}
                 />
