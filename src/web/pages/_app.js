@@ -24,7 +24,7 @@ function App({ Component, pageProps }) {
   const { is_login } = useSelector(state => state.user);
 
   useEffect(() => {
-    userServices.self().then(async resp => {
+    userServices.validToken().then(async resp => {
       if (resp && resp.success) {
         let token = api.getCache('token');
         dispatch(userAction.login.success({ token }));
@@ -38,6 +38,8 @@ function App({ Component, pageProps }) {
         }
 
         dispatch(menuAction.getMenu.success(null, getMenu.response));
+      } else {
+        api.removeCache('token');
       }
       setLoading(false);
     });
