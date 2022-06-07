@@ -1,4 +1,4 @@
-import { DatePicker } from '@mui/lab';
+import CheckIcon from '@mui/icons-material/Check';
 import {
   Stack,
   TextField,
@@ -13,7 +13,12 @@ import {
   Backdrop,
   Alert
 } from '@mui/material';
-import { DataTable, RenderDate, RenderIsActive } from 'components/common';
+import {
+  DataTable,
+  DateFilterForm,
+  RenderDate,
+  Title
+} from 'components/common';
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { userAction } from 'redux/actions';
@@ -22,7 +27,8 @@ import {
   defaultDateMask,
   defaultDateFormat,
   resetTime,
-  parseHashLocation
+  parseHashLocation,
+  DATE_RANGE_TYPES
 } from 'utils';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Controller, useForm } from 'react-hook-form';
@@ -31,6 +37,8 @@ import { useRouter } from 'next/router';
 import { stringify } from 'query-string';
 import Link from 'next/link';
 import ComboBox from 'components/common/combobox';
+import Head from 'next/head';
+import ButtonGroup from 'components/common/button-group';
 
 const defaultSize = 'small';
 const defaultSpacing = 3;
@@ -65,7 +73,6 @@ const manageTypes = [
   { label: 'Chưa chăm sóc', value: 'not_manage' },
   { label: 'Khác', value: 'others' }
 ];
-
 const MUABAN_URL = process.env.MBNV6_FE_ROOT;
 
 const defaultLimit = 20;
@@ -80,32 +87,22 @@ const schema = yup
     is_cpanel: yup.string(),
     manage_by: yup.number(),
     date_type: yup.string(),
-    start_date: yup
-      .date()
-      .nullable()
-      .typeError('Ngày bắt đầu không hợp lệ')
-      .max(
-        yup.ref('end_date'),
-        'Ngày bắt đầu không được lớn hơn Ngày kết thúc'
-      ),
-    end_date: yup
-      .date()
-      .nullable()
-      .typeError('Ngày kết thúc không hợp lệ')
-      .min(
-        yup.ref('start_date'),
-        'Ngày kết thúc không được nhỏ hơn Ngày bắt đầu'
-      ),
+    start_date: yup.string(),
+    end_date: yup.string(),
     user_type: yup.number(),
     manage_type: yup.string()
   })
   .required();
 
+const RenderIsActive = ({ cell }) => {
+  const isActive = cell.value;
+  return isActive ? <CheckIcon fontSize="large" color="success" /> : <></>;
+};
+
 const columns = router => [
   { Header: '#', accessor: 'index', width: 30 },
   { accessor: 'id', Header: 'ID' },
-  { Header: 'Điện thoại', accessor: 'phone', width: 120 },
-  { Header: 'Tên đăng nhập', accessor: 'username', width: 120 },
+  { Header: 'Điện thoại đăng nhập', accessor: 'phone', width: 120 },
   { Header: 'Họ và Tên', accessor: 'full_name', width: 170 },
   { Header: 'Loại gói', accessor: 'user_type_name', width: 70 },
   { Header: 'BNet', accessor: 'is_agent', Cell: RenderIsActive, width: 50 },
@@ -120,8 +117,10 @@ const columns = router => [
     Cell: cell => {
       const { id } = cell.row.values;
       return (
-        <Stack direction="row" spacing={1}>
+        <Stack direction="row" spacing={1} alignItems="center">
           <Button
+            size="small"
+            style={{ width: 80, height: 40 }}
             variant="outlined"
             onClick={() =>
               router.push(
@@ -131,39 +130,46 @@ const columns = router => [
               )
             }
           >
-            Sửa
+            Chi tiết
           </Button>
 
           <Button
             variant="outlined"
-            onClick={() => router.push('/users/change-manage#id=' + id)}
+            size="small"
+            style={{ width: 80, height: 40 }}
           >
-            NVCS
-          </Button>
-
-          <Button
-            variant="outlined"
-            onClick={() => {
-              router.push(
-                { pathname: '/users/user-role', hash: stringify({ id }) },
-                null,
-                { shallow: true }
-              );
-            }}
-          >
-            Danh sách vai trò
-          </Button>
-
-          <Button variant="outlined">
             <Link href={`${MUABAN_URL}/dang-tin#user_id=${id}`}>
               <a target="_blank">Đăng tin</a>
             </Link>
           </Button>
+
+          <ButtonGroup
+            buttonGroup={[
+              {
+                nameButton: 'NVCS',
+                path: '/users/change-manage#id=' + id,
+                isRouter: true
+              },
+              {
+                nameButton: 'Vai trò',
+                path: { pathname: '/users/user-role', hash: stringify({ id }) },
+                isRouter: true
+              }
+            ]}
+            height={40}
+            width={50}
+          />
         </Stack>
       );
     }
   }
 ];
+const defaultRangeDate = {
+  error: false,
+  keyDate: 1,
+  beginDate: new Date(), // Ngày default cho ô Ngày bắt đầu
+  endDate: new Date() // Ngày default cho ô Ngày ngày kết thúc
+};
 
 const Account = () => {
   const dispatch = useDispatch();
@@ -178,6 +184,8 @@ const Account = () => {
   const { compactCpanels } = useSelector(x => x.user);
 
   const [curPage, setCurPage] = useState(defaultPage);
+
+  const [rangeDate, setRangeDate] = useState(undefined);
 
   const {
     control,
@@ -195,8 +203,9 @@ const Account = () => {
       is_cpanel: cpanelTypes[0].value,
       manage_by: 0,
       date_type: dateTypes[0].value,
-      start_date: null,
-      end_date: null,
+      key_date: DATE_RANGE_TYPES.FROM_TO,
+      start_date: '',
+      end_date: '',
       user_type: defaultUserType,
       manage_type: manageTypes[0].value
     },
@@ -207,14 +216,6 @@ const Account = () => {
   const fetchUsers = (params, offset, limit) => {
     params.offset = offset;
     params.limit = limit;
-
-    const { start_date, end_date } = params;
-    if (start_date !== null && end_date !== null) {
-      // Ngày bắt đầu cần có time là '00:00:00'.
-      params.start_date = resetTime(start_date, 0, 0, 0).toISOString();
-      // Ngày kết thúc cần có time là '23:59:59'.
-      params.end_date = resetTime(end_date, 23, 59, 59, 999).toISOString();
-    }
 
     // Thêm hash url.
     router.push(
@@ -255,19 +256,32 @@ const Account = () => {
     if (location.hash) {
       const params = parseHashLocation(location.hash, ['keyword']);
 
-      // Parse string sang date.
-      if (params.start_date) {
-        params.start_date = new Date(params.start_date);
-      }
-      if (params.end_date) {
-        params.end_date = new Date(params.end_date);
+      if (params.key_date) {
+        setRangeDate({
+          error: false,
+          keyDate: params.key_date,
+          beginDate: params.start_date,
+          endDate: params.end_date
+        });
+      } else {
+        setRangeDate(defaultRangeDate);
       }
 
       reset(params);
       setCurPage(params.offset / params.limit);
       fetchUsers(params, params.offset, params.limit);
+    } else {
+      setRangeDate(defaultRangeDate);
     }
   }, []);
+
+  useEffect(() => {
+    if (rangeDate) {
+      setValue('key_date', rangeDate.keyDate);
+      setValue('start_date', rangeDate.beginDate);
+      setValue('end_date', rangeDate.endDate);
+    }
+  }, [rangeDate]);
 
   const onPageChange = (e, page) => {
     const values = getValues();
@@ -282,17 +296,6 @@ const Account = () => {
 
   const onSubmit = e => {
     e.preventDefault();
-    // Khi chỉ 1 trong 2 component start_date, end_date có giá trị hợp lệ
-    // cần gán giá trị cho component còn lại là ngày hiện tại.
-    const [startDate, endDate] = getValues(['start_date', 'end_date']);
-    if (startDate !== null || endDate !== null) {
-      if (startDate === null || !isDateValid(startDate)) {
-        setValue('start_date', new Date());
-      } else if (endDate === null || !isDateValid(endDate)) {
-        setValue('end_date', new Date());
-      }
-    }
-
     handleSubmit(onFilterUsers)();
   };
 
@@ -309,6 +312,10 @@ const Account = () => {
 
   return (
     <>
+      <Head>
+        <title>Quản lý tài khoản</title>
+      </Head>
+      <Title name="Danh sách tài khoản" />
       <Backdrop
         open={loading}
         sx={{ zIndex: theme => theme.zIndex.drawer + 1 }}
@@ -478,80 +485,29 @@ const Account = () => {
                     )}
                   />
                 </FormControl>
-                <FormControl margin="normal">
-                  <Controller
-                    name="start_date"
-                    control={control}
-                    render={({ field }) => (
-                      <DatePicker
-                        {...field}
-                        label="Ngày bắt đầu"
-                        inputFormat={defaultDateFormat}
-                        mask={defaultDateMask}
-                        maxDate={watch('end_date') || new Date()}
-                        onChange={date => {
-                          if (date !== null && isDateValid(date)) {
-                            const endDate = getValues('end_date');
-                            if (endDate === null) {
-                              setValue('end_date', new Date());
-                            }
-                          }
-                          field.onChange(date);
-                        }}
-                        renderInput={params => (
-                          <TextField
-                            {...params}
-                            size={defaultSize}
-                            sx={defaultSx}
-                            error={!!errors.start_date}
-                            helperText={errors.start_date?.message}
-                          />
-                        )}
-                      />
-                    )}
+                {rangeDate !== undefined && (
+                  <DateFilterForm
+                    width={200}
+                    spacing={2}
+                    direction="row"
+                    size={defaultSize}
+                    value={rangeDate}
+                    onChange={setRangeDate}
                   />
-                </FormControl>
-                <FormControl margin="normal">
-                  <Controller
-                    name="end_date"
-                    control={control}
-                    render={({ field }) => (
-                      <DatePicker
-                        {...field}
-                        label="Ngày kết thúc"
-                        inputFormat={defaultDateFormat}
-                        mask={defaultDateMask}
-                        minDate={watch('start_date')}
-                        maxDate={new Date()}
-                        onChange={date => {
-                          if (date !== null && isDateValid(date)) {
-                            const endDate = getValues('start_date');
-                            if (endDate === null) {
-                              setValue('start_date', new Date());
-                            }
-                          }
-                          field.onChange(date);
-                        }}
-                        renderInput={params => (
-                          <TextField
-                            {...params}
-                            size={defaultSize}
-                            sx={defaultSx}
-                            error={!!errors.end_date}
-                            helperText={errors.end_date?.message}
-                          />
-                        )}
-                      />
-                    )}
-                  />
-                </FormControl>
+                )}
               </Stack>
               <Stack
                 spacing={defaultSpacing}
                 direction="row"
                 sx={{ marginTop: 3 }}
               >
-                <Button type="submit" variant="outlined" disabled={loading}>
+                <Button
+                  type="submit"
+                  variant="outlined"
+                  disabled={
+                    loading || (rangeDate !== undefined && rangeDate.error)
+                  }
+                >
                   Hiển thị
                 </Button>
                 <Button variant="outlined" onClick={clickAddHandler}>

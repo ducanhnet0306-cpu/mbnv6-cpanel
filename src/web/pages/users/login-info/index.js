@@ -25,6 +25,8 @@ import {
   TextField
 } from '@mui/material';
 import { Loading, SnackbarWrapper } from 'components/common';
+import ComboBox from 'components/common/combobox';
+import Head from 'next/head';
 import { useRouter } from 'next/router';
 import styles from 'pages/users/login-info/login-info.module.scss';
 import { parse } from 'query-string';
@@ -33,7 +35,12 @@ import { Controller, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { userAction } from 'redux/actions';
-import { defaultDateFormat, defaultDateMask, formatDateTime } from 'utils';
+import {
+  defaultDateFormat,
+  defaultDateMask,
+  formatDateTime,
+  formatNumber
+} from 'utils';
 import * as yup from 'yup';
 
 const defaultSpacing = 3;
@@ -79,10 +86,23 @@ const defaultValues = {
 const LoginInfo = () => {
   const dispatch = useDispatch();
 
-  const { getById, updateInfo } = useSelector(state => state.user);
+  const {
+    getById,
+    updateInfo,
+    userType,
+    self,
+    compactCpanels,
+    refesh,
+    changeManage,
+    getUserAccount
+  } = useSelector(state => state.user);
+  const { userTypes } = userType;
+  const { loading: updated, message: statusOfUpdate } = changeManage;
+  const { userAccount } = getUserAccount;
 
   const [currentTab, setCurrentTab] = useState('1');
   const [openSnackbar, setOpenSnackbar] = useState(false);
+  const [currentManage, setCurrentManage] = useState(null);
 
   const handleChangeTab = (e, tabIndex) => {
     setCurrentTab(tabIndex);
@@ -104,8 +124,13 @@ const LoginInfo = () => {
     const values = getValues();
 
     let birthday = null;
-    if (getById.user && getById.user.birthday) {
-      birthday = new Date(getById.user.birthday);
+    if (getById.user) {
+      if (getById.user.birthday) {
+        birthday = new Date(getById.user.birthday);
+      }
+      if (getById.user.manage_by) {
+        setCurrentManage(getById.user.manage_by);
+      }
     }
 
     reset({ ...values, ...getById.user, birthday });
@@ -115,12 +140,30 @@ const LoginInfo = () => {
     const { id } = parse(location.hash, { parseNumbers: true });
     if (id) {
       dispatch(userAction.getById.request({ id }));
+      dispatch(userAction.getUserAccount.request());
     }
+    dispatch(userAction.getUserTypes.request());
   }, []);
 
   useEffect(() => {
     setOpenSnackbar(updateInfo.message?.content?.length > 0);
   }, [updateInfo.message]);
+
+  // handle after updated
+  useEffect(() => {
+    if (refesh) {
+      dispatch(userAction.getById.request({ id: getById.user.id }));
+    }
+  }, [refesh]);
+
+  // get status update
+  useEffect(() => {
+    if (statusOfUpdate) {
+      let { type, content } = statusOfUpdate;
+      toast(content, { type });
+      userAction.cleanMessageChangeManageMessage();
+    }
+  }, [statusOfUpdate]);
 
   const saveHandler = values => {
     const body = {
@@ -189,6 +232,9 @@ const LoginInfo = () => {
 
   return (
     <>
+      <Head>
+        <title>Quản lý tài khoản</title>
+      </Head>
       <Loading loading={getById.loading} />
 
       <SnackbarWrapper
@@ -201,8 +247,8 @@ const LoginInfo = () => {
       <TabContext value={currentTab}>
         <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
           <TabList onChange={handleChangeTab} aria-label="login-info">
-            <Tab label="Đăng nhập" value={'1'} />
-            <Tab label="Loại tài khoản" value={'2'} />
+            <Tab label="Thông tin đăng nhập" value={'1'} />
+            <Tab label="Thông tin tài khoản" value={'2'} />
             <Tab label="Thông tin cá nhân" value={'3'} />
           </TabList>
         </Box>
@@ -376,20 +422,61 @@ const LoginInfo = () => {
                 </>
               )
             )}
-
             <TextField
-              label="Nhân viên chăm sóc"
-              value={user.manage_by_name}
+              label="TKC"
+              value={
+                userAccount !== undefined
+                  ? formatNumber(userAccount.account_amount, 0, true)
+                  : formatNumber(0, 0, true)
+              }
               sx={defaultSx}
               disabled
             />
-
             <TextField
-              label="Thời gian bắt đầu chăm sóc"
-              value={formatDateTime(user.manage_at)}
+              label="KM"
+              value={
+                userAccount !== undefined
+                  ? formatNumber(userAccount.account_bonus, 0, true)
+                  : formatNumber(0, 0, true)
+              }
               sx={defaultSx}
               disabled
             />
+            <TextField
+              label="Loại gói"
+              value={
+                userTypes.find(type => type.id == self.user_type_id) !==
+                undefined
+                  ? userTypes.find(type => type.id == self.user_type_id).name
+                  : ''
+              }
+              sx={defaultSx}
+              disabled
+            />
+            {self !== undefined && (
+              <TextField
+                label="Thời hạn tài khoản"
+                value={
+                  self.account_expired_display !== undefined
+                    ? self.account_expired_display
+                    : ''
+                }
+                sx={defaultSx}
+                disabled
+              />
+            )}
+            {self !== undefined && (
+              <TextField
+                label="Thời hạn dịch vụ"
+                value={
+                  self.service_expired_display != undefined
+                    ? self.service_expired_display
+                    : ''
+                }
+                sx={defaultSx}
+                disabled
+              />
+            )}
           </Stack>
         </TabPanel>
 
@@ -453,6 +540,45 @@ const LoginInfo = () => {
                     )}
                   />
                 )}
+              />
+
+              <Stack direction="row" spacing={2}>
+                <ComboBox
+                  sx={defaultSx}
+                  options={compactCpanels}
+                  label="Nhân viên chăm sóc"
+                  labelAttribute="user_name"
+                  valueAttribute="id"
+                  value={currentManage}
+                  onChange={value => setCurrentManage(value)}
+                />
+
+                <Button
+                  style={{ width: 100 }}
+                  onClick={() => {
+                    if (currentManage === user.manage_by) {
+                      setCurrentManage(null);
+                    }
+                    dispatch(
+                      userAction.changeManage.request({
+                        id: user.id,
+                        manage_by: currentManage
+                      })
+                    );
+                  }}
+                  color="success"
+                  variant="contained"
+                  sx={defaultSx}
+                  disabled={updated}
+                >
+                  {currentManage !== user.manage_by ? 'Thay đổi' : 'Xóa'}
+                </Button>
+              </Stack>
+              <TextField
+                label="Thời gian bắt đầu chăm sóc"
+                value={formatDateTime(user.manage_at)}
+                sx={defaultSx}
+                disabled
               />
             </Stack>
 
