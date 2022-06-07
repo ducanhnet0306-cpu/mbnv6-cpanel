@@ -118,6 +118,11 @@ const CategoryFilter = props => {
                       Tất cả
                     </MenuItem>
                   }
+                  {
+                    <MenuItem key={1} value={-1}>
+                      {`Chỉ cấp ` + (parseInt(key) + 2)}
+                    </MenuItem>
+                  }
                   {child.map(member => (
                     <MenuItem key={member.id} value={member.id}>
                       {member.name}

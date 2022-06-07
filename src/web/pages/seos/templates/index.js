@@ -49,7 +49,7 @@ const defaultParamsCategoryFilter = {
 };
 
 let cities = [];
-const defaultLimit = 20
+const defaultLimit = 20;
 
 const RenderCommand = ({ cell, dispatch, router }) => {
   const { id } = cell.row.original;
@@ -105,6 +105,39 @@ const is_active = [
   {
     value: 2,
     label: 'Hiệu lực'
+  }
+];
+
+const city_data = [
+  {
+    value: 0,
+    label: 'Tất cả'
+  },
+  {
+    value: -1,
+    label: 'Chỉ tỉnh thành'
+  }
+];
+
+const district_data = [
+  {
+    value: 0,
+    label: 'Tất cả'
+  },
+  {
+    value: -1,
+    label: 'Chỉ quận huyện'
+  }
+];
+
+const refer_type_data = [
+  {
+    value: 0,
+    label: 'Tất cả'
+  },
+  {
+    value: -1,
+    label: 'Chỉ loại'
   }
 ];
 
@@ -239,7 +272,7 @@ const Seo = () => {
       offset: offset || 0,
       limit: defaultLimit
     };
-    
+
     router.push(
       {
         pathname: '/seos/templates',
@@ -257,7 +290,7 @@ const Seo = () => {
 
   const onPageChange = (e, page) => {
     let offset = page === 1 ? 0 : (page - 1) * defaultLimit;
-    handlePost({preventDefault:x=>x}, offset);
+    handlePost({ preventDefault: x => x }, offset);
   };
 
   // Effects.
@@ -524,7 +557,7 @@ const Seo = () => {
       Cell: cell => RenderCommand({ cell, dispatch, router })
     }
   ];
-  
+
   return (
     <>
       <MainContent>
@@ -665,9 +698,11 @@ const Seo = () => {
                     });
                   }}
                 >
-                  <MenuItem key="refer_type_id" value={0}>
-                    <br />
-                  </MenuItem>
+                  {city_data.map(option => (
+                    <MenuItem key={option.value} value={option.value}>
+                      {option.label}
+                    </MenuItem>
+                  ))}
                   {cities.map(option => (
                     <MenuItem key={option.id} value={option.id}>
                       {option.name}
@@ -697,9 +732,11 @@ const Seo = () => {
                   }
                   onChange={handleDistrictsChange}
                 >
-                  <MenuItem key="refer_type_id" value={0}>
-                    <br />
-                  </MenuItem>
+                  {district_data.map(option => (
+                    <MenuItem key={option.value} value={option.value}>
+                      {option.label}
+                    </MenuItem>
+                  ))}
                   {districts.map(option => (
                     <MenuItem key={option.id} value={option.id}>
                       {option.name}
@@ -735,9 +772,11 @@ const Seo = () => {
                   setParamsReferTypeFilter(defaultParamsReferTypeFilter);
                 }}
               >
-                <MenuItem key="refer_type_id" value={0}>
-                  <br />
-                </MenuItem>
+                {refer_type_data.map(option => (
+                  <MenuItem key={option.value} value={option.value}>
+                    {option.label}
+                  </MenuItem>
+                ))}
                 {refer_types.map(refer_type => (
                   <MenuItem key={refer_type.id} value={refer_type.id}>
                     {refer_type.name}
