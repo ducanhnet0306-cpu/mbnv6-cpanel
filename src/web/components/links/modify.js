@@ -61,7 +61,8 @@ const ModifyLink = ({ type }) => {
     modifyLink,
     getLinkById: { result },
     getLinksByParentId: { link_type_id, status, offset },
-    getLinkTypes
+    getLinkTypes,
+    message
   } = useSelector(state => state.link);
 
   const {
@@ -100,16 +101,11 @@ const ModifyLink = ({ type }) => {
   }, [result]);
 
   useEffect(() => {
-    if (modifyLink.message.type) toast(modifyLink.message.content);
-  }, [modifyLink.message.type]);
+    if (message.type) toast(message.content);
+  }, [message?.type]);
 
   // Functions.
   const getLinkById = ({ id }) => {
-    router.push({
-      pathname: '/links/edit',
-      hash: stringify({ id })
-    });
-
     dispatch(linkAction.getLinkById.request({ id }));
   };
 
@@ -350,6 +346,7 @@ const ModifyLink = ({ type }) => {
               style={{ height: '3.5rem' }}
               variant="contained"
               onClick={() => {
+                dispatch(linkAction.cleanMessages());
                 router.push({
                   pathname: '/links/by-parent',
                   hash: stringify({
@@ -359,15 +356,6 @@ const ModifyLink = ({ type }) => {
                     offset
                   })
                 });
-                // dispatch(
-                //   linkAction.getLinksByParentId.request({
-                //     id:  parent_id || 0,
-                //     link_type_id: link_type_id,
-                //     status,
-                //     offset
-                //   })
-                // );
-                // router.back();
               }}
             >
               Quay Lại

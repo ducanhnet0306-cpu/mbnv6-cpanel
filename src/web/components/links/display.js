@@ -1,5 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Button, MenuItem, Stack, TextField } from '@mui/material';
+import {
+  Button,
+  Breadcrumbs,
+  Chip,
+  MenuItem,
+  Stack,
+  TextField
+} from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { parse, stringify } from 'query-string';
 import { MainContent } from 'components/layout/common';
@@ -18,7 +25,7 @@ const actions = cell => {
   const router = useRouter();
 
   const {
-    getLinksByParentId: { link_type_id, status }
+    getLinksByParentId: { parent_id, link_type_id, status }
   } = useSelector(state => state.link);
 
   const { id, publish } = cell.row.original;
@@ -59,7 +66,7 @@ const actions = cell => {
             e.preventDefault();
             router.push({
               pathname: '/links/edit',
-              hash: stringify({ id })
+              hash: stringify({ id, parent_id })
             });
           }}
         >
@@ -160,17 +167,11 @@ const DisplayLink = () => {
   const dispatch = useDispatch();
 
   const {
-    getLinksByParentId: {
-      parent_id,
-      link_type_id,
-      status,
-      offset,
-      results,
-      loading,
-      message
-    },
+    getLinksByParentId: { parent_id, link_type_id, status, offset, results },
     getLinkTypes,
     setDisplayLink,
+    loading,
+    message,
     onDelete,
     onToggle
   } = useSelector(state => state.link);
@@ -182,28 +183,38 @@ const DisplayLink = () => {
     link_type_id: 1,
     status: 1,
     offset: 0,
-    onDelete: false,
-    onToggle: false
+    onDelete: onDelete,
+    onToggle: onToggle
   });
 
   // Effects.
   useEffect(() => {
-    // First load, access through menu bar.
-    if (!location.hash) {
-      getLinksByParentId({
-        id: input.id,
-        link_type_id: input.link_type_id,
-        status: input.status,
-        offset: input.offset
-      });
+    if (location.hash) {
+      // Refresh page, hash is available for routing.
+      const params = parse(location.hash, { parseNumbers: true });
 
       dispatch(linkAction.getLinkTypes.request());
+      getLinksByParentId(params);
+    } else {
+      // First load/Redirect to page through the menu bar, hash is not available for routing.
+      let params = { ...input };
+
+      delete params.onDelete;
+      delete params.onToggle;
+
+      dispatch(linkAction.cleanMessages());
+
+      router.push({
+        pathname: '/links/by-parent',
+        hash: stringify(params)
+      });
     }
   }, []);
 
   useEffect(() => {
-    if (message.type) toast(message.content);
-  }, [message.type]);
+    if (location.hash && message.type && id !== undefined)
+      toast(message.content);
+  }, [message?.type]);
 
   useEffect(() => {
     if (onDelete !== input.onDelete) {
@@ -237,11 +248,6 @@ const DisplayLink = () => {
       onToggle: onToggle
     });
 
-    router.push({
-      pathname: '/links/by-parent',
-      hash: stringify({ id, link_type_id, status, offset })
-    });
-
     dispatch(
       linkAction.getLinksByParentId.request({
         id,
@@ -258,19 +264,25 @@ const DisplayLink = () => {
 
   const handleGet = (e, value = 1) => {
     let offset = (value - 1) * defaultLimit;
+    let params = { ...input, offset: offset };
 
-    getLinksByParentId({
-      id: parent_id,
-      link_type_id: link_type_id,
-      status: status,
-      offset: offset
-    });
+    getLinksByParentId(params);
   };
 
   // Render.
   return (
     <MainContent>
       <br />
+
+      <Breadcrumbs separator="›" aria-label="breadcrumb">
+        <Chip
+          label="Links"
+          onClick={() => {
+            dispatch(linkAction.cleanMessages());
+            router.push('/links');
+          }}
+        />
+      </Breadcrumbs>
 
       <h1>Danh sách link</h1>
 
@@ -343,9 +355,9 @@ const DisplayLink = () => {
         <Button
           style={{ height: '3.5rem' }}
           variant="contained"
-          onClick={() => router.back()}
+          onClick={() => dispatch(linkAction.loadLinkCache.request())}
         >
-          Quay lại
+          Áp dụng
         </Button>
       </Stack>
 

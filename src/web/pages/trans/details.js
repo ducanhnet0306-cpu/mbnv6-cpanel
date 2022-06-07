@@ -13,6 +13,22 @@ import { MainContent } from 'components/layout/common';
 import { transAction } from 'redux/actions';
 import { useRouter } from 'next/router';
 import { toast } from 'react-toastify';
+import { formatCurrency, formatDateTime } from 'utils';
+
+const transTypes = [
+  {
+    value: '6',
+    label: 'Ngân hàng'
+  },
+  {
+    value: '5',
+    label: 'Nạp tiền mặt'
+  },
+  {
+    value: '8',
+    label: 'Ví điện tử'
+  }
+];
 
 const data = [
   {
@@ -21,11 +37,13 @@ const data = [
   },
   {
     Header: 'Ngày GD',
-    accessor: 'tran_date'
+    accessor: 'tran_date',
+    Cell: cell => formatDateTime(cell.value)
   },
   {
     Header: 'Ngày NH',
-    accessor: 'bank_date'
+    accessor: 'bank_date',
+    Cell: cell => formatDateTime(cell.value)
   },
   {
     Header: 'Mã ngân hàng',
@@ -33,7 +51,8 @@ const data = [
   },
   {
     Header: 'Loại GD',
-    accessor: 'tran_type_id'
+    accessor: 'tran_type_id',
+    Cell: cell => transTypes.find(x => x.value === cell).label || ''
   },
   {
     Header: 'Từ TK',
@@ -53,15 +72,8 @@ const data = [
   },
   {
     Header: 'Số tiền',
-    accessor: 'total'
-  },
-  {
-    Header: 'TKC',
-    accessor: 'amount'
-  },
-  {
-    Header: 'Khuyến mãi',
-    accessor: 'bonus'
+    accessor: 'total',
+    Cell: cell => formatCurrency(cell.value)
   },
   {
     Header: 'Diễn giải',
@@ -77,15 +89,18 @@ const data = [
   },
   {
     Header: 'Số dư từ TK',
-    accessor: 'from_balance_amount'
+    accessor: 'from_balance_amount',
+    Cell: cell => formatCurrency(cell.value)
   },
   {
     Header: 'Số dư đến TK',
-    accessor: 'to_balance_amount'
+    accessor: 'to_balance_amount',
+    Cell: cell => formatCurrency(cell.value)
   },
   {
     Header: 'Ngày tạo',
-    accessor: 'created'
+    accessor: 'created',
+    Cell: cell => formatDateTime(cell.value)
   },
   {
     Header: 'Người tạo',
