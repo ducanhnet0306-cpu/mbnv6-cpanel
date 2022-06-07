@@ -32,6 +32,7 @@ import {
 } from 'utils';
 import { format } from 'date-fns';
 import { walletPaygateServices } from 'services';
+import ComboBox from 'components/common/combobox';
 
 const defaultSpacing = 3;
 const defaultWidth = { width: 200 };
@@ -421,29 +422,22 @@ const PaygateTransfers = () => {
             </FormControl>
 
             <FormControl>
-              <InputLabel id="from_paygate_id_id">Người nộp</InputLabel>
               <Controller
                 name="from_paygate_id"
                 control={control}
-                render={({ field }) => (
-                  <Select
-                    {...field}
-                    labelId="from_paygate_id_id"
+                render={({ field: { onChange, value, name, onBlur } }) => (
+                  <ComboBox
+                    labelAttribute="name"
+                    valueAttribute="paygate_id"
+                    value={value}
+                    onChange={onChange}
+                    options={senders}
                     label="Người nộp"
+                    onBlur={onBlur}
                     sx={defaultWidth}
-                    MenuProps={MenuProps}
-                  >
-                    {senders.map(option => (
-                      <MenuItem
-                        key={option.paygate_id}
-                        value={option.paygate_id}
-                      >
-                        {option.name}
-                      </MenuItem>
-                    ))}
-                  </Select>
+                  />
                 )}
-              ></Controller>
+              />
             </FormControl>
 
             <FormControl>
