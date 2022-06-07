@@ -57,9 +57,9 @@ const status = [
   { label: 'Không nhận', value: PAYGATE_TRANSFER_STATUS.REJECT }
 ];
 
-const option_all = { user_name: 'Tất cả', paygate_id: 0 };
-const option_send_my_self = { user_name: 'Tôi nộp', paygate_id: -1 };
-const option_receive_my_self = { user_name: 'Tôi nhận', paygate_id: -1 };
+const option_all = { name: 'Tất cả', paygate_id: 0 };
+const option_send_my_self = { name: 'Tôi nộp', paygate_id: -1 };
+const option_receive_my_self = { name: 'Tôi nhận', paygate_id: -1 };
 
 const formDefaultValues = {
   from_paygate_id: 0,
@@ -438,7 +438,7 @@ const PaygateTransfers = () => {
                         key={option.paygate_id}
                         value={option.paygate_id}
                       >
-                        {option.user_name}
+                        {option.name}
                       </MenuItem>
                     ))}
                   </Select>
@@ -461,7 +461,7 @@ const PaygateTransfers = () => {
                   >
                     {receiver.map(item => (
                       <MenuItem key={item.paygate_id} value={item.paygate_id}>
-                        {item.user_name}
+                        {item.name}
                       </MenuItem>
                     ))}
                   </Select>

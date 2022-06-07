@@ -218,7 +218,7 @@ const PaygateTransferSend = () => {
         <title>{`${resources.paygateTransfer.pageTitle} | ${resources.paygateTransfer.listPageTitle}`}</title>
       </Head>
 
-      <MainContent>
+      <>
         <Title name={resources.paygateTransfer.listPageTitle} />
 
         <form onSubmit={handleSubmit(onSubmit)}>
@@ -315,7 +315,7 @@ const PaygateTransferSend = () => {
             onCancel={onCancelReject}
           />
         )}
-      </MainContent>
+      </>
     </>
   );
 };
