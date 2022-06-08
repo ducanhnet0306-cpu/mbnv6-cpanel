@@ -67,7 +67,11 @@ const Add = () => {
   }, [totalDebt]);
 
   const onClickAdd = () => {
-    dispatch(paygateTransferAction.addPaygateTranfer.request(input));
+    if (receiveInfo !== undefined) {
+      dispatch(paygateTransferAction.addPaygateTranfer.request(input));
+    } else {
+      setOpenAlert(true);
+    }
   };
 
   const onClickCalculateTotalDebt = () => {

@@ -28,13 +28,12 @@ import {
   defaultDateTimeFormat,
   MSG_TYPES,
   PAYGATE_TRANSFER_STATUS,
-  DATE_RANGE_TYPES,
-  formatNumber,
-  convertNumberToLetter
+  DATE_RANGE_TYPES
 } from 'utils';
 import { format } from 'date-fns';
 import { walletPaygateServices } from 'services';
 import ComboBox from 'components/common/combobox';
+import SimpleNumberInput from 'components/common/simple-number-input';
 
 const defaultSpacing = 3;
 const defaultWidth = { width: 200 };
@@ -113,10 +112,6 @@ const PaygateTransfers = () => {
     updateReject: updateRejectMessage
   } = useSelector(state => state.paygateTransfer);
 
-  const handleChange = event => {
-    setToComment(event.target.value);
-  };
-
   const handleClickOpenReceive =
     (id, from_paygate_name, transfer_date, amount) => event => {
       setOpenReceive(true);
@@ -147,7 +142,6 @@ const PaygateTransfers = () => {
         from_comment: from_comment,
         to_comment: to_comment
       });
-      setToComment(convertNumberToLetter(amount));
     };
 
   const handleCloseNotReceive = () => {
@@ -506,11 +500,12 @@ const PaygateTransfers = () => {
               disabled
               value={paygateTransfersItem.transferDate}
             />
-            <TextField
-              id="amount"
-              label="Số tiền"
+            <SimpleNumberInput
               disabled
-              value={formatNumber(paygateTransfersItem.amount, 0, false)}
+              value={paygateTransfersItem.amount}
+              label="Số tiền"
+              size="medium"
+              width={200}
             />
           </Stack>
         </DialogContent>
@@ -536,11 +531,12 @@ const PaygateTransfers = () => {
               disabled
               value={paygateTransfersItem.transferDate}
             />
-            <TextField
-              id="amount"
-              label="Số tiền"
+            <SimpleNumberInput
               disabled
-              value={formatNumber(paygateTransfersItem.amount, 0, false)}
+              value={paygateTransfersItem.amount}
+              label="Số tiền"
+              size="medium"
+              width={200}
             />
             <TextField
               error={errorToComment}
@@ -550,7 +546,7 @@ const PaygateTransfers = () => {
               maxRows={5}
               value={toComment}
               helperText={errorToComment ? 'Vui lòng nhâp lý do' : ''}
-              onChange={handleChange}
+              onChange={e => setToComment(e.target.value)}
               InputProps={{
                 inputComponent: TextareaAutosize,
                 inputProps: {

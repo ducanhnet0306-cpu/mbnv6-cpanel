@@ -1,17 +1,18 @@
 import { useEffect, useState } from 'react';
 import { TextField } from '@mui/material';
-import { formatNumber } from 'utils';
+import { convertNumberToLetter, formatNumber } from 'utils';
 
 const defaultProps = {
   value: 0,
   onChange: () => 0,
   sx: { width: 300 },
   size: 'small',
-  label: 'Số tiền'
+  label: 'number',
+  disabled: false
 };
 
 const SimpleNumberInput = props => {
-  const { sx, size, label, value, onChange } = props;
+  const { sx, size, label, value, onChange, disabled } = props;
   const [amount, setAmount] = useState('');
   useEffect(() => {
     handleDisplay(value);
@@ -48,6 +49,8 @@ const SimpleNumberInput = props => {
       onChange={e => handleChange(e.target.value)}
       label={label}
       sx={sx}
+      helperText={convertNumberToLetter(value)}
+      disabled={disabled}
     />
   );
 };
