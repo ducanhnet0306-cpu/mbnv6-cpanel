@@ -29,7 +29,7 @@ export default function ComboBox(props) {
       }
       setValue(item);
     }
-  }, [value]);
+  }, [value, options]);
 
   // Function
   const _onChange = useCallback((e, newValue) => {

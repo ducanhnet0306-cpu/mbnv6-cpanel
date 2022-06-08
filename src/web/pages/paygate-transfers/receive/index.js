@@ -307,41 +307,44 @@ const PaygateTransfers = () => {
       transfer_date,
       amount,
       from_comment,
-      to_comment
+      to_comment,
+      status
     } = cell.row.original;
     return (
-      <>
-        <Stack direction="row" spacing={2}>
-          <Button
-            color="info"
-            size="small"
-            variant="contained"
-            onClick={handleClickOpenReceive(
-              id,
-              from_paygate_name,
-              transfer_date,
-              amount
-            )}
-          >
-            Nhận tiền
-          </Button>
-          <Button
-            color="primary"
-            size="small"
-            variant="contained"
-            onClick={handleClickOpenNotReceive(
-              id,
-              from_paygate_name,
-              transfer_date,
-              amount,
-              from_comment,
-              to_comment
-            )}
-          >
-            Không nhận
-          </Button>
-        </Stack>
-      </>
+      <Stack direction="row" spacing={2}>
+        {status === PAYGATE_TRANSFER_STATUS.NOT_RECEIVED && (
+          <>
+            <Button
+              color="info"
+              size="small"
+              variant="contained"
+              onClick={handleClickOpenReceive(
+                id,
+                from_paygate_name,
+                transfer_date,
+                amount
+              )}
+            >
+              Nhận tiền
+            </Button>
+            <Button
+              color="primary"
+              size="small"
+              variant="contained"
+              onClick={handleClickOpenNotReceive(
+                id,
+                from_paygate_name,
+                transfer_date,
+                amount,
+                from_comment,
+                to_comment
+              )}
+            >
+              Không nhận
+            </Button>
+          </>
+        )}
+      </Stack>
     );
   };
 
@@ -425,7 +428,7 @@ const PaygateTransfers = () => {
               <Controller
                 name="from_paygate_id"
                 control={control}
-                render={({ field: { onChange, value, name, onBlur } }) => (
+                render={({ field: { onChange, value, onBlur } }) => (
                   <ComboBox
                     labelAttribute="name"
                     valueAttribute="paygate_id"
