@@ -11,9 +11,10 @@ import {
   Paper,
   Select,
   Stack,
+  TextareaAutosize,
   TextField
 } from '@mui/material';
-import { Title } from 'components/common';
+import { RenderCurrency, Title } from 'components/common';
 import { Controller, useForm } from 'react-hook-form';
 import { DateFilterForm } from 'components/common/date-filter';
 import { useMemo, useState, useEffect } from 'react';
@@ -28,7 +29,8 @@ import {
   MSG_TYPES,
   PAYGATE_TRANSFER_STATUS,
   DATE_RANGE_TYPES,
-  formatNumber
+  formatNumber,
+  convertNumberToLetter
 } from 'utils';
 import { format } from 'date-fns';
 import { walletPaygateServices } from 'services';
@@ -122,7 +124,7 @@ const PaygateTransfers = () => {
       setPaygateTransferItem({
         ...paygateTransfersItem,
         fromPaygate: from_paygate_name,
-        transferDate: format(new Date(transfer_date), 'HH:mm dd/MM/yyyy'),
+        transferDate: format(new Date(transfer_date), defaultDateTimeFormat),
         amount: amount,
         id: id
       });
@@ -139,12 +141,13 @@ const PaygateTransfers = () => {
       setPaygateTransferItem({
         ...paygateTransfersItem,
         fromPaygate: from_paygate_name,
-        transferDate: format(new Date(transfer_date), 'HH:mm dd/MM/yyyy'),
+        transferDate: format(new Date(transfer_date), defaultDateTimeFormat),
         amount: amount,
         id: id,
         from_comment: from_comment,
         to_comment: to_comment
       });
+      setToComment(convertNumberToLetter(amount));
     };
 
   const handleCloseNotReceive = () => {
@@ -283,8 +286,6 @@ const PaygateTransfers = () => {
     if (unmounted === false) {
       if (success) {
         setSenders([option_all, option_send_my_self, ...response]);
-      } else {
-        toast.error(response.message || 'Không lấy được Danh sách Người gửi');
       }
     }
   };
@@ -294,8 +295,6 @@ const PaygateTransfers = () => {
     if (unmounted === false) {
       if (success) {
         setReceiver([option_all, option_receive_my_self, ...response]);
-      } else {
-        toast.error(response.message || 'Không lấy được danh sách Người nhận');
       }
     }
   };
@@ -362,14 +361,7 @@ const PaygateTransfers = () => {
       Header: 'Số tiền',
       accessor: 'amount',
       width: 170,
-      Cell: cell => (
-        <>
-          {cell.row.values.amount !== undefined &&
-          cell.row.values.amount !== null
-            ? formatNumber(cell.row.values.amount, 0, true)
-            : ''}
-        </>
-      )
+      Cell: RenderCurrency
     },
     {
       Header: 'Ngày nộp',
@@ -499,7 +491,7 @@ const PaygateTransfers = () => {
       />
 
       <Dialog open={openReceive}>
-        <DialogTitle>Nhận tiền</DialogTitle>
+        <DialogTitle>Thông tin người nộp</DialogTitle>
         <DialogContent>
           <Stack spacing={2} style={{ padding: '10px' }}>
             <TextField
@@ -518,7 +510,7 @@ const PaygateTransfers = () => {
               id="amount"
               label="Số tiền"
               disabled
-              value={paygateTransfersItem.amount}
+              value={formatNumber(paygateTransfersItem.amount, 0, false)}
             />
           </Stack>
         </DialogContent>
@@ -529,7 +521,7 @@ const PaygateTransfers = () => {
       </Dialog>
 
       <Dialog open={openReject}>
-        <DialogTitle>Không nhận</DialogTitle>
+        <DialogTitle>Thông tin người nộp</DialogTitle>
         <DialogContent>
           <Stack spacing={2} style={{ padding: '10px' }}>
             <TextField
@@ -548,17 +540,26 @@ const PaygateTransfers = () => {
               id="amount"
               label="Số tiền"
               disabled
-              value={paygateTransfersItem.amount}
+              value={formatNumber(paygateTransfersItem.amount, 0, false)}
             />
             <TextField
               error={errorToComment}
               id="note_id"
               label="Ghi chú"
               multiline
-              maxRows={4}
+              maxRows={5}
               value={toComment}
               helperText={errorToComment ? 'Vui lòng nhâp lý do' : ''}
               onChange={handleChange}
+              InputProps={{
+                inputComponent: TextareaAutosize,
+                inputProps: {
+                  minRows: 3,
+                  style: {
+                    resize: 'auto'
+                  }
+                }
+              }}
             />
           </Stack>
         </DialogContent>
