@@ -10,7 +10,9 @@ const propTypes = {
   /** Chuỗi hiển thị thêm ở phần sau. */
   suffix: PropTypes.string,
   /** Phần thập phân. */
-  precision: PropTypes.number
+  precision: PropTypes.number,
+  /** Cờ xác định có hiển thị giá trị được format. */
+  showFormattedValue: PropTypes.bool
 };
 
 const defaultProps = {
@@ -19,7 +21,8 @@ const defaultProps = {
   suffix: '',
   precision: 0,
   onBlur: () => void 0,
-  onError: () => void 0
+  onError: () => void 0,
+  showFormattedValue: true
 };
 
 /** 1 hoặc 1. hoặc 1.2 đều là valid. */
@@ -39,7 +42,14 @@ const isValidNumber = (value = '', precision = 0) =>
  * Cho phép nhập số thập phân.
  */
 export const NumberInput = forwardRef((props, ref) => {
-  const { isCurrency, suffix, precision, onError, ...rest } = props;
+  const {
+    isCurrency,
+    suffix,
+    precision,
+    onError,
+    showFormattedValue,
+    ...rest
+  } = props;
   const { onChange, value, error, helperText, onBlur, name, label } = rest;
 
   const [formattedValue, setFormattedValue] = useState('');
@@ -72,7 +82,9 @@ export const NumberInput = forwardRef((props, ref) => {
       {...rest}
       ref={ref}
       onChange={changeValueHandler}
-      helperText={helperText || formattedValue + suffix}
+      helperText={
+        helperText || (showFormattedValue ? formattedValue + suffix : '')
+      }
       onBlur={onValidate}
     />
   );

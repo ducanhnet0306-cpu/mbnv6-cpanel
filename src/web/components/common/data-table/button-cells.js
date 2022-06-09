@@ -9,11 +9,11 @@ import {
 } from '@mui/material';
 import { Fragment, useRef, useState } from 'react';
 
-const defaultProps = { buttons: [] };
+const defaultProps = { buttons: [], variant: 'contained', color: 'primary' };
 const MAX_SHOW_BUTTONS = 2;
 const defaultSx = { width: 150 };
 
-const ButtonCells = ({ buttons }) => {
+const ButtonCells = ({ buttons, variant, color }) => {
   const showMore = buttons.length > MAX_SHOW_BUTTONS;
   const showButtons = buttons.slice(0, MAX_SHOW_BUTTONS);
   const hiddenButtons = buttons.slice(MAX_SHOW_BUTTONS);
@@ -40,8 +40,9 @@ const ButtonCells = ({ buttons }) => {
       })}
       {showMore && (
         <ButtonGroup
-          style={{ margin: '0 0 0 20px', display: 'flex' }}
-          variant="contained"
+          style={{ display: 'flex' }}
+          color={color}
+          variant={variant}
           ref={anchorRef}
           aria-label="split button"
         >
@@ -58,40 +59,38 @@ const ButtonCells = ({ buttons }) => {
         </ButtonGroup>
       )}
       {open && (
-        <Stack direction="row" spacing={1}>
-          <Popper
-            open={open}
-            anchorEl={anchorRef.current}
-            role={undefined}
-            transition
-          >
-            {({ TransitionProps, placement }) => (
-              <Grow
-                {...TransitionProps}
-                style={{
-                  transformOrigin:
-                    placement === 'bottom' ? 'center top' : 'center bottom'
-                }}
-              >
-                <Paper>
-                  <ClickAwayListener onClickAway={handleClose}>
-                    <ButtonGroup
-                      orientation="vertical"
-                      aria-label="vertical contained button group"
-                      variant="contained"
-                      sx={defaultSx}
-                      size="small"
-                    >
-                      {hiddenButtons.map((button, index) => {
-                        return <Fragment key={index}>{button}</Fragment>;
-                      })}
-                    </ButtonGroup>
-                  </ClickAwayListener>
-                </Paper>
-              </Grow>
-            )}
-          </Popper>
-        </Stack>
+        <Popper
+          open={open}
+          anchorEl={anchorRef.current}
+          role={undefined}
+          transition
+        >
+          {({ TransitionProps, placement }) => (
+            <Grow
+              {...TransitionProps}
+              style={{
+                transformOrigin:
+                  placement === 'bottom' ? 'center top' : 'center bottom'
+              }}
+            >
+              <Paper>
+                <ClickAwayListener onClickAway={handleClose}>
+                  <ButtonGroup
+                    orientation="vertical"
+                    aria-label="vertical contained button group"
+                    variant="outlined"
+                    sx={defaultSx}
+                    size="small"
+                  >
+                    {hiddenButtons.map((button, index) => {
+                      return <Fragment key={index}>{button}</Fragment>;
+                    })}
+                  </ButtonGroup>
+                </ClickAwayListener>
+              </Paper>
+            </Grow>
+          )}
+        </Popper>
       )}
     </Stack>
   );

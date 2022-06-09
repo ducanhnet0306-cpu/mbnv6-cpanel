@@ -260,3 +260,9 @@ export const PaygateIds = {
 };
 
 export const DIVIDER_NAME = 'divider';
+
+/** Lấy state chung cho trường hợp api response là `ResponseBase`. */
+export const apiResponseBaseState = () => ({
+  loading: false,
+  message: { ...DEFAULT_MSG }
+});
