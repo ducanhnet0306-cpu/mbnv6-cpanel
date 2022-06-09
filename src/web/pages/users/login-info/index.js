@@ -140,7 +140,7 @@ const LoginInfo = () => {
     const { id } = parse(location.hash, { parseNumbers: true });
     if (id) {
       dispatch(userAction.getById.request({ id }));
-      dispatch(userAction.getUserAccount.request());
+      dispatch(userAction.getUserAccount.request({ id }));
     }
     dispatch(userAction.getUserTypes.request());
   }, []);
