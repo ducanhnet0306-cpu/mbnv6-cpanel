@@ -1,12 +1,21 @@
 import { format } from 'date-fns';
 import * as yup from 'yup';
 import { memo, useEffect, useState } from 'react';
-import { Button, Stack, TextField, MenuItem } from '@mui/material';
+import {
+  Button,
+  Stack,
+  TextField,
+  MenuItem,
+  Autocomplete,
+  FormControl,
+  InputLabel,
+  Select
+} from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { parse, stringify } from 'query-string';
 import { DataTable, DateFilterForm, PhoneInput } from 'components/common';
 import { MainContent } from 'components/layout/common';
-import { transAction } from 'redux/actions';
+import { depositAction, transAction } from 'redux/actions';
 import { useRouter } from 'next/router';
 import { useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -210,6 +219,8 @@ const GetTransactions = () => {
     getTransactions: { results, loading, message }
   } = useSelector(state => state.trans);
 
+  const { getPaygates } = useSelector(state => state.deposit);
+
   const {
     control,
     handleSubmit,
@@ -232,6 +243,21 @@ const GetTransactions = () => {
       end_date: defaultEndDate
     }
   });
+
+  const pay_source = watch('tran_type_id');
+
+  const dispatchGetPaygates = source_id =>
+    dispatch(depositAction.getPaygates.request({ source_id }));
+
+  useEffect(() => {
+    dispatchGetPaygates(pay_source);
+  }, [pay_source]);
+
+  useEffect(() => {
+    if (getPaygates.paygates.length > 0) {
+      setValue('paygate_id', getPaygates.paygates[0].id);
+    }
+  }, [getPaygates]);
 
   const [rangeDate, setRangeDate] = useState({
     error: false,
@@ -423,40 +449,60 @@ const GetTransactions = () => {
                 )}
               />
 
-              <Controller
+              {/* <FormControl fullWidth>
+                <InputLabel id="paygate_id_label">
+                  Ngân hàng/Ví điện tử
+                </InputLabel>
+                <Controller
+                  name="paygate_id"
+                  control={control}
+                  render={({ field }) => (
+                    <Select
+                      {...field}
+                      disabled={
+                        getValues('phone') !== '' || getValues('code') !== ''
+                          ? true
+                          : false
+                      }
+                      labelId="paygate_id_label"
+                      label="Ngân hàng/Ví điện tử"
+                    >
+                      {getPaygates.paygates.map(item => (
+                        <MenuItem key={item.id} value={item.id}>
+                          {item.name}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  )}
+                />
+              </FormControl> */}
+
+              <Autocomplete
+                id="paygate_id"
                 name="paygate_id"
-                control={control}
-                render={({ field: { value, name, ref, onBlur, onChange } }) => (
+                //defaultValue={getValues('paygate_id.name')}
+                options={[...getPaygates.paygates]}
+                renderInput={params => (
                   <TextField
+                    {...params}
                     disabled={
                       getValues('phone') !== '' || getValues('code') !== ''
                         ? true
                         : false
                     }
-                    select
                     fullWidth
-                    id={name}
+                    id="paygate_id"
                     label="Cổng thanh toán"
-                    value={
-                      getValues('phone') !== '' || getValues('code') !== ''
-                        ? ''
-                        : value
-                    }
-                    onBlur={onBlur}
-                    onChange={onChange}
-                    error={!!errors.paygate_id}
-                    helperText={
-                      errors.paygate_id ? errors.paygate_id?.message : ''
-                    }
-                    inputRef={ref}
-                  >
-                    {payGates.map(option => (
-                      <MenuItem key={option.value} value={option.value}>
-                        {option.label}
-                      </MenuItem>
-                    ))}
-                  </TextField>
+                  />
                 )}
+                getOptionLabel={option => option.name}
+                isOptionEqualToValue={(option, value) => option.id === value.id}
+                style={{ width: 1500 }}
+                onChange={(_event, newPayGates) => {
+                  if (newPayGates) {
+                    setValue('paygate_id', newPayGates.id);
+                  }
+                }}
               />
             </Stack>
 
