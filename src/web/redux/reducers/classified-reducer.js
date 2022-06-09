@@ -48,6 +48,7 @@ const initialState = {
     message: { type: null, content: null }
   },
   getServiceHistory: {
+    loading: false,
     total: 0,
     items: [],
     page: 0,
@@ -66,17 +67,6 @@ function classifiedReducer(state = initialState, action) {
   let p = action.p || {};
 
   switch (action.type) {
-    case classifiedAction.CLEAR_ALL_GET_SERVICE_HISTORY:
-      return {
-        ...state,
-        getServiceHistory: {
-          loading: false,
-          pageCount: 0,
-          items: [],
-          message: { ...DEFAULT_MSG }
-        }
-      };
-
     // GET CLASSIFIED BY PHONE.
     case classifiedAction.getClassifiedExpiresByUserId.REQUEST: {
       return {
@@ -468,9 +458,9 @@ function classifiedReducer(state = initialState, action) {
         ...state,
         getServiceHistory: {
           ...state.getServiceHistory,
-          items: []
-        },
-        loading: true
+          items: [],
+          loading: true
+        }
       };
     }
     case classifiedAction.getServiceHistory.SUCCESS: {
@@ -484,9 +474,9 @@ function classifiedReducer(state = initialState, action) {
           items,
           total: total,
 
-          ...pageInfo
-        },
-        loading: false
+          ...pageInfo,
+          loading: false
+        }
       };
     }
     case classifiedAction.getServiceHistory.FAILURE: {
@@ -495,9 +485,9 @@ function classifiedReducer(state = initialState, action) {
         open: true,
         getServiceHistory: {
           ...state.getServiceHistory,
-          message: { type: 'error', content: action.error.message }
-        },
-        loading: false
+          message: { type: 'error', content: action.error?.message },
+          loading: false
+        }
       };
     }
 

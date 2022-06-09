@@ -315,7 +315,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                 e.preventDefault();
                 router.push(
                   {
-                    pathname: '/classifieds/service_history',
+                    pathname: '/classifieds/service-history',
                     hash: stringify({ id: id, offset: 0, limit: 20 })
                   },
                   null,
