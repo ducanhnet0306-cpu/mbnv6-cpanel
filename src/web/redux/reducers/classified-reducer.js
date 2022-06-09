@@ -41,7 +41,10 @@ const initialState = {
   },
 
   getClassifiedsWaitForReview: {
+    total: 0,
     items: [],
+    page: 0,
+    pageCount: 0,
     message: { type: null, content: null }
   },
   getServiceHistory: {
@@ -397,14 +400,18 @@ function classifiedReducer(state = initialState, action) {
       };
     }
     case classifiedAction.getClassifiedsWaitForReview.SUCCESS: {
-      let { items } = res;
-      addIndex(items, 0);
+      let { items, total } = res;
+      let pageInfo = getPageInfo(p.offset, 20, total);
+      addIndex(items, parseInt(p.offset));
 
       return {
         ...state,
         getClassifiedsWaitForReview: {
           ...state.getClassifiedsWaitForReview,
-          items
+          items,
+          total: total,
+
+          ...pageInfo
         },
         loading: false
       };
