@@ -25,6 +25,7 @@ import CategoryFilter from '../category-filter';
 import ReferTypeFilter from '../refer_type_filter';
 import { toast } from 'react-toastify';
 import CheckIcon from '@mui/icons-material/Check';
+import Head from 'next/head';
 
 const ITEM_HEIGHT = 48;
 const ITEM_PADDING_TOP = 8;
@@ -115,7 +116,7 @@ const city_data = [
   },
   {
     value: -1,
-    label: 'Chỉ tỉnh thành'
+    label: 'Không có tỉnh thành'
   }
 ];
 
@@ -126,7 +127,7 @@ const district_data = [
   },
   {
     value: -1,
-    label: 'Chỉ quận huyện'
+    label: 'Không có quận huyện'
   }
 ];
 
@@ -137,7 +138,7 @@ const refer_type_data = [
   },
   {
     value: -1,
-    label: 'Chỉ loại'
+    label: 'Không có loại'
   }
 ];
 
@@ -255,12 +256,21 @@ const Seo = () => {
     } else {
       setFilter([]);
     }
-
-    setInput({
-      ...input,
-      district_id: event.target.value,
-      refer_id: 0
-    });
+    let referTypeCode = refer_types.find(
+      r => r.id == input?.refer_type_id
+    )?.code;
+    if (referTypeCode !== 'brand' && referTypeCode !== 'model') {
+      setInput({
+        ...input,
+        district_id: event.target.value,
+        refer_id: 0
+      });
+    } else {
+      setInput({
+        ...input,
+        district_id: event.target.value
+      });
+    }
   };
 
   const handlePost = (e, offset) => {
@@ -343,17 +353,28 @@ const Seo = () => {
       if (paramsCategoryFilter[0] == 0) {
         setInput({
           ...input,
-          category_id: paramsCategoryFilter[0]
+          category_id: paramsCategoryFilter[0],
+          refer_id: 0
         });
         return;
       } else {
         Object.entries(paramsCategoryFilter).forEach(([key, value]) => {
           // lấy danh mục theo cấp từ trên xuống.
-          if (value > 0) {
-            setInput({
-              ...input,
-              category_id: paramsCategoryFilter[key]
-            });
+          if (value > 0 || value == -1) {
+            if (value == -1) {
+              setInput({
+                ...input,
+                refer_id: 0,
+                include_subcategory: true
+              });
+            } else {
+              setInput({
+                ...input,
+                category_id: paramsCategoryFilter[key],
+                refer_id: 0,
+                include_subcategory: false
+              });
+            }
           }
         });
       }
@@ -371,22 +392,12 @@ const Seo = () => {
         let referCode = refer_types.find(
           r => r.id === input?.refer_type_id
         )?.code;
-        if (
-          paramsReferTypeFilter &&
-          (referCode === 'brand' || referCode === 'model')
-        ) {
+        if (paramsReferTypeFilter && referCode === 'model') {
           // Set trị cho refer_id trường hợp có hiển thị brand và model
-          if (paramsReferTypeFilter.model_id > 0) {
-            setInput({
-              ...input,
-              refer_id: paramsReferTypeFilter.model_id
-            });
-          } else if (paramsReferTypeFilter.model_id == 0) {
-            setInput({
-              ...input,
-              refer_id: paramsReferTypeFilter.brand_id
-            });
-          }
+          setInput({
+            ...input,
+            refer_id: paramsReferTypeFilter.model_id
+          });
         }
       }
     }
@@ -397,7 +408,7 @@ const Seo = () => {
       let type = refer_types.find(r => r.id == referType)?.code;
 
       if (type !== undefined && input?.district_id !== undefined) {
-        if (input.district_id !== 0) {
+        if (input.district_id > 0) {
           switch (type) {
             case 'street': {
               return setFilter(streetsByDistrictId);
@@ -479,7 +490,10 @@ const Seo = () => {
       <Fragment>
         <Typography variant="subtitle2">{original.page_name}</Typography>
         <Typography variant="subtitle2">
-          Khu vực: {citiesConfigs[`${original.city_id}`].name}
+          Khu vực:{' '}
+          {citiesConfigs !== undefined &&
+            citiesConfigs !== null &&
+            citiesConfigs[`${original.city_id}`].name}
         </Typography>
       </Fragment>
     );
@@ -561,7 +575,10 @@ const Seo = () => {
   return (
     <>
       <MainContent>
-        <Title name="Danh sách SEO" url={{ pathname: '/seos/templates' }} />
+        <Head>
+          <title>Title/Description</title>
+        </Head>
+        <Title name="Title/Description" url={{ pathname: '/seos/templates' }} />
         <Paper>
           <div style={{ paddingTop: 15, paddingLeft: 15 }}>
             <Stack direction="row" spacing={3}>
@@ -691,11 +708,28 @@ const Seo = () => {
                     } else {
                       setDistricts([]);
                     }
-                    setInput({
-                      ...input,
-                      city_id: e.target.value,
-                      district_id: 0
-                    });
+                    setFilter([]);
+                    let referTypeCode = refer_types.find(
+                      r => r.id == input?.refer_type_id
+                    )?.code;
+                    if (
+                      referTypeCode !== 'brand' &&
+                      referTypeCode !== 'model'
+                    ) {
+                      // Trường hợp thay đổi city nếu không phải refer_type không phải brand hoặc model thì cập nhật lại refer_id = 0
+                      setInput({
+                        ...input,
+                        city_id: e.target.value,
+                        district_id: 0,
+                        refer_id: 0
+                      });
+                    } else {
+                      setInput({
+                        ...input,
+                        city_id: e.target.value,
+                        district_id: 0
+                      });
+                    }
                   }}
                 >
                   {city_data.map(option => (
@@ -745,6 +779,9 @@ const Seo = () => {
                 </Select>
               </FormControl>
             )}
+          </Stack>
+          <br />
+          <Stack style={{ paddingLeft: 15 }} direction="row" spacing={3}>
             <FormControl sx={{ minWidth: 200 }}>
               <InputLabel size={defaultSize} id="refer_type_id">
                 Loại
@@ -827,7 +864,11 @@ const Seo = () => {
 
                   defaultInput = {
                     ...defaultInput,
-                    ...input
+                    ...input,
+                    city_id: input.city_id !== -1 ? input.city_id : 0,
+                    district_id:
+                      input.district_id !== -1 ? input.district_id : 0,
+                    refer_id: input.refer_id !== -1 ? input.refer_id : 0
                   };
 
                   let inputCompact = defaultInput;
