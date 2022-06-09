@@ -1,4 +1,9 @@
-import { ICON_COLOR, LAYOUT_WIDTH, REFER_TYPES } from './const';
+import {
+  CLASSIFIED_STATES,
+  ICON_COLOR,
+  LAYOUT_WIDTH,
+  REFER_TYPES
+} from './const';
 import * as MuiIcon from '@mui/icons-material';
 import { parse } from 'query-string';
 
@@ -150,5 +155,54 @@ export const getTranTypesName = tran_type_id => {
       return 'Hủy thanh toán';
     case 54:
       return 'Hủy chuyển tiền';
+  }
+};
+
+export const getProcessState = process_state => {
+  switch (process_state) {
+    case CLASSIFIED_STATES.MACHINE:
+      return 'Máy duyệt';
+    case CLASSIFIED_STATES.WATING_TO_APPROVE:
+      return 'Chờ duyệt';
+    case CLASSIFIED_STATES.POSTED_AND_WAITING_TO_APPROVE:
+      return 'Đăng trước duyệt sau';
+    case CLASSIFIED_STATES.WAIT_TO_PRE_REVIEW:
+      return 'Chờ duyệt lại';
+    case CLASSIFIED_STATES.APPROVED:
+      return 'Được đăng';
+    case CLASSIFIED_STATES.REJECTED:
+      return 'Không đăng';
+  }
+};
+
+export const getStatus = status_id => {
+  switch (status_id) {
+    case 555:
+      return 'Đang hiển thị';
+    case 556:
+      return 'Cần mua dịch vụ';
+    case 557:
+      return 'Tin lỗi';
+    case 558:
+      return 'Tin khác';
+  }
+};
+
+export const getServices = service_id => {
+  switch (service_id) {
+    case 0:
+      return 'Không có';
+    case 1:
+      return 'VIP 3';
+    case 2:
+      return 'VIP 2';
+    case 4:
+      return 'VIP 1';
+    case 8:
+      return 'VIP Đặc biệt';
+    case 16:
+      return 'Tin nổi bật';
+    case 128:
+      return 'Tin thường';
   }
 };

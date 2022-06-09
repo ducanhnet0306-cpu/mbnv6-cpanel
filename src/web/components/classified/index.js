@@ -10,9 +10,15 @@ import {
 import { useRouter } from 'next/router';
 import { useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { DataTable, Title, Truncate, ButtonCells } from 'components/common';
+import { DataTable, Title, Truncate } from 'components/common';
+import { ButtonCellsClassified } from 'components/common/data-table/button-cells-classified';
 import * as yup from 'yup';
-import { classified_source, DATE_RANGE_TYPES } from 'utils';
+import {
+  classified_source,
+  DATE_RANGE_TYPES,
+  formatDateTime,
+  defaultDateFormat
+} from 'utils';
 import {
   Backdrop,
   Box,
@@ -38,6 +44,7 @@ import { formatISO } from 'date-fns';
 import { genHourOptions, genIncreamentDropdownData } from 'utils/util';
 import useGetUsernameById from 'hooks/useGetUsernameById';
 import Link from 'next/link';
+import { getStatus, getProcessState, getServices } from 'utils/util';
 
 const defaultWidth = { width: 200 };
 const defaultSx = { width: 200 };
@@ -193,16 +200,19 @@ const Classified = ({ isClassifiedWaitForReview }) => {
           </Button>
         </Typography>
         <Typography variant="subtitle1" color="gray">
-          Chuyên mục: {original.category_name}
+          Chuyên mục: {original.category_name} - Khu vực: {original.location}
         </Typography>
         <Typography variant="subtitle1" color="gray">
-          Khu vực: {original.location}
+          Người duyệt: {getUsernameById(original.processed_by)} - Thời gian
+          duyệt: {formatDateTime(original.processed_at, defaultDateFormat)}
         </Typography>
         <Typography variant="subtitle1" color="gray">
-          Người duyệt: {getUsernameById(original.processed_by)}
+          Người sửa: {getUsernameById(original.updated_by)} - Thời gian sửa:{' '}
+          {formatDateTime(original.update, defaultDateFormat)}
         </Typography>
         <Typography variant="subtitle1" color="gray">
-          Người sửa: {getUsernameById(original.updated_by)}
+          Trạng thái: {getProcessState(original.process_state)} - Trạng thái
+          tin: {getStatus(original.status_id)}
         </Typography>
       </>
     );
@@ -212,19 +222,43 @@ const Classified = ({ isClassifiedWaitForReview }) => {
     const { original } = cell.row;
     return (
       <>
-        <Typography variant="subtitle1">
-          Ngày gửi đăng: {original.created_display}
-        </Typography>
-        <Typography variant="subtitle1">..............</Typography>
         <Typography variant="subtitle1" color="gray">
           Mã tin: {original.id}
         </Typography>
+
         <Typography variant="subtitle1" color="gray">
-          Nguồn đăng: {original.source_name}
+          Ngày tạo: {formatDateTime(original.created, defaultDateFormat)}
         </Typography>
+
+        <Typography variant="subtitle1" color="gray">
+          Ngày hiển thị:{' '}
+          {formatDateTime(original.publish_at, defaultDateFormat)}
+        </Typography>
+
+        <Typography variant="subtitle1" color="gray">
+          Dịch vụ: {getServices(original.service_id)}
+        </Typography>
+
+        {original.service_id > 0 && (
+          <Typography variant="subtitle1" color="gray">
+            Ngày dịch vụ: Từ:{' '}
+            {formatDateTime(original.service_start, defaultDateFormat)} đến :{' '}
+            {formatDateTime(original.service_end, defaultDateFormat)}
+          </Typography>
+        )}
+
+        <Typography variant="subtitle1" color="gray">
+          Điện thoại liên hệ: {original.phone}
+        </Typography>
+
+        <Typography variant="subtitle1" color="gray">
+          Tên liên hệ: {original.contact_name}
+        </Typography>
+
         <Typography variant="subtitle1" color="gray">
           Thời điểm Up: {original.up_schedule_display}
         </Typography>
+
         <Typography variant="subtitle1" color="gray">
           Lượt xem: {original.total_views}
         </Typography>
@@ -237,7 +271,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
 
     return (
       <>
-        <ButtonCells
+        <ButtonCellsClassified
           buttons={[
             <Button
               color="warning"
@@ -270,7 +304,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
               variant="contained"
               onClick={handleClickOpen(up_schedule_display, id)}
             >
-              Thời gian up
+              Thời điểm up
             </Button>,
 
             <Button
@@ -314,12 +348,12 @@ const Classified = ({ isClassifiedWaitForReview }) => {
       },
       {
         Header: 'Nội Dung',
-        width: 500,
+        width: 800,
         Cell: cell => renderContent(cell)
       },
       {
         Header: 'Thông tin',
-        width: 150,
+        width: 300,
         Cell: cell => renderInformation(cell)
       },
       {
@@ -464,6 +498,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
     if (isClassifiedWaitForReview) {
       params.offset = offset;
       params.limit = limit;
+
       router.push(
         {
           pathname: '/classifieds',
@@ -475,7 +510,11 @@ const Classified = ({ isClassifiedWaitForReview }) => {
 
       dispatch(classifiedAction.getClassifieds.request(params));
     } else {
-      dispatch(classifiedAction.getClassifiedsWaitForReview.request());
+      dispatch(
+        classifiedAction.getClassifiedsWaitForReview.request({
+          offset: offset ?? 0
+        })
+      );
     }
   };
 
@@ -750,6 +789,16 @@ const Classified = ({ isClassifiedWaitForReview }) => {
             </Stack>
           </form>
         </Paper>
+      )}
+
+      {isClassifiedWaitForReview ? (
+        <Typography variant="subtitle1">
+          Tổng: {getClassifieds.total}
+        </Typography>
+      ) : (
+        <Typography variant="subtitle1">
+          Tổng: {getClassifiedsWaitForReview.total}
+        </Typography>
       )}
 
       <DataTable

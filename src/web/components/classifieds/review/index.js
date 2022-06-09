@@ -21,7 +21,8 @@ import {
   RadioGroup,
   Select,
   Stack,
-  TextField
+  TextField,
+  Typography
 } from '@mui/material';
 import { useRouter } from 'next/router';
 import { LoadingButton } from '@mui/lab';
@@ -32,7 +33,8 @@ import {
   MSG_TYPES,
   phonePattern,
   REFER_TYPES,
-  CLASSIFIED_STATES
+  CLASSIFIED_STATES,
+  defaultDateFormat
 } from 'utils';
 import {
   FieldInput,
@@ -45,6 +47,8 @@ import { toast } from 'react-toastify';
 import Link from 'next/link';
 import { ActionWrapper, WarningMessageWrapper } from './styles';
 import WarningIcon from '@mui/icons-material/Warning';
+import useGetUsernameById from 'hooks/useGetUsernameById';
+import { getStatus, getProcessState, getServices } from 'utils/util';
 
 const MUABAN_URL = process.env.MBNV6_FE_ROOT;
 
@@ -192,6 +196,8 @@ const ReviewClassified = () => {
   });
 
   const errorsRef = useRef(null);
+
+  const getUsernameById = useGetUsernameById();
 
   const {
     control,
@@ -385,6 +391,10 @@ const ReviewClassified = () => {
     }
   };
 
+  const onBackToList = () => {
+    router.back();
+  };
+
   const onNext = async () => {
     const { success, response } = await classifiedServices.getNext();
     if (success) {
@@ -443,341 +453,372 @@ const ReviewClassified = () => {
   );
 
   // url hiển thị cần có domain đọc từ environment.
-  const url = MUABAN_URL + '/' + watch('url');
+  const url = MUABAN_URL + watch('url');
 
   return (
-    <MainContent>
-      <form onSubmit={handleSubmit(onSubmit)}>
-        <Grid container spacing={defaultSpacing} mb={16} pt={2}>
-          {/* Thông tin chính. */}
-          <Grid item xs={7}>
-            <Stack spacing={defaultSpacing}>
-              <Controller
-                name="id"
-                control={control}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    label="Mã tin đăng"
-                    size={defaultSize}
-                    sx={defaultSx}
-                    disabled
-                  />
-                )}
-              />
-
-              <Controller
-                name="category"
-                control={control}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    label="Chuyên mục"
-                    size={defaultSize}
-                    sx={defaultSx}
-                    disabled
-                  />
-                )}
-              />
-
-              <FormControl fullWidth>
-                <InputLabel id="city_id_label">Tỉnh/thành</InputLabel>
-                <Controller
-                  name="city_id"
-                  control={control}
-                  render={({ field }) => (
-                    <Select
-                      {...field}
-                      labelId="city_id_label"
-                      label="Tỉnh/thành"
-                      sx={defaultSx}
-                      size={defaultSize}
-                      disabled
-                    >
-                      {cities.map(item => (
-                        <MenuItem key={item.id} value={item.id}>
-                          {item.name}
-                        </MenuItem>
-                      ))}
-                    </Select>
-                  )}
+    <form onSubmit={handleSubmit(onSubmit)}>
+      <Grid container spacing={defaultSpacing} mb={16} pt={2}>
+        {/* Thông tin chính. */}
+        <Grid item xs={7}>
+          <Stack spacing={defaultSpacing} direction="row">
+            <Controller
+              name="id"
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  label="Mã tin đăng"
+                  size={defaultSize}
+                  sx={defaultSx}
+                  disabled
                 />
-              </FormControl>
+              )}
+            />
 
-              <FormControl fullWidth>
-                <InputLabel id="district_id_label">Quận/huyện</InputLabel>
-                <Controller
-                  name="district_id"
-                  control={control}
-                  render={({ field }) => (
-                    <Select
-                      {...field}
-                      labelId="district_id_label"
-                      label="Quận/huyện"
-                      sx={defaultSx}
-                      size={defaultSize}
-                      disabled
-                    >
-                      {districts.map(item => (
-                        <MenuItem key={item.id} value={item.id}>
-                          {item.name}
-                        </MenuItem>
-                      ))}
-                    </Select>
-                  )}
+            <Controller
+              name="category"
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  label="Chuyên mục"
+                  size={defaultSize}
+                  sx={defaultSx}
+                  disabled
                 />
-              </FormControl>
+              )}
+            />
+          </Stack>
 
+          <Stack spacing={defaultSpacing} direction="row" sx={{ pt: 2 }}>
+            <FormControl>
+              <InputLabel id="city_id_label">Tỉnh/thành</InputLabel>
               <Controller
-                name="title"
+                name="city_id"
                 control={control}
                 render={({ field }) => (
-                  <TextField
+                  <Select
                     {...field}
-                    placeholder="Vui lòng nhập tiếng Việt có dấu"
-                    label={`Tiêu đề (${field.value.length}/${titleMaxLength})`}
-                    size={defaultSize}
-                    inputProps={{ maxLength: titleMaxLength }}
-                    error={!!errors.title}
-                    helperText={errors.title?.message}
-                    sx={{ maxWidth: '700px' }}
-                  />
-                )}
-              />
-
-              <Controller
-                name="body"
-                control={control}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    multiline
-                    minRows={3}
-                    placeholder="Vui lòng nhập tiếng Việt có dấu"
-                    label={`Nội dung (${field.value.length}/${bodyMaxLength})`}
-                    size={defaultSize}
-                    inputProps={{ maxLength: bodyMaxLength }}
-                    error={!!errors.body}
-                    helperText={errors.body?.message}
-                    sx={{ maxWidth: '700px' }}
-                  />
-                )}
-              />
-
-              <Controller
-                name="contact_name"
-                control={control}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    label="Tên liên hệ"
-                    size={defaultSize}
+                    labelId="city_id_label"
+                    label="Tỉnh/thành"
                     sx={defaultSx}
-                  />
-                )}
-              />
-
-              <Controller
-                name="phone"
-                control={control}
-                render={({ field }) => (
-                  <PhoneInput
-                    {...field}
-                    sx={defaultSx}
-                    label="Số điện thoại"
                     size={defaultSize}
-                    error={!!errors.phone}
-                    helperText={errors.phone?.message}
-                  />
-                )}
-              />
-
-              <Controller
-                name="video_url"
-                control={control}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    label="Link youtube"
-                    size={defaultSize}
-                    sx={defaultSx}
-                  />
-                )}
-              />
-
-              <Upload
-                name="images"
-                title="Hình ảnh"
-                multiple
-                refer_type_id={refer_type_id}
-                onChange={onFilesChange}
-                data={watch('images')}
-              />
-
-              <div>
-                <LabelWrapper>Link hiển thị:</LabelWrapper>
-                <a href={url} target="_blank">
-                  {url}
-                </a>
-              </div>
-
-              <Controller
-                name="publish_at"
-                control={control}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    value={formatDateTime(field.value, dateTimeFormat)}
-                    label="Ngày hiển thị"
-                    size={defaultSize}
-                    sx={defaultSx}
                     disabled
-                  />
+                  >
+                    {cities.map(item => (
+                      <MenuItem key={item.id} value={item.id}>
+                        {item.name}
+                      </MenuItem>
+                    ))}
+                  </Select>
                 )}
               />
+            </FormControl>
 
+            <FormControl>
+              <InputLabel id="district_id_label">Quận/huyện</InputLabel>
               <Controller
-                name="created"
+                name="district_id"
                 control={control}
                 render={({ field }) => (
-                  <TextField
+                  <Select
                     {...field}
-                    value={formatDateTime(field.value, dateTimeFormat)}
-                    label="Ngày đăng"
-                    size={defaultSize}
+                    labelId="district_id_label"
+                    label="Quận/huyện"
                     sx={defaultSx}
+                    size={defaultSize}
                     disabled
-                  />
+                  >
+                    {districts.map(item => (
+                      <MenuItem key={item.id} value={item.id}>
+                        {item.name}
+                      </MenuItem>
+                    ))}
+                  </Select>
                 )}
               />
+            </FormControl>
+          </Stack>
 
-              <Controller
-                name="updated"
-                control={control}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    value={formatDateTime(field.value, dateTimeFormat)}
-                    label="Ngày cập nhật"
-                    size={defaultSize}
-                    sx={defaultSx}
-                    disabled
-                  />
-                )}
-              />
+          <Stack spacing={defaultSpacing} sx={{ pt: 2 }}>
+            <Controller
+              name="title"
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  placeholder="Vui lòng nhập tiếng Việt có dấu"
+                  label={`Tiêu đề (${field.value.length}/${titleMaxLength})`}
+                  size={defaultSize}
+                  inputProps={{ maxLength: titleMaxLength }}
+                  error={!!errors.title}
+                  helperText={errors.title?.message}
+                  sx={{ maxWidth: '700px' }}
+                />
+              )}
+            />
 
-              {/* Lỗi tin đăng. */}
-              {watch('process_state') == CLASSIFIED_STATES.REJECTED &&
-                renderClassifiedErrors()}
-            </Stack>
-          </Grid>
+            <Controller
+              name="body"
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  multiline
+                  minRows={3}
+                  placeholder="Vui lòng nhập tiếng Việt có dấu"
+                  label={`Nội dung (${field.value.length}/${bodyMaxLength})`}
+                  size={defaultSize}
+                  inputProps={{ maxLength: bodyMaxLength }}
+                  error={!!errors.body}
+                  helperText={errors.body?.message}
+                  sx={{ maxWidth: '700px' }}
+                />
+              )}
+            />
 
-          <Grid item xs="auto">
-            <Divider orientation="vertical" />
-          </Grid>
+            <div>
+              <LabelWrapper>Link hiển thị:</LabelWrapper>
+              <a href={url} target="_blank">
+                {url}
+              </a>
+            </div>
 
-          {/* Thông tin mở rộng (vehicles, projects, ...). */}
-          <Grid item xs={4}>
-            <h2>Thông tin mở rộng</h2>
+            <Controller
+              name="video_url"
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  label="Link youtube"
+                  size={defaultSize}
+                  sx={defaultSx}
+                />
+              )}
+            />
+          </Stack>
 
-            <Stack spacing={defaultSpacing}>
-              {classified &&
-                postingConfigs &&
-                Object.keys(postingConfigs.fields).map(fieldKey => {
-                  // Nếu là field mở rộng mới hiển thị.
-                  if (!mainFields.includes(fieldKey)) {
-                    // id của item trong posting config.
-                    const itemId = postingConfigs.fields[fieldKey];
-                    const field = postingConfigs.items[itemId];
-                    let parent_value = undefined;
-                    if (field.parent_id) {
-                      const parentKey =
-                        postingConfigs.items[field.parent_id]?.name;
-                      parent_value = classified[parentKey];
-                    }
-                    return (
-                      <FieldInput
-                        key={itemId}
-                        {...field}
-                        value={classified[fieldKey]}
-                        parent_value={parent_value}
-                      />
-                    );
-                  }
-                })}
-            </Stack>
-          </Grid>
+          <Stack spacing={defaultSpacing} direction="row" sx={{ pt: 2 }}>
+            <Controller
+              name="contact_name"
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  label="Tên liên hệ"
+                  size={defaultSize}
+                  sx={defaultSx}
+                />
+              )}
+            />
+
+            <Controller
+              name="phone"
+              control={control}
+              render={({ field }) => (
+                <PhoneInput
+                  {...field}
+                  sx={defaultSx}
+                  label="Số điện thoại"
+                  size={defaultSize}
+                  error={!!errors.phone}
+                  helperText={errors.phone?.message}
+                />
+              )}
+            />
+          </Stack>
+
+          <Upload
+            name="images"
+            title="Hình ảnh"
+            multiple
+            refer_type_id={refer_type_id}
+            onChange={onFilesChange}
+            data={watch('images')}
+          />
+
+          <Stack spacing={defaultSpacing} direction="row" sx={{ pt: 2 }}>
+            <Controller
+              name="updated"
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  value={formatDateTime(field.value, dateTimeFormat)}
+                  label="Ngày cập nhật"
+                  size={defaultSize}
+                  sx={defaultSx}
+                  disabled
+                />
+              )}
+            />
+
+            <Controller
+              name="updated_by"
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  value={getUsernameById(field.value)}
+                  label="Người sửa"
+                  size={defaultSize}
+                  sx={defaultSx}
+                  disabled
+                />
+              )}
+            />
+          </Stack>
+
+          {/* Lỗi tin đăng. */}
+          {watch('process_state') == CLASSIFIED_STATES.REJECTED &&
+            renderClassifiedErrors()}
         </Grid>
 
-        {/* Actions */}
-        <ActionWrapper>
-          <Stack spacing={defaultSpacing} alignItems="center">
-            <>
-              {is_locked && (
-                <WarningMessageWrapper>
-                  <WarningIcon /> {getClassifiedMessage.content}
-                </WarningMessageWrapper>
-              )}
-            </>
+        <Grid item xs="auto">
+          <Divider orientation="vertical" />
+        </Grid>
 
-            <Stack spacing={defaultSpacing} direction="row">
-              <Controller
-                name="process_state"
-                control={control}
-                render={({ field }) => (
-                  <RadioGroup {...field} row>
-                    <FormControlLabel
-                      value={CLASSIFIED_STATES.APPROVED}
-                      control={<Radio />}
-                      label="Duyệt đăng"
+        {/* Thông tin mở rộng (vehicles, projects, ...). */}
+        <Grid item xs={4}>
+          <h2>Thông tin mở rộng</h2>
+
+          <Stack spacing={defaultSpacing}>
+            {classified &&
+              postingConfigs &&
+              Object.keys(postingConfigs.fields).map(fieldKey => {
+                // Nếu là field mở rộng mới hiển thị.
+                if (!mainFields.includes(fieldKey)) {
+                  // id của item trong posting config.
+                  const itemId = postingConfigs.fields[fieldKey];
+                  const field = postingConfigs.items[itemId];
+                  let parent_value = undefined;
+                  if (field.parent_id) {
+                    const parentKey =
+                      postingConfigs.items[field.parent_id]?.name;
+                    parent_value = classified[parentKey];
+                  }
+                  return (
+                    <FieldInput
+                      key={itemId}
+                      {...field}
+                      value={classified[fieldKey]}
+                      parent_value={parent_value}
                     />
-                    <FormControlLabel
-                      value={CLASSIFIED_STATES.REJECTED}
-                      control={<Radio />}
-                      label="Không đăng"
-                    />
-                  </RadioGroup>
-                )}
-              />
-
-              <LoadingButton
-                id={buttonIds.save}
-                type="submit"
-                variant="outlined"
-                loading={loadingButtons[buttonIds.save]}
-                disabled={disabledButton()}
-              >
-                Lưu tin
-              </LoadingButton>
-
-              <LoadingButton
-                id={buttonIds.save_and_next}
-                variant="outlined"
-                type="submit"
-                loading={loadingButtons[buttonIds.save_and_next]}
-                disabled={disabledButton()}
-              >
-                Lưu &amp; tin kế
-              </LoadingButton>
-
-              <Button
-                variant="outlined"
-                onClick={onNext}
-                disabled={disabledButton()}
-              >
-                Tin kế
-              </Button>
-
-              <Button variant="outlined" disabled={disabledButton()}>
-                <Link href={`${MUABAN_URL}/dang-tin#id=${classified?.id}`}>
-                  <a target="_blank">Sửa tin</a>
-                </Link>
-              </Button>
-            </Stack>
+                  );
+                }
+              })}
           </Stack>
-        </ActionWrapper>
-      </form>
-    </MainContent>
+          <Stack>
+            <Typography>
+              Người duyệt: {getUsernameById(classified?.processed_by ?? 0)} -
+              Thời gian duyệt:{' '}
+              {formatDateTime(
+                classified?.processed_at ?? '',
+                defaultDateFormat
+              )}
+            </Typography>
+            <Typography variant="subtitle1">
+              Trạng thái: {getProcessState(classified?.process_state ?? 0)} -
+              Trạng thái tin: {getStatus(classified?.status_id ?? 0)}
+            </Typography>
+            <Typography variant="subtitle1">
+              Mã tin: {classified?.id ?? 0}
+            </Typography>
+            <Typography variant="subtitle1">
+              Ngày tạo:{' '}
+              {formatDateTime(classified?.created ?? '', defaultDateFormat)}
+            </Typography>
+            <Typography variant="subtitle1">
+              Ngày hiển thị:{' '}
+              {formatDateTime(classified?.publish_at ?? '', defaultDateFormat)}
+            </Typography>
+
+            <Typography variant="subtitle1">
+              Dịch vụ: {getServices(classified?.service_id ?? 0)}
+            </Typography>
+
+            <Typography variant="subtitle1">
+              Điện thoại liên hệ: {classified?.phone ?? ''}
+            </Typography>
+
+            <Typography variant="subtitle1">
+              Tên liên hệ: {classified?.contact_name ?? ''}
+            </Typography>
+          </Stack>
+        </Grid>
+      </Grid>
+
+      {/* Actions */}
+      <ActionWrapper>
+        <Stack spacing={defaultSpacing} alignItems="center">
+          <>
+            {is_locked && (
+              <WarningMessageWrapper>
+                <WarningIcon /> {getClassifiedMessage.content}
+              </WarningMessageWrapper>
+            )}
+          </>
+
+          <Stack spacing={defaultSpacing} direction="row">
+            <Controller
+              name="process_state"
+              control={control}
+              render={({ field }) => (
+                <RadioGroup {...field} row>
+                  <FormControlLabel
+                    value={CLASSIFIED_STATES.APPROVED}
+                    control={<Radio />}
+                    label="Duyệt đăng"
+                  />
+                  <FormControlLabel
+                    value={CLASSIFIED_STATES.REJECTED}
+                    control={<Radio />}
+                    label="Không đăng"
+                  />
+                </RadioGroup>
+              )}
+            />
+
+            <LoadingButton
+              id={buttonIds.save}
+              type="submit"
+              variant="outlined"
+              loading={loadingButtons[buttonIds.save]}
+              disabled={disabledButton()}
+            >
+              Lưu tin
+            </LoadingButton>
+
+            <LoadingButton
+              id={buttonIds.save_and_next}
+              variant="outlined"
+              type="submit"
+              loading={loadingButtons[buttonIds.save_and_next]}
+              disabled={disabledButton()}
+            >
+              Lưu &amp; tin kế
+            </LoadingButton>
+
+            <Button
+              variant="outlined"
+              onClick={onNext}
+              disabled={disabledButton()}
+            >
+              Tin kế
+            </Button>
+
+            <Button variant="outlined" disabled={disabledButton()}>
+              <Link href={`${MUABAN_URL}/dang-tin#id=${classified?.id}`}>
+                <a target="_blank">Sửa tin</a>
+              </Link>
+            </Button>
+            <Button variant="outlined" onClick={onBackToList}>
+              Quay lại
+            </Button>
+          </Stack>
+        </Stack>
+      </ActionWrapper>
+    </form>
   );
 };
 
