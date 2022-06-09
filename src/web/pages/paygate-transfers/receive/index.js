@@ -11,9 +11,10 @@ import {
   Paper,
   Select,
   Stack,
+  TextareaAutosize,
   TextField
 } from '@mui/material';
-import { Title } from 'components/common';
+import { RenderCurrency, Title } from 'components/common';
 import { Controller, useForm } from 'react-hook-form';
 import { DateFilterForm } from 'components/common/date-filter';
 import { useMemo, useState, useEffect } from 'react';
@@ -27,12 +28,12 @@ import {
   defaultDateTimeFormat,
   MSG_TYPES,
   PAYGATE_TRANSFER_STATUS,
-  DATE_RANGE_TYPES,
-  formatNumber
+  DATE_RANGE_TYPES
 } from 'utils';
 import { format } from 'date-fns';
 import { walletPaygateServices } from 'services';
 import ComboBox from 'components/common/combobox';
+import SimpleNumberInput from 'components/common/simple-number-input';
 
 const defaultSpacing = 3;
 const defaultWidth = { width: 200 };
@@ -111,10 +112,6 @@ const PaygateTransfers = () => {
     updateReject: updateRejectMessage
   } = useSelector(state => state.paygateTransfer);
 
-  const handleChange = event => {
-    setToComment(event.target.value);
-  };
-
   const handleClickOpenReceive =
     (id, from_paygate_name, transfer_date, amount) => event => {
       setOpenReceive(true);
@@ -122,7 +119,7 @@ const PaygateTransfers = () => {
       setPaygateTransferItem({
         ...paygateTransfersItem,
         fromPaygate: from_paygate_name,
-        transferDate: format(new Date(transfer_date), 'HH:mm dd/MM/yyyy'),
+        transferDate: format(new Date(transfer_date), defaultDateTimeFormat),
         amount: amount,
         id: id
       });
@@ -139,7 +136,7 @@ const PaygateTransfers = () => {
       setPaygateTransferItem({
         ...paygateTransfersItem,
         fromPaygate: from_paygate_name,
-        transferDate: format(new Date(transfer_date), 'HH:mm dd/MM/yyyy'),
+        transferDate: format(new Date(transfer_date), defaultDateTimeFormat),
         amount: amount,
         id: id,
         from_comment: from_comment,
@@ -283,8 +280,6 @@ const PaygateTransfers = () => {
     if (unmounted === false) {
       if (success) {
         setSenders([option_all, option_send_my_self, ...response]);
-      } else {
-        toast.error(response.message || 'Không lấy được Danh sách Người gửi');
       }
     }
   };
@@ -294,8 +289,6 @@ const PaygateTransfers = () => {
     if (unmounted === false) {
       if (success) {
         setReceiver([option_all, option_receive_my_self, ...response]);
-      } else {
-        toast.error(response.message || 'Không lấy được danh sách Người nhận');
       }
     }
   };
@@ -362,14 +355,7 @@ const PaygateTransfers = () => {
       Header: 'Số tiền',
       accessor: 'amount',
       width: 170,
-      Cell: cell => (
-        <>
-          {cell.row.values.amount !== undefined &&
-          cell.row.values.amount !== null
-            ? formatNumber(cell.row.values.amount, 0, true)
-            : ''}
-        </>
-      )
+      Cell: RenderCurrency
     },
     {
       Header: 'Ngày nộp',
@@ -499,7 +485,7 @@ const PaygateTransfers = () => {
       />
 
       <Dialog open={openReceive}>
-        <DialogTitle>Nhận tiền</DialogTitle>
+        <DialogTitle>Thông tin người nộp</DialogTitle>
         <DialogContent>
           <Stack spacing={2} style={{ padding: '10px' }}>
             <TextField
@@ -514,11 +500,12 @@ const PaygateTransfers = () => {
               disabled
               value={paygateTransfersItem.transferDate}
             />
-            <TextField
-              id="amount"
-              label="Số tiền"
+            <SimpleNumberInput
               disabled
               value={paygateTransfersItem.amount}
+              label="Số tiền"
+              size="medium"
+              width={200}
             />
           </Stack>
         </DialogContent>
@@ -529,7 +516,7 @@ const PaygateTransfers = () => {
       </Dialog>
 
       <Dialog open={openReject}>
-        <DialogTitle>Không nhận</DialogTitle>
+        <DialogTitle>Thông tin người nộp</DialogTitle>
         <DialogContent>
           <Stack spacing={2} style={{ padding: '10px' }}>
             <TextField
@@ -544,21 +531,31 @@ const PaygateTransfers = () => {
               disabled
               value={paygateTransfersItem.transferDate}
             />
-            <TextField
-              id="amount"
-              label="Số tiền"
+            <SimpleNumberInput
               disabled
               value={paygateTransfersItem.amount}
+              label="Số tiền"
+              size="medium"
+              width={200}
             />
             <TextField
               error={errorToComment}
               id="note_id"
               label="Ghi chú"
               multiline
-              maxRows={4}
+              maxRows={5}
               value={toComment}
               helperText={errorToComment ? 'Vui lòng nhâp lý do' : ''}
-              onChange={handleChange}
+              onChange={e => setToComment(e.target.value)}
+              InputProps={{
+                inputComponent: TextareaAutosize,
+                inputProps: {
+                  minRows: 3,
+                  style: {
+                    resize: 'auto'
+                  }
+                }
+              }}
             />
           </Stack>
         </DialogContent>

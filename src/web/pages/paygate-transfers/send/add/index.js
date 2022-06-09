@@ -1,14 +1,15 @@
 import {
   TextareaAutosize,
-  TextField,
   Box,
   Button,
   Stack,
   Paper,
   CircularProgress,
-  Backdrop
+  Backdrop,
+  TextField
 } from '@mui/material';
-import { NumberInput, Title } from 'components/common';
+import { SimpleAlert } from 'components/common/simple-alert';
+import { Title } from 'components/common';
 import { MainContent } from 'components/layout/common';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
@@ -16,6 +17,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { walletPaygateAction } from 'redux/actions';
 import { paygateTransferAction } from 'redux/actions/paygate-transfer-action';
+import SimpleNumberInput from 'components/common/simple-number-input';
 
 const defaultInput = {
   amount: 0,
@@ -25,6 +27,7 @@ const Add = () => {
   const router = useRouter();
   const dispatch = useDispatch();
   const [input, setInput] = useState(defaultInput);
+  const [openAlert, setOpenAlert] = useState(false);
 
   const {
     totalDebt,
@@ -60,18 +63,22 @@ const Add = () => {
   }, [paygateMessage, paygateTransferMessage]);
 
   useEffect(() => {
-    setInput({
-      ...input,
-      amount: totalDebt
-    });
+    setInput({ ...input, amount: totalDebt });
   }, [totalDebt]);
 
   const onClickAdd = () => {
-    dispatch(paygateTransferAction.addPaygateTranfer.request(input));
+    if (receiveInfo !== undefined) {
+      dispatch(paygateTransferAction.addPaygateTranfer.request(input));
+    } else {
+      setOpenAlert(true);
+    }
   };
 
   const onClickCalculateTotalDebt = () => {
     dispatch(walletPaygateAction.calculateTotalDebt.request());
+  };
+  const onAmountChange = amount => {
+    setInput({ ...input, amount: amount });
   };
 
   return (
@@ -86,28 +93,15 @@ const Add = () => {
       <Box m={4}>
         <Paper sx={{ padding: 2, maxWidth: 500 }}>
           <Stack spacing={2}>
-            <TextField
-              label="Người nhận"
-              value={receiveInfo?.receive_name ?? ''}
-              size="small"
-              aria-readonly
-              error={!paygateLoading && receiveInfo == undefined}
-              helperText={
-                !paygateLoading && receiveInfo == undefined
-                  ? 'Lỗi lấy dữ liệu'
-                  : ' '
-              }
-            />
+            <label>
+              Người nhận:{' '}
+              {receiveInfo?.receive_name ? receiveInfo.receive_name : ''}
+            </label>
             <Stack direction="row" spacing={2}>
-              <NumberInput
+              <SimpleNumberInput
                 value={input.amount}
-                label="Số tiền"
-                size="small"
-                sx={{ width: 300 }}
-                error={false}
-                helperText=""
-                isCurrency={true}
-                onChange={onChange('amount')}
+                onChange={onAmountChange}
+                label="Số tiền nộp"
               />
               <Button
                 variant="contained"
@@ -119,15 +113,24 @@ const Add = () => {
                 Tính tổng nợ
               </Button>
             </Stack>
-            <TextareaAutosize
-              placeholder="Ghi chú"
-              aria-label="minimum height"
-              aria-valuemax={250}
-              minRows={10}
+            <TextField
+              id="note_id"
+              label="Ghi chú"
+              multiline
+              maxRows={5}
               value={input.from_comment}
-              style={{ border: '1px solid ' }}
               onChange={onChange('from_comment')}
+              InputProps={{
+                inputComponent: TextareaAutosize,
+                inputProps: {
+                  minRows: 10,
+                  style: {
+                    resize: 'auto'
+                  }
+                }
+              }}
             />
+
             <Button
               variant="contained"
               color="warning"
@@ -147,6 +150,16 @@ const Add = () => {
           </Stack>
         </Paper>
       </Box>
+      <SimpleAlert
+        title="Thông báo"
+        content={'Tài khoản của bạn chưa được thiếp lập để thực hiện nộp tiền'}
+        onClick={() => {
+          setOpenAlert(false);
+          router.back();
+        }}
+        open={openAlert}
+        buttonTitle="Quay lại"
+      />
     </MainContent>
   );
 };
