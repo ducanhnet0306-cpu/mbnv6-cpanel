@@ -47,7 +47,7 @@ const defaultParamsReferTypeFilter = {
   model_id: 0
 };
 
-const defaultLimit = 20
+const defaultLimit = 20;
 
 const defaultParamsCategoryFilter = {
   0: 0
@@ -312,7 +312,7 @@ const Seos = () => {
 
   const onPageChange = (e, page) => {
     let offset = page === 1 ? 0 : (page - 1) * defaultLimit;
-    handlePost({preventDefault:x=>x}, offset);
+    handlePost({ preventDefault: x => x }, offset);
   };
 
   // Effects.
@@ -882,6 +882,9 @@ const Seos = () => {
                 </Select>
               </FormControl>
             )}
+          </Stack>
+          <br />
+          <Stack style={{ paddingLeft: 15 }} direction="row" spacing={3}>
             <FormControl sx={{ minWidth: 200 }}>
               <InputLabel size={defaultSize} id="refer_type_id">
                 Loại

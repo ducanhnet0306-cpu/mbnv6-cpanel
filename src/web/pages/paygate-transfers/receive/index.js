@@ -33,7 +33,7 @@ import {
 import { format } from 'date-fns';
 import { walletPaygateServices } from 'services';
 import ComboBox from 'components/common/combobox';
-import SimpleNumberInput from 'components/common/simple-number-input';
+import MoneyTextBox from 'components/common/money-textbox';
 
 const defaultSpacing = 3;
 const defaultWidth = { width: 200 };
@@ -500,7 +500,7 @@ const PaygateTransfers = () => {
               disabled
               value={paygateTransfersItem.transferDate}
             />
-            <SimpleNumberInput
+            <MoneyTextBox
               disabled
               value={paygateTransfersItem.amount}
               label="Số tiền"
@@ -531,7 +531,7 @@ const PaygateTransfers = () => {
               disabled
               value={paygateTransfersItem.transferDate}
             />
-            <SimpleNumberInput
+            <MoneyTextBox
               disabled
               value={paygateTransfersItem.amount}
               label="Số tiền"
