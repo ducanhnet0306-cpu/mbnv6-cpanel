@@ -1,4 +1,5 @@
 import useGetUsernameById from 'hooks/useGetUsernameById';
+import Head from 'next/head';
 import { useSelector } from 'react-redux';
 
 const Index = () => {
@@ -8,6 +9,10 @@ const Index = () => {
 
   return (
     <>
+      <Head>
+        <title>Trang chủ</title>
+      </Head>
+
       {id > 0 && (
         <div>
           Chào mừng {getUsernameById(id)} đến với Cpanel của Muaban.net.
