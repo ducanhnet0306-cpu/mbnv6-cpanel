@@ -1,5 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Header, LayoutVertical, Main, MainContent, Sidebar } from '../common';
+import {
+  Header,
+  LayoutVertical,
+  Main,
+  MainContainer,
+  MainContent,
+  Sidebar
+} from '../common';
 import GlobalStyle from 'styles/global-style';
 import { Collapse } from '@mui/material';
 
@@ -62,7 +69,9 @@ export const VerticalLayout = ({ children, defaultOpen }) => {
               onOutHover={onOutHover}
             />
           </Collapse>
-          <MainContent>{children}</MainContent>
+          <MainContainer>
+            <MainContent>{children}</MainContent>
+          </MainContainer>
         </Main>
       </LayoutVertical>
     </>

@@ -9,11 +9,16 @@ import {
 } from '@mui/material';
 import { Fragment, useRef, useState } from 'react';
 
-const defaultProps = { buttons: [], variant: 'contained', color: 'primary' };
+const defaultProps = {
+  buttons: [],
+  variant: 'contained',
+  color: 'primary',
+  justifyContent: 'center'
+};
 const MAX_SHOW_BUTTONS = 2;
 const defaultSx = { width: 150 };
 
-const ButtonCells = ({ buttons, variant, color }) => {
+const ButtonCells = ({ buttons, variant, color, justifyContent }) => {
   const showMore = buttons.length > MAX_SHOW_BUTTONS;
   const showButtons = buttons.slice(0, MAX_SHOW_BUTTONS);
   const hiddenButtons = buttons.slice(MAX_SHOW_BUTTONS);
@@ -34,7 +39,7 @@ const ButtonCells = ({ buttons, variant, color }) => {
   };
 
   return (
-    <Stack direction="row" spacing={1}>
+    <Stack direction="row" spacing={1} justifyContent={justifyContent}>
       {showButtons.map((button, index) => {
         return <Fragment key={index}>{button}</Fragment>;
       })}
@@ -52,6 +57,7 @@ const ButtonCells = ({ buttons, variant, color }) => {
             aria-expanded={open ? 'true' : undefined}
             aria-label="select merge strategy"
             aria-haspopup="menu"
+            variant={variant}
             onClick={handleToggle}
           >
             ...

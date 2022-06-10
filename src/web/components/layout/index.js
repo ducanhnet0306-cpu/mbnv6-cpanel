@@ -3,6 +3,7 @@ import { LayoutContext } from './common';
 import { LayoutType } from 'resources';
 import { HorizontalLayout, VerticalLayout } from './types';
 import { useSelector } from 'react-redux';
+import Head from 'next/head';
 
 export const Layout = ({ children }) => {
   const layoutContext = useContext(LayoutContext);
@@ -38,18 +39,29 @@ export const Layout = ({ children }) => {
     }
   }, [location.pathname, menuConfig]);
 
-  switch (layoutContext.theme) {
-    case LayoutType.horizontal: {
-      return <HorizontalLayout>{children}</HorizontalLayout>;
+  const renderLayout = () => {
+    switch (layoutContext.theme) {
+      case LayoutType.horizontal: {
+        return <HorizontalLayout>{children}</HorizontalLayout>;
+      }
+      case LayoutType.vertical: {
+        return <VerticalLayout defaultOpen>{children}</VerticalLayout>;
+      }
+      case LayoutType.minimal: {
+        return <VerticalLayout defaultOpen={false}>{children}</VerticalLayout>;
+      }
+      default: {
+        return null;
+      }
     }
-    case LayoutType.vertical: {
-      return <VerticalLayout defaultOpen>{children}</VerticalLayout>;
-    }
-    case LayoutType.minimal: {
-      return <VerticalLayout defaultOpen={false}>{children}</VerticalLayout>;
-    }
-    default: {
-      return null;
-    }
-  }
+  };
+
+  return (
+    <>
+      <Head>
+        <title>{layoutContext.selectedMenu?.name}</title>
+      </Head>
+      {renderLayout()}
+    </>
+  );
 };
