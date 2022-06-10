@@ -34,14 +34,17 @@ const Main = styled.div`
   bottom: 0;
 `;
 
-const MainContent = styled.div`
-  display: flex;
-  flex-direction: column;
+const MainContainer = styled.main`
   width: 100%;
   max-height: 100%;
   overflow: auto;
+  background-color: #f9f9f9;
+`;
+
+const MainContent = styled.div`
+  display: flex;
+  flex-direction: column;
   padding: 24px 32px;
-  background-color: #F9F9F9;
 `;
 
 const Text = styled.div`
@@ -65,5 +68,6 @@ export {
   LayoutVertical,
   Main,
   MainContent,
+  MainContainer,
   Text
 };
