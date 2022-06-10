@@ -48,6 +48,7 @@ import {
   MSG_TYPES,
   formatNumber
 } from 'utils';
+import { UrlConst } from 'resources';
 
 const defaultSx = { width: 200 };
 const defaultPage = 1;
@@ -577,6 +578,23 @@ const Agent = () => {
               }}
             >
               {'Cấp con'}
+            </Button>,
+            <Button
+              color="success"
+              size="small"
+              variant="outlined"
+              onClick={e => {
+                router.push(
+                  {
+                    pathname: UrlConst.DepositCash,
+                    hash: stringify({ phone })
+                  },
+                  null,
+                  { shallow: false }
+                );
+              }}
+            >
+              Nạp tiền
             </Button>
           ]}
         />
