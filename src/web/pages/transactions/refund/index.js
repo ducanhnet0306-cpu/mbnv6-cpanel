@@ -176,8 +176,6 @@ function WarningConfirm(props) {
       <DialogTitle>Cảnh báo giao dịch tài khoản</DialogTitle>
       <DialogContent>
         {data?.message}
-        <br />
-        <i>Mã lỗi: {data?.code}</i>
       </DialogContent>
       <DialogActions>
         <Stack sx={{ flex: 1 }} gap={2} direction="row" justifyContent="center">

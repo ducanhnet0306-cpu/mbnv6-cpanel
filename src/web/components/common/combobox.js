@@ -1,7 +1,7 @@
 import { Autocomplete, TextField } from '@mui/material';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { forwardRef, useCallback, useEffect } from 'react';
 
-export default function ComboBox(props) {
+const ComboBox = forwardRef(function (props, ref) {
   const {
     options = [],
     label = '',
@@ -12,6 +12,8 @@ export default function ComboBox(props) {
     noOptionsText = 'Không tìm thấy',
     onChange,
     onRawChange,
+    error,
+    helperText,
     inputProps = {},
     ...theRestProps
   } = props;
@@ -32,17 +34,20 @@ export default function ComboBox(props) {
   }, [value, options]);
 
   // Function
-  const _onChange = useCallback((e, newValue) => {
-    if (onRawChange) {
-      onRawChange(newValue);
-    }
-    if (onChange) {
-      if (newValue !== null) {
-        newValue = newValue[valueAttribute];
+  const _onChange = useCallback(
+    (e, newValue) => {
+      if (onRawChange) {
+        onRawChange(newValue);
       }
-      onChange(newValue);
-    }
-  }, []);
+      if (onChange) {
+        if (newValue !== null) {
+          newValue = newValue[valueAttribute];
+        }
+        onChange(newValue);
+      }
+    },
+    [onChange, onRawChange]
+  );
 
   const _onInputChange = useCallback((e, newInputValue) => {
     setInputValue(newInputValue);
@@ -58,6 +63,7 @@ export default function ComboBox(props) {
   return (
     <Autocomplete
       {...theRestProps}
+      ref={ref}
       value={_value}
       onChange={_onChange}
       inputValue={inputValue}
@@ -67,11 +73,20 @@ export default function ComboBox(props) {
       isOptionEqualToValue={_isOptionEqualToValue}
       getOptionLabel={x => x[labelAttribute]}
       renderInput={params => (
-        <TextField {...params} {...inputProps} size={size} label={label} />
+        <TextField
+          {...params}
+          {...inputProps}
+          size={size}
+          label={label}
+          error={error}
+          helperText={helperText}
+        />
       )}
     />
   );
-}
+});
+
+export default ComboBox;
 
 // export function ComboBox_TEST() {
 //   const top100Films = [
@@ -92,7 +107,9 @@ export default function ComboBox(props) {
 //     onChange: setValue,
 //     onRawChange: () => {},
 //     inputProps: { sx: { border: '10px solid green' } },
-//     sx: { background: 'red' }
+//     sx: { background: 'red' },
+//     error: {true},
+//     helperText: "testtest"
 //   };
 
 //   return (
