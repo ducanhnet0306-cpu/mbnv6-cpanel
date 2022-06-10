@@ -7,7 +7,6 @@ import {
   Select,
   FormControl,
   Autocomplete,
-  Popper,
   Dialog,
   DialogContent,
   DialogTitle,
@@ -80,15 +79,17 @@ const status_types = [
 ];
 
 const date_types = [
+  { value: 0, label: 'Tất cả' },
   { value: 2, label: 'Ngày tạo' },
   { value: 1, label: 'Ngày ký hợp đồng' },
   { value: 3, label: 'Ngày khai trương' },
   { value: 4, label: 'Ngày ngưng' }
 ];
 
-const data_agent_types = [
-  { id: 1, name: 'Cấp cha' },
-  { id: 2, name: 'Cấp con' }
+const agent_types = [
+  { value: 0, label: 'Tất cả' },
+  { value: 1, label: 'Cấp cha' },
+  { value: 2, label: 'Cấp con' }
 ];
 
 const defaultCompact = [{ id: 0, user_name: 'Tất cả' }];
@@ -156,11 +157,11 @@ const Agent = () => {
   const { control, handleSubmit, reset, getValues, setValue } = useForm({
     defaultValues: {
       keyword: '',
-      keyword_type: keyword_types[0].label,
-      agent_type_id: 0,
+      keyword_type: keyword_types[0].value,
+      agent_type_id: agent_types[0].value,
       city_id: 0,
-      date_type: '',
-      status: status_types[0].label,
+      date_type: date_types[0].value,
+      status: status_types[0].value,
       manage_by: 0,
       start_date: '',
       end_date: '',
@@ -390,7 +391,8 @@ const Agent = () => {
       reviewed_date,
       commission_approved_at,
       phone,
-      agent_type_id
+      agent_type_id,
+      parent_id
     } = cell.row.original;
 
     return (
@@ -526,10 +528,7 @@ const Agent = () => {
             color="warning"
             size="small"
             variant="outlined"
-            disabled={
-              agent_type_id == AGENT_TYPE_ID.CTVC ||
-              agent_type_id == AGENT_TYPE_ID.DLC
-            }
+            disabled={parent_id > 0}
             onClick={e => {
               e.preventDefault();
               router.push(
@@ -582,7 +581,7 @@ const Agent = () => {
       {
         Header: 'NVCS',
         accessor: 'manage_by',
-        Cell: ({ value }) => getUsernameById(value) || 'abc',
+        Cell: ({ value }) => getUsernameById(value),
         width: 100
       },
       {
@@ -640,7 +639,7 @@ const Agent = () => {
                     value={field.value}
                   >
                     {status_types.map(option => (
-                      <MenuItem key={option.label} value={option.label}>
+                      <MenuItem key={option.value} value={option.value}>
                         {option.label}
                       </MenuItem>
                     ))}
@@ -659,13 +658,10 @@ const Agent = () => {
                     {...field}
                     label="Loại ngày"
                     variant="outlined"
-                    value={field.value || 0}
+                    value={field.value}
                   >
-                    <MenuItem key={0} value={0}>
-                      Tất cả
-                    </MenuItem>
                     {date_types.map(option => (
-                      <MenuItem key={option.label} value={option.label}>
+                      <MenuItem key={option.value} value={option.value}>
                         {option.label}
                       </MenuItem>
                     ))}
@@ -713,7 +709,7 @@ const Agent = () => {
                 control={control}
                 render={({ field: { value, name, ref, onBlur, onChange } }) => (
                   <Select
-                    value={value || 0}
+                    value={value}
                     id={name}
                     inputRef={ref}
                     onBlur={onBlur}
@@ -724,12 +720,9 @@ const Agent = () => {
                     sx={defaultSx}
                     MenuProps={MenuProps}
                   >
-                    <MenuItem key={0} value={0}>
-                      Tất cả
-                    </MenuItem>
-                    {data_agent_types.map(option => (
-                      <MenuItem key={option.id} value={option.id}>
-                        {option.name}
+                    {agent_types.map(option => (
+                      <MenuItem key={option.value} value={option.value}>
+                        {option.label}
                       </MenuItem>
                     ))}
                   </Select>
@@ -772,7 +765,7 @@ const Agent = () => {
                   value={field.value}
                 >
                   {keyword_types.map(option => (
-                    <MenuItem key={option.label} value={option.label}>
+                    <MenuItem key={option.value} value={option.value}>
                       {option.label}
                     </MenuItem>
                   ))}
