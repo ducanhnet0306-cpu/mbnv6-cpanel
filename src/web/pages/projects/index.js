@@ -1,7 +1,7 @@
 import { Button, Stack, TextField } from '@mui/material';
-import { LoadingBox } from 'components/common';
+import { BackdropLoading } from 'components/common';
 import ComboBox from 'components/common/combobox';
-import SimpleTable from 'components/common/simpletable_design';
+import SimpleTable from 'components/common/simple-table-design';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
 import { useLocation } from 'components/projects/useLocation';
 import { useRouter } from 'next/router';
@@ -304,8 +304,8 @@ export default function Listing() {
           onPageChange={handleChange('page')}
         />
       </Box>
-      <LoadingBox
-        open={
+      <BackdropLoading
+        loading={
           filterProjects.loading ||
           deleteProject.loading ||
           publishProject.loading
