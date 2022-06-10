@@ -220,6 +220,14 @@ const GetTransactions = () => {
   } = useSelector(state => state.trans);
 
   const { getPaygates } = useSelector(state => state.deposit);
+  const [gate, setGate] = useState(null);
+  useEffect(() => {
+    if (getPaygates.paygates.length > 0) {
+      setGate(getPaygates.paygates[0]);
+    } else {
+      setGate(null);
+    }
+  }, [getPaygates]);
 
   const {
     control,
@@ -253,11 +261,11 @@ const GetTransactions = () => {
     dispatchGetPaygates(pay_source);
   }, [pay_source]);
 
-  useEffect(() => {
-    if (getPaygates.paygates.length > 0) {
-      setValue('paygate_id', getPaygates.paygates[0].id);
-    }
-  }, [getPaygates]);
+  // useEffect(() => {
+  //   if (getPaygates.paygates.length > 0) {
+  //     setValue('paygate_id', getPaygates.paygates[0]);
+  //   }
+  // }, [getPaygates]);
 
   const [rangeDate, setRangeDate] = useState({
     error: false,
@@ -449,39 +457,11 @@ const GetTransactions = () => {
                 )}
               />
 
-              {/* <FormControl fullWidth>
-                <InputLabel id="paygate_id_label">
-                  Ngân hàng/Ví điện tử
-                </InputLabel>
-                <Controller
-                  name="paygate_id"
-                  control={control}
-                  render={({ field }) => (
-                    <Select
-                      {...field}
-                      disabled={
-                        getValues('phone') !== '' || getValues('code') !== ''
-                          ? true
-                          : false
-                      }
-                      labelId="paygate_id_label"
-                      label="Ngân hàng/Ví điện tử"
-                    >
-                      {getPaygates.paygates.map(item => (
-                        <MenuItem key={item.id} value={item.id}>
-                          {item.name}
-                        </MenuItem>
-                      ))}
-                    </Select>
-                  )}
-                />
-              </FormControl> */}
-
               <Autocomplete
                 id="paygate_id"
                 name="paygate_id"
-                //defaultValue={getValues('paygate_id.name')}
-                options={[...getPaygates.paygates]}
+                value={gate}
+                options={getPaygates.paygates}
                 renderInput={params => (
                   <TextField
                     {...params}
