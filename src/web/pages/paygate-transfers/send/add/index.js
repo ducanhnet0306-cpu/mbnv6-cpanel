@@ -17,7 +17,8 @@ import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { walletPaygateAction } from 'redux/actions';
 import { paygateTransferAction } from 'redux/actions/paygate-transfer-action';
-import SimpleNumberInput from 'components/common/simple-number-input';
+import MoneyTextBox from 'components/common/money-textbox';
+import Head from 'next/head';
 
 const defaultInput = {
   amount: 0,
@@ -83,6 +84,9 @@ const Add = () => {
 
   return (
     <MainContent>
+      <Head>
+        <title>Nộp Tiền</title>
+      </Head>
       <Title name="Nộp Tiền - Thêm mới" />
       <Backdrop
         open={paygateLoading || paygateTransferLoading}
@@ -98,7 +102,7 @@ const Add = () => {
               {receiveInfo?.receive_name ? receiveInfo.receive_name : ''}
             </label>
             <Stack direction="row" spacing={2}>
-              <SimpleNumberInput
+              <MoneyTextBox
                 value={input.amount}
                 onChange={onAmountChange}
                 label="Số tiền nộp"
