@@ -683,7 +683,7 @@ function userReducer(state = initialState, action) {
     case user.CLEAR_REQUEST_DEPOSIT:
       return {
         ...state,
-        requestDeposit: { ...state.requestDeposit, response: undefined }
+        requestDeposit: { message: { ...DEFAULT_MSG }, response: undefined }
       };
 
     // Request deposit.

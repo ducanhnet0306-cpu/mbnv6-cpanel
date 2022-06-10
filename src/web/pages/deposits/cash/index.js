@@ -18,6 +18,8 @@ import { depositAction, userAction } from 'redux/actions';
 import { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import { TranResult } from 'components/trans';
+import { parse } from 'query-string';
+import { userServices } from 'services';
 
 const defaultSize = 'small';
 const defaultSpacing = 3;
@@ -46,20 +48,19 @@ const CashDeposit = () => {
   const dispatch = useDispatch();
 
   const cashDeposit = useSelector(state => state.deposit);
-  const {
-    user,
-    loading: getUserLoading,
-    message: getUserMessage
-  } = useSelector(state => state.user.getByPhone);
   const { requestDeposit } = useSelector(state => state.user);
 
   const [loading, setLoading] = useState(false);
+  const [user, setUser] = useState(null);
+  const [getUserLoading, setGetUserLoading] = useState(false);
+  const [phoneInHash, setPhoneInHash] = useState('');
 
   const {
     control,
     reset,
     handleSubmit,
     getValues,
+    setValue,
     setError,
     clearErrors,
     formState: { errors }
@@ -69,13 +70,22 @@ const CashDeposit = () => {
     mode: 'onBlur'
   });
 
+  // Clear redux state when unmount.
   useEffect(() => {
-    if (!user && getUserMessage.content) {
-      setError('phone', { type: 'value', message: getUserMessage.content });
-    } else {
-      clearErrors('phone');
+    return () => {
+      dispatch(userAction.clearRequestDeposit());
+      dispatch(depositAction.clearDeposit());
+    };
+  }, []);
+
+  useEffect(() => {
+    const { phone } = parse(location.hash);
+    if (phone) {
+      setValue('phone', phone);
+      setPhoneInHash(phone);
+      onPhoneBlur();
     }
-  }, [user, getUserMessage]);
+  }, [location.hash]);
 
   useEffect(() => {
     if (requestDeposit.response) {
@@ -99,8 +109,7 @@ const CashDeposit = () => {
       dispatch(depositAction.cashDeposit.request(cashDepositParam));
     } else if (requestDeposit.message.content) {
       toast(requestDeposit.message.content, {
-        type: requestDeposit.type,
-        onClose: () => dispatch(userAction.clearRequestDepositMessage())
+        type: requestDeposit.type
       });
     }
 
@@ -112,8 +121,7 @@ const CashDeposit = () => {
   useEffect(() => {
     if (cashDeposit.message.content) {
       toast(cashDeposit.message.content, {
-        type: cashDeposit.message.type,
-        onClose: () => dispatch(depositAction.clearMessage())
+        type: cashDeposit.message.type
       });
     }
 
@@ -129,19 +137,33 @@ const CashDeposit = () => {
     dispatch(userAction.requestDeposit.request({ amount, user_id }));
   };
 
-  const onPhoneBlur = () => {
+  const onPhoneBlur = async () => {
     const phone = getValues('phone');
     if ((!user || user.phone !== phone) && phonePattern.test(phone)) {
-      dispatch(userAction.getByPhone.request({ phone }));
+      // dispatch(userAction.getByPhone.request({ phone }));
+      setGetUserLoading(true);
+      const { response, success } = await userServices.getByPhone({ phone });
+      if (success) {
+        setUser(response);
+        clearErrors('phone');
+      } else {
+        setUser(null);
+        setError('phone', { type: 'value', message: response.message });
+      }
+      setGetUserLoading(false);
     }
   };
 
   // Reset reducer liên quan và form.
   const resetCashDeposit = () => {
-    dispatch(userAction.clearGetByPhone());
     dispatch(userAction.clearRequestDeposit());
     dispatch(depositAction.clearDeposit());
-    reset({ ...defaultValues });
+    reset({ ...defaultValues, phone: phoneInHash });
+
+    // Reset user.
+    if (!phoneInHash) {
+      setUser(null);
+    }
   };
 
   const isSubmitDisabled = () =>
