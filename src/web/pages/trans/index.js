@@ -443,7 +443,9 @@ const GetTransactions = () => {
                   />
                 )}
               />
+            </Stack>
 
+            <Stack direction="row" spacing={2}>
               <Controller
                 name="tran_type_id"
                 control={control}
