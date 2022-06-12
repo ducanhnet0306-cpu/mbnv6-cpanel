@@ -1,8 +1,9 @@
 import {
-  CLASSIFIED_STATES,
   ICON_COLOR,
   LAYOUT_WIDTH,
-  REFER_TYPES
+  REFER_TYPES,
+  TRAN_TYPES,
+  CLASSIFIED_STATES
 } from './const';
 import * as MuiIcon from '@mui/icons-material';
 import { parse } from 'query-string';
@@ -204,5 +205,26 @@ export const getServices = service_id => {
       return 'Tin nổi bật';
     case 128:
       return 'Tin thường';
+  }
+};
+
+export const getTranTypes = tran_type_id => {
+  switch (tran_type_id) {
+    case TRAN_TYPES.DEPOSIT:
+      return 'Nạp tiền';
+    case TRAN_TYPES.PAYMENT:
+      return 'Thanh toán';
+    case TRAN_TYPES.TRANSFER:
+      return 'Chuyển tiền';
+    case TRAN_TYPES.FEE:
+      return 'Phí';
+    case TRAN_TYPES.DEPOSIT_REFUND:
+      return 'Hủy nạp tiền';
+    case TRAN_TYPES.PAYMENT_REFUND:
+      return 'Hủy thanh toán';
+    case TRAN_TYPES.TRANSFER_REFUND:
+      return 'Hủy chuyển tiền';
+    case TRAN_TYPES.TRANSACTION_REFUND_FEE:
+      return 'Hủy giao dịch phí';
   }
 };

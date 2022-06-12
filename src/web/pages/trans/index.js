@@ -6,10 +6,7 @@ import {
   Stack,
   TextField,
   MenuItem,
-  Autocomplete,
-  FormControl,
-  InputLabel,
-  Select
+  Autocomplete
 } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { parse, stringify } from 'query-string';
@@ -23,9 +20,9 @@ import { resources } from 'resources';
 import { toast } from 'react-toastify';
 import { DATE_RANGE_TYPES, formatCurrency, formatDateTime } from 'utils';
 
+import { getTranTypes } from 'utils/util';
+
 const defaultLimit = 20;
-const defaultSize = 'small';
-const defaultWidth = { width: 200 };
 const defaultStartDate = new Date(new Date().setDate(new Date().getDate() - 1));
 const defaultEndDate = new Date();
 
@@ -89,25 +86,6 @@ const dateTypes = [
   }
 ];
 
-const payGates = [
-  {
-    value: '0',
-    label: 'Tất cả'
-  },
-  {
-    value: 1,
-    label: 'Vietcombank'
-  },
-  {
-    value: 2,
-    label: 'Momo'
-  },
-  {
-    value: 3,
-    label: 'ZaloPay'
-  }
-];
-
 const actions = cell => {
   const router = useRouter();
 
@@ -139,6 +117,16 @@ const actions = cell => {
   );
 };
 
+const renderTranType = cell => {
+  const { original } = cell.row;
+  return <>{getTranTypes(original.tran_type_id)}</>;
+};
+
+const renderPaygate = cell => {
+  const { original } = cell.row;
+  return <>{getTranTypes(original.tran_type_id)}</>;
+};
+
 const columns = [
   {
     Header: '#',
@@ -156,18 +144,19 @@ const columns = [
     Header: 'Ngày GD',
     accessor: 'tran_date',
     width: 50,
-    Cell: cell => formatDateTime(cell.value)
+    Cell: cell => formatDateTime(cell.row.original.tran_date)
   },
   {
     Header: 'Ngày NH',
     accessor: 'bank_date',
     width: 50,
-    Cell: cell => formatDateTime(cell.value)
+    Cell: cell => formatDateTime(cell.row.original.bank_date)
   },
   {
     Header: 'Loại GD',
     accessor: 'tran_type_id',
-    width: 50
+    width: 50,
+    Cell: cell => renderTranType(cell)
   },
   {
     Header: 'Từ TK',
@@ -191,7 +180,7 @@ const columns = [
   },
   {
     Header: 'Kênh GD',
-    accessor: 'paygate_id',
+    accessor: 'paygate_name',
     width: 50
   },
   {
@@ -221,13 +210,17 @@ const GetTransactions = () => {
 
   const { getPaygates } = useSelector(state => state.deposit);
   const [gate, setGate] = useState(null);
-  useEffect(() => {
-    if (getPaygates.paygates.length > 0) {
-      setGate(getPaygates.paygates[0]);
-    } else {
-      setGate(null);
-    }
-  }, [getPaygates]);
+
+  const [phone, setPhone] = useState(null);
+  const [code, setCode] = useState(null);
+
+  const {
+    getWalletPaygate: { result }
+  } = useSelector(state => state.paygate);
+
+  const getWalletPaygate = ({ id }) => {
+    dispatch(paygateAction.getWalletPaygate.request({ id }));
+  };
 
   const {
     control,
@@ -243,12 +236,12 @@ const GetTransactions = () => {
     defaultValues: {
       code: '',
       phone: '',
-      code_type: codeTypes[0].value,
-      paygate_id: payGates[0].value,
-      tran_type_id: transTypes[0].value,
+      code_type: phone == null ? codeTypes[0].value : 0,
+      paygate_id: phone == null ? '' : 0,
+      tran_type_id: phone == null ? transTypes[0].value : 0,
       date_type: dateTypes[0].value,
-      start_date: defaultStartDate,
-      end_date: defaultEndDate
+      start_date: '',
+      end_date: ''
     }
   });
 
@@ -261,17 +254,36 @@ const GetTransactions = () => {
     dispatchGetPaygates(pay_source);
   }, [pay_source]);
 
-  // useEffect(() => {
-  //   if (getPaygates.paygates.length > 0) {
-  //     setValue('paygate_id', getPaygates.paygates[0]);
-  //   }
-  // }, [getPaygates]);
+  useEffect(() => {
+    if (getPaygates.paygates.length > 0) {
+      setGate(getPaygates.paygates[0]);
+      setValue('paygate_id', getPaygates.paygates[0].id);
+    } else {
+      setGate(null);
+    }
+  }, [getPaygates]);
+
+  useEffect(() => {
+    if (getValues('phone').length > 0) {
+      setPhone(getValues('phone'));
+    } else {
+      setPhone(null);
+    }
+  }, [getValues('phone')]);
+
+  useEffect(() => {
+    if (getValues('code').length > 0) {
+      setCode(getValues('code'));
+    } else {
+      setCode(null);
+    }
+  }, [getValues('code')]);
 
   const [rangeDate, setRangeDate] = useState({
     error: false,
     keyDate: DATE_RANGE_TYPES.TEN_DAYS,
-    beginDate: defaultStartDate,
-    endDate: defaultEndDate
+    beginDate: '',
+    endDate: ''
   });
 
   useEffect(() => {
@@ -297,6 +309,10 @@ const GetTransactions = () => {
     handleGet();
   }, []);
 
+  // useEffect(() => {
+  //   handleGet();
+  // }, []);
+
   useEffect(() => {
     if (message.type) toast(message.content);
   }, [message.type]);
@@ -314,10 +330,19 @@ const GetTransactions = () => {
 
     let params = {
       ...queries,
-      start_date: startDate,
-      end_date: endDate,
+      start_date: code == null ? startDate : '',
+      end_date: code == null ? endDate : '',
       offset: offset,
-      limit: defaultLimit
+      limit: defaultLimit,
+      code_type: phone == null ? codeTypes[0].value : 0,
+      paygate_id:
+        (phone == null && code == null) || (phone && code)
+          ? getPaygates.paygates[0]
+          : 0,
+      tran_type_id:
+        (phone == null && code == null) || (phone && code)
+          ? transTypes[0].value
+          : 0
     };
 
     router.push(
@@ -378,7 +403,7 @@ const GetTransactions = () => {
                   <TextField
                     disabled={getValues('phone') !== '' ? true : false}
                     select
-                    fullWidth
+                    sx={{ minWidth: 250 }}
                     id={name}
                     label="Loại tìm kiếm"
                     value={value}
@@ -403,8 +428,8 @@ const GetTransactions = () => {
                 control={control}
                 render={({ field: { value, name, ref, onBlur, onChange } }) => (
                   <TextField
-                    fullWidth
                     disabled={getValues('phone') !== '' ? true : false}
+                    sx={{ minWidth: 250 }}
                     type="text"
                     id={name}
                     label="Mã tìm kiếm"
@@ -418,9 +443,7 @@ const GetTransactions = () => {
                   />
                 )}
               />
-            </Stack>
 
-            <Stack direction="row" spacing={2}>
               <Controller
                 name="tran_type_id"
                 control={control}
@@ -432,7 +455,7 @@ const GetTransactions = () => {
                         : false
                     }
                     select
-                    fullWidth
+                    sx={{ minWidth: 250 }}
                     id={name}
                     label="Loại giao dịch"
                     value={
@@ -460,27 +483,31 @@ const GetTransactions = () => {
               <Autocomplete
                 id="paygate_id"
                 name="paygate_id"
-                value={gate}
+                value={
+                  (phone == null && code == null) || (phone && code)
+                    ? gate
+                    : null
+                }
                 options={getPaygates.paygates}
                 renderInput={params => (
                   <TextField
                     {...params}
-                    disabled={
-                      getValues('phone') !== '' || getValues('code') !== ''
-                        ? true
-                        : false
-                    }
-                    fullWidth
+                    sx={{ minWidth: 250 }}
                     id="paygate_id"
                     label="Cổng thanh toán"
                   />
                 )}
+                disabled={
+                  getValues('phone') !== '' || getValues('code') !== ''
+                    ? true
+                    : false
+                }
                 getOptionLabel={option => option.name}
                 isOptionEqualToValue={(option, value) => option.id === value.id}
-                style={{ width: 1500 }}
                 onChange={(_event, newPayGates) => {
                   if (newPayGates) {
                     setValue('paygate_id', newPayGates.id);
+                    setGate(newPayGates);
                   }
                 }}
               />
@@ -494,7 +521,7 @@ const GetTransactions = () => {
                     control={control}
                     render={({ field: { value, name, ref, onChange } }) => (
                       <TextField
-                        sx={{ width: '25ch' }}
+                        sx={{ minWidth: 250 }}
                         select
                         id={name}
                         label="Loại ngày"
@@ -516,7 +543,7 @@ const GetTransactions = () => {
                   />
 
                   <DateFilterForm
-                    width={200}
+                    width={250}
                     spacing={2}
                     direction="row"
                     value={rangeDate}
