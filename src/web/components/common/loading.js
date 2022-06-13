@@ -1,5 +1,4 @@
-import { Box, LinearProgress } from '@mui/material';
-
+import { Backdrop, Box, CircularProgress, LinearProgress } from '@mui/material';
 import PropTypes from 'prop-types';
 import styles from './data-grid.module.scss';
 
