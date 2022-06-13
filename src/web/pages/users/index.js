@@ -104,6 +104,14 @@ const buttonGroup = phone => [
       hash: stringify({ ...defaultCouponParams, keyword: phone.toString() })
     },
     isRouter: true
+  },
+  {
+    nameButton: 'Nạp tiền',
+    path: {
+      pathname: '/deposits/cash',
+      hash: stringify({ phone: phone.toString() })
+    },
+    isRouter: true
   }
 ];
 const MUABAN_URL = process.env.MBNV6_FE_ROOT;
