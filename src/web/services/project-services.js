@@ -14,5 +14,5 @@ export const projectServices = {
   publishProject: p => usePrivateApi().patch(`projects/${p.id}/publish`, p),
   fetchProject: p => usePrivateApi().get(`projects/${p.id}`),
   updateProject: p => usePrivateApi().put(`projects/${p.id}`, p),
-  addProject: p => usePrivateApi().post(`projects`, p)
+  addProject: p => usePrivateApi().post(`projects/create`, p)
 };
