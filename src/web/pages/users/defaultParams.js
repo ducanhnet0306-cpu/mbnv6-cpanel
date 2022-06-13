@@ -1,0 +1,73 @@
+import { format } from 'date-fns';
+import {
+  classified_source,
+  DATE_RANGE_TYPES,
+  getOnlyDate,
+  resetTime
+} from 'utils';
+import { yesterday, tenDaysAgo } from 'components/common/date-filter/date';
+
+const defaultLimit = 20;
+const createStartDate = date => {
+  return format(resetTime(date, 0, 0, 0), "yyyy-MM-dd'T'HH:mm:ss");
+};
+const createEndDate = date => {
+  return format(resetTime(date, 23, 59, 59, 999), "yyyy-MM-dd'T'HH:mm:ss");
+};
+export const defaultInvocieParams = {
+  date_type: 'created',
+  start_date: createStartDate(new Date(tenDaysAgo)),
+  end_date: createEndDate(new Date()),
+  paygate_id: 0,
+  status: 0,
+  manage_by: 0,
+  keyword_type: 'phone',
+  keyword: '',
+  key_date: DATE_RANGE_TYPES.TEN_DAYS,
+  limit: defaultLimit,
+  offset: 0
+};
+
+export const defaultClassifiedParams = {
+  process_state: 0,
+  date_type: 'created',
+  source_id: classified_source[0].value,
+  start_date: createStartDate(new Date(tenDaysAgo)),
+  end_date: createEndDate(new Date()),
+  keyword_type: 'phone',
+  keyword_type_staff: 'updatedBy',
+  keyword: '',
+  keyword_staff: 0,
+  service_id: '',
+  city_id: 0,
+  category_id: 0,
+  key_date: DATE_RANGE_TYPES.TEN_DAYS,
+  limit: defaultLimit,
+  offset: 0
+};
+
+export const defaultCouponParams = {
+  keyword: '',
+  keyword_type: 'phone',
+  use_type: 0,
+  date_type: 'create',
+  start_date: getOnlyDate(new Date()),
+  end_date: getOnlyDate(new Date()),
+  site_id: 1,
+  reward_id: 0,
+  reward_type_id: 0,
+  status: 0
+};
+
+export const defaultTranParams = {
+  code: '',
+  phone: '',
+  code_type: '-',
+  paygate_id: 0,
+  tran_type_id: 0,
+  date_type: '-',
+  start_date: getOnlyDate(new Date(yesterday)),
+  end_date: getOnlyDate(new Date()),
+  limit: defaultLimit,
+  offset: 0
+};

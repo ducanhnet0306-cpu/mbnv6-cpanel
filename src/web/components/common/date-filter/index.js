@@ -292,7 +292,7 @@ const DateFilterForm = props => {
         error: false,
         beginDate: formatBeginDate(from),
         endDate: formatEndDate(to),
-        keyDate: DATE_RANGE_TYPES.FROM_TO
+        keyDate: key
       });
     }
   }, [beginDateError, endDateError]);

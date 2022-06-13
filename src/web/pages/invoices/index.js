@@ -227,7 +227,7 @@ const Invoices = () => {
 
   useEffect(() => {
     if (location.hash) {
-      const params = parse(location.hash, { parsNumbers: true });
+      const params = parse(location.hash, { parseNumbers: false });
       reset(params);
 
       if (params.key_date) {

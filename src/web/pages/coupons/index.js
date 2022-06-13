@@ -80,7 +80,8 @@ export default function Coupons() {
       reward_id,
       reward_type_id,
       status
-    } = parse(location.hash, { parseNumbers: true });
+    } = parse(location.hash, { parseNumbers: false });
+    console.log(location.hash);
     return {
       keyword: keyword || '',
       keyword_type: keyword_type || KeywordTypeFilter_Item[0].value,
@@ -100,7 +101,7 @@ export default function Coupons() {
   useEffect(() => {
     dispatch(couponAction.getRewards.request());
     dispatch(couponAction.getRewardTypes.request());
-
+    console.log(parse(location.hash));
     if (Object.keys(parse(location.hash)).length > 0) {
       handleSearch({});
     }

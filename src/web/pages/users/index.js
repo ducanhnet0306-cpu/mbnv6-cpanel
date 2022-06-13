@@ -22,14 +22,7 @@ import {
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { userAction } from 'redux/actions';
-import {
-  isDateValid,
-  defaultDateMask,
-  defaultDateFormat,
-  resetTime,
-  parseHashLocation,
-  DATE_RANGE_TYPES
-} from 'utils';
+import { parseHashLocation, DATE_RANGE_TYPES } from 'utils';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Controller, useForm } from 'react-hook-form';
 import * as yup from 'yup';
@@ -38,7 +31,13 @@ import { stringify } from 'query-string';
 import Link from 'next/link';
 import ComboBox from 'components/common/combobox';
 import Head from 'next/head';
-import ButtonGroup from 'components/common/button-group';
+import SimpleButtonGroup from 'components/common/simple-button-group';
+import {
+  defaultTranParams,
+  defaultClassifiedParams,
+  defaultCouponParams,
+  defaultInvocieParams
+} from './defaultParams';
 
 const defaultSize = 'small';
 const defaultSpacing = 3;
@@ -72,6 +71,40 @@ const manageTypes = [
   { label: 'Tôi chăm sóc, Chưa chăm sóc, Khác', value: 'manage_by_my_self' },
   { label: 'Chưa chăm sóc', value: 'not_manage' },
   { label: 'Khác', value: 'others' }
+];
+const buttonGroup = phone => [
+  {
+    nameButton: 'Giao dịch',
+    path: {
+      pathname: '/trans',
+      hash: stringify({ ...defaultTranParams, phone: phone.toString() })
+    },
+    isRouter: true
+  },
+  {
+    nameButton: 'Hóa đơn',
+    path: {
+      pathname: '/invoices',
+      hash: stringify({ ...defaultInvocieParams, keyword: phone.toString() })
+    },
+    isRouter: true
+  },
+  {
+    nameButton: 'Tin Đăng',
+    path: {
+      pathname: '/classifieds',
+      hash: stringify({ ...defaultClassifiedParams, keyword: phone.toString() })
+    },
+    isRouter: true
+  },
+  {
+    nameButton: 'Mã thưởng',
+    path: {
+      pathname: '/coupons',
+      hash: stringify({ ...defaultCouponParams, keyword: phone.toString() })
+    },
+    isRouter: true
+  }
 ];
 const MUABAN_URL = process.env.MBNV6_FE_ROOT;
 
@@ -115,7 +148,7 @@ const columns = router => [
     id: 'commands',
     Header: '',
     Cell: cell => {
-      const { id } = cell.row.values;
+      const { id, phone } = cell.row.values;
       return (
         <Stack direction="row" spacing={1} alignItems="center">
           <Button
@@ -143,19 +176,8 @@ const columns = router => [
             </Link>
           </Button>
 
-          <ButtonGroup
-            buttonGroup={[
-              {
-                nameButton: 'NVCS',
-                path: '/users/change-manage#id=' + id,
-                isRouter: true
-              },
-              {
-                nameButton: 'Vai trò',
-                path: { pathname: '/users/user-role', hash: stringify({ id }) },
-                isRouter: true
-              }
-            ]}
+          <SimpleButtonGroup
+            buttonGroup={buttonGroup(phone)}
             height={40}
             width={50}
           />

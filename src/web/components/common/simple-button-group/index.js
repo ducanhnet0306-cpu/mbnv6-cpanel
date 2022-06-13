@@ -2,8 +2,10 @@ import { MenuItem, Menu, Button } from '@mui/material/';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import Link from 'next/dist/client/link';
-export default function ButtonGroup({ buttonGroup, height, width }) {
+
+export default function SimpleButtonGroup({ buttonGroup, height, width }) {
   const [group, setGroup] = useState(undefined);
+
   useEffect(() => {
     var buttonComponents = [];
     buttonGroup.map((button, index) => {
@@ -48,9 +50,7 @@ export default function ButtonGroup({ buttonGroup, height, width }) {
   const [anchorEl, setAnchorEl] = useState(null);
   const open = Boolean(anchorEl);
   const handleClick = event => {
-    if (anchorEl !== event.currentTarget) {
-      setAnchorEl(event.currentTarget);
-    }
+    setAnchorEl(event.currentTarget);
   };
   const handleClose = () => {
     setAnchorEl(null);
@@ -62,29 +62,21 @@ export default function ButtonGroup({ buttonGroup, height, width }) {
       <Button
         style={{ height: height, width: width }}
         variant="outlined"
-        id="demo-positioned-button"
-        aria-controls={open ? 'demo-positioned-menu' : undefined}
+        aria-controls={open ? 'button-group' : undefined}
         aria-haspopup="true"
         aria-expanded={open ? 'true' : undefined}
         onClick={handleClick}
-        onMouseOver={handleClick}
       >
         ...
       </Button>
       <Menu
-        id="demo-positioned-menu"
+        id="button-group"
         aria-labelledby="demo-positioned-button"
         anchorEl={anchorEl}
         open={open}
         onClose={handleClose}
-        MenuListProps={{ onMouseLeave: handleClose }}
-        anchorOrigin={{
-          vertical: 'top',
-          horizontal: 'left'
-        }}
-        transformOrigin={{
-          vertical: 'top',
-          horizontal: 'left'
+        MenuListProps={{
+          'aria-labelledby': 'button-group'
         }}
       >
         {group}
@@ -93,7 +85,7 @@ export default function ButtonGroup({ buttonGroup, height, width }) {
   );
 }
 
-ButtonGroup.defaultProps = {
+SimpleButtonGroup.defaultProps = {
   buttonGroup: [],
   height: 50,
   width: 50
