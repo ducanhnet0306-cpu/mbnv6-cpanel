@@ -130,17 +130,20 @@ const CashDeposit = () => {
     }
   }, [cashDeposit]);
 
-  const onSubmit = data => {
-    setLoading(true);
-    const { id: user_id } = user;
-    const amount = data.amount;
-    dispatch(userAction.requestDeposit.request({ amount, user_id }));
+  const onSubmit = async data => {
+    // Kiểm tra sđt 1 lần nữa.
+    const user = await onPhoneBlur();
+    if (user) {
+      setLoading(true);
+      const { id: user_id } = user;
+      const amount = data.amount;
+      dispatch(userAction.requestDeposit.request({ amount, user_id }));
+    }
   };
 
   const onPhoneBlur = async () => {
     const phone = getValues('phone');
     if ((!user || user.phone !== phone) && phonePattern.test(phone)) {
-      // dispatch(userAction.getByPhone.request({ phone }));
       setGetUserLoading(true);
       const { response, success } = await userServices.getByPhone({ phone });
       if (success) {
@@ -151,7 +154,9 @@ const CashDeposit = () => {
         setError('phone', { type: 'value', message: response.message });
       }
       setGetUserLoading(false);
+      return success ? response : null;
     }
+    return null;
   };
 
   // Reset reducer liên quan và form.
