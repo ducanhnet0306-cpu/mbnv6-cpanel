@@ -7,7 +7,7 @@ import {
   Stack,
   TextField
 } from '@mui/material';
-import { SelectFilter } from 'components/common';
+import { DataTable, SelectFilter } from 'components/common';
 import SimpleTable from 'components/common/simpletable';
 import { useRouter } from 'next/router';
 import { parse, stringify } from 'query-string';
@@ -19,10 +19,12 @@ import {
   formatDateTimeForUpdate,
   getNextDate,
   getOnlyDate,
+  getPageInfo,
   parseDate,
   websites
 } from 'utils';
 
+const defaultLimit = 20;
 const defaultDateFormat = 'dd/MM/yyyy';
 const NameAttribute = { value: 'id', label: 'name' };
 const minWidth = 200;
@@ -50,7 +52,10 @@ const StatusFilter_Item = [
   { value: '1', label: 'Chưa sử dụng' },
   { value: '2', label: 'Đã sử dụng' }
 ];
-
+const defaultPage = {
+  page: 0,
+  pageCount: 0
+};
 export default function Coupons() {
   // state
 
@@ -58,13 +63,21 @@ export default function Coupons() {
 
   const dispatch = useDispatch();
 
-  const { getCoupons, getRewards, getRewardTypes, activeCoupon } = useSelector(
-    x => x.coupon
-  );
+  const [page, setPage] = useState(defaultPage);
+
+  const {
+    getCoupons,
+    getRewards,
+    getRewardTypes,
+    activeCoupon,
+    getTotalCoupons
+  } = useSelector(x => x.coupon);
 
   const { result: rewards } = getRewards;
   const { result: reward_types } = getRewardTypes;
   const { result } = getCoupons;
+
+  const { total } = getTotalCoupons;
 
   const currentParamsRef = useRef({});
 
@@ -79,9 +92,10 @@ export default function Coupons() {
       site_id,
       reward_id,
       reward_type_id,
-      status
+      status,
+      offset,
+      limit
     } = parse(location.hash, { parseNumbers: false });
-    console.log(location.hash);
     return {
       keyword: keyword || '',
       keyword_type: keyword_type || KeywordTypeFilter_Item[0].value,
@@ -92,7 +106,9 @@ export default function Coupons() {
       site_id: site_id || 1,
       reward_id: reward_id >= 0 ? reward_id : 0,
       reward_type_id: reward_type_id >= 0 ? reward_type_id : 0,
-      status: status || StatusFilter_Item[0].value
+      status: status || StatusFilter_Item[0].value,
+      offset: offset || 0,
+      limit: defaultLimit
     };
   });
 
@@ -101,7 +117,7 @@ export default function Coupons() {
   useEffect(() => {
     dispatch(couponAction.getRewards.request());
     dispatch(couponAction.getRewardTypes.request());
-    console.log(parse(location.hash));
+
     if (Object.keys(parse(location.hash)).length > 0) {
       handleSearch({});
     }
@@ -109,6 +125,11 @@ export default function Coupons() {
     return () => dispatch(couponAction.resetState);
   }, []);
 
+  // Handle datatable
+  useEffect(() => {
+    let pageInfo = getPageInfo(parseInt(input.offset), defaultLimit, total);
+    setPage({ ...pageInfo });
+  }, [result, total]);
   // Handle error of getCoupons action
   useEffect(() => {
     const {
@@ -151,22 +172,26 @@ export default function Coupons() {
     handleChange('keyword')(e.target.value);
   }
 
-  function handleSearch({ recall = false }) {
+  function handleSearch({ recall = false, isSearch = false }) {
     if (recall) {
       dispatch(couponAction.getCoupons.request(currentParamsRef.current));
       return;
     }
+
     let buildParams = {
       ...input,
       start_date: getOnlyDate(input.start_date),
       end_date: getOnlyDate(input.end_date),
       site_id: +input.site_id,
-      status: +input.status
+      status: +input.status,
+      offset: isSearch ? 0 : input.offset
     };
     router.push('#' + stringify(buildParams), undefined, { shallow: true });
 
     (buildParams.end_date = getOnlyDate(getNextDate(input.end_date))),
       (currentParamsRef.current = { ...buildParams });
+
+    dispatch(couponAction.getTotalCoupons.request(buildParams));
     dispatch(couponAction.getCoupons.request(buildParams));
   }
 
@@ -181,30 +206,42 @@ export default function Coupons() {
     }
 
     return [
-      { id: 'index', type: 'index', label: 'STT', minWidth: 70 },
-      { id: 'phone', label: 'Điện thoại', minWidth: 140 },
-      { id: 'code', label: 'Mã khuyến mãi', minWidth: 170 },
-      { id: 'amount_display', label: 'Giá trị', minWidth: 180 },
-      { id: 'used_invoice_code', label: 'Mã hóa đơn', minWidth: 170 },
-      { id: 'created', label: 'Ngày tạo', minWidth: 170, type: 'datetime' },
-      { id: 'used_date', label: 'Sử dụng', minWidth: 170, type: 'datetime' },
-      { id: 'expired_at', label: 'Hết hạn', minWidth: 170, type: 'datetime' },
-      { id: 'refer_code', label: 'Mã liên quan', minWidth: 170 },
+      { accessor: 'index', type: 'index', Header: 'STT', width: 30 },
+      { accessor: 'id' },
+      { accessor: 'is_actived' },
+      { accessor: 'phone', Header: 'Điện thoại', width: 140 },
+      { accessor: 'code', Header: 'Mã khuyến mãi', width: 170 },
+      { accessor: 'amount_display', Header: 'Giá trị', width: 180 },
+      { accessor: 'used_invoice_code', Header: 'Mã hóa đơn', width: 170 },
+      { accessor: 'created', Header: 'Ngày tạo', width: 170, type: 'datetime' },
+      {
+        accessor: 'used_date',
+        Header: 'Sử dụng',
+        width: 170,
+        type: 'datetime'
+      },
+      {
+        accessor: 'expired_at',
+        Header: 'Hết hạn',
+        width: 170,
+        type: 'datetime'
+      },
+      { accessor: 'refer_code', Header: 'Mã liên quan', width: 170 },
       {
         id: 'fn',
-        label: 'Chức năng',
-        minWidth: 180,
+        Header: 'Chức năng',
+        width: 180,
         align: 'center',
-        render: item => (
+        Cell: cell => (
           <>
             <Stack direction="row" spacing={2} justifyContent="center">
-              {item.is_actived ? (
+              {cell.row.values.is_actived ? (
                 <Button
                   color="error"
                   size="small"
                   variant="contained"
                   onClick={() => {
-                    handleActive(item.id, false);
+                    handleActive(cell.row.values.id, false);
                   }}
                 >
                   Hủy
@@ -215,7 +252,7 @@ export default function Coupons() {
                   size="small"
                   variant="contained"
                   onClick={() => {
-                    handleActive(item.id, true);
+                    handleActive(cell.row.values.id, true);
                   }}
                 >
                   Kích hoạt
@@ -227,7 +264,9 @@ export default function Coupons() {
                 size="small"
                 variant="contained"
                 onClick={() =>
-                  router.push(router.pathname + '/edit#id=' + item.id)
+                  router.push(
+                    router.pathname + '/edit#id=' + cell.row.values.id
+                  )
                 }
               >
                 Chi tiết
@@ -250,6 +289,20 @@ export default function Coupons() {
       </Backdrop>
     );
   }
+
+  const onPageChange = (e, page) => {
+    let offset = page === 1 ? 0 : (page - 1) * defaultLimit;
+    setInput({
+      ...input,
+      offset: offset,
+      limit: defaultLimit
+    });
+    currentParamsRef.current = { ...currentParamsRef.current, offset: offset };
+    router.push('#' + stringify(currentParamsRef.current), undefined, {
+      shallow: true
+    });
+    dispatch(couponAction.getCoupons.request(currentParamsRef.current));
+  };
 
   return (
     <Stack sx={{ mt: 2, overflow: 'hidden' }}>
@@ -350,14 +403,30 @@ export default function Coupons() {
           value={input.status}
         />
 
-        <Button sx={{ m: 1 }} variant="contained" onClick={handleSearch}>
+        <Button
+          sx={{ m: 1 }}
+          variant="contained"
+          onClick={() => handleSearch({ recall: false, isSearch: true })}
+        >
           Tìm kiếm
         </Button>
       </Stack>
 
       {/* Table */}
       <Stack sx={{ overflow: 'auto' }}>
-        <SimpleTable columns={columns} rows={result} />
+        {result !== null && (
+          <DataTable
+            columns={columns}
+            items={result !== null ? result : []}
+            limit={defaultLimit}
+            stickyHeader
+            mode="normal"
+            onChange={onPageChange}
+            page={page.page}
+            pageCount={page.pageCount}
+            hiddenColumns={['is_actived']}
+          />
+        )}
       </Stack>
     </Stack>
   );

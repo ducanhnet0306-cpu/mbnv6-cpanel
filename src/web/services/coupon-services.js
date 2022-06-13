@@ -10,6 +10,8 @@ export const couponServices = {
   getRewards: p => useWalletPrivateApi().get(`rewards/all`),
   getRewardTypes: p => useWalletPrivateApi().get(`reward-types/all`),
   getRewardRules: () => useWalletPrivateApi().get('reward-rules/all'),
+  getTotalCoupons: p =>
+    useWalletPrivateApi().get(`coupons/total?${stringify(p)}`),
 
   activeCoupon: p => useWalletPrivateApi().put(`coupons/${p.id}/active`, p),
   getCoupon: p => useWalletPrivateApi().get('coupons/my-coupons/' + p.id),

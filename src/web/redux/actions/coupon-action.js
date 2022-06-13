@@ -6,6 +6,7 @@ import { action } from './util-action';
 export const couponAction = {
   resetState: { type: 'COUPON_INIT' },
   getCoupons: { ...createRequestTypes('COUPON_GET_COUPONS') },
+  getTotalCoupons: { ...createRequestTypes('COUPONS_GET_TOTAL_COUPONS') },
   getRewards: { ...createRequestTypes('COUPON_GET_REWARDS') },
   getRewardTypes: { ...createRequestTypes('COUPON_GET_REWARDTYPES') },
   activeCoupon: { ...createRequestTypes('COUPON_ACTIVE') },
@@ -22,6 +23,7 @@ export const couponAction = {
       const saga = couponAction.saga;
       const items = [
         saga.watchGetCoupons,
+        saga.watchGetTotalCoupons,
         saga.watchGetRewards,
         saga.watchGetRewardTypes,
         saga.watchActiveCoupon,
@@ -36,6 +38,10 @@ export const couponAction = {
 
     *watchGetCoupons() {
       yield takeEvery(couponAction.getCoupons.REQUEST, getCoupons);
+    },
+
+    *watchGetTotalCoupons() {
+      yield takeEvery(couponAction.getTotalCoupons.REQUEST, getTotalCoupons);
     },
 
     *watchGetRewards() {
@@ -73,6 +79,10 @@ const getCoupons = utilAction.bind(
   couponServices.getCoupons
 );
 
+const getTotalCoupons = utilAction.bind(
+  couponAction.getTotalCoupons,
+  couponServices.getTotalCoupons
+);
 const getRewards = utilAction.bind(
   couponAction.getRewards,
   couponServices.getRewards
