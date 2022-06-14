@@ -44,7 +44,11 @@ const MainContainer = styled.main`
 const MainContent = styled.div`
   display: flex;
   flex-direction: column;
+  width: 100%;
+  max-height: 100%;
+  overflow: auto;
   padding: 24px 32px;
+  background-color: #F9F9F9;
 `;
 
 const Text = styled.div`

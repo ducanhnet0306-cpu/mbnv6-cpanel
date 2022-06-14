@@ -17,9 +17,7 @@ export const HorizontalLayout = ({ children }) => {
           <TopBar />
         </Header>
         <Main>
-          <MainContainer>
-            <MainContent>{children}</MainContent>
-          </MainContainer>
+          <MainContent>{children}</MainContent>
         </Main>
       </LayoutHorizontal>
     </>
