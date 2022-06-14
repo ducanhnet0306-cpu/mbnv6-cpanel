@@ -122,11 +122,6 @@ const renderTranType = cell => {
   return <>{getTranTypes(original.tran_type_id)}</>;
 };
 
-const renderPaygate = cell => {
-  const { original } = cell.row;
-  return <>{getTranTypes(original.tran_type_id)}</>;
-};
-
 const columns = [
   {
     Header: '#',
