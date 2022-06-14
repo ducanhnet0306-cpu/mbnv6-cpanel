@@ -206,9 +206,6 @@ const GetTransactions = () => {
   const { getPaygates } = useSelector(state => state.deposit);
   const [gate, setGate] = useState(null);
 
-  const [phone, setPhone] = useState(null);
-  const [code, setCode] = useState(null);
-
   const {
     getWalletPaygate: { result }
   } = useSelector(state => state.paygate);
@@ -231,9 +228,9 @@ const GetTransactions = () => {
     defaultValues: {
       code: '',
       phone: '',
-      code_type: phone == null ? codeTypes[0].value : 0,
-      paygate_id: phone == null ? '' : 0,
-      tran_type_id: phone == null ? transTypes[0].value : 0,
+      code_type: codeTypes[0].value,
+      paygate_id: '',
+      tran_type_id: transTypes[0].value,
       date_type: dateTypes[0].value,
       start_date: '',
       end_date: ''
@@ -257,22 +254,6 @@ const GetTransactions = () => {
       setGate(null);
     }
   }, [getPaygates]);
-
-  useEffect(() => {
-    if (getValues('phone').length > 0) {
-      setPhone(getValues('phone'));
-    } else {
-      setPhone(null);
-    }
-  }, [getValues('phone')]);
-
-  useEffect(() => {
-    if (getValues('code').length > 0) {
-      setCode(getValues('code'));
-    } else {
-      setCode(null);
-    }
-  }, [getValues('code')]);
 
   const [rangeDate, setRangeDate] = useState({
     error: false,
@@ -325,17 +306,19 @@ const GetTransactions = () => {
 
     let params = {
       ...queries,
-      start_date: code == null ? startDate : '',
-      end_date: code == null ? endDate : '',
+      start_date: getValues('code') == '' ? startDate : '',
+      end_date: getValues('code') == '' ? endDate : '',
       offset: offset,
       limit: defaultLimit,
-      code_type: phone == null ? codeTypes[0].value : 0,
+      code_type: getValues('phone') == '' ? codeTypes[0].value : 0,
       paygate_id:
-        (phone == null && code == null) || (phone && code)
-          ? getPaygates.paygates[0]
+        (getValues('phone') == '' && getValues('code') == '') ||
+        (getValues('phone') && getValues('code'))
+          ? getPaygates.paygates[0].id
           : 0,
       tran_type_id:
-        (phone == null && code == null) || (phone && code)
+        (getValues('phone') == '' && getValues('code') == '') ||
+        (getValues('phone') && getValues('code'))
           ? transTypes[0].value
           : 0
     };
@@ -481,7 +464,8 @@ const GetTransactions = () => {
                 id="paygate_id"
                 name="paygate_id"
                 value={
-                  (phone == null && code == null) || (phone && code)
+                  (getValues('phone') == '' && getValues('code') == '') ||
+                  (getValues('phone') && getValues('code'))
                     ? gate
                     : null
                 }
