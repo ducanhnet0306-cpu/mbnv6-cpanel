@@ -69,9 +69,7 @@ export const VerticalLayout = ({ children, defaultOpen }) => {
               onOutHover={onOutHover}
             />
           </Collapse>
-          <MainContainer>
-            <MainContent>{children}</MainContent>
-          </MainContainer>
+          <MainContent>{children}</MainContent>
         </Main>
       </LayoutVertical>
     </>
