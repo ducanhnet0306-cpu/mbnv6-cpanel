@@ -6,6 +6,7 @@ import {
   MenuItem,
   Select,
   Stack,
+  TextareaAutosize,
   TextField
 } from '@mui/material';
 import {
@@ -16,6 +17,7 @@ import {
   RenderCurrency,
   Title
 } from 'components/common';
+import MoneyTextBox from 'components/common/money-textbox';
 import { MainContent } from 'components/layout/common';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
@@ -28,6 +30,7 @@ import { paygateTransferAction } from 'redux/actions';
 import { resources } from 'resources';
 import {
   DATE_RANGE_TYPES,
+  defaultDateTimeFormat,
   formatCurrency,
   formatDateTime,
   MSG_TYPES,
@@ -289,23 +292,40 @@ const PaygateTransferSend = () => {
                 />
                 <TextField
                   disabled
-                  value={formatDateTime(itemToReject.created, timeDateFormat)}
+                  value={formatDateTime(
+                    itemToReject.created,
+                    defaultDateTimeFormat
+                  )}
                   label="Ngày nộp"
                 />
-                <TextField
+                <MoneyTextBox
                   disabled
-                  value={formatCurrency(itemToReject.amount)}
+                  value={itemToReject.amount}
                   label="Số tiền"
+                  size="medium"
+                  width={200}
                 />
                 <TextField
-                  value={itemToReject.to_comment}
+                  id="to_comment"
                   label="Chú thích"
+                  multiline
+                  maxRows={5}
+                  value={itemToReject.to_comment}
                   onChange={e =>
                     setItemToReject({
                       ...itemToReject,
                       to_comment: e.target.value
                     })
                   }
+                  InputProps={{
+                    inputComponent: TextareaAutosize,
+                    inputProps: {
+                      minRows: 3,
+                      style: {
+                        resize: 'auto'
+                      }
+                    }
+                  }}
                 />
               </Stack>
             }
