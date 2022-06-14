@@ -29,12 +29,16 @@ export const TRAN_TYPES = {
   PAYMENT: 3,
   /* Chuyển tiền */
   TRANSFER: 4,
+  /* Phí */
+  FEE: 5,
   /* Hủy nạp tiền */
   DEPOSIT_REFUND: 51,
   /* Hủy thanh toán */
   PAYMENT_REFUND: 53,
   /* Hủy chuyển tiền */
-  TRANSFER_REFUND: 54
+  TRANSFER_REFUND: 54,
+  /* Hủy gioa dịch phí */
+  TRANSACTION_REFUND_FEE: 55
 };
 
 // roles

@@ -13,5 +13,6 @@ export const linkServices = {
       `links/${p.id}/by-parent?link_type_id=${p.link_type_id}&status=${p.status}&offset=${p.offset}`
     ),
   getLinkTypes: () => usePrivateSeoApi().get('links/types'),
-  setDisplayLink: p => usePrivateSeoApi().put(`links/${p.id}/status`, p)
+  setDisplayLink: p => usePrivateSeoApi().put(`links/${p.id}/status`, p),
+  loadLinkCache: () => usePrivateSeoApi().post('cache/links')
 };

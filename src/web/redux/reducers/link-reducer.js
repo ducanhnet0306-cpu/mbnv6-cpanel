@@ -4,18 +4,17 @@ import { linkAction } from '../actions';
 const apiState = { loading: false, message: { ...DEFAULT_MSG } };
 
 export const initialState = {
+  ...apiState,
+
   modifyLink: {
-    ...apiState,
     id: undefined
   },
 
   getLinkById: {
-    ...apiState,
     result: null
   },
 
   getLinksByParentId: {
-    ...apiState,
     parent_id: 0,
     link_type_id: 1,
     status: 1,
@@ -24,7 +23,6 @@ export const initialState = {
   },
 
   getLinkTypes: {
-    ...apiState,
     results: []
   },
 
@@ -32,7 +30,6 @@ export const initialState = {
     ...apiState
   },
 
-  loading: false,
   onDelete: false,
   onToggle: false
 };
@@ -45,9 +42,10 @@ function linkReducer(state = initialState, action) {
     case linkAction.getLinkById.REQUEST: {
       return {
         ...state,
+        ...apiState,
+        loading: true,
         getLinkById: {
-          ...state.getLinkById,
-          loading: true
+          ...state.getLinkById
         }
       };
     }
@@ -56,7 +54,6 @@ function linkReducer(state = initialState, action) {
       return {
         ...state,
         getLinkById: {
-          ...apiState,
           result: response
         }
       };
@@ -65,9 +62,9 @@ function linkReducer(state = initialState, action) {
     case linkAction.getLinkById.FAILURE: {
       return {
         ...state,
+        ...apiState,
+        message: { type: MSG_TYPES.ERROR, content: error.message },
         getLinkById: {
-          ...apiState,
-          message: { type: MSG_TYPES.ERROR, content: error.message },
           result: null
         }
       };
@@ -77,14 +74,13 @@ function linkReducer(state = initialState, action) {
     case linkAction.getLinksByParentId.REQUEST: {
       return {
         ...state,
+        ...apiState,
+        loading: true,
         modifyLink: {
-          ...apiState,
           id: undefined
         },
         getLinksByParentId: {
           ...state.getLinksByParentId,
-          ...apiState,
-          loading: true,
           parent_id: action.id || 0,
           link_type_id: action.link_type_id,
           status: action.status,
@@ -101,9 +97,10 @@ function linkReducer(state = initialState, action) {
 
       return {
         ...state,
+        ...apiState,
+        loading: false,
         getLinksByParentId: {
           ...state.getLinksByParentId,
-          loading: false,
           results: {
             items: items,
             total: total,
@@ -116,10 +113,10 @@ function linkReducer(state = initialState, action) {
     case linkAction.getLinksByParentId.FAILURE: {
       return {
         ...state,
+        ...apiState,
+        message: { type: MSG_TYPES.ERROR, content: error.message },
         getLinksByParentId: {
           ...state.getLinksByParentId,
-          ...apiState,
-          message: { type: MSG_TYPES.ERROR, content: error.message },
           results: {}
         }
       };
@@ -129,9 +126,10 @@ function linkReducer(state = initialState, action) {
     case linkAction.getLinkTypes.REQUEST: {
       return {
         ...state,
+        ...apiState,
+        loading: true,
         getLinkTypes: {
           ...state.getLinkTypes,
-          ...apiState,
           loading: true
         }
       };
@@ -140,8 +138,8 @@ function linkReducer(state = initialState, action) {
     case linkAction.getLinkTypes.SUCCESS: {
       return {
         ...state,
+        loading: false,
         getLinkTypes: {
-          loading: false,
           results: response
         }
       };
@@ -150,10 +148,10 @@ function linkReducer(state = initialState, action) {
     case linkAction.getLinkTypes.FAILURE: {
       return {
         ...state,
+        ...apiState,
+        message: { type: MSG_TYPES.ERROR, content: error.message },
         getLinkTypes: {
           ...state.getLinkTypes,
-          ...apiState,
-          message: { type: MSG_TYPES.ERROR, content: error.message },
           results: {}
         }
       };
@@ -163,23 +161,18 @@ function linkReducer(state = initialState, action) {
     case linkAction.addLink.REQUEST: {
       return {
         ...state,
-        modifyLink: {
-          ...apiState,
-          loading: true
-        }
+        ...apiState,
+        loading: true
       };
     }
 
     case linkAction.addLink.SUCCESS: {
       return {
         ...state,
-        modifyLink: {
-          ...apiState,
-          message: {
-            type: MSG_TYPES.SUCCESS,
-            content: response.message
-          },
-          id: response.id
+        ...apiState,
+        message: {
+          type: MSG_TYPES.SUCCESS,
+          content: response.message
         }
       };
     }
@@ -187,12 +180,38 @@ function linkReducer(state = initialState, action) {
     case linkAction.addLink.FAILURE: {
       return {
         ...state,
-        modifyLink: {
-          ...apiState,
-          message: {
-            type: MSG_TYPES.ERROR,
-            content: error.message
-          }
+        ...apiState,
+        message: {
+          type: MSG_TYPES.ERROR,
+          content: error.message
+        }
+      };
+    }
+
+    // POST.
+    case linkAction.loadLinkCache.REQUEST: {
+      return {
+        ...state,
+        ...apiState
+      };
+    }
+
+    case linkAction.loadLinkCache.SUCCESS: {
+      return {
+        ...state,
+        message: {
+          type: MSG_TYPES.SUCCESS,
+          content: 'Áp dụng thành công'
+        }
+      };
+    }
+
+    case linkAction.loadLinkCache.SUCCESS: {
+      return {
+        ...state,
+        message: {
+          type: MSG_TYPES.ERROR,
+          content: error.message
         }
       };
     }
@@ -201,10 +220,8 @@ function linkReducer(state = initialState, action) {
     case linkAction.editLink.REQUEST: {
       return {
         ...state,
-        modifyLink: {
-          ...apiState,
-          loading: true
-        }
+        ...apiState,
+        loading: true
       };
     }
 
@@ -213,15 +230,12 @@ function linkReducer(state = initialState, action) {
 
       return {
         ...state,
-        modifyLink: {
-          ...apiState,
-          message: {
-            type: MSG_TYPES.SUCCESS,
-            content: response.message
-          }
+        ...apiState,
+        message: {
+          type: MSG_TYPES.SUCCESS,
+          content: response.message
         },
         getLinkById: {
-          ...apiState,
           result: { ...p }
         },
         onToggle: p.publish !== undefined ? !state.onToggle : state.onToggle
@@ -231,12 +245,10 @@ function linkReducer(state = initialState, action) {
     case linkAction.editLink.FAILURE: {
       return {
         ...state,
-        modifyLink: {
-          ...apiState,
-          message: {
-            type: MSG_TYPES.ERROR,
-            content: error.message
-          }
+        ...apiState,
+        message: {
+          type: MSG_TYPES.ERROR,
+          content: error.message
         }
       };
     }
@@ -283,22 +295,16 @@ function linkReducer(state = initialState, action) {
     case linkAction.deleteLink.REQUEST: {
       return {
         ...state,
-        getLinksByParentId: {
-          ...state.getLinksByParentId,
-          loading: true
-        }
+        loading: true
       };
     }
 
     case linkAction.deleteLink.SUCCESS: {
       return {
         ...state,
-        getLinksByParentId: {
-          ...state.getLinksByParentId,
-          message: {
-            type: MSG_TYPES.SUCCESS,
-            content: response.message
-          }
+        message: {
+          type: MSG_TYPES.SUCCESS,
+          content: response.message
         },
         onDelete: !state.onDelete
       };
@@ -307,12 +313,20 @@ function linkReducer(state = initialState, action) {
     case linkAction.deleteLink.FAILURE: {
       return {
         ...state,
-        getLinksByParentId: {
-          ...apiState,
-          message: {
-            type: MSG_TYPES.ERROR,
-            content: error.message
-          }
+        ...apiState,
+        message: {
+          type: MSG_TYPES.ERROR,
+          content: error.message
+        }
+      };
+    }
+
+    case linkAction.LINK_CLEAN_MESSAGES: {
+      return {
+        ...state,
+        ...apiState,
+        setDisplayLink: {
+          ...apiState
         }
       };
     }

@@ -1,6 +1,7 @@
 import { createRequestTypes, utilAction } from '.';
 import { takeEvery } from 'redux-saga/effects';
 import { linkServices } from 'services';
+import { action } from './util-action';
 
 export const linkAction = {
   addLink: { ...createRequestTypes('LINK_ADD_LINK') },
@@ -14,6 +15,9 @@ export const linkAction = {
   setDisplayLink: {
     ...createRequestTypes('LINK_SET_DISPLAY_LINK')
   },
+  loadLinkCache: { ...createRequestTypes('LINK_LOAD_LINK_CACHE') },
+  LINK_CLEAN_MESSAGES: 'LINK_CLEAN_MESSAGES',
+  cleanMessages: () => action(linkAction.LINK_CLEAN_MESSAGES, {}),
 
   saga: {
     *watchAll() {
@@ -25,7 +29,8 @@ export const linkAction = {
         saga.watchGetLinkById,
         saga.watchGetLinksByParentId,
         saga.watchGetLinkTypes,
-        saga.watchSetDisplayLink
+        saga.watchSetDisplayLink,
+        saga.watchLoadLinkCache
       ];
 
       yield utilAction.watchAll(items);
@@ -60,6 +65,10 @@ export const linkAction = {
 
     *watchSetDisplayLink() {
       yield takeEvery(linkAction.setDisplayLink.REQUEST, setDisplayLink);
+    },
+
+    *watchLoadLinkCache() {
+      yield takeEvery(linkAction.loadLinkCache.REQUEST, loadLinkCache);
     }
   }
 };
@@ -91,4 +100,9 @@ const getLinkTypes = utilAction.bind(
 const setDisplayLink = utilAction.bind(
   linkAction.setDisplayLink,
   linkServices.setDisplayLink
+);
+
+const loadLinkCache = utilAction.bind(
+  linkAction.loadLinkCache,
+  linkServices.loadLinkCache
 );

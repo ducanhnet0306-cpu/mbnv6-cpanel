@@ -10,88 +10,11 @@ import {
 import { useDispatch, useSelector } from 'react-redux';
 import { parse } from 'query-string';
 import { MainContent } from 'components/layout/common';
-import { transAction } from 'redux/actions';
+import { paygateAction, transAction } from 'redux/actions';
 import { useRouter } from 'next/router';
 import { toast } from 'react-toastify';
-
-const data = [
-  {
-    Header: 'Mã GD',
-    accessor: 'code'
-  },
-  {
-    Header: 'Ngày GD',
-    accessor: 'tran_date'
-  },
-  {
-    Header: 'Ngày NH',
-    accessor: 'bank_date'
-  },
-  {
-    Header: 'Mã ngân hàng',
-    accessor: 'bank_code'
-  },
-  {
-    Header: 'Loại GD',
-    accessor: 'tran_type_id'
-  },
-  {
-    Header: 'Từ TK',
-    accessor: 'from_account_no'
-  },
-  {
-    Header: 'Đến TK',
-    accessor: 'to_account_no'
-  },
-  {
-    Header: 'Mã HĐ',
-    accessor: 'invoice_code'
-  },
-  {
-    Header: 'Kênh GD',
-    accessor: 'paygate_id'
-  },
-  {
-    Header: 'Số tiền',
-    accessor: 'total'
-  },
-  {
-    Header: 'TKC',
-    accessor: 'amount'
-  },
-  {
-    Header: 'Khuyến mãi',
-    accessor: 'bonus'
-  },
-  {
-    Header: 'Diễn giải',
-    accessor: 'description'
-  },
-  {
-    Header: 'Đã xuất VAT',
-    accessor: 'is_vat'
-  },
-  {
-    Header: 'Đã hoàn tiền',
-    accessor: 'is_refunded'
-  },
-  {
-    Header: 'Số dư từ TK',
-    accessor: 'from_balance_amount'
-  },
-  {
-    Header: 'Số dư đến TK',
-    accessor: 'to_balance_amount'
-  },
-  {
-    Header: 'Ngày tạo',
-    accessor: 'created'
-  },
-  {
-    Header: 'Người tạo',
-    accessor: 'created_by'
-  }
-];
+import { formatCurrency, formatDateTime } from 'utils';
+import { getTranTypes } from 'utils/util';
 
 const GetTransaction = () => {
   // Init.
@@ -100,7 +23,7 @@ const GetTransaction = () => {
   const dispatch = useDispatch();
 
   const {
-    getTransaction: { result, message }
+    getTransaction: { result, message, loading }
   } = useSelector(state => state.trans);
 
   // Effects.
@@ -120,6 +43,18 @@ const GetTransaction = () => {
     dispatch(transAction.getTransaction.request(id));
   };
 
+  const {
+    getWalletPaygate: { result: walletPaygate }
+  } = useSelector(state => state.paygate);
+
+  useEffect(() => {
+    if (result) {
+      dispatch(
+        paygateAction.getWalletPaygate.request({ id: result.paygate_id })
+      );
+    }
+  }, [result]);
+
   // Render.
   return (
     <MainContent>
@@ -136,14 +71,76 @@ const GetTransaction = () => {
       {result && (
         <Table>
           <TableBody>
-            {data.map(x => (
-              <TableRow key={x.accessor}>
-                <TableCell>{x.Header}</TableCell>
-                <TableCell>
-                  <>{result[`${x.accessor}`]}</>
-                </TableCell>
-              </TableRow>
-            ))}
+            <TableRow>
+              <TableCell>Mã GD</TableCell>
+              <TableCell>{result.code}</TableCell>
+            </TableRow>
+            <TableRow>
+              <TableCell>Ngày GD</TableCell>
+              <TableCell>{formatDateTime(result.tran_date)}</TableCell>
+            </TableRow>
+            <TableRow>
+              <TableCell>Ngày NH</TableCell>
+              <TableCell>{formatDateTime(result.bank_date)}</TableCell>
+            </TableRow>
+            <TableRow>
+              <TableCell>Mã ngân hàng</TableCell>
+              <TableCell>{result.bank_code}</TableCell>
+            </TableRow>
+            <TableRow>
+              <TableCell>Loại GD</TableCell>
+              <TableCell>{getTranTypes(result.tran_type_id)}</TableCell>
+            </TableRow>
+            <TableRow>
+              <TableCell>Từ TK</TableCell>
+              <TableCell>{result.from_account_no}</TableCell>
+            </TableRow>
+            <TableRow>
+              <TableCell>Đến TK</TableCell>
+              <TableCell>{result.to_account_no}</TableCell>
+            </TableRow>
+            <TableRow>
+              <TableCell>Mã HĐ</TableCell>
+              <TableCell>{result.invoice_code}</TableCell>
+            </TableRow>
+            <TableRow>
+              <TableCell>Kênh GD</TableCell>
+              <TableCell>{walletPaygate?.name ?? ''}</TableCell>
+            </TableRow>
+            <TableRow>
+              <TableCell>Số tiền</TableCell>
+              <TableCell>{formatCurrency(result.total)}</TableCell>
+            </TableRow>
+            <TableRow>
+              <TableCell>Diễn giải</TableCell>
+              <TableCell>{result.description}</TableCell>
+            </TableRow>
+            <TableRow>
+              <TableCell>Đã xuất VAT</TableCell>
+              <TableCell>{result.is_vat}</TableCell>
+            </TableRow>
+            <TableRow>
+              <TableCell>Đã hoàn tiền</TableCell>
+              <TableCell>{result.is_refunded}</TableCell>
+            </TableRow>
+            <TableRow>
+              <TableCell>Số dư từ TK</TableCell>
+              <TableCell>
+                {formatCurrency(result.from_balance_amount)}
+              </TableCell>
+            </TableRow>
+            <TableRow>
+              <TableCell>Số dư đến TK</TableCell>
+              <TableCell>{formatCurrency(result.to_balance_amount)}</TableCell>
+            </TableRow>
+            <TableRow>
+              <TableCell>Ngày tạo</TableCell>
+              <TableCell>{formatDateTime(result.created)}</TableCell>
+            </TableRow>
+            <TableRow>
+              <TableCell>Người tạo</TableCell>
+              <TableCell>{result.created_by}</TableCell>
+            </TableRow>
           </TableBody>
         </Table>
       )}
