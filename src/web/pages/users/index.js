@@ -37,7 +37,7 @@ import {
   defaultClassifiedParams,
   defaultCouponParams,
   defaultInvocieParams
-} from './defaultParams';
+} from '../../utils/defaultParams';
 
 const defaultSize = 'small';
 const defaultSpacing = 3;
