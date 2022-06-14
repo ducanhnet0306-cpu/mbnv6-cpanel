@@ -281,8 +281,8 @@ const GetTransactions = () => {
         start_date: new Date(params.start_date),
         end_date: new Date(params.end_date)
       });
+      handleGet();
     }
-    handleGet();
   }, []);
 
   // useEffect(() => {
