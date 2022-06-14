@@ -97,6 +97,13 @@ const defaultCompact = [{ id: 0, user_name: 'Tất cả' }];
 
 const defaultCity = [{ id: 0, code: '0', code_url: 'Tat_ca', name: 'Tất cả' }];
 
+const defaultRangeDate = {
+  error: false,
+  keyDate: DATE_RANGE_TYPES.TEN_DAYS,
+  beginDate: '',
+  endDate: ''
+};
+
 const Agent = () => {
   // Init
   const dispatch = useDispatch();
@@ -142,17 +149,14 @@ const Agent = () => {
 
   const curDate = new Date();
 
-  const [rangeDate, setRangeDate] = useState({
-    error: false,
-    keyDate: DATE_RANGE_TYPES.TEN_DAYS,
-    beginDate: '',
-    endDate: ''
-  });
+  const [rangeDate, setRangeDate] = useState(null);
 
   useEffect(() => {
-    setValue('start_date', rangeDate.beginDate);
-    setValue('end_date', rangeDate.endDate);
-    setValue('key_date', rangeDate.keyDate);
+    if (rangeDate) {
+      setValue('start_date', rangeDate.beginDate);
+      setValue('end_date', rangeDate.endDate);
+      setValue('key_date', rangeDate.keyDate);
+    }
   }, [rangeDate]);
 
   const { control, handleSubmit, reset, getValues, setValue } = useForm({
@@ -233,6 +237,14 @@ const Agent = () => {
   useEffect(() => {
     if (location.hash) {
       const data = parseHashLocation(location.hash, ['keyword']);
+
+      setRangeDate({
+        error: false,
+        keyDate: data.key_date,
+        beginDate: data.start_date,
+        endDate: data.end_date
+      });
+
       // Reset form values, page và thực hiện lấy danh sách.
       reset(data);
       setCurPage(data.offset / data.limit + 1);
@@ -684,13 +696,15 @@ const Agent = () => {
               />
             </FormControl>
 
-            <DateFilterForm
-              width={200}
-              spacing={2}
-              direction="row"
-              value={rangeDate}
-              onChange={setRangeDate}
-            />
+            {rangeDate && (
+              <DateFilterForm
+                width={200}
+                spacing={3}
+                direction="row"
+                value={rangeDate}
+                onChange={setRangeDate}
+              />
+            )}
           </Stack>
           <Stack direction="row" spacing={3}>
             <Autocomplete
