@@ -156,7 +156,7 @@ const CashDeposit = () => {
       setGetUserLoading(false);
       return success ? response : null;
     }
-    return null;
+    return user;
   };
 
   // Reset reducer liên quan và form.
