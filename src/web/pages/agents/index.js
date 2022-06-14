@@ -43,7 +43,8 @@ import {
   AGENT_TYPE_ID,
   defaultDateFormat,
   MSG_TYPES,
-  formatNumber
+  formatNumber,
+  parseHashLocation
 } from 'utils';
 import { UrlConst } from 'resources';
 import useGetUsernameById from 'hooks/useGetUsernameById';
@@ -74,7 +75,6 @@ const keyword_types = [
 const status_types = [
   { value: 0, label: 'Tất cả' },
   { value: 1, label: 'Chờ duyệt' },
-  { value: 2, label: 'Đã phỏng vấn' },
   { value: 3, label: 'Đã duyệt hồ sơ' }
 ];
 
@@ -82,9 +82,10 @@ const date_types = [
   { value: 0, label: 'Tất cả' },
   { value: 2, label: 'Ngày tạo' },
   { value: 1, label: 'Ngày ký hợp đồng' },
-  { value: 3, label: 'Ngày khai trương' },
   { value: 4, label: 'Ngày ngưng' }
 ];
+
+const defaultDateType = 1; // Ngày ký hợp đồng.
 
 const agent_types = [
   { value: 0, label: 'Tất cả' },
@@ -95,6 +96,13 @@ const agent_types = [
 const defaultCompact = [{ id: 0, user_name: 'Tất cả' }];
 
 const defaultCity = [{ id: 0, code: '0', code_url: 'Tat_ca', name: 'Tất cả' }];
+
+const defaultRangeDate = {
+  error: false,
+  keyDate: DATE_RANGE_TYPES.TEN_DAYS,
+  beginDate: '',
+  endDate: ''
+};
 
 const Agent = () => {
   // Init
@@ -141,17 +149,14 @@ const Agent = () => {
 
   const curDate = new Date();
 
-  const [rangeDate, setRangeDate] = useState({
-    error: false,
-    keyDate: DATE_RANGE_TYPES.TEN_DAYS,
-    beginDate: '',
-    endDate: ''
-  });
+  const [rangeDate, setRangeDate] = useState(null);
 
   useEffect(() => {
-    setValue('start_date', rangeDate.beginDate);
-    setValue('end_date', rangeDate.endDate);
-    setValue('key_date', rangeDate.keyDate);
+    if (rangeDate) {
+      setValue('start_date', rangeDate.beginDate);
+      setValue('end_date', rangeDate.endDate);
+      setValue('key_date', rangeDate.keyDate);
+    }
   }, [rangeDate]);
 
   const { control, handleSubmit, reset, getValues, setValue } = useForm({
@@ -160,7 +165,7 @@ const Agent = () => {
       keyword_type: keyword_types[0].value,
       agent_type_id: agent_types[0].value,
       city_id: 0,
-      date_type: date_types[0].value,
+      date_type: defaultDateType,
       status: status_types[0].value,
       manage_by: 0,
       start_date: '',
@@ -231,7 +236,15 @@ const Agent = () => {
   // Lấy params từ hash route.
   useEffect(() => {
     if (location.hash) {
-      const data = parse(location.hash, { parseNumbers: true });
+      const data = parseHashLocation(location.hash, ['keyword']);
+
+      setRangeDate({
+        error: false,
+        keyDate: data.key_date,
+        beginDate: data.start_date,
+        endDate: data.end_date
+      });
+
       // Reset form values, page và thực hiện lấy danh sách.
       reset(data);
       setCurPage(data.offset / data.limit + 1);
@@ -383,6 +396,11 @@ const Agent = () => {
 
   const data = { id, phoneNumber, agentName, reviewDate, commissionTypes };
   // Render
+
+  const renderCommissionType = type_id => {
+    const commissionType = commissionTypes.find(c => c.id === type_id);
+    return commissionType?.name || '';
+  };
 
   const renderActions = cell => {
     const {
@@ -577,7 +595,6 @@ const Agent = () => {
       { accessor: 'phone', Header: 'Điện thoại', width: 50 },
       { accessor: 'customer_id', Header: 'Mã KH', width: 30 },
       { Header: 'Tên đại lý', accessor: 'agent_name', width: 150 },
-      { Header: 'Địa chỉ', accessor: 'agent_address', width: 180 },
       {
         Header: 'NVCS',
         accessor: 'manage_by',
@@ -585,24 +602,33 @@ const Agent = () => {
         width: 100
       },
       {
-        Header: 'Trạng thái',
-        accessor: 'is_reviewed',
+        Header: 'Kích hoạt',
+        accessor: 'is_active',
         width: 30,
         Cell: RenderIsActive,
+        headerAlign: 'center',
         align: 'center'
       },
       {
         Header: 'Loại đại lý',
         accessor: 'agent_type_name',
         width: 50,
+        headerAlign: 'center',
         align: 'center'
       },
       {
         Header: 'Ngày ký hợp đồng',
         accessor: 'contract_date',
         width: 70,
+        headerAlign: 'center',
         align: 'center',
         Cell: ({ cell }) => RenderDate({ cell, dateFormat: defaultDateFormat })
+      },
+      {
+        Header: 'Hình thức hoa hồng',
+        accessor: 'commission_type_id',
+        width: 100,
+        Cell: cell => renderCommissionType(cell.value)
       },
       {
         id: 'commands',
@@ -612,7 +638,7 @@ const Agent = () => {
         Cell: cell => renderActions(cell)
       }
     ],
-    []
+    [commissionTypes]
   );
 
   return (
@@ -670,13 +696,15 @@ const Agent = () => {
               />
             </FormControl>
 
-            <DateFilterForm
-              width={200}
-              spacing={2}
-              direction="row"
-              value={rangeDate}
-              onChange={setRangeDate}
-            />
+            {rangeDate && (
+              <DateFilterForm
+                width={200}
+                spacing={3}
+                direction="row"
+                value={rangeDate}
+                onChange={setRangeDate}
+              />
+            )}
           </Stack>
           <Stack direction="row" spacing={3}>
             <Autocomplete

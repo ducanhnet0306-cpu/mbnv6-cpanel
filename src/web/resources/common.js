@@ -210,7 +210,9 @@ export const resources = {
     agentTypeIdIsRequired: 'Thiếu thông tin loại đại lý',
     agentNameIsRequired: 'Thiếu thông tin tên đại lý',
     agentAddressIsRequired: 'Thiếu thông tin địa chỉ',
-    bankNameIsRequired: 'Thiếu thông tin tên ngân hàng'
+    bankNameIsRequired: 'Thiếu thông tin tên ngân hàng',
+    interviewedDateIsInvalid: 'Ngày phỏng vấn không hợp lệ',
+    reviewedDateIsInvalid: 'Ngày xét duyệt không hợp lệ'
   },
 
   street: {
