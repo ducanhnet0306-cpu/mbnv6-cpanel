@@ -30,7 +30,6 @@ import { TranResult } from 'components/trans';
 import { useEffect, useState } from 'react';
 import { DatePicker, LoadingButton } from '@mui/lab';
 import { toast } from 'react-toastify';
-import { MainContent } from 'components/layout/common';
 import { userServices } from 'services';
 
 const defaultSize = 'small';
@@ -79,17 +78,10 @@ const BankDeposit = () => {
     message: bankDepositMessage,
     getPaygates
   } = useSelector(state => state.deposit);
-  const { loading: getUserLoading, message: getUserMessage } = useSelector(
-    state => state.user.getByPhone
-  );
   const { requestDeposit } = useSelector(state => state.user);
 
-  const [user, setUser] = useState({
-    id: 0,
-    name: '',
-    phone: '',
-    agent_user_id: 0
-  });
+  const [user, setUser] = useState(null);
+  const [getUserLoading, setGetUserLoading] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const {
@@ -109,14 +101,6 @@ const BankDeposit = () => {
   });
 
   const pay_source = watch('pay_source');
-
-  useEffect(() => {
-    if (!user && getUserMessage.content) {
-      setError('phone', { type: 'value', message: getUserMessage.content });
-    } else {
-      clearErrors('phone');
-    }
-  }, [user, getUserMessage]);
 
   const dispatchBankDeposit = () => {
     // Chuẩn bị request body.
@@ -175,12 +159,9 @@ const BankDeposit = () => {
   }, [requestDeposit]);
 
   useEffect(() => {
-    // if (bankDepositMessage.content) {
-    //   toast(bankDepositMessage.content, {
-    //     type: bankDepositMessage.type,
-    //     onClose: () => dispatch(depositAction.clearMessage())
-    //   });
-    // }
+    if (bankDepositMessage.content) {
+      toast(bankDepositMessage.content, { type: bankDepositMessage.type });
+    }
 
     if (loading) {
       setLoading(false);
@@ -205,31 +186,43 @@ const BankDeposit = () => {
     }
   }, [getPaygates]);
 
-  const onSubmit = data => {
-    setLoading(true);
-    const { id: user_id } = user;
-    const amount = data.amount;
-    dispatch(userAction.requestDeposit.request({ amount, user_id }));
+  const onSubmit = async data => {
+    // Kiểm tra sđt 1 lần nữa.
+    const user = await onPhoneBlur();
+    if (user) {
+      setLoading(true);
+      const { id: user_id } = user;
+      const amount = data.amount;
+      dispatch(userAction.requestDeposit.request({ amount, user_id }));
+    }
   };
 
   const onPhoneBlur = async () => {
     const phone = getValues('phone');
     if ((!user || user.phone !== phone) && phonePattern.test(phone)) {
+      setGetUserLoading(true);
       const { response, success } = await userServices.getByPhone({ phone });
       if (success) {
         setUser(response);
+        clearErrors('phone');
+      } else {
+        setUser(null);
+        setError('phone', { type: 'value', message: response.message });
       }
+      setGetUserLoading(false);
+      return success ? response : null;
     }
+    return user;
   };
 
   // Reset reducer liên quan và form.
   const resetBankDeposit = () => {
-    dispatch(userAction.clearGetByPhone());
     dispatch(userAction.clearRequestDeposit());
     dispatch(depositAction.clearDeposit());
     const paygate_id =
       getPaygates.paygates.length > 0 ? getPaygates.paygates[0].id : '';
     reset({ ...defaultValues, paygate_id, bank_date: new Date() });
+    setUser(null);
   };
 
   const isSubmitDisabled = () => loading || Object.keys(errors).length > 0;
@@ -257,7 +250,7 @@ const BankDeposit = () => {
             </Button>
           </>
         ) : (
-          <MainContent>
+          <>
             <h1>Nạp chuyển khoản</h1>
 
             <br />
@@ -411,7 +404,7 @@ const BankDeposit = () => {
                 </LoadingButton>
               </Stack>
             </form>
-          </MainContent>
+          </>
         )}
       </Box>
     </>
