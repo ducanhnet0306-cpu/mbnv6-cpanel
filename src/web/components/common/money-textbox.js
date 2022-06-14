@@ -63,10 +63,12 @@ const MoneyTextBox = props => {
       {
         <Autocomplete
           options={amountOption}
+          disabledItemsFocusable={true}
           value={amount}
           onInputChange={(event, newInputValue) => {
             handleChange(newInputValue);
           }}
+          filterOptions={() => [...amountOption]}
           isOptionEqualToValue={(option, value) => option.value === value.value}
           renderInput={params => (
             <TextField
