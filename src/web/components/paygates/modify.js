@@ -21,6 +21,19 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { toast } from 'react-toastify';
 import { useRouter } from 'next/router';
 import { onlyNumeric } from 'utils';
+import MoneyTextBox from 'components/common/money-textbox';
+
+const formDefaultValues = {
+  source_id: '',
+  parent_id: '',
+  user_id: '',
+  code: '',
+  name: '',
+  account_no: '',
+  debt_limit: 0,
+  enabled: true,
+  sort: 0
+};
 
 const schema = yup
   .object()
@@ -37,10 +50,7 @@ const schema = yup
     code: yup.string().required(resources.paygate.codeIsRequired),
     name: yup.string().required(resources.paygate.nameIsRequired),
     account_no: yup.string(),
-    debt_limit: yup
-      .string()
-      .matches(onlyNumeric, resources.paygate.debtLimitIsInvalid)
-      .min(0, resources.paygate.debtLimitIsInvalid),
+    debt_limit: yup.number().min(0, resources.paygate.debtLimitIsInvalid),
     enabled: yup.string().required(resources.paygate.statusIsRequired),
     sort: yup
       .string()
@@ -48,6 +58,8 @@ const schema = yup
       .min(0, resources.paygate.sortIsInvalid)
   })
   .required();
+
+const INPUT_SIZE = 'medium';
 
 const ModifyPaygates = ({ type }) => {
   // Init.
@@ -69,21 +81,13 @@ const ModifyPaygates = ({ type }) => {
     control,
     handleSubmit,
     reset,
+    setValue,
+    watch,
     formState: { errors, isSubmitting, isDirty }
   } = useForm({
     resolver: yupResolver(schema),
     mode: 'onBlur',
-    defaultValues: {
-      source_id: '',
-      parent_id: '',
-      user_id: '',
-      code: '',
-      name: '',
-      account_no: '',
-      debt_limit: 0,
-      enabled: true,
-      sort: 0
-    }
+    defaultValues: formDefaultValues
   });
 
   const { id } = parse(location.hash, { parseNumbers: true });
@@ -98,7 +102,7 @@ const ModifyPaygates = ({ type }) => {
   }, []);
 
   useEffect(() => {
-    if (type === 'edit') reset({ ...result });
+    if (type === 'edit') reset({ ...formDefaultValues, ...result });
   }, [result]);
 
   useEffect(() => {
@@ -187,16 +191,12 @@ const ModifyPaygates = ({ type }) => {
                     select
                     id={field.name}
                     label="Cấp cha"
-                    disabled={type === 'edit'}
-                    value={field?.value || ''}
                     error={!!errors.parent_id}
-                    helperText={
-                      errors.parent_id ? errors.parent_id?.message : ''
-                    }
+                    helperText={errors.parent_id?.message}
                     inputRef={field.ref}
                   >
                     {getWalletStaff?.results.map(x => (
-                      <MenuItem key={`pid-${x.user_id}`} value={x.user_id}>
+                      <MenuItem key={x.id} value={x.id}>
                         {x.name}
                       </MenuItem>
                     ))}
@@ -239,7 +239,7 @@ const ModifyPaygates = ({ type }) => {
                     value={field.value || ''}
                     inputProps={{ maxLength: 36 }}
                     error={!!errors.code}
-                    helperText={errors.code ? errors.code?.message : ''}
+                    helperText={errors.code?.message}
                     inputRef={field.ref}
                   />
                 )}
@@ -281,23 +281,14 @@ const ModifyPaygates = ({ type }) => {
                 )}
               />
 
-              <Controller
-                name="debt_limit"
-                control={control}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    id={field.name}
-                    type="number"
-                    label="Hạn mức"
-                    defaultValue={field.value || 0}
-                    error={!!errors.debt_limit}
-                    helperText={
-                      errors.debt_limit ? errors.debt_limit?.message : ''
-                    }
-                    inputRef={field.ref}
-                  />
-                )}
+              <MoneyTextBox
+                value={watch('debt_limit')}
+                onChange={value => setValue('debt_limit', value)}
+                error={!!errors.debt_limit}
+                helperText={errors.debt_limit?.message}
+                size={INPUT_SIZE}
+                sx={{}}
+                label="Hạn mức"
               />
 
               <Controller

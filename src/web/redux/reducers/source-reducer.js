@@ -11,7 +11,7 @@ export const initialState = {
 };
 
 function sourceReducer(state = initialState, action) {
-  const { type, response } = action;
+  const { type, response, error } = action;
 
   switch (type) {
     // GET (all sources).
@@ -42,8 +42,8 @@ function sourceReducer(state = initialState, action) {
         getAllSources: {
           ...state.getAllSources,
           ...apiState,
-          message: { type: MSG_TYPES.ERROR, content: error.message },
-          results: {}
+          message: { type: MSG_TYPES.ERROR, content: error?.message },
+          results: []
         }
       };
     }
