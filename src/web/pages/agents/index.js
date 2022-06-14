@@ -249,6 +249,8 @@ const Agent = () => {
       reset(data);
       setCurPage(data.offset / data.limit + 1);
       filterData(data);
+    } else {
+      setRangeDate(defaultRangeDate);
     }
     getCities();
     dispatch(agentAction.getCommissionTypes.request());
