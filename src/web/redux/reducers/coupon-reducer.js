@@ -1,10 +1,11 @@
 import { couponAction } from 'redux/actions';
-import { DEFAULT_MSG, MSG_TYPES } from 'utils';
+import { addIndex, DEFAULT_MSG, getPageInfo, MSG_TYPES } from 'utils';
 
 const apiState = { loading: false, message: { ...DEFAULT_MSG }, result: null };
 
 const initialState = {
   getCoupons: { ...apiState },
+  getTotalCoupons: { total: 0 },
   getRewards: { ...apiState },
   getRewardTypes: { ...apiState },
   activeCoupon: { ...apiState },
@@ -31,9 +32,12 @@ export default function couponReducer(state = initialState, action) {
     }
 
     case couponAction.getCoupons.SUCCESS: {
+      let { items } = response;
+      addIndex(items, parseInt(p.offset));
+
       return {
         ...state,
-        getCoupons: { ...apiState, result: response }
+        getCoupons: { ...apiState, result: items }
       };
     }
 
@@ -44,6 +48,33 @@ export default function couponReducer(state = initialState, action) {
           ...apiState,
           message: { type: MSG_TYPES.ERROR, message: error.message }
         }
+      };
+    }
+
+    // get total coupons
+
+    case couponAction.getTotalCoupons.REQUEST: {
+      return {
+        ...state,
+        getTotalCoupons: { ...initialState.getTotalCoupons }
+      };
+    }
+
+    case couponAction.getTotalCoupons.SUCCESS: {
+      let { total } = response;
+
+      return {
+        ...state,
+        getTotalCoupons: {
+          total: total
+        }
+      };
+    }
+
+    case couponAction.getTotalCoupons.FAILURE: {
+      return {
+        ...state,
+        getTotalCoupons: { ...initialState.getTotalCoupons }
       };
     }
 

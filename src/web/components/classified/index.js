@@ -429,7 +429,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
 
   useEffect(() => {
     if (location.hash) {
-      const params = parse(location.hash, { parsNumbers: true });
+      const params = parse(location.hash, { parseNumbers: false });
       reset(params);
       fetchClassifieds(params, params.offset, params.limit);
     } else if (!isClassifiedWaitForReview) {

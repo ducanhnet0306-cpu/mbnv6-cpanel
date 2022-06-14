@@ -3,7 +3,7 @@ import * as yup from 'yup';
 import { memo, useEffect, useState } from 'react';
 import { Button, Stack, TextField, MenuItem } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
-import { stringify } from 'query-string';
+import { parse, stringify } from 'query-string';
 import { DataTable, PhoneInput } from 'components/common';
 import { MainContent } from 'components/layout/common';
 import { transAction } from 'redux/actions';
@@ -257,6 +257,7 @@ const GetTransactions = () => {
     watch,
     setValue,
     getValues,
+    reset,
     formState: { errors, isSubmitting, isDirty }
   } = useForm({
     resolver: yupResolver(schema),
@@ -280,6 +281,18 @@ const GetTransactions = () => {
 
   // Effects.
   useEffect(() => {
+    if (location.hash) {
+      let params = parse(location.hash, { parseNumbers: false });
+      setInput({
+        dateType: params.date_type,
+        codeType: params.code_type
+      });
+      reset({
+        ...params,
+        start_date: new Date(params.start_date),
+        end_date: new Date(params.end_date)
+      });
+    }
     handleGet();
   }, []);
 
