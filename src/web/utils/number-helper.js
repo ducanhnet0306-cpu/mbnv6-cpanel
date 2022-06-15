@@ -6,7 +6,7 @@ export const formatCurrency = (num, precision = 0) =>
     maximumFractionDigits: precision
   }).format(num);
 
-const formatOnlyNumber = (num, precision = 0) =>
+export const formatOnlyNumber = (num, precision = 0) =>
   new Intl.NumberFormat('vi-VN', {
     minimumFractionDigits: precision,
     maximumFractionDigits: precision

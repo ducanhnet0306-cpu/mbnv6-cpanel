@@ -17,7 +17,11 @@ import {
   classified_source,
   DATE_RANGE_TYPES,
   formatDateTime,
-  defaultDateFormat
+  defaultDateFormat,
+  formatNumber,
+  formatCurrency,
+  formatOnlyNumber,
+  MSG_TYPES
 } from 'utils';
 import {
   Backdrop,
@@ -45,6 +49,7 @@ import { genHourOptions, genIncreamentDropdownData } from 'utils/util';
 import useGetUsernameById from 'hooks/useGetUsernameById';
 import Link from 'next/link';
 import { getStatus, getProcessState, getServices } from 'utils/util';
+import { element } from 'prop-types';
 
 const defaultWidth = { width: 200 };
 const defaultSx = { width: 200 };
@@ -200,16 +205,25 @@ const Classified = ({ isClassifiedWaitForReview }) => {
           </Button>
         </Typography>
         <Typography variant="subtitle1" color="gray">
-          Chuyên mục: {original.category_name} - Khu vực: {original.location}
+          Chuyên mục: {original.category_name} - Khu vực:{' '}
+          {citiesConfigs !== undefined &&
+            citiesConfigs !== null &&
+            citiesConfigs[`${original.city_id}`].name}
         </Typography>
         <Typography variant="subtitle1" color="gray">
           Người duyệt: {getUsernameById(original.processed_by)} - Thời gian
-          duyệt: {formatDateTime(original.processed_at, defaultDateFormat)}
+          duyệt: {formatDateTime(original.processed_at)}
         </Typography>
         <Typography variant="subtitle1" color="gray">
           Người sửa: {getUsernameById(original.updated_by)} - Thời gian sửa:{' '}
-          {formatDateTime(original.update, defaultDateFormat)}
+          {formatDateTime(original.updated)}
         </Typography>
+
+        <Typography variant="subtitle1" color="gray">
+          Ngày tạo: {formatDateTime(original.created)} - Ngày hiển thị:{' '}
+          {formatDateTime(original.publish_at)}
+        </Typography>
+
         <Typography variant="subtitle1" color="gray">
           Trạng thái: {getProcessState(original.process_state)} - Trạng thái
           tin: {getStatus(original.status_id)}
@@ -227,23 +241,13 @@ const Classified = ({ isClassifiedWaitForReview }) => {
         </Typography>
 
         <Typography variant="subtitle1" color="gray">
-          Ngày tạo: {formatDateTime(original.created, defaultDateFormat)}
-        </Typography>
-
-        <Typography variant="subtitle1" color="gray">
-          Ngày hiển thị:{' '}
-          {formatDateTime(original.publish_at, defaultDateFormat)}
-        </Typography>
-
-        <Typography variant="subtitle1" color="gray">
           Dịch vụ: {getServices(original.service_id)}
         </Typography>
 
         {original.service_id > 0 && (
           <Typography variant="subtitle1" color="gray">
-            Ngày dịch vụ: Từ:{' '}
-            {formatDateTime(original.service_start, defaultDateFormat)} đến :{' '}
-            {formatDateTime(original.service_end, defaultDateFormat)}
+            Ngày dịch vụ: Từ {formatDateTime(original.service_start)} đến{' '}
+            {formatDateTime(original.service_end)}
           </Typography>
         )}
 
@@ -348,7 +352,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
       },
       {
         Header: 'Nội Dung',
-        width: 800,
+        width: 750,
         Cell: cell => renderContent(cell)
       },
       {
@@ -401,6 +405,10 @@ const Classified = ({ isClassifiedWaitForReview }) => {
   } = useSelector(state => state.service);
 
   const {
+    citiesConfig: { citiesConfigs }
+  } = useSelector(state => state.city);
+
+  const {
     getClassifiedsWaitForReview,
     loading,
     defaultLimit,
@@ -425,6 +433,9 @@ const Classified = ({ isClassifiedWaitForReview }) => {
     dispatch(categoryAction.getCategoryConfig.request());
     dispatch(serviceAction.getServices.request());
     dispatch(cityAction.getCities.request());
+    if (!citiesConfigs) {
+      dispatch(cityAction.getCitiesConfig.request());
+    }
   }, []);
 
   useEffect(() => {
@@ -525,9 +536,23 @@ const Classified = ({ isClassifiedWaitForReview }) => {
   return (
     <Box m={4}>
       {isClassifiedWaitForReview ? (
-        <Title name="Quản lý tin" />
+        <Stack direction="row" spacing={2}>
+          <Title name="Quản lý tin" />
+          <Typography
+            variant="subtitle1"
+            sx={{ fontWeight: 'bold', m: 1 }}
+            style={{ padding: '15px' }}
+          >
+            Tổng: {formatOnlyNumber(getClassifieds.total)}
+          </Typography>
+        </Stack>
       ) : (
-        <Title name="Tin chờ duyệt" />
+        <>
+          <Title name="Tin chờ duyệt" />
+          <Typography variant="subtitle1">
+            Tổng: {getClassifiedsWaitForReview.total}
+          </Typography>
+        </>
       )}
       <Backdrop
         open={loading}
@@ -789,16 +814,6 @@ const Classified = ({ isClassifiedWaitForReview }) => {
             </Stack>
           </form>
         </Paper>
-      )}
-
-      {isClassifiedWaitForReview ? (
-        <Typography variant="subtitle1">
-          Tổng: {getClassifieds.total}
-        </Typography>
-      ) : (
-        <Typography variant="subtitle1">
-          Tổng: {getClassifiedsWaitForReview.total}
-        </Typography>
       )}
 
       <DataTable
