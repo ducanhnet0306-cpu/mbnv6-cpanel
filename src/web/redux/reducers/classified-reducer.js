@@ -202,6 +202,7 @@ function classifiedReducer(state = initialState, action) {
         open: true,
         getClassifieds: {
           ...state.getClassifieds,
+          total: 0,
           message: { type: 'error', content: action.error.message }
         },
         loading: false

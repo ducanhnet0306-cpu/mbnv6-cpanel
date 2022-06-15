@@ -40,7 +40,8 @@ import {
   FieldInput,
   PhoneInput,
   Upload,
-  LabelWrapper
+  LabelWrapper,
+  CollapseList
 } from 'components/common';
 import { classifiedServices, postingServices } from 'services';
 import { toast } from 'react-toastify';
@@ -584,6 +585,15 @@ const ReviewClassified = () => {
               </a>
             </div>
 
+            <Upload
+              name="images"
+              title="Hình ảnh"
+              multiple
+              refer_type_id={refer_type_id}
+              onChange={onFilesChange}
+              data={watch('images')}
+            />
+
             <Controller
               name="video_url"
               control={control}
@@ -592,7 +602,7 @@ const ReviewClassified = () => {
                   {...field}
                   label="Link youtube"
                   size={defaultSize}
-                  sx={defaultSx}
+                  sx={{ maxWidth: '700px' }}
                 />
               )}
             />
@@ -628,31 +638,7 @@ const ReviewClassified = () => {
             />
           </Stack>
 
-          <Upload
-            name="images"
-            title="Hình ảnh"
-            multiple
-            refer_type_id={refer_type_id}
-            onChange={onFilesChange}
-            data={watch('images')}
-          />
-
           <Stack spacing={defaultSpacing} direction="row" sx={{ pt: 2 }}>
-            <Controller
-              name="updated"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  value={formatDateTime(field.value, dateTimeFormat)}
-                  label="Ngày cập nhật"
-                  size={defaultSize}
-                  sx={defaultSx}
-                  disabled
-                />
-              )}
-            />
-
             <Controller
               name="updated_by"
               control={control}
@@ -661,6 +647,53 @@ const ReviewClassified = () => {
                   {...field}
                   value={getUsernameById(field.value)}
                   label="Người sửa"
+                  size={defaultSize}
+                  sx={defaultSx}
+                  disabled
+                />
+              )}
+            />
+
+            <Controller
+              name="updated"
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  value={formatDateTime(field.value, dateTimeFormat)}
+                  label="Ngày sửa"
+                  size={defaultSize}
+                  sx={defaultSx}
+                  disabled
+                />
+              )}
+            />
+          </Stack>
+
+          <Stack spacing={defaultSpacing} direction="row" sx={{ pt: 2 }}>
+            <Controller
+              name="processed_by"
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  value={getUsernameById(field.value)}
+                  label="Người duyệt"
+                  size={defaultSize}
+                  sx={defaultSx}
+                  disabled
+                />
+              )}
+            />
+
+            <Controller
+              name="processed_at"
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  value={formatDateTime(field.value, dateTimeFormat)}
+                  label="Ngày duyệt"
                   size={defaultSize}
                   sx={defaultSx}
                   disabled
@@ -680,9 +713,46 @@ const ReviewClassified = () => {
 
         {/* Thông tin mở rộng (vehicles, projects, ...). */}
         <Grid item xs={4}>
-          <h2>Thông tin mở rộng</h2>
+          {classified && (
+            <CollapseList title="Thông tin">
+              <Typography variant="subtitle1">
+                Trạng thái: {getProcessState(classified?.process_state ?? 0)} -
+                Trạng thái tin: {getStatus(classified?.status_id ?? 0)}
+              </Typography>
+              <Typography variant="subtitle1">
+                Ngày tạo:{' '}
+                {formatDateTime(classified?.created ?? '', defaultDateFormat)}
+              </Typography>
+              <Typography variant="subtitle1">
+                Ngày hiển thị:{' '}
+                {formatDateTime(
+                  classified?.publish_at ?? '',
+                  defaultDateFormat
+                )}
+              </Typography>
 
-          <Stack spacing={defaultSpacing}>
+              <Typography variant="subtitle1">
+                Dịch vụ: {getServices(classified?.service_id ?? 0)}
+              </Typography>
+
+              {classified.service_id > 0 && (
+                <Typography variant="subtitle1">
+                  Ngày dịch vụ: Từ {formatDateTime(classified.service_start)}{' '}
+                  đến {formatDateTime(classified.service_end)}
+                </Typography>
+              )}
+
+              <Typography variant="subtitle1">
+                Thời điểm Up: {classified.up_schedule_display}
+              </Typography>
+
+              <Typography variant="subtitle1">
+                Lượt xem: {classified.total_views}
+              </Typography>
+            </CollapseList>
+          )}
+
+          <CollapseList title="Thông tin mở rộng" spacing={defaultSpacing}>
             {classified &&
               postingConfigs &&
               Object.keys(postingConfigs.fields).map(fieldKey => {
@@ -707,44 +777,7 @@ const ReviewClassified = () => {
                   );
                 }
               })}
-          </Stack>
-          <Stack>
-            <Typography>
-              Người duyệt: {getUsernameById(classified?.processed_by ?? 0)} -
-              Thời gian duyệt:{' '}
-              {formatDateTime(
-                classified?.processed_at ?? '',
-                defaultDateFormat
-              )}
-            </Typography>
-            <Typography variant="subtitle1">
-              Trạng thái: {getProcessState(classified?.process_state ?? 0)} -
-              Trạng thái tin: {getStatus(classified?.status_id ?? 0)}
-            </Typography>
-            <Typography variant="subtitle1">
-              Mã tin: {classified?.id ?? 0}
-            </Typography>
-            <Typography variant="subtitle1">
-              Ngày tạo:{' '}
-              {formatDateTime(classified?.created ?? '', defaultDateFormat)}
-            </Typography>
-            <Typography variant="subtitle1">
-              Ngày hiển thị:{' '}
-              {formatDateTime(classified?.publish_at ?? '', defaultDateFormat)}
-            </Typography>
-
-            <Typography variant="subtitle1">
-              Dịch vụ: {getServices(classified?.service_id ?? 0)}
-            </Typography>
-
-            <Typography variant="subtitle1">
-              Điện thoại liên hệ: {classified?.phone ?? ''}
-            </Typography>
-
-            <Typography variant="subtitle1">
-              Tên liên hệ: {classified?.contact_name ?? ''}
-            </Typography>
-          </Stack>
+          </CollapseList>
         </Grid>
       </Grid>
 
