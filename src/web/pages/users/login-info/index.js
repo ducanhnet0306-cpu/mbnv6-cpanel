@@ -128,9 +128,7 @@ const LoginInfo = () => {
       if (getById.user.birthday) {
         birthday = new Date(getById.user.birthday);
       }
-      if (getById.user.manage_by) {
-        setCurrentManage(getById.user.manage_by);
-      }
+      setCurrentManage(getById.user.manage_by);
     }
 
     reset({ ...values, ...getById.user, birthday });
@@ -562,16 +560,27 @@ const LoginInfo = () => {
                     dispatch(
                       userAction.changeManage.request({
                         id: user.id,
-                        manage_by: currentManage
+                        manage_by:
+                          currentManage !== user.manage_by
+                            ? currentManage === null
+                              ? 0
+                              : currentManage
+                            : 0
                       })
                     );
                   }}
-                  color="success"
+                  color={
+                    currentManage === user.manage_by && currentManage !== 0
+                      ? 'error'
+                      : 'success'
+                  }
                   variant="contained"
                   sx={defaultSx}
                   disabled={updated}
                 >
-                  {currentManage !== user.manage_by ? 'Thay đổi' : 'Xóa'}
+                  {currentManage === user.manage_by && currentManage !== 0
+                    ? 'Xóa'
+                    : 'Thay đổi'}
                 </Button>
               </Stack>
               <TextField
