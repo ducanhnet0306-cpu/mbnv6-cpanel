@@ -193,8 +193,7 @@ export default function Coupons() {
     };
     router.push('#' + stringify(buildParams), undefined, { shallow: true });
 
-    (buildParams.end_date = getOnlyDate(getNextDate(input.end_date))),
-      (currentParamsRef.current = { ...buildParams });
+    currentParamsRef.current = { ...buildParams };
 
     dispatch(couponAction.getTotalCoupons.request(buildParams));
     dispatch(couponAction.getCoupons.request(buildParams));
