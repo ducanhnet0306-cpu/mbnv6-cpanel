@@ -26,6 +26,7 @@ import { DataTable, Title } from 'components/common';
 import { toast } from 'react-toastify';
 import ComboBox from 'components/common/combobox';
 import Head from 'next/head';
+import { tenDaysAgo } from 'components/common/date-filter/date';
 
 const defaultSize = 'small';
 const defaultWidth = { width: 200 };
@@ -185,7 +186,7 @@ const columns = paygates => [
 const defaultRangeDate = {
   error: false,
   keyDate: DATE_RANGE_TYPES.TEN_DAYS,
-  beginDate: new Date(),
+  beginDate: new Date(tenDaysAgo),
   endDate: new Date()
 };
 
