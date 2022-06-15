@@ -2,8 +2,8 @@
 //   const [rangeDate, setRangeDate] = useState({
 //     error: false
 //     keyDate: 1,
-//     beginDate: new Date(), // Ngày default cho ô Ngày bắt đầu
-//     endDate: new Date() // Ngày default cho ô Ngày ngày kết thúc
+//     beginDate: new Date(), // Ngày default cho ô Ngày bắt đầu. Nên truyền giá trị phù hợp cới keyDate
+//     endDate: new Date() // Ngày default cho ô Ngày ngày kết thúc. Nên truyền giá trị phù hợp cới keyDate
 //   });
 //
 // <DateFilterForm
@@ -16,14 +16,14 @@
 //     disabled = {false} // Khóa không cho chỉnh sửa mặc định là false
 //  />
 //////////////////////////////////////////////////////////////////////////////////////////
-import { format } from 'date-fns';
 import { DatePicker } from '@mui/lab';
 import { React, useState, useEffect } from 'react';
 import {
   resetTime,
   defaultDateFormat,
   isDateValid,
-  DATE_RANGE_TYPES
+  DATE_RANGE_TYPES,
+  formatDateTime
 } from 'utils';
 import {
   MenuItem,
@@ -126,16 +126,9 @@ const defaultError = {
   message: ''
 };
 
-const formatBeginDate = date => {
+const getDate = date => {
   if (isDateValid(date)) {
-    return format(resetTime(date, 0, 0, 0), "yyyy-MM-dd'T'HH:mm:ss");
-  }
-  return date;
-};
-
-const formatEndDate = date => {
-  if (isDateValid(date)) {
-    return format(resetTime(date, 23, 59, 59, 999), "yyyy-MM-dd'T'HH:mm:ss");
+    return formatDateTime(date, 'yyyy-MM-dd');
   }
   return date;
 };
@@ -224,8 +217,8 @@ const DateFilterForm = props => {
     if (props.onChange) {
       props.onChange({
         error: false,
-        beginDate: formatBeginDate(fromDate),
-        endDate: formatEndDate(toDate),
+        beginDate: getDate(fromDate),
+        endDate: getDate(toDate),
         keyDate: keyDate
       });
     }
@@ -283,15 +276,15 @@ const DateFilterForm = props => {
     if (beginDateError.isError || endDateError.isError) {
       props.onChange({
         error: true,
-        beginDate: formatBeginDate(from),
-        endDate: formatEndDate(to),
+        beginDate: getDate(from),
+        endDate: getDate(to),
         keyDate: DATE_RANGE_TYPES.FROM_TO
       });
     } else {
       props.onChange({
         error: false,
-        beginDate: formatBeginDate(from),
-        endDate: formatEndDate(to),
+        beginDate: getDate(from),
+        endDate: getDate(to),
         keyDate: key
       });
     }
