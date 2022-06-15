@@ -11,7 +11,6 @@ import {
   Stack,
   TextField
 } from '@mui/material';
-import { MainContent } from 'components/layout/common';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
@@ -230,27 +229,27 @@ const Coupon = ({ isAdd }) => {
     }
   }, [watch('is_multi')]);
 
-  // "Quy tắc thưởng" thay đổi, cần set các giá trị liên quan.
-  useEffect(() => {
-    const rewardRuleId = watch('reward_rule_id');
-    if (rewardRuleId > 0 && rewardRules.length > 0) {
-      const rewardRule = rewardRules.find(r => r.id === rewardRuleId);
-      if (rewardRule) {
-        // showMulti là cờ hiển thị Checkbox is_multi.
-        setShowMulti(rewardRule.reward_multi_coupon);
-        setShowInvoiceType(rewardRule.invoice_type_id > 0);
+  // // "Quy tắc thưởng" thay đổi, cần set các giá trị liên quan.
+  // useEffect(() => {
+  //   const rewardRuleId = watch('reward_rule_id');
+  //   if (rewardRuleId > 0 && rewardRules.length > 0) {
+  //     const rewardRule = rewardRules.find(r => r.id === rewardRuleId);
+  //     if (rewardRule) {
+  //       // showMulti là cờ hiển thị Checkbox is_multi.
+  //       setShowMulti(rewardRule.reward_multi_coupon);
+  //       setShowInvoiceType(rewardRule.invoice_type_id > 0);
 
-        setValues({
-          is_percent: rewardRule.reward_percent,
-          reward_type_id: rewardRule.reward_type_id,
-          amount: rewardRule.reward_amounts[0] || 0,
-          is_multi: rewardRule.reward_multi_coupon,
-          expire_quantity: rewardRule.reward_expiration_days,
-          invoice_type_id: rewardRule.invoice_type_id
-        });
-      }
-    }
-  }, [watch('reward_rule_id'), rewardRules]);
+  //       setValues({
+  //         is_percent: rewardRule.reward_percent,
+  //         reward_type_id: rewardRule.reward_type_id,
+  //         amount: rewardRule.reward_amounts[0] || 0,
+  //         is_multi: rewardRule.reward_multi_coupon,
+  //         expire_quantity: rewardRule.reward_expiration_days,
+  //         invoice_type_id: rewardRule.invoice_type_id
+  //       });
+  //     }
+  //   }
+  // }, [watch('reward_rule_id'), rewardRules]);
 
   // Nếu chọn reward_rule.reward_multi_coupon == false thì cần uncheck is_multi
   // để hoạt động đúng.
@@ -260,26 +259,26 @@ const Coupon = ({ isAdd }) => {
     }
   }, [showMulti]);
 
-  // "Chương trình thưởng" cần thay đổi các giá trị liên quan.
-  useEffect(() => {
-    const rewardId = watch('reward_id');
-    if (rewardId > 0 && rewards.length > 0) {
-      const reward = rewards.find(r => r.id === rewardId);
-      if (reward) {
-        // showMulti là cờ hiển thị Checkbox is_multi.
-        setShowMulti(reward.reward_multi_coupon);
-        setShowInvoiceType(reward.invoice_type_id > 0);
+  // // "Chương trình thưởng" cần thay đổi các giá trị liên quan.
+  // useEffect(() => {
+  //   const rewardId = watch('reward_id');
+  //   if (rewardId > 0 && rewards.length > 0) {
+  //     const reward = rewards.find(r => r.id === rewardId);
+  //     if (reward) {
+  //       // showMulti là cờ hiển thị Checkbox is_multi.
+  //       setShowMulti(reward.reward_multi_coupon);
+  //       setShowInvoiceType(reward.invoice_type_id > 0);
 
-        setValues({
-          reward_type_id: reward.reward_type_id,
-          amount: reward.reward_amounts,
-          is_multi: reward.reward_multi_coupon,
-          expire_quantity: reward.reward_expiration_days,
-          invoice_type_id: reward.invoice_type_id
-        });
-      }
-    }
-  }, [watch('reward_id'), rewards]);
+  //       setValues({
+  //         reward_type_id: reward.reward_type_id,
+  //         amount: reward.reward_amounts,
+  //         is_multi: reward.reward_multi_coupon,
+  //         expire_quantity: reward.reward_expiration_days,
+  //         invoice_type_id: reward.invoice_type_id
+  //       });
+  //     }
+  //   }
+  // }, [watch('reward_id'), rewards]);
 
   const getRewardRules = async () => {
     const { response, success } = await couponServices.getRewardRules();
@@ -358,7 +357,7 @@ const Coupon = ({ isAdd }) => {
     if (isAdd) {
       return !isDirty;
     } else {
-      return getCouponError || (!getCouponError && !isDirty);
+      return true; // getCouponError || (!getCouponError && !isDirty);
     }
   };
 
@@ -411,12 +410,17 @@ const Coupon = ({ isAdd }) => {
         <title>{`${resources.coupon.pageTitle} | ${pageTitle}`}</title>
       </Head>
 
-      <MainContent>
+      <>
         <Title name={pageTitle} />
 
         <form onSubmit={handleSubmit(onSubmit)}>
           <Stack spacing={defaultSpacing}>
-            <FormControl fullWidth size={defaultSize} sx={defaultSx}>
+            <FormControl
+              fullWidth
+              size={defaultSize}
+              sx={defaultSx}
+              disabled={!isAdd}
+            >
               <InputLabel id="reward_id_label">Chương trình thưởng</InputLabel>
               <Controller
                 name="reward_id"
@@ -445,7 +449,12 @@ const Coupon = ({ isAdd }) => {
               />
             </FormControl>
 
-            <FormControl fullWidth size={defaultSize} sx={defaultSx}>
+            <FormControl
+              fullWidth
+              size={defaultSize}
+              sx={defaultSx}
+              disabled={!isAdd}
+            >
               <InputLabel id="reward_rule_id_label">Quy tắc thưởng</InputLabel>
               <Controller
                 name="reward_rule_id"
@@ -482,6 +491,7 @@ const Coupon = ({ isAdd }) => {
                             control={
                               <Checkbox {...field} checked={field.value} />
                             }
+                            disabled={!isAdd}
                             label="Áp dụng mã thưởng cho tất cả"
                           />
                         </FormGroup>
@@ -502,6 +512,7 @@ const Coupon = ({ isAdd }) => {
                             size={defaultSize}
                             error={!!errors.code}
                             helperText={errors.code?.message}
+                            disabled={!isAdd}
                           />
                         )}
                       />
@@ -524,7 +535,7 @@ const Coupon = ({ isAdd }) => {
                       helperText={getPhoneHelperText()}
                       onBlur={onPhoneBlur}
                       loading={getUserLoading}
-                      disabled={isMulti}
+                      disabled={!isAdd || isMulti}
                     />
                   )}
                 />
@@ -555,7 +566,12 @@ const Coupon = ({ isAdd }) => {
               )}
 
               <CollapseListItem>
-                <FormControl fullWidth size={defaultSize} sx={defaultSx}>
+                <FormControl
+                  fullWidth
+                  size={defaultSize}
+                  sx={defaultSx}
+                  disabled={!isAdd}
+                >
                   <InputLabel id="reward_type_id_label">Loại</InputLabel>
                   <Controller
                     name="reward_type_id"
@@ -599,6 +615,7 @@ const Coupon = ({ isAdd }) => {
                       // suffix={isValuePercentage ? ' %' : ''}
                       error={!!errors.amount}
                       helperText={errors.amount?.message}
+                      disabled={!isAdd}
                     />
                   )}
                 />
@@ -617,6 +634,7 @@ const Coupon = ({ isAdd }) => {
                       suffix=" ngày"
                       error={!!errors.expire_quantity}
                       helperText={errors.expire_quantity?.message}
+                      disabled={!isAdd}
                     />
                   )}
                 />
@@ -624,7 +642,12 @@ const Coupon = ({ isAdd }) => {
             </CollapseList>
 
             {showInvoiceType && (
-              <FormControl fullWidth size={defaultSize} sx={defaultSx}>
+              <FormControl
+                fullWidth
+                size={defaultSize}
+                sx={defaultSx}
+                disabled={!isAdd}
+              >
                 <InputLabel id="invoice_type_id_label">Loại hóa đơn</InputLabel>
                 <Controller
                   name="invoice_type_id"
@@ -657,6 +680,7 @@ const Coupon = ({ isAdd }) => {
                   sx={defaultSx}
                   label="Chú thích"
                   size={defaultSize}
+                  disabled={!isAdd}
                 />
               )}
             />
@@ -667,6 +691,7 @@ const Coupon = ({ isAdd }) => {
               render={({ field }) => (
                 <FormGroup sx={defaultSx}>
                   <FormControlLabel
+                    disabled={!isAdd}
                     control={<Checkbox {...field} checked={field.value} />}
                     label="Áp dụng"
                   />
@@ -698,7 +723,7 @@ const Coupon = ({ isAdd }) => {
           onCancel={onBackToList}
           open={openConfirm}
         />
-      </MainContent>
+      </>
     </>
   );
 };
