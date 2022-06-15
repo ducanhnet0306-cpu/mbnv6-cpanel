@@ -7,7 +7,7 @@ import {
   Stack,
   TextField
 } from '@mui/material';
-import { DataTable, SelectFilter } from 'components/common';
+import { DataTable, NVCSSelection, SelectFilter } from 'components/common';
 import SimpleTable from 'components/common/simpletable';
 import { useRouter } from 'next/router';
 import { parse, stringify } from 'query-string';
@@ -85,6 +85,8 @@ export default function Coupons() {
     const {
       keyword,
       keyword_type,
+      manage_id,
+      manage_type,
       use_type,
       date_type,
       start_date,
@@ -99,6 +101,10 @@ export default function Coupons() {
     return {
       keyword: keyword || '',
       keyword_type: keyword_type || KeywordTypeFilter_Item[0].value,
+      manage_data: {
+        type: manage_type || 0,
+        manage_id
+      },
       use_type: use_type || UseTypeFilter_Item[0].value,
       date_type: date_type || DateTypeFilter_Item[0].value,
       start_date: parseDate(start_date) || new Date(),
@@ -173,6 +179,7 @@ export default function Coupons() {
   }
 
   function handleSearch({ recall = false, isSearch = false }) {
+    if (input.manage_data.manage_id == null) return; // Block call api
     if (recall) {
       dispatch(couponAction.getCoupons.request(currentParamsRef.current));
       return;
@@ -180,12 +187,15 @@ export default function Coupons() {
 
     let buildParams = {
       ...input,
+      manage_id: input.manage_data.manage_id,
+      manage_type: input.manage_data.type,
       start_date: getOnlyDate(input.start_date),
       end_date: getOnlyDate(input.end_date),
       site_id: +input.site_id,
       status: +input.status,
       offset: isSearch ? 0 : input.offset
     };
+    delete buildParams.manage_data;
     router.push('#' + stringify(buildParams), undefined, { shallow: true });
 
     (buildParams.end_date = getOnlyDate(getNextDate(input.end_date))),
@@ -322,53 +332,25 @@ export default function Coupons() {
       {/* Filter */}
       <Stack sx={{ mb: 2 }} gap={2} direction="row" flexWrap="wrap">
         <SelectFilter
-          sx={{ flexBasis: minWidth }}
+          sx={{ flexBasis: 0 }}
           dataSource={KeywordTypeFilter_Item}
           label="Loại từ khóa"
           onChange={handleChange('keyword_type')}
           value={input.keyword_type}
         />
-
         <TextField
-          sx={{ m: 1, minWidth }}
+          sx={{ m: 1, flex: 1, flexBasis: minWidth }}
           label="Từ khóa"
           variant="outlined"
           defaultValue={input.keyword}
           onBlur={handleBlur}
         />
-
-        <SelectFilter
-          sx={{ flexBasis: minWidth }}
-          dataSource={DateTypeFilter_Item}
-          label="Loại thời gian"
-          onChange={handleChange('date_type')}
-          value={input.date_type}
-        />
-
-        <DatePicker
-          label="Ngày bắt đầu"
-          inputFormat={defaultDateFormat}
-          value={input.start_date}
-          onChange={handleChange('start_date')}
-          renderInput={p => <TextField {...p} sx={{ m: 1 }} />}
-        />
-
-        <DatePicker
-          label="Ngày kết thúc"
-          inputFormat={defaultDateFormat}
-          value={input.end_date}
-          onChange={handleChange('end_date')}
-          renderInput={p => <TextField {...p} sx={{ m: 1 }} />}
-        />
-
-        <SelectFilter
-          sx={{ flexBasis: minWidth }}
-          dataSource={UseTypeFilter_Item}
-          label="Loại sử dụng"
-          onChange={handleChange('use_type')}
-          value={input.use_type}
-        />
-
+        <Stack direction="row" gap={2} sx={{ flexBasis: 2 * minWidth }}>
+          <NVCSSelection
+            value={input.manage_data}
+            onChange={handleChange('manage_data')}
+          />
+        </Stack>
         <SelectFilter
           sx={{ flexBasis: minWidth }}
           dataSource={SiteIdFilter_Item}
@@ -376,7 +358,34 @@ export default function Coupons() {
           onChange={handleChange('site_id')}
           value={input.site_id}
         />
-
+        <SelectFilter
+          sx={{ flexBasis: minWidth }}
+          dataSource={DateTypeFilter_Item}
+          label="Loại thời gian"
+          onChange={handleChange('date_type')}
+          value={input.date_type}
+        />
+        <DatePicker
+          label="Ngày bắt đầu"
+          inputFormat={defaultDateFormat}
+          value={input.start_date}
+          onChange={handleChange('start_date')}
+          renderInput={p => <TextField {...p} sx={{ m: 1 }} />}
+        />
+        <DatePicker
+          label="Ngày kết thúc"
+          inputFormat={defaultDateFormat}
+          value={input.end_date}
+          onChange={handleChange('end_date')}
+          renderInput={p => <TextField {...p} sx={{ m: 1 }} />}
+        />
+        <SelectFilter
+          sx={{ flexBasis: minWidth }}
+          dataSource={UseTypeFilter_Item}
+          label="Loại sử dụng"
+          onChange={handleChange('use_type')}
+          value={input.use_type}
+        />
         <SelectFilter
           sx={{ flexBasis: minWidth }}
           dataSource={rewards}
@@ -385,7 +394,6 @@ export default function Coupons() {
           value={input.reward_id}
           attribute={NameAttribute}
         />
-
         <SelectFilter
           sx={{ flexBasis: minWidth }}
           dataSource={reward_types}
@@ -394,7 +402,6 @@ export default function Coupons() {
           value={input.reward_type_id}
           attribute={NameAttribute}
         />
-
         <SelectFilter
           sx={{ flexBasis: minWidth }}
           dataSource={StatusFilter_Item}
@@ -402,7 +409,6 @@ export default function Coupons() {
           onChange={handleChange('status')}
           value={input.status}
         />
-
         <Button
           sx={{ m: 1 }}
           variant="contained"
