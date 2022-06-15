@@ -1,0 +1,66 @@
+import { SelectFilter } from 'components/common';
+import ComboBox from 'components/common/combobox';
+import { useSelector } from 'react-redux';
+
+// define hardcode data
+const Manage_Enum = {
+  MY: 0,
+  NONE: 1,
+  OTHER: 2
+};
+
+const Manage_Type = [
+  { value: Manage_Enum.MY, label: 'Tôi phụ trách' },
+  { value: Manage_Enum.NONE, label: 'Chưa có người phụ trách' },
+  { value: Manage_Enum.OTHER, label: 'Khác' }
+];
+
+/**
+ *
+ * @param {object} 'type, manage_id'
+ * @returns
+ */
+export function NVCSSelection({ value, onChange }) {
+  const {
+    self: { id: user_id },
+    compactCpanels
+  } = useSelector(state => state.user);
+
+  function onChangeType(v) {
+    if (value == v) return;
+    if (v == Manage_Enum.NONE) {
+      onChange({ type: v, manage_id: 0 });
+    } else {
+      onChange({ type: v, manage_id: user_id });
+    }
+  }
+
+  function onChangeManage(v) {
+    if (value == v) return;
+    onChange({ ...value, manage_id: v });
+  }
+
+  return (
+    <>
+      <SelectFilter
+        sx={{ flexBasis: '0' }}
+        dataSource={Manage_Type}
+        label="Loại NVCS"
+        onChange={onChangeType}
+        value={value.type || Manage_Enum.MY}
+      />
+      <ComboBox
+        disabled={value.type != Manage_Enum.OTHER}
+        sx={{ flex: '1', m: 1 }}
+        labelAttribute="user_name"
+        valueAttribute="id"
+        options={compactCpanels}
+        label="NVCS"
+        onChange={onChangeManage}
+        value={value.manage_id}
+        error={value.manage_id === null}
+        helperText={value.manage_id === null && 'Vui lòng chọn nvcs'}
+      />
+    </>
+  );
+}

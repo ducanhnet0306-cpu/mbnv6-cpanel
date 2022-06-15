@@ -29,3 +29,4 @@ export * from './collapse-list';
 export * from './multi-number';
 export * from './specific-value-range';
 export * from './backdrop-loading';
+export * from './nvcs-selection';
