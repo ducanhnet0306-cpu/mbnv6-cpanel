@@ -9,11 +9,23 @@ const defaultProps = {
   size: 'small',
   label: 'number',
   disabled: false,
-  numberOfOptions: 3
+  numberOfOptions: 3,
+  error: false,
+  errorMessage: ''
 };
 
 const MoneyTextBox = props => {
-  const { sx, size, label, value, onChange, disabled, numberOfOptions } = props;
+  const {
+    sx,
+    size,
+    label,
+    value,
+    onChange,
+    disabled,
+    numberOfOptions,
+    error,
+    errorMessage
+  } = props;
   const [amount, setAmount] = useState('');
   const [amountOption, setAmountOption] = useState([]);
   useEffect(() => {
@@ -25,7 +37,7 @@ const MoneyTextBox = props => {
 
   useEffect(() => {
     handleDisplay(value);
-    if (value.toString().length === 1 && value !== 0) {
+    if (value !== 0) {
       handleOption(value);
     }
   }, [value]);
@@ -68,16 +80,17 @@ const MoneyTextBox = props => {
           onInputChange={(event, newInputValue) => {
             handleChange(newInputValue);
           }}
+          disabled={disabled}
           filterOptions={() => [...amountOption]}
           isOptionEqualToValue={(option, value) => option.value === value.value}
           renderInput={params => (
             <TextField
               {...params}
+              error={error}
               size={size}
               label={label}
               sx={sx}
-              helperText={convertNumberToLetter(value)}
-              disabled={disabled}
+              helperText={error ? errorMessage : convertNumberToLetter(value)}
             />
           )}
         />
