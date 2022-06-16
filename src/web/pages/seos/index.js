@@ -509,10 +509,16 @@ const Seos = () => {
       <Fragment>
         <Typography variant="subtitle2">{original.page_name}</Typography>
         <Typography variant="subtitle2">
-          Khu vực:{' '}
-          {citiesConfigs !== undefined &&
-            citiesConfigs !== null &&
-            citiesConfigs[`${original.city_id}`].name}
+          Khu vực:
+          <br />
+          {citiesConfigs !== undefined && citiesConfigs !== null && (
+            <>
+              {citiesConfigs[`${original.city_id}`].name}
+              {original.city_id > 0
+                ? ' - ' + citiesConfigs[`${original.district_id}`].name
+                : ''}
+            </>
+          )}
         </Typography>
       </Fragment>
     );
@@ -549,7 +555,7 @@ const Seos = () => {
       headerAlign: 'center',
       align: 'center',
       accessor: 'index',
-      width: 50
+      width: 20
     },
     {
       accessor: 'page',
