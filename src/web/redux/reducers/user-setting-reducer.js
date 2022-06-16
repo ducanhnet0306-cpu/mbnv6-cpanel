@@ -66,6 +66,14 @@ export default function userSettingReducer(state = initialState, action) {
       };
     }
 
+    case userSettingAction.CLEAN_UPDATE_USER_SETTING_MESSAGE:
+      return {
+        ...state,
+        putById: {
+          ...initialState.putById
+        }
+      };
+
     default:
       return state;
   }

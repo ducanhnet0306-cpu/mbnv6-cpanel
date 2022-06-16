@@ -1,4 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
+import { CheckBox } from '@mui/icons-material';
 import CheckIcon from '@mui/icons-material/Check';
 import CloseIcon from '@mui/icons-material/Close';
 import {
@@ -35,19 +36,20 @@ import { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
-import { userAction } from 'redux/actions';
 import { UrlConst } from 'resources';
+import { userAction, userSettingAction } from 'redux/actions';
 import {
   defaultDateFormat,
   defaultDateMask,
   formatDateTime,
-  formatNumber
+  formatNumber,
+  MSG_TYPES
 } from 'utils';
 import * as yup from 'yup';
 
 const defaultSpacing = 3;
 const defaultSx = { width: 300 };
-
+const defaultCheckBoxSx = { width: 50 };
 const genders = [
   { label: 'Nam', value: 0 },
   { label: 'Nữ', value: 1 },
@@ -98,6 +100,19 @@ const LoginInfo = () => {
     changeManage,
     getUserAccount
   } = useSelector(state => state.user);
+
+  const { getById: getUserSetting, putById } = useSelector(
+    state => state.userSetting
+  );
+
+  const { result: userSetting } = getUserSetting;
+
+  const {
+    loading: userSettingUpdating,
+    message: userSettingMessage,
+    result: userSettingUpdated
+  } = putById;
+
   const { userTypes } = userType;
   const { loading: updated, message: statusOfUpdate } = changeManage;
   const { userAccount } = getUserAccount;
@@ -105,9 +120,19 @@ const LoginInfo = () => {
   const [currentTab, setCurrentTab] = useState('1');
   const [openSnackbar, setOpenSnackbar] = useState(false);
   const [currentManage, setCurrentManage] = useState(null);
+  const [inputUserSetting, setInputUserSetting] = useState({
+    is_microsite: false,
+    is_phone: false,
+    is_indexed: false,
+    is_bulletin: false
+  });
 
   const handleChangeTab = (e, tabIndex) => {
     setCurrentTab(tabIndex);
+  };
+
+  const onUserSettingChange = value => e => {
+    setInputUserSetting({ ...inputUserSetting, [value]: e.target.checked });
   };
 
   const {
@@ -141,6 +166,7 @@ const LoginInfo = () => {
     if (id) {
       dispatch(userAction.getById.request({ id }));
       dispatch(userAction.getUserAccount.request({ id }));
+      dispatch(userSettingAction.getById.request({ id }));
     }
     dispatch(userAction.getUserTypes.request());
   }, []);
@@ -228,6 +254,51 @@ const LoginInfo = () => {
     }
   }, [changeUserName.result]);
 
+  // init user setting
+  useEffect(() => {
+    if (userSetting !== null) {
+      setInputUserSetting({
+        is_microsite: userSetting.post_hidden_microsite,
+        is_phone: userSetting.post_hidden_phone,
+        is_indexed: userSetting.post_indexed,
+        is_bulletin: userSetting.receive_bulletin
+      });
+    }
+  }, [userSetting]);
+
+  // update user setting
+
+  const handleUpdateUserSetting = () => {
+    dispatch(
+      userSettingAction.putById.request({
+        ...inputUserSetting,
+        id: getById.user.id
+      })
+    );
+  };
+
+  // update user setting success
+
+  useEffect(() => {
+    if (userSettingUpdated !== null) {
+      toast(userSettingUpdated.message, { type: MSG_TYPES.SUCCESS });
+      dispatch(userSettingAction.getById.request({ id: getById.user.id }));
+      dispatch(userSettingAction.cleanUpdateUserSettingMessage());
+    }
+  }, [userSettingUpdated]);
+
+  // update user setting failure
+
+  useEffect(() => {
+    if (userSettingMessage) {
+      if (userSettingMessage.type == MSG_TYPES.ERROR) {
+        let { message, type } = userSettingMessage;
+        toast(message, { type });
+        dispatch(userSettingAction.cleanUpdateUserSettingMessage());
+      }
+    }
+  }, [userSettingMessage]);
+
   // Kết thúc
 
   return (
@@ -235,7 +306,12 @@ const LoginInfo = () => {
       <Head>
         <title>Quản lý tài khoản</title>
       </Head>
-      <Loading loading={getById.loading} />
+      <Loading
+        loading={
+          getById.loading ||
+          (userSettingUpdating === null ? false : userSettingUpdating)
+        }
+      />
 
       <SnackbarWrapper
         open={openSnackbar}
@@ -426,7 +502,13 @@ const LoginInfo = () => {
               label="TKC"
               value={
                 userAccount !== undefined
-                  ? formatNumber(userAccount.account_amount, 0, true)
+                  ? formatNumber(
+                      userAccount.account_amount !== undefined
+                        ? userAccount.account_amount
+                        : 0,
+                      0,
+                      true
+                    )
                   : formatNumber(0, 0, true)
               }
               sx={defaultSx}
@@ -436,7 +518,13 @@ const LoginInfo = () => {
               label="KM"
               value={
                 userAccount !== undefined
-                  ? formatNumber(userAccount.account_bonus, 0, true)
+                  ? formatNumber(
+                      userAccount.account_bonus !== undefined
+                        ? userAccount.account_bonus
+                        : 0,
+                      0,
+                      true
+                    )
                   : formatNumber(0, 0, true)
               }
               sx={defaultSx}
@@ -489,6 +577,91 @@ const LoginInfo = () => {
                 <Button variant="outlined">Nạp chuyển khoản</Button>
               </a>
             </Link>
+            <TextField
+              label="post_free"
+              value={userSetting !== null ? userSetting.post_free : 0}
+              sx={defaultSx}
+              disabled
+            />
+            <TextField
+              label="post_limit"
+              value={userSetting !== null ? userSetting.post_limit : 0}
+              sx={defaultSx}
+              disabled
+            />
+            <TextField
+              label="post_spam_score"
+              value={userSetting !== null ? userSetting.post_spam_score : 0}
+              sx={defaultSx}
+              disabled
+            />
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={inputUserSetting.is_phone}
+                  onChange={onUserSettingChange('is_phone')}
+                  inputProps={{ 'aria-label': 'controlled' }}
+                  sx={defaultCheckBoxSx}
+                />
+              }
+              label="post_hidden_phone"
+            />
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={inputUserSetting.is_microsite}
+                  onChange={onUserSettingChange('is_microsite')}
+                  inputProps={{ 'aria-label': 'controlled' }}
+                  sx={defaultCheckBoxSx}
+                />
+              }
+              label="post_hidden_microsite"
+            />
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={inputUserSetting.is_bulletin}
+                  onChange={onUserSettingChange('is_bulletin')}
+                  inputProps={{ 'aria-label': 'controlled' }}
+                  sx={defaultCheckBoxSx}
+                />
+              }
+              label="receive_bulletin"
+            />
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={inputUserSetting.is_indexed}
+                  onChange={onUserSettingChange('is_indexed')}
+                  inputProps={{ 'aria-label': 'controlled' }}
+                  sx={defaultCheckBoxSx}
+                />
+              }
+              label="post_indexed"
+            />
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={
+                    userSetting !== null
+                      ? userSetting.post_auto_approved
+                      : false
+                  }
+                  disabled
+                  inputProps={{ 'aria-label': 'controlled' }}
+                  sx={defaultCheckBoxSx}
+                />
+              }
+              label="post_auto_approved"
+            />
+            <Button
+              color="success"
+              variant="contained"
+              onClick={handleUpdateUserSetting}
+              sx={defaultSx}
+            >
+              Cập nhật
+            </Button>
           </Stack>
         </TabPanel>
 

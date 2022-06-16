@@ -50,7 +50,7 @@ export const userServices = {
     ),
 
   // User-Setting.
-  getSetting: () => usePrivateApi().post('users/get-setting'),
+  getSetting: () => usePrivateApi().get('users/get-setting'),
   updateSetting: p => usePrivateApi().put('users/update-setting', p),
 
   // User-Verification.
