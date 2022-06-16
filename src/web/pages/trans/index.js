@@ -19,7 +19,6 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { resources } from 'resources';
 import { toast } from 'react-toastify';
 import { DATE_RANGE_TYPES, formatCurrency, formatDateTime } from 'utils';
-
 import { getTranTypes } from 'utils/util';
 
 const defaultLimit = 20;
@@ -199,7 +198,6 @@ const GetTransactions = () => {
   const dispatch = useDispatch();
 
   const {
-    getTransactions,
     getTransactions: { results, loading, message }
   } = useSelector(state => state.trans);
 
@@ -207,21 +205,12 @@ const GetTransactions = () => {
   const [gate, setGate] = useState(null);
 
   const {
-    getWalletPaygate: { result }
-  } = useSelector(state => state.paygate);
-
-  const getWalletPaygate = ({ id }) => {
-    dispatch(paygateAction.getWalletPaygate.request({ id }));
-  };
-
-  const {
     control,
     handleSubmit,
     watch,
     setValue,
     getValues,
-    reset,
-    formState: { errors, isSubmitting, isDirty }
+    formState: { errors, isSubmitting }
   } = useForm({
     resolver: yupResolver(schema),
     mode: 'onBlur',
@@ -232,15 +221,33 @@ const GetTransactions = () => {
       paygate_id: '',
       tran_type_id: transTypes[0].value,
       date_type: dateTypes[0].value,
-      start_date: '',
-      end_date: ''
+      start_date: defaultStartDate,
+      end_date: defaultEndDate
     }
   });
 
-  const pay_source = watch('tran_type_id');
-
   const dispatchGetPaygates = source_id =>
     dispatch(depositAction.getPaygates.request({ source_id }));
+
+  const pay_source = watch('tran_type_id');
+
+  const [rangeDate, setRangeDate] = useState({
+    error: false,
+    keyDate: DATE_RANGE_TYPES.TEN_DAYS,
+    beginDate: defaultStartDate,
+    endDate: defaultEndDate
+  });
+
+  // Effects.
+  useEffect(() => {
+    handleGet();
+  }, []);
+
+  useEffect(() => {
+    setValue('start_date', new Date(rangeDate.beginDate));
+    setValue('end_date', new Date(rangeDate.endDate));
+    setValue('key_date', new Date(rangeDate.keyDate));
+  }, [rangeDate]);
 
   useEffect(() => {
     dispatchGetPaygates(pay_source);
@@ -255,44 +262,6 @@ const GetTransactions = () => {
     }
   }, [getPaygates]);
 
-  const [rangeDate, setRangeDate] = useState({
-    error: false,
-    keyDate: DATE_RANGE_TYPES.TEN_DAYS,
-    beginDate: '',
-    endDate: ''
-  });
-
-  useEffect(() => {
-    setValue('start_date', new Date(rangeDate.beginDate));
-    setValue('end_date', new Date(rangeDate.endDate));
-    setValue('key_date', new Date(rangeDate.keyDate));
-  }, [rangeDate]);
-
-  // Effects.
-  useEffect(() => {
-    if (location.hash) {
-      let params = parse(location.hash, { parseNumbers: false });
-      setInput({
-        dateType: params.date_type,
-        codeType: params.code_type
-      });
-      reset({
-        ...params,
-        start_date: new Date(params.start_date),
-        end_date: new Date(params.end_date)
-      });
-      handleGet();
-    }
-  }, []);
-
-  // useEffect(() => {
-  //   handleGet();
-  // }, []);
-
-  useEffect(() => {
-    if (message.type) toast(message.content);
-  }, [message.type]);
-
   // Functions.
   const GetTransactions = params => {
     dispatch(transAction.getTransactions.request(params));
@@ -306,21 +275,10 @@ const GetTransactions = () => {
 
     let params = {
       ...queries,
-      start_date: getValues('code') == '' ? startDate : '',
-      end_date: getValues('code') == '' ? endDate : '',
+      start_date: startDate,
+      end_date: endDate,
       offset: offset,
-      limit: defaultLimit,
-      code_type: getValues('phone') == '' ? codeTypes[0].value : 0,
-      paygate_id:
-        (getValues('phone') == '' && getValues('code') == '') ||
-        (getValues('phone') && getValues('code'))
-          ? getPaygates.paygates[0].id
-          : 0,
-      tran_type_id:
-        (getValues('phone') == '' && getValues('code') == '') ||
-        (getValues('phone') && getValues('code'))
-          ? transTypes[0].value
-          : 0
+      limit: defaultLimit
     };
 
     router.push(
@@ -346,10 +304,6 @@ const GetTransactions = () => {
     <MainContent>
       <Stack direction="row" spacing={2} style={{ paddingTop: '10px' }}>
         <h1>Lịch sử giao dịch</h1>
-
-        <Button variant="contained" onClick={() => router.push('/')}>
-          Back
-        </Button>
       </Stack>
 
       <br />
@@ -429,20 +383,12 @@ const GetTransactions = () => {
                 control={control}
                 render={({ field: { value, name, ref, onBlur, onChange } }) => (
                   <TextField
-                    disabled={
-                      getValues('phone') !== '' || getValues('code') !== ''
-                        ? true
-                        : false
-                    }
+                    disabled={getValues('code') !== '' ? true : false}
                     select
                     sx={{ minWidth: 250 }}
                     id={name}
                     label="Loại giao dịch"
-                    value={
-                      getValues('phone') !== '' || getValues('code') !== ''
-                        ? ''
-                        : value
-                    }
+                    value={getValues('code') !== '' ? '' : value}
                     onBlur={onBlur}
                     onChange={onChange}
                     error={!!errors.tran_type_id}
@@ -463,12 +409,7 @@ const GetTransactions = () => {
               <Autocomplete
                 id="paygate_id"
                 name="paygate_id"
-                value={
-                  (getValues('phone') == '' && getValues('code') == '') ||
-                  (getValues('phone') && getValues('code'))
-                    ? gate
-                    : null
-                }
+                value={getValues('code') == '' ? gate : null}
                 options={getPaygates.paygates}
                 renderInput={params => (
                   <TextField
@@ -478,11 +419,7 @@ const GetTransactions = () => {
                     label="Cổng thanh toán"
                   />
                 )}
-                disabled={
-                  getValues('phone') !== '' || getValues('code') !== ''
-                    ? true
-                    : false
-                }
+                disabled={getValues('code') !== '' ? true : false}
                 getOptionLabel={option => option.name}
                 isOptionEqualToValue={(option, value) => option.id === value.id}
                 onChange={(_event, newPayGates) => {
@@ -495,43 +432,41 @@ const GetTransactions = () => {
             </Stack>
 
             <Stack direction="row" spacing={2} alignItems="center">
-              {getValues('code') === '' && (
-                <>
-                  <Controller
-                    name="date_type"
-                    control={control}
-                    render={({ field: { value, name, ref, onChange } }) => (
-                      <TextField
-                        sx={{ minWidth: 250 }}
-                        select
-                        id={name}
-                        label="Loại ngày"
-                        value={value}
-                        onChange={onChange}
-                        error={!!errors.date_type}
-                        helperText={
-                          errors.date_type ? errors.date_type?.message : ''
-                        }
-                        inputRef={ref}
-                      >
-                        {dateTypes.map(option => (
-                          <MenuItem key={option.value} value={option.value}>
-                            {option.label}
-                          </MenuItem>
-                        ))}
-                      </TextField>
-                    )}
-                  />
+              <Controller
+                name="date_type"
+                control={control}
+                render={({ field: { value, name, ref, onChange } }) => (
+                  <TextField
+                    disabled={getValues('code') !== '' ? true : false}
+                    sx={{ minWidth: 250 }}
+                    select
+                    id={name}
+                    label="Loại ngày"
+                    value={value}
+                    onChange={onChange}
+                    error={!!errors.date_type}
+                    helperText={
+                      errors.date_type ? errors.date_type?.message : ''
+                    }
+                    inputRef={ref}
+                  >
+                    {dateTypes.map(option => (
+                      <MenuItem key={option.value} value={option.value}>
+                        {option.label}
+                      </MenuItem>
+                    ))}
+                  </TextField>
+                )}
+              />
 
-                  <DateFilterForm
-                    width={250}
-                    spacing={2}
-                    direction="row"
-                    value={rangeDate}
-                    onChange={setRangeDate}
-                  />
-                </>
-              )}
+              <DateFilterForm
+                disabled={getValues('code') !== '' ? true : false}
+                width={250}
+                spacing={2}
+                direction="row"
+                value={rangeDate}
+                onChange={setRangeDate}
+              />
 
               <Button
                 type="submit"
