@@ -27,6 +27,7 @@ import {
 import { Loading, SnackbarWrapper } from 'components/common';
 import ComboBox from 'components/common/combobox';
 import Head from 'next/head';
+import Link from 'next/link';
 import { useRouter } from 'next/router';
 import styles from 'pages/users/login-info/login-info.module.scss';
 import { parse } from 'query-string';
@@ -35,6 +36,7 @@ import { Controller, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { userAction } from 'redux/actions';
+import { UrlConst } from 'resources';
 import {
   defaultDateFormat,
   defaultDateMask,
@@ -475,6 +477,18 @@ const LoginInfo = () => {
                 disabled
               />
             )}
+
+            <Link href={UrlConst.DepositCash + '#phone=' + user.phone} passHref>
+              <a>
+                <Button variant="outlined">Nạp tiền</Button>
+              </a>
+            </Link>
+
+            <Link href={UrlConst.DepositBank + '#phone=' + user.phone} passHref>
+              <a>
+                <Button variant="outlined">Nạp chuyển khoản</Button>
+              </a>
+            </Link>
           </Stack>
         </TabPanel>
 

@@ -14,6 +14,7 @@ import {
   Alert
 } from '@mui/material';
 import {
+  ComboBox,
   DataTable,
   DateFilterForm,
   RenderDate,
@@ -29,7 +30,6 @@ import * as yup from 'yup';
 import { useRouter } from 'next/router';
 import { stringify } from 'query-string';
 import Link from 'next/link';
-import ComboBox from 'components/common/combobox';
 import Head from 'next/head';
 import SimpleButtonGroup from 'components/common/simple-button-group';
 import {
@@ -37,7 +37,8 @@ import {
   defaultClassifiedParams,
   defaultCouponParams,
   defaultInvocieParams
-} from '../../utils/defaultParams';
+} from 'utils/defaultParams';
+import { UrlConst } from 'resources';
 
 const defaultSize = 'small';
 const defaultSpacing = 3;
@@ -76,41 +77,43 @@ const buttonGroup = phone => [
   {
     nameButton: 'Giao dịch',
     path: {
-      pathname: '/trans',
-      hash: stringify({ ...defaultTranParams, phone: phone.toString() })
+      pathname: UrlConst.Trans,
+      hash: stringify({ ...defaultTranParams, phone })
     },
     isRouter: true
   },
   {
     nameButton: 'Hóa đơn',
     path: {
-      pathname: '/invoices',
-      hash: stringify({ ...defaultInvocieParams, keyword: phone.toString() })
+      pathname: UrlConst.Invoices,
+      hash: stringify({ ...defaultInvocieParams, keyword: phone })
     },
     isRouter: true
   },
   {
     nameButton: 'Tin Đăng',
     path: {
-      pathname: '/classifieds',
-      hash: stringify({ ...defaultClassifiedParams, keyword: phone.toString() })
+      pathname: UrlConst.Classifieds,
+      hash: stringify({ ...defaultClassifiedParams, keyword: phone })
     },
     isRouter: true
   },
   {
     nameButton: 'Mã thưởng',
     path: {
-      pathname: '/coupons',
-      hash: stringify({ ...defaultCouponParams, keyword: phone.toString() })
+      pathname: UrlConst.Coupons,
+      hash: stringify({ ...defaultCouponParams, keyword: phone })
     },
     isRouter: true
   },
   {
     nameButton: 'Nạp tiền',
-    path: {
-      pathname: '/deposits/cash',
-      hash: stringify({ phone: phone.toString() })
-    },
+    path: { pathname: UrlConst.DepositCash, hash: stringify({ phone }) },
+    isRouter: true
+  },
+  {
+    nameButton: 'Nạp chuyển khoản',
+    path: { pathname: UrlConst.DepositBank, hash: stringify({ phone }) },
     isRouter: true
   }
 ];

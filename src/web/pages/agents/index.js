@@ -579,6 +579,23 @@ const Agent = () => {
             }}
           >
             Nạp tiền
+          </Button>,
+          <Button
+            color="success"
+            size="small"
+            variant="outlined"
+            onClick={e => {
+              router.push(
+                {
+                  pathname: UrlConst.DepositBank,
+                  hash: stringify({ phone })
+                },
+                null,
+                { shallow: false }
+              );
+            }}
+          >
+            Nạp chuyển khoản
           </Button>
         ]}
       />

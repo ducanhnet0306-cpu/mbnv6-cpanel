@@ -87,6 +87,7 @@ const ComboBox = forwardRef(function (props, ref) {
 });
 
 export default ComboBox;
+export { ComboBox };
 
 
 // value is empty/clear => value = null

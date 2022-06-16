@@ -101,3 +101,4 @@ const MoneyTextBox = props => {
 
 MoneyTextBox.defaultProps = defaultProps;
 export default MoneyTextBox;
+export { MoneyTextBox };
