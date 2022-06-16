@@ -30,3 +30,6 @@ export * from './multi-number';
 export * from './specific-value-range';
 export * from './backdrop-loading';
 export * from './nvcs-selection';
+export * from './textarea';
+export * from './combobox';
+export * from './money-textbox';
