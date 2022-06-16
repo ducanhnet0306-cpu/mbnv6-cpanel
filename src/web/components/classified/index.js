@@ -17,11 +17,7 @@ import {
   classified_source,
   DATE_RANGE_TYPES,
   formatDateTime,
-  defaultDateFormat,
-  formatNumber,
-  formatCurrency,
-  formatOnlyNumber,
-  MSG_TYPES
+  formatOnlyNumber
 } from 'utils';
 import {
   Backdrop,
@@ -49,7 +45,7 @@ import { genHourOptions, genIncreamentDropdownData } from 'utils/util';
 import useGetUsernameById from 'hooks/useGetUsernameById';
 import Link from 'next/link';
 import { getStatus, getProcessState, getServices } from 'utils/util';
-import { element } from 'prop-types';
+import { tenDaysAgo } from 'components/common/date-filter/date';
 
 const defaultWidth = { width: 200 };
 const defaultSx = { width: 200 };
@@ -167,12 +163,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
     setInputTime({ ...inputTime, [value]: event.target.value });
   };
 
-  const [rangeDate, setRangeDate] = useState({
-    error: false,
-    keyDate: DATE_RANGE_TYPES.TEN_DAYS,
-    beginDate: '',
-    endDate: ''
-  });
+  const [rangeDate, setRangeDate] = useState(undefined);
 
   // Render.
   const renderContent = cell => {
@@ -422,6 +413,13 @@ const Classified = ({ isClassifiedWaitForReview }) => {
 
   let cityItems = cities || [];
 
+  const defaultRangeDate = {
+    error: false,
+    keyDate: DATE_RANGE_TYPES.TEN_DAYS,
+    beginDate: new Date(tenDaysAgo),
+    endDate: new Date()
+  };
+
   useEffect(() => {
     if (refesh == true) {
       const data = getValues();
@@ -442,9 +440,23 @@ const Classified = ({ isClassifiedWaitForReview }) => {
     if (location.hash) {
       const params = parse(location.hash, { parseNumbers: false });
       reset(params);
+
+      if (params.key_date) {
+        setRangeDate({
+          error: false,
+          keyDate: params.key_date,
+          beginDate: params.start_date,
+          endDate: params.end_date
+        });
+      } else {
+        setRangeDate(defaultRangeDate);
+      }
+
       fetchClassifieds(params, params.offset, params.limit);
     } else if (!isClassifiedWaitForReview) {
       fetchClassifieds();
+    } else {
+      setRangeDate(defaultRangeDate);
     }
   }, []);
 
@@ -483,9 +495,11 @@ const Classified = ({ isClassifiedWaitForReview }) => {
   }, [getCategoryConfig]);
 
   useEffect(() => {
-    setValue('start_date', rangeDate.beginDate);
-    setValue('end_date', rangeDate.endDate);
-    setValue('key_date', rangeDate.keyDate);
+    if (rangeDate !== undefined) {
+      setValue('start_date', rangeDate.beginDate);
+      setValue('end_date', rangeDate.endDate);
+      setValue('key_date', rangeDate.keyDate);
+    }
   }, [rangeDate]);
 
   const onPageChange = (e, page) => {
@@ -634,13 +648,15 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                 />
               </FormControl>
 
-              <DateFilterForm
-                width={200}
-                spacing={2}
-                direction="row"
-                value={rangeDate}
-                onChange={setRangeDate}
-              />
+              {rangeDate !== undefined && (
+                <DateFilterForm
+                  width={200}
+                  spacing={2}
+                  direction="row"
+                  value={rangeDate}
+                  onChange={setRangeDate}
+                />
+              )}
 
               <FormControl style={defaultWidth}>
                 <InputLabel id="service_type_label">Loại dịch vụ</InputLabel>
