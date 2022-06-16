@@ -98,6 +98,11 @@ export default function Coupons() {
       offset,
       limit
     } = parse(location.hash, { parseNumbers: false });
+
+    const now = new Date();
+    const prevMonth = new Date(+now);
+    prevMonth.setMonth(now.getMonth() - 1);
+
     return {
       keyword: keyword || '',
       keyword_type: keyword_type || KeywordTypeFilter_Item[0].value,
@@ -107,8 +112,8 @@ export default function Coupons() {
       },
       use_type: use_type || UseTypeFilter_Item[0].value,
       date_type: date_type || DateTypeFilter_Item[0].value,
-      start_date: parseDate(start_date) || new Date(),
-      end_date: parseDate(end_date) || new Date(),
+      start_date: parseDate(start_date) || prevMonth,
+      end_date: parseDate(end_date) || now,
       site_id: site_id || 1,
       reward_id: reward_id >= 0 ? reward_id : 0,
       reward_type_id: reward_type_id >= 0 ? reward_type_id : 0,
@@ -198,8 +203,7 @@ export default function Coupons() {
     delete buildParams.manage_data;
     router.push('#' + stringify(buildParams), undefined, { shallow: true });
 
-    (buildParams.end_date = getOnlyDate(getNextDate(input.end_date))),
-      (currentParamsRef.current = { ...buildParams });
+    currentParamsRef.current = { ...buildParams };
 
     dispatch(couponAction.getTotalCoupons.request(buildParams));
     dispatch(couponAction.getCoupons.request(buildParams));
