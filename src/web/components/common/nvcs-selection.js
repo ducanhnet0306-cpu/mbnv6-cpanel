@@ -1,5 +1,6 @@
 import { SelectFilter } from 'components/common';
 import ComboBox from 'components/common/combobox';
+import { useEffect } from 'react';
 import { useSelector } from 'react-redux';
 
 // define hardcode data
@@ -26,6 +27,13 @@ export function NVCSSelection({ value, onChange }) {
     compactCpanels
   } = useSelector(state => state.user);
 
+  useEffect(() => {
+    if (Number.isNaN(value.manage_id)) {
+      //Inital data without manage_id
+      onChange({ type: Manage_Enum.MY, manage_id: user_id });
+    }
+  }, [user_id]);
+
   function onChangeType(v) {
     if (value == v) return;
     if (v == Manage_Enum.NONE) {
@@ -38,6 +46,11 @@ export function NVCSSelection({ value, onChange }) {
   function onChangeManage(v) {
     if (value == v) return;
     onChange({ ...value, manage_id: v });
+  }
+
+  let formatValue = value.manage_id;
+  if (!Number.isInteger(formatValue) || Number.isNaN(formatValue)) {
+    formatValue = null;
   }
 
   return (
@@ -57,9 +70,9 @@ export function NVCSSelection({ value, onChange }) {
         options={compactCpanels}
         label="NVCS"
         onChange={onChangeManage}
-        value={value.manage_id}
-        error={value.manage_id === null}
-        helperText={value.manage_id === null && 'Vui lòng chọn nvcs'}
+        value={formatValue}
+        error={formatValue === null}
+        helperText={formatValue === null && 'Vui lòng chọn nvcs'}
       />
     </>
   );

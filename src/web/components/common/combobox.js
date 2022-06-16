@@ -88,6 +88,9 @@ const ComboBox = forwardRef(function (props, ref) {
 
 export default ComboBox;
 
+
+// value is empty/clear => value = null
+
 // export function ComboBox_TEST() {
 //   const top100Films = [
 //     { label: 'The Shawshank Redemption', year: 1994 },

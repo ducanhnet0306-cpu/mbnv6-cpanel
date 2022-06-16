@@ -12,6 +12,7 @@ export function isDateValid(date) {
 export const defaultDateTimeFormat = 'dd/MM/yyyy HH:mm';
 export const defaultDateFormat = 'dd/MM/yyyy';
 export const defaultDateMask = '__/__/____';
+export const dateOnlyFormat = 'yyyy-MM-dd';
 export const dateTimeFormatForUpdate = 'yyyy/MM/dd HH:mm';
 export const timeDateFormat = 'HH:mm dd/MM/yyyy';
 
@@ -79,7 +80,7 @@ export function parseDate(str) {
 }
 
 export function getOnlyDate(date) {
-  return date.toJSON().substr(0, 10);
+  return formatDateTime(date, dateOnlyFormat); // Timezone problem
 }
 
 export function getNextDate(date, k = 1) {
