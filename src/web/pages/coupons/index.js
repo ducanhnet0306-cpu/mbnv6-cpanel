@@ -97,7 +97,7 @@ export default function Coupons() {
       status,
       offset,
       limit
-    } = parse(location.hash, { parseNumbers: false });
+    } = parse(location.hash);
 
     const now = new Date();
     const prevMonth = new Date(+now);
@@ -107,14 +107,14 @@ export default function Coupons() {
       keyword: keyword || '',
       keyword_type: keyword_type || KeywordTypeFilter_Item[0].value,
       manage_data: {
-        type: manage_type || 0,
-        manage_id
+        type: +manage_type,
+        manage_id: +manage_id
       },
       use_type: use_type || UseTypeFilter_Item[0].value,
       date_type: date_type || DateTypeFilter_Item[0].value,
       start_date: parseDate(start_date) || prevMonth,
       end_date: parseDate(end_date) || now,
-      site_id: site_id || 1,
+      site_id: +site_id || 1,
       reward_id: reward_id >= 0 ? reward_id : 0,
       reward_type_id: reward_type_id >= 0 ? reward_type_id : 0,
       status: status || StatusFilter_Item[0].value,
