@@ -317,7 +317,7 @@ const DateFilterForm = props => {
           <Select
             label="Chọn ngày"
             labelId="dateSelect"
-            style={{ width: 200 }}
+            style={width}
             value={key}
             onChange={onDateChange}
             size={size}
@@ -335,7 +335,7 @@ const DateFilterForm = props => {
           value={from}
           onChange={onSelectDateFrom}
           inputFormat={defaultDateFormat}
-          readOnly={disabled}
+          disabled={disabled}
           renderInput={props => (
             <TextField
               {...props}
@@ -351,7 +351,7 @@ const DateFilterForm = props => {
           value={to}
           onChange={onSelectDateTo}
           inputFormat={defaultDateFormat}
-          readOnly={disabled}
+          disabled={disabled}
           renderInput={props => (
             <TextField
               {...props}
