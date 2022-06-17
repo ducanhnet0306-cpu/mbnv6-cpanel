@@ -5,12 +5,14 @@ import { useSelector } from 'react-redux';
 
 // define hardcode data
 const Manage_Enum = {
+  ALL: -1,
   MY: 0,
   NONE: 1,
   OTHER: 2
 };
 
 const Manage_Type = [
+  { value: Manage_Enum.ALL, label: 'Tất cả' },
   { value: Manage_Enum.MY, label: 'Tôi phụ trách' },
   { value: Manage_Enum.NONE, label: 'Chưa có người phụ trách' },
   { value: Manage_Enum.OTHER, label: 'Khác' }
@@ -38,6 +40,8 @@ export function NVCSSelection({ value, onChange }) {
     if (value == v) return;
     if (v == Manage_Enum.NONE) {
       onChange({ type: v, manage_id: 0 });
+    } else if (v == Manage_Enum.ALL) {
+      onChange({ type: v, manage_id: -1 });
     } else {
       onChange({ type: v, manage_id: user_id });
     }
