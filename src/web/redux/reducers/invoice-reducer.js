@@ -102,7 +102,12 @@ export const initialState = {
         typeName: 'tran_code',
         displayNormal: true
       },
-      { id: 10, name: 'Thụ hưởng', typeName: 'manage_by', displayNormal: true },
+      {
+        id: 10,
+        name: 'Thụ hưởng',
+        typeName: 'manage_by',
+        displayNormal: false
+      },
       { id: 11, name: 'Ngày tạo', typeName: 'created', displayNormal: false },
       { id: 12, name: 'Tạo bởi', typeName: 'created_by', displayNormal: true },
       {
@@ -182,7 +187,7 @@ function invoiceReducer(state = initialState, action) {
 
     case invoiceAction.getInvoiceById.REQUEST: {
       return {
-        ...initialState,
+        ...state,
         invoice: {
           ...initialState.invoice,
           loading: true,

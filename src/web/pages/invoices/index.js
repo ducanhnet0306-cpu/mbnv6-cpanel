@@ -5,6 +5,8 @@ import router, { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import { parse, stringify } from 'query-string';
 import { invoiceAction, paygateAction } from 'redux/actions';
+import { device } from 'styles/break-points';
+import { Modal } from 'components/common';
 import {
   Box,
   Select,
@@ -18,7 +20,6 @@ import {
   Stack,
   TextField
 } from '@mui/material';
-import { DatePicker } from '@mui/lab';
 import { useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
@@ -27,6 +28,7 @@ import { toast } from 'react-toastify';
 import ComboBox from 'components/common/combobox';
 import Head from 'next/head';
 import { tenDaysAgo } from 'components/common/date-filter/date';
+import InvoiceDetails from './details';
 
 const defaultSize = 'small';
 const defaultWidth = { width: 200 };
@@ -89,12 +91,12 @@ const keywordTypes = [
 ];
 
 // Render.
-const renderShowDetails = cell => {
+const renderShowDetails = (cell, handleModal) => {
   const { id } = cell.row.values;
   return (
-    <>
+    <Stack direction="row" spacing={2}>
       <Button
-        color="warning"
+        color="success"
         size="small"
         variant="contained"
         onClick={() => {
@@ -108,13 +110,21 @@ const renderShowDetails = cell => {
           );
         }}
       >
+        Thanh toán
+      </Button>
+      <Button
+        color="warning"
+        size="small"
+        variant="contained"
+        onClick={() => handleModal(id)}
+      >
         Chi tiết
       </Button>
-    </>
+    </Stack>
   );
 };
 
-const columns = paygates => [
+const columns = (paygates, handleModal) => [
   {
     Header: 'Stt',
     headerAlign: 'center',
@@ -160,26 +170,25 @@ const columns = paygates => [
     )
   },
   {
-    Header: 'Ngày tạo',
-    accessor: 'created',
-    width: 70,
-    Cell: cell => <>{formatDateTime(cell.row.values.created)}</>
-  },
-  {
     Header: 'Ngày thanh toán',
     accessor: 'payment_date',
     width: 70,
     Cell: cell => <>{formatDateTime(cell.row.values.payment_date)}</>
   },
   {
-    Header: 'Người tạo',
-    accessor: 'created_by',
+    Header: 'Dịch vụ',
+    accessor: 'service_name',
+    width: 70
+  },
+  {
+    Header: 'Số ngày',
+    accessor: 'quantity',
     width: 70
   },
   {
     id: 'actions',
     align: 'center',
-    Cell: cell => renderShowDetails(cell)
+    Cell: cell => renderShowDetails(cell, handleModal)
   }
 ];
 
@@ -197,7 +206,8 @@ const Invoices = () => {
   const [rangeDate, setRangeDate] = useState(undefined);
   const [searchOnlyKeyword, setSearchOnlyKeyword] = useState(false);
   const [keywordTypeIsPhone, setKeywordTypeIsPhone] = useState(false);
-
+  const [openModal, setOpenModal] = useState(false);
+  const [invoiceIdForModal, setInvoiceIdForModal] = useState(0);
   const {
     control,
     reset,
@@ -311,6 +321,12 @@ const Invoices = () => {
 
     let offset = page === 1 ? 0 : (page - 1) * defaultLimit;
     fetchInvoices(values, offset, defaultLimit);
+  };
+
+  // handle modal invoice detail
+  const handleModal = id => {
+    setOpenModal(true);
+    setInvoiceIdForModal(id);
   };
 
   return (
@@ -506,7 +522,7 @@ const Invoices = () => {
         </Paper>
 
         <DataTable
-          columns={columns(paygates)}
+          columns={columns(paygates, handleModal)}
           items={items !== undefined && items.length > 0 ? items : []}
           limit={defaultLimit}
           stickyHeader
@@ -516,6 +532,28 @@ const Invoices = () => {
           onChange={onPageChange}
         />
       </Box>
+      <Modal
+        isVisible={openModal}
+        isShowButtonClose={true}
+        renderHeader={() => <Title name="Chi tiết hóa đơn" />}
+        onClose={() => {
+          setOpenModal(false);
+          setInvoiceIdForModal(0);
+        }}
+        cssBody={`
+            ${device.down.sm`
+              max-width: px;
+            `}
+            max-width: 1000px;
+          `}
+        renderContent={() => {
+          return openModal ? (
+            <InvoiceDetails isModal={true} invoiceId={invoiceIdForModal} />
+          ) : (
+            <></>
+          );
+        }}
+      />
     </>
   );
 };
