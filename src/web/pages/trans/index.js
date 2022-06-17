@@ -68,12 +68,51 @@ const transTypes = [
     label: 'Tất cả'
   },
   {
+    value: '1',
+    label: 'Nạp tiền'
+  },
+  {
+    value: '3',
+    label: 'Thanh toán'
+  },
+  {
+    value: '4',
+    label: 'Chuyển tiền'
+  },
+  {
+    value: '5',
+    label: 'Phí'
+  },
+  {
+    value: '51',
+    label: 'Hủy nạp tiền'
+  },
+  {
+    value: '53',
+    label: 'Hủy thanh toán'
+  },
+  {
+    value: '54',
+    label: 'Hủy chuyển tiền'
+  },
+  {
+    value: '55',
+    label: 'Hủy giao dịch phí'
+  }
+];
+
+const transChannels = [
+  {
+    value: '0',
+    label: 'Tất cả'
+  },
+  {
     value: '6',
     label: 'Ngân hàng'
   },
   {
     value: '5',
-    label: 'Nạp tiền mặt'
+    label: 'Nhân viên'
   },
   {
     value: '8',
@@ -225,6 +264,7 @@ const GetTransactions = () => {
       code_type: codeTypes[0].value,
       paygate_id: '',
       tran_type_id: transTypes[0].value,
+      tran_channel_id: transChannels[0].value,
       date_type: dateTypes[0].value,
       start_date: defaultStartDate,
       end_date: defaultEndDate
@@ -239,7 +279,7 @@ const GetTransactions = () => {
   const { getPaygates } = useSelector(state => state.deposit);
   const [gate, setGate] = useState(null);
 
-  const pay_source = watch('tran_type_id');
+  const pay_source = watch('tran_channel_id');
 
   const [rangeDate, setRangeDate] = useState({
     error: false,
@@ -312,7 +352,7 @@ const GetTransactions = () => {
 
   // Render.
   return (
-    <MainContent>
+    <MainContent style={{ paddingTop: 0 }}>
       <Stack direction="row" spacing={2} style={{ paddingTop: '10px' }}>
         <h1>Lịch sử giao dịch</h1>
       </Stack>
@@ -412,6 +452,28 @@ const GetTransactions = () => {
                 )}
               />
 
+              <Controller
+                name="tran_channel_id"
+                control={control}
+                render={({ field: { value, name, onBlur, onChange } }) => (
+                  <TextField
+                    select
+                    sx={{ minWidth: 250 }}
+                    id={name}
+                    label="Kênh giao dịch"
+                    value={value}
+                    onBlur={onBlur}
+                    onChange={onChange}
+                  >
+                    {transChannels.map(option => (
+                      <MenuItem key={option.value} value={option.value}>
+                        {option.label}
+                      </MenuItem>
+                    ))}
+                  </TextField>
+                )}
+              />
+
               <Autocomplete
                 id="paygate_id"
                 name="paygate_id"
@@ -426,7 +488,9 @@ const GetTransactions = () => {
                   />
                 )}
                 getOptionLabel={option => option.name}
-                isOptionEqualToValue={(option, value) => option.id === value.id}
+                isOptionEqualToValue={(option, value) => {
+                  option.id === value.id;
+                }}
                 onChange={(_event, newPayGates) => {
                   if (newPayGates) {
                     setValue('paygate_id', newPayGates.id);
