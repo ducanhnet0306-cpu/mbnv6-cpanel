@@ -166,7 +166,6 @@ const LoginInfo = () => {
     if (id) {
       dispatch(userAction.getById.request({ id }));
       dispatch(userAction.getUserAccount.request({ user_id: id }));
-      dispatch(userAction.getUserAccount.request({ id }));
       dispatch(userSettingAction.getById.request({ id }));
     }
     dispatch(userAction.getUserTypes.request());
