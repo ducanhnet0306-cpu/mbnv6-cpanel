@@ -23,10 +23,12 @@ import { toast } from 'react-toastify';
 import { MSG_TYPES } from 'utils';
 import Head from 'next/head';
 import { MainContent } from 'components/layout/common';
-
-const InvoiceDetails = () => {
+import { Title } from 'components/common';
+import useGetUsernameById from 'hooks/useGetUsernameById';
+const InvoiceDetails = ({ isModal = false, invoiceId = 0 }) => {
   const router = useRouter();
   const dispatch = useDispatch();
+  const getUsernameById = useGetUsernameById();
 
   const style = {
     position: 'absolute',
@@ -62,7 +64,8 @@ const InvoiceDetails = () => {
 
   useEffect(() => {
     const { id } = parse(location.hash, { parseNumbers: true });
-    getInvoiceById(id);
+
+    getInvoiceById(isModal ? invoiceId : id);
     dispatch(paygateAction.getPaygates.request());
   }, []);
 
@@ -142,16 +145,14 @@ const InvoiceDetails = () => {
 
   return (
     <>
-      <Head>
-        <title>Chi tiết hóa đơn</title>
-      </Head>
+      {!isModal && (
+        <Head>
+          <title>Chi tiết hóa đơn</title>
+        </Head>
+      )}
       <MainContent>
         <Box m={4}>
-          <Breadcrumbs separator="›" aria-label="breadcrumb">
-            <Chip label="< Quay lại" onClick={() => router.back()} />
-          </Breadcrumbs>
-          <h1>Chi tiết hóa đơn</h1>
-
+          {!isModal && <Title name="Chi tiết hóa đơn" />}
           <Backdrop
             open={loading || paidLoading}
             sx={{ zIndex: theme => theme.zIndex.drawer + 1 }}
@@ -168,21 +169,29 @@ const InvoiceDetails = () => {
                   </ItemCompact>
                   <ItemCompact>
                     {item.displayNormal === true && invoice[item.typeName]}
+
+                    {item.typeName === 'manage_by'
+                      ? invoice[item.typeName] > 0
+                        ? getUsernameById(invoice[item.typeName])
+                        : ''
+                      : ''}
                     {item.typeName === 'paygate_id' &&
                     paygates.find(p => p.id == invoice[item.typeName]) !==
                       undefined
                       ? paygates.find(p => p.id == invoice[item.typeName]).name
                       : ''}
+
                     {item.isMoney !== undefined &&
                       item.isMoney === true &&
                       (invoice[item.typeName] !== undefined &&
                       invoice[item.typeName] !== null &&
                       invoice[item.typeName] !== 0
                         ? formatNumber(invoice[item.typeName], 0, true)
-                        : '')}
+                        : formatNumber(0, 0, true))}
 
                     {item.typeName === 'created' &&
                       formatDateTime(invoice['created'])}
+
                     {item.typeName === 'is_paid' &&
                       (invoice[item.typeName] == true ? (
                         <p style={{ color: 'green' }}>
@@ -214,7 +223,7 @@ const InvoiceDetails = () => {
                   </Stack>
                 ))}
               </Item>
-              <Item style={{ width: 400, height: 150 }}>
+              <Item style={{ width: 400, height: 210 }}>
                 <h2>Thông tin khách hàng:</h2>
                 {customerInfo !== undefined &&
                   customerInfo.map(item => (
@@ -227,7 +236,7 @@ const InvoiceDetails = () => {
                         {
                           <>
                             {item.typeName == 'phones' &&
-                              invoice[item.typeName] != undefined &&
+                              invoice != undefined &&
                               phonesOfCustomer !== undefined &&
                               phonesOfCustomer.map(item => (
                                 <p key={item.phone}>{item.phone}</p>
@@ -242,8 +251,20 @@ const InvoiceDetails = () => {
                 variant="contained"
                 disabled={invoice.is_paid || invoice?.id === undefined}
                 onClick={handleOpen}
+                style={{
+                  display: isModal ? 'none' : undefined
+                }}
               >
                 Thanh toán
+              </Button>
+              <Button
+                variant="contained"
+                onClick={() => router.back()}
+                style={{
+                  display: isModal ? 'none' : undefined
+                }}
+              >
+                Quay lại
               </Button>
               <Modal
                 aria-labelledby="transition-modal-title"
