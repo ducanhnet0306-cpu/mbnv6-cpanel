@@ -19,10 +19,14 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { resources } from 'resources';
 import { DATE_RANGE_TYPES, formatCurrency, formatDateTime } from 'utils';
 import { getTranTypes } from 'utils/util';
+import { toast } from 'react-toastify';
 
 const defaultLimit = 20;
-const defaultStartDate = new Date(new Date().setDate(new Date().getDate() - 1));
+const defaultStartDate = new Date(
+  new Date().setDate(new Date().getDate() - 10)
+);
 const defaultEndDate = new Date();
+let isFirstLoad = true;
 
 const schema = yup
   .object({
@@ -262,7 +266,7 @@ const GetTransactions = () => {
       code: '',
       phone: '',
       code_type: codeTypes[0].value,
-      paygate_id: '',
+      paygate_id: 0,
       tran_type_id: transTypes[0].value,
       tran_channel_id: transChannels[0].value,
       date_type: dateTypes[0].value,
@@ -274,24 +278,34 @@ const GetTransactions = () => {
   const dispatchGetPaygates = source_id =>
     dispatch(depositAction.getPaygates.request({ source_id }));
   const {
-    getTransactions: { results, loading }
+    getTransactions: { results, loading, message }
   } = useSelector(state => state.trans);
   const { getPaygates } = useSelector(state => state.deposit);
   const [gate, setGate] = useState(null);
-
   const pay_source = watch('tran_channel_id');
-
   const [rangeDate, setRangeDate] = useState({
     error: false,
     keyDate: DATE_RANGE_TYPES.TEN_DAYS,
     beginDate: defaultStartDate,
     endDate: defaultEndDate
   });
+  const [paygates, setPaygates] = useState([
+    {
+      id: 0,
+      name: 'Tất cả'
+    }
+  ]);
 
   // Effects.
   useEffect(() => {
     handleGet();
+
+    return () => (isFirstLoad = true);
   }, []);
+
+  useEffect(() => {
+    if (!isFirstLoad && message.type) toast(message.content);
+  }, [message.type]);
 
   useEffect(() => {
     setValue('start_date', new Date(rangeDate.beginDate));
@@ -304,13 +318,16 @@ const GetTransactions = () => {
   }, [pay_source]);
 
   useEffect(() => {
-    getPaygates.paygates.unshift({
-      id: 0,
-      name: 'Tất cả'
-    });
+    setPaygates([
+      {
+        id: 0,
+        name: 'Tất cả'
+      },
+      ...getPaygates.paygates
+    ]);
 
-    setGate(getPaygates.paygates[0]);
-    setValue('paygate_id', getPaygates.paygates[0].id);
+    setGate(paygates[0]);
+    setValue('paygate_id', paygates[0].id);
   }, [getPaygates]);
 
   // Functions.
@@ -323,7 +340,6 @@ const GetTransactions = () => {
     let queries = getValues();
     let startDate = format(queries.start_date, 'yyyy-MM-dd');
     let endDate = format(queries.end_date, 'yyyy-MM-dd');
-
     let params = {
       ...queries,
       start_date: startDate,
@@ -346,7 +362,7 @@ const GetTransactions = () => {
 
   const onSubmit = (data, e) => {
     e.preventDefault();
-
+    isFirstLoad = false;
     handleGet();
   };
 
@@ -478,7 +494,7 @@ const GetTransactions = () => {
                 id="paygate_id"
                 name="paygate_id"
                 value={gate}
-                options={getPaygates.paygates}
+                options={paygates}
                 renderInput={params => (
                   <TextField
                     {...params}
@@ -488,9 +504,7 @@ const GetTransactions = () => {
                   />
                 )}
                 getOptionLabel={option => option.name}
-                isOptionEqualToValue={(option, value) => {
-                  option.id === value.id;
-                }}
+                isOptionEqualToValue={(option, value) => option.id === value.id}
                 onChange={(_event, newPayGates) => {
                   if (newPayGates) {
                     setValue('paygate_id', newPayGates.id);
