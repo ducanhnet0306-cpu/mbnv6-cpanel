@@ -21,7 +21,7 @@ export const agentServices = {
     usePrivateApi().get(`users/by-phone?phone=${p.phone}&check_is_agent=true`),
 
   getStatisticMember: p =>
-    usePrivateApi().get(`agents/statistic-member?${p.id}`),
+    usePrivateApi().get(`agents/statistic-member?user_id=${p.user_id}`),
 
   getStatisticTransaction: p =>
     usePrivateApi().get(`agents/statistic-transaction?${stringify(p)}`),
