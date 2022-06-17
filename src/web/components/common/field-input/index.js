@@ -1,4 +1,10 @@
-import { List, ListItem, ListItemIcon, ListItemText } from '@mui/material';
+import {
+  List,
+  ListItem,
+  ListItemIcon,
+  ListItemText,
+  Typography
+} from '@mui/material';
 import { formatCurrency, formatDateTime, formatNumber } from 'utils';
 import CheckIcon from '@mui/icons-material/Check';
 import {
@@ -12,6 +18,7 @@ import React, { useEffect, useState } from 'react';
 import { FieldInputWrapper, LabelWrapper } from './styles';
 import CheckBoxIcon from '@mui/icons-material/CheckBox';
 import CheckBoxOutlineBlankIcon from '@mui/icons-material/CheckBoxOutlineBlank';
+import PlayArrow from '@mui/icons-material/PlayArrow';
 
 const FieldInput = React.memo(props => {
   const { label, input_type, value } = props;
@@ -101,8 +108,14 @@ const FieldInput = React.memo(props => {
 
   return (
     <FieldInputWrapper flex={displayAsFlex}>
-      <LabelWrapper>{label + ':'}</LabelWrapper>
-      {displayValue}
+      <ListItem>
+        <ListItemIcon>
+          <PlayArrow />
+          <Typography variant="subtitle1">
+            {label + ':'} {displayValue}
+          </Typography>
+        </ListItemIcon>
+      </ListItem>
     </FieldInputWrapper>
   );
 });
