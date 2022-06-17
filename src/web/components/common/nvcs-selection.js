@@ -23,7 +23,12 @@ const Manage_Type = [
  * @param {object} 'type, manage_id'
  * @returns
  */
-export function NVCSSelection({ value, onChange }) {
+export function NVCSSelection({
+  value,
+  onChange,
+  disabled = false,
+  size = 'medium'
+}) {
   const {
     self: { id: user_id },
     compactCpanels
@@ -65,9 +70,11 @@ export function NVCSSelection({ value, onChange }) {
         label="Loại NVCS"
         onChange={onChangeType}
         value={value.type || Manage_Enum.MY}
+        disabled={disabled}
+        size={size}
       />
       <ComboBox
-        disabled={value.type != Manage_Enum.OTHER}
+        disabled={disabled || value.type != Manage_Enum.OTHER}
         sx={{ flex: '1', m: 1 }}
         labelAttribute="user_name"
         valueAttribute="id"
@@ -77,6 +84,7 @@ export function NVCSSelection({ value, onChange }) {
         value={formatValue}
         error={formatValue === null}
         helperText={formatValue === null && 'Vui lòng chọn nvcs'}
+        size={size}
       />
     </>
   );
