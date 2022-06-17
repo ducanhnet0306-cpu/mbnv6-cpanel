@@ -16,6 +16,9 @@ import {
   FormLabel,
   Grid,
   InputLabel,
+  List,
+  ListItem,
+  ListItemIcon,
   MenuItem,
   Radio,
   RadioGroup,
@@ -50,12 +53,13 @@ import { ActionWrapper, WarningMessageWrapper } from './styles';
 import WarningIcon from '@mui/icons-material/Warning';
 import useGetUsernameById from 'hooks/useGetUsernameById';
 import { getStatus, getProcessState, getServices } from 'utils/util';
+import FiberManualRecord from '@mui/icons-material/FiberManualRecord';
 
 const MUABAN_URL = process.env.MBNV6_FE_ROOT;
 
 const defaultSize = 'small';
 const defaultSpacing = 2;
-const defaultSx = { width: 350 };
+const defaultSx = { width: 342 };
 
 const titleMaxLength = 70;
 const bodyMaxLength = 4000;
@@ -578,13 +582,6 @@ const ReviewClassified = () => {
               )}
             />
 
-            <div>
-              <LabelWrapper>Link hiển thị:</LabelWrapper>
-              <a href={url} target="_blank">
-                {url}
-              </a>
-            </div>
-
             <Upload
               name="images"
               title="Hình ảnh"
@@ -593,6 +590,13 @@ const ReviewClassified = () => {
               onChange={onFilesChange}
               data={watch('images')}
             />
+
+            <div>
+              <LabelWrapper>Link hiển thị:</LabelWrapper>
+              <a href={url} target="_blank">
+                {url}
+              </a>
+            </div>
 
             <Controller
               name="video_url"
@@ -672,6 +676,38 @@ const ReviewClassified = () => {
 
           <Stack spacing={defaultSpacing} direction="row" sx={{ pt: 2 }}>
             <Controller
+              name="created_by"
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  value={getUsernameById(field.value)}
+                  label="Người tạo"
+                  size={defaultSize}
+                  sx={defaultSx}
+                  disabled
+                />
+              )}
+            />
+
+            <Controller
+              name="created"
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  value={formatDateTime(field.value, dateTimeFormat)}
+                  label="Ngày tạo"
+                  size={defaultSize}
+                  sx={defaultSx}
+                  disabled
+                />
+              )}
+            />
+          </Stack>
+
+          <Stack spacing={defaultSpacing} direction="row" sx={{ pt: 2 }}>
+            <Controller
               name="processed_by"
               control={control}
               render={({ field }) => (
@@ -715,40 +751,81 @@ const ReviewClassified = () => {
         <Grid item xs={4}>
           {classified && (
             <CollapseList title="Thông tin">
-              <Typography variant="subtitle1">
-                Trạng thái: {getProcessState(classified?.process_state ?? 0)} -
-                Trạng thái tin: {getStatus(classified?.status_id ?? 0)}
-              </Typography>
-              <Typography variant="subtitle1">
-                Ngày tạo:{' '}
-                {formatDateTime(classified?.created ?? '', defaultDateFormat)}
-              </Typography>
-              <Typography variant="subtitle1">
-                Ngày hiển thị:{' '}
-                {formatDateTime(
-                  classified?.publish_at ?? '',
-                  defaultDateFormat
+              <List>
+                <ListItem>
+                  <ListItemIcon>
+                    <FiberManualRecord />
+                    <Typography variant="subtitle1">
+                      Trạng thái:{' '}
+                      {getProcessState(classified?.process_state ?? 0)} - Trạng
+                      thái tin: {getStatus(classified?.status_id ?? 0)}
+                    </Typography>
+                  </ListItemIcon>
+                </ListItem>
+                <ListItem>
+                  <ListItemIcon>
+                    <FiberManualRecord />
+                    <Typography variant="subtitle1">
+                      Ngày tạo:{' '}
+                      {formatDateTime(
+                        classified?.created ?? '',
+                        defaultDateFormat
+                      )}
+                    </Typography>
+                  </ListItemIcon>
+                </ListItem>
+                <ListItem>
+                  <ListItemIcon>
+                    <FiberManualRecord />
+                    <Typography variant="subtitle1">
+                      Ngày hiển thị:{' '}
+                      {formatDateTime(
+                        classified?.publish_at ?? '',
+                        defaultDateFormat
+                      )}
+                    </Typography>
+                  </ListItemIcon>
+                </ListItem>
+                <ListItem>
+                  <ListItemIcon>
+                    <FiberManualRecord />
+                    <Typography variant="subtitle1">
+                      Dịch vụ: {getServices(classified?.service_id ?? 0)}
+                    </Typography>
+                  </ListItemIcon>
+                </ListItem>
+                {classified.service_id > 0 && (
+                  <ListItem>
+                    <ListItemIcon>
+                      <FiberManualRecord />
+
+                      <Typography variant="subtitle1">
+                        Ngày dịch vụ: Từ{' '}
+                        {formatDateTime(classified.service_start)} đến{' '}
+                        {formatDateTime(classified.service_end)}
+                      </Typography>
+                    </ListItemIcon>
+                  </ListItem>
                 )}
-              </Typography>
 
-              <Typography variant="subtitle1">
-                Dịch vụ: {getServices(classified?.service_id ?? 0)}
-              </Typography>
+                <ListItem>
+                  <ListItemIcon>
+                    <FiberManualRecord />
+                    <Typography variant="subtitle1">
+                      Thời điểm Up: {classified.up_schedule_display}
+                    </Typography>
+                  </ListItemIcon>
+                </ListItem>
 
-              {classified.service_id > 0 && (
-                <Typography variant="subtitle1">
-                  Ngày dịch vụ: Từ {formatDateTime(classified.service_start)}{' '}
-                  đến {formatDateTime(classified.service_end)}
-                </Typography>
-              )}
-
-              <Typography variant="subtitle1">
-                Thời điểm Up: {classified.up_schedule_display}
-              </Typography>
-
-              <Typography variant="subtitle1">
-                Lượt xem: {classified.total_views}
-              </Typography>
+                <ListItem>
+                  <ListItemIcon>
+                    <FiberManualRecord />
+                    <Typography variant="subtitle1">
+                      Lượt xem: {classified.total_views}
+                    </Typography>
+                  </ListItemIcon>
+                </ListItem>
+              </List>
             </CollapseList>
           )}
 

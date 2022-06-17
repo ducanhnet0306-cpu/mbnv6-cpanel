@@ -92,11 +92,15 @@ const dateTypes = [
 const keywordTypes = [
   {
     value: 'phone',
-    label: 'Số điện thoại'
+    label: 'SĐT liên hệ'
   },
   {
     value: 'classifiedsid',
     label: 'Mã tin'
+  },
+  {
+    value: 'userId',
+    label: 'Mã người đăng'
   }
 ];
 
@@ -195,24 +199,27 @@ const Classified = ({ isClassifiedWaitForReview }) => {
             {isShow ? 'Thu gọn' : 'Xem thêm  '}
           </Button>
         </Typography>
+
         <Typography variant="subtitle1" color="gray">
           Chuyên mục: {original.category_name} - Khu vực:{' '}
           {citiesConfigs !== undefined &&
             citiesConfigs !== null &&
             citiesConfigs[`${original.city_id}`].name}
         </Typography>
-        <Typography variant="subtitle1" color="gray">
-          Người duyệt: {getUsernameById(original.processed_by)} - Thời gian
-          duyệt: {formatDateTime(original.processed_at)}
-        </Typography>
+
         <Typography variant="subtitle1" color="gray">
           Người sửa: {getUsernameById(original.updated_by)} - Thời gian sửa:{' '}
           {formatDateTime(original.updated)}
         </Typography>
 
         <Typography variant="subtitle1" color="gray">
-          Ngày tạo: {formatDateTime(original.created)} - Ngày hiển thị:{' '}
-          {formatDateTime(original.publish_at)}
+          Người tạo: {formatDateTime(original.created_by)} - Ngày tạo:{' '}
+          {formatDateTime(original.created)}
+        </Typography>
+
+        <Typography variant="subtitle1" color="gray">
+          Người duyệt: {getUsernameById(original.processed_by)} - Thời gian
+          duyệt: {formatDateTime(original.processed_at)}
         </Typography>
 
         <Typography variant="subtitle1" color="gray">
@@ -227,6 +234,9 @@ const Classified = ({ isClassifiedWaitForReview }) => {
     const { original } = cell.row;
     return (
       <>
+        <Typography variant="subtitle1" color="gray">
+          Ngày hiển thị: {formatDateTime(original.publish_at)}
+        </Typography>
         <Typography variant="subtitle1" color="gray">
           Mã tin: {original.id}
         </Typography>
