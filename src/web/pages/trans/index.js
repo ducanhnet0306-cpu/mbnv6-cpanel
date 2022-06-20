@@ -9,8 +9,13 @@ import {
   Autocomplete
 } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
-import { stringify } from 'query-string';
-import { DataTable, DateFilterForm, PhoneInput } from 'components/common';
+import { parse, stringify } from 'query-string';
+import {
+  DataTable,
+  DateFilterForm,
+  NVCSSelection,
+  PhoneInput
+} from 'components/common';
 import { MainContent } from 'components/layout/common';
 import { depositAction, transAction } from 'redux/actions';
 import { useRouter } from 'next/router';
@@ -271,7 +276,8 @@ const GetTransactions = () => {
       tran_channel_id: transChannels[0].value,
       date_type: dateTypes[0].value,
       start_date: defaultStartDate,
-      end_date: defaultEndDate
+      end_date: defaultEndDate,
+      manage_data: { manage_id: NaN }
     }
   });
 
@@ -342,6 +348,7 @@ const GetTransactions = () => {
     let endDate = format(queries.end_date, 'yyyy-MM-dd');
     let params = {
       ...queries,
+      manage_id: queries.manage_data.manage_id,
       start_date: startDate,
       end_date: endDate,
       offset: offset,
@@ -363,6 +370,7 @@ const GetTransactions = () => {
   const onSubmit = (data, e) => {
     e.preventDefault();
     isFirstLoad = false;
+    if (data.manage_data.manage_id == null) return;
     handleGet();
   };
 
@@ -440,7 +448,7 @@ const GetTransactions = () => {
               />
             </Stack>
 
-            <Stack direction="row" spacing={2}>
+            <Stack direction="row" gap={2}>
               <Controller
                 name="tran_type_id"
                 control={control}
@@ -512,6 +520,14 @@ const GetTransactions = () => {
                   }
                 }}
               />
+              <div
+                style={{ display: 'flex', margin: -8, flex: 1, minWidth: 350 }}
+              >
+                <NVCSSelection
+                  value={watch('manage_data')}
+                  onChange={v => setValue('manage_data', v)}
+                />
+              </div>
             </Stack>
 
             <Stack direction="row" spacing={2} alignItems="center">
