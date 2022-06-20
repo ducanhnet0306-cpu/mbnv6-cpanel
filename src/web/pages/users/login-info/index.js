@@ -94,7 +94,6 @@ const LoginInfo = () => {
     getById,
     updateInfo,
     userType,
-    self,
     compactCpanels,
     refesh,
     changeManage,
@@ -533,38 +532,43 @@ const LoginInfo = () => {
             <TextField
               label="Loại gói"
               value={
-                userTypes.find(type => type.id == self.user_type_id) !==
-                undefined
-                  ? userTypes.find(type => type.id == self.user_type_id).name
+                userSetting !== null
+                  ? userTypes.find(
+                      type => type.id == userSetting?.user_type_id
+                    ) !== undefined
+                    ? userTypes.find(
+                        type => type.id == userSetting.user_type_id
+                      ).name
+                    : ''
                   : ''
               }
               sx={defaultSx}
               disabled
             />
-            {self !== undefined && (
-              <TextField
-                label="Thời hạn tài khoản"
-                value={
-                  self.account_expired_display !== undefined
-                    ? self.account_expired_display
+            <TextField
+              label="Thời hạn tài khoản"
+              value={
+                userSetting !== null
+                  ? userSetting.account_expired_at !== undefined
+                    ? formatDateTime(userSetting.account_expired_at)
                     : ''
-                }
-                sx={defaultSx}
-                disabled
-              />
-            )}
-            {self !== undefined && (
-              <TextField
-                label="Thời hạn dịch vụ"
-                value={
-                  self.service_expired_display != undefined
-                    ? self.service_expired_display
+                  : ''
+              }
+              sx={defaultSx}
+              disabled
+            />
+            <TextField
+              label="Thời hạn dịch vụ"
+              value={
+                userSetting !== null
+                  ? userSetting.service_expired_at !== undefined
+                    ? formatDateTime(userSetting.service_expired_at)
                     : ''
-                }
-                sx={defaultSx}
-                disabled
-              />
-            )}
+                  : ''
+              }
+              sx={defaultSx}
+              disabled
+            />
 
             <Link href={UrlConst.DepositCash + '#phone=' + user.phone} passHref>
               <a>
