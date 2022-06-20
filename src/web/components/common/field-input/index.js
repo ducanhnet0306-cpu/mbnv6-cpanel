@@ -18,7 +18,7 @@ import React, { useEffect, useState } from 'react';
 import { FieldInputWrapper, LabelWrapper } from './styles';
 import CheckBoxIcon from '@mui/icons-material/CheckBox';
 import CheckBoxOutlineBlankIcon from '@mui/icons-material/CheckBoxOutlineBlank';
-import PlayArrow from '@mui/icons-material/PlayArrow';
+import FiberManualRecord from '@mui/icons-material/FiberManualRecord';
 
 const FieldInput = React.memo(props => {
   const { label, input_type, value } = props;
@@ -110,7 +110,7 @@ const FieldInput = React.memo(props => {
     <FieldInputWrapper flex={displayAsFlex}>
       <ListItem>
         <ListItemIcon>
-          <PlayArrow />
+          <FiberManualRecord fontSize="small" sx={{ width: 5, m: 0.5 }} />
           <Typography variant="subtitle1">
             {label + ':'} {displayValue}
           </Typography>

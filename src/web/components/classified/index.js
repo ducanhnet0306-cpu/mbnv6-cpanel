@@ -213,7 +213,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
         </Typography>
 
         <Typography variant="subtitle1" color="gray">
-          Người tạo: {formatDateTime(original.created_by)} - Ngày tạo:{' '}
+          Người tạo: {getUsernameById(original.created_by)} - Ngày tạo:{' '}
           {formatDateTime(original.created)}
         </Typography>
 

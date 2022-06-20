@@ -458,7 +458,7 @@ const ReviewClassified = () => {
   );
 
   // url hiển thị cần có domain đọc từ environment.
-  const url = MUABAN_URL + watch('url');
+  const url = MUABAN_URL + watch('url') + '-id' + classified?.id;
 
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
@@ -664,7 +664,7 @@ const ReviewClassified = () => {
               render={({ field }) => (
                 <TextField
                   {...field}
-                  value={formatDateTime(field.value, dateTimeFormat)}
+                  value={formatDateTime(field.value)}
                   label="Ngày sửa"
                   size={defaultSize}
                   sx={defaultSx}
@@ -696,7 +696,7 @@ const ReviewClassified = () => {
               render={({ field }) => (
                 <TextField
                   {...field}
-                  value={formatDateTime(field.value, dateTimeFormat)}
+                  value={formatDateTime(field.value)}
                   label="Ngày tạo"
                   size={defaultSize}
                   sx={defaultSx}
@@ -728,7 +728,7 @@ const ReviewClassified = () => {
               render={({ field }) => (
                 <TextField
                   {...field}
-                  value={formatDateTime(field.value, dateTimeFormat)}
+                  value={formatDateTime(field.value)}
                   label="Ngày duyệt"
                   size={defaultSize}
                   sx={defaultSx}
@@ -754,7 +754,10 @@ const ReviewClassified = () => {
               <List>
                 <ListItem>
                   <ListItemIcon>
-                    <FiberManualRecord />
+                    <FiberManualRecord
+                      fontSize="small"
+                      sx={{ width: 5, m: 0.5 }}
+                    />
                     <Typography variant="subtitle1">
                       Trạng thái:{' '}
                       {getProcessState(classified?.process_state ?? 0)} - Trạng
@@ -764,7 +767,10 @@ const ReviewClassified = () => {
                 </ListItem>
                 <ListItem>
                   <ListItemIcon>
-                    <FiberManualRecord />
+                    <FiberManualRecord
+                      fontSize="small"
+                      sx={{ width: 5, m: 0.5 }}
+                    />
                     <Typography variant="subtitle1">
                       Ngày tạo:{' '}
                       {formatDateTime(
@@ -776,7 +782,10 @@ const ReviewClassified = () => {
                 </ListItem>
                 <ListItem>
                   <ListItemIcon>
-                    <FiberManualRecord />
+                    <FiberManualRecord
+                      fontSize="small"
+                      sx={{ width: 5, m: 0.5 }}
+                    />
                     <Typography variant="subtitle1">
                       Ngày hiển thị:{' '}
                       {formatDateTime(
@@ -788,7 +797,10 @@ const ReviewClassified = () => {
                 </ListItem>
                 <ListItem>
                   <ListItemIcon>
-                    <FiberManualRecord />
+                    <FiberManualRecord
+                      fontSize="small"
+                      sx={{ width: 5, m: 0.5 }}
+                    />
                     <Typography variant="subtitle1">
                       Dịch vụ: {getServices(classified?.service_id ?? 0)}
                     </Typography>
@@ -797,7 +809,10 @@ const ReviewClassified = () => {
                 {classified.service_id > 0 && (
                   <ListItem>
                     <ListItemIcon>
-                      <FiberManualRecord />
+                      <FiberManualRecord
+                        fontSize="small"
+                        sx={{ width: 5, m: 0.5 }}
+                      />
 
                       <Typography variant="subtitle1">
                         Ngày dịch vụ: Từ{' '}
@@ -810,7 +825,10 @@ const ReviewClassified = () => {
 
                 <ListItem>
                   <ListItemIcon>
-                    <FiberManualRecord />
+                    <FiberManualRecord
+                      fontSize="small"
+                      sx={{ width: 5, m: 0.5 }}
+                    />
                     <Typography variant="subtitle1">
                       Thời điểm Up: {classified.up_schedule_display}
                     </Typography>
@@ -819,7 +837,10 @@ const ReviewClassified = () => {
 
                 <ListItem>
                   <ListItemIcon>
-                    <FiberManualRecord />
+                    <FiberManualRecord
+                      fontSize="small"
+                      sx={{ width: 5, m: 0.5 }}
+                    />
                     <Typography variant="subtitle1">
                       Lượt xem: {classified.total_views}
                     </Typography>
