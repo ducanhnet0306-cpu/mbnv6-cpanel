@@ -604,14 +604,13 @@ const Seos = () => {
         <Paper>
           <div style={{ paddingTop: 15, paddingLeft: 15 }}>
             <Stack spacing={3} direction="row">
-              <FormControl sx={{ minWidth: 200 }}>
+              <FormControl sx={defaultSx}>
                 <InputLabel size={defaultSize} id="keyword_type_label">
                   Loại từ khóa
                 </InputLabel>
                 <Select
                   labelId="keyword_type_label"
                   label="Loại từ khóa"
-                  sx={defaultSx}
                   size={defaultSize}
                   MenuProps={MenuProps}
                   value={
@@ -631,24 +630,22 @@ const Seos = () => {
                   ))}
                 </Select>
               </FormControl>
-              <TextField
-                label="Từ khóa"
-                sx={{ width: 1100 }}
-                size={defaultSize}
-                value={input?.keyword !== undefined ? input.keyword : ''}
-                onChange={handleChange('keyword')}
-              />
+              <FormControl sx={{ width: 1100 }}>
+                <TextField
+                  label="Từ khóa"
+                  size={defaultSize}
+                  value={input?.keyword !== undefined ? input.keyword : ''}
+                  onChange={handleChange('keyword')}
+                />
+              </FormControl>
             </Stack>
             <br />
             <Stack direction="row" spacing={3}>
-              <FormControl sx={{ minWidth: 200 }}>
-                <InputLabel size={defaultSize} id="page_id">
-                  Trang SEO
-                </InputLabel>
+              <FormControl sx={defaultSx}>
+                <InputLabel id="page_id">Trang SEO</InputLabel>
                 <Select
                   labelId="page_id"
                   label="Trang SEO"
-                  sx={defaultSx}
                   size={defaultSize}
                   MenuProps={MenuProps}
                   value={
@@ -672,14 +669,11 @@ const Seos = () => {
                   ))}
                 </Select>
               </FormControl>
-              <FormControl sx={{ minWidth: 200 }}>
-                <InputLabel size={defaultSize} id="seo_type_id_label">
-                  Loại Seo
-                </InputLabel>
+              <FormControl sx={defaultSx2}>
+                <InputLabel id="seo_type_id_label">Loại Seo</InputLabel>
                 <Select
                   labelId="seo_type_id_label"
                   label="Loại Seo"
-                  sx={defaultSx2}
                   size={defaultSize}
                   MenuProps={MenuProps}
                   value={
@@ -697,14 +691,13 @@ const Seos = () => {
                   ))}
                 </Select>
               </FormControl>
-              <FormControl sx={{ minWidth: 200 }}>
+              <FormControl sx={defaultSx2}>
                 <InputLabel size={defaultSize} id="source_label">
                   Nguồn tạo
                 </InputLabel>
                 <Select
                   labelId="source_label"
                   label="Nguồn tạo"
-                  sx={defaultSx2}
                   size={defaultSize}
                   MenuProps={MenuProps}
                   value={input?.source !== undefined ? input.source : 0}
@@ -717,14 +710,13 @@ const Seos = () => {
                   ))}
                 </Select>
               </FormControl>
-              <FormControl sx={{ minWidth: 200 }}>
+              <FormControl sx={defaultSx2}>
                 <InputLabel size={defaultSize} id="seo_template_type_label">
                   Loại mẫu Seo
                 </InputLabel>
                 <Select
                   labelId="seo_template_type_label"
                   label="Loại mẫu Seo"
-                  sx={defaultSx2}
                   size={defaultSize}
                   MenuProps={MenuProps}
                   value={
@@ -744,14 +736,13 @@ const Seos = () => {
                   ))}
                 </Select>
               </FormControl>
-              <FormControl sx={{ minWidth: 200 }}>
+              <FormControl sx={defaultSx2}>
                 <InputLabel size={defaultSize} id="is_active">
                   Trạng thái
                 </InputLabel>
                 <Select
                   labelId="is_active"
                   label="Trạng thái"
-                  sx={defaultSx2}
                   size={defaultSize}
                   MenuProps={MenuProps}
                   value={
@@ -769,14 +760,13 @@ const Seos = () => {
                 </Select>
               </FormControl>
 
-              <FormControl sx={{ minWidth: 200 }}>
+              <FormControl sx={defaultSx2}>
                 <InputLabel size={defaultSize} id="active_approve">
                   Trạng thái phê duyệt
                 </InputLabel>
                 <Select
                   labelId="active_approve"
                   label="Trạng thái phê duyệt"
-                  sx={defaultSx2}
                   size={defaultSize}
                   MenuProps={MenuProps}
                   value={
@@ -811,14 +801,13 @@ const Seos = () => {
           <br />
           <Stack style={{ paddingLeft: 15 }} direction="row" spacing={3}>
             {settingFilter !== null && settingFilter.has_city && (
-              <FormControl sx={{ minWidth: 200 }}>
+              <FormControl sx={defaultSx}>
                 <InputLabel size={defaultSize} id="city">
                   Tỉnh thành
                 </InputLabel>
                 <Select
                   labelId="city"
                   label="Tỉnh thành"
-                  sx={{ width: 250 }}
                   size={defaultSize}
                   MenuProps={MenuProps}
                   value={
@@ -858,7 +847,7 @@ const Seos = () => {
             )}
 
             {settingFilter !== null && settingFilter.has_district && (
-              <FormControl sx={{ minWidth: 200 }}>
+              <FormControl sx={defaultSx2}>
                 <InputLabel size={defaultSize} id="district">
                   Quận/Huyện
                 </InputLabel>
@@ -866,7 +855,6 @@ const Seos = () => {
                   id="districtId"
                   labelId="district"
                   label="Quận/Huyện"
-                  sx={defaultSx}
                   size={defaultSize}
                   MenuProps={MenuProps}
                   disabled={districts.length === 0}
@@ -891,14 +879,13 @@ const Seos = () => {
           </Stack>
           <br />
           <Stack style={{ paddingLeft: 15 }} direction="row" spacing={3}>
-            <FormControl sx={{ minWidth: 200 }}>
+            <FormControl sx={defaultSx}>
               <InputLabel size={defaultSize} id="refer_type_id">
                 Loại
               </InputLabel>
               <Select
                 labelId="refer_type_id"
                 label="Loại"
-                sx={defaultSx}
                 size={defaultSize}
                 MenuProps={MenuProps}
                 value={

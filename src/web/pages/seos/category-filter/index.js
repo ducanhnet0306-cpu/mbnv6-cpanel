@@ -50,12 +50,11 @@ const CategoryFilter = props => {
 
   const renderParent = group => {
     return (
-      <FormControl sx={{ minWidth: 200 }}>
+      <FormControl sx={{ width: 250 }}>
         <InputLabel id="category">Chuyên mục</InputLabel>
         <Select
           labelId="category"
           label="Chuyên mục"
-          sx={{ width: 250 }}
           size="small"
           value={params !== null ? params[0] : 0}
           onChange={handleSetParams(0)}
@@ -100,11 +99,10 @@ const CategoryFilter = props => {
 
             props.data[value].childs.map(c => child.push(props.data[c]));
             renderComponent.push(
-              <FormControl key={parseInt(key) + 1} sx={{ minWidth: 200 }}>
+              <FormControl key={parseInt(key) + 1} sx={{ width: 200 }}>
                 <InputLabel>{`Cấp ` + (parseInt(key) + 2)}</InputLabel>
                 <Select
                   label={`Cấp ` + (parseInt(key) + 2)}
-                  sx={{ width: 250 }}
                   size="small"
                   value={
                     params[parseInt(key) + 1] !== undefined
