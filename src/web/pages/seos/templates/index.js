@@ -40,6 +40,7 @@ const MenuProps = {
 
 const defaultSize = 'small';
 const defaultSx = { width: 250 };
+const defaultSx2 = { width: 200 };
 const defaultParamsReferTypeFilter = {
   brand_id: 0,
   model_id: 0
@@ -183,8 +184,14 @@ const Seo = () => {
   // paramsReferTypeFilter lưu thông tin của brand_id và model_id trường hợp có hiện thị brand và model.
   const [paramsReferTypeFilter, setParamsReferTypeFilter] = useState(null);
 
-  const { pageInitial, seoTemplates, loading, message, getCategoryConfig } =
-    useSelector(state => state.seoTemplate);
+  const {
+    pageInitial,
+    seoTemplates,
+    loading,
+    message,
+    getCategoryConfig,
+    onDelete
+  } = useSelector(state => state.seoTemplate);
   const { seo_pages, refer_types } = pageInitial;
   const {
     citiesConfig: { citiesConfigs }
@@ -333,7 +340,7 @@ const Seo = () => {
       if (params.refer_type_id) {
         setReferType(params.refer_type_id);
       }
-
+      console.log(params);
       setInput({
         ...params
       });
@@ -364,14 +371,12 @@ const Seo = () => {
             if (value == -1) {
               setInput({
                 ...input,
-                refer_id: 0,
                 include_subcategory: true
               });
             } else {
               setInput({
                 ...input,
                 category_id: paramsCategoryFilter[key],
-                refer_id: 0,
                 include_subcategory: false
               });
             }
@@ -483,6 +488,11 @@ const Seo = () => {
     }
   }, [citiesConfigs]);
 
+  useEffect(() => {
+    if (onDelete) {
+      dispatch(seoTemplateAction.getSeoTemplates.request({ ...input }));
+    }
+  }, [onDelete]);
   // Render
   const renderPage = cell => {
     const { original } = cell.row;
@@ -588,14 +598,11 @@ const Seo = () => {
         <Paper>
           <div style={{ paddingTop: 15, paddingLeft: 15 }}>
             <Stack direction="row" spacing={3}>
-              <FormControl sx={{ minWidth: 200 }}>
-                <InputLabel size={defaultSize} id="page_id">
-                  Trang SEO
-                </InputLabel>
+              <FormControl sx={{ width: 250 }}>
+                <InputLabel id="page_id">Trang SEO</InputLabel>
                 <Select
                   labelId="page_id"
                   label="Trang SEO"
-                  sx={{ width: 250 }}
                   size={defaultSize}
                   MenuProps={MenuProps}
                   value={
@@ -620,14 +627,13 @@ const Seo = () => {
                 </Select>
               </FormControl>
 
-              <FormControl sx={{ minWidth: 200 }}>
+              <FormControl sx={defaultSx2}>
                 <InputLabel size={defaultSize} id="is_active">
                   Trạng thái
                 </InputLabel>
                 <Select
                   labelId="is_active"
                   label="Trạng thái"
-                  sx={defaultSx}
                   size={defaultSize}
                   MenuProps={MenuProps}
                   value={
@@ -645,14 +651,13 @@ const Seo = () => {
                 </Select>
               </FormControl>
 
-              <FormControl sx={{ minWidth: 200 }}>
+              <FormControl sx={defaultSx2}>
                 <InputLabel size={defaultSize} id="active_approve">
                   Trạng thái phê duyệt
                 </InputLabel>
                 <Select
                   labelId="active_approve"
                   label="Trạng thái phê duyệt"
-                  sx={defaultSx}
                   size={defaultSize}
                   MenuProps={MenuProps}
                   value={
@@ -687,14 +692,13 @@ const Seo = () => {
           <br />
           <Stack style={{ paddingLeft: 15 }} direction="row" spacing={3}>
             {settingFilter !== null && settingFilter.has_city && (
-              <FormControl sx={{ minWidth: 200 }}>
+              <FormControl sx={{ width: 250 }}>
                 <InputLabel size={defaultSize} id="city">
                   Tỉnh thành
                 </InputLabel>
                 <Select
                   labelId="city"
                   label="Tỉnh thành"
-                  sx={{ width: 250 }}
                   size={defaultSize}
                   MenuProps={MenuProps}
                   value={
@@ -753,7 +757,7 @@ const Seo = () => {
             )}
 
             {settingFilter !== null && settingFilter.has_district && (
-              <FormControl sx={{ minWidth: 200 }}>
+              <FormControl sx={defaultSx2}>
                 <InputLabel size={defaultSize} id="district">
                   Quận/Huyện
                 </InputLabel>
@@ -761,7 +765,6 @@ const Seo = () => {
                   id="districtId"
                   labelId="district"
                   label="Quận/Huyện"
-                  sx={defaultSx}
                   size={defaultSize}
                   MenuProps={MenuProps}
                   disabled={districts.length === 0}
@@ -788,14 +791,11 @@ const Seo = () => {
           </Stack>
           <br />
           <Stack style={{ paddingLeft: 15 }} direction="row" spacing={3}>
-            <FormControl sx={{ minWidth: 200 }}>
-              <InputLabel size={defaultSize} id="refer_type_id">
-                Loại
-              </InputLabel>
+            <FormControl sx={defaultSx}>
+              <InputLabel id="refer_type_id">Loại</InputLabel>
               <Select
                 labelId="refer_type_id"
                 label="Loại"
-                sx={defaultSx}
                 size={defaultSize}
                 MenuProps={MenuProps}
                 value={
