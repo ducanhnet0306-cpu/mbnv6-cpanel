@@ -121,7 +121,7 @@ const keywordTypesStaff = [
 ];
 
 const process_state_type = [
-  { label: 'Tất cả trạng thái', value: 0 },
+  { label: 'Tất cả', value: 0 },
   { label: 'Máy duyệt', value: 1 },
   { label: 'Chờ duyệt', value: 2 },
   { label: 'Đăng trước duyệt sau', value: 3 },
@@ -131,7 +131,7 @@ const process_state_type = [
 ];
 
 const status_type = [
-  { label: 'Tất cả trạng thái', value: 0 },
+  { label: 'Tất cả', value: 0 },
   { label: 'Đang hiển thị', value: 555 },
   { label: 'Cần mua dịch vụ', value: 556 },
   { label: 'Tin lỗi', value: 557 },
