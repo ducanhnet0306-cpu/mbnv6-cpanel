@@ -46,9 +46,10 @@ import useGetUsernameById from 'hooks/useGetUsernameById';
 import Link from 'next/link';
 import { getStatus, getProcessState, getServices } from 'utils/util';
 import { tenDaysAgo } from 'components/common/date-filter/date';
+import { width } from '@mui/system';
 
 const defaultWidth = { width: 200 };
-const defaultSx = { width: 200 };
+const defaultSx = { width: 415 };
 const defaultSxTime = { width: 100 };
 const defaultSize = 'small';
 
@@ -121,10 +122,20 @@ const keywordTypesStaff = [
 
 const process_state_type = [
   { label: 'Tất cả trạng thái', value: 0 },
-  { label: 'Chờ duyệt', value: 1 },
-  { label: 'Được đăng', value: 2 },
-  { label: 'Không đăng', value: 3 },
-  { label: 'Đã xóa', value: 4 }
+  { label: 'Máy duyệt', value: 1 },
+  { label: 'Chờ duyệt', value: 2 },
+  { label: 'Đăng trước duyệt sau', value: 3 },
+  { label: 'Chờ duyệt lại', value: 4 },
+  { label: 'Được đăng', value: 6 },
+  { label: 'Không đăng', value: 8 }
+];
+
+const status_type = [
+  { label: 'Tất cả trạng thái', value: 0 },
+  { label: 'Đang hiển thị', value: 555 },
+  { label: 'Cần mua dịch vụ', value: 556 },
+  { label: 'Tin lỗi', value: 557 },
+  { label: 'Tin khác', value: 558 }
 ];
 
 const defaultCity = [{ id: 0, code: 0, code_url: '', name: 'Tất cả' }];
@@ -388,6 +399,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
       keyword_type: keywordTypes[0].value,
       keyword_type_staff: keywordTypesStaff[0].value,
       keyword: '',
+      status_id: status_type[0].value,
       keyword_staff: 0,
       service_id: '',
       city_id: 0,
@@ -588,54 +600,6 @@ const Classified = ({ isClassifiedWaitForReview }) => {
         <Paper sx={{ padding: 2 }}>
           <form onSubmit={onSubmit}>
             <Stack direction="row" spacing={2} style={{ padding: '10px' }}>
-              {isClassifiedWaitForReview && (
-                <FormControl sx={{ minWidth: 200 }}>
-                  <InputLabel id="process_state">Trạng thái</InputLabel>
-                  <Controller
-                    name="process_state"
-                    control={control}
-                    render={({ field }) => (
-                      <Select
-                        {...field}
-                        labelId="process_state"
-                        label="Trạng thái"
-                        sx={defaultWidth}
-                        MenuProps={MenuProps}
-                        value={field.value || 0}
-                      >
-                        {process_state_type.map(item => (
-                          <MenuItem key={item.value} value={item.value}>
-                            {item.label}
-                          </MenuItem>
-                        ))}
-                      </Select>
-                    )}
-                  />
-                </FormControl>
-              )}
-              <FormControl style={defaultWidth}>
-                <InputLabel id="source_id_label">Website</InputLabel>
-                <Controller
-                  name="source_id"
-                  control={control}
-                  render={({ field }) => (
-                    <Select
-                      {...field}
-                      labelId="source_id_label"
-                      label="Website"
-                      variant="outlined"
-                      value={field.value || 0}
-                    >
-                      {classified_source.map(option => (
-                        <MenuItem key={option.value} value={option.value}>
-                          {option.label}
-                        </MenuItem>
-                      ))}
-                    </Select>
-                  )}
-                />
-              </FormControl>
-
               <FormControl style={defaultWidth}>
                 <InputLabel id="date_type_label">Loại thời gian</InputLabel>
                 <Controller
@@ -647,6 +611,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                       labelId="date_type_label"
                       label="Loại thời gian"
                       variant="outlined"
+                      size={defaultSize}
                     >
                       {dateTypes.map(option => (
                         <MenuItem key={option.value} value={option.value}>
@@ -663,10 +628,87 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                   width={200}
                   spacing={2}
                   direction="row"
+                  size={defaultSize}
                   value={rangeDate}
                   onChange={setRangeDate}
                 />
               )}
+            </Stack>
+
+            <Stack direction="row" spacing={2} style={{ padding: '10px' }}>
+              <FormControl style={defaultWidth}>
+                <InputLabel id="source_id_label">Website</InputLabel>
+                <Controller
+                  name="source_id"
+                  control={control}
+                  render={({ field }) => (
+                    <Select
+                      {...field}
+                      labelId="source_id_label"
+                      label="Website"
+                      variant="outlined"
+                      size={defaultSize}
+                      value={field.value || 0}
+                    >
+                      {classified_source.map(option => (
+                        <MenuItem key={option.value} value={option.value}>
+                          {option.label}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  )}
+                />
+              </FormControl>
+
+              <FormControl sx={{ minWidth: 200 }}>
+                <InputLabel id="process_state">Trạng thái</InputLabel>
+                <Controller
+                  name="process_state"
+                  control={control}
+                  render={({ field }) => (
+                    <Select
+                      {...field}
+                      labelId="process_state"
+                      label="Trạng thái"
+                      sx={defaultWidth}
+                      size={defaultSize}
+                      MenuProps={MenuProps}
+                      value={field.value || 0}
+                    >
+                      {process_state_type.map(item => (
+                        <MenuItem key={item.value} value={item.value}>
+                          {item.label}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  )}
+                />
+              </FormControl>
+
+              <FormControl sx={{ minWidth: 200 }}>
+                <InputLabel id="status_id">Trạng thái tin</InputLabel>
+                <Controller
+                  name="status_id"
+                  control={control}
+                  render={({ field }) => (
+                    <Select
+                      {...field}
+                      labelId="status_id"
+                      label="Trạng thái tin"
+                      sx={defaultWidth}
+                      size={defaultSize}
+                      MenuProps={MenuProps}
+                      value={field.value || 0}
+                    >
+                      {status_type.map(item => (
+                        <MenuItem key={item.value} value={item.value}>
+                          {item.label}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  )}
+                />
+              </FormControl>
 
               <FormControl style={defaultWidth}>
                 <InputLabel id="service_type_label">Loại dịch vụ</InputLabel>
@@ -681,6 +723,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                       label="Loại dịch vụ"
                       variant="outlined"
                       value={value || 0}
+                      size={defaultSize}
                       onChange={onChange}
                     >
                       <MenuItem key={0} value={0}>
@@ -696,6 +739,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                 />
               </FormControl>
             </Stack>
+
             <Stack direction="row" spacing={2} style={{ padding: '10px' }}>
               <Autocomplete
                 id="city_id"
@@ -712,6 +756,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                 getOptionLabel={option => option.name}
                 isOptionEqualToValue={(option, value) => option.id === value.id}
                 style={{ width: 200 }}
+                size={defaultSize}
                 onChange={(_event, newCity) => {
                   if (newCity) {
                     setValue('city_id', newCity.id);
@@ -737,6 +782,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                       label="Chuyên mục cấp 1"
                       variant="outlined"
                       sx={defaultWidth}
+                      size={defaultSize}
                       MenuProps={MenuProps}
                     >
                       <MenuItem key={0} value={0}>
@@ -765,6 +811,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                       labelId="keyword_type_staff_label"
                       label="Loại nhân viên"
                       variant="outlined"
+                      size={defaultSize}
                     >
                       {keywordTypesStaff.map(option => (
                         <MenuItem key={option.value} value={option.value}>
@@ -787,13 +834,16 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                 getOptionLabel={option => option.user_name}
                 isOptionEqualToValue={(option, value) => option.id === value.id}
                 style={{ width: 200 }}
+                size={defaultSize}
                 onChange={(_event, newCompactCpanels) => {
                   if (newCompactCpanels) {
                     setValue('keyword_staff', newCompactCpanels.id);
                   }
                 }}
               />
+            </Stack>
 
+            <Stack direction="row" spacing={2} style={{ padding: '10px' }}>
               <FormControl style={defaultWidth}>
                 <InputLabel id="keyword_type_label">Loại từ khóa</InputLabel>
                 <Controller
@@ -805,6 +855,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                       labelId="keyword_type_label"
                       label="Loại từ khóa"
                       variant="outlined"
+                      size={defaultSize}
                     >
                       {keywordTypes.map(option => (
                         <MenuItem key={option.value} value={option.value}>
@@ -825,6 +876,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                       label="Số ĐT, Mã tin"
                       variant="outlined"
                       sx={defaultSx}
+                      size={defaultSize}
                     />
                   )}
                 />
