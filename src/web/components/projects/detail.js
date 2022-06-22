@@ -25,8 +25,8 @@ const schema = yup
   .shape({
     code_url: yup.string().required('code_url không được bỏ trống'),
     name: yup.string().required('name không được bỏ trống'),
-    price_display: yup.string().required('price_display không được bỏ trống'),
-    listing_url: yup.string().required('listing_url không được bỏ trống'),
+    price_display: yup.string(),
+    listing_url: yup.string(),
     city_id: yup.number().min(1, 'Tỉnh thành không được bỏ trống'),
     district_id: yup.number().min(1, 'Quận/Huyện không được bỏ trống')
   })
