@@ -97,9 +97,9 @@ const schema = yup
       .string()
       .required('Thiếu thông tin Nội dung')
       .max(bodyMaxLength, 'Nội dung tối đa 4000 ký tự'),
-    phone: yup
-      .string()
-      .matches(phone11Pattern, resources.common.phone11IsInvalidLength),
+    // phone: yup
+    //   .string()
+    //   .matches(phone11Pattern, resources.common.phone11IsInvalidLength),
     error_id: yup.number().when('process_state', {
       is: process_state => process_state == CLASSIFIED_STATES.REJECTED,
       then: s => s.moreThan(0, 'Thiếu thông báo lỗi')

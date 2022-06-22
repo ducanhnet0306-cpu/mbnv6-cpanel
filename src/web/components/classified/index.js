@@ -179,8 +179,6 @@ const Classified = ({ isClassifiedWaitForReview }) => {
 
   const [rangeDate, setRangeDate] = useState(undefined);
 
-  console.log('citiesConfigs', citiesConfigs);
-
   // Render.
   const renderContent = cell => {
     const { original } = cell.row;
@@ -352,6 +350,21 @@ const Classified = ({ isClassifiedWaitForReview }) => {
               <Link href={`${MUABAN_URL}/mua-dich-vu#classified_id=${id}`}>
                 <a target="_blank">Mua dịch vụ</a>
               </Link>
+            </Button>,
+
+            <Button
+              color="primary"
+              size="small"
+              variant="contained"
+              onClick={() =>
+                dispatch(
+                  classifiedAction.queueUpdateClassifiedService.request({
+                    id: id
+                  })
+                )
+              }
+            >
+              Cập nhật dịch vụ
             </Button>
           ]}
         />
@@ -429,7 +442,8 @@ const Classified = ({ isClassifiedWaitForReview }) => {
     loading,
     defaultLimit,
     getClassifieds,
-    refesh
+    refesh,
+    queueUpdateClassifiedService
   } = useSelector(state => state.classified);
 
   const {
@@ -493,6 +507,15 @@ const Classified = ({ isClassifiedWaitForReview }) => {
       toast(content, { type, onClose });
     }
   }, [getClassifieds.message]);
+
+  useEffect(() => {
+    if (queueUpdateClassifiedService.message.content) {
+      const { content, type } = queueUpdateClassifiedService.message;
+      const onClose = () =>
+        dispatch(classifiedAction.clearQueueUpdateClassifiedServiceMessage());
+      toast(content, { type, onClose });
+    }
+  }, [queueUpdateClassifiedService.message]);
 
   useEffect(() => {
     if (getClassifiedsWaitForReview.message.content) {
