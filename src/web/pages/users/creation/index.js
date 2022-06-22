@@ -2,14 +2,14 @@ import { IconButton, InputAdornment, Stack, TextField } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { useState } from 'react';
 
-import { MainContent } from 'components/layout/common';
+import { Box, BreadCrumb, MainContent, Page } from 'components/layout/common';
 import Visibility from '@mui/icons-material/Visibility';
 import VisibilityOff from '@mui/icons-material/VisibilityOff';
 import { userAction } from 'redux/actions';
 import CheckPhone from 'components/check-phone';
 
 const defaultSx = { width: 350 };
-
+const BC_data = [{ uri: '/users', label: 'Tài khoản' }, { label: 'Thêm mới' }];
 const NewUserInfo = ({ user }) => {
   const [showPassword, setShowPassword] = useState(false);
 
@@ -64,13 +64,18 @@ const AccountCreation = ({}) => {
 
   return (
     <MainContent>
-      <div style={{ paddingTop: 15 }}>
-        {createUser.user === undefined ? (
-          <CheckPhone isRegister onSuccess={createAccountHandler} />
-        ) : (
-          <NewUserInfo user={createUser.user} />
-        )}
-      </div>
+      <Page
+        title="Thêm mới tài khoản"
+        BreadcrumbRender={<BreadCrumb options={BC_data} />}
+      >
+        <div style={{ paddingTop: 15 }}>
+          {createUser.user === undefined ? (
+            <CheckPhone isRegister onSuccess={createAccountHandler} />
+          ) : (
+            <NewUserInfo user={createUser.user} />
+          )}
+        </div>
+      </Page>
     </MainContent>
   );
 };

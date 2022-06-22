@@ -81,7 +81,7 @@ const buttonGroup = phone => [
     nameButton: 'Giao dịch',
     path: {
       pathname: UrlConst.Trans,
-      hash: stringify({ ...defaultTranParams, phone })
+      hash: stringify({ ...defaultTranParams, phone: phone })
     },
     isRouter: true
   },
@@ -211,7 +211,7 @@ const Account = () => {
   const fetchUsers = (params, offset, limit) => {
     params.offset = offset;
     params.limit = limit;
-
+    setValue('offset', offset);
     // Thêm hash url.
     router.push(
       {
@@ -278,12 +278,10 @@ const Account = () => {
     }
   }, [rangeDate]);
 
-  const onPageChange = (e, page) => {
+  function onPageChange(type) {
     const values = getValues();
-    console.log(page);
-    fetchUsers(values, page * defaultLimit, defaultLimit);
-    setCurPage(page);
-  };
+    return v => fetchUsers(values, (v - 1) * defaultLimit, defaultLimit);
+  }
 
   const onFilterUsers = values => {
     fetchUsers(values, 0, defaultLimit);
@@ -311,8 +309,9 @@ const Account = () => {
       {
         id: 'function',
         label: 'Thao tác',
-        align: 'right',
-        return: (row, index) => {
+        minWidth: 100,
+        align: 'left',
+        render: (row, index) => {
           return (
             <Stack direction="row" spacing={1} alignItems="center">
               <Button
@@ -564,10 +563,11 @@ const Account = () => {
           <SimpleTable
             columns={columns}
             rows={users}
-            page={Math.floor(parseInt(getValues('offset')) / defaultLimit)}
+            page={1 + Math.floor(parseInt(getValues('offset')) / defaultLimit)}
             hasNext={hasNext}
-            mode="unlimited"
-            onPageChange={onPageChange}
+            dynamicPage={true}
+            limit={defaultLimit}
+            onPageChange={onPageChange('page')}
           />
         </Box>
       </Page>
