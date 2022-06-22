@@ -46,7 +46,6 @@ import useGetUsernameById from 'hooks/useGetUsernameById';
 import Link from 'next/link';
 import { getStatus, getProcessState, getServices } from 'utils/util';
 import { tenDaysAgo } from 'components/common/date-filter/date';
-import { width } from '@mui/system';
 
 const defaultWidth = { width: 200 };
 const defaultSx = { width: 415 };
@@ -180,6 +179,8 @@ const Classified = ({ isClassifiedWaitForReview }) => {
 
   const [rangeDate, setRangeDate] = useState(undefined);
 
+  console.log('citiesConfigs', citiesConfigs);
+
   // Render.
   const renderContent = cell => {
     const { original } = cell.row;
@@ -213,9 +214,14 @@ const Classified = ({ isClassifiedWaitForReview }) => {
 
         <Typography variant="subtitle1" color="gray">
           Chuyên mục: {original.category_name} - Khu vực:{' '}
-          {citiesConfigs !== undefined &&
-            citiesConfigs !== null &&
-            citiesConfigs[`${original.city_id}`].name}
+          {citiesConfigs !== undefined && citiesConfigs !== null && (
+            <>
+              {citiesConfigs[`${original.city_id}`].name}
+              {original.city_id > 0
+                ? ' - ' + citiesConfigs[`${original.district_id}`].name
+                : ''}
+            </>
+          )}
         </Typography>
 
         <Typography variant="subtitle1" color="gray">
@@ -353,34 +359,31 @@ const Classified = ({ isClassifiedWaitForReview }) => {
     );
   };
 
-  const columns = useMemo(
-    () => [
-      {
-        Header: '#',
-        headerAlign: 'center',
-        align: 'center',
-        accessor: 'index',
-        width: 50
-      },
-      {
-        Header: 'Nội Dung',
-        width: 750,
-        Cell: cell => renderContent(cell)
-      },
-      {
-        Header: 'Thông tin',
-        width: 300,
-        Cell: cell => renderInformation(cell)
-      },
-      {
-        id: 'actions',
-        Header: 'Thao tác',
-        width: 10,
-        Cell: cell => renderActions(cell)
-      }
-    ],
-    []
-  );
+  const columns = [
+    {
+      Header: '#',
+      headerAlign: 'center',
+      align: 'center',
+      accessor: 'index',
+      width: 50
+    },
+    {
+      Header: 'Nội Dung',
+      width: 750,
+      Cell: cell => renderContent(cell)
+    },
+    {
+      Header: 'Thông tin',
+      width: 300,
+      Cell: cell => renderInformation(cell)
+    },
+    {
+      id: 'actions',
+      Header: 'Thao tác',
+      width: 10,
+      Cell: cell => renderActions(cell)
+    }
+  ];
 
   const {
     control,

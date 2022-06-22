@@ -6,17 +6,19 @@ import CircularProgress from '@mui/material/CircularProgress';
 
 const propTypes = {
   onChange: PropTypes.func,
-  loading: PropTypes.bool
+  loading: PropTypes.bool,
+  allow11Digits: PropTypes.bool
 };
 
 const defaultProps = {
   onChange: () => void 0,
   label: 'Số điện thoại',
-  loading: false
+  loading: false,
+  allow11Digits: false
 };
 
 export const PhoneInput = forwardRef((props, ref) => {
-  const { onChange, loading, disabled, ...otherProps } = props;
+  const { onChange, loading, disabled, allow11Digits, ...otherProps } = props;
 
   const changeValueHandler = e => {
     const { value } = e.target;
@@ -30,7 +32,7 @@ export const PhoneInput = forwardRef((props, ref) => {
       <TextField
         {...otherProps}
         ref={ref}
-        inputProps={{ maxLength: 10 }}
+        inputProps={{ maxLength: allow11Digits ? 11 : 10 }}
         onChange={changeValueHandler}
         disabled={loading || disabled}
       />
