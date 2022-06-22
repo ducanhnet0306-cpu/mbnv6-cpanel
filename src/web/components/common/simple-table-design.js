@@ -1,5 +1,6 @@
 import CheckIcon from '@mui/icons-material/Check';
 import ClearIcon from '@mui/icons-material/Clear';
+import { TablePagination } from '@mui/material';
 import Pagination from '@mui/material/Pagination';
 import { styled } from '@mui/material/styles';
 import { tableCellClasses } from '@mui/material/TableCell';
@@ -93,17 +94,76 @@ function RenderRow(columns, rows) {
     );
   });
 }
+
+function RenderPagination(dynamicPage, props) {
+  const { count, page, onPageChange } = props;
+  if (dynamicPage) {
+    const { limit, hasNext } = props;
+    if (hasNext || page > 1) {
+      return (
+        <div style={{ margin: 'auto' }}>
+          <TablePagination
+            component="div"
+            labelRowsPerPage=""
+            labelDisplayedRows={({ from, to }) => `Hiển thị ${from} - ${to}`}
+            rowsPerPageOptions={[-1]}
+            rowsPerPage={limit}
+            page={page - 1} // zero-based index
+            count={-1}
+            backIconButtonProps={{
+              title: 'Trang trước'
+            }}
+            nextIconButtonProps={{
+              disabled: !hasNext,
+              title: 'Trang sau'
+            }}
+            onPageChange={(_, v) => onPageChange(v + 1)}
+          />
+        </div>
+      );
+    }
+  }
+  if (count > 1) {
+    return (
+      <div style={{ margin: 'auto', padding: '10px 0' }}>
+        <Pagination
+          showFirstButton
+          showLastButton
+          size="medium"
+          color="primary"
+          count={count}
+          page={page}
+          onChange={(_, v) => onPageChange(v)}
+        />
+      </div>
+    );
+  }
+
+  return null;
+}
+
 export default function SimpleTable({
   columns,
   rows,
   sx = {},
   page,
   count,
-  onPageChange
+  onPageChange,
+  dynamicPage,
+  limit, // only for dynamicPage
+  hasNext // only for dynamicPage
 }) {
   if (!rows || rows.length === 0) {
     return '';
   }
+
+  const Pagination = RenderPagination(dynamicPage, {
+    count,
+    page,
+    onPageChange,
+    limit,
+    hasNext
+  });
 
   return (
     <div
@@ -122,21 +182,7 @@ export default function SimpleTable({
           <TableBody>{RenderRow(columns, rows)}</TableBody>
         </Table>
       </TableContainer>
-      {page >= 1 && count > 1 ? (
-        <div style={{ margin: 'auto', padding: '10px 0' }}>
-          <Pagination
-            showFirstButton
-            showLastButton
-            size="medium"
-            color="primary"
-            count={count}
-            page={page}
-            onChange={(_, v) => onPageChange(v)}
-          />
-        </div>
-      ) : (
-        <div style={{ height: 8 }}></div>
-      )}
+      {page >= 1 && Pagination ? Pagination : <div style={{ height: 8 }} />}
     </div>
   );
 }
@@ -146,4 +192,17 @@ export default function SimpleTable({
  * Vì phần x-scroll bị giới hạn như sau: khi ở top sẽ không hiển thị được scroll ngang => limit UX
  *   border-radius phải chỉnh ở left,right top đơn lẻ
  * Do đó sử dụng wrapper bao table và scroll bên trong
+ */
+
+/**
+ * <SimpleTable
+    columns={columns}
+    rows={result?.items}
+    page={1 + Math.floor(input?.offset / limit)}
+    count={Math.ceil(result?.total / limit)}
+    // dynamicPage
+    // hasNext={input?.offset <= result?.total-limit}
+    // limit={limit}
+    onPageChange={handleChange('page')}
+  />
  */
