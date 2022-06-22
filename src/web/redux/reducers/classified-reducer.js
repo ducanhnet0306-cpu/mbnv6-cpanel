@@ -59,7 +59,12 @@ const initialState = {
   loading: false,
   defaultLimit: 20,
   getReview: { classified: undefined, message: { ...DEFAULT_MSG } },
-  classifiedErrors: null
+  classifiedErrors: null,
+
+  queueUpdateClassifiedService: {
+    loading: false,
+    message: { type: null, content: null }
+  }
 };
 
 function classifiedReducer(state = initialState, action) {
@@ -337,6 +342,16 @@ function classifiedReducer(state = initialState, action) {
       };
     }
 
+    case classifiedAction.CLEAR_QUEUE_UPDATE_CLASSIFIED_SERVICE_MESSAGE: {
+      return {
+        ...state,
+        queueUpdateClassifiedService: {
+          ...state.queueUpdateClassifiedService,
+          message: { type: null, content: null }
+        }
+      };
+    }
+
     // Get classified to review.
     case classifiedAction.getReview.REQUEST:
       return {
@@ -488,6 +503,36 @@ function classifiedReducer(state = initialState, action) {
           ...state.getServiceHistory,
           message: { type: 'error', content: action.error?.message },
           loading: false
+        }
+      };
+    }
+
+    case classifiedAction.queueUpdateClassifiedService.REQUEST: {
+      return {
+        ...state,
+        queueUpdateClassifiedService: {
+          ...state.queueUpdateClassifiedService,
+          loading: true
+        }
+      };
+    }
+
+    case classifiedAction.queueUpdateClassifiedService.SUCCESS: {
+      return {
+        ...state,
+        queueUpdateClassifiedService: {
+          loading: false,
+          message: { type: 'success', content: 'Cập nhật dịch vụ thành công' }
+        }
+      };
+    }
+
+    case classifiedAction.queueUpdateClassifiedService.FAILURE: {
+      return {
+        ...initialState,
+        queueUpdateClassifiedService: {
+          loading: false,
+          message: { type: 'error', content: action.error.message }
         }
       };
     }

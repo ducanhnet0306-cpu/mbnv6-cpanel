@@ -32,7 +32,7 @@ export const PhoneInput = forwardRef((props, ref) => {
       <TextField
         {...otherProps}
         ref={ref}
-        inputProps={{ maxLength: allow11Digits ? 11 : 10 }}
+        inputProps={{ maxLength: allow11Digits ? 11 || 10 : 10 }}
         onChange={changeValueHandler}
         disabled={loading || disabled}
       />

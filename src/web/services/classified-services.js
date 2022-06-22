@@ -31,5 +31,8 @@ export const classifiedServices = {
   updateUpSchedule: p =>
     usePrivateApi().put(`classifieds/${p.id}/up-schedule`, p),
   getServiceHistory: p =>
-    usePrivateApi().get(`classifieds/${p.id}/service-history?${stringify(p)}`)
+    usePrivateApi().get(`classifieds/${p.id}/service-history?${stringify(p)}`),
+
+  queueUpdateClassifiedService: p =>
+    usePrivateApi().post(`classifieds/queue-service`, p)
 };
