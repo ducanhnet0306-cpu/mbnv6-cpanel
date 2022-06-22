@@ -34,7 +34,7 @@ import * as yup from 'yup';
 import {
   formatDateTime,
   MSG_TYPES,
-  phonePattern,
+  phone11Pattern,
   REFER_TYPES,
   CLASSIFIED_STATES,
   defaultDateFormat
@@ -62,7 +62,7 @@ const defaultSpacing = 2;
 const defaultSx = { width: 342 };
 
 const titleMaxLength = 70;
-const bodyMaxLength = 4000;
+const bodyMaxLength = 2000;
 
 const refer_type_id = REFER_TYPES.CLASSIFIEDS;
 const dateTimeFormat = 'HH:mm dd/MM/yyyy';
@@ -99,7 +99,7 @@ const schema = yup
       .max(bodyMaxLength, 'Nội dung tối đa 4000 ký tự'),
     phone: yup
       .string()
-      .matches(phonePattern, resources.common.phoneIsInvalidLength),
+      .matches(phone11Pattern, resources.common.phone11IsInvalidLength),
     error_id: yup.number().when('process_state', {
       is: process_state => process_state == CLASSIFIED_STATES.REJECTED,
       then: s => s.moreThan(0, 'Thiếu thông báo lỗi')
@@ -636,6 +636,7 @@ const ReviewClassified = () => {
                   label="Số điện thoại"
                   size={defaultSize}
                   error={!!errors.phone}
+                  allow11Digits
                   helperText={errors.phone?.message}
                 />
               )}

@@ -4,6 +4,8 @@ export const resources = {
   common: {
     /** Số điện thoại phải đủ 10 số và bắt đầu bằng số 0 */
     phoneIsInvalidLength: 'Số điện thoại phải đủ 10 số và bắt đầu bằng số 0',
+
+    phone11IsInvalidLength: 'Số điện thoại phải đủ 11 số và bắt đầu bằng số 0',
     /** Thiếu thông tin số điện thoại */
     phoneIsRequired: 'Thiếu thông tin số điện thoại',
     startDateIsInvalid: 'Ngày bắt đầu không hợp lệ',
