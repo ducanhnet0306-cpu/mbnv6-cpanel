@@ -46,6 +46,7 @@ import {
   MSG_TYPES
 } from 'utils';
 import * as yup from 'yup';
+import { BreadCrumb, Page } from 'components/layout/common';
 
 const defaultSpacing = 3;
 const defaultSx = { width: 300 };
@@ -55,7 +56,7 @@ const genders = [
   { label: 'Nữ', value: 1 },
   { label: 'Khác', value: 2 }
 ];
-
+const BC_data = [{ uri: '/users', label: 'Tài khoản' }, { label: 'Chi tiết' }];
 const schema = yup
   .object({
     full_name: yup.string().required('Thiếu thông tin Họ & Tên'),
@@ -301,7 +302,10 @@ const LoginInfo = () => {
   // Kết thúc
 
   return (
-    <>
+    <Page
+      title="Chi tiết tài khoản"
+      BreadcrumbRender={<BreadCrumb options={BC_data} />}
+    >
       <Head>
         <title>Quản lý tài khoản</title>
       </Head>
@@ -799,7 +803,7 @@ const LoginInfo = () => {
           </form>
         </TabPanel>
       </TabContext>
-    </>
+    </Page>
   );
 };
 

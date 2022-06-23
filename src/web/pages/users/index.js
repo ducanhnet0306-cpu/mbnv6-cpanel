@@ -3,7 +3,6 @@ import {
   Stack,
   TextField,
   Button,
-  Box,
   Select,
   MenuItem,
   FormControl,
@@ -20,7 +19,7 @@ import {
   RenderDate,
   Title
 } from 'components/common';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { userAction } from 'redux/actions';
 import { parseHashLocation, DATE_RANGE_TYPES } from 'utils';
@@ -39,10 +38,13 @@ import {
   defaultInvocieParams
 } from 'utils/defaultParams';
 import { UrlConst } from 'resources';
+import { Box, BreadCrumb, Page } from 'components/layout/common';
+import SimpleTable from 'components/common/simple-table-design';
 
 const defaultSize = 'small';
 const defaultSpacing = 3;
 const defaultSx = { width: 250 };
+const BC_data = [{ label: 'Tài khoản' }];
 
 const keywordTypes = [
   { label: 'Số điện thoại', value: 'phone' },
@@ -79,7 +81,7 @@ const buttonGroup = phone => [
     nameButton: 'Giao dịch',
     path: {
       pathname: UrlConst.Trans,
-      hash: stringify({ ...defaultTranParams, phone })
+      hash: stringify({ ...defaultTranParams, phone: phone })
     },
     isRouter: true
   },
@@ -144,60 +146,19 @@ const RenderIsActive = ({ cell }) => {
   return isActive ? <CheckIcon fontSize="large" color="success" /> : <></>;
 };
 
-const columns = router => [
-  { Header: '#', accessor: 'index', width: 30 },
-  { accessor: 'id', Header: 'ID' },
-  { Header: 'Điện thoại đăng nhập', accessor: 'phone', width: 120 },
-  { Header: 'Họ và Tên', accessor: 'full_name', width: 170 },
-  { Header: 'Loại gói', accessor: 'user_type_name', width: 70 },
-  { Header: 'BNet', accessor: 'is_agent', Cell: RenderIsActive, width: 50 },
-  { Header: 'CPanel', accessor: 'is_cpanel', Cell: RenderIsActive, width: 50 },
-  { Header: 'Khóa', accessor: 'is_locked', Cell: RenderIsActive, width: 50 },
-  { Header: 'NVCS', accessor: 'manage_user_name', width: 120 },
-  { Header: 'Ngày tạo', accessor: 'created', Cell: RenderDate },
-  { Header: 'Ngày cập nhật', accessor: 'updated', Cell: RenderDate },
-  {
-    id: 'commands',
-    Header: '',
-    Cell: cell => {
-      const { id, phone } = cell.row.values;
-      return (
-        <Stack direction="row" spacing={1} alignItems="center">
-          <Button
-            size="small"
-            style={{ width: 80, height: 40 }}
-            variant="outlined"
-            onClick={() =>
-              router.push(
-                { pathname: '/users/login-info', hash: stringify({ id }) },
-                null,
-                { shallow: true }
-              )
-            }
-          >
-            Chi tiết
-          </Button>
-
-          <Button
-            variant="outlined"
-            size="small"
-            style={{ width: 80, height: 40 }}
-          >
-            <Link href={`${MUABAN_URL}/dang-tin#user_id=${id}`}>
-              <a target="_blank">Đăng tin</a>
-            </Link>
-          </Button>
-
-          <SimpleButtonGroup
-            buttonGroup={buttonGroup(phone)}
-            height={40}
-            width={50}
-          />
-        </Stack>
-      );
-    }
-  }
+const defaultColumns = [
+  { id: 'index', type: 'index', label: 'Stt', minWidth: 30 },
+  { label: 'Điện thoại đăng nhập', id: 'phone', minWidth: 120 },
+  { label: 'Họ và Tên', id: 'full_name', minWidth: 170 },
+  { label: 'Loại gói', id: 'user_type_name', minWidth: 70 },
+  { label: 'BNet', id: 'is_agent', type: 'checkbox', minWidth: 50 },
+  { label: 'CPanel', id: 'is_cpanel', type: 'checkbox', minWidth: 50 },
+  { label: 'Khóa', id: 'is_locked', type: 'checkbox', minWidth: 50 },
+  { label: 'NVCS', id: 'manage_user_name', minWidth: 120 },
+  { label: 'Ngày tạo', id: 'created', type: 'datetime', minWidth: 50 },
+  { label: 'Ngày cập nhật', id: 'updated', type: 'datetime', minWidth: 50 }
 ];
+
 const defaultRangeDate = {
   error: false,
   keyDate: 1,
@@ -250,7 +211,7 @@ const Account = () => {
   const fetchUsers = (params, offset, limit) => {
     params.offset = offset;
     params.limit = limit;
-
+    setValue('offset', offset);
     // Thêm hash url.
     router.push(
       {
@@ -317,11 +278,10 @@ const Account = () => {
     }
   }, [rangeDate]);
 
-  const onPageChange = (e, page) => {
+  function onPageChange(type) {
     const values = getValues();
-    fetchUsers(values, page * defaultLimit, defaultLimit);
-    setCurPage(page);
-  };
+    return v => fetchUsers(values, (v - 1) * defaultLimit, defaultLimit);
+  }
 
   const onFilterUsers = values => {
     fetchUsers(values, 0, defaultLimit);
@@ -343,23 +303,74 @@ const Account = () => {
       { shallow: true }
     );
   };
+  const columns = useMemo(() => {
+    return [
+      ...defaultColumns,
+      {
+        id: 'function',
+        label: 'Thao tác',
+        minWidth: 100,
+        align: 'left',
+        render: (row, index) => {
+          return (
+            <Stack direction="row" spacing={1} alignItems="center">
+              <Button
+                size="small"
+                style={{ width: 80, height: 40 }}
+                variant="outlined"
+                onClick={() =>
+                  router.push(
+                    {
+                      pathname: '/users/login-info',
+                      hash: stringify({ id: row.id })
+                    },
+                    null,
+                    { shallow: true }
+                  )
+                }
+              >
+                Chi tiết
+              </Button>
 
+              <Button
+                variant="outlined"
+                size="small"
+                style={{ width: 80, height: 40 }}
+              >
+                <Link href={`${MUABAN_URL}/dang-tin#user_id=${row.id}`}>
+                  <a target="_blank">Đăng tin</a>
+                </Link>
+              </Button>
+
+              <SimpleButtonGroup
+                buttonGroup={buttonGroup(row.phone)}
+                height={40}
+                width={50}
+              />
+            </Stack>
+          );
+        }
+      }
+    ];
+  });
   return (
     <>
       <Head>
         <title>Quản lý tài khoản</title>
       </Head>
-      <Title name="Danh sách tài khoản" />
       <Backdrop
         open={loading}
         sx={{ zIndex: theme => theme.zIndex.drawer + 1 }}
       >
         <CircularProgress />
       </Backdrop>
-
-      <Box m={4}>
-        <Stack spacing={defaultSpacing}>
-          <Paper sx={{ padding: 3 }}>
+      <Page
+        title="Quản lý tài khoản"
+        BreadcrumbRender={<BreadCrumb options={BC_data} />}
+        handleAdd={() => router.push(router.pathname + '/creation')}
+      >
+        <Box fullWidth>
+          <Stack spacing={defaultSpacing}>
             <form onSubmit={onSubmit}>
               <Stack
                 direction={{ xs: 'column', sm: 'row' }}
@@ -529,45 +540,37 @@ const Account = () => {
                     onChange={setRangeDate}
                   />
                 )}
-              </Stack>
-              <Stack
-                spacing={defaultSpacing}
-                direction="row"
-                sx={{ marginTop: 3 }}
-              >
                 <Button
                   type="submit"
-                  variant="outlined"
                   disabled={
                     loading || (rangeDate !== undefined && rangeDate.error)
                   }
                 >
-                  Hiển thị
-                </Button>
-                <Button variant="outlined" onClick={clickAddHandler}>
-                  Thêm mới
+                  Tìm kiếm
                 </Button>
               </Stack>
             </form>
-          </Paper>
-
+          </Stack>
+        </Box>
+        <Box
+          fullWidth
+          isPadding={false}
+          style={{ maxHeight: 'calc(100vh - 64px)', marginBottom: -32 }}
+        >
           {error !== undefined && (
             <Alert severity="warning">{error.message}</Alert>
           )}
-
-          <DataTable
-            columns={columns(router)}
-            items={users}
-            limit={defaultLimit}
-            loading={loading}
-            stickyHeader
-            mode="unlimited"
-            page={curPage}
+          <SimpleTable
+            columns={columns}
+            rows={users}
+            page={1 + Math.floor(parseInt(getValues('offset')) / defaultLimit)}
             hasNext={hasNext}
-            onChange={onPageChange}
+            dynamicPage={true}
+            limit={defaultLimit}
+            onPageChange={onPageChange('page')}
           />
-        </Stack>
-      </Box>
+        </Box>
+      </Page>
     </>
   );
 };
