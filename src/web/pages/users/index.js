@@ -51,7 +51,8 @@ const keywordTypes = [
   { label: 'Email', value: 'email' },
   { label: 'CMND', value: 'identity_card' },
   { label: 'UUID', value: 'uuid' },
-  { label: 'Mã tài khoản', value: 'userid' }
+  { label: 'Mã tài khoản', value: 'userid' },
+  { label: 'Tên đăng nhập', value: 'user_name' }
 ];
 
 const agentTypes = [
