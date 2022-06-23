@@ -202,14 +202,24 @@ const Classified = ({ isClassifiedWaitForReview }) => {
           }
           return (
             <>
-              <Typography variant="h5" color="blue">
+              <Typography
+                variant="h5"
+                color="blue"
+                sx={{ fontFamily: 'Arial' }}
+              >
                 {row.title}
               </Typography>
-              <Typography variant="subtitle1">{row.content}</Typography>
-              <Typography variant="subtitle1" color="gray">
+              <Typography variant="subtitle1" sx={{ fontFamily: 'Arial' }}>
+                {row.content}
+              </Typography>
+              <Typography
+                variant="subtitle1"
+                color="gray"
+                sx={{ fontFamily: 'Arial' }}
+              >
                 Giá: {row.price_display}
               </Typography>
-              <Typography variant="subtitle1">
+              <Typography variant="subtitle1" sx={{ fontFamily: 'Arial' }}>
                 {isShow ? (
                   <p>{row.body}</p>
                 ) : (
@@ -233,64 +243,112 @@ const Classified = ({ isClassifiedWaitForReview }) => {
           const getUsernameById = useGetUsernameById();
           return (
             <>
-              <Typography variant="subtitle1" color="gray" sx={{ mb: '12px' }}>
+              <Typography
+                variant="subtitle1"
+                color="gray"
+                sx={{ mb: '12px', fontFamily: 'Arial' }}
+              >
                 Ngày hiển thị: {formatDateTime(row.publish_at)}
               </Typography>
               <div style={{ border: '1px dashed #DADCDF' }} />
               <Stack direction="row" spacing={2} sx={{ mt: '12px' }}>
-                <Stack>
-                  <Typography variant="subtitle1" color="gray">
+                <Stack sx={{ mr: '24px' }}>
+                  <Typography
+                    variant="subtitle1"
+                    color="gray"
+                    sx={{ fontFamily: 'Arial' }}
+                  >
                     Chuyên mục: {row.category_name} - Khu vực:{' '}
                     {citiesConfigs !== undefined &&
                       citiesConfigs !== null &&
                       citiesConfigs[`${row.city_id}`].name}
                   </Typography>
 
-                  <Typography variant="subtitle1" color="gray">
+                  <Typography
+                    variant="subtitle1"
+                    color="gray"
+                    sx={{ fontFamily: 'Arial' }}
+                  >
                     Người sửa: {getUsernameById(row.updated_by)} - Thời gian
                     sửa: {formatDateTime(row.updated)}
                   </Typography>
 
-                  <Typography variant="subtitle1" color="gray">
+                  <Typography
+                    variant="subtitle1"
+                    color="gray"
+                    sx={{ fontFamily: 'Arial' }}
+                  >
                     Người tạo: {getUsernameById(row.created_by)} - Ngày tạo:{' '}
                     {formatDateTime(row.created)}
                   </Typography>
 
-                  <Typography variant="subtitle1" color="gray">
+                  <Typography
+                    variant="subtitle1"
+                    color="gray"
+                    sx={{ fontFamily: 'Arial' }}
+                  >
                     Người duyệt: {getUsernameById(row.processed_by)} - Thời gian
                     duyệt: {formatDateTime(row.processed_at)}
                   </Typography>
 
-                  <Typography variant="subtitle1" color="gray">
+                  <Typography
+                    variant="subtitle1"
+                    color="gray"
+                    sx={{ fontFamily: 'Arial' }}
+                  >
                     Trạng thái: {getProcessState(row.process_state)} - Trạng
                     thái tin: {getStatus(row.status_id)}
                   </Typography>
                 </Stack>
                 <Stack>
-                  <Typography variant="subtitle1" color="gray">
+                  <Typography
+                    variant="subtitle1"
+                    color="gray"
+                    sx={{ fontFamily: 'Arial' }}
+                  >
                     Dịch vụ: {getServices(row.service_id)}
                   </Typography>
 
                   {row.service_id > 0 && (
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography
+                      variant="subtitle1"
+                      color="gray"
+                      sx={{ fontFamily: 'Arial' }}
+                    >
                       Ngày dịch vụ: Từ {formatDateTime(row.service_start)} đến{' '}
                       {formatDateTime(row.service_end)}
                     </Typography>
                   )}
 
-                  <Typography variant="subtitle1" color="gray">
+                  <Typography
+                    variant="subtitle1"
+                    color="gray"
+                    sx={{ fontFamily: 'Arial' }}
+                  >
                     Điện thoại liên hệ: {row.phone}
                   </Typography>
 
-                  <Typography variant="subtitle1" color="gray">
+                  <Typography
+                    variant="subtitle1"
+                    color="gray"
+                    sx={{ fontFamily: 'Arial' }}
+                  >
                     Tên liên hệ: {row.contact_name}
                   </Typography>
 
-                  <Typography variant="subtitle1" color="gray">
+                  <Typography
+                    variant="subtitle1"
+                    color="gray"
+                    sx={{ fontFamily: 'Arial' }}
+                  >
                     Thời điểm Up: {row.up_schedule_display}
                   </Typography>
 
-                  <Typography variant="subtitle1" color="gray">
+                  <Typography
+                    variant="subtitle1"
+                    color="gray"
+                    sx={{ fontFamily: 'Arial' }}
+                  >
                     Lượt xem: {row.total_views}
                   </Typography>
                 </Stack>

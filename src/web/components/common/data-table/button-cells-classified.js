@@ -51,7 +51,7 @@ const ButtonCellsClassified = ({ buttons }) => {
             aria-label="select merge strategy"
             aria-haspopup="menu"
             onClick={handleToggle}
-            style={{ height: 20 }}
+            style={{ height: 12 }}
           >
             ...
           </Button>
