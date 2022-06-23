@@ -9,12 +9,14 @@ import {
   Autocomplete
 } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
-import { parse, stringify } from 'query-string';
+import { stringify } from 'query-string';
 import {
   DataTable,
   DateFilterForm,
+  Modal,
   NVCSSelection,
-  PhoneInput
+  PhoneInput,
+  Title
 } from 'components/common';
 import { MainContent } from 'components/layout/common';
 import { depositAction, transAction } from 'redux/actions';
@@ -22,9 +24,15 @@ import { useRouter } from 'next/router';
 import { useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { resources } from 'resources';
-import { DATE_RANGE_TYPES, formatCurrency, formatDateTime } from 'utils';
-import { getTranTypes } from 'utils/util';
+import {
+  DATE_RANGE_TYPES,
+  formatCurrency,
+  formatDateTime,
+  getTranTypes
+} from 'utils';
 import { toast } from 'react-toastify';
+import GetTransaction from './details';
+import { device } from 'styles/break-points';
 
 const defaultLimit = 20;
 const defaultStartDate = new Date(
@@ -131,8 +139,8 @@ const transChannels = [
 
 const dateTypes = [
   {
-    value: 'all',
-    label: 'Tất cả'
+    value: 'tran_date',
+    label: 'Ngày giao dịch'
   },
   {
     value: 'created',
@@ -145,9 +153,8 @@ const dateTypes = [
 ];
 
 const actions = cell => {
-  const router = useRouter();
-
   const { id } = cell.row.original;
+  const [openModal, setOpenModal] = useState(false);
 
   return (
     <>
@@ -156,21 +163,27 @@ const actions = cell => {
           color="warning"
           size="small"
           variant="contained"
-          onClick={e => {
-            e.preventDefault();
-            router.push(
-              {
-                pathname: '/trans/details',
-                hash: stringify({ id })
-              },
-              null,
-              { shallow: true }
-            );
-          }}
+          onClick={() => setOpenModal(true)}
         >
           Chi tiết
         </Button>
       </Stack>
+
+      <Modal
+        isVisible={openModal}
+        isShowButtonClose={true}
+        renderHeader={() => <Title name="Chi tiết giao dịch" />}
+        onClose={() => setOpenModal(false)}
+        cssBody={`
+          ${device.down.sm`
+            max-width: px;
+          `}
+          max-width: 1000px;
+        `}
+        renderContent={() =>
+          openModal ? <GetTransaction isOpen={openModal} id={id} /> : <></>
+        }
+      />
     </>
   );
 };
@@ -179,6 +192,17 @@ const renderTranType = cell => {
   const { original } = cell.row;
 
   return <>{getTranTypes(original.tran_type_id)}</>;
+};
+
+const renderAmount = cell => {
+  const { original } = cell.row;
+
+  return (
+    <>
+      <p>TKC: {formatCurrency(original.amount)}</p>
+      <p>KM: {formatCurrency(original.bonus)}</p>
+    </>
+  );
 };
 
 const columns = [
@@ -201,12 +225,6 @@ const columns = [
     Cell: cell => formatDateTime(cell.row.original.tran_date)
   },
   {
-    Header: 'Ngày NH',
-    accessor: 'bank_date',
-    width: 50,
-    Cell: cell => formatDateTime(cell.row.original.bank_date)
-  },
-  {
     Header: 'Loại GD',
     accessor: 'tran_type_id',
     width: 50,
@@ -223,17 +241,12 @@ const columns = [
     width: 50
   },
   {
-    Header: 'Người tạo',
-    accessor: 'created_by',
-    width: 50
-  },
-  {
     Header: 'Mã HĐ',
     accessor: 'invoice_code',
     width: 50
   },
   {
-    Header: 'Kênh GD',
+    Header: 'Cổng thanh toán',
     accessor: 'paygate_name',
     width: 50
   },
@@ -241,12 +254,11 @@ const columns = [
     Header: 'Số tiền',
     accessor: 'total',
     width: 100,
-    Cell: cell => formatCurrency(cell.value)
+    Cell: cell => renderAmount(cell)
   },
   {
     Header: 'Thao tác',
-    headerAlign: 'center',
-    align: 'center',
+    width: 50,
     Cell: cell => actions(cell)
   }
 ];
@@ -324,13 +336,16 @@ const GetTransactions = () => {
   }, [pay_source]);
 
   useEffect(() => {
-    setPaygates([
-      {
-        id: 0,
-        name: 'Tất cả'
-      },
-      ...getPaygates.paygates
-    ]);
+    if (getPaygates.paygates.length === 0) {
+      setPaygates([
+        {
+          id: 0,
+          name: 'Tất cả'
+        }
+      ]);
+    } else {
+      setPaygates([...getPaygates.paygates]);
+    }
 
     setGate(paygates[0]);
     setValue('paygate_id', paygates[0].id);
@@ -520,6 +535,7 @@ const GetTransactions = () => {
                   }
                 }}
               />
+
               <div
                 style={{ display: 'flex', margin: -8, flex: 1, minWidth: 350 }}
               >
@@ -580,14 +596,16 @@ const GetTransactions = () => {
       </form>
 
       {results.total > 0 && (
-        <DataTable
-          stickyHeader
-          mode="normal"
-          loading={loading}
-          columns={columns}
-          onChange={handleGet}
-          {...results}
-        />
+        <>
+          <DataTable
+            stickyHeader
+            mode="normal"
+            loading={loading}
+            columns={columns}
+            onChange={handleGet}
+            {...results}
+          />
+        </>
       )}
     </MainContent>
   );
