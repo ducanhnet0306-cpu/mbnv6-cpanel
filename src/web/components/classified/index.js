@@ -247,6 +247,9 @@ const Classified = ({ isClassifiedWaitForReview }) => {
 
   const renderInformation = cell => {
     const { original } = cell.row;
+    const getUsernameById = useGetUsernameById();
+
+    console.log('original', original);
     return (
       <>
         <Typography variant="subtitle1" color="gray">
@@ -273,6 +276,13 @@ const Classified = ({ isClassifiedWaitForReview }) => {
 
         <Typography variant="subtitle1" color="gray">
           Tên liên hệ: {original.contact_name}
+        </Typography>
+
+        <Typography variant="subtitle1" color="gray">
+          Nhân viên chăm sóc:{' '}
+          {original.manage_by == 0 || original.manage_by == undefined
+            ? 'Không có'
+            : getUsernameById(original.manage_by)}
         </Typography>
 
         <Typography variant="subtitle1" color="gray">
