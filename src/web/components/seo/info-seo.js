@@ -103,11 +103,13 @@ export function InfoSeo({ mode }) {
 
   const currentCategory = useMemo(() => {
     if (categories && params) {
-      return BuildReverseList(
-        categories,
-        'parent',
-        categories[params.category_id]
-      );
+      if (categories[params.category_id]) {
+        return BuildReverseList(
+          categories,
+          'parent',
+          categories[params.category_id]
+        );
+      }
     }
     return null;
   }, [categories, params]);

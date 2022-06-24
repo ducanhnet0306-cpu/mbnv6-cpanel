@@ -29,10 +29,10 @@ const addWardSchema = yup
       .min(6, resources.ward.wardCodeIsInvalid)
       .matches(onlyNumeric, resources.ward.wardCodeIsInvalid),
     code_url: yup.string(),
-    iso_code: yup
-      .string()
-      .required(resources.ward.wardIsoCodeIsRequired)
-      .matches(onlyNumeric, resources.ward.wardIsoCodeIsInvalid),
+    iso_code: yup.string().matches(onlyNumeric, {
+      message: resources.ward.wardIsoCodeIsInvalid,
+      excludeEmptyString: true
+    }),
     name: yup.string().required(resources.ward.wardNameIsRequired),
     postal_code: yup
       .string()
