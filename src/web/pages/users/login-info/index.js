@@ -580,11 +580,6 @@ const LoginInfo = () => {
               </a>
             </Link>
 
-            <Link href={UrlConst.DepositBank + '#phone=' + user.phone} passHref>
-              <a>
-                <Button variant="outlined">Nạp chuyển khoản</Button>
-              </a>
-            </Link>
             <TextField
               label="post_free"
               value={userSetting !== null ? userSetting.post_free : 0}

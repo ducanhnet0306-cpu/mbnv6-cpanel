@@ -7,18 +7,11 @@ import {
   MenuItem,
   FormControl,
   InputLabel,
-  Paper,
   CircularProgress,
   Backdrop,
   Alert
 } from '@mui/material';
-import {
-  ComboBox,
-  DataTable,
-  DateFilterForm,
-  RenderDate,
-  Title
-} from 'components/common';
+import { ComboBox, DateFilterForm } from 'components/common';
 import { useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { userAction } from 'redux/actions';
@@ -114,11 +107,6 @@ const buttonGroup = phone => [
     nameButton: 'Nạp tiền',
     path: { pathname: UrlConst.DepositCash, hash: stringify({ phone }) },
     isRouter: true
-  },
-  {
-    nameButton: 'Nạp chuyển khoản',
-    path: { pathname: UrlConst.DepositBank, hash: stringify({ phone }) },
-    isRouter: true
   }
 ];
 const MUABAN_URL = process.env.MBNV6_FE_ROOT;
@@ -141,11 +129,6 @@ const schema = yup
     manage_type: yup.string()
   })
   .required();
-
-const RenderIsActive = ({ cell }) => {
-  const isActive = cell.value;
-  return isActive ? <CheckIcon fontSize="large" color="success" /> : <></>;
-};
 
 const defaultColumns = [
   { id: 'index', type: 'index', label: 'Stt', minWidth: 30 },
@@ -294,16 +277,6 @@ const Account = () => {
     handleSubmit(onFilterUsers)();
   };
 
-  const clickAddHandler = () => {
-    router.push(
-      {
-        pathname: '/users/creation',
-        hash: ''
-      },
-      undefined,
-      { shallow: true }
-    );
-  };
   const columns = useMemo(() => {
     return [
       ...defaultColumns,
