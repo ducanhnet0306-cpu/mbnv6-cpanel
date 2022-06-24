@@ -156,7 +156,8 @@ export const resources = {
     /** Ngày giao dịch không hợp lệ. */
     bankDateIsInvalid: 'Ngày giao dịch không hợp lệ',
     /** Thiếu thông tin Mã giao dịch. */
-    bankCodeIsRequired: 'Thiếu thông tin Mã giao dịch'
+    bankCodeIsRequired: 'Thiếu thông tin Mã giao dịch',
+    paygateIdIsRequired: 'Thiếu thông tin Ngân hàng/Ví điện tử'
   },
 
   wallet: {
