@@ -30,22 +30,25 @@ const MoneyTextBox = props => {
   const [amountOption, setAmountOption] = useState([]);
   useEffect(() => {
     handleDisplay(value);
-    if (value !== 0) {
-      handleOption(value);
-    }
+    handleOption(value);
   }, []);
 
   useEffect(() => {
     handleDisplay(value);
-    if (value !== 0) {
-      handleOption(value);
-    }
+    handleOption(value);
   }, [value]);
 
   const handleOption = value => {
+    if (value <= 0) {
+      setAmountOption([]);
+      return;
+    }
     let optionList = [];
     for (let i = 1; i <= numberOfOptions; i++) {
-      optionList.push(formatNumber(value * 1000 * 10 ** i, 0, false));
+      let option = value * 100 * 10 ** i;
+      if (option.toString().length <= 8) {
+        optionList.push(formatNumber(option, 0, false));
+      }
     }
     setAmountOption(optionList);
   };
@@ -86,6 +89,7 @@ const MoneyTextBox = props => {
           renderInput={params => (
             <TextField
               {...params}
+              inputProps={{ ...params.inputProps, maxLength: 13 }}
               error={error}
               size={size}
               label={label}
