@@ -224,7 +224,7 @@ const LoginInfo = () => {
   }, [user.user_name]);
 
   useEffect(() => {
-    setUserName(user.email);
+    setEmail(user.email);
   }, [user.email]);
 
   function ChangeUserNameSubmit() {
@@ -249,15 +249,18 @@ const LoginInfo = () => {
   }
 
   useEffect(() => {
-    const { type, message } = changeUserEmail.result;
-    if (!changeUserEmail.loading && type) {
-      toast(message, { type });
+    if (changeUserEmail.result !== null) {
+      const { type, message } = changeUserEmail.result;
+      if (!changeUserEmail.loading && type) {
+        toast(message, { type });
+      }
+      dispatch(userAction.getById.request({ id: user.id }));
     }
   }, [changeUserEmail.result]);
 
   useEffect(() => {
     const { type, content } = changeUserEmail.message;
-    if (!changeUserEmail.loading && type) {
+    if (!changeUserEmail.loading && type !== null) {
       toast(content, { type });
     }
   }, [changeUserEmail.message]);
@@ -426,8 +429,8 @@ const LoginInfo = () => {
             <Stack flexDirection="row" gap={1}>
               <TextField
                 label="Email"
-                value={user.email}
-                onChagne={e => {
+                value={email}
+                onChange={e => {
                   setEmail(e.target.value);
                 }}
                 InputProps={{
@@ -447,7 +450,6 @@ const LoginInfo = () => {
                     : 'Email chưa xác thực'
                 }
                 sx={defaultSx}
-                disabled
               />
 
               <Button

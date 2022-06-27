@@ -942,7 +942,7 @@ function userReducer(state = initialState, action) {
           loading: false,
           result: {
             type: MSG_TYPES.SUCCESS,
-            content: response.message
+            content: resp.message
           }
         }
       };
@@ -956,7 +956,7 @@ function userReducer(state = initialState, action) {
           result: null,
           message: {
             type: MSG_TYPES.ERROR,
-            content: response.message
+            content: resp.message
           }
         }
       };
