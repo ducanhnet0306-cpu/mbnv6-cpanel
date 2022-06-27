@@ -47,6 +47,8 @@ import { getStatus, getProcessState, getServices } from 'utils/util';
 import { tenDaysAgo } from 'components/common/date-filter/date';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
 import SimpleTable from 'components/common/simple-table-design';
+import { IconTextField } from 'components/common/select-icon/iconTextField';
+import Search from '@mui/icons-material/Search';
 
 const defaultWidth = { width: 200 };
 const defaultSx = { width: 415 };
@@ -253,6 +255,9 @@ const Classified = ({ isClassifiedWaitForReview }) => {
               <div style={{ border: '1px dashed #DADCDF' }} />
               <Stack direction="row" spacing={2} sx={{ mt: '12px' }}>
                 <Stack sx={{ mr: '24px' }}>
+                  <Typography variant="subtitle1" color="gray">
+                    Mã tin: {row.id}
+                  </Typography>
                   <Typography
                     variant="subtitle1"
                     color="gray"
@@ -653,11 +658,14 @@ const Classified = ({ isClassifiedWaitForReview }) => {
           title="Quản lí tin"
           BreadcrumbRender={<BreadCrumb options={BC_data} />}
         >
+          <Typography sx={{ fontWeight: 'bold' }}>
+            Tổng: {formatOnlyNumber(getClassifieds.total)}
+          </Typography>
           <Box fullWidth>
             <form onSubmit={onSubmit}>
               <Stack
                 direction="row"
-                spacing={2}
+                gap={2}
                 style={{ padding: '10px' }}
                 flexWrap="wrap"
               >
@@ -687,7 +695,8 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                 {rangeDate !== undefined && (
                   <DateFilterForm
                     width={200}
-                    spacing={2}
+                    gap={2}
+                    flexWrap="wrap"
                     direction="row"
                     size={defaultSize}
                     value={rangeDate}
@@ -698,7 +707,8 @@ const Classified = ({ isClassifiedWaitForReview }) => {
 
               <Stack
                 direction="row"
-                spacing={2}
+                gap={2}
+                spacing={0}
                 style={{ padding: '10px' }}
                 flexWrap="wrap"
               >
@@ -808,7 +818,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
 
               <Stack
                 direction="row"
-                spacing={2}
+                gap={2}
                 style={{ padding: '10px' }}
                 flexWrap="wrap"
               >
@@ -929,7 +939,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
 
               <Stack
                 direction="row"
-                spacing={2}
+                gap={2}
                 style={{ padding: '10px' }}
                 flexWrap="wrap"
               >
@@ -960,8 +970,9 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                     name="keyword"
                     control={control}
                     render={({ field }) => (
-                      <TextField
+                      <IconTextField
                         {...field}
+                        iconEnd={<Search />}
                         label="Số ĐT, Mã tin"
                         variant="outlined"
                         sx={defaultSx}
@@ -987,7 +998,11 @@ const Classified = ({ isClassifiedWaitForReview }) => {
           <Page
             title="Tin chờ duyệt"
             BreadcrumbRender={<BreadCrumb options={WaitForReview_data} />}
-          ></Page>
+          >
+            <Typography sx={{ fontWeight: 'bold' }}>
+              Tổng: {getClassifiedsWaitForReview.total}
+            </Typography>
+          </Page>
         </>
       )}
 

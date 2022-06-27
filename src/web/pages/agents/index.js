@@ -718,7 +718,7 @@ const Agent = () => {
             {rangeDate && (
               <DateFilterForm
                 width={200}
-                spacing={3}
+                gap={3}
                 direction="row"
                 value={rangeDate}
                 onChange={setRangeDate}

@@ -454,7 +454,7 @@ const PaygateTransfers = () => {
 
             <DateFilterForm
               width={200}
-              spacing={2}
+              gap={2}
               direction="column"
               value={{
                 error: watch('is_date_error'),

@@ -497,7 +497,7 @@ const PaygateTrans = () => {
 
               <DateFilterForm
                 width={200} // Độ dài của ô ngày tháng mặc định là 300
-                spacing={2} // Khoãng cách giữa các ô mặc định là 2
+                gap={2} // Khoãng cách giữa các ô mặc định là 2
                 size={defaultSize} // Kích thước của ô (small/medium) mặc định là medium
                 value={rangeDate}
                 onChange={setRangeDate}

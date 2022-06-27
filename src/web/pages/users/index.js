@@ -507,7 +507,7 @@ const Account = () => {
                 {rangeDate !== undefined && (
                   <DateFilterForm
                     width={200}
-                    spacing={2}
+                    gap={2}
                     direction="row"
                     size={defaultSize}
                     value={rangeDate}
