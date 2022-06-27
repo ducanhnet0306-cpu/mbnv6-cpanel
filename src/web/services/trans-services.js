@@ -1,7 +1,7 @@
 import { stringify } from 'query-string';
 import { useApi } from './api';
 
-const IDENTITY_API_URL = process.env.IDENTITY_API_URL + '/v1/';
+const IDENTITY_API_URL = process.env.MBNV6_API_URL + '/identity/v1/';
 const LISTING_API_URL = process.env.MBNV6_API_URL + '/listing/v1/';
 const WALLET_API_URL = process.env.MBNV6_API_URL + '/wallet/v1/';
 
