@@ -281,6 +281,24 @@ const Account = () => {
     return [
       ...defaultColumns,
       {
+        id: 'infor',
+        label: 'Thông tin',
+        minWidth: 100,
+        align: 'left',
+        render: (row, index) => {
+          return (
+            <Stack>
+              <Stack direction="row">
+                <FormControl>Loại gói: {row.user_type_name}</FormControl>
+                <FormControl>TKC: {row.account_amount}</FormControl>
+                <FormControl>KM: {row.account_bonus}</FormControl>
+              </Stack>
+              <FormControl>Loại gói: {row.user_type_name}</FormControl>
+            </Stack>
+          );
+        }
+      },
+      {
         id: 'function',
         label: 'Thao tác',
         minWidth: 100,
@@ -351,7 +369,135 @@ const Account = () => {
                 spacing={{ xs: 1, sm: 2, md: 4 }}
                 alignItems="center"
               >
-                <FormControl margin="normal">
+                <FormControl>
+                  <InputLabel id="date_type_label">Loại thời gian</InputLabel>
+                  <Controller
+                    name="date_type"
+                    control={control}
+                    render={({ field }) => (
+                      <Select
+                        {...field}
+                        labelId="date_type_label"
+                        label="Loại thời gian"
+                        sx={defaultSx}
+                        size={defaultSize}
+                      >
+                        {dateTypes.map(item => (
+                          <MenuItem key={item.value} value={item.value}>
+                            {item.label}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    )}
+                  />
+                </FormControl>
+                {rangeDate !== undefined && (
+                  <DateFilterForm
+                    width={200}
+                    spacing={2}
+                    direction="row"
+                    size={defaultSize}
+                    value={rangeDate}
+                    onChange={setRangeDate}
+                  />
+                )}
+              </Stack>
+              <Stack
+                direction={{ xs: 'column', sm: 'row' }}
+                spacing={{ xs: 1, sm: 2, md: 4 }}
+                alignItems="center"
+                marginTop={3}
+              >
+                <FormControl>
+                  <InputLabel id="agent_type_label">Đại lý</InputLabel>
+                  <Controller
+                    name="is_agent"
+                    control={control}
+                    render={({ field }) => (
+                      <Select
+                        {...field}
+                        labelId="agent_type_label"
+                        label="Đại lý"
+                        sx={defaultSx}
+                        size={defaultSize}
+                      >
+                        {agentTypes.map(item => (
+                          <MenuItem key={item.value} value={item.value}>
+                            {item.label}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    )}
+                  />
+                </FormControl>
+                <FormControl>
+                  <InputLabel id="cpanel_type_label">Nhân viên</InputLabel>
+                  <Controller
+                    name="is_cpanel"
+                    control={control}
+                    render={({ field }) => (
+                      <Select
+                        {...field}
+                        labelId="cpanel_type_label"
+                        label="Nhân viên"
+                        sx={defaultSx}
+                        size={defaultSize}
+                      >
+                        {cpanelTypes.map(item => (
+                          <MenuItem key={item.value} value={item.value}>
+                            {item.label}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    )}
+                  />
+                </FormControl>
+                <FormControl>
+                  <InputLabel id="user_type_label">Loại gói</InputLabel>
+                  <Controller
+                    name="user_type"
+                    control={control}
+                    render={({ field }) => (
+                      <Select
+                        {...field}
+                        labelId="user_type_label"
+                        label="Loại gói"
+                        sx={defaultSx}
+                        size={defaultSize}
+                      >
+                        <MenuItem value={0}>Tất cả</MenuItem>
+
+                        {userTypes.map(item => (
+                          <MenuItem key={item.id} value={item.id}>
+                            {item.name}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    )}
+                  />
+                </FormControl>
+                <FormControl>
+                  <ComboBox
+                    sx={defaultSx}
+                    options={compactCpanels}
+                    label="Nhân viên chăm sóc"
+                    labelAttribute="user_name"
+                    valueAttribute="id"
+                    value={watch('manage_by')}
+                    onChange={v => {
+                      setValue('manage_by', v || 0);
+                    }}
+                    size={defaultSize}
+                  />
+                </FormControl>
+              </Stack>
+              <Stack
+                direction={{ xs: 'column', sm: 'row' }}
+                spacing={{ xs: 1, sm: 2, md: 4 }}
+                alignItems="center"
+                marginTop={3}
+              >
+                <FormControl>
                   <InputLabel id="keyword_type_label">Loại từ khóa</InputLabel>
                   <Controller
                     name="keyword_type"
@@ -388,132 +534,6 @@ const Account = () => {
                   />
                 </FormControl>
 
-                <FormControl margin="normal">
-                  <InputLabel id="agent_type_label">Loại đại lý</InputLabel>
-                  <Controller
-                    name="is_agent"
-                    control={control}
-                    render={({ field }) => (
-                      <Select
-                        {...field}
-                        labelId="agent_type_label"
-                        label="Loại đại lý"
-                        sx={defaultSx}
-                        size={defaultSize}
-                      >
-                        {agentTypes.map(item => (
-                          <MenuItem key={item.value} value={item.value}>
-                            {item.label}
-                          </MenuItem>
-                        ))}
-                      </Select>
-                    )}
-                  />
-                </FormControl>
-              </Stack>
-              <Stack
-                direction={{ xs: 'column', sm: 'row' }}
-                spacing={{ xs: 1, sm: 2, md: 4 }}
-                alignItems="center"
-              >
-                <FormControl margin="normal">
-                  <InputLabel id="cpanel_type_label">Loại nhân viên</InputLabel>
-                  <Controller
-                    name="is_cpanel"
-                    control={control}
-                    render={({ field }) => (
-                      <Select
-                        {...field}
-                        labelId="cpanel_type_label"
-                        label="Loại nhân viên"
-                        sx={defaultSx}
-                        size={defaultSize}
-                      >
-                        {cpanelTypes.map(item => (
-                          <MenuItem key={item.value} value={item.value}>
-                            {item.label}
-                          </MenuItem>
-                        ))}
-                      </Select>
-                    )}
-                  />
-                </FormControl>
-                <FormControl margin="normal">
-                  <InputLabel id="user_type_label">Loại khách hàng</InputLabel>
-                  <Controller
-                    name="user_type"
-                    control={control}
-                    render={({ field }) => (
-                      <Select
-                        {...field}
-                        labelId="user_type_label"
-                        label="Loại khách hàng"
-                        sx={defaultSx}
-                        size={defaultSize}
-                      >
-                        <MenuItem value={0}>Tất cả</MenuItem>
-
-                        {userTypes.map(item => (
-                          <MenuItem key={item.id} value={item.id}>
-                            {item.name}
-                          </MenuItem>
-                        ))}
-                      </Select>
-                    )}
-                  />
-                </FormControl>
-                <FormControl margin="normal">
-                  <ComboBox
-                    sx={defaultSx}
-                    options={compactCpanels}
-                    label="Nhân viên chăm sóc"
-                    labelAttribute="user_name"
-                    valueAttribute="id"
-                    value={watch('manage_by')}
-                    onChange={v => {
-                      setValue('manage_by', v || 0);
-                    }}
-                    size={defaultSize}
-                  />
-                </FormControl>
-              </Stack>
-              <Stack
-                direction={{ xs: 'column', sm: 'row' }}
-                spacing={{ xs: 1, sm: 2, md: 4 }}
-                alignItems="center"
-              >
-                <FormControl margin="normal">
-                  <InputLabel id="date_type_label">Loại thời gian</InputLabel>
-                  <Controller
-                    name="date_type"
-                    control={control}
-                    render={({ field }) => (
-                      <Select
-                        {...field}
-                        labelId="date_type_label"
-                        label="Loại thời gian"
-                        sx={defaultSx}
-                        size={defaultSize}
-                      >
-                        {dateTypes.map(item => (
-                          <MenuItem key={item.value} value={item.value}>
-                            {item.label}
-                          </MenuItem>
-                        ))}
-                      </Select>
-                    )}
-                  />
-                </FormControl>
-                {rangeDate !== undefined && (
-                  <DateFilterForm
-                    width={200}
-                    gap={2}
-                    direction="row"
-                    size={defaultSize}
-                    value={rangeDate}
-                    onChange={setRangeDate}
-                  />
-                )}
                 <Button
                   type="submit"
                   disabled={
