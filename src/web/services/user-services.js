@@ -24,6 +24,7 @@ export const userServices = {
   changeManage: p => usePrivateApi().put(`users/${p.id}/change-manage`, p),
 
   changeUserName: p => usePrivateApi().put(`users/${p.id}/user-name`, p),
+  changeUserEmail: p => usePrivateApi().put(`users/${p.id}/mail/by-cpanel`, p),
 
   // User-Message.
   deleteMessage: p =>
