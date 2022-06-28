@@ -1,4 +1,3 @@
-import CheckIcon from '@mui/icons-material/Check';
 import {
   Stack,
   TextField,
@@ -15,7 +14,12 @@ import { ComboBox, DateFilterForm } from 'components/common';
 import { useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { userAction } from 'redux/actions';
-import { parseHashLocation, DATE_RANGE_TYPES, formatDateTime } from 'utils';
+import {
+  parseHashLocation,
+  DATE_RANGE_TYPES,
+  formatDateTime,
+  formatNumber
+} from 'utils';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Controller, useForm } from 'react-hook-form';
 import * as yup from 'yup';
@@ -285,7 +289,7 @@ const Account = () => {
         align: 'left',
         render: (row, index) => {
           return (
-            <Stack sx={{ width: 300 }} direction="row" spacing={2}>
+            <Stack sx={{ width: 400 }} direction="row" spacing={2}>
               <Stack>
                 <FormControl>Loại gói: {row.user_type_name}</FormControl>
                 <FormControl>
@@ -301,7 +305,14 @@ const Account = () => {
                 </FormControl>
               </Stack>
               <Stack>
-                <FormControl>TKC: {row.account_amount}</FormControl>
+                <FormControl>
+                  TKC:{' '}
+                  {formatNumber(
+                    row.account_amount !== undefined ? row.account_amount : 0,
+                    0,
+                    true
+                  )}
+                </FormControl>
                 <FormControl>
                   NVCS:{' '}
                   {row.manage_user_name !== undefined
@@ -316,7 +327,14 @@ const Account = () => {
                 </FormControl>
               </Stack>
               <Stack>
-                <FormControl>KM: {row.account_bonus}</FormControl>
+                <FormControl>
+                  KM:{' '}
+                  {formatNumber(
+                    row.account_bonus !== undefined ? row.account_bonus : 0,
+                    0,
+                    true
+                  )}
+                </FormControl>
               </Stack>
             </Stack>
           );
