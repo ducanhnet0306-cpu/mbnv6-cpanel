@@ -47,6 +47,7 @@ import {
 } from 'utils';
 import * as yup from 'yup';
 import { BreadCrumb, Page } from 'components/layout/common';
+import CustomButton from 'components/common/custom-button';
 
 const defaultSpacing = 3;
 const defaultSx = { width: 300 };
@@ -400,15 +401,11 @@ const LoginInfo = () => {
                 sx={defaultSx}
                 disabled
               />
-              <Button
-                color="success"
-                variant="contained"
+              <CustomButton
+                content="Cập nhật"
                 onClick={() => router.push(`/users/phone#id=${user.id}`)}
-              >
-                Cập nhật
-              </Button>
+              />
             </Stack>
-
             <Stack flexDirection="row" gap={1}>
               <TextField
                 sx={defaultSx}
@@ -416,15 +413,11 @@ const LoginInfo = () => {
                 value={username}
                 onChange={e => setUserName(e.target.value)}
               />
-
-              <Button
-                color="success"
-                variant="contained"
+              <CustomButton
+                content="Cập nhật"
+                onClick={() => router.push(`/users/phone#id=${user.id}`)}
                 disabled={username == user.user_name}
-                onClick={ChangeUserNameSubmit}
-              >
-                Cập nhật
-              </Button>
+              />
             </Stack>
             <Stack flexDirection="row" gap={1}>
               <TextField
@@ -616,13 +609,18 @@ const LoginInfo = () => {
               sx={defaultSx}
               disabled
             />
-
-            <Link href={UrlConst.DepositCash + '#phone=' + user.phone} passHref>
-              <a>
-                <Button variant="outlined">Nạp tiền</Button>
-              </a>
-            </Link>
-
+            <CustomButton
+              content={
+                <Link
+                  href={UrlConst.DepositCash + '#phone=' + user.phone}
+                  passHref
+                >
+                  <a>
+                    <Button variant="outlined">Nạp tiền</Button>
+                  </a>
+                </Link>
+              }
+            />
             <TextField
               label="post_free"
               value={userSetting !== null ? userSetting.post_free : 0}
@@ -700,14 +698,10 @@ const LoginInfo = () => {
               }
               label="post_auto_approved"
             />
-            <Button
-              color="success"
-              variant="contained"
+            <CustomButton
+              content="Cập nhật"
               onClick={handleUpdateUserSetting}
-              sx={defaultSx}
-            >
-              Cập nhật
-            </Button>
+            />
           </Stack>
         </TabPanel>
 
@@ -783,9 +777,12 @@ const LoginInfo = () => {
                   value={currentManage}
                   onChange={value => setCurrentManage(value)}
                 />
-
-                <Button
-                  style={{ width: 100 }}
+                <CustomButton
+                  content={
+                    currentManage === user.manage_by && currentManage !== 0
+                      ? 'Xóa'
+                      : 'Thay đổi'
+                  }
                   onClick={() => {
                     if (currentManage === user.manage_by) {
                       setCurrentManage(null);
@@ -802,19 +799,8 @@ const LoginInfo = () => {
                       })
                     );
                   }}
-                  color={
-                    currentManage === user.manage_by && currentManage !== 0
-                      ? 'error'
-                      : 'success'
-                  }
-                  variant="contained"
-                  sx={defaultSx}
                   disabled={updated}
-                >
-                  {currentManage === user.manage_by && currentManage !== 0
-                    ? 'Xóa'
-                    : 'Thay đổi'}
-                </Button>
+                />
               </Stack>
               <TextField
                 label="Thời gian bắt đầu chăm sóc"

@@ -1,4 +1,3 @@
-import CheckIcon from '@mui/icons-material/Check';
 import {
   Stack,
   TextField,
@@ -15,7 +14,12 @@ import { ComboBox, DateFilterForm } from 'components/common';
 import { useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { userAction } from 'redux/actions';
-import { parseHashLocation, DATE_RANGE_TYPES } from 'utils';
+import {
+  parseHashLocation,
+  DATE_RANGE_TYPES,
+  formatDateTime,
+  formatNumber
+} from 'utils';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Controller, useForm } from 'react-hook-form';
 import * as yup from 'yup';
@@ -33,6 +37,8 @@ import {
 import { UrlConst } from 'resources';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
 import SimpleTable from 'components/common/simple-table-design';
+import { MoreVert } from '@mui/icons-material';
+import CustomButton from 'components/common/custom-button';
 
 const defaultSize = 'small';
 const defaultSpacing = 3;
@@ -132,15 +138,11 @@ const schema = yup
 
 const defaultColumns = [
   { id: 'index', type: 'index', label: 'Stt', minWidth: 30 },
-  { label: 'Điện thoại đăng nhập', id: 'phone', minWidth: 120 },
-  { label: 'Họ và Tên', id: 'full_name', minWidth: 170 },
-  { label: 'Loại gói', id: 'user_type_name', minWidth: 70 },
-  { label: 'BNet', id: 'is_agent', type: 'checkbox', minWidth: 50 },
-  { label: 'CPanel', id: 'is_cpanel', type: 'checkbox', minWidth: 50 },
-  { label: 'Khóa', id: 'is_locked', type: 'checkbox', minWidth: 50 },
-  { label: 'NVCS', id: 'manage_user_name', minWidth: 120 },
-  { label: 'Ngày tạo', id: 'created', type: 'datetime', minWidth: 50 },
-  { label: 'Ngày cập nhật', id: 'updated', type: 'datetime', minWidth: 50 }
+  { label: 'Sđt đăng nhập', id: 'phone', minWidth: 120 },
+  { label: 'Tên tài khoản', id: 'full_name', minWidth: 170 },
+  { label: 'Đại lý', id: 'is_agent', type: 'checkbox', minWidth: 50 },
+  { label: 'Nhân viên', id: 'is_cpanel', type: 'checkbox', minWidth: 50 },
+  { label: 'Khóa', id: 'is_locked', type: 'checkbox', minWidth: 50 }
 ];
 
 const defaultRangeDate = {
@@ -281,17 +283,66 @@ const Account = () => {
     return [
       ...defaultColumns,
       {
-        id: 'function',
-        label: 'Thao tác',
+        id: 'infor',
+        label: 'Thông tin',
         minWidth: 100,
         align: 'left',
         render: (row, index) => {
           return (
-            <Stack direction="row" spacing={1} alignItems="center">
-              <Button
-                size="small"
-                style={{ width: 80, height: 40 }}
-                variant="outlined"
+            <Stack sx={{ width: 400 }} direction="row" spacing={2}>
+              <Stack>
+                <FormControl>Loại gói: {row.user_type_name}</FormControl>
+                <FormControl>
+                  Email:{' '}
+                  {row.email !== undefined
+                    ? row.email !== '' || row.email !== null
+                      ? row.email
+                      : 'Chưa có email'
+                    : 'Chưa có email'}
+                </FormControl>
+                <FormControl>
+                  Ngày tạo: {formatDateTime(row.created)}
+                </FormControl>
+              </Stack>
+              <Stack>
+                <FormControl>
+                  <br />
+                </FormControl>
+                <FormControl>
+                  NVCS:{' '}
+                  {row.manage_user_name !== undefined
+                    ? row.manage_user_name !== '' ||
+                      row.manage_user_name !== null
+                      ? row.manage_user_name
+                      : 'Chưa có NVCS'
+                    : 'Chưa có NVCS'}
+                </FormControl>
+                <FormControl>
+                  Ngày sửa: {formatDateTime(row.updated)}
+                </FormControl>
+              </Stack>
+            </Stack>
+          );
+        }
+      },
+      {
+        id: 'function',
+        label: 'Thao tác',
+        minWidth: 80,
+        align: 'right',
+        render: (row, index) => {
+          return (
+            <Stack spacing={1} alignItems="flex-end">
+              <SimpleButtonGroup
+                buttonGroup={buttonGroup(row.phone)}
+                height={40}
+                width={1}
+                minWidth={1}
+                startIcon={<MoreVert />}
+                padding={0}
+              />
+              <CustomButton
+                content="Chi tiết"
                 onClick={() =>
                   router.push(
                     {
@@ -302,24 +353,13 @@ const Account = () => {
                     { shallow: true }
                   )
                 }
-              >
-                Chi tiết
-              </Button>
-
-              <Button
-                variant="outlined"
-                size="small"
-                style={{ width: 80, height: 40 }}
-              >
-                <Link href={`${MUABAN_URL}/dang-tin#user_id=${row.id}`}>
-                  <a target="_blank">Đăng tin</a>
-                </Link>
-              </Button>
-
-              <SimpleButtonGroup
-                buttonGroup={buttonGroup(row.phone)}
-                height={40}
-                width={50}
+              />
+              <CustomButton
+                content={
+                  <Link href={`${MUABAN_URL}/dang-tin#user_id=${row.id}`}>
+                    <a target="_blank">Đăng tin</a>
+                  </Link>
+                }
               />
             </Stack>
           );
@@ -338,11 +378,14 @@ const Account = () => {
       >
         <CircularProgress />
       </Backdrop>
-      <Page
-        title="Quản lý tài khoản"
-        BreadcrumbRender={<BreadCrumb options={BC_data} />}
-        handleAdd={() => router.push(router.pathname + '/creation')}
-      >
+
+      <Page BreadcrumbRender={<BreadCrumb options={BC_data} />}>
+        <CustomButton
+          theme="buttonCreateSm"
+          content="Thêm mới"
+          onClick={() => router.push(router.pathname + '/creation')}
+        />
+        <br />
         <Box fullWidth>
           <Stack spacing={defaultSpacing}>
             <form onSubmit={onSubmit}>
@@ -351,20 +394,19 @@ const Account = () => {
                 spacing={{ xs: 1, sm: 2, md: 4 }}
                 alignItems="center"
               >
-                <FormControl margin="normal">
-                  <InputLabel id="keyword_type_label">Loại từ khóa</InputLabel>
+                <FormControl sx={defaultSx}>
+                  <InputLabel id="date_type_label">Loại thời gian</InputLabel>
                   <Controller
-                    name="keyword_type"
+                    name="date_type"
                     control={control}
                     render={({ field }) => (
                       <Select
                         {...field}
-                        labelId="keyword_type_label"
-                        label="Loại từ khóa"
-                        sx={defaultSx}
+                        labelId="date_type_label"
+                        label="Loại thời gian"
                         size={defaultSize}
                       >
-                        {keywordTypes.map(item => (
+                        {dateTypes.map(item => (
                           <MenuItem key={item.value} value={item.value}>
                             {item.label}
                           </MenuItem>
@@ -373,23 +415,25 @@ const Account = () => {
                     )}
                   />
                 </FormControl>
-                <FormControl margin="normal">
-                  <Controller
-                    name="keyword"
-                    control={control}
-                    render={({ field }) => (
-                      <TextField
-                        {...field}
-                        sx={defaultSx}
-                        label="Từ khóa"
-                        size={defaultSize}
-                      />
-                    )}
+                {rangeDate !== undefined && (
+                  <DateFilterForm
+                    width={200}
+                    spacing={2}
+                    direction="row"
+                    size={defaultSize}
+                    value={rangeDate}
+                    onChange={setRangeDate}
                   />
-                </FormControl>
-
-                <FormControl margin="normal">
-                  <InputLabel id="agent_type_label">Loại đại lý</InputLabel>
+                )}
+              </Stack>
+              <Stack
+                direction={{ xs: 'column', sm: 'row' }}
+                spacing={{ xs: 1, sm: 2, md: 4 }}
+                alignItems="center"
+                marginTop={3}
+              >
+                <FormControl sx={defaultSx}>
+                  <InputLabel id="agent_type_label">Đại lý</InputLabel>
                   <Controller
                     name="is_agent"
                     control={control}
@@ -397,8 +441,7 @@ const Account = () => {
                       <Select
                         {...field}
                         labelId="agent_type_label"
-                        label="Loại đại lý"
-                        sx={defaultSx}
+                        label="Đại lý"
                         size={defaultSize}
                       >
                         {agentTypes.map(item => (
@@ -410,14 +453,8 @@ const Account = () => {
                     )}
                   />
                 </FormControl>
-              </Stack>
-              <Stack
-                direction={{ xs: 'column', sm: 'row' }}
-                spacing={{ xs: 1, sm: 2, md: 4 }}
-                alignItems="center"
-              >
-                <FormControl margin="normal">
-                  <InputLabel id="cpanel_type_label">Loại nhân viên</InputLabel>
+                <FormControl sx={defaultSx}>
+                  <InputLabel id="cpanel_type_label">Nhân viên</InputLabel>
                   <Controller
                     name="is_cpanel"
                     control={control}
@@ -425,8 +462,7 @@ const Account = () => {
                       <Select
                         {...field}
                         labelId="cpanel_type_label"
-                        label="Loại nhân viên"
-                        sx={defaultSx}
+                        label="Nhân viên"
                         size={defaultSize}
                       >
                         {cpanelTypes.map(item => (
@@ -438,8 +474,8 @@ const Account = () => {
                     )}
                   />
                 </FormControl>
-                <FormControl margin="normal">
-                  <InputLabel id="user_type_label">Loại khách hàng</InputLabel>
+                <FormControl sx={defaultSx}>
+                  <InputLabel id="user_type_label">Loại gói</InputLabel>
                   <Controller
                     name="user_type"
                     control={control}
@@ -447,8 +483,7 @@ const Account = () => {
                       <Select
                         {...field}
                         labelId="user_type_label"
-                        label="Loại khách hàng"
-                        sx={defaultSx}
+                        label="Loại gói"
                         size={defaultSize}
                       >
                         <MenuItem value={0}>Tất cả</MenuItem>
@@ -462,9 +497,8 @@ const Account = () => {
                     )}
                   />
                 </FormControl>
-                <FormControl margin="normal">
+                <FormControl sx={defaultSx}>
                   <ComboBox
-                    sx={defaultSx}
                     options={compactCpanels}
                     label="Nhân viên chăm sóc"
                     labelAttribute="user_name"
@@ -481,21 +515,21 @@ const Account = () => {
                 direction={{ xs: 'column', sm: 'row' }}
                 spacing={{ xs: 1, sm: 2, md: 4 }}
                 alignItems="center"
+                marginTop={3}
               >
-                <FormControl margin="normal">
-                  <InputLabel id="date_type_label">Loại thời gian</InputLabel>
+                <FormControl sx={defaultSx}>
+                  <InputLabel id="keyword_type_label">Loại từ khóa</InputLabel>
                   <Controller
-                    name="date_type"
+                    name="keyword_type"
                     control={control}
                     render={({ field }) => (
                       <Select
                         {...field}
-                        labelId="date_type_label"
-                        label="Loại thời gian"
-                        sx={defaultSx}
+                        labelId="keyword_type_label"
+                        label="Loại từ khóa"
                         size={defaultSize}
                       >
-                        {dateTypes.map(item => (
+                        {keywordTypes.map(item => (
                           <MenuItem key={item.value} value={item.value}>
                             {item.label}
                           </MenuItem>
@@ -504,24 +538,27 @@ const Account = () => {
                     )}
                   />
                 </FormControl>
-                {rangeDate !== undefined && (
-                  <DateFilterForm
-                    width={200}
-                    gap={2}
-                    direction="row"
-                    size={defaultSize}
-                    value={rangeDate}
-                    onChange={setRangeDate}
+                <FormControl sx={defaultSx} margin="normal">
+                  <Controller
+                    name="keyword"
+                    control={control}
+                    render={({ field }) => (
+                      <TextField
+                        {...field}
+                        label="Từ khóa"
+                        size={defaultSize}
+                      />
+                    )}
                   />
-                )}
-                <Button
+                </FormControl>
+                <CustomButton
                   type="submit"
+                  content="Tìm kiếm"
+                  theme="buttonSearchSm"
                   disabled={
                     loading || (rangeDate !== undefined && rangeDate.error)
                   }
-                >
-                  Tìm kiếm
-                </Button>
+                />
               </Stack>
             </form>
           </Stack>

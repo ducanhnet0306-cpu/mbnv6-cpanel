@@ -3,7 +3,14 @@ import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import Link from 'next/dist/client/link';
 
-export default function SimpleButtonGroup({ buttonGroup, height, width }) {
+export default function SimpleButtonGroup({
+  buttonGroup,
+  height,
+  width,
+  minWidth,
+  startIcon,
+  padding
+}) {
   const [group, setGroup] = useState(undefined);
 
   useEffect(() => {
@@ -60,14 +67,20 @@ export default function SimpleButtonGroup({ buttonGroup, height, width }) {
   return (
     <div>
       <Button
-        style={{ height: height, width: width }}
+        style={{
+          height: height,
+          width: width,
+          minWidth: minWidth,
+          padding: padding
+        }}
         variant="outlined"
         aria-controls={open ? 'button-group' : undefined}
         aria-haspopup="true"
         aria-expanded={open ? 'true' : undefined}
         onClick={handleClick}
+        startIcon={startIcon}
       >
-        ...
+        {startIcon === undefined && <>...</>}
       </Button>
       <Menu
         id="button-group"
@@ -88,5 +101,8 @@ export default function SimpleButtonGroup({ buttonGroup, height, width }) {
 SimpleButtonGroup.defaultProps = {
   buttonGroup: [],
   height: 50,
-  width: 50
+  width: 50,
+  minWidth: 20,
+  startIcon: undefined,
+  padding: undefined
 };
