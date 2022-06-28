@@ -1,3 +1,4 @@
+import { CheckBoxOutlineBlank } from '@mui/icons-material';
 import CheckIcon from '@mui/icons-material/Check';
 import ClearIcon from '@mui/icons-material/Clear';
 import { TablePagination } from '@mui/material';
@@ -17,7 +18,7 @@ const {
 const StyledTableCell = styled(TableCell)(({}) => ({
   [`&.${tableCellClasses.head}`]: {
     backgroundColor: 'white',
-    textTransform: 'uppercase',
+    textTransform: 'none',
     fontWeight: 700,
     fontSize: 12,
     color: '#717375',
@@ -48,9 +49,9 @@ function RenderColumn(columns) {
 
 export function renderCheckBox(value) {
   if (value) {
-    return <CheckIcon key="_" fontSize="large" color="success" />;
+    return <CheckIcon key="_" fontSize="medium" color="success" />;
   }
-  return <ClearIcon key="_" fontSize="large" color="error" />;
+  return <CheckBoxOutlineBlank key="_" fontSize="small" color="disabled" />;
 }
 
 export function renderImage(value) {
