@@ -442,7 +442,7 @@ const Invoices = () => {
               {rangeDate !== undefined && (
                 <DateFilterForm
                   width={150}
-                  spacing={2}
+                  gap={2}
                   direction="row"
                   size={defaultSize}
                   value={rangeDate}

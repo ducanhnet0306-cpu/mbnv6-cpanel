@@ -20,14 +20,10 @@ import {
   formatOnlyNumber
 } from 'utils';
 import {
-  Backdrop,
-  Box,
   Button,
-  CircularProgress,
   FormControl,
   InputLabel,
   MenuItem,
-  Paper,
   TextField,
   Stack,
   Select,
@@ -46,6 +42,10 @@ import useGetUsernameById from 'hooks/useGetUsernameById';
 import Link from 'next/link';
 import { getStatus, getProcessState, getServices } from 'utils/util';
 import { tenDaysAgo } from 'components/common/date-filter/date';
+import { Box, BreadCrumb, Page } from 'components/layout/common';
+import SimpleTable from 'components/common/simple-table-design';
+import { IconTextField } from 'components/common/select-icon/iconTextField';
+import Search from '@mui/icons-material/Search';
 
 const defaultWidth = { width: 200 };
 const defaultSx = { width: 415 };
@@ -62,6 +62,9 @@ const MenuProps = {
     }
   }
 };
+
+const BC_data = [{ label: 'Tin đăng' }, { label: 'Quản lí tin' }];
+const WaitForReview_data = [{ label: 'Tin đăng' }, { label: 'Tin chờ duyệt' }];
 
 const schema = yup
   .object({
@@ -179,234 +182,292 @@ const Classified = ({ isClassifiedWaitForReview }) => {
 
   const [rangeDate, setRangeDate] = useState(undefined);
 
-  // Render.
-  const renderContent = cell => {
-    const { original } = cell.row;
-    const [isShow, setIsShow] = useState(false);
-    const getUsernameById = useGetUsernameById();
-
-    function handleShow() {
-      setIsShow(!isShow);
-    }
-    return (
-      <>
-        <Typography variant="h5" color="blue">
-          {original.title}
-        </Typography>
-        <Typography variant="subtitle1">{original.content}</Typography>
-        <Typography variant="subtitle1" color="gray">
-          Giá: {original.price_display}
-        </Typography>
-        <Typography variant="subtitle1">
-          {isShow ? (
-            <p>{original.body}</p>
-          ) : (
-            <Truncate line="3">
-              <p>{original.body}</p>
-            </Truncate>
-          )}
-          <Button color="primary" type="submit" onClick={handleShow}>
-            {isShow ? 'Thu gọn' : 'Xem thêm  '}
-          </Button>
-        </Typography>
-
-        <Typography variant="subtitle1" color="gray">
-          Chuyên mục: {original.category_name} - Khu vực:{' '}
-          {citiesConfigs !== undefined && citiesConfigs !== null && (
+  const columns = useMemo(() => {
+    return [
+      {
+        label: '#',
+        id: 'index',
+        align: 'center',
+        minWidth: 10
+      },
+      {
+        id: 'content',
+        label: 'Nội Dung',
+        minWidth: 200,
+        render: (row, index) => {
+          const [isShow, setIsShow] = useState(false);
+          function handleShow() {
+            setIsShow(!isShow);
+          }
+          return (
             <>
-              {citiesConfigs[`${original.city_id}`].name}
-              {original.city_id > 0
-                ? ' - ' + citiesConfigs[`${original.district_id}`].name
-                : ''}
+              <Typography
+                variant="h5"
+                color="blue"
+                sx={{ fontFamily: 'Times New Roman' }}
+              >
+                {row.title}
+              </Typography>
+              <Typography
+                variant="subtitle1"
+                sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
+              >
+                {row.content}
+              </Typography>
+              <Typography
+                variant="subtitle1"
+                color="gray"
+                sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
+              >
+                Giá: {row.price_display}
+              </Typography>
+              <Typography
+                variant="subtitle1"
+                sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
+              >
+                {isShow ? (
+                  <p>{row.body}</p>
+                ) : (
+                  <Truncate line="3">
+                    <p>{row.body}</p>
+                  </Truncate>
+                )}
+                <Button color="primary" type="submit" onClick={handleShow}>
+                  {isShow ? 'Thu gọn' : 'Xem thêm  '}
+                </Button>
+              </Typography>
             </>
-          )}
-        </Typography>
+          );
+        }
+      },
+      {
+        id: 'info',
+        label: 'Thông tin',
+        minWidth: 800,
+        render: (row, index) => {
+          const getUsernameById = useGetUsernameById();
+          return (
+            <>
+              <Typography
+                variant="subtitle1"
+                color="gray"
+                sx={{ mb: '12px', fontFamily: 'Times New Roman', fontSize: 14 }}
+              >
+                Ngày hiển thị: {formatDateTime(row.publish_at)}
+              </Typography>
+              <div style={{ border: '1px dashed #DADCDF' }} />
+              <Stack direction="row" spacing={2} sx={{ mt: '12px' }}>
+                <Stack sx={{ mr: '24px' }}>
+                  <Typography variant="subtitle1" color="gray">
+                    Mã tin: {row.id}
+                  </Typography>
+                  <Typography
+                    variant="subtitle1"
+                    color="gray"
+                    sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
+                  >
+                    Chuyên mục: {row.category_name} - Khu vực:{' '}
+                    {citiesConfigs !== undefined &&
+                      citiesConfigs !== null &&
+                      citiesConfigs[`${row.city_id}`].name}
+                  </Typography>
 
-        <Typography variant="subtitle1" color="gray">
-          Người sửa: {getUsernameById(original.updated_by)} - Thời gian sửa:{' '}
-          {formatDateTime(original.updated)}
-        </Typography>
+                  <Typography
+                    variant="subtitle1"
+                    color="gray"
+                    sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
+                  >
+                    Người sửa: {getUsernameById(row.updated_by)} - Thời gian
+                    sửa: {formatDateTime(row.updated)}
+                  </Typography>
 
-        <Typography variant="subtitle1" color="gray">
-          Người tạo: {getUsernameById(original.created_by)} - Ngày tạo:{' '}
-          {formatDateTime(original.created)}
-        </Typography>
+                  <Typography
+                    variant="subtitle1"
+                    color="gray"
+                    sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
+                  >
+                    Người tạo: {getUsernameById(row.created_by)} - Ngày tạo:{' '}
+                    {formatDateTime(row.created)}
+                  </Typography>
 
-        <Typography variant="subtitle1" color="gray">
-          Người duyệt: {getUsernameById(original.processed_by)} - Thời gian
-          duyệt: {formatDateTime(original.processed_at)}
-        </Typography>
+                  <Typography
+                    variant="subtitle1"
+                    color="gray"
+                    sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
+                  >
+                    Người duyệt: {getUsernameById(row.processed_by)} - Thời gian
+                    duyệt: {formatDateTime(row.processed_at)}
+                  </Typography>
 
-        <Typography variant="subtitle1" color="gray">
-          Trạng thái: {getProcessState(original.process_state)} - Trạng thái
-          tin: {getStatus(original.status_id)}
-        </Typography>
-      </>
-    );
-  };
+                  <Typography
+                    variant="subtitle1"
+                    color="gray"
+                    sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
+                  >
+                    Trạng thái: {getProcessState(row.process_state)} - Trạng
+                    thái tin: {getStatus(row.status_id)}
+                  </Typography>
+                </Stack>
+                <Stack>
+                  <Typography
+                    variant="subtitle1"
+                    color="gray"
+                    sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
+                  >
+                    Dịch vụ: {getServices(row.service_id)}
+                  </Typography>
 
-  const renderInformation = cell => {
-    const { original } = cell.row;
-    const getUsernameById = useGetUsernameById();
+                  {row.service_id > 0 && (
+                    <Typography
+                      variant="subtitle1"
+                      color="gray"
+                      sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
+                    >
+                      Ngày dịch vụ: Từ {formatDateTime(row.service_start)} đến{' '}
+                      {formatDateTime(row.service_end)}
+                    </Typography>
+                  )}
 
-    console.log('original', original);
-    return (
-      <>
-        <Typography variant="subtitle1" color="gray">
-          Ngày hiển thị: {formatDateTime(original.publish_at)}
-        </Typography>
-        <Typography variant="subtitle1" color="gray">
-          Mã tin: {original.id}
-        </Typography>
+                  <Typography
+                    variant="subtitle1"
+                    color="gray"
+                    sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
+                  >
+                    Điện thoại liên hệ: {row.phone}
+                  </Typography>
 
-        <Typography variant="subtitle1" color="gray">
-          Dịch vụ: {getServices(original.service_id)}
-        </Typography>
+                  <Typography
+                    variant="subtitle1"
+                    color="gray"
+                    sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
+                  >
+                    Tên liên hệ: {row.contact_name}
+                  </Typography>
 
-        {original.service_id > 0 && (
-          <Typography variant="subtitle1" color="gray">
-            Ngày dịch vụ: Từ {formatDateTime(original.service_start)} đến{' '}
-            {formatDateTime(original.service_end)}
-          </Typography>
-        )}
+                  <Typography
+                    variant="subtitle1"
+                    color="gray"
+                    sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
+                  >
+                    Nhân viên chăm sóc:{' '}
+                    {row.manage_by == 0 || row.manage_by == undefined
+                      ? 'Không có'
+                      : getUsernameById(row.manage_by)}
+                  </Typography>
 
-        <Typography variant="subtitle1" color="gray">
-          Điện thoại liên hệ: {original.phone}
-        </Typography>
+                  <Typography
+                    variant="subtitle1"
+                    color="gray"
+                    sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
+                  >
+                    Thời điểm Up: {row.up_schedule_display}
+                  </Typography>
 
-        <Typography variant="subtitle1" color="gray">
-          Tên liên hệ: {original.contact_name}
-        </Typography>
+                  <Typography
+                    variant="subtitle1"
+                    color="gray"
+                    sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
+                  >
+                    Lượt xem: {row.total_views}
+                  </Typography>
+                </Stack>
+              </Stack>
+            </>
+          );
+        }
+      },
+      {
+        id: 'function',
+        label: 'Thao tác',
+        minWidth: 150,
+        render: (row, index) => {
+          return (
+            <>
+              <ButtonCellsClassified
+                buttons={[
+                  <Button
+                    color="primary"
+                    size="small"
+                    variant="contained"
+                    onClick={e => {
+                      e.preventDefault();
+                      router.push(
+                        {
+                          pathname: '/classifieds/review',
+                          hash: stringify({ id: row.id })
+                        },
+                        null,
+                        { shallow: true }
+                      );
+                    }}
+                  >
+                    Duyệt tin
+                  </Button>,
 
-        <Typography variant="subtitle1" color="gray">
-          Nhân viên chăm sóc:{' '}
-          {original.manage_by == 0 || original.manage_by == undefined
-            ? 'Không có'
-            : getUsernameById(original.manage_by)}
-        </Typography>
+                  <Button variant="contained" color="primary">
+                    <Link href={`${MUABAN_URL}/dang-tin#id=${row.id}`}>
+                      <a target="_blank">Sửa tin</a>
+                    </Link>
+                  </Button>,
 
-        <Typography variant="subtitle1" color="gray">
-          Thời điểm Up: {original.up_schedule_display}
-        </Typography>
+                  <Button
+                    color="primary"
+                    size="small"
+                    variant="contained"
+                    onClick={handleClickOpen(row.up_schedule_display, row.id)}
+                  >
+                    Thời điểm up
+                  </Button>,
 
-        <Typography variant="subtitle1" color="gray">
-          Lượt xem: {original.total_views}
-        </Typography>
-      </>
-    );
-  };
+                  <Button
+                    color="primary"
+                    size="small"
+                    variant="contained"
+                    onClick={e => {
+                      e.preventDefault();
+                      router.push(
+                        {
+                          pathname: '/classifieds/service-history',
+                          hash: stringify({ id: row.id, offset: 0, limit: 20 })
+                        },
+                        null,
+                        { shallow: true }
+                      );
+                    }}
+                  >
+                    Lịch sử dịch vụ
+                  </Button>,
 
-  const renderActions = cell => {
-    const { id, up_schedule_display } = cell.row.original;
+                  <Button variant="contained" color="primary">
+                    <Link
+                      href={`${MUABAN_URL}/mua-dich-vu#classified_id=${row.id}`}
+                    >
+                      <a target="_blank">Mua dịch vụ</a>
+                    </Link>
+                  </Button>,
 
-    return (
-      <>
-        <ButtonCellsClassified
-          buttons={[
-            <Button
-              color="warning"
-              size="small"
-              variant="contained"
-              onClick={e => {
-                e.preventDefault();
-                router.push(
-                  {
-                    pathname: '/classifieds/review',
-                    hash: stringify({ id: id })
-                  },
-                  null,
-                  { shallow: true }
-                );
-              }}
-            >
-              Duyệt tin
-            </Button>,
-
-            <Button variant="contained" color="success">
-              <Link href={`${MUABAN_URL}/dang-tin#id=${id}`}>
-                <a target="_blank">Sửa tin</a>
-              </Link>
-            </Button>,
-
-            <Button
-              color="primary"
-              size="small"
-              variant="contained"
-              onClick={handleClickOpen(up_schedule_display, id)}
-            >
-              Thời điểm up
-            </Button>,
-
-            <Button
-              color="secondary"
-              size="small"
-              variant="contained"
-              onClick={e => {
-                e.preventDefault();
-                router.push(
-                  {
-                    pathname: '/classifieds/service-history',
-                    hash: stringify({ id: id, offset: 0, limit: 20 })
-                  },
-                  null,
-                  { shallow: true }
-                );
-              }}
-            >
-              Lịch sử dịch vụ
-            </Button>,
-
-            <Button variant="contained" color="info">
-              <Link href={`${MUABAN_URL}/mua-dich-vu#classified_id=${id}`}>
-                <a target="_blank">Mua dịch vụ</a>
-              </Link>
-            </Button>,
-
-            <Button
-              color="primary"
-              size="small"
-              variant="contained"
-              onClick={() =>
-                dispatch(
-                  classifiedAction.queueUpdateClassifiedService.request({
-                    id: id
-                  })
-                )
-              }
-            >
-              Cập nhật dịch vụ
-            </Button>
-          ]}
-        />
-      </>
-    );
-  };
-
-  const columns = [
-    {
-      Header: '#',
-      headerAlign: 'center',
-      align: 'center',
-      accessor: 'index',
-      width: 50
-    },
-    {
-      Header: 'Nội Dung',
-      width: 750,
-      Cell: cell => renderContent(cell)
-    },
-    {
-      Header: 'Thông tin',
-      width: 300,
-      Cell: cell => renderInformation(cell)
-    },
-    {
-      id: 'actions',
-      Header: 'Thao tác',
-      width: 10,
-      Cell: cell => renderActions(cell)
-    }
-  ];
+                  <Button
+                    color="primary"
+                    size="small"
+                    variant="contained"
+                    onClick={() =>
+                      dispatch(
+                        classifiedAction.queueUpdateClassifiedService.request({
+                          id: row.id
+                        })
+                      )
+                    }
+                  >
+                    Cập nhật dịch vụ
+                  </Button>
+                ]}
+              />
+            </>
+          );
+        }
+      }
+    ];
+  }, []);
 
   const {
     control,
@@ -560,10 +621,15 @@ const Classified = ({ isClassifiedWaitForReview }) => {
     }
   }, [rangeDate]);
 
-  const onPageChange = (e, page) => {
+  const onPageChange = type => {
     const values = getValues();
-    let offset = page === 1 ? 0 : (page - 1) * defaultLimit;
-    fetchClassifieds(values, offset, defaultLimit);
+    if (type == 'page') {
+      return v => (
+        fetchClassifieds(values, (v - 1) * defaultLimit, defaultLimit),
+        setInput({ ...input, offset: (v - 1) * defaultLimit })
+      );
+    }
+    return v => setInput({ ...input, [type]: v });
   };
 
   const onSubmit = e => {
@@ -605,341 +671,382 @@ const Classified = ({ isClassifiedWaitForReview }) => {
     ? getClassifieds
     : getClassifiedsWaitForReview;
 
+  const [input, setInput] = useState(() => {
+    const params = parse(location.hash);
+    return {
+      ...params,
+      offset: +params.offset || 0,
+      defaultLimit
+    };
+  });
+
   return (
-    <Box m={4}>
+    <>
       {isClassifiedWaitForReview ? (
-        <Stack direction="row" spacing={2}>
-          <Title name="Quản lý tin" />
+        <Page BreadcrumbRender={<BreadCrumb options={BC_data} />}>
           <Typography
-            variant="subtitle1"
-            sx={{ fontWeight: 'bold', m: 1 }}
-            style={{ padding: '15px' }}
+            sx={{
+              fontWeight: '600',
+              color: 'rgb(255, 100, 30);',
+              fontSize: 20
+            }}
           >
-            Tổng: {formatOnlyNumber(getClassifieds.total)}
+            Tổng tin: {formatOnlyNumber(getClassifieds.total)}
           </Typography>
-        </Stack>
-      ) : (
-        <>
-          <Title name="Tin chờ duyệt" />
-          <Typography variant="subtitle1">
-            Tổng: {getClassifiedsWaitForReview.total}
-          </Typography>
-        </>
-      )}
-      <Backdrop
-        open={loading}
-        sx={{ zIndex: theme => theme.zIndex.drawer + 1 }}
-      >
-        <CircularProgress />
-      </Backdrop>
-      {isClassifiedWaitForReview && (
-        <Paper sx={{ padding: 2 }}>
-          <form onSubmit={onSubmit}>
-            <Stack direction="row" spacing={2} style={{ padding: '10px' }}>
-              <FormControl style={defaultWidth}>
-                <InputLabel id="date_type_label">Loại thời gian</InputLabel>
-                <Controller
-                  name="date_type"
-                  control={control}
-                  render={({ field }) => (
-                    <Select
-                      {...field}
-                      labelId="date_type_label"
-                      label="Loại thời gian"
-                      variant="outlined"
-                      size={defaultSize}
-                    >
-                      {dateTypes.map(option => (
-                        <MenuItem key={option.value} value={option.value}>
-                          {option.label}
-                        </MenuItem>
-                      ))}
-                    </Select>
-                  )}
-                />
-              </FormControl>
+          <Box fullWidth>
+            <form onSubmit={onSubmit}>
+              <Stack
+                direction="row"
+                gap={2}
+                style={{ padding: '10px' }}
+                flexWrap="wrap"
+              >
+                <FormControl style={defaultWidth}>
+                  <InputLabel id="date_type_label">Loại thời gian</InputLabel>
+                  <Controller
+                    name="date_type"
+                    control={control}
+                    render={({ field }) => (
+                      <Select
+                        {...field}
+                        labelId="date_type_label"
+                        label="Loại thời gian"
+                        variant="outlined"
+                        size={defaultSize}
+                      >
+                        {dateTypes.map(option => (
+                          <MenuItem key={option.value} value={option.value}>
+                            {option.label}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    )}
+                  />
+                </FormControl>
 
-              {rangeDate !== undefined && (
-                <DateFilterForm
-                  width={200}
-                  spacing={2}
-                  direction="row"
-                  size={defaultSize}
-                  value={rangeDate}
-                  onChange={setRangeDate}
-                />
-              )}
-            </Stack>
-
-            <Stack direction="row" spacing={2} style={{ padding: '10px' }}>
-              <FormControl style={defaultWidth}>
-                <InputLabel id="source_id_label">Website</InputLabel>
-                <Controller
-                  name="source_id"
-                  control={control}
-                  render={({ field }) => (
-                    <Select
-                      {...field}
-                      labelId="source_id_label"
-                      label="Website"
-                      variant="outlined"
-                      size={defaultSize}
-                      value={field.value || 0}
-                    >
-                      {classified_source.map(option => (
-                        <MenuItem key={option.value} value={option.value}>
-                          {option.label}
-                        </MenuItem>
-                      ))}
-                    </Select>
-                  )}
-                />
-              </FormControl>
-
-              <FormControl sx={{ minWidth: 200 }}>
-                <InputLabel id="process_state">Trạng thái</InputLabel>
-                <Controller
-                  name="process_state"
-                  control={control}
-                  render={({ field }) => (
-                    <Select
-                      {...field}
-                      labelId="process_state"
-                      label="Trạng thái"
-                      sx={defaultWidth}
-                      size={defaultSize}
-                      MenuProps={MenuProps}
-                      value={field.value || 0}
-                    >
-                      {process_state_type.map(item => (
-                        <MenuItem key={item.value} value={item.value}>
-                          {item.label}
-                        </MenuItem>
-                      ))}
-                    </Select>
-                  )}
-                />
-              </FormControl>
-
-              <FormControl sx={{ minWidth: 200 }}>
-                <InputLabel id="status_id">Trạng thái tin</InputLabel>
-                <Controller
-                  name="status_id"
-                  control={control}
-                  render={({ field }) => (
-                    <Select
-                      {...field}
-                      labelId="status_id"
-                      label="Trạng thái tin"
-                      sx={defaultWidth}
-                      size={defaultSize}
-                      MenuProps={MenuProps}
-                      value={field.value || 0}
-                    >
-                      {status_type.map(item => (
-                        <MenuItem key={item.value} value={item.value}>
-                          {item.label}
-                        </MenuItem>
-                      ))}
-                    </Select>
-                  )}
-                />
-              </FormControl>
-
-              <FormControl style={defaultWidth}>
-                <InputLabel id="service_type_label">Loại dịch vụ</InputLabel>
-                <Controller
-                  name="service_id"
-                  control={control}
-                  render={({
-                    field: { value, name, ref, onBlur, onChange }
-                  }) => (
-                    <Select
-                      labelId="service_type_label"
-                      label="Loại dịch vụ"
-                      variant="outlined"
-                      value={value || 0}
-                      size={defaultSize}
-                      onChange={onChange}
-                    >
-                      <MenuItem key={0} value={0}>
-                        Tất cả
-                      </MenuItem>
-                      {serviceItems.map(option => (
-                        <MenuItem key={option.id} value={option.id}>
-                          {option.name}
-                        </MenuItem>
-                      ))}
-                    </Select>
-                  )}
-                />
-              </FormControl>
-            </Stack>
-
-            <Stack direction="row" spacing={2} style={{ padding: '10px' }}>
-              <Autocomplete
-                id="city_id"
-                name="city_id"
-                options={[...defaultCity, ...cityItems]}
-                defaultValue={{ id: 0, code: 0, code_url: '', name: 'Tất cả' }}
-                renderInput={params => (
-                  <TextField
-                    {...params}
-                    label="Tỉnh thành"
-                    variant="outlined"
+                {rangeDate !== undefined && (
+                  <DateFilterForm
+                    width={200}
+                    gap={2}
+                    flexWrap="wrap"
+                    direction="row"
+                    size={defaultSize}
+                    value={rangeDate}
+                    onChange={setRangeDate}
                   />
                 )}
-                getOptionLabel={option => option.name}
-                isOptionEqualToValue={(option, value) => option.id === value.id}
-                style={{ width: 200 }}
-                size={defaultSize}
-                onChange={(_event, newCity) => {
-                  if (newCity) {
-                    setValue('city_id', newCity.id);
-                  }
-                }}
-              />
+              </Stack>
 
-              <FormControl sx={{ minWidth: 200 }}>
-                <InputLabel id="category_id">Chuyên mục cấp 1</InputLabel>
-                <Controller
-                  name="category_id"
-                  control={control}
-                  render={({
-                    field: { value, name, ref, onBlur, onChange }
-                  }) => (
-                    <Select
-                      id={name}
-                      value={value || 0}
-                      ref={ref}
-                      onBlur={onBlur}
-                      onChange={onChange}
-                      labelId="category_id"
-                      label="Chuyên mục cấp 1"
-                      variant="outlined"
-                      sx={defaultWidth}
-                      size={defaultSize}
-                      MenuProps={MenuProps}
-                    >
-                      <MenuItem key={0} value={0}>
-                        Tất cả
-                      </MenuItem>
-                      {categories_1.map(option => (
-                        <MenuItem key={option.id} value={option.id}>
-                          {option.name}
+              <Stack
+                direction="row"
+                gap={2}
+                spacing={0}
+                style={{ padding: '10px' }}
+                flexWrap="wrap"
+              >
+                <FormControl style={defaultWidth}>
+                  <InputLabel id="source_id_label">Website</InputLabel>
+                  <Controller
+                    name="source_id"
+                    control={control}
+                    render={({ field }) => (
+                      <Select
+                        {...field}
+                        labelId="source_id_label"
+                        label="Website"
+                        variant="outlined"
+                        size={defaultSize}
+                        value={field.value || 0}
+                      >
+                        {classified_source.map(option => (
+                          <MenuItem key={option.value} value={option.value}>
+                            {option.label}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    )}
+                  />
+                </FormControl>
+
+                <FormControl sx={{ minWidth: 200 }}>
+                  <InputLabel id="process_state">Trạng thái</InputLabel>
+                  <Controller
+                    name="process_state"
+                    control={control}
+                    render={({ field }) => (
+                      <Select
+                        {...field}
+                        labelId="process_state"
+                        label="Trạng thái"
+                        sx={defaultWidth}
+                        size={defaultSize}
+                        MenuProps={MenuProps}
+                        value={field.value || 0}
+                      >
+                        {process_state_type.map(item => (
+                          <MenuItem key={item.value} value={item.value}>
+                            {item.label}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    )}
+                  />
+                </FormControl>
+
+                <FormControl sx={{ minWidth: 200 }}>
+                  <InputLabel id="status_id">Trạng thái tin</InputLabel>
+                  <Controller
+                    name="status_id"
+                    control={control}
+                    render={({ field }) => (
+                      <Select
+                        {...field}
+                        labelId="status_id"
+                        label="Trạng thái tin"
+                        sx={defaultWidth}
+                        size={defaultSize}
+                        MenuProps={MenuProps}
+                        value={field.value || 0}
+                      >
+                        {status_type.map(item => (
+                          <MenuItem key={item.value} value={item.value}>
+                            {item.label}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    )}
+                  />
+                </FormControl>
+
+                <FormControl style={defaultWidth}>
+                  <InputLabel id="service_type_label">Loại dịch vụ</InputLabel>
+                  <Controller
+                    name="service_id"
+                    control={control}
+                    render={({
+                      field: { value, name, ref, onBlur, onChange }
+                    }) => (
+                      <Select
+                        labelId="service_type_label"
+                        label="Loại dịch vụ"
+                        variant="outlined"
+                        value={value || 0}
+                        size={defaultSize}
+                        onChange={onChange}
+                      >
+                        <MenuItem key={0} value={0}>
+                          Tất cả
                         </MenuItem>
-                      ))}
-                    </Select>
-                  )}
-                />
-              </FormControl>
+                        {serviceItems.map(option => (
+                          <MenuItem key={option.id} value={option.id}>
+                            {option.name}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    )}
+                  />
+                </FormControl>
+              </Stack>
 
-              <FormControl style={defaultWidth}>
-                <InputLabel id="keyword_type_staff_label">
-                  Loại nhân viên
-                </InputLabel>
-                <Controller
-                  name="keyword_type_staff"
-                  control={control}
-                  render={({ field }) => (
-                    <Select
-                      {...field}
-                      labelId="keyword_type_staff_label"
-                      label="Loại nhân viên"
-                      variant="outlined"
-                      size={defaultSize}
-                    >
-                      {keywordTypesStaff.map(option => (
-                        <MenuItem key={option.value} value={option.value}>
-                          {option.label}
-                        </MenuItem>
-                      ))}
-                    </Select>
-                  )}
-                />
-              </FormControl>
-
-              <Autocomplete
-                id="keyword_staff_id"
-                name="keyword_staff"
-                options={[...defaultCompact, ...compactCpanels]}
-                defaultValue={{ id: 0, user_name: 'Tất cả' }}
-                renderInput={params => (
-                  <TextField {...params} label="Nhân viên" variant="outlined" />
-                )}
-                getOptionLabel={option => option.user_name}
-                isOptionEqualToValue={(option, value) => option.id === value.id}
-                style={{ width: 200 }}
-                size={defaultSize}
-                onChange={(_event, newCompactCpanels) => {
-                  if (newCompactCpanels) {
-                    setValue('keyword_staff', newCompactCpanels.id);
-                  }
-                }}
-              />
-            </Stack>
-
-            <Stack direction="row" spacing={2} style={{ padding: '10px' }}>
-              <FormControl style={defaultWidth}>
-                <InputLabel id="keyword_type_label">Loại từ khóa</InputLabel>
-                <Controller
-                  name="keyword_type"
-                  control={control}
-                  render={({ field }) => (
-                    <Select
-                      {...field}
-                      labelId="keyword_type_label"
-                      label="Loại từ khóa"
-                      variant="outlined"
-                      size={defaultSize}
-                    >
-                      {keywordTypes.map(option => (
-                        <MenuItem key={option.value} value={option.value}>
-                          {option.label}
-                        </MenuItem>
-                      ))}
-                    </Select>
-                  )}
-                />
-              </FormControl>
-              <FormControl sx={{ minWidth: 200 }}>
-                <Controller
-                  name="keyword"
-                  control={control}
-                  render={({ field }) => (
+              <Stack
+                direction="row"
+                gap={2}
+                style={{ padding: '10px' }}
+                flexWrap="wrap"
+              >
+                <Autocomplete
+                  id="city_id"
+                  name="city_id"
+                  options={[...defaultCity, ...cityItems]}
+                  defaultValue={{
+                    id: 0,
+                    code: 0,
+                    code_url: '',
+                    name: 'Tất cả'
+                  }}
+                  renderInput={params => (
                     <TextField
-                      {...field}
-                      label="Số ĐT, Mã tin"
+                      {...params}
+                      label="Tỉnh thành"
                       variant="outlined"
-                      sx={defaultSx}
-                      size={defaultSize}
                     />
                   )}
+                  getOptionLabel={option => option.name}
+                  isOptionEqualToValue={(option, value) =>
+                    option.id === value.id
+                  }
+                  style={{ width: 200 }}
+                  size={defaultSize}
+                  onChange={(_event, newCity) => {
+                    if (newCity) {
+                      setValue('city_id', newCity.id);
+                    }
+                  }}
                 />
-              </FormControl>
-              <Button
-                style={{ width: 150 }}
-                variant="contained"
-                type="Submit"
-                disabled={loading}
+
+                <FormControl sx={{ minWidth: 200 }}>
+                  <InputLabel id="category_id">Chuyên mục cấp 1</InputLabel>
+                  <Controller
+                    name="category_id"
+                    control={control}
+                    render={({
+                      field: { value, name, ref, onBlur, onChange }
+                    }) => (
+                      <Select
+                        id={name}
+                        value={value || 0}
+                        ref={ref}
+                        onBlur={onBlur}
+                        onChange={onChange}
+                        labelId="category_id"
+                        label="Chuyên mục cấp 1"
+                        variant="outlined"
+                        sx={defaultWidth}
+                        size={defaultSize}
+                        MenuProps={MenuProps}
+                      >
+                        <MenuItem key={0} value={0}>
+                          Tất cả
+                        </MenuItem>
+                        {categories_1.map(option => (
+                          <MenuItem key={option.id} value={option.id}>
+                            {option.name}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    )}
+                  />
+                </FormControl>
+
+                <FormControl style={defaultWidth}>
+                  <InputLabel id="keyword_type_staff_label">
+                    Loại nhân viên
+                  </InputLabel>
+                  <Controller
+                    name="keyword_type_staff"
+                    control={control}
+                    render={({ field }) => (
+                      <Select
+                        {...field}
+                        labelId="keyword_type_staff_label"
+                        label="Loại nhân viên"
+                        variant="outlined"
+                        size={defaultSize}
+                      >
+                        {keywordTypesStaff.map(option => (
+                          <MenuItem key={option.value} value={option.value}>
+                            {option.label}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    )}
+                  />
+                </FormControl>
+
+                <Autocomplete
+                  id="keyword_staff_id"
+                  name="keyword_staff"
+                  options={[...defaultCompact, ...compactCpanels]}
+                  defaultValue={{ id: 0, user_name: 'Tất cả' }}
+                  renderInput={params => (
+                    <TextField
+                      {...params}
+                      label="Nhân viên"
+                      variant="outlined"
+                    />
+                  )}
+                  getOptionLabel={option => option.user_name}
+                  isOptionEqualToValue={(option, value) =>
+                    option.id === value.id
+                  }
+                  style={{ width: 200 }}
+                  size={defaultSize}
+                  onChange={(_event, newCompactCpanels) => {
+                    if (newCompactCpanels) {
+                      setValue('keyword_staff', newCompactCpanels.id);
+                    }
+                  }}
+                />
+              </Stack>
+
+              <Stack
+                direction="row"
+                gap={2}
+                style={{ padding: '10px' }}
+                flexWrap="wrap"
               >
-                Tìm kiếm
-              </Button>
-            </Stack>
-          </form>
-        </Paper>
+                <FormControl style={defaultWidth}>
+                  <InputLabel id="keyword_type_label">Loại từ khóa</InputLabel>
+                  <Controller
+                    name="keyword_type"
+                    control={control}
+                    render={({ field }) => (
+                      <Select
+                        {...field}
+                        labelId="keyword_type_label"
+                        label="Loại từ khóa"
+                        variant="outlined"
+                        size={defaultSize}
+                      >
+                        {keywordTypes.map(option => (
+                          <MenuItem key={option.value} value={option.value}>
+                            {option.label}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    )}
+                  />
+                </FormControl>
+                <FormControl sx={{ minWidth: 200 }}>
+                  <Controller
+                    name="keyword"
+                    control={control}
+                    render={({ field }) => (
+                      <IconTextField
+                        {...field}
+                        iconEnd={<Search />}
+                        label="Số ĐT, Mã tin"
+                        variant="outlined"
+                        sx={defaultSx}
+                        size={defaultSize}
+                      />
+                    )}
+                  />
+                </FormControl>
+                <Button
+                  style={{ width: 150 }}
+                  variant="contained"
+                  type="Submit"
+                  disabled={loading}
+                >
+                  Tìm kiếm
+                </Button>
+              </Stack>
+            </form>
+          </Box>
+        </Page>
+      ) : (
+        <>
+          <Page BreadcrumbRender={<BreadCrumb options={WaitForReview_data} />}>
+            <Typography
+              sx={{
+                fontWeight: '600',
+                color: 'rgb(255, 100, 30);',
+                fontSize: 20
+              }}
+            >
+              Tổng: {getClassifiedsWaitForReview.total}
+            </Typography>
+          </Page>
+        </>
       )}
 
-      <DataTable
+      <SimpleTable
         columns={columns}
-        limit={defaultLimit}
-        stickyHeader
-        mode="normal"
-        onChange={onPageChange}
-        items={tableItems.items || []}
-        page={tableItems.page}
-        pageCount={tableItems.pageCount}
-        hiddenColumns={['id', 'is_error', 'is_paid']}
+        rows={tableItems.items || []}
+        page={1 + Math.floor(input?.offset / defaultLimit)}
+        count={Math.ceil(tableItems?.total / defaultLimit)}
+        onPageChange={onPageChange('page')}
       />
 
       <Dialog open={open}>
@@ -989,7 +1096,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
           <Button onClick={handleClose}>Cancel</Button>
         </DialogActions>
       </Dialog>
-    </Box>
+    </>
   );
 };
 export default Classified;

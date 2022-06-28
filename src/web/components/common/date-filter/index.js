@@ -304,7 +304,7 @@ const DateFilterForm = props => {
 
   const render = () => {
     return (
-      <Stack direction={direction} spacing={spacing}>
+      <Stack direction={direction} gap={spacing} flexWrap="wrap">
         <FormControl>
           <InputLabel id="date_select">Chọn ngày</InputLabel>
           <Select
@@ -367,7 +367,9 @@ DateFilterForm.defaultProps = {
   spacing: 2,
   direction: 'row',
   size: 'medium',
-  disabled: false
+  disabled: false,
+  gap: 2,
+  flexWrap: 'wrap'
 };
 
 export { DateFilterForm };

@@ -575,7 +575,7 @@ const GetTransactions = () => {
 
               <DateFilterForm
                 width={250}
-                spacing={2}
+                gap={2}
                 direction="row"
                 value={rangeDate}
                 onChange={setRangeDate}
