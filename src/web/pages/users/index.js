@@ -306,12 +306,7 @@ const Account = () => {
               </Stack>
               <Stack>
                 <FormControl>
-                  TKC:{' '}
-                  {formatNumber(
-                    row.account_amount !== undefined ? row.account_amount : 0,
-                    0,
-                    true
-                  )}
+                  <br />
                 </FormControl>
                 <FormControl>
                   NVCS:{' '}
@@ -324,16 +319,6 @@ const Account = () => {
                 </FormControl>
                 <FormControl>
                   Ngày sửa: {formatDateTime(row.updated)}
-                </FormControl>
-              </Stack>
-              <Stack>
-                <FormControl>
-                  KM:{' '}
-                  {formatNumber(
-                    row.account_bonus !== undefined ? row.account_bonus : 0,
-                    0,
-                    true
-                  )}
                 </FormControl>
               </Stack>
             </Stack>
