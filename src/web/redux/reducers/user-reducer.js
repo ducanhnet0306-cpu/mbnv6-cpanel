@@ -97,7 +97,8 @@ const initialState = {
     userAccount: {}
   },
 
-  changeUserName: { ...apiState }
+  changeUserName: { ...apiState },
+  changeUserEmail: { ...apiState }
 };
 const user = userAction;
 
@@ -923,6 +924,43 @@ function userReducer(state = initialState, action) {
           message: { type: null, content: null }
         }
       };
+    // Change user email.
+    case userAction.changeUserEmail.REQUEST: {
+      return {
+        ...state,
+        changeUserEmail: {
+          ...initialState.changeUserEmail,
+          loading: true
+        }
+      };
+    }
+    case userAction.changeUserEmail.SUCCESS: {
+      return {
+        ...state,
+        changeUserEmail: {
+          ...initialState.changeUserEmail,
+          loading: false,
+          result: {
+            type: MSG_TYPES.SUCCESS,
+            content: resp.message
+          }
+        }
+      };
+    }
+    case userAction.changeUserEmail.FAILURE: {
+      return {
+        ...state,
+        changeUserEmail: {
+          ...initialState.changeUserEmail,
+          loading: false,
+          result: null,
+          message: {
+            type: MSG_TYPES.ERROR,
+            content: resp.message
+          }
+        }
+      };
+    }
     default:
       return state;
   }

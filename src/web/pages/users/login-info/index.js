@@ -210,15 +210,22 @@ const LoginInfo = () => {
   // Bổ sung thêm
   const router = useRouter();
   const { changeUserName } = useSelector(state => state.user);
+  const { changeUserEmail } = useSelector(state => state.user);
 
   const [username, setUserName] = useState('');
+  const [email, setEmail] = useState('');
 
   useEffect(() => {
     return () => dispatch(userAction.clearMyState);
   }, []);
+
   useEffect(() => {
     setUserName(user.user_name);
   }, [user.user_name]);
+
+  useEffect(() => {
+    setEmail(user.email);
+  }, [user.email]);
 
   function ChangeUserNameSubmit() {
     if (!username) {
@@ -232,6 +239,31 @@ const LoginInfo = () => {
       })
     );
   }
+  function changeEmailSubmit() {
+    dispatch(
+      userAction.changeUserEmail.request({
+        id: user.id,
+        email: email
+      })
+    );
+  }
+
+  useEffect(() => {
+    if (changeUserEmail.result !== null) {
+      const { type, message } = changeUserEmail.result;
+      if (!changeUserEmail.loading && type) {
+        toast(message, { type });
+      }
+      dispatch(userAction.getById.request({ id: user.id }));
+    }
+  }, [changeUserEmail.result]);
+
+  useEffect(() => {
+    const { type, content } = changeUserEmail.message;
+    if (!changeUserEmail.loading && type !== null) {
+      toast(content, { type });
+    }
+  }, [changeUserEmail.message]);
 
   // Handle error of changeUserName action
   useEffect(() => {
@@ -394,30 +426,41 @@ const LoginInfo = () => {
                 Cập nhật
               </Button>
             </Stack>
+            <Stack flexDirection="row" gap={1}>
+              <TextField
+                label="Email"
+                value={email}
+                onChange={e => {
+                  setEmail(e.target.value);
+                }}
+                InputProps={{
+                  endAdornment: (
+                    <Icon>
+                      {user.email_verified ? (
+                        <CheckIcon color="success" />
+                      ) : (
+                        <CloseIcon color="warning" />
+                      )}
+                    </Icon>
+                  )
+                }}
+                helperText={
+                  user.email_verified
+                    ? 'Email đã xác thực'
+                    : 'Email chưa xác thực'
+                }
+                sx={defaultSx}
+              />
 
-            <TextField
-              label="Email"
-              value={user.email}
-              InputProps={{
-                endAdornment: (
-                  <Icon>
-                    {user.email_verified ? (
-                      <CheckIcon color="success" />
-                    ) : (
-                      <CloseIcon color="warning" />
-                    )}
-                  </Icon>
-                )
-              }}
-              helperText={
-                user.email_verified
-                  ? 'Email đã xác thực'
-                  : 'Email chưa xác thực'
-              }
-              sx={defaultSx}
-              disabled
-            />
-
+              <Button
+                color="success"
+                variant="contained"
+                disabled={email == user.email}
+                onClick={changeEmailSubmit}
+              >
+                Cập nhật
+              </Button>
+            </Stack>
             {user.oauths?.map(oauth => (
               <TextField
                 key={oauth.id}
