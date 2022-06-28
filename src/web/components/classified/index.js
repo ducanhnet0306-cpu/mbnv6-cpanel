@@ -683,12 +683,15 @@ const Classified = ({ isClassifiedWaitForReview }) => {
   return (
     <>
       {isClassifiedWaitForReview ? (
-        <Page
-          title="Quản lí tin"
-          BreadcrumbRender={<BreadCrumb options={BC_data} />}
-        >
-          <Typography sx={{ fontWeight: 'bold' }}>
-            Tổng: {formatOnlyNumber(getClassifieds.total)}
+        <Page BreadcrumbRender={<BreadCrumb options={BC_data} />}>
+          <Typography
+            sx={{
+              fontWeight: '600',
+              color: 'rgb(255, 100, 30);',
+              fontSize: 20
+            }}
+          >
+            Tổng tin: {formatOnlyNumber(getClassifieds.total)}
           </Typography>
           <Box fullWidth>
             <form onSubmit={onSubmit}>
@@ -1024,11 +1027,14 @@ const Classified = ({ isClassifiedWaitForReview }) => {
         </Page>
       ) : (
         <>
-          <Page
-            title="Tin chờ duyệt"
-            BreadcrumbRender={<BreadCrumb options={WaitForReview_data} />}
-          >
-            <Typography sx={{ fontWeight: 'bold' }}>
+          <Page BreadcrumbRender={<BreadCrumb options={WaitForReview_data} />}>
+            <Typography
+              sx={{
+                fontWeight: '600',
+                color: 'rgb(255, 100, 30);',
+                fontSize: 20
+              }}
+            >
               Tổng: {getClassifiedsWaitForReview.total}
             </Typography>
           </Page>
