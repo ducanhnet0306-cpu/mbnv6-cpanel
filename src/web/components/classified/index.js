@@ -20,13 +20,10 @@ import {
   formatOnlyNumber
 } from 'utils';
 import {
-  Backdrop,
   Button,
-  CircularProgress,
   FormControl,
   InputLabel,
   MenuItem,
-  Paper,
   TextField,
   Stack,
   Select,
@@ -207,21 +204,27 @@ const Classified = ({ isClassifiedWaitForReview }) => {
               <Typography
                 variant="h5"
                 color="blue"
-                sx={{ fontFamily: 'Arial' }}
+                sx={{ fontFamily: 'Times New Roman' }}
               >
                 {row.title}
               </Typography>
-              <Typography variant="subtitle1" sx={{ fontFamily: 'Arial' }}>
+              <Typography
+                variant="subtitle1"
+                sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
+              >
                 {row.content}
               </Typography>
               <Typography
                 variant="subtitle1"
                 color="gray"
-                sx={{ fontFamily: 'Arial' }}
+                sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
               >
                 Giá: {row.price_display}
               </Typography>
-              <Typography variant="subtitle1" sx={{ fontFamily: 'Arial' }}>
+              <Typography
+                variant="subtitle1"
+                sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
+              >
                 {isShow ? (
                   <p>{row.body}</p>
                 ) : (
@@ -248,7 +251,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
               <Typography
                 variant="subtitle1"
                 color="gray"
-                sx={{ mb: '12px', fontFamily: 'Arial' }}
+                sx={{ mb: '12px', fontFamily: 'Times New Roman', fontSize: 14 }}
               >
                 Ngày hiển thị: {formatDateTime(row.publish_at)}
               </Typography>
@@ -261,7 +264,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                   <Typography
                     variant="subtitle1"
                     color="gray"
-                    sx={{ fontFamily: 'Arial' }}
+                    sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
                   >
                     Chuyên mục: {row.category_name} - Khu vực:{' '}
                     {citiesConfigs !== undefined &&
@@ -272,7 +275,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                   <Typography
                     variant="subtitle1"
                     color="gray"
-                    sx={{ fontFamily: 'Arial' }}
+                    sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
                   >
                     Người sửa: {getUsernameById(row.updated_by)} - Thời gian
                     sửa: {formatDateTime(row.updated)}
@@ -281,7 +284,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                   <Typography
                     variant="subtitle1"
                     color="gray"
-                    sx={{ fontFamily: 'Arial' }}
+                    sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
                   >
                     Người tạo: {getUsernameById(row.created_by)} - Ngày tạo:{' '}
                     {formatDateTime(row.created)}
@@ -290,7 +293,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                   <Typography
                     variant="subtitle1"
                     color="gray"
-                    sx={{ fontFamily: 'Arial' }}
+                    sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
                   >
                     Người duyệt: {getUsernameById(row.processed_by)} - Thời gian
                     duyệt: {formatDateTime(row.processed_at)}
@@ -299,7 +302,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                   <Typography
                     variant="subtitle1"
                     color="gray"
-                    sx={{ fontFamily: 'Arial' }}
+                    sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
                   >
                     Trạng thái: {getProcessState(row.process_state)} - Trạng
                     thái tin: {getStatus(row.status_id)}
@@ -309,7 +312,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                   <Typography
                     variant="subtitle1"
                     color="gray"
-                    sx={{ fontFamily: 'Arial' }}
+                    sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
                   >
                     Dịch vụ: {getServices(row.service_id)}
                   </Typography>
@@ -318,7 +321,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                     <Typography
                       variant="subtitle1"
                       color="gray"
-                      sx={{ fontFamily: 'Arial' }}
+                      sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
                     >
                       Ngày dịch vụ: Từ {formatDateTime(row.service_start)} đến{' '}
                       {formatDateTime(row.service_end)}
@@ -328,7 +331,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                   <Typography
                     variant="subtitle1"
                     color="gray"
-                    sx={{ fontFamily: 'Arial' }}
+                    sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
                   >
                     Điện thoại liên hệ: {row.phone}
                   </Typography>
@@ -336,7 +339,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                   <Typography
                     variant="subtitle1"
                     color="gray"
-                    sx={{ fontFamily: 'Arial' }}
+                    sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
                   >
                     Tên liên hệ: {row.contact_name}
                   </Typography>
@@ -344,7 +347,18 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                   <Typography
                     variant="subtitle1"
                     color="gray"
-                    sx={{ fontFamily: 'Arial' }}
+                    sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
+                  >
+                    Nhân viên chăm sóc:{' '}
+                    {row.manage_by == 0 || row.manage_by == undefined
+                      ? 'Không có'
+                      : getUsernameById(row.manage_by)}
+                  </Typography>
+
+                  <Typography
+                    variant="subtitle1"
+                    color="gray"
+                    sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
                   >
                     Thời điểm Up: {row.up_schedule_display}
                   </Typography>
@@ -352,7 +366,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                   <Typography
                     variant="subtitle1"
                     color="gray"
-                    sx={{ fontFamily: 'Arial' }}
+                    sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
                   >
                     Lượt xem: {row.total_views}
                   </Typography>
@@ -372,7 +386,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
               <ButtonCellsClassified
                 buttons={[
                   <Button
-                    color="warning"
+                    color="primary"
                     size="small"
                     variant="contained"
                     onClick={e => {
@@ -390,7 +404,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                     Duyệt tin
                   </Button>,
 
-                  <Button variant="contained" color="success">
+                  <Button variant="contained" color="primary">
                     <Link href={`${MUABAN_URL}/dang-tin#id=${row.id}`}>
                       <a target="_blank">Sửa tin</a>
                     </Link>
@@ -406,7 +420,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                   </Button>,
 
                   <Button
-                    color="secondary"
+                    color="primary"
                     size="small"
                     variant="contained"
                     onClick={e => {
@@ -424,12 +438,27 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                     Lịch sử dịch vụ
                   </Button>,
 
-                  <Button variant="contained" color="info">
+                  <Button variant="contained" color="primary">
                     <Link
                       href={`${MUABAN_URL}/mua-dich-vu#classified_id=${row.id}`}
                     >
                       <a target="_blank">Mua dịch vụ</a>
                     </Link>
+                  </Button>,
+
+                  <Button
+                    color="primary"
+                    size="small"
+                    variant="contained"
+                    onClick={() =>
+                      dispatch(
+                        classifiedAction.queueUpdateClassifiedService.request({
+                          id: row.id
+                        })
+                      )
+                    }
+                  >
+                    Cập nhật dịch vụ
                   </Button>
                 ]}
               />
