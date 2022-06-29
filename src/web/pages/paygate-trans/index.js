@@ -138,7 +138,7 @@ const renderStatus = cell => {
   return is_error ? 'Lỗi' : is_paid ? 'Đã thanh toán' : 'Chưa thanh toán';
 };
 const renderActions = ({ cell, dispatch }) => {
-  const { id } = cell.row.values;
+  const { id, is_paid } = cell.row.values;
 
   const checkPaygateTranStatusHandler = e => {
     e.preventDefault();
@@ -147,21 +147,22 @@ const renderActions = ({ cell, dispatch }) => {
   };
 
   return (
-    <>
+    <Stack spacing={0.5} direction="row">
+      {!is_paid && (
+        <Button
+          color="warning"
+          size="small"
+          variant="contained"
+          onClick={checkPaygateTranStatusHandler}
+        >
+          Cập nhật
+        </Button>
+      )}
+
       <Button
         color="warning"
         size="small"
         variant="contained"
-        style={{ width: 90, marginRight: 2 }}
-        onClick={checkPaygateTranStatusHandler}
-      >
-        Cập nhật
-      </Button>
-      <Button
-        color="warning"
-        size="small"
-        variant="contained"
-        style={{ width: 90, marginRight: 2 }}
         onClick={() => {
           router.push(
             {
@@ -175,18 +176,18 @@ const renderActions = ({ cell, dispatch }) => {
       >
         Chi tiết
       </Button>
+
       <Button
         color="error"
         size="small"
         variant="contained"
-        style={{ width: 125 }}
         onClick={() =>
           dispatch(paygateTransAction.refundPaygateTrans.request({ id }))
         }
       >
         Hủy giao dịch
       </Button>
-    </>
+    </Stack>
   );
 };
 
@@ -218,7 +219,7 @@ const PaygateTrans = () => {
     {
       Header: 'Mã giao dịch',
       accessor: 'code',
-      width: 70
+      width: 120
     },
     {
       Header: 'Mã hóa đơn',
@@ -263,7 +264,6 @@ const PaygateTrans = () => {
     {
       id: 'actions',
       align: 'center',
-      width: 180,
       Cell: cell => renderActions({ cell, dispatch })
     }
   ];
