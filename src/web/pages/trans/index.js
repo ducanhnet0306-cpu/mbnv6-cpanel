@@ -301,7 +301,7 @@ const GetTransactions = () => {
     const actions = id => {
       return (
         <>
-          <Stack direction="row" spacing={2}>
+          <Stack alignItems="flex-end">
             <CustomButton content="Chi tiết" onClick={() => handleShow(id)} />
           </Stack>
         </>
@@ -373,6 +373,7 @@ const GetTransactions = () => {
         id: 'function',
         label: 'Thao tác',
         minWidth: 50,
+        align: 'right',
         render: (row, index) => {
           return actions(row.id);
         }
