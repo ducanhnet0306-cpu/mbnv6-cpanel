@@ -229,10 +229,6 @@ const LoginInfo = () => {
   }, [user.email]);
 
   function ChangeUserNameSubmit() {
-    if (!username) {
-      toast.error('Thiếu thông tin tên đăng nhập');
-      return;
-    }
     dispatch(
       userAction.changeUserName.request({
         id: user.id,
@@ -415,7 +411,7 @@ const LoginInfo = () => {
               />
               <CustomButton
                 content="Cập nhật"
-                onClick={() => router.push(`/users/phone#id=${user.id}`)}
+                onClick={ChangeUserNameSubmit}
                 disabled={username == user.user_name}
               />
             </Stack>
@@ -444,15 +440,11 @@ const LoginInfo = () => {
                 }
                 sx={defaultSx}
               />
-
-              <Button
-                color="success"
-                variant="contained"
+              <CustomButton
+                content="Cập nhật"
                 disabled={email == user.email}
                 onClick={changeEmailSubmit}
-              >
-                Cập nhật
-              </Button>
+              />
             </Stack>
             {user.oauths?.map(oauth => (
               <TextField

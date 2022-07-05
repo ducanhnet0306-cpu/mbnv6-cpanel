@@ -141,9 +141,30 @@ const defaultColumns = [
   { id: 'index', type: 'index', label: 'Stt', minWidth: 30 },
   { label: 'Sđt đăng nhập', id: 'phone', minWidth: 120 },
   { label: 'Tên tài khoản', id: 'full_name', minWidth: 170 },
-  { label: 'Đại lý', id: 'is_agent', type: 'checkbox', minWidth: 50 },
-  { label: 'Nhân viên', id: 'is_cpanel', type: 'checkbox', minWidth: 50 },
-  { label: 'Khóa', id: 'is_locked', type: 'checkbox', minWidth: 50 }
+  {
+    label: 'Đại lý',
+    id: 'is_agent',
+    type: 'checkbox',
+    minWidth: 50,
+    width: 80,
+    align: 'center'
+  },
+  {
+    label: 'Nhân viên',
+    id: 'is_cpanel',
+    type: 'checkbox',
+    minWidth: 50,
+    width: 80,
+    align: 'center'
+  },
+  {
+    label: 'Khóa',
+    id: 'is_locked',
+    type: 'checkbox',
+    minWidth: 50,
+    width: 80,
+    align: 'center'
+  }
 ];
 
 const defaultRangeDate = {
@@ -286,11 +307,12 @@ const Account = () => {
       {
         id: 'infor',
         label: 'Thông tin',
-        minWidth: 100,
+        minWidth: 500,
+        width: 500,
         align: 'left',
         render: (row, index) => {
           return (
-            <Stack sx={{ width: 400 }} direction="row" spacing={2}>
+            <Stack direction="row" spacing={2}>
               <Stack>
                 <FormControl>Loại gói: {row.user_type_name}</FormControl>
                 <FormControl>
@@ -329,19 +351,12 @@ const Account = () => {
       {
         id: 'function',
         label: 'Thao tác',
-        minWidth: 80,
+        minWidth: 100,
+        width: 100,
         align: 'right',
         render: (row, index) => {
           return (
-            <Stack spacing={1} alignItems="flex-end">
-              <SimpleButtonGroup
-                buttonGroup={buttonGroup(row.phone)}
-                height={40}
-                width={1}
-                minWidth={1}
-                startIcon={<MoreVert />}
-                padding={0}
-              />
+            <Stack direction="row" spacing={2}>
               <CustomButton
                 content="Chi tiết"
                 onClick={() =>
@@ -361,6 +376,14 @@ const Account = () => {
                     <a target="_blank">Đăng tin</a>
                   </Link>
                 }
+              />
+              <SimpleButtonGroup
+                buttonGroup={buttonGroup(row.phone)}
+                height={40}
+                width={1}
+                minWidth={1}
+                startIcon={<MoreVert />}
+                padding={0}
               />
             </Stack>
           );

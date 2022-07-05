@@ -40,7 +40,7 @@ function RenderColumn(columns) {
     <StyledTableCell
       key={column.id}
       align={column.align}
-      style={{ minWidth: column.minWidth }}
+      style={{ minWidth: column.minWidth, width: column.width }}
     >
       <div style={{ fontWeight: 700 }}>{column.label}</div>
     </StyledTableCell>

@@ -16,6 +16,7 @@ import { parse } from 'query-string';
 import { toast } from 'react-toastify';
 import { MSG_TYPES } from 'utils';
 import CheckPhone from 'components/check-phone';
+import { BreadCrumb } from 'components/layout/common';
 
 const columns = (onSetDefaultPhone, onDeleteUserPhone) => [
   { Header: '#', accessor: 'index', width: 15 },
@@ -175,6 +176,14 @@ const Phone = () => {
 
   return (
     <>
+      <BreadCrumb
+        options={[
+          { uri: '/users', label: 'Tài khoản' },
+          { uri: `/users/login-info#${userId}`, label: 'Chi tiết' },
+          { label: 'Số điện thoại' }
+        ]}
+      />
+      <br />
       <Dialog open={openConfirmation}>
         <DialogTitle>Xác nhận xóa số {phoneToDelete}</DialogTitle>
         <DialogContent>
