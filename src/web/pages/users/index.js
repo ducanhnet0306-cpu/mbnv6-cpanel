@@ -39,6 +39,7 @@ import { Box, BreadCrumb, Page } from 'components/layout/common';
 import SimpleTable from 'components/common/simple-table-design';
 import { MoreVert } from '@mui/icons-material';
 import CustomButton from 'components/common/custom-button';
+import { thirtyDaysAgo } from 'components/common/date-filter/date';
 
 const defaultSize = 'small';
 const defaultSpacing = 3;
@@ -147,8 +148,8 @@ const defaultColumns = [
 
 const defaultRangeDate = {
   error: false,
-  keyDate: 1,
-  beginDate: new Date(), // Ngày default cho ô Ngày bắt đầu
+  keyDate: DATE_RANGE_TYPES.THIRTY_DAYS,
+  beginDate: new Date(thirtyDaysAgo), // Ngày default cho ô Ngày bắt đầu
   endDate: new Date() // Ngày default cho ô Ngày ngày kết thúc
 };
 
