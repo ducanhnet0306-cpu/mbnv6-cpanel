@@ -44,11 +44,17 @@ import {
   defaultDateFormat,
   MSG_TYPES,
   formatNumber,
-  parseHashLocation
+  parseHashLocation,
+  formatDateTime,
+  dateOnlyFormat
 } from 'utils';
 import { UrlConst } from 'resources';
 import useGetUsernameById from 'hooks/useGetUsernameById';
 import Head from 'next/head';
+import {
+  firstDayLastMonth,
+  lastDayLastMonth
+} from 'components/common/date-filter/date';
 
 const defaultSx = { width: 200 };
 const defaultPage = 1;
@@ -354,33 +360,32 @@ const Agent = () => {
 
     dispatch(
       agentAction.getStatisticCommission.request({
-        user_id: id,
-        month: month
+        user_id: id
       })
     );
     dispatch(
       agentAction.getCommission.request({
         user_id: id,
-        month: beforeMonth
+        start_date: formatDateTime(firstDayLastMonth, dateOnlyFormat),
+        end_date: formatDateTime(lastDayLastMonth, dateOnlyFormat)
       })
     );
 
     dispatch(
       agentAction.getStatisticTransaction.request({
         user_id: id,
-        month: beforeMonth
+        start_date: formatDateTime(firstDayLastMonth, dateOnlyFormat),
+        end_date: formatDateTime(lastDayLastMonth, dateOnlyFormat)
       })
     );
     dispatch(
       agentAction.getStatisticInvoice.request({
-        user_id: id,
-        month: month
+        user_id: id
       })
     );
     dispatch(
       agentAction.getStatisticPosting.request({
-        user_id: id,
-        month: month
+        user_id: id
       })
     );
 
