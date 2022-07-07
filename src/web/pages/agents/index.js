@@ -373,9 +373,7 @@ const Agent = () => {
 
     dispatch(
       agentAction.getStatisticTransaction.request({
-        user_id: id,
-        start_date: formatDateTime(firstDayLastMonth, dateOnlyFormat),
-        end_date: formatDateTime(lastDayLastMonth, dateOnlyFormat)
+        user_id: id
       })
     );
     dispatch(
