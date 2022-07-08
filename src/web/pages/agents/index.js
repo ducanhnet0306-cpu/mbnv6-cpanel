@@ -360,14 +360,14 @@ const Agent = () => {
 
     dispatch(
       agentAction.getStatisticCommission.request({
-        user_id: id
+        user_id: id,
+        date_type: 'current'
       })
     );
     dispatch(
       agentAction.getCommission.request({
         user_id: id,
-        start_date: formatDateTime(firstDayLastMonth, dateOnlyFormat),
-        end_date: formatDateTime(lastDayLastMonth, dateOnlyFormat)
+        date_type: 'previous'
       })
     );
 
