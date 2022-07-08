@@ -13,9 +13,11 @@ import { LayoutContext } from '../../context';
 import { LayoutType } from 'resources';
 import Link from 'next/link';
 import MenuBookOutlinedIcon from '@mui/icons-material/MenuBookOutlined';
+import { useIsMobile } from 'hooks';
 
 export const LayoutSetting = () => {
   const layoutContext = useContext(LayoutContext);
+  const isMobile = useIsMobile();
 
   return (
     <TopbarItemWrapper>
@@ -24,23 +26,27 @@ export const LayoutSetting = () => {
       </SettingWrapper>
 
       <RightSubmenuListWrapper className="sub-menu">
-        <SubMenuItemWrapper
-          selected={layoutContext.theme === LayoutType.horizontal}
-          onClick={() => layoutContext.changeTheme(LayoutType.horizontal)}
-        >
-          <HorizontalSplitOutlinedIcon />
-          Menu ngang
-        </SubMenuItemWrapper>
+        {!isMobile && (
+          <>
+            <SubMenuItemWrapper
+              selected={layoutContext.theme === LayoutType.horizontal}
+              onClick={() => layoutContext.changeTheme(LayoutType.horizontal)}
+            >
+              <HorizontalSplitOutlinedIcon />
+              Menu ngang
+            </SubMenuItemWrapper>
 
-        <SubMenuItemWrapper
-          selected={layoutContext.theme === LayoutType.vertical}
-          onClick={() => layoutContext.changeTheme(LayoutType.vertical)}
-        >
-          <VerticalSplitOutlinedIcon />
-          Menu dọc
-        </SubMenuItemWrapper>
+            <SubMenuItemWrapper
+              selected={layoutContext.theme === LayoutType.vertical}
+              onClick={() => layoutContext.changeTheme(LayoutType.vertical)}
+            >
+              <VerticalSplitOutlinedIcon />
+              Menu dọc
+            </SubMenuItemWrapper>
 
-        <TopbarItemDivider />
+            <TopbarItemDivider />
+          </>
+        )}
 
         <Link href="/menus" passHref>
           <a>

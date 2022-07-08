@@ -1,35 +1,72 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
+  CollapseWrapper,
   Header,
   LayoutVertical,
   Main,
-  MainContainer,
   MainContent,
   Sidebar
 } from '../common';
 import GlobalStyle from 'styles/global-style';
-import { Collapse } from '@mui/material';
+import { useClickOutside, useIsMobile } from 'hooks';
 
 export const VerticalLayout = ({ children, defaultOpen }) => {
+  // Cờ đóng/mở sidebar.
   const [open, setOpen] = useState(defaultOpen);
-  const [minimal, setMinimal] = useState(!defaultOpen);
-  const [firstRender, setFirstRender] = useState(true);
+  // Ở desktop sẽ k đóng hoàn toàn sidebar, mà hiển thị icon.
+  const [minimal, setMinimal] = useState(false);
+  // Cờ xác định sidebar được mở do hover khi đang đóng.
   const [toggleHover, setToggleHover] = useState(false);
+  // Cờ xác định sidebar được đóng do click bên ngoài sidebar (kể cả button hamburger).
+  const [closedByClickOutside, setClosedByClickOutside] = useState(false);
+
+  const collapseRef = useRef(null);
+  const clickOutsideCollapseCallback = () => {
+    // Nếu là mobile và sidebar đang mở, thì đóng sidebar và bật cờ
+    // closeByClickOutsided để biết hành động đóng sidebar do click bên ngoài sidebar.
+    if (isMobile) {
+      if (open) {
+        setOpen(false);
+        setClosedByClickOutside(true);
+      } else {
+        setClosedByClickOutside(false);
+      }
+    }
+  };
+  useClickOutside(collapseRef, clickOutsideCollapseCallback);
+
+  const isMobile = useIsMobile();
 
   useEffect(() => {
-    if (firstRender === false) {
-      toggleCollapse();
-    } else {
-      setFirstRender(false);
+    if (isMobile) {
+      setOpen(false);
     }
-  }, [defaultOpen]);
+  }, [location.pathname]);
 
   const toggleCollapse = () => {
     setOpen(!open);
   };
 
+  const onExpanded = () => {
+    setOpen(true);
+    setMinimal(false);
+  };
+
   const onCollapsed = () => {
-    setMinimal(!minimal);
+    if (!isMobile) {
+      setOpen(false);
+      setMinimal(true);
+    }
+  };
+
+  const onClickToggleSideBar = () => {
+    if (isMobile) {
+      if (!closedByClickOutside) {
+        toggleCollapse();
+      }
+    } else {
+      toggleCollapse();
+    }
   };
 
   const onHover = () => {
@@ -52,23 +89,23 @@ export const VerticalLayout = ({ children, defaultOpen }) => {
     <>
       <GlobalStyle />
       <LayoutVertical>
-        <Header onClick={toggleCollapse} />
+        <Header onClick={onClickToggleSideBar} />
         <Main>
-          <Collapse
+          <CollapseWrapper
             in={open}
             orientation="horizontal"
-            collapsedSize={open ? '256px' : '80px'}
+            collapsedSize={open ? '256px' : isMobile ? '0px' : '80px'}
             timeout={100}
             onExited={onCollapsed}
-            onEnter={onCollapsed}
-            sx={{ backgroundColor: '#FFFFFF' }}
+            onEnter={onExpanded}
+            ref={collapseRef}
           >
             <Sidebar
               minimal={minimal}
               onHover={onHover}
               onOutHover={onOutHover}
             />
-          </Collapse>
+          </CollapseWrapper>
           <MainContent>{children}</MainContent>
         </Main>
       </LayoutVertical>

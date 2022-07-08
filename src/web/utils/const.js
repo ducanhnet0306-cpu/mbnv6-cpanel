@@ -270,3 +270,7 @@ export const apiResponseBaseState = () => ({
   loading: false,
   message: { ...DEFAULT_MSG }
 });
+
+export const DeviceWidth = {
+  Mobile: 768
+};

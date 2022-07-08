@@ -1,3 +1,4 @@
+import { Collapse } from '@mui/material';
 import styled, { css } from 'styled-components';
 
 const LayoutHorizontal = styled.div`
@@ -48,7 +49,7 @@ const MainContent = styled.div`
   max-height: 100%;
   overflow: auto;
   padding: 24px 32px;
-  background-color: #F9F9F9;
+  background-color: #f9f9f9;
 `;
 
 const Text = styled.div`
@@ -65,7 +66,14 @@ const Text = styled.div`
 `;
 //padding-left: ${(props) => (props.vertical ? "70px" : "10px")};
 
+const CollapseWrapper = styled(Collapse)`
+  background-color: #ffffff;
+  height: 100%;
+  /* max-width: 256px; */
+`;
+
 export {
+  CollapseWrapper,
   LayoutHorizontal,
   LayoutMinimal,
   LayoutTextEllipsis,
