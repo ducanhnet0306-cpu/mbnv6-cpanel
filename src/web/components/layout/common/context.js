@@ -1,3 +1,4 @@
+import { useIsMobile } from 'hooks';
 import { createContext, useEffect, useState } from 'react';
 import { LayoutType } from 'resources';
 
@@ -9,7 +10,7 @@ export const LayoutProvider = ({ children }) => {
   const [theme, setTheme] = useState(null);
   const [selectedMenu, setSelectedMenu] = useState(null);
 
-  const [browserWidth, setBrowserWidth] = useState(0);
+  const isMobile = useIsMobile();
 
   // Kiểm tra theme hợp lệ mới set, nếu k thì set mặc định Horizontal.
   const loadSavedTheme = () => {
@@ -35,21 +36,17 @@ export const LayoutProvider = ({ children }) => {
   }, []);
 
   useEffect(() => {
-    if (browserWidth === 0) {
-      const windowWidth = window.innerWidth;
-
-      if (windowWidth <= 1024) setTheme(LayoutType.minimal);
-      setBrowserWidth(windowWidth);
+    if (isMobile) {
+      changeTheme(LayoutType.vertical);
     }
-  }, [browserWidth]);
+  }, [isMobile]);
 
-  const changeTheme = temp => {
-    localStorage.setItem(themeKey, temp);
-    setTheme(temp);
+  const changeTheme = theme => {
+    localStorage.setItem(themeKey, theme);
+    setTheme(theme);
   };
 
   const value = {
-    browserWidth,
     changeTheme,
     theme,
     selectedMenu,

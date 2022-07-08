@@ -6,9 +6,11 @@ import Link from 'next/link';
 import { LayoutHeader, LogoWrapper, MenuIconWrapper } from './styles';
 import { LayoutContext } from '../../context';
 import { RightTopbar } from '../topbar/right-topbar';
+import { useIsMobile } from 'hooks';
 
 export const Header = ({ children, onClick }) => {
   const layoutContext = useContext(LayoutContext);
+  const isMobile = useIsMobile();
 
   return (
     <LayoutHeader>
@@ -23,7 +25,7 @@ export const Header = ({ children, onClick }) => {
             <MenuIcon />
           </IconButton>
 
-          <Typography>Menu</Typography>
+          {!isMobile && <Typography>Menu</Typography>}
         </MenuIconWrapper>
       )}
 

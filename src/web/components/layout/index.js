@@ -4,9 +4,11 @@ import { LayoutType } from 'resources';
 import { HorizontalLayout, VerticalLayout } from './types';
 import { useSelector } from 'react-redux';
 import Head from 'next/head';
+import { useIsMobile } from 'hooks';
 
 export const Layout = ({ children }) => {
   const layoutContext = useContext(LayoutContext);
+  const isMobile = useIsMobile();
 
   const { menuConfig } = useSelector(state => state.menu);
 
@@ -45,11 +47,13 @@ export const Layout = ({ children }) => {
         return <HorizontalLayout>{children}</HorizontalLayout>;
       }
       case LayoutType.vertical: {
-        return <VerticalLayout defaultOpen>{children}</VerticalLayout>;
+        return (
+          <VerticalLayout defaultOpen={!isMobile}>{children}</VerticalLayout>
+        );
       }
-      case LayoutType.minimal: {
-        return <VerticalLayout defaultOpen={false}>{children}</VerticalLayout>;
-      }
+      // case LayoutType.minimal: {
+      //   return <VerticalLayout defaultOpen={false}>{children}</VerticalLayout>;
+      // }
       default: {
         return null;
       }
