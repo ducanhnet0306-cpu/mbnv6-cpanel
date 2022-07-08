@@ -360,14 +360,14 @@ const Agent = () => {
 
     dispatch(
       agentAction.getStatisticCommission.request({
-        user_id: id
+        user_id: id,
+        date_type: 'current'
       })
     );
     dispatch(
       agentAction.getCommission.request({
         user_id: id,
-        start_date: formatDateTime(firstDayLastMonth, dateOnlyFormat),
-        end_date: formatDateTime(lastDayLastMonth, dateOnlyFormat)
+        date_type: 'previous'
       })
     );
 
@@ -919,10 +919,22 @@ const Agent = () => {
             <Typography variant="subtitle2">
               Hoa hồng nhận được:
               <Typography sx={{ m: 1.5 }} variant="subtitle2">
-                Hoa hồng tháng {beforeMonth}: {commission.commission}
+                Hoa hồng tháng {beforeMonth}:{' '}
+                {formatNumber(
+                  commission.commission !== undefined ? 1000 : 0,
+                  0,
+                  true
+                )}
               </Typography>
               <Typography sx={{ m: 1.5 }} variant="subtitle2">
-                Hoa hồng tháng {month}: {statisticCommission.commission}
+                Hoa hồng tháng {month}:{' '}
+                {formatNumber(
+                  statisticCommission.commission !== undefined
+                    ? statisticCommission.commission
+                    : 0,
+                  0,
+                  true
+                )}
               </Typography>
             </Typography>
             <Typography variant="subtitle2">
