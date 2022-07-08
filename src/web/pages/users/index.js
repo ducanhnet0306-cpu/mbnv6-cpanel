@@ -22,7 +22,8 @@ import {
   formatDateTime,
   formatNumber,
   defaultDateFormat,
-  dateOnlyFormat
+  dateOnlyFormat,
+  DeviceWidth
 } from 'utils';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Controller, useForm } from 'react-hook-form';
@@ -196,7 +197,7 @@ const Account = () => {
   const [oldFilter, setOldFilter] = useState(undefined);
   const [oldRangeDate, setOldRangeDate] = useState(undefined);
   const [useFilter, setUseFilter] = useState(false);
-  const matches = useMediaQuery('(min-width:1300px)');
+  const matches = useMediaQuery(`(min-width:${DeviceWidth.Mobile}px)`);
 
   const dispatch = useDispatch();
   const router = useRouter();
