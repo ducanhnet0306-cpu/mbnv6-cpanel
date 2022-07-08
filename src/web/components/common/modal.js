@@ -16,7 +16,8 @@ Modal.propTypes = {
   onClose: PropTypes.func,
   onOverlayClick: PropTypes.func,
   onButtonCloseClick: PropTypes.func,
-  isShowBorderHeader: PropTypes.bool
+  isShowBorderHeader: PropTypes.bool,
+  useModal: PropTypes.bool
 };
 
 Modal.defaultProps = {
@@ -29,7 +30,8 @@ Modal.defaultProps = {
   onClose: null,
   onOverlayClick: null,
   onButtonCloseClick: null,
-  isShowBorderHeader: false
+  isShowBorderHeader: false,
+  useModal: true
 };
 
 // modal basic START
@@ -38,8 +40,8 @@ const ModalBackdrop = styled.div`
   top: 0;
   left: 0;
   z-index: 280;
-  width: 100vw;
-  height: 100vh;
+  width: 100%;
+  height: 100%;
   background-color: #000;
   visibility: ${props => (props.isVisible ? 'visible' : 'hidden')};
   opacity: ${props => (props.isVisible ? '0.5' : '0')};
@@ -181,6 +183,7 @@ const ModalFooter = styled.div`
 
 function Modal(props) {
   const {
+    children,
     isVisible,
     renderHeader,
     renderContent,
@@ -191,7 +194,8 @@ function Modal(props) {
     onOverlayClick,
     onButtonCloseClick,
     mobileFull,
-    isShowBorderHeader
+    isShowBorderHeader,
+    useModal
   } = props;
 
   const delayOpenRef = useRef(null);
@@ -235,6 +239,8 @@ function Modal(props) {
   const _renderContent = () => {
     if (renderContent) {
       return renderContent();
+    } else {
+      return children;
     }
     return null;
   };
@@ -292,7 +298,7 @@ function Modal(props) {
         document.removeEventListener('keyup', () => {});
       };
     }, [isVisible, onClose]);
-
+    if (useModal) return <>{children}</>;
     return (
       <>
         <ModalBackdrop isVisible={isVisible} />
