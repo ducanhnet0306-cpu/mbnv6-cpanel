@@ -2,8 +2,8 @@
 //   const [rangeDate, setRangeDate] = useState({
 //     error: false
 //     keyDate: 1,
-//     beginDate: formatDateTime(new Date(), 'yyyy-MM-dd'), // Ngày default cho ô Ngày bắt đầu. Nên truyền giá trị phù hợp cới keyDate
-//     endDate: formatDateTime(new Date(), 'yyyy-MM-dd') // Ngày default cho ô Ngày ngày kết thúc. Nên truyền giá trị phù hợp cới keyDate
+//     beginDate: new Date(), // Ngày default cho ô Ngày bắt đầu. Nên truyền giá trị phù hợp cới keyDate
+//     endDate: new Date() // Ngày default cho ô Ngày ngày kết thúc. Nên truyền giá trị phù hợp cới keyDate
 //   });
 //
 // <DateFilterForm
