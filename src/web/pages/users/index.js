@@ -194,8 +194,10 @@ const defaultValues = {
 };
 const Account = () => {
   const [openFilterModal, setOpenFilterModal] = useState(false);
+
   const [oldFilter, setOldFilter] = useState(undefined);
   const [oldRangeDate, setOldRangeDate] = useState(undefined);
+
   const [useFilter, setUseFilter] = useState(false);
   const matches = useMediaQuery(`(min-width:${DeviceWidth.Mobile}px)`);
 
@@ -420,6 +422,8 @@ const Account = () => {
     if (useDefault) {
       params = {
         ...defaultValues,
+        keyword: getValues('keyword'),
+        keyword_type: getValues('keyword_type'),
         start_date: defaultRangeDate.beginDate,
         end_date: defaultRangeDate.endDate,
         key_date: defaultRangeDate.keyDate
@@ -464,6 +468,7 @@ const Account = () => {
   const undo = () => {
     reset(oldFilter);
     setRangeDate(oldRangeDate);
+
     setOldFilter(undefined);
     setOldRangeDate(undefined);
   };
@@ -488,7 +493,7 @@ const Account = () => {
         />
         <br />
         <Box fullWidth>
-          <Stack spacing={defaultSpacing}>
+          <Stack spacing={{ xs: 1, sm: 2, md: 4 }}>
             <form onSubmit={onSubmit}>
               <Modal
                 isVisible={openFilterModal}
@@ -505,7 +510,7 @@ const Account = () => {
               >
                 <Stack
                   direction={matches ? { xs: 'column', sm: 'row' } : 'column'}
-                  spacing={{ xs: 1, sm: 2, md: 4 }}
+                  spacing={{ xs: 1, sm: 2, md: 2 }}
                   alignItems="center"
                 >
                   <FormControl sx={defaultSx}>
@@ -532,7 +537,7 @@ const Account = () => {
                   <FormControl>
                     <DateFilterForm
                       width={250}
-                      spacing={{ xs: 1, sm: 2, md: 4 }}
+                      spacing={{ xs: 1, sm: 2, md: 2 }}
                       direction={
                         matches ? { xs: 'column', sm: 'row' } : 'column'
                       }
@@ -545,7 +550,7 @@ const Account = () => {
 
                 <Stack
                   direction={matches ? { xs: 'column', sm: 'row' } : 'column'}
-                  spacing={{ xs: 1, sm: 2, md: 4 }}
+                  spacing={{ xs: 1, sm: 2, md: 2 }}
                   alignItems="center"
                   marginTop={3}
                 >
@@ -650,7 +655,7 @@ const Account = () => {
               </Modal>
               <Stack
                 direction={{ xs: 'column', sm: 'row' }}
-                spacing={{ xs: 1, sm: 2, md: 4 }}
+                spacing={{ xs: 1, sm: 2, md: 2 }}
                 alignItems="center"
                 marginTop={3}
               >
