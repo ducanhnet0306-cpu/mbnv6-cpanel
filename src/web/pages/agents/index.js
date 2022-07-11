@@ -123,7 +123,7 @@ const Agent = () => {
   const [agentName, setAgentName] = useState(null);
   const [reviewDate, setReviewDate] = useState(null);
   const [open, setOpen] = useState(false);
-  const [idToStatistic, setIdToStatistic] = useState(null);
+  const [agentToStatistic, setAgentToStatistic] = useState(null);
 
   const curDate = new Date();
 
@@ -323,12 +323,13 @@ const Agent = () => {
     setReviewDate(null);
   };
 
-  const handleClickOpen = id => event => {
-    setIdToStatistic(id);
+  const clickStatisticAgent = agent => event => {
+    setAgentToStatistic(agent);
     setOpen(true);
   };
 
   const handleClose = () => {
+    setAgentToStatistic(null);
     setOpen(false);
   };
 
@@ -341,6 +342,7 @@ const Agent = () => {
   };
 
   const renderActions = cell => {
+    const agent = cell.row.original;
     const {
       user_id: id,
       agent_name,
@@ -349,7 +351,7 @@ const Agent = () => {
       phone,
       agent_type_id,
       parent_id
-    } = cell.row.original;
+    } = agent;
 
     return (
       <ButtonCells
@@ -379,7 +381,7 @@ const Agent = () => {
             color="primary"
             size="small"
             variant="outlined"
-            onClick={handleClickOpen(id)}
+            onClick={clickStatisticAgent(agent)}
           >
             {'Thống kê'}
           </Button>,
@@ -826,7 +828,7 @@ const Agent = () => {
       />
 
       <StatisticAgent
-        id={idToStatistic}
+        agent={agentToStatistic}
         open={open}
         handleClose={handleClose}
       />

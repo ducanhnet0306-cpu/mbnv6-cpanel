@@ -33,3 +33,4 @@ export * from './nvcs-selection';
 export * from './textarea';
 export * from './combobox';
 export * from './money-textbox';
+export * from './data-display';
