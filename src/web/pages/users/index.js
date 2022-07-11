@@ -493,7 +493,7 @@ const Account = () => {
         />
         <br />
         <Box fullWidth>
-          <Stack spacing={{ xs: 1, sm: 2, md: 4 }}>
+          <Stack>
             <form onSubmit={onSubmit}>
               <Modal
                 isVisible={openFilterModal}
