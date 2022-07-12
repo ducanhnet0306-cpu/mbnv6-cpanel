@@ -7,15 +7,20 @@ import {
   Stack,
   TextField
 } from '@mui/material';
-import SimpleTable from 'components/common/simpletable';
 import { useRouter } from 'next/router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { userCpanelAction } from 'redux/actions';
 import { SelectFilter } from 'components/common';
+import SimpleTable from 'components/common/simple-table-design';
+import CustomButton from 'components/common/custom-button';
+import { Box, BreadCrumb, Page } from 'components/layout/common';
 
 // define hardcode data
+const defaultSize = 'small';
+const BC_data = [{ label: 'Nhân viên' }];
+
 const KeywordTypeFilter_Item = [
   { value: 'phone', label: 'Số điện thoại đăng nhập' },
   { value: 'mobile', label: 'Số điện thoại liên hệ' },
@@ -24,8 +29,8 @@ const KeywordTypeFilter_Item = [
 ];
 const StatusFilter_Item = [
   { value: 0, label: 'Tất cả' },
-  { value: 1, label: 'Không hiệu lực' }, // BE has changed (1-disable) 
-  { value: 2, label: 'Hiệu lực' } // BE has changed (2-enable) 
+  { value: 1, label: 'Không hiệu lực' }, // BE has changed (1-disable)
+  { value: 2, label: 'Hiệu lực' } // BE has changed (2-enable)
 ];
 const RoleFilter_Attribute = { value: 'id', label: 'name' };
 
@@ -48,7 +53,7 @@ export default function UsersCpanels() {
 
   const [input, setInput] = useState(() => {
     const { keyword_type, keyword, status, role_id, offset } = parse(
-      location.hash,
+      location.hash
     );
     return {
       keyword_type: keyword_type || KeywordTypeFilter_Item[0].value,
@@ -151,36 +156,27 @@ export default function UsersCpanels() {
         render: item => (
           <>
             <Stack direction="row" spacing={2} justifyContent="center">
-              <Button
-                color="warning"
-                size="small"
-                variant="contained"
+              <CustomButton
+                width={70}
+                content="Sửa"
                 onClick={() =>
                   router.push(router.pathname + '/edit#user_id=' + item.id)
                 }
-              >
-                Sửa
-              </Button>
-              <Button
-                color="success"
-                size="small"
-                variant="contained"
+              />
+              <CustomButton
+                width={70}
+                content="Vai trò"
                 onClick={() => {
                   router.push('/users/user-role#id=' + item.id);
                 }}
-              >
-                Vai trò
-              </Button>
-              <Button
-                color="error"
-                size="small"
-                variant="contained"
+              />
+              <CustomButton
+                width={70}
+                content="Xóa"
                 onClick={() => {
                   handleDelete(item.id);
                 }}
-              >
-                Xóa
-              </Button>
+              />
             </Stack>
           </>
         )
@@ -238,72 +234,69 @@ export default function UsersCpanels() {
   }
 
   return (
-    <Stack sx={{ mt: 2, overflow: 'hidden' }}>
-      {/* Title */}
-      <Stack gap={2} direction="row">
-        <h1>Quản lý tài khoản nhân viên</h1>
-        <Button
-          variant="contained"
-          startIcon={<AddIcon />}
-          onClick={() => router.push(router.pathname + '/add')}
-        >
-          Thêm mới
-        </Button>
-      </Stack>
+    <Page BreadcrumbRender={<BreadCrumb options={BC_data} />}>
+      <CustomButton
+        content="Thêm mới"
+        theme="buttonCreateSm"
+        onClick={() => router.push(router.pathname + '/add')}
+      />
       <br />
+      <Box fullWidth>
+        <Stack sx={{ mt: 2, overflow: 'hidden' }}>
+          {/* Filter */}
+          <Stack sx={{ mb: 2 }} gap={2} direction="row" flexWrap="wrap">
+            <SelectFilter
+              size={defaultSize}
+              dataSource={KeywordTypeFilter_Item}
+              label="Loại từ khóa"
+              onChange={handleChange('keyword_type')}
+              value={input.keyword_type}
+            />
 
-      {/* Filter */}
-      <Stack sx={{ mb: 2 }} gap={2} direction="row" flexWrap="wrap">
-        <SelectFilter
-          dataSource={KeywordTypeFilter_Item}
-          label="Loại từ khóa"
-          onChange={handleChange('keyword_type')}
-          value={input.keyword_type}
-        />
+            <TextField
+              size={defaultSize}
+              sx={{ m: 1, flexBasis: '20%' }}
+              label="Từ khóa"
+              variant="outlined"
+              placeholder="Nhập vào từ khóa"
+              onBlur={handleBlur}
+              defaultValue={input.keyword}
+            />
 
-        <TextField
-          sx={{ m: 1, flexBasis: '20%' }}
-          label="Từ khóa"
-          variant="outlined"
-          placeholder="Nhập vào từ khóa"
-          onBlur={handleBlur}
-          defaultValue={input.keyword}
-        />
+            <SelectFilter
+              size={defaultSize}
+              dataSource={StatusFilter_Item}
+              label="Trạng thái"
+              onChange={handleChange('status')}
+              value={input.status}
+            />
 
-        <SelectFilter
-          dataSource={StatusFilter_Item}
-          label="Trạng thái"
-          onChange={handleChange('status')}
-          value={input.status}
-        />
+            <SelectFilter
+              size={defaultSize}
+              dataSource={roleList}
+              label="Vai trò"
+              onChange={handleChange('role_id')}
+              value={input.role_id}
+              attribute={RoleFilter_Attribute}
+            />
 
-        <SelectFilter
-          dataSource={roleList}
-          label="Vai trò"
-          onChange={handleChange('role_id')}
-          value={input.role_id}
-          attribute={RoleFilter_Attribute}
-        />
-
-        <Button
-          sx={{ m: 1 }}
-          variant="contained"
-          onClick={() => handleSearch({ offset: 0 })}
-        >
-          Tìm kiếm
-        </Button>
-      </Stack>
-
-      {/* Table */}
-      <Stack sx={{ flex: 1, overflow: 'auto' }}>
-        <SimpleTable
-          columns={columns}
-          rows={cpanelList?.items}
-          page={1 + Math.floor(input?.offset / limit)}
-          count={Math.ceil(cpanelList?.total / limit)}
-          onPageChange={handleChange('page')}
-        />
-      </Stack>
-    </Stack>
+            <CustomButton
+              sx={{ m: 1 }}
+              theme="buttonSearchSm"
+              content="Tìm kiếm"
+              onClick={() => handleSearch({ offset: 0 })}
+            />
+          </Stack>
+          {/* Table */}
+        </Stack>
+      </Box>
+      <SimpleTable
+        columns={columns}
+        rows={cpanelList?.items}
+        page={1 + Math.floor(input?.offset / limit)}
+        count={Math.ceil(cpanelList?.total / limit)}
+        onPageChange={handleChange('page')}
+      />
+    </Page>
   );
 }

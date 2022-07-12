@@ -4,6 +4,7 @@ import { getButtonTheme } from './button-theme';
 
 function CustomButton({
   showOnlyStartIcon,
+  sx,
   type,
   theme,
   content,
@@ -22,6 +23,7 @@ function CustomButton({
   return (
     <ThemeProvider theme={buttonTheme}>
       <Button
+        sx={sx}
         type={type}
         onClick={onClick}
         disabled={disabled}
@@ -35,6 +37,7 @@ function CustomButton({
 
 CustomButton.propTypes = {
   showOnlyStartIcon: PropTypes.bool,
+  sx: PropTypes.any,
   theme: PropTypes.string,
   type: PropTypes.string,
   content: PropTypes.any,
@@ -47,6 +50,7 @@ CustomButton.propTypes = {
 };
 CustomButton.defaultProps = {
   showOnlyStartIcon: false,
+  sx: undefined,
   theme: 'popular',
   type: 'button',
   content: 'Button Text',

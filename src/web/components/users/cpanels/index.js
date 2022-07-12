@@ -12,6 +12,8 @@ import {
   TextField
 } from '@mui/material';
 import { Loading } from 'components/common';
+import CustomButton from 'components/common/custom-button';
+import { BreadCrumb } from 'components/layout/common';
 import { useRouter } from 'next/router';
 import { parse } from 'query-string';
 import { useCallback, useEffect, useState } from 'react';
@@ -182,7 +184,7 @@ export function UsersCpanel() {
     else dispatch(userCpanelAction.addCpanel.request(buildParams));
   };
 
-  function handleBack(){
+  function handleBack() {
     dispatch(userCpanelAction.resetState);
   }
 
@@ -377,39 +379,32 @@ export function UsersCpanel() {
             )}
           />
         </Stack>
-      </form>
-
-      {/* Action */}
-      <Stack>
-        <Button
-          sx={{ maxWidth: 415 }}
-          variant="contained"
-          color="success"
-          disabled={isSubmitting || (isEdit ? !isDirty : false)}
-          form="form"
+        <CustomButton
           type="submit"
-        >
-          {isEdit ? 'Áp dụng' : 'Thêm mới'}
-        </Button>
-      </Stack>
+          disabled={isSubmitting || (isEdit ? !isDirty : false)}
+          content={isEdit ? 'Áp dụng' : 'Thêm mới'}
+        />
+      </form>
     </>
   );
 
   return (
     <Stack sx={{ mt: 2, overflow: 'hidden' }}>
       {/* Title */}
-      <Stack gap={2} direction="row">
-        <Button
-          variant="contained"
-          startIcon={<ArrowBackIcon />}
+      <Stack gap={2}>
+        <BreadCrumb
+          options={[
+            { label: 'Nhân viên' },
+            { label: isEdit ? 'Chỉnh sửa' : 'Thêm mới' }
+          ]}
+        />
+        <CustomButton
+          content="Quay lại"
+          theme="buttonBackSm"
           onClick={() => router.back()}
-        >
-          Quay lại
-        </Button>
-        <h1>{isEdit ? 'Chỉnh sửa' : 'Thêm mới'} tài khoản nhân viên</h1>
+        />
       </Stack>
       <br />
-
       {isEdit ? (
         AddUpdateCpanel
       ) : (
@@ -425,9 +420,7 @@ export function UsersCpanel() {
               <StepLabel>Thêm mới tài khoản nhân viên</StepLabel>
               <StepContent>
                 <Stack direction="row" justifyContent="space-between" mb={2}>
-                  <Button onClick={handleBack} variant="contained">
-                    Trở lại
-                  </Button>
+                  <CustomButton content="Trở lại" onClick={handleBack} />
                 </Stack>
                 {AddUpdateCpanel}
               </StepContent>
@@ -477,9 +470,7 @@ function PhoneBox() {
         placeholder="Nhập vào số điện thoại"
         onBlur={handleBlur}
       />
-      <Button onClick={handleClick} variant="contained">
-        Kiểm tra
-      </Button>
+      <CustomButton content="Kiểm tra" onClick={handleClick} />
     </Stack>
   );
 }

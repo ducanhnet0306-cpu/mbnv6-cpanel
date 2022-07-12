@@ -12,9 +12,10 @@ import {
 import { useDispatch, useSelector } from 'react-redux';
 import { parse } from 'query-string';
 import { SnackbarWrapper } from 'components/common';
-import { MainContent } from 'components/layout/common';
+import { BreadCrumb, MainContent } from 'components/layout/common';
 import { roleAction, userRoleAction } from 'redux/actions';
 import { useRouter } from 'next/router';
+import CustomButton from 'components/common/custom-button';
 
 const AddRole = () => {
   // Init.
@@ -67,7 +68,7 @@ const AddRole = () => {
     dispatch(
       userRoleAction.addUserRole.request({
         ...userId.current,
-        role_id: e.target.id
+        role_id: role
       })
     );
   };
@@ -76,7 +77,13 @@ const AddRole = () => {
   return (
     <MainContent>
       <Container maxWidth="sm">
-        <h1>Bổ sung vai trò cho tài khoản</h1>
+        <BreadCrumb
+          options={[
+            { label: 'Nhân viên' },
+            { label: 'Vai trò' },
+            { label: 'Thêm mới' }
+          ]}
+        />
 
         <br />
 
@@ -97,24 +104,21 @@ const AddRole = () => {
             </Select>
           </FormControl>
 
-          <Button
-            id={role}
-            type="submit"
-            sx={{ height: '3.5rem' }}
-            variant="contained"
-            color="primary"
-            onClick={handlePost}
-          >
-            Tạo mới
-          </Button>
-
-          <Button
-            style={{ height: '3.5rem' }}
-            variant="contained"
-            onClick={() => router.back()}
-          >
-            Back
-          </Button>
+          <Stack direction="row" spacing={2}>
+            <FormControl>
+              <CustomButton
+                theme="buttonBackSm"
+                content="Quay lại"
+                onClick={() => router.back()}
+              />
+            </FormControl>
+            <CustomButton
+              type="submit"
+              theme="buttonCreateSm"
+              content="Tạo mới"
+              onClick={handlePost}
+            />
+          </Stack>
         </Stack>
       </Container>
 
