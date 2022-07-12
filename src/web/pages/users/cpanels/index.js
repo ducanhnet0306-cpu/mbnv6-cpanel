@@ -136,18 +136,17 @@ export default function UsersCpanels() {
 
     return [
       { id: 'index', type: 'index', label: 'STT', minWidth: 70 },
+      { id: 'phone', label: 'Điện thoại', minWidth: 140 },
       { id: 'code', label: 'Mã nhân viên', minWidth: 140 },
-      { id: 'phone', label: 'Số điện thoại đăng nhập', minWidth: 140 },
       { id: 'user_name', label: 'Tên đăng nhập', minWidth: 170 },
-      { id: 'full_name', label: 'Họ & tên', minWidth: 180 },
-      { id: 'mobile', label: 'Số điện thoại liên hệ', minWidth: 170 },
-      { id: 'zalo', label: 'Zalo', minWidth: 170 },
-      { id: 'skype', label: 'Skype', minWidth: 170 },
-      { id: 'adbooking', label: 'Adbooking', minWidth: 170 },
-      { id: 'agency', label: 'Agency', minWidth: 170 },
-      { id: 'is_sales', label: 'NVKD', minWidth: 80, type: 'checkbox' },
+      { id: 'department_name', label: 'Bộ phận', minWidth: 170 },
+      {
+        id: 'enabled',
+        label: 'Trạng thái',
+        minWidth: 180,
+        render: item => <>{item.enabled ? 'Hiệu lực' : 'Không hiệu lực'}</>
+      },
       { id: 'created', label: 'Ngày tạo', minWidth: 170, type: 'datetime' },
-      { id: 'updated', label: 'Cập nhật', minWidth: 170, type: 'datetime' },
       {
         id: 'fn',
         label: 'Chức năng',
@@ -291,6 +290,7 @@ export default function UsersCpanels() {
         </Stack>
       </Box>
       <SimpleTable
+        total={cpanelList?.total}
         columns={columns}
         rows={cpanelList?.items}
         page={1 + Math.floor(input?.offset / limit)}
