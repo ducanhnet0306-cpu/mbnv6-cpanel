@@ -1,14 +1,22 @@
 import * as yup from 'yup';
-import { Button, Container, Stack, TextField, Divider } from '@mui/material';
+import {
+  Button,
+  Container,
+  Stack,
+  TextField,
+  Divider,
+  FormControl
+} from '@mui/material';
 import { Controller, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { SnackbarWrapper } from 'components/common';
-import { MainContent } from 'components/layout/common';
+import { Box, BreadCrumb, MainContent, Page } from 'components/layout/common';
 import { resources } from 'resources';
 import { roleAction } from 'redux/actions';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { onlyAlphabetAndNumeric } from 'utils';
 import { useRouter } from 'next/router';
+import CustomButton from 'components/common/custom-button';
 
 const addRoleSchema = yup
   .object()
@@ -70,71 +78,82 @@ const AddRole = () => {
   return (
     <MainContent>
       <Container maxWidth="sm">
-        <h1>Thêm mới vai trò</h1>
-
-        <br />
-
-        <form onSubmit={handleSubmit(onSubmit)}>
-          <Stack spacing={2} divider={<Divider flexItem />}>
-            <>
-              <Controller
-                name="code"
-                control={control}
-                render={({ field: { value, name, ref, onBlur, onChange } }) => (
-                  <TextField
-                    type="text"
-                    id={name}
-                    label="Code"
-                    value={value}
-                    inputProps={{ maxLength: 50 }}
-                    onBlur={onBlur}
-                    onChange={onChange}
-                    error={!!errors.code}
-                    helperText={errors.code ? errors.code?.message : ''}
-                    inputRef={ref}
+        <Page
+          BreadcrumbRender={
+            <BreadCrumb
+              options={[{ label: 'Danh sách vai trò' }, { label: 'Thêm mới' }]}
+            />
+          }
+        >
+          <Box>
+            <form onSubmit={handleSubmit(onSubmit)}>
+              <Stack spacing={2} divider={<Divider flexItem />}>
+                <>
+                  <Controller
+                    name="code"
+                    control={control}
+                    render={({
+                      field: { value, name, ref, onBlur, onChange }
+                    }) => (
+                      <TextField
+                        type="text"
+                        id={name}
+                        label="Code"
+                        value={value}
+                        inputProps={{ maxLength: 50 }}
+                        onBlur={onBlur}
+                        onChange={onChange}
+                        error={!!errors.code}
+                        helperText={errors.code ? errors.code?.message : ''}
+                        inputRef={ref}
+                      />
+                    )}
                   />
-                )}
-              />
 
-              <Controller
-                name="name"
-                control={control}
-                render={({ field: { value, name, ref, onBlur, onChange } }) => (
-                  <TextField
-                    type="text"
-                    id={name}
-                    label="Tên vai trò"
-                    value={value}
-                    inputProps={{ maxLength: 150 }}
-                    onBlur={onBlur}
-                    onChange={onChange}
-                    error={!!errors.name}
-                    helperText={errors.name ? errors.name?.message : ''}
-                    inputRef={ref}
+                  <Controller
+                    name="name"
+                    control={control}
+                    render={({
+                      field: { value, name, ref, onBlur, onChange }
+                    }) => (
+                      <TextField
+                        type="text"
+                        id={name}
+                        label="Tên vai trò"
+                        value={value}
+                        inputProps={{ maxLength: 150 }}
+                        onBlur={onBlur}
+                        onChange={onChange}
+                        error={!!errors.name}
+                        helperText={errors.name ? errors.name?.message : ''}
+                        inputRef={ref}
+                      />
+                    )}
                   />
-                )}
-              />
-            </>
+                </>
 
-            <Button
-              type="submit"
-              sx={{ height: '3.5rem' }}
-              variant="contained"
-              color="primary"
-              disabled={!isDirty || isSubmitting}
-            >
-              Tạo mới
-            </Button>
+                <Stack direction="row" gap={2} flexWrap="wrap">
+                  <FormControl>
+                    <CustomButton
+                      theme="buttonBackSm"
+                      content="Quay lại"
+                      onClick={() => router.back()}
+                    />
+                  </FormControl>
 
-            <Button
-              style={{ height: '3.5rem' }}
-              variant="contained"
-              onClick={() => router.back()}
-            >
-              Back
-            </Button>
-          </Stack>
-        </form>
+                  <FormControl>
+                    <CustomButton
+                      content="Tạo mới"
+                      disabled={!isDirty || isSubmitting}
+                      type="submit"
+                      theme="buttonCreateSm"
+                    />
+                  </FormControl>
+                </Stack>
+              </Stack>
+            </form>
+          </Box>
+        </Page>
       </Container>
 
       {message && (
