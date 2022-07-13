@@ -1,6 +1,12 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import { StepLabel } from '@mui/material';
+import {
+  FormControl,
+  InputLabel,
+  MenuItem,
+  Select,
+  StepLabel
+} from '@mui/material';
 import { StepContent } from '@mui/material';
 import { Step } from '@mui/material';
 import { Stepper } from '@mui/material';
@@ -64,8 +70,36 @@ const defaultValues = {
   adbooking: '',
   agency: '',
   is_sales: true,
-  enabled: true
+  enabled: true,
+  department_id: 209
 };
+
+const departments = [
+  {
+    id: 201,
+    name: 'Kinh doanh'
+  },
+  {
+    id: 202,
+    name: 'Marketing'
+  },
+  {
+    id: 203,
+    name: 'Sản phẩm'
+  },
+  {
+    id: 204,
+    name: 'Kỹ thuật'
+  },
+  {
+    id: 205,
+    name: 'Kế toán'
+  },
+  {
+    id: 209,
+    name: 'Khác'
+  }
+];
 
 // Main
 export function UsersCpanel() {
@@ -259,6 +293,33 @@ export function UsersCpanel() {
             )}
           />
 
+          <FormControl>
+            <InputLabel id="department_id_label">Bộ phận</InputLabel>
+            <Controller
+              name="department_id"
+              control={control}
+              render={({ field: { onChange, onBlur, value, ref } }) => (
+                <Select
+                  style={{ width: 198 }}
+                  onChange={onChange}
+                  onBlur={onBlur}
+                  value={value}
+                  inputRef={ref}
+                  labelId="department_id_label"
+                  label="Bộ phận"
+                >
+                  {departments.map(department => (
+                    <MenuItem key={department.id} value={department.id}>
+                      {department.name}
+                    </MenuItem>
+                  ))}
+                </Select>
+              )}
+            />
+          </FormControl>
+        </Stack>
+
+        <Stack sx={{ mb: 2 }} gap={2} direction="row" flexWrap="wrap">
           <Controller
             name="nick_name"
             control={control}
@@ -287,7 +348,6 @@ export function UsersCpanel() {
             )}
           />
         </Stack>
-
         <Stack sx={{ mb: 2 }} gap={2} direction="row" flexWrap="wrap">
           <Controller
             name="zalo"
@@ -380,6 +440,7 @@ export function UsersCpanel() {
           />
         </Stack>
         <CustomButton
+          theme="buttonCreateSm"
           type="submit"
           disabled={isSubmitting || (isEdit ? !isDirty : false)}
           content={isEdit ? 'Áp dụng' : 'Thêm mới'}
@@ -420,7 +481,11 @@ export function UsersCpanel() {
               <StepLabel>Thêm mới tài khoản nhân viên</StepLabel>
               <StepContent>
                 <Stack direction="row" justifyContent="space-between" mb={2}>
-                  <CustomButton content="Trở lại" onClick={handleBack} />
+                  <CustomButton
+                    theme="buttonBackSm"
+                    content="Trở lại"
+                    onClick={handleBack}
+                  />
                 </Stack>
                 {AddUpdateCpanel}
               </StepContent>
