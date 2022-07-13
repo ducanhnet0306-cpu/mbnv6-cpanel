@@ -10,6 +10,7 @@ import { otpAction, userAction } from 'redux/actions';
 import { yupResolver } from '@hookform/resolvers/yup';
 import PropTypes from 'prop-types';
 import { resources } from 'resources';
+import CustomButton from 'components/common/custom-button';
 
 const defaultSx = { width: 350 };
 
@@ -115,9 +116,7 @@ const CheckPhone = ({ isRegister, onSuccess }) => {
             )}
           />
 
-          <Button variant="outlined" sx={defaultSx} type="submit">
-            Tiếp tục
-          </Button>
+          <CustomButton type="submit" content="Tiếp tục" />
         </Stack>
       </form>
     </>
