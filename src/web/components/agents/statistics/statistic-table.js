@@ -7,7 +7,7 @@ import {
   TableCell,
   TableBody
 } from '@mui/material';
-import { formatCurrency } from 'utils';
+import { formatNumber } from 'utils';
 
 export const StatisticTable = ({ statistics, hasAmount }) => {
   return (
@@ -30,13 +30,11 @@ export const StatisticTable = ({ statistics, hasAmount }) => {
                     '&:last-child td, &:last-child th': { border: 0 }
                   }}
                 >
-                  <TableCell component="th" scope="row">
-                    {statisticItem.name}
-                  </TableCell>
+                  <TableCell>{statisticItem.name}</TableCell>
                   <TableCell>{statisticItem.quantity}</TableCell>
                   {hasAmount && (
                     <TableCell>
-                      {formatCurrency(statisticItem.amount || 0)}
+                      {formatNumber(statisticItem.amount || 0)}
                     </TableCell>
                   )}
                 </TableRow>

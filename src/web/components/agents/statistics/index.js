@@ -10,25 +10,27 @@ import { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { agentAction, userAction } from 'redux/actions';
 import { CollapseList, CollapseListItem, DataDisplay } from 'components/common';
-import { formatCurrency } from 'utils';
+import { formatDateTime, formatNumber } from 'utils';
 import { StatisticTable } from './statistic-table';
+import { StatisticComissionTable } from './statistic-commission-table';
+import { addMonths } from 'date-fns';
 
 const collapseWidth = '600px';
+const commissionFormatDate = 'MM/yyyy';
 
 export const StatisticAgent = ({ agent, open, handleClose }) => {
   const dispatch = useDispatch();
 
   const today = new Date();
-  const month = today.getMonth() + 1;
-  const beforeMonth = today.getMonth();
+  const lastMonth = addMonths(today, -1);
 
   const {
     getStatisticMember: { statisticMember },
-    getStatisticCommission: { statisticCommission },
+    getStatisticCommission: { statisticCommission: curMonthCommission },
     getStatisticTransaction: { statisticTransaction },
     getStatisticInvoice: { statisticInvoice },
     getStatisticPosting: { statisticPosting },
-    getCommission: { commission }
+    getCommission: { commission: lastMonthCommission }
   } = useSelector(state => state.agent);
   const {
     getUserAccount: { userAccount }
@@ -108,40 +110,41 @@ export const StatisticAgent = ({ agent, open, handleClose }) => {
           </CollapseList>
 
           <CollapseList title="Thông tin hoa hồng" maxWidth={collapseWidth}>
-            <CollapseListItem>
-              <DataDisplay
-                label={'Hoa hồng tháng ' + beforeMonth}
-                content={formatCurrency(commission.commission || 0)}
-              />
-            </CollapseListItem>
-
-            <CollapseListItem>
-              <DataDisplay
-                label={'Hoa hồng tháng ' + month}
-                content={formatCurrency(statisticCommission.commission || 0)}
-              />
-            </CollapseListItem>
+            <StatisticComissionTable
+              data={[
+                {
+                  ...curMonthCommission,
+                  key: 1,
+                  month: formatDateTime(today, commissionFormatDate)
+                },
+                {
+                  ...lastMonthCommission,
+                  key: 2,
+                  month: formatDateTime(lastMonth, commissionFormatDate)
+                }
+              ]}
+            />
           </CollapseList>
 
           <CollapseList title="Thông tin tài khoản" maxWidth={collapseWidth}>
             <CollapseListItem>
               <DataDisplay
                 label="Tài khoản chính"
-                content={formatCurrency(userAccount.account_amount || 0)}
+                content={formatNumber(userAccount.account_amount || 0)}
               />
             </CollapseListItem>
 
             <CollapseListItem>
               <DataDisplay
                 label="Tài khoản KM"
-                content={formatCurrency(userAccount.account_bonus || 0)}
+                content={formatNumber(userAccount.account_bonus || 0)}
               />
             </CollapseListItem>
 
             <CollapseListItem>
               <DataDisplay
                 label="Tổng"
-                content={formatCurrency(
+                content={formatNumber(
                   userAccount.account_bonus + userAccount.account_amount || 0
                 )}
               />
