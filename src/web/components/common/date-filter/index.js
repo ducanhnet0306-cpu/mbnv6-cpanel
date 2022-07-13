@@ -141,76 +141,92 @@ const DateFilterForm = props => {
   const disabled = props.disabled;
 
   const [key, setKey] = useState(
-    props.value.keyDate !== undefined ? props.value.keyDate : dateOptions[0].key
+    props.value.keyDate !== undefined
+      ? dateOptions.find(x => x.key == props.value.keyDate) === undefined
+        ? dateOptions[0].key
+        : props.value.keyDate
+      : dateOptions[0].key
   );
   const [from, setFrom] = useState(
     props.value.beginDate != '' && props.value.beginDate !== undefined
       ? props.value.beginDate
-      : ''
+      : new Date()
   );
   const [to, setTo] = useState(
     props.value.endDate != '' && props.value.endDate !== undefined
       ? props.value.endDate
-      : ''
+      : new Date()
   );
+
   const [beginDateError, setBeginDateError] = useState(defaultError);
   const [endDateError, setEndDateError] = useState(defaultError);
-
   useEffect(() => {
-    setValues(key);
+    if (props.value) {
+      if (!props.value.error) {
+        var item = dateOptions.find(x => x.key == key);
+        if (item) {
+          if (item.key === DATE_RANGE_TYPES.FROM_TO) {
+            dateChange(from, to, item.key);
+          } else {
+            dateChange(item.range.beginDate, item.range.endDate, item.key);
+          }
+        }
+      }
+    }
   }, []);
 
-  const onDateChange = event => {
-    if (event.target.value) {
-      setValues(event.target.value);
+  useEffect(() => {
+    if (props.value) {
+      if (!props.value.error) {
+        setValues(props.value.keyDate);
+      }
     }
-  };
+  }, [props.value]);
 
-  const setValues = key => {
-    var item = dateOptions.find(x => x.key == key);
+  const onDateChange = event => {
+    var item = dateOptions.find(x => x.key == event.target.value);
 
-    setBeginDateError(defaultError);
-    setEndDateError(defaultError);
     if (item) {
-      setKey(item.key);
       if (item.key === DATE_RANGE_TYPES.FROM_TO) {
-        setFrom(
-          props.value.beginDate != '' && props.value.beginDate !== undefined
-            ? new Date(props.value.beginDate)
-            : ''
-        );
-        setTo(
-          props.value.endDate != '' && props.value.endDate !== undefined
-            ? new Date(props.value.endDate)
-            : ''
-        );
-        dateChange(from, to, DATE_RANGE_TYPES.FROM_TO);
+        dateChange(props.value.beginDate, props.value.endDate, item.key);
       } else {
-        setFrom(item.range.beginDate);
-        setTo(item.range.endDate);
         dateChange(item.range.beginDate, item.range.endDate, item.key);
       }
     }
   };
 
-  const onSelectDateFrom = date => {
-    setKey(DATE_RANGE_TYPES.FROM_TO);
-    if (isDateValid(date)) {
-      setFrom(date);
-      dateChange(date, to, DATE_RANGE_TYPES.FROM_TO);
-    } else {
-      setFrom(date);
+  const setValues = key => {
+    var item = dateOptions.find(x => x.key == key);
+    if (item) {
+      setKey(item.key);
+      if (item.key === DATE_RANGE_TYPES.FROM_TO) {
+        setFrom(
+          props.value.beginDate != '' &&
+            props.value.beginDate !== undefined &&
+            props.value.beginDate !== null
+            ? new Date(props.value.beginDate)
+            : ''
+        );
+        setTo(
+          props.value.endDate !== '' &&
+            props.value.endDate !== undefined &&
+            props.value.endDate !== null
+            ? new Date(props.value.endDate)
+            : ''
+        );
+      } else {
+        setFrom(item.range.beginDate);
+        setTo(item.range.endDate);
+      }
     }
   };
 
+  const onSelectDateFrom = date => {
+    dateChange(date, to, DATE_RANGE_TYPES.FROM_TO);
+  };
+
   const onSelectDateTo = date => {
-    setKey(DATE_RANGE_TYPES.FROM_TO);
-    if (isDateValid(date)) {
-      setTo(date);
-      dateChange(from, date, DATE_RANGE_TYPES.FROM_TO);
-    } else {
-      setTo(date);
-    }
+    dateChange(from, date, DATE_RANGE_TYPES.FROM_TO);
   };
 
   const dateChange = (fromDate, toDate, keyDate) => {
@@ -279,13 +295,6 @@ const DateFilterForm = props => {
         beginDate: getDate(from),
         endDate: getDate(to),
         keyDate: DATE_RANGE_TYPES.FROM_TO
-      });
-    } else {
-      props.onChange({
-        error: false,
-        beginDate: getDate(from),
-        endDate: getDate(to),
-        keyDate: key
       });
     }
   }, [beginDateError, endDateError]);

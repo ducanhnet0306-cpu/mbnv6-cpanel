@@ -8,9 +8,11 @@ import {
   InputLabel,
   CircularProgress,
   Backdrop,
-  Alert
+  Alert,
+  useMediaQuery
 } from '@mui/material';
-import { ComboBox, DateFilterForm } from 'components/common';
+import { device } from 'styles/break-points';
+import { ComboBox, DateFilterForm, Modal } from 'components/common';
 import { useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { userAction } from 'redux/actions';
@@ -18,7 +20,10 @@ import {
   parseHashLocation,
   DATE_RANGE_TYPES,
   formatDateTime,
-  formatNumber
+  formatNumber,
+  defaultDateFormat,
+  dateOnlyFormat,
+  DeviceWidth
 } from 'utils';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Controller, useForm } from 'react-hook-form';
@@ -44,6 +49,7 @@ import { thirtyDaysAgo } from 'components/common/date-filter/date';
 const defaultSize = 'small';
 const defaultSpacing = 3;
 const defaultSx = { width: 250 };
+const defaultSxForMobile = { width: 180 };
 const BC_data = [{ label: 'Tài khoản' }];
 
 const keywordTypes = [
@@ -170,11 +176,31 @@ const defaultColumns = [
 const defaultRangeDate = {
   error: false,
   keyDate: DATE_RANGE_TYPES.THIRTY_DAYS,
-  beginDate: new Date(thirtyDaysAgo), // Ngày default cho ô Ngày bắt đầu
-  endDate: new Date() // Ngày default cho ô Ngày ngày kết thúc
+  beginDate: formatDateTime(thirtyDaysAgo, dateOnlyFormat), // Ngày default cho ô Ngày bắt đầu
+  endDate: formatDateTime(new Date(), dateOnlyFormat) // Ngày default cho ô Ngày ngày kết thúc
 };
-
+const defaultValues = {
+  keyword_type: keywordTypes[0].value,
+  keyword: '',
+  is_agent: agentTypes[0].value,
+  is_cpanel: cpanelTypes[0].value,
+  manage_by: 0,
+  date_type: dateTypes[0].value,
+  key_date: DATE_RANGE_TYPES.THIRTY_DAYS,
+  start_date: '',
+  end_date: '',
+  user_type: defaultUserType,
+  manage_type: manageTypes[0].value
+};
 const Account = () => {
+  const [openFilterModal, setOpenFilterModal] = useState(false);
+
+  const [oldFilter, setOldFilter] = useState(undefined);
+  const [oldRangeDate, setOldRangeDate] = useState(undefined);
+
+  const [useFilter, setUseFilter] = useState(false);
+  const matches = useMediaQuery(`(min-width:${DeviceWidth.Mobile}px)`);
+
   const dispatch = useDispatch();
   const router = useRouter();
 
@@ -188,7 +214,7 @@ const Account = () => {
 
   const [curPage, setCurPage] = useState(defaultPage);
 
-  const [rangeDate, setRangeDate] = useState(undefined);
+  const [rangeDate, setRangeDate] = useState(defaultRangeDate);
 
   const {
     control,
@@ -199,19 +225,7 @@ const Account = () => {
     getValues,
     formState: { errors }
   } = useForm({
-    defaultValues: {
-      keyword_type: keywordTypes[0].value,
-      keyword: '',
-      is_agent: agentTypes[0].value,
-      is_cpanel: cpanelTypes[0].value,
-      manage_by: 0,
-      date_type: dateTypes[0].value,
-      key_date: DATE_RANGE_TYPES.FROM_TO,
-      start_date: '',
-      end_date: '',
-      user_type: defaultUserType,
-      manage_type: manageTypes[0].value
-    },
+    defaultValues: defaultValues,
     resolver: yupResolver(schema),
     mode: 'onBlur'
   });
@@ -219,6 +233,7 @@ const Account = () => {
   const fetchUsers = (params, offset, limit) => {
     params.offset = offset;
     params.limit = limit;
+
     setValue('offset', offset);
     // Thêm hash url.
     router.push(
@@ -231,7 +246,6 @@ const Account = () => {
         shallow: true
       }
     );
-
     dispatch(userAction.filterUsers.request(params));
   };
 
@@ -391,6 +405,74 @@ const Account = () => {
       }
     ];
   });
+
+  // handle modal
+  useEffect(() => {
+    // code ẩn modal khi màng hình lớn.
+    if (matches) {
+      setOpenFilterModal(false);
+    }
+  }, [matches]);
+
+  // handle filter when open popup
+  const handleFilterModal = useDefault => {
+    let params = getValues();
+
+    // set default for filters
+    if (useDefault) {
+      params = {
+        ...defaultValues,
+        keyword: getValues('keyword'),
+        keyword_type: getValues('keyword_type'),
+        start_date: defaultRangeDate.beginDate,
+        end_date: defaultRangeDate.endDate,
+        key_date: defaultRangeDate.keyDate
+      };
+      setRangeDate(defaultRangeDate);
+      reset(params);
+    }
+
+    router.push(
+      {
+        pathname: '/users',
+        hash: stringify({
+          ...params,
+          offset: 0,
+          limit: defaultLimit
+        })
+      },
+      undefined,
+      {
+        shallow: true
+      }
+    );
+
+    setUseFilter(true);
+  };
+  const handleCloseModal = () => {
+    if (!useFilter) {
+      // if not apply, undo filters
+      undo();
+    }
+    setOpenFilterModal(false);
+    setUseFilter(false);
+  };
+
+  const handleOpenModal = () => {
+    setOldFilter(getValues());
+    setOldRangeDate(rangeDate);
+
+    setOpenFilterModal(true);
+  };
+
+  const undo = () => {
+    reset(oldFilter);
+    setRangeDate(oldRangeDate);
+
+    setOldFilter(undefined);
+    setOldRangeDate(undefined);
+  };
+
   return (
     <>
       <Head>
@@ -411,137 +493,173 @@ const Account = () => {
         />
         <br />
         <Box fullWidth>
-          <Stack spacing={defaultSpacing}>
+          <Stack>
             <form onSubmit={onSubmit}>
-              <Stack
-                direction={{ xs: 'column', sm: 'row' }}
-                spacing={{ xs: 1, sm: 2, md: 4 }}
-                alignItems="center"
+              <Modal
+                isVisible={openFilterModal}
+                isShowButtonClose={true}
+                renderHeader={() => <>Bộ lọc</>}
+                onClose={() => handleCloseModal()}
+                cssBody={`
+                          ${device.down.sm`
+                            max-width: 350px;
+                          `}
+                          max-width: 350px;
+                        `}
+                useModal={matches && !openFilterModal}
               >
-                <FormControl sx={defaultSx}>
-                  <InputLabel id="date_type_label">Loại thời gian</InputLabel>
-                  <Controller
-                    name="date_type"
-                    control={control}
-                    render={({ field }) => (
-                      <Select
-                        {...field}
-                        labelId="date_type_label"
-                        label="Loại thời gian"
-                        size={defaultSize}
-                      >
-                        {dateTypes.map(item => (
-                          <MenuItem key={item.value} value={item.value}>
-                            {item.label}
-                          </MenuItem>
-                        ))}
-                      </Select>
-                    )}
-                  />
-                </FormControl>
-                {rangeDate !== undefined && (
-                  <DateFilterForm
-                    width={200}
-                    spacing={2}
-                    direction="row"
-                    size={defaultSize}
-                    value={rangeDate}
-                    onChange={setRangeDate}
-                  />
-                )}
-              </Stack>
-              <Stack
-                direction={{ xs: 'column', sm: 'row' }}
-                spacing={{ xs: 1, sm: 2, md: 4 }}
-                alignItems="center"
-                marginTop={3}
-              >
-                <FormControl sx={defaultSx}>
-                  <InputLabel id="agent_type_label">Đại lý</InputLabel>
-                  <Controller
-                    name="is_agent"
-                    control={control}
-                    render={({ field }) => (
-                      <Select
-                        {...field}
-                        labelId="agent_type_label"
-                        label="Đại lý"
-                        size={defaultSize}
-                      >
-                        {agentTypes.map(item => (
-                          <MenuItem key={item.value} value={item.value}>
-                            {item.label}
-                          </MenuItem>
-                        ))}
-                      </Select>
-                    )}
-                  />
-                </FormControl>
-                <FormControl sx={defaultSx}>
-                  <InputLabel id="cpanel_type_label">Nhân viên</InputLabel>
-                  <Controller
-                    name="is_cpanel"
-                    control={control}
-                    render={({ field }) => (
-                      <Select
-                        {...field}
-                        labelId="cpanel_type_label"
-                        label="Nhân viên"
-                        size={defaultSize}
-                      >
-                        {cpanelTypes.map(item => (
-                          <MenuItem key={item.value} value={item.value}>
-                            {item.label}
-                          </MenuItem>
-                        ))}
-                      </Select>
-                    )}
-                  />
-                </FormControl>
-                <FormControl sx={defaultSx}>
-                  <InputLabel id="user_type_label">Loại gói</InputLabel>
-                  <Controller
-                    name="user_type"
-                    control={control}
-                    render={({ field }) => (
-                      <Select
-                        {...field}
-                        labelId="user_type_label"
-                        label="Loại gói"
-                        size={defaultSize}
-                      >
-                        <MenuItem value={0}>Tất cả</MenuItem>
+                <Stack
+                  direction={matches ? { xs: 'column', sm: 'row' } : 'column'}
+                  spacing={{ xs: 1, sm: 2, md: 2 }}
+                  alignItems="center"
+                >
+                  <FormControl sx={defaultSx}>
+                    <InputLabel id="date_type_label">Loại thời gian</InputLabel>
+                    <Controller
+                      name="date_type"
+                      control={control}
+                      render={({ field }) => (
+                        <Select
+                          {...field}
+                          labelId="date_type_label"
+                          label="Loại thời gian"
+                          size={defaultSize}
+                        >
+                          {dateTypes.map(item => (
+                            <MenuItem key={item.value} value={item.value}>
+                              {item.label}
+                            </MenuItem>
+                          ))}
+                        </Select>
+                      )}
+                    />
+                  </FormControl>
+                  <FormControl>
+                    <DateFilterForm
+                      width={250}
+                      spacing={{ xs: 1, sm: 2, md: 2 }}
+                      direction={
+                        matches ? { xs: 'column', sm: 'row' } : 'column'
+                      }
+                      size={defaultSize}
+                      value={rangeDate}
+                      onChange={setRangeDate}
+                    />
+                  </FormControl>
+                </Stack>
 
-                        {userTypes.map(item => (
-                          <MenuItem key={item.id} value={item.id}>
-                            {item.name}
-                          </MenuItem>
-                        ))}
-                      </Select>
-                    )}
-                  />
-                </FormControl>
-                <FormControl sx={defaultSx}>
-                  <ComboBox
-                    options={compactCpanels}
-                    label="Nhân viên chăm sóc"
-                    labelAttribute="user_name"
-                    valueAttribute="id"
-                    value={watch('manage_by')}
-                    onChange={v => {
-                      setValue('manage_by', v || 0);
-                    }}
-                    size={defaultSize}
-                  />
-                </FormControl>
-              </Stack>
+                <Stack
+                  direction={matches ? { xs: 'column', sm: 'row' } : 'column'}
+                  spacing={{ xs: 1, sm: 2, md: 2 }}
+                  alignItems="center"
+                  marginTop={3}
+                >
+                  <FormControl sx={defaultSx}>
+                    <InputLabel id="agent_type_label">Đại lý</InputLabel>
+                    <Controller
+                      name="is_agent"
+                      control={control}
+                      render={({ field }) => (
+                        <Select
+                          {...field}
+                          labelId="agent_type_label"
+                          label="Đại lý"
+                          size={defaultSize}
+                        >
+                          {agentTypes.map(item => (
+                            <MenuItem key={item.value} value={item.value}>
+                              {item.label}
+                            </MenuItem>
+                          ))}
+                        </Select>
+                      )}
+                    />
+                  </FormControl>
+                  <FormControl sx={defaultSx}>
+                    <InputLabel id="cpanel_type_label">Nhân viên</InputLabel>
+                    <Controller
+                      name="is_cpanel"
+                      control={control}
+                      render={({ field }) => (
+                        <Select
+                          {...field}
+                          labelId="cpanel_type_label"
+                          label="Nhân viên"
+                          size={defaultSize}
+                        >
+                          {cpanelTypes.map(item => (
+                            <MenuItem key={item.value} value={item.value}>
+                              {item.label}
+                            </MenuItem>
+                          ))}
+                        </Select>
+                      )}
+                    />
+                  </FormControl>
+                  <FormControl sx={defaultSx}>
+                    <InputLabel id="user_type_label">Loại gói</InputLabel>
+                    <Controller
+                      name="user_type"
+                      control={control}
+                      render={({ field }) => (
+                        <Select
+                          {...field}
+                          labelId="user_type_label"
+                          label="Loại gói"
+                          size={defaultSize}
+                        >
+                          <MenuItem value={0}>Tất cả</MenuItem>
+
+                          {userTypes.map(item => (
+                            <MenuItem key={item.id} value={item.id}>
+                              {item.name}
+                            </MenuItem>
+                          ))}
+                        </Select>
+                      )}
+                    />
+                  </FormControl>
+                  <FormControl sx={defaultSx}>
+                    <ComboBox
+                      options={compactCpanels}
+                      label="Nhân viên chăm sóc"
+                      labelAttribute="user_name"
+                      valueAttribute="id"
+                      value={watch('manage_by')}
+                      onChange={v => {
+                        setValue('manage_by', v || 0);
+                      }}
+                      size={defaultSize}
+                    />
+                  </FormControl>
+                </Stack>
+                <Stack
+                  direction={matches ? { xs: 'column', sm: 'row' } : 'column'}
+                  spacing={{ xs: 1, sm: 2, md: 4 }}
+                  alignItems="center"
+                  marginTop={3}
+                >
+                  <Stack direction="row" spacing={1}>
+                    <CustomButton
+                      content="Xóa bộ lọc"
+                      hidden={matches}
+                      onClick={() => handleFilterModal(true)}
+                    />
+                    <CustomButton
+                      content="Áp dụng"
+                      hidden={matches}
+                      onClick={() => handleFilterModal(false)}
+                    />
+                  </Stack>
+                </Stack>
+              </Modal>
               <Stack
                 direction={{ xs: 'column', sm: 'row' }}
-                spacing={{ xs: 1, sm: 2, md: 4 }}
+                spacing={{ xs: 1, sm: 2, md: 2 }}
                 alignItems="center"
                 marginTop={3}
               >
-                <FormControl sx={defaultSx}>
+                <FormControl sx={matches ? defaultSx : defaultSxForMobile}>
                   <InputLabel id="keyword_type_label">Loại từ khóa</InputLabel>
                   <Controller
                     name="keyword_type"
@@ -562,7 +680,10 @@ const Account = () => {
                     )}
                   />
                 </FormControl>
-                <FormControl sx={defaultSx} margin="normal">
+                <FormControl
+                  sx={matches ? defaultSx : defaultSxForMobile}
+                  margin="normal"
+                >
                   <Controller
                     name="keyword"
                     control={control}
@@ -582,6 +703,12 @@ const Account = () => {
                   disabled={
                     loading || (rangeDate !== undefined && rangeDate.error)
                   }
+                />
+                <CustomButton
+                  content="Bộ lọc"
+                  theme="buttonFilterSm"
+                  hidden={matches}
+                  onClick={() => handleOpenModal()}
                 />
               </Stack>
             </form>
