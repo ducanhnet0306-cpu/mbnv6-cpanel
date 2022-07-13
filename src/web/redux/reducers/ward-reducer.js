@@ -1,4 +1,4 @@
-import { addIndex } from 'utils';
+import { addIndex, DEFAULT_MSG, MSG_TYPES } from 'utils';
 import { wardAction } from '../actions/ward-action';
 
 export const initialState = {
@@ -16,7 +16,9 @@ export const initialState = {
     content: null
   },
   onDelete: false,
-  ward: { value: {}, _id: 0 }
+  ward: { value: {}, _id: 0 },
+  /** Item chung cho Add/Modify. */
+  modifyWard: { id: undefined, loading: false, message: { ...DEFAULT_MSG } }
 };
 
 function wardReducer(state = initialState, action) {
@@ -47,7 +49,7 @@ function wardReducer(state = initialState, action) {
         ...initialState,
         open: true,
         message: {
-          type: 'error',
+          type: MSG_TYPES.ERROR,
           content: error.message
         }
       };
@@ -84,74 +86,52 @@ function wardReducer(state = initialState, action) {
       };
     }
 
-    // POST.
-    case wardAction.addWard.REQUEST: {
+    // Modify (Add/Update).
+    case wardAction.addWard.REQUEST:
+    case wardAction.editWard.REQUEST:
       return {
         ...state,
-        loading: true,
-        message: null
+        modifyWard: { id: null, loading: true, message: { ...DEFAULT_MSG } }
       };
-    }
-
-    case wardAction.addWard.SUCCESS: {
+    case wardAction.addWard.SUCCESS:
       return {
         ...state,
-        loading: false,
-        open: true,
-        message: {
-          type: 'success',
-          content: response.message
+        modifyWard: {
+          ...state.modifyWard,
+          loading: false,
+          message: {
+            type: MSG_TYPES.SUCCESS,
+            content: response.message
+          }
         }
       };
-    }
-
-    case wardAction.addWard.FAILURE: {
+    case wardAction.editWard.SUCCESS:
       return {
         ...state,
-        loading: false,
-        open: true,
-        message: {
-          type: 'error',
-          content: error.message
+        modifyWard: {
+          ...state.modifyWard,
+          loading: false,
+          message: { type: MSG_TYPES.SUCCESS, content: response.message }
         }
       };
-    }
-
-    // PUT.
-    case wardAction.editWard.REQUEST: {
+    case wardAction.addWard.FAILURE:
+    case wardAction.editWard.FAILURE:
       return {
         ...state,
-        loading: true,
-        message: null
-      };
-    }
-
-    case wardAction.editWard.SUCCESS: {
-      delete p.type;
-
-      return {
-        ...state,
-        result: { ...p },
-        loading: false,
-        open: true,
-        message: {
-          type: 'success',
-          content: response.message
+        modifyWard: {
+          ...state.modifyWard,
+          loading: false,
+          message: { type: MSG_TYPES.ERROR, content: action.error?.message }
         }
       };
-    }
 
-    case wardAction.editWard.FAILURE: {
+    // Clear modify data.
+    case wardAction.CLEAR_ALL_MODIFY_WARD:
       return {
         ...state,
-        loading: false,
-        open: true,
-        message: {
-          type: 'error',
-          content: error.message
-        }
+        wardById: { ...initialState.wardById },
+        modifyWard: { id: null, loading: false, message: { ...DEFAULT_MSG } }
       };
-    }
 
     // DELETE.
     case wardAction.deleteWard.REQUEST: {
