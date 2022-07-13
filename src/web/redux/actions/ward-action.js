@@ -13,6 +13,8 @@ export const wardAction = {
 
   CLEAN_MESSAGE: 'WARD_CLEAN_MESSAGE',
   cleanMessage: () => action(wardAction.CLEAN_MESSAGE, {}),
+  CLEAR_ALL_MODIFY_WARD: 'WARD_CLEAR_ALL_MODIFY_WARD',
+  clearAllModifyWard: () => action(wardAction.CLEAR_ALL_MODIFY_WARD),
 
   // Saga watchers.
   saga: {
