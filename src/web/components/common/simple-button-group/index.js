@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/dist/client/link';
 
 export default function SimpleButtonGroup({
+  borderRadius,
   buttonGroup,
   height,
   width,
@@ -68,19 +69,23 @@ export default function SimpleButtonGroup({
     <div>
       <Button
         style={{
+          background: '#0671CA',
+          '&:hover': {
+            background: '#0A5999'
+          },
           height: height,
           width: width,
           minWidth: minWidth,
-          padding: padding
+          padding: padding,
+          borderRadius: borderRadius
         }}
         variant="outlined"
         aria-controls={open ? 'button-group' : undefined}
         aria-haspopup="true"
         aria-expanded={open ? 'true' : undefined}
         onClick={handleClick}
-        startIcon={startIcon}
       >
-        {startIcon === undefined && <>...</>}
+        {startIcon !== undefined ? startIcon : <>...</>}
       </Button>
       <Menu
         id="button-group"
@@ -104,5 +109,6 @@ SimpleButtonGroup.defaultProps = {
   width: 50,
   minWidth: 20,
   startIcon: undefined,
-  padding: undefined
+  padding: undefined,
+  borderRadius: 0
 };

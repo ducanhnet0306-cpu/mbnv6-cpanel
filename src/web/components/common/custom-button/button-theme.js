@@ -57,28 +57,31 @@ const buttonTheme = {
   popular: setupTheme(buttonSm, undefined)
 };
 
-export function getButtonTheme(nameOfTheme, width, height) {
+export function getButtonTheme(nameOfTheme, width, height, showOnlyStartIcon) {
   let theme = buttonTheme[nameOfTheme];
 
   if (theme === undefined) {
     return createTheme({ ...buttonTheme['popular'] });
   }
-  return createTheme(
-    setupTheme(
-      {
-        ...theme.components.MuiButton.styleOverrides.root,
-        width:
-          width > 0
-            ? `${width}px`
-            : theme.components.MuiButton.styleOverrides.root.width,
-        height:
-          height > 0
-            ? `${height}px`
-            : theme.components.MuiButton.styleOverrides.root.height
-      },
-      theme.components.MuiButton.defaultProps !== undefined
-        ? theme.components.MuiButton.defaultProps.startIcon
-        : undefined
-    )
-  );
+  return {
+    theme: createTheme(
+      setupTheme(
+        {
+          ...theme.components.MuiButton.styleOverrides.root,
+          width:
+            width > 0
+              ? `${width}px`
+              : theme.components.MuiButton.styleOverrides.root.width,
+          height:
+            height > 0
+              ? `${height}px`
+              : theme.components.MuiButton.styleOverrides.root.height
+        },
+        !showOnlyStartIcon
+          ? theme.components.MuiButton.defaultProps?.startIcon
+          : undefined
+      )
+    ),
+    icon: theme.components.MuiButton.defaultProps?.startIcon
+  };
 }
