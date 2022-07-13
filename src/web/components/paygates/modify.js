@@ -14,7 +14,6 @@ import {
 import { Controller, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { parse, stringify } from 'query-string';
-import { MainContent } from 'components/layout/common';
 import { resources } from 'resources';
 import { paygateAction, sourceAction, userAction } from 'redux/actions';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -143,7 +142,7 @@ const ModifyPaygates = ({ type }) => {
 
   // Render.
   return (
-    <MainContent>
+    <>
       <Container maxWidth="sm">
         {type === 'add' ? (
           <h1>Thêm cổng thanh toán</h1>
@@ -283,7 +282,9 @@ const ModifyPaygates = ({ type }) => {
 
               <MoneyTextBox
                 value={watch('debt_limit')}
-                onChange={value => setValue('debt_limit', value)}
+                onChange={value =>
+                  setValue('debt_limit', value, { shouldDirty: true })
+                }
                 error={!!errors.debt_limit}
                 helperText={errors.debt_limit?.message}
                 size={INPUT_SIZE}
@@ -341,7 +342,7 @@ const ModifyPaygates = ({ type }) => {
           </Stack>
         </form>
       </Container>
-    </MainContent>
+    </>
   );
 };
 
