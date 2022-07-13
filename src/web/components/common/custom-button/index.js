@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import { getButtonTheme } from './button-theme';
 
 function CustomButton({
+  showOnlyStartIcon,
   type,
   theme,
   content,
@@ -12,21 +13,28 @@ function CustomButton({
   height,
   hidden
 }) {
+  let { theme: buttonTheme, icon } = getButtonTheme(
+    theme,
+    width,
+    height,
+    showOnlyStartIcon
+  );
   return (
-    <ThemeProvider theme={getButtonTheme(theme, width, height)}>
+    <ThemeProvider theme={buttonTheme}>
       <Button
         type={type}
         onClick={onClick}
         disabled={disabled}
         style={hidden ? { display: 'none' } : undefined}
       >
-        {content}
+        {!showOnlyStartIcon ? content : icon}
       </Button>
     </ThemeProvider>
   );
 }
 
 CustomButton.propTypes = {
+  showOnlyStartIcon: PropTypes.bool,
   theme: PropTypes.string,
   type: PropTypes.string,
   content: PropTypes.any,
@@ -38,6 +46,7 @@ CustomButton.propTypes = {
   hidden: PropTypes.bool
 };
 CustomButton.defaultProps = {
+  showOnlyStartIcon: false,
   theme: 'popular',
   type: 'button',
   content: 'Button Text',

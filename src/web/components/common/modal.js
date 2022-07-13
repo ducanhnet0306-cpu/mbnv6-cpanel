@@ -183,7 +183,6 @@ const ModalFooter = styled.div`
 
 function Modal(props) {
   const {
-    children,
     isVisible,
     renderHeader,
     renderContent,
@@ -194,8 +193,7 @@ function Modal(props) {
     onOverlayClick,
     onButtonCloseClick,
     mobileFull,
-    isShowBorderHeader,
-    useModal
+    isShowBorderHeader
   } = props;
 
   const delayOpenRef = useRef(null);
@@ -239,8 +237,6 @@ function Modal(props) {
   const _renderContent = () => {
     if (renderContent) {
       return renderContent();
-    } else {
-      return children;
     }
     return null;
   };
@@ -298,7 +294,6 @@ function Modal(props) {
         document.removeEventListener('keyup', () => {});
       };
     }, [isVisible, onClose]);
-    if (useModal) return <>{children}</>;
     return (
       <>
         <ModalBackdrop isVisible={isVisible} />

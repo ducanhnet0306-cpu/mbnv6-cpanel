@@ -64,10 +64,7 @@ const AccountCreation = ({}) => {
 
   return (
     <MainContent>
-      <Page
-        title="Thêm mới tài khoản"
-        BreadcrumbRender={<BreadCrumb options={BC_data} />}
-      >
+      <Page BreadcrumbRender={<BreadCrumb options={BC_data} />}>
         <div style={{ paddingTop: 15 }}>
           {createUser.user === undefined ? (
             <CheckPhone isRegister onSuccess={createAccountHandler} />

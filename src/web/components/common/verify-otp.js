@@ -20,6 +20,7 @@ import { Controller, useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import { otpServices } from 'services';
 import { toast } from 'react-toastify';
+import CustomButton from './custom-button';
 
 const propTypes = {
   /**
@@ -195,22 +196,16 @@ export const VerifyOtp = ({
             {/* End of Error */}
           </Box>
           <DialogActions>
-            <Button variant="outlined" onClick={getOtp}>
-              Lấy OTP
-            </Button>
-            <Button
-              variant="outlined"
+            <CustomButton content="Lấy OTP" onClick={getOtp} />
+            <CustomButton
+              content=" Xác thực OTP"
               disabled={
                 Object.keys(errors).length > 0 ||
                 verifyOtp.otpVerify !== undefined
               }
               type="submit"
-            >
-              Xác thực OTP
-            </Button>
-            <Button variant="outlined" onClick={closeHandler}>
-              Đóng
-            </Button>
+            />
+            <CustomButton content="Đóng" onClick={closeHandler} />
           </DialogActions>
         </DialogContent>
       </form>
