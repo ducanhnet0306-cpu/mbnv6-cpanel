@@ -2,18 +2,20 @@ import { useEffect, useState } from 'react';
 import { Button, Stack, TextField } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { parse, stringify } from 'query-string';
-import { MainContent } from 'components/layout/common';
+import { Box, BreadCrumb, MainContent, Page } from 'components/layout/common';
 import { roleFunctionAction } from 'redux/actions';
 import { useRouter } from 'next/router';
 import { toast } from 'react-toastify';
 import { DataTable } from 'components/common';
+import SimpleTable from 'components/common/simple-table-design';
+import CustomButton from 'components/common/custom-button';
 
 const defaultLimit = 5;
 
-const actions = cell => {
+const actions = item => {
   const dispatch = useDispatch();
 
-  const functionId = cell.row.original.id;
+  const functionId = item.id;
 
   const { roleId } = parse(location.hash, { parseNumbers: true });
 
@@ -25,55 +27,34 @@ const actions = cell => {
 
   return (
     <>
-      <Stack direction="row" spacing={2}>
-        <Button
-          color="error"
-          id={roleId}
-          size="small"
-          variant="contained"
-          onClick={handleDelete}
-        >
-          Xóa
-        </Button>
-      </Stack>
+      <CustomButton content="Xóa" onClick={() => handleDelete()} />
     </>
   );
 };
 
 const columns = [
   {
-    Header: '#',
-    headerAlign: 'center',
-    align: 'center',
-    accessor: 'index',
-    width: 70
+    label: 'Stt',
+    id: 'index',
+    type: 'index',
+    minWidth: 70
   },
   {
-    Header: 'ID',
-    headerAlign: 'center',
-    align: 'center',
-    accessor: 'id',
-    Header: 'ID'
+    label: 'Mã',
+    id: 'code',
+    minWidth: 170
   },
   {
-    Header: 'Mã',
-    headerAlign: 'center',
-    align: 'center',
-    accessor: 'code',
-    width: 170
+    label: 'Tên',
+    id: 'name',
+    minWidth: 170
   },
   {
-    Header: 'Tên',
+    label: 'Thao tác',
     headerAlign: 'center',
-    align: 'center',
-    accessor: 'name',
-    width: 170
-  },
-  {
-    Header: 'Thao tác',
-    headerAlign: 'center',
-    align: 'center',
-    Cell: cell => actions(cell)
+    align: 'right',
+    width: 170,
+    render: item => actions(item)
   }
 ];
 
@@ -122,66 +103,50 @@ const GetFunctions = () => {
 
   // Functions.
   const GetFunctionsByRoleId = ({ roleId, keyword, offset, limit }) => {
-    setInput({ roleId, keyword, offset, limit });
+    if (offset < 0) offset = 0;
+    let params = { roleId, keyword, offset, limit };
+    setInput(params);
 
     router.push(
       {
         pathname: '/roles/functions',
-        hash: stringify({ roleId, keyword, offset, limit })
+        hash: stringify(params)
       },
       undefined,
       { shallow: true }
     );
 
-    dispatch(
-      roleFunctionAction.getFunctionsByRoleId.request({
-        roleId,
-        keyword,
-        offset,
-        limit
-      })
-    );
+    dispatch(roleFunctionAction.getFunctionsByRoleId.request(params));
   };
 
   const handleBlur = value => e => {
     setInput({ ...input, [value]: e.target.value });
   };
 
-  const handleGet = (e, page = 1) => {
-    let offset = (page - 1) * defaultLimit;
-    let params = { ...input, offset: offset };
-
-    GetFunctionsByRoleId(params);
+  const handleGet = () => {
+    GetFunctionsByRoleId({ ...input, offset: 0 });
   };
 
+  function onPageChange(type) {
+    return v =>
+      GetFunctionsByRoleId({ ...input, offset: (v - 1) * defaultLimit });
+  }
   // Render.
   return (
     <MainContent>
-      <h1>Danh sách chức năng thuộc vai trò</h1>
-
-      <br />
-
-      <Stack direction="row" spacing={2} style={{ paddingTop: '10px' }}>
-        <TextField
-          variant="outlined"
-          label="Từ khoá"
-          color="primary"
-          type="search"
-          placeholder="Nhập từ khoá để tìm kiếm"
-          onBlur={handleBlur('keyword')}
-        />
-
-        <Button
-          style={{ height: '3.5rem' }}
-          variant="contained"
-          onClick={handleGet}
-        >
-          Hiển thị
-        </Button>
-
-        <Button
-          variant="contained"
-          size="small"
+      <Page
+        BreadcrumbRender={
+          <BreadCrumb
+            options={[
+              { label: 'Danh sách vai trò', uri: '/roles' },
+              { label: 'Danh sách chức năng thuộc vai trò' }
+            ]}
+          />
+        }
+      >
+        <CustomButton
+          theme="buttonCreateSm"
+          content="Thêm chức năng"
           onClick={e => {
             e.preventDefault();
             router.push(
@@ -193,29 +158,44 @@ const GetFunctions = () => {
               { shallow: true }
             );
           }}
-        >
-          Thêm chức năng
-        </Button>
+        />
+        <br />
+        <Box fullWidth>
+          <Stack direction="row" spacing={2}>
+            <TextField
+              style={{ width: 500 }}
+              size="small"
+              variant="outlined"
+              label="Từ khoá"
+              color="primary"
+              type="search"
+              placeholder="Nhập từ khoá để tìm kiếm"
+              onBlur={handleBlur('keyword')}
+            />
 
-        <Button
-          style={{ height: '3.5rem' }}
-          variant="contained"
-          onClick={() => router.push('/roles')}
-        >
-          Back
-        </Button>
-      </Stack>
+            <CustomButton
+              theme="buttonSearchSm"
+              content="Hiển thị"
+              onClick={() => handleGet()}
+            />
+          </Stack>
+        </Box>
+      </Page>
 
       <br />
-
-      <DataTable
-        stickyHeader
-        mode="normal"
-        loading={loading}
-        columns={columns}
-        onChange={handleGet}
-        {...results}
-      />
+      <Box
+        fullWidth
+        isPadding={false}
+        style={{ maxHeight: 'calc(100vh - 64px)', marginBottom: -32 }}
+      >
+        <SimpleTable
+          columns={columns}
+          rows={results.items || []}
+          page={1 + Math.floor(input?.offset / defaultLimit)}
+          count={Math.ceil(results?.total / defaultLimit)}
+          onPageChange={onPageChange('page')}
+        />
+      </Box>
     </MainContent>
   );
 };

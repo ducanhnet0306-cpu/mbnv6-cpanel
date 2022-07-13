@@ -3,9 +3,11 @@ import { Button, Stack, TextField } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { parse, stringify } from 'query-string';
 import { DataTable, SnackbarWrapper } from 'components/common';
-import { MainContent } from 'components/layout/common';
+import { Box, BreadCrumb, MainContent, Page } from 'components/layout/common';
 import { roleAction } from 'redux/actions';
 import { useRouter } from 'next/router';
+import SimpleTable from 'components/common/simple-table-design';
+import CustomButton from 'components/common/custom-button';
 
 const GetUsers = () => {
   // Init.
@@ -13,13 +15,14 @@ const GetUsers = () => {
 
   const dispatch = useDispatch();
 
-  const { results, keyword, offset, limit, loading, open, message } =
-    useSelector(state => state.role);
+  const { results, offset, limit, loading, open, message } = useSelector(
+    state => state.role
+  );
 
   const [input, setInput] = useState({
     id: 0,
-    keyword: keyword,
-    offset: offset,
+    keyword: '',
+    offset: 0,
     limit: limit
   });
 
@@ -27,16 +30,24 @@ const GetUsers = () => {
   useEffect(() => {
     // First load/Redirect to/Refresh page, hash is available for routing.
     const { id } = parse(location.hash, { parseNumbers: true });
-
-    setInput({ ...input, id: id });
     getUsersByRoleId({ ...input, id: id });
   }, []);
 
   // Functions.
   const getUsersByRoleId = ({ id, keyword, offset, limit }) => {
-    dispatch(
-      roleAction.getUsersByRoleId.request({ id, keyword, offset, limit })
+    let params = { id, keyword, offset, limit };
+    setInput(params);
+
+    router.push(
+      {
+        pathname: '/roles/users',
+        hash: stringify(params)
+      },
+      undefined,
+      { shallow: true }
     );
+
+    dispatch(roleAction.getUsersByRoleId.request(params));
   };
 
   const handleBlur = value => e => {
@@ -47,51 +58,42 @@ const GetUsers = () => {
     dispatch(roleAction.cleanMessage());
   };
 
-  const handleGet = (e, value = 1) => {
-    let offset = value === 1 ? 0 : (value - 1) * input.limit;
-    let params = { ...input, offset: offset };
-
-    router.push(
-      {
-        pathname: '/roles/user',
-        hash: stringify(params)
-      },
-      undefined,
-      { shallow: true }
-    );
-
-    getUsersByRoleId(params);
+  const handleGet = () => {
+    getUsersByRoleId({ ...input, offset: 0 });
   };
+
+  function onPageChange(type) {
+    return v => getUsersByRoleId({ ...input, offset: (v - 1) * input.limit });
+  }
 
   // Render.
   const columns = useMemo(
     () => [
       {
-        Header: '#',
-        headerAlign: 'center',
-        align: 'center',
-        accessor: 'index',
-        width: 70
+        label: 'Stt',
+        id: 'index',
+        type: 'index',
+        minWidth: 70
       },
       {
-        Header: 'Tên tài khoản',
-        accessor: 'user_name',
-        width: 170
+        label: 'Tên tài khoản',
+        id: 'user_name',
+        minWidth: 170
       },
       {
-        Header: 'Điện thoại',
-        accessor: 'phone',
-        width: 170
+        label: 'Điện thoại',
+        id: 'phone',
+        minWidth: 170
       },
       {
-        Header: 'Mã',
-        accessor: 'code',
-        width: 170
+        label: 'Mã',
+        id: 'code',
+        minWidth: 170
       },
       {
-        Header: 'Tên',
-        accessor: 'full_name',
-        width: 170
+        label: 'Tên',
+        id: 'full_name',
+        minWidth: 170
       }
     ],
     []
@@ -99,47 +101,50 @@ const GetUsers = () => {
 
   return (
     <MainContent>
-      <h1>Danh sách tài khoản thuộc vai trò</h1>
+      <Page
+        BreadcrumbRender={
+          <BreadCrumb
+            options={[
+              { label: 'Danh sách vai trò', uri: '/roles' },
+              { label: 'Danh sách tài khoản thuộc vai trò' }
+            ]}
+          />
+        }
+      >
+        <Box fullWidth>
+          <Stack direction="row" spacing={2}>
+            <TextField
+              size="small"
+              style={{ width: 500 }}
+              variant="outlined"
+              label="Từ khoá"
+              color="primary"
+              type="search"
+              placeholder="Nhập từ khoá để tìm kiếm"
+              onBlur={handleBlur('keyword')}
+            />
 
-      <br />
-
-      <Stack direction="row" spacing={2} style={{ paddingTop: '10px' }}>
-        <TextField
-          variant="outlined"
-          label="Từ khoá"
-          color="primary"
-          type="search"
-          placeholder="Nhập từ khoá để tìm kiếm"
-          onBlur={handleBlur('keyword')}
+            <CustomButton
+              theme="buttonSearchSm"
+              content="Hiển thị"
+              onClick={() => handleGet()}
+            />
+          </Stack>
+        </Box>
+      </Page>
+      <Box
+        fullWidth
+        isPadding={false}
+        style={{ maxHeight: 'calc(100vh - 64px)', marginBottom: -32 }}
+      >
+        <SimpleTable
+          columns={columns}
+          rows={results.items || []}
+          page={1 + Math.floor(input?.offset / limit)}
+          count={Math.ceil(results?.total / limit)}
+          onPageChange={onPageChange('page')}
         />
-
-        <Button
-          style={{ height: '3.5rem' }}
-          variant="contained"
-          onClick={handleGet}
-        >
-          Hiển thị
-        </Button>
-
-        <Button
-          style={{ height: '3.5rem' }}
-          variant="contained"
-          onClick={() => router.back()}
-        >
-          Back
-        </Button>
-      </Stack>
-
-      <br />
-
-      <DataTable
-        stickyHeader
-        mode="normal"
-        loading={loading}
-        columns={columns}
-        onChange={handleGet}
-        {...results}
-      />
+      </Box>
 
       {message && (
         <SnackbarWrapper

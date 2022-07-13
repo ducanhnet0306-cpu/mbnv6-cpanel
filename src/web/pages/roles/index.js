@@ -1,11 +1,13 @@
 import { memo, useEffect, useMemo, useState } from 'react';
-import { Button, Stack, TextField } from '@mui/material';
+import { Button, FormControl, Stack, TextField } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { parse, stringify } from 'query-string';
 import { DataTable, SnackbarWrapper } from 'components/common';
-import { MainContent } from 'components/layout/common';
+import { Box, BreadCrumb, MainContent, Page } from 'components/layout/common';
 import { roleAction } from 'redux/actions';
 import { useRouter } from 'next/router';
+import SimpleTable from 'components/common/simple-table-design';
+import CustomButton from 'components/common/custom-button';
 
 const GetRoles = () => {
   // Init.
@@ -13,12 +15,12 @@ const GetRoles = () => {
 
   const dispatch = useDispatch();
 
-  const { results, keyword, offset, limit, loading, open, message, onDelete } =
+  const { results, offset, limit, loading, open, message, onDelete } =
     useSelector(state => state.role);
 
   const [input, setInput] = useState({
-    keyword: keyword,
-    offset: offset,
+    keyword: '',
+    offset: 0,
     limit: limit
   });
 
@@ -37,30 +39,15 @@ const GetRoles = () => {
   }, []);
 
   useEffect(() => {
-    if (onDelete) getRoles({ keyword, offset, limit });
+    if (onDelete) getRoles({ keyword: input.keyword, offset, limit });
   }, [onDelete]);
 
   // Functions.
   const getRoles = ({ keyword, offset, limit }) => {
-    dispatch(roleAction.getRoles.request({ keyword, offset, limit }));
-  };
+    if (offset < 0) offset = 0;
 
-  const handleBlur = value => e => {
-    setInput({ ...input, [value]: e.target.value });
-  };
-
-  const handleClean = () => {
-    dispatch(roleAction.cleanMessage());
-  };
-
-  const handleDelete = e => {
-    e.preventDefault();
-    dispatch(roleAction.deleteRole.request({ id: e.target.id }));
-  };
-
-  const handleGet = (e, value = 1) => {
-    let offset = value === 1 ? 0 : (value - 1) * input.limit;
-    let params = { ...input, offset: offset };
+    let params = { keyword, offset, limit };
+    setInput(params);
 
     router.push(
       {
@@ -71,112 +58,110 @@ const GetRoles = () => {
       { shallow: true }
     );
 
-    getRoles(params);
+    dispatch(roleAction.getRoles.request(params));
   };
 
+  const handleBlur = value => e => {
+    setInput({ ...input, [value]: e.target.value });
+  };
+
+  const handleClean = () => {
+    dispatch(roleAction.cleanMessage());
+  };
+
+  const handleDelete = id => {
+    dispatch(roleAction.deleteRole.request({ id: id }));
+  };
+
+  const handleGet = () => {
+    getRoles({ ...input, offset: 0, limit: input.limit });
+  };
+
+  function onPageChange(type) {
+    return v =>
+      getRoles({ ...input, offset: (v - 1) * input.limit, limit: input.limit });
+  }
+
   // Render.
-  const renderActions = cell => {
-    const { id } = cell.row.original;
+  const renderActions = item => {
+    const { id } = item;
 
     return (
-      <>
-        <Stack direction="row" spacing={2}>
-          <Button
-            color="warning"
-            size="small"
-            variant="contained"
-            onClick={e => {
-              e.preventDefault();
-              router.push(
-                {
-                  pathname: '/roles/edit',
-                  hash: stringify({ id })
-                },
-                null,
-                { shallow: true }
-              );
-            }}
-          >
-            Sửa
-          </Button>
+      <Stack direction="row" spacing={2}>
+        <CustomButton
+          content="Sửa"
+          onClick={e => {
+            e.preventDefault();
+            router.push(
+              {
+                pathname: '/roles/edit',
+                hash: stringify({ id })
+              },
+              null,
+              { shallow: true }
+            );
+          }}
+        />
 
-          <Button
-            color="error"
-            id={id}
-            size="small"
-            variant="contained"
-            onClick={handleDelete}
-          >
-            Xóa
-          </Button>
+        <CustomButton content="Xóa" onClick={() => handleDelete(id)} />
 
-          <Button
-            color="warning"
-            size="small"
-            variant="contained"
-            onClick={e => {
-              e.preventDefault();
-              router.push(
-                {
-                  pathname: '/roles/users',
-                  hash: stringify({ id: id })
-                },
-                null,
-                { shallow: true }
-              );
-            }}
-          >
-            Danh sách tài khoản
-          </Button>
+        <CustomButton
+          content="Danh sách tài khoản"
+          onClick={e => {
+            e.preventDefault();
+            router.push(
+              {
+                pathname: '/roles/users',
+                hash: stringify({ id: id })
+              },
+              null,
+              { shallow: true }
+            );
+          }}
+        />
 
-          <Button
-            color="warning"
-            size="small"
-            variant="contained"
-            onClick={e => {
-              e.preventDefault();
-              router.push(
-                {
-                  pathname: '/roles/functions',
-                  hash: stringify({ roleId: id })
-                },
-                null,
-                { shallow: true }
-              );
-            }}
-          >
-            Danh sách chức năng
-          </Button>
-        </Stack>
-      </>
+        <CustomButton
+          content="Danh sách chức năng"
+          onClick={e => {
+            e.preventDefault();
+            router.push(
+              {
+                pathname: '/roles/functions',
+                hash: stringify({ roleId: id })
+              },
+              null,
+              { shallow: true }
+            );
+          }}
+        />
+      </Stack>
     );
   };
 
   const columns = useMemo(
     () => [
       {
-        Header: '#',
-        headerAlign: 'center',
-        align: 'center',
-        accessor: 'index',
-        width: 70
+        label: 'Stt',
+        id: 'index',
+        type: 'index',
+        minWidth: 70
       },
       {
-        Header: 'Mã',
-        accessor: 'code',
-        width: 170
+        label: 'Mã',
+        id: 'code',
+        minWidth: 170
       },
       {
-        Header: 'Tên',
-        accessor: 'name',
-        width: 170
+        label: 'Tên',
+        id: 'name',
+        minWidth: 170
       },
       {
         id: 'actions',
-        Header: 'Thao tác',
-        headerAlign: 'center',
-        align: 'center',
-        Cell: cell => renderActions(cell)
+        label: 'Thao tác',
+        align: 'right',
+        width: 200,
+        render: item => renderActions(item)
       }
     ],
     []
@@ -184,31 +169,14 @@ const GetRoles = () => {
 
   return (
     <MainContent>
-      <h1>Danh sách vai trò</h1>
-
-      <br />
-
-      <Stack direction="row" spacing={2} style={{ paddingTop: '10px' }}>
-        <TextField
-          variant="outlined"
-          label="Từ khoá"
-          color="primary"
-          type="search"
-          placeholder="Nhập từ khoá để tìm kiếm"
-          onBlur={handleBlur('keyword')}
-        />
-
-        <Button
-          style={{ height: '3.5rem' }}
-          variant="contained"
-          onClick={handleGet}
-        >
-          Hiển thị
-        </Button>
-
-        <Button
-          variant="contained"
-          size="small"
+      <Page
+        BreadcrumbRender={
+          <BreadCrumb options={[{ label: 'Danh sách vai trò' }]} />
+        }
+      >
+        <CustomButton
+          theme="buttonCreateSm"
+          content="Tạo mới vai trò"
           onClick={e => {
             e.preventDefault();
             router.push(
@@ -220,22 +188,47 @@ const GetRoles = () => {
               { shallow: true }
             );
           }}
-        >
-          Tạo mới vai trò
-        </Button>
-      </Stack>
+        />
+        <br />
+        <Box fullWidth>
+          <Stack direction="row" gap={2} flexWrap="wrap">
+            <FormControl style={{ width: 500 }}>
+              <TextField
+                size="small"
+                variant="outlined"
+                label="Từ khoá"
+                color="primary"
+                type="search"
+                placeholder="Nhập từ khoá để tìm kiếm"
+                onBlur={handleBlur('keyword')}
+              />
+            </FormControl>
+
+            <FormControl>
+              <CustomButton
+                content="Hiển thị"
+                theme="buttonSearchSm"
+                onClick={() => handleGet()}
+              />
+            </FormControl>
+          </Stack>
+        </Box>
+      </Page>
 
       <br />
-
-      <DataTable
-        stickyHeader
-        mode="normal"
-        loading={loading}
-        columns={columns}
-        onChange={handleGet}
-        {...results}
-      />
-
+      <Box
+        fullWidth
+        isPadding={false}
+        style={{ maxHeight: 'calc(100vh - 64px)', marginBottom: -32 }}
+      >
+        <SimpleTable
+          columns={columns}
+          rows={results.items || []}
+          page={1 + Math.floor(input?.offset / limit)}
+          count={Math.ceil(results?.total / limit)}
+          onPageChange={onPageChange('page')}
+        />
+      </Box>
       {message && (
         <SnackbarWrapper
           key={message.type}
