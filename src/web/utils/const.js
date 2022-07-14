@@ -63,6 +63,13 @@ export const PAY_SOURCES = {
   WALLET: 8
 };
 
+export const COMMISSION_TYPE = [
+  { value: 1, label: 'Chuyển khoản ngân hàng' },
+  { value: 2, label: 'Nhận tiền mặt TP.HCM' },
+  { value: 3, label: 'Nhận tiền mặt Hà Nội' },
+  { value: 4, label: 'Nạp vào tài khoản MBPay' }
+];
+
 export const InputTypeDataSouce = [
   {
     label: 'list',

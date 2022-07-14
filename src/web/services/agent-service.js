@@ -33,5 +33,23 @@ export const agentServices = {
     usePrivateApi().get(`agents/statistic-invoice?${stringify(p)}`),
 
   getStatisticPosting: p =>
-    usePrivateApi().get(`agents/statistic-posting?${stringify(p)}`)
+    usePrivateApi().get(`agents/statistic-posting?${stringify(p)}`),
+
+  getStatisticCommissionListing: p =>
+    getTotalWrapper('agents/statistic-commission', p, '/listing')
 };
+
+async function getTotalWrapper(uri, p, path = '') {
+  let totalResponse = {};
+  if (p.total_only) {
+    const { response } = await usePrivateApi().get(
+      `${uri}/total?${stringify(p)}`
+    );
+    totalResponse = response;
+  }
+  const newP = { ...p };
+  delete newP.total_only;
+  const ret = await usePrivateApi().get(`${uri}${path}?${stringify(newP)}`);
+  ret.response = { ...totalResponse, ...ret.response };
+  return ret;
+}
