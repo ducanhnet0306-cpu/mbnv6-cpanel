@@ -144,6 +144,7 @@ function RenderPagination(dynamicPage, props) {
 }
 
 export default function SimpleTable({
+  total = 0,
   columns,
   rows,
   sx = {},
@@ -175,6 +176,7 @@ export default function SimpleTable({
         height: '100%'
       }}
     >
+      Tổng kết quả: {total}
       <TableContainer sx={{ borderRadius: '12px 12px 0 0', flex: 1, ...sx }}>
         <Table stickyHeader size="small">
           <TableHead>

@@ -1,6 +1,12 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import { StepLabel } from '@mui/material';
+import {
+  FormControl,
+  InputLabel,
+  MenuItem,
+  Select,
+  StepLabel
+} from '@mui/material';
 import { StepContent } from '@mui/material';
 import { Step } from '@mui/material';
 import { Stepper } from '@mui/material';
@@ -12,6 +18,8 @@ import {
   TextField
 } from '@mui/material';
 import { Loading } from 'components/common';
+import CustomButton from 'components/common/custom-button';
+import { BreadCrumb } from 'components/layout/common';
 import { useRouter } from 'next/router';
 import { parse } from 'query-string';
 import { useCallback, useEffect, useState } from 'react';
@@ -62,8 +70,36 @@ const defaultValues = {
   adbooking: '',
   agency: '',
   is_sales: true,
-  enabled: true
+  enabled: true,
+  department_id: 209
 };
+
+const departments = [
+  {
+    id: 201,
+    name: 'Kinh doanh'
+  },
+  {
+    id: 202,
+    name: 'Marketing'
+  },
+  {
+    id: 203,
+    name: 'Sản phẩm'
+  },
+  {
+    id: 204,
+    name: 'Kỹ thuật'
+  },
+  {
+    id: 205,
+    name: 'Kế toán'
+  },
+  {
+    id: 209,
+    name: 'Khác'
+  }
+];
 
 // Main
 export function UsersCpanel() {
@@ -182,7 +218,7 @@ export function UsersCpanel() {
     else dispatch(userCpanelAction.addCpanel.request(buildParams));
   };
 
-  function handleBack(){
+  function handleBack() {
     dispatch(userCpanelAction.resetState);
   }
 
@@ -257,6 +293,33 @@ export function UsersCpanel() {
             )}
           />
 
+          <FormControl>
+            <InputLabel id="department_id_label">Bộ phận</InputLabel>
+            <Controller
+              name="department_id"
+              control={control}
+              render={({ field: { onChange, onBlur, value, ref } }) => (
+                <Select
+                  style={{ width: 198 }}
+                  onChange={onChange}
+                  onBlur={onBlur}
+                  value={value}
+                  inputRef={ref}
+                  labelId="department_id_label"
+                  label="Bộ phận"
+                >
+                  {departments.map(department => (
+                    <MenuItem key={department.id} value={department.id}>
+                      {department.name}
+                    </MenuItem>
+                  ))}
+                </Select>
+              )}
+            />
+          </FormControl>
+        </Stack>
+
+        <Stack sx={{ mb: 2 }} gap={2} direction="row" flexWrap="wrap">
           <Controller
             name="nick_name"
             control={control}
@@ -285,7 +348,6 @@ export function UsersCpanel() {
             )}
           />
         </Stack>
-
         <Stack sx={{ mb: 2 }} gap={2} direction="row" flexWrap="wrap">
           <Controller
             name="zalo"
@@ -377,39 +439,33 @@ export function UsersCpanel() {
             )}
           />
         </Stack>
-      </form>
-
-      {/* Action */}
-      <Stack>
-        <Button
-          sx={{ maxWidth: 415 }}
-          variant="contained"
-          color="success"
-          disabled={isSubmitting || (isEdit ? !isDirty : false)}
-          form="form"
+        <CustomButton
+          theme="buttonCreateSm"
           type="submit"
-        >
-          {isEdit ? 'Áp dụng' : 'Thêm mới'}
-        </Button>
-      </Stack>
+          disabled={isSubmitting || (isEdit ? !isDirty : false)}
+          content={isEdit ? 'Áp dụng' : 'Thêm mới'}
+        />
+      </form>
     </>
   );
 
   return (
     <Stack sx={{ mt: 2, overflow: 'hidden' }}>
       {/* Title */}
-      <Stack gap={2} direction="row">
-        <Button
-          variant="contained"
-          startIcon={<ArrowBackIcon />}
+      <Stack gap={2}>
+        <BreadCrumb
+          options={[
+            { label: 'Nhân viên' },
+            { label: isEdit ? 'Chỉnh sửa' : 'Thêm mới' }
+          ]}
+        />
+        <CustomButton
+          content="Quay lại"
+          theme="buttonBackSm"
           onClick={() => router.back()}
-        >
-          Quay lại
-        </Button>
-        <h1>{isEdit ? 'Chỉnh sửa' : 'Thêm mới'} tài khoản nhân viên</h1>
+        />
       </Stack>
       <br />
-
       {isEdit ? (
         AddUpdateCpanel
       ) : (
@@ -425,9 +481,11 @@ export function UsersCpanel() {
               <StepLabel>Thêm mới tài khoản nhân viên</StepLabel>
               <StepContent>
                 <Stack direction="row" justifyContent="space-between" mb={2}>
-                  <Button onClick={handleBack} variant="contained">
-                    Trở lại
-                  </Button>
+                  <CustomButton
+                    theme="buttonBackSm"
+                    content="Trở lại"
+                    onClick={handleBack}
+                  />
                 </Stack>
                 {AddUpdateCpanel}
               </StepContent>
@@ -477,9 +535,7 @@ function PhoneBox() {
         placeholder="Nhập vào số điện thoại"
         onBlur={handleBlur}
       />
-      <Button onClick={handleClick} variant="contained">
-        Kiểm tra
-      </Button>
+      <CustomButton content="Kiểm tra" onClick={handleClick} />
     </Stack>
   );
 }
