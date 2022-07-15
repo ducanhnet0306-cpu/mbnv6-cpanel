@@ -247,9 +247,10 @@ const LoginInfo = () => {
 
   useEffect(() => {
     if (changeUserEmail.result !== null) {
-      const { type, message } = changeUserEmail.result;
-      if (!changeUserEmail.loading && type) {
-        toast(message, { type });
+      const { type, content } = changeUserEmail.result;
+      if (!changeUserEmail.loading && type !== null) {
+        toast(content, { type });
+        dispatch(userAction.cleanChangeEmailMessage());
       }
       dispatch(userAction.getById.request({ id: user.id }));
     }
@@ -259,6 +260,7 @@ const LoginInfo = () => {
     const { type, content } = changeUserEmail.message;
     if (!changeUserEmail.loading && type !== null) {
       toast(content, { type });
+      dispatch(userAction.cleanChangeEmailMessage());
     }
   }, [changeUserEmail.message]);
 

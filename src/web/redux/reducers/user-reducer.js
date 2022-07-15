@@ -956,8 +956,16 @@ function userReducer(state = initialState, action) {
           result: null,
           message: {
             type: MSG_TYPES.ERROR,
-            content: resp.message
+            content: error.message
           }
+        }
+      };
+    }
+    case userAction.CLEAN_CHANGE_EMAIL_MESSAGE: {
+      return {
+        ...state,
+        changeUserEmail: {
+          ...initialState.changeUserEmail
         }
       };
     }
