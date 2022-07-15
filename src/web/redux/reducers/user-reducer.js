@@ -670,6 +670,21 @@ function userReducer(state = initialState, action) {
         }
       };
 
+    // Clear update message.
+    case user.CLEAR_MESSAGE_UPDATE_PHONE: {
+      return {
+        ...state,
+        addUserPhone: {
+          ...initialState.addUserPhone
+        },
+        setDefaultPhone: {
+          ...initialState.setDefaultPhone
+        },
+        deleteUserPhone: {
+          ...initialState.deleteUserPhone
+        }
+      };
+    }
     // Clear request deposit message.
     case user.CLEAR_REQUEST_DEPOSIT_MESSAGE:
       return {

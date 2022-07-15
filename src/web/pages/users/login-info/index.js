@@ -189,8 +189,10 @@ const LoginInfo = () => {
   useEffect(() => {
     if (statusOfUpdate) {
       let { type, content } = statusOfUpdate;
-      toast(content, { type });
-      userAction.cleanMessageChangeManageMessage();
+      if (type !== null) {
+        toast(content, { type });
+        dispatch(userAction.cleanMessageChangeManageMessage());
+      }
     }
   }, [statusOfUpdate]);
 
