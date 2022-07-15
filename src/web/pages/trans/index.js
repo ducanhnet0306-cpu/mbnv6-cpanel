@@ -10,7 +10,7 @@ import {
   FormControl
 } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
-import { stringify } from 'query-string';
+import { parse, stringify } from 'query-string';
 import {
   DataTable,
   DateFilterForm,
@@ -29,7 +29,8 @@ import {
   DATE_RANGE_TYPES,
   formatCurrency,
   formatDateTime,
-  getTranTypes
+  getTranTypes,
+  parseHashLocation
 } from 'utils';
 import { toast } from 'react-toastify';
 import GetTransaction from './details';
@@ -213,6 +214,10 @@ const GetTransactions = () => {
 
   // Effects.
   useEffect(() => {
+    if (location.hash) {
+      let { phone } = parseHashLocation(location.hash, ['phone']);
+      setValue('phone', phone);
+    }
     handleGet();
 
     return () => (isFirstLoad = true);
