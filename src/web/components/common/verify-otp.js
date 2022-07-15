@@ -205,7 +205,13 @@ export const VerifyOtp = ({
               }
               type="submit"
             />
-            <CustomButton content="Đóng" onClick={closeHandler} />
+            <CustomButton
+              content="Đóng"
+              onClick={() => {
+                closeHandler();
+                setValue('otp', '');
+              }}
+            />
           </DialogActions>
         </DialogContent>
       </form>
