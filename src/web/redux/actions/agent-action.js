@@ -68,6 +68,12 @@ export const agentAction = {
     ...createRequestTypes('AGENT_GET_COMMISSION')
   },
 
+  getStatisticCommissionListing: {
+    ...createRequestTypes('AGENT_GET_STATISTIC_COMMISSION_LISTING')
+  },
+
+  resetState: { type: 'AGENT_INIT' },
+
   // Saga Watchers.
   saga: {
     *watchAll() {
@@ -89,7 +95,8 @@ export const agentAction = {
         saga.watchGetStatisticCommission,
         saga.watchGetStatisticInvoice,
         saga.watchGetStatisticPosting,
-        saga.watchGetCommission
+        saga.watchGetCommission,
+        saga.watchGetStatisticCommissionListing,
       ];
 
       yield utilAction.watchAll(items);
@@ -170,6 +177,9 @@ export const agentAction = {
     },
     *watchGetCommission() {
       yield takeEvery(agentAction.getCommission.REQUEST, getCommission);
+    },
+    *watchGetStatisticCommissionListing() {
+      yield takeEvery(agentAction.getStatisticCommissionListing.REQUEST, getStatisticCommissionListing);
     }
   }
 };
@@ -243,4 +253,9 @@ const getStatisticPosting = utilAction.bind(
 const getCommission = utilAction.bind(
   agentAction.getCommission,
   agentServices.getStatisticCommission
+);
+
+const getStatisticCommissionListing = utilAction.bind(
+  agentAction.getStatisticCommissionListing,
+  agentServices.getStatisticCommissionListing
 );

@@ -5,7 +5,8 @@ import { TablePagination } from '@mui/material';
 import Pagination from '@mui/material/Pagination';
 import { styled } from '@mui/material/styles';
 import { tableCellClasses } from '@mui/material/TableCell';
-import { formatDateTime } from 'utils';
+import { useMemo } from 'react';
+import { formatCurrency, formatDateTime } from 'utils';
 const {
   Table,
   TableContainer,
@@ -21,11 +22,7 @@ const StyledTableCell = styled(TableCell)(({}) => ({
     textTransform: 'none',
     fontWeight: 700,
     fontSize: 12,
-    color: '#717375',
-    padding: 10
-  },
-  [`&.${tableCellClasses.body}`]: {
-    fontSize: 14
+    color: '#717375'
   }
 }));
 
@@ -34,6 +31,39 @@ const StyledTableRow = styled(TableRow)(({}) => ({
     backgroundColor: '#F4F3F6'
   }
 }));
+
+function RenderGroup(groups, size) {
+  const newGroups = [];
+  let id = 0;
+  groups.forEach(x => {
+    const colSpan = x.start - id - 1;
+    if (colSpan > 0) {
+      newGroups.push({
+        id: '_entry_' + id,
+        start: id + 1,
+        end: x.start - 1
+      });
+    }
+    newGroups.push(x);
+    id = x.end;
+  });
+  if (id < size) {
+    newGroups.push({
+      id: '_entry_' + id,
+      start: id + 1,
+      end: size
+    });
+  }
+  return newGroups.map(column => (
+    <StyledTableCell
+      key={column.id}
+      align={column.align}
+      colSpan={column.end - column.start + 1}
+    >
+      <div style={{ fontWeight: 700 }}>{column.label}</div>
+    </StyledTableCell>
+  ));
+}
 
 function RenderColumn(columns) {
   return columns.map(column => (
@@ -82,6 +112,8 @@ function RenderRow(columns, rows) {
               value = formatDateTime(value);
             } else if (type === 'image') {
               value = renderImage(value);
+            } else if (type === 'money') {
+              value = formatCurrency(value);
             }
           }
 
@@ -145,6 +177,7 @@ function RenderPagination(dynamicPage, props) {
 
 export default function SimpleTable({
   total = 0,
+  groups,
   columns,
   rows,
   sx = {},
@@ -159,13 +192,17 @@ export default function SimpleTable({
     return '';
   }
 
-  const Pagination = RenderPagination(dynamicPage, {
-    count,
-    page,
-    onPageChange,
-    limit,
-    hasNext
-  });
+  const Pagination = useMemo(
+    () =>
+      RenderPagination(dynamicPage, {
+        count,
+        page,
+        onPageChange,
+        limit,
+        hasNext
+      }),
+    [dynamicPage, count, page, onPageChange, limit, hasNext]
+  );
 
   return (
     <div
@@ -176,13 +213,23 @@ export default function SimpleTable({
         height: '100%'
       }}
     >
-      Tổng kết quả: {total}
+      {total > 0 && <>Tổng kết quả: {total}</>}
       <TableContainer sx={{ borderRadius: '12px 12px 0 0', flex: 1, ...sx }}>
         <Table stickyHeader size="small">
           <TableHead>
-            <TableRow>{RenderColumn(columns)}</TableRow>
+            {groups && (
+              <TableRow>
+                {useMemo(
+                  () => RenderGroup(groups, columns.length),
+                  [groups, columns.length]
+                )}
+              </TableRow>
+            )}
+            <TableRow>
+              {useMemo(() => RenderColumn(columns), [columns])}
+            </TableRow>
           </TableHead>
-          <TableBody>{RenderRow(columns, rows)}</TableBody>
+          <TableBody>{useMemo(() => RenderRow(columns, rows))}</TableBody>
         </Table>
       </TableContainer>
       {page >= 1 && Pagination ? Pagination : <div style={{ height: 8 }} />}
@@ -199,6 +246,7 @@ export default function SimpleTable({
 
 /**
  * <SimpleTable
+    groups={groups}
     columns={columns}
     rows={result?.items}
     page={1 + Math.floor(input?.offset / limit)}
@@ -209,3 +257,9 @@ export default function SimpleTable({
     onPageChange={handleChange('page')}
   />
  */
+
+// var groups = [
+//   { id: '_dauky', label: 'Đầu kỳ', start: 3, end: 5, align: 'center' },
+//   { id: '_cuoiky', label: 'Cuối kỳ', start: 6, end: 8, align: 'center' },
+//   { id: '_tongket', label: 'Tổng kết', start: 9, end: 10, align: 'center' }
+// ];

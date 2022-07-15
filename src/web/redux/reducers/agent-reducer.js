@@ -1,7 +1,11 @@
 import { agentAction } from 'redux/actions';
 import { DEFAULT_MSG, getPageInfo, MSG_TYPES } from 'utils';
 
+const apiState = { loading: false, message: { ...DEFAULT_MSG }, result: null };
+
 export const initialState = {
+  getStatisticCommissionListing: { ...apiState },
+
   isFirstLoad: true,
 
   loading: false,
@@ -96,6 +100,8 @@ export const initialState = {
 function agentReducer(state = initialState, action) {
   let resp = action.response || {};
   let p = action.p || {};
+
+  let { type, response, error } = action;
 
   switch (action.type) {
     // GET: ALL
@@ -707,6 +713,43 @@ function agentReducer(state = initialState, action) {
           message: { ...DEFAULT_MSG }
         }
       };
+
+    case agentAction.resetState.type: {
+      return initialState;
+    }
+
+    // getStatisticCommissionListing
+    case agentAction.getStatisticCommissionListing.REQUEST: {
+      return {
+        ...state,
+        getStatisticCommissionListing: {
+          ...state.getStatisticCommissionListing,
+          loading: true
+        }
+      };
+    }
+
+    case agentAction.getStatisticCommissionListing.SUCCESS: {
+      if (!p.total_only) {
+        let oldResp = { ...state.getStatisticCommissionListing.result };
+        delete oldResp.items; // hard-code fields
+        response = { ...oldResp, ...response };
+      }
+      return {
+        ...state,
+        getStatisticCommissionListing: { ...apiState, result: response }
+      };
+    }
+
+    case agentAction.getStatisticCommissionListing.FAILURE: {
+      return {
+        ...state,
+        getStatisticCommissionListing: {
+          ...apiState,
+          message: { type: MSG_TYPES.ERROR, message: error.message }
+        }
+      };
+    }
 
     default:
       return state;
