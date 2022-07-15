@@ -9,10 +9,10 @@ import { yesterday, tenDaysAgo } from 'components/common/date-filter/date';
 
 const defaultLimit = 20;
 const createStartDate = date => {
-  return format(resetTime(date, 0, 0, 0), "yyyy-MM-dd'T'HH:mm:ss");
+  return format(date, 'yyyy-MM-dd');
 };
 const createEndDate = date => {
-  return format(resetTime(date, 23, 59, 59, 999), "yyyy-MM-dd'T'HH:mm:ss");
+  return format(date, 'yyyy-MM-dd');
 };
 export const defaultInvocieParams = {
   date_type: 'created',
@@ -43,7 +43,8 @@ export const defaultClassifiedParams = {
   category_id: 0,
   key_date: DATE_RANGE_TYPES.TEN_DAYS,
   limit: defaultLimit,
-  offset: 0
+  offset: 0,
+  get_user_id: 'get'
 };
 
 export const defaultCouponParams = {
@@ -62,12 +63,15 @@ export const defaultCouponParams = {
 export const defaultTranParams = {
   code: '',
   phone: '',
-  code_type: '-',
+  code_type: 'all',
   paygate_id: 0,
   tran_type_id: 0,
-  date_type: '-',
+  tran_channel_id: 0,
+  date_type: 'tran_date',
   start_date: getOnlyDate(new Date(yesterday)),
   end_date: getOnlyDate(new Date()),
   limit: defaultLimit,
-  offset: 0
+  offset: 0,
+  manage_data: { type: -1, manage_id: -1 },
+  manage_id: -1
 };
