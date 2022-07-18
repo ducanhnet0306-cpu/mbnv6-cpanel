@@ -731,7 +731,7 @@ const Account = () => {
         <Box
           fullWidth
           isPadding={false}
-          style={{ maxHeight: 'calc(100vh - 64px)', marginBottom: -32 }}
+          style={{ marginBottom: -24, overflow: 'hidden' }}
         >
           {error !== undefined && (
             <Alert severity="warning">{error.message}</Alert>

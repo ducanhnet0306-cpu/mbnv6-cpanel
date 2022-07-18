@@ -186,7 +186,7 @@ const GetFunctions = () => {
       <Box
         fullWidth
         isPadding={false}
-        style={{ maxHeight: 'calc(100vh - 64px)', marginBottom: -32 }}
+        style={{ marginBottom: -24, overflow: 'hidden' }}
       >
         <SimpleTable
           columns={columns}
