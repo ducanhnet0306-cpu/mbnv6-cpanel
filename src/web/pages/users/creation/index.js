@@ -1,6 +1,6 @@
 import { IconButton, InputAdornment, Stack, TextField } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { Box, BreadCrumb, MainContent, Page } from 'components/layout/common';
 import Visibility from '@mui/icons-material/Visibility';
@@ -55,21 +55,26 @@ const NewUserInfo = ({ user }) => {
 
 const AccountCreation = ({}) => {
   const { createUser } = useSelector(state => state.user);
+  const [isAfterCreate, setIsAfterCreate] = useState(false);
 
   const dispatch = useDispatch();
+  useEffect(() => {
+    setIsAfterCreate(false);
+  }, []);
 
   const createAccountHandler = data => {
     dispatch(userAction.createUser.request(data));
+    setIsAfterCreate(true);
   };
 
   return (
     <MainContent>
       <Page BreadcrumbRender={<BreadCrumb options={BC_data} />}>
         <div style={{ paddingTop: 15 }}>
-          {createUser.user === undefined ? (
-            <CheckPhone isRegister onSuccess={createAccountHandler} />
-          ) : (
+          {createUser.user !== undefined && isAfterCreate ? (
             <NewUserInfo user={createUser.user} />
+          ) : (
+            <CheckPhone isRegister onSuccess={createAccountHandler} />
           )}
         </div>
       </Page>

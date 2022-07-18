@@ -332,7 +332,7 @@ const Account = () => {
                 <FormControl>
                   Email:{' '}
                   {row.email !== undefined
-                    ? row.email !== '' || row.email !== null
+                    ? row.email !== '' && row.email !== null
                       ? row.email
                       : 'Chưa có email'
                     : 'Chưa có email'}
@@ -348,7 +348,7 @@ const Account = () => {
                 <FormControl>
                   NVCS:{' '}
                   {row.manage_user_name !== undefined
-                    ? row.manage_user_name !== '' ||
+                    ? row.manage_user_name !== '' &&
                       row.manage_user_name !== null
                       ? row.manage_user_name
                       : 'Chưa có NVCS'

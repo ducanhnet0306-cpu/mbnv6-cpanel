@@ -670,6 +670,21 @@ function userReducer(state = initialState, action) {
         }
       };
 
+    // Clear update message.
+    case user.CLEAR_MESSAGE_UPDATE_PHONE: {
+      return {
+        ...state,
+        addUserPhone: {
+          ...initialState.addUserPhone
+        },
+        setDefaultPhone: {
+          ...initialState.setDefaultPhone
+        },
+        deleteUserPhone: {
+          ...initialState.deleteUserPhone
+        }
+      };
+    }
     // Clear request deposit message.
     case user.CLEAR_REQUEST_DEPOSIT_MESSAGE:
       return {
@@ -956,8 +971,16 @@ function userReducer(state = initialState, action) {
           result: null,
           message: {
             type: MSG_TYPES.ERROR,
-            content: resp.message
+            content: error.message
           }
+        }
+      };
+    }
+    case userAction.CLEAN_CHANGE_EMAIL_MESSAGE: {
+      return {
+        ...state,
+        changeUserEmail: {
+          ...initialState.changeUserEmail
         }
       };
     }

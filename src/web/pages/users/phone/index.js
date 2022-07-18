@@ -146,6 +146,7 @@ const Phone = () => {
       toast(setDefaultPhone.message.content, {
         type: setDefaultPhone.message.type
       });
+      dispatch(userAction.clearUpdateMessagePhone());
       if (setDefaultPhone.message.type === MSG_TYPES.SUCCESS) {
         fetchUserPhones(userId);
       }
@@ -158,6 +159,7 @@ const Phone = () => {
       toast(deleteUserPhone.message.content, {
         type: deleteUserPhone.message.type
       });
+      dispatch(userAction.clearUpdateMessagePhone());
       if (deleteUserPhone.message.type === MSG_TYPES.SUCCESS) {
         fetchUserPhones(userId);
       }
@@ -168,6 +170,7 @@ const Phone = () => {
   useEffect(() => {
     if (addUserPhone.message.content) {
       toast(addUserPhone.message.content, { type: addUserPhone.message.type });
+      dispatch(userAction.clearUpdateMessagePhone());
       if (addUserPhone.message.type === MSG_TYPES.SUCCESS) {
         fetchUserPhones(userId);
       }

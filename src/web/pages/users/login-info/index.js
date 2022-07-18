@@ -23,7 +23,8 @@ import {
   Select,
   Stack,
   Tab,
-  TextField
+  TextField,
+  useMediaQuery
 } from '@mui/material';
 import { Loading, SnackbarWrapper } from 'components/common';
 import ComboBox from 'components/common/combobox';
@@ -41,6 +42,7 @@ import { userAction, userSettingAction } from 'redux/actions';
 import {
   defaultDateFormat,
   defaultDateMask,
+  DeviceWidth,
   formatDateTime,
   formatNumber,
   MSG_TYPES
@@ -91,7 +93,7 @@ const defaultValues = {
 
 const LoginInfo = () => {
   const dispatch = useDispatch();
-
+  const isMobile = useMediaQuery(`(max-width:600px)`);
   const {
     getById,
     updateInfo,
@@ -187,8 +189,10 @@ const LoginInfo = () => {
   useEffect(() => {
     if (statusOfUpdate) {
       let { type, content } = statusOfUpdate;
-      toast(content, { type });
-      userAction.cleanMessageChangeManageMessage();
+      if (type !== null) {
+        toast(content, { type });
+        dispatch(userAction.cleanMessageChangeManageMessage());
+      }
     }
   }, [statusOfUpdate]);
 
@@ -247,9 +251,10 @@ const LoginInfo = () => {
 
   useEffect(() => {
     if (changeUserEmail.result !== null) {
-      const { type, message } = changeUserEmail.result;
-      if (!changeUserEmail.loading && type) {
-        toast(message, { type });
+      const { type, content } = changeUserEmail.result;
+      if (!changeUserEmail.loading && type !== null) {
+        toast(content, { type });
+        dispatch(userAction.cleanChangeEmailMessage());
       }
       dispatch(userAction.getById.request({ id: user.id }));
     }
@@ -259,6 +264,7 @@ const LoginInfo = () => {
     const { type, content } = changeUserEmail.message;
     if (!changeUserEmail.loading && type !== null) {
       toast(content, { type });
+      dispatch(userAction.cleanChangeEmailMessage());
     }
   }, [changeUserEmail.message]);
 
@@ -355,9 +361,21 @@ const LoginInfo = () => {
       <TabContext value={currentTab}>
         <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
           <TabList onChange={handleChangeTab} aria-label="login-info">
-            <Tab label="Thông tin đăng nhập" value={'1'} />
-            <Tab label="Thông tin tài khoản" value={'2'} />
-            <Tab label="Thông tin cá nhân" value={'3'} />
+            <Tab
+              label="Thông tin đăng nhập"
+              value={'1'}
+              style={isMobile ? { width: '70px' } : undefined}
+            />
+            <Tab
+              label="Thông tin tài khoản"
+              value={'2'}
+              style={isMobile ? { width: '70px' } : undefined}
+            />
+            <Tab
+              label="Thông tin cá nhân"
+              value={'3'}
+              style={isMobile ? { width: '70px' } : undefined}
+            />
           </TabList>
         </Box>
 

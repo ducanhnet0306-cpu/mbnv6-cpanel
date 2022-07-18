@@ -15,6 +15,10 @@ export const userAction = {
   cleanMessageChangeManageMessage: () =>
     action(userAction.CLEAN_CHANGE_MANAGE_MESSAGE, {}),
 
+  CLEAN_CHANGE_EMAIL_MESSAGE: 'USER_CLEAN_CHANGE_EMAIL_MESSAGE',
+  cleanChangeEmailMessage: () =>
+    action(userAction.CLEAN_CHANGE_EMAIL_MESSAGE, {}),
+
   CLOSE_DETAIL: 'USER_CLOSE_DETAIL',
   closeDetail: () => action(userAction.CLOSE_DETAIL, {}),
 
@@ -63,6 +67,8 @@ export const userAction = {
   createUser: { ...createRequestTypes('USER_CREATE_USER') },
   getCpanels: { ...createRequestTypes('USER_GET_CPANELS') },
   // User's phones.
+  CLEAR_MESSAGE_UPDATE_PHONE: 'USER_CLEAR_MESSAGE_UPDATE_PHONE',
+  clearUpdateMessagePhone: () => action(userAction.CLEAR_MESSAGE_UPDATE_PHONE),
   getUserPhones: { ...createRequestTypes('USER_GET_PHONES') },
   addUserPhone: { ...createRequestTypes('USER_ADD_PHONE') },
   setDefaultPhone: { ...createRequestTypes('USER_SET_DEFAULT_PHONE') },

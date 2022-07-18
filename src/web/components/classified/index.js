@@ -5,7 +5,8 @@ import {
   cityAction,
   classifiedAction,
   categoryAction,
-  serviceAction
+  serviceAction,
+  userAction
 } from 'redux/actions';
 import { useRouter } from 'next/router';
 import { useForm, Controller } from 'react-hook-form';
@@ -520,7 +521,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
   const {
     getCategoryConfig: { getCategoryConfig }
   } = useSelector(state => state.category);
-
+  const { getByPhone } = useSelector(state => state.user);
   let cityItems = cities || [];
 
   const defaultRangeDate = {
@@ -549,6 +550,10 @@ const Classified = ({ isClassifiedWaitForReview }) => {
   useEffect(() => {
     if (location.hash) {
       const params = parse(location.hash, { parseNumbers: false });
+      if (params?.get_user_id !== undefined && params?.get_user_id === 'get') {
+        dispatch(userAction.getByPhone.request({ phone: params.keyword }));
+        setGetUserId(true);
+      }
       reset(params);
 
       if (params.key_date) {
@@ -679,6 +684,23 @@ const Classified = ({ isClassifiedWaitForReview }) => {
       defaultLimit
     };
   });
+  // user id of phone, from location.hash when get_user_id = 1
+  const [getUserId, setGetUserId] = useState(false);
+  const [userId, setUserId] = useState(undefined);
+
+  useEffect(() => {
+    if (userId && getUserId) {
+      setValue('keyword_type', 'userId');
+      setValue('keyword', userId);
+      setGetUserId(false);
+    }
+  }, [userId]);
+
+  useEffect(() => {
+    if (getByPhone.user) {
+      setUserId(getByPhone.user.id);
+    }
+  }, [getByPhone.user]);
 
   return (
     <>
