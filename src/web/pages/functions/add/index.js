@@ -1,7 +1,6 @@
 import * as yup from 'yup';
 
 import {
-  Button,
   FormControl,
   InputLabel,
   MenuItem,
@@ -12,9 +11,7 @@ import {
 import { Controller, useForm } from 'react-hook-form';
 import { Loading, SnackbarWrapper } from 'components/common';
 import { useDispatch, useSelector } from 'react-redux';
-
-import { MainContent } from 'components/layout/common';
-import { Title } from 'components/common/title';
+import { BreadCrumb, MainContent, Page } from 'components/layout/common';
 import { functionAction } from 'redux/actions';
 import { memo } from 'react';
 import { onlyAlphabetAndNumeric } from 'utils';
@@ -22,6 +19,8 @@ import { resources } from 'resources';
 import { stringify } from 'query-string';
 import styles from 'pages/functions/function.module.scss';
 import { yupResolver } from '@hookform/resolvers/yup';
+import CustomButton from 'components/common/custom-button';
+import { useRouter } from 'next/router';
 
 const addFunctionSchema = yup
   .object()
@@ -39,6 +38,7 @@ const addFunctionSchema = yup
 
 const AddFunction = () => {
   // Init
+  const router = useRouter();
   const dispatch = useDispatch();
 
   const { message, open, loading, functions } = useSelector(
@@ -82,14 +82,21 @@ const AddFunction = () => {
   return (
     <>
       <MainContent>
-        <div style={{ paddingTop: 15 }}>
-          <Title
-            name="Chức năng: Sửa"
-            url={{
-              pathname: '/functions',
-              hash: stringify({ offset, limit, keyword, is_active })
-            }}
-          />
+        <Page
+          BreadcrumbRender={
+            <BreadCrumb
+              options={[
+                {
+                  label: 'Chức năng',
+                  uri:
+                    '/functions#' +
+                    stringify({ offset, limit, keyword, is_active })
+                },
+                { label: 'Thêm mới' }
+              ]}
+            />
+          }
+        >
           <form className={styles.formStyle} onSubmit={handleSubmit(onSubmit)}>
             <Loading loading={loading} />
             <Stack direction="column" spacing={5}>
@@ -172,10 +179,8 @@ const AddFunction = () => {
               />
 
               <Stack direction="row" spacing={3} sx={{ alignSelf: 'flex-end' }}>
-                <Button
-                  variant="outlined"
-                  sx={{ maxWidth: 200 }}
-                  color="info"
+                <CustomButton
+                  content="Đặt lại"
                   disabled={!isDirty}
                   onClick={() =>
                     reset(
@@ -186,18 +191,13 @@ const AddFunction = () => {
                       }
                     )
                   }
-                >
-                  Đặt lại
-                </Button>
-                <Button
-                  type="submit"
-                  variant="contained"
-                  sx={{ maxWidth: 200, alignSelf: 'flex-end' }}
-                  color="warning"
+                />
+                <CustomButton
+                  theme="buttonCreateSm"
+                  content="Thêm"
                   disabled={!isDirty || isSubmitting}
-                >
-                  Thêm
-                </Button>
+                  type="submit"
+                />
               </Stack>
             </Stack>
           </form>
@@ -211,7 +211,7 @@ const AddFunction = () => {
               content={message.content}
             />
           )}
-        </div>
+        </Page>
       </MainContent>
     </>
   );

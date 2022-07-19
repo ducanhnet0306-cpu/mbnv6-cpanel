@@ -20,6 +20,7 @@ export const CustomInput = props => {
 
   return (
     <TextField
+      size={props.size}
       id={props.id}
       variant={props.variant}
       label={props.label}
@@ -42,7 +43,8 @@ CustomInput.propTypes = {
   placeHolder: PropTypes.string,
   type: PropTypes.string,
   value: PropTypes.string.isRequired,
-  variant: PropTypes.string
+  variant: PropTypes.string,
+  size: PropTypes.string
 };
 
 CustomInput.defaultProps = {
@@ -51,5 +53,6 @@ CustomInput.defaultProps = {
   label: '',
   placeHolder: 'Nhập...',
   type: 'search',
-  variant: 'outlined'
+  variant: 'outlined',
+  size: 'small'
 };

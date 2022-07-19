@@ -1,7 +1,6 @@
 import * as yup from 'yup';
 
 import {
-  Button,
   FormControl,
   InputLabel,
   MenuItem,
@@ -15,13 +14,13 @@ import { memo, useEffect } from 'react';
 import { parse, stringify } from 'query-string';
 import { useDispatch, useSelector } from 'react-redux';
 
-import { MainContent } from 'components/layout/common';
-import { Title } from 'components/common/title';
+import { BreadCrumb, MainContent, Page } from 'components/layout/common';
 import { functionAction } from 'redux/actions';
 import { resources } from 'resources';
 import styles from 'pages/functions/function.module.scss';
 import { useRouter } from 'next/router';
 import { yupResolver } from '@hookform/resolvers/yup';
+import CustomButton from 'components/common/custom-button';
 
 const editFunctionSchema = yup
   .object()
@@ -100,15 +99,21 @@ const EditFunction = () => {
   return (
     <>
       <MainContent>
-        <div style={{ paddingTop: 15 }}>
-          <Title
-            name="Chức năng: Sửa"
-            url={{
-              pathname: '/functions',
-              hash: stringify({ offset, limit, keyword, is_active })
-            }}
-          />
-
+        <Page
+          BreadcrumbRender={
+            <BreadCrumb
+              options={[
+                {
+                  label: 'Chức năng',
+                  uri:
+                    '/functions#' +
+                    stringify({ offset, limit, keyword, is_active })
+                },
+                { label: 'Chỉnh sửa' }
+              ]}
+            />
+          }
+        >
           <form className={styles.formStyle} onSubmit={handleSubmit(onSubmit)}>
             <Loading loading={loading} />
             <Stack direction="column" spacing={5}>
@@ -184,15 +189,13 @@ const EditFunction = () => {
                   </FormControl>
                 )}
               />
-              <Button
-                type="submit"
-                variant="contained"
-                sx={{ maxWidth: 200, alignSelf: 'flex-end' }}
-                color="primary"
-                disabled={!isDirty || isSubmitting}
-              >
-                Áp dụng
-              </Button>
+              <Stack direction="row" spacing={2} sx={{ alignSelf: 'flex-end' }}>
+                <CustomButton
+                  content="Áp dụng"
+                  disabled={!isDirty || isSubmitting}
+                  type="submit"
+                />
+              </Stack>
             </Stack>
           </form>
 
@@ -205,7 +208,7 @@ const EditFunction = () => {
               content={message.content}
             />
           )}
-        </div>
+        </Page>
       </MainContent>
     </>
   );
