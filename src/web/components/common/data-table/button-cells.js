@@ -13,12 +13,21 @@ const defaultProps = {
   buttons: [],
   variant: 'contained',
   color: 'primary',
-  justifyContent: 'center'
+  justifyContent: 'center',
+  style: undefined,
+  startIcon: undefined
 };
 const MAX_SHOW_BUTTONS = 2;
 const defaultSx = { width: 150 };
 
-const ButtonCells = ({ buttons, variant, color, justifyContent }) => {
+const ButtonCells = ({
+  buttons,
+  variant,
+  color,
+  justifyContent,
+  style,
+  startIcon
+}) => {
   const showMore = buttons.length > MAX_SHOW_BUTTONS;
   const showButtons = buttons.slice(0, MAX_SHOW_BUTTONS);
   const hiddenButtons = buttons.slice(MAX_SHOW_BUTTONS);
@@ -39,7 +48,12 @@ const ButtonCells = ({ buttons, variant, color, justifyContent }) => {
   };
 
   return (
-    <Stack direction="row" spacing={1} justifyContent={justifyContent}>
+    <Stack
+      direction="row"
+      spacing={1}
+      justifyContent={justifyContent}
+      alignItems="center"
+    >
       {showButtons.map((button, index) => {
         return <Fragment key={index}>{button}</Fragment>;
       })}
@@ -53,6 +67,7 @@ const ButtonCells = ({ buttons, variant, color, justifyContent }) => {
         >
           <Button
             size="small"
+            style={style !== undefined ? style : undefined}
             aria-controls={open ? 'split-button-menu' : undefined}
             aria-expanded={open ? 'true' : undefined}
             aria-label="select merge strategy"
@@ -60,7 +75,7 @@ const ButtonCells = ({ buttons, variant, color, justifyContent }) => {
             variant={variant}
             onClick={handleToggle}
           >
-            ...
+            {startIcon !== undefined ? startIcon : <>...</>}
           </Button>
         </ButtonGroup>
       )}

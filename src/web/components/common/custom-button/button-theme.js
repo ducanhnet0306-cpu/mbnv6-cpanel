@@ -1,6 +1,6 @@
 import { createTheme } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
-import { ArrowBack, FilterAlt, Search } from '@mui/icons-material';
+import { ArrowBack, FilterAlt, Search,ArrowBack } from '@mui/icons-material';
 
 const buttonSm = {
   boxShadow: '0px 1px 2px rgba(0, 0, 0, 0.05)',
@@ -61,9 +61,11 @@ const buttonTheme = {
 
 export function getButtonTheme(nameOfTheme, width, height, showOnlyStartIcon) {
   let theme = buttonTheme[nameOfTheme];
-
   if (theme === undefined) {
-    return createTheme({ ...buttonTheme['popular'] });
+    return {
+      theme: createTheme({ ...buttonTheme['popular'] }),
+      icon: undefined
+    };
   }
   return {
     theme: createTheme(

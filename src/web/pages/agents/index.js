@@ -6,7 +6,8 @@ import {
   InputLabel,
   Select,
   FormControl,
-  Autocomplete
+  Autocomplete,
+  useMediaQuery
 } from '@mui/material';
 import { memo, useEffect, useMemo, useState, useCallback } from 'react';
 import { stringify } from 'query-string';
@@ -19,10 +20,8 @@ import {
   RemoveAgentConfirmation,
   ReviewAgentConfirmation,
   CommissionAgentConfirmation,
-  DataTable,
-  RenderIsActive,
-  RenderDate,
-  ButtonCells
+  ButtonCells,
+  Modal
 } from 'components/common';
 import { DateFilterForm } from 'components/common/date-filter';
 import {
@@ -30,16 +29,25 @@ import {
   AGENT_TYPE_ID,
   defaultDateFormat,
   MSG_TYPES,
-  parseHashLocation
+  parseHashLocation,
+  formatDateTime,
+  dateOnlyFormat,
+  DeviceWidth
 } from 'utils';
 import { UrlConst } from 'resources';
 import useGetUsernameById from 'hooks/useGetUsernameById';
-import Head from 'next/head';
 import { StatisticAgent } from 'components/agents/statistics';
+import { Box, BreadCrumb, Page } from 'components/layout/common';
+import CustomButton from 'components/common/custom-button';
+import { tenDaysAgo } from 'components/common/date-filter/date';
+import SimpleTable from 'components/common/simple-table-design';
+import { MoreVert } from '@mui/icons-material';
 
 const defaultSx = { width: 200 };
 const defaultPage = 1;
 const defaultLimit = 20;
+const defaultSize = 'small';
+const defaultSxForMobile = { width: 180 };
 
 const ITEM_HEIGHT = 48;
 const ITEM_PADDING_TOP = 8;
@@ -86,12 +94,28 @@ const defaultCity = [{ id: 0, code: '0', code_url: 'Tat_ca', name: 'Tất cả' 
 const defaultRangeDate = {
   error: false,
   keyDate: DATE_RANGE_TYPES.TEN_DAYS,
-  beginDate: '',
-  endDate: ''
+  beginDate: formatDateTime(new Date(tenDaysAgo), dateOnlyFormat),
+  endDate: formatDateTime(new Date(), dateOnlyFormat)
+};
+
+const defaultValues = {
+  keyword: '',
+  keyword_type: keyword_types[0].value,
+  agent_type_id: agent_types[0].value,
+  city_id: 0,
+  date_type: defaultDateType,
+  status: status_types[0].value,
+  manage_by: 0,
+  start_date: '',
+  end_date: '',
+  key_date: 1,
+  offset: 0,
+  limit: defaultLimit
 };
 
 const Agent = () => {
   // Init
+
   const dispatch = useDispatch();
   const router = useRouter();
 
@@ -99,10 +123,9 @@ const Agent = () => {
 
   const {
     getAgents: {
-      pageCount,
       agentItems: agents,
-      loading,
-      message: getAgentsMessage
+      message: getAgentsMessage,
+      total: totalAgent
     },
     deleteAgent: deleteAgentMessage,
     reviewAgent: { message: reviewAgentMessage },
@@ -111,10 +134,9 @@ const Agent = () => {
   } = useSelector(state => state.agent);
 
   const { cities } = useSelector(state => state.city);
-
+  const [valueForFilterLocation,setValueForFilterLocation] = useState(undefined);
   const { compactCpanels } = useSelector(state => state.user);
 
-  const [curPage, setCurPage] = useState(defaultPage);
   const [openConfirmDelete, setOpenConfirmDelete] = useState(false);
   const [openConfirmReview, setOpenConfirmReview] = useState(false);
   const [openConfirmCommission, setOpenConfirmCommission] = useState(false);
@@ -127,7 +149,79 @@ const Agent = () => {
 
   const curDate = new Date();
 
-  const [rangeDate, setRangeDate] = useState(null);
+  const [rangeDate, setRangeDate] = useState(defaultRangeDate);
+  // handle Modal
+  const [openFilterModal, setOpenFilterModal] = useState(false);
+  const [oldFilter, setOldFilter] = useState(undefined);
+  const [oldRangeDate, setOldRangeDate] = useState(undefined);
+  const [useFilter, setUseFilter] = useState(false);
+  const isMobile = useMediaQuery(`(max-width:${DeviceWidth.Mobile}px)`);
+
+  useEffect(() => {
+    // code ẩn modal khi màng hình lớn.
+    if (!isMobile) {
+      setOpenFilterModal(false);
+    }
+  }, [isMobile]);
+
+  // handle filter when open popup
+  const handleFilterModal = useDefault => {
+    let params = getValues();
+
+    // set default for filters
+    if (useDefault) {
+      params = {
+        ...defaultValues,
+        keyword: getValues('keyword'),
+        keyword_type: getValues('keyword_type'),
+        start_date: defaultRangeDate.beginDate,
+        end_date: defaultRangeDate.endDate,
+        key_date: defaultRangeDate.keyDate
+      };
+      setRangeDate(defaultRangeDate);
+      reset(params);
+    }
+
+    router.push(
+      {
+        pathname: '/agents',
+        hash: stringify({
+          ...params,
+          offset: 0,
+          limit: defaultLimit
+        })
+      },
+      undefined,
+      {
+        shallow: true
+      }
+    );
+    setUseFilter(true);
+    if (!useDefault) setOpenFilterModal(false);
+  };
+  const handleCloseModal = () => {
+    if (!useFilter) {
+      // if not apply, undo filters
+      undo();
+    }
+    setOpenFilterModal(false);
+    setUseFilter(false);
+  };
+
+  const handleOpenModal = () => {
+    setOldFilter(getValues());
+    setOldRangeDate(rangeDate);
+
+    setOpenFilterModal(true);
+  };
+
+  const undo = () => {
+    reset(oldFilter);
+    setRangeDate(oldRangeDate);
+
+    setOldFilter(undefined);
+    setOldRangeDate(undefined);
+  };
 
   useEffect(() => {
     if (rangeDate) {
@@ -137,23 +231,20 @@ const Agent = () => {
     }
   }, [rangeDate]);
 
-  const { control, handleSubmit, reset, getValues, setValue } = useForm({
-    defaultValues: {
-      keyword: '',
-      keyword_type: keyword_types[0].value,
-      agent_type_id: agent_types[0].value,
-      city_id: 0,
-      date_type: defaultDateType,
-      status: status_types[0].value,
-      manage_by: 0,
-      start_date: '',
-      end_date: '',
-      key_date: 1
-    },
+  const { control, handleSubmit, reset, getValues, setValue, watch} = useForm({
+    defaultValues: defaultValues,
     mode: 'onBlur'
   });
 
   let cityItems = cities || [];
+  useEffect(() => {
+    if(cities.length > 0){
+      let city = cities.find(city => city.id === getValues('city_id'));
+      setValueForFilterLocation(city !== undefined ? city : defaultCity[0]);
+    }else{
+      setValueForFilterLocation(defaultCity[0]);
+    }
+  }, [cities, watch('city_id')]);
 
   const getCities = () => {
     dispatch(cityAction.getCities.request());
@@ -166,14 +257,11 @@ const Agent = () => {
       const onClose = () => dispatch(agentAction.clearDeleteAgentMessage());
       toast(content, { type, onClose });
       if (type === MSG_TYPES.SUCCESS) {
-        const data = getValues();
-        let page = curPage;
-        // Nếu đang là trang cuối (> 1) và chỉ có 1 items, thì lấy data trang trước nó.
-        if (page > 1 && page === pageCount && agents.length === 1) {
-          page--;
-          setCurPage(page);
+        const params = getValues();
+        if (agents.length === 1) {
+          filterData(params, params.offset - defaultLimit, params.limit);
         }
-        pushRouteAndGetAgents(data, page);
+        filterData(params, params.offset, params.limit);
       }
     }
   }, [deleteAgentMessage]);
@@ -184,9 +272,8 @@ const Agent = () => {
       const onClose = () => dispatch(agentAction.clearReviewAgentMessage());
       toast(content, { type, onClose });
       if (type === MSG_TYPES.SUCCESS) {
-        const data = getValues();
-        let page = curPage;
-        pushRouteAndGetAgents(data, page);
+        const params = getValues();
+        filterData(params, params.offset, params.limit);
       }
     }
   }, [reviewAgentMessage]);
@@ -198,35 +285,31 @@ const Agent = () => {
         dispatch(agentAction.clearUpdateCommissionMessage());
       toast(content, { type, onClose });
       if (type === MSG_TYPES.SUCCESS) {
-        const data = getValues();
-        let page = curPage;
-        pushRouteAndGetAgents(data, page);
+        const params = getValues();
+        filterData(params, params.offset, params.limit);
       }
     }
   }, [updateCommissionMessage]);
 
-  const onSubmit = data => {
+  const onSubmit = params => {
     // Reset trang đầu tiên.
-    setCurPage(defaultPage);
-    pushRouteAndGetAgents(data, defaultPage);
+    filterData(params, 0, defaultLimit);
   };
 
   // Lấy params từ hash route.
   useEffect(() => {
     if (location.hash) {
-      const data = parseHashLocation(location.hash, ['keyword']);
-
+      const params = parseHashLocation(location.hash, ['keyword']);
       setRangeDate({
         error: false,
-        keyDate: data.key_date,
-        beginDate: data.start_date,
-        endDate: data.end_date
+        keyDate: params.key_date,
+        beginDate: params.start_date,
+        endDate: params.end_date
       });
 
       // Reset form values, page và thực hiện lấy danh sách.
-      reset(data);
-      setCurPage(data.offset / data.limit + 1);
-      filterData(data);
+      reset(params);
+      filterData(params, params.offset, defaultLimit);
     } else {
       setRangeDate(defaultRangeDate);
     }
@@ -234,16 +317,17 @@ const Agent = () => {
     dispatch(agentAction.getCommissionTypes.request());
   }, []);
 
-  /** router.push có hash, sau đó dispatch lấy ds. */
-  const pushRouteAndGetAgents = (data, page) => {
-    data.offset = page > 1 ? (page - 1) * defaultLimit : 0;
-    data.limit = defaultLimit;
-    router.push({ pathname: '/agents', hash: stringify(data) });
-    filterData(data);
-  };
+  const filterData = (params, offset, limit) => {
+    if (offset < 0) offset = 0;
 
-  const filterData = data => {
-    dispatch(agentAction.getAgents.request(data));
+    params = { ...params, offset: offset, limit: limit };
+    reset({ ...params, offset: offset, limit: limit });
+
+    router.push({ pathname: '/agents', hash: stringify(params) });
+    
+    dispatch(
+      agentAction.getAgents.request(params)
+    );
   };
 
   // Get data message.
@@ -255,11 +339,10 @@ const Agent = () => {
     }
   }, [getAgentsMessage]);
 
-  const pageChangeHandler = (e, page) => {
-    setCurPage(page);
-    const data = getValues();
-    pushRouteAndGetAgents(data, page);
-  };
+  function pageChangeHandler() {
+    let params = getValues();
+    return v => filterData(params, (v - 1) * defaultLimit, defaultLimit);
+  }
 
   const onDelete = useCallback((id, phone, agent_name) => {
     setOpenConfirmDelete(true);
@@ -341,8 +424,8 @@ const Agent = () => {
     return commissionType?.name || '';
   };
 
-  const renderActions = cell => {
-    const agent = cell.row.original;
+  const renderActions = item => {
+    const agent = item;
     const {
       user_id: id,
       agent_name,
@@ -355,13 +438,23 @@ const Agent = () => {
 
     return (
       <ButtonCells
+        style={{
+          background: '#0671CA',
+          '&:hover': {
+            background: '#0A5999'
+          },
+          height: 20,
+          width: 20,
+          minWidth: 1,
+          padding: 0,
+          borderRadius: '50%'
+        }}
+        startIcon={<MoreVert sx={{ color: 'white' }} />}
         variant="outlined"
         justifyContent="center"
         buttons={[
-          <Button
-            color="primary"
-            size="small"
-            variant="outlined"
+          <CustomButton
+            content="Sửa"
             onClick={e => {
               e.preventDefault();
               router.push(
@@ -373,22 +466,16 @@ const Agent = () => {
                 { shallow: false }
               );
             }}
-          >
-            {'Sửa'}
-          </Button>,
+          />,
 
-          <Button
-            color="primary"
-            size="small"
-            variant="outlined"
+          <CustomButton
+            content="Thống kê"
             onClick={clickStatisticAgent(agent)}
-          >
-            {'Thống kê'}
-          </Button>,
+          />,
 
           <Button
             color="primary"
-            size="small"
+            size={defaultSize}
             variant="outlined"
             onClick={() => onReview(id, phone, agent_name, reviewed_date)}
           >
@@ -397,7 +484,7 @@ const Agent = () => {
 
           <Button
             color="primary"
-            size="small"
+            size={defaultSize}
             variant="outlined"
             disabled={
               agent_type_id == AGENT_TYPE_ID.CTVC ||
@@ -414,14 +501,14 @@ const Agent = () => {
             color="warning"
             variant="outlined"
             onClick={() => onDelete(id, phone, agent_name)}
-            size="small"
+            size={defaultSize}
           >
             {'Xóa'}
           </Button>,
 
           <Button
             color="warning"
-            size="small"
+            size={defaultSize}
             variant="outlined"
             onClick={e => {
               e.preventDefault();
@@ -452,7 +539,7 @@ const Agent = () => {
 
           <Button
             color="warning"
-            size="small"
+            size={defaultSize}
             variant="outlined"
             onClick={e => {
               e.preventDefault();
@@ -484,7 +571,7 @@ const Agent = () => {
 
           <Button
             color="warning"
-            size="small"
+            size={defaultSize}
             variant="outlined"
             disabled={parent_id > 0}
             onClick={e => {
@@ -503,7 +590,7 @@ const Agent = () => {
           </Button>,
           <Button
             color="success"
-            size="small"
+            size={defaultSize}
             variant="outlined"
             onClick={e => {
               router.push(
@@ -520,7 +607,7 @@ const Agent = () => {
           </Button>,
           <Button
             color="success"
-            size="small"
+            size={defaultSize}
             variant="outlined"
             onClick={e => {
               router.push(
@@ -540,140 +627,45 @@ const Agent = () => {
     );
   };
 
-  const columns = useMemo(
-    () => [
-      {
-        Header: 'STT',
-        headerAlign: 'center',
-        align: 'center',
-        accessor: 'index',
-        width: 10
-      },
-      { accessor: 'phone', Header: 'Điện thoại', width: 50 },
-      { accessor: 'customer_id', Header: 'Mã KH', width: 30 },
-      { Header: 'Tên đại lý', accessor: 'agent_name', width: 150 },
-      {
-        Header: 'NVCS',
-        accessor: 'manage_by',
-        Cell: ({ value }) => getUsernameById(value),
-        width: 100
-      },
-      {
-        Header: 'Kích hoạt',
-        accessor: 'is_active',
-        width: 30,
-        Cell: RenderIsActive,
-        headerAlign: 'center',
-        align: 'center'
-      },
-      {
-        Header: 'Loại đại lý',
-        accessor: 'agent_type_name',
-        width: 50,
-        headerAlign: 'center',
-        align: 'center'
-      },
-      {
-        Header: 'Ngày ký hợp đồng',
-        accessor: 'contract_date',
-        width: 70,
-        headerAlign: 'center',
-        align: 'center',
-        Cell: ({ cell }) => RenderDate({ cell, dateFormat: defaultDateFormat })
-      },
-      {
-        Header: 'Hình thức hoa hồng',
-        accessor: 'commission_type_id',
-        width: 100,
-        Cell: cell => renderCommissionType(cell.value)
-      },
-      {
-        id: 'commands',
-        Header: 'Thao tác',
-        align: 'center',
-        headerAlign: 'center',
-        Cell: cell => renderActions(cell)
-      }
-    ],
-    [commissionTypes]
-  );
-
-  return (
-    <>
-      <Head>
-        <title>Quản lý tài khoản đại lý</title>
-      </Head>
-
-      <h1>Quản lý tài khoản đại lý</h1>
-      <br />
-      <form onSubmit={handleSubmit(onSubmit)}>
-        <Stack spacing={2}>
-          <Stack direction="row" spacing={3}>
-            <FormControl style={defaultSx}>
-              <InputLabel id="status_label">Trạng thái</InputLabel>
-              <Controller
-                name="status"
-                control={control}
-                render={({ field }) => (
-                  <Select
-                    {...field}
-                    label="Trạng thái"
-                    variant="outlined"
-                    value={field.value}
-                  >
-                    {status_types.map(option => (
-                      <MenuItem key={option.value} value={option.value}>
-                        {option.label}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                )}
-              />
-            </FormControl>
-
-            <FormControl style={defaultSx}>
-              <InputLabel id="status_label">Loại ngày</InputLabel>
-              <Controller
-                name="date_type"
-                control={control}
-                render={({ field }) => (
-                  <Select
-                    {...field}
-                    label="Loại ngày"
-                    variant="outlined"
-                    value={field.value}
-                  >
-                    {date_types.map(option => (
-                      <MenuItem key={option.value} value={option.value}>
-                        {option.label}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                )}
-              />
-            </FormControl>
-
-            {rangeDate && (
-              <DateFilterForm
-                width={200}
-                gap={3}
-                direction="row"
-                value={rangeDate}
-                onChange={setRangeDate}
-              />
-            )}
-          </Stack>
-          <Stack direction="row" spacing={3}>
+  const renderContent = () => {
+    return (
+      <>
+        <Stack
+          direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
+          spacing={{ xs: 1, sm: 2, md: 2 }}
+          alignItems="center"
+        >
+          <FormControl style={defaultSx}>
+            <InputLabel id="status_label">Trạng thái</InputLabel>
+            <Controller
+              name="status"
+              control={control}
+              render={({ field }) => (
+                <Select
+                  size={defaultSize}
+                  {...field}
+                  label="Trạng thái"
+                  variant="outlined"
+                  value={field.value}
+                >
+                  {status_types.map(option => (
+                    <MenuItem key={option.value} value={option.value}>
+                      {option.label}
+                    </MenuItem>
+                  ))}
+                </Select>
+              )}
+            />
+          </FormControl>
+          {
+            valueForFilterLocation !== undefined 
+            &&
             <Autocomplete
+              size={defaultSize}
               id="city_id"
               name="city_id"
               options={[...defaultCity, ...cityItems]}
-              defaultValue={{
-                id: 0,
-                code: '0',
-                code_url: 'Tat_ca',
-                name: 'Tất cả'
-              }}
+              value={valueForFilterLocation}
               renderInput={params => (
                 <TextField {...params} label="Khu vực" variant="outlined" />
               )}
@@ -686,121 +678,289 @@ const Agent = () => {
                 }
               }}
             />
+          }
 
-            <FormControl sx={{ minWidth: 200 }}>
-              <InputLabel id="agent_type_id">Loại đại lý</InputLabel>
-              <Controller
-                name="agent_type_id"
-                control={control}
-                render={({ field: { value, name, ref, onBlur, onChange } }) => (
-                  <Select
-                    value={value}
-                    id={name}
-                    inputRef={ref}
-                    onBlur={onBlur}
-                    onChange={onChange}
-                    labelId="agent_type_id"
-                    label="Loại đại lý"
-                    variant="outlined"
-                    sx={defaultSx}
-                    MenuProps={MenuProps}
-                  >
-                    {agent_types.map(option => (
-                      <MenuItem key={option.value} value={option.value}>
-                        {option.label}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                )}
-              />
-            </FormControl>
-
-            <Autocomplete
-              id="manage_by_label"
-              name="manage_by"
-              options={[...defaultCompact, ...compactCpanels]}
-              defaultValue={{ id: 0, user_name: 'Tất cả' }}
-              renderInput={params => (
-                <TextField
-                  {...params}
-                  label="Nhân viên chăm sóc"
-                  variant="outlined"
-                />
-              )}
-              getOptionLabel={option => option.user_name}
-              isOptionEqualToValue={(option, value) => option.id === value.id}
-              style={{ width: 200 }}
-              onChange={(_event, newCompactCpanels) => {
-                if (newCompactCpanels) {
-                  setValue('manage_by', newCompactCpanels.id);
-                }
-              }}
-            />
-
+          <FormControl sx={{ minWidth: 200 }}>
+            <InputLabel id="agent_type_id">Loại đại lý</InputLabel>
             <Controller
-              name="keyword_type"
+              name="agent_type_id"
               control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  select
-                  label="Loại từ khóa"
+              render={({ field: { value, name, ref, onBlur, onChange } }) => (
+                <Select
+                  size={defaultSize}
+                  value={value}
+                  id={name}
+                  inputRef={ref}
+                  onBlur={onBlur}
+                  onChange={onChange}
+                  labelId="agent_type_id"
+                  label="Loại đại lý"
                   variant="outlined"
-                  sx={{ width: 200 }}
-                  value={field.value}
+                  sx={defaultSx}
+                  MenuProps={MenuProps}
                 >
-                  {keyword_types.map(option => (
+                  {agent_types.map(option => (
                     <MenuItem key={option.value} value={option.value}>
                       {option.label}
                     </MenuItem>
                   ))}
-                </TextField>
+                </Select>
               )}
             />
+          </FormControl>
 
+          <Autocomplete
+            size={defaultSize}
+            id="manage_by_label"
+            name="manage_by"
+            options={[...defaultCompact, ...compactCpanels]}
+            defaultValue={{ id: 0, user_name: 'Tất cả' }}
+            renderInput={params => (
+              <TextField
+                {...params}
+                label="Nhân viên chăm sóc"
+                variant="outlined"
+              />
+            )}
+            getOptionLabel={option => option.user_name}
+            isOptionEqualToValue={(option, value) => option.id === value.id}
+            style={{ width: 200 }}
+            onChange={(_event, newCompactCpanels) => {
+              if (newCompactCpanels) {
+                setValue('manage_by', newCompactCpanels.id);
+              }
+            }}
+          />
+        </Stack>
+        <Stack
+          direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
+          spacing={{ xs: 1, sm: 2, md: 2 }}
+          alignItems="center"
+          marginTop={2}
+        >
+          <FormControl style={defaultSx}>
+            <InputLabel id="status_label">Loại ngày</InputLabel>
             <Controller
-              name="keyword"
+              name="date_type"
               control={control}
               render={({ field }) => (
-                <TextField
+                <Select
+                  size={defaultSize}
                   {...field}
-                  placeholder="Nhập từ khoá để tìm kiếm"
-                  sx={{ width: 200 }}
-                />
+                  label="Loại ngày"
+                  variant="outlined"
+                  value={field.value}
+                >
+                  {date_types.map(option => (
+                    <MenuItem key={option.value} value={option.value}>
+                      {option.label}
+                    </MenuItem>
+                  ))}
+                </Select>
               )}
             />
+          </FormControl>
 
-            <Button variant="contained" type="submit" sx={{ width: 150 }}>
-              Hiển thị
-            </Button>
-            <Button
-              variant="outlined"
-              onClick={e => {
-                e.preventDefault();
-                //let site_id = getValues('site_id');
-                router.push({
-                  pathname: '/agents/add'
-                  // hash: stringify({ site_id: site_id })
-                });
-              }}
-            >
-              Thêm mới
-            </Button>
+          <DateFilterForm
+            size={defaultSize}
+            width={200}
+            spacing={{ xs: 1, sm: 2, md: 2 }}
+            direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
+            value={rangeDate}
+            onChange={setRangeDate}
+          />
+
+          <Stack
+            direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
+            spacing={{ xs: 1, sm: 2, md: 4 }}
+            alignItems="center"
+            marginTop={2}
+          >
+            <Stack direction="row" spacing={1}>
+              <CustomButton
+                content="Xóa bộ lọc"
+                hidden={!isMobile}
+                onClick={() => handleFilterModal(true)}
+              />
+              <CustomButton
+                content="Áp dụng"
+                hidden={!isMobile}
+                onClick={() => {
+                  handleFilterModal(false);
+                }}
+              />
+            </Stack>
           </Stack>
         </Stack>
-      </form>
+      </>
+    );
+  };
+  const columns = useMemo(
+    () => [
+      {
+        label: 'STT',
+        id: 'id',
+        type: 'index',
+        minWidth: 10
+      },
+      { id: 'phone', label: 'Điện thoại', minWidth: 50 },
+      { id: 'customer_id', label: 'Mã KH', minWidth: 30 },
+      { id: 'contract_no', label: 'Số hợp đồng', minWidth: 30 },
+      { label: 'Tên đại lý', id: 'agent_name', minWidth: 150 },
+      {
+        label: 'Loại đại lý',
+        id: 'agent_type_name',
+        minWidth: 70
+      },
+      {
+        label: 'Nhân viên chăm sóc',
+        id: 'manage_by',
+        render: item => {
+          return <>{getUsernameById(item.manage_by) !== 0 ? getUsernameById(item.manage_by) : ''}</>;
+        },
+        minWidth: 100
+      },
+      {
+        label: 'Ngày ký',
+        id: 'contract_date',
+        minWidth: 70,
+        type: 'datetime'
+      },
+      {
+        label: 'Hình thức hoa hồng',
+        id: 'commission_type_id',
+        minWidth: 100,
+        render: item => {
+          return renderCommissionType(item.commission_type_id);
+        }
+      },
+      {
+        label: 'Kích hoạt',
+        id: 'is_active',
+        minWidth: 30,
+        type: 'checkbox'
+      },
+      {
+        id: 'commands',
+        label: 'Thao tác',
+        align: 'center',
+        headerAlign: 'center',
+        render: item => {
+          return renderActions(item);
+        }
+      }
+    ],
+    [commissionTypes]
+  );
 
-      <DataTable
-        stickyHeader
-        columns={columns}
-        items={agents}
-        limit={defaultLimit}
-        loading={loading}
-        mode="normal"
-        page={curPage}
-        pageCount={pageCount}
-        onChange={pageChangeHandler}
-      />
+  return (
+    <>
+      <Page
+        BreadcrumbRender={
+          <BreadCrumb options={[{ label: 'Tài khoản đại lý' }]} />
+        }
+      >
+        <CustomButton
+          theme="buttonCreateSm"
+          content="Thêm mới"
+          onClick={e => {
+            e.preventDefault();
+            //let site_id = getValues('site_id');
+            router.push({
+              pathname: '/agents/add'
+              // hash: stringify({ site_id: site_id })
+            });
+          }}
+        />
+        <br />
+        <Box fullWidth>
+          <form onSubmit={handleSubmit(onSubmit)}>
+            {isMobile ? (
+              <Modal
+                mobileFull
+                isVisible={openFilterModal}
+                isShowButtonClose={true}
+                renderHeader={() => <>Bộ lọc</>}
+                onClose={() => handleCloseModal()}
+                renderContent={() => {
+                  return renderContent();
+                }}
+              />
+            ) : (
+              <>{renderContent()}</>
+            )}
+            <Stack
+              direction={{ xs: 'row', sm: 'row' }}
+              spacing={{ xs: 1, sm: 2, md: 2 }}
+              marginTop={2}
+            >
+              <Controller
+                name="keyword_type"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    size={defaultSize}
+                    {...field}
+                    select
+                    label="Loại từ khóa"
+                    variant="outlined"
+                    sx={!isMobile ? defaultSx : defaultSxForMobile}
+                    value={field.value}
+                  >
+                    {keyword_types.map(option => (
+                      <MenuItem key={option.value} value={option.value}>
+                        {option.label}
+                      </MenuItem>
+                    ))}
+                  </TextField>
+                )}
+              />
+
+              <Controller
+                name="keyword"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    style={!isMobile ? { width: 415 } : defaultSxForMobile}
+                    size={defaultSize}
+                    {...field}
+                    placeholder="Nhập từ khoá để tìm kiếm"
+                    sx={{ width: 200 }}
+                  />
+                )}
+              />
+
+              <CustomButton
+                theme="buttonSearchSm"
+                type="submit"
+                content="Hiển thị"
+                showOnlyStartIcon={isMobile}
+              />
+              <CustomButton
+                content="Bộ lọc"
+                theme="buttonFilterSm"
+                hidden={!isMobile}
+                onClick={() => handleOpenModal()}
+                showOnlyStartIcon={isMobile}
+              />
+            </Stack>
+          </form>
+        </Box>
+      </Page>
+      <Box
+        fullWidth
+        isPadding={false}
+        style={{ maxHeight: 'calc(100vh - 64px)', marginBottom: -32 }}
+      >
+        <SimpleTable
+          total={totalAgent}
+          columns={columns}
+          rows={agents}
+          page={1 + Math.floor(parseInt(getValues('offset')) / defaultLimit)}
+          count={Math.ceil(totalAgent / defaultLimit)}
+          onPageChange={pageChangeHandler('page')}
+        />
+      </Box>
 
       <RemoveAgentConfirmation
         title="Xóa đại lý"
