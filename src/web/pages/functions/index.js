@@ -1,4 +1,4 @@
-import { Button, MenuItem, Stack, TextField } from '@mui/material';
+import { MenuItem, Stack, TextField } from '@mui/material';
 import {
   DataTable,
   RenderIsActive,
@@ -9,25 +9,26 @@ import { memo, useEffect, useMemo, useState } from 'react';
 import { parse, stringify } from 'query-string';
 import { useDispatch, useSelector } from 'react-redux';
 
-import { MainContent } from 'components/layout/common';
+import { Box, BreadCrumb, MainContent, Page } from 'components/layout/common';
 import { functionAction } from 'redux/actions';
 import { useRouter } from 'next/router';
+import CustomButton from 'components/common/custom-button';
+import SimpleTable from 'components/common/simple-table-design';
 
-const RenderCommand = ({ cell, dispatch, router }) => {
-  const { id, total_roles } = cell.row.values;
+const RenderCommand = ({ item, dispatch, router }) => {
+  const { id, total_roles } = item;
   let has_roles = total_roles !== 0;
 
   const handleDelete = e => {
     e.preventDefault();
     dispatch(functionAction.deleteFunction.request({ id: id }));
   };
+
   return (
     <>
       <Stack direction="row" spacing={2}>
-        <Button
-          color="warning"
-          size="small"
-          variant="contained"
+        <CustomButton
+          content="Sửa"
           onClick={e => {
             e.preventDefault();
             router.push(
@@ -39,24 +40,15 @@ const RenderCommand = ({ cell, dispatch, router }) => {
               { shallow: false }
             );
           }}
-        >
-          {'Sửa'}
-        </Button>
+        />
 
-        <Button
-          color="error"
-          size="small"
-          variant="contained"
-          onClick={handleDelete}
+        <CustomButton
+          content="Xóa"
+          onClick={e => handleDelete(e)}
           disabled={has_roles}
-        >
-          {'Xoá'}
-        </Button>
-
-        <Button
-          color="info"
-          size="small"
-          variant="contained"
+        />
+        <CustomButton
+          content="Danh sách vai trò"
           disabled={!has_roles}
           onClick={e => {
             e.preventDefault();
@@ -69,9 +61,7 @@ const RenderCommand = ({ cell, dispatch, router }) => {
               { shallow: true }
             );
           }}
-        >
-          {'Danh sách vai trò'}
-        </Button>
+        />
       </Stack>
     </>
   );
@@ -132,9 +122,14 @@ const Function = () => {
     getFunctions({ ...input, offset: 0 });
   };
 
-  const handlePageChange = (e, value) => {
-    e.preventDefault();
-    const newInput = { ...input, offset: (value - 1) * input.limit };
+  function handlePageChange(type) {
+    return v => onPageChange({ ...input, offset: (v - 1) * input.limit });
+  }
+
+  const onPageChange = ({ offset, limit, keyword, is_active }) => {
+    if (offset < 0) offset = 0;
+    const newInput = { offset, limit, keyword, is_active };
+    setInput(newInput);
 
     router.push(
       {
@@ -144,8 +139,6 @@ const Function = () => {
       undefined,
       { shallow: true }
     );
-
-    setInput(newInput);
     getFunctions(newInput);
   };
 
@@ -185,47 +178,39 @@ const Function = () => {
   const columns = useMemo(
     () => [
       {
-        Header: '#',
-        headerAlign: 'center',
-        align: 'center',
-        accessor: 'index',
-        width: 70
+        id: 'index',
+        type: 'index',
+        minWidth: 70
       },
       {
-        accessor: 'id',
-        Header: 'ID'
+        label: 'Mã',
+        id: 'code',
+        minWidth: 170
       },
       {
-        Header: 'Mã',
-        accessor: 'code',
-        width: 170
+        label: 'Tên',
+        id: 'name',
+        minWidth: 170
       },
       {
-        Header: 'Tên',
-        accessor: 'name',
-        width: 170
+        label: 'Diễn giải',
+        id: 'description',
+        minWidth: 200
       },
       {
-        Header: 'Diễn giải',
-        accessor: 'description',
-        width: 200
+        label: 'Trạng thái',
+        id: 'is_active',
+        minWidth: 80,
+        type: 'checkbox'
       },
       {
-        Header: 'Trạng thái',
-        accessor: 'is_active',
-        headerAlign: 'center',
-        align: 'center',
-        width: 80,
-        Cell: RenderIsActive
-      },
-      {
-        Header: 'Số vai trò',
-        accessor: 'total_roles'
+        label: 'Số vai trò',
+        id: 'total_roles'
       },
       {
         id: 'commands',
         Header: '',
-        Cell: cell => RenderCommand({ cell, dispatch, router })
+        render: item => RenderCommand({ item, dispatch, router })
       }
     ],
     []
@@ -234,75 +219,85 @@ const Function = () => {
   return (
     <>
       <MainContent>
-        <div style={{ paddingTop: 15 }}>
-          <Title name="Chức năng" url={{ pathname: '/functions' }} />
-          <Stack direction="row" spacing={3}>
-            <TextField
-              id="keyword"
-              label="Từ khoá"
-              value={input?.keyword ? input.keyword : keyword}
-              placeholder="Nhập từ khoá để tìm kiếm"
-              onChange={handleChange('keyword')}
-            />
-
-            <TextField
-              id="is-active"
-              select
-              label="Active"
-              variant="outlined"
-              value={input?.is_active ? input.is_active : is_active}
-              onChange={handleChange('is_active')}
-              sx={{ width: 150 }}
-            >
-              {types.map(option => (
-                <MenuItem key={option.value} value={option.value}>
-                  {option.label}
-                </MenuItem>
-              ))}
-            </TextField>
-
-            <Button variant="contained" onClick={e => handlePost(e)}>
-              Hiển thị
-            </Button>
-
-            <Button
-              color="warning"
-              variant="contained"
-              onClick={e => {
-                e.preventDefault();
-                router.push(
-                  {
-                    pathname: '/functions/add',
-                    hash: ''
-                  },
-                  null,
-                  { shallow: true }
-                );
-              }}
-            >
-              Thêm mới chức năng
-            </Button>
-          </Stack>
-
-          <DataTable
-            stickyHeader
-            {...functions}
-            loading={loading}
-            columns={columns}
-            onChange={handlePageChange}
-            mode="normal"
+        <Page
+          BreadcrumbRender={<BreadCrumb options={[{ label: 'Chức năng' }]} />}
+        >
+          <CustomButton
+            theme="buttonCreateSm"
+            content="Thêm mới"
+            onClick={e => {
+              e.preventDefault();
+              router.push(
+                {
+                  pathname: '/functions/add',
+                  hash: ''
+                },
+                null,
+                { shallow: true }
+              );
+            }}
           />
+          <br />
+          <Box fullWidth>
+            <Stack direction="row" spacing={3}>
+              <TextField
+                style={{ width: 515 }}
+                size="small"
+                id="keyword"
+                label="Từ khoá"
+                value={input?.keyword !== undefined ? input.keyword : keyword}
+                placeholder="Nhập từ khoá để tìm kiếm"
+                onChange={handleChange('keyword')}
+              />
 
-          {message && (
-            <SnackbarWrapper
-              key={message.type}
-              open={open}
-              handleClose={() => dispatch(functionAction.cleanMessage())}
-              color={message.type}
-              content={message.content}
+              <TextField
+                size="small"
+                id="is-active"
+                select
+                label="Active"
+                variant="outlined"
+                value={input?.is_active ? input.is_active : is_active}
+                onChange={handleChange('is_active')}
+                sx={{ width: 150 }}
+              >
+                {types.map(option => (
+                  <MenuItem key={option.value} value={option.value}>
+                    {option.label}
+                  </MenuItem>
+                ))}
+              </TextField>
+
+              <CustomButton
+                theme="buttonSearchSm"
+                content="Tìm kiếm"
+                onClick={e => handlePost(e)}
+              />
+            </Stack>
+            {message && (
+              <SnackbarWrapper
+                key={message.type}
+                open={open}
+                handleClose={() => dispatch(functionAction.cleanMessage())}
+                color={message.type}
+                content={message.content}
+              />
+            )}
+          </Box>
+          <Box
+            fullWidth
+            isPadding={false}
+            style={{ marginBottom: -24, overflow: 'hidden' }}
+          >
+            <SimpleTable
+              total={functions.total}
+              columns={columns}
+              rows={functions?.items}
+              page={1 + Math.floor(input?.offset / limit)}
+              count={Math.ceil(functions?.total / limit)}
+              onPageChange={handlePageChange('page')}
             />
-          )}
-        </div>
+          </Box>
+        </Page>
       </MainContent>
     </>
   );

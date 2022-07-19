@@ -8,9 +8,11 @@ import {
 import { parse, stringify } from 'query-string';
 import { useDispatch, useSelector } from 'react-redux';
 import { useEffect, useMemo, useState } from 'react';
-import { MainContent } from 'components/layout/common';
+import { Box, BreadCrumb, MainContent, Page } from 'components/layout/common';
 import { functionAction } from 'redux/actions';
 import { useRouter } from 'next/router';
+import CustomButton from 'components/common/custom-button';
+import SimpleTable from 'components/common/simple-table-design';
 
 const RolesByFunction = () => {
   // Init
@@ -45,20 +47,22 @@ const RolesByFunction = () => {
     setInput({ ...input, [value]: event.target.value });
   };
 
-  const handlePageChange = (e, value) => {
-    const newInput = { ...input, offset: (value - 1) * input.limit };
+  function handlePageChange(type) {
+    return v => onPageChagne({ ...input, offset: (v - 1) * input.limit });
+  }
 
+  const onPageChange = value => {
     router.push(
       {
         pathname: '/functions/roles',
-        hash: stringify(newInput)
+        hash: stringify(value)
       },
       undefined,
       { shallow: true }
     );
 
-    setInput(newInput);
-    getRoles(newInput);
+    setInput(value);
+    getRoles(value);
   };
 
   const handlePost = e => {
@@ -90,25 +94,19 @@ const RolesByFunction = () => {
   const columns = useMemo(
     () => [
       {
-        Header: '#',
-        headerAlign: 'center',
-        align: 'center',
-        accessor: 'index',
-        width: 70
+        id: 'index',
+        type: 'index',
+        minWidth: 70
       },
       {
-        accessor: 'id',
-        Header: 'ID'
+        label: 'Mã',
+        id: 'code',
+        minWidth: 200
       },
       {
-        Header: 'Mã',
-        accessor: 'code',
-        width: 200
-      },
-      {
-        Header: 'Tên',
-        accessor: 'name',
-        width: 200
+        label: 'Tên',
+        id: 'name',
+        minWidth: 200
       }
     ],
     []
@@ -116,44 +114,63 @@ const RolesByFunction = () => {
 
   return (
     <MainContent>
-      <div style={{ paddingTop: 15 }}>
-        <Title
-          name="Chức năng: Danh sách vai trò"
-          url={{
-            pathname: '/functions',
-            hash: stringify({ offset, limit, keyword, is_active })
-          }}
-        />
-        <Stack direction="row" spacing={3}>
-          <CustomInput
-            id="keyword"
-            label="Từ khoá"
-            inputType="code"
-            value={input.keyword}
-            placeholder="Nhập từ khoá để tìm kiếm"
-            onChange={handleChange('keyword')}
+      <Page
+        BreadcrumbRender={
+          <BreadCrumb
+            options={[
+              {
+                label: 'Chức năng',
+                uri:
+                  '/functions#' +
+                  stringify({ offset, limit, keyword, is_active })
+              },
+              { label: 'Danh sách vai trò' }
+            ]}
           />
-          <Button variant="contained" onClick={handlePost}>
-            Hiển thị
-          </Button>
-        </Stack>
-        <DataTable
-          {...roles}
-          loading={loading}
-          columns={columns}
-          onChange={handlePageChange}
-          mode="normal"
-        />
-        {message && (
-          <SnackbarWrapper
-            key={message.type}
-            open={open}
-            handleClose={() => dispatch(functionAction.cleanMessage())}
-            color={message.type}
-            content={message.content}
+        }
+      >
+        <Box fullWidth>
+          <Stack direction="row" spacing={3}>
+            <CustomInput
+              size="small"
+              id="keyword"
+              label="Từ khoá"
+              inputType="code"
+              value={input.keyword}
+              placeholder="Nhập từ khoá để tìm kiếm"
+              onChange={handleChange('keyword')}
+            />
+            <CustomButton
+              theme="buttonSearchSm"
+              content="Hiển thị"
+              onClick={handlePost}
+            />
+          </Stack>
+          {message && (
+            <SnackbarWrapper
+              key={message.type}
+              open={open}
+              handleClose={() => dispatch(functionAction.cleanMessage())}
+              color={message.type}
+              content={message.content}
+            />
+          )}
+        </Box>
+        <Box
+          fullWidth
+          isPadding={false}
+          style={{ marginBottom: -24, overflow: 'hidden' }}
+        >
+          <SimpleTable
+            total={roles.total}
+            columns={columns}
+            rows={roles?.items}
+            page={1 + Math.floor(input?.offset / limit)}
+            count={Math.ceil(roles?.total / limit)}
+            onPageChange={handlePageChange('page')}
           />
-        )}
-      </div>
+        </Box>
+      </Page>
     </MainContent>
   );
 };
