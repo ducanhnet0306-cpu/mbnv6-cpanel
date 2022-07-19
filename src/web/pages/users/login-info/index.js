@@ -175,7 +175,11 @@ const LoginInfo = () => {
   }, []);
 
   useEffect(() => {
-    setOpenSnackbar(updateInfo.message?.content?.length > 0);
+    if (updateInfo.message?.content?.length > 0) {
+      let { type, content } = updateInfo.message;
+      toast(content, { type });
+      dispatch(userAction.cleanUpdateInfoMessage());
+    }
   }, [updateInfo.message]);
 
   // handle after updated
@@ -825,14 +829,11 @@ const LoginInfo = () => {
               direction="row"
               sx={{ marginTop: 3 }}
             >
-              <LoadingButton
-                loading={updateInfo.loading}
+              <CustomButton
+                content="Lưu"
                 type="submit"
-                variant="outlined"
                 disabled={isSubmitting || !isDirty}
-              >
-                Lưu
-              </LoadingButton>
+              />
             </Stack>
           </form>
         </TabPanel>

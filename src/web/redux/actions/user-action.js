@@ -19,6 +19,10 @@ export const userAction = {
   cleanChangeEmailMessage: () =>
     action(userAction.CLEAN_CHANGE_EMAIL_MESSAGE, {}),
 
+  CLEAN_UPDATE_INFO_MESSAGE: 'USER_CLEAN_UPDATE_INFO_MESSAGE',
+  cleanUpdateInfoMessage: () =>
+    action(userAction.CLEAN_UPDATE_INFO_MESSAGE, {}),
+
   CLOSE_DETAIL: 'USER_CLOSE_DETAIL',
   closeDetail: () => action(userAction.CLOSE_DETAIL, {}),
 

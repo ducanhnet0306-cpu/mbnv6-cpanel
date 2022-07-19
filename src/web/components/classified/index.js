@@ -549,10 +549,16 @@ const Classified = ({ isClassifiedWaitForReview }) => {
 
   useEffect(() => {
     if (location.hash) {
-      const params = parse(location.hash, { parseNumbers: false });
+      let notFetchData = false;
+      let params = parse(location.hash, { parseNumbers: false });
       if (params?.get_user_id !== undefined && params?.get_user_id === 'get') {
         dispatch(userAction.getByPhone.request({ phone: params.keyword }));
         setGetUserId(true);
+        params = {
+          ...params,
+          get_user_id: undefined
+        };
+        notFetchData = true;
       }
       reset(params);
 
@@ -563,6 +569,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
           beginDate: params.start_date,
           endDate: params.end_date
         });
+        if (notFetchData) return;
       } else {
         setRangeDate(defaultRangeDate);
       }
@@ -689,7 +696,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
   const [userId, setUserId] = useState(undefined);
 
   useEffect(() => {
-    if (userId && getUserId) {
+    if (userId !== undefined && getUserId === true) {
       setValue('keyword_type', 'userId');
       setValue('keyword', userId);
       setGetUserId(false);
@@ -698,7 +705,10 @@ const Classified = ({ isClassifiedWaitForReview }) => {
 
   useEffect(() => {
     if (getByPhone.user) {
-      setUserId(getByPhone.user.id);
+      let { keyword } = parse(location.hash, { parseNumbers: false });
+      if (getByPhone.user.phone === keyword) {
+        setUserId(getByPhone.user.id);
+      }
     }
   }, [getByPhone.user]);
 

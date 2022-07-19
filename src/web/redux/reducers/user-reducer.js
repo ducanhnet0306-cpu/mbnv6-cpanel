@@ -236,6 +236,15 @@ function userReducer(state = initialState, action) {
         }
       };
 
+    case user.CLEAN_UPDATE_INFO_MESSAGE: {
+      return {
+        ...state,
+        updateInfo: {
+          ...initialState.updateInfo
+        }
+      };
+    }
+
     // cpanels.
     case user.filterUsers.REQUEST:
       return {
