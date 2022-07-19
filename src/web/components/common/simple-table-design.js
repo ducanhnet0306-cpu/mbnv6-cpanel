@@ -91,7 +91,7 @@ export function renderImage(value) {
 function RenderRow(columns, rows) {
   return rows.map((row, index) => {
     return (
-      <StyledTableRow key={row.id}>
+      <StyledTableRow key={row?.id !== undefined ? row.id :  index}>
         {columns.map(column => {
           let value = row[column.id];
 

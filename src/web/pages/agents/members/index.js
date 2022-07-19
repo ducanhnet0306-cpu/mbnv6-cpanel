@@ -45,7 +45,7 @@ const Agent = () => {
   const [phoneNumber, setPhoneNumber] = useState(null);
   const [agentName, setAgentName] = useState(null);
 
-  const { control, handleSubmit, reset, getValues } = useForm({
+  const { control, handleSubmit,  getValues, setValue } = useForm({
     defaultValues: formDefaultValues,
     mode: 'onBlur'
   });
@@ -80,9 +80,8 @@ const Agent = () => {
     if (location.hash) {
       const data = parse(location.hash, { parseNumbers: true });
       setId(data.parent_id);
-
       // Reset form values, page.
-      reset(data);
+      setValue('parent_id', data.parent_id)
       setCurPage(data.offset / data.limit + 1);
       pushRouteAndGetAgents(data, defaultPage);
     }
@@ -131,7 +130,7 @@ const Agent = () => {
     setAgentName(agent_name);
   });
 
-  const onClickHandle = () => {
+  const onClickHandle = () => {  
     setOpenConfirmAdd(true);
   };
 
@@ -286,7 +285,7 @@ const Agent = () => {
 
           <AddAgentConfirmation
             title="Thêm mới"
-            data={id}
+            data={getValues('parent_id')}
             open={openConfirmAdd}
             onConfirm={onConfirmAdd}
             onCancel={onCancel}

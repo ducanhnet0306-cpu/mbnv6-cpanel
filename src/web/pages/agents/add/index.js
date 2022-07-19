@@ -28,6 +28,7 @@ import { MSG_TYPES, defaultDateFormat, defaultDateMask } from 'utils';
 import { useRouter } from 'next/router';
 import { toast } from 'react-toastify';
 import { AGENT_TYPE_ID } from 'utils';
+import CustomButton from 'components/common/custom-button';
 
 const defaultSize = 'small';
 const defaultSpacing = 3;
@@ -136,9 +137,7 @@ function PhoneBox() {
         placeholder="Nhập vào số điện thoại"
         onBlur={handleBlur}
       />
-      <Button onClick={handleClick} variant="contained">
-        Kiểm tra
-      </Button>
+      <CustomButton content="Kiểm tra" onClick={handleClick} />
     </Stack>
   );
 }
@@ -518,13 +517,12 @@ function TableBox() {
           </Stack>
 
           <Stack spacing={defaultSpacing} direction="row" sx={{ marginTop: 3 }}>
-            <LoadingButton type="submit" variant="outlined" loading={loading}>
-              Lưu
-            </LoadingButton>
-
-            <Button onClick={handleBack} variant="contained">
-              Quay lại
-            </Button>
+            <CustomButton
+              content="Quay lại"
+              theme="buttonBackSm"
+              onClick={handleBack}
+            />
+            <CustomButton content="Lưu" type="submit" />
           </Stack>
         </form>
       </MainContent>
