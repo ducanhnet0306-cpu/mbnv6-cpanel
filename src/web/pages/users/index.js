@@ -649,6 +649,7 @@ const Account = () => {
             <form onSubmit={onSubmit}>
               {isMobile ? (
                 <Modal
+                  mobileFull
                   isVisible={openFilterModal}
                   isShowButtonClose={true}
                   renderHeader={() => <>Bộ lọc</>}

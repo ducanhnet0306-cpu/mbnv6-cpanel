@@ -23,6 +23,7 @@ import { useRouter } from 'next/router';
 import { parse } from 'query-string';
 import InfoChip from 'components/common/infochip';
 import { CollapseList, CollapseListItem, NumberInput } from 'components/common';
+import CustomButton from 'components/common/custom-button';
 
 const defaultSize = 'small';
 const defaultSpacing = 3;
@@ -491,13 +492,12 @@ const EditAgent = () => {
         </Stack>
 
         <Stack spacing={defaultSpacing} direction="row" sx={{ marginTop: 3 }}>
-          <LoadingButton type="submit" variant="outlined" loading={loading}>
-            Lưu
-          </LoadingButton>
-
-          <Button variant="outlined" onClick={() => router.back()}>
-            Quay lại danh sách
-          </Button>
+          <CustomButton
+            theme="buttonBackSm"
+            content="Quay lại"
+            onClick={() => router.back()}
+          />
+          <CustomButton type="submit" content="Lưu" />
         </Stack>
       </form>
     </>

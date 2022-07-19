@@ -8,6 +8,7 @@ export const initialState = {
   message: { type: null, content: null },
 
   getAgents: {
+    total: 0,
     loading: false,
     message: { ...DEFAULT_MSG },
     pageCount: 0,
@@ -122,6 +123,7 @@ function agentReducer(state = initialState, action) {
         ...state,
         getAgents: {
           ...state.getAgents,
+          total: total,
           loading: false,
           pageCount: pageInfo.pageCount,
           agentItems

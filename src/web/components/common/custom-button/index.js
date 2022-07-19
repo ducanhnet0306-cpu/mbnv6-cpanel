@@ -2,6 +2,7 @@ import { Button, ThemeProvider } from '@mui/material';
 import PropTypes from 'prop-types';
 import { getButtonTheme } from './button-theme';
 
+// showOnlyStartIcon = true trường hợp chỉ muốn hiển thị icon.
 function CustomButton({
   showOnlyStartIcon,
   type,
@@ -27,7 +28,7 @@ function CustomButton({
         disabled={disabled}
         style={hidden ? { display: 'none' } : undefined}
       >
-        {!showOnlyStartIcon ? content : icon}
+        {(showOnlyStartIcon && icon !== undefined) ? icon : content}
       </Button>
     </ThemeProvider>
   );
