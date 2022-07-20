@@ -170,6 +170,12 @@ const columns = (paygates, handleModal) => [
     )
   },
   {
+    Header: 'Ngày tạo',
+    accessor: 'created',
+    width: 70,
+    Cell: cell => <>{formatDateTime(cell.row.values.created)}</>
+  },
+  {
     Header: 'Ngày thanh toán',
     accessor: 'payment_date',
     width: 70,
@@ -178,11 +184,6 @@ const columns = (paygates, handleModal) => [
   {
     Header: 'Dịch vụ',
     accessor: 'service_name',
-    width: 70
-  },
-  {
-    Header: 'Số ngày',
-    accessor: 'quantity',
     width: 70
   },
   {
@@ -239,8 +240,8 @@ const Invoices = () => {
   useEffect(() => {
     if (location.hash) {
       const params = parse(location.hash, { parseNumbers: false });
-      const { manage_id, manage_type } = params;
-      params.manage_data = { manage_id: +manage_id, type: +manage_type };
+      const { manage_by, manage_type } = params;
+      params.manage_data = { manage_id: +manage_by, type: +manage_type };
       reset(params);
 
       if (params.key_date) {

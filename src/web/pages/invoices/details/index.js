@@ -59,6 +59,7 @@ const InvoiceDetails = ({ isModal = false, invoiceId = 0 }) => {
   const { loading: paidLoading, message: paidMessage, refesh } = paidInvoice;
   const { loading, message } = invoice;
   const { phones } = useSelector(state => state.user.getUserPhones);
+  const { getById } = useSelector(state => state.user);
   const { details, service, customerInfo } = invoiceDetails;
   const [phonesOfCustomer, setPhonesOfCustomer] = useState([]);
 
@@ -70,8 +71,11 @@ const InvoiceDetails = ({ isModal = false, invoiceId = 0 }) => {
   }, []);
 
   useEffect(() => {
-    getPhoneOfCustomer(invoice.customer_id);
-  }, [invoice.customer_id]);
+    if (invoice.user_id) {
+      getPhoneOfCustomer(invoice.user_id);
+      getUserInfo(invoice.user_id);
+    }
+  }, [invoice.user_id]);
 
   useEffect(() => {
     if (phones) {
@@ -116,6 +120,10 @@ const InvoiceDetails = ({ isModal = false, invoiceId = 0 }) => {
 
   const getPhoneOfCustomer = id => {
     dispatch(userAction.getUserPhones.request({ id }));
+  };
+
+  const getUserInfo = id => {
+    dispatch(userAction.getById.request({ id }));
   };
 
   const handlePaidInvoice = (id, paygate_id, payment_date, tran_code) => {
@@ -232,7 +240,17 @@ const InvoiceDetails = ({ isModal = false, invoiceId = 0 }) => {
                         {item.name}:
                       </ItemCompact>
                       <ItemCompact key={item.id}>
-                        {item.typeName != 'phones' && invoice[item.typeName]}
+                        {item.typeName != 'phones' &&
+                          item.typeName != 'user_name' &&
+                          invoice[item.typeName]}
+                        {
+                          <>
+                            {item.typeName == 'user_name' &&
+                            getById.user !== undefined
+                              ? getById.user.full_name
+                              : ''}
+                          </>
+                        }
                         {
                           <>
                             {item.typeName == 'phones' &&
