@@ -104,7 +104,7 @@ export const initialState = {
       },
       {
         id: 10,
-        name: 'Thụ hưởng',
+        name: 'NVCS',
         typeName: 'manage_by',
         displayNormal: false
       },
@@ -123,8 +123,9 @@ export const initialState = {
       { id: 16, name: 'Ngày bắt đầu dịch vụ', typeName: 'service_date' }
     ],
     customerInfo: [
-      { id: 17, name: 'Mã khách hàng', typeName: 'customer_id' },
-      { id: 18, name: 'Số điện thoại', typeName: 'phones' }
+      { id: 17, name: 'Mã tài khoản', typeName: 'user_id' },
+      { id: 18, name: 'Họ và tên', typeName: 'user_name' },
+      { id: 19, name: 'Số điện thoại', typeName: 'phones' }
     ]
   },
 
