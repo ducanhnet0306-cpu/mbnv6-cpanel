@@ -142,36 +142,6 @@ const schema = yup
   })
   .required();
 
-const defaultColumns = [
-  { id: 'index', type: 'index', label: 'Stt', minWidth: 30 },
-  { label: 'Sđt đăng nhập', id: 'phone', minWidth: 120 },
-  { label: 'Tên tài khoản', id: 'full_name', minWidth: 170 },
-  {
-    label: 'Đại lý',
-    id: 'is_agent',
-    type: 'checkbox',
-    minWidth: 50,
-    width: 80,
-    align: 'center'
-  },
-  {
-    label: 'Nhân viên',
-    id: 'is_cpanel',
-    type: 'checkbox',
-    minWidth: 50,
-    width: 80,
-    align: 'center'
-  },
-  {
-    label: 'Khóa',
-    id: 'is_locked',
-    type: 'checkbox',
-    minWidth: 50,
-    width: 80,
-    align: 'center'
-  }
-];
-
 const defaultRangeDate = {
   error: false,
   keyDate: DATE_RANGE_TYPES.THIRTY_DAYS,
@@ -317,50 +287,90 @@ const Account = () => {
 
   const columns = useMemo(() => {
     return [
-      ...defaultColumns,
+      { id: 'index', type: 'index', label: 'Stt', minWidth: 30 },
+      { label: 'Sđt đăng nhập', id: 'phone', minWidth: 120 },
+      { label: 'Tên tài khoản', id: 'full_name', minWidth: 120 },
       {
-        id: 'infor',
-        label: 'Thông tin',
-        minWidth: 500,
-        width: 500,
-        align: 'left',
-        render: (row, index) => {
+        label: 'Loại gói',
+        id: 'user_type_name',
+        minWidth: 80
+      },
+      {
+        label: 'NVCS',
+        id: 'manage_user_name',
+        minWidth: 70,
+        render: item => {
           return (
-            <Stack direction="row" spacing={2}>
-              <Stack>
-                <FormControl>Loại gói: {row.user_type_name}</FormControl>
-                <FormControl>
-                  Email:{' '}
-                  {row.email !== undefined
-                    ? row.email !== '' && row.email !== null
-                      ? row.email
-                      : 'Chưa có email'
-                    : 'Chưa có email'}
-                </FormControl>
-                <FormControl>
-                  Ngày tạo: {formatDateTime(row.created)}
-                </FormControl>
-              </Stack>
-              <Stack>
-                <FormControl>
-                  <br />
-                </FormControl>
-                <FormControl>
-                  NVCS:{' '}
-                  {row.manage_user_name !== undefined
-                    ? row.manage_user_name !== '' &&
-                      row.manage_user_name !== null
-                      ? row.manage_user_name
-                      : 'Chưa có NVCS'
-                    : 'Chưa có NVCS'}
-                </FormControl>
-                <FormControl>
-                  Ngày sửa: {formatDateTime(row.updated)}
-                </FormControl>
-              </Stack>
-            </Stack>
+            <>
+              {item.manage_user_name !== undefined ? (
+                item.manage_user_name !== '' &&
+                item.manage_user_name !== null ? (
+                  item.manage_user_name
+                ) : (
+                  <font color="red">Chưa có</font>
+                )
+              ) : (
+                <font color="red">Chưa có</font>
+              )}
+            </>
           );
         }
+      },
+      {
+        label: 'Email',
+        id: 'email',
+        minWidth: 70,
+        render: item => {
+          return (
+            <>
+              {item.email !== undefined ? (
+                item.email !== '' && item.email !== null ? (
+                  item.email
+                ) : (
+                  <font color="red">Chưa có</font>
+                )
+              ) : (
+                <font color="red">Chưa có</font>
+              )}
+            </>
+          );
+        }
+      },
+      {
+        label: 'Ngày tạo',
+        id: 'created',
+        minWidth: 70,
+        type: 'datetime'
+      },
+      {
+        label: 'Ngày sửa',
+        id: 'updated',
+        minWidth: 70,
+        type: 'datetime'
+      },
+      {
+        label: 'Đại lý',
+        id: 'is_agent',
+        type: 'checkbox',
+        minWidth: 50,
+        width: 80,
+        align: 'center'
+      },
+      {
+        label: 'Nhân viên',
+        id: 'is_cpanel',
+        type: 'checkbox',
+        minWidth: 50,
+        width: 80,
+        align: 'center'
+      },
+      {
+        label: 'Khóa',
+        id: 'is_locked',
+        type: 'checkbox',
+        minWidth: 50,
+        width: 80,
+        align: 'center'
       },
       {
         id: 'function',

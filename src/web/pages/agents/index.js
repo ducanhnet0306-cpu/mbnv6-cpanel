@@ -134,7 +134,8 @@ const Agent = () => {
   } = useSelector(state => state.agent);
 
   const { cities } = useSelector(state => state.city);
-  const [valueForFilterLocation,setValueForFilterLocation] = useState(undefined);
+  const [valueForFilterLocation, setValueForFilterLocation] =
+    useState(undefined);
   const { compactCpanels } = useSelector(state => state.user);
 
   const [openConfirmDelete, setOpenConfirmDelete] = useState(false);
@@ -231,17 +232,17 @@ const Agent = () => {
     }
   }, [rangeDate]);
 
-  const { control, handleSubmit, reset, getValues, setValue, watch} = useForm({
+  const { control, handleSubmit, reset, getValues, setValue, watch } = useForm({
     defaultValues: defaultValues,
     mode: 'onBlur'
   });
 
   let cityItems = cities || [];
   useEffect(() => {
-    if(cities.length > 0){
+    if (cities.length > 0) {
       let city = cities.find(city => city.id === getValues('city_id'));
       setValueForFilterLocation(city !== undefined ? city : defaultCity[0]);
-    }else{
+    } else {
       setValueForFilterLocation(defaultCity[0]);
     }
   }, [cities, watch('city_id')]);
@@ -324,10 +325,8 @@ const Agent = () => {
     reset({ ...params, offset: offset, limit: limit });
 
     router.push({ pathname: '/agents', hash: stringify(params) });
-    
-    dispatch(
-      agentAction.getAgents.request(params)
-    );
+
+    dispatch(agentAction.getAgents.request(params));
   };
 
   // Get data message.
@@ -657,9 +656,7 @@ const Agent = () => {
               )}
             />
           </FormControl>
-          {
-            valueForFilterLocation !== undefined 
-            &&
+          {valueForFilterLocation !== undefined && (
             <Autocomplete
               size={defaultSize}
               id="city_id"
@@ -678,7 +675,7 @@ const Agent = () => {
                 }
               }}
             />
-          }
+          )}
 
           <FormControl sx={{ minWidth: 200 }}>
             <InputLabel id="agent_type_id">Loại đại lý</InputLabel>
@@ -816,7 +813,13 @@ const Agent = () => {
         label: 'Nhân viên chăm sóc',
         id: 'manage_by',
         render: item => {
-          return <>{getUsernameById(item.manage_by) !== 0 ? getUsernameById(item.manage_by) : ''}</>;
+          return (
+            <>
+              {getUsernameById(item.manage_by) !== 0
+                ? getUsernameById(item.manage_by)
+                : ''}
+            </>
+          );
         },
         minWidth: 100
       },
@@ -933,7 +936,7 @@ const Agent = () => {
               <CustomButton
                 theme="buttonSearchSm"
                 type="submit"
-                content="Hiển thị"
+                content="Tìm kiếm"
                 showOnlyStartIcon={isMobile}
               />
               <CustomButton
