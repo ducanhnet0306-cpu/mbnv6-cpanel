@@ -1,3 +1,4 @@
+import { Search } from '@mui/icons-material';
 import { LoadingButton } from '@mui/lab';
 import {
   Button,
@@ -17,8 +18,10 @@ import {
   RenderCurrency,
   Title
 } from 'components/common';
+import CustomButton from 'components/common/custom-button';
 import MoneyTextBox from 'components/common/money-textbox';
-import { MainContent } from 'components/layout/common';
+import SimpleTable from 'components/common/simple-table-design';
+import { Box, BreadCrumb, MainContent, Page } from 'components/layout/common';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { parse, stringify } from 'query-string';
@@ -56,7 +59,9 @@ const formDefaultValues = {
   status: statuses[1].value,
   start_date: '',
   end_date: '',
-  is_date_error: false
+  is_date_error: false,
+  offset: 0,
+  limit: defaultLimit
 };
 
 const PaygateTransferSend = () => {
@@ -65,6 +70,7 @@ const PaygateTransferSend = () => {
 
   const {
     getPaygateTransferSends: {
+      total,
       pageCount,
       paygateTransferSends,
       loading,
@@ -131,14 +137,12 @@ const PaygateTransferSend = () => {
       const { is_date_error, ...rest } = data;
       // Reset trang đầu tiên.
       setCurPage(defaultPage);
-      pushRouteAndGetData(rest, defaultPage);
+      pushRouteAndGetData({ ...rest, offset: 0 });
     }
   };
 
   /** router.push có hash, sau đó dispatch lấy data. */
-  const pushRouteAndGetData = (data, page) => {
-    data.offset = page > 1 ? (page - 1) * defaultLimit : 0;
-    data.limit = defaultLimit;
+  const pushRouteAndGetData = data => {
     router.push({ hash: stringify(data) }, undefined, { shallow: true });
     filterData(data);
   };
@@ -166,10 +170,14 @@ const PaygateTransferSend = () => {
     setItemToReject(null);
   };
 
-  const pageChangeHandler = (e, page) => {
-    setCurPage(page);
-    const data = getValues();
-    pushRouteAndGetData(data, page);
+  const pageChangeHandler = type => {
+    return v => onPageChange((v - 1) * getValues('limit'));
+  };
+  const onPageChange = offset => {
+    let data = getValues();
+    data = { ...data, offset: offset };
+    reset(data);
+    pushRouteAndGetData(data);
   };
 
   const onDateChange = ({ error, beginDate, endDate, keyDate }) => {
@@ -183,29 +191,28 @@ const PaygateTransferSend = () => {
 
   const columns = useMemo(
     () => [
-      { Header: 'STT', accessor: 'index', width: 70 },
-      { accessor: 'id', Header: 'ID' },
-      { Header: 'Người nhận', accessor: 'to_paygate_name', width: 170 },
-      { Header: 'Số tiền', accessor: 'amount', Cell: RenderCurrency },
-      { Header: 'Ngày nộp', accessor: 'created', Cell: RenderDate },
-      { Header: 'Trạng thái', accessor: 'status_name' },
-      { Header: 'Ngày xử lý', accessor: 'transfer_date', Cell: RenderDate },
-      { Header: 'Ghi chú', accessor: 'from_comment' },
+      { label: 'Stt', id: 'index', type: 'index', minWidth: 70 },
+      { label: 'Người nhận', id: 'to_paygate_name', minWidth: 170 },
+      { label: 'Số tiền', id: 'amount', minWidth: 70, type: 'money' },
+      { label: 'Ngày nộp', id: 'created', minWidth: 70, type: 'datetime' },
+      { label: 'Trạng thái', id: 'status_name', minWidth: 70 },
       {
-        id: 'commands',
-        Header: '',
-        Cell: cell => {
-          const { status } = cell.row.original;
+        label: 'Ngày xử lý',
+        id: 'transfer_date',
+        minWidth: 70,
+        type: 'datetime'
+      },
+      { label: 'Ghi chú', id: 'from_comment', minWidth: 70 },
+      {
+        id: 'functions',
+        label: 'Thao tác',
+        align: 'right',
+        render: item => {
+          const { status } = item;
           return (
-            <Stack spacing={defaultSpacing} direction="row">
+            <Stack alignItems="flex-end">
               {status === PAYGATE_TRANSFER_STATUS.NOT_RECEIVED && (
-                <Button
-                  color="error"
-                  variant="outlined"
-                  onClick={() => onReject(cell.row.values)}
-                >
-                  Hủy
-                </Button>
+                <CustomButton content="Hủy" onClick={() => onReject(item)} />
               )}
             </Stack>
           );
@@ -221,62 +228,70 @@ const PaygateTransferSend = () => {
         <title>{`${resources.paygateTransfer.pageTitle} | ${resources.paygateTransfer.listPageTitle}`}</title>
       </Head>
 
-      <>
-        <Title name={resources.paygateTransfer.listPageTitle} />
-
-        <form onSubmit={handleSubmit(onSubmit)}>
-          <Stack spacing={defaultSpacing}>
-            <FormControl fullWidth sx={defaultSx} size={defaultSize}>
-              <InputLabel id="status_label">Trạng thái</InputLabel>
-              <Controller
-                name="status"
-                control={control}
-                render={({ field }) => (
-                  <Select {...field} labelId="status_label" label="Trạng thái">
-                    {statuses.map(item => (
-                      <MenuItem key={item.value} value={item.value}>
-                        {item.label}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                )}
-              />
-            </FormControl>
-
-            <DateFilterForm
-              size={defaultSize}
-              direction="column"
-              value={{
-                error: watch('is_date_error'),
-                keyDate: dateRangeType,
-                beginDate: watch('start_date'),
-                endDate: watch('end_date')
-              }}
-              onChange={onDateChange}
-            />
-          </Stack>
-
-          <Stack spacing={defaultSpacing} direction="row" mt={3}>
-            <LoadingButton type="submit" variant="outlined" loading={loading}>
-              Hiển thị
-            </LoadingButton>
-            <Button variant="outlined" onClick={onAdd}>
-              Thêm mới
-            </Button>
-          </Stack>
-        </form>
-
-        <DataTable
-          stickyHeader
-          columns={columns}
-          items={paygateTransferSends}
-          limit={defaultLimit}
-          loading={loading}
-          mode="normal"
-          page={curPage}
-          pageCount={pageCount}
-          onChange={pageChangeHandler}
+      <Page BreadcrumbRender={<BreadCrumb options={[{ label: 'Nộp tiền' }]} />}>
+        <CustomButton
+          onClick={onAdd}
+          theme="buttonCreateSm"
+          content="Thêm mới"
         />
+        <br />
+        <Box fullWidth>
+          <form onSubmit={handleSubmit(onSubmit)}>
+            <Stack direction="row" spacing={defaultSpacing}>
+              <FormControl fullWidth sx={defaultSx} size={defaultSize}>
+                <InputLabel id="status_label">Trạng thái</InputLabel>
+                <Controller
+                  name="status"
+                  control={control}
+                  render={({ field }) => (
+                    <Select
+                      {...field}
+                      labelId="status_label"
+                      label="Trạng thái"
+                    >
+                      {statuses.map(item => (
+                        <MenuItem key={item.value} value={item.value}>
+                          {item.label}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  )}
+                />
+              </FormControl>
+
+              <DateFilterForm
+                size={defaultSize}
+                value={{
+                  error: watch('is_date_error'),
+                  keyDate: dateRangeType,
+                  beginDate: watch('start_date'),
+                  endDate: watch('end_date')
+                }}
+                onChange={onDateChange}
+              />
+
+              <CustomButton
+                theme="buttonSearchSm"
+                content="Tìm kiếm"
+                type="submit"
+              />
+            </Stack>
+          </form>
+        </Box>
+        <Box
+          fullWidth
+          isPadding={false}
+          style={{ maxHeight: 'calc(100vh - 64px)', marginBottom: -32 }}
+        >
+          <SimpleTable
+            total={total}
+            columns={columns}
+            rows={paygateTransferSends || []}
+            page={1 + Math.floor(getValues('offset') / defaultLimit)}
+            count={Math.ceil(total / defaultLimit)}
+            onPageChange={pageChangeHandler('page')}
+          />
+        </Box>
 
         {itemToReject && (
           /* Confirmations */
@@ -335,7 +350,7 @@ const PaygateTransferSend = () => {
             onCancel={onCancelReject}
           />
         )}
-      </>
+      </Page>
     </>
   );
 };
