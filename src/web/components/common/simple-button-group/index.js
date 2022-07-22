@@ -22,15 +22,23 @@ export default function SimpleButtonGroup({
           renderRouter(index, button.nameButton, button.path)
         );
       }
+
       if (button.isLink !== undefined && button.isLink === true) {
         buttonComponents.push(
           renderLink(index, button.nameButton, button.path)
+        );
+      }
+
+      if (button.onClick && typeof button.onClick === 'function') {
+        buttonComponents.push(
+          renderNormal(index, button.nameButton, button.onClick)
         );
       }
     });
 
     setGroup(buttonComponents);
   }, []);
+
   const renderRouter = (index, name, path) => {
     return (
       <MenuItem
@@ -54,6 +62,12 @@ export default function SimpleButtonGroup({
       </MenuItem>
     );
   };
+
+  const renderNormal = (index, name, onClick) => (
+    <MenuItem key={index} onClick={onClick}>
+      {name}
+    </MenuItem>
+  );
 
   const [anchorEl, setAnchorEl] = useState(null);
   const open = Boolean(anchorEl);
