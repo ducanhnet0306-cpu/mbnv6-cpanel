@@ -1,7 +1,7 @@
 import { CheckBoxOutlineBlank } from '@mui/icons-material';
 import CheckIcon from '@mui/icons-material/Check';
 import ClearIcon from '@mui/icons-material/Clear';
-import { TablePagination } from '@mui/material';
+import { Stack, TablePagination } from '@mui/material';
 import Pagination from '@mui/material/Pagination';
 import { styled } from '@mui/material/styles';
 import { tableCellClasses } from '@mui/material/TableCell';
@@ -91,7 +91,7 @@ export function renderImage(value) {
 function RenderRow(columns, rows) {
   return rows.map((row, index) => {
     return (
-      <StyledTableRow key={row?.id !== undefined ? row.id :  index}>
+      <StyledTableRow key={row?.id !== undefined ? row.id : index}>
         {columns.map(column => {
           let value = row[column.id];
 
@@ -129,7 +129,7 @@ function RenderRow(columns, rows) {
 }
 
 function RenderPagination(dynamicPage, props) {
-  const { count, page, onPageChange } = props;
+  const { count, page, onPageChange, total } = props;
   if (dynamicPage) {
     const { limit, hasNext } = props;
     if (hasNext || page > 1) {
@@ -158,17 +158,26 @@ function RenderPagination(dynamicPage, props) {
   }
   if (count > 1) {
     return (
-      <div style={{ margin: 'auto', padding: '10px 0' }}>
-        <Pagination
-          showFirstButton
-          showLastButton
-          size="medium"
-          color="primary"
-          count={count}
-          page={page}
-          onChange={(_, v) => onPageChange(v)}
-        />
-      </div>
+      <Stack direction="row">
+        {total > 0 && <div style={{ margin: 10 }}>Tổng kết quả: {total}</div>}
+        <div style={{ margin: 'auto', padding: '10px 0' }}>
+          <Pagination
+            showFirstButton
+            showLastButton
+            size="medium"
+            color="primary"
+            count={count}
+            page={page}
+            onChange={(_, v) => onPageChange(v)}
+          />
+        </div>
+      </Stack>
+    );
+  } else {
+    return (
+      <>
+        {total > 0 && <div style={{ margin: 10 }}>Tổng kết quả: {total}</div>}
+      </>
     );
   }
 
@@ -195,6 +204,7 @@ export default function SimpleTable({
   const Pagination = useMemo(
     () =>
       RenderPagination(dynamicPage, {
+        total,
         count,
         page,
         onPageChange,
@@ -213,7 +223,6 @@ export default function SimpleTable({
         height: '100%'
       }}
     >
-      {total > 0 && <>Tổng kết quả: {total}</>}
       <TableContainer sx={{ borderRadius: '12px 12px 0 0', flex: 1, ...sx }}>
         <Table stickyHeader size="small">
           <TableHead>

@@ -4,6 +4,7 @@ import { resources } from 'resources';
 
 const initialState = {
   getPaygateTransferSends: {
+    total: 0,
     loading: false,
     message: { ...DEFAULT_MSG },
     pageCount: 0,
@@ -66,6 +67,7 @@ export default function paygateTransferReducer(state = initialState, action) {
         ...state,
         getPaygateTransferSends: {
           ...state.getPaygateTransferSends,
+          total: resp.total,
           loading: false,
           pageCount: pageInfo.pageCount,
           paygateTransferSends
