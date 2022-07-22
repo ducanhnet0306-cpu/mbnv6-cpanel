@@ -1,7 +1,6 @@
 import {
   Stack,
   TextField,
-  Button,
   Select,
   MenuItem,
   FormControl,
@@ -20,8 +19,6 @@ import {
   parseHashLocation,
   DATE_RANGE_TYPES,
   formatDateTime,
-  formatNumber,
-  defaultDateFormat,
   dateOnlyFormat,
   DeviceWidth
 } from 'utils';
@@ -45,6 +42,7 @@ import SimpleTable from 'components/common/simple-table-design';
 import { MoreVert } from '@mui/icons-material';
 import CustomButton from 'components/common/custom-button';
 import { thirtyDaysAgo } from 'components/common/date-filter/date';
+import { ChangeUserType } from 'components/users/change-user-type';
 
 const defaultSize = 'small';
 const defaultSx = { width: 250 };
@@ -82,45 +80,60 @@ const manageTypes = [
   { label: 'Chưa chăm sóc', value: 'not_manage' },
   { label: 'Khác', value: 'others' }
 ];
-const buttonGroup = phone => [
-  {
-    nameButton: 'Giao dịch',
-    path: {
-      pathname: UrlConst.Trans,
-      hash: stringify({ ...defaultTranParams, phone: phone })
+
+const buttonGroup = (row, changeUserTypeCallback) => {
+  const { phone, is_agent } = row;
+
+  const buttons = [
+    {
+      nameButton: 'Giao dịch',
+      path: {
+        pathname: UrlConst.Trans,
+        hash: stringify({ ...defaultTranParams, phone: phone })
+      },
+      isRouter: true
     },
-    isRouter: true
-  },
-  {
-    nameButton: 'Hóa đơn',
-    path: {
-      pathname: UrlConst.Invoices,
-      hash: stringify({ ...defaultInvocieParams, keyword: phone })
+    {
+      nameButton: 'Hóa đơn',
+      path: {
+        pathname: UrlConst.Invoices,
+        hash: stringify({ ...defaultInvocieParams, keyword: phone })
+      },
+      isRouter: true
     },
-    isRouter: true
-  },
-  {
-    nameButton: 'Tin Đăng',
-    path: {
-      pathname: UrlConst.Classifieds,
-      hash: stringify({ ...defaultClassifiedParams, keyword: phone })
+    {
+      nameButton: 'Tin Đăng',
+      path: {
+        pathname: UrlConst.Classifieds,
+        hash: stringify({ ...defaultClassifiedParams, keyword: phone })
+      },
+      isRouter: true
     },
-    isRouter: true
-  },
-  {
-    nameButton: 'Mã thưởng',
-    path: {
-      pathname: UrlConst.Coupons,
-      hash: stringify({ ...defaultCouponParams, keyword: phone })
+    {
+      nameButton: 'Mã thưởng',
+      path: {
+        pathname: UrlConst.Coupons,
+        hash: stringify({ ...defaultCouponParams, keyword: phone })
+      },
+      isRouter: true
     },
-    isRouter: true
-  },
-  {
-    nameButton: 'Nạp tiền',
-    path: { pathname: UrlConst.DepositCash, hash: stringify({ phone }) },
-    isRouter: true
+    {
+      nameButton: 'Nạp tiền',
+      path: { pathname: UrlConst.DepositCash, hash: stringify({ phone }) },
+      isRouter: true
+    }
+  ];
+
+  if (!is_agent) {
+    buttons.push({
+      nameButton: 'Đổi gói',
+      onClick: () => changeUserTypeCallback(row)
+    });
   }
-];
+
+  return buttons;
+};
+
 const MUABAN_URL = process.env.MBNV6_FE_ROOT;
 
 const defaultLimit = 20;
@@ -148,6 +161,7 @@ const defaultRangeDate = {
   beginDate: formatDateTime(thirtyDaysAgo, dateOnlyFormat), // Ngày default cho ô Ngày bắt đầu
   endDate: formatDateTime(new Date(), dateOnlyFormat) // Ngày default cho ô Ngày ngày kết thúc
 };
+
 const defaultValues = {
   keyword_type: keywordTypes[0].value,
   keyword: '',
@@ -161,6 +175,7 @@ const defaultValues = {
   user_type: defaultUserType,
   manage_type: manageTypes[0].value
 };
+
 const Account = () => {
   const [openFilterModal, setOpenFilterModal] = useState(false);
 
@@ -179,12 +194,11 @@ const Account = () => {
   );
 
   const { userTypes } = useSelector(state => state.user.userType);
-
   const { compactCpanels } = useSelector(x => x.user);
 
   const [curPage, setCurPage] = useState(defaultPage);
-
   const [rangeDate, setRangeDate] = useState(defaultRangeDate);
+  const [userToChangeType, setUserToChangeType] = useState(null);
 
   const {
     control,
@@ -223,20 +237,6 @@ const Account = () => {
   useEffect(() => {
     dispatch(userAction.getUserTypes.request());
   }, []);
-
-  // Set default userType (1st item.id).
-  // useEffect(() => {
-  //   if (userTypes && userTypes.length > 0) {
-  //     const values = getValues();
-  //     reset({
-  //       ...values,
-  //       user_type:
-  //         values.user_type !== defaultUserType
-  //           ? values.user_type
-  //           : userTypes[0].id
-  //     });
-  //   }
-  // }, [userTypes]);
 
   // Get hash params.
   useEffect(() => {
@@ -285,137 +285,134 @@ const Account = () => {
     handleSubmit(onFilterUsers)();
   };
 
-  const columns = useMemo(() => {
-    return [
-      { id: 'index', type: 'index', label: 'Stt', minWidth: 30 },
-      { label: 'Sđt đăng nhập', id: 'phone', minWidth: 120 },
-      { label: 'Tên tài khoản', id: 'full_name', minWidth: 120 },
-      {
-        label: 'Loại gói',
-        id: 'user_type_name',
-        minWidth: 80
-      },
-      {
-        label: 'NVCS',
-        id: 'manage_user_name',
-        minWidth: 70,
-        render: item => {
-          return (
-            <>
-              {item.manage_user_name !== undefined ? (
-                item.manage_user_name !== '' &&
-                item.manage_user_name !== null ? (
-                  item.manage_user_name
-                ) : (
-                  <font color="red">Chưa có</font>
-                )
+  const columns = [
+    { id: 'index', type: 'index', label: 'Stt', minWidth: 30 },
+    { label: 'Sđt đăng nhập', id: 'phone', minWidth: 120 },
+    { label: 'Tên tài khoản', id: 'full_name', minWidth: 120 },
+    {
+      label: 'Loại gói',
+      id: 'user_type_name',
+      minWidth: 80
+    },
+    {
+      label: 'NVCS',
+      id: 'manage_user_name',
+      minWidth: 70,
+      render: item => {
+        return (
+          <>
+            {item.manage_user_name !== undefined ? (
+              item.manage_user_name !== '' && item.manage_user_name !== null ? (
+                item.manage_user_name
               ) : (
                 <font color="red">Chưa có</font>
-              )}
-            </>
-          );
-        }
-      },
-      {
-        label: 'Email',
-        id: 'email',
-        minWidth: 70,
-        render: item => {
-          return (
-            <>
-              {item.email !== undefined ? (
-                item.email !== '' && item.email !== null ? (
-                  item.email
-                ) : (
-                  <font color="red">Chưa có</font>
-                )
-              ) : (
-                <font color="red">Chưa có</font>
-              )}
-            </>
-          );
-        }
-      },
-      {
-        label: 'Ngày tạo',
-        id: 'created',
-        minWidth: 70,
-        type: 'datetime'
-      },
-      {
-        label: 'Ngày sửa',
-        id: 'updated',
-        minWidth: 70,
-        type: 'datetime'
-      },
-      {
-        label: 'Đại lý',
-        id: 'is_agent',
-        type: 'checkbox',
-        minWidth: 50,
-        width: 80,
-        align: 'center'
-      },
-      {
-        label: 'Nhân viên',
-        id: 'is_cpanel',
-        type: 'checkbox',
-        minWidth: 50,
-        width: 80,
-        align: 'center'
-      },
-      {
-        label: 'Khóa',
-        id: 'is_locked',
-        type: 'checkbox',
-        minWidth: 50,
-        width: 80,
-        align: 'center'
-      },
-      {
-        id: 'function',
-        label: 'Thao tác',
-        minWidth: 100,
-        width: 100,
-        align: 'right',
-        render: (row, index) => {
-          return (
-            <Stack direction="row" spacing={2} alignItems="center">
-              <CustomButton
-                content="Chi tiết"
-                onClick={() =>
-                  router.push(
-                    {
-                      pathname: '/users/login-info',
-                      hash: stringify({ id: row.id })
-                    },
-                    null,
-                    { shallow: true }
-                  )
-                }
-              />
-              <CustomButton
-                content={
-                  <Link href={`${MUABAN_URL}/dang-tin#user_id=${row.id}`}>
-                    <a target="_blank">Đăng tin</a>
-                  </Link>
-                }
-              />
-              <SimpleButtonGroup
-                buttonGroup={buttonGroup(row.phone)}
-                height={20}
-                width={20}
-                minWidth={1}
-                padding={0}
-                borderRadius="50%"
-                startIcon={<MoreVert sx={{ color: 'white' }} />}
-              />
-            </Stack>
-          );
-        }
+              )
+            ) : (
+              <font color="red">Chưa có</font>
+            )}
+          </>
+        );
       }
-    ];
-  });
+    },
+    {
+      label: 'Email',
+      id: 'email',
+      minWidth: 70,
+      render: item => {
+        return (
+          <>
+            {item.email !== undefined ? (
+              item.email !== '' && item.email !== null ? (
+                item.email
+              ) : (
+                <font color="red">Chưa có</font>
+              )
+            ) : (
+              <font color="red">Chưa có</font>
+            )}
+          </>
+        );
+      }
+    },
+    {
+      label: 'Ngày tạo',
+      id: 'created',
+      minWidth: 70,
+      type: 'datetime'
+    },
+    {
+      label: 'Ngày sửa',
+      id: 'updated',
+      minWidth: 70,
+      type: 'datetime'
+    },
+    {
+      label: 'Đại lý',
+      id: 'is_agent',
+      type: 'checkbox',
+      minWidth: 50,
+      width: 80,
+      align: 'center'
+    },
+    {
+      label: 'Nhân viên',
+      id: 'is_cpanel',
+      type: 'checkbox',
+      minWidth: 50,
+      width: 80,
+      align: 'center'
+    },
+    {
+      label: 'Khóa',
+      id: 'is_locked',
+      type: 'checkbox',
+      minWidth: 50,
+      width: 80,
+      align: 'center'
+    },
+    {
+      id: 'function',
+      label: 'Thao tác',
+      minWidth: 100,
+      width: 100,
+      align: 'right',
+      render: (row, index) => {
+        return (
+          <Stack direction="row" spacing={2} alignItems="center">
+            <CustomButton
+              content="Chi tiết"
+              onClick={() =>
+                router.push(
+                  {
+                    pathname: '/users/login-info',
+                    hash: stringify({ id: row.id })
+                  },
+                  null,
+                  { shallow: true }
+                )
+              }
+            />
+            <CustomButton
+              content={
+                <Link href={`${MUABAN_URL}/dang-tin#user_id=${row.id}`}>
+                  <a target="_blank">Đăng tin</a>
+                </Link>
+              }
+            />
+            <SimpleButtonGroup
+              buttonGroup={buttonGroup(row, setUserToChangeType)}
+              height={20}
+              width={20}
+              minWidth={1}
+              padding={0}
+              borderRadius="50%"
+              startIcon={<MoreVert sx={{ color: 'white' }} />}
+            />
+          </Stack>
+        );
+      }
+    }
+  ];
 
   // handle modal
   useEffect(() => {
@@ -475,6 +472,19 @@ const Account = () => {
     setOldRangeDate(rangeDate);
 
     setOpenFilterModal(true);
+  };
+
+  const onCloseChangeUserType = (changed = false) => {
+    setUserToChangeType(null);
+    if (changed) {
+      const params = getValues();
+      let offset = params.offset;
+      // Đang ở trang > 2 và chỉ còn 1 items thì trở về trang trước.
+      if (users.lenght === 1 && offset > 0) {
+        offset = 0;
+      }
+      fetchUsers(params, offset, defaultLimit);
+    }
   };
 
   const undo = () => {
@@ -635,6 +645,7 @@ const Account = () => {
       </>
     );
   };
+
   return (
     <>
       <Head>
@@ -758,6 +769,13 @@ const Account = () => {
           />
         </Box>
       </Page>
+
+      {/* Dialog thay đổi gói thành viên. */}
+      <ChangeUserType
+        user={userToChangeType}
+        open={!!userToChangeType}
+        onClose={onCloseChangeUserType}
+      />
     </>
   );
 };

@@ -98,7 +98,9 @@ const initialState = {
   },
 
   changeUserName: { ...apiState },
-  changeUserEmail: { ...apiState }
+  changeUserEmail: { ...apiState },
+  getChangeUserType: { resp: null, message: { ...DEFAULT_MSG } },
+  changeUserType: { loading: false, message: { ...DEFAULT_MSG } }
 };
 const user = userAction;
 
@@ -993,6 +995,50 @@ function userReducer(state = initialState, action) {
         }
       };
     }
+
+    // Lấy thông tin chuyển đổi gói thành viên.
+    case userAction.getChangeUserType.REQUEST:
+      return {
+        ...state,
+        getChangeUserType: { resp: null, message: { ...DEFAULT_MSG } }
+      };
+    case userAction.getChangeUserType.SUCCESS:
+      return {
+        ...state,
+        getChangeUserType: { ...state.getChangeUserType, resp: resp }
+      };
+    case userAction.getChangeUserType.FAILURE:
+      return {
+        ...state,
+        getChangeUserType: {
+          ...state.getChangeUserType,
+          message: { type: MSG_TYPES.ERROR, content: error.message }
+        }
+      };
+
+    // Chuyển đổi gói thành viên.
+    case userAction.changeUserType.REQUEST:
+      return {
+        ...state,
+        changeUserType: { loading: true, message: { ...DEFAULT_MSG } }
+      };
+    case userAction.changeUserType.SUCCESS:
+      return {
+        ...state,
+        changeUserType: {
+          loading: false,
+          message: { type: MSG_TYPES.SUCCESS, content: resp.message }
+        }
+      };
+    case userAction.changeUserType.FAILURE:
+      return {
+        ...state,
+        changeUserType: {
+          loading: false,
+          message: { type: MSG_TYPES.ERROR, content: error.message }
+        }
+      };
+
     default:
       return state;
   }

@@ -102,7 +102,8 @@ export const userAction = {
   getUserAccount: {
     ...createRequestTypes('GET_USER_ACCOUNT')
   },
-
+  getChangeUserType: { ...createRequestTypes('USER_GET_CHANGE_USER_TYPE') },
+  changeUserType: { ...createRequestTypes('USER_CHANGE_USER_TYPE') },
   saga: {
     *watchAll() {
       const saga = userAction.saga;
@@ -133,7 +134,9 @@ export const userAction = {
         saga.watchSelf,
         saga.watchChangeUserName,
         saga.watchGetUserAccount,
-        saga.watchChangeUserEmail
+        saga.watchChangeUserEmail,
+        saga.watchGetChangeUserType,
+        saga.watchChangeUserType
       ];
       yield utilAction.watchAll(items);
     },
@@ -242,6 +245,12 @@ export const userAction = {
     },
     *watchChangeUserEmail() {
       yield takeEvery(userAction.changeUserEmail.REQUEST, changeUserEmail);
+    },
+    *watchGetChangeUserType() {
+      yield takeEvery(userAction.getChangeUserType.REQUEST, getChangeUserType);
+    },
+    *watchChangeUserType() {
+      yield takeEvery(userAction.changeUserType.REQUEST, changeUserType);
     }
   }
 };
@@ -391,4 +400,14 @@ const changeUserName = utilAction.bind(
 const changeUserEmail = utilAction.bind(
   userAction.changeUserEmail,
   userServices.changeUserEmail
+);
+
+const getChangeUserType = utilAction.bind(
+  userAction.getChangeUserType,
+  userServices.getChangeUserType
+);
+
+const changeUserType = utilAction.bind(
+  userAction.changeUserType,
+  userServices.changeUserType
 );
