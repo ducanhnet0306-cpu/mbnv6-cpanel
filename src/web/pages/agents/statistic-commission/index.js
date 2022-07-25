@@ -1,12 +1,13 @@
-import { Divider } from '@mui/material';
-import { TextField } from '@mui/material';
-import { Button, Stack } from '@mui/material';
+import FileDownloadIcon from '@mui/icons-material/FileDownload';
+import { Stack, TextField } from '@mui/material';
 import {
   BackdropLoading,
+  CollapseList,
   ComboBox,
   NVCSSelection,
   SelectFilter
 } from 'components/common';
+import CustomButton from 'components/common/custom-button';
 import SimpleTable from 'components/common/simple-table-design';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
 import { useRouter } from 'next/router';
@@ -15,11 +16,19 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { agentAction } from 'redux/actions';
-import { COMMISSION_TYPE, formatDateTime, getOnlyDate } from 'utils';
+import { downloadLink } from 'utils/download';
+import {
+  COMMISSION_TYPE,
+  formatDateTime,
+  formatOnlyNumber,
+  getOnlyDate
+} from 'utils';
 
 const limit = 20;
 
 const BC_data = [{ label: 'Thống kê' }, { label: 'Hoa hồng' }];
+
+const IDENTITY_API_URL = process.env.IDENTITY_API_URL + '/v1/';
 
 const DateFilterData = (() => {
   const now = new Date();
@@ -127,6 +136,14 @@ export default function Listing() {
     router.push('#' + stringify(buildParams), undefined, { shallow: true });
   }
 
+  function handleDownload() {
+    downloadLink(
+      IDENTITY_API_URL +
+        'exports/statistic-commission?' +
+        stringify(currentParamsRef.current)
+    );
+  }
+
   function handleBlur(e) {
     handleChange('keyword')(e.target.value);
   }
@@ -143,10 +160,7 @@ export default function Listing() {
   }, []);
 
   return (
-    <Page
-      title="Thống kê hoa hồng đại lý"
-      BreadcrumbRender={<BreadCrumb options={BC_data} />}
-    >
+    <Page BreadcrumbRender={<BreadCrumb options={BC_data} />}>
       <Box fullWidth>
         <Stack direction="row" gap={2} flexWrap="wrap">
           <ComboBox
@@ -188,35 +202,29 @@ export default function Listing() {
             defaultValue={input.keyword}
             size="small"
           />
-          <Button
-            sx={{ minWidth: 100 }}
+          <CustomButton
+            sx={{ m: 1 }}
             onClick={() => handleSearch({ offset: 0 })}
             disabled={
               getStatisticCommissionListing.loading ||
               input.statistic_date === null ||
               input.manage_data.manage_id === null
             }
-          >
-            Tìm kiếm
-          </Button>
+            content="Tìm kiếm"
+            theme="buttonSearchSm"
+          />
+          <CustomButton
+            sx={{ m: 1 }}
+            width={70}
+            onClick={handleDownload}
+            disabled={!result?.items}
+            content={<FileDownloadIcon />}
+          />
         </Stack>
       </Box>
       {result?.items && (
-        <Box
-          fullWidth
-          style={{ display: 'flex', justifyContent: 'space-between' }}
-        >
-          <Stack alignSelf="center">
-            Tổng số: {result.total} | deposit_total: {result.deposit_total} |
-            deposit_amount: {result.deposit_amount} | refund_total:{' '}
-            {result.refund_total} | refund_amount: {result.refund_amount} |
-            payment_total: {result.payment_total} | payment_amount:{' '}
-            {result.payment_amount} | transfer_total: {result.transfer_total} |
-            transfer_amount: {result.transfer_amount} | amount: {result.amount}
-          </Stack>
-          <Stack>
-            <Button sx={{ minWidth: 100 }}>Xuất excel</Button>
-          </Stack>
+        <Box fullWidth>
+          <StatisticInfo result={result} />
         </Box>
       )}
       <Box
@@ -236,3 +244,43 @@ export default function Listing() {
     </Page>
   );
 }
+
+const INFOCOLUMNS = [
+  { id: 'type', label: 'Loại', minWidth: 90 },
+  { id: 'total', label: 'Số lượng', minWidth: 90, align: 'right' },
+  {
+    id: 'money',
+    format: formatOnlyNumber,
+    label: 'Tiền',
+    minWidth: 90,
+    align: 'right'
+  }
+];
+const HEADER = ['', 'deposit_', 'refund_', 'payment_', 'transfer_'];
+const HEADERNAME = [
+  'Hoa hồng',
+  'Nạp tiền',
+  'Huỷ nạp tiền',
+  'Thanh toán',
+  'Chuyển tiền'
+];
+
+function StatisticInfo({ result }) {
+  const rows = useMemo(() => {
+    if (result == null) return [];
+
+    return HEADER.map((v, i) => ({
+      id: i,
+      type: HEADERNAME[i],
+      total: result[v + 'total'] || 0,
+      money: result[v + 'amount'] || 0
+    }));
+  }, [result]);
+
+  return (
+    <CollapseList title="Tổng">
+      <SimpleTable columns={INFOCOLUMNS} rows={rows} />
+    </CollapseList>
+  );
+}
+
