@@ -27,6 +27,11 @@ export default function SimpleButtonGroup({
           renderLink(index, button.nameButton, button.path)
         );
       }
+      if (button.isAction !== undefined && button.isAction === true) {
+        buttonComponents.push(
+          renderAction(index, button.nameButton, button.action)
+        );
+      }
     });
 
     setGroup(buttonComponents);
@@ -51,6 +56,13 @@ export default function SimpleButtonGroup({
         <Link href={path}>
           <a target="_blank">{name}</a>
         </Link>
+      </MenuItem>
+    );
+  };
+  const renderAction = (index, name, action) => {
+    return (
+      <MenuItem disableRipple key={index} onClick={action}>
+        {name}
       </MenuItem>
     );
   };
