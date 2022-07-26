@@ -37,7 +37,7 @@ export default function SimpleButtonGroup({
     });
 
     setGroup(buttonComponents);
-  }, []);
+  }, [buttonGroup]);
 
   const renderRouter = (index, name, path) => {
     return (

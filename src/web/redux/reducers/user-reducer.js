@@ -1039,6 +1039,22 @@ function userReducer(state = initialState, action) {
         }
       };
 
+    // Clear change user type message.
+    case userAction.CLEAR_CHANGE_USER_TYPE_MSG:
+      return {
+        ...state,
+        changeUserType: {
+          loading: false,
+          message: { ...DEFAULT_MSG }
+        }
+      };
+    // Clear data of get change user type info.
+    case userAction.CLEAR_GET_CHANGE_USER_TYPE:
+      return {
+        ...state,
+        getChangeUserType: { resp: null, message: { ...DEFAULT_MSG } }
+      };
+
     default:
       return state;
   }
