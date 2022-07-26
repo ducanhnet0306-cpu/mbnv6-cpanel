@@ -12,7 +12,7 @@ import {
 } from '@mui/material';
 import { device } from 'styles/break-points';
 import { ComboBox, DateFilterForm, Modal } from 'components/common';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { userAction } from 'redux/actions';
 import {
@@ -232,6 +232,11 @@ const Account = () => {
     );
     dispatch(userAction.filterUsers.request(params));
   };
+
+  // Clear redux when unmount.
+  useEffect(() => {
+    return () => dispatch(userAction.clearChangeUserTypeMsg());
+  }, []);
 
   // Dispatch fetch user types.
   useEffect(() => {
@@ -475,7 +480,11 @@ const Account = () => {
   };
 
   const onCloseChangeUserType = (changed = false) => {
+    // Xóa thông tin chuyển đổi gói thành viên.
+    dispatch(userAction.clearGetChangeUserType());
+    // Xóa thông tin user.
     setUserToChangeType(null);
+
     if (changed) {
       const params = getValues();
       let offset = params.offset;

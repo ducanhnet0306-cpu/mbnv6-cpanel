@@ -104,6 +104,10 @@ export const userAction = {
   },
   getChangeUserType: { ...createRequestTypes('USER_GET_CHANGE_USER_TYPE') },
   changeUserType: { ...createRequestTypes('USER_CHANGE_USER_TYPE') },
+  CLEAR_CHANGE_USER_TYPE_MSG: 'USER_CLEAR_CHANGE_USER_TYPE_MSG',
+  clearChangeUserTypeMsg: () => action(userAction.CLEAR_CHANGE_USER_TYPE_MSG),
+  CLEAR_GET_CHANGE_USER_TYPE: 'USER_CLEAR_GET_CHANGE_USER_TYPE',
+  clearGetChangeUserType: () => action(userAction.CLEAR_GET_CHANGE_USER_TYPE),
   saga: {
     *watchAll() {
       const saga = userAction.saga;

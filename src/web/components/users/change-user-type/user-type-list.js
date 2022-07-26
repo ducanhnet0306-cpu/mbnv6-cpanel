@@ -12,7 +12,7 @@ import { CollapseList, CollapseListItem, DataDisplay } from 'components/common';
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { userAction } from 'redux/actions';
-import { formatNumber } from 'utils';
+import { formatDateTime, formatNumber } from 'utils';
 
 const UserTypeList = ({ user, open, onClose, onSelect }) => {
   const dispatch = useDispatch();
@@ -74,6 +74,30 @@ const UserTypeList = ({ user, open, onClose, onSelect }) => {
       <DialogTitle>Thay đổi gói thành viên</DialogTitle>
       <DialogContent dividers>
         <Stack gap={2}>
+          <CollapseList title="Thông tin tài khoản">
+            <CollapseListItem>
+              <DataDisplay label="Số điện thoại" content={user?.phone} />
+            </CollapseListItem>
+
+            <CollapseListItem>
+              <DataDisplay label="Tên" content={user?.full_name} />
+            </CollapseListItem>
+
+            <CollapseListItem>
+              <DataDisplay
+                label="Thời hạn tài khoản"
+                content={userAccount?.account_expired_display}
+              />
+            </CollapseListItem>
+
+            <CollapseListItem>
+              <DataDisplay
+                label="Thời hạn dịch vụ"
+                content={userAccount?.service_expired_display}
+              />
+            </CollapseListItem>
+          </CollapseList>
+
           <CollapseList title="Gói hiện tại">
             <CollapseListItem>
               <DataDisplay label="Thành viên" content={currentType?.name} />

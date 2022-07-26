@@ -54,6 +54,7 @@ const ChangeUserType = ({ user, open, onClose }) => {
   };
 
   const onConfirmChangeUserType = () => {
+    // Gọi api chuyển đổi gói thành viên.
     dispatch(
       userAction.changeUserType.request({
         user_id: user.id,
@@ -76,7 +77,7 @@ const ChangeUserType = ({ user, open, onClose }) => {
 
       {/* Dialog thông tin gói dự định chuyển đến. */}
       <ToUserTypeInfo
-        open={showToUserTypeInfo}
+        open={open && showToUserTypeInfo}
         onClose={() => setShowToUserTypeInfo(false)}
         data={getChangeUserType.resp}
         onConfirm={onConfirmChangeUserType}
