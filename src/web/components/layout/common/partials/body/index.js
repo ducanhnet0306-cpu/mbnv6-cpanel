@@ -6,7 +6,7 @@ import NativeLink from 'next/link';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
 
-function Page({ title, BreadcrumbRender, handleAdd, children }) {
+function Page({ title = null, BreadcrumbRender, handleAdd, children }) {
   return (
     <>
       {BreadcrumbRender && (
@@ -20,16 +20,18 @@ function Page({ title, BreadcrumbRender, handleAdd, children }) {
           alignItems: 'center'
         }}
       >
-        <div
-          style={{
-            font: 'inter',
-            color: '#FF641E',
-            fontSize: 20,
-            fontWeight: 600
-          }}
-        >
-          {title}
-        </div>
+        {title !== null && (
+          <div
+            style={{
+              font: 'inter',
+              color: '#FF641E',
+              fontSize: 20,
+              fontWeight: 600
+            }}
+          >
+            {title}
+          </div>
+        )}
 
         {handleAdd && (
           <Button
