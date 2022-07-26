@@ -49,7 +49,8 @@ import {
   sourceAction,
   seoTypeAction,
   linkAction,
-  classifiedScheduleAction
+  classifiedScheduleAction,
+  filterRangeAction
 } from './actions';
 
 es6promise.polyfill();
@@ -103,7 +104,8 @@ function* rootSaga() {
     call(sourceAction.saga.watchAll),
     call(seoTypeAction.saga.watchAll),
     call(linkAction.saga.watchAll),
-    call(classifiedScheduleAction.saga.watchAll)
+    call(classifiedScheduleAction.saga.watchAll),
+    call(filterRangeAction.saga.watchAll)
   ]);
 }
 

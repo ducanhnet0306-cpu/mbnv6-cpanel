@@ -48,3 +48,4 @@ export * from './source-action';
 export * from './seo-type-action';
 export * from './link-action';
 export * from './classified-schedule-action';
+export * from './filter-range-action';

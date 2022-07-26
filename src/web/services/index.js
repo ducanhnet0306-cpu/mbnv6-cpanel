@@ -47,3 +47,4 @@ export * from './paygate-transfer-services';
 export * from './seo-type-services';
 export * from './link-services';
 export * from './classified-schedule-services';
+export * from './filter-range-services';
