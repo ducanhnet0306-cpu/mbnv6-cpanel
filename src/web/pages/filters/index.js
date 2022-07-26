@@ -52,8 +52,7 @@ function Filters() {
   const buttonGroup = id => [
     {
       nameButton: 'Xóa',
-      action: () => handleOpen(id),
-      isAction: true
+      onClick: () => handleOpen(id)
     },
     {
       nameButton: 'Sửa',
