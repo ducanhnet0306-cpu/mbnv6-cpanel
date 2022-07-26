@@ -140,7 +140,7 @@ export default function Listing() {
     downloadLink(
       IDENTITY_API_URL +
         'exports/statistic-commission?' +
-        stringify(currentParamsRef.current)
+        stringify(currentParamsRef.current), "Thống kê hoa hồng đại lý.xlsx"
     );
   }
 
