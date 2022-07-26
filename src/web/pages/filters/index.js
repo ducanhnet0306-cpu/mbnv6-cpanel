@@ -18,6 +18,9 @@ import { toast } from 'react-toastify';
 import { DataTable, Title } from 'components/common';
 import { parse, stringify } from 'query-string';
 import DeleteFilter from './delete';
+import SimpleButtonGroup from 'components/common/simple-button-group';
+import { MoreVert } from '@mui/icons-material';
+import CustomButton from 'components/common/custom-button';
 
 const style = {
   position: 'absolute',
@@ -28,77 +31,6 @@ const style = {
   bgcolor: 'background.paper',
   boxShadow: 24
 };
-
-const renderActions = cell => {
-  const { id } = cell.row.values;
-  return (
-    <>
-      <Button
-        color="warning"
-        size="small"
-        variant="contained"
-        onClick={() => {
-          router.push(
-            {
-              pathname: '/filters/update',
-              hash: stringify({ id: id })
-            },
-            null,
-            { shallow: true }
-          );
-        }}
-      >
-        Sửa
-      </Button>
-      <Button
-        color="warning"
-        size="small"
-        variant="contained"
-        onClick={() => handleOpen(id)}
-      >
-        Xóa
-      </Button>
-    </>
-  );
-};
-
-const columns = [
-  {
-    Header: 'Stt',
-    headerAlign: 'center',
-    align: 'center',
-    accessor: 'index',
-    width: 70
-  },
-  {
-    accessor: 'id'
-  },
-  {
-    Header: 'Mã',
-    accessor: 'code',
-    width: 70
-  },
-  {
-    Header: 'Tên',
-    accessor: 'name',
-    width: 70
-  },
-  {
-    Header: 'Nhãn',
-    accessor: 'label',
-    width: 70
-  },
-  {
-    Header: 'Trường dữ liệu',
-    accessor: 'field_name',
-    width: 70
-  },
-  {
-    id: 'actions',
-    align: 'center',
-    Cell: cell => renderActions(cell)
-  }
-];
 
 function Filters() {
   const router = useRouter();
@@ -117,39 +49,53 @@ function Filters() {
     setOpen(false);
     setFilterId(0);
   };
+  const buttonGroup = id => [
+    {
+      nameButton: 'Xóa',
+      onClick: () => handleOpen(id)
+    },
+    {
+      nameButton: 'Sửa',
+      path: {
+        pathname: '/filters/update',
+        hash: stringify({ id: id })
+      },
+      isRouter: true
+    }
+  ];
+
   const renderActions = cell => {
     const { id } = cell.row.values;
     return (
-      <Stack direction="row" spacing={1}>
-        <Button
-          color="warning"
-          size="small"
-          variant="contained"
-          onClick={() => {
-            router.push(
-              {
-                pathname: '/filters/update',
-                hash: stringify({ id: id })
-              },
-              null,
-              { shallow: true }
-            );
-          }}
-        >
-          Sửa
-        </Button>
-        <Button
-          color="warning"
-          size="small"
-          variant="contained"
-          onClick={() => handleOpen(id)}
-        >
-          Xóa
-        </Button>
-      </Stack>
+      <>
+        <Stack direction="row" spacing={1}>
+          <CustomButton
+            width={120}
+            content="Thiết lập khoảng giá trị"
+            onClick={() =>
+              router.push(
+                {
+                  pathname: '/filters/filter-ranges',
+                  hash: stringify({ id })
+                },
+                undefined,
+                { shallow: true }
+              )
+            }
+          />
+          <SimpleButtonGroup
+            buttonGroup={buttonGroup(id)}
+            height={20}
+            width={20}
+            minWidth={1}
+            padding={0}
+            borderRadius="50%"
+            startIcon={<MoreVert sx={{ color: 'white' }} />}
+          />
+        </Stack>
+      </>
     );
   };
-
   const columns = [
     {
       Header: 'Stt',

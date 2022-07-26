@@ -388,5 +388,12 @@ export const resources = {
     publishRequired: 'Thiếu thông tin trạng thái',
     noFollowIsRequired: 'Thiếu thông tin theo dõi',
     targetBlankIsRequired: 'Thiếu thông tin mục tiêu rỗng'
+  },
+
+  filterRange: {
+    nameIsRequired: 'Thiếu thông tin tên',
+    sortIsRequired: 'Thiếu thông tin thứ tự',
+    rangeInValid: 'Khoảng giá trị không hợp lệ',
+    toValueInValid: 'Giá trị cuối phải lớn hơn hoặc bằng giá trị đầu'
   }
 };
