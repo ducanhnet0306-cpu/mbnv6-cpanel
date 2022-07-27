@@ -4,7 +4,8 @@ import {
   DateFilterForm,
   Modal,
   NVCSSelection,
-  SelectFilter
+  SelectFilter,
+  SimpleTable
 } from 'components/common';
 import CustomButton from 'components/common/custom-button';
 import { thirtyDaysAgo } from 'components/common/date-filter/date';
@@ -24,8 +25,8 @@ import { Controller, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { couponAction } from 'redux/actions';
-import SimpleTable from 'components/common/simple-table-design';
 import {
+  CellTypes,
   dateOnlyFormat,
   DATE_RANGE_TYPES,
   formatDateTime,
@@ -214,14 +215,19 @@ export default function Coupons() {
     }
 
     return [
-      { id: 'index', type: 'index', label: 'STT', minWidth: 30 },
+      { id: 'index', label: 'STT', minWidth: 30 },
       { id: 'phone', label: 'Điện thoại', minWidth: 140 },
       { id: 'code', label: 'Mã khuyến mãi', minWidth: 170 },
       { id: 'amount_display', label: 'Giá trị', minWidth: 180 },
       { id: 'used_invoice_code', label: 'Mã hóa đơn', minWidth: 170 },
-      { id: 'created', label: 'Ngày tạo', minWidth: 170, type: 'datetime' },
-      { id: 'used_date', label: 'Sử dụng', type: 'datetime' },
-      { id: 'expired_at', label: 'Hết hạn', type: 'datetime' },
+      {
+        id: 'created',
+        label: 'Ngày tạo',
+        minWidth: 170,
+        type: CellTypes.DateTime
+      },
+      { id: 'used_date', label: 'Sử dụng', type: CellTypes.DateTime },
+      { id: 'expired_at', label: 'Hết hạn', type: CellTypes.DateTime },
       { id: 'refer_code', label: 'Mã liên quan', minWidth: 170 },
       {
         id: 'fn',
@@ -482,7 +488,6 @@ export default function Coupons() {
                     type="submit"
                     content="Tìm kiếm"
                     theme="buttonSearchSm"
-                    // disabled={loading || (rangeDate !== undefined && rangeDate.error)}
                     showOnlyStartIcon={isMobile}
                   />
 

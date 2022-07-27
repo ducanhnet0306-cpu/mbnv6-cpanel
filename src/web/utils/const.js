@@ -283,24 +283,17 @@ export const DeviceWidth = {
 };
 
 export const servicePackages = [
-  {
-    name: 'VIP 3',
-    id: 1
-  },
-  {
-    name: 'VIP 2',
-    id: 2
-  },
-  {
-    name: 'VIP 1',
-    id: 4
-  },
-  {
-    name: 'VIPS',
-    id: 8
-  },
-  {
-    name: 'SPTOP',
-    id: 16
-  }
+  { name: 'VIP 3', id: 1 },
+  { name: 'VIP 2', id: 2 },
+  { name: 'VIP 1', id: 4 },
+  { name: 'VIPS', id: 8 },
+  { name: 'SPTOP', id: 16 }
 ];
+
+export const CellTypes = {
+  Checkbox: 'checkbox',
+  Date: 'date',
+  DateTime: 'datetime',
+  Image: 'image',
+  Money: 'money'
+};

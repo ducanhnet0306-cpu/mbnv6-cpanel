@@ -9,8 +9,8 @@ const initialState = {
     pageCount: 0,
     rewards: []
   },
-  deleteReward: { ...DEFAULT_MSG },
-  publishReward: { ...DEFAULT_MSG },
+  deleteReward: { loading: false, message: { ...DEFAULT_MSG } },
+  publishReward: { loading: false, message: { ...DEFAULT_MSG } },
   modifyReward: { id: undefined, loading: false, message: { ...DEFAULT_MSG } },
   getRewardById: { reward: undefined, message: { ...DEFAULT_MSG } }
 };
@@ -39,8 +39,8 @@ export default function rewardReducer(state = initialState, action) {
           rewards: [],
           message: { ...DEFAULT_MSG }
         },
-        deleteReward: { ...DEFAULT_MSG },
-        publishReward: { ...DEFAULT_MSG }
+        deleteReward: { loading: false, message: { ...DEFAULT_MSG } },
+        publishReward: { loading: false, message: { ...DEFAULT_MSG } }
       };
 
     // Get rewards.
@@ -85,30 +85,48 @@ export default function rewardReducer(state = initialState, action) {
 
     // Publish reward.
     case rewardAction.publishReward.REQUEST:
-      return { ...state, publishReward: { ...DEFAULT_MSG } };
+      return {
+        ...state,
+        publishReward: { loading: true, message: { ...DEFAULT_MSG } }
+      };
     case rewardAction.publishReward.SUCCESS:
       return {
         ...state,
-        publishReward: { type: MSG_TYPES.SUCCESS, content: resp.message }
+        publishReward: {
+          loading: false,
+          message: { type: MSG_TYPES.SUCCESS, content: resp.message }
+        }
       };
     case rewardAction.publishReward.FAILURE:
       return {
         ...state,
-        publishReward: { type: MSG_TYPES.ERROR, content: action.error?.message }
+        publishReward: {
+          loading: false,
+          message: { type: MSG_TYPES.ERROR, content: action.error?.message }
+        }
       };
 
     // Delete rewards
     case rewardAction.deleteReward.REQUEST:
-      return { ...state, deleteReward: { ...DEFAULT_MSG } };
+      return {
+        ...state,
+        deleteReward: { loading: true, message: { ...DEFAULT_MSG } }
+      };
     case rewardAction.deleteReward.SUCCESS:
       return {
         ...state,
-        deleteReward: { type: MSG_TYPES.SUCCESS, content: resp.message }
+        deleteReward: {
+          loading: false,
+          message: { type: MSG_TYPES.SUCCESS, content: resp.message }
+        }
       };
     case rewardAction.deleteReward.FAILURE:
       return {
         ...state,
-        deleteReward: { type: MSG_TYPES.ERROR, content: action.error?.message }
+        deleteReward: {
+          loading: false,
+          message: { type: MSG_TYPES.ERROR, content: action.error?.message }
+        }
       };
 
     //Reward (add/update )

@@ -6,7 +6,12 @@ import Pagination from '@mui/material/Pagination';
 import { styled } from '@mui/material/styles';
 import { tableCellClasses } from '@mui/material/TableCell';
 import { useMemo } from 'react';
-import { dateOnlyFormat, formatCurrency, formatDateTime } from 'utils';
+import {
+  CellTypes,
+  dateOnlyFormat,
+  formatCurrency,
+  formatDateTime
+} from 'utils';
 const {
   Table,
   TableContainer,
@@ -104,15 +109,15 @@ function RenderRow(columns, rows) {
               value = column.format(value);
             }
 
-            if (type === 'checkbox') {
+            if (type === CellTypes.Checkbox) {
               value = renderCheckBox(value);
-            } else if (type === 'datetime') {
+            } else if (type === CellTypes.DateTime) {
               value = formatDateTime(value);
-            } else if (type === 'image') {
+            } else if (type === CellTypes.Image) {
               value = renderImage(value);
-            } else if (type === 'money') {
+            } else if (type === CellTypes.Money) {
               value = formatCurrency(value);
-            } else if (type === 'date') {
+            } else if (type === CellTypes.Date) {
               value = formatDateTime(value, dateOnlyFormat);
             }
           }
@@ -245,6 +250,8 @@ export default function SimpleTable({
     </div>
   );
 }
+
+export { SimpleTable };
 
 /**
  * Table

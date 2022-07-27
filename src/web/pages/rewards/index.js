@@ -1,72 +1,69 @@
-import {
-  Backdrop,
-  FormControl,
-  InputLabel,
-  MenuItem,
-  Paper,
-  Select,
-  Stack,
-  TextField,
-  Button
-} from '@mui/material';
-import { LoadingButton } from '@mui/lab';
+import { FormControl, Stack, TextField } from '@mui/material';
 import {
   Confirmation,
-  DataTable,
-  RenderIsActive,
-  RenderDate
+  SelectFilter,
+  SimpleTable,
+  BackdropLoading
 } from 'components/common';
-import { Box } from '@mui/system';
-import { Title } from 'components/common';
 import { Controller, useForm } from 'react-hook-form';
-import { defaultDateFormat, MSG_TYPES } from 'utils';
-import { useMemo, useState, useEffect, useCallback } from 'react';
+import { CellTypes, MSG_TYPES } from 'utils';
+import { useState, useEffect, useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useRouter } from 'next/router';
 import { rewardAction } from 'redux/actions';
 import { toast } from 'react-toastify';
 import { stringify, parse } from 'query-string';
+import Head from 'next/head';
+import {
+  Box,
+  BreadCrumb,
+  ButtonFilterWrapper,
+  EachRowFilterWrapper,
+  Page
+} from 'components/layout/common';
+import { useIsMobile } from 'hooks';
+import CustomButton from 'components/common/custom-button';
 
-const defaultSpacing = 3;
+const defaultSpacing = 2;
 const defaultSx = { width: 300 };
 const defaultSize = 'small';
 const defaultLimit = 20;
 const defaultPage = 1;
+const BC_data = [{ label: 'Danh sách chương trình khuyến mãi' }];
 
-const siteIds = [
+const SiteIds = [
   { label: 'Muaban.net', value: 1 },
   { label: 'Mogi.vn', value: 2 }
 ];
-const statuses = [
+const Statuses = [
   { label: 'Tất cả', value: 0 },
   { label: 'Không hiển thị', value: 2 },
   { label: 'Hiển thị', value: 1 }
 ];
 
 const formDefaultValues = {
-  site_id: siteIds[0].value,
+  site_id: SiteIds[0].value,
   name: '',
-  status: statuses[0].value,
-  start_date: '2021-01-01',
-  end_date: '2022-12-31'
+  status: Statuses[0].value
 };
 
 const Rewards = () => {
   const dispatch = useDispatch();
   const router = useRouter();
+  const isMobile = useIsMobile();
 
   const {
-    getRewards: { pageCount, rewards, loading, message: getRewardsMessage },
-    deleteReward: deleteRewardMessage,
-    publishReward: publishRewardMessage
+    getRewards: {
+      pageCount,
+      rewards,
+      loading: getRewardLoading,
+      message: getRewardsMessage
+    },
+    deleteReward,
+    publishReward
   } = useSelector(state => state.reward);
-  const {
-    control,
-    handleSubmit,
-    getValues,
-    reset,
-    formState: { errors }
-  } = useForm({
+
+  const { control, handleSubmit, getValues, reset, setValue, watch } = useForm({
     defaultValues: formDefaultValues,
     mode: 'onBlur'
   });
@@ -88,33 +85,37 @@ const Rewards = () => {
   }, []);
 
   useEffect(() => {
-    if (publishRewardMessage.content) {
-      const { content, type } = publishRewardMessage;
+    const { content, type } = publishReward.message;
+
+    if (content) {
       toast(content, { type });
-      // Fetch lại data.
-      if (type === MSG_TYPES.SUCCESS) {
-        const data = getValues();
-        pushRouteAndGetRewards(data, curPage);
-      }
     }
-  }, [publishRewardMessage]);
+
+    // Fetch lại data.
+    if (type === MSG_TYPES.SUCCESS) {
+      const data = getValues();
+      pushRouteAndGetRewards(data, curPage);
+    }
+  }, [publishReward]);
 
   // Delete message.
   useEffect(() => {
-    if (deleteRewardMessage.content) {
-      const { content, type } = deleteRewardMessage;
+    const { content, type } = deleteReward.message;
+
+    if (content) {
       toast(content, { type });
-      if (type === MSG_TYPES.SUCCESS) {
-        const data = getValues();
-        let page = curPage;
-        if (page > 1 && page === pageCount && rewards.length === 1) {
-          page--;
-          setCurPage(page);
-        }
-        pushRouteAndGetRewards(data, page);
-      }
     }
-  }, [deleteRewardMessage]);
+
+    if (type === MSG_TYPES.SUCCESS) {
+      const data = getValues();
+      let page = curPage;
+      if (page > 1 && page === pageCount && rewards.length === 1) {
+        page--;
+        setCurPage(page);
+      }
+      pushRouteAndGetRewards(data, page);
+    }
+  }, [deleteReward]);
 
   useEffect(() => {
     if (getRewardsMessage.content) {
@@ -123,14 +124,16 @@ const Rewards = () => {
     }
   }, [getRewardsMessage]);
 
-  const onPublish = useCallback((id, publish) =>
-    dispatch(rewardAction.publishReward.request({ id, enabled: publish }))
+  const onPublish = useCallback(
+    (id, publish) =>
+      dispatch(rewardAction.publishReward.request({ id, enabled: publish })),
+    []
   );
 
   const onDelete = useCallback(id => {
     setOpenConfirmation(true);
     setIdToDelete(id);
-  });
+  }, []);
 
   const onConfirmDelete = id => {
     setOpenConfirmation(false);
@@ -161,41 +164,33 @@ const Rewards = () => {
     filterRewards(data);
   };
 
-  const pageChangeHandler = (e, page) => {
+  const pageChangeHandler = page => {
     setCurPage(page);
     const data = getValues();
     pushRouteAndGetRewards(data, page);
   };
 
-  const columns = useMemo(() => [
-    { Header: '#', accessor: 'index', width: 70 },
-    { accessor: 'id', Header: 'ID' },
-    { Header: 'Tên', accessor: 'name', width: 170 },
-    { Header: 'Tên quy tắc', accessor: 'rule_name', width: 170 },
-    { Header: 'Hiệu lực', accessor: 'publish', Cell: RenderIsActive },
-    {
-      Header: 'Ngày bắt đầu',
-      accessor: 'start_date',
-      Cell: ({ cell }) => RenderDate({ cell, dateFormat: defaultDateFormat })
-    },
-    {
-      Header: 'Ngày kết thúc',
-      accessor: 'end_date',
-      Cell: ({ cell }) => RenderDate({ cell, dateFormat: defaultDateFormat })
-    },
+  const columns = [
+    { label: 'STT', id: 'index', width: 30 },
+    { label: 'Tên', id: 'name', width: 170 },
+    { label: 'Tên quy tắc', id: 'rule_name', width: 170 },
+    { label: 'Hiệu lực', id: 'publish', type: CellTypes.Checkbox },
+    { label: 'Ngày bắt đầu', id: 'start_date', type: CellTypes.DateTime },
+    { label: 'Ngày kết thúc', id: 'end_date', type: CellTypes.DateTime },
     {
       id: 'commands',
-      Header: '',
-      Cell: cell => {
-        const { id, publish } = cell.row.values;
+      label: 'Thao tác',
+      render: (row, index) => {
+        const { id, publish } = row;
         return (
           <Stack spacing={defaultSpacing} direction="row">
-            <Button variant="outlined" onClick={() => onPublish(id, !publish)}>
-              {publish ? 'Ẩn' : 'Hiển thị'}
-            </Button>
+            <CustomButton
+              content={publish ? 'Ẩn' : 'Hiển thị'}
+              onClick={() => onPublish(id, !publish)}
+            />
 
-            <Button
-              variant="outlined"
+            <CustomButton
+              content="Sửa"
               onClick={() =>
                 router.push(
                   { pathname: '/rewards/edit', hash: stringify({ id }) },
@@ -203,120 +198,98 @@ const Rewards = () => {
                   { shallow: true }
                 )
               }
-            >
-              Sửa
-            </Button>
+            />
 
-            <Button
-              color="error"
-              variant="outlined"
-              onClick={() => onDelete(id)}
-            >
-              Xoá
-            </Button>
+            <CustomButton content="Xoá" onClick={() => onDelete(id)} />
           </Stack>
         );
       }
     }
-  ]);
+  ];
+
+  const getLoading = () => {
+    return getRewardLoading || publishReward.loading || deleteReward.loading;
+  };
 
   return (
-    <Box m={4}>
-      <Title name="Danh sách chương trình khuyến mãi" />
-      <Paper sx={{ padding: 2 }}>
-        <form onSubmit={handleSubmit(onSubmit)}>
-          <Stack spacing={defaultSpacing} direction="row">
-            <FormControl>
-              <InputLabel id="site_id_label">Website</InputLabel>
-              <Controller
-                name="site_id"
-                control={control}
-                render={({ field }) => (
-                  <Select
-                    {...field}
-                    labelId="site_id_label"
-                    label="Website"
-                    sx={defaultSx}
-                    size={defaultSize}
-                  >
-                    {siteIds.map(item => (
-                      <MenuItem key={item.value} value={item.value}>
-                        {item.label}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                )}
-              />
-            </FormControl>
-            <FormControl>
-              <Controller
-                name="name"
-                control={control}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    label="Tên chương trình"
-                    sx={defaultSx}
-                    size={defaultSize}
-                    variant="outlined"
-                  ></TextField>
-                )}
-              />
-            </FormControl>
+    <>
+      <Head>
+        <title>Danh sách chương trình khuyến mãi</title>
+      </Head>
 
-            <FormControl>
-              <InputLabel id="status_label">Trạng thái</InputLabel>
-              <Controller
-                name="status"
-                control={control}
-                render={({ field }) => (
-                  <Select
-                    {...field}
-                    labelId="status_label"
-                    label="Trạng thái"
-                    sx={defaultSx}
-                    size={defaultSize}
-                  >
-                    {statuses.map(item => (
-                      <MenuItem key={item.value} value={item.value}>
-                        {item.label}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                )}
+      <BackdropLoading loading={getLoading()} />
+
+      <Page BreadcrumbRender={<BreadCrumb options={BC_data} />}>
+        <CustomButton
+          theme="buttonCreateSm"
+          content="Thêm mới"
+          onClick={() => {
+            let site_id = getValues('site_id');
+            router.push({
+              pathname: '/rewards/add',
+              hash: stringify({ site_id: site_id })
+            });
+          }}
+        />
+
+        <br />
+
+        <Box fullWidth>
+          <form onSubmit={handleSubmit(onSubmit)}>
+            <EachRowFilterWrapper isMobile={isMobile}>
+              <SelectFilter
+                sx={defaultSx}
+                size={defaultSize}
+                dataSource={SiteIds}
+                label="Website"
+                onChange={v => setValue('site_id', v)}
+                value={watch('site_id')}
               />
-            </FormControl>
-          </Stack>
-          <Stack spacing={defaultSpacing} direction="row" sx={{ marginTop: 3 }}>
-            <LoadingButton type="submit" variant="outlined">
-              Hiển thị
-            </LoadingButton>
-            <Button
-              variant="outlined"
-              onClick={e => {
-                e.preventDefault();
-                let site_id = getValues('site_id');
-                router.push({
-                  pathname: '/rewards/add',
-                  hash: stringify({ site_id: site_id })
-                });
-              }}
-            >
-              Thêm mới
-            </Button>
-          </Stack>
-        </form>
-      </Paper>
-      <DataTable
-        stickyHeader
+
+              <FormControl sx={defaultSx}>
+                <Controller
+                  name="name"
+                  control={control}
+                  render={({ field }) => (
+                    <TextField
+                      {...field}
+                      label="Tên chương trình"
+                      variant="outlined"
+                      size={defaultSize}
+                    />
+                  )}
+                />
+              </FormControl>
+
+              <SelectFilter
+                sx={defaultSx}
+                size={defaultSize}
+                dataSource={Statuses}
+                label="Trạng thái"
+                onChange={v => setValue('status', v)}
+                value={watch('status')}
+              />
+
+              <ButtonFilterWrapper>
+                <CustomButton
+                  type="submit"
+                  content="Tìm kiếm"
+                  theme="buttonSearchSm"
+                  showOnlyStartIcon={isMobile}
+                />
+              </ButtonFilterWrapper>
+            </EachRowFilterWrapper>
+          </form>
+        </Box>
+      </Page>
+
+      <SimpleTable
         columns={columns}
-        items={rewards}
+        rows={rewards}
         limit={defaultLimit}
-        loading={loading}
-        mode="normal"
+        count={pageCount}
         page={curPage}
-        pageCount={pageCount}
-        onChange={pageChangeHandler}
+        onPageChange={pageChangeHandler}
       />
 
       <Confirmation
@@ -327,7 +300,7 @@ const Rewards = () => {
         onConfirm={onConfirmDelete}
         onCancel={onCancelDelete}
       />
-    </Box>
+    </>
   );
 };
 
