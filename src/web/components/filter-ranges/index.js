@@ -1,5 +1,5 @@
 import { FormControl, Stack, TextField } from '@mui/material';
-import { Loading } from 'components/common';
+import { BackdropLoading, Loading } from 'components/common';
 import CustomButton from 'components/common/custom-button';
 import { BreadCrumb, Page } from 'components/layout/common';
 import { useEffect, useState } from 'react';
@@ -60,7 +60,7 @@ const FilterRangesSub = ({ isEdit }) => {
     state => state.filterRange
   );
   const { loading: getting, result } = filterRange;
-  const { loading: updating, message: updateResult, refesh } = updateState;
+  const { loading: updating, message: resultOfUpdate, refesh } = updateState;
 
   // Handle page.
   useEffect(() => {
@@ -93,12 +93,12 @@ const FilterRangesSub = ({ isEdit }) => {
   }, [message]);
 
   useEffect(() => {
-    if (updateResult?.type !== undefined) {
-      let { type, content } = updateResult;
+    if (resultOfUpdate?.type !== undefined) {
+      let { type, content } = resultOfUpdate;
       toast(content, { type });
       dispatch(filterRangeAction.clearAllMessage());
     }
-  }, [updateResult]);
+  }, [resultOfUpdate]);
 
   // submit data
   const onSubmit = (data, e) => {
@@ -144,6 +144,7 @@ const FilterRangesSub = ({ isEdit }) => {
           />
         }
       >
+        <BackdropLoading loading={getting} />
         <form onSubmit={handleSubmit(onSubmit)}>
           <Stack direction="column" spacing={2} maxWidth={500}>
             <Controller
@@ -219,6 +220,7 @@ const FilterRangesSub = ({ isEdit }) => {
                 />
               )}
             />
+            <Loading loading={updating} />
             <Stack direction="row" justifyContent="space-between">
               <CustomButton
                 theme="buttonBackSm"
@@ -229,10 +231,9 @@ const FilterRangesSub = ({ isEdit }) => {
                 type="submit"
                 theme={isEdit ? undefined : 'buttonCreateSm'}
                 content={isEdit ? 'Cập nhật' : 'Thêm mới'}
-                disabled={!isDirty || getting || updating}
+                disabled={(!isDirty && isEdit) || getting || updating}
               />
             </Stack>
-            <Loading loading={getting || updating} />
           </Stack>
         </form>
       </Page>

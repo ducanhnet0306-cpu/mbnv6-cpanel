@@ -8,6 +8,7 @@ import { filterRangeAction } from 'redux/actions';
 import { Stack } from '@mui/material';
 import CustomButton from 'components/common/custom-button';
 import { toast } from 'react-toastify';
+import { Loading } from 'components/common';
 
 const FilterRanges = () => {
   const dispatch = useDispatch();
@@ -125,6 +126,7 @@ const FilterRanges = () => {
           }
         />
       </Stack>
+      <Loading loading={loading || updating} />
       <br />
       <Box
         fullWidth

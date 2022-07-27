@@ -395,5 +395,11 @@ export const resources = {
     sortIsRequired: 'Thiếu thông tin thứ tự',
     rangeInValid: 'Khoảng giá trị không hợp lệ',
     toValueInValid: 'Giá trị cuối phải lớn hơn hoặc bằng giá trị đầu'
+  },
+
+  servicePrice: {
+    startDateIsInvalid: 'Ngày bắt đầu không hợp lệ',
+    endDateIsInvalid: 'Ngày kết thúc không hợp lệ',
+    endDateMustGreaterThanStartDate: 'Ngày kết thúc phải lớn hơn ngày bắt đầu'
   }
 };

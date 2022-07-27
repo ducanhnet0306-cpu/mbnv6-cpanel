@@ -281,3 +281,26 @@ export const apiResponseBaseState = () => ({
 export const DeviceWidth = {
   Mobile: 768
 };
+
+export const servicePackages = [
+  {
+    name: 'VIP 3',
+    id: 1
+  },
+  {
+    name: 'VIP 2',
+    id: 2
+  },
+  {
+    name: 'VIP 1',
+    id: 4
+  },
+  {
+    name: 'VIPS',
+    id: 8
+  },
+  {
+    name: 'SPTOP',
+    id: 16
+  }
+];
