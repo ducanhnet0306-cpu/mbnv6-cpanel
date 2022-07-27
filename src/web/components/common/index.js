@@ -35,3 +35,4 @@ export * from './combobox';
 export * from './money-textbox';
 export * from './data-display';
 export * from './simple-table-design';
+export * from './custom-button';

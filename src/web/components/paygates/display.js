@@ -7,7 +7,7 @@ import { paygateAction } from 'redux/actions';
 import { useRouter } from 'next/router';
 import { toast } from 'react-toastify';
 import { Confirmation, DataTable } from 'components/common';
-import { display, formatCurrency, formatDateTime, PAY_SOURCES } from 'utils';
+import { Statuses, formatCurrency, formatDateTime, PAY_SOURCES } from 'utils';
 import { RenderIsActive } from 'components/common';
 
 const defaultLimit = 20;
@@ -279,7 +279,7 @@ const DisplayPaygates = () => {
           value={input.status}
           onChange={handleChange('status')}
         >
-          {display.map(x => (
+          {Statuses.map(x => (
             <MenuItem key={x.value} value={x.value}>
               {x.label}
             </MenuItem>

@@ -120,19 +120,10 @@ export const websites = [
   }
 ];
 
-export const display = [
-  {
-    value: '0',
-    label: 'Tất cả'
-  },
-  {
-    value: '1',
-    label: 'Hiệu lực'
-  },
-  {
-    value: '2',
-    label: 'Không hiệu lực'
-  }
+export const Statuses = [
+  { value: '0', label: 'Tất cả' },
+  { value: '1', label: 'Hiệu lực' },
+  { value: '2', label: 'Không hiệu lực' }
 ];
 
 export const classified_source = [

@@ -30,7 +30,7 @@ function CustomButton({
         disabled={disabled}
         style={hidden ? { display: 'none' } : undefined}
       >
-        {(showOnlyStartIcon && icon !== undefined) ? icon : content}
+        {showOnlyStartIcon && icon !== undefined ? icon : content}
       </Button>
     </ThemeProvider>
   );
@@ -63,3 +63,5 @@ CustomButton.defaultProps = {
   hidden: false
 };
 export default CustomButton;
+
+export { CustomButton };

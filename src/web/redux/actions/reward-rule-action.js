@@ -1,10 +1,10 @@
 import { takeEvery } from 'redux-saga/effects';
-import { rewardRuleServices, rewardServices } from 'services';
+import { rewardRuleServices } from 'services';
 import { createRequestTypes, utilAction, action } from '.';
 
 export const rewardRuleAction = {
   CLEAR_ALL_GET_REWARD_RULES: 'REWARD_RULES_GET_ALL_REWARD_RULES',
-  clearAllGetRewardRulesAll: () =>
+  clearAllGetRewardRules: () =>
     action(rewardRuleAction.CLEAR_ALL_GET_REWARD_RULES),
   getRewardRulesAll: { ...createRequestTypes('REWARD_RULES_GET_ALL') },
   addRewardRule: { ...createRequestTypes('REWARD_RULE_ADD') },

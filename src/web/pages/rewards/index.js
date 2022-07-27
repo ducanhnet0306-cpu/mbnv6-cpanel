@@ -3,10 +3,11 @@ import {
   Confirmation,
   SelectFilter,
   SimpleTable,
-  BackdropLoading
+  BackdropLoading,
+  CustomButton
 } from 'components/common';
 import { Controller, useForm } from 'react-hook-form';
-import { CellTypes, MSG_TYPES } from 'utils';
+import { CellTypes, MSG_TYPES, parseHashLocation } from 'utils';
 import { useState, useEffect, useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useRouter } from 'next/router';
@@ -22,7 +23,6 @@ import {
   Page
 } from 'components/layout/common';
 import { useIsMobile } from 'hooks';
-import CustomButton from 'components/common/custom-button';
 
 const defaultSpacing = 2;
 const defaultSx = { width: 300 };
@@ -74,7 +74,7 @@ const Rewards = () => {
 
   useEffect(() => {
     if (location.hash) {
-      let params = parse(location.hash, { parseNumbers: true });
+      let params = parseHashLocation(location.hash, ['name']);
       reset(params);
       filterRewards(params);
     }
@@ -156,7 +156,7 @@ const Rewards = () => {
   };
 
   const pushRouteAndGetRewards = (data, page) => {
-    data.offset = page > 1 ? (page - 1) * defaultLimit : 0;
+    data.offset = (page - 1) * defaultLimit;
     data.limit = defaultLimit;
     router.push({ pathname: '/rewards', hash: stringify(data) }, undefined, {
       shallow: true

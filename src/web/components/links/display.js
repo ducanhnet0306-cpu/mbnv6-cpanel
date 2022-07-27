@@ -14,7 +14,7 @@ import { linkAction } from 'redux/actions';
 import { useRouter } from 'next/router';
 import { toast } from 'react-toastify';
 import { Confirmation, DataTable } from 'components/common';
-import { display, formatDateTime } from 'utils';
+import { Statuses, formatDateTime } from 'utils';
 import { RenderIsActive } from 'components/common';
 
 const defaultLimit = 20;
@@ -298,7 +298,7 @@ const DisplayLink = () => {
           value={input.status}
           onChange={handleChange('status')}
         >
-          {display.map(x => (
+          {Statuses.map(x => (
             <MenuItem key={x.value} value={x.value}>
               {x.label}
             </MenuItem>
