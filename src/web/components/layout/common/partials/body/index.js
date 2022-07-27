@@ -103,6 +103,8 @@ function BreadCrumb({ options = [] }) {
 
 export { Page, Box, BreadCrumb };
 
+export * from './filter';
+
 // const BC_data = [{ uri: '/test', label: 'Test' }, { label: 'Dự án' }];
 
 // export function Test() {

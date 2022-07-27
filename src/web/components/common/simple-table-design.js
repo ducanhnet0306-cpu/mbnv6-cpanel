@@ -104,9 +104,7 @@ function RenderRow(columns, rows) {
               value = column.format(value);
             }
 
-            if (type === 'index') {
-              value = index + 1;
-            } else if (type === 'checkbox') {
+            if (type === 'checkbox') {
               value = renderCheckBox(value);
             } else if (type === 'datetime') {
               value = formatDateTime(value);

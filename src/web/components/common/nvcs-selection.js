@@ -1,7 +1,31 @@
+import { Stack } from '@mui/material';
 import { SelectFilter } from 'components/common';
 import ComboBox from 'components/common/combobox';
 import { useEffect } from 'react';
 import { useSelector } from 'react-redux';
+import PropTypes from 'prop-types';
+
+const propTypes = {
+  value: PropTypes.any,
+  onChange: PropTypes.func,
+  disabled: PropTypes.bool,
+  spacing: PropTypes.number,
+  /** `sx` của `Loại NVCS`. */
+  managerTypeSx: PropTypes.object,
+  /** `sx` của `NVCS`. */
+  managerSx: PropTypes.object,
+  direction: PropTypes.string,
+  size: PropTypes.string
+};
+
+const defaultProps = {
+  disabled: false,
+  spacing: 1,
+  managerTypeSx: {},
+  managerSx: {},
+  direction: 'row',
+  size: 'medium'
+};
 
 // define hardcode data
 const Manage_Enum = {
@@ -23,12 +47,18 @@ const Manage_Type = [
  * @param {object} 'type, manage_id'
  * @returns
  */
-export function NVCSSelection({
+const NVCSSelection = ({
   value,
   onChange,
-  disabled = false,
-  size = 'medium'
-}) {
+  disabled,
+  spacing,
+  /** sx của `Loại NVCS`. */
+  managerTypeSx,
+  /** sx của `NVCS`. */
+  managerSx,
+  direction,
+  size
+}) => {
   const {
     self: { id: user_id },
     compactCpanels
@@ -63,9 +93,9 @@ export function NVCSSelection({
   }
 
   return (
-    <>
+    <Stack direction={direction} gap={spacing}>
       <SelectFilter
-        sx={{ flexBasis: '0' }}
+        sx={managerTypeSx}
         dataSource={Manage_Type}
         label="Loại NVCS"
         onChange={onChangeType}
@@ -75,7 +105,7 @@ export function NVCSSelection({
       />
       <ComboBox
         disabled={disabled || value.type != Manage_Enum.OTHER}
-        sx={{ flex: '1', m: 1 }}
+        sx={managerSx}
         labelAttribute="user_name"
         valueAttribute="id"
         options={compactCpanels}
@@ -86,6 +116,11 @@ export function NVCSSelection({
         helperText={formatValue === null && 'Vui lòng chọn nvcs'}
         size={size}
       />
-    </>
+    </Stack>
   );
-}
+};
+
+NVCSSelection.propTypes = propTypes;
+NVCSSelection.defaultProps = defaultProps;
+
+export { NVCSSelection };
