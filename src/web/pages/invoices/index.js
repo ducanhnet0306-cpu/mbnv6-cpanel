@@ -387,13 +387,16 @@ const Invoices = () => {
                   />
                 )}
               />
-              <Stack direction="row" gap={2} m={-1} flex="1 0 350px">
-                <NVCSSelection
-                  value={watch('manage_data')}
-                  onChange={v => setValue('manage_data', v)}
-                  size="small"
-                />
-              </Stack>
+
+              <NVCSSelection
+                value={watch('manage_data')}
+                onChange={v => setValue('manage_data', v)}
+                size="small"
+                managerTypeSx={defaultWidth}
+                managerSx={defaultWidth}
+                spacing={2}
+              />
+
               <FormControl style={defaultWidth}>
                 <InputLabel id="status_label">Trạng thái thanh toán</InputLabel>
                 <Controller

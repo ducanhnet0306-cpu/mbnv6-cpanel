@@ -164,7 +164,7 @@ export default function Listing() {
       <Box fullWidth>
         <Stack direction="row" gap={2} flexWrap="wrap">
           <ComboBox
-            sx={{ minWidth: 200, flexBasis: 0, m: 1 }}
+            sx={{ minWidth: 200, flexBasis: 0 }}
             size="small"
             options={DateFilterData}
             label="Tháng"
@@ -174,36 +174,42 @@ export default function Listing() {
           />
 
           <SelectFilter
-            sx={{ flexBasis: '0' }}
+            sx={{ width: 200 }}
             dataSource={CommissionTypeData}
             label="Kiểu nhận hoa hồng"
             onChange={handleChange('commission_type_id')}
             value={input.commission_type_id}
             size="small"
           />
+
           <NVCSSelection
             value={input.manage_data}
             onChange={handleChange('manage_data')}
             size="small"
+            managerTypeSx={{ width: 200 }}
+            managerSx={{ width: 200 }}
           />
+
           <SelectFilter
-            sx={{ flexBasis: '0' }}
+            sx={{ width: 200 }}
             dataSource={KeywordTypeData}
             label="Loại từ khoá"
             onChange={handleChange('keyword_type')}
             value={input.keyword_type}
             size="small"
           />
+
           <TextField
-            sx={{ minWidth: 300, flex: 1, m: 1 }}
+            sx={{ minWidth: 300, flex: 1 }}
             label="Từ khoá"
             variant="outlined"
             onBlur={handleBlur}
             defaultValue={input.keyword}
             size="small"
           />
+
           <CustomButton
-            sx={{ m: 1 }}
+            sx={{ minWidth: 100 }}
             onClick={() => handleSearch({ offset: 0 })}
             disabled={
               getStatisticCommissionListing.loading ||
@@ -213,6 +219,7 @@ export default function Listing() {
             content="Tìm kiếm"
             theme="buttonSearchSm"
           />
+          
           <CustomButton
             sx={{ m: 1 }}
             width={70}

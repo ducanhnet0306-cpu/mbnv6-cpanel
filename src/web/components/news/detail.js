@@ -242,7 +242,7 @@ export function NewsInformation({ mode }) {
       <form id="form" onSubmit={handleSubmit(onSubmit)}>
         <Loading loading={updateNews.loading} />
 
-        <Stack sx={{ mb: 2, mx: -1 }} direction="row">
+        <Stack sx={{ mb: 2 }} spacing={2} direction="row">
           <Controller
             name="site_id"
             control={control}

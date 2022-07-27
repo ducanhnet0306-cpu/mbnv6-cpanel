@@ -427,18 +427,14 @@ export function NewsListing({ mode }) {
         />
 
         <TextField
-          sx={{ m: 1, minWidth, flex: 1 }}
+          sx={{ minWidth, flex: 1 }}
           label="Từ khóa"
           variant="outlined"
           defaultValue={input.keyword}
           onBlur={handleBlur}
         />
 
-        <Button
-          sx={{ m: 1 }}
-          variant="contained"
-          onClick={() => handleSearch({ offset: 0 })}
-        >
+        <Button variant="contained" onClick={() => handleSearch({ offset: 0 })}>
           Tìm kiếm
         </Button>
       </Stack>
