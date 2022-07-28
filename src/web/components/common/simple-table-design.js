@@ -6,7 +6,7 @@ import Pagination from '@mui/material/Pagination';
 import { styled } from '@mui/material/styles';
 import { tableCellClasses } from '@mui/material/TableCell';
 import { useMemo } from 'react';
-import { formatCurrency, formatDateTime } from 'utils';
+import { dateOnlyFormat, formatCurrency, formatDateTime } from 'utils';
 const {
   Table,
   TableContainer,
@@ -114,6 +114,8 @@ function RenderRow(columns, rows) {
               value = renderImage(value);
             } else if (type === 'money') {
               value = formatCurrency(value);
+            } else if (type === 'date') {
+              value = formatDateTime(value, dateOnlyFormat);
             }
           }
 

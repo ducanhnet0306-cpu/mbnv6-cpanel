@@ -50,7 +50,8 @@ import {
   seoTypeAction,
   linkAction,
   classifiedScheduleAction,
-  filterRangeAction
+  filterRangeAction,
+  servicePriceAction
 } from './actions';
 
 es6promise.polyfill();
@@ -105,7 +106,8 @@ function* rootSaga() {
     call(seoTypeAction.saga.watchAll),
     call(linkAction.saga.watchAll),
     call(classifiedScheduleAction.saga.watchAll),
-    call(filterRangeAction.saga.watchAll)
+    call(filterRangeAction.saga.watchAll),
+    call(servicePriceAction.saga.watchAll)
   ]);
 }
 

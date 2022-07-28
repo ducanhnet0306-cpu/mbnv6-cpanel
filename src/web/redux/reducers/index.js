@@ -49,6 +49,7 @@ import seoTypeReducer from './seo-type-reducer';
 import linkReducer from './link-reducer';
 import classifiedScheduleReducer from './classified-schedule-reducer';
 import filterRangeReducer from './filter-range-reducer';
+import { servicePriceReducer } from './service-price-reducer';
 
 const rootReducer = combineReducers({
   city: cityReducer,
@@ -101,7 +102,8 @@ const rootReducer = combineReducers({
   seoType: seoTypeReducer,
   link: linkReducer,
   classifiedSchedule: classifiedScheduleReducer,
-  filterRange: filterRangeReducer
+  filterRange: filterRangeReducer,
+  servicePrice: servicePriceReducer
 });
 
 export default rootReducer;
