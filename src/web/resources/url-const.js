@@ -6,5 +6,7 @@ export const UrlConst = {
   /** `/deposits/cash`. */
   DepositCash: '/deposits/cash',
   /** `/deposits/bank`. */
-  DepositBank: '/deposits/bank'
+  DepositBank: '/deposits/bank',
+  /** `/classifieds/service-history`. */
+  ClassifiedsServiceHistory: '/classifieds/service-history'
 };

@@ -71,53 +71,20 @@ export const COMMISSION_TYPE = [
 ];
 
 export const InputTypeDataSouce = [
-  {
-    label: 'list',
-    value: 'list'
-  },
-  {
-    label: 'list_tree',
-    value: 'list_tree'
-  },
-  {
-    label: 'upload',
-    value: 'upload'
-  },
-  {
-    label: 'currency',
-    value: 'currency'
-  },
-  {
-    label: 'number',
-    value: 'number'
-  },
-  {
-    label: 'textbox',
-    value: 'textbox'
-  },
-  {
-    label: 'textarea',
-    value: 'textarea'
-  },
-  {
-    label: 'text_readonly',
-    value: 'text_readonly'
-  },
-  {
-    label: 'multicheckbox',
-    value: 'multicheckbox'
-  }
+  { label: 'list', value: 'list' },
+  { label: 'list_tree', value: 'list_tree' },
+  { label: 'upload', value: 'upload' },
+  { label: 'currency', value: 'currency' },
+  { label: 'number', value: 'number' },
+  { label: 'textbox', value: 'textbox' },
+  { label: 'textarea', value: 'textarea' },
+  { label: 'text_readonly', value: 'text_readonly' },
+  { label: 'multicheckbox', value: 'multicheckbox' }
 ];
 
 export const websites = [
-  {
-    label: 'Muaban.net',
-    value: 1
-  },
-  {
-    label: 'Mogi.vn',
-    value: 2
-  }
+  { label: 'Muaban.net', value: 1 },
+  { label: 'Mogi.vn', value: 2 }
 ];
 
 export const Statuses = [
@@ -127,29 +94,14 @@ export const Statuses = [
 ];
 
 export const classified_source = [
-  {
-    value: 0,
-    label: 'Nguồn đăng'
-  },
-  {
-    value: 7,
-    label: 'Mogi.vn'
-  },
-  {
-    value: 9,
-    label: 'Muaban.net'
-  }
+  { value: 0, label: 'Nguồn đăng' },
+  { value: 7, label: 'Mogi.vn' },
+  { value: 9, label: 'Muaban.net' }
 ];
 
 export const dateTypes = [
-  {
-    value: 'create',
-    label: 'Ngày tạo'
-  },
-  {
-    value: 'payment',
-    label: 'Ngày thanh toán'
-  }
+  { value: 'create', label: 'Ngày tạo' },
+  { value: 'payment', label: 'Ngày thanh toán' }
 ];
 
 export const UPLOAD_IMAGE_STATUS = {

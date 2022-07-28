@@ -272,7 +272,6 @@ export default function Coupons() {
   };
 
   const onClickCloseAdvancedFilter = () => {
-    console.log('closed :>> ');
     reset(oldFilter);
     setRangeDate(oldRangeDate);
 

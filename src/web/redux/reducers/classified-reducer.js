@@ -68,7 +68,7 @@ const initialState = {
 };
 
 function classifiedReducer(state = initialState, action) {
-  let res = action.response || {};
+  let resp = action.response || {};
   let p = action.p || {};
 
   switch (action.type) {
@@ -89,7 +89,7 @@ function classifiedReducer(state = initialState, action) {
         ...state,
         getClassifiedExpiresByUserId: {
           ...state.getClassifiedExpiresByUserId,
-          total: res.total,
+          total: resp.total,
           loading: false
         }
       };
@@ -123,7 +123,7 @@ function classifiedReducer(state = initialState, action) {
         open: true,
         message: {
           type: 'success',
-          content: res.message
+          content: resp.message
         }
       };
     }
@@ -153,7 +153,7 @@ function classifiedReducer(state = initialState, action) {
         getClassifiedNotExpired: {
           ...state.getClassifiedNotExpired,
           loading: false,
-          total: res.total
+          total: resp.total
         }
       };
 
@@ -185,7 +185,7 @@ function classifiedReducer(state = initialState, action) {
       };
     }
     case classifiedAction.getClassifieds.SUCCESS: {
-      let { items, total } = res;
+      let { items, total } = resp;
       let pageInfo = getPageInfo(p.offset, p.limit, total);
       addIndex(items, parseInt(p.offset));
       return {
@@ -229,7 +229,7 @@ function classifiedReducer(state = initialState, action) {
         transfer: {
           ...state.transfer,
           loading: false,
-          response: res
+          response: resp
         }
       };
     case classifiedAction.transfer.FAILURE:
@@ -282,12 +282,12 @@ function classifiedReducer(state = initialState, action) {
       };
 
     case classifiedAction.getClassifiedApproval.SUCCESS:
-      addIndex(res, 0);
+      addIndex(resp, 0);
       return {
         ...initialState,
         getClassifiedApproval: {
           ...state.getClassifiedApproval,
-          classifiedApproval: res
+          classifiedApproval: resp
         }
       };
 
@@ -365,11 +365,11 @@ function classifiedReducer(state = initialState, action) {
     case classifiedAction.getReview.SUCCESS:
       const message = { ...DEFAULT_MSG };
       // Có thông báo trả về.
-      if (res.message) {
+      if (resp.message) {
         message.type = MSG_TYPES.WARNING;
-        message.content = res.message;
+        message.content = resp.message;
       }
-      return { ...state, getReview: { ...state.getReview, ...res, message } };
+      return { ...state, getReview: { ...state.getReview, ...resp, message } };
     case classifiedAction.getReview.FAILURE:
       return {
         ...state,
@@ -392,7 +392,7 @@ function classifiedReducer(state = initialState, action) {
 
     // Classified errors.
     case classifiedAction.getClassifiedErrors.SUCCESS:
-      return { ...state, classifiedErrors: res };
+      return { ...state, classifiedErrors: resp };
     case classifiedAction.getClassifiedErrors.FAILURE:
       return { ...state, classifiedErrors: null };
     case classifiedAction.getClassifiedsWaitForReview.REQUEST: {
@@ -406,17 +406,24 @@ function classifiedReducer(state = initialState, action) {
       };
     }
     case classifiedAction.getClassifiedsWaitForReview.SUCCESS: {
-      let { items, total } = res;
-      let pageInfo = getPageInfo(p.offset, 20, total);
-      addIndex(items, parseInt(p.offset));
+      let items = [];
+      let total = 0;
+      let pageInfo = { page: 0, pageCount: 0 };
+
+      // Api trả về {} khi k có tin chờ duyệt.
+      if (Object.keys(resp).length !== 0) {
+        items = resp.items;
+        total = resp.total;
+        pageInfo = getPageInfo(p.offset, 20, total);
+        addIndex(items, parseInt(p.offset));
+      }
 
       return {
         ...state,
         getClassifiedsWaitForReview: {
           ...state.getClassifiedsWaitForReview,
           items,
-          total: total,
-
+          total,
           ...pageInfo
         },
         loading: false
@@ -451,7 +458,7 @@ function classifiedReducer(state = initialState, action) {
         refesh: true,
         message: {
           type: 'success',
-          content: res.message
+          content: resp.message
         }
       };
     }
@@ -480,7 +487,7 @@ function classifiedReducer(state = initialState, action) {
       };
     }
     case classifiedAction.getServiceHistory.SUCCESS: {
-      let { items, total } = res;
+      let { items, total } = resp;
       let pageInfo = getPageInfo(p.offset, p.limit, total);
       addIndex(items, parseInt(p.offset));
       return {
