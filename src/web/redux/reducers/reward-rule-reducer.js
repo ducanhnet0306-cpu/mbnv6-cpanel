@@ -1,8 +1,6 @@
 import { rewardRuleAction } from 'redux/actions';
 import { DEFAULT_MSG, MSG_TYPES, addIndex, getPageInfo } from 'utils';
 
-const apiState = { loading: false, message: { ...DEFAULT_MSG } };
-
 const initialState = {
   getRewardRulesAll: {
     rewardRulesAll: [],
@@ -12,22 +10,13 @@ const initialState = {
   getRewardRule: { rewardRule: undefined, message: { ...DEFAULT_MSG } },
 
   getRewardRules: {
-    ...apiState,
-    name: '',
-    site_id: 1,
-    status: 1,
-    results: {
-      items: [],
-      total: 0,
-      page: 0,
-      pageCount: 0
-    },
-    onDelete: false
+    loading: false,
+    rewardRules: [],
+    message: { ...DEFAULT_MSG },
+    pageCount: 0
   },
-
-  setDisplayRewardRule: {
-    ...apiState
-  },
+  deleteRewardRule: { loading: false, message: { ...DEFAULT_MSG } },
+  setDisplayRewardRule: { loading: false, message: { ...DEFAULT_MSG } },
 
   /** Item chung cho Add/Modify. */
   modifyRewardRule: { loading: false, message: { ...DEFAULT_MSG } },
@@ -35,7 +24,7 @@ const initialState = {
 };
 export default function rewardRuleReducer(state = initialState, action) {
   const resp = action.response || {};
-  const { type, error, response, p } = action;
+  const { error, response, p } = action;
 
   switch (action.type) {
     //Get ALL.
@@ -99,19 +88,17 @@ export default function rewardRuleReducer(state = initialState, action) {
       return {
         ...state,
         getRewardRules: {
-          ...state.getRewardRules,
-          ...apiState,
-          name: action.name,
-          site_id: action.site_id,
-          status: action.status,
-          loading: true
+          loading: true,
+          rewardRules: [],
+          message: { ...DEFAULT_MSG },
+          pageCount: 0
         }
       };
     }
 
     case rewardRuleAction.getRewardRules.SUCCESS: {
       let { total, items } = response;
-      let pageInfo = getPageInfo(p.offset, 20, total);
+      let pageInfo = getPageInfo(p.offset, p.limit, total);
 
       addIndex(items, p.offset);
 
@@ -120,12 +107,8 @@ export default function rewardRuleReducer(state = initialState, action) {
         getRewardRules: {
           ...state.getRewardRules,
           loading: false,
-          results: {
-            items: items,
-            total: total,
-            ...pageInfo
-          },
-          onDelete: false
+          rewardRules: items,
+          pageCount: pageInfo.pageCount
         }
       };
     }
@@ -134,13 +117,8 @@ export default function rewardRuleReducer(state = initialState, action) {
       return {
         ...state,
         getRewardRules: {
-          ...apiState,
-          results: {
-            items: [],
-            total: 0,
-            page: 0,
-            pageCount: 0
-          },
+          ...state.getRewardRules,
+          loading: false,
           message: { type: MSG_TYPES.ERROR, content: error.message }
         }
       };
@@ -150,10 +128,7 @@ export default function rewardRuleReducer(state = initialState, action) {
     case rewardRuleAction.setDisplayRewardRule.REQUEST: {
       return {
         ...state,
-        setDisplayRewardRule: {
-          ...apiState,
-          loading: true
-        }
+        setDisplayRewardRule: { loading: true, message: { ...DEFAULT_MSG } }
       };
     }
 
@@ -161,13 +136,9 @@ export default function rewardRuleReducer(state = initialState, action) {
       return {
         ...state,
         setDisplayRewardRule: {
-          ...apiState,
-          message: {
-            type: MSG_TYPES.SUCCESS,
-            content: response.message
-          }
-        },
-        onToggle: p.is_enabled !== undefined ? !state.onToggle : state.onToggle
+          loading: false,
+          message: { type: MSG_TYPES.SUCCESS, content: resp.message }
+        }
       };
     }
 
@@ -175,11 +146,8 @@ export default function rewardRuleReducer(state = initialState, action) {
       return {
         ...state,
         setDisplayRewardRule: {
-          ...apiState,
-          message: {
-            type: MSG_TYPES.ERROR,
-            content: error.message
-          }
+          loading: false,
+          message: { type: MSG_TYPES.ERROR, content: error.message }
         }
       };
     }
@@ -188,23 +156,16 @@ export default function rewardRuleReducer(state = initialState, action) {
     case rewardRuleAction.deleteRewardRule.REQUEST: {
       return {
         ...state,
-        getRewardRules: {
-          ...state.getRewardRules,
-          loading: true
-        }
+        deleteRewardRule: { loading: true, message: { ...DEFAULT_MSG } }
       };
     }
 
     case rewardRuleAction.deleteRewardRule.SUCCESS: {
       return {
         ...state,
-        getRewardRules: {
-          ...state.getRewardRules,
-          message: {
-            type: MSG_TYPES.SUCCESS,
-            content: response.message
-          },
-          onDelete: !state.onDelete
+        deleteRewardRule: {
+          loading: false,
+          message: { type: MSG_TYPES.SUCCESS, content: resp.message }
         }
       };
     }
@@ -212,14 +173,9 @@ export default function rewardRuleReducer(state = initialState, action) {
     case rewardRuleAction.deleteRewardRule.FAILURE: {
       return {
         ...state,
-        getRewardRules: {
-          ...state.getRewardRules,
-          ...apiState,
-          message: {
-            type: MSG_TYPES.ERROR,
-            content: error.message
-          },
-          onDelete: !state.onDelete
+        deleteRewardRule: {
+          loading: false,
+          message: { type: MSG_TYPES.ERROR, content: error?.message }
         }
       };
     }
@@ -251,6 +207,20 @@ export default function rewardRuleReducer(state = initialState, action) {
           loading: false,
           message: { type: MSG_TYPES.ERROR, content: action.error?.message }
         }
+      };
+
+    // Reset state.
+    case rewardRuleAction.CLEAR_ALL_GET_REWARD_RULES:
+      return {
+        ...state,
+        getRewardRules: {
+          loading: false,
+          message: { ...DEFAULT_MSG },
+          rewardRules: [],
+          pageCount: 0
+        },
+        deleteRewardRule: { loading: false, message: { ...DEFAULT_MSG } },
+        setDisplayRewardRule: { loading: false, message: { ...DEFAULT_MSG } }
       };
 
     default:

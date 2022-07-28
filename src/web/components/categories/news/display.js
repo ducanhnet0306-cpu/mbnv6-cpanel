@@ -14,7 +14,7 @@ import { categoryAction } from 'redux/actions';
 import { useRouter } from 'next/router';
 import { toast } from 'react-toastify';
 import { Confirmation, DataTable } from 'components/common';
-import { display, formatDateTime, websites } from 'utils';
+import { Statuses, formatDateTime, websites } from 'utils';
 import { RenderIsActive } from 'components/common';
 
 function BuildReverseList(array, attribute, current) {
@@ -378,7 +378,7 @@ const DisplayCategories = () => {
           value={input.status}
           onChange={handleChange('status')}
         >
-          {display.map(x => (
+          {Statuses.map(x => (
             <MenuItem key={x.value} value={x.value}>
               {x.label}
             </MenuItem>

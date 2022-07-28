@@ -1,53 +1,65 @@
-import AddIcon from '@mui/icons-material/Add';
-import { DatePicker } from '@mui/lab';
+import { Stack, TextField } from '@mui/material';
 import {
-  Backdrop,
-  Button,
-  CircularProgress,
-  Stack,
-  TextField
-} from '@mui/material';
-import { DataTable, NVCSSelection, SelectFilter } from 'components/common';
-import SimpleTable from 'components/common/simpletable';
+  BackdropLoading,
+  CustomButton,
+  DateFilterForm,
+  Modal,
+  NVCSSelection,
+  SelectFilter,
+  SimpleTable
+} from 'components/common';
+import { thirtyDaysAgo } from 'components/common/date-filter/date';
+import {
+  Box,
+  BreadCrumb,
+  ButtonFilterWrapper,
+  EachRowFilterWrapper,
+  Page
+} from 'components/layout/common';
+import { useIsMobile } from 'hooks';
+import Head from 'next/head';
 import { useRouter } from 'next/router';
-import { parse, stringify } from 'query-string';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { stringify } from 'query-string';
+import { useEffect, useMemo, useState } from 'react';
+import { Controller, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { couponAction } from 'redux/actions';
 import {
-  formatDateTimeForUpdate,
-  getNextDate,
-  getOnlyDate,
+  CellTypes,
+  dateOnlyFormat,
+  DATE_RANGE_TYPES,
+  formatDateTime,
   getPageInfo,
-  parseDate,
+  MSG_TYPES,
+  parseHashLocation,
   websites
 } from 'utils';
 
 const defaultLimit = 20;
-const defaultDateFormat = 'dd/MM/yyyy';
+const defaultSx = { width: 250 };
+const defaultSize = 'small';
+const defaultSpacing = 3;
 const NameAttribute = { value: 'id', label: 'name' };
-const minWidth = 200;
+const BC_data = [{ label: 'Danh sách mã thưởng của tôi' }];
 
 // define hardcode data
-const KeywordTypeFilter_Item = [
+const KeywordTypes = [
   { value: 'phone', label: 'Số điện thoại' },
   { value: 'code', label: 'Mã thưởng' }
 ];
-const UseTypeFilter_Item = [
+const UseTypes = [
   { value: '0', label: 'Tất cả' },
   { value: '1', label: 'Cá nhân' },
   { value: '2', label: 'Dùng chung' }
 ];
-const DateTypeFilter_Item = [
+const DateTypes = [
   { value: 'create', label: 'Ngày tạo' },
   { value: 'use', label: 'Ngày sử dụng' },
   { value: 'expire', label: 'Ngày hết hạn' }
 ];
 
-const SiteIdFilter_Item = websites;
-
-const StatusFilter_Item = [
+const Status = [
   { value: '0', label: 'Tất cả' },
   { value: '1', label: 'Chưa sử dụng' },
   { value: '2', label: 'Đã sử dụng' }
@@ -56,14 +68,42 @@ const defaultPage = {
   page: 0,
   pageCount: 0
 };
-export default function Coupons() {
-  // state
 
+const defaultValues = {
+  keyword: '',
+  keyword_type: KeywordTypes[0].value,
+  manage_data: { type: 0, manage_id: 0 },
+  use_type: UseTypes[0].value,
+  date_type: DateTypes[0].value,
+  key_date: DATE_RANGE_TYPES.THIRTY_DAYS,
+  start_date: '',
+  end_date: '',
+  site_id: 1,
+  reward_id: 0,
+  reward_type_id: 0,
+  status: Status[0].value,
+  offset: 0,
+  limit: defaultLimit
+};
+
+const defaultRangeDate = {
+  error: false,
+  keyDate: DATE_RANGE_TYPES.THIRTY_DAYS,
+  beginDate: formatDateTime(thirtyDaysAgo, dateOnlyFormat),
+  endDate: formatDateTime(new Date(), dateOnlyFormat)
+};
+
+export default function Coupons() {
   const router = useRouter();
 
   const dispatch = useDispatch();
 
-  const [page, setPage] = useState(defaultPage);
+  const [pageInfo, setPageInfo] = useState(defaultPage);
+
+  const isMobile = useIsMobile();
+  const [openAdvancedFilter, setOpenAdvancedFilter] = useState(false);
+  const [oldFilter, setOldFilter] = useState(null);
+  const [oldRangeDate, setOldRangeDate] = useState(undefined);
 
   const {
     getCoupons,
@@ -79,365 +119,400 @@ export default function Coupons() {
 
   const { total } = getTotalCoupons;
 
-  const currentParamsRef = useRef({});
+  const [rangeDate, setRangeDate] = useState(defaultRangeDate);
 
-  const [input, setInput] = useState(() => {
-    const {
-      keyword,
-      keyword_type,
-      manage_id,
-      manage_type,
-      use_type,
-      date_type,
-      start_date,
-      end_date,
-      site_id,
-      reward_id,
-      reward_type_id,
-      status,
-      offset,
-      limit
-    } = parse(location.hash);
-
-    const now = new Date();
-    const prevMonth = new Date(+now);
-    prevMonth.setMonth(now.getMonth() - 1);
-
-    return {
-      keyword: keyword || '',
-      keyword_type: keyword_type || KeywordTypeFilter_Item[0].value,
-      manage_data: {
-        type: +manage_type,
-        manage_id: +manage_id
-      },
-      use_type: use_type || UseTypeFilter_Item[0].value,
-      date_type: date_type || DateTypeFilter_Item[0].value,
-      start_date: parseDate(start_date) || prevMonth,
-      end_date: parseDate(end_date) || now,
-      site_id: +site_id || 1,
-      reward_id: reward_id >= 0 ? reward_id : 0,
-      reward_type_id: reward_type_id >= 0 ? reward_type_id : 0,
-      status: status || StatusFilter_Item[0].value,
-      offset: offset || 0,
-      limit: defaultLimit
-    };
+  const {
+    control,
+    reset,
+    handleSubmit,
+    watch,
+    setValue,
+    getValues,
+    formState: { errors }
+  } = useForm({
+    defaultValues
+    // resolver: yupResolver(schema),
+    // mode: 'onBlur'
   });
 
-  // effect
+  // Get hash params.
+  useEffect(() => {
+    if (location.hash) {
+      const params = parseHashLocation(location.hash, ['keyword']);
+      if (params.key_date) {
+        setRangeDate({
+          error: false,
+          keyDate: params.key_date,
+          beginDate: params.start_date,
+          endDate: params.end_date
+        });
+      }
+
+      const values = {
+        ...params,
+        manage_data: {
+          type: +params.manage_type,
+          manage_id: +params.manage_id
+        }
+      };
+
+      reset(values);
+      dispatchGetCoupons(values, params.offset, defaultLimit);
+      dispatchGetTotal(values);
+    } else {
+      setRangeDate(defaultRangeDate);
+    }
+  }, []);
 
   useEffect(() => {
     dispatch(couponAction.getRewards.request());
     dispatch(couponAction.getRewardTypes.request());
 
-    if (Object.keys(parse(location.hash)).length > 0) {
-      handleSearch({});
-    }
-
     return () => dispatch(couponAction.resetState);
   }, []);
 
-  // Handle datatable
   useEffect(() => {
-    let pageInfo = getPageInfo(parseInt(input.offset), defaultLimit, total);
-    setPage({ ...pageInfo });
-  }, [result, total]);
-  // Handle error of getCoupons action
+    const offset = watch('offset');
+    let pageInfo = getPageInfo(offset, defaultLimit, total);
+    setPageInfo(pageInfo);
+  }, [total, watch('offset')]);
+
+  // Get coupons message.
   useEffect(() => {
-    const {
-      message: { type, message },
-      loading
-    } = getCoupons;
-    if (!loading && type) {
-      toast.error(message);
+    const { type, content } = getCoupons.message;
+
+    if (content) {
+      toast(content, { type });
     }
-  }, [getCoupons.loading]);
+  }, [getCoupons.message]);
 
-  // Handle error of activeCoupon action
+  // Active/Deactive coupon message.
   useEffect(() => {
-    const {
-      message: { type, message },
-      loading
-    } = activeCoupon;
-    if (!loading && type) {
-      toast.error(message);
-    }
-  }, [activeCoupon.loading]);
+    const { type, content } = activeCoupon.message;
 
-  // Handle success of activeCoupon action
-  useEffect(() => {
-    const { result } = activeCoupon;
-    if (result) {
-      const { message } = result;
-      toast.success(message);
-      handleSearch({ recall: true });
-    }
-  }, [activeCoupon.result]);
-
-  // function
-
-  function handleChange(type) {
-    return v => setInput({ ...input, [type]: v });
-  }
-
-  function handleBlur(e) {
-    handleChange('keyword')(e.target.value);
-  }
-
-  function handleSearch({ recall = false, isSearch = false }) {
-    if (input.manage_data.manage_id == null) return; // Block call api
-    if (recall) {
-      dispatch(couponAction.getCoupons.request(currentParamsRef.current));
-      return;
+    if (content) {
+      toast(content, { type });
     }
 
-    let buildParams = {
-      ...input,
-      manage_id: input.manage_data.manage_id,
-      manage_type: input.manage_data.type,
-      start_date: getOnlyDate(input.start_date),
-      end_date: getOnlyDate(input.end_date),
-      site_id: +input.site_id,
-      status: +input.status,
-      offset: isSearch ? 0 : input.offset
-    };
-    delete buildParams.manage_data;
-    router.push('#' + stringify(buildParams), undefined, { shallow: true });
+    if (type === MSG_TYPES.SUCCESS) {
+      onSubmit(getValues());
+    }
+  }, [activeCoupon.message]);
 
-    currentParamsRef.current = { ...buildParams };
+  // Component Ngày tháng.
+  useEffect(() => {
+    if (rangeDate) {
+      setValue('key_date', rangeDate.keyDate);
+      setValue('start_date', rangeDate.beginDate);
+      setValue('end_date', rangeDate.endDate);
+    }
+  }, [rangeDate]);
 
-    dispatch(couponAction.getTotalCoupons.request(buildParams));
-    dispatch(couponAction.getCoupons.request(buildParams));
-  }
-
-  // define column of table
+  // Define column of table.
   const columns = useMemo(() => {
     function handleActive(id, is_actived) {
-      let text = 'Bạn có chắc sẽ thực hiện chứ?';
-      if (!confirm(text)) {
-        return;
-      }
       dispatch(couponAction.activeCoupon.request({ id, is_actived }));
     }
 
     return [
-      { accessor: 'index', type: 'index', Header: 'STT', width: 30 },
-      { accessor: 'id' },
-      { accessor: 'is_actived' },
-      { accessor: 'phone', Header: 'Điện thoại', width: 140 },
-      { accessor: 'code', Header: 'Mã khuyến mãi', width: 170 },
-      { accessor: 'amount_display', Header: 'Giá trị', width: 180 },
-      { accessor: 'used_invoice_code', Header: 'Mã hóa đơn', width: 170 },
-      { accessor: 'created', Header: 'Ngày tạo', width: 170, type: 'datetime' },
+      { id: 'index', label: 'STT', minWidth: 30 },
+      { id: 'phone', label: 'Điện thoại', minWidth: 140 },
+      { id: 'code', label: 'Mã khuyến mãi', minWidth: 170 },
+      { id: 'amount_display', label: 'Giá trị', minWidth: 180 },
+      { id: 'used_invoice_code', label: 'Mã hóa đơn', minWidth: 170 },
       {
-        accessor: 'used_date',
-        Header: 'Sử dụng',
-        width: 170,
-        type: 'datetime'
+        id: 'created',
+        label: 'Ngày tạo',
+        minWidth: 170,
+        type: CellTypes.DateTime
       },
-      {
-        accessor: 'expired_at',
-        Header: 'Hết hạn',
-        width: 170,
-        type: 'datetime'
-      },
-      { accessor: 'refer_code', Header: 'Mã liên quan', width: 170 },
+      { id: 'used_date', label: 'Sử dụng', type: CellTypes.DateTime },
+      { id: 'expired_at', label: 'Hết hạn', type: CellTypes.DateTime },
+      { id: 'refer_code', label: 'Mã liên quan', minWidth: 170 },
       {
         id: 'fn',
-        Header: 'Chức năng',
-        width: 180,
+        label: 'Thao tác',
+        minWidth: 180,
         align: 'center',
-        Cell: cell => (
-          <>
-            <Stack direction="row" spacing={2} justifyContent="center">
-              {cell.row.values.is_actived ? (
-                <Button
-                  color="error"
-                  size="small"
-                  variant="contained"
-                  onClick={() => {
-                    handleActive(cell.row.values.id, false);
-                  }}
-                >
-                  Hủy
-                </Button>
-              ) : (
-                <Button
-                  color="success"
-                  size="small"
-                  variant="contained"
-                  onClick={() => {
-                    handleActive(cell.row.values.id, true);
-                  }}
-                >
-                  Kích hoạt
-                </Button>
-              )}
+        render: (row, index) => (
+          <Stack direction="row" spacing={2} justifyContent="center">
+            {row.is_actived ? (
+              <CustomButton
+                content="Hủy"
+                onClick={() => {
+                  handleActive(row.id, false);
+                }}
+              />
+            ) : (
+              <CustomButton
+                content="Kích hoạt"
+                onClick={() => {
+                  handleActive(row.id, true);
+                }}
+              />
+            )}
 
-              <Button
-                color="warning"
-                size="small"
-                variant="contained"
-                onClick={() =>
-                  router.push(
-                    router.pathname + '/edit#id=' + cell.row.values.id
-                  )
-                }
-              >
-                Chi tiết
-              </Button>
-            </Stack>
-          </>
+            <CustomButton
+              content="Chi tiết"
+              onClick={() =>
+                router.push(router.pathname + '/edit#id=' + row.id)
+              }
+            />
+          </Stack>
         )
       }
     ];
   }, []);
 
-  // Loading initial
-  if (getRewards.loading || getRewardTypes.loading) {
-    return (
-      <Backdrop
-        sx={{ color: '#fff', zIndex: theme => theme.zIndex.drawer + 1 }}
-        open
-      >
-        <CircularProgress color="inherit" />
-      </Backdrop>
-    );
-  }
+  const onClickAdvancedFilter = () => {
+    setOldFilter(getValues());
+    setOldRangeDate(rangeDate);
 
-  const onPageChange = (e, page) => {
-    let offset = page === 1 ? 0 : (page - 1) * defaultLimit;
-    setInput({
-      ...input,
-      offset: offset,
-      limit: defaultLimit
-    });
-    currentParamsRef.current = { ...currentParamsRef.current, offset: offset };
-    router.push('#' + stringify(currentParamsRef.current), undefined, {
-      shallow: true
-    });
-    dispatch(couponAction.getCoupons.request(currentParamsRef.current));
+    setOpenAdvancedFilter(true);
+  };
+
+  const onClickCloseAdvancedFilter = () => {
+    console.log('closed :>> ');
+    reset(oldFilter);
+    setRangeDate(oldRangeDate);
+
+    setOldFilter(undefined);
+    setOpenAdvancedFilter(false);
+  };
+
+  const resetAdvancedFilter = () => {
+    setRangeDate(defaultRangeDate);
+    reset({ ...defaultValues });
+  };
+
+  const applyAdvancedFilter = () => {
+    const values = getValues();
+    onSubmit(values);
+    setOpenAdvancedFilter(false);
+  };
+
+  const onPageChange = page => {
+    let offset = (page - 1) * defaultLimit;
+    setValue('offset', offset);
+    dispatchGetCoupons(getValues(), offset, defaultLimit);
+  };
+
+  const dispatchGetCoupons = (values, offset = 0, limit = defaultLimit) => {
+    const requestBody = { ...values, offset, limit };
+    router.push('#' + stringify(requestBody), undefined, { shallow: true });
+    dispatch(couponAction.getCoupons.request(requestBody));
+  };
+
+  const dispatchGetTotal = values => {
+    dispatch(couponAction.getTotalCoupons.request(values));
+  };
+
+  const onSubmit = values => {
+    // Làm phẳng manage_data để gọi api.
+    const data = {
+      ...values,
+      manage_id: values.manage_data.manage_id,
+      manage_type: values.manage_data.type
+    };
+
+    setValue('offset', 0);
+
+    dispatchGetCoupons(data, 0, defaultLimit);
+    dispatchGetTotal(data);
+  };
+
+  const renderAdvancedFilter = () => {
+    return (
+      <Stack spacing={defaultSpacing}>
+        <EachRowFilterWrapper isMobile={isMobile}>
+          <SelectFilter
+            sx={defaultSx}
+            size={defaultSize}
+            // sx={{ flexBasis: minWidth }}
+            dataSource={websites}
+            label="Website"
+            onChange={v => setValue('site_id', v)}
+            value={watch('site_id')}
+          />
+
+          <NVCSSelection
+            value={watch('manage_data')}
+            onChange={v => setValue('manage_data', v)}
+            size={defaultSize}
+            spacing={isMobile ? 1 : 2}
+            direction={isMobile ? 'column' : 'row'}
+            managerTypeSx={defaultSx}
+            managerSx={defaultSx}
+          />
+        </EachRowFilterWrapper>
+
+        <EachRowFilterWrapper isMobile={isMobile}>
+          <SelectFilter
+            sx={defaultSx}
+            size={defaultSize}
+            // sx={{ flexBasis: minWidth }}
+            dataSource={DateTypes}
+            label="Loại thời gian"
+            onChange={v => setValue('date_type', v)}
+            value={watch('date_type')}
+          />
+
+          <DateFilterForm
+            width={defaultSx.width}
+            spacing={isMobile ? 1 : 2}
+            direction={isMobile ? 'column' : 'row'}
+            size={defaultSize}
+            value={rangeDate}
+            onChange={setRangeDate}
+          />
+        </EachRowFilterWrapper>
+
+        <EachRowFilterWrapper isMobile={isMobile}>
+          <SelectFilter
+            sx={defaultSx}
+            size={defaultSize}
+            dataSource={UseTypes}
+            label="Loại sử dụng"
+            onChange={v => setValue('use_type', v)}
+            value={watch('use_type')}
+          />
+
+          <SelectFilter
+            sx={defaultSx}
+            size={defaultSize}
+            dataSource={rewards}
+            label="Chương trình thưởng"
+            onChange={v => setValue('reward_id', v)}
+            value={watch('reward_id')}
+            attribute={NameAttribute}
+          />
+
+          <SelectFilter
+            sx={defaultSx}
+            size={defaultSize}
+            dataSource={reward_types}
+            label="Loại mã thưởng"
+            onChange={v => setValue('reward_type_id', v)}
+            value={watch('reward_type_id')}
+            attribute={NameAttribute}
+          />
+
+          <SelectFilter
+            sx={defaultSx}
+            size={defaultSize}
+            dataSource={Status}
+            label="Trạng thái sử dụng"
+            onChange={v => setValue('status', v)}
+            value={watch('status')}
+          />
+        </EachRowFilterWrapper>
+
+        <ButtonFilterWrapper>
+          <CustomButton
+            content="Xóa bộ lọc"
+            hidden={!isMobile}
+            onClick={resetAdvancedFilter}
+          />
+          <CustomButton
+            content="Áp dụng"
+            hidden={!isMobile}
+            onClick={applyAdvancedFilter}
+          />
+        </ButtonFilterWrapper>
+      </Stack>
+    );
+  };
+
+  const getLoading = () => {
+    return getCoupons.loading || activeCoupon.loading;
   };
 
   return (
-    <Stack sx={{ mt: 2, overflow: 'hidden' }}>
-      {/* Title */}
-      <Stack gap={2} direction="row">
-        <h1>Danh sách mã thưởng của tôi</h1>
-        <Button
-          variant="contained"
-          startIcon={<AddIcon />}
+    <>
+      <Head>
+        <title>Danh sách mã thưởng của tôi</title>
+      </Head>
+
+      <BackdropLoading loading={getLoading()} />
+
+      <Page BreadcrumbRender={<BreadCrumb options={BC_data} />}>
+        <CustomButton
+          theme="buttonCreateSm"
+          content="Thêm mới"
           onClick={() => router.push(router.pathname + '/add')}
-        >
-          Thêm mới
-        </Button>
-      </Stack>
-      <br />
+        />
 
-      {/* Filter */}
-      <Stack sx={{ mb: 2 }} gap={2} direction="row" flexWrap="wrap">
-        <SelectFilter
-          sx={{ flexBasis: 0 }}
-          dataSource={KeywordTypeFilter_Item}
-          label="Loại từ khóa"
-          onChange={handleChange('keyword_type')}
-          value={input.keyword_type}
-        />
-        <TextField
-          sx={{ m: 1, flex: 1, flexBasis: minWidth }}
-          label="Từ khóa"
-          variant="outlined"
-          defaultValue={input.keyword}
-          onBlur={handleBlur}
-        />
-        <Stack direction="row" gap={2} sx={{ flexBasis: 2 * minWidth }}>
-          <NVCSSelection
-            value={input.manage_data}
-            onChange={handleChange('manage_data')}
-          />
-        </Stack>
-        <SelectFilter
-          sx={{ flexBasis: minWidth }}
-          dataSource={SiteIdFilter_Item}
-          label="Website"
-          onChange={handleChange('site_id')}
-          value={input.site_id}
-        />
-        <SelectFilter
-          sx={{ flexBasis: minWidth }}
-          dataSource={DateTypeFilter_Item}
-          label="Loại thời gian"
-          onChange={handleChange('date_type')}
-          value={input.date_type}
-        />
-        <DatePicker
-          label="Ngày bắt đầu"
-          inputFormat={defaultDateFormat}
-          value={input.start_date}
-          onChange={handleChange('start_date')}
-          renderInput={p => <TextField {...p} sx={{ m: 1 }} />}
-        />
-        <DatePicker
-          label="Ngày kết thúc"
-          inputFormat={defaultDateFormat}
-          value={input.end_date}
-          onChange={handleChange('end_date')}
-          renderInput={p => <TextField {...p} sx={{ m: 1 }} />}
-        />
-        <SelectFilter
-          sx={{ flexBasis: minWidth }}
-          dataSource={UseTypeFilter_Item}
-          label="Loại sử dụng"
-          onChange={handleChange('use_type')}
-          value={input.use_type}
-        />
-        <SelectFilter
-          sx={{ flexBasis: minWidth }}
-          dataSource={rewards}
-          label="Chương trình thưởng"
-          onChange={handleChange('reward_id')}
-          value={input.reward_id}
-          attribute={NameAttribute}
-        />
-        <SelectFilter
-          sx={{ flexBasis: minWidth }}
-          dataSource={reward_types}
-          label="Loại mã thưởng"
-          onChange={handleChange('reward_type_id')}
-          value={input.reward_type_id}
-          attribute={NameAttribute}
-        />
-        <SelectFilter
-          sx={{ flexBasis: minWidth }}
-          dataSource={StatusFilter_Item}
-          label="Trạng thái sử dụng"
-          onChange={handleChange('status')}
-          value={input.status}
-        />
-        <Button
-          sx={{ m: 1 }}
-          variant="contained"
-          onClick={() => handleSearch({ recall: false, isSearch: true })}
-        >
-          Tìm kiếm
-        </Button>
-      </Stack>
+        <br />
 
-      {/* Table */}
-      <Stack sx={{ overflow: 'auto' }}>
-        {result !== null && (
-          <DataTable
-            columns={columns}
-            items={result !== null ? result : []}
-            limit={defaultLimit}
-            stickyHeader
-            mode="normal"
-            onChange={onPageChange}
-            page={page.page}
-            pageCount={page.pageCount}
-            hiddenColumns={['is_actived']}
-          />
-        )}
-      </Stack>
-    </Stack>
+        <Box fullWidth>
+          <form onSubmit={handleSubmit(onSubmit)}>
+            {isMobile && (
+              <Modal
+                mobileFull
+                isVisible={openAdvancedFilter}
+                isShowButtonClose
+                renderHeader={() => <>Bộ lọc</>}
+                onClose={onClickCloseAdvancedFilter}
+                renderContent={renderAdvancedFilter}
+              />
+            )}
+
+            <>
+              {!isMobile && renderAdvancedFilter()}
+
+              <EachRowFilterWrapper isMobile={isMobile}>
+                <SelectFilter
+                  sx={defaultSx}
+                  size={defaultSize}
+                  dataSource={KeywordTypes}
+                  label="Loại từ khóa"
+                  onChange={v => setValue('keyword_type', v)}
+                  value={watch('keyword_type')}
+                />
+
+                <Controller
+                  name="keyword"
+                  control={control}
+                  render={({ field }) => (
+                    <TextField
+                      {...field}
+                      sx={defaultSx}
+                      label="Từ khóa"
+                      size={defaultSize}
+                    />
+                  )}
+                />
+
+                <ButtonFilterWrapper>
+                  <CustomButton
+                    type="submit"
+                    content="Tìm kiếm"
+                    theme="buttonSearchSm"
+                    showOnlyStartIcon={isMobile}
+                  />
+
+                  <CustomButton
+                    content="Bộ lọc"
+                    theme="buttonFilterSm"
+                    hidden={!isMobile}
+                    onClick={onClickAdvancedFilter}
+                    showOnlyStartIcon
+                  />
+                </ButtonFilterWrapper>
+              </EachRowFilterWrapper>
+            </>
+          </form>
+        </Box>
+
+        <SimpleTable
+          columns={columns}
+          rows={result}
+          limit={defaultLimit}
+          count={pageInfo.pageCount}
+          page={pageInfo.page}
+          onPageChange={onPageChange}
+        />
+      </Page>
+    </>
   );
 }

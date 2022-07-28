@@ -241,52 +241,51 @@ export default function UsersCpanels() {
       />
       <br />
       <Box fullWidth>
-        <Stack sx={{ mt: 2, overflow: 'hidden' }}>
-          {/* Filter */}
-          <Stack sx={{ mb: 2 }} gap={2} direction="row" flexWrap="wrap">
-            <SelectFilter
-              size={defaultSize}
-              dataSource={KeywordTypeFilter_Item}
-              label="Loại từ khóa"
-              onChange={handleChange('keyword_type')}
-              value={input.keyword_type}
-            />
+        {/* Filter */}
+        <Stack sx={{ mb: 2 }} gap={2} direction="row" flexWrap="wrap">
+          <SelectFilter
+            sx={{ flexBasis: '20%' }}
+            size={defaultSize}
+            dataSource={KeywordTypeFilter_Item}
+            label="Loại từ khóa"
+            onChange={handleChange('keyword_type')}
+            value={input.keyword_type}
+          />
 
-            <TextField
-              size={defaultSize}
-              sx={{ m: 1, flexBasis: '20%' }}
-              label="Từ khóa"
-              variant="outlined"
-              placeholder="Nhập vào từ khóa"
-              onBlur={handleBlur}
-              defaultValue={input.keyword}
-            />
+          <TextField
+            size={defaultSize}
+            sx={{ flexBasis: '20%' }}
+            label="Từ khóa"
+            variant="outlined"
+            placeholder="Nhập vào từ khóa"
+            onBlur={handleBlur}
+            defaultValue={input.keyword}
+          />
 
-            <SelectFilter
-              size={defaultSize}
-              dataSource={StatusFilter_Item}
-              label="Trạng thái"
-              onChange={handleChange('status')}
-              value={input.status}
-            />
+          <SelectFilter
+            sx={{ flexBasis: '20%' }}
+            size={defaultSize}
+            dataSource={StatusFilter_Item}
+            label="Trạng thái"
+            onChange={handleChange('status')}
+            value={input.status}
+          />
 
-            <SelectFilter
-              size={defaultSize}
-              dataSource={roleList}
-              label="Vai trò"
-              onChange={handleChange('role_id')}
-              value={input.role_id}
-              attribute={RoleFilter_Attribute}
-            />
+          <SelectFilter
+            sx={{ flexBasis: '20%' }}
+            size={defaultSize}
+            dataSource={roleList}
+            label="Vai trò"
+            onChange={handleChange('role_id')}
+            value={input.role_id}
+            attribute={RoleFilter_Attribute}
+          />
 
-            <CustomButton
-              sx={{ m: 1 }}
-              theme="buttonSearchSm"
-              content="Tìm kiếm"
-              onClick={() => handleSearch({ offset: 0 })}
-            />
-          </Stack>
-          {/* Table */}
+          <CustomButton
+            theme="buttonSearchSm"
+            content="Tìm kiếm"
+            onClick={() => handleSearch({ offset: 0 })}
+          />
         </Stack>
       </Box>
       <SimpleTable

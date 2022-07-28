@@ -1,10 +1,4 @@
-import {
-  FormControl,
-  InputLabel,
-  MenuItem,
-  Select,
-  Stack
-} from '@mui/material';
+import { FormControl, InputLabel, MenuItem, Select } from '@mui/material';
 import { useCallback } from 'react';
 
 export function SelectFilter({
@@ -13,8 +7,8 @@ export function SelectFilter({
   label,
   dataSource,
   attribute,
-  size = 'medium',
-  ...theRestProps
+  sx,
+  size = 'medium'
 }) {
   let mapField = {};
   if (attribute) {
@@ -34,8 +28,8 @@ export function SelectFilter({
   );
 
   return (
-    <Stack flex="1" flexBasis="20%" {...theRestProps}>
-      <FormControl sx={{ m: 1 }} size={size}>
+    <>
+      <FormControl sx={sx} size={size} fullWidth>
         <InputLabel>{label}</InputLabel>
         <Select value={value} label={label} onChange={handleChange}>
           {dataSource &&
@@ -46,6 +40,6 @@ export function SelectFilter({
             ))}
         </Select>
       </FormControl>
-    </Stack>
+    </>
   );
 }

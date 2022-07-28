@@ -1,352 +1,306 @@
-import { useEffect, useState } from 'react';
-import { Button, MenuItem, Stack, TextField } from '@mui/material';
+import { useCallback, useEffect, useState } from 'react';
+import { Stack, TextField } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { stringify } from 'query-string';
-import { MainContent } from 'components/layout/common';
+import {
+  Box,
+  BreadCrumb,
+  ButtonFilterWrapper,
+  EachRowFilterWrapper,
+  Page
+} from 'components/layout/common';
 import { rewardRuleAction } from 'redux/actions';
 import { useRouter } from 'next/router';
 import { toast } from 'react-toastify';
-import { Confirmation, DataTable } from 'components/common';
-import { display, formatCurrency, formatDateTime, websites } from 'utils';
+import {
+  BackdropLoading,
+  Confirmation,
+  CustomButton,
+  SelectFilter,
+  SimpleTable
+} from 'components/common';
+import {
+  Statuses,
+  websites,
+  parseHashLocation,
+  CellTypes,
+  MSG_TYPES
+} from 'utils';
+import Head from 'next/head';
+import { useIsMobile } from 'hooks';
+import { Controller, useForm } from 'react-hook-form';
 
+const defaultSpacing = 2;
+const defaultSx = { width: 300 };
+const defaultSize = 'small';
 const defaultLimit = 20;
+const defaultPage = 1;
+const BC_data = [{ label: 'Danh sách quy tắc khuyến mãi' }];
 
-const actions = cell => {
-  const dispatch = useDispatch();
-
-  const router = useRouter();
-
-  const { id, publish } = cell.row.original;
-
-  const handleDelete = () => {
-    setOpen(false);
-    dispatch(rewardRuleAction.deleteRewardRule.request({ id }));
-  };
-
-  const handleDisplay = () => {
-    dispatch(
-      rewardRuleAction.setDisplayRewardRule.request({
-        id,
-        is_enabled: !publish
-      })
-    );
-  };
-
-  const [open, setOpen] = useState(false);
-
-  return (
-    <>
-      <Stack direction="row" justifyContent="center" spacing={2}>
-        <Button
-          color={publish ? 'error' : 'success'}
-          size="small"
-          variant="contained"
-          onClick={handleDisplay}
-        >
-          {publish ? <p>Ẩn</p> : <p>Hiện</p>}
-        </Button>
-
-        <Button
-          color="warning"
-          size="small"
-          variant="contained"
-          onClick={e => {
-            e.preventDefault();
-            router.push({
-              pathname: '/reward-rules/edit',
-              hash: stringify({ id })
-            });
-          }}
-        >
-          Sửa
-        </Button>
-
-        <Button
-          color="error"
-          size="small"
-          variant="contained"
-          onClick={() => setOpen(true)}
-        >
-          Xóa
-        </Button>
-      </Stack>
-
-      <Confirmation
-        title="Xác nhận xóa"
-        content={'Bạn có chắc muốn xóa quy tắc khuyến mãi này?'}
-        onConfirm={handleDelete}
-        onCancel={() => setOpen(false)}
-        open={open}
-      />
-    </>
-  );
+const formDefaultValues = {
+  name: '',
+  site_id: websites[0].value,
+  status: 1
 };
 
-const columns = [
-  {
-    Header: '#',
-    headerAlign: 'center',
-    align: 'center',
-    accessor: 'index',
-    width: 70
-  },
-  {
-    Header: 'Tên quy tắc',
-    headerAlign: 'center',
-    align: 'center',
-    accessor: 'name',
-    width: 50
-  },
-  {
-    Header: 'Tên chương trình',
-    headerAlign: 'center',
-    align: 'center',
-    accessor: 'reward_name',
-    width: 50
-  },
-  {
-    Header: 'Quy định giá trị',
-    headerAlign: 'center',
-    align: 'center',
-    accessor: 'rule_amounts',
-    width: 50,
-    Cell: cell => formatCurrency(cell.value)
-  },
-  {
-    Header: 'Mã loại hóa đơn',
-    headerAlign: 'center',
-    align: 'center',
-    accessor: 'invoice_type_id',
-    width: 100
-  },
-  {
-    Header: 'Mô tả',
-    headerAlign: 'center',
-    align: 'center',
-    accessor: 'description',
-    width: 50
-  },
-  {
-    Header: 'Ngày tạo',
-    headerAlign: 'center',
-    align: 'center',
-    accessor: 'created',
-    width: 50,
-    Cell: cell => formatDateTime(cell.value)
-  },
-  {
-    Header: 'Thao tác',
-    headerAlign: 'center',
-    align: 'center',
-    Cell: cell => actions(cell)
-  }
-];
-
 const RewardRules = () => {
-  // Init.
   const router = useRouter();
-
   const dispatch = useDispatch();
+  const isMobile = useIsMobile();
 
   const {
     getRewardRules: {
-      name,
-      site_id,
-      status,
-      results,
-      loading,
-      message,
-      onDelete
+      loading: getListLoading,
+      rewardRules,
+      pageCount,
+      message: getListMessage
     },
-    setDisplayRewardRule,
-    onToggle
+    deleteRewardRule,
+    setDisplayRewardRule
   } = useSelector(state => state.rewardRule);
 
-  const [input, setInput] = useState({
-    name: name,
-    site_id: site_id,
-    status: status,
-    offset: 0,
-    onToggle: onToggle
+  const { control, handleSubmit, getValues, reset, setValue, watch } = useForm({
+    defaultValues: formDefaultValues,
+    mode: 'onBlur'
   });
 
-  // Effects.
+  const [curPage, setCurPage] = useState(defaultPage);
+  const [openConfirmation, setOpenConfirmation] = useState(false);
+  const [idToDelete, setIdToDelete] = useState(null);
+
   useEffect(() => {
-    getRewardRules({
-      name: input.name,
-      site_id: input.site_id,
-      status: input.status,
-      offset: input.offset
-    });
+    if (location.hash) {
+      let params = parseHashLocation(location.hash, ['name']);
+      reset(params);
+      filterRewardRules(params);
+    }
   }, []);
 
   useEffect(() => {
-    if (message.type) toast(message.content);
-  }, [message.type]);
+    return () => dispatch(rewardRuleAction.clearAllGetRewardRules());
+  }, []);
+
+  // Delete message.
+  useEffect(() => {
+    const { content, type } = deleteRewardRule.message;
+
+    if (content) {
+      toast(content, { type });
+    }
+
+    if (type === MSG_TYPES.SUCCESS) {
+      const data = getValues();
+      let page = curPage;
+      if (page > 1 && page === pageCount && rewardRules.length === 1) {
+        page--;
+        setCurPage(page);
+      }
+      pushRouteAndGetRewardRules(data, page);
+    }
+  }, [deleteRewardRule]);
+
+  // Toggle status message.
+  useEffect(() => {
+    const { content, type } = setDisplayRewardRule.message;
+
+    if (content) {
+      toast(content, { type });
+    }
+
+    // Fetch lại data.
+    if (type === MSG_TYPES.SUCCESS) {
+      const data = getValues();
+      pushRouteAndGetRewardRules(data, curPage);
+    }
+  }, [setDisplayRewardRule]);
 
   useEffect(() => {
-    if (onDelete) {
-      getRewardRules({
-        name: input.name,
-        site_id: input.site_id,
-        status: input.status,
-        offset: input.offset
-      });
+    const { content, type } = getListMessage;
+    if (content) {
+      toast(content, { type });
     }
-  }, [onDelete]);
+  }, [getListMessage]);
 
-  useEffect(() => {
-    if (onToggle !== input.onToggle) {
-      getRewardRules({
-        name: input.name,
-        site_id: input.site_id,
-        status: input.status,
-        offset: input.offset
-      });
+  const onSetDisplay = useCallback(
+    (id, publish) =>
+      dispatch(
+        rewardRuleAction.setDisplayRewardRule.request({
+          id,
+          is_enabled: publish
+        })
+      ),
+    []
+  );
 
-      toast(setDisplayRewardRule.message.content);
-    }
-  }, [onToggle]);
+  const onDelete = useCallback(id => {
+    setOpenConfirmation(true);
+    setIdToDelete(id);
+  }, []);
 
-  // Functions.
-  const getRewardRules = ({ name, site_id, status, offset }) => {
-    setInput({
-      ...input,
-      name: name,
-      site_id: site_id,
-      status: status,
-      offset: offset,
-      onToggle: onToggle
-    });
+  const onConfirmDelete = id => {
+    setOpenConfirmation(false);
+    dispatch(rewardRuleAction.deleteRewardRule.request({ id }));
+  };
 
+  const onCancelDelete = () => {
+    setOpenConfirmation(false);
+    setIdToDelete(null);
+  };
+
+  // Dispatch get reward rules.
+  const filterRewardRules = data => {
+    dispatch(rewardRuleAction.getRewardRules.request(data));
+  };
+
+  const pushRouteAndGetRewardRules = (data, page) => {
+    data.offset = (page - 1) * defaultLimit;
+    data.limit = defaultLimit;
     router.push(
-      {
-        pathname: '/reward-rules',
-        hash: stringify({ name, site_id, status, offset, limit: defaultLimit })
-      },
+      { pathname: '/reward-rules', hash: stringify(data) },
       undefined,
       { shallow: true }
     );
-
-    dispatch(
-      rewardRuleAction.getRewardRules.request({
-        name,
-        site_id,
-        status,
-        offset,
-        limit: defaultLimit
-      })
-    );
+    filterRewardRules(data);
   };
 
-  const handleChange = value => e => {
-    setInput({ ...input, [value]: e.target.value });
+  const pageChangeHandler = page => {
+    setCurPage(page);
+    const data = getValues();
+    pushRouteAndGetRewardRules(data, page);
   };
 
-  const handleGet = (e, value = 1) => {
-    let offset = (value - 1) * defaultLimit;
-
-    getRewardRules({
-      name: input.name,
-      site_id: input.site_id,
-      status: input.status,
-      offset: offset
-    });
+  const onSubmit = data => {
+    setCurPage(defaultPage);
+    pushRouteAndGetRewardRules(data, defaultPage);
   };
 
-  // Render.
+  const getLoading = () =>
+    getListLoading || deleteRewardRule.loading || setDisplayRewardRule.loading;
+
+  const columns = [
+    { label: 'STT', id: 'index', width: 30 },
+    { label: 'Tên quy tắc', id: 'name', width: 150 },
+    { label: 'Tên chương trình', id: 'reward_name', width: 200 },
+    {
+      label: 'Quy định giá trị',
+      id: 'rule_amounts',
+      width: 150,
+      type: CellTypes.Money
+    },
+    { label: 'Mã loại hóa đơn', id: 'invoice_type_id', width: 100 },
+    { label: 'Mô tả', id: 'description', width: 100 },
+    { label: 'Ngày tạo', id: 'created', width: 150, type: CellTypes.DateTime },
+    {
+      label: 'Thao tác',
+      render: (row, index) => {
+        const { id, publish } = row;
+        return (
+          <Stack direction="row" spacing={defaultSpacing}>
+            <CustomButton
+              content={publish ? 'Ẩn' : 'Hiện'}
+              onClick={() => onSetDisplay(id, !publish)}
+            />
+
+            <CustomButton
+              onClick={() => {
+                router.push({
+                  pathname: '/reward-rules/edit',
+                  hash: stringify({ id })
+                });
+              }}
+              content="Sửa"
+            />
+
+            <CustomButton content="Xóa" onClick={() => onDelete(id)} />
+          </Stack>
+        );
+      }
+    }
+  ];
   return (
-    <MainContent>
-      <br />
+    <>
+      <Head>
+        <title>Danh sách quy tắc khuyến mãi</title>
+      </Head>
 
-      <h1>Danh sách quy tắc khuyến mãi</h1>
+      <BackdropLoading loading={getLoading()} />
 
-      <br />
-
-      <Stack direction="row" spacing={2}>
-        <TextField
-          variant="outlined"
-          label="Từ khoá"
-          defaultValue={name || ''}
-          color="primary"
-          type="search"
-          placeholder="Nhập từ khoá để tìm kiếm"
-          onBlur={handleChange('name')}
-        />
-
-        <TextField
-          select
-          sx={{ width: '25ch' }}
-          variant="outlined"
-          label="Trạng thái"
-          color="primary"
-          value={input.status}
-          onChange={handleChange('status')}
-        >
-          {display.map(x => (
-            <MenuItem key={x.value} value={x.value}>
-              {x.label}
-            </MenuItem>
-          ))}
-        </TextField>
-
-        <TextField
-          select
-          sx={{ width: '25ch' }}
-          variant="outlined"
-          label="Site"
-          color="primary"
-          value={input.site_id}
-          onChange={handleChange('site_id')}
-        >
-          {websites.map(x => (
-            <MenuItem key={x.value} value={x.value}>
-              {x.label}
-            </MenuItem>
-          ))}
-        </TextField>
-
-        <Button
-          style={{ height: '3.5rem' }}
-          variant="contained"
-          onClick={() =>
-            getRewardRules({
-              name: input.name,
-              site_id: input.site_id,
-              status: input.status,
-              offset: 0
-            })
-          }
-        >
-          Hiển thị
-        </Button>
-
-        <Button
-          color="primary"
-          size="small"
-          variant="contained"
-          onClick={e => {
-            e.preventDefault();
-            router.push({ pathname: '/reward-rules/add' });
+      <Page BreadcrumbRender={<BreadCrumb options={BC_data} />}>
+        <CustomButton
+          theme="buttonCreateSm"
+          content="Thêm mới"
+          onClick={() => {
+            router.push('/reward-rules/add');
           }}
-        >
-          Thêm
-        </Button>
-      </Stack>
-
-      <br />
-
-      {results?.total > 0 && (
-        <DataTable
-          stickyHeader
-          mode="normal"
-          loading={loading}
-          columns={columns}
-          onChange={handleGet}
-          {...results}
         />
-      )}
-    </MainContent>
+
+        <br />
+
+        <Box fullWidth>
+          <form onSubmit={handleSubmit(onSubmit)}>
+            <EachRowFilterWrapper isMobile={isMobile}>
+              <Controller
+                name="name"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    label="Từ khoá"
+                    variant="outlined"
+                    size={defaultSize}
+                  />
+                )}
+              />
+
+              <SelectFilter
+                sx={defaultSx}
+                size={defaultSize}
+                dataSource={Statuses}
+                label="Trạng thái"
+                onChange={v => setValue('status', v)}
+                value={watch('status')}
+              />
+
+              <SelectFilter
+                sx={defaultSx}
+                size={defaultSize}
+                dataSource={websites}
+                label="Site"
+                onChange={v => setValue('site_id', v)}
+                value={watch('site_id')}
+              />
+
+              <ButtonFilterWrapper>
+                <CustomButton
+                  type="submit"
+                  content="Tìm kiếm"
+                  theme="buttonSearchSm"
+                  showOnlyStartIcon={isMobile}
+                />
+              </ButtonFilterWrapper>
+            </EachRowFilterWrapper>
+          </form>
+        </Box>
+      </Page>
+
+      <SimpleTable
+        columns={columns}
+        rows={rewardRules}
+        limit={defaultLimit}
+        count={pageCount}
+        page={curPage}
+        onPageChange={pageChangeHandler}
+      />
+
+      <Confirmation
+        title="Xác nhận xóa"
+        content="Bạn chắc chắn muốn xóa chứ?"
+        open={openConfirmation}
+        data={idToDelete}
+        onConfirm={onConfirmDelete}
+        onCancel={onCancelDelete}
+      />
+    </>
   );
 };
 

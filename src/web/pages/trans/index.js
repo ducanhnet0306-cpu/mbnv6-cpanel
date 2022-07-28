@@ -533,19 +533,12 @@ const GetTransactions = () => {
                   }}
                 />
 
-                <div
-                  style={{
-                    display: 'flex',
-                    margin: -8,
-                    flex: 2,
-                    minWidth: 350
-                  }}
-                >
-                  <NVCSSelection
-                    value={watch('manage_data')}
-                    onChange={v => setValue('manage_data', v)}
-                  />
-                </div>
+                <NVCSSelection
+                  value={watch('manage_data')}
+                  onChange={v => setValue('manage_data', v)}
+                  managerTypeSx={{ width: 250 }}
+                  managerSx={{ width: 250 }}
+                />
               </Stack>
 
               <Stack direction="row" gap={2} flexWrap="wrap">

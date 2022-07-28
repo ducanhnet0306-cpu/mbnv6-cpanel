@@ -1,5 +1,5 @@
 import { couponAction } from 'redux/actions';
-import { addIndex, DEFAULT_MSG, getPageInfo, MSG_TYPES } from 'utils';
+import { addIndex, DEFAULT_MSG, MSG_TYPES } from 'utils';
 
 const apiState = { loading: false, message: { ...DEFAULT_MSG }, result: null };
 
@@ -46,7 +46,7 @@ export default function couponReducer(state = initialState, action) {
         ...state,
         getCoupons: {
           ...apiState,
-          message: { type: MSG_TYPES.ERROR, message: error.message }
+          message: { type: MSG_TYPES.ERROR, content: error.message }
         }
       };
     }
@@ -150,7 +150,7 @@ export default function couponReducer(state = initialState, action) {
         ...state,
         activeCoupon: {
           ...apiState,
-          result: { message: 'Thành công' }
+          message: { type: MSG_TYPES.SUCCESS, content: 'Thành công' }
         }
       };
     }
@@ -160,7 +160,7 @@ export default function couponReducer(state = initialState, action) {
         ...state,
         activeCoupon: {
           ...apiState,
-          message: { type: MSG_TYPES.ERROR, message: error.message }
+          message: { type: MSG_TYPES.ERROR, content: error.message }
         }
       };
     }
