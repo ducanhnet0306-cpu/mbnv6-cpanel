@@ -69,6 +69,9 @@ function PhoneBox() {
   const { getInvoicesByPhone, step, getUserByPhone } = useSelector(
     x => x.paymentsStaff
   );
+  
+
+  const currentUserId = useSelector(x=>x.user).self.id;
 
   const [phone, setPhone] = useState('');
   const currentParams = useRef({});
@@ -123,6 +126,7 @@ function PhoneBox() {
     const buildParams = {
       keyword_type: 'phone',
       keyword: phone,
+      manage_by: currentUserId,
       status: 1,
       date_type: 'created',
       start_date: pre30days.toJSON(),
