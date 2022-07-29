@@ -81,7 +81,12 @@ export default function walletPaygateReducer(state = initialState, action) {
         message: null
       };
     }
-
+    case walletPaygateAction.CLEAR_TOTAL_DEBT: {
+      return {
+        ...state,
+        totalDebt: 0
+      };
+    }
     default:
       return state;
   }

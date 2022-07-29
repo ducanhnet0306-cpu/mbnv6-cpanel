@@ -1,7 +1,4 @@
-import { Search } from '@mui/icons-material';
-import { LoadingButton } from '@mui/lab';
 import {
-  Button,
   FormControl,
   InputLabel,
   MenuItem,
@@ -10,14 +7,7 @@ import {
   TextareaAutosize,
   TextField
 } from '@mui/material';
-import {
-  Confirmation,
-  DateFilterForm,
-  DataTable,
-  RenderDate,
-  RenderCurrency,
-  Title
-} from 'components/common';
+import { Confirmation, DateFilterForm } from 'components/common';
 import CustomButton from 'components/common/custom-button';
 import MoneyTextBox from 'components/common/money-textbox';
 import SimpleTable from 'components/common/simple-table-design';
@@ -34,18 +24,15 @@ import { resources } from 'resources';
 import {
   DATE_RANGE_TYPES,
   defaultDateTimeFormat,
-  formatCurrency,
   formatDateTime,
   MSG_TYPES,
-  PAYGATE_TRANSFER_STATUS,
-  timeDateFormat
+  PAYGATE_TRANSFER_STATUS
 } from 'utils';
 
 const defaultSize = 'small';
 const defaultSpacing = 3;
-const defaultSx = { width: 300 };
+const defaultSx = { width: 200 };
 const defaultLimit = 20;
-const defaultPage = 1;
 
 const statuses = [
   { label: 'Tất cả', value: 0 },
@@ -71,15 +58,12 @@ const PaygateTransferSend = () => {
   const {
     getPaygateTransferSends: {
       total,
-      pageCount,
       paygateTransferSends,
-      loading,
       message: getPaygateTransferSendsMessage
     },
     rejectSend: rejectSendMessage
   } = useSelector(state => state.paygateTransfer);
 
-  const [curPage, setCurPage] = useState(defaultPage);
   const [openConfirm, setOpenConfirm] = useState(false);
   const [itemToReject, setItemToReject] = useState(null);
   const [dateRangeType, setDateRangeType] = useState(
@@ -96,7 +80,6 @@ const PaygateTransferSend = () => {
     if (location.hash) {
       const data = parse(location.hash, { parseNumbers: true });
       reset(data);
-      setCurPage(data.offset / data.limit + 1);
       filterData(data);
     }
   }, []);
@@ -123,7 +106,7 @@ const PaygateTransferSend = () => {
       // Fetch lại data.
       if (type === MSG_TYPES.SUCCESS) {
         const data = getValues();
-        pushRouteAndGetData(data, curPage);
+        pushRouteAndGetData(data);
       }
     }
   }, [rejectSendMessage]);
@@ -136,7 +119,6 @@ const PaygateTransferSend = () => {
     if (!data.is_date_error) {
       const { is_date_error, ...rest } = data;
       // Reset trang đầu tiên.
-      setCurPage(defaultPage);
       pushRouteAndGetData({ ...rest, offset: 0 });
     }
   };
@@ -237,30 +219,31 @@ const PaygateTransferSend = () => {
         <br />
         <Box fullWidth>
           <form onSubmit={handleSubmit(onSubmit)}>
-            <Stack direction="row" spacing={defaultSpacing}>
-              <FormControl fullWidth sx={defaultSx} size={defaultSize}>
-                <InputLabel id="status_label">Trạng thái</InputLabel>
-                <Controller
-                  name="status"
-                  control={control}
-                  render={({ field }) => (
-                    <Select
-                      {...field}
-                      labelId="status_label"
-                      label="Trạng thái"
-                    >
-                      {statuses.map(item => (
-                        <MenuItem key={item.value} value={item.value}>
-                          {item.label}
-                        </MenuItem>
-                      ))}
-                    </Select>
-                  )}
-                />
-              </FormControl>
+            <Stack direction="row" gap={1} flexWrap="wrap">
+              <Controller
+                name="status"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    select
+                    style={{ width: 150 }}
+                    size={defaultSize}
+                    labelId="status_label"
+                    label="Trạng thái"
+                  >
+                    {statuses.map(item => (
+                      <MenuItem key={item.value} value={item.value}>
+                        {item.label}
+                      </MenuItem>
+                    ))}
+                  </TextField>
+                )}
+              />
 
               <DateFilterForm
                 size={defaultSize}
+                width={200}
                 value={{
                   error: watch('is_date_error'),
                   keyDate: dateRangeType,
