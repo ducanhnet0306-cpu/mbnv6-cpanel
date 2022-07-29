@@ -1,5 +1,4 @@
 import {
-  Box,
   Button,
   Dialog,
   DialogActions,
@@ -14,7 +13,6 @@ import {
   TextareaAutosize,
   TextField
 } from '@mui/material';
-import { RenderCurrency, Title } from 'components/common';
 import { Controller, useForm } from 'react-hook-form';
 import { DateFilterForm } from 'components/common/date-filter';
 import { useMemo, useState, useEffect } from 'react';
@@ -30,15 +28,21 @@ import {
   PAYGATE_TRANSFER_STATUS,
   DATE_RANGE_TYPES
 } from 'utils';
-import { format } from 'date-fns';
+import { format, setDate } from 'date-fns';
 import { walletPaygateServices } from 'services';
 import ComboBox from 'components/common/combobox';
 import MoneyTextBox from 'components/common/money-textbox';
+import SimpleTable from 'components/common/simple-table-design';
+import { BreadCrumb, Page } from 'components/layout/common';
+import { Box } from 'components/layout/common';
+import CustomButton from 'components/common/custom-button';
+import { resources } from 'resources';
+import Head from 'next/head';
 
 const defaultSpacing = 3;
 const defaultWidth = { width: 200 };
 const defaultLimit = 20;
-const defaultPage = 1;
+const defaultSize = 'small';
 
 const ITEM_HEIGHT = 48;
 const ITEM_PADDING_TOP = 8;
@@ -68,7 +72,11 @@ const formDefaultValues = {
   to_paygate_id: 0,
   status: status[1].value,
   start_date: '',
-  end_date: ''
+  end_date: '',
+  key_date: DATE_RANGE_TYPES.CURRENT_MONTH,
+  is_date_error: false,
+  offset: 0,
+  limit: defaultLimit
 };
 
 const PaygateTransfers = () => {
@@ -78,11 +86,7 @@ const PaygateTransfers = () => {
   const [openReceive, setOpenReceive] = useState(false);
   const [openReject, setOpenReject] = useState(false);
   const [toComment, setToComment] = useState('');
-  const [curPage, setCurPage] = useState(defaultPage);
   const [errorToComment, setErrorToComment] = useState(false);
-  const [dateRangeType, setDateRangeType] = useState(
-    DATE_RANGE_TYPES.CURRENT_MONTH
-  );
   const [senders, setSenders] = useState([]);
   const [receiver, setReceiver] = useState([]);
   const [unmounted, setUnmounted] = useState(false);
@@ -103,9 +107,8 @@ const PaygateTransfers = () => {
 
   const {
     GetPaygateTransfers: {
-      pageCount,
+      total,
       paygateTransfers,
-      loading,
       message: getPaygateTransfersMessage
     },
     updateReceive: updateReceiveMessage,
@@ -181,9 +184,10 @@ const PaygateTransfers = () => {
     dispatch(walletPaygateAction.getPaygatesStaffs.request());
   };
 
-  const pushRouteAndGetPaygateTransfers = (data, page) => {
-    data.offset = page > 1 ? (page - 1) * defaultLimit : 0;
-    data.limit = defaultLimit;
+  const pushRouteAndGetPaygateTransfers = (data, offset) => {
+    if (offset < 0) offset = 0;
+    data = { ...data, offset: offset };
+    reset(data);
     router.push(
       { pathname: '/paygate-transfers/receive', hash: stringify(data) },
       undefined,
@@ -195,21 +199,19 @@ const PaygateTransfers = () => {
   };
 
   const onSubmit = data => {
-    setCurPage(defaultPage);
-    pushRouteAndGetPaygateTransfers(data, defaultPage);
+    pushRouteAndGetPaygateTransfers(data, 0);
   };
 
-  const pageChangeHandler = (e, page) => {
-    setCurPage(page);
+  function pageChangeHandler(type) {
     const data = getValues();
-    pushRouteAndGetPaygateTransfers(data, page);
-  };
+    return v => pushRouteAndGetPaygateTransfers(data, (v - 1) * defaultLimit);
+  }
 
   const onDateChange = ({ error, beginDate, endDate, keyDate }) => {
     if (!error) {
       setValue('start_date', beginDate);
       setValue('end_date', endDate);
-      setDateRangeType(keyDate);
+      setValue('key_date', keyDate);
     }
     setValue('is_date_error', error);
   };
@@ -229,12 +231,7 @@ const PaygateTransfers = () => {
       toast(content, { type });
       if (type === MSG_TYPES.SUCCESS) {
         const data = getValues();
-        let page = curPage;
-        if (page > 1 && page === pageCount && paygateTransfers.length === 1) {
-          page--;
-          setCurPage(page);
-        }
-        pushRouteAndGetPaygateTransfers(data, page);
+        pushRouteAndGetPaygateTransfers(data, data.offset);
       }
     }
   }, [updateReceiveMessage]);
@@ -245,12 +242,7 @@ const PaygateTransfers = () => {
       toast(content, { type });
       if (type === MSG_TYPES.SUCCESS) {
         const data = getValues();
-        let page = curPage;
-        if (page > 1 && page === pageCount && paygateTransfers.length === 1) {
-          page--;
-          setCurPage(page);
-        }
-        pushRouteAndGetPaygateTransfers(data, page);
+        pushRouteAndGetPaygateTransfers(data, data.offset);
       }
     }
   }, [updateRejectMessage]);
@@ -293,7 +285,7 @@ const PaygateTransfers = () => {
     }
   };
 
-  const renderActions = cell => {
+  const renderActions = item => {
     const {
       id,
       from_paygate_name,
@@ -302,28 +294,22 @@ const PaygateTransfers = () => {
       from_comment,
       to_comment,
       status
-    } = cell.row.original;
+    } = item;
     return (
       <Stack direction="row" spacing={2}>
         {status === PAYGATE_TRANSFER_STATUS.NOT_RECEIVED && (
           <>
-            <Button
-              color="info"
-              size="small"
-              variant="contained"
+            <CustomButton
+              content="Nhận tiền"
               onClick={handleClickOpenReceive(
                 id,
                 from_paygate_name,
                 transfer_date,
                 amount
               )}
-            >
-              Nhận tiền
-            </Button>
-            <Button
-              color="primary"
-              size="small"
-              variant="contained"
+            />
+            <CustomButton
+              content="Không nhận"
               onClick={handleClickOpenNotReceive(
                 id,
                 from_paygate_name,
@@ -332,9 +318,7 @@ const PaygateTransfers = () => {
                 from_comment,
                 to_comment
               )}
-            >
-              Không nhận
-            </Button>
+            />
           </>
         )}
       </Stack>
@@ -342,148 +326,146 @@ const PaygateTransfers = () => {
   };
 
   const columns = useMemo(() => [
-    {
-      Header: '#',
-      headerAlign: 'center',
-      align: 'center',
-      accessor: 'index',
-      width: 50
-    },
-    { Header: 'Người nộp', accessor: 'from_paygate_name', width: 170 },
-    { Header: 'Người nhận', accessor: 'to_paygate_name', width: 170 },
-    {
-      Header: 'Số tiền',
-      accessor: 'amount',
-      width: 170,
-      Cell: RenderCurrency
-    },
-    {
-      Header: 'Ngày nộp',
-      accessor: 'transfer_date',
-      width: 170,
-      Cell: ({ cell }) =>
-        RenderDate({ cell, dateFormat: defaultDateTimeFormat })
-    },
-    { Header: 'Trạng thái', accessor: 'status_name', width: 170 },
-    {
-      Header: 'Ngày xử lý',
-      accessor: 'accepted_at',
-      width: 170,
-      Cell: ({ cell }) =>
-        RenderDate({ cell, dateFormat: defaultDateTimeFormat })
-    },
-    { Header: 'Ghi chú', accessor: 'from_comment', width: 170 },
+    { label: 'Stt', id: 'index', type: 'index', minWidth: 50 },
+    { label: 'Người nộp', id: 'from_paygate_name', minWidth: 100 },
+    { label: 'Người nhận', id: 'to_paygate_name', minWidth: 170 },
+    { label: 'Số tiền', id: 'amount', minWidth: 170, type: 'money' },
+    { label: 'Ngày nộp', id: 'transfer_date', minWidth: 100, type: 'datetime' },
+    { label: 'Trạng thái', id: 'status_name', minWidth: 170 },
+    { label: 'Ngày xử lý', id: 'accepted_at', minWidth: 170, type: 'datetime' },
+    { label: 'Ghi chú', id: 'from_comment', minWidth: 170 },
     {
       id: 'actions',
-      Header: 'Thao tác',
-      width: 50,
-      Cell: cell => renderActions(cell)
+      align: 'right',
+      label: 'Thao tác',
+      minWidth: 50,
+      render: item => renderActions(item)
     }
   ]);
 
   return (
-    <Box m={4}>
-      <Title name="Danh sách nhận tiền" />
-      <Paper sx={{ padding: 2 }}>
-        <form onSubmit={handleSubmit(onSubmit)}>
-          <Stack spacing={defaultSpacing}>
-            <FormControl>
-              <InputLabel id="status_label">Trạng thái</InputLabel>
-              <Controller
-                name="status"
-                control={control}
-                render={({ field }) => (
-                  <Select
-                    {...field}
-                    labelId="status"
-                    label="Trạng thái"
-                    sx={defaultWidth}
-                    MenuProps={MenuProps}
-                  >
-                    {status.map(item => (
-                      <MenuItem key={item.value} value={item.value}>
-                        {item.label}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                )}
-              ></Controller>
-            </FormControl>
+    <>
+      <Head>
+        <title>Nhận tiền | Danh sách nhận tiền</title>
+      </Head>
+      <Page
+        BreadcrumbRender={<BreadCrumb options={[{ label: 'Nhận tiền' }]} />}
+      >
+        <Box fullWidth>
+          <form onSubmit={handleSubmit(onSubmit)}>
+            <Stack spacing={defaultSpacing}>
+              <Stack direction="row" flexWrap="wrap" gap={1}>
+                <FormControl>
+                  <InputLabel id="status_label">Trạng thái</InputLabel>
+                  <Controller
+                    name="status"
+                    control={control}
+                    render={({ field }) => (
+                      <Select
+                        {...field}
+                        labelId="status"
+                        label="Trạng thái"
+                        sx={defaultWidth}
+                        size={defaultSize}
+                        MenuProps={MenuProps}
+                      >
+                        {status.map(item => (
+                          <MenuItem key={item.value} value={item.value}>
+                            {item.label}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    )}
+                  ></Controller>
+                </FormControl>
 
-            <FormControl>
-              <Controller
-                name="from_paygate_id"
-                control={control}
-                render={({ field: { onChange, value, onBlur } }) => (
-                  <ComboBox
-                    labelAttribute="name"
-                    valueAttribute="paygate_id"
-                    value={value}
-                    onChange={onChange}
-                    options={senders}
-                    label="Người nộp"
-                    onBlur={onBlur}
-                    sx={defaultWidth}
+                <FormControl>
+                  <Controller
+                    name="from_paygate_id"
+                    control={control}
+                    render={({ field: { onChange, value, onBlur } }) => (
+                      <ComboBox
+                        size={defaultSize}
+                        labelAttribute="name"
+                        valueAttribute="paygate_id"
+                        value={value}
+                        onChange={onChange}
+                        options={senders}
+                        label="Người nộp"
+                        onBlur={onBlur}
+                        sx={defaultWidth}
+                      />
+                    )}
                   />
-                )}
-              />
-            </FormControl>
+                </FormControl>
 
-            <FormControl>
-              <InputLabel id="to_paygate_id_label">Người nhận</InputLabel>
-              <Controller
-                name="to_paygate_id"
-                control={control}
-                render={({ field }) => (
-                  <Select
-                    {...field}
-                    labelId="to_paygate_id"
-                    label="Người nhận"
-                    sx={defaultWidth}
-                    MenuProps={MenuProps}
-                  >
-                    {receiver.map(item => (
-                      <MenuItem key={item.paygate_id} value={item.paygate_id}>
-                        {item.name}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                )}
-              ></Controller>
-            </FormControl>
+                <FormControl>
+                  <InputLabel id="to_paygate_id_label">Người nhận</InputLabel>
+                  <Controller
+                    name="to_paygate_id"
+                    control={control}
+                    render={({ field }) => (
+                      <Select
+                        {...field}
+                        labelId="to_paygate_id"
+                        label="Người nhận"
+                        sx={defaultWidth}
+                        MenuProps={MenuProps}
+                        size={defaultSize}
+                      >
+                        {receiver.map(item => (
+                          <MenuItem
+                            key={item.paygate_id}
+                            value={item.paygate_id}
+                          >
+                            {item.name}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    )}
+                  ></Controller>
+                </FormControl>
+              </Stack>
 
-            <DateFilterForm
-              width={200}
-              gap={2}
-              direction="column"
-              value={{
-                error: watch('is_date_error'),
-                keyDate: dateRangeType,
-                beginDate: watch('start_date'),
-                endDate: watch('end_date')
-              }}
-              onChange={onDateChange}
-            />
+              <Stack direction="row" flexWrap="wrap" gap={1}>
+                <DateFilterForm
+                  width={200}
+                  size="small"
+                  spacing={1}
+                  direction="row"
+                  value={{
+                    error: watch('is_date_error'),
+                    keyDate: watch('key_date'),
+                    beginDate: watch('start_date'),
+                    endDate: watch('end_date')
+                  }}
+                  onChange={onDateChange}
+                />
 
-            <Button style={{ width: 150 }} variant="contained" type="Submit">
-              Tìm kiếm
-            </Button>
-          </Stack>
-        </form>
-      </Paper>
-
-      <DataTable
-        stickyHeader
-        columns={columns}
-        items={paygateTransfers}
-        limit={defaultLimit}
-        loading={loading}
-        mode="normal"
-        page={curPage}
-        pageCount={pageCount}
-        onChange={pageChangeHandler}
-      />
-
+                <CustomButton
+                  theme="buttonSearchSm"
+                  content="Tìm kiếm"
+                  type="submit"
+                />
+              </Stack>
+            </Stack>
+          </form>
+        </Box>
+        <Box
+          fullWidth
+          isPadding={false}
+          style={{ marginBottom: -24, overflow: 'hidden' }}
+        >
+          <SimpleTable
+            total={total}
+            columns={columns}
+            rows={paygateTransfers}
+            page={1 + Math.floor(getValues('offset') / 20)}
+            count={Math.ceil(total / 20)}
+            onPageChange={pageChangeHandler('page')}
+          />
+        </Box>
+      </Page>
       <Dialog open={openReceive}>
         <DialogTitle>Thông tin người nộp</DialogTitle>
         <DialogContent>
@@ -510,8 +492,14 @@ const PaygateTransfers = () => {
           </Stack>
         </DialogContent>
         <DialogActions>
-          <Button onClick={updateReceive}>Xác nhận</Button>
-          <Button onClick={handleCloseReceive}>Bỏ qua</Button>
+          <Stack
+            direction="row"
+            style={{ flex: 1 }}
+            justifyContent="space-between"
+          >
+            <CustomButton content="Bỏ qua" onClick={handleCloseReceive} />
+            <CustomButton content="Xác nhận" onClick={updateReceive} />
+          </Stack>
         </DialogActions>
       </Dialog>
 
@@ -560,13 +548,21 @@ const PaygateTransfers = () => {
           </Stack>
         </DialogContent>
         <DialogActions>
-          <Button type="submit" onClick={updateReject}>
-            Từ chối nhận
-          </Button>
-          <Button onClick={handleCloseNotReceive}>Bỏ qua</Button>
+          <Stack
+            direction="row"
+            style={{ flex: 1 }}
+            justifyContent="space-between"
+          >
+            <CustomButton content="Bỏ qua" onClick={handleCloseNotReceive} />
+            <CustomButton
+              content="Từ chối nhận"
+              type="submit"
+              onClick={updateReject}
+            />
+          </Stack>
         </DialogActions>
       </Dialog>
-    </Box>
+    </>
   );
 };
 export default PaygateTransfers;

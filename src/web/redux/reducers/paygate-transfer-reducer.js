@@ -181,6 +181,7 @@ export default function paygateTransferReducer(state = initialState, action) {
         ...state,
         GetPaygateTransfers: {
           ...state.GetPaygateTransfers,
+          total: resp.total,
           loading: false,
           pageCount: receivesPageInfo.pageCount,
           paygateTransfers
@@ -193,6 +194,7 @@ export default function paygateTransferReducer(state = initialState, action) {
         GetPaygateTransfers: {
           ...state.GetPaygateTransfers,
           loading: false,
+          total: 0,
           message: {
             type: MSG_TYPES.ERROR,
             content: action.error?.message
