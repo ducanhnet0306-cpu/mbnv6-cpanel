@@ -218,6 +218,8 @@ export default function Listing() {
             value={input.balance_amount_start}
             onChange={handleChange('balance_amount_start')}
             label="Số tiền từ"
+            error={input.balance_amount_start > input.balance_amount_end}
+            errorMessage=" "
           />
 
           <MoneyTextBox
@@ -225,6 +227,8 @@ export default function Listing() {
             value={input.balance_amount_end}
             onChange={handleChange('balance_amount_end')}
             label="Số tiền đến"
+            error={input.balance_amount_start > input.balance_amount_end}
+            errorMessage=" "
           />
 
           <NVCSSelection
@@ -234,7 +238,7 @@ export default function Listing() {
             managerTypeSx={{ width: 200 }}
             managerSx={{ width: 200 }}
           />
-
+  
           <SelectFilter
             sx={{ width: 200 }}
             dataSource={KeywordTypeData}
@@ -259,7 +263,8 @@ export default function Listing() {
             disabled={
               getStatisticTransactionListing.loading ||
               input.statistic_date === null ||
-              input.manage_data.manage_id === null
+              input.manage_data.manage_id === null ||
+              input.balance_amount_start > input.balance_amount_end
             }
             content="Tìm kiếm"
             theme="buttonSearchSm"
