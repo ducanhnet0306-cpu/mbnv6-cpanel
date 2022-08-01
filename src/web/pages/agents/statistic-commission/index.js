@@ -18,6 +18,7 @@ import { toast } from 'react-toastify';
 import { agentAction } from 'redux/actions';
 import { downloadLink } from 'utils/download';
 import {
+  CellTypes,
   COMMISSION_TYPE,
   formatDateTime,
   formatOnlyNumber,
@@ -151,11 +152,11 @@ export default function Listing() {
   // define column of table
   const columns = useMemo(() => {
     return [
-      { id: 'index', type: 'index', label: '#', minWidth: 70 },
+      { id: 'index', type: CellTypes.Index, label: '#', minWidth: 70 },
       { id: 'agent_name', label: 'Tên đại lý', minWidth: 90 },
       { id: 'phone', label: 'Số điện thoại', minWidth: 90 },
       { id: 'customer_id', label: 'Mã khách hàng', minWidth: 90 },
-      { id: 'amount', type: 'money', label: 'Tiền hoa hồng', minWidth: 90 }
+      { id: 'amount', type: CellTypes.Money, label: 'Tiền hoa hồng', minWidth: 90 }
     ];
   }, []);
 
@@ -221,7 +222,6 @@ export default function Listing() {
           />
           
           <CustomButton
-            sx={{ m: 1 }}
             width={70}
             onClick={handleDownload}
             disabled={!result?.items}

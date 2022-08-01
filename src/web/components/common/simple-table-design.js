@@ -108,8 +108,9 @@ function RenderRow(columns, rows) {
             if (column.format) {
               value = column.format(value);
             }
-
-            if (type === CellTypes.Checkbox) {
+            if (type === CellTypes.Index) {
+              value = index + 1;
+            } else if (type === CellTypes.Checkbox) {
               value = renderCheckBox(value);
             } else if (type === CellTypes.DateTime) {
               value = formatDateTime(value);

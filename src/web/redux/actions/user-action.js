@@ -108,6 +108,13 @@ export const userAction = {
   clearChangeUserTypeMsg: () => action(userAction.CLEAR_CHANGE_USER_TYPE_MSG),
   CLEAR_GET_CHANGE_USER_TYPE: 'USER_CLEAR_GET_CHANGE_USER_TYPE',
   clearGetChangeUserType: () => action(userAction.CLEAR_GET_CHANGE_USER_TYPE),
+
+  getStatisticTransactionListing: {
+    ...createRequestTypes('USER_GET_STATISTIC_TRANSACTION_LISTING')
+  },
+
+  resetState: { type: 'USER_INIT' },
+
   saga: {
     *watchAll() {
       const saga = userAction.saga;
@@ -140,7 +147,8 @@ export const userAction = {
         saga.watchGetUserAccount,
         saga.watchChangeUserEmail,
         saga.watchGetChangeUserType,
-        saga.watchChangeUserType
+        saga.watchChangeUserType,
+        saga.watchGetStatisticTransactionListing
       ];
       yield utilAction.watchAll(items);
     },
@@ -255,6 +263,9 @@ export const userAction = {
     },
     *watchChangeUserType() {
       yield takeEvery(userAction.changeUserType.REQUEST, changeUserType);
+    },
+    *watchGetStatisticTransactionListing() {
+      yield takeEvery(userAction.getStatisticTransactionListing.REQUEST, getStatisticTransactionListing);
     }
   }
 };
@@ -414,4 +425,9 @@ const getChangeUserType = utilAction.bind(
 const changeUserType = utilAction.bind(
   userAction.changeUserType,
   userServices.changeUserType
+);
+
+const getStatisticTransactionListing = utilAction.bind(
+  userAction.getStatisticTransactionListing,
+  userServices.getStatisticTransactionListing
 );

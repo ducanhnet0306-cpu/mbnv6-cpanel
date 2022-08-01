@@ -1,7 +1,7 @@
 import { stringify } from 'query-string';
 import { useApi } from './api';
 
-const IDENTITY_API_URL = process.env.MBNV6_API_URL + '/identity/v1/';
+const IDENTITY_API_URL = process.env.IDENTITY_API_URL + '/v1/';
 const usePublicApi = () => useApi(IDENTITY_API_URL, false);
 const usePrivateApi = () => useApi(IDENTITY_API_URL, true);
 
@@ -66,5 +66,23 @@ export const userServices = {
   getChangeUserType: p =>
     usePrivateApi().get(`users/change-user-type/${p.user_id}?${stringify(p)}`),
   changeUserType: p =>
-    usePrivateApi().put(`users/change-user-type/${p.user_id}?${stringify(p)}`)
+    usePrivateApi().put(`users/change-user-type/${p.user_id}?${stringify(p)}`),
+
+  getStatisticTransactionListing: p =>
+    getTotalWrapper('users/statistic-transaction', p, '/listing')
 };
+
+async function getTotalWrapper(uri, p, path = '') {
+  let totalResponse = {};
+  if (p.total_only) {
+    const { response } = await usePrivateApi().get(
+      `${uri}/total?${stringify(p)}`
+    );
+    totalResponse = response;
+  }
+  const newP = { ...p };
+  delete newP.total_only;
+  const ret = await usePrivateApi().get(`${uri}${path}?${stringify(newP)}`);
+  ret.response = { ...totalResponse, ...ret.response };
+  return ret;
+}
