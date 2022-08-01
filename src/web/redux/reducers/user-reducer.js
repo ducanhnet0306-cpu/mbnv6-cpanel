@@ -29,7 +29,7 @@ const initialState = {
 
   compactCpanelIds: [],
   compactCpanels: [],
-  getById: { loading: false, user: undefined },
+  getById: { loading: false, user: undefined, forbidden: false },
   updateInfo: { loading: false, message: { type: null, content: '' } },
 
   filteredUser: {
@@ -190,7 +190,12 @@ function userReducer(state = initialState, action) {
     case user.getById.REQUEST:
       return {
         ...state,
-        getById: { ...state.getById, loading: true, user: undefined },
+        getById: {
+          ...state.getById,
+          loading: true,
+          user: undefined,
+          forbidden: false
+        },
         refesh: false
       };
     case user.getById.SUCCESS: {
@@ -199,14 +204,20 @@ function userReducer(state = initialState, action) {
         getById: {
           ...state.getById,
           loading: false,
-          user: resp
+          user: resp,
+          forbidden: false
         }
       };
     }
     case user.getById.FAILURE:
+      let { code } = error;
       return {
         ...state,
-        getById: { ...state.getById, loading: false }
+        getById: {
+          ...state.getById,
+          loading: false,
+          forbidden: code === 'forbidden' ? true : false
+        }
       };
 
     // Update user info.

@@ -50,6 +50,7 @@ import {
 import * as yup from 'yup';
 import { BreadCrumb, Page } from 'components/layout/common';
 import CustomButton from 'components/common/custom-button';
+import { SimpleAlert } from 'components/common/simple-alert';
 
 const defaultSpacing = 3;
 const defaultSx = { width: 300 };
@@ -155,6 +156,14 @@ const LoginInfo = () => {
 
     let birthday = null;
     if (getById.user) {
+      if (!getById.forbidden) {
+        dispatch(
+          userAction.getUserAccount.request({ user_id: getById.user.id })
+        );
+        dispatch(userSettingAction.getById.request({ id: getById.user.id }));
+      } else {
+        return;
+      }
       if (getById.user.birthday) {
         birthday = new Date(getById.user.birthday);
       }
@@ -168,8 +177,6 @@ const LoginInfo = () => {
     const { id } = parse(location.hash, { parseNumbers: true });
     if (id) {
       dispatch(userAction.getById.request({ id }));
-      dispatch(userAction.getUserAccount.request({ user_id: id }));
-      dispatch(userSettingAction.getById.request({ id }));
     }
     dispatch(userAction.getUserTypes.request());
   }, []);
@@ -512,6 +519,7 @@ const LoginInfo = () => {
 
         <TabPanel value={'2'}>
           <Stack spacing={defaultSpacing}>
+            {/* // Thông tin hiện không sử dụng nên comment
             {user.is_agent ? (
               <>
                 <TextField
@@ -550,7 +558,7 @@ const LoginInfo = () => {
                   </Button>
                 </>
               )
-            )}
+            )} */}
             <TextField
               label="TKC"
               value={
@@ -838,6 +846,15 @@ const LoginInfo = () => {
           </form>
         </TabPanel>
       </TabContext>
+      <SimpleAlert
+        title="Thông báo"
+        content={'Bạn không phải NVCS của tài khoản này'}
+        onClick={() => {
+          router.back();
+        }}
+        open={getById.forbidden}
+        buttonTitle="Quay lại"
+      />
     </Page>
   );
 };
