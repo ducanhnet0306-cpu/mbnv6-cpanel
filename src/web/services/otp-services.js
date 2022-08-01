@@ -7,5 +7,6 @@ const usePrivateApi = () => useApi(IDENTITY_API_URL, true);
 export const otpServices = {
   sendOtp: p => usePublicApi().post('otps/send', p),
   verifyOtp: p => usePublicApi().post('otps/verify', p),
-  getOtp: p => usePrivateApi().get('otps?phone=' + p.phone)
+  getOtp: p => usePrivateApi().get('otps?phone=' + p.phone),
+  cpanelSendOtp: p => usePrivateApi().post('otps/cpanel-send', p)
 };

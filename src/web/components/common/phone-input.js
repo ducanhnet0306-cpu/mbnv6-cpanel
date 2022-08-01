@@ -6,24 +6,34 @@ import CircularProgress from '@mui/material/CircularProgress';
 
 const propTypes = {
   onChange: PropTypes.func,
+  onEnter: PropTypes.func,
   loading: PropTypes.bool,
   allow11Digits: PropTypes.bool
 };
 
 const defaultProps = {
   onChange: () => void 0,
+  onEnter: () => void 0,
   label: 'Số điện thoại',
   loading: false,
   allow11Digits: false
 };
 
 export const PhoneInput = forwardRef((props, ref) => {
-  const { onChange, loading, disabled, allow11Digits, ...otherProps } = props;
+  const { onChange, loading, disabled, allow11Digits, onEnter, ...otherProps } =
+    props;
 
   const changeValueHandler = e => {
     const { value } = e.target;
     if (value == '' || onlyNumeric.test(value)) {
       onChange(e);
+    }
+  };
+
+  const onKeyPress = e => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      onEnter(e);
     }
   };
 
@@ -34,6 +44,7 @@ export const PhoneInput = forwardRef((props, ref) => {
         ref={ref}
         inputProps={{ maxLength: allow11Digits ? 11 || 10 : 10 }}
         onChange={changeValueHandler}
+        onKeyPress={onKeyPress}
         disabled={loading || disabled}
       />
       {loading && <CircularProgress size={35} />}

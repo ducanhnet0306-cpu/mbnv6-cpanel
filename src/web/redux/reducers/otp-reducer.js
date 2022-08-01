@@ -1,3 +1,4 @@
+import { DEFAULT_MSG, MSG_TYPES } from 'utils';
 import { otpAction } from '../actions';
 
 const defaultSendOtp = {
@@ -14,11 +15,12 @@ const defaultVerifyOtp = {
 
 const initialState = {
   sendOtp: { ...defaultSendOtp },
+  cpanelSendOtp: { loading: false, message: { ...MSG_TYPES } },
   verifyOtp: { ...defaultVerifyOtp }
 };
 
 export default function otpReducer(state = initialState, action) {
-  const res = action.response || {};
+  const resp = action.response || {};
   switch (action.type) {
     // Send otp.
     case otpAction.sendOtp.REQUEST:
@@ -33,7 +35,7 @@ export default function otpReducer(state = initialState, action) {
     case otpAction.sendOtp.SUCCESS:
       return {
         ...state,
-        sendOtp: { ...state.sendOtp, loading: false, response: res }
+        sendOtp: { ...state.sendOtp, loading: false, response: resp }
       };
     case otpAction.sendOtp.FAILURE:
       return {
@@ -61,7 +63,7 @@ export default function otpReducer(state = initialState, action) {
         verifyOtp: {
           ...state.verifyOtp,
           loading: false,
-          otpVerify: res.otp_verify
+          otpVerify: resp.otp_verify
         }
       };
     case otpAction.verifyOtp.FAILURE:
@@ -73,6 +75,36 @@ export default function otpReducer(state = initialState, action) {
     // Clear otp verify.
     case otpAction.CLEAR_VERIFY_OTP:
       return { ...state, verifyOtp: { ...defaultVerifyOtp } };
+
+    // Send otp for cpanel.
+    case otpAction.cpanelSendOtp.REQUEST:
+      return {
+        ...state,
+        cpanelSendOtp: { loading: true, message: { ...DEFAULT_MSG } }
+      };
+    case otpAction.cpanelSendOtp.SUCCESS:
+      return {
+        ...state,
+        cpanelSendOtp: {
+          loading: false,
+          message: { type: MSG_TYPES.SUCCESS, content: resp.message }
+        }
+      };
+    case otpAction.cpanelSendOtp.FAILURE:
+      return {
+        ...state,
+        cpanelSendOtp: {
+          loading: false,
+          message: { type: MSG_TYPES.ERROR, content: action.error?.message }
+        }
+      };
+
+    // Clear send otp for cpanel.
+    case otpAction.CLEAR_CPANEL_SEND_OTP:
+      return {
+        ...state,
+        cpanelSendOtp: { loading: true, message: { ...DEFAULT_MSG } }
+      };
 
     default:
       return state;
