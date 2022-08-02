@@ -244,7 +244,7 @@ export default function SimpleTable({
               {useMemo(() => RenderColumn(columns), [columns])}
             </TableRow>
           </TableHead>
-          <TableBody>{useMemo(() => RenderRow(columns, rows))}</TableBody>
+          <TableBody>{RenderRow(columns, rows)}</TableBody>
         </Table>
       </TableContainer>
       {page >= 1 && Pagination ? Pagination : <div style={{ height: 8 }} />}

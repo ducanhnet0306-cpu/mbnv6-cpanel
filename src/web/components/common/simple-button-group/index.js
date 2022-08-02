@@ -126,3 +126,5 @@ SimpleButtonGroup.defaultProps = {
   padding: undefined,
   borderRadius: 0
 };
+
+export { SimpleButtonGroup };
