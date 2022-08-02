@@ -4,6 +4,9 @@ import { otpServices } from '../../services';
 
 export const otpAction = {
   sendOtp: { ...createRequestTypes('OTP_SEND_OTP') },
+  cpanelSendOtp: { ...createRequestTypes('OTP_CPANEL_SEND_OTP') },
+  CLEAR_CPANEL_SEND_OTP: 'OTP_CLEAR_CPANEL_SEND_OTP',
+  clearCpanelSendOtp: () => action(otpAction.CLEAR_CPANEL_SEND_OTP),
   verifyOtp: { ...createRequestTypes('OTP_VERIFY_OTP') },
   CLEAR_OTP: 'OTP_CLEAR_OTP',
   clearOtp: () => action(otpAction.CLEAR_OTP),
@@ -13,11 +16,14 @@ export const otpAction = {
   saga: {
     *watchAll() {
       const saga = otpAction.saga;
-      const items = [saga.sendOtp, saga.verifyOtp];
+      const items = [saga.sendOtp, saga.verifyOtp, saga.watchCpanelSendOtp];
       yield utilAction.watchAll(items);
     },
     *sendOtp() {
       yield takeEvery(otpAction.sendOtp.REQUEST, sendOtp);
+    },
+    *watchCpanelSendOtp() {
+      yield takeEvery(otpAction.cpanelSendOtp.REQUEST, cpanelSendOtp);
     },
     *verifyOtp() {
       yield takeEvery(otpAction.verifyOtp.REQUEST, verifyOtp);
@@ -26,4 +32,10 @@ export const otpAction = {
 };
 
 const sendOtp = utilAction.bind(otpAction.sendOtp, otpServices.sendOtp);
+
+const cpanelSendOtp = utilAction.bind(
+  otpAction.cpanelSendOtp,
+  otpServices.cpanelSendOtp
+);
+
 const verifyOtp = utilAction.bind(otpAction.verifyOtp, otpServices.verifyOtp);

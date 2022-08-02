@@ -71,7 +71,8 @@ export const userServices = {
     usePrivateApi().put(`users/change-user-type/${p.user_id}?${stringify(p)}`),
 
   getStatisticTransactionListing: p =>
-    getTotalWrapper('users/statistic-transaction', p, '/listing')
+    getTotalWrapper('users/statistic-transaction', p, '/listing'),
+  phoneValid: p => usePrivateApi().post('users/phone-valid', p)
 };
 
 async function getTotalWrapper(uri, p, path = '') {

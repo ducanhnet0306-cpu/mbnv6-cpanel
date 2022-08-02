@@ -242,3 +242,10 @@ export const CellTypes = {
   Image: 'image',
   Money: 'money'
 };
+
+export const SendOtpGateways = [
+  { label: 'ZALO OA', value: 'ZALOOA' },
+  { label: 'ZNS', value: 'ZNS' },
+  { label: 'SMS', value: 'SMS' },
+  { label: 'SIM', value: 'SIM' }
+];
