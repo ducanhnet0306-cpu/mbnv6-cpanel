@@ -21,6 +21,8 @@ import { toast } from 'react-toastify';
 import { useRouter } from 'next/router';
 import { onlyNumeric } from 'utils';
 import MoneyTextBox from 'components/common/money-textbox';
+import { BreadCrumb, Page } from 'components/layout/common';
+import { CustomButton } from 'components/common';
 
 const formDefaultValues = {
   source_id: '',
@@ -50,7 +52,7 @@ const schema = yup
     name: yup.string().required(resources.paygate.nameIsRequired),
     account_no: yup.string(),
     debt_limit: yup.number().min(0, resources.paygate.debtLimitIsInvalid),
-    enabled: yup.string().required(resources.paygate.statusIsRequired),
+    enabled: yup.bool(),
     sort: yup
       .string()
       .matches(onlyNumeric, resources.paygate.sortIsInvalid)
@@ -144,202 +146,199 @@ const ModifyPaygates = ({ type }) => {
   return (
     <>
       <Container maxWidth="sm">
-        {type === 'add' ? (
-          <h1>Thêm cổng thanh toán</h1>
-        ) : (
-          <h1>Chỉnh sửa cổng thanh toán</h1>
-        )}
-
-        <br />
-
         <form onSubmit={handleSubmit(onSubmit)}>
-          <Stack spacing={2} divider={<Divider flexItem />}>
-            <>
-              <Controller
-                name="source_id"
-                control={control}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    select
-                    id={field.name}
-                    label="Loại"
-                    value={field?.value || ''}
-                    disabled={type === 'edit'}
-                    error={!!errors.source_id}
-                    helperText={
-                      errors.source_id ? errors.source_id?.message : ''
-                    }
-                    inputRef={field.ref}
-                  >
-                    {getAllSources?.results.map(x => (
-                      <MenuItem key={`sid-${x.id}`} value={x.id}>
-                        {x.name}
-                      </MenuItem>
-                    ))}
-                  </TextField>
-                )}
+          <Page
+            BreadcrumbRender={
+              <BreadCrumb
+                options={[
+                  { label: 'Cổng thanh toán' },
+                  { label: type === 'add' ? 'Thêm mới' : 'Chỉnh sửa' }
+                ]}
               />
+            }
+          >
+            <Stack spacing={2} divider={<Divider flexItem />}>
+              <>
+                <Controller
+                  name="source_id"
+                  control={control}
+                  render={({ field }) => (
+                    <TextField
+                      {...field}
+                      select
+                      id={field.name}
+                      label="Loại"
+                      value={field?.value || ''}
+                      disabled={type === 'edit'}
+                      error={!!errors.source_id}
+                      helperText={
+                        errors.source_id ? errors.source_id?.message : ''
+                      }
+                      inputRef={field.ref}
+                    >
+                      {getAllSources?.results.map(x => (
+                        <MenuItem key={`sid-${x.id}`} value={x.id}>
+                          {x.name}
+                        </MenuItem>
+                      ))}
+                    </TextField>
+                  )}
+                />
 
-              <Controller
-                name="parent_id"
-                control={control}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    select
-                    id={field.name}
-                    label="Cấp cha"
-                    error={!!errors.parent_id}
-                    helperText={errors.parent_id?.message}
-                    inputRef={field.ref}
-                  >
-                    {getWalletStaff?.results.map(x => (
-                      <MenuItem key={x.id} value={x.id}>
-                        {x.name}
-                      </MenuItem>
-                    ))}
-                  </TextField>
-                )}
-              />
+                <Controller
+                  name="parent_id"
+                  control={control}
+                  render={({ field }) => (
+                    <TextField
+                      {...field}
+                      select
+                      id={field.name}
+                      label="Cấp cha"
+                      error={!!errors.parent_id}
+                      helperText={errors.parent_id?.message}
+                      inputRef={field.ref}
+                    >
+                      {getWalletStaff?.results.map(x => (
+                        <MenuItem key={x.id} value={x.id}>
+                          {x.name}
+                        </MenuItem>
+                      ))}
+                    </TextField>
+                  )}
+                />
 
-              <Controller
-                name="user_id"
-                control={control}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    select
-                    id={field.name}
-                    label="Nhân viên"
-                    disabled={type === 'edit'}
-                    value={field?.value || ''}
-                    error={!!errors.user_id}
-                    helperText={errors.user_id ? errors.user_id?.message : ''}
-                    inputRef={field.ref}
-                  >
-                    {compactCpanels.map(x => (
-                      <MenuItem key={`uid-${x.id}`} value={x.id}>
-                        {x.user_name}
-                      </MenuItem>
-                    ))}
-                  </TextField>
-                )}
-              />
+                <Controller
+                  name="user_id"
+                  control={control}
+                  render={({ field }) => (
+                    <TextField
+                      {...field}
+                      select
+                      id={field.name}
+                      label="Nhân viên"
+                      disabled={type === 'edit'}
+                      value={field?.value || ''}
+                      error={!!errors.user_id}
+                      helperText={errors.user_id ? errors.user_id?.message : ''}
+                      inputRef={field.ref}
+                    >
+                      {compactCpanels.map(x => (
+                        <MenuItem key={`uid-${x.id}`} value={x.id}>
+                          {x.user_name}
+                        </MenuItem>
+                      ))}
+                    </TextField>
+                  )}
+                />
 
-              <Controller
-                name="code"
-                control={control}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    id={field.name}
-                    label="Mã cổng thanh toán"
-                    value={field.value || ''}
-                    inputProps={{ maxLength: 36 }}
-                    error={!!errors.code}
-                    helperText={errors.code?.message}
-                    inputRef={field.ref}
-                  />
-                )}
-              />
-
-              <Controller
-                name="name"
-                control={control}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    id={field.name}
-                    label="Tên cổng thanh toán"
-                    value={field.value || ''}
-                    inputProps={{ maxLength: 150 }}
-                    error={!!errors.name}
-                    helperText={errors.name ? errors.name?.message : ''}
-                    inputRef={field.ref}
-                  />
-                )}
-              />
-
-              <Controller
-                name="account_no"
-                control={control}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    id={field.name}
-                    label="Số TK"
-                    value={field.value || ''}
-                    inputProps={{ maxLength: 36 }}
-                    error={!!errors.account_no}
-                    helperText={
-                      errors.account_no ? errors.account_no?.message : ''
-                    }
-                    inputRef={field.ref}
-                  />
-                )}
-              />
-
-              <MoneyTextBox
-                value={watch('debt_limit')}
-                onChange={value =>
-                  setValue('debt_limit', value, { shouldDirty: true })
-                }
-                error={!!errors.debt_limit}
-                helperText={errors.debt_limit?.message}
-                size={INPUT_SIZE}
-                sx={{}}
-                label="Hạn mức"
-              />
-
-              <Controller
-                name="sort"
-                control={control}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    id={field.name}
-                    type="number"
-                    label="Sắp xếp"
-                    error={!!errors.sort}
-                    helperText={errors.sort ? errors.sort?.message : ''}
-                    inputRef={field.ref}
-                  />
-                )}
-              />
-
-              <Controller
-                name="enabled"
-                control={control}
-                render={({ field }) => (
-                  <FormGroup>
-                    <FormControlLabel
-                      control={<Checkbox {...field} checked={field.value} />}
-                      label="Áp dụng"
+                <Controller
+                  name="code"
+                  control={control}
+                  render={({ field }) => (
+                    <TextField
+                      {...field}
+                      id={field.name}
+                      label="Mã cổng thanh toán"
+                      value={field.value || ''}
+                      inputProps={{ maxLength: 36 }}
+                      error={!!errors.code}
+                      helperText={errors.code?.message}
+                      inputRef={field.ref}
                     />
-                  </FormGroup>
-                )}
-              />
-            </>
+                  )}
+                />
 
-            <Button
-              type="submit"
-              sx={{ height: '3.5rem' }}
-              variant="contained"
-              color="primary"
-              disabled={!isDirty || isSubmitting}
-            >
-              {type === 'add' ? <>Thêm mới</> : <>Chỉnh sửa</>}
-            </Button>
+                <Controller
+                  name="name"
+                  control={control}
+                  render={({ field }) => (
+                    <TextField
+                      {...field}
+                      id={field.name}
+                      label="Tên cổng thanh toán"
+                      value={field.value || ''}
+                      inputProps={{ maxLength: 150 }}
+                      error={!!errors.name}
+                      helperText={errors.name ? errors.name?.message : ''}
+                      inputRef={field.ref}
+                    />
+                  )}
+                />
 
-            <Button
-              style={{ height: '3.5rem' }}
-              variant="contained"
-              onClick={() => router.push('/paygates')}
-            >
-              Quay Lại
-            </Button>
-          </Stack>
+                <Controller
+                  name="account_no"
+                  control={control}
+                  render={({ field }) => (
+                    <TextField
+                      {...field}
+                      id={field.name}
+                      label="Số TK"
+                      value={field.value || ''}
+                      inputProps={{ maxLength: 36 }}
+                      error={!!errors.account_no}
+                      helperText={
+                        errors.account_no ? errors.account_no?.message : ''
+                      }
+                      inputRef={field.ref}
+                    />
+                  )}
+                />
+
+                <MoneyTextBox
+                  value={watch('debt_limit')}
+                  onChange={value =>
+                    setValue('debt_limit', value, { shouldDirty: true })
+                  }
+                  error={!!errors.debt_limit}
+                  helperText={errors.debt_limit?.message}
+                  size={INPUT_SIZE}
+                  sx={{}}
+                  label="Hạn mức"
+                />
+
+                <Controller
+                  name="sort"
+                  control={control}
+                  render={({ field }) => (
+                    <TextField
+                      {...field}
+                      id={field.name}
+                      type="number"
+                      label="Sắp xếp"
+                      error={!!errors.sort}
+                      helperText={errors.sort ? errors.sort?.message : ''}
+                      inputRef={field.ref}
+                    />
+                  )}
+                />
+
+                <Controller
+                  name="enabled"
+                  control={control}
+                  render={({ field }) => (
+                    <FormGroup>
+                      <FormControlLabel
+                        control={<Checkbox {...field} checked={field.value} />}
+                        label="Áp dụng"
+                      />
+                    </FormGroup>
+                  )}
+                />
+              </>
+
+              <Stack direction="row" justifyContent="space-between">
+                <CustomButton
+                  content="Quay lại"
+                  onClick={() => router.push('/paygates')}
+                />
+                <CustomButton
+                  content={type === 'add' ? 'Thêm mới' : 'Chỉnh sửa'}
+                  disabled={!isDirty || isSubmitting}
+                  type="submit"
+                />
+              </Stack>
+            </Stack>
+          </Page>
         </form>
       </Container>
     </>

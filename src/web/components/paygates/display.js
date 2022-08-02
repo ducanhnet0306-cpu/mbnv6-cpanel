@@ -1,141 +1,22 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Button, MenuItem, Stack, TextField } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { parse, stringify } from 'query-string';
-import { MainContent } from 'components/layout/common';
+import { Box, BreadCrumb, MainContent, Page } from 'components/layout/common';
 import { paygateAction } from 'redux/actions';
 import { useRouter } from 'next/router';
 import { toast } from 'react-toastify';
-import { Confirmation, DataTable } from 'components/common';
+import {
+  Confirmation,
+  CustomButton,
+  DataTable,
+  Loading,
+  SimpleTable
+} from 'components/common';
 import { Statuses, formatCurrency, formatDateTime, PAY_SOURCES } from 'utils';
 import { RenderIsActive } from 'components/common';
 
 const defaultLimit = 20;
-
-const actions = cell => {
-  const dispatch = useDispatch();
-
-  const router = useRouter();
-
-  const { id, enabled } = cell.row.original;
-
-  const [open, setOpen] = useState(false);
-
-  const handleDelete = () => {
-    setOpen(false);
-    dispatch(paygateAction.deleteWalletPaygate.request({ id }));
-  };
-
-  const handleDisplay = () => {
-    dispatch(
-      paygateAction.setDisplayWalletPaygate.request({
-        id: id,
-        is_enabled: !enabled
-      })
-    );
-  };
-
-  return (
-    <>
-      <Stack direction="row" justifyContent="center" spacing={2}>
-        <Button
-          color={enabled ? 'error' : 'success'}
-          size="small"
-          variant="contained"
-          onClick={handleDisplay}
-        >
-          {enabled ? <p>Ẩn</p> : <p>Hiện</p>}
-        </Button>
-
-        <Button
-          color="warning"
-          size="small"
-          variant="contained"
-          onClick={e => {
-            e.preventDefault();
-            router.push({
-              pathname: '/paygates/edit',
-              hash: stringify({ id })
-            });
-          }}
-        >
-          Sửa
-        </Button>
-
-        <Button
-          color="error"
-          size="small"
-          variant="contained"
-          onClick={() => setOpen(true)}
-        >
-          Xóa
-        </Button>
-      </Stack>
-
-      <Confirmation
-        title="Xác nhận xóa"
-        content={'Bạn có chắc muốn xóa cổng thanh toán này?'}
-        onConfirm={handleDelete}
-        onCancel={() => setOpen(false)}
-        open={open}
-      />
-    </>
-  );
-};
-
-const columns = [
-  {
-    Header: '#',
-    headerAlign: 'center',
-    align: 'center',
-    accessor: 'index',
-    width: 70
-  },
-  {
-    Header: 'Mã',
-    accessor: 'code',
-    width: 50
-  },
-  {
-    Header: 'Tên',
-    accessor: 'name',
-    width: 100
-  },
-  {
-    Header: 'Số TK',
-    accessor: 'account_no',
-    width: 100
-  },
-  {
-    Header: 'Hạn mức',
-    accessor: 'debt_limit',
-    width: 50,
-    Cell: cell => formatCurrency(cell.value)
-  },
-  {
-    Header: 'Loại',
-    accessor: 'source_id',
-    width: 50
-  },
-  {
-    Header: 'Trạng thái',
-    accessor: 'enabled',
-    width: 50,
-    Cell: RenderIsActive
-  },
-  {
-    Header: 'Ngày cập nhật',
-    accessor: 'updated',
-    width: 50,
-    Cell: cell => formatDateTime(cell.value)
-  },
-  {
-    Header: 'Thao tác',
-    headerAlign: 'center',
-    align: 'center',
-    Cell: cell => actions(cell)
-  }
-];
 
 const sources = [
   { id: PAY_SOURCES.STAFF, name: 'Nhân viên' },
@@ -149,6 +30,79 @@ const DisplayPaygates = () => {
 
   const dispatch = useDispatch();
 
+  const [open, setOpen] = useState(false);
+  const [idForDelete, setIdForDelete] = useState(0);
+
+  const handleDelete = (openComfirm, id) => {
+    setOpen(openComfirm);
+    if (!openComfirm && id > 0) {
+      dispatch(paygateAction.deleteWalletPaygate.request({ id }));
+    } else if (openComfirm) {
+      setIdForDelete(id);
+    }
+  };
+
+  const columns = useMemo(() => {
+    return [
+      { label: 'Stt', id: 'index', type: 'index', minWidth: 70 },
+      { label: 'Mã', id: 'code', minWidth: 50 },
+      { label: 'Tên', id: 'name', minWidth: 100 },
+      { label: 'Số TK', id: 'account_no', minWidth: 100 },
+      { label: 'Hạn mức', id: 'debt_limit', minWidth: 50, type: 'money' },
+      { label: 'Loại', align: 'center', id: 'source_id', minWidth: 50 },
+      {
+        label: 'Trạng thái',
+        id: 'enabled',
+        align: 'center',
+        minWidth: 50,
+        type: 'checkbox'
+      },
+      { label: 'Ngày cập nhật', id: 'updated', minWidth: 50, type: 'datetime' },
+      {
+        label: 'Thao tác',
+        id: 'functions',
+        align: 'right',
+        render: item => actions(item, handleDelete)
+      }
+    ];
+  });
+
+  const actions = (item, handleDelete) => {
+    const { id, enabled } = item;
+
+    const handleDisplay = () => {
+      dispatch(
+        paygateAction.setDisplayWalletPaygate.request({
+          id: id,
+          is_enabled: !enabled
+        })
+      );
+    };
+
+    return (
+      <>
+        <Stack direction="row" justifyContent="center" spacing={2}>
+          <CustomButton
+            content={enabled ? 'Ẩn' : 'Hiện'}
+            onClick={handleDisplay}
+          />
+
+          <CustomButton
+            content="Sửa"
+            onClick={e => {
+              e.preventDefault();
+              router.push({
+                pathname: '/paygates/edit',
+                hash: stringify({ id })
+              });
+            }}
+          />
+
+          <CustomButton content="Xóa" onClick={() => handleDelete(true, id)} />
+        </Stack>
+      </>
+    );
+  };
   const {
     getWalletPaygates: { source_id, status, offset, results, loading, message },
     setDisplayWalletPaygate,
@@ -207,6 +161,7 @@ const DisplayPaygates = () => {
 
   // Functions.
   const getWalletPaygates = ({ keyword, source_id, status, offset }) => {
+    if (offset < 0) offset = 0;
     setInput({
       ...input,
       keyword: keyword,
@@ -240,87 +195,27 @@ const DisplayPaygates = () => {
     setInput({ ...input, [value]: e.target.value });
   };
 
-  const handleGet = (e, value = 1) => {
-    let offset = (value - 1) * defaultLimit;
-
-    getWalletPaygates({
-      keyword: input.keyword,
-      source_id: input.source_id,
-      status: input.status,
-      offset: offset
-    });
-  };
+  function handleGet(type) {
+    return v =>
+      getWalletPaygates({
+        keyword: input.keyword,
+        source_id: input.source_id,
+        status: input.status,
+        offset: (v - 1) * defaultLimit
+      });
+  }
 
   // Render.
   return (
     <MainContent>
-      <br />
-
-      <h1>Danh sách cổng thanh toán</h1>
-
-      <br />
-
-      <Stack direction="row" spacing={2}>
-        <TextField
-          variant="outlined"
-          label="Từ khoá"
-          color="primary"
-          type="search"
-          placeholder="Tìm theo mã hoặc số tài khoản"
-          onBlur={handleChange('keyword')}
-        />
-
-        <TextField
-          select
-          sx={{ width: '25ch' }}
-          variant="outlined"
-          label="Trạng thái"
-          color="primary"
-          value={input.status}
-          onChange={handleChange('status')}
-        >
-          {Statuses.map(x => (
-            <MenuItem key={x.value} value={x.value}>
-              {x.label}
-            </MenuItem>
-          ))}
-        </TextField>
-
-        <TextField
-          select
-          sx={{ width: '25ch' }}
-          variant="outlined"
-          label="Loại"
-          color="primary"
-          value={input.source_id}
-          onChange={handleChange('source_id')}
-        >
-          {sources.map(x => (
-            <MenuItem key={`sid-${x.id}`} value={x.id}>
-              {x.name}
-            </MenuItem>
-          ))}
-        </TextField>
-
-        <Button
-          style={{ height: '3.5rem' }}
-          variant="contained"
-          onClick={() =>
-            getWalletPaygates({
-              keyword: input.keyword,
-              source_id: input.source_id,
-              status: input.status,
-              offset: 0
-            })
-          }
-        >
-          Hiển thị
-        </Button>
-
-        <Button
-          color="primary"
-          size="small"
-          variant="contained"
+      <Page
+        BreadcrumbRender={
+          <BreadCrumb options={[{ label: 'Cổng thanh toán' }]} />
+        }
+      >
+        <CustomButton
+          theme="buttonCreateSm"
+          content="Thêm mới"
           onClick={e => {
             e.preventDefault();
             router.push({
@@ -328,23 +223,96 @@ const DisplayPaygates = () => {
               hash: stringify({ parent_id: id })
             });
           }}
-        >
-          Thêm
-        </Button>
-      </Stack>
-
-      <br />
-
-      {results?.total > 0 && (
-        <DataTable
-          stickyHeader
-          mode="normal"
-          loading={loading}
-          columns={columns}
-          onChange={handleGet}
-          {...results}
         />
-      )}
+        <br />
+        <Box fullWidth>
+          <Stack spacing={2}>
+            <Stack direction="row" spacing={2}>
+              <TextField
+                size="small"
+                select
+                sx={{ width: '25ch' }}
+                variant="outlined"
+                label="Trạng thái"
+                color="primary"
+                value={input.status}
+                onChange={handleChange('status')}
+              >
+                {Statuses.map(x => (
+                  <MenuItem key={x.value} value={x.value}>
+                    {x.label}
+                  </MenuItem>
+                ))}
+              </TextField>
+
+              <TextField
+                size="small"
+                select
+                sx={{ width: '25ch' }}
+                variant="outlined"
+                label="Loại"
+                color="primary"
+                value={input.source_id}
+                onChange={handleChange('source_id')}
+              >
+                {sources.map(x => (
+                  <MenuItem key={`sid-${x.id}`} value={x.id}>
+                    {x.name}
+                  </MenuItem>
+                ))}
+              </TextField>
+            </Stack>
+            <Stack direction="row" spacing={2}>
+              <TextField
+                style={{ width: 405 }}
+                size="small"
+                variant="outlined"
+                label="Từ khoá"
+                color="primary"
+                type="search"
+                placeholder="Tìm theo mã hoặc số tài khoản"
+                onBlur={handleChange('keyword')}
+              />
+
+              <CustomButton
+                theme="buttonSearchSm"
+                content="Tìm kiếm"
+                onClick={() =>
+                  getWalletPaygates({
+                    keyword: input.keyword,
+                    source_id: input.source_id,
+                    status: input.status,
+                    offset: 0
+                  })
+                }
+              />
+            </Stack>
+          </Stack>
+        </Box>
+      </Page>
+      <Loading loading={loading} />
+      <br />
+      <Box
+        fullWidth
+        isPadding={false}
+        style={{ maxHeight: 'calc(100vh - 64px)', marginBottom: -32 }}
+      >
+        <SimpleTable
+          total={results.total}
+          columns={columns}
+          rows={results.items || []}
+          onChange={handleGet('page')}
+          page={1 + Math.floor(input?.offset / defaultLimit)}
+          count={Math.ceil(results?.total / defaultLimit)}
+        />
+      </Box>
+      <Confirmation
+        title="Xác nhận xóa"
+        content={'Bạn có chắc muốn xóa cổng thanh toán này?'}
+        onConfirm={() => handleDelete(false, idForDelete)}
+        onCancel={() => handleDelete(false, 0)}
+        open={open}
+      />
     </MainContent>
   );
 };
