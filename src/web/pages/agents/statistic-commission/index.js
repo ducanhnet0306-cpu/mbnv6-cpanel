@@ -29,7 +29,8 @@ const limit = 20;
 
 const BC_data = [{ label: 'Thống kê' }, { label: 'Hoa hồng' }];
 
-const IDENTITY_API_URL = process.env.IDENTITY_API_URL + '/v1/';
+// const IDENTITY_API_URL = process.env.IDENTITY_API_URL + '/v1/';
+const IDENTITY_API_URL = process.env.MBNV6_API_URL + '/identity/v1/';
 
 const DateFilterData = (() => {
   const now = new Date();
