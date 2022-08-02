@@ -12,6 +12,8 @@ import { resources } from 'resources';
 const apiState = { loading: false, message: { ...DEFAULT_MSG }, result: null };
 
 const initialState = {
+  getStatisticTransactionListing: { ...apiState },
+
   isFirstLoad: true,
   isReload: false,
   loading: false,
@@ -108,6 +110,8 @@ function userReducer(state = initialState, action) {
   const p = action.p || null;
   const resp = action.response || {};
   const error = action.error || resources.generalError;
+
+  let { type, response } = action;
 
   switch (action.type) {
     // Login.
@@ -1054,6 +1058,46 @@ function userReducer(state = initialState, action) {
         ...state,
         getChangeUserType: { resp: null, message: { ...DEFAULT_MSG } }
       };
+    
+    case userAction.resetState.type: {
+      return {
+        ...state,
+        getStatisticTransactionListing: initialState.getStatisticTransactionListing
+      };
+    }
+
+    // getStatisticTransactionListing
+    case userAction.getStatisticTransactionListing.REQUEST: {
+      return {
+        ...state,
+        getStatisticTransactionListing: {
+          ...state.getStatisticTransactionListing,
+          loading: true
+        }
+      };
+    }
+
+    case userAction.getStatisticTransactionListing.SUCCESS: {
+      if (!p.total_only) {
+        let oldResp = { ...state.getStatisticTransactionListing.result };
+        delete oldResp.items; // hard-code fields
+        response = { ...oldResp, ...response };
+      }
+      return {
+        ...state,
+        getStatisticTransactionListing: { ...apiState, result: response }
+      };
+    }
+
+    case userAction.getStatisticTransactionListing.FAILURE: {
+      return {
+        ...state,
+        getStatisticTransactionListing: {
+          ...apiState,
+          message: { type: MSG_TYPES.ERROR, message: error.message }
+        }
+      };
+    }
 
     default:
       return state;

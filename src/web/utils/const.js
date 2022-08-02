@@ -282,6 +282,8 @@ export const servicePackages = [
 ];
 
 export const CellTypes = {
+  /** Thứ tự này là cố định ở mỗi page */
+  Index: 'index', 
   Checkbox: 'checkbox',
   Date: 'date',
   DateTime: 'datetime',
