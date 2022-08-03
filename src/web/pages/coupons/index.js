@@ -72,7 +72,7 @@ const defaultPage = {
 const defaultValues = {
   keyword: '',
   keyword_type: KeywordTypes[0].value,
-  manage_data: { type: 0, manage_id: 0 },
+  manage_data: { type: 0, manage_id: NaN },
   use_type: UseTypes[0].value,
   date_type: DateTypes[0].value,
   key_date: DATE_RANGE_TYPES.THIRTY_DAYS,
