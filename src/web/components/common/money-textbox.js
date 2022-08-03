@@ -80,10 +80,8 @@ const MoneyTextBox = props => {
           options={amountOption}
           disabledItemsFocusable={true}
           value={amount}
-          onInputChange={(event, newInputValue) => {
-            handleChange(newInputValue);
-          }}
           disabled={disabled}
+          onSelect={event => handleChange(event.target.value)}
           filterOptions={() => [...amountOption]}
           isOptionEqualToValue={(option, value) => option.value === value.value}
           renderInput={params => (
@@ -91,6 +89,9 @@ const MoneyTextBox = props => {
               {...params}
               inputProps={{ ...params.inputProps, maxLength: 13 }}
               error={error}
+              onChange={event => {
+                handleChange(event.target.value);
+              }}
               size={size}
               label={label}
               sx={sx}
