@@ -9,8 +9,8 @@ import {
   TextField
 } from '@mui/material';
 import { SimpleAlert } from 'components/common/simple-alert';
-import { Title } from 'components/common';
-import { MainContent } from 'components/layout/common';
+import { BackdropLoading, Loading, Title } from 'components/common';
+import { BreadCrumb, MainContent, Page } from 'components/layout/common';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
@@ -19,6 +19,7 @@ import { walletPaygateAction } from 'redux/actions';
 import { paygateTransferAction } from 'redux/actions/paygate-transfer-action';
 import MoneyTextBox from 'components/common/money-textbox';
 import Head from 'next/head';
+import CustomButton from 'components/common/custom-button';
 
 const defaultInput = {
   amount: 0,
@@ -48,6 +49,7 @@ const Add = () => {
 
   useEffect(() => {
     dispatch(paygateTransferAction.receiveInfo.request());
+    return () => dispatch(walletPaygateAction.clearTotalDebt());
   }, []);
 
   useEffect(() => {
@@ -83,77 +85,57 @@ const Add = () => {
   };
 
   return (
-    <MainContent>
-      <Head>
-        <title>Nộp Tiền</title>
-      </Head>
-      <Title name="Nộp Tiền - Thêm mới" />
-      <Backdrop
-        open={paygateLoading || paygateTransferLoading}
-        sx={{ zIndex: theme => theme.zIndex.drawer + 1 }}
-      >
-        <CircularProgress />
-      </Backdrop>
-      <Box m={4}>
-        <Paper sx={{ padding: 2, maxWidth: 500 }}>
-          <Stack spacing={2}>
-            <label>
-              Người nhận:{' '}
-              {receiveInfo?.receive_name ? receiveInfo.receive_name : ''}
-            </label>
-            <Stack direction="row" spacing={2}>
-              <MoneyTextBox
-                value={input.amount}
-                onChange={onAmountChange}
-                label="Số tiền nộp"
-              />
-              <Button
-                variant="contained"
-                color="primary"
-                size="small"
-                style={{ maxHeight: 40 }}
-                onClick={onClickCalculateTotalDebt}
-              >
-                Tính tổng nợ
-              </Button>
-            </Stack>
-            <TextField
-              id="note_id"
-              label="Ghi chú"
-              multiline
-              maxRows={5}
-              value={input.from_comment}
-              onChange={onChange('from_comment')}
-              InputProps={{
-                inputComponent: TextareaAutosize,
-                inputProps: {
-                  minRows: 10,
-                  style: {
-                    resize: 'auto'
-                  }
-                }
-              }}
+    <Page
+      BreadcrumbRender={
+        <BreadCrumb options={[{ label: 'Nộp tiền' }, { label: 'Thêm mới' }]} />
+      }
+    >
+      <Paper sx={{ padding: 2, maxWidth: 500 }}>
+        <Stack spacing={2}>
+          <label>
+            Người nhận:{' '}
+            {receiveInfo?.receive_name ? receiveInfo.receive_name : ''}
+          </label>
+          <Stack direction="row" justifyContent="space-between">
+            <MoneyTextBox
+              value={input.amount}
+              onChange={onAmountChange}
+              label="Số tiền nộp"
             />
-
-            <Button
-              variant="contained"
-              color="warning"
-              size="small"
-              onClick={onClickAdd}
-            >
-              Nộp tiền
-            </Button>
-            <Button
-              variant="contained"
-              color="primary"
-              size="small"
-              onClick={() => router.back()}
-            >
-              Quay lại
-            </Button>
+            <CustomButton
+              content="Tính tổng nợ"
+              onClick={onClickCalculateTotalDebt}
+            />
           </Stack>
-        </Paper>
-      </Box>
+          <Loading loading={paygateLoading} />
+          <TextField
+            id="note_id"
+            label="Ghi chú"
+            multiline
+            maxRows={5}
+            value={input.from_comment}
+            onChange={onChange('from_comment')}
+            InputProps={{
+              inputComponent: TextareaAutosize,
+              inputProps: {
+                minRows: 10,
+                style: {
+                  resize: 'auto'
+                }
+              }
+            }}
+          />
+
+          <Stack direction="row" justifyContent="space-between">
+            <CustomButton
+              theme="buttonBackSm"
+              content="Quay lại"
+              onClick={() => router.back()}
+            />
+            <CustomButton content="Nộp tiền" onClick={onClickAdd} />
+          </Stack>
+        </Stack>
+      </Paper>
       <SimpleAlert
         title="Thông báo"
         content={'Tài khoản của bạn chưa được thiếp lập để thực hiện nộp tiền'}
@@ -164,7 +146,7 @@ const Add = () => {
         open={openAlert}
         buttonTitle="Quay lại"
       />
-    </MainContent>
+    </Page>
   );
 };
 

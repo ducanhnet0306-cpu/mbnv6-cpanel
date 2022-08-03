@@ -4,7 +4,8 @@ import { walletPaygateServices } from 'services';
 
 export const walletPaygateAction = {
   CLEAR_MESSAGE: 'WALLET_PAYGATES_CLEAR_MESSAGE',
-
+  CLEAR_TOTAL_DEBT: 'WALLET_PAYGATES_CLEAR_TOTAL_DEBT',
+  clearTotalDebt: () => action(walletPaygateAction.CLEAR_TOTAL_DEBT, {}),
   calculateTotalDebt: {
     ...createRequestTypes('WALLET_PAYGATES_CALCULATE_TOTAL_DEBT')
   },
