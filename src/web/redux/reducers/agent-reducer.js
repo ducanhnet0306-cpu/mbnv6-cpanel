@@ -5,6 +5,7 @@ const apiState = { loading: false, message: { ...DEFAULT_MSG }, result: null };
 
 export const initialState = {
   getStatisticCommissionListing: { ...apiState },
+  getStatisticCommissionType: { ...apiState },
 
   isFirstLoad: true,
 
@@ -747,6 +748,31 @@ function agentReducer(state = initialState, action) {
       return {
         ...state,
         getStatisticCommissionListing: {
+          ...apiState,
+          message: { type: MSG_TYPES.ERROR, message: error.message }
+        }
+      };
+    }
+
+    // getStatisticCommissionType
+    case agentAction.getStatisticCommissionType.REQUEST: {
+      return {
+        ...state,
+        getStatisticCommissionType: { ...apiState, loading: true }
+      };
+    }
+
+    case agentAction.getStatisticCommissionType.SUCCESS: {
+      return {
+        ...state,
+        getStatisticCommissionType: { ...apiState, result: response }
+      };
+    }
+
+    case agentAction.getStatisticCommissionType.FAILURE: {
+      return {
+        ...state,
+        getStatisticCommissionType: {
           ...apiState,
           message: { type: MSG_TYPES.ERROR, message: error.message }
         }
