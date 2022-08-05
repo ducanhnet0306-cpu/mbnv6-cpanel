@@ -194,10 +194,9 @@ export default function Listing() {
         type: CellTypes.Date
       },
       {
-        id: 'commission_type_id',
+        id: 'commission_type_name',
         label: 'Hình thức nhận hoa hồng',
         minWidth: 120,
-        format: v => CommissionTypeData.find(x => x.value == v)?.label || v
       },
       {
         id: 'deposit_amount',
