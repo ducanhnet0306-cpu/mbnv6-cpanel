@@ -24,6 +24,8 @@ import {
   formatOnlyNumber,
   getOnlyDate
 } from 'utils';
+import { Button } from '@mui/material';
+import { useGetUsernameById } from 'hooks';
 
 const limit = 20;
 
@@ -54,12 +56,24 @@ const KeywordTypeData = [
   { value: 3, label: 'Email' }
 ];
 
+const PhoneClick = (row, router) => (
+  <Button onClick={() => router.push('/users/login-info#id=' + row.user_id)}>
+    {row.phone}
+  </Button>
+);
+
 export default function Listing() {
   const router = useRouter();
+
   const dispatch = useDispatch();
 
-  const { getStatisticCommissionListing } = useSelector(x => x.agent);
+  const getUsernameById = useGetUsernameById();
+
+  const { getStatisticCommissionListing, getStatisticCommissionType } =
+    useSelector(x => x.agent);
   const { result } = getStatisticCommissionListing;
+
+  const { result: typeResult } = getStatisticCommissionType;
 
   const currentParamsRef = useRef({});
 
@@ -115,6 +129,9 @@ export default function Listing() {
   function handleSearch({ recall = false, offset = -1, fetchTotal = true }) {
     if (recall) {
       dispatch(
+        agentAction.getStatisticCommissionType.request(currentParamsRef.current)
+      );
+      dispatch(
         agentAction.getStatisticCommissionListing.request(
           currentParamsRef.current
         )
@@ -135,6 +152,7 @@ export default function Listing() {
     }
     currentParamsRef.current = buildParams;
     dispatch(agentAction.getStatisticCommissionListing.request(buildParams));
+    dispatch(agentAction.getStatisticCommissionType.request(buildParams));
     router.push('#' + stringify(buildParams), undefined, { shallow: true });
   }
 
@@ -142,7 +160,8 @@ export default function Listing() {
     downloadLink(
       IDENTITY_API_URL +
         'exports/statistic-commission?' +
-        stringify(currentParamsRef.current), "Thống kê hoa hồng đại lý.xlsx"
+        stringify(currentParamsRef.current),
+      'Thống kê hoa hồng đại lý.xlsx'
     );
   }
 
@@ -153,13 +172,56 @@ export default function Listing() {
   // define column of table
   const columns = useMemo(() => {
     return [
-      { id: 'index', type: CellTypes.Index, label: '#', minWidth: 70 },
+      { id: 'index', type: CellTypes.Index, label: 'STT', minWidth: 70 },
+      {
+        id: 'phone',
+        label: 'Số điện thoại',
+        minWidth: 90,
+        render: x => PhoneClick(x, router)
+      },
       { id: 'agent_name', label: 'Tên đại lý', minWidth: 90 },
-      { id: 'phone', label: 'Số điện thoại', minWidth: 90 },
-      { id: 'customer_id', label: 'Mã khách hàng', minWidth: 90 },
-      { id: 'amount', type: CellTypes.Money, label: 'Tiền hoa hồng', minWidth: 90 }
+      { id: 'contract_no', label: 'Số hợp đồng', minWidth: 90 },
+      {
+        id: 'manage_by',
+        label: 'NVCS',
+        minWidth: 90,
+        render: x => getUsernameById(x.manage_by)
+      },
+      {
+        id: 'contract_date',
+        label: 'Ngày ký',
+        minWidth: 90,
+        type: CellTypes.Date
+      },
+      {
+        id: 'commission_type_id',
+        label: 'Hình thức nhận hoa hồng',
+        minWidth: 120,
+        format: v => CommissionTypeData.find(x => x.value == v)?.label || v
+      },
+      {
+        id: 'deposit_amount',
+        type: CellTypes.Money,
+        label: 'Tiền nạp',
+        align: 'right',
+        minWidth: 90
+      },
+      {
+        id: 'refund_amount',
+        type: CellTypes.Money,
+        label: 'Tiền huỷ',
+        align: 'right',
+        minWidth: 90
+      },
+      {
+        id: 'amount',
+        type: CellTypes.Money,
+        label: 'Hoa hồng',
+        align: 'right',
+        minWidth: 90
+      }
     ];
-  }, []);
+  }, [router, getUsernameById]);
 
   return (
     <Page BreadcrumbRender={<BreadCrumb options={BC_data} />}>
@@ -178,7 +240,7 @@ export default function Listing() {
           <SelectFilter
             sx={{ width: 200 }}
             dataSource={CommissionTypeData}
-            label="Kiểu nhận hoa hồng"
+            label="Hình thức nhận"
             onChange={handleChange('commission_type_id')}
             value={input.commission_type_id}
             size="small"
@@ -191,7 +253,9 @@ export default function Listing() {
             managerTypeSx={{ width: 200 }}
             managerSx={{ width: 200 }}
           />
+        </Stack>
 
+        <Stack direction="row" gap={2} flexWrap="wrap" mt={2}>
           <SelectFilter
             sx={{ width: 200 }}
             dataSource={KeywordTypeData}
@@ -202,7 +266,7 @@ export default function Listing() {
           />
 
           <TextField
-            sx={{ minWidth: 300, flex: 1 }}
+            sx={{ width: 408 }}
             label="Từ khoá"
             variant="outlined"
             onBlur={handleBlur}
@@ -221,7 +285,7 @@ export default function Listing() {
             content="Tìm kiếm"
             theme="buttonSearchSm"
           />
-          
+
           <CustomButton
             width={70}
             onClick={handleDownload}
@@ -230,9 +294,9 @@ export default function Listing() {
           />
         </Stack>
       </Box>
-      {result?.items && (
+      {typeResult && (
         <Box fullWidth>
-          <StatisticInfo result={result} />
+          <StatisticInfo2 result={typeResult} />
         </Box>
       )}
       <Box
@@ -253,42 +317,105 @@ export default function Listing() {
   );
 }
 
-const INFOCOLUMNS = [
-  { id: 'type', label: 'Loại', minWidth: 90 },
-  { id: 'total', label: 'Số lượng', minWidth: 90, align: 'right' },
+const INFOCOLUMNS2 = [
   {
-    id: 'money',
+    id: 'name',
+    label: 'Hình thức hoa hồng',
+    minWidth: 120,
+    labelTotal: 'Tổng'
+  },
+  {
+    id: 'total',
+    label: 'Số ĐL',
+    minWidth: 100,
+    align: 'right',
+    hasTotal: true
+  },
+  {
+    id: 'commission_amount',
     format: formatOnlyNumber,
-    label: 'Tiền',
-    minWidth: 90,
-    align: 'right'
+    label: 'Hoa hồng',
+    minWidth: 110,
+    align: 'right',
+    hasTotal: true
+  },
+  {
+    id: 'etax_amount',
+    format: formatOnlyNumber,
+    label: 'Thuế TNCN',
+    minWidth: 110,
+    align: 'right',
+    hasTotal: true
+  },
+  {
+    id: 'amount',
+    format: formatOnlyNumber,
+    label: 'Thực lĩnh',
+    minWidth: 110,
+    align: 'right',
+    hasTotal: true
   }
 ];
-const HEADER = ['', 'deposit_', 'refund_', 'payment_', 'transfer_'];
-const HEADERNAME = [
-  'Hoa hồng',
-  'Nạp tiền',
-  'Huỷ nạp tiền',
-  'Thanh toán',
-  'Chuyển tiền'
-];
 
-function StatisticInfo({ result }) {
+function StatisticInfo2({ result: lst }) {
   const rows = useMemo(() => {
-    if (result == null) return [];
-
-    return HEADER.map((v, i) => ({
-      id: i,
-      type: HEADERNAME[i],
-      total: result[v + 'total'] || 0,
-      money: result[v + 'amount'] || 0
-    }));
-  }, [result]);
+    if (!lst) return [];
+    return COMMISSION_TYPE.map(x => {
+      const cur = lst.find(y => y.commission_type_id == x.value);
+      return {
+        id: x.value,
+        name: x.label,
+        total: cur?.total || 0,
+        commission_amount: cur?.commission_amount || 0,
+        etax_amount: cur?.etax_amount || 0,
+        amount: cur?.amount || 0
+      };
+    });
+  }, [lst]);
 
   return (
     <CollapseList title="Tổng">
-      <SimpleTable columns={INFOCOLUMNS} rows={rows} />
+      <SimpleTable columns={INFOCOLUMNS2} rows={rows} />
     </CollapseList>
   );
 }
 
+// const INFOCOLUMNS = [
+//   { id: 'type', label: 'Loại', minWidth: 90 },
+//   { id: 'total', label: 'Số lượng', minWidth: 90, align: 'right' },
+//   {
+//     id: 'money',
+//     format: formatOnlyNumber,
+//     label: 'Số tiền',
+//     minWidth: 90,
+//     align: 'right'
+//   }
+// ];
+
+// const HEADER = ['', 'deposit_', 'refund_', 'payment_', 'transfer_'];
+// const HEADERNAME = [
+//   'Hoa hồng',
+//   'Nạp tiền',
+//   'Huỷ nạp tiền',
+//   'Thanh toán',
+//   'Chuyển tiền'
+// ];
+
+// function StatisticInfo({ result }) {
+//   const rows = useMemo(() => {
+//     if (result == null) return [];
+
+//     return HEADER.map((v, i) => ({
+//       id: i,
+//       type: HEADERNAME[i],
+//       total: result[v + 'total'] || 0,
+//       money: result[v + 'amount'] || 0
+//     }));
+//   }, [result]);
+
+//   return (
+//     <CollapseList title="Tổng">
+//       <SimpleTable columns={INFOCOLUMNS} rows={rows} />
+//     </CollapseList>
+//   );
+// }

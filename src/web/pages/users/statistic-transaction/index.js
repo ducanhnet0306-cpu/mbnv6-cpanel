@@ -25,10 +25,41 @@ import {
   getOnlyDate,
   CellTypes
 } from 'utils';
+import { Button } from '@mui/material';
 
 const limit = 20;
 
 const BC_data = [{ label: 'Thống kê' }, { label: 'Giao dịch' }];
+
+const HEADER = [
+  '',
+  'deposit_',
+  'deposit_refund_',
+  'payment_',
+  'payment_refund_',
+  'transfer_',
+  'transfer_refund_',
+  'fee_',
+  'fee_refund_'
+];
+const HEADERNAME = [
+  'Số dư',
+  'Nạp tiền',
+  'Huỷ nạp tiền',
+  'Thanh toán',
+  'Huỷ thanh toán',
+  'Chuyển tiền',
+  'Huỷ chuyển tiền',
+  'Phí',
+  'Huỷ phí'
+];
+
+const AMOUNTTYPE = [{ label: 'Tất cả', value: 'all' }].concat(
+  HEADER.map((x, i) => ({
+    label: HEADERNAME[i],
+    value: x + 'amount'
+  }))
+);
 
 // const IDENTITY_API_URL = process.env.IDENTITY_API_URL + '/v1/';
 const IDENTITY_API_URL = process.env.MBNV6_API_URL + '/identity/v1/';
@@ -55,51 +86,57 @@ const KeywordTypeData = [
 
 const TYPESTATISTIC = ['deposit', 'payment', 'transfer', 'fee'];
 const TYPELANGSTATISTIC = ['Nạp', 'Thanh toán', 'Chuyển tiền', 'Phí'];
+const COLORSEPARATE = [
+  '#dd629b',
+  '#bb62dd',
+  '#6264dd',
+  '#62a8dd',
+  '#62dddc',
+  '#62dd98',
+  '#9edd62',
+  '#ddaf62'
+];
 
 const GROUPS = (() => {
-  let startColumns = 5;
-  let groupItem = 4;
-  return TYPELANGSTATISTIC.map((x, i) => ({
-    id: x,
-    label: x,
-    start: startColumns + i * groupItem,
-    end: startColumns + groupItem - 1 + i * groupItem,
+  let startColumns = 4;
+  let groupItem = 2;
+  const db = [];
+  let i = 0;
+  TYPELANGSTATISTIC.forEach(x => {
+    db.push({
+      id: x,
+      label: x,
+      start: startColumns,
+      end: startColumns + groupItem - 1,
+      align: 'center',
+      color: COLORSEPARATE[i++]
+    });
+    startColumns += groupItem;
+    db.push({
+      id: 'refund_' + x,
+      label: 'Huỷ ' + x,
+      start: startColumns,
+      end: startColumns + groupItem - 1,
+      align: 'center',
+      color: COLORSEPARATE[i++]
+    });
+    startColumns += groupItem;
+  });
+
+  return db.concat({
+    id: '_rest',
+    label: 'Số dư',
+    start: startColumns,
+    end: startColumns + 2,
     align: 'center'
-  }));
+  });
 })();
 
-const RECORDCOLUMN = [
-  { id: 'index', type: CellTypes.Index, label: '#', minWidth: 70 },
-  { id: 'phone', label: 'Số điện thoại', minWidth: 90 },
-  { id: 'user_id', label: 'User Id', minWidth: 90 },
-  { id: 'account_id', label: 'Mã tài khoản', minWidth: 90 },
-
-  ...(() => {
-    const db = [];
-    TYPESTATISTIC.forEach((x, i) => {
-      ['_total', '_amount', '_refund_total', '_refund_amount'].forEach(y => {
-        db.push({
-          id: x + y,
-          label: x + y,
-          type: CellTypes.Index
-        });
-      });
-    });
-    return db;
-  })(),
-  {
-    id: 'amount',
-    type: CellTypes.Money,
-    label: 'Tiền phát sinh',
-    minWidth: 90
-  },
-  {
-    id: 'balance_amount',
-    type: CellTypes.Money,
-    label: 'Tiền tài khoản',
-    minWidth: 90
-  }
-];
+const PhoneClick = (row, router) => (
+  <Button onClick={() => router.push('/users/login-info#id=' + row.user_id)}>
+    {row.phone}
+  </Button>
+);
 
 export default function Listing() {
   const router = useRouter();
@@ -118,6 +155,7 @@ export default function Listing() {
       keyword,
       keyword_type,
       statistic_date,
+      amount_type,
       balance_amount_start,
       balance_amount_end,
       manage_by,
@@ -127,6 +165,7 @@ export default function Listing() {
     return {
       keyword,
       keyword_type: +keyword_type || 1,
+      amount_type: amount_type || 'all',
       balance_amount_start: +balance_amount_start || 0,
       balance_amount_end: +balance_amount_end || 0,
       statistic_date: statistic_date || getOnlyDate(firstDay),
@@ -200,6 +239,62 @@ export default function Listing() {
     handleChange('keyword')(e.target.value);
   }
 
+  const RECORDCOLUMN = useMemo(() => {
+    return [
+      { id: 'index', type: CellTypes.Index, label: '#', minWidth: 70 },
+      {
+        id: 'phone',
+        label: 'Số điện thoại',
+        minWidth: 90,
+        render: x => PhoneClick(x, router)
+      },
+      { id: 'full_name', label: 'Tên tài khoản', minWidth: 120 },
+
+      ...(() => {
+        const db = [];
+        TYPESTATISTIC.forEach((x, i) => {
+          const Color = COLORSEPARATE.slice(i * 2, i * 2 + 2);
+          const SubType = ['Số lượng', 'Số tiền'];
+          ['_total', '_amount', '_refund_total', '_refund_amount'].forEach(
+            (y, i) => {
+              db.push({
+                id: x + y,
+                type: CellTypes.Money,
+                align: 'right',
+                minWidth: 100,
+                label: SubType[parseInt(i % 2)],
+                color: Color[parseInt(i / 2)]
+              });
+            }
+          );
+        });
+        return db;
+      })(),
+
+      {
+        id: 'balance_amount',
+        type: CellTypes.Money,
+        label: 'Số dư tài khoản',
+        minWidth: 130,
+        align: 'right'
+      },
+      {
+        id: 'bonus',
+        type: CellTypes.Money,
+        label: 'Số dư khuyến mãi',
+        minWidth: 140,
+        align: 'right'
+      },
+      {
+        id: 'amount',
+        type: CellTypes.Money,
+        label: 'Tổng số dư',
+        minWidth: 120,
+        align: 'right'
+      }
+    ];
+  }, [router]);
+
   return (
     <Page BreadcrumbRender={<BreadCrumb options={BC_data} />}>
       <Box fullWidth>
@@ -214,6 +309,15 @@ export default function Listing() {
             error={input.statistic_date === null}
           />
 
+          <SelectFilter
+            sx={{ width: 200 }}
+            dataSource={AMOUNTTYPE}
+            label="Loại tiền"
+            onChange={handleChange('amount_type')}
+            value={input.amount_type}
+            size="small"
+          />
+
           <MoneyTextBox
             sx={{ minWidth: 180 }}
             value={input.balance_amount_start}
@@ -221,6 +325,7 @@ export default function Listing() {
             label="Số tiền từ"
             error={input.balance_amount_start > input.balance_amount_end}
             errorMessage=" "
+            disabled={input.amount_type==="all"}
           />
 
           <MoneyTextBox
@@ -230,6 +335,7 @@ export default function Listing() {
             label="Số tiền đến"
             error={input.balance_amount_start > input.balance_amount_end}
             errorMessage=" "
+            disabled={input.amount_type==="all"}
           />
 
           <NVCSSelection
@@ -239,7 +345,8 @@ export default function Listing() {
             managerTypeSx={{ width: 200 }}
             managerSx={{ width: 200 }}
           />
-  
+        </Stack>
+        <Stack direction="row" gap={2} flexWrap="wrap" mt={2}>
           <SelectFilter
             sx={{ width: 200 }}
             dataSource={KeywordTypeData}
@@ -250,7 +357,7 @@ export default function Listing() {
           />
 
           <TextField
-            sx={{ minWidth: 300, flex: 1 }}
+            sx={{ width: 400 }}
             label="Từ khoá"
             variant="outlined"
             onBlur={handleBlur}
@@ -309,32 +416,10 @@ const INFOCOLUMNS = [
   {
     id: 'money',
     format: formatOnlyNumber,
-    label: 'Tiền',
+    label: 'Số tiền',
     minWidth: 90,
     align: 'right'
   }
-];
-const HEADER = [
-  '',
-  'deposit_',
-  'deposit_refund_',
-  'payment_',
-  'payment_refund_',
-  'transfer_',
-  'transfer_refund_',
-  'fee_',
-  'fee_refund_'
-];
-const HEADERNAME = [
-  'Giao dịch',
-  'Nạp tiền',
-  'Huỷ nạp tiền',
-  'Thanh toán',
-  'Huỷ thanh toán',
-  'Chuyển tiền',
-  'Huỷ chuyển tiền',
-  'Phí thực hiện',
-  'Phí huỷ'
 ];
 
 function StatisticInfo({ result }) {

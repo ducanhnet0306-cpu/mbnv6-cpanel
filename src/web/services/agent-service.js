@@ -2,6 +2,7 @@ import { stringify } from 'query-string';
 import { useApi } from './api';
 
 const IDENTITY_API_URL = process.env.MBNV6_API_URL + '/identity/v1/';
+// const IDENTITY_API_URL = process.env.IDENTITY_API_URL + '/v1/';
 const usePrivateApi = () => useApi(IDENTITY_API_URL, true);
 
 export const agentServices = {
@@ -36,7 +37,12 @@ export const agentServices = {
     usePrivateApi().get(`agents/statistic-posting?${stringify(p)}`),
 
   getStatisticCommissionListing: p =>
-    getTotalWrapper('agents/statistic-commission', p, '/listing')
+    getTotalWrapper('agents/statistic-commission', p, '/listing'),
+
+  getStatisticCommissionType: p =>
+    usePrivateApi().get(
+      `agents/statistic-commission-type/total?${stringify(p)}`
+    )
 };
 
 async function getTotalWrapper(uri, p, path = '') {

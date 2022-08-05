@@ -1,6 +1,5 @@
 import { CheckBoxOutlineBlank } from '@mui/icons-material';
 import CheckIcon from '@mui/icons-material/Check';
-import ClearIcon from '@mui/icons-material/Clear';
 import { Stack, TablePagination } from '@mui/material';
 import Pagination from '@mui/material/Pagination';
 import { styled } from '@mui/material/styles';
@@ -9,8 +8,8 @@ import { useMemo } from 'react';
 import {
   CellTypes,
   dateOnlyFormat,
-  formatCurrency,
-  formatDateTime
+  formatDateTime,
+  formatOnlyNumber
 } from 'utils';
 const {
   Table,
@@ -65,7 +64,7 @@ function RenderGroup(groups, size) {
       align={column.align}
       colSpan={column.end - column.start + 1}
     >
-      <div style={{ fontWeight: 700 }}>{column.label}</div>
+      <div style={{ fontWeight: 700, color: column.color }}>{column.label}</div>
     </StyledTableCell>
   ));
 }
@@ -77,7 +76,7 @@ function RenderColumn(columns) {
       align={column.align}
       style={{ minWidth: column.minWidth, width: column.width }}
     >
-      <div style={{ fontWeight: 700 }}>{column.label}</div>
+      <div style={{ fontWeight: 700, color: column.color }}>{column.label}</div>
     </StyledTableCell>
   ));
 }
@@ -94,11 +93,30 @@ export function renderImage(value) {
 }
 
 function RenderRow(columns, rows) {
-  return rows.map((row, index) => {
+  const totalRow = { id: '_total' };
+  let hasTotalRow = false;
+  columns.forEach(x => {
+    if (x.hasTotal) {
+      totalRow[x.id] = 0;
+      hasTotalRow = true;
+    } else {
+      totalRow[x.id] = '';
+    }
+    if (x.labelTotal) {
+      totalRow[x.id] = x.labelTotal;
+    }
+  });
+
+
+  const renderRow = rows.concat(totalRow).map((row, index) => {
     return (
       <StyledTableRow key={row?.id !== undefined ? row.id : index}>
         {columns.map(column => {
           let value = row[column.id];
+          if (column.hasTotal && index < rows.length) {
+            totalRow[column.id] += value;
+          }
+          let align = column.align;
 
           if (column.render) {
             value = column.render(row, index);
@@ -117,14 +135,19 @@ function RenderRow(columns, rows) {
             } else if (type === CellTypes.Image) {
               value = renderImage(value);
             } else if (type === CellTypes.Money) {
-              value = formatCurrency(value);
+              value = formatOnlyNumber(value);
+              align = align || 'right';
             } else if (type === CellTypes.Date) {
               value = formatDateTime(value, dateOnlyFormat);
             }
           }
 
           return (
-            <TableCell key={column.id} align={column.align}>
+            <TableCell
+              sx={{ fontWeight: index == rows.length ? 750 : undefined }}
+              key={column.id}
+              align={align}
+            >
               {value}
             </TableCell>
           );
@@ -132,6 +155,11 @@ function RenderRow(columns, rows) {
       </StyledTableRow>
     );
   });
+
+  if (!hasTotalRow) {
+    return renderRow.slice(0, -1);
+  }
+  return renderRow;
 }
 
 function RenderPagination(dynamicPage, props) {
