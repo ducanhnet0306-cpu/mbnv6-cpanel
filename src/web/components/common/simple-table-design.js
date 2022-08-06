@@ -107,8 +107,7 @@ function RenderRow(columns, rows) {
     }
   });
 
-
-  const renderRow = rows.concat(totalRow).map((row, index) => {
+  const renderRow = rows.map((row, index) => {
     return (
       <StyledTableRow key={row?.id !== undefined ? row.id : index}>
         {columns.map(column => {
@@ -156,9 +155,9 @@ function RenderRow(columns, rows) {
     );
   });
 
-  if (!hasTotalRow) {
-    return renderRow.slice(0, -1);
-  }
+  //if (!hasTotalRow) {
+  //  return renderRow.slice(0, -1);
+  //}
   return renderRow;
 }
 
