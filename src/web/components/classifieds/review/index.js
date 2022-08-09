@@ -1,5 +1,3 @@
-import { MainContent } from 'components/layout/common';
-import { resources } from 'resources';
 import { useDispatch, useSelector } from 'react-redux';
 import { useEffect, useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
@@ -34,7 +32,6 @@ import * as yup from 'yup';
 import {
   formatDateTime,
   MSG_TYPES,
-  phone11Pattern,
   REFER_TYPES,
   CLASSIFIED_STATES,
   defaultDateFormat
@@ -65,7 +62,6 @@ const titleMaxLength = 70;
 const bodyMaxLength = 2000;
 
 const refer_type_id = REFER_TYPES.CLASSIFIEDS;
-const dateTimeFormat = 'HH:mm dd/MM/yyyy';
 
 const buttonIds = { save: 'save', save_and_next: 'save_and_next' };
 
@@ -240,28 +236,14 @@ const ReviewClassified = () => {
     }
   }, []);
 
-  // Chọn Tỉnh/thành và Quận/Huyện.
+  // Lấy danh sách Tỉnh/Thành.
   useEffect(() => {
     if (citiesConfigs) {
-      // Lấy danh sách Tỉnh/Thành.
       cities = [];
       const cityIds = citiesConfigs['0']?.childs || [];
       cityIds.forEach(cityId => {
         cities.push(citiesConfigs[cityId]);
       });
-
-      let defaultCityId = cityIds[0];
-
-      // Lấy danh sách Quận/Huyện.
-      const districts = [];
-      const districtIds = citiesConfigs[defaultCityId]?.childs || [];
-      districtIds.forEach(districtId => {
-        districts.push(citiesConfigs[districtId]);
-      });
-
-      setDistricts(districts);
-      setValue('city_id', defaultCityId);
-      setValue('district_id', districtIds[0]);
     }
   }, [citiesConfigs]);
 
@@ -277,24 +259,14 @@ const ReviewClassified = () => {
   // Load xong thông tin tin đăng + thông tin phụ trợ.
   useEffect(() => {
     if (classified && citiesConfigs && getCategoryConfig) {
-      // Set lại thông tin Tỉnh/Thành, Quận/Huyện.
-      const currentValue = getValues();
-      let { city_id } = currentValue;
-      // Chỉ load lại city, district khi đã bị thay đổi so với mặc định.
-      if (currentValue.district_id !== classified.district_id) {
-        let city = cities.find(
-          city => city.childs && city.childs.includes(classified.district_id)
-        );
-        if (city && city.id !== city_id) {
-          city_id = city.id;
-          const districts = [];
-          const districtIds = citiesConfigs[city_id]?.childs;
-          districtIds.forEach(districtId => {
-            districts.push(citiesConfigs[districtId]);
-          });
-          setDistricts(districts);
-        }
-      }
+      // Load danh sách Quận/Huyện.
+      let { city_id } = classified;
+      const districts = [];
+      const districtIds = citiesConfigs[city_id]?.childs || [];
+      districtIds.forEach(districtId => {
+        districts.push(citiesConfigs[districtId]);
+      });
+      setDistricts(districts);
 
       // Thông tin chuyên mục.
       let categoryName = getCategoryConfig[classified.category_id]?.name;
@@ -305,7 +277,7 @@ const ReviewClassified = () => {
       const images = classified.images || [];
 
       // Reset form data.
-      reset({ ...currentValue, ...classified, category, images });
+      reset({ ...formDefaultValues, ...classified, category, images });
 
       // Gọi api lấy posting configs.
       getPostingConfigs(classified.flow_id);
@@ -405,8 +377,8 @@ const ReviewClassified = () => {
     if (success) {
       router.push(
         {
-          pathname: '/classifieds/review',
-          hash: stringify({ id: response.id })
+          pathname: router.pathname,
+          hash: stringify({ id: response.classified.id })
         },
         null,
         { shallow: true }
@@ -462,286 +434,288 @@ const ReviewClassified = () => {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
-      <Grid container spacing={defaultSpacing} mb={16} pt={2}>
+      <Grid container spacing={defaultSpacing} mb={16}>
         {/* Thông tin chính. */}
         <Grid item xs={7}>
-          <Stack spacing={defaultSpacing} direction="row">
-            <Controller
-              name="id"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  label="Mã tin đăng"
-                  size={defaultSize}
-                  sx={defaultSx}
-                  disabled
-                />
-              )}
-            />
-
-            <Controller
-              name="category"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  label="Chuyên mục"
-                  size={defaultSize}
-                  sx={defaultSx}
-                  disabled
-                />
-              )}
-            />
-          </Stack>
-
-          <Stack spacing={defaultSpacing} direction="row" sx={{ pt: 2 }}>
-            <FormControl>
-              <InputLabel id="city_id_label">Tỉnh/thành</InputLabel>
+          <Stack direction="column" gap={2}>
+            <Stack spacing={defaultSpacing} direction="row">
               <Controller
-                name="city_id"
+                name="id"
                 control={control}
                 render={({ field }) => (
-                  <Select
+                  <TextField
                     {...field}
-                    labelId="city_id_label"
-                    label="Tỉnh/thành"
-                    sx={defaultSx}
+                    label="Mã tin đăng"
                     size={defaultSize}
+                    sx={defaultSx}
                     disabled
-                  >
-                    {cities.map(item => (
-                      <MenuItem key={item.id} value={item.id}>
-                        {item.name}
-                      </MenuItem>
-                    ))}
-                  </Select>
+                  />
                 )}
               />
-            </FormControl>
 
-            <FormControl>
-              <InputLabel id="district_id_label">Quận/huyện</InputLabel>
               <Controller
-                name="district_id"
+                name="category"
                 control={control}
                 render={({ field }) => (
-                  <Select
+                  <TextField
                     {...field}
-                    labelId="district_id_label"
-                    label="Quận/huyện"
-                    sx={defaultSx}
+                    label="Chuyên mục"
                     size={defaultSize}
+                    sx={defaultSx}
                     disabled
-                  >
-                    {districts.map(item => (
-                      <MenuItem key={item.id} value={item.id}>
-                        {item.name}
-                      </MenuItem>
-                    ))}
-                  </Select>
+                  />
                 )}
               />
-            </FormControl>
+            </Stack>
+
+            <Stack spacing={defaultSpacing} direction="row">
+              <FormControl>
+                <InputLabel id="city_id_label">Tỉnh/thành</InputLabel>
+                <Controller
+                  name="city_id"
+                  control={control}
+                  render={({ field }) => (
+                    <Select
+                      {...field}
+                      labelId="city_id_label"
+                      label="Tỉnh/thành"
+                      sx={defaultSx}
+                      size={defaultSize}
+                      disabled
+                    >
+                      {cities.map(item => (
+                        <MenuItem key={item.id} value={item.id}>
+                          {item.name}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  )}
+                />
+              </FormControl>
+
+              <FormControl>
+                <InputLabel id="district_id_label">Quận/huyện</InputLabel>
+                <Controller
+                  name="district_id"
+                  control={control}
+                  render={({ field }) => (
+                    <Select
+                      {...field}
+                      labelId="district_id_label"
+                      label="Quận/huyện"
+                      sx={defaultSx}
+                      size={defaultSize}
+                      disabled
+                    >
+                      {districts.map(item => (
+                        <MenuItem key={item.id} value={item.id}>
+                          {item.name}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  )}
+                />
+              </FormControl>
+            </Stack>
+
+            <Stack spacing={defaultSpacing}>
+              <Controller
+                name="title"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    placeholder="Vui lòng nhập tiếng Việt có dấu"
+                    label={`Tiêu đề (${field.value.length}/${titleMaxLength})`}
+                    size={defaultSize}
+                    inputProps={{ maxLength: titleMaxLength }}
+                    error={!!errors.title}
+                    helperText={errors.title?.message}
+                    sx={{ maxWidth: '700px' }}
+                  />
+                )}
+              />
+
+              <Controller
+                name="body"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    multiline
+                    minRows={3}
+                    placeholder="Vui lòng nhập tiếng Việt có dấu"
+                    label={`Nội dung (${field.value.length}/${bodyMaxLength})`}
+                    size={defaultSize}
+                    inputProps={{ maxLength: bodyMaxLength }}
+                    error={!!errors.body}
+                    helperText={errors.body?.message}
+                    sx={{ maxWidth: '700px' }}
+                  />
+                )}
+              />
+
+              <Upload
+                name="images"
+                title="Hình ảnh"
+                multiple
+                refer_type_id={refer_type_id}
+                onChange={onFilesChange}
+                data={watch('images')}
+              />
+
+              <div>
+                <LabelWrapper>Link hiển thị:</LabelWrapper>
+                <a href={url} target="_blank">
+                  {url}
+                </a>
+              </div>
+
+              <Controller
+                name="video_url"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    label="Link youtube"
+                    size={defaultSize}
+                    sx={{ maxWidth: '700px' }}
+                  />
+                )}
+              />
+            </Stack>
+
+            <Stack spacing={defaultSpacing} direction="row">
+              <Controller
+                name="contact_name"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    label="Tên liên hệ"
+                    size={defaultSize}
+                    sx={defaultSx}
+                  />
+                )}
+              />
+
+              <Controller
+                name="phone"
+                control={control}
+                render={({ field }) => (
+                  <PhoneInput
+                    {...field}
+                    sx={defaultSx}
+                    label="Số điện thoại"
+                    size={defaultSize}
+                    error={!!errors.phone}
+                    allow11Digits
+                    helperText={errors.phone?.message}
+                  />
+                )}
+              />
+            </Stack>
+
+            <Stack spacing={defaultSpacing} direction="row">
+              <Controller
+                name="updated_by"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    value={getUsernameById(field.value)}
+                    label="Người sửa"
+                    size={defaultSize}
+                    sx={defaultSx}
+                    disabled
+                  />
+                )}
+              />
+
+              <Controller
+                name="updated"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    value={formatDateTime(field.value)}
+                    label="Ngày sửa"
+                    size={defaultSize}
+                    sx={defaultSx}
+                    disabled
+                  />
+                )}
+              />
+            </Stack>
+
+            <Stack spacing={defaultSpacing} direction="row">
+              <Controller
+                name="created_by"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    value={getUsernameById(field.value)}
+                    label="Người tạo"
+                    size={defaultSize}
+                    sx={defaultSx}
+                    disabled
+                  />
+                )}
+              />
+
+              <Controller
+                name="created"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    value={formatDateTime(field.value)}
+                    label="Ngày tạo"
+                    size={defaultSize}
+                    sx={defaultSx}
+                    disabled
+                  />
+                )}
+              />
+            </Stack>
+
+            <Stack spacing={defaultSpacing} direction="row">
+              <Controller
+                name="processed_by"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    value={getUsernameById(field.value)}
+                    label="Người duyệt"
+                    size={defaultSize}
+                    sx={defaultSx}
+                    disabled
+                  />
+                )}
+              />
+
+              <Controller
+                name="processed_at"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    value={formatDateTime(field.value)}
+                    label="Ngày duyệt"
+                    size={defaultSize}
+                    sx={defaultSx}
+                    disabled
+                  />
+                )}
+              />
+            </Stack>
+
+            {/* Lỗi tin đăng. */}
+            {watch('process_state') == CLASSIFIED_STATES.REJECTED &&
+              renderClassifiedErrors()}
           </Stack>
-
-          <Stack spacing={defaultSpacing} sx={{ pt: 2 }}>
-            <Controller
-              name="title"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  placeholder="Vui lòng nhập tiếng Việt có dấu"
-                  label={`Tiêu đề (${field.value.length}/${titleMaxLength})`}
-                  size={defaultSize}
-                  inputProps={{ maxLength: titleMaxLength }}
-                  error={!!errors.title}
-                  helperText={errors.title?.message}
-                  sx={{ maxWidth: '700px' }}
-                />
-              )}
-            />
-
-            <Controller
-              name="body"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  multiline
-                  minRows={3}
-                  placeholder="Vui lòng nhập tiếng Việt có dấu"
-                  label={`Nội dung (${field.value.length}/${bodyMaxLength})`}
-                  size={defaultSize}
-                  inputProps={{ maxLength: bodyMaxLength }}
-                  error={!!errors.body}
-                  helperText={errors.body?.message}
-                  sx={{ maxWidth: '700px' }}
-                />
-              )}
-            />
-
-            <Upload
-              name="images"
-              title="Hình ảnh"
-              multiple
-              refer_type_id={refer_type_id}
-              onChange={onFilesChange}
-              data={watch('images')}
-            />
-
-            <div>
-              <LabelWrapper>Link hiển thị:</LabelWrapper>
-              <a href={url} target="_blank">
-                {url}
-              </a>
-            </div>
-
-            <Controller
-              name="video_url"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  label="Link youtube"
-                  size={defaultSize}
-                  sx={{ maxWidth: '700px' }}
-                />
-              )}
-            />
-          </Stack>
-
-          <Stack spacing={defaultSpacing} direction="row" sx={{ pt: 2 }}>
-            <Controller
-              name="contact_name"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  label="Tên liên hệ"
-                  size={defaultSize}
-                  sx={defaultSx}
-                />
-              )}
-            />
-
-            <Controller
-              name="phone"
-              control={control}
-              render={({ field }) => (
-                <PhoneInput
-                  {...field}
-                  sx={defaultSx}
-                  label="Số điện thoại"
-                  size={defaultSize}
-                  error={!!errors.phone}
-                  allow11Digits
-                  helperText={errors.phone?.message}
-                />
-              )}
-            />
-          </Stack>
-
-          <Stack spacing={defaultSpacing} direction="row" sx={{ pt: 2 }}>
-            <Controller
-              name="updated_by"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  value={getUsernameById(field.value)}
-                  label="Người sửa"
-                  size={defaultSize}
-                  sx={defaultSx}
-                  disabled
-                />
-              )}
-            />
-
-            <Controller
-              name="updated"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  value={formatDateTime(field.value)}
-                  label="Ngày sửa"
-                  size={defaultSize}
-                  sx={defaultSx}
-                  disabled
-                />
-              )}
-            />
-          </Stack>
-
-          <Stack spacing={defaultSpacing} direction="row" sx={{ pt: 2 }}>
-            <Controller
-              name="created_by"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  value={getUsernameById(field.value)}
-                  label="Người tạo"
-                  size={defaultSize}
-                  sx={defaultSx}
-                  disabled
-                />
-              )}
-            />
-
-            <Controller
-              name="created"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  value={formatDateTime(field.value)}
-                  label="Ngày tạo"
-                  size={defaultSize}
-                  sx={defaultSx}
-                  disabled
-                />
-              )}
-            />
-          </Stack>
-
-          <Stack spacing={defaultSpacing} direction="row" sx={{ pt: 2 }}>
-            <Controller
-              name="processed_by"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  value={getUsernameById(field.value)}
-                  label="Người duyệt"
-                  size={defaultSize}
-                  sx={defaultSx}
-                  disabled
-                />
-              )}
-            />
-
-            <Controller
-              name="processed_at"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  value={formatDateTime(field.value)}
-                  label="Ngày duyệt"
-                  size={defaultSize}
-                  sx={defaultSx}
-                  disabled
-                />
-              )}
-            />
-          </Stack>
-
-          {/* Lỗi tin đăng. */}
-          {watch('process_state') == CLASSIFIED_STATES.REJECTED &&
-            renderClassifiedErrors()}
         </Grid>
 
         <Grid item xs="auto">
@@ -750,133 +724,135 @@ const ReviewClassified = () => {
 
         {/* Thông tin mở rộng (vehicles, projects, ...). */}
         <Grid item xs={4}>
-          {classified && (
-            <CollapseList title="Thông tin">
-              <List>
-                <ListItem>
-                  <ListItemIcon>
-                    <FiberManualRecord
-                      fontSize="small"
-                      sx={{ width: 5, m: 0.5 }}
-                    />
-                    <Typography variant="subtitle1">
-                      Trạng thái:{' '}
-                      {getProcessState(classified?.process_state ?? 0)} - Trạng
-                      thái tin: {getStatus(classified?.status_id ?? 0)}
-                    </Typography>
-                  </ListItemIcon>
-                </ListItem>
-                <ListItem>
-                  <ListItemIcon>
-                    <FiberManualRecord
-                      fontSize="small"
-                      sx={{ width: 5, m: 0.5 }}
-                    />
-                    <Typography variant="subtitle1">
-                      Ngày tạo:{' '}
-                      {formatDateTime(
-                        classified?.created ?? '',
-                        defaultDateFormat
-                      )}
-                    </Typography>
-                  </ListItemIcon>
-                </ListItem>
-                <ListItem>
-                  <ListItemIcon>
-                    <FiberManualRecord
-                      fontSize="small"
-                      sx={{ width: 5, m: 0.5 }}
-                    />
-                    <Typography variant="subtitle1">
-                      Ngày hiển thị:{' '}
-                      {formatDateTime(
-                        classified?.publish_at ?? '',
-                        defaultDateFormat
-                      )}
-                    </Typography>
-                  </ListItemIcon>
-                </ListItem>
-                <ListItem>
-                  <ListItemIcon>
-                    <FiberManualRecord
-                      fontSize="small"
-                      sx={{ width: 5, m: 0.5 }}
-                    />
-                    <Typography variant="subtitle1">
-                      Dịch vụ: {getServices(classified?.service_id ?? 0)}
-                    </Typography>
-                  </ListItemIcon>
-                </ListItem>
-                {classified.service_id > 0 && (
+          <Stack direction="column" gap={2}>
+            {classified && (
+              <CollapseList title="Thông tin">
+                <List>
                   <ListItem>
                     <ListItemIcon>
                       <FiberManualRecord
                         fontSize="small"
                         sx={{ width: 5, m: 0.5 }}
                       />
-
                       <Typography variant="subtitle1">
-                        Ngày dịch vụ: Từ{' '}
-                        {formatDateTime(classified.service_start)} đến{' '}
-                        {formatDateTime(classified.service_end)}
+                        Trạng thái:{' '}
+                        {getProcessState(classified?.process_state ?? 0)} -
+                        Trạng thái tin: {getStatus(classified?.status_id ?? 0)}
                       </Typography>
                     </ListItemIcon>
                   </ListItem>
-                )}
+                  <ListItem>
+                    <ListItemIcon>
+                      <FiberManualRecord
+                        fontSize="small"
+                        sx={{ width: 5, m: 0.5 }}
+                      />
+                      <Typography variant="subtitle1">
+                        Ngày tạo:{' '}
+                        {formatDateTime(
+                          classified?.created ?? '',
+                          defaultDateFormat
+                        )}
+                      </Typography>
+                    </ListItemIcon>
+                  </ListItem>
+                  <ListItem>
+                    <ListItemIcon>
+                      <FiberManualRecord
+                        fontSize="small"
+                        sx={{ width: 5, m: 0.5 }}
+                      />
+                      <Typography variant="subtitle1">
+                        Ngày hiển thị:{' '}
+                        {formatDateTime(
+                          classified?.publish_at ?? '',
+                          defaultDateFormat
+                        )}
+                      </Typography>
+                    </ListItemIcon>
+                  </ListItem>
+                  <ListItem>
+                    <ListItemIcon>
+                      <FiberManualRecord
+                        fontSize="small"
+                        sx={{ width: 5, m: 0.5 }}
+                      />
+                      <Typography variant="subtitle1">
+                        Dịch vụ: {getServices(classified?.service_id ?? 0)}
+                      </Typography>
+                    </ListItemIcon>
+                  </ListItem>
+                  {classified.service_id > 0 && (
+                    <ListItem>
+                      <ListItemIcon>
+                        <FiberManualRecord
+                          fontSize="small"
+                          sx={{ width: 5, m: 0.5 }}
+                        />
 
-                <ListItem>
-                  <ListItemIcon>
-                    <FiberManualRecord
-                      fontSize="small"
-                      sx={{ width: 5, m: 0.5 }}
-                    />
-                    <Typography variant="subtitle1">
-                      Thời điểm Up: {classified.up_schedule_display}
-                    </Typography>
-                  </ListItemIcon>
-                </ListItem>
+                        <Typography variant="subtitle1">
+                          Ngày dịch vụ: Từ{' '}
+                          {formatDateTime(classified.service_start)} đến{' '}
+                          {formatDateTime(classified.service_end)}
+                        </Typography>
+                      </ListItemIcon>
+                    </ListItem>
+                  )}
 
-                <ListItem>
-                  <ListItemIcon>
-                    <FiberManualRecord
-                      fontSize="small"
-                      sx={{ width: 5, m: 0.5 }}
-                    />
-                    <Typography variant="subtitle1">
-                      Lượt xem: {classified.total_views}
-                    </Typography>
-                  </ListItemIcon>
-                </ListItem>
-              </List>
-            </CollapseList>
-          )}
+                  <ListItem>
+                    <ListItemIcon>
+                      <FiberManualRecord
+                        fontSize="small"
+                        sx={{ width: 5, m: 0.5 }}
+                      />
+                      <Typography variant="subtitle1">
+                        Thời điểm Up: {classified.up_schedule_display}
+                      </Typography>
+                    </ListItemIcon>
+                  </ListItem>
 
-          <CollapseList title="Thông tin mở rộng" spacing={defaultSpacing}>
-            {classified &&
-              postingConfigs &&
-              Object.keys(postingConfigs.fields).map(fieldKey => {
-                // Nếu là field mở rộng mới hiển thị.
-                if (!mainFields.includes(fieldKey)) {
-                  // id của item trong posting config.
-                  const itemId = postingConfigs.fields[fieldKey];
-                  const field = postingConfigs.items[itemId];
-                  let parent_value = undefined;
-                  if (field.parent_id) {
-                    const parentKey =
-                      postingConfigs.items[field.parent_id]?.name;
-                    parent_value = classified[parentKey];
+                  <ListItem>
+                    <ListItemIcon>
+                      <FiberManualRecord
+                        fontSize="small"
+                        sx={{ width: 5, m: 0.5 }}
+                      />
+                      <Typography variant="subtitle1">
+                        Lượt xem: {classified.total_views}
+                      </Typography>
+                    </ListItemIcon>
+                  </ListItem>
+                </List>
+              </CollapseList>
+            )}
+
+            <CollapseList title="Thông tin mở rộng" spacing={defaultSpacing}>
+              {classified &&
+                postingConfigs &&
+                Object.keys(postingConfigs.fields).map(fieldKey => {
+                  // Nếu là field mở rộng mới hiển thị.
+                  if (!mainFields.includes(fieldKey)) {
+                    // id của item trong posting config.
+                    const itemId = postingConfigs.fields[fieldKey];
+                    const field = postingConfigs.items[itemId];
+                    let parent_value = undefined;
+                    if (field.parent_id) {
+                      const parentKey =
+                        postingConfigs.items[field.parent_id]?.name;
+                      parent_value = classified[parentKey];
+                    }
+                    return (
+                      <FieldInput
+                        key={itemId}
+                        {...field}
+                        value={classified[fieldKey]}
+                        parent_value={parent_value}
+                      />
+                    );
                   }
-                  return (
-                    <FieldInput
-                      key={itemId}
-                      {...field}
-                      value={classified[fieldKey]}
-                      parent_value={parent_value}
-                    />
-                  );
-                }
-              })}
-          </CollapseList>
+                })}
+            </CollapseList>
+          </Stack>
         </Grid>
       </Grid>
 
