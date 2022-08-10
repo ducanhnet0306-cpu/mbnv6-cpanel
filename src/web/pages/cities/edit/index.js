@@ -12,8 +12,8 @@ import {
 import { Controller, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { parse } from 'query-string';
-import { SnackbarWrapper } from 'components/common';
-import { MainContent } from 'components/layout/common';
+import { CustomButton, SnackbarWrapper } from 'components/common';
+import { MainContent, BreadCrumb, Page } from 'components/layout/common';
 import { resources } from 'resources';
 import { cityAction } from 'redux/actions';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -100,154 +100,175 @@ const EditCity = () => {
   // Render.
   return (
     <MainContent>
-      <Container maxWidth="sm">
-        <h1>Chỉnh sửa tỉnh/thành</h1>
-
-        <br />
-
-        <form onSubmit={handleSubmit(onSubmit)}>
-          <Stack spacing={2} divider={<Divider flexItem />}>
-            <>
-              <Controller
-                name="code"
-                control={control}
-                render={({ field: { value, name, ref, onBlur, onChange } }) => (
-                  <TextField
-                    type="text"
-                    id={name}
-                    label="Code"
-                    value={value}
-                    inputProps={{ maxLength: 2 }}
-                    onBlur={onBlur}
-                    onChange={onChange}
-                    error={!!errors.code}
-                    helperText={errors.code ? errors.code?.message : ''}
-                    inputRef={ref}
-                  />
-                )}
-              />
-
-              <Controller
-                name="code_url"
-                control={control}
-                render={({ field: { value, name, ref, onBlur, onChange } }) => (
-                  <TextField
-                    type="text"
-                    id={name}
-                    label="Code URL"
-                    value={value}
-                    inputProps={{ maxLength: 100 }}
-                    onBlur={onBlur}
-                    onChange={onChange}
-                    error={!!errors.code_url}
-                    helperText={errors.code_url ? errors.code_url?.message : ''}
-                    inputRef={ref}
-                  />
-                )}
-              />
-
-              <Controller
-                name="name"
-                control={control}
-                render={({ field: { value, name, ref, onBlur, onChange } }) => (
-                  <TextField
-                    type="text"
-                    id={name}
-                    label="Name"
-                    value={value}
-                    inputProps={{ maxLength: 100 }}
-                    onBlur={onBlur}
-                    onChange={onChange}
-                    error={!!errors.name}
-                    helperText={errors.name ? errors.name?.message : ''}
-                    inputRef={ref}
-                  />
-                )}
-              />
-
-              <Controller
-                name="postal_code"
-                control={control}
-                render={({ field: { value, name, ref, onBlur, onChange } }) => (
-                  <TextField
-                    type="text"
-                    id={name}
-                    label="Postal Code"
-                    value={value || ''}
-                    inputProps={{ maxLength: 5 }}
-                    onBlur={onBlur}
-                    onChange={onChange}
-                    error={!!errors.postal_code}
-                    helperText={
-                      errors.postal_code ? errors.postal_code?.message : ''
-                    }
-                    inputRef={ref}
-                  />
-                )}
-              />
-
-              <Controller
-                name="enabled"
-                control={control}
-                render={({ field: { onChange, onBlur, ref, value, name } }) => (
-                  <FormControl style={{ width: 200 }}>
+      <Page
+        BreadcrumbRender={
+          <BreadCrumb
+            options={[
+              { label: 'Danh sách tỉnh/thành' },
+              { label: 'Chỉnh sửa' }
+            ]}
+          />
+        }
+      >
+        <Container maxWidth="sm">
+          <form onSubmit={handleSubmit(onSubmit)}>
+            <Stack spacing={2} divider={<Divider flexItem />}>
+              <>
+                <Controller
+                  name="code"
+                  control={control}
+                  render={({
+                    field: { value, name, ref, onBlur, onChange }
+                  }) => (
                     <TextField
-                      select
+                      type="text"
                       id={name}
-                      label="Enabled"
-                      value={value || ''}
+                      label="Code"
+                      value={value}
+                      inputProps={{ maxLength: 2 }}
                       onBlur={onBlur}
                       onChange={onChange}
-                      error={!!errors.enabled}
-                      helperText={errors.enabled ? errors.enabled?.message : ''}
+                      error={!!errors.code}
+                      helperText={errors.code ? errors.code?.message : ''}
                       inputRef={ref}
-                    >
-                      <MenuItem value="true">True</MenuItem>
-                      <MenuItem value="false">False</MenuItem>
-                    </TextField>
-                  </FormControl>
-                )}
-              />
+                    />
+                  )}
+                />
 
-              <Controller
-                name="sort"
-                control={control}
-                render={({ field: { value, name, ref, onBlur, onChange } }) => (
-                  <TextField
-                    type="number"
-                    id={name}
-                    label="Sort"
-                    value={value}
-                    onBlur={onBlur}
-                    onChange={onChange}
-                    error={!!errors.sort}
-                    helperText={errors.sort ? errors.sort?.message : ''}
-                    inputRef={ref}
-                  />
-                )}
-              />
-            </>
+                <Controller
+                  name="code_url"
+                  control={control}
+                  render={({
+                    field: { value, name, ref, onBlur, onChange }
+                  }) => (
+                    <TextField
+                      type="text"
+                      id={name}
+                      label="Code URL"
+                      value={value}
+                      inputProps={{ maxLength: 100 }}
+                      onBlur={onBlur}
+                      onChange={onChange}
+                      error={!!errors.code_url}
+                      helperText={
+                        errors.code_url ? errors.code_url?.message : ''
+                      }
+                      inputRef={ref}
+                    />
+                  )}
+                />
 
-            <Button
-              type="submit"
-              sx={{ height: '3.5rem' }}
-              variant="contained"
-              color="primary"
-              disabled={!isDirty || isSubmitting}
-            >
-              Chỉnh sửa
-            </Button>
+                <Controller
+                  name="name"
+                  control={control}
+                  render={({
+                    field: { value, name, ref, onBlur, onChange }
+                  }) => (
+                    <TextField
+                      type="text"
+                      id={name}
+                      label="Name"
+                      value={value}
+                      inputProps={{ maxLength: 100 }}
+                      onBlur={onBlur}
+                      onChange={onChange}
+                      error={!!errors.name}
+                      helperText={errors.name ? errors.name?.message : ''}
+                      inputRef={ref}
+                    />
+                  )}
+                />
 
-            <Button
-              style={{ height: '3.5rem' }}
-              variant="contained"
-              onClick={() => router.back()}
-            >
-              Back
-            </Button>
-          </Stack>
-        </form>
-      </Container>
+                <Controller
+                  name="postal_code"
+                  control={control}
+                  render={({
+                    field: { value, name, ref, onBlur, onChange }
+                  }) => (
+                    <TextField
+                      type="text"
+                      id={name}
+                      label="Postal Code"
+                      value={value || ''}
+                      inputProps={{ maxLength: 5 }}
+                      onBlur={onBlur}
+                      onChange={onChange}
+                      error={!!errors.postal_code}
+                      helperText={
+                        errors.postal_code ? errors.postal_code?.message : ''
+                      }
+                      inputRef={ref}
+                    />
+                  )}
+                />
+
+                <Controller
+                  name="enabled"
+                  control={control}
+                  render={({
+                    field: { onChange, onBlur, ref, value, name }
+                  }) => (
+                    <FormControl>
+                      <TextField
+                        select
+                        id={name}
+                        label="Enabled"
+                        value={value || ''}
+                        onBlur={onBlur}
+                        onChange={onChange}
+                        error={!!errors.enabled}
+                        helperText={
+                          errors.enabled ? errors.enabled?.message : ''
+                        }
+                        inputRef={ref}
+                      >
+                        <MenuItem value="true">True</MenuItem>
+                        <MenuItem value="false">False</MenuItem>
+                      </TextField>
+                    </FormControl>
+                  )}
+                />
+
+                <Controller
+                  name="sort"
+                  control={control}
+                  render={({
+                    field: { value, name, ref, onBlur, onChange }
+                  }) => (
+                    <TextField
+                      type="number"
+                      id={name}
+                      label="Sort"
+                      value={value}
+                      onBlur={onBlur}
+                      onChange={onChange}
+                      error={!!errors.sort}
+                      helperText={errors.sort ? errors.sort?.message : ''}
+                      inputRef={ref}
+                    />
+                  )}
+                />
+              </>
+
+              <Stack direction={'row'} justifyContent="space-between">
+                <CustomButton
+                  content="Quay lại"
+                  theme="buttonBackSm"
+                  sx={{ height: '3.5rem' }}
+                  onClick={() => router.back()}
+                />
+
+                <CustomButton
+                  content="Chỉnh sửa"
+                  type="submit"
+                  sx={{ height: '3.5rem' }}
+                  disabled={!isDirty || isSubmitting}
+                />
+              </Stack>
+            </Stack>
+          </form>
+        </Container>
+      </Page>
 
       {message && (
         <SnackbarWrapper

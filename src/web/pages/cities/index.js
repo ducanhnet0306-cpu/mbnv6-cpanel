@@ -1,11 +1,12 @@
 import { memo, useEffect, useMemo } from 'react';
-import { Button, Breadcrumbs, Chip, Stack } from '@mui/material';
+import { Stack } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { stringify } from 'query-string';
-import { DataTable, SnackbarWrapper } from 'components/common';
-import { MainContent } from 'components/layout/common';
+import { CustomButton, SnackbarWrapper } from 'components/common';
+import { MainContent, BreadCrumb, Page } from 'components/layout/common';
 import { cityAction } from 'redux/actions';
 import { useRouter } from 'next/router';
+import SimpleTable from 'components/common/simple-table-design';
 
 const GetCities = () => {
   // Init.
@@ -41,59 +42,48 @@ const GetCities = () => {
   };
 
   // Render.
-  const renderActions = cell => {
-    const { id } = cell.row.original;
-
+  const renderActions = item => {
     return (
       <>
-        <Stack direction="row" spacing={2}>
-          <Button
-            color="warning"
+        <Stack direction="row" spacing={2} justifyContent="flex-end">
+          <CustomButton
+            content={'Sửa'}
             size="small"
-            variant="contained"
             onClick={e => {
               e.preventDefault();
               router.push(
                 {
                   pathname: '/cities/edit',
-                  hash: stringify({ id })
+                  hash: stringify({ id: item.id })
                 },
                 null,
                 { shallow: true }
               );
             }}
-          >
-            Sửa
-          </Button>
+          />
 
-          <Button
-            color="error"
-            id={id}
+          <CustomButton
+            content={'Xóa'}
+            id={item.id}
             size="small"
-            variant="contained"
             onClick={handleDelete}
-          >
-            Xóa
-          </Button>
+          />
 
-          <Button
-            color="warning"
+          <CustomButton
+            content={'Danh sách quận/huyện'}
             size="small"
-            variant="contained"
             onClick={e => {
               e.preventDefault();
               router.push(
                 {
                   pathname: '/districts/by-parent',
-                  hash: stringify({ cityId: id })
+                  hash: stringify({ cityId: item.id })
                 },
                 null,
                 { shallow: true }
               );
             }}
-          >
-            Danh sách quận/huyện
-          </Button>
+          />
         </Stack>
       </>
     );
@@ -102,38 +92,38 @@ const GetCities = () => {
   const columns = useMemo(
     () => [
       {
-        Header: '#',
+        label: 'STT',
         headerAlign: 'center',
         align: 'center',
-        accessor: 'index',
+        id: 'index',
         width: 70
       },
       {
-        Header: 'Mã',
-        accessor: 'code',
+        label: 'Mã',
+        id: 'code',
         width: 100
       },
       {
-        Header: 'Mã URL',
-        accessor: 'code_url',
+        label: 'Mã URL',
+        id: 'code_url',
         width: 100
       },
       {
-        Header: 'Tên',
-        accessor: 'name',
+        label: 'Tên',
+        id: 'name',
         width: 150
       },
       {
-        Header: 'Sort',
-        accessor: 'sort',
+        label: 'Sort',
+        id: 'sort',
         width: 150
       },
       {
         id: 'actions',
-        Header: 'Thao tác',
+        label: 'Thao tác',
         headerAlign: 'center',
-        align: 'center',
-        Cell: cell => renderActions(cell)
+        align: 'right',
+        render: item => renderActions(item)
       }
     ],
     []
@@ -141,41 +131,32 @@ const GetCities = () => {
 
   return (
     <MainContent>
-      <br />
+      <Page
+        BreadcrumbRender={
+          <BreadCrumb options={[{ label: 'Danh sách tỉnh/thành' }]} />
+        }
+      >
+        <Stack direction="row" spacing={2}>
+          <CustomButton
+            content="Thêm mới"
+            theme="buttonCreateSm"
+            size="small"
+            onClick={e => {
+              e.preventDefault();
+              router.push({ pathname: '/cities/add' }, null, { shallow: true });
+            }}
+          />
+        </Stack>
 
-      <Breadcrumbs separator="›" aria-label="breadcrumb">
-        <Chip label="Tỉnh/Thành" onClick={() => 0} />
-      </Breadcrumbs>
+        <br />
 
-      <br />
-
-      <h1>Danh sách tỉnh/thành</h1>
-
-      <br />
-
-      <Stack direction="row" spacing={2} style={{ paddingTop: '10px' }}>
-        <Button
-          variant="contained"
-          size="small"
-          onClick={e => {
-            e.preventDefault();
-            router.push({ pathname: '/cities/add' }, null, { shallow: true });
-          }}
-        >
-          Thêm
-        </Button>
-      </Stack>
-
-      <br />
-
-      <DataTable
-        stickyHeader
-        mode="none"
-        loading={loading}
-        columns={columns}
-        onChange={() => 0}
-        items={cities}
-      />
+        <SimpleTable
+          loading={loading}
+          columns={columns}
+          onPageChange={() => 0}
+          rows={cities}
+        />
+      </Page>
 
       {message && (
         <SnackbarWrapper
