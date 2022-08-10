@@ -228,16 +228,16 @@ const Upload = props => {
     }
   }, []);
 
-  const moveFileListItem = useCallback((dragIndex, hoverIndex) => {
-    setFiles(prevFiles =>
-      update(prevFiles, {
-        $splice: [
-          [dragIndex, 1],
-          [hoverIndex, 0, prevFiles[dragIndex]]
-        ]
-      })
-    );
-  }, []);
+  const moveFileListItem = (dragIndex, hoverIndex) => {
+    const newFiles = update(files, {
+      $splice: [
+        [dragIndex, 1],
+        [hoverIndex, 0, files[dragIndex]]
+      ]
+    });
+    setFiles(newFiles);
+    onChange(name, newFiles);
+  };
 
   const HTML5toTouch = {
     backends: [
