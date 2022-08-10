@@ -8,7 +8,8 @@ import {
   CircularProgress,
   Backdrop,
   Alert,
-  useMediaQuery
+  useMediaQuery,
+  Dialog
 } from '@mui/material';
 import { device } from 'styles/break-points';
 import { ComboBox, DateFilterForm, Modal } from 'components/common';
@@ -39,7 +40,7 @@ import {
 import { UrlConst } from 'resources';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
 import SimpleTable from 'components/common/simple-table-design';
-import { MoreVert } from '@mui/icons-material';
+import { Close, MoreVert } from '@mui/icons-material';
 import CustomButton from 'components/common/custom-button';
 import { thirtyDaysAgo } from 'components/common/date-filter/date';
 import { ChangeUserType } from 'components/users/change-user-type';
@@ -445,23 +446,11 @@ const Account = () => {
       reset(params);
     }
 
-    router.push(
-      {
-        pathname: '/users',
-        hash: stringify({
-          ...params,
-          offset: 0,
-          limit: defaultLimit
-        })
-      },
-      undefined,
-      {
-        shallow: true
-      }
-    );
-
     setUseFilter(true);
-    if (!useDefault) setOpenFilterModal(false);
+    if (!useDefault) {
+      fetchUsers(params, 0, defaultLimit);
+      setOpenFilterModal(false);
+    }
   };
   const handleCloseModal = () => {
     if (!useFilter) {
@@ -497,8 +486,8 @@ const Account = () => {
   };
 
   const undo = () => {
-    reset(oldFilter);
-    setRangeDate(oldRangeDate);
+    if (oldFilter) reset(oldFilter);
+    if (oldRangeDate) setRangeDate(oldRangeDate);
 
     setOldFilter(undefined);
     setOldRangeDate(undefined);
@@ -678,22 +667,22 @@ const Account = () => {
           <Stack>
             <form onSubmit={onSubmit}>
               {isMobile ? (
-                <Modal
-                  mobileFull
-                  isVisible={openFilterModal}
-                  isShowButtonClose={true}
-                  renderHeader={() => <>Bộ lọc</>}
-                  onClose={() => handleCloseModal()}
-                  cssBody={`
-                            ${device.down.sm`
-                              max-width: 350px;
-                            `}
-                            max-width: 350px;
-                          `}
-                  renderContent={() => {
-                    return renderContent();
-                  }}
-                />
+                <Dialog
+                  fullScreen
+                  open={openFilterModal}
+                  onClose={handleCloseModal}
+                >
+                  <Stack
+                    margin={2}
+                    direction="row"
+                    justifyContent="space-between"
+                  >
+                    <>Bộ lọc</>
+                    <Close onClick={handleCloseModal} />
+                  </Stack>
+                  <br />
+                  {renderContent()}
+                </Dialog>
               ) : (
                 <>{renderContent()}</>
               )}
