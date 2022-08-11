@@ -49,7 +49,8 @@ const formDefaultValues = {
   payment_account: '',
   is_reviewed: false,
   is_interviewed: false,
-  commission_approved: false
+  commission_approved: false,
+  is_vat: false
 };
 
 const schema = yup
@@ -379,7 +380,16 @@ const EditAgent = () => {
               )}
             />
           </FormControl>
-
+          <Controller
+            name="is_vat"
+            control={control}
+            render={({ field }) => (
+              <FormControlLabel
+                control={<Checkbox {...field} checked={field.value} />}
+                label="Xuất hóa đơn VAT"
+              />
+            )}
+          />
           <Controller
             name="commission_approved"
             control={control}
