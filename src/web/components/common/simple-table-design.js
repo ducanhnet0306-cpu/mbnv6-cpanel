@@ -69,12 +69,16 @@ function RenderGroup(groups, size) {
   ));
 }
 
-function RenderColumn(columns) {
+function RenderColumn(columns, top) {
   return columns.map(column => (
     <StyledTableCell
       key={column.id}
       align={column.align}
-      style={{ minWidth: column.minWidth, width: column.width }}
+      style={{
+        minWidth: column.minWidth,
+        width: column.width,
+        top
+      }}
     >
       <div style={{ fontWeight: 700, color: column.color }}>{column.label}</div>
     </StyledTableCell>
@@ -117,27 +121,29 @@ function RenderRow(columns, rows) {
           }
           let align = column.align;
 
-          if (column.render) {
-            value = column.render(row, index);
-          } else {
-            const type = column.type;
+          if (index < rows.length || column.hasTotal) {
+            if (column.render) {
+              value = column.render(row, index);
+            } else {
+              const type = column.type;
 
-            if (column.format) {
-              value = column.format(value);
-            }
-            if (type === CellTypes.Index) {
-              value = index + 1;
-            } else if (type === CellTypes.Checkbox) {
-              value = renderCheckBox(value);
-            } else if (type === CellTypes.DateTime) {
-              value = formatDateTime(value);
-            } else if (type === CellTypes.Image) {
-              value = renderImage(value);
-            } else if (type === CellTypes.Money) {
-              value = formatOnlyNumber(value);
-              align = align || 'right';
-            } else if (type === CellTypes.Date) {
-              value = formatDateTime(value, dateOnlyFormat);
+              if (column.format) {
+                value = column.format(value);
+              }
+              if (type === CellTypes.Index) {
+                value = index + 1;
+              } else if (type === CellTypes.Checkbox) {
+                value = renderCheckBox(value);
+              } else if (type === CellTypes.DateTime) {
+                value = formatDateTime(value);
+              } else if (type === CellTypes.Image) {
+                value = renderImage(value);
+              } else if (type === CellTypes.Money) {
+                value = formatOnlyNumber(value);
+                align = align || 'right';
+              } else if (type === CellTypes.Date) {
+                value = formatDateTime(value, dateOnlyFormat);
+              }
             }
           }
 
@@ -155,9 +161,9 @@ function RenderRow(columns, rows) {
     );
   });
 
-  //if (!hasTotalRow) {
-  //  return renderRow.slice(0, -1);
-  //}
+  // if (!hasTotalRow) {
+  //   return renderRow.slice(0, -1);
+  // }
   return renderRow;
 }
 
@@ -206,16 +212,13 @@ function RenderPagination(dynamicPage, props) {
         </div>
       </Stack>
     );
-  } else {
-    return (
-      <>
-        {total > 0 && <div style={{ margin: 10 }}>Tổng kết quả: {total}</div>}
-      </>
-    );
   }
-
-  return null;
+  return (
+    <>{total > 0 && <div style={{ margin: 10 }}>Tổng kết quả: {total}</div>}</>
+  );
 }
+
+const HEIGHTOFGROUP = 34;
 
 export default function SimpleTable({
   total = 0,
@@ -268,7 +271,10 @@ export default function SimpleTable({
               </TableRow>
             )}
             <TableRow>
-              {useMemo(() => RenderColumn(columns), [columns])}
+              {useMemo(
+                () => RenderColumn(columns, groups ? HEIGHTOFGROUP : undefined),
+                [columns, groups]
+              )}
             </TableRow>
           </TableHead>
           <TableBody>{RenderRow(columns, rows)}</TableBody>
