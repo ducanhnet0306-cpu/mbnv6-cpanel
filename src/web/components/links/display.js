@@ -1,25 +1,27 @@
 import { useEffect, useState } from 'react';
 import {
-  Button,
   Breadcrumbs,
   Chip,
   MenuItem,
   Stack,
-  TextField
+  TextField,
+  Typography,
+  useMediaQuery
 } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { parse, stringify } from 'query-string';
-import { MainContent } from 'components/layout/common';
+import { MainContent, Box } from 'components/layout/common';
 import { linkAction } from 'redux/actions';
 import { useRouter } from 'next/router';
 import { toast } from 'react-toastify';
-import { Confirmation, DataTable } from 'components/common';
-import { Statuses, formatDateTime } from 'utils';
-import { RenderIsActive } from 'components/common';
+import { Confirmation, CustomButton } from 'components/common';
+import { DeviceWidth, Statuses } from 'utils';
+import HomeIcon from '@mui/icons-material/Home';
+import SimpleTable from 'components/common/simple-table-design';
 
 const defaultLimit = 20;
 
-const actions = cell => {
+function Actions({ item }) {
   const dispatch = useDispatch();
 
   const router = useRouter();
@@ -28,7 +30,7 @@ const actions = cell => {
     getLinksByParentId: { parent_id, link_type_id, status }
   } = useSelector(state => state.link);
 
-  const { id, publish } = cell.row.original;
+  const { id, publish } = item;
 
   const [open, setOpen] = useState(false);
 
@@ -48,20 +50,14 @@ const actions = cell => {
 
   return (
     <>
-      <Stack direction="row" justifyContent="center" spacing={2}>
-        <Button
-          color={publish ? 'error' : 'success'}
-          size="small"
-          variant="contained"
+      <Stack direction="row" justifyContent="flex-end" spacing={2}>
+        <CustomButton
+          content={publish ? <p>Ẩn</p> : <p>Hiện</p>}
           onClick={handleDisplay}
-        >
-          {publish ? <p>Ẩn</p> : <p>Hiện</p>}
-        </Button>
+        />
 
-        <Button
-          color="warning"
-          size="small"
-          variant="contained"
+        <CustomButton
+          content={'Sửa'}
           onClick={e => {
             e.preventDefault();
             router.push({
@@ -69,23 +65,12 @@ const actions = cell => {
               hash: stringify({ id, parent_id })
             });
           }}
-        >
-          Sửa
-        </Button>
+        />
 
-        <Button
-          color="error"
-          size="small"
-          variant="contained"
-          onClick={() => setOpen(true)}
-        >
-          Xóa
-        </Button>
+        <CustomButton content={'Xóa'} onClick={() => setOpen(true)} />
 
-        <Button
-          color="warning"
-          size="small"
-          variant="contained"
+        <CustomButton
+          content={'Link con'}
           onClick={e => {
             e.preventDefault();
             router.push({
@@ -101,9 +86,7 @@ const actions = cell => {
               })
             );
           }}
-        >
-          Link con
-        </Button>
+        />
       </Stack>
 
       <Confirmation
@@ -115,48 +98,48 @@ const actions = cell => {
       />
     </>
   );
-};
+}
 
 const columns = [
   {
-    Header: '#',
+    label: '#',
     headerAlign: 'center',
     align: 'center',
-    accessor: 'index',
-    width: 70
+    id: 'index',
+    minWidth: 70
   },
   {
-    Header: 'Tên',
-    accessor: 'name',
-    width: 100
+    label: 'Tên',
+    id: 'name',
+    minWidth: 100
   },
   {
-    Header: 'URL',
-    accessor: 'url',
-    width: 100
+    label: 'URL',
+    id: 'url',
+    minWidth: 100
   },
   {
-    Header: 'Sắp xếp',
-    accessor: 'sort',
-    width: 50
+    label: 'Sắp xếp',
+    id: 'sort',
+    minWidth: 50
   },
   {
-    Header: 'Hiển thị',
-    accessor: 'publish',
-    width: 50,
-    Cell: RenderIsActive
+    label: 'Hiển thị',
+    id: 'publish',
+    minWidth: 50,
+    type: 'checkbox'
   },
   {
-    Header: 'Ngày cập nhật',
-    accessor: 'updated',
-    width: 50,
-    Cell: cell => formatDateTime(cell.value)
+    label: 'Ngày cập nhật',
+    id: 'updated',
+    minWidth: 50,
+    type: 'datetime'
   },
   {
-    Header: 'Thao tác',
+    label: 'Thao tác',
     headerAlign: 'center',
-    align: 'center',
-    Cell: cell => actions(cell)
+    align: 'right',
+    render: item => <Actions item={item} />
   }
 ];
 
@@ -177,6 +160,8 @@ const DisplayLink = () => {
   } = useSelector(state => state.link);
 
   const { id } = parse(location.hash, { parseNumbers: true });
+
+  const isMobile = useMediaQuery(`(max-width:${DeviceWidth.Mobile}px)`);
 
   const [input, setInput] = useState({
     id: 0,
@@ -272,9 +257,11 @@ const DisplayLink = () => {
   // Render.
   return (
     <MainContent>
-      <br />
-
       <Breadcrumbs separator="›" aria-label="breadcrumb">
+        <Typography>
+          <HomeIcon sx={{ mr: 0.5 }} fontSize="medium" />
+        </Typography>
+
         <Chip
           label="Links"
           onClick={() => {
@@ -284,93 +271,86 @@ const DisplayLink = () => {
         />
       </Breadcrumbs>
 
-      <h1>Danh sách link</h1>
+      <br />
+
+      <CustomButton
+        content="Thêm mới"
+        theme="buttonCreateSm"
+        onClick={e => {
+          e.preventDefault();
+          router.push({
+            pathname: '/links/add',
+            hash: stringify({ parent_id: id })
+          });
+        }}
+      />
 
       <br />
 
-      <Stack direction="row" spacing={2}>
-        <TextField
-          select
-          sx={{ width: '25ch' }}
-          variant="outlined"
-          label="Trạng thái"
-          color="primary"
-          value={input.status}
-          onChange={handleChange('status')}
-        >
-          {Statuses.map(x => (
-            <MenuItem key={x.value} value={x.value}>
-              {x.label}
-            </MenuItem>
-          ))}
-        </TextField>
-
-        <TextField
-          select
-          sx={{ width: '25ch' }}
-          variant="outlined"
-          label="Loại link"
-          color="primary"
-          value={input.link_type_id}
-          onChange={handleChange('link_type_id')}
-        >
-          {Array.isArray(getLinkTypes?.results) &&
-            getLinkTypes?.results.map(x => (
-              <MenuItem key={`ltid-${x.id}`} value={x.id}>
-                {x.name}
+      <Box fullWidth>
+        <Stack direction={!isMobile ? 'row' : 'column'} spacing={2}>
+          <TextField
+            select
+            variant="outlined"
+            label="Trạng thái"
+            size="small"
+            color="primary"
+            value={input.status}
+            onChange={handleChange('status')}
+          >
+            {Statuses.map(x => (
+              <MenuItem key={x.value} value={x.value}>
+                {x.label}
               </MenuItem>
             ))}
-        </TextField>
+          </TextField>
 
-        <Button
-          style={{ height: '3.5rem' }}
-          variant="contained"
-          onClick={() =>
-            getLinksByParentId({
-              id: parent_id,
-              link_type_id: input.link_type_id,
-              status: input.status,
-              offset: 0
-            })
-          }
-        >
-          Hiển thị
-        </Button>
+          <TextField
+            select
+            variant="outlined"
+            label="Loại link"
+            color="primary"
+            size="small"
+            value={input.link_type_id}
+            onChange={handleChange('link_type_id')}
+          >
+            {Array.isArray(getLinkTypes?.results) &&
+              getLinkTypes?.results.map(x => (
+                <MenuItem key={`ltid-${x.id}`} value={x.id}>
+                  {x.name}
+                </MenuItem>
+              ))}
+          </TextField>
 
-        <Button
-          color="primary"
-          size="small"
-          variant="contained"
-          onClick={e => {
-            e.preventDefault();
-            router.push({
-              pathname: '/links/add',
-              hash: stringify({ parent_id: id })
-            });
-          }}
-        >
-          Thêm
-        </Button>
+          <Stack direction="row" justifyContent={'space-between'} spacing={2}>
+            <CustomButton
+              content={'Tìm kiếm'}
+              theme={!isMobile ? 'buttonSearchSm' : ''}
+              onClick={() =>
+                getLinksByParentId({
+                  id: parent_id,
+                  link_type_id: input.link_type_id,
+                  status: input.status,
+                  offset: 0
+                })
+              }
+            />
 
-        <Button
-          style={{ height: '3.5rem' }}
-          variant="contained"
-          onClick={() => dispatch(linkAction.loadLinkCache.request())}
-        >
-          Áp dụng
-        </Button>
-      </Stack>
+            <CustomButton
+              content={'Áp dụng'}
+              onClick={() => dispatch(linkAction.loadLinkCache.request())}
+            />
+          </Stack>
+        </Stack>
+      </Box>
 
       <br />
 
       {results?.total > 0 && (
-        <DataTable
-          stickyHeader
-          mode="normal"
-          loading={loading}
+        <SimpleTable
           columns={columns}
           onChange={handleGet}
-          {...results}
+          rows={results.items}
         />
       )}
     </MainContent>
