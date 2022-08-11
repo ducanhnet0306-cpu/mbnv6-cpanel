@@ -15,7 +15,7 @@ import {
 import { useRouter } from 'next/router';
 import { MSG_TYPES } from 'utils';
 import { toast } from 'react-toastify';
-import { DataTable, Title } from 'components/common';
+import { DataTable, renderCheckBox, Title } from 'components/common';
 import { parse, stringify } from 'query-string';
 import DeleteFilter from './delete';
 import SimpleButtonGroup from 'components/common/simple-button-group';
@@ -126,6 +126,12 @@ function Filters() {
       Header: 'Trường dữ liệu',
       accessor: 'field_name',
       width: 70
+    },
+    {
+      Header: 'Popup',
+      accessor: 'popup',
+      width: 70,
+      Cell: cell => renderCheckBox(cell.value)
     },
     {
       id: 'actions',
