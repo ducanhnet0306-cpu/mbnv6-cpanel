@@ -1,17 +1,16 @@
 import { v4 as uuid } from 'uuid';
 import { yupResolver } from '@hookform/resolvers/yup';
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+
 import { DatePicker } from '@mui/lab';
 import {
   Backdrop,
-  Button,
   Checkbox,
   CircularProgress,
   FormControlLabel,
   Stack,
   TextField
 } from '@mui/material';
-import { Loading } from 'components/common';
+import { Loading, CustomButton } from 'components/common';
 import InfoChip from 'components/common/infochip';
 import { useRouter } from 'next/router';
 import { parse } from 'query-string';
@@ -26,6 +25,7 @@ import { MSG_TYPES } from 'utils';
 import * as yup from 'yup';
 import EditorWrapper from './editor';
 import { InfoSeo } from './info-seo';
+import { BreadCrumb, Page } from 'components/layout/common';
 
 const defaultValues = {
   page_id: 0,
@@ -60,7 +60,7 @@ const schema = yup
 const defaultDateFormat = 'dd/MM/yyyy';
 const minWidth = 224;
 
-const refer_type_id = ReferTypeConst.POSTS
+const refer_type_id = ReferTypeConst.POSTS;
 
 export function Seo({ mode }) {
   const router = useRouter();
@@ -107,7 +107,7 @@ export function Seo({ mode }) {
       refer_id = 0
     } = parse(location.hash, { parseNumbers: true });
     if (!isEdit) {
-      const buildParams = ({
+      const buildParams = {
         ...defaultValues,
         page_id,
         category_id,
@@ -116,7 +116,7 @@ export function Seo({ mode }) {
         refer_type_id,
         refer_id,
         url: 'chinh-sua-lai-' + uuid()
-      });
+      };
       dispatch(seoAction.addSeo.request(buildParams));
     } else {
       dispatch(seoAction.getSeo.request({ id }));
@@ -190,7 +190,7 @@ export function Seo({ mode }) {
     if (result) {
       const { message, id } = result;
       setTimeout(() => {
-        router.replace('./edit#id='+id);
+        router.replace('./edit#id=' + id);
       }, 10);
     }
   }, [addSeo.result]);
@@ -234,341 +234,339 @@ export function Seo({ mode }) {
     if (!result) {
       return '';
     }
-  }
-  else {
+  } else {
     return <Loading loading />;
   }
 
   return (
-    <Stack sx={{ mt: 2 }}>
-      {/* Title */}
-      <Stack gap={2} direction="row">
-        <Button
-          variant="contained"
-          startIcon={<ArrowBackIcon />}
-          onClick={() => router.back()}
+    <Page
+      BreadcrumbRender={
+        <BreadCrumb
+          options={[isEdit ? { label: 'Cập nhật' } : { label: 'Thêm mới' }]}
+        />
+      }
+    >
+      <Stack sx={{ mt: 2 }}>
+        <br />
+
+        {/* Info */}
+        <Stack
+          sx={{ mb: 2 }}
+          gap={2}
+          direction="row"
+          flexWrap="wrap"
+          justifyContent="center"
         >
-          Quay lại
-        </Button>
-        <h1>Cập nhật / thêm mới SEO </h1>
-      </Stack>
-      <br />
-
-      {/* Info */}
-      <Stack
-        sx={{ mb: 2 }}
-        gap={2}
-        direction="row"
-        flexWrap="wrap"
-        justifyContent="center"
-      >
-        <InfoSeo mode={mode} />
-      </Stack>
-
-      {/* Editable */}
-      <form id="form" onSubmit={handleSubmit(onSubmit)}>
-        {/* <Loading loading={putPostingFlowField.loading} /> */}
-        <Stack sx={{ mb: 2 }}>
-          <Controller
-            name="is_inherited"
-            control={control}
-            render={({ field: { onChange, onBlur, value, ref } }) => (
-              <FormControlLabel
-                control={
-                  <Checkbox
-                    onChange={onChange}
-                    checked={value}
-                    inputRef={ref}
-                  />
-                }
-                label="Kế thừa"
-              />
-            )}
-          />
-        </Stack>
-        {!getValues('is_inherited') && (
-          <>
-            <Stack sx={{ mb: 2 }}>
-              <Controller
-                name="title"
-                control={control}
-                render={({ field: { onChange, onBlur, value, ref } }) => (
-                  <TextField
-                    label="title"
-                    onChange={onChange}
-                    onBlur={onBlur}
-                    value={value}
-                    inputRef={ref}
-                    multiline
-                    minRows={3}
-                  />
-                )}
-              />
-            </Stack>
-            <Stack sx={{ mb: 2 }}>
-              <Controller
-                name="head_title"
-                control={control}
-                render={({ field: { onChange, onBlur, value, ref } }) => (
-                  <TextField
-                    label="head_title"
-                    onChange={onChange}
-                    onBlur={onBlur}
-                    value={value}
-                    inputRef={ref}
-                    multiline
-                    minRows={3}
-                  />
-                )}
-              />
-            </Stack>
-          </>
-        )}
-        <Stack sx={{ mb: 2 }}>
-          <Controller
-            name="name"
-            control={control}
-            render={({ field: { onChange, onBlur, value, ref } }) => (
-              <TextField
-                label="name"
-                onChange={onChange}
-                onBlur={onBlur}
-                value={value}
-                inputRef={ref}
-                multiline
-                minRows={3}
-              />
-            )}
-          />
-        </Stack>
-        <Stack sx={{ mb: 2 }}>
-          <Controller
-            name="url"
-            control={control}
-            render={({ field: { onChange, onBlur, value, ref } }) => (
-              <TextField
-                label="url"
-                onChange={onChange}
-                onBlur={onBlur}
-                value={value}
-                inputRef={ref}
-                multiline
-                minRows={3}
-              />
-            )}
-          />
-        </Stack>
-        <Stack sx={{ mb: 2 }}>
-          <Controller
-            name="anchor_text"
-            control={control}
-            render={({ field: { onChange, onBlur, value, ref } }) => (
-              <TextField
-                label="anchor_text"
-                onChange={onChange}
-                onBlur={onBlur}
-                value={value}
-                inputRef={ref}
-                multiline
-                minRows={3}
-              />
-            )}
-          />
+          <InfoSeo mode={mode} />
         </Stack>
 
-        {!getValues('is_inherited') && (
-          <>
-            <Stack sx={{ mb: 2 }}>
-              <Controller
-                name="keyword"
-                control={control}
-                render={({ field: { onChange, onBlur, value, ref } }) => (
-                  <TextField
-                    label="keyword"
-                    onChange={onChange}
-                    onBlur={onBlur}
-                    value={value}
-                    inputRef={ref}
-                    multiline
-                    minRows={3}
-                  />
-                )}
-              />
-            </Stack>
-            <Stack sx={{ mb: 2 }}>
-              <Controller
-                name="description"
-                control={control}
-                render={({ field: { onChange, onBlur, value, ref } }) => (
-                  <TextField
-                    label="description"
-                    onChange={onChange}
-                    onBlur={onBlur}
-                    value={value}
-                    inputRef={ref}
-                    multiline
-                    minRows={3}
-                  />
-                )}
-              />
-            </Stack>
-          </>
-        )}
-
-        <Stack spacing={2} sx={{ mb: 2 }} direction="row">
-          <Controller
-            name="sort"
-            control={control}
-            render={({ field: { value, name, ref, onBlur, onChange } }) => (
-              <TextField
-                inputProps={{
-                  min: 0
-                }}
-                type="number"
-                id={name}
-                label="Sort"
-                value={value}
-                onBlur={onBlur}
-                onChange={onChange}
-                error={!!errors.sort}
-                helperText={errors.sort ? errors.sort?.message : ''}
-                inputRef={ref}
-              />
-            )}
-          />
-          <Controller
-            name="weight"
-            control={control}
-            render={({ field: { value, name, ref, onBlur, onChange } }) => (
-              <TextField
-                inputProps={{
-                  min: 0
-                }}
-                type="number"
-                id={name}
-                label="Weight"
-                value={value}
-                onBlur={onBlur}
-                onChange={onChange}
-                error={!!errors.weight}
-                helperText={errors.weight ? errors.weight?.message : ''}
-                inputRef={ref}
-              />
-            )}
-          />
-        </Stack>
-        {!getValues('is_inherited') && (
-          <Stack sx={{ mb: 2, gap: 2 }}>
-            <EditorWrapper
-              refer_id={result?.id}
-              refer_type_id={refer_type_id}
-              footer={result?.footer || ''}
+        {/* Editable */}
+        <form id="form" onSubmit={handleSubmit(onSubmit)}>
+          {/* <Loading loading={putPostingFlowField.loading} /> */}
+          <Stack sx={{ mb: 2 }}>
+            <Controller
+              name="is_inherited"
+              control={control}
+              render={({ field: { onChange, onBlur, value, ref } }) => (
+                <FormControlLabel
+                  control={
+                    <Checkbox
+                      onChange={onChange}
+                      checked={value}
+                      inputRef={ref}
+                    />
+                  }
+                  label="Kế thừa"
+                />
+              )}
             />
           </Stack>
-        )}
-
-        <Stack sx={{ mb: 2 }} gap={2} direction="row" flexWrap="wrap">
-          <Controller
-            name="popular"
-            control={control}
-            render={({ field: { onChange, onBlur, value } }) => (
-              <FormControlLabel
-                control={<Checkbox onChange={onChange} checked={value} />}
-                label="popular"
-              />
-            )}
-          />
-          <Controller
-            name="publish"
-            control={control}
-            render={({ field: { onChange, onBlur, value, ref } }) => (
-              <FormControlLabel
-                control={
-                  <Checkbox
-                    onChange={onChange}
-                    checked={value}
-                    inputRef={ref}
-                  />
-                }
-                label="publish"
-              />
-            )}
-          />
-
-          {isEdit && (
+          {!getValues('is_inherited') && (
             <>
-              <Controller
-                name="is_approved"
-                control={control}
-                render={({ field }) => (
-                  <FormControlLabel
-                    control={
-                      <Checkbox
-                        onChange={e => handleChange(e, field)}
-                        checked={field.value}
-                        inputRef={field.ref}
-                      />
-                    }
-                    label="is_approved"
-                  />
-                )}
-              />
+              <Stack sx={{ mb: 2 }}>
+                <Controller
+                  name="title"
+                  control={control}
+                  render={({ field: { onChange, onBlur, value, ref } }) => (
+                    <TextField
+                      label="title"
+                      onChange={onChange}
+                      onBlur={onBlur}
+                      value={value}
+                      inputRef={ref}
+                      multiline
+                      minRows={3}
+                    />
+                  )}
+                />
+              </Stack>
+              <Stack sx={{ mb: 2 }}>
+                <Controller
+                  name="head_title"
+                  control={control}
+                  render={({ field: { onChange, onBlur, value, ref } }) => (
+                    <TextField
+                      label="head_title"
+                      onChange={onChange}
+                      onBlur={onBlur}
+                      value={value}
+                      inputRef={ref}
+                      multiline
+                      minRows={3}
+                    />
+                  )}
+                />
+              </Stack>
+            </>
+          )}
+          <Stack sx={{ mb: 2 }}>
+            <Controller
+              name="name"
+              control={control}
+              render={({ field: { onChange, onBlur, value, ref } }) => (
+                <TextField
+                  label="name"
+                  onChange={onChange}
+                  onBlur={onBlur}
+                  value={value}
+                  inputRef={ref}
+                  multiline
+                  minRows={3}
+                />
+              )}
+            />
+          </Stack>
+          <Stack sx={{ mb: 2 }}>
+            <Controller
+              name="url"
+              control={control}
+              render={({ field: { onChange, onBlur, value, ref } }) => (
+                <TextField
+                  label="url"
+                  onChange={onChange}
+                  onBlur={onBlur}
+                  value={value}
+                  inputRef={ref}
+                  multiline
+                  minRows={3}
+                />
+              )}
+            />
+          </Stack>
+          <Stack sx={{ mb: 2 }}>
+            <Controller
+              name="anchor_text"
+              control={control}
+              render={({ field: { onChange, onBlur, value, ref } }) => (
+                <TextField
+                  label="anchor_text"
+                  onChange={onChange}
+                  onBlur={onBlur}
+                  value={value}
+                  inputRef={ref}
+                  multiline
+                  minRows={3}
+                />
+              )}
+            />
+          </Stack>
+
+          {!getValues('is_inherited') && (
+            <>
+              <Stack sx={{ mb: 2 }}>
+                <Controller
+                  name="keyword"
+                  control={control}
+                  render={({ field: { onChange, onBlur, value, ref } }) => (
+                    <TextField
+                      label="keyword"
+                      onChange={onChange}
+                      onBlur={onBlur}
+                      value={value}
+                      inputRef={ref}
+                      multiline
+                      minRows={3}
+                    />
+                  )}
+                />
+              </Stack>
+              <Stack sx={{ mb: 2 }}>
+                <Controller
+                  name="description"
+                  control={control}
+                  render={({ field: { onChange, onBlur, value, ref } }) => (
+                    <TextField
+                      label="description"
+                      onChange={onChange}
+                      onBlur={onBlur}
+                      value={value}
+                      inputRef={ref}
+                      multiline
+                      minRows={3}
+                    />
+                  )}
+                />
+              </Stack>
             </>
           )}
 
-          {result?.is_approved && (
-            <>
-              <Controller
-                name="approved_at"
-                control={control}
-                render={({ field: { onChange, onBlur, value, ref } }) => (
-                  <DatePicker
-                    disabled
-                    label="approved_at"
-                    inputFormat={defaultDateFormat}
-                    value={value}
-                    onChange={onChange}
-                    renderInput={p => <TextField {...p} />}
-                  />
-                )}
+          <Stack spacing={2} sx={{ mb: 2 }} direction="row">
+            <Controller
+              name="sort"
+              control={control}
+              render={({ field: { value, name, ref, onBlur, onChange } }) => (
+                <TextField
+                  inputProps={{
+                    min: 0
+                  }}
+                  type="number"
+                  id={name}
+                  label="Sort"
+                  value={value}
+                  onBlur={onBlur}
+                  onChange={onChange}
+                  error={!!errors.sort}
+                  helperText={errors.sort ? errors.sort?.message : ''}
+                  inputRef={ref}
+                />
+              )}
+            />
+            <Controller
+              name="weight"
+              control={control}
+              render={({ field: { value, name, ref, onBlur, onChange } }) => (
+                <TextField
+                  inputProps={{
+                    min: 0
+                  }}
+                  type="number"
+                  id={name}
+                  label="Weight"
+                  value={value}
+                  onBlur={onBlur}
+                  onChange={onChange}
+                  error={!!errors.weight}
+                  helperText={errors.weight ? errors.weight?.message : ''}
+                  inputRef={ref}
+                />
+              )}
+            />
+          </Stack>
+          {!getValues('is_inherited') && (
+            <Stack sx={{ mb: 2, gap: 2 }}>
+              <EditorWrapper
+                refer_id={result?.id}
+                refer_type_id={refer_type_id}
+                footer={result?.footer || ''}
               />
-            </>
+            </Stack>
           )}
-        </Stack>
-      </form>
 
-      {isEdit && (
-        <>
-          {/* Info */}
           <Stack sx={{ mb: 2 }} gap={2} direction="row" flexWrap="wrap">
-            <InfoChip
-              label="tạo"
-              created_by={result.created_by}
-              createddate={result.created}
+            <Controller
+              name="popular"
+              control={control}
+              render={({ field: { onChange, onBlur, value } }) => (
+                <FormControlLabel
+                  control={<Checkbox onChange={onChange} checked={value} />}
+                  label="popular"
+                />
+              )}
+            />
+            <Controller
+              name="publish"
+              control={control}
+              render={({ field: { onChange, onBlur, value, ref } }) => (
+                <FormControlLabel
+                  control={
+                    <Checkbox
+                      onChange={onChange}
+                      checked={value}
+                      inputRef={ref}
+                    />
+                  }
+                  label="publish"
+                />
+              )}
             />
 
-            <InfoChip
-              label="cập nhật"
-              created_by={result.updated_by}
-              createddate={result.updated}
-            />
+            {isEdit && (
+              <>
+                <Controller
+                  name="is_approved"
+                  control={control}
+                  render={({ field }) => (
+                    <FormControlLabel
+                      control={
+                        <Checkbox
+                          onChange={e => handleChange(e, field)}
+                          checked={field.value}
+                          inputRef={field.ref}
+                        />
+                      }
+                      label="is_approved"
+                    />
+                  )}
+                />
+              </>
+            )}
+
+            {result?.is_approved && (
+              <>
+                <Controller
+                  name="approved_at"
+                  control={control}
+                  render={({ field: { onChange, onBlur, value, ref } }) => (
+                    <DatePicker
+                      disabled
+                      label="approved_at"
+                      inputFormat={defaultDateFormat}
+                      value={value}
+                      onChange={onChange}
+                      renderInput={p => <TextField {...p} />}
+                    />
+                  )}
+                />
+              </>
+            )}
           </Stack>
-        </>
-      )}
+        </form>
 
-      {/* Action */}
-      <Stack>
-        <Button
-          sx={{ maxWidth: 415 }}
-          variant="contained"
-          color="success"
-          disabled={isSubmitting}
-          form="form"
-          type="submit"
-        >
-          Áp dụng
-        </Button>
+        {isEdit && (
+          <>
+            {/* Info */}
+            <Stack sx={{ mb: 2 }} gap={2} direction="row" flexWrap="wrap">
+              <InfoChip
+                label="tạo"
+                created_by={result.created_by}
+                createddate={result.created}
+              />
+
+              <InfoChip
+                label="cập nhật"
+                created_by={result.updated_by}
+                createddate={result.updated}
+              />
+            </Stack>
+          </>
+        )}
+
+        {/* Action */}
+        <Stack direction="row" spacing={2}>
+          <CustomButton
+            content="Quay lại"
+            theme="buttonBackSm"
+            onClick={() => router.back()}
+          />
+
+          <CustomButton
+            content="Áp dụng"
+            disabled={isSubmitting}
+            form="form"
+            type="submit"
+          />
+        </Stack>
       </Stack>
-    </Stack>
+    </Page>
   );
 }
