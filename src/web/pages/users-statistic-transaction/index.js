@@ -133,7 +133,7 @@ const GROUPS = (() => {
 })();
 
 const PhoneClick = (row, router) => (
-  <Button onClick={() => router.push('/users/login-info#id=' + row.user_id)}>
+  <Button onClick={() => router.push('/trans#' + stringify({ phone: row.phone }))}>
     {row.phone}
   </Button>
 );
@@ -272,24 +272,24 @@ export default function Listing() {
       })(),
 
       {
-        id: 'balance_amount',
-        type: CellTypes.Money,
-        label: 'Số dư tài khoản',
-        minWidth: 130,
-        align: 'right'
-      },
-      {
         id: 'bonus',
         type: CellTypes.Money,
-        label: 'Số dư khuyến mãi',
+        label: 'KM1',
         minWidth: 140,
         align: 'right'
       },
       {
         id: 'amount',
         type: CellTypes.Money,
-        label: 'Tổng số dư',
+        label: 'TKC',
         minWidth: 120,
+        align: 'right'
+      },
+      {
+        id: 'balance_amount',
+        type: CellTypes.Money,
+        label: 'Tổng TK',
+        minWidth: 130,
         align: 'right'
       }
     ];
