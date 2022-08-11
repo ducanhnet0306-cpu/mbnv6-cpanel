@@ -4,12 +4,13 @@ import { Button, Container, Divider, Stack, TextField } from '@mui/material';
 import { Controller, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { parse, stringify } from 'query-string';
-import { MainContent } from 'components/layout/common';
+import { MainContent, BreadCrumb, Page } from 'components/layout/common';
 import { resources } from 'resources';
 import { categoryAction } from 'redux/actions';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { toast } from 'react-toastify';
 import { useRouter } from 'next/router';
+import { CustomButton } from 'components/common';
 
 const schema = yup
   .object()
@@ -128,170 +129,175 @@ const ModifyCategory = () => {
   // Render.
   return (
     <MainContent>
-      <Container maxWidth="sm">
-        {isAdding ? (
-          parent_code ? (
-            <h1>Thêm chuyên mục cấp con</h1>
-          ) : (
-            <h1>Thêm chuyên mục</h1>
-          )
-        ) : (
-          <h1>Chỉnh sửa chuyên mục</h1>
-        )}
+      <Page
+        BreadcrumbRender={
+          <BreadCrumb
+            options={[
+              { label: 'Chuyên mục' },
+              isAdding
+                ? parent_code
+                  ? { label: 'Thêm chuyên mục con' }
+                  : { label: 'Thêm chuyên mục' }
+                : { label: 'Chỉnh sửa chuyên mục' }
+            ]}
+          />
+        }
+      >
+        <Container maxWidth="sm">
+          <form onSubmit={handleSubmit(onSubmit)}>
+            <Stack spacing={2} divider={<Divider flexItem />} sx={{ mt: 2 }}>
+              <>
+                {parent_id && (
+                  <Stack spacing={2} divider={<Divider flexItem />}>
+                    <TextField
+                      disabled
+                      defaultValue={parent_id}
+                      label="ID chuyên mục cấp cha"
+                    />
 
-        <br />
-
-        <form onSubmit={handleSubmit(onSubmit)}>
-          <Stack spacing={2} divider={<Divider flexItem />}>
-            <>
-              {parent_id && (
-                <Stack spacing={2} divider={<Divider flexItem />}>
-                  <TextField
-                    disabled
-                    defaultValue={parent_id}
-                    label="ID chuyên mục cấp cha"
-                  />
-
-                  <TextField
-                    disabled
-                    label="Mã chuyên mục cấp cha"
-                    defaultValue={parent_code}
-                  />
-                </Stack>
-              )}
-
-              <Controller
-                name="code"
-                control={control}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    id={field.name}
-                    label="Mã chuyên mục"
-                    value={field.value || ''}
-                    inputProps={{ maxLength: 10 }}
-                    error={!!errors.code}
-                    helperText={errors.code ? errors.code?.message : ''}
-                    inputRef={field.ref}
-                  />
+                    <TextField
+                      disabled
+                      label="Mã chuyên mục cấp cha"
+                      defaultValue={parent_code}
+                    />
+                  </Stack>
                 )}
-              />
 
-              <Controller
-                name="name"
-                control={control}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    id={field.name}
-                    label="Tên chuyên mục"
-                    value={field.value || ''}
-                    inputProps={{ maxLength: 100 }}
-                    error={!!errors.name}
-                    helperText={errors.name ? errors.name?.message : ''}
-                    inputRef={field.ref}
-                  />
-                )}
-              />
+                <Controller
+                  name="code"
+                  control={control}
+                  render={({ field }) => (
+                    <TextField
+                      {...field}
+                      id={field.name}
+                      label="Mã chuyên mục"
+                      value={field.value || ''}
+                      inputProps={{ maxLength: 10 }}
+                      error={!!errors.code}
+                      helperText={errors.code ? errors.code?.message : ''}
+                      inputRef={field.ref}
+                    />
+                  )}
+                />
 
-              <Controller
-                name="code_url"
-                control={control}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    id={field.name}
-                    label="Mã URL"
-                    value={field.value || ''}
-                    inputProps={{ maxLength: 100 }}
-                    error={!!errors.code_url}
-                    helperText={errors.code_url ? errors.code_url?.message : ''}
-                    inputRef={field.ref}
-                  />
-                )}
-              />
+                <Controller
+                  name="name"
+                  control={control}
+                  render={({ field }) => (
+                    <TextField
+                      {...field}
+                      id={field.name}
+                      label="Tên chuyên mục"
+                      value={field.value || ''}
+                      inputProps={{ maxLength: 100 }}
+                      error={!!errors.name}
+                      helperText={errors.name ? errors.name?.message : ''}
+                      inputRef={field.ref}
+                    />
+                  )}
+                />
 
-              <Controller
-                name="icon_url"
-                control={control}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    id={field.name}
-                    label="Icon URL"
-                    value={field.value || ''}
-                    inputProps={{ maxLength: 255 }}
-                    error={!!errors.icon_url}
-                    helperText={errors.icon_url ? errors.icon_url?.message : ''}
-                    inputRef={field.ref}
-                  />
-                )}
-              />
+                <Controller
+                  name="code_url"
+                  control={control}
+                  render={({ field }) => (
+                    <TextField
+                      {...field}
+                      id={field.name}
+                      label="Mã URL"
+                      value={field.value || ''}
+                      inputProps={{ maxLength: 100 }}
+                      error={!!errors.code_url}
+                      helperText={
+                        errors.code_url ? errors.code_url?.message : ''
+                      }
+                      inputRef={field.ref}
+                    />
+                  )}
+                />
 
-              <Controller
-                name="flow_id"
-                control={control}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    type="number"
-                    id={field.name}
-                    label="Flow ID"
-                    value={field.value || ''}
-                    error={!!errors.flow_id}
-                    helperText={errors.flow_id ? errors.flow_id?.message : ''}
-                    inputRef={field.ref}
-                  />
-                )}
-              />
+                <Controller
+                  name="icon_url"
+                  control={control}
+                  render={({ field }) => (
+                    <TextField
+                      {...field}
+                      id={field.name}
+                      label="Icon URL"
+                      value={field.value || ''}
+                      inputProps={{ maxLength: 255 }}
+                      error={!!errors.icon_url}
+                      helperText={
+                        errors.icon_url ? errors.icon_url?.message : ''
+                      }
+                      inputRef={field.ref}
+                    />
+                  )}
+                />
 
-              <Controller
-                name="sort"
-                control={control}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    type="number"
-                    id={field.name}
-                    label="Sort"
-                    value={field.value || ''}
-                    error={!!errors.sort}
-                    helperText={errors.sort ? errors.sort?.message : ''}
-                    inputRef={field.ref}
-                  />
-                )}
-              />
-            </>
+                <Controller
+                  name="flow_id"
+                  control={control}
+                  render={({ field }) => (
+                    <TextField
+                      {...field}
+                      type="number"
+                      id={field.name}
+                      label="Flow ID"
+                      value={field.value || ''}
+                      error={!!errors.flow_id}
+                      helperText={errors.flow_id ? errors.flow_id?.message : ''}
+                      inputRef={field.ref}
+                    />
+                  )}
+                />
 
-            <Button
-              type="submit"
-              sx={{ height: '3.5rem' }}
-              variant="contained"
-              color="primary"
-              disabled={!isDirty || isSubmitting}
-            >
-              {isAdding ? <>Thêm mới</> : <>Chỉnh sửa</>}
-            </Button>
+                <Controller
+                  name="sort"
+                  control={control}
+                  render={({ field }) => (
+                    <TextField
+                      {...field}
+                      type="number"
+                      id={field.name}
+                      label="Sort"
+                      value={field.value || ''}
+                      error={!!errors.sort}
+                      helperText={errors.sort ? errors.sort?.message : ''}
+                      inputRef={field.ref}
+                    />
+                  )}
+                />
+              </>
 
-            <Button
-              style={{ height: '3.5rem' }}
-              variant="contained"
-              onClick={() => {
-                router.push(`/categories/by-parent#id=${anchor || 0}`);
-                dispatch(
-                  categoryAction.getCategoriesByParentId.request({
-                    id: anchor || 0,
-                    status: 1,
-                    offset: 0
-                  })
-                );
-              }}
-            >
-              Quay Lại
-            </Button>
-          </Stack>
-        </form>
-      </Container>
+              <Stack direction={'row'} justifyContent="space-between">
+                <CustomButton
+                  content="Quay lại"
+                  theme="buttonBackSm"
+                  sx={{ height: '3.5rem' }}
+                  onClick={() => {
+                    router.push(`/categories/by-parent#id=${anchor || 0}`);
+                    dispatch(
+                      categoryAction.getCategoriesByParentId.request({
+                        id: anchor || 0,
+                        status: 1,
+                        offset: 0
+                      })
+                    );
+                  }}
+                />
+
+                <CustomButton
+                  content={isAdding ? <>Thêm mới</> : <>Chỉnh sửa</>}
+                  type="submit"
+                  sx={{ height: '3.5rem' }}
+                  disabled={!isDirty || isSubmitting}
+                />
+              </Stack>
+            </Stack>
+          </form>
+        </Container>
+      </Page>
     </MainContent>
   );
 };
