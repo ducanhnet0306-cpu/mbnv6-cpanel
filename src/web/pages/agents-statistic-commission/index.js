@@ -57,7 +57,13 @@ const KeywordTypeData = [
 ];
 
 const PhoneClick = (row, router) => (
-  <Button onClick={() => router.push('/users/login-info#id=' + row.user_id)}>
+  <Button
+    onClick={() =>
+      router.push(
+        '/agents#' + stringify({ keyword: row.phone, keyword_type: 1 })
+      )
+    }
+  >
     {row.phone}
   </Button>
 );
@@ -196,7 +202,7 @@ export default function Listing() {
       {
         id: 'commission_type_name',
         label: 'Hình thức nhận hoa hồng',
-        minWidth: 120,
+        minWidth: 120
       },
       {
         id: 'deposit_amount',
