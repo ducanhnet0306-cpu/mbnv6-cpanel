@@ -1,21 +1,23 @@
 import { useEffect, useState } from 'react';
-import { Button, Stack, TextField } from '@mui/material';
+import { Stack, TextField, useMediaQuery } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { parse, stringify } from 'query-string';
-import { MainContent } from 'components/layout/common';
+import { MainContent, Box, BreadCrumb, Page } from 'components/layout/common';
 import { wordBlackListAction } from 'redux/actions';
 import { useRouter } from 'next/router';
 import { toast } from 'react-toastify';
-import { Confirmation, DataTable } from 'components/common';
+import { Confirmation, CustomButton } from 'components/common';
+import SimpleTable from 'components/common/simple-table-design';
+import { DeviceWidth } from 'utils';
 
 const defaultLimit = 50;
 
-const actions = cell => {
+function Actions({ item }) {
   const dispatch = useDispatch();
 
   const router = useRouter();
 
-  const { id } = cell.row.original;
+  const { id } = item;
 
   const handleDelete = () => {
     setOpen(false);
@@ -26,11 +28,10 @@ const actions = cell => {
 
   return (
     <>
-      <Stack direction="row" justifyContent="center" spacing={2}>
-        <Button
-          color="warning"
+      <Stack direction="row" justifyContent="flex-end" spacing={2}>
+        <CustomButton
+          content="Sửa"
           size="small"
-          variant="contained"
           onClick={e => {
             e.preventDefault();
             router.push(
@@ -42,18 +43,13 @@ const actions = cell => {
               { shallow: true }
             );
           }}
-        >
-          Sửa
-        </Button>
+        />
 
-        <Button
-          color="error"
+        <CustomButton
+          content="Xóa"
           size="small"
-          variant="contained"
           onClick={() => setOpen(true)}
-        >
-          Xóa
-        </Button>
+        />
       </Stack>
 
       <Confirmation
@@ -65,46 +61,48 @@ const actions = cell => {
       />
     </>
   );
-};
+}
 
 const columns = [
   {
-    Header: '#',
+    label: 'STT',
     headerAlign: 'center',
     align: 'center',
-    accessor: 'index',
-    width: 70
+    id: 'index',
+    minWidth: 70
   },
   {
-    Header: 'Từ khóa',
-    accessor: 'name',
-    width: 50
+    label: 'Từ khóa',
+    id: 'name',
+    minWidth: 50
   },
   {
-    Header: 'Ngày tạo',
-    accessor: 'created',
-    width: 50
+    label: 'Ngày tạo',
+    id: 'created',
+    minWidth: 50,
+    type: 'datetime'
   },
   {
-    Header: 'Người tạo',
-    accessor: 'created_by',
-    width: 50
+    label: 'Người tạo',
+    id: 'created_by',
+    minWidth: 50
   },
   {
-    Header: 'Ngày cập nhật',
-    accessor: 'updated',
-    width: 50
+    label: 'Ngày cập nhật',
+    id: 'updated',
+    minWidth: 50,
+    type: 'datetime'
   },
   {
-    Header: 'Người cập nhật',
-    accessor: 'updated_by',
-    width: 50
+    label: 'Người cập nhật',
+    id: 'updated_by',
+    minWidth: 50
   },
   {
-    Header: 'Thao tác',
+    label: 'Thao tác',
     headerAlign: 'center',
-    align: 'center',
-    Cell: cell => actions(cell)
+    align: 'right',
+    render: item => <Actions item={item} />
   }
 ];
 
@@ -124,6 +122,8 @@ const DisplayWordBlackList = () => {
     keyword: '',
     offset: 0
   });
+
+  const isMobile = useMediaQuery(`(max-width:${DeviceWidth.Mobile}px)`);
 
   // Effects.
   useEffect(() => {
@@ -177,39 +177,15 @@ const DisplayWordBlackList = () => {
   // Render.
   return (
     <MainContent>
-      <br />
-
-      <h1>Danh sách từ khóa cấm</h1>
-
-      <br />
-
-      <Stack direction="row" spacing={2}>
-        <TextField
-          variant="outlined"
-          label="Từ khoá"
-          color="primary"
-          type="search"
-          placeholder="Nhập từ khoá để tìm kiếm"
-          onBlur={handleBlur('keyword')}
-        />
-
-        <Button
-          style={{ height: '3.5rem' }}
-          variant="contained"
-          onClick={() =>
-            getWordBlackList({
-              keyword: input.keyword,
-              offset: 0
-            })
-          }
-        >
-          Hiển thị
-        </Button>
-
-        <Button
-          color="primary"
+      <Page
+        BreadcrumbRender={
+          <BreadCrumb options={[{ label: 'Danh sách từ khóa cấm' }]} />
+        }
+      >
+        <CustomButton
+          content="Thêm mới"
+          theme="buttonCreateSm"
           size="small"
-          variant="contained"
           onClick={e => {
             e.preventDefault();
             router.push(
@@ -220,23 +196,51 @@ const DisplayWordBlackList = () => {
               { shallow: true }
             );
           }}
-        >
-          Thêm
-        </Button>
-      </Stack>
+        />
+
+        <br />
+
+        <Box fullWidth>
+          <Stack
+            direction={!isMobile ? 'row' : 'column'}
+            spacing={2}
+            alignItems="center"
+          >
+            <TextField
+              variant="outlined"
+              label="Từ khoá"
+              color="primary"
+              type="search"
+              size="small"
+              placeholder="Nhập từ khoá để tìm kiếm"
+              onBlur={handleBlur('keyword')}
+            />
+
+            <CustomButton
+              content="Tìm kiếm"
+              theme="buttonSearchSm"
+              sx={{ alignItems: 'center' }}
+              onClick={() =>
+                getWordBlackList({
+                  keyword: input.keyword,
+                  offset: 0
+                })
+              }
+            />
+          </Stack>
+        </Box>
+
+        {results.total > 0 && (
+          <SimpleTable
+            loading={loading}
+            columns={columns}
+            onPageChange={handleGet}
+            rows={results.items}
+          />
+        )}
+      </Page>
 
       <br />
-
-      {results.total > 0 && (
-        <DataTable
-          stickyHeader
-          mode="normal"
-          loading={loading}
-          columns={columns}
-          onChange={handleGet}
-          {...results}
-        />
-      )}
     </MainContent>
   );
 };
