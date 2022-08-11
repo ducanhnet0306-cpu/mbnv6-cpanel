@@ -254,14 +254,12 @@ const EditCity = () => {
                 <CustomButton
                   content="Quay lại"
                   theme="buttonBackSm"
-                  sx={{ height: '3.5rem' }}
                   onClick={() => router.back()}
                 />
 
                 <CustomButton
                   content="Chỉnh sửa"
                   type="submit"
-                  sx={{ height: '3.5rem' }}
                   disabled={!isDirty || isSubmitting}
                 />
               </Stack>

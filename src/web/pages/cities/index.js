@@ -36,9 +36,9 @@ const GetCities = () => {
     dispatch(cityAction.cleanMessage());
   };
 
-  const handleDelete = e => {
+  const handleDelete = id => {
     e.preventDefault();
-    dispatch(cityAction.deleteCity.request({ id: e.target.id }));
+    dispatch(cityAction.deleteCity.request({ id }));
   };
 
   // Render.
@@ -47,7 +47,7 @@ const GetCities = () => {
       <>
         <Stack direction="row" spacing={2} justifyContent="flex-end">
           <CustomButton
-            content={'Sửa'}
+            content="Sửa"
             size="small"
             onClick={e => {
               e.preventDefault();
@@ -63,10 +63,9 @@ const GetCities = () => {
           />
 
           <CustomButton
-            content={'Xóa'}
-            id={item.id}
+            content="Xóa"
             size="small"
-            onClick={handleDelete}
+            onClick={handleDelete(item.id)}
           />
 
           <CustomButton
@@ -136,6 +135,8 @@ const GetCities = () => {
           <BreadCrumb options={[{ label: 'Danh sách tỉnh/thành' }]} />
         }
       >
+        <BackdropLoading loading={loading} />
+
         <Stack direction="row" spacing={2}>
           <CustomButton
             content="Thêm mới"
@@ -150,12 +151,7 @@ const GetCities = () => {
 
         <br />
 
-        <SimpleTable
-          loading={loading}
-          columns={columns}
-          onPageChange={() => 0}
-          rows={cities}
-        />
+        <SimpleTable columns={columns} onPageChange={() => 0} rows={cities} />
       </Page>
 
       {message && (

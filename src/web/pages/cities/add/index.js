@@ -244,7 +244,6 @@ const AddCity = () => {
                 <CustomButton
                   content="Quay lại"
                   theme="buttonBackSm"
-                  sx={{ height: '3.5rem' }}
                   onClick={() => router.back()}
                 />
 
@@ -252,7 +251,6 @@ const AddCity = () => {
                   content="Thêm mới"
                   theme="buttonCreateSm"
                   type="submit"
-                  sx={{ height: '3.5rem' }}
                   disabled={!isDirty || isSubmitting}
                 />
               </Stack>
