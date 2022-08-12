@@ -15,9 +15,6 @@ export const initialState = {
       content: null
     },
 
-    page: 0,
-    pageCount: 0,
-
     // GET /invoices
     date_type: '',
     start_date: new Date(),
@@ -157,18 +154,13 @@ function invoiceReducer(state = initialState, action) {
 
     case invoiceAction.getInvoices.SUCCESS: {
       let { items, total } = response;
-      let pageInfo = getPageInfo(p.offset, p.limit, total);
-
-      addIndex(items, parseInt(p.offset));
       return {
         ...state,
         invoices: {
           items: items,
           total: total,
           loading: false,
-          message: null,
-
-          ...pageInfo
+          message: null
         }
       };
     }

@@ -4,26 +4,15 @@ import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import { invoiceAction, paygateAction, userAction } from 'redux/actions';
 import { useDispatch, useSelector } from 'react-redux';
-import {
-  Paper,
-  Box,
-  Button,
-  Stack,
-  Backdrop,
-  Fade,
-  Modal,
-  CircularProgress,
-  Breadcrumbs,
-  Chip
-} from '@mui/material';
+import { Paper, Box, Stack, Backdrop, Fade, Modal } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import { formatDateTime, formatNumber } from 'utils';
 import PaidInvoice from '../paid';
 import { toast } from 'react-toastify';
 import { MSG_TYPES } from 'utils';
 import Head from 'next/head';
-import { MainContent } from 'components/layout/common';
-import { Title } from 'components/common';
+import { BreadCrumb, MainContent, Page } from 'components/layout/common';
+import { BackdropLoading, CustomButton, Title } from 'components/common';
 import useGetUsernameById from 'hooks/useGetUsernameById';
 const InvoiceDetails = ({ isModal = false, invoiceId = 0 }) => {
   const router = useRouter();
@@ -153,22 +142,21 @@ const InvoiceDetails = ({ isModal = false, invoiceId = 0 }) => {
 
   return (
     <>
-      {!isModal && (
-        <Head>
-          <title>Chi tiết hóa đơn</title>
-        </Head>
-      )}
       <MainContent>
-        <Box m={4}>
-          {!isModal && <Title name="Chi tiết hóa đơn" />}
-          <Backdrop
-            open={loading || paidLoading}
-            sx={{ zIndex: theme => theme.zIndex.drawer + 1 }}
-          >
-            <CircularProgress />
-          </Backdrop>
+        <Page
+          BreadcrumbRender={
+            !isModal ? (
+              <BreadCrumb
+                options={[{ label: 'Hóa đơn' }, { label: 'Chi tiết' }]}
+              />
+            ) : (
+              <></>
+            )
+          }
+        >
+          <BackdropLoading loading={loading || paidLoading} />
           <Stack direction="row" spacing="3%">
-            <Item style={{ width: '100%', height: 460 }}>
+            <Item style={{ width: '100%', height: 460, minWidth: 300 }}>
               <h2>Thông tin hóa đơn:</h2>
               {details.map(item => (
                 <Stack key={item.id} direction="row">
@@ -265,25 +253,6 @@ const InvoiceDetails = ({ isModal = false, invoiceId = 0 }) => {
                     </Stack>
                   ))}
               </Item>
-              <Button
-                variant="contained"
-                disabled={invoice.is_paid || invoice?.id === undefined}
-                onClick={handleOpen}
-                style={{
-                  display: isModal ? 'none' : undefined
-                }}
-              >
-                Thanh toán
-              </Button>
-              <Button
-                variant="contained"
-                onClick={() => router.back()}
-                style={{
-                  display: isModal ? 'none' : undefined
-                }}
-              >
-                Quay lại
-              </Button>
               <Modal
                 aria-labelledby="transition-modal-title"
                 aria-describedby="transition-modal-description"
@@ -318,7 +287,26 @@ const InvoiceDetails = ({ isModal = false, invoiceId = 0 }) => {
               </Modal>
             </Stack>
           </Stack>
-        </Box>
+          <br />
+          <Stack direction="row" justifyContent="space-between">
+            <CustomButton
+              theme="buttonBackSm"
+              onClick={() => router.back()}
+              sx={{
+                display: isModal ? 'none' : undefined
+              }}
+              content="Quay lại"
+            />
+            <CustomButton
+              disabled={invoice.is_paid || invoice?.id === undefined}
+              sx={{
+                display: isModal ? 'none' : undefined
+              }}
+              onClick={handleOpen}
+              content="Thanh toán"
+            />
+          </Stack>
+        </Page>
       </MainContent>
     </>
   );
