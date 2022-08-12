@@ -1,0 +1,260 @@
+import { yupResolver } from '@hookform/resolvers/yup';
+import { LoadingButton } from '@mui/lab';
+import { Button, Stack, TextField } from '@mui/material';
+import { Confirmation, SelectFilter, Textarea, Title } from 'components/common';
+import Head from 'next/head';
+import { useRouter } from 'next/router';
+import { useEffect, useState } from 'react';
+import { Controller, useForm } from 'react-hook-form';
+import { useDispatch, useSelector } from 'react-redux';
+import { toast } from 'react-toastify';
+import { messageTypeAction, templateAction } from 'redux/actions';
+import { resources } from 'resources';
+import { MSG_TYPES, parseHashLocation, websites } from 'utils';
+import * as yup from 'yup';
+
+const defaultSize = 'small';
+const defaultSpacing = 3;
+const defaultSx = { width: 300 };
+const largeInputWidth = '600px';
+
+const site_id = +(process.env.SITE_ID || 1);
+
+const defaultValues = {
+  site_id,
+  code: '',
+  name: '',
+  subject: '',
+  body: '',
+  description: ''
+};
+
+const schema = yup
+  .object({
+    code: yup.string().required(resources.template.codeIsRequired),
+    name: yup.string().required(resources.template.nameIsRequired),
+    subject: yup.string().required(resources.template.subjectIsRequired)
+  })
+  .required();
+
+export const Template = ({ isAdd }) => {
+  const router = useRouter();
+  const dispatch = useDispatch();
+
+  const { messageTypes } = useSelector(s => s.messageType);
+  const {
+    getTemplate: { template, message: getTemplateMessage },
+    modifyTemplate
+  } = useSelector(s => s.template);
+
+  const [pageTitle] = useState(
+    isAdd ? resources.template.addPageTitle : resources.template.updatePageTitle
+  );
+  const [openConfirm, setOpenConfirm] = useState(false);
+
+  const {
+    control,
+    handleSubmit,
+    reset,
+    setValue,
+    watch,
+    formState: { errors, isDirty }
+  } = useForm({
+    defaultValues,
+    resolver: yupResolver(schema),
+    mode: 'onBlur'
+  });
+
+  useEffect(() => {
+    return () => {
+      dispatch(messageTypeAction.clearMessage());
+      dispatch(templateAction.clearModify());
+    };
+  }, []);
+
+  useEffect(() => {
+    getMessageTypes();
+
+    if (location.hash) {
+      const { id } = parseHashLocation(location.hash);
+      if (id > 0) {
+        onGetTemplate(id);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    const { type, content } = getTemplateMessage;
+    if (content) {
+      toast(content, { type });
+    }
+  }, [getTemplateMessage]);
+
+  useEffect(() => {
+    if (template) {
+      reset({ ...template });
+    }
+  }, [template]);
+
+  useEffect(() => {
+    const { type, content } = modifyTemplate.message;
+    if (content) {
+      toast(content, { type });
+    }
+
+    if (type === MSG_TYPES.SUCCESS) {
+      if (isAdd) {
+        setOpenConfirm(true);
+      } else {
+        if (template) {
+          onGetTemplate(template.id);
+        }
+      }
+    }
+  }, [modifyTemplate.message]);
+
+  const getMessageTypes = () => {
+    dispatch(messageTypeAction.getMessageTypes.request());
+  };
+
+  const onGetTemplate = id => {
+    dispatch(templateAction.getTemplate.request({ id }));
+  };
+
+  const onSubmit = data => {
+    if (isAdd) {
+      dispatch(templateAction.addTemplate.request(data));
+    } else {
+      dispatch(templateAction.editTemplate.request(data));
+    }
+  };
+
+  const onConfirmAdd = () => {
+    reset({ ...defaultValues });
+    setOpenConfirm(false);
+  };
+
+  const onBackToList = () => {
+    router.back();
+  };
+
+  const disabledSubmit = () => {
+    if (isAdd) {
+      return !isDirty;
+    } else {
+      const getError = getTemplateMessage.type === MSG_TYPES.ERROR;
+      return getError || (!getError && !isDirty);
+    }
+  };
+
+  return (
+    <>
+      <Head>
+        <title>{`${resources.template.pageTitle} | ${pageTitle}`}</title>
+      </Head>
+
+      <Title name={pageTitle} />
+
+      <form onSubmit={handleSubmit(onSubmit)}>
+        <Stack spacing={defaultSpacing}>
+          <SelectFilter
+            sx={defaultSx}
+            size={defaultSize}
+            dataSource={websites}
+            label="Trang"
+            onChange={v => setValue('site_id', v)}
+            value={watch('site_id')}
+            disabled={!isAdd}
+          />
+
+          <SelectFilter
+            sx={defaultSx}
+            size={defaultSize}
+            attribute={{ label: 'code', value: 'code' }}
+            dataSource={messageTypes}
+            label="Mã"
+            onChange={v =>
+              setValue('code', v, { shouldDirty: true, shouldValidate: true })
+            }
+            value={watch('code')}
+            error={!!errors.code}
+            errorMessage={errors.code?.message}
+          />
+
+          <Controller
+            name="name"
+            control={control}
+            render={({ field }) => (
+              <TextField
+                {...field}
+                sx={defaultSx}
+                label="Tên"
+                size={defaultSize}
+                error={!!errors.name}
+                helperText={errors.name?.message}
+              />
+            )}
+          />
+
+          <Controller
+            name="subject"
+            control={control}
+            render={({ field }) => (
+              <TextField
+                {...field}
+                sx={{ width: largeInputWidth }}
+                label="Tiêu đề"
+                size={defaultSize}
+                error={!!errors.subject}
+                helperText={errors.subject?.message}
+              />
+            )}
+          />
+
+          <Textarea
+            label="Nội dung"
+            name="body"
+            minRows={5}
+            variant="outlined"
+            width={largeInputWidth}
+            value={watch('body')}
+            onChange={e => setValue('body', e.target.value)}
+          />
+
+          <Textarea
+            label="Mô tả"
+            name="description"
+            minRows={5}
+            variant="outlined"
+            width={largeInputWidth}
+            value={watch('description')}
+            onChange={e => setValue('description', e.target.value)}
+          />
+        </Stack>
+
+        <Stack spacing={defaultSpacing} direction="row" mt={3}>
+          <LoadingButton
+            type="submit"
+            variant="outlined"
+            loading={modifyTemplate.loading}
+            disabled={disabledSubmit()}
+          >
+            Lưu
+          </LoadingButton>
+
+          <Button variant="outlined" onClick={onBackToList}>
+            Quay lại danh sách
+          </Button>
+        </Stack>
+      </form>
+
+      <Confirmation
+        title="Xác nhận tiếp tục thêm mới"
+        content={`Chọn "Xác nhận" để tiếp tục thêm mới, "Hủy" để quay về danh sách`}
+        onConfirm={onConfirmAdd}
+        onCancel={onBackToList}
+        open={openConfirm}
+      />
+    </>
+  );
+};

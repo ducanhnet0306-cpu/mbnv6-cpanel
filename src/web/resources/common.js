@@ -401,5 +401,14 @@ export const resources = {
     startDateIsInvalid: 'Ngày bắt đầu không hợp lệ',
     endDateIsInvalid: 'Ngày kết thúc không hợp lệ',
     endDateMustGreaterThanStartDate: 'Ngày kết thúc phải lớn hơn ngày bắt đầu'
+  },
+
+  template: {
+    pageTitle: 'Template',
+    addPageTitle: 'Thêm mới template',
+    updatePageTitle: 'Chỉnh sửa template',
+    codeIsRequired: 'Thiếu thông tin Mã',
+    nameIsRequired: 'Thiếu thông tin Tên',
+    subjectIsRequired: 'Thiếu thông tin Tiêu đề'
   }
 };
