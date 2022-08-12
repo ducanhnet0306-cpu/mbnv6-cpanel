@@ -14,7 +14,7 @@ import { MainContent, Box } from 'components/layout/common';
 import { linkAction } from 'redux/actions';
 import { useRouter } from 'next/router';
 import { toast } from 'react-toastify';
-import { Confirmation, CustomButton } from 'components/common';
+import { BackdropLoading, Confirmation, CustomButton } from 'components/common';
 import { DeviceWidth, Statuses } from 'utils';
 import HomeIcon from '@mui/icons-material/Home';
 import SimpleTable from 'components/common/simple-table-design';
@@ -270,6 +270,8 @@ const DisplayLink = () => {
           }}
         />
       </Breadcrumbs>
+
+      <BackdropLoading loading={loading} />
 
       <br />
 
