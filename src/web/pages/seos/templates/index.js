@@ -7,7 +7,7 @@ import {
   Typography,
   useMediaQuery
 } from '@mui/material';
-import { CustomButton } from 'components/common';
+import { CustomButton, BackdropLoading } from 'components/common';
 import { useEffect, useState, Fragment } from 'react';
 import { stringify } from 'query-string';
 import { useDispatch, useSelector } from 'react-redux';
@@ -578,6 +578,8 @@ const Seo = () => {
             <BreadCrumb options={[{ label: 'Title/Description' }]} />
           }
         >
+          <BackdropLoading loading={loading} />
+
           <CustomButton
             content="Thêm mới"
             theme="buttonCreateSm"
@@ -881,7 +883,6 @@ const Seo = () => {
 
         <SimpleTable
           limit={defaultLimit}
-          loading={loading}
           columns={columns}
           onPageChange={onPageChange}
           rows={seoTemplates.items || []}

@@ -384,38 +384,38 @@ export function SeoTemplate({ mode }) {
               </>
             )}
           </Stack>
+
+          {/* Info */}
+          <Stack sx={{ mb: 2 }} gap={2} direction="row" flexWrap="wrap">
+            <InfoChip
+              label="tạo"
+              created_by={result.created_by}
+              createddate={result.created}
+            />
+
+            <InfoChip
+              label="cập nhật"
+              created_by={result.updated_by}
+              createddate={result.updated}
+            />
+          </Stack>
+
+          {/* Action */}
+          <Stack direction={'row'} spacing={2}>
+            <CustomButton
+              content="Quay lại"
+              theme="buttonBackSm"
+              onClick={() => router.back()}
+            />
+
+            <CustomButton
+              content="Áp dụng"
+              disabled={isSubmitting}
+              form="form"
+              type="submit"
+            />
+          </Stack>
         </form>
-
-        {/* Info */}
-        <Stack sx={{ mb: 2 }} gap={2} direction="row" flexWrap="wrap">
-          <InfoChip
-            label="tạo"
-            created_by={result.created_by}
-            createddate={result.created}
-          />
-
-          <InfoChip
-            label="cập nhật"
-            created_by={result.updated_by}
-            createddate={result.updated}
-          />
-        </Stack>
-
-        {/* Action */}
-        <Stack direction={'row'} spacing={2}>
-          <CustomButton
-            content="Quay lại"
-            theme="buttonBackSm"
-            onClick={() => router.back()}
-          />
-
-          <CustomButton
-            content="Áp dụng"
-            disabled={isSubmitting}
-            form="form"
-            type="submit"
-          />
-        </Stack>
       </Stack>
     </Page>
   );
