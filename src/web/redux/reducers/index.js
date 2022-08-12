@@ -50,6 +50,7 @@ import linkReducer from './link-reducer';
 import classifiedScheduleReducer from './classified-schedule-reducer';
 import filterRangeReducer from './filter-range-reducer';
 import { servicePriceReducer } from './service-price-reducer';
+import templateReducer from './template-reducer';
 
 const rootReducer = combineReducers({
   city: cityReducer,
@@ -103,7 +104,8 @@ const rootReducer = combineReducers({
   link: linkReducer,
   classifiedSchedule: classifiedScheduleReducer,
   filterRange: filterRangeReducer,
-  servicePrice: servicePriceReducer
+  servicePrice: servicePriceReducer,
+  template: templateReducer
 });
 
 export default rootReducer;

@@ -1,4 +1,10 @@
-import { FormControl, InputLabel, MenuItem, Select } from '@mui/material';
+import {
+  FormControl,
+  FormHelperText,
+  InputLabel,
+  MenuItem,
+  Select
+} from '@mui/material';
 import { useCallback } from 'react';
 
 export function SelectFilter({
@@ -8,6 +14,9 @@ export function SelectFilter({
   dataSource,
   attribute,
   sx,
+  error,
+  errorMessage,
+  disabled,
   size = 'medium'
 }) {
   let mapField = {};
@@ -29,9 +38,14 @@ export function SelectFilter({
 
   return (
     <>
-      <FormControl sx={sx} size={size} fullWidth>
+      <FormControl sx={sx} size={size} fullWidth disabled={disabled}>
         <InputLabel>{label}</InputLabel>
-        <Select value={value} label={label} onChange={handleChange}>
+        <Select
+          value={value}
+          label={label}
+          onChange={handleChange}
+          error={error}
+        >
           {dataSource &&
             dataSource.map(x => (
               <MenuItem key={x[mapField.value]} value={x[mapField.value]}>
@@ -39,6 +53,7 @@ export function SelectFilter({
               </MenuItem>
             ))}
         </Select>
+        {error && <FormHelperText error>{errorMessage}</FormHelperText>}
       </FormControl>
     </>
   );
