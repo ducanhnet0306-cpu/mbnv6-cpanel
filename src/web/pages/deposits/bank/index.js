@@ -15,6 +15,7 @@ import {
 import {
   BackdropLoading,
   ComboBox,
+  CustomButton,
   LabelWrapper,
   MoneyTextBox,
   PhoneInput,
@@ -40,6 +41,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { DatePicker, LoadingButton } from '@mui/lab';
 import { toast } from 'react-toastify';
 import { parse } from 'query-string';
+import { BreadCrumb, Page } from 'components/layout/common';
 
 const defaultSize = 'small';
 const defaultSpacing = 3;
@@ -293,243 +295,230 @@ const BankDeposit = () => {
   return (
     <>
       <Head>
-        <title>{`${resources.deposit.pageTitle} | ${resources.deposit.bankDepositPageTitle}`}</title>
+        <title> Nạp & thanh toán bank</title>
       </Head>
 
       <BackdropLoading loading={depositLoading} />
 
-      <Title name={resources.deposit.bankDepositPageTitle} />
-
-      <Stack gap={2}>
-        <form onSubmit={handleSubmit(onSubmit)}>
-          <Stack spacing={defaultSpacing}>
-            <FormControl fullWidth disabled={step === DepositSteps.Confirm}>
-              <InputLabel id="pay_source_label">Kênh giao dịch</InputLabel>
-              <Controller
-                name="pay_source"
-                control={control}
-                render={({ field }) => (
-                  <Select
-                    {...field}
-                    labelId="pay_source_label"
-                    label="Kênh giao dịch"
-                    sx={defaultSx}
-                    size={defaultSize}
-                  >
-                    {paySources.map(item => (
-                      <MenuItem key={item.value} value={item.value}>
-                        {item.label}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                )}
-              />
-            </FormControl>
-
-            <ComboBox
-              sx={defaultSx}
-              options={getPaygates.paygates}
-              label="Ngân hàng/Ví điện tử"
-              labelAttribute="name"
-              valueAttribute="id"
-              value={watch('paygate_id')}
-              onChange={v => {
-                setValue('paygate_id', v || 0);
-              }}
-              error={!!errors.paygate_id}
-              helperText={errors.paygate_id?.message}
-              size={defaultSize}
-              disabled={step === DepositSteps.Confirm}
-            />
-
-            <Stepper activeStep={step} orientation="vertical">
-              <Step>
-                <StepLabel>Nhập thông tin số điện thoại</StepLabel>
-                <StepContent>
-                  <Stack gap={1} direction="row">
-                    <PhoneInput
+      <Page
+        BreadcrumbRender={
+          <BreadCrumb options={[{ label: 'Nạp & thanh toán bank' }]} />
+        }
+      >
+        <Stack gap={2}>
+          <form onSubmit={handleSubmit(onSubmit)}>
+            <Stack spacing={defaultSpacing}>
+              <FormControl fullWidth disabled={step === DepositSteps.Confirm}>
+                <InputLabel id="pay_source_label">Kênh giao dịch</InputLabel>
+                <Controller
+                  name="pay_source"
+                  control={control}
+                  render={({ field }) => (
+                    <Select
+                      {...field}
+                      labelId="pay_source_label"
+                      label="Kênh giao dịch"
                       sx={defaultSx}
-                      label="Số điện thoại"
                       size={defaultSize}
-                      error={!!phoneError}
-                      helperText={phoneError}
-                      value={phone}
-                      onChange={e => setPhone(e.target.value)}
-                    />
-
-                    <div>
-                      <LoadingButton
-                        variant="outlined"
-                        color="primary"
-                        loading={getUserLoading}
-                        onClick={() => onCheckPhone(phone)}
-                      >
-                        Kiểm tra
-                      </LoadingButton>
-                    </div>
-                  </Stack>
-                </StepContent>
-              </Step>
-
-              <Step>
-                <StepLabel>Nhập thông tin số tiền</StepLabel>
-                <StepContent>
-                  <Stack spacing={defaultSpacing}>
-                    <MoneyTextBox
-                      value={watch('amount')}
-                      onChange={v => setValue('amount', v)}
-                      sx={defaultSx}
-                      label="Số tiền nạp"
-                      size={defaultSize}
-                    />
-
-                    <Controller
-                      name="bank_code"
-                      control={control}
-                      render={({ field }) => (
-                        <TextField
-                          {...field}
-                          sx={defaultSx}
-                          label="Mã ngân hàng"
-                          size={defaultSize}
-                          error={!!errors.bank_code}
-                          helperText={errors.bank_code?.message}
-                        />
-                      )}
-                    />
-
-                    <Controller
-                      name="bank_date"
-                      control={control}
-                      render={({ field }) => (
-                        <DatePicker
-                          {...field}
-                          label="Ngày giao dịch"
-                          inputFormat={defaultDateFormat}
-                          mask={defaultDateMask}
-                          renderInput={params => (
-                            <TextField
-                              {...params}
-                              size={defaultSize}
-                              sx={defaultSx}
-                              error={!!errors.bank_date}
-                              helperText={errors.bank_date?.message}
-                            />
-                          )}
-                        />
-                      )}
-                    />
-
-                    <Textarea
-                      label="Diễn giải"
-                      name="description"
-                      minRows={5}
-                      width="500px"
-                      variant="outlined"
-                      value={watch('description')}
-                      onChange={e => setValue('description', e.target.value)}
-                    />
-
-                    <LoadingButton
-                      variant="outlined"
-                      color="primary"
-                      sx={buttonSx}
-                      loading={requestDepositLoading}
-                      onClick={onPreSubmitForm}
                     >
-                      Tiếp theo
-                    </LoadingButton>
-                  </Stack>
-                </StepContent>
-              </Step>
+                      {paySources.map(item => (
+                        <MenuItem key={item.value} value={item.value}>
+                          {item.label}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  )}
+                />
+              </FormControl>
 
-              <Step>
-                <StepLabel>Xác nhận</StepLabel>
-                <StepContent>
-                  <Stack direction="column" gap={2}>
-                    <div>
-                      <LabelWrapper>Số điện thoại:</LabelWrapper> {phone}
-                    </div>
+              <ComboBox
+                sx={defaultSx}
+                options={getPaygates.paygates}
+                label="Ngân hàng/Ví điện tử"
+                labelAttribute="name"
+                valueAttribute="id"
+                value={watch('paygate_id')}
+                onChange={v => {
+                  setValue('paygate_id', v || 0);
+                }}
+                error={!!errors.paygate_id}
+                helperText={errors.paygate_id?.message}
+                size={defaultSize}
+                disabled={step === DepositSteps.Confirm}
+              />
 
-                    <div>
-                      <LabelWrapper>Tên tài khoản:</LabelWrapper> {user?.name}
-                    </div>
+              <Stepper activeStep={step} orientation="vertical">
+                <Step>
+                  <StepLabel>Nhập thông tin số điện thoại</StepLabel>
+                  <StepContent>
+                    <Stack gap={1} direction="row">
+                      <PhoneInput
+                        sx={defaultSx}
+                        label="Số điện thoại"
+                        size={defaultSize}
+                        error={!!phoneError}
+                        helperText={phoneError}
+                        value={phone}
+                        onChange={e => setPhone(e.target.value)}
+                      />
 
-                    <div>
-                      <LabelWrapper>Tài khoản chính:</LabelWrapper>
-                      {formatCurrency(requestDepositResult?.amount || 0)}
-                    </div>
-
-                    <div>
-                      <LabelWrapper>Khuyến mãi:</LabelWrapper>{' '}
-                      {formatCurrency(requestDepositResult?.bonus || 0)}
-                    </div>
-
-                    <div>
-                      <LabelWrapper>Số tiền nhận được:</LabelWrapper>
-                      {formatCurrency(
-                        requestDepositResult
-                          ? requestDepositResult.amount +
-                              requestDepositResult.bonus
-                          : 0
-                      )}
-                    </div>
-
-                    <div>
-                      <LabelWrapper>Kênh giao dịch:</LabelWrapper>
-                      {getPaySourceName}
-                    </div>
-
-                    <div>
-                      <LabelWrapper>Ngân hàng/Ví điện tử:</LabelWrapper>
-                      {getPaygateName}
-                    </div>
-
-                    <div>
-                      <LabelWrapper>Mã ngân hàng:</LabelWrapper>
-                      {watch('bank_code')}
-                    </div>
-
-                    <div>
-                      <LabelWrapper>Ngày giao dịch:</LabelWrapper>
-                      {formatDateTime(watch('bank_date'), defaultDateFormat)}
-                    </div>
-
-                    <div>
-                      <LabelWrapper>Diễn giải:</LabelWrapper>
-                      <div
-                        style={{ whiteSpace: 'pre-wrap', display: 'inline' }}
-                      >
-                        {watch('description')}
+                      <div>
+                        <CustomButton
+                          content="Kiểm tra"
+                          loading={getUserLoading}
+                          onClick={() => onCheckPhone(phone)}
+                        />
                       </div>
-                    </div>
-
-                    <Stack direction="row" mt={3}>
-                      <Button
-                        variant="outlined"
-                        color="primary"
-                        sx={buttonSx}
-                        type="submit"
-                      >
-                        Xác nhận
-                      </Button>
                     </Stack>
-                  </Stack>
-                </StepContent>
-              </Step>
-            </Stepper>
-          </Stack>
-        </form>
+                  </StepContent>
+                </Step>
 
-        <Button
-          onClick={resetBankDeposit}
-          variant="outlined"
-          color="primary"
-          sx={buttonSx}
-        >
-          Thực hiện lại giao dịch
-        </Button>
-      </Stack>
+                <Step>
+                  <StepLabel>Nhập thông tin số tiền</StepLabel>
+                  <StepContent>
+                    <Stack spacing={defaultSpacing}>
+                      <MoneyTextBox
+                        value={watch('amount')}
+                        onChange={v => setValue('amount', v)}
+                        sx={defaultSx}
+                        label="Số tiền nạp"
+                        size={defaultSize}
+                      />
+
+                      <Controller
+                        name="bank_code"
+                        control={control}
+                        render={({ field }) => (
+                          <TextField
+                            {...field}
+                            sx={defaultSx}
+                            label="Mã ngân hàng"
+                            size={defaultSize}
+                            error={!!errors.bank_code}
+                            helperText={errors.bank_code?.message}
+                          />
+                        )}
+                      />
+
+                      <Controller
+                        name="bank_date"
+                        control={control}
+                        render={({ field }) => (
+                          <DatePicker
+                            {...field}
+                            label="Ngày giao dịch"
+                            inputFormat={defaultDateFormat}
+                            mask={defaultDateMask}
+                            renderInput={params => (
+                              <TextField
+                                {...params}
+                                size={defaultSize}
+                                sx={defaultSx}
+                                error={!!errors.bank_date}
+                                helperText={errors.bank_date?.message}
+                              />
+                            )}
+                          />
+                        )}
+                      />
+
+                      <Textarea
+                        label="Diễn giải"
+                        name="description"
+                        minRows={5}
+                        width="500px"
+                        variant="outlined"
+                        value={watch('description')}
+                        onChange={e => setValue('description', e.target.value)}
+                      />
+
+                      <CustomButton
+                        content="Tiếp theo"
+                        loading={requestDepositLoading}
+                        onClick={onPreSubmitForm}
+                      />
+                    </Stack>
+                  </StepContent>
+                </Step>
+
+                <Step>
+                  <StepLabel>Xác nhận</StepLabel>
+                  <StepContent>
+                    <Stack direction="column" gap={2}>
+                      <div>
+                        <LabelWrapper>Số điện thoại:</LabelWrapper> {phone}
+                      </div>
+
+                      <div>
+                        <LabelWrapper>Tên tài khoản:</LabelWrapper> {user?.name}
+                      </div>
+
+                      <div>
+                        <LabelWrapper>Tài khoản chính:</LabelWrapper>
+                        {formatCurrency(requestDepositResult?.amount || 0)}
+                      </div>
+
+                      <div>
+                        <LabelWrapper>Khuyến mãi:</LabelWrapper>{' '}
+                        {formatCurrency(requestDepositResult?.bonus || 0)}
+                      </div>
+
+                      <div>
+                        <LabelWrapper>Số tiền nhận được:</LabelWrapper>
+                        {formatCurrency(
+                          requestDepositResult
+                            ? requestDepositResult.amount +
+                                requestDepositResult.bonus
+                            : 0
+                        )}
+                      </div>
+
+                      <div>
+                        <LabelWrapper>Kênh giao dịch:</LabelWrapper>
+                        {getPaySourceName}
+                      </div>
+
+                      <div>
+                        <LabelWrapper>Ngân hàng/Ví điện tử:</LabelWrapper>
+                        {getPaygateName}
+                      </div>
+
+                      <div>
+                        <LabelWrapper>Mã ngân hàng:</LabelWrapper>
+                        {watch('bank_code')}
+                      </div>
+
+                      <div>
+                        <LabelWrapper>Ngày giao dịch:</LabelWrapper>
+                        {formatDateTime(watch('bank_date'), defaultDateFormat)}
+                      </div>
+
+                      <div>
+                        <LabelWrapper>Diễn giải:</LabelWrapper>
+                        <div
+                          style={{ whiteSpace: 'pre-wrap', display: 'inline' }}
+                        >
+                          {watch('description')}
+                        </div>
+                      </div>
+
+                      <Stack direction="row" mt={3}>
+                        <CustomButton type="submit" content="Xác nhận" />
+                      </Stack>
+                    </Stack>
+                  </StepContent>
+                </Step>
+              </Stepper>
+            </Stack>
+          </form>
+
+          <CustomButton
+            width={200}
+            content="Thực hiện lại giao dịch"
+            onClick={resetBankDeposit}
+          />
+        </Stack>
+      </Page>
     </>
   );
 };
