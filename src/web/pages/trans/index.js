@@ -2,7 +2,6 @@ import { format } from 'date-fns';
 import * as yup from 'yup';
 import { memo, useEffect, useMemo, useState } from 'react';
 import {
-  Button,
   Stack,
   TextField,
   MenuItem,
@@ -10,18 +9,16 @@ import {
   FormControl
 } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
-import { parse, stringify } from 'query-string';
+import { stringify } from 'query-string';
 import {
-  DataTable,
   DateFilterForm,
   Modal,
   NVCSSelection,
-  PhoneInput,
-  Title
+  PhoneInput
 } from 'components/common';
-import { Box, BreadCrumb, MainContent, Page } from 'components/layout/common';
+import { Box, BreadCrumb, Page } from 'components/layout/common';
 import { depositAction, transAction } from 'redux/actions';
-import router, { useRouter } from 'next/router';
+import { useRouter } from 'next/router';
 import { useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { resources } from 'resources';
@@ -37,6 +34,8 @@ import GetTransaction from './details';
 import { device } from 'styles/break-points';
 import CustomButton from 'components/common/custom-button';
 import SimpleTable from 'components/common/simple-table-design';
+import { useIsMobile } from 'hooks';
+import Head from 'next/head';
 
 const defaultLimit = 20;
 const defaultStartDate = new Date(
@@ -59,7 +58,7 @@ const schema = yup
     end_date: yup.string()
   })
   .required();
-const BC_data = [{ uri: '/trans', label: 'Lịch sử giao dịch' }];
+const BC_data = [{ uri: '/trans', label: 'Danh sách giao dịch' }];
 
 const codeTypes = [
   {
@@ -161,7 +160,7 @@ const GetTransactions = () => {
   // Init.
   const [openModal, setOpenModal] = useState(false);
   const [detailById, setDetailById] = useState(0);
-
+  const isMobile = useIsMobile();
   const router = useRouter();
 
   const dispatch = useDispatch();
@@ -388,6 +387,9 @@ const GetTransactions = () => {
   // Render.
   return (
     <Page BreadcrumbRender={<BreadCrumb options={BC_data} />}>
+      <Head>
+        <title>Danh sách giao dịch</title>
+      </Head>
       <Box fullWidth>
         <form onSubmit={handleSubmit(onSubmit)}>
           <Stack spacing={2}>
@@ -536,6 +538,7 @@ const GetTransactions = () => {
                 <NVCSSelection
                   value={watch('manage_data')}
                   onChange={v => setValue('manage_data', v)}
+                  direction={isMobile ? 'column' : 'row'}
                   managerTypeSx={{ width: 250 }}
                   managerSx={{ width: 250 }}
                 />
@@ -608,7 +611,7 @@ const GetTransactions = () => {
         isShowButtonClose={true}
         renderHeader={() => (
           <BreadCrumb
-            options={[{ label: 'Lịch sử giao dịch' }, { label: 'Chi tiết' }]}
+            options={[{ label: 'Danh sách giao dịch' }, { label: 'Chi tiết' }]}
           />
         )}
         onClose={() => setOpenModal(false)}
