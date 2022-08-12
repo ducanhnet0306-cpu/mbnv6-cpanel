@@ -13,7 +13,7 @@ import { MainContent, Box, Page } from 'components/layout/common';
 import { categoryAction } from 'redux/actions';
 import { useRouter } from 'next/router';
 import { toast } from 'react-toastify';
-import { CustomButton } from 'components/common';
+import { CustomButton, BackdropLoading } from 'components/common';
 import { MSG_TYPES } from 'utils';
 import HomeIcon from '@mui/icons-material/Home';
 import SimpleTable from 'components/common/simple-table-design';
@@ -58,8 +58,6 @@ function Actions({ item }) {
   const router = useRouter();
 
   const { id, code, code_url, name, enabled } = item;
-
-  console.log('item: ', item);
 
   const {
     getCategoriesByParentId: { status }
@@ -342,6 +340,8 @@ const DisplayCategories = () => {
           ))}
       </Breadcrumbs>
 
+      <BackdropLoading loading={loading} />
+
       <Page>
         <CustomButton
           content="Thêm mới"
@@ -402,7 +402,6 @@ const DisplayCategories = () => {
 
       {results.total > 0 && (
         <SimpleTable
-          loading={loading}
           columns={columns}
           onPageChange={handleGet}
           rows={results.items}
