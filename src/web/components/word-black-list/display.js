@@ -6,7 +6,7 @@ import { MainContent, Box, BreadCrumb, Page } from 'components/layout/common';
 import { wordBlackListAction } from 'redux/actions';
 import { useRouter } from 'next/router';
 import { toast } from 'react-toastify';
-import { Confirmation, CustomButton } from 'components/common';
+import { BackdropLoading, Confirmation, CustomButton } from 'components/common';
 import SimpleTable from 'components/common/simple-table-design';
 import { DeviceWidth } from 'utils';
 
@@ -182,6 +182,8 @@ const DisplayWordBlackList = () => {
           <BreadCrumb options={[{ label: 'Danh sách từ khóa cấm' }]} />
         }
       >
+        <BackdropLoading loading={loading} />
+
         <CustomButton
           content="Thêm mới"
           theme="buttonCreateSm"
@@ -232,7 +234,6 @@ const DisplayWordBlackList = () => {
 
         {results.total > 0 && (
           <SimpleTable
-            loading={loading}
             columns={columns}
             onPageChange={handleGet}
             rows={results.items}
