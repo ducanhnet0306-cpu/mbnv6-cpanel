@@ -16,6 +16,9 @@ import { paymentsStaffAction } from 'redux/actions';
 import { paymentsStaffServices } from 'services';
 import { v4 } from 'uuid';
 import { formatNumber } from 'utils';
+import { CustomButton } from 'components/common';
+import { BreadCrumb, Page } from 'components/layout/common';
+import Head from 'next/head';
 
 // Main
 export default function PaymentsStaff() {
@@ -29,38 +32,39 @@ export default function PaymentsStaff() {
   }, []);
 
   return (
-    <Stack sx={{ mt: 2 }}>
-      {/* Title */}
-      <Stack gap={2} direction="row">
-        <h1>Thanh toán hộ bởi nhân viên</h1>
+    <Page
+      BreadcrumbRender={<BreadCrumb options={[{ label: 'Thanh toán hộ' }]} />}
+    >
+      <Head>
+        <title>Thanh toán hộ</title>
+      </Head>
+      <Stack sx={{ mt: 2 }}>
+        {/* Wizard */}
+        <Stepper activeStep={step} orientation="vertical" sx={{ mb: 2 }}>
+          <Step>
+            <StepLabel>Lấy danh sách hoá đơn theo số điện thoại</StepLabel>
+            <StepContent>
+              <PhoneBox />
+            </StepContent>
+          </Step>
+          <Step>
+            <StepLabel>Lựa chọn hóa đơn để thanh toán hộ</StepLabel>
+            <StepContent>
+              <TableBox />
+            </StepContent>
+          </Step>
+          <Step>
+            <StepLabel>Xác nhận</StepLabel>
+            <StepContent>
+              <ConfirmBox />
+            </StepContent>
+          </Step>
+        </Stepper>
+
+        {/* Notice */}
+        {step >= 3 && <FinalResult />}
       </Stack>
-      <br />
-
-      {/* Wizard */}
-      <Stepper activeStep={step} orientation="vertical" sx={{ mb: 2 }}>
-        <Step>
-          <StepLabel>Lấy danh sách hoá đơn theo số điện thoại</StepLabel>
-          <StepContent>
-            <PhoneBox />
-          </StepContent>
-        </Step>
-        <Step>
-          <StepLabel>Lựa chọn hóa đơn để thanh toán hộ</StepLabel>
-          <StepContent>
-            <TableBox />
-          </StepContent>
-        </Step>
-        <Step>
-          <StepLabel>Xác nhận</StepLabel>
-          <StepContent>
-            <ConfirmBox />
-          </StepContent>
-        </Step>
-      </Stepper>
-
-      {/* Notice */}
-      {step >= 3 && <FinalResult />}
-    </Stack>
+    </Page>
   );
 }
 
@@ -139,14 +143,17 @@ function PhoneBox() {
   return (
     <Stack sx={{ m: 2 }} flexDirection="row" gap={2}>
       <TextField
+        size="small"
         label="Số điện thoại"
         variant="outlined"
         placeholder="Nhập vào số điện thoại"
         onBlur={handleBlur}
       />
-      <Button onClick={handleClick} variant="contained">
-        Tìm kiếm
-      </Button>
+      <CustomButton
+        loading={getInvoicesByPhone.loading}
+        content="Tìm kiếm"
+        onClick={handleClick}
+      />
     </Stack>
   );
 }
@@ -228,13 +235,13 @@ function TableBox() {
         />
       </div>
       <Stack direction="row" justifyContent="space-between">
-        <Button onClick={handleBack} variant="contained">
-          Trở lại
-        </Button>
+        <CustomButton content="Trở lại" onClick={handleBack} />
         Tổng tiền sẽ thanh toán: {formatNumber(totalAmount, 0, true)}
-        <Button disabled={!isNext} onClick={handleClick} variant="contained">
-          Tiếp tục
-        </Button>
+        <CustomButton
+          content="Tiếp tục"
+          disabled={!isNext}
+          onClick={handleClick}
+        />
       </Stack>
     </Stack>
   );
@@ -310,17 +317,12 @@ function ConfirmBox() {
         <DataGrid rows={rows} columns={columns} />
       </div>
       <Stack direction="row" justifyContent="space-between">
-        <Button onClick={handleBack} variant="contained">
-          Trở lại
-        </Button>
-        <Button
+        <CustomButton content="Trở lại" onClick={handleBack} />
+        <CustomButton
+          content="Xác nhận"
           disabled={loading}
           onClick={handleSubmit}
-          color="error"
-          variant="contained"
-        >
-          Xác nhận
-        </Button>
+        />
       </Stack>
     </Stack>
   );
@@ -354,9 +356,11 @@ function FinalResult() {
         </div>
       )}
 
-      <Button onClick={handleReset} variant="contained">
-        Thanh toán hộ cho hóa đơn khác
-      </Button>
+      <CustomButton
+        width={250}
+        content="Thanh toán hộ cho hóa đơn khác"
+        onClick={handleReset}
+      />
     </Stack>
   );
 }
