@@ -87,9 +87,14 @@ const Add = () => {
   return (
     <Page
       BreadcrumbRender={
-        <BreadCrumb options={[{ label: 'Nộp tiền' }, { label: 'Thêm mới' }]} />
+        <BreadCrumb
+          options={[{ label: 'Nộp công nợ' }, { label: 'Thêm mới' }]}
+        />
       }
     >
+      <Head>
+        <title>Nộp công nợ | Thêm mới</title>
+      </Head>
       <Paper sx={{ padding: 2, maxWidth: 500 }}>
         <Stack spacing={2}>
           <label>

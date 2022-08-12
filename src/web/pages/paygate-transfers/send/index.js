@@ -207,10 +207,12 @@ const PaygateTransferSend = () => {
   return (
     <>
       <Head>
-        <title>{`${resources.paygateTransfer.pageTitle} | ${resources.paygateTransfer.listPageTitle}`}</title>
+        <title>Nộp công nợ</title>
       </Head>
 
-      <Page BreadcrumbRender={<BreadCrumb options={[{ label: 'Nộp tiền' }]} />}>
+      <Page
+        BreadcrumbRender={<BreadCrumb options={[{ label: 'Nộp công nợ' }]} />}
+      >
         <CustomButton
           onClick={onAdd}
           theme="buttonCreateSm"
