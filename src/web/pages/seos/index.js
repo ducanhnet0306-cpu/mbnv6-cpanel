@@ -9,7 +9,7 @@ import {
   TextField,
   useMediaQuery
 } from '@mui/material';
-import { CustomButton } from 'components/common';
+import { CustomButton, BackdropLoading } from 'components/common';
 import { useEffect, useState, Fragment } from 'react';
 import { stringify } from 'query-string';
 import { useDispatch, useSelector } from 'react-redux';
@@ -610,6 +610,8 @@ const Seos = () => {
             }}
           />
 
+          <BackdropLoading loading={loading} />
+
           <br />
 
           <Box fullWidth>
@@ -964,9 +966,8 @@ const Seos = () => {
 
         <SimpleTable
           limit={defaultLimit}
-          loading={loading}
           columns={columns}
-          onChaonPageChangenge={onPageChange}
+          onPageChange={onPageChange}
           rows={seos.items || []}
           page={seos.page}
           pageCount={seos.pageCount}
