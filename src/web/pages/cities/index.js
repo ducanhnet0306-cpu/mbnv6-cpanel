@@ -2,7 +2,11 @@ import { memo, useEffect, useMemo } from 'react';
 import { Stack } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { stringify } from 'query-string';
-import { CustomButton, SnackbarWrapper } from 'components/common';
+import {
+  BackdropLoading,
+  CustomButton,
+  SnackbarWrapper
+} from 'components/common';
 import { MainContent, BreadCrumb, Page } from 'components/layout/common';
 import { cityAction } from 'redux/actions';
 import { useRouter } from 'next/router';
@@ -36,13 +40,14 @@ const GetCities = () => {
     dispatch(cityAction.cleanMessage());
   };
 
-  const handleDelete = id => {
-    e.preventDefault();
-    dispatch(cityAction.deleteCity.request({ id }));
-  };
-
   // Render.
   const renderActions = item => {
+    const { id } = item;
+
+    const handleDelete = () => {
+      dispatch(cityAction.deleteCity.request({ id }));
+    };
+
     return (
       <>
         <Stack direction="row" spacing={2} justifyContent="flex-end">
@@ -54,7 +59,7 @@ const GetCities = () => {
               router.push(
                 {
                   pathname: '/cities/edit',
-                  hash: stringify({ id: item.id })
+                  hash: stringify({ id })
                 },
                 null,
                 { shallow: true }
@@ -62,11 +67,7 @@ const GetCities = () => {
             }}
           />
 
-          <CustomButton
-            content="Xóa"
-            size="small"
-            onClick={handleDelete(item.id)}
-          />
+          <CustomButton content="Xóa" size="small" onClick={handleDelete} />
 
           <CustomButton
             content={'Danh sách quận/huyện'}
@@ -76,7 +77,7 @@ const GetCities = () => {
               router.push(
                 {
                   pathname: '/districts/by-parent',
-                  hash: stringify({ cityId: item.id })
+                  hash: stringify({ cityId: id })
                 },
                 null,
                 { shallow: true }
@@ -136,7 +137,6 @@ const GetCities = () => {
         }
       >
         <BackdropLoading loading={loading} />
-
         <Stack direction="row" spacing={2}>
           <CustomButton
             content="Thêm mới"
