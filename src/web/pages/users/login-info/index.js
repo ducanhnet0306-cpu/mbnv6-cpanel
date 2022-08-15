@@ -32,7 +32,7 @@ import Head from 'next/head';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import styles from 'pages/users/login-info/login-info.module.scss';
-import { parse } from 'query-string';
+import { parse, stringify } from 'query-string';
 import { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
@@ -632,16 +632,13 @@ const LoginInfo = () => {
               disabled
             />
             <CustomButton
-              content={
-                <Link
-                  href={UrlConst.DepositCash + '#phone=' + user.phone}
-                  passHref
-                >
-                  <a>
-                    <Button variant="outlined">Nạp tiền</Button>
-                  </a>
-                </Link>
+              onClick={() =>
+                router.push({
+                  pathname: UrlConst.DepositCash,
+                  hash: stringify({ phone: user.phone })
+                })
               }
+              content="Nạp tiền"
             />
             <TextField
               label="post_free"
@@ -670,7 +667,7 @@ const LoginInfo = () => {
                   sx={defaultCheckBoxSx}
                 />
               }
-              label="post_hidden_phone"
+              label="Ẩn số điện thoại"
             />
             <FormControlLabel
               control={
@@ -681,8 +678,9 @@ const LoginInfo = () => {
                   sx={defaultCheckBoxSx}
                 />
               }
-              label="post_hidden_microsite"
+              label="Ẩn thông tin chi tiết"
             />
+            {/* Tạm thời ẩn khỏi trang chưa sử dụng
             <FormControlLabel
               control={
                 <Checkbox
@@ -719,7 +717,7 @@ const LoginInfo = () => {
                 />
               }
               label="post_auto_approved"
-            />
+            /> */}
             <CustomButton
               content="Cập nhật"
               onClick={handleUpdateUserSetting}
