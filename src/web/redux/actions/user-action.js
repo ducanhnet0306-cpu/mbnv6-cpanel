@@ -112,6 +112,9 @@ export const userAction = {
   getStatisticTransactionListing: {
     ...createRequestTypes('USER_GET_STATISTIC_TRANSACTION_LISTING')
   },
+  getStatisticDebtListing: {
+    ...createRequestTypes('USER_GET_STATISTIC_DEBT_LISTING')
+  },
 
   resetState: { type: 'USER_INIT' },
 
@@ -152,6 +155,7 @@ export const userAction = {
         saga.watchGetChangeUserType,
         saga.watchChangeUserType,
         saga.watchGetStatisticTransactionListing,
+        saga.watchGetStatisticDebtListing,
         saga.watchPhoneValid
       ];
       yield utilAction.watchAll(items);
@@ -269,7 +273,17 @@ export const userAction = {
       yield takeEvery(userAction.changeUserType.REQUEST, changeUserType);
     },
     *watchGetStatisticTransactionListing() {
-      yield takeEvery(userAction.getStatisticTransactionListing.REQUEST, getStatisticTransactionListing);},
+      yield takeEvery(
+        userAction.getStatisticTransactionListing.REQUEST,
+        getStatisticTransactionListing
+      );
+    },
+    *watchGetStatisticDebtListing() {
+      yield takeEvery(
+        userAction.getStatisticDebtListing.REQUEST,
+        getStatisticDebtListing
+      );
+    },
     *watchPhoneValid() {
       yield takeEvery(userAction.phoneValid.REQUEST, phoneValid);
     }
@@ -436,6 +450,11 @@ const changeUserType = utilAction.bind(
 const getStatisticTransactionListing = utilAction.bind(
   userAction.getStatisticTransactionListing,
   userServices.getStatisticTransactionListing
+);
+
+const getStatisticDebtListing = utilAction.bind(
+  userAction.getStatisticDebtListing,
+  userServices.getStatisticDebtListing
 );
 
 const phoneValid = utilAction.bind(

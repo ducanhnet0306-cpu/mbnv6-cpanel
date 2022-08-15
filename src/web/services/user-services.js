@@ -72,6 +72,10 @@ export const userServices = {
 
   getStatisticTransactionListing: p =>
     getTotalWrapper('users/statistic-transaction', p, '/listing'),
+
+  getStatisticDebtListing: p =>
+    getTotalWrapper('users/statistic-debt', p, '/listing'),
+    
   phoneValid: p => usePrivateApi().post('users/phone-valid', p)
 };
 

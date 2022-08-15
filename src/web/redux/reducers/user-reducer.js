@@ -13,6 +13,7 @@ const apiState = { loading: false, message: { ...DEFAULT_MSG }, result: null };
 
 const initialState = {
   getStatisticTransactionListing: { ...apiState },
+  getStatisticDebtListing: { ...apiState },
 
   isFirstLoad: true,
   isReload: false,
@@ -1070,11 +1071,12 @@ function userReducer(state = initialState, action) {
         ...state,
         getChangeUserType: { resp: null, message: { ...DEFAULT_MSG } }
       };
-    
+
     case userAction.resetState.type: {
       return {
         ...state,
-        getStatisticTransactionListing: initialState.getStatisticTransactionListing
+        getStatisticTransactionListing:
+          initialState.getStatisticTransactionListing
       };
     }
 
@@ -1105,6 +1107,39 @@ function userReducer(state = initialState, action) {
       return {
         ...state,
         getStatisticTransactionListing: {
+          ...apiState,
+          message: { type: MSG_TYPES.ERROR, message: error.message }
+        }
+      };
+    }
+
+    // getStatisticDebtListing
+    case userAction.getStatisticDebtListing.REQUEST: {
+      return {
+        ...state,
+        getStatisticDebtListing: {
+          ...state.getStatisticDebtListing,
+          loading: true
+        }
+      };
+    }
+
+    case userAction.getStatisticDebtListing.SUCCESS: {
+      if (!p.total_only) {
+        let oldResp = { ...state.getStatisticDebtListing.result };
+        delete oldResp.items; // hard-code fields
+        response = { ...oldResp, ...response };
+      }
+      return {
+        ...state,
+        getStatisticDebtListing: { ...apiState, result: response }
+      };
+    }
+
+    case userAction.getStatisticDebtListing.FAILURE: {
+      return {
+        ...state,
+        getStatisticDebtListing: {
           ...apiState,
           message: { type: MSG_TYPES.ERROR, message: error.message }
         }
