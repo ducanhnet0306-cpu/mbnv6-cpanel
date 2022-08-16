@@ -412,7 +412,7 @@ const Invoices = () => {
                   labelId="Trạng thái thanh toán"
                   label="Trạng thái thanh toán"
                   variant="outlined"
-                  disabled={searchOnlyKeyword}
+                  disabled={searchOnlyKeyword && !keywordTypeIsPhone}
                   size={defaultSize}
                 >
                   {paymentStatus.map(option => (
@@ -432,6 +432,7 @@ const Invoices = () => {
             managerTypeSx={defaultWidth}
             managerSx={defaultWidth}
             spacing={!isMobile ? 2 : 1}
+            disabled={searchOnlyKeyword && !keywordTypeIsPhone}
           />
 
           <FormControl style={defaultWidth}>
@@ -446,7 +447,7 @@ const Invoices = () => {
                   label="Cổng thanh toán"
                   variant="outlined"
                   size={defaultSize}
-                  disabled={searchOnlyKeyword}
+                  disabled={searchOnlyKeyword && !keywordTypeIsPhone}
                 >
                   <MenuItem key={0} value={0}>
                     Tất cả
@@ -499,7 +500,7 @@ const Invoices = () => {
                   label="Loại thời gian"
                   variant="outlined"
                   size={defaultSize}
-                  disabled={searchOnlyKeyword}
+                  disabled={searchOnlyKeyword && !keywordTypeIsPhone}
                 >
                   {dateTypes.map(option => (
                     <MenuItem key={option.value} value={option.value}>
