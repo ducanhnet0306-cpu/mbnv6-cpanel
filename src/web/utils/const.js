@@ -235,7 +235,7 @@ export const servicePackages = [
 
 export const CellTypes = {
   /** Thứ tự này là cố định ở mỗi page */
-  Index: 'index', 
+  Index: 'index',
   Checkbox: 'checkbox',
   Date: 'date',
   DateTime: 'datetime',
@@ -249,3 +249,12 @@ export const SendOtpGateways = [
   { label: 'SMS', value: 'SMS' },
   { label: 'SIM', value: 'SIM' }
 ];
+
+/** Loại file của template. */
+export const TemplateFileType = {
+  Custom: 'custom'
+};
+
+export const FileType = {
+  Excel: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+};
