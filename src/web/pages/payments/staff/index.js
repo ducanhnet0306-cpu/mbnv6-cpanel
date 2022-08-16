@@ -231,7 +231,7 @@ function TableBox() {
         <Button onClick={handleBack} variant="contained">
           Trở lại
         </Button>
-        Tổng tiền hóa đơn thanh toán: {formatNumber(totalAmount, 0, true)}
+        Tổng tiền sẽ thanh toán: {formatNumber(totalAmount, 0, true)}
         <Button disabled={!isNext} onClick={handleClick} variant="contained">
           Tiếp tục
         </Button>
