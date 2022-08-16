@@ -69,9 +69,8 @@ function PhoneBox() {
   const { getInvoicesByPhone, step, getUserByPhone } = useSelector(
     x => x.paymentsStaff
   );
-  
 
-  const currentUserId = useSelector(x=>x.user).self.id;
+  const currentUserId = useSelector(x => x.user).self.id;
 
   const [phone, setPhone] = useState('');
   const currentParams = useRef({});
@@ -111,8 +110,7 @@ function PhoneBox() {
   // Handle success of getUserByPhone action
   useEffect(() => {
     const { result } = getUserByPhone;
-    if (result) {
-      console.log('result', result);
+    if (result && step === 0) {
       dispatch(paymentsStaffAction.setStep.run(step + 1));
     }
   }, [getUserByPhone.result]);
@@ -176,11 +174,14 @@ const columns = [
     width: 230,
     valueGetter: p => `${p.row.service_code}-${p.row.service_name}`
   },
-  { field: 'quantity', headerName: 'Số ngày', width: 130 }
+  { field: 'quantity', headerName: 'Số ngày', width: 130 },
+  { field: 'classified_id', headerName: 'Mã tin', width: 100 },
+  { field: 'classified_title', headerName: 'Title Mã tin', minWidth: 300 }
 ];
 
 function TableBox() {
   const dispatch = useDispatch();
+  const [totalAmount, setTotalAmount] = useState(0);
   const { getInvoicesByPhone, step, selectionList } = useSelector(
     x => x.paymentsStaff
   );
@@ -200,7 +201,6 @@ function TableBox() {
   const isNext = selectionModel.length > 0;
 
   if (!getInvoicesByPhone.result) return '';
-
   return (
     <Stack sx={{ m: 2 }} gap={2}>
       <div style={{ height: 400, width: '100%' }}>
@@ -209,6 +209,19 @@ function TableBox() {
           columns={columns}
           checkboxSelection
           onSelectionModelChange={newSelectionModel => {
+            if (newSelectionModel.length == 0) {
+              setTotalAmount(0);
+            } else {
+              let rowsSelected = getInvoicesByPhone.result.filter(item =>
+                newSelectionModel.includes(item.id)
+              );
+              let total = rowsSelected.reduce(
+                (total, invoice) => (total += invoice.amount),
+                0
+              );
+              setTotalAmount(total);
+            }
+
             setSelectionModel(newSelectionModel);
           }}
           selectionModel={selectionModel}
@@ -218,6 +231,7 @@ function TableBox() {
         <Button onClick={handleBack} variant="contained">
           Trở lại
         </Button>
+        Tổng tiền sẽ thanh toán: {formatNumber(totalAmount, 0, true)}
         <Button disabled={!isNext} onClick={handleClick} variant="contained">
           Tiếp tục
         </Button>
