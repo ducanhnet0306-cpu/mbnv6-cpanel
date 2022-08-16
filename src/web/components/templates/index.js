@@ -1,7 +1,13 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { LoadingButton } from '@mui/lab';
 import { Button, Stack, TextField } from '@mui/material';
-import { Confirmation, SelectFilter, Textarea, Title } from 'components/common';
+import {
+  Confirmation,
+  SelectFilter,
+  Textarea,
+  Title,
+  UploadExcel
+} from 'components/common';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
@@ -10,7 +16,13 @@ import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { messageTypeAction, templateAction } from 'redux/actions';
 import { resources } from 'resources';
-import { MSG_TYPES, parseHashLocation, websites } from 'utils';
+import { templateServices } from 'services';
+import {
+  MSG_TYPES,
+  parseHashLocation,
+  TemplateFileType,
+  websites
+} from 'utils';
 import * as yup from 'yup';
 
 const defaultSize = 'small';
@@ -26,7 +38,12 @@ const defaultValues = {
   name: '',
   subject: '',
   body: '',
-  description: ''
+  description: '',
+  body_binary: '',
+  /** Cờ xác định template đã thay đổi. Dùng cho trường hợp update,
+   * cần biết template đã bị sửa đổi hay chưa?
+   */
+  template_changed: false
 };
 
 const schema = yup
@@ -43,14 +60,15 @@ export const Template = ({ isAdd }) => {
 
   const { messageTypes } = useSelector(s => s.messageType);
   const {
-    getTemplate: { template, message: getTemplateMessage },
-    modifyTemplate
+    getTemplate: { template, message: getTemplateMessage }
   } = useSelector(s => s.template);
 
   const [pageTitle] = useState(
     isAdd ? resources.template.addPageTitle : resources.template.updatePageTitle
   );
   const [openConfirm, setOpenConfirm] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [templates, setTemplates] = useState([]);
 
   const {
     control,
@@ -92,26 +110,14 @@ export const Template = ({ isAdd }) => {
 
   useEffect(() => {
     if (template) {
+      if (template.body_binary) {
+        setTemplates([
+          { type: TemplateFileType.Custom, data: template.body_binary }
+        ]);
+      }
       reset({ ...template });
     }
   }, [template]);
-
-  useEffect(() => {
-    const { type, content } = modifyTemplate.message;
-    if (content) {
-      toast(content, { type });
-    }
-
-    if (type === MSG_TYPES.SUCCESS) {
-      if (isAdd) {
-        setOpenConfirm(true);
-      } else {
-        if (template) {
-          onGetTemplate(template.id);
-        }
-      }
-    }
-  }, [modifyTemplate.message]);
 
   const getMessageTypes = () => {
     dispatch(messageTypeAction.getMessageTypes.request());
@@ -121,12 +127,40 @@ export const Template = ({ isAdd }) => {
     dispatch(templateAction.getTemplate.request({ id }));
   };
 
-  const onSubmit = data => {
+  const onInputChange = name => e => {
+    const value = e.target.value;
+    const shouldDirty =
+      value !==
+      (template[name] === undefined ? defaultValues[name] : template[name]);
+    setValue(name, value, { shouldDirty });
+  };
+
+  const onFileChange = files => {
+    setTemplates(files);
+    setValue('template_changed', true);
+  };
+
+  const onSubmit = async data => {
+    setLoading(true);
+    let apiResponse = null;
+    const body = { ...data, body_binary: templates[0] };
     if (isAdd) {
-      dispatch(templateAction.addTemplate.request(data));
+      apiResponse = await templateServices.addTemplate(body);
     } else {
-      dispatch(templateAction.editTemplate.request(data));
+      apiResponse = await templateServices.editTemplate(body);
     }
+
+    if (apiResponse.success) {
+      toast.success(apiResponse.response.message);
+      if (isAdd) {
+        setOpenConfirm(true);
+      } else if (template) {
+        onGetTemplate(template.id);
+      }
+    } else {
+      toast.error(apiResponse.response?.message);
+    }
+    setLoading(false);
   };
 
   const onConfirmAdd = () => {
@@ -218,7 +252,7 @@ export const Template = ({ isAdd }) => {
             variant="outlined"
             width={largeInputWidth}
             value={watch('body')}
-            onChange={e => setValue('body', e.target.value)}
+            onChange={onInputChange('body')}
           />
 
           <Textarea
@@ -228,7 +262,15 @@ export const Template = ({ isAdd }) => {
             variant="outlined"
             width={largeInputWidth}
             value={watch('description')}
-            onChange={e => setValue('description', e.target.value)}
+            onChange={onInputChange('description')}
+          />
+
+          <UploadExcel
+            label="Template"
+            name="templates"
+            onChange={onFileChange}
+            files={templates}
+            width={largeInputWidth}
           />
         </Stack>
 
@@ -236,7 +278,7 @@ export const Template = ({ isAdd }) => {
           <LoadingButton
             type="submit"
             variant="outlined"
-            loading={modifyTemplate.loading}
+            loading={loading}
             disabled={disabledSubmit()}
           >
             Lưu

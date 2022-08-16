@@ -81,7 +81,17 @@ class http {
     const request = {
       method: method
     };
-    if (body) request.body = body;
+    if (body) {
+      if (body instanceof FormData === false) {
+        const formData = new FormData();
+        for (const key in body) {
+          formData.append(key, body[key]);
+        }
+        request.body = formData;
+      } else {
+        request.body = body;
+      }
+    }
     if (typeof this.interceptors.request === 'function') {
       return await this.interceptors.request(request);
     }
@@ -156,6 +166,14 @@ class http {
 
   upload = async (pathAndQuery, body) => {
     const request = await this.createRequestWithInterceptorUpload('POST', body);
+    return await this.fetchWithInterceptor(
+      this.baseUrl + pathAndQuery,
+      request
+    );
+  };
+
+  uploadPut = async (pathAndQuery, body) => {
+    const request = await this.createRequestWithInterceptorUpload('PUT', body);
     return await this.fetchWithInterceptor(
       this.baseUrl + pathAndQuery,
       request

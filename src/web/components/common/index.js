@@ -38,3 +38,4 @@ export * from './simple-table-design';
 export * from './simple-button-group';
 export * from './custom-button';
 export * from './radio';
+export * from './upload-excel';
