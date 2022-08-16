@@ -60,7 +60,8 @@ export default RefundTransaction;
 const tranTypes = [
   { label: 'Nạp tiền', value: TRAN_TYPES.DEPOSIT },
   { label: 'Thanh toán', value: TRAN_TYPES.PAYMENT },
-  { label: 'Chuyển tiền', value: TRAN_TYPES.TRANSFER }
+  { label: 'Chuyển tiền', value: TRAN_TYPES.TRANSFER },
+  { label: 'Phí', value: TRAN_TYPES.FEE }
 ];
 
 const getTransactionSchema = yup
