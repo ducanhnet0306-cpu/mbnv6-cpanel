@@ -479,66 +479,60 @@ const Coupon = ({ isAdd }) => {
               title="Thông tin nhận mã thưởng"
               maxWidth={collapseWitdh}
             >
-              {showMulti && (
-                <>
-                  <CollapseListItem>
-                    <Controller
-                      name="is_multi"
-                      control={control}
-                      render={({ field }) => (
-                        <FormGroup sx={defaultSx}>
-                          <FormControlLabel
-                            control={
-                              <Checkbox {...field} checked={field.value} />
-                            }
-                            disabled={!isAdd}
-                            label="Áp dụng mã thưởng cho tất cả"
-                          />
-                        </FormGroup>
-                      )}
-                    />
-                  </CollapseListItem>
-
-                  <CollapseListItem>
-                    {isMulti && (
-                      <Controller
-                        name="code"
-                        control={control}
-                        render={({ field }) => (
-                          <TextField
-                            {...field}
-                            sx={defaultSx}
-                            label="Mã thưởng"
-                            size={defaultSize}
-                            error={!!errors.code}
-                            helperText={errors.code?.message}
-                            disabled={!isAdd}
-                          />
-                        )}
-                      />
-                    )}
-                  </CollapseListItem>
-                </>
-              )}
-
               <CollapseListItem>
                 <Controller
-                  name="phone"
+                  name="is_multi"
                   control={control}
                   render={({ field }) => (
-                    <PhoneInput
-                      {...field}
-                      sx={defaultSx}
-                      label="Cá nhân được sử dụng mã thưởng (số điện thoại)"
-                      size={defaultSize}
-                      error={isPhoneError()}
-                      helperText={getPhoneHelperText()}
-                      onBlur={onPhoneBlur}
-                      loading={getUserLoading}
-                      disabled={!isAdd || isMulti}
-                    />
+                    <FormGroup sx={defaultSx}>
+                      <FormControlLabel
+                        control={<Checkbox {...field} checked={field.value} />}
+                        disabled={!isAdd}
+                        label="Áp dụng mã thưởng cho tất cả"
+                      />
+                    </FormGroup>
                   )}
                 />
+              </CollapseListItem>
+
+              <CollapseListItem>
+                {isMulti ? (
+                  <Controller
+                    key="code"
+                    name="code"
+                    control={control}
+                    render={({ field }) => (
+                      <TextField
+                        {...field}
+                        sx={defaultSx}
+                        label="Mã thưởng"
+                        size={defaultSize}
+                        error={!!errors.code}
+                        helperText={errors.code?.message}
+                        disabled={!isAdd}
+                      />
+                    )}
+                  />
+                ) : (
+                  <Controller
+                    name="phone"
+                    key="phone"
+                    control={control}
+                    render={({ field }) => (
+                      <PhoneInput
+                        {...field}
+                        sx={defaultSx}
+                        label="Cá nhân được sử dụng mã thưởng (số điện thoại)"
+                        size={defaultSize}
+                        error={isPhoneError()}
+                        helperText={getPhoneHelperText()}
+                        onBlur={onPhoneBlur}
+                        loading={getUserLoading}
+                        disabled={!isAdd}
+                      />
+                    )}
+                  />
+                )}
               </CollapseListItem>
             </CollapseList>
 
