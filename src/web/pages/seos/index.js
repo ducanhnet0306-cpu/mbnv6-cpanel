@@ -301,7 +301,7 @@ const Seos = () => {
     dispatch(seoAction.getSeos.request({ ...defaultInput }));
   };
 
-  const onPageChange = (e, page) => {
+  const onPageChange = page => {
     let offset = page === 1 ? 0 : (page - 1) * defaultLimit;
     handlePost({ preventDefault: x => x }, offset);
   };
@@ -503,9 +503,9 @@ const Seos = () => {
           <br />
           {citiesConfigs !== undefined && citiesConfigs !== null && (
             <>
-              {citiesConfigs[`${item.city_id}`].name}
+              {citiesConfigs[`${item.city_id}`]?.name}
               {item.city_id > 0
-                ? ' - ' + citiesConfigs[`${item.district_id}`].name
+                ? ' - ' + citiesConfigs[`${item.district_id}`]?.name
                 : ''}
             </>
           )}
@@ -970,7 +970,7 @@ const Seos = () => {
           onPageChange={onPageChange}
           rows={seos.items || []}
           page={seos.page}
-          pageCount={seos.pageCount}
+          count={seos.pageCount}
         />
       </MainContent>
     </>
