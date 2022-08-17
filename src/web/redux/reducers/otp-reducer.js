@@ -16,7 +16,8 @@ const defaultVerifyOtp = {
 const initialState = {
   sendOtp: { ...defaultSendOtp },
   cpanelSendOtp: { loading: false, message: { ...MSG_TYPES } },
-  verifyOtp: { ...defaultVerifyOtp }
+  verifyOtp: { ...defaultVerifyOtp },
+  phoneValid: { loading: false, message: { ...DEFAULT_MSG } }
 };
 
 export default function otpReducer(state = initialState, action) {
@@ -103,7 +104,37 @@ export default function otpReducer(state = initialState, action) {
     case otpAction.CLEAR_CPANEL_SEND_OTP:
       return {
         ...state,
-        cpanelSendOtp: { loading: true, message: { ...DEFAULT_MSG } }
+        cpanelSendOtp: { loading: false, message: { ...DEFAULT_MSG } }
+      };
+
+    // Check phone valid to send otp.
+    case otpAction.phoneValid.REQUEST:
+      return {
+        ...state,
+        phoneValid: { loading: true, message: { ...DEFAULT_MSG } }
+      };
+    case otpAction.phoneValid.SUCCESS:
+      return {
+        ...state,
+        phoneValid: {
+          loading: false,
+          message: { type: MSG_TYPES.SUCCESS, content: resp.message }
+        }
+      };
+    case otpAction.phoneValid.FAILURE:
+      return {
+        ...state,
+        phoneValid: {
+          loading: false,
+          message: { type: MSG_TYPES.ERROR, content: action.error?.message }
+        }
+      };
+
+    // Clear check phone valid to send otp message.
+    case otpAction.CLEAR_PHONE_VALID:
+      return {
+        ...state,
+        phoneValid: { loading: false, message: { ...DEFAULT_MSG } }
       };
 
     default:

@@ -13,10 +13,20 @@ export const otpAction = {
   CLEAR_VERIFY_OTP: 'OTP_CLEAR_VERIFY_OTP',
   clearVerifyOtp: () => action(otpAction.CLEAR_VERIFY_OTP),
 
+  phoneValid: { ...createRequestTypes('OTP_PHONE_VALID') },
+  CLEAR_PHONE_VALID: 'OTP_CLEAR_PHONE_VALID',
+  clearPhoneValid: () => action(otpAction.CLEAR_PHONE_VALID),
+
   saga: {
     *watchAll() {
       const saga = otpAction.saga;
-      const items = [saga.sendOtp, saga.verifyOtp, saga.watchCpanelSendOtp];
+      const items = [
+        saga.sendOtp,
+        saga.verifyOtp,
+        saga.watchCpanelSendOtp,
+        ,
+        saga.watchPhoneValid
+      ];
       yield utilAction.watchAll(items);
     },
     *sendOtp() {
@@ -27,6 +37,9 @@ export const otpAction = {
     },
     *verifyOtp() {
       yield takeEvery(otpAction.verifyOtp.REQUEST, verifyOtp);
+    },
+    *watchPhoneValid() {
+      yield takeEvery(otpAction.phoneValid.REQUEST, phoneValid);
     }
   }
 };
@@ -39,3 +52,8 @@ const cpanelSendOtp = utilAction.bind(
 );
 
 const verifyOtp = utilAction.bind(otpAction.verifyOtp, otpServices.verifyOtp);
+
+const phoneValid = utilAction.bind(
+  otpAction.phoneValid,
+  otpServices.phoneValid
+);

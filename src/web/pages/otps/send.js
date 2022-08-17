@@ -1,6 +1,11 @@
 import { LoadingButton } from '@mui/lab';
 import { Stack, Step, StepContent, StepLabel, Stepper } from '@mui/material';
-import { CustomButton, PhoneInput, Radio } from 'components/common';
+import {
+  CustomButton,
+  LabelWrapper,
+  PhoneInput,
+  Radio
+} from 'components/common';
 import { BreadCrumb, Page } from 'components/layout/common';
 import Head from 'next/head';
 import { useEffect, useState } from 'react';
@@ -22,8 +27,7 @@ const defaultInput = {
 const SendOtp = () => {
   const dispatch = useDispatch();
 
-  const { phoneValid } = useSelector(s => s.user);
-  const { cpanelSendOtp } = useSelector(s => s.otp);
+  const { cpanelSendOtp, phoneValid } = useSelector(s => s.otp);
 
   const [step, setStep] = useState(0);
   const [input, setInput] = useState(defaultInput);
@@ -35,7 +39,7 @@ const SendOtp = () => {
   // Clear redux's store when unmount.
   useEffect(() => {
     return () => {
-      dispatch(userAction.clearPhoneValid());
+      dispatch(otpAction.clearPhoneValid());
       dispatch(otpAction.clearCpanelSendOtp());
     };
   }, []);
@@ -65,7 +69,7 @@ const SendOtp = () => {
   const onCheckPhone = phone => {
     if (phonePattern.test(phone)) {
       setErrors({ ...errors, phone: '' });
-      dispatch(userAction.phoneValid.request({ phone }));
+      dispatch(otpAction.phoneValid.request({ phone }));
     } else {
       setErrors({ ...errors, phone: resources.common.phoneIsInvalidLength });
     }
@@ -125,6 +129,11 @@ const SendOtp = () => {
               <StepLabel>Phương thức gửi OTP</StepLabel>
               <StepContent>
                 <Stack gap={1} direction="column">
+                  <div>
+                    <LabelWrapper>Số điện thoại:</LabelWrapper>
+                    {input.phone}
+                  </div>
+
                   <Radio
                     label="Phương thức gửi"
                     value={input.gateway}
