@@ -118,6 +118,16 @@ export const userAction = {
 
   resetState: { type: 'USER_INIT' },
 
+  phoneValid: { ...createRequestTypes('USER_PHONE_VALID') },
+  CLEAR_PHONE_VALID: 'USER_CLEAR_PHONE_VALID',
+  clearPhoneValid: () => action(userAction.CLEAR_PHONE_VALID),
+
+  updateLockState: {
+    ...createRequestTypes('USER_UPDATE_LOCK_STATE')
+  },
+  CLEAR_UPDATE_LOCK_STATE_MSG: 'USER_CLEAR_UPDATE_LOCK_STATE_MSG',
+  clearUpdateLockStateMsg: () => action(userAction.CLEAR_UPDATE_LOCK_STATE_MSG),
+
   saga: {
     *watchAll() {
       const saga = userAction.saga;
@@ -152,7 +162,9 @@ export const userAction = {
         saga.watchGetChangeUserType,
         saga.watchChangeUserType,
         saga.watchGetStatisticTransactionListing,
-        saga.watchGetStatisticDebtListing
+        saga.watchGetStatisticDebtListing,
+        saga.watchPhoneValid,
+        saga.watchUpdateLockState
       ];
       yield utilAction.watchAll(items);
     },
@@ -279,6 +291,12 @@ export const userAction = {
         userAction.getStatisticDebtListing.REQUEST,
         getStatisticDebtListing
       );
+    },
+    *watchPhoneValid() {
+      yield takeEvery(userAction.phoneValid.REQUEST, phoneValid);
+    },
+    *watchUpdateLockState() {
+      yield takeEvery(userAction.updateLockState.REQUEST, updateLockState);
     }
   }
 };
@@ -448,4 +466,14 @@ const getStatisticTransactionListing = utilAction.bind(
 const getStatisticDebtListing = utilAction.bind(
   userAction.getStatisticDebtListing,
   userServices.getStatisticDebtListing
+);
+
+const phoneValid = utilAction.bind(
+  userAction.phoneValid,
+  userServices.phoneValid
+);
+
+const updateLockState = utilAction.bind(
+  userAction.updateLockState,
+  userServices.updateLockState
 );

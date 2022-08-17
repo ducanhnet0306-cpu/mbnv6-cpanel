@@ -42,7 +42,6 @@ import { userAction, userSettingAction } from 'redux/actions';
 import {
   defaultDateFormat,
   defaultDateMask,
-  DeviceWidth,
   formatDateTime,
   formatNumber,
   MSG_TYPES
@@ -102,7 +101,8 @@ const LoginInfo = () => {
     compactCpanels,
     refesh,
     changeManage,
-    getUserAccount
+    getUserAccount,
+    updateLockState
   } = useSelector(state => state.user);
 
   const { getById: getUserSetting, putById } = useSelector(
@@ -110,6 +110,8 @@ const LoginInfo = () => {
   );
 
   const { result: userSetting } = getUserSetting;
+  const { loading: updatingLockState, message: resultUpdateLockState } =
+    updateLockState;
 
   const {
     loading: userSettingUpdating,
@@ -347,6 +349,28 @@ const LoginInfo = () => {
 
   // Kết thúc
 
+  // lock/ unlock user
+  const handleUpdateLockState = () => {
+    let currentState = getValues('is_locked');
+    dispatch(
+      userAction.updateLockState.request({
+        id: user.id,
+        is_lock: !currentState
+      })
+    );
+  };
+
+  useEffect(() => {
+    if (resultUpdateLockState.type !== null) {
+      let { content, type } = resultUpdateLockState;
+      toast(content, { type });
+      dispatch(userAction.clearUpdateLockStateMsg());
+      if (type === MSG_TYPES.SUCCESS) {
+        dispatch(userAction.getById.request({ id: user.id }));
+      }
+    }
+  }, [resultUpdateLockState]);
+
   return (
     <Page
       title="Chi tiết tài khoản"
@@ -358,7 +382,8 @@ const LoginInfo = () => {
       <Loading
         loading={
           getById.loading ||
-          (userSettingUpdating === null ? false : userSettingUpdating)
+          (userSettingUpdating === null ? false : userSettingUpdating) ||
+          updatingLockState
         }
       />
 
@@ -489,7 +514,12 @@ const LoginInfo = () => {
               <FormGroup>
                 <FormControlLabel
                   label="Trạng thái khóa"
-                  control={<Checkbox checked={user.is_locked} disabled />}
+                  control={
+                    <Checkbox
+                      checked={user.is_locked}
+                      onChange={() => handleUpdateLockState()}
+                    />
+                  }
                   sx={defaultSx}
                 />
                 {user.is_locked && (

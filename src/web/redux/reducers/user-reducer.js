@@ -103,7 +103,10 @@ const initialState = {
   changeUserName: { ...apiState },
   changeUserEmail: { ...apiState },
   getChangeUserType: { resp: null, message: { ...DEFAULT_MSG } },
-  changeUserType: { loading: false, message: { ...DEFAULT_MSG } }
+  changeUserType: { loading: false, message: { ...DEFAULT_MSG } },
+  phoneValid: { loading: false, message: { ...DEFAULT_MSG } },
+
+  updateLockState: { loading: false, message: { ...DEFAULT_MSG } }
 };
 const user = userAction;
 
@@ -190,7 +193,40 @@ function userReducer(state = initialState, action) {
       resp.forEach(x => (ids[x.id] = x));
       return { ...state, compactCpanels: resp, compactCpanelIds: ids };
     }
-
+    // lock/ unlock user
+    case user.updateLockState.REQUEST: {
+      return {
+        ...state,
+        updateLockState: {
+          ...initialState.updateLockState,
+          loading: true
+        }
+      };
+    }
+    case user.updateLockState.SUCCESS: {
+      return {
+        ...state,
+        updateLockState: {
+          message: {
+            content: resp.message,
+            type: MSG_TYPES.SUCCESS
+          },
+          loading: false
+        }
+      };
+    }
+    case user.updateLockState.FAILURE: {
+      return {
+        ...state,
+        updateLockState: {
+          message: {
+            content: error.message,
+            type: MSG_TYPES.ERROR
+          },
+          loading: false
+        }
+      };
+    }
     // Get user info.
     case user.getById.REQUEST:
       return {
