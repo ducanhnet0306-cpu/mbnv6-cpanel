@@ -89,17 +89,7 @@ const schema = yup
       is: true,
       then: s => s.required(resources.coupon.codeIsRequired)
     }),
-    amount: yup
-      .number()
-      .typeError(resources.coupon.amountIsRequired)
-      .when('is_percent', {
-        is: true,
-        then: s =>
-          s
-            .moreThan(0, resources.coupon.amountIsInvalidPercentage)
-            .max(100, resources.coupon.amountIsInvalidPercentage),
-        otherwise: s => s.min(1000, resources.coupon.amountIsInvalid)
-      }),
+    amount: yup.number().typeError(resources.coupon.amountIsRequired),
     user_id: yup.number().when('is_multi', {
       is: false,
       then: s => s.moreThan(0, resources.coupon.userNotFound)
