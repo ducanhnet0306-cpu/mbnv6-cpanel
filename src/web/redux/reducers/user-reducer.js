@@ -103,8 +103,7 @@ const initialState = {
   changeUserName: { ...apiState },
   changeUserEmail: { ...apiState },
   getChangeUserType: { resp: null, message: { ...DEFAULT_MSG } },
-  changeUserType: { loading: false, message: { ...DEFAULT_MSG } },
-  phoneValid: { loading: false, message: { ...DEFAULT_MSG } }
+  changeUserType: { loading: false, message: { ...DEFAULT_MSG } }
 };
 const user = userAction;
 
@@ -1145,36 +1144,6 @@ function userReducer(state = initialState, action) {
         }
       };
     }
-
-    // Check phone valid to send otp.
-    case userAction.phoneValid.REQUEST:
-      return {
-        ...state,
-        phoneValid: { loading: true, message: { ...DEFAULT_MSG } }
-      };
-    case userAction.phoneValid.SUCCESS:
-      return {
-        ...state,
-        phoneValid: {
-          loading: false,
-          message: { type: MSG_TYPES.SUCCESS, content: resp.message }
-        }
-      };
-    case userAction.phoneValid.FAILURE:
-      return {
-        ...state,
-        phoneValid: {
-          loading: false,
-          message: { type: MSG_TYPES.ERROR, content: error?.message }
-        }
-      };
-
-    // Clear check phone valid to send otp message.
-    case userAction.CLEAR_PHONE_VALID:
-      return {
-        ...state,
-        phoneValid: { loading: false, message: { ...DEFAULT_MSG } }
-      };
 
     default:
       return state;
