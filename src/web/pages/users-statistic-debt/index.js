@@ -57,28 +57,34 @@ const KeywordTypeData = [
   { value: 3, label: 'Email' }
 ];
 
-const GROUPS = (() => {
-  let startColumns = 3;
-  let groupItem = 2;
-  const db = [];
-  let i = 0;
-  ['Nạp', 'Huỷ nạp', 'Nộp'].forEach(x => {
-    db.push({
-      id: x,
-      label: x,
-      start: startColumns,
-      end: startColumns + groupItem - 1,
-      align: 'center'
-    });
-    startColumns += groupItem;
-  });
+// const GROUPS = (() => {
+//   let startColumns = 3;
+//   let groupItem = 2;
+//   const db = [];
+//   let i = 0;
+//   ['Nạp', 'Huỷ nạp', 'Nộp'].forEach(x => {
+//     db.push({
+//       id: x,
+//       label: x,
+//       start: startColumns,
+//       end: startColumns + groupItem - 1,
+//       align: 'center'
+//     });
+//     startColumns += groupItem;
+//   });
 
-  return db;
-})();
+//   return db;
+// })();
 
 const PhoneClick = (row, router) => (
   <Button onClick={() => router.push('/users/login-info#id=' + row.user_id)}>
     {row.user_id}
+  </Button>
+);
+
+const TransferClick = (row, router) => (
+  <Button onClick={() => router.push('/paygate-transfers/send/add')}>
+    {formatOnlyNumber(row.debt_amount)}
   </Button>
 );
 
@@ -179,35 +185,50 @@ export default function Listing() {
     return [
       { id: 'index', type: CellTypes.Index, label: '#', minWidth: 70 },
       {
-        id: 'user_id',
-        label: 'Mã tài khoản',
-        minWidth: 90,
-        render: x => PhoneClick(x, router)
+        id: 'user_name',
+        label: 'Người nộp',
+        minWidth: 90
+        // render: x => PhoneClick(x, router)
       },
 
-      ...(() => {
-        const db = [];
-        const SubType = ['Số lượng', 'Số tiền'];
-        ['deposit', 'refund', 'transfer'].forEach((x, i) => {
-          ['_total', '_amount'].forEach((y, i) => {
-            db.push({
-              id: x + y,
-              type: CellTypes.Money,
-              align: 'right',
-              minWidth: 100,
-              label: SubType[i % 2]
-            });
-          });
-        });
-        return db;
-      })(),
+      // ...(() => {
+      //   const db = [];
+      //   const SubType = ['Số lượng', 'Số tiền'];
+      //   ['deposit', 'refund', 'transfer'].forEach((x, i) => {
+      //     ['_total', '_amount'].forEach((y, i) => {
+      //       db.push({
+      //         id: x + y,
+      //         type: CellTypes.Money,
+      //         align: 'right',
+      //         minWidth: 100,
+      //         label: SubType[i % 2]
+      //       });
+      //     });
+      //   });
+      //   return db;
+      // })(),
 
+      {
+        id: 'debt_amount_sum',
+        type: CellTypes.Money,
+        label: 'Tổng công nợ',
+        minWidth: 130,
+        align: 'right'
+      },
+      {
+        id: 'transfer_amount',
+        type: CellTypes.Money,
+        label: 'Đã nộp',
+        minWidth: 130,
+        align: 'right'
+      },
       {
         id: 'debt_amount',
         type: CellTypes.Money,
-        label: 'Công nợ',
+        label: 'Chưa nộp',
         minWidth: 130,
-        align: 'right'
+        align: 'right',
+        render: x => TransferClick(x, router)
       }
     ];
   }, [router]);
@@ -272,11 +293,11 @@ export default function Listing() {
           />
         </Stack>
       </Box>
-      {result?.items && (
+      {/* {result?.items && (
         <Box fullWidth>
           <StatisticInfo result={result} />
         </Box>
-      )}
+      )} */}
       <Box
         fullWidth
         isPadding={false}
@@ -287,7 +308,7 @@ export default function Listing() {
         }}
       >
         <SimpleTable
-          groups={GROUPS}
+          // groups={GROUPS}
           columns={RECORDCOLUMN}
           rows={result?.items}
           page={1 + Math.floor(input?.offset / limit)}
@@ -300,33 +321,33 @@ export default function Listing() {
   );
 }
 
-const INFOCOLUMNS = [
-  { id: 'type', label: 'Loại', minWidth: 90 },
-  { id: 'total', label: 'Số lượng', minWidth: 90, align: 'right' },
-  {
-    id: 'money',
-    format: formatOnlyNumber,
-    label: 'Số tiền',
-    minWidth: 90,
-    align: 'right'
-  }
-];
+// const INFOCOLUMNS = [
+//   { id: 'type', label: 'Loại', minWidth: 90 },
+//   { id: 'total', label: 'Số lượng', minWidth: 90, align: 'right' },
+//   {
+//     id: 'money',
+//     format: formatOnlyNumber,
+//     label: 'Số tiền',
+//     minWidth: 90,
+//     align: 'right'
+//   }
+// ];
 
-function StatisticInfo({ result }) {
-  const rows = useMemo(() => {
-    if (result == null) return [];
+// function StatisticInfo({ result }) {
+//   const rows = useMemo(() => {
+//     if (result == null) return [];
 
-    return HEADER.map((v, i) => ({
-      id: i,
-      type: HEADERNAME[i],
-      total: result[v + 'total'] || 0,
-      money: result[v + 'amount'] || 0
-    }));
-  }, [result]);
+//     return HEADER.map((v, i) => ({
+//       id: i,
+//       type: HEADERNAME[i],
+//       total: result[v + 'total'] || 0,
+//       money: result[v + 'amount'] || 0
+//     }));
+//   }, [result]);
 
-  return (
-    <CollapseList title="Tổng">
-      <SimpleTable columns={INFOCOLUMNS} rows={rows} />
-    </CollapseList>
-  );
-}
+//   return (
+//     <CollapseList title="Tổng">
+//       <SimpleTable columns={INFOCOLUMNS} rows={rows} />
+//     </CollapseList>
+//   );
+// }
