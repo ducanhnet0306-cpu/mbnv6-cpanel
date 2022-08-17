@@ -131,7 +131,9 @@ export const Template = ({ isAdd }) => {
     const value = e.target.value;
     const shouldDirty =
       value !==
-      (template[name] === undefined ? defaultValues[name] : template[name]);
+      (template && template[name] !== undefined
+        ? template[name]
+        : defaultValues[name]);
     setValue(name, value, { shouldDirty });
   };
 
