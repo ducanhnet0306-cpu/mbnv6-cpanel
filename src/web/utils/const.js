@@ -258,3 +258,8 @@ export const TemplateFileType = {
 export const FileType = {
   Excel: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 };
+
+export const RewardType = {
+  Percentage: 5,
+  Discount: 6
+};
