@@ -296,7 +296,7 @@ const Seo = () => {
     dispatch(seoTemplateAction.getSeoTemplates.request({ ...defaultInput }));
   };
 
-  const onPageChange = (e, page) => {
+  const onPageChange = page => {
     let offset = page === 1 ? 0 : (page - 1) * defaultLimit;
     handlePost({ preventDefault: x => x }, offset);
   };
@@ -494,9 +494,9 @@ const Seo = () => {
           <br />
           {citiesConfigs !== undefined && citiesConfigs !== null && (
             <>
-              {citiesConfigs[`${item.city_id}`].name}
+              {citiesConfigs[`${item.city_id}`]?.name}
               {item.city_id > 0
-                ? ' - ' + citiesConfigs[`${item.district_id}`].name
+                ? ' - ' + citiesConfigs[`${item.district_id}`]?.name
                 : ''}
             </>
           )}
@@ -887,7 +887,7 @@ const Seo = () => {
           onPageChange={onPageChange}
           rows={seoTemplates.items || []}
           page={seoTemplates.page}
-          pageCount={seoTemplates.pageCount}
+          count={seoTemplates.pageCount}
         />
       </MainContent>
     </>
