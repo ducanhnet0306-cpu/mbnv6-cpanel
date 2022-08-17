@@ -270,7 +270,11 @@ const ModifyCategory = () => {
                 />
               </>
 
-              <Stack direction={'row'} justifyContent="space-between">
+              <Stack
+                direction={'row'}
+                justifyContent="space-between"
+                spacing={1}
+              >
                 <CustomButton
                   content="Quay lại"
                   theme="buttonBackSm"

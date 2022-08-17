@@ -366,7 +366,11 @@ const DisplayCategories = () => {
         <br />
 
         <Box fullWidth>
-          <Stack direction="row" spacing={2} alignItems="center">
+          <Stack
+            direction={{ xs: 'column', sm: 'row' }}
+            spacing={2}
+            alignItems="center"
+          >
             <TextField
               select
               sx={{ width: '25ch' }}
