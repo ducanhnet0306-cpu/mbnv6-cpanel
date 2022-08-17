@@ -6,7 +6,6 @@ const IDENTITY_API_URL = process.env.MBNV6_API_URL + '/identity/v1/';
 
 const usePublicApi = () => useApi(IDENTITY_API_URL, false);
 const usePrivateApi = () => useApi(IDENTITY_API_URL, true);
-
 export const userServices = {
   // User.
   getCpanels: params => usePrivateApi().get(`usercpanels?${stringify(params)}`),
@@ -27,6 +26,8 @@ export const userServices = {
 
   changeUserName: p => usePrivateApi().put(`users/${p.id}/user-name`, p),
   changeUserEmail: p => usePrivateApi().put(`users/${p.id}/mail/by-cpanel`, p),
+
+  updateLockState: p => usePrivateApi().put(`users/${p.id}/lock`, p),
 
   // User-Message.
   deleteMessage: p =>
@@ -74,7 +75,9 @@ export const userServices = {
     getTotalWrapper('users/statistic-transaction', p, '/listing'),
 
   getStatisticDebtListing: p =>
-    getTotalWrapper('users/statistic-debt', p, '/listing')
+    getTotalWrapper('users/statistic-debt', p, '/listing'),
+
+  phoneValid: p => usePrivateApi().post('users/phone-valid', p)
 };
 
 async function getTotalWrapper(uri, p, path = '') {
