@@ -12,9 +12,7 @@ import {
   Dialog,
   Card,
   CardContent,
-  Typography,
-  TablePagination,
-  Pagination
+  Typography
 } from '@mui/material';
 import { ComboBox, DateFilterForm } from 'components/common';
 import { useEffect, useMemo, useState } from 'react';
@@ -217,8 +215,8 @@ function RenderCardMobile({
   return (
     <>
       {users &&
-        users.map((user, index) => (
-          <Card sx={{ minWidth: 350, marginBottom: '10px' }} key={index}>
+        users.map(user => (
+          <Card sx={{ minWidth: 350, marginBottom: '10px' }} key={user.id}>
             <CardContent>
               <Typography
                 sx={{ display: 'flex', gap: '5px', flexWrap: 'wrap' }}
