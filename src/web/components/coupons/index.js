@@ -31,7 +31,7 @@ import {
   PhoneInput,
   Title
 } from 'components/common';
-import { MSG_TYPES, phonePattern } from 'utils';
+import { MSG_TYPES, phonePattern, RewardType } from 'utils';
 import { couponServices, invoiceServices, userServices } from 'services';
 
 const defaultSize = 'small';
@@ -327,9 +327,13 @@ const Coupon = ({ isAdd }) => {
 
   const onSubmit = data => {
     if (isAdd) {
-      dispatch(couponAction.addCoupon.request(data));
+      const body = { ...data };
+      if (body.reward_type_id === RewardType.Percentage) {
+        body.is_percent = true;
+      }
+      dispatch(couponAction.addCoupon.request(body));
     } else {
-      dispatch(couponAction.updateCoupon.request(data));
+      // dispatch(couponAction.updateCoupon.request(data));
     }
   };
 
