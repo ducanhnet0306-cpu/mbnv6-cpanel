@@ -238,6 +238,7 @@ export const CellTypes = {
   Index: 'index',
   Checkbox: 'checkbox',
   Date: 'date',
+  DateDMY: 'dateDMY',
   DateTime: 'datetime',
   Image: 'image',
   Money: 'money'

@@ -592,7 +592,7 @@ function BulkAddForm(props) {
         </Stack>
       </DialogContent>
       <DialogActions>
-        <Stack sx={{flex:1}} gap={2} direction="row" justifyContent="center">
+        <Stack sx={{ flex: 1 }} gap={2} direction="row" justifyContent="center">
           <Button variant="contained" onClick={_onOk}>
             Xác nhận
           </Button>

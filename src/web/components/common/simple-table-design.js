@@ -198,7 +198,7 @@ function RenderPagination(dynamicPage, props) {
   }
   if (count > 1) {
     return (
-      <Stack direction="row">
+      <Stack direction={{ xs: 'column', sm: 'row' }}>
         {total > 0 && <div style={{ margin: 10 }}>Tổng kết quả: {total}</div>}
         <div style={{ margin: 'auto', padding: '10px 0' }}>
           <Pagination
@@ -297,7 +297,7 @@ export { SimpleTable };
 
 /**
  * <SimpleTable
-    groups={groups}
+    groups={groups} 
     columns={columns}
     rows={result?.items}
     page={1 + Math.floor(input?.offset / limit)}

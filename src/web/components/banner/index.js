@@ -1,5 +1,4 @@
 import {
-  Button,
   Checkbox,
   FormControl,
   FormControlLabel,
@@ -8,9 +7,10 @@ import {
   MenuItem,
   Select,
   Stack,
-  TextField
+  TextField,
+  useMediaQuery
 } from '@mui/material';
-import { MainContent } from 'components/layout/common';
+import { BreadCrumb, Box, Page } from 'components/layout/common';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
@@ -21,16 +21,18 @@ import { bannerAction } from 'redux/actions';
 import { resources } from 'resources';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
-import { DatePicker, LoadingButton } from '@mui/lab';
+import { DatePicker } from '@mui/lab';
 import {
   defaultDateFormat,
   defaultDateMask,
+  DeviceWidth,
   formatDateTime,
   MSG_TYPES,
   REFER_TYPES
 } from 'utils';
 import { parse } from 'query-string';
-import { Title, Upload } from 'components/common';
+import CustomButton from 'components/common/custom-button';
+import { BackdropLoading, Upload } from 'components/common';
 
 const defaultSize = 'small';
 const defaultSpacing = 3;
@@ -133,6 +135,9 @@ const Banner = ({ isAdd }) => {
     mode: 'onBlur'
   });
 
+  // Khi màn hình có width < DeviceWidth.Mobile thì isMobile là true
+  const isMobile = useMediaQuery(`(max-width:${DeviceWidth.Mobile}px)`);
+
   // Clear all when unmount.
   useEffect(() => {
     return () => dispatch(bannerAction.clearAllModifyBanner());
@@ -231,10 +236,18 @@ const Banner = ({ isAdd }) => {
       <Head>
         <title>{`${resources.banner.pageTitle} | ${pageTitle}`}</title>
       </Head>
-
-      <MainContent>
-        <Title name={pageTitle} />
-
+      <BackdropLoading loading={loading} />
+      <Page
+        BreadcrumbRender={
+          <BreadCrumb
+            options={[
+              { uri: '/banners ', label: 'Banners' },
+              { label: isAdd ? 'Thêm mới' : 'Cập nhật' }
+            ]}
+          />
+        }
+      >
+        <br />
         <form onSubmit={handleSubmit(onSubmit)}>
           <Stack spacing={defaultSpacing}>
             <FormControl fullWidth>
@@ -554,6 +567,7 @@ const Banner = ({ isAdd }) => {
                   sx={defaultSx}
                   label="Mô tả"
                   size={defaultSize}
+                  multiline
                 />
               )}
             />
@@ -593,22 +607,28 @@ const Banner = ({ isAdd }) => {
             )}
           </Stack>
 
-          <Stack spacing={defaultSpacing} direction="row" sx={{ marginTop: 3 }}>
-            <LoadingButton
+          <Stack
+            spacing={defaultSpacing}
+            direction="row"
+            sx={{ marginTop: 3 }}
+            alignItems="center"
+            justifyContent={isMobile ? 'center' : ''}
+          >
+            <CustomButton
+              content="Quay lại"
+              theme="buttonBackSm"
+              onClick={onBackToList}
+            />
+            <CustomButton
+              content={isAdd ? 'Thêm mới' : 'Cập nhật'}
+              theme={isAdd ? 'buttonCreateSm' : 'buttonUpdateSm'}
               type="submit"
-              variant="outlined"
               loading={loading}
               disabled={disabledSubmit()}
-            >
-              Lưu
-            </LoadingButton>
-
-            <Button variant="outlined" onClick={onBackToList}>
-              Quay lại danh sách
-            </Button>
+            />
           </Stack>
         </form>
-      </MainContent>
+      </Page>
     </>
   );
 };
