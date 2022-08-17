@@ -9,11 +9,15 @@ import {
   Backdrop,
   Alert,
   useMediaQuery,
-  Dialog
+  Dialog,
+  Card,
+  CardContent,
+  Typography,
+  TablePagination,
+  Pagination
 } from '@mui/material';
-import { device } from 'styles/break-points';
-import { ComboBox, DateFilterForm, Modal } from 'components/common';
-import { useEffect, useState } from 'react';
+import { ComboBox, DateFilterForm } from 'components/common';
+import { useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { userAction } from 'redux/actions';
 import {
@@ -39,11 +43,15 @@ import {
 } from 'utils/defaultParams';
 import { UrlConst } from 'resources';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
-import SimpleTable from 'components/common/simple-table-design';
+import SimpleTable, {
+  RenderPagination
+} from 'components/common/simple-table-design';
 import { Close, MoreVert } from '@mui/icons-material';
 import CustomButton from 'components/common/custom-button';
 import { thirtyDaysAgo } from 'components/common/date-filter/date';
 import { ChangeUserType } from 'components/users/change-user-type';
+import DoneIcon from '@mui/icons-material/Done';
+import CheckBoxOutlineBlankIcon from '@mui/icons-material/CheckBoxOutlineBlank';
 
 const defaultSize = 'small';
 const defaultSx = { width: 250 };
@@ -176,6 +184,131 @@ const defaultValues = {
   user_type: defaultUserType,
   manage_type: manageTypes[0].value
 };
+
+function RenderCardMobile({
+  users,
+  setUserToChangeType,
+  router,
+  onPageChange,
+  page,
+  count,
+  total = 0,
+  limit,
+  hasNext,
+  dynamicPage
+}) {
+  if (!users || users.length === 0) {
+    return '';
+  }
+
+  const Pagination = useMemo(
+    () =>
+      RenderPagination(dynamicPage, {
+        total,
+        count,
+        page,
+        onPageChange,
+        limit,
+        hasNext
+      }),
+    [dynamicPage, count, page, onPageChange, limit, hasNext]
+  );
+
+  return (
+    <>
+      {users &&
+        users.map((user, index) => (
+          <Card sx={{ minWidth: 350, marginBottom: '10px' }} key={index}>
+            <CardContent>
+              <Typography
+                sx={{ display: 'flex', gap: '5px', flexWrap: 'wrap' }}
+              >
+                <span style={{ fontWeight: 'bold' }}>Sđt:</span>
+                {user.phone} |
+                <span style={{ fontWeight: 'bold' }}>Tên tài khoản:</span>
+                {user.full_name} |
+                <SimpleButtonGroup
+                  buttonGroup={buttonGroup(user, setUserToChangeType)}
+                  height={20}
+                  width={20}
+                  minWidth={1}
+                  padding={0}
+                  borderRadius="50%"
+                  startIcon={<MoreVert sx={{ color: 'white' }} />}
+                />
+              </Typography>
+              <Typography>
+                <span style={{ fontWeight: 'bold' }}>Loại gói:</span>{' '}
+                {user.user_type_name} |{' '}
+                <span style={{ fontWeight: 'bold' }}>NVCS: </span>
+                {user.user_name} |{' '}
+                <span style={{ fontWeight: 'bold' }}>Email:</span> {user.email}
+              </Typography>
+              <Typography>
+                <span style={{ fontWeight: 'bold' }}>Ngày tạo: </span>
+                {formatDateTime(user.created)} |{' '}
+                <span style={{ fontWeight: 'bold' }}>Ngày sửa:</span>{' '}
+                {formatDateTime(user.updated)}
+              </Typography>
+              <Typography
+                sx={{ display: 'flex', gap: '10px', alignItems: 'center' }}
+              >
+                <span style={{ fontWeight: 'bold' }}>Đại lý:</span>{' '}
+                {user.is_agent === true ? (
+                  <DoneIcon color="success" />
+                ) : (
+                  <CheckBoxOutlineBlankIcon />
+                )}{' '}
+                | <span style={{ fontWeight: 'bold' }}>Nhân viên:</span>{' '}
+                {user.is_cpanel === true ? (
+                  <DoneIcon color="success" />
+                ) : (
+                  <CheckBoxOutlineBlankIcon />
+                )}{' '}
+                | <span style={{ fontWeight: 'bold' }}>Khóa:</span>{' '}
+                {user.is_locked === true ? (
+                  <DoneIcon color="success" />
+                ) : (
+                  <CheckBoxOutlineBlankIcon />
+                )}
+              </Typography>
+              <Typography>
+                <Stack
+                  direction="row"
+                  spacing={2}
+                  alignItems="center"
+                  sx={{ mt: 2 }}
+                >
+                  <CustomButton
+                    content="Chi tiết"
+                    onClick={() =>
+                      router.push(
+                        {
+                          pathname: '/users/login-info',
+                          hash: stringify({ id: user.id })
+                        },
+                        null,
+                        { shallow: true }
+                      )
+                    }
+                  />
+                  <CustomButton
+                    content={
+                      <Link href={`${MUABAN_URL}/dang-tin#user_id=${user.id}`}>
+                        <a target="_blank">Đăng tin</a>
+                      </Link>
+                    }
+                  />
+                </Stack>
+              </Typography>
+            </CardContent>
+          </Card>
+        ))}
+
+      {page >= 1 && Pagination ? Pagination : <div style={{ height: 8 }} />}
+    </>
+  );
+}
 
 const Account = () => {
   const [openFilterModal, setOpenFilterModal] = useState(false);
@@ -748,24 +881,50 @@ const Account = () => {
             </form>
           </Stack>
         </Box>
-        <Box
-          fullWidth
-          isPadding={false}
-          style={{ marginBottom: -24, overflow: 'hidden' }}
-        >
-          {error !== undefined && (
-            <Alert severity="warning">{error.message}</Alert>
-          )}
-          <SimpleTable
-            columns={columns}
-            rows={users}
-            page={1 + Math.floor(parseInt(getValues('offset')) / defaultLimit)}
-            hasNext={hasNext}
-            dynamicPage={true}
-            limit={defaultLimit}
-            onPageChange={onPageChange('page')}
-          />
-        </Box>
+
+        {!isMobile ? (
+          <Box
+            fullWidth
+            isPadding={false}
+            style={{ marginBottom: -24, overflow: 'hidden' }}
+          >
+            {error !== undefined && (
+              <Alert severity="warning">{error.message}</Alert>
+            )}
+
+            <SimpleTable
+              columns={columns}
+              rows={users}
+              page={
+                1 + Math.floor(parseInt(getValues('offset')) / defaultLimit)
+              }
+              hasNext={hasNext}
+              dynamicPage={true}
+              limit={defaultLimit}
+              onPageChange={onPageChange('page')}
+            />
+          </Box>
+        ) : (
+          <Box
+            fullWidth
+            isPadding={false}
+            isBackground={false}
+            style={{ marginBottom: -24, overflow: 'auto' }}
+          >
+            <RenderCardMobile
+              users={users}
+              setUserToChangeType={setUserToChangeType}
+              router={router}
+              hasNext={hasNext}
+              dynamicPage={true}
+              limit={defaultLimit}
+              onPageChange={onPageChange('page')}
+              page={
+                1 + Math.floor(parseInt(getValues('offset')) / defaultLimit)
+              }
+            />
+          </Box>
+        )}
       </Page>
 
       {/* Dialog thay đổi gói thành viên. */}

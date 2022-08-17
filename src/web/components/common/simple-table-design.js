@@ -285,7 +285,7 @@ export default function SimpleTable({
   );
 }
 
-export { SimpleTable };
+export { RenderPagination, SimpleTable };
 
 /**
  * Table
