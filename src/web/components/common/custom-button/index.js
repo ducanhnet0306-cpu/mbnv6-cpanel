@@ -1,3 +1,4 @@
+import { LoadingButton } from '@mui/lab';
 import { Button, ThemeProvider } from '@mui/material';
 import PropTypes from 'prop-types';
 import { getButtonTheme } from './button-theme';
@@ -13,7 +14,8 @@ function CustomButton({
   disabled,
   width,
   height,
-  hidden
+  hidden,
+  loading
 }) {
   let { theme: buttonTheme, icon } = getButtonTheme(
     theme,
@@ -23,15 +25,21 @@ function CustomButton({
   );
   return (
     <ThemeProvider theme={buttonTheme}>
-      <Button
-        sx={sx}
-        type={type}
-        onClick={onClick}
-        disabled={disabled}
-        style={hidden ? { display: 'none' } : undefined}
-      >
-        {showOnlyStartIcon && icon !== undefined ? icon : content}
-      </Button>
+      {loading ? (
+        <LoadingButton loading={loading} sx={sx}>
+          {content}
+        </LoadingButton>
+      ) : (
+        <Button
+          sx={sx}
+          type={type}
+          onClick={onClick}
+          disabled={disabled}
+          style={hidden ? { display: 'none' } : undefined}
+        >
+          {showOnlyStartIcon && icon !== undefined ? icon : content}
+        </Button>
+      )}
     </ThemeProvider>
   );
 }
@@ -47,7 +55,8 @@ CustomButton.propTypes = {
   startIcon: PropTypes.any,
   width: PropTypes.number,
   height: PropTypes.number,
-  hidden: PropTypes.bool
+  hidden: PropTypes.bool,
+  loading: PropTypes.bool
 };
 CustomButton.defaultProps = {
   showOnlyStartIcon: false,
@@ -60,7 +69,8 @@ CustomButton.defaultProps = {
   startIcon: undefined,
   width: 0,
   height: 0,
-  hidden: false
+  hidden: false,
+  loading: false
 };
 export default CustomButton;
 

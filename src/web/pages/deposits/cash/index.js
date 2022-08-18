@@ -11,7 +11,9 @@ import { resources } from 'resources';
 import { formatCurrency, MSG_TYPES, phonePattern } from 'utils';
 import {
   BackdropLoading,
+  CustomButton,
   LabelWrapper,
+  Loading,
   MoneyTextBox,
   PhoneInput,
   Textarea,
@@ -23,6 +25,7 @@ import { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import { parse } from 'query-string';
 import { LoadingButton } from '@mui/lab';
+import { BreadCrumb, Page } from 'components/layout/common';
 
 const defaultSize = 'small';
 const defaultSx = { width: 300 };
@@ -162,20 +165,20 @@ const CashDeposit = () => {
   };
 
   return (
-    <>
+    <Page
+      BreadcrumbRender={<BreadCrumb options={[{ label: 'Nạp tiền mặt' }]} />}
+    >
       <Head>
-        <title>{`${resources.deposit.pageTitle} | ${resources.deposit.cashDepositPageTitle}`}</title>
+        <title>{`${resources.deposit.cashDepositPageTitle}`}</title>
       </Head>
 
       <BackdropLoading loading={depositLoading} />
-
-      <Title name="Nạp tiền mặt" />
 
       <Stack gap={2}>
         <Stepper activeStep={step} orientation="vertical">
           <Step>
             <StepLabel>Nhập thông tin số điện thoại</StepLabel>
-            <StepContent>
+            <StepContent sx={{ width: 450 }}>
               <Stack gap={1} direction="row">
                 <PhoneInput
                   sx={defaultSx}
@@ -186,18 +189,11 @@ const CashDeposit = () => {
                   value={phone}
                   onChange={e => setPhone(e.target.value)}
                 />
-
-                <div>
-                  <LoadingButton
-                    variant="outlined"
-                    color="primary"
-                    loading={getUserLoading}
-                    onClick={() => onCheckPhone(phone)}
-                    sx={{ height: '37.13px' }}
-                  >
-                    Kiểm tra
-                  </LoadingButton>
-                </div>
+                <CustomButton
+                  loading={getUserLoading}
+                  content="Kiểm tra"
+                  onClick={() => onCheckPhone(phone)}
+                />
               </Stack>
             </StepContent>
           </Step>
@@ -223,15 +219,11 @@ const CashDeposit = () => {
                   size={defaultSize}
                 />
 
-                <LoadingButton
-                  variant="outlined"
-                  color="primary"
-                  sx={buttonSx}
+                <CustomButton
+                  content="Tiếp theo"
                   loading={requestDepositLoading}
-                  onClick={onRequestDeposit}
-                >
-                  Tiếp theo
-                </LoadingButton>
+                  onClick={() => onRequestDeposit()}
+                />
               </Stack>
             </StepContent>
           </Step>
@@ -275,30 +267,23 @@ const CashDeposit = () => {
                   value={description}
                   onChange={e => setDescription(e.target.value)}
                 />
-
-                <Button
-                  variant="outlined"
-                  color="primary"
+                <CustomButton
+                  content="Xác nhận"
                   sx={buttonSx}
                   onClick={onConfirmDeposit}
-                >
-                  Xác nhận
-                </Button>
+                />
               </Stack>
             </StepContent>
           </Step>
         </Stepper>
 
-        <Button
-          onClick={resetCashDeposit}
-          variant="outlined"
-          color="primary"
+        <CustomButton
+          content="Thực hiện lại giao dịch"
           sx={buttonSx}
-        >
-          Thực hiện lại giao dịch
-        </Button>
+          onClick={() => resetCashDeposit()}
+        />
       </Stack>
-    </>
+    </Page>
   );
 };
 

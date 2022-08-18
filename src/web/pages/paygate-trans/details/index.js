@@ -2,16 +2,13 @@ import {
   Button,
   Checkbox,
   TextField,
-  Backdrop,
-  CircularProgress,
   Paper,
   Stack,
   FormGroup,
   FormControlLabel,
   Link
 } from '@mui/material';
-import { Box } from '@mui/system';
-import { Title } from 'components/common';
+import { BackdropLoading, CustomButton } from 'components/common';
 import { useRouter } from 'next/router';
 import { parse } from 'query-string';
 import { useEffect } from 'react';
@@ -36,7 +33,7 @@ import { toast } from 'react-toastify';
 import { paygateAction } from 'redux/actions/paygate-action';
 import useGetUsernameById from 'hooks/useGetUsernameById';
 import Head from 'next/head';
-import { MainContent } from 'components/layout/common';
+import { BreadCrumb, MainContent, Page } from 'components/layout/common';
 const defaultSize = 'small';
 
 const Item = styled(Paper)(({ theme }) => ({
@@ -184,292 +181,283 @@ const PaygateTranDetails = () => {
       <Head>
         <title>Chi tiết giao dịch</title>
       </Head>
-      <MainContent>
-        <Box m={4}>
-          <Title name="Chi tiết giao dịch"></Title>
-          <Backdrop
-            open={loading}
-            sx={{ zIndex: theme => theme.zIndex.drawer + 1 }}
-          >
-            <CircularProgress />
-          </Backdrop>
-          <Stack spacing={2}>
-            {paygateTran !== undefined && (
-              <Stack direction="row" spacing="3%" style={{ height: 600 }}>
-                <Item style={{ width: 600 }}>
-                  <h2>Thông tin giao dịch:</h2>
-                  <br />
-                  ID: {paygateTran.id} <br />
-                  Ví điện tử:{' '}
-                  {
-                    paygates.find(p => p.id === paygateTran.paygate_id)?.name
-                  }{' '}
-                  <br />
-                  Website:{' '}
-                  {
-                    websites.find(p => p.value === paygateTran.site_id)?.label
-                  }{' '}
-                  <br />
-                  Loại giao dịch:{' '}
-                  {paygateTran.is_deposit ? <>Nạp tiền </> : <>Thanh Toán </>}
-                  {paygateTran.tran_id > 0 ? (
-                    <Link onClick={() => toTrans(paygateTran.tran_id)}>
-                      {' '}
-                      - Chi tiết giao dịch
-                    </Link>
-                  ) : (
-                    <></>
-                  )}{' '}
-                  <br />
-                  Mã giao dịch: {paygateTran.code} <br />
-                  Mã hóa đơn: {paygateTran?.invoice_code ?? ''}
-                  {paygateTran.invoice_id > 0 ? (
-                    <Link
-                      onClick={() => toInvoiceDetails(paygateTran.invoice_id)}
-                    >
-                      {' '}
-                      - Chi tiết hóa đơn
-                    </Link>
-                  ) : (
-                    <></>
-                  )}
-                  <br />
-                  Số tiền: {formatNumber(paygateTran.amount, 0, true)} <br />
-                  Khuyến mãi: {formatNumber(paygateTran.bonus, 0, true)} <br />
-                  <br />
-                  Ngày tạo: {formatDateTime(paygateTran.created)} <br />
-                  Người tạo: {getUsernameById(paygateTran.created_by)} <br />
-                  Ngày cập nhật: {formatDateTime(paygateTran.updated)} <br />
-                  Người cập nhật: {getUsernameById(
-                    paygateTran?.updated_by
-                  )}{' '}
-                  <br />
-                </Item>
-                <Item style={{ width: 500 }}>
-                  <h2>Thanh toán:</h2>
-                  <br />
-                  <form onSubmit={onSubmit}>
-                    <Stack spacing={2}>
-                      <Controller
-                        name="payment_date"
-                        control={control}
-                        render={({ field }) => (
-                          <DatePicker
-                            {...field}
-                            readOnly={paygateTran.is_paid}
-                            label="Ví - Ngày thanh toán"
-                            labelId="payment_date_label"
-                            inputFormat={defaultDateFormat}
-                            mask={defaultDateMask}
-                            onChange={date => {
-                              field.onChange(date);
-                            }}
-                            renderInput={params => (
-                              <TextField
-                                {...params}
-                                style={{ width: 400 }}
-                                size={defaultSize}
-                                error={!!errors.payment_date}
-                                helperText={errors.payment_date?.message}
-                              />
-                            )}
-                          />
-                        )}
-                      />
-                      <Controller
-                        name="wallet_tran_code"
-                        control={control}
-                        render={({ field }) => (
-                          <TextField
-                            {...field}
-                            label="Mã giao dịch"
-                            disabled={paygateTran.is_paid}
-                            variant="outlined"
-                            style={{ width: 400 }}
-                            error={!!errors.wallet_tran_code}
-                            helperText={errors.wallet_tran_code?.message}
-                            size={defaultSize}
-                          />
-                        )}
-                      />
-                      <Controller
-                        name="wallet_paytype"
-                        control={control}
-                        render={({ field }) => (
-                          <TextField
-                            {...field}
-                            label="Hình thức thanh toán"
-                            disabled={paygateTran.is_paid}
-                            variant="outlined"
-                            style={{ width: 400 }}
-                            size={defaultSize}
-                          />
-                        )}
-                      />
-                      <Controller
-                        name="wallet_status"
-                        control={control}
-                        render={({ field }) => (
-                          <TextField
-                            {...field}
-                            label="Ví - Trạng thái"
-                            type="number"
-                            disabled={paygateTran.is_paid}
-                            variant="outlined"
-                            style={{ width: 400 }}
-                            size={defaultSize}
-                          />
-                        )}
-                      />
-                      <Controller
-                        name="wallet_response"
-                        control={control}
-                        render={({ field }) => (
-                          <DatePicker
-                            {...field}
-                            readOnly={paygateTran.is_paid}
-                            label="Ví - Ngày phản hồi"
-                            inputFormat={defaultDateFormat}
-                            mask={defaultDateMask}
-                            onChange={date => {
-                              field.onChange(date);
-                            }}
-                            renderInput={params => (
-                              <TextField
-                                {...params}
-                                style={{ width: 400 }}
-                                size={defaultSize}
-                                error={!!errors.wallet_response}
-                                helperText={errors.wallet_response?.message}
-                              />
-                            )}
-                          />
-                        )}
-                      />
-                      <TextField
-                        id="wallet_data"
-                        multiline
-                        rows={5}
-                        disabled
-                        label="Ví - Dữ liệu"
-                        defaultValue={paygateTran?.wallet_data ?? ''}
-                        style={{ height: 170, width: 400 }}
-                      />
-                    </Stack>
-                    <Button
-                      id="update_paygate_tran"
-                      type="Submit"
-                      style={{ display: 'none' }}
-                    />
-                  </form>
-                </Item>
-                <Item style={{ width: 400 }}>
-                  <h2>Trạng thái:</h2>
-                  <br />
-                  <TextField
-                    defaultValue={paygateTran?.error_msg ?? ''}
-                    multiline
-                    rows={5}
-                    disabled
-                    label="Nội dung lỗi"
-                    style={{ height: 150, width: 350 }}
-                  />
-                  <Stack direction="row">
-                    <ItemCompact>
-                      <FormGroup>
-                        <FormControlLabel
-                          control={
-                            <Checkbox checked={paygateTran.is_error ?? false} />
-                          }
-                          label="Có lỗi"
-                        />
-                        <FormControlLabel
-                          control={
-                            <Checkbox
-                              checked={paygateTran?.is_credit_card ?? false}
-                            />
-                          }
-                          label="Thẻ tính dụng"
-                        />
-                        <FormControlLabel
-                          control={
-                            <Checkbox checked={paygateTran.is_paid ?? false} />
-                          }
-                          label="Đã thanh toán"
-                        />
-                        <FormControlLabel
-                          control={
-                            <Checkbox checked={paygateTran.is_done ?? false} />
-                          }
-                          label="Hoàn tất"
-                        />
-                        <FormControlLabel
-                          control={
-                            <Checkbox
-                              checked={paygateTran.is_refunded ?? false}
-                            />
-                          }
-                          label="Đã hủy"
-                        />
-                      </FormGroup>
-                    </ItemCompact>
-                    <ItemCompact>
-                      <Stack spacing={2}>
-                        <TextField
-                          id="total_process"
-                          defaultValue={paygateTran.total_process}
-                          disabled={true}
-                          size={defaultSize}
-                          label="Số lần xử lý"
-                        />
+      <Page
+        BreadcrumbRender={
+          <BreadCrumb
+            options={[{ label: 'Đối soát kênh thu hộ' }, { label: 'Chi tiết' }]}
+          />
+        }
+      >
+        <BackdropLoading loading={loading} />
+        <Stack spacing={2}>
+          {paygateTran !== undefined && (
+            <Stack
+              direction="row"
+              style={{ height: 600 }}
+              justifyContent="space-between"
+            >
+              <Item style={{ width: 600, minWidth: 300 }}>
+                <h2>Thông tin giao dịch:</h2>
+                <br />
+                ID: {paygateTran.id} <br />
+                Ví điện tử:{' '}
+                {paygates.find(p => p.id === paygateTran.paygate_id)?.name}{' '}
+                <br />
+                Website:{' '}
+                {
+                  websites.find(p => p.value === paygateTran.site_id)?.label
+                }{' '}
+                <br />
+                Loại giao dịch:{' '}
+                {paygateTran.is_deposit ? <>Nạp tiền </> : <>Thanh Toán </>}
+                {paygateTran.tran_id > 0 ? (
+                  <Link onClick={() => toTrans(paygateTran.tran_id)}>
+                    {' '}
+                    - Chi tiết giao dịch
+                  </Link>
+                ) : (
+                  <></>
+                )}{' '}
+                <br />
+                Mã giao dịch: {paygateTran.code} <br />
+                Mã hóa đơn: {paygateTran?.invoice_code ?? ''}
+                {paygateTran.invoice_id > 0 ? (
+                  <Link
+                    onClick={() => toInvoiceDetails(paygateTran.invoice_id)}
+                  >
+                    {' '}
+                    - Chi tiết hóa đơn
+                  </Link>
+                ) : (
+                  <></>
+                )}
+                <br />
+                Số tiền: {formatNumber(paygateTran.amount, 0, true)} <br />
+                Khuyến mãi: {formatNumber(paygateTran.bonus, 0, true)} <br />
+                <br />
+                Ngày tạo: {formatDateTime(paygateTran.created)} <br />
+                Người tạo: {getUsernameById(paygateTran.created_by)} <br />
+                Ngày cập nhật: {formatDateTime(paygateTran.updated)} <br />
+                Người cập nhật: {getUsernameById(paygateTran?.updated_by)}{' '}
+                <br />
+              </Item>
+              <Item style={{ width: 600 }}>
+                <h2>Thanh toán:</h2>
+                <br />
+                <form onSubmit={onSubmit}>
+                  <Stack spacing={2}>
+                    <Controller
+                      name="payment_date"
+                      control={control}
+                      render={({ field }) => (
                         <DatePicker
-                          id="next_process"
-                          defaultValue={paygateTran?.next_process ?? null}
-                          readOnly
-                          onChange={() => 0}
+                          {...field}
+                          readOnly={paygateTran.is_paid}
+                          label="Ví - Ngày thanh toán"
+                          labelId="payment_date_label"
+                          inputFormat={defaultDateFormat}
+                          mask={defaultDateMask}
+                          onChange={date => {
+                            field.onChange(date);
+                          }}
                           renderInput={params => (
                             <TextField
                               {...params}
-                              label="Thời gian xử lý kế tiếp"
+                              style={{ width: 400 }}
                               size={defaultSize}
+                              error={!!errors.payment_date}
+                              helperText={errors.payment_date?.message}
                             />
                           )}
                         />
-                      </Stack>
-                    </ItemCompact>
+                      )}
+                    />
+                    <Controller
+                      name="wallet_tran_code"
+                      control={control}
+                      render={({ field }) => (
+                        <TextField
+                          {...field}
+                          label="Mã giao dịch"
+                          disabled={paygateTran.is_paid}
+                          variant="outlined"
+                          style={{ width: 400 }}
+                          error={!!errors.wallet_tran_code}
+                          helperText={errors.wallet_tran_code?.message}
+                          size={defaultSize}
+                        />
+                      )}
+                    />
+                    <Controller
+                      name="wallet_paytype"
+                      control={control}
+                      render={({ field }) => (
+                        <TextField
+                          {...field}
+                          label="Hình thức thanh toán"
+                          disabled={paygateTran.is_paid}
+                          variant="outlined"
+                          style={{ width: 400 }}
+                          size={defaultSize}
+                        />
+                      )}
+                    />
+                    <Controller
+                      name="wallet_status"
+                      control={control}
+                      render={({ field }) => (
+                        <TextField
+                          {...field}
+                          label="Ví - Trạng thái"
+                          type="number"
+                          disabled={paygateTran.is_paid}
+                          variant="outlined"
+                          style={{ width: 400 }}
+                          size={defaultSize}
+                        />
+                      )}
+                    />
+                    <Controller
+                      name="wallet_response"
+                      control={control}
+                      render={({ field }) => (
+                        <DatePicker
+                          {...field}
+                          readOnly={paygateTran.is_paid}
+                          label="Ví - Ngày phản hồi"
+                          inputFormat={defaultDateFormat}
+                          mask={defaultDateMask}
+                          onChange={date => {
+                            field.onChange(date);
+                          }}
+                          renderInput={params => (
+                            <TextField
+                              {...params}
+                              style={{ width: 400 }}
+                              size={defaultSize}
+                              error={!!errors.wallet_response}
+                              helperText={errors.wallet_response?.message}
+                            />
+                          )}
+                        />
+                      )}
+                    />
+                    <TextField
+                      id="wallet_data"
+                      multiline
+                      rows={5}
+                      disabled
+                      label="Ví - Dữ liệu"
+                      defaultValue={paygateTran?.wallet_data ?? ''}
+                      style={{ height: 170, width: 400 }}
+                    />
                   </Stack>
-                </Item>
-              </Stack>
-            )}
-            <Stack direction="row">
-              <Button
-                style={{ width: 200 }}
-                variant="contained"
-                disabled={loading}
-                size={defaultSize}
-                onClick={() => {
-                  router.back();
-                }}
-              >
-                Quay lại
-              </Button>
-              {paygateTran !== undefined && (
-                <Button
-                  style={{ width: 200, marginLeft: '70%' }}
-                  variant="contained"
-                  disabled={paygateTran.is_paid || paygateTran.is_refunded}
-                  size={defaultSize}
-                  onClick={() => {
-                    document.getElementById('update_paygate_tran').click();
-                  }}
-                >
-                  Xác nhận thanh toán
-                </Button>
-              )}
+                  <Button
+                    id="update_paygate_tran"
+                    type="Submit"
+                    style={{ display: 'none' }}
+                  />
+                </form>
+              </Item>
+              <Item style={{ width: 500 }}>
+                <h2>Trạng thái:</h2>
+                <br />
+                <TextField
+                  defaultValue={paygateTran?.error_msg ?? ''}
+                  multiline
+                  rows={5}
+                  disabled
+                  label="Nội dung lỗi"
+                  style={{ height: 150, width: 350 }}
+                />
+                <Stack direction="row">
+                  <ItemCompact>
+                    <FormGroup>
+                      <FormControlLabel
+                        control={
+                          <Checkbox checked={paygateTran.is_error ?? false} />
+                        }
+                        label="Có lỗi"
+                      />
+                      <FormControlLabel
+                        control={
+                          <Checkbox
+                            checked={paygateTran?.is_credit_card ?? false}
+                          />
+                        }
+                        label="Thẻ tính dụng"
+                      />
+                      <FormControlLabel
+                        control={
+                          <Checkbox checked={paygateTran.is_paid ?? false} />
+                        }
+                        label="Đã thanh toán"
+                      />
+                      <FormControlLabel
+                        control={
+                          <Checkbox checked={paygateTran.is_done ?? false} />
+                        }
+                        label="Hoàn tất"
+                      />
+                      <FormControlLabel
+                        control={
+                          <Checkbox
+                            checked={paygateTran.is_refunded ?? false}
+                          />
+                        }
+                        label="Đã hủy"
+                      />
+                    </FormGroup>
+                  </ItemCompact>
+                  <ItemCompact>
+                    <Stack spacing={2}>
+                      <TextField
+                        id="total_process"
+                        defaultValue={paygateTran.total_process}
+                        disabled={true}
+                        size={defaultSize}
+                        label="Số lần xử lý"
+                      />
+                      <DatePicker
+                        id="next_process"
+                        defaultValue={paygateTran?.next_process ?? null}
+                        readOnly
+                        onChange={() => 0}
+                        renderInput={params => (
+                          <TextField
+                            {...params}
+                            label="Thời gian xử lý kế tiếp"
+                            size={defaultSize}
+                          />
+                        )}
+                      />
+                    </Stack>
+                  </ItemCompact>
+                </Stack>
+              </Item>
             </Stack>
+          )}
+          <Stack direction="row" justifyContent="space-between">
+            <CustomButton
+              theme="buttonBackSm"
+              content="Quay lại"
+              disabled={loading}
+              onClick={() => {
+                router.back();
+              }}
+            />
+            {paygateTran !== undefined && (
+              <CustomButton
+                content="Xác nhận thanh toán"
+                disabled={paygateTran.is_paid || paygateTran.is_refunded}
+                onClick={() => {
+                  document.getElementById('update_paygate_tran').click();
+                }}
+              />
+            )}
           </Stack>
-        </Box>
-      </MainContent>
+        </Stack>
+      </Page>
     </>
   );
 };

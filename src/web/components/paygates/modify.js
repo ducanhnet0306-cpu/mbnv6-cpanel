@@ -1,7 +1,6 @@
 import * as yup from 'yup';
 import { useEffect } from 'react';
 import {
-  Button,
   Checkbox,
   Container,
   Divider,
@@ -151,7 +150,7 @@ const ModifyPaygates = ({ type }) => {
             BreadcrumbRender={
               <BreadCrumb
                 options={[
-                  { label: 'Cổng thanh toán' },
+                  { label: 'Hạn mức nhân viên' },
                   { label: type === 'add' ? 'Thêm mới' : 'Chỉnh sửa' }
                 ]}
               />
