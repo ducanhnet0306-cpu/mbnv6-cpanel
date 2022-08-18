@@ -1,6 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import {
-  Button,
   Container,
   Dialog,
   DialogActions,
@@ -18,16 +17,21 @@ import {
   Stepper,
   TextField
 } from '@mui/material';
+import { Box } from '@mui/system';
+import { CustomButton } from 'components/common';
+import { BreadCrumb, Page } from 'components/layout/common';
 import useDialog from 'hooks/useDialog';
+import Head from 'next/head';
 import { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { walletAction } from 'redux/actions';
 import { resources } from 'resources';
-import { formatCurrency, normalWithSpaceAndDot, TRAN_TYPES } from 'utils';
+import { formatCurrency, TRAN_TYPES } from 'utils';
 import * as yup from 'yup';
 
+const defaultSize = 'small';
 const RefundTransaction = () => {
   const dispatch = useDispatch();
   const { step } = useSelector(state => state.wallet);
@@ -36,21 +40,31 @@ const RefundTransaction = () => {
 
   return (
     <>
-      <h1>Hủy bỏ giao dịch</h1> <br />
-      <Stepper activeStep={step} orientation="vertical" sx={{ mb: 2 }}>
-        <Step>
-          <StepLabel>Tìm giao dịch</StepLabel>
-          <StepContent>
-            <TransactionBox />
-          </StepContent>
-        </Step>
-        <Step>
-          <StepLabel>Hủy giao dịch</StepLabel>
-          <StepContent>
-            <RefundBox />
-          </StepContent>
-        </Step>
-      </Stepper>
+      <Head>
+        <title>Hủy bỏ giao dịch</title>
+      </Head>
+      <Page
+        BreadcrumbRender={
+          <BreadCrumb options={[{ label: 'Hủy bỏ giao dịch' }]} />
+        }
+      >
+        <Box sx={{ maxWidth: 1000 }}>
+          <Stepper activeStep={step} orientation="vertical">
+            <Step>
+              <StepLabel>Tìm giao dịch</StepLabel>
+              <StepContent>
+                <TransactionBox />
+              </StepContent>
+            </Step>
+            <Step>
+              <StepLabel>Hủy giao dịch</StepLabel>
+              <StepContent>
+                <RefundBox />
+              </StepContent>
+            </Step>
+          </Stepper>
+        </Box>
+      </Page>
     </>
   );
 };
@@ -67,9 +81,7 @@ const tranTypes = [
 const getTransactionSchema = yup
   .object()
   .shape({
-    tran_code: yup
-      .string()
-      .required(resources.wallet.tranIdIsRequired),
+    tran_code: yup.string().required(resources.wallet.tranIdIsRequired),
     tran_type_id: yup.string().required(resources.wallet.requestIdIsRequired)
   })
   .required();
@@ -87,7 +99,7 @@ function TransactionBox() {
     mode: 'onBlur',
     defaultValues: {
       tran_code: '',
-      tran_type_id: ''
+      tran_type_id: TRAN_TYPES.DEPOSIT
     }
   });
 
@@ -113,33 +125,21 @@ function TransactionBox() {
   };
 
   return (
-    <Container maxWidth="xs" sx={{ mt: 1 }}>
+    <Container maxWidth="md" sx={{ mt: 1 }}>
       <form onSubmit={handleSubmit(onSubmit)}>
-        <Stack spacing={2}>
-          <Controller
-            name="tran_code"
-            control={control}
-            render={({ field }) => (
-              <TextField
-                sx={{ minWidth: 300 }}
-                {...field}
-                type="text"
-                label="Mã giao dịch"
-                inputProps={{ maxLength: 36 }}
-                error={!!errors.tran_code}
-                helperText={errors.tran_code?.message}
-              />
-            )}
-          />
-
-          <FormControl sx={{ minWidth: 300 }} error={!!errors.tran_type_id}>
-            <InputLabel variant="outlined">Loại giao dịch</InputLabel>
+        <Stack direction="row" spacing={2}>
+          <FormControl sx={{ width: 200 }} error={!!errors.tran_type_id}>
+            <InputLabel id="tran_type_label">Loại giao dịch</InputLabel>
             <Controller
               name="tran_type_id"
               control={control}
               render={({ field }) => (
-                <Select label="Loại giao dịch" {...field}>
-                  <MenuItem value=""></MenuItem>
+                <Select
+                  labelId="tran_type_label"
+                  size={defaultSize}
+                  label="Loại giao dịch"
+                  {...field}
+                >
                   {tranTypes.map(item => (
                     <MenuItem key={item.value} value={item.value}>
                       {item.label}
@@ -150,16 +150,29 @@ function TransactionBox() {
             />
             <FormHelperText>{errors.tran_type_id?.message}</FormHelperText>
           </FormControl>
+          <FormControl sx={{ width: 700 }}>
+            <Controller
+              name="tran_code"
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  size={defaultSize}
+                  type="text"
+                  label="Mã giao dịch"
+                  inputProps={{ maxLength: 36 }}
+                  error={!!errors.tran_code}
+                  helperText={errors.tran_code?.message}
+                />
+              )}
+            />
+          </FormControl>
 
-          <Button
-            variant="contained"
-            color="primary"
-            style={{ height: '55px' }}
+          <CustomButton
+            content="Kiểm tra"
             type="submit"
             disabled={!isDirty || isSubmitting || getTrantypesValid.loading}
-          >
-            Kiểm tra
-          </Button>
+          />
         </Stack>
       </form>
     </Container>
@@ -175,17 +188,15 @@ function WarningConfirm(props) {
   return (
     <Dialog open={display} maxWidth="md" fullWidth disableEscapeKeyDown>
       <DialogTitle>Cảnh báo giao dịch tài khoản</DialogTitle>
-      <DialogContent>
-        {data?.message}
-      </DialogContent>
+      <DialogContent>{data?.message}</DialogContent>
       <DialogActions>
         <Stack sx={{ flex: 1 }} gap={2} direction="row" justifyContent="center">
-          <Button variant="contained" onClick={onOk} disabled={refund.loading}>
-            Xác nhận
-          </Button>
-          <Button color="error" variant="contained" onClick={dialog.hide}>
-            Đóng
-          </Button>
+          <CustomButton
+            content="Xác nhận"
+            onClick={onOk}
+            disabled={refund.loading}
+          />
+          <CustomButton content="Đóng" onClick={dialog.hide} />
         </Stack>
       </DialogActions>
     </Dialog>
@@ -290,7 +301,7 @@ function RefundBox() {
   }
 
   return (
-    <Container maxWidth="xs" sx={{ mt: 1 }}>
+    <Container maxWidth="md" sx={{ mt: 1 }}>
       <WarningConfirm dialog={warningDialog} onOk={onWarningOk} />
       <form onSubmit={handleSubmit(onSubmit)}>
         <Stack spacing={2}>
@@ -323,23 +334,17 @@ function RefundBox() {
               />
             )}
           />
-          <Button
-            style={{ height: '55px' }}
-            type="submit"
-            variant="contained"
-            color="primary"
-            disabled={!isDirty || isSubmitting}
-          >
-            Thực hiện
-          </Button>
-
-          <Button
-            style={{ height: '55px' }}
-            variant="contained"
-            onClick={() => dispatch(walletAction.resetState)}
-          >
-            Back
-          </Button>
+          <Stack direction="row" justifyContent="space-between">
+            <CustomButton
+              content="Trở lại"
+              onClick={() => dispatch(walletAction.resetState)}
+            />
+            <CustomButton
+              content="Thực hiện"
+              type="submit"
+              disabled={!isDirty || isSubmitting}
+            />
+          </Stack>
         </Stack>
       </form>
     </Container>
