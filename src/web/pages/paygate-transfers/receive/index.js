@@ -346,10 +346,10 @@ const PaygateTransfers = () => {
   return (
     <>
       <Head>
-        <title>Nhận tiền | Danh sách nhận tiền</title>
+        <title>Nhận công nợ</title>
       </Head>
       <Page
-        BreadcrumbRender={<BreadCrumb options={[{ label: 'Nhận tiền' }]} />}
+        BreadcrumbRender={<BreadCrumb options={[{ label: 'Nhận công nợ' }]} />}
       >
         <Box fullWidth>
           <form onSubmit={handleSubmit(onSubmit)}>
