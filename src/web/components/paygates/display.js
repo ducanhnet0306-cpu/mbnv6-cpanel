@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Button, MenuItem, Stack, TextField } from '@mui/material';
+import { MenuItem, Stack, TextField } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { parse, stringify } from 'query-string';
 import { Box, BreadCrumb, MainContent, Page } from 'components/layout/common';
@@ -15,6 +15,7 @@ import {
 } from 'components/common';
 import { Statuses, formatCurrency, formatDateTime, PAY_SOURCES } from 'utils';
 import { RenderIsActive } from 'components/common';
+import Head from 'next/head';
 
 const defaultLimit = 20;
 
@@ -208,9 +209,12 @@ const DisplayPaygates = () => {
   // Render.
   return (
     <MainContent>
+      <Head>
+        <title>Hạn mức nhân viên</title>
+      </Head>
       <Page
         BreadcrumbRender={
-          <BreadCrumb options={[{ label: 'Cổng thanh toán' }]} />
+          <BreadCrumb options={[{ label: 'Hạn mức nhân viên' }]} />
         }
       >
         <CustomButton
