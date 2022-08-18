@@ -175,7 +175,13 @@ const PaygateTransferSend = () => {
     () => [
       { label: 'Stt', id: 'index', type: 'index', minWidth: 70 },
       { label: 'Người nhận', id: 'to_paygate_name', minWidth: 170 },
-      { label: 'Số tiền', id: 'amount', minWidth: 70, type: 'money' },
+      {
+        label: 'Số tiền',
+        id: 'amount',
+        minWidth: 70,
+        type: 'money',
+        align: 'left'
+      },
       { label: 'Ngày nộp', id: 'created', minWidth: 70, type: 'datetime' },
       { label: 'Trạng thái', id: 'status_name', minWidth: 70 },
       {
@@ -231,7 +237,6 @@ const PaygateTransferSend = () => {
                     select
                     style={{ width: 150 }}
                     size={defaultSize}
-                    labelId="status_label"
                     label="Trạng thái"
                   >
                     {statuses.map(item => (
