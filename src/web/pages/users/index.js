@@ -212,8 +212,6 @@ function RenderCardMobile({
     [dynamicPage, count, page, onPageChange, limit, hasNext]
   );
 
-  console.log('users: ', users);
-
   return (
     <>
       {users &&
