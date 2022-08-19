@@ -1,6 +1,5 @@
 import {
   Stack,
-  Button,
   FormControl,
   InputLabel,
   Select,
@@ -15,7 +14,7 @@ import { useEffect, useState, Fragment } from 'react';
 import { stringify } from 'query-string';
 import { useDispatch, useSelector } from 'react-redux';
 import { parse } from 'query-string';
-import { MainContent, BreadCrumb, Page, Box } from 'components/layout/common';
+import { BreadCrumb, Page, Box } from 'components/layout/common';
 import { useRouter } from 'next/router';
 import { cityAction, seoTypeAction } from 'redux/actions';
 import { wardAction } from 'redux/actions';
@@ -28,7 +27,7 @@ import { toast } from 'react-toastify';
 import SimpleTable from 'components/common/simple-table-design';
 import { DeviceWidth } from 'utils';
 import * as yup from 'yup';
-import { Controller, useForm } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Close } from '@mui/icons-material';
 
@@ -193,19 +192,6 @@ let defaultValues = {
   keyword_type: keyword_types[0].value,
   keyword: ''
 };
-
-// let defaultValues = {
-//   category_id: 0,
-//   city_id: 0,
-//   district_id: 0,
-//   refer_type_id: 0,
-//   refer_id: 0,
-//   seo_type_id: 0,
-//   source: 0,
-//   seo_template_type: 0,
-//   keyword_type: 'url',
-//   keyword: ''
-// };
 
 const Seos = () => {
   const dispatch = useDispatch();
