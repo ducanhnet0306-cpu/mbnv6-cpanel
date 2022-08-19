@@ -50,7 +50,7 @@ const CategoryFilter = props => {
 
   const renderParent = group => {
     return (
-      <FormControl sx={{ width: 250 }}>
+      <FormControl sx={props.isWidthMobile ? { width: 250 } : { width: 300 }}>
         <InputLabel id="category">Chuyên mục</InputLabel>
         <Select
           labelId="category"
