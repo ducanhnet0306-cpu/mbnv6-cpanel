@@ -297,14 +297,14 @@ const InvoiceDetails = ({ isModal = false, invoiceId = 0 }) => {
               }}
               content="Quay lại"
             />
-            <CustomButton
+            {/* <CustomButton
               disabled={invoice.is_paid || invoice?.id === undefined}
               sx={{
                 display: isModal ? 'none' : undefined
               }}
               onClick={handleOpen}
               content="Thanh toán"
-            />
+            /> */}
           </Stack>
         </Page>
       </MainContent>
