@@ -1,12 +1,7 @@
 import FileDownloadIcon from '@mui/icons-material/FileDownload';
-import { Stack, TextField } from '@mui/material';
+import { Button, Stack, TextField } from '@mui/material';
 import {
-  BackdropLoading,
-  CollapseList,
-  ComboBox,
-  MoneyTextBox,
-  NVCSSelection,
-  SelectFilter
+  BackdropLoading, ComboBox, SelectFilter
 } from 'components/common';
 import CustomButton from 'components/common/custom-button';
 import SimpleTable from 'components/common/simple-table-design';
@@ -17,22 +12,19 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { userAction } from 'redux/actions';
-import { downloadLink } from 'utils/download';
 import {
-  Transaction_TYPE,
-  formatDateTime,
+  CellTypes, formatDateTime,
   formatOnlyNumber,
-  getOnlyDate,
-  CellTypes
+  getOnlyDate
 } from 'utils';
-import { Button } from '@mui/material';
+import { downloadLink } from 'utils/download';
 
 const limit = 20;
 
 const BC_data = [{ label: 'Thống kê' }, { label: 'Công nợ' }];
 
-const HEADER = ['', 'deposit_', 'refund_', 'transfer_'];
-const HEADERNAME = ['Công nợ', 'Nạp tiền', 'Huỷ nạp tiền', 'Chuyển tiền'];
+// const HEADER = ['', 'deposit_', 'refund_', 'transfer_'];
+// const HEADERNAME = ['Công nợ', 'Nạp tiền', 'Huỷ nạp tiền', 'Chuyển tiền'];
 
 // const IDENTITY_API_URL = process.env.IDENTITY_API_URL + '/v1/';
 const IDENTITY_API_URL = process.env.MBNV6_API_URL + '/identity/v1/';
@@ -54,7 +46,8 @@ const DateFilterData = (() => {
 const KeywordTypeData = [
   { value: 1, label: 'Số điện thoại' },
   { value: 2, label: 'Mã cổng thanh toán' },
-  { value: 3, label: 'Email' }
+  { value: 3, label: 'Email' },
+  { value: 4, label: 'Tên tài khoản' }
 ];
 
 // const GROUPS = (() => {
@@ -105,15 +98,12 @@ export default function Listing() {
       keyword,
       keyword_type,
       statistic_date,
-      manage_by,
-      manage_type,
       offset
     } = parse(location.hash);
     return {
       keyword,
       keyword_type: +keyword_type || 1,
       statistic_date: statistic_date || getOnlyDate(firstDay),
-      manage_data: { manage_id: +manage_by, type: +manage_type },
       offset: +offset || 0,
       limit
     };
@@ -152,9 +142,7 @@ export default function Listing() {
       return;
     }
     let buildParams = {
-      ...input,
-      manage_by: input.manage_data.manage_id,
-      manage_type: input.manage_data.type
+      ...input
     };
     if (offset >= 0) {
       handleChange('offset')(offset);
@@ -247,14 +235,6 @@ export default function Listing() {
             error={input.statistic_date === null}
           />
 
-          <NVCSSelection
-            value={input.manage_data}
-            onChange={handleChange('manage_data')}
-            size="small"
-            managerTypeSx={{ width: 200 }}
-            managerSx={{ width: 200 }}
-          />
-
           <SelectFilter
             sx={{ width: 200 }}
             dataSource={KeywordTypeData}
@@ -278,8 +258,7 @@ export default function Listing() {
             onClick={() => handleSearch({ offset: 0 })}
             disabled={
               getStatisticDebtListing.loading ||
-              input.statistic_date === null ||
-              input.manage_data.manage_id === null
+              input.statistic_date === null
             }
             content="Tìm kiếm"
             theme="buttonSearchSm"
