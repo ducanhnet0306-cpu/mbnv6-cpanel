@@ -212,6 +212,8 @@ function RenderCardMobile({
     [dynamicPage, count, page, onPageChange, limit, hasNext]
   );
 
+  console.log('users: ', users);
+
   return (
     <>
       {users &&
@@ -909,6 +911,10 @@ const Account = () => {
             isBackground={false}
             style={{ marginBottom: -24, overflow: 'auto' }}
           >
+            {error !== undefined && (
+              <Alert severity="warning">{error.message}</Alert>
+            )}
+
             <RenderCardMobile
               users={users}
               setUserToChangeType={setUserToChangeType}
