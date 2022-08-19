@@ -8,6 +8,7 @@ import { useMemo } from 'react';
 import {
   CellTypes,
   dateOnlyFormat,
+  defaultDateFormat,
   formatDateTime,
   formatOnlyNumber
 } from 'utils';
@@ -142,7 +143,7 @@ function RenderRow(columns, rows) {
                 value = formatOnlyNumber(value);
                 align = align || 'right';
               } else if (type === CellTypes.Date) {
-                value = formatDateTime(value, dateOnlyFormat);
+                value = formatDateTime(value, defaultDateFormat);
               }
             }
           }

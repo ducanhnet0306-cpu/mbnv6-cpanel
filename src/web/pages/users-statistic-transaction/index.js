@@ -133,7 +133,9 @@ const GROUPS = (() => {
 })();
 
 const PhoneClick = (row, router) => (
-  <Button onClick={() => router.push('/trans#' + stringify({ phone: row.phone }))}>
+  <Button
+    onClick={() => router.push('/trans#' + stringify({ phone: row.phone }))}
+  >
     {row.phone}
   </Button>
 );
@@ -325,7 +327,7 @@ export default function Listing() {
             label="Số tiền từ"
             error={input.balance_amount_start > input.balance_amount_end}
             errorMessage=" "
-            disabled={input.amount_type==="all"}
+            disabled={input.amount_type === 'all'}
           />
 
           <MoneyTextBox
@@ -335,7 +337,7 @@ export default function Listing() {
             label="Số tiền đến"
             error={input.balance_amount_start > input.balance_amount_end}
             errorMessage=" "
-            disabled={input.amount_type==="all"}
+            disabled={input.amount_type === 'all'}
           />
 
           <NVCSSelection
@@ -411,27 +413,27 @@ export default function Listing() {
 }
 
 const INFOCOLUMNS = [
-  { id: 'type', label: 'Loại', minWidth: 90 },
-  { id: 'total', label: 'Số lượng', minWidth: 90, align: 'right' },
-  {
-    id: 'money',
-    format: formatOnlyNumber,
-    label: 'Số tiền',
-    minWidth: 90,
-    align: 'right'
-  }
+  { id: 'type', label: '#', minWidth: 90 },
+  ...(() =>
+    HEADERNAME.map((x, i) => ({
+      id: 'info_' + HEADER[i],
+      format: formatOnlyNumber,
+      label: x,
+      minWidth: 90,
+      align: 'right'
+    })))()
 ];
 
 function StatisticInfo({ result }) {
   const rows = useMemo(() => {
     if (result == null) return [];
+    const db = [{type: "Số lượng"}, {type: "Số tiền"}];
 
-    return HEADER.map((v, i) => ({
-      id: i,
-      type: HEADERNAME[i],
-      total: result[v + 'total'] || 0,
-      money: result[v + 'amount'] || 0
-    }));
+    HEADER.forEach(v => {
+      db[0]['info_' + v] = result[v + 'total'] || 0;
+      db[1]['info_' + v] = result[v + 'amount'] || 0;
+    });
+    return db;
   }, [result]);
 
   return (
