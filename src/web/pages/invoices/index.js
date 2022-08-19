@@ -432,7 +432,6 @@ const Invoices = () => {
             managerTypeSx={defaultWidth}
             managerSx={defaultWidth}
             spacing={!isMobile ? 2 : 1}
-            disabled={searchOnlyKeyword && !keywordTypeIsPhone}
           />
 
           <FormControl style={defaultWidth}>
