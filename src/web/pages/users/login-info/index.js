@@ -40,6 +40,7 @@ import { toast } from 'react-toastify';
 import { UrlConst } from 'resources';
 import { userAction, userSettingAction } from 'redux/actions';
 import {
+  dateOnlyFormat,
   defaultDateFormat,
   defaultDateMask,
   formatDateTime,
@@ -524,8 +525,8 @@ const LoginInfo = () => {
                 />
                 {user.is_locked && (
                   <span>
-                    {'Bị khóa đến: '}
-                    {formatDateTime(user.locked_end, 'dd/MM/yyyy HH:mm:ss')}
+                    {'Ngày khóa'}
+                    {formatDateTime(user.locked_end, dateOnlyFormat)}
                   </span>
                 )}
               </FormGroup>
