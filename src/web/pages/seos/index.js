@@ -349,7 +349,7 @@ const Seos = () => {
 
     // set default for filters
     if (useDefault) {
-      setInput(defaultValues);
+      setInput({ defaultValues, page_id: 1 });
       setSettingByPageId(1);
     }
 
