@@ -16,18 +16,11 @@ import { toast } from 'react-toastify';
 import { useRouter } from 'next/router';
 import { cityAction, agentAction } from 'redux/actions';
 import { Controller, useForm } from 'react-hook-form';
-import {
-  RemoveAgentConfirmation,
-  ReviewAgentConfirmation,
-  CommissionAgentConfirmation,
-  ButtonCells,
-  Modal
-} from 'components/common';
+import { ButtonCells, Modal } from 'components/common';
 import { DateFilterForm } from 'components/common/date-filter';
 import {
   DATE_RANGE_TYPES,
   AGENT_TYPE_ID,
-  defaultDateFormat,
   MSG_TYPES,
   parseHashLocation,
   formatDateTime,
@@ -42,6 +35,11 @@ import CustomButton from 'components/common/custom-button';
 import { tenDaysAgo } from 'components/common/date-filter/date';
 import SimpleTable from 'components/common/simple-table-design';
 import { MoreVert } from '@mui/icons-material';
+import {
+  RemoveAgentConfirmation,
+  ReviewAgentConfirmation,
+  CommissionAgentConfirmation
+} from 'components/agents/listing';
 
 const defaultSx = { width: 200 };
 const defaultPage = 1;

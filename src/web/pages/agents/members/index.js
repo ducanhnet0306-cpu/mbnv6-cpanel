@@ -7,12 +7,12 @@ import { MainContent } from 'components/layout/common';
 import { useRouter } from 'next/router';
 import { agentAction } from 'redux/actions';
 import { Controller, useForm } from 'react-hook-form';
+import { DataTable } from 'components/common';
+import { MSG_TYPES } from 'utils';
 import {
   RemoveAgentConfirmation,
-  AddAgentConfirmation,
-  DataTable
-} from 'components/common';
-import { MSG_TYPES } from 'utils';
+  AddAgentConfirmation
+} from 'components/agents/listing';
 
 const defaultSx = { width: 200 };
 const defaultPage = 1;
@@ -45,7 +45,7 @@ const Agent = () => {
   const [phoneNumber, setPhoneNumber] = useState(null);
   const [agentName, setAgentName] = useState(null);
 
-  const { control, handleSubmit,  getValues, setValue } = useForm({
+  const { control, handleSubmit, getValues, setValue } = useForm({
     defaultValues: formDefaultValues,
     mode: 'onBlur'
   });
@@ -81,7 +81,7 @@ const Agent = () => {
       const data = parse(location.hash, { parseNumbers: true });
       setId(data.parent_id);
       // Reset form values, page.
-      setValue('parent_id', data.parent_id)
+      setValue('parent_id', data.parent_id);
       setCurPage(data.offset / data.limit + 1);
       pushRouteAndGetAgents(data, defaultPage);
     }
@@ -130,7 +130,7 @@ const Agent = () => {
     setAgentName(agent_name);
   });
 
-  const onClickHandle = () => {  
+  const onClickHandle = () => {
     setOpenConfirmAdd(true);
   };
 

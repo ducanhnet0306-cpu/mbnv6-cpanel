@@ -4,8 +4,11 @@ import { DialogActions } from '@mui/material';
 import { DialogTitle } from '@mui/material';
 import { Dialog } from '@mui/material';
 import { Button, Stack, TextField } from '@mui/material';
-import { CategorySelection, SelectFilter } from 'components/common';
-import SimpleTable from 'components/common/simpletable';
+import {
+  CategorySelection,
+  SelectFilter,
+  SimpleTable
+} from 'components/common';
 import useDialog from 'hooks/useDialog';
 import { useRouter } from 'next/router';
 import { parse, stringify } from 'query-string';
@@ -442,6 +445,7 @@ export function NewsListing({ mode }) {
       {/* Table */}
       <Stack sx={{ overflow: 'auto' }}>
         <SimpleTable
+          total={newsList?.total}
           columns={columns}
           rows={newsList?.items}
           page={1 + Math.floor(input?.offset / limit)}
