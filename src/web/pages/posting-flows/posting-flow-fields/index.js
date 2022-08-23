@@ -1,22 +1,12 @@
 import { parse } from 'query-string';
-import {
-  Backdrop,
-  CircularProgress,
-  Stack,
-  Select,
-  MenuItem,
-  InputLabel,
-  FormControl,
-  Button
-} from '@mui/material';
+import { Backdrop, CircularProgress, Stack, Button } from '@mui/material';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import SimpleTable from 'components/common/simpletable';
 import { useRouter } from 'next/router';
-import { useEffect, useCallback, useState, useMemo, useRef } from 'react';
+import { useEffect, useState, useMemo, useRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { postingFlowFieldAction } from 'redux/actions';
-import { SelectFilter } from 'components/common';
+import { SelectFilter, SimpleTable } from 'components/common';
 
 // define hardcode data
 const TableFilter_Item = [
