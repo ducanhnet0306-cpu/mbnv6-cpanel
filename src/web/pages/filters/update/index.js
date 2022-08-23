@@ -66,7 +66,13 @@ const schema = yup
     publish: yup.bool(),
     inline: yup.bool(),
     hidden: yup.bool(),
-    text_filter: yup.bool()
+    text_filter: yup.bool(),
+    step_necessary: yup
+      .number()
+      .min(0, 'Bước nhảy không được nhỏ hơn 0')
+      .transform((currentValue, originalValue) => {
+        return originalValue === '' ? 0 : currentValue;
+      })
   })
   .required();
 
@@ -113,7 +119,8 @@ const UpdateFilter = () => {
       publish: filter.publish,
       inline: filter.inline,
       hidden: filter.hidden,
-      text_filter: filter.text_filter
+      text_filter: filter.text_filter,
+      step_necessary: filter.step_necessary
     }
   });
 
@@ -325,6 +332,22 @@ const UpdateFilter = () => {
                   helperText={
                     errors.field_name ? errors.field_name?.message : ''
                   }
+                />
+              )}
+            />
+          </FormControl>
+          <FormControl>
+            <Controller
+              name="step_necessary"
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  type="number"
+                  label="Bước nhảy"
+                  InputProps={{ inputProps: { min: 0 } }}
+                  error={!!errors.step_necessary}
+                  helperText={errors.step_necessary?.message}
                 />
               )}
             />
