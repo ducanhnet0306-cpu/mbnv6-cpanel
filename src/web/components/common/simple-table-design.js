@@ -85,14 +85,14 @@ function RenderColumn(columns, top) {
   ));
 }
 
-export function renderCheckBox(value) {
+function renderCheckBox(value) {
   if (value) {
     return <CheckIcon key="_" fontSize="medium" color="success" />;
   }
   return <CheckBoxOutlineBlank key="_" fontSize="small" color="disabled" />;
 }
 
-export function renderImage(value) {
+function renderImage(value) {
   return <img key="_" src={value} />;
 }
 
@@ -285,7 +285,7 @@ export default function SimpleTable({
   );
 }
 
-export { RenderPagination, SimpleTable };
+export { RenderPagination, SimpleTable, renderCheckBox, renderImage };
 
 /**
  * Table
