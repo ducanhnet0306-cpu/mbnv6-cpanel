@@ -73,7 +73,8 @@ const cpanelTypes = [
 
 const dateTypes = [
   { label: 'Ngày tạo', value: 'created' },
-  { label: 'Ngày cập nhật', value: 'updated' }
+  { label: 'Ngày cập nhật', value: 'updated' },
+  { label: 'Ngày tài khoản nguội', value: 'crm_warm_up_at' }
 ];
 
 const manageTypes = [
