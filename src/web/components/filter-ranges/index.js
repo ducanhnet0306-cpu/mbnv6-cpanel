@@ -1,5 +1,5 @@
 import { FormControl, Stack, TextField } from '@mui/material';
-import { BackdropLoading, Loading } from 'components/common';
+import { BackdropLoading } from 'components/common';
 import CustomButton from 'components/common/custom-button';
 import { BreadCrumb, Page } from 'components/layout/common';
 import { useEffect, useState } from 'react';
@@ -12,7 +12,9 @@ import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { parse } from 'query-string';
 import { useRouter } from 'next/router';
+import Head from 'next/head';
 
+const defaultSize = 'small';
 const formDefaultValues = {
   name: '',
   value: 0,
@@ -133,11 +135,14 @@ const FilterRangesSub = ({ isEdit }) => {
 
   return (
     <>
+      <Head>
+        <title>Khoảng giá trị | {isEdit ? 'Chỉnh sửa' : 'Thêm mới'}</title>
+      </Head>
       <Page
         BreadcrumbRender={
           <BreadCrumb
             options={[
-              { label: 'Bộ lọc' },
+              { label: 'Danh sách bộ lọc' },
               { label: 'Khoảng giá trị' },
               { label: isEdit ? 'Chỉnh sửa' : 'Thêm mới' }
             ]}
@@ -156,6 +161,7 @@ const FilterRangesSub = ({ isEdit }) => {
                   label="Tên khoảng giá trị"
                   error={!!errors.name}
                   helperText={errors.name?.message}
+                  size={defaultSize}
                 />
               )}
             />
@@ -170,6 +176,7 @@ const FilterRangesSub = ({ isEdit }) => {
                   InputProps={{ inputProps: { min: 0 } }}
                   error={!!errors.value}
                   helperText={errors.value?.message}
+                  size={defaultSize}
                 />
               )}
             />
@@ -187,6 +194,7 @@ const FilterRangesSub = ({ isEdit }) => {
                     InputProps={{ inputProps: { min: 0 } }}
                     error={!!errors.from_value}
                     helperText={errors.from_value?.message}
+                    size={defaultSize}
                   />
                 )}
               />
@@ -202,6 +210,7 @@ const FilterRangesSub = ({ isEdit }) => {
                     label="Giá trị cuối"
                     error={!!errors.to_value}
                     helperText={errors.to_value?.message}
+                    size={defaultSize}
                   />
                 )}
               />
@@ -217,10 +226,11 @@ const FilterRangesSub = ({ isEdit }) => {
                   label="Thứ tự"
                   error={!!errors.sort}
                   helperText={errors.sort?.message}
+                  size={defaultSize}
                 />
               )}
             />
-            <Loading loading={updating} />
+            <BackdropLoading loading={updating} />
             <Stack direction="row" justifyContent="space-between">
               <CustomButton
                 theme="buttonBackSm"
@@ -229,7 +239,7 @@ const FilterRangesSub = ({ isEdit }) => {
               />
               <CustomButton
                 type="submit"
-                theme={isEdit ? undefined : 'buttonCreateSm'}
+                theme={isEdit ? 'buttonUpdateSm' : 'buttonCreateSm'}
                 content={isEdit ? 'Cập nhật' : 'Thêm mới'}
                 disabled={(!isDirty && isEdit) || getting || updating}
               />

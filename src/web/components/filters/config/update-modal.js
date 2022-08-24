@@ -1,5 +1,5 @@
+import { Close } from '@mui/icons-material';
 import {
-  Button,
   Dialog,
   DialogActions,
   DialogContent,
@@ -9,8 +9,12 @@ import {
   FormControlLabel,
   TextField
 } from '@mui/material';
+import { CustomButton } from 'components/common';
 import PropTypes from 'prop-types';
 import { useEffect, useState } from 'react';
+
+const defaultSize = 'small';
+const defaultSx = { width: 250 };
 
 const propTypes = {
   open: PropTypes.bool,
@@ -52,13 +56,19 @@ const UpdateModal = ({ open, title, onConfirm, onCancel, data }) => {
   };
 
   return (
-    <Dialog open={open}>
-      <DialogTitle>{title}</DialogTitle>
+    <Dialog open={open} onClose={onCancel}>
+      <DialogTitle sx={{ m: 0, p: 2 }}>
+        <h3>{title}</h3>
+        <Close
+          sx={{ position: 'absolute', right: 20, top: 20 }}
+          onClick={onCancel}
+        />
+      </DialogTitle>
       <DialogContent>
         <DialogContentText id="alert-dialog-description">
           Chuyên mục: {data.name}
         </DialogContentText>
-        <DialogContentText id="alert-dialog-description">
+        <DialogContentText id="alert-dialog-description" sx={{ pb: 2 }}>
           Tên trường dữ liệu: {data.field_name}
         </DialogContentText>
         <DialogContentText>
@@ -73,7 +83,7 @@ const UpdateModal = ({ open, title, onConfirm, onCancel, data }) => {
             label="Web"
           />
         </DialogContentText>
-        <DialogContentText>
+        <DialogContentText sx={{ pb: 2 }}>
           <FormControlLabel
             control={
               <Checkbox
@@ -93,16 +103,18 @@ const UpdateModal = ({ open, title, onConfirm, onCancel, data }) => {
             value={input.sort}
             type="number"
             onChange={onInputChange}
+            size={defaultSize}
+            sx={defaultSx}
           />
         </DialogContentText>
       </DialogContent>
-      <DialogActions>
-        <Button variant="contained" onClick={onHandleClick}>
-          Cập nhật
-        </Button>
-        <Button color="warning" variant="contained" onClick={onCancel}>
-          Hủy
-        </Button>
+      <DialogActions sx={{ justifyContent: 'center', pb: 2 }}>
+        <CustomButton
+          content="Cập nhật"
+          theme="buttonUpdateSm"
+          onClick={onHandleClick}
+        />
+        <CustomButton content="Hủy" theme="buttonCancelSm" onClick={onCancel} />
       </DialogActions>
     </Dialog>
   );

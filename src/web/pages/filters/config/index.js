@@ -1,37 +1,43 @@
 import {
   Select,
   TextField,
-  Button,
   FormControl,
   InputLabel,
   Stack,
-  MenuItem
+  MenuItem,
+  useMediaQuery,
+  Dialog
 } from '@mui/material';
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { filterCategoryAction, categoryAction } from 'redux/actions';
-import { MSG_TYPES } from 'utils';
-import { MainContent } from 'components/layout/common';
+import { DeviceWidth, MSG_TYPES } from 'utils';
+import { BreadCrumb, Page, Box } from 'components/layout/common';
 import { useRouter } from 'next/router';
 import {
+  BackdropLoading,
   Confirmation,
-  DataTable,
-  RenderDate,
-  RenderIsActive
+  SimpleTable,
+  CustomButton
 } from 'components/common';
 import { parse, stringify } from 'query-string';
 import { UpdateModal } from 'components/filters/config/update-modal';
+import Head from 'next/head';
+import { Close } from '@mui/icons-material';
 
+const defaultSize = 'small';
+const defaultSpacing = 3;
 const defaultSx = { width: 250 };
+const BC_data = [{ label: 'Thiết lập bộ lọc' }];
 
 const ITEM_HEIGHT = 48;
 const ITEM_PADDING_TOP = 8;
 const MenuProps = {
   PaperProps: {
     style: {
-      maxHeight: ITEM_HEIGHT * 4.5 + ITEM_PADDING_TOP,
+      maxHeight: ITEM_HEIGHT * 7.5 + ITEM_PADDING_TOP,
       width: 200
     }
   }
@@ -82,8 +88,16 @@ const FilterConfig = () => {
   const [categories_2, setCategories_2] = useState([]);
   const [categories_3, setCategories_3] = useState([]);
   const [isDisabled, setIsDisabled] = useState(false);
+  const [openFilterModal, setOpenFilterModal] = useState(false);
 
-  const { control, handleSubmit, getValues, setValue } = useForm({
+  // Khi màn hình có width < DeviceWidth.Mobile thì isMobile là true
+  const isMobile = useMediaQuery(`(max-width:${DeviceWidth.Mobile}px)`);
+  // Khi màn hình xoay ngang có height < DeviceWidth.Mobile thì isMobileHorizontal là true
+  const isMobileHorizontal = useMediaQuery(
+    `(max-height:${DeviceWidth.Mobile}px)`
+  );
+
+  const { control, handleSubmit, reset, getValues, setValue } = useForm({
     defaultValues: formDefaultValues,
     mode: 'onBlur'
   });
@@ -341,206 +355,284 @@ const FilterConfig = () => {
     }
   }, [getCategoryConfig]);
 
-  const columns = useMemo(
-    () => category_id =>
-      [
-        { Header: '#', accessor: 'index', width: 70 },
-        { accessor: 'name', Header: 'Tên bộ lọc', width: 200 },
-        { Header: 'Web', accessor: 'is_web', width: 150, Cell: RenderIsActive },
-        { Header: 'App', accessor: 'is_app', width: 150, Cell: RenderIsActive },
-        { Header: 'Sắp xếp', accessor: 'sort', width: 100 },
-        { Header: 'Người sửa', accessor: 'updated_by', width: 100 },
-        { Header: 'Ngày cập nhật', accessor: 'updated', Cell: RenderDate },
-        {
-          id: 'commands',
-          Header: '',
-          Cell: cell => {
-            const {
-              id,
-              is_web,
-              is_app,
-              name,
-              field_name,
-              sort,
-              current_filter_id
-            } = cell.row.original;
-            const data = { id, is_web, is_app, name, field_name, sort };
-            return (
-              <Stack spacing={2} direction="row">
-                {/* Đã sử dụng mới được sửa. */}
-                {id > 0 && (
-                  <Button
-                    color="warning"
-                    variant="outlined"
-                    onClick={() => onUpdate(data)}
-                  >
-                    Sửa
-                  </Button>
-                )}
+  const renderFunction = item => {
+    const { id, is_web, is_app, name, field_name, sort, current_filter_id } =
+      item;
+    const data = { id, is_web, is_app, name, field_name, sort };
+    return (
+      <Stack spacing={defaultSpacing} direction="row" justifyContent="flex-end">
+        {/* Đã sử dụng mới được sửa. */}
+        {id > 0 && (
+          <CustomButton content="Sửa" onClick={() => onUpdate(data)} />
+        )}
 
-                {/* Chưa sử dụng không hiển thị button Sử dụng */}
-                {id === 0 && (
-                  <Button
-                    variant="outlined"
-                    onClick={() => onCreate(current_filter_id, category_id)}
-                  >
-                    Sử dụng
-                  </Button>
-                )}
+        {/* Chưa sử dụng không hiển thị button Sử dụng */}
+        {id === 0 && (
+          <CustomButton
+            content="Sử dụng"
+            onClick={() => onCreate(current_filter_id, category_id)}
+          />
+        )}
 
-                <Button
-                  color="error"
-                  variant="outlined"
-                  onClick={() => onDelete(id)}
-                  disabled={id ? false : true}
+        <CustomButton
+          content="Xóa"
+          onClick={() => onDelete(id)}
+          disabled={id ? false : true}
+        />
+      </Stack>
+    );
+  };
+
+  const columns = [
+    { label: 'STT', id: 'index', minWidth: 70, align: 'center' },
+    { label: 'Tên bộ lọc', id: 'name', minWidth: 150 },
+    { label: 'Web', id: 'is_web', minWidth: 70, type: 'checkbox' },
+    { label: 'App', id: 'is_app', minWidth: 70, type: 'checkbox' },
+    { label: 'Sắp xếp', id: 'sort', minWidth: 100 },
+    { label: 'Người sửa', id: 'updated_by', minWidth: 100 },
+    { label: 'Ngày cập nhật', id: 'updated', type: 'datetime' },
+    {
+      id: 'commands',
+      label: 'Thao tác',
+      align: 'right',
+      render: item => renderFunction(item)
+    }
+  ];
+
+  const renderContent = () => {
+    return (
+      <>
+        <Stack
+          direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
+          spacing={defaultSpacing}
+          alignItems="center"
+        >
+          <FormControl size={defaultSize} sx={defaultSx}>
+            <InputLabel id="categories_1">Chuyên mục cấp 1</InputLabel>
+            <Controller
+              name="categories_1"
+              control={control}
+              render={({ field }) => (
+                <Select
+                  {...field}
+                  onChange={e => onChangeHandler_Category_1(e, field)}
+                  labelId="categories_1"
+                  label="Chuyên mục cấp 1"
+                  MenuProps={MenuProps}
                 >
-                  Xoá
-                </Button>
-              </Stack>
-            );
-          }
-        }
-      ],
-    []
-  );
+                  {categories_1.map(option => (
+                    <MenuItem key={option.id} value={option.id}>
+                      {option.name}
+                    </MenuItem>
+                  ))}
+                </Select>
+              )}
+            />
+          </FormControl>
+          <FormControl size={defaultSize} sx={defaultSx}>
+            <InputLabel id="categories_2">Chuyên mục cấp 2</InputLabel>
+            <Controller
+              name="categories_2"
+              control={control}
+              render={({ field }) => (
+                <Select
+                  {...field}
+                  onChange={e => onChangeHandler_Category_2(e, field)}
+                  labelId="categories_2"
+                  label="Chuyên mục cấp 2"
+                >
+                  {categories_2.map(option => (
+                    <MenuItem key={option.id} value={option.id}>
+                      {option.name}
+                    </MenuItem>
+                  ))}
+                </Select>
+              )}
+            />
+          </FormControl>
+          <FormControl size={defaultSize} sx={defaultSx}>
+            <InputLabel id="categories_3">Chuyên mục cấp 3</InputLabel>
+            <Controller
+              name="categories_3"
+              control={control}
+              render={({ field: { value, name, ref, onBlur, onChange } }) => (
+                <Select
+                  value={value}
+                  id={name}
+                  inputRef={ref}
+                  onBlur={onBlur}
+                  onChange={onChange}
+                  labelId="categories_3"
+                  label="Chuyên mục cấp 3"
+                  disabled={isDisabled}
+                  MenuProps={MenuProps}
+                >
+                  {categories_3.map(option => (
+                    <MenuItem key={option.id} value={option.id}>
+                      {option.name}
+                    </MenuItem>
+                  ))}
+                </Select>
+              )}
+            />
+          </FormControl>
+          <Controller
+            name="status"
+            control={control}
+            render={({ field }) => (
+              <TextField
+                select
+                {...field}
+                defaultValue={true}
+                label="Trạng thái sử dụng"
+                size={defaultSize}
+                sx={defaultSx}
+              >
+                <MenuItem value="1">Sử dụng</MenuItem>
+                <MenuItem value="2">Chưa sử dụng</MenuItem>
+              </TextField>
+            )}
+          />
+        </Stack>
+        <Stack
+          direction="row"
+          spacing={1}
+          justifyContent="center"
+          margin={isMobile ? 3 : 1.5}
+        >
+          <CustomButton
+            content="Xóa bộ lọc"
+            hidden={!isMobile}
+            onClick={() => handleFilterModal(true)}
+          />
+          <CustomButton
+            content="Tìm kiếm"
+            theme="buttonSearchSm"
+            hidden={!isMobile}
+            onClick={() => {
+              handleFilterModal(false);
+            }}
+          />
+        </Stack>
+      </>
+    );
+  };
+  const handleCloseModal = () => {
+    setOpenFilterModal(false);
+  };
+
+  const handleOpenModal = () => {
+    setOpenFilterModal(true);
+  };
+
+  // handle filter when open popup
+  const handleFilterModal = useDefault => {
+    let params = getValues();
+    // set default for filters
+    if (useDefault) {
+      params = {
+        ...formDefaultValues,
+        categories_1: categories_1[0]?.id || ''
+      };
+      reset(params);
+    }
+
+    if (!useDefault) {
+      onSubmit(params);
+      setOpenFilterModal(false);
+    }
+  };
 
   return (
     <>
-      <MainContent>
-        <h1>Thiết lập bộ lọc</h1>
-        <br />
-        <form onSubmit={handleSubmit(onSubmit)}>
-          <Stack direction="row" spacing={2}>
-            <FormControl sx={{ minWidth: 200 }}>
-              <InputLabel id="categories_1">Chuyên mục cấp 1</InputLabel>
-              <Controller
-                name="categories_1"
-                control={control}
-                render={({ field }) => (
-                  <Select
-                    {...field}
-                    onChange={e => onChangeHandler_Category_1(e, field)}
-                    labelId="categories_1"
-                    label="Chuyên mục cấp 1"
-                    variant="outlined"
-                    sx={defaultSx}
-                    MenuProps={MenuProps}
-                  >
-                    {categories_1.map(option => (
-                      <MenuItem key={option.id} value={option.id}>
-                        {option.name}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                )}
-              />
-            </FormControl>
-            <FormControl sx={{ minWidth: 200 }}>
-              <InputLabel id="categories_2">Chuyên mục cấp 2</InputLabel>
-              <Controller
-                name="categories_2"
-                control={control}
-                render={({ field }) => (
-                  <Select
-                    {...field}
-                    onChange={e => onChangeHandler_Category_2(e, field)}
-                    labelId="categories_2"
-                    label="Chuyên mục cấp 2"
-                    variant="outlined"
-                    sx={defaultSx}
-                    MenuProps={MenuProps}
-                  >
-                    {categories_2.map(option => (
-                      <MenuItem key={option.id} value={option.id}>
-                        {option.name}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                )}
-              />
-            </FormControl>
-            <FormControl sx={{ minWidth: 200 }}>
-              <InputLabel id="categories_3">Chuyên mục cấp 3</InputLabel>
-              <Controller
-                name="categories_3"
-                control={control}
-                render={({ field: { value, name, ref, onBlur, onChange } }) => (
-                  <Select
-                    value={value}
-                    id={name}
-                    inputRef={ref}
-                    onBlur={onBlur}
-                    onChange={onChange}
-                    labelId="categories_3"
-                    label="Chuyên mục cấp 3"
-                    variant="outlined"
-                    sx={defaultSx}
-                    MenuProps={MenuProps}
-                    disabled={isDisabled}
-                  >
-                    {categories_3.map(option => (
-                      <MenuItem key={option.id} value={option.id}>
-                        {option.name}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                )}
-              />
-            </FormControl>
-            <Controller
-              name="status"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  select
-                  {...field}
-                  defaultValue={true}
-                  sx={defaultSx}
-                  label="Trạng thái sử dụng"
+      <Head>
+        <title>Thiết lập bộ lọc</title>
+      </Head>
+      <BackdropLoading loading={loading} />
+      <Page BreadcrumbRender={<BreadCrumb options={BC_data} />}>
+        <Box fullWidth>
+          <form onSubmit={handleSubmit(onSubmit)}>
+            {isMobile ? (
+              <Dialog open={openFilterModal} onClose={handleCloseModal}>
+                <Stack
+                  direction="row"
+                  justifyContent="space-between"
+                  margin={3}
                 >
-                  <MenuItem value="1">Sử dụng</MenuItem>
-                  <MenuItem value="2">Chưa sử dụng</MenuItem>
-                </TextField>
-              )}
-            />
-            <Button
-              sx={defaultSx}
-              type="submit"
-              color="warning"
-              variant="contained"
-            >
-              Hiển thị
-            </Button>
-          </Stack>
-        </form>
+                  <h2>Bộ lọc</h2>
+                  <Close onClick={handleCloseModal} />
+                </Stack>
+                <br />
+                {renderContent()}
+              </Dialog>
+            ) : (
+              <>{renderContent()}</>
+            )}
+            <Stack direction="row" spacing={defaultSpacing}>
+              {isMobile ? (
+                <FormControl size={defaultSize} sx={defaultSx}>
+                  <InputLabel id="categories_1">Chuyên mục cấp 1</InputLabel>
+                  <Controller
+                    name="categories_1"
+                    control={control}
+                    render={({ field }) => (
+                      <Select
+                        {...field}
+                        onChange={e => onChangeHandler_Category_1(e, field)}
+                        labelId="categories_1"
+                        label="Chuyên mục cấp 1"
+                      >
+                        {categories_1.map(option => (
+                          <MenuItem key={option.id} value={option.id}>
+                            {option.name}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    )}
+                  />
+                </FormControl>
+              ) : null}
+              <CustomButton
+                content="Tìm kiếm"
+                type="submit"
+                theme="buttonSearchSm"
+                showOnlyStartIcon={isMobile}
+              />
+              <CustomButton
+                content="Bộ lọc"
+                theme="buttonFilterSm"
+                hidden={!isMobile}
+                onClick={() => handleOpenModal()}
+                showOnlyStartIcon={isMobile}
+              />
+            </Stack>
+          </form>
+        </Box>
+        <Box
+          fullWidth
+          isPadding={false}
+          style={{ overflow: isMobileHorizontal ? 'visible' : 'hidden' }}
+        >
+          <SimpleTable columns={columns} rows={filterCategories} />
 
-        <DataTable
-          stickyHeader
-          columns={columns(categoryId)}
-          items={filterCategories}
-          loading={loading}
-          mode="none"
-        />
+          <Confirmation
+            title="Xác nhận xóa"
+            content="Bạn chắc chắn muốn xóa chứ?"
+            open={openConfirmDelete}
+            data={id}
+            onConfirm={onConfirmDelete}
+            onCancel={onCancel}
+          />
 
-        <br />
-
-        <Confirmation
-          title="Xác nhận xóa"
-          content="Bạn chắc chắn muốn xóa chứ?"
-          open={openConfirmDelete}
-          data={id}
-          onConfirm={onConfirmDelete}
-          onCancel={onCancel}
-        />
-
-        <UpdateModal
-          title="Chỉnh sửa"
-          open={openConfirmUpdate}
-          data={items}
-          onConfirm={onConfirmUpdate}
-          onCancel={onCancel}
-        />
-      </MainContent>
+          <UpdateModal
+            title="Chỉnh sửa"
+            open={openConfirmUpdate}
+            data={items}
+            onConfirm={onConfirmUpdate}
+            onCancel={onCancel}
+          />
+        </Box>
+      </Page>
     </>
   );
 };

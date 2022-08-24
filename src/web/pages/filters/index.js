@@ -1,36 +1,26 @@
 import { filterAction } from 'redux/actions';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { Box } from '@mui/system';
-import {
-  CircularProgress,
-  Backdrop,
-  Button,
-  Paper,
-  TextField,
-  Stack,
-  Modal,
-  Fade
-} from '@mui/material';
+import { TextField, Stack, useMediaQuery } from '@mui/material';
 import { useRouter } from 'next/router';
-import { MSG_TYPES } from 'utils';
+import { DeviceWidth, MSG_TYPES } from 'utils';
 import { toast } from 'react-toastify';
-import { DataTable, renderCheckBox, Title } from 'components/common';
+import {
+  BackdropLoading,
+  Confirmation,
+  CustomButton,
+  SimpleTable,
+  SimpleButtonGroup
+} from 'components/common';
 import { parse, stringify } from 'query-string';
-import DeleteFilter from './delete';
-import SimpleButtonGroup from 'components/common/simple-button-group';
 import { MoreVert } from '@mui/icons-material';
-import CustomButton from 'components/common/custom-button';
+import { BreadCrumb, Box, Page } from 'components/layout/common';
+import Head from 'next/head';
 
-const style = {
-  position: 'absolute',
-  top: '50%',
-  left: '50%',
-  transform: 'translate(-50%, -50%)',
-  width: 400,
-  bgcolor: 'background.paper',
-  boxShadow: 24
-};
+const defaultSize = 'small';
+const defaultSpacing = 3;
+const defaultSx = { width: 250 };
+const BC_data = [{ label: 'Danh sách bộ lọc' }];
 
 function Filters() {
   const router = useRouter();
@@ -39,20 +29,28 @@ function Filters() {
     state => state.filter
   );
   const [keyword, setKeyword] = useState('');
-  const [filterId, setFilterId] = useState(0);
-  const [open, setOpen] = useState(false);
-  const handleOpen = id => {
-    setOpen(true);
-    setFilterId(id);
+  const [openConfirmation, setOpenConfirmation] = useState(false);
+  const [idToDelete, setIdToDelete] = useState(null);
+
+  // Khi màn hình có width < DeviceWidth.Mobile thì isMobile là true
+  const isMobile = useMediaQuery(`(max-width:${DeviceWidth.Mobile}px)`);
+  // Khi màn hình xoay ngang có height < DeviceWidth.Mobile thì isMobileHorizontal là true
+  const isMobileHorizontal = useMediaQuery(
+    `(max-height:${DeviceWidth.Mobile}px)`
+  );
+
+  const onDelete = id => {
+    setOpenConfirmation(true);
+    setIdToDelete(id);
   };
   const handleClose = () => {
-    setOpen(false);
-    setFilterId(0);
+    setOpenConfirmation(false);
+    setIdToDelete(0);
   };
   const buttonGroup = id => [
     {
       nameButton: 'Xóa',
-      onClick: () => handleOpen(id)
+      onClick: () => onDelete(id)
     },
     {
       nameButton: 'Sửa',
@@ -64,11 +62,16 @@ function Filters() {
     }
   ];
 
-  const renderActions = cell => {
-    const { id } = cell.row.values;
+  const renderFunction = item => {
+    const { id } = item;
     return (
       <>
-        <Stack direction="row" spacing={1}>
+        <Stack
+          direction="row"
+          spacing={defaultSpacing}
+          alignItems="center"
+          justifyContent="flex-end"
+        >
           <CustomButton
             width={120}
             content="Thiết lập khoảng giá trị"
@@ -98,45 +101,42 @@ function Filters() {
   };
   const columns = [
     {
-      Header: 'Stt',
-      headerAlign: 'center',
+      label: 'Stt',
+      id: 'index',
       align: 'center',
-      accessor: 'index',
-      width: 70
+      minWidth: 70
     },
     {
-      accessor: 'id'
+      label: 'Mã',
+      id: 'code',
+      minWidth: 70
     },
     {
-      Header: 'Mã',
-      accessor: 'code',
-      width: 70
+      label: 'Tên',
+      id: 'name',
+      minWidth: 70
     },
     {
-      Header: 'Tên',
-      accessor: 'name',
-      width: 70
+      label: 'Nhãn',
+      id: 'label',
+      minWidth: 70
     },
     {
-      Header: 'Nhãn',
-      accessor: 'label',
-      width: 70
+      label: 'Trường dữ liệu',
+      id: 'field_name',
+      minWidth: 70
     },
     {
-      Header: 'Trường dữ liệu',
-      accessor: 'field_name',
-      width: 70
+      label: 'Popup',
+      id: 'popup',
+      minWidth: 70,
+      type: 'checkbox'
     },
     {
-      Header: 'Popup',
-      accessor: 'popup',
-      width: 70,
-      Cell: cell => renderCheckBox(cell.value)
-    },
-    {
+      label: 'Thao tác',
       id: 'actions',
-      align: 'center',
-      Cell: cell => renderActions(cell)
+      align: 'right',
+      render: item => renderFunction(item)
     }
   ];
 
@@ -196,76 +196,63 @@ function Filters() {
   };
 
   const onDeleteFilterHandler = () => {
-    dispatch(filterAction.deleteFilter.request({ id: filterId }));
+    dispatch(filterAction.deleteFilter.request({ id: idToDelete }));
     handleClose();
   };
 
   return (
-    <Box m={4}>
-      <Title name="Danh sách bộ lọc" />
-      <br />
-      <Backdrop
-        open={loading}
-        sx={{ zIndex: theme => theme.zIndex.drawer + 1 }}
-      >
-        <CircularProgress />
-      </Backdrop>
-      <Paper sx={{ padding: 2 }}>
-        <Stack direction="row" spacing={2}>
-          <TextField
-            label="Từ khóa"
-            style={{ width: 500 }}
-            placeholder="Nhập từ khóa"
-            value={keyword}
-            size="small"
-            onChange={e => setKeyword(e.target.value)}
-          />
-          <Button
-            color="primary"
-            variant="contained"
-            onClick={() => onFetchFiltersHandler()}
-          >
-            Tìm kiếm
-          </Button>
-          <Button
-            color="primary"
-            variant="contained"
-            onClick={() => onAddFilterHandler()}
-          >
-            Thêm mới
-          </Button>
-        </Stack>
-      </Paper>
-      <DataTable
-        columns={columns}
-        items={filters}
-        stickyHeader
-        mode="none"
-        hiddenColumns={['id']}
-        onChange={() => 0}
-      />
-      <Modal
-        aria-labelledby="transition-modal-title"
-        aria-describedby="transition-modal-description"
-        open={open}
-        onClose={handleClose}
-        closeAfterTransition
-        BackdropComponent={Backdrop}
-        BackdropProps={{
-          timeout: 500
-        }}
-      >
-        <Fade in={open}>
-          <Box sx={style}>
-            <DeleteFilter
-              id={filterId}
-              onClose={handleClose}
-              onClick={() => onDeleteFilterHandler()}
+    <>
+      <Head>
+        <title>Danh sách bộ lọc</title>
+      </Head>
+      <BackdropLoading loading={loading} />
+      <Page BreadcrumbRender={<BreadCrumb options={BC_data} />}>
+        <CustomButton
+          theme="buttonCreateSm"
+          content="Thêm mới"
+          onClick={onAddFilterHandler}
+        />
+        <br />
+        <Box fullWidth>
+          <Stack direction="row" spacing={{ xs: 1, sm: 2, md: 2 }}>
+            <TextField
+              label="Từ khóa"
+              placeholder="Nhập từ khóa"
+              value={keyword}
+              size={defaultSize}
+              sx={defaultSx}
+              onChange={e => setKeyword(e.target.value)}
             />
-          </Box>
-        </Fade>
-      </Modal>
-    </Box>
+            <CustomButton
+              content="Tìm kiếm"
+              theme="buttonSearchSm"
+              showOnlyStartIcon={isMobile}
+              onClick={() => onFetchFiltersHandler()}
+            />
+          </Stack>
+        </Box>
+        <Box
+          fullWidth
+          isPadding={false}
+          style={{
+            marginBottom: -24,
+            overflow: isMobileHorizontal ? 'visible' : 'hidden'
+          }}
+        >
+          <SimpleTable columns={columns} rows={filters} />
+
+          {/* Confirmations */}
+          <Confirmation
+            title="Xác nhận xóa"
+            content="Bạn chắc chắn muốn xóa chứ?"
+            open={openConfirmation}
+            data={idToDelete}
+            onConfirm={onDeleteFilterHandler}
+            onCancel={handleClose}
+          />
+        </Box>
+      </Page>
+    </>
   );
 }
 export default Filters;
