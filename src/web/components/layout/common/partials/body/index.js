@@ -6,7 +6,7 @@ import NativeLink from 'next/link';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
 
-function Page({ title = null, BreadcrumbRender, handleAdd, children }) {
+function Page({ BreadcrumbRender, handleAdd, children }) {
   return (
     <>
       {BreadcrumbRender && (
@@ -14,25 +14,11 @@ function Page({ title = null, BreadcrumbRender, handleAdd, children }) {
       )}
       <div
         style={{
-          marginBottom: 16,
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center'
         }}
       >
-        {title !== null && (
-          <div
-            style={{
-              font: 'inter',
-              color: '#FF641E',
-              fontSize: 20,
-              fontWeight: 600
-            }}
-          >
-            {title}
-          </div>
-        )}
-
         {handleAdd && (
           <Button
             variant="contained"
@@ -56,7 +42,7 @@ const Box = styled.div`
   border-radius: 12px;
   box-shadow: rgb(16 24 40 / 10%) 0px 1px 3px,
     rgb(16 24 40 / 10%) 0px 1px 2px -1px;
-  margin-bottom: 24px;
+  margin-bottom: 10px;
   align-self: ${props =>
     props.fullWidth
       ? 'auto'

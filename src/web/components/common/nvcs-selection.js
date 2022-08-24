@@ -93,7 +93,7 @@ const NVCSSelection = ({
   }
 
   return (
-    <Stack direction={direction} gap={spacing}>
+    <Stack direction={direction} gap={spacing} flexWrap="wrap">
       <SelectFilter
         sx={managerTypeSx}
         dataSource={Manage_Type}
