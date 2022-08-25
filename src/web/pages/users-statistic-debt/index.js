@@ -1,8 +1,6 @@
 import FileDownloadIcon from '@mui/icons-material/FileDownload';
 import { Button, Stack, TextField } from '@mui/material';
-import {
-  BackdropLoading, ComboBox, SelectFilter
-} from 'components/common';
+import { BackdropLoading, ComboBox, SelectFilter } from 'components/common';
 import CustomButton from 'components/common/custom-button';
 import SimpleTable from 'components/common/simple-table-design';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
@@ -13,7 +11,8 @@ import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { userAction } from 'redux/actions';
 import {
-  CellTypes, formatDateTime,
+  CellTypes,
+  formatDateTime,
   formatOnlyNumber,
   getOnlyDate
 } from 'utils';
@@ -94,12 +93,9 @@ export default function Listing() {
     const now = new Date();
     let firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
 
-    const {
-      keyword,
-      keyword_type,
-      statistic_date,
-      offset
-    } = parse(location.hash);
+    const { keyword, keyword_type, statistic_date, offset } = parse(
+      location.hash
+    );
     return {
       keyword,
       keyword_type: +keyword_type || 1,
@@ -197,7 +193,7 @@ export default function Listing() {
       // })(),
 
       {
-        id: 'debt_amount_sum',
+        id: 'debt_amount',
         type: CellTypes.Money,
         label: 'Tổng công nợ',
         minWidth: 130,
@@ -211,7 +207,7 @@ export default function Listing() {
         align: 'right'
       },
       {
-        id: 'debt_amount',
+        id: 'unpaid_debt',
         type: CellTypes.Money,
         label: 'Chưa nộp',
         minWidth: 130,
@@ -257,8 +253,7 @@ export default function Listing() {
             sx={{ minWidth: 100 }}
             onClick={() => handleSearch({ offset: 0 })}
             disabled={
-              getStatisticDebtListing.loading ||
-              input.statistic_date === null
+              getStatisticDebtListing.loading || input.statistic_date === null
             }
             content="Tìm kiếm"
             theme="buttonSearchSm"
