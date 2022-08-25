@@ -193,7 +193,7 @@ export default function Listing() {
       // })(),
 
       {
-        id: 'debt_amount',
+        id: 'debt_amount_sum',
         type: CellTypes.Money,
         label: 'Tổng công nợ',
         minWidth: 130,
@@ -207,7 +207,7 @@ export default function Listing() {
         align: 'right'
       },
       {
-        id: 'unpaid_debt',
+        id: 'debt_amount',
         type: CellTypes.Money,
         label: 'Chưa nộp',
         minWidth: 130,
