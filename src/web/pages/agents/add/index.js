@@ -187,7 +187,8 @@ function TableBox() {
     contract_date: new Date(),
     is_active: false,
     id: user == undefined ? 0 : user.id,
-    customer_id: detail?.customer_id ?? 0
+    customer_id: detail?.customer_id ?? 0,
+    is_vat: false
   };
 
   const {
@@ -514,6 +515,16 @@ function TableBox() {
                 )}
               />
             </FormControl>
+            <Controller
+              name="is_vat"
+              control={control}
+              render={({ field }) => (
+                <FormControlLabel
+                  control={<Checkbox {...field} checked={field.value} />}
+                  label="Xuất hóa đơn VAT"
+                />
+              )}
+            />
           </Stack>
 
           <Stack spacing={defaultSpacing} direction="row" sx={{ marginTop: 3 }}>
