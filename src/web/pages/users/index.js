@@ -7,13 +7,10 @@ import {
   InputLabel,
   Alert,
   useMediaQuery,
-  Dialog,
-  Card,
-  CardContent,
-  Typography
+  Dialog
 } from '@mui/material';
 import { BackdropLoading, ComboBox, DateFilterForm } from 'components/common';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { userAction } from 'redux/actions';
 import {
@@ -39,16 +36,11 @@ import {
 } from 'utils/defaultParams';
 import { UrlConst } from 'resources';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
-import SimpleTable, {
-  RenderPagination
-} from 'components/common/simple-table-design';
+import SimpleTable from 'components/common/simple-table-design';
 import { Close, MoreVert } from '@mui/icons-material';
 import CustomButton from 'components/common/custom-button';
 import { thirtyDaysAgo } from 'components/common/date-filter/date';
 import { ChangeUserType } from 'components/users/change-user-type';
-import DoneIcon from '@mui/icons-material/Done';
-import CheckBoxOutlineBlankIcon from '@mui/icons-material/CheckBoxOutlineBlank';
-import styled from 'styled-components';
 import RenderCardMobile from 'components/common/card-design';
 
 const defaultSize = 'small';
@@ -183,156 +175,6 @@ const defaultValues = {
   manage_type: manageTypes[0].value
 };
 
-const FontSize = styled.span`
-  font-weight: bold;
-  font-size: 1rem;
-`;
-
-const CardDesign = styled(Card)`
-  margin-bottom: 10px;
-`;
-
-const CardContainer = styled.div`
-  width: 100%;
-`;
-
-const LayoutCardContent = styled(Typography)`
-  display: flex;
-  gap: 5px;
-  flex-wrap: wrap;
-  border: 1px solid #dfdfde;
-  border-radius: 5px;
-  margin-bottom: 5px;
-  padding: 5px;
-`;
-
-// function RenderCardMobile({
-//   users,
-//   setUserToChangeType,
-//   router,
-//   onPageChange,
-//   page,
-//   count,
-//   total = 0,
-//   limit,
-//   hasNext,
-//   dynamicPage
-// }) {
-//   if (!users || users.length === 0) {
-//     return '';
-//   }
-
-//   const Pagination = useMemo(
-//     () =>
-//       RenderPagination(dynamicPage, {
-//         total,
-//         count,
-//         page,
-//         onPageChange,
-//         limit,
-//         hasNext
-//       }),
-//     [dynamicPage, count, page, onPageChange, limit, hasNext]
-//   );
-
-//   return (
-//     <>
-//       {users &&
-//         users.map(user => (
-//           <CardDesign key={user.id}>
-//             <CardContent>
-//               <LayoutCardContent>
-//                 Sđt: <FontSize>{user.phone}</FontSize>| Tên tài khoản:{' '}
-//                 <FontSize>{user.full_name}</FontSize>
-//                 |
-//                 <SimpleButtonGroup
-//                   buttonGroup={buttonGroup(user, setUserToChangeType)}
-//                   height={20}
-//                   width={20}
-//                   minWidth={1}
-//                   padding={0}
-//                   borderRadius="50%"
-//                   startIcon={<MoreVert sx={{ color: 'white' }} />}
-//                 />
-//               </LayoutCardContent>
-//               <LayoutCardContent>
-//                 Loại gói: <FontSize>{user.user_type_name}</FontSize> | NVCS:{' '}
-//                 <FontSize>{user.user_name}</FontSize>| Email:{' '}
-//                 <FontSize>{user.email}</FontSize>
-//               </LayoutCardContent>
-//               <LayoutCardContent>
-//                 Ngày tạo: <FontSize>{formatDateTime(user.created)}</FontSize>|
-//                 Ngày sửa: <FontSize>{formatDateTime(user.updated)}</FontSize>
-//               </LayoutCardContent>
-//               <LayoutCardContent
-//                 sx={{
-//                   alignItems: 'center'
-//                 }}
-//               >
-//                 Đại lý:
-//                 <FontSize>
-//                   {user.is_agent === true ? (
-//                     <DoneIcon color="success" />
-//                   ) : (
-//                     <CheckBoxOutlineBlankIcon />
-//                   )}
-//                 </FontSize>{' '}
-//                 | Nhân viên:{' '}
-//                 <FontSize>
-//                   {user.is_cpanel === true ? (
-//                     <DoneIcon color="success" />
-//                   ) : (
-//                     <CheckBoxOutlineBlankIcon />
-//                   )}
-//                 </FontSize>{' '}
-//                 | Khóa:{' '}
-//                 <FontSize>
-//                   {user.is_locked === true ? (
-//                     <DoneIcon color="success" />
-//                   ) : (
-//                     <CheckBoxOutlineBlankIcon />
-//                   )}
-//                 </FontSize>{' '}
-//               </LayoutCardContent>
-//               <Typography>
-//                 <Stack
-//                   direction="row"
-//                   spacing={2}
-//                   alignItems="center"
-//                   justifyContent="center"
-//                   sx={{ mt: 2 }}
-//                 >
-//                   <CustomButton
-//                     content="Chi tiết"
-//                     onClick={() =>
-//                       router.push(
-//                         {
-//                           pathname: '/users/login-info',
-//                           hash: stringify({ id: user.id })
-//                         },
-//                         null,
-//                         { shallow: true }
-//                       )
-//                     }
-//                   />
-//                   <CustomButton
-//                     content={
-//                       <Link href={`${MUABAN_URL}/dang-tin#user_id=${user.id}`}>
-//                         <a target="_blank">Đăng tin</a>
-//                       </Link>
-//                     }
-//                   />
-//                 </Stack>
-//               </Typography>
-//             </CardContent>
-//           </CardDesign>
-//         ))}
-
-//       {page >= 1 && Pagination ? Pagination : <div style={{ height: 8 }} />}
-//     </>
-//   );
-// }
-
 const Account = () => {
   const [openFilterModal, setOpenFilterModal] = useState(false);
 
@@ -447,6 +289,57 @@ const Account = () => {
     handleSubmit(onFilterUsers)();
   };
 
+  const renderButtonFunction = row => {
+    return (
+      <Stack direction="row" spacing={2} alignItems="center">
+        <CustomButton
+          content="Chi tiết"
+          onClick={() =>
+            router.push(
+              {
+                pathname: '/users/login-info',
+                hash: stringify({ id: row.id })
+              },
+              null,
+              { shallow: true }
+            )
+          }
+        />
+        <CustomButton
+          content={
+            <Link href={`${MUABAN_URL}/dang-tin#user_id=${row.id}`}>
+              <a target="_blank">Đăng tin</a>
+            </Link>
+          }
+        />
+
+        {isMobile ? (
+          <div style={{ position: 'absolute', top: 15, right: 15 }}>
+            <SimpleButtonGroup
+              buttonGroup={buttonGroup(row, setUserToChangeType)}
+              height={20}
+              width={20}
+              minWidth={1}
+              padding={0}
+              borderRadius="50%"
+              startIcon={<MoreVert sx={{ color: 'white' }} />}
+            />
+          </div>
+        ) : (
+          <SimpleButtonGroup
+            buttonGroup={buttonGroup(row, setUserToChangeType)}
+            height={20}
+            width={20}
+            minWidth={1}
+            padding={0}
+            borderRadius="50%"
+            startIcon={<MoreVert sx={{ color: 'white' }} />}
+          />
+        )}
+      </Stack>
+    );
+  };
+
   const titles = [
     { id: 'phone', label: 'Sđt' },
     { id: 'full_name', label: 'Tên tài khoản' },
@@ -492,38 +385,34 @@ const Account = () => {
     {
       label: 'Ngày tạo',
       id: 'created',
-      minWidth: 70,
       type: 'datetime'
     },
     {
       label: 'Ngày sửa',
       id: 'updated',
-      minWidth: 70,
       type: 'datetime'
     },
     {
       label: 'Đại lý',
       id: 'is_agent',
       type: 'checkbox',
-      minWidth: 50,
-      width: 80,
       align: 'center'
     },
     {
       label: 'Nhân viên',
       id: 'is_cpanel',
       type: 'checkbox',
-      minWidth: 50,
-      width: 80,
       align: 'center'
     },
     {
       label: 'Khóa',
       id: 'is_locked',
       type: 'checkbox',
-      minWidth: 50,
-      width: 80,
       align: 'center'
+    },
+    {
+      id: 'button',
+      render: row => renderButtonFunction(row)
     }
   ];
 
@@ -618,41 +507,7 @@ const Account = () => {
       minWidth: 100,
       width: 100,
       align: 'right',
-      render: (row, index) => {
-        return (
-          <Stack direction="row" spacing={2} alignItems="center">
-            <CustomButton
-              content="Chi tiết"
-              onClick={() =>
-                router.push(
-                  {
-                    pathname: '/users/login-info',
-                    hash: stringify({ id: row.id })
-                  },
-                  null,
-                  { shallow: true }
-                )
-              }
-            />
-            <CustomButton
-              content={
-                <Link href={`${MUABAN_URL}/dang-tin#user_id=${row.id}`}>
-                  <a target="_blank">Đăng tin</a>
-                </Link>
-              }
-            />
-            <SimpleButtonGroup
-              buttonGroup={buttonGroup(row, setUserToChangeType)}
-              height={20}
-              width={20}
-              minWidth={1}
-              padding={0}
-              borderRadius="50%"
-              startIcon={<MoreVert sx={{ color: 'white' }} />}
-            />
-          </Stack>
-        );
-      }
+      render: row => renderButtonFunction(row)
     }
   ];
 
@@ -984,7 +839,7 @@ const Account = () => {
           <Box
             fullWidth
             isPadding={false}
-            style={{ marginBottom: -24, overflow: 'hidden' }}
+            style={{ marginBottom: -24, overflow: 'visible' }}
           >
             {error !== undefined && (
               <Alert severity="warning">{error.message}</Alert>
@@ -1003,7 +858,7 @@ const Account = () => {
             />
           </Box>
         ) : (
-          <CardContainer>
+          <>
             {error !== undefined && (
               <Alert severity="warning">{error.message}</Alert>
             )}
@@ -1011,8 +866,6 @@ const Account = () => {
             <RenderCardMobile
               values={users}
               titles={titles}
-              // setUserToChangeType={setUserToChangeType}
-              // router={router}
               hasNext={hasNext}
               dynamicPage={true}
               limit={defaultLimit}
@@ -1021,7 +874,7 @@ const Account = () => {
                 1 + Math.floor(parseInt(getValues('offset')) / defaultLimit)
               }
             />
-          </CardContainer>
+          </>
         )}
       </Page>
 

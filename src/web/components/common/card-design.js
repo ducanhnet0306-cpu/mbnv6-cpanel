@@ -3,7 +3,7 @@ import {
   renderImage,
   RenderPagination
 } from './simple-table-design';
-import { Card, CardContent, Typography } from '@mui/material';
+import { Card, CardContent, Grid, Stack, Typography } from '@mui/material';
 import styled from 'styled-components';
 import { CellTypes, formatDateTime, formatOnlyNumber } from 'utils';
 import { useMemo } from 'react';
@@ -15,29 +15,23 @@ const FontSize = styled.span`
 
 const CardDesign = styled(Card)`
   margin-bottom: 10px;
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  // flex-wrap: wrap;
 `;
 
 const CardContainer = styled.div`
   width: 100%;
+  align-self: auto;
 `;
 
-const LayoutCardContent = styled(Typography)`
-  display: flex;
-  gap: 5px;
-  flex-wrap: wrap;
-  border: 1px solid #dfdfde;
-  border-radius: 5px;
-  margin-bottom: 5px;
-  padding: 5px;
-`;
+const LayoutCardContent = styled(Typography)``;
 
-function RenderTitle(columns) {
-  return columns.map(column => (
-    <Typography key={column.id} align={column.align}>
-      <div style={{ color: column.color }}>{column.label}: </div>
-    </Typography>
-  ));
-}
+const CardContentStyle = styled(CardContent)`
+  padding: 10px !important;
+`;
 
 function RenderValue(columns, rows) {
   const totalRow = { id: '_total' };
@@ -56,7 +50,7 @@ function RenderValue(columns, rows) {
 
   const renderValue = rows.map((row, index) => {
     return (
-      <FontSize key={row?.id !== undefined ? row.id : index}>
+      <CardDesign key={row?.id !== undefined ? row.id : index}>
         {columns.map(column => {
           let value = row[column.id];
           if (column.hasTotal && index < rows.length) {
@@ -90,9 +84,25 @@ function RenderValue(columns, rows) {
             }
           }
 
-          return <>{value}</>;
+          return (
+            <CardContentStyle>
+              <LayoutCardContent>
+                {column?.label ? (
+                  <Grid container spacing={{ xs: 1 }}>
+                    <Grid xs={12} item>
+                      <Stack direction="row" gap={1}>
+                        {column.label}: <FontSize>{value}</FontSize>
+                      </Stack>
+                    </Grid>
+                  </Grid>
+                ) : (
+                  <FontSize>{value}</FontSize>
+                )}
+              </LayoutCardContent>
+            </CardContentStyle>
+          );
         })}
-      </FontSize>
+      </CardDesign>
     );
   });
 
@@ -129,16 +139,8 @@ export default function RenderCardMobile({
 
   return (
     <>
-      <CardContainer>
-        <CardDesign>
-          <CardContent>
-            <LayoutCardContent>
-              {useMemo(() => RenderTitle(titles), [titles])}
-              {RenderValue(titles, values)}
-            </LayoutCardContent>
-          </CardContent>
-        </CardDesign>
-      </CardContainer>
+      <CardContainer>{RenderValue(titles, values)}</CardContainer>
+
       {page >= 1 && Pagination ? Pagination : <div style={{ height: 8 }} />}
     </>
   );
