@@ -1,14 +1,17 @@
-import { Button, MenuItem, Stack, TextField } from '@mui/material';
-import { DataTable } from 'components/common';
+import { MenuItem, Stack, TextField, useMediaQuery } from '@mui/material';
+import { CustomButton } from 'components/common';
 import { memo, useEffect, useState } from 'react';
 import { parse, stringify } from 'query-string';
 import { useDispatch, useSelector } from 'react-redux';
-import { MainContent } from 'components/layout/common';
+import { BreadCrumb, Page, Box } from 'components/layout/common';
 import { postingfieldAction, postingAction } from 'redux/actions';
 import { useRouter } from 'next/router';
 import { toast } from 'react-toastify';
-import { formatDateTime } from 'utils';
+import { DeviceWidth, formatDateTime } from 'utils';
+import { BackdropLoading } from './../../components/common/backdrop-loading';
+import SimpleTable from 'components/common/simple-table-design';
 
+const BC_data = [{ label: 'Danh sách trường dữ liệu' }];
 const dataTables = [
   {
     value: '',
@@ -31,7 +34,6 @@ const dataTables = [
     label: 'Việc làm'
   }
 ];
-
 const dataSorts = [
   {
     value: 'default',
@@ -46,30 +48,25 @@ const dataSorts = [
     label: 'Theo nhóm'
   }
 ];
-
 const Postingfield = () => {
   // Init
   const dispatch = useDispatch();
-
   const router = useRouter();
-
   const { message, isFirstLoad, loading, postingfields } = useSelector(
     state => state.postingfield
   );
-
   const { postingGroups } = useSelector(state => state.posting);
-
   let postingGroupItems = postingGroups.response || [];
-
   const { table_name, group_id, sort } = postingfields;
 
   const [input, setInput] = useState();
+
+  const isMobile = useMediaQuery(`(max-width:${DeviceWidth.Mobile}px)`);
 
   // Delete Postingfiled by Id.
   const deletePostingfield = id => {
     dispatch(postingfieldAction.deletePostingfield.request({ id: id }));
   };
-
   const getPostingfields = ({ table_name, group_id, sort }) => {
     dispatch(
       postingfieldAction.getPostingfields.request({
@@ -79,14 +76,11 @@ const Postingfield = () => {
       })
     );
   };
-
   const handleChange = value => event => {
     setInput({ ...input, [value]: event.target.value });
   };
-
   const handlePost = e => {
     e.preventDefault();
-
     router.push(
       {
         pathname: '/postingfields',
@@ -95,13 +89,10 @@ const Postingfield = () => {
       undefined,
       { shallow: true }
     );
-
     getPostingfields({ ...input });
   };
-
   const handlePageChange = e => {
     e.preventDefault();
-
     router.push(
       {
         pathname: '/postingfields',
@@ -110,16 +101,13 @@ const Postingfield = () => {
       undefined,
       { shallow: true }
     );
-
     setInput(newInput);
     getPostingfields(newInput);
   };
-
   // Get PostingGroups.
   useEffect(() => {
     dispatch(postingAction.getPostingGroups.request());
   }, []);
-
   // Effects.
   useEffect(() => {
     // FirstLoad
@@ -136,7 +124,6 @@ const Postingfield = () => {
         setInput({ table_name, group_id, sort });
       }
     }
-
     // Redirect, Reload
     else {
       router.push(
@@ -151,7 +138,6 @@ const Postingfield = () => {
       setInput({ table_name, group_id, sort });
     }
   }, [postingfields.isReload]);
-
   // Show thông báo.
   useEffect(() => {
     if (message) {
@@ -161,100 +147,94 @@ const Postingfield = () => {
       });
     }
   }, [message]);
-
   // Render
   const columns = onDeletePostingfield => [
     {
-      Header: 'STT',
+      label: 'STT',
       headerAlign: 'center',
       align: 'center',
-      accessor: 'index',
-      width: 50
+      id: 'index',
+      minWidth: 50
     },
     {
-      accessor: 'table_name',
-      Header: 'Bảng',
-      width: 50
+      id: 'table_name',
+      label: 'Bảng',
+      minWidth: 50
     },
     {
-      Header: 'Nhóm',
-      accessor: 'group_id',
-      width: 50
+      label: 'Nhóm',
+      id: 'group_id',
+      minWidth: 50
     },
     {
-      Header: 'Tên trường',
-      accessor: 'name',
-      width: 200
+      label: 'Tên trường',
+      id: 'name',
+      minWidth: 200
     },
     {
-      Header: 'Label',
-      accessor: 'label',
-      width: 100
+      label: 'Label',
+      id: 'label',
+      minWidth: 100
     },
     {
-      Header: 'Placeholder',
-      accessor: 'placeholder',
-      width: 150
+      label: 'Placeholder',
+      id: 'placeholder',
+      minWidth: 150
     },
     {
-      Header: 'Data type',
-      accessor: 'data_type',
-      width: 100
+      label: 'Data type',
+      id: 'data_type',
+      minWidth: 100
     },
     {
-      Header: 'Input type',
-      accessor: 'input_type',
-      width: 50
+      label: 'Input type',
+      id: 'input_type',
+      minWidth: 50
     },
     {
-      Header: 'Sắp xếp',
-      accessor: 'sort',
-      width: 70
+      label: 'Sắp xếp',
+      id: 'sort',
+      minWidth: 70
     },
     {
-      Header: 'Cấp cha',
-      accessor: 'parent_id',
-      width: 70
+      label: 'Cấp cha',
+      id: 'parent_id',
+      minWidth: 70
     },
     {
-      Header: 'Ngày cập nhật',
-      accessor: 'updated',
-      width: 100,
-      Cell: cell => <>{formatDateTime(cell.row.values.updated)}</>
+      label: 'Ngày cập nhật',
+      id: 'updated',
+      minWidth: 100,
+      render: item => <>{formatDateTime(item.updated)}</>
     },
     {
       id: 'commands',
-      Header: '',
-      Cell: cell => {
-        const { id } = cell.row.original;
+      label: 'Thao tác',
+      align: 'right',
+      render: item => {
         return (
-          <Stack direction="row" spacing={2}>
-            <Button
-              color="warning"
-              size="small"
-              variant="contained"
+          <Stack direction="row" spacing={2} justifyContent="flex-end">
+            <CustomButton
+              content="Sửa"
               onClick={e => {
                 e.preventDefault();
                 router.push(
                   {
                     pathname: '/postingfields/postingfield',
-                    hash: stringify({ id })
+                    hash: stringify({ id: item.id })
                   },
                   null,
                   { shallow: false }
                 );
               }}
-            >
-              {'Sửa'}
-            </Button>
-            <Button
-              variant="outlined"
+            />
+
+            <CustomButton
+              content="Xóa"
               onClick={() => {
-                onDeletePostingfield(id);
+                onDeletePostingfield(item.id);
               }}
-            >
-              Xóa
-            </Button>
+            />
           </Stack>
         );
       }
@@ -263,93 +243,105 @@ const Postingfield = () => {
 
   return (
     <>
-      <MainContent>
-        <div style={{ paddingTop: 15 }}>
-          <h1>Danh sách trường dữ liệu</h1>
-          <br />
-          <Stack direction="row" spacing={3}>
-            <TextField
-              id="table_name"
-              select
-              label="Bảng dữ liệu"
-              variant="outlined"
-              value={input?.table_name ? input.table_name : ''}
-              onChange={handleChange('table_name')}
-              sx={{ width: 150 }}
+      <Page BreadcrumbRender={<BreadCrumb options={BC_data} />}>
+        <CustomButton
+          content="Thêm mới"
+          theme="buttonCreateSm"
+          sx={{ marginBottom: '10px' }}
+          onClick={e => {
+            e.preventDefault();
+            router.push(
+              {
+                pathname: '/postingfields/postingfield',
+                hash: ''
+              },
+              null,
+              { shallow: true }
+            );
+          }}
+        />
+        <BackdropLoading loading={loading} />
+
+        <>
+          <Box fullWidth>
+            <Stack
+              direction={{ xs: 'column', sm: 'row' }}
+              spacing={{ xs: 1, sm: 2, md: 2 }}
+              alignItems="center"
             >
-              {dataTables.map(option => (
-                <MenuItem key={option.value} value={option.value}>
-                  {option.label}
-                </MenuItem>
-              ))}
-            </TextField>
+              <TextField
+                id="table_name"
+                select
+                label="Bảng dữ liệu"
+                size="small"
+                variant="outlined"
+                value={input?.table_name ? input.table_name : ''}
+                onChange={handleChange('table_name')}
+                sx={{ width: 150 }}
+              >
+                {dataTables.map(option => (
+                  <MenuItem key={option.value} value={option.value}>
+                    {option.label}
+                  </MenuItem>
+                ))}
+              </TextField>
 
-            <TextField
-              id="group_id"
-              select
-              label="Nhóm"
-              variant="outlined"
-              value={input?.group_id ? input.group_id : ''}
-              onChange={handleChange('group_id')}
-              sx={{ width: 250 }}
-            >
-              {postingGroupItems.map(option => (
-                <MenuItem key={option.id} value={option.id}>
-                  {option.name}
-                </MenuItem>
-              ))}
-            </TextField>
+              <TextField
+                id="group_id"
+                select
+                label="Nhóm"
+                size="small"
+                variant="outlined"
+                value={input?.group_id ? input.group_id : ''}
+                onChange={handleChange('group_id')}
+                sx={!isMobile ? { width: 250 } : { width: 150 }}
+              >
+                {postingGroupItems.map(option => (
+                  <MenuItem key={option.id} value={option.id}>
+                    {option.name}
+                  </MenuItem>
+                ))}
+              </TextField>
 
-            <TextField
-              id="sort"
-              select
-              label="Sắp xếp"
-              value={input?.sort ? input.sort : ''}
-              onChange={handleChange('sort')}
-              sx={{ width: 150 }}
-            >
-              {dataSorts.map(option => (
-                <MenuItem key={option.value} value={option.value}>
-                  {option.label}
-                </MenuItem>
-              ))}
-            </TextField>
+              <TextField
+                id="sort"
+                select
+                label="Sắp xếp"
+                size="small"
+                value={input?.sort ? input.sort : ''}
+                onChange={handleChange('sort')}
+                sx={{ width: 150 }}
+              >
+                {dataSorts.map(option => (
+                  <MenuItem key={option.value} value={option.value}>
+                    {option.label}
+                  </MenuItem>
+                ))}
+              </TextField>
 
-            <Button variant="contained" onClick={e => handlePost(e)}>
-              Hiển thị
-            </Button>
+              <CustomButton
+                content="Tìm kiếm"
+                theme="buttonSearchSm"
+                onClick={e => handlePost(e)}
+              />
+            </Stack>
+          </Box>
 
-            <Button
-              color="warning"
-              variant="contained"
-              onClick={e => {
-                e.preventDefault();
-                router.push(
-                  {
-                    pathname: '/postingfields/postingfield',
-                    hash: ''
-                  },
-                  null,
-                  { shallow: true }
-                );
-              }}
-            >
-              Thêm mới
-            </Button>
-          </Stack>
-
-          <DataTable
-            stickyHeader
-            {...postingfields}
-            loading={loading}
-            columns={columns(deletePostingfield)}
-            onChange={handlePageChange}
-            mode="none"
-          />
-        </div>
-      </MainContent>
+          <Box
+            fullWidth
+            isPadding={false}
+            style={{ marginBottom: -24, overflow: 'visible' }}
+          >
+            <SimpleTable
+              rows={postingfields.items}
+              columns={columns(deletePostingfield)}
+              onPageChange={handlePageChange}
+              indexKey={true}
+            />
+          </Box>
+        </>
+      </Page>
     </>
   );
 };
-
 export default memo(Postingfield);

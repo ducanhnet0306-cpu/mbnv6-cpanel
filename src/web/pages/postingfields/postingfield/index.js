@@ -1,6 +1,5 @@
 import * as yup from 'yup';
 import {
-  Button,
   InputLabel,
   MenuItem,
   Stack,
@@ -12,20 +11,18 @@ import {
   Select
 } from '@mui/material';
 import { Controller, useForm } from 'react-hook-form';
-import { Loading } from 'components/common';
+import { CustomButton } from 'components/common';
 import { useDispatch, useSelector } from 'react-redux';
-import { MainContent } from 'components/layout/common';
+import { BreadCrumb, Page } from 'components/layout/common';
 import { postingfieldAction, postingAction } from 'redux/actions';
 import { memo, useEffect, useState } from 'react';
 import { resources } from 'resources';
 import { stringify, parse } from 'query-string';
-import styles from 'pages/functions/function.module.scss';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { TextareaAutosize } from '@mui/base';
 import { formatDateTime } from 'utils';
 import { toast } from 'react-toastify';
 import { useRouter } from 'next/router';
-
 const defaultSx = { width: 300 };
 const ITEM_HEIGHT = 48;
 const ITEM_PADDING_TOP = 8;
@@ -37,7 +34,6 @@ const MenuProps = {
     }
   }
 };
-
 const dataTables = [
   {
     value: 'classifieds',
@@ -56,14 +52,12 @@ const dataTables = [
     label: 'Việc làm'
   }
 ];
-
 const dataTypes = [
   { value: 'int' },
   { value: 'string' },
   { value: 'bool' },
   { value: 'decimal' }
 ];
-
 const inputTypes = [
   { value: 'checkbox' },
   { value: 'text' },
@@ -75,7 +69,6 @@ const inputTypes = [
   { value: 'list' },
   { value: 'tree' }
 ];
-
 const UIPostingfieldSchema = yup
   .object()
   .shape({
@@ -136,44 +129,34 @@ const UIPostingfieldSchema = yup
     is_editable: yup.boolean()
   })
   .required();
-
 const UIPostingfield = () => {
   // Init
   const router = useRouter();
   const dispatch = useDispatch();
-
   const { message, postingfields, loading, postingfield } = useSelector(
     state => state.postingfield
   );
   const [id, setId] = useState(null);
-
   const { postingGroups } = useSelector(state => state.posting);
-
   const [isEditPostingfield, setIsEditPostingfield] = useState(false);
-
   let postingGroupItems = postingGroups.response || [];
   let postingfieldItems = postingfields.items || [];
-
   // Lấy danh sách Postingfields và danh sách Postings groups
   useEffect(() => {
     dispatch(postingAction.getPostingGroups.request());
     dispatch(postingfieldAction.getPostingfields.request());
   }, []);
-
   let parentIds = postingfieldItems;
   if (isEditPostingfield) {
     parentIds = postingfieldItems.filter(item => item.id != postingfield._id);
   }
-
   let disabledBy = [];
   postingfieldItems.forEach(item => {
     if (item.disabled_by != undefined) {
       disabledBy.push(item.disabled_by);
     }
   });
-
   let disabledByItems = [...new Set(disabledBy)];
-
   useEffect(() => {
     if (location.hash) {
       setIsEditPostingfield(true);
@@ -187,7 +170,6 @@ const UIPostingfield = () => {
       }
     }
   }, [postingfield]);
-
   const {
     control,
     handleSubmit,
@@ -222,22 +204,18 @@ const UIPostingfield = () => {
       is_editable: false
     }
   });
-
   // Functions
   const onSubmit = (data, e) => {
     e.preventDefault();
-
     if (data.parent_id === 0) {
       data.parent_id = null;
     }
-
     if (isEditPostingfield) {
       dispatch(postingfieldAction.editPostingfieldById.request({ ...data }));
       dispatch(postingfieldAction.getPostingfieldById.request({ id: id }));
     } else {
       dispatch(postingfieldAction.addPostingfield.request({ ...data }));
     }
-
     reset(
       { ...null },
       {
@@ -247,7 +225,6 @@ const UIPostingfield = () => {
       }
     );
   };
-
   const onBlurData = () => {
     const data_source = getValues('data_source');
     try {
@@ -262,7 +239,6 @@ const UIPostingfield = () => {
       });
     }
   };
-
   // Show thông báo
   useEffect(() => {
     if (message) {
@@ -275,555 +251,519 @@ const UIPostingfield = () => {
 
   return (
     <>
-      <MainContent>
-        <div style={{ paddingTop: 15 }}>
-          <h1>{isEditPostingfield ? 'Cập nhật' : 'Thêm mới'}</h1>
-          <br />
-          <Container maxWidth="xs">
-            <form
-              className={styles.formStyle}
-              onSubmit={handleSubmit(onSubmit)}
-            >
-              <Loading loading={loading} />
-              <Stack direction="column" spacing={2}>
-                <Controller
-                  name="table_name"
-                  control={control}
-                  render={({
-                    field: { value, name, ref, onBlur, onChange }
-                  }) => (
-                    <TextField
-                      select
-                      id={name}
-                      label="Bảng dữ liệu"
-                      value={value}
-                      onBlur={onBlur}
-                      onChange={onChange}
-                      error={!!errors.table_name}
-                      helperText={errors.table_name?.message}
-                      inputRef={ref}
-                      sx={defaultSx}
-                    >
-                      {dataTables.map(option => (
-                        <MenuItem key={option.value} value={option.value}>
-                          {option.label}
-                        </MenuItem>
-                      ))}
-                    </TextField>
-                  )}
-                />
+      <Page
+        BreadcrumbRender={
+          <BreadCrumb
+            options={[
+              { label: 'Danh sách trường dữ liệu' },
+              isEditPostingfield ? { label: 'Cập nhật' } : { label: 'Thêm mới' }
+            ]}
+          />
+        }
+      >
+        <br />
+        <Container maxWidth="sm">
+          <form onSubmit={handleSubmit(onSubmit)}>
+            <Stack direction="column" spacing={2}>
+              <Controller
+                name="table_name"
+                control={control}
+                render={({ field: { value, name, ref, onBlur, onChange } }) => (
+                  <TextField
+                    select
+                    id={name}
+                    label="Bảng dữ liệu"
+                    value={value}
+                    onBlur={onBlur}
+                    onChange={onChange}
+                    error={!!errors.table_name}
+                    helperText={errors.table_name?.message}
+                    inputRef={ref}
+                    sx={defaultSx}
+                  >
+                    {dataTables.map(option => (
+                      <MenuItem key={option.value} value={option.value}>
+                        {option.label}
+                      </MenuItem>
+                    ))}
+                  </TextField>
+                )}
+              />
 
+              <Controller
+                name="group_id"
+                control={control}
+                render={({ field: { value, name, ref, onBlur, onChange } }) => (
+                  <TextField
+                    select
+                    id={name}
+                    label="Nhóm"
+                    value={value}
+                    onBlur={onBlur}
+                    onChange={onChange}
+                    error={!!errors.group_id}
+                    helperText={errors.group_id?.message}
+                    inputRef={ref}
+                    sx={defaultSx}
+                  >
+                    {postingGroupItems.map(option => (
+                      <MenuItem key={option.id} value={option.id}>
+                        {option.name}
+                      </MenuItem>
+                    ))}
+                  </TextField>
+                )}
+              />
+              <FormControl sx={{ minWidth: 200 }}>
+                <InputLabel id="parent_id">Cấp cha</InputLabel>
                 <Controller
-                  name="group_id"
+                  name="parent_id"
                   control={control}
                   render={({
                     field: { value, name, ref, onBlur, onChange }
                   }) => (
-                    <TextField
-                      select
+                    <Select
+                      labelId="parent_id"
+                      label="Cấp cha"
+                      sx={defaultSx}
                       id={name}
-                      label="Nhóm"
-                      value={value}
+                      value={value || ''}
+                      inputRef={ref}
                       onBlur={onBlur}
                       onChange={onChange}
-                      error={!!errors.group_id}
-                      helperText={errors.group_id?.message}
-                      inputRef={ref}
-                      sx={defaultSx}
+                      error={!!errors.parent_id}
+                      helperText={errors.parent_id?.message}
+                      MenuProps={MenuProps}
                     >
-                      {postingGroupItems.map(option => (
+                      {parentIds.map(option => (
                         <MenuItem key={option.id} value={option.id}>
                           {option.name}
                         </MenuItem>
                       ))}
-                    </TextField>
+                    </Select>
                   )}
                 />
-                <FormControl sx={{ minWidth: 200 }}>
-                  <InputLabel id="parent_id">Cấp cha</InputLabel>
-                  <Controller
-                    name="parent_id"
-                    control={control}
-                    render={({
-                      field: { value, name, ref, onBlur, onChange }
-                    }) => (
-                      <Select
-                        labelId="parent_id"
-                        label="Cấp cha"
-                        sx={defaultSx}
-                        id={name}
-                        value={value || ''}
-                        inputRef={ref}
-                        onBlur={onBlur}
-                        onChange={onChange}
-                        error={!!errors.parent_id}
-                        helperText={errors.parent_id?.message}
-                        MenuProps={MenuProps}
-                      >
-                        {parentIds.map(option => (
-                          <MenuItem key={option.id} value={option.id}>
-                            {option.name}
-                          </MenuItem>
-                        ))}
-                      </Select>
-                    )}
-                  />
-                </FormControl>
+              </FormControl>
 
-                <FormControl sx={{ minWidth: 200 }}>
-                  <InputLabel id="disabled_by">Vô hiệu bởi trường</InputLabel>
-                  <Controller
-                    name="disabled_by"
-                    control={control}
-                    render={({
-                      field: { value, name, ref, onBlur, onChange }
-                    }) => (
-                      <Select
-                        labelId="disabled_by"
-                        label="Vô hiệu bởi trường"
-                        sx={defaultSx}
-                        id={name}
-                        value={value}
-                        inputRef={ref}
-                        onBlur={onBlur}
-                        onChange={onChange}
-                        MenuProps={MenuProps}
-                      >
-                        {disabledByItems.map(option => (
-                          <MenuItem key={option} value={option}>
-                            {option}
-                          </MenuItem>
-                        ))}
-                      </Select>
-                    )}
-                  />
-                </FormControl>
-
+              <FormControl sx={{ minWidth: 200 }}>
+                <InputLabel id="disabled_by">Vô hiệu bởi trường</InputLabel>
                 <Controller
-                  name="name"
-                  control={control}
-                  render={({
-                    field: { onChange, onBlur, value, name, ref }
-                  }) => (
-                    <TextField
-                      id={name}
-                      label="Tên trường dữ liệu"
-                      type="text"
-                      value={value}
-                      inputProps={{ maxLength: 50 }}
-                      onChange={onChange}
-                      onBlur={onBlur}
-                      error={!!errors.name}
-                      helperText={errors.name?.message}
-                      inputRef={ref}
-                      sx={defaultSx}
-                    />
-                  )}
-                />
-
-                <Controller
-                  name="label"
-                  control={control}
-                  render={({
-                    field: { onChange, onBlur, value, name, ref }
-                  }) => (
-                    <TextField
-                      id={name}
-                      label="Tên nhãn"
-                      type="text"
-                      value={value}
-                      inputProps={{ maxLength: 100 }}
-                      onChange={onChange}
-                      onBlur={onBlur}
-                      error={!!errors.label}
-                      helperText={errors.label?.message}
-                      inputRef={ref}
-                      sx={defaultSx}
-                    />
-                  )}
-                />
-
-                <Controller
-                  name="placeholder"
-                  control={control}
-                  render={({
-                    field: { onChange, onBlur, value, name, ref }
-                  }) => (
-                    <TextareaAutosize
-                      id={name}
-                      placeholder="Placeholder"
-                      aria-label="minimum height"
-                      aria-valuemax={250}
-                      minRows={3}
-                      value={value}
-                      onChange={onChange}
-                      onBlur={onBlur}
-                      inputRef={ref}
-                      style={{ width: 300, border: '1px solid ' }}
-                    />
-                  )}
-                />
-
-                <Controller
-                  name="tooltip"
-                  control={control}
-                  render={({
-                    field: { onChange, onBlur, value, name, ref }
-                  }) => (
-                    <TextareaAutosize
-                      id={name}
-                      placeholder="Tooltip"
-                      aria-label="minimum height"
-                      minRows={3}
-                      value={value}
-                      onChange={onChange}
-                      onBlur={onBlur}
-                      inputRef={ref}
-                      style={{ width: 300, border: '1px solid ' }}
-                    />
-                  )}
-                />
-
-                <Controller
-                  name="data_type"
+                  name="disabled_by"
                   control={control}
                   render={({
                     field: { value, name, ref, onBlur, onChange }
                   }) => (
-                    <TextField
-                      select
+                    <Select
+                      labelId="disabled_by"
+                      label="Vô hiệu bởi trường"
+                      sx={defaultSx}
                       id={name}
-                      label="Data Type"
                       value={value}
+                      inputRef={ref}
                       onBlur={onBlur}
                       onChange={onChange}
-                      error={!!errors.data_type}
-                      helperText={errors.data_type?.message}
-                      inputRef={ref}
-                      sx={defaultSx}
+                      MenuProps={MenuProps}
                     >
-                      {dataTypes.map(option => (
-                        <MenuItem key={option.value} value={option.value}>
-                          {option.value}
+                      {disabledByItems.map(option => (
+                        <MenuItem key={option} value={option}>
+                          {option}
                         </MenuItem>
                       ))}
-                    </TextField>
+                    </Select>
                   )}
                 />
+              </FormControl>
 
-                <Controller
-                  name="input_type"
-                  control={control}
-                  render={({
-                    field: { value, name, ref, onBlur, onChange }
-                  }) => (
-                    <TextField
-                      select
-                      id={name}
-                      label="Input Type"
-                      value={value}
-                      onBlur={onBlur}
-                      onChange={onChange}
-                      error={!!errors.input_type}
-                      helperText={errors.input_type?.message}
-                      inputRef={ref}
-                      sx={defaultSx}
-                    >
-                      {inputTypes.map(option => (
-                        <MenuItem key={option.value} value={option.value}>
-                          {option.value}
-                        </MenuItem>
-                      ))}
-                    </TextField>
-                  )}
-                />
-                <Controller
-                  name="min_value"
-                  control={control}
-                  render={({
-                    field: { onChange, onBlur, value, name, ref }
-                  }) => (
-                    <TextField
-                      id={name}
-                      label="Min Value"
-                      type="number"
-                      value={value || ''}
-                      onChange={onChange}
-                      onBlur={onBlur}
-                      error={!!errors.min_value}
-                      helperText={errors.min_value?.message}
-                      inputRef={ref}
-                      sx={defaultSx}
-                    />
-                  )}
-                />
-                <Controller
-                  name="max_value"
-                  control={control}
-                  render={({
-                    field: { onChange, onBlur, value, name, ref }
-                  }) => (
-                    <TextField
-                      id={name}
-                      label="Max Value"
-                      type="number"
-                      value={value || ''}
-                      onChange={onChange}
-                      onBlur={onBlur}
-                      error={!!errors.max_value}
-                      helperText={errors.max_value?.message}
-                      inputRef={ref}
-                      sx={defaultSx}
-                    />
-                  )}
-                />
-                <Controller
-                  name="min_length"
-                  control={control}
-                  render={({
-                    field: { onChange, onBlur, value, name, ref }
-                  }) => (
-                    <TextField
-                      id={name}
-                      label="Min Length"
-                      type="number"
-                      value={value || ''}
-                      onChange={onChange}
-                      onBlur={onBlur}
-                      error={!!errors.min_length}
-                      helperText={errors.min_length?.message}
-                      inputRef={ref}
-                      sx={defaultSx}
-                    />
-                  )}
-                />
-                <Controller
-                  name="max_length"
-                  control={control}
-                  render={({
-                    field: { onChange, onBlur, value, name, ref }
-                  }) => (
-                    <TextField
-                      id={name}
-                      label="Max length"
-                      type="number"
-                      value={value || ''}
-                      onChange={onChange}
-                      onBlur={onBlur}
-                      error={!!errors.max_length}
-                      helperText={errors.max_length?.message}
-                      inputRef={ref}
-                      sx={defaultSx}
-                    />
-                  )}
-                />
-                <Controller
-                  name="pattern"
-                  control={control}
-                  render={({
-                    field: { onChange, onBlur, value, name, ref }
-                  }) => (
-                    <TextField
-                      id={name}
-                      label="Pattern"
-                      type="text"
-                      value={value}
-                      onChange={onChange}
-                      inputProps={{ maxLength: 255 }}
-                      onBlur={onBlur}
-                      inputRef={ref}
-                      sx={defaultSx}
-                    />
-                  )}
-                />
-
-                <Controller
-                  name="data_source"
-                  control={control}
-                  render={({
-                    field: { onChange, onBlur, value, name, ref }
-                  }) => (
-                    <TextareaAutosize
-                      id={name}
-                      placeholder="Data Source"
-                      aria-label="minimum height"
-                      minRows={3}
-                      value={value}
-                      onChange={onChange}
-                      onBlur={onBlurData}
-                      inputRef={ref}
-                      style={{ width: 300, border: '1px solid ' }}
-                    />
-                  )}
-                />
-                {errors.data_source && (
-                  <InputLabel sx={{ fontSize: 14 }} error>
-                    {errors.data_source.message}
-                  </InputLabel>
-                )}
-
-                <Controller
-                  name="suffix"
-                  control={control}
-                  render={({
-                    field: { onChange, onBlur, value, name, ref }
-                  }) => (
-                    <TextField
-                      id={name}
-                      label="Hậu tố"
-                      type="text"
-                      value={value}
-                      onChange={onChange}
-                      onBlur={onBlur}
-                      inputRef={ref}
-                      sx={defaultSx}
-                    />
-                  )}
-                />
-
-                <Controller
-                  name="sort"
-                  control={control}
-                  render={({
-                    field: { onChange, onBlur, value, name, ref }
-                  }) => (
-                    <TextField
-                      id={name}
-                      label="Sắp xếp"
-                      type="number"
-                      value={value}
-                      onChange={onChange}
-                      onBlur={onBlur}
-                      inputRef={ref}
-                      sx={defaultSx}
-                    />
-                  )}
-                />
-                <Stack direction="row" spacing={2}>
-                  <Controller
-                    name="text_filter"
-                    control={control}
-                    render={({
-                      field: { onChange, onBlur, value, name, ref }
-                    }) => (
-                      <FormControlLabel
-                        control={
-                          <Checkbox
-                            id={name}
-                            checked={value}
-                            onChange={onChange}
-                            onBlur={onBlur}
-                            inputRef={ref}
-                            sx={{ width: 50 }}
-                          />
-                        }
-                        label="Text Filter"
-                      />
-                    )}
-                  />
-                  <Controller
-                    name="is_editable"
-                    control={control}
-                    render={({
-                      field: { onChange, onBlur, value, name, ref }
-                    }) => (
-                      <FormControlLabel
-                        control={
-                          <Checkbox
-                            id={name}
-                            checked={value}
-                            onChange={onChange}
-                            onBlur={onBlur}
-                            inputRef={ref}
-                            sx={{ width: 50 }}
-                          />
-                        }
-                        label="Editable"
-                      />
-                    )}
-                  />
-                </Stack>
-
-                {isEditPostingfield && (
-                  <>
-                    <TextField
-                      label="Ngày tạo"
-                      value={formatDateTime(postingfield.value.created)}
-                      sx={defaultSx}
-                      disabled
-                    />
-
-                    <TextField
-                      label="Người tạo"
-                      value={
-                        postingfield.value.created_by
-                          ? postingfield.value.created_by
-                          : 0
-                      }
-                      sx={defaultSx}
-                      disabled
-                    />
-                    <TextField
-                      label="Ngày cập nhật"
-                      value={formatDateTime(postingfield.value.updated)}
-                      sx={defaultSx}
-                      disabled
-                    />
-
-                    <TextField
-                      label="Người nhật cập nhật"
-                      value={
-                        postingfield.value.updated_by
-                          ? postingfield.value.updated_by
-                          : 0
-                      }
-                      sx={defaultSx}
-                      disabled
-                    />
-                  </>
-                )}
-
-                <Stack
-                  direction="row"
-                  spacing={2}
-                  sx={{ alignSelf: 'flex-start' }}
-                >
-                  <Button
-                    style={{ width: '140px' }}
-                    type="submit"
-                    variant="contained"
+              <Controller
+                name="name"
+                control={control}
+                render={({ field: { onChange, onBlur, value, name, ref } }) => (
+                  <TextField
+                    id={name}
+                    label="Tên trường dữ liệu"
+                    type="text"
+                    value={value}
+                    inputProps={{ maxLength: 50 }}
+                    onChange={onChange}
+                    onBlur={onBlur}
+                    error={!!errors.name}
+                    helperText={errors.name?.message}
+                    inputRef={ref}
                     sx={defaultSx}
-                    color="warning"
-                    disabled={!isDirty || isSubmitting}
+                  />
+                )}
+              />
+
+              <Controller
+                name="label"
+                control={control}
+                render={({ field: { onChange, onBlur, value, name, ref } }) => (
+                  <TextField
+                    id={name}
+                    label="Tên nhãn"
+                    type="text"
+                    value={value}
+                    inputProps={{ maxLength: 100 }}
+                    onChange={onChange}
+                    onBlur={onBlur}
+                    error={!!errors.label}
+                    helperText={errors.label?.message}
+                    inputRef={ref}
+                    sx={defaultSx}
+                  />
+                )}
+              />
+
+              <Controller
+                name="placeholder"
+                control={control}
+                render={({ field: { onChange, onBlur, value, name, ref } }) => (
+                  <TextareaAutosize
+                    id={name}
+                    placeholder="Placeholder"
+                    aria-label="minimum height"
+                    aria-valuemax={250}
+                    minRows={3}
+                    value={value}
+                    onChange={onChange}
+                    onBlur={onBlur}
+                    inputRef={ref}
+                    style={{ width: 300, border: '1px solid ' }}
+                  />
+                )}
+              />
+
+              <Controller
+                name="tooltip"
+                control={control}
+                render={({ field: { onChange, onBlur, value, name, ref } }) => (
+                  <TextareaAutosize
+                    id={name}
+                    placeholder="Tooltip"
+                    aria-label="minimum height"
+                    minRows={3}
+                    value={value}
+                    onChange={onChange}
+                    onBlur={onBlur}
+                    inputRef={ref}
+                    style={{ width: 300, border: '1px solid ' }}
+                  />
+                )}
+              />
+
+              <Controller
+                name="data_type"
+                control={control}
+                render={({ field: { value, name, ref, onBlur, onChange } }) => (
+                  <TextField
+                    select
+                    id={name}
+                    label="Data Type"
+                    value={value}
+                    onBlur={onBlur}
+                    onChange={onChange}
+                    error={!!errors.data_type}
+                    helperText={errors.data_type?.message}
+                    inputRef={ref}
+                    sx={defaultSx}
                   >
-                    {isEditPostingfield ? 'Cập nhật' : 'Thêm mới'}
-                  </Button>
-                  <Button
-                    style={{ width: '140px' }}
-                    variant="contained"
-                    onClick={e => {
-                      e.preventDefault();
-                      router.push(
-                        {
-                          pathname: '/postingfields',
-                          hash: stringify()
-                        },
-                        null,
-                        { shallow: false }
-                      );
-                    }}
+                    {dataTypes.map(option => (
+                      <MenuItem key={option.value} value={option.value}>
+                        {option.value}
+                      </MenuItem>
+                    ))}
+                  </TextField>
+                )}
+              />
+
+              <Controller
+                name="input_type"
+                control={control}
+                render={({ field: { value, name, ref, onBlur, onChange } }) => (
+                  <TextField
+                    select
+                    id={name}
+                    label="Input Type"
+                    value={value}
+                    onBlur={onBlur}
+                    onChange={onChange}
+                    error={!!errors.input_type}
+                    helperText={errors.input_type?.message}
+                    inputRef={ref}
+                    sx={defaultSx}
                   >
-                    Bỏ qua
-                  </Button>
-                </Stack>
+                    {inputTypes.map(option => (
+                      <MenuItem key={option.value} value={option.value}>
+                        {option.value}
+                      </MenuItem>
+                    ))}
+                  </TextField>
+                )}
+              />
+              <Controller
+                name="min_value"
+                control={control}
+                render={({ field: { onChange, onBlur, value, name, ref } }) => (
+                  <TextField
+                    id={name}
+                    label="Min Value"
+                    type="number"
+                    value={value || ''}
+                    onChange={onChange}
+                    onBlur={onBlur}
+                    error={!!errors.min_value}
+                    helperText={errors.min_value?.message}
+                    inputRef={ref}
+                    sx={defaultSx}
+                  />
+                )}
+              />
+              <Controller
+                name="max_value"
+                control={control}
+                render={({ field: { onChange, onBlur, value, name, ref } }) => (
+                  <TextField
+                    id={name}
+                    label="Max Value"
+                    type="number"
+                    value={value || ''}
+                    onChange={onChange}
+                    onBlur={onBlur}
+                    error={!!errors.max_value}
+                    helperText={errors.max_value?.message}
+                    inputRef={ref}
+                    sx={defaultSx}
+                  />
+                )}
+              />
+              <Controller
+                name="min_length"
+                control={control}
+                render={({ field: { onChange, onBlur, value, name, ref } }) => (
+                  <TextField
+                    id={name}
+                    label="Min Length"
+                    type="number"
+                    value={value || ''}
+                    onChange={onChange}
+                    onBlur={onBlur}
+                    error={!!errors.min_length}
+                    helperText={errors.min_length?.message}
+                    inputRef={ref}
+                    sx={defaultSx}
+                  />
+                )}
+              />
+              <Controller
+                name="max_length"
+                control={control}
+                render={({ field: { onChange, onBlur, value, name, ref } }) => (
+                  <TextField
+                    id={name}
+                    label="Max length"
+                    type="number"
+                    value={value || ''}
+                    onChange={onChange}
+                    onBlur={onBlur}
+                    error={!!errors.max_length}
+                    helperText={errors.max_length?.message}
+                    inputRef={ref}
+                    sx={defaultSx}
+                  />
+                )}
+              />
+              <Controller
+                name="pattern"
+                control={control}
+                render={({ field: { onChange, onBlur, value, name, ref } }) => (
+                  <TextField
+                    id={name}
+                    label="Pattern"
+                    type="text"
+                    value={value}
+                    onChange={onChange}
+                    inputProps={{ maxLength: 255 }}
+                    onBlur={onBlur}
+                    inputRef={ref}
+                    sx={defaultSx}
+                  />
+                )}
+              />
+
+              <Controller
+                name="data_source"
+                control={control}
+                render={({ field: { onChange, onBlur, value, name, ref } }) => (
+                  <TextareaAutosize
+                    id={name}
+                    placeholder="Data Source"
+                    aria-label="minimum height"
+                    minRows={3}
+                    value={value}
+                    onChange={onChange}
+                    onBlur={onBlurData}
+                    inputRef={ref}
+                    style={{ width: 300, border: '1px solid ' }}
+                  />
+                )}
+              />
+              {errors.data_source && (
+                <InputLabel sx={{ fontSize: 14 }} error>
+                  {errors.data_source.message}
+                </InputLabel>
+              )}
+
+              <Controller
+                name="suffix"
+                control={control}
+                render={({ field: { onChange, onBlur, value, name, ref } }) => (
+                  <TextField
+                    id={name}
+                    label="Hậu tố"
+                    type="text"
+                    value={value}
+                    onChange={onChange}
+                    onBlur={onBlur}
+                    inputRef={ref}
+                    sx={defaultSx}
+                  />
+                )}
+              />
+
+              <Controller
+                name="sort"
+                control={control}
+                render={({ field: { onChange, onBlur, value, name, ref } }) => (
+                  <TextField
+                    id={name}
+                    label="Sắp xếp"
+                    type="number"
+                    value={value}
+                    onChange={onChange}
+                    onBlur={onBlur}
+                    inputRef={ref}
+                    sx={defaultSx}
+                  />
+                )}
+              />
+              <Stack direction="row" spacing={2}>
+                <Controller
+                  name="text_filter"
+                  control={control}
+                  render={({
+                    field: { onChange, onBlur, value, name, ref }
+                  }) => (
+                    <FormControlLabel
+                      control={
+                        <Checkbox
+                          id={name}
+                          checked={value}
+                          onChange={onChange}
+                          onBlur={onBlur}
+                          inputRef={ref}
+                          sx={{ width: 50 }}
+                        />
+                      }
+                      label="Text Filter"
+                    />
+                  )}
+                />
+                <Controller
+                  name="is_editable"
+                  control={control}
+                  render={({
+                    field: { onChange, onBlur, value, name, ref }
+                  }) => (
+                    <FormControlLabel
+                      control={
+                        <Checkbox
+                          id={name}
+                          checked={value}
+                          onChange={onChange}
+                          onBlur={onBlur}
+                          inputRef={ref}
+                          sx={{ width: 50 }}
+                        />
+                      }
+                      label="Editable"
+                    />
+                  )}
+                />
               </Stack>
-            </form>
-          </Container>
-        </div>
-        <br />
-      </MainContent>
+
+              {isEditPostingfield && (
+                <>
+                  <TextField
+                    label="Ngày tạo"
+                    value={formatDateTime(postingfield.value.created)}
+                    sx={defaultSx}
+                    disabled
+                  />
+
+                  <TextField
+                    label="Người tạo"
+                    value={
+                      postingfield.value.created_by
+                        ? postingfield.value.created_by
+                        : 0
+                    }
+                    sx={defaultSx}
+                    disabled
+                  />
+                  <TextField
+                    label="Ngày cập nhật"
+                    value={formatDateTime(postingfield.value.updated)}
+                    sx={defaultSx}
+                    disabled
+                  />
+
+                  <TextField
+                    label="Người nhật cập nhật"
+                    value={
+                      postingfield.value.updated_by
+                        ? postingfield.value.updated_by
+                        : 0
+                    }
+                    sx={defaultSx}
+                    disabled
+                  />
+                </>
+              )}
+            </Stack>
+
+            <Stack
+              direction="row"
+              spacing={2}
+              sx={{ alignSelf: 'flex-start', mt: 2 }}
+            >
+              <CustomButton
+                content="Quay lại"
+                theme="buttonBackSm"
+                sx={{ width: 140 }}
+                onClick={e => {
+                  e.preventDefault();
+                  router.push(
+                    {
+                      pathname: '/postingfields',
+                      hash: stringify()
+                    },
+                    null,
+                    { shallow: false }
+                  );
+                }}
+              />
+
+              <CustomButton
+                content={isEditPostingfield ? 'Cập nhật' : 'Thêm mới'}
+                type="submit"
+                sx={{ width: 140 }}
+                disabled={!isDirty || isSubmitting}
+              />
+            </Stack>
+          </form>
+        </Container>
+      </Page>
     </>
   );
 };
-
 export default memo(UIPostingfield);
