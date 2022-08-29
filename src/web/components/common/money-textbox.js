@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Autocomplete, TextField } from '@mui/material';
+import { Autocomplete, Stack, TextField } from '@mui/material';
 import { convertNumberToLetter, formatNumber } from 'utils';
 
 const defaultProps = {
@@ -85,18 +85,20 @@ const MoneyTextBox = props => {
           filterOptions={() => [...amountOption]}
           isOptionEqualToValue={(option, value) => option.value === value.value}
           renderInput={params => (
-            <TextField
-              {...params}
-              inputProps={{ ...params.inputProps, maxLength: 13 }}
-              error={error}
-              onChange={event => {
-                handleChange(event.target.value);
-              }}
-              size={size}
-              label={label}
-              sx={sx}
-              helperText={error ? errorMessage : convertNumberToLetter(value)}
-            />
+            <Stack>
+              <TextField
+                {...params}
+                inputProps={{ ...params.inputProps, maxLength: 13 }}
+                error={error}
+                onChange={event => {
+                  handleChange(event.target.value);
+                }}
+                size={size}
+                label={label}
+                sx={sx}
+                helperText={error ? errorMessage : convertNumberToLetter(value)}
+              />
+            </Stack>
           )}
         />
       }

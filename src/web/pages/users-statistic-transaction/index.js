@@ -1,5 +1,5 @@
 import FileDownloadIcon from '@mui/icons-material/FileDownload';
-import { Stack, TextField } from '@mui/material';
+import { Stack, TextField, useMediaQuery } from '@mui/material';
 import {
   BackdropLoading,
   CollapseList,
@@ -23,7 +23,8 @@ import {
   formatDateTime,
   formatOnlyNumber,
   getOnlyDate,
-  CellTypes
+  CellTypes,
+  DeviceWidth
 } from 'utils';
 import { Button } from '@mui/material';
 
@@ -177,6 +178,9 @@ export default function Listing() {
     };
   });
 
+  // Khi màn hình có width < DeviceWidth.Mobile thì isMobile là true
+  const isMobile = useMediaQuery(`(max-width:${DeviceWidth.Mobile}px)`);
+
   // Handle error of getStatisticTransactionListing action
   useEffect(() => {
     const {
@@ -299,10 +303,15 @@ export default function Listing() {
 
   return (
     <Page BreadcrumbRender={<BreadCrumb options={BC_data} />}>
+      <BackdropLoading loading={getStatisticTransactionListing.loading} />
       <Box fullWidth>
-        <Stack direction="row" gap={2} flexWrap="wrap">
+        <Stack direction={{ xs: 'column', sm: 'row' }} gap={2} flexWrap="wrap">
           <ComboBox
-            sx={{ minWidth: 200, flexBasis: 0 }}
+            sx={
+              !isMobile
+                ? { minWidth: 200, flexBasis: 0 }
+                : { minWidth: '100%', flexBasis: 0 }
+            }
             size="small"
             options={DateFilterData}
             label="Tháng"
@@ -312,7 +321,7 @@ export default function Listing() {
           />
 
           <SelectFilter
-            sx={{ width: 200 }}
+            sx={!isMobile ? { width: 200 } : { width: '100%' }}
             dataSource={AMOUNTTYPE}
             label="Loại tiền"
             onChange={handleChange('amount_type')}
@@ -321,36 +330,45 @@ export default function Listing() {
           />
 
           <MoneyTextBox
-            sx={{ minWidth: 180 }}
+            sx={!isMobile ? { width: 180 } : { width: 'auto' }}
             value={input.balance_amount_start}
             onChange={handleChange('balance_amount_start')}
             label="Số tiền từ"
             error={input.balance_amount_start > input.balance_amount_end}
             errorMessage=" "
             disabled={input.amount_type === 'all'}
+            size="small"
           />
 
           <MoneyTextBox
-            sx={{ minWidth: 180 }}
+            sx={!isMobile ? { width: 180 } : { width: 'auto' }}
             value={input.balance_amount_end}
             onChange={handleChange('balance_amount_end')}
             label="Số tiền đến"
             error={input.balance_amount_start > input.balance_amount_end}
             errorMessage=" "
             disabled={input.amount_type === 'all'}
+            size="small"
           />
 
           <NVCSSelection
+            direction={{ xs: 'column', sm: 'row' }}
             value={input.manage_data}
             onChange={handleChange('manage_data')}
             size="small"
-            managerTypeSx={{ width: 200 }}
-            managerSx={{ width: 200 }}
+            managerTypeSx={!isMobile ? { width: 200 } : { width: '100%' }}
+            managerSx={!isMobile ? { width: 200 } : { width: '100%' }}
+            spacing={2}
           />
         </Stack>
-        <Stack direction="row" gap={2} flexWrap="wrap" mt={2}>
+        <Stack
+          direction={{ xs: 'column', sm: 'row' }}
+          gap={2}
+          flexWrap="wrap"
+          mt={2}
+        >
           <SelectFilter
-            sx={{ width: 200 }}
+            sx={!isMobile ? { width: 200 } : { width: '100%' }}
             dataSource={KeywordTypeData}
             label="Loại từ khoá"
             onChange={handleChange('keyword_type')}
@@ -359,33 +377,34 @@ export default function Listing() {
           />
 
           <TextField
-            sx={{ width: 400 }}
+            sx={!isMobile ? { width: 400 } : { width: '100%' }}
             label="Từ khoá"
             variant="outlined"
             onBlur={handleBlur}
             defaultValue={input.keyword}
             size="small"
           />
+          <Stack direction="row" justifyContent="space-between" spacing={2}>
+            <CustomButton
+              sx={{ minWidth: 100 }}
+              onClick={() => handleSearch({ offset: 0 })}
+              disabled={
+                getStatisticTransactionListing.loading ||
+                input.statistic_date === null ||
+                input.manage_data.manage_id === null ||
+                input.balance_amount_start > input.balance_amount_end
+              }
+              content="Tìm kiếm"
+              theme="buttonSearchSm"
+            />
 
-          <CustomButton
-            sx={{ minWidth: 100 }}
-            onClick={() => handleSearch({ offset: 0 })}
-            disabled={
-              getStatisticTransactionListing.loading ||
-              input.statistic_date === null ||
-              input.manage_data.manage_id === null ||
-              input.balance_amount_start > input.balance_amount_end
-            }
-            content="Tìm kiếm"
-            theme="buttonSearchSm"
-          />
-
-          <CustomButton
-            width={70}
-            onClick={handleDownload}
-            disabled={!result?.items}
-            content={<FileDownloadIcon />}
-          />
+            <CustomButton
+              width={70}
+              onClick={handleDownload}
+              disabled={!result?.items}
+              content={<FileDownloadIcon />}
+            />
+          </Stack>
         </Stack>
       </Box>
       {result?.items && (
@@ -396,7 +415,7 @@ export default function Listing() {
       <Box
         fullWidth
         isPadding={false}
-        style={{ marginBottom: -24, overflow: 'hidden' }}
+        style={{ marginBottom: -24, overflow: 'visible' }}
       >
         <SimpleTable
           groups={GROUPS}
@@ -407,7 +426,6 @@ export default function Listing() {
           onPageChange={handleChange('page')}
         />
       </Box>
-      <BackdropLoading loading={getStatisticTransactionListing.loading} />
     </Page>
   );
 }
@@ -427,7 +445,7 @@ const INFOCOLUMNS = [
 function StatisticInfo({ result }) {
   const rows = useMemo(() => {
     if (result == null) return [];
-    const db = [{type: "Số lượng"}, {type: "Số tiền"}];
+    const db = [{ type: 'Số lượng' }, { type: 'Số tiền' }];
 
     HEADER.forEach(v => {
       db[0]['info_' + v] = result[v + 'total'] || 0;
