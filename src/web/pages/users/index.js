@@ -5,14 +5,11 @@ import {
   MenuItem,
   FormControl,
   InputLabel,
-  CircularProgress,
-  Backdrop,
   Alert,
   useMediaQuery,
   Dialog
 } from '@mui/material';
-import { device } from 'styles/break-points';
-import { ComboBox, DateFilterForm, Modal } from 'components/common';
+import { BackdropLoading, ComboBox, DateFilterForm } from 'components/common';
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { userAction } from 'redux/actions';
@@ -44,6 +41,7 @@ import { Close, MoreVert } from '@mui/icons-material';
 import CustomButton from 'components/common/custom-button';
 import { thirtyDaysAgo } from 'components/common/date-filter/date';
 import { ChangeUserType } from 'components/users/change-user-type';
+import RenderCardMobile from 'components/common/card-design';
 
 const defaultSize = 'small';
 const defaultSx = { width: 250 };
@@ -292,6 +290,133 @@ const Account = () => {
     handleSubmit(onFilterUsers)();
   };
 
+  const renderButtonFunction = row => {
+    return (
+      <Stack direction="row" spacing={2} alignItems="center">
+        <CustomButton
+          content="Chi tiết"
+          onClick={() =>
+            router.push(
+              {
+                pathname: '/users/login-info',
+                hash: stringify({ id: row.id })
+              },
+              null,
+              { shallow: true }
+            )
+          }
+        />
+        <CustomButton
+          content={
+            <Link href={`${MUABAN_URL}/dang-tin#user_id=${row.id}`}>
+              <a target="_blank">Đăng tin</a>
+            </Link>
+          }
+        />
+
+        {isMobile ? (
+          <div style={{ position: 'absolute', top: 15, right: 15 }}>
+            <SimpleButtonGroup
+              buttonGroup={buttonGroup(row, setUserToChangeType)}
+              height={20}
+              width={20}
+              minWidth={1}
+              padding={0}
+              borderRadius="50%"
+              startIcon={<MoreVert sx={{ color: 'white' }} />}
+            />
+          </div>
+        ) : (
+          <SimpleButtonGroup
+            buttonGroup={buttonGroup(row, setUserToChangeType)}
+            height={20}
+            width={20}
+            minWidth={1}
+            padding={0}
+            borderRadius="50%"
+            startIcon={<MoreVert sx={{ color: 'white' }} />}
+          />
+        )}
+      </Stack>
+    );
+  };
+
+  const titles = [
+    { id: 'phone', label: 'Sđt' },
+    { id: 'full_name', label: 'Tên tài khoản' },
+    { id: 'user_type_name', label: 'Loại gói' },
+    {
+      id: 'manage_user_name',
+      label: 'NVCS',
+      render: item => {
+        return (
+          <>
+            {item.manage_user_name !== undefined ? (
+              item.manage_user_name !== '' && item.manage_user_name !== null ? (
+                item.manage_user_name
+              ) : (
+                <font color="red">Chưa có</font>
+              )
+            ) : (
+              <font color="red">Chưa có</font>
+            )}
+          </>
+        );
+      }
+    },
+    {
+      label: 'Email',
+      id: 'email',
+      render: item => {
+        return (
+          <>
+            {item.email !== undefined ? (
+              item.email !== '' && item.email !== null ? (
+                item.email
+              ) : (
+                <font color="red">Chưa có</font>
+              )
+            ) : (
+              <font color="red">Chưa có</font>
+            )}
+          </>
+        );
+      }
+    },
+    {
+      label: 'Ngày tạo',
+      id: 'created',
+      type: 'datetime'
+    },
+    {
+      label: 'Ngày sửa',
+      id: 'updated',
+      type: 'datetime'
+    },
+    {
+      label: 'Đại lý',
+      id: 'is_agent',
+      type: 'checkbox',
+      align: 'center'
+    },
+    {
+      label: 'Nhân viên',
+      id: 'is_cpanel',
+      type: 'checkbox',
+      align: 'center'
+    },
+    {
+      label: 'Khóa',
+      id: 'is_locked',
+      type: 'checkbox',
+      align: 'center'
+    },
+    {
+      id: 'button',
+      render: row => renderButtonFunction(row)
+    }
+  ];
+
   const columns = [
     { id: 'index', type: 'index', label: 'Stt', minWidth: 30 },
     { label: 'Sđt đăng nhập', id: 'phone', minWidth: 120 },
@@ -383,41 +508,7 @@ const Account = () => {
       minWidth: 100,
       width: 100,
       align: 'right',
-      render: (row, index) => {
-        return (
-          <Stack direction="row" spacing={2} alignItems="center">
-            <CustomButton
-              content="Chi tiết"
-              onClick={() =>
-                router.push(
-                  {
-                    pathname: '/users/login-info',
-                    hash: stringify({ id: row.id })
-                  },
-                  null,
-                  { shallow: true }
-                )
-              }
-            />
-            <CustomButton
-              content={
-                <Link href={`${MUABAN_URL}/dang-tin#user_id=${row.id}`}>
-                  <a target="_blank">Đăng tin</a>
-                </Link>
-              }
-            />
-            <SimpleButtonGroup
-              buttonGroup={buttonGroup(row, setUserToChangeType)}
-              height={20}
-              width={20}
-              minWidth={1}
-              padding={0}
-              borderRadius="50%"
-              startIcon={<MoreVert sx={{ color: 'white' }} />}
-            />
-          </Stack>
-        );
-      }
+      render: row => renderButtonFunction(row)
     }
   ];
 
@@ -650,12 +741,7 @@ const Account = () => {
       <Head>
         <title>Quản lý tài khoản</title>
       </Head>
-      <Backdrop
-        open={loading}
-        sx={{ zIndex: theme => theme.zIndex.drawer + 1 }}
-      >
-        <CircularProgress />
-      </Backdrop>
+      <BackdropLoading loading={loading} />
 
       <Page BreadcrumbRender={<BreadCrumb options={BC_data} />}>
         <CustomButton
@@ -749,24 +835,48 @@ const Account = () => {
             </form>
           </Stack>
         </Box>
-        <Box
-          fullWidth
-          isPadding={false}
-          style={{ marginBottom: -24, overflow: 'hidden' }}
-        >
-          {error !== undefined && (
-            <Alert severity="warning">{error.message}</Alert>
-          )}
-          <SimpleTable
-            columns={columns}
-            rows={users}
-            page={1 + Math.floor(parseInt(getValues('offset')) / defaultLimit)}
-            hasNext={hasNext}
-            dynamicPage={true}
-            limit={defaultLimit}
-            onPageChange={onPageChange('page')}
-          />
-        </Box>
+
+        {!isMobile ? (
+          <Box
+            fullWidth
+            isPadding={false}
+            style={{ marginBottom: -24, overflow: 'visible' }}
+          >
+            {error !== undefined && (
+              <Alert severity="warning">{error.message}</Alert>
+            )}
+
+            <SimpleTable
+              columns={columns}
+              rows={users}
+              page={
+                1 + Math.floor(parseInt(getValues('offset')) / defaultLimit)
+              }
+              hasNext={hasNext}
+              dynamicPage={true}
+              limit={defaultLimit}
+              onPageChange={onPageChange('page')}
+            />
+          </Box>
+        ) : (
+          <>
+            {error !== undefined && (
+              <Alert severity="warning">{error.message}</Alert>
+            )}
+
+            <RenderCardMobile
+              values={users}
+              titles={titles}
+              hasNext={hasNext}
+              dynamicPage={true}
+              limit={defaultLimit}
+              onPageChange={onPageChange('page')}
+              page={
+                1 + Math.floor(parseInt(getValues('offset')) / defaultLimit)
+              }
+            />
+          </>
+        )}
       </Page>
 
       {/* Dialog thay đổi gói thành viên. */}
