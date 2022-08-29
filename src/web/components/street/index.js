@@ -1,5 +1,4 @@
 import {
-  Button,
   Checkbox,
   FormControl,
   FormControlLabel,
@@ -10,7 +9,7 @@ import {
   Stack,
   TextField
 } from '@mui/material';
-import { MainContent } from 'components/layout/common';
+import { BreadCrumb, Page } from 'components/layout/common';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
@@ -21,15 +20,14 @@ import { cityAction, streetAction } from 'redux/actions';
 import { resources } from 'resources';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
-import { LoadingButton } from '@mui/lab';
 import { MSG_TYPES } from 'utils';
 import { parse, stringify } from 'query-string';
-import { Title } from 'components/common';
+import CustomButton from './../common/custom-button/index';
+import { BackdropLoading } from 'components/common';
 
 const defaultSize = 'small';
 const defaultSpacing = 3;
 const defaultSx = { width: 300 };
-
 const schema = yup
   .object({
     // code: yup.string().required(resources.street.codeIsRequired),
@@ -37,7 +35,6 @@ const schema = yup
     name: yup.string().required(resources.street.nameIsRequired)
   })
   .required();
-
 const formDefaultValues = {
   city_id: '',
   district_id: '',
@@ -47,13 +44,10 @@ const formDefaultValues = {
   lat_lng: '',
   enabled: true
 };
-
 let cities = [];
-
 const Street = ({ isAdd }) => {
   const dispatch = useDispatch();
   const router = useRouter();
-
   const {
     citiesConfig: { citiesConfigs }
   } = useSelector(state => state.city);
@@ -65,13 +59,11 @@ const Street = ({ isAdd }) => {
   const { street, message: getStreetMessage } = useSelector(
     state => state.street.getStreet
   );
-
   const [districts, setDistricts] = useState([]);
   const [pageTitle, setPageTitle] = useState(
     isAdd ? resources.street.addPageTitle : resources.street.updatePageTitle
   );
   const [getStreetError, setGetStreetError] = useState(false);
-
   const {
     control,
     handleSubmit,
@@ -84,19 +76,16 @@ const Street = ({ isAdd }) => {
     resolver: yupResolver(schema),
     mode: 'onBlur'
   });
-
   // Clear all when unmount.
   useEffect(() => {
     return () => dispatch(streetAction.clearAllModifyStreet());
   }, []);
-
   // Fetch cities config.
   useEffect(() => {
     if (!citiesConfigs) {
       dispatch(cityAction.getCitiesConfig.request());
     }
   }, []);
-
   // Chọn Tỉnh/thành và Quận/Huyện.
   useEffect(() => {
     if (citiesConfigs) {
@@ -106,7 +95,6 @@ const Street = ({ isAdd }) => {
       cityIds.forEach(cityId => {
         cities.push(citiesConfigs[cityId]);
       });
-
       // Lấy danh sách Quận/Huyện.
       const defaultCityId = cities[0].id;
       const districts = [];
@@ -114,13 +102,11 @@ const Street = ({ isAdd }) => {
       districtIds.forEach(districtId => {
         districts.push(citiesConfigs[districtId]);
       });
-
       setDistricts(districts);
       setValue('city_id', defaultCityId);
       setValue('district_id', districtIds[0]);
     }
   }, [citiesConfigs]);
-
   // Lấy id từ route.
   useEffect(() => {
     if (location.hash) {
@@ -130,7 +116,6 @@ const Street = ({ isAdd }) => {
       }
     }
   }, []);
-
   // Load xong thông tin đường + city config => Reset form.
   useEffect(() => {
     if (street && citiesConfigs) {
@@ -152,11 +137,9 @@ const Street = ({ isAdd }) => {
           setDistricts(districts);
         }
       }
-
       reset({ ...currentValue, city_id, ...street });
     }
   }, [street, citiesConfigs]);
-
   // Thông báo lấy data.
   useEffect(() => {
     if (getStreetMessage.content) {
@@ -169,13 +152,11 @@ const Street = ({ isAdd }) => {
       }
     }
   }, [getStreetMessage]);
-
   // Thông báo Add/Update.
   useEffect(() => {
     if (modifyStreetMessage.content) {
       const { type, content } = modifyStreetMessage;
       toast(content, { type });
-
       if (modifyStreetMessage.type === MSG_TYPES.SUCCESS) {
         if (isAdd) {
           dispatch(streetAction.clearAllModifyStreet());
@@ -187,7 +168,6 @@ const Street = ({ isAdd }) => {
       }
     }
   }, [modifyStreetMessage]);
-
   const onSubmit = data => {
     if (isAdd) {
       dispatch(streetAction.addStreet.request(data));
@@ -195,7 +175,6 @@ const Street = ({ isAdd }) => {
       dispatch(streetAction.updateStreet.request(data));
     }
   };
-
   const onCityChange = (e, field) => {
     const { value: city_id } = e.target;
     if (city_id > 0) {
@@ -207,14 +186,11 @@ const Street = ({ isAdd }) => {
       setValue('district_id', districts[0].id);
       setDistricts(districts);
     }
-
     field.onChange(e);
   };
-
   const onBackToList = () => {
     router.push({ pathname: '/streets' });
   };
-
   const disabledSubmit = () => {
     if (isAdd) {
       return !isDirty;
@@ -222,15 +198,23 @@ const Street = ({ isAdd }) => {
       return getStreetError || (!getStreetError && !isDirty);
     }
   };
-
   return (
     <>
       <Head>
         <title>{`${resources.street.pageTitle} | ${pageTitle}`}</title>
       </Head>
 
-      <MainContent>
-        <Title name={pageTitle} />
+      <Page
+        BreadcrumbRender={
+          <BreadCrumb
+            options={[
+              { label: 'Đường' },
+              isAdd ? { label: 'Thêm mới' } : { label: 'Chỉnh sửa' }
+            ]}
+          />
+        }
+      >
+        <BackdropLoading loading={loading} />
 
         <form onSubmit={handleSubmit(onSubmit)}>
           <Stack spacing={defaultSpacing}>
@@ -348,7 +332,7 @@ const Street = ({ isAdd }) => {
                 <FormGroup>
                   <FormControlLabel
                     control={<Checkbox {...field} checked={field.value} />}
-                    label="Hiệu lực"
+                    label="Duyệt"
                   />
                 </FormGroup>
               )}
@@ -356,23 +340,22 @@ const Street = ({ isAdd }) => {
           </Stack>
 
           <Stack spacing={defaultSpacing} direction="row" sx={{ marginTop: 3 }}>
-            <LoadingButton
+            <CustomButton
+              theme="buttonBackSm"
+              content="Quay lại"
+              onClick={onBackToList}
+            />
+
+            <CustomButton
+              content={isAdd ? 'Thêm' : 'Chỉnh sửa'}
               type="submit"
-              variant="outlined"
               loading={loading}
               disabled={disabledSubmit()}
-            >
-              Lưu
-            </LoadingButton>
-
-            <Button variant="outlined" onClick={onBackToList}>
-              Quay lại danh sách
-            </Button>
+            />
           </Stack>
         </form>
-      </MainContent>
+      </Page>
     </>
   );
 };
-
 export default Street;
