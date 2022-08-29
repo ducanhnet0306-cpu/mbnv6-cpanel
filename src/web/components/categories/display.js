@@ -301,7 +301,7 @@ const DisplayCategories = () => {
 
   // Render.
   return (
-    <MainContent>
+    <>
       <Breadcrumbs separator="›" aria-label="breadcrumb">
         <Typography>
           <HomeIcon sx={{ mr: 0.5 }} fontSize="medium" />
@@ -374,6 +374,7 @@ const DisplayCategories = () => {
             <TextField
               select
               sx={{ width: '25ch' }}
+              size="small"
               variant="outlined"
               label="Trạng thái"
               color="primary"
@@ -404,14 +405,20 @@ const DisplayCategories = () => {
 
       <br />
 
-      {results.total > 0 && (
-        <SimpleTable
-          columns={columns}
-          onPageChange={handleGet}
-          rows={results.items}
-        />
-      )}
-    </MainContent>
+      <Box
+        fullWidth
+        isPadding={false}
+        style={{ marginBottom: -24, overflow: 'visible' }}
+      >
+        {results.total > 0 && (
+          <SimpleTable
+            columns={columns}
+            onPageChange={handleGet}
+            rows={results.items}
+          />
+        )}
+      </Box>
+    </>
   );
 };
 

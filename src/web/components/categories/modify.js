@@ -128,7 +128,7 @@ const ModifyCategory = () => {
 
   // Render.
   return (
-    <MainContent>
+    <>
       <Page
         BreadcrumbRender={
           <BreadCrumb
@@ -302,7 +302,7 @@ const ModifyCategory = () => {
           </form>
         </Container>
       </Page>
-    </MainContent>
+    </>
   );
 };
 
