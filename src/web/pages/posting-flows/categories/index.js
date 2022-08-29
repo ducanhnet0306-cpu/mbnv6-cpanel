@@ -4,9 +4,11 @@ import { categoryAction, postingFlowAction } from 'redux/actions';
 import { parse } from 'query-string';
 import { toast } from 'react-toastify';
 import { MSG_TYPES } from 'utils';
-import { Box, Button, Modal, Stack, TextField } from '@mui/material';
-import { MainContent } from 'components/layout/common';
-import { DataTable, Title } from 'components/common';
+import { Button, Modal, Stack, TextField } from '@mui/material';
+import { Box, BreadCrumb, Page } from 'components/layout/common';
+import { CustomButton } from 'components/common';
+import SimpleTable from 'components/common/simple-table-design';
+import router from 'next/router';
 
 const CatgoriesByFlowId = () => {
   const style = {
@@ -27,13 +29,10 @@ const CatgoriesByFlowId = () => {
     loading: cLoading
   } = useSelector(state => state.category);
   const { getPostingFlow } = useSelector(state => state.postingFlow);
-
   const { postingFlow, message: pMessage } = getPostingFlow;
-
   const [categoryIdForDelete, setCategoryForDelete] = useState(0);
   const [categoryIdForUpdate, setCategoryForUpdate] = useState(0);
   const [openConfirmDelete, setOpenConfirmDelete] = useState(false);
-
   useEffect(async () => {
     if (location.hash) {
       // Get Posting Flow By Id.
@@ -41,7 +40,6 @@ const CatgoriesByFlowId = () => {
       dispatch(postingFlowAction.getPostingFlow.request({ id }));
     }
   }, []);
-
   useEffect(() => {
     // Get Categories By Flow Id.
     const { id } = parse(location.hash, { parseNumbers: true });
@@ -55,21 +53,17 @@ const CatgoriesByFlowId = () => {
       dispatch(categoryAction.cleanData());
     }
   }, [postingFlow]);
-
   const fetchCategoiesByFlowId = id => {
     dispatch(categoryAction.getCategoriesByFlowId.request({ flow_id: id }));
   };
-
   const deleteCategoriesHandler = id => {
     setCategoryForDelete(id);
     setOpenConfirmDelete(true);
   };
-
   const cancelDeleteCategoriesHandler = () => {
     setCategoryForDelete(0);
     setOpenConfirmDelete(false);
   };
-
   useEffect(() => {
     if (
       pMessage.type === MSG_TYPES.ERROR ||
@@ -79,13 +73,11 @@ const CatgoriesByFlowId = () => {
       dispatch(postingFlowAction.clearGetPostingFlowMessage());
     }
   }, [pMessage]);
-
   useEffect(() => {
     if (cMessage) toast(cMessage.content);
     if (cMessage?.type == 'success') fetchCategoiesByFlowId(postingFlow.id);
     dispatch(categoryAction.cleanMessage());
   }, [cMessage]);
-
   const deleteCategoryFlowById = () => {
     dispatch(
       categoryAction.updateCategoryFlowById.request({
@@ -97,7 +89,6 @@ const CatgoriesByFlowId = () => {
     setOpenConfirmDelete(false);
     fetchCategoiesByFlowId(postingFlow.id);
   };
-
   const updateCategoryFlowById = () => {
     if (categoryIdForUpdate > 0) {
       dispatch(
@@ -110,97 +101,116 @@ const CatgoriesByFlowId = () => {
       toast('Chưa nhập mã chuyên mục');
     }
   };
-
   const onChangeNewCategoryId = e => {
     setCategoryForUpdate(e.target.value);
   };
 
-  const renderActions = cell => {
-    const { id } = cell.row.values;
+  const renderActions = item => {
+    let id = item.id;
     return (
       <>
-        <Button
-          color="error"
-          size="small"
-          variant="contained"
+        <CustomButton
+          content="Xóa"
           onClick={() => deleteCategoriesHandler(id)}
-        >
-          Xóa
-        </Button>
+        />
       </>
     );
   };
   const columns = [
     {
-      Header: 'Stt',
+      label: 'Stt',
       headerAlign: 'center',
       align: 'center',
-      accessor: 'index',
-      width: 70
+      id: 'index',
+      minWidth: 70
     },
     {
-      accessor: 'id'
+      label: 'Mã',
+      id: 'code',
+      minWidth: 70
     },
     {
-      Header: 'Mã',
-      accessor: 'code',
-      width: 70
-    },
-    {
-      Header: 'Tên chuyên mục',
-      accessor: 'name',
-      width: 70
+      label: 'Tên chuyên mục',
+      id: 'name',
+      minWidth: 70
     },
     {
       id: 'actions',
       align: 'center',
-      Cell: cell => renderActions(cell)
+      label: 'Thao tác',
+      align: 'right',
+      render: item => renderActions(item)
     }
   ];
   return (
-    <Box m={4}>
-      <MainContent>
-        {postingFlow !== undefined && (
-          <Title name={postingFlow.name + ' - Danh sách chuyên mục'} />
-        )}
-        {postingFlow === undefined && <Title name="Danh sách chuyên mục" />}
-        <br />
-        {postingFlow !== undefined && (
-          <Stack direction="row" spacing={2}>
-            <TextField
-              id="category_id_update"
-              label="Chuyên mục"
-              placeholder="Nhập id chuyên mục để thêm mới"
-              size="small"
-              onChange={e => onChangeNewCategoryId(e)}
-              style={{ width: 300 }}
-            />
-            <Button
-              color="primary"
-              variant="contained"
-              size="small"
-              style={{ width: 100 }}
-              onClick={() => updateCategoryFlowById()}
+    <>
+      <Page
+        BreadcrumbRender={
+          <BreadCrumb
+            options={[
+              { label: 'Danh sách flow đăng tin' },
+              postingFlow !== undefined
+                ? { label: `Danh sách chuyên mục - ${postingFlow.name}` }
+                : 'Danh sách chuyên mục'
+            ]}
+          />
+        }
+      >
+        <Stack gap={2} direction="row" style={{ marginBottom: '10px' }}>
+          <CustomButton
+            content="Quay lại"
+            theme="buttonBackSm"
+            onClick={() => router.back()}
+          />
+        </Stack>
+        <Box fullWidth>
+          {postingFlow !== undefined && (
+            <Stack
+              direction={{ xs: 'column', sm: 'row' }}
+              spacing={2}
+              justifyContent={{ xs: 'center', sm: 'flex-start' }}
             >
-              Thêm mới
-            </Button>
-          </Stack>
-        )}
-        <DataTable
-          stickyHeader
-          mode="none"
-          loading={cLoading}
-          columns={columns}
-          onChange={() => 0}
-          items={categories}
-        />
+              <TextField
+                id="category_id_update"
+                label="Chuyên mục"
+                placeholder="Nhập id chuyên mục để thêm mới"
+                size="small"
+                onChange={e => onChangeNewCategoryId(e)}
+                style={{ width: 300 }}
+              />
+              <Stack
+                direction="row"
+                justifyContent={{ xs: 'center', sm: 'flex-start' }}
+              >
+                <CustomButton
+                  content="Thêm mới"
+                  theme="buttonSearchSm"
+                  onClick={() => updateCategoryFlowById()}
+                />
+              </Stack>
+            </Stack>
+          )}
+        </Box>
+
+        <Box
+          fullWidth
+          isPadding={false}
+          style={{ marginBottom: -24, overflow: 'visible' }}
+        >
+          <SimpleTable
+            columns={columns}
+            onPageChange={() => 0}
+            rows={categories}
+          />
+        </Box>
+
         <Modal
           open={openConfirmDelete}
           onClose={() => cancelDeleteCategoriesHandler()}
           aria-labelledby="modal-modal-title"
           aria-describedby="modal-modal-description"
         >
-          <Box sx={style}>
+          <div sx={style}>
             <h3 style={{ textAlign: 'center' }}> Xác nhận xóa </h3>
             <br />
             <Stack direction="row" spacing={20}>
@@ -219,10 +229,10 @@ const CatgoriesByFlowId = () => {
                 Hủy
               </Button>
             </Stack>
-          </Box>
+          </div>
         </Modal>
-      </MainContent>
-    </Box>
+      </Page>
+    </>
   );
 };
 export default CatgoriesByFlowId;
