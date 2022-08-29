@@ -10,7 +10,7 @@ import {
 } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { parse, stringify } from 'query-string';
-import { MainContent, Box } from 'components/layout/common';
+import { Box } from 'components/layout/common';
 import { linkAction } from 'redux/actions';
 import { useRouter } from 'next/router';
 import { toast } from 'react-toastify';
@@ -256,7 +256,7 @@ const DisplayLink = () => {
 
   // Render.
   return (
-    <MainContent>
+    <>
       <Breadcrumbs separator="›" aria-label="breadcrumb">
         <Typography>
           <HomeIcon sx={{ mr: 0.5 }} fontSize="medium" />
@@ -346,16 +346,20 @@ const DisplayLink = () => {
         </Stack>
       </Box>
 
-      <br />
-
-      {results?.total > 0 && (
-        <SimpleTable
-          columns={columns}
-          onChange={handleGet}
-          rows={results.items}
-        />
-      )}
-    </MainContent>
+      <Box
+        fullWidth
+        isPadding={false}
+        style={{ marginBottom: -24, overflow: 'visible' }}
+      >
+        {results?.total > 0 && (
+          <SimpleTable
+            columns={columns}
+            onChange={handleGet}
+            rows={results.items}
+          />
+        )}
+      </Box>
+    </>
   );
 };
 

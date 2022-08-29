@@ -11,7 +11,7 @@ import {
 import { Controller, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { parse, stringify } from 'query-string';
-import { MainContent, BreadCrumb, Page } from 'components/layout/common';
+import { BreadCrumb, Page } from 'components/layout/common';
 import { resources } from 'resources';
 import { linkAction } from 'redux/actions';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -134,7 +134,7 @@ const ModifyLink = ({ type }) => {
 
   // Render.
   return (
-    <MainContent>
+    <>
       <Page
         BreadcrumbRender={
           <BreadCrumb
@@ -348,7 +348,7 @@ const ModifyLink = ({ type }) => {
                 <CustomButton
                   style={{ height: '3.5rem' }}
                   content="Quay lại"
-                  theme={!isMobile ? 'buttonBackSm' : ''}
+                  theme="buttonBackSm"
                   onClick={() => {
                     dispatch(linkAction.cleanMessages());
                     router.push({
@@ -373,7 +373,7 @@ const ModifyLink = ({ type }) => {
           </form>
         </Container>
       </Page>
-    </MainContent>
+    </>
   );
 };
 
