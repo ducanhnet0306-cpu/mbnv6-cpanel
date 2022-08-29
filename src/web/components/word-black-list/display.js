@@ -176,7 +176,7 @@ const DisplayWordBlackList = () => {
 
   // Render.
   return (
-    <MainContent>
+    <>
       <Page
         BreadcrumbRender={
           <BreadCrumb options={[{ label: 'Danh sách từ khóa cấm' }]} />
@@ -232,17 +232,23 @@ const DisplayWordBlackList = () => {
           </Stack>
         </Box>
 
-        {results.total > 0 && (
-          <SimpleTable
-            columns={columns}
-            onPageChange={handleGet}
-            rows={results.items}
-          />
-        )}
+        <Box
+          fullWidth
+          isPadding={false}
+          style={{ marginBottom: -24, overflow: 'visible' }}
+        >
+          {results.total > 0 && (
+            <SimpleTable
+              columns={columns}
+              onPageChange={handleGet}
+              rows={results.items}
+            />
+          )}
+        </Box>
       </Page>
 
       <br />
-    </MainContent>
+    </>
   );
 };
 

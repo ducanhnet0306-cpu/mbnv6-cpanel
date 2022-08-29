@@ -111,7 +111,7 @@ const ModifyBlackListWord = () => {
 
   // Render.
   return (
-    <MainContent>
+    <>
       <Page
         BreadcrumbRender={
           <BreadCrumb
@@ -168,7 +168,7 @@ const ModifyBlackListWord = () => {
           </form>
         </Container>
       </Page>
-    </MainContent>
+    </>
   );
 };
 
