@@ -1,15 +1,23 @@
 import * as yup from 'yup';
 import { useEffect } from 'react';
-import { Button, Container, Divider, Stack, TextField } from '@mui/material';
+import {
+  Container,
+  Divider,
+  Stack,
+  TextField,
+  useMediaQuery
+} from '@mui/material';
 import { Controller, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { parse, stringify } from 'query-string';
-import { MainContent } from 'components/layout/common';
+import { MainContent, BreadCrumb, Page } from 'components/layout/common';
 import { resources } from 'resources';
 import { wordBlackListAction } from 'redux/actions';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { toast } from 'react-toastify';
 import { useRouter } from 'next/router';
+import { CustomButton } from 'components/common';
+import { DeviceWidth } from 'utils';
 
 const schema = yup
   .object()
@@ -44,6 +52,7 @@ const ModifyBlackListWord = () => {
   });
 
   const { id } = parse(location.hash, { parseNumbers: true });
+  const isMobile = useMediaQuery(`(max-width:${DeviceWidth.Mobile}px)`);
 
   // Check the action is adding or editing.
   let isAdding = true;
@@ -102,56 +111,64 @@ const ModifyBlackListWord = () => {
 
   // Render.
   return (
-    <MainContent>
-      <Container maxWidth="sm">
-        {isAdding ? <h1>Thêm từ khóa cấm</h1> : <h1>Chỉnh sửa từ khóa cấm</h1>}
+    <>
+      <Page
+        BreadcrumbRender={
+          <BreadCrumb
+            options={[
+              isAdding ? { label: 'Thêm mới' } : { label: 'Chỉnh sửa' }
+            ]}
+          />
+        }
+      >
+        <Container maxWidth="sm">
+          <br />
 
-        <br />
+          <form onSubmit={handleSubmit(onSubmit)}>
+            <Stack spacing={2} divider={<Divider flexItem />}>
+              <>
+                <Controller
+                  name="name"
+                  control={control}
+                  render={({ field }) => (
+                    <TextField
+                      {...field}
+                      id={field.name}
+                      label="Từ khóa cấm"
+                      size="small"
+                      value={field.value || ''}
+                      inputProps={{ maxLength: 100 }}
+                      error={!!errors.name}
+                      helperText={errors.name ? errors.name?.message : ''}
+                      inputRef={field.ref}
+                    />
+                  )}
+                />
+              </>
 
-        <form onSubmit={handleSubmit(onSubmit)}>
-          <Stack spacing={2} divider={<Divider flexItem />}>
-            <>
-              <Controller
-                name="name"
-                control={control}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    id={field.name}
-                    label="Từ khóa cấm"
-                    value={field.value || ''}
-                    inputProps={{ maxLength: 100 }}
-                    error={!!errors.name}
-                    helperText={errors.name ? errors.name?.message : ''}
-                    inputRef={field.ref}
-                  />
-                )}
-              />
-            </>
+              <Stack direction={'row'} justifyContent="space-between">
+                <CustomButton
+                  content="Quay lại"
+                  theme="buttonBackSm"
+                  sx={isMobile ? { width: 100 } : ''}
+                  onClick={() => {
+                    router.push(`/word-black-list`);
+                  }}
+                />
 
-            <Button
-              type="submit"
-              sx={{ height: '3.5rem' }}
-              variant="contained"
-              color="primary"
-              disabled={!isDirty || isSubmitting}
-            >
-              {isAdding ? <>Thêm mới</> : <>Chỉnh sửa</>}
-            </Button>
-
-            <Button
-              style={{ height: '3.5rem' }}
-              variant="contained"
-              onClick={() => {
-                router.push(`/word-black-list`);
-              }}
-            >
-              Quay Lại
-            </Button>
-          </Stack>
-        </form>
-      </Container>
-    </MainContent>
+                <CustomButton
+                  content={isAdding ? <>Thêm</> : <>Lưu</>}
+                  type="submit"
+                  sx={isMobile ? { width: 100 } : ''}
+                  theme={isAdding ? 'buttonCreateSm' : ''}
+                  disabled={!isDirty || isSubmitting}
+                />
+              </Stack>
+            </Stack>
+          </form>
+        </Container>
+      </Page>
+    </>
   );
 };
 
