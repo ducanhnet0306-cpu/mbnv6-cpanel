@@ -27,6 +27,7 @@ import {
   DeviceWidth
 } from 'utils';
 import { Button } from '@mui/material';
+import Link from 'next/link';
 
 const limit = 20;
 
@@ -133,12 +134,12 @@ const GROUPS = (() => {
   });
 })();
 
-const PhoneClick = (row, router) => (
-  <Button
-    onClick={() => router.push('/trans#' + stringify({ phone: row.phone }))}
-  >
-    {row.phone}
-  </Button>
+const PhoneClick = row => (
+  <Link href={'/trans#' + stringify({ phone: row.phone })} passHref>
+    <a>
+      <Button>{row.phone}</Button>
+    </a>
+  </Link>
 );
 
 export default function Listing() {
@@ -252,7 +253,7 @@ export default function Listing() {
         id: 'phone',
         label: 'Số điện thoại',
         minWidth: 90,
-        render: x => PhoneClick(x, router)
+        render: x => PhoneClick(x)
       },
       { id: 'full_name', label: 'Tên tài khoản', minWidth: 120 },
 
