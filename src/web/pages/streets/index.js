@@ -19,8 +19,7 @@ import { toast } from 'react-toastify';
 import { cityAction, streetAction } from 'redux/actions';
 import { resources } from 'resources';
 import { DeviceWidth, MSG_TYPES } from 'utils';
-import SimpleTable from 'components/common/simple-table-design';
-import { BackdropLoading } from './../../components/common/backdrop-loading';
+import { BackdropLoading, SimpleTable } from 'components/common';
 
 const defaultSize = 'small';
 const defaultSpacing = 3;
