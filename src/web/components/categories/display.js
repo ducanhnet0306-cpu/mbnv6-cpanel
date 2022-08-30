@@ -1,21 +1,22 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
-  Button,
   Breadcrumbs,
   Chip,
   MenuItem,
   Stack,
-  TextField
+  TextField,
+  Typography
 } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { parse, stringify } from 'query-string';
-import { MainContent } from 'components/layout/common';
+import { MainContent, Box, Page } from 'components/layout/common';
 import { categoryAction } from 'redux/actions';
 import { useRouter } from 'next/router';
 import { toast } from 'react-toastify';
-import { DataTable } from 'components/common';
+import { CustomButton, BackdropLoading } from 'components/common';
 import { MSG_TYPES } from 'utils';
-import { RenderIsActive } from 'components/common';
+import HomeIcon from '@mui/icons-material/Home';
+import SimpleTable from 'components/common/simple-table-design';
 
 function BuildReverseList(array, attribute, current) {
   if (current[attribute] == 0) {
@@ -51,12 +52,12 @@ const display = [
   }
 ];
 
-const actions = cell => {
+function Actions({ item }) {
   const dispatch = useDispatch();
 
   const router = useRouter();
 
-  const { id, code, code_url, name, enabled } = cell.row.original;
+  const { id, code, code_url, name, enabled } = item;
 
   const {
     getCategoriesByParentId: { status }
@@ -80,20 +81,16 @@ const actions = cell => {
 
   return (
     <>
-      <Stack direction="row" justifyContent="center" spacing={2}>
-        <Button
-          color={enabled ? 'error' : 'success'}
+      <Stack direction="row" justifyContent="flex-end" spacing={2}>
+        <CustomButton
+          content={enabled ? <p>Ẩn</p> : <p>Hiện</p>}
           size="small"
-          variant="contained"
           onClick={handleDisplay}
-        >
-          {enabled ? <p>Ẩn</p> : <p>Hiện</p>}
-        </Button>
+        />
 
-        <Button
-          color="warning"
+        <CustomButton
+          content={'Sửa'}
           size="small"
-          variant="contained"
           onClick={e => {
             e.preventDefault();
             router.push(
@@ -105,29 +102,24 @@ const actions = cell => {
               { shallow: true }
             );
           }}
-        >
-          Sửa
-        </Button>
+        />
 
-        <Button
-          color="error"
-          size="small"
-          variant="contained"
-          onClick={handleDelete}
-        >
-          Xóa
-        </Button>
+        <CustomButton content={'Xóa'} size="small" onClick={handleDelete} />
 
-        <Button
-          color="warning"
+        <CustomButton
+          content={'Chuyên mục con'}
           size="small"
-          variant="contained"
           onClick={e => {
             e.preventDefault();
             router.push(
               {
                 pathname: '/categories/by-parent',
-                hash: stringify({ id, status: status, code, name })
+                hash: stringify({
+                  id,
+                  status: status,
+                  code,
+                  name
+                })
               },
               null,
               { shallow: true }
@@ -140,63 +132,59 @@ const actions = cell => {
               })
             );
           }}
-        >
-          Chuyên mục con
-        </Button>
+        />
       </Stack>
     </>
   );
-};
+}
 
 const columns = [
   {
-    Header: '#',
+    label: 'STT',
     headerAlign: 'center',
     align: 'center',
-    accessor: 'index',
-    width: 70
+    id: 'index',
+    minWidth: 70
   },
   {
-    Header: 'Tên',
-    accessor: 'name',
-    width: 100
+    label: 'Tên',
+    id: 'name',
+    minWidth: 170
   },
   {
-    Header: 'Mã',
-    accessor: 'code',
-    width: 50
+    label: 'Mã',
+    id: 'code',
+    minWidth: 50
   },
   {
-    Header: 'Mã URL',
-    accessor: 'code_url',
-    width: 150
+    label: 'Mã URL',
+    id: 'code_url',
+    minWidth: 150
   },
   {
-    Header: 'Icon',
-    accessor: 'icon_url',
-    width: 100
+    label: 'Icon',
+    id: 'icon_url',
+    minWidth: 100
   },
   {
-    Header: 'Hiệu lực',
-    accessor: 'enabled',
-    width: 50,
-    Cell: RenderIsActive
+    label: 'Hiệu lực',
+    id: 'enabled',
+    type: 'checkbox'
   },
   {
-    Header: 'Flow',
-    accessor: 'flow_id',
-    width: 50
+    label: 'Flow',
+    id: 'flow_id',
+    minWidth: 50
   },
   {
-    Header: 'Sắp xếp',
-    accessor: 'sort',
-    width: 50
+    label: 'Sắp xếp',
+    id: 'sort'
   },
   {
-    Header: 'Thao tác',
+    label: 'Thao tác',
     headerAlign: 'center',
-    align: 'center',
-    Cell: cell => actions(cell)
+    align: 'right',
+    render: item => <Actions item={item} />
   }
 ];
 
@@ -313,10 +301,12 @@ const DisplayCategories = () => {
 
   // Render.
   return (
-    <MainContent>
-      <br />
-
+    <>
       <Breadcrumbs separator="›" aria-label="breadcrumb">
+        <Typography>
+          <HomeIcon sx={{ mr: 0.5 }} fontSize="medium" />
+        </Typography>
+
         <Chip
           label="Chuyên mục"
           onClick={() => {
@@ -350,47 +340,13 @@ const DisplayCategories = () => {
           ))}
       </Breadcrumbs>
 
-      <br />
+      <BackdropLoading loading={loading} />
 
-      <h1>Danh sách chuyên mục</h1>
-
-      <br />
-
-      <Stack direction="row" spacing={2}>
-        <TextField
-          select
-          sx={{ width: '25ch' }}
-          variant="outlined"
-          label="Trạng thái"
-          color="primary"
-          value={input.status}
-          onChange={handleChange('status')}
-        >
-          {display.map(x => (
-            <MenuItem key={x.value} value={x.value}>
-              {x.label}
-            </MenuItem>
-          ))}
-        </TextField>
-
-        <Button
-          style={{ height: '3.5rem' }}
-          variant="contained"
-          onClick={() =>
-            getCategoriesByParentId({
-              id: parent_id,
-              status: input.status,
-              offset: 0
-            })
-          }
-        >
-          Hiển thị
-        </Button>
-
-        <Button
-          color="primary"
+      <Page>
+        <CustomButton
+          content="Thêm mới"
+          theme="buttonCreateSm"
           size="small"
-          variant="contained"
           onClick={e => {
             let hash =
               parent_id === 0 ? {} : { parent_id: id, parent_code: code };
@@ -405,24 +361,64 @@ const DisplayCategories = () => {
               { shallow: true }
             );
           }}
-        >
-          Thêm
-        </Button>
-      </Stack>
+        />
+
+        <br />
+
+        <Box fullWidth>
+          <Stack
+            direction={{ xs: 'column', sm: 'row' }}
+            spacing={2}
+            alignItems="center"
+          >
+            <TextField
+              select
+              sx={{ width: '25ch' }}
+              size="small"
+              variant="outlined"
+              label="Trạng thái"
+              color="primary"
+              value={input.status}
+              onChange={handleChange('status')}
+            >
+              {display.map(x => (
+                <MenuItem key={x.value} value={x.value}>
+                  {x.label}
+                </MenuItem>
+              ))}
+            </TextField>
+
+            <CustomButton
+              content="Tìm kiếm"
+              theme="buttonSearchSm"
+              onClick={() =>
+                getCategoriesByParentId({
+                  id: parent_id,
+                  status: input.status,
+                  offset: 0
+                })
+              }
+            />
+          </Stack>
+        </Box>
+      </Page>
 
       <br />
 
-      {results.total > 0 && (
-        <DataTable
-          stickyHeader
-          mode="normal"
-          loading={loading}
-          columns={columns}
-          onChange={handleGet}
-          {...results}
-        />
-      )}
-    </MainContent>
+      <Box
+        fullWidth
+        isPadding={false}
+        style={{ marginBottom: -24, overflow: 'visible' }}
+      >
+        {results.total > 0 && (
+          <SimpleTable
+            columns={columns}
+            onPageChange={handleGet}
+            rows={results.items}
+          />
+        )}
+      </Box>
+    </>
   );
 };
 
