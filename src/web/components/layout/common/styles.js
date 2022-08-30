@@ -69,6 +69,8 @@ const Text = styled.div`
 const CollapseWrapper = styled(Collapse)`
   background-color: #ffffff;
   height: 100%;
+  position: ${({ mobile }) => (mobile ? 'absolute' : '')};
+  z-index: 999;
   /* max-width: 256px; */
 `;
 
