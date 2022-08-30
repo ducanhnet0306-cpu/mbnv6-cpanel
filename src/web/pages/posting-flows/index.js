@@ -11,9 +11,7 @@ import { toast } from 'react-toastify';
 import { postingFlowAction } from 'redux/actions';
 import { resources } from 'resources';
 import { MSG_TYPES, DeviceWidth } from 'utils';
-import { BackdropLoading } from './../../components/common/backdrop-loading';
-import SimpleTable from './../../components/common/simple-table-design';
-import CustomButton from './../../components/common/custom-button/index';
+import { BackdropLoading, CustomButton, SimpleTable } from 'components/common';
 
 const defaultSx = { width: 350 };
 const defaultSize = 'small';
