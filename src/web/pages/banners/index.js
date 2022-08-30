@@ -1,21 +1,19 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import { DatePicker, LoadingButton } from '@mui/lab';
 import {
-  Button,
   FormControl,
   InputLabel,
   MenuItem,
   Select,
   Stack,
-  TextField
+  TextField,
+  useMediaQuery,
+  Dialog
 } from '@mui/material';
-import {
-  Confirmation,
-  DataTable,
-  RenderIsActive,
-  RenderDate
-} from 'components/common';
-import { MainContent } from 'components/layout/common';
+import { Close } from '@mui/icons-material';
+import { BackdropLoading, Confirmation } from 'components/common';
+import CustomButton from 'components/common/custom-button';
+import SimpleTable from 'components/common/simple-table-design';
+import { BreadCrumb, Box, Page } from 'components/layout/common';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { parse, stringify } from 'query-string';
@@ -25,19 +23,15 @@ import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { bannerAction } from 'redux/actions';
 import { resources } from 'resources';
-import {
-  defaultDateFormat,
-  defaultDateMask,
-  formatDateTime,
-  MSG_TYPES
-} from 'utils';
+import { DeviceWidth, MSG_TYPES } from 'utils';
 import * as yup from 'yup';
 
 const defaultSize = 'small';
 const defaultSpacing = 3;
-const defaultSx = { width: 300 };
+const defaultSx = { width: 250 };
 const defaultLimit = 20;
 const defaultPage = 1;
+const BC_data = [{ label: 'Banners' }];
 
 const siteIds = [
   { label: 'Muaban.net', value: 1 },
@@ -53,8 +47,6 @@ const statuses = [
 //   { label: 'Ngày hết hạn', value: 'expired_at' },
 //   { label: 'Ngày tạo', value: 'created' }
 // ];
-
-const dateFormat = 'yyyy-MM-dd';
 
 const schema = yup
   .object({
@@ -86,7 +78,13 @@ const Banners = () => {
   const router = useRouter();
 
   const {
-    getBanners: { pageCount, banners, loading, message: getBannersMessage },
+    getBanners: {
+      total,
+      pageCount,
+      banners,
+      loading,
+      message: getBannersMessage
+    },
     deleteBanner: deleteBannerMessage,
     publishBanner: publishBannerMessage,
     loadSysCodes: loadSysCodesMessage
@@ -95,6 +93,8 @@ const Banners = () => {
   const [curPage, setCurPage] = useState(defaultPage);
   const [openConfirmation, setOpenConfirmation] = useState(false);
   const [idToDelete, setIdToDelete] = useState(null);
+
+  const [openFilterModal, setOpenFilterModal] = useState(false);
 
   const {
     control,
@@ -108,6 +108,13 @@ const Banners = () => {
     resolver: yupResolver(schema),
     mode: 'onBlur'
   });
+
+  // Khi màn hình có width < DeviceWidth.Mobile thì isMobile là true
+  const isMobile = useMediaQuery(`(max-width:${DeviceWidth.Mobile}px)`);
+  // Khi màn hình xoay ngang có height < DeviceWidth.Mobile thì isMobileHorizontal là true
+  const isMobileHorizontal = useMediaQuery(
+    `(max-height:${DeviceWidth.Mobile}px)`
+  );
 
   // Lấy params từ hash route.
   useEffect(() => {
@@ -181,7 +188,7 @@ const Banners = () => {
 
   // Dispatch get banners.
   const filterBanners = data => {
-    // const { start_date, end_date } = data;
+    // const { start_date, end_date } = data  ;
     // if (start_date !== null && end_date !== null) {
     //   data.start_date = formatDateTime(start_date, dateFormat);
     //   data.end_date = formatDateTime(end_date, dateFormat);
@@ -232,7 +239,7 @@ const Banners = () => {
     setIdToDelete(null);
   };
 
-  const pageChangeHandler = (e, page) => {
+  const pageChangeHandler = page => {
     setCurPage(page);
     const data = getValues();
     pushRouteAndGetBanners(data, page);
@@ -242,255 +249,358 @@ const Banners = () => {
     dispatch(bannerAction.loadSysCodes.request({ site_id: 0, page: '' }));
   });
 
-  const columns = useMemo(
-    () => [
-      { Header: '#', accessor: 'index', width: 70 },
-      { accessor: 'id', Header: 'ID' },
-      { Header: 'Tên', accessor: 'name', width: 170 },
-      { Header: 'Trang', accessor: 'page', width: 170 },
-      { Header: 'Vị trí', accessor: 'code', width: 170 },
-      { Header: 'Hiệu lực', accessor: 'publish', Cell: RenderIsActive },
-      {
-        Header: 'Ngày bắt đầu',
-        accessor: 'publish_at',
-        Cell: ({ cell }) => RenderDate({ cell, dateFormat: defaultDateFormat })
-      },
-      {
-        Header: 'Ngày hết hạn',
-        accessor: 'expired_at',
-        Cell: ({ cell }) => RenderDate({ cell, dateFormat: defaultDateFormat })
-      },
-      { Header: 'Ngày cập nhật', accessor: 'updated', Cell: RenderDate },
-      {
-        id: 'commands',
-        Header: '',
-        Cell: cell => {
-          const { id, publish } = cell.row.values;
-          return (
-            <Stack spacing={defaultSpacing} direction="row">
-              <Button
-                variant="outlined"
-                onClick={() => onPublish(id, !publish)}
-              >
-                {publish ? 'Ẩn' : 'Hiển thị'}
-              </Button>
+  const columns = [
+    { label: 'STT', id: 'index', width: 70, align: 'center' },
+    { label: 'Tên', id: 'name', width: 170 },
+    { label: 'Trang', id: 'page', width: 170 },
+    { label: 'Vị trí', id: 'code', width: 170, overflow: 'hidden' },
+    {
+      label: 'Hiệu lực',
+      id: 'publish',
+      type: 'checkbox'
+    },
+    {
+      label: 'Ngày bắt đầu',
+      id: 'publish_at',
+      type: 'date'
+    },
+    {
+      label: 'Ngày hết hạn',
+      id: 'expired_at',
+      type: 'date'
+    },
+    {
+      label: 'Ngày cập nhật',
+      id: 'updated',
+      type: 'datetime'
+    },
+    {
+      id: 'commands',
+      label: 'Thao tác',
+      align: 'right',
+      render: item => renderFunctions(item)
+    }
+  ];
 
-              <Button
-                variant="outlined"
-                onClick={() =>
-                  router.push(
-                    { pathname: '/banners/edit', hash: stringify({ id }) },
-                    null,
-                    { shallow: true }
-                  )
-                }
-              >
-                Sửa
-              </Button>
+  const renderFunctions = item => {
+    const { id, publish } = item;
+    return (
+      <Stack spacing={defaultSpacing} direction="row">
+        <CustomButton
+          content={publish ? 'Ẩn' : 'Hiện'}
+          onClick={() => onPublish(id, !publish)}
+        />
+        <CustomButton
+          content="Sửa"
+          onClick={() =>
+            router.push(
+              { pathname: '/banners/edit', hash: stringify({ id }) },
+              null,
+              { shallow: true }
+            )
+          }
+        />
+        <CustomButton content="Xoá" onClick={() => onDelete(id)} />
+      </Stack>
+    );
+  };
 
-              <Button
-                color="error"
-                variant="outlined"
-                onClick={() => onDelete(id)}
-              >
-                Xoá
-              </Button>
-            </Stack>
-          );
-        }
-      }
-    ],
-    []
-  );
+  const handleCloseModal = () => {
+    setOpenFilterModal(false);
+  };
+
+  const handleOpenModal = () => {
+    setOpenFilterModal(true);
+  };
+
+  // handle filter when open popup
+  const handleFilterModal = useDefault => {
+    let params = getValues();
+
+    // set default for filters
+    if (useDefault) {
+      params = {
+        ...formDefaultValues,
+        limit: defaultLimit,
+        offset: 0
+      };
+      reset(params);
+    }
+
+    // setUseFilter(true);
+    if (!useDefault) {
+      onSubmit(params);
+      setOpenFilterModal(false);
+    }
+  };
+
+  const renderContent = () => {
+    return (
+      <>
+        <Stack
+          direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
+          spacing={defaultSpacing}
+          alignItems="center"
+        >
+          <FormControl sx={defaultSx}>
+            <InputLabel id="site_id_label">Website</InputLabel>
+            <Controller
+              name="site_id"
+              control={control}
+              render={({ field }) => (
+                <Select
+                  {...field}
+                  labelId="site_id_label"
+                  label="Website"
+                  size={defaultSize}
+                >
+                  {siteIds.map(item => (
+                    <MenuItem key={item.value} value={item.value}>
+                      {item.label}
+                    </MenuItem>
+                  ))}
+                </Select>
+              )}
+            />
+          </FormControl>
+
+          <FormControl sx={defaultSx}>
+            <InputLabel id="status_label">Trạng thái</InputLabel>
+            <Controller
+              name="status"
+              control={control}
+              render={({ field }) => (
+                <Select
+                  {...field}
+                  labelId="status_label"
+                  label="Trạng thái"
+                  size={defaultSize}
+                >
+                  {statuses.map(item => (
+                    <MenuItem key={item.value} value={item.value}>
+                      {item.label}
+                    </MenuItem>
+                  ))}
+                </Select>
+              )}
+            />
+          </FormControl>
+
+          <Controller
+            name="page"
+            control={control}
+            render={({ field }) => (
+              <TextField
+                {...field}
+                label="Trang"
+                sx={defaultSx}
+                size={defaultSize}
+              />
+            )}
+          />
+
+          {/* <FormControl fullWidth>
+            <InputLabel id="date_field_label">Loại thời gian</InputLabel>
+            <Controller
+              name="date_field"
+              control={control}
+              render={({ field }) => (
+                <Select
+                  {...field}
+                  labelId="date_field_label"
+                  label="Loại thời gian"
+                  
+                  size={defaultSize}
+                >
+                  {dateFields.map(item => (
+                    <MenuItem key={item.value} value={item.value}>
+                      {item.label}
+                    </MenuItem>
+                  ))}
+                </Select>
+              )}
+            />
+          </FormControl>
+
+          <Controller
+            name="start_date"
+            control={control}
+            render={({ field }) => (
+              <DatePicker
+                {...field}
+                label="Ngày bắt đầu"
+                inputFormat={defaultDateFormat}
+                mask={defaultDateMask}
+                maxDate={watch('end_date') || null}
+                renderInput={params => (
+                  <TextField
+                    {...params}
+                    size={defaultSize}
+                    
+                    error={!!errors.start_date}
+                    helperText={errors.start_date?.message}
+                  />
+                )}
+              />
+            )}
+          />
+
+          <Controller
+            name="end_date"
+            control={control}
+            render={({ field }) => (
+              <DatePicker
+                {...field}
+                label="Ngày kết thúc"
+                inputFormat={defaultDateFormat}
+                mask={defaultDateMask}
+                minDate={watch('start_date')}
+                renderInput={params => (
+                  <TextField
+                    {...params}
+                    size={defaultSize}
+                    
+                    error={!!errors.end_date}
+                    helperText={errors.end_date?.message}
+                  />
+                )}
+              />
+            )}
+          /> */}
+
+          <Controller
+            name="keyword"
+            control={control}
+            render={({ field }) => (
+              <TextField
+                {...field}
+                label="Từ khóa"
+                sx={defaultSx}
+                size={defaultSize}
+              />
+            )}
+          />
+        </Stack>
+        <Stack
+          direction="row"
+          spacing={{ xs: 1, sm: 2, md: 4 }}
+          alignItems="center"
+          margin={isMobile ? 3 : 1.5}
+        >
+          <CustomButton
+            content="Xóa bộ lọc"
+            hidden={!isMobile}
+            onClick={() => handleFilterModal(true)}
+          />
+          <CustomButton
+            content="Tìm kiếm"
+            theme="buttonSearchSm"
+            hidden={!isMobile}
+            onClick={() => {
+              handleFilterModal(false);
+            }}
+          />
+        </Stack>
+      </>
+    );
+  };
 
   return (
     <>
       <Head>
         <title>{`${resources.banner.pageTitle} | ${resources.banner.listPageTitle}`}</title>
       </Head>
-
-      <MainContent>
-        <h1>Quản lý Banner</h1>
-
-        <form onSubmit={handleSubmit(onSubmit)}>
-          <Stack spacing={defaultSpacing}>
-            <FormControl fullWidth>
-              <InputLabel id="site_id_label">Website</InputLabel>
-              <Controller
-                name="site_id"
-                control={control}
-                render={({ field }) => (
-                  <Select
-                    {...field}
-                    labelId="site_id_label"
-                    label="Website"
-                    sx={defaultSx}
-                    size={defaultSize}
-                  >
-                    {siteIds.map(item => (
-                      <MenuItem key={item.value} value={item.value}>
-                        {item.label}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                )}
-              />
-            </FormControl>
-
-            <FormControl fullWidth>
-              <InputLabel id="status_label">Trạng thái</InputLabel>
-              <Controller
-                name="status"
-                control={control}
-                render={({ field }) => (
-                  <Select
-                    {...field}
-                    labelId="status_label"
-                    label="Trạng thái"
-                    sx={defaultSx}
-                    size={defaultSize}
-                  >
-                    {statuses.map(item => (
-                      <MenuItem key={item.value} value={item.value}>
-                        {item.label}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                )}
-              />
-            </FormControl>
-
-            <Controller
-              name="page"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  sx={defaultSx}
-                  label="Trang"
-                  size={defaultSize}
-                />
-              )}
-            />
-
-            {/* <FormControl fullWidth>
-              <InputLabel id="date_field_label">Loại thời gian</InputLabel>
-              <Controller
-                name="date_field"
-                control={control}
-                render={({ field }) => (
-                  <Select
-                    {...field}
-                    labelId="date_field_label"
-                    label="Loại thời gian"
-                    sx={defaultSx}
-                    size={defaultSize}
-                  >
-                    {dateFields.map(item => (
-                      <MenuItem key={item.value} value={item.value}>
-                        {item.label}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                )}
-              />
-            </FormControl>
-
-            <Controller
-              name="start_date"
-              control={control}
-              render={({ field }) => (
-                <DatePicker
-                  {...field}
-                  label="Ngày bắt đầu"
-                  inputFormat={defaultDateFormat}
-                  mask={defaultDateMask}
-                  maxDate={watch('end_date') || null}
-                  renderInput={params => (
+      <BackdropLoading loading={loading} />
+      <Page BreadcrumbRender={<BreadCrumb options={BC_data} />}>
+        <CustomButton
+          theme="buttonCreateSm"
+          content="Thêm mới"
+          onClick={onAdd}
+        />
+        <br />
+        <Box fullWidth>
+          <form onSubmit={handleSubmit(onSubmit)}>
+            {isMobile ? (
+              <Dialog
+                // fullScreen
+                open={openFilterModal}
+                onClose={handleCloseModal}
+              >
+                <Stack
+                  direction="row"
+                  justifyContent="space-between"
+                  margin={3}
+                >
+                  <h2>Bộ lọc</h2>
+                  <Close onClick={handleCloseModal} />
+                </Stack>
+                <br />
+                {renderContent()}
+              </Dialog>
+            ) : (
+              <>{renderContent()}</>
+            )}
+            <Stack direction="row" spacing={{ xs: 1, sm: 2, md: 3 }}>
+              {isMobile ? (
+                <Controller
+                  name="keyword"
+                  control={control}
+                  render={({ field }) => (
                     <TextField
-                      {...params}
-                      size={defaultSize}
+                      {...field}
+                      label="Từ khóa"
                       sx={defaultSx}
-                      error={!!errors.start_date}
-                      helperText={errors.start_date?.message}
+                      size={defaultSize}
                     />
                   )}
                 />
-              )}
-            />
+              ) : null}
+              <CustomButton
+                type="submit"
+                content="Tìm kiếm"
+                theme="buttonSearchSm"
+                showOnlyStartIcon={isMobile}
+              />
+              <CustomButton content="Áp dụng" onClick={() => onLoadBanners()} />
+              <CustomButton
+                content="Bộ lọc"
+                theme="buttonFilterSm"
+                hidden={!isMobile}
+                onClick={() => handleOpenModal()}
+                showOnlyStartIcon={isMobile}
+              />
+            </Stack>
+          </form>
+        </Box>
+        <Box
+          fullWidth
+          isPadding={false}
+          style={{
+            marginBottom: -24,
+            overflow: isMobileHorizontal ? 'visible' : 'hidden'
+          }}
+        >
+          <SimpleTable
+            columns={columns}
+            rows={banners}
+            page={curPage}
+            count={pageCount}
+            limit={defaultLimit}
+            total={total}
+            onPageChange={pageChangeHandler}
+          />
 
-            <Controller
-              name="end_date"
-              control={control}
-              render={({ field }) => (
-                <DatePicker
-                  {...field}
-                  label="Ngày kết thúc"
-                  inputFormat={defaultDateFormat}
-                  mask={defaultDateMask}
-                  minDate={watch('start_date')}
-                  renderInput={params => (
-                    <TextField
-                      {...params}
-                      size={defaultSize}
-                      sx={defaultSx}
-                      error={!!errors.end_date}
-                      helperText={errors.end_date?.message}
-                    />
-                  )}
-                />
-              )}
-            /> */}
-
-            <Controller
-              name="keyword"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  sx={defaultSx}
-                  label="Từ khóa"
-                  size={defaultSize}
-                />
-              )}
-            />
-          </Stack>
-
-          <Stack spacing={defaultSpacing} direction="row" sx={{ marginTop: 3 }}>
-            <LoadingButton type="submit" variant="outlined" loading={loading}>
-              Hiển thị
-            </LoadingButton>
-            <Button variant="outlined" onClick={onAdd}>
-              Thêm mới
-            </Button>
-            <Button variant="outlined" onClick={() => onLoadBanners()}>
-              Áp dụng
-            </Button>
-          </Stack>
-        </form>
-
-        <DataTable
-          stickyHeader
-          columns={columns}
-          items={banners}
-          limit={defaultLimit}
-          loading={loading}
-          mode="normal"
-          page={curPage}
-          pageCount={pageCount}
-          onChange={pageChangeHandler}
-        />
-
-        {/* Confirmations */}
-        <Confirmation
-          title="Xác nhận xóa"
-          content="Bạn chắc chắn muốn xóa banner chứ?"
-          open={openConfirmation}
-          data={idToDelete}
-          onConfirm={onConfirmDelete}
-          onCancel={onCancelDelete}
-        />
-      </MainContent>
+          {/* Confirmations */}
+          <Confirmation
+            title="Xác nhận xóa"
+            content="Bạn chắc chắn muốn xóa banner chứ?"
+            open={openConfirmation}
+            data={idToDelete}
+            onConfirm={onConfirmDelete}
+            onCancel={onCancelDelete}
+          />
+        </Box>
+      </Page>
     </>
   );
 };
