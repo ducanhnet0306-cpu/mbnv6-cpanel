@@ -71,7 +71,8 @@ export default function bannerReducer(state = initialState, action) {
           ...state.getBanners,
           loading: false,
           pageCount: pageInfo.pageCount,
-          banners
+          banners,
+          total
         }
       };
     case bannerAction.getBanners.FAILURE:
