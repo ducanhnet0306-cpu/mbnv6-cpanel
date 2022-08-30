@@ -314,29 +314,15 @@ const Account = () => {
           }
         />
 
-        {isMobile ? (
-          <div style={{ position: 'absolute', top: 15, right: 15 }}>
-            <SimpleButtonGroup
-              buttonGroup={buttonGroup(row, setUserToChangeType)}
-              height={20}
-              width={20}
-              minWidth={1}
-              padding={0}
-              borderRadius="50%"
-              startIcon={<MoreVert sx={{ color: 'white' }} />}
-            />
-          </div>
-        ) : (
-          <SimpleButtonGroup
-            buttonGroup={buttonGroup(row, setUserToChangeType)}
-            height={20}
-            width={20}
-            minWidth={1}
-            padding={0}
-            borderRadius="50%"
-            startIcon={<MoreVert sx={{ color: 'white' }} />}
-          />
-        )}
+        <SimpleButtonGroup
+          buttonGroup={buttonGroup(row, setUserToChangeType)}
+          height={25}
+          width={25}
+          minWidth={1}
+          padding={0}
+          borderRadius="50%"
+          startIcon={<MoreVert sx={{ color: 'white' }} />}
+        />
       </Stack>
     );
   };
