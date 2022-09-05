@@ -1,21 +1,14 @@
-import { LoadingButton } from '@mui/lab';
 import {
-  Button,
   FormControl,
   InputLabel,
   MenuItem,
   Select,
   Stack,
-  TextField
+  TextField,
+  useMediaQuery
 } from '@mui/material';
-import {
-  Confirmation,
-  DataTable,
-  RenderIsActive,
-  RenderDate,
-  Title
-} from 'components/common';
-import { MainContent } from 'components/layout/common';
+import { Confirmation, CustomButton } from 'components/common';
+import { BreadCrumb, Page, Box } from 'components/layout/common';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { parse, stringify } from 'query-string';
@@ -25,18 +18,20 @@ import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { cityAction, streetAction } from 'redux/actions';
 import { resources } from 'resources';
-import { MSG_TYPES } from 'utils';
+import { DeviceWidth, MSG_TYPES } from 'utils';
+import { BackdropLoading, SimpleTable } from 'components/common';
 
 const defaultSize = 'small';
 const defaultSpacing = 3;
 const defaultSx = { width: 300 };
 const defaultLimit = 20;
 const defaultPage = 1;
+const BC_data = [{ label: 'Đường' }];
 
 const statuses = [
   { label: 'Tất cả', value: 0 },
-  { label: 'Chưa duyệt', value: 1 },
-  { label: 'Đã duyệt', value: 2 }
+  { label: 'Chưa duyệt', value: 2 },
+  { label: 'Đã duyệt', value: 1 }
 ];
 
 const formDefaultValues = {
@@ -45,18 +40,21 @@ const formDefaultValues = {
   status: statuses[0].value,
   keyword: ''
 };
-
 let cities = [];
-
 const Streets = () => {
   const dispatch = useDispatch();
   const router = useRouter();
-
   const {
     citiesConfig: { citiesConfigs }
   } = useSelector(state => state.city);
   const {
-    getStreets: { pageCount, streets, loading, message: getStreetsMessage },
+    getStreets: {
+      pageCount,
+      streets,
+      loading,
+      message: getStreetsMessage,
+      total
+    },
     deleteStreet: deleteStreetMessage
   } = useSelector(state => state.street);
 
@@ -64,11 +62,11 @@ const Streets = () => {
   const [curPage, setCurPage] = useState(defaultPage);
   const [openConfirmation, setOpenConfirmation] = useState(false);
   const [idToDelete, setIdToDelete] = useState(null);
-
   const { control, handleSubmit, reset, getValues, watch, setValue } = useForm({
     defaultValues: formDefaultValues,
     mode: 'onBlur'
   });
+  const isMobile = useMediaQuery(`(max-width:${DeviceWidth.Mobile}px)`);
 
   // Fetch cities config.
   useEffect(() => {
@@ -76,7 +74,6 @@ const Streets = () => {
       dispatch(cityAction.getCitiesConfig.request());
     }
   }, []);
-
   // Chọn Tỉnh/thành và Quận/Huyện, nếu route có city_id, district_id thì
   // set giá trị tương ứng, không thì lấy item đầu tiên.
   useEffect(() => {
@@ -87,7 +84,6 @@ const Streets = () => {
       cityIds.forEach(cityId => {
         cities.push(citiesConfigs[cityId]);
       });
-
       let defaultCityId = cities[0].id;
       let defaultDistrictId = '';
       if (location.hash) {
@@ -100,7 +96,6 @@ const Streets = () => {
       } else {
         setValue('city_id', defaultCityId);
       }
-
       // Lấy danh sách Quận/Huyện.
       const districts = [];
       const districtIds = citiesConfigs[defaultCityId]?.childs || [];
@@ -114,12 +109,10 @@ const Streets = () => {
       setValue('district_id', defaultDistrictId);
     }
   }, [citiesConfigs]);
-
   // Clear reducer when unmount.
   useEffect(() => {
     return () => dispatch(streetAction.clearAllGetStreets());
   }, []);
-
   // Get data message.
   useEffect(() => {
     if (getStreetsMessage.content) {
@@ -127,7 +120,6 @@ const Streets = () => {
       toast(content, { type });
     }
   }, [getStreetsMessage]);
-
   // Delete message.
   useEffect(() => {
     if (deleteStreetMessage.content) {
@@ -145,18 +137,15 @@ const Streets = () => {
       }
     }
   }, [deleteStreetMessage]);
-
   // Dispatch get streets.
   const filterData = data => {
     dispatch(streetAction.getStreets.request(data));
   };
-
   const onSubmit = data => {
     // Reset trang đầu tiên.
     setCurPage(defaultPage);
     pushRouteAndGetStreets(data, defaultPage);
   };
-
   /** router.push có hash, sau đó dispatch lấy ds đường. */
   const pushRouteAndGetStreets = (data, page) => {
     data.offset = page > 1 ? (page - 1) * defaultLimit : 0;
@@ -166,32 +155,27 @@ const Streets = () => {
     });
     filterData(data);
   };
-
   const onAdd = () => {
     router.push({ pathname: '/streets/add' }, undefined, { shallow: true });
   };
-
   const onDelete = useCallback(id => {
     setOpenConfirmation(true);
     setIdToDelete(id);
   });
-
   const onConfirmDelete = id => {
     setOpenConfirmation(false);
     dispatch(streetAction.deleteStreet.request({ id }));
   };
-
   const onCancelDelete = () => {
     setOpenConfirmation(false);
     setIdToDelete(null);
   };
 
-  const pageChangeHandler = (e, page) => {
+  const pageChangeHandler = page => {
     setCurPage(page);
     const data = getValues();
     pushRouteAndGetStreets(data, page);
   };
-
   const onCityChange = (e, field) => {
     const { value: city_id } = e.target;
     if (city_id > 0) {
@@ -203,46 +187,59 @@ const Streets = () => {
       setValue('district_id', districts[0].id);
       setDistricts(districts);
     }
-
     field.onChange(e);
   };
 
   const columns = useMemo(
     () => [
-      { Header: '#', accessor: 'index', width: 70 },
-      { accessor: 'id', Header: 'ID' },
-      { Header: 'Tên', accessor: 'name', width: 170 },
-      { Header: 'Hiệu lực', accessor: 'enabled', Cell: RenderIsActive },
-      { Header: 'Duyệt', accessor: 'is_approved', Cell: RenderIsActive },
-      { Header: 'Ngày tạo', accessor: 'created', Cell: RenderDate },
-      { Header: 'Ngày cập nhật', accessor: 'updated', Cell: RenderDate },
+      { id: 'index', type: 'index', label: 'Stt', minWidth: 30 },
+      { label: 'Tên', id: 'name', width: 170 },
+      {
+        label: 'Hiệu lực',
+        id: ' is_approved',
+        type: 'checkbox'
+      },
+      {
+        label: 'Duyệt',
+        id: 'enabled',
+        type: 'checkbox'
+      },
+      {
+        label: 'Ngày tạo',
+        id: 'created',
+        type: 'datetime'
+      },
+      {
+        label: 'Ngày cập nhật',
+        id: 'updated',
+        type: 'datetime'
+      },
       {
         id: 'commands',
-        Header: '',
-        Cell: cell => {
-          const { id } = cell.row.values;
+        label: 'Thao tác',
+        align: 'right',
+        render: item => {
           return (
-            <Stack spacing={defaultSpacing} direction="row">
-              <Button
-                variant="outlined"
+            <Stack
+              spacing={defaultSpacing}
+              direction="row"
+              justifyContent="flex-end"
+            >
+              <CustomButton
+                content="Sửa"
                 onClick={() =>
                   router.push(
-                    { pathname: '/streets/edit', hash: stringify({ id }) },
+                    {
+                      pathname: '/streets/edit',
+                      hash: stringify({ id: item.id })
+                    },
                     null,
                     { shallow: true }
                   )
                 }
-              >
-                Sửa
-              </Button>
+              />
 
-              <Button
-                color="error"
-                variant="outlined"
-                onClick={() => onDelete(id)}
-              >
-                Xoá
-              </Button>
+              <CustomButton content="Xóa" onClick={() => onDelete(item.id)} />
             </Stack>
           );
         }
@@ -250,136 +247,148 @@ const Streets = () => {
     ],
     []
   );
-
   return (
     <>
       <Head>
         <title>{`${resources.street.pageTitle} | ${resources.street.listPageTitle}`}</title>
       </Head>
 
-      <MainContent>
-        <Title name="Danh sách tên đường" />
+      <BackdropLoading loading={loading} />
 
-        <form onSubmit={handleSubmit(onSubmit)}>
-          <Stack spacing={defaultSpacing}>
-            <FormControl fullWidth>
-              <InputLabel id="city_label">Tỉnh/thành</InputLabel>
-              <Controller
-                name="city_id"
-                control={control}
-                render={({ field }) => (
-                  <Select
-                    {...field}
-                    labelId="city_label"
-                    label="Tỉnh/thành"
-                    sx={defaultSx}
-                    size={defaultSize}
-                    onChange={e => onCityChange(e, field)}
-                  >
-                    {cities.map(item => (
-                      <MenuItem key={item.id} value={item.id}>
-                        {item.name}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                )}
-              />
-            </FormControl>
+      <Page BreadcrumbRender={<BreadCrumb options={BC_data} />}>
+        <CustomButton
+          theme="buttonCreateSm"
+          content="Thêm mới"
+          onClick={onAdd}
+        />
 
-            <FormControl fullWidth>
-              <InputLabel id="district_label">Quận/huyện</InputLabel>
-              <Controller
-                name="district_id"
-                control={control}
-                render={({ field }) => (
-                  <Select
-                    {...field}
-                    labelId="district_label"
-                    label="Quận/huyện"
-                    sx={defaultSx}
-                    size={defaultSize}
-                  >
-                    {districts.map(item => (
-                      <MenuItem key={item.id} value={item.id}>
-                        {item.name}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                )}
-              />
-            </FormControl>
+        <br />
 
-            <FormControl fullWidth>
-              <InputLabel id="status_label">Trạng thái</InputLabel>
-              <Controller
-                name="status"
-                control={control}
-                render={({ field }) => (
-                  <Select
-                    {...field}
-                    labelId="status_label"
-                    label="Trạng thái"
-                    sx={defaultSx}
-                    size={defaultSize}
-                  >
-                    {statuses.map(item => (
-                      <MenuItem key={item.value} value={item.value}>
-                        {item.label}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                )}
-              />
-            </FormControl>
-
-            <Controller
-              name="keyword"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  sx={defaultSx}
-                  label="Từ khóa"
-                  size={defaultSize}
+        <Box fullWidth>
+          <form onSubmit={handleSubmit(onSubmit)}>
+            <Stack
+              direction={{ xs: 'column', sm: 'row' }}
+              spacing={{ xs: 1, sm: 2, md: 2 }}
+              alignItems="center"
+            >
+              <FormControl sx={!isMobile ? defaultSx : { width: '200px' }}>
+                <InputLabel id="city_label">Tỉnh/thành</InputLabel>
+                <Controller
+                  name="city_id"
+                  control={control}
+                  render={({ field }) => (
+                    <Select
+                      {...field}
+                      labelId="city_label"
+                      label="Tỉnh/thành"
+                      size={defaultSize}
+                      onChange={e => onCityChange(e, field)}
+                    >
+                      {cities.map(item => (
+                        <MenuItem key={item.id} value={item.id}>
+                          {item.name}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  )}
                 />
-              )}
-            />
-          </Stack>
+              </FormControl>
 
-          <Stack spacing={defaultSpacing} direction="row" sx={{ marginTop: 3 }}>
-            <LoadingButton type="submit" variant="outlined" loading={loading}>
-              Hiển thị
-            </LoadingButton>
-            <Button variant="outlined" onClick={onAdd}>
-              Thêm mới
-            </Button>
-          </Stack>
-        </form>
+              <FormControl sx={!isMobile ? defaultSx : { width: '200px' }}>
+                <InputLabel id="district_label">Quận/huyện</InputLabel>
+                <Controller
+                  name="district_id"
+                  control={control}
+                  render={({ field }) => (
+                    <Select
+                      {...field}
+                      labelId="district_label"
+                      label="Quận/huyện"
+                      size={defaultSize}
+                    >
+                      {districts.map(item => (
+                        <MenuItem key={item.id} value={item.id}>
+                          {item.name}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  )}
+                />
+              </FormControl>
+            </Stack>
 
-        <DataTable
-          stickyHeader
-          columns={columns}
-          items={streets}
-          limit={defaultLimit}
-          loading={loading}
-          mode="normal"
-          page={curPage}
-          pageCount={pageCount}
-          onChange={pageChangeHandler}
-        />
+            <Stack
+              direction={{ xs: 'column', sm: 'row' }}
+              spacing={{ xs: 1, sm: 2, md: 2 }}
+              alignItems="center"
+              marginTop={3}
+            >
+              <FormControl sx={!isMobile ? defaultSx : { width: '200px' }}>
+                <InputLabel id="status_label">Trạng thái</InputLabel>
+                <Controller
+                  name="status"
+                  control={control}
+                  render={({ field }) => (
+                    <Select
+                      {...field}
+                      labelId="status_label"
+                      label="Trạng thái"
+                      size={defaultSize}
+                    >
+                      {statuses.map(item => (
+                        <MenuItem key={item.value} value={item.value}>
+                          {item.label}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  )}
+                />
+              </FormControl>
 
-        {/* Confirmations */}
-        <Confirmation
-          title="Xác nhận xóa"
-          content="Bạn chắc chắn muốn xóa tên đường chứ?"
-          open={openConfirmation}
-          data={idToDelete}
-          onConfirm={onConfirmDelete}
-          onCancel={onCancelDelete}
-        />
-      </MainContent>
+              <FormControl sx={!isMobile ? defaultSx : { width: '200px' }}>
+                <Controller
+                  name="keyword"
+                  control={control}
+                  render={({ field }) => (
+                    <TextField {...field} label="Từ khóa" size={defaultSize} />
+                  )}
+                />
+              </FormControl>
+
+              <CustomButton
+                type="submit"
+                content="Tìm kiếm"
+                theme="buttonSearchSm"
+              />
+            </Stack>
+          </form>
+        </Box>
+
+        <Box
+          fullWidth
+          isPadding={false}
+          style={{ marginBottom: -24, overflow: 'visible' }}
+        >
+          <SimpleTable
+            columns={columns}
+            rows={streets}
+            page={curPage}
+            count={pageCount}
+            total={total}
+            onPageChange={pageChangeHandler}
+          />
+        </Box>
+      </Page>
+
+      <Confirmation
+        title="Xác nhận xóa"
+        content="Bạn chắc chắn muốn xóa tên đường chứ?"
+        open={openConfirmation}
+        data={idToDelete}
+        onConfirm={onConfirmDelete}
+        onCancel={onCancelDelete}
+      />
     </>
   );
 };
-
 export default Streets;

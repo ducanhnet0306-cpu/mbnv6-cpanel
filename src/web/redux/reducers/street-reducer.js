@@ -70,7 +70,8 @@ export default function streetReducer(state = initialState, action) {
           ...state.getStreets,
           loading: false,
           pageCount: pageInfo.pageCount,
-          streets
+          streets,
+          total
         }
       };
     case streetAction.getStreets.FAILURE:
