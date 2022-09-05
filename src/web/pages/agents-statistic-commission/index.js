@@ -26,6 +26,7 @@ import {
 } from 'utils';
 import { Button } from '@mui/material';
 import { useGetUsernameById } from 'hooks';
+import Link from 'next/link';
 
 const limit = 20;
 
@@ -56,17 +57,18 @@ const KeywordTypeData = [
   { value: 3, label: 'Email' }
 ];
 
-const PhoneClick = (row, router) => (
-  <Button
-    onClick={() =>
-      router.push(
-        '/agents#' + stringify({ keyword: row.phone, keyword_type: 1 })
-      )
-    }
-  >
-    {row.phone}
-  </Button>
-);
+const PhoneClick = row => {
+  return (
+    <Link
+      href={'/agents#' + stringify({ keyword: row.phone, keyword_type: 1 })}
+      passHref
+    >
+      <a>
+        <Button>{row.phone}</Button>
+      </a>
+    </Link>
+  );
+};
 
 export default function Listing() {
   const router = useRouter();
@@ -183,7 +185,7 @@ export default function Listing() {
         id: 'phone',
         label: 'Số điện thoại',
         minWidth: 90,
-        render: x => PhoneClick(x, router)
+        render: x => PhoneClick(x)
       },
       { id: 'agent_name', label: 'Tên đại lý', minWidth: 90 },
       { id: 'contract_no', label: 'Số hợp đồng', minWidth: 90 },

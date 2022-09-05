@@ -4,6 +4,7 @@ import { BackdropLoading, ComboBox, SelectFilter } from 'components/common';
 import CustomButton from 'components/common/custom-button';
 import SimpleTable from 'components/common/simple-table-design';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
+import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { parse, stringify } from 'query-string';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -74,10 +75,12 @@ const PhoneClick = (row, router) => (
   </Button>
 );
 
-const TransferClick = (row, router) => (
-  <Button onClick={() => router.push('/paygate-transfers/send/add')}>
-    {formatOnlyNumber(row.debt_amount)}
-  </Button>
+const TransferClick = row => (
+  <Link href={'/paygate-transfers/send/add'} passHref>
+    <a>
+      <Button>{formatOnlyNumber(row.debt_amount)}</Button>
+    </a>
+  </Link>
 );
 
 export default function Listing() {
@@ -212,7 +215,7 @@ export default function Listing() {
         label: 'Chưa nộp',
         minWidth: 130,
         align: 'right',
-        render: x => TransferClick(x, router)
+        render: x => TransferClick(x)
       }
     ];
   }, [router]);
