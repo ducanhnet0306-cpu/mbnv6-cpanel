@@ -97,7 +97,7 @@ function renderImage(value) {
   return <img key="_" src={value} />;
 }
 
-function RenderRow(columns, rows) {
+function RenderRow(columns, rows, indexKey) {
   const totalRow = { id: '_total' };
   let hasTotalRow = false;
   columns.forEach(x => {
@@ -114,7 +114,9 @@ function RenderRow(columns, rows) {
 
   const renderRow = rows.map((row, index) => {
     return (
-      <StyledTableRow key={row?.id !== undefined ? row.id : index}>
+      <StyledTableRow
+        key={row?.id !== undefined && indexKey === false ? row.id : index}
+      >
         {columns.map(column => {
           let value = row[column.id];
           if (column.hasTotal && index < rows.length) {
@@ -229,6 +231,7 @@ export default function SimpleTable({
   sx = {},
   page,
   count,
+  indexKey,
   onPageChange,
   dynamicPage,
   limit, // only for dynamicPage
