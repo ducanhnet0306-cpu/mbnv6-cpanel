@@ -36,7 +36,7 @@ function Page({ BreadcrumbRender, handleAdd, children }) {
 }
 
 const Box = styled.div`
-  ${props => props.isPadding && 'padding: 24px;'}
+  ${props => props.isPadding && 'padding: 20px;'}
   gap: 10px;
   background: white;
   border-radius: 12px;

@@ -96,7 +96,8 @@ export default function postingFlowReducer(state = initialState, action) {
           ...state.getPostingFlows,
           loading: false,
           pageCount: pageInfo.pageCount,
-          postingFlows
+          postingFlows,
+          total
         }
       };
 
