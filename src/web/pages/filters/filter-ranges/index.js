@@ -1,14 +1,19 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/router';
 import { useDispatch, useSelector } from 'react-redux';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
 import SimpleTable from 'components/common/simple-table-design';
 import { parse, stringify } from 'query-string';
 import { filterRangeAction } from 'redux/actions';
-import { Stack } from '@mui/material';
+import { Stack, useMediaQuery } from '@mui/material';
 import CustomButton from 'components/common/custom-button';
 import { toast } from 'react-toastify';
-import { Loading } from 'components/common';
+import { BackdropLoading, Confirmation, Loading } from 'components/common';
+import { DeviceWidth } from 'utils';
+import Head from 'next/head';
+
+const defaultSpacing = 2;
+const BC_data = [{ label: 'Danh sách bộ lọc' }, { label: 'Khoảng giá trị' }];
 
 const FilterRanges = () => {
   const dispatch = useDispatch();
@@ -19,6 +24,13 @@ const FilterRanges = () => {
   const { loading: updating, message: updateResult } = updateState;
   const { loading, result } = filterRangesByFilterId;
   const [filterId, setFilterId] = useState(undefined);
+  const [openConfirmation, setOpenConfirmation] = useState(false);
+  const [idToDelete, setIdToDelete] = useState(null);
+
+  // Khi màn hình xoay ngang có height < DeviceWidth.Mobile thì isMobileHorizontal là true
+  const isMobileHorizontal = useMediaQuery(
+    `(max-height:${DeviceWidth.Mobile}px)`
+  );
 
   useEffect(() => {
     let { id } = parse(location.hash, { parseNumbers: true });
@@ -53,95 +65,119 @@ const FilterRanges = () => {
     }
   }, [refesh]);
 
-  const columns = useMemo(() => {
-    return [
-      { label: 'Tên', id: 'name', minWidth: 70 },
-      { label: 'Giá trị', id: 'value', minWidth: 70 },
-      {
-        label: 'Khoảng giá trị',
-        minWidth: 70,
-        render: item => {
-          return <>{item.from_value + '->' + item.to_value}</>;
-        }
-      },
-      { label: 'Thứ tự', id: 'sort', minWidth: 10 },
-      {
-        label: 'Thao  tác',
-        id: 'functions',
-        align: 'right',
-        render: item => (
-          <Stack direction="row" spacing={1} justifyContent="flex-end">
-            <CustomButton
-              content="Sửa"
-              onClick={() => {
-                router.push(
-                  {
-                    pathname: '/filters/filter-ranges/edit',
-                    hash: stringify({ id: item.id })
-                  },
-                  null,
-                  { shallow: true }
-                );
-              }}
-            />
-            <CustomButton
-              content="Xóa"
-              onClick={() =>
-                dispatch(
-                  filterRangeAction.deleteFilterRange.request({ id: item.id })
-                )
-              }
-            />
-          </Stack>
-        )
+  // Confirmations delete
+  const onDeleteFilterHandler = () => {
+    dispatch(filterRangeAction.deleteFilterRange.request({ id: idToDelete }));
+    handleClose();
+  };
+
+  const onDelete = id => {
+    setOpenConfirmation(true);
+    setIdToDelete(id);
+  };
+  const handleClose = () => {
+    setOpenConfirmation(false);
+    setIdToDelete(0);
+  };
+
+  const renderFunction = item => {
+    return (
+      <>
+        <Stack
+          direction="row"
+          spacing={defaultSpacing}
+          justifyContent="flex-end"
+        >
+          <CustomButton
+            content="Sửa"
+            onClick={() => {
+              router.push(
+                {
+                  pathname: '/filters/filter-ranges/edit',
+                  hash: stringify({ id: item.id })
+                },
+                null,
+                { shallow: true }
+              );
+            }}
+          />
+          <CustomButton content="Xóa" onClick={() => onDelete(item.id)} />
+        </Stack>
+      </>
+    );
+  };
+
+  const columns = [
+    { label: 'Tên', id: 'name', minWidth: 70 },
+    { label: 'Giá trị', id: 'value', minWidth: 70 },
+    {
+      label: 'Khoảng giá trị',
+      minWidth: 70,
+      id: 'index',
+      render: item => {
+        return <>{item.from_value + ' -> ' + item.to_value}</>;
       }
-    ];
-  });
+    },
+    { label: 'Thứ tự', id: 'sort', minWidth: 10 },
+    {
+      label: 'Thao  tác',
+      id: 'functions',
+      align: 'right',
+      render: item => renderFunction(item)
+    }
+  ];
+
   return (
-    <Page
-      BreadcrumbRender={
-        <BreadCrumb
-          options={[{ label: 'Bộ lọc' }, { label: 'Khoảng giá trị' }]}
-        />
-      }
-    >
-      <Stack direction="row" spacing={1}>
-        <CustomButton
-          theme="buttonBackSm"
-          content="Quay lại"
-          onClick={() => router.back()}
-        />
-        <CustomButton
-          content="Thêm mới"
-          theme="buttonCreateSm"
-          onClick={() =>
-            router.push(
-              {
-                pathname: '/filters/filter-ranges/add',
-                hash: stringify({ id: filterId })
-              },
-              null,
-              { shallow: true }
-            )
-          }
-        />
-      </Stack>
-      <Loading loading={loading || updating} />
-      <br />
-      <Box
-        fullWidth
-        isPadding={false}
-        style={{ marginBottom: -24, overflow: 'hidden' }}
-      >
-        <SimpleTable
-          columns={columns}
-          rows={result || []}
-          page={1}
-          count={1}
-          onPageChange={() => void 0}
-        />
-      </Box>
-    </Page>
+    <>
+      <Head>
+        <title>Khoảng giá trị</title>
+      </Head>
+      <BackdropLoading loading={loading} />
+      <Page BreadcrumbRender={<BreadCrumb options={BC_data} />}>
+        <Stack direction="row" spacing={defaultSpacing}>
+          <CustomButton
+            theme="buttonBackSm"
+            content="Quay lại"
+            onClick={() => router.back()}
+          />
+          <CustomButton
+            content="Thêm mới"
+            theme="buttonCreateSm"
+            onClick={() =>
+              router.push(
+                {
+                  pathname: '/filters/filter-ranges/add',
+                  hash: stringify({ id: filterId })
+                },
+                null,
+                { shallow: true }
+              )
+            }
+          />
+        </Stack>
+        <br />
+        <Box
+          fullWidth
+          isPadding={false}
+          style={{
+            marginBottom: -24,
+            overflow: isMobileHorizontal ? 'visible' : 'hidden'
+          }}
+        >
+          <SimpleTable columns={columns} rows={result || []} />
+
+          {/* Confirmations */}
+          <Confirmation
+            title="Xác nhận xóa"
+            content="Bạn chắc chắn muốn xóa chứ?"
+            open={openConfirmation}
+            data={idToDelete}
+            onConfirm={onDeleteFilterHandler}
+            onCancel={handleClose}
+          />
+        </Box>
+      </Page>
+    </>
   );
 };
 

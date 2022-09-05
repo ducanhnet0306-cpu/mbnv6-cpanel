@@ -1,6 +1,4 @@
 import {
-  Button,
-  Box,
   Checkbox,
   FormControl,
   InputLabel,
@@ -9,10 +7,7 @@ import {
   Select,
   MenuItem,
   FormControlLabel,
-  Breadcrumbs,
-  Chip,
-  CircularProgress,
-  Backdrop
+  useMediaQuery
 } from '@mui/material';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
@@ -23,8 +18,16 @@ import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { resources } from 'resources';
 import { parse } from 'query-string';
-import { MSG_TYPES } from 'utils';
+import { DeviceWidth, MSG_TYPES } from 'utils';
 import { toast } from 'react-toastify';
+import { BackdropLoading, CustomButton } from 'components/common';
+import Head from 'next/head';
+import { BreadCrumb, Page } from 'components/layout/common';
+
+const defaultSize = 'small';
+const defaultSx = { width: 300 };
+const defaultSpacing = 3;
+
 const createInvalidLengthMessage = (length, limit) => {
   return (
     resources.filter.stringLengthIs +
@@ -97,6 +100,24 @@ const UpdateFilter = () => {
   );
   const [filterId, setFilterId] = useState(0);
   const router = useRouter();
+
+  const defaultValues = {
+    id: filter.id,
+    parent_id: filter.parent_id,
+    code: filter.code,
+    name: filter.name,
+    label: filter.label,
+    suffix: filter.suffix,
+    field_name: filter.field_name,
+    data_source: filter.data_source,
+    input_type: filter.input_type,
+    publish: filter.publish,
+    inline: filter.inline,
+    hidden: filter.hidden,
+    text_filter: filter.text_filter,
+    step_necessary: filter?.step_necessary || 0
+  };
+
   const {
     control,
     handleSubmit,
@@ -104,33 +125,19 @@ const UpdateFilter = () => {
     reset,
     formState: { errors }
   } = useForm({
+    defaultValues: defaultValues,
     resolver: yupResolver(schema),
-    mode: 'onBlur',
-    defaultValues: {
-      id: filter.id,
-      parent_id: filter.parent_id,
-      code: filter.code,
-      name: filter.name,
-      label: filter.label,
-      suffix: filter.suffix,
-      field_name: filter.field_name,
-      data_source: filter.data_source,
-      input_type: filter.input_type,
-      publish: filter.publish,
-      inline: filter.inline,
-      hidden: filter.hidden,
-      text_filter: filter.text_filter,
-      step_necessary: filter.step_necessary
-    }
+    mode: 'onBlur'
   });
 
-  const onSubmit = e => {
-    e.preventDefault();
+  // Khi màn hình có width < DeviceWidth.Mobile thì isMobile là true
+  const isMobile = useMediaQuery(`(max-width:${DeviceWidth.Mobile}px)`);
 
+  const onSubmit = params => {
     if (filterId > 0) {
-      handleSubmit(updateFilterHandler)();
+      updateFilterHandler(params);
     } else {
-      handleSubmit(addFilterHandler)();
+      addFilterHandler(params);
     }
   };
 
@@ -189,23 +196,28 @@ const UpdateFilter = () => {
   }, [filter]);
 
   return (
-    <Box m={4} style={{ textAlign: 'center' }}>
-      <Backdrop
-        open={loading}
-        sx={{ zIndex: theme => theme.zIndex.drawer + 1 }}
+    <>
+      <Head>
+        {filterId === 0 ? (
+          <title>Thêm mới bộ lọc</title>
+        ) : (
+          <title>Cập nhật bộ lọc</title>
+        )}
+      </Head>
+      <BackdropLoading loading={loading} />
+      <Page
+        BreadcrumbRender={
+          <BreadCrumb
+            options={[
+              { label: 'Danh sách bộ lọc' },
+              { label: filterId === 0 ? 'Thêm mới' : 'Cập nhật' }
+            ]}
+          />
+        }
       >
-        <CircularProgress />
-      </Backdrop>
-      <Breadcrumbs separator="›" aria-label="breadcrumb">
-        <Chip label="< Quay lại" onClick={() => router.back()} />
-      </Breadcrumbs>
-      {filterId === 0 && <h2>Thêm mới bộ lọc</h2>}
-      {filterId > 0 && <h2>Chỉnh sửa bộ lọc</h2>}
-      <br />
-      <form onSubmit={onSubmit}>
-        <Stack spacing={3} style={{ margin: 'auto', width: 500 }}>
-          {filterId > 0 && (
-            <FormControl>
+        <form onSubmit={handleSubmit(onSubmit)}>
+          <Stack spacing={{ xs: 1, sm: 2, md: 2 }} style={defaultSx}>
+            {filterId > 0 && (
               <Controller
                 name="id"
                 control={control}
@@ -218,43 +230,43 @@ const UpdateFilter = () => {
                     onChange={onChange}
                     disabled
                     inputRef={ref}
+                    size={defaultSize}
                   />
                 )}
               />
+            )}
+            <FormControl>
+              <Controller
+                name="parent_id"
+                control={control}
+                render={({ field: { value, name, ref, onBlur, onChange } }) => (
+                  <TextField
+                    select
+                    id={name}
+                    label="Cấp cha"
+                    value={filters.length > 0 ? value : ''}
+                    onBlur={onBlur}
+                    onChange={onChange}
+                    error={!!errors.parent_id}
+                    helperText={errors.parent_id?.message}
+                    inputRef={ref}
+                    size={defaultSize}
+                  >
+                    <MenuItem key={0} value={0}>
+                      ...
+                    </MenuItem>
+                    {filters.map(
+                      filter =>
+                        filterId !== filter.id && (
+                          <MenuItem key={filter.id} value={filter.id}>
+                            {filter.name}
+                          </MenuItem>
+                        )
+                    )}
+                  </TextField>
+                )}
+              />
             </FormControl>
-          )}
-          <FormControl>
-            <Controller
-              name="parent_id"
-              control={control}
-              render={({ field: { value, name, ref, onBlur, onChange } }) => (
-                <TextField
-                  select
-                  id={name}
-                  label="Cấp cha"
-                  value={filters.length > 0 ? value : ''}
-                  onBlur={onBlur}
-                  onChange={onChange}
-                  error={!!errors.parent_id}
-                  helperText={errors.parent_id?.message}
-                  inputRef={ref}
-                >
-                  <MenuItem key={0} value={0}>
-                    ...
-                  </MenuItem>
-                  {filters.map(
-                    filter =>
-                      filterId !== filter.id && (
-                        <MenuItem key={filter.id} value={filter.id}>
-                          {filter.name}
-                        </MenuItem>
-                      )
-                  )}
-                </TextField>
-              )}
-            />
-          </FormControl>
-          <FormControl>
             <Controller
               name="code"
               control={control}
@@ -262,15 +274,12 @@ const UpdateFilter = () => {
                 <TextField
                   {...field}
                   label="Mã"
-                  variant="outlined"
-                  size="small"
                   error={!!errors.code}
                   helperText={errors.code ? errors.code?.message : ''}
+                  size={defaultSize}
                 />
               )}
             />
-          </FormControl>
-          <FormControl>
             <Controller
               name="name"
               control={control}
@@ -278,15 +287,12 @@ const UpdateFilter = () => {
                 <TextField
                   {...field}
                   label="Tên"
-                  variant="outlined"
-                  size="small"
+                  size={defaultSize}
                   error={!!errors.name}
                   helperText={errors.name ? errors.name?.message : ''}
                 />
               )}
             />
-          </FormControl>
-          <FormControl>
             <Controller
               name="label"
               control={control}
@@ -294,15 +300,12 @@ const UpdateFilter = () => {
                 <TextField
                   {...field}
                   label="Nhãn"
-                  variant="outlined"
-                  size="small"
+                  size={defaultSize}
                   error={!!errors.label}
                   helperText={errors.label ? errors.label?.message : ''}
                 />
               )}
             />
-          </FormControl>
-          <FormControl>
             <Controller
               name="suffix"
               control={control}
@@ -310,15 +313,12 @@ const UpdateFilter = () => {
                 <TextField
                   {...field}
                   label="Hậu tố"
-                  variant="outlined"
-                  size="small"
+                  size={defaultSize}
                   error={!!errors.suffix}
                   helperText={errors.suffix ? errors.suffix?.message : ''}
                 />
               )}
             />
-          </FormControl>
-          <FormControl>
             <Controller
               name="field_name"
               control={control}
@@ -326,8 +326,7 @@ const UpdateFilter = () => {
                 <TextField
                   {...field}
                   label="Trường dữ liệu"
-                  variant="outlined"
-                  size="small"
+                  size={defaultSize}
                   error={!!errors.field_name}
                   helperText={
                     errors.field_name ? errors.field_name?.message : ''
@@ -335,8 +334,6 @@ const UpdateFilter = () => {
                 />
               )}
             />
-          </FormControl>
-          <FormControl>
             <Controller
               name="step_necessary"
               control={control}
@@ -345,14 +342,13 @@ const UpdateFilter = () => {
                   {...field}
                   type="number"
                   label="Bước nhảy"
+                  size={defaultSize}
                   InputProps={{ inputProps: { min: 0 } }}
                   error={!!errors.step_necessary}
                   helperText={errors.step_necessary?.message}
                 />
               )}
             />
-          </FormControl>
-          <FormControl>
             <Controller
               name="data_source"
               control={control}
@@ -364,36 +360,32 @@ const UpdateFilter = () => {
                   onBlur={onBlur}
                   onChange={onChange}
                   multiline
-                  rows={5}
                   label="Data Source"
-                  style={{ height: 170, width: 500 }}
+                  size={defaultSize}
                 />
               )}
             />
-          </FormControl>
-          <FormControl>
-            <InputLabel id="input_type_label">Loại</InputLabel>
-            <Controller
-              name="input_type"
-              control={control}
-              render={({ field }) => (
-                <Select
-                  {...field}
-                  labelId="input_type_label"
-                  label="Loại"
-                  variant="outlined"
-                  size="small"
-                >
-                  {inputTypes.map(type => (
-                    <MenuItem key={type.name} value={type.name}>
-                      {type.name}
-                    </MenuItem>
-                  ))}
-                </Select>
-              )}
-            />
-          </FormControl>
-          <FormControl>
+            <FormControl>
+              <InputLabel id="input_type_label">Loại</InputLabel>
+              <Controller
+                name="input_type"
+                control={control}
+                render={({ field }) => (
+                  <Select
+                    {...field}
+                    labelId="input_type_label"
+                    label="Loại"
+                    size={defaultSize}
+                  >
+                    {inputTypes.map(type => (
+                      <MenuItem key={type.name} value={type.name}>
+                        {type.name}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                )}
+              />
+            </FormControl>
             <Controller
               name="publish"
               control={control}
@@ -412,8 +404,6 @@ const UpdateFilter = () => {
                 />
               )}
             />
-          </FormControl>
-          <FormControl>
             <Controller
               name="inline"
               control={control}
@@ -432,8 +422,6 @@ const UpdateFilter = () => {
                 />
               )}
             />
-          </FormControl>
-          <FormControl>
             <Controller
               name="hidden"
               control={control}
@@ -452,8 +440,6 @@ const UpdateFilter = () => {
                 />
               )}
             />
-          </FormControl>
-          <FormControl>
             <Controller
               name="text_filter"
               control={control}
@@ -472,33 +458,27 @@ const UpdateFilter = () => {
                 />
               )}
             />
-          </FormControl>
-        </Stack>
-        <br />
-        <Stack
-          spacing="60%"
-          direction="row"
-          style={{ margin: 'auto', width: 500 }}
-        >
-          <Button
-            style={{ width: 100 }}
-            variant="contained"
-            size="small"
-            onClick={() => router.back()}
+          </Stack>
+          <Stack
+            spacing={defaultSpacing}
+            direction="row"
+            sx={{ marginTop: 3 }}
+            justifyContent={isMobile ? 'center' : ''}
           >
-            Bỏ qua
-          </Button>
-          <Button
-            style={{ width: 100 }}
-            variant="contained"
-            size="small"
-            type="Submit"
-          >
-            Cập nhật
-          </Button>
-        </Stack>
-      </form>
-    </Box>
+            <CustomButton
+              content="Quay lại"
+              theme="buttonBackSm"
+              onClick={() => router.back()}
+            />
+            <CustomButton
+              content={filterId === 0 ? 'Thêm mới' : 'Cập nhật'}
+              theme={filterId === 0 ? 'buttonCreateSm' : 'buttonUpdateSm'}
+              type="Submit"
+            />
+          </Stack>
+        </form>
+      </Page>
+    </>
   );
 };
 
