@@ -2,6 +2,8 @@ import { MenuItem, Menu, Button } from '@mui/material/';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import Link from 'next/dist/client/link';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import ExpandLessIcon from '@mui/icons-material/ExpandLess';
 
 export default function SimpleButtonGroup({
   borderRadius,
@@ -13,6 +15,7 @@ export default function SimpleButtonGroup({
   padding
 }) {
   const [group, setGroup] = useState(undefined);
+  const [openExpand, setOpenExpand] = useState(false);
 
   useEffect(() => {
     var buttonComponents = [];
@@ -72,9 +75,11 @@ export default function SimpleButtonGroup({
   const [anchorEl, setAnchorEl] = useState(null);
   const open = Boolean(anchorEl);
   const handleClick = event => {
+    setOpenExpand(!open);
     setAnchorEl(event.currentTarget);
   };
   const handleClose = () => {
+    setOpenExpand(!open);
     setAnchorEl(null);
   };
 
@@ -99,7 +104,11 @@ export default function SimpleButtonGroup({
         aria-expanded={open ? 'true' : undefined}
         onClick={handleClick}
       >
-        {startIcon !== undefined ? startIcon : <>...</>}
+        {open ? (
+          <ExpandLessIcon sx={{ color: 'white' }} fontSize="large" />
+        ) : (
+          <ExpandMoreIcon sx={{ color: 'white' }} fontSize="large" />
+        )}
       </Button>
       <Menu
         id="button-group"

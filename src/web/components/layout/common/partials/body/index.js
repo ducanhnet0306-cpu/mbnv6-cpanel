@@ -10,7 +10,7 @@ function Page({ BreadcrumbRender, handleAdd, children }) {
   return (
     <>
       {BreadcrumbRender && (
-        <div style={{ marginBottom: 16 }}>{BreadcrumbRender}</div>
+        <div style={{ marginBottom: 10 }}>{BreadcrumbRender}</div>
       )}
       <div
         style={{

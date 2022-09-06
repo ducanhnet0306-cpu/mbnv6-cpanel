@@ -37,7 +37,8 @@ import {
 import { UrlConst } from 'resources';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
 import SimpleTable from 'components/common/simple-table-design';
-import { Close, MoreVert } from '@mui/icons-material';
+import { Close } from '@mui/icons-material';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import CustomButton from 'components/common/custom-button';
 import { thirtyDaysAgo } from 'components/common/date-filter/date';
 import { ChangeUserType } from 'components/users/change-user-type';
@@ -292,7 +293,12 @@ const Account = () => {
 
   const renderButtonFunction = row => {
     return (
-      <Stack direction="row" spacing={2} alignItems="center">
+      <Stack
+        direction="row"
+        spacing={2}
+        alignItems="center"
+        justifyContent="center"
+      >
         <CustomButton
           content="Chi tiết"
           onClick={() =>
@@ -316,12 +322,11 @@ const Account = () => {
 
         <SimpleButtonGroup
           buttonGroup={buttonGroup(row, setUserToChangeType)}
-          height={25}
-          width={25}
+          height={34}
+          width={34}
           minWidth={1}
           padding={0}
           borderRadius="50%"
-          startIcon={<MoreVert sx={{ color: 'white' }} />}
         />
       </Stack>
     );
@@ -734,8 +739,8 @@ const Account = () => {
           theme="buttonCreateSm"
           content="Thêm mới"
           onClick={() => router.push(router.pathname + '/creation')}
+          sx={{ marginBottom: '10px' }}
         />
-        <br />
         <Box fullWidth>
           <Stack>
             <form onSubmit={onSubmit}>
@@ -826,7 +831,7 @@ const Account = () => {
           <Box
             fullWidth
             isPadding={false}
-            style={{ marginBottom: -24, overflow: 'visible' }}
+            style={{ marginBottom: -14, overflow: 'visible' }}
           >
             {error !== undefined && (
               <Alert severity="warning">{error.message}</Alert>
