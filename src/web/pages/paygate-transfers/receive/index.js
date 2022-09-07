@@ -11,7 +11,8 @@ import {
   Select,
   Stack,
   TextareaAutosize,
-  TextField
+  TextField,
+  useMediaQuery
 } from '@mui/material';
 import { Controller, useForm } from 'react-hook-form';
 import { DateFilterForm } from 'components/common/date-filter';
@@ -26,7 +27,8 @@ import {
   defaultDateTimeFormat,
   MSG_TYPES,
   PAYGATE_TRANSFER_STATUS,
-  DATE_RANGE_TYPES
+  DATE_RANGE_TYPES,
+  DeviceWidth
 } from 'utils';
 import { format, setDate } from 'date-fns';
 import { walletPaygateServices } from 'services';
@@ -99,6 +101,9 @@ const PaygateTransfers = () => {
     toComment: '',
     id: ''
   });
+
+  // Khi màn hình có width < DeviceWidth.Mobile thì isMobile là true
+  const isMobile = useMediaQuery(`(max-width:${DeviceWidth.Mobile}px)`);
 
   const { control, handleSubmit, getValues, setValue, reset, watch } = useForm({
     defaultValues: formDefaultValues,
@@ -353,8 +358,12 @@ const PaygateTransfers = () => {
       >
         <Box fullWidth>
           <form onSubmit={handleSubmit(onSubmit)}>
-            <Stack spacing={defaultSpacing}>
-              <Stack direction="row" flexWrap="wrap" gap={1}>
+            <Stack spacing={1}>
+              <Stack
+                direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
+                spacing={{ xs: 1, sm: 2, md: 2 }}
+                alignItems="center"
+              >
                 <FormControl>
                   <InputLabel id="status_label">Trạng thái</InputLabel>
                   <Controller
@@ -427,12 +436,17 @@ const PaygateTransfers = () => {
                 </FormControl>
               </Stack>
 
-              <Stack direction="row" flexWrap="wrap" gap={1}>
+              <Stack
+                direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
+                spacing={{ xs: 1, sm: 2, md: 2 }}
+                alignItems="center"
+                justifyContent={isMobile ? 'center' : ''}
+              >
                 <DateFilterForm
                   width={200}
                   size="small"
-                  spacing={1}
-                  direction="row"
+                  spacing={{ xs: 1, sm: 2, md: 2 }}
+                  direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
                   value={{
                     error: watch('is_date_error'),
                     keyDate: watch('key_date'),
