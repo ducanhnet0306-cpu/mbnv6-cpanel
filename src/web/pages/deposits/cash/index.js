@@ -1,11 +1,4 @@
-import {
-  Button,
-  Stack,
-  Step,
-  StepContent,
-  StepLabel,
-  Stepper
-} from '@mui/material';
+import { Stack, Step, StepContent, StepLabel, Stepper } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { resources } from 'resources';
 import { formatCurrency, MSG_TYPES, phonePattern } from 'utils';
@@ -13,18 +6,15 @@ import {
   BackdropLoading,
   CustomButton,
   LabelWrapper,
-  Loading,
   MoneyTextBox,
   PhoneInput,
-  Textarea,
-  Title
+  Textarea
 } from 'components/common';
 import Head from 'next/head';
 import { depositAction, userAction } from 'redux/actions';
 import { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import { parse } from 'query-string';
-import { LoadingButton } from '@mui/lab';
 import { BreadCrumb, Page } from 'components/layout/common';
 
 const defaultSize = 'small';
@@ -174,14 +164,13 @@ const CashDeposit = () => {
 
       <BackdropLoading loading={depositLoading} />
 
-      <Stack gap={2}>
+      <Stack sx={{ mt: 2 }}>
         <Stepper activeStep={step} orientation="vertical">
           <Step>
             <StepLabel>Nhập thông tin số điện thoại</StepLabel>
-            <StepContent sx={{ width: 450 }}>
-              <Stack gap={1} direction="row">
+            <StepContent>
+              <Stack sx={{ m: 2 }} flexDirection="row" gap={2}>
                 <PhoneInput
-                  sx={defaultSx}
                   label="Số điện thoại"
                   size={defaultSize}
                   error={!!phoneError}
