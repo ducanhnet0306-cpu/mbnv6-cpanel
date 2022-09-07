@@ -1,6 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import {
-  Button,
   FormControl,
   InputLabel,
   MenuItem,
@@ -19,8 +18,7 @@ import {
   LabelWrapper,
   MoneyTextBox,
   PhoneInput,
-  Textarea,
-  Title
+  Textarea
 } from 'components/common';
 import { Controller, useForm } from 'react-hook-form';
 import { resources } from 'resources';
@@ -305,7 +303,7 @@ const BankDeposit = () => {
           <BreadCrumb options={[{ label: 'Nạp & thanh toán bank' }]} />
         }
       >
-        <Stack gap={2}>
+        <Stack sx={{ mt: 2 }}>
           <form onSubmit={handleSubmit(onSubmit)}>
             <Stack spacing={defaultSpacing}>
               <FormControl fullWidth disabled={step === DepositSteps.Confirm}>
@@ -351,9 +349,8 @@ const BankDeposit = () => {
                 <Step>
                   <StepLabel>Nhập thông tin số điện thoại</StepLabel>
                   <StepContent>
-                    <Stack gap={1} direction="row">
+                    <Stack sx={{ m: 2 }} flexDirection="row" gap={2}>
                       <PhoneInput
-                        sx={defaultSx}
                         label="Số điện thoại"
                         size={defaultSize}
                         error={!!phoneError}
@@ -361,14 +358,11 @@ const BankDeposit = () => {
                         value={phone}
                         onChange={e => setPhone(e.target.value)}
                       />
-
-                      <div>
-                        <CustomButton
-                          content="Kiểm tra"
-                          loading={getUserLoading}
-                          onClick={() => onCheckPhone(phone)}
-                        />
-                      </div>
+                      <CustomButton
+                        content="Kiểm tra"
+                        loading={getUserLoading}
+                        onClick={() => onCheckPhone(phone)}
+                      />
                     </Stack>
                   </StepContent>
                 </Step>
@@ -426,7 +420,7 @@ const BankDeposit = () => {
                         label="Diễn giải"
                         name="description"
                         minRows={5}
-                        width="500px"
+                        width="300px"
                         variant="outlined"
                         value={watch('description')}
                         onChange={e => setValue('description', e.target.value)}
