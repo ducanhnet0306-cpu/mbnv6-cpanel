@@ -86,15 +86,7 @@ function Filters() {
               )
             }
           />
-          <SimpleButtonGroup
-            buttonGroup={buttonGroup(id)}
-            height={20}
-            width={20}
-            minWidth={1}
-            padding={0}
-            borderRadius="50%"
-            startIcon={<MoreVert sx={{ color: 'white' }} />}
-          />
+          <SimpleButtonGroup buttonGroup={buttonGroup(id)} />
         </Stack>
       </>
     );
