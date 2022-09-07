@@ -6,7 +6,8 @@ import {
   TextField,
   MenuItem,
   Autocomplete,
-  FormControl
+  FormControl,
+  Dialog
 } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { stringify } from 'query-string';
@@ -23,6 +24,7 @@ import { useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { resources } from 'resources';
 import {
+  dateOnlyFormat,
   DATE_RANGE_TYPES,
   formatCurrency,
   formatDateTime,
@@ -34,14 +36,14 @@ import GetTransaction from './details';
 import { device } from 'styles/break-points';
 import CustomButton from 'components/common/custom-button';
 import SimpleTable from 'components/common/simple-table-design';
+import { Close } from '@mui/icons-material';
 import { useIsMobile } from 'hooks';
 import Head from 'next/head';
+import { tenDaysAgo } from 'components/common/date-filter/date';
 
 const defaultLimit = 20;
-const defaultStartDate = new Date(
-  format(new Date().setDate(new Date().getDate() - 10), 'yyyy-MM-dd')
-);
-const defaultEndDate = format(new Date(), 'yyyy-MM-dd');
+const defaultStartDate = formatDateTime(tenDaysAgo, dateOnlyFormat);
+const defaultEndDate = formatDateTime(new Date(), dateOnlyFormat);
 let isFirstLoad = true;
 
 const schema = yup
@@ -156,9 +158,36 @@ const renderTranType = tranTypeId => {
   return <>{getTranTypes(tranTypeId)}</>;
 };
 
+const defaultRangeDate = {
+  error: false,
+  keyDate: DATE_RANGE_TYPES.TEN_DAYS,
+  beginDate: formatDateTime(tenDaysAgo, dateOnlyFormat), // Ngày default cho ô Ngày bắt đầu
+  endDate: formatDateTime(new Date(), dateOnlyFormat) // Ngày default cho ô Ngày ngày kết thúc
+};
+
+const defaultValues = {
+  code: '',
+  phone: '',
+  code_type: codeTypes[0].value,
+  paygate_id: 0,
+  tran_type_id: transTypes[0].value,
+  tran_channel_id: transChannels[0].value,
+  date_type: dateTypes[0].value,
+  start_date: '',
+  end_date: '',
+  key_date: DATE_RANGE_TYPES.TEN_DAYS,
+  manage_data: { manage_id: NaN }
+};
+
 const GetTransactions = () => {
   // Init.
   const [openModal, setOpenModal] = useState(false);
+  const [openFilterModal, setOpenFilterModal] = useState(false);
+
+  const [oldFilter, setOldFilter] = useState(undefined);
+  const [oldRangeDate, setOldRangeDate] = useState(undefined);
+
+  const [useFilter, setUseFilter] = useState(false);
   const [detailById, setDetailById] = useState(0);
   const isMobile = useIsMobile();
   const router = useRouter();
@@ -176,18 +205,7 @@ const GetTransactions = () => {
   } = useForm({
     resolver: yupResolver(schema),
     mode: 'onBlur',
-    defaultValues: {
-      code: '',
-      phone: '',
-      code_type: codeTypes[0].value,
-      paygate_id: 0,
-      tran_type_id: transTypes[0].value,
-      tran_channel_id: transChannels[0].value,
-      date_type: dateTypes[0].value,
-      start_date: defaultStartDate,
-      end_date: defaultEndDate,
-      manage_data: { manage_id: NaN }
-    }
+    defaultValues: defaultValues
   });
 
   const dispatchGetPaygates = source_id =>
@@ -198,12 +216,8 @@ const GetTransactions = () => {
   const { getPaygates } = useSelector(state => state.deposit);
   const [gate, setGate] = useState(null);
   const pay_source = watch('tran_channel_id');
-  const [rangeDate, setRangeDate] = useState({
-    error: false,
-    keyDate: DATE_RANGE_TYPES.TEN_DAYS,
-    beginDate: defaultStartDate,
-    endDate: defaultEndDate
-  });
+  const [rangeDate, setRangeDate] = useState(defaultRangeDate);
+
   const [paygates, setPaygates] = useState([
     {
       id: 0,
@@ -301,6 +315,54 @@ const GetTransactions = () => {
     setDetailById(id);
   };
 
+  // handle filter when open popup
+  const handleFilterModal = useDefault => {
+    let params = getValues();
+
+    // set default for filters
+    if (useDefault) {
+      params = {
+        ...defaultValues,
+        manage_data: watch('manage_data'),
+        start_date: defaultRangeDate.beginDate,
+        end_date: defaultRangeDate.endDate,
+        key_date: defaultRangeDate.keyDate
+      };
+      setRangeDate(defaultRangeDate);
+      reset(params);
+    }
+
+    setUseFilter(true);
+    if (!useDefault) {
+      GetTransactions(params);
+      setOpenFilterModal(false);
+    }
+  };
+
+  const handleCloseModal = () => {
+    if (!useFilter) {
+      // if not apply, undo filters
+      undo();
+    }
+    setOpenFilterModal(false);
+    setUseFilter(false);
+  };
+
+  const handleOpenModal = () => {
+    setOldFilter(getValues());
+    setOldRangeDate(rangeDate);
+
+    setOpenFilterModal(true);
+  };
+
+  const undo = () => {
+    if (oldFilter) reset(oldFilter);
+    if (oldRangeDate) setRangeDate(oldRangeDate);
+
+    setOldFilter(undefined);
+    setOldRangeDate(undefined);
+  };
+
   const columns = useMemo(() => {
     const actions = id => {
       return (
@@ -384,6 +446,237 @@ const GetTransactions = () => {
       }
     ];
   }, []);
+
+  const renderContent = () => {
+    return (
+      <Stack spacing={1}>
+        <>
+          <Stack
+            direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
+            spacing={{ xs: 1, sm: 2, md: 2 }}
+            alignItems="center"
+          >
+            <Controller
+              name="phone"
+              control={control}
+              render={({ field }) => (
+                <PhoneInput
+                  {...field}
+                  label="Số điện thoại"
+                  error={!!errors.phone}
+                  size="small"
+                  sx={{ width: 250 }}
+                  helperText={errors.phone ? errors.phone.message : ''}
+                />
+              )}
+            />
+            <Controller
+              name="code_type"
+              control={control}
+              render={({ field: { value, name, ref, onChange } }) => (
+                <TextField
+                  select
+                  sx={{ width: 250 }}
+                  id={name}
+                  label="Loại tìm kiếm"
+                  size="small"
+                  value={value}
+                  onChange={onChange}
+                  error={!!errors.code_type}
+                  helperText={errors.code_type ? errors.code_type?.message : ''}
+                  inputRef={ref}
+                >
+                  {codeTypes.map(option => (
+                    <MenuItem key={option.value} value={option.value}>
+                      {option.label}
+                    </MenuItem>
+                  ))}
+                </TextField>
+              )}
+            />
+
+            <Controller
+              name="code"
+              control={control}
+              render={({ field: { value, name, ref, onBlur, onChange } }) => (
+                <TextField
+                  sx={{ width: 250 }}
+                  type="text"
+                  id={name}
+                  label="Mã tìm kiếm"
+                  size="small"
+                  value={value}
+                  inputProps={{ maxLength: 15 }}
+                  onBlur={onBlur}
+                  onChange={onChange}
+                  error={!!errors.code}
+                  helperText={errors.code ? errors.code?.message : ''}
+                  inputRef={ref}
+                />
+              )}
+            />
+          </Stack>
+
+          <Stack
+            direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
+            spacing={{ xs: 1, sm: 2, md: 2 }}
+            alignItems="center"
+          >
+            <Controller
+              name="tran_type_id"
+              control={control}
+              render={({ field: { value, name, ref, onBlur, onChange } }) => (
+                <TextField
+                  select
+                  sx={{ minWidth: 250 }}
+                  id={name}
+                  label="Loại giao dịch"
+                  size="small"
+                  value={value}
+                  onBlur={onBlur}
+                  onChange={onChange}
+                  error={!!errors.tran_type_id}
+                  helperText={
+                    errors.tran_type_id ? errors.tran_type_id?.message : ''
+                  }
+                  inputRef={ref}
+                >
+                  {transTypes.map(option => (
+                    <MenuItem key={option.value} value={option.value}>
+                      {option.label}
+                    </MenuItem>
+                  ))}
+                </TextField>
+              )}
+            />
+
+            <Controller
+              name="tran_channel_id"
+              control={control}
+              render={({ field: { value, name, onBlur, onChange } }) => (
+                <TextField
+                  select
+                  sx={{ minWidth: 250 }}
+                  id={name}
+                  label="Kênh giao dịch"
+                  size="small"
+                  value={value}
+                  onBlur={onBlur}
+                  onChange={onChange}
+                >
+                  {transChannels.map(option => (
+                    <MenuItem key={option.value} value={option.value}>
+                      {option.label}
+                    </MenuItem>
+                  ))}
+                </TextField>
+              )}
+            />
+
+            <Autocomplete
+              id="paygate_id"
+              name="paygate_id"
+              value={gate}
+              options={paygates}
+              renderInput={params => (
+                <TextField
+                  {...params}
+                  sx={{ minWidth: 250 }}
+                  id="paygate_id"
+                  size="small"
+                  label="Cổng thanh toán"
+                />
+              )}
+              getOptionLabel={option => option.name}
+              isOptionEqualToValue={(option, value) => option.id === value.id}
+              onChange={(_event, newPayGates) => {
+                if (newPayGates) {
+                  setValue('paygate_id', newPayGates.id);
+                  setGate(newPayGates);
+                }
+              }}
+            />
+          </Stack>
+
+          <NVCSSelection
+            value={watch('manage_data')}
+            spacing={{ xs: 1, sm: 2, md: 2 }}
+            onChange={v => setValue('manage_data', v)}
+            direction={isMobile ? 'column' : 'row'}
+            managerTypeSx={{ width: 250 }}
+            managerSx={{ width: 250 }}
+            size="small"
+          />
+
+          <Stack
+            direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
+            spacing={{ xs: 1, sm: 2, md: 2 }}
+            alignItems="center"
+          >
+            <FormControl sx={{ width: 250 }}>
+              <Controller
+                name="date_type"
+                control={control}
+                render={({ field: { value, name, ref, onChange } }) => (
+                  <TextField
+                    select
+                    id={name}
+                    label="Loại ngày"
+                    size="small"
+                    value={value}
+                    onChange={onChange}
+                    error={!!errors.date_type}
+                    helperText={
+                      errors.date_type ? errors.date_type?.message : ''
+                    }
+                    inputRef={ref}
+                  >
+                    {dateTypes.map(option => (
+                      <MenuItem key={option.value} value={option.value}>
+                        {option.label}
+                      </MenuItem>
+                    ))}
+                  </TextField>
+                )}
+              />
+            </FormControl>
+
+            <FormControl>
+              <DateFilterForm
+                width={250}
+                spacing={{ xs: 1, sm: 2, md: 2 }}
+                size="small"
+                direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
+                value={rangeDate}
+                onChange={setRangeDate}
+              />
+            </FormControl>
+          </Stack>
+          <Stack
+            direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
+            spacing={{ xs: 1, sm: 2, md: 4 }}
+            alignItems="center"
+            marginTop={3}
+          >
+            <Stack direction="row" spacing={1}>
+              <CustomButton
+                content="Xóa bộ lọc"
+                hidden={!isMobile}
+                onClick={() => handleFilterModal(true)}
+              />
+              <CustomButton
+                content="Áp dụng"
+                hidden={!isMobile}
+                onClick={() => {
+                  handleFilterModal(false);
+                }}
+              />
+            </Stack>
+          </Stack>
+        </>
+      </Stack>
+    );
+  };
   // Render.
   return (
     <Page BreadcrumbRender={<BreadCrumb options={BC_data} />}>
@@ -391,221 +684,72 @@ const GetTransactions = () => {
         <title>Danh sách giao dịch</title>
       </Head>
       <Box fullWidth>
-        <form onSubmit={handleSubmit(onSubmit)}>
-          <Stack spacing={2}>
-            <>
-              <Stack direction="row" gap={2} flexWrap="wrap">
-                <Controller
-                  name="phone"
-                  control={control}
-                  render={({ field }) => (
-                    <PhoneInput
-                      {...field}
-                      sx={{ minWidth: 250 }}
-                      label="Số điện thoại"
-                      error={!!errors.phone}
-                      helperText={errors.phone ? errors.phone.message : ''}
-                    />
-                  )}
-                />
+        <Stack>
+          <form onSubmit={handleSubmit(onSubmit)}>
+            {isMobile ? (
+              <Dialog
+                fullScreen
+                open={openFilterModal}
+                onClose={handleCloseModal}
+              >
+                <Stack
+                  margin={2}
+                  direction="row"
+                  justifyContent="space-between"
+                >
+                  <>Bộ lọc</>
+                  <Close onClick={handleCloseModal} />
+                </Stack>
+                <br />
+                {renderContent()}
+              </Dialog>
+            ) : (
+              <>{renderContent()}</>
+            )}
+            <Stack
+              direction={{ xs: 'row', sm: 'row' }}
+              spacing={{ xs: 1, sm: 2, md: 2 }}
+              alignItems="center"
+              justifyContent={isMobile ? 'center' : ''}
+              sx={{ mt: 1 }}
+            >
+              <CustomButton
+                type="submit"
+                content="Tìm kiếm"
+                theme="buttonSearchSm"
+                disabled={isSubmitting}
+                showOnlyStartIcon={isMobile}
+              />
 
-                <Controller
-                  name="code_type"
-                  control={control}
-                  render={({ field: { value, name, ref, onChange } }) => (
-                    <TextField
-                      select
-                      sx={{ minWidth: 250 }}
-                      id={name}
-                      label="Loại tìm kiếm"
-                      value={value}
-                      onChange={onChange}
-                      error={!!errors.code_type}
-                      helperText={
-                        errors.code_type ? errors.code_type?.message : ''
-                      }
-                      inputRef={ref}
-                    >
-                      {codeTypes.map(option => (
-                        <MenuItem key={option.value} value={option.value}>
-                          {option.label}
-                        </MenuItem>
-                      ))}
-                    </TextField>
-                  )}
-                />
-
-                <Controller
-                  name="code"
-                  control={control}
-                  render={({
-                    field: { value, name, ref, onBlur, onChange }
-                  }) => (
-                    <TextField
-                      sx={{ minWidth: 250 }}
-                      type="text"
-                      id={name}
-                      label="Mã tìm kiếm"
-                      value={value}
-                      inputProps={{ maxLength: 15 }}
-                      onBlur={onBlur}
-                      onChange={onChange}
-                      error={!!errors.code}
-                      helperText={errors.code ? errors.code?.message : ''}
-                      inputRef={ref}
-                    />
-                  )}
-                />
-              </Stack>
-
-              <Stack direction="row" gap={2} flexWrap="wrap">
-                <Controller
-                  name="tran_type_id"
-                  control={control}
-                  render={({
-                    field: { value, name, ref, onBlur, onChange }
-                  }) => (
-                    <TextField
-                      select
-                      sx={{ minWidth: 250 }}
-                      id={name}
-                      label="Loại giao dịch"
-                      value={value}
-                      onBlur={onBlur}
-                      onChange={onChange}
-                      error={!!errors.tran_type_id}
-                      helperText={
-                        errors.tran_type_id ? errors.tran_type_id?.message : ''
-                      }
-                      inputRef={ref}
-                    >
-                      {transTypes.map(option => (
-                        <MenuItem key={option.value} value={option.value}>
-                          {option.label}
-                        </MenuItem>
-                      ))}
-                    </TextField>
-                  )}
-                />
-
-                <Controller
-                  name="tran_channel_id"
-                  control={control}
-                  render={({ field: { value, name, onBlur, onChange } }) => (
-                    <TextField
-                      select
-                      sx={{ minWidth: 250 }}
-                      id={name}
-                      label="Kênh giao dịch"
-                      value={value}
-                      onBlur={onBlur}
-                      onChange={onChange}
-                    >
-                      {transChannels.map(option => (
-                        <MenuItem key={option.value} value={option.value}>
-                          {option.label}
-                        </MenuItem>
-                      ))}
-                    </TextField>
-                  )}
-                />
-
-                <Autocomplete
-                  id="paygate_id"
-                  name="paygate_id"
-                  value={gate}
-                  options={paygates}
-                  renderInput={params => (
-                    <TextField
-                      {...params}
-                      sx={{ minWidth: 250 }}
-                      id="paygate_id"
-                      label="Cổng thanh toán"
-                    />
-                  )}
-                  getOptionLabel={option => option.name}
-                  isOptionEqualToValue={(option, value) =>
-                    option.id === value.id
-                  }
-                  onChange={(_event, newPayGates) => {
-                    if (newPayGates) {
-                      setValue('paygate_id', newPayGates.id);
-                      setGate(newPayGates);
-                    }
-                  }}
-                />
-
-                <NVCSSelection
-                  value={watch('manage_data')}
-                  onChange={v => setValue('manage_data', v)}
-                  direction={isMobile ? 'column' : 'row'}
-                  managerTypeSx={{ width: 250 }}
-                  managerSx={{ width: 250 }}
-                />
-              </Stack>
-
-              <Stack direction="row" gap={2} flexWrap="wrap">
-                <FormControl sx={{ minWidth: 250 }}>
-                  <Controller
-                    name="date_type"
-                    control={control}
-                    render={({ field: { value, name, ref, onChange } }) => (
-                      <TextField
-                        select
-                        id={name}
-                        label="Loại ngày"
-                        value={value}
-                        onChange={onChange}
-                        error={!!errors.date_type}
-                        helperText={
-                          errors.date_type ? errors.date_type?.message : ''
-                        }
-                        inputRef={ref}
-                      >
-                        {dateTypes.map(option => (
-                          <MenuItem key={option.value} value={option.value}>
-                            {option.label}
-                          </MenuItem>
-                        ))}
-                      </TextField>
-                    )}
-                  />
-                </FormControl>
-
-                <FormControl>
-                  <DateFilterForm
-                    width={250}
-                    gap={2}
-                    direction="row"
-                    value={rangeDate}
-                    onChange={setRangeDate}
-                  />
-                </FormControl>
-
-                <FormControl>
-                  <CustomButton
-                    type="submit"
-                    content="Tìm kiếm"
-                    theme="buttonSearchSm"
-                    disabled={isSubmitting}
-                  />
-                </FormControl>
-              </Stack>
-            </>
-          </Stack>
-        </form>
+              <CustomButton
+                content="Bộ lọc"
+                theme="buttonFilterSm"
+                hidden={!isMobile}
+                onClick={() => handleOpenModal()}
+                showOnlyStartIcon={isMobile}
+              />
+            </Stack>
+          </form>
+        </Stack>
       </Box>
-      {results.total > 0 && (
-        <>
-          <SimpleTable
-            columns={columns}
-            rows={results?.items}
-            page={1 + Math.floor(getValues('offset') / defaultLimit)}
-            count={Math.ceil(results?.total / defaultLimit)}
-            onPageChange={onPageChange()}
-          />
-        </>
-      )}
+      <Box
+        fullWidth
+        isPadding={false}
+        style={{ marginBottom: -14, overflow: 'visible' }}
+      >
+        {results.total > 0 && (
+          <>
+            <SimpleTable
+              columns={columns}
+              rows={results?.items}
+              page={1 + Math.floor(getValues('offset') / defaultLimit)}
+              count={Math.ceil(results?.total / defaultLimit)}
+              onPageChange={onPageChange()}
+            />
+          </>
+        )}
+      </Box>
+
       <Modal
         isVisible={openModal}
         isShowButtonClose={true}
