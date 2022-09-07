@@ -1,17 +1,15 @@
 import {
-  FormControl,
-  InputLabel,
   MenuItem,
-  Select,
   Stack,
   TextareaAutosize,
-  TextField
+  TextField,
+  useMediaQuery
 } from '@mui/material';
 import { Confirmation, DateFilterForm } from 'components/common';
 import CustomButton from 'components/common/custom-button';
 import MoneyTextBox from 'components/common/money-textbox';
 import SimpleTable from 'components/common/simple-table-design';
-import { Box, BreadCrumb, MainContent, Page } from 'components/layout/common';
+import { Box, BreadCrumb, Page } from 'components/layout/common';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { parse, stringify } from 'query-string';
@@ -24,6 +22,7 @@ import { resources } from 'resources';
 import {
   DATE_RANGE_TYPES,
   defaultDateTimeFormat,
+  DeviceWidth,
   formatDateTime,
   MSG_TYPES,
   PAYGATE_TRANSFER_STATUS
@@ -69,6 +68,9 @@ const PaygateTransferSend = () => {
   const [dateRangeType, setDateRangeType] = useState(
     DATE_RANGE_TYPES.CURRENT_MONTH
   );
+
+  // Khi màn hình có width < DeviceWidth.Mobile thì isMobile là true
+  const isMobile = useMediaQuery(`(max-width:${DeviceWidth.Mobile}px)`);
 
   const { control, handleSubmit, reset, getValues, watch, setValue } = useForm({
     defaultValues: formDefaultValues,
@@ -227,7 +229,12 @@ const PaygateTransferSend = () => {
         <br />
         <Box fullWidth>
           <form onSubmit={handleSubmit(onSubmit)}>
-            <Stack direction="row" gap={1} flexWrap="wrap">
+            <Stack
+              direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
+              spacing={{ xs: 1, sm: 2, md: 2 }}
+              alignItems="center"
+              justifyContent={isMobile ? 'center' : ''}
+            >
               <Controller
                 name="status"
                 control={control}
@@ -235,9 +242,9 @@ const PaygateTransferSend = () => {
                   <TextField
                     {...field}
                     select
-                    style={{ width: 150 }}
                     size={defaultSize}
                     label="Trạng thái"
+                    sx={defaultSx}
                   >
                     {statuses.map(item => (
                       <MenuItem key={item.value} value={item.value}>
@@ -257,6 +264,8 @@ const PaygateTransferSend = () => {
                   beginDate: watch('start_date'),
                   endDate: watch('end_date')
                 }}
+                spacing={{ xs: 1, sm: 2, md: 2 }}
+                direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
                 onChange={onDateChange}
               />
 
@@ -271,7 +280,11 @@ const PaygateTransferSend = () => {
         <Box
           fullWidth
           isPadding={false}
-          style={{ maxHeight: 'calc(100vh - 64px)', marginBottom: -32 }}
+          style={{
+            maxHeight: 'calc(100vh - 64px)',
+            marginBottom: -14,
+            overflow: 'visible'
+          }}
         >
           <SimpleTable
             total={total}
