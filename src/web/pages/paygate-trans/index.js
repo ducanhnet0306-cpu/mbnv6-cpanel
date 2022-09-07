@@ -14,7 +14,6 @@ import {
   isDateValid,
   formatDateTime,
   resetTime,
-  formatNumber,
   DATE_RANGE_TYPES,
   dateOnlyFormat
 } from 'utils';
@@ -34,12 +33,12 @@ import router from 'next/router';
 // import { DatePicker } from '@mui/lab';
 import { toast } from 'react-toastify';
 import Head from 'next/head';
-import { Box, BreadCrumb, MainContent, Page } from 'components/layout/common';
+import { Box, BreadCrumb, Page } from 'components/layout/common';
 import { useIsMobile } from 'hooks';
 import { Close } from '@mui/icons-material';
 import { tenDaysAgo } from 'components/common/date-filter/date';
 
-const defaultWidth = { width: 200 };
+const defaultWidth = { width: 250 };
 const defaultSize = 'small';
 const limitDays = 180;
 const getEndDateValid = (start_date, end_date, limit) => {
@@ -517,7 +516,7 @@ const PaygateTrans = () => {
           spacing={{ xs: 1, sm: 2, md: 2 }}
           alignItems="center"
         >
-          <FormControl style={defaultWidth}>
+          <FormControl sx={defaultWidth}>
             <InputLabel id="date_type_label">Loại thời gian</InputLabel>
             <Controller
               name="date_type"
@@ -545,7 +544,7 @@ const PaygateTrans = () => {
             <DateFilterForm
               spacing={{ xs: 1, sm: 2, md: 2 }}
               direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
-              width={200} // Độ dài của ô ngày tháng mặc định là 300
+              width={250} // Độ dài của ô ngày tháng mặc định là 300
               size={defaultSize} // Kích thước của ô (small/medium) mặc định là medium
               value={rangeDate}
               onChange={setRangeDate}
@@ -559,7 +558,7 @@ const PaygateTrans = () => {
           alignItems="center"
           marginTop={2}
         >
-          <FormControl style={defaultWidth}>
+          <FormControl sx={defaultWidth}>
             <InputLabel id="status_label">Trạng thái giao dịch</InputLabel>
             <Controller
               name="status"
@@ -582,7 +581,7 @@ const PaygateTrans = () => {
               )}
             />
           </FormControl>
-          <FormControl style={defaultWidth}>
+          <FormControl sx={defaultWidth}>
             <InputLabel id="paygate_id_label">Ví điện tử</InputLabel>
             <Controller
               name="paygate_id"
@@ -610,7 +609,7 @@ const PaygateTrans = () => {
               )}
             />
           </FormControl>
-          <FormControl style={defaultWidth}>
+          <FormControl sx={defaultWidth}>
             <InputLabel id="site_id_label">Website</InputLabel>
             <Controller
               name="site_id"
@@ -713,18 +712,20 @@ const PaygateTrans = () => {
                     )}
                   />
                 </FormControl>
-                <Controller
-                  name="keyword"
-                  control={control}
-                  render={({ field }) => (
-                    <TextField
-                      {...field}
-                      size={defaultSize}
-                      label="Từ khóa"
-                      id="keyword"
-                    />
-                  )}
-                />
+                <FormControl sx={defaultWidth}>
+                  <Controller
+                    name="keyword"
+                    control={control}
+                    render={({ field }) => (
+                      <TextField
+                        {...field}
+                        size={defaultSize}
+                        label="Từ khóa"
+                        id="keyword"
+                      />
+                    )}
+                  />
+                </FormControl>
 
                 <CustomButton
                   showOnlyStartIcon={isMobile}
