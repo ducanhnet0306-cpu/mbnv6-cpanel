@@ -322,11 +322,6 @@ const Account = () => {
 
         <SimpleButtonGroup
           buttonGroup={buttonGroup(row, setUserToChangeType)}
-          height={34}
-          width={34}
-          minWidth={1}
-          padding={0}
-          borderRadius="50%"
         />
       </Stack>
     );

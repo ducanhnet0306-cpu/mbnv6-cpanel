@@ -11,7 +11,6 @@ export default function SimpleButtonGroup({
   height,
   width,
   minWidth,
-  startIcon,
   padding
 }) {
   const [group, setGroup] = useState(undefined);
@@ -128,12 +127,11 @@ export default function SimpleButtonGroup({
 
 SimpleButtonGroup.defaultProps = {
   buttonGroup: [],
-  height: 50,
-  width: 50,
+  height: 35,
+  width: 35,
   minWidth: 20,
-  startIcon: undefined,
-  padding: undefined,
-  borderRadius: 0
+  padding: 1,
+  borderRadius: '50%'
 };
 
 export { SimpleButtonGroup };
