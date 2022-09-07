@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { MenuItem, Stack, TextField } from '@mui/material';
+import { MenuItem, Stack, TextField, useMediaQuery } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { parse, stringify } from 'query-string';
 import { Box, BreadCrumb, MainContent, Page } from 'components/layout/common';
@@ -7,14 +7,13 @@ import { paygateAction } from 'redux/actions';
 import { useRouter } from 'next/router';
 import { toast } from 'react-toastify';
 import {
+  BackdropLoading,
   Confirmation,
   CustomButton,
-  DataTable,
   Loading,
   SimpleTable
 } from 'components/common';
-import { Statuses, formatCurrency, formatDateTime, PAY_SOURCES } from 'utils';
-import { RenderIsActive } from 'components/common';
+import { Statuses, PAY_SOURCES, DeviceWidth } from 'utils';
 import Head from 'next/head';
 
 const defaultLimit = 20;
@@ -33,6 +32,9 @@ const DisplayPaygates = () => {
 
   const [open, setOpen] = useState(false);
   const [idForDelete, setIdForDelete] = useState(0);
+
+  // Khi màn hình có width < DeviceWidth.Mobile thì isMobile là true
+  const isMobile = useMediaQuery(`(max-width:${DeviceWidth.Mobile}px)`);
 
   const handleDelete = (openComfirm, id) => {
     setOpen(openComfirm);
@@ -208,7 +210,7 @@ const DisplayPaygates = () => {
 
   // Render.
   return (
-    <MainContent>
+    <>
       <Head>
         <title>Hạn mức nhân viên</title>
       </Head>
@@ -227,11 +229,15 @@ const DisplayPaygates = () => {
               hash: stringify({ parent_id: id })
             });
           }}
+          sx={{ marginBottom: '10px' }}
         />
-        <br />
         <Box fullWidth>
-          <Stack spacing={2}>
-            <Stack direction="row" spacing={2}>
+          <Stack spacing={{ xs: 1, sm: 2, md: 2 }}>
+            <Stack
+              direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
+              spacing={{ xs: 1, sm: 2, md: 2 }}
+              alignItems="center"
+            >
               <TextField
                 size="small"
                 select
@@ -266,9 +272,13 @@ const DisplayPaygates = () => {
                 ))}
               </TextField>
             </Stack>
-            <Stack direction="row" spacing={2}>
+            <Stack
+              direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
+              spacing={{ xs: 1, sm: 2, md: 2 }}
+              alignItems="center"
+            >
               <TextField
-                style={{ width: 405 }}
+                style={{ width: '25ch' }}
                 size="small"
                 variant="outlined"
                 label="Từ khoá"
@@ -289,17 +299,21 @@ const DisplayPaygates = () => {
                     offset: 0
                   })
                 }
+                showOnlyStartIcon={isMobile}
               />
             </Stack>
           </Stack>
         </Box>
       </Page>
-      <Loading loading={loading} />
-      <br />
+      <BackdropLoading loading={loading} />
+
       <Box
         fullWidth
         isPadding={false}
-        style={{ maxHeight: 'calc(100vh - 64px)', marginBottom: -32 }}
+        style={{
+          marginBottom: -14,
+          overflow: 'visible'
+        }}
       >
         <SimpleTable
           total={results.total}
@@ -317,7 +331,7 @@ const DisplayPaygates = () => {
         onCancel={() => handleDelete(false, 0)}
         open={open}
       />
-    </MainContent>
+    </>
   );
 };
 
