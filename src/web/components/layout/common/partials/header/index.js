@@ -19,13 +19,11 @@ export const Header = ({ children, onClick }) => {
           <IconButton
             color="inherit"
             edge="start"
-            sx={{ mr: 0.5, mb: 0.1 }}
+            sx={{ mb: 0.1 }}
             onClick={onClick}
           >
             <MenuIcon />
           </IconButton>
-
-          {!isMobile && <Typography>Menu</Typography>}
         </MenuIconWrapper>
       )}
 

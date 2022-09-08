@@ -58,7 +58,6 @@ import {
 import SimpleTable from 'components/common/simple-table-design';
 import Search from '@mui/icons-material/Search';
 import { UrlConst } from 'resources';
-import { MoreVert } from '@mui/icons-material';
 import { PostTimeDialog } from './post-time-dialog';
 import { useIsMobile } from 'hooks';
 
@@ -584,12 +583,6 @@ const Classified = ({ isClassifiedWaitForReview }) => {
 
             <SimpleButtonGroup
               buttonGroup={buttonGroup(row, clickShowPostTime, onUpdateService)}
-              height={20}
-              width={20}
-              minWidth={1}
-              padding={0}
-              borderRadius="50%"
-              startIcon={<MoreVert sx={{ color: 'white' }} />}
             />
           </Stack>
         );
@@ -921,13 +914,19 @@ const Classified = ({ isClassifiedWaitForReview }) => {
 
       <BackdropLoading loading={getLoading()} />
 
-      <SimpleTable
-        columns={columns}
-        rows={tableItems.items || []}
-        page={tableItems.page}
-        count={tableItems.pageCount}
-        onPageChange={onPageChange}
-      />
+      <Box
+        fullWidth
+        isPadding={false}
+        style={{ marginBottom: -14, overflow: 'visible' }}
+      >
+        <SimpleTable
+          columns={columns}
+          rows={tableItems.items || []}
+          page={tableItems.page}
+          count={tableItems.pageCount}
+          onPageChange={onPageChange}
+        />
+      </Box>
 
       <PostTimeDialog
         open={openPostTimeDialog}
