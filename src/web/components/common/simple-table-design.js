@@ -34,6 +34,9 @@ const StyledTableCell = styled(TableCell)(({}) => ({
 const StyledTableRow = styled(TableRow)(({}) => ({
   '&:nth-of-type(odd)': {
     backgroundColor: '#F4F3F6'
+  },
+  '&:last-child': {
+    fontWeight: 'bold'
   }
 }));
 
@@ -150,12 +153,10 @@ function RenderRow(columns, rows, indexKey) {
             }
           }
 
+          const { sx } = row || {};
+
           return (
-            <TableCell
-              sx={{ fontWeight: index == rows.length ? 750 : undefined }}
-              key={column.id}
-              align={align}
-            >
+            <TableCell sx={sx} key={column.id} align={align}>
               {value}
             </TableCell>
           );
