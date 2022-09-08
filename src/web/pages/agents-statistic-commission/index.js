@@ -369,13 +369,17 @@ function StatisticInfo2({ result: lst }) {
     if (!lst) return [];
     return COMMISSION_TYPE.map(x => {
       const cur = lst.find(y => y.commission_type_id == x.value);
+      const TOTAL_COMMISSION_TYPE_ID = 10;
+      const sx =
+        x.value === TOTAL_COMMISSION_TYPE_ID ? { fontWeight: 'bold' } : {};
       return {
         id: x.value,
         name: x.label,
         total: cur?.total || 0,
         commission_amount: cur?.commission_amount || 0,
         etax_amount: cur?.etax_amount || 0,
-        amount: cur?.amount || 0
+        amount: cur?.amount || 0,
+        sx
       };
     });
   }, [lst]);

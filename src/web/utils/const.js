@@ -67,7 +67,8 @@ export const COMMISSION_TYPE = [
   { value: 1, label: 'Chuyển khoản ngân hàng' },
   { value: 2, label: 'Nhận tiền mặt TP.HCM' },
   { value: 3, label: 'Nhận tiền mặt Hà Nội' },
-  { value: 4, label: 'Nạp vào tài khoản MBPay' }
+  { value: 4, label: 'Nạp vào tài khoản MBPay' },
+  { value: 10, label: 'Tổng cộng' }
 ];
 
 export const InputTypeDataSouce = [
