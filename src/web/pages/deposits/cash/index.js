@@ -1,4 +1,4 @@
-import { Stack, Step, StepContent, StepLabel, Stepper } from '@mui/material';
+import { Stack, Step, StepContent, Stepper } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { resources } from 'resources';
 import { formatCurrency, MSG_TYPES, phonePattern } from 'utils';
@@ -6,28 +6,22 @@ import {
   BackdropLoading,
   CustomButton,
   LabelWrapper,
-  Loading,
   MoneyTextBox,
   PhoneInput,
-  Textarea,
-  Title
+  Textarea
 } from 'components/common';
 import Head from 'next/head';
 import { depositAction, userAction } from 'redux/actions';
 import { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import { parse } from 'query-string';
-import { LoadingButton } from '@mui/lab';
 import { BreadCrumb, Page } from 'components/layout/common';
+import CustomStepLabel from 'components/common/custom-steplabel';
+import { useIsMobile } from 'hooks';
 
 const defaultSize = 'small';
 const defaultSx = { width: 300 };
 const buttonSx = { width: 'fit-content' };
-const defaultColorIconStepper = {
-  '& .MuiStepIcon-root.Mui-completed': {
-    color: '#28a745'
-  }
-};
 
 const DepositSteps = {
   Phone: 0,
@@ -37,6 +31,7 @@ const DepositSteps = {
 
 const CashDeposit = () => {
   const dispatch = useDispatch();
+  const isMobile = useIsMobile();
 
   const {
     tran,
@@ -180,13 +175,15 @@ const CashDeposit = () => {
         />
         <Stepper activeStep={step} orientation="vertical">
           <Step>
-            <StepLabel sx={defaultColorIconStepper}>
-              Nhập thông tin số điện thoại
-            </StepLabel>
-            <StepContent sx={{ width: 450 }}>
-              <Stack gap={1} direction="row">
+            <CustomStepLabel content="Nhập thông tin số điện thoại" />
+            <StepContent>
+              <Stack direction={!isMobile ? 'row' : 'column'} spacing={2}>
                 <PhoneInput
-                  sx={defaultSx}
+                  sx={
+                    !isMobile
+                      ? defaultSx
+                      : { width: '100%', maxWidth: defaultSx }
+                  }
                   label="Số điện thoại"
                   size={defaultSize}
                   error={!!phoneError}
@@ -204,9 +201,7 @@ const CashDeposit = () => {
           </Step>
 
           <Step>
-            <StepLabel sx={defaultColorIconStepper}>
-              Nhập thông tin số tiền
-            </StepLabel>
+            <CustomStepLabel content="Nhập thông tin số tiền" />
             <StepContent>
               <Stack direction="column" gap={2}>
                 <div>
@@ -236,7 +231,7 @@ const CashDeposit = () => {
           </Step>
 
           <Step>
-            <StepLabel sx={defaultColorIconStepper}>Xác nhận</StepLabel>
+            <CustomStepLabel content="Xác nhận" />
             <StepContent>
               <Stack direction="column" gap={2}>
                 <div>
@@ -269,7 +264,7 @@ const CashDeposit = () => {
                 <Textarea
                   label="Nội dung"
                   minRows={5}
-                  width="500px"
+                  width={!isMobile ? '500px' : '280px'}
                   variant="outlined"
                   value={description}
                   onChange={e => setDescription(e.target.value)}
