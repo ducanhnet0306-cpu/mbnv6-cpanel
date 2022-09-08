@@ -1,6 +1,6 @@
 import { MenuItem, Stack, TextField, useMediaQuery } from '@mui/material';
 import { CustomButton } from 'components/common';
-import { memo, useEffect, useState } from 'react';
+import { memo, useCallback, useEffect, useState } from 'react';
 import { parse, stringify } from 'query-string';
 import { useDispatch, useSelector } from 'react-redux';
 import { BreadCrumb, Page, Box } from 'components/layout/common';
@@ -8,8 +8,8 @@ import { postingfieldAction, postingAction } from 'redux/actions';
 import { useRouter } from 'next/router';
 import { toast } from 'react-toastify';
 import { DeviceWidth, formatDateTime } from 'utils';
-import { BackdropLoading } from './../../components/common/backdrop-loading';
-import SimpleTable from 'components/common/simple-table-design';
+import { BackdropLoading, SimpleTable } from './../../components/common';
+import { Confirmation } from 'components/common';
 
 const BC_data = [{ label: 'Danh sách trường dữ liệu' }];
 const dataTables = [
@@ -61,12 +61,11 @@ const Postingfield = () => {
 
   const [input, setInput] = useState();
 
+  const [openConfirmation, setOpenConfirmation] = useState(false);
+  const [idToDelete, setIdToDelete] = useState(null);
+
   const isMobile = useMediaQuery(`(max-width:${DeviceWidth.Mobile}px)`);
 
-  // Delete Postingfiled by Id.
-  const deletePostingfield = id => {
-    dispatch(postingfieldAction.deletePostingfield.request({ id: id }));
-  };
   const getPostingfields = ({ table_name, group_id, sort }) => {
     dispatch(
       postingfieldAction.getPostingfields.request({
@@ -147,6 +146,21 @@ const Postingfield = () => {
       });
     }
   }, [message]);
+
+  // Delete Postingfiled by Id.
+  const onDelete = useCallback(id => {
+    setOpenConfirmation(true);
+    setIdToDelete(id);
+  });
+  const onConfirmDelete = id => {
+    setOpenConfirmation(false);
+    dispatch(postingfieldAction.deletePostingfield.request({ id: id }));
+  };
+  const onCancelDelete = () => {
+    setOpenConfirmation(false);
+    setIdToDelete(null);
+  };
+
   // Render
   const columns = onDeletePostingfield => [
     {
@@ -330,15 +344,25 @@ const Postingfield = () => {
           <Box
             fullWidth
             isPadding={false}
-            style={{ marginBottom: -24, overflow: 'visible' }}
+            style={{ marginBottom: -14, overflow: 'visible' }}
           >
             <SimpleTable
               rows={postingfields.items}
-              columns={columns(deletePostingfield)}
+              columns={columns(onDelete)}
               onPageChange={handlePageChange}
               indexKey={true}
             />
           </Box>
+
+          {/* Confirmations */}
+          <Confirmation
+            title="Xác nhận xóa"
+            content="Bạn chắc chắn muốn xóa field đăng tin chứ?"
+            open={openConfirmation}
+            data={idToDelete}
+            onConfirm={onConfirmDelete}
+            onCancel={onCancelDelete}
+          />
         </>
       </Page>
     </>
