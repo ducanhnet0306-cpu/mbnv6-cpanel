@@ -1,4 +1,5 @@
 import {
+  alertClasses,
   Button,
   Stack,
   Step,
@@ -30,6 +31,13 @@ import { BreadCrumb, Page } from 'components/layout/common';
 const defaultSize = 'small';
 const defaultSx = { width: 300 };
 const buttonSx = { width: 'fit-content' };
+const defaultColorIconStepper = {
+  '& .MuiStepIcon-root.Mui-completed': {
+    color: '#28a745'
+  }
+};
+const defaultLimmitMoney = 2000000000;
+const messageLimitMoney = 'Số tiền vượt quá giới hạn nạp';
 
 const DepositSteps = {
   Phone: 0,
@@ -128,6 +136,9 @@ const CashDeposit = () => {
   };
 
   const onRequestDeposit = () => {
+    if (amount > 2000000000) {
+      alert('Số tiền quá lớn');
+    }
     if (user) {
       const params = { amount, user_id: user.id };
       dispatch(userAction.requestDeposit.request(params));
@@ -175,9 +186,16 @@ const CashDeposit = () => {
       <BackdropLoading loading={depositLoading} />
 
       <Stack gap={2}>
+        <CustomButton
+          content="Nhập lại thông tin"
+          sx={buttonSx}
+          onClick={() => resetCashDeposit()}
+        />
         <Stepper activeStep={step} orientation="vertical">
           <Step>
-            <StepLabel>Nhập thông tin số điện thoại</StepLabel>
+            <StepLabel sx={defaultColorIconStepper}>
+              Nhập thông tin số điện thoại
+            </StepLabel>
             <StepContent sx={{ width: 450 }}>
               <Stack gap={1} direction="row">
                 <PhoneInput
@@ -199,7 +217,9 @@ const CashDeposit = () => {
           </Step>
 
           <Step>
-            <StepLabel>Nhập thông tin số tiền</StepLabel>
+            <StepLabel sx={defaultColorIconStepper}>
+              Nhập thông tin số tiền
+            </StepLabel>
             <StepContent>
               <Stack direction="column" gap={2}>
                 <div>
@@ -217,6 +237,8 @@ const CashDeposit = () => {
                   sx={defaultSx}
                   label="Số tiền nạp"
                   size={defaultSize}
+                  error={amount > defaultLimmitMoney}
+                  errorMessage={messageLimitMoney}
                 />
 
                 <CustomButton
@@ -229,7 +251,7 @@ const CashDeposit = () => {
           </Step>
 
           <Step>
-            <StepLabel>Xác nhận</StepLabel>
+            <StepLabel sx={defaultColorIconStepper}>Xác nhận</StepLabel>
             <StepContent>
               <Stack direction="column" gap={2}>
                 <div>
@@ -260,7 +282,7 @@ const CashDeposit = () => {
                 </div>
 
                 <Textarea
-                  label="Ghi chú"
+                  label="Nội dung"
                   minRows={5}
                   width="500px"
                   variant="outlined"
@@ -268,7 +290,7 @@ const CashDeposit = () => {
                   onChange={e => setDescription(e.target.value)}
                 />
                 <CustomButton
-                  content="Xác nhận"
+                  content="Xác nhận giao dịch"
                   sx={buttonSx}
                   onClick={onConfirmDeposit}
                 />
@@ -276,12 +298,6 @@ const CashDeposit = () => {
             </StepContent>
           </Step>
         </Stepper>
-
-        <CustomButton
-          content="Thực hiện lại giao dịch"
-          sx={buttonSx}
-          onClick={() => resetCashDeposit()}
-        />
       </Stack>
     </Page>
   );
