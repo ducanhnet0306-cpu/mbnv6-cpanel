@@ -8,6 +8,7 @@ import VisibilityOff from '@mui/icons-material/VisibilityOff';
 import { userAction } from 'redux/actions';
 import CheckPhone from 'components/check-phone';
 
+const defaultStyle = { width: 350, backgroundColor: 'white' };
 const BC_data = [{ uri: '/users', label: 'Tài khoản' }, { label: 'Thêm mới' }];
 const NewUserInfo = ({ user }) => {
   const [showPassword, setShowPassword] = useState(false);
@@ -16,14 +17,14 @@ const NewUserInfo = ({ user }) => {
     <Stack spacing={2}>
       <TextField
         disabled
-        sx={{ width: 350, backgroundColor: 'white' }}
+        sx={defaultStyle}
         label="Số điện thoại"
         defaultValue={user.phone}
       />
 
       <TextField
         disabled
-        sx={{ width: 350, backgroundColor: 'white' }}
+        sx={defaultStyle}
         label="Mật khẩu"
         type={showPassword ? 'text' : 'password'}
         defaultValue={user.password}
@@ -43,7 +44,7 @@ const NewUserInfo = ({ user }) => {
 
       <TextField
         disabled
-        sx={{ width: 350, backgroundColor: 'white' }}
+        sx={defaultStyle}
         id="manage_user_name"
         label="Nhân viên chăm sóc"
         defaultValue={user.manage_user_name}
