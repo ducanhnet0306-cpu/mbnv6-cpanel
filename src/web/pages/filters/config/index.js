@@ -370,7 +370,7 @@ const FilterConfig = () => {
         {id === 0 && (
           <CustomButton
             content="Sử dụng"
-            onClick={() => onCreate(current_filter_id, category_id)}
+            onClick={() => onCreate(current_filter_id, categoryId)}
           />
         )}
 
