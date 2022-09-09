@@ -1,6 +1,6 @@
 import { Stack, TextField, useMediaQuery, FormControl } from '@mui/material';
 import { Confirmation } from 'components/common';
-import { MainContent, BreadCrumb, Page, Box } from 'components/layout/common';
+import { BreadCrumb, Page, Box } from 'components/layout/common';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { parse, stringify } from 'query-string';
