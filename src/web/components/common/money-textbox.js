@@ -88,7 +88,7 @@ const MoneyTextBox = props => {
             <Stack>
               <TextField
                 {...params}
-                inputProps={{ ...params.inputProps, maxLength: 13 }}
+                inputProps={{ ...params.inputProps, maxLength: 11 }}
                 error={error}
                 onChange={event => {
                   handleChange(event.target.value);
