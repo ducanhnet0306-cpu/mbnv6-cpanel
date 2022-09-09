@@ -2,13 +2,13 @@ import { IconButton, InputAdornment, Stack, TextField } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { useEffect, useState } from 'react';
 
-import { Box, BreadCrumb, MainContent, Page } from 'components/layout/common';
+import { BreadCrumb, MainContent, Page } from 'components/layout/common';
 import Visibility from '@mui/icons-material/Visibility';
 import VisibilityOff from '@mui/icons-material/VisibilityOff';
 import { userAction } from 'redux/actions';
 import CheckPhone from 'components/check-phone';
 
-const defaultSx = { width: 350 };
+const defaultStyle = { width: 350, backgroundColor: 'white' };
 const BC_data = [{ uri: '/users', label: 'Tài khoản' }, { label: 'Thêm mới' }];
 const NewUserInfo = ({ user }) => {
   const [showPassword, setShowPassword] = useState(false);
@@ -17,14 +17,14 @@ const NewUserInfo = ({ user }) => {
     <Stack spacing={2}>
       <TextField
         disabled
-        sx={defaultSx}
+        sx={defaultStyle}
         label="Số điện thoại"
         defaultValue={user.phone}
       />
 
       <TextField
         disabled
-        sx={defaultSx}
+        sx={defaultStyle}
         label="Mật khẩu"
         type={showPassword ? 'text' : 'password'}
         defaultValue={user.password}
@@ -44,7 +44,7 @@ const NewUserInfo = ({ user }) => {
 
       <TextField
         disabled
-        sx={defaultSx}
+        sx={defaultStyle}
         id="manage_user_name"
         label="Nhân viên chăm sóc"
         defaultValue={user.manage_user_name}

@@ -89,7 +89,7 @@ export const VerticalLayout = ({ children, defaultOpen }) => {
     <>
       <GlobalStyle />
       <LayoutVertical>
-        <Header onClick={onClickToggleSideBar} />
+        <Header onClick={onClickToggleSideBar} open={open} />
         <Main>
           <CollapseWrapper
             in={open}
