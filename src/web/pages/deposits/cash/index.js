@@ -16,6 +16,8 @@ import { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import { parse } from 'query-string';
 import { BreadCrumb, Page } from 'components/layout/common';
+import CustomStepLabel from 'components/common/custom-steplabel';
+import { useIsMobile } from 'hooks';
 
 const defaultSize = 'small';
 const defaultSx = { width: 300 };
@@ -29,6 +31,7 @@ const DepositSteps = {
 
 const CashDeposit = () => {
   const dispatch = useDispatch();
+  const isMobile = useIsMobile();
 
   const {
     tran,
@@ -188,7 +191,7 @@ const CashDeposit = () => {
           </Step>
 
           <Step>
-            <StepLabel>Nhập thông tin số tiền</StepLabel>
+            <CustomStepLabel content="Nhập thông tin số tiền" />
             <StepContent>
               <Stack direction="column" gap={2}>
                 <div>
@@ -218,7 +221,7 @@ const CashDeposit = () => {
           </Step>
 
           <Step>
-            <StepLabel>Xác nhận</StepLabel>
+            <CustomStepLabel content="Xác nhận" />
             <StepContent>
               <Stack direction="column" gap={2}>
                 <div>
@@ -249,15 +252,15 @@ const CashDeposit = () => {
                 </div>
 
                 <Textarea
-                  label="Ghi chú"
+                  label="Nội dung"
                   minRows={5}
-                  width="500px"
+                  width={!isMobile ? '500px' : '280px'}
                   variant="outlined"
                   value={description}
                   onChange={e => setDescription(e.target.value)}
                 />
                 <CustomButton
-                  content="Xác nhận"
+                  content="Xác nhận giao dịch"
                   sx={buttonSx}
                   onClick={onConfirmDeposit}
                 />
@@ -265,12 +268,6 @@ const CashDeposit = () => {
             </StepContent>
           </Step>
         </Stepper>
-
-        <CustomButton
-          content="Thực hiện lại giao dịch"
-          sx={buttonSx}
-          onClick={() => resetCashDeposit()}
-        />
       </Stack>
     </Page>
   );

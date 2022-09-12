@@ -89,12 +89,12 @@ export const VerticalLayout = ({ children, defaultOpen }) => {
     <>
       <GlobalStyle />
       <LayoutVertical>
-        <Header onClick={onClickToggleSideBar} />
+        <Header onClick={onClickToggleSideBar} open={open} />
         <Main>
           <CollapseWrapper
             in={open}
             orientation="horizontal"
-            collapsedSize={open ? '256px' : isMobile ? '0px' : '80px'}
+            collapsedSize={open ? '215px' : '0px'}
             timeout={100}
             onExited={onCollapsed}
             onEnter={onExpanded}

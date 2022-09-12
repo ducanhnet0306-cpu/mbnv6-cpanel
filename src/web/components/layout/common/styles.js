@@ -31,7 +31,7 @@ const Main = styled.div`
   max-height: calc(100% - 50px);
   width: 100%;
   position: absolute;
-  top: 65px;
+  top: 50px;
   bottom: 0;
 `;
 
@@ -48,7 +48,7 @@ const MainContent = styled.div`
   width: 100%;
   max-height: 100%;
   overflow: auto;
-  padding: 24px 32px;
+  padding: 20px;
   background-color: #f9f9f9;
 `;
 
@@ -70,7 +70,7 @@ const CollapseWrapper = styled(Collapse)`
   background-color: #ffffff;
   height: 100%;
   position: ${({ mobile }) => (mobile ? 'absolute' : '')};
-  z-index: 999;
+  z-index: 100;
   /* max-width: 256px; */
 `;
 

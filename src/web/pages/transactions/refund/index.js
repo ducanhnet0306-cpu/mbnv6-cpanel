@@ -128,7 +128,7 @@ function TransactionBox() {
     <Container maxWidth="md" sx={{ mt: 1 }}>
       <form onSubmit={handleSubmit(onSubmit)}>
         <Stack direction="row" spacing={2}>
-          <FormControl sx={{ width: 200 }} error={!!errors.tran_type_id}>
+          <FormControl sx={{ width: 300 }} error={!!errors.tran_type_id}>
             <InputLabel id="tran_type_label">Loại giao dịch</InputLabel>
             <Controller
               name="tran_type_id"

@@ -11,7 +11,7 @@ export const LayoutHeader = styled.div`
   background-color: #ffffff;
   display: flex;
   flex-shrink: 0;
-  height: 64px;
+  height: 50px;
   width: 100%;
   box-shadow: 0px 1px 3px rgba(16, 24, 40, 0.1),
     0px 1px 2px -1px rgba(16, 24, 40, 0.1);
@@ -30,5 +30,5 @@ export const LogoWrapper = styled('img')`
   cursor: pointer;
   height: 20px;
   width: 133.53px;
-  margin-left: 32px;
+  margin-left: 8px;
 `;

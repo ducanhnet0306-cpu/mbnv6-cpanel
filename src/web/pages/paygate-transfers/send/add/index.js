@@ -1,16 +1,13 @@
 import {
   TextareaAutosize,
-  Box,
-  Button,
   Stack,
   Paper,
-  CircularProgress,
-  Backdrop,
-  TextField
+  TextField,
+  useMediaQuery
 } from '@mui/material';
 import { SimpleAlert } from 'components/common/simple-alert';
-import { BackdropLoading, Loading, Title } from 'components/common';
-import { BreadCrumb, MainContent, Page } from 'components/layout/common';
+import { BackdropLoading, Loading } from 'components/common';
+import { Box, BreadCrumb, Page } from 'components/layout/common';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
@@ -20,6 +17,7 @@ import { paygateTransferAction } from 'redux/actions/paygate-transfer-action';
 import MoneyTextBox from 'components/common/money-textbox';
 import Head from 'next/head';
 import CustomButton from 'components/common/custom-button';
+import { DeviceWidth } from 'utils';
 
 const defaultInput = {
   amount: 0,
@@ -30,6 +28,8 @@ const Add = () => {
   const dispatch = useDispatch();
   const [input, setInput] = useState(defaultInput);
   const [openAlert, setOpenAlert] = useState(false);
+  // Khi màn hình có width < DeviceWidth.Mobile thì isMobile là true
+  const isMobile = useMediaQuery(`(max-width:${DeviceWidth.Mobile}px)`);
 
   const {
     totalDebt,
@@ -92,20 +92,23 @@ const Add = () => {
         />
       }
     >
+      <BackdropLoading loading={paygateTransferLoading} />
       <Head>
         <title>Nộp công nợ | Thêm mới</title>
       </Head>
-      <Paper sx={{ padding: 2, maxWidth: 500 }}>
+      <Box align="left" sx={{ padding: 2, maxWidth: 500 }}>
         <Stack spacing={2}>
           <label>
             Người nhận:{' '}
             {receiveInfo?.receive_name ? receiveInfo.receive_name : ''}
           </label>
-          <Stack direction="row" justifyContent="space-between">
+          <Stack direction="row" gap={2}>
             <MoneyTextBox
               value={input.amount}
               onChange={onAmountChange}
               label="Số tiền nộp"
+              size="small"
+              sx={isMobile ? { width: '100%' } : { width: 250 }}
             />
             <CustomButton
               content="Tính tổng nợ"
@@ -140,7 +143,7 @@ const Add = () => {
             <CustomButton content="Nộp tiền" onClick={onClickAdd} />
           </Stack>
         </Stack>
-      </Paper>
+      </Box>
       <SimpleAlert
         title="Thông báo"
         content={'Tài khoản của bạn chưa được thiếp lập để thực hiện nộp tiền'}

@@ -1,18 +1,14 @@
 import * as yup from 'yup';
-
-import { Button, Stack } from '@mui/material';
+import { Stack } from '@mui/material';
 import { Controller, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { useEffect, useState } from 'react';
-
 import { PhoneInput, VerifyOtp } from 'components/common';
 import { otpAction, userAction } from 'redux/actions';
 import { yupResolver } from '@hookform/resolvers/yup';
 import PropTypes from 'prop-types';
 import { resources } from 'resources';
 import CustomButton from 'components/common/custom-button';
-
-const defaultSx = { width: 350 };
 
 const schema = yup
   .object({
@@ -29,6 +25,11 @@ const propTypes = {
   isRegister: PropTypes.bool,
   /** Callback sau khi đã xác thực sđt thành công. */
   onSuccess: PropTypes.func
+};
+
+const defaultStyle = {
+  width: 350,
+  backgroundColor: 'white'
 };
 
 const defaultProps = {
@@ -109,7 +110,7 @@ const CheckPhone = ({ isRegister, onSuccess }) => {
                 {...field}
                 id="phone_to_creation"
                 label="Số điện thoại"
-                sx={defaultSx}
+                sx={defaultStyle}
                 error={!!errors.phone}
                 helperText={errors.phone?.message}
               />
