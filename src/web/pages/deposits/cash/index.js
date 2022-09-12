@@ -1,4 +1,4 @@
-import { Stack, Step, StepContent, Stepper } from '@mui/material';
+import { Stack, Step, StepContent, StepLabel, Stepper } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { resources } from 'resources';
 import { formatCurrency, MSG_TYPES, phonePattern } from 'utils';
@@ -167,23 +167,13 @@ const CashDeposit = () => {
 
       <BackdropLoading loading={depositLoading} />
 
-      <Stack gap={2}>
-        <CustomButton
-          content="Nhập lại thông tin"
-          sx={buttonSx}
-          onClick={() => resetCashDeposit()}
-        />
+      <Stack sx={{ mt: 2 }}>
         <Stepper activeStep={step} orientation="vertical">
           <Step>
-            <CustomStepLabel content="Nhập thông tin số điện thoại" />
+            <StepLabel>Nhập thông tin số điện thoại</StepLabel>
             <StepContent>
-              <Stack direction={!isMobile ? 'row' : 'column'} spacing={2}>
+              <Stack sx={{ m: 2 }} flexDirection="row" gap={2}>
                 <PhoneInput
-                  sx={
-                    !isMobile
-                      ? defaultSx
-                      : { width: '100%', maxWidth: defaultSx }
-                  }
                   label="Số điện thoại"
                   size={defaultSize}
                   error={!!phoneError}
