@@ -15,6 +15,7 @@ import {
 } from 'components/common';
 import { Statuses, PAY_SOURCES, DeviceWidth } from 'utils';
 import Head from 'next/head';
+import { useIsMobile } from 'hooks';
 
 const defaultLimit = 20;
 
@@ -34,7 +35,7 @@ const DisplayPaygates = () => {
   const [idForDelete, setIdForDelete] = useState(0);
 
   // Khi màn hình có width < DeviceWidth.Mobile thì isMobile là true
-  const isMobile = useMediaQuery(`(max-width:${DeviceWidth.Mobile}px)`);
+  const isMobile = useIsMobile();
 
   const handleDelete = (openComfirm, id) => {
     setOpen(openComfirm);
