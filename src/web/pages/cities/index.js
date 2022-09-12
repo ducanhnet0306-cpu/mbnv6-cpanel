@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo } from 'react';
+import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { Stack } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { stringify } from 'query-string';
@@ -7,16 +7,20 @@ import {
   CustomButton,
   SnackbarWrapper
 } from 'components/common';
-import { MainContent, BreadCrumb, Page } from 'components/layout/common';
+import { Box, BreadCrumb, Page } from 'components/layout/common';
 import { cityAction } from 'redux/actions';
 import { useRouter } from 'next/router';
 import SimpleTable from 'components/common/simple-table-design';
+import { Confirmation } from 'components/common';
 
 const GetCities = () => {
   // Init.
   const router = useRouter();
 
   const dispatch = useDispatch();
+
+  const [citiesIdForDelete, setCitiesIdForDelete] = useState(null);
+  const [openConfirmDelete, setOpenConfirmDelete] = useState(false);
 
   const { cities, loading, open, message, onDelete } = useSelector(
     state => state.city
@@ -40,14 +44,24 @@ const GetCities = () => {
     dispatch(cityAction.cleanMessage());
   };
 
+  const onDeleteCities = useCallback(id => {
+    setCitiesIdForDelete(id);
+    setOpenConfirmDelete(true);
+  });
+
+  const onConfirmDelete = id => {
+    setOpenConfirmDelete(false);
+    dispatch(cityAction.deleteCity.request({ id }));
+  };
+
+  const onCancelDelete = () => {
+    setCitiesIdForDelete(null);
+    setOpenConfirmDelete(false);
+  };
+
   // Render.
   const renderActions = item => {
     const { id } = item;
-
-    const handleDelete = () => {
-      dispatch(cityAction.deleteCity.request({ id }));
-    };
-
     return (
       <>
         <Stack direction="row" spacing={2} justifyContent="flex-end">
@@ -67,7 +81,11 @@ const GetCities = () => {
             }}
           />
 
-          <CustomButton content="Xóa" size="small" onClick={handleDelete} />
+          <CustomButton
+            content="Xóa"
+            size="small"
+            onClick={() => onDeleteCities(id)}
+          />
 
           <CustomButton
             content={'Danh sách quận/huyện'}
@@ -96,27 +114,27 @@ const GetCities = () => {
         headerAlign: 'center',
         align: 'center',
         id: 'index',
-        width: 70
+        minWidth: 70
       },
       {
         label: 'Mã',
         id: 'code',
-        width: 100
+        minWidth: 100
       },
       {
         label: 'Mã URL',
         id: 'code_url',
-        width: 100
+        minWidth: 100
       },
       {
         label: 'Tên',
         id: 'name',
-        width: 150
+        minWidth: 150
       },
       {
         label: 'Sort',
         id: 'sort',
-        width: 150
+        minWidth: 150
       },
       {
         id: 'actions',
@@ -130,7 +148,7 @@ const GetCities = () => {
   );
 
   return (
-    <MainContent>
+    <>
       <Page
         BreadcrumbRender={
           <BreadCrumb options={[{ label: 'Danh sách tỉnh/thành' }]} />
@@ -146,13 +164,28 @@ const GetCities = () => {
               e.preventDefault();
               router.push({ pathname: '/cities/add' }, null, { shallow: true });
             }}
+            sx={{ marginBottom: '10px' }}
           />
         </Stack>
 
-        <br />
-
-        <SimpleTable columns={columns} onPageChange={() => 0} rows={cities} />
+        <Box
+          fullWidth
+          isPadding={false}
+          style={{ marginBottom: -14, overflow: 'visible' }}
+        >
+          <SimpleTable columns={columns} onPageChange={() => 0} rows={cities} />
+        </Box>
       </Page>
+
+      {/* Confirmations */}
+      <Confirmation
+        title="Xác nhận xóa"
+        content="Bạn chắc chắn muốn xóa tỉnh chứ?"
+        open={openConfirmDelete}
+        data={citiesIdForDelete}
+        onConfirm={onConfirmDelete}
+        onCancel={onCancelDelete}
+      />
 
       {message && (
         <SnackbarWrapper
@@ -163,7 +196,7 @@ const GetCities = () => {
           content={message.content}
         />
       )}
-    </MainContent>
+    </>
   );
 };
 
