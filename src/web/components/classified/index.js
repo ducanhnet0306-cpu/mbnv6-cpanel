@@ -444,7 +444,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                   Chuyên mục: {row.category_name} - Khu vực:{' '}
                   {citiesConfigs !== undefined &&
                     citiesConfigs !== null &&
-                    citiesConfigs[`${row.city_id}`].name}
+                    citiesConfigs[`${row.city_id}`]?.name}
                 </Typography>
 
                 <Typography
@@ -661,7 +661,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
     : getClassifieds;
 
   const renderAdvancedFilter = () => (
-    <Stack spacing={defaultSpacing}>
+    <Stack spacing={{ xs: 1, sm: 2, md: 2 }}>
       <EachRowFilterWrapper isMobile={isMobile}>
         <SelectFilter
           label="Loại thời gian"
