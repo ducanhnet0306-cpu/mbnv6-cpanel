@@ -1,5 +1,4 @@
 import {
-  Button,
   Dialog,
   DialogActions,
   DialogContent,
@@ -7,7 +6,6 @@ import {
   FormControl,
   InputLabel,
   MenuItem,
-  Paper,
   Select,
   Stack,
   TextareaAutosize,
@@ -18,7 +16,6 @@ import { DateFilterForm } from 'components/common/date-filter';
 import { useMemo, useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { paygateTransferAction, walletPaygateAction } from 'redux/actions';
-import { DataTable, RenderDate } from 'components/common';
 import { useRouter } from 'next/router';
 import { stringify, parse } from 'query-string';
 import { toast } from 'react-toastify';
@@ -28,7 +25,7 @@ import {
   PAYGATE_TRANSFER_STATUS,
   DATE_RANGE_TYPES
 } from 'utils';
-import { format, setDate } from 'date-fns';
+import { format } from 'date-fns';
 import { walletPaygateServices } from 'services';
 import ComboBox from 'components/common/combobox';
 import MoneyTextBox from 'components/common/money-textbox';
@@ -36,8 +33,8 @@ import SimpleTable from 'components/common/simple-table-design';
 import { BreadCrumb, Page } from 'components/layout/common';
 import { Box } from 'components/layout/common';
 import CustomButton from 'components/common/custom-button';
-import { resources } from 'resources';
 import Head from 'next/head';
+import { useIsMobile } from 'hooks';
 
 const defaultSpacing = 3;
 const defaultWidth = { width: 200 };
@@ -99,6 +96,9 @@ const PaygateTransfers = () => {
     toComment: '',
     id: ''
   });
+
+  // Khi màn hình có width < DeviceWidth.Mobile thì isMobile là true
+  const isMobile = useIsMobile();
 
   const { control, handleSubmit, getValues, setValue, reset, watch } = useForm({
     defaultValues: formDefaultValues,
@@ -353,8 +353,12 @@ const PaygateTransfers = () => {
       >
         <Box fullWidth>
           <form onSubmit={handleSubmit(onSubmit)}>
-            <Stack spacing={defaultSpacing}>
-              <Stack direction="row" flexWrap="wrap" gap={1}>
+            <Stack spacing={1}>
+              <Stack
+                direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
+                spacing={{ xs: 1, sm: 2, md: 2 }}
+                alignItems="center"
+              >
                 <FormControl>
                   <InputLabel id="status_label">Trạng thái</InputLabel>
                   <Controller
@@ -427,12 +431,17 @@ const PaygateTransfers = () => {
                 </FormControl>
               </Stack>
 
-              <Stack direction="row" flexWrap="wrap" gap={1}>
+              <Stack
+                direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
+                spacing={{ xs: 1, sm: 2, md: 2 }}
+                alignItems="center"
+                justifyContent={isMobile ? 'center' : ''}
+              >
                 <DateFilterForm
                   width={200}
                   size="small"
-                  spacing={1}
-                  direction="row"
+                  spacing={{ xs: 1, sm: 2, md: 2 }}
+                  direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
                   value={{
                     error: watch('is_date_error'),
                     keyDate: watch('key_date'),
