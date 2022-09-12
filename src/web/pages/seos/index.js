@@ -45,7 +45,6 @@ const MenuProps = {
 const defaultSize = 'small';
 const defaultSx = { width: 250 };
 const defaultSx2 = { width: 200 };
-const defaultSxForMobile = { width: 300 };
 const defaultParamsReferTypeFilter = {
   brand_id: 0,
   model_id: 0
@@ -669,51 +668,13 @@ const Seos = () => {
 
   const renderContentMobile = () => {
     return (
-      <>
+      <Stack spacing={{ xs: 1, sm: 2, md: 2 }}>
         <Stack
           direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
           spacing={{ xs: 1, sm: 2, md: 2 }}
           alignItems="center"
         >
-          <FormControl sx={!isMobile ? defaultSx : defaultSxForMobile}>
-            <InputLabel size={defaultSize} id="keyword_type_label">
-              Loại từ khóa
-            </InputLabel>
-            <Select
-              labelId="keyword_type_label"
-              label="Loại từ khóa"
-              size={defaultSize}
-              MenuProps={MenuProps}
-              value={
-                input?.keyword_type !== undefined ? input.keyword_type : 'url'
-              }
-              onChange={handleChange('keyword_type')}
-            >
-              {keyword_types.map(keyword_type => (
-                <MenuItem key={keyword_type.value} value={keyword_type.value}>
-                  {keyword_type.label}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
-
-          <FormControl sx={!isMobile ? { width: 1100 } : defaultSxForMobile}>
-            <TextField
-              label="Từ khóa"
-              size={defaultSize}
-              value={input?.keyword !== undefined ? input.keyword : ''}
-              onChange={handleChange('keyword')}
-            />
-          </FormControl>
-        </Stack>
-        <br />
-
-        <Stack
-          direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
-          spacing={{ xs: 1, sm: 2, md: 2 }}
-          alignItems="center"
-        >
-          <FormControl sx={!isMobile ? defaultSx : defaultSxForMobile}>
+          <FormControl sx={defaultSx}>
             <InputLabel id="page_id">Trang SEO</InputLabel>
             <Select
               labelId="page_id"
@@ -742,7 +703,7 @@ const Seos = () => {
             </Select>
           </FormControl>
 
-          <FormControl sx={!isMobile ? defaultSx2 : defaultSxForMobile}>
+          <FormControl sx={defaultSx}>
             <InputLabel id="seo_type_id_label">Loại Seo</InputLabel>
             <Select
               labelId="seo_type_id_label"
@@ -763,7 +724,7 @@ const Seos = () => {
             </Select>
           </FormControl>
 
-          <FormControl sx={!isMobile ? defaultSx2 : defaultSxForMobile}>
+          <FormControl sx={defaultSx}>
             <InputLabel size={defaultSize} id="source_label">
               Nguồn tạo
             </InputLabel>
@@ -783,7 +744,7 @@ const Seos = () => {
             </Select>
           </FormControl>
 
-          <FormControl sx={!isMobile ? defaultSx2 : defaultSxForMobile}>
+          <FormControl sx={defaultSx}>
             <InputLabel size={defaultSize} id="seo_template_type_label">
               Loại mẫu Seo
             </InputLabel>
@@ -810,7 +771,7 @@ const Seos = () => {
             </Select>
           </FormControl>
 
-          <FormControl sx={!isMobile ? defaultSx2 : defaultSxForMobile}>
+          <FormControl sx={defaultSx}>
             <InputLabel size={defaultSize} id="is_active">
               Trạng thái
             </InputLabel>
@@ -832,7 +793,7 @@ const Seos = () => {
             </Select>
           </FormControl>
 
-          <FormControl sx={!isMobile ? defaultSx2 : defaultSxForMobile}>
+          <FormControl sx={defaultSx}>
             <InputLabel size={defaultSize} id="active_approve">
               Trạng thái phê duyệt
             </InputLabel>
@@ -855,38 +816,90 @@ const Seos = () => {
           </FormControl>
         </Stack>
 
-        {showCategoryFilter && getCategoryConfig.result !== null && (
-          <div
-            style={{
-              paddingTop: 15,
-              display: 'flex',
-              justifyContent: 'center'
-            }}
+        <Stack
+          direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
+          alignItems={isMobile ? 'center' : 'flex-start'}
+          spacing={{ xs: 1, sm: 2, md: 2 }}
+        >
+          <Stack
+            direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
+            spacing={{ xs: 1, sm: 2, md: 2 }}
           >
-            <Stack
-              direction="row"
-              spacing={3}
-              sx={{ width: defaultSxForMobile }}
-            >
+            <FormControl sx={defaultSx}>
+              <InputLabel size={defaultSize} id="refer_type_id">
+                Loại
+              </InputLabel>
+              <Select
+                labelId="refer_type_id"
+                label="Loại"
+                size={defaultSize}
+                MenuProps={MenuProps}
+                value={
+                  input?.refer_type_id !== undefined && refer_types.length > 0
+                    ? input.refer_type_id
+                    : 0
+                }
+                onChange={event => {
+                  let refer_type_id = event.target.value;
+                  setReferType(refer_type_id);
+
+                  setInput({
+                    ...input,
+                    refer_type_id: refer_type_id,
+                    refer_id: 0
+                  });
+                  setParamsReferTypeFilter(defaultParamsReferTypeFilter);
+                }}
+              >
+                <MenuItem key="refer_type_id" value={0}>
+                  <br />
+                </MenuItem>
+                {refer_types.map(refer_type => (
+                  <MenuItem key={refer_type.id} value={refer_type.id}>
+                    {refer_type.name}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+            {settingFilter !== null && (
+              <ReferTypeFilter
+                filter={filter}
+                referTypeCode={
+                  refer_types.find(r => r.id == input?.refer_type_id)?.code
+                }
+                settingFilter={settingFilter}
+                refer_types={refer_types}
+                hasDistrictId={districts.length === 0}
+                refer_id={input?.refer_id !== undefined ? input.refer_id : 0}
+                onChange={handleChange('refer_id')}
+                categoryId={input?.category_id}
+                params={paramsReferTypeFilter}
+                setParams={setParamsReferTypeFilter}
+              />
+            )}
+          </Stack>
+
+          {showCategoryFilter && getCategoryConfig.result !== null && (
+            <Stack direction="row" spacing={{ xs: 1, sm: 2, md: 2 }}>
               <CategoryFilter
                 data={getCategoryConfig.result}
                 setting={settingFilter}
                 setParams={setParamsCategoryFilter}
                 paramsFilter={paramsCategoryFilter}
                 setParamsReferTypeFilter={setParamsReferTypeFilter}
-                isWidthMobile={false}
+                isWidthMobile={isMobile}
               />
             </Stack>
-          </div>
-        )}
-        <br />
+          )}
+        </Stack>
+
         <Stack
           direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
-          spacing={{ xs: 1, sm: 2, md: 4 }}
+          spacing={{ xs: 1, sm: 2, md: 2 }}
           alignItems="center"
         >
           {settingFilter !== null && settingFilter.has_city && (
-            <FormControl sx={!isMobile ? defaultSx : defaultSxForMobile}>
+            <FormControl sx={defaultSx}>
               <InputLabel size={defaultSize} id="city">
                 Tỉnh thành
               </InputLabel>
@@ -919,9 +932,7 @@ const Seos = () => {
                   });
                 }}
               >
-                <MenuItem key="refer_type_id" value={0}>
-                  <br />
-                </MenuItem>
+                <MenuItem key="refer_type_id" value={0}></MenuItem>
                 {cities.map(option => (
                   <MenuItem key={option.id} value={option.id}>
                     {option.name}
@@ -932,7 +943,7 @@ const Seos = () => {
           )}
 
           {settingFilter !== null && settingFilter.has_district && (
-            <FormControl sx={!isMobile ? defaultSx2 : defaultSxForMobile}>
+            <FormControl sx={defaultSx}>
               <InputLabel size={defaultSize} id="district">
                 Quận/Huyện
               </InputLabel>
@@ -950,9 +961,7 @@ const Seos = () => {
                 }
                 onChange={handleDistrictsChange}
               >
-                <MenuItem key="refer_type_id" value={0}>
-                  <br />
-                </MenuItem>
+                <MenuItem key="refer_type_id" value={0}></MenuItem>
                 {districts.map(option => (
                   <MenuItem key={option.id} value={option.id}>
                     {option.name}
@@ -965,9 +974,8 @@ const Seos = () => {
 
         <Stack
           direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
-          spacing={{ xs: 1, sm: 2, md: 4 }}
+          spacing={{ xs: 1, sm: 2, md: 2 }}
           alignItems="center"
-          marginTop={3}
         >
           <Stack direction="row" spacing={1}>
             <CustomButton
@@ -984,7 +992,7 @@ const Seos = () => {
             />
           </Stack>
         </Stack>
-      </>
+      </Stack>
     );
   };
 
@@ -996,6 +1004,7 @@ const Seos = () => {
         <CustomButton
           content="Thêm mới"
           theme="buttonCreateSm"
+          sx={{ marginBottom: '10px' }}
           onClick={e => {
             e.preventDefault();
 
@@ -1022,8 +1031,6 @@ const Seos = () => {
 
         <BackdropLoading loading={loading} />
 
-        <br />
-
         <Box fullWidth>
           <form onSubmit={onSubmit}>
             {isMobile ? (
@@ -1046,68 +1053,52 @@ const Seos = () => {
             ) : (
               <>{renderContentMobile()}</>
             )}
-            <Stack direction="row" spacing={3}>
-              <FormControl sx={!isMobile ? defaultSx : { width: '100%' }}>
-                <InputLabel size={defaultSize} id="refer_type_id">
-                  Loại
-                </InputLabel>
-                <Select
-                  labelId="refer_type_id"
-                  label="Loại"
-                  size={defaultSize}
-                  MenuProps={MenuProps}
-                  value={
-                    input?.refer_type_id !== undefined && refer_types.length > 0
-                      ? input.refer_type_id
-                      : 0
-                  }
-                  onChange={event => {
-                    let refer_type_id = event.target.value;
-                    setReferType(refer_type_id);
 
-                    setInput({
-                      ...input,
-                      refer_type_id: refer_type_id,
-                      refer_id: 0
-                    });
-                    setParamsReferTypeFilter(defaultParamsReferTypeFilter);
-                  }}
-                >
-                  <MenuItem key="refer_type_id" value={0}>
-                    <br />
-                  </MenuItem>
-                  {refer_types.map(refer_type => (
-                    <MenuItem key={refer_type.id} value={refer_type.id}>
-                      {refer_type.name}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
-              {settingFilter !== null && (
-                <ReferTypeFilter
-                  filter={filter}
-                  referTypeCode={
-                    refer_types.find(r => r.id == input?.refer_type_id)?.code
-                  }
-                  settingFilter={settingFilter}
-                  refer_types={refer_types}
-                  hasDistrictId={districts.length === 0}
-                  refer_id={input?.refer_id !== undefined ? input.refer_id : 0}
-                  onChange={handleChange('refer_id')}
-                  categoryId={input?.category_id}
-                  params={paramsReferTypeFilter}
-                  setParams={setParamsReferTypeFilter}
-                />
-              )}
-            </Stack>
-
-            <div
-              style={{
-                paddingTop: 15,
-                paddingBottom: 15
-              }}
+            <Stack
+              direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
+              spacing={{ xs: 1, sm: 2, md: 2 }}
             >
-              <Stack direction="row" spacing={1} justifyContent="space-between">
+              <Stack
+                direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
+                spacing={{ xs: 1, sm: 2, md: 2 }}
+                alignItems="center"
+              >
+                <FormControl sx={defaultSx}>
+                  <InputLabel size={defaultSize} id="keyword_type_label">
+                    Loại từ khóa
+                  </InputLabel>
+                  <Select
+                    labelId="keyword_type_label"
+                    label="Loại từ khóa"
+                    size={defaultSize}
+                    MenuProps={MenuProps}
+                    value={
+                      input?.keyword_type !== undefined
+                        ? input.keyword_type
+                        : 'url'
+                    }
+                    onChange={handleChange('keyword_type')}
+                  >
+                    {keyword_types.map(keyword_type => (
+                      <MenuItem
+                        key={keyword_type.value}
+                        value={keyword_type.value}
+                      >
+                        {keyword_type.label}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+                <FormControl sx={defaultSx}>
+                  <TextField
+                    label="Từ khóa"
+                    size={defaultSize}
+                    value={input?.keyword !== undefined ? input.keyword : ''}
+                    onChange={handleChange('keyword')}
+                  />
+                </FormControl>
+              </Stack>
+              <Stack direction="row" spacing={1} justifyContent="center">
                 <CustomButton
                   type="submit"
                   content="Tìm kiếm"
@@ -1122,11 +1113,11 @@ const Seos = () => {
                   showOnlyStartIcon={isMobile}
                 />
               </Stack>
-            </div>
+            </Stack>
           </form>
         </Box>
 
-        <Box fullWidth isPadding={false} style={{ marginBottom: -24 }}>
+        <Box fullWidth isPadding={false} style={{ marginBottom: -14 }}>
           <SimpleTable
             limit={defaultLimit}
             columns={columns}
