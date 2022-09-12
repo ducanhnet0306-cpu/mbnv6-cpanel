@@ -1,13 +1,13 @@
 import { useSelector, useDispatch } from 'react-redux';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { categoryAction, postingFlowAction } from 'redux/actions';
 import { parse } from 'query-string';
 import { toast } from 'react-toastify';
 import { MSG_TYPES } from 'utils';
-import { Button, Modal, Stack, TextField } from '@mui/material';
+import { Stack, TextField } from '@mui/material';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
-import { CustomButton } from 'components/common';
-import SimpleTable from 'components/common/simple-table-design';
+import { BackdropLoading, CustomButton, SimpleTable } from 'components/common';
+import { Confirmation } from 'components/common';
 import router from 'next/router';
 
 const CatgoriesByFlowId = () => {
@@ -30,8 +30,8 @@ const CatgoriesByFlowId = () => {
   } = useSelector(state => state.category);
   const { getPostingFlow } = useSelector(state => state.postingFlow);
   const { postingFlow, message: pMessage } = getPostingFlow;
-  const [categoryIdForDelete, setCategoryForDelete] = useState(0);
-  const [categoryIdForUpdate, setCategoryForUpdate] = useState(0);
+  const [categoryIdForDelete, setCategoryIdForDelete] = useState(null);
+  const [categoryIdForUpdate, setCategoryIdForUpdate] = useState(0);
   const [openConfirmDelete, setOpenConfirmDelete] = useState(false);
   useEffect(async () => {
     if (location.hash) {
@@ -53,15 +53,22 @@ const CatgoriesByFlowId = () => {
       dispatch(categoryAction.cleanData());
     }
   }, [postingFlow]);
+
   const fetchCategoiesByFlowId = id => {
     dispatch(categoryAction.getCategoriesByFlowId.request({ flow_id: id }));
   };
-  const deleteCategoriesHandler = id => {
-    setCategoryForDelete(id);
+  const onDelete = useCallback(id => {
+    setCategoryIdForDelete(id);
     setOpenConfirmDelete(true);
+  });
+
+  const onConfirmDelete = id => {
+    setOpenConfirmDelete(false);
+    dispatch(categoryAction.deleteCategory.request({ id }));
   };
-  const cancelDeleteCategoriesHandler = () => {
-    setCategoryForDelete(0);
+
+  const onCancelDelete = () => {
+    setCategoryIdForDelete(null);
     setOpenConfirmDelete(false);
   };
   useEffect(() => {
@@ -78,17 +85,17 @@ const CatgoriesByFlowId = () => {
     if (cMessage?.type == 'success') fetchCategoiesByFlowId(postingFlow.id);
     dispatch(categoryAction.cleanMessage());
   }, [cMessage]);
-  const deleteCategoryFlowById = () => {
-    dispatch(
-      categoryAction.updateCategoryFlowById.request({
-        id: categoryIdForDelete,
-        flow_id: 0
-      })
-    );
-    setCategoryForDelete(0);
-    setOpenConfirmDelete(false);
-    fetchCategoiesByFlowId(postingFlow.id);
-  };
+  // const deleteCategoryFlowById = () => {
+  //   dispatch(
+  //     categoryAction.updateCategoryFlowById.request({
+  //       id: categoryIdForDelete,
+  //       flow_id: 0
+  //     })
+  //   );
+  //   setCategoryIdForDelete(0);
+  //   setOpenConfirmDelete(false);
+  //   fetchCategoiesByFlowId(postingFlow.id);
+  // };
   const updateCategoryFlowById = () => {
     if (categoryIdForUpdate > 0) {
       dispatch(
@@ -102,17 +109,14 @@ const CatgoriesByFlowId = () => {
     }
   };
   const onChangeNewCategoryId = e => {
-    setCategoryForUpdate(e.target.value);
+    setCategoryIdForUpdate(e.target.value);
   };
 
   const renderActions = item => {
     let id = item.id;
     return (
       <>
-        <CustomButton
-          content="Xóa"
-          onClick={() => deleteCategoriesHandler(id)}
-        />
+        <CustomButton content="Xóa" onClick={() => onDelete(id)} />
       </>
     );
   };
@@ -156,6 +160,7 @@ const CatgoriesByFlowId = () => {
           />
         }
       >
+        <BackdropLoading loading={cLoading} />
         <Stack gap={2} direction="row" style={{ marginBottom: '10px' }}>
           <CustomButton
             content="Quay lại"
@@ -195,7 +200,7 @@ const CatgoriesByFlowId = () => {
         <Box
           fullWidth
           isPadding={false}
-          style={{ marginBottom: -24, overflow: 'visible' }}
+          style={{ marginBottom: -14, overflow: 'visible' }}
         >
           <SimpleTable
             columns={columns}
@@ -203,34 +208,15 @@ const CatgoriesByFlowId = () => {
             rows={categories}
           />
         </Box>
-
-        <Modal
+        {/* Confirmations */}
+        <Confirmation
+          title="Xác nhận xóa"
+          content="Bạn chắc chắn muốn xóa chuyên mục chứ?"
           open={openConfirmDelete}
-          onClose={() => cancelDeleteCategoriesHandler()}
-          aria-labelledby="modal-modal-title"
-          aria-describedby="modal-modal-description"
-        >
-          <div sx={style}>
-            <h3 style={{ textAlign: 'center' }}> Xác nhận xóa </h3>
-            <br />
-            <Stack direction="row" spacing={20}>
-              <Button
-                color="primary"
-                variant="contained"
-                onClick={() => deleteCategoryFlowById()}
-              >
-                Đồng ý
-              </Button>
-              <Button
-                color="error"
-                variant="contained"
-                onClick={() => cancelDeleteCategoriesHandler()}
-              >
-                Hủy
-              </Button>
-            </Stack>
-          </div>
-        </Modal>
+          data={categoryIdForDelete}
+          onConfirm={onConfirmDelete}
+          onCancel={onCancelDelete}
+        />
       </Page>
     </>
   );
