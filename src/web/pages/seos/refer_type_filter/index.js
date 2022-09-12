@@ -18,7 +18,7 @@ const MenuProps = {
 
 const renderFilter = (filter, code, name, value, disabled, onChange) => {
   return (
-    <FormControl sx={{ width: 200 }}>
+    <FormControl sx={defaultSx}>
       <InputLabel id={code}>{name}</InputLabel>
       <Select
         id={code}
