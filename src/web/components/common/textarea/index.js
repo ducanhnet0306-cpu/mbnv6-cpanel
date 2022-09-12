@@ -15,7 +15,7 @@ Textarea.defaultProps = {
 };
 
 const TextareaWrapper = styled(TextField)`
-  width: fit-content;
+  width: ${props => props.width || '300px'};
   & .MuiOutlinedInput-input {
     resize: both;
     width: ${props => props.width || '500px'};
