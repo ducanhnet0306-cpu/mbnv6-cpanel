@@ -1,5 +1,4 @@
 import {
-  Button,
   Dialog,
   DialogActions,
   DialogContent,
@@ -7,19 +6,16 @@ import {
   FormControl,
   InputLabel,
   MenuItem,
-  Paper,
   Select,
   Stack,
   TextareaAutosize,
-  TextField,
-  useMediaQuery
+  TextField
 } from '@mui/material';
 import { Controller, useForm } from 'react-hook-form';
 import { DateFilterForm } from 'components/common/date-filter';
 import { useMemo, useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { paygateTransferAction, walletPaygateAction } from 'redux/actions';
-import { DataTable, RenderDate } from 'components/common';
 import { useRouter } from 'next/router';
 import { stringify, parse } from 'query-string';
 import { toast } from 'react-toastify';
@@ -27,10 +23,9 @@ import {
   defaultDateTimeFormat,
   MSG_TYPES,
   PAYGATE_TRANSFER_STATUS,
-  DATE_RANGE_TYPES,
-  DeviceWidth
+  DATE_RANGE_TYPES
 } from 'utils';
-import { format, setDate } from 'date-fns';
+import { format } from 'date-fns';
 import { walletPaygateServices } from 'services';
 import ComboBox from 'components/common/combobox';
 import MoneyTextBox from 'components/common/money-textbox';
@@ -38,8 +33,8 @@ import SimpleTable from 'components/common/simple-table-design';
 import { BreadCrumb, Page } from 'components/layout/common';
 import { Box } from 'components/layout/common';
 import CustomButton from 'components/common/custom-button';
-import { resources } from 'resources';
 import Head from 'next/head';
+import { useIsMobile } from 'hooks';
 
 const defaultSpacing = 3;
 const defaultWidth = { width: 200 };
@@ -103,7 +98,7 @@ const PaygateTransfers = () => {
   });
 
   // Khi màn hình có width < DeviceWidth.Mobile thì isMobile là true
-  const isMobile = useMediaQuery(`(max-width:${DeviceWidth.Mobile}px)`);
+  const isMobile = useIsMobile();
 
   const { control, handleSubmit, getValues, setValue, reset, watch } = useForm({
     defaultValues: formDefaultValues,
