@@ -1,10 +1,12 @@
 import { MenuItem, FormControl, InputLabel, Select } from '@mui/material';
+import { useIsMobile } from 'hooks';
 import { useEffect, useState } from 'react';
 const CategoryFilter = props => {
   const [params, setParams] = useState(null);
   const [render, setRender] = useState([]);
   const parentGroup = [];
   const maxLevel = props.setting.category_level;
+  const isMobile = useIsMobile();
 
   if (props.data) {
     Object.entries(props.data).forEach(([key, value]) => {
@@ -99,7 +101,10 @@ const CategoryFilter = props => {
 
             props.data[value].childs.map(c => child.push(props.data[c]));
             renderComponent.push(
-              <FormControl key={parseInt(key) + 1} sx={{ width: 200 }}>
+              <FormControl
+                key={parseInt(key) + 1}
+                sx={!isMobile ? { width: 200 } : { width: 250 }}
+              >
                 <InputLabel>{`Cấp ` + (parseInt(key) + 2)}</InputLabel>
                 <Select
                   label={`Cấp ` + (parseInt(key) + 2)}

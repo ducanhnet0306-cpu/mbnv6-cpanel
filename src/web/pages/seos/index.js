@@ -880,7 +880,10 @@ const Seos = () => {
           </Stack>
 
           {showCategoryFilter && getCategoryConfig.result !== null && (
-            <Stack direction="row" spacing={{ xs: 1, sm: 2, md: 2 }}>
+            <Stack
+              direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
+              spacing={{ xs: 1, sm: 2, md: 2 }}
+            >
               <CategoryFilter
                 data={getCategoryConfig.result}
                 setting={settingFilter}
