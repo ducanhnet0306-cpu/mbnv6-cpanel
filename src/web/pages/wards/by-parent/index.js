@@ -1,9 +1,15 @@
-import { useEffect, useMemo, useRef } from 'react';
-import { Button, Breadcrumbs, Chip, Stack } from '@mui/material';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Breadcrumbs, Chip, Stack } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { parse, stringify } from 'query-string';
-import { DataTable, SnackbarWrapper } from 'components/common';
-import { MainContent } from 'components/layout/common';
+import {
+  BackdropLoading,
+  Confirmation,
+  CustomButton,
+  SimpleTable,
+  SnackbarWrapper
+} from 'components/common';
+import { Box } from 'components/layout/common';
 import { wardAction } from 'redux/actions';
 import { useRouter } from 'next/router';
 
@@ -18,6 +24,9 @@ const GetWards = () => {
   );
 
   const ref = useRef();
+
+  const [idForDelete, setIdForDelete] = useState(null);
+  const [openConfirmDelete, setOpenConfirmDelete] = useState(false);
 
   // Effects.
   useEffect(() => {
@@ -40,22 +49,31 @@ const GetWards = () => {
     dispatch(wardAction.cleanMessage());
   };
 
-  const handleDelete = e => {
-    e.preventDefault();
-    dispatch(wardAction.deleteWard.request({ id: e.target.id }));
+  const handleDelete = useCallback(id => {
+    setIdForDelete(id);
+    setOpenConfirmDelete(true);
+  });
+
+  const onConfirmDelete = id => {
+    setOpenConfirmDelete(false);
+    dispatch(wardAction.deleteWard.request({ id }));
+  };
+
+  const onCancelDelete = () => {
+    setIdForDelete(null);
+    setOpenConfirmDelete(false);
   };
 
   // Render.
   const renderActions = cell => {
-    const { id } = cell.row.original;
+    const { id } = cell;
 
     return (
       <>
-        <Stack direction="row" spacing={2}>
-          <Button
-            color="warning"
+        <Stack direction="row" spacing={2} justifyContent="flex-end">
+          <CustomButton
+            content="Sửa"
             size="small"
-            variant="contained"
             onClick={e => {
               e.preventDefault();
               router.push(
@@ -67,19 +85,13 @@ const GetWards = () => {
                 { shallow: true }
               );
             }}
-          >
-            Sửa
-          </Button>
+          />
 
-          <Button
-            color="error"
-            id={id}
+          <CustomButton
+            content="Xóa"
             size="small"
-            variant="contained"
-            onClick={handleDelete}
-          >
-            Xóa
-          </Button>
+            onClick={() => handleDelete(id)}
+          />
         </Stack>
       </>
     );
@@ -88,41 +100,37 @@ const GetWards = () => {
   const columns = useMemo(
     () => [
       {
-        Header: '#',
-        headerAlign: 'center',
+        label: 'Stt',
         align: 'center',
-        accessor: 'index',
-        width: 70
+        id: 'index',
+        minWidth: 70
       },
       {
-        Header: 'Mã',
-        accessor: 'code',
-        width: 170
+        label: 'Mã',
+        id: 'code',
+        minWidth: 170
       },
       {
-        Header: 'Mã URL',
-        accessor: 'code_url',
-        width: 170
+        label: 'Mã URL',
+        id: 'code_url',
+        minWidth: 170
       },
       {
-        Header: 'Tên',
-        accessor: 'name',
-        width: 170
+        label: 'Tên',
+        id: 'name',
+        minWidth: 170
       },
       {
-        Header: 'Thao tác',
-        headerAlign: 'center',
-        align: 'center',
-        Cell: cell => renderActions(cell)
+        label: 'Thao tác',
+        align: 'right',
+        render: cell => renderActions(cell)
       }
     ],
     []
   );
 
   return (
-    <MainContent>
-      <br />
-
+    <>
       <Breadcrumbs separator="›" aria-label="breadcrumb">
         <Chip
           label="Tỉnh/Thành"
@@ -132,14 +140,14 @@ const GetWards = () => {
         <Chip label="Phường/Xã" onClick={() => 0} />
       </Breadcrumbs>
 
-      <br />
-
-      <h1>Danh sách phường/xã thuộc quận/huyện</h1>
+      <BackdropLoading loading={loading} />
 
       <Stack direction="row" spacing={2} style={{ paddingTop: '10px' }}>
-        <Button
+        <CustomButton
+          content="Thêm mới"
           size="small"
-          variant="contained"
+          theme="buttonCreateSm"
+          sx={{ marginBottom: '10px' }}
           onClick={e => {
             e.preventDefault();
             router.push(
@@ -151,20 +159,25 @@ const GetWards = () => {
               { shallow: true }
             );
           }}
-        >
-          Thêm
-        </Button>
+        />
       </Stack>
 
-      <br />
+      <Box
+        fullWidth
+        isPadding={false}
+        style={{ marginBottom: -14, overflow: 'visible' }}
+      >
+        <SimpleTable columns={columns} rows={results} onChange={() => 0} />
+      </Box>
 
-      <DataTable
-        stickyHeader
-        mode="none"
-        loading={loading}
-        columns={columns}
-        onChange={() => 0}
-        items={results}
+      {/* Confirmations */}
+      <Confirmation
+        title="Xác nhận xóa"
+        content="Bạn chắc chắn muốn xóa phường/xã chứ?"
+        open={openConfirmDelete}
+        data={idForDelete}
+        onConfirm={onConfirmDelete}
+        onCancel={onCancelDelete}
       />
 
       {message && (
@@ -176,7 +189,7 @@ const GetWards = () => {
           content={message.content}
         />
       )}
-    </MainContent>
+    </>
   );
 };
 
