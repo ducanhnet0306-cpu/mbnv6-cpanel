@@ -449,74 +449,8 @@ const GetTransactions = () => {
 
   const renderContent = () => {
     return (
-      <Stack spacing={1}>
+      <Stack spacing={{ xs: 1, sm: 2, md: 2 }}>
         <>
-          <Stack
-            direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
-            spacing={{ xs: 1, sm: 2, md: 2 }}
-            alignItems="center"
-          >
-            <Controller
-              name="phone"
-              control={control}
-              render={({ field }) => (
-                <PhoneInput
-                  {...field}
-                  label="Số điện thoại"
-                  error={!!errors.phone}
-                  size="small"
-                  sx={{ width: 250 }}
-                  helperText={errors.phone ? errors.phone.message : ''}
-                />
-              )}
-            />
-            <Controller
-              name="code_type"
-              control={control}
-              render={({ field: { value, name, ref, onChange } }) => (
-                <TextField
-                  select
-                  sx={{ width: 250 }}
-                  id={name}
-                  label="Loại tìm kiếm"
-                  size="small"
-                  value={value}
-                  onChange={onChange}
-                  error={!!errors.code_type}
-                  helperText={errors.code_type ? errors.code_type?.message : ''}
-                  inputRef={ref}
-                >
-                  {codeTypes.map(option => (
-                    <MenuItem key={option.value} value={option.value}>
-                      {option.label}
-                    </MenuItem>
-                  ))}
-                </TextField>
-              )}
-            />
-
-            <Controller
-              name="code"
-              control={control}
-              render={({ field: { value, name, ref, onBlur, onChange } }) => (
-                <TextField
-                  sx={{ width: 250 }}
-                  type="text"
-                  id={name}
-                  label="Mã tìm kiếm"
-                  size="small"
-                  value={value}
-                  inputProps={{ maxLength: 15 }}
-                  onBlur={onBlur}
-                  onChange={onChange}
-                  error={!!errors.code}
-                  helperText={errors.code ? errors.code?.message : ''}
-                  inputRef={ref}
-                />
-              )}
-            />
-          </Stack>
-
           <Stack
             direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
             spacing={{ xs: 1, sm: 2, md: 2 }}
@@ -528,7 +462,7 @@ const GetTransactions = () => {
               render={({ field: { value, name, ref, onBlur, onChange } }) => (
                 <TextField
                   select
-                  sx={{ minWidth: 250 }}
+                  sx={{ width: 250 }}
                   id={name}
                   label="Loại giao dịch"
                   size="small"
@@ -556,7 +490,7 @@ const GetTransactions = () => {
               render={({ field: { value, name, onBlur, onChange } }) => (
                 <TextField
                   select
-                  sx={{ minWidth: 250 }}
+                  sx={{ width: 250 }}
                   id={name}
                   label="Kênh giao dịch"
                   size="small"
@@ -581,7 +515,7 @@ const GetTransactions = () => {
               renderInput={params => (
                 <TextField
                   {...params}
-                  sx={{ minWidth: 250 }}
+                  sx={{ width: 250 }}
                   id="paygate_id"
                   size="small"
                   label="Cổng thanh toán"
@@ -598,15 +532,21 @@ const GetTransactions = () => {
             />
           </Stack>
 
-          <NVCSSelection
-            value={watch('manage_data')}
+          <Stack
+            direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
             spacing={{ xs: 1, sm: 2, md: 2 }}
-            onChange={v => setValue('manage_data', v)}
-            direction={isMobile ? 'column' : 'row'}
-            managerTypeSx={{ width: 250 }}
-            managerSx={{ width: 250 }}
-            size="small"
-          />
+            alignItems="center"
+          >
+            <NVCSSelection
+              value={watch('manage_data')}
+              spacing={{ xs: 1, sm: 2, md: 2 }}
+              onChange={v => setValue('manage_data', v)}
+              direction={isMobile ? 'column' : 'row'}
+              managerTypeSx={{ width: 250 }}
+              managerSx={{ width: 250 }}
+              size="small"
+            />
+          </Stack>
 
           <Stack
             direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
@@ -684,7 +624,74 @@ const GetTransactions = () => {
         <title>Danh sách giao dịch</title>
       </Head>
       <Box fullWidth>
-        <Stack>
+        <Stack
+          direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
+          spacing={{ xs: 1, sm: 2, md: 2 }}
+          alignItems="center"
+          mb={{ xs: 1, sm: 2, md: 2 }}
+        >
+          <Controller
+            name="phone"
+            control={control}
+            render={({ field }) => (
+              <PhoneInput
+                {...field}
+                label="Số điện thoại"
+                error={!!errors.phone}
+                size="small"
+                sx={{ width: 250 }}
+                helperText={errors.phone ? errors.phone.message : ''}
+              />
+            )}
+          />
+          <Controller
+            name="code_type"
+            control={control}
+            render={({ field: { value, name, ref, onChange } }) => (
+              <TextField
+                select
+                sx={{ width: 250 }}
+                id={name}
+                label="Loại tìm kiếm"
+                size="small"
+                value={value}
+                onChange={onChange}
+                error={!!errors.code_type}
+                helperText={errors.code_type ? errors.code_type?.message : ''}
+                inputRef={ref}
+              >
+                {codeTypes.map(option => (
+                  <MenuItem key={option.value} value={option.value}>
+                    {option.label}
+                  </MenuItem>
+                ))}
+              </TextField>
+            )}
+          />
+
+          <Controller
+            name="code"
+            control={control}
+            render={({ field: { value, name, ref, onBlur, onChange } }) => (
+              <TextField
+                sx={{ width: 250 }}
+                type="text"
+                id={name}
+                label="Mã tìm kiếm"
+                size="small"
+                value={value}
+                inputProps={{ maxLength: 15 }}
+                onBlur={onBlur}
+                onChange={onChange}
+                error={!!errors.code}
+                helperText={errors.code ? errors.code?.message : ''}
+                inputRef={ref}
+              />
+            )}
+          />
+        </Stack>
+
+        <Stack spacing={{ xs: 1, sm: 2, md: 2 }}>
           <form onSubmit={handleSubmit(onSubmit)}>
             {isMobile ? (
               <Dialog
@@ -711,7 +718,6 @@ const GetTransactions = () => {
               spacing={{ xs: 1, sm: 2, md: 2 }}
               alignItems="center"
               justifyContent={isMobile ? 'center' : ''}
-              sx={{ mt: 1 }}
             >
               <CustomButton
                 type="submit"
@@ -763,7 +769,7 @@ const GetTransactions = () => {
               ${device.down.sm`
                 max-width: px;
               `}
-              max-width: 1000px;
+              max-width: 700px;
             `}
         renderContent={() =>
           openModal ? (
