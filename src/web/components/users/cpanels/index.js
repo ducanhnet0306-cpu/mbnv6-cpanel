@@ -1,33 +1,31 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import {
-  FormControl,
-  InputLabel,
-  MenuItem,
-  Select,
-  StepLabel
-} from '@mui/material';
+import { FormControl, InputLabel, MenuItem, Select } from '@mui/material';
 import { StepContent } from '@mui/material';
 import { Step } from '@mui/material';
 import { Stepper } from '@mui/material';
-import {
-  Button,
-  Checkbox,
-  FormControlLabel,
-  Stack,
-  TextField
-} from '@mui/material';
-import { Loading } from 'components/common';
+import { Checkbox, FormControlLabel, Stack, TextField } from '@mui/material';
+import { BackdropLoading, Loading, PhoneInput } from 'components/common';
 import CustomButton from 'components/common/custom-button';
-import { BreadCrumb } from 'components/layout/common';
+import CustomStepLabel from 'components/common/custom-steplabel';
+import { BreadCrumb, Page } from 'components/layout/common';
+import { useIsMobile } from 'hooks';
+import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { parse } from 'query-string';
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { userCpanelAction } from 'redux/actions';
+import { resources } from 'resources';
+import { phonePattern } from 'utils';
 import * as yup from 'yup';
+
+const defaultSize = 'small';
+const defaultSpacing = 2;
+const defaultSx = { width: 300 };
+const defaultMaxSx = { width: '100%', maxWidth: 300 };
+const buttonSx = { width: 'fit-content' };
 
 // Schema
 const shapeCommon = {
@@ -107,6 +105,7 @@ export function UsersCpanel() {
   const router = useRouter();
 
   const dispatch = useDispatch();
+  const isMobile = useIsMobile();
 
   const [user_id] = useState(() => {
     const { user_id } = parse(location.hash, { parseNumbers: true });
@@ -231,277 +230,332 @@ export function UsersCpanel() {
     <>
       {/* Editable */}
       <form id="form" onSubmit={handleSubmit(onSubmit)}>
-        <Loading loading={putCpanel.loading} />
-        <Stack sx={{ mb: 2 }} gap={2} direction="row" flexWrap="wrap">
-          <Controller
-            name="phone"
-            control={control}
-            render={({ field: { onChange, onBlur, value, ref } }) => (
-              <TextField
-                label="Số điện thoại đăng nhập"
-                onChange={onChange}
-                onBlur={onBlur}
-                value={value}
-                inputRef={ref}
-                disabled
-              />
-            )}
-          />
-
-          <Controller
-            name="user_name"
-            control={control}
-            render={({ field: { onChange, onBlur, value, ref } }) => (
-              <TextField
-                label="Tên đăng nhập"
-                onChange={onChange}
-                onBlur={onBlur}
-                value={value}
-                inputRef={ref}
-                error={!!errors.user_name}
-                helperText={errors.user_name?.message}
-                disabled={isEdit}
-              />
-            )}
-          />
-
-          <Controller
-            name="code"
-            control={control}
-            render={({ field: { onChange, onBlur, value, ref } }) => (
-              <TextField
-                label="Mã nhân viên"
-                onChange={onChange}
-                onBlur={onBlur}
-                value={value}
-                inputRef={ref}
-              />
-            )}
-          />
-
-          <Controller
-            name="full_name"
-            control={control}
-            render={({ field: { onChange, onBlur, value, ref } }) => (
-              <TextField
-                label="Họ và tên"
-                onChange={onChange}
-                onBlur={onBlur}
-                value={value}
-                inputRef={ref}
-              />
-            )}
-          />
-
-          <FormControl>
-            <InputLabel id="department_id_label">Bộ phận</InputLabel>
+        <BackdropLoading loading={putCpanel.loading} />
+        <Stack spacing={defaultSpacing}>
+          <Stack
+            gap={2}
+            direction={!isMobile ? 'row' : 'column'}
+            flexWrap="wrap"
+          >
             <Controller
-              name="department_id"
+              name="phone"
               control={control}
               render={({ field: { onChange, onBlur, value, ref } }) => (
-                <Select
-                  style={{ width: 198 }}
+                <TextField
+                  label="Số điện thoại đăng nhập"
                   onChange={onChange}
                   onBlur={onBlur}
                   value={value}
                   inputRef={ref}
-                  labelId="department_id_label"
-                  label="Bộ phận"
-                >
-                  {departments.map(department => (
-                    <MenuItem key={department.id} value={department.id}>
-                      {department.name}
-                    </MenuItem>
-                  ))}
-                </Select>
+                  size={defaultSize}
+                  sx={!isMobile ? defaultSx : defaultMaxSx}
+                  disabled
+                />
               )}
             />
-          </FormControl>
-        </Stack>
 
-        <Stack sx={{ mb: 2 }} gap={2} direction="row" flexWrap="wrap">
-          <Controller
-            name="nick_name"
-            control={control}
-            render={({ field: { onChange, onBlur, value, ref } }) => (
-              <TextField
-                label="Tên biệt danh"
-                onChange={onChange}
-                onBlur={onBlur}
-                value={value}
-                inputRef={ref}
-              />
-            )}
-          />
+            <Controller
+              name="user_name"
+              control={control}
+              render={({ field: { onChange, onBlur, value, ref } }) => (
+                <TextField
+                  label="Tên đăng nhập"
+                  onChange={onChange}
+                  onBlur={onBlur}
+                  value={value}
+                  inputRef={ref}
+                  error={!!errors.user_name}
+                  helperText={errors.user_name?.message}
+                  size={defaultSize}
+                  sx={!isMobile ? defaultSx : defaultMaxSx}
+                  disabled={isEdit}
+                />
+              )}
+            />
 
-          <Controller
-            name="mobile"
-            control={control}
-            render={({ field: { onChange, onBlur, value, ref } }) => (
-              <TextField
-                label="Số điện thoại liên hệ"
-                onChange={onChange}
-                onBlur={onBlur}
-                value={value}
-                inputRef={ref}
-              />
-            )}
-          />
-        </Stack>
-        <Stack sx={{ mb: 2 }} gap={2} direction="row" flexWrap="wrap">
-          <Controller
-            name="zalo"
-            control={control}
-            render={({ field: { onChange, onBlur, value, ref } }) => (
-              <TextField
-                label="Tài khoản zalo"
-                onChange={onChange}
-                onBlur={onBlur}
-                value={value}
-                inputRef={ref}
-              />
-            )}
-          />
+            <Controller
+              name="code"
+              control={control}
+              render={({ field: { onChange, onBlur, value, ref } }) => (
+                <TextField
+                  label="Mã nhân viên"
+                  onChange={onChange}
+                  onBlur={onBlur}
+                  value={value}
+                  inputRef={ref}
+                  size={defaultSize}
+                  sx={!isMobile ? defaultSx : defaultMaxSx}
+                />
+              )}
+            />
 
-          <Controller
-            name="skype"
-            control={control}
-            render={({ field: { onChange, onBlur, value, ref } }) => (
-              <TextField
-                label="Tài khoản skype"
-                onChange={onChange}
-                onBlur={onBlur}
-                value={value}
-                inputRef={ref}
-              />
-            )}
-          />
+            <Controller
+              name="full_name"
+              control={control}
+              render={({ field: { onChange, onBlur, value, ref } }) => (
+                <TextField
+                  label="Họ và tên"
+                  onChange={onChange}
+                  onBlur={onBlur}
+                  value={value}
+                  inputRef={ref}
+                  size={defaultSize}
+                  sx={!isMobile ? defaultSx : defaultMaxSx}
+                />
+              )}
+            />
 
-          <Controller
-            name="adbooking"
-            control={control}
-            render={({ field: { onChange, onBlur, value, ref } }) => (
-              <TextField
-                label="Tài khoản adbooking"
-                onChange={onChange}
-                onBlur={onBlur}
-                value={value}
-                inputRef={ref}
-              />
-            )}
-          />
-
-          <Controller
-            name="agency"
-            control={control}
-            render={({ field: { onChange, onBlur, value, ref } }) => (
-              <TextField
-                label="Tài khoản agency"
-                onChange={onChange}
-                onBlur={onBlur}
-                value={value}
-                inputRef={ref}
-              />
-            )}
-          />
-
-          <Controller
-            name="is_sales"
-            control={control}
-            render={({ field: { onChange, onBlur, value, ref } }) => (
-              <FormControlLabel
-                control={
-                  <Checkbox
+            <FormControl>
+              <InputLabel id="department_id_label">Bộ phận</InputLabel>
+              <Controller
+                name="department_id"
+                control={control}
+                render={({ field: { onChange, onBlur, value, ref } }) => (
+                  <Select
                     onChange={onChange}
-                    checked={value}
+                    onBlur={onBlur}
+                    value={value}
                     inputRef={ref}
-                  />
-                }
-                label="Là tài khoản nhân viên kinh doanh"
+                    labelId="department_id_label"
+                    label="Bộ phận"
+                    sx={!isMobile ? defaultSx : defaultMaxSx}
+                    size={defaultSize}
+                  >
+                    {departments.map(department => (
+                      <MenuItem key={department.id} value={department.id}>
+                        {department.name}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                )}
               />
-            )}
-          />
+            </FormControl>
+          </Stack>
 
-          <Controller
-            name="enabled"
-            control={control}
-            render={({ field: { onChange, onBlur, value, ref } }) => (
-              <FormControlLabel
-                control={
-                  <Checkbox
-                    onChange={onChange}
-                    checked={value}
-                    inputRef={ref}
-                  />
-                }
-                label="Kích hoạt"
-              />
-            )}
-          />
+          <Stack
+            gap={2}
+            direction={!isMobile ? 'row' : 'column'}
+            flexWrap="wrap"
+          >
+            <Controller
+              name="nick_name"
+              control={control}
+              render={({ field: { onChange, onBlur, value, ref } }) => (
+                <TextField
+                  label="Tên biệt danh"
+                  onChange={onChange}
+                  onBlur={onBlur}
+                  value={value}
+                  inputRef={ref}
+                  sx={!isMobile ? defaultSx : defaultMaxSx}
+                  size={defaultSize}
+                />
+              )}
+            />
+
+            <Controller
+              name="mobile"
+              control={control}
+              render={({ field: { onChange, onBlur, value, ref } }) => (
+                <TextField
+                  label="Số điện thoại liên hệ"
+                  onChange={onChange}
+                  onBlur={onBlur}
+                  value={value}
+                  inputRef={ref}
+                  sx={!isMobile ? defaultSx : defaultMaxSx}
+                  size={defaultSize}
+                />
+              )}
+            />
+          </Stack>
+          <Stack
+            gap={2}
+            direction={!isMobile ? 'row' : 'column'}
+            flexWrap="wrap"
+          >
+            <Controller
+              name="zalo"
+              control={control}
+              render={({ field: { onChange, onBlur, value, ref } }) => (
+                <TextField
+                  label="Tài khoản zalo"
+                  onChange={onChange}
+                  onBlur={onBlur}
+                  value={value}
+                  inputRef={ref}
+                  sx={!isMobile ? defaultSx : defaultMaxSx}
+                  size={defaultSize}
+                />
+              )}
+            />
+
+            <Controller
+              name="skype"
+              control={control}
+              render={({ field: { onChange, onBlur, value, ref } }) => (
+                <TextField
+                  label="Tài khoản skype"
+                  onChange={onChange}
+                  onBlur={onBlur}
+                  value={value}
+                  inputRef={ref}
+                  sx={!isMobile ? defaultSx : defaultMaxSx}
+                  size={defaultSize}
+                />
+              )}
+            />
+
+            <Controller
+              name="adbooking"
+              control={control}
+              render={({ field: { onChange, onBlur, value, ref } }) => (
+                <TextField
+                  label="Tài khoản adbooking"
+                  onChange={onChange}
+                  onBlur={onBlur}
+                  value={value}
+                  inputRef={ref}
+                  sx={!isMobile ? defaultSx : defaultMaxSx}
+                  size={defaultSize}
+                />
+              )}
+            />
+
+            <Controller
+              name="agency"
+              control={control}
+              render={({ field: { onChange, onBlur, value, ref } }) => (
+                <TextField
+                  label="Tài khoản agency"
+                  onChange={onChange}
+                  onBlur={onBlur}
+                  value={value}
+                  inputRef={ref}
+                  sx={!isMobile ? defaultSx : defaultMaxSx}
+                  size={defaultSize}
+                />
+              )}
+            />
+          </Stack>
+          <Stack gap={2} direction={!isMobile ? 'row' : 'column'}>
+            <Controller
+              name="is_sales"
+              control={control}
+              render={({ field: { onChange, onBlur, value, ref } }) => (
+                <FormControlLabel
+                  control={
+                    <Checkbox
+                      onChange={onChange}
+                      checked={value}
+                      inputRef={ref}
+                    />
+                  }
+                  label="Là tài khoản nhân viên kinh doanh"
+                />
+              )}
+            />
+
+            <Controller
+              name="enabled"
+              control={control}
+              render={({ field: { onChange, onBlur, value, ref } }) => (
+                <FormControlLabel
+                  control={
+                    <Checkbox
+                      onChange={onChange}
+                      checked={value}
+                      inputRef={ref}
+                    />
+                  }
+                  label="Kích hoạt"
+                />
+              )}
+            />
+          </Stack>
+          <Stack
+            direction="row"
+            justifyContent={!isMobile ? 'rigth' : 'center'}
+          >
+            <CustomButton
+              content={isEdit ? 'Cập nhật' : 'Thêm mới'}
+              theme={isEdit ? 'buttonUpdateSm' : 'buttonCreateSm'}
+              type="submit"
+              disabled={isSubmitting || (isEdit ? !isDirty : false)}
+            />
+          </Stack>
         </Stack>
-        <CustomButton
-          theme="buttonCreateSm"
-          type="submit"
-          disabled={isSubmitting || (isEdit ? !isDirty : false)}
-          content={isEdit ? 'Áp dụng' : 'Thêm mới'}
-        />
       </form>
     </>
   );
 
   return (
-    <Stack sx={{ mt: 2, overflow: 'hidden' }}>
+    <>
+      <Head>
+        {isEdit ? (
+          <title>Chỉnh sửa tài khoản nhân viên</title>
+        ) : (
+          <title>Thêm mới tài khoản nhân viên</title>
+        )}
+      </Head>
       {/* Title */}
-      <Stack gap={2}>
-        <BreadCrumb
-          options={[
-            { label: 'Nhân viên' },
-            { label: isEdit ? 'Chỉnh sửa' : 'Thêm mới' }
-          ]}
-        />
-        <CustomButton
-          content="Quay lại"
-          theme="buttonBackSm"
-          onClick={() => router.back()}
-        />
-      </Stack>
-      <br />
-      {isEdit ? (
-        AddUpdateCpanel
-      ) : (
-        <>
-          <Stepper activeStep={step} orientation="vertical" sx={{ mb: 2 }}>
-            <Step>
-              <StepLabel>Kiểm tra số điện thoại</StepLabel>
-              <StepContent>
-                <PhoneBox />
-              </StepContent>
-            </Step>
-            <Step>
-              <StepLabel>Thêm mới tài khoản nhân viên</StepLabel>
-              <StepContent>
-                <Stack direction="row" justifyContent="space-between" mb={2}>
-                  <CustomButton
-                    theme="buttonBackSm"
-                    content="Trở lại"
-                    onClick={handleBack}
-                  />
-                </Stack>
-                {AddUpdateCpanel}
-              </StepContent>
-            </Step>
-          </Stepper>
-        </>
-      )}
-    </Stack>
+      <Page
+        BreadcrumbRender={
+          <BreadCrumb
+            options={[
+              { label: 'Nhân viên' },
+              { label: isEdit ? 'Chỉnh sửa' : 'Thêm mới' }
+            ]}
+          />
+        }
+      >
+        <Stack gap={2}>
+          <CustomButton
+            content="Quay lại"
+            theme="buttonBackSm"
+            onClick={() => router.back()}
+          />
+          {isEdit ? (
+            AddUpdateCpanel
+          ) : (
+            <>
+              <Stepper activeStep={step} orientation="vertical">
+                <Step>
+                  <CustomStepLabel content="Kiểm tra số điện thoại" />
+                  <StepContent>
+                    <PhoneBox />
+                  </StepContent>
+                </Step>
+                <Step>
+                  <CustomStepLabel content="Thêm mới tài khoản nhân viên" />
+                  <StepContent>
+                    <Stack direction="row" mb={2}>
+                      <CustomButton
+                        theme="buttonBackSm"
+                        content="Trở lại"
+                        onClick={handleBack}
+                      />
+                    </Stack>
+                    {AddUpdateCpanel}
+                  </StepContent>
+                </Step>
+              </Stepper>
+            </>
+          )}
+        </Stack>
+      </Page>
+    </>
   );
 }
 
 function PhoneBox() {
   const dispatch = useDispatch();
+  const isMobile = useIsMobile();
+
   const { checkPhone, step } = useSelector(x => x.userCpanel);
 
   const [phone, setPhone] = useState('');
+  const [phoneError, setPhoneError] = useState('');
 
   // Handle error of checkPhone action
   useEffect(() => {
@@ -522,20 +576,32 @@ function PhoneBox() {
     }
   }, [checkPhone.result]);
 
-  const handleBlur = useCallback(e => setPhone(e.target.value), []);
-  function handleClick() {
-    dispatch(userCpanelAction.checkPhone.request({ phone }));
-  }
+  const onCheckPhone = phone => {
+    if (phonePattern.test(phone)) {
+      setPhoneError('');
+      dispatch(userCpanelAction.checkPhone.request({ phone }));
+    } else {
+      setPhoneError(resources.common.phoneIsInvalidLength);
+    }
+  };
 
   return (
-    <Stack sx={{ m: 2 }} flexDirection="row" gap={2}>
-      <TextField
+    <Stack direction={!isMobile ? 'row' : 'column'} spacing={defaultSpacing}>
+      <PhoneInput
         label="Số điện thoại"
-        variant="outlined"
         placeholder="Nhập vào số điện thoại"
-        onBlur={handleBlur}
+        sx={!isMobile ? defaultSx : defaultMaxSx}
+        size={defaultSize}
+        error={!!phoneError}
+        helperText={phoneError}
+        value={phone}
+        onChange={e => setPhone(e.target.value)}
       />
-      <CustomButton content="Kiểm tra" onClick={handleClick} />
+      <CustomButton
+        content="Kiểm tra"
+        loading={checkPhone.loading}
+        onClick={() => onCheckPhone(phone)}
+      />
     </Stack>
   );
 }
