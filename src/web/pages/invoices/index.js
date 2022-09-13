@@ -639,7 +639,6 @@ const Invoices = () => {
         fullWidth
         isPadding={false}
         style={{
-          maxHeight: 'calc(100vh - 64px)',
           marginBottom: -14,
           overflow: 'visible'
         }}
