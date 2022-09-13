@@ -1,9 +1,16 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Button, Breadcrumbs, Chip, Stack } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { parse, stringify } from 'query-string';
-import { DataTable, SnackbarWrapper } from 'components/common';
-import { MainContent } from 'components/layout/common';
+import {
+  BackdropLoading,
+  Confirmation,
+  CustomButton,
+  DataTable,
+  SimpleTable,
+  SnackbarWrapper
+} from 'components/common';
+import { Box, MainContent } from 'components/layout/common';
 import { cityAction } from 'redux/actions';
 import { useRouter } from 'next/router';
 
@@ -18,6 +25,9 @@ const GetDistricts = () => {
   );
 
   const ref = useRef();
+
+  const [idForDelete, setIdForDelete] = useState(null);
+  const [openConfirmDelete, setOpenConfirmDelete] = useState(false);
 
   // Effects.
   useEffect(() => {
@@ -40,22 +50,31 @@ const GetDistricts = () => {
     dispatch(cityAction.cleanMessage());
   };
 
-  const handleDelete = e => {
-    e.preventDefault();
-    dispatch(cityAction.deleteCity.request({ id: e.target.id }));
+  const handleDelete = useCallback(id => {
+    setIdForDelete(id);
+    setOpenConfirmDelete(true);
+  });
+
+  const onConfirmDelete = id => {
+    setOpenConfirmDelete(false);
+    dispatch(cityAction.deleteCity.request({ id }));
+  };
+
+  const onCancelDelete = () => {
+    setIdForDelete(null);
+    setOpenConfirmDelete(false);
   };
 
   // Render.
   const renderActions = cell => {
-    const { id } = cell.row.original;
+    const { id } = cell;
 
     return (
       <>
-        <Stack direction="row" spacing={2}>
-          <Button
-            color="warning"
+        <Stack direction="row" spacing={2} justifyContent="flex-end">
+          <CustomButton
+            content="Sửa"
             size="small"
-            variant="contained"
             onClick={e => {
               e.preventDefault();
               router.push(
@@ -67,23 +86,17 @@ const GetDistricts = () => {
                 { shallow: true }
               );
             }}
-          >
-            Sửa
-          </Button>
+          />
 
-          <Button
-            color="error"
-            id={id}
+          <CustomButton
+            content="Xóa"
             size="small"
-            variant="contained"
-            onClick={handleDelete}
-          >
-            Xóa
-          </Button>
+            onClick={() => handleDelete(id)}
+          />
 
-          <Button
+          <CustomButton
+            content="Danh sách phường/xã"
             size="small"
-            variant="contained"
             onClick={e => {
               e.preventDefault();
               router.push(
@@ -95,9 +108,7 @@ const GetDistricts = () => {
                 { shallow: true }
               );
             }}
-          >
-            Danh sách phường/xã
-          </Button>
+          />
         </Stack>
       </>
     );
@@ -106,61 +117,55 @@ const GetDistricts = () => {
   const columns = useMemo(
     () => [
       {
-        Header: '#',
-        headerAlign: 'center',
+        label: 'Stt',
         align: 'center',
-        accessor: 'index',
-        width: 70
+        id: 'index',
+        minWidth: 70
       },
       {
-        Header: 'ID',
-        accessor: 'id',
-        width: 170
+        label: 'ID',
+        id: 'id',
+        minWidth: 170
       },
       {
-        Header: 'Mã',
-        accessor: 'code',
-        width: 170
+        label: 'Mã',
+        id: 'code',
+        minWidth: 170
       },
       {
-        Header: 'Mã URL',
-        accessor: 'code_url',
-        width: 170
+        label: 'Mã URL',
+        id: 'code_url',
+        minWidth: 170
       },
       {
-        Header: 'Tên',
-        accessor: 'name',
-        width: 170
+        label: 'Tên',
+        id: 'name',
+        minWidth: 170
       },
       {
-        Header: 'Thao tác',
-        headerAlign: 'center',
-        align: 'center',
-        Cell: cell => renderActions(cell)
+        label: 'Thao tác',
+        align: 'right',
+        render: cell => renderActions(cell)
       }
     ],
     []
   );
 
   return (
-    <MainContent>
-      <br />
-
+    <>
       <Breadcrumbs separator="›" aria-label="breadcrumb">
         <Chip label="Tỉnh/Thành" onClick={() => router.back()} />
         <Chip label="Quận/Huyện" onClick={() => 0} />
       </Breadcrumbs>
 
-      <br />
-
-      <h1>Danh sách quận/huyện thuộc tỉnh/thành</h1>
-
-      <br />
+      <BackdropLoading loading={loading} />
 
       <Stack direction="row" spacing={2} style={{ paddingTop: '10px' }}>
-        <Button
+        <CustomButton
+          content="Thêm mới"
+          theme="buttonCreateSm"
           size="small"
-          variant="contained"
+          sx={{ marginBottom: '10px' }}
           onClick={e => {
             e.preventDefault();
             router.push(
@@ -172,20 +177,25 @@ const GetDistricts = () => {
               { shallow: true }
             );
           }}
-        >
-          Thêm
-        </Button>
+        />
       </Stack>
 
-      <br />
+      <Box
+        fullWidth
+        isPadding={false}
+        style={{ marginBottom: -14, overflow: 'visible' }}
+      >
+        <SimpleTable columns={columns} rows={districts} onChange={() => 0} />
+      </Box>
 
-      <DataTable
-        stickyHeader
-        mode="none"
-        loading={loading}
-        columns={columns}
-        onChange={() => 0}
-        items={districts}
+      {/* Confirmations */}
+      <Confirmation
+        title="Xác nhận xóa"
+        content="Bạn chắc chắn muốn xóa quận/huyện chứ?"
+        open={openConfirmDelete}
+        data={idForDelete}
+        onConfirm={onConfirmDelete}
+        onCancel={onCancelDelete}
       />
 
       {message && (
@@ -197,7 +207,7 @@ const GetDistricts = () => {
           content={message.content}
         />
       )}
-    </MainContent>
+    </>
   );
 };
 
