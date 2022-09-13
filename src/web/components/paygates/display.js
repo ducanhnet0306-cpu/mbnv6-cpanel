@@ -320,7 +320,7 @@ const DisplayPaygates = () => {
           total={results.total}
           columns={columns}
           rows={results.items || []}
-          onChange={handleGet('page')}
+          onPageChange={handleGet('page')}
           page={1 + Math.floor(input?.offset / defaultLimit)}
           count={Math.ceil(results?.total / defaultLimit)}
         />
