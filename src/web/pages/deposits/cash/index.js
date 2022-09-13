@@ -1,4 +1,4 @@
-import { Stack, Step, StepContent, StepLabel, Stepper } from '@mui/material';
+import { Stack, Step, StepContent, Stepper } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { resources } from 'resources';
 import { formatCurrency, MSG_TYPES, phonePattern } from 'utils';
@@ -21,6 +21,7 @@ import { useIsMobile } from 'hooks';
 
 const defaultSize = 'small';
 const defaultSx = { width: 300 };
+const defaultMaxSx = { width: '100%', maxWidth: 300 };
 const buttonSx = { width: 'fit-content' };
 
 const DepositSteps = {
@@ -58,7 +59,7 @@ const CashDeposit = () => {
 
   // Clear redux state when unmount.
   useEffect(() => {
-    return () => resetCashDeposit();
+    return () => handleReset();
   }, []);
 
   // Đọc sđt từ hash.
@@ -106,7 +107,7 @@ const CashDeposit = () => {
     // Nạp tiền xong reset lại form.
     if (tran) {
       toast('Nạp tiền thành công', { type: MSG_TYPES.SUCCESS });
-      resetCashDeposit();
+      handleReset();
       setStep(DepositSteps.Phone);
     }
   }, [depositMessage, tran]);
@@ -146,7 +147,7 @@ const CashDeposit = () => {
   };
 
   // Reset reducer liên quan và form.
-  const resetCashDeposit = () => {
+  const handleReset = () => {
     dispatch(userAction.clearRequestDeposit());
     dispatch(depositAction.clearDeposit());
     dispatch(userAction.clearGetByPhone());
@@ -167,13 +168,19 @@ const CashDeposit = () => {
 
       <BackdropLoading loading={depositLoading} />
 
-      <Stack sx={{ mt: 2 }}>
+      <Stack gap={2}>
+        <CustomButton
+          content="Nhập lại thông tin"
+          sx={buttonSx}
+          onClick={() => handleReset()}
+        />
         <Stepper activeStep={step} orientation="vertical">
           <Step>
-            <StepLabel>Nhập thông tin số điện thoại</StepLabel>
+            <CustomStepLabel content="Nhập thông tin số điện thoại" />
             <StepContent>
-              <Stack sx={{ m: 2 }} flexDirection="row" gap={2}>
+              <Stack direction={!isMobile ? 'row' : 'column'} spacing={2}>
                 <PhoneInput
+                  sx={!isMobile ? defaultSx : defaultMaxSx}
                   label="Số điện thoại"
                   size={defaultSize}
                   error={!!phoneError}
@@ -182,8 +189,8 @@ const CashDeposit = () => {
                   onChange={e => setPhone(e.target.value)}
                 />
                 <CustomButton
-                  loading={getUserLoading}
                   content="Kiểm tra"
+                  loading={getUserLoading}
                   onClick={() => onCheckPhone(phone)}
                 />
               </Stack>
@@ -206,7 +213,7 @@ const CashDeposit = () => {
                 <MoneyTextBox
                   value={amount}
                   onChange={v => setAmount(v)}
-                  sx={defaultSx}
+                  sx={!isMobile ? defaultSx : defaultMaxSx}
                   label="Số tiền nạp"
                   size={defaultSize}
                 />
@@ -254,16 +261,21 @@ const CashDeposit = () => {
                 <Textarea
                   label="Nội dung"
                   minRows={5}
-                  width={!isMobile ? '500px' : '280px'}
+                  width={!isMobile ? '500px' : '100%'}
                   variant="outlined"
                   value={description}
                   onChange={e => setDescription(e.target.value)}
                 />
-                <CustomButton
-                  content="Xác nhận giao dịch"
-                  sx={buttonSx}
-                  onClick={onConfirmDeposit}
-                />
+                <Stack
+                  direction="row"
+                  justifyContent={!isMobile ? 'rigth' : 'center'}
+                >
+                  <CustomButton
+                    content="Xác nhận giao dịch"
+                    sx={buttonSx}
+                    onClick={onConfirmDeposit}
+                  />
+                </Stack>
               </Stack>
             </StepContent>
           </Step>

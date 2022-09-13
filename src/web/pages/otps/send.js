@@ -1,23 +1,26 @@
-import { LoadingButton } from '@mui/lab';
-import { Stack, Step, StepContent, StepLabel, Stepper } from '@mui/material';
+import { Stack, Step, StepContent, Stepper } from '@mui/material';
 import {
   CustomButton,
   LabelWrapper,
   PhoneInput,
   Radio
 } from 'components/common';
+import CustomStepLabel from 'components/common/custom-steplabel';
 import { BreadCrumb, Page } from 'components/layout/common';
+import { useIsMobile } from 'hooks';
 import Head from 'next/head';
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
-import { otpAction, userAction } from 'redux/actions';
+import { otpAction } from 'redux/actions';
 import { resources } from 'resources';
 import { MSG_TYPES, phonePattern, SendOtpGateways } from 'utils';
 
 const BC_data = [{ uri: '/otps', label: 'OTP' }, { label: 'Gửi OTP' }];
 const defaultSize = 'small';
 const defaultSx = { width: 300 };
+const defaultMaxSx = { width: '100%', maxWidth: 300 };
+const buttonSx = { width: 'fit-content' };
 
 const defaultInput = {
   phone: '',
@@ -26,6 +29,7 @@ const defaultInput = {
 
 const SendOtp = () => {
   const dispatch = useDispatch();
+  const isMobile = useIsMobile();
 
   const { cpanelSendOtp, phoneValid } = useSelector(s => s.otp);
 
@@ -62,7 +66,7 @@ const SendOtp = () => {
     }
 
     if (type === MSG_TYPES.SUCCESS) {
-      onReset();
+      handleReset();
     }
   }, [cpanelSendOtp]);
 
@@ -80,7 +84,7 @@ const SendOtp = () => {
     dispatch(otpAction.cpanelSendOtp.request({ ...input, captcha: 'captcha' }));
   };
 
-  const onReset = () => {
+  const handleReset = () => {
     setInput({ ...defaultInput });
     setStep(0);
   };
@@ -93,13 +97,18 @@ const SendOtp = () => {
 
       <Page BreadcrumbRender={<BreadCrumb options={BC_data} />}>
         <Stack spacing={2}>
+          <CustomButton
+            content="Nhập lại thông tin"
+            sx={buttonSx}
+            onClick={handleReset}
+          />
           <Stepper activeStep={step} orientation="vertical">
             <Step>
-              <StepLabel>Nhập thông tin số điện thoại</StepLabel>
+              <CustomStepLabel content="Nhập thông tin số điện thoại" />
               <StepContent>
-                <Stack gap={1} direction="row">
+                <Stack direction={!isMobile ? 'row' : 'column'} spacing={2}>
                   <PhoneInput
-                    sx={defaultSx}
+                    sx={!isMobile ? defaultSx : defaultMaxSx}
                     label="Số điện thoại"
                     size={defaultSize}
                     error={!!errors.phone}
@@ -110,25 +119,19 @@ const SendOtp = () => {
                     }
                     onEnter={() => onCheckPhone(input.phone)}
                   />
-
-                  <div>
-                    <LoadingButton
-                      variant="outlined"
-                      color="primary"
-                      loading={phoneValid.loading}
-                      onClick={() => onCheckPhone(input.phone)}
-                    >
-                      Kiểm tra
-                    </LoadingButton>
-                  </div>
+                  <CustomButton
+                    content="Kiểm tra"
+                    loading={phoneValid.loading}
+                    onClick={() => onCheckPhone(input.phone)}
+                  />
                 </Stack>
               </StepContent>
             </Step>
 
             <Step>
-              <StepLabel>Phương thức gửi OTP</StepLabel>
+              <CustomStepLabel content="Phương thức gửi OTP" />
               <StepContent>
-                <Stack gap={1} direction="column">
+                <Stack direction="column" gap={2}>
                   <div>
                     <LabelWrapper>Số điện thoại:</LabelWrapper>
                     {input.phone}
@@ -142,23 +145,20 @@ const SendOtp = () => {
                     size={defaultSize}
                     row
                   />
-
-                  <div>
-                    <LoadingButton
-                      variant="outlined"
-                      color="primary"
+                  <Stack
+                    direction="row"
+                    justifyContent={!isMobile ? 'rigth' : 'center'}
+                  >
+                    <CustomButton
                       loading={cpanelSendOtp.loading}
+                      content="Gửi OTP"
                       onClick={onSendOtp}
-                    >
-                      Gửi OTP
-                    </LoadingButton>
-                  </div>
+                    />
+                  </Stack>
                 </Stack>
               </StepContent>
             </Step>
           </Stepper>
-
-          <CustomButton content="Nhập lại" onClick={onReset} />
         </Stack>
       </Page>
     </>

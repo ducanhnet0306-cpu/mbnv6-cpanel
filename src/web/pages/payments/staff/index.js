@@ -1,35 +1,38 @@
-import {
-  Alert,
-  Button,
-  Stack,
-  Step,
-  StepContent,
-  StepLabel,
-  Stepper,
-  TextField
-} from '@mui/material';
+import { Alert, Stack, Step, StepContent, Stepper } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { paymentsStaffAction } from 'redux/actions';
 import { paymentsStaffServices } from 'services';
 import { v4 } from 'uuid';
-import { formatNumber } from 'utils';
-import { CustomButton } from 'components/common';
+import { formatNumber, phonePattern } from 'utils';
+import { CustomButton, PhoneInput } from 'components/common';
 import { BreadCrumb, Page } from 'components/layout/common';
 import Head from 'next/head';
+import CustomStepLabel from 'components/common/custom-steplabel';
+import { useIsMobile } from 'hooks';
+import { parse } from 'query-string';
+import { resources } from 'resources';
+
+const defaultSize = 'small';
+const defaultSpacing = 2;
+const defaultSx = { width: 300 };
+const defaultMaxSx = { width: '100%', maxWidth: 300 };
+const buttonSx = { width: 'fit-content' };
 
 // Main
 export default function PaymentsStaff() {
   // state
   const dispatch = useDispatch();
-  const { step } = useSelector(x => x.paymentsStaff);
+  const { step } = useSelector(state => state.paymentsStaff);
 
   // effect
   useEffect(() => {
     return () => dispatch(paymentsStaffAction.resetState);
   }, []);
+
+  const handleReset = () => dispatch(paymentsStaffAction.resetState);
 
   return (
     <Page
@@ -38,23 +41,28 @@ export default function PaymentsStaff() {
       <Head>
         <title>Thanh toán hộ</title>
       </Head>
-      <Stack sx={{ mt: 2 }}>
+      <Stack gap={2}>
+        <CustomButton
+          content="Nhập lại thông tin"
+          sx={buttonSx}
+          onClick={handleReset}
+        />
         {/* Wizard */}
-        <Stepper activeStep={step} orientation="vertical" sx={{ mb: 2 }}>
+        <Stepper activeStep={step} orientation="vertical">
           <Step>
-            <StepLabel>Lấy danh sách hoá đơn theo số điện thoại</StepLabel>
+            <CustomStepLabel content="Lấy danh sách hoá đơn theo số điện thoại" />
             <StepContent>
               <PhoneBox />
             </StepContent>
           </Step>
           <Step>
-            <StepLabel>Lựa chọn hóa đơn để thanh toán hộ</StepLabel>
+            <CustomStepLabel content="Lựa chọn hóa đơn để thanh toán hộ" />
             <StepContent>
               <TableBox />
             </StepContent>
           </Step>
           <Step>
-            <StepLabel>Xác nhận</StepLabel>
+            <CustomStepLabel content="Xác nhận" />
             <StepContent>
               <ConfirmBox />
             </StepContent>
@@ -70,13 +78,16 @@ export default function PaymentsStaff() {
 
 function PhoneBox() {
   const dispatch = useDispatch();
+  const isMobile = useIsMobile();
+
   const { getInvoicesByPhone, step, getUserByPhone } = useSelector(
-    x => x.paymentsStaff
+    state => state.paymentsStaff
   );
 
-  const currentUserId = useSelector(x => x.user).self.id;
+  const currentUserId = useSelector(state => state.user).self.id;
 
   const [phone, setPhone] = useState('');
+  const [phoneError, setPhoneError] = useState('');
   const currentParams = useRef({});
 
   // Handle error of getInvoicesByPhone action
@@ -119,40 +130,56 @@ function PhoneBox() {
     }
   }, [getUserByPhone.result]);
 
-  const handleBlur = useCallback(e => setPhone(e.target.value), []);
-  function handleClick() {
-    const now = new Date();
-    const pre30days = new Date(now);
-    pre30days.setDate(pre30days.getDate() - 30);
+  // Đọc sđt từ hash.
+  useEffect(() => {
+    const { phone } = parse(location.hash);
+    if (phone) {
+      setPhone(phone);
+      onCheckPhone(phone);
+    }
+  }, [location.hash]);
 
-    const buildParams = {
-      keyword_type: 'phone',
-      keyword: phone,
-      manage_by: currentUserId,
-      status: 1,
-      date_type: 'created',
-      start_date: pre30days.toJSON(),
-      end_date: now.toJSON(),
-      offset: 0,
-      limit: 100
-    };
-    currentParams.current = { phone };
-    dispatch(paymentsStaffAction.getInvoicesByPhone.request(buildParams));
-  }
+  const onCheckPhone = phone => {
+    if (phonePattern.test(phone)) {
+      setPhoneError('');
+      const now = new Date();
+      const pre30days = new Date(now);
+      pre30days.setDate(pre30days.getDate() - 30);
+
+      const buildParams = {
+        keyword_type: 'phone',
+        keyword: phone,
+        manage_by: currentUserId,
+        status: 1,
+        date_type: 'created',
+        start_date: pre30days.toJSON(),
+        end_date: now.toJSON(),
+        offset: 0,
+        limit: 100
+      };
+      currentParams.current = { phone };
+      dispatch(paymentsStaffAction.getInvoicesByPhone.request(buildParams));
+    } else {
+      setPhoneError(resources.common.phoneIsInvalidLength);
+    }
+  };
 
   return (
-    <Stack sx={{ m: 2 }} flexDirection="row" gap={2}>
-      <TextField
-        size="small"
+    <Stack direction={!isMobile ? 'row' : 'column'} spacing={defaultSpacing}>
+      <PhoneInput
         label="Số điện thoại"
-        variant="outlined"
         placeholder="Nhập vào số điện thoại"
-        onBlur={handleBlur}
+        sx={!isMobile ? defaultSx : defaultMaxSx}
+        size={defaultSize}
+        error={!!phoneError}
+        helperText={phoneError}
+        value={phone}
+        onChange={e => setPhone(e.target.value)}
       />
       <CustomButton
+        content="Kiểm tra"
         loading={getInvoicesByPhone.loading}
-        content="Tìm kiếm"
-        onClick={handleClick}
+        onClick={() => onCheckPhone(phone)}
       />
     </Stack>
   );
@@ -188,28 +215,28 @@ const columns = [
 
 function TableBox() {
   const dispatch = useDispatch();
+  const isMobile = useIsMobile();
   const [totalAmount, setTotalAmount] = useState(0);
   const { getInvoicesByPhone, step, selectionList } = useSelector(
-    x => x.paymentsStaff
+    state => state.paymentsStaff
   );
 
   const [selectionModel, setSelectionModel] = useState([]);
 
   useEffect(() => setSelectionModel(selectionList), [selectionList]);
 
-  function handleClick() {
+  const handleClick = () => {
     dispatch(paymentsStaffAction.setSelectionList.run(selectionModel));
     dispatch(paymentsStaffAction.setStep.run(step + 1));
-  }
-  function handleBack() {
-    dispatch(paymentsStaffAction.resetState);
-  }
+  };
+
+  const handleBack = () => dispatch(paymentsStaffAction.resetState);
 
   const isNext = selectionModel.length > 0;
 
   if (!getInvoicesByPhone.result) return '';
   return (
-    <Stack sx={{ m: 2 }} gap={2}>
+    <Stack spacing={defaultSpacing}>
       <div style={{ height: 400, width: '100%' }}>
         <DataGrid
           rows={getInvoicesByPhone.result}
@@ -234,9 +261,17 @@ function TableBox() {
           selectionModel={selectionModel}
         />
       </div>
-      <Stack direction="row" justifyContent="space-between">
-        <CustomButton content="Trở lại" onClick={handleBack} />
-        Tổng tiền sẽ thanh toán: {formatNumber(totalAmount, 0, true)}
+      <p>Tổng tiền sẽ thanh toán: {formatNumber(totalAmount, 0, true)}</p>
+      <Stack
+        direction="row"
+        spacing={defaultSpacing}
+        justifyContent={!isMobile ? 'flex-start' : 'space-between'}
+      >
+        <CustomButton
+          content="Trở lại"
+          theme="buttonBackSm"
+          onClick={handleBack}
+        />
         <CustomButton
           content="Tiếp tục"
           disabled={!isNext}
@@ -282,6 +317,8 @@ async function ProcessInvoice(invoiceList, userInfo) {
 
 function ConfirmBox() {
   const dispatch = useDispatch();
+  const isMobile = useIsMobile();
+
   const {
     selectionList,
     step,
@@ -316,12 +353,17 @@ function ConfirmBox() {
       <div style={{ height: 400, width: '100%' }}>
         <DataGrid rows={rows} columns={columns} />
       </div>
-      <Stack direction="row" justifyContent="space-between">
+      <Stack
+        direction="row"
+        spacing={defaultSpacing}
+        justifyContent={!isMobile ? 'flex-start' : 'space-between'}
+      >
         <CustomButton content="Trở lại" onClick={handleBack} />
         <CustomButton
-          content="Xác nhận"
+          content="Xác nhận giao dịch"
           disabled={loading}
           onClick={handleSubmit}
+          sx={buttonSx}
         />
       </Stack>
     </Stack>
@@ -341,8 +383,6 @@ function FinalResult() {
     []
   );
 
-  const handleReset = () => dispatch(paymentsStaffAction.resetState);
-
   return (
     <Stack sx={{ m: 2 }} gap={2}>
       <Alert severity="info">
@@ -355,12 +395,6 @@ function FinalResult() {
           <DataGrid rows={rows} columns={columns} />
         </div>
       )}
-
-      <CustomButton
-        width={250}
-        content="Thanh toán hộ cho hóa đơn khác"
-        onClick={handleReset}
-      />
     </Stack>
   );
 }

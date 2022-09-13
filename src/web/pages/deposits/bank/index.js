@@ -8,7 +8,6 @@ import {
   TextField,
   Stepper,
   Step,
-  StepLabel,
   StepContent
 } from '@mui/material';
 import {
@@ -20,7 +19,11 @@ import {
   PhoneInput,
   Textarea
 } from 'components/common';
+import { useEffect, useMemo, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
+import { useDispatch, useSelector } from 'react-redux';
+import { depositAction, userAction } from 'redux/actions';
+import { useIsMobile } from 'hooks';
 import { resources } from 'resources';
 import {
   defaultDateFormat,
@@ -33,17 +36,16 @@ import {
 } from 'utils';
 import * as yup from 'yup';
 import Head from 'next/head';
-import { useDispatch, useSelector } from 'react-redux';
-import { depositAction, userAction } from 'redux/actions';
-import { useEffect, useMemo, useState } from 'react';
-import { DatePicker, LoadingButton } from '@mui/lab';
+import { DatePicker } from '@mui/lab';
 import { toast } from 'react-toastify';
 import { parse } from 'query-string';
 import { BreadCrumb, Page } from 'components/layout/common';
+import CustomStepLabel from 'components/common/custom-steplabel';
 
 const defaultSize = 'small';
-const defaultSpacing = 3;
+const defaultSpacing = 2;
 const defaultSx = { width: 300 };
+const defaultMaxSx = { width: '100%', maxWidth: 300 };
 const buttonSx = { width: 'fit-content' };
 
 const paySources = [
@@ -83,6 +85,7 @@ const DepositSteps = {
 
 const BankDeposit = () => {
   const dispatch = useDispatch();
+  const isMobile = useIsMobile();
 
   const {
     tran,
@@ -125,7 +128,7 @@ const BankDeposit = () => {
 
   // Clear redux state when unmount.
   useEffect(() => {
-    return () => resetBankDeposit();
+    return () => handleReset();
   }, []);
 
   // Đọc sđt từ hash.
@@ -189,7 +192,7 @@ const BankDeposit = () => {
     // Nạp tiền xong reset lại form.
     if (tran) {
       toast('Nạp tiền thành công', { type: MSG_TYPES.SUCCESS });
-      resetBankDeposit();
+      handleReset();
       setStep(DepositSteps.Phone);
     }
   }, [depositMessage, tran]);
@@ -265,7 +268,7 @@ const BankDeposit = () => {
   };
 
   // Reset reducer liên quan và form.
-  const resetBankDeposit = () => {
+  const handleReset = () => {
     dispatch(userAction.clearRequestDeposit());
     dispatch(depositAction.clearDeposit());
     dispatch(userAction.clearGetByPhone());
@@ -293,7 +296,7 @@ const BankDeposit = () => {
   return (
     <>
       <Head>
-        <title> Nạp & thanh toán bank</title>
+        <title>Nạp & thanh toán bank</title>
       </Head>
 
       <BackdropLoading loading={depositLoading} />
@@ -303,7 +306,12 @@ const BankDeposit = () => {
           <BreadCrumb options={[{ label: 'Nạp & thanh toán bank' }]} />
         }
       >
-        <Stack sx={{ mt: 2 }}>
+        <Stack gap={3}>
+          <CustomButton
+            content="Nhập lại thông tin"
+            sx={buttonSx}
+            onClick={handleReset}
+          />
           <form onSubmit={handleSubmit(onSubmit)}>
             <Stack spacing={defaultSpacing}>
               <FormControl fullWidth disabled={step === DepositSteps.Confirm}>
@@ -316,7 +324,7 @@ const BankDeposit = () => {
                       {...field}
                       labelId="pay_source_label"
                       label="Kênh giao dịch"
-                      sx={defaultSx}
+                      sx={!isMobile ? defaultSx : defaultMaxSx}
                       size={defaultSize}
                     >
                       {paySources.map(item => (
@@ -330,11 +338,11 @@ const BankDeposit = () => {
               </FormControl>
 
               <ComboBox
-                sx={defaultSx}
-                options={getPaygates.paygates}
                 label="Ngân hàng/Ví điện tử"
+                options={getPaygates.paygates}
                 labelAttribute="name"
                 valueAttribute="id"
+                sx={!isMobile ? defaultSx : defaultMaxSx}
                 value={watch('paygate_id')}
                 onChange={v => {
                   setValue('paygate_id', v || 0);
@@ -347,11 +355,15 @@ const BankDeposit = () => {
 
               <Stepper activeStep={step} orientation="vertical">
                 <Step>
-                  <StepLabel>Nhập thông tin số điện thoại</StepLabel>
+                  <CustomStepLabel content="Nhập thông tin số điện thoại" />
                   <StepContent>
-                    <Stack sx={{ m: 2 }} flexDirection="row" gap={2}>
+                    <Stack
+                      direction={!isMobile ? 'row' : 'column'}
+                      spacing={defaultSpacing}
+                    >
                       <PhoneInput
                         label="Số điện thoại"
+                        sx={!isMobile ? defaultSx : defaultMaxSx}
                         size={defaultSize}
                         error={!!phoneError}
                         helperText={phoneError}
@@ -368,14 +380,14 @@ const BankDeposit = () => {
                 </Step>
 
                 <Step>
-                  <StepLabel>Nhập thông tin số tiền</StepLabel>
+                  <CustomStepLabel content="Nhập thông tin số tiền" />
                   <StepContent>
-                    <Stack spacing={defaultSpacing}>
+                    <Stack direction="column" gap={2}>
                       <MoneyTextBox
+                        label="Số tiền nạp"
                         value={watch('amount')}
                         onChange={v => setValue('amount', v)}
-                        sx={defaultSx}
-                        label="Số tiền nạp"
+                        sx={!isMobile ? defaultSx : defaultMaxSx}
                         size={defaultSize}
                       />
 
@@ -385,8 +397,8 @@ const BankDeposit = () => {
                         render={({ field }) => (
                           <TextField
                             {...field}
-                            sx={defaultSx}
                             label="Mã ngân hàng"
+                            sx={!isMobile ? defaultSx : defaultMaxSx}
                             size={defaultSize}
                             error={!!errors.bank_code}
                             helperText={errors.bank_code?.message}
@@ -407,7 +419,7 @@ const BankDeposit = () => {
                               <TextField
                                 {...params}
                                 size={defaultSize}
-                                sx={defaultSx}
+                                sx={!isMobile ? defaultSx : defaultMaxSx}
                                 error={!!errors.bank_date}
                                 helperText={errors.bank_date?.message}
                               />
@@ -420,12 +432,11 @@ const BankDeposit = () => {
                         label="Diễn giải"
                         name="description"
                         minRows={5}
-                        width="300px"
+                        width={!isMobile ? '500px' : '100%'}
                         variant="outlined"
                         value={watch('description')}
                         onChange={e => setValue('description', e.target.value)}
                       />
-
                       <CustomButton
                         content="Tiếp theo"
                         loading={requestDepositLoading}
@@ -436,7 +447,7 @@ const BankDeposit = () => {
                 </Step>
 
                 <Step>
-                  <StepLabel>Xác nhận</StepLabel>
+                  <CustomStepLabel content="Xác nhận" />
                   <StepContent>
                     <Stack direction="column" gap={2}>
                       <div>
@@ -495,9 +506,15 @@ const BankDeposit = () => {
                           {watch('description')}
                         </div>
                       </div>
-
-                      <Stack direction="row" mt={3}>
-                        <CustomButton type="submit" content="Xác nhận" />
+                      <Stack
+                        direction="row"
+                        justifyContent={!isMobile ? 'rigth' : 'center'}
+                      >
+                        <CustomButton
+                          content="Xác nhận giao dịch"
+                          type="submit"
+                          sx={buttonSx}
+                        />
                       </Stack>
                     </Stack>
                   </StepContent>
@@ -505,12 +522,6 @@ const BankDeposit = () => {
               </Stepper>
             </Stack>
           </form>
-
-          <CustomButton
-            width={200}
-            content="Thực hiện lại giao dịch"
-            onClick={resetBankDeposit}
-          />
         </Stack>
       </Page>
     </>
