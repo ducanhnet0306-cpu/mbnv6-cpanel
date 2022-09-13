@@ -25,7 +25,7 @@ import {
   getOnlyDate
 } from 'utils';
 import { Button } from '@mui/material';
-import { useGetUsernameById } from 'hooks';
+import { useGetUsernameById, useIsMobile } from 'hooks';
 import Link from 'next/link';
 
 const limit = 20;
@@ -84,6 +84,8 @@ export default function Listing() {
   const { result: typeResult } = getStatisticCommissionType;
 
   const currentParamsRef = useRef({});
+
+  const isMobile = useIsMobile();
 
   const [input, setInput] = useState(() => {
     const now = new Date();
@@ -233,72 +235,85 @@ export default function Listing() {
   return (
     <Page BreadcrumbRender={<BreadCrumb options={BC_data} />}>
       <Box fullWidth>
-        <Stack direction="row" gap={2} flexWrap="wrap">
-          <ComboBox
-            sx={{ minWidth: 200, flexBasis: 0 }}
-            size="small"
-            options={DateFilterData}
-            label="Tháng"
-            value={input.statistic_date}
-            onChange={handleChange('statistic_date')}
-            error={input.statistic_date === null}
-          />
+        <Stack spacing={{ xs: 1, sm: 2, md: 2 }}>
+          <Stack
+            direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
+            spacing={{ xs: 1, sm: 2, md: 2 }}
+            alignItems="center"
+          >
+            <ComboBox
+              sx={{ minWidth: 200, flexBasis: 0 }}
+              size="small"
+              options={DateFilterData}
+              label="Tháng"
+              value={input.statistic_date}
+              onChange={handleChange('statistic_date')}
+              error={input.statistic_date === null}
+            />
 
-          <SelectFilter
-            sx={{ width: 200 }}
-            dataSource={CommissionTypeData}
-            label="Hình thức nhận"
-            onChange={handleChange('commission_type_id')}
-            value={input.commission_type_id}
-            size="small"
-          />
+            <SelectFilter
+              sx={{ width: 200 }}
+              dataSource={CommissionTypeData}
+              label="Hình thức nhận"
+              onChange={handleChange('commission_type_id')}
+              value={input.commission_type_id}
+              size="small"
+            />
 
-          <NVCSSelection
-            value={input.manage_data}
-            onChange={handleChange('manage_data')}
-            size="small"
-            managerTypeSx={{ width: 200 }}
-            managerSx={{ width: 200 }}
-          />
-        </Stack>
+            <NVCSSelection
+              value={input.manage_data}
+              onChange={handleChange('manage_data')}
+              size="small"
+              direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
+              spacing={{ xs: 1, sm: 2, md: 2 }}
+              managerTypeSx={{ width: 200 }}
+              managerSx={{ width: 200 }}
+            />
+          </Stack>
+          <Stack
+            direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
+            spacing={{ xs: 1, sm: 2, md: 2 }}
+            alignItems="center"
+          >
+            <SelectFilter
+              sx={{ width: 200 }}
+              dataSource={KeywordTypeData}
+              label="Loại từ khoá"
+              onChange={handleChange('keyword_type')}
+              value={input.keyword_type}
+              size="small"
+            />
 
-        <Stack direction="row" gap={2} flexWrap="wrap" mt={2}>
-          <SelectFilter
-            sx={{ width: 200 }}
-            dataSource={KeywordTypeData}
-            label="Loại từ khoá"
-            onChange={handleChange('keyword_type')}
-            value={input.keyword_type}
-            size="small"
-          />
+            <TextField
+              sx={isMobile ? { width: 200 } : { width: 415 }}
+              label="Từ khoá"
+              variant="outlined"
+              onBlur={handleBlur}
+              defaultValue={input.keyword}
+              size="small"
+            />
 
-          <TextField
-            sx={{ width: 408 }}
-            label="Từ khoá"
-            variant="outlined"
-            onBlur={handleBlur}
-            defaultValue={input.keyword}
-            size="small"
-          />
+            <Stack direction="row" gap={2}>
+              <CustomButton
+                sx={{ minWidth: 100 }}
+                onClick={() => handleSearch({ offset: 0 })}
+                disabled={
+                  getStatisticCommissionListing.loading ||
+                  input.statistic_date === null ||
+                  input.manage_data.manage_id === null
+                }
+                content="Tìm kiếm"
+                theme="buttonSearchSm"
+              />
 
-          <CustomButton
-            sx={{ minWidth: 100 }}
-            onClick={() => handleSearch({ offset: 0 })}
-            disabled={
-              getStatisticCommissionListing.loading ||
-              input.statistic_date === null ||
-              input.manage_data.manage_id === null
-            }
-            content="Tìm kiếm"
-            theme="buttonSearchSm"
-          />
-
-          <CustomButton
-            width={70}
-            onClick={handleDownload}
-            disabled={!result?.items}
-            content={<FileDownloadIcon />}
-          />
+              <CustomButton
+                width={70}
+                onClick={handleDownload}
+                disabled={!result?.items}
+                content={<FileDownloadIcon />}
+              />
+            </Stack>
+          </Stack>
         </Stack>
       </Box>
       {typeResult && (
@@ -309,7 +324,7 @@ export default function Listing() {
       <Box
         fullWidth
         isPadding={false}
-        style={{ marginBottom: -24, overflow: 'hidden' }}
+        style={{ marginBottom: -14, overflow: 'visible' }}
       >
         <SimpleTable
           columns={columns}
