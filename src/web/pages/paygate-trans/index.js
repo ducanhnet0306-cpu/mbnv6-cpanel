@@ -24,7 +24,6 @@ import {
 } from 'utils';
 import { format } from 'date-fns';
 import {
-  CircularProgress,
   FormControl,
   InputLabel,
   MenuItem,
@@ -750,7 +749,6 @@ const PaygateTrans = () => {
         fullWidth
         isPadding={false}
         style={{
-          maxHeight: 'calc(100vh - 64px)',
           marginBottom: -14,
           overflow: 'visible'
         }}
