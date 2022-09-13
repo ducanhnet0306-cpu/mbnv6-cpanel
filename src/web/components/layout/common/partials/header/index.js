@@ -12,7 +12,6 @@ import { useIsMobile } from 'hooks';
 
 export const Header = ({ children, onClick, open }) => {
   const layoutContext = useContext(LayoutContext);
-  const [show, setShow] = useState(false);
 
   return (
     <LayoutHeader>
@@ -24,19 +23,11 @@ export const Header = ({ children, onClick, open }) => {
             sx={{ mb: 0.1, width: '35px', height: '35px' }}
             onClick={onClick}
           >
-            <span
-              style={{ marginTop: '4px' }}
-              onMouseOver={() => setShow(true)}
-              onMouseOut={() => setShow(false)}
-            >
-              {show ? (
-                open ? (
-                  <KeyboardDoubleArrowLeftIcon />
-                ) : (
-                  <KeyboardDoubleArrowRightIcon />
-                )
+            <span style={{ marginTop: '4px' }}>
+              {open ? (
+                <KeyboardDoubleArrowLeftIcon />
               ) : (
-                <MenuIcon />
+                <KeyboardDoubleArrowRightIcon />
               )}
             </span>
           </IconButton>

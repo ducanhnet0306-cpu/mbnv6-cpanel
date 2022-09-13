@@ -5,7 +5,12 @@ import { paygateAction, paygateTransAction } from 'redux/actions';
 import { useRouter } from 'next/router';
 import { useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { CustomButton, DateFilterForm, SimpleTable } from 'components/common';
+import {
+  BackdropLoading,
+  CustomButton,
+  DateFilterForm,
+  SimpleTable
+} from 'components/common';
 import * as yup from 'yup';
 import {
   websites,
@@ -19,7 +24,6 @@ import {
 } from 'utils';
 import { format } from 'date-fns';
 import {
-  Backdrop,
   CircularProgress,
   FormControl,
   InputLabel,
@@ -655,12 +659,8 @@ const PaygateTrans = () => {
       <Head>
         <title>Đối soát kênh thu hộ</title>
       </Head>
-      <Backdrop
-        open={loading}
-        sx={{ zIndex: theme => theme.zIndex.drawer + 1 }}
-      >
-        <CircularProgress />
-      </Backdrop>
+      <BackdropLoading loading={loading} />
+
       <Page
         BreadcrumbRender={
           <BreadCrumb options={[{ label: 'Đối soát kênh thu hộ' }]} />
@@ -749,7 +749,11 @@ const PaygateTrans = () => {
       <Box
         fullWidth
         isPadding={false}
-        style={{ maxHeight: 'calc(100vh - 64px)', marginBottom: -32 }}
+        style={{
+          maxHeight: 'calc(100vh - 64px)',
+          marginBottom: -14,
+          overflow: 'visible'
+        }}
       >
         <SimpleTable
           columns={columns}
