@@ -463,7 +463,7 @@ const PaygateTransfers = () => {
         <Box
           fullWidth
           isPadding={false}
-          style={{ marginBottom: -24, overflow: 'hidden' }}
+          style={{ marginBottom: -14, overflow: 'visible' }}
         >
           <SimpleTable
             total={total}
