@@ -11,7 +11,7 @@ const useWalletPrivateApi = () => useApi(WALLET_API_URL, true);
 
 export const paymentsStaffServices = {
   getInvoicesByPhone: p =>
-    useListingPrivateApi().get(`cpanel/invoices?${stringify(p)}`),
+    useListingPrivateApi().get(`cpanel/invoices/flows?${stringify(p)}`),
   paymentsStaff: p => useWalletPrivateApi().post(`payments/staff`, p),
   getUserByPhone: p =>
     useIdentityPrivateApi().get(`users/by-phone?${stringify(p)}`)
