@@ -283,7 +283,7 @@ const Seo = () => {
 
     router.push(
       {
-        pathname: '/seos/templates',
+        pathname: '/seos-templates',
         hash: stringify({
           ...defaultInput,
           params_category_filter: JSON.stringify(paramsCategoryFilter),
