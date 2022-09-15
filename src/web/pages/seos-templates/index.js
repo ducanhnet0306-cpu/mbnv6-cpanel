@@ -69,7 +69,7 @@ const RenderCommand = ({ item, dispatch, router }) => {
             e.preventDefault();
             router.push(
               {
-                pathname: '/seos/templates/edit',
+                pathname: '/seos-templates/edit',
                 hash: stringify({ id })
               },
               null,
@@ -584,7 +584,7 @@ const Seo = () => {
 
     router.push(
       {
-        pathname: '/seos/templates/add',
+        pathname: '/seos-templates/add',
         hash: stringify({ ...inputCompact })
       },
       null,
