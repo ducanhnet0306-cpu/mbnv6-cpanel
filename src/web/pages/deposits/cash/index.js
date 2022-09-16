@@ -1,7 +1,14 @@
-import { Stack, Step, StepContent, Stepper } from '@mui/material';
+import {
+  MenuItem,
+  Stack,
+  Step,
+  StepContent,
+  Stepper,
+  TextField
+} from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { resources } from 'resources';
-import { formatCurrency, MSG_TYPES, phonePattern } from 'utils';
+import { formatCurrency, MSG_TYPES, phonePattern, websites } from 'utils';
 import {
   BackdropLoading,
   CustomButton,
@@ -56,6 +63,7 @@ const CashDeposit = () => {
   const [phoneError, setPhoneError] = useState('');
   const [amount, setAmount] = useState(0);
   const [description, setDescription] = useState('');
+  const [siteId, setSiteId] = useState(websites[0].value);
 
   // Clear redux state when unmount.
   useEffect(() => {
@@ -130,11 +138,11 @@ const CashDeposit = () => {
 
   const onConfirmDeposit = () => {
     if (requestDepositResult) {
-      const { site_id, agent_id: agent_user_id, bonus } = requestDepositResult;
+      const { agent_id: agent_user_id, bonus } = requestDepositResult;
       // user_id là người được nạp tiền, k phải người thực hiện giao dịch.
       const { id: user_id } = user;
       const params = {
-        site_id,
+        site_id: siteId,
         user_id,
         phone,
         agent_user_id,
@@ -174,6 +182,22 @@ const CashDeposit = () => {
           sx={buttonSx}
           onClick={() => handleReset()}
         />
+        <TextField
+          select
+          sx={{ width: '25ch' }}
+          variant="outlined"
+          label="Site"
+          color="primary"
+          value={siteId}
+          size="small"
+          onChange={event => setSiteId(event.target.value)}
+        >
+          {websites.map(x => (
+            <MenuItem key={x.value} value={x.value}>
+              {x.label}
+            </MenuItem>
+          ))}
+        </TextField>
         <Stepper activeStep={step} orientation="vertical">
           <Step>
             <CustomStepLabel content="Nhập thông tin số điện thoại" />
