@@ -32,7 +32,8 @@ import {
   formatDateTime,
   MSG_TYPES,
   PAY_SOURCES,
-  phonePattern
+  phonePattern,
+  websites
 } from 'utils';
 import * as yup from 'yup';
 import Head from 'next/head';
@@ -108,6 +109,7 @@ const BankDeposit = () => {
 
   const [phone, setPhone] = useState('');
   const [phoneError, setPhoneError] = useState('');
+  const [siteId, setSiteId] = useState(websites[0].value);
 
   const {
     control,
@@ -231,7 +233,6 @@ const BankDeposit = () => {
       // Chuẩn bị request body.
       const {
         request_id,
-        site_id,
         agent_id: agent_user_id,
         bonus
       } = requestDepositResult;
@@ -247,7 +248,7 @@ const BankDeposit = () => {
       } = data;
       const params = {
         request_id,
-        site_id,
+        site_id: siteId,
         user_id,
         phone,
         agent_user_id,
@@ -312,6 +313,23 @@ const BankDeposit = () => {
             sx={buttonSx}
             onClick={handleReset}
           />
+          <TextField
+            select
+            sx={!isMobile ? defaultSx : defaultMaxSx}
+            variant="outlined"
+            label="Site"
+            color="primary"
+            value={siteId}
+            size="small"
+            onChange={event => setSiteId(event.target.value)}
+            disabled={step === DepositSteps.Confirm}
+          >
+            {websites.map(x => (
+              <MenuItem key={x.value} value={x.value}>
+                {x.label}
+              </MenuItem>
+            ))}
+          </TextField>
           <form onSubmit={handleSubmit(onSubmit)}>
             <Stack spacing={defaultSpacing}>
               <FormControl fullWidth disabled={step === DepositSteps.Confirm}>
@@ -477,7 +495,10 @@ const BankDeposit = () => {
                             : 0
                         )}
                       </div>
-
+                      <div>
+                        <LabelWrapper>Site:</LabelWrapper>
+                        {websites.find(web => web.value === siteId)?.label}
+                      </div>
                       <div>
                         <LabelWrapper>Kênh giao dịch:</LabelWrapper>
                         {getPaySourceName}
