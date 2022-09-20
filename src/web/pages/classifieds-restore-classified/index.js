@@ -3,7 +3,7 @@ import { Button, Stack, TextField } from '@mui/material';
 import { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { classifiedAction } from 'redux/actions';
-import { MainContent } from 'components/layout/common';
+import { Box, BreadCrumb, MainContent, Page } from 'components/layout/common';
 import { useRouter } from 'next/router';
 import { resources } from 'resources';
 import { Controller, useForm } from 'react-hook-form';
@@ -12,6 +12,7 @@ import { number } from 'prop-types';
 import { phonePattern } from 'utils';
 import { toast } from 'react-toastify';
 import { classifiedServices } from 'services';
+import { CustomButton } from 'components/common';
 
 const undoClassifiedSchema = yup
   .object()
@@ -116,92 +117,90 @@ const RestoreClassified = () => {
   };
 
   return (
-    <MainContent>
-      <h1>Phục hồi tin quá hạn</h1>
-      <br />
+    <>
+      <Page
+        BreadcrumbRender={
+          <BreadCrumb options={[{ label: 'Phục hồi tin quá hạn' }]} />
+        }
+      >
+        <CustomButton
+          content="Quay lại"
+          theme="buttonBackSm"
+          sx={{ marginBottom: '10px' }}
+          onClick={() => router.back()}
+        />
 
-      <form onSubmit={handleSubmit(onSubmit)}>
-        <Stack direction="row" spacing={3}>
-          <Controller
-            name="phone"
-            control={control}
-            render={({ field: { value, name, ref, onBlur, onChange } }) => (
-              <TextField
-                type="text"
-                id={name}
-                label="Nhập số điện thoại"
-                value={value}
-                inputProps={{ maxLength: 10 }}
-                onBlur={onBlur}
-                onChange={onChange}
-                error={!!errors.phone}
-                helperText={errors.phone?.message}
-                inputRef={ref}
-                size="small"
+        <Box fullWidth>
+          <form onSubmit={handleSubmit(onSubmit)}>
+            <Stack direction="row" spacing={2}>
+              <Controller
+                name="phone"
+                control={control}
+                render={({ field: { value, name, ref, onBlur, onChange } }) => (
+                  <TextField
+                    type="text"
+                    id={name}
+                    label="Nhập số điện thoại"
+                    value={value}
+                    inputProps={{ maxLength: 10 }}
+                    onBlur={onBlur}
+                    onChange={onChange}
+                    error={!!errors.phone}
+                    helperText={errors.phone?.message}
+                    inputRef={ref}
+                    size="small"
+                  />
+                )}
               />
-            )}
-          />
-          <Controller
-            name="days"
-            control={control}
-            render={({ field: { value, name, ref, onBlur, onChange } }) => (
-              <TextField
-                type="number"
-                id={name}
-                label="Nhập số ngày"
-                value={value}
-                inputProps={{ maxLength: 5 }}
-                onBlur={onBlur}
-                onChange={onChange}
-                error={!!errors.days}
-                helperText={errors.days?.message}
-                inputRef={ref}
-                size="small"
+              <Controller
+                name="days"
+                control={control}
+                render={({ field: { value, name, ref, onBlur, onChange } }) => (
+                  <TextField
+                    type="number"
+                    id={name}
+                    label="Nhập số ngày"
+                    value={value}
+                    inputProps={{ maxLength: 5 }}
+                    onBlur={onBlur}
+                    onChange={onChange}
+                    error={!!errors.days}
+                    helperText={errors.days?.message}
+                    inputRef={ref}
+                    size="small"
+                  />
+                )}
               />
-            )}
-          />
-          <Button
-            type="submit"
-            sx={{ height: '2.5rem' }}
-            variant="contained"
-            color="primary"
-            disabled={!isDirty || isSubmitting}
-            onSubmit={handleSubmit(onSubmit)}
-          >
-            KIểm tra
-          </Button>
+              <CustomButton
+                content="KIểm tra"
+                type="submit"
+                disabled={!isDirty || isSubmitting}
+                onSubmit={handleSubmit(onSubmit)}
+              />
+            </Stack>
+            <Stack direction="row" spacing={3}>
+              <CustomButton
+                content="Xác nhận"
+                sx={{ mt: 2 }}
+                type="submit"
+                disabled={!isStatus && total > 0 ? false : true}
+                onClick={handleClick}
+              />
+            </Stack>
+          </form>
+        </Box>
 
-          <Button
-            style={{ height: '2.5rem' }}
-            variant="contained"
-            onClick={() => router.back()}
-          >
-            Quay lại
-          </Button>
-        </Stack>
-      </form>
-      <br />
-      <div>
-        {!isStatus && total > 0 ? `Tổng số tin quá hạn: ${total | number}` : ''}
-      </div>
-      <br />
-      {totalClassified > 0 && (
-        <div>{`Đã phục hồi ${totalClassified}/${total} tin`}</div>
-      )}
-      <br />
-      <Stack direction="row" spacing={3}>
-        <Button
-          type="submit"
-          sx={{ height: '2.5rem' }}
-          variant="contained"
-          color="primary"
-          disabled={!isStatus && total > 0 ? false : true}
-          onClick={handleClick}
-        >
-          Xác nhận
-        </Button>
-      </Stack>
-    </MainContent>
+        <div>
+          {!isStatus && total > 0
+            ? `Tổng số tin quá hạn: ${total | number}`
+            : ''}
+        </div>
+
+        {totalClassified > 0 && (
+          <div>{`Đã phục hồi ${totalClassified}/${total} tin`}</div>
+        )}
+      </Page>
+    </>
   );
 };
 

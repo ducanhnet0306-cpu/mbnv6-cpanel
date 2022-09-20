@@ -1,4 +1,4 @@
-import { Button, Stack, TextField } from '@mui/material';
+import { Stack, TextField } from '@mui/material';
 import { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { classifiedAction } from 'redux/actions';
@@ -6,16 +6,16 @@ import { toast } from 'react-toastify';
 import { defaultDateFormat, defaultDateMask, phonePattern } from 'utils';
 import { resources } from 'resources';
 import Head from 'next/head';
-import { MainContent } from 'components/layout/common';
-import { PhoneInput, Title } from 'components/common';
+import { CustomButton, PhoneInput } from 'components/common';
 import { Controller, useForm } from 'react-hook-form';
 import { DatePicker, LoadingButton } from '@mui/lab';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import { classifiedServices, userServices } from 'services';
+import { BreadCrumb, Page } from 'components/layout/common';
 
 const defaultSize = 'small';
-const defaultSx = { width: 350 };
+const defaultSx = { width: 350, background: 'white' };
 const defaultSpacing = 3;
 
 const TRANSFER_LIMIT = 100;
@@ -230,140 +230,144 @@ const TransferClassified = () => {
         </title>
       </Head>
 
-      <MainContent>
-        <Title name={resources.classified.transferTitle} />
-
-        <form onSubmit={handleSubmit(onGetStatisticClassifieds)}>
-          <Stack spacing={defaultSpacing}>
-            <Controller
-              name="phone"
-              control={control}
-              render={({ field }) => (
-                <PhoneInput
-                  {...field}
-                  sx={defaultSx}
-                  label="Số điện thoại"
-                  size={defaultSize}
-                  error={!!errors.phone}
-                  helperText={
-                    errors.phone ? errors.phone.message : fromUser.user?.name
-                  }
-                  onBlur={onFromPhoneBlur}
-                  loading={fromUser.loading}
-                  disabled={disableFroms}
-                />
-              )}
+      <>
+        <Page
+          BreadcrumbRender={
+            <BreadCrumb
+              options={[{ label: resources.classified.transferTitle }]}
             />
+          }
+        >
+          <form onSubmit={handleSubmit(onGetStatisticClassifieds)}>
+            <Stack spacing={defaultSpacing} mt={1}>
+              <Controller
+                name="phone"
+                control={control}
+                render={({ field }) => (
+                  <PhoneInput
+                    {...field}
+                    sx={defaultSx}
+                    label="Số điện thoại"
+                    size={defaultSize}
+                    error={!!errors.phone}
+                    helperText={
+                      errors.phone ? errors.phone.message : fromUser.user?.name
+                    }
+                    onBlur={onFromPhoneBlur}
+                    loading={fromUser.loading}
+                    disabled={disableFroms}
+                  />
+                )}
+              />
 
-            <Controller
-              name="start_date"
-              control={control}
-              render={({ field }) => (
-                <DatePicker
-                  {...field}
-                  label="Ngày bắt đầu"
-                  inputFormat={defaultDateFormat}
-                  mask={defaultDateMask}
-                  maxDate={watch('end_date') || new Date()}
-                  disabled={disableFroms}
-                  renderInput={params => (
-                    <TextField
-                      {...params}
-                      size={defaultSize}
-                      sx={defaultSx}
-                      error={!!errors.start_date}
-                      helperText={errors.start_date?.message}
-                    />
-                  )}
-                />
-              )}
-            />
+              <Controller
+                name="start_date"
+                control={control}
+                render={({ field }) => (
+                  <DatePicker
+                    {...field}
+                    label="Ngày bắt đầu"
+                    inputFormat={defaultDateFormat}
+                    mask={defaultDateMask}
+                    maxDate={watch('end_date') || new Date()}
+                    disabled={disableFroms}
+                    renderInput={params => (
+                      <TextField
+                        {...params}
+                        size={defaultSize}
+                        sx={defaultSx}
+                        error={!!errors.start_date}
+                        helperText={errors.start_date?.message}
+                      />
+                    )}
+                  />
+                )}
+              />
 
-            <Controller
-              name="end_date"
-              control={control}
-              render={({ field }) => (
-                <DatePicker
-                  {...field}
-                  label="Ngày kết thúc"
-                  inputFormat={defaultDateFormat}
-                  mask={defaultDateMask}
-                  minDate={watch('start_date')}
-                  maxDate={new Date()}
-                  disabled={disableFroms}
-                  renderInput={params => (
-                    <TextField
-                      {...params}
-                      size={defaultSize}
-                      sx={defaultSx}
-                      error={!!errors.end_date}
-                      helperText={errors.end_date?.message}
-                      disabled={disableFroms}
-                    />
-                  )}
-                />
-              )}
-            />
+              <Controller
+                name="end_date"
+                control={control}
+                render={({ field }) => (
+                  <DatePicker
+                    {...field}
+                    label="Ngày kết thúc"
+                    inputFormat={defaultDateFormat}
+                    mask={defaultDateMask}
+                    minDate={watch('start_date')}
+                    maxDate={new Date()}
+                    disabled={disableFroms}
+                    renderInput={params => (
+                      <TextField
+                        {...params}
+                        size={defaultSize}
+                        sx={defaultSx}
+                        error={!!errors.end_date}
+                        helperText={errors.end_date?.message}
+                        disabled={disableFroms}
+                      />
+                    )}
+                  />
+                )}
+              />
 
-            <LoadingButton
-              variant="outlined"
-              type="submit"
-              sx={defaultSx}
-              loading={getClassifiedNotExpired.loading}
-              disabled={disabledCheckButton()}
-            >
-              Kiểm tra
-            </LoadingButton>
-          </Stack>
-        </form>
-
-        {getClassifiedNotExpired.total > 0 && (
-          <Stack spacing={defaultSpacing} marginTop={5}>
-            <div>Có {getClassifiedNotExpired.total} tin chưa quá hạn</div>
-
-            <PhoneInput
-              label="Chuyển số điện thoại"
-              variant="outlined"
-              value={toUser.phone}
-              onChange={e => setToUser({ ...toUser, phone: e.target.value })}
-              error={!!toUser.error}
-              helperText={toUser.error || toUser.user?.name}
-              sx={defaultSx}
-              onBlur={onToPhoneBlur}
-              loading={toUser.loading}
-              disabled={transferLoading || disableTo}
-            />
-
-            {transferedCount > 0 && (
-              <div>
-                {`Đã chuyển ${transferedCount}/${getClassifiedNotExpired.total} tin`}
-              </div>
-            )}
-            <Stack
-              spacing={defaultSpacing}
-              direction="row"
-              sx={{ marginTop: 3 }}
-            >
               <LoadingButton
                 variant="outlined"
-                onClick={onTransferClassifeds}
-                disabled={disabledTransferButton()}
-                loading={transferLoading}
+                type="submit"
+                sx={defaultSx}
+                loading={getClassifiedNotExpired.loading}
+                disabled={disabledCheckButton()}
               >
-                Xác nhận
+                Kiểm tra
               </LoadingButton>
-
-              <Button
-                variant="outlined"
-                onClick={onRefresh}
-                disabled={disabledRefreshButton()}
-              >
-                Thực hiện lại
-              </Button>
             </Stack>
-          </Stack>
-        )}
-      </MainContent>
+          </form>
+
+          {getClassifiedNotExpired.total > 0 && (
+            <Stack spacing={defaultSpacing} marginTop={5}>
+              <div>Có {getClassifiedNotExpired.total} tin chưa quá hạn</div>
+
+              <PhoneInput
+                label="Chuyển số điện thoại"
+                variant="outlined"
+                value={toUser.phone}
+                onChange={e => setToUser({ ...toUser, phone: e.target.value })}
+                error={!!toUser.error}
+                helperText={toUser.error || toUser.user?.name}
+                sx={defaultSx}
+                onBlur={onToPhoneBlur}
+                loading={toUser.loading}
+                disabled={transferLoading || disableTo}
+              />
+
+              {transferedCount > 0 && (
+                <div>
+                  {`Đã chuyển ${transferedCount}/${getClassifiedNotExpired.total} tin`}
+                </div>
+              )}
+              <Stack
+                spacing={defaultSpacing}
+                direction="row"
+                sx={{ marginTop: 3 }}
+              >
+                <LoadingButton
+                  variant="outlined"
+                  onClick={onTransferClassifeds}
+                  disabled={disabledTransferButton()}
+                  loading={transferLoading}
+                >
+                  Xác nhận
+                </LoadingButton>
+
+                <CustomButton
+                  content="Thực hiện lại"
+                  onClick={onRefresh}
+                  disabled={disabledRefreshButton()}
+                />
+              </Stack>
+            </Stack>
+          )}
+        </Page>
+      </>
     </>
   );
 };
