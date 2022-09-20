@@ -8,9 +8,17 @@ const initialState = {
     pageCount: 0,
     streets: []
   },
+  getStreetsUnapprove: {
+    loading: false,
+    message: { ...DEFAULT_MSG },
+    pageCount: 0,
+    streetsUnapprove: []
+  },
   streetsByDistrictId: [],
   deleteStreet: { ...DEFAULT_MSG },
   getStreet: { street: undefined, message: { ...DEFAULT_MSG } },
+  streetApprove: { loading: false, message: { ...DEFAULT_MSG } },
+  deleteStreetUnapprove: { loading: false, message: { ...DEFAULT_MSG } },
   /** Item chung cho Add/Modify. */
   modifyStreet: { id: undefined, loading: false, message: { ...DEFAULT_MSG } }
 };
@@ -117,6 +125,94 @@ export default function streetReducer(state = initialState, action) {
         ...state,
         getStreet: {
           ...state.getStreet,
+          message: { type: MSG_TYPES.ERROR, content: action.error?.message }
+        }
+      };
+
+    // Get streets unapprove.
+    case streetAction.getStreetsUnapprove.REQUEST:
+      return {
+        ...state,
+        getStreetsUnapprove: {
+          loading: true,
+          total: 0,
+          streetsUnapprove: [],
+          message: { ...DEFAULT_MSG }
+        }
+      };
+    case streetAction.getStreetsUnapprove.SUCCESS: {
+      const { total, items } = resp;
+      const pageInfo = getPageInfo(p.offset, p.limit, total);
+      const streetsUnapprove = items.map((streetUnapprove, index) => ({
+        ...streetUnapprove,
+        index: p.offset + index + 1
+      }));
+      return {
+        ...state,
+        getStreetsUnapprove: {
+          ...state.getStreetsUnapprove,
+          streetsUnapprove,
+          loading: false,
+          total,
+          pageCount: pageInfo.pageCount
+        }
+      };
+    }
+    case streetAction.getStreetsUnapprove.FAILURE:
+      return {
+        ...state,
+        getStreetsUnapprove: {
+          ...state.getStreetsUnapprove,
+          loading: false,
+          message: {
+            type: MSG_TYPES.ERROR,
+            content: action.error?.message
+          }
+        }
+      };
+
+    //Street approve
+    case streetAction.streetApprove.REQUEST:
+      return {
+        ...state,
+        streetApprove: { loading: true, message: { ...DEFAULT_MSG } }
+      };
+    case streetAction.streetApprove.SUCCESS:
+      return {
+        ...state,
+        streetApprove: {
+          loading: false,
+          message: { type: MSG_TYPES.SUCCESS, content: resp.message }
+        }
+      };
+    case streetAction.streetApprove.FAILURE:
+      return {
+        ...state,
+        streetApprove: {
+          loading: false,
+          message: { type: MSG_TYPES.ERROR, content: action.error?.message }
+        }
+      };
+
+    //replace street unapprove
+    case streetAction.deleteStreetUnapprove.REQUEST:
+      return {
+        ...state,
+        deleteStreetUnapprove: { loading: true, message: { ...DEFAULT_MSG } }
+      };
+    case streetAction.deleteStreetUnapprove.SUCCESS:
+      return {
+        ...state,
+        deleteStreetUnapprove: {
+          loading: false,
+          message: { type: MSG_TYPES.SUCCESS, content: resp.message }
+        }
+      };
+    case streetAction.deleteStreetUnapprove.FAILURE:
+      return {
+        ...state,
+        deleteStreetUnapprove: {
+          loading: false,
           message: { type: MSG_TYPES.ERROR, content: action.error?.message }
         }
       };

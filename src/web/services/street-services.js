@@ -12,5 +12,11 @@ export const streetServices = {
   updateStreet: p => usePrivateApi().put(`streets/${p.id}`, p),
   deleteStreet: p => usePrivateApi().delete(`streets/${p.id}`),
   getStreetsByDistrictId: p =>
-    usePublicApi().get(`streets/${p.districtId}/by-parent`)
+    usePublicApi().get(`streets/${p.districtId}/by-parent`),
+
+  //Unapprove Streets
+  getStreetsUnapprove: p =>
+    usePrivateApi().get(`streets/wait-for-approval?${stringify(p)}`),
+  streetApprove: p => usePrivateApi().post(`streets/${p.id}/approve`),
+  deleteStreetUnapprove: p => usePrivateApi().post(`streets/${p.id}/reject`, p)
 };

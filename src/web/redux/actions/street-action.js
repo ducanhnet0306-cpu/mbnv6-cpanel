@@ -16,6 +16,13 @@ export const streetAction = {
   CLEAR_ALL_MODIFY_STREET: 'STREET_CLEAR_ALL_MODIFY_STREET',
   clearAllModifyStreet: () => action(streetAction.CLEAR_ALL_MODIFY_STREET),
 
+  //Street Unapprove
+  getStreetsUnapprove: {
+    ...createRequestTypes('STREET_GET_UNAPPROVE_STREETS')
+  },
+  streetApprove: { ...createRequestTypes('STREET_APPROVE') },
+  deleteStreetUnapprove: { ...createRequestTypes('STREET_UPDATE_UNAPPROVE') },
+
   saga: {
     *watchAll() {
       const saga = streetAction.saga;
@@ -25,7 +32,10 @@ export const streetAction = {
         saga.watchAddStreet,
         saga.watchUpdateStreet,
         saga.watchDeleteStreet,
-        saga.watchGetStreetsByDistrictId
+        saga.watchGetStreetsByDistrictId,
+        saga.watchGetStreetsUnapprove,
+        saga.watchStreetApprove,
+        saga.watchUpdateStreetUnapprove
       ];
 
       yield utilAction.watchAll(items);
@@ -54,6 +64,24 @@ export const streetAction = {
       yield takeEvery(
         streetAction.getStreetsByDistrictId.REQUEST,
         getStreetsByDistrictId
+      );
+    },
+
+    *watchGetStreetsUnapprove() {
+      yield takeEvery(
+        streetAction.getStreetsUnapprove.REQUEST,
+        getStreetsUnapprove
+      );
+    },
+
+    *watchStreetApprove() {
+      yield takeEvery(streetAction.streetApprove.REQUEST, streetApprove);
+    },
+
+    *watchUpdateStreetUnapprove() {
+      yield takeEvery(
+        streetAction.deleteStreetUnapprove.REQUEST,
+        deleteStreetUnapprove
       );
     }
   }
@@ -87,4 +115,19 @@ const getStreet = utilAction.bind(
 const getStreetsByDistrictId = utilAction.bind(
   streetAction.getStreetsByDistrictId,
   streetServices.getStreetsByDistrictId
+);
+
+const getStreetsUnapprove = utilAction.bind(
+  streetAction.getStreetsUnapprove,
+  streetServices.getStreetsUnapprove
+);
+
+const streetApprove = utilAction.bind(
+  streetAction.streetApprove,
+  streetServices.streetApprove
+);
+
+const deleteStreetUnapprove = utilAction.bind(
+  streetAction.deleteStreetUnapprove,
+  streetServices.deleteStreetUnapprove
 );
