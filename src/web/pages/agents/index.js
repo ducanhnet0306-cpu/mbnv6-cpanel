@@ -16,7 +16,7 @@ import { toast } from 'react-toastify';
 import { useRouter } from 'next/router';
 import { cityAction, agentAction } from 'redux/actions';
 import { Controller, useForm } from 'react-hook-form';
-import { ButtonCells, Modal } from 'components/common';
+import { ButtonCells, Modal, SimpleButtonGroup } from 'components/common';
 import { DateFilterForm } from 'components/common/date-filter';
 import {
   DATE_RANGE_TYPES,
@@ -147,7 +147,6 @@ const Agent = () => {
   const [agentToStatistic, setAgentToStatistic] = useState(null);
 
   const curDate = new Date();
-
   const [rangeDate, setRangeDate] = useState(defaultRangeDate);
   // handle Modal
   const [openFilterModal, setOpenFilterModal] = useState(false);
@@ -421,8 +420,8 @@ const Agent = () => {
     return commissionType?.name || '';
   };
 
-  const renderActions = item => {
-    const agent = item;
+  const buttonGroup = row => {
+    const agent = row;
     const {
       user_id: id,
       agent_name,
@@ -433,194 +432,118 @@ const Agent = () => {
       parent_id
     } = agent;
 
+    const buttons = [
+      {
+        nameButton: 'Xét duyệt',
+        onClick: () => onReview(id, phone, agent_name, reviewed_date)
+      },
+      {
+        nameButton: 'Hoa hồng',
+        onClick: () =>
+          onCommission(id, phone, agent_name, commission_approved_at)
+      },
+      {
+        nameButton: 'Xóa',
+        onClick: () => onDelete(id, phone, agent_name)
+      },
+      {
+        nameButton: 'Quản lý tin',
+        path: {
+          pathname: '/classifieds',
+          hash: stringify({
+            keyword: phone,
+            keyword_type: 'phone',
+            offset: 0,
+            limit: 20,
+            category_id: 0,
+            city_id: 0,
+            date_type: 'created',
+            key_date: 1,
+            keyword_type: 'phone',
+            process_state: 0,
+            classified_source: 0
+          })
+        },
+        isRouter: true
+      },
+      {
+        nameButton: 'Hóa đơn',
+        path: {
+          pathname: '/invoices',
+          hash: stringify({
+            date_type: 'created',
+            keyword: phone,
+            keyword_type: 'phone',
+            limit: 20,
+            manage_by: 0,
+            offset: 0,
+            paygate_id: 0,
+            start_date: new Date(curDate.setDate(curDate.getDate() - 30)),
+            end_date: new Date(),
+            status: 0
+          })
+        },
+        isRouter: true
+      },
+      {
+        nameButton: 'Cấp con',
+        path: {
+          pathname: '/agents/members',
+          hash: stringify({ parent_id: id })
+        },
+        isRouter: true
+      },
+      {
+        nameButton: 'Nạp tiền',
+        path: {
+          pathname: UrlConst.DepositCash,
+          hash: stringify({ phone })
+        },
+        isRouter: true
+      },
+      {
+        nameButton: 'Nạp chuyển khoản',
+        path: {
+          pathname: UrlConst.DepositBank,
+          hash: stringify({ phone })
+        },
+        isRouter: true
+      }
+    ];
+
+    return buttons;
+  };
+
+  const renderActions = item => {
+    const agent = item;
+    const { user_id: id } = agent;
+
     return (
-      <ButtonCells
-        style={{
-          background: '#0671CA',
-          '&:hover': {
-            background: '#0A5999'
-          },
-          height: 20,
-          width: 20,
-          minWidth: 1,
-          padding: 0,
-          borderRadius: '50%'
-        }}
-        startIcon={<MoreVert sx={{ color: 'white' }} />}
-        variant="outlined"
-        justifyContent="center"
-        buttons={[
-          <CustomButton
-            content="Sửa"
-            onClick={e => {
-              e.preventDefault();
-              router.push(
-                {
-                  pathname: '/agents/edit',
-                  hash: stringify({ id })
-                },
-                null,
-                { shallow: false }
-              );
-            }}
-          />,
+      <Stack
+        direction="row"
+        spacing={2}
+        alignItems="center"
+        justifyContent="flex-end"
+      >
+        <CustomButton
+          content="Sửa"
+          onClick={e => {
+            e.preventDefault();
+            router.push(
+              {
+                pathname: '/agents/edit',
+                hash: stringify({ id })
+              },
+              null,
+              { shallow: false }
+            );
+          }}
+        />
 
-          <CustomButton
-            content="Thống kê"
-            onClick={clickStatisticAgent(agent)}
-          />,
+        <CustomButton content="Thống kê" onClick={clickStatisticAgent(agent)} />
 
-          <Button
-            color="primary"
-            size={defaultSize}
-            variant="outlined"
-            onClick={() => onReview(id, phone, agent_name, reviewed_date)}
-          >
-            {'Xét duyệt'}
-          </Button>,
-
-          <Button
-            color="primary"
-            size={defaultSize}
-            variant="outlined"
-            disabled={
-              agent_type_id == AGENT_TYPE_ID.CTVC ||
-              agent_type_id == AGENT_TYPE_ID.DLC
-            }
-            onClick={() =>
-              onCommission(id, phone, agent_name, commission_approved_at)
-            }
-          >
-            {'Hoa Hồng'}
-          </Button>,
-
-          <Button
-            color="warning"
-            variant="outlined"
-            onClick={() => onDelete(id, phone, agent_name)}
-            size={defaultSize}
-          >
-            {'Xóa'}
-          </Button>,
-
-          <Button
-            color="warning"
-            size={defaultSize}
-            variant="outlined"
-            onClick={e => {
-              e.preventDefault();
-              router.push(
-                {
-                  pathname: '/classifieds',
-                  hash: stringify({
-                    keyword: phone,
-                    keyword_type: 'phone',
-                    offset: 0,
-                    limit: 20,
-                    category_id: 0,
-                    city_id: 0,
-                    date_type: 'created',
-                    key_date: 1,
-                    keyword_type: 'phone',
-                    process_state: 0,
-                    classified_source: 0
-                  })
-                },
-                null,
-                { shallow: false }
-              );
-            }}
-          >
-            {'Quản lý tin'}
-          </Button>,
-
-          <Button
-            color="warning"
-            size={defaultSize}
-            variant="outlined"
-            onClick={e => {
-              e.preventDefault();
-              router.push(
-                {
-                  pathname: '/invoices',
-                  hash: stringify({
-                    date_type: 'created',
-                    keyword: phone,
-                    keyword_type: 'phone',
-                    limit: 20,
-                    manage_by: 0,
-                    offset: 0,
-                    paygate_id: 0,
-                    start_date: new Date(
-                      curDate.setDate(curDate.getDate() - 30)
-                    ),
-                    end_date: new Date(),
-                    status: 0
-                  })
-                },
-                null,
-                { shallow: false }
-              );
-            }}
-          >
-            {'Hóa đơn'}
-          </Button>,
-
-          <Button
-            color="warning"
-            size={defaultSize}
-            variant="outlined"
-            disabled={parent_id > 0}
-            onClick={e => {
-              e.preventDefault();
-              router.push(
-                {
-                  pathname: '/agents/members',
-                  hash: stringify({ parent_id: id })
-                },
-                null,
-                { shallow: false }
-              );
-            }}
-          >
-            {'Cấp con'}
-          </Button>,
-          <Button
-            color="success"
-            size={defaultSize}
-            variant="outlined"
-            onClick={e => {
-              router.push(
-                {
-                  pathname: UrlConst.DepositCash,
-                  hash: stringify({ phone })
-                },
-                null,
-                { shallow: false }
-              );
-            }}
-          >
-            Nạp tiền
-          </Button>,
-          <Button
-            color="success"
-            size={defaultSize}
-            variant="outlined"
-            onClick={e => {
-              router.push(
-                {
-                  pathname: UrlConst.DepositBank,
-                  hash: stringify({ phone })
-                },
-                null,
-                { shallow: false }
-              );
-            }}
-          >
-            Nạp chuyển khoản
-          </Button>
-        ]}
-      />
+        <SimpleButtonGroup buttonGroup={buttonGroup(item)} />
+      </Stack>
     );
   };
 
@@ -839,12 +762,13 @@ const Agent = () => {
         label: 'Kích hoạt',
         id: 'is_active',
         minWidth: 30,
+        align: 'center',
         type: 'checkbox'
       },
       {
         id: 'commands',
         label: 'Thao tác',
-        align: 'center',
+        align: 'right',
         headerAlign: 'center',
         render: item => {
           return renderActions(item);
@@ -864,6 +788,7 @@ const Agent = () => {
         <CustomButton
           theme="buttonCreateSm"
           content="Thêm mới"
+          sx={{ marginBottom: '10px' }}
           onClick={e => {
             e.preventDefault();
             //let site_id = getValues('site_id');
@@ -873,7 +798,6 @@ const Agent = () => {
             });
           }}
         />
-        <br />
         <Box fullWidth>
           <form onSubmit={handleSubmit(onSubmit)}>
             {isMobile ? (
@@ -951,7 +875,7 @@ const Agent = () => {
       <Box
         fullWidth
         isPadding={false}
-        style={{ maxHeight: 'calc(100vh - 64px)', marginBottom: -32 }}
+        style={{ marginBottom: -14, overflow: 'visible' }}
       >
         <SimpleTable
           total={totalAgent}

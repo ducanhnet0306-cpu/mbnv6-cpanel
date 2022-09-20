@@ -18,8 +18,8 @@ import { MSG_TYPES, phonePattern, SendOtpGateways } from 'utils';
 
 const BC_data = [{ uri: '/otps', label: 'OTP' }, { label: 'Gửi OTP' }];
 const defaultSize = 'small';
-const defaultSx = { width: 300 };
-const defaultMaxSx = { width: '100%', maxWidth: 300 };
+const defaultSx = { width: 300, background: 'white' };
+const defaultMaxSx = { width: '100%', maxWidth: 300, background: 'white' };
 const buttonSx = { width: 'fit-content' };
 
 const defaultInput = {

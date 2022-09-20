@@ -128,12 +128,12 @@ const GetRoles = () => {
   );
   console.log(router);
   return (
-    <MainContent>
+    <>
       <Page
         BreadcrumbRender={
           <BreadCrumb
             options={[
-              { label: 'Nhân viên', uri: '/users/cpanels' },
+              { label: 'Nhân viên', uri: '/users-cpanels' },
               { label: 'Vai trò' }
             ]}
           />
@@ -141,9 +141,9 @@ const GetRoles = () => {
       >
         <Stack direction="row" spacing={1}>
           <CustomButton
-            width={150}
             theme="buttonCreateSm"
-            content="Thêm vai trò"
+            content="Thêm mới"
+            sx={{ mb: '10px' }}
             onClick={e => {
               e.preventDefault();
               router.push(
@@ -157,9 +157,9 @@ const GetRoles = () => {
             }}
           />
         </Stack>
-        <br />
+
         <Box fullWidth>
-          <Stack direction="row" spacing={2} style={{ paddingTop: '10px' }}>
+          <Stack direction="row" spacing={2}>
             <TextField
               size="small"
               variant="outlined"
@@ -177,15 +177,22 @@ const GetRoles = () => {
             />
           </Stack>
         </Box>
+
+        <Box
+          fullWidth
+          isPadding={false}
+          style={{ marginBottom: -14, overflow: 'visible' }}
+        >
+          <SimpleTable
+            columns={columns}
+            rows={results.items || []}
+            page={1 + Math.floor(input?.offset / limit)}
+            count={Math.ceil(results?.total / limit)}
+            onPageChange={onPageChange('page')}
+          />
+        </Box>
       </Page>
 
-      <SimpleTable
-        columns={columns}
-        rows={results.items || []}
-        page={1 + Math.floor(input?.offset / limit)}
-        count={Math.ceil(results?.total / limit)}
-        onPageChange={onPageChange('page')}
-      />
       {state && state.message && (
         <SnackbarWrapper
           id={message.type}
@@ -195,7 +202,7 @@ const GetRoles = () => {
           content={message.content}
         />
       )}
-    </MainContent>
+    </>
   );
 };
 
