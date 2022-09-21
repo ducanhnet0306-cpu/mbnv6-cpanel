@@ -8,7 +8,7 @@ const initialState = {
     pageCount: 0,
     streets: []
   },
-  getStreetsUnapprove: {
+  getUnapproveStreets: {
     loading: false,
     message: { ...DEFAULT_MSG },
     pageCount: 0,
@@ -17,8 +17,8 @@ const initialState = {
   streetsByDistrictId: [],
   deleteStreet: { ...DEFAULT_MSG },
   getStreet: { street: undefined, message: { ...DEFAULT_MSG } },
-  streetApprove: { loading: false, message: { ...DEFAULT_MSG } },
-  deleteStreetUnapprove: { loading: false, message: { ...DEFAULT_MSG } },
+  approveStreet: { loading: false, message: { ...DEFAULT_MSG } },
+  deleteUnapproveStreet: { loading: false, message: { ...DEFAULT_MSG } },
   /** Item chung cho Add/Modify. */
   modifyStreet: { id: undefined, loading: false, message: { ...DEFAULT_MSG } }
 };
@@ -50,6 +50,19 @@ export default function streetReducer(state = initialState, action) {
           loading: false,
           message: { ...DEFAULT_MSG }
         }
+      };
+    }
+
+    case streetAction.CLEAR_ALL_GET_UNAPPROVE_STREETS: {
+      return {
+        ...state,
+        getUnapproveStreets: {
+          loading: false,
+          message: { ...DEFAULT_MSG },
+          pageCount: 0,
+          streetsUnapprove: []
+        },
+        deleteUnapproveStreet: { loading: false, message: { ...DEFAULT_MSG } }
       };
     }
 
@@ -130,17 +143,17 @@ export default function streetReducer(state = initialState, action) {
       };
 
     // Get streets unapprove.
-    case streetAction.getStreetsUnapprove.REQUEST:
+    case streetAction.getUnapproveStreets.REQUEST:
       return {
         ...state,
-        getStreetsUnapprove: {
+        getUnapproveStreets: {
           loading: true,
           total: 0,
           streetsUnapprove: [],
           message: { ...DEFAULT_MSG }
         }
       };
-    case streetAction.getStreetsUnapprove.SUCCESS: {
+    case streetAction.getUnapproveStreets.SUCCESS: {
       const { total, items } = resp;
       const pageInfo = getPageInfo(p.offset, p.limit, total);
       const streetsUnapprove = items.map((streetUnapprove, index) => ({
@@ -149,8 +162,8 @@ export default function streetReducer(state = initialState, action) {
       }));
       return {
         ...state,
-        getStreetsUnapprove: {
-          ...state.getStreetsUnapprove,
+        getUnapproveStreets: {
+          ...state.getUnapproveStreets,
           streetsUnapprove,
           loading: false,
           total,
@@ -158,11 +171,11 @@ export default function streetReducer(state = initialState, action) {
         }
       };
     }
-    case streetAction.getStreetsUnapprove.FAILURE:
+    case streetAction.getUnapproveStreets.FAILURE:
       return {
         ...state,
-        getStreetsUnapprove: {
-          ...state.getStreetsUnapprove,
+        getUnapproveStreets: {
+          ...state.getUnapproveStreets,
           loading: false,
           message: {
             type: MSG_TYPES.ERROR,
@@ -172,46 +185,46 @@ export default function streetReducer(state = initialState, action) {
       };
 
     //Street approve
-    case streetAction.streetApprove.REQUEST:
+    case streetAction.approveStreet.REQUEST:
       return {
         ...state,
-        streetApprove: { loading: true, message: { ...DEFAULT_MSG } }
+        approveStreet: { loading: true, message: { ...DEFAULT_MSG } }
       };
-    case streetAction.streetApprove.SUCCESS:
+    case streetAction.approveStreet.SUCCESS:
       return {
         ...state,
-        streetApprove: {
+        approveStreet: {
           loading: false,
           message: { type: MSG_TYPES.SUCCESS, content: resp.message }
         }
       };
-    case streetAction.streetApprove.FAILURE:
+    case streetAction.approveStreet.FAILURE:
       return {
         ...state,
-        streetApprove: {
+        approveStreet: {
           loading: false,
           message: { type: MSG_TYPES.ERROR, content: action.error?.message }
         }
       };
 
     //replace street unapprove
-    case streetAction.deleteStreetUnapprove.REQUEST:
+    case streetAction.deleteUnapproveStreet.REQUEST:
       return {
         ...state,
-        deleteStreetUnapprove: { loading: true, message: { ...DEFAULT_MSG } }
+        deleteUnapproveStreet: { loading: true, message: { ...DEFAULT_MSG } }
       };
-    case streetAction.deleteStreetUnapprove.SUCCESS:
+    case streetAction.deleteUnapproveStreet.SUCCESS:
       return {
         ...state,
-        deleteStreetUnapprove: {
+        deleteUnapproveStreet: {
           loading: false,
           message: { type: MSG_TYPES.SUCCESS, content: resp.message }
         }
       };
-    case streetAction.deleteStreetUnapprove.FAILURE:
+    case streetAction.deleteUnapproveStreet.FAILURE:
       return {
         ...state,
-        deleteStreetUnapprove: {
+        deleteUnapproveStreet: {
           loading: false,
           message: { type: MSG_TYPES.ERROR, content: action.error?.message }
         }

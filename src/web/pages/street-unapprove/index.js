@@ -10,14 +10,14 @@ import { CustomButton } from 'components/common';
 import { BreadCrumb, Page, Box } from 'components/layout/common';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
-import { stringify } from 'query-string';
+import { parse, stringify } from 'query-string';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { cityAction, streetAction } from 'redux/actions';
 import { resources } from 'resources';
-import { MSG_TYPES } from 'utils';
+import { MSG_TYPES, parseHashLocation } from 'utils';
 import { BackdropLoading, SimpleTable } from 'components/common';
 import { Close } from '@mui/icons-material';
 import { useIsMobile } from 'hooks';
@@ -40,16 +40,16 @@ const StreetsUnapprove = () => {
     citiesConfig: { citiesConfigs }
   } = useSelector(state => state.city);
   const {
-    getStreetsUnapprove: {
+    getUnapproveStreets: {
       pageCount,
       streetsUnapprove,
       loading,
       message: getStreetsMessage,
       total
     },
-    getStreets: { streets },
-    deleteStreetUnapprove,
-    streetApprove
+    streetsByDistrictId,
+    deleteUnapproveStreet,
+    approveStreet
   } = useSelector(state => state.street);
 
   const [curPage, setCurPage] = useState(defaultPage);
@@ -72,7 +72,7 @@ const StreetsUnapprove = () => {
 
   //Sau khi "Duyệt" sẽ load lại trang
   useEffect(() => {
-    const { content, type } = streetApprove.message;
+    const { content, type } = approveStreet.message;
 
     if (content) {
       toast(content, { type });
@@ -83,11 +83,11 @@ const StreetsUnapprove = () => {
       const data = getValues();
       pushRouteAndGetStreets(data, curPage);
     }
-  }, [streetApprove]);
+  }, [approveStreet]);
 
   //Sau khi thay thế tên đường sẽ tải lại trang
   useEffect(() => {
-    const { content, type } = deleteStreetUnapprove.message;
+    const { content, type } = deleteUnapproveStreet.message;
 
     if (content) {
       toast(content, { type });
@@ -98,12 +98,25 @@ const StreetsUnapprove = () => {
       const data = getValues();
       pushRouteAndGetStreets(data, curPage);
     }
-  }, [deleteStreetUnapprove]);
+  }, [deleteUnapproveStreet]);
 
   // Clear reducer when unmount.
   useEffect(() => {
-    return () => dispatch(streetAction.clearAllGetStreets());
+    return () => dispatch(streetAction.clearAllGetUnapproveStreets());
   }, []);
+
+  // Get hash params
+  useEffect(() => {
+    if (location.hash) {
+      const data = parseHashLocation(location.hash, ['keyword']);
+      setCurPage(data.offset / data.limit + 1);
+      reset(data);
+      filterData(data);
+    } else {
+      setCurPage(defaultPage);
+    }
+  }, []);
+
   // Get data message.
   useEffect(() => {
     if (getStreetsMessage.content) {
@@ -114,13 +127,12 @@ const StreetsUnapprove = () => {
 
   // Dispatch get streetsUnapprove.
   const filterData = data => {
-    dispatch(streetAction.getStreetsUnapprove.request(data));
+    dispatch(streetAction.getUnapproveStreets.request(data));
   };
   const onSubmit = data => {
     // Reset trang đầu tiên.
     setCurPage(defaultPage);
     pushRouteAndGetStreets(data, defaultPage);
-    console.log('data: ', data);
   };
   /** router.push có hash, sau đó dispatch lấy ds đường. */
   const pushRouteAndGetStreets = (data, page) => {
@@ -147,24 +159,22 @@ const StreetsUnapprove = () => {
   };
 
   const onApprove = useCallback(id => {
-    dispatch(streetAction.streetApprove.request({ id }));
+    dispatch(streetAction.approveStreet.request({ id }));
   }, []);
 
   const onDelete = item => {
     setOpenConfirmation(true);
     setStreetId(item.id);
     dispatch(
-      streetAction.getStreets.request({
-        district_id: item.district_id,
-        city_id: item.city_id,
-        limit: 200
+      streetAction.getStreetsByDistrictId.request({
+        districtId: item.district_id
       })
     );
   };
 
   const replaceStreet = () => {
     dispatch(
-      streetAction.deleteStreetUnapprove.request({
+      streetAction.deleteUnapproveStreet.request({
         id: streetId,
         new_street_id: newStreetId
       })
@@ -216,7 +226,7 @@ const StreetsUnapprove = () => {
   return (
     <>
       <Head>
-        <title>{`${resources.street.pageTitle} | ${resources.street.listPageTitle}`}</title>
+        <title>{`${resources.unapproveStreet.listPageTitle}`}</title>
       </Head>
 
       <BackdropLoading loading={loading} />
@@ -271,9 +281,9 @@ const StreetsUnapprove = () => {
             <Close onClick={handleCloseModal} />
           </Stack>
           <Autocomplete
-            id="streets"
+            id="streetsByDistrictId"
             name="id"
-            options={streets}
+            options={streetsByDistrictId}
             renderInput={params => (
               <TextField {...params} label="Đường" variant="outlined" />
             )}
