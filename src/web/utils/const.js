@@ -227,6 +227,7 @@ export const DeviceWidth = {
 };
 
 export const servicePackages = [
+  { name: 'TIN THƯỜNG', id: 128 },
   { name: 'VIP 3', id: 1 },
   { name: 'VIP 2', id: 2 },
   { name: 'VIP 1', id: 4 },
