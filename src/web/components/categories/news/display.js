@@ -1,21 +1,20 @@
-import { useEffect, useMemo, useState } from 'react';
-import {
-  Button,
-  Breadcrumbs,
-  Chip,
-  MenuItem,
-  Stack,
-  TextField
-} from '@mui/material';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { MenuItem, Stack, TextField } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { parse, stringify } from 'query-string';
-import { MainContent } from 'components/layout/common';
+import { Box, BreadCrumb, Page } from 'components/layout/common';
 import { categoryAction } from 'redux/actions';
 import { useRouter } from 'next/router';
 import { toast } from 'react-toastify';
-import { Confirmation, DataTable } from 'components/common';
-import { Statuses, formatDateTime, websites } from 'utils';
-import { RenderIsActive } from 'components/common';
+import { Confirmation, CustomButton, SimpleTable } from 'components/common';
+import { Statuses, websites } from 'utils';
+import Head from 'next/head';
+import { useIsMobile } from 'hooks';
+
+const defaultSize = 'small';
+const defaultSpacing = 2;
+const defaultSx = { width: 250 };
+const defaultLimit = 20;
 
 function BuildReverseList(array, attribute, current) {
   if (current[attribute] == 0) {
@@ -34,167 +33,10 @@ function BuildReverseList(array, attribute, current) {
   return [current];
 }
 
-const defaultLimit = 20;
-
-const actions = cell => {
-  const dispatch = useDispatch();
-
-  const router = useRouter();
-
-  const { id, publish } = cell.row.original;
-
-  const {
-    getCategoriesCmsByParentId: { site_id, status }
-  } = useSelector(state => state.category);
-
-  const [open, setOpen] = useState(false);
-
-  const handleDelete = () => {
-    setOpen(false);
-    dispatch(categoryAction.deleteCategoryCms.request({ id }));
-  };
-
-  const handleDisplay = () => {
-    dispatch(
-      categoryAction.setDisplayCategoryCms.request({
-        id: id,
-        publish: !publish
-      })
-    );
-  };
-
-  return (
-    <>
-      <Stack direction="row" justifyContent="center" spacing={2}>
-        <Button
-          color={publish ? 'error' : 'success'}
-          size="small"
-          variant="contained"
-          onClick={handleDisplay}
-        >
-          {publish ? <p>Ẩn</p> : <p>Hiện</p>}
-        </Button>
-
-        <Button
-          color="warning"
-          size="small"
-          variant="contained"
-          onClick={e => {
-            e.preventDefault();
-            router.push({
-              pathname: '/categories/news/edit',
-              hash: stringify({ id })
-            });
-          }}
-        >
-          Sửa
-        </Button>
-
-        <Button
-          color="error"
-          size="small"
-          variant="contained"
-          onClick={() => setOpen(true)}
-        >
-          Xóa
-        </Button>
-
-        <Button
-          color="warning"
-          size="small"
-          variant="contained"
-          onClick={e => {
-            e.preventDefault();
-            router.push({
-              pathname: '/categories/news/by-parent',
-              hash: stringify({
-                id,
-                site_id: site_id,
-                status: status
-              })
-            });
-            dispatch(
-              categoryAction.getCategoriesCmsByParentId.request({
-                id,
-                site_id: site_id,
-                status: status,
-                offset: 0
-              })
-            );
-          }}
-        >
-          Chuyên mục con
-        </Button>
-      </Stack>
-
-      <Confirmation
-        title="Xác nhận xóa"
-        content={'Bạn có chắc muốn xóa chuyên mục này?'}
-        onConfirm={handleDelete}
-        onCancel={() => setOpen(false)}
-        open={open}
-      />
-    </>
-  );
-};
-
-const columns = [
-  {
-    Header: '#',
-    headerAlign: 'center',
-    align: 'center',
-    accessor: 'index',
-    width: 70
-  },
-  {
-    Header: 'Mã',
-    accessor: 'code',
-    width: 50
-  },
-  {
-    Header: 'Mã URL',
-    accessor: 'url',
-    width: 100
-  },
-  {
-    Header: 'Tên',
-    accessor: 'name',
-    width: 100
-  },
-  {
-    Header: 'Mô tả',
-    accessor: 'description',
-    width: 150
-  },
-  {
-    Header: 'Hiển thị',
-    accessor: 'publish',
-    width: 50,
-    Cell: RenderIsActive
-  },
-  {
-    Header: 'Sắp xếp',
-    accessor: 'sort',
-    width: 50
-  },
-  {
-    Header: 'Ngày cập nhật',
-    accessor: 'updated',
-    width: 50,
-    Cell: cell => formatDateTime(cell.value)
-  },
-  {
-    Header: 'Thao tác',
-    headerAlign: 'center',
-    align: 'center',
-    Cell: cell => actions(cell)
-  }
-];
-
 const DisplayCategories = () => {
   // Init.
   const router = useRouter();
-
+  const isMobile = useIsMobile();
   const dispatch = useDispatch();
 
   const {
@@ -222,6 +64,8 @@ const DisplayCategories = () => {
     offset: offset,
     onToggle: onToggle
   });
+  const [openConfirmation, setOpenConfirmation] = useState(false);
+  const [idToDelete, setIdToDelete] = useState(null);
 
   const currentCategory = useMemo(() => {
     if (getCategoryCmsConfig && parent_id !== 0) {
@@ -252,7 +96,8 @@ const DisplayCategories = () => {
   }, []);
 
   useEffect(() => {
-    if (message.type) toast(message.content);
+    const { content, type } = message;
+    if (type) toast(content, { type });
   }, [message.type]);
 
   useEffect(() => {
@@ -276,6 +121,139 @@ const DisplayCategories = () => {
   }, [onToggle]);
 
   // Functions.
+
+  const onDeleteId = useCallback(id => {
+    setOpenConfirmation(true);
+    setIdToDelete(id);
+  });
+
+  const onConfirmDelete = id => {
+    setOpenConfirmation(false);
+    dispatch(categoryAction.deleteCategoryCms.request({ id: id }));
+  };
+
+  const onCancelDelete = () => {
+    setOpenConfirmation(false);
+    setIdToDelete(null);
+  };
+
+  const RenderCommand = ({ item, dispatch, router }) => {
+    const { id, publish } = item;
+
+    const {
+      getCategoriesCmsByParentId: { site_id, status }
+    } = useSelector(state => state.category);
+
+    const handleDisplay = () => {
+      dispatch(
+        categoryAction.setDisplayCategoryCms.request({
+          id: id,
+          publish: !publish
+        })
+      );
+    };
+
+    return (
+      <>
+        <Stack
+          direction="row"
+          justifyContent="flex-end"
+          spacing={defaultSpacing}
+        >
+          <CustomButton
+            content={publish ? 'Ẩn' : 'Hiện'}
+            onClick={handleDisplay}
+          />
+          <CustomButton
+            content="Sửa"
+            onClick={e => {
+              e.preventDefault();
+              router.push({
+                pathname: '/categories/news/edit',
+                hash: stringify({ id })
+              });
+            }}
+          />
+          <CustomButton content="Xóa" onClick={() => onDeleteId(id)} />
+          <CustomButton
+            content="Chuyên mục con"
+            sx={{ width: 'auto' }}
+            onClick={e => {
+              e.preventDefault();
+              router.push({
+                pathname: '/categories/news/by-parent',
+                hash: stringify({
+                  id,
+                  site_id: site_id,
+                  status: status
+                })
+              });
+              dispatch(
+                categoryAction.getCategoriesCmsByParentId.request({
+                  id,
+                  site_id: site_id,
+                  status: status,
+                  offset: 0
+                })
+              );
+            }}
+          />
+        </Stack>
+      </>
+    );
+  };
+
+  const columns = [
+    {
+      label: 'STT',
+      align: 'center',
+      id: 'index',
+      minWidth: 20
+    },
+    {
+      label: 'Mã',
+      id: 'code',
+      minWidth: 50
+    },
+    {
+      label: 'Mã URL',
+      id: 'url',
+      minWidth: 100
+    },
+    {
+      label: 'Tên',
+      id: 'name',
+      minWidth: 100
+    },
+    {
+      label: 'Mô tả',
+      id: 'description',
+      minWidth: 150
+    },
+    {
+      label: 'Hiển thị',
+      id: 'publish',
+      minWidth: 50,
+      type: 'checkbox'
+    },
+    {
+      label: 'Sắp xếp',
+      id: 'sort',
+      minWidth: 50
+    },
+    {
+      label: 'Ngày cập nhật',
+      id: 'updated',
+      minWidth: 50,
+      type: 'datetime'
+    },
+    {
+      label: 'Thao tác',
+      align: 'right',
+      render: item => RenderCommand({ item, dispatch, router })
+    }
+  ];
+
   const getCategoriesCmsByParentId = ({ id, site_id, status, offset }) => {
     setInput({ ...input, status: status, offset: offset, onToggle: onToggle });
 
@@ -310,7 +288,7 @@ const DisplayCategories = () => {
     setInput({ ...input, [value]: e.target.value });
   };
 
-  const handleGet = (e, value = 1) => {
+  const handleGet = (value = 1) => {
     let offset = (value - 1) * defaultLimit;
 
     getCategoriesCmsByParentId({
@@ -321,105 +299,19 @@ const DisplayCategories = () => {
     });
   };
 
-  // Render.
   return (
-    <MainContent>
-      <br />
-
-      <Breadcrumbs separator="›" aria-label="breadcrumb">
-        <Chip
-          label="Chuyên mục"
-          onClick={() => {
-            router.push('/categories/news');
-            dispatch(
-              categoryAction.getCategoriesCmsByParentId.request({
-                id: 0,
-                site_id: input.site_id,
-                status: input.status,
-                offset: 0
-              })
-            );
-          }}
-        />
-
-        {currentCategory &&
-          currentCategory.map(x => (
-            <Chip
-              key={x.id}
-              label={x.name}
-              onClick={() => {
-                router.push(`/categories/news/by-parent#${x.id}`);
-                dispatch(
-                  categoryAction.getCategoriesCmsByParentId.request({
-                    id: x.id,
-                    site_id: input.site_id,
-                    status: input.status,
-                    offset: 0
-                  })
-                );
-              }}
-            />
-          ))}
-      </Breadcrumbs>
-
-      <br />
-
-      <h1>Danh sách chuyên mục</h1>
-
-      <br />
-
-      <Stack direction="row" spacing={2}>
-        <TextField
-          select
-          sx={{ width: '25ch' }}
-          variant="outlined"
-          label="Trạng thái"
-          color="primary"
-          value={input.status}
-          onChange={handleChange('status')}
-        >
-          {Statuses.map(x => (
-            <MenuItem key={x.value} value={x.value}>
-              {x.label}
-            </MenuItem>
-          ))}
-        </TextField>
-
-        <TextField
-          select
-          sx={{ width: '25ch' }}
-          variant="outlined"
-          label="Site"
-          color="primary"
-          value={input.site_id}
-          onChange={handleChange('site_id')}
-        >
-          {websites.map(x => (
-            <MenuItem key={x.value} value={x.value}>
-              {x.label}
-            </MenuItem>
-          ))}
-        </TextField>
-
-        <Button
-          style={{ height: '3.5rem' }}
-          variant="contained"
-          onClick={() =>
-            getCategoriesCmsByParentId({
-              id: parent_id,
-              site_id: input.site_id,
-              status: input.status,
-              offset: 0
-            })
-          }
-        >
-          Hiển thị
-        </Button>
-
-        <Button
-          color="primary"
-          size="small"
-          variant="contained"
+    <>
+      <Head>
+        <title>Danh sách chuyên mục</title>
+      </Head>
+      <Page
+        BreadcrumbRender={
+          <BreadCrumb options={[{ label: 'Danh sách chuyên mục' }]} />
+        }
+      >
+        <CustomButton
+          content="Thêm mới"
+          theme="buttonCreateSm"
           onClick={e => {
             e.preventDefault();
             router.push({
@@ -427,24 +319,79 @@ const DisplayCategories = () => {
               hash: stringify({ parent_id: id })
             });
           }}
-        >
-          Thêm
-        </Button>
-      </Stack>
-
-      <br />
-
-      {results.total > 0 && (
-        <DataTable
-          stickyHeader
-          mode="normal"
-          loading={loading}
-          columns={columns}
-          onChange={handleGet}
-          {...results}
+          sx={{ marginBottom: '10px' }}
         />
-      )}
-    </MainContent>
+        <Box fullWidth>
+          <Stack direction="row" spacing={defaultSpacing}>
+            <TextField
+              label="Trạng thái"
+              select
+              size={defaultSize}
+              sx={defaultSx}
+              value={input.status}
+              onChange={handleChange('status')}
+            >
+              {Statuses.map(x => (
+                <MenuItem key={x.value} value={x.value}>
+                  {x.label}
+                </MenuItem>
+              ))}
+            </TextField>
+
+            <TextField
+              label="Site"
+              select
+              size={defaultSize}
+              sx={defaultSx}
+              value={input.site_id}
+              onChange={handleChange('site_id')}
+            >
+              {websites.map(x => (
+                <MenuItem key={x.value} value={x.value}>
+                  {x.label}
+                </MenuItem>
+              ))}
+            </TextField>
+            <CustomButton
+              content="Tìm kiếm"
+              theme="buttonSearchSm"
+              showOnlyStartIcon={isMobile}
+              onClick={() =>
+                getCategoriesCmsByParentId({
+                  id: parent_id,
+                  site_id: input.site_id,
+                  status: input.status,
+                  offset: 0
+                })
+              }
+            />
+          </Stack>
+        </Box>
+        <Box
+          fullWidth
+          isPadding={false}
+          style={{ marginBottom: -10, overflow: 'visible' }}
+        >
+          <SimpleTable
+            columns={columns}
+            rows={results.items || []}
+            limit={defaultLimit}
+            total={results.total}
+            page={results.page}
+            count={results.pageCount}
+            onPageChange={handleGet}
+          />
+          <Confirmation
+            title="Xác nhận xóa"
+            content="Bạn chắc chắn muốn xóa chuyên mục này?"
+            open={openConfirmation}
+            data={idToDelete}
+            onConfirm={onConfirmDelete}
+            onCancel={onCancelDelete}
+          />
+        </Box>
+      </Page>
+    </>
   );
 };
 

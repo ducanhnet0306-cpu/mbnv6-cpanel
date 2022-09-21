@@ -39,7 +39,7 @@ const Confirmation = ({
   const contentOnlyString = typeof content === 'string';
 
   return (
-    <Dialog open={open}>
+    <Dialog open={open} onClose={onCancel}>
       <DialogTitle>{title}</DialogTitle>
       <DialogContent dividers={!contentOnlyString}>
         {contentOnlyString ? (

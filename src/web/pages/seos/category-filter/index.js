@@ -1,6 +1,16 @@
-import { MenuItem, FormControl, InputLabel, Select } from '@mui/material';
+import {
+  MenuItem,
+  FormControl,
+  InputLabel,
+  Select,
+  Stack
+} from '@mui/material';
 import { useIsMobile } from 'hooks';
 import { useEffect, useState } from 'react';
+
+const defaultSize = 'small';
+const defaultSx = { width: 250 };
+
 const CategoryFilter = props => {
   const [params, setParams] = useState(null);
   const [render, setRender] = useState([]);
@@ -52,12 +62,12 @@ const CategoryFilter = props => {
 
   const renderParent = group => {
     return (
-      <FormControl sx={{ width: 250 }}>
+      <FormControl sx={!isMobile ? defaultSx : { width: '100%' }}>
         <InputLabel id="category">Chuyên mục</InputLabel>
         <Select
           labelId="category"
           label="Chuyên mục"
-          size="small"
+          size={defaultSize}
           value={params !== null ? params[0] : 0}
           onChange={handleSetParams(0)}
         >
@@ -103,12 +113,12 @@ const CategoryFilter = props => {
             renderComponent.push(
               <FormControl
                 key={parseInt(key) + 1}
-                sx={!isMobile ? { width: 200 } : { width: 250 }}
+                sx={!isMobile ? defaultSx : { width: '100%' }}
               >
                 <InputLabel>{`Cấp ` + (parseInt(key) + 2)}</InputLabel>
                 <Select
                   label={`Cấp ` + (parseInt(key) + 2)}
-                  size="small"
+                  size={defaultSize}
                   value={
                     params[parseInt(key) + 1] !== undefined
                       ? params[parseInt(key) + 1]

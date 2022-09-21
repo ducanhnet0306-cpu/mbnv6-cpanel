@@ -1,10 +1,10 @@
 import * as yup from 'yup';
 import { useEffect } from 'react';
-import { Button, Container, Divider, Stack, TextField } from '@mui/material';
+import { Container, Divider, Stack, TextField } from '@mui/material';
 import { Controller, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { parse, stringify } from 'query-string';
-import { MainContent, BreadCrumb, Page } from 'components/layout/common';
+import { BreadCrumb, Page } from 'components/layout/common';
 import { resources } from 'resources';
 import { categoryAction } from 'redux/actions';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -83,12 +83,13 @@ const ModifyCategory = () => {
   }, [result]);
 
   useEffect(() => {
-    if (addCategory.message.type && id === undefined)
-      toast(addCategory.message.content);
+    const { content, type } = addCategory.message;
+    if (type && id === undefined) toast(content, { type });
   }, [addCategory.message.type]);
 
   useEffect(() => {
-    if (editCategory.message.type) toast(editCategory.message.content);
+    const { content, type } = editCategory.message;
+    if (editCategory.message.type) toast(content, { type });
   }, [editCategory.message.type]);
 
   useEffect(() => {

@@ -17,7 +17,7 @@ export function SelectFilter({
   error,
   errorMessage,
   disabled,
-  size = 'medium'
+  size = 'small'
 }) {
   let mapField = {};
   if (attribute) {
