@@ -1,19 +1,24 @@
 import {
-  Button,
   Checkbox,
   Divider,
   FormControlLabel,
   FormGroup,
   Stack,
-  TextField
+  TextField,
+  Typography
 } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
+import { CustomButton } from 'components/common';
+import { BreadCrumb, Page } from 'components/layout/common';
 import { useCallback, useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { transAction } from 'redux/actions';
 import { PAY_SOURCES } from 'utils';
 import { v4 } from 'uuid';
+
+const defaultSize = 'small';
+const defaultSx = { background: 'white' };
 
 const columnSchema = [
   { field: 'type', headerName: 'Tên', width: 200 },
@@ -100,71 +105,73 @@ function TransTransfer() {
   }, [loading]);
 
   return (
-    <Stack>
-      <h1>Trang chuyển tiền</h1>
-      <br />
-      <Stack
-        width="100%"
-        justifyContent="center"
-        direction="row"
-        divider={<Divider orientation="vertical" flexdiv />}
-        spacing={2}
-      >
-        <AccountBox type="from" />
-        <AccountBox type="to" />
-      </Stack>
+    <Page
+      BreadcrumbRender={<BreadCrumb options={[{ label: 'Chuyển tiền' }]} />}
+    >
+      <Stack>
+        <Stack
+          width="100%"
+          justifyContent="center"
+          direction="row"
+          divider={<Divider orientation="vertical" flexdiv />}
+          spacing={2}
+        >
+          <AccountBox type="from" />
+          <AccountBox type="to" />
+        </Stack>
 
-      {isReady && (
-        <>
-          <Stack
-            direction="row"
-            flexWrap="wrap"
-            width="100%"
-            justifyContent="center"
-            mt={4}
-            gap={2}
-          >
-            <TextField
-              inputProps={{ inputMode: 'numeric', pattern: '[0-9]*' }}
-              sx={{ flex: '1 0 200px' }}
-              label="Số tiền tài khoản chính"
-              variant="outlined"
-              onBlur={handleBlur('amount')}
-            />
-            <TextField
-              sx={{ flex: '1 0 200px' }}
-              label="Khuyến mãi"
-              variant="outlined"
-              onBlur={handleBlur('bonus')}
-            />
-            <TextField
-              sx={{ flex: '1 1 400px' }}
-              label="Nội dung chuyển"
-              variant="outlined"
-              onBlur={handleBlur('description')}
-            />
-
-            <Button
-              variant="contained"
-              color="error"
-              onClick={handleClick}
-              disabled={loading}
+        {isReady && (
+          <>
+            <Stack
+              direction="row"
+              flexWrap="wrap"
+              width="100%"
+              justifyContent="center"
+              mt={4}
+              gap={2}
             >
-              Chuyển tiền
-            </Button>
-          </Stack>
-          {trans && (
-            <>
-              <br />
+              <TextField
+                inputProps={{ inputMode: 'numeric', pattern: '[0-9]*' }}
+                sx={{ flex: '1 0 200px', background: 'white' }}
+                size={defaultSize}
+                label="Số tiền tài khoản chính"
+                variant="outlined"
+                onBlur={handleBlur('amount')}
+              />
+              <TextField
+                sx={{ flex: '1 0 200px', background: 'white' }}
+                size={defaultSize}
+                label="Khuyến mãi"
+                variant="outlined"
+                onBlur={handleBlur('bonus')}
+              />
+              <TextField
+                sx={{ flex: '1 1 400px', background: 'white' }}
+                size={defaultSize}
+                label="Nội dung chuyển"
+                variant="outlined"
+                onBlur={handleBlur('description')}
+              />
 
-              <div style={{ height: 500 }}>
-                <DataGrid rows={row} columns={columnSchema} />
-              </div>
-            </>
-          )}
-        </>
-      )}
-    </Stack>
+              <CustomButton
+                content="Chuyển tiền"
+                onClick={handleClick}
+                disabled={loading}
+              />
+            </Stack>
+            {trans && (
+              <>
+                <br />
+
+                <div style={{ height: 500 }}>
+                  <DataGrid rows={row} columns={columnSchema} />
+                </div>
+              </>
+            )}
+          </>
+        )}
+      </Stack>
+    </Page>
   );
 }
 
@@ -211,29 +218,34 @@ function AccountBox({ type }) {
       <TextField
         label={'Tài khoản ' + label}
         variant="outlined"
+        size={defaultSize}
+        sx={defaultSx}
         placeholder={'Số điện thoại của tài khoản ' + label}
         onBlur={HandleBlur}
       />
 
-      <Button
-        variant="contained"
+      <CustomButton
+        content="Tìm kiếm"
         onClick={handleClick}
         disabled={loading || transfer.loading}
-      >
-        Tìm kiếm
-      </Button>
+      />
+
       {currentUser && (
         <>
-          <h3>Thông tin tài khoản {label}:</h3>
+          <Typography variant="h5">Thông tin tài khoản {label}:</Typography>
           <TextField
             label="Mã tài khoản"
             variant="outlined"
+            size={defaultSize}
+            sx={defaultSx}
             value={currentUser.id}
             disabled
           />
           <TextField
             label="Tên tài khoản"
             variant="outlined"
+            size={defaultSize}
+            sx={defaultSx}
             value={currentUser.name}
             disabled
           />

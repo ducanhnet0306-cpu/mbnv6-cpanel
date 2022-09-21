@@ -27,8 +27,8 @@ import CustomStepLabel from 'components/common/custom-steplabel';
 import { useIsMobile } from 'hooks';
 
 const defaultSize = 'small';
-const defaultSx = { width: 300 };
-const defaultMaxSx = { width: '100%', maxWidth: 300 };
+const defaultSx = { width: 300, background: 'white' };
+const defaultMaxSx = { width: '100%', maxWidth: 300, background: 'white' };
 const buttonSx = { width: 'fit-content' };
 
 const DepositSteps = {
@@ -184,7 +184,7 @@ const CashDeposit = () => {
         />
         <TextField
           select
-          sx={{ width: '25ch' }}
+          sx={{ width: '25ch', background: 'white' }}
           variant="outlined"
           label="Site"
           color="primary"
@@ -211,6 +211,7 @@ const CashDeposit = () => {
                   helperText={phoneError}
                   value={phone}
                   onChange={e => setPhone(e.target.value)}
+                  onEnter={() => onCheckPhone(phone)}
                 />
                 <CustomButton
                   content="Kiểm tra"
@@ -287,6 +288,7 @@ const CashDeposit = () => {
                   minRows={5}
                   width={!isMobile ? '500px' : '100%'}
                   variant="outlined"
+                  sx={{ background: 'white' }}
                   value={description}
                   onChange={e => setDescription(e.target.value)}
                 />

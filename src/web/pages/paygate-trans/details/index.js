@@ -195,6 +195,7 @@ const PaygateTranDetails = () => {
               direction="row"
               style={{ height: 600 }}
               justifyContent="space-between"
+              spacing={1}
             >
               <Item style={{ width: 600, minWidth: 300 }}>
                 <h2>Thông tin giao dịch:</h2>
@@ -448,7 +449,7 @@ const PaygateTranDetails = () => {
             />
             {paygateTran !== undefined && (
               <CustomButton
-                content="Xác nhận thanh toán"
+                content="Thanh toán"
                 disabled={paygateTran.is_paid || paygateTran.is_refunded}
                 onClick={() => {
                   document.getElementById('update_paygate_tran').click();

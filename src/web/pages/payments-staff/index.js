@@ -17,8 +17,8 @@ import { resources } from 'resources';
 
 const defaultSize = 'small';
 const defaultSpacing = 2;
-const defaultSx = { width: 300 };
-const defaultMaxSx = { width: '100%', maxWidth: 300 };
+const defaultSx = { width: 300, background: 'white' };
+const defaultMaxSx = { width: '100%', maxWidth: 300, background: 'white' };
 const buttonSx = { width: 'fit-content' };
 
 // Main
@@ -175,6 +175,7 @@ function PhoneBox() {
         helperText={phoneError}
         value={phone}
         onChange={e => setPhone(e.target.value)}
+        onEnter={() => onCheckPhone(phone)}
       />
       <CustomButton
         content="Kiểm tra"
