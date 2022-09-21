@@ -180,6 +180,12 @@ const ServicePricesSub = ({ isEdit }) => {
       );
     } else {
       dispatch(servicePriceAction.createServicePrice.request(data));
+      // set default for form
+      data = {
+        ...formDefaultValues,
+        service_id: data.service_id
+      };
+      reset(data);
     }
   };
   return (
@@ -390,7 +396,7 @@ const ServicePricesSub = ({ isEdit }) => {
                 onClick={() => router.back()}
               />
               <CustomButton
-                theme={isEdit ? undefined : 'buttonCreateSm'}
+                theme={isEdit ? 'buttonUpdateSm' : 'buttonCreateSm'}
                 content={isEdit ? 'Cập nhật' : 'Thêm mới'}
                 type="submit"
                 disabled={(!isDirty && isEdit) || getting || updating}

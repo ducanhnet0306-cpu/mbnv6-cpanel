@@ -83,7 +83,13 @@ const ServicePrices = () => {
   const getUserName = useGetUsernameById();
   const columns = useMemo(() => {
     return [
-      { label: 'stt', id: 'index', type: 'index', minWidth: 50 },
+      {
+        label: 'STT',
+        id: 'index',
+        type: 'index',
+        minWidth: 50,
+        align: 'center'
+      },
       { label: 'amount', id: 'amount', minWidth: 50 },
       { label: 'unit', id: 'unit', minWidth: 50 },
       { label: 'plus', id: 'plus', minWidth: 50 },
