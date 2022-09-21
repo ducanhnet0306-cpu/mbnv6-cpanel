@@ -53,7 +53,8 @@ const RewardRules = () => {
       loading: getListLoading,
       rewardRules,
       pageCount,
-      message: getListMessage
+      message: getListMessage,
+      total
     },
     deleteRewardRule,
     setDisplayRewardRule
@@ -202,7 +203,8 @@ const RewardRules = () => {
             />
 
             <CustomButton
-              onClick={() => {
+              onClick={e => {
+                e.preventDefault();
                 router.push({
                   pathname: '/reward-rules/edit',
                   hash: stringify({ id })
@@ -229,12 +231,11 @@ const RewardRules = () => {
         <CustomButton
           theme="buttonCreateSm"
           content="Thêm mới"
+          sx={{ mb: '10px' }}
           onClick={() => {
             router.push('/reward-rules/add');
           }}
         />
-
-        <br />
 
         <Box fullWidth>
           <form onSubmit={handleSubmit(onSubmit)}>
@@ -281,16 +282,23 @@ const RewardRules = () => {
             </EachRowFilterWrapper>
           </form>
         </Box>
-      </Page>
 
-      <SimpleTable
-        columns={columns}
-        rows={rewardRules}
-        limit={defaultLimit}
-        count={pageCount}
-        page={curPage}
-        onPageChange={pageChangeHandler}
-      />
+        <Box
+          fullWidth
+          isPadding={false}
+          style={{ marginBottom: -14, overflow: 'visible' }}
+        >
+          <SimpleTable
+            columns={columns}
+            rows={rewardRules}
+            limit={defaultLimit}
+            count={pageCount}
+            page={curPage}
+            onPageChange={pageChangeHandler}
+            total={total}
+          />
+        </Box>
+      </Page>
 
       <Confirmation
         title="Xác nhận xóa"

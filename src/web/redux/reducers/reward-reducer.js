@@ -67,7 +67,8 @@ export default function rewardReducer(state = initialState, action) {
           ...state.getRewards,
           loading: false,
           pageCount: pageInfo.pageCount,
-          rewards
+          rewards,
+          total: total
         }
       };
     case rewardAction.getRewards.FAILURE:
