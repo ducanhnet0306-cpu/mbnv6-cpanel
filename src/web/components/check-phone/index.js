@@ -27,7 +27,7 @@ const propTypes = {
   onSuccess: PropTypes.func
 };
 
-const defaultStyle = {
+const defaultSx = {
   width: 350,
   backgroundColor: 'white'
 };
@@ -110,7 +110,8 @@ const CheckPhone = ({ isRegister, onSuccess }) => {
                 {...field}
                 id="phone_to_creation"
                 label="Số điện thoại"
-                sx={defaultStyle}
+                sx={defaultSx}
+                size="small"
                 error={!!errors.phone}
                 helperText={errors.phone?.message}
               />

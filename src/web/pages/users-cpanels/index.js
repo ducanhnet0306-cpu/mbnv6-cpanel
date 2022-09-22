@@ -16,9 +16,11 @@ import { SelectFilter } from 'components/common';
 import SimpleTable from 'components/common/simple-table-design';
 import CustomButton from 'components/common/custom-button';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
+import { useIsMobile } from 'hooks';
 
 // define hardcode data
 const defaultSize = 'small';
+const defaultSx = { width: 250 };
 const BC_data = [{ label: 'Nhân viên' }];
 
 const KeywordTypeFilter_Item = [
@@ -63,6 +65,9 @@ export default function UsersCpanels() {
       offset: +offset || 0
     };
   });
+
+  // Khi màn hình có width < DeviceWidth.Mobile thì isMobile là true
+  const isMobile = useIsMobile();
 
   // effect
 
@@ -238,13 +243,17 @@ export default function UsersCpanels() {
         content="Thêm mới"
         theme="buttonCreateSm"
         onClick={() => router.push(router.pathname + '/add')}
+        sx={{ marginBottom: '10px' }}
       />
-      <br />
       <Box fullWidth>
         {/* Filter */}
-        <Stack sx={{ mb: 2 }} gap={2} direction="row" flexWrap="wrap">
+        <Stack
+          direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
+          spacing={{ xs: 1, sm: 2, md: 2 }}
+          alignItems="center"
+        >
           <SelectFilter
-            sx={{ flexBasis: '20%' }}
+            sx={!isMobile ? { flexBasis: '20%' } : defaultSx}
             size={defaultSize}
             dataSource={KeywordTypeFilter_Item}
             label="Loại từ khóa"
@@ -254,7 +263,7 @@ export default function UsersCpanels() {
 
           <TextField
             size={defaultSize}
-            sx={{ flexBasis: '20%' }}
+            sx={!isMobile ? { flexBasis: '20%' } : defaultSx}
             label="Từ khóa"
             variant="outlined"
             placeholder="Nhập vào từ khóa"
@@ -263,7 +272,7 @@ export default function UsersCpanels() {
           />
 
           <SelectFilter
-            sx={{ flexBasis: '20%' }}
+            sx={!isMobile ? { flexBasis: '20%' } : defaultSx}
             size={defaultSize}
             dataSource={StatusFilter_Item}
             label="Trạng thái"
@@ -272,7 +281,7 @@ export default function UsersCpanels() {
           />
 
           <SelectFilter
-            sx={{ flexBasis: '20%' }}
+            sx={!isMobile ? { flexBasis: '20%' } : defaultSx}
             size={defaultSize}
             dataSource={roleList}
             label="Vai trò"
@@ -288,14 +297,20 @@ export default function UsersCpanels() {
           />
         </Stack>
       </Box>
-      <SimpleTable
-        total={cpanelList?.total}
-        columns={columns}
-        rows={cpanelList?.items}
-        page={1 + Math.floor(input?.offset / limit)}
-        count={Math.ceil(cpanelList?.total / limit)}
-        onPageChange={handleChange('page')}
-      />
+      <Box
+        fullWidth
+        isPadding={false}
+        style={{ marginBottom: -14, overflow: 'visible' }}
+      >
+        <SimpleTable
+          total={cpanelList?.total}
+          columns={columns}
+          rows={cpanelList?.items}
+          page={1 + Math.floor(input?.offset / limit)}
+          count={Math.ceil(cpanelList?.total / limit)}
+          onPageChange={handleChange('page')}
+        />
+      </Box>
     </Page>
   );
 }

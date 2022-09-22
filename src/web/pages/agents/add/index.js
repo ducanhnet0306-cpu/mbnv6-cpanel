@@ -40,12 +40,12 @@ import { resources } from 'resources';
 
 const BC_data = [
   { uri: '/agents', label: 'Tài khoản đại lý' },
-  { label: 'Thêm mới tài khoản đại lý' }
+  { label: 'Thêm mới' }
 ];
 const defaultSize = 'small';
 const defaultSpacing = 2;
-const defaultSx = { width: 300 };
-const defaultMaxSx = { width: '100%', maxWidth: 300 };
+const defaultSx = { width: 300, background: 'white' };
+const defaultMaxSx = { width: '100%', maxWidth: 300, background: 'white' };
 const buttonSx = { width: 'fit-content' };
 
 const ITEM_HEIGHT = 48;
@@ -178,6 +178,7 @@ function PhoneBox() {
         helperText={phoneError}
         value={phone}
         onChange={e => setPhone(e.target.value)}
+        onEnter={() => onCheckPhone(phone)}
       />
       <CustomButton
         content="Kiểm tra"

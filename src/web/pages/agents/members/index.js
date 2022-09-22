@@ -3,16 +3,19 @@ import { memo, useEffect, useMemo, useState, useCallback } from 'react';
 import { parse, stringify } from 'query-string';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
-import { MainContent } from 'components/layout/common';
+import { Box, BreadCrumb, Page } from 'components/layout/common';
 import { useRouter } from 'next/router';
 import { agentAction } from 'redux/actions';
 import { Controller, useForm } from 'react-hook-form';
-import { DataTable } from 'components/common';
+import { BackdropLoading, CustomButton, SimpleTable } from 'components/common';
 import { MSG_TYPES } from 'utils';
 import {
   RemoveAgentConfirmation,
   AddAgentConfirmation
 } from 'components/agents/listing';
+import Head from 'next/head';
+
+const BC_data = [{ label: 'Danh sách đại lý cấp con' }];
 
 const defaultSx = { width: 200 };
 const defaultPage = 1;
@@ -157,39 +160,38 @@ const Agent = () => {
     () => (router, onDelete) =>
       [
         {
-          Header: 'STT',
+          label: 'STT',
           headerAlign: 'center',
           align: 'center',
-          accessor: 'index',
-          width: 50
+          id: 'index',
+          minWidth: 50
         },
         {
-          accessor: 'phone',
-          Header: 'Điện thoại',
-          width: 150
+          id: 'phone',
+          label: 'Điện thoại',
+          minWidth: 150
         },
         {
-          Header: 'Tên đại lý',
-          accessor: 'agent_name',
-          width: 150
+          label: 'Tên đại lý',
+          id: 'agent_name',
+          minWidth: 150
         },
         {
-          Header: 'Ngày tham gia',
-          accessor: 'join_date_display',
-          width: 100
+          label: 'Ngày tham gia',
+          id: 'join_date_display',
+          minWidth: 100
         },
         {
           id: 'commands',
-          Header: '',
-          Cell: cell => {
-            const { id, phone, agent_name } = cell.row.original;
+          label: '',
+          render: item => {
+            const { id, phone, agent_name } = item;
             return (
               <Stack direction="row" spacing={2}>
                 <Stack spacing={3}>
-                  <Button
-                    color="warning"
+                  <CustomButton
+                    content="Sửa"
                     size="small"
-                    variant="outlined"
                     onClick={e => {
                       e.preventDefault();
                       router.push(
@@ -201,18 +203,13 @@ const Agent = () => {
                         { shallow: false }
                       );
                     }}
-                  >
-                    {'Sửa'}
-                  </Button>
+                  />
                 </Stack>
-                <Button
-                  color="primary"
-                  variant="outlined"
+                <CustomButton
+                  content="Xóa"
                   onClick={() => onDelete(id, phone, agent_name)}
                   size="small"
-                >
-                  {'Xóa'}
-                </Button>
+                />
               </Stack>
             );
           }
@@ -225,73 +222,79 @@ const Agent = () => {
 
   return (
     <>
-      <MainContent>
-        <div style={{ paddingTop: 15 }}>
-          <Stack gap={2} direction="row">
-            <Button variant="contained" onClick={() => router.back()}>
-              Quay lại
-            </Button>
-            <h1>Danh sách đại lý cấp con</h1>
-          </Stack>
-          <br />
+      <Head>
+        <title>Danh sách đại lý cấp con</title>
+      </Head>
+
+      <BackdropLoading loading={loading} />
+      <Page BreadcrumbRender={<BreadCrumb options={BC_data} />}>
+        <Stack gap={2} direction="row" mb={1}>
+          <CustomButton
+            content="Quay lại"
+            theme="buttonBackSm"
+            onClick={() => router.back()}
+          />
+          <CustomButton
+            content="Thêm mới"
+            theme="buttonCreateSm"
+            onClick={onClickHandle}
+          />
+        </Stack>
+
+        <Box fullWidth>
           <form onSubmit={handleSubmit(onSubmit)}>
-            <Stack spacing={2}>
-              <Stack direction="row" spacing={3}>
-                <Controller
-                  name="phone"
-                  control={control}
-                  render={({ field }) => (
-                    <TextField
-                      {...field}
-                      placeholder="Nhập số điện thoại"
-                      sx={{ width: 200 }}
-                    />
-                  )}
-                />
-                <Button variant="contained" type="submit" sx={{ width: 150 }}>
-                  Hiển thị
-                </Button>
-                <Button
-                  color="warning"
-                  variant="contained"
-                  onClick={onClickHandle}
-                >
-                  Thêm mới
-                </Button>
-              </Stack>
+            <Stack direction="row" spacing={1} alignItems="center">
+              <Controller
+                name="phone"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    placeholder="Nhập số điện thoại"
+                    size="small"
+                  />
+                )}
+              />
+              <CustomButton
+                type="submit"
+                content="Tìm kiếm"
+                theme="buttonSearchSm"
+              />
             </Stack>
           </form>
+        </Box>
 
-          <DataTable
-            stickyHeader
+        <Box
+          fullWidth
+          isPadding={false}
+          style={{ marginBottom: -14, overflow: 'visible' }}
+        >
+          <SimpleTable
             columns={columns(router, onDelete)}
-            items={selfChildItems}
-            limit={defaultLimit}
-            loading={loading}
-            mode="normal"
+            rows={selfChildItems}
             page={curPage}
             pageCount={pageCount}
             onChange={pageChangeHandler}
           />
+        </Box>
+      </Page>
 
-          <RemoveAgentConfirmation
-            title="Xóa đại lý"
-            content="Bạn muốn xóa đại lý?"
-            open={openConfirmDelete}
-            data={data}
-            onConfirm={onConfirmDelete}
-            onCancel={onCancel}
-          />
+      <RemoveAgentConfirmation
+        title="Xóa đại lý"
+        content="Bạn muốn xóa đại lý?"
+        open={openConfirmDelete}
+        data={data}
+        onConfirm={onConfirmDelete}
+        onCancel={onCancel}
+      />
 
-          <AddAgentConfirmation
-            title="Thêm mới"
-            data={getValues('parent_id')}
-            open={openConfirmAdd}
-            onConfirm={onConfirmAdd}
-            onCancel={onCancel}
-          />
-        </div>
-      </MainContent>
+      <AddAgentConfirmation
+        title="Thêm mới"
+        data={getValues('parent_id')}
+        open={openConfirmAdd}
+        onConfirm={onConfirmAdd}
+        onCancel={onCancel}
+      />
     </>
   );
 };
