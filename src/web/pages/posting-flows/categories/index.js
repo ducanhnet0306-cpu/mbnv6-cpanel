@@ -189,7 +189,7 @@ const CatgoriesByFlowId = () => {
               >
                 <CustomButton
                   content="Thêm mới"
-                  theme="buttonSearchSm"
+                  theme="buttonCreateSm"
                   onClick={() => updateCategoryFlowById()}
                 />
               </Stack>

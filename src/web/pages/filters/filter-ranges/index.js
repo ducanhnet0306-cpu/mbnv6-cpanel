@@ -134,7 +134,7 @@ const FilterRanges = () => {
       </Head>
       <BackdropLoading loading={loading} />
       <Page BreadcrumbRender={<BreadCrumb options={BC_data} />}>
-        <Stack direction="row" spacing={defaultSpacing}>
+        <Stack direction="row" spacing={defaultSpacing} sx={{ mb: '10px' }}>
           <CustomButton
             theme="buttonBackSm"
             content="Quay lại"
@@ -155,7 +155,7 @@ const FilterRanges = () => {
             }
           />
         </Stack>
-        <br />
+
         <Box
           fullWidth
           isPadding={false}

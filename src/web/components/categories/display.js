@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Breadcrumbs,
   Chip,
@@ -9,11 +9,11 @@ import {
 } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { parse, stringify } from 'query-string';
-import { MainContent, Box, Page } from 'components/layout/common';
+import { Box, BreadCrumb, Page } from 'components/layout/common';
 import { categoryAction } from 'redux/actions';
 import { useRouter } from 'next/router';
 import { toast } from 'react-toastify';
-import { CustomButton, BackdropLoading } from 'components/common';
+import { CustomButton, BackdropLoading, Confirmation } from 'components/common';
 import { MSG_TYPES } from 'utils';
 import HomeIcon from '@mui/icons-material/Home';
 import SimpleTable from 'components/common/simple-table-design';
@@ -57,15 +57,14 @@ function Actions({ item }) {
 
   const router = useRouter();
 
+  const [openConfirmation, setOpenConfirmation] = useState(false);
+  const [idToDelete, setIdToDelete] = useState(null);
+
   const { id, code, code_url, name, enabled } = item;
 
   const {
     getCategoriesByParentId: { status }
   } = useSelector(state => state.category);
-
-  const handleDelete = () => {
-    dispatch(categoryAction.deleteCategory.request({ id }));
-  };
 
   const handleDisplay = () => {
     dispatch(
@@ -77,6 +76,19 @@ function Actions({ item }) {
         enabled: !enabled
       })
     );
+  };
+
+  const onDelete = useCallback(id => {
+    setOpenConfirmation(true);
+    setIdToDelete(id);
+  });
+  const onConfirmDelete = id => {
+    setOpenConfirmation(false);
+    dispatch(categoryAction.deleteCategory.request({ id }));
+  };
+  const onCancelDelete = () => {
+    setOpenConfirmation(false);
+    setIdToDelete(null);
   };
 
   return (
@@ -104,7 +116,7 @@ function Actions({ item }) {
           }}
         />
 
-        <CustomButton content={'Xóa'} size="small" onClick={handleDelete} />
+        <CustomButton content="Xóa" size="small" onClick={() => onDelete(id)} />
 
         <CustomButton
           content={'Chuyên mục con'}
@@ -134,6 +146,16 @@ function Actions({ item }) {
           }}
         />
       </Stack>
+
+      {/* Confirmations */}
+      <Confirmation
+        title="Xác nhận xóa"
+        content="Bạn chắc chắn muốn xóa chứ?"
+        open={openConfirmation}
+        data={idToDelete}
+        onConfirm={onConfirmDelete}
+        onCancel={onCancelDelete}
+      />
     </>
   );
 }
@@ -237,8 +259,9 @@ const DisplayCategories = () => {
   }, []);
 
   useEffect(() => {
-    if (message.type && id !== undefined) toast(message.content);
-    if (message.type === MSG_TYPES.SUCCESS) toast(message.content);
+    const { content, type } = message;
+    if (type && id !== undefined) toast(content, { type });
+    if (type === MSG_TYPES.SUCCESS) toast(content, { type });
   }, [message.type]);
 
   useEffect(() => {
@@ -339,14 +362,13 @@ const DisplayCategories = () => {
             />
           ))}
       </Breadcrumbs>
-
       <BackdropLoading loading={loading} />
-
       <Page>
         <CustomButton
           content="Thêm mới"
           theme="buttonCreateSm"
           size="small"
+          sx={{ mb: '10px', mt: '10px' }}
           onClick={e => {
             let hash =
               parent_id === 0 ? {} : { parent_id: id, parent_code: code };
@@ -362,8 +384,6 @@ const DisplayCategories = () => {
             );
           }}
         />
-
-        <br />
 
         <Box fullWidth>
           <Stack
@@ -403,12 +423,10 @@ const DisplayCategories = () => {
         </Box>
       </Page>
 
-      <br />
-
       <Box
         fullWidth
         isPadding={false}
-        style={{ marginBottom: -24, overflow: 'visible' }}
+        style={{ marginBottom: -14, overflow: 'visible' }}
       >
         {results.total > 0 && (
           <SimpleTable

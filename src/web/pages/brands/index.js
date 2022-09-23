@@ -1,4 +1,4 @@
-import { MainContent } from 'components/layout/common';
+import { Box, BreadCrumb, Page } from 'components/layout/common';
 import {
   Paper,
   Select,
@@ -14,10 +14,16 @@ import {
 } from '@mui/material';
 import { useSelector, useDispatch } from 'react-redux';
 import { useRouter } from 'next/dist/client/router';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { parse, stringify } from 'query-string';
 import { brandAction } from 'redux/actions';
-import { DataTable } from 'components/common';
+import {
+  BackdropLoading,
+  Confirmation,
+  CustomButton,
+  DataTable,
+  SimpleTable
+} from 'components/common';
 import { toast } from 'react-toastify';
 import { formatDateTime } from 'utils';
 import { Check, Clear } from '@mui/icons-material';
@@ -31,6 +37,8 @@ import { DialogContent } from '@mui/material';
 import { DialogActions } from '@mui/material';
 
 const defaultLimit = 20;
+const defaultSx = { width: 250 };
+const defaultSize = 'small';
 const status = [
   {
     value: 0,
@@ -58,6 +66,8 @@ const Brands = () => {
   const [input, setInput] = useState(undefined);
   const [isEnable, setIsEnable] = useState(0);
   const [categoryId, setCategoryId] = useState(0);
+  const [openConfirmation, setOpenConfirmation] = useState(false);
+  const [idToDelete, setIdToDelete] = useState(null);
   const {
     cpanelBrandsByParentId,
     brandCategoriesParent,
@@ -68,78 +78,84 @@ const Brands = () => {
   const { items, page, pageCount } = cpanelBrandsByParentId;
   const router = useRouter();
   const dispatch = useDispatch();
+
+  const onDelete = useCallback(id => {
+    setOpenConfirmation(true);
+    setIdToDelete(id);
+  });
+  const onConfirmDelete = id => {
+    setOpenConfirmation(false);
+    dispatch(brandAction.deleteBrand.request({ id }));
+  };
+  const onCancelDelete = () => {
+    setOpenConfirmation(false);
+    setIdToDelete(null);
+  };
+
   const columns = [
     {
-      Header: 'STT',
-      headerAlign: 'center',
+      label: 'STT',
       align: 'center',
-      accessor: 'index',
-      width: 70
+      id: 'index',
+      minWidth: 70
     },
     {
-      accessor: 'id'
+      id: 'id'
     },
     {
-      Header: 'Tên',
-      accessor: 'name',
-      width: 70
+      label: 'Tên',
+      id: 'name',
+      minWidth: 70
     },
     {
-      Header: 'Mã',
-      accessor: 'code',
-      width: 70
+      label: 'Mã',
+      id: 'code',
+      minWidth: 70
     },
     {
-      Header: 'Url',
-      accessor: 'code_url',
-      width: 70
+      label: 'Url',
+      id: 'code_url',
+      minWidth: 70
     },
     {
-      Header: 'Icon',
-      accessor: 'icon_url',
-      width: 70
+      label: 'Icon',
+      id: 'icon_url',
+      minWidth: 70
     },
     {
-      Header: 'Hiệu lực',
-      accessor: 'enabled',
-      width: 70,
-      Cell: cell => (
-        <>
-          {cell.row.values.enabled ? (
-            <Check color="success" />
-          ) : (
-            <Clear sx={{ color: pink[500] }} />
-          )}
-        </>
-      )
+      label: 'Hiệu lực',
+      id: 'enabled',
+      minWidth: 70,
+      type: 'checkbox'
     },
     {
-      Header: 'Sắp xếp',
-      accessor: 'sort',
-      width: 70
+      label: 'Sắp xếp',
+      id: 'sort',
+      minWidth: 70
     },
     {
-      Header: 'Ngày cập nhật',
-      accessor: 'updated',
-      width: 70,
-      Cell: cell => <>{formatDateTime(cell.row.values.updated)}</>
+      label: 'Ngày cập nhật',
+      id: 'updated',
+      minWidth: 70,
+      type: 'datetime'
     },
     {
       id: 'actions',
-      width: '30%',
-      Cell: cell => renderFunctions(cell)
+      label: 'Thao tác',
+      align: 'right',
+      minWidth: '30%',
+      render: item => renderFunctions(item)
     }
   ];
 
-  const renderFunctions = cell => {
-    const { id, name, enabled } = cell.row.values;
+  const renderFunctions = item => {
+    const { id, name, enabled } = item;
 
     return (
-      <Stack direction="row" spacing={1}>
-        <Button
-          color="warning"
+      <Stack direction="row" spacing={1} justifyContent="flex-end">
+        <CustomButton
+          content="Model"
           size="small"
-          variant="contained"
           onClick={() => {
             let newInput = {
               ...input,
@@ -167,39 +183,33 @@ const Brands = () => {
               { shallow: true }
             );
           }}
-        >
-          Model
-        </Button>
-        <Button
-          color="primary"
+        />
+
+        <CustomButton
+          content="Hiện"
           size="small"
-          variant="contained"
           disabled={enabled}
           onClick={() =>
             dispatch(
               brandAction.enableBrand.request({ id: id, is_enable: true })
             )
           }
-        >
-          Hiện
-        </Button>
-        <Button
-          color="primary"
+        />
+
+        <CustomButton
+          content="Ẩn"
           size="small"
-          variant="contained"
           disabled={!enabled}
           onClick={() =>
             dispatch(
               brandAction.enableBrand.request({ id: id, is_enable: false })
             )
           }
-        >
-          Ẩn
-        </Button>
-        <Button
-          color="warning"
+        />
+
+        <CustomButton
+          content="Sửa"
           size="small"
-          variant="contained"
           onClick={() => {
             router.push(
               {
@@ -210,17 +220,9 @@ const Brands = () => {
               { shallow: true }
             );
           }}
-        >
-          Sửa
-        </Button>
-        <Button
-          color="error"
-          size="small"
-          variant="contained"
-          onClick={() => dispatch(brandAction.deleteBrand.request({ id: id }))}
-        >
-          Xóa
-        </Button>
+        />
+
+        <CustomButton content="Xóa" size="small" onClick={() => onDelete(id)} />
       </Stack>
     );
   };
@@ -342,28 +344,51 @@ const Brands = () => {
     }
   };
   return (
-    <MainContent>
-      <br />
-      {(input?.type === undefined || input.type === 'brand') && (
-        <Title name="Danh sách Brand"></Title>
-      )}
-      {input?.type !== undefined && input.type === 'model' && (
-        <Title name="Danh sách Model"></Title>
-      )}
-      <br />
-      <Backdrop
-        open={loading}
-        sx={{ zIndex: theme => theme.zIndex.drawer + 1 }}
-      >
-        <CircularProgress />
-      </Backdrop>
-      <Paper>
+    <Page
+      BreadcrumbRender={
+        <BreadCrumb
+          options={[
+            input?.type === undefined || input.type === 'brand'
+              ? { label: 'Danh sách Brand' }
+              : { label: 'Danh sách Model' }
+          ]}
+        />
+      }
+    >
+      <CustomButton
+        content="Thêm mới"
+        theme="buttonCreateSm"
+        sx={{ mb: '10px' }}
+        size="small"
+        onClick={() => {
+          let params = {
+            type: 'brand',
+            category_id: categoryId,
+            parent_id: 0
+          };
+          if (input?.type !== undefined && input.type === 'model') {
+            params = {
+              ...params,
+              type: 'model',
+              parent_id: input.brandChild[input.brandChild.length - 1].id
+            };
+          }
+          router.push(
+            {
+              pathname: '/brands/add',
+              hash: stringify({ ...params })
+            },
+            null,
+            { shallow: true }
+          );
+        }}
+      />
+      <BackdropLoading loading={loading} />
+      <Box fullWidth>
         <Stack direction="row" spacing={2}>
-          <FormControl>
+          <FormControl size={defaultSize} sx={defaultSx}>
             <InputLabel id="status">Trạng thái</InputLabel>
             <Select
-              size="small"
-              sx={{ width: 200 }}
               variant="outlined"
               labelId="status"
               label="Trạng thái"
@@ -378,14 +403,12 @@ const Brands = () => {
               ))}
             </Select>
           </FormControl>
-          <FormControl>
+          <FormControl size={defaultSize} sx={defaultSx}>
             <InputLabel id="category">Chuyên mục</InputLabel>
             <Select
-              sx={{ width: 200 }}
               variant="outlined"
               label="Chuyên mục"
               labelId="category"
-              size="small"
               color="primary"
               disabled={input?.type !== undefined && input.type === 'model'}
               value={
@@ -406,43 +429,13 @@ const Brands = () => {
             </Select>
           </FormControl>
 
-          <Button
-            color="primary"
+          <CustomButton
+            content="Tìm kiếm"
+            theme="buttonSearchSm"
             size="small"
-            variant="contained"
             onClick={handleSearch}
-          >
-            Tìm kiếm
-          </Button>
-          <Button
-            color="warning"
-            size="small"
-            variant="contained"
-            onClick={() => {
-              let params = {
-                type: 'brand',
-                category_id: categoryId,
-                parent_id: 0
-              };
-              if (input?.type !== undefined && input.type === 'model') {
-                params = {
-                  ...params,
-                  type: 'model',
-                  parent_id: input.brandChild[input.brandChild.length - 1].id
-                };
-              }
-              router.push(
-                {
-                  pathname: '/brands/add',
-                  hash: stringify({ ...params })
-                },
-                null,
-                { shallow: true }
-              );
-            }}
-          >
-            Thêm mới
-          </Button>
+          />
+
           {input?.type === 'model' && (
             <ModelBulkAdd
               categoryId={categoryId}
@@ -451,9 +444,7 @@ const Brands = () => {
             />
           )}
         </Stack>
-        <br />
-      </Paper>
-      <br />
+      </Box>
       {input?.brandChild !== undefined && input.brandChild.length > 0 && (
         <Breadcrumbs separator="›" aria-label="breadcrumb">
           <Chip
@@ -487,17 +478,31 @@ const Brands = () => {
           ))}
         </Breadcrumbs>
       )}
-      <DataTable
-        columns={columns}
-        items={items}
-        limit={defaultLimit}
-        stickyHeader
-        mode="normal"
-        onChange={onPageChange}
-        page={page}
-        pageCount={pageCount}
+
+      <Box
+        fullWidth
+        isPadding={false}
+        style={{ marginBottom: -14, overflow: 'visible' }}
+      >
+        <SimpleTable
+          columns={columns}
+          rows={items}
+          onChange={onPageChange}
+          page={page}
+          pageCount={pageCount}
+        />
+      </Box>
+
+      {/* Confirmations */}
+      <Confirmation
+        title="Xác nhận xóa"
+        content="Bạn chắc chắn muốn xóa chứ?"
+        open={openConfirmation}
+        data={idToDelete}
+        onConfirm={onConfirmDelete}
+        onCancel={onCancelDelete}
       />
-    </MainContent>
+    </Page>
   );
 };
 
@@ -550,14 +555,11 @@ function ModelBulkAdd({ categoryId, input, onSuccess }) {
 
   return (
     <>
-      <Button
-        color="success"
+      <CustomButton
+        content="Thêm mới đồng loạt"
         size="small"
-        variant="contained"
         onClick={() => dialog.show()}
-      >
-        Thêm mới đồng loạt
-      </Button>
+      />
 
       <BulkAddForm dialog={dialog} onOk={addBulk} />
     </>
@@ -593,12 +595,8 @@ function BulkAddForm(props) {
       </DialogContent>
       <DialogActions>
         <Stack sx={{ flex: 1 }} gap={2} direction="row" justifyContent="center">
-          <Button variant="contained" onClick={_onOk}>
-            Xác nhận
-          </Button>
-          <Button color="error" variant="contained" onClick={dialog.hide}>
-            Hủy
-          </Button>
+          <CustomButton content="Xác nhận" onClick={_onOk} />
+          <CustomButton content="Xác nhận" onClick={dialog.hide} />x
         </Stack>
       </DialogActions>
     </Dialog>

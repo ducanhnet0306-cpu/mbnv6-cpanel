@@ -13,11 +13,11 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useRouter } from 'next/router';
 import { parse } from 'query-string';
 import { BackdropLoading, CustomButton } from 'components/common';
+import { useIsMobile } from 'hooks';
 
 const defaultSize = 'small';
-const defaultSpacing = 3;
-const defaultSx = { width: '100%' };
-const defaultSxMobile = { width: 250 };
+const defaultSpacing = 2;
+const defaultSx = { width: '100%', background: 'white' };
 
 const formDefaultValues = {
   id: '',
@@ -48,7 +48,7 @@ const PostingFlow = () => {
     resolver: yupResolver(schema),
     mode: 'onBlur'
   });
-  const isMobile = useMediaQuery(`(max-width:${DeviceWidth.Mobile}px)`);
+  const isMobile = useIsMobile();
 
   // Lấy id từ route.
   useEffect(() => {
@@ -121,9 +121,9 @@ const PostingFlow = () => {
       >
         <BackdropLoading loading={loading} />
 
-        <Box>
+        <>
           <form onSubmit={handleSubmit(onSubmit)}>
-            <Stack spacing={defaultSpacing}>
+            <Stack spacing={defaultSpacing} sx={{ mt: 1, maxWidth: 500 }}>
               <Controller
                 name="id"
                 control={control}
@@ -132,6 +132,7 @@ const PostingFlow = () => {
                     {...field}
                     label="Mã"
                     size={defaultSize}
+                    sx={defaultSx}
                     disabled
                   />
                 )}
@@ -145,6 +146,7 @@ const PostingFlow = () => {
                     {...field}
                     label="Tên Flow"
                     size={defaultSize}
+                    sx={defaultSx}
                     error={!!errors.name}
                     helperText={errors.name?.message}
                   />
@@ -162,6 +164,7 @@ const PostingFlow = () => {
                         value={formatDateTime(field.value)}
                         label="Ngày tạo"
                         size={defaultSize}
+                        sx={defaultSx}
                         disabled
                       />
                     )}
@@ -175,6 +178,7 @@ const PostingFlow = () => {
                         {...field}
                         label="Người tạo"
                         size={defaultSize}
+                        sx={defaultSx}
                         disabled
                       />
                     )}
@@ -189,6 +193,7 @@ const PostingFlow = () => {
                         value={formatDateTime(field.value)}
                         label="Ngày cập nhật"
                         size={defaultSize}
+                        sx={defaultSx}
                         disabled
                       />
                     )}
@@ -202,35 +207,35 @@ const PostingFlow = () => {
                         {...field}
                         label="Người cập nhật"
                         size={defaultSize}
+                        sx={defaultSx}
                         disabled
                       />
                     )}
                   />
                 </>
               )}
-            </Stack>
 
-            <Stack
-              spacing={defaultSpacing}
-              direction="row"
-              sx={{ marginTop: 3 }}
-              justifyContent="space-between"
-            >
-              <CustomButton
-                theme="buttonBackSm"
-                content="Quay lại"
-                onClick={() => router.back()}
-              />
+              <Stack
+                spacing={defaultSpacing}
+                direction="row"
+                sx={{ marginTop: 2 }}
+                justifyContent="space-between"
+              >
+                <CustomButton
+                  theme="buttonBackSm"
+                  content="Quay lại"
+                  onClick={() => router.back()}
+                />
 
-              <CustomButton
-                content="Lưu"
-                type="submit"
-                loading={loading}
-                disabled={disabledSubmit()}
-              />
+                <CustomButton
+                  content="Lưu"
+                  type="submit"
+                  disabled={disabledSubmit()}
+                />
+              </Stack>
             </Stack>
           </form>
-        </Box>
+        </>
       </Page>
     </>
   );

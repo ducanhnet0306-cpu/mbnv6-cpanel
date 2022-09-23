@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/router';
 import { useDispatch, useSelector } from 'react-redux';
 import { servicePriceAction } from 'redux/actions';
@@ -16,12 +16,14 @@ import { useGetUsernameById } from 'hooks';
 import CustomButton from 'components/common/custom-button';
 import { servicePackages } from 'utils';
 import { toast } from 'react-toastify';
-import { Loading } from 'components/common';
+import { BackdropLoading, Confirmation } from 'components/common';
 const ServicePrices = () => {
   // Init.
   const router = useRouter();
   const dispatch = useDispatch();
   const [serviceId, setServiceId] = useState(undefined);
+  const [openConfirmation, setOpenConfirmation] = useState(false);
+  const [idToDelete, setIdToDelete] = useState(null);
   // Get data.
   const { servicePricesByServiceId, updateState, message, refesh } =
     useSelector(state => state.servicePrice);
@@ -79,6 +81,18 @@ const ServicePrices = () => {
     }
   }, [refesh]);
 
+  const onDelete = useCallback(id => {
+    setOpenConfirmation(true);
+    setIdToDelete(id);
+  });
+  const onConfirmDelete = id => {
+    setOpenConfirmation(false);
+    dispatch(servicePriceAction.deleteServicePrice.request({ id }));
+  };
+  const onCancelDelete = () => {
+    setOpenConfirmation(false);
+    setIdToDelete(null);
+  };
   // Setup Table.
   const getUserName = useGetUsernameById();
   const columns = useMemo(() => {
@@ -135,16 +149,7 @@ const ServicePrices = () => {
                   router.push(`/service-prices/edit#id=${item.id}`)
                 }
               />
-              <CustomButton
-                content="Xóa"
-                onClick={() =>
-                  dispatch(
-                    servicePriceAction.deleteServicePrice.request({
-                      id: item.id
-                    })
-                  )
-                }
-              />
+              <CustomButton content="Xóa" onClick={() => onDelete(item.id)} />
             </Stack>
           );
         }
@@ -158,10 +163,11 @@ const ServicePrices = () => {
         theme="buttonCreateSm"
         onClick={() => router.push(`/service-prices/add#id=${serviceId}`)}
         content="Thêm mới"
+        sx={{ mb: '10px' }}
       />
-      <br />
+
       <Box fullWidth>
-        <FormControl fullWidth>
+        <FormControl fullWidth size="small">
           <InputLabel id="service-name">Dịch vụ</InputLabel>
           <Select
             label="Dịch vụ"
@@ -178,12 +184,12 @@ const ServicePrices = () => {
         </FormControl>
       </Box>
 
-      <Loading loading={getting || updating} />
-      <br />
+      <BackdropLoading loading={getting || updating} />
+
       <Box
         fullWidth
         isPadding={false}
-        style={{ maxHeight: 'calc(100vh - 64px)', marginBottom: -32 }}
+        style={{ marginBottom: -14, overflow: 'visible' }}
       >
         <SimpleTable
           rows={result || []}
@@ -193,6 +199,16 @@ const ServicePrices = () => {
           onChange={() => void 0}
         />
       </Box>
+
+      {/* Confirmations */}
+      <Confirmation
+        title="Xác nhận xóa"
+        content="Bạn chắc chắn muốn xóa chứ?"
+        open={openConfirmation}
+        data={idToDelete}
+        onConfirm={onConfirmDelete}
+        onCancel={onCancelDelete}
+      />
     </Page>
   );
 };

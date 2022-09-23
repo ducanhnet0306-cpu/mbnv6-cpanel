@@ -18,6 +18,9 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { onlyNumeric } from 'utils';
 import { useRouter } from 'next/router';
 
+const defaultSize = 'small';
+const defaultSx = { width: '100%', background: 'white' };
+
 const addCitySchema = yup
   .object()
   .shape({
@@ -88,7 +91,7 @@ const AddCity = () => {
 
   // Render.
   return (
-    <MainContent>
+    <>
       <Page
         BreadcrumbRender={
           <BreadCrumb
@@ -96,9 +99,13 @@ const AddCity = () => {
           />
         }
       >
-        <Container maxWidth="sm">
+        <>
           <form onSubmit={handleSubmit(onSubmit)}>
-            <Stack spacing={2} divider={<Divider flexItem />}>
+            <Stack
+              spacing={2}
+              divider={<Divider flexItem />}
+              sx={{ maxWidth: 500 }}
+            >
               <>
                 <Controller
                   name="code"
@@ -117,6 +124,8 @@ const AddCity = () => {
                       error={!!errors.code}
                       helperText={errors.code ? errors.code?.message : ''}
                       inputRef={ref}
+                      size={defaultSize}
+                      sx={defaultSx}
                     />
                   )}
                 />
@@ -140,6 +149,8 @@ const AddCity = () => {
                         errors.postal_code ? errors.postal_code?.message : ''
                       }
                       inputRef={ref}
+                      size={defaultSize}
+                      sx={defaultSx}
                     />
                   )}
                 />
@@ -163,6 +174,8 @@ const AddCity = () => {
                         errors.code_url ? errors.code_url?.message : ''
                       }
                       inputRef={ref}
+                      size={defaultSize}
+                      sx={defaultSx}
                     />
                   )}
                 />
@@ -184,6 +197,8 @@ const AddCity = () => {
                       error={!!errors.name}
                       helperText={errors.name ? errors.name?.message : ''}
                       inputRef={ref}
+                      size={defaultSize}
+                      sx={defaultSx}
                     />
                   )}
                 />
@@ -207,6 +222,8 @@ const AddCity = () => {
                           errors.enabled ? errors.enabled?.message : ''
                         }
                         inputRef={ref}
+                        size={defaultSize}
+                        sx={defaultSx}
                       >
                         <MenuItem value="true">True</MenuItem>
                         <MenuItem value="false">False</MenuItem>
@@ -231,6 +248,8 @@ const AddCity = () => {
                       error={!!errors.sort}
                       helperText={errors.sort ? errors.sort?.message : ''}
                       inputRef={ref}
+                      size={defaultSize}
+                      sx={defaultSx}
                     />
                   )}
                 />
@@ -256,7 +275,7 @@ const AddCity = () => {
               </Stack>
             </Stack>
           </form>
-        </Container>
+        </>
       </Page>
 
       {message && (
@@ -268,7 +287,7 @@ const AddCity = () => {
           content={message.content}
         />
       )}
-    </MainContent>
+    </>
   );
 };
 

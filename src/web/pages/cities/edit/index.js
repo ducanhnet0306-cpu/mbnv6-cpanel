@@ -1,8 +1,6 @@
 import * as yup from 'yup';
 import { useEffect } from 'react';
 import {
-  Button,
-  Container,
   Divider,
   FormControl,
   MenuItem,
@@ -13,12 +11,15 @@ import { Controller, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { parse } from 'query-string';
 import { CustomButton, SnackbarWrapper } from 'components/common';
-import { MainContent, BreadCrumb, Page } from 'components/layout/common';
+import { BreadCrumb, Page } from 'components/layout/common';
 import { resources } from 'resources';
 import { cityAction } from 'redux/actions';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { onlyNumeric } from 'utils';
 import { useRouter } from 'next/router';
+
+const defaultSize = 'small';
+const defaultSx = { width: '100%', background: 'white' };
 
 const editCitySchema = yup
   .object()
@@ -99,7 +100,7 @@ const EditCity = () => {
 
   // Render.
   return (
-    <MainContent>
+    <>
       <Page
         BreadcrumbRender={
           <BreadCrumb
@@ -110,9 +111,13 @@ const EditCity = () => {
           />
         }
       >
-        <Container maxWidth="sm">
+        <>
           <form onSubmit={handleSubmit(onSubmit)}>
-            <Stack spacing={2} divider={<Divider flexItem />}>
+            <Stack
+              spacing={2}
+              divider={<Divider flexItem />}
+              sx={{ maxWidth: 500 }}
+            >
               <>
                 <Controller
                   name="code"
@@ -131,6 +136,8 @@ const EditCity = () => {
                       error={!!errors.code}
                       helperText={errors.code ? errors.code?.message : ''}
                       inputRef={ref}
+                      size={defaultSize}
+                      sx={defaultSx}
                     />
                   )}
                 />
@@ -154,6 +161,8 @@ const EditCity = () => {
                         errors.code_url ? errors.code_url?.message : ''
                       }
                       inputRef={ref}
+                      size={defaultSize}
+                      sx={defaultSx}
                     />
                   )}
                 />
@@ -175,6 +184,8 @@ const EditCity = () => {
                       error={!!errors.name}
                       helperText={errors.name ? errors.name?.message : ''}
                       inputRef={ref}
+                      size={defaultSize}
+                      sx={defaultSx}
                     />
                   )}
                 />
@@ -198,6 +209,8 @@ const EditCity = () => {
                         errors.postal_code ? errors.postal_code?.message : ''
                       }
                       inputRef={ref}
+                      size={defaultSize}
+                      sx={defaultSx}
                     />
                   )}
                 />
@@ -221,6 +234,8 @@ const EditCity = () => {
                           errors.enabled ? errors.enabled?.message : ''
                         }
                         inputRef={ref}
+                        size={defaultSize}
+                        sx={defaultSx}
                       >
                         <MenuItem value="true">True</MenuItem>
                         <MenuItem value="false">False</MenuItem>
@@ -245,6 +260,8 @@ const EditCity = () => {
                       error={!!errors.sort}
                       helperText={errors.sort ? errors.sort?.message : ''}
                       inputRef={ref}
+                      size={defaultSize}
+                      sx={defaultSx}
                     />
                   )}
                 />
@@ -259,13 +276,14 @@ const EditCity = () => {
 
                 <CustomButton
                   content="Chỉnh sửa"
+                  theme="buttonUpdateSm"
                   type="submit"
                   disabled={!isDirty || isSubmitting}
                 />
               </Stack>
             </Stack>
           </form>
-        </Container>
+        </>
       </Page>
 
       {message && (
@@ -277,7 +295,7 @@ const EditCity = () => {
           content={message.content}
         />
       )}
-    </MainContent>
+    </>
   );
 };
 
