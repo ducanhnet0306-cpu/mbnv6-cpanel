@@ -22,6 +22,7 @@ const GetClassifiedBlogs = () => {
 
   const [classifiedBlogIdForDelete, setClassifiedBlogIdForDelete] =
     useState(null);
+
   const [openConfirmDelete, setOpenConfirmDelete] = useState(false);
 
   const { classifiedBlogs, loading, open, onDelete, message } = useSelector(
@@ -190,19 +191,19 @@ const GetClassifiedBlogs = () => {
         minWidth: 35
       },
       {
-        label: 'Rooms',
+        label: 'Phòng',
         id: 'rooms',
         align: 'center',
         minWidth: 35
       },
       {
-        label: 'Directions',
+        label: 'Hướng',
         id: 'directions',
         align: 'center',
         minWidth: 35
       },
       {
-        label: 'Legals',
+        label: 'Hợp pháp',
         id: 'legals',
         align: 'center',
         minWidth: 35

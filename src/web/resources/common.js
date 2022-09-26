@@ -419,6 +419,8 @@ export const resources = {
     classifiedBlogNameIsInvalid: 'Tên blog phải có ít nhất 1 ký tự',
     classifiedBlogSalaryIsRequired: 'Thiếu thông tin lương',
     classifiedBlogExperienceIsRequired: 'Thiếu thông tin kinh nghiệm',
-    classifiedBlogSortIsInvalid: 'Sort phải lớn hơn hoặc bằng 0'
+    classifiedBlogSortIsInvalid: 'Sort phải lớn hơn hoặc bằng 0',
+    addPageTitle: 'Thêm mới',
+    updatePageTitle: 'Chỉnh sửa'
   }
 };
