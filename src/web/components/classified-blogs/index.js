@@ -70,6 +70,7 @@ const ClassifiedBlog = ({ isAdd }) => {
       subcategory_id: '',
       city_id: '',
       district_id: '',
+      ward_id: '',
       street_id: '',
       project_id: '',
       property_type: '',
@@ -84,7 +85,7 @@ const ClassifiedBlog = ({ isAdd }) => {
       salary: '',
       experience: '',
       gender: '',
-      educaction: '',
+      education: '',
       brand_id: '',
       model_id: '',
       vehicle_year: '',
@@ -158,7 +159,7 @@ const ClassifiedBlog = ({ isAdd }) => {
                     <TextField
                       type="text"
                       id={name}
-                      label="Code"
+                      label="Mã số"
                       value={value}
                       inputProps={{ maxLength: 100 }}
                       onBlur={onBlur}
@@ -179,7 +180,7 @@ const ClassifiedBlog = ({ isAdd }) => {
                     <TextField
                       type="text"
                       id={name}
-                      label="Name"
+                      label="Tên"
                       value={value}
                       inputProps={{ maxLength: 100 }}
                       onBlur={onBlur}
@@ -219,7 +220,7 @@ const ClassifiedBlog = ({ isAdd }) => {
                     <TextField
                       type="number"
                       id={name}
-                      label="Sort"
+                      label="Sắp xếp"
                       value={value}
                       onBlur={onBlur}
                       onChange={onChange}
@@ -239,7 +240,7 @@ const ClassifiedBlog = ({ isAdd }) => {
                     <TextField
                       type="text"
                       id={name}
-                      label="Mã danh mục"
+                      label="Chuyên mục chính"
                       value={value}
                       inputProps={{ maxLength: 50 }}
                       onBlur={onBlur}
@@ -258,7 +259,7 @@ const ClassifiedBlog = ({ isAdd }) => {
                     <TextField
                       type="text"
                       id={name}
-                      label="Mã danh mục con"
+                      label="Chuyên mục cấp 2"
                       value={value}
                       inputProps={{ maxLength: 50 }}
                       onBlur={onBlur}
@@ -277,7 +278,7 @@ const ClassifiedBlog = ({ isAdd }) => {
                     <TextField
                       type="text"
                       id={name}
-                      label="Mã thành phố"
+                      label="Tỉnh/Thành"
                       value={value}
                       inputProps={{ maxLength: 50 }}
                       onBlur={onBlur}
@@ -296,7 +297,26 @@ const ClassifiedBlog = ({ isAdd }) => {
                     <TextField
                       type="text"
                       id={name}
-                      label="Mã quận"
+                      label="Quẫn/Huyện"
+                      value={value}
+                      inputProps={{ maxLength: 50 }}
+                      onBlur={onBlur}
+                      onChange={onChange}
+                      inputRef={ref}
+                    />
+                  )}
+                />
+
+                <Controller
+                  name="ward_id"
+                  control={control}
+                  render={({
+                    field: { value, name, ref, onBlur, onChange }
+                  }) => (
+                    <TextField
+                      type="text"
+                      id={name}
+                      label="Phường/Xã"
                       value={value}
                       inputProps={{ maxLength: 50 }}
                       onBlur={onBlur}
@@ -315,7 +335,7 @@ const ClassifiedBlog = ({ isAdd }) => {
                     <TextField
                       type="text"
                       id={name}
-                      label="Mã đường"
+                      label="Đường"
                       value={value}
                       inputProps={{ maxLength: 50 }}
                       onBlur={onBlur}
@@ -334,7 +354,7 @@ const ClassifiedBlog = ({ isAdd }) => {
                     <TextField
                       type="text"
                       id={name}
-                      label="Mã dự án"
+                      label="Dự án"
                       value={value}
                       inputProps={{ maxLength: 50 }}
                       onBlur={onBlur}
@@ -353,7 +373,7 @@ const ClassifiedBlog = ({ isAdd }) => {
                     <TextField
                       type="text"
                       id={name}
-                      label="Loại tài sản"
+                      label="Loại bất động sản"
                       value={value}
                       inputProps={{ maxLength: 100 }}
                       onBlur={onBlur}
@@ -372,7 +392,7 @@ const ClassifiedBlog = ({ isAdd }) => {
                     <TextField
                       type="text"
                       id={name}
-                      label="Loại tài sản phụ"
+                      label="Kiểu bất động sản"
                       value={value}
                       inputProps={{ maxLength: 100 }}
                       onBlur={onBlur}
@@ -391,7 +411,7 @@ const ClassifiedBlog = ({ isAdd }) => {
                     <TextField
                       type="text"
                       id={name}
-                      label="Giá"
+                      label="Khoảng giá"
                       value={value}
                       inputProps={{ maxLength: 100 }}
                       onBlur={onBlur}
@@ -410,7 +430,7 @@ const ClassifiedBlog = ({ isAdd }) => {
                     <TextField
                       type="text"
                       id={name}
-                      label="Khu vực"
+                      label="Khoảng diện tích"
                       value={value}
                       inputProps={{ maxLength: 100 }}
                       onBlur={onBlur}
@@ -429,7 +449,7 @@ const ClassifiedBlog = ({ isAdd }) => {
                     <TextField
                       type="text"
                       id={name}
-                      label="Phòng"
+                      label="Danh sách số phòng"
                       value={value}
                       inputProps={{ maxLength: 100 }}
                       onBlur={onBlur}
@@ -446,7 +466,7 @@ const ClassifiedBlog = ({ isAdd }) => {
                     field: { value, name, ref, onBlur, onChange }
                   }) => (
                     <TextField
-                      type="text"
+                      type="Danh sách hướng"
                       id={name}
                       label="Hướng"
                       value={value}
@@ -467,7 +487,7 @@ const ClassifiedBlog = ({ isAdd }) => {
                     <TextField
                       type="text"
                       id={name}
-                      label="Hợp pháp"
+                      label="Danh sách pháp lý"
                       value={value}
                       inputProps={{ maxLength: 100 }}
                       onBlur={onBlur}
@@ -486,7 +506,7 @@ const ClassifiedBlog = ({ isAdd }) => {
                     <TextField
                       type="text"
                       id={name}
-                      label="Loại công việc"
+                      label="Ngành nghề"
                       value={value}
                       inputProps={{ maxLength: 100 }}
                       onBlur={onBlur}
@@ -524,7 +544,7 @@ const ClassifiedBlog = ({ isAdd }) => {
                     <TextField
                       type="text"
                       id={name}
-                      label="Lương"
+                      label="Khoảng lương"
                       value={value}
                       inputProps={{ maxLength: 100 }}
                       onBlur={onBlur}
@@ -587,7 +607,7 @@ const ClassifiedBlog = ({ isAdd }) => {
                     <TextField
                       type="text"
                       id={name}
-                      label="Học vấn"
+                      label="Trình độ học vấn"
                       value={value}
                       inputProps={{ maxLength: 100 }}
                       onBlur={onBlur}
@@ -606,7 +626,7 @@ const ClassifiedBlog = ({ isAdd }) => {
                     <TextField
                       type="text"
                       id={name}
-                      label="Mã nhãn hiệu"
+                      label="Hãng"
                       value={value}
                       inputProps={{ maxLength: 50 }}
                       onBlur={onBlur}
@@ -625,7 +645,7 @@ const ClassifiedBlog = ({ isAdd }) => {
                     <TextField
                       type="text"
                       id={name}
-                      label="Mã model"
+                      label="Dòng xe"
                       value={value}
                       inputProps={{ maxLength: 50 }}
                       onBlur={onBlur}
@@ -644,7 +664,7 @@ const ClassifiedBlog = ({ isAdd }) => {
                     <TextField
                       type="text"
                       id={name}
-                      label="Đời xe"
+                      label="Nằm sản xuất/ Năm đăng ký"
                       value={value}
                       inputProps={{ maxLength: 10 }}
                       onBlur={onBlur}
@@ -663,7 +683,7 @@ const ClassifiedBlog = ({ isAdd }) => {
                     <TextField
                       type="text"
                       id={name}
-                      label="Tình trạng xe"
+                      label="Tình trạng (Đã sử dụng/mới)"
                       value={value}
                       inputProps={{ maxLength: 100 }}
                       onBlur={onBlur}
@@ -682,7 +702,7 @@ const ClassifiedBlog = ({ isAdd }) => {
                     <TextField
                       type="text"
                       id={name}
-                      label="Loại xe"
+                      label="Kiểu dáng xe ô tô"
                       value={value}
                       inputProps={{ maxLength: 100 }}
                       onBlur={onBlur}
@@ -701,7 +721,7 @@ const ClassifiedBlog = ({ isAdd }) => {
                     <TextField
                       type="text"
                       id={name}
-                      label="Nhiên liệu"
+                      label="Nhiên liệu ô tô"
                       value={value}
                       inputProps={{ maxLength: 100 }}
                       onBlur={onBlur}
@@ -720,7 +740,7 @@ const ClassifiedBlog = ({ isAdd }) => {
                     <TextField
                       type="text"
                       id={name}
-                      label="Xuất xứ xe"
+                      label="Xuất xứ"
                       value={value}
                       inputProps={{ maxLength: 100 }}
                       onBlur={onBlur}
@@ -739,7 +759,7 @@ const ClassifiedBlog = ({ isAdd }) => {
                     <TextField
                       type="text"
                       id={name}
-                      label="Loại xe máy"
+                      label="Kiểu dáng xe máy"
                       value={value}
                       inputProps={{ maxLength: 100 }}
                       onBlur={onBlur}
@@ -758,7 +778,7 @@ const ClassifiedBlog = ({ isAdd }) => {
                     <TextField
                       type="text"
                       id={name}
-                      label="Công suất"
+                      label="Dung tích xe máy"
                       value={value}
                       inputProps={{ maxLength: 100 }}
                       onBlur={onBlur}
