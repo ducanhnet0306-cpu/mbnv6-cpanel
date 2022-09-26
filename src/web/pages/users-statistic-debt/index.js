@@ -1,9 +1,14 @@
 import FileDownloadIcon from '@mui/icons-material/FileDownload';
 import { Button, Stack, TextField } from '@mui/material';
-import { BackdropLoading, ComboBox, SelectFilter } from 'components/common';
-import CustomButton from 'components/common/custom-button';
-import SimpleTable from 'components/common/simple-table-design';
+import {
+  BackdropLoading,
+  ComboBox,
+  SelectFilter,
+  CustomButton,
+  SimpleTable
+} from 'components/common';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
+import { useIsMobile } from 'hooks';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { parse, stringify } from 'query-string';
@@ -20,8 +25,10 @@ import {
 import { downloadLink } from 'utils/download';
 
 const limit = 20;
-
-const BC_data = [{ label: 'Thống kê' }, { label: 'Công nợ' }];
+const defaultSx = { width: 250 };
+const defaultSize = 'small';
+const defaultSpacing = 2;
+const BC_data = [{ label: 'Thống kê công nợ' }];
 
 // const HEADER = ['', 'deposit_', 'refund_', 'transfer_'];
 // const HEADERNAME = ['Công nợ', 'Nạp tiền', 'Huỷ nạp tiền', 'Chuyển tiền'];
@@ -86,6 +93,7 @@ const TransferClick = row => (
 export default function Listing() {
   const router = useRouter();
   const dispatch = useDispatch();
+  const isMobile = useIsMobile();
 
   const { getStatisticDebtListing } = useSelector(x => x.user);
   const { result } = getStatisticDebtListing;
@@ -223,43 +231,47 @@ export default function Listing() {
   return (
     <Page BreadcrumbRender={<BreadCrumb options={BC_data} />}>
       <Box fullWidth>
-        <Stack direction="row" gap={2} flexWrap="wrap">
+        <Stack direction="row" spacing={defaultSpacing}>
           <ComboBox
-            sx={{ minWidth: 200, flexBasis: 0 }}
-            size="small"
-            options={DateFilterData}
             label="Tháng"
+            options={DateFilterData}
             value={input.statistic_date}
             onChange={handleChange('statistic_date')}
             error={input.statistic_date === null}
+            size={defaultSize}
+            sx={defaultSx}
           />
 
           <SelectFilter
-            sx={{ width: 200 }}
-            dataSource={KeywordTypeData}
             label="Loại từ khoá"
+            dataSource={KeywordTypeData}
             onChange={handleChange('keyword_type')}
             value={input.keyword_type}
-            size="small"
+            size={defaultSize}
+            sx={defaultSx}
           />
-
           <TextField
-            sx={{ width: 400 }}
             label="Từ khoá"
             variant="outlined"
             onBlur={handleBlur}
             defaultValue={input.keyword}
-            size="small"
+            sx={defaultSx}
+            size={defaultSize}
           />
-
+        </Stack>
+        <Stack
+          direction="row"
+          justifyContent={isMobile ? 'space-between' : null}
+          spacing={defaultSpacing}
+          mt={2}
+        >
           <CustomButton
-            sx={{ minWidth: 100 }}
+            content="Tìm kiếm"
+            theme="buttonSearchSm"
             onClick={() => handleSearch({ offset: 0 })}
             disabled={
               getStatisticDebtListing.loading || input.statistic_date === null
             }
-            content="Tìm kiếm"
-            theme="buttonSearchSm"
           />
 
           <CustomButton
