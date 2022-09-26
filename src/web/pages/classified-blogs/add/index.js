@@ -1,0 +1,758 @@
+import * as yup from 'yup';
+import { Container, Divider, Stack, TextField } from '@mui/material';
+import { Controller, useForm } from 'react-hook-form';
+import { useDispatch, useSelector } from 'react-redux';
+import { CustomButton, SnackbarWrapper } from 'components/common';
+import { MainContent, BreadCrumb, Page } from 'components/layout/common';
+import { resources } from 'resources';
+import { classifiedBlogAction } from 'redux/actions';
+import { yupResolver } from '@hookform/resolvers/yup';
+import { onlyNumeric } from 'utils';
+import { useRouter } from 'next/router';
+import Head from 'next/head';
+
+const addClassifiedBlogSchema = yup
+  .object()
+  .shape({
+    code: yup
+      .string()
+      .required(resources.classifiedBlog.classifiedBlogCodeIsRequired)
+      .min(2, resources.classifiedBlog.classifiedBlogCodeIsInvalid)
+      .matches(
+        onlyNumeric,
+        resources.classifiedBlog.classifiedBlogCodeIsInvalid
+      ),
+    name: yup
+      .string()
+      .required(resources.classifiedBlog.classifiedBlogNameIsRequired),
+    salary: yup
+      .string()
+      .required(resources.classifiedBlog.classifiedBlogSalaryIsRequired),
+    experience: yup
+      .string()
+      .required(resources.classifiedBlog.classifiedBlogExperienceIsRequired),
+    sort: yup
+      .number()
+      .min(0, resources.classifiedBlog.classifiedBlogSortIsInvalid)
+  })
+  .required();
+
+const AddClassifiedBlog = () => {
+  // Init.
+  const router = useRouter();
+
+  const dispatch = useDispatch();
+
+  const { message, open } = useSelector(state => state.classifiedBlog);
+
+  const {
+    control,
+    handleSubmit,
+    reset,
+    formState: { errors, isSubmitting, isDirty }
+  } = useForm({
+    resolver: yupResolver(addClassifiedBlogSchema),
+    mode: 'onBlur',
+    defaultValues: {
+      code: '',
+      name: '',
+      salary: '',
+      experience: '',
+      sort: 0
+    }
+  });
+
+  // Effects.
+
+  // Functions.
+  const handleClean = () => {
+    dispatch(classifiedBlogAction.cleanMessage());
+  };
+
+  const onSubmit = (data, e) => {
+    e.preventDefault();
+
+    dispatch(classifiedBlogAction.addClassifiedBlog.request({ ...data }));
+
+    reset(
+      { ...null },
+      {
+        keepDirty: false,
+        keepDefaultValues: true,
+        keepValues: false
+      }
+    );
+  };
+
+  // Render.
+  return (
+    <MainContent>
+      <Head>
+        <title>SEO | Thêm mới Blog</title>
+      </Head>
+      <Page
+        BreadcrumbRender={
+          <BreadCrumb options={[{ label: 'Blogs' }, { label: 'Thêm mới' }]} />
+        }
+      >
+        <Container maxWidth="sm">
+          <form onSubmit={handleSubmit(onSubmit)}>
+            <Stack spacing={2} divider={<Divider flexItem />}>
+              <>
+                <Controller
+                  name="code"
+                  control={control}
+                  render={({
+                    field: { value, name, ref, onBlur, onChange }
+                  }) => (
+                    <TextField
+                      type="text"
+                      id={name}
+                      label="Code"
+                      value={value}
+                      inputProps={{ maxLength: 100 }}
+                      onBlur={onBlur}
+                      onChange={onChange}
+                      error={!!errors.code}
+                      helperText={errors.code ? errors.code?.message : ''}
+                      inputRef={ref}
+                    />
+                  )}
+                />
+
+                <Controller
+                  name="name"
+                  control={control}
+                  render={({
+                    field: { value, name, ref, onBlur, onChange }
+                  }) => (
+                    <TextField
+                      type="text"
+                      id={name}
+                      label="Name"
+                      value={value}
+                      inputProps={{ maxLength: 100 }}
+                      onBlur={onBlur}
+                      onChange={onChange}
+                      error={!!errors.name}
+                      helperText={errors.name ? errors.name?.message : ''}
+                      inputRef={ref}
+                    />
+                  )}
+                />
+
+                <Controller
+                  name="p"
+                  control={control}
+                  render={({
+                    field: { value, name, ref, onBlur, onChange }
+                  }) => (
+                    <TextField
+                      type="text"
+                      id={name}
+                      label="P"
+                      value={value}
+                      inputProps={{ maxLength: 100 }}
+                      onBlur={onBlur}
+                      onChange={onChange}
+                      inputRef={ref}
+                    />
+                  )}
+                />
+
+                <Controller
+                  name="sort"
+                  control={control}
+                  render={({
+                    field: { value, name, ref, onBlur, onChange }
+                  }) => (
+                    <TextField
+                      type="number"
+                      id={name}
+                      label="Sort"
+                      value={value}
+                      onBlur={onBlur}
+                      onChange={onChange}
+                      error={!!errors.sort}
+                      helperText={errors.sort ? errors.sort?.message : ''}
+                      inputRef={ref}
+                    />
+                  )}
+                />
+
+                <Controller
+                  name="category_id"
+                  control={control}
+                  render={({
+                    field: { value, name, ref, onBlur, onChange }
+                  }) => (
+                    <TextField
+                      type="text"
+                      id={name}
+                      label="Mã danh mục"
+                      value={value}
+                      inputProps={{ maxLength: 50 }}
+                      onBlur={onBlur}
+                      onChange={onChange}
+                      inputRef={ref}
+                    />
+                  )}
+                />
+
+                <Controller
+                  name="subcategory_id"
+                  control={control}
+                  render={({
+                    field: { value, name, ref, onBlur, onChange }
+                  }) => (
+                    <TextField
+                      type="text"
+                      id={name}
+                      label="Mã danh mục con"
+                      value={value}
+                      inputProps={{ maxLength: 50 }}
+                      onBlur={onBlur}
+                      onChange={onChange}
+                      inputRef={ref}
+                    />
+                  )}
+                />
+
+                <Controller
+                  name="city_id"
+                  control={control}
+                  render={({
+                    field: { value, name, ref, onBlur, onChange }
+                  }) => (
+                    <TextField
+                      type="text"
+                      id={name}
+                      label="Mã thành phố"
+                      value={value}
+                      inputProps={{ maxLength: 50 }}
+                      onBlur={onBlur}
+                      onChange={onChange}
+                      inputRef={ref}
+                    />
+                  )}
+                />
+
+                <Controller
+                  name="district_id"
+                  control={control}
+                  render={({
+                    field: { value, name, ref, onBlur, onChange }
+                  }) => (
+                    <TextField
+                      type="text"
+                      id={name}
+                      label="Mã quận"
+                      value={value}
+                      inputProps={{ maxLength: 50 }}
+                      onBlur={onBlur}
+                      onChange={onChange}
+                      inputRef={ref}
+                    />
+                  )}
+                />
+
+                <Controller
+                  name="street_id"
+                  control={control}
+                  render={({
+                    field: { value, name, ref, onBlur, onChange }
+                  }) => (
+                    <TextField
+                      type="text"
+                      id={name}
+                      label="Mã đường"
+                      value={value}
+                      inputProps={{ maxLength: 50 }}
+                      onBlur={onBlur}
+                      onChange={onChange}
+                      inputRef={ref}
+                    />
+                  )}
+                />
+
+                <Controller
+                  name="project_id"
+                  control={control}
+                  render={({
+                    field: { value, name, ref, onBlur, onChange }
+                  }) => (
+                    <TextField
+                      type="text"
+                      id={name}
+                      label="Mã dự án"
+                      value={value}
+                      inputProps={{ maxLength: 50 }}
+                      onBlur={onBlur}
+                      onChange={onChange}
+                      inputRef={ref}
+                    />
+                  )}
+                />
+
+                <Controller
+                  name="property_type"
+                  control={control}
+                  render={({
+                    field: { value, name, ref, onBlur, onChange }
+                  }) => (
+                    <TextField
+                      type="text"
+                      id={name}
+                      label="Loại tài sản"
+                      value={value}
+                      inputProps={{ maxLength: 100 }}
+                      onBlur={onBlur}
+                      onChange={onChange}
+                      inputRef={ref}
+                    />
+                  )}
+                />
+
+                <Controller
+                  name="property_subtype"
+                  control={control}
+                  render={({
+                    field: { value, name, ref, onBlur, onChange }
+                  }) => (
+                    <TextField
+                      type="text"
+                      id={name}
+                      label="Loại tài sản phụ"
+                      value={value}
+                      inputProps={{ maxLength: 100 }}
+                      onBlur={onBlur}
+                      onChange={onChange}
+                      inputRef={ref}
+                    />
+                  )}
+                />
+
+                <Controller
+                  name="price"
+                  control={control}
+                  render={({
+                    field: { value, name, ref, onBlur, onChange }
+                  }) => (
+                    <TextField
+                      type="text"
+                      id={name}
+                      label="Giá"
+                      value={value}
+                      inputProps={{ maxLength: 100 }}
+                      onBlur={onBlur}
+                      onChange={onChange}
+                      inputRef={ref}
+                    />
+                  )}
+                />
+
+                <Controller
+                  name="area"
+                  control={control}
+                  render={({
+                    field: { value, name, ref, onBlur, onChange }
+                  }) => (
+                    <TextField
+                      type="text"
+                      id={name}
+                      label="Khu vực"
+                      value={value}
+                      inputProps={{ maxLength: 100 }}
+                      onBlur={onBlur}
+                      onChange={onChange}
+                      inputRef={ref}
+                    />
+                  )}
+                />
+
+                <Controller
+                  name="rooms"
+                  control={control}
+                  render={({
+                    field: { value, name, ref, onBlur, onChange }
+                  }) => (
+                    <TextField
+                      type="text"
+                      id={name}
+                      label="Rooms"
+                      value={value}
+                      inputProps={{ maxLength: 100 }}
+                      onBlur={onBlur}
+                      onChange={onChange}
+                      inputRef={ref}
+                    />
+                  )}
+                />
+
+                <Controller
+                  name="directions"
+                  control={control}
+                  render={({
+                    field: { value, name, ref, onBlur, onChange }
+                  }) => (
+                    <TextField
+                      type="text"
+                      id={name}
+                      label="Directions"
+                      value={value}
+                      inputProps={{ maxLength: 100 }}
+                      onBlur={onBlur}
+                      onChange={onChange}
+                      inputRef={ref}
+                    />
+                  )}
+                />
+
+                <Controller
+                  name="legals"
+                  control={control}
+                  render={({
+                    field: { value, name, ref, onBlur, onChange }
+                  }) => (
+                    <TextField
+                      type="text"
+                      id={name}
+                      label="Legals"
+                      value={value}
+                      inputProps={{ maxLength: 100 }}
+                      onBlur={onBlur}
+                      onChange={onChange}
+                      inputRef={ref}
+                    />
+                  )}
+                />
+
+                <Controller
+                  name="job_type"
+                  control={control}
+                  render={({
+                    field: { value, name, ref, onBlur, onChange }
+                  }) => (
+                    <TextField
+                      type="text"
+                      id={name}
+                      label="Loại công việc"
+                      value={value}
+                      inputProps={{ maxLength: 100 }}
+                      onBlur={onBlur}
+                      onChange={onChange}
+                      inputRef={ref}
+                    />
+                  )}
+                />
+
+                <Controller
+                  name="contract_type"
+                  control={control}
+                  render={({
+                    field: { value, name, ref, onBlur, onChange }
+                  }) => (
+                    <TextField
+                      type="text"
+                      id={name}
+                      label="Loại hợp đồng"
+                      value={value}
+                      inputProps={{ maxLength: 100 }}
+                      onBlur={onBlur}
+                      onChange={onChange}
+                      inputRef={ref}
+                    />
+                  )}
+                />
+
+                <Controller
+                  name="salary"
+                  control={control}
+                  render={({
+                    field: { value, name, ref, onBlur, onChange }
+                  }) => (
+                    <TextField
+                      type="text"
+                      id={name}
+                      label="Lương"
+                      value={value}
+                      inputProps={{ maxLength: 100 }}
+                      onBlur={onBlur}
+                      onChange={onChange}
+                      error={!!errors.salary}
+                      helperText={errors.salary ? errors.salary?.message : ''}
+                      inputRef={ref}
+                    />
+                  )}
+                />
+
+                <Controller
+                  name="experience"
+                  control={control}
+                  render={({
+                    field: { value, name, ref, onBlur, onChange }
+                  }) => (
+                    <TextField
+                      type="text"
+                      id={name}
+                      label="Kinh nghiệm"
+                      value={value}
+                      inputProps={{ maxLength: 2 }}
+                      onBlur={onBlur}
+                      onChange={onChange}
+                      error={!!errors.experience}
+                      helperText={
+                        errors.experience ? errors.experience?.message : ''
+                      }
+                      inputRef={ref}
+                    />
+                  )}
+                />
+
+                <Controller
+                  name="gender"
+                  control={control}
+                  render={({
+                    field: { value, name, ref, onBlur, onChange }
+                  }) => (
+                    <TextField
+                      type="text"
+                      id={name}
+                      label="Giới tính"
+                      value={value}
+                      inputProps={{ maxLength: 50 }}
+                      onBlur={onBlur}
+                      onChange={onChange}
+                      inputRef={ref}
+                    />
+                  )}
+                />
+
+                <Controller
+                  name="education"
+                  control={control}
+                  render={({
+                    field: { value, name, ref, onBlur, onChange }
+                  }) => (
+                    <TextField
+                      type="text"
+                      id={name}
+                      label="Học vấn"
+                      value={value}
+                      inputProps={{ maxLength: 100 }}
+                      onBlur={onBlur}
+                      onChange={onChange}
+                      inputRef={ref}
+                    />
+                  )}
+                />
+
+                <Controller
+                  name="brand_id"
+                  control={control}
+                  render={({
+                    field: { value, name, ref, onBlur, onChange }
+                  }) => (
+                    <TextField
+                      type="text"
+                      id={name}
+                      label="Mã nhãn hiệu"
+                      value={value}
+                      inputProps={{ maxLength: 50 }}
+                      onBlur={onBlur}
+                      onChange={onChange}
+                      inputRef={ref}
+                    />
+                  )}
+                />
+
+                <Controller
+                  name="model_id"
+                  control={control}
+                  render={({
+                    field: { value, name, ref, onBlur, onChange }
+                  }) => (
+                    <TextField
+                      type="text"
+                      id={name}
+                      label="Mã model"
+                      value={value}
+                      inputProps={{ maxLength: 50 }}
+                      onBlur={onBlur}
+                      onChange={onChange}
+                      inputRef={ref}
+                    />
+                  )}
+                />
+
+                <Controller
+                  name="vehicle_year"
+                  control={control}
+                  render={({
+                    field: { value, name, ref, onBlur, onChange }
+                  }) => (
+                    <TextField
+                      type="text"
+                      id={name}
+                      label="Đời xe"
+                      value={value}
+                      inputProps={{ maxLength: 10 }}
+                      onBlur={onBlur}
+                      onChange={onChange}
+                      inputRef={ref}
+                    />
+                  )}
+                />
+
+                <Controller
+                  name="vehicle_status"
+                  control={control}
+                  render={({
+                    field: { value, name, ref, onBlur, onChange }
+                  }) => (
+                    <TextField
+                      type="text"
+                      id={name}
+                      label="Tình trạng xe"
+                      value={value}
+                      inputProps={{ maxLength: 100 }}
+                      onBlur={onBlur}
+                      onChange={onChange}
+                      inputRef={ref}
+                    />
+                  )}
+                />
+
+                <Controller
+                  name="car_type"
+                  control={control}
+                  render={({
+                    field: { value, name, ref, onBlur, onChange }
+                  }) => (
+                    <TextField
+                      type="text"
+                      id={name}
+                      label="Loại xe"
+                      value={value}
+                      inputProps={{ maxLength: 100 }}
+                      onBlur={onBlur}
+                      onChange={onChange}
+                      inputRef={ref}
+                    />
+                  )}
+                />
+
+                <Controller
+                  name="car_fuel"
+                  control={control}
+                  render={({
+                    field: { value, name, ref, onBlur, onChange }
+                  }) => (
+                    <TextField
+                      type="text"
+                      id={name}
+                      label="Nhiên liệu"
+                      value={value}
+                      inputProps={{ maxLength: 100 }}
+                      onBlur={onBlur}
+                      onChange={onChange}
+                      inputRef={ref}
+                    />
+                  )}
+                />
+
+                <Controller
+                  name="vehicle_origin"
+                  control={control}
+                  render={({
+                    field: { value, name, ref, onBlur, onChange }
+                  }) => (
+                    <TextField
+                      type="text"
+                      id={name}
+                      label="Xuất xứ xe"
+                      value={value}
+                      inputProps={{ maxLength: 100 }}
+                      onBlur={onBlur}
+                      onChange={onChange}
+                      inputRef={ref}
+                    />
+                  )}
+                />
+
+                <Controller
+                  name="motorbike_type"
+                  control={control}
+                  render={({
+                    field: { value, name, ref, onBlur, onChange }
+                  }) => (
+                    <TextField
+                      type="text"
+                      id={name}
+                      label="Loại xe máy"
+                      value={value}
+                      inputProps={{ maxLength: 100 }}
+                      onBlur={onBlur}
+                      onChange={onChange}
+                      inputRef={ref}
+                    />
+                  )}
+                />
+
+                <Controller
+                  name="motorbike_capacity"
+                  control={control}
+                  render={({
+                    field: { value, name, ref, onBlur, onChange }
+                  }) => (
+                    <TextField
+                      type="text"
+                      id={name}
+                      label="Công suất"
+                      value={value}
+                      inputProps={{ maxLength: 100 }}
+                      onBlur={onBlur}
+                      onChange={onChange}
+                      inputRef={ref}
+                    />
+                  )}
+                />
+              </>
+
+              <Stack
+                direction={'row'}
+                spacing={2}
+                justifyContent="space-between"
+              >
+                <CustomButton
+                  content="Quay lại"
+                  theme="buttonBackSm"
+                  onClick={() => router.back()}
+                />
+
+                <CustomButton
+                  content="Thêm mới"
+                  theme="buttonCreateSm"
+                  type="submit"
+                  disabled={!isDirty || isSubmitting}
+                />
+              </Stack>
+            </Stack>
+          </form>
+        </Container>
+      </Page>
+
+      {message && (
+        <SnackbarWrapper
+          key={message.type}
+          open={open}
+          handleClose={() => handleClean()}
+          color={message.type}
+          content={message.content}
+        />
+      )}
+    </MainContent>
+  );
+};
+
+export default AddClassifiedBlog;

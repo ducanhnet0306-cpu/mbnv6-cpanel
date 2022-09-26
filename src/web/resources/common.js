@@ -410,5 +410,15 @@ export const resources = {
     codeIsRequired: 'Thiếu thông tin Mã',
     nameIsRequired: 'Thiếu thông tin Tên',
     subjectIsRequired: 'Thiếu thông tin Tiêu đề'
+  },
+
+  classifiedBlog: {
+    classifiedBlogCodeIsRequired: 'Thiếu thông tin mã blog',
+    classifiedBlogCodeIsInvalid: 'Mã blog là chuỗi gồm 2 ký tự số',
+    classifiedBlogNameIsRequired: 'Thiếu thông tin tên blog',
+    classifiedBlogNameIsInvalid: 'Tên blog phải có ít nhất 1 ký tự',
+    classifiedBlogSalaryIsRequired: 'Thiếu thông tin lương',
+    classifiedBlogExperienceIsRequired: 'Thiếu thông tin kinh nghiệm',
+    classifiedBlogSortIsInvalid: 'Sort phải lớn hơn hoặc bằng 0'
   }
 };

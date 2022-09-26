@@ -50,3 +50,4 @@ export * from './classified-schedule-services';
 export * from './filter-range-services';
 export * from './service-price-services';
 export * from './template-services';
+export * from './classified-blog-services';

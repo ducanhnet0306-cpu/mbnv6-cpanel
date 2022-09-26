@@ -51,3 +51,4 @@ export * from './classified-schedule-action';
 export * from './filter-range-action';
 export * from './service-price-action';
 export * from './template-action';
+export * from './classified-blog-action';
