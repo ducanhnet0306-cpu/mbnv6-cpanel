@@ -1,5 +1,4 @@
 import * as yup from 'yup';
-
 import {
   FormControl,
   InputLabel,
@@ -9,9 +8,9 @@ import {
   TextField
 } from '@mui/material';
 import { Controller, useForm } from 'react-hook-form';
-import { Loading, SnackbarWrapper } from 'components/common';
+import { BackdropLoading, SnackbarWrapper } from 'components/common';
 import { useDispatch, useSelector } from 'react-redux';
-import { BreadCrumb, MainContent, Page } from 'components/layout/common';
+import { BreadCrumb, Page } from 'components/layout/common';
 import { functionAction } from 'redux/actions';
 import { memo } from 'react';
 import { onlyAlphabetAndNumeric } from 'utils';
@@ -21,6 +20,9 @@ import styles from 'pages/functions/function.module.scss';
 import { yupResolver } from '@hookform/resolvers/yup';
 import CustomButton from 'components/common/custom-button';
 import { useRouter } from 'next/router';
+
+const defaultSx = { background: 'white' };
+const defaultSize = 'small';
 
 const addFunctionSchema = yup
   .object()
@@ -81,138 +83,142 @@ const AddFunction = () => {
 
   return (
     <>
-      <MainContent>
-        <Page
-          BreadcrumbRender={
-            <BreadCrumb
-              options={[
-                {
-                  label: 'Chức năng',
-                  uri:
-                    '/functions#' +
-                    stringify({ offset, limit, keyword, is_active })
-                },
-                { label: 'Thêm mới' }
-              ]}
+      <Page
+        BreadcrumbRender={
+          <BreadCrumb
+            options={[
+              {
+                label: 'Chức năng',
+                uri:
+                  '/functions#' +
+                  stringify({ offset, limit, keyword, is_active })
+              },
+              { label: 'Thêm mới' }
+            ]}
+          />
+        }
+      >
+        <BackdropLoading loading={loading} />
+        <form className={styles.formStyle} onSubmit={handleSubmit(onSubmit)}>
+          <Stack spacing={2} sx={{ maxWidth: 500 }}>
+            <Controller
+              name="code"
+              control={control}
+              render={({ field: { onChange, onBlur, value, name, ref } }) => (
+                <TextField
+                  id={name}
+                  label="Mã chức năng"
+                  type="text"
+                  value={value}
+                  inputProps={{ maxLength: 50 }}
+                  onChange={onChange}
+                  onBlur={onBlur}
+                  error={!!errors.code}
+                  helperText={errors.code ? errors.code?.message : ''}
+                  inputRef={ref}
+                  sx={defaultSx}
+                  size={defaultSize}
+                />
+              )}
             />
-          }
-        >
-          <form className={styles.formStyle} onSubmit={handleSubmit(onSubmit)}>
-            <Loading loading={loading} />
-            <Stack direction="column" spacing={5}>
-              <Controller
-                name="code"
-                control={control}
-                render={({ field: { onChange, onBlur, value, name, ref } }) => (
-                  <TextField
-                    id={name}
-                    label="Mã chức năng"
-                    type="text"
-                    value={value}
-                    inputProps={{ maxLength: 50 }}
-                    onChange={onChange}
-                    onBlur={onBlur}
-                    error={!!errors.code}
-                    helperText={errors.code ? errors.code?.message : ''}
-                    inputRef={ref}
-                  />
-                )}
-              />
 
-              <Controller
-                name="name"
-                control={control}
-                render={({ field: { onChange, onBlur, value, name, ref } }) => (
-                  <TextField
-                    id={name}
-                    label="Tên chức năng"
-                    type="text"
-                    value={value}
-                    inputProps={{ maxLength: 150 }}
-                    onChange={onChange}
-                    onBlur={onBlur}
-                    error={!!errors.name}
-                    helperText={errors.name ? errors.name?.message : ''}
-                    inputRef={ref}
-                  />
-                )}
-              />
-
-              <Controller
-                name="description"
-                control={control}
-                render={({ field: { onChange, onBlur, value, name, ref } }) => (
-                  <TextField
-                    id={name}
-                    label="Mô tả"
-                    value={value}
-                    onChange={onChange}
-                    onBlur={onBlur}
-                    inputRef={ref}
-                  />
-                )}
-              />
-
-              <Controller
-                name="is_active"
-                control={control}
-                render={({ field: { onChange, onBlur, value, name } }) => (
-                  <FormControl style={{ width: 200 }}>
-                    <InputLabel id="is-active-label" variant="outlined">
-                      Active
-                    </InputLabel>
-                    <Select
-                      defaultValue={0}
-                      labelId="is-active-label"
-                      id={name}
-                      label="Active"
-                      variant="outlined"
-                      value={value}
-                      onChange={onChange}
-                      onBlur={onBlur}
-                    >
-                      <MenuItem value="true">Sử dụng</MenuItem>
-                      <MenuItem value="false">Không sử dụng</MenuItem>
-                    </Select>
-                  </FormControl>
-                )}
-              />
-
-              <Stack direction="row" spacing={3} sx={{ alignSelf: 'flex-end' }}>
-                <CustomButton
-                  content="Đặt lại"
-                  disabled={!isDirty}
-                  onClick={() =>
-                    reset(
-                      { ...null },
-                      {
-                        keepDirty: false,
-                        keepDefaultValues: true
-                      }
-                    )
-                  }
+            <Controller
+              name="name"
+              control={control}
+              render={({ field: { onChange, onBlur, value, name, ref } }) => (
+                <TextField
+                  id={name}
+                  label="Tên chức năng"
+                  type="text"
+                  value={value}
+                  inputProps={{ maxLength: 150 }}
+                  onChange={onChange}
+                  onBlur={onBlur}
+                  error={!!errors.name}
+                  helperText={errors.name ? errors.name?.message : ''}
+                  inputRef={ref}
+                  sx={defaultSx}
+                  size={defaultSize}
                 />
-                <CustomButton
-                  theme="buttonCreateSm"
-                  content="Thêm"
-                  disabled={!isDirty || isSubmitting}
-                  type="submit"
+              )}
+            />
+
+            <Controller
+              name="description"
+              control={control}
+              render={({ field: { onChange, onBlur, value, name, ref } }) => (
+                <TextField
+                  id={name}
+                  label="Mô tả"
+                  value={value}
+                  onChange={onChange}
+                  onBlur={onBlur}
+                  inputRef={ref}
+                  sx={defaultSx}
+                  size={defaultSize}
                 />
-              </Stack>
+              )}
+            />
+
+            <Controller
+              name="is_active"
+              control={control}
+              render={({ field: { onChange, onBlur, value, name } }) => (
+                <FormControl sx={defaultSx} size={defaultSize}>
+                  <InputLabel id="is-active-label" variant="outlined">
+                    Active
+                  </InputLabel>
+                  <Select
+                    defaultValue={0}
+                    labelId="is-active-label"
+                    id={name}
+                    label="Active"
+                    variant="outlined"
+                    value={value}
+                    onChange={onChange}
+                    onBlur={onBlur}
+                  >
+                    <MenuItem value="true">Sử dụng</MenuItem>
+                    <MenuItem value="false">Không sử dụng</MenuItem>
+                  </Select>
+                </FormControl>
+              )}
+            />
+
+            <Stack direction="row" spacing={2} justifyContent="space-between">
+              <CustomButton
+                content="Đặt lại"
+                disabled={!isDirty}
+                onClick={() =>
+                  reset(
+                    { ...null },
+                    {
+                      keepDirty: false,
+                      keepDefaultValues: true
+                    }
+                  )
+                }
+              />
+              <CustomButton
+                theme="buttonCreateSm"
+                content="Thêm mới"
+                disabled={!isDirty || isSubmitting}
+                type="submit"
+              />
             </Stack>
-          </form>
+          </Stack>
+        </form>
 
-          {message && (
-            <SnackbarWrapper
-              key={message.type}
-              open={open}
-              handleClose={() => dispatch(functionAction.cleanMessage())}
-              color={message.type}
-              content={message.content}
-            />
-          )}
-        </Page>
-      </MainContent>
+        {message && (
+          <SnackbarWrapper
+            key={message.type}
+            open={open}
+            handleClose={() => dispatch(functionAction.cleanMessage())}
+            color={message.type}
+            content={message.content}
+          />
+        )}
+      </Page>
     </>
   );
 };

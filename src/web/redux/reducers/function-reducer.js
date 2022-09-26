@@ -1,11 +1,11 @@
-import { addIndex, getPageInfo } from '../../utils';
+import { addIndex, DEFAULT_MSG, getPageInfo, MSG_TYPES } from '../../utils';
 import { functionAction, singleFunctionActions } from '../actions';
 
 export const initialState = {
   isFirstLoad: true,
 
   loading: false,
-  message: { type: null, content: null },
+  message: { ...DEFAULT_MSG },
   open: false,
 
   func: { value: {}, _id: 0 },
@@ -57,7 +57,7 @@ function functionReducer(state = initialState, action) {
         ...state,
         loading: false,
         open: true,
-        message: { type: 'error', content: action.error.message }
+        message: { type: MSG_TYPES.ERROR, content: action.error?.message }
       };
     }
 
@@ -76,8 +76,7 @@ function functionReducer(state = initialState, action) {
           ...pageInfo,
           total: res.total
         },
-        loading: false,
-        message: null
+        loading: false
       };
     }
 
@@ -85,8 +84,7 @@ function functionReducer(state = initialState, action) {
       return {
         ...state,
         roles: { ...initialState.roles },
-        loading: true,
-        message: null
+        loading: true
       };
     }
 
@@ -96,7 +94,7 @@ function functionReducer(state = initialState, action) {
         isFirstLoad: false,
         loading: false,
         open: true,
-        message: { type: 'error', content: action.error.message }
+        message: { type: MSG_TYPES, content: action.error?.message }
       };
     }
 
@@ -115,8 +113,7 @@ function functionReducer(state = initialState, action) {
     case functionAction.getRolesByFunctionId.REQUEST: {
       return {
         ...state,
-        loading: true,
-        message: null
+        loading: true
       };
     }
 
@@ -125,7 +122,7 @@ function functionReducer(state = initialState, action) {
         ...initialState,
         loading: false,
         open: true,
-        message: { type: 'error', content: action.error.message }
+        message: { type: MSG_TYPES.ERROR, content: action.error?.message }
       };
     }
 
@@ -135,12 +132,12 @@ function functionReducer(state = initialState, action) {
         ...state,
         loading: false,
         open: true,
-        message: { type: 'success', content: action.response.message }
+        message: { type: MSG_TYPES.SUCCESS, content: action.response?.message }
       };
     }
 
     case functionAction.addFunction.REQUEST: {
-      return { ...state, loading: true, message: null };
+      return { ...state, loading: true };
     }
 
     case functionAction.addFunction.FAILURE: {
@@ -148,7 +145,7 @@ function functionReducer(state = initialState, action) {
         ...state,
         loading: false,
         open: true,
-        message: { type: 'error', content: action.error.message }
+        message: { type: MSG_TYPES.ERROR, content: action.error?.message }
       };
     }
 
@@ -159,12 +156,12 @@ function functionReducer(state = initialState, action) {
         func: { ...state.func, value: { ...p } },
         loading: false,
         open: true,
-        message: { type: 'success', content: action.response.message }
+        message: { type: MSG_TYPES.SUCCESS, content: action.response?.message }
       };
     }
 
     case functionAction.editFunction.REQUEST: {
-      return { ...state, loading: true, message: null };
+      return { ...state, loading: true };
     }
 
     case functionAction.editFunction.FAILURE: {
@@ -172,7 +169,7 @@ function functionReducer(state = initialState, action) {
         ...state,
         loading: true,
         open: true,
-        message: { type: 'error', content: action.error.message }
+        message: { type: MSG_TYPES.ERROR, content: action.error?.message }
       };
     }
 
@@ -188,15 +185,14 @@ function functionReducer(state = initialState, action) {
         },
         loading: false,
         open: true,
-        message: { type: 'success', content: action.response.message }
+        message: { type: MSG_TYPES.SUCCESS, content: action.response?.message }
       };
     }
 
     case functionAction.deleteFunction.REQUEST: {
       return {
         ...state,
-        loading: true,
-        message: null
+        loading: true
       };
     }
 
@@ -205,7 +201,7 @@ function functionReducer(state = initialState, action) {
         ...state,
         loading: false,
         open: true,
-        message: { type: 'error', content: action.error.message }
+        message: { type: MSG_TYPES.ERROR, content: action.error?.message }
       };
     }
 

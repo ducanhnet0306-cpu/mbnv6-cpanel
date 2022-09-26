@@ -1,14 +1,13 @@
-import { Button, Stack } from '@mui/material';
+import { Stack } from '@mui/material';
 import {
+  BackdropLoading,
   CustomInput,
-  DataTable,
-  SnackbarWrapper,
-  Title
+  SnackbarWrapper
 } from 'components/common';
 import { parse, stringify } from 'query-string';
 import { useDispatch, useSelector } from 'react-redux';
 import { useEffect, useMemo, useState } from 'react';
-import { Box, BreadCrumb, MainContent, Page } from 'components/layout/common';
+import { Box, BreadCrumb, Page } from 'components/layout/common';
 import { functionAction } from 'redux/actions';
 import { useRouter } from 'next/router';
 import CustomButton from 'components/common/custom-button';
@@ -113,7 +112,7 @@ const RolesByFunction = () => {
   );
 
   return (
-    <MainContent>
+    <>
       <Page
         BreadcrumbRender={
           <BreadCrumb
@@ -129,8 +128,9 @@ const RolesByFunction = () => {
           />
         }
       >
+        <BackdropLoading loading={loading} />
         <Box fullWidth>
-          <Stack direction="row" spacing={3}>
+          <Stack direction="row" spacing={2}>
             <CustomInput
               size="small"
               id="keyword"
@@ -142,7 +142,7 @@ const RolesByFunction = () => {
             />
             <CustomButton
               theme="buttonSearchSm"
-              content="Hiển thị"
+              content="Tìm kiếm"
               onClick={handlePost}
             />
           </Stack>
@@ -159,7 +159,7 @@ const RolesByFunction = () => {
         <Box
           fullWidth
           isPadding={false}
-          style={{ marginBottom: -24, overflow: 'hidden' }}
+          style={{ marginBottom: -14, overflow: 'visible' }}
         >
           <SimpleTable
             total={roles.total}
@@ -171,7 +171,7 @@ const RolesByFunction = () => {
           />
         </Box>
       </Page>
-    </MainContent>
+    </>
   );
 };
 

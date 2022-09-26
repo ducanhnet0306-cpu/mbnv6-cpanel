@@ -3,7 +3,7 @@ import styled, { keyframes } from 'styled-components';
 import { UPLOAD_IMAGE_STATUS } from 'utils';
 
 export const StepUploadImgWrapper = styled.div`
-  width: 572px;
+  width: 500px;
   display: flex;
   flex-direction: column;
   p {
@@ -102,6 +102,7 @@ export const UploadImageWrapper = styled.div`
   flex-direction: column;
   justify-content: center;
   align-items: center;
+  background: white;
   span {
     color: var(--default);
     font-size: 12px;

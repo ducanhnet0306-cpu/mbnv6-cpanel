@@ -1,13 +1,14 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import { LoadingButton } from '@mui/lab';
-import { Button, Stack, TextField } from '@mui/material';
+import { Stack, TextField } from '@mui/material';
 import {
+  BackdropLoading,
   Confirmation,
+  CustomButton,
   SelectFilter,
   Textarea,
-  Title,
   UploadExcel
 } from 'components/common';
+import { BreadCrumb, Page } from 'components/layout/common';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
@@ -26,9 +27,9 @@ import {
 import * as yup from 'yup';
 
 const defaultSize = 'small';
-const defaultSpacing = 3;
-const defaultSx = { width: 300 };
-const largeInputWidth = '600px';
+const defaultSpacing = 2;
+const defaultSx = { width: '100%', background: 'white' };
+const largeInputWidth = '500px';
 
 const site_id = +(process.env.SITE_ID || 1);
 
@@ -189,108 +190,116 @@ export const Template = ({ isAdd }) => {
         <title>{`${resources.template.pageTitle} | ${pageTitle}`}</title>
       </Head>
 
-      <Title name={pageTitle} />
+      <BackdropLoading loading={loading} />
 
-      <form onSubmit={handleSubmit(onSubmit)}>
-        <Stack spacing={defaultSpacing}>
-          <SelectFilter
-            sx={defaultSx}
-            size={defaultSize}
-            dataSource={websites}
-            label="Trang"
-            onChange={v => setValue('site_id', v)}
-            value={watch('site_id')}
-            disabled={!isAdd}
-          />
+      <Page BreadcrumbRender={<BreadCrumb options={[{ label: pageTitle }]} />}>
+        <form onSubmit={handleSubmit(onSubmit)}>
+          <Stack spacing={defaultSpacing} sx={{ maxWidth: 500 }}>
+            <SelectFilter
+              sx={defaultSx}
+              size={defaultSize}
+              dataSource={websites}
+              label="Trang"
+              onChange={v => setValue('site_id', v)}
+              value={watch('site_id')}
+              disabled={!isAdd}
+            />
 
-          <SelectFilter
-            sx={defaultSx}
-            size={defaultSize}
-            attribute={{ label: 'code', value: 'code' }}
-            dataSource={messageTypes}
-            label="Mã"
-            onChange={v =>
-              setValue('code', v, { shouldDirty: true, shouldValidate: true })
-            }
-            value={watch('code')}
-            error={!!errors.code}
-            errorMessage={errors.code?.message}
-          />
+            <SelectFilter
+              sx={defaultSx}
+              size={defaultSize}
+              attribute={{ label: 'code', value: 'code' }}
+              dataSource={messageTypes}
+              label="Mã"
+              onChange={v =>
+                setValue('code', v, { shouldDirty: true, shouldValidate: true })
+              }
+              value={watch('code')}
+              error={!!errors.code}
+              errorMessage={errors.code?.message}
+            />
 
-          <Controller
-            name="name"
-            control={control}
-            render={({ field }) => (
-              <TextField
-                {...field}
-                sx={defaultSx}
-                label="Tên"
-                size={defaultSize}
-                error={!!errors.name}
-                helperText={errors.name?.message}
+            <Controller
+              name="name"
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  sx={defaultSx}
+                  label="Tên"
+                  size={defaultSize}
+                  error={!!errors.name}
+                  helperText={errors.name?.message}
+                />
+              )}
+            />
+
+            <Controller
+              name="subject"
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  sx={defaultSx}
+                  label="Tiêu đề"
+                  size={defaultSize}
+                  error={!!errors.subject}
+                  helperText={errors.subject?.message}
+                />
+              )}
+            />
+
+            <Textarea
+              label="Nội dung"
+              name="body"
+              minRows={5}
+              variant="outlined"
+              sx={defaultSx}
+              width={largeInputWidth}
+              value={watch('body')}
+              onChange={onInputChange('body')}
+            />
+
+            <Textarea
+              label="Mô tả"
+              name="description"
+              minRows={5}
+              variant="outlined"
+              sx={defaultSx}
+              width={largeInputWidth}
+              value={watch('description')}
+              onChange={onInputChange('description')}
+            />
+
+            <UploadExcel
+              label="Template"
+              name="templates"
+              onChange={onFileChange}
+              files={templates}
+              width={largeInputWidth}
+            />
+
+            <Stack
+              spacing={defaultSpacing}
+              direction="row"
+              mt={2}
+              justifyContent="space-between"
+            >
+              <CustomButton
+                content="Lưu"
+                type="submit"
+                disabled={disabledSubmit()}
               />
-            )}
-          />
 
-          <Controller
-            name="subject"
-            control={control}
-            render={({ field }) => (
-              <TextField
-                {...field}
-                sx={{ width: largeInputWidth }}
-                label="Tiêu đề"
-                size={defaultSize}
-                error={!!errors.subject}
-                helperText={errors.subject?.message}
+              <CustomButton
+                content="Quay lại"
+                theme="buttonBackSm"
+                onClick={onBackToList}
               />
-            )}
-          />
-
-          <Textarea
-            label="Nội dung"
-            name="body"
-            minRows={5}
-            variant="outlined"
-            width={largeInputWidth}
-            value={watch('body')}
-            onChange={onInputChange('body')}
-          />
-
-          <Textarea
-            label="Mô tả"
-            name="description"
-            minRows={5}
-            variant="outlined"
-            width={largeInputWidth}
-            value={watch('description')}
-            onChange={onInputChange('description')}
-          />
-
-          <UploadExcel
-            label="Template"
-            name="templates"
-            onChange={onFileChange}
-            files={templates}
-            width={largeInputWidth}
-          />
-        </Stack>
-
-        <Stack spacing={defaultSpacing} direction="row" mt={3}>
-          <LoadingButton
-            type="submit"
-            variant="outlined"
-            loading={loading}
-            disabled={disabledSubmit()}
-          >
-            Lưu
-          </LoadingButton>
-
-          <Button variant="outlined" onClick={onBackToList}>
-            Quay lại danh sách
-          </Button>
-        </Stack>
-      </form>
+            </Stack>
+          </Stack>
+        </form>
+      </Page>
 
       <Confirmation
         title="Xác nhận tiếp tục thêm mới"

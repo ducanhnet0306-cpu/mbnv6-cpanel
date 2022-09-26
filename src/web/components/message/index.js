@@ -1,21 +1,16 @@
 import {
-  Backdrop,
-  Box,
-  CircularProgress,
   FormControl,
   InputLabel,
   MenuItem,
-  Paper,
   TextField,
   Select,
   FormControlLabel,
   Checkbox,
   Stack,
-  Button,
   FormHelperText
 } from '@mui/material';
-import { Title } from 'components/common';
-import { MainContent } from 'components/layout/common';
+import { BackdropLoading, CustomButton, Title } from 'components/common';
+import { BreadCrumb, Page } from 'components/layout/common';
 import { useEffect } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
@@ -27,8 +22,10 @@ import { websites, MSG_TYPES } from 'utils';
 import { toast } from 'react-toastify';
 import { useRouter } from 'next/router';
 import { resources } from 'resources';
+import Head from 'next/head';
 
 const defaultSize = 'small';
+const defaultSx = { background: 'white' };
 
 const schemaForm = yup
   .object({
@@ -142,152 +139,146 @@ const Message = ({ isUpdate }) => {
   };
 
   return (
-    <MainContent>
-      <Box>
-        <Title
-          name={
-            isUpdate ? 'Chỉnh sửa thông báo chung' : 'Thêm mới thông báo chung'
-          }
-        />
-        <br />
-        <Backdrop
-          open={isUpdate && loading}
-          sx={{ zIndex: theme => theme.zIndex.drawer + 1 }}
-        >
-          <CircularProgress />
-        </Backdrop>
-        <Paper sx={{ padding: 2 }} style={{ width: 400 }}>
-          <form onSubmit={handleSubmit(onSubmit)}>
-            <Stack spacing={2}>
-              <FormControl>
-                <InputLabel id="site_label">Site</InputLabel>
-                {websites.length > 0 && (
-                  <Controller
-                    name="site_id"
-                    control={control}
-                    render={({ field }) => (
-                      <Select
-                        {...field}
-                        variant="outlined"
-                        labelId="site_label"
-                        label="Site"
-                        size={defaultSize}
-                      >
-                        {websites.map(website => (
-                          <MenuItem key={website.value} value={website.value}>
-                            {website.label}
-                          </MenuItem>
-                        ))}
-                      </Select>
-                    )}
-                  />
-                )}
-              </FormControl>
-              <FormControl>
-                <InputLabel id="message_type_id_label">
-                  Loại thông báo
-                </InputLabel>
+    <>
+      <Head>
+        <Title>
+          {isUpdate ? 'Chỉnh sửa thông báo chung' : 'Thêm mới thông báo chung'}
+        </Title>
+      </Head>
+      <Page
+        BreadcrumbRender={
+          <BreadCrumb
+            options={[
+              isUpdate
+                ? { label: 'Chỉnh sửa thông báo chung' }
+                : { label: 'Thêm mới thông báo chung' }
+            ]}
+          />
+        }
+      >
+        <BackdropLoading loading={isUpdate && loading} />
+
+        <form onSubmit={handleSubmit(onSubmit)}>
+          <Stack spacing={2} sx={{ maxWidth: 500, mt: 1 }}>
+            <FormControl size={defaultSize} sx={defaultSx}>
+              <InputLabel id="site_label">Site</InputLabel>
+              {websites.length > 0 && (
                 <Controller
-                  name="message_type_id"
+                  name="site_id"
                   control={control}
-                  render={({ field: { value, onChange } }) => (
+                  render={({ field }) => (
                     <Select
+                      {...field}
                       variant="outlined"
-                      labelId="message_type_id_label"
-                      label="Loại thông báo"
-                      value={messageTypes.length > 0 ? value : ''}
-                      onChange={onChange}
-                      size={defaultSize}
-                      error={!!errors.messageTypeHasValue}
+                      labelId="site_label"
+                      label="Site"
                     >
-                      {messageTypes.map(message => (
-                        <MenuItem key={message.id} value={message.id}>
-                          {message.name}
+                      {websites.map(website => (
+                        <MenuItem key={website.value} value={website.value}>
+                          {website.label}
                         </MenuItem>
                       ))}
                     </Select>
                   )}
                 />
+              )}
+            </FormControl>
+            <FormControl size={defaultSize} sx={defaultSx}>
+              <InputLabel id="message_type_id_label">Loại thông báo</InputLabel>
+              <Controller
+                name="message_type_id"
+                control={control}
+                render={({ field: { value, onChange } }) => (
+                  <Select
+                    variant="outlined"
+                    labelId="message_type_id_label"
+                    label="Loại thông báo"
+                    value={messageTypes.length > 0 ? value : ''}
+                    onChange={onChange}
+                    error={!!errors.messageTypeHasValue}
+                  >
+                    {messageTypes.map(message => (
+                      <MenuItem key={message.id} value={message.id}>
+                        {message.name}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                )}
+              />
 
-                {!!errors.messageTypeHasValue && (
-                  <FormHelperText style={{ color: 'red' }}>
-                    {errors.messageTypeHasValue?.message}
-                  </FormHelperText>
-                )}
-              </FormControl>
-              <Controller
-                name="subject"
-                control={control}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    variant="outlined"
-                    label="Tiêu đề"
-                    size={defaultSize}
-                    error={!!errors.subject}
-                    helperText={errors.subject?.message}
-                  />
-                )}
-              />
-              <Controller
-                name="target_url"
-                control={control}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    variant="outlined"
-                    label="Link"
-                    size={defaultSize}
-                    error={!!errors.target_url}
-                    helperText={errors.target_url?.message}
-                  />
-                )}
-              />
-              <Controller
-                name="is_publish"
-                control={control}
-                render={({ field: { onChange, value } }) => (
-                  <FormControlLabel
-                    control={<Checkbox onChange={onChange} checked={value} />}
-                    label="Hiển thị"
-                  />
-                )}
-              />
-              {!isUpdate && (
-                <Button
-                  style={{ maxHeight: 40 }}
-                  variant="contained"
+              {!!errors.messageTypeHasValue && (
+                <FormHelperText style={{ color: 'red' }}>
+                  {errors.messageTypeHasValue?.message}
+                </FormHelperText>
+              )}
+            </FormControl>
+            <Controller
+              name="subject"
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  variant="outlined"
+                  label="Tiêu đề"
+                  size={defaultSize}
+                  sx={defaultSx}
+                  error={!!errors.subject}
+                  helperText={errors.subject?.message}
+                />
+              )}
+            />
+            <Controller
+              name="target_url"
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  variant="outlined"
+                  label="Link"
+                  size={defaultSize}
+                  sx={defaultSx}
+                  error={!!errors.target_url}
+                  helperText={errors.target_url?.message}
+                />
+              )}
+            />
+            <Controller
+              name="is_publish"
+              control={control}
+              render={({ field: { onChange, value } }) => (
+                <FormControlLabel
+                  control={<Checkbox onChange={onChange} checked={value} />}
+                  label="Hiển thị"
+                />
+              )}
+            />
+            <Stack direction="row" justifyContent="space-between" spacing={1}>
+              {!isUpdate ? (
+                <CustomButton
+                  content="Thêm mới"
+                  theme="buttonCreateSm"
                   disabled={loading}
                   type="Submit"
-                  color="warning"
-                >
-                  Thêm mới
-                </Button>
-              )}
-              {isUpdate && (
-                <Button
-                  style={{ maxHeight: 40 }}
-                  variant="contained"
+                />
+              ) : (
+                <CustomButton
+                  content="Cập nhật"
+                  theme="buttonUpdateSm"
                   disabled={loading}
                   type="Submit"
-                  color="warning"
-                >
-                  Cập nhật
-                </Button>
+                />
               )}
-              <Button
-                style={{ maxHeight: 40 }}
-                variant="contained"
+              <CustomButton
+                content="Quay lại"
+                theme="buttonBackSm"
                 disabled={loading}
                 onClick={() => router.back()}
-              >
-                Quay lại
-              </Button>
+              />
             </Stack>
-          </form>
-        </Paper>
-      </Box>
-    </MainContent>
+          </Stack>
+        </form>
+      </Page>
+    </>
   );
 };
 

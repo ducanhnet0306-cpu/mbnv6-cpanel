@@ -133,9 +133,9 @@ export default function Templates() {
       id: 'fn',
       label: 'Thao tác',
       minWidth: 180,
-      align: 'center',
+      align: 'right',
       render: (row, index) => (
-        <Stack direction="row" spacing={2} justifyContent="center">
+        <Stack direction="row" spacing={2} justifyContent="flex-end">
           <CustomButton
             content="Chi tiết"
             onClick={() => router.push(router.pathname + '/edit#id=' + row.id)}
@@ -163,10 +163,9 @@ export default function Templates() {
         <CustomButton
           theme="buttonCreateSm"
           content="Thêm mới"
+          sx={{ mb: '10px' }}
           onClick={() => router.push(router.pathname + '/add')}
         />
-
-        <br />
 
         <Box fullWidth>
           <form onSubmit={handleSubmit(onSubmit)}>
@@ -214,14 +213,20 @@ export default function Templates() {
           </form>
         </Box>
 
-        <SimpleTable
-          columns={columns}
-          rows={getTemplates.templates}
-          limit={defaultLimit}
-          count={1} // Hiện tại k có phân trang.
-          page={1}
-          onPageChange={onPageChange}
-        />
+        <Box
+          fullWidth
+          isPadding={false}
+          style={{ marginBottom: -14, overflow: 'visible' }}
+        >
+          <SimpleTable
+            columns={columns}
+            rows={getTemplates.templates}
+            limit={defaultLimit}
+            count={1} // Hiện tại k có phân trang.
+            page={1}
+            onPageChange={onPageChange}
+          />
+        </Box>
 
         <Confirmation
           title="Xác nhận xóa"

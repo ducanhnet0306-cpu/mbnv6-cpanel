@@ -1,13 +1,19 @@
-import { memo, useEffect, useMemo, useState } from 'react';
-import { Button, FormControl, Stack, TextField } from '@mui/material';
+import { memo, useCallback, useEffect, useMemo, useState } from 'react';
+import { FormControl, Stack, TextField } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { parse, stringify } from 'query-string';
-import { DataTable, SnackbarWrapper } from 'components/common';
-import { Box, BreadCrumb, MainContent, Page } from 'components/layout/common';
+import {
+  BackdropLoading,
+  Confirmation,
+  SnackbarWrapper
+} from 'components/common';
+import { Box, BreadCrumb, Page } from 'components/layout/common';
 import { roleAction } from 'redux/actions';
 import { useRouter } from 'next/router';
 import SimpleTable from 'components/common/simple-table-design';
 import CustomButton from 'components/common/custom-button';
+import { useIsMobile } from 'hooks';
+import { toast } from 'react-toastify';
 
 const GetRoles = () => {
   // Init.
@@ -23,6 +29,11 @@ const GetRoles = () => {
     offset: 0,
     limit: limit
   });
+
+  const [openConfirmation, setOpenConfirmation] = useState(false);
+  const [idToDelete, setIdToDelete] = useState(null);
+
+  const isMobile = useIsMobile();
 
   // Effects.
   useEffect(() => {
@@ -41,6 +52,17 @@ const GetRoles = () => {
   useEffect(() => {
     if (onDelete) getRoles({ keyword: input.keyword, offset, limit });
   }, [onDelete]);
+
+  useEffect(() => {
+    let { content, type } = message;
+
+    if (type) {
+      toast(content, {
+        type,
+        onClose: () => dispatch(roleAction.cleanMessage())
+      });
+    }
+  }, [message]);
 
   // Functions.
   const getRoles = ({ keyword, offset, limit }) => {
@@ -65,14 +87,6 @@ const GetRoles = () => {
     setInput({ ...input, [value]: e.target.value });
   };
 
-  const handleClean = () => {
-    dispatch(roleAction.cleanMessage());
-  };
-
-  const handleDelete = id => {
-    dispatch(roleAction.deleteRole.request({ id: id }));
-  };
-
   const handleGet = () => {
     getRoles({ ...input, offset: 0, limit: input.limit });
   };
@@ -81,6 +95,19 @@ const GetRoles = () => {
     return v =>
       getRoles({ ...input, offset: (v - 1) * input.limit, limit: input.limit });
   }
+  const handleDelete = useCallback(id => {
+    setOpenConfirmation(true);
+    setIdToDelete(id);
+  });
+
+  const onConfirmDelete = id => {
+    setOpenConfirmation(false);
+    dispatch(roleAction.deleteRole.request({ id }));
+  };
+  const onCancelDelete = () => {
+    setOpenConfirmation(false);
+    setIdToDelete(null);
+  };
 
   // Render.
   const renderActions = item => {
@@ -168,15 +195,17 @@ const GetRoles = () => {
   );
 
   return (
-    <MainContent>
+    <>
       <Page
         BreadcrumbRender={
           <BreadCrumb options={[{ label: 'Danh sách vai trò' }]} />
         }
       >
+        <BackdropLoading loading={loading} />
         <CustomButton
           theme="buttonCreateSm"
-          content="Tạo mới vai trò"
+          content="Thêm mới"
+          sx={{ mb: '10px' }}
           onClick={e => {
             e.preventDefault();
             router.push(
@@ -189,10 +218,10 @@ const GetRoles = () => {
             );
           }}
         />
-        <br />
+
         <Box fullWidth>
-          <Stack direction="row" gap={2} flexWrap="wrap">
-            <FormControl style={{ width: 500 }}>
+          <Stack direction="row" spacing={2} alignItems="center">
+            <FormControl sx={{ width: 500 }}>
               <TextField
                 size="small"
                 variant="outlined"
@@ -204,22 +233,20 @@ const GetRoles = () => {
               />
             </FormControl>
 
-            <FormControl>
-              <CustomButton
-                content="Hiển thị"
-                theme="buttonSearchSm"
-                onClick={() => handleGet()}
-              />
-            </FormControl>
+            <CustomButton
+              content="Tìm kiếm"
+              theme="buttonSearchSm"
+              onClick={() => handleGet()}
+              showOnlyStartIcon={isMobile}
+            />
           </Stack>
         </Box>
       </Page>
 
-      <br />
       <Box
         fullWidth
         isPadding={false}
-        style={{ marginBottom: -24, overflow: 'hidden' }}
+        style={{ marginBottom: -14, overflow: 'visible' }}
       >
         <SimpleTable
           columns={columns}
@@ -227,18 +254,19 @@ const GetRoles = () => {
           page={1 + Math.floor(input?.offset / limit)}
           count={Math.ceil(results?.total / limit)}
           onPageChange={onPageChange('page')}
+          total={results.total}
         />
       </Box>
-      {message && (
-        <SnackbarWrapper
-          key={message.type}
-          open={open}
-          handleClose={() => handleClean()}
-          color={message.type}
-          content={message.content}
-        />
-      )}
-    </MainContent>
+      {/* Confirmations */}
+      <Confirmation
+        title="Xác nhận xóa"
+        content="Bạn chắc chắn muốn xóa chứ?"
+        open={openConfirmation}
+        data={idToDelete}
+        onConfirm={onConfirmDelete}
+        onCancel={onCancelDelete}
+      />
+    </>
   );
 };
 

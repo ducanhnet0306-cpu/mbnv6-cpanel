@@ -17,7 +17,7 @@ import { BreadCrumb, Box, Page } from 'components/layout/common';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { parse, stringify } from 'query-string';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
@@ -27,7 +27,7 @@ import { DeviceWidth, MSG_TYPES } from 'utils';
 import * as yup from 'yup';
 
 const defaultSize = 'small';
-const defaultSpacing = 3;
+const defaultSpacing = 2;
 const defaultSx = { width: 250 };
 const defaultLimit = 20;
 const defaultPage = 1;
@@ -483,9 +483,10 @@ const Banners = () => {
         </Stack>
         <Stack
           direction="row"
-          spacing={{ xs: 1, sm: 2, md: 4 }}
+          spacing={defaultSpacing}
           alignItems="center"
-          margin={isMobile ? 3 : 1.5}
+          justifyContent="center"
+          mt={2}
         >
           <CustomButton
             content="Xóa bộ lọc"
@@ -516,20 +517,20 @@ const Banners = () => {
           theme="buttonCreateSm"
           content="Thêm mới"
           onClick={onAdd}
+          sx={{ mb: '10px' }}
         />
-        <br />
         <Box fullWidth>
           <form onSubmit={handleSubmit(onSubmit)}>
             {isMobile ? (
               <Dialog
-                // fullScreen
+                fullScreen
                 open={openFilterModal}
                 onClose={handleCloseModal}
               >
                 <Stack
                   direction="row"
                   justifyContent="space-between"
-                  margin={3}
+                  margin={2}
                 >
                   <h2>Bộ lọc</h2>
                   <Close onClick={handleCloseModal} />
@@ -540,7 +541,7 @@ const Banners = () => {
             ) : (
               <>{renderContent()}</>
             )}
-            <Stack direction="row" spacing={{ xs: 1, sm: 2, md: 3 }}>
+            <Stack direction="row" spacing={{ xs: 1, sm: 2, md: 2 }}>
               {isMobile ? (
                 <Controller
                   name="keyword"
@@ -576,8 +577,8 @@ const Banners = () => {
           fullWidth
           isPadding={false}
           style={{
-            marginBottom: -24,
-            overflow: isMobileHorizontal ? 'visible' : 'hidden'
+            marginBottom: -14,
+            overflow: 'visible'
           }}
         >
           <SimpleTable
