@@ -1,15 +1,9 @@
-import { addIndex } from 'utils';
+import { MSG_TYPES, DEFAULT_MSG } from 'utils';
 import { classifiedBlogAction } from '../actions/classified-blog-action';
 
 export const initialState = {
-  result: {
-    id: 0,
-    code: '',
-    name: '',
-    salary: '',
-    experience: '',
-    sort: 0
-  },
+  result: {},
+  total: 0,
   classifiedBlogs: [],
   loading: false,
   open: false,
@@ -17,11 +11,10 @@ export const initialState = {
   message: {
     type: null,
     content: null
-  },
-  classifiedBlog: { value: {}, _id: 0 }
+  }
 };
 
-function classifiedBlogReducer(state = initialState, action) {
+export default function classifiedBlogReducer(state = initialState, action) {
   let { type, response, error, p } = action;
 
   switch (type) {
@@ -30,7 +23,7 @@ function classifiedBlogReducer(state = initialState, action) {
       return {
         ...state,
         loading: true,
-        message: null
+        message: { ...DEFAULT_MSG }
       };
     }
 
@@ -39,10 +32,7 @@ function classifiedBlogReducer(state = initialState, action) {
         ...state,
         loading: false,
         open: true,
-        message: {
-          type: 'success',
-          content: response.message
-        }
+        message: { type: MSG_TYPES.SUCCESS, content: response.message }
       };
     }
 
@@ -52,8 +42,8 @@ function classifiedBlogReducer(state = initialState, action) {
         loading: false,
         open: true,
         message: {
-          type: 'error',
-          content: error.message
+          type: MSG_TYPES.ERROR,
+          content: error?.message
         }
       };
     }
@@ -63,7 +53,7 @@ function classifiedBlogReducer(state = initialState, action) {
       return {
         ...state,
         loading: true,
-        message: null
+        message: { ...DEFAULT_MSG }
       };
     }
 
@@ -80,8 +70,8 @@ function classifiedBlogReducer(state = initialState, action) {
         ...initialState,
         open: true,
         message: {
-          type: 'error',
-          content: error.message
+          type: MSG_TYPES.ERROR,
+          content: error?.message
         }
       };
     }
@@ -91,15 +81,17 @@ function classifiedBlogReducer(state = initialState, action) {
       return {
         ...state,
         loading: true,
-        message: null
+        total: 0,
+        message: { ...DEFAULT_MSG }
       };
     }
 
     case classifiedBlogAction.getClassifiedBlogs.SUCCESS: {
-      addIndex(response, 0);
+      const { total, items } = response;
       return {
         ...state,
-        classifiedBlogs: response.items,
+        total: total,
+        classifiedBlogs: items,
         loading: false,
         onDelete: false
       };
@@ -110,8 +102,8 @@ function classifiedBlogReducer(state = initialState, action) {
         ...initialState,
         open: true,
         message: {
-          type: 'error',
-          content: error.message
+          type: MSG_TYPES.ERROR,
+          content: error?.message
         }
       };
     }
@@ -121,22 +113,17 @@ function classifiedBlogReducer(state = initialState, action) {
       return {
         ...state,
         loading: true,
-        message: null
+        message: { ...DEFAULT_MSG }
       };
     }
 
     case classifiedBlogAction.editClassifiedBlog.SUCCESS: {
-      delete p.type;
-
       return {
         ...state,
         result: { ...p },
         loading: false,
         open: true,
-        message: {
-          type: 'success',
-          content: response.message
-        }
+        message: { type: MSG_TYPES.SUCCESS, content: response.message }
       };
     }
 
@@ -146,8 +133,8 @@ function classifiedBlogReducer(state = initialState, action) {
         loading: false,
         open: true,
         message: {
-          type: 'error',
-          content: error.message
+          type: MSG_TYPES.ERROR,
+          content: error?.message
         }
       };
     }
@@ -157,7 +144,7 @@ function classifiedBlogReducer(state = initialState, action) {
       return {
         ...state,
         loading: true,
-        message: null
+        message: { ...DEFAULT_MSG }
       };
     }
 
@@ -166,10 +153,7 @@ function classifiedBlogReducer(state = initialState, action) {
         ...state,
         loading: false,
         open: true,
-        message: {
-          type: 'success',
-          content: response.message
-        },
+        message: { type: MSG_TYPES.SUCCESS, content: response.message },
         onDelete: true
       };
     }
@@ -180,18 +164,9 @@ function classifiedBlogReducer(state = initialState, action) {
         loading: false,
         open: true,
         message: {
-          type: 'error',
-          content: error.message
+          type: MSG_TYPES.ERROR,
+          content: error?.message
         }
-      };
-    }
-
-    // CLEAN.
-    case classifiedBlogAction.CLEAN_MESSAGE: {
-      return {
-        ...state,
-        loading: false,
-        open: false
       };
     }
 
@@ -199,5 +174,3 @@ function classifiedBlogReducer(state = initialState, action) {
       return state;
   }
 }
-
-export default classifiedBlogReducer;

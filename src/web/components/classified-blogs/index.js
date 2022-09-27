@@ -1,5 +1,5 @@
 import * as yup from 'yup';
-import { useState, useEffect } from 'react';
+import { useEffect } from 'react';
 import { Container, Divider, Stack, TextField } from '@mui/material';
 import { Controller, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
@@ -23,19 +23,7 @@ const ClassifiedBlogSchema = yup
       .matches(
         onlyNumeric,
         resources.classifiedBlog.classifiedBlogCodeIsInvalid
-      ),
-    name: yup
-      .string()
-      .required(resources.classifiedBlog.classifiedBlogNameIsRequired),
-    salary: yup
-      .string()
-      .required(resources.classifiedBlog.classifiedBlogSalaryIsRequired),
-    experience: yup
-      .string()
-      .required(resources.classifiedBlog.classifiedBlogExperienceIsRequired),
-    sort: yup
-      .number()
-      .min(0, resources.classifiedBlog.classifiedBlogSortIsInvalid)
+      )
   })
   .required();
 
@@ -47,11 +35,9 @@ const ClassifiedBlog = ({ isAdd }) => {
 
   const { result, message, open } = useSelector(state => state.classifiedBlog);
 
-  const [pageTitle, setPageTitle] = useState(
-    isAdd
-      ? resources.classifiedBlog.addPageTitle
-      : resources.classifiedBlog.updatePageTitle
-  );
+  const pageTitle = isAdd
+    ? resources.classifiedBlog.addPageTitle
+    : resources.classifiedBlog.updatePageTitle;
 
   const {
     control,
@@ -185,8 +171,6 @@ const ClassifiedBlog = ({ isAdd }) => {
                       inputProps={{ maxLength: 100 }}
                       onBlur={onBlur}
                       onChange={onChange}
-                      error={!!errors.name}
-                      helperText={errors.name ? errors.name?.message : ''}
                       inputRef={ref}
                     />
                   )}
@@ -224,8 +208,6 @@ const ClassifiedBlog = ({ isAdd }) => {
                       value={value}
                       onBlur={onBlur}
                       onChange={onChange}
-                      error={!!errors.sort}
-                      helperText={errors.sort ? errors.sort?.message : ''}
                       inputRef={ref}
                     />
                   )}
@@ -549,8 +531,6 @@ const ClassifiedBlog = ({ isAdd }) => {
                       inputProps={{ maxLength: 100 }}
                       onBlur={onBlur}
                       onChange={onChange}
-                      error={!!errors.salary}
-                      helperText={errors.salary ? errors.salary?.message : ''}
                       inputRef={ref}
                     />
                   )}
@@ -570,10 +550,6 @@ const ClassifiedBlog = ({ isAdd }) => {
                       inputProps={{ maxLength: 2 }}
                       onBlur={onBlur}
                       onChange={onChange}
-                      error={!!errors.experience}
-                      helperText={
-                        errors.experience ? errors.experience?.message : ''
-                      }
                       inputRef={ref}
                     />
                   )}

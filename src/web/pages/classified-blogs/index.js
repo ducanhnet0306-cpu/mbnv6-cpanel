@@ -1,12 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Stack } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
+import { toast } from 'react-toastify';
 import { stringify } from 'query-string';
-import {
-  BackdropLoading,
-  CustomButton,
-  SnackbarWrapper
-} from 'components/common';
+import { BackdropLoading, CustomButton } from 'components/common';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
 import { classifiedBlogAction } from 'redux/actions';
 import { useRouter } from 'next/router';
@@ -25,7 +22,7 @@ const GetClassifiedBlogs = () => {
 
   const [openConfirmDelete, setOpenConfirmDelete] = useState(false);
 
-  const { classifiedBlogs, loading, open, onDelete, message } = useSelector(
+  const { classifiedBlogs, loading, onDelete, message } = useSelector(
     state => state.classifiedBlog
   );
 
@@ -38,13 +35,17 @@ const GetClassifiedBlogs = () => {
     if (onDelete) getclassifiedBlogs();
   }, [onDelete]);
 
+  // Get data message.
+  useEffect(() => {
+    if (message.content) {
+      const { content, type } = message;
+      toast(content, { type });
+    }
+  }, [message]);
+
   // Functions.
   const getclassifiedBlogs = () => {
     dispatch(classifiedBlogAction.getClassifiedBlogs.request());
-  };
-
-  const handleClean = () => {
-    dispatch(classifiedBlogAction.cleanMessage());
   };
 
   const onDeleteClassifiedBlog = useCallback(id => {
@@ -356,16 +357,6 @@ const GetClassifiedBlogs = () => {
         onConfirm={onConfirmDelete}
         onCancel={onCancelDelete}
       />
-
-      {message && (
-        <SnackbarWrapper
-          id={message.type}
-          open={open}
-          handleClose={() => handleClean()}
-          color={message.type}
-          content={message.content}
-        />
-      )}
     </>
   );
 };

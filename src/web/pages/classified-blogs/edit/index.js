@@ -1,6 +1,6 @@
 import ClassifiedBlog from 'components/classified-blogs';
 
-const editClassifiedBlog = () => {
+const EditClassifiedBlog = () => {
   return <ClassifiedBlog isAdd={false} />;
 };
-export default editClassifiedBlog;
+export default EditClassifiedBlog;
