@@ -235,6 +235,13 @@ export const resources = {
     nameIsRequired: 'Thiếu thông tin Tên'
   },
 
+  unapproveStreet: {
+    /** Đường. */
+    pageTitle: 'Đường',
+    /** Danh sách tên đường. */
+    listPageTitle: 'Danh sách tên đường chưa duyệt'
+  },
+
   banner: {
     /** Banner. */
     pageTitle: 'Banner',

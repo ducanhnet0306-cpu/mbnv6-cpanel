@@ -16,6 +16,16 @@ export const streetAction = {
   CLEAR_ALL_MODIFY_STREET: 'STREET_CLEAR_ALL_MODIFY_STREET',
   clearAllModifyStreet: () => action(streetAction.CLEAR_ALL_MODIFY_STREET),
 
+  //Street Unapprove
+  getUnapproveStreets: {
+    ...createRequestTypes('STREET_GET_UNAPPROVE_STREETS')
+  },
+  approveStreet: { ...createRequestTypes('STREET_APPROVE') },
+  deleteUnapproveStreet: { ...createRequestTypes('STREET_UPDATE_UNAPPROVE') },
+  CLEAR_ALL_GET_UNAPPROVE_STREETS: 'CLEAR_ALL_GET_UNAPPROVE_STREETS',
+  clearAllGetUnapproveStreets: () =>
+    action(streetAction.CLEAR_ALL_GET_UNAPPROVE_STREETS),
+
   saga: {
     *watchAll() {
       const saga = streetAction.saga;
@@ -25,7 +35,10 @@ export const streetAction = {
         saga.watchAddStreet,
         saga.watchUpdateStreet,
         saga.watchDeleteStreet,
-        saga.watchGetStreetsByDistrictId
+        saga.watchGetStreetsByDistrictId,
+        saga.watchGetStreetsUnapprove,
+        saga.watchStreetApprove,
+        saga.watchUpdateStreetUnapprove
       ];
 
       yield utilAction.watchAll(items);
@@ -54,6 +67,24 @@ export const streetAction = {
       yield takeEvery(
         streetAction.getStreetsByDistrictId.REQUEST,
         getStreetsByDistrictId
+      );
+    },
+
+    *watchGetStreetsUnapprove() {
+      yield takeEvery(
+        streetAction.getUnapproveStreets.REQUEST,
+        getUnapproveStreets
+      );
+    },
+
+    *watchStreetApprove() {
+      yield takeEvery(streetAction.approveStreet.REQUEST, approveStreet);
+    },
+
+    *watchUpdateStreetUnapprove() {
+      yield takeEvery(
+        streetAction.deleteUnapproveStreet.REQUEST,
+        deleteUnapproveStreet
       );
     }
   }
@@ -87,4 +118,19 @@ const getStreet = utilAction.bind(
 const getStreetsByDistrictId = utilAction.bind(
   streetAction.getStreetsByDistrictId,
   streetServices.getStreetsByDistrictId
+);
+
+const getUnapproveStreets = utilAction.bind(
+  streetAction.getUnapproveStreets,
+  streetServices.getUnapproveStreets
+);
+
+const approveStreet = utilAction.bind(
+  streetAction.approveStreet,
+  streetServices.approveStreet
+);
+
+const deleteUnapproveStreet = utilAction.bind(
+  streetAction.deleteUnapproveStreet,
+  streetServices.deleteUnapproveStreet
 );
