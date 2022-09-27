@@ -59,7 +59,7 @@ const schema = yup
   })
   .required();
 
-const INPUT_SIZE = 'medium';
+const INPUT_SIZE = 'small';
 
 const ModifyPaygates = ({ type }) => {
   // Init.
@@ -144,18 +144,18 @@ const ModifyPaygates = ({ type }) => {
   // Render.
   return (
     <>
-      <Container maxWidth="sm">
-        <form onSubmit={handleSubmit(onSubmit)}>
-          <Page
-            BreadcrumbRender={
-              <BreadCrumb
-                options={[
-                  { label: 'Hạn mức nhân viên' },
-                  { label: type === 'add' ? 'Thêm mới' : 'Chỉnh sửa' }
-                ]}
-              />
-            }
-          >
+      <form onSubmit={handleSubmit(onSubmit)}>
+        <Page
+          BreadcrumbRender={
+            <BreadCrumb
+              options={[
+                { label: 'Hạn mức nhân viên' },
+                { label: type === 'add' ? 'Thêm mới' : 'Chỉnh sửa' }
+              ]}
+            />
+          }
+        >
+          <Container maxWidth="sm">
             <Stack spacing={2} divider={<Divider flexItem />}>
               <>
                 <Controller
@@ -166,6 +166,7 @@ const ModifyPaygates = ({ type }) => {
                       {...field}
                       select
                       id={field.name}
+                      size={INPUT_SIZE}
                       label="Loại"
                       value={field?.value || ''}
                       disabled={type === 'edit'}
@@ -192,6 +193,7 @@ const ModifyPaygates = ({ type }) => {
                       {...field}
                       select
                       id={field.name}
+                      size={INPUT_SIZE}
                       label="Cấp cha"
                       error={!!errors.parent_id}
                       helperText={errors.parent_id?.message}
@@ -214,6 +216,7 @@ const ModifyPaygates = ({ type }) => {
                       {...field}
                       select
                       id={field.name}
+                      size={INPUT_SIZE}
                       label="Nhân viên"
                       disabled={type === 'edit'}
                       value={field?.value || ''}
@@ -237,6 +240,7 @@ const ModifyPaygates = ({ type }) => {
                     <TextField
                       {...field}
                       id={field.name}
+                      size={INPUT_SIZE}
                       label="Mã cổng thanh toán"
                       value={field.value || ''}
                       inputProps={{ maxLength: 36 }}
@@ -254,6 +258,7 @@ const ModifyPaygates = ({ type }) => {
                     <TextField
                       {...field}
                       id={field.name}
+                      size={INPUT_SIZE}
                       label="Tên cổng thanh toán"
                       value={field.value || ''}
                       inputProps={{ maxLength: 150 }}
@@ -271,6 +276,7 @@ const ModifyPaygates = ({ type }) => {
                     <TextField
                       {...field}
                       id={field.name}
+                      size={INPUT_SIZE}
                       label="Số TK"
                       value={field.value || ''}
                       inputProps={{ maxLength: 36 }}
@@ -302,6 +308,7 @@ const ModifyPaygates = ({ type }) => {
                     <TextField
                       {...field}
                       id={field.name}
+                      size={INPUT_SIZE}
                       type="number"
                       label="Sắp xếp"
                       error={!!errors.sort}
@@ -328,18 +335,20 @@ const ModifyPaygates = ({ type }) => {
               <Stack direction="row" justifyContent="space-between">
                 <CustomButton
                   content="Quay lại"
+                  theme="buttonBackSm"
                   onClick={() => router.push('/paygates')}
                 />
                 <CustomButton
                   content={type === 'add' ? 'Thêm mới' : 'Chỉnh sửa'}
+                  theme="buttonCreateSm"
                   disabled={!isDirty || isSubmitting}
                   type="submit"
                 />
               </Stack>
             </Stack>
-          </Page>
-        </form>
-      </Container>
+          </Container>
+        </Page>
+      </form>
     </>
   );
 };

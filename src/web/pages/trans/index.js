@@ -12,6 +12,7 @@ import {
 import { useDispatch, useSelector } from 'react-redux';
 import { stringify } from 'query-string';
 import {
+  BackdropLoading,
   DateFilterForm,
   Modal,
   NVCSSelection,
@@ -623,6 +624,7 @@ const GetTransactions = () => {
       <Head>
         <title>Danh sách giao dịch</title>
       </Head>
+      <BackdropLoading loading={loading} />
       <Box fullWidth>
         <Stack
           direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}

@@ -45,8 +45,8 @@ import CustomStepLabel from 'components/common/custom-steplabel';
 
 const defaultSize = 'small';
 const defaultSpacing = 2;
-const defaultSx = { width: 300 };
-const defaultMaxSx = { width: '100%', maxWidth: 300 };
+const defaultSx = { width: 300, background: 'white' };
+const defaultMaxSx = { width: '100%', maxWidth: 300, background: 'white' };
 const buttonSx = { width: 'fit-content' };
 
 const paySources = [
@@ -387,6 +387,7 @@ const BankDeposit = () => {
                         helperText={phoneError}
                         value={phone}
                         onChange={e => setPhone(e.target.value)}
+                        onEnter={() => onCheckPhone(phone)}
                       />
                       <CustomButton
                         content="Kiểm tra"
@@ -452,6 +453,7 @@ const BankDeposit = () => {
                         minRows={5}
                         width={!isMobile ? '500px' : '100%'}
                         variant="outlined"
+                        sx={{ background: 'white' }}
                         value={watch('description')}
                         onChange={e => setValue('description', e.target.value)}
                       />

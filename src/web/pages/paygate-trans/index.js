@@ -161,7 +161,8 @@ const renderActions = ({ item, dispatch }) => {
 
       <CustomButton
         content="Chi tiết"
-        onClick={() => {
+        onClick={e => {
+          e.preventDefault();
           router.push(
             {
               pathname: '/paygate-trans/details',
@@ -759,6 +760,7 @@ const PaygateTrans = () => {
           onPageChange={v => onPageChange(v)}
           page={page}
           count={pageCount}
+          total={total}
         />
       </Box>
     </>

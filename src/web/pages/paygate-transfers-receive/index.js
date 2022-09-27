@@ -35,9 +35,10 @@ import { Box } from 'components/layout/common';
 import CustomButton from 'components/common/custom-button';
 import Head from 'next/head';
 import { useIsMobile } from 'hooks';
+import { BackdropLoading } from 'components/common';
 
-const defaultSpacing = 3;
-const defaultWidth = { width: 200 };
+const defaultSpacing = 2;
+const defaultSx = { width: 200 };
 const defaultLimit = 20;
 const defaultSize = 'small';
 
@@ -109,7 +110,8 @@ const PaygateTransfers = () => {
     GetPaygateTransfers: {
       total,
       paygateTransfers,
-      message: getPaygateTransfersMessage
+      message: getPaygateTransfersMessage,
+      loading
     },
     updateReceive: updateReceiveMessage,
     updateReject: updateRejectMessage
@@ -189,7 +191,7 @@ const PaygateTransfers = () => {
     data = { ...data, offset: offset };
     reset(data);
     router.push(
-      { pathname: '/paygate-transfers/receive', hash: stringify(data) },
+      { pathname: '/paygate-transfers-receive', hash: stringify(data) },
       undefined,
       {
         shallow: true
@@ -296,7 +298,7 @@ const PaygateTransfers = () => {
       status
     } = item;
     return (
-      <Stack direction="row" spacing={2}>
+      <Stack direction="row" spacing={defaultSpacing}>
         {status === PAYGATE_TRANSFER_STATUS.NOT_RECEIVED && (
           <>
             <CustomButton
@@ -351,9 +353,10 @@ const PaygateTransfers = () => {
       <Page
         BreadcrumbRender={<BreadCrumb options={[{ label: 'Nhận công nợ' }]} />}
       >
+        <BackdropLoading loading={loading} />
         <Box fullWidth>
           <form onSubmit={handleSubmit(onSubmit)}>
-            <Stack spacing={1}>
+            <Stack spacing={{ xs: 1, sm: 2, md: 2 }}>
               <Stack
                 direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
                 spacing={{ xs: 1, sm: 2, md: 2 }}
@@ -369,7 +372,7 @@ const PaygateTransfers = () => {
                         {...field}
                         labelId="status"
                         label="Trạng thái"
-                        sx={defaultWidth}
+                        sx={defaultSx}
                         size={defaultSize}
                         MenuProps={MenuProps}
                       >
@@ -397,7 +400,7 @@ const PaygateTransfers = () => {
                         options={senders}
                         label="Người nộp"
                         onBlur={onBlur}
-                        sx={defaultWidth}
+                        sx={defaultSx}
                       />
                     )}
                   />
@@ -413,7 +416,7 @@ const PaygateTransfers = () => {
                         {...field}
                         labelId="to_paygate_id"
                         label="Người nhận"
-                        sx={defaultWidth}
+                        sx={defaultSx}
                         MenuProps={MenuProps}
                         size={defaultSize}
                       >
