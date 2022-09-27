@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Stack } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
-import { stringify } from 'query-string';
+import { parse, stringify } from 'query-string';
 import { BackdropLoading, CustomButton } from 'components/common';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
 import { classifiedBlogAction } from 'redux/actions';
@@ -11,28 +11,39 @@ import SimpleTable from 'components/common/simple-table-design';
 import { Confirmation } from 'components/common';
 import Head from 'next/head';
 
+const defaultLimit = 20;
+const defaultPage = 1;
+
 const GetClassifiedBlogs = () => {
   // Init.
   const router = useRouter();
 
   const dispatch = useDispatch();
 
+  const [params, setParams] = useState();
+
   const [classifiedBlogIdForDelete, setClassifiedBlogIdForDelete] =
     useState(null);
 
   const [openConfirmDelete, setOpenConfirmDelete] = useState(false);
 
-  const { classifiedBlogs, loading, onDelete, message } = useSelector(
-    state => state.classifiedBlog
-  );
+  const [curPage, setCurPage] = useState(defaultPage);
+
+  const { classifiedBlogs, loading, onDelete, message, pageCount, total } =
+    useSelector(state => state.classifiedBlog);
 
   // Effects.
   useEffect(() => {
-    getclassifiedBlogs();
+    if (location.hash) {
+      const data = parse(location.hash, { parseNumbers: true });
+      setCurPage(data.offset / data.limit + 1);
+      setParams(data);
+      getclassifiedBlogs(data);
+    }
   }, []);
 
   useEffect(() => {
-    if (onDelete) getclassifiedBlogs();
+    if (onDelete) getclassifiedBlogs(params);
   }, [onDelete]);
 
   // Get data message.
@@ -44,8 +55,21 @@ const GetClassifiedBlogs = () => {
   }, [message]);
 
   // Functions.
-  const getclassifiedBlogs = () => {
-    dispatch(classifiedBlogAction.getClassifiedBlogs.request());
+  const getclassifiedBlogs = data => {
+    dispatch(classifiedBlogAction.getClassifiedBlogs.request(data));
+  };
+
+  const getPageClassifiedBlogs = (data, page) => {
+    data.offset = page > 1 ? (page - 1) * defaultLimit : 0;
+    data.limit = defaultLimit;
+    router.push(
+      { pathname: '/classified-blogs', hash: stringify(data) },
+      undefined,
+      {
+        shallow: true
+      }
+    );
+    getclassifiedBlogs(data);
   };
 
   const onDeleteClassifiedBlog = useCallback(id => {
@@ -61,6 +85,11 @@ const GetClassifiedBlogs = () => {
   const onCancelDelete = () => {
     setClassifiedBlogIdForDelete(null);
     setOpenConfirmDelete(false);
+  };
+
+  const pageChangeHandler = page => {
+    setCurPage(page);
+    getPageClassifiedBlogs(params, page);
   };
 
   // Render.
@@ -338,12 +367,15 @@ const GetClassifiedBlogs = () => {
         <Box
           fullWidth
           isPadding={false}
-          style={{ marginBottom: -14, overflow: 'visible' }}
+          style={{ marginBottom: -24, overflow: 'visible' }}
         >
           <SimpleTable
             columns={columns}
-            onPageChange={() => 0}
             rows={classifiedBlogs}
+            page={curPage}
+            count={pageCount}
+            total={total}
+            onPageChange={pageChangeHandler}
           />
         </Box>
       </Page>

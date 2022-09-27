@@ -1,10 +1,11 @@
-import { MSG_TYPES, DEFAULT_MSG } from 'utils';
+import { MSG_TYPES, DEFAULT_MSG, getPageInfo } from 'utils';
 import { classifiedBlogAction } from '../actions/classified-blog-action';
 
 export const initialState = {
   result: {},
   total: 0,
   classifiedBlogs: [],
+  pageCount: 0,
   loading: false,
   open: false,
   onDelete: false,
@@ -88,10 +89,16 @@ export default function classifiedBlogReducer(state = initialState, action) {
 
     case classifiedBlogAction.getClassifiedBlogs.SUCCESS: {
       const { total, items } = response;
+      const pageInfo = getPageInfo(p.offset, p.limit, total);
+      const classifiedBlogs = items.map((classifiedBlog, index) => ({
+        ...classifiedBlog,
+        index: p.offset + index + 1
+      }));
       return {
         ...state,
         total: total,
-        classifiedBlogs: items,
+        classifiedBlogs: classifiedBlogs,
+        pageCount: pageInfo.pageCount,
         loading: false,
         onDelete: false
       };
