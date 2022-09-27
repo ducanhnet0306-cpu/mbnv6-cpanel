@@ -30,7 +30,7 @@ const defaultSize = 'small';
 const defaultSx = { width: 300, background: 'white' };
 const defaultMaxSx = { width: '100%', maxWidth: 300, background: 'white' };
 const buttonSx = { width: 'fit-content' };
-
+const siteOptions = [{ label: '...', value: 0 }, ...websites];
 const DepositSteps = {
   Phone: 0,
   Amount: 1,
@@ -63,7 +63,7 @@ const CashDeposit = () => {
   const [phoneError, setPhoneError] = useState('');
   const [amount, setAmount] = useState(0);
   const [description, setDescription] = useState('');
-  const [siteId, setSiteId] = useState(websites[0].value);
+  const [siteId, setSiteId] = useState(siteOptions[0].value);
 
   // Clear redux state when unmount.
   useEffect(() => {
@@ -123,7 +123,7 @@ const CashDeposit = () => {
   const onCheckPhone = phone => {
     if (phonePattern.test(phone)) {
       setPhoneError('');
-      dispatch(userAction.getByPhone.request({ phone }));
+      dispatch(userAction.getByPhone.request({ phone, site_id: siteId }));
     } else {
       setPhoneError(resources.common.phoneIsInvalidLength);
     }
@@ -131,7 +131,7 @@ const CashDeposit = () => {
 
   const onRequestDeposit = () => {
     if (user) {
-      const params = { amount, user_id: user.id };
+      const params = { amount, user_id: user.id, site_id: siteId };
       dispatch(userAction.requestDeposit.request(params));
     }
   };
@@ -203,6 +203,22 @@ const CashDeposit = () => {
             <CustomStepLabel content="Nhập thông tin số điện thoại" />
             <StepContent>
               <Stack direction={!isMobile ? 'row' : 'column'} spacing={2}>
+                <TextField
+                  select
+                  sx={{ width: '25ch' }}
+                  variant="outlined"
+                  label="Site"
+                  color="primary"
+                  value={siteId}
+                  size="small"
+                  onChange={event => setSiteId(event.target.value)}
+                >
+                  {siteOptions.map(x => (
+                    <MenuItem key={x.value} value={x.value}>
+                      {x.label}
+                    </MenuItem>
+                  ))}
+                </TextField>
                 <PhoneInput
                   sx={!isMobile ? defaultSx : defaultMaxSx}
                   label="Số điện thoại"
@@ -217,6 +233,7 @@ const CashDeposit = () => {
                   content="Kiểm tra"
                   loading={getUserLoading}
                   onClick={() => onCheckPhone(phone)}
+                  disabled={siteId === 0}
                 />
               </Stack>
             </StepContent>
