@@ -20,7 +20,7 @@ export const userServices = {
   self: () => usePrivateApi().get('users/self'),
   validToken: () => usePrivateApi().get('users/valid-token'),
   requestDeposit: p => usePrivateApi().post('users/deposit', p),
-  getByPhone: p => usePrivateApi().get(`users/by-phone?phone=${p.phone}`),
+  getByPhone: p => usePrivateApi().get(`users/by-phone?${stringify(p)}`),
   resetPassword: p => usePrivateApi().put(`users/${p.id}/reset-password`, p),
   changeManage: p => usePrivateApi().put(`users/${p.id}/change-manage`, p),
 
