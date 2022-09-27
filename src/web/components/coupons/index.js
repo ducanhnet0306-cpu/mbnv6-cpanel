@@ -1,5 +1,4 @@
 import {
-  Button,
   Checkbox,
   FormControl,
   FormControlLabel,
@@ -24,19 +23,21 @@ import * as yup from 'yup';
 import { LoadingButton } from '@mui/lab';
 import { parse } from 'query-string';
 import {
+  BackdropLoading,
   CollapseList,
   CollapseListItem,
   Confirmation,
+  CustomButton,
   NumberInput,
-  PhoneInput,
-  Title
+  PhoneInput
 } from 'components/common';
 import { MSG_TYPES, phonePattern, RewardType } from 'utils';
 import { couponServices, invoiceServices, userServices } from 'services';
+import { BreadCrumb, Page } from 'components/layout/common';
 
 const defaultSize = 'small';
-const defaultSpacing = 3;
-const defaultSx = { width: 300 };
+const defaultSpacing = 2;
+const defaultSx = { width: 300, background: 'white' };
 const collapseWitdh = ' 340px';
 
 const site_id = +(process.env.SITE_ID || 1);
@@ -404,9 +405,9 @@ const Coupon = ({ isAdd }) => {
         <title>{`${resources.coupon.pageTitle} | ${pageTitle}`}</title>
       </Head>
 
-      <>
-        <Title name={pageTitle} />
+      <BackdropLoading loading={loading} />
 
+      <Page BreadcrumbRender={<BreadCrumb options={[{ label: pageTitle }]} />}>
         <form onSubmit={handleSubmit(onSubmit)}>
           <Stack spacing={defaultSpacing}>
             <FormControl
@@ -478,7 +479,7 @@ const Coupon = ({ isAdd }) => {
                   name="is_multi"
                   control={control}
                   render={({ field }) => (
-                    <FormGroup sx={defaultSx}>
+                    <FormGroup>
                       <FormControlLabel
                         control={<Checkbox {...field} checked={field.value} />}
                         disabled={!isAdd}
@@ -677,7 +678,7 @@ const Coupon = ({ isAdd }) => {
               name="is_actived"
               control={control}
               render={({ field }) => (
-                <FormGroup sx={defaultSx}>
+                <FormGroup>
                   <FormControlLabel
                     disabled={!isAdd}
                     control={<Checkbox {...field} checked={field.value} />}
@@ -689,18 +690,17 @@ const Coupon = ({ isAdd }) => {
           </Stack>
 
           <Stack spacing={defaultSpacing} direction="row" mt={3}>
-            <LoadingButton
+            <CustomButton
+              content={isAdd ? 'Thêm mới' : 'Lưu'}
               type="submit"
-              variant="outlined"
-              loading={loading}
               disabled={disabledSubmit()}
-            >
-              Lưu
-            </LoadingButton>
+            />
 
-            <Button variant="outlined" onClick={onBackToList}>
-              Quay lại danh sách
-            </Button>
+            <CustomButton
+              content="Quay lại"
+              theme="buttonBackSm"
+              onClick={onBackToList}
+            />
           </Stack>
         </form>
 
@@ -711,7 +711,7 @@ const Coupon = ({ isAdd }) => {
           onCancel={onBackToList}
           open={openConfirm}
         />
-      </>
+      </Page>
     </>
   );
 };

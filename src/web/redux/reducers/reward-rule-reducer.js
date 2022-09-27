@@ -91,24 +91,28 @@ export default function rewardRuleReducer(state = initialState, action) {
           loading: true,
           rewardRules: [],
           message: { ...DEFAULT_MSG },
-          pageCount: 0
+          pageCount: 0,
+          total: 0
         }
       };
     }
 
     case rewardRuleAction.getRewardRules.SUCCESS: {
-      let { total, items } = response;
+      let { total, items } = resp;
       let pageInfo = getPageInfo(p.offset, p.limit, total);
-
-      addIndex(items, p.offset);
+      const rewardRules = items.map((rewardRule, index) => ({
+        ...rewardRule,
+        index: p.offset + index + 1
+      }));
 
       return {
         ...state,
         getRewardRules: {
           ...state.getRewardRules,
           loading: false,
-          rewardRules: items,
-          pageCount: pageInfo.pageCount
+          rewardRules,
+          pageCount: pageInfo.pageCount,
+          total: total
         }
       };
     }

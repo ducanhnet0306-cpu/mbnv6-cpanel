@@ -1,5 +1,4 @@
 import {
-  Button,
   Checkbox,
   FormControl,
   FormControlLabel,
@@ -13,7 +12,7 @@ import {
   Stack,
   TextField
 } from '@mui/material';
-import { MainContent } from 'components/layout/common';
+import { BreadCrumb, Page } from 'components/layout/common';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
@@ -24,7 +23,7 @@ import { rewardRuleAction } from 'redux/actions';
 import { resources } from 'resources';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
-import { DatePicker, LoadingButton } from '@mui/lab';
+import { DatePicker } from '@mui/lab';
 import {
   defaultDateFormat,
   defaultDateMask,
@@ -35,15 +34,15 @@ import {
 } from 'utils';
 import { parse } from 'query-string';
 import {
+  BackdropLoading,
   CollapseList,
   CollapseListItem,
   Confirmation,
-  MultiInput,
+  CustomButton,
   MultiNumber,
   MultiSelect,
   NumberInput,
-  SpecificValueRange,
-  Title
+  SpecificValueRange
 } from 'components/common';
 import {
   couponServices,
@@ -54,8 +53,8 @@ import {
 import { compareDesc, endOfDay, startOfDay } from 'date-fns';
 
 const defaultSize = 'small';
-const defaultSpacing = 3;
-const defaultSx = { width: 350 };
+const defaultSpacing = 2;
+const defaultSx = { width: 350, background: 'white' };
 const collapseWitdh = ' 390px';
 
 const schema = yup
@@ -724,11 +723,11 @@ const RewardRule = ({ isAdd }) => {
         <title>{`${resources.rewardRule.pageTitle} | ${pageTitle}`}</title>
       </Head>
 
-      <MainContent>
-        <Title name={pageTitle} />
+      <BackdropLoading loading={loading} />
 
+      <Page BreadcrumbRender={<BreadCrumb options={[{ label: pageTitle }]} />}>
         <form onSubmit={onSubmit}>
-          <Stack spacing={defaultSpacing}>
+          <Stack spacing={defaultSpacing} mt={1}>
             <FormControl fullWidth sx={defaultSx} size={defaultSize}>
               <InputLabel id="site_id_label">Website</InputLabel>
               <Controller
@@ -857,19 +856,19 @@ const RewardRule = ({ isAdd }) => {
             )}
           </Stack>
 
-          <Stack spacing={defaultSpacing} direction="row" mt={3}>
-            <LoadingButton
+          <Stack spacing={defaultSpacing} direction="row" mt={2}>
+            <CustomButton
+              content={isAdd ? 'Thêm mới' : 'Lưu'}
+              theme={isAdd ? 'buttonCreateSm' : ''}
               type="submit"
-              variant="outlined"
-              loading={loading}
               disabled={disabledSubmit()}
-            >
-              Lưu
-            </LoadingButton>
+            />
 
-            <Button variant="outlined" onClick={onBackToList}>
-              Quay lại danh sách
-            </Button>
+            <CustomButton
+              content="Quay lại"
+              theme="buttonBackSm"
+              onClick={onBackToList}
+            />
           </Stack>
         </form>
 
@@ -880,7 +879,7 @@ const RewardRule = ({ isAdd }) => {
           onCancel={onBackToList}
           open={openConfirm}
         />
-      </MainContent>
+      </Page>
     </>
   );
 };

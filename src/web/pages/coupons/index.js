@@ -39,7 +39,7 @@ import {
 const defaultLimit = 20;
 const defaultSx = { width: 250 };
 const defaultSize = 'small';
-const defaultSpacing = 3;
+const defaultSpacing = { xs: 1, sm: 2, md: 2 };
 const NameAttribute = { value: 'id', label: 'name' };
 const BC_data = [{ label: 'Danh sách mã thưởng của tôi' }];
 
@@ -233,9 +233,9 @@ export default function Coupons() {
         id: 'fn',
         label: 'Thao tác',
         minWidth: 180,
-        align: 'center',
+        align: 'right',
         render: (row, index) => (
-          <Stack direction="row" spacing={2} justifyContent="center">
+          <Stack direction="row" spacing={2} justifyContent="flex-end">
             {row.is_actived ? (
               <CustomButton
                 content="Hủy"
@@ -253,10 +253,11 @@ export default function Coupons() {
             )}
 
             <CustomButton
-              content="Chi tiết"
-              onClick={() =>
-                router.push(router.pathname + '/edit#id=' + row.id)
-              }
+              content="Cập nhật"
+              onClick={e => {
+                e.preventDefault();
+                router.push(router.pathname + '/edit#id=' + row.id);
+              }}
             />
           </Stack>
         )
@@ -438,10 +439,9 @@ export default function Coupons() {
         <CustomButton
           theme="buttonCreateSm"
           content="Thêm mới"
+          sx={{ mb: '10px' }}
           onClick={() => router.push(router.pathname + '/add')}
         />
-
-        <br />
 
         <Box fullWidth>
           <form onSubmit={handleSubmit(onSubmit)}>
@@ -503,14 +503,21 @@ export default function Coupons() {
           </form>
         </Box>
 
-        <SimpleTable
-          columns={columns}
-          rows={result}
-          limit={defaultLimit}
-          count={pageInfo.pageCount}
-          page={pageInfo.page}
-          onPageChange={onPageChange}
-        />
+        <Box
+          fullWidth
+          isPadding={false}
+          style={{ marginBottom: -14, overflow: 'visible' }}
+        >
+          <SimpleTable
+            columns={columns}
+            rows={result}
+            limit={defaultLimit}
+            count={pageInfo.pageCount}
+            page={pageInfo.page}
+            onPageChange={onPageChange}
+            total={total}
+          />
+        </Box>
       </Page>
     </>
   );
