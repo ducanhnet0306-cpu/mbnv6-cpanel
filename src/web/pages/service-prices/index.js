@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/router';
 import { useDispatch, useSelector } from 'react-redux';
 import { servicePriceAction } from 'redux/actions';
@@ -81,10 +81,10 @@ const ServicePrices = () => {
     }
   }, [refesh]);
 
-  const onDelete = useCallback(id => {
+  const onDelete = id => {
     setOpenConfirmation(true);
     setIdToDelete(id);
-  });
+  };
   const onConfirmDelete = id => {
     setOpenConfirmation(false);
     dispatch(servicePriceAction.deleteServicePrice.request({ id }));

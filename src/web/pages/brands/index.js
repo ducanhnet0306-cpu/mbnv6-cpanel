@@ -1,34 +1,25 @@
 import { Box, BreadCrumb, Page } from 'components/layout/common';
 import {
-  Paper,
   Select,
   Breadcrumbs,
   Chip,
   MenuItem,
-  Button,
   Stack,
   FormControl,
-  InputLabel,
-  Backdrop,
-  CircularProgress
+  InputLabel
 } from '@mui/material';
 import { useSelector, useDispatch } from 'react-redux';
 import { useRouter } from 'next/dist/client/router';
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { parse, stringify } from 'query-string';
 import { brandAction } from 'redux/actions';
 import {
   BackdropLoading,
   Confirmation,
   CustomButton,
-  DataTable,
   SimpleTable
 } from 'components/common';
 import { toast } from 'react-toastify';
-import { formatDateTime } from 'utils';
-import { Check, Clear } from '@mui/icons-material';
-import { pink } from '@mui/material/colors';
-import { Title } from 'components/common';
 import useDialog from 'hooks/useDialog';
 import { TextField } from '@mui/material';
 import { Dialog } from '@mui/material';
@@ -79,10 +70,10 @@ const Brands = () => {
   const router = useRouter();
   const dispatch = useDispatch();
 
-  const onDelete = useCallback(id => {
+  const onDelete = id => {
     setOpenConfirmation(true);
     setIdToDelete(id);
-  });
+  };
   const onConfirmDelete = id => {
     setOpenConfirmation(false);
     dispatch(brandAction.deleteBrand.request({ id }));
@@ -240,7 +231,7 @@ const Brands = () => {
       { shallow: true }
     );
   };
-  const onPageChange = (e, page) => {
+  const onPageChange = page => {
     let offset = page === 1 ? 0 : (page - 1) * defaultLimit;
     handleChangeLocationHash({
       ...input,

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Breadcrumbs,
   Chip,
@@ -9,7 +9,7 @@ import {
 } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { parse, stringify } from 'query-string';
-import { Box, BreadCrumb, Page } from 'components/layout/common';
+import { Box, Page } from 'components/layout/common';
 import { categoryAction } from 'redux/actions';
 import { useRouter } from 'next/router';
 import { toast } from 'react-toastify';
@@ -78,10 +78,10 @@ function Actions({ item }) {
     );
   };
 
-  const onDelete = useCallback(id => {
+  const onDelete = id => {
     setOpenConfirmation(true);
     setIdToDelete(id);
-  });
+  };
   const onConfirmDelete = id => {
     setOpenConfirmation(false);
     dispatch(categoryAction.deleteCategory.request({ id }));
@@ -163,7 +163,6 @@ function Actions({ item }) {
 const columns = [
   {
     label: 'STT',
-    headerAlign: 'center',
     align: 'center',
     id: 'index',
     minWidth: 70
@@ -204,7 +203,7 @@ const columns = [
   },
   {
     label: 'Thao tác',
-    headerAlign: 'center',
+    id: 'actions',
     align: 'right',
     render: item => <Actions item={item} />
   }
