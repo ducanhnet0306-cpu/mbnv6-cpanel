@@ -12,6 +12,8 @@ const usePrivateWalletApi = () => useApi(WALLET_API_URL, true);
 export const transServices = {
   getUserByPhone: p => usePrivateApi().get(`users/by-phone?${stringify(p)}`),
   transfer: p => usePrivateListingApi().post('cpanel/trans/transfer', p),
+  transferSite: p =>
+    usePrivateListingApi().post('cpanel/trans/transfer-site', p),
 
   getTransaction: p => usePrivateWalletApi().get(`trans/${p.id}`),
   getTransactions: p => usePrivateWalletApi().get(`trans?${stringify(p)}`, p)
