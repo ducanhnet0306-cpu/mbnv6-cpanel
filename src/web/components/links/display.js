@@ -33,10 +33,10 @@ function Actions({ item }) {
   const [openConfirmation, setOpenConfirmation] = useState(false);
   const [idToDelete, setIdToDelete] = useState(null);
 
-  const onDeleteId = useCallback(id => {
+  const onDeleteId = id => {
     setOpenConfirmation(true);
     setIdToDelete(id);
-  });
+  };
 
   const onConfirmDelete = id => {
     setOpenConfirmation(false);

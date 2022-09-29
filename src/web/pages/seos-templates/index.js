@@ -198,10 +198,10 @@ const Seo = () => {
     });
   };
 
-  const onDeleteId = useCallback(id => {
+  const onDeleteId = id => {
     setOpenConfirmation(true);
     setIdToDelete(id);
-  });
+  };
 
   const onConfirmDelete = id => {
     setOpenConfirmation(false);

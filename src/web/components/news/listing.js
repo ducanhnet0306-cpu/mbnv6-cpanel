@@ -228,10 +228,10 @@ export function NewsListing({ mode }) {
 
   // function
 
-  const onDeleteId = useCallback(id => {
+  const onDeleteId = id => {
     setOpenConfirmation(true);
     setIdToDelete(id);
-  });
+  };
 
   const onConfirmDelete = id => {
     if (isNewsFocuses) {
