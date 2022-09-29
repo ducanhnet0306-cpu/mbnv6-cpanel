@@ -1,12 +1,8 @@
-import { memo, useCallback, useEffect, useMemo, useState } from 'react';
+import { memo, useEffect, useMemo, useState } from 'react';
 import { FormControl, Stack, TextField } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { parse, stringify } from 'query-string';
-import {
-  BackdropLoading,
-  Confirmation,
-  SnackbarWrapper
-} from 'components/common';
+import { BackdropLoading, Confirmation } from 'components/common';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
 import { roleAction } from 'redux/actions';
 import { useRouter } from 'next/router';
@@ -95,10 +91,10 @@ const GetRoles = () => {
     return v =>
       getRoles({ ...input, offset: (v - 1) * input.limit, limit: input.limit });
   }
-  const handleDelete = useCallback(id => {
+  const handleDelete = id => {
     setOpenConfirmation(true);
     setIdToDelete(id);
-  });
+  };
 
   const onConfirmDelete = id => {
     setOpenConfirmation(false);

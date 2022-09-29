@@ -20,6 +20,7 @@ import styles from 'pages/functions/function.module.scss';
 import { useRouter } from 'next/router';
 import { yupResolver } from '@hookform/resolvers/yup';
 import CustomButton from 'components/common/custom-button';
+import { toast } from 'react-toastify';
 
 const defaultSx = { background: 'white' };
 const defaultSize = 'small';
@@ -62,6 +63,16 @@ const EditFunction = () => {
       is_active: 'true'
     }
   });
+
+  // Effects
+  useEffect(() => {
+    const { content, type } = message;
+
+    if (type) {
+      toast(content, { type });
+      dispatch(functionAction.cleanMessage());
+    }
+  }, [message]);
 
   // Functions
   const getFunction = ({ id }) => {
@@ -214,7 +225,7 @@ const EditFunction = () => {
           </Stack>
         </form>
 
-        {message && (
+        {/* {message && (
           <SnackbarWrapper
             key={message.type}
             open={open}
@@ -222,7 +233,7 @@ const EditFunction = () => {
             color={message.type}
             content={message.content}
           />
-        )}
+        )} */}
       </Page>
     </>
   );

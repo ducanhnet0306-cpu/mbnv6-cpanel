@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { DateFilterForm } from 'components/common/date-filter';
 import {
   FormControl,
@@ -302,7 +302,7 @@ const Messages = () => {
     });
   };
 
-  const onPageChange = (e, page) => {
+  const onPageChange = page => {
     let offset = page === 1 ? 0 : (page - 1) * defaultLimit;
     fetchMessages(input, offset, defaultLimit);
   };
@@ -337,10 +337,10 @@ const Messages = () => {
   };
 
   // handle delete
-  const onDelete = useCallback(id => {
+  const onDelete = id => {
     setOpenConfirmation(true);
     setIdToDelete(id);
-  });
+  };
   const onConfirmDelete = id => {
     setOpenConfirmation(false);
     dispatch(messageAction.deleteMessage.request({ id }));
@@ -537,7 +537,7 @@ const Messages = () => {
           rows={items}
           page={page}
           count={pageCount}
-          onChange={onPageChange}
+          onPageChange={onPageChange}
           total={total}
         />
       </Box>

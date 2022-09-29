@@ -1,6 +1,6 @@
 import { MenuItem, Stack, TextField } from '@mui/material';
 import { BackdropLoading, Confirmation } from 'components/common';
-import { memo, useCallback, useEffect, useMemo, useState } from 'react';
+import { memo, useEffect, useMemo, useState } from 'react';
 import { parse, stringify } from 'query-string';
 import { useDispatch, useSelector } from 'react-redux';
 
@@ -130,14 +130,13 @@ const Function = () => {
     }
   }, [message.type]);
 
-  const onDelete = useCallback(id => {
+  const onDelete = id => {
     setOpenConfirmation(true);
     setIdToDelete(id);
-  });
+  };
   const onConfirmDelete = id => {
     setOpenConfirmation(false);
     dispatch(functionAction.deleteFunction.request({ id }));
-    console.log('message', message);
   };
   const onCancelDelete = () => {
     setOpenConfirmation(false);

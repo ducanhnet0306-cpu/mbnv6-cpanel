@@ -12,7 +12,7 @@ import { BackdropLoading, SnackbarWrapper } from 'components/common';
 import { useDispatch, useSelector } from 'react-redux';
 import { BreadCrumb, Page } from 'components/layout/common';
 import { functionAction } from 'redux/actions';
-import { memo } from 'react';
+import { memo, useEffect } from 'react';
 import { onlyAlphabetAndNumeric } from 'utils';
 import { resources } from 'resources';
 import { stringify } from 'query-string';
@@ -20,6 +20,7 @@ import styles from 'pages/functions/function.module.scss';
 import { yupResolver } from '@hookform/resolvers/yup';
 import CustomButton from 'components/common/custom-button';
 import { useRouter } from 'next/router';
+import { toast } from 'react-toastify';
 
 const defaultSx = { background: 'white' };
 const defaultSize = 'small';
@@ -64,6 +65,16 @@ const AddFunction = () => {
       is_active: 'true'
     }
   });
+
+  // Effects
+  useEffect(() => {
+    const { content, type } = message;
+
+    if (type) {
+      toast(content, { type });
+      dispatch(functionAction.cleanMessage());
+    }
+  }, [message]);
 
   // Functions
   const onSubmit = (data, e) => {
@@ -209,7 +220,7 @@ const AddFunction = () => {
           </Stack>
         </form>
 
-        {message && (
+        {/* {message && (
           <SnackbarWrapper
             key={message.type}
             open={open}
@@ -217,7 +228,7 @@ const AddFunction = () => {
             color={message.type}
             content={message.content}
           />
-        )}
+        )} */}
       </Page>
     </>
   );

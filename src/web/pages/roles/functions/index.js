@@ -32,7 +32,7 @@ const GetFunctions = () => {
   });
 
   const [openConfirmation, setOpenConfirmation] = useState(false);
-  const [idToDelete, setIdToDelete] = useState({
+  const [itemToDelete, setItemToDelete] = useState({
     roleId: null,
     functionId: null
   });
@@ -95,20 +95,20 @@ const GetFunctions = () => {
       GetFunctionsByRoleId({ ...input, offset: (v - 1) * defaultLimit });
   }
 
-  const handleDelete = useCallback((roleId, functionId) => {
+  const handleDelete = (roleId, functionId) => {
     setOpenConfirmation(true);
-    setIdToDelete({
+    setItemToDelete({
       roleId: roleId,
       functionId: functionId
     });
-  });
-  const onConfirmDelete = id => {
+  };
+  const onConfirmDelete = item => {
     setOpenConfirmation(false);
-    dispatch(roleFunctionAction.removeFunctionFromRole.request(id));
+    dispatch(roleFunctionAction.removeFunctionFromRole.request(item));
   };
   const onCancelDelete = () => {
     setOpenConfirmation(false);
-    setIdToDelete({
+    setItemToDelete({
       roleId: null,
       functionId: null
     });
@@ -230,7 +230,7 @@ const GetFunctions = () => {
         title="Xác nhận xóa"
         content="Bạn chắc chắn muốn xóa chứ?"
         open={openConfirmation}
-        data={idToDelete}
+        data={itemToDelete}
         onConfirm={onConfirmDelete}
         onCancel={onCancelDelete}
       />

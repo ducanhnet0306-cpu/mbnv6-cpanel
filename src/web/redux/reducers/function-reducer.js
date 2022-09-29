@@ -84,6 +84,11 @@ function functionReducer(state = initialState, action) {
       return {
         ...state,
         roles: { ...initialState.roles },
+        functions: {
+          ...state.functions,
+          items: [],
+          total: 0
+        },
         loading: true
       };
     }
@@ -113,6 +118,11 @@ function functionReducer(state = initialState, action) {
     case functionAction.getRolesByFunctionId.REQUEST: {
       return {
         ...state,
+        roles: {
+          ...state.roles,
+          items: [],
+          total: 0
+        },
         loading: true
       };
     }
