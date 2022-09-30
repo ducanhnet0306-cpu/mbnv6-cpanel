@@ -2,8 +2,9 @@ import { parse, stringify } from 'query-string';
 import AddIcon from '@mui/icons-material/Add';
 import {
   Backdrop,
-  Button,
+  Checkbox,
   CircularProgress,
+  FormControlLabel,
   Stack,
   TextField
 } from '@mui/material';
@@ -51,18 +52,32 @@ export default function UsersCpanels() {
   const { result: roleList } = getRoles;
   const { result: cpanelList } = getCpanels;
 
+  // const [isSales, setIsSales] = useState(false);
+  // const [isSalesLead, setIsSalesLead] = useState(false);
+  // const [isSalesAccount, setIsSalesAccount] = useState(false);
+
   const currentParamsRef = useRef({});
 
   const [input, setInput] = useState(() => {
-    const { keyword_type, keyword, status, role_id, offset } = parse(
-      location.hash
-    );
+    const {
+      keyword_type,
+      keyword,
+      status,
+      role_id,
+      offset,
+      is_sales,
+      is_sales_lead,
+      is_sales_account
+    } = parse(location.hash);
     return {
       keyword_type: keyword_type || KeywordTypeFilter_Item[0].value,
       keyword: keyword || '',
       status: +status || StatusFilter_Item[0].value,
       role_id: +role_id > 0 ? +role_id : 0,
-      offset: +offset || 0
+      offset: +offset || 0,
+      is_sales: false,
+      is_sales_lead: false,
+      is_sales_account: false
     };
   });
 
@@ -231,13 +246,24 @@ export default function UsersCpanels() {
       return;
     }
 
-    const { keyword_type, keyword, status, role_id } = input;
+    const {
+      keyword_type,
+      keyword,
+      status,
+      role_id,
+      is_sales,
+      is_sales_lead,
+      is_sales_account
+    } = input;
     let buildParams = {
       keyword_type,
       keyword,
       status,
       role_id: +role_id,
-      offset: input.offset
+      offset: input.offset,
+      is_sales: is_sales,
+      is_sales_lead: is_sales_lead,
+      is_sale_account: is_sales_account
     };
     if (offset >= 0) {
       handleChange('offset')(offset);
@@ -316,10 +342,57 @@ export default function UsersCpanels() {
             attribute={RoleFilter_Attribute}
           />
 
+          <Stack
+            direction="row"
+            spacing={{ xs: 1, sm: 2, md: 2 }}
+            alignItems="center"
+          >
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={input.is_sales}
+                  onChange={e =>
+                    setInput({ ...input, is_sales: e.target.checked })
+                  }
+                  inputProps={{ 'aria-label': 'controlled' }}
+                  sx={{ width: 50 }}
+                />
+              }
+              label="NVKD"
+            />
+
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={input.is_sales_lead}
+                  onChange={e =>
+                    setInput({ ...input, is_sales_lead: e.target.checked })
+                  }
+                  inputProps={{ 'aria-label': 'controlled' }}
+                  sx={{ width: 50 }}
+                />
+              }
+              label="Lead"
+            />
+
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={input.is_sales_account}
+                  onChange={e =>
+                    setInput({ ...input, is_sales_account: e.target.checked })
+                  }
+                  inputProps={{ 'aria-label': 'controlled' }}
+                  sx={{ width: 50 }}
+                />
+              }
+              label="Account"
+            />
+          </Stack>
           <CustomButton
             theme="buttonSearchSm"
             content="Tìm kiếm"
-            onClick={() => handleSearch({ offset: 0 })}
+            onClick={() => handleSearch({ offset: 0, recall: false })}
           />
         </Stack>
       </Box>
