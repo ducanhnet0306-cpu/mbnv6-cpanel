@@ -182,7 +182,8 @@ export default function classifiedBlogReducer(state = initialState, action) {
       return {
         ...state,
         loading: false,
-        open: false
+        open: false,
+        message: { ...DEFAULT_MSG }
       };
     }
 
