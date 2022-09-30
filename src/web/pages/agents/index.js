@@ -1,5 +1,4 @@
 import {
-  Button,
   MenuItem,
   Stack,
   TextField,
@@ -16,11 +15,10 @@ import { toast } from 'react-toastify';
 import { useRouter } from 'next/router';
 import { cityAction, agentAction } from 'redux/actions';
 import { Controller, useForm } from 'react-hook-form';
-import { ButtonCells, Modal, SimpleButtonGroup } from 'components/common';
+import { BackdropLoading, Modal, SimpleButtonGroup } from 'components/common';
 import { DateFilterForm } from 'components/common/date-filter';
 import {
   DATE_RANGE_TYPES,
-  AGENT_TYPE_ID,
   MSG_TYPES,
   parseHashLocation,
   formatDateTime,
@@ -34,7 +32,6 @@ import { Box, BreadCrumb, Page } from 'components/layout/common';
 import CustomButton from 'components/common/custom-button';
 import { tenDaysAgo } from 'components/common/date-filter/date';
 import SimpleTable from 'components/common/simple-table-design';
-import { MoreVert } from '@mui/icons-material';
 import {
   RemoveAgentConfirmation,
   ReviewAgentConfirmation,
@@ -123,7 +120,8 @@ const Agent = () => {
     getAgents: {
       agentItems: agents,
       message: getAgentsMessage,
-      total: totalAgent
+      total: totalAgent,
+      loading
     },
     deleteAgent: deleteAgentMessage,
     reviewAgent: { message: reviewAgentMessage },
@@ -785,6 +783,7 @@ const Agent = () => {
           <BreadCrumb options={[{ label: 'Tài khoản đại lý' }]} />
         }
       >
+        <BackdropLoading loading={loading} />
         <CustomButton
           theme="buttonCreateSm"
           content="Thêm mới"

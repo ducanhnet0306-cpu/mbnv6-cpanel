@@ -305,6 +305,7 @@ function userReducer(state = initialState, action) {
         ...state,
         filteredUser: {
           ...state.filteredUser,
+          users: [],
           loading: true,
           error: undefined
         }
