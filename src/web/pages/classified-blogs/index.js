@@ -51,12 +51,17 @@ const GetClassifiedBlogs = () => {
     if (message.content) {
       const { content, type } = message;
       toast(content, { type });
+      handleClean();
     }
   }, [message]);
 
   // Functions.
   const getclassifiedBlogs = data => {
     dispatch(classifiedBlogAction.getClassifiedBlogs.request(data));
+  };
+
+  const handleClean = () => {
+    dispatch(classifiedBlogAction.cleanMessage());
   };
 
   const getPageClassifiedBlogs = (data, page) => {

@@ -60,10 +60,6 @@ export const classifiedBlogAction = {
         classifiedBlogAction.getClassifiedBlog.REQUEST,
         getClassifiedBlog
       );
-    },
-
-    *watchCleanMessage() {
-      yield takeEvery(classifiedBlogAction.CLEAN_MESSAGE, cleanMessage);
     }
   }
 };

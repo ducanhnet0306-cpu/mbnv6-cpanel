@@ -177,6 +177,15 @@ export default function classifiedBlogReducer(state = initialState, action) {
       };
     }
 
+    // CLEAN.
+    case classifiedBlogAction.CLEAN_MESSAGE: {
+      return {
+        ...state,
+        loading: false,
+        open: false
+      };
+    }
+
     default:
       return state;
   }

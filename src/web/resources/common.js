@@ -414,7 +414,6 @@ export const resources = {
 
   classifiedBlog: {
     classifiedBlogCodeIsRequired: 'Thiếu thông tin mã blog',
-    classifiedBlogCodeIsInvalid: 'Mã blog là chuỗi gồm 2 ký tự số',
     addPageTitle: 'Thêm mới',
     updatePageTitle: 'Chỉnh sửa'
   }

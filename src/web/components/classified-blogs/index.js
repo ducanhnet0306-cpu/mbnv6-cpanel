@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { Container, Divider, Stack, TextField } from '@mui/material';
 import { Controller, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
+import { toast } from 'react-toastify';
 import { parse } from 'query-string';
 import { CustomButton, SnackbarWrapper } from 'components/common';
 import { MainContent, BreadCrumb, Page } from 'components/layout/common';
@@ -19,11 +20,7 @@ const ClassifiedBlogSchema = yup
     code: yup
       .string()
       .required(resources.classifiedBlog.classifiedBlogCodeIsRequired)
-      .min(2, resources.classifiedBlog.classifiedBlogCodeIsInvalid)
-      .matches(
-        onlyNumeric,
-        resources.classifiedBlog.classifiedBlogCodeIsInvalid
-      )
+      .matches(onlyNumeric)
   })
   .required();
 
@@ -33,7 +30,7 @@ const ClassifiedBlog = ({ isAdd }) => {
 
   const dispatch = useDispatch();
 
-  const { result, message, open } = useSelector(state => state.classifiedBlog);
+  const { result, message } = useSelector(state => state.classifiedBlog);
 
   const pageTitle = isAdd
     ? resources.classifiedBlog.addPageTitle
@@ -92,6 +89,15 @@ const ClassifiedBlog = ({ isAdd }) => {
       result.id !== id ? getClassifiedBlog({ id }) : reset({ ...result });
     }
   }, [result]);
+
+  // Get data message.
+  useEffect(() => {
+    if (message.content) {
+      const { content, type } = message;
+      toast(content, { type });
+      handleClean();
+    }
+  }, [message]);
 
   // Functions.
   const getClassifiedBlog = ({ id }) => {
@@ -786,16 +792,6 @@ const ClassifiedBlog = ({ isAdd }) => {
           </form>
         </Container>
       </Page>
-
-      {message && (
-        <SnackbarWrapper
-          key={message.type}
-          open={open}
-          handleClose={() => handleClean()}
-          color={message.type}
-          content={message.content}
-        />
-      )}
     </MainContent>
   );
 };
