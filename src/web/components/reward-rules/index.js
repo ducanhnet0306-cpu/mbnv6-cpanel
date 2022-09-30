@@ -54,8 +54,8 @@ import { compareDesc, endOfDay, startOfDay } from 'date-fns';
 
 const defaultSize = 'small';
 const defaultSpacing = 2;
-const defaultSx = { width: 350, background: 'white' };
-const collapseWitdh = ' 390px';
+const defaultSx = { width: '100%', background: 'white' };
+const collapseWitdh = '500px';
 
 const schema = yup
   .object({
@@ -462,6 +462,7 @@ const RewardRule = ({ isAdd }) => {
                 {...field}
                 label="Số ngày dịch vụ từ"
                 size={defaultSize}
+                sx={defaultSx}
                 error={!!errors.rule_quantity_from}
                 helperText={errors.rule_quantity_from?.message}
               />
@@ -476,6 +477,7 @@ const RewardRule = ({ isAdd }) => {
                 {...field}
                 label="đến"
                 size={defaultSize}
+                sx={defaultSx}
                 error={!!errors.rule_quantity_to}
                 helperText={errors.rule_quantity_to?.message}
               />
@@ -537,7 +539,7 @@ const RewardRule = ({ isAdd }) => {
           name="rule_service_pattern"
           control={control}
           render={({ field }) => (
-            <FormGroup sx={defaultSx}>
+            <FormGroup>
               <FormControlLabel
                 control={<Checkbox {...field} checked={field.value} />}
                 label="Sử dụng service pattern"
@@ -727,7 +729,7 @@ const RewardRule = ({ isAdd }) => {
 
       <Page BreadcrumbRender={<BreadCrumb options={[{ label: pageTitle }]} />}>
         <form onSubmit={onSubmit}>
-          <Stack spacing={defaultSpacing} mt={1}>
+          <Stack spacing={defaultSpacing} mt={1} sx={{ maxWidth: 500 }}>
             <FormControl fullWidth sx={defaultSx} size={defaultSize}>
               <InputLabel id="site_id_label">Website</InputLabel>
               <Controller
@@ -776,7 +778,7 @@ const RewardRule = ({ isAdd }) => {
               name="reward_multi_coupon"
               control={control}
               render={({ field }) => (
-                <FormGroup sx={defaultSx}>
+                <FormGroup>
                   <FormControlLabel
                     control={<Checkbox {...field} checked={field.value} />}
                     label="Áp dụng mã thưởng cho tất cả"
@@ -788,7 +790,7 @@ const RewardRule = ({ isAdd }) => {
               name="publish"
               control={control}
               render={({ field }) => (
-                <FormGroup sx={defaultSx}>
+                <FormGroup>
                   <FormControlLabel
                     control={<Checkbox {...field} checked={field.value} />}
                     label="Áp dụng"
@@ -854,21 +856,26 @@ const RewardRule = ({ isAdd }) => {
                 />
               </>
             )}
-          </Stack>
 
-          <Stack spacing={defaultSpacing} direction="row" mt={2}>
-            <CustomButton
-              content={isAdd ? 'Thêm mới' : 'Lưu'}
-              theme={isAdd ? 'buttonCreateSm' : ''}
-              type="submit"
-              disabled={disabledSubmit()}
-            />
+            <Stack
+              spacing={defaultSpacing}
+              direction="row"
+              mt={2}
+              justifyContent="space-between"
+            >
+              <CustomButton
+                content={isAdd ? 'Thêm mới' : 'Lưu'}
+                theme={isAdd ? 'buttonCreateSm' : ''}
+                type="submit"
+                disabled={disabledSubmit()}
+              />
 
-            <CustomButton
-              content="Quay lại"
-              theme="buttonBackSm"
-              onClick={onBackToList}
-            />
+              <CustomButton
+                content="Quay lại"
+                theme="buttonBackSm"
+                onClick={onBackToList}
+              />
+            </Stack>
           </Stack>
         </form>
 

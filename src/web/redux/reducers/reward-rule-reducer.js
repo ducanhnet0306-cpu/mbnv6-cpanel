@@ -13,7 +13,8 @@ const initialState = {
     loading: false,
     rewardRules: [],
     message: { ...DEFAULT_MSG },
-    pageCount: 0
+    pageCount: 0,
+    total: 0
   },
   deleteRewardRule: { loading: false, message: { ...DEFAULT_MSG } },
   setDisplayRewardRule: { loading: false, message: { ...DEFAULT_MSG } },
@@ -112,7 +113,7 @@ export default function rewardRuleReducer(state = initialState, action) {
           loading: false,
           rewardRules,
           pageCount: pageInfo.pageCount,
-          total: total
+          total
         }
       };
     }

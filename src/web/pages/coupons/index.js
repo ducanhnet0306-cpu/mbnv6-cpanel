@@ -281,8 +281,16 @@ export default function Coupons() {
   };
 
   const resetAdvancedFilter = () => {
+    let params = getValues();
+    params = {
+      ...defaultValues,
+      manage_data: watch('manage_data'),
+      start_date: defaultRangeDate.beginDate,
+      end_date: defaultRangeDate.endDate,
+      key_date: defaultRangeDate.keyDate
+    };
     setRangeDate(defaultRangeDate);
-    reset({ ...defaultValues });
+    reset(params);
   };
 
   const applyAdvancedFilter = () => {
@@ -294,7 +302,14 @@ export default function Coupons() {
   const onPageChange = page => {
     let offset = (page - 1) * defaultLimit;
     setValue('offset', offset);
-    dispatchGetCoupons(getValues(), offset, defaultLimit);
+    let params = getValues();
+    params = {
+      ...params,
+      manage_id: params.manage_data.manage_id,
+      manage_type: params.manage_data.type
+    };
+
+    dispatchGetCoupons(params, offset, defaultLimit);
   };
 
   const dispatchGetCoupons = (values, offset = 0, limit = defaultLimit) => {
@@ -511,7 +526,6 @@ export default function Coupons() {
           <SimpleTable
             columns={columns}
             rows={result}
-            limit={defaultLimit}
             count={pageInfo.pageCount}
             page={pageInfo.page}
             onPageChange={onPageChange}
