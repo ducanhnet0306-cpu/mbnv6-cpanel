@@ -7,7 +7,7 @@ import {
   CustomButton
 } from 'components/common';
 import { Controller, useForm } from 'react-hook-form';
-import { CellTypes, MSG_TYPES, parseHashLocation } from 'utils';
+import { MSG_TYPES, parseHashLocation } from 'utils';
 import { useState, useEffect, useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useRouter } from 'next/router';
@@ -172,19 +172,30 @@ const Rewards = () => {
   };
 
   const columns = [
-    { label: 'STT', id: 'index', width: 30 },
-    { label: 'Tên', id: 'name', width: 170 },
-    { label: 'Tên quy tắc', id: 'rule_name', width: 170 },
-    { label: 'Hiệu lực', id: 'publish', type: CellTypes.Checkbox },
-    { label: 'Ngày bắt đầu', id: 'start_date', type: CellTypes.DateTime },
-    { label: 'Ngày kết thúc', id: 'end_date', type: CellTypes.DateTime },
+    { label: 'STT', id: 'index', align: 'center', minWidth: 30 },
+    { label: 'Tên', id: 'name', minWidth: 70 },
+    { label: 'Tên quy tắc', id: 'rule_name', minWidth: 170 },
+    {
+      label: 'Hiệu lực',
+      id: 'publish',
+      type: 'checkbox',
+      minWidth: 100,
+      align: 'center'
+    },
+    { label: 'Ngày bắt đầu', id: 'start_date', type: 'datetime', minWidth: 70 },
+    { label: 'Ngày kết thúc', id: 'end_date', type: 'datetime', minWidth: 70 },
     {
       id: 'commands',
       label: 'Thao tác',
+      align: 'right',
       render: (row, index) => {
         const { id, publish } = row;
         return (
-          <Stack spacing={defaultSpacing} direction="row">
+          <Stack
+            spacing={defaultSpacing}
+            direction="row"
+            justifyContent="flex-end"
+          >
             <CustomButton
               content={publish ? 'Ẩn' : 'Hiển thị'}
               onClick={() => onPublish(id, !publish)}
