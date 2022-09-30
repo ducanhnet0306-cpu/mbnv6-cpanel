@@ -8,7 +8,10 @@ import {
   ButtonCells,
   Confirmation,
   NumberInput,
-  BackdropLoading
+  BackdropLoading,
+  SimpleTable,
+  CustomButton,
+  SimpleButtonGroup
 } from 'components/common';
 import { parse } from 'query-string';
 import { toast } from 'react-toastify';
@@ -17,6 +20,7 @@ import { Button, Stack, TextField } from '@mui/material';
 import { useRouter } from 'next/router';
 import { DatePicker } from '@mui/lab';
 import { addDays } from 'date-fns';
+import { Box, BreadCrumb, Page } from 'components/layout/common';
 
 const defaultSize = 'small';
 // const defaultSx = { width: 300 };
@@ -314,89 +318,87 @@ const ServiceHistory = () => {
 
   const columns = [
     {
-      Header: 'STT',
-      headerAlign: 'center',
+      label: 'STT',
       align: 'center',
-      accessor: 'index',
-      width: 20
+      id: 'index',
+      minWidth: 20
     },
-    { Header: 'Tên dịch vụ', accessor: 'service_name', width: 70 },
-    { Header: 'Mã hóa đơn', accessor: 'invoice_code', width: 70 },
+    { label: 'Tên dịch vụ', id: 'service_name', minWidth: 70 },
+    { label: 'Mã hóa đơn', id: 'invoice_code', minWidth: 70 },
     {
-      Header: 'Ngày thanh toán',
-      accessor: 'payment_date',
-      width: 70,
-      Cell: ({ cell }) => RenderDate({ cell, dateFormat: defaultDateFormat })
+      label: 'Ngày thanh toán',
+      id: 'payment_date',
+      minWidth: 70,
+      type: 'datetime'
     },
-    { Header: 'Số ngày', accessor: 'days', width: 30 },
+    { label: 'Số ngày', id: 'days', minWidth: 30 },
     {
-      Header: 'Ngày bắt đầu',
-      accessor: 'start_date',
-      width: 70,
-      Cell: ({ cell }) => RenderDate({ cell, dateFormat: defaultDateFormat })
+      label: 'Ngày bắt đầu',
+      id: 'start_date',
+      minWidth: 70,
+      type: 'datetime'
     },
     {
-      Header: 'Ngày kết thúc',
-      accessor: 'end_date',
-      width: 70,
-      Cell: ({ cell }) => RenderDate({ cell, dateFormat: defaultDateFormat })
+      label: 'Ngày kết thúc',
+      id: 'end_date',
+      minWidth: 70,
+      type: 'datetime'
     },
-    { id: 'actions', Header: '', Cell: cell => renderActions(cell) }
+    {
+      id: 'actions',
+      label: 'Thao tác',
+      align: 'right',
+      render: item => renderActions(item)
+    }
   ];
 
-  const renderActions = cell => {
-    const values = cell.row.original;
+  const buttonGroup = item => {
+    const { id } = item;
+    const buttons = [
+      {
+        nameButton: 'Sửa',
+        onClick: () => onClickEdit(item)
+      },
+
+      {
+        nameButton: 'Hủy',
+        onClick: () => onClickDelete(id)
+      }
+    ];
+
+    return buttons;
+  };
+
+  const renderActions = item => {
     // id là classified_schedules.id.
-    const { id } = values;
+    const { id } = item;
 
     return (
       <>
-        <ButtonCells
-          variant="outlined"
-          color="success"
-          buttons={[
-            <Button
-              color="success"
-              size="small"
-              variant="outlined"
-              onClick={() => onActive(id)}
-            >
-              Kích hoạt
-            </Button>,
-            <Button
-              color="success"
-              size="small"
-              variant="outlined"
-              onClick={() => onClickTransferService(id)}
-            >
-              Chuyển
-            </Button>,
-            <Button
-              color="warning"
-              size="small"
-              variant="outlined"
-              onClick={() => onClickEdit(values)}
-            >
-              Sửa
-            </Button>,
-            <Button
-              color="error"
-              size="small"
-              variant="outlined"
-              onClick={() => onClickDelete(id)}
-            >
-              Hủy
-            </Button>
-          ]}
-        />
+        <Stack
+          direction="row"
+          spacing={2}
+          alignItems="center"
+          justifyContent="flex-end"
+        >
+          <CustomButton content="Kích hoạt" onClick={() => onActive(id)} />
+          <CustomButton
+            content="Chuyển"
+            onClick={() => onClickTransferService(id)}
+          />
+
+          <SimpleButtonGroup buttonGroup={buttonGroup(item)} />
+        </Stack>
       </>
     );
   };
 
   return (
-    <>
-      <Title name="Danh sách lịch sử dịch vụ" />
-
+    <Page
+      BreadcrumbRender={
+        <BreadCrumb options={[{ label: 'Danh sách lịch sử dịch vụ' }]} />
+      }
+    >
       <BackdropLoading
         loading={
           loading ||
@@ -408,25 +410,25 @@ const ServiceHistory = () => {
         }
       />
 
-      <Stack direction="row" spacing={1}>
-        <Button size={defaultSize} variant="outlined" onClick={onBackToList}>
-          Quay lại
-        </Button>
-        <Button size={defaultSize} variant="outlined" onClick={onClickRestore}>
-          Khôi phục
-        </Button>
+      <Stack direction="row" spacing={1} sx={{ mb: '10px' }}>
+        <CustomButton
+          content="Quay lại"
+          theme="buttonBackSm"
+          onClick={onBackToList}
+        />
+
+        <CustomButton content="Khôi phục" onClick={onClickRestore} />
       </Stack>
 
-      <DataTable
-        columns={columns}
-        items={items}
-        limit={defaultLimit}
-        stickyHeader
-        mode="normal"
-        onChange={onPageChange}
-        page={page}
-        pageCount={pageCount}
-      />
+      <Box fullWidth isPadding={false} style={{ mb: -14, overflow: 'visible' }}>
+        <SimpleTable
+          columns={columns}
+          rows={items}
+          onChange={onPageChange}
+          page={page}
+          pageCount={pageCount}
+        />
+      </Box>
 
       <Confirmation
         title="Khôi phục dịch vụ tin đăng"
@@ -441,6 +443,7 @@ const ServiceHistory = () => {
               label="Mã hóa đơn"
               error={!!restoreItemError?.invoice_code}
               helperText={restoreItemError?.invoice_code}
+              size={defaultSize}
               onChange={e =>
                 setRestoreItem({ ...restoreItem, invoice_code: e.target.value })
               }
@@ -463,6 +466,7 @@ const ServiceHistory = () => {
               label="Mã tin được chuyển"
               error={!!transferItemError?.to_classified_id}
               helperText={transferItemError?.to_classified_id}
+              c
               onChange={e =>
                 setTransferItem({
                   ...transferItem,
@@ -492,11 +496,17 @@ const ServiceHistory = () => {
                   {...props}
                   error={!!editItemError?.start_date}
                   helperText={editItemError?.start_date}
+                  size={defaultSize}
                 />
               )}
             />
 
-            <TextField disabled label="Số ngày" value={editItem.days} />
+            <TextField
+              disabled
+              label="Số ngày"
+              value={editItem.days}
+              size={defaultSize}
+            />
 
             <DatePicker
               disabled
@@ -504,7 +514,7 @@ const ServiceHistory = () => {
               value={editItem.end_date}
               inputFormat={defaultDateFormat}
               onChange={() => void 0}
-              renderInput={props => <TextField {...props} />}
+              renderInput={props => <TextField {...props} size={defaultSize} />}
             />
           </Stack>
         }
@@ -517,7 +527,7 @@ const ServiceHistory = () => {
         onConfirm={onConfirmDelete}
         onCancel={onCancelDelete}
       />
-    </>
+    </Page>
   );
 };
 
