@@ -12,7 +12,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { userCpanelAction } from 'redux/actions';
-import { SelectFilter } from 'components/common';
+import { BackdropLoading, SelectFilter } from 'components/common';
 import SimpleTable from 'components/common/simple-table-design';
 import CustomButton from 'components/common/custom-button';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
@@ -143,23 +143,47 @@ export default function UsersCpanels() {
       { id: 'index', type: 'index', label: 'STT', minWidth: 70 },
       { id: 'phone', label: 'Điện thoại', minWidth: 140 },
       { id: 'code', label: 'Mã nhân viên', minWidth: 140 },
-      { id: 'user_name', label: 'Tên đăng nhập', minWidth: 170 },
-      { id: 'department_name', label: 'Bộ phận', minWidth: 170 },
+      {
+        id: 'user_name',
+        label: 'Tên đăng nhập',
+        minWidth: 170
+      },
+      {
+        id: 'is_sales',
+        label: 'NVKD',
+        minWidth: 70,
+        align: 'center',
+        type: 'checkbox'
+      },
+      {
+        id: 'is_sales_lead',
+        label: 'Lead',
+        minWidth: 70,
+        align: 'center',
+        type: 'checkbox'
+      },
+      {
+        id: 'is_sales_account',
+        label: 'Account',
+        minWidth: 70,
+        align: 'center',
+        type: 'checkbox'
+      },
       {
         id: 'enabled',
         label: 'Trạng thái',
-        minWidth: 180,
-        render: item => <>{item.enabled ? 'Hiệu lực' : 'Không hiệu lực'}</>
+        minWidth: 70,
+        align: 'center',
+        type: 'checkbox'
       },
-      { id: 'created', label: 'Ngày tạo', minWidth: 170, type: 'datetime' },
       {
         id: 'fn',
         label: 'Chức năng',
         minWidth: 180,
-        align: 'center',
+        align: 'right',
         render: item => (
           <>
-            <Stack direction="row" spacing={2} justifyContent="center">
+            <Stack direction="row" spacing={2} justifyContent="flex-end">
               <CustomButton
                 width={70}
                 content="Sửa"
@@ -245,6 +269,8 @@ export default function UsersCpanels() {
         onClick={() => router.push(router.pathname + '/add')}
         sx={{ marginBottom: '10px' }}
       />
+
+      <BackdropLoading loading={getRoles.loading} />
       <Box fullWidth>
         {/* Filter */}
         <Stack

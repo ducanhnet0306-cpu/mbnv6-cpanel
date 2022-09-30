@@ -69,6 +69,8 @@ const defaultValues = {
   agency: '',
   is_sales: true,
   enabled: true,
+  is_sales_lead: true,
+  is_sales_account: true,
   department_id: 209
 };
 
@@ -451,7 +453,41 @@ export function UsersCpanel() {
                       inputRef={ref}
                     />
                   }
-                  label="Là tài khoản nhân viên kinh doanh"
+                  label="NVKD"
+                />
+              )}
+            />
+
+            <Controller
+              name="is_sales_lead"
+              control={control}
+              render={({ field: { onChange, onBlur, value, ref } }) => (
+                <FormControlLabel
+                  control={
+                    <Checkbox
+                      onChange={onChange}
+                      checked={value}
+                      inputRef={ref}
+                    />
+                  }
+                  label="Lead"
+                />
+              )}
+            />
+
+            <Controller
+              name="is_sales_account"
+              control={control}
+              render={({ field: { onChange, onBlur, value, ref } }) => (
+                <FormControlLabel
+                  control={
+                    <Checkbox
+                      onChange={onChange}
+                      checked={value}
+                      inputRef={ref}
+                    />
+                  }
+                  label="Account"
                 />
               )}
             />
