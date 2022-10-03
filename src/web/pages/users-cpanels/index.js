@@ -2,8 +2,9 @@ import { parse, stringify } from 'query-string';
 import AddIcon from '@mui/icons-material/Add';
 import {
   Backdrop,
-  Button,
+  Checkbox,
   CircularProgress,
+  FormControlLabel,
   Stack,
   TextField
 } from '@mui/material';
@@ -12,7 +13,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { userCpanelAction } from 'redux/actions';
-import { SelectFilter } from 'components/common';
+import { BackdropLoading, SelectFilter } from 'components/common';
 import SimpleTable from 'components/common/simple-table-design';
 import CustomButton from 'components/common/custom-button';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
@@ -51,18 +52,32 @@ export default function UsersCpanels() {
   const { result: roleList } = getRoles;
   const { result: cpanelList } = getCpanels;
 
+  // const [isSales, setIsSales] = useState(false);
+  // const [isSalesLead, setIsSalesLead] = useState(false);
+  // const [isSalesAccount, setIsSalesAccount] = useState(false);
+
   const currentParamsRef = useRef({});
 
   const [input, setInput] = useState(() => {
-    const { keyword_type, keyword, status, role_id, offset } = parse(
-      location.hash
-    );
+    const {
+      keyword_type,
+      keyword,
+      status,
+      role_id,
+      offset,
+      is_sales,
+      is_sales_lead,
+      is_sales_account
+    } = parse(location.hash);
     return {
       keyword_type: keyword_type || KeywordTypeFilter_Item[0].value,
       keyword: keyword || '',
       status: +status || StatusFilter_Item[0].value,
       role_id: +role_id > 0 ? +role_id : 0,
-      offset: +offset || 0
+      offset: +offset || 0,
+      is_sales: false,
+      is_sales_lead: false,
+      is_sales_account: false
     };
   });
 
@@ -143,23 +158,47 @@ export default function UsersCpanels() {
       { id: 'index', type: 'index', label: 'STT', minWidth: 70 },
       { id: 'phone', label: 'Điện thoại', minWidth: 140 },
       { id: 'code', label: 'Mã nhân viên', minWidth: 140 },
-      { id: 'user_name', label: 'Tên đăng nhập', minWidth: 170 },
-      { id: 'department_name', label: 'Bộ phận', minWidth: 170 },
+      {
+        id: 'user_name',
+        label: 'Tên đăng nhập',
+        minWidth: 170
+      },
+      {
+        id: 'is_sales',
+        label: 'NVKD',
+        minWidth: 70,
+        align: 'center',
+        type: 'checkbox'
+      },
+      {
+        id: 'is_sales_lead',
+        label: 'Lead',
+        minWidth: 70,
+        align: 'center',
+        type: 'checkbox'
+      },
+      {
+        id: 'is_sales_account',
+        label: 'Account',
+        minWidth: 70,
+        align: 'center',
+        type: 'checkbox'
+      },
       {
         id: 'enabled',
         label: 'Trạng thái',
-        minWidth: 180,
-        render: item => <>{item.enabled ? 'Hiệu lực' : 'Không hiệu lực'}</>
+        minWidth: 70,
+        align: 'center',
+        type: 'checkbox'
       },
-      { id: 'created', label: 'Ngày tạo', minWidth: 170, type: 'datetime' },
       {
         id: 'fn',
         label: 'Chức năng',
         minWidth: 180,
-        align: 'center',
+        align: 'right',
         render: item => (
           <>
-            <Stack direction="row" spacing={2} justifyContent="center">
+            <Stack direction="row" spacing={2} justifyContent="flex-end">
               <CustomButton
                 width={70}
                 content="Sửa"
@@ -207,13 +246,24 @@ export default function UsersCpanels() {
       return;
     }
 
-    const { keyword_type, keyword, status, role_id } = input;
+    const {
+      keyword_type,
+      keyword,
+      status,
+      role_id,
+      is_sales,
+      is_sales_lead,
+      is_sales_account
+    } = input;
     let buildParams = {
       keyword_type,
       keyword,
       status,
       role_id: +role_id,
-      offset: input.offset
+      offset: input.offset,
+      is_sales: is_sales,
+      is_sales_lead: is_sales_lead,
+      is_sale_account: is_sales_account
     };
     if (offset >= 0) {
       handleChange('offset')(offset);
@@ -245,6 +295,8 @@ export default function UsersCpanels() {
         onClick={() => router.push(router.pathname + '/add')}
         sx={{ marginBottom: '10px' }}
       />
+
+      <BackdropLoading loading={getRoles.loading} />
       <Box fullWidth>
         {/* Filter */}
         <Stack
@@ -290,10 +342,57 @@ export default function UsersCpanels() {
             attribute={RoleFilter_Attribute}
           />
 
+          <Stack
+            direction="row"
+            spacing={{ xs: 1, sm: 2, md: 2 }}
+            alignItems="center"
+          >
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={input.is_sales}
+                  onChange={e =>
+                    setInput({ ...input, is_sales: e.target.checked })
+                  }
+                  inputProps={{ 'aria-label': 'controlled' }}
+                  sx={{ width: 50 }}
+                />
+              }
+              label="NVKD"
+            />
+
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={input.is_sales_lead}
+                  onChange={e =>
+                    setInput({ ...input, is_sales_lead: e.target.checked })
+                  }
+                  inputProps={{ 'aria-label': 'controlled' }}
+                  sx={{ width: 50 }}
+                />
+              }
+              label="Lead"
+            />
+
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={input.is_sales_account}
+                  onChange={e =>
+                    setInput({ ...input, is_sales_account: e.target.checked })
+                  }
+                  inputProps={{ 'aria-label': 'controlled' }}
+                  sx={{ width: 50 }}
+                />
+              }
+              label="Account"
+            />
+          </Stack>
           <CustomButton
             theme="buttonSearchSm"
             content="Tìm kiếm"
-            onClick={() => handleSearch({ offset: 0 })}
+            onClick={() => handleSearch({ offset: 0, recall: false })}
           />
         </Stack>
       </Box>
