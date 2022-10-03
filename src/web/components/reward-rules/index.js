@@ -436,20 +436,22 @@ const RewardRule = ({ isAdd }) => {
       </CollapseListItem>
 
       <CollapseListItem>
-        <Controller
-          name="rule_amounts"
-          control={control}
-          render={({ field }) => (
-            <MultiNumber
-              {...field}
-              sx={defaultSx}
-              allowZero
-              isCurrency
-              label="Các khoảng tiền được áp dụng"
-              size={defaultSize}
-            />
-          )}
-        />
+        <FormControl sx={{ width: '100%' }}>
+          <Controller
+            name="rule_amounts"
+            control={control}
+            render={({ field }) => (
+              <MultiNumber
+                {...field}
+                sx={defaultSx}
+                allowZero
+                isCurrency
+                label="Các khoảng tiền được áp dụng"
+                size={defaultSize}
+              />
+            )}
+          />
+        </FormControl>
       </CollapseListItem>
 
       <CollapseListItem>
@@ -605,25 +607,27 @@ const RewardRule = ({ isAdd }) => {
       </CollapseListItem>
 
       <CollapseListItem>
-        <Controller
-          name="reward_amounts"
-          control={control}
-          render={({ field }) => (
-            <SpecificValueRange
-              {...field}
-              sx={defaultSx}
-              isCurrency
-              allowZero
-              numberRange={watch('rule_amounts')}
-              size={defaultSize}
-              error={!!errors.reward_amounts}
-              helperText={
-                errors.reward_amounts?.message ||
-                '* Nhập số tiền ứng với khoản tiền được áp dụng'
-              }
-            />
-          )}
-        />
+        <FormControl sx={{ width: '100%' }}>
+          <Controller
+            name="reward_amounts"
+            control={control}
+            render={({ field }) => (
+              <SpecificValueRange
+                {...field}
+                isCurrency
+                allowZero
+                numberRange={watch('rule_amounts')}
+                size={defaultSize}
+                sx={defaultSx}
+                error={!!errors.reward_amounts}
+                helperText={
+                  errors.reward_amounts?.message ||
+                  '* Nhập số tiền ứng với khoản tiền được áp dụng'
+                }
+              />
+            )}
+          />
+        </FormControl>
       </CollapseListItem>
 
       {watch('reward_multi_coupon') && (
