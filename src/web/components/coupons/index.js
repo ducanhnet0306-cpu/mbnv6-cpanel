@@ -37,8 +37,8 @@ import { BreadCrumb, Page } from 'components/layout/common';
 
 const defaultSize = 'small';
 const defaultSpacing = 2;
-const defaultSx = { width: 300, background: 'white' };
-const collapseWitdh = ' 340px';
+const defaultSx = { width: '100%', background: 'white' };
+const collapseWitdh = ' 500px';
 
 const site_id = +(process.env.SITE_ID || 1);
 
@@ -409,7 +409,7 @@ const Coupon = ({ isAdd }) => {
 
       <Page BreadcrumbRender={<BreadCrumb options={[{ label: pageTitle }]} />}>
         <form onSubmit={handleSubmit(onSubmit)}>
-          <Stack spacing={defaultSpacing}>
+          <Stack spacing={defaultSpacing} sx={{ maxWidth: 500 }}>
             <FormControl
               fullWidth
               size={defaultSize}
@@ -509,24 +509,26 @@ const Coupon = ({ isAdd }) => {
                     )}
                   />
                 ) : (
-                  <Controller
-                    name="phone"
-                    key="phone"
-                    control={control}
-                    render={({ field }) => (
-                      <PhoneInput
-                        {...field}
-                        sx={defaultSx}
-                        label="Cá nhân được sử dụng mã thưởng (số điện thoại)"
-                        size={defaultSize}
-                        error={isPhoneError()}
-                        helperText={getPhoneHelperText()}
-                        onBlur={onPhoneBlur}
-                        loading={getUserLoading}
-                        disabled={!isAdd}
-                      />
-                    )}
-                  />
+                  <FormControl sx={{ width: '100%' }}>
+                    <Controller
+                      name="phone"
+                      key="phone"
+                      control={control}
+                      render={({ field }) => (
+                        <PhoneInput
+                          {...field}
+                          sx={defaultSx}
+                          label="Cá nhân được sử dụng mã thưởng (số điện thoại)"
+                          size={defaultSize}
+                          error={isPhoneError()}
+                          helperText={getPhoneHelperText()}
+                          onBlur={onPhoneBlur}
+                          loading={getUserLoading}
+                          disabled={!isAdd}
+                        />
+                      )}
+                    />
+                  </FormControl>
                 )}
               </CollapseListItem>
             </CollapseList>
@@ -687,20 +689,26 @@ const Coupon = ({ isAdd }) => {
                 </FormGroup>
               )}
             />
-          </Stack>
 
-          <Stack spacing={defaultSpacing} direction="row" mt={3}>
-            <CustomButton
-              content={isAdd ? 'Thêm mới' : 'Lưu'}
-              type="submit"
-              disabled={disabledSubmit()}
-            />
+            <Stack
+              spacing={defaultSpacing}
+              direction="row"
+              mt={3}
+              justifyContent="space-between"
+            >
+              <CustomButton
+                content={isAdd ? 'Thêm mới' : 'Lưu'}
+                theme={isAdd ? 'buttonCreateSm' : 'buttonUpdateSm'}
+                type="submit"
+                disabled={disabledSubmit()}
+              />
 
-            <CustomButton
-              content="Quay lại"
-              theme="buttonBackSm"
-              onClick={onBackToList}
-            />
+              <CustomButton
+                content="Quay lại"
+                theme="buttonBackSm"
+                onClick={onBackToList}
+              />
+            </Stack>
           </Stack>
         </form>
 
