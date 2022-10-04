@@ -394,8 +394,8 @@ const ReviewClassified = () => {
   // Render danh sách lỗi tin đăng.
   const renderClassifiedErrors = () => (
     <div ref={errorsRef}>
-      <Divider />
-      <FormControl required error={!!errors.error_id}>
+      {/* <Divider /> */}
+      <FormControl required error={!!errors.error_id} sx={{ mt: 1 }}>
         <FormLabel>Lỗi khi không duyệt</FormLabel>
         <FormGroup>
           {classifiedErrors.map(errorOption => {
@@ -436,7 +436,7 @@ const ReviewClassified = () => {
   return (
     <Page BreadcrumbRender={<BreadCrumb options={[{ label: 'Duyệt tin' }]} />}>
       <form onSubmit={handleSubmit(onSubmit)}>
-        <Stack direction={isMobile ? 'column' : 'row'} spacing={2}>
+        <Stack direction={isMobile ? 'column' : 'row'} spacing={2} mb={1}>
           {/* Thông tin chính. */}
 
           <Stack
@@ -716,8 +716,10 @@ const ReviewClassified = () => {
             </Stack>
 
             {/* Lỗi tin đăng. */}
-            {watch('process_state') == CLASSIFIED_STATES.REJECTED &&
-              renderClassifiedErrors()}
+            {!isMobile
+              ? watch('process_state') == CLASSIFIED_STATES.REJECTED &&
+                renderClassifiedErrors()
+              : ''}
           </Stack>
 
           {/* Thông tin mở rộng (vehicles, projects, ...). */}
@@ -879,6 +881,12 @@ const ReviewClassified = () => {
             </CollapseList>
           </Stack>
         </Stack>
+
+        {/* Lỗi tin đăng. */}
+        {isMobile
+          ? watch('process_state') == CLASSIFIED_STATES.REJECTED &&
+            renderClassifiedErrors()
+          : ''}
 
         {/* Actions */}
         <>
