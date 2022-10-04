@@ -5,7 +5,6 @@ import { parse, stringify } from 'query-string';
 import { categoryAction, cityAction, classifiedAction } from 'redux/actions';
 import {
   Checkbox,
-  Divider,
   FormControl,
   FormControlLabel,
   FormGroup,
@@ -195,6 +194,7 @@ const ReviewClassified = () => {
     [buttonIds.save]: false,
     [buttonIds.save_and_next]: false
   });
+  const [btnSave, setBtnSave] = useState(false);
 
   const errorsRef = useRef(null);
   const isMobile = useIsMobile();
@@ -321,9 +321,9 @@ const ReviewClassified = () => {
     const buttonId = e.nativeEvent?.submitter?.id;
     setLoadingButtons({ ...loadingButtons, [buttonId]: true });
 
-    if (buttonId === buttonIds.save) {
+    if (btnSave) {
       await onSave(data);
-    } else if (buttonId === buttonIds.save_and_next) {
+    } else {
       await onSaveAndNext(data);
     }
 
@@ -936,6 +936,7 @@ const ReviewClassified = () => {
                   type="submit"
                   loading={loadingButtons[buttonIds.save]}
                   disabled={disabledButton()}
+                  onClick={() => setBtnSave(true)}
                 />
 
                 <CustomButton
@@ -943,6 +944,7 @@ const ReviewClassified = () => {
                   type="submit"
                   loading={loadingButtons[buttonIds.save_and_next]}
                   disabled={disabledButton()}
+                  onClick={() => setBtnSave(false)}
                 />
 
                 <CustomButton
