@@ -1,12 +1,12 @@
 import { parse } from 'query-string';
-import { Backdrop, CircularProgress, Stack, Button } from '@mui/material';
+import { Backdrop, CircularProgress, Stack } from '@mui/material';
 import SimpleTable from 'components/common/simple-table-design';
 import { useRouter } from 'next/router';
 import { useEffect, useState, useMemo, useRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { postingFlowFieldAction } from 'redux/actions';
-import { SelectFilter } from 'components/common';
+import { BackdropLoading, Confirmation, SelectFilter } from 'components/common';
 import { BreadCrumb, Page, Box } from 'components/layout/common';
 import CustomButton from 'components/common/custom-button';
 
@@ -23,6 +23,8 @@ const StatusFilter_Item = [
   { value: 'false', label: 'Chưa sử dụng' }
 ];
 const GroupFilter_Attribute = { value: 'id', label: 'name' };
+
+const defaultSx = { width: 250 };
 // Main
 function PostingFlowField() {
   // state
@@ -37,7 +39,7 @@ function PostingFlowField() {
   } = useSelector(x => x.postingFlowField);
   const { result: postingFlow } = getPostingFlow;
   const { result: groupList } = getPostingGroup;
-  const { result: postingFlowFiedList } = getPostingFlowFields;
+  const { result: postingFlowFiedList, loading } = getPostingFlowFields;
   const currentParamsRef = useRef({ include: 'true' });
   const currentInclude = currentParamsRef.current.include;
   const [input, setInput] = useState({
@@ -45,6 +47,11 @@ function PostingFlowField() {
     group_id: '',
     include: 'true'
   });
+  const [openConfirmDelete, setOpenConfirmDelete] = useState(false);
+  const [idToDelete, setIdToDelete] = useState(null);
+  const [openConfirmUse, setOpenConfirmUse] = useState(false);
+  const [itemForUse, setItemForUse] = useState({});
+
   // effect
   useEffect(() => {
     const { flow_id } = parse(location.hash, { parseNumbers: true });
@@ -110,29 +117,64 @@ function PostingFlowField() {
       handleSearch({ recall: true });
     }
   }, [addPostingFlowField.result]);
+
+  // Handle delete
+  const onDelete = id => {
+    setOpenConfirmDelete(true);
+    setIdToDelete(id);
+  };
+  const onConfirmDelete = id => {
+    setOpenConfirmDelete(false);
+    dispatch(postingFlowFieldAction.deletePostingFlowField.request({ id }));
+  };
+  const onCancelDelete = () => {
+    setOpenConfirmDelete(false);
+    setIdToDelete(null);
+  };
+
+  // Handle use
+  const onUse = useCallback(item => {
+    setOpenConfirmUse(true);
+    setItemForUse(item);
+  });
+  const onConfirmUse = item => {
+    const newItem = { ...item };
+    delete newItem.id;
+    newItem.flow_id = postingFlow.id;
+    newItem.field_id = item.id;
+    dispatch(postingFlowFieldAction.addPostingFlowField.request(newItem));
+    setOpenConfirmUse(false);
+  };
+  const onCancelUse = () => {
+    setOpenConfirmUse(false);
+    setItemForUse({});
+  };
+
   // define column of table
   const columns = useMemo(() => {
     if (!groupList) {
       return [];
     }
-    function handleUse(item) {
-      let text = 'Bạn có chắc sẽ thực hiện hành động sử dụng chứ?';
-      if (!confirm(text)) {
-        return;
-      }
-      const newItem = { ...item };
-      delete newItem.id;
-      newItem.flow_id = postingFlow.id;
-      newItem.field_id = item.id;
-      dispatch(postingFlowFieldAction.addPostingFlowField.request(newItem));
-    }
-    function handleDelete(id) {
-      let text = 'Bạn có chắc sẽ thực hiện xóa chứ?';
-      if (!confirm(text)) {
-        return;
-      }
-      dispatch(postingFlowFieldAction.deletePostingFlowField.request({ id }));
-    }
+    // function handleUse(item) {
+    //   console.log('item:', item);
+    //   let text = 'Bạn có chắc sẽ thực hiện hành động sử dụng chứ?';
+    //   if (!confirm(text)) {
+    //     return;
+    //   }
+    //   const newItem = { ...item };
+    //   delete newItem.id;
+    //   newItem.flow_id = postingFlow.id;
+    //   newItem.field_id = item.id;
+    //   dispatch(postingFlowFieldAction.addPostingFlowField.request(newItem));
+    // }
+    // function handleDelete(id) {
+    //   let text = 'Bạn có chắc sẽ thực hiện xóa chứ?';
+    //   if (!confirm(text)) {
+    //     return;
+    //   }
+    //   dispatch(postingFlowFieldAction.deletePostingFlowField.request({ id }));
+    // }
+
     return [
       { id: 'index', type: 'index', label: 'STT', minWidth: 170 },
       { id: 'table_name', label: 'Table', minWidth: 170 },
@@ -164,7 +206,7 @@ function PostingFlowField() {
                   <CustomButton
                     content={'Sử dụng'}
                     onClick={() => {
-                      handleUse(item);
+                      onUse(item);
                     }}
                   />
                 </>
@@ -173,7 +215,7 @@ function PostingFlowField() {
                   <CustomButton
                     content="Xóa"
                     onClick={() => {
-                      handleDelete(item.id);
+                      onDelete(item.id);
                     }}
                   />
                 </>
@@ -229,16 +271,14 @@ function PostingFlowField() {
       <Page
         BreadcrumbRender={
           <BreadCrumb
-            options={[
-              { label: 'Danh sách flow đăng tin' },
-              { label: `Trường dữ liệu - ${postingFlow.name}` }
-            ]}
+            options={[{ label: `Trường dữ liệu - ${postingFlow.name}` }]}
           />
         }
       >
+        <BackdropLoading loading={loading} />
         <Stack>
           {/* Title */}
-          <Stack gap={2} direction="row" style={{ marginBottom: '10px' }}>
+          <Stack spacing={2} direction="row" style={{ marginBottom: '10px' }}>
             <CustomButton
               content="Quay lại"
               theme="buttonBackSm"
@@ -248,13 +288,18 @@ function PostingFlowField() {
 
           {/* Filter */}
           <Box fullWidth>
-            <Stack gap={2} direction={{ xs: 'column', sm: 'row' }}>
+            <Stack
+              spacing={2}
+              direction={{ xs: 'column', sm: 'row' }}
+              alignItems="center"
+            >
               <SelectFilter
                 dataSource={TableFilter_Item}
                 label="Lựa chọn bảng"
                 onChange={handleChange('table_name')}
                 value={input.table_name}
                 size="small"
+                sx={defaultSx}
               />
 
               <SelectFilter
@@ -263,6 +308,7 @@ function PostingFlowField() {
                 onChange={handleChange('include')}
                 value={input.include}
                 size="small"
+                sx={defaultSx}
               />
 
               <SelectFilter
@@ -272,6 +318,7 @@ function PostingFlowField() {
                 value={input.group_id}
                 attribute={GroupFilter_Attribute}
                 size="small"
+                sx={defaultSx}
               />
               <Stack gap={2} direction="row">
                 <CustomButton
@@ -287,12 +334,32 @@ function PostingFlowField() {
           <Box
             fullWidth
             isPadding={false}
-            style={{ marginBottom: -24, overflow: 'visible' }}
+            style={{ marginBottom: -14, overflow: 'visible' }}
           >
             <SimpleTable columns={columns} rows={postingFlowFiedList} />
           </Box>
         </Stack>
       </Page>
+
+      {/* Use Confirmations */}
+      <Confirmation
+        title="Xác nhận xóa"
+        content="Bạn có chắc sẽ thực hiện xóa chứ?"
+        open={openConfirmDelete}
+        data={idToDelete}
+        onConfirm={onConfirmDelete}
+        onCancel={onCancelDelete}
+      />
+
+      {/* Use Confirmations */}
+      <Confirmation
+        title="Xác nhận sử dụng"
+        content="Bạn có chắc sẽ thực hiện hành động sử dụng chứ?"
+        open={openConfirmUse}
+        data={itemForUse}
+        onConfirm={onConfirmUse}
+        onCancel={onCancelUse}
+      />
     </>
   );
 }

@@ -13,12 +13,12 @@ import {
   SimpleButtonGroup
 } from 'components/common';
 import { parse, stringify } from 'query-string';
-import { MoreVert } from '@mui/icons-material';
 import { BreadCrumb, Box, Page } from 'components/layout/common';
 import Head from 'next/head';
+import { useIsMobile } from 'hooks';
 
 const defaultSize = 'small';
-const defaultSpacing = 3;
+const defaultSpacing = 2;
 const defaultSx = { width: 250 };
 const BC_data = [{ label: 'Danh sách bộ lọc' }];
 
@@ -33,7 +33,7 @@ function Filters() {
   const [idToDelete, setIdToDelete] = useState(null);
 
   // Khi màn hình có width < DeviceWidth.Mobile thì isMobile là true
-  const isMobile = useMediaQuery(`(max-width:${DeviceWidth.Mobile}px)`);
+  const isMobile = useIsMobile();
   // Khi màn hình xoay ngang có height < DeviceWidth.Mobile thì isMobileHorizontal là true
   const isMobileHorizontal = useMediaQuery(
     `(max-height:${DeviceWidth.Mobile}px)`
@@ -73,7 +73,7 @@ function Filters() {
           justifyContent="flex-end"
         >
           <CustomButton
-            width={120}
+            width={200}
             content="Thiết lập khoảng giá trị"
             onClick={() =>
               router.push(
@@ -121,6 +121,7 @@ function Filters() {
     {
       label: 'Popup',
       id: 'popup',
+      align: 'center',
       minWidth: 70,
       type: 'checkbox'
     },
@@ -202,9 +203,9 @@ function Filters() {
         <CustomButton
           theme="buttonCreateSm"
           content="Thêm mới"
+          sx={{ mb: '10px' }}
           onClick={onAddFilterHandler}
         />
-        <br />
         <Box fullWidth>
           <Stack direction="row" spacing={{ xs: 1, sm: 2, md: 2 }}>
             <TextField
@@ -227,23 +228,23 @@ function Filters() {
           fullWidth
           isPadding={false}
           style={{
-            marginBottom: -24,
-            overflow: isMobileHorizontal ? 'visible' : 'hidden'
+            marginBottom: -14,
+            overflow: 'visible'
           }}
         >
           <SimpleTable columns={columns} rows={filters} />
-
-          {/* Confirmations */}
-          <Confirmation
-            title="Xác nhận xóa"
-            content="Bạn chắc chắn muốn xóa chứ?"
-            open={openConfirmation}
-            data={idToDelete}
-            onConfirm={onDeleteFilterHandler}
-            onCancel={handleClose}
-          />
         </Box>
       </Page>
+
+      {/* Confirmations */}
+      <Confirmation
+        title="Xác nhận xóa"
+        content="Bạn chắc chắn muốn xóa chứ?"
+        open={openConfirmation}
+        data={idToDelete}
+        onConfirm={onDeleteFilterHandler}
+        onCancel={handleClose}
+      />
     </>
   );
 }

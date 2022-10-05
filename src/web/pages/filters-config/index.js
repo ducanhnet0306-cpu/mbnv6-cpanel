@@ -28,7 +28,7 @@ import Head from 'next/head';
 import { Close } from '@mui/icons-material';
 
 const defaultSize = 'small';
-const defaultSpacing = 3;
+const defaultSpacing = 2;
 const defaultSx = { width: 250 };
 const BC_data = [{ label: 'Thiết lập bộ lọc' }];
 
@@ -215,7 +215,7 @@ const FilterConfig = () => {
       category_id = data.categories_1;
     }
     //   setData(data)
-    router.push({ pathname: '/filters/config', hash: stringify(data) });
+    router.push({ pathname: '/filters-config', hash: stringify(data) });
     setCategoryId(category_id);
     setStatus(data.status);
     dispatch(
@@ -494,12 +494,7 @@ const FilterConfig = () => {
             )}
           />
         </Stack>
-        <Stack
-          direction="row"
-          spacing={1}
-          justifyContent="center"
-          margin={isMobile ? 3 : 1.5}
-        >
+        <Stack direction="row" spacing={2} justifyContent="center" mt={2}>
           <CustomButton
             content="Xóa bộ lọc"
             hidden={!isMobile}
@@ -553,11 +548,15 @@ const FilterConfig = () => {
         <Box fullWidth>
           <form onSubmit={handleSubmit(onSubmit)}>
             {isMobile ? (
-              <Dialog open={openFilterModal} onClose={handleCloseModal}>
+              <Dialog
+                fullScreen
+                open={openFilterModal}
+                onClose={handleCloseModal}
+              >
                 <Stack
                   direction="row"
                   justifyContent="space-between"
-                  margin={3}
+                  margin={2}
                 >
                   <h2>Bộ lọc</h2>
                   <Close onClick={handleCloseModal} />
@@ -611,7 +610,7 @@ const FilterConfig = () => {
         <Box
           fullWidth
           isPadding={false}
-          style={{ overflow: isMobileHorizontal ? 'visible' : 'hidden' }}
+          style={{ overflow: 'visible', marginBottom: -14 }}
         >
           <SimpleTable columns={columns} rows={filterCategories} />
 

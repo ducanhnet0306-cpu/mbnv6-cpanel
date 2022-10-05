@@ -15,6 +15,7 @@ import { useRouter } from 'next/router';
 import Head from 'next/head';
 
 const defaultSize = 'small';
+const defaultSx = { background: 'white' };
 const formDefaultValues = {
   name: '',
   value: 0,
@@ -142,7 +143,6 @@ const FilterRangesSub = ({ isEdit }) => {
         BreadcrumbRender={
           <BreadCrumb
             options={[
-              { label: 'Danh sách bộ lọc' },
               { label: 'Khoảng giá trị' },
               { label: isEdit ? 'Chỉnh sửa' : 'Thêm mới' }
             ]}
@@ -151,7 +151,7 @@ const FilterRangesSub = ({ isEdit }) => {
       >
         <BackdropLoading loading={getting} />
         <form onSubmit={handleSubmit(onSubmit)}>
-          <Stack direction="column" spacing={2} maxWidth={500}>
+          <Stack direction="column" spacing={2} maxWidth={400}>
             <Controller
               name="name"
               control={control}
@@ -162,6 +162,7 @@ const FilterRangesSub = ({ isEdit }) => {
                   error={!!errors.name}
                   helperText={errors.name?.message}
                   size={defaultSize}
+                  sx={defaultSx}
                 />
               )}
             />
@@ -177,6 +178,7 @@ const FilterRangesSub = ({ isEdit }) => {
                   error={!!errors.value}
                   helperText={errors.value?.message}
                   size={defaultSize}
+                  sx={defaultSx}
                 />
               )}
             />
@@ -195,6 +197,7 @@ const FilterRangesSub = ({ isEdit }) => {
                     error={!!errors.from_value}
                     helperText={errors.from_value?.message}
                     size={defaultSize}
+                    sx={defaultSx}
                   />
                 )}
               />
@@ -211,6 +214,7 @@ const FilterRangesSub = ({ isEdit }) => {
                     error={!!errors.to_value}
                     helperText={errors.to_value?.message}
                     size={defaultSize}
+                    sx={defaultSx}
                   />
                 )}
               />
@@ -227,6 +231,7 @@ const FilterRangesSub = ({ isEdit }) => {
                   error={!!errors.sort}
                   helperText={errors.sort?.message}
                   size={defaultSize}
+                  sx={defaultSx}
                 />
               )}
             />
