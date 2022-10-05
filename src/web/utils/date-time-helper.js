@@ -15,6 +15,7 @@ export const defaultDateMask = '__/__/____';
 export const dateOnlyFormat = 'yyyy-MM-dd';
 export const dateTimeFormatForUpdate = 'yyyy/MM/dd HH:mm';
 export const timeDateFormat = 'HH:mm dd/MM/yyyy';
+export const dateStatisticFormat = 'dd-MM-yyyy';
 
 /**
  * Format date sang string.

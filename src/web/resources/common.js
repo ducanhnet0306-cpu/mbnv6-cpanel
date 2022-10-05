@@ -417,5 +417,11 @@ export const resources = {
     codeIsRequired: 'Thiếu thông tin Mã',
     nameIsRequired: 'Thiếu thông tin Tên',
     subjectIsRequired: 'Thiếu thông tin Tiêu đề'
+  },
+
+  classifiedBlog: {
+    classifiedBlogCodeIsRequired: 'Thiếu thông tin mã blog',
+    addPageTitle: 'Thêm mới',
+    updatePageTitle: 'Chỉnh sửa'
   }
 };
