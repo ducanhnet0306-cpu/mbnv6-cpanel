@@ -1,23 +1,18 @@
 import * as yup from 'yup';
 import { useEffect } from 'react';
-import {
-  Container,
-  Divider,
-  Stack,
-  TextField,
-  useMediaQuery
-} from '@mui/material';
+import { Container, Divider, Stack, TextField } from '@mui/material';
 import { Controller, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { parse, stringify } from 'query-string';
-import { MainContent, BreadCrumb, Page } from 'components/layout/common';
+import { BreadCrumb, Page } from 'components/layout/common';
 import { resources } from 'resources';
 import { wordBlackListAction } from 'redux/actions';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { toast } from 'react-toastify';
 import { useRouter } from 'next/router';
 import { CustomButton } from 'components/common';
-import { DeviceWidth } from 'utils';
+
+const defaultSxColor = { backgroundColor: '#fff' };
 
 const schema = yup
   .object()
@@ -52,7 +47,6 @@ const ModifyBlackListWord = () => {
   });
 
   const { id } = parse(location.hash, { parseNumbers: true });
-  const isMobile = useMediaQuery(`(max-width:${DeviceWidth.Mobile}px)`);
 
   // Check the action is adding or editing.
   let isAdding = true;
@@ -71,13 +65,16 @@ const ModifyBlackListWord = () => {
   }, [result]);
 
   useEffect(() => {
-    if (addBlackListWord.message.type && id === undefined)
-      toast(addBlackListWord.message.content);
+    const { content, type } = addBlackListWord.message;
+    if (type && id === undefined) toast(content, { type });
+    if (isAdding && type === 'success') {
+      reset({ name: '' });
+    }
   }, [addBlackListWord.message.type]);
 
   useEffect(() => {
-    if (editBlackListWord.message.type)
-      toast(editBlackListWord.message.content);
+    const { content, type } = editBlackListWord.message;
+    if (type) toast(content, { type });
   }, [editBlackListWord.message.type]);
 
   // Functions.
@@ -123,7 +120,6 @@ const ModifyBlackListWord = () => {
       >
         <Container maxWidth="sm">
           <br />
-
           <form onSubmit={handleSubmit(onSubmit)}>
             <Stack spacing={2} divider={<Divider flexItem />}>
               <>
@@ -137,6 +133,7 @@ const ModifyBlackListWord = () => {
                       label="Từ khóa cấm"
                       size="small"
                       value={field.value || ''}
+                      sx={defaultSxColor}
                       inputProps={{ maxLength: 100 }}
                       error={!!errors.name}
                       helperText={errors.name ? errors.name?.message : ''}
@@ -145,22 +142,18 @@ const ModifyBlackListWord = () => {
                   )}
                 />
               </>
-
               <Stack direction={'row'} justifyContent="space-between">
                 <CustomButton
                   content="Quay lại"
                   theme="buttonBackSm"
-                  sx={isMobile ? { width: 100 } : ''}
                   onClick={() => {
                     router.push(`/word-black-list`);
                   }}
                 />
-
                 <CustomButton
-                  content={isAdding ? <>Thêm</> : <>Lưu</>}
+                  content={isAdding ? 'Thêm mới' : 'Cập nhật'}
                   type="submit"
-                  sx={isMobile ? { width: 100 } : ''}
-                  theme={isAdding ? 'buttonCreateSm' : ''}
+                  theme={isAdding ? 'buttonCreateSm' : 'buttonUpdateSm'}
                   disabled={!isDirty || isSubmitting}
                 />
               </Stack>

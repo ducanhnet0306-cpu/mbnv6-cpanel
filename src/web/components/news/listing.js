@@ -1,15 +1,17 @@
-import AddIcon from '@mui/icons-material/Add';
-import { DialogContent } from '@mui/material';
-import { DialogActions } from '@mui/material';
-import { DialogTitle } from '@mui/material';
+import { Close } from '@mui/icons-material';
 import { Dialog } from '@mui/material';
-import { Button, Stack, TextField } from '@mui/material';
+import { Stack, TextField } from '@mui/material';
 import {
   CategorySelection,
+  Confirmation,
+  CustomButton,
   SelectFilter,
   SimpleTable
 } from 'components/common';
+import { Box, BreadCrumb, Page } from 'components/layout/common';
+import { useIsMobile } from 'hooks';
 import useDialog from 'hooks/useDialog';
+import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { parse, stringify } from 'query-string';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -17,6 +19,11 @@ import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { newsAction } from 'redux/actions';
 import { websites } from 'utils';
+
+const defaultSize = 'small';
+const defaultSpacing = 2;
+const defaultSx = { width: 250 };
+const limit = 20;
 
 // define hardcode data
 const SiteIdFilter_Item = [{ value: 0, label: 'Tất cả' }, ...websites];
@@ -36,9 +43,6 @@ const ApproveStatus_Item = [
   { value: 2, label: 'Chưa duyệt' }
 ];
 
-const minWidth = 200;
-const limit = 20;
-
 function extractField(ds) {
   const { result } = ds;
   return result;
@@ -51,7 +55,7 @@ export function NewsListing({ mode }) {
   const isNewsFocuses = mode === 'news-focuses';
 
   const router = useRouter();
-
+  const isMobile = useIsMobile();
   const dispatch = useDispatch();
 
   const {
@@ -73,6 +77,9 @@ export function NewsListing({ mode }) {
 
   const currentParamsRef = useRef({});
 
+  const [openFilterModal, setOpenFilterModal] = useState(false);
+  const [openConfirmation, setOpenConfirmation] = useState(false);
+  const [idToDelete, setIdToDelete] = useState(null);
   const [input, setInput] = useState(() => {
     const {
       site_id,
@@ -98,6 +105,13 @@ export function NewsListing({ mode }) {
   const dialog = useDialog();
 
   // effect
+  // handle Confirmation
+  useEffect(() => {
+    if (!isMobile) {
+      setOpenConfirmation(false);
+      setOpenFilterModal(false);
+    }
+  }, [isMobile]);
 
   useEffect(() => {
     dispatch(newsAction.getCategoriesConfig.request());
@@ -214,6 +228,124 @@ export function NewsListing({ mode }) {
 
   // function
 
+  const onDeleteId = id => {
+    setOpenConfirmation(true);
+    setIdToDelete(id);
+  };
+
+  const onConfirmDelete = id => {
+    if (isNewsFocuses) {
+      dispatch(newsAction.deleteNewsFocuses.request({ id: id }));
+    } else {
+      dispatch(newsAction.deleteNews.request({ id: id }));
+    }
+    setOpenConfirmation(false);
+  };
+
+  const onCancelDelete = () => {
+    setOpenConfirmation(false);
+    setIdToDelete(null);
+  };
+
+  const handleCloseModal = () => {
+    setOpenFilterModal(false);
+  };
+
+  const handleOpenModal = () => {
+    setOpenFilterModal(true);
+  };
+  // handle filter when open popup
+  const handleFilterModal = (e, useDefault) => {
+    // set default for filters
+    if (useDefault) {
+      setInput({
+        approve_status: ApproveStatus_Item[0].value,
+        focus_status: FocusStatus_Item[0].value,
+        publish_status: PublishStatus_Item[0].value,
+        category_id: 0,
+        site_id: SiteIdFilter_Item[0].value
+      });
+    }
+    // setUseFilter(true);
+    if (!useDefault) {
+      handleSearch({ offset: 0 });
+      setOpenFilterModal(false);
+    }
+  };
+
+  const renderContent = () => {
+    return (
+      <>
+        <Stack m={isMobile ? (0, 2) : null}>
+          <Stack
+            direction={!isMobile ? 'row' : 'column'}
+            gap={2}
+            flexWrap="wrap"
+            mb={2}
+          >
+            <SelectFilter
+              label="Site"
+              sx={!isMobile ? defaultSx : { with: '100%' }}
+              dataSource={SiteIdFilter_Item}
+              onChange={handleChange('site_id')}
+              value={input.site_id}
+            />
+            <CategorySelection
+              label="Chuyên mục"
+              styles={!isMobile ? defaultSx : { with: '100%' }}
+              dataSource={categoriesDataSource}
+              onChange={handleChange('category_id')}
+              initialValue={input.category_id}
+            />
+            <SelectFilter
+              label="Publish"
+              sx={!isMobile ? defaultSx : { with: '100%' }}
+              dataSource={PublishStatus_Item}
+              onChange={handleChange('publish_status')}
+              value={input.publish_status}
+            />
+
+            {!isNewsFocuses && (
+              <>
+                <SelectFilter
+                  label="Tin nổi bật"
+                  sx={!isMobile ? defaultSx : { with: '100%' }}
+                  dataSource={FocusStatus_Item}
+                  onChange={handleChange('focus_status')}
+                  value={input.focus_status}
+                />
+              </>
+            )}
+
+            <SelectFilter
+              label="Duyệt tin"
+              sx={!isMobile ? defaultSx : { with: '100%' }}
+              dataSource={ApproveStatus_Item}
+              onChange={handleChange('approve_status')}
+              value={input.approve_status}
+            />
+          </Stack>
+          <Stack
+            direction="row"
+            spacing={defaultSpacing}
+            justifyContent="center"
+          >
+            <CustomButton
+              content="Xóa bộ lọc"
+              hidden={!isMobile}
+              onClick={e => handleFilterModal(e, true)}
+            />
+            <CustomButton
+              content="Tìm kiếm"
+              theme="buttonSearchSm"
+              hidden={!isMobile}
+              onClick={e => handleFilterModal(e, false)}
+            />
+          </Stack>
+        </Stack>
+      </>
+    );
+  };
   function handleChange(type) {
     if (type === 'page') {
       return v => handleSearch({ offset: (v - 1) * limit });
@@ -268,26 +400,13 @@ export function NewsListing({ mode }) {
 
   // define column of table
   const columns = useMemo(() => {
-    function handleDelete(id) {
-      let action;
-      if (isNewsFocuses) {
-        action = 'bỏ tin nổi bật';
-      } else {
-        action = 'xóa tin';
-      }
-      let text = `Bạn có chắc sẽ ${action} này chứ?`;
-      if (!confirm(text)) {
-        return;
-      }
-      if (isNewsFocuses) {
-        dispatch(newsAction.deleteNewsFocuses.request({ id }));
-      } else {
-        dispatch(newsAction.deleteNews.request({ id }));
-      }
-    }
-
     return [
-      { id: 'index', type: 'index', label: 'STT', minWidth: 70 },
+      {
+        id: 'index',
+        type: 'index',
+        label: 'STT',
+        align: 'center'
+      },
       {
         id: 'covers',
         label: 'Hình',
@@ -297,60 +416,47 @@ export function NewsListing({ mode }) {
       },
       { id: 'refer_code', label: 'Mã', minWidth: 170 },
       { id: 'title', label: 'Tiêu đề', minWidth: 170 },
-      { id: 'publish', label: 'Publish', minWidth: 170, type: 'checkbox' },
-      { id: 'is_focus', label: 'Nổi bật', minWidth: 170, type: 'checkbox' },
+      { id: 'publish', label: 'Publish', type: 'checkbox' },
+      { id: 'is_focus', label: 'Nổi bật', type: 'checkbox' },
       {
         id: 'is_approved',
         label: 'Duyệt tin',
-        minWidth: 170,
         type: 'checkbox'
       },
-      { id: 'sort', label: 'Sắp xếp', minWidth: 170 },
+      { id: 'sort', label: 'Sắp xếp' },
       {
         id: 'fn',
-        label: 'Chức năng',
+        label: 'Thao tác',
         minWidth: 180,
-        align: 'center',
+        align: 'right',
         render: item => (
           <>
-            <Stack direction="row" spacing={2} justifyContent="center">
+            <Stack
+              direction="row"
+              spacing={defaultSpacing}
+              justifyContent="flex-end"
+            >
               {!isNewsFocuses && (
                 <>
-                  <Button
-                    color="warning"
-                    size="small"
-                    variant="contained"
+                  <CustomButton
+                    content="Sửa"
                     onClick={() => {
                       router.push(router.pathname + '/edit#id=' + item.id);
                     }}
-                  >
-                    Sửa
-                  </Button>
+                  />
                 </>
               )}
-
-              <Button
-                color="error"
-                size="small"
-                variant="contained"
-                onClick={() => handleDelete(item.id)}
-              >
-                Xóa
-              </Button>
+              <CustomButton content="Xóa" onClick={() => onDeleteId(item.id)} />
 
               {!isNewsFocuses && (
                 <>
-                  <Button
-                    color="success"
-                    size="small"
-                    variant="contained"
+                  <CustomButton
+                    content="Tin nổi bật"
                     onClick={() => {
                       dialog.setData(item);
                       dialog.show();
                     }}
-                  >
-                    Tin nổi bật
-                  </Button>
+                  />
                 </>
               )}
             </Stack>
@@ -361,89 +467,77 @@ export function NewsListing({ mode }) {
   }, []);
 
   return (
-    <Stack sx={{ mt: 2, overflow: 'hidden' }}>
-      {/* Title */}
-      <Stack gap={2} direction="row">
-        <h1>Tin tức{isNewsFocuses && ' nổi bật'}</h1>
+    <>
+      <Head>
+        <title>Tin tức {isNewsFocuses && ' nổi bật'}</title>
+      </Head>
+      <Page
+        BreadcrumbRender={
+          <BreadCrumb
+            options={[{ label: `Tin tức ${isNewsFocuses && ' nổi bật'}` }]}
+          />
+        }
+      >
         {!isNewsFocuses && (
-          <>
-            <Button
-              variant="contained"
-              startIcon={<AddIcon />}
-              onClick={() => router.push(router.pathname + '/add')}
-            >
-              Thêm mới
-            </Button>
-
-            <Button variant="outlined" onClick={() => onLoadNews()}>
-              Áp dụng
-            </Button>
-          </>
+          <CustomButton
+            content="Thêm mới"
+            theme="buttonCreateSm"
+            onClick={() => router.push(router.pathname + '/add')}
+            sx={{ marginBottom: '10px' }}
+          />
         )}
-      </Stack>
-      <br />
-
-      {/* Filter */}
-      <Stack sx={{ mb: 2 }} gap={2} direction="row" flexWrap="wrap">
-        <SelectFilter
-          sx={{ flexBasis: minWidth }}
-          dataSource={SiteIdFilter_Item}
-          label="Site"
-          onChange={handleChange('site_id')}
-          value={input.site_id}
-        />
-
-        <CategorySelection
-          styles={{ flexBasis: minWidth }}
-          dataSource={categoriesDataSource}
-          label="Chuyên mục"
-          onChange={handleChange('category_id')}
-          initialValue={input.category_id}
-        />
-
-        <SelectFilter
-          sx={{ flexBasis: minWidth }}
-          dataSource={PublishStatus_Item}
-          label="Publish"
-          onChange={handleChange('publish_status')}
-          value={input.publish_status}
-        />
-
-        {!isNewsFocuses && (
-          <>
-            <SelectFilter
-              sx={{ flexBasis: minWidth }}
-              dataSource={FocusStatus_Item}
-              label="Tin nổi bật"
-              onChange={handleChange('focus_status')}
-              value={input.focus_status}
-            />
-          </>
-        )}
-
-        <SelectFilter
-          sx={{ flexBasis: minWidth }}
-          dataSource={ApproveStatus_Item}
-          label="Duyệt tin"
-          onChange={handleChange('approve_status')}
-          value={input.approve_status}
-        />
-
-        <TextField
-          sx={{ minWidth, flex: 1 }}
-          label="Từ khóa"
-          variant="outlined"
-          defaultValue={input.keyword}
-          onBlur={handleBlur}
-        />
-
-        <Button variant="contained" onClick={() => handleSearch({ offset: 0 })}>
-          Tìm kiếm
-        </Button>
-      </Stack>
-
-      {/* Table */}
-      <Stack sx={{ overflow: 'auto' }}>
+        <Stack>
+          <Box fullWidth>
+            {isMobile ? (
+              <Dialog
+                fullWidth
+                open={openFilterModal}
+                onClose={handleCloseModal}
+              >
+                <Stack
+                  direction="row"
+                  justifyContent="space-between"
+                  padding={2}
+                  alignItems="center"
+                  marginLeft={2}
+                >
+                  <h2>Bộ lọc</h2>
+                  <Close onClick={handleCloseModal} />
+                </Stack>
+                {renderContent()}
+              </Dialog>
+            ) : (
+              <>{renderContent()}</>
+            )}
+            <Stack direction="row" spacing={defaultSpacing}>
+              <TextField
+                label="Từ khóa"
+                size={defaultSize}
+                sx={defaultSx}
+                defaultValue={input.keyword}
+                onBlur={handleBlur}
+              />
+              <CustomButton
+                content="Bộ lọc"
+                theme="buttonFilterSm"
+                onClick={() => handleOpenModal()}
+                showOnlyStartIcon={isMobile}
+                hidden={!isMobile}
+              />
+              <CustomButton
+                content="Tìm kiếm"
+                theme="buttonSearchSm"
+                onClick={() => handleSearch({ offset: 0 })}
+                showOnlyStartIcon={isMobile}
+              />
+              {!isNewsFocuses && (
+                <CustomButton content="Áp dụng" onClick={() => onLoadNews()} />
+              )}
+            </Stack>
+          </Box>
+        </Stack>
+      </Page>
+      <Box isPadding={false} fullWidth style={{ mb: -10, overflow: 'visible' }}>
         <SimpleTable
           total={newsList?.total}
           columns={columns}
@@ -452,14 +546,24 @@ export function NewsListing({ mode }) {
           count={Math.ceil(newsList?.total / limit)}
           onPageChange={handleChange('page')}
         />
-      </Stack>
 
-      <SetNewsFocus dialog={dialog} onOk={handleSetFocus} />
-    </Stack>
+        {/* Confirmations */}
+        <Confirmation
+          title="Xác nhận xóa"
+          content="Bạn chắc chắn muốn xóa chứ?"
+          open={openConfirmation}
+          data={idToDelete}
+          onConfirm={onConfirmDelete}
+          onCancel={onCancelDelete}
+        />
+        <SetNewsFocus dialog={dialog} onOk={handleSetFocus} />
+      </Box>
+    </>
   );
 }
 
 function SetNewsFocus(props) {
+  const isMobile = useIsMobile();
   const { dialog, onOk } = props;
   const { display, data: news } = dialog.state;
 
@@ -482,33 +586,44 @@ function SetNewsFocus(props) {
   const _onOk = () => onOk(news, categoryId, siteId);
 
   return (
-    <Dialog open={display} onClose={dialog.hide} maxWidth="xl" fullWidth>
-      <DialogTitle>Xét tin nổi bật</DialogTitle>
-      <DialogContent>
-        <Stack gap={2} direction="row">
-          <CategorySelection
-            styles={{ flexBasis: minWidth }}
-            dataSource={categoriesDataSource}
-            label="Chuyên mục"
-            onChange={setCategoryId}
+    <Dialog open={display} onClose={dialog.hide} fullWidth maxWidth="xl">
+      <Stack
+        direction="row"
+        justifyContent="space-between"
+        padding={2}
+        alignItems="center"
+        marginLeft={2}
+      >
+        <h2>Xét tin nổi bật</h2>
+        <Close onClick={dialog.hide} />
+      </Stack>
+      <Stack
+        direction={!isMobile ? 'row' : 'column'}
+        spacing={defaultSpacing}
+        p={2}
+      >
+        <CategorySelection
+          styles={{ with: '100%' }}
+          dataSource={categoriesDataSource}
+          label="Chuyên mục"
+          onChange={setCategoryId}
+        />
+        <SelectFilter
+          sx={{ with: '100%' }}
+          dataSource={websites}
+          label="Site"
+          onChange={setSiteId}
+          value={siteId}
+        />
+        <Stack direction="row" spacing={defaultSpacing} justifyContent="center">
+          <CustomButton
+            content="Trở về"
+            theme="buttonBackSm"
+            onClick={dialog.hide}
           />
-          <SelectFilter
-            sx={{ flexBasis: minWidth }}
-            dataSource={websites}
-            label="Site"
-            onChange={setSiteId}
-            value={siteId}
-          />
+          <CustomButton content="Xét tin nổi bật" onClick={_onOk} />
         </Stack>
-      </DialogContent>
-      <DialogActions>
-        <Button variant="contained" onClick={_onOk}>
-          Xét tin nổi bật
-        </Button>
-        <Button color="error" variant="contained" onClick={dialog.hide}>
-          Trở về
-        </Button>
-      </DialogActions>
+      </Stack>
     </Dialog>
   );
 }

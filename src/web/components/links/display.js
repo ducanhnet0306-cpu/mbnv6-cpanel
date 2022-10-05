@@ -1,25 +1,23 @@
-import { useEffect, useState } from 'react';
-import {
-  Breadcrumbs,
-  Chip,
-  MenuItem,
-  Stack,
-  TextField,
-  Typography,
-  useMediaQuery
-} from '@mui/material';
+import { useCallback, useEffect, useState } from 'react';
+import { MenuItem, Stack, TextField } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { parse, stringify } from 'query-string';
-import { Box } from 'components/layout/common';
+import { Box, BreadCrumb, Page } from 'components/layout/common';
 import { linkAction } from 'redux/actions';
 import { useRouter } from 'next/router';
 import { toast } from 'react-toastify';
 import { BackdropLoading, Confirmation, CustomButton } from 'components/common';
-import { DeviceWidth, Statuses } from 'utils';
-import HomeIcon from '@mui/icons-material/Home';
+import { Statuses } from 'utils';
 import SimpleTable from 'components/common/simple-table-design';
+import { useIsMobile } from 'hooks';
+import Head from 'next/head';
 
+const defaultSize = 'small';
+const defaultSpacing = 2;
+const defaultSx = { width: 300 };
+const defaultMaxSx = { width: '100%', maxWidth: 300 };
 const defaultLimit = 20;
+const BC_data = [{ uri: '/links ', label: 'Footer links' }];
 
 function Actions({ item }) {
   const dispatch = useDispatch();
@@ -32,11 +30,22 @@ function Actions({ item }) {
 
   const { id, publish } = item;
 
-  const [open, setOpen] = useState(false);
+  const [openConfirmation, setOpenConfirmation] = useState(false);
+  const [idToDelete, setIdToDelete] = useState(null);
 
-  const handleDelete = () => {
-    setOpen(false);
-    dispatch(linkAction.deleteLink.request({ id }));
+  const onDeleteId = id => {
+    setOpenConfirmation(true);
+    setIdToDelete(id);
+  };
+
+  const onConfirmDelete = id => {
+    setOpenConfirmation(false);
+    dispatch(linkAction.deleteLink.request({ id: id }));
+  };
+
+  const onCancelDelete = () => {
+    setOpenConfirmation(false);
+    setIdToDelete(null);
   };
 
   const handleDisplay = () => {
@@ -52,12 +61,12 @@ function Actions({ item }) {
     <>
       <Stack direction="row" justifyContent="flex-end" spacing={2}>
         <CustomButton
-          content={publish ? <p>Ẩn</p> : <p>Hiện</p>}
+          content={publish ? 'Ẩn' : 'Hiện'}
           onClick={handleDisplay}
         />
 
         <CustomButton
-          content={'Sửa'}
+          content="Sửa"
           onClick={e => {
             e.preventDefault();
             router.push({
@@ -66,11 +75,9 @@ function Actions({ item }) {
             });
           }}
         />
-
-        <CustomButton content={'Xóa'} onClick={() => setOpen(true)} />
-
+        <CustomButton content="Xóa" onClick={() => onDeleteId(id)} />
         <CustomButton
-          content={'Link con'}
+          content="Link con"
           onClick={e => {
             e.preventDefault();
             router.push({
@@ -89,12 +96,14 @@ function Actions({ item }) {
         />
       </Stack>
 
+      {/* Confirmations */}
       <Confirmation
         title="Xác nhận xóa"
-        content={'Bạn có chắc muốn xóa link này?'}
-        onConfirm={handleDelete}
-        onCancel={() => setOpen(false)}
-        open={open}
+        content="Bạn chắc chắn muốn xóa chứ?"
+        open={openConfirmation}
+        data={idToDelete}
+        onConfirm={onConfirmDelete}
+        onCancel={onCancelDelete}
       />
     </>
   );
@@ -102,8 +111,7 @@ function Actions({ item }) {
 
 const columns = [
   {
-    label: '#',
-    headerAlign: 'center',
+    label: 'STT',
     align: 'center',
     id: 'index',
     minWidth: 70
@@ -148,6 +156,7 @@ const DisplayLink = () => {
   const router = useRouter();
 
   const dispatch = useDispatch();
+  const isMobile = useIsMobile();
 
   const {
     getLinksByParentId: { parent_id, link_type_id, status, offset, results },
@@ -160,8 +169,6 @@ const DisplayLink = () => {
   } = useSelector(state => state.link);
 
   const { id } = parse(location.hash, { parseNumbers: true });
-
-  const isMobile = useMediaQuery(`(max-width:${DeviceWidth.Mobile}px)`);
 
   const [input, setInput] = useState({
     id: 0,
@@ -197,8 +204,9 @@ const DisplayLink = () => {
   }, []);
 
   useEffect(() => {
+    const { content, type } = message;
     if (location.hash && message.type && id !== undefined)
-      toast(message.content);
+      toast(content, { type });
   }, [message?.type]);
 
   useEffect(() => {
@@ -213,6 +221,7 @@ const DisplayLink = () => {
   }, [onDelete]);
 
   useEffect(() => {
+    const { content, type } = setDisplayLink.message;
     if (onToggle !== input.onToggle) {
       getLinksByParentId({
         id: parent_id,
@@ -220,8 +229,7 @@ const DisplayLink = () => {
         status: status,
         offset: offset
       });
-
-      toast(setDisplayLink.message.content);
+      toast(content, { type });
     }
   }, [onToggle]);
 
@@ -254,111 +262,101 @@ const DisplayLink = () => {
     getLinksByParentId(params);
   };
 
-  // Render.
   return (
     <>
-      <Breadcrumbs separator="›" aria-label="breadcrumb">
-        <Typography>
-          <HomeIcon sx={{ mr: 0.5 }} fontSize="medium" />
-        </Typography>
-
-        <Chip
-          label="Links"
-          onClick={() => {
-            dispatch(linkAction.cleanMessages());
-            router.push('/links');
-          }}
-        />
-      </Breadcrumbs>
-
+      <Head>
+        <title>Footer links</title>
+      </Head>
       <BackdropLoading loading={loading} />
-
-      <br />
-
-      <CustomButton
-        content="Thêm mới"
-        theme="buttonCreateSm"
-        onClick={e => {
-          e.preventDefault();
-          router.push({
-            pathname: '/links/add',
-            hash: stringify({ parent_id: id })
-          });
-        }}
-      />
-
-      <br />
-
-      <Box fullWidth>
-        <Stack direction={!isMobile ? 'row' : 'column'} spacing={2}>
-          <TextField
-            select
-            variant="outlined"
-            label="Trạng thái"
-            size="small"
-            color="primary"
-            value={input.status}
-            onChange={handleChange('status')}
+      <Page BreadcrumbRender={<BreadCrumb options={BC_data} />}>
+        <CustomButton
+          content="Thêm mới"
+          theme="buttonCreateSm"
+          onClick={e => {
+            e.preventDefault();
+            router.push({
+              pathname: '/links/add',
+              hash: stringify({ parent_id: id })
+            });
+          }}
+          sx={{ marginBottom: '10px' }}
+        />
+        <Box fullWidth>
+          <Stack
+            direction={!isMobile ? 'row' : 'column'}
+            gap={2}
+            flexWrap="wrap"
           >
-            {Statuses.map(x => (
-              <MenuItem key={x.value} value={x.value}>
-                {x.label}
-              </MenuItem>
-            ))}
-          </TextField>
+            <Stack spacing={defaultSpacing} direction="row">
+              <TextField
+                select
+                variant="outlined"
+                label="Trạng thái"
+                size={defaultSize}
+                sx={!isMobile ? defaultSx : defaultMaxSx}
+                value={input.status}
+                onChange={handleChange('status')}
+              >
+                {Statuses.map(x => (
+                  <MenuItem key={x.value} value={x.value}>
+                    {x.label}
+                  </MenuItem>
+                ))}
+              </TextField>
 
-          <TextField
-            select
-            variant="outlined"
-            label="Loại link"
-            color="primary"
-            size="small"
-            value={input.link_type_id}
-            onChange={handleChange('link_type_id')}
-          >
-            {Array.isArray(getLinkTypes?.results) &&
-              getLinkTypes?.results.map(x => (
-                <MenuItem key={`ltid-${x.id}`} value={x.id}>
-                  {x.name}
-                </MenuItem>
-              ))}
-          </TextField>
+              <TextField
+                select
+                variant="outlined"
+                label="Loại link"
+                size={defaultSize}
+                sx={!isMobile ? defaultSx : defaultMaxSx}
+                value={input.link_type_id}
+                onChange={handleChange('link_type_id')}
+              >
+                {Array.isArray(getLinkTypes?.results) &&
+                  getLinkTypes?.results.map(x => (
+                    <MenuItem key={`ltid-${x.id}`} value={x.id}>
+                      {x.name}
+                    </MenuItem>
+                  ))}
+              </TextField>
+            </Stack>
 
-          <Stack direction="row" justifyContent={'space-between'} spacing={2}>
-            <CustomButton
-              content={'Tìm kiếm'}
-              theme={!isMobile ? 'buttonSearchSm' : ''}
-              onClick={() =>
-                getLinksByParentId({
-                  id: parent_id,
-                  link_type_id: input.link_type_id,
-                  status: input.status,
-                  offset: 0
-                })
-              }
-            />
+            <Stack direction="row" justifyContent={'space-between'} spacing={2}>
+              <CustomButton
+                content="Tìm kiếm"
+                theme="buttonSearchSm"
+                onClick={() =>
+                  getLinksByParentId({
+                    id: parent_id,
+                    link_type_id: input.link_type_id,
+                    status: input.status,
+                    offset: 0
+                  })
+                }
+              />
 
-            <CustomButton
-              content={'Áp dụng'}
-              onClick={() => dispatch(linkAction.loadLinkCache.request())}
-            />
+              <CustomButton
+                content="Áp dụng"
+                onClick={() => dispatch(linkAction.loadLinkCache.request())}
+              />
+            </Stack>
           </Stack>
-        </Stack>
-      </Box>
-
-      <Box
-        fullWidth
-        isPadding={false}
-        style={{ marginBottom: -24, overflow: 'visible' }}
-      >
-        {results?.total > 0 && (
-          <SimpleTable
-            columns={columns}
-            onChange={handleGet}
-            rows={results.items}
-          />
-        )}
-      </Box>
+        </Box>
+        <Box
+          fullWidth
+          isPadding={false}
+          style={{ marginBottom: -12, overflow: 'visible' }}
+        >
+          {results?.total > 0 && (
+            <SimpleTable
+              columns={columns}
+              onChange={handleGet}
+              rows={results.items}
+            />
+          )}
+        </Box>
+      </Page>
     </>
   );
 };

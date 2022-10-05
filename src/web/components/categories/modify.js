@@ -86,7 +86,7 @@ const ModifyCategory = () => {
   }, [result]);
 
   useEffect(() => {
-    const { type, content } = addCategory.message;
+    const { content, type } = addCategory.message;
     if (type && id === undefined) toast(content, { type });
   }, [addCategory.message.type]);
 

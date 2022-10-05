@@ -1,4 +1,6 @@
+/* eslint-disable react-hooks/rules-of-hooks */
 import { FormControl, Select, MenuItem, InputLabel } from '@mui/material';
+import { useIsMobile } from 'hooks';
 import { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { brandAction } from 'redux/actions';
@@ -16,61 +18,6 @@ const MenuProps = {
   }
 };
 
-const renderFilter = (filter, code, name, value, disabled, onChange) => {
-  return (
-    <FormControl sx={defaultSx}>
-      <InputLabel id={code}>{name}</InputLabel>
-      <Select
-        id={code}
-        labelId={code}
-        label={name}
-        size={defaultSize}
-        MenuProps={MenuProps}
-        value={value}
-        disabled={disabled}
-        onChange={onChange}
-      >
-        {code !== 'brand_model' && (
-          <MenuItem key={code} value={0}>
-            Tất cả
-          </MenuItem>
-        )}
-
-        {code == 'project' && (
-          <MenuItem key={-1} value={-1}>
-            Không có dự án
-          </MenuItem>
-        )}
-        {code == 'ward' && (
-          <MenuItem key={-1} value={-1}>
-            Không có phường
-          </MenuItem>
-        )}
-        {code == 'street' && (
-          <MenuItem key={-1} value={-1}>
-            Không có đường
-          </MenuItem>
-        )}
-        {code == 'brand' && (
-          <MenuItem key={-1} value={-1}>
-            Không có hãng xe
-          </MenuItem>
-        )}
-        {code == 'model' && (
-          <MenuItem key={-1} value={-1}>
-            Không có dòng xe
-          </MenuItem>
-        )}
-        {filter.map(option => (
-          <MenuItem key={option.id} value={option.id}>
-            {option.name}
-          </MenuItem>
-        ))}
-      </Select>
-    </FormControl>
-  );
-};
-
 const ReferTypeFilter = props => {
   const {
     filter,
@@ -85,6 +32,7 @@ const ReferTypeFilter = props => {
     params
   } = props;
   const dispatch = useDispatch();
+  const isMobile = useIsMobile();
   const { brands, models } = useSelector(state => state.brand);
 
   useEffect(() => {
@@ -126,6 +74,60 @@ const ReferTypeFilter = props => {
       ...params,
       model_id: model_id
     });
+  };
+  const renderFilter = (filter, code, name, value, disabled, onChange) => {
+    return (
+      <FormControl sx={!isMobile ? defaultSx : { width: '100%' }}>
+        <InputLabel id={code}>{name}</InputLabel>
+        <Select
+          id={code}
+          labelId={code}
+          label={name}
+          size={defaultSize}
+          MenuProps={MenuProps}
+          value={value}
+          disabled={disabled}
+          onChange={onChange}
+        >
+          {code !== 'brand_model' && (
+            <MenuItem key={code} value={0}>
+              Tất cả
+            </MenuItem>
+          )}
+
+          {code == 'project' && (
+            <MenuItem key={-1} value={-1}>
+              Không có dự án
+            </MenuItem>
+          )}
+          {code == 'ward' && (
+            <MenuItem key={-1} value={-1}>
+              Không có phường
+            </MenuItem>
+          )}
+          {code == 'street' && (
+            <MenuItem key={-1} value={-1}>
+              Không có đường
+            </MenuItem>
+          )}
+          {code == 'brand' && (
+            <MenuItem key={-1} value={-1}>
+              Không có hãng xe
+            </MenuItem>
+          )}
+          {code == 'model' && (
+            <MenuItem key={-1} value={-1}>
+              Không có dòng xe
+            </MenuItem>
+          )}
+          {filter.map(option => (
+            <MenuItem key={option.id} value={option.id}>
+              {option.name}
+            </MenuItem>
+          ))}
+        </Select>
+      </FormControl>
+    );
   };
 
   return (

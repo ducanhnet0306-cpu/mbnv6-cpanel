@@ -1,15 +1,18 @@
 import { useEffect, useState } from 'react';
-import { Stack, TextField, useMediaQuery } from '@mui/material';
+import { Stack, TextField } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { parse, stringify } from 'query-string';
-import { MainContent, Box, BreadCrumb, Page } from 'components/layout/common';
+import { Box, BreadCrumb, Page } from 'components/layout/common';
 import { wordBlackListAction } from 'redux/actions';
 import { useRouter } from 'next/router';
 import { toast } from 'react-toastify';
 import { BackdropLoading, Confirmation, CustomButton } from 'components/common';
 import SimpleTable from 'components/common/simple-table-design';
-import { DeviceWidth } from 'utils';
+import { useIsMobile } from 'hooks';
 
+const defaultSize = 'small';
+const defaultSpacing = 2;
+const defaultSx = { width: 250 };
 const defaultLimit = 50;
 
 function Actions({ item }) {
@@ -66,7 +69,6 @@ function Actions({ item }) {
 const columns = [
   {
     label: 'STT',
-    headerAlign: 'center',
     align: 'center',
     id: 'index',
     minWidth: 70
@@ -109,7 +111,7 @@ const columns = [
 const DisplayWordBlackList = () => {
   // Init.
   const router = useRouter();
-
+  const isMobile = useIsMobile();
   const dispatch = useDispatch();
 
   const {
@@ -123,15 +125,14 @@ const DisplayWordBlackList = () => {
     offset: 0
   });
 
-  const isMobile = useMediaQuery(`(max-width:${DeviceWidth.Mobile}px)`);
-
   // Effects.
   useEffect(() => {
     getWordBlackList({ keyword: input.keyword, offset: input.offset });
   }, []);
 
   useEffect(() => {
-    if (message.type) toast(message.content);
+    const { content, type } = message;
+    if (type) toast(content, { type });
   }, [message.type]);
 
   useEffect(() => {
@@ -165,8 +166,8 @@ const DisplayWordBlackList = () => {
     setInput({ ...input, [value]: e.target.value });
   };
 
-  const handleGet = (e, value = 1) => {
-    let offset = (value - 1) * defaultLimit;
+  const handlePageChange = page => {
+    let offset = (page - 1) * defaultLimit;
 
     getWordBlackList({
       keyword: input.keyword,
@@ -174,20 +175,17 @@ const DisplayWordBlackList = () => {
     });
   };
 
-  // Render.
   return (
     <>
+      <BackdropLoading loading={loading} />
       <Page
         BreadcrumbRender={
           <BreadCrumb options={[{ label: 'Danh sách từ khóa cấm' }]} />
         }
       >
-        <BackdropLoading loading={loading} />
-
         <CustomButton
-          content="Thêm mới"
           theme="buttonCreateSm"
-          size="small"
+          content="Thêm mới"
           onClick={e => {
             e.preventDefault();
             router.push(
@@ -198,30 +196,23 @@ const DisplayWordBlackList = () => {
               { shallow: true }
             );
           }}
+          sx={{ marginBottom: '10px' }}
         />
-
-        <br />
-
         <Box fullWidth>
-          <Stack
-            direction={!isMobile ? 'row' : 'column'}
-            spacing={2}
-            alignItems="center"
-          >
+          <Stack direction="row" spacing={defaultSpacing}>
             <TextField
               variant="outlined"
               label="Từ khoá"
-              color="primary"
               type="search"
-              size="small"
+              size={defaultSize}
+              sx={!isMobile ? defaultSx : { width: '100%' }}
               placeholder="Nhập từ khoá để tìm kiếm"
               onBlur={handleBlur('keyword')}
             />
-
             <CustomButton
               content="Tìm kiếm"
               theme="buttonSearchSm"
-              sx={{ alignItems: 'center' }}
+              sx={{ minWidth: '115px' }}
               onClick={() =>
                 getWordBlackList({
                   keyword: input.keyword,
@@ -231,23 +222,21 @@ const DisplayWordBlackList = () => {
             />
           </Stack>
         </Box>
-
         <Box
-          fullWidth
           isPadding={false}
-          style={{ marginBottom: -24, overflow: 'visible' }}
+          fullWidth
+          style={{ marginBottom: -10, overflow: 'visible' }}
         >
-          {results.total > 0 && (
-            <SimpleTable
-              columns={columns}
-              onPageChange={handleGet}
-              rows={results.items}
-            />
-          )}
+          <SimpleTable
+            total={results.total}
+            rows={results.items || []}
+            columns={columns}
+            page={results.page}
+            count={results.pageCount}
+            onPageChange={handlePageChange}
+          />
         </Box>
       </Page>
-
-      <br />
     </>
   );
 };

@@ -1,16 +1,15 @@
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import { Checkbox, FormControlLabel, Stack, TextField } from '@mui/material';
 import {
-  Backdrop,
-  Button,
-  Checkbox,
-  CircularProgress,
-  FormControlLabel,
-  Stack,
-  TextField
-} from '@mui/material';
-import { CategorySelection, Loading, SelectFilter } from 'components/common';
+  BackdropLoading,
+  CategorySelection,
+  CustomButton,
+  SelectFilter
+} from 'components/common';
 import InfoChip from 'components/common/infochip';
+import { BreadCrumb, Page } from 'components/layout/common';
 import EditorWrapper from 'components/news/editor';
+import { useIsMobile } from 'hooks';
+import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { parse } from 'query-string';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -20,6 +19,10 @@ import { toast } from 'react-toastify';
 import { newsAction } from 'redux/actions';
 import { hardcodeReferType, ReferTypeConst } from 'services';
 import { websites } from 'utils';
+
+const defaultSpacing = 2;
+const defaultSx2 = { width: 150 };
+const defaultSxColor = { backgroundColor: '#fff' };
 
 const defaultValues = {
   category_id: 0,
@@ -41,11 +44,9 @@ const defaultValues = {
 
 const refer_type_id = ReferTypeConst.NEWS;
 
-const minWidth = 224;
-
 const CDN_URL = process.env.CDN_URL;
 
-function CategoryWrapper({ value, onChange, categoriesDataSource }) {
+function CategoryWrapper({ value, onChange, categoriesDataSource, sx }) {
   const api = useRef();
   useEffect(() => {
     if (value >= 0 && api.current && categoriesDataSource) {
@@ -55,10 +56,10 @@ function CategoryWrapper({ value, onChange, categoriesDataSource }) {
 
   return (
     <CategorySelection
-      styles={{ flexBasis: minWidth }}
       dataSource={categoriesDataSource}
       label="Chuyên mục"
       onChange={onChange}
+      styles={sx}
       refApi={ref => (api.current = ref)}
     />
   );
@@ -66,8 +67,9 @@ function CategoryWrapper({ value, onChange, categoriesDataSource }) {
 
 export function NewsInformation({ mode }) {
   const router = useRouter();
-
   const dispatch = useDispatch();
+  const isMobile = useIsMobile();
+
   const {
     getNews,
     updateNews,
@@ -207,312 +209,300 @@ export function NewsInformation({ mode }) {
 
   if (isEdit) {
     if (getNews.loading) {
-      return (
-        <Backdrop
-          sx={{ color: '#fff', zIndex: theme => theme.zIndex.drawer + 1 }}
-          open
-        >
-          <CircularProgress color="inherit" />
-        </Backdrop>
-      );
+      return <BackdropLoading loading={getNews.loading} />;
     }
     if (!result) {
       return '';
     }
   } else {
-    return <Loading loading />;
+    return <BackdropLoading loading />;
   }
 
   return (
-    <Stack sx={{ mt: 2 }}>
-      {/* Title */}
-      <Stack gap={2} direction="row">
-        <Button
-          variant="contained"
-          startIcon={<ArrowBackIcon />}
-          onClick={() => router.back()}
-        >
-          Quay lại
-        </Button>
-        <h1>Cập nhật/ thêm mới tin tức</h1>
-      </Stack>
-      <br />
-
-      {/* Editable */}
-      <form id="form" onSubmit={handleSubmit(onSubmit)}>
-        <Loading loading={updateNews.loading} />
-
-        <Stack sx={{ mb: 2 }} spacing={2} direction="row">
-          <Controller
-            name="site_id"
-            control={control}
-            render={({ field: { onChange, onBlur, value, ref } }) => (
-              <SelectFilter
-                sx={{ flexBasis: minWidth }}
-                dataSource={websites}
-                label="Site"
-                onChange={onChange}
-                value={value}
-              />
-            )}
+    <>
+      <Head>{isEdit ? <title>Cập nhật</title> : <title>Thêm mới</title>}</Head>
+      <Page
+        BreadcrumbRender={
+          <BreadCrumb
+            options={[isEdit ? { label: 'Cập nhật' } : { label: 'Thêm mới' }]}
           />
-
-          <Controller
-            name="category_id"
-            control={control}
-            render={({ field: { onChange, onBlur, value, ref } }) => (
-              <CategoryWrapper
-                onChange={onChange}
-                categoriesDataSource={categoriesDataSource}
-                value={value}
-              />
-            )}
-          />
-        </Stack>
-
-        <Stack sx={{ mb: 2 }}>
-          <Controller
-            name="refer_code"
-            control={control}
-            render={({ field: { onChange, onBlur, value, ref } }) => (
-              <TextField
-                label="Mã"
-                onChange={onChange}
-                onBlur={onBlur}
-                value={value}
-                inputRef={ref}
-              />
-            )}
-          />
-        </Stack>
-
-        <Stack sx={{ mb: 2 }}>
-          <Controller
-            name="url"
-            control={control}
-            render={({ field: { onChange, onBlur, value, ref } }) => (
-              <TextField
-                label="Url"
-                onChange={onChange}
-                onBlur={onBlur}
-                value={value}
-                inputRef={ref}
-              />
-            )}
-          />
-        </Stack>
-
-        <Stack sx={{ mb: 2 }}>
-          <Controller
-            name="title"
-            control={control}
-            render={({ field: { onChange, onBlur, value, ref } }) => (
-              <TextField
-                label="Title"
-                onChange={onChange}
-                onBlur={onBlur}
-                value={value}
-                inputRef={ref}
-              />
-            )}
-          />
-        </Stack>
-
-        <Stack sx={{ mb: 2, gap: 2 }}>
-          <EditorWrapper
-            refer_id={result?.id}
-            refer_type_id={refer_type_id}
-            footer={result?.body || ''}
-            onUpdateMedia={setMedias}
-          />
-        </Stack>
-
-        <Stack sx={{ mb: 2 }}>
-          <Controller
-            name="seo_keyword"
-            control={control}
-            render={({ field: { onChange, onBlur, value, ref } }) => (
-              <TextField
-                label="Seo Keyword"
-                onChange={onChange}
-                onBlur={onBlur}
-                value={value}
-                inputRef={ref}
-                multiline
-                minRows={3}
-              />
-            )}
-          />
-        </Stack>
-
-        <Stack sx={{ mb: 2 }}>
-          <Controller
-            name="seo_description"
-            control={control}
-            render={({ field: { onChange, onBlur, value, ref } }) => (
-              <TextField
-                label="Seo Description"
-                onChange={onChange}
-                onBlur={onBlur}
-                value={value}
-                inputRef={ref}
-                multiline
-                minRows={3}
-              />
-            )}
-          />
-        </Stack>
-
-        <Stack sx={{ mb: 2 }}>
-          <Controller
-            name="seo_canonical"
-            control={control}
-            render={({ field: { onChange, onBlur, value, ref } }) => (
-              <TextField
-                label="Seo Canonical"
-                onChange={onChange}
-                onBlur={onBlur}
-                value={value}
-                inputRef={ref}
-                multiline
-                minRows={3}
-              />
-            )}
-          />
-        </Stack>
-
-        <Stack sx={{ mb: 2 }}>
-          <Controller
-            name="seo_breadcrumb"
-            control={control}
-            render={({ field: { onChange, onBlur, value, ref } }) => (
-              <TextField
-                label="Seo Breadcrumb"
-                onChange={onChange}
-                onBlur={onBlur}
-                value={value}
-                inputRef={ref}
-                multiline
-                minRows={3}
-              />
-            )}
-          />
-        </Stack>
-
-        <Stack sx={{ mb: 2 }}>
-          <Controller
-            name="seo_robots"
-            control={control}
-            render={({ field: { onChange, onBlur, value, ref } }) => (
-              <TextField
-                label="Seo Robots"
-                onChange={onChange}
-                onBlur={onBlur}
-                value={value}
-                inputRef={ref}
-                multiline
-                minRows={3}
-              />
-            )}
-          />
-        </Stack>
-
-        <Stack sx={{ mb: 2 }} gap={2} direction="row" flexWrap="wrap">
-          <Controller
-            name="publish"
-            control={control}
-            render={({ field: { onChange, onBlur, value, ref } }) => (
-              <FormControlLabel
-                control={
-                  <Checkbox
+        }
+      >
+        <BackdropLoading loading={updateNews.loading} />
+        <Stack mt={2} spacing={defaultSpacing}>
+          {/* Editable */}
+          <form id="form" onSubmit={handleSubmit(onSubmit)}>
+            <Stack spacing={defaultSpacing} direction="column">
+              <Stack
+                direction={!isMobile ? 'row' : 'column'}
+                spacing={defaultSpacing}
+              >
+                <Controller
+                  name="site_id"
+                  control={control}
+                  render={({ field: { onChange, onBlur, value, ref } }) => (
+                    <SelectFilter
+                      dataSource={websites}
+                      label="Site"
+                      onChange={onChange}
+                      value={value}
+                      sx={defaultSxColor}
+                    />
+                  )}
+                />
+                <Controller
+                  name="category_id"
+                  control={control}
+                  render={({ field: { onChange, onBlur, value, ref } }) => (
+                    <CategoryWrapper
+                      onChange={onChange}
+                      categoriesDataSource={categoriesDataSource}
+                      value={value}
+                      sx={defaultSxColor}
+                    />
+                  )}
+                />
+              </Stack>
+              <Controller
+                name="refer_code"
+                control={control}
+                render={({ field: { onChange, onBlur, value, ref } }) => (
+                  <TextField
+                    label="Mã"
                     onChange={onChange}
-                    checked={value}
+                    onBlur={onBlur}
+                    value={value}
+                    sx={defaultSxColor}
                     inputRef={ref}
                   />
-                }
-                label="Publish"
+                )}
               />
-            )}
-          />
-
-          <Controller
-            name="is_focus"
-            control={control}
-            render={({ field: { onChange, onBlur, value, ref } }) => (
-              <FormControlLabel
-                control={
-                  <Checkbox
+              <Controller
+                name="url"
+                control={control}
+                render={({ field: { onChange, onBlur, value, ref } }) => (
+                  <TextField
+                    label="Url"
                     onChange={onChange}
-                    checked={value}
+                    onBlur={onBlur}
+                    value={value}
+                    sx={defaultSxColor}
                     inputRef={ref}
                   />
-                }
-                label="Focus"
+                )}
               />
-            )}
-          />
-
-          <Controller
-            name="is_approved"
-            control={control}
-            render={({ field: { onChange, onBlur, value, ref } }) => (
-              <FormControlLabel
-                control={
-                  <Checkbox
+              <Controller
+                name="title"
+                control={control}
+                render={({ field: { onChange, onBlur, value, ref } }) => (
+                  <TextField
+                    label="Title"
                     onChange={onChange}
-                    checked={value}
+                    onBlur={onBlur}
+                    value={value}
+                    sx={defaultSxColor}
                     inputRef={ref}
                   />
-                }
-                label="Approved"
+                )}
               />
-            )}
-          />
+              {/* EditorWrapper */}
+              <EditorWrapper
+                refer_id={result?.id}
+                refer_type_id={refer_type_id}
+                footer={result?.body || ''}
+                onUpdateMedia={setMedias}
+              />
+              <Controller
+                name="seo_keyword"
+                control={control}
+                render={({ field: { onChange, onBlur, value, ref } }) => (
+                  <TextField
+                    label="Seo Keyword"
+                    onChange={onChange}
+                    onBlur={onBlur}
+                    value={value}
+                    inputRef={ref}
+                    sx={defaultSxColor}
+                    multiline
+                    minRows={3}
+                  />
+                )}
+              />
+              <Controller
+                name="seo_description"
+                control={control}
+                render={({ field: { onChange, onBlur, value, ref } }) => (
+                  <TextField
+                    label="Seo Description"
+                    onChange={onChange}
+                    onBlur={onBlur}
+                    value={value}
+                    inputRef={ref}
+                    sx={defaultSxColor}
+                    multiline
+                    minRows={3}
+                  />
+                )}
+              />
+              <Controller
+                name="seo_canonical"
+                control={control}
+                render={({ field: { onChange, onBlur, value, ref } }) => (
+                  <TextField
+                    label="Seo Canonical"
+                    onChange={onChange}
+                    onBlur={onBlur}
+                    value={value}
+                    inputRef={ref}
+                    sx={defaultSxColor}
+                    multiline
+                    minRows={3}
+                  />
+                )}
+              />
+              <Controller
+                name="seo_breadcrumb"
+                control={control}
+                render={({ field: { onChange, onBlur, value, ref } }) => (
+                  <TextField
+                    label="Seo Breadcrumb"
+                    onChange={onChange}
+                    onBlur={onBlur}
+                    value={value}
+                    inputRef={ref}
+                    sx={defaultSxColor}
+                    multiline
+                    minRows={3}
+                  />
+                )}
+              />
+              <Controller
+                name="seo_robots"
+                control={control}
+                render={({ field: { onChange, onBlur, value, ref } }) => (
+                  <TextField
+                    label="Seo Robots"
+                    onChange={onChange}
+                    onBlur={onBlur}
+                    value={value}
+                    inputRef={ref}
+                    sx={defaultSxColor}
+                    multiline
+                    minRows={3}
+                  />
+                )}
+              />
+            </Stack>
 
-          <Controller
-            name="sort"
-            control={control}
-            render={({ field: { onChange, onBlur, value, ref } }) => (
-              <TextField
-                label="Sort"
-                onChange={onChange}
-                onBlur={onBlur}
-                value={value}
-                inputRef={ref}
+            <Stack mt={2} gap={2} direction="row" flexWrap="wrap">
+              <Controller
+                name="publish"
+                control={control}
+                render={({ field: { onChange, onBlur, value, ref } }) => (
+                  <FormControlLabel
+                    control={
+                      <Checkbox
+                        onChange={onChange}
+                        checked={value}
+                        inputRef={ref}
+                      />
+                    }
+                    label="Publish"
+                    sx={defaultSx2}
+                  />
+                )}
               />
-            )}
-          />
-          {/* */}
+
+              <Controller
+                name="is_focus"
+                control={control}
+                render={({ field: { onChange, onBlur, value, ref } }) => (
+                  <FormControlLabel
+                    control={
+                      <Checkbox
+                        onChange={onChange}
+                        checked={value}
+                        inputRef={ref}
+                      />
+                    }
+                    label="Focus"
+                    sx={defaultSx2}
+                  />
+                )}
+              />
+
+              <Controller
+                name="is_approved"
+                control={control}
+                render={({ field: { onChange, onBlur, value, ref } }) => (
+                  <FormControlLabel
+                    control={
+                      <Checkbox
+                        onChange={onChange}
+                        checked={value}
+                        inputRef={ref}
+                      />
+                    }
+                    label="Approved"
+                    sx={defaultSx2}
+                  />
+                )}
+              />
+
+              <Controller
+                name="sort"
+                control={control}
+                render={({ field: { onChange, onBlur, value, ref } }) => (
+                  <TextField
+                    label="Sort"
+                    onChange={onChange}
+                    onBlur={onBlur}
+                    value={value}
+                    inputRef={ref}
+                    sx={defaultSxColor}
+                  />
+                )}
+              />
+              {/* */}
+            </Stack>
+          </form>
+
+          {/* Info */}
+          <Stack gap={2} direction="row" flexWrap="wrap">
+            <InfoChip
+              label="tạo"
+              created_by={result.created_by}
+              createddate={result.created}
+            />
+
+            <InfoChip
+              label="cập nhật"
+              created_by={result.updated_by}
+              createddate={result.updated}
+            />
+          </Stack>
+
+          <Stack
+            mt={2}
+            direction="row"
+            spacing={defaultSpacing}
+            justifyContent={isMobile ? 'space-between' : 'flex-start'}
+          >
+            <CustomButton
+              content="Quay lại"
+              theme="buttonBackSm"
+              onClick={() => router.back()}
+            />
+            <CustomButton
+              content={isEdit ? 'Cập nhật' : 'Thêm mới'}
+              theme={isEdit ? 'buttonUpdateSm' : 'buttonCreateSm'}
+              disabled={isSubmitting}
+              form="form"
+              type="submit"
+            />
+          </Stack>
         </Stack>
-      </form>
-
-      {/* Info */}
-      <Stack sx={{ mb: 2 }} gap={2} direction="row" flexWrap="wrap">
-        <InfoChip
-          label="tạo"
-          created_by={result.created_by}
-          createddate={result.created}
-        />
-
-        <InfoChip
-          label="cập nhật"
-          created_by={result.updated_by}
-          createddate={result.updated}
-        />
-      </Stack>
-
-      <Stack>
-        <Button
-          sx={{ maxWidth: 415 }}
-          variant="contained"
-          color="success"
-          disabled={isSubmitting}
-          form="form"
-          type="submit"
-        >
-          Áp dụng
-        </Button>
-      </Stack>
-    </Stack>
+      </Page>
+    </>
   );
 }

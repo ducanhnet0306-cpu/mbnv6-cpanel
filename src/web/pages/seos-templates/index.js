@@ -7,9 +7,14 @@ import {
   Typography,
   Dialog
 } from '@mui/material';
-import { CustomButton, BackdropLoading, SimpleTable } from 'components/common';
+import {
+  CustomButton,
+  BackdropLoading,
+  SimpleTable,
+  Confirmation
+} from 'components/common';
 import { Box, Page, BreadCrumb } from 'components/layout/common';
-import { useEffect, useState, Fragment } from 'react';
+import { useEffect, useState, Fragment, useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { stringify } from 'query-string';
@@ -40,6 +45,7 @@ const MenuProps = {
 };
 
 const defaultSize = 'small';
+const defaultSpacing = 2;
 const defaultSx = { width: 250 };
 const defaultParamsReferTypeFilter = {
   brand_id: 0,
@@ -52,37 +58,6 @@ const defaultParamsCategoryFilter = {
 
 let cities = [];
 const defaultLimit = 20;
-
-const RenderCommand = ({ item, dispatch, router }) => {
-  const { id } = item;
-
-  const handleDelete = e => {
-    e.preventDefault();
-    dispatch(seoTemplateAction.deleteSeoTemplate.request({ id: id }));
-  };
-  return (
-    <>
-      <Stack direction="row" spacing={2} justifyContent="flex-end">
-        <CustomButton
-          content="Sửa"
-          onClick={e => {
-            e.preventDefault();
-            router.push(
-              {
-                pathname: '/seos-templates/edit',
-                hash: stringify({ id })
-              },
-              null,
-              { shallow: false }
-            );
-          }}
-        />
-
-        <CustomButton content="Xóa" onClick={handleDelete} />
-      </Stack>
-    </>
-  );
-};
 
 const is_active = [
   {
@@ -164,6 +139,8 @@ const Seo = () => {
   const [referType, setReferType] = useState('');
   const [filter, setFilter] = useState([]);
   const [openFilterModal, setOpenFilterModal] = useState(false);
+  const [openConfirmation, setOpenConfirmation] = useState(false);
+  const [idToDelete, setIdToDelete] = useState(null);
 
   const [showCategoryFilter, setShowCategoryFilter] = useState(false);
   // settingFilter lưu thông tin để ẩn hiện cá thành phần của bộ lọc
@@ -219,6 +196,21 @@ const Seo = () => {
     setSettingFilter({
       ...setting
     });
+  };
+
+  const onDeleteId = id => {
+    setOpenConfirmation(true);
+    setIdToDelete(id);
+  };
+
+  const onConfirmDelete = id => {
+    setOpenConfirmation(false);
+    dispatch(seoTemplateAction.deleteSeoTemplate.request({ id: id }));
+  };
+
+  const onCancelDelete = () => {
+    setOpenConfirmation(false);
+    setIdToDelete(null);
   };
 
   // Handler.
@@ -302,6 +294,7 @@ const Seo = () => {
   };
 
   // Effects.
+
   useEffect(() => {
     if (location.hash) {
       let params = parse(location.hash, { parseNumbers: true });
@@ -484,6 +477,14 @@ const Seo = () => {
       dispatch(seoTemplateAction.getSeoTemplates.request({ ...input }));
     }
   }, [onDelete]);
+
+  // handle modal, Confirmation
+  useEffect(() => {
+    if (!isMobile) {
+      setOpenConfirmation(false);
+      setOpenFilterModal(false);
+    }
+  }, [isMobile]);
   // Render
   const renderPage = item => {
     return (
@@ -518,105 +519,44 @@ const Seo = () => {
     );
   };
 
-  const columns = [
-    {
-      label: 'STT',
-      headerAlign: 'center',
-      align: 'center',
-      id: 'index',
-      minWidth: 50
-    },
-    {
-      id: 'page',
-      label: 'Trang',
-      render: item => renderPage(item)
-    },
-    {
-      label: 'Heading/Title/Description/Keyword',
-      minWidth: 400,
-      render: item => renderInfo(item)
-    },
-    {
-      label: 'Hiệu lực',
-      minWidth: 70,
-      id: 'publish',
-      headerAlign: 'center',
-      align: 'center',
-      type: 'checkbox'
-    },
-    {
-      label: 'Ngày cập nhật',
-      minWidth: 70,
-      id: 'updated',
-      type: 'datetime'
-    },
-    {
-      label: 'Phê duyệt',
-      id: 'is_approved',
-      headerAlign: 'center',
-      align: 'center',
-      minWidth: 70,
-      type: 'checkbox'
-    },
-    {
-      id: 'commands',
-      label: 'Thao tác',
-      align: 'right',
-      render: item => RenderCommand({ item, dispatch, router })
-    }
-  ];
+  const renderCommand = ({ item, dispatch, router }) => {
+    const { id } = item;
 
-  const handleAdd = e => {
-    e.preventDefault();
-
-    defaultInput = {
-      ...defaultInput,
-      ...input,
-      city_id: input.city_id !== -1 ? input.city_id : 0,
-      district_id: input.district_id !== -1 ? input.district_id : 0,
-      refer_id: input.refer_id !== -1 ? input.refer_id : 0
-    };
-
-    let inputCompact = defaultInput;
-
-    delete inputCompact['params_category_filter'];
-    delete inputCompact['params_refer_type_filter'];
-
-    router.push(
-      {
-        pathname: '/seos-templates/add',
-        hash: stringify({ ...inputCompact })
-      },
-      null,
-      { shallow: true }
+    return (
+      <>
+        <Stack
+          direction="row"
+          spacing={defaultSpacing}
+          justifyContent="flex-end"
+        >
+          <CustomButton
+            content="Sửa"
+            onClick={e => {
+              e.preventDefault();
+              router.push(
+                {
+                  pathname: '/seos-templates/edit',
+                  hash: stringify({ id })
+                },
+                null,
+                { shallow: false }
+              );
+            }}
+          />
+          <CustomButton content="Xóa" onClick={() => onDeleteId(id)} />
+        </Stack>
+      </>
     );
-  };
-
-  const handleCloseModal = () => {
-    setOpenFilterModal(false);
-  };
-
-  const handleOpenModal = () => {
-    setOpenFilterModal(true);
-  };
-  // handle filter when open popup
-  const handleFilterModal = (e, useDefault) => {
-    // set default for filters
-    if (useDefault) {
-      setSettingByPageId(1);
-      setInput({ ...defaultInput, page_id: 1 });
-    }
-    // setUseFilter(true);
-    if (!useDefault) {
-      handlePost(e);
-      setOpenFilterModal(false);
-    }
   };
 
   const renderContent = () => {
     return (
       <Stack m={isMobile ? (0, 2) : null}>
-        <Stack direction={!isMobile ? 'row' : 'column'} spacing={2} mb={2}>
+        <Stack
+          direction={!isMobile ? 'row' : 'column'}
+          spacing={defaultSpacing}
+          mb={2}
+        >
           <FormControl sx={!isMobile ? defaultSx : { width: '100%' }}>
             <InputLabel id="page_id">Trang SEO</InputLabel>
             <Select
@@ -647,9 +587,7 @@ const Seo = () => {
           </FormControl>
 
           <FormControl sx={!isMobile ? defaultSx : { width: '100%' }}>
-            <InputLabel size={defaultSize} id="is_active">
-              Trạng thái
-            </InputLabel>
+            <InputLabel id="is_active">Trạng thái</InputLabel>
             <Select
               labelId="is_active"
               label="Trạng thái"
@@ -669,9 +607,7 @@ const Seo = () => {
           </FormControl>
 
           <FormControl sx={!isMobile ? defaultSx : { width: '100%' }}>
-            <InputLabel size={defaultSize} id="active_approve">
-              Trạng thái phê duyệt
-            </InputLabel>
+            <InputLabel id="active_approve">Trạng thái phê duyệt</InputLabel>
             <Select
               labelId="active_approve"
               label="Trạng thái phê duyệt"
@@ -691,7 +627,12 @@ const Seo = () => {
           </FormControl>
         </Stack>
         {showCategoryFilter && getCategoryConfig.result !== null && (
-          <Stack direction="row" spacing={2} mb={2}>
+          <Stack
+            direction={!isMobile ? 'row' : 'column'}
+            spacing={defaultSpacing}
+            mb={2}
+            sx={{ width: '100%' }}
+          >
             <CategoryFilter
               data={getCategoryConfig.result}
               setting={settingFilter}
@@ -702,9 +643,7 @@ const Seo = () => {
             />
             {settingFilter !== null && settingFilter.has_city && (
               <FormControl sx={!isMobile ? defaultSx : { width: '100%' }}>
-                <InputLabel size={defaultSize} id="city">
-                  Tỉnh thành
-                </InputLabel>
+                <InputLabel id="city">Tỉnh thành</InputLabel>
                 <Select
                   labelId="city"
                   label="Tỉnh thành"
@@ -767,9 +706,7 @@ const Seo = () => {
 
             {settingFilter !== null && settingFilter.has_district && (
               <FormControl sx={!isMobile ? defaultSx : { width: '100%' }}>
-                <InputLabel size={defaultSize} id="district">
-                  Quận/Huyện
-                </InputLabel>
+                <InputLabel id="district">Quận/Huyện</InputLabel>
                 <Select
                   id="districtId"
                   labelId="district"
@@ -799,7 +736,7 @@ const Seo = () => {
             )}
           </Stack>
         )}
-        <Stack direction="row" spacing={2} mb={2}>
+        <Stack direction="row" spacing={defaultSpacing} mb={2}>
           <FormControl sx={!isMobile ? defaultSx : { width: '100%' }}>
             <InputLabel id="refer_type_id">Loại</InputLabel>
             <Select
@@ -853,12 +790,7 @@ const Seo = () => {
             />
           )}
         </Stack>
-        <Stack
-          direction="row"
-          justifyContent="center"
-          spacing={2}
-          mb={isMobile ? 2 : null}
-        >
+        <Stack direction="row" justifyContent="center" spacing={defaultSpacing}>
           <CustomButton
             content="Xóa bộ lọc"
             hidden={!isMobile}
@@ -873,6 +805,96 @@ const Seo = () => {
         </Stack>
       </Stack>
     );
+  };
+
+  const columns = [
+    {
+      label: 'STT',
+      align: 'center',
+      id: 'index'
+    },
+    {
+      id: 'page',
+      label: 'Trang',
+      minWidth: 150,
+      render: item => renderPage(item)
+    },
+    {
+      label: 'Heading/Title/Description/Keyword',
+      minWidth: 400,
+      render: item => renderInfo(item)
+    },
+    {
+      label: 'Hiệu lực',
+      minWidth: 70,
+      id: 'publish',
+      type: 'checkbox'
+    },
+    {
+      label: 'Ngày cập nhật',
+      minWidth: 70,
+      id: 'updated',
+      type: 'datetime'
+    },
+    {
+      label: 'Phê duyệt',
+      id: 'is_approved',
+      minWidth: 70,
+      type: 'checkbox'
+    },
+    {
+      id: 'commands',
+      label: 'Thao tác',
+      align: 'right',
+      render: item => renderCommand({ item, dispatch, router })
+    }
+  ];
+
+  const handleAdd = e => {
+    e.preventDefault();
+
+    defaultInput = {
+      ...defaultInput,
+      ...input,
+      city_id: input.city_id !== -1 ? input.city_id : 0,
+      district_id: input.district_id !== -1 ? input.district_id : 0,
+      refer_id: input.refer_id !== -1 ? input.refer_id : 0
+    };
+
+    let inputCompact = defaultInput;
+
+    delete inputCompact['params_category_filter'];
+    delete inputCompact['params_refer_type_filter'];
+
+    router.push(
+      {
+        pathname: '/seos-templates/add',
+        hash: stringify({ ...inputCompact })
+      },
+      null,
+      { shallow: true }
+    );
+  };
+
+  const handleCloseModal = () => {
+    setOpenFilterModal(false);
+  };
+
+  const handleOpenModal = () => {
+    setOpenFilterModal(true);
+  };
+  // handle filter when open popup
+  const handleFilterModal = (e, useDefault) => {
+    // set default for filters
+    if (useDefault) {
+      setSettingByPageId(1);
+      setInput({ ...defaultInput, page_id: 1 });
+    }
+    // setUseFilter(true);
+    if (!useDefault) {
+      handlePost(e);
+      setOpenFilterModal(false);
+    }
   };
   return (
     <>
@@ -893,11 +915,7 @@ const Seo = () => {
         />
         <Box fullWidth>
           {isMobile ? (
-            <Dialog
-              fullScreen
-              open={openFilterModal}
-              onClose={handleCloseModal}
-            >
+            <Dialog fullWidth open={openFilterModal} onClose={handleCloseModal}>
               <Stack
                 direction="row"
                 justifyContent="space-between"
@@ -915,17 +933,10 @@ const Seo = () => {
           )}
           <Stack
             direction="row"
-            spacing={2}
+            gap={2}
             alignItems="center"
             justifyContent={isMobile ? 'center' : 'flex-start'}
           >
-            <CustomButton
-              content="Tìm kiếm"
-              theme="buttonSearchSm"
-              onClick={e => handlePost(e)}
-              showOnlyStartIcon={isMobile}
-            />
-
             <CustomButton
               content="Bộ lọc"
               theme="buttonFilterSm"
@@ -933,18 +944,37 @@ const Seo = () => {
               showOnlyStartIcon={isMobile}
               hidden={!isMobile}
             />
+            <CustomButton
+              content="Tìm kiếm"
+              theme="buttonSearchSm"
+              onClick={e => handlePost(e)}
+              showOnlyStartIcon={isMobile}
+            />
           </Stack>
         </Box>
       </Page>
-      <Box isPadding={false} fullWidth style={{ mb: -10, overflow: 'visible' }}>
+      <Box
+        isPadding={false}
+        fullWidth
+        style={{ marginBottom: -10, overflow: 'visible' }}
+      >
         <SimpleTable
-          limit={defaultLimit}
           columns={columns}
           onPageChange={onPageChange}
           rows={seoTemplates.items || []}
           page={seoTemplates.page}
           count={seoTemplates.pageCount}
           total={seoTemplates.total}
+        />
+
+        {/* Confirmations */}
+        <Confirmation
+          title="Xác nhận xóa"
+          content="Bạn chắc chắn muốn xóa chứ?"
+          open={openConfirmation}
+          data={idToDelete}
+          onConfirm={onConfirmDelete}
+          onCancel={onCancelDelete}
         />
       </Box>
     </>

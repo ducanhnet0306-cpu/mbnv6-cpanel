@@ -15,7 +15,8 @@ function CustomButton({
   width,
   height,
   hidden,
-  loading
+  loading,
+  minHeight
 }) {
   let { theme: buttonTheme, icon } = getButtonTheme(
     theme,
@@ -35,7 +36,7 @@ function CustomButton({
           type={type}
           onClick={onClick}
           disabled={disabled}
-          style={hidden ? { display: 'none' } : undefined}
+          style={hidden ? { display: 'none' } : { minHeight: minHeight }}
         >
           {showOnlyStartIcon && icon !== undefined ? icon : content}
         </Button>
@@ -55,6 +56,7 @@ CustomButton.propTypes = {
   startIcon: PropTypes.any,
   width: PropTypes.number,
   height: PropTypes.number,
+  minHeight: PropTypes.number,
   hidden: PropTypes.bool,
   loading: PropTypes.bool
 };
@@ -69,6 +71,7 @@ CustomButton.defaultProps = {
   startIcon: undefined,
   width: 0,
   height: 0,
+  minHeight: 34,
   hidden: false,
   loading: false
 };

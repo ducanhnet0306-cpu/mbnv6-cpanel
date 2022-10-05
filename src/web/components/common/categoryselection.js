@@ -61,13 +61,12 @@ export function CategorySelection({
   initialValue,
   refApi
 }) {
-  const [_initialValue] = useState(initialValue);
   const [valueSource, setValueSource] = useState(null);
   useEffect(() => {
     if (dataSource) {
-      if (_initialValue > 0 && dataSource[_initialValue]) {
+      if (initialValue > 0 && dataSource[initialValue]) {
         setValueSource(
-          BuildReverseList(dataSource, 'parent', dataSource[_initialValue]).map(
+          BuildReverseList(dataSource, 'parent', dataSource[initialValue]).map(
             x => x.id
           )
         );
@@ -89,7 +88,7 @@ export function CategorySelection({
         });
       }
     }
-  }, [dataSource]);
+  }, [dataSource, initialValue]);
 
   // prevent error
   if (!valueSource || !dataSource) return '';

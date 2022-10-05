@@ -1,23 +1,31 @@
 import * as yup from 'yup';
 import { useEffect } from 'react';
-import {
-  Button,
-  Container,
-  Divider,
-  MenuItem,
-  Stack,
-  TextField
-} from '@mui/material';
+import { Container, Divider, MenuItem, Stack, TextField } from '@mui/material';
 import { Controller, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { parse, stringify } from 'query-string';
-import { MainContent } from 'components/layout/common';
+import { BreadCrumb, MainContent, Page } from 'components/layout/common';
 import { resources } from 'resources';
 import { categoryAction } from 'redux/actions';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { toast } from 'react-toastify';
 import { useRouter } from 'next/router';
 import { websites } from 'utils';
+import Head from 'next/head';
+import { CustomButton } from 'components/common';
+
+const defaultSize = 'small';
+const defaultSxColor = { backgroundColor: '#fff' };
+
+const defaultValues = {
+  code: '',
+  site_id: 1,
+  name: '',
+  url: '',
+  description: '',
+  publish: true,
+  sort: 0
+};
 
 const schema = yup
   .object()
@@ -31,6 +39,7 @@ const schema = yup
   .required();
 
 const ModifyCategory = ({ type }) => {
+  const isEdit = type === 'edit';
   // Init.
   const router = useRouter();
 
@@ -51,15 +60,7 @@ const ModifyCategory = ({ type }) => {
   } = useForm({
     resolver: yupResolver(schema),
     mode: 'onBlur',
-    defaultValues: {
-      code: '',
-      site_id: 1,
-      name: '',
-      url: '',
-      description: '',
-      publish: true,
-      sort: 0
-    }
+    defaultValues: defaultValues
   });
 
   const { id, parent_id } = parse(location.hash, { parseNumbers: true });
@@ -78,8 +79,11 @@ const ModifyCategory = ({ type }) => {
   }, [result]);
 
   useEffect(() => {
-    if (modifyCategoryCms.message.type)
-      toast(modifyCategoryCms.message.content);
+    const { content, type } = modifyCategoryCms.message;
+    if (type) toast(content, { type });
+    if (!isEdit && type === 'success') {
+      reset(defaultValues);
+    }
   }, [modifyCategoryCms.message.type]);
 
   // Functions.
@@ -108,187 +112,210 @@ const ModifyCategory = ({ type }) => {
 
   // Render.
   return (
-    <MainContent>
-      <Container maxWidth="sm">
-        {type === 'add' ? (
-          <h1>Thêm chuyên mục</h1>
+    <>
+      <Head>
+        {isEdit ? (
+          <title>Cập nhật chuyên mục</title>
         ) : (
-          <h1>Chỉnh sửa chuyên mục</h1>
+          <title>Thêm chuyên mục</title>
         )}
+      </Head>
+      <Page
+        BreadcrumbRender={
+          <BreadCrumb
+            options={[
+              isEdit
+                ? { label: 'Cập nhật chuyên mục' }
+                : { label: 'Thêm chuyên mục' }
+            ]}
+          />
+        }
+      >
+        <Container maxWidth="sm">
+          <form onSubmit={handleSubmit(onSubmit)}>
+            <Stack spacing={2} mt={2} divider={<Divider flexItem />}>
+              <>
+                <Controller
+                  name="code"
+                  control={control}
+                  render={({ field }) => (
+                    <TextField
+                      {...field}
+                      id={field.name}
+                      label="Mã chuyên mục"
+                      value={field.value || ''}
+                      size={defaultSize}
+                      sx={defaultSxColor}
+                      inputProps={{ maxLength: 50 }}
+                      error={!!errors.code}
+                      helperText={errors.code ? errors.code?.message : ''}
+                      inputRef={field.ref}
+                    />
+                  )}
+                />
 
-        <br />
-
-        <form onSubmit={handleSubmit(onSubmit)}>
-          <Stack spacing={2} divider={<Divider flexItem />}>
-            <>
-              <Controller
-                name="code"
-                control={control}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    id={field.name}
-                    label="Mã chuyên mục"
-                    value={field.value || ''}
-                    inputProps={{ maxLength: 50 }}
-                    error={!!errors.code}
-                    helperText={errors.code ? errors.code?.message : ''}
-                    inputRef={field.ref}
+                {type === 'add' && (
+                  <Controller
+                    name="site_id"
+                    control={control}
+                    render={({ field }) => (
+                      <TextField
+                        {...field}
+                        select
+                        id={field.name}
+                        label="Site"
+                        defaultValue={1}
+                        size={defaultSize}
+                        sx={defaultSxColor}
+                        error={!!errors.site_id}
+                        helperText={
+                          errors.site_id ? errors.site_id?.message : ''
+                        }
+                        inputRef={field.ref}
+                      >
+                        {websites.map(x => (
+                          <MenuItem key={x.value} value={x.value}>
+                            {x.label}
+                          </MenuItem>
+                        ))}
+                      </TextField>
+                    )}
                   />
                 )}
-              />
 
-              {type === 'add' && (
                 <Controller
-                  name="site_id"
+                  name="name"
+                  control={control}
+                  render={({ field }) => (
+                    <TextField
+                      {...field}
+                      id={field.name}
+                      label="Tên chuyên mục"
+                      value={field.value || ''}
+                      size={defaultSize}
+                      sx={defaultSxColor}
+                      inputProps={{ maxLength: 150 }}
+                      error={!!errors.name}
+                      helperText={errors.name ? errors.name?.message : ''}
+                      inputRef={field.ref}
+                    />
+                  )}
+                />
+
+                <Controller
+                  name="url"
+                  control={control}
+                  render={({ field }) => (
+                    <TextField
+                      {...field}
+                      id={field.name}
+                      label="Mã URL"
+                      value={field.value || ''}
+                      size={defaultSize}
+                      sx={defaultSxColor}
+                      inputProps={{ maxLength: 70 }}
+                      error={!!errors.url}
+                      helperText={errors.url ? errors.url?.message : ''}
+                      inputRef={field.ref}
+                    />
+                  )}
+                />
+
+                <Controller
+                  name="description"
+                  control={control}
+                  render={({ field }) => (
+                    <TextField
+                      {...field}
+                      id={field.name}
+                      label="Mô tả"
+                      value={field.value || ''}
+                      size={defaultSize}
+                      sx={defaultSxColor}
+                      inputProps={{ maxLength: 255 }}
+                      error={!!errors.description}
+                      helperText={
+                        errors.description ? errors.description?.message : ''
+                      }
+                      inputRef={field.ref}
+                    />
+                  )}
+                />
+
+                <Controller
+                  name="publish"
                   control={control}
                   render={({ field }) => (
                     <TextField
                       {...field}
                       select
                       id={field.name}
-                      label="Site"
-                      defaultValue={1}
-                      error={!!errors.site_id}
-                      helperText={errors.site_id ? errors.site_id?.message : ''}
+                      label="Hiển thị"
+                      value={field?.value || ''}
+                      size={defaultSize}
+                      sx={defaultSxColor}
+                      error={!!errors.publish}
+                      helperText={errors.publish ? errors.publish?.message : ''}
                       inputRef={field.ref}
                     >
-                      {websites.map(x => (
-                        <MenuItem key={x.value} value={x.value}>
-                          {x.label}
-                        </MenuItem>
-                      ))}
+                      <MenuItem value="true">True</MenuItem>
+                      <MenuItem value="false">False</MenuItem>
                     </TextField>
                   )}
                 />
-              )}
 
-              <Controller
-                name="name"
-                control={control}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    id={field.name}
-                    label="Tên chuyên mục"
-                    value={field.value || ''}
-                    inputProps={{ maxLength: 150 }}
-                    error={!!errors.name}
-                    helperText={errors.name ? errors.name?.message : ''}
-                    inputRef={field.ref}
-                  />
-                )}
-              />
+                <Controller
+                  name="sort"
+                  control={control}
+                  render={({ field }) => (
+                    <TextField
+                      {...field}
+                      type="number"
+                      id={field.name}
+                      label="Sort"
+                      value={field.value || ''}
+                      size={defaultSize}
+                      sx={defaultSxColor}
+                      error={!!errors.sort}
+                      helperText={errors.sort ? errors.sort?.message : ''}
+                      inputRef={field.ref}
+                    />
+                  )}
+                />
+              </>
+              <Stack direction="row" justifyContent="space-between" spacing={2}>
+                <CustomButton
+                  content="Quay lại"
+                  theme="buttonBackSm"
+                  onClick={() => {
+                    router.push(
+                      `/categories/news/by-parent#id=${
+                        getCategoriesCmsByParentId.parent_id || 0
+                      }`
+                    );
+                    dispatch(
+                      categoryAction.getCategoriesCmsByParentId.request({
+                        id: getCategoriesCmsByParentId.parent_id,
+                        site_id: site_id,
+                        status: status,
+                        offset: offset
+                      })
+                    );
+                  }}
+                />
 
-              <Controller
-                name="url"
-                control={control}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    id={field.name}
-                    label="Mã URL"
-                    value={field.value || ''}
-                    inputProps={{ maxLength: 70 }}
-                    error={!!errors.url}
-                    helperText={errors.url ? errors.url?.message : ''}
-                    inputRef={field.ref}
-                  />
-                )}
-              />
-
-              <Controller
-                name="description"
-                control={control}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    id={field.name}
-                    label="Mô tả"
-                    value={field.value || ''}
-                    inputProps={{ maxLength: 255 }}
-                    error={!!errors.description}
-                    helperText={
-                      errors.description ? errors.description?.message : ''
-                    }
-                    inputRef={field.ref}
-                  />
-                )}
-              />
-
-              <Controller
-                name="publish"
-                control={control}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    select
-                    id={field.name}
-                    label="Hiển thị"
-                    value={field?.value || ''}
-                    error={!!errors.publish}
-                    helperText={errors.publish ? errors.publish?.message : ''}
-                    inputRef={field.ref}
-                  >
-                    <MenuItem value="true">True</MenuItem>
-                    <MenuItem value="false">False</MenuItem>
-                  </TextField>
-                )}
-              />
-
-              <Controller
-                name="sort"
-                control={control}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    type="number"
-                    id={field.name}
-                    label="Sort"
-                    value={field.value || ''}
-                    error={!!errors.sort}
-                    helperText={errors.sort ? errors.sort?.message : ''}
-                    inputRef={field.ref}
-                  />
-                )}
-              />
-            </>
-
-            <Button
-              type="submit"
-              sx={{ height: '3.5rem' }}
-              variant="contained"
-              color="primary"
-              disabled={!isDirty || isSubmitting}
-            >
-              {type === 'add' ? <>Thêm mới</> : <>Chỉnh sửa</>}
-            </Button>
-
-            <Button
-              style={{ height: '3.5rem' }}
-              variant="contained"
-              onClick={() => {
-                router.push(
-                  `/categories/news/by-parent#id=${
-                    getCategoriesCmsByParentId.parent_id || 0
-                  }`
-                );
-                dispatch(
-                  categoryAction.getCategoriesCmsByParentId.request({
-                    id: getCategoriesCmsByParentId.parent_id,
-                    site_id: site_id,
-                    status: status,
-                    offset: offset
-                  })
-                );
-              }}
-            >
-              Quay Lại
-            </Button>
-          </Stack>
-        </form>
-      </Container>
-    </MainContent>
+                <CustomButton
+                  type="submit"
+                  content={type === 'add' ? 'Thêm mới' : 'Cập nhật'}
+                  theme={type === 'add' ? 'buttonCreateSm' : 'buttonUpdateSm'}
+                  disabled={!isDirty || isSubmitting}
+                />
+              </Stack>
+            </Stack>
+          </form>
+        </Container>
+      </Page>
+    </>
   );
 };
 
