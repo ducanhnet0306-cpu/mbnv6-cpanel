@@ -7,13 +7,13 @@ import {
   CustomButton
 } from 'components/common';
 import { Controller, useForm } from 'react-hook-form';
-import { CellTypes, MSG_TYPES, parseHashLocation } from 'utils';
+import { MSG_TYPES, parseHashLocation } from 'utils';
 import { useState, useEffect, useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useRouter } from 'next/router';
 import { rewardAction } from 'redux/actions';
 import { toast } from 'react-toastify';
-import { stringify, parse } from 'query-string';
+import { stringify } from 'query-string';
 import Head from 'next/head';
 import {
   Box,
@@ -57,7 +57,8 @@ const Rewards = () => {
       pageCount,
       rewards,
       loading: getRewardLoading,
-      message: getRewardsMessage
+      message: getRewardsMessage,
+      total
     },
     deleteReward,
     publishReward
@@ -171,19 +172,30 @@ const Rewards = () => {
   };
 
   const columns = [
-    { label: 'STT', id: 'index', width: 30 },
-    { label: 'Tên', id: 'name', width: 170 },
-    { label: 'Tên quy tắc', id: 'rule_name', width: 170 },
-    { label: 'Hiệu lực', id: 'publish', type: CellTypes.Checkbox },
-    { label: 'Ngày bắt đầu', id: 'start_date', type: CellTypes.DateTime },
-    { label: 'Ngày kết thúc', id: 'end_date', type: CellTypes.DateTime },
+    { label: 'STT', id: 'index', align: 'center', minWidth: 30 },
+    { label: 'Tên', id: 'name', minWidth: 70 },
+    { label: 'Tên quy tắc', id: 'rule_name', minWidth: 170 },
+    {
+      label: 'Hiệu lực',
+      id: 'publish',
+      type: 'checkbox',
+      minWidth: 100,
+      align: 'center'
+    },
+    { label: 'Ngày bắt đầu', id: 'start_date', type: 'datetime', minWidth: 70 },
+    { label: 'Ngày kết thúc', id: 'end_date', type: 'datetime', minWidth: 70 },
     {
       id: 'commands',
       label: 'Thao tác',
+      align: 'right',
       render: (row, index) => {
         const { id, publish } = row;
         return (
-          <Stack spacing={defaultSpacing} direction="row">
+          <Stack
+            spacing={defaultSpacing}
+            direction="row"
+            justifyContent="flex-end"
+          >
             <CustomButton
               content={publish ? 'Ẩn' : 'Hiển thị'}
               onClick={() => onPublish(id, !publish)}
@@ -191,13 +203,14 @@ const Rewards = () => {
 
             <CustomButton
               content="Sửa"
-              onClick={() =>
+              onClick={e => {
+                e.preventDefault();
                 router.push(
                   { pathname: '/rewards/edit', hash: stringify({ id }) },
                   null,
                   { shallow: true }
-                )
-              }
+                );
+              }}
             />
 
             <CustomButton content="Xoá" onClick={() => onDelete(id)} />
@@ -223,6 +236,7 @@ const Rewards = () => {
         <CustomButton
           theme="buttonCreateSm"
           content="Thêm mới"
+          sx={{ mb: '10px' }}
           onClick={() => {
             let site_id = getValues('site_id');
             router.push({
@@ -231,8 +245,6 @@ const Rewards = () => {
             });
           }}
         />
-
-        <br />
 
         <Box fullWidth>
           <form onSubmit={handleSubmit(onSubmit)}>
@@ -281,16 +293,23 @@ const Rewards = () => {
             </EachRowFilterWrapper>
           </form>
         </Box>
-      </Page>
 
-      <SimpleTable
-        columns={columns}
-        rows={rewards}
-        limit={defaultLimit}
-        count={pageCount}
-        page={curPage}
-        onPageChange={pageChangeHandler}
-      />
+        <Box
+          fullWidth
+          isPadding={false}
+          style={{ marginBottom: -14, overflow: 'visible' }}
+        >
+          <SimpleTable
+            columns={columns}
+            rows={rewards}
+            limit={defaultLimit}
+            count={pageCount}
+            page={curPage}
+            onPageChange={pageChangeHandler}
+            total={total}
+          />
+        </Box>
+      </Page>
 
       <Confirmation
         title="Xác nhận xóa"

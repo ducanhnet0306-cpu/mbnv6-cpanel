@@ -38,7 +38,6 @@ import { UrlConst } from 'resources';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
 import SimpleTable from 'components/common/simple-table-design';
 import { Close } from '@mui/icons-material';
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import CustomButton from 'components/common/custom-button';
 import { thirtyDaysAgo } from 'components/common/date-filter/date';
 import { ChangeUserType } from 'components/users/change-user-type';

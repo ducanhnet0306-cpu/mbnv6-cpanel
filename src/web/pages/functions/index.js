@@ -1,71 +1,15 @@
 import { MenuItem, Stack, TextField } from '@mui/material';
-import {
-  DataTable,
-  RenderIsActive,
-  SnackbarWrapper,
-  Title
-} from 'components/common';
+import { BackdropLoading, Confirmation } from 'components/common';
 import { memo, useEffect, useMemo, useState } from 'react';
 import { parse, stringify } from 'query-string';
 import { useDispatch, useSelector } from 'react-redux';
 
-import { Box, BreadCrumb, MainContent, Page } from 'components/layout/common';
+import { Box, BreadCrumb, Page } from 'components/layout/common';
 import { functionAction } from 'redux/actions';
 import { useRouter } from 'next/router';
 import CustomButton from 'components/common/custom-button';
 import SimpleTable from 'components/common/simple-table-design';
-
-const RenderCommand = ({ item, dispatch, router }) => {
-  const { id, total_roles } = item;
-  let has_roles = total_roles !== 0;
-
-  const handleDelete = e => {
-    e.preventDefault();
-    dispatch(functionAction.deleteFunction.request({ id: id }));
-  };
-
-  return (
-    <>
-      <Stack direction="row" spacing={2}>
-        <CustomButton
-          content="Sửa"
-          onClick={e => {
-            e.preventDefault();
-            router.push(
-              {
-                pathname: '/functions/edit',
-                hash: stringify({ id })
-              },
-              null,
-              { shallow: false }
-            );
-          }}
-        />
-
-        <CustomButton
-          content="Xóa"
-          onClick={e => handleDelete(e)}
-          disabled={has_roles}
-        />
-        <CustomButton
-          content="Danh sách vai trò"
-          disabled={!has_roles}
-          onClick={e => {
-            e.preventDefault();
-            router.push(
-              {
-                pathname: '/functions/roles',
-                hash: stringify({ function_id: id })
-              },
-              null,
-              { shallow: true }
-            );
-          }}
-        />
-      </Stack>
-    </>
-  );
-};
+import { toast } from 'react-toastify';
 
 const types = [
   {
@@ -95,6 +39,9 @@ const Function = () => {
   const { offset, limit, keyword, is_active } = functions;
 
   const [input, setInput] = useState();
+
+  const [openConfirmation, setOpenConfirmation] = useState(false);
+  const [idToDelete, setIdToDelete] = useState(null);
 
   // Functions
   const getFunctions = ({ offset, limit, keyword, is_active }) => {
@@ -174,12 +121,83 @@ const Function = () => {
     }
   }, [functions.isReload]);
 
+  useEffect(() => {
+    const { content, type } = message;
+
+    if (type) {
+      toast(content, { type });
+      dispatch(functionAction.cleanMessage());
+    }
+  }, [message.type]);
+
+  const onDelete = id => {
+    setOpenConfirmation(true);
+    setIdToDelete(id);
+  };
+  const onConfirmDelete = id => {
+    setOpenConfirmation(false);
+    dispatch(functionAction.deleteFunction.request({ id }));
+  };
+  const onCancelDelete = () => {
+    setOpenConfirmation(false);
+    setIdToDelete(null);
+  };
+
+  const RenderCommand = ({ item, dispatch, router }) => {
+    const { id, total_roles } = item;
+    let has_roles = total_roles !== 0;
+
+    return (
+      <>
+        <Stack direction="row" spacing={2} justifyContent="flex-end">
+          <CustomButton
+            content="Sửa"
+            onClick={e => {
+              e.preventDefault();
+              router.push(
+                {
+                  pathname: '/functions/edit',
+                  hash: stringify({ id })
+                },
+                null,
+                { shallow: false }
+              );
+            }}
+          />
+
+          <CustomButton
+            content="Xóa"
+            onClick={() => onDelete(id)}
+            disabled={has_roles}
+          />
+          <CustomButton
+            content="Danh sách vai trò"
+            disabled={!has_roles}
+            onClick={e => {
+              e.preventDefault();
+              router.push(
+                {
+                  pathname: '/functions/roles',
+                  hash: stringify({ function_id: id })
+                },
+                null,
+                { shallow: true }
+              );
+            }}
+          />
+        </Stack>
+      </>
+    );
+  };
+
   // Render
   const columns = useMemo(
     () => [
       {
         id: 'index',
+        label: 'Stt',
         type: 'index',
+        align: 'center',
         minWidth: 70
       },
       {
@@ -200,16 +218,20 @@ const Function = () => {
       {
         label: 'Trạng thái',
         id: 'is_active',
-        minWidth: 80,
+        minWidth: 100,
+        align: 'center',
         type: 'checkbox'
       },
       {
         label: 'Số vai trò',
+        align: 'center',
+        minWidth: 100,
         id: 'total_roles'
       },
       {
         id: 'commands',
-        Header: '',
+        label: 'Thao tác',
+        align: 'right',
         render: item => RenderCommand({ item, dispatch, router })
       }
     ],
@@ -218,87 +240,92 @@ const Function = () => {
 
   return (
     <>
-      <MainContent>
-        <Page
-          BreadcrumbRender={<BreadCrumb options={[{ label: 'Chức năng' }]} />}
-        >
-          <CustomButton
-            theme="buttonCreateSm"
-            content="Thêm mới"
-            onClick={e => {
-              e.preventDefault();
-              router.push(
-                {
-                  pathname: '/functions/add',
-                  hash: ''
-                },
-                null,
-                { shallow: true }
-              );
-            }}
-          />
-          <br />
-          <Box fullWidth>
-            <Stack direction="row" spacing={3}>
-              <TextField
-                style={{ width: 515 }}
-                size="small"
-                id="keyword"
-                label="Từ khoá"
-                value={input?.keyword !== undefined ? input.keyword : keyword}
-                placeholder="Nhập từ khoá để tìm kiếm"
-                onChange={handleChange('keyword')}
-              />
+      <Page
+        BreadcrumbRender={<BreadCrumb options={[{ label: 'Chức năng' }]} />}
+      >
+        <BackdropLoading loading={loading} />
+        <CustomButton
+          theme="buttonCreateSm"
+          content="Thêm mới"
+          sx={{ mb: '10px' }}
+          onClick={e => {
+            e.preventDefault();
+            router.push(
+              {
+                pathname: '/functions/add',
+                hash: ''
+              },
+              null,
+              { shallow: true }
+            );
+          }}
+        />
 
-              <TextField
-                size="small"
-                id="is-active"
-                select
-                label="Active"
-                variant="outlined"
-                value={input?.is_active ? input.is_active : is_active}
-                onChange={handleChange('is_active')}
-                sx={{ width: 150 }}
-              >
-                {types.map(option => (
-                  <MenuItem key={option.value} value={option.value}>
-                    {option.label}
-                  </MenuItem>
-                ))}
-              </TextField>
-
-              <CustomButton
-                theme="buttonSearchSm"
-                content="Tìm kiếm"
-                onClick={e => handlePost(e)}
-              />
-            </Stack>
-            {message && (
-              <SnackbarWrapper
-                key={message.type}
-                open={open}
-                handleClose={() => dispatch(functionAction.cleanMessage())}
-                color={message.type}
-                content={message.content}
-              />
-            )}
-          </Box>
-          <Box
-            fullWidth
-            isPadding={false}
-            style={{ marginBottom: -24, overflow: 'hidden' }}
+        <Box fullWidth>
+          <Stack
+            direction={{ xs: 'column', sm: 'row' }}
+            spacing={2}
+            alignItems="center"
           >
-            <SimpleTable
-              total={functions.total}
-              columns={columns}
-              rows={functions?.items}
-              page={1 + Math.floor(input?.offset / limit)}
-              count={Math.ceil(functions?.total / limit)}
-              onPageChange={handlePageChange('page')}
+            <TextField
+              style={{ width: 250 }}
+              size="small"
+              id="keyword"
+              label="Từ khoá"
+              value={input?.keyword !== undefined ? input.keyword : keyword}
+              placeholder="Nhập từ khoá để tìm kiếm"
+              onChange={handleChange('keyword')}
             />
-          </Box>
-        </Page>
-      </MainContent>
+
+            <TextField
+              size="small"
+              id="is-active"
+              select
+              label="Active"
+              variant="outlined"
+              value={input?.is_active ? input.is_active : is_active}
+              onChange={handleChange('is_active')}
+              sx={{ width: 250 }}
+            >
+              {types.map(option => (
+                <MenuItem key={option.value} value={option.value}>
+                  {option.label}
+                </MenuItem>
+              ))}
+            </TextField>
+
+            <CustomButton
+              theme="buttonSearchSm"
+              content="Tìm kiếm"
+              onClick={e => handlePost(e)}
+            />
+          </Stack>
+        </Box>
+        <Box
+          fullWidth
+          isPadding={false}
+          style={{ marginBottom: -14, overflow: 'visible' }}
+        >
+          <SimpleTable
+            total={functions.total}
+            columns={columns}
+            rows={functions?.items}
+            page={1 + Math.floor(input?.offset / limit)}
+            count={Math.ceil(functions?.total / limit)}
+            onPageChange={handlePageChange('page')}
+          />
+        </Box>
+      </Page>
+
+      {/* Confirmations */}
+      <Confirmation
+        title="Xác nhận xóa"
+        content="Bạn chắc chắn muốn xóa chứ?"
+        open={openConfirmation}
+        data={idToDelete}
+        onConfirm={onConfirmDelete}
+        onCancel={onCancelDelete}
+      />
     </>
   );
 };

@@ -6,7 +6,6 @@ import {
   TextField,
   Checkbox,
   FormControlLabel,
-  Container,
   FormControl,
   Select
 } from '@mui/material';
@@ -23,7 +22,9 @@ import { TextareaAutosize } from '@mui/base';
 import { formatDateTime } from 'utils';
 import { toast } from 'react-toastify';
 import { useRouter } from 'next/router';
-const defaultSx = { width: 300 };
+
+const defaultSx = { width: '100%', background: 'white' };
+const defaultSize = 'small';
 const ITEM_HEIGHT = 48;
 const ITEM_PADDING_TOP = 8;
 const MenuProps = {
@@ -261,10 +262,9 @@ const UIPostingfield = () => {
           />
         }
       >
-        <br />
-        <Container maxWidth="sm">
+        <>
           <form onSubmit={handleSubmit(onSubmit)}>
-            <Stack direction="column" spacing={2}>
+            <Stack direction="column" spacing={2} sx={{ maxWidth: 500, mt: 1 }}>
               <Controller
                 name="table_name"
                 control={control}
@@ -280,6 +280,7 @@ const UIPostingfield = () => {
                     helperText={errors.table_name?.message}
                     inputRef={ref}
                     sx={defaultSx}
+                    size={defaultSize}
                   >
                     {dataTables.map(option => (
                       <MenuItem key={option.value} value={option.value}>
@@ -305,6 +306,7 @@ const UIPostingfield = () => {
                     helperText={errors.group_id?.message}
                     inputRef={ref}
                     sx={defaultSx}
+                    size={defaultSize}
                   >
                     {postingGroupItems.map(option => (
                       <MenuItem key={option.id} value={option.id}>
@@ -314,7 +316,7 @@ const UIPostingfield = () => {
                   </TextField>
                 )}
               />
-              <FormControl sx={{ minWidth: 200 }}>
+              <FormControl sx={{ minWidth: 200 }} size={defaultSize}>
                 <InputLabel id="parent_id">Cấp cha</InputLabel>
                 <Controller
                   name="parent_id"
@@ -357,6 +359,7 @@ const UIPostingfield = () => {
                       labelId="disabled_by"
                       label="Vô hiệu bởi trường"
                       sx={defaultSx}
+                      size={defaultSize}
                       id={name}
                       value={value}
                       inputRef={ref}
@@ -390,6 +393,7 @@ const UIPostingfield = () => {
                     helperText={errors.name?.message}
                     inputRef={ref}
                     sx={defaultSx}
+                    size={defaultSize}
                   />
                 )}
               />
@@ -410,6 +414,7 @@ const UIPostingfield = () => {
                     helperText={errors.label?.message}
                     inputRef={ref}
                     sx={defaultSx}
+                    size={defaultSize}
                   />
                 )}
               />
@@ -428,7 +433,7 @@ const UIPostingfield = () => {
                     onChange={onChange}
                     onBlur={onBlur}
                     inputRef={ref}
-                    style={{ width: 300, border: '1px solid ' }}
+                    style={{ width: '100%', border: '1px solid ' }}
                   />
                 )}
               />
@@ -446,7 +451,7 @@ const UIPostingfield = () => {
                     onChange={onChange}
                     onBlur={onBlur}
                     inputRef={ref}
-                    style={{ width: 300, border: '1px solid ' }}
+                    style={{ width: '100%', border: '1px solid ' }}
                   />
                 )}
               />
@@ -466,6 +471,7 @@ const UIPostingfield = () => {
                     helperText={errors.data_type?.message}
                     inputRef={ref}
                     sx={defaultSx}
+                    size={defaultSize}
                   >
                     {dataTypes.map(option => (
                       <MenuItem key={option.value} value={option.value}>
@@ -491,6 +497,7 @@ const UIPostingfield = () => {
                     helperText={errors.input_type?.message}
                     inputRef={ref}
                     sx={defaultSx}
+                    size={defaultSize}
                   >
                     {inputTypes.map(option => (
                       <MenuItem key={option.value} value={option.value}>
@@ -515,6 +522,7 @@ const UIPostingfield = () => {
                     helperText={errors.min_value?.message}
                     inputRef={ref}
                     sx={defaultSx}
+                    size={defaultSize}
                   />
                 )}
               />
@@ -533,6 +541,7 @@ const UIPostingfield = () => {
                     helperText={errors.max_value?.message}
                     inputRef={ref}
                     sx={defaultSx}
+                    size={defaultSize}
                   />
                 )}
               />
@@ -551,6 +560,7 @@ const UIPostingfield = () => {
                     helperText={errors.min_length?.message}
                     inputRef={ref}
                     sx={defaultSx}
+                    size={defaultSize}
                   />
                 )}
               />
@@ -569,6 +579,7 @@ const UIPostingfield = () => {
                     helperText={errors.max_length?.message}
                     inputRef={ref}
                     sx={defaultSx}
+                    size={defaultSize}
                   />
                 )}
               />
@@ -586,6 +597,7 @@ const UIPostingfield = () => {
                     onBlur={onBlur}
                     inputRef={ref}
                     sx={defaultSx}
+                    size={defaultSize}
                   />
                 )}
               />
@@ -603,7 +615,7 @@ const UIPostingfield = () => {
                     onChange={onChange}
                     onBlur={onBlurData}
                     inputRef={ref}
-                    style={{ width: 300, border: '1px solid ' }}
+                    style={{ width: '100%', border: '1px solid ' }}
                   />
                 )}
               />
@@ -626,6 +638,7 @@ const UIPostingfield = () => {
                     onBlur={onBlur}
                     inputRef={ref}
                     sx={defaultSx}
+                    size={defaultSize}
                   />
                 )}
               />
@@ -643,6 +656,7 @@ const UIPostingfield = () => {
                     onBlur={onBlur}
                     inputRef={ref}
                     sx={defaultSx}
+                    size={defaultSize}
                   />
                 )}
               />
@@ -697,6 +711,7 @@ const UIPostingfield = () => {
                     label="Ngày tạo"
                     value={formatDateTime(postingfield.value.created)}
                     sx={defaultSx}
+                    size={defaultSize}
                     disabled
                   />
 
@@ -708,12 +723,14 @@ const UIPostingfield = () => {
                         : 0
                     }
                     sx={defaultSx}
+                    size={defaultSize}
                     disabled
                   />
                   <TextField
                     label="Ngày cập nhật"
                     value={formatDateTime(postingfield.value.updated)}
                     sx={defaultSx}
+                    size={defaultSize}
                     disabled
                   />
 
@@ -725,43 +742,42 @@ const UIPostingfield = () => {
                         : 0
                     }
                     sx={defaultSx}
+                    size={defaultSize}
                     disabled
                   />
                 </>
               )}
-            </Stack>
+              <Stack direction="row" spacing={2} justifyContent="space-between">
+                <CustomButton
+                  content="Quay lại"
+                  theme="buttonBackSm"
+                  sx={{ width: 140 }}
+                  onClick={e => {
+                    e.preventDefault();
+                    router.push(
+                      {
+                        pathname: '/postingfields',
+                        hash: stringify()
+                      },
+                      null,
+                      { shallow: false }
+                    );
+                  }}
+                />
 
-            <Stack
-              direction="row"
-              spacing={2}
-              sx={{ alignSelf: 'flex-start', mt: 2 }}
-            >
-              <CustomButton
-                content="Quay lại"
-                theme="buttonBackSm"
-                sx={{ width: 140 }}
-                onClick={e => {
-                  e.preventDefault();
-                  router.push(
-                    {
-                      pathname: '/postingfields',
-                      hash: stringify()
-                    },
-                    null,
-                    { shallow: false }
-                  );
-                }}
-              />
-
-              <CustomButton
-                content={isEditPostingfield ? 'Cập nhật' : 'Thêm mới'}
-                type="submit"
-                sx={{ width: 140 }}
-                disabled={!isDirty || isSubmitting}
-              />
+                <CustomButton
+                  content={isEditPostingfield ? 'Cập nhật' : 'Thêm mới'}
+                  type="submit"
+                  theme={
+                    isEditPostingfield ? 'buttonUpdateSm' : 'buttonCreateSm'
+                  }
+                  sx={{ width: 140 }}
+                  disabled={!isDirty || isSubmitting}
+                />
+              </Stack>
             </Stack>
           </form>
-        </Container>
+        </>
       </Page>
     </>
   );

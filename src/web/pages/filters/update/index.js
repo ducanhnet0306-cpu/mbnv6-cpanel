@@ -25,8 +25,8 @@ import Head from 'next/head';
 import { BreadCrumb, Page } from 'components/layout/common';
 
 const defaultSize = 'small';
-const defaultSx = { width: 300 };
-const defaultSpacing = 3;
+const defaultSx = { width: '100%', background: 'white' };
+const defaultSpacing = 2;
 
 const createInvalidLengthMessage = (length, limit) => {
   return (
@@ -216,7 +216,7 @@ const UpdateFilter = () => {
         }
       >
         <form onSubmit={handleSubmit(onSubmit)}>
-          <Stack spacing={{ xs: 1, sm: 2, md: 2 }} style={defaultSx}>
+          <Stack spacing={{ xs: 1, sm: 2, md: 2 }} sx={{ maxWidth: 500 }}>
             {filterId > 0 && (
               <Controller
                 name="id"
@@ -230,6 +230,7 @@ const UpdateFilter = () => {
                     onChange={onChange}
                     disabled
                     inputRef={ref}
+                    sx={defaultSx}
                     size={defaultSize}
                   />
                 )}
@@ -250,6 +251,7 @@ const UpdateFilter = () => {
                     error={!!errors.parent_id}
                     helperText={errors.parent_id?.message}
                     inputRef={ref}
+                    sx={defaultSx}
                     size={defaultSize}
                   >
                     <MenuItem key={0} value={0}>
@@ -276,6 +278,7 @@ const UpdateFilter = () => {
                   label="Mã"
                   error={!!errors.code}
                   helperText={errors.code ? errors.code?.message : ''}
+                  sx={defaultSx}
                   size={defaultSize}
                 />
               )}
@@ -287,6 +290,7 @@ const UpdateFilter = () => {
                 <TextField
                   {...field}
                   label="Tên"
+                  sx={defaultSx}
                   size={defaultSize}
                   error={!!errors.name}
                   helperText={errors.name ? errors.name?.message : ''}
@@ -300,6 +304,7 @@ const UpdateFilter = () => {
                 <TextField
                   {...field}
                   label="Nhãn"
+                  sx={defaultSx}
                   size={defaultSize}
                   error={!!errors.label}
                   helperText={errors.label ? errors.label?.message : ''}
@@ -313,6 +318,7 @@ const UpdateFilter = () => {
                 <TextField
                   {...field}
                   label="Hậu tố"
+                  sx={defaultSx}
                   size={defaultSize}
                   error={!!errors.suffix}
                   helperText={errors.suffix ? errors.suffix?.message : ''}
@@ -326,6 +332,7 @@ const UpdateFilter = () => {
                 <TextField
                   {...field}
                   label="Trường dữ liệu"
+                  sx={defaultSx}
                   size={defaultSize}
                   error={!!errors.field_name}
                   helperText={
@@ -342,6 +349,7 @@ const UpdateFilter = () => {
                   {...field}
                   type="number"
                   label="Bước nhảy"
+                  sx={defaultSx}
                   size={defaultSize}
                   InputProps={{ inputProps: { min: 0 } }}
                   error={!!errors.step_necessary}
@@ -361,6 +369,7 @@ const UpdateFilter = () => {
                   onChange={onChange}
                   multiline
                   label="Data Source"
+                  sx={defaultSx}
                   size={defaultSize}
                 />
               )}
@@ -375,6 +384,7 @@ const UpdateFilter = () => {
                     {...field}
                     labelId="input_type_label"
                     label="Loại"
+                    sx={defaultSx}
                     size={defaultSize}
                   >
                     {inputTypes.map(type => (
@@ -458,23 +468,24 @@ const UpdateFilter = () => {
                 />
               )}
             />
-          </Stack>
-          <Stack
-            spacing={defaultSpacing}
-            direction="row"
-            sx={{ marginTop: 3 }}
-            justifyContent={isMobile ? 'center' : ''}
-          >
-            <CustomButton
-              content="Quay lại"
-              theme="buttonBackSm"
-              onClick={() => router.back()}
-            />
-            <CustomButton
-              content={filterId === 0 ? 'Thêm mới' : 'Cập nhật'}
-              theme={filterId === 0 ? 'buttonCreateSm' : 'buttonUpdateSm'}
-              type="Submit"
-            />
+
+            <Stack
+              spacing={defaultSpacing}
+              direction="row"
+              sx={{ marginTop: 2 }}
+              justifyContent="space-between"
+            >
+              <CustomButton
+                content="Quay lại"
+                theme="buttonBackSm"
+                onClick={() => router.back()}
+              />
+              <CustomButton
+                content={filterId === 0 ? 'Thêm mới' : 'Cập nhật'}
+                theme={filterId === 0 ? 'buttonCreateSm' : 'buttonUpdateSm'}
+                type="Submit"
+              />
+            </Stack>
           </Stack>
         </form>
       </Page>

@@ -11,6 +11,7 @@ import { DeviceWidth, formatDateTime } from 'utils';
 import { BackdropLoading, SimpleTable } from './../../components/common';
 import { Confirmation } from 'components/common';
 
+const defaultSx = { width: 250 };
 const BC_data = [{ label: 'Danh sách trường dữ liệu' }];
 const dataTables = [
   {
@@ -291,7 +292,7 @@ const Postingfield = () => {
                 variant="outlined"
                 value={input?.table_name ? input.table_name : ''}
                 onChange={handleChange('table_name')}
-                sx={{ width: 150 }}
+                sx={defaultSx}
               >
                 {dataTables.map(option => (
                   <MenuItem key={option.value} value={option.value}>
@@ -308,7 +309,7 @@ const Postingfield = () => {
                 variant="outlined"
                 value={input?.group_id ? input.group_id : ''}
                 onChange={handleChange('group_id')}
-                sx={!isMobile ? { width: 250 } : { width: 150 }}
+                sx={defaultSx}
               >
                 {postingGroupItems.map(option => (
                   <MenuItem key={option.id} value={option.id}>
@@ -324,7 +325,7 @@ const Postingfield = () => {
                 size="small"
                 value={input?.sort ? input.sort : ''}
                 onChange={handleChange('sort')}
-                sx={{ width: 150 }}
+                sx={defaultSx}
               >
                 {dataSorts.map(option => (
                   <MenuItem key={option.value} value={option.value}>

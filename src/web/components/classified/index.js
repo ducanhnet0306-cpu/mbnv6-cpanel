@@ -365,11 +365,11 @@ const Classified = ({ isClassifiedWaitForReview }) => {
     dispatch(classifiedAction.queueUpdateClassifiedService.request({ id }));
 
   const columns = [
-    { label: '#', id: 'index', align: 'center', minWidth: 10 },
+    { label: 'STT', id: 'index', align: 'center', minWidth: 10 },
     {
       id: 'content',
       label: 'Nội Dung',
-      minWidth: 200,
+      minWidth: 150,
       render: (row, index) => {
         const [isShow, setIsShow] = useState(false);
         function handleShow() {
@@ -419,7 +419,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
     {
       id: 'info',
       label: 'Thông tin',
-      minWidth: 800,
+      minWidth: 1000,
       render: (row, index) => {
         return (
           <>
@@ -431,8 +431,8 @@ const Classified = ({ isClassifiedWaitForReview }) => {
               Ngày hiển thị: {formatDateTime(row.publish_at)}
             </Typography>
             <div style={{ border: '1px dashed #DADCDF' }} />
-            <Stack direction="row" spacing={2} sx={{ mt: '12px' }}>
-              <Stack sx={{ mr: '24px' }}>
+            <Stack direction="row" sx={{ mt: '12px' }}>
+              <Stack sx={{ width: 500 }}>
                 <Typography variant="subtitle1" color="gray">
                   Mã tin: {row.id}
                 </Typography>

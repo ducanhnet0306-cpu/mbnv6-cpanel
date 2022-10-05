@@ -26,8 +26,8 @@ import CustomButton from './../common/custom-button/index';
 import { BackdropLoading } from 'components/common';
 
 const defaultSize = 'small';
-const defaultSpacing = 3;
-const defaultSx = { width: 300 };
+const defaultSpacing = 2;
+const defaultSx = { width: 300, background: 'white' };
 const schema = yup
   .object({
     // code: yup.string().required(resources.street.codeIsRequired),
@@ -218,7 +218,7 @@ const Street = ({ isAdd }) => {
 
         <form onSubmit={handleSubmit(onSubmit)}>
           <Stack spacing={defaultSpacing}>
-            <FormControl fullWidth>
+            <FormControl sx={defaultSx} size={defaultSize}>
               <InputLabel id="city_id_label">Tỉnh/thành</InputLabel>
               <Controller
                 name="city_id"
@@ -228,8 +228,6 @@ const Street = ({ isAdd }) => {
                     {...field}
                     labelId="city_id_label"
                     label="Tỉnh/thành"
-                    sx={defaultSx}
-                    size={defaultSize}
                     disabled={!isAdd}
                     onChange={e => onCityChange(e, field)}
                   >
@@ -243,7 +241,7 @@ const Street = ({ isAdd }) => {
               />
             </FormControl>
 
-            <FormControl fullWidth>
+            <FormControl sx={defaultSx} size={defaultSize}>
               <InputLabel id="district_id_label">Quận/huyện</InputLabel>
               <Controller
                 name="district_id"
@@ -253,8 +251,6 @@ const Street = ({ isAdd }) => {
                     {...field}
                     labelId="district_id_label"
                     label="Quận/huyện"
-                    sx={defaultSx}
-                    size={defaultSize}
                     disabled={!isAdd}
                   >
                     {districts.map(item => (

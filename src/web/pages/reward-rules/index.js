@@ -19,19 +19,13 @@ import {
   SelectFilter,
   SimpleTable
 } from 'components/common';
-import {
-  Statuses,
-  websites,
-  parseHashLocation,
-  CellTypes,
-  MSG_TYPES
-} from 'utils';
+import { Statuses, websites, parseHashLocation, MSG_TYPES } from 'utils';
 import Head from 'next/head';
 import { useIsMobile } from 'hooks';
 import { Controller, useForm } from 'react-hook-form';
 
 const defaultSpacing = 2;
-const defaultSx = { width: 300 };
+const defaultSx = { width: 250 };
 const defaultSize = 'small';
 const defaultLimit = 20;
 const defaultPage = 1;
@@ -53,7 +47,8 @@ const RewardRules = () => {
       loading: getListLoading,
       rewardRules,
       pageCount,
-      message: getListMessage
+      message: getListMessage,
+      total
     },
     deleteRewardRule,
     setDisplayRewardRule
@@ -178,31 +173,39 @@ const RewardRules = () => {
     getListLoading || deleteRewardRule.loading || setDisplayRewardRule.loading;
 
   const columns = [
-    { label: 'STT', id: 'index', width: 30 },
-    { label: 'Tên quy tắc', id: 'name', width: 150 },
-    { label: 'Tên chương trình', id: 'reward_name', width: 200 },
+    { label: 'STT', id: 'index', minWidth: 30, align: 'center' },
+    { label: 'Tên quy tắc', id: 'name', minWidth: 150 },
+    { label: 'Tên chương trình', id: 'reward_name', minWidth: 200 },
     {
       label: 'Quy định giá trị',
       id: 'rule_amounts',
-      width: 150,
-      type: CellTypes.Money
+      minWidth: 150,
+      align: 'left',
+      type: 'money'
     },
-    { label: 'Mã loại hóa đơn', id: 'invoice_type_id', width: 100 },
-    { label: 'Mô tả', id: 'description', width: 100 },
-    { label: 'Ngày tạo', id: 'created', width: 150, type: CellTypes.DateTime },
+    { label: 'Mã loại hóa đơn', id: 'invoice_type_id', minWidth: 150 },
+    { label: 'Mô tả', id: 'description', minWidth: 100 },
+    { label: 'Ngày tạo', id: 'created', minWidth: 150, type: 'datetime' },
     {
       label: 'Thao tác',
+      id: 'actions',
+      align: 'right',
       render: (row, index) => {
         const { id, publish } = row;
         return (
-          <Stack direction="row" spacing={defaultSpacing}>
+          <Stack
+            direction="row"
+            spacing={defaultSpacing}
+            justifyContent="flex-end"
+          >
             <CustomButton
               content={publish ? 'Ẩn' : 'Hiện'}
               onClick={() => onSetDisplay(id, !publish)}
             />
 
             <CustomButton
-              onClick={() => {
+              onClick={e => {
+                e.preventDefault();
                 router.push({
                   pathname: '/reward-rules/edit',
                   hash: stringify({ id })
@@ -229,12 +232,11 @@ const RewardRules = () => {
         <CustomButton
           theme="buttonCreateSm"
           content="Thêm mới"
+          sx={{ mb: '10px' }}
           onClick={() => {
             router.push('/reward-rules/add');
           }}
         />
-
-        <br />
 
         <Box fullWidth>
           <form onSubmit={handleSubmit(onSubmit)}>
@@ -248,6 +250,7 @@ const RewardRules = () => {
                     label="Từ khoá"
                     variant="outlined"
                     size={defaultSize}
+                    sx={defaultSx}
                   />
                 )}
               />
@@ -281,16 +284,22 @@ const RewardRules = () => {
             </EachRowFilterWrapper>
           </form>
         </Box>
-      </Page>
 
-      <SimpleTable
-        columns={columns}
-        rows={rewardRules}
-        limit={defaultLimit}
-        count={pageCount}
-        page={curPage}
-        onPageChange={pageChangeHandler}
-      />
+        <Box
+          fullWidth
+          isPadding={false}
+          style={{ marginBottom: -14, overflow: 'visible' }}
+        >
+          <SimpleTable
+            columns={columns}
+            rows={rewardRules}
+            count={pageCount}
+            page={curPage}
+            onPageChange={pageChangeHandler}
+            total={total}
+          />
+        </Box>
+      </Page>
 
       <Confirmation
         title="Xác nhận xóa"

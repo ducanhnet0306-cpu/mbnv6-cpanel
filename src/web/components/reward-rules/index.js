@@ -1,5 +1,4 @@
 import {
-  Button,
   Checkbox,
   FormControl,
   FormControlLabel,
@@ -13,7 +12,7 @@ import {
   Stack,
   TextField
 } from '@mui/material';
-import { MainContent } from 'components/layout/common';
+import { BreadCrumb, Page } from 'components/layout/common';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
@@ -24,7 +23,7 @@ import { rewardRuleAction } from 'redux/actions';
 import { resources } from 'resources';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
-import { DatePicker, LoadingButton } from '@mui/lab';
+import { DatePicker } from '@mui/lab';
 import {
   defaultDateFormat,
   defaultDateMask,
@@ -35,15 +34,15 @@ import {
 } from 'utils';
 import { parse } from 'query-string';
 import {
+  BackdropLoading,
   CollapseList,
   CollapseListItem,
   Confirmation,
-  MultiInput,
+  CustomButton,
   MultiNumber,
   MultiSelect,
   NumberInput,
-  SpecificValueRange,
-  Title
+  SpecificValueRange
 } from 'components/common';
 import {
   couponServices,
@@ -54,9 +53,9 @@ import {
 import { compareDesc, endOfDay, startOfDay } from 'date-fns';
 
 const defaultSize = 'small';
-const defaultSpacing = 3;
-const defaultSx = { width: 350 };
-const collapseWitdh = ' 390px';
+const defaultSpacing = 2;
+const defaultSx = { width: '100%', background: 'white' };
+const collapseWitdh = '500px';
 
 const schema = yup
   .object({
@@ -437,20 +436,22 @@ const RewardRule = ({ isAdd }) => {
       </CollapseListItem>
 
       <CollapseListItem>
-        <Controller
-          name="rule_amounts"
-          control={control}
-          render={({ field }) => (
-            <MultiNumber
-              {...field}
-              sx={defaultSx}
-              allowZero
-              isCurrency
-              label="Các khoảng tiền được áp dụng"
-              size={defaultSize}
-            />
-          )}
-        />
+        <FormControl sx={{ width: '100%' }}>
+          <Controller
+            name="rule_amounts"
+            control={control}
+            render={({ field }) => (
+              <MultiNumber
+                {...field}
+                sx={defaultSx}
+                allowZero
+                isCurrency
+                label="Các khoảng tiền được áp dụng"
+                size={defaultSize}
+              />
+            )}
+          />
+        </FormControl>
       </CollapseListItem>
 
       <CollapseListItem>
@@ -463,6 +464,7 @@ const RewardRule = ({ isAdd }) => {
                 {...field}
                 label="Số ngày dịch vụ từ"
                 size={defaultSize}
+                sx={defaultSx}
                 error={!!errors.rule_quantity_from}
                 helperText={errors.rule_quantity_from?.message}
               />
@@ -477,6 +479,7 @@ const RewardRule = ({ isAdd }) => {
                 {...field}
                 label="đến"
                 size={defaultSize}
+                sx={defaultSx}
                 error={!!errors.rule_quantity_to}
                 helperText={errors.rule_quantity_to?.message}
               />
@@ -538,7 +541,7 @@ const RewardRule = ({ isAdd }) => {
           name="rule_service_pattern"
           control={control}
           render={({ field }) => (
-            <FormGroup sx={defaultSx}>
+            <FormGroup>
               <FormControlLabel
                 control={<Checkbox {...field} checked={field.value} />}
                 label="Sử dụng service pattern"
@@ -604,25 +607,27 @@ const RewardRule = ({ isAdd }) => {
       </CollapseListItem>
 
       <CollapseListItem>
-        <Controller
-          name="reward_amounts"
-          control={control}
-          render={({ field }) => (
-            <SpecificValueRange
-              {...field}
-              sx={defaultSx}
-              isCurrency
-              allowZero
-              numberRange={watch('rule_amounts')}
-              size={defaultSize}
-              error={!!errors.reward_amounts}
-              helperText={
-                errors.reward_amounts?.message ||
-                '* Nhập số tiền ứng với khoản tiền được áp dụng'
-              }
-            />
-          )}
-        />
+        <FormControl sx={{ width: '100%' }}>
+          <Controller
+            name="reward_amounts"
+            control={control}
+            render={({ field }) => (
+              <SpecificValueRange
+                {...field}
+                isCurrency
+                allowZero
+                numberRange={watch('rule_amounts')}
+                size={defaultSize}
+                sx={defaultSx}
+                error={!!errors.reward_amounts}
+                helperText={
+                  errors.reward_amounts?.message ||
+                  '* Nhập số tiền ứng với khoản tiền được áp dụng'
+                }
+              />
+            )}
+          />
+        </FormControl>
       </CollapseListItem>
 
       {watch('reward_multi_coupon') && (
@@ -724,11 +729,11 @@ const RewardRule = ({ isAdd }) => {
         <title>{`${resources.rewardRule.pageTitle} | ${pageTitle}`}</title>
       </Head>
 
-      <MainContent>
-        <Title name={pageTitle} />
+      <BackdropLoading loading={loading} />
 
+      <Page BreadcrumbRender={<BreadCrumb options={[{ label: pageTitle }]} />}>
         <form onSubmit={onSubmit}>
-          <Stack spacing={defaultSpacing}>
+          <Stack spacing={defaultSpacing} mt={1} sx={{ maxWidth: 500 }}>
             <FormControl fullWidth sx={defaultSx} size={defaultSize}>
               <InputLabel id="site_id_label">Website</InputLabel>
               <Controller
@@ -777,7 +782,7 @@ const RewardRule = ({ isAdd }) => {
               name="reward_multi_coupon"
               control={control}
               render={({ field }) => (
-                <FormGroup sx={defaultSx}>
+                <FormGroup>
                   <FormControlLabel
                     control={<Checkbox {...field} checked={field.value} />}
                     label="Áp dụng mã thưởng cho tất cả"
@@ -789,7 +794,7 @@ const RewardRule = ({ isAdd }) => {
               name="publish"
               control={control}
               render={({ field }) => (
-                <FormGroup sx={defaultSx}>
+                <FormGroup>
                   <FormControlLabel
                     control={<Checkbox {...field} checked={field.value} />}
                     label="Áp dụng"
@@ -855,21 +860,26 @@ const RewardRule = ({ isAdd }) => {
                 />
               </>
             )}
-          </Stack>
 
-          <Stack spacing={defaultSpacing} direction="row" mt={3}>
-            <LoadingButton
-              type="submit"
-              variant="outlined"
-              loading={loading}
-              disabled={disabledSubmit()}
+            <Stack
+              spacing={defaultSpacing}
+              direction="row"
+              mt={2}
+              justifyContent="space-between"
             >
-              Lưu
-            </LoadingButton>
+              <CustomButton
+                content={isAdd ? 'Thêm mới' : 'Lưu'}
+                theme={isAdd ? 'buttonCreateSm' : ''}
+                type="submit"
+                disabled={disabledSubmit()}
+              />
 
-            <Button variant="outlined" onClick={onBackToList}>
-              Quay lại danh sách
-            </Button>
+              <CustomButton
+                content="Quay lại"
+                theme="buttonBackSm"
+                onClick={onBackToList}
+              />
+            </Stack>
           </Stack>
         </form>
 
@@ -880,7 +890,7 @@ const RewardRule = ({ isAdd }) => {
           onCancel={onBackToList}
           open={openConfirm}
         />
-      </MainContent>
+      </Page>
     </>
   );
 };

@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Button, Stack, TextField } from '@mui/material';
+import { Stack, TextField } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { parse, stringify } from 'query-string';
-import { DataTable, SnackbarWrapper } from 'components/common';
-import { Box, BreadCrumb, MainContent, Page } from 'components/layout/common';
+import { BackdropLoading } from 'components/common';
+import { Box, BreadCrumb, Page } from 'components/layout/common';
 import { roleAction } from 'redux/actions';
 import { useRouter } from 'next/router';
 import SimpleTable from 'components/common/simple-table-design';
 import CustomButton from 'components/common/custom-button';
+import { toast } from 'react-toastify';
 
 const GetUsers = () => {
   // Init.
@@ -32,6 +33,17 @@ const GetUsers = () => {
     const { id } = parse(location.hash, { parseNumbers: true });
     getUsersByRoleId({ ...input, id: id });
   }, []);
+
+  useEffect(() => {
+    let { content, type } = message;
+
+    if (type) {
+      toast(content, {
+        type,
+        onClose: () => dispatch(roleAction.cleanMessage())
+      });
+    }
+  }, [message]);
 
   // Functions.
   const getUsersByRoleId = ({ id, keyword, offset, limit }) => {
@@ -100,7 +112,7 @@ const GetUsers = () => {
   );
 
   return (
-    <MainContent>
+    <>
       <Page
         BreadcrumbRender={
           <BreadCrumb
@@ -111,8 +123,9 @@ const GetUsers = () => {
           />
         }
       >
+        <BackdropLoading loading={loading} />
         <Box fullWidth>
-          <Stack direction="row" spacing={2}>
+          <Stack direction="row" spacing={2} alignItems="center">
             <TextField
               size="small"
               style={{ width: 500 }}
@@ -126,7 +139,7 @@ const GetUsers = () => {
 
             <CustomButton
               theme="buttonSearchSm"
-              content="Hiển thị"
+              content="Tìm kiếm"
               onClick={() => handleGet()}
             />
           </Stack>
@@ -135,7 +148,7 @@ const GetUsers = () => {
       <Box
         fullWidth
         isPadding={false}
-        style={{ marginBottom: -24, overflow: 'hidden' }}
+        style={{ marginBottom: -18, overflow: 'visible' }}
       >
         <SimpleTable
           columns={columns}
@@ -145,17 +158,7 @@ const GetUsers = () => {
           onPageChange={onPageChange('page')}
         />
       </Box>
-
-      {message && (
-        <SnackbarWrapper
-          key={message.type}
-          open={open}
-          handleClose={() => handleClean()}
-          color={message.type}
-          content={message.content}
-        />
-      )}
-    </MainContent>
+    </>
   );
 };
 

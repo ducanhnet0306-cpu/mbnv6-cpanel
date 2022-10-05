@@ -35,8 +35,8 @@ import CustomButton from 'components/common/custom-button';
 import { BackdropLoading, Upload } from 'components/common';
 
 const defaultSize = 'small';
-const defaultSpacing = 3;
-const defaultSx = { width: 300 };
+const defaultSpacing = 2;
+const defaultSx = { width: '100%', background: 'white' };
 
 const banner_refer_type_id = REFER_TYPES.BANNERS;
 
@@ -249,7 +249,7 @@ const Banner = ({ isAdd }) => {
       >
         <br />
         <form onSubmit={handleSubmit(onSubmit)}>
-          <Stack spacing={defaultSpacing}>
+          <Stack spacing={defaultSpacing} sx={{ maxWidth: 500 }}>
             <FormControl fullWidth>
               <InputLabel id="site_id_label">Website</InputLabel>
               <Controller
@@ -605,27 +605,26 @@ const Banner = ({ isAdd }) => {
                 />
               </>
             )}
-          </Stack>
-
-          <Stack
-            spacing={defaultSpacing}
-            direction="row"
-            sx={{ marginTop: 3 }}
-            alignItems="center"
-            justifyContent={isMobile ? 'center' : ''}
-          >
-            <CustomButton
-              content="Quay lại"
-              theme="buttonBackSm"
-              onClick={onBackToList}
-            />
-            <CustomButton
-              content={isAdd ? 'Thêm mới' : 'Cập nhật'}
-              theme={isAdd ? 'buttonCreateSm' : 'buttonUpdateSm'}
-              type="submit"
-              loading={loading}
-              disabled={disabledSubmit()}
-            />
+            <Stack
+              spacing={defaultSpacing}
+              direction="row"
+              sx={{ marginTop: 2 }}
+              alignItems="center"
+              justifyContent="space-between"
+            >
+              <CustomButton
+                content="Quay lại"
+                theme="buttonBackSm"
+                onClick={onBackToList}
+              />
+              <CustomButton
+                content={isAdd ? 'Thêm mới' : 'Cập nhật'}
+                theme={isAdd ? 'buttonCreateSm' : 'buttonUpdateSm'}
+                type="submit"
+                loading={loading}
+                disabled={disabledSubmit()}
+              />
+            </Stack>
           </Stack>
         </form>
       </Page>

@@ -1,5 +1,4 @@
 import {
-  Button,
   Checkbox,
   FormControl,
   FormControlLabel,
@@ -24,20 +23,22 @@ import * as yup from 'yup';
 import { LoadingButton } from '@mui/lab';
 import { parse } from 'query-string';
 import {
+  BackdropLoading,
   CollapseList,
   CollapseListItem,
   Confirmation,
+  CustomButton,
   NumberInput,
-  PhoneInput,
-  Title
+  PhoneInput
 } from 'components/common';
 import { MSG_TYPES, phonePattern, RewardType } from 'utils';
 import { couponServices, invoiceServices, userServices } from 'services';
+import { BreadCrumb, Page } from 'components/layout/common';
 
 const defaultSize = 'small';
-const defaultSpacing = 3;
-const defaultSx = { width: 300 };
-const collapseWitdh = ' 340px';
+const defaultSpacing = 2;
+const defaultSx = { width: '100%', background: 'white' };
+const collapseWitdh = ' 500px';
 
 const site_id = +(process.env.SITE_ID || 1);
 
@@ -404,11 +405,11 @@ const Coupon = ({ isAdd }) => {
         <title>{`${resources.coupon.pageTitle} | ${pageTitle}`}</title>
       </Head>
 
-      <>
-        <Title name={pageTitle} />
+      <BackdropLoading loading={loading} />
 
+      <Page BreadcrumbRender={<BreadCrumb options={[{ label: pageTitle }]} />}>
         <form onSubmit={handleSubmit(onSubmit)}>
-          <Stack spacing={defaultSpacing}>
+          <Stack spacing={defaultSpacing} sx={{ maxWidth: 500 }}>
             <FormControl
               fullWidth
               size={defaultSize}
@@ -478,7 +479,7 @@ const Coupon = ({ isAdd }) => {
                   name="is_multi"
                   control={control}
                   render={({ field }) => (
-                    <FormGroup sx={defaultSx}>
+                    <FormGroup>
                       <FormControlLabel
                         control={<Checkbox {...field} checked={field.value} />}
                         disabled={!isAdd}
@@ -508,24 +509,26 @@ const Coupon = ({ isAdd }) => {
                     )}
                   />
                 ) : (
-                  <Controller
-                    name="phone"
-                    key="phone"
-                    control={control}
-                    render={({ field }) => (
-                      <PhoneInput
-                        {...field}
-                        sx={defaultSx}
-                        label="Cá nhân được sử dụng mã thưởng (số điện thoại)"
-                        size={defaultSize}
-                        error={isPhoneError()}
-                        helperText={getPhoneHelperText()}
-                        onBlur={onPhoneBlur}
-                        loading={getUserLoading}
-                        disabled={!isAdd}
-                      />
-                    )}
-                  />
+                  <FormControl sx={{ width: '100%' }}>
+                    <Controller
+                      name="phone"
+                      key="phone"
+                      control={control}
+                      render={({ field }) => (
+                        <PhoneInput
+                          {...field}
+                          sx={defaultSx}
+                          label="Cá nhân được sử dụng mã thưởng (số điện thoại)"
+                          size={defaultSize}
+                          error={isPhoneError()}
+                          helperText={getPhoneHelperText()}
+                          onBlur={onPhoneBlur}
+                          loading={getUserLoading}
+                          disabled={!isAdd}
+                        />
+                      )}
+                    />
+                  </FormControl>
                 )}
               </CollapseListItem>
             </CollapseList>
@@ -677,7 +680,7 @@ const Coupon = ({ isAdd }) => {
               name="is_actived"
               control={control}
               render={({ field }) => (
-                <FormGroup sx={defaultSx}>
+                <FormGroup>
                   <FormControlLabel
                     disabled={!isAdd}
                     control={<Checkbox {...field} checked={field.value} />}
@@ -686,21 +689,26 @@ const Coupon = ({ isAdd }) => {
                 </FormGroup>
               )}
             />
-          </Stack>
 
-          <Stack spacing={defaultSpacing} direction="row" mt={3}>
-            <LoadingButton
-              type="submit"
-              variant="outlined"
-              loading={loading}
-              disabled={disabledSubmit()}
+            <Stack
+              spacing={defaultSpacing}
+              direction="row"
+              mt={3}
+              justifyContent="space-between"
             >
-              Lưu
-            </LoadingButton>
+              <CustomButton
+                content={isAdd ? 'Thêm mới' : 'Lưu'}
+                theme={isAdd ? 'buttonCreateSm' : 'buttonUpdateSm'}
+                type="submit"
+                disabled={disabledSubmit()}
+              />
 
-            <Button variant="outlined" onClick={onBackToList}>
-              Quay lại danh sách
-            </Button>
+              <CustomButton
+                content="Quay lại"
+                theme="buttonBackSm"
+                onClick={onBackToList}
+              />
+            </Stack>
           </Stack>
         </form>
 
@@ -711,7 +719,7 @@ const Coupon = ({ isAdd }) => {
           onCancel={onBackToList}
           open={openConfirm}
         />
-      </>
+      </Page>
     </>
   );
 };

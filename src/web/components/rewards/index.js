@@ -1,8 +1,8 @@
 import Head from 'next/head';
 import { resources } from 'resources';
 import { useState, useEffect } from 'react';
-import { MainContent } from 'components/layout/common';
-import { Title } from 'components/common';
+import { BreadCrumb, Page } from 'components/layout/common';
+import { CustomButton } from 'components/common';
 import {
   FormControl,
   InputLabel,
@@ -12,8 +12,7 @@ import {
   TextField,
   FormGroup,
   FormControlLabel,
-  Checkbox,
-  Button
+  Checkbox
 } from '@mui/material';
 import { Controller, useForm } from 'react-hook-form';
 import { useRouter } from 'next/router';
@@ -30,8 +29,8 @@ import {
 } from 'utils';
 
 const defaultSize = 'small';
-const defaultSpacing = 3;
-const defaultSx = { width: 300 };
+const defaultSpacing = 2;
+const defaultSx = { width: 300, background: 'white' };
 
 const siteIds = [
   { label: 'Muaban.net', value: 1 },
@@ -173,10 +172,9 @@ const Reward = ({ isAdd }) => {
           {resources.reward.addPageTitle} | ${pageTitle}`
         </title>
       </Head>
-      <MainContent>
-        <Title name={pageTitle} />
+      <Page BreadcrumbRender={<BreadCrumb options={[{ label: pageTitle }]} />}>
         <form onSubmit={handleSubmit(onSubmit)}>
-          <Stack spacing={defaultSpacing}>
+          <Stack spacing={defaultSpacing} mt={1}>
             {isAdd ? (
               <FormControl fullWidth>
                 <InputLabel id="site_id_label">Website</InputLabel>
@@ -348,17 +346,21 @@ const Reward = ({ isAdd }) => {
               )}
             />
           </Stack>
-          <Stack spacing={defaultSpacing} direction="row" sx={{ marginTop: 3 }}>
-            <Button type="submit" variant="outlined">
-              {isAdd ? 'Thêm mới' : 'Chỉnh sửa'}
-            </Button>
+          <Stack spacing={defaultSpacing} direction="row" sx={{ marginTop: 2 }}>
+            <CustomButton
+              content={isAdd ? 'Thêm mới' : 'Chỉnh sửa'}
+              theme={isAdd ? 'buttonCreateSm' : ''}
+              type="submit"
+            />
 
-            <Button variant="outlined" onClick={onBackToList}>
-              Quay lại
-            </Button>
+            <CustomButton
+              content="Quay lại"
+              theme="buttonBackSm"
+              onClick={onBackToList}
+            />
           </Stack>
         </form>
-      </MainContent>
+      </Page>
     </>
   );
 };

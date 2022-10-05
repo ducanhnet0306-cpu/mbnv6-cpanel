@@ -10,7 +10,7 @@ import {
   Stack,
   Box
 } from '@mui/material';
-import { NumberInput, Loading, BackdropLoading } from 'components/common';
+import { NumberInput, BackdropLoading } from 'components/common';
 import CustomButton from 'components/common/custom-button';
 import { BreadCrumb, Page } from 'components/layout/common';
 import { parse } from 'query-string';
@@ -20,22 +20,18 @@ import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { servicePriceAction } from 'redux/actions';
 import { resources } from 'resources';
-import {
-  dateTimeFormatForUpdate,
-  defaultDateFormat,
-  defaultDateMask,
-  formatDateTime,
-  formatDateTimeForUpdate,
-  servicePackages
-} from 'utils';
+import { defaultDateFormat, defaultDateMask, servicePackages } from 'utils';
 import * as yup from 'yup';
 import { useRouter } from 'next/router';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { format } from 'date-fns';
 
 const transformForNumber = (currentValue, originalValue) => {
   return originalValue === '' ? 0 : currentValue;
 };
+
+const defaultSize = 'small';
+const defaultSx = { width: 500, background: 'white' };
+
 const formDefaultValues = {
   service_id: 0,
   amount: 0,
@@ -200,7 +196,7 @@ const ServicePricesSub = ({ isEdit }) => {
       }
     >
       <form onSubmit={handleSubmit(onSubmit)}>
-        <Box sx={{ maxWidth: 600 }}>
+        <Box sx={{ maxWidth: 500 }}>
           <BackdropLoading loading={getting} />
           <br />
           <Stack direction="column" spacing={2}>
@@ -208,7 +204,7 @@ const ServicePricesSub = ({ isEdit }) => {
               name="service_id"
               control={control}
               render={({ field }) => (
-                <FormControl>
+                <FormControl size={defaultSize} sx={defaultSx}>
                   <InputLabel id="service_id_label">service_id</InputLabel>
                   <Select
                     {...field}
@@ -234,6 +230,8 @@ const ServicePricesSub = ({ isEdit }) => {
                   isCurrency
                   error={!!errors.amount}
                   helperText={errors.amount?.message}
+                  size={defaultSize}
+                  sx={defaultSx}
                 />
               )}
             />
@@ -246,6 +244,8 @@ const ServicePricesSub = ({ isEdit }) => {
                   label="unit"
                   error={!!errors.unit}
                   helperText={errors.unit?.message}
+                  size={defaultSize}
+                  sx={defaultSx}
                 />
               )}
             />
@@ -261,6 +261,8 @@ const ServicePricesSub = ({ isEdit }) => {
                     isCurrency
                     error={!!errors.plus}
                     helperText={errors.plus?.message}
+                    size={defaultSize}
+                    sx={defaultSx}
                   />
                 )}
               />
@@ -275,6 +277,8 @@ const ServicePricesSub = ({ isEdit }) => {
                     isCurrency
                     error={!!errors.plus_fixed}
                     helperText={errors.plus_fixed?.message}
+                    size={defaultSize}
+                    sx={defaultSx}
                   />
                 )}
               />
@@ -290,6 +294,8 @@ const ServicePricesSub = ({ isEdit }) => {
                     label="discount"
                     error={!!errors.discount}
                     helperText={errors.discount?.message}
+                    size={defaultSize}
+                    sx={defaultSx}
                   />
                 )}
               />
@@ -304,6 +310,8 @@ const ServicePricesSub = ({ isEdit }) => {
                     isCurrency
                     error={!!errors.discount_fixed}
                     helperText={errors.discount_fixed?.message}
+                    size={defaultSize}
+                    sx={defaultSx}
                   />
                 )}
               />
@@ -319,6 +327,8 @@ const ServicePricesSub = ({ isEdit }) => {
                     label="quantity_from"
                     error={!!errors.quantity_from}
                     helperText={errors.quantity_from?.message}
+                    size={defaultSize}
+                    sx={defaultSx}
                   />
                 )}
               />
@@ -332,6 +342,8 @@ const ServicePricesSub = ({ isEdit }) => {
                     label="quantity_to"
                     error={!!errors.quantity_to}
                     helperText={errors.quantity_to?.message}
+                    size={defaultSize}
+                    sx={defaultSx}
                   />
                 )}
               />
@@ -352,6 +364,8 @@ const ServicePricesSub = ({ isEdit }) => {
                         style={{ flex: 1 }}
                         error={!!errors.start_date}
                         helperText={errors.start_date?.message}
+                        size={defaultSize}
+                        sx={defaultSx}
                       />
                     )}
                   />
@@ -372,6 +386,8 @@ const ServicePricesSub = ({ isEdit }) => {
                         style={{ flex: 1 }}
                         error={!!errors.end_date}
                         helperText={errors.end_date?.message}
+                        size={defaultSize}
+                        sx={defaultSx}
                       />
                     )}
                   />
@@ -388,7 +404,7 @@ const ServicePricesSub = ({ isEdit }) => {
                 />
               )}
             />
-            <Loading loading={getting || updating} />
+            <BackdropLoading loading={getting || updating} />
             <Stack direction="row" justifyContent="space-between">
               <CustomButton
                 theme="buttonBackSm"

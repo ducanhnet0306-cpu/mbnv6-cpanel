@@ -12,6 +12,9 @@ import { toast } from 'react-toastify';
 import { useRouter } from 'next/router';
 import { CustomButton } from 'components/common';
 
+const defaultSx = { width: '100%', background: 'white' };
+const defaultSize = 'small';
+
 const schema = yup
   .object()
   .shape({
@@ -88,8 +91,8 @@ const ModifyCategory = () => {
   }, [addCategory.message.type]);
 
   useEffect(() => {
-    const { content, type } = editCategory.message;
-    if (editCategory.message.type) toast(content, { type });
+    const { type, content } = editCategory.message;
+    if (type) toast(content, { type });
   }, [editCategory.message.type]);
 
   useEffect(() => {
@@ -144,22 +147,30 @@ const ModifyCategory = () => {
           />
         }
       >
-        <Container maxWidth="sm">
+        <>
           <form onSubmit={handleSubmit(onSubmit)}>
-            <Stack spacing={2} divider={<Divider flexItem />} sx={{ mt: 2 }}>
+            <Stack
+              spacing={2}
+              divider={<Divider flexItem />}
+              sx={{ mt: 2, maxWidth: 500 }}
+            >
               <>
                 {parent_id && (
-                  <Stack spacing={2} divider={<Divider flexItem />}>
+                  <Stack spacing={2}>
                     <TextField
                       disabled
                       defaultValue={parent_id}
                       label="ID chuyên mục cấp cha"
+                      sx={defaultSx}
+                      size={defaultSize}
                     />
 
                     <TextField
                       disabled
                       label="Mã chuyên mục cấp cha"
                       defaultValue={parent_code}
+                      sx={defaultSx}
+                      size={defaultSize}
                     />
                   </Stack>
                 )}
@@ -177,6 +188,8 @@ const ModifyCategory = () => {
                       error={!!errors.code}
                       helperText={errors.code ? errors.code?.message : ''}
                       inputRef={field.ref}
+                      sx={defaultSx}
+                      size={defaultSize}
                     />
                   )}
                 />
@@ -194,6 +207,8 @@ const ModifyCategory = () => {
                       error={!!errors.name}
                       helperText={errors.name ? errors.name?.message : ''}
                       inputRef={field.ref}
+                      sx={defaultSx}
+                      size={defaultSize}
                     />
                   )}
                 />
@@ -213,6 +228,8 @@ const ModifyCategory = () => {
                         errors.code_url ? errors.code_url?.message : ''
                       }
                       inputRef={field.ref}
+                      sx={defaultSx}
+                      size={defaultSize}
                     />
                   )}
                 />
@@ -232,6 +249,8 @@ const ModifyCategory = () => {
                         errors.icon_url ? errors.icon_url?.message : ''
                       }
                       inputRef={field.ref}
+                      sx={defaultSx}
+                      size={defaultSize}
                     />
                   )}
                 />
@@ -249,6 +268,8 @@ const ModifyCategory = () => {
                       error={!!errors.flow_id}
                       helperText={errors.flow_id ? errors.flow_id?.message : ''}
                       inputRef={field.ref}
+                      sx={defaultSx}
+                      size={defaultSize}
                     />
                   )}
                 />
@@ -266,6 +287,8 @@ const ModifyCategory = () => {
                       error={!!errors.sort}
                       helperText={errors.sort ? errors.sort?.message : ''}
                       inputRef={field.ref}
+                      sx={defaultSx}
+                      size={defaultSize}
                     />
                   )}
                 />
@@ -279,7 +302,6 @@ const ModifyCategory = () => {
                 <CustomButton
                   content="Quay lại"
                   theme="buttonBackSm"
-                  sx={{ height: '3.5rem' }}
                   onClick={() => {
                     router.push(`/categories/by-parent#id=${anchor || 0}`);
                     dispatch(
@@ -295,13 +317,13 @@ const ModifyCategory = () => {
                 <CustomButton
                   content={isAdding ? <>Thêm mới</> : <>Chỉnh sửa</>}
                   type="submit"
-                  sx={{ height: '3.5rem' }}
+                  theme={isAdding ? 'buttonCreateSm' : 'buttonUpdateSm'}
                   disabled={!isDirty || isSubmitting}
                 />
               </Stack>
             </Stack>
           </form>
-        </Container>
+        </>
       </Page>
     </>
   );

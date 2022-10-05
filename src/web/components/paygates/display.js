@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
-import { MenuItem, Stack, TextField, useMediaQuery } from '@mui/material';
+import { MenuItem, Stack, TextField } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { parse, stringify } from 'query-string';
-import { Box, BreadCrumb, MainContent, Page } from 'components/layout/common';
+import { Box, BreadCrumb, Page } from 'components/layout/common';
 import { paygateAction } from 'redux/actions';
 import { useRouter } from 'next/router';
 import { toast } from 'react-toastify';
@@ -10,10 +10,9 @@ import {
   BackdropLoading,
   Confirmation,
   CustomButton,
-  Loading,
   SimpleTable
 } from 'components/common';
-import { Statuses, PAY_SOURCES, DeviceWidth } from 'utils';
+import { Statuses, PAY_SOURCES } from 'utils';
 import Head from 'next/head';
 import { useIsMobile } from 'hooks';
 
@@ -85,7 +84,7 @@ const DisplayPaygates = () => {
 
     return (
       <>
-        <Stack direction="row" justifyContent="center" spacing={2}>
+        <Stack direction="row" justifyContent="flex-end" spacing={2}>
           <CustomButton
             content={enabled ? 'Ẩn' : 'Hiện'}
             onClick={handleDisplay}

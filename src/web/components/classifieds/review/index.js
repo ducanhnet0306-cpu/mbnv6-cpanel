@@ -4,15 +4,12 @@ import { Controller, useForm } from 'react-hook-form';
 import { parse, stringify } from 'query-string';
 import { categoryAction, cityAction, classifiedAction } from 'redux/actions';
 import {
-  Button,
   Checkbox,
-  Divider,
   FormControl,
   FormControlLabel,
   FormGroup,
   FormHelperText,
   FormLabel,
-  Grid,
   InputLabel,
   List,
   ListItem,
@@ -26,7 +23,6 @@ import {
   Typography
 } from '@mui/material';
 import { useRouter } from 'next/router';
-import { LoadingButton } from '@mui/lab';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import {
@@ -41,22 +37,25 @@ import {
   PhoneInput,
   Upload,
   LabelWrapper,
-  CollapseList
+  CollapseList,
+  CustomButton
 } from 'components/common';
 import { classifiedServices, postingServices } from 'services';
 import { toast } from 'react-toastify';
 import Link from 'next/link';
-import { ActionWrapper, WarningMessageWrapper } from './styles';
+import { WarningMessageWrapper } from './styles';
 import WarningIcon from '@mui/icons-material/Warning';
 import useGetUsernameById from 'hooks/useGetUsernameById';
 import { getStatus, getProcessState, getServices } from 'utils/util';
 import FiberManualRecord from '@mui/icons-material/FiberManualRecord';
+import { BreadCrumb, Page } from 'components/layout/common';
+import { useIsMobile } from 'hooks';
 
 const MUABAN_URL = process.env.MBNV6_FE_ROOT;
 
 const defaultSize = 'small';
 const defaultSpacing = 2;
-const defaultSx = { width: 342 };
+const defaultSx = { width: '100%', background: 'white' };
 
 const titleMaxLength = 70;
 const bodyMaxLength = 2000;
@@ -195,8 +194,10 @@ const ReviewClassified = () => {
     [buttonIds.save]: false,
     [buttonIds.save_and_next]: false
   });
+  const [btnSave, setBtnSave] = useState(false);
 
   const errorsRef = useRef(null);
+  const isMobile = useIsMobile();
 
   const getUsernameById = useGetUsernameById();
 
@@ -320,9 +321,9 @@ const ReviewClassified = () => {
     const buttonId = e.nativeEvent?.submitter?.id;
     setLoadingButtons({ ...loadingButtons, [buttonId]: true });
 
-    if (buttonId === buttonIds.save) {
+    if (btnSave) {
       await onSave(data);
-    } else if (buttonId === buttonIds.save_and_next) {
+    } else {
       await onSaveAndNext(data);
     }
 
@@ -393,8 +394,8 @@ const ReviewClassified = () => {
   // Render danh sách lỗi tin đăng.
   const renderClassifiedErrors = () => (
     <div ref={errorsRef}>
-      <Divider />
-      <FormControl required error={!!errors.error_id}>
+      {/* <Divider /> */}
+      <FormControl required error={!!errors.error_id} sx={{ mt: 1 }}>
         <FormLabel>Lỗi khi không duyệt</FormLabel>
         <FormGroup>
           {classifiedErrors.map(errorOption => {
@@ -433,11 +434,16 @@ const ReviewClassified = () => {
   const url = MUABAN_URL + watch('url') + '-id' + classified?.id;
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)}>
-      <Grid container spacing={defaultSpacing} mb={16}>
-        {/* Thông tin chính. */}
-        <Grid item xs={7}>
-          <Stack direction="column" gap={2}>
+    <Page BreadcrumbRender={<BreadCrumb options={[{ label: 'Duyệt tin' }]} />}>
+      <form onSubmit={handleSubmit(onSubmit)}>
+        <Stack direction={isMobile ? 'column' : 'row'} spacing={2} mb={1}>
+          {/* Thông tin chính. */}
+
+          <Stack
+            direction="column"
+            gap={2}
+            sx={!isMobile ? { width: '60%' } : { maxWidth: 768 }}
+          >
             <Stack spacing={defaultSpacing} direction="row">
               <Controller
                 name="id"
@@ -469,7 +475,7 @@ const ReviewClassified = () => {
             </Stack>
 
             <Stack spacing={defaultSpacing} direction="row">
-              <FormControl>
+              <FormControl sx={defaultSx} size={defaultSize}>
                 <InputLabel id="city_id_label">Tỉnh/thành</InputLabel>
                 <Controller
                   name="city_id"
@@ -479,8 +485,6 @@ const ReviewClassified = () => {
                       {...field}
                       labelId="city_id_label"
                       label="Tỉnh/thành"
-                      sx={defaultSx}
-                      size={defaultSize}
                       disabled
                     >
                       {cities.map(item => (
@@ -493,7 +497,7 @@ const ReviewClassified = () => {
                 />
               </FormControl>
 
-              <FormControl>
+              <FormControl sx={defaultSx} size={defaultSize}>
                 <InputLabel id="district_id_label">Quận/huyện</InputLabel>
                 <Controller
                   name="district_id"
@@ -503,8 +507,6 @@ const ReviewClassified = () => {
                       {...field}
                       labelId="district_id_label"
                       label="Quận/huyện"
-                      sx={defaultSx}
-                      size={defaultSize}
                       disabled
                     >
                       {districts.map(item => (
@@ -531,7 +533,7 @@ const ReviewClassified = () => {
                     inputProps={{ maxLength: titleMaxLength }}
                     error={!!errors.title}
                     helperText={errors.title?.message}
-                    sx={{ maxWidth: '700px' }}
+                    sx={defaultSx}
                   />
                 )}
               />
@@ -550,7 +552,7 @@ const ReviewClassified = () => {
                     inputProps={{ maxLength: bodyMaxLength }}
                     error={!!errors.body}
                     helperText={errors.body?.message}
-                    sx={{ maxWidth: '700px' }}
+                    sx={defaultSx}
                   />
                 )}
               />
@@ -579,7 +581,7 @@ const ReviewClassified = () => {
                     {...field}
                     label="Link youtube"
                     size={defaultSize}
-                    sx={{ maxWidth: '700px' }}
+                    sx={defaultSx}
                   />
                 )}
               />
@@ -598,22 +600,23 @@ const ReviewClassified = () => {
                   />
                 )}
               />
-
-              <Controller
-                name="phone"
-                control={control}
-                render={({ field }) => (
-                  <PhoneInput
-                    {...field}
-                    sx={defaultSx}
-                    label="Số điện thoại"
-                    size={defaultSize}
-                    error={!!errors.phone}
-                    allow11Digits
-                    helperText={errors.phone?.message}
-                  />
-                )}
-              />
+              <FormControl sx={defaultSx}>
+                <Controller
+                  name="phone"
+                  control={control}
+                  render={({ field }) => (
+                    <PhoneInput
+                      {...field}
+                      label="Số điện thoại"
+                      sx={defaultSx}
+                      error={!!errors.phone}
+                      size={defaultSize}
+                      allow11Digits
+                      helperText={errors.phone?.message}
+                    />
+                  )}
+                />
+              </FormControl>
             </Stack>
 
             <Stack spacing={defaultSpacing} direction="row">
@@ -713,18 +716,19 @@ const ReviewClassified = () => {
             </Stack>
 
             {/* Lỗi tin đăng. */}
-            {watch('process_state') == CLASSIFIED_STATES.REJECTED &&
-              renderClassifiedErrors()}
+            {!isMobile
+              ? watch('process_state') == CLASSIFIED_STATES.REJECTED &&
+                renderClassifiedErrors()
+              : ''}
           </Stack>
-        </Grid>
 
-        <Grid item xs="auto">
-          <Divider orientation="vertical" />
-        </Grid>
+          {/* Thông tin mở rộng (vehicles, projects, ...). */}
 
-        {/* Thông tin mở rộng (vehicles, projects, ...). */}
-        <Grid item xs={4}>
-          <Stack direction="column" gap={2}>
+          <Stack
+            direction="column"
+            gap={2}
+            sx={!isMobile ? { width: '40%' } : { maxWidth: 768 }}
+          >
             {classified && (
               <CollapseList title="Thông tin">
                 <List>
@@ -736,7 +740,17 @@ const ReviewClassified = () => {
                       />
                       <Typography variant="subtitle1">
                         Trạng thái:{' '}
-                        {getProcessState(classified?.process_state ?? 0)} -
+                        {getProcessState(classified?.process_state ?? 0)}
+                      </Typography>
+                    </ListItemIcon>
+                  </ListItem>
+                  <ListItem>
+                    <ListItemIcon>
+                      <FiberManualRecord
+                        fontSize="small"
+                        sx={{ width: 5, m: 0.5 }}
+                      />
+                      <Typography variant="subtitle1">
                         Trạng thái tin: {getStatus(classified?.status_id ?? 0)}
                       </Typography>
                     </ListItemIcon>
@@ -783,20 +797,33 @@ const ReviewClassified = () => {
                     </ListItemIcon>
                   </ListItem>
                   {classified.service_id > 0 && (
-                    <ListItem>
-                      <ListItemIcon>
-                        <FiberManualRecord
-                          fontSize="small"
-                          sx={{ width: 5, m: 0.5 }}
-                        />
+                    <>
+                      <ListItem>
+                        <ListItemIcon>
+                          <FiberManualRecord
+                            fontSize="small"
+                            sx={{ width: 5, m: 0.5 }}
+                          />
+                          <Typography variant="subtitle1">
+                            Ngày dịch vụ: Từ{' '}
+                            {formatDateTime(classified.service_start)}
+                          </Typography>
+                        </ListItemIcon>
+                      </ListItem>
 
-                        <Typography variant="subtitle1">
-                          Ngày dịch vụ: Từ{' '}
-                          {formatDateTime(classified.service_start)} đến{' '}
-                          {formatDateTime(classified.service_end)}
-                        </Typography>
-                      </ListItemIcon>
-                    </ListItem>
+                      <ListItem>
+                        <ListItemIcon>
+                          <FiberManualRecord
+                            fontSize="small"
+                            sx={{ width: 5, m: 0.5 }}
+                          />
+                          <Typography variant="subtitle1">
+                            Ngày dịch vụ: Đến{' '}
+                            {formatDateTime(classified.service_end)}
+                          </Typography>
+                        </ListItemIcon>
+                      </ListItem>
+                    </>
                   )}
 
                   <ListItem>
@@ -853,80 +880,95 @@ const ReviewClassified = () => {
                 })}
             </CollapseList>
           </Stack>
-        </Grid>
-      </Grid>
-
-      {/* Actions */}
-      <ActionWrapper>
-        <Stack spacing={defaultSpacing} alignItems="center">
-          <>
-            {is_locked && (
-              <WarningMessageWrapper>
-                <WarningIcon /> {getClassifiedMessage.content}
-              </WarningMessageWrapper>
-            )}
-          </>
-
-          <Stack spacing={defaultSpacing} direction="row">
-            <Controller
-              name="process_state"
-              control={control}
-              render={({ field }) => (
-                <RadioGroup {...field} row>
-                  <FormControlLabel
-                    value={CLASSIFIED_STATES.APPROVED}
-                    control={<Radio />}
-                    label="Duyệt đăng"
-                  />
-                  <FormControlLabel
-                    value={CLASSIFIED_STATES.REJECTED}
-                    control={<Radio />}
-                    label="Không đăng"
-                  />
-                </RadioGroup>
-              )}
-            />
-
-            <LoadingButton
-              id={buttonIds.save}
-              type="submit"
-              variant="outlined"
-              loading={loadingButtons[buttonIds.save]}
-              disabled={disabledButton()}
-            >
-              Lưu tin
-            </LoadingButton>
-
-            <LoadingButton
-              id={buttonIds.save_and_next}
-              variant="outlined"
-              type="submit"
-              loading={loadingButtons[buttonIds.save_and_next]}
-              disabled={disabledButton()}
-            >
-              Lưu &amp; tin kế
-            </LoadingButton>
-
-            <Button
-              variant="outlined"
-              onClick={onNext}
-              disabled={disabledButton()}
-            >
-              Tin kế
-            </Button>
-
-            <Button variant="outlined" disabled={disabledButton()}>
-              <Link href={`${MUABAN_URL}/dang-tin#id=${classified?.id}`}>
-                <a target="_blank">Sửa tin</a>
-              </Link>
-            </Button>
-            <Button variant="outlined" onClick={onBackToList}>
-              Quay lại
-            </Button>
-          </Stack>
         </Stack>
-      </ActionWrapper>
-    </form>
+
+        {/* Lỗi tin đăng. */}
+        {isMobile
+          ? watch('process_state') == CLASSIFIED_STATES.REJECTED &&
+            renderClassifiedErrors()
+          : ''}
+
+        {/* Actions */}
+        <>
+          <Stack spacing={defaultSpacing}>
+            <>
+              {is_locked && (
+                <WarningMessageWrapper>
+                  <WarningIcon /> {getClassifiedMessage.content}
+                </WarningMessageWrapper>
+              )}
+            </>
+
+            <Stack
+              spacing={defaultSpacing}
+              direction={{ xs: 'column', md: 'row' }}
+              mt={2}
+            >
+              <Stack direction="row" justifyContent={isMobile ? 'center' : ''}>
+                <Controller
+                  name="process_state"
+                  control={control}
+                  render={({ field }) => (
+                    <RadioGroup {...field} row sx={{ flexWrap: 'nowrap' }}>
+                      <FormControlLabel
+                        value={CLASSIFIED_STATES.APPROVED}
+                        control={<Radio />}
+                        label="Duyệt đăng"
+                      />
+                      <FormControlLabel
+                        value={CLASSIFIED_STATES.REJECTED}
+                        control={<Radio />}
+                        label="Không đăng"
+                      />
+                    </RadioGroup>
+                  )}
+                />
+              </Stack>
+
+              <Stack
+                direction="row"
+                flexWrap="wrap"
+                gap={1}
+                justifyContent={isMobile ? 'center' : ''}
+              >
+                <CustomButton
+                  content="Lưu tin"
+                  type="submit"
+                  loading={loadingButtons[buttonIds.save]}
+                  disabled={disabledButton()}
+                  onClick={() => setBtnSave(true)}
+                />
+
+                <CustomButton
+                  content="Lưu &amp; tin kế"
+                  type="submit"
+                  loading={loadingButtons[buttonIds.save_and_next]}
+                  disabled={disabledButton()}
+                  onClick={() => setBtnSave(false)}
+                />
+
+                <CustomButton
+                  content="Tin kế"
+                  onClick={onNext}
+                  disabled={disabledButton()}
+                />
+
+                <CustomButton
+                  content={
+                    <Link href={`${MUABAN_URL}/dang-tin#id=${classified?.id}`}>
+                      <a target="_blank">Sửa tin</a>
+                    </Link>
+                  }
+                  disabled={disabledButton()}
+                />
+
+                <CustomButton content="Quay lại" onClick={onBackToList} />
+              </Stack>
+            </Stack>
+          </Stack>
+        </>
+      </form>
+    </Page>
   );
 };
 

@@ -32,11 +32,11 @@ import * as yup from 'yup';
 
 const defaultSize = 'small';
 const defaultSpacing = 2;
-const defaultSx = { width: 300 };
-const defaultSx2 = { width: 250 };
-const defaultSx3 = { width: 500 };
-const defaultMaxSx = { width: '100%', maxWidth: 300 };
-const defaultMaxSx2 = { width: '100%', maxWidth: 500 };
+const defaultSx = { width: 300, background: 'white' };
+const defaultSx2 = { width: 250, background: 'white' };
+const defaultSx3 = { width: 500, background: 'white' };
+const defaultMaxSx = { width: '100%', maxWidth: 300, background: 'white' };
+const defaultMaxSx2 = { width: '100%', maxWidth: 500, background: 'white' };
 const buttonSx = { width: 'fit-content' };
 
 const RefundTransaction = () => {

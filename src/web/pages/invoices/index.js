@@ -395,7 +395,7 @@ const Invoices = () => {
 
   const renderContent = () => {
     return (
-      <>
+      <Stack spacing={{ xs: 1, sm: 2, md: 2 }}>
         <Stack
           direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
           spacing={{ xs: 1, sm: 2, md: 2 }}
@@ -431,7 +431,7 @@ const Invoices = () => {
             direction={!isMobile ? 'row' : 'column'}
             managerTypeSx={defaultWidth}
             managerSx={defaultWidth}
-            spacing={!isMobile ? 2 : 1}
+            spacing={{ xs: 1, sm: 2, md: 2 }}
           />
 
           <FormControl style={defaultWidth}>
@@ -541,7 +541,7 @@ const Invoices = () => {
             />
           </Stack>
         </Stack>
-      </>
+      </Stack>
     );
   };
   return (

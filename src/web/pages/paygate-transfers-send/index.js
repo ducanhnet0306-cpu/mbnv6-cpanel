@@ -5,7 +5,11 @@ import {
   TextField,
   useMediaQuery
 } from '@mui/material';
-import { Confirmation, DateFilterForm } from 'components/common';
+import {
+  BackdropLoading,
+  Confirmation,
+  DateFilterForm
+} from 'components/common';
 import CustomButton from 'components/common/custom-button';
 import MoneyTextBox from 'components/common/money-textbox';
 import SimpleTable from 'components/common/simple-table-design';
@@ -58,7 +62,8 @@ const PaygateTransferSend = () => {
     getPaygateTransferSends: {
       total,
       paygateTransferSends,
-      message: getPaygateTransferSendsMessage
+      message: getPaygateTransferSendsMessage,
+      loading
     },
     rejectSend: rejectSendMessage
   } = useSelector(state => state.paygateTransfer);
@@ -192,11 +197,12 @@ const PaygateTransferSend = () => {
         minWidth: 70,
         type: 'datetime'
       },
-      { label: 'Ghi chú', id: 'from_comment', minWidth: 70 },
+      { label: 'Ghi chú', id: 'from_comment', minWidth: 170 },
       {
         id: 'functions',
         label: 'Thao tác',
         align: 'right',
+        minWidth: 100,
         render: item => {
           const { status } = item;
           return (
@@ -218,6 +224,8 @@ const PaygateTransferSend = () => {
         <title>Nộp công nợ</title>
       </Head>
 
+      <BackdropLoading loading={loading} />
+
       <Page
         BreadcrumbRender={<BreadCrumb options={[{ label: 'Nộp công nợ' }]} />}
       >
@@ -225,8 +233,9 @@ const PaygateTransferSend = () => {
           onClick={onAdd}
           theme="buttonCreateSm"
           content="Thêm mới"
+          sx={{ marginBottom: '10px' }}
         />
-        <br />
+
         <Box fullWidth>
           <form onSubmit={handleSubmit(onSubmit)}>
             <Stack
@@ -281,7 +290,6 @@ const PaygateTransferSend = () => {
           fullWidth
           isPadding={false}
           style={{
-            maxHeight: 'calc(100vh - 64px)',
             marginBottom: -14,
             overflow: 'visible'
           }}

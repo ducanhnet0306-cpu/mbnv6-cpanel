@@ -24,14 +24,14 @@ import { BackdropLoading, SimpleTable } from 'components/common';
 const defaultSize = 'small';
 const defaultSpacing = 3;
 const defaultSx = { width: 300 };
-const defaultLimit = 20;
+const defaultLimit = 200;
 const defaultPage = 1;
 const BC_data = [{ label: 'Đường' }];
 
 const statuses = [
   { label: 'Tất cả', value: 0 },
-  { label: 'Chưa duyệt', value: 2 },
-  { label: 'Đã duyệt', value: 1 }
+  { label: 'Chưa hiệu lực', value: 2 },
+  { label: 'Hiệu lực', value: 1 }
 ];
 
 const formDefaultValues = {
@@ -145,6 +145,7 @@ const Streets = () => {
     // Reset trang đầu tiên.
     setCurPage(defaultPage);
     pushRouteAndGetStreets(data, defaultPage);
+    console.log('data: ', data);
   };
   /** router.push có hash, sau đó dispatch lấy ds đường. */
   const pushRouteAndGetStreets = (data, page) => {
@@ -195,12 +196,12 @@ const Streets = () => {
       { id: 'index', type: 'index', label: 'Stt', minWidth: 30 },
       { label: 'Tên', id: 'name', width: 170 },
       {
-        label: 'Hiệu lực',
+        label: 'Duyệt',
         id: ' is_approved',
         type: 'checkbox'
       },
       {
-        label: 'Duyệt',
+        label: 'Hiệu lực',
         id: 'enabled',
         type: 'checkbox'
       },
@@ -259,10 +260,9 @@ const Streets = () => {
         <CustomButton
           theme="buttonCreateSm"
           content="Thêm mới"
+          sx={{ mb: '10px' }}
           onClick={onAdd}
         />
-
-        <br />
 
         <Box fullWidth>
           <form onSubmit={handleSubmit(onSubmit)}>
@@ -271,7 +271,10 @@ const Streets = () => {
               spacing={{ xs: 1, sm: 2, md: 2 }}
               alignItems="center"
             >
-              <FormControl sx={!isMobile ? defaultSx : { width: '200px' }}>
+              <FormControl
+                sx={!isMobile ? defaultSx : { width: '200px' }}
+                size={defaultSize}
+              >
                 <InputLabel id="city_label">Tỉnh/thành</InputLabel>
                 <Controller
                   name="city_id"
@@ -281,7 +284,6 @@ const Streets = () => {
                       {...field}
                       labelId="city_label"
                       label="Tỉnh/thành"
-                      size={defaultSize}
                       onChange={e => onCityChange(e, field)}
                     >
                       {cities.map(item => (
@@ -294,7 +296,10 @@ const Streets = () => {
                 />
               </FormControl>
 
-              <FormControl sx={!isMobile ? defaultSx : { width: '200px' }}>
+              <FormControl
+                sx={!isMobile ? defaultSx : { width: '200px' }}
+                size={defaultSize}
+              >
                 <InputLabel id="district_label">Quận/huyện</InputLabel>
                 <Controller
                   name="district_id"
@@ -304,7 +309,6 @@ const Streets = () => {
                       {...field}
                       labelId="district_label"
                       label="Quận/huyện"
-                      size={defaultSize}
                     >
                       {districts.map(item => (
                         <MenuItem key={item.id} value={item.id}>
@@ -323,7 +327,10 @@ const Streets = () => {
               alignItems="center"
               marginTop={3}
             >
-              <FormControl sx={!isMobile ? defaultSx : { width: '200px' }}>
+              <FormControl
+                sx={!isMobile ? defaultSx : { width: '200px' }}
+                size={defaultSize}
+              >
                 <InputLabel id="status_label">Trạng thái</InputLabel>
                 <Controller
                   name="status"
@@ -333,7 +340,6 @@ const Streets = () => {
                       {...field}
                       labelId="status_label"
                       label="Trạng thái"
-                      size={defaultSize}
                     >
                       {statuses.map(item => (
                         <MenuItem key={item.value} value={item.value}>
@@ -367,7 +373,7 @@ const Streets = () => {
         <Box
           fullWidth
           isPadding={false}
-          style={{ marginBottom: -24, overflow: 'visible' }}
+          style={{ marginBottom: -14, overflow: 'visible' }}
         >
           <SimpleTable
             columns={columns}
