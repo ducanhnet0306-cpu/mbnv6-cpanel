@@ -25,7 +25,7 @@ const UploadWrapper = styled.div`
   border-radius: 2px;
   border-color: ${props => getColor(props)};
   border-style: dashed;
-  background-color: #fafafa;
+  background-color: white;
   color: #bdbdbd;
   outline: none;
   transition: border 0.24s ease-in-out;

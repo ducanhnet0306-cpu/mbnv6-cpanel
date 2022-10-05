@@ -1,62 +1,16 @@
-import { useEffect, useState } from 'react';
-import { Button, Stack, TextField } from '@mui/material';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Stack, TextField } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { parse, stringify } from 'query-string';
-import { Box, BreadCrumb, MainContent, Page } from 'components/layout/common';
+import { Box, BreadCrumb, Page } from 'components/layout/common';
 import { roleFunctionAction } from 'redux/actions';
 import { useRouter } from 'next/router';
 import { toast } from 'react-toastify';
-import { DataTable } from 'components/common';
 import SimpleTable from 'components/common/simple-table-design';
 import CustomButton from 'components/common/custom-button';
+import { BackdropLoading, Confirmation } from 'components/common';
 
 const defaultLimit = 5;
-
-const actions = item => {
-  const dispatch = useDispatch();
-
-  const functionId = item.id;
-
-  const { roleId } = parse(location.hash, { parseNumbers: true });
-
-  const handleDelete = () => {
-    dispatch(
-      roleFunctionAction.removeFunctionFromRole.request({ roleId, functionId })
-    );
-  };
-
-  return (
-    <>
-      <CustomButton content="Xóa" onClick={() => handleDelete()} />
-    </>
-  );
-};
-
-const columns = [
-  {
-    label: 'Stt',
-    id: 'index',
-    type: 'index',
-    minWidth: 70
-  },
-  {
-    label: 'Mã',
-    id: 'code',
-    minWidth: 170
-  },
-  {
-    label: 'Tên',
-    id: 'name',
-    minWidth: 170
-  },
-  {
-    label: 'Thao tác',
-    headerAlign: 'center',
-    align: 'right',
-    width: 170,
-    render: item => actions(item)
-  }
-];
 
 const GetFunctions = () => {
   // Init.
@@ -75,6 +29,12 @@ const GetFunctions = () => {
     keyword: '',
     offset: 0,
     limit: defaultLimit
+  });
+
+  const [openConfirmation, setOpenConfirmation] = useState(false);
+  const [itemToDelete, setItemToDelete] = useState({
+    roleId: null,
+    functionId: null
   });
 
   // Effects.
@@ -98,8 +58,11 @@ const GetFunctions = () => {
   }, [onDelete]);
 
   useEffect(() => {
-    if (message.type) toast(message.content);
-  }, [message.type]);
+    const { content, type } = message;
+    if (type) {
+      toast(content, { type });
+    }
+  }, [message]);
 
   // Functions.
   const GetFunctionsByRoleId = ({ roleId, keyword, offset, limit }) => {
@@ -131,9 +94,73 @@ const GetFunctions = () => {
     return v =>
       GetFunctionsByRoleId({ ...input, offset: (v - 1) * defaultLimit });
   }
+
+  const handleDelete = (roleId, functionId) => {
+    setOpenConfirmation(true);
+    setItemToDelete({
+      roleId: roleId,
+      functionId: functionId
+    });
+  };
+  const onConfirmDelete = item => {
+    setOpenConfirmation(false);
+    dispatch(roleFunctionAction.removeFunctionFromRole.request(item));
+  };
+  const onCancelDelete = () => {
+    setOpenConfirmation(false);
+    setItemToDelete({
+      roleId: null,
+      functionId: null
+    });
+  };
+
+  const actions = item => {
+    const functionId = item.id;
+
+    const { roleId } = parse(location.hash, { parseNumbers: true });
+
+    return (
+      <>
+        <CustomButton
+          content="Xóa"
+          onClick={() => handleDelete(roleId, functionId)}
+        />
+      </>
+    );
+  };
+
+  const columns = useMemo(
+    () => [
+      {
+        label: 'Stt',
+        id: 'index',
+        type: 'index',
+        minWidth: 70
+      },
+      {
+        label: 'Mã',
+        id: 'code',
+        minWidth: 170
+      },
+      {
+        label: 'Tên',
+        id: 'name',
+        minWidth: 170
+      },
+      {
+        label: 'Thao tác',
+        id: 'functions',
+        align: 'right',
+        width: 170,
+        render: item => actions(item)
+      }
+    ],
+    []
+  );
+
   // Render.
   return (
-    <MainContent>
+    <>
       <Page
         BreadcrumbRender={
           <BreadCrumb
@@ -144,9 +171,11 @@ const GetFunctions = () => {
           />
         }
       >
+        <BackdropLoading loading={loading} />
         <CustomButton
           theme="buttonCreateSm"
-          content="Thêm chức năng"
+          content="Thêm mới"
+          sx={{ mb: '10px' }}
           onClick={e => {
             e.preventDefault();
             router.push(
@@ -159,7 +188,6 @@ const GetFunctions = () => {
             );
           }}
         />
-        <br />
         <Box fullWidth>
           <Stack direction="row" spacing={2}>
             <TextField
@@ -175,18 +203,17 @@ const GetFunctions = () => {
 
             <CustomButton
               theme="buttonSearchSm"
-              content="Hiển thị"
+              content="Tìm kiếm"
               onClick={() => handleGet()}
             />
           </Stack>
         </Box>
       </Page>
 
-      <br />
       <Box
         fullWidth
         isPadding={false}
-        style={{ marginBottom: -24, overflow: 'hidden' }}
+        style={{ marginBottom: -14, overflow: 'visible' }}
       >
         <SimpleTable
           columns={columns}
@@ -194,9 +221,20 @@ const GetFunctions = () => {
           page={1 + Math.floor(input?.offset / defaultLimit)}
           count={Math.ceil(results?.total / defaultLimit)}
           onPageChange={onPageChange('page')}
+          total={total}
         />
       </Box>
-    </MainContent>
+
+      {/* Confirmations */}
+      <Confirmation
+        title="Xác nhận xóa"
+        content="Bạn chắc chắn muốn xóa chứ?"
+        open={openConfirmation}
+        data={itemToDelete}
+        onConfirm={onConfirmDelete}
+        onCancel={onCancelDelete}
+      />
+    </>
   );
 };
 

@@ -1,4 +1,4 @@
-import { addIndex, getPageInfo } from 'utils';
+import { addIndex, DEFAULT_MSG, getPageInfo, MSG_TYPES } from 'utils';
 import { roleAction } from '../actions/role-action';
 
 export const initialState = {
@@ -19,8 +19,7 @@ export const initialState = {
   loading: false,
   open: false,
   message: {
-    type: null,
-    content: null
+    ...DEFAULT_MSG
   },
   onDelete: false
 };
@@ -33,8 +32,7 @@ function roleReducer(state = initialState, action) {
     case roleAction.getRole.REQUEST: {
       return {
         ...state,
-        loading: true,
-        message: null
+        loading: true
       };
     }
 
@@ -51,8 +49,8 @@ function roleReducer(state = initialState, action) {
         ...initialState,
         open: true,
         message: {
-          type: 'error',
-          content: error.message
+          type: MSG_TYPES.ERROR,
+          content: error?.message
         }
       };
     }
@@ -61,8 +59,7 @@ function roleReducer(state = initialState, action) {
     case roleAction.getRoles.REQUEST: {
       return {
         ...state,
-        loading: true,
-        message: null
+        loading: true
       };
     }
 
@@ -98,8 +95,8 @@ function roleReducer(state = initialState, action) {
         ...initialState,
         open: true,
         message: {
-          type: 'error',
-          content: error.message
+          type: MSG_TYPES.ERROR,
+          content: error?.message
         }
       };
     }
@@ -108,8 +105,7 @@ function roleReducer(state = initialState, action) {
     case roleAction.getUsersByRoleId.REQUEST: {
       return {
         ...state,
-        loading: true,
-        message: null
+        loading: true
       };
     }
 
@@ -139,8 +135,8 @@ function roleReducer(state = initialState, action) {
         ...initialState,
         open: true,
         message: {
-          type: 'error',
-          content: error.message
+          type: MSG_TYPES.ERROR,
+          content: error?.message
         }
       };
     }
@@ -149,8 +145,7 @@ function roleReducer(state = initialState, action) {
     case roleAction.addRole.REQUEST: {
       return {
         ...state,
-        loading: true,
-        message: null
+        loading: true
       };
     }
 
@@ -160,8 +155,8 @@ function roleReducer(state = initialState, action) {
         loading: false,
         open: true,
         message: {
-          type: 'success',
-          content: response.message
+          type: MSG_TYPES.SUCCESS,
+          content: response?.message
         }
       };
     }
@@ -172,8 +167,8 @@ function roleReducer(state = initialState, action) {
         loading: false,
         open: true,
         message: {
-          type: 'error',
-          content: error.message
+          type: MSG_TYPES.ERROR,
+          content: error?.message
         }
       };
     }
@@ -182,8 +177,7 @@ function roleReducer(state = initialState, action) {
     case roleAction.editRole.REQUEST: {
       return {
         ...state,
-        loading: true,
-        message: null
+        loading: true
       };
     }
 
@@ -196,8 +190,8 @@ function roleReducer(state = initialState, action) {
         loading: false,
         open: true,
         message: {
-          type: 'success',
-          content: response.message
+          type: MSG_TYPES.SUCCESS,
+          content: response?.message
         }
       };
     }
@@ -208,8 +202,8 @@ function roleReducer(state = initialState, action) {
         loading: false,
         open: true,
         message: {
-          type: 'error',
-          content: error.message
+          type: MSG_TYPES.ERROR,
+          content: error?.message
         }
       };
     }
@@ -218,8 +212,7 @@ function roleReducer(state = initialState, action) {
     case roleAction.deleteRole.REQUEST: {
       return {
         ...state,
-        loading: true,
-        message: null
+        loading: true
       };
     }
 
@@ -238,8 +231,8 @@ function roleReducer(state = initialState, action) {
         loading: false,
         open: true,
         message: {
-          type: 'success',
-          content: response.message
+          type: MSG_TYPES.SUCCESS,
+          content: response?.message
         },
         onDelete: true
       };
@@ -251,8 +244,8 @@ function roleReducer(state = initialState, action) {
         loading: false,
         open: true,
         message: {
-          type: 'error',
-          content: error.message
+          type: MSG_TYPES.ERROR,
+          content: error?.message
         }
       };
     }
@@ -262,7 +255,8 @@ function roleReducer(state = initialState, action) {
       return {
         ...state,
         loading: false,
-        open: false
+        open: false,
+        message: { ...DEFAULT_MSG }
       };
     }
 

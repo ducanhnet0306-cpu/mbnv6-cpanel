@@ -1,7 +1,6 @@
 import * as yup from 'yup';
 import { memo, useEffect } from 'react';
 import {
-  Button,
   Container,
   Divider,
   FormControl,
@@ -18,6 +17,10 @@ import { useRouter } from 'next/router';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { parse, stringify } from 'query-string';
 import CustomButton from 'components/common/custom-button';
+import { toast } from 'react-toastify';
+
+const defaultSx = { background: 'white' };
+const defaultSize = 'small';
 
 const EditRoleSchema = yup
   .object()
@@ -58,6 +61,17 @@ const EditRole = () => {
     result.id !== id ? getRole({ id }) : reset({ ...result });
   }, [result]);
 
+  useEffect(() => {
+    const { content, type } = message;
+
+    if (type) {
+      toast(content, {
+        type,
+        onClose: () => dispatch(roleAction.cleanMessage())
+      });
+    }
+  }, [message]);
+
   // Functions.
   const getRole = ({ id }) => {
     dispatch(roleAction.getRole.request({ id }));
@@ -88,87 +102,80 @@ const EditRole = () => {
 
   // Render.
   return (
-    <MainContent>
-      <Container maxWidth="sm">
-        <Page
-          BreadcrumbRender={
-            <BreadCrumb
-              options={[{ label: 'Danh sách vai trò' }, { label: 'Chỉnh sửa' }]}
-            />
-          }
-        >
-          <Box fullWidth>
-            <form onSubmit={handleSubmit(onSubmit)}>
-              <Stack spacing={2} divider={<Divider flexItem />}>
-                <>
-                  <Controller
-                    name="code"
-                    control={control}
-                    render={({ field: { value, name, ref } }) => (
-                      <TextField
-                        disabled
-                        id={name}
-                        label="Code"
-                        value={value}
-                        inputRef={ref}
-                      />
-                    )}
-                  />
-
-                  <Controller
-                    name="name"
-                    control={control}
-                    render={({
-                      field: { value, name, ref, onBlur, onChange }
-                    }) => (
-                      <TextField
-                        id={name}
-                        label="Tên vai trò"
-                        value={value}
-                        type="text"
-                        inputProps={{ maxLength: 150 }}
-                        onBlur={onBlur}
-                        onChange={onChange}
-                        error={!!errors.name}
-                        helperText={errors.name ? errors.name?.message : ''}
-                        inputRef={ref}
-                      />
-                    )}
-                  />
-                </>
-
-                <Stack direction="row" gap={2} flexWrap="wrap">
-                  <FormControl>
-                    <CustomButton
-                      theme="buttonBackSm"
-                      content="Quay lại"
-                      onClick={() => router.back()}
-                    />
-                  </FormControl>
-                  <FormControl>
-                    <CustomButton
-                      disabled={!isDirty || isSubmitting}
-                      content="Áp dụng"
-                      type="submit"
-                    />
-                  </FormControl>
-                </Stack>
-              </Stack>
-            </form>
-          </Box>
-        </Page>
-
-        {message && (
-          <SnackbarWrapper
-            key={message.type}
-            open={open}
-            handleClose={() => handleClean()}
-            color={message.type}
-            content={message.content}
+    <>
+      <Page
+        BreadcrumbRender={
+          <BreadCrumb
+            options={[{ label: 'Danh sách vai trò' }, { label: 'Chỉnh sửa' }]}
           />
-        )}
-      </Container>
-    </MainContent>
+        }
+      >
+        <form onSubmit={handleSubmit(onSubmit)}>
+          <Stack
+            spacing={2}
+            divider={<Divider flexItem />}
+            sx={{ maxWidth: 500, mt: 1 }}
+          >
+            <>
+              <Controller
+                name="code"
+                control={control}
+                render={({ field: { value, name, ref } }) => (
+                  <TextField
+                    disabled
+                    id={name}
+                    label="Code"
+                    value={value}
+                    inputRef={ref}
+                    sx={defaultSx}
+                    size={defaultSize}
+                  />
+                )}
+              />
+
+              <Controller
+                name="name"
+                control={control}
+                render={({ field: { value, name, ref, onBlur, onChange } }) => (
+                  <TextField
+                    id={name}
+                    label="Tên vai trò"
+                    value={value}
+                    type="text"
+                    inputProps={{ maxLength: 150 }}
+                    onBlur={onBlur}
+                    onChange={onChange}
+                    error={!!errors.name}
+                    helperText={errors.name ? errors.name?.message : ''}
+                    inputRef={ref}
+                    sx={defaultSx}
+                    size={defaultSize}
+                  />
+                )}
+              />
+            </>
+
+            <Stack direction="row" justifyContent="space-between" spacing={2}>
+              <FormControl>
+                <CustomButton
+                  theme="buttonBackSm"
+                  content="Quay lại"
+                  onClick={() => router.back()}
+                />
+              </FormControl>
+              <FormControl>
+                <CustomButton
+                  disabled={!isDirty || isSubmitting}
+                  content="Chỉnh sửa"
+                  theme="buttonUpdateSm"
+                  type="submit"
+                />
+              </FormControl>
+            </Stack>
+          </Stack>
+        </form>
+      </Page>
+    </>
   );
 };
 

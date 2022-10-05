@@ -5,27 +5,29 @@ import {
   InputLabel,
   Stack,
   Select,
-  Box,
-  Backdrop,
-  CircularProgress,
-  Paper,
-  Button,
-  MenuItem
+  MenuItem,
+  Dialog
 } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
-import { MainContent } from 'components/layout/common';
-import { RenderDate, Title, DataTable } from 'components/common';
+import { Box, BreadCrumb, Page } from 'components/layout/common';
+import {
+  CustomButton,
+  BackdropLoading,
+  SimpleTable,
+  Confirmation
+} from 'components/common';
 import { websites } from 'utils';
-import { defaultDateFormat, formatDateTime } from 'utils';
-import { RenderIsActive } from 'components/common';
 import { messageAction, messageTypeAction } from 'redux/actions';
 import { parse, stringify } from 'query-string';
 import { useRouter } from 'next/router';
 import { toast } from 'react-toastify';
+import { useIsMobile } from 'hooks';
+import { Close } from '@mui/icons-material';
 
-const defaultWidth = { width: 200 };
+const defaultSx = { width: 250 };
 const defaultLimit = 20;
 const defaultSize = 'small';
+const defaultSpacing = { xs: 1, sm: 2, md: 2 };
 const sites = [
   {
     value: 0,
@@ -68,112 +70,6 @@ const dateTypes = [
   }
 ];
 
-const RenderMessageName = ({ cell, messageTypeList }) => {
-  if (messageTypeList.length > 0) {
-    var name = messageTypeList.find(m => m.id == cell.value)?.name;
-    if (name) {
-      return <>{name}</>;
-    }
-  }
-
-  return <></>;
-};
-
-const renderFunctions = (cell, dispatch, onClickEdit) => {
-  const { id, is_publish } = cell.row.values;
-  return (
-    <Stack direction="row" spacing={2}>
-      <Button
-        color="primary"
-        size="small"
-        variant="contained"
-        disabled={is_publish}
-        onClick={() =>
-          dispatch(
-            messageAction.enableMessage.request({ id: id, is_enabled: true })
-          )
-        }
-      >
-        Hiện
-      </Button>
-      <Button
-        color="primary"
-        size="small"
-        variant="contained"
-        disabled={!is_publish}
-        onClick={() =>
-          dispatch(
-            messageAction.enableMessage.request({ id: id, is_enabled: false })
-          )
-        }
-      >
-        Ẩn
-      </Button>
-      <Button
-        color="warning"
-        size="small"
-        variant="contained"
-        onClick={() => onClickEdit(id)}
-      >
-        Sửa
-      </Button>
-      <Button
-        color="error"
-        size="small"
-        variant="contained"
-        onClick={() => dispatch(messageAction.deleteMessage.request({ id }))}
-      >
-        Xóa
-      </Button>
-    </Stack>
-  );
-};
-const columns = (messageTypeList, dispatch, onClickEdit) => [
-  {
-    Header: 'Stt',
-    headerAlign: 'center',
-    align: 'center',
-    accessor: 'index',
-    width: 10
-  },
-  {
-    accessor: 'id'
-  },
-  {
-    Header: 'Loại thông báo',
-    accessor: 'message_type_id',
-    width: 70,
-    Cell: ({ cell }) => RenderMessageName({ cell, messageTypeList })
-  },
-  {
-    Header: 'Tiêu đề',
-    accessor: 'subject',
-    width: 100
-  },
-  {
-    Header: 'Link',
-    accessor: 'target_url',
-    width: 100
-  },
-  {
-    Header: 'Hiển thị',
-    accessor: 'is_publish',
-    Cell: RenderIsActive,
-    width: 40
-  },
-  {
-    Header: 'Ngày cập nhật',
-    accessor: 'updated',
-    width: 40,
-    Cell: ({ cell }) => RenderDate({ cell, dateFormat: defaultDateFormat })
-  },
-  {
-    id: 'actions',
-    width: '20%',
-    Cell: cell => renderFunctions(cell, dispatch, onClickEdit)
-  }
-];
-
 const defaultInput = {
   site_id: 0,
   publish_status: 0,
@@ -200,9 +96,19 @@ const Messages = () => {
   const { messages, refesh, loading, message } = useSelector(
     state => state.message
   );
-  const { items, page, pageCount } = messages;
+  const { items, page, pageCount, total } = messages;
 
   const { messageTypes } = useSelector(state => state.messageType);
+
+  const [openFilterModal, setOpenFilterModal] = useState(false);
+  const [oldRangeDate, setOldRangeDate] = useState(undefined);
+
+  const [useFilter, setUseFilter] = useState(false);
+
+  const [openConfirmation, setOpenConfirmation] = useState(false);
+  const [idToDelete, setIdToDelete] = useState(null);
+
+  const isMobile = useIsMobile();
 
   useEffect(() => {
     if (location.hash) {
@@ -259,6 +165,97 @@ const Messages = () => {
     }
   }, [message]);
 
+  // columns
+  const RenderMessageName = ({ item, messageTypeList }) => {
+    if (messageTypeList.length > 0) {
+      var name = messageTypeList.find(m => m.id == item.message_type_id)?.name;
+      if (name) {
+        return <>{name}</>;
+      }
+    }
+
+    return <></>;
+  };
+
+  const renderFunctions = (item, dispatch, onClickEdit) => {
+    const { id, is_publish } = item;
+    return (
+      <Stack direction="row" spacing={2} justifyContent="flex-end">
+        <CustomButton
+          content="Hiện"
+          size="small"
+          disabled={is_publish}
+          onClick={() =>
+            dispatch(
+              messageAction.enableMessage.request({ id: id, is_enabled: true })
+            )
+          }
+        />
+
+        <CustomButton
+          content="Ẩn"
+          size="small"
+          disabled={!is_publish}
+          onClick={() =>
+            dispatch(
+              messageAction.enableMessage.request({ id: id, is_enabled: false })
+            )
+          }
+        />
+
+        <CustomButton
+          content="Sửa"
+          size="small"
+          onClick={() => onClickEdit(id)}
+        />
+
+        <CustomButton content="Xóa" size="small" onClick={() => onDelete(id)} />
+      </Stack>
+    );
+  };
+  const columns = (messageTypeList, dispatch, onClickEdit) => [
+    {
+      label: 'Stt',
+      align: 'center',
+      id: 'index',
+      minWidth: 10
+    },
+    {
+      label: 'Loại thông báo',
+      id: 'message_type_id',
+      minWidth: 170,
+      render: item => RenderMessageName({ item, messageTypeList })
+    },
+    {
+      label: 'Tiêu đề',
+      id: 'subject',
+      minWidth: 100
+    },
+    {
+      label: 'Link',
+      id: 'target_url',
+      minWidth: 100
+    },
+    {
+      label: 'Hiển thị',
+      id: 'is_publish',
+      type: 'checkbox',
+      minWidth: 40
+    },
+    {
+      label: 'Ngày cập nhật',
+      id: 'updated',
+      minWidth: 40,
+      type: 'datetime'
+    },
+    {
+      id: 'actions',
+      label: 'Thao tác',
+      align: 'right',
+      render: item => renderFunctions(item, dispatch, onClickEdit)
+    }
+  ];
+
   const fetchMessages = (input, offset, limit) => {
     input.offset = offset;
     input.limit = limit;
@@ -305,7 +302,7 @@ const Messages = () => {
     });
   };
 
-  const onPageChange = (e, page) => {
+  const onPageChange = page => {
     let offset = page === 1 ? 0 : (page - 1) * defaultLimit;
     fetchMessages(input, offset, defaultLimit);
   };
@@ -314,133 +311,247 @@ const Messages = () => {
     setInput({ ...input, [value]: event.target.value });
   };
 
-  return (
-    <MainContent>
-      <Box>
-        <Title name="Danh sách thông báo chung" />
-        <Backdrop
-          open={loading}
-          sx={{ zIndex: theme => theme.zIndex.drawer + 1 }}
+  // handle filter when open popup
+  const handleFilterModal = useDefault => {
+    // set default for filters
+    if (useDefault) {
+      setInput(defaultInput);
+      setRangeDate(defaultRangeDate);
+    }
+
+    setUseFilter(true);
+    if (!useDefault) {
+      onClickFind();
+      setOpenFilterModal(false);
+    }
+  };
+
+  const handleCloseModal = () => {
+    setOpenFilterModal(false);
+    setUseFilter(false);
+  };
+
+  const handleOpenModal = () => {
+    setOldRangeDate(rangeDate);
+    setOpenFilterModal(true);
+  };
+
+  // handle delete
+  const onDelete = id => {
+    setOpenConfirmation(true);
+    setIdToDelete(id);
+  };
+  const onConfirmDelete = id => {
+    setOpenConfirmation(false);
+    dispatch(messageAction.deleteMessage.request({ id }));
+  };
+  const onCancelDelete = () => {
+    setOpenConfirmation(false);
+    setIdToDelete(null);
+  };
+
+  const renderContent = () => {
+    return (
+      <>
+        <Stack
+          direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
+          spacing={defaultSpacing}
+          alignItems="center"
         >
-          <CircularProgress />
-        </Backdrop>
-      </Box>
-      <Paper sx={{ padding: 2 }}>
-        <Stack spacing={2}>
-          <Stack direction="row" spacing={2}>
-            <FormControl>
-              <InputLabel id="site_label">Site</InputLabel>
-              <Select
-                labelId="site_label"
-                label="Site"
-                value={input.site_id}
-                sx={defaultWidth}
-                size={defaultSize}
-                onChange={onSelectChange('site_id')}
-              >
-                {sites.map(option => (
-                  <MenuItem key={option.value} value={option.value}>
-                    {option.label}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-            <FormControl>
-              <InputLabel id="date_types_label">Loại ngày</InputLabel>
-              <Select
-                labelId="message_types_label"
-                label="Loại ngày"
-                value={input.date_types}
-                sx={defaultWidth}
-                size={defaultSize}
-                onChange={onSelectChange('date_types')}
-              >
-                {dateTypes.map(messageType => (
-                  <MenuItem key={messageType.value} value={messageType.value}>
-                    {messageType.label}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-            {rangeDate !== undefined && (
-              <DateFilterForm
-                width={200}
-                gap={2}
-                direction="row"
-                size={defaultSize}
-                value={rangeDate}
-                onChange={setRangeDate}
-              />
-            )}
-          </Stack>
-          <Stack direction="row" spacing={2}>
-            <FormControl>
-              <InputLabel id="publish_status_label">Trạng thái</InputLabel>
-              <Select
-                labelId="publish_status_label"
-                label="Trạng thái"
-                value={input.publish_status}
-                sx={defaultWidth}
-                size={defaultSize}
-                onChange={onSelectChange('publish_status')}
-              >
-                {status.map(option => (
-                  <MenuItem key={option.value} value={option.value}>
-                    {option.label}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-            <FormControl>
-              <InputLabel id="message_types_label">Loại thông báo</InputLabel>
-              <Select
-                labelId="message_types_label"
-                label="Loại thông báo"
-                value={messageTypes.length > 0 ? input.message_types : 0}
-                sx={defaultWidth}
-                size={defaultSize}
-                onChange={onSelectChange('message_types')}
-              >
-                <MenuItem key={0} value={0}>
-                  Tất cả
+          <FormControl sx={defaultSx} size={defaultSize}>
+            <InputLabel id="site_label">Site</InputLabel>
+            <Select
+              labelId="site_label"
+              label="Site"
+              value={input.site_id}
+              onChange={onSelectChange('site_id')}
+            >
+              {sites.map(option => (
+                <MenuItem key={option.value} value={option.value}>
+                  {option.label}
                 </MenuItem>
-                {messageTypes.map(messageType => (
-                  <MenuItem key={messageType.id} value={messageType.id}>
-                    {messageType.name}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-            <Button
-              style={{ width: 150, maxHeight: 40 }}
-              variant="contained"
-              onClick={onClickFind}
-              disabled={loading}
+              ))}
+            </Select>
+          </FormControl>
+          <FormControl sx={defaultSx} size={defaultSize}>
+            <InputLabel id="date_types_label">Loại ngày</InputLabel>
+            <Select
+              labelId="message_types_label"
+              label="Loại ngày"
+              value={input.date_types}
+              onChange={onSelectChange('date_types')}
             >
-              Tìm kiếm
-            </Button>
-            <Button
-              style={{ width: 150, maxHeight: 40 }}
-              variant="contained"
-              onClick={onClickAdd}
-              disabled={loading}
-            >
-              Thêm mới
-            </Button>
+              {dateTypes.map(messageType => (
+                <MenuItem key={messageType.value} value={messageType.value}>
+                  {messageType.label}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+        </Stack>
+        <Stack
+          direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
+          alignItems="center"
+          mt={defaultSpacing}
+        >
+          {rangeDate !== undefined && (
+            <DateFilterForm
+              width={250}
+              spacing={defaultSpacing}
+              direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
+              size={defaultSize}
+              value={rangeDate}
+              onChange={setRangeDate}
+            />
+          )}
+        </Stack>
+
+        <Stack
+          direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
+          spacing={{ xs: 1, sm: 2, md: 2 }}
+          alignItems="center"
+          mt={defaultSpacing}
+        >
+          <Stack direction="row" spacing={1}>
+            <CustomButton
+              content="Xóa bộ lọc"
+              hidden={!isMobile}
+              onClick={() => handleFilterModal(true)}
+            />
+            <CustomButton
+              content="Áp dụng"
+              hidden={!isMobile}
+              onClick={() => {
+                handleFilterModal(false);
+              }}
+            />
           </Stack>
         </Stack>
-      </Paper>
-      <DataTable
-        stickyHeader
-        columns={columns(messageTypes, dispatch, onClickEdit)}
-        items={items}
-        limit={defaultLimit}
-        mode="normal"
-        page={page}
-        pageCount={pageCount}
-        onChange={onPageChange}
+      </>
+    );
+  };
+
+  return (
+    <>
+      <Page
+        BreadcrumbRender={
+          <BreadCrumb options={[{ label: 'Danh sách thông báo chung' }]} />
+        }
+      >
+        <CustomButton
+          content="Thêm mới"
+          theme="buttonCreateSm"
+          onClick={onClickAdd}
+          disabled={loading}
+          sx={{ mb: '10px' }}
+        />
+
+        <BackdropLoading loading={loading} />
+
+        <Box fullWidth>
+          <Stack>
+            {isMobile ? (
+              <Dialog
+                fullScreen
+                open={openFilterModal}
+                onClose={handleCloseModal}
+              >
+                <Stack
+                  margin={2}
+                  direction="row"
+                  justifyContent="space-between"
+                >
+                  <>Bộ lọc</>
+                  <Close onClick={handleCloseModal} />
+                </Stack>
+                {renderContent()}
+              </Dialog>
+            ) : (
+              <>{renderContent()}</>
+            )}
+            <Stack
+              direction={{ xs: 'row', sm: 'row' }}
+              spacing={defaultSpacing}
+              alignItems="center"
+            >
+              <FormControl sx={defaultSx} size={defaultSize}>
+                <InputLabel id="publish_status_label">Trạng thái</InputLabel>
+                <Select
+                  labelId="publish_status_label"
+                  label="Trạng thái"
+                  value={input.publish_status}
+                  onChange={onSelectChange('publish_status')}
+                >
+                  {status.map(option => (
+                    <MenuItem key={option.value} value={option.value}>
+                      {option.label}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+              <FormControl sx={defaultSx} size={defaultSize}>
+                <InputLabel id="message_types_label">Loại thông báo</InputLabel>
+                <Select
+                  labelId="message_types_label"
+                  label="Loại thông báo"
+                  value={messageTypes.length > 0 ? input.message_types : 0}
+                  onChange={onSelectChange('message_types')}
+                >
+                  <MenuItem key={0} value={0}>
+                    Tất cả
+                  </MenuItem>
+                  {messageTypes.map(messageType => (
+                    <MenuItem key={messageType.id} value={messageType.id}>
+                      {messageType.name}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+              <CustomButton
+                content="Tìm kiếm"
+                theme="buttonSearchSm"
+                onClick={onClickFind}
+                disabled={loading}
+                showOnlyStartIcon={isMobile}
+              />
+
+              <CustomButton
+                content="Bộ lọc"
+                theme="buttonFilterSm"
+                hidden={!isMobile}
+                onClick={() => handleOpenModal()}
+                showOnlyStartIcon={isMobile}
+              />
+            </Stack>
+          </Stack>
+        </Box>
+      </Page>
+
+      <Box
+        fullWidth
+        isPadding={false}
+        style={{ marginBottom: -14, overflow: 'visible' }}
+      >
+        <SimpleTable
+          columns={columns(messageTypes, dispatch, onClickEdit)}
+          rows={items}
+          page={page}
+          count={pageCount}
+          onPageChange={onPageChange}
+          total={total}
+        />
+      </Box>
+
+      {/* Confirmations */}
+      <Confirmation
+        title="Xác nhận xóa"
+        content="Bạn chắc chắn muốn xóa chứ?"
+        open={openConfirmation}
+        data={idToDelete}
+        onConfirm={onConfirmDelete}
+        onCancel={onCancelDelete}
       />
-    </MainContent>
+    </>
   );
 };
 

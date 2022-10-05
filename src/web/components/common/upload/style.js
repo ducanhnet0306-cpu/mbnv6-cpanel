@@ -103,6 +103,7 @@ export const UploadImageWrapper = styled.div`
   flex-direction: column;
   justify-content: center;
   align-items: center;
+  background: white;
   span {
     color: var(--default);
     font-size: 12px;
