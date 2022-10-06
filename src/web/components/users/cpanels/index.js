@@ -4,7 +4,7 @@ import { StepContent } from '@mui/material';
 import { Step } from '@mui/material';
 import { Stepper } from '@mui/material';
 import { Checkbox, FormControlLabel, Stack, TextField } from '@mui/material';
-import { BackdropLoading, Loading, PhoneInput } from 'components/common';
+import { BackdropLoading, PhoneInput } from 'components/common';
 import CustomButton from 'components/common/custom-button';
 import CustomStepLabel from 'components/common/custom-steplabel';
 import { BreadCrumb, Page } from 'components/layout/common';
@@ -67,10 +67,10 @@ const defaultValues = {
   skype: '',
   adbooking: '',
   agency: '',
-  is_sales: true,
+  is_sales: false,
   enabled: true,
-  is_sales_lead: true,
-  is_sales_account: true,
+  is_sales_lead: false,
+  is_sales_account: false,
   department_id: 209
 };
 
@@ -113,6 +113,9 @@ export function UsersCpanel() {
     const { user_id } = parse(location.hash, { parseNumbers: true });
     return user_id;
   });
+
+  const [isLeadDisable, setIsLeadDisable] = useState(false);
+  const [isAccountDisable, setIsAccountDisable] = useState(false);
 
   const { addCpanel, getCpanel, putCpanel, checkPhone, step } = useSelector(
     x => x.userCpanel
@@ -468,6 +471,8 @@ export function UsersCpanel() {
                       onChange={onChange}
                       checked={value}
                       inputRef={ref}
+                      onClick={() => setIsLeadDisable(!isLeadDisable)}
+                      disabled={isAccountDisable}
                     />
                   }
                   label="Lead"
@@ -485,6 +490,8 @@ export function UsersCpanel() {
                       onChange={onChange}
                       checked={value}
                       inputRef={ref}
+                      onClick={() => setIsAccountDisable(!isAccountDisable)}
+                      disabled={isLeadDisable}
                     />
                   }
                   label="Account"
