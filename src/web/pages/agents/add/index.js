@@ -229,6 +229,7 @@ function TableBox() {
     bank_account_name: '',
     bank_account_no: '',
     bank_name: '',
+    code: '',
     city_id: 0,
     commission_type_id: 0,
     description: '',
@@ -406,6 +407,19 @@ function TableBox() {
               <TextField
                 {...field}
                 label="Tên đại lý"
+                sx={!isMobile ? defaultSx : defaultMaxSx}
+                size={defaultSize}
+              />
+            )}
+          />
+
+          <Controller
+            name="id_card"
+            control={control}
+            render={({ field }) => (
+              <TextField
+                {...field}
+                label="CMND/CCCD"
                 sx={!isMobile ? defaultSx : defaultMaxSx}
                 size={defaultSize}
               />

@@ -28,8 +28,8 @@ import { BreadCrumb, Page } from 'components/layout/common';
 
 const defaultSize = 'small';
 const defaultSpacing = 3;
-const defaultSx = { width: 300, background: 'white' };
-const collapseWidth = '340px';
+const defaultSx = { width: '100%', background: 'white' };
+const collapseWidth = '500px';
 const BC_data = [{ label: 'Chỉnh sửa tài khoản đại lý' }];
 
 const formDefaultValues = {
@@ -41,6 +41,7 @@ const formDefaultValues = {
   bank_account_name: '',
   bank_account_no: '',
   bank_name: '',
+  code: '',
   city_id: '',
   commission_type_id: '',
   description: '',
@@ -150,7 +151,7 @@ const EditAgent = () => {
     <>
       <Page BreadcrumbRender={<BreadCrumb options={BC_data} />}>
         <form onSubmit={handleSubmit(onSubmit)}>
-          <Stack spacing={defaultSpacing}>
+          <Stack spacing={defaultSpacing} sx={{ maxWidth: 500 }}>
             <CollapseList title="Thông tin" maxWidth={collapseWidth}>
               {watch('parent_id') > 0 && (
                 <CollapseListItem>
@@ -244,6 +245,21 @@ const EditAgent = () => {
 
               <CollapseListItem>
                 <Controller
+                  name="id_card"
+                  control={control}
+                  render={({ field }) => (
+                    <TextField
+                      {...field}
+                      sx={defaultSx}
+                      label="CMND/CCCD"
+                      size={defaultSize}
+                    />
+                  )}
+                />
+              </CollapseListItem>
+
+              <CollapseListItem>
+                <Controller
                   name="payment_account"
                   control={control}
                   render={({ field }) => (
@@ -274,7 +290,7 @@ const EditAgent = () => {
               </CollapseListItem>
 
               <CollapseListItem>
-                <FormControl>
+                <FormControl sx={defaultSx}>
                   <InputLabel id="cities">Tỉnh/Thành</InputLabel>
                   <Controller
                     name="city_id"
@@ -291,7 +307,6 @@ const EditAgent = () => {
                         labelId="cities"
                         label="Tỉnh/Thành"
                         variant="outlined"
-                        sx={defaultSx}
                         size={defaultSize}
                       >
                         {cities.map(option => (
@@ -500,15 +515,24 @@ const EditAgent = () => {
                 />
               )}
             />
-          </Stack>
 
-          <Stack spacing={defaultSpacing} direction="row" sx={{ marginTop: 3 }}>
-            <CustomButton
-              theme="buttonBackSm"
-              content="Quay lại"
-              onClick={() => router.back()}
-            />
-            <CustomButton type="submit" content="Lưu" />
+            <Stack
+              spacing={defaultSpacing}
+              direction="row"
+              sx={{ marginTop: 2 }}
+              justifyContent="space-between"
+            >
+              <CustomButton
+                theme="buttonBackSm"
+                content="Quay lại"
+                onClick={() => router.back()}
+              />
+              <CustomButton
+                type="submit"
+                theme="buttonUpdateSm"
+                content="Lưu"
+              />
+            </Stack>
           </Stack>
         </form>
       </Page>
