@@ -13,7 +13,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { userCpanelAction } from 'redux/actions';
-import { BackdropLoading, SelectFilter } from 'components/common';
+import { BackdropLoading, Confirmation, SelectFilter } from 'components/common';
 import SimpleTable from 'components/common/simple-table-design';
 import CustomButton from 'components/common/custom-button';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
@@ -52,9 +52,8 @@ export default function UsersCpanels() {
   const { result: roleList } = getRoles;
   const { result: cpanelList } = getCpanels;
 
-  // const [isSales, setIsSales] = useState(false);
-  // const [isSalesLead, setIsSalesLead] = useState(false);
-  // const [isSalesAccount, setIsSalesAccount] = useState(false);
+  const [openConfirmation, setOpenConfirmation] = useState(false);
+  const [idToDelete, setIdToDelete] = useState(null);
 
   const currentParamsRef = useRef({});
 
@@ -144,16 +143,22 @@ export default function UsersCpanels() {
     }
   }, [deleteCpanel.result]);
 
+  // delete popup
+  const onDelete = id => {
+    setOpenConfirmation(true);
+    setIdToDelete(id);
+  };
+  const onConfirmDelete = id => {
+    setOpenConfirmation(false);
+    dispatch(userCpanelAction.deleteCpanel.request({ id }));
+  };
+  const onCancelDelete = () => {
+    setOpenConfirmation(false);
+    setIdToDelete(null);
+  };
+
   // define column of table
   const columns = useMemo(() => {
-    function handleDelete(id) {
-      let text = 'Bạn có chắc sẽ thực hiện xóa chứ?';
-      if (!confirm(text)) {
-        return;
-      }
-      dispatch(userCpanelAction.deleteCpanel.request({ id }));
-    }
-
     return [
       { id: 'index', type: 'index', label: 'STT', minWidth: 70 },
       { id: 'phone', label: 'Điện thoại', minWidth: 140 },
@@ -217,7 +222,7 @@ export default function UsersCpanels() {
                 width={70}
                 content="Xóa"
                 onClick={() => {
-                  handleDelete(item.id);
+                  onDelete(item.id);
                 }}
               />
             </Stack>
@@ -263,7 +268,7 @@ export default function UsersCpanels() {
       offset: input.offset,
       is_sales: is_sales,
       is_sales_lead: is_sales_lead,
-      is_sale_account: is_sales_account
+      is_sales_account: is_sales_account
     };
     if (offset >= 0) {
       handleChange('offset')(offset);
@@ -277,14 +282,7 @@ export default function UsersCpanels() {
 
   // Loading initial
   if (getRoles.loading || !roleList) {
-    return (
-      <Backdrop
-        sx={{ color: '#fff', zIndex: theme => theme.zIndex.drawer + 1 }}
-        open
-      >
-        <CircularProgress color="inherit" />
-      </Backdrop>
-    );
+    return <BackdropLoading loading={getRoles.loading} />;
   }
 
   return (
@@ -296,7 +294,7 @@ export default function UsersCpanels() {
         sx={{ marginBottom: '10px' }}
       />
 
-      <BackdropLoading loading={getRoles.loading} />
+      <BackdropLoading loading={getCpanels.loading} />
       <Box fullWidth>
         {/* Filter */}
         <Stack
@@ -370,6 +368,7 @@ export default function UsersCpanels() {
                   }
                   inputProps={{ 'aria-label': 'controlled' }}
                   sx={{ width: 50 }}
+                  disabled={input.is_sales_account ? true : false}
                 />
               }
               label="Lead"
@@ -384,6 +383,7 @@ export default function UsersCpanels() {
                   }
                   inputProps={{ 'aria-label': 'controlled' }}
                   sx={{ width: 50 }}
+                  disabled={input.is_sales_lead ? true : false}
                 />
               }
               label="Account"
@@ -410,6 +410,16 @@ export default function UsersCpanels() {
           onPageChange={handleChange('page')}
         />
       </Box>
+
+      {/* Confirmations */}
+      <Confirmation
+        title="Xác nhận xóa"
+        content="Bạn chắc chắn muốn xóa chứ?"
+        open={openConfirmation}
+        data={idToDelete}
+        onConfirm={onConfirmDelete}
+        onCancel={onCancelDelete}
+      />
     </Page>
   );
 }
