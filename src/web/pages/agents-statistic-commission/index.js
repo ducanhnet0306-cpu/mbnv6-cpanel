@@ -222,7 +222,7 @@ export default function Listing() {
         id: 'contract_date',
         label: 'Ngày ký',
         minWidth: 90,
-        type: CellTypes.Date
+        type: 'datetime'
       },
       {
         id: 'commission_type_name',
@@ -231,21 +231,21 @@ export default function Listing() {
       },
       {
         id: 'deposit_amount',
-        type: CellTypes.Money,
+        type: 'money',
         label: 'Tiền nạp',
         align: 'right',
         minWidth: 90
       },
       {
         id: 'refund_amount',
-        type: CellTypes.Money,
+        type: 'money',
         label: 'Tiền huỷ',
         align: 'right',
         minWidth: 90
       },
       {
         id: 'amount',
-        type: CellTypes.Money,
+        type: 'money',
         label: 'Hoa hồng',
         align: 'right',
         minWidth: 90
@@ -264,14 +264,13 @@ export default function Listing() {
   const handleFilterModal = (e, useDefault) => {
     // set default for filters
     if (useDefault) {
-      let defaultInput = {
+      setInput({
+        ...input,
         statistic_date: getOnlyDate(firstDay),
-        manage_data: { manage_id: -1, type: -1 },
         commission_type_id: 0,
         keyword_type: 1,
         keyword: ''
-      };
-      setInput(defaultInput);
+      });
     }
     // setUseFilter(true);
     if (!useDefault) {
@@ -282,7 +281,7 @@ export default function Listing() {
 
   const renderContent = () => {
     return (
-      <Stack m={isMobile ? (0, 2) : null}>
+      <Stack ack m={isMobile ? (0, 2) : null}>
         <Stack
           direction={isMobile ? 'column' : 'row'}
           spacing={defaultSpacing}
@@ -387,48 +386,52 @@ export default function Listing() {
         ) : (
           <>{renderContent()}</>
         )}
-        <Stack direction="row" gap={2}>
-          <SelectFilter
-            label="Loại từ khoá"
-            dataSource={KeywordTypeData}
-            onChange={handleChange('keyword_type')}
-            value={input.keyword_type}
-            size={defaultSize}
-            sx={!isMobile ? defaultSx : { width: '100%' }}
-          />
+        <Stack direction={{ xs: 'column', md: 'row' }} gap={2}>
+          <Stack direction="row" spacing={2}>
+            <SelectFilter
+              label="Loại từ khoá"
+              dataSource={KeywordTypeData}
+              onChange={handleChange('keyword_type')}
+              value={input.keyword_type}
+              size={defaultSize}
+              sx={!isMobile ? defaultSx : { width: '100%' }}
+            />
 
-          <TextField
-            label="Từ khoá"
-            onChange={handleBlur}
-            value={input.keyword}
-            size={defaultSize}
-            sx={!isMobile ? defaultSx : { width: '100%' }}
-          />
-          <CustomButton
-            content="Bộ lọc"
-            theme="buttonFilterSm"
-            onClick={() => handleOpenModal()}
-            showOnlyStartIcon={isMobile}
-            hidden={!isMobile}
-          />
-          <CustomButton
-            content="Tìm kiếm"
-            theme="buttonSearchSm"
-            onClick={() => handleSearch({ offset: 0 })}
-            showOnlyStartIcon={isMobile}
-            disabled={
-              getStatisticCommissionListing.loading ||
-              input.statistic_date === null ||
-              input.manage_data.manage_id === null
-            }
-          />
+            <TextField
+              label="Từ khoá"
+              onChange={handleBlur}
+              value={input.keyword}
+              size={defaultSize}
+              sx={!isMobile ? defaultSx : { width: '100%' }}
+            />
+          </Stack>
+          <Stack direction="row" gap={2}>
+            <CustomButton
+              content="Bộ lọc"
+              theme="buttonFilterSm"
+              onClick={() => handleOpenModal()}
+              showOnlyStartIcon={isMobile}
+              hidden={!isMobile}
+            />
+            <CustomButton
+              content="Tìm kiếm"
+              theme="buttonSearchSm"
+              onClick={() => handleSearch({ offset: 0 })}
+              showOnlyStartIcon={isMobile}
+              disabled={
+                getStatisticCommissionListing.loading ||
+                input.statistic_date === null ||
+                input.manage_data.manage_id === null
+              }
+            />
 
-          <CustomButton
-            width={70}
-            onClick={handleDownload}
-            disabled={!result?.items}
-            content={<FileDownloadIcon />}
-          />
+            <CustomButton
+              width={70}
+              onClick={handleDownload}
+              disabled={!result?.items}
+              content={<FileDownloadIcon />}
+            />
+          </Stack>
         </Stack>
       </Box>
       {typeResult && (

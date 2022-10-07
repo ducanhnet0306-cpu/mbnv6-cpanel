@@ -18,6 +18,7 @@ export const linkAction = {
   loadLinkCache: { ...createRequestTypes('LINK_LOAD_LINK_CACHE') },
   LINK_CLEAN_MESSAGES: 'LINK_CLEAN_MESSAGES',
   cleanMessages: () => action(linkAction.LINK_CLEAN_MESSAGES, {}),
+  getLinkConfig: { ...createRequestTypes('LINK_GET_LINK_CONFIG') },
 
   saga: {
     *watchAll() {
@@ -30,7 +31,8 @@ export const linkAction = {
         saga.watchGetLinksByParentId,
         saga.watchGetLinkTypes,
         saga.watchSetDisplayLink,
-        saga.watchLoadLinkCache
+        saga.watchLoadLinkCache,
+        saga.watchGetLinkConfig
       ];
 
       yield utilAction.watchAll(items);
@@ -69,6 +71,10 @@ export const linkAction = {
 
     *watchLoadLinkCache() {
       yield takeEvery(linkAction.loadLinkCache.REQUEST, loadLinkCache);
+    },
+
+    *watchGetLinkConfig() {
+      yield takeEvery(linkAction.getLinkConfig.REQUEST, getLinkConfig);
     }
   }
 };
@@ -105,4 +111,9 @@ const setDisplayLink = utilAction.bind(
 const loadLinkCache = utilAction.bind(
   linkAction.loadLinkCache,
   linkServices.loadLinkCache
+);
+
+const getLinkConfig = utilAction.bind(
+  linkAction.getLinkConfig,
+  linkServices.getLinkConfig
 );

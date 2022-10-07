@@ -231,6 +231,16 @@ export function UsersCpanel() {
     return '';
   }
 
+  const handleSetValue = (value, type) => {
+    if (type == 1) {
+      setIsLeadDisable(value);
+    } else {
+      setIsAccountDisable(value);
+    }
+
+    return value;
+  };
+
   const AddUpdateCpanel = (
     <>
       {/* Editable */}
@@ -464,39 +474,41 @@ export function UsersCpanel() {
             <Controller
               name="is_sales_lead"
               control={control}
-              render={({ field: { onChange, onBlur, value, ref } }) => (
-                <FormControlLabel
-                  control={
-                    <Checkbox
-                      onChange={onChange}
-                      checked={value}
-                      inputRef={ref}
-                      onClick={() => setIsLeadDisable(!isLeadDisable)}
-                      disabled={isAccountDisable}
-                    />
-                  }
-                  label="Lead"
-                />
-              )}
+              render={({ field: { onChange, onBlur, value, ref } }) => {
+                return (
+                  <FormControlLabel
+                    control={
+                      <Checkbox
+                        onChange={onChange}
+                        checked={handleSetValue(value, 1)}
+                        inputRef={ref}
+                        disabled={isAccountDisable}
+                      />
+                    }
+                    label="Lead"
+                  />
+                );
+              }}
             />
 
             <Controller
               name="is_sales_account"
               control={control}
-              render={({ field: { onChange, onBlur, value, ref } }) => (
-                <FormControlLabel
-                  control={
-                    <Checkbox
-                      onChange={onChange}
-                      checked={value}
-                      inputRef={ref}
-                      onClick={() => setIsAccountDisable(!isAccountDisable)}
-                      disabled={isLeadDisable}
-                    />
-                  }
-                  label="Account"
-                />
-              )}
+              render={({ field: { onChange, onBlur, value, ref } }) => {
+                return (
+                  <FormControlLabel
+                    control={
+                      <Checkbox
+                        onChange={onChange}
+                        checked={handleSetValue(value, 0)}
+                        inputRef={ref}
+                        disabled={isLeadDisable}
+                      />
+                    }
+                    label="Account"
+                  />
+                );
+              }}
             />
 
             <Controller

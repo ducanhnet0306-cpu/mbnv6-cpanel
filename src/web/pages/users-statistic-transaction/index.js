@@ -1,5 +1,5 @@
 import FileDownloadIcon from '@mui/icons-material/FileDownload';
-import { Close } from '@mui/icons-material';
+import { Close, Input } from '@mui/icons-material';
 import { Dialog, Stack, TextField, Button } from '@mui/material';
 import {
   BackdropLoading,
@@ -316,16 +316,15 @@ export default function Listing() {
   const handleFilterModal = (e, useDefault) => {
     // set default for filters
     if (useDefault) {
-      let defaultInput = {
+      setInput({
+        ...input,
         statistic_date: getOnlyDate(firstDay),
         amount_type: 'all',
         balance_amount_start: 0,
         balance_amount_end: 0,
-        manage_data: { manage_id: -1, type: -1 },
         keyword_type: 1,
         keyword: ''
-      };
-      setInput(defaultInput);
+      });
     }
     // setUseFilter(true);
     if (!useDefault) {
@@ -336,7 +335,7 @@ export default function Listing() {
 
   const renderContent = () => {
     return (
-      <Stack m={isMobile ? (0, 2) : null}>
+      <Stack alignItems={isMobile ? 'center' : ''}>
         <Stack
           direction={isMobile ? 'column' : 'row'}
           spacing={defaultSpacing}
@@ -349,7 +348,7 @@ export default function Listing() {
             onChange={handleChange('statistic_date')}
             error={input.statistic_date === null}
             size={defaultSize}
-            sx={!isMobile ? defaultSx : { width: '100%' }}
+            sx={defaultSx}
           />
 
           <SelectFilter
@@ -358,10 +357,10 @@ export default function Listing() {
             onChange={handleChange('amount_type')}
             value={input.amount_type}
             size={defaultSize}
-            sx={!isMobile ? defaultSx : { width: '100%' }}
+            sx={defaultSx}
           />
 
-          <Stack sx={!isMobile ? { width: 250 } : { width: '100%' }}>
+          <Stack>
             <MoneyTextBox
               label="Số tiền từ"
               value={input.balance_amount_start}
@@ -369,10 +368,10 @@ export default function Listing() {
               error={input.balance_amount_start > input.balance_amount_end}
               errorMessage=" "
               disabled={input.amount_type === 'all'}
-              sx={{ width: '100%' }}
+              sx={defaultSx}
             />
           </Stack>
-          <Stack sx={!isMobile ? { width: 250 } : { width: '100%' }}>
+          <Stack>
             <MoneyTextBox
               label="Số tiền đến"
               value={input.balance_amount_end}
@@ -380,7 +379,7 @@ export default function Listing() {
               error={input.balance_amount_start > input.balance_amount_end}
               errorMessage=" "
               disabled={input.amount_type === 'all'}
-              sx={{ width: '100%' }}
+              sx={defaultSx}
             />
           </Stack>
         </Stack>
@@ -389,7 +388,7 @@ export default function Listing() {
           spacing={defaultSpacing}
           mb={2}
         >
-          <Stack sx={!isMobile ? { width: 516 } : { width: '100%' }}>
+          <Stack sx={defaultSx}>
             <NVCSSelection
               value={input.manage_data}
               onChange={handleChange('manage_data')}
@@ -406,7 +405,7 @@ export default function Listing() {
             onChange={handleChange('keyword_type')}
             value={input.keyword_type}
             size={defaultSize}
-            sx={!isMobile ? defaultSx : { width: '100%' }}
+            sx={defaultSx}
           />
 
           <TextField
@@ -414,7 +413,7 @@ export default function Listing() {
             onChange={handleBlur}
             value={input.keyword}
             size={defaultSize}
-            sx={!isMobile ? defaultSx : { width: '100%' }}
+            sx={defaultSx}
           />
         </Stack>
         {isMobile && (
@@ -450,7 +449,7 @@ export default function Listing() {
       <BackdropLoading loading={getStatisticTransactionListing.loading} />
       <Box fullWidth>
         {isMobile ? (
-          <Dialog fullWidth open={openFilterModal} onClose={handleCloseModal}>
+          <Dialog fullScreen open={openFilterModal} onClose={handleCloseModal}>
             <Stack
               direction="row"
               justifyContent="space-between"
@@ -466,16 +465,16 @@ export default function Listing() {
         ) : (
           <>{renderContent()}</>
         )}
-        <Stack direction="row" gap={2}>
+        <Stack direction={{ xs: 'column', md: 'row' }} gap={2}>
           {isMobile && (
-            <>
+            <Stack direction="row" spacing={2}>
               <SelectFilter
                 label="Loại từ khoá"
                 dataSource={KeywordTypeData}
                 onChange={handleChange('keyword_type')}
                 value={input.keyword_type}
                 size={defaultSize}
-                sx={!isMobile ? defaultSx : { width: '100%' }}
+                sx={defaultSx}
               />
 
               <TextField
@@ -484,36 +483,39 @@ export default function Listing() {
                 onChange={handleBlur}
                 value={input.keyword}
                 size={defaultSize}
-                sx={!isMobile ? defaultSx : { width: '100%' }}
+                sx={defaultSx}
               />
-            </>
+            </Stack>
           )}
-          <CustomButton
-            content="Bộ lọc"
-            theme="buttonFilterSm"
-            onClick={() => handleOpenModal()}
-            showOnlyStartIcon={isMobile}
-            hidden={!isMobile}
-          />
-          <CustomButton
-            content="Tìm kiếm"
-            theme="buttonSearchSm"
-            onClick={() => handleSearch({ offset: 0 })}
-            showOnlyStartIcon={isMobile}
-            disabled={
-              getStatisticTransactionListing.loading ||
-              input.statistic_date === null ||
-              input.manage_data.manage_id === null ||
-              input.balance_amount_start > input.balance_amount_end
-            }
-          />
 
-          <CustomButton
-            width={70}
-            onClick={handleDownload}
-            disabled={!result?.items}
-            content={<FileDownloadIcon />}
-          />
+          <Stack direction="row" gap={2}>
+            <CustomButton
+              content="Bộ lọc"
+              theme="buttonFilterSm"
+              onClick={() => handleOpenModal()}
+              showOnlyStartIcon={isMobile}
+              hidden={!isMobile}
+            />
+            <CustomButton
+              content="Tìm kiếm"
+              theme="buttonSearchSm"
+              onClick={() => handleSearch({ offset: 0 })}
+              showOnlyStartIcon={isMobile}
+              disabled={
+                getStatisticTransactionListing.loading ||
+                input.statistic_date === null ||
+                input.manage_data.manage_id === null ||
+                input.balance_amount_start > input.balance_amount_end
+              }
+            />
+
+            <CustomButton
+              width={70}
+              onClick={handleDownload}
+              disabled={!result?.items}
+              content={<FileDownloadIcon />}
+            />
+          </Stack>
         </Stack>
       </Box>
       {result?.items && (

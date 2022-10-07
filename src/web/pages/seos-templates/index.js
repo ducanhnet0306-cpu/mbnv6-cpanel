@@ -168,6 +168,7 @@ const Seo = () => {
   const { streetsByDistrictId } = useSelector(state => state.street);
   const { projects } = useSelector(state => state.project);
   const [districts, setDistricts] = useState([]);
+  const [disable, setDisable] = useState(true);
 
   // Function
 
@@ -468,7 +469,7 @@ const Seo = () => {
       districtIds.forEach(districtId => {
         districts.push(citiesConfigs[districtId]);
       });
-      setDistricts(districts);
+      // setDistricts(districts);
     }
   }, [citiesConfigs]);
 
@@ -586,45 +587,56 @@ const Seo = () => {
             </Select>
           </FormControl>
 
-          <FormControl sx={!isMobile ? defaultSx : { width: '100%' }}>
-            <InputLabel id="is_active">Trạng thái</InputLabel>
-            <Select
-              labelId="is_active"
-              label="Trạng thái"
-              size={defaultSize}
-              MenuProps={MenuProps}
-              value={
-                input?.publish_status !== undefined ? input.publish_status : 0
-              }
-              onChange={handleChange('publish_status')}
-            >
-              {is_active.map(option => (
-                <MenuItem key={option.value} value={option.value}>
-                  {option.label}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
-
-          <FormControl sx={!isMobile ? defaultSx : { width: '100%' }}>
-            <InputLabel id="active_approve">Trạng thái phê duyệt</InputLabel>
-            <Select
-              labelId="active_approve"
-              label="Trạng thái phê duyệt"
-              size={defaultSize}
-              MenuProps={MenuProps}
-              value={
-                input?.approve_status !== undefined ? input.approve_status : 0
-              }
-              onChange={handleChange('approve_status')}
-            >
-              {active_approve.map(option => (
-                <MenuItem key={option.value} value={option.value}>
-                  {option.label}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
+          {!isMobile ? (
+            <>
+              <FormControl sx={!isMobile ? defaultSx : { width: '100%' }}>
+                <InputLabel id="is_active">Trạng thái</InputLabel>
+                <Select
+                  labelId="is_active"
+                  label="Trạng thái"
+                  size={defaultSize}
+                  MenuProps={MenuProps}
+                  value={
+                    input?.publish_status !== undefined
+                      ? input.publish_status
+                      : 0
+                  }
+                  onChange={handleChange('publish_status')}
+                >
+                  {is_active.map(option => (
+                    <MenuItem key={option.value} value={option.value}>
+                      {option.label}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+              <FormControl sx={!isMobile ? defaultSx : { width: '100%' }}>
+                <InputLabel id="active_approve">
+                  Trạng thái phê duyệt
+                </InputLabel>
+                <Select
+                  labelId="active_approve"
+                  label="Trạng thái phê duyệt"
+                  size={defaultSize}
+                  MenuProps={MenuProps}
+                  value={
+                    input?.approve_status !== undefined
+                      ? input.approve_status
+                      : 0
+                  }
+                  onChange={handleChange('approve_status')}
+                >
+                  {active_approve.map(option => (
+                    <MenuItem key={option.value} value={option.value}>
+                      {option.label}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+            </>
+          ) : (
+            ''
+          )}
         </Stack>
         {showCategoryFilter && getCategoryConfig.result !== null && (
           <Stack
@@ -790,6 +802,57 @@ const Seo = () => {
             />
           )}
         </Stack>
+
+        {isMobile ? (
+          <Stack
+            direction={!isMobile ? 'row' : 'column'}
+            spacing={defaultSpacing}
+            mb={2}
+          >
+            <FormControl sx={!isMobile ? defaultSx : { width: '100%' }}>
+              <InputLabel id="is_active">Trạng thái</InputLabel>
+              <Select
+                labelId="is_active"
+                label="Trạng thái"
+                size={defaultSize}
+                MenuProps={MenuProps}
+                value={
+                  input?.publish_status !== undefined ? input.publish_status : 0
+                }
+                onChange={handleChange('publish_status')}
+              >
+                {is_active.map(option => (
+                  <MenuItem key={option.value} value={option.value}>
+                    {option.label}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+
+            <FormControl sx={!isMobile ? defaultSx : { width: '100%' }}>
+              <InputLabel id="active_approve">Trạng thái phê duyệt</InputLabel>
+              <Select
+                labelId="active_approve"
+                label="Trạng thái phê duyệt"
+                size={defaultSize}
+                MenuProps={MenuProps}
+                value={
+                  input?.approve_status !== undefined ? input.approve_status : 0
+                }
+                onChange={handleChange('approve_status')}
+              >
+                {active_approve.map(option => (
+                  <MenuItem key={option.value} value={option.value}>
+                    {option.label}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+          </Stack>
+        ) : (
+          ''
+        )}
+
         <Stack direction="row" justifyContent="center" spacing={defaultSpacing}>
           <CustomButton
             content="Xóa bộ lọc"
@@ -820,6 +883,7 @@ const Seo = () => {
       render: item => renderPage(item)
     },
     {
+      id: 'info',
       label: 'Heading/Title/Description/Keyword',
       minWidth: 400,
       render: item => renderInfo(item)
