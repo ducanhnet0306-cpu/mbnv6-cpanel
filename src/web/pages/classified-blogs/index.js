@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Stack, FormControl, TextField } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
-import { parse, stringify } from 'query-string';
+import { stringify } from 'query-string';
 import { BackdropLoading, CustomButton } from 'components/common';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
 import { classifiedBlogAction } from 'redux/actions';
@@ -10,6 +10,7 @@ import { useRouter } from 'next/router';
 import SimpleTable from 'components/common/simple-table-design';
 import { Confirmation } from 'components/common';
 import Head from 'next/head';
+import { parseHashLocation } from 'utils/util';
 import { Controller, useForm } from 'react-hook-form';
 import { useIsMobile } from 'hooks';
 
@@ -17,9 +18,6 @@ const defaultSize = 'small';
 const defaultLimit = 20;
 const defaultPage = 1;
 const defaultSx = { width: 300 };
-const formDefaultValues = {
-  code: ''
-};
 
 const GetClassifiedBlogs = () => {
   // Init.
@@ -38,7 +36,7 @@ const GetClassifiedBlogs = () => {
     useSelector(state => state.classifiedBlog);
 
   const { control, handleSubmit, reset, getValues } = useForm({
-    defaultValues: formDefaultValues,
+    defaultValues: { code: '' },
     mode: 'onBlur'
   });
 
@@ -51,8 +49,6 @@ const GetClassifiedBlogs = () => {
       setCurPage(data.offset / data.limit + 1);
       reset(data);
       dispatch(classifiedBlogAction.getClassifiedBlogs.request(data));
-    } else {
-      setCurPage(defaultPage);
     }
   }, []);
 
