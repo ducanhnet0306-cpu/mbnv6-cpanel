@@ -360,7 +360,7 @@ export default function Listing() {
             sx={defaultSx}
           />
 
-          <Stack>
+          <Stack sx={!isMobile ? { width: 250 } : { width: '100%' }}>
             <MoneyTextBox
               label="Số tiền từ"
               value={input.balance_amount_start}
@@ -368,10 +368,10 @@ export default function Listing() {
               error={input.balance_amount_start > input.balance_amount_end}
               errorMessage=" "
               disabled={input.amount_type === 'all'}
-              sx={defaultSx}
+              sx={{ width: '100%' }}
             />
           </Stack>
-          <Stack>
+          <Stack sx={!isMobile ? { width: 250 } : { width: '100%' }}>
             <MoneyTextBox
               label="Số tiền đến"
               value={input.balance_amount_end}
@@ -379,7 +379,7 @@ export default function Listing() {
               error={input.balance_amount_start > input.balance_amount_end}
               errorMessage=" "
               disabled={input.amount_type === 'all'}
-              sx={defaultSx}
+              sx={{ width: '100%' }}
             />
           </Stack>
         </Stack>
@@ -388,7 +388,7 @@ export default function Listing() {
           spacing={defaultSpacing}
           mb={2}
         >
-          <Stack sx={defaultSx}>
+          <Stack sx={!isMobile ? { width: 516 } : { width: '100%' }}>
             <NVCSSelection
               value={input.manage_data}
               onChange={handleChange('manage_data')}
