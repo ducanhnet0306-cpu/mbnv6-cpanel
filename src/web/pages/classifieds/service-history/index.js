@@ -2,10 +2,6 @@ import { useDispatch, useSelector } from 'react-redux';
 import { classifiedAction, classifiedScheduleAction } from 'redux/actions';
 import { useEffect, useState } from 'react';
 import {
-  DataTable,
-  Title,
-  RenderDate,
-  ButtonCells,
   Confirmation,
   NumberInput,
   BackdropLoading,
@@ -16,7 +12,7 @@ import {
 import { parse } from 'query-string';
 import { toast } from 'react-toastify';
 import { defaultDateFormat, isDateValid, MSG_TYPES } from 'utils';
-import { Button, Stack, TextField } from '@mui/material';
+import { Stack, TextField } from '@mui/material';
 import { useRouter } from 'next/router';
 import { DatePicker } from '@mui/lab';
 import { addDays } from 'date-fns';
@@ -396,7 +392,9 @@ const ServiceHistory = () => {
   return (
     <Page
       BreadcrumbRender={
-        <BreadCrumb options={[{ label: 'Danh sách lịch sử dịch vụ' }]} />
+        <BreadCrumb
+          options={[{ label: 'Danh sách tin' }, { label: 'Lịch sử dịch vụ' }]}
+        />
       }
     >
       <BackdropLoading
