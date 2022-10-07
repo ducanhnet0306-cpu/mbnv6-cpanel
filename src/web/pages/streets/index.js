@@ -22,7 +22,7 @@ import { DeviceWidth, MSG_TYPES } from 'utils';
 import { BackdropLoading, SimpleTable } from 'components/common';
 
 const defaultSize = 'small';
-const defaultSpacing = 3;
+const defaultSpacing = 2;
 const defaultSx = { width: 300 };
 const defaultLimit = 200;
 const defaultPage = 1;
@@ -266,106 +266,112 @@ const Streets = () => {
 
         <Box fullWidth>
           <form onSubmit={handleSubmit(onSubmit)}>
-            <Stack
-              direction={{ xs: 'column', sm: 'row' }}
-              spacing={{ xs: 1, sm: 2, md: 2 }}
-              alignItems="center"
-            >
-              <FormControl
-                sx={!isMobile ? defaultSx : { width: '200px' }}
-                size={defaultSize}
+            <Stack spacing={{ xs: 1, sm: 2, md: 2 }}>
+              <Stack
+                direction={{ xs: 'column', sm: 'row' }}
+                spacing={{ xs: 1, sm: 2, md: 2 }}
+                alignItems="center"
               >
-                <InputLabel id="city_label">Tỉnh/thành</InputLabel>
-                <Controller
-                  name="city_id"
-                  control={control}
-                  render={({ field }) => (
-                    <Select
-                      {...field}
-                      labelId="city_label"
-                      label="Tỉnh/thành"
-                      onChange={e => onCityChange(e, field)}
-                    >
-                      {cities.map(item => (
-                        <MenuItem key={item.id} value={item.id}>
-                          {item.name}
-                        </MenuItem>
-                      ))}
-                    </Select>
-                  )}
-                />
-              </FormControl>
+                <FormControl
+                  sx={!isMobile ? defaultSx : { width: '200px' }}
+                  size={defaultSize}
+                >
+                  <InputLabel id="city_label">Tỉnh/thành</InputLabel>
+                  <Controller
+                    name="city_id"
+                    control={control}
+                    render={({ field }) => (
+                      <Select
+                        {...field}
+                        labelId="city_label"
+                        label="Tỉnh/thành"
+                        onChange={e => onCityChange(e, field)}
+                      >
+                        {cities.map(item => (
+                          <MenuItem key={item.id} value={item.id}>
+                            {item.name}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    )}
+                  />
+                </FormControl>
 
-              <FormControl
-                sx={!isMobile ? defaultSx : { width: '200px' }}
-                size={defaultSize}
+                <FormControl
+                  sx={!isMobile ? defaultSx : { width: '200px' }}
+                  size={defaultSize}
+                >
+                  <InputLabel id="district_label">Quận/huyện</InputLabel>
+                  <Controller
+                    name="district_id"
+                    control={control}
+                    render={({ field }) => (
+                      <Select
+                        {...field}
+                        labelId="district_label"
+                        label="Quận/huyện"
+                      >
+                        {districts.map(item => (
+                          <MenuItem key={item.id} value={item.id}>
+                            {item.name}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    )}
+                  />
+                </FormControl>
+              </Stack>
+
+              <Stack
+                direction={{ xs: 'column', sm: 'row' }}
+                spacing={{ xs: 1, sm: 2, md: 2 }}
+                alignItems="center"
+                marginTop={3}
               >
-                <InputLabel id="district_label">Quận/huyện</InputLabel>
-                <Controller
-                  name="district_id"
-                  control={control}
-                  render={({ field }) => (
-                    <Select
-                      {...field}
-                      labelId="district_label"
-                      label="Quận/huyện"
-                    >
-                      {districts.map(item => (
-                        <MenuItem key={item.id} value={item.id}>
-                          {item.name}
-                        </MenuItem>
-                      ))}
-                    </Select>
-                  )}
-                />
-              </FormControl>
-            </Stack>
+                <FormControl
+                  sx={!isMobile ? defaultSx : { width: '200px' }}
+                  size={defaultSize}
+                >
+                  <InputLabel id="status_label">Trạng thái</InputLabel>
+                  <Controller
+                    name="status"
+                    control={control}
+                    render={({ field }) => (
+                      <Select
+                        {...field}
+                        labelId="status_label"
+                        label="Trạng thái"
+                      >
+                        {statuses.map(item => (
+                          <MenuItem key={item.value} value={item.value}>
+                            {item.label}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    )}
+                  />
+                </FormControl>
 
-            <Stack
-              direction={{ xs: 'column', sm: 'row' }}
-              spacing={{ xs: 1, sm: 2, md: 2 }}
-              alignItems="center"
-              marginTop={3}
-            >
-              <FormControl
-                sx={!isMobile ? defaultSx : { width: '200px' }}
-                size={defaultSize}
-              >
-                <InputLabel id="status_label">Trạng thái</InputLabel>
-                <Controller
-                  name="status"
-                  control={control}
-                  render={({ field }) => (
-                    <Select
-                      {...field}
-                      labelId="status_label"
-                      label="Trạng thái"
-                    >
-                      {statuses.map(item => (
-                        <MenuItem key={item.value} value={item.value}>
-                          {item.label}
-                        </MenuItem>
-                      ))}
-                    </Select>
-                  )}
-                />
-              </FormControl>
+                <FormControl sx={!isMobile ? defaultSx : { width: '200px' }}>
+                  <Controller
+                    name="keyword"
+                    control={control}
+                    render={({ field }) => (
+                      <TextField
+                        {...field}
+                        label="Từ khóa"
+                        size={defaultSize}
+                      />
+                    )}
+                  />
+                </FormControl>
 
-              <FormControl sx={!isMobile ? defaultSx : { width: '200px' }}>
-                <Controller
-                  name="keyword"
-                  control={control}
-                  render={({ field }) => (
-                    <TextField {...field} label="Từ khóa" size={defaultSize} />
-                  )}
+                <CustomButton
+                  type="submit"
+                  content="Tìm kiếm"
+                  theme="buttonSearchSm"
                 />
-              </FormControl>
-
-              <CustomButton
-                type="submit"
-                content="Tìm kiếm"
-                theme="buttonSearchSm"
-              />
+              </Stack>
             </Stack>
           </form>
         </Box>
