@@ -26,6 +26,7 @@ import { Dialog } from '@mui/material';
 import { DialogTitle } from '@mui/material';
 import { DialogContent } from '@mui/material';
 import { DialogActions } from '@mui/material';
+import { useIsMobile } from 'hooks';
 
 const defaultLimit = 20;
 const defaultSx = { width: 250 };
@@ -69,6 +70,7 @@ const Brands = () => {
   const { items, page, pageCount } = cpanelBrandsByParentId;
   const router = useRouter();
   const dispatch = useDispatch();
+  const isMobile = useIsMobile();
 
   const onDelete = id => {
     setOpenConfirmation(true);
@@ -425,6 +427,7 @@ const Brands = () => {
             theme="buttonSearchSm"
             size="small"
             onClick={handleSearch}
+            showOnlyStartIcon={isMobile}
           />
 
           {input?.type === 'model' && (
