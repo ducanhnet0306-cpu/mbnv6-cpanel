@@ -30,6 +30,12 @@ export const initialState = {
     ...apiState
   },
 
+  getLinkConfig: {
+    loading: false,
+    getLinkConfig: undefined,
+    message: { type: null, content: null }
+  },
+
   onDelete: false,
   onToggle: false
 };
@@ -66,6 +72,39 @@ function linkReducer(state = initialState, action) {
         message: { type: MSG_TYPES.ERROR, content: error.message },
         getLinkById: {
           result: null
+        }
+      };
+    }
+
+    case linkAction.getLinkConfig.REQUEST: {
+      return {
+        ...state,
+        getLinkConfig: {
+          ...state.getLinkConfig,
+          loading: true,
+          getLinkConfig: undefined
+        }
+      };
+    }
+
+    case linkAction.getLinkConfig.SUCCESS: {
+      return {
+        ...state,
+        getLinkConfig: {
+          ...state.getLinkConfig,
+          loading: false,
+          getLinkConfig: response
+        }
+      };
+    }
+
+    case linkAction.getLinkConfig.FAILURE: {
+      return {
+        ...state,
+        getLinkConfig: {
+          ...state.getLinkConfig,
+          loading: false,
+          message: { type: 'error', content: error.message }
         }
       };
     }

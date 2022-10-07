@@ -83,7 +83,7 @@ const PhoneClick = (row, router) => (
 );
 
 const TransferClick = row => (
-  <Link href={'/paygate-transfers/send/add'} passHref>
+  <Link href={'/paygate-transfers-send/add'} passHref>
     <a>
       <Button>{formatOnlyNumber(row.debt_amount)}</Button>
     </a>
@@ -231,7 +231,11 @@ export default function Listing() {
   return (
     <Page BreadcrumbRender={<BreadCrumb options={BC_data} />}>
       <Box fullWidth>
-        <Stack direction="row" spacing={defaultSpacing}>
+        <Stack
+          direction={{ xs: 'column', md: 'row' }}
+          spacing={defaultSpacing}
+          alignItems="center"
+        >
           <ComboBox
             label="Tháng"
             options={DateFilterData}
@@ -261,7 +265,7 @@ export default function Listing() {
         </Stack>
         <Stack
           direction="row"
-          justifyContent={isMobile ? 'space-between' : null}
+          justifyContent={isMobile ? 'center' : null}
           spacing={defaultSpacing}
           mt={2}
         >

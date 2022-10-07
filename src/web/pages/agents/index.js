@@ -38,7 +38,7 @@ import {
   CommissionAgentConfirmation
 } from 'components/agents/listing';
 
-const defaultSx = { width: 200 };
+const defaultSx = { width: 250 };
 const defaultPage = 1;
 const defaultLimit = 20;
 const defaultSize = 'small';
@@ -547,20 +547,19 @@ const Agent = () => {
 
   const renderContent = () => {
     return (
-      <>
+      <Stack spacing={{ xs: 1, sm: 2, md: 2 }}>
         <Stack
           direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
           spacing={{ xs: 1, sm: 2, md: 2 }}
           alignItems="center"
         >
-          <FormControl style={defaultSx}>
+          <FormControl sx={defaultSx} size={defaultSize}>
             <InputLabel id="status_label">Trạng thái</InputLabel>
             <Controller
               name="status"
               control={control}
               render={({ field }) => (
                 <Select
-                  size={defaultSize}
                   {...field}
                   label="Trạng thái"
                   variant="outlined"
@@ -587,7 +586,7 @@ const Agent = () => {
               )}
               getOptionLabel={option => option.name}
               isOptionEqualToValue={(option, value) => option.id === value.id}
-              style={{ width: 200 }}
+              style={defaultSx}
               onChange={(_event, newCity) => {
                 if (newCity) {
                   setValue('city_id', newCity.id);
@@ -596,14 +595,13 @@ const Agent = () => {
             />
           )}
 
-          <FormControl sx={{ minWidth: 200 }}>
+          <FormControl sx={defaultSx} size={defaultSize}>
             <InputLabel id="agent_type_id">Loại đại lý</InputLabel>
             <Controller
               name="agent_type_id"
               control={control}
               render={({ field: { value, name, ref, onBlur, onChange } }) => (
                 <Select
-                  size={defaultSize}
                   value={value}
                   id={name}
                   inputRef={ref}
@@ -612,7 +610,6 @@ const Agent = () => {
                   labelId="agent_type_id"
                   label="Loại đại lý"
                   variant="outlined"
-                  sx={defaultSx}
                   MenuProps={MenuProps}
                 >
                   {agent_types.map(option => (
@@ -640,7 +637,7 @@ const Agent = () => {
             )}
             getOptionLabel={option => option.user_name}
             isOptionEqualToValue={(option, value) => option.id === value.id}
-            style={{ width: 200 }}
+            style={defaultSx}
             onChange={(_event, newCompactCpanels) => {
               if (newCompactCpanels) {
                 setValue('manage_by', newCompactCpanels.id);
@@ -652,16 +649,14 @@ const Agent = () => {
           direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
           spacing={{ xs: 1, sm: 2, md: 2 }}
           alignItems="center"
-          marginTop={2}
         >
-          <FormControl style={defaultSx}>
+          <FormControl sx={defaultSx} size={defaultSize}>
             <InputLabel id="status_label">Loại ngày</InputLabel>
             <Controller
               name="date_type"
               control={control}
               render={({ field }) => (
                 <Select
-                  size={defaultSize}
                   {...field}
                   label="Loại ngày"
                   variant="outlined"
@@ -679,7 +674,7 @@ const Agent = () => {
 
           <DateFilterForm
             size={defaultSize}
-            width={200}
+            width={250}
             spacing={{ xs: 1, sm: 2, md: 2 }}
             direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
             value={rangeDate}
@@ -688,7 +683,7 @@ const Agent = () => {
 
           <Stack
             direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
-            spacing={{ xs: 1, sm: 2, md: 4 }}
+            spacing={{ xs: 1, sm: 2, md: 2 }}
             alignItems="center"
             marginTop={2}
           >
@@ -708,7 +703,7 @@ const Agent = () => {
             </Stack>
           </Stack>
         </Stack>
-      </>
+      </Stack>
     );
   };
   const columns = useMemo(
@@ -816,7 +811,7 @@ const Agent = () => {
             <Stack
               direction={{ xs: 'row', sm: 'row' }}
               spacing={{ xs: 1, sm: 2, md: 2 }}
-              marginTop={2}
+              marginTop={isMobile ? 0 : 2}
             >
               <Controller
                 name="keyword_type"

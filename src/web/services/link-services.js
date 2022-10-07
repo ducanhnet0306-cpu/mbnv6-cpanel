@@ -2,6 +2,7 @@ import { useApi } from './api';
 
 const SEO_API_URL = process.env.MBNV6_API_URL + '/seo/v1/';
 const usePrivateSeoApi = () => useApi(SEO_API_URL, true);
+const usePublicSeoApi = () => useApi(SEO_API_URL, false);
 
 export const linkServices = {
   addLink: p => usePrivateSeoApi().post(`links`, p),
@@ -14,5 +15,6 @@ export const linkServices = {
     ),
   getLinkTypes: () => usePrivateSeoApi().get('links/types'),
   setDisplayLink: p => usePrivateSeoApi().put(`links/${p.id}/status`, p),
-  loadLinkCache: () => usePrivateSeoApi().post('cache/links')
+  loadLinkCache: () => usePrivateSeoApi().post('cache/links'),
+  getLinkConfig: () => usePublicSeoApi().get('links/config')
 };

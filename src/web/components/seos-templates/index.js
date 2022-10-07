@@ -370,7 +370,11 @@ export function SeoTemplate({ mode }) {
             </Stack>
 
             {/* Info */}
-            <Stack gap={2} direction="row" flexWrap="wrap">
+            <Stack
+              gap={2}
+              direction={{ xs: 'column', md: 'row' }}
+              flexWrap="wrap"
+            >
               <InfoChip
                 label="tạo"
                 created_by={result.created_by}

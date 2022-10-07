@@ -1,5 +1,12 @@
-import { useCallback, useEffect, useState } from 'react';
-import { MenuItem, Stack, TextField } from '@mui/material';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  Breadcrumbs,
+  Chip,
+  MenuItem,
+  Stack,
+  TextField,
+  Typography
+} from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { parse, stringify } from 'query-string';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
@@ -7,10 +14,11 @@ import { linkAction } from 'redux/actions';
 import { useRouter } from 'next/router';
 import { toast } from 'react-toastify';
 import { BackdropLoading, Confirmation, CustomButton } from 'components/common';
-import { Statuses } from 'utils';
+import { BuildReverseList, Statuses } from 'utils';
 import SimpleTable from 'components/common/simple-table-design';
 import { useIsMobile } from 'hooks';
 import Head from 'next/head';
+import HomeIcon from '@mui/icons-material/Home';
 
 const defaultSize = 'small';
 const defaultSpacing = 2;
@@ -144,6 +152,7 @@ const columns = [
     type: 'datetime'
   },
   {
+    id: 'actions',
     label: 'Thao tác',
     headerAlign: 'center',
     align: 'right',
@@ -165,7 +174,8 @@ const DisplayLink = () => {
     loading,
     message,
     onDelete,
-    onToggle
+    onToggle,
+    getLinkConfig: { getLinkConfig }
   } = useSelector(state => state.link);
 
   const { id } = parse(location.hash, { parseNumbers: true });
@@ -178,6 +188,20 @@ const DisplayLink = () => {
     onDelete: onDelete,
     onToggle: onToggle
   });
+
+  const currentLink = useMemo(() => {
+    if (getLinkConfig && parent_id !== 0) {
+      if (getLinkConfig[parent_id] !== undefined) {
+        return BuildReverseList(
+          getLinkConfig,
+          'parent',
+          getLinkConfig[parent_id]
+        );
+      }
+    }
+
+    return null;
+  }, [getLinkConfig, parent_id]);
 
   // Effects.
   useEffect(() => {
@@ -201,6 +225,10 @@ const DisplayLink = () => {
         hash: stringify(params)
       });
     }
+  }, []);
+
+  useEffect(() => {
+    dispatch(linkAction.getLinkConfig.request());
   }, []);
 
   useEffect(() => {
@@ -267,8 +295,45 @@ const DisplayLink = () => {
       <Head>
         <title>Footer links</title>
       </Head>
+      <Breadcrumbs separator="›" aria-label="breadcrumb">
+        <Typography>
+          <HomeIcon sx={{ mr: 0.5 }} fontSize="medium" />
+        </Typography>
+
+        <Chip
+          label="Footer links"
+          onClick={() => {
+            router.push('/links');
+
+            getLinksByParentId({
+              id: 0,
+              status: input.status,
+              link_type_id: link_type_id,
+              offset: 0
+            });
+          }}
+        />
+
+        {currentLink &&
+          currentLink.map(x => (
+            <Chip
+              key={x.id}
+              label={x.name}
+              onClick={() => {
+                router.push(`/links/by-parent#${x.id}`);
+
+                getLinksByParentId({
+                  id: x.id,
+                  status: input.status,
+                  link_type_id: link_type_id,
+                  offset: 0
+                });
+              }}
+            />
+          ))}
+      </Breadcrumbs>
       <BackdropLoading loading={loading} />
-      <Page BreadcrumbRender={<BreadCrumb options={BC_data} />}>
+      <Page>
         <CustomButton
           content="Thêm mới"
           theme="buttonCreateSm"
@@ -279,7 +344,7 @@ const DisplayLink = () => {
               hash: stringify({ parent_id: id })
             });
           }}
-          sx={{ marginBottom: '10px' }}
+          sx={{ marginBottom: '10px', mt: '10px' }}
         />
         <Box fullWidth>
           <Stack
