@@ -436,7 +436,11 @@ const ReviewClassified = () => {
   return (
     <Page BreadcrumbRender={<BreadCrumb options={[{ label: 'Duyệt tin' }]} />}>
       <form onSubmit={handleSubmit(onSubmit)}>
-        <Stack direction={isMobile ? 'column' : 'row'} spacing={2} mb={1}>
+        <Stack
+          direction={isMobile ? 'column' : 'row'}
+          spacing={2}
+          mb={isMobile ? '180px' : '40px'}
+        >
           {/* Thông tin chính. */}
 
           <Stack
@@ -880,13 +884,12 @@ const ReviewClassified = () => {
                 })}
             </CollapseList>
           </Stack>
+          {/* Lỗi tin đăng. */}
+          {isMobile
+            ? watch('process_state') == CLASSIFIED_STATES.REJECTED &&
+              renderClassifiedErrors()
+            : ''}
         </Stack>
-
-        {/* Lỗi tin đăng. */}
-        {isMobile
-          ? watch('process_state') == CLASSIFIED_STATES.REJECTED &&
-            renderClassifiedErrors()
-          : ''}
 
         {/* Actions */}
         <>
@@ -902,7 +905,12 @@ const ReviewClassified = () => {
             <Stack
               spacing={defaultSpacing}
               direction={{ xs: 'column', md: 'row' }}
-              mt={2}
+              alignItems="center"
+              position="fixed"
+              bottom={0}
+              left={isMobile ? 0 : '25%'}
+              padding={1}
+              sx={{ background: '#F2F2F2', zIndex: 10, borderRadius: '10px' }}
             >
               <Stack direction="row" justifyContent={isMobile ? 'center' : ''}>
                 <Controller
