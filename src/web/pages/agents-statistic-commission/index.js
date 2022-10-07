@@ -222,7 +222,7 @@ export default function Listing() {
         id: 'contract_date',
         label: 'Ngày ký',
         minWidth: 90,
-        type: 'datetime'
+        type: CellTypes.Date
       },
       {
         id: 'commission_type_name',
@@ -231,21 +231,21 @@ export default function Listing() {
       },
       {
         id: 'deposit_amount',
-        type: 'money',
+        type: CellTypes.Money,
         label: 'Tiền nạp',
         align: 'right',
         minWidth: 90
       },
       {
         id: 'refund_amount',
-        type: 'money',
+        type: CellTypes.Money,
         label: 'Tiền huỷ',
         align: 'right',
         minWidth: 90
       },
       {
         id: 'amount',
-        type: 'money',
+        type: CellTypes.Money,
         label: 'Hoa hồng',
         align: 'right',
         minWidth: 90
@@ -281,7 +281,7 @@ export default function Listing() {
 
   const renderContent = () => {
     return (
-      <Stack ack m={isMobile ? (0, 2) : null}>
+      <Stack m={isMobile ? (0, 2) : null}>
         <Stack
           direction={isMobile ? 'column' : 'row'}
           spacing={defaultSpacing}

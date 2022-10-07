@@ -130,6 +130,7 @@ export function UsersCpanel() {
     control,
     handleSubmit,
     reset,
+    watch,
     formState: { errors, isSubmitting, isDirty }
   } = useForm({
     resolver: yupResolver(isEdit ? schemaEdit : schemaAdd),
@@ -211,6 +212,24 @@ export function UsersCpanel() {
     }
   }, [putCpanel.result]);
 
+  // check disable Lead
+  useEffect(() => {
+    if (watch('is_sales_lead') === true) {
+      setIsAccountDisable(true);
+    } else {
+      setIsAccountDisable(false);
+    }
+  }, [watch('is_sales_lead')]);
+
+  // check disable Account
+  useEffect(() => {
+    if (watch('is_sales_account') === true) {
+      setIsLeadDisable(true);
+    } else {
+      setIsLeadDisable(false);
+    }
+  }, [watch('is_sales_account')]);
+
   // function
 
   const onSubmit = (data, e) => {
@@ -230,16 +249,6 @@ export function UsersCpanel() {
   if (isEdit && !cpanel) {
     return '';
   }
-
-  const handleSetValue = (value, type) => {
-    if (type == 1) {
-      setIsLeadDisable(value);
-    } else {
-      setIsAccountDisable(value);
-    }
-
-    return value;
-  };
 
   const AddUpdateCpanel = (
     <>
@@ -480,9 +489,9 @@ export function UsersCpanel() {
                     control={
                       <Checkbox
                         onChange={onChange}
-                        checked={handleSetValue(value, 1)}
+                        checked={value}
                         inputRef={ref}
-                        disabled={isAccountDisable}
+                        disabled={isLeadDisable}
                       />
                     }
                     label="Lead"
@@ -500,9 +509,9 @@ export function UsersCpanel() {
                     control={
                       <Checkbox
                         onChange={onChange}
-                        checked={handleSetValue(value, 0)}
+                        checked={value}
                         inputRef={ref}
-                        disabled={isLeadDisable}
+                        disabled={isAccountDisable}
                       />
                     }
                     label="Account"
