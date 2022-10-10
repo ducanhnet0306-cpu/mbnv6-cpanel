@@ -36,8 +36,7 @@ import {
   Autocomplete,
   InputAdornment,
   Grid,
-  Collapse,
-  CardContent
+  Collapse
 } from '@mui/material';
 import { toast } from 'react-toastify';
 import { DateFilterForm } from 'components/common/date-filter';
@@ -62,13 +61,12 @@ import SimpleTable from 'components/common/simple-table-design';
 import Search from '@mui/icons-material/Search';
 import { UrlConst } from 'resources';
 import { PostTimeDialog } from './post-time-dialog';
-import { useIsMobile } from 'hooks';
+import { useGetCityName, useIsMobile } from 'hooks';
 import RenderCardMobile from 'components/common/card-design';
 
 const defaultSx = { width: 250 };
 const defaultSize = 'small';
 const defaultSpacing = 3;
-const defaultFontStyles = { fontWeight: 600 };
 
 const defaultRangeDate = {
   error: false,
@@ -175,6 +173,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
   const dispatch = useDispatch();
   const getUsernameById = useGetUsernameById();
   const isMobile = useIsMobile();
+  const getCityById = useGetCityName();
 
   const [openPostTimeDialog, setOpenPostTimeDialog] = useState(false);
   const [classified, setClassified] = useState(null);
@@ -455,7 +454,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                   Khu vực:{' '}
                   {citiesConfigs !== undefined &&
                     citiesConfigs !== null &&
-                    citiesConfigs[`${row.city_id}`]?.name}
+                    getCityById(row.city_id)}
                 </Typography>
               </Grid>
 
@@ -516,7 +515,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
 
               <Grid item xs={4} sm={4} md={4}>
                 <Typography variant="subtitle1" color="gray">
-                  Thời gian tạo tạo:
+                  Thời gian tạo:
                   {formatDateTime(row.created)}
                 </Typography>
               </Grid>
@@ -689,7 +688,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                   Khu vực:{' '}
                   {citiesConfigs !== undefined &&
                     citiesConfigs !== null &&
-                    citiesConfigs[`${row.city_id}`]?.name}
+                    getCityById(row.city_id)}
                 </Typography>
 
                 <Typography variant="subtitle1" color="gray">
