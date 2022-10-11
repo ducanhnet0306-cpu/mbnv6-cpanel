@@ -1,7 +1,9 @@
 import Link from 'next/link';
+import { isMenuDivider } from 'utils';
 import {
   SubMenuItemWrapper,
   SubMenuListWrapper,
+  TopbarItemDivider,
   TopbarItemWrapper,
   TopbarParentWrapper
 } from './styles';
@@ -24,15 +26,21 @@ export const TopbarItem = ({
 
       {items.length > 0 && (
         <SubMenuListWrapper className="sub-menu">
-          {items.map(item => (
-            <Link key={item.id} href={item.url || ''} passHref>
-              <a>
-                <SubMenuItemWrapper selected={subItemSelectedId === item.id}>
-                  {item.name}
-                </SubMenuItemWrapper>
-              </a>
-            </Link>
-          ))}
+          {items.map(item => {
+            if (isMenuDivider(item)) {
+              return <TopbarItemDivider key={item.id} />;
+            }
+
+            return (
+              <Link key={item.id} href={item.url || ''} passHref>
+                <a>
+                  <SubMenuItemWrapper selected={subItemSelectedId === item.id}>
+                    {item.name}
+                  </SubMenuItemWrapper>
+                </a>
+              </Link>
+            );
+          })}
         </SubMenuListWrapper>
       )}
     </TopbarItemWrapper>

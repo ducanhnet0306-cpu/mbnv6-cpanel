@@ -86,9 +86,10 @@ export const PhoneWrapper = styled('div')`
 `;
 
 export const TopbarItemDivider = styled('div')`
-  height: 1px;
+  height: 3px;
   background-color: #ecedef;
   align-self: stretch;
   flex-grow: 0;
-  margin-top: 14px;
+  margin-top: 7px;
+  margin-bottom: 7px;
 `;

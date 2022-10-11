@@ -1,4 +1,10 @@
-import { Button, Stack, TextField } from '@mui/material';
+import {
+  Button,
+  Checkbox,
+  FormControlLabel,
+  Stack,
+  TextField
+} from '@mui/material';
 import { MainContent } from 'components/layout/common';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
@@ -11,7 +17,7 @@ import { resources } from 'resources';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import { LoadingButton } from '@mui/lab';
-import { formatDateTime, MSG_TYPES } from 'utils';
+import { DIVIDER_NAME, formatDateTime, isMenuDivider, MSG_TYPES } from 'utils';
 import { parse } from 'query-string';
 import { Confirmation, SelectIcon, Title } from 'components/common';
 
@@ -26,7 +32,8 @@ const formDefaultValues = {
   icon_url: '',
   url: '',
   sort: 0,
-  publish: true
+  publish: true,
+  is_divider: false
 };
 
 const schema = yup
@@ -54,6 +61,7 @@ const ModifyMenu = ({ isAdd }) => {
   );
   const [getMenuError, setGetMenuError] = useState(false);
   const [openConfirm, setOpenConfirm] = useState(false);
+  const [preName, setPreName] = useState('');
 
   const {
     control,
@@ -90,10 +98,21 @@ const ModifyMenu = ({ isAdd }) => {
   // Reset form nếu lấy được data.
   useEffect(() => {
     if (menu) {
-      reset({ ...formDefaultValues, ...menu });
+      const is_divider = isMenuDivider(menu);
+      reset({ ...formDefaultValues, ...menu, is_divider });
       getParentInfo(menu.parent_id);
     }
   }, [menu]);
+
+  useEffect(() => {
+    if (watch('is_divider')) {
+      const preName = getValues('name');
+      setPreName(preName);
+      setValue('name', DIVIDER_NAME);
+    } else {
+      setValue('name', preName);
+    }
+  }, [watch('is_divider')]);
 
   // Thông báo lấy data.
   useEffect(() => {
@@ -182,6 +201,17 @@ const ModifyMenu = ({ isAdd }) => {
             />
 
             <Controller
+              name="is_divider"
+              control={control}
+              render={({ field }) => (
+                <FormControlLabel
+                  control={<Checkbox {...field} checked={field.value} />}
+                  label="Là phân cách mục lục?"
+                />
+              )}
+            />
+
+            <Controller
               name="name"
               control={control}
               render={({ field }) => (
@@ -193,6 +223,7 @@ const ModifyMenu = ({ isAdd }) => {
                   error={!!errors.name}
                   helperText={errors.name?.message}
                   inputProps={{ maxLength: 100 }}
+                  disabled={watch('is_divider')}
                 />
               )}
             />
