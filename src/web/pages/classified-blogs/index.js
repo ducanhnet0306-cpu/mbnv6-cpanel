@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Stack } from '@mui/material';
+import { Stack, FormControl, TextField } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
-import { parse, stringify } from 'query-string';
+import { stringify } from 'query-string';
 import { BackdropLoading, CustomButton } from 'components/common';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
 import { classifiedBlogAction } from 'redux/actions';
@@ -10,17 +10,20 @@ import { useRouter } from 'next/router';
 import SimpleTable from 'components/common/simple-table-design';
 import { Confirmation } from 'components/common';
 import Head from 'next/head';
+import { parseHashLocation } from 'utils/util';
+import { Controller, useForm } from 'react-hook-form';
+import { useIsMobile } from 'hooks';
 
+const defaultSize = 'small';
 const defaultLimit = 20;
 const defaultPage = 1;
+const defaultSx = { width: 300 };
 
 const GetClassifiedBlogs = () => {
   // Init.
   const router = useRouter();
 
   const dispatch = useDispatch();
-
-  const [params, setParams] = useState();
 
   const [classifiedBlogIdForDelete, setClassifiedBlogIdForDelete] =
     useState(null);
@@ -32,18 +35,28 @@ const GetClassifiedBlogs = () => {
   const { classifiedBlogs, loading, onDelete, message, pageCount, total } =
     useSelector(state => state.classifiedBlog);
 
+  const { control, handleSubmit, reset, getValues } = useForm({
+    defaultValues: { code: '' },
+    mode: 'onBlur'
+  });
+
+  const isMobile = useIsMobile();
+
   // Effects.
   useEffect(() => {
     if (location.hash) {
-      const data = parse(location.hash, { parseNumbers: true });
+      const data = parseHashLocation(location.hash, ['code']);
       setCurPage(data.offset / data.limit + 1);
-      setParams(data);
-      getclassifiedBlogs(data);
+      reset(data);
+      dispatch(classifiedBlogAction.getClassifiedBlogs.request(data));
     }
   }, []);
 
   useEffect(() => {
-    if (onDelete) getclassifiedBlogs(params);
+    const data = getValues();
+    if (onDelete) {
+      pushRouteAndGetClassifiedBlogs(data, curPage);
+    }
   }, [onDelete]);
 
   // Get data message.
@@ -56,15 +69,13 @@ const GetClassifiedBlogs = () => {
   }, [message]);
 
   // Functions.
-  const getclassifiedBlogs = data => {
-    dispatch(classifiedBlogAction.getClassifiedBlogs.request(data));
+  const onSubmit = data => {
+    // Reset trang đầu tiên.
+    setCurPage(defaultPage);
+    pushRouteAndGetClassifiedBlogs(data, defaultPage);
   };
 
-  const handleClean = () => {
-    dispatch(classifiedBlogAction.cleanMessage());
-  };
-
-  const getPageClassifiedBlogs = (data, page) => {
+  const pushRouteAndGetClassifiedBlogs = (data, page) => {
     data.offset = page > 1 ? (page - 1) * defaultLimit : 0;
     data.limit = defaultLimit;
     router.push(
@@ -74,7 +85,11 @@ const GetClassifiedBlogs = () => {
         shallow: true
       }
     );
-    getclassifiedBlogs(data);
+    dispatch(classifiedBlogAction.getClassifiedBlogs.request(data));
+  };
+
+  const handleClean = () => {
+    dispatch(classifiedBlogAction.cleanMessage());
   };
 
   const onDeleteClassifiedBlog = useCallback(id => {
@@ -94,7 +109,8 @@ const GetClassifiedBlogs = () => {
 
   const pageChangeHandler = page => {
     setCurPage(page);
-    getPageClassifiedBlogs(params, page);
+    const data = getValues();
+    pushRouteAndGetClassifiedBlogs(data, page);
   };
 
   // Render.
@@ -368,6 +384,32 @@ const GetClassifiedBlogs = () => {
             sx={{ marginBottom: '10px' }}
           />
         </Stack>
+
+        <Box fullWidth>
+          <form onSubmit={handleSubmit(onSubmit)}>
+            <Stack
+              direction={{ xs: 'column', sm: 'row' }}
+              spacing={{ xs: 1, sm: 2, md: 2 }}
+              alignItems="center"
+            >
+              <FormControl sx={!isMobile ? defaultSx : { width: '200px' }}>
+                <Controller
+                  name="code"
+                  control={control}
+                  render={({ field }) => (
+                    <TextField {...field} label="Từ khóa" size={defaultSize} />
+                  )}
+                />
+              </FormControl>
+
+              <CustomButton
+                type="submit"
+                content="Tìm kiếm"
+                theme="buttonSearchSm"
+              />
+            </Stack>
+          </form>
+        </Box>
 
         <Box
           fullWidth
