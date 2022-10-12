@@ -7,7 +7,12 @@ import {
   InputLabel,
   Alert,
   useMediaQuery,
-  Dialog
+  Dialog,
+  DialogContent,
+  DialogContentText,
+  DialogTitle,
+  DialogActions,
+  Button
 } from '@mui/material';
 import { BackdropLoading, ComboBox, DateFilterForm } from 'components/common';
 import { useEffect, useState } from 'react';
@@ -200,6 +205,10 @@ const Account = () => {
   const [rangeDate, setRangeDate] = useState(defaultRangeDate);
   const [userToChangeType, setUserToChangeType] = useState(null);
 
+  const [open, setOpen] = useState(false);
+  const handleOpen = () => setOpen(true);
+  const handleClose = () => setOpen(false);
+
   const {
     control,
     reset,
@@ -313,9 +322,17 @@ const Account = () => {
         />
         <CustomButton
           content={
-            <Link href={`${MUABAN_URL}/dang-tin#user_id=${row.id}`}>
-              <a target="_blank">Đăng tin</a>
-            </Link>
+            row.full_name != '' ? (
+              <Link href={`${MUABAN_URL}/dang-tin#user_id=${row.id}`}>
+                <a target="_blank">Đăng tin</a>
+              </Link>
+            ) : (
+              <>
+                <div onClick={handleOpen}>
+                  <p>Đăng tin</p>
+                </div>
+              </>
+            )
           }
         />
 
@@ -870,6 +887,19 @@ const Account = () => {
         open={!!userToChangeType}
         onClose={onCloseChangeUserType}
       />
+
+      {/** Dialog thông báo khi không có full_name */}
+      <Dialog open={open} onClose={handleClose}>
+        <DialogTitle>Thông báo</DialogTitle>
+        <DialogContent>
+          <DialogContentText>
+            Thiếu tên tài khoản do đó không thể đăng tin hộ được.
+          </DialogContentText>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={handleClose}>Thoát</Button>
+        </DialogActions>
+      </Dialog>
     </>
   );
 };
