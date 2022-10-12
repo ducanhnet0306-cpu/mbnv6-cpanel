@@ -34,7 +34,9 @@ import {
   Stack,
   Typography,
   Autocomplete,
-  InputAdornment
+  InputAdornment,
+  Grid,
+  Collapse
 } from '@mui/material';
 import { toast } from 'react-toastify';
 import { DateFilterForm } from 'components/common/date-filter';
@@ -59,7 +61,8 @@ import SimpleTable from 'components/common/simple-table-design';
 import Search from '@mui/icons-material/Search';
 import { UrlConst } from 'resources';
 import { PostTimeDialog } from './post-time-dialog';
-import { useIsMobile } from 'hooks';
+import { useGetCityName, useIsMobile } from 'hooks';
+import RenderCardMobile from 'components/common/card-design';
 
 const defaultSx = { width: 250 };
 const defaultSize = 'small';
@@ -72,11 +75,8 @@ const defaultRangeDate = {
   endDate: formatDateTime(new Date(), dateOnlyFormat)
 };
 
-const BC_data = [{ label: 'Tin đăng' }, { label: 'Quản lí tin' }];
-const BC_WaitForReview_data = [
-  { label: 'Tin đăng' },
-  { label: 'Tin chờ duyệt' }
-];
+const BC_data = [{ label: 'Danh sách tin' }];
+const BC_WaitForReview_data = [{ label: 'Tin chờ duyệt' }];
 
 const schema = yup
   .object({
@@ -173,6 +173,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
   const dispatch = useDispatch();
   const getUsernameById = useGetUsernameById();
   const isMobile = useIsMobile();
+  const getCityById = useGetCityName();
 
   const [openPostTimeDialog, setOpenPostTimeDialog] = useState(false);
   const [classified, setClassified] = useState(null);
@@ -369,6 +370,244 @@ const Classified = ({ isClassifiedWaitForReview }) => {
     {
       id: 'content',
       label: 'Nội Dung',
+      minWidth: 500,
+      render: (row, index) => {
+        const [isShow, setIsShow] = useState(false);
+        function handleShow() {
+          setIsShow(!isShow);
+        }
+        return (
+          <>
+            <Typography
+              variant="h5"
+              color="blue"
+              sx={{ fontFamily: 'Times New Roman' }}
+            >
+              {row.title}
+            </Typography>
+            <Typography
+              variant="subtitle1"
+              sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
+            >
+              {row.content}
+            </Typography>
+            <Typography
+              variant="subtitle1"
+              color="gray"
+              sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
+            >
+              Giá: {row.price_display}
+            </Typography>
+            <Typography
+              variant="subtitle1"
+              sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
+            >
+              {isShow ? (
+                <p>{row.body}</p>
+              ) : (
+                <Truncate line="5">
+                  <p>{row.body}</p>
+                </Truncate>
+              )}
+              <Button color="primary" type="submit" onClick={handleShow}>
+                {isShow ? 'Thu gọn' : 'Xem thêm  '}
+              </Button>
+            </Typography>
+          </>
+        );
+      }
+    },
+    {
+      id: 'info',
+      label: 'Thông tin',
+      minWidth: 750,
+      render: (row, index) => {
+        return (
+          <>
+            <Grid container rowSpacing={1} columnSpacing={2}>
+              <Grid item xs={4} sm={4} md={4}>
+                <Typography variant="subtitle1" color="gray">
+                  Mã tin: {row.id}
+                </Typography>
+              </Grid>
+
+              <Grid item xs={4} sm={4} md={4}>
+                <Typography variant="subtitle1" color="gray">
+                  Ngày hiển thị: {formatDateTime(row.publish_at)}
+                </Typography>
+              </Grid>
+
+              <Grid item xs={4} sm={4} md={4}>
+                <Typography variant="subtitle1" color="gray">
+                  Điện thoại liên hệ: {row.phone}
+                </Typography>
+              </Grid>
+
+              <Grid item xs={4} sm={4} md={4}>
+                <Typography variant="subtitle1" color="gray">
+                  Chuyên mục: {row.category_name}
+                </Typography>
+              </Grid>
+
+              <Grid item xs={4} sm={4} md={4}>
+                <Typography variant="subtitle1" color="gray">
+                  Khu vực:{' '}
+                  {citiesConfigs !== undefined &&
+                    citiesConfigs !== null &&
+                    getCityById(row.city_id)}
+                </Typography>
+              </Grid>
+
+              <Grid item xs={4} sm={4} md={4}>
+                <Typography variant="subtitle1" color="gray">
+                  Tên liên hệ: {row.contact_name}
+                </Typography>
+              </Grid>
+
+              <Grid item xs={4} sm={4} md={4}>
+                <Typography variant="subtitle1" color="gray">
+                  Dịch vụ: {getServices(row.service_id)}
+                </Typography>
+              </Grid>
+
+              {row.service_id > 0 && (
+                <>
+                  <Grid item xs={4} sm={4} md={4}>
+                    <Typography variant="subtitle1" color="gray">
+                      Ngày dịch vụ từ: {formatDateTime(row.service_start)}
+                    </Typography>
+                  </Grid>
+
+                  <Grid item xs={4} sm={4} md={4}>
+                    <Typography variant="subtitle1" color="gray">
+                      Ngày dịch vụ đến: {formatDateTime(row.service_end)}
+                    </Typography>
+                  </Grid>
+                </>
+              )}
+
+              <Grid item xs={4} sm={4} md={4}>
+                <Typography variant="subtitle1" color="gray">
+                  Trạng thái: {getProcessState(row.process_state)}
+                </Typography>
+              </Grid>
+
+              <Grid item xs={4} sm={4} md={4}>
+                <Typography variant="subtitle1" color="gray">
+                  Trạng thái tin: {getStatus(row.status_id)}
+                </Typography>
+              </Grid>
+
+              <Grid item xs={4} sm={4} md={4}>
+                <Typography variant="subtitle1" color="gray">
+                  Nhân viên chăm sóc:{' '}
+                  {row.manage_by == 0 || row.manage_by == undefined
+                    ? 'Không có'
+                    : getUsernameById(row.manage_by)}
+                </Typography>
+              </Grid>
+
+              <Grid item xs={4} sm={4} md={4}>
+                <Typography variant="subtitle1" color="gray">
+                  Người tạo: {getUsernameById(row.created_by)}
+                </Typography>
+              </Grid>
+
+              <Grid item xs={4} sm={4} md={4}>
+                <Typography variant="subtitle1" color="gray">
+                  Thời gian tạo:
+                  {formatDateTime(row.created)}
+                </Typography>
+              </Grid>
+
+              <Grid item xs={4} sm={4} md={4}>
+                <Typography variant="subtitle1" color="gray">
+                  Thời điểm Up: {row.up_schedule_display}
+                </Typography>
+              </Grid>
+
+              <Grid item xs={4} sm={4} md={4}>
+                <Typography variant="subtitle1" color="gray">
+                  Người sửa: {getUsernameById(row.updated_by)}
+                </Typography>
+              </Grid>
+
+              <Grid item xs={4} sm={4} md={4}>
+                <Typography variant="subtitle1" color="gray">
+                  Thời gian sửa: {formatDateTime(row.updated)}
+                </Typography>
+              </Grid>
+
+              <Grid item xs={4} sm={4} md={4}>
+                <Typography variant="subtitle1" color="gray">
+                  Lượt xem: {row.total_views}
+                </Typography>
+              </Grid>
+
+              <Grid item xs={4} sm={4} md={4}>
+                <Typography variant="subtitle1" color="gray">
+                  Người duyệt: {getUsernameById(row.processed_by)}
+                </Typography>
+              </Grid>
+
+              <Grid item xs={4} sm={4} md={4}>
+                <Typography variant="subtitle1" color="gray">
+                  Thời gian duyệt: {formatDateTime(row.processed_at)}
+                </Typography>
+              </Grid>
+            </Grid>
+          </>
+        );
+      }
+    },
+    {
+      id: 'function',
+      label: 'Thao tác',
+      align: 'right',
+      minWidth: 70,
+      render: (row, index) => {
+        const { id } = row;
+        return (
+          <Stack
+            direction="column"
+            spacing={2}
+            alignItems="center"
+            justifyContent="flex-end"
+          >
+            <CustomButton
+              content="Duyệt tin"
+              onClick={() => {
+                router.push(
+                  {
+                    pathname: '/classifieds/review',
+                    hash: stringify({ id })
+                  },
+                  null,
+                  { shallow: true }
+                );
+              }}
+            />
+
+            <CustomButton
+              content={
+                <Link href={`${MUABAN_URL}/dang-tin#id=${id}`}>
+                  <a target="_blank">Sửa tin</a>
+                </Link>
+              }
+            />
+
+            <SimpleButtonGroup
+              buttonGroup={buttonGroup(row, clickShowPostTime, onUpdateService)}
+            />
+          </Stack>
+        );
+      }
+    }
+  ];
+
+  const titles = [
+    {
+      id: 'content',
       minWidth: 150,
       render: (row, index) => {
         const [isShow, setIsShow] = useState(false);
@@ -404,7 +643,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
               {isShow ? (
                 <p>{row.body}</p>
               ) : (
-                <Truncate line="3">
+                <Truncate line="5">
                   <p>{row.body}</p>
                 </Truncate>
               )}
@@ -418,147 +657,124 @@ const Classified = ({ isClassifiedWaitForReview }) => {
     },
     {
       id: 'info',
-      label: 'Thông tin',
       minWidth: 1000,
       render: (row, index) => {
+        const [expanded, setExpanded] = useState(false);
+        const handleExpandClick = () => {
+          setExpanded(!expanded);
+        };
         return (
           <>
-            <Typography
-              variant="subtitle1"
-              color="gray"
-              sx={{ mb: '12px', fontFamily: 'Times New Roman', fontSize: 14 }}
-            >
-              Ngày hiển thị: {formatDateTime(row.publish_at)}
-            </Typography>
             <div style={{ border: '1px dashed #DADCDF' }} />
-            <Stack direction="row" sx={{ mt: '12px' }}>
-              <Stack sx={{ width: 500 }}>
+            <Stack sx={{ mt: '12px' }}>
+              <Stack sx={{ width: '100%' }}>
                 <Typography variant="subtitle1" color="gray">
                   Mã tin: {row.id}
                 </Typography>
-                <Typography
-                  variant="subtitle1"
-                  color="gray"
-                  sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
-                >
-                  Chuyên mục: {row.category_name} - Khu vực:{' '}
+
+                <Typography variant="subtitle1" color="gray">
+                  Ngày hiển thị: {formatDateTime(row.publish_at)}
+                </Typography>
+
+                <Typography variant="subtitle1" color="gray">
+                  Điện thoại liên hệ: {row.phone}
+                </Typography>
+
+                <Typography variant="subtitle1" color="gray">
+                  Chuyên mục: {row.category_name}
+                </Typography>
+
+                <Typography variant="subtitle1" color="gray">
+                  Khu vực:{' '}
                   {citiesConfigs !== undefined &&
                     citiesConfigs !== null &&
-                    citiesConfigs[`${row.city_id}`]?.name}
+                    getCityById(row.city_id)}
                 </Typography>
 
-                <Typography
-                  variant="subtitle1"
-                  color="gray"
-                  sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
-                >
-                  Người sửa: {getUsernameById(row.updated_by)} - Thời gian sửa:{' '}
-                  {formatDateTime(row.updated)}
+                <Typography variant="subtitle1" color="gray">
+                  Tên liên hệ: {row.contact_name}
                 </Typography>
 
-                <Typography
-                  variant="subtitle1"
-                  color="gray"
-                  sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
-                >
-                  Người tạo: {getUsernameById(row.created_by)} - Ngày tạo:{' '}
-                  {formatDateTime(row.created)}
-                </Typography>
-
-                <Typography
-                  variant="subtitle1"
-                  color="gray"
-                  sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
-                >
-                  Người duyệt: {getUsernameById(row.processed_by)} - Thời gian
-                  duyệt: {formatDateTime(row.processed_at)}
-                </Typography>
-
-                <Typography
-                  variant="subtitle1"
-                  color="gray"
-                  sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
-                >
-                  Trạng thái: {getProcessState(row.process_state)} - Trạng thái
-                  tin: {getStatus(row.status_id)}
-                </Typography>
-              </Stack>
-              <Stack>
-                <Typography
-                  variant="subtitle1"
-                  color="gray"
-                  sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
-                >
+                <Typography variant="subtitle1" color="gray">
                   Dịch vụ: {getServices(row.service_id)}
                 </Typography>
 
                 {row.service_id > 0 && (
-                  <Typography
-                    variant="subtitle1"
-                    color="gray"
-                    sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
-                  >
-                    Ngày dịch vụ: Từ {formatDateTime(row.service_start)} đến{' '}
-                    {formatDateTime(row.service_end)}
-                  </Typography>
+                  <>
+                    <Typography variant="subtitle1" color="gray">
+                      Ngày dịch vụ từ {formatDateTime(row.service_start)}
+                    </Typography>
+
+                    <Typography variant="subtitle1" color="gray">
+                      Ngày dịch vụ đến {formatDateTime(row.service_end)}
+                    </Typography>
+                  </>
                 )}
 
-                <Typography
-                  variant="subtitle1"
-                  color="gray"
-                  sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
-                >
-                  Điện thoại liên hệ: {row.phone}
+                <Typography variant="subtitle1" color="gray">
+                  Trạng thái: {getProcessState(row.process_state)}
                 </Typography>
 
-                <Typography
-                  variant="subtitle1"
-                  color="gray"
-                  sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
-                >
-                  Tên liên hệ: {row.contact_name}
+                <Typography variant="subtitle1" color="gray">
+                  Trạng thái tin: {getStatus(row.status_id)}
                 </Typography>
 
-                <Typography
-                  variant="subtitle1"
-                  color="gray"
-                  sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
-                >
-                  Nhân viên chăm sóc:{' '}
-                  {row.manage_by == 0 || row.manage_by == undefined
-                    ? 'Không có'
-                    : getUsernameById(row.manage_by)}
-                </Typography>
+                <Collapse in={expanded} timeout="auto" unmountOnExit>
+                  <Typography variant="subtitle1" color="gray">
+                    Nhân viên chăm sóc:{' '}
+                    {row.manage_by == 0 || row.manage_by == undefined
+                      ? 'Không có'
+                      : getUsernameById(row.manage_by)}
+                  </Typography>
 
-                <Typography
-                  variant="subtitle1"
-                  color="gray"
-                  sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
-                >
-                  Thời điểm Up: {row.up_schedule_display}
-                </Typography>
+                  <Typography variant="subtitle1" color="gray">
+                    Người tạo: {getUsernameById(row.created_by)}
+                  </Typography>
 
-                <Typography
-                  variant="subtitle1"
-                  color="gray"
-                  sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
-                >
-                  Lượt xem: {row.total_views}
-                </Typography>
+                  <Typography variant="subtitle1" color="gray">
+                    Thời gian tạo: {formatDateTime(row.created)}
+                  </Typography>
+
+                  <Typography variant="subtitle1" color="gray">
+                    Thời điểm Up: {row.up_schedule_display}
+                  </Typography>
+
+                  <Typography variant="subtitle1" color="gray">
+                    Người sửa: {getUsernameById(row.updated_by)}
+                  </Typography>
+
+                  <Typography variant="subtitle1" color="gray">
+                    Thời gian sửa: {formatDateTime(row.updated)}
+                  </Typography>
+
+                  <Typography variant="subtitle1" color="gray">
+                    Lượt xem: {row.total_views}
+                  </Typography>
+
+                  <Typography variant="subtitle1" color="gray">
+                    Người duyệt: {getUsernameById(row.processed_by)}
+                  </Typography>
+
+                  <Typography variant="subtitle1" color="gray">
+                    Thời gian duyệt: {formatDateTime(row.processed_at)}
+                  </Typography>
+                </Collapse>
               </Stack>
             </Stack>
+            <Button color="primary" type="submit" onClick={handleExpandClick}>
+              {expanded ? 'Thu gọn' : 'Xem thêm  '}
+            </Button>
           </>
         );
       }
     },
     {
       id: 'function',
-      label: 'Thao tác',
       minWidth: 150,
       render: (row, index) => {
         const { id } = row;
         return (
-          <Stack direction="column" spacing={2} alignItems="center">
+          <Stack direction="row" spacing={2} alignItems="center">
             <CustomButton
               content="Duyệt tin"
               onClick={() => {
@@ -914,19 +1130,29 @@ const Classified = ({ isClassifiedWaitForReview }) => {
 
       <BackdropLoading loading={getLoading()} />
 
-      <Box
-        fullWidth
-        isPadding={false}
-        style={{ marginBottom: -14, overflow: 'visible' }}
-      >
-        <SimpleTable
-          columns={columns}
-          rows={tableItems.items || []}
+      {!isMobile ? (
+        <Box
+          fullWidth
+          isPadding={false}
+          style={{ marginBottom: -14, overflow: 'visible' }}
+        >
+          <SimpleTable
+            columns={columns}
+            rows={tableItems.items || []}
+            page={tableItems.page}
+            count={tableItems.pageCount}
+            onPageChange={onPageChange}
+          />
+        </Box>
+      ) : (
+        <RenderCardMobile
+          values={tableItems.items || []}
+          titles={titles}
           page={tableItems.page}
           count={tableItems.pageCount}
           onPageChange={onPageChange}
         />
-      </Box>
+      )}
 
       <PostTimeDialog
         open={openPostTimeDialog}
