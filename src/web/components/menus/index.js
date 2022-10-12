@@ -5,7 +5,7 @@ import {
   Stack,
   TextField
 } from '@mui/material';
-import { MainContent } from 'components/layout/common';
+import { BreadCrumb, MainContent, Page } from 'components/layout/common';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
@@ -19,11 +19,16 @@ import * as yup from 'yup';
 import { LoadingButton } from '@mui/lab';
 import { DIVIDER_NAME, formatDateTime, isMenuDivider, MSG_TYPES } from 'utils';
 import { parse } from 'query-string';
-import { Confirmation, SelectIcon, Title } from 'components/common';
+import {
+  Confirmation,
+  CustomButton,
+  SelectIcon,
+  Title
+} from 'components/common';
 
 const defaultSize = 'small';
-const defaultSpacing = 3;
-const defaultSx = { width: 300 };
+const defaultSpacing = 2;
+const defaultSx = { width: '100%', background: 'white' };
 
 const formDefaultValues = {
   parent_id: 0,
@@ -187,109 +192,115 @@ const ModifyMenu = ({ isAdd }) => {
         <title>{`${resources.menu.pageTitle} | ${pageTitle}`}</title>
       </Head>
 
-      <MainContent>
-        <Title name={pageTitle} />
-
+      <>
         <form onSubmit={handleSubmit(onSubmit)}>
-          <Stack spacing={defaultSpacing}>
-            <TextField
-              sx={defaultSx}
-              label="Tên menu cấp cha"
-              size={defaultSize}
-              disabled
-              value={watch('parent_name')}
-            />
-
-            <Controller
-              name="is_divider"
-              control={control}
-              render={({ field }) => (
-                <FormControlLabel
-                  control={<Checkbox {...field} checked={field.value} />}
-                  label="Là phân cách mục lục?"
-                />
-              )}
-            />
-
-            <Controller
-              name="name"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  sx={defaultSx}
-                  label="Tên"
-                  size={defaultSize}
-                  error={!!errors.name}
-                  helperText={errors.name?.message}
-                  inputProps={{ maxLength: 100 }}
-                  disabled={watch('is_divider')}
-                />
-              )}
-            />
-
-            <SelectIcon
-              sx={defaultSx}
-              label="Icon"
-              value={watch('icon_url')}
-              onChange={onIconChange}
-            />
-
-            <Controller
-              name="url"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  sx={defaultSx}
-                  label="Url"
-                  size={defaultSize}
-                  error={!!errors.url}
-                  helperText={errors.url?.message}
-                  inputProps={{ maxLength: 256 }}
-                />
-              )}
-            />
-
-            <Controller
-              name="sort"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  sx={defaultSx}
-                  label="Sắp xếp"
-                  size={defaultSize}
-                  type="number"
-                />
-              )}
-            />
-
-            {menu && (
+          <Page
+            BreadcrumbRender={<BreadCrumb options={[{ label: pageTitle }]} />}
+          >
+            <Stack spacing={defaultSpacing} sx={{ maxWidth: 500 }}>
               <TextField
-                value={formatDateTime(watch('created'))}
                 sx={defaultSx}
-                label="Ngày tạo"
+                label="Tên menu cấp cha"
                 size={defaultSize}
                 disabled
+                value={watch('parent_name')}
               />
-            )}
-          </Stack>
 
-          <Stack spacing={defaultSpacing} direction="row" mt={3}>
-            <LoadingButton
-              type="submit"
-              variant="outlined"
-              loading={loading}
-              disabled={disabledSubmit()}
-            >
-              Lưu
-            </LoadingButton>
+              <Controller
+                name="is_divider"
+                control={control}
+                render={({ field }) => (
+                  <FormControlLabel
+                    control={<Checkbox {...field} checked={field.value} />}
+                    label="Là phân cách mục lục?"
+                  />
+                )}
+              />
 
-            <Button variant="outlined" onClick={onBackToList}>
-              Quay lại danh sách
-            </Button>
-          </Stack>
+              <Controller
+                name="name"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    sx={defaultSx}
+                    label="Tên"
+                    size={defaultSize}
+                    error={!!errors.name}
+                    helperText={errors.name?.message}
+                    inputProps={{ maxLength: 100 }}
+                    disabled={watch('is_divider')}
+                  />
+                )}
+              />
+
+              <SelectIcon
+                sx={defaultSx}
+                label="Icon"
+                value={watch('icon_url')}
+                onChange={onIconChange}
+              />
+
+              <Controller
+                name="url"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    sx={defaultSx}
+                    label="Url"
+                    size={defaultSize}
+                    error={!!errors.url}
+                    helperText={errors.url?.message}
+                    inputProps={{ maxLength: 256 }}
+                  />
+                )}
+              />
+
+              <Controller
+                name="sort"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    sx={defaultSx}
+                    label="Sắp xếp"
+                    size={defaultSize}
+                    type="number"
+                  />
+                )}
+              />
+
+              {menu && (
+                <TextField
+                  value={formatDateTime(watch('created'))}
+                  sx={defaultSx}
+                  label="Ngày tạo"
+                  size={defaultSize}
+                  disabled
+                />
+              )}
+
+              <Stack
+                spacing={defaultSpacing}
+                direction="row"
+                justifyContent="space-between"
+              >
+                <CustomButton
+                  content="Lưu"
+                  type="submit"
+                  loading={loading}
+                  disabled={disabledSubmit()}
+                />
+
+                <CustomButton
+                  content="Quay lại"
+                  theme="buttonBackSm"
+                  onClick={onBackToList}
+                />
+              </Stack>
+            </Stack>
+          </Page>
         </form>
 
         <Confirmation
@@ -299,7 +310,7 @@ const ModifyMenu = ({ isAdd }) => {
           onCancel={onBackToList}
           open={openConfirm}
         />
-      </MainContent>
+      </>
     </>
   );
 };

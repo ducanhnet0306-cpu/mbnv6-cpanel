@@ -49,4 +49,4 @@ export const RenderIsActive = ({ cell }) => {
   );
 };
 
-export const RenderMuiIcon = ({ cell }) => getMuiIcon(cell.value);
+export const RenderMuiIcon = ({ item }) => getMuiIcon(item);
