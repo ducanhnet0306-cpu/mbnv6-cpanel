@@ -80,11 +80,12 @@ export const MenuItemWrapper = styled('ul')`
 `;
 
 export const MenuDivider = styled('div')`
-  height: 1px;
+  height: 3px;
   background-color: #ecedef;
   align-self: stretch;
   flex-grow: 0;
   margin-top: 14px;
+  margin-bottom: 14px;
 `;
 
 // Custom accordion (mui).

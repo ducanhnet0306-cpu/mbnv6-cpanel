@@ -216,6 +216,8 @@ export const PaygateIds = {
 
 export const DIVIDER_NAME = 'divider';
 
+export const isMenuDivider = menu => menu?.name === DIVIDER_NAME;
+
 /** Lấy state chung cho trường hợp api response là `ResponseBase`. */
 export const apiResponseBaseState = () => ({
   loading: false,

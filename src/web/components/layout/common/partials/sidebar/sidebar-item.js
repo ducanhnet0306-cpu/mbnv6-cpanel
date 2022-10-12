@@ -13,7 +13,7 @@ import {
   ParentItem,
   ParentItemText
 } from './styles';
-import { DIVIDER_NAME, getMuiIcon } from 'utils';
+import { getMuiIcon, isMenuDivider } from 'utils';
 
 export const SidebarItem = props => {
   const {
@@ -57,12 +57,11 @@ export const SidebarItem = props => {
         <CustomAccordionDetails sx={{ padding: 0 }}>
           <MenuItemWrapper>
             {items.map((item, index) => {
-              if (item.name === DIVIDER_NAME) {
+              if (isMenuDivider(item)) {
                 return <MenuDivider key={item.id} />;
               }
 
-              const firstItem =
-                index === 0 || items[index - 1]?.name === DIVIDER_NAME;
+              const firstItem = index === 0 || isMenuDivider(items[index - 1]);
               const lastItem = index === items.length - 1;
 
               return (
