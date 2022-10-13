@@ -8,6 +8,9 @@ export const classifiedBlogAction = {
   editClassifiedBlog: { ...createRequestTypes('SEO_EDIT_CLASSIFIED_BLOG') },
   getClassifiedBlog: { ...createRequestTypes('SEO_GET_CLASSIFIED_BLOG') },
   getClassifiedBlogs: { ...createRequestTypes('SEO_GET_CLASSIFIED_BLOGS') },
+  getTotalClassifiedBlogs: {
+    ...createRequestTypes('SEO_GET_TOTAL_CLASSIFIED_BLOGS')
+  },
 
   CLEAN_MESSAGE: 'CLASSIFIED_BLOG_CLEAN_MESSAGE',
   cleanMessage: () => action(classifiedBlogAction.CLEAN_MESSAGE, {}),
@@ -21,7 +24,8 @@ export const classifiedBlogAction = {
         saga.watchDeleteClassifiedBlog,
         saga.watchEditClassifiedBlog,
         saga.watchGetClassifiedBlog,
-        saga.watchGetClassifiedBlogs
+        saga.watchGetClassifiedBlogs,
+        saga.watchGetTotalClassifiedBlogs
       ];
 
       yield utilAction.watchAll(items);
@@ -60,6 +64,13 @@ export const classifiedBlogAction = {
         classifiedBlogAction.getClassifiedBlog.REQUEST,
         getClassifiedBlog
       );
+    },
+
+    *watchGetTotalClassifiedBlogs() {
+      yield takeEvery(
+        classifiedBlogAction.getTotalClassifiedBlogs.REQUEST,
+        getTotalClassifiedBlogs
+      );
     }
   }
 };
@@ -87,4 +98,9 @@ const getClassifiedBlogs = utilAction.bind(
 const getClassifiedBlog = utilAction.bind(
   classifiedBlogAction.getClassifiedBlog,
   classifiedBlogServices.getClassifiedBlog
+);
+
+const getTotalClassifiedBlogs = utilAction.bind(
+  classifiedBlogAction.getTotalClassifiedBlogs,
+  classifiedBlogServices.getTotalClassifiedBlogs
 );

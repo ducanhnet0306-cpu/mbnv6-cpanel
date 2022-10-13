@@ -77,26 +77,53 @@ export default function classifiedBlogReducer(state = initialState, action) {
       };
     }
 
+    // GET (totalClassifiedBlogs).
+    case classifiedBlogAction.getTotalClassifiedBlogs.REQUEST: {
+      return {
+        ...state,
+        loading: true,
+        message: { ...DEFAULT_MSG }
+      };
+    }
+
+    case classifiedBlogAction.getTotalClassifiedBlogs.SUCCESS: {
+      const { total } = response;
+      return {
+        ...state,
+        total: total,
+        loading: false
+      };
+    }
+
+    case classifiedBlogAction.getTotalClassifiedBlogs.FAILURE: {
+      return {
+        ...initialState,
+        open: true,
+        message: {
+          type: MSG_TYPES.ERROR,
+          content: error?.message
+        }
+      };
+    }
+
     // GET (classifiedBlogs).
     case classifiedBlogAction.getClassifiedBlogs.REQUEST: {
       return {
         ...state,
         loading: true,
-        total: 0,
         message: { ...DEFAULT_MSG }
       };
     }
 
     case classifiedBlogAction.getClassifiedBlogs.SUCCESS: {
-      const { total, items } = response;
-      const pageInfo = getPageInfo(p.offset, p.limit, total);
+      const { items } = response;
+      const pageInfo = getPageInfo(p.offset, p.limit, state.total);
       const classifiedBlogs = items.map((classifiedBlog, index) => ({
         ...classifiedBlog,
         index: p.offset + index + 1
       }));
       return {
         ...state,
-        total: total,
         classifiedBlogs: classifiedBlogs,
         pageCount: pageInfo.pageCount,
         loading: false,

@@ -72,6 +72,7 @@ const GetClassifiedBlogs = () => {
   const onSubmit = data => {
     // Reset trang đầu tiên.
     setCurPage(defaultPage);
+    dispatch(classifiedBlogAction.getTotalClassifiedBlogs.request());
     pushRouteAndGetClassifiedBlogs(data, defaultPage);
   };
 
@@ -158,13 +159,13 @@ const GetClassifiedBlogs = () => {
         minWidth: 20
       },
       {
-        label: 'Mã số',
+        label: 'code',
         id: 'code',
         align: 'center',
         minWidth: 20
       },
       {
-        label: 'Tên',
+        label: 'name',
         id: 'name',
         align: 'center',
         minWidth: 25
@@ -176,181 +177,181 @@ const GetClassifiedBlogs = () => {
         minWidth: 25
       },
       {
-        label: 'Sắp xếp',
+        label: 'sort',
         id: 'sort',
         align: 'center',
         minWidth: 25
       },
       {
-        label: 'Chuyên mục chính',
+        label: 'category_id',
         id: 'category_id',
         align: 'center',
         minWidth: 115
       },
       {
-        label: 'Chuyên mục cấp 2',
+        label: 'subcategory_id',
         id: 'subcategory_id',
         align: 'center',
         minWidth: 115
       },
       {
-        label: 'Tỉnh/Thành',
+        label: 'city_id',
         id: 'city_id',
         align: 'center',
         minWidth: 115
       },
       {
-        label: 'Quận/Huyện',
+        label: 'district_id',
         id: 'district_id',
         align: 'center',
         minWidth: 115
       },
       {
-        label: 'Phường/Xã',
+        label: 'ward_id',
         id: 'ward_id',
         align: 'center',
         minWidth: 115
       },
       {
-        label: 'Đường',
+        label: 'street_id',
         id: 'street_id',
         align: 'center',
         minWidth: 115
       },
       {
-        label: 'Dự án',
+        label: 'project_id',
         id: 'project_id',
         align: 'center',
         minWidth: 115
       },
       {
-        label: 'Loại bất động sản',
+        label: 'property_type',
         id: 'property_type',
         align: 'center',
         minWidth: 115
       },
       {
-        label: 'Kiểu bất động sản',
+        label: 'property_subtype',
         id: 'property_subtype',
         align: 'center',
         minWidth: 115
       },
       {
-        label: 'Khoảng giá',
+        label: 'price',
         id: 'price',
         align: 'center',
         minWidth: 35
       },
       {
-        label: 'Khoảng diện tích',
+        label: 'area',
         id: 'area',
         align: 'center',
         minWidth: 35
       },
       {
-        label: 'Danh sách số phòng',
+        label: 'rooms',
         id: 'rooms',
         align: 'center',
         minWidth: 35
       },
       {
-        label: 'Danh sách hướng',
+        label: 'directions',
         id: 'directions',
         align: 'center',
         minWidth: 35
       },
       {
-        label: 'Danh sách pháp lý',
+        label: 'legals',
         id: 'legals',
         align: 'center',
         minWidth: 35
       },
       {
-        label: 'Ngành nghề',
+        label: 'job_type',
         id: 'job_type',
         align: 'center',
         minWidth: 120
       },
       {
-        label: 'Loại hợp đồng',
+        label: 'contract_type',
         id: 'contract_type',
         align: 'center',
         minWidth: 120
       },
       {
-        label: 'Khoảng lương',
+        label: 'salary',
         id: 'salary',
         align: 'center',
         minWidth: 120
       },
       {
-        label: 'Kinh nghiệm',
+        label: 'experience',
         id: 'experience',
         align: 'center',
         minWidth: 120
       },
       {
-        label: 'Giới tính',
+        label: 'gender',
         id: 'gender',
         align: 'center',
         minWidth: 120
       },
       {
-        label: 'Trình độ học vấn',
+        label: 'education',
         id: 'education',
         align: 'center',
         minWidth: 120
       },
       {
-        label: 'Hãng',
+        label: 'brand_id',
         id: 'brand_id',
         align: 'center',
         minWidth: 120
       },
       {
-        label: 'Dòng xe',
+        label: 'model_id',
         id: 'model_id',
         align: 'center',
         minWidth: 120
       },
       {
-        label: 'Nằm sản xuất/ Năm đăng ký',
+        label: 'vehicle_year',
         id: 'vehicle_year',
         align: 'center',
         minWidth: 120
       },
       {
-        label: 'Tình trạng (Đã sử dụng/mới)',
+        label: 'vehicle_status',
         id: 'vehicle_status',
         align: 'center',
         minWidth: 120
       },
       {
-        label: 'Kiểu dáng xe ô tô',
+        label: 'car_type',
         id: 'car_type',
         align: 'center',
         minWidth: 120
       },
       {
-        label: 'Nhiên liệu ô tô',
+        label: 'car_fuel',
         id: 'car_fuel',
         align: 'center',
         minWidth: 120
       },
       {
-        label: 'Xuất xứ',
+        label: 'vehicle_origin',
         id: 'vehicle_origin',
         align: 'center',
         minWidth: 120
       },
       {
-        label: 'Kiểu dáng xe máy',
+        label: 'motorbike_type',
         id: 'motorbike_type',
         align: 'center',
         minWidth: 120
       },
       {
-        label: 'Dung tích xe máy',
+        label: 'motorbike_capacity',
         id: 'motorbike_capacity',
         align: 'center',
         minWidth: 120
