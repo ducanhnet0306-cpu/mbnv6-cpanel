@@ -9,7 +9,7 @@ export const formatCurrency = (num, precision = 0) =>
 export const formatOnlyNumber = (num, precision = 0) =>
   new Intl.NumberFormat('vi-VN', {
     minimumFractionDigits: precision,
-    maximumFractionDigits: precision
+    maximumFractionDigits: 2
   }).format(num);
 
 export const formatNumber = (num, precision = 0, isCurrency = false) =>
