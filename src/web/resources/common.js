@@ -286,7 +286,8 @@ export const resources = {
     nameIsRequired: 'Thiếu thông tin tên chuyên mục',
     codeUrlIsRequired: 'Thiếu url chuyên mục',
     publishIsRequired: 'Thiếu thông tin hiển thị',
-    sortIsInvalid: 'Sort phải lớn hơn 0'
+    sortIsInvalid: 'Sort phải lớn hơn 0',
+    iconPosIsInvalid: 'Vị trí phải là dạng Số:Số'
   },
   filter: {
     stringLengthIs: ' Số ký tự đã nhập là ',

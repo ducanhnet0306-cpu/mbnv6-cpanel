@@ -188,8 +188,22 @@ const columns = [
     minWidth: 100
   },
   {
+    label: 'Vị trí',
+    id: 'icon_pos',
+    render: item => {
+      const { icon_pos } = item;
+      let iconPosStr = '';
+      if (icon_pos) {
+        iconPosStr = JSON.parse(icon_pos);
+      }
+      return <>{`${iconPosStr.x}:${iconPosStr.y}`}</>;
+    },
+    minWidth: 100
+  },
+  {
     label: 'Hiệu lực',
     id: 'enabled',
+    align: 'center',
     type: 'checkbox'
   },
   {
