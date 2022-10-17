@@ -21,7 +21,11 @@ const schema = yup
     code: yup.string().required(resources.category.codeIsRequired),
     name: yup.string().required(resources.category.nameIsRequired),
     code_url: yup.string().required(resources.category.codeUrlIsRequired),
-    sort: yup.number().min(0, resources.category.sortIsInvalid)
+    sort: yup.number().min(0, resources.category.sortIsInvalid),
+    icon_pos: yup
+      .string()
+      .required('Vị trí không được trống')
+      .matches(/\d+:\d+/, resources.category.iconPosIsInvalid)
   })
   .required();
 
@@ -52,7 +56,8 @@ const ModifyCategory = () => {
       code_url: '',
       icon_url: '',
       flow_id: 0,
-      sort: 0
+      sort: 0,
+      icon_pos: ''
     }
   });
 
@@ -81,7 +86,12 @@ const ModifyCategory = () => {
       if (result?.id !== id && addCategory.id === undefined)
         getCategory({ id });
 
-      reset({ ...result });
+      let iconPosJSON = '';
+      if (result?.icon_pos) {
+        iconPosJSON = JSON.parse(result.icon_pos);
+      }
+
+      reset({ ...result, icon_pos: iconPosJSON.x + ':' + iconPosJSON.y });
     }
   }, [result]);
 
@@ -119,10 +129,17 @@ const ModifyCategory = () => {
   const onSubmit = (data, e) => {
     e.preventDefault();
 
+    const iconPos = data.icon_pos.split(':');
+    const coordinates = { x: iconPos[0], y: iconPos[1] };
     if (isAdding) {
       let params = parent_id
-        ? { ...data, parent_id, code: parent_code + data.code }
-        : { ...data };
+        ? {
+            ...data,
+            parent_id,
+            code: parent_code + data.code,
+            icon_pos: JSON.stringify(coordinates)
+          }
+        : { ...data, icon_pos: JSON.stringify(coordinates) };
 
       dispatch(categoryAction.addCategory.request(params));
     } else {
@@ -289,6 +306,27 @@ const ModifyCategory = () => {
                       inputRef={field.ref}
                       sx={defaultSx}
                       size={defaultSize}
+                    />
+                  )}
+                />
+
+                <Controller
+                  name="icon_pos"
+                  control={control}
+                  render={({ field }) => (
+                    <TextField
+                      {...field}
+                      id={field.name}
+                      label="Vị trí"
+                      value={field.value || ''}
+                      error={!!errors.icon_pos}
+                      helperText={
+                        errors.icon_pos ? errors.icon_pos?.message : ''
+                      }
+                      inputRef={field.ref}
+                      sx={defaultSx}
+                      size={defaultSize}
+                      placeholder="Ví dụ: 12:12"
                     />
                   )}
                 />
