@@ -143,7 +143,13 @@ const ModifyCategory = () => {
 
       dispatch(categoryAction.addCategory.request(params));
     } else {
-      dispatch(categoryAction.editCategory.request({ id: result.id, ...data }));
+      dispatch(
+        categoryAction.editCategory.request({
+          id: result.id,
+          ...data,
+          icon_pos: JSON.stringify(coordinates)
+        })
+      );
     }
   };
 
