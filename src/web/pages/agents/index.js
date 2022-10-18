@@ -246,6 +246,12 @@ const Agent = () => {
     dispatch(cityAction.getCities.request());
   };
 
+  useEffect(() => {
+    if (totalAgent === 0) {
+      toast.error('Không có thông tin tài khoản đại lý nào');
+    }
+  }, [totalAgent]);
+
   // Delete message.
   useEffect(() => {
     if (deleteAgentMessage.content) {
