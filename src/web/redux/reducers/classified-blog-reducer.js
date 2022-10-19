@@ -1,4 +1,4 @@
-import { MSG_TYPES, DEFAULT_MSG, getPageInfo } from 'utils';
+import { MSG_TYPES, DEFAULT_MSG } from 'utils';
 import { classifiedBlogAction } from '../actions/classified-blog-action';
 
 export const initialState = {
