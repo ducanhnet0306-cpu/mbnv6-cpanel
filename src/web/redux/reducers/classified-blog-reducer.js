@@ -5,7 +5,6 @@ export const initialState = {
   result: {},
   total: 0,
   classifiedBlogs: [],
-  pageCount: 0,
   loading: false,
   open: false,
   onDelete: false,
