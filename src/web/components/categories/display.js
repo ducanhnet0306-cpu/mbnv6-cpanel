@@ -196,7 +196,7 @@ const columns = [
       if (icon_pos) {
         iconPosStr = JSON.parse(icon_pos);
       }
-      return <>{`${iconPosStr.x}:${iconPosStr.y}`}</>;
+      return <>{icon_pos ? `${iconPosStr.x}:${iconPosStr.y}` : '0:0'}</>;
     },
     minWidth: 100
   },
