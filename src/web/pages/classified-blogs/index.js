@@ -62,7 +62,7 @@ const GetClassifiedBlogs = () => {
       getAllClassifiedBlogs({
         code: input.code,
         limit: input.limit,
-        offset: input.offset
+        offset: input.offset - defaultLimit
       });
       dispatch(
         classifiedBlogAction.getTotalClassifiedBlogs.request({
