@@ -102,7 +102,8 @@ function menuReducer(state = initialState, action) {
           ...state.getMenusByParent,
           ...pageInfo,
           loading: false,
-          menus
+          menus,
+          total
         }
       };
     case menuAction.getMenusByParent.FAILURE:

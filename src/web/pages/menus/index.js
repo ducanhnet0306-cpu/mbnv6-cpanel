@@ -1,23 +1,22 @@
 import { LoadingButton } from '@mui/lab';
 import {
   Breadcrumbs,
-  Button,
   Chip,
   FormControl,
   InputLabel,
   MenuItem,
   Select,
-  Stack
+  Stack,
+  Typography
 } from '@mui/material';
 import {
   Confirmation,
-  DataTable,
-  RenderDate,
-  Title,
   RenderMuiIcon,
-  RenderIsActive
+  SimpleTable,
+  CustomButton,
+  BackdropLoading
 } from 'components/common';
-import { MainContent } from 'components/layout/common';
+import { Box, Page } from 'components/layout/common';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { parse, stringify } from 'query-string';
@@ -28,10 +27,12 @@ import { toast } from 'react-toastify';
 import { menuAction, userAction } from 'redux/actions';
 import { resources } from 'resources';
 import { MSG_TYPES } from 'utils';
+import HomeIcon from '@mui/icons-material/Home';
+import { useIsMobile } from 'hooks';
 
 const defaultSize = 'small';
-const defaultSpacing = 3;
-const defaultSx = { width: 300 };
+const defaultSpacing = 2;
+const defaultSx = { width: 250 };
 const defaultLimit = 20;
 const defaultPage = 1;
 
@@ -58,6 +59,7 @@ const Menus = () => {
       pageCount,
       menus,
       loading,
+      total,
       message: getMenusByParentMessage
     },
     deleteMenu: deleteMenuMessage,
@@ -74,6 +76,8 @@ const Menus = () => {
     defaultValues: formDefaultValues,
     mode: 'onBlur'
   });
+
+  const isMobile = useIsMobile();
 
   // Lấy params từ hash route.
   useEffect(() => {
@@ -213,7 +217,7 @@ const Menus = () => {
     dispatch(menuAction.changeStatus.request({ id, publish }));
   };
 
-  const pageChangeHandler = (e, page) => {
+  const pageChangeHandler = page => {
     setCurPage(page);
     const data = getValues();
     pushRouteAndGetData(data, page);
@@ -230,66 +234,64 @@ const Menus = () => {
 
   const columns = useMemo(
     () => [
-      { Header: 'STT', accessor: 'index', width: 50 },
-      { accessor: 'id', Header: 'ID' },
-      { Header: 'Tên', accessor: 'name' },
-      { Header: 'Icon', accessor: 'icon_url', Cell: RenderMuiIcon },
-      { Header: 'Url', accessor: 'url' },
-      { Header: 'Sắp xếp', accessor: 'sort', width: 50 },
+      { label: 'STT', id: 'index', minWidth: 50 },
+      { label: 'Tên', id: 'name', minWidth: 50 },
       {
-        Header: 'Hiển thị',
-        accessor: 'publish',
-        Cell: RenderIsActive,
-        width: 70
+        label: 'Icon',
+        id: 'icon_url',
+        minWidth: 50,
+        render: item => {
+          return <RenderMuiIcon item={item.icon_url} />;
+        }
       },
-      { Header: 'Ngày tạo', accessor: 'created', Cell: RenderDate },
+      { label: 'Url', id: 'url', minWidth: 70 },
+      { label: 'Sắp xếp', id: 'sort', minWidth: 50 },
+      {
+        label: 'Hiển thị',
+        id: 'publish',
+        type: 'checkbox',
+        minWidth: 70,
+        align: 'center'
+      },
+      { label: 'Ngày tạo', id: 'created', type: 'datetime', minWidth: 150 },
       {
         id: 'commands',
-        Header: '',
-        Cell: cell => {
-          const { id, name, publish } = cell.row.original;
+        align: 'right',
+        label: 'Thao tác',
+        render: item => {
+          const { id, name, publish } = item;
           return (
-            <Stack spacing={1} direction="row">
-              <Button
-                color="success"
-                variant="outlined"
+            <Stack spacing={1} direction="row" justifyContent="flex-end">
+              <CustomButton
+                content="Cấp con"
                 onClick={() => {
                   setValue('parent_id', id);
                   setCurrentParents(prev => [...prev, { id, name }]);
                   onGetChildren(id);
                 }}
-              >
-                Cấp con
-              </Button>
+              />
 
-              <Button
-                color="warning"
-                variant="outlined"
+              <CustomButton
+                content={publish ? 'Ẩn' : 'Hiển thị'}
                 onClick={() => onChangeStatus(id, !publish)}
-              >
-                {publish ? 'Ẩn' : 'Hiển thị'}
-              </Button>
+              />
 
-              <Button
-                color="info"
-                variant="outlined"
+              <CustomButton
+                content="Sửa"
                 onClick={() =>
                   router.push({
                     pathname: router.pathname + '/edit',
                     hash: stringify({ id })
                   })
                 }
-              >
-                Sửa
-              </Button>
+              />
 
-              <Button
+              <CustomButton
+                content="Xóa"
                 color="error"
                 variant="outlined"
                 onClick={() => onDelete(id)}
-              >
-                Xóa
-              </Button>
+              />
             </Stack>
           );
         }
@@ -315,10 +317,13 @@ const Menus = () => {
         <title>{`${resources.menu.pageTitle} | ${resources.menu.listPageTitle}`}</title>
       </Head>
 
-      <MainContent>
-        <Title name={resources.menu.listPageTitle} />
+      <BackdropLoading loading={loading} />
 
+      <>
         <Breadcrumbs separator="›" aria-label="breadcrumb">
+          <Typography>
+            <HomeIcon sx={{ mr: 0.5 }} fontSize="medium" />
+          </Typography>
           {currentParents.map((parent, index) => (
             <Chip
               key={parent.id}
@@ -328,54 +333,71 @@ const Menus = () => {
           ))}
         </Breadcrumbs>
 
-        <br />
+        <Page>
+          <CustomButton
+            content="Thêm mới"
+            theme="buttonCreateSm"
+            size="small"
+            sx={{ mb: '10px', mt: '10px' }}
+            onClick={onAdd}
+          />
 
-        <form onSubmit={handleSubmit(onSubmit)}>
-          <Stack spacing={defaultSpacing}>
-            <FormControl fullWidth sx={defaultSx} size={defaultSize}>
-              <InputLabel id="status_label">Trạng thái</InputLabel>
-              <Controller
-                name="status"
-                control={control}
-                render={({ field }) => (
-                  <Select {...field} labelId="status_label" label="Trạng thái">
-                    {statuses.map(item => (
-                      <MenuItem key={item.value} value={item.value}>
-                        {item.label}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                )}
-              />
-            </FormControl>
-          </Stack>
+          <Box fullWidth>
+            <form onSubmit={handleSubmit(onSubmit)}>
+              <Stack
+                direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
+                spacing={defaultSpacing}
+                alignItems="center"
+              >
+                <FormControl sx={defaultSx} size={defaultSize}>
+                  <InputLabel id="status_label">Trạng thái</InputLabel>
+                  <Controller
+                    name="status"
+                    control={control}
+                    render={({ field }) => (
+                      <Select
+                        {...field}
+                        labelId="status_label"
+                        label="Trạng thái"
+                      >
+                        {statuses.map(item => (
+                          <MenuItem key={item.value} value={item.value}>
+                            {item.label}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    )}
+                  />
+                </FormControl>
 
-          <Stack spacing={defaultSpacing} direction="row" mt={3}>
-            <LoadingButton type="submit" variant="outlined" loading={loading}>
-              Hiển thị
-            </LoadingButton>
+                <Stack spacing={defaultSpacing} direction="row">
+                  <CustomButton
+                    content="Tìm kiếm"
+                    theme="buttonSearchSm"
+                    type="submit"
+                  />
 
-            <Button variant="outlined" onClick={onAdd}>
-              Thêm mới
-            </Button>
+                  <CustomButton content="Áp dụng" onClick={onApply} />
+                </Stack>
+              </Stack>
+            </form>
+          </Box>
+        </Page>
 
-            <Button variant="outlined" onClick={onApply}>
-              Áp dụng
-            </Button>
-          </Stack>
-        </form>
-
-        <DataTable
-          stickyHeader
-          columns={columns}
-          items={menus}
-          limit={defaultLimit}
-          loading={loading}
-          mode="normal"
-          page={curPage}
-          pageCount={pageCount}
-          onChange={pageChangeHandler}
-        />
+        <Box
+          fullWidth
+          isPadding={false}
+          style={{ marginBottom: -14, overflow: 'visible' }}
+        >
+          <SimpleTable
+            columns={columns}
+            rows={menus}
+            page={curPage}
+            count={pageCount}
+            onPageChange={pageChangeHandler}
+            total={total}
+          />
+        </Box>
 
         <Confirmation
           title="Xác nhận xóa"
@@ -385,7 +407,7 @@ const Menus = () => {
           onConfirm={onConfirmDelete}
           onCancel={onCancelDelete}
         />
-      </MainContent>
+      </>
     </>
   );
 };
