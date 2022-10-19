@@ -53,7 +53,7 @@ const GetClassifiedBlogs = () => {
       const data = parseHashLocation(location.hash, ['code']);
       reset(data);
       getAllClassifiedBlogs(data);
-      dispatch(classifiedBlogAction.getTotalClassifiedBlogs.request(data));
+      dispatch(classifiedBlogAction.getTotalClassifiedBlogs.request(data.code));
     }
   }, []);
 
@@ -66,9 +66,7 @@ const GetClassifiedBlogs = () => {
       });
       dispatch(
         classifiedBlogAction.getTotalClassifiedBlogs.request({
-          code: input.code,
-          limit: input.limit,
-          offset: input.offset
+          code: input.code
         })
       );
     }
@@ -120,9 +118,7 @@ const GetClassifiedBlogs = () => {
     });
     dispatch(
       classifiedBlogAction.getTotalClassifiedBlogs.request({
-        code: data.code,
-        limit: defaultLimit,
-        offset: 0
+        code: data.code
       })
     );
   };
