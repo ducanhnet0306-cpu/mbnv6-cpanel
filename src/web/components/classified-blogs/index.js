@@ -111,8 +111,9 @@ const ClassifiedBlog = ({ isAdd }) => {
     e.preventDefault();
     if (isAdd) {
       dispatch(classifiedBlogAction.addClassifiedBlog.request({ ...data }));
+    } else {
+      dispatch(classifiedBlogAction.editClassifiedBlog.request({ ...data }));
     }
-    dispatch(classifiedBlogAction.editClassifiedBlog.request({ ...data }));
 
     reset(
       { ...null },

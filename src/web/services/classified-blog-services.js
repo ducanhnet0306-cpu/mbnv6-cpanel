@@ -12,5 +12,6 @@ export const classifiedBlogServices = {
     usePrivateApi().get(`classified-blogs/${p.id}/detail`),
   getClassifiedBlogs: p =>
     usePrivateApi().get(`classified-blogs/listing?${stringify(p)}`),
-  getTotalClassifiedBlogs: () => usePrivateApi().get('classified-blogs/total')
+  getTotalClassifiedBlogs: p =>
+    usePrivateApi().get(`classified-blogs/total?${stringify(p)}`)
 };

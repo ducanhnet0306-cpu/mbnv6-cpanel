@@ -16,7 +16,6 @@ import { useIsMobile } from 'hooks';
 
 const defaultSize = 'small';
 const defaultLimit = 20;
-const defaultPage = 1;
 const defaultSx = { width: 300 };
 
 const GetClassifiedBlogs = () => {
@@ -30,10 +29,16 @@ const GetClassifiedBlogs = () => {
 
   const [openConfirmDelete, setOpenConfirmDelete] = useState(false);
 
-  const [curPage, setCurPage] = useState(defaultPage);
+  const { classifiedBlogs, loading, onDelete, message, total } = useSelector(
+    state => state.classifiedBlog
+  );
 
-  const { classifiedBlogs, loading, onDelete, message, pageCount, total } =
-    useSelector(state => state.classifiedBlog);
+  const [input, setInput] = useState({
+    code: '',
+    offset: 0,
+    limit: defaultLimit,
+    onDelete: onDelete
+  });
 
   const { control, handleSubmit, reset, getValues } = useForm({
     defaultValues: { code: '' },
@@ -46,16 +51,26 @@ const GetClassifiedBlogs = () => {
   useEffect(() => {
     if (location.hash) {
       const data = parseHashLocation(location.hash, ['code']);
-      setCurPage(data.offset / data.limit + 1);
       reset(data);
-      dispatch(classifiedBlogAction.getClassifiedBlogs.request(data));
+      getAllClassifiedBlogs(data);
+      dispatch(classifiedBlogAction.getTotalClassifiedBlogs.request(data));
     }
   }, []);
 
   useEffect(() => {
-    const data = getValues();
     if (onDelete) {
-      pushRouteAndGetClassifiedBlogs(data, curPage);
+      getAllClassifiedBlogs({
+        code: input.code,
+        limit: input.limit,
+        offset: input.offset
+      });
+      dispatch(
+        classifiedBlogAction.getTotalClassifiedBlogs.request({
+          code: input.code,
+          limit: input.limit,
+          offset: input.offset
+        })
+      );
     }
   }, [onDelete]);
 
@@ -69,24 +84,47 @@ const GetClassifiedBlogs = () => {
   }, [message]);
 
   // Functions.
-  const onSubmit = data => {
-    // Reset trang đầu tiên.
-    setCurPage(defaultPage);
-    dispatch(classifiedBlogAction.getTotalClassifiedBlogs.request());
-    pushRouteAndGetClassifiedBlogs(data, defaultPage);
-  };
+  const getAllClassifiedBlogs = ({ code, limit, offset }) => {
+    if (offset < 0) offset = 0;
+    setInput({
+      ...input,
+      code: code,
+      offset: offset,
+      limit: limit,
+      onDelete: onDelete
+    });
 
-  const pushRouteAndGetClassifiedBlogs = (data, page) => {
-    data.offset = page > 1 ? (page - 1) * defaultLimit : 0;
-    data.limit = defaultLimit;
     router.push(
-      { pathname: '/classified-blogs', hash: stringify(data) },
-      undefined,
       {
-        shallow: true
-      }
+        pathname: '/classified-blogs',
+        hash: stringify({ code, limit, offset })
+      },
+      undefined,
+      { shallow: true }
     );
-    dispatch(classifiedBlogAction.getClassifiedBlogs.request(data));
+
+    dispatch(
+      classifiedBlogAction.getClassifiedBlogs.request({
+        code,
+        limit,
+        offset
+      })
+    );
+  };
+  const onSubmit = () => {
+    const data = getValues();
+    getAllClassifiedBlogs({
+      code: data.code,
+      limit: defaultLimit,
+      offset: 0
+    });
+    dispatch(
+      classifiedBlogAction.getTotalClassifiedBlogs.request({
+        code: data.code,
+        limit: defaultLimit,
+        offset: 0
+      })
+    );
   };
 
   const handleClean = () => {
@@ -108,10 +146,13 @@ const GetClassifiedBlogs = () => {
     setOpenConfirmDelete(false);
   };
 
-  const pageChangeHandler = page => {
-    setCurPage(page);
-    const data = getValues();
-    pushRouteAndGetClassifiedBlogs(data, page);
+  const handleGet = () => {
+    return v =>
+      getAllClassifiedBlogs({
+        code: input.code,
+        limit: defaultLimit,
+        offset: (v - 1) * defaultLimit
+      });
   };
 
   // Render.
@@ -420,10 +461,10 @@ const GetClassifiedBlogs = () => {
           <SimpleTable
             columns={columns}
             rows={classifiedBlogs}
-            page={curPage}
-            count={pageCount}
+            count={Math.ceil(total / defaultLimit)}
+            page={1 + Math.floor(input?.offset / defaultLimit)}
             total={total}
-            onPageChange={pageChangeHandler}
+            onPageChange={handleGet('page')}
           />
         </Box>
       </Page>

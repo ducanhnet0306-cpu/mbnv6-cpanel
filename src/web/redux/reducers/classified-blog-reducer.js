@@ -98,7 +98,6 @@ export default function classifiedBlogReducer(state = initialState, action) {
     case classifiedBlogAction.getTotalClassifiedBlogs.FAILURE: {
       return {
         ...initialState,
-        open: true,
         message: {
           type: MSG_TYPES.ERROR,
           content: error?.message
@@ -117,15 +116,9 @@ export default function classifiedBlogReducer(state = initialState, action) {
 
     case classifiedBlogAction.getClassifiedBlogs.SUCCESS: {
       const { items } = response;
-      const pageInfo = getPageInfo(p.offset, p.limit, state.total);
-      const classifiedBlogs = items.map((classifiedBlog, index) => ({
-        ...classifiedBlog,
-        index: p.offset + index + 1
-      }));
       return {
         ...state,
-        classifiedBlogs: classifiedBlogs,
-        pageCount: pageInfo.pageCount,
+        classifiedBlogs: items,
         loading: false,
         onDelete: false
       };
