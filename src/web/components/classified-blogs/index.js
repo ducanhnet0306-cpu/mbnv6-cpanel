@@ -5,12 +5,11 @@ import { Controller, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { parse } from 'query-string';
-import { CustomButton, SnackbarWrapper } from 'components/common';
+import { CustomButton } from 'components/common';
 import { MainContent, BreadCrumb, Page } from 'components/layout/common';
 import { resources } from 'resources';
 import { classifiedBlogAction } from 'redux/actions';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { onlyNumeric } from 'utils';
 import { useRouter } from 'next/router';
 import Head from 'next/head';
 
