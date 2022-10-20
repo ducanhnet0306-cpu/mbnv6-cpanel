@@ -35,8 +35,7 @@ const GetCache = () => {
   const [input, setInput] = useState({
     code_or_cache_type: '',
     offset: 0,
-    limit: defaultLimit,
-    onDelete: onDelete
+    limit: defaultLimit
   });
 
   const { control, handleSubmit, reset, getValues } = useForm({
@@ -51,23 +50,33 @@ const GetCache = () => {
     if (location.hash) {
       const data = parseHashLocation(location.hash, ['code_or_cache_type']);
       reset(data);
-      getAllCaches(data);
-      dispatch(cacheAction.getTotalCaches.request(data.code_or_cache_type));
+      getAllCaches(data, true);
     }
   }, []);
 
   useEffect(() => {
     if (onDelete) {
-      getAllCaches({
-        code_or_cache_type: input.code_or_cache_type,
-        limit: input.limit,
-        offset: input.offset - defaultLimit
-      });
-      dispatch(
-        cacheAction.getTotalCaches.request({
-          code_or_cache_type: input.code_or_cache_type
-        })
-      );
+      let page = 1 + Math.floor(input?.offset / defaultLimit);
+      let numberOfRecord = total % defaultLimit;
+      if (page > 1 && numberOfRecord === 1) {
+        getAllCaches(
+          {
+            code_or_cache_type: input.code_or_cache_type,
+            limit: input.limit,
+            offset: input.offset - defaultLimit
+          },
+          true
+        );
+      } else {
+        getAllCaches(
+          {
+            code_or_cache_type: input.code_or_cache_type,
+            limit: input.limit,
+            offset: input.offset
+          },
+          true
+        );
+      }
     }
   }, [onDelete]);
 
@@ -81,14 +90,16 @@ const GetCache = () => {
   }, [message]);
 
   // Functions.
-  const getAllCaches = ({ code_or_cache_type, limit, offset }) => {
+  const getAllCaches = (
+    { code_or_cache_type, limit, offset },
+    isTotal = true
+  ) => {
     if (offset < 0) offset = 0;
     setInput({
       ...input,
       code_or_cache_type: code_or_cache_type,
       offset: offset,
-      limit: limit,
-      onDelete: onDelete
+      limit: limit
     });
 
     router.push(
@@ -107,18 +118,25 @@ const GetCache = () => {
         offset
       })
     );
+
+    if (isTotal) {
+      dispatch(
+        cacheAction.getTotalCaches.request({
+          code_or_cache_type
+        })
+      );
+    }
   };
+
   const onSubmit = () => {
     const data = getValues();
-    getAllCaches({
-      code_or_cache_type: data.code_or_cache_type,
-      limit: defaultLimit,
-      offset: 0
-    });
-    dispatch(
-      cacheAction.getTotalCaches.request({
-        code_or_cache_type: data.code_or_cache_type
-      })
+    getAllCaches(
+      {
+        code_or_cache_type: data.code_or_cache_type,
+        limit: defaultLimit,
+        offset: 0
+      },
+      true
     );
   };
 
@@ -143,11 +161,14 @@ const GetCache = () => {
 
   const handleGet = () => {
     return v =>
-      getAllCaches({
-        code_or_cache_type: input.code_or_cache_type,
-        limit: defaultLimit,
-        offset: (v - 1) * defaultLimit
-      });
+      getAllCaches(
+        {
+          code_or_cache_type: input.code_or_cache_type,
+          limit: defaultLimit,
+          offset: (v - 1) * defaultLimit
+        },
+        false
+      );
   };
 
   // Render.
