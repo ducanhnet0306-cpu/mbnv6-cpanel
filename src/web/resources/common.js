@@ -424,5 +424,12 @@ export const resources = {
     classifiedBlogCodeIsRequired: 'Thiếu thông tin mã blog',
     addPageTitle: 'Thêm mới',
     updatePageTitle: 'Chỉnh sửa'
+  },
+
+  cache: {
+    cacheCodeIsRequired: 'Thiếu thông tin mã cache',
+    cacheParamIsJson: 'cache_param phải là json',
+    addPageTitle: 'Thêm mới',
+    updatePageTitle: 'Chỉnh sửa'
   }
 };
