@@ -205,7 +205,7 @@ const BankDeposit = () => {
   const onCheckPhone = phone => {
     if (phonePattern.test(phone)) {
       setPhoneError('');
-      dispatch(userAction.getByPhone.request({ phone }));
+      dispatch(userAction.getByPhone.request({ phone, site_id: siteId }));
     } else {
       setPhoneError(resources.common.phoneIsInvalidLength);
     }
@@ -223,7 +223,7 @@ const BankDeposit = () => {
   const onRequestDeposit = () => {
     if (user) {
       const { amount } = getValues();
-      const params = { amount, user_id: user.id };
+      const params = { amount, user_id: user.id, site_id: siteId };
       dispatch(userAction.requestDeposit.request(params));
     }
   };

@@ -30,7 +30,8 @@ import {
   formatCurrency,
   formatDateTime,
   getTranTypes,
-  parseHashLocation
+  parseHashLocation,
+  websites
 } from 'utils';
 import { toast } from 'react-toastify';
 import GetTransaction from './details';
@@ -43,8 +44,6 @@ import Head from 'next/head';
 import { tenDaysAgo } from 'components/common/date-filter/date';
 
 const defaultLimit = 20;
-const defaultStartDate = formatDateTime(tenDaysAgo, dateOnlyFormat);
-const defaultEndDate = formatDateTime(new Date(), dateOnlyFormat);
 let isFirstLoad = true;
 
 const schema = yup
@@ -177,7 +176,8 @@ const defaultValues = {
   start_date: '',
   end_date: '',
   key_date: DATE_RANGE_TYPES.TEN_DAYS,
-  manage_data: { manage_id: NaN }
+  manage_data: { manage_id: NaN },
+  site_id: websites[0].value
 };
 
 const GetTransactions = () => {
@@ -538,6 +538,29 @@ const GetTransactions = () => {
             spacing={{ xs: 1, sm: 2, md: 2 }}
             alignItems="center"
           >
+            <Controller
+              name="site_id"
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  select
+                  id={field.name}
+                  label="Site"
+                  size="small"
+                  sx={{ width: 250 }}
+                  defaultValue={websites[0].value}
+                  error={!!errors.site_id}
+                  helperText={errors.site_id ? errors.site_id?.message : ''}
+                >
+                  {websites.map(x => (
+                    <MenuItem key={x.value} value={x.value}>
+                      {x.label}
+                    </MenuItem>
+                  ))}
+                </TextField>
+              )}
+            />
             <NVCSSelection
               value={watch('manage_data')}
               spacing={{ xs: 1, sm: 2, md: 2 }}
