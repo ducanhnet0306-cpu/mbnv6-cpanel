@@ -46,35 +46,37 @@ const GetClassifiedBlogs = () => {
 
   const isMobile = useIsMobile();
 
-  let isTotal = true;
-
   // Effects.
   useEffect(() => {
     if (location.hash) {
-      isTotal = true;
       const data = parseHashLocation(location.hash, ['code']);
       reset(data);
-      getAllClassifiedBlogs(data);
+      getAllClassifiedBlogs(data, true);
     }
   }, []);
 
   useEffect(() => {
     if (onDelete) {
-      isTotal = true;
       let page = 1 + Math.floor(input?.offset / defaultLimit);
       let numberOfRecord = total % defaultLimit;
       if (page > 1 && numberOfRecord === 1) {
-        getAllClassifiedBlogs({
-          code: input.code,
-          limit: input.limit,
-          offset: input.offset - defaultLimit
-        });
+        getAllClassifiedBlogs(
+          {
+            code: input.code,
+            limit: input.limit,
+            offset: input.offset - defaultLimit
+          },
+          true
+        );
       } else {
-        getAllClassifiedBlogs({
-          code: input.code,
-          limit: input.limit,
-          offset: input.offset
-        });
+        getAllClassifiedBlogs(
+          {
+            code: input.code,
+            limit: input.limit,
+            offset: input.offset
+          },
+          true
+        );
       }
     }
   }, [onDelete]);
@@ -89,7 +91,7 @@ const GetClassifiedBlogs = () => {
   }, [message]);
 
   // Functions.
-  const getAllClassifiedBlogs = ({ code, limit, offset }) => {
+  const getAllClassifiedBlogs = ({ code, limit, offset }, isTotal = true) => {
     if (offset < 0) offset = 0;
     setInput({
       ...input,
@@ -120,12 +122,14 @@ const GetClassifiedBlogs = () => {
   };
   const onSubmit = () => {
     const data = getValues();
-    isTotal = true;
-    getAllClassifiedBlogs({
-      code: data.code,
-      limit: defaultLimit,
-      offset: 0
-    });
+    getAllClassifiedBlogs(
+      {
+        code: data.code,
+        limit: defaultLimit,
+        offset: 0
+      },
+      true
+    );
   };
 
   const handleClean = () => {
@@ -148,13 +152,15 @@ const GetClassifiedBlogs = () => {
   };
 
   const handleGet = () => {
-    isTotal = false;
     return v =>
-      getAllClassifiedBlogs({
-        code: input.code,
-        limit: defaultLimit,
-        offset: (v - 1) * defaultLimit
-      });
+      getAllClassifiedBlogs(
+        {
+          code: input.code,
+          limit: defaultLimit,
+          offset: (v - 1) * defaultLimit
+        },
+        false
+      );
   };
 
   // Render.
