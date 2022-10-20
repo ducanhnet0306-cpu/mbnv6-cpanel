@@ -51,33 +51,25 @@ const GetClassifiedBlogs = () => {
     if (location.hash) {
       const data = parseHashLocation(location.hash, ['code']);
       reset(data);
-      getAllClassifiedBlogs(data, true);
+      getAllClassifiedBlogs(data);
     }
   }, []);
 
   useEffect(() => {
     if (onDelete) {
-      let page = 1 + Math.floor(input?.offset / defaultLimit);
+      let page = 1 + Math.floor(input.offset / defaultLimit);
       let numberOfRecord = total % defaultLimit;
+      let offset = input.offset;
+
       if (page > 1 && numberOfRecord === 1) {
-        getAllClassifiedBlogs(
-          {
-            code: input.code,
-            limit: input.limit,
-            offset: input.offset - defaultLimit
-          },
-          true
-        );
-      } else {
-        getAllClassifiedBlogs(
-          {
-            code: input.code,
-            limit: input.limit,
-            offset: input.offset
-          },
-          true
-        );
+        offset = input.offset - defaultLimit;
       }
+
+      getAllClassifiedBlogs({
+        code: input.code,
+        limit: input.limit,
+        offset: offset
+      });
     }
   }, [onDelete]);
 
@@ -91,7 +83,7 @@ const GetClassifiedBlogs = () => {
   }, [message]);
 
   // Functions.
-  const getAllClassifiedBlogs = ({ code, limit, offset }, isTotal = true) => {
+  const getAllClassifiedBlogs = ({ code, limit, offset, isTotal = true }) => {
     if (offset < 0) offset = 0;
     setInput({
       ...input,
@@ -122,14 +114,11 @@ const GetClassifiedBlogs = () => {
   };
   const onSubmit = () => {
     const data = getValues();
-    getAllClassifiedBlogs(
-      {
-        code: data.code,
-        limit: defaultLimit,
-        offset: 0
-      },
-      true
-    );
+    getAllClassifiedBlogs({
+      code: data.code,
+      limit: defaultLimit,
+      offset: 0
+    });
   };
 
   const handleClean = () => {
@@ -153,14 +142,12 @@ const GetClassifiedBlogs = () => {
 
   const handleGet = () => {
     return v =>
-      getAllClassifiedBlogs(
-        {
-          code: input.code,
-          limit: defaultLimit,
-          offset: (v - 1) * defaultLimit
-        },
-        false
-      );
+      getAllClassifiedBlogs({
+        code: input.code,
+        limit: defaultLimit,
+        offset: (v - 1) * defaultLimit,
+        isTotal: false
+      });
   };
 
   // Render.
