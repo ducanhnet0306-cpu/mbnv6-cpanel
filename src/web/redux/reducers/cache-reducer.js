@@ -6,8 +6,7 @@ export const initialState = {
   total: 0,
   caches: [],
   loading: false,
-  open: false,
-  onDelete: false,
+  deletedSuccess: false,
   message: {
     type: null,
     content: null
@@ -15,7 +14,7 @@ export const initialState = {
 };
 
 export default function cacheReducer(state = initialState, action) {
-  let { type, response, error, p } = action;
+  let { type, response, error } = action;
 
   switch (type) {
     // POST (cache).
@@ -31,7 +30,6 @@ export default function cacheReducer(state = initialState, action) {
       return {
         ...state,
         loading: false,
-        open: true,
         message: { type: MSG_TYPES.SUCCESS, content: response.message }
       };
     }
@@ -40,7 +38,6 @@ export default function cacheReducer(state = initialState, action) {
       return {
         ...state,
         loading: false,
-        open: true,
         message: {
           type: MSG_TYPES.ERROR,
           content: error?.message
@@ -68,7 +65,6 @@ export default function cacheReducer(state = initialState, action) {
     case cacheAction.getCache.FAILURE: {
       return {
         ...initialState,
-        open: true,
         message: {
           type: MSG_TYPES.ERROR,
           content: error?.message
@@ -119,14 +115,13 @@ export default function cacheReducer(state = initialState, action) {
         ...state,
         caches: items,
         loading: false,
-        onDelete: false
+        deletedSuccess: false
       };
     }
 
     case cacheAction.getCaches.FAILURE: {
       return {
         ...initialState,
-        open: true,
         message: {
           type: MSG_TYPES.ERROR,
           content: error?.message
@@ -146,9 +141,7 @@ export default function cacheReducer(state = initialState, action) {
     case cacheAction.editCache.SUCCESS: {
       return {
         ...state,
-        result: { ...p },
         loading: false,
-        open: true,
         message: { type: MSG_TYPES.SUCCESS, content: response.message }
       };
     }
@@ -157,7 +150,6 @@ export default function cacheReducer(state = initialState, action) {
       return {
         ...state,
         loading: false,
-        open: true,
         message: {
           type: MSG_TYPES.ERROR,
           content: error?.message
@@ -178,9 +170,8 @@ export default function cacheReducer(state = initialState, action) {
       return {
         ...state,
         loading: false,
-        open: true,
         message: { type: MSG_TYPES.SUCCESS, content: response.message },
-        onDelete: true
+        deletedSuccess: true
       };
     }
 
@@ -188,7 +179,6 @@ export default function cacheReducer(state = initialState, action) {
       return {
         ...state,
         loading: false,
-        open: true,
         message: {
           type: MSG_TYPES.ERROR,
           content: error?.message
@@ -201,7 +191,6 @@ export default function cacheReducer(state = initialState, action) {
       return {
         ...state,
         loading: false,
-        open: false,
         message: { ...DEFAULT_MSG }
       };
     }

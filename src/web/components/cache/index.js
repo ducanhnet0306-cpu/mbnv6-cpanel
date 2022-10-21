@@ -6,12 +6,25 @@ import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { parse } from 'query-string';
 import { CustomButton } from 'components/common';
-import { MainContent, BreadCrumb, Page } from 'components/layout/common';
+import { BreadCrumb, Page } from 'components/layout/common';
 import { resources } from 'resources';
 import { cacheAction } from 'redux/actions';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useRouter } from 'next/router';
 import Head from 'next/head';
+
+const defaultValues = {
+  code: '',
+  name: '',
+  cache_type: '',
+  cache_param: '',
+  description: '',
+  roles: '',
+  used_by: '',
+  used_command: '',
+  created_by: '',
+  updated_by: ''
+};
 
 const CacheSchema = yup
   .object()
@@ -41,18 +54,7 @@ const Cache = ({ isAdd }) => {
   } = useForm({
     resolver: yupResolver(CacheSchema),
     mode: 'onBlur',
-    defaultValues: {
-      code: '',
-      name: '',
-      cache_type: '',
-      cache_param: '',
-      description: '',
-      roles: '',
-      used_by: '',
-      used_command: '',
-      created_by: '',
-      updated_by: ''
-    }
+    defaultValues: defaultValues
   });
 
   // Effects.
@@ -87,22 +89,15 @@ const Cache = ({ isAdd }) => {
     const cache_param = JSON.stringify(data.cache_param);
     if (isAdd) {
       dispatch(cacheAction.addCache.request({ ...data, cache_param }));
+      reset({ ...defaultValues });
     } else {
       dispatch(cacheAction.editCache.request({ ...data, cache_param }));
     }
-    reset(
-      { ...null },
-      {
-        keepDirty: false,
-        keepDefaultValues: true,
-        keepValues: false
-      }
-    );
   };
 
   // Render.
   return (
-    <MainContent>
+    <>
       <Head>
         <title>{`Cache | ${pageTitle} Cache`}</title>
       </Head>
@@ -131,7 +126,7 @@ const Cache = ({ isAdd }) => {
                       onBlur={onBlur}
                       onChange={onChange}
                       error={!!errors.code}
-                      helperText={errors.code ? errors.code?.message : ''}
+                      helperText={errors.code?.message}
                       inputRef={ref}
                     />
                   )}
@@ -190,9 +185,7 @@ const Cache = ({ isAdd }) => {
                       onChange={onChange}
                       inputRef={ref}
                       error={!!errors.cache_param}
-                      helperText={
-                        errors.cache_param ? errors.cache_param?.message : ''
-                      }
+                      helperText={errors.cache_param?.message}
                     />
                   )}
                 />
@@ -269,44 +262,6 @@ const Cache = ({ isAdd }) => {
                     />
                   )}
                 />
-
-                <Controller
-                  name="created_by"
-                  control={control}
-                  render={({
-                    field: { value, name, ref, onBlur, onChange }
-                  }) => (
-                    <TextField
-                      type="text"
-                      id={name}
-                      label="created_by"
-                      value={value}
-                      inputProps={{ maxLength: 36 }}
-                      onBlur={onBlur}
-                      onChange={onChange}
-                      inputRef={ref}
-                    />
-                  )}
-                />
-
-                <Controller
-                  name="updated_by"
-                  control={control}
-                  render={({
-                    field: { value, name, ref, onBlur, onChange }
-                  }) => (
-                    <TextField
-                      type="text"
-                      id={name}
-                      label="updated_by"
-                      value={value}
-                      inputProps={{ maxLength: 36 }}
-                      onBlur={onBlur}
-                      onChange={onChange}
-                      inputRef={ref}
-                    />
-                  )}
-                />
               </>
 
               <Stack
@@ -321,7 +276,7 @@ const Cache = ({ isAdd }) => {
                 />
 
                 <CustomButton
-                  content={`${pageTitle}`}
+                  content={pageTitle}
                   type="submit"
                   disabled={!isDirty || isSubmitting}
                 />
@@ -330,7 +285,7 @@ const Cache = ({ isAdd }) => {
           </form>
         </Container>
       </Page>
-    </MainContent>
+    </>
   );
 };
 

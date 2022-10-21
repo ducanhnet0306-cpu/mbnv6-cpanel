@@ -9,13 +9,13 @@ import { cacheAction } from 'redux/actions';
 import { useRouter } from 'next/router';
 import SimpleTable from 'components/common/simple-table-design';
 import { Confirmation } from 'components/common';
-import Head from 'next/head';
 import { parseHashLocation } from 'utils/util';
 import { Controller, useForm } from 'react-hook-form';
 import { useIsMobile } from 'hooks';
 
 const defaultSize = 'small';
 const defaultLimit = 20;
+const defaultOffset = 0;
 const defaultSx = { width: 300 };
 
 const GetCache = () => {
@@ -28,18 +28,12 @@ const GetCache = () => {
 
   const [openConfirmDelete, setOpenConfirmDelete] = useState(false);
 
-  const { caches, loading, onDelete, message, total } = useSelector(
+  const { caches, loading, deletedSuccess, message, total } = useSelector(
     state => state.cache
   );
 
-  const [input, setInput] = useState({
-    code_or_cache_type: '',
-    offset: 0,
-    limit: defaultLimit
-  });
-
-  const { control, handleSubmit, reset, getValues } = useForm({
-    defaultValues: { code_or_cache_type: '' },
+  const { control, handleSubmit, reset, getValues, setValue, watch } = useForm({
+    defaultValues: { code_or_cache_type: '', offset: 0, limit: defaultLimit },
     mode: 'onBlur'
   });
 
@@ -55,22 +49,23 @@ const GetCache = () => {
   }, []);
 
   useEffect(() => {
-    if (onDelete) {
-      let page = 1 + Math.floor(input.offset / defaultLimit);
+    const data = getValues();
+    if (deletedSuccess) {
+      let page = 1 + Math.floor(total / defaultLimit);
       let numberOfRecord = total % defaultLimit;
-      let offset = input.offset;
+      let offset = data.offset;
 
       if (page > 1 && numberOfRecord === 1) {
-        offset = input.offset - defaultLimit;
+        offset = data.offset - defaultLimit;
       }
 
       getAllCaches({
-        code_or_cache_type: input.code_or_cache_type,
-        limit: input.limit,
+        code_or_cache_type: data.code_or_cache_type,
+        limit: data.limit,
         offset: offset
       });
     }
-  }, [onDelete]);
+  }, [deletedSuccess]);
 
   // Get data message.
   useEffect(() => {
@@ -89,12 +84,8 @@ const GetCache = () => {
     isTotal = true
   }) => {
     if (offset < 0) offset = 0;
-    setInput({
-      ...input,
-      code_or_cache_type: code_or_cache_type,
-      offset: offset,
-      limit: limit
-    });
+
+    setValue('offset', offset);
 
     router.push(
       {
@@ -151,9 +142,10 @@ const GetCache = () => {
   };
 
   const handleGet = () => {
+    const data = getValues();
     return v =>
       getAllCaches({
-        code_or_cache_type: input.code_or_cache_type,
+        code_or_cache_type: data.code_or_cache_type,
         limit: defaultLimit,
         offset: (v - 1) * defaultLimit,
         isTotal: false
@@ -165,9 +157,6 @@ const GetCache = () => {
     const { id } = item;
     return (
       <>
-        <Head>
-          <title>Cache</title>
-        </Head>
         <Stack direction="row" spacing={2} justifyContent="center">
           <CustomButton
             content="Sửa"
@@ -350,7 +339,7 @@ const GetCache = () => {
             columns={columns}
             rows={caches}
             count={Math.ceil(total / defaultLimit)}
-            page={1 + Math.floor(input?.offset / defaultLimit)}
+            page={1 + Math.floor(watch('offset') / defaultLimit)}
             total={total}
             onPageChange={handleGet('page')}
           />
@@ -360,7 +349,7 @@ const GetCache = () => {
       {/* Confirmations */}
       <Confirmation
         title="Xác nhận xóa"
-        content="Bạn chắc chắn muốn xóa blog chứ?"
+        content="Bạn chắc chắn muốn xóa cache chứ?"
         open={openConfirmDelete}
         data={cacheIdForDelete}
         onConfirm={onConfirmDelete}
