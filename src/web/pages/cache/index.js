@@ -15,7 +15,6 @@ import { useIsMobile } from 'hooks';
 
 const defaultSize = 'small';
 const defaultLimit = 20;
-const defaultOffset = 0;
 const defaultSx = { width: 300 };
 
 const GetCache = () => {
