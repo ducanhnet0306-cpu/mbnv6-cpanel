@@ -19,7 +19,8 @@ export const resources = {
     deleteSuccess: 'Xóa thành công',
     calculateTotalDebtSuccess: 'Đã tính tổng nợ',
     sortIsInvalid: 'Sort phải lớn hơn hoặc bằng 0',
-    weightIsInvalid: 'Weight phải lớn hơn hoặc bằng 0'
+    weightIsInvalid: 'Weight phải lớn hơn hoặc bằng 0',
+    siteIdIsRequired: 'Thiếu thông tin Site id'
   },
 
   auth: {

@@ -6,13 +6,12 @@ import { toast } from 'react-toastify';
 import { paymentsStaffAction } from 'redux/actions';
 import { paymentsStaffServices } from 'services';
 import { v4 } from 'uuid';
-import { formatNumber, phonePattern } from 'utils';
-import { CustomButton, PhoneInput } from 'components/common';
+import { formatNumber, phonePattern, websites } from 'utils';
+import { CustomButton, PhoneInput, SelectFilter } from 'components/common';
 import { BreadCrumb, Page } from 'components/layout/common';
 import Head from 'next/head';
 import CustomStepLabel from 'components/common/custom-steplabel';
 import { useIsMobile } from 'hooks';
-import { parse } from 'query-string';
 import { resources } from 'resources';
 
 const defaultSize = 'small';
@@ -27,12 +26,18 @@ export default function PaymentsStaff() {
   const dispatch = useDispatch();
   const { step } = useSelector(state => state.paymentsStaff);
 
+  const [input, setInput] = useState({});
+
   // effect
   useEffect(() => {
     return () => dispatch(paymentsStaffAction.resetState);
   }, []);
 
   const handleReset = () => dispatch(paymentsStaffAction.resetState);
+
+  const onGetInfoSuccess = data => {
+    setInput(data);
+  };
 
   return (
     <Page
@@ -52,7 +57,7 @@ export default function PaymentsStaff() {
           <Step>
             <CustomStepLabel content="Lấy danh sách hoá đơn theo số điện thoại" />
             <StepContent>
-              <PhoneBox />
+              <InputRegion onSuccess={onGetInfoSuccess} />
             </StepContent>
           </Step>
           <Step>
@@ -64,7 +69,7 @@ export default function PaymentsStaff() {
           <Step>
             <CustomStepLabel content="Xác nhận" />
             <StepContent>
-              <ConfirmBox />
+              <ConfirmBox data={input} />
             </StepContent>
           </Step>
         </Stepper>
@@ -76,7 +81,7 @@ export default function PaymentsStaff() {
   );
 }
 
-function PhoneBox() {
+function InputRegion({ onSuccess }) {
   const dispatch = useDispatch();
   const isMobile = useIsMobile();
 
@@ -88,6 +93,8 @@ function PhoneBox() {
 
   const [phone, setPhone] = useState('');
   const [phoneError, setPhoneError] = useState('');
+  const [siteId, setSiteId] = useState('');
+  const [siteIdError, setSiteIdError] = useState('');
   const currentParams = useRef({});
 
   // Handle error of getInvoicesByPhone action
@@ -126,22 +133,38 @@ function PhoneBox() {
   useEffect(() => {
     const { result } = getUserByPhone;
     if (result && step === 0) {
+      // Lấy được danh sách hóa đơn + thông tin tài khoản thì qua bước tiếp tieo
+      // và đưa data lên component cha.
       dispatch(paymentsStaffAction.setStep.run(step + 1));
+      onSuccess({ ...currentParams.current });
     }
   }, [getUserByPhone.result]);
 
-  // Đọc sđt từ hash.
-  useEffect(() => {
-    const { phone } = parse(location.hash);
-    if (phone) {
-      setPhone(phone);
-      onCheckPhone(phone);
-    }
-  }, [location.hash]);
-
-  const onCheckPhone = phone => {
+  const validatePhone = phone => {
     if (phonePattern.test(phone)) {
       setPhoneError('');
+      return true;
+    } else {
+      setPhoneError(resources.common.phoneIsInvalidLength);
+      return false;
+    }
+  };
+
+  const validateSiteId = site_id => {
+    if (site_id > 0) {
+      setSiteIdError('');
+      return true;
+    } else {
+      setSiteIdError(resources.common.siteIdIsRequired);
+      return false;
+    }
+  };
+
+  const onGetInvoices = (phone, site_id) => {
+    const phoneValid = validatePhone(phone);
+    const siteIdValid = validateSiteId(site_id);
+
+    if (phoneValid && siteIdValid) {
       const now = new Date();
       const pre30days = new Date(now);
       pre30days.setDate(pre30days.getDate() - 30);
@@ -149,6 +172,7 @@ function PhoneBox() {
       const buildParams = {
         keyword_type: 'phone',
         keyword: phone,
+        site_id,
         manage_by: currentUserId,
         status: 1,
         date_type: 'created',
@@ -157,32 +181,43 @@ function PhoneBox() {
         offset: 0,
         limit: 100
       };
-      currentParams.current = { phone };
+      currentParams.current = { phone, site_id };
       dispatch(paymentsStaffAction.getInvoicesByPhone.request(buildParams));
-    } else {
-      setPhoneError(resources.common.phoneIsInvalidLength);
     }
   };
 
   return (
-    <Stack direction={!isMobile ? 'row' : 'column'} spacing={defaultSpacing}>
-      <PhoneInput
-        label="Số điện thoại"
-        placeholder="Nhập vào số điện thoại"
-        sx={!isMobile ? defaultSx : defaultMaxSx}
-        size={defaultSize}
-        error={!!phoneError}
-        helperText={phoneError}
-        value={phone}
-        onChange={e => setPhone(e.target.value)}
-        onEnter={() => onCheckPhone(phone)}
-      />
-      <CustomButton
-        content="Kiểm tra"
-        loading={getInvoicesByPhone.loading}
-        onClick={() => onCheckPhone(phone)}
-      />
-    </Stack>
+    <>
+      <Stack spacing={defaultSpacing}>
+        <SelectFilter
+          label="Website"
+          value={siteId}
+          dataSource={websites}
+          onChange={setSiteId}
+          error={!!siteIdError}
+          errorMessage={siteIdError}
+          sx={!isMobile ? defaultSx : defaultMaxSx}
+        />
+
+        <PhoneInput
+          label="Số điện thoại"
+          placeholder="Nhập vào số điện thoại"
+          sx={!isMobile ? defaultSx : defaultMaxSx}
+          size={defaultSize}
+          error={!!phoneError}
+          helperText={phoneError}
+          value={phone}
+          onChange={e => setPhone(e.target.value)}
+          onEnter={() => onGetInvoices(phone, siteId)}
+        />
+
+        <CustomButton
+          content="Kiểm tra"
+          loading={getInvoicesByPhone.loading}
+          onClick={() => onGetInvoices(phone, siteId)}
+        />
+      </Stack>
+    </>
   );
 }
 
@@ -283,15 +318,13 @@ function TableBox() {
   );
 }
 
-const site_id = +process.env.SITE_ID || 1;
-
-async function ProcessInvoice(invoiceList, userInfo) {
+async function ProcessInvoice(site_id, invoiceList, userInfo) {
   const builderParams = {
     request_id: v4(),
-    site_id,
     agent_user_id: userInfo.agent_user_id,
     phone: userInfo.phone,
-    user_id: userInfo.id
+    user_id: userInfo.id,
+    site_id
   };
   const result = { message: null, success: [] };
   try {
@@ -316,7 +349,7 @@ async function ProcessInvoice(invoiceList, userInfo) {
   }
 }
 
-function ConfirmBox() {
+function ConfirmBox({ data }) {
   const dispatch = useDispatch();
   const isMobile = useIsMobile();
 
@@ -340,7 +373,7 @@ function ConfirmBox() {
 
   function handleSubmit() {
     setLoading(true);
-    ProcessInvoice(rows, userInfo).then(p => {
+    ProcessInvoice(data.site_id, rows, userInfo).then(p => {
       if (p.message) {
         toast.error(p.message);
       }

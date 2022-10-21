@@ -268,3 +268,5 @@ export const RewardType = {
   Percentage: 5,
   Discount: 6
 };
+
+export const SITE_ID = process.env.SITE_ID || 1;
