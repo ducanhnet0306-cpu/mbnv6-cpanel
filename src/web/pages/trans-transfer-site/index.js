@@ -69,7 +69,8 @@ function TransTransferSite() {
       setUser(user);
 
       let account = await fetchData(userServices.getUserAccount, {
-        user_id: user.id
+        user_id: user.id,
+        site_id: siteId
       });
 
       if (account) {
