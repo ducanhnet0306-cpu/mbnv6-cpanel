@@ -103,7 +103,7 @@ function TransTransferSite() {
       from_phone: userPhone,
       from_user_id: fromUser.id
     };
-    let { response, success } = await transServices.transferSite(params);
+    let { response, success } = await walletServices.transferSite(params);
     if (success) {
       toast.success(resources.common.addSuccess);
     } else {

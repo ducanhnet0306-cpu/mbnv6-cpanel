@@ -12,5 +12,6 @@ export const walletServices = {
       `trans/tran-types/valid?tran_code=${p.tran_code}&tran_type_id=${p.tran_type_id}`
     ),
   getBalance: p =>
-    usePrivateApi().get(`cpanel/accounts/balance?${stringify(p)}`)
+    usePrivateApi().get(`cpanel/accounts/balance?${stringify(p)}`),
+  transferSite: p => usePrivateApi().post('trans/transfer-site', p)
 };
