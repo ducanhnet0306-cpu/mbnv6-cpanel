@@ -48,7 +48,7 @@ const MainContent = styled.div`
   width: 100%;
   max-height: 100%;
   overflow: auto;
-  padding: 20px;
+  padding: 8px 20px 20px 20px;
   background-color: #f9f9f9;
 `;
 
