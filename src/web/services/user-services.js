@@ -64,8 +64,7 @@ export const userServices = {
     usePrivateApi().put(`users/${p.id}/verification`, p),
   getVerificationById: p => usePrivateApi().get(`users/${p.id}/verification`),
   lookupCustomer: p => usePrivateApi().post('users/lookup-customer', p),
-  getUserAccount: p =>
-    usePrivateApi().get(`users/account?user_id=${p.user_id}`),
+  getUserAccount: p => usePrivateApi().get(`users/account?${stringify(p)}`),
   getChangeUserType: p =>
     usePrivateApi().get(`users/change-user-type/${p.user_id}?${stringify(p)}`),
   changeUserType: p =>
