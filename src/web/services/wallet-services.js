@@ -9,5 +9,6 @@ export const walletServices = {
   getTrantypesValid: p =>
     usePublicApi().get(
       `trans/tran-types/valid?tran_code=${p.tran_code}&tran_type_id=${p.tran_type_id}`
-    )
+    ),
+  getBalance: p => usePrivateApi().get(`cpanel/account/balance?${stringify(p)}`)
 };

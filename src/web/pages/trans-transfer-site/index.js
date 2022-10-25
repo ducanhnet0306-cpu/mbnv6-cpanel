@@ -6,7 +6,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { transAction, userAction } from 'redux/actions';
 import { resources } from 'resources';
-import { transServices, userServices } from 'services';
+import { transServices, userServices, walletServices } from 'services';
 import { formatNumber, PAY_SOURCES, websites } from 'utils';
 const siteOptions = [{ label: '...', value: 0 }, ...websites];
 
@@ -68,13 +68,13 @@ function TransTransferSite() {
     if (user) {
       setUser(user);
 
-      let account = await fetchData(userServices.getUserAccount, {
+      let balance = await fetchData(walletServices.getBalance, {
         user_id: user.id,
         site_id: siteId
       });
 
-      if (account) {
-        setAccount(account);
+      if (balance) {
+        setAccount(balance);
         return;
       }
     }
@@ -207,8 +207,8 @@ function TransTransferSite() {
             <TextField
               label="TKC"
               value={
-                fromAccount?.account_amount !== undefined
-                  ? formatNumber(fromAccount.account_amount, 0, true)
+                fromAccount?.amount !== undefined
+                  ? formatNumber(fromAccount.amount, 0, true)
                   : formatNumber(0, 0, true)
               }
               disabled
