@@ -69,13 +69,10 @@ export const userServices = {
     usePrivateApi().get(`users/change-user-type/${p.user_id}?${stringify(p)}`),
   changeUserType: p =>
     usePrivateApi().put(`users/change-user-type/${p.user_id}?${stringify(p)}`),
-
   getStatisticTransactionListing: p =>
     getTotalWrapper('users/statistic-transaction', p, '/listing'),
-
   getStatisticDebtListing: p =>
     getTotalWrapper('users/statistic-debt', p, '/listing'),
-
   phoneValid: p => usePrivateApi().post('users/phone-valid', p)
 };
 
