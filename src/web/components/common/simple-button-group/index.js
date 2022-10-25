@@ -87,7 +87,7 @@ export default function SimpleButtonGroup({
     <div>
       <Button
         style={{
-          background: '#0671CA',
+          background: '#47B5FF',
           '&:hover': {
             background: '#0A5999'
           },
