@@ -431,92 +431,92 @@ const Classified = ({ isClassifiedWaitForReview }) => {
               {row.service_id > 0 ? (
                 <>
                   <Stack>
-                    <Typography variant="h6" color="gray">
+                    <Typography variant="subtitle1" color="gray">
                       Mã tin: {row.id}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography variant="subtitle2" color="gray">
                       Chuyên mục: {row.category_name}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography variant="subtitle2" color="gray">
                       Dịch vụ: {getServices(row.service_id)}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography variant="subtitle2" color="gray">
                       Ngày dịch vụ từ: {formatDateTime(row.service_start)}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography variant="subtitle2" color="gray">
                       Ngày dịch vụ đến: {formatDateTime(row.service_end)}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography variant="subtitle2" color="gray">
                       Trạng thái: {getProcessState(row.process_state)}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography variant="subtitle2" color="gray">
                       Giờ làm mới: {row.up_schedule_display}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography variant="subtitle2" color="gray">
                       Người tạo: {getUsernameById(row.created_by)}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography variant="subtitle2" color="gray">
                       Người sửa: {getUsernameById(row.updated_by)}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography variant="subtitle2" color="gray">
                       Người duyệt: {getUsernameById(row.processed_by)}
                     </Typography>
                   </Stack>
 
                   <Stack>
-                    <Typography variant="h6" color="gray">
+                    <Typography variant="subtitle1" color="gray">
                       Ngày hiển thị: {formatDateTime(row.publish_at)}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography variant="subtitle2" color="gray">
                       Khu vực:{' '}
                       {citiesConfigs !== undefined &&
                         citiesConfigs !== null &&
                         getCityById(row.city_id)}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography variant="subtitle2" color="gray">
                       Điện thoại liên hệ: {row.phone}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography variant="subtitle2" color="gray">
                       Tên liên hệ: {row.contact_name}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography variant="subtitle2" color="gray">
                       Nhân viên chăm sóc:{' '}
                       {row.manage_by == 0 || row.manage_by == undefined
                         ? 'Không có'
                         : getUsernameById(row.manage_by)}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography variant="subtitle2" color="gray">
                       Trạng thái tin: {getStatus(row.status_id)}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography variant="subtitle2" color="gray">
                       Lượt xem: {row.total_views}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography variant="subtitle2" color="gray">
                       Thời gian tạo:
                       {formatDateTime(row.created)}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography variant="subtitle2" color="gray">
                       Thời gian sửa: {formatDateTime(row.updated)}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography variant="subtitle2" color="gray">
                       Thời gian duyệt: {formatDateTime(row.processed_at)}
                     </Typography>
                   </Stack>
@@ -524,84 +524,84 @@ const Classified = ({ isClassifiedWaitForReview }) => {
               ) : (
                 <>
                   <Stack>
-                    <Typography variant="h6" color="gray">
+                    <Typography variant="subtitle1" color="gray">
                       Mã tin: {row.id}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography variant="subtitle2" color="gray">
                       Chuyên mục: {row.category_name}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography variant="subtitle2" color="gray">
                       Dịch vụ: {getServices(row.service_id)}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography variant="subtitle2" color="gray">
                       Tên liên hệ: {row.contact_name}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography variant="subtitle2" color="gray">
                       Trạng thái: {getProcessState(row.process_state)}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography variant="subtitle2" color="gray">
                       Giờ làm mới: {row.up_schedule_display}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography variant="subtitle2" color="gray">
                       Người tạo: {getUsernameById(row.created_by)}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography variant="subtitle2" color="gray">
                       Người sửa: {getUsernameById(row.updated_by)}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography variant="subtitle2" color="gray">
                       Người duyệt: {getUsernameById(row.processed_by)}
                     </Typography>
                   </Stack>
 
                   <Stack>
-                    <Typography variant="h6" color="gray">
+                    <Typography variant="subtitle1" color="gray">
                       Ngày hiển thị: {formatDateTime(row.publish_at)}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography variant="subtitle2" color="gray">
                       Khu vực:{' '}
                       {citiesConfigs !== undefined &&
                         citiesConfigs !== null &&
                         getCityById(row.city_id)}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography variant="subtitle2" color="gray">
                       Điện thoại liên hệ: {row.phone}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography variant="subtitle2" color="gray">
                       Nhân viên chăm sóc:{' '}
                       {row.manage_by == 0 || row.manage_by == undefined
                         ? 'Không có'
                         : getUsernameById(row.manage_by)}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography variant="subtitle2" color="gray">
                       Trạng thái tin: {getStatus(row.status_id)}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography variant="subtitle2" color="gray">
                       Lượt xem: {row.total_views}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography variant="subtitle2" color="gray">
                       Thời gian tạo:
                       {formatDateTime(row.created)}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography variant="subtitle2" color="gray">
                       Thời gian sửa: {formatDateTime(row.updated)}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography variant="subtitle2" color="gray">
                       Thời gian duyệt: {formatDateTime(row.processed_at)}
                     </Typography>
                   </Stack>
