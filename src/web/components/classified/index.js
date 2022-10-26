@@ -65,6 +65,8 @@ import { PostTimeDialog } from './post-time-dialog';
 import { useGetCityName, useIsMobile } from 'hooks';
 import RenderCardMobile from 'components/common/card-design';
 import { Close } from '@mui/icons-material';
+import KeyboardDoubleArrowDownIcon from '@mui/icons-material/KeyboardDoubleArrowDown';
+import KeyboardDoubleArrowUpIcon from '@mui/icons-material/KeyboardDoubleArrowUp';
 
 const defaultSx = { width: 300 };
 const defaultSize = 'small';
@@ -412,9 +414,15 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                   <p>{row.body}</p>
                 </Truncate>
               )}
-              <Button color="primary" type="submit" onClick={handleShow}>
-                {isShow ? 'Thu gọn' : 'Xem thêm  '}
-              </Button>
+              <Stack alignItems="center" justifyContent="center">
+                <Button color="primary" type="submit" onClick={handleShow}>
+                  {isShow ? (
+                    <KeyboardDoubleArrowUpIcon fontSize="large" />
+                  ) : (
+                    <KeyboardDoubleArrowDownIcon fontSize="large" />
+                  )}
+                </Button>
+              </Stack>
             </Typography>
           </>
         );
@@ -1073,14 +1081,6 @@ const Classified = ({ isClassifiedWaitForReview }) => {
     <>
       <Box fullWidth>
         <form onSubmit={onSubmit}>
-          {/* <Modal
-            isVisible={openAdvancedFilter}
-            isShowButtonClose
-            renderHeader={() => <>Bộ lọc</>}
-            onClose={onClickCloseAdvancedFilter}
-            renderContent={renderAdvancedFilter}
-          /> */}
-
           <Dialog
             open={openAdvancedFilter}
             onClose={onClickCloseAdvancedFilter}
@@ -1095,8 +1095,6 @@ const Classified = ({ isClassifiedWaitForReview }) => {
           </Dialog>
 
           <>
-            {/* {!isMobile && renderAdvancedFilter()} */}
-
             <EachRowFilterWrapper isMobile={isMobile}>
               <SelectFilter
                 label="Loại từ khóa"
@@ -1147,16 +1145,17 @@ const Classified = ({ isClassifiedWaitForReview }) => {
             </EachRowFilterWrapper>
           </>
         </form>
-      </Box>
 
-      <Typography
-        sx={{
-          fontWeight: '600',
-          fontSize: 16
-        }}
-      >
-        Tổng tin: {formatOnlyNumber(getClassifieds.total)}
-      </Typography>
+        <Typography
+          sx={{
+            fontWeight: '600',
+            fontSize: 14,
+            marginTop: '8px'
+          }}
+        >
+          Tổng kết quả: {formatOnlyNumber(getClassifieds.total)}
+        </Typography>
+      </Box>
     </>
   );
 
@@ -1164,11 +1163,11 @@ const Classified = ({ isClassifiedWaitForReview }) => {
     <Typography
       sx={{
         fontWeight: '600',
-        color: 'rgb(255, 100, 30);',
-        fontSize: 20
+        fontSize: 14,
+        marginTop: '8px'
       }}
     >
-      Tổng: {getClassifiedsWaitForReview.total}
+      Tổng kết quả: {formatOnlyNumber(getClassifieds.total)}
     </Typography>
   );
 
