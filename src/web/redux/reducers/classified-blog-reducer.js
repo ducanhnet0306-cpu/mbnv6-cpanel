@@ -1,11 +1,10 @@
-import { MSG_TYPES, DEFAULT_MSG, getPageInfo } from 'utils';
+import { MSG_TYPES, DEFAULT_MSG } from 'utils';
 import { classifiedBlogAction } from '../actions/classified-blog-action';
 
 export const initialState = {
   result: {},
   total: 0,
   classifiedBlogs: [],
-  pageCount: 0,
   loading: false,
   open: false,
   onDelete: false,
@@ -77,28 +76,48 @@ export default function classifiedBlogReducer(state = initialState, action) {
       };
     }
 
+    // GET (totalClassifiedBlogs).
+    case classifiedBlogAction.getTotalClassifiedBlogs.REQUEST: {
+      return {
+        ...state,
+        loading: true,
+        message: { ...DEFAULT_MSG }
+      };
+    }
+
+    case classifiedBlogAction.getTotalClassifiedBlogs.SUCCESS: {
+      const { total } = response;
+      return {
+        ...state,
+        total: total,
+        loading: false
+      };
+    }
+
+    case classifiedBlogAction.getTotalClassifiedBlogs.FAILURE: {
+      return {
+        ...initialState,
+        message: {
+          type: MSG_TYPES.ERROR,
+          content: error?.message
+        }
+      };
+    }
+
     // GET (classifiedBlogs).
     case classifiedBlogAction.getClassifiedBlogs.REQUEST: {
       return {
         ...state,
         loading: true,
-        total: 0,
         message: { ...DEFAULT_MSG }
       };
     }
 
     case classifiedBlogAction.getClassifiedBlogs.SUCCESS: {
-      const { total, items } = response;
-      const pageInfo = getPageInfo(p.offset, p.limit, total);
-      const classifiedBlogs = items.map((classifiedBlog, index) => ({
-        ...classifiedBlog,
-        index: p.offset + index + 1
-      }));
+      const { items } = response;
       return {
         ...state,
-        total: total,
-        classifiedBlogs: classifiedBlogs,
-        pageCount: pageInfo.pageCount,
+        classifiedBlogs: items,
         loading: false,
         onDelete: false
       };
