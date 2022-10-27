@@ -4,9 +4,10 @@ import {
   BackdropLoading,
   ComboBox,
   SelectFilter,
-  CustomButton,
-  SimpleTable
+  CollapseList,
+  CustomButton
 } from 'components/common';
+import SimpleTable from 'components/common/simple-table-design';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
 import { useIsMobile } from 'hooks';
 import Link from 'next/link';
@@ -286,11 +287,11 @@ export default function Listing() {
           />
         </Stack>
       </Box>
-      {/* {result?.items && (
+      {result && (
         <Box fullWidth>
-          <StatisticInfo result={result} />
+          <StatisticInfo2 result={result} />
         </Box>
-      )} */}
+      )}
       <Box
         fullWidth
         isPadding={false}
@@ -326,21 +327,57 @@ export default function Listing() {
 //   }
 // ];
 
-// function StatisticInfo({ result }) {
-//   const rows = useMemo(() => {
-//     if (result == null) return [];
+const INFOCOLUMNS2 = [
+  {
+    id: 'name',
+    label: '',
+    minWidth: 120,
+    labelTotal: 'Tổng'
+  },
+  {
+    id: 'total_statistic_debt',
+    label: 'Tổng công nợ',
+    minWidth: 100,
+    align: 'right',
+    hasTotal: true
+  },
+  {
+    id: 'total_payment',
+    format: formatOnlyNumber,
+    label: 'Tổng đã nộp',
+    minWidth: 110,
+    align: 'right',
+    hasTotal: true
+  },
+  {
+    id: 'total_unpaid_debt',
+    format: formatOnlyNumber,
+    label: 'Tổng chưa nộp',
+    minWidth: 110,
+    align: 'right',
+    hasTotal: true
+  }
+];
 
-//     return HEADER.map((v, i) => ({
-//       id: i,
-//       type: HEADERNAME[i],
-//       total: result[v + 'total'] || 0,
-//       money: result[v + 'amount'] || 0
-//     }));
-//   }, [result]);
+function StatisticInfo2({ result: total }) {
+  const sx = { fontWeight: 'bold' };
+  const rows = useMemo(() => {
+    if (!total) return [];
+    return [
+      {
+        id: '',
+        name: 'Tổng',
+        total_statistic_debt: total.transfer_amount + total.amount,
+        total_payment: total.transfer_amount,
+        total_unpaid_debt: total.amount,
+        sx
+      }
+    ];
+  }, [total]);
 
-//   return (
-//     <CollapseList title="Tổng">
-//       <SimpleTable columns={INFOCOLUMNS} rows={rows} />
-//     </CollapseList>
-//   );
-// }
+  return (
+    <CollapseList title="Tổng">
+      <SimpleTable columns={INFOCOLUMNS2} rows={rows} />
+    </CollapseList>
+  );
+}
