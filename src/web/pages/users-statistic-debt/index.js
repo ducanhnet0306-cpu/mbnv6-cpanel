@@ -277,7 +277,7 @@ export default function Listing() {
 
 const INFOCOLUMNS = [
   {
-    id: 'name',
+    id: 'total',
     label: '',
     minWidth: 120,
     labelTotal: 'Tổng'
