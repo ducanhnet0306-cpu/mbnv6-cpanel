@@ -65,8 +65,15 @@ import { PostTimeDialog } from './post-time-dialog';
 import { useGetCityName, useIsMobile } from 'hooks';
 import RenderCardMobile from 'components/common/card-design';
 import { Close } from '@mui/icons-material';
+import KeyboardDoubleArrowDownIcon from '@mui/icons-material/KeyboardDoubleArrowDown';
+import KeyboardDoubleArrowUpIcon from '@mui/icons-material/KeyboardDoubleArrowUp';
+import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
 
-const defaultSx = { width: 300 };
+const defaultSx = {
+  width: 300,
+  background: 'white'
+};
+const defaultSxFilterInput = { width: 550 };
 const defaultSize = 'small';
 const defaultSpacing = 3;
 
@@ -412,9 +419,15 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                   <p>{row.body}</p>
                 </Truncate>
               )}
-              <Button color="primary" type="submit" onClick={handleShow}>
-                {isShow ? 'Thu gọn' : 'Xem thêm  '}
-              </Button>
+              <Stack alignItems="center" justifyContent="center">
+                <Button color="primary" type="submit" onClick={handleShow}>
+                  {isShow ? (
+                    <KeyboardDoubleArrowUpIcon fontSize="large" />
+                  ) : (
+                    <KeyboardDoubleArrowDownIcon fontSize="large" />
+                  )}
+                </Button>
+              </Stack>
             </Typography>
           </>
         );
@@ -431,92 +444,92 @@ const Classified = ({ isClassifiedWaitForReview }) => {
               {row.service_id > 0 ? (
                 <>
                   <Stack>
-                    <Typography variant="h6" color="gray">
+                    <Typography variant="subtitle1" color="gray">
                       Mã tin: {row.id}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography variant="subtitle2" color="gray">
                       Chuyên mục: {row.category_name}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography variant="subtitle2" color="gray">
                       Dịch vụ: {getServices(row.service_id)}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography variant="subtitle2" color="gray">
                       Ngày dịch vụ từ: {formatDateTime(row.service_start)}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography variant="subtitle2" color="gray">
                       Ngày dịch vụ đến: {formatDateTime(row.service_end)}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography variant="subtitle2" color="gray">
                       Trạng thái: {getProcessState(row.process_state)}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography variant="subtitle2" color="gray">
                       Giờ làm mới: {row.up_schedule_display}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography variant="subtitle2" color="gray">
                       Người tạo: {getUsernameById(row.created_by)}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography variant="subtitle2" color="gray">
                       Người sửa: {getUsernameById(row.updated_by)}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography variant="subtitle2" color="gray">
                       Người duyệt: {getUsernameById(row.processed_by)}
                     </Typography>
                   </Stack>
 
                   <Stack>
-                    <Typography variant="h6" color="gray">
+                    <Typography variant="subtitle1" color="gray">
                       Ngày hiển thị: {formatDateTime(row.publish_at)}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography variant="subtitle2" color="gray">
                       Khu vực:{' '}
                       {citiesConfigs !== undefined &&
                         citiesConfigs !== null &&
                         getCityById(row.city_id)}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography variant="subtitle2" color="gray">
                       Điện thoại liên hệ: {row.phone}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography variant="subtitle2" color="gray">
                       Tên liên hệ: {row.contact_name}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography variant="subtitle2" color="gray">
                       Nhân viên chăm sóc:{' '}
                       {row.manage_by == 0 || row.manage_by == undefined
                         ? 'Không có'
                         : getUsernameById(row.manage_by)}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography variant="subtitle2" color="gray">
                       Trạng thái tin: {getStatus(row.status_id)}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography variant="subtitle2" color="gray">
                       Lượt xem: {row.total_views}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography variant="subtitle2" color="gray">
                       Thời gian tạo:
                       {formatDateTime(row.created)}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography variant="subtitle2" color="gray">
                       Thời gian sửa: {formatDateTime(row.updated)}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography variant="subtitle2" color="gray">
                       Thời gian duyệt: {formatDateTime(row.processed_at)}
                     </Typography>
                   </Stack>
@@ -524,84 +537,84 @@ const Classified = ({ isClassifiedWaitForReview }) => {
               ) : (
                 <>
                   <Stack>
-                    <Typography variant="h6" color="gray">
+                    <Typography variant="subtitle1" color="gray">
                       Mã tin: {row.id}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography variant="subtitle2" color="gray">
                       Chuyên mục: {row.category_name}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography variant="subtitle2" color="gray">
                       Dịch vụ: {getServices(row.service_id)}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography variant="subtitle2" color="gray">
                       Tên liên hệ: {row.contact_name}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography variant="subtitle2" color="gray">
                       Trạng thái: {getProcessState(row.process_state)}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography variant="subtitle2" color="gray">
                       Giờ làm mới: {row.up_schedule_display}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography variant="subtitle2" color="gray">
                       Người tạo: {getUsernameById(row.created_by)}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography variant="subtitle2" color="gray">
                       Người sửa: {getUsernameById(row.updated_by)}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography variant="subtitle2" color="gray">
                       Người duyệt: {getUsernameById(row.processed_by)}
                     </Typography>
                   </Stack>
 
                   <Stack>
-                    <Typography variant="h6" color="gray">
+                    <Typography variant="subtitle1" color="gray">
                       Ngày hiển thị: {formatDateTime(row.publish_at)}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography variant="subtitle2" color="gray">
                       Khu vực:{' '}
                       {citiesConfigs !== undefined &&
                         citiesConfigs !== null &&
                         getCityById(row.city_id)}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography variant="subtitle2" color="gray">
                       Điện thoại liên hệ: {row.phone}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography variant="subtitle2" color="gray">
                       Nhân viên chăm sóc:{' '}
                       {row.manage_by == 0 || row.manage_by == undefined
                         ? 'Không có'
                         : getUsernameById(row.manage_by)}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography variant="subtitle2" color="gray">
                       Trạng thái tin: {getStatus(row.status_id)}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography variant="subtitle2" color="gray">
                       Lượt xem: {row.total_views}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography variant="subtitle2" color="gray">
                       Thời gian tạo:
                       {formatDateTime(row.created)}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography variant="subtitle2" color="gray">
                       Thời gian sửa: {formatDateTime(row.updated)}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography variant="subtitle2" color="gray">
                       Thời gian duyệt: {formatDateTime(row.processed_at)}
                     </Typography>
                   </Stack>
@@ -931,173 +944,220 @@ const Classified = ({ isClassifiedWaitForReview }) => {
     : getClassifieds;
 
   const renderAdvancedFilter = () => (
-    <Stack
-      spacing={{ xs: 1, sm: 2, md: 2 }}
-      alignItems="center"
-      justifyContent="center"
-      marginBottom={1}
-    >
-      <Stack spacing={{ xs: 1, sm: 2, md: 2 }}>
-        <SelectFilter
-          label="Loại ngày"
-          value={watch('date_type')}
-          onChange={v => setValue('date_type', v)}
-          dataSource={dateTypes}
-          sx={defaultSx}
-          size={defaultSize}
-        />
-
-        {rangeDate !== undefined && (
-          <DateFilterForm
-            width={defaultSx.width}
-            spacing={{ xs: 1, sm: 2, md: 2 }}
-            direction="column"
+    <>
+      <Stack
+        spacing={{ xs: 1, sm: 2, md: 2 }}
+        alignItems="center"
+        justifyContent="center"
+        marginBottom={1}
+      >
+        <Stack spacing={{ xs: 1, sm: 2, md: 2 }}>
+          <SelectFilter
+            label="Loại ngày"
+            value={watch('date_type')}
+            onChange={v => setValue('date_type', v)}
+            dataSource={dateTypes}
+            sx={!isMobile ? defaultSxFilterInput : defaultSx}
             size={defaultSize}
-            value={rangeDate}
-            onChange={setRangeDate}
           />
-        )}
-      </Stack>
 
-      <Stack spacing={{ xs: 1, sm: 2, md: 2 }}>
-        <SelectFilter
-          label="Website"
-          value={watch('source_id')}
-          onChange={v => setValue('source_id', v)}
-          dataSource={classified_source}
-          sx={defaultSx}
-          size={defaultSize}
-        />
-
-        <SelectFilter
-          label="Trạng thái"
-          value={watch('process_state')}
-          onChange={v => setValue('process_state', v)}
-          dataSource={process_state_type}
-          sx={defaultSx}
-          size={defaultSize}
-        />
-
-        <SelectFilter
-          label="Trạng thái tin"
-          value={watch('status_id')}
-          onChange={v => setValue('status_id', v)}
-          dataSource={status_type}
-          sx={defaultSx}
-          size={defaultSize}
-        />
-
-        <SelectFilter
-          label="Loại dịch vụ"
-          value={watch('service_id')}
-          onChange={v => setValue('service_id', v)}
-          dataSource={[{ id: '0', name: 'Tất cả' }, ...serviceItems]}
-          attribute={{ value: 'id', label: 'name' }}
-          sx={defaultSx}
-          size={defaultSize}
-        />
-      </Stack>
-
-      <Stack spacing={{ xs: 1, sm: 2, md: 2 }}>
-        <Autocomplete
-          id="city_id"
-          name="city_id"
-          options={[...defaultCity, ...cityItems]}
-          defaultValue={{
-            id: 0,
-            code: 0,
-            code_url: '',
-            name: 'Tất cả'
-          }}
-          renderInput={params => (
-            <TextField {...params} label="Tỉnh thành" variant="outlined" />
+          {rangeDate !== undefined && (
+            <DateFilterForm
+              width={!isMobile ? defaultSxFilterInput.width : defaultSx.width}
+              spacing={{ xs: 1, sm: 2, md: 2 }}
+              direction="column"
+              size={defaultSize}
+              value={rangeDate}
+              onChange={setRangeDate}
+            />
           )}
-          getOptionLabel={option => option.name}
-          isOptionEqualToValue={(option, value) => option.id === value.id}
-          style={defaultSx}
-          size={defaultSize}
-          onChange={(_event, newCity) => {
-            if (newCity) {
-              setValue('city_id', newCity.id);
-            }
-          }}
-        />
+        </Stack>
 
-        <SelectFilter
-          label="Chuyên mục cấp 1"
-          value={watch('category_id')}
-          onChange={v => setValue('category_id', v)}
-          dataSource={[{ id: '0', name: 'Tất cả' }, ...categories_1]}
-          attribute={{ value: 'id', label: 'name' }}
-          sx={defaultSx}
-          size={defaultSize}
-        />
+        <Stack spacing={{ xs: 1, sm: 2, md: 2 }}>
+          <SelectFilter
+            label="Website"
+            value={watch('source_id')}
+            onChange={v => setValue('source_id', v)}
+            dataSource={classified_source}
+            sx={!isMobile ? defaultSxFilterInput : defaultSx}
+            size={defaultSize}
+          />
 
-        <SelectFilter
-          label="Loại nhân viên"
-          value={watch('keyword_type_staff')}
-          onChange={v => setValue('keyword_type_staff', v)}
-          dataSource={keywordTypesStaff}
-          sx={defaultSx}
-          size={defaultSize}
-        />
+          <SelectFilter
+            label="Trạng thái"
+            value={watch('process_state')}
+            onChange={v => setValue('process_state', v)}
+            dataSource={process_state_type}
+            sx={!isMobile ? defaultSxFilterInput : defaultSx}
+            size={defaultSize}
+          />
 
-        <Autocomplete
-          id="keyword_staff_id"
-          name="keyword_staff"
-          options={[...defaultCompact, ...compactCpanels]}
-          defaultValue={{ id: 0, user_name: 'Tất cả' }}
-          renderInput={params => (
-            <TextField {...params} label="Nhân viên" variant="outlined" />
-          )}
-          getOptionLabel={option => option.user_name}
-          isOptionEqualToValue={(option, value) => option.id === value.id}
-          style={defaultSx}
-          size={defaultSize}
-          onChange={(_event, newCompactCpanels) => {
-            if (newCompactCpanels) {
-              setValue('keyword_staff', newCompactCpanels.id);
-            }
-          }}
-        />
+          <SelectFilter
+            label="Trạng thái tin"
+            value={watch('status_id')}
+            onChange={v => setValue('status_id', v)}
+            dataSource={status_type}
+            sx={!isMobile ? defaultSxFilterInput : defaultSx}
+            size={defaultSize}
+          />
+
+          <SelectFilter
+            label="Loại dịch vụ"
+            value={watch('service_id')}
+            onChange={v => setValue('service_id', v)}
+            dataSource={[{ id: '0', name: 'Tất cả' }, ...serviceItems]}
+            attribute={{ value: 'id', label: 'name' }}
+            sx={!isMobile ? defaultSxFilterInput : defaultSx}
+            size={defaultSize}
+          />
+        </Stack>
+
+        <Stack spacing={{ xs: 1, sm: 2, md: 2 }}>
+          <Autocomplete
+            id="city_id"
+            name="city_id"
+            options={[...defaultCity, ...cityItems]}
+            defaultValue={{
+              id: 0,
+              code: 0,
+              code_url: '',
+              name: 'Tất cả'
+            }}
+            renderInput={params => (
+              <TextField {...params} label="Tỉnh thành" variant="outlined" />
+            )}
+            getOptionLabel={option => option.name}
+            isOptionEqualToValue={(option, value) => option.id === value.id}
+            style={!isMobile ? defaultSxFilterInput : defaultSx}
+            size={defaultSize}
+            onChange={(_event, newCity) => {
+              if (newCity) {
+                setValue('city_id', newCity.id);
+              }
+            }}
+          />
+
+          <SelectFilter
+            label="Chuyên mục cấp 1"
+            value={watch('category_id')}
+            onChange={v => setValue('category_id', v)}
+            dataSource={[{ id: '0', name: 'Tất cả' }, ...categories_1]}
+            attribute={{ value: 'id', label: 'name' }}
+            sx={!isMobile ? defaultSxFilterInput : defaultSx}
+            size={defaultSize}
+          />
+
+          <SelectFilter
+            label="Loại nhân viên"
+            value={watch('keyword_type_staff')}
+            onChange={v => setValue('keyword_type_staff', v)}
+            dataSource={keywordTypesStaff}
+            sx={!isMobile ? defaultSxFilterInput : defaultSx}
+            size={defaultSize}
+          />
+
+          <Autocomplete
+            id="keyword_staff_id"
+            name="keyword_staff"
+            options={[...defaultCompact, ...compactCpanels]}
+            defaultValue={{ id: 0, user_name: 'Tất cả' }}
+            renderInput={params => (
+              <TextField {...params} label="Nhân viên" variant="outlined" />
+            )}
+            getOptionLabel={option => option.user_name}
+            isOptionEqualToValue={(option, value) => option.id === value.id}
+            style={!isMobile ? defaultSxFilterInput : defaultSx}
+            size={defaultSize}
+            onChange={(_event, newCompactCpanels) => {
+              if (newCompactCpanels) {
+                setValue('keyword_staff', newCompactCpanels.id);
+              }
+            }}
+          />
+        </Stack>
+
+        <ButtonFilterWrapper>
+          {/* <CustomButton content="Xóa bộ lọc" onClick={resetAdvancedFilter} /> */}
+          <CustomButton
+            content="Áp dụng"
+            width={!isMobile ? defaultSxFilterInput.width : defaultSx.width}
+            onClick={applyAdvancedFilter}
+          />
+        </ButtonFilterWrapper>
       </Stack>
-
-      <ButtonFilterWrapper>
-        <CustomButton content="Xóa bộ lọc" onClick={resetAdvancedFilter} />
-        <CustomButton content="Áp dụng" onClick={applyAdvancedFilter} />
-      </ButtonFilterWrapper>
-    </Stack>
+    </>
   );
 
   const renderClassifiedManagementFilter = () => (
     <>
-      <Box fullWidth>
-        <form onSubmit={onSubmit}>
-          {/* <Modal
-            isVisible={openAdvancedFilter}
-            isShowButtonClose
-            renderHeader={() => <>Bộ lọc</>}
-            onClose={onClickCloseAdvancedFilter}
-            renderContent={renderAdvancedFilter}
-          /> */}
+      <Stack mb={1}>
+        <Dialog
+          open={openAdvancedFilter}
+          onClose={onClickCloseAdvancedFilter}
+          fullWidth={isMobile ? false : true}
+          fullScreen={isMobile ? true : false}
+        >
+          <Stack>
+            <Stack
+              margin={2}
+              spacing={2}
+              direction="row"
+              justifyContent="space-between"
+              alignItems="center"
+            >
+              {isMobile ? (
+                <ArrowBackIosIcon
+                  onClick={onClickCloseAdvancedFilter}
+                  sx={{ cursor: 'pointer' }}
+                />
+              ) : (
+                <div></div>
+              )}
 
-          <Dialog
-            open={openAdvancedFilter}
-            onClose={onClickCloseAdvancedFilter}
-            fullWidth={isMobile ? false : true}
-            fullScreen={isMobile ? true : false}
-          >
-            <Stack margin={2} direction="row" justifyContent="space-between">
-              <>Bộ lọc</>
-              <Close onClick={onClickCloseAdvancedFilter} />
+              <Typography
+                variant="h6"
+                sx={{ padding: '6px 8px' }}
+                fontWeight="bold"
+              >
+                Bộ lọc
+              </Typography>
+
+              <Typography
+                component="span"
+                onClick={resetAdvancedFilter}
+                variant="subtitle1"
+                fontSize="16px"
+                sx={{
+                  color: '#ff641e',
+                  cursor: 'pointer'
+                }}
+              >
+                Xóa bộ lọc
+              </Typography>
             </Stack>
             {renderAdvancedFilter()}
-          </Dialog>
-
+          </Stack>
+        </Dialog>
+        <form onSubmit={onSubmit}>
           <>
-            {/* {!isMobile && renderAdvancedFilter()} */}
-
             <EachRowFilterWrapper isMobile={isMobile}>
+              <CustomButton
+                content="Lọc"
+                theme="buttonFilterSm"
+                onClick={onClickAdvancedFilter}
+                sx={{
+                  background: 'white',
+                  color: '#ff641e',
+                  border: '1px solid #ff641e',
+                  width: '70px',
+                  height: '37px',
+                  ':hover': {
+                    background: 'white',
+                    color: '#ff641e'
+                  }
+                }}
+              />
+
               <SelectFilter
                 label="Loại từ khóa"
                 value={watch('keyword_type')}
@@ -1118,13 +1178,6 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                       variant="outlined"
                       sx={defaultSx}
                       size={defaultSize}
-                      InputProps={{
-                        endAdornment: (
-                          <InputAdornment position="end">
-                            <Search />
-                          </InputAdornment>
-                        )
-                      }}
                     />
                   )}
                 />
@@ -1137,26 +1190,21 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                   theme="buttonSearchSm"
                   showOnlyStartIcon={isMobile}
                 />
-
-                <CustomButton
-                  content="Bộ lọc"
-                  theme="buttonFilterSm"
-                  onClick={onClickAdvancedFilter}
-                />
               </ButtonFilterWrapper>
             </EachRowFilterWrapper>
           </>
         </form>
-      </Box>
 
-      <Typography
-        sx={{
-          fontWeight: '600',
-          fontSize: 16
-        }}
-      >
-        Tổng tin: {formatOnlyNumber(getClassifieds.total)}
-      </Typography>
+        <Typography
+          sx={{
+            fontWeight: '600',
+            fontSize: 14,
+            marginTop: '8px'
+          }}
+        >
+          Tổng kết quả: {formatOnlyNumber(getClassifieds.total)}
+        </Typography>
+      </Stack>
     </>
   );
 
@@ -1164,11 +1212,11 @@ const Classified = ({ isClassifiedWaitForReview }) => {
     <Typography
       sx={{
         fontWeight: '600',
-        color: 'rgb(255, 100, 30);',
-        fontSize: 20
+        fontSize: 14,
+        marginTop: '8px'
       }}
     >
-      Tổng: {getClassifiedsWaitForReview.total}
+      Tổng kết quả: {formatOnlyNumber(getClassifieds.total)}
     </Typography>
   );
 
