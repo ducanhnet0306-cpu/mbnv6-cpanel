@@ -52,6 +52,7 @@ import filterRangeReducer from './filter-range-reducer';
 import { servicePriceReducer } from './service-price-reducer';
 import templateReducer from './template-reducer';
 import classifiedBlogReducer from './classified-blog-reducer';
+import cacheReducer from './cache-reducer';
 
 const rootReducer = combineReducers({
   city: cityReducer,
@@ -107,7 +108,8 @@ const rootReducer = combineReducers({
   filterRange: filterRangeReducer,
   servicePrice: servicePriceReducer,
   template: templateReducer,
-  classifiedBlog: classifiedBlogReducer
+  classifiedBlog: classifiedBlogReducer,
+  cache: cacheReducer
 });
 
 export default rootReducer;
