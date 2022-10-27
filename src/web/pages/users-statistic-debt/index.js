@@ -31,9 +31,6 @@ const defaultSize = 'small';
 const defaultSpacing = 2;
 const BC_data = [{ label: 'Thống kê công nợ' }];
 
-// const HEADER = ['', 'deposit_', 'refund_', 'transfer_'];
-// const HEADERNAME = ['Công nợ', 'Nạp tiền', 'Huỷ nạp tiền', 'Chuyển tiền'];
-
 // const IDENTITY_API_URL = process.env.IDENTITY_API_URL + '/v1/';
 const IDENTITY_API_URL = process.env.MBNV6_API_URL + '/identity/v1/';
 
@@ -57,25 +54,6 @@ const KeywordTypeData = [
   { value: 3, label: 'Email' },
   { value: 4, label: 'Tên tài khoản' }
 ];
-
-// const GROUPS = (() => {
-//   let startColumns = 3;
-//   let groupItem = 2;
-//   const db = [];
-//   let i = 0;
-//   ['Nạp', 'Huỷ nạp', 'Nộp'].forEach(x => {
-//     db.push({
-//       id: x,
-//       label: x,
-//       start: startColumns,
-//       end: startColumns + groupItem - 1,
-//       align: 'center'
-//     });
-//     startColumns += groupItem;
-//   });
-
-//   return db;
-// })();
 
 const PhoneClick = (row, router) => (
   <Button onClick={() => router.push('/users/login-info#id=' + row.user_id)}>
@@ -186,24 +164,6 @@ export default function Listing() {
         minWidth: 90
         // render: x => PhoneClick(x, router)
       },
-
-      // ...(() => {
-      //   const db = [];
-      //   const SubType = ['Số lượng', 'Số tiền'];
-      //   ['deposit', 'refund', 'transfer'].forEach((x, i) => {
-      //     ['_total', '_amount'].forEach((y, i) => {
-      //       db.push({
-      //         id: x + y,
-      //         type: CellTypes.Money,
-      //         align: 'right',
-      //         minWidth: 100,
-      //         label: SubType[i % 2]
-      //       });
-      //     });
-      //   });
-      //   return db;
-      // })(),
-
       {
         id: 'debt_amount_sum',
         type: CellTypes.Money,
@@ -289,7 +249,7 @@ export default function Listing() {
       </Box>
       {result && (
         <Box fullWidth>
-          <StatisticInfo2 result={result} />
+          <StatisticInfo result={result} />
         </Box>
       )}
       <Box
@@ -315,19 +275,7 @@ export default function Listing() {
   );
 }
 
-// const INFOCOLUMNS = [
-//   { id: 'type', label: 'Loại', minWidth: 90 },
-//   { id: 'total', label: 'Số lượng', minWidth: 90, align: 'right' },
-//   {
-//     id: 'money',
-//     format: formatOnlyNumber,
-//     label: 'Số tiền',
-//     minWidth: 90,
-//     align: 'right'
-//   }
-// ];
-
-const INFOCOLUMNS2 = [
+const INFOCOLUMNS = [
   {
     id: 'name',
     label: '',
@@ -359,7 +307,7 @@ const INFOCOLUMNS2 = [
   }
 ];
 
-function StatisticInfo2({ result: total }) {
+function StatisticInfo({ result: total }) {
   const sx = { fontWeight: 'bold' };
   const rows = useMemo(() => {
     if (!total) return [];
@@ -377,7 +325,7 @@ function StatisticInfo2({ result: total }) {
 
   return (
     <CollapseList title="Tổng">
-      <SimpleTable columns={INFOCOLUMNS2} rows={rows} />
+      <SimpleTable columns={INFOCOLUMNS} rows={rows} />
     </CollapseList>
   );
 }
