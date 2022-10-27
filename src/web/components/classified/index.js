@@ -844,6 +844,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
           <Stack direction="row" spacing={2} alignItems="center">
             <CustomButton
               content="Duyệt tin"
+              sx={{ background: '#47B5FF' }}
               onClick={() => {
                 router.push(
                   {
@@ -862,6 +863,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                   <a target="_blank">Sửa tin</a>
                 </Link>
               }
+              sx={{ background: '#47B5FF' }}
             />
 
             <SimpleButtonGroup
@@ -1141,22 +1143,26 @@ const Classified = ({ isClassifiedWaitForReview }) => {
         <form onSubmit={onSubmit}>
           <>
             <EachRowFilterWrapper isMobile={isMobile}>
-              <CustomButton
-                content="Lọc"
-                theme="buttonFilterSm"
-                onClick={onClickAdvancedFilter}
-                sx={{
-                  background: 'white',
-                  color: '#ff641e',
-                  border: '1px solid #ff641e',
-                  width: '70px',
-                  height: '37px',
-                  ':hover': {
+              {!isMobile ? (
+                <CustomButton
+                  content="Lọc"
+                  theme="buttonFilterSm"
+                  onClick={onClickAdvancedFilter}
+                  sx={{
                     background: 'white',
-                    color: '#ff641e'
-                  }
-                }}
-              />
+                    color: '#ff641e',
+                    border: '1px solid #ff641e',
+                    width: '70px',
+                    height: '37px',
+                    ':hover': {
+                      background: 'white',
+                      color: '#ff641e'
+                    }
+                  }}
+                />
+              ) : (
+                ''
+              )}
 
               <SelectFilter
                 label="Loại từ khóa"
@@ -1190,11 +1196,31 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                   theme="buttonSearchSm"
                   showOnlyStartIcon={isMobile}
                 />
+
+                {isMobile ? (
+                  <CustomButton
+                    content="Lọc"
+                    theme="buttonFilterSm"
+                    onClick={onClickAdvancedFilter}
+                    sx={{
+                      background: 'white',
+                      color: '#ff641e',
+                      border: '1px solid #ff641e',
+                      width: '70px',
+                      height: '37px',
+                      ':hover': {
+                        background: 'white',
+                        color: '#ff641e'
+                      }
+                    }}
+                  />
+                ) : (
+                  ''
+                )}
               </ButtonFilterWrapper>
             </EachRowFilterWrapper>
           </>
         </form>
-
         <Typography
           sx={{
             fontWeight: '600',
