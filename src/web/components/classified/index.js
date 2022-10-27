@@ -37,7 +37,11 @@ import {
   InputAdornment,
   Grid,
   Collapse,
-  Dialog
+  Dialog,
+  DialogTitle,
+  DialogActions,
+  DialogContent,
+  DialogContentText
 } from '@mui/material';
 import { toast } from 'react-toastify';
 import { DateFilterForm } from 'components/common/date-filter';
@@ -951,141 +955,126 @@ const Classified = ({ isClassifiedWaitForReview }) => {
         spacing={{ xs: 1, sm: 2, md: 2 }}
         alignItems="center"
         justifyContent="center"
-        marginBottom={1}
+        marginTop={1}
       >
-        <Stack spacing={{ xs: 1, sm: 2, md: 2 }}>
-          <SelectFilter
-            label="Loại ngày"
-            value={watch('date_type')}
-            onChange={v => setValue('date_type', v)}
-            dataSource={dateTypes}
-            sx={!isMobile ? defaultSxFilterInput : defaultSx}
-            size={defaultSize}
-          />
+        <SelectFilter
+          label="Loại ngày"
+          value={watch('date_type')}
+          onChange={v => setValue('date_type', v)}
+          dataSource={dateTypes}
+          sx={!isMobile ? defaultSxFilterInput : defaultSx}
+          size={defaultSize}
+        />
 
-          {rangeDate !== undefined && (
-            <DateFilterForm
-              width={!isMobile ? defaultSxFilterInput.width : defaultSx.width}
-              spacing={{ xs: 1, sm: 2, md: 2 }}
-              direction="column"
-              size={defaultSize}
-              value={rangeDate}
-              onChange={setRangeDate}
-            />
-          )}
-        </Stack>
-
-        <Stack spacing={{ xs: 1, sm: 2, md: 2 }}>
-          <SelectFilter
-            label="Website"
-            value={watch('source_id')}
-            onChange={v => setValue('source_id', v)}
-            dataSource={classified_source}
-            sx={!isMobile ? defaultSxFilterInput : defaultSx}
-            size={defaultSize}
-          />
-
-          <SelectFilter
-            label="Trạng thái"
-            value={watch('process_state')}
-            onChange={v => setValue('process_state', v)}
-            dataSource={process_state_type}
-            sx={!isMobile ? defaultSxFilterInput : defaultSx}
-            size={defaultSize}
-          />
-
-          <SelectFilter
-            label="Trạng thái tin"
-            value={watch('status_id')}
-            onChange={v => setValue('status_id', v)}
-            dataSource={status_type}
-            sx={!isMobile ? defaultSxFilterInput : defaultSx}
-            size={defaultSize}
-          />
-
-          <SelectFilter
-            label="Loại dịch vụ"
-            value={watch('service_id')}
-            onChange={v => setValue('service_id', v)}
-            dataSource={[{ id: '0', name: 'Tất cả' }, ...serviceItems]}
-            attribute={{ value: 'id', label: 'name' }}
-            sx={!isMobile ? defaultSxFilterInput : defaultSx}
-            size={defaultSize}
-          />
-        </Stack>
-
-        <Stack spacing={{ xs: 1, sm: 2, md: 2 }}>
-          <Autocomplete
-            id="city_id"
-            name="city_id"
-            options={[...defaultCity, ...cityItems]}
-            defaultValue={{
-              id: 0,
-              code: 0,
-              code_url: '',
-              name: 'Tất cả'
-            }}
-            renderInput={params => (
-              <TextField {...params} label="Tỉnh thành" variant="outlined" />
-            )}
-            getOptionLabel={option => option.name}
-            isOptionEqualToValue={(option, value) => option.id === value.id}
-            style={!isMobile ? defaultSxFilterInput : defaultSx}
-            size={defaultSize}
-            onChange={(_event, newCity) => {
-              if (newCity) {
-                setValue('city_id', newCity.id);
-              }
-            }}
-          />
-
-          <SelectFilter
-            label="Chuyên mục cấp 1"
-            value={watch('category_id')}
-            onChange={v => setValue('category_id', v)}
-            dataSource={[{ id: '0', name: 'Tất cả' }, ...categories_1]}
-            attribute={{ value: 'id', label: 'name' }}
-            sx={!isMobile ? defaultSxFilterInput : defaultSx}
-            size={defaultSize}
-          />
-
-          <SelectFilter
-            label="Loại nhân viên"
-            value={watch('keyword_type_staff')}
-            onChange={v => setValue('keyword_type_staff', v)}
-            dataSource={keywordTypesStaff}
-            sx={!isMobile ? defaultSxFilterInput : defaultSx}
-            size={defaultSize}
-          />
-
-          <Autocomplete
-            id="keyword_staff_id"
-            name="keyword_staff"
-            options={[...defaultCompact, ...compactCpanels]}
-            defaultValue={{ id: 0, user_name: 'Tất cả' }}
-            renderInput={params => (
-              <TextField {...params} label="Nhân viên" variant="outlined" />
-            )}
-            getOptionLabel={option => option.user_name}
-            isOptionEqualToValue={(option, value) => option.id === value.id}
-            style={!isMobile ? defaultSxFilterInput : defaultSx}
-            size={defaultSize}
-            onChange={(_event, newCompactCpanels) => {
-              if (newCompactCpanels) {
-                setValue('keyword_staff', newCompactCpanels.id);
-              }
-            }}
-          />
-        </Stack>
-
-        <ButtonFilterWrapper>
-          {/* <CustomButton content="Xóa bộ lọc" onClick={resetAdvancedFilter} /> */}
-          <CustomButton
-            content="Áp dụng"
+        {rangeDate !== undefined && (
+          <DateFilterForm
             width={!isMobile ? defaultSxFilterInput.width : defaultSx.width}
-            onClick={applyAdvancedFilter}
+            spacing={{ xs: 1, sm: 2, md: 2 }}
+            direction="column"
+            size={defaultSize}
+            value={rangeDate}
+            onChange={setRangeDate}
           />
-        </ButtonFilterWrapper>
+        )}
+
+        <SelectFilter
+          label="Website"
+          value={watch('source_id')}
+          onChange={v => setValue('source_id', v)}
+          dataSource={classified_source}
+          sx={!isMobile ? defaultSxFilterInput : defaultSx}
+          size={defaultSize}
+        />
+
+        <SelectFilter
+          label="Trạng thái"
+          value={watch('process_state')}
+          onChange={v => setValue('process_state', v)}
+          dataSource={process_state_type}
+          sx={!isMobile ? defaultSxFilterInput : defaultSx}
+          size={defaultSize}
+        />
+
+        <SelectFilter
+          label="Trạng thái tin"
+          value={watch('status_id')}
+          onChange={v => setValue('status_id', v)}
+          dataSource={status_type}
+          sx={!isMobile ? defaultSxFilterInput : defaultSx}
+          size={defaultSize}
+        />
+
+        <SelectFilter
+          label="Loại dịch vụ"
+          value={watch('service_id')}
+          onChange={v => setValue('service_id', v)}
+          dataSource={[{ id: '0', name: 'Tất cả' }, ...serviceItems]}
+          attribute={{ value: 'id', label: 'name' }}
+          sx={!isMobile ? defaultSxFilterInput : defaultSx}
+          size={defaultSize}
+        />
+
+        <Autocomplete
+          id="city_id"
+          name="city_id"
+          options={[...defaultCity, ...cityItems]}
+          defaultValue={{
+            id: 0,
+            code: 0,
+            code_url: '',
+            name: 'Tất cả'
+          }}
+          renderInput={params => (
+            <TextField {...params} label="Tỉnh thành" variant="outlined" />
+          )}
+          getOptionLabel={option => option.name}
+          isOptionEqualToValue={(option, value) => option.id === value.id}
+          style={!isMobile ? defaultSxFilterInput : defaultSx}
+          size={defaultSize}
+          onChange={(_event, newCity) => {
+            if (newCity) {
+              setValue('city_id', newCity.id);
+            }
+          }}
+        />
+
+        <SelectFilter
+          label="Chuyên mục cấp 1"
+          value={watch('category_id')}
+          onChange={v => setValue('category_id', v)}
+          dataSource={[{ id: '0', name: 'Tất cả' }, ...categories_1]}
+          attribute={{ value: 'id', label: 'name' }}
+          sx={!isMobile ? defaultSxFilterInput : defaultSx}
+          size={defaultSize}
+        />
+
+        <SelectFilter
+          label="Loại nhân viên"
+          value={watch('keyword_type_staff')}
+          onChange={v => setValue('keyword_type_staff', v)}
+          dataSource={keywordTypesStaff}
+          sx={!isMobile ? defaultSxFilterInput : defaultSx}
+          size={defaultSize}
+        />
+
+        <Autocomplete
+          id="keyword_staff_id"
+          name="keyword_staff"
+          options={[...defaultCompact, ...compactCpanels]}
+          defaultValue={{ id: 0, user_name: 'Tất cả' }}
+          renderInput={params => (
+            <TextField {...params} label="Nhân viên" variant="outlined" />
+          )}
+          getOptionLabel={option => option.user_name}
+          isOptionEqualToValue={(option, value) => option.id === value.id}
+          style={!isMobile ? defaultSxFilterInput : defaultSx}
+          size={defaultSize}
+          onChange={(_event, newCompactCpanels) => {
+            if (newCompactCpanels) {
+              setValue('keyword_staff', newCompactCpanels.id);
+            }
+          }}
+        />
       </Stack>
     </>
   );
@@ -1098,46 +1087,60 @@ const Classified = ({ isClassifiedWaitForReview }) => {
           onClose={onClickCloseAdvancedFilter}
           fullWidth={isMobile ? false : true}
           fullScreen={isMobile ? true : false}
+          scroll="body"
         >
-          <Stack>
-            <Stack
-              margin={2}
-              spacing={2}
-              direction="row"
-              justifyContent="space-between"
-              alignItems="center"
-            >
-              {isMobile ? (
-                <ArrowBackIosIcon
-                  onClick={onClickCloseAdvancedFilter}
-                  sx={{ cursor: 'pointer' }}
-                />
-              ) : (
-                <div></div>
-              )}
-
-              <Typography
-                variant="h6"
-                sx={{ padding: '6px 8px' }}
-                fontWeight="bold"
+          <Stack p="0 16px 0 16px">
+            <DialogTitle sx={{ padding: '8px 16px' }}>
+              <Stack
+                spacing={2}
+                direction="row"
+                justifyContent="space-between"
+                alignItems="center"
               >
-                Bộ lọc
-              </Typography>
+                {isMobile ? (
+                  <ArrowBackIosIcon
+                    onClick={onClickCloseAdvancedFilter}
+                    sx={{ cursor: 'pointer' }}
+                  />
+                ) : (
+                  <div></div>
+                )}
 
-              <Typography
-                component="span"
-                onClick={resetAdvancedFilter}
-                variant="subtitle1"
-                fontSize="16px"
-                sx={{
-                  color: '#ff641e',
-                  cursor: 'pointer'
-                }}
-              >
-                Xóa bộ lọc
-              </Typography>
-            </Stack>
-            {renderAdvancedFilter()}
+                <Typography
+                  variant="h6"
+                  sx={{ padding: '6px 8px' }}
+                  fontWeight="bold"
+                >
+                  Bộ lọc
+                </Typography>
+
+                <Typography
+                  component="span"
+                  onClick={resetAdvancedFilter}
+                  variant="subtitle1"
+                  fontSize="16px"
+                  sx={{
+                    color: '#ff641e',
+                    cursor: 'pointer'
+                  }}
+                >
+                  Xóa bộ lọc
+                </Typography>
+              </Stack>
+            </DialogTitle>
+
+            <DialogContent sx={{ maxHeight: 600 }}>
+              {renderAdvancedFilter()}
+            </DialogContent>
+
+            <DialogActions sx={{ justifyContent: 'center' }}>
+              <CustomButton
+                content="Áp dụng"
+                width={!isMobile ? defaultSxFilterInput.width : defaultSx.width}
+                onClick={applyAdvancedFilter}
+                sx={{ borderRadius: '24px' }}
+              />
+            </DialogActions>
           </Stack>
         </Dialog>
         <form onSubmit={onSubmit}>
