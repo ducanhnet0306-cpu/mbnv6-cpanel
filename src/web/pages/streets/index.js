@@ -227,7 +227,7 @@ const Streets = () => {
               justifyContent="flex-end"
             >
               <CustomButton
-                content="Sửa"
+                content="Chi tiết"
                 onClick={() =>
                   router.push(
                     {
@@ -239,8 +239,6 @@ const Streets = () => {
                   )
                 }
               />
-
-              <CustomButton content="Xóa" onClick={() => onDelete(item.id)} />
             </Stack>
           );
         }
