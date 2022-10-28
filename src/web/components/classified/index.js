@@ -1129,7 +1129,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
               </Stack>
             </DialogTitle>
 
-            <DialogContent sx={{ maxHeight: 600 }}>
+            <DialogContent sx={{ maxHeight: 450 }}>
               {renderAdvancedFilter()}
             </DialogContent>
 
