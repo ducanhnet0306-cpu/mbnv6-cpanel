@@ -1,14 +1,22 @@
-import { Divider, MenuItem, Stack, TextField, Typography } from '@mui/material';
-import { CustomButton, Loading } from 'components/common';
+import { MenuItem, Stack, TextField, Typography } from '@mui/material';
+import {
+  BackdropLoading,
+  CustomButton,
+  MoneyTextBox,
+  PhoneInput,
+  Textarea
+} from 'components/common';
 import { BreadCrumb, Page } from 'components/layout/common';
+import { useIsMobile } from 'hooks';
 import { useEffect, useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
-import { transAction, userAction } from 'redux/actions';
 import { resources } from 'resources';
-import { transServices, userServices, walletServices } from 'services';
-import { formatNumber, PAY_SOURCES, websites } from 'utils';
+import { userServices, walletServices } from 'services';
+import { formatNumber, PAY_SOURCES, phonePattern, websites } from 'utils';
 const siteOptions = [{ label: '...', value: 0 }, ...websites];
+
+const defaultSize = 'small';
+const defaultSx = { width: 300, background: 'white' };
 
 const messageNotFound = [
   'Không tìm thấy tài khoản Muaban.net',
@@ -24,9 +32,15 @@ const fetchData = async (serviceAction, params) => {
 };
 
 function TransTransferSite() {
+  const isMobile = useIsMobile();
+
   const [fromSiteId, setFromSiteId] = useState(siteOptions[0].value);
   const [toSiteId, setToSiteId] = useState(siteOptions[0].value);
   const [userPhone, setUserPhone] = useState('');
+  const [phoneError, setPhoneError] = useState('');
+  const [isTransfering, setIsTransfering] = useState(false);
+  const [amount, setAmount] = useState(0);
+  const [description, setDescription] = useState('');
 
   const [fromUser, setFromUser] = useState(undefined);
   const [fromAccount, setFromAccount] = useState(undefined);
@@ -35,9 +49,6 @@ function TransTransferSite() {
   const [toAccount, setToAccount] = useState(undefined);
 
   const [isLoading, setIsLoading] = useState(false);
-  const [isTranferring, setIsTranferring] = useState(false);
-  const [amount, setAmount] = useState(0);
-  const [description, setDescription] = useState('');
 
   useEffect(() => {
     let toSiteId = siteOptions[0].value;
@@ -50,14 +61,6 @@ function TransTransferSite() {
     setToSiteId(toSiteId);
     clearData();
   }, [fromSiteId]);
-
-  useEffect(() => {
-    if (isLoading) {
-      handleCheck(fromSiteId, setFromUser, setFromAccount);
-      handleCheck(toSiteId, setToUser, setToAccount);
-      setIsLoading(false);
-    }
-  }, [isLoading]);
 
   async function handleCheck(siteId, setUser, setAccount) {
     let user = await fetchData(userServices.getByPhone, {
@@ -84,14 +87,9 @@ function TransTransferSite() {
     toast.error(messageNotFound[siteId - 1]);
   }
 
-  useEffect(() => {
-    if (isTranferring) {
-      console.log('TEST');
-      tranferSite();
-    }
-  }, [isTranferring]);
+  async function transferSite() {
+    setIsTransfering(true);
 
-  async function tranferSite() {
     let params = {
       amount: amount,
       from_site_id: fromSiteId,
@@ -105,7 +103,8 @@ function TransTransferSite() {
     };
     let { response, success } = await walletServices.transferSite(params);
     if (success) {
-      toast.success(resources.common.addSuccess);
+      toast.success('Chuyển tiền thành công');
+      clearData();
     } else {
       let message = response?.message;
       if (message) {
@@ -114,15 +113,12 @@ function TransTransferSite() {
         toast.error(resources.generalError);
       }
     }
-    setAmount(0);
-    setDescription('');
-    setIsTranferring(false);
+
+    setIsTransfering(false);
   }
 
   function handleChangeUserPhone(phone) {
     setUserPhone(phone);
-
-    clearData();
   }
 
   function clearData() {
@@ -133,13 +129,31 @@ function TransTransferSite() {
     setAmount(0);
     setDescription('');
   }
+
+  const onCheckPhone = async phone => {
+    setIsLoading(true);
+
+    if (phonePattern.test(phone)) {
+      setPhoneError('');
+      await handleCheck(fromSiteId, setFromUser, setFromAccount);
+      await handleCheck(toSiteId, setToUser, setToAccount);
+    } else {
+      setPhoneError(resources.common.phoneIsInvalidLength);
+    }
+
+    setIsLoading(false);
+  };
+
   return (
     <Page
       BreadcrumbRender={
         <BreadCrumb options={[{ label: 'Chuyển tiền Site' }]} />
       }
     >
+      <BackdropLoading loading={isLoading || isTransfering} />
+
       <br />
+
       <Stack spacing={2}>
         <Stack width="100%" direction="row" spacing={2}>
           <TextField
@@ -149,7 +163,7 @@ function TransTransferSite() {
             label="Site chuyển tiền đi"
             color="primary"
             value={fromSiteId}
-            size="small"
+            size={defaultSize}
             onChange={event => setFromSiteId(event.target.value)}
           >
             {siteOptions.map(x => (
@@ -165,7 +179,7 @@ function TransTransferSite() {
             label="Site chuyển tiền đến"
             color="primary"
             value={toSiteId}
-            size="small"
+            size={defaultSize}
             disabled
           >
             {siteOptions.map(x => (
@@ -175,78 +189,73 @@ function TransTransferSite() {
             ))}
           </TextField>
         </Stack>
-        <Stack width="100%" direction="row" spacing={2}>
-          <TextField
-            inputProps={{ inputMode: 'numeric', pattern: '[0-9]*' }}
+
+        <Stack direction={!isMobile ? 'row' : 'column'} spacing={2}>
+          <PhoneInput
             label="Số điện thoại"
-            variant="outlined"
-            size="small"
-            sx={{ width: 405 }}
-            placeholder="Nhập số điện thoại"
-            onChange={event => handleChangeUserPhone(event.target.value)}
+            // sx={!isMobile ? defaultSx : defaultMaxSx}
+            error={!!phoneError}
+            helperText={phoneError}
+            size={defaultSize}
+            value={userPhone}
+            onChange={e => handleChangeUserPhone(e.target.value)}
+            onEnter={() => onCheckPhone(userPhone)}
           />
+
           <CustomButton
             content="Kiểm tra"
-            onClick={() => setIsLoading(true)}
+            onClick={() => onCheckPhone(userPhone)}
             disabled={fromSiteId === 0}
           />
         </Stack>
-        <Loading loading={isLoading || isTranferring} />
+
         {fromAccount && toAccount && (
-          <>
+          <Stack spacing={2}>
             <Typography variant="h5">
               Thông tin tài khoản chuyển tiền đi (Site{' '}
               {siteOptions[fromSiteId].label})
             </Typography>
+
             <TextField
               label="Tên tài khoản"
               variant="outlined"
               value={fromUser?.name ?? ''}
               disabled
+              sx={defaultSx}
+              size={defaultSize}
             />
+
             <TextField
               label="TKC"
-              value={
-                fromAccount?.amount !== undefined
-                  ? formatNumber(fromAccount.amount, 0, true)
-                  : formatNumber(0, 0, true)
-              }
+              value={formatNumber(fromAccount?.amount || 0, 0, true)}
               disabled
+              sx={defaultSx}
+              size={defaultSize}
             />
-            <Stack
-              direction="row"
-              flexWrap="wrap"
-              width="100%"
-              justifyContent="center"
-              mt={4}
-              gap={2}
-            >
-              <TextField
-                value={amount === 0 ? '' : amount}
-                type="number"
-                InputProps={{ inputProps: { min: 0 } }}
-                sx={{ flex: '1 0 200px', background: 'white' }}
-                size="small"
-                label="Số tiền chuyển"
-                variant="outlined"
-                onChange={event => setAmount(Number(event.target.value))}
-              />
-              <TextField
-                value={description}
-                sx={{ flex: '1 1 400px', background: 'white' }}
-                size="small"
-                label="Nội dung chuyển"
-                variant="outlined"
-                onChange={event => setDescription(event.target.value)}
-              />
 
-              <CustomButton
-                content="Chuyển tiền"
-                onClick={() => setIsTranferring(true)}
-                disabled={amount <= 0 || isTranferring}
-              />
-            </Stack>
-          </>
+            <MoneyTextBox
+              label="Số tiền chuyển"
+              value={amount === 0 ? '' : amount}
+              onChange={v => setAmount(v)}
+              sx={defaultSx}
+              size={defaultSize}
+            />
+
+            <Textarea
+              label="Nội dung chuyển"
+              minRows={5}
+              variant="outlined"
+              sx={defaultSx}
+              value={description}
+              onChange={event => setDescription(event.target.value)}
+            />
+
+            <CustomButton
+              content="Chuyển tiền"
+              onClick={transferSite}
+              disabled={amount <= 0 || isTransfering}
+            />
+          </Stack>
         )}
       </Stack>
     </Page>
