@@ -4,9 +4,10 @@ import {
   BackdropLoading,
   ComboBox,
   SelectFilter,
-  CustomButton,
-  SimpleTable
+  CollapseList,
+  CustomButton
 } from 'components/common';
+import SimpleTable from 'components/common/simple-table-design';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
 import { useIsMobile } from 'hooks';
 import Link from 'next/link';
@@ -29,9 +30,6 @@ const defaultSx = { width: 250 };
 const defaultSize = 'small';
 const defaultSpacing = 2;
 const BC_data = [{ label: 'Thống kê công nợ' }];
-
-// const HEADER = ['', 'deposit_', 'refund_', 'transfer_'];
-// const HEADERNAME = ['Công nợ', 'Nạp tiền', 'Huỷ nạp tiền', 'Chuyển tiền'];
 
 // const IDENTITY_API_URL = process.env.IDENTITY_API_URL + '/v1/';
 const IDENTITY_API_URL = process.env.MBNV6_API_URL + '/identity/v1/';
@@ -56,25 +54,6 @@ const KeywordTypeData = [
   { value: 3, label: 'Email' },
   { value: 4, label: 'Tên tài khoản' }
 ];
-
-// const GROUPS = (() => {
-//   let startColumns = 3;
-//   let groupItem = 2;
-//   const db = [];
-//   let i = 0;
-//   ['Nạp', 'Huỷ nạp', 'Nộp'].forEach(x => {
-//     db.push({
-//       id: x,
-//       label: x,
-//       start: startColumns,
-//       end: startColumns + groupItem - 1,
-//       align: 'center'
-//     });
-//     startColumns += groupItem;
-//   });
-
-//   return db;
-// })();
 
 const PhoneClick = (row, router) => (
   <Button onClick={() => router.push('/users/login-info#id=' + row.user_id)}>
@@ -185,24 +164,6 @@ export default function Listing() {
         minWidth: 90
         // render: x => PhoneClick(x, router)
       },
-
-      // ...(() => {
-      //   const db = [];
-      //   const SubType = ['Số lượng', 'Số tiền'];
-      //   ['deposit', 'refund', 'transfer'].forEach((x, i) => {
-      //     ['_total', '_amount'].forEach((y, i) => {
-      //       db.push({
-      //         id: x + y,
-      //         type: CellTypes.Money,
-      //         align: 'right',
-      //         minWidth: 100,
-      //         label: SubType[i % 2]
-      //       });
-      //     });
-      //   });
-      //   return db;
-      // })(),
-
       {
         id: 'debt_amount_sum',
         type: CellTypes.Money,
@@ -286,11 +247,11 @@ export default function Listing() {
           />
         </Stack>
       </Box>
-      {/* {result?.items && (
+      {result && (
         <Box fullWidth>
           <StatisticInfo result={result} />
         </Box>
-      )} */}
+      )}
       <Box
         fullWidth
         isPadding={false}
@@ -314,33 +275,57 @@ export default function Listing() {
   );
 }
 
-// const INFOCOLUMNS = [
-//   { id: 'type', label: 'Loại', minWidth: 90 },
-//   { id: 'total', label: 'Số lượng', minWidth: 90, align: 'right' },
-//   {
-//     id: 'money',
-//     format: formatOnlyNumber,
-//     label: 'Số tiền',
-//     minWidth: 90,
-//     align: 'right'
-//   }
-// ];
+const INFOCOLUMNS = [
+  {
+    id: 'total',
+    label: '',
+    minWidth: 120,
+    labelTotal: 'Tổng'
+  },
+  {
+    id: 'total_statistic_debt',
+    label: 'Tổng công nợ',
+    minWidth: 100,
+    align: 'right',
+    hasTotal: true
+  },
+  {
+    id: 'total_payment',
+    format: formatOnlyNumber,
+    label: 'Tổng đã nộp',
+    minWidth: 110,
+    align: 'right',
+    hasTotal: true
+  },
+  {
+    id: 'total_unpaid_debt',
+    format: formatOnlyNumber,
+    label: 'Tổng chưa nộp',
+    minWidth: 110,
+    align: 'right',
+    hasTotal: true
+  }
+];
 
-// function StatisticInfo({ result }) {
-//   const rows = useMemo(() => {
-//     if (result == null) return [];
+function StatisticInfo({ result: total }) {
+  const sx = { fontWeight: 'bold' };
+  const rows = useMemo(() => {
+    if (!total) return [];
+    return [
+      {
+        id: '',
+        name: 'Tổng',
+        total_statistic_debt: total.transfer_amount + total.amount,
+        total_payment: total.transfer_amount,
+        total_unpaid_debt: total.amount,
+        sx
+      }
+    ];
+  }, [total]);
 
-//     return HEADER.map((v, i) => ({
-//       id: i,
-//       type: HEADERNAME[i],
-//       total: result[v + 'total'] || 0,
-//       money: result[v + 'amount'] || 0
-//     }));
-//   }, [result]);
-
-//   return (
-//     <CollapseList title="Tổng">
-//       <SimpleTable columns={INFOCOLUMNS} rows={rows} />
-//     </CollapseList>
-//   );
-// }
+  return (
+    <CollapseList title="Tổng">
+      <SimpleTable columns={INFOCOLUMNS} rows={rows} />
+    </CollapseList>
+  );
+}
