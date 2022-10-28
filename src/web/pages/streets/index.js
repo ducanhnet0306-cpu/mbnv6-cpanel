@@ -197,7 +197,7 @@ const Streets = () => {
       { label: 'Tên', id: 'name', width: 170 },
       {
         label: 'Duyệt',
-        id: ' is_approved',
+        id: 'is_approved',
         type: 'checkbox'
       },
       {
