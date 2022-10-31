@@ -4,6 +4,8 @@ import { DEFAULT_MSG, MSG_TYPES, addIndex, getPageInfo } from 'utils';
 const apiState = { loading: false, message: { ...DEFAULT_MSG } };
 
 const initialState = {
+  /** Map `mbnv6.paygates`. Chỉ dùng trong hóa đơn. 
+  Nếu dùng paygate cho giao dịch thì coi `walletPaygateReducer`. */
   paygates: [],
   loading: false,
   message: null,
