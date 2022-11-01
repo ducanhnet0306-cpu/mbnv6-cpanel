@@ -182,22 +182,7 @@ const CashDeposit = () => {
           sx={buttonSx}
           onClick={() => handleReset()}
         />
-        <TextField
-          select
-          sx={{ width: '25ch', background: 'white' }}
-          variant="outlined"
-          label="Site"
-          color="primary"
-          value={siteId}
-          size="small"
-          onChange={event => setSiteId(event.target.value)}
-        >
-          {websites.map(x => (
-            <MenuItem key={x.value} value={x.value}>
-              {x.label}
-            </MenuItem>
-          ))}
-        </TextField>
+
         <Stepper activeStep={step} orientation="vertical">
           <Step>
             <CustomStepLabel content="Nhập thông tin số điện thoại" />
