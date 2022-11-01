@@ -20,7 +20,8 @@ import {
   CellTypes,
   formatDateTime,
   formatOnlyNumber,
-  getOnlyDate
+  getOnlyDate,
+  dateStatisticFormat
 } from 'utils';
 import { downloadLink } from 'utils/download';
 
@@ -164,11 +165,25 @@ export default function Listing() {
   }
 
   function handleDownload() {
+    const statistic_date_start = formatDateTime(
+      input.statistic_date,
+      dateStatisticFormat
+    );
+    const newDate = new Date(input.statistic_date);
+    const lastDay = new Date(newDate.getFullYear(), newDate.getMonth() + 1, 0);
+    const statistic_date_end = formatDateTime(
+      getOnlyDate(lastDay),
+      dateStatisticFormat
+    );
     downloadLink(
       IDENTITY_API_URL +
         'exports/statistic-debt?' +
         stringify(currentParamsRef.current),
-      'Thống kê công nợ.xlsx'
+      'Thống kê công nợ [từ ' +
+        statistic_date_start +
+        ' đến ' +
+        statistic_date_end +
+        '].xlsx'
     );
   }
 
