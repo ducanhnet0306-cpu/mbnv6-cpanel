@@ -354,6 +354,11 @@ const Classified = ({ isClassifiedWaitForReview }) => {
     }
   }, [getByPhone.user]);
 
+  useEffect(() => {
+    const dataFilter = localStorage.getItem('filter');
+    dispatch(classifiedAction.getClassifieds.request(JSON.parse(dataFilter)));
+  }, []);
+
   const clickShowPostTime = row => {
     setClassified(row);
     setOpenPostTimeDialog(true);
@@ -645,7 +650,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
           >
             <CustomButton
               content="Duyệt tin"
-              sx={{ background: '#47B5FF' }}
+              sx={{ background: '#0096FF' }}
               onClick={() => {
                 router.push(
                   {
@@ -848,7 +853,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
           <Stack direction="row" spacing={2} alignItems="center">
             <CustomButton
               content="Duyệt tin"
-              sx={{ background: '#47B5FF' }}
+              sx={{ background: '#0096FF' }}
               onClick={() => {
                 router.push(
                   {
@@ -910,6 +915,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
       );
 
       dispatch(classifiedAction.getClassifieds.request(params));
+      localStorage.setItem('filter', JSON.stringify(params));
     } else {
       dispatch(
         classifiedAction.getClassifiedsWaitForReview.request({
@@ -1153,13 +1159,13 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                   onClick={onClickAdvancedFilter}
                   sx={{
                     background: 'white',
-                    color: '#ff641e',
-                    border: '1px solid #ff641e',
+                    color: 'black',
+                    border: '1px solid rgba(0, 0, 0, 0.23)',
                     width: '70px',
                     height: '37px',
                     ':hover': {
                       background: 'white',
-                      color: '#ff641e'
+                      color: 'black'
                     }
                   }}
                 />
@@ -1224,15 +1230,6 @@ const Classified = ({ isClassifiedWaitForReview }) => {
             </EachRowFilterWrapper>
           </>
         </form>
-        <Typography
-          sx={{
-            fontWeight: '600',
-            fontSize: 14,
-            marginTop: '8px'
-          }}
-        >
-          Tổng kết quả: {formatOnlyNumber(getClassifieds.total)}
-        </Typography>
       </Stack>
     </>
   );
@@ -1277,6 +1274,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
             page={tableItems.page}
             count={tableItems.pageCount}
             onPageChange={onPageChange}
+            total={getClassifieds.total}
           />
         </Box>
       ) : (
