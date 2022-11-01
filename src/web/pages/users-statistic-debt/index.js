@@ -255,14 +255,9 @@ export default function Listing() {
       <Box
         fullWidth
         isPadding={false}
-        style={{
-          marginBottom: -24,
-          overflow: 'hidden',
-          minHeight: result?.total ? 120 : undefined
-        }}
+        style={{ marginBottom: -10, overflow: 'visible' }}
       >
         <SimpleTable
-          // groups={GROUPS}
           columns={RECORDCOLUMN}
           rows={result?.items}
           page={1 + Math.floor(input?.offset / limit)}
@@ -285,6 +280,7 @@ const INFOCOLUMNS = [
   {
     id: 'total_statistic_debt',
     label: 'Tổng công nợ',
+    format: formatOnlyNumber,
     minWidth: 100,
     align: 'right',
     hasTotal: true
