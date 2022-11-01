@@ -101,7 +101,7 @@ function Actions({ item }) {
         />
 
         <CustomButton
-          content={'Sửa'}
+          content="Sửa"
           size="small"
           onClick={e => {
             e.preventDefault();
@@ -119,7 +119,7 @@ function Actions({ item }) {
         <CustomButton content="Xóa" size="small" onClick={() => onDelete(id)} />
 
         <CustomButton
-          content={'Chuyên mục con'}
+          content="Chuyên mục con"
           size="small"
           onClick={e => {
             e.preventDefault();
