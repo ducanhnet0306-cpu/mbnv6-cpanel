@@ -27,7 +27,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { walletAction } from 'redux/actions';
 import { resources } from 'resources';
-import { formatCurrency, TRAN_TYPES } from 'utils';
+import { formatCurrency, getTranTypes, TRAN_TYPES } from 'utils';
 import * as yup from 'yup';
 
 const defaultSize = 'small';
@@ -225,12 +225,6 @@ const refundTransactionSchema = yup
   })
   .required();
 
-const PaygateId_HardCode = {
-  1: 'Nạp tiền',
-  3: 'Thanh toán',
-  4: 'Chuyển tiền'
-};
-
 const account_is_warning = 'account_is_warning';
 
 function RefundBox() {
@@ -322,10 +316,7 @@ function RefundBox() {
       <form onSubmit={handleSubmit(onSubmit)}>
         <Stack spacing={2}>
           <h3>Mã giao dịch: {currentTran.code}</h3>
-          <h3>
-            Hình thức giao dịch:{' '}
-            {PaygateId_HardCode[currentTran.paygate_id] || ''}
-          </h3>
+          <h3>Hình thức giao dịch: {getTranTypes(currentTran.tran_type_id)}</h3>
           <h3>Từ tài khoản: {currentTran.from_account_no}</h3>
           <h3>Đến tài khoản: {currentTran.to_account_no}</h3>
           <h3>Số tiền: {formatCurrency(currentTran.amount)}</h3>
