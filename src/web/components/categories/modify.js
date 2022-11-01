@@ -76,9 +76,10 @@ const ModifyCategory = () => {
     anchor = getCategoryConfig[result.id]?.parent;
 
   // Effects.
-  useEffect(() => {
-    dispatch(categoryAction.getCategoryConfig.request());
-  }, []);
+
+  // useEffect(() => {
+  //   dispatch(categoryAction.getCategoryConfig.request());
+  // }, []);
 
   useEffect(() => {
     // Access edit page from category list page.
