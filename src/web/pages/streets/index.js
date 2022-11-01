@@ -1,4 +1,5 @@
 import {
+  Autocomplete,
   FormControl,
   InputLabel,
   MenuItem,
@@ -177,18 +178,19 @@ const Streets = () => {
     const data = getValues();
     pushRouteAndGetStreets(data, page);
   };
-  const onCityChange = (e, field) => {
-    const { value: city_id } = e.target;
-    if (city_id > 0) {
-      const districtIds = citiesConfigs[city_id].childs || [];
-      let districts = [];
-      districtIds.forEach(districtId => {
-        districts.push(citiesConfigs[districtId]);
-      });
-      setValue('district_id', districts[0].id);
-      setDistricts(districts);
+  const onCityChange = newCity => {
+    if (newCity) {
+      setValue('city_id', newCity.id);
+      if (watch('city_id') > 0) {
+        const districtIds = citiesConfigs[watch('city_id')].childs || [];
+        let districts = [];
+        districtIds.forEach(districtId => {
+          districts.push(citiesConfigs[districtId]);
+        });
+        setValue('district_id', districts[0].id);
+        setDistricts(districts);
+      }
     }
-    field.onChange(e);
   };
 
   const columns = useMemo(
@@ -270,30 +272,29 @@ const Streets = () => {
                 spacing={{ xs: 1, sm: 2, md: 2 }}
                 alignItems="center"
               >
-                <FormControl
-                  sx={!isMobile ? defaultSx : { width: '200px' }}
+                <Autocomplete
+                  id="city_id"
+                  name="city_id"
+                  options={cities}
+                  renderInput={params => (
+                    <TextField
+                      {...params}
+                      label="Tỉnh/thành"
+                      variant="outlined"
+                    />
+                  )}
+                  getOptionLabel={option => option.name}
+                  defaultValue={{
+                    id: 30,
+                    name: 'TPHCM'
+                  }}
+                  isOptionEqualToValue={(option, value) =>
+                    option.id === value.id
+                  }
+                  onChange={(_event, newCity) => onCityChange(newCity)}
+                  style={!isMobile ? defaultSx : { width: '200px' }}
                   size={defaultSize}
-                >
-                  <InputLabel id="city_label">Tỉnh/thành</InputLabel>
-                  <Controller
-                    name="city_id"
-                    control={control}
-                    render={({ field }) => (
-                      <Select
-                        {...field}
-                        labelId="city_label"
-                        label="Tỉnh/thành"
-                        onChange={e => onCityChange(e, field)}
-                      >
-                        {cities.map(item => (
-                          <MenuItem key={item.id} value={item.id}>
-                            {item.name}
-                          </MenuItem>
-                        ))}
-                      </Select>
-                    )}
-                  />
-                </FormControl>
+                />
 
                 <FormControl
                   sx={!isMobile ? defaultSx : { width: '200px' }}
