@@ -13,7 +13,7 @@ import { useRouter } from 'next/router';
 import { parse } from 'query-string';
 import { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { paygateTransAction } from 'redux/actions';
+import { paygateTransAction, walletPaygateAction } from 'redux/actions';
 import { styled } from '@mui/material/styles';
 import { useForm, Controller } from 'react-hook-form';
 import * as yup from 'yup';
@@ -30,10 +30,9 @@ import {
 } from 'utils';
 import { stringify } from 'query-string';
 import { toast } from 'react-toastify';
-import { paygateAction } from 'redux/actions/paygate-action';
 import useGetUsernameById from 'hooks/useGetUsernameById';
 import Head from 'next/head';
-import { BreadCrumb, MainContent, Page } from 'components/layout/common';
+import { BreadCrumb, Page } from 'components/layout/common';
 const defaultSize = 'small';
 
 const Item = styled(Paper)(({ theme }) => ({
@@ -66,14 +65,17 @@ const schema = yup
       .typeError('Ngày phản hồi không hợp lệ')
   })
   .required();
+
 const PaygateTranDetails = () => {
   const getUsernameById = useGetUsernameById();
   const dispatch = useDispatch();
+  const router = useRouter();
+
   const { paygateTran, loading, message, refesh } = useSelector(
     state => state.paygateTran
   );
-  const { paygates } = useSelector(state => state.paygate);
-  const router = useRouter();
+  const { paygates } = useSelector(state => state.walletPaygate);
+
   const {
     control,
     handleSubmit,
@@ -121,7 +123,10 @@ const PaygateTranDetails = () => {
       const { id } = parse(location.hash, { parseNumbers: true });
       fetchPaygateTran(id);
     }
-    dispatch(paygateAction.getPaygates.request());
+
+    if (paygates.length === 0) {
+      dispatch(walletPaygateAction.getAllPaygates.request());
+    }
   }, []);
 
   useEffect(() => {

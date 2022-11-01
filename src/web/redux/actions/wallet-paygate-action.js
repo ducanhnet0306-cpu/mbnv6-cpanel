@@ -10,13 +10,20 @@ export const walletPaygateAction = {
     ...createRequestTypes('WALLET_PAYGATES_CALCULATE_TOTAL_DEBT')
   },
   clearMessage: () => action(walletPaygateAction.CLEAR_MESSAGE, {}),
-  getPaygatesStaffs: { ...createRequestTypes('PAYGATES_GET_PAYGATES_STAFFS') },
+  getPaygatesStaffs: {
+    ...createRequestTypes('WALLET_PAYGATES_GET_PAYGATES_STAFFS')
+  },
+  getAllPaygates: { ...createRequestTypes('WALLET_PAYGATES_GET_ALL') },
 
   saga: {
     *watchAll() {
       const saga = walletPaygateAction.saga;
 
-      const items = [saga.watchCalculateTotalDebt, saga.watchGetPaygatesStaffs];
+      const items = [
+        saga.watchCalculateTotalDebt,
+        saga.watchGetPaygatesStaffs,
+        saga.watchGetAllPaygates
+      ];
 
       yield utilAction.watchAll(items);
     },
@@ -33,6 +40,13 @@ export const walletPaygateAction = {
         walletPaygateAction.getPaygatesStaffs.REQUEST,
         getPaygatesStaffs
       );
+    },
+
+    *watchGetAllPaygates() {
+      yield takeEvery(
+        walletPaygateAction.getAllPaygates.REQUEST,
+        getAllPaygates
+      );
     }
   }
 };
@@ -45,4 +59,9 @@ const getPaygatesStaffs = utilAction.bind(
 const calculateTotalDebt = utilAction.bind(
   walletPaygateAction.calculateTotalDebt,
   walletPaygateServices.calculateTotalDebt
+);
+
+const getAllPaygates = utilAction.bind(
+  walletPaygateAction.getAllPaygates,
+  walletPaygateServices.getAllPaygates
 );

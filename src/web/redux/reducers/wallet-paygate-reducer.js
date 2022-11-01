@@ -3,6 +3,8 @@ import { MSG_TYPES } from 'utils';
 import { resources } from 'resources';
 
 const initialState = {
+  /** Map `mbnv6.paygates`. Dùng cho các loại giao dịch. */
+  paygates: [],
   paygatesStaffs: [],
   totalDebt: 0,
 
@@ -87,6 +89,16 @@ export default function walletPaygateReducer(state = initialState, action) {
         totalDebt: 0
       };
     }
+
+    case walletPaygateAction.getAllPaygates.REQUEST:
+      return {
+        ...state,
+        paygates: []
+      };
+
+    case walletPaygateAction.getAllPaygates.SUCCESS:
+      return { ...state, paygates: response };
+
     default:
       return state;
   }
