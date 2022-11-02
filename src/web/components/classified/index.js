@@ -24,6 +24,7 @@ import {
   classified_source,
   dateOnlyFormat,
   DATE_RANGE_TYPES,
+  FilterKeys,
   formatDateTime,
   formatOnlyNumber
 } from 'utils';
@@ -355,8 +356,10 @@ const Classified = ({ isClassifiedWaitForReview }) => {
   }, [getByPhone.user]);
 
   useEffect(() => {
-    const dataFilter = localStorage.getItem('filter');
-    dispatch(classifiedAction.getClassifieds.request(JSON.parse(dataFilter)));
+    const dataFilter = localStorage.getItem(FilterKeys.Classifieds);
+    if (dataFilter) {
+      dispatch(classifiedAction.getClassifieds.request(JSON.parse(dataFilter)));
+    }
   }, []);
 
   const clickShowPostTime = row => {
@@ -915,7 +918,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
       );
 
       dispatch(classifiedAction.getClassifieds.request(params));
-      localStorage.setItem('filter', JSON.stringify(params));
+      localStorage.setItem(FilterKeys.Classifieds, JSON.stringify(params));
     } else {
       dispatch(
         classifiedAction.getClassifiedsWaitForReview.request({
