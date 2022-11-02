@@ -270,3 +270,7 @@ export const RewardType = {
 };
 
 export const SITE_ID = process.env.SITE_ID || 1;
+
+export const FilterKeys = {
+  Classifieds: 'classifieds'
+};
