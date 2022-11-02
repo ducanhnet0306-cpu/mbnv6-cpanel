@@ -87,12 +87,12 @@ const ModifyCategory = () => {
       if (result?.id !== id && addCategory.id === undefined)
         getCategory({ id });
 
-      let iconPosJSON = '';
+      let iconPosJSON = null;
       if (result?.icon_pos) {
         iconPosJSON = JSON.parse(result.icon_pos);
       }
-
-      reset({ ...result, icon_pos: iconPosJSON.x + ':' + iconPosJSON.y });
+      const icon_pos = iconPosJSON ? iconPosJSON.x + ':' + iconPosJSON.y : '';
+      reset({ ...result, icon_pos });
     }
   }, [result]);
 
