@@ -181,8 +181,8 @@ const Streets = () => {
   const onCityChange = newCity => {
     if (newCity) {
       setValue('city_id', newCity.id);
-      if (watch('city_id') > 0) {
-        const districtIds = citiesConfigs[watch('city_id')].childs || [];
+      if (newCity.id > 0) {
+        const districtIds = citiesConfigs[newCity.id].childs || [];
         let districts = [];
         districtIds.forEach(districtId => {
           districts.push(citiesConfigs[districtId]);
