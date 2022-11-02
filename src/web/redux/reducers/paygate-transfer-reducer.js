@@ -13,6 +13,7 @@ const initialState = {
   rejectSend: { ...DEFAULT_MSG },
   GetPaygateTransfers: {
     loading: false,
+    amount_total: 0,
     message: { ...DEFAULT_MSG },
     pageCount: 0,
     paygateTransfers: []
@@ -166,6 +167,7 @@ export default function paygateTransferReducer(state = initialState, action) {
         GetPaygateTransfers: {
           loading: true,
           total: 0,
+          amount_total: 0,
           paygateTransfers: [],
           message: { ...DEFAULT_MSG }
         }
@@ -177,11 +179,13 @@ export default function paygateTransferReducer(state = initialState, action) {
         ...paygateTransfer,
         index: p.offset + index + 1
       }));
+      console.log('amount_total: ', resp.amount_total);
       return {
         ...state,
         GetPaygateTransfers: {
           ...state.GetPaygateTransfers,
           total: resp.total,
+          amount_total: resp.amount_total,
           loading: false,
           pageCount: receivesPageInfo.pageCount,
           paygateTransfers
@@ -195,6 +199,7 @@ export default function paygateTransferReducer(state = initialState, action) {
           ...state.GetPaygateTransfers,
           loading: false,
           total: 0,
+          amount_total: 0,
           message: {
             type: MSG_TYPES.ERROR,
             content: action.error?.message

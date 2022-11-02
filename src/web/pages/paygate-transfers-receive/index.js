@@ -109,6 +109,7 @@ const PaygateTransfers = () => {
   const {
     GetPaygateTransfers: {
       total,
+      amount_total: amountTotal,
       paygateTransfers,
       message: getPaygateTransfersMessage,
       loading
@@ -331,9 +332,15 @@ const PaygateTransfers = () => {
     { label: 'Stt', id: 'index', type: 'index', minWidth: 50 },
     { label: 'Người nộp', id: 'from_paygate_name', minWidth: 100 },
     { label: 'Người nhận', id: 'to_paygate_name', minWidth: 170 },
-    { label: 'Số tiền', id: 'amount', minWidth: 170, type: 'money' },
+    {
+      label: 'Số tiền',
+      id: 'amount',
+      minWidth: 100,
+      type: 'money',
+      align: 'left'
+    },
     { label: 'Ngày nộp', id: 'transfer_date', minWidth: 100, type: 'datetime' },
-    { label: 'Trạng thái', id: 'status_name', minWidth: 170 },
+    { label: 'Trạng thái', id: 'status_name', minWidth: 150 },
     { label: 'Ngày xử lý', id: 'accepted_at', minWidth: 170, type: 'datetime' },
     { label: 'Ghi chú', id: 'from_comment', minWidth: 170 },
     {
@@ -470,6 +477,7 @@ const PaygateTransfers = () => {
         >
           <SimpleTable
             total={total}
+            amountTotal={amountTotal}
             columns={columns}
             rows={paygateTransfers}
             page={1 + Math.floor(getValues('offset') / 20)}

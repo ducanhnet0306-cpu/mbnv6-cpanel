@@ -172,7 +172,7 @@ function RenderRow(columns, rows, indexKey) {
 }
 
 function RenderPagination(dynamicPage, props) {
-  const { count, page, onPageChange, total } = props;
+  const { count, page, onPageChange, total, amountTotal } = props;
   if (dynamicPage) {
     const { limit, hasNext } = props;
     if (hasNext || page > 1) {
@@ -201,8 +201,13 @@ function RenderPagination(dynamicPage, props) {
   }
   if (count > 1) {
     return (
-      <Stack direction={{ xs: 'column', sm: 'row' }}>
+      <Stack>
         {total > 0 && <div style={{ margin: 10 }}>Tổng kết quả: {total}</div>}
+        {amountTotal > 0 && (
+          <div style={{ margin: 10 }}>
+            Tổng tiền: {formatOnlyNumber(amountTotal)}
+          </div>
+        )}
         <div style={{ margin: 'auto', padding: '10px 0' }}>
           <Pagination
             showFirstButton
@@ -218,7 +223,14 @@ function RenderPagination(dynamicPage, props) {
     );
   }
   return (
-    <>{total > 0 && <div style={{ margin: 10 }}>Tổng kết quả: {total}</div>}</>
+    <Stack direction="row">
+      {total > 0 && <div style={{ margin: 10 }}>Tổng kết quả: {total}</div>}
+      {amountTotal > 0 && (
+        <div style={{ margin: 10 }}>
+          Tổng tiền: {formatOnlyNumber(amountTotal)}
+        </div>
+      )}
+    </Stack>
   );
 }
 
@@ -235,6 +247,7 @@ export default function SimpleTable({
   indexKey,
   onPageChange,
   dynamicPage,
+  amountTotal,
   limit, // only for dynamicPage
   hasNext // only for dynamicPage
 }) {
@@ -250,9 +263,10 @@ export default function SimpleTable({
         page,
         onPageChange,
         limit,
-        hasNext
+        hasNext,
+        amountTotal
       }),
-    [dynamicPage, count, page, onPageChange, limit, hasNext]
+    [dynamicPage, count, page, onPageChange, limit, hasNext, amountTotal]
   );
 
   return (
