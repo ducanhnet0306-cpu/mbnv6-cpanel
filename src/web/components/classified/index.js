@@ -1194,7 +1194,6 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                       {...field}
                       label="Số ĐT, Mã tin"
                       variant="outlined"
-                      sx={defaultSx}
                       size={defaultSize}
                     />
                   )}
@@ -1216,13 +1215,13 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                     onClick={onClickAdvancedFilter}
                     sx={{
                       background: 'white',
-                      color: '#ff641e',
-                      border: '1px solid #ff641e',
+                      color: 'black',
+                      border: '1px solid rgba(0, 0, 0, 0.23)',
                       width: '70px',
                       height: '37px',
                       ':hover': {
                         background: 'white',
-                        color: '#ff641e'
+                        color: 'black'
                       }
                     }}
                   />
