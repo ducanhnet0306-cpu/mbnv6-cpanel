@@ -73,6 +73,7 @@ import { Close } from '@mui/icons-material';
 import KeyboardDoubleArrowDownIcon from '@mui/icons-material/KeyboardDoubleArrowDown';
 import KeyboardDoubleArrowUpIcon from '@mui/icons-material/KeyboardDoubleArrowUp';
 import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
+import FilterButton from 'components/common/filter-button';
 
 const defaultSx = {
   width: 300,
@@ -1155,26 +1156,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
         <form onSubmit={onSubmit}>
           <>
             <EachRowFilterWrapper isMobile={isMobile}>
-              {!isMobile ? (
-                <CustomButton
-                  content="Lọc"
-                  theme="buttonFilterSm"
-                  onClick={onClickAdvancedFilter}
-                  sx={{
-                    background: 'white',
-                    color: 'black',
-                    border: '1px solid rgba(0, 0, 0, 0.23)',
-                    width: '70px',
-                    height: '37px',
-                    ':hover': {
-                      background: 'white',
-                      color: 'black'
-                    }
-                  }}
-                />
-              ) : (
-                ''
-              )}
+              {!isMobile && <FilterButton onClick={onClickAdvancedFilter} />}
 
               <SelectFilter
                 label="Loại từ khóa"
@@ -1194,7 +1176,6 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                       {...field}
                       label="Số ĐT, Mã tin"
                       variant="outlined"
-                      sx={defaultSx}
                       size={defaultSize}
                     />
                   )}
@@ -1209,26 +1190,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                   showOnlyStartIcon={isMobile}
                 />
 
-                {isMobile ? (
-                  <CustomButton
-                    content="Lọc"
-                    theme="buttonFilterSm"
-                    onClick={onClickAdvancedFilter}
-                    sx={{
-                      background: 'white',
-                      color: '#ff641e',
-                      border: '1px solid #ff641e',
-                      width: '70px',
-                      height: '37px',
-                      ':hover': {
-                        background: 'white',
-                        color: '#ff641e'
-                      }
-                    }}
-                  />
-                ) : (
-                  ''
-                )}
+                {isMobile && <FilterButton onClick={onClickAdvancedFilter} />}
               </ButtonFilterWrapper>
             </EachRowFilterWrapper>
           </>

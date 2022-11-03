@@ -1,18 +1,10 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import { CheckBox } from '@mui/icons-material';
 import CheckIcon from '@mui/icons-material/Check';
 import CloseIcon from '@mui/icons-material/Close';
-import {
-  DatePicker,
-  LoadingButton,
-  TabContext,
-  TabList,
-  TabPanel
-} from '@mui/lab';
+import { DatePicker, TabContext, TabList, TabPanel } from '@mui/lab';
 import {
   Avatar,
   Box,
-  Button,
   Checkbox,
   FormControl,
   FormControlLabel,
@@ -29,7 +21,6 @@ import {
 import { Loading, SnackbarWrapper } from 'components/common';
 import ComboBox from 'components/common/combobox';
 import Head from 'next/head';
-import Link from 'next/link';
 import { useRouter } from 'next/router';
 import styles from 'pages/users/login-info/login-info.module.scss';
 import { parse, stringify } from 'query-string';
@@ -53,7 +44,8 @@ import CustomButton from 'components/common/custom-button';
 import { SimpleAlert } from 'components/common/simple-alert';
 
 const defaultSpacing = 3;
-const defaultSx = { width: 300 };
+const defaultSx = { width: 300, background: 'white' };
+const defaultSize = 'small';
 const defaultCheckBoxSx = { width: 50 };
 const genders = [
   { label: 'Nam', value: 0 },
@@ -427,6 +419,7 @@ const LoginInfo = () => {
               label="Mã tài khoản"
               value={`${user.id} / ${user.user_uid}`}
               sx={defaultSx}
+              size={defaultSize}
               disabled
             />
             <Stack flexDirection="row" gap={1}>
@@ -450,6 +443,7 @@ const LoginInfo = () => {
                     : 'Số điện thoại chưa xác thực'
                 }
                 sx={defaultSx}
+                size={defaultSize}
                 disabled
               />
               <CustomButton
@@ -460,6 +454,7 @@ const LoginInfo = () => {
             <Stack flexDirection="row" gap={1}>
               <TextField
                 sx={defaultSx}
+                size={defaultSize}
                 label="Tên đăng nhập"
                 value={username}
                 onChange={e => setUserName(e.target.value)}
@@ -494,6 +489,7 @@ const LoginInfo = () => {
                     : 'Email chưa xác thực'
                 }
                 sx={defaultSx}
+                size={defaultSize}
               />
               <CustomButton
                 content="Cập nhật"
@@ -507,6 +503,7 @@ const LoginInfo = () => {
                 label={oauth.provider_id}
                 value={oauth.id}
                 sx={defaultSx}
+                size={defaultSize}
                 disabled
               />
             ))}
@@ -521,7 +518,6 @@ const LoginInfo = () => {
                       onChange={() => handleUpdateLockState()}
                     />
                   }
-                  sx={defaultSx}
                 />
                 {user.is_locked && (
                   <span>
@@ -536,6 +532,7 @@ const LoginInfo = () => {
               label="Ngày tạo"
               value={formatDateTime(user.created)}
               sx={defaultSx}
+              size={defaultSize}
               disabled
             />
 
@@ -543,6 +540,7 @@ const LoginInfo = () => {
               label="Ngày cập nhật"
               value={formatDateTime(user.updated)}
               sx={defaultSx}
+              size={defaultSize}
               disabled
             />
           </Stack>
@@ -604,6 +602,7 @@ const LoginInfo = () => {
                   : formatNumber(0, 0, true)
               }
               sx={defaultSx}
+              size={defaultSize}
               disabled
             />
             <TextField
@@ -620,6 +619,7 @@ const LoginInfo = () => {
                   : formatNumber(0, 0, true)
               }
               sx={defaultSx}
+              size={defaultSize}
               disabled
             />
             <TextField
@@ -636,6 +636,7 @@ const LoginInfo = () => {
                   : ''
               }
               sx={defaultSx}
+              size={defaultSize}
               disabled
             />
             <TextField
@@ -648,6 +649,7 @@ const LoginInfo = () => {
                   : ''
               }
               sx={defaultSx}
+              size={defaultSize}
               disabled
             />
             <TextField
@@ -660,6 +662,7 @@ const LoginInfo = () => {
                   : ''
               }
               sx={defaultSx}
+              size={defaultSize}
               disabled
             />
             <CustomButton
@@ -675,18 +678,21 @@ const LoginInfo = () => {
               label="post_free"
               value={userSetting !== null ? userSetting.post_free : 0}
               sx={defaultSx}
+              size={defaultSize}
               disabled
             />
             <TextField
               label="post_limit"
               value={userSetting !== null ? userSetting.post_limit : 0}
               sx={defaultSx}
+              size={defaultSize}
               disabled
             />
             <TextField
               label="post_spam_score"
               value={userSetting !== null ? userSetting.post_spam_score : 0}
               sx={defaultSx}
+              size={defaultSize}
               disabled
             />
             <FormControlLabel
@@ -768,24 +774,20 @@ const LoginInfo = () => {
                     label="Họ &amp; Tên"
                     inputProps={{ maxLength: 50 }}
                     sx={defaultSx}
+                    size={defaultSize}
                     error={!!errors.full_name}
                     helperText={errors.full_name?.message}
                   />
                 )}
               />
 
-              <FormControl>
+              <FormControl size={defaultSize} sx={defaultSx}>
                 <InputLabel id="gender_label">Giới tính</InputLabel>
                 <Controller
                   name="gender"
                   control={control}
                   render={({ field }) => (
-                    <Select
-                      {...field}
-                      labelId="gender_label"
-                      label="Giới tính"
-                      sx={defaultSx}
-                    >
+                    <Select {...field} labelId="gender_label" label="Giới tính">
                       {genders.map(item => (
                         <MenuItem key={item.value} value={item.value}>
                           {item.label}
@@ -810,6 +812,7 @@ const LoginInfo = () => {
                       <TextField
                         {...params}
                         sx={defaultSx}
+                        size={defaultSize}
                         error={!!errors.birthday}
                         helperText={errors.birthday?.message}
                       />
@@ -821,6 +824,7 @@ const LoginInfo = () => {
               <Stack direction="row" spacing={2}>
                 <ComboBox
                   sx={defaultSx}
+                  size={defaultSize}
                   options={compactCpanels}
                   label="Nhân viên chăm sóc"
                   labelAttribute="user_name"
@@ -857,6 +861,7 @@ const LoginInfo = () => {
                 label="Thời gian bắt đầu chăm sóc"
                 value={formatDateTime(user.manage_at)}
                 sx={defaultSx}
+                size={defaultSize}
                 disabled
               />
             </Stack>

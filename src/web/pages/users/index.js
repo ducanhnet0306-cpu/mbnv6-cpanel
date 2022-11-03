@@ -12,7 +12,8 @@ import {
   DialogContentText,
   DialogTitle,
   DialogActions,
-  Button
+  Button,
+  Typography
 } from '@mui/material';
 import { BackdropLoading, ComboBox, DateFilterForm } from 'components/common';
 import { useEffect, useState } from 'react';
@@ -23,7 +24,8 @@ import {
   DATE_RANGE_TYPES,
   formatDateTime,
   dateOnlyFormat,
-  DeviceWidth
+  DeviceWidth,
+  FilterKeys
 } from 'utils';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Controller, useForm } from 'react-hook-form';
@@ -42,15 +44,16 @@ import {
 import { UrlConst } from 'resources';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
 import SimpleTable from 'components/common/simple-table-design';
-import { Close } from '@mui/icons-material';
 import CustomButton from 'components/common/custom-button';
 import { thirtyDaysAgo } from 'components/common/date-filter/date';
 import { ChangeUserType } from 'components/users/change-user-type';
 import RenderCardMobile from 'components/common/card-design';
+import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
+import FilterButton from 'components/common/filter-button';
 
 const defaultSize = 'small';
-const defaultSx = { width: 250 };
-const defaultSxForMobile = { width: 180 };
+const defaultSx = { width: 300, background: 'white' };
+const defaultSxFilterInput = { width: 550 };
 const BC_data = [{ label: 'Tài khoản' }];
 
 const keywordTypes = [
@@ -75,6 +78,7 @@ const cpanelTypes = [
 ];
 
 const dateTypes = [
+  { label: 'Tất cả', value: 'all' },
   { label: 'Ngày tạo', value: 'created' },
   { label: 'Ngày cập nhật', value: 'updated' },
   { label: 'Ngày tài khoản nguội', value: 'crm_warm_up_at' }
@@ -240,11 +244,20 @@ const Account = () => {
       }
     );
     dispatch(userAction.filterUsers.request(params));
+    localStorage.setItem(FilterKeys.Users, JSON.stringify(params));
   };
 
   // Clear redux when unmount.
   useEffect(() => {
     return () => dispatch(userAction.clearChangeUserTypeMsg());
+  }, []);
+
+  //fetch data from params save in localStorage
+  useEffect(() => {
+    const dataFilter = localStorage.getItem(FilterKeys.Users);
+    if (dataFilter) {
+      dispatch(userAction.filterUsers.request(JSON.parse(dataFilter)));
+    }
   }, []);
 
   // Dispatch fetch user types.
@@ -309,6 +322,7 @@ const Account = () => {
       >
         <CustomButton
           content="Chi tiết"
+          sx={{ background: '#0096FF' }}
           onClick={() =>
             router.push(
               {
@@ -334,6 +348,7 @@ const Account = () => {
               </>
             )
           }
+          sx={{ background: '#47B5FF' }}
         />
 
         <SimpleButtonGroup
@@ -353,12 +368,8 @@ const Account = () => {
       render: item => {
         return (
           <>
-            {item.manage_user_name !== undefined ? (
-              item.manage_user_name !== '' && item.manage_user_name !== null ? (
-                item.manage_user_name
-              ) : (
-                <font color="red">Chưa có</font>
-              )
+            {item.manage_user_name ? (
+              item.manage_user_name
             ) : (
               <font color="red">Chưa có</font>
             )}
@@ -371,17 +382,7 @@ const Account = () => {
       id: 'email',
       render: item => {
         return (
-          <>
-            {item.email !== undefined ? (
-              item.email !== '' && item.email !== null ? (
-                item.email
-              ) : (
-                <font color="red">Chưa có</font>
-              )
-            ) : (
-              <font color="red">Chưa có</font>
-            )}
-          </>
+          <>{item.email ? item.email : <font color="red">Chưa có</font>}</>
         );
       }
     },
@@ -435,12 +436,8 @@ const Account = () => {
       render: item => {
         return (
           <>
-            {item.manage_user_name !== undefined ? (
-              item.manage_user_name !== '' && item.manage_user_name !== null ? (
-                item.manage_user_name
-              ) : (
-                <font color="red">Chưa có</font>
-              )
+            {item.manage_user_name ? (
+              item.manage_user_name
             ) : (
               <font color="red">Chưa có</font>
             )}
@@ -454,17 +451,7 @@ const Account = () => {
       minWidth: 70,
       render: item => {
         return (
-          <>
-            {item.email !== undefined ? (
-              item.email !== '' && item.email !== null ? (
-                item.email
-              ) : (
-                <font color="red">Chưa có</font>
-              )
-            ) : (
-              <font color="red">Chưa có</font>
-            )}
-          </>
+          <>{item.email ? item.email : <font color="red">Chưa có</font>}</>
         );
       }
     },
@@ -591,11 +578,12 @@ const Account = () => {
     return (
       <>
         <Stack
-          direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
+          direction="column"
           spacing={{ xs: 1, sm: 2, md: 2 }}
           alignItems="center"
+          mt={1}
         >
-          <FormControl sx={defaultSx}>
+          <FormControl sx={!isMobile ? defaultSxFilterInput : defaultSx}>
             <InputLabel id="date_type_label">Loại thời gian</InputLabel>
             <Controller
               name="date_type"
@@ -618,23 +606,16 @@ const Account = () => {
           </FormControl>
           <FormControl>
             <DateFilterForm
-              width={250}
+              width={!isMobile ? defaultSxFilterInput.width : defaultSx.width}
               spacing={{ xs: 1, sm: 2, md: 2 }}
-              direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
+              direction={'column'}
               size={defaultSize}
               value={rangeDate}
               onChange={setRangeDate}
             />
           </FormControl>
-        </Stack>
 
-        <Stack
-          direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
-          spacing={{ xs: 1, sm: 2, md: 2 }}
-          alignItems="center"
-          marginTop={3}
-        >
-          <FormControl sx={defaultSx}>
+          <FormControl sx={!isMobile ? defaultSxFilterInput : defaultSx}>
             <InputLabel id="agent_type_label">Đại lý</InputLabel>
             <Controller
               name="is_agent"
@@ -655,7 +636,7 @@ const Account = () => {
               )}
             />
           </FormControl>
-          <FormControl sx={defaultSx}>
+          <FormControl sx={!isMobile ? defaultSxFilterInput : defaultSx}>
             <InputLabel id="cpanel_type_label">Nhân viên</InputLabel>
             <Controller
               name="is_cpanel"
@@ -676,7 +657,7 @@ const Account = () => {
               )}
             />
           </FormControl>
-          <FormControl sx={defaultSx}>
+          <FormControl sx={!isMobile ? defaultSxFilterInput : defaultSx}>
             <InputLabel id="user_type_label">Loại gói</InputLabel>
             <Controller
               name="user_type"
@@ -699,7 +680,7 @@ const Account = () => {
               )}
             />
           </FormControl>
-          <FormControl sx={defaultSx}>
+          <FormControl sx={!isMobile ? defaultSxFilterInput : defaultSx}>
             <ComboBox
               options={compactCpanels}
               label="Nhân viên chăm sóc"
@@ -713,27 +694,6 @@ const Account = () => {
             />
           </FormControl>
         </Stack>
-        <Stack
-          direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
-          spacing={{ xs: 1, sm: 2, md: 4 }}
-          alignItems="center"
-          marginTop={3}
-        >
-          <Stack direction="row" spacing={1}>
-            <CustomButton
-              content="Xóa bộ lọc"
-              hidden={!isMobile}
-              onClick={() => handleFilterModal(true)}
-            />
-            <CustomButton
-              content="Áp dụng"
-              hidden={!isMobile}
-              onClick={() => {
-                handleFilterModal(false);
-              }}
-            />
-          </Stack>
-        </Stack>
       </>
     );
   };
@@ -746,77 +706,115 @@ const Account = () => {
       <BackdropLoading loading={loading} />
 
       <Page BreadcrumbRender={<BreadCrumb options={BC_data} />}>
-        <CustomButton
-          theme="buttonCreateSm"
-          content="Thêm mới"
-          onClick={() => router.push(router.pathname + '/creation')}
-          sx={{ marginBottom: '10px' }}
-        />
-        <Box fullWidth>
-          <Stack>
-            <form onSubmit={onSubmit}>
-              {isMobile ? (
-                <Dialog
-                  fullScreen
-                  open={openFilterModal}
-                  onClose={handleCloseModal}
+        <Stack>
+          <Dialog
+            fullWidth={isMobile ? false : true}
+            fullScreen={isMobile ? true : false}
+            scroll="body"
+            open={openFilterModal}
+            onClose={handleCloseModal}
+          >
+            <Stack p="0 16px 0 16px">
+              <DialogTitle sx={{ padding: '8px 16px' }}>
+                <Stack
+                  spacing={2}
+                  direction="row"
+                  justifyContent="space-between"
+                  alignItems="center"
                 >
-                  <Stack
-                    margin={2}
-                    direction="row"
-                    justifyContent="space-between"
+                  {isMobile ? (
+                    <ArrowBackIosIcon
+                      onClick={handleCloseModal}
+                      sx={{ cursor: 'pointer' }}
+                    />
+                  ) : (
+                    <div></div>
+                  )}
+
+                  <Typography
+                    variant="h6"
+                    sx={{ padding: '6px 8px' }}
+                    fontWeight="bold"
                   >
-                    <>Bộ lọc</>
-                    <Close onClick={handleCloseModal} />
-                  </Stack>
-                  <br />
-                  {renderContent()}
-                </Dialog>
-              ) : (
-                <>{renderContent()}</>
-              )}
-              <Stack
-                direction={{ xs: 'row', sm: 'row' }}
-                spacing={{ xs: 1, sm: 2, md: 2 }}
-                alignItems="center"
-              >
-                <FormControl sx={!isMobile ? defaultSx : defaultSxForMobile}>
-                  <InputLabel id="keyword_type_label">Loại từ khóa</InputLabel>
-                  <Controller
-                    name="keyword_type"
-                    control={control}
-                    render={({ field }) => (
-                      <Select
-                        {...field}
-                        labelId="keyword_type_label"
-                        label="Loại từ khóa"
-                        size={defaultSize}
-                      >
-                        {keywordTypes.map(item => (
-                          <MenuItem key={item.value} value={item.value}>
-                            {item.label}
-                          </MenuItem>
-                        ))}
-                      </Select>
-                    )}
-                  />
-                </FormControl>
-                <FormControl
-                  sx={!isMobile ? { width: 515 } : defaultSxForMobile}
-                  margin="normal"
-                >
-                  <Controller
-                    name="keyword"
-                    control={control}
-                    render={({ field }) => (
-                      <TextField
-                        {...field}
-                        label="Từ khóa"
-                        size={defaultSize}
-                      />
-                    )}
-                  />
-                </FormControl>
+                    Bộ lọc
+                  </Typography>
+
+                  <Typography
+                    component="span"
+                    onClick={() => handleFilterModal(true)}
+                    variant="subtitle1"
+                    fontSize="16px"
+                    sx={{
+                      color: '#ff641e',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    Xóa bộ lọc
+                  </Typography>
+                </Stack>
+              </DialogTitle>
+
+              <DialogContent sx={{ maxHeight: 450 }}>
+                {renderContent()}
+              </DialogContent>
+
+              <DialogActions sx={{ justifyContent: 'center' }}>
+                <CustomButton
+                  content="Áp dụng"
+                  width={
+                    !isMobile ? defaultSxFilterInput.width : defaultSx.width
+                  }
+                  onClick={() => {
+                    handleFilterModal(false);
+                  }}
+                  sx={{ borderRadius: '24px' }}
+                />
+              </DialogActions>
+            </Stack>
+          </Dialog>
+          <form onSubmit={onSubmit}>
+            <Stack
+              direction={{ xs: 'column', sm: 'row' }}
+              spacing={{ xs: 1, sm: 2, md: 2 }}
+              alignItems="center"
+              mb={1}
+            >
+              {!isMobile && <FilterButton onClick={() => handleOpenModal()} />}
+
+              <FormControl sx={defaultSx}>
+                <InputLabel id="keyword_type_label">Loại từ khóa</InputLabel>
+                <Controller
+                  name="keyword_type"
+                  control={control}
+                  render={({ field }) => (
+                    <Select
+                      {...field}
+                      labelId="keyword_type_label"
+                      label="Loại từ khóa"
+                      size={defaultSize}
+                    >
+                      {keywordTypes.map(item => (
+                        <MenuItem key={item.value} value={item.value}>
+                          {item.label}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  )}
+                />
+              </FormControl>
+              <FormControl sx={defaultSx} margin="normal">
+                <Controller
+                  name="keyword"
+                  control={control}
+                  render={({ field }) => (
+                    <TextField {...field} label="Từ khóa" size={defaultSize} />
+                  )}
+                />
+              </FormControl>
+
+              <Stack direction="row" spacing={{ xs: 1, sm: 2, md: 2 }}>
+                {isMobile && <FilterButton onClick={() => handleOpenModal()} />}
+
                 <CustomButton
                   type="submit"
                   content="Tìm kiếm"
@@ -824,19 +822,18 @@ const Account = () => {
                   disabled={
                     loading || (rangeDate !== undefined && rangeDate.error)
                   }
-                  showOnlyStartIcon={isMobile}
                 />
+
                 <CustomButton
-                  content="Bộ lọc"
-                  theme="buttonFilterSm"
-                  hidden={!isMobile}
-                  onClick={() => handleOpenModal()}
-                  showOnlyStartIcon={isMobile}
+                  theme="buttonCreateSm"
+                  content="Thêm mới"
+                  onClick={() => router.push(router.pathname + '/creation')}
+                  sx={{ marginBottom: '10px' }}
                 />
               </Stack>
-            </form>
-          </Stack>
-        </Box>
+            </Stack>
+          </form>
+        </Stack>
 
         {!isMobile ? (
           <Box

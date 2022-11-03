@@ -201,7 +201,7 @@ function RenderPagination(dynamicPage, props) {
   }
   if (count > 1) {
     return (
-      <Stack>
+      <Stack direction={{ xs: 'column', md: 'row' }}>
         {total > 0 && <div style={{ margin: 10 }}>Tổng kết quả: {total}</div>}
         {amountTotal > 0 && (
           <div style={{ margin: 10 }}>
