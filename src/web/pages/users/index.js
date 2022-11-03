@@ -49,6 +49,7 @@ import { thirtyDaysAgo } from 'components/common/date-filter/date';
 import { ChangeUserType } from 'components/users/change-user-type';
 import RenderCardMobile from 'components/common/card-design';
 import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
+import FilterButton from 'components/common/filter-button';
 
 const defaultSize = 'small';
 const defaultSx = { width: 300, background: 'white' };
@@ -367,12 +368,8 @@ const Account = () => {
       render: item => {
         return (
           <>
-            {item.manage_user_name !== undefined ? (
-              item.manage_user_name !== '' && item.manage_user_name !== null ? (
-                item.manage_user_name
-              ) : (
-                <font color="red">Chưa có</font>
-              )
+            {item.manage_user_name ? (
+              item.manage_user_name
             ) : (
               <font color="red">Chưa có</font>
             )}
@@ -385,17 +382,7 @@ const Account = () => {
       id: 'email',
       render: item => {
         return (
-          <>
-            {item.email !== undefined ? (
-              item.email !== '' && item.email !== null ? (
-                item.email
-              ) : (
-                <font color="red">Chưa có</font>
-              )
-            ) : (
-              <font color="red">Chưa có</font>
-            )}
-          </>
+          <>{item.email ? item.email : <font color="red">Chưa có</font>}</>
         );
       }
     },
@@ -449,12 +436,8 @@ const Account = () => {
       render: item => {
         return (
           <>
-            {item.manage_user_name !== undefined ? (
-              item.manage_user_name !== '' && item.manage_user_name !== null ? (
-                item.manage_user_name
-              ) : (
-                <font color="red">Chưa có</font>
-              )
+            {item.manage_user_name ? (
+              item.manage_user_name
             ) : (
               <font color="red">Chưa có</font>
             )}
@@ -468,17 +451,7 @@ const Account = () => {
       minWidth: 70,
       render: item => {
         return (
-          <>
-            {item.email !== undefined ? (
-              item.email !== '' && item.email !== null ? (
-                item.email
-              ) : (
-                <font color="red">Chưa có</font>
-              )
-            ) : (
-              <font color="red">Chưa có</font>
-            )}
-          </>
+          <>{item.email ? item.email : <font color="red">Chưa có</font>}</>
         );
       }
     },
@@ -806,26 +779,7 @@ const Account = () => {
               alignItems="center"
               mb={1}
             >
-              {!isMobile ? (
-                <CustomButton
-                  content="Lọc"
-                  theme="buttonFilterSm"
-                  onClick={() => handleOpenModal()}
-                  sx={{
-                    background: 'white',
-                    color: 'black',
-                    border: '1px solid rgba(0, 0, 0, 0.23)',
-                    width: '70px',
-                    height: '37px',
-                    ':hover': {
-                      background: 'white',
-                      color: 'black'
-                    }
-                  }}
-                />
-              ) : (
-                ''
-              )}
+              {!isMobile && <FilterButton onClick={() => handleOpenModal()} />}
 
               <FormControl sx={defaultSx}>
                 <InputLabel id="keyword_type_label">Loại từ khóa</InputLabel>
@@ -859,26 +813,7 @@ const Account = () => {
               </FormControl>
 
               <Stack direction="row" spacing={{ xs: 1, sm: 2, md: 2 }}>
-                {isMobile ? (
-                  <CustomButton
-                    content="Lọc"
-                    theme="buttonFilterSm"
-                    onClick={() => handleOpenModal()}
-                    sx={{
-                      background: 'white',
-                      color: 'black',
-                      border: '1px solid rgba(0, 0, 0, 0.23)',
-                      width: '70px',
-                      height: '37px',
-                      ':hover': {
-                        background: 'white',
-                        color: 'black'
-                      }
-                    }}
-                  />
-                ) : (
-                  ''
-                )}
+                {isMobile && <FilterButton onClick={() => handleOpenModal()} />}
 
                 <CustomButton
                   type="submit"
