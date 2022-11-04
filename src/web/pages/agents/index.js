@@ -6,7 +6,13 @@ import {
   Select,
   FormControl,
   Autocomplete,
-  useMediaQuery
+  useMediaQuery,
+  Dialog,
+  DialogTitle,
+  DialogActions,
+  DialogContent,
+  DialogContentText,
+  Typography
 } from '@mui/material';
 import { memo, useEffect, useMemo, useState, useCallback } from 'react';
 import { stringify } from 'query-string';
@@ -15,20 +21,33 @@ import { toast } from 'react-toastify';
 import { useRouter } from 'next/router';
 import { cityAction, agentAction } from 'redux/actions';
 import { Controller, useForm } from 'react-hook-form';
-import { BackdropLoading, Modal, SimpleButtonGroup } from 'components/common';
+import {
+  BackdropLoading,
+  Modal,
+  SimpleButtonGroup,
+  SelectFilter
+} from 'components/common';
 import { DateFilterForm } from 'components/common/date-filter';
+import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
 import {
   DATE_RANGE_TYPES,
   MSG_TYPES,
   parseHashLocation,
   formatDateTime,
   dateOnlyFormat,
-  DeviceWidth
+  DeviceWidth,
+  FilterKeys
 } from 'utils';
 import { UrlConst } from 'resources';
 import useGetUsernameById from 'hooks/useGetUsernameById';
 import { StatisticAgent } from 'components/agents/statistics';
-import { Box, BreadCrumb, Page } from 'components/layout/common';
+import {
+  Box,
+  BreadCrumb,
+  Page,
+  EachRowFilterWrapper,
+  ButtonFilterWrapper
+} from 'components/layout/common';
 import CustomButton from 'components/common/custom-button';
 import { tenDaysAgo } from 'components/common/date-filter/date';
 import SimpleTable from 'components/common/simple-table-design';
@@ -37,8 +56,10 @@ import {
   ReviewAgentConfirmation,
   CommissionAgentConfirmation
 } from 'components/agents/listing';
+import FilterButton from 'components/common/filter-button';
 
-const defaultSx = { width: 250 };
+const defaultSx = { width: 300, background: 'white' };
+const defaultSxFilterInput = { width: 550 };
 const defaultPage = 1;
 const defaultLimit = 20;
 const defaultSize = 'small';
@@ -74,7 +95,7 @@ const date_types = [
   { value: 4, label: 'Ngày ngưng' }
 ];
 
-const defaultDateType = 1; // Ngày ký hợp đồng.
+const defaultDateType = 0; // Tất cả
 
 const agent_types = [
   { value: 0, label: 'Tất cả' },
@@ -151,6 +172,8 @@ const Agent = () => {
   const [oldFilter, setOldFilter] = useState(undefined);
   const [oldRangeDate, setOldRangeDate] = useState(undefined);
   const [useFilter, setUseFilter] = useState(false);
+  const [openAdvancedFilter, setOpenAdvancedFilter] = useState(false);
+
   const isMobile = useMediaQuery(`(max-width:${DeviceWidth.Mobile}px)`);
 
   useEffect(() => {
@@ -176,25 +199,27 @@ const Agent = () => {
       };
       setRangeDate(defaultRangeDate);
       reset(params);
+    } else {
+      setOpenAdvancedFilter(false);
+      filterData(params, 0, defaultLimit);
+      localStorage.setItem(FilterKeys.Agents, JSON.stringify(params));
     }
-
-    router.push(
-      {
-        pathname: '/agents',
-        hash: stringify({
-          ...params,
-          offset: 0,
-          limit: defaultLimit
-        })
-      },
-      undefined,
-      {
-        shallow: true
-      }
-    );
-    setUseFilter(true);
-    if (!useDefault) setOpenFilterModal(false);
+    // router.push(
+    //   {
+    //     pathname: '/agents',
+    //     hash: stringify({
+    //       ...params,
+    //       offset: 0,
+    //       limit: defaultLimit
+    //     })
+    //   },
+    //   undefined,
+    //   {
+    //     shallow: true
+    //   }
+    // );
   };
+
   const handleCloseModal = () => {
     if (!useFilter) {
       // if not apply, undo filters
@@ -246,11 +271,15 @@ const Agent = () => {
     dispatch(cityAction.getCities.request());
   };
 
+  // Thực hiện filter với param lưu tại localStorage
   useEffect(() => {
-    if (totalAgent === 0) {
-      toast.error('Không có thông tin tài khoản đại lý nào');
+    const dataFilter = JSON.parse(localStorage.getItem(FilterKeys.Agents));
+
+    if (dataFilter) {
+      reset(dataFilter);
+      dispatch(agentAction.getAgents.request(dataFilter));
     }
-  }, [totalAgent]);
+  }, []);
 
   // Delete message.
   useEffect(() => {
@@ -300,6 +329,7 @@ const Agent = () => {
 
   // Lấy params từ hash route.
   useEffect(() => {
+    const dataFilter = JSON.parse(localStorage.getItem(FilterKeys.Agents));
     if (location.hash) {
       const params = parseHashLocation(location.hash, ['keyword']);
       setRangeDate({
@@ -313,7 +343,16 @@ const Agent = () => {
       reset(params);
       filterData(params, params.offset, defaultLimit);
     } else {
-      setRangeDate(defaultRangeDate);
+      if (dataFilter) {
+        setRangeDate({
+          error: false,
+          keyDate: dataFilter.key_date,
+          beginDate: formatDateTime(dataFilter.start_date, dateOnlyFormat),
+          endDate: formatDateTime(dataFilter.end_date, dateOnlyFormat)
+        });
+      } else {
+        setRangeDate(defaultRangeDate);
+      }
     }
     getCities();
     dispatch(agentAction.getCommissionTypes.request());
@@ -531,6 +570,7 @@ const Agent = () => {
       >
         <CustomButton
           content="Sửa"
+          sx={{ background: '#0096FF' }}
           onClick={e => {
             e.preventDefault();
             router.push(
@@ -544,7 +584,11 @@ const Agent = () => {
           }}
         />
 
-        <CustomButton content="Thống kê" onClick={clickStatisticAgent(agent)} />
+        <CustomButton
+          content="Thống kê"
+          sx={{ background: '#47B5FF' }}
+          onClick={clickStatisticAgent(agent)}
+        />
 
         <SimpleButtonGroup buttonGroup={buttonGroup(item)} />
       </Stack>
@@ -553,162 +597,142 @@ const Agent = () => {
 
   const renderContent = () => {
     return (
-      <Stack spacing={{ xs: 1, sm: 2, md: 2 }}>
-        <Stack
-          direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
-          spacing={{ xs: 1, sm: 2, md: 2 }}
-          alignItems="center"
+      <Stack
+        spacing={{ xs: 1, sm: 2, md: 2 }}
+        alignItems="center"
+        justifyContent="center"
+        marginTop={1}
+      >
+        <FormControl
+          sx={!isMobile ? defaultSxFilterInput : defaultSx}
+          size={defaultSize}
         >
-          <FormControl sx={defaultSx} size={defaultSize}>
-            <InputLabel id="status_label">Trạng thái</InputLabel>
-            <Controller
-              name="status"
-              control={control}
-              render={({ field }) => (
-                <Select
-                  {...field}
-                  label="Trạng thái"
-                  variant="outlined"
-                  value={field.value}
-                >
-                  {status_types.map(option => (
-                    <MenuItem key={option.value} value={option.value}>
-                      {option.label}
-                    </MenuItem>
-                  ))}
-                </Select>
-              )}
-            />
-          </FormControl>
-          {valueForFilterLocation !== undefined && (
-            <Autocomplete
-              size={defaultSize}
-              id="city_id"
-              name="city_id"
-              options={[...defaultCity, ...cityItems]}
-              value={valueForFilterLocation}
-              renderInput={params => (
-                <TextField {...params} label="Khu vực" variant="outlined" />
-              )}
-              getOptionLabel={option => option.name}
-              isOptionEqualToValue={(option, value) => option.id === value.id}
-              style={defaultSx}
-              onChange={(_event, newCity) => {
-                if (newCity) {
-                  setValue('city_id', newCity.id);
-                }
-              }}
-            />
-          )}
-
-          <FormControl sx={defaultSx} size={defaultSize}>
-            <InputLabel id="agent_type_id">Loại đại lý</InputLabel>
-            <Controller
-              name="agent_type_id"
-              control={control}
-              render={({ field: { value, name, ref, onBlur, onChange } }) => (
-                <Select
-                  value={value}
-                  id={name}
-                  inputRef={ref}
-                  onBlur={onBlur}
-                  onChange={onChange}
-                  labelId="agent_type_id"
-                  label="Loại đại lý"
-                  variant="outlined"
-                  MenuProps={MenuProps}
-                >
-                  {agent_types.map(option => (
-                    <MenuItem key={option.value} value={option.value}>
-                      {option.label}
-                    </MenuItem>
-                  ))}
-                </Select>
-              )}
-            />
-          </FormControl>
-
-          <Autocomplete
-            size={defaultSize}
-            id="manage_by_label"
-            name="manage_by"
-            options={[...defaultCompact, ...compactCpanels]}
-            defaultValue={{ id: 0, user_name: 'Tất cả' }}
-            renderInput={params => (
-              <TextField
-                {...params}
-                label="Nhân viên chăm sóc"
+          <InputLabel id="status_label">Trạng thái</InputLabel>
+          <Controller
+            name="status"
+            control={control}
+            render={({ field }) => (
+              <Select
+                {...field}
+                label="Trạng thái"
                 variant="outlined"
-              />
+                value={field.value}
+              >
+                {status_types.map(option => (
+                  <MenuItem key={option.value} value={option.value}>
+                    {option.label}
+                  </MenuItem>
+                ))}
+              </Select>
             )}
-            getOptionLabel={option => option.user_name}
+          />
+        </FormControl>
+
+        {valueForFilterLocation !== undefined && (
+          <Autocomplete
+            id="city_id"
+            name="city_id"
+            options={[...defaultCity, ...cityItems]}
+            value={valueForFilterLocation}
+            renderInput={params => (
+              <TextField {...params} label="Khu vực" variant="outlined" />
+            )}
+            getOptionLabel={option => option.name}
             isOptionEqualToValue={(option, value) => option.id === value.id}
-            style={defaultSx}
-            onChange={(_event, newCompactCpanels) => {
-              if (newCompactCpanels) {
-                setValue('manage_by', newCompactCpanels.id);
+            size={defaultSize}
+            style={!isMobile ? defaultSxFilterInput : defaultSx}
+            onChange={(_event, newCity) => {
+              if (newCity) {
+                setValue('city_id', newCity.id);
               }
             }}
           />
-        </Stack>
-        <Stack
-          direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
-          spacing={{ xs: 1, sm: 2, md: 2 }}
-          alignItems="center"
+        )}
+        <FormControl
+          sx={!isMobile ? defaultSxFilterInput : defaultSx}
+          size={defaultSize}
         >
-          <FormControl sx={defaultSx} size={defaultSize}>
-            <InputLabel id="status_label">Loại ngày</InputLabel>
-            <Controller
-              name="date_type"
-              control={control}
-              render={({ field }) => (
-                <Select
-                  {...field}
-                  label="Loại ngày"
-                  variant="outlined"
-                  value={field.value}
-                >
-                  {date_types.map(option => (
-                    <MenuItem key={option.value} value={option.value}>
-                      {option.label}
-                    </MenuItem>
-                  ))}
-                </Select>
-              )}
-            />
-          </FormControl>
-
-          <DateFilterForm
-            size={defaultSize}
-            width={250}
-            spacing={{ xs: 1, sm: 2, md: 2 }}
-            direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
-            value={rangeDate}
-            onChange={setRangeDate}
+          <InputLabel id="agent_type_id">Loại đại lý</InputLabel>
+          <Controller
+            name="agent_type_id"
+            control={control}
+            render={({ field: { value, name, ref, onBlur, onChange } }) => (
+              <Select
+                value={value}
+                id={name}
+                inputRef={ref}
+                onBlur={onBlur}
+                onChange={onChange}
+                labelId="agent_type_id"
+                label="Loại đại lý"
+                variant="outlined"
+                MenuProps={MenuProps}
+              >
+                {agent_types.map(option => (
+                  <MenuItem key={option.value} value={option.value}>
+                    {option.label}
+                  </MenuItem>
+                ))}
+              </Select>
+            )}
           />
+        </FormControl>
 
-          <Stack
-            direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
-            spacing={{ xs: 1, sm: 2, md: 2 }}
-            alignItems="center"
-            marginTop={2}
-          >
-            <Stack direction="row" spacing={1}>
-              <CustomButton
-                content="Xóa bộ lọc"
-                hidden={!isMobile}
-                onClick={() => handleFilterModal(true)}
-              />
-              <CustomButton
-                content="Áp dụng"
-                hidden={!isMobile}
-                onClick={() => {
-                  handleFilterModal(false);
-                }}
-              />
-            </Stack>
-          </Stack>
-        </Stack>
+        <Autocomplete
+          size={defaultSize}
+          id="manage_by_label"
+          name="manage_by"
+          options={[...defaultCompact, ...compactCpanels]}
+          defaultValue={{ id: 0, user_name: 'Tất cả' }}
+          renderInput={params => (
+            <TextField
+              {...params}
+              label="Nhân viên chăm sóc"
+              variant="outlined"
+            />
+          )}
+          getOptionLabel={option => option.user_name}
+          isOptionEqualToValue={(option, value) => option.id === value.id}
+          style={!isMobile ? defaultSxFilterInput : defaultSx}
+          onChange={(_event, newCompactCpanels) => {
+            if (newCompactCpanels) {
+              setValue('manage_by', newCompactCpanels.id);
+            }
+          }}
+        />
+        <FormControl
+          sx={!isMobile ? defaultSxFilterInput : defaultSx}
+          size={defaultSize}
+        >
+          <InputLabel id="status_label">Loại ngày</InputLabel>
+          <Controller
+            name="date_type"
+            control={control}
+            render={({ field }) => (
+              <Select
+                {...field}
+                label="Loại ngày"
+                variant="outlined"
+                value={field.value}
+              >
+                {date_types.map(option => (
+                  <MenuItem key={option.value} value={option.value}>
+                    {option.label}
+                  </MenuItem>
+                ))}
+              </Select>
+            )}
+          />
+        </FormControl>
+
+        <DateFilterForm
+          size={defaultSize}
+          width={!isMobile ? defaultSxFilterInput.width : defaultSx.width}
+          spacing={{ xs: 1, sm: 2, md: 2 }}
+          direction="column"
+          value={rangeDate}
+          onChange={setRangeDate}
+        />
       </Stack>
     );
   };
@@ -777,6 +801,137 @@ const Agent = () => {
     [commissionTypes]
   );
 
+  const onClickAdvancedFilter = () => {
+    setOpenAdvancedFilter(true);
+  };
+
+  const onClickCloseAdvancedFilter = () => {
+    setOpenAdvancedFilter(false);
+  };
+
+  const renderAgentsManagerFilter = () => {
+    return (
+      <Stack mb={1}>
+        {/* Dialofg */}
+        <Dialog
+          open={openAdvancedFilter}
+          onClose={onClickCloseAdvancedFilter}
+          fullWidth={isMobile ? false : true}
+          fullScreen={isMobile ? true : false}
+          scroll="body"
+        >
+          <Stack p="0 16px 0 16px">
+            <DialogTitle sx={{ padding: '8px 16px' }}>
+              <Stack
+                spacing={2}
+                direction="row"
+                justifyContent="space-between"
+                alignItems="center"
+              >
+                {isMobile ? (
+                  <ArrowBackIosIcon
+                    onClick={onClickCloseAdvancedFilter}
+                    sx={{ cursor: 'pointer' }}
+                  />
+                ) : (
+                  <div></div>
+                )}
+
+                <Typography
+                  variant="h6"
+                  sx={{ padding: '6px 8px' }}
+                  fontWeight="bold"
+                >
+                  Bộ lọc
+                </Typography>
+
+                <Typography
+                  component="span"
+                  onClick={() => {
+                    handleFilterModal(true);
+                  }}
+                  variant="subtitle1"
+                  fontSize="16px"
+                  sx={{
+                    color: '#ff641e',
+                    cursor: 'pointer'
+                  }}
+                >
+                  Xóa bộ lọc
+                </Typography>
+              </Stack>
+            </DialogTitle>
+
+            <DialogContent sx={{ maxHeight: 450 }}>
+              {renderContent()}
+            </DialogContent>
+
+            <DialogActions sx={{ justifyContent: 'center' }}>
+              <CustomButton
+                content="Áp dụng"
+                width={!isMobile ? defaultSxFilterInput.width : defaultSx.width}
+                onClick={() => {
+                  handleFilterModal(false);
+                }}
+                sx={{ borderRadius: '24px' }}
+              />
+            </DialogActions>
+          </Stack>
+        </Dialog>
+        {/* Basic fields and button open filter */}
+        <form onSubmit={handleSubmit(onSubmit)}>
+          <EachRowFilterWrapper isMobile={isMobile}>
+            {isMobile ? null : <FilterButton onClick={onClickAdvancedFilter} />}
+
+            <SelectFilter
+              label="Loại từ khóa"
+              value={watch('keyword_type')}
+              onChange={v => setValue('keyword_type', v)}
+              dataSource={keyword_types}
+              sx={defaultSx}
+              size={defaultSize}
+            />
+            <FormControl sx={defaultSx}>
+              <Controller
+                name="keyword"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    label="Số ĐT, Mã tin"
+                    variant="outlined"
+                    sx={defaultSx}
+                    size={defaultSize}
+                  />
+                )}
+              />
+            </FormControl>
+
+            <ButtonFilterWrapper>
+              <CustomButton
+                type="submit"
+                content="Tìm kiếm"
+                theme="buttonSearchSm"
+                showOnlyStartIcon={isMobile}
+              />
+              <CustomButton
+                theme="buttonCreateSm"
+                content="Thêm mới"
+                onClick={e => {
+                  e.preventDefault();
+                  router.push({
+                    pathname: '/agents/add'
+                  });
+                }}
+              />
+              {isMobile ? <FilterButton onClick={onClickAdvancedFilter} /> : ''}
+            </ButtonFilterWrapper>
+          </EachRowFilterWrapper>
+        </form>
+      </Stack>
+    );
+  };
+
   return (
     <>
       <Page
@@ -785,92 +940,8 @@ const Agent = () => {
         }
       >
         <BackdropLoading loading={loading} />
-        <CustomButton
-          theme="buttonCreateSm"
-          content="Thêm mới"
-          sx={{ marginBottom: '10px' }}
-          onClick={e => {
-            e.preventDefault();
-            //let site_id = getValues('site_id');
-            router.push({
-              pathname: '/agents/add'
-              // hash: stringify({ site_id: site_id })
-            });
-          }}
-        />
-        <Box fullWidth>
-          <form onSubmit={handleSubmit(onSubmit)}>
-            {isMobile ? (
-              <Modal
-                mobileFull
-                isVisible={openFilterModal}
-                isShowButtonClose={true}
-                renderHeader={() => <>Bộ lọc</>}
-                onClose={() => handleCloseModal()}
-                renderContent={() => {
-                  return renderContent();
-                }}
-              />
-            ) : (
-              <>{renderContent()}</>
-            )}
-            <Stack
-              direction={{ xs: 'row', sm: 'row' }}
-              spacing={{ xs: 1, sm: 2, md: 2 }}
-              marginTop={isMobile ? 0 : 2}
-            >
-              <Controller
-                name="keyword_type"
-                control={control}
-                render={({ field }) => (
-                  <TextField
-                    size={defaultSize}
-                    {...field}
-                    select
-                    label="Loại từ khóa"
-                    variant="outlined"
-                    sx={!isMobile ? defaultSx : defaultSxForMobile}
-                    value={field.value}
-                  >
-                    {keyword_types.map(option => (
-                      <MenuItem key={option.value} value={option.value}>
-                        {option.label}
-                      </MenuItem>
-                    ))}
-                  </TextField>
-                )}
-              />
 
-              <Controller
-                name="keyword"
-                control={control}
-                render={({ field }) => (
-                  <TextField
-                    style={!isMobile ? { width: 415 } : defaultSxForMobile}
-                    size={defaultSize}
-                    {...field}
-                    placeholder="Nhập từ khoá để tìm kiếm"
-                    sx={{ width: 200 }}
-                  />
-                )}
-              />
-
-              <CustomButton
-                theme="buttonSearchSm"
-                type="submit"
-                content="Tìm kiếm"
-                showOnlyStartIcon={isMobile}
-              />
-              <CustomButton
-                content="Bộ lọc"
-                theme="buttonFilterSm"
-                hidden={!isMobile}
-                onClick={() => handleOpenModal()}
-                showOnlyStartIcon={isMobile}
-              />
-            </Stack>
-          </form>
-        </Box>
+        {renderAgentsManagerFilter()}
       </Page>
       <Box
         fullWidth
