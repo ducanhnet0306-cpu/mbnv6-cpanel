@@ -881,8 +881,7 @@ const Agent = () => {
         {/* Basic fields and button open filter */}
         <form onSubmit={handleSubmit(onSubmit)}>
           <EachRowFilterWrapper isMobile={isMobile}>
-            {isMobile ? null : <FilterButton onClick={onClickAdvancedFilter} />}
-
+            {!isMobile && <FilterButton onClick={onClickAdvancedFilter} />}
             <SelectFilter
               label="Loại từ khóa"
               value={watch('keyword_type')}
@@ -891,6 +890,7 @@ const Agent = () => {
               sx={defaultSx}
               size={defaultSize}
             />
+
             <FormControl sx={defaultSx}>
               <Controller
                 name="keyword"
@@ -900,7 +900,6 @@ const Agent = () => {
                     {...field}
                     label="Số ĐT, Mã tin"
                     variant="outlined"
-                    sx={defaultSx}
                     size={defaultSize}
                   />
                 )}
@@ -913,18 +912,21 @@ const Agent = () => {
                 content="Tìm kiếm"
                 theme="buttonSearchSm"
                 showOnlyStartIcon={isMobile}
+                sx={isMobile ? { width: '35%' } : null}
               />
               <CustomButton
                 theme="buttonCreateSm"
                 content="Thêm mới"
+                showOnlyStartIcon={isMobile}
                 onClick={e => {
                   e.preventDefault();
                   router.push({
                     pathname: '/agents/add'
                   });
                 }}
+                sx={isMobile ? { width: '35%' } : null}
               />
-              {isMobile ? <FilterButton onClick={onClickAdvancedFilter} /> : ''}
+              {isMobile && <FilterButton onClick={onClickAdvancedFilter} />}
             </ButtonFilterWrapper>
           </EachRowFilterWrapper>
         </form>
@@ -933,16 +935,13 @@ const Agent = () => {
   };
 
   return (
-    <>
-      <Page
-        BreadcrumbRender={
-          <BreadCrumb options={[{ label: 'Tài khoản đại lý' }]} />
-        }
-      >
-        <BackdropLoading loading={loading} />
-
-        {renderAgentsManagerFilter()}
-      </Page>
+    <Page
+      BreadcrumbRender={
+        <BreadCrumb options={[{ label: 'Tài khoản đại lý' }]} />
+      }
+    >
+      {renderAgentsManagerFilter()}
+      <BackdropLoading loading={loading} />
       <Box
         fullWidth
         isPadding={false}
@@ -957,7 +956,6 @@ const Agent = () => {
           onPageChange={pageChangeHandler('page')}
         />
       </Box>
-
       <RemoveAgentConfirmation
         title="Xóa đại lý"
         content="Bạn muốn xóa đại lý?"
@@ -988,7 +986,7 @@ const Agent = () => {
         open={open}
         handleClose={handleClose}
       />
-    </>
+    </Page>
   );
 };
 
