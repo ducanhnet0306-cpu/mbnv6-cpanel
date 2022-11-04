@@ -11,7 +11,7 @@ import {
   FormControl,
   Checkbox
 } from '@mui/material';
-import { FilterKeys, parseHashLocation } from 'utils';
+import { FilterKeys } from 'utils';
 import { useRouter } from 'next/router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
@@ -31,7 +31,6 @@ import {
 import { useIsMobile } from 'hooks';
 import FilterButton from 'components/common/filter-button';
 import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
-import { width } from '@mui/system';
 
 // define hardcode data
 const defaultSize = 'small';
