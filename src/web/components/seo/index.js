@@ -50,7 +50,9 @@ const defaultValues = {
   popular: false,
   sort: 0,
   is_auto: false,
-  is_inherited: false
+  is_inherited: false,
+  canonical: '',
+  og_image: ''
 };
 const schema = yup
   .object({
@@ -229,6 +231,8 @@ export function Seo({ mode }) {
     return <BackdropLoading loading />;
   }
 
+  const is_inherited = getValues('is_inherited');
+
   return (
     <>
       <Head>{isEdit ? <title>Cập nhật</title> : <title>Thêm mới</title>}</Head>
@@ -255,6 +259,36 @@ export function Seo({ mode }) {
           <form id="form" onSubmit={handleSubmit(onSubmit)}>
             <Stack spacing={defaultSpacing} direction="column">
               <Controller
+                name="canonical"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    label="canonical"
+                    inputRef={field.ref}
+                    sx={defaultSxColor}
+                    multiline
+                    minRows={3}
+                  />
+                )}
+              />
+
+              <Controller
+                name="og_image"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    label="og_image"
+                    inputRef={field.ref}
+                    sx={defaultSxColor}
+                    multiline
+                    minRows={3}
+                  />
+                )}
+              />
+
+              <Controller
                 name="is_inherited"
                 control={control}
                 render={({ field: { onChange, onBlur, value, ref } }) => (
@@ -271,48 +305,13 @@ export function Seo({ mode }) {
                   />
                 )}
               />
-              {!getValues('is_inherited') && (
-                <>
-                  <Controller
-                    name="title"
-                    control={control}
-                    render={({ field: { onChange, onBlur, value, ref } }) => (
-                      <TextField
-                        label="title"
-                        onChange={onChange}
-                        onBlur={onBlur}
-                        value={value}
-                        inputRef={ref}
-                        sx={defaultSxColor}
-                        multiline
-                        minRows={3}
-                      />
-                    )}
-                  />
-                  <Controller
-                    name="head_title"
-                    control={control}
-                    render={({ field: { onChange, onBlur, value, ref } }) => (
-                      <TextField
-                        label="head_title"
-                        onChange={onChange}
-                        onBlur={onBlur}
-                        value={value}
-                        inputRef={ref}
-                        sx={defaultSxColor}
-                        multiline
-                        minRows={3}
-                      />
-                    )}
-                  />
-                </>
-              )}
+
               <Controller
-                name="name"
+                name="title"
                 control={control}
                 render={({ field: { onChange, onBlur, value, ref } }) => (
                   <TextField
-                    label="name"
+                    label="title"
                     onChange={onChange}
                     onBlur={onBlur}
                     value={value}
@@ -320,140 +319,74 @@ export function Seo({ mode }) {
                     sx={defaultSxColor}
                     multiline
                     minRows={3}
-                  />
-                )}
-              />
-              <Controller
-                name="url"
-                control={control}
-                render={({ field: { onChange, onBlur, value, ref } }) => (
-                  <TextField
-                    label="url"
-                    onChange={onChange}
-                    onBlur={onBlur}
-                    value={value}
-                    inputRef={ref}
-                    sx={defaultSxColor}
-                    multiline
-                    minRows={3}
-                  />
-                )}
-              />
-              <Controller
-                name="anchor_text"
-                control={control}
-                render={({ field: { onChange, onBlur, value, ref } }) => (
-                  <TextField
-                    label="anchor_text"
-                    onChange={onChange}
-                    onBlur={onBlur}
-                    value={value}
-                    inputRef={ref}
-                    sx={defaultSxColor}
-                    multiline
-                    minRows={3}
+                    disabled={is_inherited}
                   />
                 )}
               />
 
-              {!getValues('is_inherited') && (
-                <>
-                  <Controller
-                    name="keyword"
-                    control={control}
-                    render={({ field: { onChange, onBlur, value, ref } }) => (
-                      <TextField
-                        label="keyword"
-                        onChange={onChange}
-                        onBlur={onBlur}
-                        value={value}
-                        inputRef={ref}
-                        sx={defaultSxColor}
-                        multiline
-                        minRows={3}
-                      />
-                    )}
-                  />
-                  <Controller
-                    name="description"
-                    control={control}
-                    render={({ field: { onChange, onBlur, value, ref } }) => (
-                      <TextField
-                        label="description"
-                        onChange={onChange}
-                        onBlur={onBlur}
-                        value={value}
-                        inputRef={ref}
-                        sx={defaultSxColor}
-                        multiline
-                        minRows={3}
-                      />
-                    )}
-                  />
-                </>
-              )}
               <Controller
-                name="sort"
+                name="head_title"
                 control={control}
-                render={({ field: { value, name, ref, onBlur, onChange } }) => (
+                render={({ field: { onChange, onBlur, value, ref } }) => (
                   <TextField
-                    inputProps={{
-                      min: 0
-                    }}
-                    type="number"
-                    id={name}
-                    label="Sort"
-                    value={value}
-                    onBlur={onBlur}
+                    label="head_title"
                     onChange={onChange}
-                    error={!!errors.sort}
-                    helperText={errors.sort ? errors.sort?.message : ''}
+                    onBlur={onBlur}
+                    value={value}
                     inputRef={ref}
                     sx={defaultSxColor}
+                    multiline
+                    minRows={3}
+                    disabled={is_inherited}
                   />
                 )}
               />
+
               <Controller
-                name="weight"
+                name="keyword"
                 control={control}
-                render={({ field: { value, name, ref, onBlur, onChange } }) => (
+                render={({ field: { onChange, onBlur, value, ref } }) => (
                   <TextField
-                    inputProps={{
-                      min: 0
-                    }}
-                    type="number"
-                    id={name}
-                    label="Weight"
-                    value={value}
-                    onBlur={onBlur}
+                    label="keyword"
                     onChange={onChange}
-                    error={!!errors.weight}
-                    helperText={errors.weight ? errors.weight?.message : ''}
+                    onBlur={onBlur}
+                    value={value}
                     inputRef={ref}
                     sx={defaultSxColor}
+                    multiline
+                    minRows={3}
+                    disabled={is_inherited}
                   />
                 )}
               />
-              {!getValues('is_inherited') && (
-                <EditorWrapper
-                  refer_id={result?.id}
-                  refer_type_id={refer_type_id}
-                  footer={result?.footer || ''}
-                />
-              )}
+
+              <Controller
+                name="description"
+                control={control}
+                render={({ field: { onChange, onBlur, value, ref } }) => (
+                  <TextField
+                    label="description"
+                    onChange={onChange}
+                    onBlur={onBlur}
+                    value={value}
+                    inputRef={ref}
+                    sx={defaultSxColor}
+                    multiline
+                    minRows={3}
+                    disabled={is_inherited}
+                  />
+                )}
+              />
+
+              <EditorWrapper
+                refer_id={result?.id}
+                refer_type_id={refer_type_id}
+                footer={result?.footer || ''}
+                disabled={is_inherited}
+              />
             </Stack>
+
             <Stack mt={2} gap={2} direction="row" flexWrap="wrap">
-              <Controller
-                name="popular"
-                control={control}
-                render={({ field: { onChange, onBlur, value } }) => (
-                  <FormControlLabel
-                    control={<Checkbox onChange={onChange} checked={value} />}
-                    label="popular"
-                    sx={defaultSx2}
-                  />
-                )}
-              />
               <Controller
                 name="publish"
                 control={control}
@@ -468,6 +401,7 @@ export function Seo({ mode }) {
                     }
                     label="publish"
                     sx={defaultSx2}
+                    disabled={is_inherited}
                   />
                 )}
               />
@@ -488,6 +422,7 @@ export function Seo({ mode }) {
                         }
                         label="is_approved"
                         sx={defaultSx2}
+                        disabled={is_inherited}
                       />
                     )}
                   />
