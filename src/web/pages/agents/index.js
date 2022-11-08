@@ -204,20 +204,6 @@ const Agent = () => {
       filterData(params, 0, defaultLimit);
       localStorage.setItem(FilterKeys.Agents, JSON.stringify(params));
     }
-    // router.push(
-    //   {
-    //     pathname: '/agents',
-    //     hash: stringify({
-    //       ...params,
-    //       offset: 0,
-    //       limit: defaultLimit
-    //     })
-    //   },
-    //   undefined,
-    //   {
-    //     shallow: true
-    //   }
-    // );
   };
 
   const handleCloseModal = () => {
@@ -270,16 +256,6 @@ const Agent = () => {
   const getCities = () => {
     dispatch(cityAction.getCities.request());
   };
-
-  // Thực hiện filter với param lưu tại localStorage
-  useEffect(() => {
-    const dataFilter = JSON.parse(localStorage.getItem(FilterKeys.Agents));
-
-    if (dataFilter) {
-      reset(dataFilter);
-      dispatch(agentAction.getAgents.request(dataFilter));
-    }
-  }, []);
 
   // Delete message.
   useEffect(() => {
@@ -344,12 +320,15 @@ const Agent = () => {
       filterData(params, params.offset, defaultLimit);
     } else {
       if (dataFilter) {
+        reset(dataFilter);
         setRangeDate({
           error: false,
           keyDate: dataFilter.key_date,
           beginDate: formatDateTime(dataFilter.start_date, dateOnlyFormat),
           endDate: formatDateTime(dataFilter.end_date, dateOnlyFormat)
         });
+        const params = getValues();
+        filterData(params, params.offset, params.limit);
       } else {
         setRangeDate(defaultRangeDate);
       }
