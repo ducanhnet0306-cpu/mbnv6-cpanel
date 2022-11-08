@@ -275,6 +275,15 @@ export default function UsersCpanels() {
     dispatch(userCpanelAction.getCpanels.request(filterParams));
 
     localStorage.setItem(FilterKeys.UsersCpanels, JSON.stringify(filterParams));
+
+    router.push(
+      {
+        pathname: '/users-cpanels',
+        hash: stringify(filterParams)
+      },
+      undefined,
+      { shallow: true }
+    );
   }
 
   const onClickAdvancedFilter = () => {
