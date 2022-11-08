@@ -34,7 +34,8 @@ const initialState = {
     result: null,
     loading: false
   },
-  onDelete: false
+  onDelete: false,
+  publish: { message: { ...DEFAULT_MSG }, loading: false }
 };
 
 function seoReducer(state = initialState, action) {
@@ -330,6 +331,35 @@ function seoReducer(state = initialState, action) {
       };
 
     // GET CategoryConfig.
+
+    // Publish.
+    case seoAction.publish.REQUEST:
+      return {
+        ...state,
+        publish: { message: { ...DEFAULT_MSG }, loading: true }
+      };
+    case seoAction.publish.SUCCESS:
+      return {
+        ...state,
+        publish: {
+          message: { type: MSG_TYPES.SUCCESS, content: response.message },
+          loading: false
+        }
+      };
+    case seoAction.publish.FAILURE:
+      return {
+        ...state,
+        publish: {
+          message: { type: MSG_TYPES.ERROR, content: error?.message },
+          loading: false
+        }
+      };
+
+    case seoAction.RESET_STATE_LIST_PAGE:
+      return {
+        ...state,
+        publish: { message: { ...DEFAULT_MSG }, loading: false }
+      };
     default:
       return state;
   }
