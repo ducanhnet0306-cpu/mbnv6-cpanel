@@ -6,7 +6,12 @@ import {
   Select,
   FormControl,
   Autocomplete,
-  useMediaQuery
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogContentText,
+  DialogActions,
+  Button
 } from '@mui/material';
 import { memo, useEffect, useMemo, useState, useCallback } from 'react';
 import { stringify } from 'query-string';
@@ -22,8 +27,7 @@ import {
   MSG_TYPES,
   parseHashLocation,
   formatDateTime,
-  dateOnlyFormat,
-  DeviceWidth
+  dateOnlyFormat
 } from 'utils';
 import { UrlConst } from 'resources';
 import useGetUsernameById from 'hooks/useGetUsernameById';
@@ -37,9 +41,9 @@ import {
   ReviewAgentConfirmation,
   CommissionAgentConfirmation
 } from 'components/agents/listing';
+import { useIsMobile } from 'hooks';
 
 const defaultSx = { width: 250 };
-const defaultPage = 1;
 const defaultLimit = 20;
 const defaultSize = 'small';
 const defaultSxForMobile = { width: 180 };
@@ -151,7 +155,11 @@ const Agent = () => {
   const [oldFilter, setOldFilter] = useState(undefined);
   const [oldRangeDate, setOldRangeDate] = useState(undefined);
   const [useFilter, setUseFilter] = useState(false);
-  const isMobile = useMediaQuery(`(max-width:${DeviceWidth.Mobile}px)`);
+  const isMobile = useIsMobile();
+
+  const [openPhone, setOpenPhone] = useState(false);
+  const handleOpenPhone = () => setOpenPhone(true);
+  const handleClosePhone = () => setOpenPhone(false);
 
   useEffect(() => {
     // code ẩn modal khi màng hình lớn.
@@ -496,24 +504,44 @@ const Agent = () => {
           hash: stringify({ parent_id: id })
         },
         isRouter: true
-      },
-      {
-        nameButton: 'Nạp tiền',
-        path: {
-          pathname: UrlConst.DepositCash,
-          hash: stringify({ phone })
-        },
-        isRouter: true
-      },
-      {
-        nameButton: 'Nạp chuyển khoản',
-        path: {
-          pathname: UrlConst.DepositBank,
-          hash: stringify({ phone })
-        },
-        isRouter: true
       }
     ];
+
+    if (phone) {
+      buttons.push(
+        {
+          nameButton: 'Nạp tiền',
+          path: {
+            pathname: UrlConst.DepositCash,
+            hash: stringify({ phone })
+          },
+          isRouter: true
+        },
+        {
+          nameButton: 'Nạp chuyển khoản',
+          path: {
+            pathname: UrlConst.DepositBank,
+            hash: stringify({ phone })
+          },
+          isRouter: true
+        }
+      );
+    } else {
+      buttons.push(
+        {
+          nameButton: 'Nạp tiền',
+          onClick: () => {
+            handleOpenPhone();
+          }
+        },
+        {
+          nameButton: 'Nạp chuyển khoản',
+          onClick: () => {
+            handleOpenPhone();
+          }
+        }
+      );
+    }
 
     return buttons;
   };
@@ -917,6 +945,19 @@ const Agent = () => {
         open={open}
         handleClose={handleClose}
       />
+
+      {/** Dialog thông báo khi không có số điện thoại */}
+      <Dialog open={openPhone} onClose={handleClosePhone}>
+        <DialogTitle>Thông báo</DialogTitle>
+        <DialogContent>
+          <DialogContentText>
+            Thiếu số điện thoại không thể nạp tiền được.
+          </DialogContentText>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={handleClosePhone}>Thoát</Button>
+        </DialogActions>
+      </Dialog>
     </>
   );
 };
