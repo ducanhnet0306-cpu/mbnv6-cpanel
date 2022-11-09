@@ -90,59 +90,6 @@ const manageTypes = [
   { label: 'Khác', value: 'others' }
 ];
 
-const buttonGroup = (row, changeUserTypeCallback) => {
-  const { phone, is_agent } = row;
-
-  const buttons = [
-    {
-      nameButton: 'Giao dịch',
-      path: {
-        pathname: UrlConst.Trans,
-        hash: stringify({ ...defaultTranParams, phone: phone })
-      },
-      isRouter: true
-    },
-    {
-      nameButton: 'Hóa đơn',
-      path: {
-        pathname: UrlConst.Invoices,
-        hash: stringify({ ...defaultInvocieParams, keyword: phone })
-      },
-      isRouter: true
-    },
-    {
-      nameButton: 'Tin Đăng',
-      path: {
-        pathname: UrlConst.Classifieds,
-        hash: stringify({ ...defaultClassifiedParams, keyword: phone })
-      },
-      isRouter: true
-    },
-    {
-      nameButton: 'Mã thưởng',
-      path: {
-        pathname: UrlConst.Coupons,
-        hash: stringify({ ...defaultCouponParams, keyword: phone })
-      },
-      isRouter: true
-    },
-    {
-      nameButton: 'Nạp tiền',
-      path: { pathname: UrlConst.DepositCash, hash: stringify({ phone }) },
-      isRouter: true
-    }
-  ];
-
-  if (!is_agent) {
-    buttons.push({
-      nameButton: 'Đổi gói',
-      onClick: () => changeUserTypeCallback(row)
-    });
-  }
-
-  return buttons;
-};
-
 const MUABAN_URL = process.env.MBNV6_FE_ROOT;
 
 const defaultLimit = 20;
@@ -213,6 +160,10 @@ const Account = () => {
   const handleOpen = () => setOpen(true);
   const handleClose = () => setOpen(false);
 
+  const [openPhone, setOpenPhone] = useState(false);
+  const handleOpenPhone = () => setOpenPhone(true);
+  const handleClosePhone = () => setOpenPhone(false);
+
   const {
     control,
     reset,
@@ -258,16 +209,6 @@ const Account = () => {
     const dataFilterParse = JSON.parse(dataFilter);
     if (dataFilterParse) {
       dispatch(userAction.filterUsers.request(dataFilterParse));
-      router.push(
-        {
-          pathname: '/users',
-          hash: stringify(dataFilterParse)
-        },
-        undefined,
-        {
-          shallow: true
-        }
-      );
       reset({ ...defaultValues, ...dataFilterParse });
     }
   }, []);
@@ -322,6 +263,69 @@ const Account = () => {
   const onSubmit = e => {
     e.preventDefault();
     handleSubmit(onFilterUsers)();
+  };
+
+  const buttonGroup = (row, changeUserTypeCallback) => {
+    const { phone, is_agent } = row;
+
+    const buttons = [
+      {
+        nameButton: 'Giao dịch',
+        path: {
+          pathname: UrlConst.Trans,
+          hash: stringify({ ...defaultTranParams, phone: phone })
+        },
+        isRouter: true
+      },
+      {
+        nameButton: 'Hóa đơn',
+        path: {
+          pathname: UrlConst.Invoices,
+          hash: stringify({ ...defaultInvocieParams, keyword: phone })
+        },
+        isRouter: true
+      },
+      {
+        nameButton: 'Tin Đăng',
+        path: {
+          pathname: UrlConst.Classifieds,
+          hash: stringify({ ...defaultClassifiedParams, keyword: phone })
+        },
+        isRouter: true
+      },
+      {
+        nameButton: 'Mã thưởng',
+        path: {
+          pathname: UrlConst.Coupons,
+          hash: stringify({ ...defaultCouponParams, keyword: phone })
+        },
+        isRouter: true
+      }
+    ];
+
+    if (!is_agent) {
+      buttons.push({
+        nameButton: 'Đổi gói',
+        onClick: () => changeUserTypeCallback(row)
+      });
+    }
+
+    if (phone) {
+      buttons.push({
+        nameButton: 'Nạp tiền',
+        path: { pathname: UrlConst.DepositCash, hash: stringify({ phone }) },
+        isRouter: true
+      });
+    } else {
+      buttons.push({
+        nameButton: 'Nạp tiền',
+        onClick: () => {
+          handleOpenPhone();
+        }
+      });
+    }
+
+    return buttons;
   };
 
   const renderButtonFunction = row => {
@@ -907,6 +911,19 @@ const Account = () => {
         </DialogContent>
         <DialogActions>
           <Button onClick={handleClose}>Thoát</Button>
+        </DialogActions>
+      </Dialog>
+
+      {/** Dialog thông báo khi không có số điện thoại */}
+      <Dialog open={openPhone} onClose={handleClosePhone}>
+        <DialogTitle>Thông báo</DialogTitle>
+        <DialogContent>
+          <DialogContentText>
+            Thiếu số điện thoại không thể nạp tiền được.
+          </DialogContentText>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={handleClosePhone}>Thoát</Button>
         </DialogActions>
       </Dialog>
     </>
