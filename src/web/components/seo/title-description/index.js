@@ -163,11 +163,11 @@ export function SeoTitleDescripton({ mode }) {
   // Handle error of addSeo action
   useEffect(() => {
     const {
-      message: { type, message },
+      message: { type, content },
       loading
     } = addSeo;
     if (!loading && type) {
-      toast.error(message);
+      toast.error(content);
       setTimeout(() => {
         router.back();
       }, 10);
@@ -177,11 +177,11 @@ export function SeoTitleDescripton({ mode }) {
   // Handle error of putSeo action
   useEffect(() => {
     const {
-      message: { type, message },
+      message: { type, content },
       loading
     } = putSeo;
     if (!loading && type) {
-      toast.error(message);
+      toast.error(content);
     }
   }, [putSeo.loading]);
 

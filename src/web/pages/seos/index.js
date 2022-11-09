@@ -188,6 +188,17 @@ const Seos = () => {
               setShowDetail(true);
             }}
           />
+
+          <CustomButton
+            content="Sửa"
+            onClick={() => {
+              router.push(
+                { pathname: '/seos/edit', hash: stringify({ id }) },
+                null,
+                { shallow: false }
+              );
+            }}
+          />
         </Stack>
       </>
     );

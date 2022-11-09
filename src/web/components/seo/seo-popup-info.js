@@ -27,7 +27,6 @@ const CheckboxValue = ({ title, checked }) => {
 };
 
 const SeoPopupInfo = ({ open, onClose, seo }) => {
-  console.log('seo :>> ', seo);
   const getCityName = useGetCityName();
   const getCategoryName = useGetCategoryName();
   const getUserName = useGetUsernameById();

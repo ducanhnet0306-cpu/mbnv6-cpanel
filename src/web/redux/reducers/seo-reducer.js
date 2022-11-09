@@ -49,13 +49,6 @@ function seoReducer(state = initialState, action) {
       return initialState;
     }
 
-    case seoAction.fakeSeos.type: {
-      return {
-        ...state,
-        seos: { id: 0 }
-      };
-    }
-
     case seoAction.getSeos.REQUEST: {
       return {
         ...state,
@@ -216,7 +209,12 @@ function seoReducer(state = initialState, action) {
     case seoAction.addSeo.SUCCESS: {
       return {
         ...state,
-        addSeo: { ...apiState, result: response }
+        addSeo: {
+          ...apiState,
+          // Do api add seo k trả về message nên cần thêm như v.
+          message: { type: MSG_TYPES.SUCCESS, content: 'Thêm mới thành công' },
+          result: response
+        }
       };
     }
 
@@ -225,7 +223,7 @@ function seoReducer(state = initialState, action) {
         ...state,
         addSeo: {
           ...apiState,
-          message: { type: MSG_TYPES.ERROR, message: error.message }
+          message: { type: MSG_TYPES.ERROR, content: error.message }
         }
       };
     }
@@ -267,7 +265,12 @@ function seoReducer(state = initialState, action) {
     case seoAction.putSeo.SUCCESS: {
       return {
         ...state,
-        putSeo: { ...apiState, result: response }
+        putSeo: {
+          ...apiState,
+          // Do api update seo k trả về message nên cần thêm như v.
+          message: { type: MSG_TYPES.SUCCESS, content: 'Cập nhật thành công' },
+          result: response
+        }
       };
     }
 
@@ -276,7 +279,7 @@ function seoReducer(state = initialState, action) {
         ...state,
         putSeo: {
           ...apiState,
-          message: { type: MSG_TYPES.ERROR, message: error.message }
+          message: { type: MSG_TYPES.ERROR, content: error.message }
         }
       };
     }
@@ -360,6 +363,14 @@ function seoReducer(state = initialState, action) {
         ...state,
         publish: { message: { ...DEFAULT_MSG }, loading: false }
       };
+
+    case seoAction.RESET_ADD_UPDATE_PAGE:
+      return {
+        ...state,
+        addSeo: { ...apiState },
+        putSeo: { ...apiState }
+      };
+
     default:
       return state;
   }

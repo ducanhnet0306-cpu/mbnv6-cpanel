@@ -13,8 +13,6 @@ export const seoAction = {
   getSeos: { ...createRequestTypes('SEOS_GET_SEOS') },
   deleteSeo: { ...createRequestTypes('SEOS_DELETE_SEO') },
 
-  fakeSeos: { type: 'SEOS_FAKE_SEOS' },
-
   addSeo: { ...createRequestTypes('SEOS_ADD') },
   getSeo: { ...createRequestTypes('SEOS_GET') },
   putSeo: { ...createRequestTypes('SEOS_PUT') },
@@ -33,6 +31,8 @@ export const seoAction = {
   publish: { ...createRequestTypes('SEOS_PUBLISH') },
   RESET_STATE_LIST_PAGE: 'SEOS_RESET_STATE_LIST_PAGE',
   resetStateListPage: () => action(seoAction.RESET_STATE_LIST_PAGE),
+  RESET_ADD_UPDATE_PAGE: 'SEOS_RESET_ADD_UPDATE_PAGE',
+  resetAddUpdatePage: () => action(seoAction.RESET_ADD_UPDATE_PAGE),
 
   saga: {
     *watchAll() {
