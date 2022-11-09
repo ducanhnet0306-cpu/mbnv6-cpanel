@@ -9,7 +9,6 @@ import { classifiedBlogAction } from 'redux/actions';
 import { useRouter } from 'next/router';
 import SimpleTable from 'components/common/simple-table-design';
 import { Confirmation } from 'components/common';
-import Head from 'next/head';
 import { parseHashLocation } from 'utils/util';
 import { Controller, useForm } from 'react-hook-form';
 import { useIsMobile } from 'hooks';
@@ -29,18 +28,11 @@ const GetClassifiedBlogs = () => {
 
   const [openConfirmDelete, setOpenConfirmDelete] = useState(false);
 
-  const { classifiedBlogs, loading, onDelete, message, total } = useSelector(
-    state => state.classifiedBlog
-  );
+  const { classifiedBlogs, loading, deletedSuccess, message, total } =
+    useSelector(state => state.classifiedBlog);
 
-  const [input, setInput] = useState({
-    code: '',
-    offset: 0,
-    limit: defaultLimit
-  });
-
-  const { control, handleSubmit, reset, getValues } = useForm({
-    defaultValues: { code: '' },
+  const { control, handleSubmit, reset, getValues, setValue, watch } = useForm({
+    defaultValues: { code: '', offset: 0, limit: defaultLimit },
     mode: 'onBlur'
   });
 
@@ -56,22 +48,23 @@ const GetClassifiedBlogs = () => {
   }, []);
 
   useEffect(() => {
-    if (onDelete) {
-      let page = 1 + Math.floor(input.offset / defaultLimit);
+    const data = getValues();
+    if (deletedSuccess) {
+      let page = 1 + Math.floor(total / defaultLimit);
       let numberOfRecord = total % defaultLimit;
-      let offset = input.offset;
+      let offset = data.offset;
 
       if (page > 1 && numberOfRecord === 1) {
-        offset = input.offset - defaultLimit;
+        offset = data.offset - defaultLimit;
       }
 
       getAllClassifiedBlogs({
-        code: input.code,
-        limit: input.limit,
+        code: data.code,
+        limit: data.limit,
         offset: offset
       });
     }
-  }, [onDelete]);
+  }, [deletedSuccess]);
 
   // Get data message.
   useEffect(() => {
@@ -85,12 +78,8 @@ const GetClassifiedBlogs = () => {
   // Functions.
   const getAllClassifiedBlogs = ({ code, limit, offset, isTotal = true }) => {
     if (offset < 0) offset = 0;
-    setInput({
-      ...input,
-      code: code,
-      offset: offset,
-      limit: limit
-    });
+
+    setValue('offset', offset);
 
     router.push(
       {
@@ -141,9 +130,10 @@ const GetClassifiedBlogs = () => {
   };
 
   const handleGet = () => {
+    const data = getValues();
     return v =>
       getAllClassifiedBlogs({
-        code: input.code,
+        code: data.code,
         limit: defaultLimit,
         offset: (v - 1) * defaultLimit,
         isTotal: false
@@ -155,9 +145,6 @@ const GetClassifiedBlogs = () => {
     const { id } = item;
     return (
       <>
-        <Head>
-          <title>SEO | Blogs</title>
-        </Head>
         <Stack direction="row" spacing={2} justifyContent="center">
           <CustomButton
             content="Sửa"
@@ -457,7 +444,7 @@ const GetClassifiedBlogs = () => {
             columns={columns}
             rows={classifiedBlogs}
             count={Math.ceil(total / defaultLimit)}
-            page={1 + Math.floor(input?.offset / defaultLimit)}
+            page={1 + Math.floor(watch('offset') / defaultLimit)}
             total={total}
             onPageChange={handleGet('page')}
           />
