@@ -907,6 +907,12 @@ const Seo = () => {
       type: 'checkbox'
     },
     {
+      label: 'Xem thêm',
+      id: 'is_view_more',
+      minWidth: 70,
+      type: 'checkbox'
+    },
+    {
       id: 'commands',
       label: 'Thao tác',
       align: 'right',
