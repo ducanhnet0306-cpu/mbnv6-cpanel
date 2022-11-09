@@ -165,7 +165,7 @@ const Seos = () => {
               e.preventDefault();
               router.push(
                 {
-                  pathname: '/seos/edit',
+                  pathname: '/seos/title-description/edit',
                   hash: stringify({ id })
                 },
                 null,
@@ -635,7 +635,7 @@ const Seos = () => {
 
     router.push(
       {
-        pathname: '/seos/add',
+        pathname: '/seos/title-description/add',
         hash: stringify({ ...inputCompact })
       },
       null,
