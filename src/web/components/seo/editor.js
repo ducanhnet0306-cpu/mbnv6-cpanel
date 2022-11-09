@@ -65,7 +65,7 @@ BootstrapDialogTitle.propTypes = {
 };
 
 const EditorWrapper = props => {
-  const { refer_type_id, refer_id, onUpdateMedia } = props;
+  const { refer_type_id, refer_id, onUpdateMedia, disabled } = props;
 
   const editorRef = useRef(null);
   const [images, setImages] = useState([]);
@@ -289,9 +289,10 @@ const EditorWrapper = props => {
               type="file"
               onClick={e => (e.target.value = null)}
               onChange={handleUpload}
+              disabled={disabled}
             />
 
-            <Button variant="contained" component="span">
+            <Button variant="contained" component="span" disabled={disabled}>
               Thêm hình
             </Button>
           </label>
@@ -299,6 +300,7 @@ const EditorWrapper = props => {
             variant="contained"
             component="span"
             onClick={handleDialogOpen}
+            disabled={disabled}
           >
             Xem hình
           </Button>
@@ -312,6 +314,7 @@ const EditorWrapper = props => {
           initialValue={props.footer}
           tinymceScriptSrc="/tinymce/tinymce.min.js"
           init={TinyMCEConfig}
+          disabled={disabled}
         />
       </Stack>
 
