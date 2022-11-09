@@ -255,8 +255,20 @@ const Account = () => {
   //fetch data from params save in localStorage
   useEffect(() => {
     const dataFilter = localStorage.getItem(FilterKeys.Users);
-    if (dataFilter) {
-      dispatch(userAction.filterUsers.request(JSON.parse(dataFilter)));
+    const dataFilterParse = JSON.parse(dataFilter);
+    if (dataFilterParse) {
+      dispatch(userAction.filterUsers.request(dataFilterParse));
+      router.push(
+        {
+          pathname: '/users',
+          hash: stringify(dataFilterParse)
+        },
+        undefined,
+        {
+          shallow: true
+        }
+      );
+      reset({ ...defaultValues, ...dataFilterParse });
     }
   }, []);
 

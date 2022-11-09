@@ -234,7 +234,7 @@ const Seos = () => {
       <>
         <Stack direction="row" spacing={2}>
           <CustomButton
-            content="Sửa"
+            content="Title/description"
             onClick={e => {
               e.preventDefault();
               router.push(

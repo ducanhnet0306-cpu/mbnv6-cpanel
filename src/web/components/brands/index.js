@@ -3,11 +3,10 @@ import {
   Stack,
   TextField,
   Checkbox,
-  FormGroup,
-  Button
+  FormGroup
 } from '@mui/material';
-import { BreadCrumb, MainContent, Page } from 'components/layout/common';
-import { CustomButton, Title } from 'components/common';
+import { BreadCrumb, Page } from 'components/layout/common';
+import { CustomButton } from 'components/common';
 import Head from 'next/head';
 import { resources } from 'resources';
 import { useState, useEffect } from 'react';
@@ -15,9 +14,11 @@ import { Controller, useForm } from 'react-hook-form';
 import { brandAction } from 'redux/actions';
 import { useDispatch, useSelector } from 'react-redux';
 import { useRouter } from 'next/router';
-import { parse, stringify } from 'query-string';
+import { parse } from 'query-string';
 import { toast } from 'react-toastify';
 import { formatDateTime, MSG_TYPES } from 'utils';
+import * as yup from 'yup';
+import { yupResolver } from '@hookform/resolvers/yup';
 
 const defaultSize = 'small';
 const defaultSpacing = 2;
@@ -37,13 +38,19 @@ const formDefaultValues = {
   enabled: false,
   sort: 0,
   created_by: 0,
-  updated_by: 0
+  updated_by: 0,
+  pos: ''
 };
+
+const schema = yup.object().shape({
+  pos: yup.object().nullable()
+});
 
 const Brand = ({ isAdd, type }) => {
   const router = useRouter();
   const dispatch = useDispatch();
   const [getBrandError, setGetBrandError] = useState(false);
+
   const {
     control,
     handleSubmit,
@@ -52,7 +59,8 @@ const Brand = ({ isAdd, type }) => {
     formState: { errors }
   } = useForm({
     defaultValues: formDefaultValues,
-    mode: 'onBlur'
+    mode: 'onBlur',
+    resolver: yupResolver(schema)
   });
 
   const {
@@ -80,7 +88,7 @@ const Brand = ({ isAdd, type }) => {
 
   useEffect(() => {
     if (brand) {
-      reset({ ...brand });
+      reset({ ...formDefaultValues, ...brand });
     }
   }, [brand]);
 
@@ -250,6 +258,21 @@ const Brand = ({ isAdd, type }) => {
                     error={!!errors.icon_url}
                     helperText={errors.icon_url ? errors.icon_url?.message : ''}
                     inputRef={field.ref}
+                  />
+                )}
+              />
+
+              <Controller
+                name="pos"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    label="Vị trí"
+                    size={defaultSize}
+                    sx={defaultSx}
+                    error={!!errors.pos}
+                    helperText={errors.pos?.message}
                   />
                 )}
               />

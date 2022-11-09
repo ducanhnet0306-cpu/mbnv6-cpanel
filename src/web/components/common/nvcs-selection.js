@@ -9,7 +9,6 @@ const propTypes = {
   value: PropTypes.any,
   onChange: PropTypes.func,
   disabled: PropTypes.bool,
-  spacing: PropTypes.number,
   /** `sx` của `Loại NVCS`. */
   managerTypeSx: PropTypes.object,
   /** `sx` của `NVCS`. */
@@ -20,7 +19,7 @@ const propTypes = {
 
 const defaultProps = {
   disabled: false,
-  spacing: 1,
+  spacing: {},
   managerTypeSx: {},
   managerSx: {},
   direction: 'row',
@@ -60,16 +59,21 @@ const NVCSSelection = ({
   size
 }) => {
   const {
-    self: { id: user_id },
+    self: { id: user_id, is_operator },
     compactCpanels
   } = useSelector(state => state.user);
 
   useEffect(() => {
-    if (Number.isNaN(value.manage_id)) {
-      //Inital data without manage_id
-      onChange({ type: Manage_Enum.MY, manage_id: user_id });
+    // Nếu là Operator trở lên (operator, manager, admin) sẽ cho chọn Option "Tất cả".
+    if (is_operator) {
+      onChange({ type: Manage_Enum.ALL, manage_id: -1 });
+    } else {
+      if (Number.isNaN(value.manage_id)) {
+        //Inital data without manage_id
+        onChange({ type: Manage_Enum.MY, manage_id: user_id });
+      }
     }
-  }, [user_id]);
+  }, [user_id, is_operator]);
 
   function onChangeType(v) {
     if (value == v) return;
@@ -93,7 +97,7 @@ const NVCSSelection = ({
   }
 
   return (
-    <Stack direction={direction} gap={spacing}>
+    <Stack direction={direction} spacing={spacing}>
       <SelectFilter
         sx={managerTypeSx}
         dataSource={Manage_Type}
