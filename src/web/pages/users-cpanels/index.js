@@ -1,28 +1,42 @@
 import { parse, stringify } from 'query-string';
-import AddIcon from '@mui/icons-material/Add';
 import {
-  Backdrop,
-  Checkbox,
-  CircularProgress,
   FormControlLabel,
   Stack,
-  TextField
+  TextField,
+  Dialog,
+  DialogTitle,
+  DialogActions,
+  DialogContent,
+  Typography,
+  FormControl,
+  Checkbox
 } from '@mui/material';
+import { FilterKeys } from 'utils';
 import { useRouter } from 'next/router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
+import { Controller, useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
 import { userCpanelAction } from 'redux/actions';
 import { BackdropLoading, Confirmation, SelectFilter } from 'components/common';
 import SimpleTable from 'components/common/simple-table-design';
 import CustomButton from 'components/common/custom-button';
-import { Box, BreadCrumb, Page } from 'components/layout/common';
+import {
+  Box,
+  BreadCrumb,
+  ButtonFilterWrapper,
+  EachRowFilterWrapper,
+  Page
+} from 'components/layout/common';
 import { useIsMobile } from 'hooks';
+import FilterButton from 'components/common/filter-button';
+import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
 
 // define hardcode data
 const defaultSize = 'small';
 const defaultSx = { width: 250 };
 const BC_data = [{ label: 'Nhân viên' }];
+const defaultSxFilterInput = { width: 550 };
 
 const KeywordTypeFilter_Item = [
   { value: 'phone', label: 'Số điện thoại đăng nhập' },
@@ -55,42 +69,43 @@ export default function UsersCpanels() {
   const [openConfirmation, setOpenConfirmation] = useState(false);
   const [idToDelete, setIdToDelete] = useState(null);
 
-  const currentParamsRef = useRef({});
+  // Thông tin advanced filter.
+  const [openAdvancedFilter, setOpenAdvancedFilter] = useState(false);
+  const [oldFilter, setOldFilter] = useState(null);
 
-  const [input, setInput] = useState(() => {
-    const {
-      keyword_type,
-      keyword,
-      status,
-      role_id,
-      offset,
-      is_sales,
-      is_sales_lead,
-      is_sales_account
-    } = parse(location.hash);
-    return {
-      keyword_type: keyword_type || KeywordTypeFilter_Item[0].value,
-      keyword: keyword || '',
-      status: +status || StatusFilter_Item[0].value,
-      role_id: +role_id > 0 ? +role_id : 0,
-      offset: +offset || 0,
-      is_sales: false,
-      is_sales_lead: false,
-      is_sales_account: false
-    };
+  const defaultValues = {
+    keyword_type: KeywordTypeFilter_Item[0].value,
+    keyword: '',
+    status: StatusFilter_Item[0].value,
+    role_id: 0,
+    offset: 0,
+    is_sales: false,
+    is_sales_lead: false,
+    is_sales_account: false
+  };
+
+  const { control, reset, handleSubmit, setValue, getValues, watch } = useForm({
+    defaultValues,
+    mode: 'onBlur'
   });
 
   // Khi màn hình có width < DeviceWidth.Mobile thì isMobile là true
   const isMobile = useIsMobile();
 
   // effect
+  useEffect(() => {
+    const dataFilter = JSON.parse(
+      localStorage.getItem(FilterKeys.UsersCpanels)
+    );
+    if (dataFilter) {
+      const data = { ...defaultValues, ...dataFilter };
+      reset(data);
+      handleSearch(data, data.offset);
+    }
+  }, []);
 
   useEffect(() => {
     dispatch(userCpanelAction.getRoles.request());
-
-    if (Object.keys(parse(location.hash)).length > 0) {
-      handleSearch({});
-    }
 
     return () => dispatch(userCpanelAction.resetState);
   }, []);
@@ -130,16 +145,17 @@ export default function UsersCpanels() {
 
   // Handle success of deleteCpanel action
   useEffect(() => {
+    const data = getValues();
     const { result } = deleteCpanel;
     if (result) {
       const { message } = result;
       toast.success(message);
-      let offset = input.offset;
+      let offset = data.offset;
       let shouldPrevPage = cpanelList.items.length < 2 && offset > 0;
       if (shouldPrevPage) {
         offset -= limit;
       }
-      handleSearch({ recall: !shouldPrevPage, offset });
+      handleSearch(data, offset);
     }
   }, [deleteCpanel.result]);
 
@@ -205,6 +221,7 @@ export default function UsersCpanels() {
           <>
             <Stack direction="row" spacing={2} justifyContent="flex-end">
               <CustomButton
+                sx={{ background: '#0096FF' }}
                 width={70}
                 content="Sửa"
                 onClick={() =>
@@ -212,6 +229,7 @@ export default function UsersCpanels() {
                 }
               />
               <CustomButton
+                sx={{ background: '#47B5FF' }}
                 width={70}
                 content="Vai trò"
                 onClick={() => {
@@ -219,6 +237,7 @@ export default function UsersCpanels() {
                 }}
               />
               <CustomButton
+                sx={{ background: '#47c4ff' }}
                 width={70}
                 content="Xóa"
                 onClick={() => {
@@ -236,49 +255,135 @@ export default function UsersCpanels() {
 
   function handleChange(type) {
     if (type === 'page') {
-      return v => handleSearch({ offset: (v - 1) * limit });
+      return v => {
+        const offset = (v - 1) * limit;
+        const data = getValues();
+        handleSearch(data, offset);
+      };
     }
-    return v => setInput({ ...input, [type]: v });
+    return v => setValue(type, v);
   }
 
   function handleBlur(e) {
     handleChange('keyword')(e.target.value);
   }
 
-  function handleSearch({ recall = false, offset = -1 }) {
-    if (recall) {
-      dispatch(userCpanelAction.getCpanels.request(currentParamsRef.current));
-      return;
-    }
+  function handleSearch(data, offset) {
+    setValue('offset', offset);
+    const filterParams = { ...data, offset };
 
-    const {
-      keyword_type,
-      keyword,
-      status,
-      role_id,
-      is_sales,
-      is_sales_lead,
-      is_sales_account
-    } = input;
-    let buildParams = {
-      keyword_type,
-      keyword,
-      status,
-      role_id: +role_id,
-      offset: input.offset,
-      is_sales: is_sales,
-      is_sales_lead: is_sales_lead,
-      is_sales_account: is_sales_account
-    };
-    if (offset >= 0) {
-      handleChange('offset')(offset);
-      buildParams.offset = offset;
-    }
-    currentParamsRef.current = { ...buildParams };
-    dispatch(userCpanelAction.getCpanels.request(buildParams));
+    dispatch(userCpanelAction.getCpanels.request(filterParams));
 
-    router.push('#' + stringify(buildParams), undefined, { shallow: true });
+    localStorage.setItem(FilterKeys.UsersCpanels, JSON.stringify(filterParams));
+
+    router.push(
+      {
+        pathname: '/users-cpanels',
+        hash: stringify(filterParams)
+      },
+      undefined,
+      { shallow: true }
+    );
   }
+
+  const onClickAdvancedFilter = () => {
+    setOldFilter(getValues());
+    setOpenAdvancedFilter(true);
+  };
+
+  const onClickCloseAdvancedFilter = () => {
+    reset(oldFilter);
+    setOldFilter(undefined);
+    setOpenAdvancedFilter(false);
+  };
+
+  const resetAdvancedFilter = () => {
+    reset({ ...defaultValues });
+  };
+
+  const applyAdvancedFilter = () => {
+    const data = getValues();
+    onSubmit(data);
+    setOpenAdvancedFilter(false);
+  };
+
+  const onSubmit = data => {
+    handleSearch(data, 0);
+  };
+
+  const renderAdvancedFilter = () => (
+    <>
+      <Stack
+        spacing={{ xs: 1, sm: 2, md: 2 }}
+        alignItems="center"
+        justifyContent="center"
+        marginTop={1}
+      >
+        <SelectFilter
+          label="Trạng thái"
+          value={watch('status')}
+          onChange={v => setValue('status', v)}
+          dataSource={StatusFilter_Item}
+          sx={!isMobile ? defaultSxFilterInput : defaultSx}
+          size={defaultSize}
+        />
+
+        <SelectFilter
+          label="Vai trò"
+          value={watch('role_id')}
+          onChange={v => setValue('role_id', v)}
+          dataSource={roleList}
+          size={defaultSize}
+          sx={!isMobile ? defaultSxFilterInput : defaultSx}
+          attribute={RoleFilter_Attribute}
+        />
+
+        <Stack
+          direction="row"
+          spacing={{ xs: 1, sm: 2, md: 2 }}
+          alignItems="center"
+        >
+          <FormControlLabel
+            control={
+              <Checkbox
+                checked={watch('is_sales')}
+                onChange={e => setValue('is_sales', e.target.checked)}
+                inputProps={{ 'aria-label': 'controlled' }}
+                sx={{ width: 50 }}
+              />
+            }
+            label="NVKD"
+          />
+
+          <FormControlLabel
+            control={
+              <Checkbox
+                checked={watch('is_sales_lead')}
+                onChange={e => setValue('is_sales_lead', e.target.checked)}
+                inputProps={{ 'aria-label': 'controlled' }}
+                sx={{ width: 50 }}
+                disabled={watch('is_sales_account') ? true : false}
+              />
+            }
+            label="Lead"
+          />
+
+          <FormControlLabel
+            control={
+              <Checkbox
+                checked={watch('is_sales_account')}
+                onChange={e => setValue('is_sales_account', e.target.checked)}
+                inputProps={{ 'aria-label': 'controlled' }}
+                sx={{ width: 50 }}
+                disabled={watch('is_sales_lead') ? true : false}
+              />
+            }
+            label="Account"
+          />
+        </Stack>
+      </Stack>
+    </>
+  );
 
   // Loading initial
   if (getRoles.loading || !roleList) {
@@ -287,130 +392,155 @@ export default function UsersCpanels() {
 
   return (
     <Page BreadcrumbRender={<BreadCrumb options={BC_data} />}>
-      <CustomButton
-        content="Thêm mới"
-        theme="buttonCreateSm"
-        onClick={() => router.push(router.pathname + '/add')}
-        sx={{ marginBottom: '10px' }}
-      />
-
       <BackdropLoading loading={getCpanels.loading} />
-      <Box fullWidth>
-        {/* Filter */}
-        <Stack
-          direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
-          spacing={{ xs: 1, sm: 2, md: 2 }}
-          alignItems="center"
+      {/* Filter */}
+      <Stack mb={1}>
+        <Dialog
+          open={openAdvancedFilter}
+          onClose={onClickCloseAdvancedFilter}
+          fullWidth={isMobile ? false : true}
+          fullScreen={isMobile ? true : false}
+          scroll="body"
         >
-          <SelectFilter
-            sx={!isMobile ? { flexBasis: '20%' } : defaultSx}
-            size={defaultSize}
-            dataSource={KeywordTypeFilter_Item}
-            label="Loại từ khóa"
-            onChange={handleChange('keyword_type')}
-            value={input.keyword_type}
-          />
+          <Stack p="0 16px 0 16px">
+            <DialogTitle sx={{ padding: '8px 16px' }}>
+              <Stack
+                spacing={2}
+                direction="row"
+                justifyContent="space-between"
+                alignItems="center"
+              >
+                {isMobile ? (
+                  <ArrowBackIosIcon
+                    onClick={onClickCloseAdvancedFilter}
+                    sx={{ cursor: 'pointer' }}
+                  />
+                ) : (
+                  <div></div>
+                )}
 
-          <TextField
-            size={defaultSize}
-            sx={!isMobile ? { flexBasis: '20%' } : defaultSx}
-            label="Từ khóa"
-            variant="outlined"
-            placeholder="Nhập vào từ khóa"
-            onBlur={handleBlur}
-            defaultValue={input.keyword}
-          />
+                <Typography
+                  variant="h6"
+                  sx={{ padding: '6px 8px' }}
+                  fontWeight="bold"
+                >
+                  Bộ lọc
+                </Typography>
 
-          <SelectFilter
-            sx={!isMobile ? { flexBasis: '20%' } : defaultSx}
-            size={defaultSize}
-            dataSource={StatusFilter_Item}
-            label="Trạng thái"
-            onChange={handleChange('status')}
-            value={input.status}
-          />
+                <Typography
+                  component="span"
+                  onClick={resetAdvancedFilter}
+                  variant="subtitle1"
+                  fontSize="16px"
+                  sx={{
+                    color: '#ff641e',
+                    cursor: 'pointer'
+                  }}
+                >
+                  Xóa bộ lọc
+                </Typography>
+              </Stack>
+            </DialogTitle>
 
-          <SelectFilter
-            sx={!isMobile ? { flexBasis: '20%' } : defaultSx}
-            size={defaultSize}
-            dataSource={roleList}
-            label="Vai trò"
-            onChange={handleChange('role_id')}
-            value={input.role_id}
-            attribute={RoleFilter_Attribute}
-          />
+            <DialogContent sx={{ maxHeight: 450 }}>
+              {renderAdvancedFilter()}
+            </DialogContent>
 
+            <DialogActions sx={{ justifyContent: 'center' }}>
+              <CustomButton
+                content="Áp dụng"
+                width={defaultSx.width}
+                onClick={applyAdvancedFilter}
+                sx={{ borderRadius: '24px' }}
+              />
+            </DialogActions>
+          </Stack>
+        </Dialog>
+      </Stack>
+      <form onSubmit={handleSubmit(onSubmit)}>
+        <>
           <Stack
-            direction="row"
+            direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
             spacing={{ xs: 1, sm: 2, md: 2 }}
             alignItems="center"
           >
-            <FormControlLabel
-              control={
-                <Checkbox
-                  checked={input.is_sales}
-                  onChange={e =>
-                    setInput({ ...input, is_sales: e.target.checked })
-                  }
-                  inputProps={{ 'aria-label': 'controlled' }}
-                  sx={{ width: 50 }}
-                />
-              }
-              label="NVKD"
-            />
+            <EachRowFilterWrapper isMobile={isMobile}>
+              {!isMobile ? (
+                <FilterButton onClick={onClickAdvancedFilter} />
+              ) : (
+                ''
+              )}
 
-            <FormControlLabel
-              control={
-                <Checkbox
-                  checked={input.is_sales_lead}
-                  onChange={e =>
-                    setInput({ ...input, is_sales_lead: e.target.checked })
-                  }
-                  inputProps={{ 'aria-label': 'controlled' }}
-                  sx={{ width: 50 }}
-                  disabled={input.is_sales_account ? true : false}
-                />
-              }
-              label="Lead"
-            />
+              <SelectFilter
+                sx={!isMobile ? { flexBasis: '20%' } : defaultSx}
+                size={defaultSize}
+                dataSource={KeywordTypeFilter_Item}
+                label="Loại từ khóa"
+                onChange={handleChange('keyword_type')}
+                value={watch('keyword_type')}
+              />
 
-            <FormControlLabel
-              control={
-                <Checkbox
-                  checked={input.is_sales_account}
-                  onChange={e =>
-                    setInput({ ...input, is_sales_account: e.target.checked })
-                  }
-                  inputProps={{ 'aria-label': 'controlled' }}
-                  sx={{ width: 50 }}
-                  disabled={input.is_sales_lead ? true : false}
+              <FormControl sx={defaultSx}>
+                <Controller
+                  name="keyword"
+                  control={control}
+                  render={({ field }) => (
+                    <TextField
+                      {...field}
+                      size={defaultSize}
+                      sx={!isMobile ? { flexBasis: '20%' } : defaultSx}
+                      label="Từ khóa"
+                      variant="outlined"
+                      placeholder="Nhập vào từ khóa"
+                      onChange={handleBlur}
+                      value={watch('keyword')}
+                    />
+                  )}
                 />
-              }
-              label="Account"
-            />
+              </FormControl>
+
+              <ButtonFilterWrapper>
+                <CustomButton
+                  type="submit"
+                  theme="buttonSearchSm"
+                  content="Tìm kiếm"
+                  showOnlyStartIcon={isMobile}
+                  sx={!isMobile ? null : { width: '34px' }}
+                />
+
+                <CustomButton
+                  content="Thêm mới"
+                  theme="buttonCreateSm"
+                  onClick={() => router.push(router.pathname + '/add')}
+                  sx={!isMobile ? null : { width: '34px' }}
+                  showOnlyStartIcon={isMobile}
+                />
+
+                {isMobile ? (
+                  <FilterButton onClick={onClickAdvancedFilter} />
+                ) : (
+                  ''
+                )}
+              </ButtonFilterWrapper>
+            </EachRowFilterWrapper>
           </Stack>
-          <CustomButton
-            theme="buttonSearchSm"
-            content="Tìm kiếm"
-            onClick={() => handleSearch({ offset: 0, recall: false })}
-          />
-        </Stack>
-      </Box>
+        </>
+      </form>
+
       <Box
         fullWidth
         isPadding={false}
-        style={{ marginBottom: -14, overflow: 'visible' }}
+        style={{ marginBottom: -14, marginTop: 24, overflow: 'visible' }}
       >
         <SimpleTable
           total={cpanelList?.total}
           columns={columns}
           rows={cpanelList?.items}
-          page={1 + Math.floor(input?.offset / limit)}
+          page={1 + Math.floor(watch('offset') / limit)}
           count={Math.ceil(cpanelList?.total / limit)}
           onPageChange={handleChange('page')}
         />
       </Box>
-
       {/* Confirmations */}
       <Confirmation
         title="Xác nhận xóa"
