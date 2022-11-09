@@ -14,7 +14,7 @@ import {
   Confirmation
 } from 'components/common';
 import { Box, Page, BreadCrumb } from 'components/layout/common';
-import { useEffect, useState, Fragment, useCallback } from 'react';
+import { useEffect, useState, Fragment } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { stringify } from 'query-string';
@@ -30,8 +30,8 @@ import {
 } from 'redux/actions';
 import { Close } from '@mui/icons-material';
 import { useIsMobile } from 'hooks';
-import ReferTypeFilter from 'pages/seos/refer_type_filter';
-import CategoryFilter from 'pages/seos/category-filter';
+import ReferTypeFilter from 'components/seo/refer-type-filter';
+import CategoryFilter from 'components/seo/category-filter';
 
 const ITEM_HEIGHT = 48;
 const ITEM_PADDING_TOP = 8;
