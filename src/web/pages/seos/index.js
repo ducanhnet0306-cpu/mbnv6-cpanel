@@ -28,6 +28,7 @@ import { Close } from '@mui/icons-material';
 import { useIsMobile } from 'hooks';
 import Head from 'next/head';
 import { MSG_TYPES } from 'utils';
+import SeoPopupInfo from 'components/seo/seo-popup-info';
 
 const defaultSize = 'small';
 const defaultSpacing = 2;
@@ -141,6 +142,8 @@ const Seos = () => {
 
   const [districts, setDistricts] = useState([]);
   const [referTypeCode, setReferTypeCode] = useState('');
+  const [showDetail, setShowDetail] = useState(false);
+  const [seo, setSeo] = useState(null);
 
   const { reset, handleSubmit, watch, setValue, getValues } = useForm({
     defaultValues,
@@ -170,11 +173,20 @@ const Seos = () => {
               );
             }}
           />
+
           <CustomButton
             content={publish ? 'Ẩn' : 'Hiện'}
             onClick={() =>
               dispatch(seoAction.publish.request({ id, is_publish: !publish }))
             }
+          />
+
+          <CustomButton
+            content="Chi tiết"
+            onClick={() => {
+              setSeo(item);
+              setShowDetail(true);
+            }}
           />
         </Stack>
       </>
@@ -235,7 +247,6 @@ const Seos = () => {
   };
 
   const onDistrictsChange = districtId => {
-    console.log('districtId :>> ', districtId);
     if (districtId > 0) {
       getDataForFilter(districtId);
     } else {
@@ -504,6 +515,11 @@ const Seos = () => {
 
   const onSubmit = values => {
     fetchData(values, 0, defaultLimit);
+  };
+
+  const onCloseDetail = () => {
+    setShowDetail(false);
+    setSeo(null);
   };
 
   // Render
@@ -885,6 +901,8 @@ const Seos = () => {
             onPageChange={onPageChange}
           />
         </Box>
+
+        <SeoPopupInfo open={showDetail} seo={seo} onClose={onCloseDetail} />
       </Page>
     </>
   );
