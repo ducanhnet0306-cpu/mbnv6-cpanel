@@ -68,7 +68,7 @@ export const MultiInput = forwardRef((props, ref) => {
   };
 
   return (
-    <Stack spacing={1}>
+    <Stack spacing={1} sx={rest.sx}>
       <TextField
         {...rest}
         onKeyDown={onKeyDown}
