@@ -2,6 +2,9 @@ import {
   Autocomplete,
   Dialog,
   FormControl,
+  InputLabel,
+  MenuItem,
+  Select,
   Stack,
   TextField,
   Typography
@@ -17,28 +20,36 @@ import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { cityAction, streetAction } from 'redux/actions';
 import { resources } from 'resources';
-import { MSG_TYPES, parseHashLocation } from 'utils';
+import { FilterKeys, MSG_TYPES, parseHashLocation } from 'utils';
 import { BackdropLoading, SimpleTable } from 'components/common';
 import { Close } from '@mui/icons-material';
 import { useIsMobile } from 'hooks';
 
 const defaultSize = 'small';
 const defaultSpacing = 3;
-const defaultSx = { width: 300 };
+const defaultSx = { width: 300, background: 'white' };
 const defaultLimit = 20;
 const defaultPage = 1;
 const BC_data = [{ label: 'Đường(Chưa duyệt)' }];
 
 const formDefaultValues = {
-  keyword: ''
+  keyword: '',
+  city_id: '',
+  district_id: ''
+};
+
+const MenuProps = {
+  PaperProps: {
+    style: {
+      maxHeight: 380
+    }
+  }
 };
 
 const StreetsUnapprove = () => {
   const dispatch = useDispatch();
   const router = useRouter();
-  const {
-    citiesConfig: { citiesConfigs }
-  } = useSelector(state => state.city);
+  const { cities, districts } = useSelector(state => state.city);
   const {
     getUnapproveStreets: {
       pageCount,
@@ -56,6 +67,7 @@ const StreetsUnapprove = () => {
   const [openConfirmation, setOpenConfirmation] = useState(false);
   const [streetId, setStreetId] = useState();
   const [newStreetId, setNewStreetId] = useState();
+  // const [districts, setDistricts] = useState([]);
   //   const [idToDelete, setIdToDelete] = useState(null);
   const { control, handleSubmit, reset, getValues, watch, setValue } = useForm({
     defaultValues: formDefaultValues,
@@ -63,11 +75,12 @@ const StreetsUnapprove = () => {
   });
   const isMobile = useIsMobile();
 
-  // Fetch cities config.
+  const citiesOptions = [{ id: 0, name: 'Tất cả' }, ...cities];
+  const districtsOptions = [{ id: 0, name: 'Tất cả' }, ...districts];
+
+  // Fetch cities.
   useEffect(() => {
-    if (!citiesConfigs) {
-      dispatch(cityAction.getCitiesConfig.request());
-    }
+    dispatch(cityAction.getCities.request());
   }, []);
 
   //Sau khi "Duyệt" sẽ load lại trang
@@ -125,9 +138,27 @@ const StreetsUnapprove = () => {
     }
   }, [getStreetsMessage]);
 
+  // Get filter from localStorage and fetch data
+  useEffect(() => {
+    const dataFilter = localStorage.getItem(FilterKeys.StreetsUnapprove);
+    const dataFilterParse = JSON.parse(dataFilter);
+    if (dataFilterParse) {
+      router.push(
+        { pathname: '/street-unapprove', hash: stringify(dataFilterParse) },
+        undefined,
+        {
+          shallow: true
+        }
+      );
+      filterData(dataFilterParse);
+      reset({ ...formDefaultValues, ...dataFilterParse });
+    }
+  }, []);
+
   // Dispatch get streetsUnapprove.
   const filterData = data => {
     dispatch(streetAction.getUnapproveStreets.request(data));
+    localStorage.setItem(FilterKeys.StreetsUnapprove, JSON.stringify(data));
   };
   const onSubmit = data => {
     // Reset trang đầu tiên.
@@ -182,20 +213,26 @@ const StreetsUnapprove = () => {
     setOpenConfirmation(false);
   };
 
+  const onCityChange = newCity => {
+    const { id } = newCity;
+    if (newCity) {
+      setValue('city_id', id);
+      if (id) {
+        dispatch(cityAction.getDistrictsByCityId.request({ cityId: id }));
+      }
+      setValue('district_id', districtsOptions[0]?.id);
+    }
+  };
+
   const columns = useMemo(
     () => [
       { id: 'index', type: 'index', label: 'Stt', minWidth: 30 },
-      { label: 'Tỉnh/thành', id: 'city_name', width: 170 },
-      { label: 'Quận/huyện', id: 'district_name', width: 170 },
-      { label: 'Tên đường', id: 'name', width: 170 },
+      { label: 'Tỉnh/thành', id: 'city_name', minWidth: 170 },
+      { label: 'Quận/huyện', id: 'district_name', minWidth: 170 },
+      { label: 'Tên đường', id: 'name', minWidth: 170 },
       {
         label: 'Ngày tạo',
         id: 'created',
-        type: 'datetime'
-      },
-      {
-        label: 'Ngày cập nhật',
-        id: 'updated',
         type: 'datetime'
       },
       {
@@ -211,10 +248,15 @@ const StreetsUnapprove = () => {
             >
               <CustomButton
                 content="Duyệt"
+                sx={{ background: '#0096FF' }}
                 onClick={() => onApprove(item.id)}
               />
 
-              <CustomButton content="Xóa" onClick={() => onDelete(item)} />
+              <CustomButton
+                content="Xóa"
+                sx={{ background: '#47B5FF' }}
+                onClick={() => onDelete(item)}
+              />
             </Stack>
           );
         }
@@ -222,6 +264,8 @@ const StreetsUnapprove = () => {
     ],
     []
   );
+
+  console.log('citiesOptions: ', citiesOptions);
 
   return (
     <>
@@ -232,31 +276,66 @@ const StreetsUnapprove = () => {
       <BackdropLoading loading={loading} />
 
       <Page BreadcrumbRender={<BreadCrumb options={BC_data} />}>
-        <Box fullWidth>
-          <form onSubmit={handleSubmit(onSubmit)}>
-            <Stack
-              direction={{ xs: 'column', sm: 'row' }}
-              spacing={{ xs: 1, sm: 2, md: 2 }}
-              alignItems="center"
-            >
-              <FormControl sx={!isMobile ? defaultSx : { width: '200px' }}>
-                <Controller
-                  name="keyword"
-                  control={control}
-                  render={({ field }) => (
-                    <TextField {...field} label="Từ khóa" size={defaultSize} />
-                  )}
-                />
-              </FormControl>
+        <form onSubmit={handleSubmit(onSubmit)}>
+          <Stack
+            direction={{ xs: 'column', sm: 'row' }}
+            spacing={{ xs: 1, sm: 2, md: 2 }}
+            alignItems="center"
+            mb={1}
+          >
+            <Autocomplete
+              id="city_id"
+              options={citiesOptions}
+              renderInput={params => (
+                <TextField {...params} label="Tỉnh/thành" variant="outlined" />
+              )}
+              getOptionLabel={option => option.name}
+              isOptionEqualToValue={(option, value) => option.id === value.id}
+              onChange={(_event, newCity) => onCityChange(newCity)}
+              defaultValue={citiesOptions[0]}
+              style={defaultSx}
+              size={defaultSize}
+            />
 
-              <CustomButton
-                type="submit"
-                content="Tìm kiếm"
-                theme="buttonSearchSm"
+            <FormControl sx={defaultSx} size={defaultSize}>
+              <InputLabel id="district_label">Quận/huyện</InputLabel>
+              <Controller
+                name="district_id"
+                control={control}
+                render={({ field }) => (
+                  <Select
+                    {...field}
+                    labelId="district_label"
+                    label="Quận/huyện"
+                    MenuProps={MenuProps}
+                  >
+                    {districtsOptions.map(item => (
+                      <MenuItem key={item.id} value={item.id}>
+                        {item.name}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                )}
               />
-            </Stack>
-          </form>
-        </Box>
+            </FormControl>
+
+            <FormControl sx={defaultSx}>
+              <Controller
+                name="keyword"
+                control={control}
+                render={({ field }) => (
+                  <TextField {...field} label="Tên đường" size={defaultSize} />
+                )}
+              />
+            </FormControl>
+
+            <CustomButton
+              type="submit"
+              content="Tìm kiếm"
+              theme="buttonSearchSm"
+            />
+          </Stack>
+        </form>
 
         <Box
           fullWidth

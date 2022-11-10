@@ -275,5 +275,6 @@ export const FilterKeys = {
   Classifieds: 'classifieds',
   Users: 'users',
   Agents: 'agents',
-  UsersCpanels: 'usersCpanel'
+  UsersCpanels: 'usersCpanel',
+  StreetsUnapprove: 'streets-unapprove'
 };
