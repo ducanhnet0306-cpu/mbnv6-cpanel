@@ -1,10 +1,12 @@
-import { v4 as uuid } from 'uuid';
 import { yupResolver } from '@hookform/resolvers/yup';
-
-import { DatePicker } from '@mui/lab';
 import { Checkbox, FormControlLabel, Stack, TextField } from '@mui/material';
-import { CustomButton, BackdropLoading } from 'components/common';
-import InfoChip from 'components/common/infochip';
+import {
+  CustomButton,
+  BackdropLoading,
+  CollapseList,
+  CollapseListItem,
+  MultiInput
+} from 'components/common';
 import { useRouter } from 'next/router';
 import { parse } from 'query-string';
 import { useEffect } from 'react';
@@ -12,527 +14,331 @@ import { Controller, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { seoAction } from 'redux/actions';
-import { resources } from 'resources';
-import { ReferTypeConst } from 'services';
-import { MSG_TYPES } from 'utils';
 import * as yup from 'yup';
-import EditorWrapper from './editor';
-import { InfoSeo } from './info-seo';
 import { BreadCrumb, Page } from 'components/layout/common';
 import Head from 'next/head';
 import { useIsMobile } from 'hooks';
+import { MSG_TYPES } from 'utils';
 
 const defaultSpacing = 2;
-const defaultSx2 = { width: 150 };
-const defaultSxColor = { backgroundColor: '#fff' };
-
-const defaultDateFormat = 'dd/MM/yyyy';
+const defaultSize = 'small';
+const defaultSx = { backgroundColor: '#fff', width: '100%' };
 
 const defaultValues = {
+  id: 0,
   page_id: 0,
   category_id: 0,
   city_id: 0,
   district_id: 0,
   refer_type_id: 0,
   refer_id: 0,
-  name: '',
+  seo_template_id: 0,
+  seo_type_id: 0,
+  category_ids: [],
   url: '',
+  hash_url: '',
+  name: '',
   anchor_text: '',
+  suggests: [],
+  breadcrumb: '',
   title: '',
   head_title: '',
   keyword: '',
   description: '',
   footer: '',
-  data: '',
-  publish: false,
-  is_approved: false,
+  og_image: '',
+  canonical: '',
+  seo_template_data: '',
+  filter: '',
+  redirects: '',
   weight: 0,
-  popular: false,
-  sort: 0,
-  is_auto: false,
-  is_inherited: false
+  publish: true,
+  is_inherited: true,
+  is_auto: true,
+  popular: true,
+  is_changed: true,
+  is_indexed: true,
+  created_by: 0,
+  updated_by: 0,
+  generated_at: '',
+  created: '',
+  updated: '',
+  sitemap_index: '',
+  sitemap_changefreq: '',
+  sitemap_priority: '',
+  sitemap_sort: ''
 };
-const schema = yup
-  .object({
-    sort: yup.number().typeError(resources.common.sortIsInvalid),
-    weight: yup.number().typeError(resources.common.weightIsInvalid)
-  })
-  .required();
 
-const refer_type_id = ReferTypeConst.POSTS;
+const schema = yup.object({}).required();
 
-export function Seo({ mode }) {
+export function Seo({ isAdd }) {
   const router = useRouter();
-
-  const handleChange = (event, field) => {
-    const { id } = result;
-    const is_approved = event.target.checked;
-    dispatch(seoAction.putSeoApprove.request({ id, is_approved }));
-
-    field.onChange(event);
-  };
-
   const dispatch = useDispatch();
   const isMobile = useIsMobile();
-  const {
-    addSeo,
-    putSeo,
-    getSeo,
-    putSeoApprove: seoApproveMessage
-  } = useSelector(x => x.seo);
-  const { result } = getSeo;
+
+  const pageTitle = isAdd ? 'Thêm mới SEO' : 'Cập nhật SEO';
+
+  const { getSeo, addSeo, putSeo } = useSelector(state => state.seo);
 
   const {
     control,
     handleSubmit,
     reset,
     getValues,
-    formState: { errors, isSubmitting, isDirty }
+    formState: { isSubmitting }
   } = useForm({
     mode: 'onBlur',
     defaultValues: defaultValues,
     resolver: yupResolver(schema)
   });
 
-  const isEdit = mode === 'edit';
-
+  // Clear state when unmount.
   useEffect(() => {
-    const {
-      id,
-      page_id = 0,
-      category_id = 0,
-      city_id = 0,
-      district_id = 0,
-      refer_type_id = 0,
-      refer_id = 0
-    } = parse(location.hash, { parseNumbers: true });
-    if (!isEdit) {
-      const buildParams = {
-        ...defaultValues,
-        page_id,
-        category_id,
-        city_id,
-        district_id,
-        refer_type_id,
-        refer_id,
-        url: 'chinh-sua-lai-' + uuid()
-      };
-      dispatch(seoAction.addSeo.request(buildParams));
-    } else {
-      dispatch(seoAction.getSeo.request({ id }));
-    }
-
-    //setId(id);
-    return () => {
-      dispatch(seoAction.resetState);
-    };
+    return () => dispatch(seoAction.resetAddUpdatePage());
   }, []);
 
   useEffect(() => {
-    if (seoApproveMessage.content) {
-      const { content, type } = seoApproveMessage;
-      toast(content, { type });
-      // Fetch lại data.
-      if (type === MSG_TYPES.SUCCESS) {
-        const { id } = result;
-        dispatch(seoAction.getSeo.request({ id }));
+    if (location.hash) {
+      const { id } = parse(location.hash, { parseNumbers: true });
+      if (id) {
+        fetchSeo(id);
       }
     }
-  }, [seoApproveMessage]);
+  }, []);
 
-  // Handle initial data successfully
   useEffect(() => {
-    if (result) {
-      reset({ ...result });
+    const { type, content } = getSeo.message;
+    if (content) {
+      toast(content, { type });
     }
-  }, [result]);
 
-  // Handle error of getSeo action
+    if (getSeo.result) {
+      reset({ ...defaultValues, ...getSeo.result });
+    }
+  }, [getSeo]);
+
   useEffect(() => {
-    const {
-      message: { type, message },
-      loading
-    } = getSeo;
-    if (!loading && type) {
-      toast.error(message);
+    const { type, content } = addSeo.message;
+    if (content) {
+      toast(content, { type });
     }
-  }, [getSeo.loading]);
+  }, [addSeo]);
 
-  // Handle error of addSeo action
   useEffect(() => {
-    const {
-      message: { type, message },
-      loading
-    } = addSeo;
-    if (!loading && type) {
-      toast.error(message);
-      setTimeout(() => {
-        router.back();
-      }, 10);
+    const { type, content } = putSeo.message;
+    if (content) {
+      toast(content, { type });
+
+      if (type === MSG_TYPES.SUCCESS) {
+        fetchSeo(getValues('id'));
+      }
     }
-  }, [addSeo.loading]);
+  }, [putSeo]);
 
-  // Handle error of putSeo action
-  useEffect(() => {
-    const {
-      message: { type, message },
-      loading
-    } = putSeo;
-    if (!loading && type) {
-      toast.error(message);
-    }
-  }, [putSeo.loading]);
-
-  // Handle success of addSeo action
-  useEffect(() => {
-    const { result } = addSeo;
-    if (result) {
-      const { message, id } = result;
-      setTimeout(() => {
-        router.replace('./edit#id=' + id);
-      }, 10);
-    }
-  }, [addSeo.result]);
-
-  // Handle success of putSeo action
-  useEffect(() => {
-    const { result } = putSeo;
-    if (result) {
-      const { id } = result;
-      toast.success('Cập nhật thành công');
-      dispatch(seoAction.getSeo.request({ id }));
-    }
-  }, [putSeo.result]);
-
-  const onSubmit = (data, e) => {
-    e.preventDefault();
-
-    const buildParams = {
-      ...data,
-      footer:
-        tinymce.activeEditor != null ? tinymce.activeEditor.getContent() : ''
-    };
-
-    if (isEdit) {
-      dispatch(seoAction.putSeo.request(buildParams));
+  const onSubmit = values => {
+    if (isAdd) {
+      dispatch(seoAction.addSeo.request(values));
+    } else {
+      dispatch(seoAction.putSeo.request(values));
     }
   };
 
-  if (isEdit) {
-    if (getSeo.loading) {
-      return <BackdropLoading loading={getSeo.loading} />;
-    }
-    if (!result) {
-      return '';
-    }
-  } else {
-    return <BackdropLoading loading />;
-  }
+  const fetchSeo = id => {
+    dispatch(seoAction.getSeo.request({ id }));
+  };
+
+  const getLoading = () => getSeo.loading;
 
   return (
     <>
-      <Head>{isEdit ? <title>Cập nhật</title> : <title>Thêm mới</title>}</Head>
-      <Page
-        BreadcrumbRender={
-          <BreadCrumb
-            options={[isEdit ? { label: 'Cập nhật' } : { label: 'Thêm mới' }]}
-          />
-        }
-      >
+      <Head>
+        <title>{pageTitle}</title>
+      </Head>
+
+      <BackdropLoading loading={getLoading()} />
+
+      <Page BreadcrumbRender={<BreadCrumb options={[{ label: pageTitle }]} />}>
         <Stack spacing={defaultSpacing}>
-          {/* Info */}
-          <Stack
-            mb={2}
-            gap={2}
-            direction="row"
-            flexWrap="wrap"
-            justifyContent="center"
-          >
-            <InfoSeo mode={mode} />
-          </Stack>
-
-          {/* Editable */}
-          <form id="form" onSubmit={handleSubmit(onSubmit)}>
+          <form onSubmit={handleSubmit(onSubmit)}>
             <Stack spacing={defaultSpacing} direction="column">
-              <Controller
-                name="is_inherited"
-                control={control}
-                render={({ field: { onChange, onBlur, value, ref } }) => (
-                  <FormControlLabel
-                    control={
-                      <Checkbox
-                        onChange={onChange}
-                        checked={value}
-                        inputRef={ref}
-                        sx={defaultSxColor}
-                      />
-                    }
-                    label="Kế thừa"
-                  />
-                )}
-              />
-              {!getValues('is_inherited') && (
-                <>
+              <CollapseList title="Gợi ý">
+                <CollapseListItem>
                   <Controller
-                    name="title"
+                    name="anchor_text"
                     control={control}
-                    render={({ field: { onChange, onBlur, value, ref } }) => (
+                    render={({ field }) => (
                       <TextField
-                        label="title"
-                        onChange={onChange}
-                        onBlur={onBlur}
-                        value={value}
-                        inputRef={ref}
-                        sx={defaultSxColor}
-                        multiline
-                        minRows={3}
+                        {...field}
+                        label="anchor_text"
+                        inputRef={field.ref}
+                        sx={defaultSx}
+                        size={defaultSize}
                       />
                     )}
                   />
-                  <Controller
-                    name="head_title"
-                    control={control}
-                    render={({ field: { onChange, onBlur, value, ref } }) => (
-                      <TextField
-                        label="head_title"
-                        onChange={onChange}
-                        onBlur={onBlur}
-                        value={value}
-                        inputRef={ref}
-                        sx={defaultSxColor}
-                        multiline
-                        minRows={3}
-                      />
-                    )}
-                  />
-                </>
-              )}
-              <Controller
-                name="name"
-                control={control}
-                render={({ field: { onChange, onBlur, value, ref } }) => (
-                  <TextField
-                    label="name"
-                    onChange={onChange}
-                    onBlur={onBlur}
-                    value={value}
-                    inputRef={ref}
-                    sx={defaultSxColor}
-                    multiline
-                    minRows={3}
-                  />
-                )}
-              />
-              <Controller
-                name="url"
-                control={control}
-                render={({ field: { onChange, onBlur, value, ref } }) => (
-                  <TextField
-                    label="url"
-                    onChange={onChange}
-                    onBlur={onBlur}
-                    value={value}
-                    inputRef={ref}
-                    sx={defaultSxColor}
-                    multiline
-                    minRows={3}
-                  />
-                )}
-              />
-              <Controller
-                name="anchor_text"
-                control={control}
-                render={({ field: { onChange, onBlur, value, ref } }) => (
-                  <TextField
-                    label="anchor_text"
-                    onChange={onChange}
-                    onBlur={onBlur}
-                    value={value}
-                    inputRef={ref}
-                    sx={defaultSxColor}
-                    multiline
-                    minRows={3}
-                  />
-                )}
-              />
+                </CollapseListItem>
 
-              {!getValues('is_inherited') && (
-                <>
+                <CollapseListItem>
                   <Controller
-                    name="keyword"
+                    name="suggests"
                     control={control}
-                    render={({ field: { onChange, onBlur, value, ref } }) => (
-                      <TextField
-                        label="keyword"
-                        onChange={onChange}
-                        onBlur={onBlur}
-                        value={value}
-                        inputRef={ref}
-                        sx={defaultSxColor}
-                        multiline
-                        minRows={3}
+                    render={({ field }) => (
+                      <MultiInput
+                        {...field}
+                        label="suggests"
+                        sx={defaultSx}
+                        size={defaultSize}
                       />
                     )}
                   />
-                  <Controller
-                    name="description"
-                    control={control}
-                    render={({ field: { onChange, onBlur, value, ref } }) => (
-                      <TextField
-                        label="description"
-                        onChange={onChange}
-                        onBlur={onBlur}
-                        value={value}
-                        inputRef={ref}
-                        sx={defaultSxColor}
-                        multiline
-                        minRows={3}
-                      />
-                    )}
-                  />
-                </>
-              )}
-              <Controller
-                name="sort"
-                control={control}
-                render={({ field: { value, name, ref, onBlur, onChange } }) => (
-                  <TextField
-                    inputProps={{
-                      min: 0
-                    }}
-                    type="number"
-                    id={name}
-                    label="Sort"
-                    value={value}
-                    onBlur={onBlur}
-                    onChange={onChange}
-                    error={!!errors.sort}
-                    helperText={errors.sort ? errors.sort?.message : ''}
-                    inputRef={ref}
-                    sx={defaultSxColor}
-                  />
-                )}
-              />
-              <Controller
-                name="weight"
-                control={control}
-                render={({ field: { value, name, ref, onBlur, onChange } }) => (
-                  <TextField
-                    inputProps={{
-                      min: 0
-                    }}
-                    type="number"
-                    id={name}
-                    label="Weight"
-                    value={value}
-                    onBlur={onBlur}
-                    onChange={onChange}
-                    error={!!errors.weight}
-                    helperText={errors.weight ? errors.weight?.message : ''}
-                    inputRef={ref}
-                    sx={defaultSxColor}
-                  />
-                )}
-              />
-              {!getValues('is_inherited') && (
-                <EditorWrapper
-                  refer_id={result?.id}
-                  refer_type_id={refer_type_id}
-                  footer={result?.footer || ''}
-                />
-              )}
-            </Stack>
-            <Stack mt={2} gap={2} direction="row" flexWrap="wrap">
-              <Controller
-                name="popular"
-                control={control}
-                render={({ field: { onChange, onBlur, value } }) => (
-                  <FormControlLabel
-                    control={<Checkbox onChange={onChange} checked={value} />}
-                    label="popular"
-                    sx={defaultSx2}
-                  />
-                )}
-              />
-              <Controller
-                name="publish"
-                control={control}
-                render={({ field: { onChange, onBlur, value, ref } }) => (
-                  <FormControlLabel
-                    control={
-                      <Checkbox
-                        onChange={onChange}
-                        checked={value}
-                        inputRef={ref}
-                      />
-                    }
-                    label="publish"
-                    sx={defaultSx2}
-                  />
-                )}
-              />
+                </CollapseListItem>
 
-              {isEdit && (
-                <>
+                <CollapseListItem>
                   <Controller
-                    name="is_approved"
+                    name="weight"
+                    control={control}
+                    render={({ field }) => (
+                      <TextField
+                        {...field}
+                        label="weight"
+                        inputRef={field.ref}
+                        sx={defaultSx}
+                        size={defaultSize}
+                      />
+                    )}
+                  />
+                </CollapseListItem>
+
+                <CollapseListItem>
+                  <Controller
+                    name="popular"
                     control={control}
                     render={({ field }) => (
                       <FormControlLabel
+                        label="popular"
                         control={
                           <Checkbox
-                            onChange={e => handleChange(e, field)}
-                            checked={field.value}
+                            {...field}
                             inputRef={field.ref}
+                            sx={defaultSx}
+                            size={defaultSize}
                           />
                         }
-                        label="is_approved"
-                        sx={defaultSx2}
                       />
                     )}
                   />
-                </>
-              )}
+                </CollapseListItem>
+              </CollapseList>
 
-              {result?.is_approved && (
-                <>
+              <CollapseList title="Sitemap">
+                <CollapseListItem>
                   <Controller
-                    name="approved_at"
+                    name="sitemap_index"
                     control={control}
-                    render={({ field: { onChange, onBlur, value, ref } }) => (
-                      <DatePicker
-                        disabled
-                        label="approved_at"
-                        inputFormat={defaultDateFormat}
-                        value={value}
-                        onChange={onChange}
-                        renderInput={p => <TextField {...p} />}
+                    render={({ field }) => (
+                      <FormControlLabel
+                        label="sitemap_index"
+                        control={
+                          <Checkbox
+                            {...field}
+                            inputRef={field.ref}
+                            sx={defaultSx}
+                            size={defaultSize}
+                          />
+                        }
                       />
                     )}
                   />
-                </>
-              )}
+                </CollapseListItem>
+
+                <CollapseListItem>
+                  <Controller
+                    name="sitemap_changefreq"
+                    control={control}
+                    render={({ field }) => (
+                      <TextField
+                        {...field}
+                        label="sitemap_changefreq"
+                        inputRef={field.ref}
+                        sx={defaultSx}
+                        size={defaultSize}
+                      />
+                    )}
+                  />
+                </CollapseListItem>
+
+                <CollapseListItem>
+                  <Controller
+                    name="sitemap_priority"
+                    control={control}
+                    render={({ field }) => (
+                      <TextField
+                        {...field}
+                        label="sitemap_priority"
+                        inputRef={field.ref}
+                        sx={defaultSx}
+                        size={defaultSize}
+                      />
+                    )}
+                  />
+                </CollapseListItem>
+
+                <CollapseListItem>
+                  <Controller
+                    name="sitemap_sort"
+                    control={control}
+                    render={({ field }) => (
+                      <TextField
+                        {...field}
+                        type="number"
+                        label="sitemap_sort"
+                        inputRef={field.ref}
+                        sx={defaultSx}
+                        size={defaultSize}
+                      />
+                    )}
+                  />
+                </CollapseListItem>
+
+                <CollapseListItem>
+                  <Controller
+                    name="redirects"
+                    control={control}
+                    render={({ field }) => (
+                      <TextField
+                        {...field}
+                        label="redirects"
+                        inputRef={field.ref}
+                        sx={defaultSx}
+                        size={defaultSize}
+                      />
+                    )}
+                  />
+                </CollapseListItem>
+              </CollapseList>
+
+              <CollapseListItem>
+                <Controller
+                  name="publish"
+                  control={control}
+                  render={({ field }) => (
+                    <FormControlLabel
+                      label="Publish"
+                      control={
+                        <Checkbox
+                          {...field}
+                          inputRef={field.ref}
+                          sx={defaultSx}
+                          size={defaultSize}
+                        />
+                      }
+                    />
+                  )}
+                />
+              </CollapseListItem>
             </Stack>
 
-            {isEdit && (
-              <>
-                {/* Info */}
-                <Stack gap={2} direction="row" flexWrap="wrap">
-                  <InfoChip
-                    label="tạo"
-                    created_by={result.created_by}
-                    createddate={result.created}
-                  />
-                  <InfoChip
-                    label="cập nhật"
-                    created_by={result.updated_by}
-                    createddate={result.updated}
-                  />
-                </Stack>
-              </>
-            )}
             <Stack
-              mt={2}
               direction="row"
               spacing={defaultSpacing}
               justifyContent={isMobile ? 'space-between' : 'flex-start'}
@@ -542,11 +348,11 @@ export function Seo({ mode }) {
                 theme="buttonBackSm"
                 onClick={() => router.back()}
               />
+
               <CustomButton
-                content={isEdit ? 'Cập nhật' : 'Thêm mới'}
-                theme={isEdit ? 'buttonUpdateSm' : 'buttonCreateSm'}
+                content="Lưu"
+                theme={isAdd ? 'buttonCreateSm' : 'buttonUpdateSm'}
                 disabled={isSubmitting}
-                form="form"
                 type="submit"
               />
             </Stack>

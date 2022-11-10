@@ -13,8 +13,6 @@ export const seoAction = {
   getSeos: { ...createRequestTypes('SEOS_GET_SEOS') },
   deleteSeo: { ...createRequestTypes('SEOS_DELETE_SEO') },
 
-  fakeSeos: { type: 'SEOS_FAKE_SEOS' },
-
   addSeo: { ...createRequestTypes('SEOS_ADD') },
   getSeo: { ...createRequestTypes('SEOS_GET') },
   putSeo: { ...createRequestTypes('SEOS_PUT') },
@@ -30,6 +28,12 @@ export const seoAction = {
   showReport: p => action(seoAction.SHOW_REPORT, { p }),
 
   getCategoryConfig: { ...createRequestTypes('SEOS_GET_CATEGORY_CONFIG') },
+  publish: { ...createRequestTypes('SEOS_PUBLISH') },
+  RESET_STATE_LIST_PAGE: 'SEOS_RESET_STATE_LIST_PAGE',
+  resetStateListPage: () => action(seoAction.RESET_STATE_LIST_PAGE),
+  RESET_ADD_UPDATE_PAGE: 'SEOS_RESET_ADD_UPDATE_PAGE',
+  resetAddUpdatePage: () => action(seoAction.RESET_ADD_UPDATE_PAGE),
+
   saga: {
     *watchAll() {
       const saga = seoAction.saga;
@@ -42,7 +46,8 @@ export const seoAction = {
         saga.watchUploadImageSeo,
         saga.watchGetPageInitial,
         saga.watchGetCategoryConfig,
-        saga.watchPutSeoApprove
+        saga.watchPutSeoApprove,
+        saga.watchPublish
       ];
       yield utilAction.watchAll(items);
     },
@@ -73,6 +78,9 @@ export const seoAction = {
     },
     *watchPutSeoApprove() {
       yield takeEvery(seoAction.putSeoApprove.REQUEST, putSeoApprove);
+    },
+    *watchPublish() {
+      yield takeEvery(seoAction.publish.REQUEST, publish);
     }
   }
 };
@@ -99,3 +107,5 @@ const putSeoApprove = utilAction.bind(
   seoAction.putSeoApprove,
   seoServices.putSeoApprove
 );
+
+const publish = utilAction.bind(seoAction.publish, seoServices.publish);

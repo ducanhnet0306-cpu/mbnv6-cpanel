@@ -78,6 +78,8 @@ const defaultValues = {
   amount: 0
 };
 
+const siteOptions = [{ label: '...', value: 0 }, ...websites];
+
 const DepositSteps = {
   Phone: 0,
   Amount: 1,
@@ -109,7 +111,7 @@ const BankDeposit = () => {
 
   const [phone, setPhone] = useState('');
   const [phoneError, setPhoneError] = useState('');
-  const [siteId, setSiteId] = useState(websites[0].value);
+  const [siteId, setSiteId] = useState(siteOptions[0].value);
 
   const {
     control,
@@ -138,6 +140,7 @@ const BankDeposit = () => {
     const { phone } = parse(location.hash);
     if (phone) {
       setPhone(phone);
+      setSiteId(siteOptions[1].value);
       setPhoneInHash(phone);
       onCheckPhone(phone);
     }
@@ -313,23 +316,7 @@ const BankDeposit = () => {
             sx={buttonSx}
             onClick={handleReset}
           />
-          <TextField
-            select
-            sx={!isMobile ? defaultSx : defaultMaxSx}
-            variant="outlined"
-            label="Site"
-            color="primary"
-            value={siteId}
-            size="small"
-            onChange={event => setSiteId(event.target.value)}
-            disabled={step === DepositSteps.Confirm}
-          >
-            {websites.map(x => (
-              <MenuItem key={x.value} value={x.value}>
-                {x.label}
-              </MenuItem>
-            ))}
-          </TextField>
+
           <form onSubmit={handleSubmit(onSubmit)}>
             <Stack spacing={defaultSpacing}>
               <FormControl fullWidth disabled={step === DepositSteps.Confirm}>
@@ -379,6 +366,24 @@ const BankDeposit = () => {
                       direction={!isMobile ? 'row' : 'column'}
                       spacing={defaultSpacing}
                     >
+                      <TextField
+                        select
+                        sx={!isMobile ? defaultSx : defaultMaxSx}
+                        variant="outlined"
+                        label="Site"
+                        color="primary"
+                        value={siteId}
+                        size="small"
+                        onChange={event => setSiteId(event.target.value)}
+                        disabled={step === DepositSteps.Confirm}
+                      >
+                        {siteOptions.map(x => (
+                          <MenuItem key={x.value} value={x.value}>
+                            {x.label}
+                          </MenuItem>
+                        ))}
+                      </TextField>
+
                       <PhoneInput
                         label="Số điện thoại"
                         sx={!isMobile ? defaultSx : defaultMaxSx}
@@ -393,6 +398,7 @@ const BankDeposit = () => {
                         content="Kiểm tra"
                         loading={getUserLoading}
                         onClick={() => onCheckPhone(phone)}
+                        disabled={siteId === 0}
                       />
                     </Stack>
                   </StepContent>

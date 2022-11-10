@@ -93,7 +93,6 @@ const rootReducer = combineReducers({
   filter: filterReducer,
   reward: rewardReducer,
   news: newsReducer,
-  seo: seoReducer,
   rewardRule: rewardRuleReducer,
   seo: seoReducer,
   wordBlackList: wordBlackListReducer,

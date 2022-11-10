@@ -75,6 +75,7 @@ const CashDeposit = () => {
     const { phone } = parse(location.hash);
     if (phone) {
       setPhone(phone);
+      setSiteId(siteOptions[1].value);
       setPhoneInHash(phone);
       onCheckPhone(phone);
     }
@@ -190,11 +191,11 @@ const CashDeposit = () => {
               <Stack direction={!isMobile ? 'row' : 'column'} spacing={2}>
                 <TextField
                   select
-                  sx={{ width: '25ch' }}
                   variant="outlined"
                   label="Site"
                   color="primary"
                   value={siteId}
+                  sx={!isMobile ? defaultSx : defaultMaxSx}
                   size="small"
                   onChange={event => setSiteId(event.target.value)}
                 >

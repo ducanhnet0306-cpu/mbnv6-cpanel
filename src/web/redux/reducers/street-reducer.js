@@ -292,7 +292,7 @@ export default function streetReducer(state = initialState, action) {
         open: true,
         message: {
           type: 'error',
-          content: error.message
+          content: action.error?.message
         }
       };
     }
