@@ -53,6 +53,7 @@ import { servicePriceReducer } from './service-price-reducer';
 import templateReducer from './template-reducer';
 import classifiedBlogReducer from './classified-blog-reducer';
 import cacheReducer from './cache-reducer';
+import reportReducer from './report-reducer';
 
 const rootReducer = combineReducers({
   city: cityReducer,
@@ -108,7 +109,8 @@ const rootReducer = combineReducers({
   servicePrice: servicePriceReducer,
   template: templateReducer,
   classifiedBlog: classifiedBlogReducer,
-  cache: cacheReducer
+  cache: cacheReducer,
+  report: reportReducer
 });
 
 export default rootReducer;
