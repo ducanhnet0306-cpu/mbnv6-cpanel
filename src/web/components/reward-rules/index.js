@@ -111,7 +111,8 @@ const formDefaultValues = {
   updated_by: '',
   created: '',
   updated: '',
-  reward_coupon_later: RewardCouponLaterStatus.PreUsed
+  reward_coupon_later: RewardCouponLaterStatus.PreUsed,
+  reward_percent: false
 };
 
 const RewardRule = ({ isAdd }) => {
@@ -141,6 +142,7 @@ const RewardRule = ({ isAdd }) => {
     handleSubmit,
     reset,
     getValues,
+    setValue,
     watch,
     setError,
     clearErrors,
@@ -150,6 +152,8 @@ const RewardRule = ({ isAdd }) => {
     resolver: yupResolver(schema),
     mode: 'onBlur'
   });
+
+  const reward_percent = watch('reward_percent');
 
   // Clear all when unmount.
   useEffect(() => {
@@ -217,6 +221,19 @@ const RewardRule = ({ isAdd }) => {
       }
     }
   }, [modifyRewardRuleMessage]);
+
+  useEffect(() => {
+    const reward_type_id = watch('reward_type_id');
+    const rewardType = rewardTypes.find(r => r.id === reward_type_id);
+    if (rewardType) {
+      const is_percent = rewardType.is_percent;
+      setValue('reward_percent', is_percent);
+
+      // Thay đổi reward_rule cần set lại giá trị reward_amounts để validate đúng
+      // loại giá trị (%, value).
+      setValue('reward_amounts', []);
+    }
+  }, [watch('reward_type_id')]);
 
   const getInvoiceTypes = async () => {
     const { response, success } = await invoiceServices.getInvoiceTypes();
@@ -614,8 +631,8 @@ const RewardRule = ({ isAdd }) => {
             render={({ field }) => (
               <SpecificValueRange
                 {...field}
-                isCurrency
-                allowZero
+                isPercentage={reward_percent}
+                allowZero={!reward_percent}
                 numberRange={watch('rule_amounts')}
                 size={defaultSize}
                 sx={defaultSx}

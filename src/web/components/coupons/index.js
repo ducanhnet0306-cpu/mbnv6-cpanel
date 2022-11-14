@@ -90,7 +90,16 @@ const schema = yup
       is: true,
       then: s => s.required(resources.coupon.codeIsRequired)
     }),
-    amount: yup.number().typeError(resources.coupon.amountIsRequired),
+    amount: yup
+      .number()
+      .typeError(resources.coupon.amountIsRequired)
+      .when('is_percent', {
+        is: true,
+        then: s =>
+          s
+            .moreThan(0, resources.coupon.amountIsInvalidPercentage)
+            .max(100, resources.coupon.amountIsInvalidPercentage)
+      }),
     user_id: yup.number().when('is_multi', {
       is: false,
       then: s => s.moreThan(0, resources.coupon.userNotFound)
@@ -271,6 +280,15 @@ const Coupon = ({ isAdd }) => {
   //   }
   // }, [watch('reward_id'), rewards]);
 
+  useEffect(() => {
+    const reward_type_id = watch('reward_type_id');
+    const rewardType = rewardTypes.find(r => r.id === reward_type_id);
+    if (rewardType) {
+      const is_percent = rewardType.is_percent;
+      setValue('is_percent', is_percent);
+    }
+  }, [watch('reward_type_id')]);
+
   const getRewardRules = async () => {
     const { response, success } = await couponServices.getRewardRules();
     if (unmounted === false) {
@@ -328,11 +346,7 @@ const Coupon = ({ isAdd }) => {
 
   const onSubmit = data => {
     if (isAdd) {
-      const body = { ...data };
-      if (body.reward_type_id === RewardType.Percentage) {
-        body.is_percent = true;
-      }
-      dispatch(couponAction.addCoupon.request(body));
+      dispatch(couponAction.addCoupon.request(data));
     } else {
       // dispatch(couponAction.updateCoupon.request(data));
     }
@@ -395,7 +409,7 @@ const Coupon = ({ isAdd }) => {
   const getPhoneHelperText = () =>
     errors.phone?.message || errors.user_id?.message || user?.name;
 
-  // const isValuePercentage = watch('is_percent');
+  const is_percent = watch('is_percent');
   // isMulti là value của check_box is_multi.
   const isMulti = watch('is_multi');
 
@@ -602,8 +616,8 @@ const Coupon = ({ isAdd }) => {
                       sx={defaultSx}
                       label="Giá trị"
                       size={defaultSize}
-                      // isCurrency={!isValuePercentage}
-                      // suffix={isValuePercentage ? ' %' : ''}
+                      isCurrency={!is_percent}
+                      suffix={is_percent ? ' %' : ''}
                       error={!!errors.amount}
                       helperText={errors.amount?.message}
                       disabled={!isAdd}
