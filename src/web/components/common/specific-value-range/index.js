@@ -4,7 +4,7 @@ import { Chip, IconButton, InputAdornment, Stack } from '@mui/material';
 import CheckIcon from '@mui/icons-material/Check';
 import { NumberInput } from '../number-input';
 import PropTypes from 'prop-types';
-import { formatNumber } from 'utils';
+import { formatCurrency, formatNumber, formatOnlyNumber } from 'utils';
 
 const enterKeyCode = 13;
 
@@ -16,7 +16,9 @@ const propTypes = {
   /** Callback khi onchange. */
   onChange: PropTypes.func,
   /** Cho phép chọn số 0. */
-  allowZero: PropTypes.bool
+  allowZero: PropTypes.bool,
+  /** Giá trị `được giảm` là % hay currency? */
+  isPercentage: PropTypes.bool
 };
 
 const defaultProps = {
@@ -26,8 +28,9 @@ const defaultProps = {
 };
 
 /**
- * Wrapper của `NumberInput` chỉ cho phép nhập multi number,
- * label hiển thị theo các giá trị trong khoảng `number` cho trước.
+ * Wrapper của `NumberInput` chỉ cho phép nhập multi number cho kiểu tiền tệ,
+ * (nếu sau này cho phép chọn Currency hoặc Number thì cần chỉnh lại)
+ * label hiển thị theo các giá trị trong khoảng `numberRange` cho trước.
  * Truyền props tương tự `NumberInput` (custom component).
  */
 export const SpecificValueRange = forwardRef((props, ref) => {
@@ -35,8 +38,9 @@ export const SpecificValueRange = forwardRef((props, ref) => {
     Danh sách các props không truyền vào component con,
     `rest` sẽ là các props truyền vào component con.
    */
-  const { value, onChange, allowZero, numberRange, ...rest } = props;
-  const { precision, isCurrency } = rest;
+  const { value, onChange, allowZero, numberRange, isPercentage, ...rest } =
+    props;
+  const { precision } = rest;
 
   const [currentValue, setCurrentValue] = useState('');
 
@@ -59,17 +63,31 @@ export const SpecificValueRange = forwardRef((props, ref) => {
    * Nếu giá trị không hợp lệ thì không được phép chọn (Enter, click Icon).
    */
   const validateValue = () => {
+    // Khởi tạo giá trị true để hàm some luôn trả về true nếu
+    // k có hàm check validate nào được chạy.
+    const validResults = [true];
+
     if (
       currentValue !== '' &&
       currentValue !== null &&
       currentValue !== undefined
     ) {
-      if (!allowZero) {
-        return +currentValue !== 0;
-      }
-      return true;
+      validResults.push(validateRange(currentValue));
+
+      validResults.push(validatePercentage(currentValue));
+
+      return validResults.some(v => !v) === false;
     }
+
     return false;
+  };
+
+  const validateRange = number => {
+    return !allowZero ? +number !== 0 : true;
+  };
+
+  const validatePercentage = number => {
+    return isPercentage ? number > 0 && number <= 100 : true;
   };
 
   const onDelete = index => {
@@ -83,14 +101,20 @@ export const SpecificValueRange = forwardRef((props, ref) => {
   };
 
   const displayValue = (from, to, num) => {
-    const displayFrom = formatNumber(from, precision, isCurrency);
-    const displayNum = formatNumber(num, precision, isCurrency);
+    const displayFrom = formatCurrency(from, precision);
+
+    let displayNum = '';
+    if (isPercentage) {
+      displayNum = formatOnlyNumber(num, precision) + '%';
+    } else {
+      displayNum = formatCurrency(num, precision);
+    }
 
     if (to === null || to === undefined) {
       return `Lớn hơn ${displayFrom} được giảm ${displayNum}`;
     }
 
-    const displayTo = formatNumber(to, precision, isCurrency);
+    const displayTo = formatCurrency(to, precision);
     return `Từ ${displayFrom} đến ${displayTo} được giảm ${displayNum}`;
   };
 
@@ -104,12 +128,12 @@ export const SpecificValueRange = forwardRef((props, ref) => {
 
     const from = numberRange[valueLength];
     const to = numberRange[valueLength + 1];
-    const displayFrom = formatNumber(from, precision, isCurrency);
+    const displayFrom = formatCurrency(from, precision);
     if (to === undefined) {
       return `Lớn hơn ${displayFrom}`;
     }
 
-    const displayTo = formatNumber(to, precision, isCurrency);
+    const displayTo = formatCurrency(to, precision);
     return `Từ ${displayFrom} đến ${displayTo}`;
   };
 
@@ -117,6 +141,7 @@ export const SpecificValueRange = forwardRef((props, ref) => {
     <Stack spacing={1}>
       <NumberInput
         {...rest}
+        isCurrency
         label={displayLabel()}
         disabled={value.length >= numberRange.length}
         onKeyDown={onKeyDown}
