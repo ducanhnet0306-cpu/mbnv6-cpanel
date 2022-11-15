@@ -313,13 +313,23 @@ export default function Coupons() {
   };
 
   const dispatchGetCoupons = (values, offset = 0, limit = defaultLimit) => {
-    const requestBody = { ...values, offset, limit };
+    const requestBody = {
+      ...values,
+      keyword: values.keyword.trim(),
+      offset,
+      limit
+    };
     router.push('#' + stringify(requestBody), undefined, { shallow: true });
     dispatch(couponAction.getCoupons.request(requestBody));
   };
 
   const dispatchGetTotal = values => {
-    dispatch(couponAction.getTotalCoupons.request(values));
+    dispatch(
+      couponAction.getTotalCoupons.request({
+        ...values,
+        keyword: values.keyword.trim()
+      })
+    );
   };
 
   const onSubmit = values => {

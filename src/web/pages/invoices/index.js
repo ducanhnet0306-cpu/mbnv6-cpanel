@@ -305,16 +305,19 @@ const Invoices = () => {
     params.manage_by = params.manage_data.manage_id;
     if (params.manage_by == null) return;
     params.manage_type = params.manage_data.type;
+    const keyword = params.keyword.trim();
     router.push(
       {
         pathname: '/invoices',
-        hash: stringify(params)
+        hash: stringify({ ...params, keyword: keyword })
       },
       undefined,
       { shallow: true }
     );
 
-    dispatch(invoiceAction.getInvoices.request(params));
+    dispatch(
+      invoiceAction.getInvoices.request({ ...params, keyword: keyword })
+    );
   };
 
   const onFilterInvoices = values => {

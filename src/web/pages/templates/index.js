@@ -91,7 +91,12 @@ export default function Templates() {
   }, [deleteTemplate.message]);
 
   const onGetTemplates = (values, offset = 0, limit = defaultLimit) => {
-    const requestBody = { ...values, offset, limit };
+    const requestBody = {
+      ...values,
+      keyword: values.keyword.trim(),
+      offset,
+      limit
+    };
     router.push('#' + stringify(requestBody), undefined, { shallow: true });
     dispatch(templateAction.getTemplates.request(requestBody));
   };
