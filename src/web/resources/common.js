@@ -432,5 +432,20 @@ export const resources = {
     cacheParamIsJson: 'cache_param phải là json',
     addPageTitle: 'Thêm mới',
     updatePageTitle: 'Chỉnh sửa'
+  },
+
+  report: {
+    addPageTitle: 'Thêm mới',
+    updatePageTitle: 'Chỉnh sửa',
+    ymdIsRequired: 'Ngày báo cáo không được trống',
+    visitorIsRequired: 'Số lượng truy cập không được trống',
+    sellerIsRequired: 'Số người bán không được trống',
+    newSellerIsRequired: 'Số người bán mới không được trống',
+    productIsRequired: 'Tổng số sản phẩm không được trống',
+    newProductIsRequired: 'Số sản phẩm mới không được trống',
+    tranSucceedIsRequired: 'Tổng số đơn hàng thành công không được trống',
+    tranFailedIsRequired: 'Tổng số đơn hàng không thành công không được trống',
+    quantityIsRequired: 'Số lượng giao dịch không được trống',
+    amountIsRequired: 'Tổng giá trị giao dịch không được trống'
   }
 };
