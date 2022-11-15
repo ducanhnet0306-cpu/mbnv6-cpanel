@@ -136,7 +136,8 @@ export default function reportReducer(state = initialState, action) {
       return {
         ...state,
         loading: true,
-        message: { ...DEFAULT_MSG }
+        message: { ...DEFAULT_MSG },
+        onDeleteSuccess: false
       };
 
     case reportAction.deleteReport.SUCCESS:
