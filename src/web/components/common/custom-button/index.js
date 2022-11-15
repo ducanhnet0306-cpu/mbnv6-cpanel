@@ -60,9 +60,10 @@ CustomButton.propTypes = {
   hidden: PropTypes.bool,
   loading: PropTypes.bool
 };
+
 CustomButton.defaultProps = {
   showOnlyStartIcon: false,
-  sx: undefined,
+  sx: { width: 'fit-content' },
   theme: 'popular',
   type: 'button',
   content: 'Button Text',

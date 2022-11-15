@@ -35,7 +35,9 @@ const initialState = {
     loading: false
   },
   onDelete: false,
-  publish: { message: { ...DEFAULT_MSG }, loading: false }
+  publish: { message: { ...DEFAULT_MSG }, loading: false },
+  getSeoTags: { loading: false, seoTags: [], message: { ...DEFAULT_MSG } },
+  addSeoTag: { loading: false, message: { ...DEFAULT_MSG } }
 };
 
 function seoReducer(state = initialState, action) {
@@ -361,7 +363,8 @@ function seoReducer(state = initialState, action) {
     case seoAction.RESET_STATE_LIST_PAGE:
       return {
         ...state,
-        publish: { message: { ...DEFAULT_MSG }, loading: false }
+        publish: { message: { ...DEFAULT_MSG }, loading: false },
+        addSeoTag: { loading: false, message: { ...DEFAULT_MSG } }
       };
 
     case seoAction.RESET_ADD_UPDATE_PAGE:
@@ -369,6 +372,55 @@ function seoReducer(state = initialState, action) {
         ...state,
         addSeo: { ...apiState },
         putSeo: { ...apiState }
+      };
+
+    case seoAction.getSeoTags.REQUEST:
+      return {
+        ...state,
+        getSeoTags: { loading: true, seoTags: [], message: { ...DEFAULT_MSG } }
+      };
+
+    case seoAction.getSeoTags.SUCCESS:
+      return {
+        ...state,
+        getSeoTags: { ...state.getSeoTags, loading: false, seoTags: response }
+      };
+
+    case seoAction.getSeoTags.FAILURE:
+      return {
+        ...state,
+        getSeoTags: {
+          ...state.getSeoTags,
+          loading: false,
+          message: { type: MSG_TYPES.ERROR, content: error?.message }
+        }
+      };
+
+    case seoAction.addSeoTag.REQUEST:
+      return {
+        ...state,
+        addSeoTag: { loading: true, message: { ...DEFAULT_MSG } }
+      };
+
+    case seoAction.addSeoTag.SUCCESS:
+      return {
+        ...state,
+        addSeoTag: {
+          loading: false,
+          message: {
+            type: MSG_TYPES.SUCCESS,
+            content: 'Thêm mới seo tag thành công'
+          }
+        }
+      };
+
+    case seoAction.addSeoTag.FAILURE:
+      return {
+        ...state,
+        addSeoTag: {
+          loading: false,
+          message: { type: MSG_TYPES.ERROR, content: error?.message }
+        }
       };
 
     default:
