@@ -197,7 +197,9 @@ const Banners = () => {
     if (data.status === 0) {
       data.status = '';
     }
-    dispatch(bannerAction.getBanners.request(data));
+    dispatch(
+      bannerAction.getBanners.request({ ...data, page: data.page.trim() })
+    );
   };
 
   const onSubmit = data => {
@@ -210,9 +212,16 @@ const Banners = () => {
   const pushRouteAndGetBanners = (data, page) => {
     data.offset = page > 1 ? (page - 1) * defaultLimit : 0;
     data.limit = defaultLimit;
-    router.push({ pathname: '/banners', hash: stringify(data) }, undefined, {
-      shallow: true
-    });
+    router.push(
+      {
+        pathname: '/banners',
+        hash: stringify({ ...data, page: data.page.trim() })
+      },
+      undefined,
+      {
+        shallow: true
+      }
+    );
     filterBanners(data);
   };
 

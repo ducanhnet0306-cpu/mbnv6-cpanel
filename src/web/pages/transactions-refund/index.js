@@ -133,6 +133,7 @@ function TransactionBox() {
     dispatch(
       walletAction.getTrantypesValid.request({
         ...data,
+        tran_code: data.tran_code.trim(),
         tran_type_id: +data.tran_type_id
       })
     );

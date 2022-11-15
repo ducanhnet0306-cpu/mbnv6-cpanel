@@ -144,14 +144,20 @@ const RewardRules = () => {
 
   // Dispatch get reward rules.
   const filterRewardRules = data => {
-    dispatch(rewardRuleAction.getRewardRules.request(data));
+    const keyword = data.name.trim();
+    dispatch(
+      rewardRuleAction.getRewardRules.request({ ...data, name: keyword })
+    );
   };
 
   const pushRouteAndGetRewardRules = (data, page) => {
     data.offset = (page - 1) * defaultLimit;
     data.limit = defaultLimit;
     router.push(
-      { pathname: '/reward-rules', hash: stringify(data) },
+      {
+        pathname: '/reward-rules',
+        hash: stringify({ ...data, name: data.name.trim() })
+      },
       undefined,
       { shallow: true }
     );
