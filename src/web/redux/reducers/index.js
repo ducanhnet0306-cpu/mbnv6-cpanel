@@ -55,7 +55,6 @@ import classifiedBlogReducer from './classified-blog-reducer';
 import cacheReducer from './cache-reducer';
 import reportReducer from './report-reducer';
 import seoTagReducer from './seo-tag-reducer';
-import reportReducer from './report-reducer';
 
 const rootReducer = combineReducers({
   city: cityReducer,

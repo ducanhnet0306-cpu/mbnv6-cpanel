@@ -1,5 +1,5 @@
 import { takeEvery } from 'redux-saga/effects';
-import { categoryServices, seoTagServices } from 'services';
+import { seoTagServices } from 'services';
 import { createRequestTypes } from './util-action';
 import { action, utilAction } from '.';
 
