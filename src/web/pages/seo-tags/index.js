@@ -1,53 +1,13 @@
-import { useEffect, useState, useMemo, useCallback } from 'react';
-import { parse, stringify } from 'query-string';
+import { useEffect, useState, useCallback } from 'react';
+import { stringify } from 'query-string';
 import { useDispatch, useSelector } from 'react-redux';
 import { useRouter } from 'next/router';
-import { useForm, Controller } from 'react-hook-form';
-import { yupResolver } from '@hookform/resolvers/yup';
+import { useForm } from 'react-hook-form';
 import { Confirmation } from 'components/common';
-import {
-  BackdropLoading,
-  CustomButton,
-  Modal,
-  SelectFilter,
-  SimpleButtonGroup,
-  Truncate
-} from 'components/common';
-import * as yup from 'yup';
-import {
-  dateOnlyFormat,
-  DATE_RANGE_TYPES,
-  FilterKeys,
-  formatDateTime,
-  formatOnlyNumber
-} from 'utils';
-import {
-  Button,
-  FormControl,
-  TextField,
-  Stack,
-  Typography,
-  Autocomplete,
-  InputAdornment,
-  Grid,
-  Collapse,
-  Dialog,
-  DialogTitle,
-  DialogActions,
-  DialogContent,
-  DialogContentText
-} from '@mui/material';
+import { BackdropLoading, CustomButton, SelectFilter } from 'components/common';
+import { Stack } from '@mui/material';
 import { toast } from 'react-toastify';
-import { DateFilterForm } from 'components/common/date-filter';
-import { UrlConst } from 'resources';
-import useGetUsernameById from 'hooks/useGetUsernameById';
-import Link from 'next/link';
-import {
-  getStatus,
-  getProcessState,
-  getServices,
-  parseHashLocation
-} from 'utils/util';
+import { parseHashLocation } from 'utils/util';
 import {
   Box,
   BreadCrumb,
@@ -56,54 +16,69 @@ import {
   Page
 } from 'components/layout/common';
 import SimpleTable from 'components/common/simple-table-design';
-import KeyboardDoubleArrowDownIcon from '@mui/icons-material/KeyboardDoubleArrowDown';
-import KeyboardDoubleArrowUpIcon from '@mui/icons-material/KeyboardDoubleArrowUp';
-import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
-import FilterButton from 'components/common/filter-button';
-import { useIsMobile } from 'hooks';
-import { seoTagAction } from 'redux/actions';
+import { useGetCategoryName, useIsMobile } from 'hooks';
+import { categoryAction, seoTagAction } from 'redux/actions';
+import Head from 'next/head';
 
 const defaultSx = { width: 300, background: 'white' };
-const defaultSxFilterInput = { width: 550 };
 const defaultSize = 'small';
 const defaultLimit = 20;
-
-const category_id = [{ value: 0, label: 'Tất cả' }];
 
 const SeoTags = () => {
   const dispatch = useDispatch();
   const router = useRouter();
 
   const isMobile = useIsMobile();
+  const getCategoryName = useGetCategoryName();
 
   const [seoTagIdForDelete, setSeoTagIdForDelete] = useState(null);
   const [openConfirmDelete, setOpenConfirmDelete] = useState(false);
+  const [categories, setCategories] = useState([]);
 
   const { message, total, loading, seoTags, deletedSuccess } = useSelector(
     state => state.seoTag
   );
+  const {
+    getCategoryConfig: { getCategoryConfig: categoriesConfigs }
+  } = useSelector(state => state.category);
 
   const { control, handleSubmit, reset, getValues, setValue, watch } = useForm({
-    defaultValues: {
-      category_id: 0,
-      offset: 0,
-      limit: defaultLimit
-    },
+    defaultValues: { category_id: 0, offset: 0, limit: defaultLimit },
     mode: 'onBlur'
   });
-  console.log(total);
+
   // Effects
   useEffect(() => {
-    if (location.hash) {
-      const data = parseHashLocation(location.hash, ['category_id']);
-      reset(data);
-      getAllSeoTags(data);
+    if (!categoriesConfigs) {
+      dispatch(categoryAction.getCategoryConfig.request());
     }
   }, []);
 
   useEffect(() => {
-    const data = getValues();
+    if (location.hash) {
+      const data = parseHashLocation(location.hash);
+      reset({ ...data });
+    }
+  }, []);
+
+  useEffect(() => {
+    if (categoriesConfigs) {
+      const lv1Cate = categoriesConfigs['0']?.childs || [];
+      const categories = [{ id: 0, name: 'Tất cả' }];
+      lv1Cate.forEach(cat_id => {
+        if (categoriesConfigs[cat_id]) {
+          categories.push({
+            ...categoriesConfigs[cat_id]
+          });
+        }
+      });
+      setCategories(categories);
+    }
+  }, [categoriesConfigs]);
+
+  useEffect(() => {
     if (deletedSuccess) {
+      const data = getValues();
       let page = 1 + Math.floor(total / defaultLimit);
       let numberOfRecord = total % defaultLimit;
       let offset = data.offset;
@@ -112,11 +87,7 @@ const SeoTags = () => {
         offset = data.offset - defaultLimit;
       }
 
-      getAllSeoTags({
-        category_id: data.category_id,
-        limit: data.limit,
-        offset: offset
-      });
+      getAllSeoTags({ ...data, offset });
     }
   }, [deletedSuccess]);
 
@@ -133,39 +104,24 @@ const SeoTags = () => {
     dispatch(seoTagAction.cleanMessage());
   };
 
-  const getAllSeoTags = ({ category_id, limit, offset, isTotal = true }) => {
-    if (offset < 0) offset = 0;
+  const getAllSeoTags = (data, isGetTotal = true) => {
+    if (data.offset < 0) data.offset = 0;
 
-    setValue('offset', offset);
+    setValue('offset', data.offset);
 
-    router.push(
-      {
-        pathname: '/seo-tags',
-        hash: stringify({ category_id, limit, offset })
-      },
-      undefined,
-      { shallow: true }
-    );
+    router.push({ pathname: '/seo-tags', hash: stringify(data) }, undefined, {
+      shallow: true
+    });
 
-    dispatch(
-      seoTagAction.getSeoTagsListing.request({
-        category_id,
-        limit,
-        offset
-      })
-    );
-    if (isTotal) {
-      dispatch(seoTagAction.getSeoTagsTotal.request({ category_id }));
+    dispatch(seoTagAction.getSeoTagsListing.request(data));
+
+    if (isGetTotal) {
+      dispatch(seoTagAction.getSeoTagsTotal.request(data));
     }
   };
-  const onSubmit = () => {
-    const data = getValues();
-    console.log(data);
-    getAllSeoTags({
-      category_id: data.category_id,
-      limit: defaultLimit,
-      offset: 0
-    });
+
+  const onSubmit = data => {
+    getAllSeoTags({ ...data });
   };
 
   // Delete function
@@ -185,15 +141,10 @@ const SeoTags = () => {
     setOpenConfirmDelete(false);
   };
 
-  const handleGet = () => {
+  const onPageChange = page => {
+    const offset = (page - 1) * defaultLimit;
     const data = getValues();
-    return v =>
-      getAllSeoTags({
-        category_id: data.category_id,
-        limit: defaultLimit,
-        offset: (v - 1) * defaultLimit,
-        isTotal: false
-      });
+    getAllSeoTags({ ...data, offset }, false);
   };
 
   // Render
@@ -208,10 +159,7 @@ const SeoTags = () => {
           onClick={e => {
             e.preventDefault();
             router.push(
-              {
-                pathname: '/seo-tags/edit',
-                hash: stringify({ id })
-              },
+              { pathname: '/seo-tags/edit', hash: stringify({ id }) },
               null,
               { shallow: true }
             );
@@ -228,7 +176,7 @@ const SeoTags = () => {
     );
   };
 
-  const columns = useMemo(() => [
+  const columns = [
     {
       label: 'STT',
       headerAlign: 'center',
@@ -237,13 +185,20 @@ const SeoTags = () => {
       minWidth: 70
     },
     {
-      label: 'Danh sách',
+      label: 'Danh mục',
       id: 'category_id',
       align: 'center',
-      minWidth: 50
+      minWidth: 50,
+      render: item => getCategoryName(item.category_id)
     },
     {
       label: 'Từ khóa',
+      id: 'keyword',
+      minWidth: 50
+    },
+
+    {
+      label: 'Tên',
       id: 'name',
       minWidth: 50
     },
@@ -268,22 +223,37 @@ const SeoTags = () => {
       align: 'center',
       render: item => renderActions(item)
     }
-  ]);
+  ];
 
   return (
     <>
+      <Head>
+        <title>Danh sách Seo tags</title>
+      </Head>
+
+      <BackdropLoading loading={loading} />
+
       <Page BreadcrumbRender={<BreadCrumb options={[{ label: 'Seo tags' }]} />}>
+        <CustomButton
+          theme="buttonCreateSm"
+          content="Thêm mới"
+          sx={{ mb: '10px' }}
+          onClick={() => router.push(router.pathname + '/add')}
+        />
+
         <Stack mb={1}>
           <form onSubmit={handleSubmit(onSubmit)}>
             <EachRowFilterWrapper isMobile={isMobile}>
               <SelectFilter
-                label="Loại Seo tags"
+                label="Danh mục"
                 value={watch('category_id')}
                 onChange={v => setValue('category_id', v)}
-                dataSource={category_id}
+                dataSource={categories}
                 sx={defaultSx}
                 size={defaultSize}
+                attribute={{ label: 'name', value: 'id' }}
               />
+
               <ButtonFilterWrapper>
                 <CustomButton
                   type="submit"
@@ -292,23 +262,11 @@ const SeoTags = () => {
                   showOnlyStartIcon={isMobile}
                   sx={isMobile ? { width: '35%' } : null}
                 />
-                <CustomButton
-                  theme="buttonCreateSm"
-                  content="Thêm mới"
-                  showOnlyStartIcon={isMobile}
-                  onClick={e => {
-                    e.preventDefault();
-                    router.push({
-                      pathname: '/seo-tags/add'
-                    });
-                  }}
-                  sx={isMobile ? { width: '35%' } : null}
-                />
               </ButtonFilterWrapper>
             </EachRowFilterWrapper>
           </form>
         </Stack>
-        <BackdropLoading loading={loading} />
+
         <Box
           fullWidth
           isPadding={false}
@@ -320,10 +278,11 @@ const SeoTags = () => {
             count={Math.ceil(total / defaultLimit)}
             page={1 + Math.floor(watch('offset') / defaultLimit)}
             total={total}
-            onPageChange={handleGet('page')}
+            onPageChange={onPageChange}
           />
         </Box>
       </Page>
+
       {/* Confirmations */}
       <Confirmation
         title="Xác nhận xóa"

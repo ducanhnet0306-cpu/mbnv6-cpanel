@@ -2,7 +2,7 @@ import { DEFAULT_MSG, MSG_TYPES } from 'utils';
 const { seoTagAction } = require('redux/actions');
 
 export const initialState = {
-  result: {},
+  seoTag: null,
   total: 0,
   seoTags: [],
   loading: false,
@@ -10,7 +10,8 @@ export const initialState = {
   message: {
     type: null,
     content: null
-  }
+  },
+  modified: false
 };
 
 export default function seoTagReducer(state = initialState, action) {
@@ -22,7 +23,8 @@ export default function seoTagReducer(state = initialState, action) {
       return {
         ...state,
         loading: true,
-        message: { ...DEFAULT_MSG }
+        message: { ...DEFAULT_MSG },
+        modified: false
       };
     }
 
@@ -30,6 +32,7 @@ export default function seoTagReducer(state = initialState, action) {
       return {
         ...state,
         loading: false,
+        modified: true,
         message: { type: MSG_TYPES.SUCCESS, content: response.message }
       };
     }
@@ -50,14 +53,15 @@ export default function seoTagReducer(state = initialState, action) {
       return {
         ...state,
         loading: true,
-        message: { ...DEFAULT_MSG }
+        message: { ...DEFAULT_MSG },
+        seoTag: null
       };
     }
 
     case seoTagAction.getSeoTag.SUCCESS: {
       return {
         ...state,
-        result: { ...response },
+        seoTag: { ...response },
         loading: false
       };
     }
@@ -134,7 +138,8 @@ export default function seoTagReducer(state = initialState, action) {
       return {
         ...state,
         loading: true,
-        message: { ...DEFAULT_MSG }
+        message: { ...DEFAULT_MSG },
+        modified: false
       };
     }
 
@@ -142,6 +147,7 @@ export default function seoTagReducer(state = initialState, action) {
       return {
         ...state,
         loading: false,
+        modified: true,
         message: { type: MSG_TYPES.SUCCESS, content: response.message }
       };
     }

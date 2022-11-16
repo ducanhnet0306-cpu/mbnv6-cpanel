@@ -428,8 +428,8 @@ export const resources = {
   },
 
   seoTag: {
-    seoTagCategoryIdIsRequired: 'Thiếu thông tin mã danh sách',
-    keywordIsRequired: 'Thiếu thông tin từ khóa',
+    seoTagCategoryIdIsRequired: 'Thiếu thông tin Danh mục',
+    keywordIsRequired: 'Thiếu thông tin Từ khóa',
     addPageTitle: 'Thêm mới',
     updatePageTitle: 'Chỉnh sửa'
   },

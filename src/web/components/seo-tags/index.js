@@ -1,64 +1,117 @@
 import * as yup from 'yup';
 import { useEffect, useState } from 'react';
-import { Container, Divider, Stack, TextField } from '@mui/material';
+import { Stack, TextField } from '@mui/material';
 import { Controller, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { parse } from 'query-string';
-import { CustomButton } from 'components/common';
-import { MainContent, BreadCrumb, Page } from 'components/layout/common';
+import {
+  BackdropLoading,
+  Confirmation,
+  CustomButton,
+  SelectFilter
+} from 'components/common';
+import { BreadCrumb, Page } from 'components/layout/common';
 import { resources } from 'resources';
-import { seoTagAction } from 'redux/actions';
+import { categoryAction, seoTagAction } from 'redux/actions';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useRouter } from 'next/router';
 import Head from 'next/head';
+
+const defaultSize = 'small';
+const defaultSx = { width: 300, background: 'white' };
 
 const SeoTagSchema = yup
   .object()
   .shape({
     category_id: yup
-      .string()
-      .required(resources.seoTag.seoTagCategoryIdIsRequired),
+      .number()
+      .typeError(resources.seoTag.seoTagCategoryIdIsRequired),
     keyword: yup.string().required(resources.seoTag.keywordIsRequired)
   })
   .required();
 
-const SeoTag = ({ isAdd }) => {
-  // Init.
-  const router = useRouter();
+const defaultValues = {
+  category_id: '',
+  keyword: '',
+  name: '',
+  filter: ''
+};
 
+const SeoTag = ({ isAdd }) => {
+  const router = useRouter();
   const dispatch = useDispatch();
 
-  const { result, message } = useSelector(state => state.seoTag);
+  const {
+    getCategoryConfig: { getCategoryConfig: categoriesConfigs }
+  } = useSelector(state => state.category);
+  const { seoTag, modified, message, loading } = useSelector(
+    state => state.seoTag
+  );
 
   const pageTitle = isAdd
     ? resources.seoTag.addPageTitle
     : resources.seoTag.updatePageTitle;
 
+  const [categories, setCategories] = useState([]);
+  const [openConfirm, setOpenConfirm] = useState(false);
+
   const {
     control,
     handleSubmit,
     reset,
+    watch,
+    setValue,
     formState: { errors, isSubmitting, isDirty }
   } = useForm({
     resolver: yupResolver(SeoTagSchema),
     mode: 'onBlur',
-    defaultValues: {
-      name: '',
-      category_id: '',
-      keyword: ''
-    }
+    defaultValues
   });
 
-  const [isUpdate, setIsUpdate] = useState(false);
+  useEffect(() => {
+    if (!categoriesConfigs) {
+      dispatch(categoryAction.getCategoryConfig.request());
+    }
+  }, []);
 
-  // Effects.
   useEffect(() => {
     if (!isAdd) {
       const { id } = parse(location.hash, { parseNumbers: true });
-      result.id !== id ? getSeoTag({ id }) : reset({ ...result });
+      getSeoTag(id);
     }
-  }, [result]);
+  }, []);
+
+  useEffect(() => {
+    if (seoTag) {
+      reset({ ...defaultValues, ...seoTag });
+    }
+  }, [seoTag]);
+
+  useEffect(() => {
+    if (modified) {
+      if (isAdd) {
+        setOpenConfirm(true);
+      } else if (seoTag) {
+        getSeoTag(seoTag.id);
+      }
+    }
+  }, [modified]);
+
+  useEffect(() => {
+    if (categoriesConfigs) {
+      const lv1Cate = categoriesConfigs['0']?.childs || [];
+      const categories = [];
+      lv1Cate.forEach(cat_id => {
+        if (categoriesConfigs[cat_id]) {
+          categories.push({
+            ...categoriesConfigs[cat_id]
+          });
+        }
+      });
+      setCategories(categories);
+    }
+  }, [categoriesConfigs]);
 
   // Get data message.
   useEffect(() => {
@@ -70,7 +123,7 @@ const SeoTag = ({ isAdd }) => {
   }, [message]);
 
   // Functions.
-  const getSeoTag = ({ id }) => {
+  const getSeoTag = id => {
     dispatch(seoTagAction.getSeoTag.request({ id }));
   };
 
@@ -79,126 +132,121 @@ const SeoTag = ({ isAdd }) => {
   };
 
   const onSubmit = (data, e) => {
-    e.preventDefault();
     if (isAdd) {
       dispatch(seoTagAction.addSeoTag.request({ ...data }));
     } else {
-      // delete data.category_id;
-      const { id } = parse(location.hash, { parseNumbers: true });
-      // console.log(id);
       dispatch(seoTagAction.putSeoTag.request({ ...data }));
     }
-    reset(
-      { ...null },
-      {
-        keepDirty: false,
-        keepDefaultValues: true,
-        keepValues: false
-      }
-    );
   };
 
-  // Render.
+  const onConfirmAdd = () => {
+    reset({ ...defaultValues });
+    setOpenConfirm(false);
+  };
+
+  const onBackToList = () => {
+    router.back();
+  };
+
   return (
-    <MainContent>
+    <>
       <Head>
-        <title>{`SEO | ${pageTitle} Blog`}</title>
+        <title>{`SEO | ${pageTitle} seo tag`}</title>
       </Head>
+
+      <BackdropLoading loading={loading} />
+
       <Page
         BreadcrumbRender={
           <BreadCrumb
-            options={[{ label: 'Blogs' }, { label: `${pageTitle}` }]}
+            options={[{ label: 'Seo tags' }, { label: `${pageTitle}` }]}
           />
         }
       >
-        <Container maxWidth="sm">
-          <form onSubmit={handleSubmit(onSubmit)}>
-            <Stack spacing={2} divider={<Divider flexItem />}>
-              <>
-                <Controller
-                  name="category_id"
-                  control={control}
-                  render={({
-                    field: { value, name, ref, onBlur, onChange }
-                  }) => (
-                    <TextField
-                      type="text"
-                      id={name}
-                      label="category_id"
-                      value={value}
-                      inputProps={{ maxLength: 50 }}
-                      onBlur={onBlur}
-                      onChange={onChange}
-                      inputRef={ref}
-                      disabled={!isAdd}
-                      helperText={
-                        errors.category_id ? errors.category_id?.message : ''
-                      }
-                    />
-                  )}
-                />
-                <Controller
-                  name="keyword"
-                  control={control}
-                  render={({
-                    field: { value, name, ref, onBlur, onChange }
-                  }) => (
-                    <TextField
-                      type="text"
-                      id={name}
-                      label="keyword"
-                      value={value}
-                      inputProps={{ maxLength: 50 }}
-                      onBlur={onBlur}
-                      onChange={onChange}
-                      inputRef={ref}
-                      disabled={!isAdd}
-                      helperText={errors.keyword ? errors.keyword?.message : ''}
-                    />
-                  )}
-                />
-                <Controller
-                  name="name"
-                  control={control}
-                  render={({
-                    field: { value, name, ref, onBlur, onChange }
-                  }) => (
-                    <TextField
-                      type="text"
-                      id={name}
-                      label="name"
-                      value={value}
-                      inputProps={{ maxLength: 100 }}
-                      onBlur={onBlur}
-                      onChange={onChange}
-                      inputRef={ref}
-                    />
-                  )}
-                />
-              </>
+        <form onSubmit={handleSubmit(onSubmit)}>
+          <Stack spacing={2}>
+            <SelectFilter
+              label="Danh mục"
+              value={watch('category_id')}
+              onChange={v => setValue('category_id', v)}
+              dataSource={categories}
+              sx={defaultSx}
+              size={defaultSize}
+              attribute={{ label: 'name', value: 'id' }}
+              error={!!errors.category_id}
+              errorMessage={errors.category_id?.message}
+              disabled={!isAdd}
+            />
 
-              <Stack
-                direction={'row'}
-                spacing={2}
-                justifyContent="space-between"
-              >
-                <CustomButton
-                  content="Quay lại"
-                  theme="buttonBackSm"
-                  onClick={() => router.back()}
+            <Controller
+              name="keyword"
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  label="Từ khóa"
+                  inputProps={{ maxLength: 150 }}
+                  disabled={!isAdd}
+                  error={!!errors.keyword}
+                  helperText={errors.keyword?.message}
+                  size={defaultSize}
+                  sx={defaultSx}
                 />
+              )}
+            />
 
-                <CustomButton
-                  content={`${pageTitle}`}
-                  type="submit"
-                  disabled={!isDirty || isSubmitting}
+            <Controller
+              name="name"
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  label="Tên"
+                  inputProps={{ maxLength: 150 }}
+                  size={defaultSize}
+                  sx={defaultSx}
                 />
-              </Stack>
+              )}
+            />
+
+            <Controller
+              name="filter"
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  label="Filter"
+                  size={defaultSize}
+                  sx={defaultSx}
+                />
+              )}
+            />
+
+            <Stack direction="row" spacing={2}>
+              <CustomButton
+                content="Quay lại"
+                theme="buttonBackSm"
+                onClick={onBackToList}
+              />
+
+              <CustomButton
+                content="Lưu"
+                type="submit"
+                disabled={!isDirty || isSubmitting}
+              />
             </Stack>
-          </form>
-        </Container>
+          </Stack>
+        </form>
       </Page>
-    </MainContent>
+
+      <Confirmation
+        title="Xác nhận tiếp tục thêm mới"
+        content={`Chọn "Xác nhận" để tiếp tục thêm mới, "Hủy" để quay về danh sách`}
+        onConfirm={onConfirmAdd}
+        onCancel={onBackToList}
+        open={openConfirm}
+      />
+    </>
   );
 };
 
