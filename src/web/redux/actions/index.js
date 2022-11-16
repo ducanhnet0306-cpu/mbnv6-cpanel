@@ -54,3 +54,4 @@ export * from './template-action';
 export * from './classified-blog-action';
 export * from './cache-action';
 export * from './moit-stats';
+export * from './seo-tag-action';

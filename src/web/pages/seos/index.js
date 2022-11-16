@@ -29,6 +29,7 @@ import { useIsMobile } from 'hooks';
 import Head from 'next/head';
 import { MSG_TYPES } from 'utils';
 import SeoPopupInfo from 'components/seo/seo-popup-info';
+import AddSeoTag from 'components/seo/add-seo-tag';
 
 const defaultSize = 'small';
 const defaultSpacing = 2;
@@ -144,6 +145,9 @@ const Seos = () => {
   const [referTypeCode, setReferTypeCode] = useState('');
   const [showDetail, setShowDetail] = useState(false);
   const [seo, setSeo] = useState(null);
+
+  const [addSeoTagParams, setAddSeoTagParams] = useState(null);
+  const [showAddSeoTag, setShowAddSeoTag] = useState(false);
 
   const { reset, handleSubmit, watch, setValue, getValues } = useForm({
     defaultValues,
@@ -533,6 +537,11 @@ const Seos = () => {
     setSeo(null);
   };
 
+  const onCloseAddSeoTag = () => {
+    setShowAddSeoTag(false);
+    setAddSeoTagParams(null);
+  };
+
   // Render
   const renderPage = item => {
     return (
@@ -652,6 +661,13 @@ const Seos = () => {
       null,
       { shallow: true }
     );
+  };
+
+  const onClickAddTag = () => {
+    const { page_id, city_id, district_id } = getValues();
+    const category_id = paramsCategoryFilter ? paramsCategoryFilter['0'] : 0;
+    setAddSeoTagParams({ page_id, category_id, city_id, district_id });
+    setShowAddSeoTag(true);
   };
 
   const renderContentMobile = () => {
@@ -822,12 +838,18 @@ const Seos = () => {
       <Page
         BreadcrumbRender={<BreadCrumb options={[{ label: 'Danh sách SEO' }]} />}
       >
-        <CustomButton
-          content="Thêm mới"
-          theme="buttonCreateSm"
-          sx={{ marginBottom: '10px' }}
-          onClick={onClickAdd}
-        />
+        <Stack spacing={2} mb={3} direction="row" flexWrap>
+          <CustomButton
+            content="Thêm mới"
+            theme="buttonCreateSm"
+            onClick={onClickAdd}
+          />
+          <CustomButton
+            content="Thêm mới Tag"
+            theme="buttonCreateSm"
+            onClick={onClickAddTag}
+          />
+        </Stack>
 
         <BackdropLoading loading={loading} />
 
@@ -914,6 +936,12 @@ const Seos = () => {
         </Box>
 
         <SeoPopupInfo open={showDetail} seo={seo} onClose={onCloseDetail} />
+
+        <AddSeoTag
+          open={showAddSeoTag}
+          onClose={onCloseAddSeoTag}
+          data={addSeoTagParams}
+        />
       </Page>
     </>
   );

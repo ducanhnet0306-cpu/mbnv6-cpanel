@@ -99,7 +99,7 @@ export const VerticalLayout = ({ children, defaultOpen }) => {
             onExited={onCollapsed}
             onEnter={onExpanded}
             ref={collapseRef}
-            mobile={isMobile}
+            sx={isMobile ? { position: 'absolute' } : {}}
           >
             <Sidebar
               minimal={minimal}

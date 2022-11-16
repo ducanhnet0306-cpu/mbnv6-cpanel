@@ -53,6 +53,7 @@ import { servicePriceReducer } from './service-price-reducer';
 import templateReducer from './template-reducer';
 import classifiedBlogReducer from './classified-blog-reducer';
 import cacheReducer from './cache-reducer';
+import seoTagReducer from './seo-tag-reducer';
 import moitStatsReducer from './moit-stats';
 
 const rootReducer = combineReducers({
@@ -110,6 +111,7 @@ const rootReducer = combineReducers({
   template: templateReducer,
   classifiedBlog: classifiedBlogReducer,
   cache: cacheReducer,
+  seoTag: seoTagReducer,
   moitStats: moitStatsReducer
 });
 
