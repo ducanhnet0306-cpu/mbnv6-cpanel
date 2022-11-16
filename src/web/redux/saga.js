@@ -116,8 +116,8 @@ function* rootSaga() {
     call(templateAction.saga.watchAll),
     call(classifiedBlogAction.saga.watchAll),
     call(cacheAction.saga.watchAll),
-    call(reportAction.saga.watchAll),
-    call(seoTagAction.saga.watchAll)
+    call(seoTagAction.saga.watchAll),
+    call(reportAction.saga.watchAll)
   ]);
 }
 
