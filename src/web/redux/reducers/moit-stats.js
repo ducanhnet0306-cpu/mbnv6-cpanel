@@ -1,10 +1,10 @@
-import { reportAction } from 'redux/actions/report-action';
+import { moitStatsAction } from 'redux/actions/moit-stats';
 import { DEFAULT_MSG, MSG_TYPES } from 'utils';
 
 export const initialState = {
   result: {},
   total: 0,
-  reports: [],
+  moitStats: [],
   loading: false,
   onDeleteSuccess: false,
   message: {
@@ -12,27 +12,28 @@ export const initialState = {
   }
 };
 
-export default function reportReducer(state = initialState, action) {
+export default function moitStatsReducer(state = initialState, action) {
   let { response, type, error } = action;
 
   switch (type) {
-    // GET reports
-    case reportAction.getReports.REQUEST:
+    // GET moitStats
+    case moitStatsAction.getMoitStats.REQUEST:
       return {
         ...state,
         loading: true,
+        moitStats: [],
         message: { ...DEFAULT_MSG }
       };
 
-    case reportAction.getReports.SUCCESS:
+    case moitStatsAction.getMoitStats.SUCCESS:
       const { items } = response;
       return {
         ...state,
-        reports: items,
+        moitStats: items,
         loading: false
       };
 
-    case reportAction.getReports.FAILURE:
+    case moitStatsAction.getMoitStats.FAILURE:
       return {
         ...state,
         message: {
@@ -41,22 +42,22 @@ export default function reportReducer(state = initialState, action) {
         }
       };
 
-    // GET detail report
-    case reportAction.getReport.REQUEST:
+    // GET detail moitStats
+    case moitStatsAction.getMoitStatsDetail.REQUEST:
       return {
         ...state,
         loading: true,
         message: { ...DEFAULT_MSG }
       };
 
-    case reportAction.getReport.SUCCESS:
+    case moitStatsAction.getMoitStatsDetail.SUCCESS:
       return {
         ...state,
         loading: false,
         result: { ...response }
       };
 
-    case reportAction.getReport.FAILURE:
+    case moitStatsAction.getMoitStatsDetail.FAILURE:
       return {
         ...state,
         message: {
@@ -65,15 +66,15 @@ export default function reportReducer(state = initialState, action) {
         }
       };
 
-    // GET total reports
-    case reportAction.getTotalReports.REQUEST:
+    // GET total moitStats
+    case moitStatsAction.getTotalMoitStats.REQUEST:
       return {
         ...state,
         loading: true,
         message: { ...DEFAULT_MSG }
       };
 
-    case reportAction.getTotalReports.SUCCESS:
+    case moitStatsAction.getTotalMoitStats.SUCCESS:
       const { total } = response;
       return {
         ...state,
@@ -81,7 +82,7 @@ export default function reportReducer(state = initialState, action) {
         total: total
       };
 
-    case reportAction.getTotalReports.FAILURE:
+    case moitStatsAction.getTotalMoitStats.FAILURE:
       return {
         ...state,
         message: {
@@ -90,49 +91,49 @@ export default function reportReducer(state = initialState, action) {
         }
       };
 
-    // CREATE report
-    case reportAction.createReport.REQUEST:
+    // CREATE moitStats
+    case moitStatsAction.createMoitStats.REQUEST:
       return {
         ...state,
         loading: true,
         message: { ...DEFAULT_MSG }
       };
 
-    case reportAction.createReport.SUCCESS:
+    case moitStatsAction.createMoitStats.SUCCESS:
       return {
         ...state,
         loading: false,
         message: { type: MSG_TYPES.SUCCESS, content: response.message }
       };
 
-    case reportAction.createReport.FAILURE:
+    case moitStatsAction.createMoitStats.FAILURE:
       return {
         ...state,
         loading: false,
         message: { type: MSG_TYPES.ERROR, content: error?.message }
       };
 
-    // UPDATE report
-    case reportAction.updateReport.REQUEST:
+    // UPDATE moitStats
+    case moitStatsAction.updateMoitStats.REQUEST:
       return {
         ...state,
         message: { ...DEFAULT_MSG }
       };
 
-    case reportAction.updateReport.SUCCESS:
+    case moitStatsAction.updateMoitStats.SUCCESS:
       return {
         ...state,
         message: { type: MSG_TYPES.SUCCESS, content: response.message }
       };
 
-    case reportAction.updateReport.FAILURE:
+    case moitStatsAction.updateMoitStats.FAILURE:
       return {
         ...state,
         message: { type: MSG_TYPES.ERROR, content: error?.message }
       };
 
-    // DELETE report
-    case reportAction.deleteReport.REQUEST:
+    // DELETE moitStats
+    case moitStatsAction.deleteMoitStats.REQUEST:
       return {
         ...state,
         loading: true,
@@ -140,7 +141,7 @@ export default function reportReducer(state = initialState, action) {
         onDeleteSuccess: false
       };
 
-    case reportAction.deleteReport.SUCCESS:
+    case moitStatsAction.deleteMoitStats.SUCCESS:
       return {
         ...state,
         loading: false,
@@ -148,7 +149,7 @@ export default function reportReducer(state = initialState, action) {
         onDeleteSuccess: true
       };
 
-    case reportAction.deleteReport.FAILURE:
+    case moitStatsAction.deleteMoitStats.FAILURE:
       return {
         ...state,
         loading: false,
@@ -156,7 +157,7 @@ export default function reportReducer(state = initialState, action) {
       };
 
     // Clean message
-    case reportAction.CLEAR_ALL_GET_REPORT:
+    case moitStatsAction.CLEAR_ALL_GET_MOIT_STATS:
       return {
         ...state,
         loading: false,
