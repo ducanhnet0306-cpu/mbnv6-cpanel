@@ -54,6 +54,7 @@ import templateReducer from './template-reducer';
 import classifiedBlogReducer from './classified-blog-reducer';
 import cacheReducer from './cache-reducer';
 import reportReducer from './report-reducer';
+import seoTagReducer from './seo-tag-reducer';
 
 const rootReducer = combineReducers({
   city: cityReducer,
@@ -110,6 +111,7 @@ const rootReducer = combineReducers({
   template: templateReducer,
   classifiedBlog: classifiedBlogReducer,
   cache: cacheReducer,
+  seoTag: seoTagReducer,
   report: reportReducer
 });
 

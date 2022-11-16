@@ -33,6 +33,8 @@ export const seoAction = {
   resetStateListPage: () => action(seoAction.RESET_STATE_LIST_PAGE),
   RESET_ADD_UPDATE_PAGE: 'SEOS_RESET_ADD_UPDATE_PAGE',
   resetAddUpdatePage: () => action(seoAction.RESET_ADD_UPDATE_PAGE),
+  getSeoTags: { ...createRequestTypes('SEOS_GET_SEO_TAGS') },
+  addSeoTag: { ...createRequestTypes('SEO_ADD_SEO_TAG') },
 
   saga: {
     *watchAll() {
@@ -47,7 +49,9 @@ export const seoAction = {
         saga.watchGetPageInitial,
         saga.watchGetCategoryConfig,
         saga.watchPutSeoApprove,
-        saga.watchPublish
+        saga.watchPublish,
+        saga.watchGetSeoTags,
+        saga.watchAddSeoTag
       ];
       yield utilAction.watchAll(items);
     },
@@ -81,6 +85,12 @@ export const seoAction = {
     },
     *watchPublish() {
       yield takeEvery(seoAction.publish.REQUEST, publish);
+    },
+    *watchGetSeoTags() {
+      yield takeEvery(seoAction.getSeoTags.REQUEST, getSeoTags);
+    },
+    *watchAddSeoTag() {
+      yield takeEvery(seoAction.addSeoTag.REQUEST, addSeoTag);
     }
   }
 };
@@ -109,3 +119,10 @@ const putSeoApprove = utilAction.bind(
 );
 
 const publish = utilAction.bind(seoAction.publish, seoServices.publish);
+
+const getSeoTags = utilAction.bind(
+  seoAction.getSeoTags,
+  seoServices.getSeoTags
+);
+
+const addSeoTag = utilAction.bind(seoAction.addSeoTag, seoServices.addSeoTags);

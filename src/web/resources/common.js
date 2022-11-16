@@ -427,6 +427,13 @@ export const resources = {
     updatePageTitle: 'Chỉnh sửa'
   },
 
+  seoTag: {
+    seoTagCategoryIdIsRequired: 'Thiếu thông tin Danh mục',
+    keywordIsRequired: 'Thiếu thông tin Từ khóa',
+    addPageTitle: 'Thêm mới',
+    updatePageTitle: 'Chỉnh sửa'
+  },
+
   cache: {
     cacheCodeIsRequired: 'Thiếu thông tin mã cache',
     cacheParamIsJson: 'cache_param phải là json',

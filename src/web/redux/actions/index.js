@@ -54,3 +54,6 @@ export * from './template-action';
 export * from './classified-blog-action';
 export * from './cache-action';
 export * from './report-action';
+export * from './seo-tag-action';
+export * from './report-action';
+
