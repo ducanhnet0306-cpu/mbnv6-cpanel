@@ -66,7 +66,7 @@ const Function = () => {
       { shallow: true }
     );
 
-    getFunctions({ ...input, offset: 0 });
+    getFunctions({ ...input, keyword: input.keyword.trim(), offset: 0 });
   };
 
   function handlePageChange(type) {

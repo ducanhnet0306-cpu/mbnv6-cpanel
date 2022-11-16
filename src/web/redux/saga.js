@@ -55,7 +55,7 @@ import {
   templateAction,
   classifiedBlogAction,
   cacheAction,
-  reportAction
+  moitStatsAction
 } from './actions';
 
 es6promise.polyfill();
@@ -115,7 +115,7 @@ function* rootSaga() {
     call(templateAction.saga.watchAll),
     call(classifiedBlogAction.saga.watchAll),
     call(cacheAction.saga.watchAll),
-    call(reportAction.saga.watchAll)
+    call(moitStatsAction.saga.watchAll)
   ]);
 }
 
