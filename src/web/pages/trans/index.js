@@ -1,4 +1,3 @@
-import { format } from 'date-fns';
 import * as yup from 'yup';
 import { memo, useEffect, useMemo, useState } from 'react';
 import {
@@ -60,98 +59,40 @@ const schema = yup
     end_date: yup.string()
   })
   .required();
+
 const BC_data = [{ uri: '/trans', label: 'Danh sách giao dịch' }];
 
 const codeTypes = [
-  {
-    value: 'all',
-    label: 'Tất cả'
-  },
-  {
-    value: 'invoice_code',
-    label: 'Mã hóa đơn'
-  },
-  {
-    value: 'code',
-    label: 'Mã giao dịch'
-  },
-  {
-    value: 'bank_code',
-    label: 'Mã ngân hàng'
-  }
+  { value: 'all', label: 'Tất cả' },
+  { value: 'invoice_code', label: 'Mã hóa đơn' },
+  { value: 'code', label: 'Mã giao dịch' },
+  { value: 'bank_code', label: 'Mã ngân hàng' }
 ];
 
 const transTypes = [
-  {
-    value: '0',
-    label: 'Tất cả'
-  },
-  {
-    value: '1',
-    label: 'Nạp tiền'
-  },
-  {
-    value: '3',
-    label: 'Thanh toán'
-  },
-  {
-    value: '4',
-    label: 'Chuyển tiền'
-  },
-  {
-    value: '5',
-    label: 'Phí'
-  },
-  {
-    value: '51',
-    label: 'Hủy nạp tiền'
-  },
-  {
-    value: '53',
-    label: 'Hủy thanh toán'
-  },
-  {
-    value: '54',
-    label: 'Hủy chuyển tiền'
-  },
-  {
-    value: '55',
-    label: 'Hủy giao dịch phí'
-  }
+  { value: '0', label: 'Tất cả' },
+  { value: '1', label: 'Nạp tiền' },
+  { value: '3', label: 'Thanh toán' },
+  { value: '4', label: 'Chuyển tiền' },
+  { value: '5', label: 'Phí' },
+  { value: '51', label: 'Hủy nạp tiền' },
+  { value: '53', label: 'Hủy thanh toán' },
+  { value: '54', label: 'Hủy chuyển tiền' },
+  { value: '55', label: 'Hủy giao dịch phí' }
 ];
 
 const transChannels = [
-  {
-    value: '0',
-    label: 'Tất cả'
-  },
-  {
-    value: '6',
-    label: 'Ngân hàng'
-  },
-  {
-    value: '5',
-    label: 'Nhân viên'
-  },
-  {
-    value: '8',
-    label: 'Ví điện tử'
-  }
+  { value: '0', label: 'Tất cả' },
+  { value: '6', label: 'Ngân hàng' },
+  { value: '5', label: 'Nhân viên' },
+  { value: '8', label: 'Ví điện tử' }
 ];
 
 const dateTypes = [
-  {
-    value: 'tran_date',
-    label: 'Ngày giao dịch'
-  },
-  {
-    value: 'created',
-    label: 'Ngày tạo'
-  },
-  {
-    value: 'bank_date',
-    label: 'Ngày ngân hàng'
-  }
+  { value: 'all', label: 'Tất cả' },
+  { value: 'tran_date', label: 'Ngày giao dịch' },
+  { value: 'created', label: 'Ngày tạo' },
+  { value: 'bank_date', label: 'Ngày ngân hàng' }
 ];
 
 const renderTranType = tranTypeId => {
@@ -166,6 +107,7 @@ const defaultRangeDate = {
 };
 
 const defaultValues = {
+  site_id: 1,
   code: '',
   phone: '',
   code_type: codeTypes[0].value,
@@ -209,8 +151,6 @@ const GetTransactions = () => {
     defaultValues: defaultValues
   });
 
-  const dispatchGetPaygates = source_id =>
-    dispatch(depositAction.getPaygates.request({ source_id }));
   const {
     getTransactions: { results, loading, message }
   } = useSelector(state => state.trans);
@@ -219,20 +159,15 @@ const GetTransactions = () => {
   const pay_source = watch('tran_channel_id');
   const [rangeDate, setRangeDate] = useState(defaultRangeDate);
 
-  const [paygates, setPaygates] = useState([
-    {
-      id: 0,
-      name: 'Tất cả'
-    }
-  ]);
+  const [paygates, setPaygates] = useState([]);
 
   // Effects.
   useEffect(() => {
     if (location.hash) {
-      let { phone } = parseHashLocation(location.hash, ['phone']);
+      let { phone, site_id } = parseHashLocation(location.hash, ['phone']);
       setValue('phone', phone);
+      setValue('site_id', site_id || 1);
     }
-    handleGet();
 
     return () => (isFirstLoad = true);
   }, []);
@@ -252,20 +187,17 @@ const GetTransactions = () => {
   }, [pay_source]);
 
   useEffect(() => {
-    if (getPaygates.paygates.length === 0) {
-      setPaygates([
-        {
-          id: 0,
-          name: 'Tất cả'
-        }
-      ]);
-    } else {
-      setPaygates([...getPaygates.paygates]);
-    }
+    const allOption = { id: 0, name: 'Tất cả' };
+    const paygates = [allOption, ...getPaygates.paygates];
+
+    setPaygates(paygates);
 
     setGate(paygates[0]);
     setValue('paygate_id', paygates[0].id);
   }, [getPaygates]);
+
+  const dispatchGetPaygates = source_id =>
+    dispatch(depositAction.getPaygates.request({ source_id }));
 
   // Functions.
   const GetTransactions = params => {
