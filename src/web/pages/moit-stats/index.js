@@ -159,7 +159,8 @@ const MoitStats = () => {
   };
 
   const onSubmit = data => {
-    getMoitStats(data, data.offset, data.limit);
+    // Khi Tim kiem se tro lai trang dau tien
+    getMoitStats(data, 0, data.limit);
   };
 
   const handleClean = () => {
