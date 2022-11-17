@@ -35,6 +35,8 @@ export const seoAction = {
   resetAddUpdatePage: () => action(seoAction.RESET_ADD_UPDATE_PAGE),
   getSeoTags: { ...createRequestTypes('SEOS_GET_SEO_TAGS') },
   addSeoTag: { ...createRequestTypes('SEO_ADD_SEO_TAG') },
+  CLEAR_GET_SEO_MESSAGE: 'SEO_CLEAR_GET_SEO_MESSAGE',
+  clearGetSeoMessage: () => action(seoAction.CLEAR_GET_SEO_MESSAGE),
 
   saga: {
     *watchAll() {

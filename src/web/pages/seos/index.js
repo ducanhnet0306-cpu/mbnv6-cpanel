@@ -144,7 +144,7 @@ const Seos = () => {
   const [districts, setDistricts] = useState([]);
   const [referTypeCode, setReferTypeCode] = useState('');
   const [showDetail, setShowDetail] = useState(false);
-  const [seo, setSeo] = useState(null);
+  const [detailSeoId, setDetailSeoId] = useState(null);
 
   const [addSeoTagParams, setAddSeoTagParams] = useState(null);
   const [showAddSeoTag, setShowAddSeoTag] = useState(false);
@@ -188,7 +188,7 @@ const Seos = () => {
           <CustomButton
             content="Chi tiết"
             onClick={() => {
-              setSeo(item);
+              setDetailSeoId(item.id);
               setShowDetail(true);
             }}
           />
@@ -534,7 +534,7 @@ const Seos = () => {
 
   const onCloseDetail = () => {
     setShowDetail(false);
-    setSeo(null);
+    setDetailSeoId(null);
   };
 
   const onCloseAddSeoTag = () => {
@@ -935,7 +935,11 @@ const Seos = () => {
           />
         </Box>
 
-        <SeoPopupInfo open={showDetail} seo={seo} onClose={onCloseDetail} />
+        <SeoPopupInfo
+          open={showDetail}
+          id={detailSeoId}
+          onClose={onCloseDetail}
+        />
 
         <AddSeoTag
           open={showAddSeoTag}

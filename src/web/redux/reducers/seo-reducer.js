@@ -241,8 +241,7 @@ function seoReducer(state = initialState, action) {
     case seoAction.getSeo.SUCCESS: {
       return {
         ...state,
-        getSeo: { ...apiState, result: response },
-        seos: response
+        getSeo: { ...apiState, result: response }
       };
     }
 
@@ -420,6 +419,15 @@ function seoReducer(state = initialState, action) {
         addSeoTag: {
           loading: false,
           message: { type: MSG_TYPES.ERROR, content: error?.message }
+        }
+      };
+
+    case seoAction.CLEAR_GET_SEO_MESSAGE:
+      return {
+        ...state,
+        getSeo: {
+          ...state.getSeo,
+          message: { ...DEFAULT_MSG }
         }
       };
 
