@@ -430,6 +430,7 @@ export const resources = {
   seoTag: {
     seoTagCategoryIdIsRequired: 'Thiếu thông tin Danh mục',
     keywordIsRequired: 'Thiếu thông tin Từ khóa',
+    nameIsRequired: 'Thiếu thông tin Tên',
     addPageTitle: 'Thêm mới',
     updatePageTitle: 'Chỉnh sửa'
   },

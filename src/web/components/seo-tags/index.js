@@ -27,7 +27,8 @@ const SeoTagSchema = yup
     category_id: yup
       .number()
       .typeError(resources.seoTag.seoTagCategoryIdIsRequired),
-    keyword: yup.string().required(resources.seoTag.keywordIsRequired)
+    keyword: yup.string().required(resources.seoTag.keywordIsRequired),
+    name: yup.string().required(resources.seoTag.nameIsRequired)
   })
   .required();
 
@@ -83,7 +84,7 @@ const SeoTag = ({ isAdd }) => {
   }, []);
 
   useEffect(() => {
-    if (seoTag) {
+    if (!isAdd && seoTag) {
       reset({ ...defaultValues, ...seoTag });
     }
   }, [seoTag]);
@@ -151,7 +152,7 @@ const SeoTag = ({ isAdd }) => {
   return (
     <>
       <Head>
-        <title>{`SEO | ${pageTitle} seo tag`}</title>
+        <title>{`Seo tags | ${pageTitle} seo tag`}</title>
       </Head>
 
       <BackdropLoading loading={loading} />
@@ -186,7 +187,6 @@ const SeoTag = ({ isAdd }) => {
                   {...field}
                   label="Từ khóa"
                   inputProps={{ maxLength: 150 }}
-                  disabled={!isAdd}
                   error={!!errors.keyword}
                   helperText={errors.keyword?.message}
                   size={defaultSize}
@@ -203,8 +203,11 @@ const SeoTag = ({ isAdd }) => {
                   {...field}
                   label="Tên"
                   inputProps={{ maxLength: 150 }}
+                  error={!!errors.name}
+                  helperText={errors.name?.message}
                   size={defaultSize}
                   sx={defaultSx}
+                  disabled={!isAdd}
                 />
               )}
             />
