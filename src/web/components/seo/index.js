@@ -52,18 +52,18 @@ const defaultValues = {
   filter: '',
   redirects: '',
   weight: 0,
-  publish: true,
-  is_inherited: true,
-  is_auto: true,
-  popular: true,
-  is_changed: true,
-  is_indexed: true,
+  publish: false,
+  is_inherited: false,
+  is_auto: false,
+  popular: false,
+  is_changed: false,
+  is_indexed: false,
   created_by: 0,
   updated_by: 0,
   generated_at: '',
   created: '',
   updated: '',
-  sitemap_index: '',
+  sitemap_index: false,
   sitemap_changefreq: '',
   sitemap_priority: '',
   sitemap_sort: ''
@@ -222,6 +222,7 @@ export function Seo({ isAdd }) {
                             inputRef={field.ref}
                             sx={defaultSx}
                             size={defaultSize}
+                            checked={field.value}
                           />
                         }
                       />
@@ -244,6 +245,7 @@ export function Seo({ isAdd }) {
                             inputRef={field.ref}
                             sx={defaultSx}
                             size={defaultSize}
+                            checked={field.value}
                           />
                         }
                       />
@@ -262,6 +264,7 @@ export function Seo({ isAdd }) {
                         inputRef={field.ref}
                         sx={defaultSx}
                         size={defaultSize}
+                        inputProps={{ maxLength: 10 }}
                       />
                     )}
                   />
@@ -278,6 +281,7 @@ export function Seo({ isAdd }) {
                         inputRef={field.ref}
                         sx={defaultSx}
                         size={defaultSize}
+                        inputProps={{ maxLength: 10 }}
                       />
                     )}
                   />
@@ -330,6 +334,7 @@ export function Seo({ isAdd }) {
                           inputRef={field.ref}
                           sx={defaultSx}
                           size={defaultSize}
+                          checked={field.value}
                         />
                       }
                     />

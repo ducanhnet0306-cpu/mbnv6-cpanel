@@ -10,6 +10,10 @@ import { useGetCityName, useGetUsernameById } from 'hooks';
 import { useGetCategoryName } from 'hooks/use-get-category-name';
 import { Check, CheckBoxOutlineBlank } from '@mui/icons-material';
 import { formatDateTime } from 'utils';
+import { useEffect } from 'react';
+import { toast } from 'react-toastify';
+import { useDispatch, useSelector } from 'react-redux';
+import { seoAction } from 'redux/actions';
 
 const CheckboxValue = ({ title, checked }) => {
   const icon = checked ? (
@@ -26,10 +30,30 @@ const CheckboxValue = ({ title, checked }) => {
   );
 };
 
-const SeoPopupInfo = ({ open, onClose, seo }) => {
+const SeoPopupInfo = ({ open, onClose, id }) => {
+  const dispatch = useDispatch();
+
   const getCityName = useGetCityName();
   const getCategoryName = useGetCategoryName();
   const getUserName = useGetUsernameById();
+
+  const {
+    getSeo: { message, result: seo }
+  } = useSelector(state => state.seo);
+
+  useEffect(() => {
+    if (id > 0) {
+      dispatch(seoAction.getSeo.request({ id }));
+    }
+  }, [id]);
+
+  useEffect(() => {
+    const { type, content } = message;
+    if (content) {
+      toast(content, { type });
+      dispatch(seoAction.clearGetSeoMessage());
+    }
+  }, [message]);
 
   return (
     <Dialog open={open} onClose={onClose} fullWidth>
@@ -100,7 +124,7 @@ const SeoPopupInfo = ({ open, onClose, seo }) => {
 
             <div>
               <LabelWrapper>suggests:</LabelWrapper>
-              {seo.suggests}
+              {seo.suggests?.join(',')}
             </div>
 
             <div>

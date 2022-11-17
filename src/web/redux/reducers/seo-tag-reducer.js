@@ -197,7 +197,8 @@ export default function seoTagReducer(state = initialState, action) {
       return {
         ...state,
         loading: false,
-        message: { ...DEFAULT_MSG }
+        message: { ...DEFAULT_MSG },
+        modified: false
       };
     }
 
