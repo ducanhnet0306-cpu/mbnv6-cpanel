@@ -999,7 +999,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
         <SelectFilter
           label="Trạng thái"
           value={watch('process_state')}
-          onChange={v => setValue('process_state', v)}
+          onChange={v => ('process_state', v)}
           dataSource={process_state_type}
           sx={!isMobile ? defaultSxFilterInput : defaultSx}
           size={defaultSize}

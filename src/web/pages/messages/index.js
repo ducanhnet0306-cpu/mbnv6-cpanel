@@ -6,7 +6,11 @@ import {
   Stack,
   Select,
   MenuItem,
-  Dialog
+  Typography,
+  Dialog,
+  DialogTitle,
+  DialogActions,
+  DialogContent
 } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
@@ -23,8 +27,13 @@ import { useRouter } from 'next/router';
 import { toast } from 'react-toastify';
 import { useIsMobile } from 'hooks';
 import { Close } from '@mui/icons-material';
+import { useForm, Controller } from 'react-hook-form';
+import { yupResolver } from '@hookform/resolvers/yup';
+import * as yup from 'yup';
+import FilterButton from 'components/common/filter-button';
 
 const defaultSx = { width: 250 };
+const defaultSxFilterInput = { width: 550 };
 const defaultLimit = 20;
 const defaultSize = 'small';
 const defaultSpacing = { xs: 1, sm: 2, md: 2 };
@@ -70,11 +79,11 @@ const dateTypes = [
   }
 ];
 
-const defaultInput = {
-  site_id: 0,
+const defaultValues = {
+  site_id: sites[0].value,
   publish_status: 0,
   message_types: 0,
-  date_types: 0,
+  date_types: dateTypes[0].value,
   offset: 0,
   limit: defaultLimit
 };
@@ -86,11 +95,19 @@ const defaultRangeDate = {
   endDate: new Date()
 };
 
+const schema = yup
+  .object({
+    date_type: yup.string(),
+    start_date: yup.string(),
+    end_date: yup.string()
+  })
+  .required();
+
 const Messages = () => {
   const dispatch = useDispatch();
   const router = useRouter();
 
-  const [input, setInput] = useState(defaultInput);
+  const [input, setInput] = useState(defaultValues);
   const [rangeDate, setRangeDate] = useState(undefined);
 
   const { messages, refesh, loading, message } = useSelector(
@@ -100,7 +117,6 @@ const Messages = () => {
 
   const { messageTypes } = useSelector(state => state.messageType);
 
-  const [openFilterModal, setOpenFilterModal] = useState(false);
   const [oldRangeDate, setOldRangeDate] = useState(undefined);
 
   const [useFilter, setUseFilter] = useState(false);
@@ -109,6 +125,15 @@ const Messages = () => {
   const [idToDelete, setIdToDelete] = useState(null);
 
   const isMobile = useIsMobile();
+  // Thông tin advanced filter.
+  const [openAdvancedFilter, setOpenAdvancedFilter] = useState(false);
+  const [oldFilter, setOldFilter] = useState(null);
+
+  const { control, reset, handleSubmit, setValue, getValues, watch } = useForm({
+    defaultValues,
+    resolver: yupResolver(schema),
+    mode: 'onBlur'
+  });
 
   useEffect(() => {
     if (location.hash) {
@@ -144,7 +169,7 @@ const Messages = () => {
         setRangeDate(defaultRangeDate);
       }
     } else {
-      setInput(defaultInput);
+      setInput(defaultValues);
       setRangeDate(defaultRangeDate);
     }
 
@@ -281,6 +306,13 @@ const Messages = () => {
     dispatch(messageAction.getMessages.request(params));
   };
 
+  const onSubmit = e => {
+    e.preventDefault();
+    if (!rangeDate.error) {
+      handleSubmit(onGetClassifieds)();
+    }
+  };
+
   const onClickFind = () => {
     if (input.date_types !== 0 && !rangeDate.error) {
       fetchMessages(input, 0, defaultLimit);
@@ -315,7 +347,7 @@ const Messages = () => {
   const handleFilterModal = useDefault => {
     // set default for filters
     if (useDefault) {
-      setInput(defaultInput);
+      setInput(defaultValues);
       setRangeDate(defaultRangeDate);
     }
 
@@ -329,6 +361,14 @@ const Messages = () => {
   const handleCloseModal = () => {
     setOpenFilterModal(false);
     setUseFilter(false);
+  };
+
+  const onClickCloseAdvancedFilter = () => {
+    reset(oldFilter);
+    setRangeDate(oldRangeDate);
+
+    setOldFilter(undefined);
+    setOpenAdvancedFilter(false);
   };
 
   const handleOpenModal = () => {
@@ -350,15 +390,42 @@ const Messages = () => {
     setIdToDelete(null);
   };
 
-  const renderContent = () => {
+  //handle filter
+  const resetAdvancedFilter = () => {
+    setRangeDate(defaultRangeDate);
+    reset({ ...defaultValues });
+  };
+
+  const onClickAdvancedFilter = () => {
+    setOldFilter(getValues());
+    setOldRangeDate(rangeDate);
+
+    setOpenAdvancedFilter(true);
+  };
+
+  const applyAdvancedFilter = () => {
+    const values = getValues();
+    onGetMessages(values);
+    setOpenAdvancedFilter(false);
+  };
+
+  const onGetMessages = values => {
+    fetchMessages(values, 0, defaultLimit);
+  };
+
+  const renderAdvancedFilter = () => {
     return (
       <>
         <Stack
-          direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
-          spacing={defaultSpacing}
+          spacing={{ xs: 1, sm: 2, md: 2 }}
           alignItems="center"
+          justifyContent="center"
+          marginTop={1}
         >
-          <FormControl sx={defaultSx} size={defaultSize}>
+          <FormControl
+            sx={!isMobile ? defaultSxFilterInput : defaultSx}
+            size={defaultSize}
+          >
             <InputLabel id="site_label">Site</InputLabel>
             <Select
               labelId="site_label"
@@ -373,7 +440,10 @@ const Messages = () => {
               ))}
             </Select>
           </FormControl>
-          <FormControl sx={defaultSx} size={defaultSize}>
+          <FormControl
+            sx={!isMobile ? defaultSxFilterInput : defaultSx}
+            size={defaultSize}
+          >
             <InputLabel id="date_types_label">Loại ngày</InputLabel>
             <Select
               labelId="message_types_label"
@@ -388,17 +458,11 @@ const Messages = () => {
               ))}
             </Select>
           </FormControl>
-        </Stack>
-        <Stack
-          direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
-          alignItems="center"
-          mt={defaultSpacing}
-        >
           {rangeDate !== undefined && (
             <DateFilterForm
-              width={250}
-              spacing={defaultSpacing}
-              direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
+              width={!isMobile ? defaultSxFilterInput.width : defaultSx.width}
+              spacing={{ xs: 1, sm: 2, md: 2 }}
+              direction="column"
               size={defaultSize}
               value={rangeDate}
               onChange={setRangeDate}
@@ -438,42 +502,78 @@ const Messages = () => {
           <BreadCrumb options={[{ label: 'Danh sách thông báo chung' }]} />
         }
       >
-        <CustomButton
-          content="Thêm mới"
-          theme="buttonCreateSm"
-          onClick={onClickAdd}
-          disabled={loading}
-          sx={{ mb: '10px' }}
-        />
-
         <BackdropLoading loading={loading} />
 
         <Box fullWidth>
           <Stack>
-            {isMobile ? (
-              <Dialog
-                fullScreen
-                open={openFilterModal}
-                onClose={handleCloseModal}
-              >
-                <Stack
-                  margin={2}
-                  direction="row"
-                  justifyContent="space-between"
-                >
-                  <>Bộ lọc</>
-                  <Close onClick={handleCloseModal} />
-                </Stack>
-                {renderContent()}
-              </Dialog>
-            ) : (
-              <>{renderContent()}</>
-            )}
+            <Dialog
+              open={openAdvancedFilter}
+              onClose={onClickCloseAdvancedFilter}
+              fullWidth={isMobile ? false : true}
+              fullScreen={isMobile ? true : false}
+              scroll="body"
+            >
+              <Stack p="0 16px 0 16px">
+                <DialogTitle sx={{ padding: '8px 16px' }}>
+                  <Stack
+                    spacing={2}
+                    direction="row"
+                    justifyContent="space-between"
+                    alignItems="center"
+                  >
+                    {isMobile ? (
+                      <ArrowBackIosIcon
+                        onClick={onClickCloseAdvancedFilter}
+                        sx={{ cursor: 'pointer' }}
+                      />
+                    ) : (
+                      <div></div>
+                    )}
+                    <Typography
+                      variant="h6"
+                      sx={{ padding: '6px 8px' }}
+                      fontWeight="bold"
+                    >
+                      Bộ lọc
+                    </Typography>
+
+                    <Typography
+                      component="span"
+                      onClick={resetAdvancedFilter}
+                      variant="subtitle1"
+                      fontSize="16px"
+                      sx={{
+                        color: '#ff641e',
+                        cursor: 'pointer'
+                      }}
+                    >
+                      Xóa bộ lọc
+                    </Typography>
+                  </Stack>
+                </DialogTitle>
+
+                <DialogContent sx={{ maxHeight: 450 }}>
+                  {renderAdvancedFilter()}
+                </DialogContent>
+
+                <DialogActions sx={{ justifyContent: 'center' }}>
+                  <CustomButton
+                    content="Áp dụng"
+                    width={
+                      !isMobile ? defaultSxFilterInput.width : defaultSx.width
+                    }
+                    onClick={applyAdvancedFilter}
+                    sx={{ borderRadius: '24px' }}
+                  />
+                </DialogActions>
+              </Stack>
+            </Dialog>
             <Stack
               direction={{ xs: 'row', sm: 'row' }}
               spacing={defaultSpacing}
               alignItems="center"
             >
+              {!isMobile && <FilterButton onClick={onClickAdvancedFilter} />}
               <FormControl sx={defaultSx} size={defaultSize}>
                 <InputLabel id="publish_status_label">Trạng thái</InputLabel>
                 <Select
@@ -514,7 +614,13 @@ const Messages = () => {
                 disabled={loading}
                 showOnlyStartIcon={isMobile}
               />
-
+              <CustomButton
+                content="Thêm mới"
+                theme="buttonCreateSm"
+                onClick={onClickAdd}
+                disabled={loading}
+                sx={{ mb: '10px' }}
+              />
               <CustomButton
                 content="Bộ lọc"
                 theme="buttonFilterSm"
