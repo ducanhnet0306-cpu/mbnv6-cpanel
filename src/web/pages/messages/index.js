@@ -395,18 +395,15 @@ const Messages = () => {
   const resetAdvancedFilter = () => {
     setRangeDate(defaultRangeDate);
     setInput({ ...input, site_id: 0, date_types: 0 });
-    console.log(input);
   };
 
   const onClickAdvancedFilter = () => {
     setOldFilter(getValues());
     setOldRangeDate(rangeDate);
-
     setOpenAdvancedFilter(true);
   };
 
   const applyAdvancedFilter = () => {
-    console.log(input);
     onGetMessages(input);
     setOpenAdvancedFilter(false);
   };

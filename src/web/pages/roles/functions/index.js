@@ -172,22 +172,6 @@ const GetFunctions = () => {
         }
       >
         <BackdropLoading loading={loading} />
-        <CustomButton
-          theme="buttonCreateSm"
-          content="Thêm mới"
-          sx={{ mb: '10px' }}
-          onClick={e => {
-            e.preventDefault();
-            router.push(
-              {
-                pathname: '/roles/functions/add',
-                hash: stringify({ roleId: input.roleId })
-              },
-              null,
-              { shallow: true }
-            );
-          }}
-        />
         <Box fullWidth>
           <Stack direction="row" spacing={2}>
             <TextField
@@ -205,6 +189,23 @@ const GetFunctions = () => {
               theme="buttonSearchSm"
               content="Tìm kiếm"
               onClick={() => handleGet()}
+            />
+
+            <CustomButton
+              theme="buttonCreateSm"
+              content="Thêm mới"
+              sx={{ mb: '10px' }}
+              onClick={e => {
+                e.preventDefault();
+                router.push(
+                  {
+                    pathname: '/roles/functions/add',
+                    hash: stringify({ roleId: input.roleId })
+                  },
+                  null,
+                  { shallow: true }
+                );
+              }}
             />
           </Stack>
         </Box>
