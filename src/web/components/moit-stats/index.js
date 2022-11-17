@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { DatePicker } from '@mui/lab';
-import { FormControl, InputLabel, Stack, TextField } from '@mui/material';
+import { Stack, TextField } from '@mui/material';
 import { CustomButton } from 'components/common';
 import { BreadCrumb, Page } from 'components/layout/common';
 import Head from 'next/head';
@@ -25,31 +25,13 @@ const schema = yup
     ymd: yup.date().typeError(resources.report.ymdIsRequired),
     visitor: yup.number().typeError(resources.report.visitorIsRequired),
     seller: yup.number().typeError(resources.report.sellerIsRequired),
-    new_seller: yup
-      .number()
-      .typeError(resources.report.newSellerIsRequired)
-      .min(
-        yup.ref('seller'),
-        'Số người bán mới không được nhỏ hơn Số người bán'
-      ),
+    new_seller: yup.number().typeError(resources.report.newSellerIsRequired),
     product: yup.number().typeError(resources.report.productIsRequired),
-    new_product: yup
-      .number()
-      .typeError(resources.report.newProductIsRequired)
-      .min(
-        yup.ref('product'),
-        'Số sản phẩm mới không được nhỏ hơn Tổng số sản phẩm'
-      ),
+    new_product: yup.number().typeError(resources.report.newProductIsRequired),
     tran_succeed: yup
       .number()
       .typeError(resources.report.tranSucceedIsRequired),
-    tran_failed: yup
-      .number()
-      .typeError(resources.report.tranFailedIsRequired)
-      .max(
-        yup.ref('tran_succeed'),
-        'Tổng số đơn hàng thành công không được lớn hơn Tổng số đơn hàng thành công'
-      ),
+    tran_failed: yup.number().typeError(resources.report.tranFailedIsRequired),
     quantity: yup.number().typeError(resources.report.quantityIsRequired),
     amount: yup.number().typeError(resources.report.amountIsRequired)
   })
