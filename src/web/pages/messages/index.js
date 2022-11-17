@@ -18,7 +18,8 @@ import {
   CustomButton,
   BackdropLoading,
   SimpleTable,
-  Confirmation
+  Confirmation,
+  SelectFilter
 } from 'components/common';
 import { websites } from 'utils';
 import { messageAction, messageTypeAction } from 'redux/actions';
@@ -393,7 +394,8 @@ const Messages = () => {
   //handle filter
   const resetAdvancedFilter = () => {
     setRangeDate(defaultRangeDate);
-    reset({ ...defaultValues });
+    setInput({ ...input, site_id: 0, date_types: 0 });
+    console.log(input);
   };
 
   const onClickAdvancedFilter = () => {
@@ -404,8 +406,8 @@ const Messages = () => {
   };
 
   const applyAdvancedFilter = () => {
-    const values = getValues();
-    onGetMessages(values);
+    console.log(input);
+    onGetMessages(input);
     setOpenAdvancedFilter(false);
   };
 
@@ -468,28 +470,6 @@ const Messages = () => {
               onChange={setRangeDate}
             />
           )}
-        </Stack>
-
-        <Stack
-          direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
-          spacing={{ xs: 1, sm: 2, md: 2 }}
-          alignItems="center"
-          mt={defaultSpacing}
-        >
-          <Stack direction="row" spacing={1}>
-            <CustomButton
-              content="Xóa bộ lọc"
-              hidden={!isMobile}
-              onClick={() => handleFilterModal(true)}
-            />
-            <CustomButton
-              content="Áp dụng"
-              hidden={!isMobile}
-              onClick={() => {
-                handleFilterModal(false);
-              }}
-            />
-          </Stack>
         </Stack>
       </>
     );
