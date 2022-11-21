@@ -28,5 +28,5 @@ export const seoServices = {
   getPageInitial: () => usePrivateApi().get(`seo/templates/page-initial`),
   publish: p => usePrivateApi().put(`seo/${p.id}/publish`, p),
   getSeoTags: p => usePrivateApi().get(`seo/seo-tags/${p.category_id}`),
-  addSeoTags: p => usePrivateApi().post('/seo/tag', p)
+  addSeoTags: p => usePrivateApi().post('seo/tag', p)
 };
