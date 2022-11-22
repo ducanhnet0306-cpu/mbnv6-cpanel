@@ -15,6 +15,7 @@ const ComboBox = forwardRef(function (props, ref) {
     error,
     helperText,
     inputProps = {},
+    getOptionLabel,
     ...theRestProps
   } = props;
 
@@ -71,7 +72,9 @@ const ComboBox = forwardRef(function (props, ref) {
       options={options}
       noOptionsText={noOptionsText}
       isOptionEqualToValue={_isOptionEqualToValue}
-      getOptionLabel={x => x[labelAttribute]}
+      getOptionLabel={option =>
+        getOptionLabel ? getOptionLabel(option) : option[labelAttribute]
+      }
       renderInput={params => (
         <TextField
           {...params}
@@ -88,7 +91,6 @@ const ComboBox = forwardRef(function (props, ref) {
 
 export default ComboBox;
 export { ComboBox };
-
 
 // value is empty/clear => value = null
 

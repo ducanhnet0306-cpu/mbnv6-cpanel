@@ -113,6 +113,9 @@ const AddSeoTag = ({ open, onClose, data }) => {
               value={watch('refer_id')}
               size={defaultSize}
               sx={defaultSx}
+              getOptionLabel={option =>
+                option.keyword + '-' + (option.name || '')
+              }
             />
 
             <FormControl sx={defaultSx}>

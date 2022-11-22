@@ -25,7 +25,7 @@ import * as yup from 'yup';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Close } from '@mui/icons-material';
-import { useIsMobile } from 'hooks';
+import { useGetCityName, useIsMobile } from 'hooks';
 import Head from 'next/head';
 import { MSG_TYPES } from 'utils';
 import SeoPopupInfo from 'components/seo/seo-popup-info';
@@ -111,6 +111,7 @@ const defaultValues = {
 const Seos = () => {
   const dispatch = useDispatch();
   const isMobile = useIsMobile();
+  const getCityName = useGetCityName();
   const router = useRouter();
 
   const [referType, setReferType] = useState('');
@@ -550,14 +551,10 @@ const Seos = () => {
         <Typography variant="subtitle2">
           Khu vực:
           <br />
-          {citiesConfigs !== undefined && citiesConfigs !== null && (
-            <>
-              {citiesConfigs[`${item.city_id}`]?.name}
-              {item.city_id > 0
-                ? ' - ' + citiesConfigs[`${item.district_id}`]?.name
-                : ''}
-            </>
-          )}
+          <>
+            {getCityName(item.city_id)}
+            {item.district_id > 0 && ' - ' + getCityName(item.district_id)}
+          </>
         </Typography>
       </Fragment>
     );
@@ -566,12 +563,12 @@ const Seos = () => {
   const rendercontent = item => {
     return (
       <Fragment>
-        <Typography variant="subtitle2">Heading: {item.head_title}</Typography>
-        <Typography variant="subtitle2">Title: {item.title}</Typography>
+        <Typography variant="subtitle2">Url: {item.url}</Typography>
+        <Typography variant="subtitle2">Hash url: {item.hash_url}</Typography>
+        <Typography variant="subtitle2">Tên: {item.name}</Typography>
         <Typography variant="subtitle2">
-          Description: {item.description}
+          Anchor text: {item.anchor_text}
         </Typography>
-        <Typography variant="subtitle2">Keyword: {item.keyword}</Typography>
       </Fragment>
     );
   };
@@ -590,7 +587,8 @@ const Seos = () => {
       render: item => renderPage(item)
     },
     {
-      label: 'Heading/Title/Description/Keyword',
+      id: 'url',
+      label: 'Url/Hash url/Tên/Anchor text',
       minWidth: 400,
       render: item => rendercontent(item)
     },
