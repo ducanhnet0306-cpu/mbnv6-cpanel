@@ -32,43 +32,21 @@ const defaultSx = { width: 300, background: 'white' };
 
 const SeoTagSchema = yup
   .object()
-  .shape(
-    {
-      category_id1: yup
-        .number()
-        .typeError(resources.seoTag.seoTagCategoryIdIsRequired),
-      keyword: yup.string().required(resources.seoTag.keywordIsRequired),
-      name: yup.string().required(resources.seoTag.nameIsRequired)
-    },
-    {
-      category_id2: yup
-        .number()
-        .typeError(resources.seoTag.seoTagCategoryIdIsRequired),
-      keyword: yup.string().required(resources.seoTag.keywordIsRequired),
-      name: yup.string().required(resources.seoTag.nameIsRequired)
-    },
-    {
-      category_id3: yup
-        .number()
-        .typeError(resources.seoTag.seoTagCategoryIdIsRequired),
-      keyword: yup.string().required(resources.seoTag.keywordIsRequired),
-      name: yup.string().required(resources.seoTag.nameIsRequired)
-    },
-    {
-      category_id4: yup
-        .number()
-        .typeError(resources.seoTag.seoTagCategoryIdIsRequired),
-      keyword: yup.string().required(resources.seoTag.keywordIsRequired),
-      name: yup.string().required(resources.seoTag.nameIsRequired)
-    }
-  )
+  .shape({
+    category_id: yup
+      .number()
+      .typeError(resources.seoTag.seoTagCategoryIdIsRequired),
+    keyword: yup.string().required(resources.seoTag.keywordIsRequired),
+    name: yup.string().required(resources.seoTag.nameIsRequired)
+  })
   .required();
 
 const defaultValues = {
-  category_id1: '',
-  category_id2: '',
-  category_id3: '',
-  category_id4: '',
+  category_id: '',
+  subcategory_1: '',
+  subcategory_2: '',
+  subcategory_3: '',
+  subcategory_4: '',
   subcategory_id: '',
   keyword: '',
   name: '',
@@ -188,23 +166,29 @@ const SeoTag = ({ isAdd }) => {
   };
 
   const onSubmit = (data, e) => {
-    let category_id = 0;
-    if (data.category_id4 > 0) {
-      category_id = data.category_id4;
-    } else if (data.category_id3 > 0) {
-      category_id = data.category_id3;
-    } else if (data.category_id2 > 0) {
-      category_id = data.category_id2;
-    } else if (data.category_id1 > 0) {
-      category_id = data.category_id1;
+    let subcategory_id = 0;
+    if (data.subcategory_4 > 0) {
+      subcategory_id = data.subcategory_4;
+    } else if (data.subcategory_3 > 0) {
+      subcategory_id = data.subcategory_3;
+    } else if (data.subcategory_2 > 0) {
+      subcategory_id = data.subcategory_2;
+    } else if (data.subcategory_1 > 0) {
+      subcategory_id = data.subcategory_1;
     }
     if (isAdd) {
       dispatch(
-        seoTagAction.addSeoTag.request({ ...data, subcategory_id: category_id })
+        seoTagAction.addSeoTag.request({
+          ...data,
+          subcategory_id: subcategory_id
+        })
       );
     } else {
       dispatch(
-        seoTagAction.putSeoTag.request({ ...data, subcategory_id: category_id })
+        seoTagAction.putSeoTag.request({
+          ...data,
+          subcategory_id: subcategory_id
+        })
       );
     }
   };
@@ -231,7 +215,7 @@ const SeoTag = ({ isAdd }) => {
       });
       setCategories_2(categoryItems_2);
     }
-    setValue('category_id1', v);
+    setValue('subcategory_1', v);
   };
 
   const onChangeCategories2 = v => {
@@ -243,7 +227,7 @@ const SeoTag = ({ isAdd }) => {
       });
       setCategories_3(categoryItems_3);
     }
-    setValue('category_id2', v);
+    setValue('subcategory_2', v);
   };
 
   const onChangeCategories3 = v => {
@@ -255,7 +239,7 @@ const SeoTag = ({ isAdd }) => {
       });
       setCategories_4(categoryItems_4);
     }
-    setValue('category_id3', v);
+    setValue('subcategory_3', v);
   };
 
   return (
@@ -277,14 +261,14 @@ const SeoTag = ({ isAdd }) => {
           <Stack spacing={2}>
             <SelectFilter
               label="Danh mục"
-              value={watch('category_id1')}
-              onChange={v => setValue('category_id1', v)}
+              value={watch('category_id')}
+              onChange={v => setValue('category_id', v)}
               dataSource={categories_1}
               sx={defaultSx}
               size={defaultSize}
               attribute={{ label: 'name', value: 'id' }}
-              error={!!errors.category_id1}
-              errorMessage={errors.category_id1?.message}
+              error={!!errors.category_id}
+              errorMessage={errors.category_id?.message}
               disabled={!isAdd}
             />
             <FormGroup>
@@ -320,87 +304,86 @@ const SeoTag = ({ isAdd }) => {
               />
 
               {checkCategories && (
-                <RadioGroup
-                  aria-labelledby="demo-radio-buttons-group-label"
-                  name="radio-buttons-group"
-                  value={level}
-                  onChange={e => handleChangeLevel(e)}
-                >
-                  <FormControlLabel
-                    value={1}
-                    control={<Radio />}
-                    label="Cấp 1"
-                  />
-                  <FormControlLabel
-                    value={2}
-                    control={<Radio />}
-                    label="Cấp 2"
-                  />
-                  <FormControlLabel
-                    value={3}
-                    control={<Radio />}
-                    label="Cấp 3"
-                  />
-                  <FormControlLabel
-                    value={4}
-                    control={<Radio />}
-                    label="Cấp 4"
-                  />
-                </RadioGroup>
+                <Stack spacing={2}>
+                  <RadioGroup
+                    aria-labelledby="demo-radio-buttons-group-label"
+                    name="radio-buttons-group"
+                    value={level}
+                    onChange={e => handleChangeLevel(e)}
+                  >
+                    <FormControlLabel
+                      value={1}
+                      control={<Radio />}
+                      label="Cấp 1"
+                    />
+                    <FormControlLabel
+                      value={2}
+                      control={<Radio />}
+                      label="Cấp 2"
+                    />
+                    <FormControlLabel
+                      value={3}
+                      control={<Radio />}
+                      label="Cấp 3"
+                    />
+                    <FormControlLabel
+                      value={4}
+                      control={<Radio />}
+                      label="Cấp 4"
+                    />
+                  </RadioGroup>
+
+                  {level >= 1 && (
+                    <SelectFilter
+                      label="Cấp 1"
+                      value={watch('subcategory_1')}
+                      onChange={v => onChangeCategories1(v)}
+                      dataSource={categories_1}
+                      sx={defaultSx}
+                      size={defaultSize}
+                      attribute={{ label: 'name', value: 'id' }}
+                    />
+                  )}
+
+                  {level >= 2 && (
+                    <SelectFilter
+                      label="Cấp 2"
+                      value={watch('subcategory_2')}
+                      onChange={v => onChangeCategories2(v)}
+                      dataSource={categories_2}
+                      sx={defaultSx}
+                      size={defaultSize}
+                      attribute={{ label: 'name', value: 'id' }}
+                    />
+                  )}
+
+                  {level >= 3 && (
+                    <SelectFilter
+                      label="Cấp 3"
+                      value={watch('subcategory_3')}
+                      onChange={v => onChangeCategories3(v)}
+                      dataSource={categories_3}
+                      sx={defaultSx}
+                      size={defaultSize}
+                      attribute={{ label: 'name', value: 'id' }}
+                    />
+                  )}
+
+                  {level >= 4 && (
+                    <SelectFilter
+                      label="Cấp 4"
+                      value={watch('subcategory_4')}
+                      onChange={v => setValue('subcategory_4', v)}
+                      dataSource={categories_4}
+                      sx={defaultSx}
+                      size={defaultSize}
+                      attribute={{ label: 'name', value: 'id' }}
+                    />
+                  )}
+                </Stack>
               )}
             </FormGroup>
-            {checkCategories && level >= 1 && (
-              <SelectFilter
-                label="Cấp 1"
-                value={watch('category_id1')}
-                onChange={v => onChangeCategories1(v)}
-                dataSource={categories_1}
-                sx={defaultSx}
-                size={defaultSize}
-                attribute={{ label: 'name', value: 'id' }}
-                error={!!errors.category_id1}
-                errorMessage={errors.category_id1?.message}
-              />
-            )}
-            {level >= 2 && (
-              <SelectFilter
-                label="Cấp 2"
-                value={watch('category_id2')}
-                onChange={v => onChangeCategories2(v)}
-                dataSource={categories_2}
-                sx={defaultSx}
-                size={defaultSize}
-                attribute={{ label: 'name', value: 'id' }}
-                error={!!errors.category_id}
-                errorMessage={errors.category_id?.message}
-              />
-            )}
-            {level >= 3 && (
-              <SelectFilter
-                label="Cấp 3"
-                value={watch('category_id3')}
-                onChange={v => onChangeCategories3(v)}
-                dataSource={categories_3}
-                sx={defaultSx}
-                size={defaultSize}
-                attribute={{ label: 'name', value: 'id' }}
-                error={!!errors.category_id}
-                errorMessage={errors.category_id?.message}
-              />
-            )}
-            {level >= 4 && (
-              <SelectFilter
-                label="Cấp 4"
-                value={watch('category_id4')}
-                onChange={v => setValue('category_id4', v)}
-                dataSource={categories_4}
-                sx={defaultSx}
-                size={defaultSize}
-                attribute={{ label: 'name', value: 'id' }}
-                error={!!errors.category_id}
-                errorMessage={errors.category_id?.message}
-              />
-            )}
+
             <Controller
               name="keyword"
               control={control}
