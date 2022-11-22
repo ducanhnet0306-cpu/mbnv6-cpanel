@@ -179,17 +179,26 @@ const SeoTags = () => {
   const columns = [
     {
       label: 'STT',
-      headerAlign: 'center',
-      align: 'center',
       type: 'index',
       minWidth: 70
     },
     {
       label: 'Danh mục',
       id: 'category_id',
-      align: 'center',
       minWidth: 50,
       render: item => getCategoryName(item.category_id)
+    },
+    {
+      label: 'Cấp cha',
+      id: 'parent_id',
+      minWidth: 50,
+      render: item => getCategoryName(item.parent_id)
+    },
+    {
+      label: 'Danh mục phụ',
+      id: 'subcategory_id',
+      minWidth: 50,
+      render: item => getCategoryName(item.subcategory_id)
     },
     {
       label: 'Từ khóa',
@@ -206,21 +215,18 @@ const SeoTags = () => {
       label: 'Ngày tạo',
       id: 'created',
       minWidth: 50,
-      align: 'center',
       type: 'datetime'
     },
     {
       label: 'Ngày cập nhật',
       id: 'updated',
-      align: 'center',
       minWidth: 50,
       type: 'datetime'
     },
     {
       id: 'actions',
       label: 'Thao tác',
-      headerAlign: 'right',
-      align: 'center',
+      align: 'right',
       render: item => renderActions(item)
     }
   ];
