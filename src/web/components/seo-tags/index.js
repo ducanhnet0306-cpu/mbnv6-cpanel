@@ -1,19 +1,28 @@
 import * as yup from 'yup';
 import { useEffect, useState } from 'react';
-import { Stack, TextField } from '@mui/material';
+import {
+  Checkbox,
+  FormControlLabel,
+  FormGroup,
+  Radio,
+  RadioGroup,
+  Stack,
+  TextField
+} from '@mui/material';
 import { Controller, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { parse } from 'query-string';
 import {
   BackdropLoading,
+  ComboBox,
   Confirmation,
   CustomButton,
   SelectFilter
 } from 'components/common';
 import { BreadCrumb, Page } from 'components/layout/common';
 import { resources } from 'resources';
-import { categoryAction, seoTagAction } from 'redux/actions';
+import { categoryAction, seoAction, seoTagAction } from 'redux/actions';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useRouter } from 'next/router';
 import Head from 'next/head';
@@ -34,9 +43,15 @@ const SeoTagSchema = yup
 
 const defaultValues = {
   category_id: '',
+  subcategory_1: '',
+  subcategory_2: '',
+  subcategory_3: '',
+  subcategory_4: '',
+  subcategory_id: '',
   keyword: '',
   name: '',
-  filter: ''
+  filter: '',
+  parent_id: ''
 };
 
 const SeoTag = ({ isAdd }) => {
@@ -46,16 +61,27 @@ const SeoTag = ({ isAdd }) => {
   const {
     getCategoryConfig: { getCategoryConfig: categoriesConfigs }
   } = useSelector(state => state.category);
+
   const { seoTag, modified, message, loading } = useSelector(
     state => state.seoTag
   );
+
+  const {
+    getSeoTags: { seoTags }
+  } = useSelector(state => state.seo);
 
   const pageTitle = isAdd
     ? resources.seoTag.addPageTitle
     : resources.seoTag.updatePageTitle;
 
-  const [categories, setCategories] = useState([]);
+  const [categories_1, setCategories_1] = useState([]);
+  const [categories_2, setCategories_2] = useState([]);
+  const [categories_3, setCategories_3] = useState([]);
+  const [categories_4, setCategories_4] = useState([]);
   const [openConfirm, setOpenConfirm] = useState(false);
+  const [checkTags, setCheckTags] = useState(false);
+  const [checkCategories, setCheckCategories] = useState(false);
+  const [level, setLevel] = useState(1);
 
   const {
     control,
@@ -63,6 +89,7 @@ const SeoTag = ({ isAdd }) => {
     reset,
     watch,
     setValue,
+    getValues,
     formState: { errors, isSubmitting, isDirty }
   } = useForm({
     resolver: yupResolver(SeoTagSchema),
@@ -84,6 +111,11 @@ const SeoTag = ({ isAdd }) => {
   }, []);
 
   useEffect(() => {
+    dispatch(seoAction.getSeoTags.request({ category_id: 0 }));
+    dispatch(seoAction.getCategoryConfig.request());
+  }, []);
+
+  useEffect(() => {
     if (!isAdd && seoTag) {
       reset({ ...defaultValues, ...seoTag });
     }
@@ -101,16 +133,17 @@ const SeoTag = ({ isAdd }) => {
 
   useEffect(() => {
     if (categoriesConfigs) {
+      // Lấy danh sách chuyên mục cấp 1.
       const lv1Cate = categoriesConfigs['0']?.childs || [];
-      const categories = [];
-      lv1Cate.forEach(cat_id => {
-        if (categoriesConfigs[cat_id]) {
-          categories.push({
-            ...categoriesConfigs[cat_id]
+      const categoriesLv1 = [];
+      lv1Cate.forEach(cat1_id => {
+        if (categoriesConfigs[cat1_id]) {
+          categoriesLv1.push({
+            ...categoriesConfigs[cat1_id]
           });
         }
       });
-      setCategories(categories);
+      setCategories_1(categoriesLv1);
     }
   }, [categoriesConfigs]);
 
@@ -133,10 +166,30 @@ const SeoTag = ({ isAdd }) => {
   };
 
   const onSubmit = (data, e) => {
+    let subcategory_id = 0;
+    if (data.subcategory_4 > 0) {
+      subcategory_id = data.subcategory_4;
+    } else if (data.subcategory_3 > 0) {
+      subcategory_id = data.subcategory_3;
+    } else if (data.subcategory_2 > 0) {
+      subcategory_id = data.subcategory_2;
+    } else if (data.subcategory_1 > 0) {
+      subcategory_id = data.subcategory_1;
+    }
     if (isAdd) {
-      dispatch(seoTagAction.addSeoTag.request({ ...data }));
+      dispatch(
+        seoTagAction.addSeoTag.request({
+          ...data,
+          subcategory_id: subcategory_id
+        })
+      );
     } else {
-      dispatch(seoTagAction.putSeoTag.request({ ...data }));
+      dispatch(
+        seoTagAction.putSeoTag.request({
+          ...data,
+          subcategory_id: subcategory_id
+        })
+      );
     }
   };
 
@@ -147,6 +200,46 @@ const SeoTag = ({ isAdd }) => {
 
   const onBackToList = () => {
     router.back();
+  };
+
+  const handleChangeLevel = e => {
+    setLevel(e.target.value);
+  };
+
+  const onChangeCategories1 = v => {
+    if (v > 0) {
+      const categories_2 = categoriesConfigs[v].childs || [];
+      let categoryItems_2 = [];
+      categories_2.forEach(category => {
+        categoryItems_2.push(categoriesConfigs[category]);
+      });
+      setCategories_2(categoryItems_2);
+    }
+    setValue('subcategory_1', v);
+  };
+
+  const onChangeCategories2 = v => {
+    if (v > 0) {
+      const categories_3 = categoriesConfigs[v].childs || [];
+      let categoryItems_3 = [];
+      categories_3.forEach(category => {
+        categoryItems_3.push(categoriesConfigs[category]);
+      });
+      setCategories_3(categoryItems_3);
+    }
+    setValue('subcategory_2', v);
+  };
+
+  const onChangeCategories3 = v => {
+    if (v > 0) {
+      const categories_4 = categoriesConfigs[v].childs || [];
+      let categoryItems_4 = [];
+      categories_4.forEach(category => {
+        categoryItems_4.push(categoriesConfigs[category]);
+      });
+      setCategories_4(categoryItems_4);
+    }
+    setValue('subcategory_3', v);
   };
 
   return (
@@ -170,7 +263,7 @@ const SeoTag = ({ isAdd }) => {
               label="Danh mục"
               value={watch('category_id')}
               onChange={v => setValue('category_id', v)}
-              dataSource={categories}
+              dataSource={categories_1}
               sx={defaultSx}
               size={defaultSize}
               attribute={{ label: 'name', value: 'id' }}
@@ -178,6 +271,118 @@ const SeoTag = ({ isAdd }) => {
               errorMessage={errors.category_id?.message}
               disabled={!isAdd}
             />
+            <FormGroup>
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    onChange={e => setCheckTags(e.target.checked)}
+                    value={checkTags}
+                  />
+                }
+                label="Là cấp con của Tags"
+              />
+              {checkTags && (
+                <ComboBox
+                  labelAttribute="keyword"
+                  valueAttribute="id"
+                  options={seoTags}
+                  label="Tags"
+                  onChange={v => setValue('parent_id', v)}
+                  value={watch('parent_id')}
+                  size={defaultSize}
+                  sx={defaultSx}
+                />
+              )}
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    onChange={e => setCheckCategories(e.target.checked)}
+                    value={checkCategories}
+                  />
+                }
+                label="Là cấp con của Chuyên mục"
+              />
+
+              {checkCategories && (
+                <Stack spacing={2}>
+                  <RadioGroup
+                    aria-labelledby="demo-radio-buttons-group-label"
+                    name="radio-buttons-group"
+                    value={level}
+                    onChange={e => handleChangeLevel(e)}
+                  >
+                    <FormControlLabel
+                      value={1}
+                      control={<Radio />}
+                      label="Cấp 1"
+                    />
+                    <FormControlLabel
+                      value={2}
+                      control={<Radio />}
+                      label="Cấp 2"
+                    />
+                    <FormControlLabel
+                      value={3}
+                      control={<Radio />}
+                      label="Cấp 3"
+                    />
+                    <FormControlLabel
+                      value={4}
+                      control={<Radio />}
+                      label="Cấp 4"
+                    />
+                  </RadioGroup>
+
+                  {level >= 1 && (
+                    <SelectFilter
+                      label="Cấp 1"
+                      value={watch('subcategory_1')}
+                      onChange={v => onChangeCategories1(v)}
+                      dataSource={categories_1}
+                      sx={defaultSx}
+                      size={defaultSize}
+                      attribute={{ label: 'name', value: 'id' }}
+                    />
+                  )}
+
+                  {level >= 2 && (
+                    <SelectFilter
+                      label="Cấp 2"
+                      value={watch('subcategory_2')}
+                      onChange={v => onChangeCategories2(v)}
+                      dataSource={categories_2}
+                      sx={defaultSx}
+                      size={defaultSize}
+                      attribute={{ label: 'name', value: 'id' }}
+                    />
+                  )}
+
+                  {level >= 3 && (
+                    <SelectFilter
+                      label="Cấp 3"
+                      value={watch('subcategory_3')}
+                      onChange={v => onChangeCategories3(v)}
+                      dataSource={categories_3}
+                      sx={defaultSx}
+                      size={defaultSize}
+                      attribute={{ label: 'name', value: 'id' }}
+                    />
+                  )}
+
+                  {level >= 4 && (
+                    <SelectFilter
+                      label="Cấp 4"
+                      value={watch('subcategory_4')}
+                      onChange={v => setValue('subcategory_4', v)}
+                      dataSource={categories_4}
+                      sx={defaultSx}
+                      size={defaultSize}
+                      attribute={{ label: 'name', value: 'id' }}
+                    />
+                  )}
+                </Stack>
+              )}
+            </FormGroup>
 
             <Controller
               name="keyword"
@@ -194,7 +399,6 @@ const SeoTag = ({ isAdd }) => {
                 />
               )}
             />
-
             <Controller
               name="name"
               control={control}
@@ -211,7 +415,6 @@ const SeoTag = ({ isAdd }) => {
                 />
               )}
             />
-
             <Controller
               name="filter"
               control={control}
@@ -224,7 +427,6 @@ const SeoTag = ({ isAdd }) => {
                 />
               )}
             />
-
             <Stack direction="row" spacing={2}>
               <CustomButton
                 content="Quay lại"
