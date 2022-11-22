@@ -79,7 +79,7 @@ const SeoPopupInfo = ({ open, onClose, id }) => {
 
             <div>
               <LabelWrapper>district_id:</LabelWrapper>
-              {getCityName(seo.district_id)}
+              {seo.district_id > 0 && getCityName(seo.district_id)}
             </div>
 
             <div>
