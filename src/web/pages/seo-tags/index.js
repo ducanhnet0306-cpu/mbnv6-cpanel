@@ -58,6 +58,7 @@ const SeoTags = () => {
     if (location.hash) {
       const data = parseHashLocation(location.hash);
       reset({ ...data });
+      getAllSeoTags(data);
     }
   }, []);
 
