@@ -662,8 +662,7 @@ const Seos = () => {
   };
 
   const onClickAddTag = () => {
-    const { page_id, city_id, district_id } = getValues();
-    const category_id = paramsCategoryFilter ? paramsCategoryFilter['0'] : 0;
+    const { page_id, city_id, district_id, category_id } = getValues();
     setAddSeoTagParams({ page_id, category_id, city_id, district_id });
     setShowAddSeoTag(true);
   };
@@ -943,6 +942,11 @@ const Seos = () => {
           open={showAddSeoTag}
           onClose={onCloseAddSeoTag}
           data={addSeoTagParams}
+          categoriesConfig={getCategoryConfig.result || []}
+          paramsCategoryFilter={paramsCategoryFilter}
+          settingFilter={settingFilter}
+          cities={cities}
+          districts={districts}
         />
       </Page>
     </>

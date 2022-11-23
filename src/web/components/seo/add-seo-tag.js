@@ -12,7 +12,7 @@ import {
   Stack,
   TextField
 } from '@mui/material';
-import { ComboBox, CustomButton } from 'components/common';
+import { ComboBox, CustomButton, SelectFilter } from 'components/common';
 import { useEffect } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
@@ -20,6 +20,7 @@ import { toast } from 'react-toastify';
 import { seoAction } from 'redux/actions';
 import { MSG_TYPES } from 'utils';
 import * as yup from 'yup';
+import CategoryFilter from './category-filter';
 
 const defaultSize = 'small';
 const defaultSx = { background: 'white' };
@@ -45,7 +46,16 @@ const defaultValues = {
   publish: false
 };
 
-const AddSeoTag = ({ open, onClose, data }) => {
+const AddSeoTag = ({
+  open,
+  onClose,
+  data,
+  categoriesConfig,
+  settingFilter,
+  paramsCategoryFilter,
+  cities,
+  districts
+}) => {
   const dispatch = useDispatch();
 
   const {
@@ -58,7 +68,6 @@ const AddSeoTag = ({ open, onClose, data }) => {
     handleSubmit,
     watch,
     setValue,
-    getValues,
     control,
     formState: { errors }
   } = useForm({
@@ -69,7 +78,14 @@ const AddSeoTag = ({ open, onClose, data }) => {
 
   useEffect(() => {
     if (data) {
-      dispatch(seoAction.getSeoTags.request({ category_id: data.category_id }));
+      // Tìm seo_tags theo cate cấp 1.
+      const getSeoTagsCategory = paramsCategoryFilter
+        ? paramsCategoryFilter['0']
+        : 0;
+
+      dispatch(
+        seoAction.getSeoTags.request({ category_id: getSeoTagsCategory })
+      );
       reset({ ...defaultValues, ...data });
     }
   }, [data]);
@@ -104,6 +120,34 @@ const AddSeoTag = ({ open, onClose, data }) => {
         <DialogTitle>Thêm mới Tag</DialogTitle>
         <DialogContent>
           <Stack spacing={2} mt={1}>
+            <CategoryFilter
+              data={categoriesConfig}
+              setting={settingFilter}
+              paramsFilter={paramsCategoryFilter}
+              disabled
+              sx={defaultSx}
+            />
+
+            <SelectFilter
+              label="Tỉnh thành"
+              value={watch('city_id')}
+              dataSource={[{ name: '', id: 0 }, ...cities]}
+              sx={defaultSx}
+              size={defaultSize}
+              attribute={{ label: 'name', value: 'id' }}
+              disabled
+            />
+
+            <SelectFilter
+              label="Quận/Huyện"
+              value={watch('district_id')}
+              dataSource={districts}
+              sx={defaultSx}
+              size={defaultSize}
+              attribute={{ label: 'name', value: 'id' }}
+              disabled
+            />
+
             <ComboBox
               labelAttribute="keyword"
               valueAttribute="id"

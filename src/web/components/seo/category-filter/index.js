@@ -1,15 +1,14 @@
-import {
-  MenuItem,
-  FormControl,
-  InputLabel,
-  Select,
-  Stack
-} from '@mui/material';
+import { MenuItem, FormControl, InputLabel, Select } from '@mui/material';
 import { useIsMobile } from 'hooks';
 import { useEffect, useState } from 'react';
 
 const defaultSize = 'small';
 const defaultSx = { width: 250 };
+
+const defaultProps = {
+  setParams: () => void 0,
+  setParamsReferTypeFilter: () => void 0
+};
 
 const CategoryFilter = props => {
   const [params, setParams] = useState(null);
@@ -17,6 +16,8 @@ const CategoryFilter = props => {
   const parentGroup = [];
   const maxLevel = props.setting.category_level;
   const isMobile = useIsMobile();
+
+  const { disabled = false, sx } = props;
 
   if (props.data) {
     Object.entries(props.data).forEach(([key, value]) => {
@@ -62,7 +63,7 @@ const CategoryFilter = props => {
 
   const renderParent = group => {
     return (
-      <FormControl sx={!isMobile ? defaultSx : { width: '100%' }}>
+      <FormControl sx={sx || (!isMobile ? defaultSx : { width: '100%' })}>
         <InputLabel id="category">Chuyên mục</InputLabel>
         <Select
           labelId="category"
@@ -70,6 +71,7 @@ const CategoryFilter = props => {
           size={defaultSize}
           value={params !== null ? params[0] : 0}
           onChange={handleSetParams(0)}
+          disabled={disabled}
         >
           {group.length < 1 && (
             <MenuItem key={0} value={0}>
@@ -113,11 +115,13 @@ const CategoryFilter = props => {
             renderComponent.push(
               <FormControl
                 key={parseInt(key) + 1}
-                sx={!isMobile ? defaultSx : { width: '100%' }}
+                sx={sx || (!isMobile ? defaultSx : { width: '100%' })}
               >
-                <InputLabel>{`Cấp ` + (parseInt(key) + 2)}</InputLabel>
+                <InputLabel>
+                  {`Chuyên mục cấp ` + (parseInt(key) + 2)}
+                </InputLabel>
                 <Select
-                  label={`Cấp ` + (parseInt(key) + 2)}
+                  label={`Chuyên mục cấp ` + (parseInt(key) + 2)}
                   size={defaultSize}
                   value={
                     params[parseInt(key) + 1] !== undefined
@@ -125,17 +129,17 @@ const CategoryFilter = props => {
                       : 0
                   }
                   onChange={handleSetParams(parseInt(key) + 1)}
+                  disabled={disabled}
+                  sx={sx}
                 >
-                  {
-                    <MenuItem key={0} value={0}>
-                      Tất cả
-                    </MenuItem>
-                  }
-                  {
-                    <MenuItem key={1} value={-1}>
-                      {`Không có cấp ` + (parseInt(key) + 2)}
-                    </MenuItem>
-                  }
+                  <MenuItem key={0} value={0}>
+                    Tất cả
+                  </MenuItem>
+
+                  <MenuItem key={1} value={-1}>
+                    {`Không có cấp ` + (parseInt(key) + 2)}
+                  </MenuItem>
+
                   {child.map(member => (
                     <MenuItem key={member.id} value={member.id}>
                       {member.name}
@@ -160,4 +164,7 @@ const CategoryFilter = props => {
     </>
   );
 };
+
+CategoryFilter.defaultProps = defaultProps;
+
 export default CategoryFilter;
