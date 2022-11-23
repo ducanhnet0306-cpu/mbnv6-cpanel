@@ -113,6 +113,7 @@ const SeoTag = ({ isAdd }) => {
     if (!categoriesConfigs) {
       dispatch(categoryAction.getCategoryConfig.request());
     }
+    dispatch(seoAction.getCategoryConfig.request());
   }, []);
 
   useEffect(() => {
@@ -123,9 +124,10 @@ const SeoTag = ({ isAdd }) => {
   }, []);
 
   useEffect(() => {
-    dispatch(seoAction.getSeoTags.request({ category_id: 0 }));
-    dispatch(seoAction.getCategoryConfig.request());
-  }, []);
+    dispatch(
+      seoAction.getSeoTags.request({ category_id: watch('category_id') })
+    );
+  }, [watch('category_id')]);
 
   useEffect(() => {
     if (!isAdd && seoTag) {
@@ -141,17 +143,21 @@ const SeoTag = ({ isAdd }) => {
       });
       setCategories_2(categoriesLv2);
     }
+
+    if (seoTag?.parent_id) {
+      setCheckTags(true);
+    }
   }, [seoTag]);
 
-  // useEffect(() => {
-  //   if (modified) {
-  //     if (isAdd) {
-  //       setOpenConfirm(true);
-  //     } else if (seoTag) {
-  //       getSeoTag(seoTag.id);
-  //     }
-  //   }
-  // }, [modified]);
+  useEffect(() => {
+    if (modified) {
+      if (isAdd) {
+        setOpenConfirm(true);
+      } else if (seoTag) {
+        getSeoTag(seoTag.id);
+      }
+    }
+  }, [modified]);
 
   useEffect(() => {
     if (categoriesConfigs) {

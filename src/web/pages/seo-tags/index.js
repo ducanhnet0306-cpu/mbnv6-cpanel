@@ -17,7 +17,7 @@ import {
 } from 'components/layout/common';
 import SimpleTable from 'components/common/simple-table-design';
 import { useGetCategoryName, useIsMobile } from 'hooks';
-import { categoryAction, seoTagAction } from 'redux/actions';
+import { categoryAction, seoAction, seoTagAction } from 'redux/actions';
 import Head from 'next/head';
 
 const defaultSx = { width: 300, background: 'white' };
@@ -41,6 +41,10 @@ const SeoTags = () => {
   const {
     getCategoryConfig: { getCategoryConfig: categoriesConfigs }
   } = useSelector(state => state.category);
+
+  const {
+    getSeoTags: { seoTags: seoTagsConfig }
+  } = useSelector(state => state.seo);
 
   const { control, handleSubmit, reset, getValues, setValue, watch } = useForm({
     defaultValues: { category_id: 0, offset: 0, limit: defaultLimit },
@@ -100,6 +104,10 @@ const SeoTags = () => {
     }
   }, [message]);
 
+  useEffect(() => {
+    dispatch(seoAction.getSeoTags.request({ category_id: 0 }));
+  }, []);
+
   // Function
   const handleClean = () => {
     dispatch(seoTagAction.cleanMessage());
@@ -148,6 +156,10 @@ const SeoTags = () => {
     getAllSeoTags({ ...data, offset }, false);
   };
 
+  const getSeoTagsName = id => {
+    return <>{seoTagsConfig.find(item => item.id === id)?.name}</>;
+  };
+
   // Render
   const renderActions = item => {
     const { id } = item;
@@ -193,7 +205,7 @@ const SeoTags = () => {
       label: 'Cấp cha',
       id: 'parent_id',
       minWidth: 50,
-      render: item => getCategoryName(item.parent_id)
+      render: item => getSeoTagsName(item.parent_id)
     },
     {
       label: 'Danh mục phụ',
