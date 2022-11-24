@@ -43,7 +43,8 @@ const formDefaultValues = {
   code_url: '',
   lat_lng: '',
   enabled: true,
-  is_approved: false
+  is_approved: false,
+  is_cpanel: true
 };
 let cities = [];
 const Street = ({ isAdd }) => {
