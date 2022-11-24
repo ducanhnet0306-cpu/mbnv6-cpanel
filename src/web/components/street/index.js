@@ -42,7 +42,8 @@ const formDefaultValues = {
   name: '',
   code_url: '',
   lat_lng: '',
-  enabled: true
+  enabled: true,
+  is_approved: false
 };
 let cities = [];
 const Street = ({ isAdd }) => {
@@ -321,18 +322,33 @@ const Street = ({ isAdd }) => {
               )}
             />
 
-            <Controller
-              name="enabled"
-              control={control}
-              render={({ field }) => (
-                <FormGroup>
-                  <FormControlLabel
-                    control={<Checkbox {...field} checked={field.value} />}
-                    label="Duyệt"
-                  />
-                </FormGroup>
-              )}
-            />
+            <Stack direction="row" mt={2}>
+              <Controller
+                name="is_approved"
+                control={control}
+                render={({ field }) => (
+                  <FormGroup>
+                    <FormControlLabel
+                      control={<Checkbox {...field} checked={field.value} />}
+                      label="Duyệt"
+                    />
+                  </FormGroup>
+                )}
+              />
+
+              <Controller
+                name="enabled"
+                control={control}
+                render={({ field }) => (
+                  <FormGroup>
+                    <FormControlLabel
+                      control={<Checkbox {...field} checked={field.value} />}
+                      label="Hiệu lực"
+                    />
+                  </FormGroup>
+                )}
+              />
+            </Stack>
           </Stack>
 
           <Stack spacing={defaultSpacing} direction="row" sx={{ marginTop: 3 }}>
