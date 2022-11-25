@@ -81,7 +81,8 @@ const Upload = props => {
     refer_type_id,
     onChange,
     onError,
-    data
+    data,
+    noresize
   } = props;
 
   const [imageEdit, setImageEdit] = useState(null);
@@ -201,9 +202,14 @@ const Upload = props => {
                 });
                 toast.error('Lỗi khi tải ảnh, vui lòng thử lại.');
               } else {
-                const imgBlob = dataURItoBlob(img.toDataURL());
-                const uploadFile = await uploadAWS(imgBlob, img);
-                newFiles.push(uploadFile);
+                if (noresize) {
+                  const uploadFile = await uploadAWS(file, img);
+                  newFiles.push(uploadFile);
+                } else {
+                  const imgBlob = dataURItoBlob(img.toDataURL());
+                  const uploadFile = await uploadAWS(imgBlob, img);
+                  newFiles.push(uploadFile);
+                }
               }
 
               loadFileCount++;
