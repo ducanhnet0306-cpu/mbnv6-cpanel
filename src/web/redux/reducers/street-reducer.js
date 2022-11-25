@@ -66,6 +66,39 @@ export default function streetReducer(state = initialState, action) {
       };
     }
 
+    // Get total streets.
+    case streetAction.getTotalStreets.REQUEST:
+      return {
+        ...state,
+        getStreets: {
+          loading: true,
+          total: 0,
+          message: { ...DEFAULT_MSG }
+        }
+      };
+    case streetAction.getTotalStreets.SUCCESS:
+      const totalStreets = resp.total;
+      return {
+        ...state,
+        getStreets: {
+          ...state.getStreets,
+          loading: false,
+          total: totalStreets
+        }
+      };
+    case streetAction.getTotalStreets.FAILURE:
+      return {
+        ...state,
+        getStreets: {
+          ...state.getStreets,
+          loading: false,
+          message: {
+            type: MSG_TYPES.ERROR,
+            content: action.error?.message
+          }
+        }
+      };
+
     // Get streets.
     case streetAction.getStreets.REQUEST:
       return {
