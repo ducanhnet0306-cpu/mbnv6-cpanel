@@ -536,6 +536,7 @@ const Banner = ({ isAdd }) => {
               refer_type_id={banner_refer_type_id}
               onChange={onFileChange}
               data={images.media_mobile_url}
+              noresize={true}
             />
 
             <Upload
@@ -546,6 +547,7 @@ const Banner = ({ isAdd }) => {
               refer_type_id={banner_refer_type_id}
               onChange={onFileChange}
               data={images.media_tablet_url}
+              noresize={true}
             />
 
             <Upload
@@ -556,6 +558,7 @@ const Banner = ({ isAdd }) => {
               refer_type_id={banner_refer_type_id}
               onChange={onFileChange}
               data={images.media_url}
+              noresize={true}
             />
 
             <Controller
