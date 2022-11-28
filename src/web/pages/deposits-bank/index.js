@@ -284,6 +284,7 @@ const BankDeposit = () => {
     reset({ ...defaultValues, paygate_id, pay_source, bank_date: new Date() });
 
     setStep(DepositSteps.Phone);
+    setSiteId(siteOptions[0].value);
   };
 
   const getPaySourceName = useMemo(() => {

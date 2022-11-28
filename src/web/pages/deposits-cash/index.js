@@ -165,6 +165,7 @@ const CashDeposit = () => {
     setAmount(0);
     setDescription('');
     setStep(DepositSteps.Phone);
+    setSiteId(siteOptions[0].value);
   };
 
   return (
