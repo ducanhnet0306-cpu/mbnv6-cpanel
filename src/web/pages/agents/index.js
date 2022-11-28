@@ -80,7 +80,8 @@ const MenuProps = {
 const keyword_types = [
   { value: 1, label: 'Số điện thoại' },
   { value: 2, label: 'Mã khách hàng' },
-  { value: 3, label: 'Email' }
+  { value: 3, label: 'Email' },
+  { value: 4, label: 'Số hợp đồng' }
 ];
 
 const status_types = [
@@ -154,6 +155,7 @@ const Agent = () => {
   const { cities } = useSelector(state => state.city);
   const [valueForFilterLocation, setValueForFilterLocation] =
     useState(undefined);
+  const [valueForFilterNVCS, setValueForFilterNVCS] = useState(undefined);
   const { compactCpanels } = useSelector(state => state.user);
 
   const [openConfirmDelete, setOpenConfirmDelete] = useState(false);
@@ -194,10 +196,9 @@ const Agent = () => {
 
     // set default for filters
     if (useDefault) {
+      // setValue('manage_by',0);
       params = {
         ...defaultValues,
-        keyword: getValues('keyword'),
-        keyword_type: getValues('keyword_type'),
         start_date: defaultRangeDate.beginDate,
         end_date: defaultRangeDate.endDate,
         key_date: defaultRangeDate.keyDate
@@ -207,7 +208,6 @@ const Agent = () => {
     } else {
       setOpenAdvancedFilter(false);
       filterData(params, 0, defaultLimit);
-      localStorage.setItem(FilterKeys.Agents, JSON.stringify(params));
     }
   };
 
@@ -257,6 +257,20 @@ const Agent = () => {
       setValueForFilterLocation(defaultCity[0]);
     }
   }, [cities, watch('city_id')]);
+
+  let compacts = compactCpanels || [];
+  useEffect(() => {
+    if (compactCpanels.length > 0) {
+      let compact = compactCpanels.find(
+        compact => compact.id === getValues('manage_by')
+      );
+      setValueForFilterNVCS(
+        compact !== undefined ? compact : defaultCompact[0]
+      );
+    } else {
+      setValueForFilterNVCS(defaultCompact[0]);
+    }
+  }, [compactCpanels, watch('manage_by')]);
 
   const getCities = () => {
     dispatch(cityAction.getCities.request());
@@ -311,32 +325,18 @@ const Agent = () => {
   // Lấy params từ hash route.
   useEffect(() => {
     const dataFilter = JSON.parse(localStorage.getItem(FilterKeys.Agents));
-    if (location.hash) {
-      const params = parseHashLocation(location.hash, ['keyword']);
+    if (dataFilter) {
+      reset(dataFilter);
       setRangeDate({
         error: false,
-        keyDate: params.key_date,
-        beginDate: params.start_date,
-        endDate: params.end_date
+        keyDate: dataFilter.key_date,
+        beginDate: formatDateTime(dataFilter.start_date, dateOnlyFormat),
+        endDate: formatDateTime(dataFilter.end_date, dateOnlyFormat)
       });
-
-      // Reset form values, page và thực hiện lấy danh sách.
-      reset(params);
-      filterData(params, params.offset, defaultLimit);
+      const params = getValues();
+      filterData(params, params.offset, params.limit);
     } else {
-      if (dataFilter) {
-        reset(dataFilter);
-        setRangeDate({
-          error: false,
-          keyDate: dataFilter.key_date,
-          beginDate: formatDateTime(dataFilter.start_date, dateOnlyFormat),
-          endDate: formatDateTime(dataFilter.end_date, dateOnlyFormat)
-        });
-        const params = getValues();
-        filterData(params, params.offset, params.limit);
-      } else {
-        setRangeDate(defaultRangeDate);
-      }
+      setRangeDate(defaultRangeDate);
     }
     getCities();
     dispatch(agentAction.getCommissionTypes.request());
@@ -351,6 +351,7 @@ const Agent = () => {
     router.push({ pathname: '/agents', hash: stringify(params) });
 
     dispatch(agentAction.getAgents.request(params));
+    localStorage.setItem(FilterKeys.Agents, JSON.stringify(params));
   };
 
   // Get data message.
@@ -682,28 +683,31 @@ const Agent = () => {
           />
         </FormControl>
 
-        <Autocomplete
-          size={defaultSize}
-          id="manage_by_label"
-          name="manage_by"
-          options={[...defaultCompact, ...compactCpanels]}
-          defaultValue={{ id: 0, user_name: 'Tất cả' }}
-          renderInput={params => (
-            <TextField
-              {...params}
-              label="Nhân viên chăm sóc"
-              variant="outlined"
-            />
-          )}
-          getOptionLabel={option => option.user_name}
-          isOptionEqualToValue={(option, value) => option.id === value.id}
-          style={!isMobile ? defaultSxFilterInput : defaultSx}
-          onChange={(_event, newCompactCpanels) => {
-            if (newCompactCpanels) {
-              setValue('manage_by', newCompactCpanels.id);
-            }
-          }}
-        />
+        {valueForFilterNVCS !== undefined && (
+          <Autocomplete
+            size={defaultSize}
+            id="manage_by_label"
+            name="manage_by"
+            options={[...defaultCompact, ...compacts]}
+            value={valueForFilterNVCS}
+            renderInput={params => (
+              <TextField
+                {...params}
+                label="Nhân viên chăm sóc"
+                variant="outlined"
+              />
+            )}
+            getOptionLabel={option => option.user_name}
+            isOptionEqualToValue={(option, value) => option.id === value.id}
+            style={!isMobile ? defaultSxFilterInput : defaultSx}
+            onChange={(_event, newCompactCpanels) => {
+              if (newCompactCpanels) {
+                setValue('manage_by', newCompactCpanels.id);
+              }
+            }}
+          />
+        )}
+
         <FormControl
           sx={!isMobile ? defaultSxFilterInput : defaultSx}
           size={defaultSize}
@@ -902,7 +906,7 @@ const Agent = () => {
                 render={({ field }) => (
                   <TextField
                     {...field}
-                    label="Số ĐT, Mã tin"
+                    label="Số ĐT, số hợp đồng"
                     variant="outlined"
                     size={defaultSize}
                   />
