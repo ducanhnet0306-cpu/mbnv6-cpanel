@@ -9,7 +9,7 @@ import {
   TextField,
   Typography
 } from '@mui/material';
-import { CustomButton } from 'components/common';
+import { ComboBox, CustomButton } from 'components/common';
 import { BreadCrumb, Page, Box } from 'components/layout/common';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
@@ -27,7 +27,8 @@ import { useIsMobile } from 'hooks';
 
 const defaultSize = 'small';
 const defaultSpacing = 3;
-const defaultSx = { width: 300, background: 'white' };
+const defaultSx = { width: 567, background: 'white' };
+const defaultSxFilter = { width: 300, background: 'white' };
 const defaultLimit = 20;
 const defaultPage = 1;
 const BC_data = [{ label: 'Đường(Chưa duyệt)' }];
@@ -35,7 +36,8 @@ const BC_data = [{ label: 'Đường(Chưa duyệt)' }];
 const formDefaultValues = {
   keyword: '',
   city_id: '',
-  district_id: ''
+  district_id: '',
+  nameStreet: ''
 };
 
 const MenuProps = {
@@ -60,15 +62,15 @@ const StreetsUnapprove = () => {
     },
     streetsByDistrictId,
     deleteUnapproveStreet,
-    approveStreet
+    approveStreet,
+    modifyStreet: { loading: loadingModify, message: getStreetMessageModify }
   } = useSelector(state => state.street);
 
   const [curPage, setCurPage] = useState(defaultPage);
   const [openConfirmation, setOpenConfirmation] = useState(false);
   const [streetId, setStreetId] = useState();
   const [newStreetId, setNewStreetId] = useState();
-  // const [districts, setDistricts] = useState([]);
-  //   const [idToDelete, setIdToDelete] = useState(null);
+  const [onLoading, setOnLoading] = useState(false);
   const { control, handleSubmit, reset, getValues, watch, setValue } = useForm({
     defaultValues: formDefaultValues,
     mode: 'onBlur'
@@ -118,18 +120,6 @@ const StreetsUnapprove = () => {
     return () => dispatch(streetAction.clearAllGetUnapproveStreets());
   }, []);
 
-  // Get hash params
-  useEffect(() => {
-    if (location.hash) {
-      const data = parseHashLocation(location.hash, ['keyword']);
-      setCurPage(data.offset / data.limit + 1);
-      reset(data);
-      filterData(data);
-    } else {
-      setCurPage(defaultPage);
-    }
-  }, []);
-
   // Get data message.
   useEffect(() => {
     if (getStreetsMessage.content) {
@@ -143,17 +133,27 @@ const StreetsUnapprove = () => {
     const dataFilter = localStorage.getItem(FilterKeys.StreetsUnapprove);
     const dataFilterParse = JSON.parse(dataFilter);
     if (dataFilterParse) {
-      router.push(
-        { pathname: '/street-unapprove', hash: stringify(dataFilterParse) },
-        undefined,
-        {
-          shallow: true
-        }
-      );
       filterData(dataFilterParse);
       reset({ ...formDefaultValues, ...dataFilterParse });
     }
   }, []);
+
+  useEffect(() => {
+    if (getStreetMessageModify.content) {
+      const { content, type } = getStreetMessageModify;
+      toast(content, { type });
+    }
+    dispatch(
+      streetAction.getStreetsByDistrictId.request({
+        districtId: watch('district_id')
+      })
+    );
+  }, [getStreetMessageModify]);
+
+  useEffect(() => {
+    const data = getValues();
+    filterData(data);
+  }, [onLoading]);
 
   // Dispatch get streetsUnapprove.
   const filterData = data => {
@@ -169,18 +169,12 @@ const StreetsUnapprove = () => {
   const pushRouteAndGetStreets = (data, page) => {
     data.offset = page > 1 ? (page - 1) * defaultLimit : 0;
     data.limit = defaultLimit;
-    router.push(
-      { pathname: '/street-unapprove', hash: stringify(data) },
-      undefined,
-      {
-        shallow: true
-      }
-    );
     filterData(data);
   };
 
   const handleCloseModal = () => {
     setOpenConfirmation(false);
+    setOnLoading(!onLoading);
   };
 
   const pageChangeHandler = page => {
@@ -194,6 +188,7 @@ const StreetsUnapprove = () => {
   }, []);
 
   const onDelete = item => {
+    setValue('district_id', item.district_id);
     setOpenConfirmation(true);
     setStreetId(item.id);
     dispatch(
@@ -213,15 +208,26 @@ const StreetsUnapprove = () => {
     setOpenConfirmation(false);
   };
 
-  const onCityChange = newCity => {
-    const { id } = newCity;
-    if (newCity) {
-      setValue('city_id', id);
-      if (id) {
-        dispatch(cityAction.getDistrictsByCityId.request({ cityId: id }));
-      }
-      setValue('district_id', districtsOptions[0]?.id);
+  const onCityChange = v => {
+    if (v) {
+      dispatch(cityAction.getDistrictsByCityId.request({ cityId: v }));
     }
+    setValue('district_id', districtsOptions[0]?.id);
+    setValue('city_id', v);
+  };
+
+  const onAdd = () => {
+    const data = getValues();
+    const district_id = watch('district_id');
+    const code_url = 'empty';
+    dispatch(
+      streetAction.addStreet.request({
+        name: data.nameStreet,
+        district_id: district_id,
+        code_url: code_url
+      })
+    );
+    setValue('nameStreet', '');
   };
 
   const columns = useMemo(
@@ -265,8 +271,6 @@ const StreetsUnapprove = () => {
     []
   );
 
-  console.log('citiesOptions: ', citiesOptions);
-
   return (
     <>
       <Head>
@@ -283,43 +287,31 @@ const StreetsUnapprove = () => {
             alignItems="center"
             mb={1}
           >
-            <Autocomplete
-              id="city_id"
+            <ComboBox
+              labelAttribute="name"
+              valueAttribute="id"
               options={citiesOptions}
-              renderInput={params => (
-                <TextField {...params} label="Tỉnh/thành" variant="outlined" />
-              )}
-              getOptionLabel={option => option.name}
+              label="Tỉnh/thành"
               isOptionEqualToValue={(option, value) => option.id === value.id}
-              onChange={(_event, newCity) => onCityChange(newCity)}
-              defaultValue={citiesOptions[0]}
-              style={defaultSx}
+              onChange={v => onCityChange(v)}
+              value={watch('city_id')}
+              sx={defaultSx}
               size={defaultSize}
             />
 
-            <FormControl sx={defaultSx} size={defaultSize}>
-              <InputLabel id="district_label">Quận/huyện</InputLabel>
-              <Controller
-                name="district_id"
-                control={control}
-                render={({ field }) => (
-                  <Select
-                    {...field}
-                    labelId="district_label"
-                    label="Quận/huyện"
-                    MenuProps={MenuProps}
-                  >
-                    {districtsOptions.map(item => (
-                      <MenuItem key={item.id} value={item.id}>
-                        {item.name}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                )}
-              />
-            </FormControl>
+            <ComboBox
+              labelAttribute="name"
+              valueAttribute="id"
+              options={districtsOptions}
+              label="Quận/huyện"
+              isOptionEqualToValue={(option, value) => option.id === value.id}
+              onChange={v => setValue('district_id', v)}
+              value={watch('district_id')}
+              sx={defaultSx}
+              size={defaultSize}
+            />
 
-            <FormControl sx={defaultSx}>
+            <FormControl sx={defaultSxFilter}>
               <Controller
                 name="keyword"
                 control={control}
@@ -353,7 +345,7 @@ const StreetsUnapprove = () => {
         </Box>
       </Page>
 
-      <Dialog open={openConfirmation} onClose={handleCloseModal}>
+      <Dialog open={openConfirmation} onClose={handleCloseModal} fullWidth>
         <Stack margin={2} spacing={2} direction="column">
           <Stack direction="row" justifyContent="space-between">
             <Typography variant="h5">Thay đổi tên đường</Typography>
@@ -376,9 +368,23 @@ const StreetsUnapprove = () => {
               }
             }}
           />
+
+          <FormControl sx={defaultSx}>
+            <Controller
+              name="nameStreet"
+              control={control}
+              render={({ field }) => (
+                <TextField {...field} label="Đường mới" size={defaultSize} />
+              )}
+            />
+          </FormControl>
           <Stack direction="row" justifyContent="space-between" spacing={1}>
             <CustomButton content="Xác nhận" onClick={replaceStreet} />
-            <CustomButton content="Đóng" onClick={handleCloseModal} />
+            <CustomButton
+              theme="buttonCreateSm"
+              content="Thêm mới"
+              onClick={() => onAdd()}
+            />
           </Stack>
         </Stack>
       </Dialog>
