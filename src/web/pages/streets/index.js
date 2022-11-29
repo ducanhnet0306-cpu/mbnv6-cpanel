@@ -477,6 +477,7 @@ const Streets = () => {
                     }
                     value={rangeDate}
                     onChange={setRangeDate}
+                    sx={!isMobile ? defaultSx : { width: '200px' }}
                   />
                 </FormControl>
 
