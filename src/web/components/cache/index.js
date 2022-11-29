@@ -34,13 +34,16 @@ const CacheSchema = yup
   })
   .required();
 
+const defaultSx = { width: '100%', background: 'white' };
+const defaultSpacing = 2;
+
 const Cache = ({ isAdd }) => {
   // Init.
   const router = useRouter();
 
   const dispatch = useDispatch();
 
-  const { result, message } = useSelector(state => state.cache);
+  const { result, message, addedSuccess } = useSelector(state => state.cache);
 
   const pageTitle = isAdd
     ? resources.cache.addPageTitle
@@ -59,13 +62,28 @@ const Cache = ({ isAdd }) => {
 
   // Effects.
   useEffect(() => {
-    if (!isAdd) {
-      const { id } = parse(location.hash, { parseNumbers: true });
+    if (location.hash) {
+      if (!isAdd) {
+        const { id } = parse(location.hash, { parseNumbers: true });
+        getCache(id);
+      }
+    }
+  }, []);
 
-      result.id !== id ? getCache({ id }) : reset({ ...result });
+  useEffect(() => {
+    if (result) {
+      reset({ ...result });
+    }
+    if (isAdd) {
+      reset({ ...defaultValues, ...null });
     }
   }, [result]);
 
+  useEffect(() => {
+    if (addedSuccess) {
+      reset({ ...defaultValues, ...null });
+    }
+  }, [addedSuccess]);
   // Get data message.
   useEffect(() => {
     if (message.content) {
@@ -76,7 +94,7 @@ const Cache = ({ isAdd }) => {
   }, [message]);
 
   // Functions.
-  const getCache = ({ id }) => {
+  const getCache = id => {
     dispatch(cacheAction.getCache.request({ id }));
   };
 
@@ -89,7 +107,6 @@ const Cache = ({ isAdd }) => {
     const cache_param = JSON.stringify(data.cache_param);
     if (isAdd) {
       dispatch(cacheAction.addCache.request({ ...data, cache_param }));
-      reset({ ...defaultValues });
     } else {
       dispatch(cacheAction.editCache.request({ ...data, cache_param }));
     }
@@ -110,7 +127,7 @@ const Cache = ({ isAdd }) => {
       >
         <Container maxWidth="sm">
           <form onSubmit={handleSubmit(onSubmit)}>
-            <Stack spacing={2} divider={<Divider flexItem />}>
+            <Stack spacing={defaultSpacing} divider={<Divider flexItem />}>
               <>
                 <Controller
                   name="code"
@@ -128,6 +145,7 @@ const Cache = ({ isAdd }) => {
                       error={!!errors.code}
                       helperText={errors.code?.message}
                       inputRef={ref}
+                      sx={defaultSx}
                     />
                   )}
                 />
@@ -147,6 +165,7 @@ const Cache = ({ isAdd }) => {
                       onBlur={onBlur}
                       onChange={onChange}
                       inputRef={ref}
+                      sx={defaultSx}
                     />
                   )}
                 />
@@ -166,6 +185,7 @@ const Cache = ({ isAdd }) => {
                       onBlur={onBlur}
                       onChange={onChange}
                       inputRef={ref}
+                      sx={defaultSx}
                     />
                   )}
                 />
@@ -186,6 +206,7 @@ const Cache = ({ isAdd }) => {
                       inputRef={ref}
                       error={!!errors.cache_param}
                       helperText={errors.cache_param?.message}
+                      sx={defaultSx}
                     />
                   )}
                 />
@@ -204,6 +225,7 @@ const Cache = ({ isAdd }) => {
                       onBlur={onBlur}
                       onChange={onChange}
                       inputRef={ref}
+                      sx={defaultSx}
                     />
                   )}
                 />
@@ -222,6 +244,7 @@ const Cache = ({ isAdd }) => {
                       onBlur={onBlur}
                       onChange={onChange}
                       inputRef={ref}
+                      sx={defaultSx}
                     />
                   )}
                 />
@@ -241,6 +264,7 @@ const Cache = ({ isAdd }) => {
                       onBlur={onBlur}
                       onChange={onChange}
                       inputRef={ref}
+                      sx={defaultSx}
                     />
                   )}
                 />
@@ -259,6 +283,7 @@ const Cache = ({ isAdd }) => {
                       onBlur={onBlur}
                       onChange={onChange}
                       inputRef={ref}
+                      sx={defaultSx}
                     />
                   )}
                 />
@@ -266,7 +291,7 @@ const Cache = ({ isAdd }) => {
 
               <Stack
                 direction={'row'}
-                spacing={2}
+                spacing={defaultSpacing}
                 justifyContent="space-between"
               >
                 <CustomButton
