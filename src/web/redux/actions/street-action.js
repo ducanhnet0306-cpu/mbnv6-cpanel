@@ -4,6 +4,7 @@ import { createRequestTypes, utilAction, action } from '.';
 
 export const streetAction = {
   getStreets: { ...createRequestTypes('STREET_GET_STREETS') },
+  getTotalStreets: { ...createRequestTypes('STREET_GET_TOTAL_STREETS') },
   CLEAR_ALL_GET_STREETS: 'STREET_CLEAR_ALL_GET_STREETS',
   clearAllGetStreets: () => action(streetAction.CLEAR_ALL_GET_STREETS),
   addStreet: { ...createRequestTypes('STREET_ADD') },
@@ -31,6 +32,7 @@ export const streetAction = {
       const saga = streetAction.saga;
       const items = [
         saga.watchGetStreets,
+        saga.watchGetTotalStreets,
         saga.watchGetStreet,
         saga.watchAddStreet,
         saga.watchUpdateStreet,
@@ -46,6 +48,10 @@ export const streetAction = {
 
     *watchGetStreets() {
       yield takeEvery(streetAction.getStreets.REQUEST, getStreets);
+    },
+
+    *watchGetTotalStreets() {
+      yield takeEvery(streetAction.getTotalStreets.REQUEST, getTotalStreets);
     },
 
     *watchAddStreet() {
@@ -93,6 +99,11 @@ export const streetAction = {
 const getStreets = utilAction.bind(
   streetAction.getStreets,
   streetServices.getStreets
+);
+
+const getTotalStreets = utilAction.bind(
+  streetAction.getTotalStreets,
+  streetServices.getTotalStreets
 );
 
 const addStreet = utilAction.bind(

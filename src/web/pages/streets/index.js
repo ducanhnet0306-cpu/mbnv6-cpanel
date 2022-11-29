@@ -8,7 +8,7 @@ import {
   TextField,
   useMediaQuery
 } from '@mui/material';
-import { Confirmation, CustomButton } from 'components/common';
+import { ComboBox, Confirmation, CustomButton } from 'components/common';
 import { BreadCrumb, Page, Box } from 'components/layout/common';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
@@ -19,12 +19,22 @@ import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { cityAction, streetAction } from 'redux/actions';
 import { resources } from 'resources';
-import { DeviceWidth, MSG_TYPES } from 'utils';
+import {
+  dateOnlyFormat,
+  defaultDateFormat,
+  DeviceWidth,
+  FilterKeys,
+  formatDateTime,
+  getOnlyDate,
+  MSG_TYPES
+} from 'utils';
 import { BackdropLoading, SimpleTable } from 'components/common';
+import { thirtyDaysAgo } from 'components/common/date-filter/date';
+import { DatePicker } from '@mui/lab';
 
 const defaultSize = 'small';
 const defaultSpacing = 2;
-const defaultSx = { width: 300 };
+const defaultSx = { width: 300, background: 'white' };
 const defaultLimit = 200;
 const defaultPage = 1;
 const BC_data = [{ label: 'Đường' }];
@@ -35,13 +45,25 @@ const statuses = [
   { label: 'Hiệu lực', value: 1 }
 ];
 
+const dateTypes = [
+  { label: 'Ngày tạo', value: 'created' },
+  { label: 'Ngày cập nhật', value: 'updated' }
+];
+
+const now = new Date();
+let firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
+
 const formDefaultValues = {
   city_id: '',
   district_id: '',
   status: statuses[0].value,
-  keyword: ''
+  flag_filter: dateTypes[1].value,
+  keyword: '',
+  selected_date: getOnlyDate(firstDay)
 };
+
 let cities = [];
+
 const Streets = () => {
   const dispatch = useDispatch();
   const router = useRouter();
@@ -63,11 +85,39 @@ const Streets = () => {
   const [curPage, setCurPage] = useState(defaultPage);
   const [openConfirmation, setOpenConfirmation] = useState(false);
   const [idToDelete, setIdToDelete] = useState(null);
+  const DateFilterData = (() => {
+    const now = new Date();
+    let firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
+    let db = [];
+    new Array(13).fill().forEach(() => {
+      db.push({
+        label: 'Tháng ' + formatDateTime(firstDay, 'MM/yyyy'),
+        value: getOnlyDate(firstDay)
+      });
+      firstDay.setMonth(firstDay.getMonth() - 1);
+    });
+    return db;
+  })();
   const { control, handleSubmit, reset, getValues, watch, setValue } = useForm({
     defaultValues: formDefaultValues,
     mode: 'onBlur'
   });
   const isMobile = useMediaQuery(`(max-width:${DeviceWidth.Mobile}px)`);
+
+  // Effects.
+  useEffect(() => {
+    const dataFilter = JSON.parse(localStorage.getItem(FilterKeys.Streets));
+    if (dataFilter) {
+      dispatch(streetAction.getTotalStreets.request(dataFilter));
+      router.push(
+        { pathname: '/streets', hash: stringify(dataFilter) },
+        undefined,
+        {
+          shallow: true
+        }
+      );
+    }
+  }, []);
 
   // Fetch cities config.
   useEffect(() => {
@@ -93,7 +143,7 @@ const Streets = () => {
         defaultDistrictId = data.district_id;
         setCurPage(data.offset / data.limit + 1);
         reset(data);
-        filterData(data);
+        filterData(data, true);
       } else {
         setValue('city_id', defaultCityId);
       }
@@ -139,23 +189,26 @@ const Streets = () => {
     }
   }, [deleteStreetMessage]);
   // Dispatch get streets.
-  const filterData = data => {
+  const filterData = (data, isTotal) => {
     dispatch(streetAction.getStreets.request(data));
+    if (isTotal) {
+      dispatch(streetAction.getTotalStreets.request(data));
+    }
   };
   const onSubmit = data => {
     // Reset trang đầu tiên.
     setCurPage(defaultPage);
     pushRouteAndGetStreets(data, defaultPage);
-    console.log('data: ', data);
   };
   /** router.push có hash, sau đó dispatch lấy ds đường. */
-  const pushRouteAndGetStreets = (data, page) => {
+  const pushRouteAndGetStreets = (data, page, isTotal = true) => {
     data.offset = page > 1 ? (page - 1) * defaultLimit : 0;
     data.limit = defaultLimit;
     router.push({ pathname: '/streets', hash: stringify(data) }, undefined, {
       shallow: true
     });
-    filterData(data);
+    localStorage.setItem(FilterKeys.Streets, JSON.stringify(data));
+    filterData(data, isTotal);
   };
   const onAdd = () => {
     router.push({ pathname: '/streets/add' }, undefined, { shallow: true });
@@ -176,7 +229,7 @@ const Streets = () => {
   const pageChangeHandler = page => {
     setCurPage(page);
     const data = getValues();
-    pushRouteAndGetStreets(data, page);
+    pushRouteAndGetStreets(data, page, false);
   };
   const onCityChange = newCity => {
     if (newCity) {
@@ -319,14 +372,7 @@ const Streets = () => {
                     )}
                   />
                 </FormControl>
-              </Stack>
 
-              <Stack
-                direction={{ xs: 'column', sm: 'row' }}
-                spacing={{ xs: 1, sm: 2, md: 2 }}
-                alignItems="center"
-                marginTop={3}
-              >
                 <FormControl
                   sx={!isMobile ? defaultSx : { width: '200px' }}
                   size={defaultSize}
@@ -350,6 +396,45 @@ const Streets = () => {
                     )}
                   />
                 </FormControl>
+              </Stack>
+
+              <Stack
+                direction={{ xs: 'column', sm: 'row' }}
+                spacing={{ xs: 1, sm: 2, md: 2 }}
+                alignItems="center"
+                marginTop={3}
+              >
+                <FormControl sx={!isMobile ? defaultSx : { width: '200px' }}>
+                  <InputLabel id="flag_filter_label">Loại thời gian</InputLabel>
+                  <Controller
+                    name="flag_filter"
+                    control={control}
+                    render={({ field }) => (
+                      <Select
+                        {...field}
+                        labelId="flag_filter_label"
+                        label="Loại thời gian"
+                        size={defaultSize}
+                      >
+                        {dateTypes.map(item => (
+                          <MenuItem key={item.value} value={item.value}>
+                            {item.label}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    )}
+                  />
+                </FormControl>
+
+                <ComboBox
+                  label="Tháng"
+                  options={DateFilterData}
+                  value={watch('selected_date')}
+                  error={watch('selected_date') === null}
+                  onChange={v => setValue('selected_date', v)}
+                  size={defaultSize}
+                  sx={!isMobile ? defaultSx : { width: '200px' }}
+                />
 
                 <FormControl sx={!isMobile ? defaultSx : { width: '200px' }}>
                   <Controller
