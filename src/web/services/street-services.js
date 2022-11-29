@@ -6,7 +6,8 @@ const usePublicApi = () => useApi(LISTING_API_URL, false);
 const usePrivateApi = () => useApi(LISTING_API_URL, true);
 
 export const streetServices = {
-  getStreets: p => usePublicApi().get(`streets?${stringify(p)}`),
+  getStreets: p => usePublicApi().get(`streets/listing?${stringify(p)}`),
+  getTotalStreets: p => usePublicApi().get(`streets/total?${stringify(p)}`),
   addStreet: p => usePrivateApi().post('streets', p),
   getStreet: p => usePublicApi().get(`streets/${p.id}`),
   updateStreet: p => usePrivateApi().put(`streets/${p.id}`, p),
