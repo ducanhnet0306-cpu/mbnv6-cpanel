@@ -7,6 +7,7 @@ export const initialState = {
   classifiedBlogs: [],
   loading: false,
   deletedSuccess: false,
+  addedSuccess: false,
   message: {
     type: null,
     content: null
@@ -29,6 +30,7 @@ export default function classifiedBlogReducer(state = initialState, action) {
     case classifiedBlogAction.addClassifiedBlog.SUCCESS: {
       return {
         ...state,
+        addedSuccess: true,
         loading: false,
         message: { type: MSG_TYPES.SUCCESS, content: response.message }
       };
@@ -37,6 +39,7 @@ export default function classifiedBlogReducer(state = initialState, action) {
     case classifiedBlogAction.addClassifiedBlog.FAILURE: {
       return {
         ...state,
+        addedSuccess: false,
         loading: false,
         message: {
           type: MSG_TYPES.ERROR,
@@ -104,6 +107,7 @@ export default function classifiedBlogReducer(state = initialState, action) {
     case classifiedBlogAction.getClassifiedBlogs.REQUEST: {
       return {
         ...state,
+        classifiedBlogs: [],
         loading: true,
         message: { ...DEFAULT_MSG }
       };

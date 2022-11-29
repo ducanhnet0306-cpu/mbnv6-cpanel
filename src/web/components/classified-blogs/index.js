@@ -6,7 +6,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { parse } from 'query-string';
 import { CustomButton } from 'components/common';
-import { MainContent, BreadCrumb, Page } from 'components/layout/common';
+import { BreadCrumb, Page } from 'components/layout/common';
 import { resources } from 'resources';
 import { classifiedBlogAction } from 'redux/actions';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -22,13 +22,54 @@ const ClassifiedBlogSchema = yup
   })
   .required();
 
+const defaultSx = { width: '100%', background: 'white' };
+const defaultSpacing = 2;
+
+const defaultValues = {
+  code: '',
+  name: '',
+  p: '',
+  sort: 0,
+  category_id: '',
+  subcategory_id: '',
+  city_id: '',
+  district_id: '',
+  ward_id: '',
+  street_id: '',
+  project_id: '',
+  property_type: '',
+  property_subtype: '',
+  price: '',
+  area: '',
+  rooms: '',
+  directions: '',
+  legals: '',
+  job_type: '',
+  contract_type: '',
+  salary: '',
+  experience: '',
+  gender: '',
+  education: '',
+  brand_id: '',
+  model_id: '',
+  vehicle_year: '',
+  vehicle_status: '',
+  car_type: '',
+  car_fuel: '',
+  vehicle_origin: '',
+  motorbike_type: '',
+  motorbike_capacity: ''
+};
+
 const ClassifiedBlog = ({ isAdd }) => {
   // Init.
   const router = useRouter();
 
   const dispatch = useDispatch();
 
-  const { result, message } = useSelector(state => state.classifiedBlog);
+  const { result, message, addedSuccess } = useSelector(
+    state => state.classifiedBlog
+  );
 
   const pageTitle = isAdd
     ? resources.classifiedBlog.addPageTitle
@@ -42,51 +83,33 @@ const ClassifiedBlog = ({ isAdd }) => {
   } = useForm({
     resolver: yupResolver(ClassifiedBlogSchema),
     mode: 'onBlur',
-    defaultValues: {
-      code: '',
-      name: '',
-      p: '',
-      sort: 0,
-      category_id: '',
-      subcategory_id: '',
-      city_id: '',
-      district_id: '',
-      ward_id: '',
-      street_id: '',
-      project_id: '',
-      property_type: '',
-      property_subtype: '',
-      price: '',
-      area: '',
-      rooms: '',
-      directions: '',
-      legals: '',
-      job_type: '',
-      contract_type: '',
-      salary: '',
-      experience: '',
-      gender: '',
-      education: '',
-      brand_id: '',
-      model_id: '',
-      vehicle_year: '',
-      vehicle_status: '',
-      car_type: '',
-      car_fuel: '',
-      vehicle_origin: '',
-      motorbike_type: '',
-      motorbike_capacity: ''
-    }
+    defaultValues: defaultValues
   });
 
   // Effects.
   useEffect(() => {
-    if (!isAdd) {
-      const { id } = parse(location.hash, { parseNumbers: true });
+    if (location.hash) {
+      if (!isAdd) {
+        const { id } = parse(location.hash, { parseNumbers: true });
+        getClassifiedBlog(id);
+      }
+    }
+  }, []);
 
-      result.id !== id ? getClassifiedBlog({ id }) : reset({ ...result });
+  useEffect(() => {
+    if (result) {
+      reset({ ...result });
+    }
+    if (isAdd) {
+      reset({ ...defaultValues, ...null });
     }
   }, [result]);
+
+  useEffect(() => {
+    if (addedSuccess) {
+      reset({ ...defaultValues, ...null });
+    }
+  }, [addedSuccess]);
 
   // Get data message.
   useEffect(() => {
@@ -98,7 +121,7 @@ const ClassifiedBlog = ({ isAdd }) => {
   }, [message]);
 
   // Functions.
-  const getClassifiedBlog = ({ id }) => {
+  const getClassifiedBlog = id => {
     dispatch(classifiedBlogAction.getClassifiedBlog.request({ id }));
   };
 
@@ -113,20 +136,11 @@ const ClassifiedBlog = ({ isAdd }) => {
     } else {
       dispatch(classifiedBlogAction.editClassifiedBlog.request({ ...data }));
     }
-
-    reset(
-      { ...null },
-      {
-        keepDirty: false,
-        keepDefaultValues: true,
-        keepValues: false
-      }
-    );
   };
 
   // Render.
   return (
-    <MainContent>
+    <>
       <Head>
         <title>{`SEO | ${pageTitle} Blog`}</title>
       </Head>
@@ -139,7 +153,7 @@ const ClassifiedBlog = ({ isAdd }) => {
       >
         <Container maxWidth="sm">
           <form onSubmit={handleSubmit(onSubmit)}>
-            <Stack spacing={2} divider={<Divider flexItem />}>
+            <Stack spacing={defaultSpacing} divider={<Divider flexItem />}>
               <>
                 <Controller
                   name="code"
@@ -158,6 +172,7 @@ const ClassifiedBlog = ({ isAdd }) => {
                       error={!!errors.code}
                       helperText={errors.code ? errors.code?.message : ''}
                       inputRef={ref}
+                      sx={defaultSx}
                     />
                   )}
                 />
@@ -177,6 +192,7 @@ const ClassifiedBlog = ({ isAdd }) => {
                       onBlur={onBlur}
                       onChange={onChange}
                       inputRef={ref}
+                      sx={defaultSx}
                     />
                   )}
                 />
@@ -196,6 +212,7 @@ const ClassifiedBlog = ({ isAdd }) => {
                       onBlur={onBlur}
                       onChange={onChange}
                       inputRef={ref}
+                      sx={defaultSx}
                     />
                   )}
                 />
@@ -214,6 +231,7 @@ const ClassifiedBlog = ({ isAdd }) => {
                       onBlur={onBlur}
                       onChange={onChange}
                       inputRef={ref}
+                      sx={defaultSx}
                     />
                   )}
                 />
@@ -233,6 +251,7 @@ const ClassifiedBlog = ({ isAdd }) => {
                       onBlur={onBlur}
                       onChange={onChange}
                       inputRef={ref}
+                      sx={defaultSx}
                     />
                   )}
                 />
@@ -252,6 +271,7 @@ const ClassifiedBlog = ({ isAdd }) => {
                       onBlur={onBlur}
                       onChange={onChange}
                       inputRef={ref}
+                      sx={defaultSx}
                     />
                   )}
                 />
@@ -271,6 +291,7 @@ const ClassifiedBlog = ({ isAdd }) => {
                       onBlur={onBlur}
                       onChange={onChange}
                       inputRef={ref}
+                      sx={defaultSx}
                     />
                   )}
                 />
@@ -290,6 +311,7 @@ const ClassifiedBlog = ({ isAdd }) => {
                       onBlur={onBlur}
                       onChange={onChange}
                       inputRef={ref}
+                      sx={defaultSx}
                     />
                   )}
                 />
@@ -309,6 +331,7 @@ const ClassifiedBlog = ({ isAdd }) => {
                       onBlur={onBlur}
                       onChange={onChange}
                       inputRef={ref}
+                      sx={defaultSx}
                     />
                   )}
                 />
@@ -328,6 +351,7 @@ const ClassifiedBlog = ({ isAdd }) => {
                       onBlur={onBlur}
                       onChange={onChange}
                       inputRef={ref}
+                      sx={defaultSx}
                     />
                   )}
                 />
@@ -347,6 +371,7 @@ const ClassifiedBlog = ({ isAdd }) => {
                       onBlur={onBlur}
                       onChange={onChange}
                       inputRef={ref}
+                      sx={defaultSx}
                     />
                   )}
                 />
@@ -366,6 +391,7 @@ const ClassifiedBlog = ({ isAdd }) => {
                       onBlur={onBlur}
                       onChange={onChange}
                       inputRef={ref}
+                      sx={defaultSx}
                     />
                   )}
                 />
@@ -385,6 +411,7 @@ const ClassifiedBlog = ({ isAdd }) => {
                       onBlur={onBlur}
                       onChange={onChange}
                       inputRef={ref}
+                      sx={defaultSx}
                     />
                   )}
                 />
@@ -404,6 +431,7 @@ const ClassifiedBlog = ({ isAdd }) => {
                       onBlur={onBlur}
                       onChange={onChange}
                       inputRef={ref}
+                      sx={defaultSx}
                     />
                   )}
                 />
@@ -423,6 +451,7 @@ const ClassifiedBlog = ({ isAdd }) => {
                       onBlur={onBlur}
                       onChange={onChange}
                       inputRef={ref}
+                      sx={defaultSx}
                     />
                   )}
                 />
@@ -442,6 +471,7 @@ const ClassifiedBlog = ({ isAdd }) => {
                       onBlur={onBlur}
                       onChange={onChange}
                       inputRef={ref}
+                      sx={defaultSx}
                     />
                   )}
                 />
@@ -461,6 +491,7 @@ const ClassifiedBlog = ({ isAdd }) => {
                       onBlur={onBlur}
                       onChange={onChange}
                       inputRef={ref}
+                      sx={defaultSx}
                     />
                   )}
                 />
@@ -480,6 +511,7 @@ const ClassifiedBlog = ({ isAdd }) => {
                       onBlur={onBlur}
                       onChange={onChange}
                       inputRef={ref}
+                      sx={defaultSx}
                     />
                   )}
                 />
@@ -499,6 +531,7 @@ const ClassifiedBlog = ({ isAdd }) => {
                       onBlur={onBlur}
                       onChange={onChange}
                       inputRef={ref}
+                      sx={defaultSx}
                     />
                   )}
                 />
@@ -518,6 +551,7 @@ const ClassifiedBlog = ({ isAdd }) => {
                       onBlur={onBlur}
                       onChange={onChange}
                       inputRef={ref}
+                      sx={defaultSx}
                     />
                   )}
                 />
@@ -537,6 +571,7 @@ const ClassifiedBlog = ({ isAdd }) => {
                       onBlur={onBlur}
                       onChange={onChange}
                       inputRef={ref}
+                      sx={defaultSx}
                     />
                   )}
                 />
@@ -556,6 +591,7 @@ const ClassifiedBlog = ({ isAdd }) => {
                       onBlur={onBlur}
                       onChange={onChange}
                       inputRef={ref}
+                      sx={defaultSx}
                     />
                   )}
                 />
@@ -575,6 +611,7 @@ const ClassifiedBlog = ({ isAdd }) => {
                       onBlur={onBlur}
                       onChange={onChange}
                       inputRef={ref}
+                      sx={defaultSx}
                     />
                   )}
                 />
@@ -594,6 +631,7 @@ const ClassifiedBlog = ({ isAdd }) => {
                       onBlur={onBlur}
                       onChange={onChange}
                       inputRef={ref}
+                      sx={defaultSx}
                     />
                   )}
                 />
@@ -613,6 +651,7 @@ const ClassifiedBlog = ({ isAdd }) => {
                       onBlur={onBlur}
                       onChange={onChange}
                       inputRef={ref}
+                      sx={defaultSx}
                     />
                   )}
                 />
@@ -632,6 +671,7 @@ const ClassifiedBlog = ({ isAdd }) => {
                       onBlur={onBlur}
                       onChange={onChange}
                       inputRef={ref}
+                      sx={defaultSx}
                     />
                   )}
                 />
@@ -651,6 +691,7 @@ const ClassifiedBlog = ({ isAdd }) => {
                       onBlur={onBlur}
                       onChange={onChange}
                       inputRef={ref}
+                      sx={defaultSx}
                     />
                   )}
                 />
@@ -670,6 +711,7 @@ const ClassifiedBlog = ({ isAdd }) => {
                       onBlur={onBlur}
                       onChange={onChange}
                       inputRef={ref}
+                      sx={defaultSx}
                     />
                   )}
                 />
@@ -689,6 +731,7 @@ const ClassifiedBlog = ({ isAdd }) => {
                       onBlur={onBlur}
                       onChange={onChange}
                       inputRef={ref}
+                      sx={defaultSx}
                     />
                   )}
                 />
@@ -708,6 +751,7 @@ const ClassifiedBlog = ({ isAdd }) => {
                       onBlur={onBlur}
                       onChange={onChange}
                       inputRef={ref}
+                      sx={defaultSx}
                     />
                   )}
                 />
@@ -727,6 +771,7 @@ const ClassifiedBlog = ({ isAdd }) => {
                       onBlur={onBlur}
                       onChange={onChange}
                       inputRef={ref}
+                      sx={defaultSx}
                     />
                   )}
                 />
@@ -746,6 +791,7 @@ const ClassifiedBlog = ({ isAdd }) => {
                       onBlur={onBlur}
                       onChange={onChange}
                       inputRef={ref}
+                      sx={defaultSx}
                     />
                   )}
                 />
@@ -765,6 +811,7 @@ const ClassifiedBlog = ({ isAdd }) => {
                       onBlur={onBlur}
                       onChange={onChange}
                       inputRef={ref}
+                      sx={defaultSx}
                     />
                   )}
                 />
@@ -772,7 +819,7 @@ const ClassifiedBlog = ({ isAdd }) => {
 
               <Stack
                 direction={'row'}
-                spacing={2}
+                spacing={defaultSpacing}
                 justifyContent="space-between"
               >
                 <CustomButton
@@ -791,7 +838,7 @@ const ClassifiedBlog = ({ isAdd }) => {
           </form>
         </Container>
       </Page>
-    </MainContent>
+    </>
   );
 };
 

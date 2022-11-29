@@ -7,6 +7,7 @@ export const initialState = {
   caches: [],
   loading: false,
   deletedSuccess: false,
+  addedSuccess: false,
   message: {
     type: null,
     content: null
@@ -30,6 +31,7 @@ export default function cacheReducer(state = initialState, action) {
       return {
         ...state,
         loading: false,
+        addedSuccess: true,
         message: { type: MSG_TYPES.SUCCESS, content: response.message }
       };
     }
@@ -38,6 +40,7 @@ export default function cacheReducer(state = initialState, action) {
       return {
         ...state,
         loading: false,
+        addedSuccess: false,
         message: {
           type: MSG_TYPES.ERROR,
           content: error?.message

@@ -27,7 +27,7 @@ import { useIsMobile } from 'hooks';
 
 const defaultSize = 'small';
 const defaultSpacing = 3;
-const defaultSx = { width: 567, background: 'white' };
+const defaultSx = { width: '100%', background: 'white' };
 const defaultSxFilter = { width: 300, background: 'white' };
 const defaultLimit = 20;
 const defaultPage = 1;
@@ -132,9 +132,13 @@ const StreetsUnapprove = () => {
   useEffect(() => {
     const dataFilter = localStorage.getItem(FilterKeys.StreetsUnapprove);
     const dataFilterParse = JSON.parse(dataFilter);
+    const data = getValues();
     if (dataFilterParse) {
       filterData(dataFilterParse);
       reset({ ...formDefaultValues, ...dataFilterParse });
+    } else {
+      filterData({ ...data, city_id: 0, district_id: 0, offset: 0, limit: 20 });
+      reset({ ...data, city_id: 0, district_id: 0, offset: 0, limit: 20 });
     }
   }, []);
 
@@ -152,13 +156,13 @@ const StreetsUnapprove = () => {
 
   useEffect(() => {
     const data = getValues();
-    filterData(data);
+    setCurPage(defaultPage);
+    filterData({ ...data, offset: 0, limit: 20 });
   }, [onLoading]);
 
   // Dispatch get streetsUnapprove.
   const filterData = data => {
     dispatch(streetAction.getUnapproveStreets.request(data));
-    localStorage.setItem(FilterKeys.StreetsUnapprove, JSON.stringify(data));
   };
   const onSubmit = data => {
     // Reset trang đầu tiên.
@@ -170,6 +174,7 @@ const StreetsUnapprove = () => {
     data.offset = page > 1 ? (page - 1) * defaultLimit : 0;
     data.limit = defaultLimit;
     filterData(data);
+    localStorage.setItem(FilterKeys.StreetsUnapprove, JSON.stringify(data));
   };
 
   const handleCloseModal = () => {
@@ -295,7 +300,7 @@ const StreetsUnapprove = () => {
               isOptionEqualToValue={(option, value) => option.id === value.id}
               onChange={v => onCityChange(v)}
               value={watch('city_id')}
-              sx={defaultSx}
+              sx={defaultSxFilter}
               size={defaultSize}
             />
 
@@ -307,7 +312,7 @@ const StreetsUnapprove = () => {
               isOptionEqualToValue={(option, value) => option.id === value.id}
               onChange={v => setValue('district_id', v)}
               value={watch('district_id')}
-              sx={defaultSx}
+              sx={defaultSxFilter}
               size={defaultSize}
             />
 

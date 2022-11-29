@@ -34,7 +34,7 @@ import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
 
 // define hardcode data
 const defaultSize = 'small';
-const defaultSx = { width: 250 };
+const defaultSx = { width: 300, background: 'white' };
 const BC_data = [{ label: 'Nhân viên' }];
 const defaultSxFilterInput = { width: 550 };
 
@@ -470,15 +470,16 @@ export default function UsersCpanels() {
               ) : (
                 ''
               )}
-
-              <SelectFilter
-                sx={!isMobile ? { flexBasis: '20%' } : defaultSx}
-                size={defaultSize}
-                dataSource={KeywordTypeFilter_Item}
-                label="Loại từ khóa"
-                onChange={handleChange('keyword_type')}
-                value={watch('keyword_type')}
-              />
+              <FormControl sx={defaultSx}>
+                <SelectFilter
+                  sx={!isMobile ? { flexBasis: '20%' } : defaultSx}
+                  size={defaultSize}
+                  dataSource={KeywordTypeFilter_Item}
+                  label="Loại từ khóa"
+                  onChange={handleChange('keyword_type')}
+                  value={watch('keyword_type')}
+                />
+              </FormControl>
 
               <FormControl sx={defaultSx}>
                 <Controller
