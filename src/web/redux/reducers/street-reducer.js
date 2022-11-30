@@ -105,14 +105,13 @@ export default function streetReducer(state = initialState, action) {
         ...state,
         getStreets: {
           loading: true,
-          total: 0,
           streets: [],
           message: { ...DEFAULT_MSG }
         }
       };
     case streetAction.getStreets.SUCCESS:
       // Add 'index' property.
-      const { total, items } = resp;
+      const { items } = resp;
       const pageInfo = getPageInfo(p.offset, p.limit, total);
       const streets = items.map((street, index) => ({
         ...street,
@@ -124,8 +123,7 @@ export default function streetReducer(state = initialState, action) {
           ...state.getStreets,
           loading: false,
           pageCount: pageInfo.pageCount,
-          streets,
-          total
+          streets
         }
       };
     case streetAction.getStreets.FAILURE:

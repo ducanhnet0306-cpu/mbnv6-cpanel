@@ -8,7 +8,12 @@ import {
   TextField,
   useMediaQuery
 } from '@mui/material';
-import { ComboBox, Confirmation, CustomButton } from 'components/common';
+import {
+  ComboBox,
+  Confirmation,
+  CustomButton,
+  DateFilterForm
+} from 'components/common';
 import { BreadCrumb, Page, Box } from 'components/layout/common';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
@@ -21,6 +26,7 @@ import { cityAction, streetAction } from 'redux/actions';
 import { resources } from 'resources';
 import {
   dateOnlyFormat,
+  DATE_RANGE_TYPES,
   defaultDateFormat,
   DeviceWidth,
   FilterKeys,
@@ -29,12 +35,12 @@ import {
   MSG_TYPES
 } from 'utils';
 import { BackdropLoading, SimpleTable } from 'components/common';
-import { thirtyDaysAgo } from 'components/common/date-filter/date';
+import { tenDaysAgo, thirtyDaysAgo } from 'components/common/date-filter/date';
 import { DatePicker } from '@mui/lab';
 
 const defaultSize = 'small';
 const defaultSpacing = 2;
-const defaultSx = { width: 300, background: 'white' };
+const defaultSx = { width: 250, background: 'white' };
 const defaultLimit = 200;
 const defaultPage = 1;
 const BC_data = [{ label: 'Đường' }];
@@ -50,8 +56,12 @@ const dateTypes = [
   { label: 'Ngày cập nhật', value: 'updated' }
 ];
 
-const now = new Date();
-let firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
+const defaultRangeDate = {
+  error: false,
+  keyDate: DATE_RANGE_TYPES.TEN_DAYS,
+  beginDate: formatDateTime(tenDaysAgo, dateOnlyFormat), // Ngày default cho ô Ngày bắt đầu
+  endDate: formatDateTime(new Date(), dateOnlyFormat) // Ngày default cho ô Ngày ngày kết thúc
+};
 
 const formDefaultValues = {
   city_id: '',
@@ -59,7 +69,9 @@ const formDefaultValues = {
   status: statuses[0].value,
   flag_filter: dateTypes[1].value,
   keyword: '',
-  selected_date: getOnlyDate(firstDay)
+  start_date: '',
+  end_date: '',
+  key_date: DATE_RANGE_TYPES.TEN_DAYS
 };
 
 let cities = [];
@@ -85,19 +97,7 @@ const Streets = () => {
   const [curPage, setCurPage] = useState(defaultPage);
   const [openConfirmation, setOpenConfirmation] = useState(false);
   const [idToDelete, setIdToDelete] = useState(null);
-  const DateFilterData = (() => {
-    const now = new Date();
-    let firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
-    let db = [];
-    new Array(13).fill().forEach(() => {
-      db.push({
-        label: 'Tháng ' + formatDateTime(firstDay, 'MM/yyyy'),
-        value: getOnlyDate(firstDay)
-      });
-      firstDay.setMonth(firstDay.getMonth() - 1);
-    });
-    return db;
-  })();
+  const [rangeDate, setRangeDate] = useState(defaultRangeDate);
   const { control, handleSubmit, reset, getValues, watch, setValue } = useForm({
     defaultValues: formDefaultValues,
     mode: 'onBlur'
@@ -108,6 +108,12 @@ const Streets = () => {
   useEffect(() => {
     const dataFilter = JSON.parse(localStorage.getItem(FilterKeys.Streets));
     if (dataFilter) {
+      setRangeDate({
+        ...defaultRangeDate,
+        keyDate: dataFilter.key_date,
+        beginDate: dataFilter.start_date,
+        endDate: dataFilter.end_date
+      });
       dispatch(streetAction.getTotalStreets.request(dataFilter));
       router.push(
         { pathname: '/streets', hash: stringify(dataFilter) },
@@ -160,6 +166,7 @@ const Streets = () => {
       setValue('district_id', defaultDistrictId);
     }
   }, [citiesConfigs]);
+
   // Clear reducer when unmount.
   useEffect(() => {
     return () => dispatch(streetAction.clearAllGetStreets());
@@ -190,9 +197,23 @@ const Streets = () => {
   }, [deleteStreetMessage]);
   // Dispatch get streets.
   const filterData = (data, isTotal) => {
-    dispatch(streetAction.getStreets.request(data));
+    dispatch(
+      streetAction.getStreets.request({
+        ...data,
+        key_date: rangeDate.keyDate,
+        start_date: rangeDate.beginDate,
+        end_date: rangeDate.endDate
+      })
+    );
     if (isTotal) {
-      dispatch(streetAction.getTotalStreets.request(data));
+      dispatch(
+        streetAction.getTotalStreets.request({
+          ...data,
+          key_date: rangeDate.keyDate,
+          start_date: rangeDate.beginDate,
+          end_date: rangeDate.endDate
+        })
+      );
     }
   };
   const onSubmit = data => {
@@ -204,10 +225,30 @@ const Streets = () => {
   const pushRouteAndGetStreets = (data, page, isTotal = true) => {
     data.offset = page > 1 ? (page - 1) * defaultLimit : 0;
     data.limit = defaultLimit;
-    router.push({ pathname: '/streets', hash: stringify(data) }, undefined, {
-      shallow: true
-    });
-    localStorage.setItem(FilterKeys.Streets, JSON.stringify(data));
+    router.push(
+      {
+        pathname: '/streets',
+        hash: stringify({
+          ...data,
+          key_date: rangeDate.keyDate,
+          start_date: rangeDate.beginDate,
+          end_date: rangeDate.endDate
+        })
+      },
+      undefined,
+      {
+        shallow: true
+      }
+    );
+    localStorage.setItem(
+      FilterKeys.Streets,
+      JSON.stringify({
+        ...data,
+        key_date: rangeDate.keyDate,
+        start_date: rangeDate.beginDate,
+        end_date: rangeDate.endDate
+      })
+    );
     filterData(data, isTotal);
   };
   const onAdd = () => {
@@ -396,14 +437,7 @@ const Streets = () => {
                     )}
                   />
                 </FormControl>
-              </Stack>
 
-              <Stack
-                direction={{ xs: 'column', sm: 'row' }}
-                spacing={{ xs: 1, sm: 2, md: 2 }}
-                alignItems="center"
-                marginTop={3}
-              >
                 <FormControl sx={!isMobile ? defaultSx : { width: '200px' }}>
                   <InputLabel id="flag_filter_label">Loại thời gian</InputLabel>
                   <Controller
@@ -425,16 +459,27 @@ const Streets = () => {
                     )}
                   />
                 </FormControl>
+              </Stack>
 
-                <ComboBox
-                  label="Tháng"
-                  options={DateFilterData}
-                  value={watch('selected_date')}
-                  error={watch('selected_date') === null}
-                  onChange={v => setValue('selected_date', v)}
-                  size={defaultSize}
-                  sx={!isMobile ? defaultSx : { width: '200px' }}
-                />
+              <Stack
+                direction={{ xs: 'column', sm: 'row' }}
+                spacing={{ xs: 1, sm: 2, md: 2 }}
+                alignItems="center"
+                marginTop={3}
+              >
+                <FormControl>
+                  <DateFilterForm
+                    width={250}
+                    spacing={{ xs: 1, sm: 2, md: 2 }}
+                    size="small"
+                    direction={
+                      !isMobile ? { xs: 'column', sm: 'row' } : 'column'
+                    }
+                    value={rangeDate}
+                    onChange={setRangeDate}
+                    sx={!isMobile ? defaultSx : { width: '200px' }}
+                  />
+                </FormControl>
 
                 <FormControl sx={!isMobile ? defaultSx : { width: '200px' }}>
                   <Controller
