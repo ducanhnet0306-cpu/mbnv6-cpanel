@@ -112,7 +112,7 @@ export default function streetReducer(state = initialState, action) {
       };
     case streetAction.getStreets.SUCCESS:
       // Add 'index' property.
-      const { items } = resp;
+      const { total, items } = resp;
       const pageInfo = getPageInfo(p.offset, p.limit, total);
       const streets = items.map((street, index) => ({
         ...street,
