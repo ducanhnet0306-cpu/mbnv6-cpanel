@@ -31,7 +31,7 @@ const defaultSx = { width: 300, background: 'white' };
 const schema = yup
   .object({
     // code: yup.string().required(resources.street.codeIsRequired),
-    code_url: yup.string().required(resources.street.codeUrlIsRequired),
+    //code_url: yup.string().required(resources.street.codeUrlIsRequired),
     name: yup.string().required(resources.street.nameIsRequired)
   })
   .required();
