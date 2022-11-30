@@ -19,5 +19,8 @@ export const streetServices = {
   getUnapproveStreets: p =>
     usePrivateApi().get(`streets/wait-for-approval?${stringify(p)}`),
   approveStreet: p => usePrivateApi().post(`streets/${p.id}/approve`),
-  deleteUnapproveStreet: p => usePrivateApi().post(`streets/${p.id}/reject`, p)
+  deleteUnapproveStreet: p => usePrivateApi().post(`streets/${p.id}/reject`, p),
+
+  // Add street by user.
+  addStreetByUser: p => usePrivateApi().post('streets/add', p)
 };

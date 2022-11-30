@@ -20,7 +20,8 @@ const initialState = {
   approveStreet: { loading: false, message: { ...DEFAULT_MSG } },
   deleteUnapproveStreet: { loading: false, message: { ...DEFAULT_MSG } },
   /** Item chung cho Add/Modify. */
-  modifyStreet: { id: undefined, loading: false, message: { ...DEFAULT_MSG } }
+  modifyStreet: { id: undefined, loading: false, message: { ...DEFAULT_MSG } },
+  addedSuccess: false
 };
 
 export default function streetReducer(state = initialState, action) {
@@ -324,6 +325,41 @@ export default function streetReducer(state = initialState, action) {
         message: {
           type: 'error',
           content: action.error?.message
+        }
+      };
+    }
+
+    // Add street by user.
+    case streetAction.addStreetByUser.REQUEST: {
+      return {
+        ...state,
+        modifyStreet: {
+          ...state.modifyStreet,
+          loading: true,
+          message: { ...DEFAULT_MSG }
+        }
+      };
+    }
+
+    case streetAction.addStreetByUser.SUCCESS: {
+      return {
+        ...state,
+        addedSuccess: true,
+        modifyStreet: {
+          id: resp.id,
+          loading: false,
+          message: { type: MSG_TYPES.SUCCESS, content: resp.message }
+        }
+      };
+    }
+
+    case streetAction.addStreetByUser.FAILURE: {
+      return {
+        ...state,
+        addedSuccess: false,
+        modifyStreet: {
+          loading: false,
+          message: { type: MSG_TYPES.ERROR, content: action.error?.message }
         }
       };
     }

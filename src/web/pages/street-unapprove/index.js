@@ -63,7 +63,8 @@ const StreetsUnapprove = () => {
     streetsByDistrictId,
     deleteUnapproveStreet,
     approveStreet,
-    modifyStreet: { loading: loadingModify, message: getStreetMessageModify }
+    modifyStreet: { message: getStreetMessageModify },
+    addedSuccess
   } = useSelector(state => state.street);
 
   const [curPage, setCurPage] = useState(defaultPage);
@@ -160,6 +161,13 @@ const StreetsUnapprove = () => {
     filterData({ ...data, offset: 0, limit: 20 });
   }, [onLoading]);
 
+  // Check add street success or not to reset input street name.
+  useEffect(() => {
+    if (addedSuccess) {
+      setValue('nameStreet', '');
+    }
+  }, [addedSuccess]);
+
   // Dispatch get streetsUnapprove.
   const filterData = data => {
     dispatch(streetAction.getUnapproveStreets.request(data));
@@ -224,15 +232,12 @@ const StreetsUnapprove = () => {
   const onAdd = () => {
     const data = getValues();
     const district_id = watch('district_id');
-    const code_url = 'empty';
     dispatch(
-      streetAction.addStreet.request({
-        name: data.nameStreet,
+      streetAction.addStreetByUser.request({
         district_id: district_id,
-        code_url: code_url
+        name: data.nameStreet
       })
     );
-    setValue('nameStreet', '');
   };
 
   const columns = useMemo(
