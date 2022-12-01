@@ -227,7 +227,7 @@ const StreetsUnapprove = () => {
     setOpenConfirmation(true);
     setStreetId(item.id);
     dispatch(
-      streetAction.getStreetsByDistrictId.request({
+      streetAction.getStreetsCpanelByDistrictId.request({
         districtId: item.district_id
       })
     );
