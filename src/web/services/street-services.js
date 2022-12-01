@@ -21,6 +21,9 @@ export const streetServices = {
   approveStreet: p => usePrivateApi().post(`streets/${p.id}/approve`),
   deleteUnapproveStreet: p => usePrivateApi().post(`streets/${p.id}/reject`, p),
 
-  // Add street by user.
-  addStreetByUser: p => usePrivateApi().post('streets/add', p)
+  // Get streets by district id Cpanel.
+  getStreetsCpanelByDistrictId: p =>
+    usePublicApi().get(`streets/cpanel/${p.districtId}/by-parent`),
+  // Add street cpanel.
+  addStreetCpanel: p => usePrivateApi().post('streets/cpanel', p)
 };

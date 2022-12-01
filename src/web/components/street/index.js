@@ -42,8 +42,7 @@ const formDefaultValues = {
   name: '',
   code_url: '',
   lat_lng: '',
-  enabled: true,
-  is_approved: false,
+  is_approved: true,
   is_cpanel: true
 };
 let cities = [];
@@ -172,7 +171,7 @@ const Street = ({ isAdd }) => {
   }, [modifyStreetMessage]);
   const onSubmit = data => {
     if (isAdd) {
-      dispatch(streetAction.addStreet.request(data));
+      dispatch(streetAction.addStreetCpanel.request(data));
     } else {
       dispatch(streetAction.updateStreet.request(data));
     }
@@ -331,21 +330,14 @@ const Street = ({ isAdd }) => {
                 render={({ field }) => (
                   <FormGroup>
                     <FormControlLabel
-                      control={<Checkbox {...field} checked={field.value} />}
+                      control={
+                        <Checkbox
+                          disabled={isAdd ? true : false}
+                          {...field}
+                          checked={field.value}
+                        />
+                      }
                       label="Duyệt"
-                    />
-                  </FormGroup>
-                )}
-              />
-
-              <Controller
-                name="enabled"
-                control={control}
-                render={({ field }) => (
-                  <FormGroup>
-                    <FormControlLabel
-                      control={<Checkbox {...field} checked={field.value} />}
-                      label="Hiệu lực"
                     />
                   </FormGroup>
                 )}

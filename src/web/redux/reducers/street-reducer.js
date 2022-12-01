@@ -21,6 +21,7 @@ const initialState = {
   deleteUnapproveStreet: { loading: false, message: { ...DEFAULT_MSG } },
   /** Item chung cho Add/Modify. */
   modifyStreet: { id: undefined, loading: false, message: { ...DEFAULT_MSG } },
+  streetsCpanelByDistrictId: [],
   addedSuccess: false
 };
 
@@ -329,8 +330,37 @@ export default function streetReducer(state = initialState, action) {
       };
     }
 
-    // Add street by user.
-    case streetAction.addStreetByUser.REQUEST: {
+    // Get streets cpanel by district id.
+    case streetAction.getStreetsCpanelByDistrictId.REQUEST: {
+      return {
+        ...state,
+        loading: true,
+        message: null
+      };
+    }
+
+    case streetAction.getStreetsCpanelByDistrictId.SUCCESS: {
+      return {
+        ...state,
+        streetsCpanelByDistrictId: resp,
+        loading: false,
+        onDelete: false
+      };
+    }
+
+    case streetAction.getStreetsCpanelByDistrictId.FAILURE: {
+      return {
+        ...initialState,
+        open: true,
+        message: {
+          type: 'error',
+          content: action.error?.message
+        }
+      };
+    }
+
+    // Add street cpanel.
+    case streetAction.addStreetCpanel.REQUEST: {
       return {
         ...state,
         modifyStreet: {
@@ -341,7 +371,7 @@ export default function streetReducer(state = initialState, action) {
       };
     }
 
-    case streetAction.addStreetByUser.SUCCESS: {
+    case streetAction.addStreetCpanel.SUCCESS: {
       return {
         ...state,
         addedSuccess: true,
@@ -353,7 +383,7 @@ export default function streetReducer(state = initialState, action) {
       };
     }
 
-    case streetAction.addStreetByUser.FAILURE: {
+    case streetAction.addStreetCpanel.FAILURE: {
       return {
         ...state,
         addedSuccess: false,

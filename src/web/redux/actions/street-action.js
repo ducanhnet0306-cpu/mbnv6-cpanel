@@ -14,7 +14,11 @@ export const streetAction = {
   getStreetsByDistrictId: {
     ...createRequestTypes('STREET_GET_STREET_BY_DistrictId_STREET')
   },
-  addStreetByUser: { ...createRequestTypes('STREET_ADD_BY_USER') },
+  // Street Cpanel
+  getStreetsCpanelByDistrictId: {
+    ...createRequestTypes('STREET_GET_STREET_CPANEL_BY_DistrictId_STREET')
+  },
+  addStreetCpanel: { ...createRequestTypes('STREET_ADD_CPANEL') },
   CLEAR_ALL_MODIFY_STREET: 'STREET_CLEAR_ALL_MODIFY_STREET',
   clearAllModifyStreet: () => action(streetAction.CLEAR_ALL_MODIFY_STREET),
 
@@ -42,7 +46,8 @@ export const streetAction = {
         saga.watchGetStreetsUnapprove,
         saga.watchStreetApprove,
         saga.watchUpdateStreetUnapprove,
-        saga.watchAddStreetByUser
+        saga.watchGetStreetsCpanelByDistrictId,
+        saga.watchAddStreetCpanel
       ];
 
       yield utilAction.watchAll(items);
@@ -96,8 +101,15 @@ export const streetAction = {
       );
     },
 
-    *watchAddStreetByUser() {
-      yield takeEvery(streetAction.addStreetByUser.REQUEST, addStreetByUser);
+    *watchGetStreetsCpanelByDistrictId() {
+      yield takeEvery(
+        streetAction.getStreetsCpanelByDistrictId.REQUEST,
+        getStreetsCpanelByDistrictId
+      );
+    },
+
+    *watchAddStreetCpanel() {
+      yield takeEvery(streetAction.addStreetCpanel.REQUEST, addStreetCpanel);
     }
   }
 };
@@ -152,7 +164,12 @@ const deleteUnapproveStreet = utilAction.bind(
   streetServices.deleteUnapproveStreet
 );
 
-const addStreetByUser = utilAction.bind(
-  streetAction.addStreetByUser,
-  streetServices.addStreetByUser
+const getStreetsCpanelByDistrictId = utilAction.bind(
+  streetAction.getStreetsCpanelByDistrictId,
+  streetServices.getStreetsCpanelByDistrictId
+);
+
+const addStreetCpanel = utilAction.bind(
+  streetAction.addStreetCpanel,
+  streetServices.addStreetCpanel
 );

@@ -281,7 +281,7 @@ const Streets = () => {
         districtIds.forEach(districtId => {
           districts.push(citiesConfigs[districtId]);
         });
-        setValue('district_id', districts[0].id);
+        setValue('district_id', districts[0]?.id);
         setDistricts(districts);
       }
     }
