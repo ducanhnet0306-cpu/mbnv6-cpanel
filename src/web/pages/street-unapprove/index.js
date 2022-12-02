@@ -61,6 +61,7 @@ const StreetsUnapprove = () => {
       total
     },
     streetsByDistrictId,
+    streetsCpanelByDistrictId,
     deleteUnapproveStreet,
     approveStreet,
     modifyStreet: { message: getStreetMessageModify },
@@ -72,6 +73,7 @@ const StreetsUnapprove = () => {
   const [streetId, setStreetId] = useState();
   const [newStreetId, setNewStreetId] = useState();
   const [onLoading, setOnLoading] = useState(false);
+  const [districtIdForCreate, setDistrictIdForCreate] = useState();
   const { control, handleSubmit, reset, getValues, watch, setValue } = useForm({
     defaultValues: formDefaultValues,
     mode: 'onBlur'
@@ -121,6 +123,10 @@ const StreetsUnapprove = () => {
     return () => dispatch(streetAction.clearAllGetUnapproveStreets());
   }, []);
 
+  useEffect(() => {
+    return () => dispatch(streetAction.clearAllModifyStreet());
+  }, []);
+
   // Get data message.
   useEffect(() => {
     if (getStreetsMessage.content) {
@@ -136,6 +142,12 @@ const StreetsUnapprove = () => {
     const data = getValues();
     if (dataFilterParse) {
       filterData(dataFilterParse);
+      // Lấy ds district theo city_id được lưu trong localStorage.
+      dispatch(
+        cityAction.getDistrictsByCityId.request({
+          cityId: dataFilterParse.city_id
+        })
+      );
       reset({ ...formDefaultValues, ...dataFilterParse });
     } else {
       filterData({ ...data, city_id: 0, district_id: 0, offset: 0, limit: 20 });
@@ -148,15 +160,13 @@ const StreetsUnapprove = () => {
       const { content, type } = getStreetMessageModify;
       toast(content, { type });
     }
-    dispatch(
-      streetAction.getStreetsByDistrictId.request({
-        districtId: watch('district_id')
-      })
-    );
   }, [getStreetMessageModify]);
 
   useEffect(() => {
     const data = getValues();
+    if (data.city_id === 0) {
+      setValue('district_id', 0);
+    }
     setCurPage(defaultPage);
     filterData({ ...data, offset: 0, limit: 20 });
   }, [onLoading]);
@@ -164,6 +174,11 @@ const StreetsUnapprove = () => {
   // Check add street success or not to reset input street name.
   useEffect(() => {
     if (addedSuccess) {
+      dispatch(
+        streetAction.getStreetsCpanelByDistrictId.request({
+          districtId: districtIdForCreate
+        })
+      );
       setValue('nameStreet', '');
     }
   }, [addedSuccess]);
@@ -173,6 +188,13 @@ const StreetsUnapprove = () => {
     dispatch(streetAction.getUnapproveStreets.request(data));
   };
   const onSubmit = data => {
+    // Nếu city_id và district_id = null thì sẽ gán = 0
+    if (data.city_id === null || data.district_id === null) {
+      data.city_id = 0;
+      data.district_id = 0;
+      setValue('city_id', data.city_id);
+      setValue('district_id', data.district_id);
+    }
     // Reset trang đầu tiên.
     setCurPage(defaultPage);
     pushRouteAndGetStreets(data, defaultPage);
@@ -201,11 +223,11 @@ const StreetsUnapprove = () => {
   }, []);
 
   const onDelete = item => {
-    setValue('district_id', item.district_id);
+    setDistrictIdForCreate(item.district_id);
     setOpenConfirmation(true);
     setStreetId(item.id);
     dispatch(
-      streetAction.getStreetsByDistrictId.request({
+      streetAction.getStreetsCpanelByDistrictId.request({
         districtId: item.district_id
       })
     );
@@ -231,10 +253,9 @@ const StreetsUnapprove = () => {
 
   const onAdd = () => {
     const data = getValues();
-    const district_id = watch('district_id');
     dispatch(
-      streetAction.addStreetByUser.request({
-        district_id: district_id,
+      streetAction.addStreetCpanel.request({
+        district_id: districtIdForCreate,
         name: data.nameStreet
       })
     );
@@ -362,9 +383,9 @@ const StreetsUnapprove = () => {
             <Close onClick={handleCloseModal} />
           </Stack>
           <Autocomplete
-            id="streetsByDistrictId"
+            id="streetsCpanelByDistrictId"
             name="id"
-            options={streetsByDistrictId}
+            options={streetsCpanelByDistrictId}
             renderInput={params => (
               <TextField {...params} label="Đường" variant="outlined" />
             )}
