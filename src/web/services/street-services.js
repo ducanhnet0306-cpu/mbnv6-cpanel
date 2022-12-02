@@ -23,7 +23,7 @@ export const streetServices = {
 
   // Get streets by district id Cpanel.
   getStreetsCpanelByDistrictId: p =>
-    usePublicApi().get(`streets/cpanel/${p.districtId}/by-parent`),
+    usePublicApi().get(`cpanel/streets/${p.districtId}/by-parent`),
   // Add street cpanel.
-  addStreetCpanel: p => usePrivateApi().post('streets/cpanel', p)
+  addStreetCpanel: p => usePrivateApi().post('cpanel/streets', p)
 };
