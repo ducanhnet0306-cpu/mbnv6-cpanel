@@ -196,23 +196,9 @@ const Streets = () => {
   }, [deleteStreetMessage]);
   // Dispatch get streets.
   const filterData = (data, isTotal) => {
-    dispatch(
-      streetAction.getStreets.request({
-        ...data,
-        key_date: rangeDate.keyDate,
-        start_date: rangeDate.beginDate,
-        end_date: rangeDate.endDate
-      })
-    );
+    dispatch(streetAction.getStreets.request(data));
     if (isTotal) {
-      dispatch(
-        streetAction.getTotalStreets.request({
-          ...data,
-          key_date: rangeDate.keyDate,
-          start_date: rangeDate.beginDate,
-          end_date: rangeDate.endDate
-        })
-      );
+      dispatch(streetAction.getTotalStreets.request(data));
     }
   };
   const onSubmit = data => {
