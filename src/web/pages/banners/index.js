@@ -269,6 +269,11 @@ const Banners = () => {
       type: 'checkbox'
     },
     {
+      label: 'Thứ tự',
+      id: 'sort',
+      minWidth: 110
+    },
+    {
       label: 'Ngày bắt đầu',
       id: 'publish_at',
       type: 'date'
