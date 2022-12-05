@@ -96,7 +96,7 @@ export default function streetReducer(state = initialState, action) {
           loading: false,
           message: {
             type: MSG_TYPES.ERROR,
-            content: action.error?.message
+            content: ''
           }
         }
       };
@@ -363,6 +363,7 @@ export default function streetReducer(state = initialState, action) {
     case streetAction.addStreetCpanel.REQUEST: {
       return {
         ...state,
+        addedSuccess: false,
         modifyStreet: {
           ...state.modifyStreet,
           loading: true,
@@ -377,6 +378,7 @@ export default function streetReducer(state = initialState, action) {
         addedSuccess: true,
         modifyStreet: {
           id: resp.id,
+          name: resp.name,
           loading: false,
           message: { type: MSG_TYPES.SUCCESS, content: resp.message }
         }

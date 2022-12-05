@@ -2,9 +2,6 @@ import {
   Autocomplete,
   Dialog,
   FormControl,
-  InputLabel,
-  MenuItem,
-  Select,
   Stack,
   TextField,
   Typography
@@ -40,14 +37,6 @@ const formDefaultValues = {
   nameStreet: ''
 };
 
-const MenuProps = {
-  PaperProps: {
-    style: {
-      maxHeight: 380
-    }
-  }
-};
-
 const StreetsUnapprove = () => {
   const dispatch = useDispatch();
   const router = useRouter();
@@ -60,11 +49,14 @@ const StreetsUnapprove = () => {
       message: getStreetsMessage,
       total
     },
-    streetsByDistrictId,
     streetsCpanelByDistrictId,
     deleteUnapproveStreet,
     approveStreet,
-    modifyStreet: { message: getStreetMessageModify },
+    modifyStreet: {
+      message: getStreetMessageModify,
+      id: addNewStreetId,
+      name: addNewStreetName
+    },
     addedSuccess
   } = useSelector(state => state.street);
 
@@ -72,7 +64,7 @@ const StreetsUnapprove = () => {
   const [openConfirmation, setOpenConfirmation] = useState(false);
   const [streetId, setStreetId] = useState();
   const [newStreetId, setNewStreetId] = useState();
-  const [onLoading, setOnLoading] = useState(false);
+
   const [districtIdForCreate, setDistrictIdForCreate] = useState();
   const { control, handleSubmit, reset, getValues, watch, setValue } = useForm({
     defaultValues: formDefaultValues,
@@ -99,7 +91,7 @@ const StreetsUnapprove = () => {
     //fetch lại data
     if (type === MSG_TYPES.SUCCESS) {
       const data = getValues();
-      pushRouteAndGetStreets(data, curPage);
+      filterData(data);
     }
   }, [approveStreet]);
 
@@ -114,7 +106,7 @@ const StreetsUnapprove = () => {
     //fetch lại data
     if (type === MSG_TYPES.SUCCESS) {
       const data = getValues();
-      pushRouteAndGetStreets(data, curPage);
+      filterData(data);
     }
   }, [deleteUnapproveStreet]);
 
@@ -148,7 +140,7 @@ const StreetsUnapprove = () => {
           cityId: dataFilterParse.city_id
         })
       );
-      reset({ ...formDefaultValues, ...dataFilterParse });
+      reset(dataFilterParse);
     } else {
       filterData({ ...data, city_id: 0, district_id: 0, offset: 0, limit: 20 });
       reset({ ...data, city_id: 0, district_id: 0, offset: 0, limit: 20 });
@@ -162,24 +154,17 @@ const StreetsUnapprove = () => {
     }
   }, [getStreetMessageModify]);
 
-  useEffect(() => {
-    const data = getValues();
-    if (data.city_id === 0) {
-      setValue('district_id', 0);
-    }
-    setCurPage(defaultPage);
-    filterData({ ...data, offset: 0, limit: 20 });
-  }, [onLoading]);
-
   // Check add street success or not to reset input street name.
   useEffect(() => {
     if (addedSuccess) {
       dispatch(
-        streetAction.getStreetsCpanelByDistrictId.request({
-          districtId: districtIdForCreate
-        })
+        streetAction.getStreetsCpanelByDistrictId.success(null, [
+          ...streetsCpanelByDistrictId,
+          { id: addNewStreetId, name: addNewStreetName }
+        ])
       );
       setValue('nameStreet', '');
+      setNewStreetId(addNewStreetId);
     }
   }, [addedSuccess]);
 
@@ -209,7 +194,6 @@ const StreetsUnapprove = () => {
 
   const handleCloseModal = () => {
     setOpenConfirmation(false);
-    setOnLoading(!onLoading);
   };
 
   const pageChangeHandler = page => {
@@ -218,9 +202,9 @@ const StreetsUnapprove = () => {
     pushRouteAndGetStreets(data, page);
   };
 
-  const onApprove = useCallback(id => {
+  const onApprove = id => {
     dispatch(streetAction.approveStreet.request({ id }));
-  }, []);
+  };
 
   const onDelete = item => {
     setDistrictIdForCreate(item.district_id);
@@ -253,12 +237,22 @@ const StreetsUnapprove = () => {
 
   const onAdd = () => {
     const data = getValues();
-    dispatch(
-      streetAction.addStreetCpanel.request({
-        district_id: districtIdForCreate,
-        name: data.nameStreet
-      })
-    );
+    let isExists = false;
+    streetsCpanelByDistrictId.forEach(newStreet => {
+      if (newStreet.name === data.nameStreet) {
+        isExists = true;
+        toast.error('Tên đường đã tồn tại');
+        setNewStreetId(newStreet.id);
+      }
+    });
+    if (!isExists) {
+      dispatch(
+        streetAction.addStreetCpanel.request({
+          district_id: districtIdForCreate,
+          name: data.nameStreet
+        })
+      );
+    }
   };
 
   const columns = useMemo(
@@ -382,7 +376,7 @@ const StreetsUnapprove = () => {
             <Typography variant="h5">Thay đổi tên đường</Typography>
             <Close onClick={handleCloseModal} />
           </Stack>
-          <Autocomplete
+          {/* <Autocomplete
             id="streetsCpanelByDistrictId"
             name="id"
             options={streetsCpanelByDistrictId}
@@ -398,6 +392,18 @@ const StreetsUnapprove = () => {
                 setNewStreetId(newStreet.id);
               }
             }}
+          /> */}
+
+          <ComboBox
+            labelAttribute="name"
+            valueAttribute="id"
+            options={streetsCpanelByDistrictId}
+            label="Đường"
+            isOptionEqualToValue={(option, value) => option.id === value.id}
+            onChange={v => setNewStreetId(v)}
+            value={newStreetId}
+            sx={defaultSx}
+            size={defaultSize}
           />
 
           <FormControl sx={defaultSx}>

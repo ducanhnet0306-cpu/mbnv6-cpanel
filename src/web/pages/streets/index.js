@@ -114,7 +114,6 @@ const Streets = () => {
         beginDate: dataFilter.start_date,
         endDate: dataFilter.end_date
       });
-      dispatch(streetAction.getTotalStreets.request(dataFilter));
       router.push(
         { pathname: '/streets', hash: stringify(dataFilter) },
         undefined,
@@ -272,18 +271,17 @@ const Streets = () => {
     const data = getValues();
     pushRouteAndGetStreets(data, page, false);
   };
-  const onCityChange = newCity => {
-    if (newCity) {
-      setValue('city_id', newCity.id);
-      if (newCity.id > 0) {
-        const districtIds = citiesConfigs[newCity.id].childs || [];
-        let districts = [];
-        districtIds.forEach(districtId => {
-          districts.push(citiesConfigs[districtId]);
-        });
-        setValue('district_id', districts[0]?.id);
-        setDistricts(districts);
-      }
+
+  const onCityChange = v => {
+    setValue('city_id', v);
+    if (v > 0) {
+      const districtIds = citiesConfigs[v].childs || [];
+      let districts = [];
+      districtIds.forEach(districtId => {
+        districts.push(citiesConfigs[districtId]);
+      });
+      setValue('district_id', districts[0]?.id);
+      setDistricts(districts);
     }
   };
 
@@ -366,27 +364,17 @@ const Streets = () => {
                 spacing={{ xs: 1, sm: 2, md: 2 }}
                 alignItems="center"
               >
-                <Autocomplete
-                  id="city_id"
-                  name="city_id"
+                <ComboBox
+                  labelAttribute="name"
+                  valueAttribute="id"
                   options={cities}
-                  renderInput={params => (
-                    <TextField
-                      {...params}
-                      label="Tỉnh/thành"
-                      variant="outlined"
-                    />
-                  )}
-                  getOptionLabel={option => option.name}
-                  defaultValue={{
-                    id: 30,
-                    name: 'TPHCM'
-                  }}
+                  label="Tỉnh/thành"
                   isOptionEqualToValue={(option, value) =>
                     option.id === value.id
                   }
-                  onChange={(_event, newCity) => onCityChange(newCity)}
-                  style={!isMobile ? defaultSx : { width: '200px' }}
+                  onChange={v => onCityChange(v)}
+                  value={watch('city_id')}
+                  sx={defaultSx}
                   size={defaultSize}
                 />
 
