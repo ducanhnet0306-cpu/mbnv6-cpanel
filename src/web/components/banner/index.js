@@ -1,5 +1,6 @@
 import {
   Checkbox,
+  fabClasses,
   FormControl,
   FormControlLabel,
   FormGroup,
@@ -537,6 +538,7 @@ const Banner = ({ isAdd }) => {
               onChange={onFileChange}
               data={images.media_mobile_url}
               noresize={true}
+              rotate={false}
             />
 
             <Upload
@@ -548,6 +550,7 @@ const Banner = ({ isAdd }) => {
               onChange={onFileChange}
               data={images.media_tablet_url}
               noresize={true}
+              rotate={false}
             />
 
             <Upload
@@ -559,6 +562,7 @@ const Banner = ({ isAdd }) => {
               onChange={onFileChange}
               data={images.media_url}
               noresize={true}
+              rotate={false}
             />
 
             <Controller
