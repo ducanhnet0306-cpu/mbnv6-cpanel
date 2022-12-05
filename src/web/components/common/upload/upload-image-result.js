@@ -11,9 +11,9 @@ import {
 } from './style';
 
 const ImageUploadResult = props => {
-  const { data, removeImage, editImage, index, id, moveListItem } = props;
+  const { data, removeImage, editImage, index, id, moveListItem, rotate } =
+    props;
   const status = data.id ? UPLOAD_IMAGE_STATUS.SUCCESS : data.status;
-
   const ref = useRef(null);
   const [{ handlerId }, drop] = useDrop({
     accept: 'item',
@@ -79,7 +79,7 @@ const ImageUploadResult = props => {
     } else {
       return (
         <>
-          <ButtonEdit onClick={editImage} />
+          {rotate === true ? <ButtonEdit onClick={editImage} /> : ''}
           <img src={imgUrl} />
         </>
       );

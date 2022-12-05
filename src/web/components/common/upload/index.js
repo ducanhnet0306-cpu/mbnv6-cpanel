@@ -56,7 +56,8 @@ const propTypes = {
    * @param name Prop `name`.
    * @param error Thông tin lỗi.
    */
-  onError: PropTypes.func
+  onError: PropTypes.func,
+  rotate: PropTypes.bool
 };
 const defaultProps = {
   required: false,
@@ -64,7 +65,8 @@ const defaultProps = {
   data: [],
   disabled: false,
   onChange: () => void 0,
-  onError: () => void 0
+  onError: () => void 0,
+  rotate: true
 };
 
 const maxSize = 6 * 1024 * 1024; // 6MB.
@@ -82,7 +84,8 @@ const Upload = props => {
     onChange,
     onError,
     data,
-    noresize
+    noresize,
+    rotate
   } = props;
 
   const [imageEdit, setImageEdit] = useState(null);
@@ -128,7 +131,7 @@ const Upload = props => {
     ) {
       setFiles(curr => curr.filter(file => file !== item));
     } else {
-      const resp = await mediasServices.deleteMediaById(item.id);
+      const resp = await mediasServices.deleteMediaByUrl({ url: item.url });
       if (resp.success) {
         const newFiles = files.filter(file => file !== item);
         setFiles(newFiles);
@@ -287,6 +290,7 @@ const Upload = props => {
                     removeImage={() => handleRemoveImage(item)}
                     editImage={() => handleEditImage(item)}
                     moveListItem={moveFileListItem}
+                    rotate={rotate}
                   />
                 ))}
 
