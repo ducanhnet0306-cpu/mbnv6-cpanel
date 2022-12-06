@@ -89,7 +89,6 @@ const transChannels = [
 ];
 
 const dateTypes = [
-  { value: 'all', label: 'Tất cả' },
   { value: 'tran_date', label: 'Ngày giao dịch' },
   { value: 'created', label: 'Ngày tạo' },
   { value: 'bank_date', label: 'Ngày ngân hàng' }
