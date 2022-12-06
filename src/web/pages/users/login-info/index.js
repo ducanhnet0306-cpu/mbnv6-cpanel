@@ -18,7 +18,13 @@ import {
   TextField,
   useMediaQuery
 } from '@mui/material';
-import { Loading, SnackbarWrapper } from 'components/common';
+import {
+  BackdropLoading,
+  CollapseList,
+  CollapseListItem,
+  Loading,
+  SnackbarWrapper
+} from 'components/common';
 import ComboBox from 'components/common/combobox';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
@@ -44,9 +50,10 @@ import CustomButton from 'components/common/custom-button';
 import { SimpleAlert } from 'components/common/simple-alert';
 
 const defaultSpacing = 3;
-const defaultSx = { width: 300, background: 'white' };
+const defaultSx = { width: '100%', background: 'white' };
 const defaultSize = 'small';
 const defaultCheckBoxSx = { width: 50 };
+const collapseWidth = 500;
 const genders = [
   { label: 'Nam', value: 0 },
   { label: 'Nữ', value: 1 },
@@ -372,7 +379,8 @@ const LoginInfo = () => {
       <Head>
         <title>Quản lý tài khoản</title>
       </Head>
-      <Loading
+
+      <BackdropLoading
         loading={
           getById.loading ||
           (userSettingUpdating === null ? false : userSettingUpdating) ||
@@ -386,35 +394,16 @@ const LoginInfo = () => {
         content={updateInfo.message.content}
         color={updateInfo.message.type}
       />
-
-      <TabContext value={currentTab}>
-        <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
-          <TabList onChange={handleChangeTab} aria-label="login-info">
-            <Tab
-              label="Thông tin đăng nhập"
-              value={'1'}
-              style={isMobile ? { width: '70px' } : undefined}
-            />
-            <Tab
-              label="Thông tin tài khoản"
-              value={'2'}
-              style={isMobile ? { width: '70px' } : undefined}
-            />
-            <Tab
-              label="Thông tin cá nhân"
-              value={'3'}
-              style={isMobile ? { width: '70px' } : undefined}
-            />
-          </TabList>
-        </Box>
-
-        <TabPanel value={'1'}>
-          <Stack spacing={defaultSpacing}>
+      <Stack gap={2}>
+        <CollapseList title="Thông tin đăng nhập" maxWidth={collapseWidth}>
+          <CollapseListItem>
             <div className={styles.image}>
               <span>Hình đại diện</span>
               <Avatar variant="rounded" src={user.image_url} />
             </div>
+          </CollapseListItem>
 
+          <CollapseListItem>
             <TextField
               label="Mã tài khoản"
               value={`${user.id} / ${user.user_uid}`}
@@ -422,26 +411,13 @@ const LoginInfo = () => {
               size={defaultSize}
               disabled
             />
-            <Stack flexDirection="row" gap={1}>
+          </CollapseListItem>
+
+          <CollapseListItem>
+            <Stack direction="row" spacing={1} sx={defaultSx}>
               <TextField
                 label="Số điện thoại đăng nhập"
                 value={user.phone}
-                InputProps={{
-                  endAdornment: (
-                    <Icon>
-                      {user.phone_verified ? (
-                        <CheckIcon color="success" />
-                      ) : (
-                        <CloseIcon color="warning" />
-                      )}
-                    </Icon>
-                  )
-                }}
-                helperText={
-                  user.phone_verified
-                    ? 'Số điện thoại đã xác thực'
-                    : 'Số điện thoại chưa xác thực'
-                }
                 sx={defaultSx}
                 size={defaultSize}
                 disabled
@@ -449,9 +425,13 @@ const LoginInfo = () => {
               <CustomButton
                 content="Cập nhật"
                 onClick={() => router.push(`/users/phone#id=${user.id}`)}
+                sx={{ width: 115 }}
               />
             </Stack>
-            <Stack flexDirection="row" gap={1}>
+          </CollapseListItem>
+
+          <CollapseListItem>
+            <Stack flexDirection="row" gap={1} sx={defaultSx}>
               <TextField
                 sx={defaultSx}
                 size={defaultSize}
@@ -459,44 +439,37 @@ const LoginInfo = () => {
                 value={username}
                 onChange={e => setUserName(e.target.value)}
               />
-              <CustomButton
-                content="Cập nhật"
-                onClick={ChangeUserNameSubmit}
-                disabled={username == user.user_name}
-              />
+
+              {username != user.user_name && (
+                <CustomButton
+                  content="Cập nhật"
+                  onClick={ChangeUserNameSubmit}
+                  sx={{ width: 115 }}
+                />
+              )}
             </Stack>
-            <Stack flexDirection="row" gap={1}>
+          </CollapseListItem>
+
+          <CollapseListItem>
+            <Stack flexDirection="row" gap={1} sx={defaultSx}>
               <TextField
                 label="Email"
                 value={email}
                 onChange={e => {
                   setEmail(e.target.value);
                 }}
-                InputProps={{
-                  endAdornment: (
-                    <Icon>
-                      {user.email_verified ? (
-                        <CheckIcon color="success" />
-                      ) : (
-                        <CloseIcon color="warning" />
-                      )}
-                    </Icon>
-                  )
-                }}
-                helperText={
-                  user.email_verified
-                    ? 'Email đã xác thực'
-                    : 'Email chưa xác thực'
-                }
                 sx={defaultSx}
                 size={defaultSize}
               />
-              <CustomButton
-                content="Cập nhật"
-                disabled={email == user.email}
-                onClick={changeEmailSubmit}
-              />
+              {email != user.email && (
+                <CustomButton
+                  content="Cập nhật"
+                  onClick={changeEmailSubmit}
+                  sx={{ width: 115 }}
+                />
+              )}
             </Stack>
+
             {user.oauths?.map(oauth => (
               <TextField
                 key={oauth.id}
@@ -507,7 +480,9 @@ const LoginInfo = () => {
                 disabled
               />
             ))}
+          </CollapseListItem>
 
+          <CollapseListItem>
             <div>
               <FormGroup>
                 <FormControlLabel
@@ -521,13 +496,15 @@ const LoginInfo = () => {
                 />
                 {user.is_locked && (
                   <span>
-                    {'Ngày khóa'}
-                    {formatDateTime(user.locked_end, dateOnlyFormat)}
+                    {'Ngày khóa '}
+                    {formatDateTime(user.locked_end, defaultDateFormat)}
                   </span>
                 )}
               </FormGroup>
             </div>
+          </CollapseListItem>
 
+          <CollapseListItem>
             <TextField
               label="Ngày tạo"
               value={formatDateTime(user.created)}
@@ -535,7 +512,9 @@ const LoginInfo = () => {
               size={defaultSize}
               disabled
             />
+          </CollapseListItem>
 
+          <CollapseListItem>
             <TextField
               label="Ngày cập nhật"
               value={formatDateTime(user.updated)}
@@ -543,68 +522,44 @@ const LoginInfo = () => {
               size={defaultSize}
               disabled
             />
-          </Stack>
-        </TabPanel>
+          </CollapseListItem>
+        </CollapseList>
 
-        <TabPanel value={'2'}>
-          <Stack spacing={defaultSpacing}>
-            {/* // Thông tin hiện không sử dụng nên comment
-            {user.is_agent ? (
-              <>
-                <TextField
-                  label="Loại đại lý"
-                  value={user.agent_type_name}
-                  sx={defaultSx}
-                  disabled
-                />
-                <TextField
-                  label="Tên đại lý"
-                  value={user.agent_name}
-                  sx={defaultSx}
-                  disabled
-                />
-                <Button href={`/user/agent#id=${user.agent_id}`} sx={defaultSx}>
-                  Chi tiết thông tin đại lý
-                </Button>
-              </>
-            ) : (
-              user.is_cpanel && (
-                <>
-                  <TextField
-                    label="Tên đăng nhập"
-                    value={user.user_name}
-                    sx={defaultSx}
-                    disabled
-                  />
-                  <TextField
-                    label="Số điện thoại"
-                    value={user.phone}
-                    sx={defaultSx}
-                    disabled
-                  />
-                  <Button href={`/user/cpanel#id=${user.id}`} sx={defaultSx}>
-                    Chi tiết thông tin nhân viên
-                  </Button>
-                </>
-              )
-            )} */}
-            <TextField
-              label="TKC"
-              value={
-                userAccount !== undefined
-                  ? formatNumber(
-                      userAccount.account_amount !== undefined
-                        ? userAccount.account_amount
-                        : 0,
-                      0,
-                      true
-                    )
-                  : formatNumber(0, 0, true)
-              }
-              sx={defaultSx}
-              size={defaultSize}
-              disabled
-            />
+        <CollapseList title="Thông tin tài khoản" maxWidth={collapseWidth}>
+          <CollapseListItem>
+            <Stack direction="row" spacing={1} sx={defaultSx}>
+              <TextField
+                label="TKC"
+                value={
+                  userAccount !== undefined
+                    ? formatNumber(
+                        userAccount.account_amount !== undefined
+                          ? userAccount.account_amount
+                          : 0,
+                        0,
+                        true
+                      )
+                    : formatNumber(0, 0, true)
+                }
+                sx={defaultSx}
+                size={defaultSize}
+                disabled
+              />
+
+              <CustomButton
+                onClick={() =>
+                  router.push({
+                    pathname: UrlConst.DepositCash,
+                    hash: stringify({ phone: user.phone })
+                  })
+                }
+                content="Nạp tiền"
+                sx={{ width: 115 }}
+              />
+            </Stack>
+          </CollapseListItem>
+
+          <CollapseListItem>
             <TextField
               label="KM"
               value={
@@ -622,23 +577,9 @@ const LoginInfo = () => {
               size={defaultSize}
               disabled
             />
-            <TextField
-              label="Loại gói"
-              value={
-                userSetting !== null
-                  ? userTypes.find(
-                      type => type.id == userSetting?.user_type_id
-                    ) !== undefined
-                    ? userTypes.find(
-                        type => type.id == userSetting.user_type_id
-                      ).name
-                    : ''
-                  : ''
-              }
-              sx={defaultSx}
-              size={defaultSize}
-              disabled
-            />
+          </CollapseListItem>
+
+          <CollapseListItem>
             <TextField
               label="Thời hạn tài khoản"
               value={
@@ -652,6 +593,23 @@ const LoginInfo = () => {
               size={defaultSize}
               disabled
             />
+          </CollapseListItem>
+          <CollapseListItem>
+            <TextField
+              label="Thời hạn tài khoản"
+              value={
+                userSetting !== null
+                  ? userSetting.account_expired_at !== undefined
+                    ? formatDateTime(userSetting.account_expired_at)
+                    : ''
+                  : ''
+              }
+              sx={defaultSx}
+              size={defaultSize}
+              disabled
+            />
+          </CollapseListItem>
+          <CollapseListItem>
             <TextField
               label="Thời hạn dịch vụ"
               value={
@@ -665,15 +623,11 @@ const LoginInfo = () => {
               size={defaultSize}
               disabled
             />
-            <CustomButton
-              onClick={() =>
-                router.push({
-                  pathname: UrlConst.DepositCash,
-                  hash: stringify({ phone: user.phone })
-                })
-              }
-              content="Nạp tiền"
-            />
+          </CollapseListItem>
+        </CollapseList>
+
+        <CollapseList title="Thông tin cài đặt" maxWidth={collapseWidth}>
+          <CollapseListItem>
             <TextField
               label="post_free"
               value={userSetting !== null ? userSetting.post_free : 0}
@@ -681,6 +635,9 @@ const LoginInfo = () => {
               size={defaultSize}
               disabled
             />
+          </CollapseListItem>
+
+          <CollapseListItem>
             <TextField
               label="post_limit"
               value={userSetting !== null ? userSetting.post_limit : 0}
@@ -688,6 +645,9 @@ const LoginInfo = () => {
               size={defaultSize}
               disabled
             />
+          </CollapseListItem>
+
+          <CollapseListItem>
             <TextField
               label="post_spam_score"
               value={userSetting !== null ? userSetting.post_spam_score : 0}
@@ -695,6 +655,9 @@ const LoginInfo = () => {
               size={defaultSize}
               disabled
             />
+          </CollapseListItem>
+
+          <CollapseListItem>
             <FormControlLabel
               control={
                 <Checkbox
@@ -706,6 +669,9 @@ const LoginInfo = () => {
               }
               label="Ẩn số điện thoại"
             />
+          </CollapseListItem>
+
+          <CollapseListItem>
             <FormControlLabel
               control={
                 <Checkbox
@@ -717,54 +683,20 @@ const LoginInfo = () => {
               }
               label="Ẩn thông tin chi tiết"
             />
-            {/* Tạm thời ẩn khỏi trang chưa sử dụng
-            <FormControlLabel
-              control={
-                <Checkbox
-                  checked={inputUserSetting.is_bulletin}
-                  onChange={onUserSettingChange('is_bulletin')}
-                  inputProps={{ 'aria-label': 'controlled' }}
-                  sx={defaultCheckBoxSx}
-                />
-              }
-              label="receive_bulletin"
-            />
-            <FormControlLabel
-              control={
-                <Checkbox
-                  checked={inputUserSetting.is_indexed}
-                  onChange={onUserSettingChange('is_indexed')}
-                  inputProps={{ 'aria-label': 'controlled' }}
-                  sx={defaultCheckBoxSx}
-                />
-              }
-              label="post_indexed"
-            />
-            <FormControlLabel
-              control={
-                <Checkbox
-                  checked={
-                    userSetting !== null
-                      ? userSetting.post_auto_approved
-                      : false
-                  }
-                  disabled
-                  inputProps={{ 'aria-label': 'controlled' }}
-                  sx={defaultCheckBoxSx}
-                />
-              }
-              label="post_auto_approved"
-            /> */}
+          </CollapseListItem>
+
+          <CollapseListItem>
             <CustomButton
               content="Cập nhật"
               onClick={handleUpdateUserSetting}
+              sx={{ width: 115 }}
             />
-          </Stack>
-        </TabPanel>
+          </CollapseListItem>
+        </CollapseList>
 
-        <TabPanel value={'3'}>
+        <CollapseList title="Thông tin cá nhân" maxWidth={collapseWidth}>
           <form onSubmit={handleSubmit(saveHandler)}>
-            <Stack spacing={defaultSpacing}>
+            <CollapseListItem>
               <Controller
                 control={control}
                 name="full_name"
@@ -780,7 +712,9 @@ const LoginInfo = () => {
                   />
                 )}
               />
+            </CollapseListItem>
 
+            <CollapseListItem>
               <FormControl size={defaultSize} sx={defaultSx}>
                 <InputLabel id="gender_label">Giới tính</InputLabel>
                 <Controller
@@ -797,7 +731,9 @@ const LoginInfo = () => {
                   )}
                 />
               </FormControl>
+            </CollapseListItem>
 
+            <CollapseListItem>
               <Controller
                 name="birthday"
                 control={control}
@@ -820,66 +756,71 @@ const LoginInfo = () => {
                   />
                 )}
               />
+            </CollapseListItem>
 
-              <Stack direction="row" spacing={2}>
-                <ComboBox
-                  sx={defaultSx}
-                  size={defaultSize}
-                  options={compactCpanels}
-                  label="Nhân viên chăm sóc"
-                  labelAttribute="user_name"
-                  valueAttribute="id"
-                  value={currentManage}
-                  onChange={value => setCurrentManage(value)}
-                />
-                <CustomButton
-                  content={
-                    currentManage === user.manage_by && currentManage !== 0
-                      ? 'Xóa'
-                      : 'Thay đổi'
-                  }
-                  onClick={() => {
-                    if (currentManage === user.manage_by) {
-                      setCurrentManage(null);
-                    }
-                    dispatch(
-                      userAction.changeManage.request({
-                        id: user.id,
-                        manage_by:
-                          currentManage !== user.manage_by
-                            ? currentManage === null
-                              ? 0
-                              : currentManage
-                            : 0
-                      })
-                    );
-                  }}
-                  disabled={updated}
-                />
-              </Stack>
-              <TextField
-                label="Thời gian bắt đầu chăm sóc"
-                value={formatDateTime(user.manage_at)}
-                sx={defaultSx}
-                size={defaultSize}
-                disabled
-              />
-            </Stack>
-
-            <Stack
-              spacing={defaultSpacing}
-              direction="row"
-              sx={{ marginTop: 3 }}
-            >
+            <CollapseListItem>
               <CustomButton
                 content="Lưu"
                 type="submit"
                 disabled={isSubmitting || !isDirty}
+                sx={{ width: 115 }}
+              />
+            </CollapseListItem>
+          </form>
+        </CollapseList>
+
+        <CollapseList title="Nhân viên chăm sóc" maxWidth={collapseWidth}>
+          <CollapseListItem>
+            <Stack direction="row" spacing={2} sx={defaultSx}>
+              <ComboBox
+                sx={defaultSx}
+                size={defaultSize}
+                options={compactCpanels}
+                label="Nhân viên chăm sóc"
+                labelAttribute="user_name"
+                valueAttribute="id"
+                value={currentManage}
+                onChange={value => setCurrentManage(value)}
+              />
+              <CustomButton
+                content={
+                  currentManage === user.manage_by && currentManage !== 0
+                    ? 'Xóa'
+                    : 'Thay đổi'
+                }
+                onClick={() => {
+                  if (currentManage === user.manage_by) {
+                    setCurrentManage(null);
+                  }
+                  dispatch(
+                    userAction.changeManage.request({
+                      id: user.id,
+                      manage_by:
+                        currentManage !== user.manage_by
+                          ? currentManage === null
+                            ? 0
+                            : currentManage
+                          : 0
+                    })
+                  );
+                }}
+                disabled={updated}
+                sx={{ width: 115 }}
               />
             </Stack>
-          </form>
-        </TabPanel>
-      </TabContext>
+          </CollapseListItem>
+
+          <CollapseListItem>
+            <TextField
+              label="Thời gian bắt đầu chăm sóc"
+              value={formatDateTime(user.manage_at)}
+              sx={defaultSx}
+              size={defaultSize}
+              disabled
+            />
+          </CollapseListItem>
+        </CollapseList>
+      </Stack>
       <SimpleAlert
         title="Thông báo"
         content={'Bạn không phải NVCS của tài khoản này'}

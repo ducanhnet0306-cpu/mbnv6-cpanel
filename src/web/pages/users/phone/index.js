@@ -7,7 +7,12 @@ import {
   DialogTitle,
   Stack
 } from '@mui/material';
-import { DataTable, RenderIsActive } from 'components/common';
+import {
+  CustomButton,
+  DataTable,
+  RenderIsActive,
+  SimpleTable
+} from 'components/common';
 import { formatDateTime } from 'utils';
 import { useDispatch, useSelector } from 'react-redux';
 import { useEffect, useState } from 'react';
@@ -19,34 +24,35 @@ import CheckPhone from 'components/check-phone';
 import { BreadCrumb } from 'components/layout/common';
 
 const columns = (onSetDefaultPhone, onDeleteUserPhone) => [
-  { Header: '#', accessor: 'index', width: 15 },
-  { accessor: 'id', Header: 'ID' },
-  { Header: 'Điện thoại', accessor: 'phone', width: 50 },
+  { label: '#', id: 'index', minWidth: 15 },
+  { id: 'id', label: 'ID' },
+  { label: 'Điện thoại', id: 'phone', minWidth: 50 },
   {
-    Header: 'Mặc định',
-    accessor: 'is_default',
-    width: 20,
-    Cell: RenderIsActive
+    label: 'Mặc định',
+    id: 'is_default',
+    minWidth: 20,
+    type: 'checkbox'
   },
   {
-    Header: 'Xác thực',
-    accessor: 'is_verified',
-    width: 20,
-    Cell: RenderIsActive
+    label: 'Xác thực',
+    id: 'is_verified',
+    minWidth: 20,
+    type: 'checkbox'
   },
   {
-    Header: 'Ngày xác thực',
-    accessor: 'verified_at',
-    width: 100,
-    Cell: cell => <>{formatDateTime(cell.row.values.verified_at)}</>
+    label: 'Ngày xác thực',
+    id: 'verified_at',
+    minWidth: 100,
+    render: item => <>{formatDateTime(item.verified_at)}</>
   },
   {
     id: 'commands',
-    Header: '',
-    Cell: cell => {
-      const { id, is_default, phone } = cell.row.values;
+    label: 'Thao tác',
+    align: 'right',
+    render: item => {
+      const { id, is_default, phone } = item;
       return (
-        <Stack direction="row" spacing={2}>
+        <Stack direction="row" spacing={2} justifyContent="flex-end">
           <Button
             variant="outlined"
             onClick={() => {
@@ -186,7 +192,6 @@ const Phone = () => {
           { label: 'Số điện thoại' }
         ]}
       />
-      <br />
       <Dialog open={openConfirmation}>
         <DialogTitle>Xác nhận xóa số {phoneToDelete}</DialogTitle>
         <DialogContent>
@@ -210,20 +215,18 @@ const Phone = () => {
         </DialogActions>
       </Dialog>
 
-      <Stack spacing={3} direction="row">
-        <Button variant="outlined" onClick={() => setOpenAddPhone(true)}>
-          Thêm mới
-        </Button>
-      </Stack>
+      <CustomButton
+        content="Thêm mới"
+        theme="buttonCreateSm"
+        variant="outlined"
+        onClick={() => setOpenAddPhone(true)}
+        sx={{ mt: 1, mb: 1 }}
+      />
 
-      <DataTable
+      <SimpleTable
         columns={columns(setDefaultPhoneHandler, deleteUserPhoneHandler)}
-        items={getUserPhones.phones}
+        rows={getUserPhones.phones}
         loading={getUserPhones.loading}
-        stickyHeader
-        mode="unlimited"
-        page={0}
-        hasNext={false}
         onChange={() => void 0}
       />
     </>
