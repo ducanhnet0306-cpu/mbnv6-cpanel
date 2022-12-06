@@ -36,7 +36,6 @@ import {
 } from 'utils';
 import { BackdropLoading, SimpleTable } from 'components/common';
 import { tenDaysAgo, thirtyDaysAgo } from 'components/common/date-filter/date';
-import { DatePicker } from '@mui/lab';
 
 const defaultSize = 'small';
 const defaultSpacing = 2;
@@ -234,7 +233,15 @@ const Streets = () => {
         end_date: rangeDate.endDate
       })
     );
-    filterData(data, isTotal);
+    filterData(
+      {
+        ...data,
+        key_date: rangeDate.keyDate,
+        start_date: rangeDate.beginDate,
+        end_date: rangeDate.endDate
+      },
+      isTotal
+    );
   };
   const onAdd = () => {
     router.push({ pathname: '/streets/add' }, undefined, { shallow: true });
