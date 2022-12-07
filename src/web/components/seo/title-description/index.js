@@ -61,7 +61,7 @@ const schema = yup
   })
   .required();
 
-const refer_type_id = ReferTypeConst.POSTS;
+const refer_type_id = ReferTypeConst.ARTICLES;
 
 export function SeoTitleDescripton({ mode }) {
   const router = useRouter();
