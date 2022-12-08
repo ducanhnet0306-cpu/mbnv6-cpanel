@@ -1,9 +1,5 @@
-import { Stack } from '@mui/material';
-import {
-  BackdropLoading,
-  CustomInput,
-  SnackbarWrapper
-} from 'components/common';
+import { Stack, TextField } from '@mui/material';
+import { BackdropLoading, SnackbarWrapper } from 'components/common';
 import { parse, stringify } from 'query-string';
 import { useDispatch, useSelector } from 'react-redux';
 import { useEffect, useMemo, useState } from 'react';
@@ -131,11 +127,10 @@ const RolesByFunction = () => {
         <BackdropLoading loading={loading} />
         <Box fullWidth>
           <Stack direction="row" spacing={2}>
-            <CustomInput
+            <TextField
               size="small"
               id="keyword"
               label="Từ khoá"
-              inputType="code"
               value={input.keyword}
               placeholder="Nhập từ khoá để tìm kiếm"
               onChange={handleChange('keyword')}
