@@ -35,3 +35,4 @@ export * from './simple-button-group';
 export * from './custom-button';
 export * from './radio';
 export * from './upload-excel';
+export * from './seo-editor';

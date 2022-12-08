@@ -2,16 +2,16 @@ import CloseIcon from '@mui/icons-material/Close';
 import DeleteIcon from '@mui/icons-material/Delete';
 import {
   Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
   IconButton,
   ImageList,
   ImageListItem,
   ImageListItemBar,
   Stack
 } from '@mui/material';
-import Dialog from '@mui/material/Dialog';
-import DialogActions from '@mui/material/DialogActions';
-import DialogContent from '@mui/material/DialogContent';
-import DialogTitle from '@mui/material/DialogTitle';
 import { styled } from '@mui/material/styles';
 import { Editor } from '@tinymce/tinymce-react';
 import PropTypes from 'prop-types';
@@ -64,7 +64,7 @@ BootstrapDialogTitle.propTypes = {
   onClose: PropTypes.func.isRequired
 };
 
-const EditorWrapper = props => {
+const SeoEditor = props => {
   const { refer_type_id, refer_id, onUpdateMedia, disabled } = props;
 
   const editorRef = useRef(null);
@@ -375,11 +375,13 @@ const ImageListItemBarCenter = styled(ImageListItemBar)(theme => ({
   '.MuiImageListItemBar-titleWrap': { flex: '0 1 43%' }
 }));
 
-EditorWrapper.propTypes = {
+SeoEditor.propTypes = {
   refer_type_id: PropTypes.number,
   refer_id: PropTypes.number,
   onUpdateMedia: PropTypes.func,
   footer: PropTypes.string
 };
 
-export default EditorWrapper;
+export { SeoEditor };
+
+export default SeoEditor;
