@@ -1,223 +1,213 @@
-import {
-  Button,
-  FormControl,
-  InputLabel,
-  MenuItem,
-  Select,
-  Stack
-} from '@mui/material';
-import { DataTable, SnackbarWrapper, Title } from 'components/common';
-import React, { memo, useEffect, useMemo, useState, useRef } from 'react';
-import { parse, stringify } from 'query-string';
-import { useRouter } from 'next/router';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Breadcrumbs, Chip, Stack } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
-import { MainContent } from 'components/layout/common';
+import { parse, stringify } from 'query-string';
+import {
+  BackdropLoading,
+  Confirmation,
+  CustomButton,
+  SimpleTable,
+  SnackbarWrapper
+} from 'components/common';
 import { cityAction } from 'redux/actions';
-import { Breadcrumbs, Typography } from '@mui/material';
+import { useRouter } from 'next/router';
+import { Box } from 'components/layout/common';
 
-export const RenderCommand = ({ cell, dispatch, router }) => {
-  const { id } = cell.row.values;
+const GetDistricts = () => {
+  // Init.
+  const router = useRouter();
 
-  const cleanMessage = () => {
-    dispatch(cityAction.cleanMessage());
-  };
-
-  const handleDelete = e => {
-    e.preventDefault();
-    dispatch(cityAction.deleteCityById.request({ id: id }));
-  };
-  return (
-    <>
-      <Stack direction="row" spacing={2}>
-        <Button
-          color="warning"
-          size="small"
-          variant="contained"
-          onClick={e => {
-            e.preventDefault();
-            router.push(
-              {
-                pathname: '/cities/district/edit',
-                hash: stringify({ id })
-              },
-              null,
-              { shallow: true }
-            );
-          }}
-        >
-          {'Sửa'}
-        </Button>
-
-        <Button
-          color="error"
-          size="small"
-          variant="contained"
-          onClick={handleDelete}
-          handleClose={() => cleanMessage()}
-        >
-          {'Xoá'}
-        </Button>
-      </Stack>
-    </>
-  );
-};
-
-// Render
-function GetDistrictByParentId(props) {
   const dispatch = useDispatch();
 
-  const router = useRouter();
-  const routeRef = useRef();
-
-  const { getCities, cities, loading, message, open, isState } = useSelector(
-    state => state.cities
+  const { districts, loading, open, message, onDelete } = useSelector(
+    state => state.city
   );
 
-  const [parentId, setParentId] = useState();
+  const ref = useRef();
 
-  const [city, setCity] = useState({
-    parent_id: 0
-  });
+  const [idForDelete, setIdForDelete] = useState(null);
+  const [openConfirmDelete, setOpenConfirmDelete] = useState(false);
 
-  const handleChangeCity = (event, value) => {
-    const parent_id = event.target.value.id;
-    router.push(
-      {
-        pathname: '/cities/district',
-        hash: stringify({ parent_id })
-      },
-      null,
-      { shallow: true }
-    );
+  // Effects.
+  useEffect(() => {
+    // First load/Redirect to/Refresh page, hash is available for routing.
+    ref.current = parse(location.hash, { parseNumbers: true });
 
-    setParentId({ parent_id });
-    setCity(event.target.value);
-    getDistrict({ parent_id });
+    getDistrictsByCityId({ cityId: ref.current.cityId });
+  }, []);
+
+  useEffect(() => {
+    if (onDelete) getDistrictsByCityId({ cityId: ref.current.cityId });
+  }, [onDelete]);
+
+  // Functions.
+  const getDistrictsByCityId = ({ cityId }) => {
+    dispatch(cityAction.getDistrictsByCityId.request({ cityId }));
   };
 
-  const getDistrict = parentId => {
-    dispatch(cityAction.getDistrictByParentId.request(parentId));
-  };
-
-  const getCity = () => {
-    dispatch(cityAction.getCities.request());
-  };
-
-  const cleanMessage = () => {
+  const handleClean = () => {
     dispatch(cityAction.cleanMessage());
   };
 
-  useEffect(() => {
-    getCity();
-    if (location.hash) {
-      routeRef.current = parse(location.hash, { parseNumbers: true });
-      getDistrict(routeRef.current);
-    }
-  }, []);
+  const handleDelete = useCallback(id => {
+    setIdForDelete(id);
+    setOpenConfirmDelete(true);
+  });
 
-  const columns = useMemo(
-    () => [
-      {
-        Header: 'ID',
-        accessor: 'id',
-        width: 100
-      },
-      {
-        Header: 'Mã',
-        accessor: 'code',
-        width: 100
-      },
-      {
-        Header: 'Mã-Url',
-        accessor: 'code_url',
-        width: 100
-      },
-      {
-        Header: 'Quận/Huyện',
-        accessor: 'name',
-        width: 170
-      },
-      {
-        id: 'commands',
-        Header: '',
-        Cell: cell => RenderCommand({ cell, dispatch, router })
-      }
-    ],
-    []
-  );
+  const onConfirmDelete = id => {
+    setOpenConfirmDelete(false);
+    dispatch(cityAction.deleteCity.request({ id }));
+  };
 
-  const cities_2 = getCities.response || [];
+  const onCancelDelete = () => {
+    setIdForDelete(null);
+    setOpenConfirmDelete(false);
+  };
 
-  return (
-    <MainContent>
-      <div style={{ paddingTop: 15 }}>
-        <Title
-          name="Danh sách Quận/Huyện"
-          url={{ pathname: '/cities/district' }}
-        />
-        <Stack direction="row" spacing={3}>
-          <Button
-            variant="contained"
-            disabled={isState ? false : true}
+  // Render.
+  const renderActions = cell => {
+    const { id } = cell;
+
+    return (
+      <>
+        <Stack direction="row" spacing={2} justifyContent="flex-end">
+          <CustomButton
+            content="Sửa"
+            size="small"
             onClick={e => {
               e.preventDefault();
               router.push(
                 {
-                  pathname: '/cities/district/add',
-                  hash: stringify(parentId)
+                  pathname: '/districts/edit',
+                  hash: stringify({ id })
                 },
                 null,
                 { shallow: true }
               );
             }}
-          >
-            Thêm mới
-          </Button>
-        </Stack>
-        <Breadcrumbs separator="››" aria-label="breadcrumb">
-          <FormControl variant="standard" sx={{ m: 1, minWidth: 120 }}>
-            <InputLabel id="demo-simple-select-label">Tỉnh/Thành</InputLabel>
-            <Select
-              labelId="demo-simple-select-label"
-              id="demo-simple-select"
-              label="Tỉnh/Thành"
-              onChange={handleChangeCity}
-              value={city}
-            >
-              {cities_2.map((item, key) => {
-                return (
-                  <MenuItem value={item} key={key}>
-                    {item.name}
-                  </MenuItem>
-                );
-              })}
-            </Select>
-          </FormControl>
-          <Typography color="primary" variant="h5">
-            {city.name}
-          </Typography>
-        </Breadcrumbs>
-        <DataTable
-          stickyHeader
-          {...cities}
-          loading={loading}
-          columns={columns}
-          onChange={() => {}}
-          mode="normal"
-        />
-
-        {message && (
-          <SnackbarWrapper
-            key={message.type}
-            open={open}
-            handleClose={() => cleanMessage()}
-            color={message.type}
-            content={message.content}
           />
-        )}
-      </div>
-    </MainContent>
-  );
-}
 
-export default memo(GetDistrictByParentId);
+          <CustomButton
+            content="Xóa"
+            size="small"
+            onClick={() => handleDelete(id)}
+          />
+
+          <CustomButton
+            content="Danh sách phường/xã"
+            size="small"
+            onClick={e => {
+              e.preventDefault();
+              router.push(
+                {
+                  pathname: '/wards/by-parent',
+                  hash: stringify({ districtId: id })
+                },
+                null,
+                { shallow: true }
+              );
+            }}
+          />
+        </Stack>
+      </>
+    );
+  };
+
+  const columns = useMemo(
+    () => [
+      {
+        label: 'Stt',
+        align: 'center',
+        id: 'index',
+        minWidth: 70
+      },
+      {
+        label: 'ID',
+        id: 'id',
+        minWidth: 170
+      },
+      {
+        label: 'Mã',
+        id: 'code',
+        minWidth: 170
+      },
+      {
+        label: 'Mã URL',
+        id: 'code_url',
+        minWidth: 170
+      },
+      {
+        label: 'Tên',
+        id: 'name',
+        minWidth: 170
+      },
+      {
+        label: 'Thao tác',
+        align: 'right',
+        render: cell => renderActions(cell)
+      }
+    ],
+    []
+  );
+
+  return (
+    <>
+      <Breadcrumbs separator="›" aria-label="breadcrumb">
+        <Chip label="Tỉnh/Thành" onClick={() => router.back()} />
+        <Chip label="Quận/Huyện" onClick={() => 0} />
+      </Breadcrumbs>
+
+      <BackdropLoading loading={loading} />
+
+      <Stack direction="row" spacing={2} style={{ paddingTop: '10px' }}>
+        <CustomButton
+          content="Thêm mới"
+          theme="buttonCreateSm"
+          size="small"
+          sx={{ marginBottom: '10px' }}
+          onClick={e => {
+            e.preventDefault();
+            router.push(
+              {
+                pathname: '/districts/add',
+                hash: stringify({ cityId: ref.current.cityId })
+              },
+              null,
+              { shallow: true }
+            );
+          }}
+        />
+      </Stack>
+
+      <Box
+        fullWidth
+        isPadding={false}
+        style={{ marginBottom: -14, overflow: 'visible' }}
+      >
+        <SimpleTable columns={columns} rows={districts} onChange={() => 0} />
+      </Box>
+
+      {/* Confirmations */}
+      <Confirmation
+        title="Xác nhận xóa"
+        content="Bạn chắc chắn muốn xóa quận/huyện chứ?"
+        open={openConfirmDelete}
+        data={idForDelete}
+        onConfirm={onConfirmDelete}
+        onCancel={onCancelDelete}
+      />
+
+      {message && (
+        <SnackbarWrapper
+          key={message.type}
+          open={open}
+          handleClose={() => handleClean()}
+          color={message.type}
+          content={message.content}
+        />
+      )}
+    </>
+  );
+};
+
+export default GetDistricts;
