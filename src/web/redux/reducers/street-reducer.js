@@ -68,6 +68,16 @@ export default function streetReducer(state = initialState, action) {
       };
     }
 
+    case streetAction.CLEAR_ALL_APPROVE_STREETS: {
+      return {
+        ...state,
+        approveStreet: {
+          loading: false,
+          message: { ...DEFAULT_MSG }
+        }
+      };
+    }
+
     // Get total streets.
     case streetAction.getTotalStreets.REQUEST:
       return {

@@ -18,7 +18,7 @@ export const streetServices = {
   //Unapprove Streets
   getUnapproveStreets: p =>
     usePrivateApi().get(`streets/wait-for-approval?${stringify(p)}`),
-  approveStreet: p => usePrivateApi().post(`streets/${p.id}/approve`),
+  approveStreet: p => usePrivateApi().post(`streets/${p.id}/approve`, p),
   deleteUnapproveStreet: p => usePrivateApi().post(`streets/${p.id}/reject`, p),
 
   // Get streets by district id Cpanel.

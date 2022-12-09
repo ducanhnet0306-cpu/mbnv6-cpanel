@@ -32,6 +32,9 @@ export const streetAction = {
   clearAllGetUnapproveStreets: () =>
     action(streetAction.CLEAR_ALL_GET_UNAPPROVE_STREETS),
 
+  CLEAR_ALL_APPROVE_STREETS: 'CLEAR_ALL_APPROVE_STREETS',
+  clearAllApproveStreets: () => action(streetAction.CLEAR_ALL_APPROVE_STREETS),
+
   saga: {
     *watchAll() {
       const saga = streetAction.saga;

@@ -23,7 +23,7 @@ import * as yup from 'yup';
 import { MSG_TYPES } from 'utils';
 import { parse, stringify } from 'query-string';
 import CustomButton from './../common/custom-button/index';
-import { BackdropLoading } from 'components/common';
+import { BackdropLoading, ComboBox } from 'components/common';
 
 const defaultSize = 'small';
 const defaultSpacing = 2;
@@ -71,6 +71,7 @@ const Street = ({ isAdd }) => {
     reset,
     setValue,
     getValues,
+    watch,
     formState: { errors, isDirty }
   } = useForm({
     defaultValues: formDefaultValues,
@@ -111,9 +112,21 @@ const Street = ({ isAdd }) => {
   // Lấy id từ route.
   useEffect(() => {
     if (location.hash) {
-      const { id } = parse(location.hash, { parseNumbers: true });
+      const { id, city_id, district_id } = parse(location.hash, {
+        parseNumbers: true
+      });
       if (id) {
         dispatch(streetAction.getStreet.request({ id }));
+      }
+      if (city_id && district_id) {
+        setValue('city_id', city_id);
+        const districtIds = citiesConfigs[city_id]?.childs || [];
+        let districts = [];
+        districtIds.forEach(districtId => {
+          districts.push(citiesConfigs[districtId]);
+        });
+        setValue('district_id', district_id);
+        setDistricts(districts);
       }
     }
   }, []);
@@ -176,10 +189,9 @@ const Street = ({ isAdd }) => {
       dispatch(streetAction.updateStreet.request(data));
     }
   };
-  const onCityChange = (e, field) => {
-    const { value: city_id } = e.target;
-    if (city_id > 0) {
-      const districtIds = citiesConfigs[city_id].childs || [];
+  const onCityChange = v => {
+    if (v > 0) {
+      const districtIds = citiesConfigs[v].childs || [];
       let districts = [];
       districtIds.forEach(districtId => {
         districts.push(citiesConfigs[districtId]);
@@ -187,7 +199,6 @@ const Street = ({ isAdd }) => {
       setValue('district_id', districts[0].id);
       setDistricts(districts);
     }
-    field.onChange(e);
   };
   const onBackToList = () => {
     router.push({ pathname: '/streets' });
@@ -219,50 +230,29 @@ const Street = ({ isAdd }) => {
 
         <form onSubmit={handleSubmit(onSubmit)}>
           <Stack spacing={defaultSpacing}>
-            <FormControl sx={defaultSx} size={defaultSize}>
-              <InputLabel id="city_id_label">Tỉnh/thành</InputLabel>
-              <Controller
-                name="city_id"
-                control={control}
-                render={({ field }) => (
-                  <Select
-                    {...field}
-                    labelId="city_id_label"
-                    label="Tỉnh/thành"
-                    disabled={!isAdd}
-                    onChange={e => onCityChange(e, field)}
-                  >
-                    {cities.map(item => (
-                      <MenuItem key={item.id} value={item.id}>
-                        {item.name}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                )}
-              />
-            </FormControl>
+            <ComboBox
+              labelAttribute="name"
+              valueAttribute="id"
+              options={cities}
+              label="Tỉnh/thành"
+              isOptionEqualToValue={(option, value) => option.id === value.id}
+              onChange={v => onCityChange(v)}
+              value={watch('city_id')}
+              sx={defaultSx}
+              size={defaultSize}
+            />
 
-            <FormControl sx={defaultSx} size={defaultSize}>
-              <InputLabel id="district_id_label">Quận/huyện</InputLabel>
-              <Controller
-                name="district_id"
-                control={control}
-                render={({ field }) => (
-                  <Select
-                    {...field}
-                    labelId="district_id_label"
-                    label="Quận/huyện"
-                    disabled={!isAdd}
-                  >
-                    {districts.map(item => (
-                      <MenuItem key={item.id} value={item.id}>
-                        {item.name}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                )}
-              />
-            </FormControl>
+            <ComboBox
+              labelAttribute="name"
+              valueAttribute="id"
+              options={districts}
+              label="Quận/huyện"
+              isOptionEqualToValue={(option, value) => option.id === value.id}
+              onChange={v => setValue('district_id', v)}
+              value={watch('district_id')}
+              sx={defaultSx}
+              size={defaultSize}
+            />
 
             <Controller
               name="code"
@@ -322,27 +312,6 @@ const Street = ({ isAdd }) => {
                 />
               )}
             />
-
-            <Stack direction="row" mt={2}>
-              <Controller
-                name="is_approved"
-                control={control}
-                render={({ field }) => (
-                  <FormGroup>
-                    <FormControlLabel
-                      control={
-                        <Checkbox
-                          disabled={isAdd ? true : false}
-                          {...field}
-                          checked={field.value}
-                        />
-                      }
-                      label="Duyệt"
-                    />
-                  </FormGroup>
-                )}
-              />
-            </Stack>
           </Stack>
 
           <Stack spacing={defaultSpacing} direction="row" sx={{ marginTop: 3 }}>
