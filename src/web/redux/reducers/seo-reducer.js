@@ -37,7 +37,8 @@ const initialState = {
   onDelete: false,
   publish: { message: { ...DEFAULT_MSG }, loading: false },
   getSeoTags: { loading: false, seoTags: [], message: { ...DEFAULT_MSG } },
-  addSeoTag: { loading: false, message: { ...DEFAULT_MSG } }
+  addSeoTag: { loading: false, message: { ...DEFAULT_MSG } },
+  applySeo: { loading: false, message: { ...DEFAULT_MSG } }
 };
 
 function seoReducer(state = initialState, action) {
@@ -363,7 +364,8 @@ function seoReducer(state = initialState, action) {
       return {
         ...state,
         publish: { message: { ...DEFAULT_MSG }, loading: false },
-        addSeoTag: { loading: false, message: { ...DEFAULT_MSG } }
+        addSeoTag: { loading: false, message: { ...DEFAULT_MSG } },
+        applySeo: { loading: false, message: { ...DEFAULT_MSG } }
       };
 
     case seoAction.RESET_ADD_UPDATE_PAGE:
@@ -428,6 +430,28 @@ function seoReducer(state = initialState, action) {
         getSeo: {
           ...state.getSeo,
           message: { ...DEFAULT_MSG }
+        }
+      };
+
+    case seoAction.applySeo.REQUEST:
+      return {
+        ...state,
+        applySeo: { loading: true, message: { ...DEFAULT_MSG } }
+      };
+    case seoAction.applySeo.SUCCESS:
+      return {
+        ...state,
+        applySeo: {
+          loading: false,
+          message: { type: MSG_TYPES.SUCCESS, content: response.message }
+        }
+      };
+    case seoAction.applySeo.FAILURE:
+      return {
+        ...state,
+        applySeo: {
+          loading: false,
+          message: { type: MSG_TYPES.ERROR, content: error?.message }
         }
       };
 

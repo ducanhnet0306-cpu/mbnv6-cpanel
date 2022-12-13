@@ -37,6 +37,7 @@ export const seoAction = {
   addSeoTag: { ...createRequestTypes('SEO_ADD_SEO_TAG') },
   CLEAR_GET_SEO_MESSAGE: 'SEO_CLEAR_GET_SEO_MESSAGE',
   clearGetSeoMessage: () => action(seoAction.CLEAR_GET_SEO_MESSAGE),
+  applySeo: { ...createRequestTypes('SEO_APPLY') },
 
   saga: {
     *watchAll() {
@@ -53,7 +54,8 @@ export const seoAction = {
         saga.watchPutSeoApprove,
         saga.watchPublish,
         saga.watchGetSeoTags,
-        saga.watchAddSeoTag
+        saga.watchAddSeoTag,
+        saga.watchApplySeo
       ];
       yield utilAction.watchAll(items);
     },
@@ -93,6 +95,9 @@ export const seoAction = {
     },
     *watchAddSeoTag() {
       yield takeEvery(seoAction.addSeoTag.REQUEST, addSeoTag);
+    },
+    *watchApplySeo() {
+      yield takeEvery(seoAction.applySeo.REQUEST, applySeo);
     }
   }
 };
@@ -128,3 +133,5 @@ const getSeoTags = utilAction.bind(
 );
 
 const addSeoTag = utilAction.bind(seoAction.addSeoTag, seoServices.addSeoTags);
+
+const applySeo = utilAction.bind(seoAction.applySeo, seoServices.applySeo);
