@@ -1,5 +1,4 @@
 import {
-  Autocomplete,
   Dialog,
   FormControl,
   Stack,
@@ -10,8 +9,7 @@ import { ComboBox, CustomButton } from 'components/common';
 import { BreadCrumb, Page, Box } from 'components/layout/common';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
-import { parse, stringify } from 'query-string';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
@@ -91,7 +89,8 @@ const StreetsUnapprove = () => {
     //fetch lại data
     if (type === MSG_TYPES.SUCCESS) {
       const data = getValues();
-      filterData(data);
+      const offsetAfterApprove = curPage > 1 ? (curPage - 1) * defaultLimit : 0;
+      filterData({ ...data, offset: offsetAfterApprove });
     }
   }, [approveStreet]);
 
@@ -106,7 +105,8 @@ const StreetsUnapprove = () => {
     //fetch lại data
     if (type === MSG_TYPES.SUCCESS) {
       const data = getValues();
-      filterData(data);
+      const offsetAfterDelete = curPage > 1 ? (curPage - 1) * defaultLimit : 0;
+      filterData({ ...data, offset: offsetAfterDelete });
     }
   }, [deleteUnapproveStreet]);
 
@@ -381,23 +381,6 @@ const StreetsUnapprove = () => {
             <Typography variant="h5">Thay đổi tên đường</Typography>
             <Close onClick={handleCloseModal} />
           </Stack>
-          {/* <Autocomplete
-            id="streetsCpanelByDistrictId"
-            name="id"
-            options={streetsCpanelByDistrictId}
-            renderInput={params => (
-              <TextField {...params} label="Đường" variant="outlined" />
-            )}
-            getOptionLabel={option => option.name}
-            isOptionEqualToValue={(option, value) => option.id === value.id}
-            style={defaultSx}
-            size={defaultSize}
-            onChange={(_event, newStreet) => {
-              if (newStreet) {
-                setNewStreetId(newStreet.id);
-              }
-            }}
-          /> */}
 
           <ComboBox
             labelAttribute="name"
