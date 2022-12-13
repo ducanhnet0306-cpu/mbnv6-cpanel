@@ -58,6 +58,7 @@ import {
 } from 'components/agents/listing';
 import { useIsMobile } from 'hooks';
 import FilterButton from 'components/common/filter-button';
+import { parse } from 'query-string';
 
 const defaultSx = { width: 300, background: 'white' };
 const defaultSxFilterInput = { width: 550 };
@@ -324,7 +325,13 @@ const Agent = () => {
 
   // Lấy params từ hash route.
   useEffect(() => {
-    const dataFilter = JSON.parse(localStorage.getItem(FilterKeys.Agents));
+    let dataFilter;
+    if (location.hash) {
+      dataFilter = parse(location.hash, { parseNumbers: false });
+    } else {
+      dataFilter = JSON.parse(localStorage.getItem(FilterKeys.Agents));
+    }
+
     if (dataFilter) {
       reset(dataFilter);
       setRangeDate({
@@ -909,6 +916,7 @@ const Agent = () => {
                     label="Số ĐT, số hợp đồng"
                     variant="outlined"
                     size={defaultSize}
+                    value={watch('keyword')}
                   />
                 )}
               />
