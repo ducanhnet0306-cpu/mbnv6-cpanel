@@ -60,7 +60,17 @@ function Actions({ item }) {
   const [openConfirmation, setOpenConfirmation] = useState(false);
   const [idToDelete, setIdToDelete] = useState(null);
 
-  const { id, code, code_url, name, enabled } = item;
+  const {
+    id,
+    code,
+    code_url,
+    name,
+    enabled,
+    sort,
+    icon_pos,
+    icon_url,
+    flow_id
+  } = item;
 
   const {
     getCategoriesByParentId: { status }
@@ -73,6 +83,10 @@ function Actions({ item }) {
         code,
         code_url,
         name,
+        sort,
+        icon_pos,
+        icon_url,
+        flow_id,
         enabled: !enabled
       })
     );
@@ -266,6 +280,22 @@ const DisplayCategories = () => {
         status: input.status,
         offset: input.offset
       });
+    } else {
+      router.push({
+        pathname: '/categories/by-parent',
+        hash: stringify({
+          id,
+          status: input.status,
+          code
+        })
+      });
+      dispatch(
+        categoryAction.getCategoriesByParentId.request({
+          id,
+          status: input.status,
+          offset: 0
+        })
+      );
     }
 
     dispatch(categoryAction.getCategoryConfig.request());
@@ -363,7 +393,15 @@ const DisplayCategories = () => {
               key={x.id}
               label={x.name}
               onClick={() => {
-                router.push(`/categories/by-parent#${x.id}`);
+                router.push({
+                  pathname: '/categories/by-parent',
+                  hash: stringify({
+                    id: x.id,
+                    status: input.status,
+                    code,
+                    name: x.name
+                  })
+                });
                 dispatch(
                   categoryAction.getCategoriesByParentId.request({
                     id: x.id,
