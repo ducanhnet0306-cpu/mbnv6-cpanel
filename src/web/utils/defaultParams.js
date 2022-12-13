@@ -75,3 +75,16 @@ export const defaultTranParams = {
   manage_data: { type: -1, manage_id: -1 },
   manage_id: -1
 };
+
+export const defaultAgentsParams = {
+  agent_type_id: 0,
+  city_id: 0,
+  date_type: 0,
+  status: 0,
+  manage_by: 0,
+  start_date: getOnlyDate(new Date(tenDaysAgo)),
+  end_date: getOnlyDate(new Date()),
+  key_date: 1,
+  offset: 0,
+  limit: defaultLimit
+};

@@ -23,12 +23,14 @@ import {
   formatDateTime,
   dateStatisticFormat,
   formatOnlyNumber,
-  getOnlyDate
+  getOnlyDate,
+  FilterKeys
 } from 'utils';
 import { Button } from '@mui/material';
 import { useGetUsernameById, useIsMobile } from 'hooks';
 import Link from 'next/link';
 import { Close } from '@mui/icons-material';
+import { defaultAgentsParams } from 'utils/defaultParams';
 
 const limit = 20;
 const defaultSx = { width: 250 };
@@ -64,7 +66,14 @@ const KeywordTypeData = [
 const PhoneClick = row => {
   return (
     <Link
-      href={'/agents#' + stringify({ keyword: row.phone, keyword_type: 1 })}
+      href={
+        '/agents#' +
+        stringify({
+          ...defaultAgentsParams,
+          keyword: row.phone,
+          keyword_type: 1
+        })
+      }
       passHref
     >
       <a>
