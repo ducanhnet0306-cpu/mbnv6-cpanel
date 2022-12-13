@@ -212,7 +212,15 @@ const Streets = () => {
     //fetch lại data
     if (type === MSG_TYPES.SUCCESS) {
       const data = getValues();
-      filterData(data);
+      filterData(
+        {
+          ...data,
+          key_date: rangeDate.keyDate,
+          start_date: rangeDate.beginDate,
+          end_date: rangeDate.endDate
+        },
+        true
+      );
     }
   }, [approveStreet]);
 
