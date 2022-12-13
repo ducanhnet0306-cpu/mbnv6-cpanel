@@ -29,6 +29,16 @@ const schema = yup
   })
   .required();
 
+const defaultValues = {
+  code: '',
+  name: '',
+  code_url: '',
+  icon_url: '',
+  flow_id: 0,
+  sort: 0,
+  icon_pos: ''
+};
+
 const ModifyCategory = () => {
   // Init.
   const router = useRouter();
@@ -50,15 +60,7 @@ const ModifyCategory = () => {
   } = useForm({
     resolver: yupResolver(schema),
     mode: 'onBlur',
-    defaultValues: {
-      code: '',
-      name: '',
-      code_url: '',
-      icon_url: '',
-      flow_id: 0,
-      sort: 0,
-      icon_pos: ''
-    }
+    defaultValues: defaultValues
   });
 
   const { id, parent_id, parent_code } = parse(location.hash, {
@@ -106,13 +108,6 @@ const ModifyCategory = () => {
     if (type) toast(content, { type });
   }, [editCategory.message.type]);
 
-  useEffect(() => {
-    // Redirect to the edit page after successfully adding a new category.
-    if (addCategory.id !== undefined && id === undefined) {
-      getCategory({ id: addCategory.id });
-    }
-  }, [addCategory.id]);
-
   // Functions.
   const getCategory = ({ id }) => {
     router.push(
@@ -143,6 +138,7 @@ const ModifyCategory = () => {
         : { ...data, icon_pos: JSON.stringify(coordinates) };
 
       dispatch(categoryAction.addCategory.request(params));
+      reset(defaultValues);
     } else {
       dispatch(
         categoryAction.editCategory.request({
@@ -348,14 +344,7 @@ const ModifyCategory = () => {
                   content="Quay lại"
                   theme="buttonBackSm"
                   onClick={() => {
-                    router.push(`/categories/by-parent#id=${anchor || 0}`);
-                    dispatch(
-                      categoryAction.getCategoriesByParentId.request({
-                        id: anchor || 0,
-                        status: 1,
-                        offset: 0
-                      })
-                    );
+                    router.back();
                   }}
                 />
 

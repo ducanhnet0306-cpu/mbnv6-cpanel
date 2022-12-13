@@ -17,12 +17,12 @@ export const categoryServices = {
   addCategory: p => usePrivateApi().post(`categories`, p),
   editCategory: p => usePrivateApi().put(`categories/${p.id}`, p),
   deleteCategory: p => usePrivateApi().delete(`categories/${p.id}`),
-  getCategories: p => usePublicApi().get(`cpanel/categories?${stringify(p)}`),
+  getCategories: p => usePrivateApi().get(`cpanel/categories?${stringify(p)}`),
   getCategoriesByParentId: p =>
-    usePublicApi().get(
+    usePrivateApi().get(
       `cpanel/categories/${p.id}/by-parent?status=${p.status}&offset=${p.offset}`
     ),
-  getCategory: p => usePublicApi().get(`categories/${p.id}`),
+  getCategory: p => usePrivateApi().get(`cpanel/categories/${p.id}`),
   getCategoryConfig: () => usePublicApi().get(`categories/config`),
 
   addCategoryCms: p => usePrivateCmsApi().post(`categories`, p),
