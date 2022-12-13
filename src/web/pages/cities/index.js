@@ -94,7 +94,7 @@ const GetCities = () => {
               e.preventDefault();
               router.push(
                 {
-                  pathname: '/districts/by-parent',
+                  pathname: '/districts',
                   hash: stringify({ cityId: id })
                 },
                 null,

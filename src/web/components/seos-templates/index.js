@@ -1,6 +1,6 @@
 import { DatePicker } from '@mui/lab';
 import { Checkbox, FormControlLabel, Stack, TextField } from '@mui/material';
-import { BackdropLoading, CustomButton, Loading } from 'components/common';
+import { BackdropLoading, CustomButton, SeoEditor } from 'components/common';
 import InfoChip from 'components/common/infochip';
 import { useRouter } from 'next/router';
 import { parse } from 'query-string';
@@ -10,7 +10,6 @@ import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { seoTemplateAction } from 'redux/actions';
 import { ReferTypeConst } from 'services';
-import EditorWrapper from './editor';
 import { InfoSeo } from './info-seo';
 import { BreadCrumb, Page } from 'components/layout/common';
 import Head from 'next/head';
@@ -275,7 +274,7 @@ export function SeoTemplate({ mode }) {
                 )}
               />
               {/* EditorWrapper */}
-              <EditorWrapper
+              <SeoEditor
                 refer_id={result?.id}
                 refer_type_id={refer_type_id}
                 footer={result?.footer || ''}

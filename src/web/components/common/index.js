@@ -1,10 +1,7 @@
 export * from './button';
 export * from './confirmation';
 export * from './container';
-export * from './data-grid';
 export * from './data-table';
-export * from './dropdown';
-export * from './input';
 export * from './loading';
 export * from './number-input';
 export * from './phone-input';
@@ -35,3 +32,4 @@ export * from './simple-button-group';
 export * from './custom-button';
 export * from './radio';
 export * from './upload-excel';
+export * from './seo-editor';
