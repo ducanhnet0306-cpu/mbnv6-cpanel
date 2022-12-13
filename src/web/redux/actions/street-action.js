@@ -18,6 +18,7 @@ export const streetAction = {
   getStreetsCpanelByDistrictId: {
     ...createRequestTypes('STREET_GET_STREET_CPANEL_BY_DistrictId_STREET')
   },
+  addStreetOperator: { ...createRequestTypes('STREET_ADD_OPERATOR') },
   addStreetCpanel: { ...createRequestTypes('STREET_ADD_CPANEL') },
   CLEAR_ALL_MODIFY_STREET: 'STREET_CLEAR_ALL_MODIFY_STREET',
   clearAllModifyStreet: () => action(streetAction.CLEAR_ALL_MODIFY_STREET),
@@ -50,7 +51,8 @@ export const streetAction = {
         saga.watchStreetApprove,
         saga.watchUpdateStreetUnapprove,
         saga.watchGetStreetsCpanelByDistrictId,
-        saga.watchAddStreetCpanel
+        saga.watchAddStreetCpanel,
+        saga.watchAddStreetOperator
       ];
 
       yield utilAction.watchAll(items);
@@ -113,6 +115,13 @@ export const streetAction = {
 
     *watchAddStreetCpanel() {
       yield takeEvery(streetAction.addStreetCpanel.REQUEST, addStreetCpanel);
+    },
+
+    *watchAddStreetOperator() {
+      yield takeEvery(
+        streetAction.addStreetOperator.REQUEST,
+        addStreetOperator
+      );
     }
   }
 };
@@ -175,4 +184,9 @@ const getStreetsCpanelByDistrictId = utilAction.bind(
 const addStreetCpanel = utilAction.bind(
   streetAction.addStreetCpanel,
   streetServices.addStreetCpanel
+);
+
+const addStreetOperator = utilAction.bind(
+  streetAction.addStreetOperator,
+  streetServices.addStreetOperator
 );

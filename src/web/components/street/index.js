@@ -184,7 +184,7 @@ const Street = ({ isAdd }) => {
   }, [modifyStreetMessage]);
   const onSubmit = data => {
     if (isAdd) {
-      dispatch(streetAction.addStreetCpanel.request(data));
+      dispatch(streetAction.addStreetOperator.request(data));
     } else {
       dispatch(streetAction.updateStreet.request(data));
     }

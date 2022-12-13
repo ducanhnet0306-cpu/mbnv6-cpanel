@@ -369,6 +369,40 @@ export default function streetReducer(state = initialState, action) {
       };
     }
 
+    // Add street operator.
+    case streetAction.addStreetOperator.REQUEST: {
+      return {
+        ...state,
+        modifyStreet: {
+          ...state.modifyStreet,
+          loading: true,
+          message: { ...DEFAULT_MSG }
+        }
+      };
+    }
+
+    case streetAction.addStreetOperator.SUCCESS: {
+      return {
+        ...state,
+        modifyStreet: {
+          id: resp.id,
+          name: resp.name,
+          loading: false,
+          message: { type: MSG_TYPES.SUCCESS, content: resp.message }
+        }
+      };
+    }
+
+    case streetAction.addStreetOperator.FAILURE: {
+      return {
+        ...state,
+        modifyStreet: {
+          loading: false,
+          message: { type: MSG_TYPES.ERROR, content: action.error?.message }
+        }
+      };
+    }
+
     // Add street cpanel.
     case streetAction.addStreetCpanel.REQUEST: {
       return {
