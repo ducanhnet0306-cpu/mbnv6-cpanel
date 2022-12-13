@@ -5,7 +5,12 @@ import {
   TextField,
   Dialog
 } from '@mui/material';
-import { CustomButton, BackdropLoading, SelectFilter } from 'components/common';
+import {
+  CustomButton,
+  BackdropLoading,
+  SelectFilter,
+  SimpleButtonGroup
+} from 'components/common';
 import { useEffect, useState, Fragment } from 'react';
 import { stringify } from 'query-string';
 import { useDispatch, useSelector } from 'react-redux';
@@ -130,7 +135,7 @@ const Seos = () => {
   // paramsReferTypeFilter lưu thông tin của brand_id và model_id trường hợp có hiện thị brand và model.
   const [paramsReferTypeFilter, setParamsReferTypeFilter] = useState(null);
 
-  const { pageInitial, seos, loading, message, getCategoryConfig } =
+  const { pageInitial, seos, loading, message, getCategoryConfig, applySeo } =
     useSelector(state => state.seo);
   const { seo_pages, refer_types } = pageInitial;
   const {
@@ -157,9 +162,29 @@ const Seos = () => {
   });
 
   // Function
+  const buttonGroup = row => {
+    const { id, publish } = row;
 
-  const RenderCommand = ({ item, dispatch, router }) => {
-    const { id, publish } = item;
+    return [
+      {
+        nameButton: publish ? 'Ẩn' : 'Hiện',
+        onClick: () =>
+          dispatch(seoAction.publish.request({ id, is_publish: !publish }))
+      },
+      {
+        nameButton: 'Sửa',
+        path: { pathname: '/seos/edit', hash: stringify({ id }) },
+        isRouter: true
+      },
+      {
+        nameButton: 'Áp dụng',
+        onClick: () => dispatch(seoAction.applySeo.request({ id }))
+      }
+    ];
+  };
+
+  const RenderCommand = item => {
+    const { id } = item;
 
     return (
       <>
@@ -180,13 +205,6 @@ const Seos = () => {
           />
 
           <CustomButton
-            content={publish ? 'Ẩn' : 'Hiện'}
-            onClick={() =>
-              dispatch(seoAction.publish.request({ id, is_publish: !publish }))
-            }
-          />
-
-          <CustomButton
             content="Chi tiết"
             onClick={() => {
               setDetailSeoId(item.id);
@@ -194,16 +212,7 @@ const Seos = () => {
             }}
           />
 
-          <CustomButton
-            content="Sửa"
-            onClick={() => {
-              router.push(
-                { pathname: '/seos/edit', hash: stringify({ id }) },
-                null,
-                { shallow: false }
-              );
-            }}
-          />
+          <SimpleButtonGroup buttonGroup={buttonGroup(item)} />
         </Stack>
       </>
     );
@@ -340,6 +349,13 @@ const Seos = () => {
   useEffect(() => {
     return () => dispatch(seoAction.resetStateListPage());
   }, []);
+
+  useEffect(() => {
+    const { type, content } = applySeo.message;
+    if (content) {
+      toast(content, { type });
+    }
+  }, [applySeo.message]);
 
   // handle modal
   useEffect(() => {
@@ -618,7 +634,7 @@ const Seos = () => {
       id: 'commands',
       label: 'Thao tác',
       align: 'right',
-      render: item => RenderCommand({ item, dispatch, router })
+      render: item => RenderCommand(item)
     }
   ];
 
