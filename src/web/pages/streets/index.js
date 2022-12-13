@@ -1,5 +1,4 @@
 import {
-  Autocomplete,
   FormControl,
   InputLabel,
   MenuItem,
@@ -18,7 +17,7 @@ import { BreadCrumb, Page, Box } from 'components/layout/common';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { parse, stringify } from 'query-string';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
@@ -27,15 +26,13 @@ import { resources } from 'resources';
 import {
   dateOnlyFormat,
   DATE_RANGE_TYPES,
-  defaultDateFormat,
   DeviceWidth,
   FilterKeys,
   formatDateTime,
-  getOnlyDate,
   MSG_TYPES
 } from 'utils';
 import { BackdropLoading, SimpleTable } from 'components/common';
-import { tenDaysAgo, thirtyDaysAgo } from 'components/common/date-filter/date';
+import { tenDaysAgo } from 'components/common/date-filter/date';
 
 const defaultSize = 'small';
 const defaultSpacing = 2;
@@ -89,7 +86,8 @@ const Streets = () => {
       message: getStreetsMessage,
       total
     },
-    deleteStreet: deleteStreetMessage
+    deleteStreet: deleteStreetMessage,
+    approveStreet
   } = useSelector(state => state.street);
 
   const [districts, setDistricts] = useState([]);
@@ -169,6 +167,15 @@ const Streets = () => {
   useEffect(() => {
     return () => dispatch(streetAction.clearAllGetStreets());
   }, []);
+
+  useEffect(() => {
+    return () => dispatch(streetAction.clearAllModifyStreet());
+  }, []);
+
+  useEffect(() => {
+    return () => dispatch(streetAction.clearAllApproveStreets());
+  }, []);
+
   // Get data message.
   useEffect(() => {
     if (getStreetsMessage.content) {
@@ -193,6 +200,22 @@ const Streets = () => {
       }
     }
   }, [deleteStreetMessage]);
+
+  //Sau khi " Bỏ duyệt" sẽ load lại trang
+  useEffect(() => {
+    const { content, type } = approveStreet.message;
+
+    if (content) {
+      toast(content, { type });
+    }
+
+    //fetch lại data
+    if (type === MSG_TYPES.SUCCESS) {
+      const data = getValues();
+      filterData(data);
+    }
+  }, [approveStreet]);
+
   // Dispatch get streets.
   const filterData = (data, isTotal) => {
     dispatch(streetAction.getStreets.request(data));
@@ -244,16 +267,24 @@ const Streets = () => {
     );
   };
   const onAdd = () => {
-    router.push({ pathname: '/streets/add' }, undefined, { shallow: true });
+    router.push(
+      {
+        pathname: '/streets/add',
+        hash: stringify({
+          city_id: watch('city_id'),
+          district_id: watch('district_id')
+        })
+      },
+      undefined,
+      { shallow: true }
+    );
   };
-  const onDelete = useCallback(id => {
-    setOpenConfirmation(true);
-    setIdToDelete(id);
-  });
+
   const onConfirmDelete = id => {
     setOpenConfirmation(false);
     dispatch(streetAction.deleteStreet.request({ id }));
   };
+
   const onCancelDelete = () => {
     setOpenConfirmation(false);
     setIdToDelete(null);
@@ -276,6 +307,11 @@ const Streets = () => {
       setValue('district_id', districts[0]?.id);
       setDistricts(districts);
     }
+  };
+
+  const unapproveStreet = item => {
+    const { id } = item;
+    dispatch(streetAction.approveStreet.request({ id, is_approved: false }));
   };
 
   const columns = useMemo(
@@ -313,6 +349,13 @@ const Streets = () => {
               direction="row"
               justifyContent="flex-end"
             >
+              {item.is_approved && (
+                <CustomButton
+                  content="Bỏ duyệt"
+                  onClick={() => unapproveStreet(item)}
+                />
+              )}
+
               <CustomButton
                 content="Chi tiết"
                 onClick={() =>
@@ -371,29 +414,19 @@ const Streets = () => {
                   size={defaultSize}
                 />
 
-                <FormControl
-                  sx={!isMobile ? defaultSx : { width: '200px' }}
+                <ComboBox
+                  labelAttribute="name"
+                  valueAttribute="id"
+                  options={districts}
+                  label="Quận/huyện"
+                  isOptionEqualToValue={(option, value) =>
+                    option.id === value.id
+                  }
+                  onChange={v => setValue('district_id', v)}
+                  value={watch('district_id')}
+                  sx={defaultSx}
                   size={defaultSize}
-                >
-                  <InputLabel id="district_label">Quận/huyện</InputLabel>
-                  <Controller
-                    name="district_id"
-                    control={control}
-                    render={({ field }) => (
-                      <Select
-                        {...field}
-                        labelId="district_label"
-                        label="Quận/huyện"
-                      >
-                        {districts.map(item => (
-                          <MenuItem key={item.id} value={item.id}>
-                            {item.name}
-                          </MenuItem>
-                        ))}
-                      </Select>
-                    )}
-                  />
-                </FormControl>
+                />
 
                 <FormControl
                   sx={!isMobile ? defaultSx : { width: '200px' }}

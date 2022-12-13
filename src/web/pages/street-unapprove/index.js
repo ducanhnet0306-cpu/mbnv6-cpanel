@@ -119,6 +119,10 @@ const StreetsUnapprove = () => {
     return () => dispatch(streetAction.clearAllModifyStreet());
   }, []);
 
+  useEffect(() => {
+    return () => dispatch(streetAction.clearAllApproveStreets());
+  }, []);
+
   // Get data message.
   useEffect(() => {
     if (getStreetsMessage.content) {
@@ -202,8 +206,9 @@ const StreetsUnapprove = () => {
     pushRouteAndGetStreets(data, page);
   };
 
-  const onApprove = id => {
-    dispatch(streetAction.approveStreet.request({ id }));
+  const onApprove = item => {
+    const { id } = item;
+    dispatch(streetAction.approveStreet.request({ id, is_approved: true }));
   };
 
   const onDelete = item => {
@@ -280,7 +285,7 @@ const StreetsUnapprove = () => {
               <CustomButton
                 content="Duyệt"
                 sx={{ background: '#0096FF' }}
-                onClick={() => onApprove(item.id)}
+                onClick={() => onApprove(item)}
               />
 
               <CustomButton

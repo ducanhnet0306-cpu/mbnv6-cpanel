@@ -68,6 +68,16 @@ export default function streetReducer(state = initialState, action) {
       };
     }
 
+    case streetAction.CLEAR_ALL_APPROVE_STREETS: {
+      return {
+        ...state,
+        approveStreet: {
+          loading: false,
+          message: { ...DEFAULT_MSG }
+        }
+      };
+    }
+
     // Get total streets.
     case streetAction.getTotalStreets.REQUEST:
       return {
@@ -355,6 +365,40 @@ export default function streetReducer(state = initialState, action) {
         message: {
           type: 'error',
           content: action.error?.message
+        }
+      };
+    }
+
+    // Add street operator.
+    case streetAction.addStreetOperator.REQUEST: {
+      return {
+        ...state,
+        modifyStreet: {
+          ...state.modifyStreet,
+          loading: true,
+          message: { ...DEFAULT_MSG }
+        }
+      };
+    }
+
+    case streetAction.addStreetOperator.SUCCESS: {
+      return {
+        ...state,
+        modifyStreet: {
+          id: resp.id,
+          name: resp.name,
+          loading: false,
+          message: { type: MSG_TYPES.SUCCESS, content: resp.message }
+        }
+      };
+    }
+
+    case streetAction.addStreetOperator.FAILURE: {
+      return {
+        ...state,
+        modifyStreet: {
+          loading: false,
+          message: { type: MSG_TYPES.ERROR, content: action.error?.message }
         }
       };
     }
