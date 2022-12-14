@@ -84,7 +84,7 @@ const StreetsUnapprove = () => {
     const { content, type } = approveStreet.message;
 
     //fetch lại data
-    if (approveStreet.page_name === 'streetUnapprove') {
+    if (approveStreet.page_name === page_name) {
       toast(content, { type });
       const data = getValues();
       const offsetAfterApprove = curPage > 1 ? (curPage - 1) * defaultLimit : 0;

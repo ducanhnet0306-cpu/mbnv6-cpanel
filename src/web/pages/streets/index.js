@@ -207,7 +207,7 @@ const Streets = () => {
     const { content, type } = approveStreet.message;
 
     //fetch lại data
-    if (approveStreet.page_name === 'street') {
+    if (approveStreet.page_name === page_name) {
       toast(content, { type });
       const data = getValues();
       filterData(
