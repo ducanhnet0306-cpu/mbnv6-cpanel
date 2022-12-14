@@ -20,7 +20,9 @@ export const categoryAction = {
     ...createRequestTypes('CATEGORY_GET_CATEGORIES_BY_PARENT_ID')
   },
   getCategory: { ...createRequestTypes('CATEGORY_GET_CATEGORY') },
-  getCategoryConfig: { ...createRequestTypes('CATEGORY_GET_CATEGORY_CONFIG') },
+  getCategoryConfig: {
+    ...createRequestTypes('CATEGORY_GET_CATEGORY_CONFIG_CPANEL')
+  },
 
   addCategoryCms: { ...createRequestTypes('CATEGORY_ADD_CATEGORY_CMS') },
   editCategoryCms: { ...createRequestTypes('CATEGORY_EDIT_CATEGORY_CMS') },
@@ -40,7 +42,6 @@ export const categoryAction = {
   cleanMessage: () => action(categoryAction.CLEAN_MESSAGE, {}),
   CLEAN_DATA: 'CATEGORY_CLEAN_DATA',
   cleanData: () => action(categoryAction.CLEAN_DATA, {}),
-  getCategoryConfig: { ...createRequestTypes('CATEGORY_GET_CATEGORY_CONFIG') },
 
   getCategoryBrands: { ...createRequestTypes('CATEGORY_GET_CATEGORY_BRANDS') },
 
