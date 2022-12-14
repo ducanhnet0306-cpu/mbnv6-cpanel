@@ -23,7 +23,8 @@ export const categoryServices = {
       `cpanel/categories/${p.id}/by-parent?status=${p.status}&offset=${p.offset}`
     ),
   getCategory: p => usePrivateApi().get(`cpanel/categories/${p.id}`),
-  getCategoryConfig: () => usePublicApi().get(`categories/config`),
+  getCategoryConfig: () =>
+    usePrivateApi().get(`cpanel/categories/cpanel/config`),
 
   addCategoryCms: p => usePrivateCmsApi().post(`categories`, p),
   editCategoryCms: p => usePrivateCmsApi().put(`categories/${p.id}`, p),
