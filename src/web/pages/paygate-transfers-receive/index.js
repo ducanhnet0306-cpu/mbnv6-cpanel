@@ -61,6 +61,11 @@ const status = [
   { label: 'Không nhận', value: PAYGATE_TRANSFER_STATUS.REJECT }
 ];
 
+const dateTypes = [
+  { label: 'Ngày nộp', value: 0 },
+  { label: 'Ngày xử lí', value: 1 }
+];
+
 const option_all = { name: 'Tất cả', paygate_id: 0 };
 const option_send_my_self = { name: 'Tôi nộp', paygate_id: -1 };
 const option_receive_my_self = { name: 'Tôi nhận', paygate_id: -1 };
@@ -68,6 +73,7 @@ const option_receive_my_self = { name: 'Tôi nhận', paygate_id: -1 };
 const formDefaultValues = {
   from_paygate_id: 0,
   to_paygate_id: 0,
+  date_type: 0,
   status: status[1].value,
   start_date: '',
   end_date: '',
@@ -433,6 +439,29 @@ const PaygateTransfers = () => {
                             value={item.paygate_id}
                           >
                             {item.name}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    )}
+                  ></Controller>
+                </FormControl>
+                <FormControl>
+                  <InputLabel id="status_label">Loại ngày</InputLabel>
+                  <Controller
+                    name="date_type"
+                    control={control}
+                    render={({ field }) => (
+                      <Select
+                        {...field}
+                        labelId="date_type"
+                        label="Loại ngày"
+                        sx={defaultSx}
+                        size={defaultSize}
+                        MenuProps={MenuProps}
+                      >
+                        {dateTypes.map(item => (
+                          <MenuItem key={item.value} value={item.value}>
+                            {item.label}
                           </MenuItem>
                         ))}
                       </Select>
