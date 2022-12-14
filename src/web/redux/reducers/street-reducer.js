@@ -17,7 +17,11 @@ const initialState = {
   streetsByDistrictId: [],
   deleteStreet: { ...DEFAULT_MSG },
   getStreet: { street: undefined, message: { ...DEFAULT_MSG } },
-  approveStreet: { loading: false, message: { ...DEFAULT_MSG } },
+  approveStreet: {
+    page_name: null,
+    loading: false,
+    message: { ...DEFAULT_MSG }
+  },
   deleteUnapproveStreet: { loading: false, message: { ...DEFAULT_MSG } },
   /** Item chung cho Add/Modify. */
   modifyStreet: { id: undefined, loading: false, message: { ...DEFAULT_MSG } },
@@ -72,6 +76,7 @@ export default function streetReducer(state = initialState, action) {
       return {
         ...state,
         approveStreet: {
+          page_name: null,
           loading: false,
           message: { ...DEFAULT_MSG }
         }
@@ -232,12 +237,17 @@ export default function streetReducer(state = initialState, action) {
     case streetAction.approveStreet.REQUEST:
       return {
         ...state,
-        approveStreet: { loading: true, message: { ...DEFAULT_MSG } }
+        approveStreet: {
+          page_name: null,
+          loading: true,
+          message: { ...DEFAULT_MSG }
+        }
       };
     case streetAction.approveStreet.SUCCESS:
       return {
         ...state,
         approveStreet: {
+          page_name: action.p.page_name,
           loading: false,
           message: { type: MSG_TYPES.SUCCESS, content: resp.message }
         }
@@ -246,6 +256,7 @@ export default function streetReducer(state = initialState, action) {
       return {
         ...state,
         approveStreet: {
+          page_name: null,
           loading: false,
           message: { type: MSG_TYPES.ERROR, content: action.error?.message }
         }

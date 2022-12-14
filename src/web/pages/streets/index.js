@@ -40,6 +40,7 @@ const defaultSx = { width: 250, background: 'white' };
 const defaultLimit = 200;
 const defaultPage = 1;
 const BC_data = [{ label: 'Đường' }];
+const page_name = 'street';
 
 const statuses = [
   { label: 'Tất cả', value: 0 },
@@ -206,7 +207,7 @@ const Streets = () => {
     const { content, type } = approveStreet.message;
 
     //fetch lại data
-    if (content === 'Bỏ duyệt đường thành công') {
+    if (approveStreet.page_name === 'street') {
       toast(content, { type });
       const data = getValues();
       filterData(
@@ -316,7 +317,9 @@ const Streets = () => {
 
   const unapproveStreet = item => {
     const { id } = item;
-    dispatch(streetAction.approveStreet.request({ id, is_approved: false }));
+    dispatch(
+      streetAction.approveStreet.request({ id, is_approved: false, page_name })
+    );
   };
 
   const columns = useMemo(
