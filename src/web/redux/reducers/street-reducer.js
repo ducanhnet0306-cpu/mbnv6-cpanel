@@ -35,9 +35,9 @@ export default function streetReducer(state = initialState, action) {
       return {
         ...state,
         getStreets: {
+          ...state.getStreets,
           loading: false,
           pageCount: 0,
-          streets: [],
           message: { ...DEFAULT_MSG }
         },
         deleteStreet: { ...DEFAULT_MSG }
@@ -83,6 +83,7 @@ export default function streetReducer(state = initialState, action) {
       return {
         ...state,
         getStreets: {
+          ...state.getStreets,
           loading: true,
           total: 0,
           message: { ...DEFAULT_MSG }
@@ -116,8 +117,8 @@ export default function streetReducer(state = initialState, action) {
       return {
         ...state,
         getStreets: {
+          ...state.getStreets,
           loading: true,
-          streets: [],
           message: { ...DEFAULT_MSG }
         }
       };
