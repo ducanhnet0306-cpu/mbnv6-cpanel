@@ -205,12 +205,9 @@ const Streets = () => {
   useEffect(() => {
     const { content, type } = approveStreet.message;
 
-    if (content) {
-      toast(content, { type });
-    }
-
     //fetch lại data
-    if (type === MSG_TYPES.SUCCESS) {
+    if (content === 'Bỏ duyệt đường thành công') {
+      toast(content, { type });
       const data = getValues();
       filterData(
         {

@@ -82,12 +82,9 @@ const StreetsUnapprove = () => {
   useEffect(() => {
     const { content, type } = approveStreet.message;
 
-    if (content) {
-      toast(content, { type });
-    }
-
     //fetch lại data
-    if (type === MSG_TYPES.SUCCESS) {
+    if (content === 'Duyệt đường thành công') {
+      toast(content, { type });
       const data = getValues();
       const offsetAfterApprove = curPage > 1 ? (curPage - 1) * defaultLimit : 0;
       filterData({ ...data, offset: offsetAfterApprove });
