@@ -63,7 +63,7 @@ const status = [
 
 const dateTypes = [
   { label: 'Ngày nộp', value: 0 },
-  { label: 'Ngày xử lí', value: 1 }
+  { label: 'Ngày xử lý', value: 1 }
 ];
 
 const option_all = { name: 'Tất cả', paygate_id: 0 };
