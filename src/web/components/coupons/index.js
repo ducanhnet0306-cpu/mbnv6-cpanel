@@ -20,7 +20,6 @@ import { couponAction } from 'redux/actions';
 import { resources } from 'resources';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
-import { LoadingButton } from '@mui/lab';
 import { parse } from 'query-string';
 import {
   BackdropLoading,
@@ -31,9 +30,15 @@ import {
   NumberInput,
   PhoneInput
 } from 'components/common';
-import { MSG_TYPES, phonePattern, RewardType } from 'utils';
+import {
+  defaultDateFormat,
+  formatDateTime,
+  MSG_TYPES,
+  phonePattern
+} from 'utils';
 import { couponServices, invoiceServices, userServices } from 'services';
 import { BreadCrumb, Page } from 'components/layout/common';
+import { addDays, differenceInDays, endOfDay } from 'date-fns';
 
 const defaultSize = 'small';
 const defaultSpacing = 2;
@@ -58,7 +63,8 @@ const formDefaultValues = {
   is_percent: false,
   is_multi: false,
   create_quantity: 0,
-  expire_quantity: 0
+  expire_quantity: 0,
+  expired_at: null
 };
 
 // Tham khảo mô tả validation: https://jira-dev.muaban.net/browse/MBN-5734.
@@ -179,7 +185,11 @@ const Coupon = ({ isAdd }) => {
   useEffect(() => {
     if (coupon) {
       const expire_quantity =
-        new Date(coupon.expired_at).getDate() - new Date().getDate();
+        differenceInDays(
+          endOfDay(new Date(coupon.expired_at)),
+          endOfDay(new Date(coupon.created))
+        ) + 1;
+
       reset({
         ...formDefaultValues,
         ...coupon,
@@ -288,6 +298,21 @@ const Coupon = ({ isAdd }) => {
       setValue('is_percent', is_percent);
     }
   }, [watch('reward_type_id')]);
+
+  useEffect(() => {
+    if (isAdd) {
+      const expire_quantity = watch('expire_quantity');
+
+      if (expire_quantity > 0) {
+        // VD: Ngày hôm nay là 13/1:
+        // - expired_quantity = 1 -> expired_day = 23:59:59 13/1.
+        // - expired_quantity = 2 -> expired_day = 23:59:59 14/1.
+        const start_date = new Date();
+        const expired_at = endOfDay(addDays(start_date, expire_quantity - 1));
+        setValue('expired_at', expired_at);
+      }
+    }
+  }, [watch('expire_quantity')]);
 
   const getRewardRules = async () => {
     const { response, success } = await couponServices.getRewardRules();
@@ -412,6 +437,11 @@ const Coupon = ({ isAdd }) => {
   const is_percent = watch('is_percent');
   // isMulti là value của check_box is_multi.
   const isMulti = watch('is_multi');
+
+  const expired_at = watch('expired_at');
+  const expireQuantityHelperText =
+    errors.expire_quantity?.message ||
+    (expired_at ? formatDateTime(expired_at, defaultDateFormat) : '');
 
   return (
     <>
@@ -636,10 +666,10 @@ const Coupon = ({ isAdd }) => {
                       sx={defaultSx}
                       label="Số ngày sử dụng mã thưởng"
                       size={defaultSize}
-                      suffix=" ngày"
                       error={!!errors.expire_quantity}
-                      helperText={errors.expire_quantity?.message}
+                      helperText={expireQuantityHelperText}
                       disabled={!isAdd}
+                      showFormattedValue={false}
                     />
                   )}
                 />
