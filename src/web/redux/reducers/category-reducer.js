@@ -848,7 +848,19 @@ function categoryReducer(state = initialState, action) {
       return {
         ...state,
         loading: false,
-        message: null
+        message: null,
+        getCategoriesByParentId: {
+          ...state.getCategoriesByParentId,
+          message: { ...DEFAULT_MSG }
+        },
+        addCategory: {
+          ...apiState,
+          message: { ...DEFAULT_MSG }
+        },
+        editCategory: {
+          ...apiState,
+          message: { ...DEFAULT_MSG }
+        }
       };
     }
 
