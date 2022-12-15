@@ -27,6 +27,7 @@ const defaultSxFilter = { width: 300, background: 'white' };
 const defaultLimit = 20;
 const defaultPage = 1;
 const BC_data = [{ label: 'Đường(Chưa duyệt)' }];
+const page_name = 'streetUnapprove';
 
 const formDefaultValues = {
   keyword: '',
@@ -82,12 +83,9 @@ const StreetsUnapprove = () => {
   useEffect(() => {
     const { content, type } = approveStreet.message;
 
-    if (content) {
-      toast(content, { type });
-    }
-
     //fetch lại data
-    if (type === MSG_TYPES.SUCCESS) {
+    if (approveStreet.page_name === page_name) {
+      toast(content, { type });
       const data = getValues();
       const offsetAfterApprove = curPage > 1 ? (curPage - 1) * defaultLimit : 0;
       filterData({ ...data, offset: offsetAfterApprove });
@@ -208,7 +206,9 @@ const StreetsUnapprove = () => {
 
   const onApprove = item => {
     const { id } = item;
-    dispatch(streetAction.approveStreet.request({ id, is_approved: true }));
+    dispatch(
+      streetAction.approveStreet.request({ id, is_approved: true, page_name })
+    );
   };
 
   const onDelete = item => {
