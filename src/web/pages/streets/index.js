@@ -72,16 +72,181 @@ const formDefaultValues = {
   status: statuses[0].value,
   flag_filter: dateTypes[1].value,
   keyword: '',
-  code: '',
-  name: '',
-  code_url: '',
-  lat_lng: '',
   start_date: '',
   end_date: '',
   key_date: DATE_RANGE_TYPES.TEN_DAYS
 };
 
+const formUpdateValues = {
+  city_id: '',
+  district_id: '',
+  code: '',
+  name: '',
+  code_url: '',
+  lat_lng: ''
+};
+
 let cities = [];
+
+const RenderDialogEdit = props => {
+  const { itemForUpdate } = props;
+  const dispatch = useDispatch();
+  const {
+    citiesConfig: { citiesConfigs }
+  } = useSelector(state => state.city);
+  const [districts, setDistricts] = useState([]);
+  const {
+    control,
+    handleSubmit,
+    watch,
+    reset,
+    setValue,
+    formState: { errors }
+  } = useForm({
+    defaultValues: formUpdateValues,
+    mode: 'onBlur'
+  });
+  useEffect(() => {
+    reset(itemForUpdate);
+  }, []);
+
+  const onUpdate = data => {
+    dispatch(
+      streetAction.updateStreet.request({
+        ...data,
+        id: itemForUpdate.id
+      })
+    );
+  };
+
+  useEffect(() => {
+    setValue('city_id', itemForUpdate.city_id);
+    if (itemForUpdate.city_id > 0) {
+      const districtIds = citiesConfigs[itemForUpdate.city_id].childs || [];
+      let districts = [];
+      districtIds.forEach(districtId => {
+        districts.push(citiesConfigs[districtId]);
+      });
+      setValue('district_id', itemForUpdate.district_id);
+      setDistricts(districts);
+    }
+  }, []);
+
+  const onCityChange = v => {
+    setValue('city_id', v);
+    if (v > 0) {
+      const districtIds = citiesConfigs[v].childs || [];
+      let districts = [];
+      districtIds.forEach(districtId => {
+        districts.push(citiesConfigs[districtId]);
+      });
+      setValue('district_id', districts[0]?.id);
+      setDistricts(districts);
+    }
+  };
+  return (
+    <>
+      <form onSubmit={handleSubmit(onUpdate)}>
+        <Stack
+          spacing={{ xs: 1, sm: 2, md: 2 }}
+          alignItems="center"
+          justifyContent="center"
+          marginTop={1}
+        >
+          <ComboBox
+            labelAttribute="name"
+            valueAttribute="id"
+            options={cities}
+            label="Tỉnh/thành"
+            isOptionEqualToValue={(option, value) => option.id === value.id}
+            onChange={v => onCityChange(v)}
+            value={watch('city_id')}
+            sx={defaultSx}
+            size={defaultSize}
+          />
+
+          <ComboBox
+            labelAttribute="name"
+            valueAttribute="id"
+            options={districts}
+            label="Quận/huyện"
+            isOptionEqualToValue={(option, value) => option.id === value.id}
+            onChange={v => setValue('district_id', v)}
+            value={watch('district_id')}
+            sx={defaultSx}
+            size={defaultSize}
+          />
+
+          <Controller
+            name="code"
+            control={control}
+            render={({ field }) => (
+              <TextField
+                {...field}
+                sx={defaultSx}
+                label="Mã"
+                size={defaultSize}
+                error={!!errors.code}
+                helperText={errors.code?.message}
+              />
+            )}
+          />
+
+          <Controller
+            name="name"
+            control={control}
+            render={({ field }) => (
+              <TextField
+                {...field}
+                sx={defaultSx}
+                label="Tên"
+                size={defaultSize}
+                error={!!errors.name}
+                helperText={errors.name?.message}
+              />
+            )}
+          />
+
+          <Controller
+            name="code_url"
+            control={control}
+            render={({ field }) => (
+              <TextField
+                {...field}
+                sx={defaultSx}
+                label="Url"
+                size={defaultSize}
+                error={!!errors.code_url}
+                helperText={errors.code_url?.message}
+                disabled
+              />
+            )}
+          />
+
+          <Controller
+            name="lat_lng"
+            control={control}
+            render={({ field }) => (
+              <TextField
+                {...field}
+                sx={defaultSx}
+                label="Tọa độ"
+                size={defaultSize}
+              />
+            )}
+          />
+
+          <CustomButton
+            content="Chỉnh sửa"
+            width={defaultSx.width}
+            sx={{ borderRadius: '24px' }}
+            type="submit"
+          />
+        </Stack>
+      </form>
+    </>
+  );
+};
 
 const Streets = () => {
   const dispatch = useDispatch();
@@ -117,7 +282,8 @@ const Streets = () => {
   const [rangeDate, setRangeDate] = useState(defaultRangeDate);
   const [openDialogEdit, setOpenDialogEdit] = useState(false);
   const [getStreetError, setGetStreetError] = useState(false);
-  const [idForUpdate, setIdForUpdate] = useState();
+  const [itemForUpdate, setItemForUpdate] = useState();
+
   const {
     control,
     handleSubmit,
@@ -392,135 +558,14 @@ const Streets = () => {
   };
 
   const onClickDialogEdit = item => {
-    const { id } = item;
-    setValue('code', item.code);
-    setValue('name', item.name);
-    setValue('code_url', item.code_url);
-    setValue('lat_lng', item.lat_lng);
-    setIdForUpdate(id);
     setOpenDialogEdit(true);
+    const data = getValues();
+    setItemForUpdate({ ...item, city_id: data.city_id });
   };
 
   const onClickCloseDialogEdit = () => {
     setOpenDialogEdit(false);
   };
-
-  const onUpdate = data => {
-    dispatch(
-      streetAction.updateStreet.request({
-        id: idForUpdate,
-        city_id: data.city_id,
-        district_id: data.district_id,
-        code: data.code,
-        code_url: data.code_url,
-        name: data.name,
-        lat_lng: data.lat_lng
-      })
-    );
-  };
-
-  const renderDialogEdit = () => (
-    <>
-      <form onSubmit={handleSubmit(onUpdate)}>
-        <Stack
-          spacing={{ xs: 1, sm: 2, md: 2 }}
-          alignItems="center"
-          justifyContent="center"
-          marginTop={1}
-        >
-          <ComboBox
-            labelAttribute="name"
-            valueAttribute="id"
-            options={cities}
-            label="Tỉnh/thành"
-            isOptionEqualToValue={(option, value) => option.id === value.id}
-            onChange={v => onCityChange(v)}
-            value={watch('city_id')}
-            sx={defaultSx}
-            size={defaultSize}
-          />
-
-          <ComboBox
-            labelAttribute="name"
-            valueAttribute="id"
-            options={districts}
-            label="Quận/huyện"
-            isOptionEqualToValue={(option, value) => option.id === value.id}
-            onChange={v => setValue('district_id', v)}
-            value={watch('district_id')}
-            sx={defaultSx}
-            size={defaultSize}
-          />
-
-          <Controller
-            name="code"
-            control={control}
-            render={({ field }) => (
-              <TextField
-                {...field}
-                sx={defaultSx}
-                label="Mã"
-                size={defaultSize}
-                error={!!errors.code}
-                helperText={errors.code?.message}
-              />
-            )}
-          />
-
-          <Controller
-            name="name"
-            control={control}
-            render={({ field }) => (
-              <TextField
-                {...field}
-                sx={defaultSx}
-                label="Tên"
-                size={defaultSize}
-                error={!!errors.name}
-                helperText={errors.name?.message}
-              />
-            )}
-          />
-
-          <Controller
-            name="code_url"
-            control={control}
-            render={({ field }) => (
-              <TextField
-                {...field}
-                sx={defaultSx}
-                label="Url"
-                size={defaultSize}
-                error={!!errors.code_url}
-                helperText={errors.code_url?.message}
-                disabled
-              />
-            )}
-          />
-
-          <Controller
-            name="lat_lng"
-            control={control}
-            render={({ field }) => (
-              <TextField
-                {...field}
-                sx={defaultSx}
-                label="Tọa độ"
-                size={defaultSize}
-              />
-            )}
-          />
-
-          <CustomButton
-            content="Chỉnh sửa"
-            width={defaultSx.width}
-            sx={{ borderRadius: '24px' }}
-            type="submit"
-          />
-        </Stack>
-      </form>
-    </>
-  );
 
   const columns = useMemo(
     () => [
@@ -615,7 +660,7 @@ const Streets = () => {
             </DialogTitle>
 
             <DialogContent sx={{ maxHeight: 450 }}>
-              {renderDialogEdit()}
+              {<RenderDialogEdit itemForUpdate={itemForUpdate} />}
             </DialogContent>
           </Stack>
         </Dialog>
