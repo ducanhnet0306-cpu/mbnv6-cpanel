@@ -89,7 +89,7 @@ const formUpdateValues = {
 let cities = [];
 
 const RenderDialogEdit = props => {
-  const { itemForUpdate } = props;
+  const { itemForUpdate, districtsForUpdate } = props;
   const dispatch = useDispatch();
   const {
     citiesConfig: { citiesConfigs }
@@ -121,15 +121,8 @@ const RenderDialogEdit = props => {
 
   useEffect(() => {
     setValue('city_id', itemForUpdate.city_id);
-    if (itemForUpdate.city_id > 0) {
-      const districtIds = citiesConfigs[itemForUpdate.city_id].childs || [];
-      let districts = [];
-      districtIds.forEach(districtId => {
-        districts.push(citiesConfigs[districtId]);
-      });
-      setValue('district_id', itemForUpdate.district_id);
-      setDistricts(districts);
-    }
+    setValue('district_id', itemForUpdate.district_id);
+    setDistricts(districtsForUpdate);
   }, []);
 
   const onCityChange = v => {
@@ -660,7 +653,12 @@ const Streets = () => {
             </DialogTitle>
 
             <DialogContent sx={{ maxHeight: 450 }}>
-              {<RenderDialogEdit itemForUpdate={itemForUpdate} />}
+              {
+                <RenderDialogEdit
+                  itemForUpdate={itemForUpdate}
+                  districtsForUpdate={districts}
+                />
+              }
             </DialogContent>
           </Stack>
         </Dialog>
