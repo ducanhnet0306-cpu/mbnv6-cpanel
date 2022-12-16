@@ -26,7 +26,8 @@ const initialState = {
   /** Item chung cho Add/Modify. */
   modifyStreet: { id: undefined, loading: false, message: { ...DEFAULT_MSG } },
   streetsCpanelByDistrictId: [],
-  addedSuccess: false
+  addedSuccess: false,
+  isUpdated: false
 };
 
 export default function streetReducer(state = initialState, action) {
@@ -290,6 +291,7 @@ export default function streetReducer(state = initialState, action) {
     case streetAction.updateStreet.REQUEST:
       return {
         ...state,
+        isUpdated: false,
         modifyStreet: {
           ...state.modifyStreet,
           loading: true,
@@ -308,6 +310,7 @@ export default function streetReducer(state = initialState, action) {
     case streetAction.updateStreet.SUCCESS:
       return {
         ...state,
+        isUpdated: true,
         modifyStreet: {
           ...state.modifyStreet,
           loading: false,
@@ -318,6 +321,7 @@ export default function streetReducer(state = initialState, action) {
     case streetAction.updateStreet.FAILURE:
       return {
         ...state,
+        isUpdated: false,
         modifyStreet: {
           loading: false,
           message: { type: MSG_TYPES.ERROR, content: action.error?.message }

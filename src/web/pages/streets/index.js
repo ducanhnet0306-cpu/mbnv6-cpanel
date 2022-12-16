@@ -1,10 +1,15 @@
 import {
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
   FormControl,
   InputLabel,
   MenuItem,
   Select,
   Stack,
   TextField,
+  Typography,
   useMediaQuery
 } from '@mui/material';
 import {
@@ -22,6 +27,7 @@ import { Controller, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { cityAction, streetAction } from 'redux/actions';
+import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
 import { resources } from 'resources';
 import {
   dateOnlyFormat,
@@ -66,6 +72,10 @@ const formDefaultValues = {
   status: statuses[0].value,
   flag_filter: dateTypes[1].value,
   keyword: '',
+  code: '',
+  name: '',
+  code_url: '',
+  lat_lng: '',
   start_date: '',
   end_date: '',
   key_date: DATE_RANGE_TYPES.TEN_DAYS
@@ -88,15 +98,35 @@ const Streets = () => {
       total
     },
     deleteStreet: deleteStreetMessage,
-    approveStreet
+    approveStreet,
+    isUpdated
   } = useSelector(state => state.street);
+
+  const { id, message: modifyStreetMessage } = useSelector(
+    state => state.street.modifyStreet
+  );
+
+  const { street, message: getStreetMessage } = useSelector(
+    state => state.street.getStreet
+  );
 
   const [districts, setDistricts] = useState([]);
   const [curPage, setCurPage] = useState(defaultPage);
   const [openConfirmation, setOpenConfirmation] = useState(false);
   const [idToDelete, setIdToDelete] = useState(null);
   const [rangeDate, setRangeDate] = useState(defaultRangeDate);
-  const { control, handleSubmit, reset, getValues, watch, setValue } = useForm({
+  const [openDialogEdit, setOpenDialogEdit] = useState(false);
+  const [getStreetError, setGetStreetError] = useState(false);
+  const [idForUpdate, setIdForUpdate] = useState();
+  const {
+    control,
+    handleSubmit,
+    reset,
+    getValues,
+    watch,
+    setValue,
+    formState: { errors }
+  } = useForm({
     defaultValues: formDefaultValues,
     mode: 'onBlur'
   });
@@ -222,6 +252,45 @@ const Streets = () => {
     }
   }, [approveStreet]);
 
+  useEffect(() => {
+    const data = getValues();
+    if (isUpdated) {
+      filterData(
+        {
+          ...data,
+          key_date: rangeDate.keyDate,
+          start_date: rangeDate.beginDate,
+          end_date: rangeDate.endDate
+        },
+        true
+      );
+    }
+  }, [isUpdated]);
+
+  // Thông báo Update.
+  useEffect(() => {
+    if (modifyStreetMessage.content) {
+      const { type, content } = modifyStreetMessage;
+      toast(content, { type });
+      if (modifyStreetMessage.type === MSG_TYPES.SUCCESS) {
+        dispatch(streetAction.clearAllModifyStreet());
+      }
+    }
+  }, [modifyStreetMessage]);
+
+  // Thông báo lấy data.
+  useEffect(() => {
+    if (getStreetMessage.content) {
+      const { type, content } = getStreetMessage;
+      if (type === MSG_TYPES.ERROR) {
+        setGetStreetError(true);
+        toast(content, { type });
+      } else {
+        setGetStreetError(false);
+      }
+    }
+  }, [getStreetMessage]);
+
   // Dispatch get streets.
   const filterData = (data, isTotal) => {
     dispatch(streetAction.getStreets.request(data));
@@ -322,6 +391,137 @@ const Streets = () => {
     );
   };
 
+  const onClickDialogEdit = item => {
+    const { id } = item;
+    setValue('code', item.code);
+    setValue('name', item.name);
+    setValue('code_url', item.code_url);
+    setValue('lat_lng', item.lat_lng);
+    setIdForUpdate(id);
+    setOpenDialogEdit(true);
+  };
+
+  const onClickCloseDialogEdit = () => {
+    setOpenDialogEdit(false);
+  };
+
+  const onUpdate = data => {
+    dispatch(
+      streetAction.updateStreet.request({
+        id: idForUpdate,
+        city_id: data.city_id,
+        district_id: data.district_id,
+        code: data.code,
+        code_url: data.code_url,
+        name: data.name,
+        lat_lng: data.lat_lng
+      })
+    );
+  };
+
+  const renderDialogEdit = () => (
+    <>
+      <form onSubmit={handleSubmit(onUpdate)}>
+        <Stack
+          spacing={{ xs: 1, sm: 2, md: 2 }}
+          alignItems="center"
+          justifyContent="center"
+          marginTop={1}
+        >
+          <ComboBox
+            labelAttribute="name"
+            valueAttribute="id"
+            options={cities}
+            label="Tỉnh/thành"
+            isOptionEqualToValue={(option, value) => option.id === value.id}
+            onChange={v => onCityChange(v)}
+            value={watch('city_id')}
+            sx={defaultSx}
+            size={defaultSize}
+          />
+
+          <ComboBox
+            labelAttribute="name"
+            valueAttribute="id"
+            options={districts}
+            label="Quận/huyện"
+            isOptionEqualToValue={(option, value) => option.id === value.id}
+            onChange={v => setValue('district_id', v)}
+            value={watch('district_id')}
+            sx={defaultSx}
+            size={defaultSize}
+          />
+
+          <Controller
+            name="code"
+            control={control}
+            render={({ field }) => (
+              <TextField
+                {...field}
+                sx={defaultSx}
+                label="Mã"
+                size={defaultSize}
+                error={!!errors.code}
+                helperText={errors.code?.message}
+              />
+            )}
+          />
+
+          <Controller
+            name="name"
+            control={control}
+            render={({ field }) => (
+              <TextField
+                {...field}
+                sx={defaultSx}
+                label="Tên"
+                size={defaultSize}
+                error={!!errors.name}
+                helperText={errors.name?.message}
+              />
+            )}
+          />
+
+          <Controller
+            name="code_url"
+            control={control}
+            render={({ field }) => (
+              <TextField
+                {...field}
+                sx={defaultSx}
+                label="Url"
+                size={defaultSize}
+                error={!!errors.code_url}
+                helperText={errors.code_url?.message}
+                disabled
+              />
+            )}
+          />
+
+          <Controller
+            name="lat_lng"
+            control={control}
+            render={({ field }) => (
+              <TextField
+                {...field}
+                sx={defaultSx}
+                label="Tọa độ"
+                size={defaultSize}
+              />
+            )}
+          />
+
+          <CustomButton
+            content="Chỉnh sửa"
+            width={defaultSx.width}
+            sx={{ borderRadius: '24px' }}
+            type="submit"
+          />
+        </Stack>
+      </form>
+    </>
+  );
+
   const columns = useMemo(
     () => [
       { id: 'index', type: 'index', label: 'Stt', minWidth: 30 },
@@ -366,16 +566,7 @@ const Streets = () => {
 
               <CustomButton
                 content="Chi tiết"
-                onClick={() =>
-                  router.push(
-                    {
-                      pathname: '/streets/edit',
-                      hash: stringify({ id: item.id })
-                    },
-                    null,
-                    { shallow: true }
-                  )
-                }
+                onClick={() => onClickDialogEdit(item)}
               />
             </Stack>
           );
@@ -391,6 +582,44 @@ const Streets = () => {
       </Head>
 
       <BackdropLoading loading={loading} />
+
+      {/* Edit */}
+      <Stack mb={1}>
+        <Dialog
+          open={openDialogEdit}
+          onClose={onClickCloseDialogEdit}
+          fullWidth={isMobile ? false : true}
+          fullScreen={isMobile ? true : false}
+          scroll="body"
+        >
+          <Stack p="0 16px 0 16px">
+            <DialogTitle sx={{ padding: '8px 16px' }}>
+              <Stack
+                spacing={2}
+                direction="row"
+                justifyContent={isMobile ? 'space-between' : 'center'}
+                alignItems="center"
+              >
+                {isMobile ? (
+                  <ArrowBackIosIcon
+                    onClick={onClickCloseDialogEdit}
+                    sx={{ cursor: 'pointer' }}
+                  />
+                ) : null}
+
+                <Typography variant="h6" fontWeight="bold">
+                  Chỉnh sửa đường
+                </Typography>
+                {isMobile ? <div></div> : null}
+              </Stack>
+            </DialogTitle>
+
+            <DialogContent sx={{ maxHeight: 450 }}>
+              {renderDialogEdit()}
+            </DialogContent>
+          </Stack>
+        </Dialog>
+      </Stack>
 
       <Page BreadcrumbRender={<BreadCrumb options={BC_data} />}>
         <CustomButton
