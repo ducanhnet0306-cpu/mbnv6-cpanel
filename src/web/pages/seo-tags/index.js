@@ -162,9 +162,23 @@ const SeoTags = () => {
 
   // Render
   const renderActions = item => {
-    const { id } = item;
+    const { id, seo_id } = item;
     return (
       <Stack direction="row" spacing={2} justifyContent="center">
+        <CustomButton
+          content="Title/description"
+          onClick={() => {
+            router.push(
+              {
+                pathname: '/seos/title-description/edit',
+                hash: stringify({ id: seo_id })
+              },
+              null,
+              { shallow: false }
+            );
+          }}
+        />
+
         <CustomButton
           content="Sửa"
           sx={{ background: '#0096FF' }}
@@ -190,11 +204,7 @@ const SeoTags = () => {
   };
 
   const columns = [
-    {
-      label: 'STT',
-      type: 'index',
-      minWidth: 70
-    },
+    { label: 'STT', id: 'index', type: 'index', minWidth: 70 },
     {
       label: 'Danh mục',
       id: 'category_id',
@@ -213,29 +223,11 @@ const SeoTags = () => {
       minWidth: 50,
       render: item => getCategoryName(item.subcategory_id)
     },
-    {
-      label: 'Từ khóa',
-      id: 'keyword',
-      minWidth: 50
-    },
-
-    {
-      label: 'Tên',
-      id: 'name',
-      minWidth: 50
-    },
-    {
-      label: 'Ngày tạo',
-      id: 'created',
-      minWidth: 50,
-      type: 'datetime'
-    },
-    {
-      label: 'Ngày cập nhật',
-      id: 'updated',
-      minWidth: 50,
-      type: 'datetime'
-    },
+    { label: 'Từ khóa', id: 'keyword', minWidth: 50 },
+    { label: 'Tên', id: 'name', minWidth: 50 },
+    { label: 'Seo-url', id: 'seo_url', minWidth: 50 },
+    { label: 'Ngày tạo', id: 'created', minWidth: 50, type: 'datetime' },
+    { label: 'Ngày cập nhật', id: 'updated', minWidth: 50, type: 'datetime' },
     {
       id: 'actions',
       label: 'Thao tác',

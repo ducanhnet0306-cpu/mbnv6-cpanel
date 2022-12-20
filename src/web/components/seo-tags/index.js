@@ -135,7 +135,7 @@ const SeoTag = ({ isAdd }) => {
     }
 
     // Lấy chuyên mục cấp 2 khi Chỉnh sửa
-    if (seoTag) {
+    if (seoTag && categoriesConfigs) {
       const lv2Cate = categoriesConfigs[seoTag.category_id]?.childs || [];
       const categoriesLv2 = [];
       lv2Cate.forEach(category => {
@@ -147,7 +147,7 @@ const SeoTag = ({ isAdd }) => {
     if (seoTag?.parent_id) {
       setCheckTags(true);
     }
-  }, [seoTag]);
+  }, [seoTag, categoriesConfigs]);
 
   useEffect(() => {
     if (modified) {
@@ -529,7 +529,6 @@ const SeoTag = ({ isAdd }) => {
                   helperText={errors.name?.message}
                   size={defaultSize}
                   sx={defaultSx}
-                  disabled={!isAdd}
                 />
               )}
             />
