@@ -288,45 +288,52 @@ const GetCache = () => {
     <>
       <Page BreadcrumbRender={<BreadCrumb options={[{ label: 'Cache' }]} />}>
         <BackdropLoading loading={loading} />
-        <Stack direction="row" spacing={2}>
-          <CustomButton
-            content="Thêm mới"
-            theme="buttonCreateSm"
-            size="small"
-            onClick={e => {
-              e.preventDefault();
-              router.push({ pathname: '/cache/add' }, null, {
-                shallow: true
-              });
-            }}
-            sx={{ marginBottom: '10px' }}
-          />
-        </Stack>
-
         <Box fullWidth>
-          <form onSubmit={handleSubmit(onSubmit)}>
-            <Stack
-              direction={{ xs: 'column', sm: 'row' }}
-              spacing={{ xs: 1, sm: 2, md: 2 }}
-              alignItems="center"
-            >
-              <FormControl sx={!isMobile ? defaultSx : { width: '200px' }}>
-                <Controller
-                  name="code_or_cache_type"
-                  control={control}
-                  render={({ field }) => (
-                    <TextField {...field} label="Từ khóa" size={defaultSize} />
-                  )}
-                />
-              </FormControl>
+          <Stack
+            direction={{ xs: 'column', sm: 'row' }}
+            spacing={{ xs: 1, sm: 2, md: 2 }}
+            alignItems="center"
+          >
+            <form onSubmit={handleSubmit(onSubmit)}>
+              <Stack
+                direction={{ xs: 'column', sm: 'row' }}
+                spacing={{ xs: 1, sm: 2, md: 2 }}
+                alignItems="center"
+              >
+                <FormControl sx={!isMobile ? defaultSx : { width: '200px' }}>
+                  <Controller
+                    name="code_or_cache_type"
+                    control={control}
+                    render={({ field }) => (
+                      <TextField
+                        {...field}
+                        label="Từ khóa"
+                        size={defaultSize}
+                      />
+                    )}
+                  />
+                </FormControl>
 
-              <CustomButton
-                type="submit"
-                content="Tìm kiếm"
-                theme="buttonSearchSm"
-              />
-            </Stack>
-          </form>
+                <CustomButton
+                  type="submit"
+                  content="Tìm kiếm"
+                  theme="buttonSearchSm"
+                />
+              </Stack>
+            </form>
+            <CustomButton
+              content="Thêm mới"
+              theme="buttonCreateSm"
+              size="small"
+              onClick={e => {
+                e.preventDefault();
+                router.push({ pathname: '/cache/add' }, null, {
+                  shallow: true
+                });
+              }}
+              sx={{ marginBottom: '10px' }}
+            />
+          </Stack>
         </Box>
 
         <Box

@@ -527,12 +527,6 @@ const Banners = () => {
       </Head>
       <BackdropLoading loading={loading} />
       <Page BreadcrumbRender={<BreadCrumb options={BC_data} />}>
-        <CustomButton
-          theme="buttonCreateSm"
-          content="Thêm mới"
-          onClick={onAdd}
-          sx={{ mb: '10px' }}
-        />
         <Box fullWidth>
           <form onSubmit={handleSubmit(onSubmit)}>
             {isMobile ? (
@@ -583,6 +577,12 @@ const Banners = () => {
                 hidden={!isMobile}
                 onClick={() => handleOpenModal()}
                 showOnlyStartIcon={isMobile}
+              />
+              <CustomButton
+                theme="buttonCreateSm"
+                content="Thêm mới"
+                onClick={onAdd}
+                sx={{ mb: '10px' }}
               />
             </Stack>
           </form>
