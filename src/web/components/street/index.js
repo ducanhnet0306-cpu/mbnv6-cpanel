@@ -23,7 +23,7 @@ import * as yup from 'yup';
 import { MSG_TYPES } from 'utils';
 import { parse, stringify } from 'query-string';
 import CustomButton from './../common/custom-button/index';
-import { BackdropLoading, ComboBox } from 'components/common';
+import { BackdropLoading, ComboBox, Confirmation } from 'components/common';
 
 const defaultSize = 'small';
 const defaultSpacing = 2;
@@ -65,6 +65,7 @@ const Street = ({ isAdd }) => {
     isAdd ? resources.street.addPageTitle : resources.street.updatePageTitle
   );
   const [getStreetError, setGetStreetError] = useState(false);
+  const [openConfirm, setOpenConfirm] = useState(false);
   const {
     control,
     handleSubmit,
@@ -175,20 +176,24 @@ const Street = ({ isAdd }) => {
         if (isAdd) {
           dispatch(streetAction.clearAllModifyStreet());
           // Không set option shallow = true vì khi back lại form add sẽ k clear state.
-          router.push({ pathname: '/streets/edit', hash: stringify({ id }) });
-        } else if (street) {
-          dispatch(streetAction.getStreet.request({ id: street.id }));
+          //router.push({ pathname: '/streets/edit', hash: stringify({ id }) });
         }
       }
     }
   }, [modifyStreetMessage]);
-  const onSubmit = data => {
+  const onSubmit = () => {
     if (isAdd) {
-      dispatch(streetAction.addStreetOperator.request(data));
-    } else {
-      dispatch(streetAction.updateStreet.request(data));
+      setOpenConfirm(true);
     }
   };
+
+  const onConfirmAdd = () => {
+    const data = getValues();
+    dispatch(streetAction.addStreetOperator.request(data));
+    reset({ ...data, code: '', name: '', code_url: '', lat_lng: '' });
+    setOpenConfirm(false);
+  };
+
   const onCityChange = v => {
     if (v > 0) {
       const districtIds = citiesConfigs[v].childs || [];
@@ -201,7 +206,7 @@ const Street = ({ isAdd }) => {
     }
   };
   const onBackToList = () => {
-    router.push({ pathname: '/streets' });
+    router.back();
   };
   const disabledSubmit = () => {
     if (isAdd) {
@@ -218,12 +223,7 @@ const Street = ({ isAdd }) => {
 
       <Page
         BreadcrumbRender={
-          <BreadCrumb
-            options={[
-              { label: 'Đường' },
-              isAdd ? { label: 'Thêm mới' } : { label: 'Chỉnh sửa' }
-            ]}
-          />
+          <BreadCrumb options={[{ label: 'Đường' }, { label: 'Thêm mới' }]} />
         }
       >
         <BackdropLoading loading={loading} />
@@ -322,7 +322,7 @@ const Street = ({ isAdd }) => {
             />
 
             <CustomButton
-              content={isAdd ? 'Thêm' : 'Chỉnh sửa'}
+              content="Thêm"
               type="submit"
               loading={loading}
               disabled={disabledSubmit()}
@@ -330,6 +330,14 @@ const Street = ({ isAdd }) => {
           </Stack>
         </form>
       </Page>
+
+      <Confirmation
+        title="Xác nhận tiếp tục thêm mới"
+        content={`Chọn "Xác nhận" để tiếp tục thêm mới, "Hủy" để quay về danh sách`}
+        onConfirm={onConfirmAdd}
+        onCancel={onBackToList}
+        open={openConfirm}
+      />
     </>
   );
 };
