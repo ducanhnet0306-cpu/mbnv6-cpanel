@@ -27,6 +27,7 @@ import { DatePicker } from '@mui/lab';
 import {
   defaultDateFormat,
   defaultDateMask,
+  formatDateTime,
   isDateValid,
   MSG_TYPES,
   RewardCouponLaterStatus,
@@ -50,7 +51,13 @@ import {
   serviceServices,
   walletPaygateServices
 } from 'services';
-import { compareDesc, endOfDay, startOfDay } from 'date-fns';
+import {
+  addDays,
+  compareDesc,
+  differenceInDays,
+  endOfDay,
+  startOfDay
+} from 'date-fns';
 
 const defaultSize = 'small';
 const defaultSpacing = 2;
@@ -94,8 +101,8 @@ const formDefaultValues = {
   rule_service_pattern: false,
   rule_quantity_from: 0,
   rule_quantity_to: 0,
-  rule_created_from: null,
-  rule_created_to: null,
+  rule_created_from: new Date(),
+  rule_created_to: endOfDay(new Date()),
   reward_type_id: '',
   reward_amounts: [],
   reward_multi_coupon: false,
@@ -136,6 +143,9 @@ const RewardRule = ({ isAdd }) => {
   const [rewardTypes, setRewardTypes] = useState([]);
   const [services, setServices] = useState([]);
   const [unmounted, setUnmounted] = useState(false);
+
+  const [rewardExpirationDaysHelperText, setRewardExpirationDaysHelperText] =
+    useState('');
 
   const {
     control,
@@ -234,6 +244,42 @@ const RewardRule = ({ isAdd }) => {
       setValue('reward_amounts', []);
     }
   }, [watch('reward_type_id')]);
+
+  useEffect(() => {
+    // Mã dùng trước sẽ disable Số ngày, số ngày hiển thị dựa trên Ngày kết thúc - Ngày bắt đầu.
+    // Ngày kết thúc được chọn làm helperText cho input Số ngày.
+    if (reward_coupon_later == RewardCouponLaterStatus.PreUsed) {
+      const { rule_created_to, rule_created_from } = watch();
+      const helperText = formatDateTime(rule_created_to, defaultDateFormat);
+
+      const reward_expiration_days =
+        differenceInDays(endOfDay(rule_created_to), rule_created_from) + 1;
+      setValue('reward_expiration_days', reward_expiration_days);
+      setRewardExpirationDaysHelperText(helperText);
+    }
+  }, [
+    reward_coupon_later,
+    watch('rule_created_from'),
+    watch('rule_created_to')
+  ]);
+
+  useEffect(() => {
+    // Mã dùng sau sẽ enable Số ngày, tính toán lại helperText cho Số ngày.
+    if (reward_coupon_later == RewardCouponLaterStatus.LaterUsed) {
+      const reward_expiration_days = watch('reward_expiration_days');
+      if (reward_expiration_days > 0) {
+        const start_date =
+          !isAdd && rewardRule ? new Date(rewardRule.created) : new Date();
+        const expired_at = endOfDay(
+          addDays(start_date, reward_expiration_days - 1)
+        );
+        const helperText = formatDateTime(expired_at, defaultDateFormat);
+        setRewardExpirationDaysHelperText(helperText);
+      } else {
+        setRewardExpirationDaysHelperText('');
+      }
+    }
+  }, [reward_coupon_later, watch('reward_expiration_days')]);
 
   const getInvoiceTypes = async () => {
     const { response, success } = await invoiceServices.getInvoiceTypes();
@@ -388,6 +434,8 @@ const RewardRule = ({ isAdd }) => {
       return getRewardRuleError || (!getRewardRuleError && !isDirty);
     }
   };
+
+  const reward_coupon_later = watch('reward_coupon_later');
 
   const renderRewardRuleGroup = () => (
     <CollapseList title="Những quy tắc cho mã thưởng" maxWidth={collapseWitdh}>
@@ -675,12 +723,15 @@ const RewardRule = ({ isAdd }) => {
               label="Số ngày sử dụng mã thưởng"
               size={defaultSize}
               sx={defaultSx}
+              disabled={reward_coupon_later == RewardCouponLaterStatus.PreUsed}
+              helperText={rewardExpirationDaysHelperText}
+              showFormattedValue={false}
             />
           )}
         />
       </CollapseListItem>
 
-      {watch('reward_coupon_later') == RewardCouponLaterStatus.LaterUsed && (
+      {reward_coupon_later == RewardCouponLaterStatus.LaterUsed && (
         <CollapseListItem>
           <FormControl fullWidth sx={defaultSx} size={defaultSize}>
             <InputLabel id="invoice_type_id_label">
