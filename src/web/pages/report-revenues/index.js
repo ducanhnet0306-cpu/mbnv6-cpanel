@@ -191,7 +191,7 @@ const ReportRevenues = () => {
     var params = getValues();
     const start_date = params.start_date;
     const end_date = params.end_date;
-    currentParamsRef.current = { ...params, manage_by: self.manage_by };
+    currentParamsRef.current = params;
     downloadLink(
       TEMP_URL +
         'exports/report-revenues?' +
