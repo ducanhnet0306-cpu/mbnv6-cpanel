@@ -71,7 +71,6 @@ const defaultSize = 'small';
 const defaultCompact = [{ id: 0, user_name: 'Tất cả' }];
 
 const IDENTITY_API_URL = process.env.MBNV6_API_URL + '/identity/v1/';
-const TEMP_URL = 'https://localhost:44339/v1/';
 
 const defaultRangeDate = {
   error: false,
@@ -193,7 +192,7 @@ const ReportRevenues = () => {
     const end_date = params.end_date;
     currentParamsRef.current = params;
     downloadLink(
-      TEMP_URL +
+      IDENTITY_API_URL +
         'exports/report-revenues?' +
         stringify(currentParamsRef.current),
       'Thống kê doanh thu [từ ' + start_date + ' đến ' + end_date + '].xlsx'
@@ -212,46 +211,29 @@ const ReportRevenues = () => {
           onChange={setRangeDate}
         />
         <Stack direction="row" sx={{ gap: 2 }}>
-          {self ?? self.is_operator ? (
-            <Autocomplete
-              id="request_id"
-              name="request_id"
-              options={[...defaultCompact, ...compactCpanels]}
-              defaultValue={{ id: 0, user_name: 'Tất cả' }}
-              renderInput={params => (
-                <TextField {...params} label="Nhân viên" variant="outlined" />
-              )}
-              getOptionLabel={option => option.user_name}
-              isOptionEqualToValue={(option, value) => option.id === value.id}
-              style={defaultSx}
-              size={defaultSize}
-              onChange={(_event, newCompactCpanels) => {
-                if (newCompactCpanels) {
-                  setValue('request_id', newCompactCpanels.id);
-                }
-              }}
-            />
-          ) : (
-            <Autocomplete
-              id="request_id"
-              name="request_id"
-              options={[...defaultCompact, ...compactCpanels]}
-              defaultValue={{ id: self.id, user_name: self.user_name }}
-              renderInput={params => (
-                <TextField {...params} label="Nhân viên" variant="outlined" />
-              )}
-              disabled
-              getOptionLabel={option => option.user_name}
-              isOptionEqualToValue={(option, value) => option.id === value.id}
-              style={defaultSx}
-              size={defaultSize}
-              onChange={(_event, newCompactCpanels) => {
-                if (newCompactCpanels) {
-                  setValue('request_id', newCompactCpanels.id);
-                }
-              }}
-            />
-          )}
+          <Autocomplete
+            id="request_id"
+            name="request_id"
+            options={[...defaultCompact, ...compactCpanels]}
+            defaultValue={
+              self ?? self.is_operator
+                ? { id: 0, user_name: 'Tất cả' }
+                : { id: self.id, user_name: self.user_name }
+            }
+            renderInput={params => (
+              <TextField {...params} label="Nhân viên" variant="outlined" />
+            )}
+            getOptionLabel={option => option.user_name}
+            isOptionEqualToValue={(option, value) => option.id === value.id}
+            style={defaultSx}
+            size={defaultSize}
+            disabled={self ?? self.is_operator ? false : true}
+            onChange={(_event, newCompactCpanels) => {
+              if (newCompactCpanels) {
+                setValue('request_id', newCompactCpanels.id);
+              }
+            }}
+          />
 
           <CustomButton
             content="Tìm kiếm"

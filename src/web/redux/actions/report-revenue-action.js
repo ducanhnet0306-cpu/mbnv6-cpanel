@@ -3,7 +3,9 @@ import { takeEvery } from 'redux-saga/effects';
 import { reportRevenuesServices } from 'services';
 
 export const reportRevenueAction = {
-  getReportRevenues: { ...createRequestTypes('GET_REPORT_REVENUES') },
+  getReportRevenues: {
+    ...createRequestTypes('REPORT_REVENUES_GET_REPORT_REVENUES')
+  },
   CLEAR_ALL_GET_REPORT_REVENUES: 'CLEAR_ALL_GET_REPORT_REVENUES',
   clearAllReportRevenues: () =>
     action(reportRevenueAction.CLEAR_ALL_GET_REPORT_REVENUES),
