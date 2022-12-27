@@ -27,6 +27,15 @@ import {
 } from './style';
 import PropTypes from 'prop-types';
 import { LabelWrapper } from '../field-input';
+import {
+  Dialog,
+  DialogContent,
+  DialogContentText,
+  DialogTitle,
+  DialogActions,
+  Button,
+  CircularProgress
+} from '@mui/material';
 
 const propTypes = {
   /** Định danh component. */
@@ -93,6 +102,9 @@ const Upload = props => {
   const [disabledUpload, setDisabledUpload] = useState(false);
   const [files, setFiles] = useState([]);
   const [uploadAll, setUpLoadAll] = useState(false);
+  const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
+  const [itemDelete, setItemDelete] = useState(null);
+  const [loadingProgress, setLoadingProgress] = useState(false);
 
   const maxFile = multiple ? maxMultiFile : 1;
 
@@ -124,6 +136,17 @@ const Upload = props => {
     setDisabledUpload(disabled);
   }, [disabled]);
 
+  const handleOpen = item => {
+    setOpenDeleteDialog(true);
+    setItemDelete(item);
+  };
+
+  const handleDeleteImage = async () => {
+    setLoadingProgress(true);
+    await handleRemoveImage(itemDelete);
+    setOpenDeleteDialog(false);
+  };
+
   const handleRemoveImage = async item => {
     if (
       item.status === UPLOAD_IMAGE_STATUS.ERROR ||
@@ -139,6 +162,7 @@ const Upload = props => {
       } else {
         toast.error(resp.response.message);
       }
+      setLoadingProgress(false);
     }
   };
 
@@ -287,7 +311,7 @@ const Upload = props => {
                     data={item}
                     index={index}
                     id={item.id}
-                    removeImage={() => handleRemoveImage(item)}
+                    removeImage={() => handleOpen(item)}
                     editImage={() => handleEditImage(item)}
                     moveListItem={moveFileListItem}
                     rotate={rotate}
@@ -332,6 +356,35 @@ const Upload = props => {
           setFiles={setFiles}
         />
       )}
+      {/** Dialog thông báo xác nhận xóa hình ảnh */}
+      <Dialog
+        open={openDeleteDialog}
+        onClose={() => setOpenDeleteDialog(false)}
+      >
+        <DialogTitle>Xác nhận xóa ảnh</DialogTitle>
+        <DialogContent>
+          <DialogContentText
+            sx={{
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center'
+            }}
+          >
+            {loadingProgress ? (
+              <CircularProgress />
+            ) : (
+              <img
+                style={{ height: '50%', width: '50%' }}
+                src={itemDelete ? itemDelete.url : '#'}
+              ></img>
+            )}
+          </DialogContentText>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={handleDeleteImage}>Xác nhận</Button>
+          <Button onClick={() => setOpenDeleteDialog(false)}>Thoát</Button>
+        </DialogActions>
+      </Dialog>
     </>
   );
 };
