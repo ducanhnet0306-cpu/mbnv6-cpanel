@@ -162,23 +162,9 @@ const SeoTags = () => {
 
   // Render
   const renderActions = item => {
-    const { id, seo_id } = item;
+    const { id } = item;
     return (
-      <Stack direction="row" spacing={2} justifyContent="center">
-        <CustomButton
-          content="Title/description"
-          onClick={() => {
-            router.push(
-              {
-                pathname: '/seos/title-description/edit',
-                hash: stringify({ id: seo_id })
-              },
-              null,
-              { shallow: false }
-            );
-          }}
-        />
-
+      <Stack direction="row" spacing={2} justifyContent="flex-end">
         <CustomButton
           content="Sửa"
           sx={{ background: '#0096FF' }}
@@ -204,7 +190,11 @@ const SeoTags = () => {
   };
 
   const columns = [
-    { label: 'STT', id: 'index', type: 'index', minWidth: 70 },
+    {
+      label: 'STT',
+      type: 'index',
+      minWidth: 70
+    },
     {
       label: 'Danh mục',
       id: 'category_id',
@@ -223,11 +213,29 @@ const SeoTags = () => {
       minWidth: 50,
       render: item => getCategoryName(item.subcategory_id)
     },
-    { label: 'Từ khóa', id: 'keyword', minWidth: 50 },
-    { label: 'Tên', id: 'name', minWidth: 50 },
-    { label: 'Seo-url', id: 'seo_url', minWidth: 50 },
-    { label: 'Ngày tạo', id: 'created', minWidth: 50, type: 'datetime' },
-    { label: 'Ngày cập nhật', id: 'updated', minWidth: 50, type: 'datetime' },
+    {
+      label: 'Từ khóa',
+      id: 'keyword',
+      minWidth: 50
+    },
+
+    {
+      label: 'Tên',
+      id: 'name',
+      minWidth: 50
+    },
+    {
+      label: 'Ngày tạo',
+      id: 'created',
+      minWidth: 50,
+      type: 'datetime'
+    },
+    {
+      label: 'Ngày cập nhật',
+      id: 'updated',
+      minWidth: 50,
+      type: 'datetime'
+    },
     {
       id: 'actions',
       label: 'Thao tác',
@@ -245,13 +253,6 @@ const SeoTags = () => {
       <BackdropLoading loading={loading} />
 
       <Page BreadcrumbRender={<BreadCrumb options={[{ label: 'Seo tags' }]} />}>
-        <CustomButton
-          theme="buttonCreateSm"
-          content="Thêm mới"
-          sx={{ mb: '10px' }}
-          onClick={() => router.push(router.pathname + '/add')}
-        />
-
         <Stack mb={1}>
           <form onSubmit={handleSubmit(onSubmit)}>
             <EachRowFilterWrapper isMobile={isMobile}>
@@ -270,6 +271,14 @@ const SeoTags = () => {
                   type="submit"
                   content="Tìm kiếm"
                   theme="buttonSearchSm"
+                  showOnlyStartIcon={isMobile}
+                  sx={isMobile ? { width: '35%' } : null}
+                />
+
+                <CustomButton
+                  theme="buttonCreateSm"
+                  content="Thêm mới"
+                  onClick={() => router.push(router.pathname + '/add')}
                   showOnlyStartIcon={isMobile}
                   sx={isMobile ? { width: '35%' } : null}
                 />
