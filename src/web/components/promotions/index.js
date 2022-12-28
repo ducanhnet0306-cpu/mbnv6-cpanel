@@ -32,14 +32,12 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { toast } from 'react-toastify';
 import { parse } from 'query-string';
 import { DatePicker } from '@mui/lab';
-import FileDownloadIcon from '@mui/icons-material/FileDownload';
-import { downloadLink } from 'utils/download';
 
 const defaultSx = { width: '100%', background: 'white' };
 const defaultSize = 'small';
 
 const promotionTypes = [
-  { value: 1, label: 'Nạp' },
+  { value: 1, label: 'Nạp khuyến mãi' },
   { value: 2, label: 'Tạo mã thưởng' }
 ];
 const siteOptions = [...websites];
@@ -78,8 +76,6 @@ const defaultValues = {
   coupon_expired_date: formatDateTime(new Date()),
   coupon_is_percent: false
 };
-
-const IDENTITY_API_URL = process.env.MBNV6_API_URL + '/mail/v1/';
 
 const PromotionModify = ({ isAdd, isAddMultiple, isEdit }) => {
   const router = useRouter();
@@ -167,9 +163,15 @@ const PromotionModify = ({ isAdd, isAddMultiple, isEdit }) => {
       handleClean();
     }
 
-    if (isAdd || isAddMultiple) {
+    if (isAdd) {
       if (type === MSG_TYPES.SUCCESS) {
-        reset(defaultValues);
+        reset({ ...defaultValues, coupon_expired_date: new Date() });
+      }
+    }
+
+    if (isAddMultiple) {
+      if (type === MSG_TYPES.SUCCESS) {
+        reset({ ...defaultValues });
       }
     }
   }, [message.type]);
@@ -203,9 +205,13 @@ const PromotionModify = ({ isAdd, isAddMultiple, isEdit }) => {
     setFile(files);
   };
 
-  function handleDownload() {
-    downloadLink(IDENTITY_API_URL + 'templates/100', 'Template mẫu.xlsx');
-  }
+  const onAddMultiple = () => {
+    router.push({ pathname: '/promotions/add-multiple' });
+  };
+
+  const onAdd = () => {
+    router.push({ pathname: '/promotions/add' });
+  };
 
   return (
     <>
@@ -240,6 +246,21 @@ const PromotionModify = ({ isAdd, isAddMultiple, isEdit }) => {
       >
         <form onSubmit={handleSubmit(onSubmit)}>
           <Stack spacing={{ xs: 1, sm: 2, md: 2 }} maxWidth={500}>
+            {isAdd ? (
+              <CustomButton
+                content="Thêm mới đồng loạt"
+                theme="buttonCreateSm"
+                onClick={onAddMultiple}
+              />
+            ) : isAddMultiple ? (
+              <CustomButton
+                content="Thêm mới"
+                theme="buttonBackSm"
+                onClick={onAdd}
+              />
+            ) : (
+              ''
+            )}
             {!isEdit && (
               <>
                 <SelectFilter
@@ -455,7 +476,7 @@ const PromotionModify = ({ isAdd, isAddMultiple, isEdit }) => {
               <CustomButton
                 content="Quay lại"
                 theme="buttonBackSm"
-                onClick={() => router.back()}
+                onClick={() => router.push('/promotions')}
               />
               <CustomButton
                 content={
