@@ -20,11 +20,12 @@ const defaultProps = {
   files: [],
   multiple: false,
   onChange: () => void 0,
-  width: '600px'
+  width: '600px',
+  is_delete: true
 };
 
 const UploadExcel = props => {
-  const { label, files, width } = props;
+  const { label, files, width, is_delete } = props;
 
   const onChange = (acceptedFiles, rejectedFiles) => {
     if (rejectedFiles.length > 0) {
@@ -54,7 +55,7 @@ const UploadExcel = props => {
         </>
       )}
 
-      <UploadResult files={files} onDelete={onDelete} />
+      <UploadResult files={files} onDelete={onDelete} is_delete={is_delete} />
     </div>
   );
 };

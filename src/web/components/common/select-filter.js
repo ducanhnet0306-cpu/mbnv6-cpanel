@@ -17,7 +17,8 @@ export function SelectFilter({
   error,
   errorMessage,
   disabled,
-  size = 'small'
+  size = 'small',
+  MenuProps
 }) {
   let mapField = {};
   if (attribute) {
@@ -45,6 +46,7 @@ export function SelectFilter({
           label={label}
           onChange={handleChange}
           error={error}
+          MenuProps={MenuProps}
         >
           {dataSource &&
             dataSource.map(x => (
