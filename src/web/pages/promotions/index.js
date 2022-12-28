@@ -53,10 +53,10 @@ const defaultLimit = 20;
 const defaultSxFilterInput = { width: 550 };
 
 const promotionTypes = [
-  { value: 1, label: 'Nạp' },
+  { value: 1, label: 'Nạp khuyến mãi' },
   { value: 2, label: 'Tạo mã thưởng' }
 ];
-const NameAttribute = { value: 'id', label: 'name' };
+
 const BC_data = [{ label: 'Nạp khuyên mãi hoặc tạo mã thưởng' }];
 const BC_data_detail = [
   { label: 'Nạp khuyên mãi hoặc tạo mã thưởng' },
@@ -66,6 +66,14 @@ const BC_data_detail = [
 const dateTypes = [
   { label: 'Ngày tạo', value: 'created' },
   { label: 'Ngày cập nhật', value: 'updated' }
+];
+
+const siteOptions = [...websites];
+
+const isUseOptions = [
+  { label: 'Tất cả', value: 'all' },
+  { label: 'Đã sử dụng', value: 'used' },
+  { label: 'Chưa sử dụng', value: 'unused' }
 ];
 
 const defaultRangeDate = {
@@ -85,12 +93,11 @@ const defaultValues = {
   key_date: DATE_RANGE_TYPES.TEN_DAYS,
   date_filter: dateTypes[0].value,
   keyword: '',
-  type_id: 0,
+  type_id: 1,
+  is_used: isUseOptions[0].value,
   offset: 0,
   limit: defaultLimit
 };
-
-const siteOptions = [...websites];
 
 const Promotions = () => {
   const dispatch = useDispatch();
@@ -108,6 +115,7 @@ const Promotions = () => {
   const [openFilter, setOpenFilter] = useState(false);
   const [idForUpdate, setIdForUpdate] = useState();
   const [idForDetail, setIdForDetail] = useState();
+  const [typeId, setTypeId] = useState(1);
 
   const { reset, handleSubmit, getValues, setValue, control, watch } = useForm({
     defaultValues: defaultValues,
@@ -183,10 +191,6 @@ const Promotions = () => {
     router.push({ pathname: '/promotions/add' });
   };
 
-  const onAddMultiple = () => {
-    router.push({ pathname: '/promotions/add-multiple' });
-  };
-
   //Delete promotion
   const onDelete = id => {
     setOpenConfirmDelete(true);
@@ -217,6 +221,7 @@ const Promotions = () => {
 
   const onSubmit = data => {
     fetchData(data);
+    setTypeId(data.type_id);
   };
 
   const handleChange = () => {
@@ -259,6 +264,7 @@ const Promotions = () => {
     if (!useDefault) {
       fetchData(params);
       setOpenFilter(false);
+      setTypeId(params.type_id);
     }
   };
 
@@ -269,13 +275,23 @@ const Promotions = () => {
   /** Columns */
   const buttonGroup = item => {
     const { id } = item;
-    const buttons = [{ nameButton: 'Xóa', onClick: () => onDelete(id) }];
+    const buttons = [
+      { nameButton: 'Xóa', onClick: () => onDelete(id) },
+      {
+        nameButton: 'Sửa',
+        onClick: () =>
+          router.push({
+            pathname: '/promotions/edit',
+            hash: stringify({ id: id })
+          })
+      }
+    ];
 
     return buttons;
   };
 
   const renderButtonFunction = item => {
-    const { id } = item;
+    const { id, type_id } = item;
     return (
       <Stack
         direction="row"
@@ -283,15 +299,19 @@ const Promotions = () => {
         alignItems="center"
         justifyContent="flex-end"
       >
-        <ButtonMain
-          content="Sửa"
-          onClick={() =>
-            router.push({
-              pathname: '/promotions/edit',
-              hash: stringify({ id: id })
-            })
-          }
-        />
+        {type_id === 1 ? (
+          <ButtonMain
+            content="Nạp khuyến mãi"
+            // onClick
+          />
+        ) : type_id === 2 ? (
+          <ButtonMain
+            content="Tạo mã thưởng"
+            // onClick
+          />
+        ) : (
+          ''
+        )}
 
         <ButtonSecondary content="Chi tiết" onClick={() => onDetail(id)} />
 
@@ -370,6 +390,24 @@ const Promotions = () => {
             isOptionEqualToValue={(option, value) => option.id === value.id}
             onChange={v => setValue('reward_id', v || 0)}
             value={watch('reward_id')}
+            sx={!isMobile ? defaultSxFilterInput : defaultSx}
+            size={defaultSize}
+          />
+
+          <SelectFilter
+            label="Loại"
+            value={watch('type_id')}
+            onChange={v => setValue('type_id', v)}
+            dataSource={promotionTypes}
+            sx={!isMobile ? defaultSxFilterInput : defaultSx}
+            size={defaultSize}
+          />
+
+          <SelectFilter
+            label="Sử dụng"
+            value={watch('is_used')}
+            onChange={v => setValue('is_used', v)}
+            dataSource={isUseOptions}
             sx={!isMobile ? defaultSxFilterInput : defaultSx}
             size={defaultSize}
           />
@@ -511,11 +549,21 @@ const Promotions = () => {
                 onClick={onAdd}
               />
 
-              <CustomButton
-                content="Thêm mới đồng loạt"
-                theme="buttonCreateSm"
-                onClick={onAddMultiple}
-              />
+              {typeId === 1 ? (
+                <CustomButton
+                  content="Nạp khuyến mãi đồng loạt"
+                  theme="buttonCreateSm"
+                  sx={{ background: 'red', width: 'fit-content' }}
+                />
+              ) : typeId === 2 ? (
+                <CustomButton
+                  content="Tạo mã thưởng đồng loạt"
+                  theme="buttonCreateSm"
+                  sx={{ background: 'red', width: 'fit-content' }}
+                />
+              ) : (
+                ''
+              )}
             </Stack>
           </Stack>
         </form>
