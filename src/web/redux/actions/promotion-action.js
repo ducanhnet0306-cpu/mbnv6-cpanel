@@ -14,9 +14,16 @@ export const promotionsAction = {
   addPromotionMultiple: {
     ...createRequestTypes('PROMOTIONS_CREATE_MULTIPLE_PROMOTION')
   },
+  bulkDeposit: { ...createRequestTypes('PROMOTIONS_BULK_DEPOSIT') },
+  deposit: { ...createRequestTypes('PROMOTIONS_DEPOSIT') },
+  bulkCreateCoupon: { ...createRequestTypes('PROMOTIONS_BULK_CREATE_COUPON') },
+  createCoupon: { ...createRequestTypes('PROMOTIONS_CREATE_COUPON') },
 
   CLEAN_MESSAGE: 'PROMOTIONS_CLEAN_MESSAGE',
   cleanMessage: () => action(promotionsAction.CLEAN_MESSAGE),
+
+  RESET_STATE: 'PROMOTIONS_RESET_STATE',
+  resetState: () => action(promotionsAction.RESET_STATE),
 
   //Sage watchers
   saga: {
@@ -29,7 +36,11 @@ export const promotionsAction = {
         saga.watchEditPromotion,
         saga.watchDeletePromotion,
         saga.watchGetPromotion,
-        saga.watchAddPromotionMultiple
+        saga.watchAddPromotionMultiple,
+        saga.watchBulkDeposit,
+        saga.watchDeposit,
+        saga.watchBulkCreateCoupon,
+        saga.watchCreateCoupon
       ];
 
       yield utilAction.watchAll(items);
@@ -70,6 +81,25 @@ export const promotionsAction = {
         promotionsAction.addPromotionMultiple.REQUEST,
         addPromotionMultiple
       );
+    },
+
+    *watchBulkDeposit() {
+      yield takeEvery(promotionsAction.bulkDeposit.REQUEST, bulkDeposit);
+    },
+
+    *watchDeposit() {
+      yield takeEvery(promotionsAction.deposit.REQUEST, deposit);
+    },
+
+    *watchBulkCreateCoupon() {
+      yield takeEvery(
+        promotionsAction.bulkCreateCoupon.REQUEST,
+        bulkCreateCoupon
+      );
+    },
+
+    *watchCreateCoupon() {
+      yield takeEvery(promotionsAction.createCoupon.REQUEST, createCoupon);
     }
   }
 };
@@ -107,4 +137,24 @@ const getPromotion = utilAction.bind(
 const addPromotionMultiple = utilAction.bind(
   promotionsAction.addPromotionMultiple,
   promotionService.addPromotionMultiple
+);
+
+const bulkDeposit = utilAction.bind(
+  promotionsAction.bulkDeposit,
+  promotionService.bulkDeposit
+);
+
+const deposit = utilAction.bind(
+  promotionsAction.deposit,
+  promotionService.deposit
+);
+
+const bulkCreateCoupon = utilAction.bind(
+  promotionsAction.bulkCreateCoupon,
+  promotionService.bulkCreateCoupon
+);
+
+const createCoupon = utilAction.bind(
+  promotionsAction.createCoupon,
+  promotionService.createCoupon
 );

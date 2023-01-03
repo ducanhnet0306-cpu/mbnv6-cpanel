@@ -280,3 +280,10 @@ export const FilterKeys = {
   Streets: 'street',
   Promotions: 'promotions'
 };
+
+export const PromotionType = {
+  /** 1 - Nạp. */
+  Deposit: 1,
+  /** 2 - Tạo mã thưởng. */
+  CreateCoupon: 2
+};

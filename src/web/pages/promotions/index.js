@@ -6,9 +6,6 @@ import {
   DialogContent,
   DialogTitle,
   FormControl,
-  InputLabel,
-  MenuItem,
-  Select,
   Stack,
   TextField,
   Typography
@@ -37,6 +34,7 @@ import {
   DATE_RANGE_TYPES,
   FilterKeys,
   formatDateTime,
+  PromotionType,
   websites
 } from 'utils';
 import Head from 'next/head';
@@ -53,9 +51,14 @@ const defaultLimit = 20;
 const defaultSxFilterInput = { width: 550 };
 
 const promotionTypes = [
-  { value: 1, label: 'Nạp khuyến mãi' },
-  { value: 2, label: 'Tạo mã thưởng' }
+  { value: PromotionType.Deposit, label: 'Nạp khuyến mãi' },
+  { value: PromotionType.CreateCoupon, label: 'Tạo mã thưởng' }
 ];
+
+const ConfirmMessage = {
+  [PromotionType.Deposit]: 'Xác nhận tiếp tục Nạp khuyến mãi đồng loạt?',
+  [PromotionType.CreateCoupon]: 'Xác nhận tiếp tục Tạo mã thưởng đồng loạt?'
+};
 
 const BC_data = [{ label: 'Nạp khuyên mãi hoặc tạo mã thưởng' }];
 const BC_data_detail = [
@@ -106,8 +109,16 @@ const Promotions = () => {
 
   const { getRewards } = useSelector(x => x.coupon);
   const { rewards } = getRewards;
-  const { promotions, loading, message, total, promotion, deleteSucceed } =
-    useSelector(x => x.promotion);
+  const {
+    promotions,
+    loading,
+    message,
+    total,
+    promotion,
+    deleteSucceed,
+    is_continue,
+    need_refetch
+  } = useSelector(x => x.promotion);
 
   const [rangeDate, setRangeDate] = useState(defaultRangeDate);
   const [openDetail, setOpenDetail] = useState(false);
@@ -115,7 +126,8 @@ const Promotions = () => {
   const [openFilter, setOpenFilter] = useState(false);
   const [idForUpdate, setIdForUpdate] = useState();
   const [idForDetail, setIdForDetail] = useState();
-  const [typeId, setTypeId] = useState(1);
+  const [typeId, setTypeId] = useState(PromotionType.Deposit);
+  const [openConfirmContinue, setOpenConfirmContinue] = useState(false);
 
   const { reset, handleSubmit, getValues, setValue, control, watch } = useForm({
     defaultValues: defaultValues,
@@ -125,7 +137,10 @@ const Promotions = () => {
   /** Effect */
   // Clean Message
   useEffect(() => {
-    return () => dispatch(promotionsAction.cleanMessage());
+    return () => {
+      // dispatch(promotionsAction.cleanMessage());
+      dispatch(promotionsAction.resetState());
+    };
   }, []);
 
   useEffect(() => {
@@ -186,6 +201,21 @@ const Promotions = () => {
     }
   }, []);
 
+  // Sau khi nạp/tạo mã thưởng cần refetch.
+  useEffect(() => {
+    if (need_refetch) {
+      const data = getValues();
+      fetchData(data);
+    }
+  }, [need_refetch]);
+
+  // Hiện popup để người dùng xác nhận Tiếp tục Nạp/Tạo mã thưởng đồng loạt.
+  useEffect(() => {
+    if (is_continue) {
+      setOpenConfirmContinue(true);
+    }
+  }, [is_continue]);
+
   /** Function */
   const onAdd = () => {
     router.push({ pathname: '/promotions/add' });
@@ -207,7 +237,22 @@ const Promotions = () => {
     setOpenConfirmDelete(false);
   };
 
+  const onConfirmContinue = () => {
+    if (typeId === PromotionType.Deposit) {
+      bulkDeposit();
+    } else if (typeId === PromotionType.CreateCoupon) {
+      bulkCreateCoupon();
+    }
+    setOpenConfirmContinue(false);
+  };
+
+  const onCancelContinue = () => {
+    setOpenConfirmContinue(false);
+  };
+
   const fetchData = (data, isTotal = true) => {
+    setTypeId(data.type_id);
+
     if (data.offset < 0) data.offset = 0;
     setValue('offset', data.offset);
 
@@ -220,8 +265,7 @@ const Promotions = () => {
   };
 
   const onSubmit = data => {
-    fetchData(data);
-    setTypeId(data.type_id);
+    fetchData({ ...data, offset: 0 });
   };
 
   const handleChange = () => {
@@ -272,6 +316,38 @@ const Promotions = () => {
     setOpenFilter(true);
   };
 
+  const bulkDeposit = () => {
+    const data = getValues();
+    if (data.reward_id === 0) {
+      toast.warn(
+        'Cần chọn Chương trình thưởng cụ thể để Nạp khuyến mãi đồng loạt'
+      );
+      return;
+    }
+
+    dispatch(promotionsAction.bulkDeposit.request(data));
+  };
+
+  const deposit = id => {
+    dispatch(promotionsAction.deposit.request({ id }));
+  };
+
+  const bulkCreateCoupon = () => {
+    const data = getValues();
+    if (data.reward_id === 0) {
+      toast.warn(
+        'Cần chọn Chương trình thưởng cụ thể để Tạo mã thưởng đồng loạt'
+      );
+      return;
+    }
+
+    dispatch(promotionsAction.bulkCreateCoupon.request(data));
+  };
+
+  const createCoupon = id => {
+    dispatch(promotionsAction.createCoupon.request({ id }));
+  };
+
   /** Columns */
   const buttonGroup = item => {
     const { id } = item;
@@ -291,7 +367,7 @@ const Promotions = () => {
   };
 
   const renderButtonFunction = item => {
-    const { id, type_id } = item;
+    const { id, type_id, is_used } = item;
     return (
       <Stack
         direction="row"
@@ -299,19 +375,18 @@ const Promotions = () => {
         alignItems="center"
         justifyContent="flex-end"
       >
-        {type_id === 1 ? (
-          <ButtonMain
-            content="Nạp khuyến mãi"
-            // onClick
-          />
-        ) : type_id === 2 ? (
-          <ButtonMain
-            content="Tạo mã thưởng"
-            // onClick
-          />
-        ) : (
-          ''
-        )}
+        {is_used === false ? (
+          type_id === PromotionType.Deposit ? (
+            <ButtonMain content="Nạp khuyến mãi" onClick={() => deposit(id)} />
+          ) : type_id === PromotionType.CreateCoupon ? (
+            <ButtonMain
+              content="Tạo mã thưởng"
+              onClick={() => createCoupon(id)}
+            />
+          ) : (
+            ''
+          )
+        ) : null}
 
         <ButtonSecondary content="Chi tiết" onClick={() => onDetail(id)} />
 
@@ -435,6 +510,7 @@ const Promotions = () => {
       </>
     );
   };
+
   return (
     <>
       <Head>
@@ -549,17 +625,19 @@ const Promotions = () => {
                 onClick={onAdd}
               />
 
-              {typeId === 1 ? (
+              {typeId === PromotionType.Deposit ? (
                 <CustomButton
                   content="Nạp khuyến mãi đồng loạt"
                   theme="buttonCreateSm"
                   sx={{ background: 'red', width: 'fit-content' }}
+                  onClick={bulkDeposit}
                 />
-              ) : typeId === 2 ? (
+              ) : typeId === PromotionType.CreateCoupon ? (
                 <CustomButton
                   content="Tạo mã thưởng đồng loạt"
                   theme="buttonCreateSm"
                   sx={{ background: 'red', width: 'fit-content' }}
+                  onClick={bulkCreateCoupon}
                 />
               ) : (
                 ''
@@ -592,6 +670,14 @@ const Promotions = () => {
         data={idForUpdate}
         onConfirm={onConfirmDelete}
         onCancel={onCancelDelete}
+      />
+
+      <Confirmation
+        title="Xác nhận tiếp tục"
+        content={ConfirmMessage[typeId]}
+        open={openConfirmContinue}
+        onConfirm={onConfirmContinue}
+        onCancel={onCancelContinue}
       />
 
       {/** Popup Detail */}
