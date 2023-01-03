@@ -244,22 +244,6 @@ const Function = () => {
         BreadcrumbRender={<BreadCrumb options={[{ label: 'Chức năng' }]} />}
       >
         <BackdropLoading loading={loading} />
-        <CustomButton
-          theme="buttonCreateSm"
-          content="Thêm mới"
-          sx={{ mb: '10px' }}
-          onClick={e => {
-            e.preventDefault();
-            router.push(
-              {
-                pathname: '/functions/add',
-                hash: ''
-              },
-              null,
-              { shallow: true }
-            );
-          }}
-        />
 
         <Box fullWidth>
           <Stack
@@ -298,6 +282,23 @@ const Function = () => {
               theme="buttonSearchSm"
               content="Tìm kiếm"
               onClick={e => handlePost(e)}
+            />
+
+            <CustomButton
+              theme="buttonCreateSm"
+              content="Thêm mới"
+              sx={{ mb: '10px' }}
+              onClick={e => {
+                e.preventDefault();
+                router.push(
+                  {
+                    pathname: '/functions/add',
+                    hash: ''
+                  },
+                  null,
+                  { shallow: true }
+                );
+              }}
             />
           </Stack>
         </Box>

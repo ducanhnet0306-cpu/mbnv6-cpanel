@@ -165,13 +165,6 @@ export default function Templates() {
       <BackdropLoading loading={getLoading()} />
 
       <Page BreadcrumbRender={<BreadCrumb options={BC_data} />}>
-        <CustomButton
-          theme="buttonCreateSm"
-          content="Thêm mới"
-          sx={{ mb: '10px' }}
-          onClick={() => router.push(router.pathname + '/add')}
-        />
-
         <Box fullWidth>
           <form onSubmit={handleSubmit(onSubmit)}>
             <EachRowFilterWrapper isMobile={isMobile}>
@@ -214,6 +207,13 @@ export default function Templates() {
                   showOnlyStartIcon={isMobile}
                 />
               </ButtonFilterWrapper>
+
+              <CustomButton
+                theme="buttonCreateSm"
+                content="Thêm mới"
+                sx={{ mb: '10px' }}
+                onClick={() => router.push(router.pathname + '/add')}
+              />
             </EachRowFilterWrapper>
           </form>
         </Box>

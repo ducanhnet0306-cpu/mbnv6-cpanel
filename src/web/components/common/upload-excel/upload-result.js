@@ -20,7 +20,7 @@ const defaultProps = {
   onDelete: () => void 0
 };
 
-const UploadResultItem = ({ file, onDelete, index }) => {
+const UploadResultItem = ({ file, onDelete, index, is_delete }) => {
   const onDownload = () => {
     // Template lấy từ db lên cho phép click để download.
     if (file.type === TemplateFileType.Custom) {
@@ -36,7 +36,7 @@ const UploadResultItem = ({ file, onDelete, index }) => {
           aria-label="delete"
           onClick={() => onDelete(index)}
         >
-          <DeleteIcon />
+          {is_delete ? <DeleteIcon /> : ''}
         </IconButton>
       }
     >
@@ -52,7 +52,7 @@ const UploadResultItem = ({ file, onDelete, index }) => {
   );
 };
 
-const UploadResult = ({ files, onDelete }) => {
+const UploadResult = ({ files, onDelete, is_delete }) => {
   return (
     <List sx={{ width: 'fit-content' }}>
       {files.map((file, index) => (
@@ -61,6 +61,7 @@ const UploadResult = ({ files, onDelete }) => {
           index={index}
           file={file}
           onDelete={onDelete}
+          is_delete={is_delete}
         />
       ))}
     </List>

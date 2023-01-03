@@ -56,6 +56,7 @@ import cacheReducer from './cache-reducer';
 import seoTagReducer from './seo-tag-reducer';
 import moitStatsReducer from './moit-stats';
 import reportRevenueReducer from './report-revenue-reducer';
+import promotionReducer from './promotion-reducer';
 
 const rootReducer = combineReducers({
   city: cityReducer,
@@ -115,6 +116,7 @@ const rootReducer = combineReducers({
   seoTag: seoTagReducer,
   moitStats: moitStatsReducer,
   reportRevenue: reportRevenueReducer
+  promotion: promotionReducer
 });
 
 export default rootReducer;

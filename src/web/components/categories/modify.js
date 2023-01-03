@@ -99,6 +99,10 @@ const ModifyCategory = () => {
   }, [result]);
 
   useEffect(() => {
+    return () => dispatch(categoryAction.cleanMessage());
+  }, []);
+
+  useEffect(() => {
     const { content, type } = addCategory.message;
     if (type && id === undefined) toast(content, { type });
   }, [addCategory.message.type]);
@@ -107,6 +111,8 @@ const ModifyCategory = () => {
     const { type, content } = editCategory.message;
     if (type) toast(content, { type });
   }, [editCategory.message.type]);
+
+  console.log('editCategory.message: ', editCategory.message);
 
   // Functions.
   const getCategory = ({ id }) => {

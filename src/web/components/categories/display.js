@@ -105,6 +105,34 @@ function Actions({ item }) {
     setIdToDelete(null);
   };
 
+  const subCategories = e => {
+    e.preventDefault();
+    router.push(
+      {
+        pathname: '/categories/by-parent',
+        hash: stringify({
+          id,
+          status: status,
+          code,
+          name
+        })
+      },
+      null,
+      { shallow: true }
+    );
+    dispatch(
+      categoryAction.getCategoriesByParentId.request({
+        id,
+        status: status,
+        offset: 0
+      })
+    );
+    localStorage.setItem(
+      'subCategories',
+      JSON.stringify({ id, status: status, code, name })
+    );
+  };
+
   return (
     <>
       <Stack direction="row" justifyContent="flex-end" spacing={2}>
@@ -135,29 +163,7 @@ function Actions({ item }) {
         <CustomButton
           content="Chuyên mục con"
           size="small"
-          onClick={e => {
-            e.preventDefault();
-            router.push(
-              {
-                pathname: '/categories/by-parent',
-                hash: stringify({
-                  id,
-                  status: status,
-                  code,
-                  name
-                })
-              },
-              null,
-              { shallow: true }
-            );
-            dispatch(
-              categoryAction.getCategoriesByParentId.request({
-                id,
-                status: status,
-                offset: 0
-              })
-            );
-          }}
+          onClick={subCategories}
         />
       </Stack>
 
@@ -246,6 +252,7 @@ const DisplayCategories = () => {
   const {
     getCategoriesByParentId: { parent_id, results, loading, message, onDelete },
     getCategoryConfig: { getCategoryConfig },
+    editCategory,
     onToggle
   } = useSelector(state => state.category);
 
@@ -257,6 +264,7 @@ const DisplayCategories = () => {
     offset: 0,
     onToggle: onToggle
   });
+  const subCategories = JSON.parse(localStorage.getItem('subCategories'));
 
   const currentCategory = useMemo(() => {
     if (getCategoryConfig && parent_id !== 0) {
@@ -274,28 +282,22 @@ const DisplayCategories = () => {
 
   // Effects.
   useEffect(() => {
+    return () => dispatch(categoryAction.cleanMessage());
+  }, []);
+
+  useEffect(() => {
     if (parent_id === 0) {
       getCategoriesByParentId({
         id: parent_id,
         status: input.status,
         offset: input.offset
       });
-    } else {
-      router.push({
-        pathname: '/categories/by-parent',
-        hash: stringify({
-          id,
-          status: input.status,
-          code
-        })
+    } else if (subCategories) {
+      getCategoriesByParentId({
+        id: subCategories.id,
+        status: subCategories.status,
+        offset: input.offset
       });
-      dispatch(
-        categoryAction.getCategoriesByParentId.request({
-          id,
-          status: input.status,
-          offset: 0
-        })
-      );
     }
 
     dispatch(categoryAction.getCategoryConfig.request());
@@ -303,9 +305,15 @@ const DisplayCategories = () => {
 
   useEffect(() => {
     const { content, type } = message;
-    if (type && id !== undefined) toast(content, { type });
-    if (type === MSG_TYPES.SUCCESS) toast(content, { type });
+    if (type) toast(content, { type });
   }, [message.type]);
+
+  useEffect(() => {
+    const { type, content } = editCategory.message;
+    if (type) toast(content, { type });
+  }, [editCategory.message]);
+
+  console.log('editCategory.message: ', editCategory.message);
 
   useEffect(() => {
     if (onDelete)
@@ -398,7 +406,7 @@ const DisplayCategories = () => {
                   hash: stringify({
                     id: x.id,
                     status: input.status,
-                    code,
+                    code: x.code,
                     name: x.name
                   })
                 });
@@ -407,6 +415,15 @@ const DisplayCategories = () => {
                     id: x.id,
                     status: input.status,
                     offset: 0
+                  })
+                );
+                localStorage.setItem(
+                  'subCategories',
+                  JSON.stringify({
+                    id: x.id,
+                    status: input.status,
+                    code: x.code,
+                    name: x.name
                   })
                 );
               }}
@@ -422,7 +439,12 @@ const DisplayCategories = () => {
           sx={{ mb: '10px', mt: '10px' }}
           onClick={e => {
             let hash =
-              parent_id === 0 ? {} : { parent_id: id, parent_code: code };
+              parent_id === 0
+                ? {}
+                : {
+                    parent_id: subCategories.id,
+                    parent_code: subCategories.code
+                  };
 
             e.preventDefault();
             router.push(

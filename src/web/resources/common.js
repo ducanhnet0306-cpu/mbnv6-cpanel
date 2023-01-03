@@ -455,5 +455,12 @@ export const resources = {
     tranFailedIsRequired: 'Tổng số đơn hàng không thành công không được trống',
     quantityIsRequired: 'Số lượng giao dịch không được trống',
     amountIsRequired: 'Tổng giá trị giao dịch không được trống'
+  },
+
+  promotion: {
+    pageTitle: 'Nạp khuyên mãi hoặc tạo mã thưởng',
+    addPageTitle: 'Thêm mới',
+    addMultiplePageTitle: 'Thêm mới đồng loại',
+    updatePageTitle: 'Chỉnh sửa'
   }
 };

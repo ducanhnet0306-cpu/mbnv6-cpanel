@@ -6,7 +6,7 @@ const apiState = { loading: false, message: { ...DEFAULT_MSG }, result: null };
 const initialState = {
   getCoupons: { ...apiState },
   getTotalCoupons: { total: 0 },
-  getRewards: { ...apiState },
+  getRewards: { ...apiState, rewards: [] },
   getRewardTypes: { ...apiState },
   activeCoupon: { ...apiState },
   getRewardRules: { rewardRules: null, message: { ...DEFAULT_MSG } },
@@ -91,7 +91,8 @@ export default function couponReducer(state = initialState, action) {
         ...state,
         getRewards: {
           ...apiState,
-          result: [{ id: 0, name: 'Tất cả' }, ...response]
+          result: [{ id: 0, name: 'Tất cả' }, ...response],
+          rewards: [{ id: 0, name: 'Tất cả' }, ...response]
         }
       };
     }

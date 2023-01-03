@@ -198,22 +198,6 @@ const GetRoles = () => {
         }
       >
         <BackdropLoading loading={loading} />
-        <CustomButton
-          theme="buttonCreateSm"
-          content="Thêm mới"
-          sx={{ mb: '10px' }}
-          onClick={e => {
-            e.preventDefault();
-            router.push(
-              {
-                pathname: '/roles/add',
-                hash: ''
-              },
-              null,
-              { shallow: true }
-            );
-          }}
-        />
 
         <Box fullWidth>
           <Stack direction="row" spacing={2} alignItems="center">
@@ -234,6 +218,22 @@ const GetRoles = () => {
               theme="buttonSearchSm"
               onClick={() => handleGet()}
               showOnlyStartIcon={isMobile}
+            />
+            <CustomButton
+              theme="buttonCreateSm"
+              content="Thêm mới"
+              sx={{ mb: '10px' }}
+              onClick={e => {
+                e.preventDefault();
+                router.push(
+                  {
+                    pathname: '/roles/add',
+                    hash: ''
+                  },
+                  null,
+                  { shallow: true }
+                );
+              }}
             />
           </Stack>
         </Box>

@@ -279,4 +279,5 @@ export const FilterKeys = {
   StreetsUnapprove: 'streets-unapprove',
   Streets: 'street',
   ReportRevenues: 'report-revenues'
+  Promotions: 'promotions'
 };

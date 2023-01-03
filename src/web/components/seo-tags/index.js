@@ -4,6 +4,8 @@ import {
   Checkbox,
   FormControlLabel,
   FormGroup,
+  Radio,
+  RadioGroup,
   Stack,
   TextField
 } from '@mui/material';
@@ -26,8 +28,7 @@ import { useRouter } from 'next/router';
 import Head from 'next/head';
 
 const defaultSize = 'small';
-const defaultSx = { width: 300, background: 'white' };
-const labelCate = 'Là cấp con của chuyên mục';
+const defaultSx = { width: '100%', background: 'white' };
 
 const SeoTagSchema = yup
   .object()
@@ -79,21 +80,10 @@ const SeoTag = ({ isAdd }) => {
   const [categories_2, setCategories_2] = useState([]);
   const [categories_3, setCategories_3] = useState([]);
   const [categories_4, setCategories_4] = useState([]);
-  const [isDisableCate1, setIsDisableCate1] = useState(false);
-  const [isDisableCate2, setIsDisableCate2] = useState(false);
-  const [isDisableCate3, setIsDisableCate3] = useState(false);
-  const [isDisableCate4, setIsDisableCate4] = useState(false);
   const [openConfirm, setOpenConfirm] = useState(false);
   const [checkTags, setCheckTags] = useState(false);
-  const [isDisableCheckCate1, setIsDisableCheckCate1] = useState(false);
-  const [isDisableCheckCate2, setIsDisableCheckCate2] = useState(false);
-  const [isDisableCheckCate3, setIsDisableCheckCate3] = useState(false);
-  const [isDisableCheckCate4, setIsDisableCheckCate4] = useState(false);
-  const [checkCate1, setCheckCate1] = useState(false);
-  const [checkCate2, setCheckCate2] = useState(false);
-  const [checkCate3, setCheckCate3] = useState(false);
-  const [checkCate4, setCheckCate4] = useState(false);
-  const [params, setParams] = useState({});
+  const [checkCategories, setCheckCategories] = useState(false);
+  const [level, setLevel] = useState(1);
 
   const {
     control,
@@ -113,7 +103,6 @@ const SeoTag = ({ isAdd }) => {
     if (!categoriesConfigs) {
       dispatch(categoryAction.getCategoryConfig.request());
     }
-    dispatch(seoAction.getCategoryConfig.request());
   }, []);
 
   useEffect(() => {
@@ -124,28 +113,79 @@ const SeoTag = ({ isAdd }) => {
   }, []);
 
   useEffect(() => {
-    dispatch(
-      seoAction.getSeoTags.request({ category_id: watch('category_id') })
-    );
+    if (watch('category_id')) {
+      dispatch(
+        seoAction.getSeoTags.request({ category_id: watch('category_id') })
+      );
+    }
   }, [watch('category_id')]);
 
   useEffect(() => {
+    const data = getValues();
     if (!isAdd && seoTag) {
       reset({ ...defaultValues, ...seoTag });
+
+      // Lấy chuyên mục cấp 2 khi Chỉnh sửa
+      if (seoTag) {
+        const lv2Cate = categoriesConfigs[seoTag.category_id]?.childs || [];
+        const categoriesLv2 = [];
+        lv2Cate.forEach(category => {
+          categoriesLv2.push(categoriesConfigs[category]);
+        });
+        setCategories_2(categoriesLv2);
+      }
+
+      if (seoTag?.parent_id) {
+        setCheckTags(true);
+      } else {
+        setCheckTags(false);
+      }
+
+      if (seoTag?.subcategory_id) {
+        setCheckCategories(true);
+      } else {
+        setCheckTags(false);
+      }
     }
 
-    // Lấy chuyên mục cấp 2 khi Chỉnh sửa
-    if (seoTag) {
-      const lv2Cate = categoriesConfigs[seoTag.category_id]?.childs || [];
-      const categoriesLv2 = [];
-      lv2Cate.forEach(category => {
-        categoriesLv2.push(categoriesConfigs[category]);
-      });
-      setCategories_2(categoriesLv2);
-    }
+    console.log('data: ', data);
+  }, [seoTag]);
 
-    if (seoTag?.parent_id) {
-      setCheckTags(true);
+  useEffect(() => {
+    if (!isAdd) {
+      if (seoTag) {
+        let i = seoTag.subcategory_id;
+        const value = [];
+        while (categoriesConfigs[i]) {
+          const parent = categoriesConfigs[i]?.parent;
+          i = parent;
+          if (i === 0) break;
+          value.push(i);
+        }
+
+        if (value.length == 4) {
+        } else if (value.length == 3) {
+          setValue('subcategory_2', value[1]);
+          setValue('subcategory_3', value[0]);
+          setValue('subcategory_4', seoTag.subcategory_id);
+          getCategoriesLv3(watch('subcategory_2'));
+          getCategoriesLv4(watch('subcategory_3'));
+
+          setLevel(4);
+        } else if (value.length == 2) {
+          setValue('subcategory_2', value[0]);
+          setValue('subcategory_3', seoTag.subcategory_id);
+          getCategoriesLv3(watch('subcategory_2'));
+
+          setLevel(3);
+        } else if (value.length == 1) {
+          setValue('subcategory_2', seoTag.subcategory_id);
+
+          setLevel(2);
+        } else if (value.length == 0) {
+          setLevel(1);
+        }
+      }
     }
   }, [seoTag]);
 
@@ -175,6 +215,16 @@ const SeoTag = ({ isAdd }) => {
     }
   }, [categoriesConfigs]);
 
+  // Get data message.
+  useEffect(() => {
+    if (message.content) {
+      const { content, type } = message;
+      toast(content, { type });
+      handleClean();
+    }
+  }, [message]);
+
+  // Reset subcategory
   useEffect(() => {
     setValue('subcategory_2', '');
     setValue('subcategory_3', '');
@@ -190,75 +240,6 @@ const SeoTag = ({ isAdd }) => {
     setValue('subcategory_4', '');
   }, [isResetCategories_3]);
 
-  useEffect(() => {
-    if (checkCate1 === true) {
-      setIsDisableCheckCate2(true);
-      setIsDisableCheckCate3(true);
-      setIsDisableCheckCate4(true);
-      setIsDisableCate2(true);
-      setIsDisableCate3(true);
-      setIsDisableCate4(true);
-    } else {
-      setIsDisableCheckCate2(false);
-      setIsDisableCheckCate3(false);
-      setIsDisableCheckCate4(false);
-      setIsDisableCate2(false);
-      setIsDisableCate3(false);
-      setIsDisableCate4(false);
-    }
-  }, [checkCate1]);
-
-  useEffect(() => {
-    if (checkCate2 === true) {
-      setIsDisableCheckCate1(true);
-      setIsDisableCheckCate3(true);
-      setIsDisableCheckCate4(true);
-      setIsDisableCate3(true);
-      setIsDisableCate4(true);
-    } else {
-      setIsDisableCheckCate1(false);
-      setIsDisableCheckCate3(false);
-      setIsDisableCheckCate4(false);
-      setIsDisableCate3(false);
-      setIsDisableCate4(false);
-    }
-  }, [checkCate2]);
-
-  useEffect(() => {
-    if (checkCate3 === true) {
-      setIsDisableCheckCate1(true);
-      setIsDisableCheckCate2(true);
-      setIsDisableCheckCate4(true);
-      setIsDisableCate4(true);
-    } else {
-      setIsDisableCheckCate1(false);
-      setIsDisableCheckCate2(false);
-      setIsDisableCheckCate4(false);
-      setIsDisableCate4(false);
-    }
-  }, [checkCate3]);
-
-  useEffect(() => {
-    if (checkCate4 === true) {
-      setIsDisableCheckCate1(true);
-      setIsDisableCheckCate2(true);
-      setIsDisableCheckCate3(true);
-    } else {
-      setIsDisableCheckCate1(false);
-      setIsDisableCheckCate2(false);
-      setIsDisableCheckCate3(false);
-    }
-  }, [checkCate4]);
-
-  // Get data message.
-  useEffect(() => {
-    if (message.content) {
-      const { content, type } = message;
-      toast(content, { type });
-      handleClean();
-    }
-  }, [message]);
-
   // Functions.
   const getSeoTag = id => {
     dispatch(seoTagAction.getSeoTag.request({ id }));
@@ -269,19 +250,26 @@ const SeoTag = ({ isAdd }) => {
   };
 
   const onSubmit = (data, e) => {
-    let subcategory_id = '';
-    if (checkCate4) {
+    // Lấy subcategory theo thứ tự từ dưới lên
+    let subcategory_id = 0;
+    if (data.subcategory_4 > 0) {
       subcategory_id = data.subcategory_4;
-    } else if (checkCate3) {
+    } else if (data.subcategory_3 > 0) {
       subcategory_id = data.subcategory_3;
-    } else if (checkCate2) {
+    } else if (data.subcategory_2 > 0) {
       subcategory_id = data.subcategory_2;
-    } else if (checkCate1) {
-      subcategory_id = data.subcategory_1;
+    } else if (data.category_id > 0) {
+      subcategory_id = data.category_id;
     }
     if (isAdd) {
-      setOpenConfirm(true);
-      setParams({ ...data, subcategory_id: subcategory_id });
+      dispatch(
+        seoTagAction.addSeoTag.request({
+          ...data,
+          subcategory_id: subcategory_id
+        })
+      );
+      setCheckCategories(false);
+      setCheckTags(false);
     } else {
       dispatch(
         seoTagAction.putSeoTag.request({
@@ -293,13 +281,16 @@ const SeoTag = ({ isAdd }) => {
   };
 
   const onConfirmAdd = () => {
-    dispatch(seoTagAction.addSeoTag.request({ ...params }));
     reset({ ...defaultValues });
     setOpenConfirm(false);
   };
 
   const onBackToList = () => {
     router.back();
+  };
+
+  const handleChangeLevel = e => {
+    setLevel(e.target.value);
   };
 
   const onChangeCategories1 = v => {
@@ -312,9 +303,9 @@ const SeoTag = ({ isAdd }) => {
       setCategories_2(categoryItems_2);
     }
     setValue('category_id', v);
+    setIsResetCategories_1(getValues('category_id'));
     setCategories_3([]);
     setCategories_4([]);
-    setIsResetCategories_1(getValues('category_id'));
   };
 
   const onChangeCategories2 = v => {
@@ -343,20 +334,22 @@ const SeoTag = ({ isAdd }) => {
     setIsResetCategories_3(getValues('subcategory_3'));
   };
 
-  const onChangeCheckCate1 = e => {
-    setCheckCate1(e.target.checked);
+  const getCategoriesLv3 = id => {
+    const lv3Cate = categoriesConfigs[id]?.childs || [];
+    let categories3 = [];
+    lv3Cate.forEach(category => {
+      categories3.push(categoriesConfigs[category]);
+    });
+    setCategories_3(categories3);
   };
 
-  const onChangeCheckCate2 = e => {
-    setCheckCate2(e.target.checked);
-  };
-
-  const onChangeCheckCate3 = e => {
-    setCheckCate3(e.target.checked);
-  };
-
-  const onChangeCheckCate4 = e => {
-    setCheckCate4(e.target.checked);
+  const getCategoriesLv4 = id => {
+    const lv4Cate = categoriesConfigs[id]?.childs || [];
+    let categories4 = [];
+    lv4Cate.forEach(category => {
+      categories4.push(categoriesConfigs[category]);
+    });
+    setCategories_4(categories4);
   };
 
   return (
@@ -375,109 +368,19 @@ const SeoTag = ({ isAdd }) => {
         }
       >
         <form onSubmit={handleSubmit(onSubmit)}>
-          <Stack spacing={2}>
-            <Stack direction="row" spacing={2}>
-              <SelectFilter
-                label="Danh mục"
-                value={watch('category_id')}
-                onChange={v => onChangeCategories1(v)}
-                dataSource={categories_1}
-                sx={defaultSx}
-                size={defaultSize}
-                attribute={{ label: 'name', value: 'id' }}
-                error={!!errors.category_id}
-                errorMessage={errors.category_id?.message}
-                disabled={!isAdd}
-              />
-
-              <FormGroup>
-                <FormControlLabel
-                  control={
-                    <Checkbox
-                      onChange={onChangeCheckCate1}
-                      disabled={isDisableCheckCate1}
-                    />
-                  }
-                  label={labelCate}
-                />
-              </FormGroup>
-            </Stack>
-
-            <Stack direction="row" spacing={2}>
-              <SelectFilter
-                label="Cấp 2"
-                value={watch('subcategory_2')}
-                onChange={v => onChangeCategories2(v)}
-                dataSource={categories_2}
-                sx={defaultSx}
-                size={defaultSize}
-                attribute={{ label: 'name', value: 'id' }}
-                disabled={isDisableCate2}
-              />
-
-              <FormGroup>
-                <FormControlLabel
-                  control={
-                    <Checkbox
-                      onChange={onChangeCheckCate2}
-                      disabled={isDisableCheckCate2}
-                    />
-                  }
-                  label={labelCate}
-                />
-              </FormGroup>
-            </Stack>
-
-            <Stack direction="row" spacing={2}>
-              <SelectFilter
-                label="Cấp 3"
-                value={watch('subcategory_3')}
-                onChange={v => onChangeCategories3(v)}
-                dataSource={categories_3}
-                sx={defaultSx}
-                size={defaultSize}
-                attribute={{ label: 'name', value: 'id' }}
-                disabled={isDisableCate3}
-              />
-
-              <FormGroup>
-                <FormControlLabel
-                  control={
-                    <Checkbox
-                      onChange={onChangeCheckCate3}
-                      disabled={isDisableCheckCate3}
-                    />
-                  }
-                  label={labelCate}
-                />
-              </FormGroup>
-            </Stack>
-
-            <Stack direction="row" spacing={2}>
-              <SelectFilter
-                label="Cấp 4"
-                value={watch('subcategory_4')}
-                onChange={v => setValue('subcategory_4', v)}
-                dataSource={categories_4}
-                sx={defaultSx}
-                size={defaultSize}
-                attribute={{ label: 'name', value: 'id' }}
-                disabled={isDisableCate4}
-              />
-
-              <FormGroup>
-                <FormControlLabel
-                  control={
-                    <Checkbox
-                      onChange={onChangeCheckCate4}
-                      disabled={isDisableCheckCate4}
-                    />
-                  }
-                  label={labelCate}
-                />
-              </FormGroup>
-            </Stack>
-
+          <Stack spacing={2} maxWidth={500}>
+            <SelectFilter
+              label="Danh mục"
+              value={watch('category_id')}
+              onChange={v => onChangeCategories1(v)}
+              dataSource={categories_1}
+              sx={defaultSx}
+              size={defaultSize}
+              attribute={{ label: 'name', value: 'id' }}
+              error={!!errors.category_id}
+              errorMessage={errors.category_id?.message}
+              disabled={!isAdd}
+            />
             <FormGroup>
               <FormControlLabel
                 control={
@@ -499,6 +402,98 @@ const SeoTag = ({ isAdd }) => {
                   size={defaultSize}
                   sx={defaultSx}
                 />
+              )}
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    onChange={e => setCheckCategories(e.target.checked)}
+                    checked={checkCategories}
+                  />
+                }
+                label="Là cấp con của Chuyên mục"
+              />
+
+              {checkCategories && (
+                <Stack spacing={2}>
+                  <RadioGroup
+                    aria-labelledby="demo-radio-buttons-group-label"
+                    name="radio-buttons-group"
+                    value={level}
+                    onChange={e => handleChangeLevel(e)}
+                  >
+                    <Stack direction="row" justifyContent="space-between">
+                      <FormControlLabel
+                        value={1}
+                        control={<Radio />}
+                        label="Cấp 1"
+                      />
+                      <FormControlLabel
+                        value={2}
+                        control={<Radio />}
+                        label="Cấp 2"
+                      />
+                      <FormControlLabel
+                        value={3}
+                        control={<Radio />}
+                        label="Cấp 3"
+                      />
+                      <FormControlLabel
+                        value={4}
+                        control={<Radio />}
+                        label="Cấp 4"
+                      />
+                    </Stack>
+                  </RadioGroup>
+
+                  {level >= 1 && (
+                    <SelectFilter
+                      label="Cấp 1"
+                      value={watch('category_id')}
+                      onChange={v => onChangeCategories1(v)}
+                      dataSource={categories_1}
+                      sx={defaultSx}
+                      size={defaultSize}
+                      attribute={{ label: 'name', value: 'id' }}
+                      disabled={!isAdd}
+                    />
+                  )}
+
+                  {level >= 2 && (
+                    <SelectFilter
+                      label="Cấp 2"
+                      value={watch('subcategory_2')}
+                      onChange={v => onChangeCategories2(v)}
+                      dataSource={categories_2}
+                      sx={defaultSx}
+                      size={defaultSize}
+                      attribute={{ label: 'name', value: 'id' }}
+                    />
+                  )}
+
+                  {level >= 3 && (
+                    <SelectFilter
+                      label="Cấp 3"
+                      value={watch('subcategory_3')}
+                      onChange={v => onChangeCategories3(v)}
+                      dataSource={categories_3}
+                      sx={defaultSx}
+                      size={defaultSize}
+                      attribute={{ label: 'name', value: 'id' }}
+                    />
+                  )}
+
+                  {level >= 4 && (
+                    <SelectFilter
+                      label="Cấp 4"
+                      value={watch('subcategory_4')}
+                      onChange={v => setValue('subcategory_4', v)}
+                      dataSource={categories_4}
+                      sx={defaultSx}
+                      size={defaultSize}
+                      attribute={{ label: 'name', value: 'id' }}
+                    />
+                  )}
+                </Stack>
               )}
             </FormGroup>
 
@@ -545,7 +540,7 @@ const SeoTag = ({ isAdd }) => {
                 />
               )}
             />
-            <Stack direction="row" spacing={2}>
+            <Stack direction="row" spacing={2} justifyContent="space-between">
               <CustomButton
                 content="Quay lại"
                 theme="buttonBackSm"
@@ -553,9 +548,9 @@ const SeoTag = ({ isAdd }) => {
               />
 
               <CustomButton
-                content="Lưu"
+                content={isAdd ? 'Thêm mới' : 'Chỉnh sửa'}
+                theme={isAdd ? 'buttonCreateSm' : 'buttonUpdateSm'}
                 type="submit"
-                disabled={!isDirty || isSubmitting}
               />
             </Stack>
           </Stack>

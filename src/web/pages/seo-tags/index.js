@@ -164,7 +164,7 @@ const SeoTags = () => {
   const renderActions = item => {
     const { id } = item;
     return (
-      <Stack direction="row" spacing={2} justifyContent="center">
+      <Stack direction="row" spacing={2} justifyContent="flex-end">
         <CustomButton
           content="Sửa"
           sx={{ background: '#0096FF' }}
@@ -253,13 +253,6 @@ const SeoTags = () => {
       <BackdropLoading loading={loading} />
 
       <Page BreadcrumbRender={<BreadCrumb options={[{ label: 'Seo tags' }]} />}>
-        <CustomButton
-          theme="buttonCreateSm"
-          content="Thêm mới"
-          sx={{ mb: '10px' }}
-          onClick={() => router.push(router.pathname + '/add')}
-        />
-
         <Stack mb={1}>
           <form onSubmit={handleSubmit(onSubmit)}>
             <EachRowFilterWrapper isMobile={isMobile}>
@@ -278,6 +271,14 @@ const SeoTags = () => {
                   type="submit"
                   content="Tìm kiếm"
                   theme="buttonSearchSm"
+                  showOnlyStartIcon={isMobile}
+                  sx={isMobile ? { width: '35%' } : null}
+                />
+
+                <CustomButton
+                  theme="buttonCreateSm"
+                  content="Thêm mới"
+                  onClick={() => router.push(router.pathname + '/add')}
                   showOnlyStartIcon={isMobile}
                   sx={isMobile ? { width: '35%' } : null}
                 />

@@ -56,3 +56,4 @@ export * from './cache-action';
 export * from './moit-stats';
 export * from './seo-tag-action';
 export * from './report-revenue-action';
+export * from './promotion-action';
