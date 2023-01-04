@@ -6,6 +6,7 @@ import {
   defaultDateFormat,
   formatDateTime,
   MSG_TYPES,
+  PromotionType,
   TemplateFileType,
   websites
 } from 'utils';
@@ -14,18 +15,15 @@ import {
   BackdropLoading,
   ComboBox,
   CustomButton,
+  MoneyTextBox,
+  NumberInput,
   SelectFilter,
+  Textarea,
   UploadExcel
 } from 'components/common';
 import { BreadCrumb, Page } from 'components/layout/common';
 import { Controller, useForm } from 'react-hook-form';
-import {
-  Checkbox,
-  FormControlLabel,
-  Stack,
-  TextareaAutosize,
-  TextField
-} from '@mui/material';
+import { Checkbox, FormControlLabel, Stack, TextField } from '@mui/material';
 import { couponAction, promotionsAction, templateAction } from 'redux/actions';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -37,8 +35,8 @@ const defaultSx = { width: '100%', background: 'white' };
 const defaultSize = 'small';
 
 const promotionTypes = [
-  { value: 1, label: 'Nạp khuyến mãi' },
-  { value: 2, label: 'Tạo mã thưởng' }
+  { value: PromotionType.Deposit, label: 'Nạp khuyến mãi' },
+  { value: PromotionType.CreateCoupon, label: 'Tạo mã thưởng' }
 ];
 const siteOptions = [...websites];
 
@@ -54,7 +52,13 @@ const schema = yup.object().shape({
       'Số điện thoại phải từ 10 đến 11 số và bắt đầu bằng số 0'
     ),
   bonus: yup.number().typeError('Bạn chưa nhập số tiền thưởng'),
-  amount: yup.number().typeError('Bạn chưa nhập số tiền')
+  amount: yup
+    .number()
+    .typeError('Bạn chưa nhập số tiền')
+    .when('coupon_is_percent', {
+      is: true,
+      then: s => s.max(100, 'Giá trị mã thưởng không được vượt quá 100%')
+    })
 });
 
 const schemaAddMultiple = yup.object().shape({
@@ -84,7 +88,7 @@ const PromotionModify = ({ isAdd, isAddMultiple, isEdit }) => {
   const { promotion, loading, message } = useSelector(x => x.promotion);
   const { getRewards } = useSelector(x => x.coupon);
   const {
-    getTemplate: { template, message: getTemplateMessage }
+    getTemplate: { template }
   } = useSelector(s => s.template);
 
   const { rewards } = getRewards;
@@ -96,10 +100,9 @@ const PromotionModify = ({ isAdd, isAddMultiple, isEdit }) => {
     handleSubmit,
     control,
     setValue,
-    getValues,
     reset,
     watch,
-    formState: { errors, isDirty }
+    formState: { errors }
   } = useForm({
     defaultValues: defaultValues,
     resolver: !isAddMultiple
@@ -107,6 +110,8 @@ const PromotionModify = ({ isAdd, isAddMultiple, isEdit }) => {
       : yupResolver(schemaAddMultiple),
     mode: 'onBlur'
   });
+
+  const { coupon_is_percent, type_id } = watch();
 
   /** ---------------Effect--------------- */
   useEffect(() => {
@@ -292,7 +297,7 @@ const PromotionModify = ({ isAdd, isAddMultiple, isEdit }) => {
 
                 <SelectFilter
                   label="Loại"
-                  value={watch('type_id')}
+                  value={type_id}
                   onChange={v => setValue('type_id', v)}
                   dataSource={promotionTypes}
                   sx={defaultSx}
@@ -324,109 +329,106 @@ const PromotionModify = ({ isAdd, isAddMultiple, isEdit }) => {
                   )}
                 />
 
-                <Controller
-                  name="amount"
-                  control={control}
-                  render={({ field }) => (
-                    <TextField
-                      {...field}
-                      type="number"
+                {type_id === PromotionType.Deposit && (
+                  <>
+                    <MoneyTextBox
+                      value={watch('amount')}
+                      onChange={value =>
+                        setValue('amount', value, { shouldDirty: true })
+                      }
+                      error={!!errors.amount}
+                      helperText={errors.amount?.message}
+                      size={defaultSize}
+                      sx={defaultSx}
                       label="Số tiền"
-                      sx={defaultSx}
-                      size={defaultSize}
-                      id={field.name}
-                      value={field.value || ''}
-                      inputProps={{ maxLength: 100 }}
-                      error={!!errors?.amount}
-                      helperText={errors?.amount ? errors?.amount?.message : ''}
-                      inputRef={field.ref}
                     />
-                  )}
-                />
 
-                <Controller
-                  name="bonus"
-                  control={control}
-                  render={({ field }) => (
-                    <TextField
-                      {...field}
-                      type="number"
+                    <MoneyTextBox
+                      value={watch('bonus')}
+                      onChange={value =>
+                        setValue('bonus', value, { shouldDirty: true })
+                      }
+                      error={!!errors.bonus}
+                      helperText={errors.bonus?.message}
+                      size={defaultSize}
+                      sx={defaultSx}
                       label="Số tiền thưởng"
-                      sx={defaultSx}
-                      size={defaultSize}
-                      id={field.name}
-                      value={field.value || ''}
-                      inputProps={{ maxLength: 100 }}
-                      error={!!errors?.bonus}
-                      helperText={errors?.bonus ? errors?.bonus?.message : ''}
-                      inputRef={field.ref}
                     />
-                  )}
-                />
+                  </>
+                )}
 
-                <Controller
-                  name="coupon_expired_date"
-                  control={control}
-                  render={({ field }) => (
-                    <DatePicker
-                      {...field}
-                      label="Ngày hết hạn"
-                      inputFormat={defaultDateFormat}
-                      onChange={newDate => field.onChange(newDate)}
-                      minDate={!isEdit ? new Date() : ''}
-                      renderInput={params => (
-                        <TextField
-                          {...params}
-                          size={defaultSize}
-                          sx={defaultSx}
-                        />
-                      )}
-                    />
-                  )}
-                />
+                {type_id === PromotionType.CreateCoupon && (
+                  <>
+                    <Stack direction="row" gap={1}>
+                      <Controller
+                        name="amount"
+                        control={control}
+                        render={({ field }) => (
+                          <NumberInput
+                            {...field}
+                            label="Giá trị mã thưởng"
+                            sx={defaultSx}
+                            size={defaultSize}
+                            error={!!errors?.amount}
+                            helperText={errors.amount?.message}
+                            suffix={coupon_is_percent ? ' %' : ''}
+                          />
+                        )}
+                      />
 
-                <Controller
-                  name="description"
-                  control={control}
-                  render={({ field }) => (
-                    <TextField
-                      {...field}
-                      label="Mô tả"
-                      sx={defaultSx}
-                      size={defaultSize}
-                      id={field.name}
-                      value={field.value || ''}
-                      InputProps={{
-                        inputComponent: TextareaAutosize,
-                        inputProps: {
-                          minRows: 7,
-                          style: {
-                            resize: 'auto'
-                          }
+                      <FormControlLabel
+                        label="Sử dụng %"
+                        sx={{
+                          minWidth: 'fit-content',
+                          alignSelf: 'flex-start'
+                        }}
+                        control={
+                          <Controller
+                            name="coupon_is_percent"
+                            control={control}
+                            render={({ field }) => (
+                              <Checkbox
+                                {...field}
+                                checked={field.value}
+                                onChange={e => field.onChange(e.target.checked)}
+                              />
+                            )}
+                          />
                         }
-                      }}
-                      multiline
-                      maxRows={5}
-                      inputRef={field.ref}
-                    />
-                  )}
-                />
+                      />
+                    </Stack>
 
-                <FormControlLabel
-                  control={
                     <Controller
-                      name="coupon_is_percent"
+                      name="coupon_expired_date"
                       control={control}
                       render={({ field }) => (
-                        <Checkbox
+                        <DatePicker
                           {...field}
-                          checked={field.value}
-                          onChange={e => field.onChange(e.target.checked)}
+                          label="Hạn sử dụng"
+                          inputFormat={defaultDateFormat}
+                          onChange={newDate => field.onChange(newDate)}
+                          minDate={!isEdit ? new Date() : ''}
+                          renderInput={params => (
+                            <TextField
+                              {...params}
+                              size={defaultSize}
+                              sx={defaultSx}
+                            />
+                          )}
                         />
                       )}
                     />
-                  }
-                  label="Phần trăm"
+                  </>
+                )}
+
+                <Textarea
+                  label="Mô tả"
+                  minRows={7}
+                  variant="outlined"
+                  width={'100%'}
+                  sx={{ background: 'white' }}
+                  value={watch('description')}
+                  onChange={e => setValue('description', e.target.value)}
                 />
               </>
             ) : (
@@ -447,25 +449,6 @@ const PromotionModify = ({ isAdd, isAddMultiple, isEdit }) => {
                   width={defaultSx.width}
                 />
               </>
-            )}
-
-            {!isEdit && !isAddMultiple && (
-              <FormControlLabel
-                control={
-                  <Controller
-                    name="is_used"
-                    control={control}
-                    render={({ field }) => (
-                      <Checkbox
-                        {...field}
-                        checked={field.value}
-                        onChange={e => field.onChange(e.target.checked)}
-                      />
-                    )}
-                  />
-                }
-                label="Sử dụng"
-              />
             )}
 
             <Stack

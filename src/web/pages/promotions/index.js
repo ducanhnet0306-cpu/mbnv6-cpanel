@@ -34,6 +34,7 @@ import {
   DATE_RANGE_TYPES,
   FilterKeys,
   formatDateTime,
+  formatNumber,
   PromotionType,
   websites
 } from 'utils';
@@ -75,8 +76,8 @@ const siteOptions = [...websites];
 
 const isUseOptions = [
   { label: 'Tất cả', value: 'all' },
-  { label: 'Đã sử dụng', value: 'used' },
-  { label: 'Chưa sử dụng', value: 'unused' }
+  { label: 'Đã sử dụng', value: 'true' },
+  { label: 'Chưa sử dụng', value: 'false' }
 ];
 
 const defaultRangeDate = {
@@ -398,7 +399,15 @@ const Promotions = () => {
   const columns = [
     { id: 'index', type: 'index', label: 'Stt', minWidth: 20 },
     { label: 'Số điện thoại', id: 'mobile', minWidth: 100 },
-    { label: 'Số tiền', id: 'amount', minWidth: 100 },
+    {
+      label: 'Số tiền',
+      id: 'amount',
+      minWidth: 100,
+      render: row => {
+        const { amount, coupon_is_percent } = row;
+        return coupon_is_percent ? amount + '%' : formatNumber(amount);
+      }
+    },
     {
       label: 'Loại',
       id: 'type_id',
@@ -407,7 +416,12 @@ const Promotions = () => {
         <>{promotionTypes.find(x => x.value === item.type_id)?.label}</>
       )
     },
-    { label: 'Số tiền thưởng', id: 'bonus', minWidth: 130 },
+    {
+      label: 'Số tiền thưởng',
+      id: 'bonus',
+      minWidth: 130,
+      render: row => formatNumber(row.bonus)
+    },
     {
       label: 'Sử dụng',
       id: 'is_used',
