@@ -118,13 +118,18 @@ const ReportRevenues = () => {
     return [
       { id: 'index', type: CellTypes.Index, label: 'STT', minWidth: 70 },
       {
+        id: 'user_name',
+        label: 'Tên tài khoản',
+        minWidth: 90
+      },
+      {
         id: 'full_name',
         label: 'Tên nhân viên',
         minWidth: 90
       },
       {
-        id: 'user_name',
-        label: 'Tên nhân viên',
+        id: 'code',
+        label: 'Mã nhân viên',
         minWidth: 90
       },
       {
