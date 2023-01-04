@@ -57,6 +57,7 @@ import {
   cacheAction,
   seoTagAction,
   moitStatsAction,
+  reportRevenueAction
   promotionsAction
 } from './actions';
 
@@ -119,6 +120,7 @@ function* rootSaga() {
     call(cacheAction.saga.watchAll),
     call(seoTagAction.saga.watchAll),
     call(moitStatsAction.saga.watchAll),
+    call(reportRevenueAction.saga.watchAll)
     call(promotionsAction.saga.watchAll)
   ]);
 }

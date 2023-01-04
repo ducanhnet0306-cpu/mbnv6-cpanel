@@ -53,4 +53,5 @@ export * from './template-services';
 export * from './classified-blog-services';
 export * from './cache-services';
 export * from './seo-tag-services';
+export * from './report-revenue-services';
 export * from './promotion-service';

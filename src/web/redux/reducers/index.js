@@ -55,6 +55,7 @@ import classifiedBlogReducer from './classified-blog-reducer';
 import cacheReducer from './cache-reducer';
 import seoTagReducer from './seo-tag-reducer';
 import moitStatsReducer from './moit-stats';
+import reportRevenueReducer from './report-revenue-reducer';
 import promotionReducer from './promotion-reducer';
 
 const rootReducer = combineReducers({
@@ -114,6 +115,7 @@ const rootReducer = combineReducers({
   cache: cacheReducer,
   seoTag: seoTagReducer,
   moitStats: moitStatsReducer,
+  reportRevenue: reportRevenueReducer
   promotion: promotionReducer
 });
 
