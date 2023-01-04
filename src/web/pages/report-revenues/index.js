@@ -221,7 +221,7 @@ const ReportRevenues = () => {
             name="request_id"
             options={[...defaultCompact, ...compactCpanels]}
             defaultValue={
-              self ?? self.is_operator
+              self.is_operator
                 ? { id: 0, user_name: 'Tất cả' }
                 : { id: self.id, user_name: self.user_name }
             }
@@ -232,14 +232,13 @@ const ReportRevenues = () => {
             isOptionEqualToValue={(option, value) => option.id === value.id}
             style={defaultSx}
             size={defaultSize}
-            disabled={self ?? self.is_operator ? false : true}
+            disabled={self.is_operator ? false : true}
             onChange={(_event, newCompactCpanels) => {
               if (newCompactCpanels) {
                 setValue('request_id', newCompactCpanels.id);
               }
             }}
           />
-
           <CustomButton
             content="Tìm kiếm"
             theme="buttonSearchSm"
