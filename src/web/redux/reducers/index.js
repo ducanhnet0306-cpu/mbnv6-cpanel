@@ -115,7 +115,7 @@ const rootReducer = combineReducers({
   cache: cacheReducer,
   seoTag: seoTagReducer,
   moitStats: moitStatsReducer,
-  reportRevenue: reportRevenueReducer
+  reportRevenue: reportRevenueReducer,
   promotion: promotionReducer
 });
 
