@@ -37,7 +37,6 @@ export default function reportRevenuesReducer(state = initialState, action) {
 
     case reportRevenueAction.getReportRevenues.SUCCESS:
       const { items, total } = response;
-      console.log(response);
       const pageInfo = getPageInfo(p.offset, p.limit, total);
       const reportRevenuesItems = items.map((item, index) => ({
         ...item,
