@@ -13,5 +13,10 @@ export const promotionService = {
   deletePromotion: p => usePrivateApi().delete(`promotions/${p.id}`),
   getPromotion: p => usePrivateApi().get(`promotions/${p.id}/detail`),
   addPromotionMultiple: p =>
-    usePrivateApi().upload('promotions/multi-import', p)
+    usePrivateApi().upload('promotions/multi-import', p),
+  bulkDeposit: p => usePrivateApi().post('promotions/bulk-deposit', p),
+  deposit: p => usePrivateApi().post(`promotions/${p.id}/deposit`, p),
+  bulkCreateCoupon: p =>
+    usePrivateApi().post('promotions/bulk-create-coupon', p),
+  createCoupon: p => usePrivateApi().post(`promotions/${p.id}/create-coupon`, p)
 };

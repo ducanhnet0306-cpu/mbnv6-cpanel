@@ -7,7 +7,11 @@ export const initialState = {
   loading: false,
   deleteSucceed: false,
   message: { ...DEFAULT_MSG },
-  promotion: []
+  promotion: [],
+  /** Cần re-fetch danh sách promotions? */
+  need_refetch: false,
+  /** Còn dữ liệu để nạp/tạo khuyến mãi đồng loạt? */
+  is_continue: false
 };
 
 export default function promotionReducer(state = initialState, action) {
@@ -175,6 +179,112 @@ export default function promotionReducer(state = initialState, action) {
         message: { type: MSG_TYPES.ERROR, content: error?.message }
       };
 
+    // Bulk deposit.
+    case promotionsAction.bulkDeposit.REQUEST:
+      return {
+        ...state,
+        loading: true,
+        message: { ...DEFAULT_MSG },
+        is_continue: false,
+        need_refetch: false
+      };
+
+    case promotionsAction.bulkDeposit.SUCCESS:
+      return {
+        ...state,
+        loading: false,
+        message: {
+          type: MSG_TYPES.SUCCESS,
+          content: response.message || 'Thành công'
+        },
+        is_continue: response.is_continue,
+        need_refetch: true
+      };
+
+    case promotionsAction.bulkDeposit.FAILURE:
+      return {
+        ...state,
+        loading: false,
+        message: { type: MSG_TYPES.ERROR, content: error?.message }
+      };
+
+    // Deposit.
+    case promotionsAction.deposit.REQUEST:
+      return {
+        ...state,
+        loading: true,
+        message: { ...DEFAULT_MSG },
+        need_refetch: false
+      };
+
+    case promotionsAction.deposit.SUCCESS:
+      return {
+        ...state,
+        loading: false,
+        message: { type: MSG_TYPES.SUCCESS, content: response.message },
+        need_refetch: true
+      };
+
+    case promotionsAction.deposit.FAILURE:
+      return {
+        ...state,
+        loading: false,
+        message: { type: MSG_TYPES.ERROR, content: error?.message }
+      };
+
+    // Bulk create coupon.
+    case promotionsAction.bulkCreateCoupon.REQUEST:
+      return {
+        ...state,
+        loading: true,
+        message: { ...DEFAULT_MSG },
+        is_continue: false,
+        need_refetch: false
+      };
+
+    case promotionsAction.bulkCreateCoupon.SUCCESS:
+      return {
+        ...state,
+        loading: false,
+        message: {
+          type: MSG_TYPES.SUCCESS,
+          content: response.message || 'Thành công'
+        },
+        is_continue: response.is_continue,
+        need_refetch: true
+      };
+
+    case promotionsAction.bulkCreateCoupon.FAILURE:
+      return {
+        ...state,
+        loading: false,
+        message: { type: MSG_TYPES.ERROR, content: error?.message }
+      };
+
+    // Create coupon.
+    case promotionsAction.createCoupon.REQUEST:
+      return {
+        ...state,
+        loading: true,
+        message: { ...DEFAULT_MSG },
+        need_refetch: false
+      };
+
+    case promotionsAction.createCoupon.SUCCESS:
+      return {
+        ...state,
+        loading: false,
+        message: { type: MSG_TYPES.SUCCESS, content: response.message },
+        need_refetch: true
+      };
+
+    case promotionsAction.createCoupon.FAILURE:
+      return {
+        ...state,
+        loading: false,
+        message: { type: MSG_TYPES.ERROR, content: error?.message }
+      };
+
     // Clean message
     case promotionsAction.CLEAN_MESSAGE:
       return {
@@ -182,6 +292,10 @@ export default function promotionReducer(state = initialState, action) {
         loading: false,
         message: { ...DEFAULT_MSG }
       };
+
+    // Reset state.
+    case promotionsAction.RESET_STATE:
+      return { ...initialState };
 
     default:
       return state;

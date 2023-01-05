@@ -281,3 +281,10 @@ export const FilterKeys = {
   ReportRevenues: 'report-revenues',
   Promotions: 'promotions'
 };
+
+export const PromotionType = {
+  /** 1 - Nạp. */
+  Deposit: 1,
+  /** 2 - Tạo mã thưởng. */
+  CreateCoupon: 2
+};
