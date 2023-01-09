@@ -135,6 +135,8 @@ const Promotions = () => {
     mode: 'onBlur'
   });
 
+  const { type_id } = watch();
+
   /** Effect */
   // Clean Message
   useEffect(() => {
@@ -396,11 +398,33 @@ const Promotions = () => {
     );
   };
 
-  const columns = [
+  const columnsDeposit = [
+    { id: 'index', type: 'index', label: 'Stt', minWidth: 20 },
+    { label: 'Số điện thoại', id: 'mobile', minWidth: 100 },
+    { label: 'Số tiền', id: 'amount', minWidth: 100 },
+    { label: 'Số tiền khuyến mãi', id: 'bonus', minWidth: 130 },
+    {
+      label: 'Sử dụng',
+      id: 'is_used',
+      minWidth: 100,
+      type: 'checkbox',
+      align: 'center'
+    },
+    { label: 'Mã giao dịch', id: 'tran_code', minWidth: 130 },
+    { label: 'Mô tả', id: 'description', minWidth: 170 },
+    {
+      label: 'Thao tác',
+      id: 'functions',
+      align: 'right',
+      render: item => renderButtonFunction(item)
+    }
+  ];
+
+  const columnsCoupon = [
     { id: 'index', type: 'index', label: 'Stt', minWidth: 20 },
     { label: 'Số điện thoại', id: 'mobile', minWidth: 100 },
     {
-      label: 'Số tiền',
+      label: 'Giá trị khuyến mãi',
       id: 'amount',
       minWidth: 100,
       render: row => {
@@ -409,27 +433,12 @@ const Promotions = () => {
       }
     },
     {
-      label: 'Loại',
-      id: 'type_id',
-      minWidth: 50,
-      render: item => (
-        <>{promotionTypes.find(x => x.value === item.type_id)?.label}</>
-      )
-    },
-    {
-      label: 'Số tiền thưởng',
-      id: 'bonus',
-      minWidth: 130,
-      render: row => formatNumber(row.bonus)
-    },
-    {
       label: 'Sử dụng',
       id: 'is_used',
       minWidth: 100,
       type: 'checkbox',
       align: 'center'
     },
-    { label: 'Mã thanh toán', id: 'tran_code', minWidth: 130 },
     { label: 'Mã khuyến mãi', id: 'coupon', minWidth: 130 },
     {
       label: 'Ngày hết hạn',
@@ -643,14 +652,22 @@ const Promotions = () => {
                 <CustomButton
                   content="Nạp khuyến mãi đồng loạt"
                   theme="buttonCreateSm"
-                  sx={{ background: 'red', width: 'fit-content' }}
+                  sx={{
+                    background: 'red',
+                    width: 'fit-content',
+                    ':hover': { color: 'white', background: '#E0144C' }
+                  }}
                   onClick={bulkDeposit}
                 />
               ) : typeId === PromotionType.CreateCoupon ? (
                 <CustomButton
                   content="Tạo mã thưởng đồng loạt"
                   theme="buttonCreateSm"
-                  sx={{ background: 'red', width: 'fit-content' }}
+                  sx={{
+                    background: 'red',
+                    width: 'fit-content',
+                    ':hover': { color: 'white', background: '#E0144C' }
+                  }}
                   onClick={bulkCreateCoupon}
                 />
               ) : (
@@ -667,7 +684,9 @@ const Promotions = () => {
         >
           <SimpleTable
             rows={promotions}
-            columns={columns}
+            columns={
+              typeId === PromotionType.Deposit ? columnsDeposit : columnsCoupon
+            }
             count={Math.ceil(total / defaultLimit)}
             page={1 + Math.floor(watch('offset') / defaultLimit)}
             total={total}
