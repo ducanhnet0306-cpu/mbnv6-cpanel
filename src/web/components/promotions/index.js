@@ -52,14 +52,6 @@ const schema = yup.object().shape({
       'Số điện thoại phải từ 10 đến 11 số và bắt đầu bằng số 0'
     ),
   bonus: yup.number().typeError('Bạn chưa nhập số tiền thưởng'),
-  // amount: yup
-  //   .number()
-  //   .typeError('Bạn chưa nhập số tiền')
-  //   .when('coupon_is_percent', {
-  //     is: true,
-  //     then: s => s.max(100, 'Giá trị mã thưởng không được vượt quá 100%')
-  //   }),
-
   is_coupon: yup.bool(),
   amount: yup
     .string()
@@ -73,7 +65,7 @@ const schema = yup.object().shape({
         return yup
           .number()
           .typeError('Bạn chưa nhập số tiền')
-          .min(20000, 'Số tiền phải lớn hơn 20.000đ');
+          .min(1000, 'Số tiền phải lớn hơn 1.000đ');
       } else if (!couponIsPercent && is_coupon) {
         return yup.number().typeError('Bạn chưa nhập giá trị mã thưởng');
       }
@@ -115,6 +107,7 @@ const PromotionModify = ({ isAdd, isAddMultiple, isEdit }) => {
 
   const [file, setFile] = useState([]);
   const [templates, setTemplates] = useState([]);
+  const [templateId, setTemplateId] = useState();
 
   const {
     handleSubmit,
@@ -141,10 +134,25 @@ const PromotionModify = ({ isAdd, isAddMultiple, isEdit }) => {
     return () => dispatch(couponAction.resetState);
   }, []);
 
+  // Bỏ option [Tất cả] khi Add & Edit
+  useEffect(() => {
+    if (rewards) {
+      rewards.shift();
+    }
+  }, [rewards]);
+
   // Get sample template
   useEffect(() => {
-    dispatch(templateAction.getTemplate.request({ id: 100 }));
-  }, []);
+    if (type_id === PromotionType.Deposit) {
+      setTemplateId(100);
+    } else {
+      setTemplateId(61);
+    }
+
+    if (templateId) {
+      dispatch(templateAction.getTemplate.request({ id: templateId }));
+    }
+  }, [type_id]);
 
   useEffect(() => {
     if (template) {
@@ -183,15 +191,15 @@ const PromotionModify = ({ isAdd, isAddMultiple, isEdit }) => {
 
   // Set coupon_is_percent = false when change type_id
   useEffect(() => {
-    if (coupon_is_percent === true) {
+    if (coupon_is_percent === true && !isEdit) {
       setValue('coupon_is_percent', false);
     }
 
-    if (amount) {
+    if (amount && !isEdit) {
       setValue('amount', 0);
     }
 
-    if (bonus) {
+    if (bonus && !isEdit) {
       setValue('bonus', 0);
     }
 
@@ -453,13 +461,18 @@ const PromotionModify = ({ isAdd, isAddMultiple, isEdit }) => {
                           <Controller
                             name="coupon_is_percent"
                             control={control}
-                            render={({ field }) => (
-                              <Checkbox
-                                {...field}
-                                checked={field.value}
-                                onChange={e => field.onChange(e.target.checked)}
-                              />
-                            )}
+                            render={({ field }) => {
+                              console.log('field: ', field.value);
+                              return (
+                                <Checkbox
+                                  {...field}
+                                  checked={field.value === true ? true : false}
+                                  onChange={e =>
+                                    field.onChange(e.target.checked)
+                                  }
+                                />
+                              );
+                            }}
                           />
                         }
                       />
@@ -500,13 +513,25 @@ const PromotionModify = ({ isAdd, isAddMultiple, isEdit }) => {
               </>
             ) : (
               <>
-                <UploadExcel
-                  label="File excel mẫu"
-                  name="template"
-                  files={templates}
-                  width={defaultSx.width}
-                  is_delete={false}
-                />
+                {type_id === PromotionType.Deposit ? (
+                  <UploadExcel
+                    label="File excel mẫu nạp khuyến mãi"
+                    name="template"
+                    files={templates}
+                    width={defaultSx.width}
+                    is_delete={false}
+                  />
+                ) : type_id === PromotionType.CreateCoupon ? (
+                  <UploadExcel
+                    label="File excel mẫu tạo mã thưởng"
+                    name="template"
+                    files={templates}
+                    width={defaultSx.width}
+                    is_delete={false}
+                  />
+                ) : (
+                  ''
+                )}
 
                 <UploadExcel
                   label="Tải lên file excel"
