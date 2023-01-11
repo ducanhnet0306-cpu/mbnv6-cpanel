@@ -33,6 +33,8 @@ import { DatePicker } from '@mui/lab';
 
 const defaultSx = { width: '100%', background: 'white' };
 const defaultSize = 'small';
+const promotionDepositId = 100;
+const promotionCouponId = 61;
 
 const promotionTypes = [
   { value: PromotionType.Deposit, label: 'Nạp khuyến mãi' },
@@ -144,9 +146,9 @@ const PromotionModify = ({ isAdd, isAddMultiple, isEdit }) => {
   // Get sample template
   useEffect(() => {
     if (type_id === PromotionType.Deposit) {
-      setTemplateId(100);
+      setTemplateId(promotionDepositId);
     } else {
-      setTemplateId(61);
+      setTemplateId(promotionCouponId);
     }
 
     if (templateId) {
