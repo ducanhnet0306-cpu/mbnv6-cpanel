@@ -352,17 +352,18 @@ const Promotions = () => {
   /** Columns */
   const buttonGroup = item => {
     const { id } = item;
-    const buttons = [
-      { nameButton: 'Xóa', onClick: () => onDelete(id) },
-      {
+    const buttons = [{ nameButton: 'Xóa', onClick: () => onDelete(id) }];
+
+    if (!item.is_used) {
+      buttons.push({
         nameButton: 'Sửa',
         onClick: () =>
           router.push({
             pathname: '/promotions/edit',
             hash: stringify({ id: id })
           })
-      }
-    ];
+      });
+    }
 
     return buttons;
   };
@@ -396,7 +397,7 @@ const Promotions = () => {
     );
   };
 
-  const columns = [
+  const columnsDeposit = [
     { id: 'index', type: 'index', label: 'Stt', minWidth: 20 },
     { label: 'Số điện thoại', id: 'mobile', minWidth: 100 },
     {
@@ -409,15 +410,7 @@ const Promotions = () => {
       }
     },
     {
-      label: 'Loại',
-      id: 'type_id',
-      minWidth: 50,
-      render: item => (
-        <>{promotionTypes.find(x => x.value === item.type_id)?.label}</>
-      )
-    },
-    {
-      label: 'Số tiền thưởng',
+      label: 'Số tiền khuyến mãi',
       id: 'bonus',
       minWidth: 130,
       render: row => formatNumber(row.bonus)
@@ -429,7 +422,35 @@ const Promotions = () => {
       type: 'checkbox',
       align: 'center'
     },
-    { label: 'Mã thanh toán', id: 'tran_code', minWidth: 130 },
+    { label: 'Mã giao dịch', id: 'tran_code', minWidth: 130 },
+    { label: 'Mô tả', id: 'description', minWidth: 170 },
+    {
+      label: 'Thao tác',
+      id: 'functions',
+      align: 'right',
+      render: item => renderButtonFunction(item)
+    }
+  ];
+
+  const columnsCoupon = [
+    { id: 'index', type: 'index', label: 'Stt', minWidth: 20 },
+    { label: 'Số điện thoại', id: 'mobile', minWidth: 100 },
+    {
+      label: 'Giá trị khuyến mãi',
+      id: 'amount',
+      minWidth: 100,
+      render: row => {
+        const { amount, coupon_is_percent } = row;
+        return coupon_is_percent ? amount + '%' : formatNumber(amount);
+      }
+    },
+    {
+      label: 'Sử dụng',
+      id: 'is_used',
+      minWidth: 100,
+      type: 'checkbox',
+      align: 'center'
+    },
     { label: 'Mã khuyến mãi', id: 'coupon', minWidth: 130 },
     {
       label: 'Ngày hết hạn',
@@ -643,14 +664,22 @@ const Promotions = () => {
                 <CustomButton
                   content="Nạp khuyến mãi đồng loạt"
                   theme="buttonCreateSm"
-                  sx={{ background: 'red', width: 'fit-content' }}
+                  sx={{
+                    background: 'red',
+                    width: 'fit-content',
+                    ':hover': { color: 'white', background: '#E0144C' }
+                  }}
                   onClick={bulkDeposit}
                 />
               ) : typeId === PromotionType.CreateCoupon ? (
                 <CustomButton
                   content="Tạo mã thưởng đồng loạt"
                   theme="buttonCreateSm"
-                  sx={{ background: 'red', width: 'fit-content' }}
+                  sx={{
+                    background: 'red',
+                    width: 'fit-content',
+                    ':hover': { color: 'white', background: '#E0144C' }
+                  }}
                   onClick={bulkCreateCoupon}
                 />
               ) : (
@@ -667,7 +696,9 @@ const Promotions = () => {
         >
           <SimpleTable
             rows={promotions}
-            columns={columns}
+            columns={
+              typeId === PromotionType.Deposit ? columnsDeposit : columnsCoupon
+            }
             count={Math.ceil(total / defaultLimit)}
             page={1 + Math.floor(watch('offset') / defaultLimit)}
             total={total}
@@ -703,25 +734,55 @@ const Promotions = () => {
           <Stack direction="row" spacing={{ xs: 1, sm: 2, md: 2 }}>
             <Stack spacing={{ xs: 1, sm: 2, md: 2 }} width="50%">
               <Typography>Số điện thoại: {promotion.mobile}</Typography>
-              <Typography>Số tiền: {promotion.amount}</Typography>
-              <Typography>Số tiền thưởng: {promotion.bonus}</Typography>
-              <Typography>
-                Phần trăm:
-                <Checkbox
-                  checked={promotion.coupon_is_percent ? true : false}
-                />
-              </Typography>
+              {typeId === PromotionType.Deposit ? (
+                <>
+                  <Typography>
+                    Số tiền: {formatNumber(promotion.amount)}
+                  </Typography>
+                  <Typography>
+                    Số tiền thưởng: {formatNumber(promotion.bonus)}
+                  </Typography>
+                </>
+              ) : (
+                <>
+                  <Typography>
+                    Giá trị khuyến mãi: {formatNumber(promotion.amount)}
+                  </Typography>
+
+                  <Typography>
+                    Phần trăm:
+                    <Checkbox
+                      checked={promotion.coupon_is_percent ? true : false}
+                    />
+                  </Typography>
+                </>
+              )}
+
               <Typography>
                 Loại:{' '}
                 {promotionTypes.find(x => x.value === promotion.type_id)?.label}
               </Typography>
+
+              <Typography>
+                Chương trình thưởng:{' '}
+                {rewards?.find(x => x.id === promotion.reward_id)?.name}
+              </Typography>
             </Stack>
             <Stack spacing={{ xs: 1, sm: 2, md: 2 }} width="50%">
-              <Typography>Mã thanh toán: {promotion.tran_code}</Typography>
-              <Typography>Mã khuyến mãi: {promotion.coupon}</Typography>
-              <Typography>
-                Ngày hết hạn: {formatDateTime(promotion.coupon_expired_date)}
-              </Typography>
+              {typeId === PromotionType.Deposit ? (
+                <>
+                  <Typography>Mã giao dịch: {promotion.tran_code}</Typography>
+                </>
+              ) : (
+                <>
+                  <Typography>Mã khuyến mãi: {promotion.coupon}</Typography>
+                  <Typography>
+                    Ngày hết hạn:{' '}
+                    {formatDateTime(promotion.coupon_expired_date)}
+                  </Typography>
+                </>
+              )}
+
               <Typography>
                 Sử dụng:
                 <Checkbox checked={promotion.is_used ? true : false} />

@@ -33,6 +33,8 @@ import { DatePicker } from '@mui/lab';
 
 const defaultSx = { width: '100%', background: 'white' };
 const defaultSize = 'small';
+const promotionDepositId = 100;
+const promotionCouponId = 61;
 
 const promotionTypes = [
   { value: PromotionType.Deposit, label: 'Nạp khuyến mãi' },
@@ -52,12 +54,23 @@ const schema = yup.object().shape({
       'Số điện thoại phải từ 10 đến 11 số và bắt đầu bằng số 0'
     ),
   bonus: yup.number().typeError('Bạn chưa nhập số tiền thưởng'),
+  is_coupon: yup.bool(),
   amount: yup
-    .number()
-    .typeError('Bạn chưa nhập số tiền')
-    .when('coupon_is_percent', {
-      is: true,
-      then: s => s.max(100, 'Giá trị mã thưởng không được vượt quá 100%')
+    .string()
+    .when(['coupon_is_percent', 'is_coupon'], (couponIsPercent, is_coupon) => {
+      if (couponIsPercent && is_coupon) {
+        return yup
+          .number()
+          .typeError('Bạn chưa nhập giá trị mã thưởng')
+          .max(99, 'Giá trị mã thưởng không được vượt quá 99%');
+      } else if (!is_coupon) {
+        return yup
+          .number()
+          .typeError('Bạn chưa nhập số tiền')
+          .min(1000, 'Số tiền phải lớn hơn 1.000đ');
+      } else if (!couponIsPercent && is_coupon) {
+        return yup.number().typeError('Bạn chưa nhập giá trị mã thưởng');
+      }
     })
 });
 
@@ -78,7 +91,8 @@ const defaultValues = {
   body_binary: '',
   is_used: false,
   coupon_expired_date: formatDateTime(new Date()),
-  coupon_is_percent: false
+  coupon_is_percent: false,
+  is_coupon: false
 };
 
 const PromotionModify = ({ isAdd, isAddMultiple, isEdit }) => {
@@ -95,6 +109,7 @@ const PromotionModify = ({ isAdd, isAddMultiple, isEdit }) => {
 
   const [file, setFile] = useState([]);
   const [templates, setTemplates] = useState([]);
+  const [templateId, setTemplateId] = useState();
 
   const {
     handleSubmit,
@@ -102,7 +117,8 @@ const PromotionModify = ({ isAdd, isAddMultiple, isEdit }) => {
     setValue,
     reset,
     watch,
-    formState: { errors }
+    formState: { errors },
+    clearErrors
   } = useForm({
     defaultValues: defaultValues,
     resolver: !isAddMultiple
@@ -111,7 +127,7 @@ const PromotionModify = ({ isAdd, isAddMultiple, isEdit }) => {
     mode: 'onBlur'
   });
 
-  const { coupon_is_percent, type_id } = watch();
+  const { coupon_is_percent, type_id, amount, bonus } = watch();
 
   /** ---------------Effect--------------- */
   useEffect(() => {
@@ -120,10 +136,25 @@ const PromotionModify = ({ isAdd, isAddMultiple, isEdit }) => {
     return () => dispatch(couponAction.resetState);
   }, []);
 
+  // Bỏ option [Tất cả] khi Add & Edit
+  useEffect(() => {
+    if (rewards) {
+      rewards.shift();
+    }
+  }, [rewards]);
+
   // Get sample template
   useEffect(() => {
-    dispatch(templateAction.getTemplate.request({ id: 100 }));
-  }, []);
+    if (type_id === PromotionType.Deposit) {
+      setTemplateId(promotionDepositId);
+    } else {
+      setTemplateId(promotionCouponId);
+    }
+
+    if (templateId) {
+      dispatch(templateAction.getTemplate.request({ id: templateId }));
+    }
+  }, [type_id]);
 
   useEffect(() => {
     if (template) {
@@ -159,6 +190,29 @@ const PromotionModify = ({ isAdd, isAddMultiple, isEdit }) => {
       }
     }
   }, [promotion]);
+
+  // Set coupon_is_percent = false when change type_id
+  useEffect(() => {
+    if (coupon_is_percent === true && !isEdit) {
+      setValue('coupon_is_percent', false);
+    }
+
+    if (amount && !isEdit) {
+      setValue('amount', 0);
+    }
+
+    if (bonus && !isEdit) {
+      setValue('bonus', 0);
+    }
+
+    if (type_id === PromotionType.Deposit) {
+      setValue('is_coupon', false);
+      clearErrors(['amount', 'mobile', 'site_id', 'reward_id']);
+    } else if (type_id === PromotionType.CreateCoupon) {
+      setValue('is_coupon', true);
+      clearErrors(['amount', 'mobile', 'site_id', 'reward_id']);
+    }
+  }, [type_id]);
 
   // Handle Message
   useEffect(() => {
@@ -268,42 +322,59 @@ const PromotionModify = ({ isAdd, isAddMultiple, isEdit }) => {
             )}
             {!isEdit && (
               <>
-                <SelectFilter
-                  label="Website"
-                  value={watch('site_id')}
-                  onChange={v => setValue('site_id', v)}
-                  dataSource={siteOptions}
-                  sx={defaultSx}
-                  size={defaultSize}
-                  error={!!errors.site_id}
-                  errorMessage={errors.site_id?.message}
+                <Controller
+                  name="site_id"
+                  control={control}
+                  render={({ field }) => (
+                    <SelectFilter
+                      {...field}
+                      label="Website"
+                      dataSource={siteOptions}
+                      sx={defaultSx}
+                      size={defaultSize}
+                      error={!!errors.site_id}
+                      errorMessage={errors.site_id?.message}
+                    />
+                  )}
                 />
 
-                <ComboBox
-                  labelAttribute="name"
-                  valueAttribute="id"
-                  options={rewards}
-                  label="Chương trình thưởng"
-                  isOptionEqualToValue={(option, value) =>
-                    option.id === value.id
-                  }
-                  onChange={v => setValue('reward_id', v)}
-                  value={watch('reward_id')}
-                  sx={defaultSx}
-                  size={defaultSize}
-                  error={!!errors?.reward_id}
-                  helperText={errors.reward_id ? errors.reward_id?.message : ''}
+                <Controller
+                  name="reward_id"
+                  control={control}
+                  render={({ field }) => (
+                    <ComboBox
+                      {...field}
+                      labelAttribute="name"
+                      valueAttribute="id"
+                      options={rewards}
+                      label="Chương trình thưởng"
+                      isOptionEqualToValue={(option, value) =>
+                        option.id === value.id
+                      }
+                      sx={defaultSx}
+                      size={defaultSize}
+                      error={!!errors?.reward_id}
+                      helperText={
+                        errors.reward_id ? errors.reward_id?.message : ''
+                      }
+                    />
+                  )}
                 />
 
-                <SelectFilter
-                  label="Loại"
-                  value={type_id}
-                  onChange={v => setValue('type_id', v)}
-                  dataSource={promotionTypes}
-                  sx={defaultSx}
-                  size={defaultSize}
-                  error={!!errors.type_id}
-                  errorMessage={errors.type_id?.message}
+                <Controller
+                  name="type_id"
+                  control={control}
+                  render={({ field }) => (
+                    <SelectFilter
+                      {...field}
+                      label="Loại"
+                      dataSource={promotionTypes}
+                      sx={defaultSx}
+                      size={defaultSize}
+                      error={!!errors.type_id}
+                      errorMessage={errors.type_id?.message}
+                    />
+                  )}
                 />
               </>
             )}
@@ -331,28 +402,34 @@ const PromotionModify = ({ isAdd, isAddMultiple, isEdit }) => {
 
                 {type_id === PromotionType.Deposit && (
                   <>
-                    <MoneyTextBox
-                      value={watch('amount')}
-                      onChange={value =>
-                        setValue('amount', value, { shouldDirty: true })
-                      }
-                      error={!!errors.amount}
-                      helperText={errors.amount?.message}
-                      size={defaultSize}
-                      sx={defaultSx}
-                      label="Số tiền"
+                    <Controller
+                      name="amount"
+                      control={control}
+                      render={({ field }) => (
+                        <MoneyTextBox
+                          {...field}
+                          error={!!errors?.amount}
+                          errorMessage={errors.amount?.message}
+                          size={defaultSize}
+                          sx={defaultSx}
+                          label="Số tiền"
+                        />
+                      )}
                     />
 
-                    <MoneyTextBox
-                      value={watch('bonus')}
-                      onChange={value =>
-                        setValue('bonus', value, { shouldDirty: true })
-                      }
-                      error={!!errors.bonus}
-                      helperText={errors.bonus?.message}
-                      size={defaultSize}
-                      sx={defaultSx}
-                      label="Số tiền thưởng"
+                    <Controller
+                      name="bonus"
+                      control={control}
+                      render={({ field }) => (
+                        <MoneyTextBox
+                          {...field}
+                          error={!!errors?.bonus}
+                          errorMessage={errors.bonus?.message}
+                          size={defaultSize}
+                          sx={defaultSx}
+                          label="Số tiền thưởng"
+                        />
+                      )}
                     />
                   </>
                 )}
@@ -371,7 +448,7 @@ const PromotionModify = ({ isAdd, isAddMultiple, isEdit }) => {
                             size={defaultSize}
                             error={!!errors?.amount}
                             helperText={errors.amount?.message}
-                            suffix={coupon_is_percent ? ' %' : ''}
+                            suffix={coupon_is_percent ? '%' : 'đ'}
                           />
                         )}
                       />
@@ -386,13 +463,18 @@ const PromotionModify = ({ isAdd, isAddMultiple, isEdit }) => {
                           <Controller
                             name="coupon_is_percent"
                             control={control}
-                            render={({ field }) => (
-                              <Checkbox
-                                {...field}
-                                checked={field.value}
-                                onChange={e => field.onChange(e.target.checked)}
-                              />
-                            )}
+                            render={({ field }) => {
+                              console.log('field: ', field.value);
+                              return (
+                                <Checkbox
+                                  {...field}
+                                  checked={field.value === true ? true : false}
+                                  onChange={e =>
+                                    field.onChange(e.target.checked)
+                                  }
+                                />
+                              );
+                            }}
                           />
                         }
                       />
@@ -433,13 +515,25 @@ const PromotionModify = ({ isAdd, isAddMultiple, isEdit }) => {
               </>
             ) : (
               <>
-                <UploadExcel
-                  label="File excel mẫu"
-                  name="template"
-                  files={templates}
-                  width={defaultSx.width}
-                  is_delete={false}
-                />
+                {type_id === PromotionType.Deposit ? (
+                  <UploadExcel
+                    label="File excel mẫu nạp khuyến mãi"
+                    name="template"
+                    files={templates}
+                    width={defaultSx.width}
+                    is_delete={false}
+                  />
+                ) : type_id === PromotionType.CreateCoupon ? (
+                  <UploadExcel
+                    label="File excel mẫu tạo mã thưởng"
+                    name="template"
+                    files={templates}
+                    width={defaultSx.width}
+                    is_delete={false}
+                  />
+                ) : (
+                  ''
+                )}
 
                 <UploadExcel
                   label="Tải lên file excel"
