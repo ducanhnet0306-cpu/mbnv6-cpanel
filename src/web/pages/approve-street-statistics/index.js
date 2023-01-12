@@ -33,7 +33,6 @@ import { tenDaysAgo } from 'components/common/date-filter/date';
 import { DateFilterForm } from 'components/common';
 import { Controller, useForm } from 'react-hook-form';
 
-const limit = 20;
 const defaultSx = { width: 250 };
 const defaultSize = 'small';
 const defaultSpacing = 2;
@@ -50,6 +49,14 @@ const defaultRangeDate = {
   endDate: formatDateTime(new Date(), dateOnlyFormat)
 };
 
+const defaultValues = {
+  key_date: 1,
+  start_date: '',
+  end_date: '',
+  offset: 0,
+  limit: defaultLimit
+};
+
 export default function Listing() {
   const router = useRouter();
   const dispatch = useDispatch();
@@ -64,16 +71,9 @@ export default function Listing() {
 
   const [rangeDate, setRangeDate] = useState(defaultRangeDate);
 
-  const [input, setInput] = useState(() => {
-    const { offset } = parse(location.hash);
-    return {
-      offset: +offset || 0,
-      limit
-    };
-  });
-
   // Useform
   const { control, handleSubmit, reset, getValues, setValue, watch } = useForm({
+    defaultValues: defaultValues,
     mode: 'onBlur'
   });
 
@@ -82,9 +82,6 @@ export default function Listing() {
       setValue('start_date', rangeDate.beginDate);
       setValue('end_date', rangeDate.endDate);
       setValue('key_date', rangeDate.keyDate);
-      input.start_date = rangeDate.beginDate;
-      input.end_date = rangeDate.endDate;
-      input.key_date = rangeDate.keyDate;
     }
   }, [rangeDate]);
 
@@ -100,37 +97,32 @@ export default function Listing() {
   }, [getApproveStreetStatisticsListing.loading]);
 
   useEffect(() => {
-    if (Object.keys(parse(location.hash)).length > 0) {
-      handleSearch({});
-    } else {
-      const dataFilter = JSON.parse(
-        localStorage.getItem(FilterKeys.ApproveStreetStatistic)
-      );
-      if (dataFilter) {
-        input.start_date = dataFilter.start_date;
-        input.end_date = dataFilter.end_date;
-        input.limit = dataFilter.limit;
+    const dataFilter = JSON.parse(
+      localStorage.getItem(FilterKeys.ApproveStreetStatistic)
+    );
 
-        setRangeDate({
-          error: false,
-          keyDate: dataFilter.key_date,
-          beginDate: formatDateTime(dataFilter.start_date, dateOnlyFormat),
-          endDate: formatDateTime(dataFilter.end_date, dateOnlyFormat)
-        });
+    if (dataFilter) {
+      setRangeDate({
+        error: false,
+        keyDate: dataFilter.key_date,
+        beginDate: formatDateTime(dataFilter.start_date, dateOnlyFormat),
+        endDate: formatDateTime(dataFilter.end_date, dateOnlyFormat)
+      });
 
-        handleSearch({ offset: dataFilter.offset });
-      }
+      setValue('start_date', dataFilter.start_date);
+      setValue('end_date', dataFilter.end_date);
+      setValue('key_date', dataFilter.key_date);
+
+      handleSearch({ offset: dataFilter.offset });
     }
     return () => dispatch(approveStreetStatisticAction.resetState);
   }, []);
 
-  console.log(rangeDate);
-
   function handleChange(type) {
     if (type === 'page') {
-      return v => handleSearch({ offset: (v - 1) * limit, fetchTotal: false });
+      return v =>
+        handleSearch({ offset: (v - 1) * defaultLimit, fetchTotal: false });
     }
-    return v => setInput({ ...input, [type]: v });
   }
 
   function handleSearch({ recall = false, offset = -1, fetchTotal = true }) {
@@ -142,12 +134,12 @@ export default function Listing() {
       );
       return;
     }
+    var params = getValues();
     let buildParams = {
-      ...input
+      ...params
     };
-    console.log(input);
     if (offset >= 0) {
-      handleChange('offset')(offset);
+      setValue('offset', offset);
       buildParams.offset = offset;
     }
     if (fetchTotal) {
@@ -167,8 +159,9 @@ export default function Listing() {
   }
 
   function handleDownload() {
-    const start_date = formatDateTime(input.start_date, dateStatisticFormat);
-    const end_date = formatDateTime(input.end_date, dateStatisticFormat);
+    var params = getValues();
+    const start_date = formatDateTime(params.start_date, dateStatisticFormat);
+    const end_date = formatDateTime(params.end_date, dateStatisticFormat);
 
     const str =
       IDENTITY_API_URL +
@@ -264,8 +257,8 @@ export default function Listing() {
         <SimpleTable
           columns={RECORDCOLUMN}
           rows={result?.details}
-          page={1 + Math.floor(input?.offset / limit)}
-          count={Math.ceil(result?.total_records / limit)}
+          page={1 + Math.floor(parseInt(getValues('offset')) / defaultLimit)}
+          count={Math.ceil(result?.total_records / defaultLimit)}
           onPageChange={handleChange('page')}
         />
       </Box>
