@@ -57,10 +57,7 @@ const schema = yup.object().shape({
   mobile: yup
     .string()
     .required('Bạn chưa nhập Số điện thoại')
-    .matches(
-      /^0\d{9}$|^0\d{10}$/,
-      'Số điện thoại phải từ 10 đến 11 số và bắt đầu bằng số 0'
-    ),
+    .matches(/^0\d{9}$/, 'Số điện thoại phải 10 số và bắt đầu bằng số 0'),
   bonus: yup.number().typeError('Bạn chưa nhập số tiền thưởng'),
   is_coupon: yup.bool(),
   amount: yup
