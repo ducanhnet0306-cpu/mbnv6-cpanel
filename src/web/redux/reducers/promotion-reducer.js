@@ -11,7 +11,9 @@ export const initialState = {
   /** Cần re-fetch danh sách promotions? */
   need_refetch: false,
   /** Còn dữ liệu để nạp/tạo khuyến mãi đồng loạt? */
-  is_continue: false
+  is_continue: false,
+  /** Cần re-fetch danh sách promotions khi Nạp/Tạo đồng loại? */
+  need_refetch_multiple: false
 };
 
 export default function promotionReducer(state = initialState, action) {
@@ -186,7 +188,7 @@ export default function promotionReducer(state = initialState, action) {
         loading: true,
         message: { ...DEFAULT_MSG },
         is_continue: false,
-        need_refetch: false
+        need_refetch_multiple: false
       };
 
     case promotionsAction.bulkDeposit.SUCCESS:
@@ -198,14 +200,15 @@ export default function promotionReducer(state = initialState, action) {
           content: response.message || 'Thành công'
         },
         is_continue: response.is_continue,
-        need_refetch: true
+        need_refetch_multiple: true
       };
 
     case promotionsAction.bulkDeposit.FAILURE:
       return {
         ...state,
         loading: false,
-        message: { type: MSG_TYPES.ERROR, content: error?.message }
+        message: { type: MSG_TYPES.ERROR, content: error?.message },
+        need_refetch_multiple: true
       };
 
     // Deposit.
@@ -239,7 +242,7 @@ export default function promotionReducer(state = initialState, action) {
         loading: true,
         message: { ...DEFAULT_MSG },
         is_continue: false,
-        need_refetch: false
+        need_refetch_multiple: false
       };
 
     case promotionsAction.bulkCreateCoupon.SUCCESS:
@@ -251,14 +254,15 @@ export default function promotionReducer(state = initialState, action) {
           content: response.message || 'Thành công'
         },
         is_continue: response.is_continue,
-        need_refetch: true
+        need_refetch_multiple: true
       };
 
     case promotionsAction.bulkCreateCoupon.FAILURE:
       return {
         ...state,
         loading: false,
-        message: { type: MSG_TYPES.ERROR, content: error?.message }
+        message: { type: MSG_TYPES.ERROR, content: error?.message },
+        need_refetch_multiple: true
       };
 
     // Create coupon.
