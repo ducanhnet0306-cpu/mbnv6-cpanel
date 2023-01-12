@@ -118,7 +118,8 @@ const Promotions = () => {
     promotion,
     deleteSucceed,
     is_continue,
-    need_refetch
+    need_refetch,
+    need_refetch_multiple
   } = useSelector(x => x.promotion);
 
   const [rangeDate, setRangeDate] = useState(defaultRangeDate);
@@ -209,6 +210,14 @@ const Promotions = () => {
       fetchData(data);
     }
   }, [need_refetch]);
+
+  // Sau khi nạp/tạo mã thưởng đồng loạt cần refetch.
+  useEffect(() => {
+    if (need_refetch_multiple) {
+      const data = getValues();
+      fetchData(data);
+    }
+  }, [need_refetch_multiple]);
 
   // Hiện popup để người dùng xác nhận Tiếp tục Nạp/Tạo mã thưởng đồng loạt.
   useEffect(() => {

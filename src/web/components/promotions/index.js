@@ -36,15 +36,23 @@ const defaultSize = 'small';
 const promotionDepositId = 100;
 const promotionCouponId = 61;
 
-const promotionTypes = [
+const promotionTypesMuaBan = [
   { value: PromotionType.Deposit, label: 'Nạp khuyến mãi' },
   { value: PromotionType.CreateCoupon, label: 'Tạo mã thưởng' }
 ];
+
+const promotionTypesMogi = [
+  { value: PromotionType.Deposit, label: 'Nạp khuyến mãi' }
+];
+
 const siteOptions = [...websites];
 
 const schema = yup.object().shape({
   site_id: yup.string().required('Bạn chưa chọn Website'),
-  reward_id: yup.string().required('Bạn chưa chọn chương trình thưởng'),
+  reward_id: yup
+    .string()
+    .nullable()
+    .required('Bạn chưa chọn chương trình thưởng'),
   type_id: yup.string().required('Bạn chưa chọn loại'),
   mobile: yup
     .string()
@@ -62,21 +70,25 @@ const schema = yup.object().shape({
         return yup
           .number()
           .typeError('Bạn chưa nhập giá trị mã thưởng')
-          .max(99, 'Giá trị mã thưởng không được vượt quá 99%');
+          .max(99, 'Giá trị mã thưởng không được vượt quá 99%')
+          .min(1, 'Giá trị mã thưởng phải lớn hơn 0%');
       } else if (!is_coupon) {
+        return yup.number().typeError('Bạn chưa nhập số tiền');
+      } else if (!couponIsPercent && is_coupon) {
         return yup
           .number()
-          .typeError('Bạn chưa nhập số tiền')
+          .typeError('Bạn chưa nhập giá trị mã thưởng')
           .min(1000, 'Số tiền phải lớn hơn 1.000đ');
-      } else if (!couponIsPercent && is_coupon) {
-        return yup.number().typeError('Bạn chưa nhập giá trị mã thưởng');
       }
     })
 });
 
 const schemaAddMultiple = yup.object().shape({
   site_id: yup.string().required('Bạn chưa chọn Website'),
-  reward_id: yup.string().required('Bạn chưa chọn chương trình thưởng'),
+  reward_id: yup
+    .string()
+    .nullable()
+    .required('Bạn chưa chọn chương trình thưởng'),
   type_id: yup.string().required('Bạn chưa chọn loại')
 });
 
@@ -127,7 +139,7 @@ const PromotionModify = ({ isAdd, isAddMultiple, isEdit }) => {
     mode: 'onBlur'
   });
 
-  const { coupon_is_percent, type_id, amount, bonus } = watch();
+  const { coupon_is_percent, type_id, amount, bonus, site_id } = watch();
 
   /** ---------------Effect--------------- */
   useEffect(() => {
@@ -142,6 +154,13 @@ const PromotionModify = ({ isAdd, isAddMultiple, isEdit }) => {
       rewards.shift();
     }
   }, [rewards]);
+
+  // Set value của type_id khi site_id === 2
+  useEffect(() => {
+    if (site_id === 2) {
+      setValue('type_id', PromotionType.Deposit);
+    }
+  }, [site_id]);
 
   // Get sample template
   useEffect(() => {
@@ -231,6 +250,7 @@ const PromotionModify = ({ isAdd, isAddMultiple, isEdit }) => {
     if (isAddMultiple) {
       if (type === MSG_TYPES.SUCCESS) {
         reset({ ...defaultValues });
+        setFile([]);
       }
     }
   }, [message.type]);
@@ -368,7 +388,11 @@ const PromotionModify = ({ isAdd, isAddMultiple, isEdit }) => {
                     <SelectFilter
                       {...field}
                       label="Loại"
-                      dataSource={promotionTypes}
+                      dataSource={
+                        site_id === 2
+                          ? promotionTypesMogi
+                          : promotionTypesMuaBan
+                      }
                       sx={defaultSx}
                       size={defaultSize}
                       error={!!errors.type_id}
