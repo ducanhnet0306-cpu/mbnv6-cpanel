@@ -45,6 +45,7 @@ import { toast } from 'react-toastify';
 import { useIsMobile } from 'hooks';
 import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
 import FilterButton from 'components/common/filter-button';
+import { promotionService } from 'services';
 
 const defaultSx = { width: 300, background: 'white' };
 const defaultSize = 'small';
@@ -117,9 +118,7 @@ const Promotions = () => {
     total,
     promotion,
     deleteSucceed,
-    is_continue,
-    need_refetch,
-    need_refetch_multiple
+    need_refetch
   } = useSelector(x => x.promotion);
 
   const [rangeDate, setRangeDate] = useState(defaultRangeDate);
@@ -129,7 +128,8 @@ const Promotions = () => {
   const [idForUpdate, setIdForUpdate] = useState();
   const [idForDetail, setIdForDetail] = useState();
   const [typeId, setTypeId] = useState(PromotionType.Deposit);
-  const [openConfirmContinue, setOpenConfirmContinue] = useState(false);
+
+  const [bulking, setBulking] = useState(false);
 
   const { reset, handleSubmit, getValues, setValue, control, watch } = useForm({
     defaultValues: defaultValues,
@@ -211,21 +211,6 @@ const Promotions = () => {
     }
   }, [need_refetch]);
 
-  // Sau khi nạp/tạo mã thưởng đồng loạt cần refetch.
-  useEffect(() => {
-    if (need_refetch_multiple) {
-      const data = getValues();
-      fetchData(data);
-    }
-  }, [need_refetch_multiple]);
-
-  // Hiện popup để người dùng xác nhận Tiếp tục Nạp/Tạo mã thưởng đồng loạt.
-  useEffect(() => {
-    if (is_continue) {
-      setOpenConfirmContinue(true);
-    }
-  }, [is_continue]);
-
   /** Function */
   const onAdd = () => {
     router.push({ pathname: '/promotions/add' });
@@ -245,19 +230,6 @@ const Promotions = () => {
   const onCancelDelete = () => {
     setIdForUpdate(null);
     setOpenConfirmDelete(false);
-  };
-
-  const onConfirmContinue = () => {
-    if (typeId === PromotionType.Deposit) {
-      bulkDeposit();
-    } else if (typeId === PromotionType.CreateCoupon) {
-      bulkCreateCoupon();
-    }
-    setOpenConfirmContinue(false);
-  };
-
-  const onCancelContinue = () => {
-    setOpenConfirmContinue(false);
   };
 
   const fetchData = (data, isTotal = true) => {
@@ -326,7 +298,7 @@ const Promotions = () => {
     setOpenFilter(true);
   };
 
-  const bulkDeposit = () => {
+  const bulkDeposit = async () => {
     const data = getValues();
     if (data.reward_id === 0) {
       toast.warn(
@@ -335,14 +307,23 @@ const Promotions = () => {
       return;
     }
 
-    dispatch(promotionsAction.bulkDeposit.request(data));
+    setBulking(true);
+    while (true) {
+      const apiResp = await promotionService.bulkDeposit(data);
+      if (apiResp.success === false || apiResp.response.is_continue === false) {
+        break;
+      }
+    }
+    setBulking(false);
+
+    fetchData(data);
   };
 
   const deposit = id => {
     dispatch(promotionsAction.deposit.request({ id }));
   };
 
-  const bulkCreateCoupon = () => {
+  const bulkCreateCoupon = async () => {
     const data = getValues();
     if (data.reward_id === 0) {
       toast.warn(
@@ -351,7 +332,16 @@ const Promotions = () => {
       return;
     }
 
-    dispatch(promotionsAction.bulkCreateCoupon.request(data));
+    setBulking(true);
+    while (true) {
+      const apiResp = await promotionService.bulkCreateCoupon(data);
+      if (apiResp.success === false || apiResp.response.is_continue === false) {
+        break;
+      }
+    }
+    setBulking(false);
+
+    fetchData(data);
   };
 
   const createCoupon = id => {
@@ -561,7 +551,7 @@ const Promotions = () => {
         <title>{`${resources.promotion.pageTitle}`}</title>
       </Head>
 
-      <BackdropLoading loading={loading} />
+      <BackdropLoading loading={loading || bulking} />
 
       <Page BreadcrumbRender={<BreadCrumb options={BC_data} />}>
         <Dialog
@@ -690,6 +680,7 @@ const Promotions = () => {
                     ':hover': { color: 'white', background: '#E0144C' }
                   }}
                   onClick={bulkCreateCoupon}
+                  disabled={promotions.length === 0}
                 />
               ) : (
                 ''
@@ -724,14 +715,6 @@ const Promotions = () => {
         data={idForUpdate}
         onConfirm={onConfirmDelete}
         onCancel={onCancelDelete}
-      />
-
-      <Confirmation
-        title="Xác nhận tiếp tục"
-        content={ConfirmMessage[typeId]}
-        open={openConfirmContinue}
-        onConfirm={onConfirmContinue}
-        onCancel={onCancelContinue}
       />
 
       {/** Popup Detail */}
