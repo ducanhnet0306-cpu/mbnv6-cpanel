@@ -9,11 +9,7 @@ export const initialState = {
   message: { ...DEFAULT_MSG },
   promotion: [],
   /** Cần re-fetch danh sách promotions? */
-  need_refetch: false,
-  /** Còn dữ liệu để nạp/tạo khuyến mãi đồng loạt? */
-  is_continue: false,
-  /** Cần re-fetch danh sách promotions khi Nạp/Tạo đồng loại? */
-  need_refetch_multiple: false
+  need_refetch: false
 };
 
 export default function promotionReducer(state = initialState, action) {
@@ -181,36 +177,6 @@ export default function promotionReducer(state = initialState, action) {
         message: { type: MSG_TYPES.ERROR, content: error?.message }
       };
 
-    // Bulk deposit.
-    case promotionsAction.bulkDeposit.REQUEST:
-      return {
-        ...state,
-        loading: true,
-        message: { ...DEFAULT_MSG },
-        is_continue: false,
-        need_refetch_multiple: false
-      };
-
-    case promotionsAction.bulkDeposit.SUCCESS:
-      return {
-        ...state,
-        loading: false,
-        message: {
-          type: MSG_TYPES.SUCCESS,
-          content: response.message || 'Thành công'
-        },
-        is_continue: response.is_continue,
-        need_refetch_multiple: true
-      };
-
-    case promotionsAction.bulkDeposit.FAILURE:
-      return {
-        ...state,
-        loading: false,
-        message: { type: MSG_TYPES.ERROR, content: error?.message },
-        need_refetch_multiple: true
-      };
-
     // Deposit.
     case promotionsAction.deposit.REQUEST:
       return {
@@ -233,36 +199,6 @@ export default function promotionReducer(state = initialState, action) {
         ...state,
         loading: false,
         message: { type: MSG_TYPES.ERROR, content: error?.message }
-      };
-
-    // Bulk create coupon.
-    case promotionsAction.bulkCreateCoupon.REQUEST:
-      return {
-        ...state,
-        loading: true,
-        message: { ...DEFAULT_MSG },
-        is_continue: false,
-        need_refetch_multiple: false
-      };
-
-    case promotionsAction.bulkCreateCoupon.SUCCESS:
-      return {
-        ...state,
-        loading: false,
-        message: {
-          type: MSG_TYPES.SUCCESS,
-          content: response.message || 'Thành công'
-        },
-        is_continue: response.is_continue,
-        need_refetch_multiple: true
-      };
-
-    case promotionsAction.bulkCreateCoupon.FAILURE:
-      return {
-        ...state,
-        loading: false,
-        message: { type: MSG_TYPES.ERROR, content: error?.message },
-        need_refetch_multiple: true
       };
 
     // Create coupon.
