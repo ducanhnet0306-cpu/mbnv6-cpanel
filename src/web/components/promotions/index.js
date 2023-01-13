@@ -33,8 +33,8 @@ import { DatePicker } from '@mui/lab';
 
 const defaultSx = { width: '100%', background: 'white' };
 const defaultSize = 'small';
-const promotionDepositId = 100;
-const promotionCouponId = 61;
+const promotionDepositId = 61;
+const promotionCouponId = 100;
 
 const promotionTypesMuaBan = [
   { value: PromotionType.Deposit, label: 'Nạp khuyến mãi' },
@@ -161,16 +161,10 @@ const PromotionModify = ({ isAdd, isAddMultiple, isEdit }) => {
 
   // Get sample template
   useEffect(() => {
-    if (type_id === PromotionType.Deposit) {
-      setTemplateId(promotionDepositId);
-    } else {
-      setTemplateId(promotionCouponId);
-    }
-
     if (templateId) {
       dispatch(templateAction.getTemplate.request({ id: templateId }));
     }
-  }, [type_id]);
+  }, [templateId]);
 
   useEffect(() => {
     if (template) {
@@ -289,6 +283,15 @@ const PromotionModify = ({ isAdd, isAddMultiple, isEdit }) => {
     router.push({ pathname: '/promotions/add' });
   };
 
+  const handleChangeType = (e, field) => {
+    if (e == PromotionType.Deposit) {
+      setTemplateId(promotionDepositId);
+    } else if (e == PromotionType.CreateCoupon) {
+      setTemplateId(promotionCouponId);
+    }
+    field.onChange(e);
+  };
+
   return (
     <>
       <Head>
@@ -390,6 +393,7 @@ const PromotionModify = ({ isAdd, isAddMultiple, isEdit }) => {
                           ? promotionTypesMogi
                           : promotionTypesMuaBan
                       }
+                      onChange={e => handleChangeType(e, field)}
                       sx={defaultSx}
                       size={defaultSize}
                       error={!!errors.type_id}
