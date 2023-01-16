@@ -325,21 +325,6 @@ const PromotionModify = ({ isAdd, isAddMultiple, isEdit }) => {
       >
         <form onSubmit={handleSubmit(onSubmit)}>
           <Stack spacing={{ xs: 1, sm: 2, md: 2 }} maxWidth={500}>
-            {isAdd ? (
-              <CustomButton
-                content="Thêm mới đồng loạt"
-                theme="buttonCreateSm"
-                onClick={onAddMultiple}
-              />
-            ) : isAddMultiple ? (
-              <CustomButton
-                content="Thêm mới"
-                theme="buttonBackSm"
-                onClick={onAdd}
-              />
-            ) : (
-              ''
-            )}
             {!isEdit && (
               <>
                 <Controller
