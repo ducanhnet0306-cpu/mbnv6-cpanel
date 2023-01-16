@@ -298,6 +298,10 @@ const Promotions = () => {
     setOpenFilter(true);
   };
 
+  const onAddMultiple = () => {
+    router.push({ pathname: '/promotions/add-multiple' });
+  };
+
   const bulkDeposit = async () => {
     const data = getValues();
     if (data.reward_id === 0) {
@@ -659,9 +663,15 @@ const Promotions = () => {
                 onClick={onAdd}
               />
 
+              <CustomButton
+                content="Thêm đồng loạt"
+                theme="buttonCreateSm"
+                onClick={onAddMultiple}
+              />
+
               {typeId === PromotionType.Deposit ? (
                 <CustomButton
-                  content="Nạp khuyến mãi đồng loạt"
+                  content="Thực hiện nạp"
                   theme="buttonCreateSm"
                   sx={{
                     background: 'red',
@@ -669,10 +679,11 @@ const Promotions = () => {
                     ':hover': { color: 'white', background: '#E0144C' }
                   }}
                   onClick={bulkDeposit}
+                  disabled={promotions.length === 0}
                 />
               ) : typeId === PromotionType.CreateCoupon ? (
                 <CustomButton
-                  content="Tạo mã thưởng đồng loạt"
+                  content="Thực hiện tặng"
                   theme="buttonCreateSm"
                   sx={{
                     background: 'red',
