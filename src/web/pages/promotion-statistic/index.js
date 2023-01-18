@@ -105,7 +105,7 @@ export default function Listing() {
     reset({ ...dataFilter });
     if (dataFilter) {
       delete dataFilter.bonus_type;
-      getPromotionStatistics({ ...dataFilter, isTotal: true });
+      getPromotionStatistics({ ...dataFilter });
     }
   }, []);
 
