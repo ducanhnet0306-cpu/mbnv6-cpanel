@@ -105,23 +105,8 @@ export default function Listing() {
     reset({ ...dataFilter });
     if (dataFilter) {
       delete dataFilter.bonus_type;
-      router.push(
-        { pathname: '/promotion-statistic', hash: stringify(dataFilter) },
-        undefined,
-        {
-          shallow: true
-        }
-      );
+      getPromotionStatistics({ ...dataFilter, isTotal: true });
     }
-    dispatch(
-      promotionStatisticAction.getPromotionStatistics.request({ ...dataFilter })
-    );
-
-    dispatch(
-      promotionStatisticAction.getTotalPromotionStatistics.request({
-        ...dataFilter
-      })
-    );
   }, []);
 
   // Get data message.
