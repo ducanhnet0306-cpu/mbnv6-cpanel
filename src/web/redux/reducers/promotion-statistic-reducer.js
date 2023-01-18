@@ -38,11 +38,7 @@ export default function promotionStatisticReducer(
 
     case promotionStatisticAction.getTotalPromotionStatistics.FAILURE: {
       return {
-        ...initialState,
-        message: {
-          type: MSG_TYPES.ERROR,
-          content: error?.message
-        }
+        ...initialState
       };
     }
 
