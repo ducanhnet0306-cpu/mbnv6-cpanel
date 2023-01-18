@@ -58,7 +58,8 @@ import {
   seoTagAction,
   moitStatsAction,
   reportRevenueAction,
-  promotionsAction
+  promotionsAction,
+  promotionStatisticAction
 } from './actions';
 
 es6promise.polyfill();
@@ -121,7 +122,8 @@ function* rootSaga() {
     call(seoTagAction.saga.watchAll),
     call(moitStatsAction.saga.watchAll),
     call(reportRevenueAction.saga.watchAll),
-    call(promotionsAction.saga.watchAll)
+    call(promotionsAction.saga.watchAll),
+    call(promotionStatisticAction.saga.watchAll)
   ]);
 }
 
