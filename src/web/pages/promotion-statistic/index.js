@@ -113,6 +113,15 @@ export default function Listing() {
         }
       );
     }
+    dispatch(
+      promotionStatisticAction.getPromotionStatistics.request({ ...dataFilter })
+    );
+
+    dispatch(
+      promotionStatisticAction.getTotalPromotionStatistics.request({
+        ...dataFilter
+      })
+    );
   }, []);
 
   // Get data message.
