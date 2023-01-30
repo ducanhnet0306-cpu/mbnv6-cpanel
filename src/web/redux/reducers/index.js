@@ -57,6 +57,7 @@ import seoTagReducer from './seo-tag-reducer';
 import moitStatsReducer from './moit-stats';
 import reportRevenueReducer from './report-revenue-reducer';
 import promotionReducer from './promotion-reducer';
+import promotionStatisticReducer from './promotion-statistic-reducer';
 import approveStreetStatisticReducer from './approve-street-statistic-reducer';
 
 const rootReducer = combineReducers({
@@ -118,6 +119,7 @@ const rootReducer = combineReducers({
   moitStats: moitStatsReducer,
   reportRevenue: reportRevenueReducer,
   promotion: promotionReducer,
+  promotionStatistic: promotionStatisticReducer,
   approveStreetStatistic: approveStreetStatisticReducer
 });
 
