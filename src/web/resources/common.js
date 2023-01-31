@@ -460,7 +460,7 @@ export const resources = {
   promotion: {
     pageTitle: 'Nạp khuyên mãi hoặc tạo mã thưởng',
     addPageTitle: 'Thêm mới',
-    addMultiplePageTitle: 'Thêm mới đồng loại',
+    addMultiplePageTitle: 'Thêm mới đồng loạt',
     updatePageTitle: 'Chỉnh sửa'
   }
 };
