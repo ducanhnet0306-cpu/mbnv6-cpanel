@@ -49,7 +49,7 @@ const defaultValues = {
 
 const schema = yup
   .object({
-    code: yup.string().required(resources.template.codeIsRequired),
+    //code: yup.string().required(resources.template.codeIsRequired),
     name: yup.string().required(resources.template.nameIsRequired),
     subject: yup.string().required(resources.template.subjectIsRequired)
   })

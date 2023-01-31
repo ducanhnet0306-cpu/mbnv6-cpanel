@@ -55,3 +55,4 @@ export * from './cache-services';
 export * from './seo-tag-services';
 export * from './report-revenue-services';
 export * from './promotion-service';
+export * from './classifieds-statistics-services';
