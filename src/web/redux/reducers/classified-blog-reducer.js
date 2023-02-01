@@ -95,11 +95,7 @@ export default function classifiedBlogReducer(state = initialState, action) {
 
     case classifiedBlogAction.getTotalClassifiedBlogs.FAILURE: {
       return {
-        ...initialState,
-        message: {
-          type: MSG_TYPES.ERROR,
-          content: error?.message
-        }
+        ...initialState
       };
     }
 
