@@ -58,6 +58,7 @@ import moitStatsReducer from './moit-stats';
 import reportRevenueReducer from './report-revenue-reducer';
 import promotionReducer from './promotion-reducer';
 import promotionStatisticReducer from './promotion-statistic-reducer';
+import approveStreetStatisticReducer from './approve-street-statistic-reducer';
 
 const rootReducer = combineReducers({
   city: cityReducer,
@@ -118,7 +119,8 @@ const rootReducer = combineReducers({
   moitStats: moitStatsReducer,
   reportRevenue: reportRevenueReducer,
   promotion: promotionReducer,
-  promotionStatistic: promotionStatisticReducer
+  promotionStatistic: promotionStatisticReducer,
+  approveStreetStatistic: approveStreetStatisticReducer
 });
 
 export default rootReducer;

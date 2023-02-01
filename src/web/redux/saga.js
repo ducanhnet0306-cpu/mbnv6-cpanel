@@ -59,7 +59,8 @@ import {
   moitStatsAction,
   reportRevenueAction,
   promotionsAction,
-  promotionStatisticAction
+  promotionStatisticAction,
+  approveStreetStatisticAction
 } from './actions';
 
 es6promise.polyfill();
@@ -123,7 +124,8 @@ function* rootSaga() {
     call(moitStatsAction.saga.watchAll),
     call(reportRevenueAction.saga.watchAll),
     call(promotionsAction.saga.watchAll),
-    call(promotionStatisticAction.saga.watchAll)
+    call(promotionStatisticAction.saga.watchAll),
+    call(approveStreetStatisticAction.saga.watchAll)
   ]);
 }
 

@@ -280,7 +280,8 @@ export const FilterKeys = {
   Streets: 'street',
   ReportRevenues: 'report-revenues',
   Promotions: 'promotions',
-  PromotionStatistics: 'promotion-statistic'
+  PromotionStatistics: 'promotion-statistic',
+  ApproveStreetStatistic: 'approve-street-statistic'
 };
 
 export const PromotionType = {

@@ -56,3 +56,4 @@ export * from './seo-tag-services';
 export * from './report-revenue-services';
 export * from './promotion-service';
 export * from './promotion-statistic-services';
+export * from './approve-street-statistic-services';
