@@ -68,7 +68,7 @@ const defaultSxFilterInput = { width: 550 };
 const defaultLimit = 20;
 const defaultSize = 'small';
 
-const defaultCompact = [{ id: 0, user_name: 'Tất cả' }];
+const defaultCompact = [{ request_id: 0, user_name: 'Tất cả' }];
 
 const IDENTITY_API_URL = process.env.MBNV6_API_URL + '/identity/v1/';
 
@@ -106,12 +106,43 @@ const ReportRevenues = () => {
 
   const {
     getReportRevenues: {
-      total: total,
+      total,
       loading,
       message: getReportRevenuesMessage,
       reportRevenuesItems: reportRevenues
     }
   } = useSelector(state => state.reportRevenue);
+
+  const renderButtonFunction = row => {
+    return (
+      <Stack
+        direction="row"
+        spacing={2}
+        alignItems="center"
+        justifyContent="center"
+      >
+        <CustomButton
+          content="Chi tiết"
+          sx={{ background: '#0096FF' }}
+          onClick={() =>
+            router.push(
+              {
+                pathname: '/report-revenues/detail',
+                hash: stringify({
+                  user_id: row.user_id,
+                  user_name: row.user_name,
+                  start_date: rangeDate.beginDate,
+                  end_date: rangeDate.endDate
+                })
+              },
+              null,
+              { shallow: true }
+            )
+          }
+        />
+      </Stack>
+    );
+  };
 
   // define column of table
   const columns = useMemo(() => {
@@ -138,6 +169,20 @@ const ReportRevenues = () => {
         label: 'Doanh thu',
         align: 'right',
         minWidth: 90
+      },
+      {
+        id: 'convert_rate',
+        label: 'Số chuyển đổi',
+        align: 'center',
+        minWidth: 90
+      },
+      {
+        id: 'function',
+        label: 'Thao tác',
+        minWidth: 100,
+        width: 100,
+        align: 'right',
+        render: row => renderButtonFunction(row)
       }
     ];
   }, [router, getUsernameById]);
@@ -259,7 +304,7 @@ const ReportRevenues = () => {
   return (
     <Page
       BreadcrumbRender={
-        <BreadCrumb options={[{ label: 'Thống kê thu nhập' }]} />
+        <BreadCrumb options={[{ label: 'Thống kê doanh thu nhận hoa hồng' }]} />
       }
     >
       {renderContent()}
