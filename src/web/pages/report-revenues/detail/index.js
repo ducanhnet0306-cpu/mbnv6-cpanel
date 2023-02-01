@@ -55,8 +55,6 @@ const ReportRevenuesDetail = () => {
     );
   }, []);
 
-  console.log('ITEMS: ', items);
-  console.log('TOTALS: ', totals);
   const columns = useMemo(() => {
     return [
       { id: 'index', type: CellTypes.Index, label: 'STT', minWidth: 70 },
