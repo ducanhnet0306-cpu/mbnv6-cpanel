@@ -28,7 +28,7 @@ const defaultSpacing = 2;
 const defaultValues = {
   code: '',
   name: '',
-  p: '',
+  q: '',
   sort: 0,
   category_id: '',
   subcategory_id: '',
@@ -198,7 +198,7 @@ const ClassifiedBlog = ({ isAdd }) => {
                 />
 
                 <Controller
-                  name="p"
+                  name="q"
                   control={control}
                   render={({
                     field: { value, name, ref, onBlur, onChange }
@@ -206,7 +206,7 @@ const ClassifiedBlog = ({ isAdd }) => {
                     <TextField
                       type="text"
                       id={name}
-                      label="p"
+                      label="q"
                       value={value}
                       inputProps={{ maxLength: 100 }}
                       onBlur={onBlur}
