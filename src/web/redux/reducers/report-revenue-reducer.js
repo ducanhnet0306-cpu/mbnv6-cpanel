@@ -11,6 +11,13 @@ export const initialState = {
 
     reportRevenuesItems: []
   },
+  getReportRevenueDetails: {
+    total: 0,
+    loading: false,
+    message: { ...DEFAULT_MSG },
+    items: [],
+    totals: {}
+  },
   loading: false,
   onDeleteSuccess: false,
   message: {
@@ -19,6 +26,7 @@ export const initialState = {
 };
 export default function reportRevenuesReducer(state = initialState, action) {
   let { response, type, error } = action;
+
   let p = action.p || {};
   switch (type) {
     // GET reportRevenues
@@ -56,6 +64,43 @@ export default function reportRevenuesReducer(state = initialState, action) {
       };
 
     case reportRevenueAction.getReportRevenues.FAILURE:
+      return {
+        ...state,
+        message: {
+          type: MSG_TYPES.ERROR,
+          content: error?.message
+        }
+      };
+
+    // Get Report revenue details
+
+    case reportRevenueAction.getReportRevenueDetails.REQUEST:
+      return {
+        ...state,
+        loading: true,
+        getReportRevenues: {
+          total: 0,
+          loading: false,
+          message: { ...DEFAULT_MSG },
+          reportRevenuesItems: []
+        },
+        message: { ...DEFAULT_MSG }
+      };
+
+    case reportRevenueAction.getReportRevenueDetails.SUCCESS:
+      console.log(response);
+
+      return {
+        getReportRevenueDetails: {
+          items: response.items,
+          totals: response.totals,
+          total: response.totals.total
+        },
+
+        loading: false
+      };
+
+    case reportRevenueAction.getReportRevenueDetails.FAILURE:
       return {
         ...state,
         message: {
