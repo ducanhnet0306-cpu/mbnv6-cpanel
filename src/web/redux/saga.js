@@ -60,6 +60,7 @@ import {
   reportRevenueAction,
   promotionsAction,
   promotionStatisticAction,
+  approveStreetStatisticAction,
   classifiedsStatisticAction
 } from './actions';
 
@@ -125,6 +126,7 @@ function* rootSaga() {
     call(reportRevenueAction.saga.watchAll),
     call(promotionsAction.saga.watchAll),
     call(promotionStatisticAction.saga.watchAll),
+    call(approveStreetStatisticAction.saga.watchAll),
     call(classifiedsStatisticAction.saga.watchAll)
   ]);
 }
