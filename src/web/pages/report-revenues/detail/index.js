@@ -1,27 +1,19 @@
 import { Page, BreadCrumb, Box } from 'components/layout/common';
-import { parse, stringify } from 'query-string';
+import { parse } from 'query-string';
 import { CollapseList, BackdropLoading } from 'components/common';
 import SimpleTable from 'components/common/simple-table-design';
-import { memo, useEffect, useMemo, useState, useRef } from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { memo, useEffect, useMemo } from 'react';
+import { useForm } from 'react-hook-form';
 import {
-  DATE_RANGE_TYPES,
   CellTypes,
-  MSG_TYPES,
-  parseHashLocation,
   formatDateTime,
   dateOnlyFormat,
-  DeviceWidth,
-  FilterKeys,
   formatOnlyNumber
 } from 'utils';
 import { useDispatch, useSelector } from 'react-redux';
 import { reportRevenueAction } from 'redux/actions';
 
-const defaultSx = { width: 250, background: 'white' };
-const defaultSxFilterInput = { width: 550 };
 const defaultLimit = 20;
-const defaultSize = 'small';
 
 const defaultValues = {
   offset: 0,
