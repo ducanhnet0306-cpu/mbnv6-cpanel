@@ -1,70 +1,30 @@
-import {
-  MenuItem,
-  Stack,
-  TextField,
-  InputLabel,
-  Select,
-  FormControl,
-  Autocomplete,
-  Button,
-  Dialog,
-  DialogTitle,
-  DialogActions,
-  DialogContent,
-  DialogContentText,
-  Typography
-} from '@mui/material';
+import { Stack, TextField, Autocomplete } from '@mui/material';
 import { memo, useEffect, useMemo, useState, useRef } from 'react';
 import { stringify } from 'query-string';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { useRouter } from 'next/router';
 import { reportRevenueAction } from 'redux/actions';
-import { Controller, useForm } from 'react-hook-form';
-import {
-  BackdropLoading,
-  Modal,
-  SimpleButtonGroup,
-  SelectFilter
-} from 'components/common';
+import { useForm } from 'react-hook-form';
+import { BackdropLoading } from 'components/common';
 import { downloadLink } from 'utils/download';
 import { DateFilterForm } from 'components/common/date-filter';
-import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
 import FileDownloadIcon from '@mui/icons-material/FileDownload';
 import {
   DATE_RANGE_TYPES,
   CellTypes,
-  MSG_TYPES,
-  parseHashLocation,
   formatDateTime,
   dateOnlyFormat,
-  DeviceWidth,
   FilterKeys
 } from 'utils';
-import { UrlConst } from 'resources';
 import useGetUsernameById from 'hooks/useGetUsernameById';
-import { StatisticAgent } from 'components/agents/statistics';
-import {
-  Box,
-  BreadCrumb,
-  Page,
-  EachRowFilterWrapper,
-  ButtonFilterWrapper
-} from 'components/layout/common';
+import { Box, BreadCrumb, Page } from 'components/layout/common';
 import CustomButton from 'components/common/custom-button';
 import { tenDaysAgo } from 'components/common/date-filter/date';
 import SimpleTable from 'components/common/simple-table-design';
-import {
-  RemoveAgentConfirmation,
-  ReviewAgentConfirmation,
-  CommissionAgentConfirmation
-} from 'components/agents/listing';
 import { useIsMobile } from 'hooks';
-import FilterButton from 'components/common/filter-button';
-import { parse } from 'query-string';
 
 const defaultSx = { width: 250, background: 'white' };
-const defaultSxFilterInput = { width: 550 };
 const defaultLimit = 20;
 const defaultSize = 'small';
 
@@ -96,21 +56,16 @@ const ReportRevenues = () => {
   const getUsernameById = useGetUsernameById();
   const isMobile = useIsMobile();
   const { compactCpanels, self } = useSelector(state => state.user);
-  const curDate = new Date();
   const [rangeDate, setRangeDate] = useState(defaultRangeDate);
   // Useform
-  const { control, handleSubmit, reset, getValues, setValue, watch } = useForm({
+  const { reset, getValues, setValue } = useForm({
     defaultValues: defaultValues,
     mode: 'onBlur'
   });
 
   const {
-    getReportRevenues: {
-      total,
-      loading,
-      message: getReportRevenuesMessage,
-      reportRevenuesItems: reportRevenues
-    }
+    getReportRevenues: { total, loading, reportRevenuesItems: reportRevenues },
+    message
   } = useSelector(state => state.reportRevenue);
 
   const renderButtonFunction = row => {
@@ -214,6 +169,13 @@ const ReportRevenues = () => {
       setValue('key_date', rangeDate.keyDate);
     }
   }, [rangeDate]);
+
+  useEffect(() => {
+    let { content, type } = message;
+    if (type) {
+      toast(content, { type });
+    }
+  }, [message]);
 
   const handleFilterModal = () => {
     let params = getValues();
