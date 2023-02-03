@@ -2,10 +2,8 @@ import { DEFAULT_MSG, getPageInfo, MSG_TYPES } from 'utils';
 import { classifiedsStatisticAction } from 'redux/actions/classifieds-statistics-action';
 
 export const initialState = {
-  result: {},
-  total: 0,
+  totalList: {},
   getClassifiedsStatistics: {
-    total: 0,
     loading: false,
     message: { ...DEFAULT_MSG },
 
@@ -24,13 +22,36 @@ export default function classifiedStatisticReducer(
   let { response, type, error } = action;
   let p = action.p || {};
   switch (type) {
+    // GET (totalClassifiedsStatistics).
+    case classifiedsStatisticAction.getTotalClassifiedsStatistics.REQUEST: {
+      return {
+        ...state,
+        totalList: {},
+        loading: true,
+        message: { ...DEFAULT_MSG }
+      };
+    }
+
+    case classifiedsStatisticAction.getTotalClassifiedsStatistics.SUCCESS: {
+      return {
+        ...state,
+        totalList: response,
+        loading: false
+      };
+    }
+
+    case classifiedsStatisticAction.getTotalClassifiedsStatistics.FAILURE: {
+      return {
+        ...initialState
+      };
+    }
+
     // GET classifiedsStatistics
     case classifiedsStatisticAction.getClassifiedsStatistics.REQUEST:
       return {
         ...state,
         loading: true,
         getClassifiedsStatistics: {
-          total: 0,
           loading: false,
           message: { ...DEFAULT_MSG },
           classifiedsStatisticsItems: []
@@ -39,22 +60,14 @@ export default function classifiedStatisticReducer(
       };
 
     case classifiedsStatisticAction.getClassifiedsStatistics.SUCCESS:
-      const { items, total } = response;
-      const pageInfo = getPageInfo(p.offset, p.limit, total);
-      const classifiedsStatisticsItems = items.map((item, index) => ({
-        ...item,
-        index: p.offset + index + 1
-      }));
+      const { items } = response;
       return {
         ...state,
         getClassifiedsStatistics: {
-          total: total,
           loading: false,
           message: { ...DEFAULT_MSG },
-          pageCount: pageInfo.pageCount,
-          classifiedsStatisticsItems
+          classifiedsStatisticsItems: items
         },
-        total: total,
         loading: false
       };
 

@@ -118,7 +118,9 @@ const rootReducer = combineReducers({
   seoTag: seoTagReducer,
   moitStats: moitStatsReducer,
   reportRevenue: reportRevenueReducer,
-  promotion: promotionReducer
+  promotion: promotionReducer,
+  promotionStatistic: promotionStatisticReducer,
+  classifiedStatistic: classifiedStatisticReducer
 });
 
 export default rootReducer;

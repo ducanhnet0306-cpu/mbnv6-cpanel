@@ -1,11 +1,11 @@
 import { Stack, TextField, Autocomplete } from '@mui/material';
 import { memo, useEffect, useMemo, useState, useRef } from 'react';
-import { stringify } from 'query-string';
+import { parse, stringify } from 'query-string';
 import { useDispatch, useSelector } from 'react-redux';
 import { useRouter } from 'next/router';
 import { classifiedsStatisticAction } from 'redux/actions';
-import { Controller, useForm } from 'react-hook-form';
-
+import { useForm } from 'react-hook-form';
+import { toast } from 'react-toastify';
 import { BackdropLoading } from 'components/common';
 import { downloadLink } from 'utils/download';
 import { DateFilterForm } from 'components/common/date-filter';
@@ -15,7 +15,6 @@ import {
   CellTypes,
   formatDateTime,
   dateOnlyFormat,
-  DeviceWidth,
   FilterKeys
 } from 'utils';
 import useGetUsernameById from 'hooks/useGetUsernameById';
@@ -24,11 +23,13 @@ import CustomButton from 'components/common/custom-button';
 import { tenDaysAgo } from 'components/common/date-filter/date';
 import SimpleTable from 'components/common/simple-table-design';
 import { useIsMobile } from 'hooks';
+
 const defaultSx = { width: 250, background: 'white' };
 const defaultLimit = 20;
 const defaultSize = 'small';
 const defaultCompact = [{ id: 0, user_name: 'Tất cả' }];
 const IDENTITY_API_URL = process.env.MBNV6_API_URL + '/identity/v1/';
+
 const defaultRangeDate = {
   error: false,
   keyDate: DATE_RANGE_TYPES.TEN_DAYS,
@@ -54,18 +55,20 @@ const ClassifiedsStatistics = () => {
   const isMobile = useIsMobile();
   const { compactCpanels, self } = useSelector(state => state.user);
   const [rangeDate, setRangeDate] = useState(defaultRangeDate);
+
   // Useform
-  const { control, handleSubmit, reset, getValues, setValue, watch } = useForm({
+  const { reset, getValues, setValue } = useForm({
     defaultValues: defaultValues,
     mode: 'onBlur'
   });
 
   const {
     getClassifiedsStatistics: {
-      total: total,
       loading,
       classifiedsStatisticsItems: classifiedsStatistics
-    }
+    },
+    message,
+    totalList
   } = useSelector(state => state.classifiedStatistic);
 
   // define column of table
@@ -89,29 +92,32 @@ const ClassifiedsStatistics = () => {
       },
       {
         id: 'processed_quantity',
-        label: 'Số lượng tin đăng',
+        label: 'Số lượng duyệt tin',
         minWidth: 90
       }
     ];
   }, [router, getUsernameById]);
 
   useEffect(() => {
-    let dataFilter = JSON.parse(
-      localStorage.getItem(FilterKeys.ClassifiedsStatistics)
-    );
-
-    if (dataFilter) {
-      reset(dataFilter);
-      setRangeDate({
-        error: false,
-        keyDate: dataFilter.key_date,
-        beginDate: formatDateTime(dataFilter.start_date, dateOnlyFormat),
-        endDate: formatDateTime(dataFilter.end_date, dateOnlyFormat)
-      });
-      const params = getValues();
+    if (location.hash) {
+      const params = parse(location.hash, { parseNumbers: false });
+      reset(params);
+      if (params.key_date) {
+        setRangeDate({
+          error: false,
+          keyDate: params.key_date,
+          beginDate: formatDateTime(params.start_date, dateOnlyFormat),
+          endDate: formatDateTime(params.end_date, dateOnlyFormat)
+        });
+      } else {
+        setRangeDate(defaultRangeDate);
+      }
       filterData(params, params.offset, params.limit);
     } else {
       setRangeDate(defaultRangeDate);
+      if (self.is_operator) {
+        setValue('request_id', 0);
+      }
     }
   }, []);
 
@@ -123,6 +129,19 @@ const ClassifiedsStatistics = () => {
     }
   }, [rangeDate]);
 
+  // Get data message.
+  useEffect(() => {
+    if (message.content) {
+      const { content, type } = message;
+      toast(content, { type });
+      handleClean();
+    }
+  }, [message]);
+
+  const handleClean = () => {
+    dispatch(classifiedsStatisticAction.cleanMessage());
+  };
+
   const handleFilterModal = () => {
     let params = getValues();
     filterData(params, 0, defaultLimit);
@@ -130,10 +149,10 @@ const ClassifiedsStatistics = () => {
 
   function pageChangeHandler() {
     let params = getValues();
-    return v => filterData(params, (v - 1) * defaultLimit, defaultLimit);
+    return v => filterData(params, (v - 1) * defaultLimit, defaultLimit, false);
   }
 
-  const filterData = (params, offset, limit) => {
+  const filterData = (params, offset, limit, isTotal = true) => {
     if (offset < 0) offset = 0;
 
     params = { ...params, offset: offset, limit: limit };
@@ -146,6 +165,12 @@ const ClassifiedsStatistics = () => {
     dispatch(
       classifiedsStatisticAction.getClassifiedsStatistics.request(params)
     );
+    if (isTotal) {
+      dispatch(
+        classifiedsStatisticAction.getTotalClassifiedsStatistics.request(params)
+      );
+    }
+
     localStorage.setItem(
       FilterKeys.ClassifiedsStatistics,
       JSON.stringify(params)
@@ -158,9 +183,8 @@ const ClassifiedsStatistics = () => {
     const end_date = params.end_date;
     currentParamsRef.current = params;
     downloadLink(
-      'https://localhost:44339/' +
-        //IDENTITY_API_URL +
-        'v1/exports/classifieds-statistics?' +
+      IDENTITY_API_URL +
+        'exports/classifieds-statistics?' +
         stringify(currentParamsRef.current),
       'Thống kê tin đăng [từ ' + start_date + ' đến ' + end_date + '].xlsx'
     );
@@ -211,7 +235,7 @@ const ClassifiedsStatistics = () => {
           <CustomButton
             width={70}
             onClick={handleDownload}
-            //disabled={classifiedsStatistics.length === 0 ? true : false}
+            disabled={classifiedsStatistics.length === 0 ? true : false}
             content={<FileDownloadIcon />}
           />
         </Stack>
@@ -233,11 +257,11 @@ const ClassifiedsStatistics = () => {
         style={{ marginBottom: -10, overflow: 'visible' }}
       >
         <SimpleTable
-          total={total}
+          total={totalList?.total}
           columns={columns}
           rows={classifiedsStatistics}
           page={1 + Math.floor(parseInt(getValues('offset')) / defaultLimit)}
-          count={Math.ceil(total / defaultLimit)}
+          count={Math.ceil(totalList?.total / defaultLimit)}
           onPageChange={pageChangeHandler('page')}
         />
       </Box>
