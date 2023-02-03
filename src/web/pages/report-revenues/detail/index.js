@@ -62,7 +62,7 @@ const ReportRevenuesDetail = () => {
       },
       {
         id: 'convert_rate',
-        label: 'Tỷ lệ chuyển đổi',
+        label: 'Số chuyển đổi',
         align: 'center',
         minWidth: 90
       },
