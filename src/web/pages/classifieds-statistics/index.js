@@ -117,6 +117,8 @@ const ClassifiedsStatistics = () => {
       setRangeDate(defaultRangeDate);
       if (self.is_operator) {
         setValue('request_id', 0);
+      } else {
+        setValue('request_id', self.id);
       }
     }
   }, []);
