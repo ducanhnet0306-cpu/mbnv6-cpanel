@@ -29,7 +29,7 @@ const ReportRevenuesDetail = () => {
     { label: `Chi tiết thống kê doanh thu của nhân viên ${user_name}` }
   ];
   const dispatch = useDispatch();
-  const { getValues } = useForm({
+  const { getValues, reset } = useForm({
     defaultValues: defaultValues,
     mode: 'onBlur'
   });
@@ -45,6 +45,13 @@ const ReportRevenuesDetail = () => {
         end_date: formatDateTime(end_date, dateOnlyFormat)
       })
     );
+    reset({
+      ...defaultValues,
+      user_id: user_id,
+      user_name: user_name,
+      start_date: formatDateTime(start_date, dateOnlyFormat),
+      end_date: formatDateTime(end_date, dateOnlyFormat)
+    });
   }, []);
 
   const columns = useMemo(() => {
@@ -107,6 +114,12 @@ const ReportRevenuesDetail = () => {
   const pageChangeHandler = () => {
     let params = getValues();
     return v => filterData(params, (v - 1) * defaultLimit, defaultLimit);
+  };
+  const filterData = (params, offset, limit) => {
+    if (offset < 0) offset = 0;
+    params = { ...params, offset: offset, limit: limit };
+    reset({ ...params, offset: offset, limit: limit });
+    dispatch(reportRevenueAction.getReportRevenueDetails.request(params));
   };
   return (
     <Page BreadcrumbRender={<BreadCrumb options={BC_data} />}>
