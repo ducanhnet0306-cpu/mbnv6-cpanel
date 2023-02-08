@@ -3,7 +3,7 @@ import { parse } from 'query-string';
 import { CollapseList, BackdropLoading } from 'components/common';
 import SimpleTable from 'components/common/simple-table-design';
 import { memo, useEffect, useMemo } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, Controller } from 'react-hook-form';
 import {
   CellTypes,
   formatDateTime,
@@ -12,13 +12,43 @@ import {
 } from 'utils';
 import { useDispatch, useSelector } from 'react-redux';
 import { reportRevenueAction } from 'redux/actions';
+import {
+  Select,
+  FormControl,
+  InputLabel,
+  MenuItem,
+  Stack,
+  TextField
+} from '@mui/material';
+import CustomButton from 'components/common/custom-button';
+import { stringify } from 'query-string';
+import { useRouter } from 'next/router';
 
 const defaultLimit = 20;
+const defaultSize = 'small';
+const defaultWidth = { width: 200 };
 
 const defaultValues = {
   offset: 0,
-  limit: defaultLimit
+  limit: defaultLimit,
+  site_id: 0,
+  phone: ''
 };
+
+const siteTypes = [
+  {
+    value: 0,
+    label: 'Tất cả'
+  },
+  {
+    value: 1,
+    label: 'Mua bán'
+  },
+  {
+    value: 2,
+    label: 'Mogi'
+  }
+];
 
 const ReportRevenuesDetail = () => {
   const { user_id, user_name, start_date, end_date } = parse(location.hash, {
@@ -28,8 +58,10 @@ const ReportRevenuesDetail = () => {
     { uri: '/report-revenues', label: 'Thống kê doanh thu nhận hoa hồng' },
     { label: `Chi tiết thống kê doanh thu của nhân viên ${user_name}` }
   ];
+  const router = useRouter();
+
   const dispatch = useDispatch();
-  const { getValues, reset } = useForm({
+  const { getValues, reset, control } = useForm({
     defaultValues: defaultValues,
     mode: 'onBlur'
   });
@@ -63,13 +95,8 @@ const ReportRevenuesDetail = () => {
         minWidth: 90
       },
       {
-        id: 'user_name',
-        label: 'Tên tài khoản',
-        minWidth: 90
-      },
-      {
-        id: 'convert_rate',
-        label: 'Số chuyển đổi',
+        id: 'site',
+        label: 'Site',
         align: 'center',
         minWidth: 90
       },
@@ -119,15 +146,72 @@ const ReportRevenuesDetail = () => {
     if (offset < 0) offset = 0;
     params = { ...params, offset: offset, limit: limit };
     reset({ ...params, offset: offset, limit: limit });
+    router.push({
+      pathname: '/report-revenues/detail',
+      hash: stringify(params)
+    });
     dispatch(reportRevenueAction.getReportRevenueDetails.request(params));
   };
+  const handleFilterModal = () => {
+    let params = getValues();
+    filterData(params);
+  };
+  const renderContent = () => {
+    return (
+      <Stack mb={1} sx={{ gap: 2, marginTop: 2 }}>
+        <Stack direction="row" sx={{ gap: 2 }}>
+          <FormControl sx={defaultWidth}>
+            <InputLabel id="site_id_label">Website</InputLabel>
+            <Controller
+              name="site_id"
+              control={control}
+              render={({ field }) => (
+                <Select
+                  {...field}
+                  label="Website"
+                  variant="outlined"
+                  size={defaultSize}
+                >
+                  {siteTypes.map(option => (
+                    <MenuItem key={option.value} value={option.value}>
+                      {option.label}
+                    </MenuItem>
+                  ))}
+                </Select>
+              )}
+            />
+          </FormControl>
+          <Controller
+            name="phone"
+            control={control}
+            render={({ field }) => (
+              <TextField
+                {...field}
+                sx={defaultWidth}
+                id="phone"
+                label="Số điện thoại"
+                size={defaultSize}
+              />
+            )}
+          />
+          <CustomButton
+            content="Tìm kiếm"
+            theme="buttonSearchSm"
+            onClick={handleFilterModal}
+          />
+        </Stack>
+      </Stack>
+    );
+  };
+
   return (
     <Page BreadcrumbRender={<BreadCrumb options={BC_data} />}>
+      {renderContent()}
       <BackdropLoading loading={loading} />
       {totals && (
         <Box
           fullWidth
-          style={{ marginBottom: 10, overflow: 'visible', marginTop: 30 }}
+          style={{ marginBottom: 10, overflow: 'visible', marginTop: 10 }}
         >
           <TotalsInfo2 result={totals} />
         </Box>
@@ -153,55 +237,76 @@ const ReportRevenuesDetail = () => {
 };
 
 const TotalsInfo2 = ({ result: totals }) => {
+  const SITE_TYPE = [
+    { value: 1, label: 'Muaban' },
+    { value: 2, label: 'Mogi' },
+    { value: 10, label: 'Tổng cộng' }
+  ];
   const INFOCOLUMNSTOTALS = [
     {
-      id: 'deposit_total',
+      id: 'name',
+      label: 'Site',
+      minWidth: 120,
+      align: 'left'
+    },
+    {
+      id: 'deposit',
       label: 'Tổng nạp',
       minWidth: 100,
-      format: formatOnlyNumber,
-      align: 'center'
+      align: 'right',
+      format: formatOnlyNumber
     },
     {
-      id: 'undeposit_total',
-      label: 'Tổng Hủy',
+      id: 'undeposit',
+      label: 'Tổng hủy',
       minWidth: 100,
-      align: 'center'
+      align: 'right',
+      format: formatOnlyNumber
     },
     {
-      id: 'mb_revenues_total',
-      format: formatOnlyNumber,
-      label: 'Tổng doanh thu Mua Bán',
-      minWidth: 100,
-      align: 'center'
-    },
-    {
-      id: 'mogi_revenues_total',
-      label: 'Tổng doanh thu Mogi',
-      minWidth: 100,
-      format: formatOnlyNumber,
-      align: 'center'
-    },
-    {
-      id: 'revenues_total_all',
+      id: 'revenues_total',
       label: 'Doanh thu tổng',
       minWidth: 100,
       format: formatOnlyNumber,
-      align: 'center'
+      align: 'right'
     }
   ];
 
   const rows = useMemo(() => {
     if (!totals) return [];
-    const totalsList = [
-      {
-        deposit_total: totals.deposit_total,
-        undeposit_total: totals.undeposit_total,
-        mb_revenues_total: totals.mb_revenues_total,
-        mogi_revenues_total: totals.mogi_revenues_total,
-        revenues_total_all: totals.revenues_total_all
+
+    return SITE_TYPE.map(x => {
+      const TOTAL = 10;
+      const sx = x.value === TOTAL ? { fontWeight: 'bold' } : {};
+      if (x.value == 1) {
+        return {
+          id: x.value,
+          name: x.label,
+          deposit: totals?.mb_deposit || 0,
+          undeposit: totals?.mb_undeposit || 0,
+          revenues_total: totals?.mb_revenues_total || 0,
+          sx
+        };
+      } else if (x.value == 2) {
+        return {
+          id: x.value,
+          name: x.label,
+          deposit: totals?.mogi_deposit || 0,
+          undeposit: totals?.mogi_undeposit || 0,
+          revenues_total: totals?.mogi_revenues_total || 0,
+          sx
+        };
+      } else {
+        return {
+          id: x.value,
+          name: x.label,
+          deposit: totals?.deposit_total || 0,
+          undeposit: totals?.undeposit_total || 0,
+          revenues_total: totals?.revenues_total_all || 0,
+          sx
+        };
       }
-    ];
-    return totalsList;
+    });
   }, [totals]);
 
   return (

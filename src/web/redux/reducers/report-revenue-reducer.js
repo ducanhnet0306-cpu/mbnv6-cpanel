@@ -2,14 +2,8 @@ import { DEFAULT_MSG, getPageInfo, MSG_TYPES } from 'utils';
 import { reportRevenueAction } from 'redux/actions/report-revenue-action';
 
 export const initialState = {
-  result: {},
   total: 0,
-  getReportRevenues: {
-    total: 0,
-    loading: false,
-
-    reportRevenuesItems: []
-  },
+  getReportRevenues: [],
   getReportRevenueDetails: {
     total: 0,
     loading: false,
@@ -17,45 +11,31 @@ export const initialState = {
     totals: {}
   },
   loading: false,
-  onDeleteSuccess: false,
   message: {
     ...DEFAULT_MSG
   }
 };
+
 export default function reportRevenuesReducer(state = initialState, action) {
   let { response, type, error } = action;
-  let p = action.p || {};
   switch (type) {
     // GET reportRevenues
     case reportRevenueAction.getReportRevenues.REQUEST:
       return {
         ...state,
         loading: true,
-        getReportRevenues: {
-          total: 0,
-          loading: false,
-          reportRevenuesItems: []
-        },
+        getReportRevenues: [],
         message: { ...DEFAULT_MSG }
       };
 
     case reportRevenueAction.getReportRevenues.SUCCESS:
       const { items, total } = response;
-      const pageInfo = getPageInfo(p.offset, p.limit, total);
-      const reportRevenuesItems = items.map((item, index) => ({
-        ...item,
-        index: p.offset + index + 1
-      }));
       return {
         ...state,
-        getReportRevenues: {
-          total: total,
-          loading: false,
-          pageCount: pageInfo.pageCount,
-          reportRevenuesItems
-        },
+        getReportRevenues: items,
         total: total,
-        loading: false
+        loading: false,
+        message: { ...DEFAULT_MSG }
       };
 
     case reportRevenueAction.getReportRevenues.FAILURE:
@@ -73,16 +53,17 @@ export default function reportRevenuesReducer(state = initialState, action) {
       return {
         ...state,
         loading: true,
-        getReportRevenues: {
+        getReportRevenueDetails: {
           total: 0,
           loading: false,
-          reportRevenuesItems: []
+          items: []
         },
         message: { ...DEFAULT_MSG }
       };
 
     case reportRevenueAction.getReportRevenueDetails.SUCCESS:
       return {
+        ...state,
         getReportRevenueDetails: {
           items: response.items,
           totals: response.totals,
