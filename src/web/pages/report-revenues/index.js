@@ -63,10 +63,9 @@ const ReportRevenues = () => {
     mode: 'onBlur'
   });
 
-  const {
-    getReportRevenues: { total, loading, reportRevenuesItems: reportRevenues },
-    message
-  } = useSelector(state => state.reportRevenue);
+  const { getReportRevenues, message, total, loading } = useSelector(
+    state => state.reportRevenue
+  );
 
   const renderButtonFunction = row => {
     return (
@@ -119,9 +118,23 @@ const ReportRevenues = () => {
         minWidth: 90
       },
       {
-        id: 'amount',
+        id: 'mb_revenues',
         type: CellTypes.Money,
-        label: 'Doanh thu',
+        label: 'Doanh thu mua bán',
+        align: 'right',
+        minWidth: 90
+      },
+      {
+        id: 'mogi_revenues',
+        type: CellTypes.Money,
+        label: 'Doanh thu mogi',
+        align: 'right',
+        minWidth: 90
+      },
+      {
+        id: 'revenues_total',
+        type: CellTypes.Money,
+        label: 'Tổng doanh thu',
         align: 'right',
         minWidth: 90
       },
@@ -256,7 +269,9 @@ const ReportRevenues = () => {
           <CustomButton
             width={70}
             onClick={handleDownload}
-            disabled={reportRevenues.length === 0 ? true : false}
+            disabled={
+              getReportRevenues && getReportRevenues.length === 0 ? true : false
+            }
             content={<FileDownloadIcon />}
           />
         </Stack>
@@ -276,14 +291,16 @@ const ReportRevenues = () => {
         isPadding={false}
         style={{ marginBottom: -10, overflow: 'visible' }}
       >
-        <SimpleTable
-          total={total}
-          columns={columns}
-          rows={reportRevenues}
-          page={1 + Math.floor(parseInt(getValues('offset')) / defaultLimit)}
-          count={Math.ceil(total / defaultLimit)}
-          onPageChange={pageChangeHandler('page')}
-        />
+        {getReportRevenues && getReportRevenues.length != 0 && (
+          <SimpleTable
+            total={total}
+            columns={columns}
+            rows={getReportRevenues}
+            page={1 + Math.floor(parseInt(getValues('offset')) / defaultLimit)}
+            count={Math.ceil(total / defaultLimit)}
+            onPageChange={pageChangeHandler('page')}
+          />
+        )}
       </Box>
     </Page>
   );
