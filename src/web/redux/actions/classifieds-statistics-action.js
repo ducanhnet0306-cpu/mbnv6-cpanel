@@ -13,6 +13,8 @@ export const classifiedsStatisticAction = {
   cleanMessage: () =>
     action(classifiedsStatisticAction.CLEAR_ALL_GET_CLASSIFIEDS_STATISTICS),
 
+  resetState: { type: 'CLASSIFIEDS_STATISTIC_INIT' },
+
   saga: {
     *watchAll() {
       const saga = classifiedsStatisticAction.saga;

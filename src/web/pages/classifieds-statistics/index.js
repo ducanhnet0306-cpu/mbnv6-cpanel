@@ -120,6 +120,7 @@ const ClassifiedsStatistics = () => {
       } else {
         setValue('request_id', self.id);
       }
+      dispatch(classifiedsStatisticAction.resetState);
     }
   }, []);
 

@@ -88,6 +88,10 @@ export default function classifiedStatisticReducer(
         message: { ...DEFAULT_MSG }
       };
 
+    case classifiedsStatisticAction.resetState.type: {
+      return initialState;
+    }
+
     default:
       return state;
   }
