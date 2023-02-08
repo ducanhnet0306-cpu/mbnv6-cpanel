@@ -154,7 +154,7 @@ const ReportRevenuesDetail = () => {
   };
   const handleFilterModal = () => {
     let params = getValues();
-    filterData(params);
+    filterData(params, 0, defaultLimit);
   };
   const renderContent = () => {
     return (
