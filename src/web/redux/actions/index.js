@@ -59,3 +59,4 @@ export * from './report-revenue-action';
 export * from './promotion-action';
 export * from './promotion-statistic-action';
 export * from './approve-street-statistic-action';
+export * from './classifieds-statistics-action';
