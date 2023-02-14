@@ -61,7 +61,8 @@ import {
   promotionsAction,
   promotionStatisticAction,
   approveStreetStatisticAction,
-  classifiedsStatisticAction
+  classifiedsStatisticAction,
+  cacheCDNAction
 } from './actions';
 
 es6promise.polyfill();
@@ -127,7 +128,8 @@ function* rootSaga() {
     call(promotionsAction.saga.watchAll),
     call(promotionStatisticAction.saga.watchAll),
     call(approveStreetStatisticAction.saga.watchAll),
-    call(classifiedsStatisticAction.saga.watchAll)
+    call(classifiedsStatisticAction.saga.watchAll),
+    call(cacheCDNAction.saga.watchAll)
   ]);
 }
 
