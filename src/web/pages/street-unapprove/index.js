@@ -5,20 +5,27 @@ import {
   TextField,
   Typography
 } from '@mui/material';
-import { ComboBox, CustomButton } from 'components/common';
+import { ComboBox, CustomButton, DateFilterForm } from 'components/common';
 import { BreadCrumb, Page, Box } from 'components/layout/common';
 import Head from 'next/head';
-import { useRouter } from 'next/router';
 import { useEffect, useMemo, useState } from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, get, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { cityAction, streetAction } from 'redux/actions';
 import { resources } from 'resources';
-import { FilterKeys, MSG_TYPES, parseHashLocation } from 'utils';
+import {
+  FilterKeys,
+  MSG_TYPES,
+  formatDateTime,
+  DATE_RANGE_TYPES,
+  dateOnlyFormat
+} from 'utils';
 import { BackdropLoading, SimpleTable } from 'components/common';
 import { Close } from '@mui/icons-material';
 import { useIsMobile } from 'hooks';
+import { parse } from 'query-string';
+import { tenDaysAgo } from 'components/common/date-filter/date';
 
 const defaultSize = 'small';
 const defaultSpacing = 3;
@@ -26,8 +33,13 @@ const defaultSx = { width: '100%', background: 'white' };
 const defaultSxFilter = { width: 300, background: 'white' };
 const defaultLimit = 20;
 const defaultPage = 1;
-const BC_data = [{ label: 'Đường(Chưa duyệt)' }];
 const page_name = 'streetUnapprove';
+const defaultRangeDate = {
+  error: false,
+  keyDate: DATE_RANGE_TYPES.TEN_DAYS,
+  beginDate: formatDateTime(tenDaysAgo, dateOnlyFormat), // Ngày default cho ô Ngày bắt đầu
+  endDate: formatDateTime(new Date(), dateOnlyFormat) // Ngày default cho ô Ngày ngày kết thúc
+};
 
 const formDefaultValues = {
   keyword: '',
@@ -37,8 +49,13 @@ const formDefaultValues = {
 };
 
 const StreetsUnapprove = () => {
+  const { is_approved } = parse(location.hash);
+  const BC_data = is_approved
+    ? [{ label: 'Đường(Đã duyệt)' }]
+    : [{ label: 'Đường(Chưa duyệt)' }];
+  const [rangeDate, setRangeDate] = useState(defaultRangeDate);
+
   const dispatch = useDispatch();
-  const router = useRouter();
   const { cities, districts } = useSelector(state => state.city);
   const {
     getUnapproveStreets: {
@@ -132,10 +149,25 @@ const StreetsUnapprove = () => {
   // Get filter from localStorage and fetch data
   useEffect(() => {
     const dataFilter = localStorage.getItem(FilterKeys.StreetsUnapprove);
-    const dataFilterParse = JSON.parse(dataFilter);
-    const data = getValues();
+    let dataFilterParse = JSON.parse(dataFilter);
+    let data = getValues();
+    if (is_approved) {
+      dataFilterParse = { ...dataFilterParse, is_approved: is_approved };
+      data = {
+        ...data,
+        is_approved: is_approved,
+        start_date: '',
+        end_date: '',
+        key_date: DATE_RANGE_TYPES.TEN_DAYS
+      };
+    } else {
+      if (dataFilterParse.is_approved) {
+        dataFilterParse = { ...dataFilterParse, is_approved: false };
+      }
+    }
     if (dataFilterParse) {
       filterData(dataFilterParse);
+
       // Lấy ds district theo city_id được lưu trong localStorage.
       dispatch(
         cityAction.getDistrictsByCityId.request({
@@ -143,11 +175,30 @@ const StreetsUnapprove = () => {
         })
       );
       reset(dataFilterParse);
+      setCurPage(dataFilterParse.offset / defaultLimit + 1);
+      setRangeDate({
+        ...defaultRangeDate,
+        keyDate: dataFilterParse.key_date,
+        beginDate: dataFilterParse.start_date,
+        endDate: dataFilterParse.end_date
+      });
     } else {
-      filterData({ ...data, city_id: 0, district_id: 0, offset: 0, limit: 20 });
-      reset({ ...data, city_id: 0, district_id: 0, offset: 0, limit: 20 });
+      filterData({
+        ...data,
+        city_id: 0,
+        district_id: 0,
+        offset: 0,
+        limit: 20
+      });
+      reset({
+        ...data,
+        city_id: 0,
+        district_id: 0,
+        offset: 0,
+        limit: 20
+      });
     }
-  }, []);
+  }, [is_approved]);
 
   useEffect(() => {
     if (getStreetMessageModify.content) {
@@ -190,8 +241,23 @@ const StreetsUnapprove = () => {
   const pushRouteAndGetStreets = (data, page) => {
     data.offset = page > 1 ? (page - 1) * defaultLimit : 0;
     data.limit = defaultLimit;
-    filterData(data);
-    localStorage.setItem(FilterKeys.StreetsUnapprove, JSON.stringify(data));
+
+    filterData({
+      ...data,
+      key_date: rangeDate.keyDate,
+      start_date: rangeDate.beginDate,
+      end_date: rangeDate.endDate
+    });
+
+    localStorage.setItem(
+      FilterKeys.StreetsUnapprove,
+      JSON.stringify({
+        ...data,
+        key_date: rangeDate.keyDate,
+        start_date: rangeDate.beginDate,
+        end_date: rangeDate.endDate
+      })
+    );
   };
 
   const handleCloseModal = () => {
@@ -260,6 +326,13 @@ const StreetsUnapprove = () => {
     }
   };
 
+  const unapproveStreet = item => {
+    const { id } = item;
+    dispatch(
+      streetAction.approveStreet.request({ id, is_approved: false, page_name })
+    );
+  };
+
   const columns = useMemo(
     () => [
       { id: 'index', type: 'index', label: 'Stt', minWidth: 30 },
@@ -271,34 +344,55 @@ const StreetsUnapprove = () => {
         id: 'created',
         type: 'datetime'
       },
-      {
-        id: 'commands',
-        label: 'Thao tác',
-        align: 'right',
-        render: item => {
-          return (
-            <Stack
-              spacing={defaultSpacing}
-              direction="row"
-              justifyContent="flex-end"
-            >
-              <CustomButton
-                content="Duyệt"
-                sx={{ background: '#0096FF' }}
-                onClick={() => onApprove(item)}
-              />
+      is_approved
+        ? {
+            id: 'commands',
+            label: 'Thao tác',
+            align: 'right',
+            render: item => {
+              return (
+                <Stack
+                  spacing={defaultSpacing}
+                  direction="row"
+                  justifyContent="flex-end"
+                >
+                  <CustomButton
+                    content="Bỏ duyệt"
+                    sx={{ background: '#0096FF' }}
+                    onClick={() => unapproveStreet(item)}
+                  />
+                </Stack>
+              );
+            }
+          }
+        : {
+            id: 'commands',
+            label: 'Thao tác',
+            align: 'right',
+            render: item => {
+              return (
+                <Stack
+                  spacing={defaultSpacing}
+                  direction="row"
+                  justifyContent="flex-end"
+                >
+                  <CustomButton
+                    content="Duyệt"
+                    sx={{ background: '#0096FF' }}
+                    onClick={() => onApprove(item)}
+                  />
 
-              <CustomButton
-                content="Xóa"
-                sx={{ background: '#47B5FF' }}
-                onClick={() => onDelete(item)}
-              />
-            </Stack>
-          );
-        }
-      }
+                  <CustomButton
+                    content="Xóa"
+                    sx={{ background: '#47B5FF' }}
+                    onClick={() => onDelete(item)}
+                  />
+                </Stack>
+              );
+            }
+          }
     ],
-    []
+    [is_approved]
   );
 
   return (
@@ -311,51 +405,77 @@ const StreetsUnapprove = () => {
 
       <Page BreadcrumbRender={<BreadCrumb options={BC_data} />}>
         <form onSubmit={handleSubmit(onSubmit)}>
-          <Stack
-            direction={{ xs: 'column', sm: 'row' }}
-            spacing={{ xs: 1, sm: 2, md: 2 }}
-            alignItems="center"
-            mb={1}
-          >
-            <ComboBox
-              labelAttribute="name"
-              valueAttribute="id"
-              options={citiesOptions}
-              label="Tỉnh/thành"
-              isOptionEqualToValue={(option, value) => option.id === value.id}
-              onChange={v => onCityChange(v)}
-              value={watch('city_id')}
-              sx={defaultSxFilter}
-              size={defaultSize}
-            />
-
-            <ComboBox
-              labelAttribute="name"
-              valueAttribute="id"
-              options={districtsOptions}
-              label="Quận/huyện"
-              isOptionEqualToValue={(option, value) => option.id === value.id}
-              onChange={v => setValue('district_id', v)}
-              value={watch('district_id')}
-              sx={defaultSxFilter}
-              size={defaultSize}
-            />
-
-            <FormControl sx={defaultSxFilter}>
-              <Controller
-                name="keyword"
-                control={control}
-                render={({ field }) => (
-                  <TextField {...field} label="Tên đường" size={defaultSize} />
-                )}
+          <Stack spacing={{ xs: 1, sm: 2, md: 2 }} mb={2}>
+            <Stack
+              direction={{ xs: 'column', sm: 'row' }}
+              spacing={{ xs: 1, sm: 2, md: 2 }}
+              alignItems="center"
+            >
+              <ComboBox
+                labelAttribute="name"
+                valueAttribute="id"
+                options={citiesOptions}
+                label="Tỉnh/thành"
+                isOptionEqualToValue={(option, value) => option.id === value.id}
+                onChange={v => onCityChange(v)}
+                value={watch('city_id')}
+                sx={defaultSxFilter}
+                size={defaultSize}
               />
-            </FormControl>
 
-            <CustomButton
-              type="submit"
-              content="Tìm kiếm"
-              theme="buttonSearchSm"
-            />
+              <ComboBox
+                labelAttribute="name"
+                valueAttribute="id"
+                options={districtsOptions}
+                label="Quận/huyện"
+                isOptionEqualToValue={(option, value) => option.id === value.id}
+                onChange={v => setValue('district_id', v)}
+                value={watch('district_id')}
+                sx={defaultSxFilter}
+                size={defaultSize}
+              />
+            </Stack>
+            <Stack
+              direction={{ xs: 'column', sm: 'row' }}
+              spacing={{ xs: 1, sm: 2, md: 2 }}
+              alignItems="center"
+              marginTop={3}
+            >
+              {is_approved && (
+                <FormControl>
+                  <DateFilterForm
+                    width={250}
+                    spacing={{ xs: 1, sm: 2, md: 2 }}
+                    size="small"
+                    direction={
+                      !isMobile ? { xs: 'column', sm: 'row' } : 'column'
+                    }
+                    value={rangeDate}
+                    onChange={setRangeDate}
+                    sx={defaultSxFilter}
+                  />
+                </FormControl>
+              )}
+              <FormControl sx={defaultSxFilter}>
+                <Controller
+                  name="keyword"
+                  control={control}
+                  render={({ field }) => (
+                    <TextField
+                      {...field}
+                      label="Tên đường"
+                      size={defaultSize}
+                    />
+                  )}
+                />
+              </FormControl>
+
+              <CustomButton
+                type="submit"
+                content="Tìm kiếm"
+                theme="buttonSearchSm"
+              />
+            </Stack>
           </Stack>
         </form>
 
