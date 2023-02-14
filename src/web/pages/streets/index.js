@@ -685,7 +685,7 @@ const Streets = () => {
             onClick={onAdd}
           />
           <CustomButton
-            content="Danh sách đường"
+            content="Đối soát đường đã duyệt"
             sx={{ mb: '10px' }}
             onClick={viewApprovedStreets}
           />
