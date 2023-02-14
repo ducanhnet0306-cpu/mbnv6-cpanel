@@ -58,4 +58,5 @@ export * from './promotion-service';
 export * from './promotion-statistic-services';
 export * from './approve-street-statistic-services';
 export * from './classifieds-statistics-services';
+export * from './cache-cdn-services';
 export * from './service-offers-services';
