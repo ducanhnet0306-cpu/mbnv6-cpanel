@@ -513,6 +513,18 @@ const Streets = () => {
       { shallow: true }
     );
   };
+  const viewApprovedStreets = () => {
+    router.push(
+      {
+        pathname: '/street-unapprove',
+        hash: stringify({
+          is_approved: true
+        })
+      },
+      undefined,
+      { shallow: true }
+    );
+  };
 
   const onConfirmDelete = id => {
     setOpenConfirmation(false);
@@ -665,13 +677,19 @@ const Streets = () => {
       </Stack>
 
       <Page BreadcrumbRender={<BreadCrumb options={BC_data} />}>
-        <CustomButton
-          theme="buttonCreateSm"
-          content="Thêm mới"
-          sx={{ mb: '10px' }}
-          onClick={onAdd}
-        />
-
+        <Stack direction="row" spacing={2}>
+          <CustomButton
+            theme="buttonCreateSm"
+            content="Thêm mới"
+            sx={{ mb: '10px' }}
+            onClick={onAdd}
+          />
+          <CustomButton
+            content="Danh sách đường"
+            sx={{ mb: '10px' }}
+            onClick={viewApprovedStreets}
+          />
+        </Stack>
         <Box fullWidth>
           <form onSubmit={handleSubmit(onSubmit)}>
             <Stack spacing={{ xs: 1, sm: 2, md: 2 }}>
