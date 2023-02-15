@@ -241,8 +241,6 @@ const GetOfferServices = () => {
     limit,
     isTotal = true
   }) => {
-    const data = getValues();
-
     if (offset < 0) offset = 0;
 
     setValue('offset', offset);
@@ -275,7 +273,10 @@ const GetOfferServices = () => {
       );
     }
 
-    localStorage.setItem(FilterKeys.serviceOffers, JSON.stringify({ ...data }));
+    localStorage.setItem(
+      FilterKeys.serviceOffers,
+      JSON.stringify({ service_id, quantity, offset, limit })
+    );
   };
 
   //onSubmit
