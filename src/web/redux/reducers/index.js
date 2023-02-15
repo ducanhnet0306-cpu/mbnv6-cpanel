@@ -61,6 +61,7 @@ import promotionStatisticReducer from './promotion-statistic-reducer';
 import approveStreetStatisticReducer from './approve-street-statistic-reducer';
 import classifiedStatisticReducer from './classified-statistic-reducer';
 import cacheCDNReducer from './cache-cdn-reducer';
+import serviceOffersReducer from './service-offers-reducer';
 
 const rootReducer = combineReducers({
   city: cityReducer,
@@ -124,7 +125,8 @@ const rootReducer = combineReducers({
   promotionStatistic: promotionStatisticReducer,
   approveStreetStatistic: approveStreetStatisticReducer,
   classifiedStatistic: classifiedStatisticReducer,
-  cacheCDN: cacheCDNReducer
+  cacheCDN: cacheCDNReducer,
+  serviceOffers: serviceOffersReducer
 });
 
 export default rootReducer;

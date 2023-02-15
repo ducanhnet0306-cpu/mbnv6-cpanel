@@ -61,3 +61,4 @@ export * from './promotion-statistic-action';
 export * from './approve-street-statistic-action';
 export * from './classifieds-statistics-action';
 export * from './cache-cdn-action';
+export * from './service-offers-action';
