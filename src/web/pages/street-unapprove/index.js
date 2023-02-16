@@ -45,7 +45,13 @@ const formDefaultValues = {
   keyword: '',
   city_id: '',
   district_id: '',
-  nameStreet: ''
+  limit: 20,
+  offset: 0,
+  city_id: 0,
+  district_id: 0,
+  start_date: '',
+  end_date: '',
+  key_date: DATE_RANGE_TYPES.TEN_DAYS
 };
 
 const StreetsUnapprove = () => {
@@ -152,22 +158,26 @@ const StreetsUnapprove = () => {
     let dataFilterParse = JSON.parse(dataFilter);
     let data = getValues();
     if (is_approved) {
-      dataFilterParse = { ...dataFilterParse, is_approved: is_approved };
-      data = {
-        ...data,
-        is_approved: is_approved,
-        start_date: '',
-        end_date: '',
-        key_date: DATE_RANGE_TYPES.TEN_DAYS
-      };
+      if (dataFilterParse) {
+        dataFilterParse = { ...dataFilterParse, is_approved: is_approved };
+      } else {
+        data = {
+          ...data,
+          is_approved: is_approved
+        };
+      }
     } else {
-      if (dataFilterParse.is_approved) {
+      if (dataFilterParse) {
         dataFilterParse = { ...dataFilterParse, is_approved: false };
       }
+      data = {
+        ...data,
+        is_approved: false
+      };
     }
+
     if (dataFilterParse) {
       filterData(dataFilterParse);
-
       // Lấy ds district theo city_id được lưu trong localStorage.
       dispatch(
         cityAction.getDistrictsByCityId.request({
@@ -183,19 +193,20 @@ const StreetsUnapprove = () => {
         endDate: dataFilterParse.end_date
       });
     } else {
+      dispatch(
+        cityAction.getDistrictsByCityId.request({
+          cityId: 0
+        })
+      );
       filterData({
         ...data,
-        city_id: 0,
-        district_id: 0,
-        offset: 0,
-        limit: 20
+        start_date: rangeDate.beginDate,
+        end_date: rangeDate.endDate
       });
       reset({
         ...data,
-        city_id: 0,
-        district_id: 0,
-        offset: 0,
-        limit: 20
+        start_date: rangeDate.beginDate,
+        end_date: rangeDate.endDate
       });
     }
   }, [is_approved]);
