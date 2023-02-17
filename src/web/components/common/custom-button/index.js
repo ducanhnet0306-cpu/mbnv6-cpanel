@@ -66,7 +66,7 @@ CustomButton.defaultProps = {
   sx: { width: 'fit-content' },
   theme: 'popular',
   type: 'button',
-  content: 'Button Text',
+  content: '',
   onChange: () => void 0,
   disabled: false,
   startIcon: undefined,

@@ -8,5 +8,7 @@ export const UrlConst = {
   /** `/deposits/bank`. */
   DepositBank: '/deposits-bank',
   /** `/classifieds/service-history`. */
-  ClassifiedsServiceHistory: '/classifieds/service-history'
+  ClassifiedsServiceHistory: '/classifieds/service-history',
+  /** `/seo-faqs`. */
+  SeoFAQs: '/seo-faqs'
 };
