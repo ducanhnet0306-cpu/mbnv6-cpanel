@@ -9,7 +9,7 @@ export const CollapseListWrapper = styled(List)`
 export const ListSubheaderWrapper = styled('div')`
   display: flex;
   flex-wrap: nowrap;
-  align-items: flex-start;
+  align-items: center;
   padding: 12px 16px;
   color: rgba(0, 0, 0, 0.85);
   background-color: rgba(203, 203, 203, 0.08);
@@ -20,4 +20,7 @@ export const ListSubheaderWrapper = styled('div')`
 
 export const CollapseTitleWrapper = styled('span')`
   font-weight: bold;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 `;

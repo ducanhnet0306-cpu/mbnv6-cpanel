@@ -60,3 +60,4 @@ export * from './approve-street-statistic-services';
 export * from './classifieds-statistics-services';
 export * from './cache-cdn-services';
 export * from './service-offers-services';
+export * from './seo-faq-services';

@@ -177,11 +177,14 @@ const EditorWrapper = props => {
       )}
 
       <Stack direction="column">
+        <div>{props.label}</div>
         <Editor
-          id="text_editor"
+          id={props.id || 'text_editor'}
           onInit={(evt, editor) => (editorRef.current = editor)}
-          initialValue={props.footer}
+          initialValue={props.initialValue}
+          value={props.value}
           tinymceScriptSrc="/tinymce/tinymce.min.js"
+          onEditorChange={v => props.onChange(v)}
           init={{
             height: 500,
             plugins: [

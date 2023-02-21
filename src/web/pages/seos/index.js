@@ -35,6 +35,7 @@ import Head from 'next/head';
 import { MSG_TYPES } from 'utils';
 import SeoPopupInfo from 'components/seo/seo-popup-info';
 import AddSeoTag from 'components/seo/add-seo-tag';
+import { UrlConst } from 'resources';
 
 const defaultSize = 'small';
 const defaultSpacing = 2;
@@ -179,6 +180,11 @@ const Seos = () => {
       {
         nameButton: 'Áp dụng',
         onClick: () => dispatch(seoAction.applySeo.request({ id }))
+      },
+      {
+        nameButton: 'FAQ',
+        path: { pathname: UrlConst.SeoFAQs, hash: stringify({ seo_id: id }) },
+        isRouter: true
       }
     ];
   };
