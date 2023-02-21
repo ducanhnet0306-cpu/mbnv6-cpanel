@@ -1,6 +1,6 @@
 import { Editor } from '@tinymce/tinymce-react';
 import { styled } from '@mui/material/styles';
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import {
   Button,
   Stack,
@@ -63,7 +63,6 @@ BootstrapDialogTitle.propTypes = {
 };
 
 const EditorWrapper = props => {
-  const editorRef = useRef(null);
   const [images, setImages] = useState([]);
   const dispatch = useDispatch();
   const [openDialog, setOpenDialog] = useState(false);
@@ -180,7 +179,6 @@ const EditorWrapper = props => {
         <div>{props.label}</div>
         <Editor
           id={props.id || 'text_editor'}
-          onInit={(evt, editor) => (editorRef.current = editor)}
           initialValue={props.initialValue}
           value={props.value}
           tinymceScriptSrc="/tinymce/tinymce.min.js"
