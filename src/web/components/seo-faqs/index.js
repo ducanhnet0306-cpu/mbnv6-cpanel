@@ -32,8 +32,8 @@ const SeoFAQ = ({ data, index, onDelete: onDeleteProp, onChange }) => {
   const extras = <DeleteIcon onClick={onDelete} color="error" />;
 
   const onDataChange = (key, value) => {
-    setDisableSubmit(false);
     onChange(index, { ...data, [key]: value });
+    setDisableSubmit(false);
   };
 
   return (
