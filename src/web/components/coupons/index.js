@@ -184,11 +184,15 @@ const Coupon = ({ isAdd }) => {
   // Reset form nếu lấy được data.
   useEffect(() => {
     if (coupon) {
+      const rewardRule = rewardRules.find(r => r.id === coupon.reward_rule_id);
+
       const expire_quantity =
-        differenceInDays(
-          endOfDay(new Date(coupon.expired_at)),
-          endOfDay(new Date(coupon.created))
-        ) + 1;
+        rewardRule && rewardRule.rule_created_from
+          ? differenceInDays(
+              endOfDay(new Date(coupon.expired_at)),
+              endOfDay(new Date(rewardRule.rule_created_from))
+            ) + 1
+          : 0;
 
       reset({
         ...formDefaultValues,
@@ -201,7 +205,7 @@ const Coupon = ({ isAdd }) => {
         getUserByPhone(coupon.phone);
       }
     }
-  }, [coupon]);
+  }, [coupon, rewardRules]);
 
   // Thông báo lấy data.
   useEffect(() => {
@@ -239,28 +243,6 @@ const Coupon = ({ isAdd }) => {
     }
   }, [watch('is_multi')]);
 
-  // // "Quy tắc thưởng" thay đổi, cần set các giá trị liên quan.
-  // useEffect(() => {
-  //   const rewardRuleId = watch('reward_rule_id');
-  //   if (rewardRuleId > 0 && rewardRules.length > 0) {
-  //     const rewardRule = rewardRules.find(r => r.id === rewardRuleId);
-  //     if (rewardRule) {
-  //       // showMulti là cờ hiển thị Checkbox is_multi.
-  //       setShowMulti(rewardRule.reward_multi_coupon);
-  //       setShowInvoiceType(rewardRule.invoice_type_id > 0);
-
-  //       setValues({
-  //         is_percent: rewardRule.reward_percent,
-  //         reward_type_id: rewardRule.reward_type_id,
-  //         amount: rewardRule.reward_amounts[0] || 0,
-  //         is_multi: rewardRule.reward_multi_coupon,
-  //         expire_quantity: rewardRule.reward_expiration_days,
-  //         invoice_type_id: rewardRule.invoice_type_id
-  //       });
-  //     }
-  //   }
-  // }, [watch('reward_rule_id'), rewardRules]);
-
   // Nếu chọn reward_rule.reward_multi_coupon == false thì cần uncheck is_multi
   // để hoạt động đúng.
   useEffect(() => {
@@ -268,27 +250,6 @@ const Coupon = ({ isAdd }) => {
       setValue('is_multi', false);
     }
   }, [showMulti]);
-
-  // // "Chương trình thưởng" cần thay đổi các giá trị liên quan.
-  // useEffect(() => {
-  //   const rewardId = watch('reward_id');
-  //   if (rewardId > 0 && rewards.length > 0) {
-  //     const reward = rewards.find(r => r.id === rewardId);
-  //     if (reward) {
-  //       // showMulti là cờ hiển thị Checkbox is_multi.
-  //       setShowMulti(reward.reward_multi_coupon);
-  //       setShowInvoiceType(reward.invoice_type_id > 0);
-
-  //       setValues({
-  //         reward_type_id: reward.reward_type_id,
-  //         amount: reward.reward_amounts,
-  //         is_multi: reward.reward_multi_coupon,
-  //         expire_quantity: reward.reward_expiration_days,
-  //         invoice_type_id: reward.invoice_type_id
-  //       });
-  //     }
-  //   }
-  // }, [watch('reward_id'), rewards]);
 
   useEffect(() => {
     const reward_type_id = watch('reward_type_id');
@@ -301,18 +262,17 @@ const Coupon = ({ isAdd }) => {
 
   useEffect(() => {
     if (isAdd) {
-      const expire_quantity = watch('expire_quantity');
+      const { expire_quantity, reward_rule_id } = watch();
+      const rewardRule = rewardRules.find(r => r.id === reward_rule_id);
 
-      if (expire_quantity > 0) {
-        // VD: Ngày hôm nay là 13/1:
-        // - expired_quantity = 1 -> expired_day = 23:59:59 13/1.
-        // - expired_quantity = 2 -> expired_day = 23:59:59 14/1.
-        const start_date = new Date();
+      if (rewardRule && rewardRule.rule_created_from && expire_quantity > 0) {
+        const start_date = new Date(rewardRule.rule_created_from);
         const expired_at = endOfDay(addDays(start_date, expire_quantity - 1));
+
         setValue('expired_at', expired_at);
       }
     }
-  }, [watch('expire_quantity')]);
+  }, [watch('expire_quantity'), watch('reward_rule_id'), rewardRules]);
 
   const getRewardRules = async () => {
     const { response, success } = await couponServices.getRewardRules();
