@@ -50,7 +50,8 @@ const defaultValues = {
   is_auto: false,
   is_inherited: false,
   canonical: '',
-  og_image: ''
+  og_image: '',
+  is_view_more: false
 };
 const schema = yup
   .object({
@@ -154,7 +155,7 @@ export function SeoTitleDescripton({ mode }) {
       loading
     } = getSeo;
     if (!loading && type) {
-      toast.error(message);
+      toast(message, { type });
     }
   }, [getSeo.loading]);
 
@@ -165,7 +166,7 @@ export function SeoTitleDescripton({ mode }) {
       loading
     } = addSeo;
     if (!loading && type) {
-      toast.error(content);
+      toast(content, { type });
       setTimeout(() => {
         router.back();
       }, 10);
@@ -179,7 +180,7 @@ export function SeoTitleDescripton({ mode }) {
       loading
     } = putSeo;
     if (!loading && type) {
-      toast.error(content);
+      toast(content, { type });
     }
   }, [putSeo.loading]);
 
@@ -199,7 +200,6 @@ export function SeoTitleDescripton({ mode }) {
     const { result } = putSeo;
     if (result) {
       const { id } = result;
-      toast.success('Cập nhật thành công');
       dispatch(seoAction.getSeo.request({ id }));
     }
   }, [putSeo.result]);
@@ -398,6 +398,25 @@ export function SeoTitleDescripton({ mode }) {
                       />
                     }
                     label="publish"
+                    sx={defaultSx2}
+                    disabled={is_inherited}
+                  />
+                )}
+              />
+
+              <Controller
+                name="is_view_more"
+                control={control}
+                render={({ field: { onChange, value, ref } }) => (
+                  <FormControlLabel
+                    control={
+                      <Checkbox
+                        onChange={onChange}
+                        checked={value}
+                        inputRef={ref}
+                      />
+                    }
+                    label="is_view_more"
                     sx={defaultSx2}
                     disabled={is_inherited}
                   />
