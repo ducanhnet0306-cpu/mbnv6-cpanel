@@ -166,24 +166,28 @@ const GetStatTypes = () => {
         label: 'Is All',
         id: 'is_all',
         align: 'center',
+        type: 'checkbox',
         minWidth: 75
       },
       {
         label: 'Is Month',
         id: 'is_month',
         align: 'center',
+        type: 'checkbox',
         minWidth: 75
       },
       {
         label: 'Is Week',
         id: 'is_week',
         align: 'center',
+        type: 'checkbox',
         minWidth: 75
       },
       {
         label: 'Is Day',
         id: 'is_day',
         align: 'center',
+        type: 'checkbox',
         minWidth: 75
       },
       {
@@ -275,12 +279,20 @@ const GetStatTypes = () => {
             <Stack spacing={{ xs: 1, sm: 2, md: 2 }} width="50%">
               <Typography>Tên: {result.Name}</Typography>
               <Typography>Code: {result.code}</Typography>
-              <Typography>Is All: {result.is_all}</Typography>
-              <Typography>Is Month: {result.is_month}</Typography>
-              <Typography>Is Week: {result.is_week}</Typography>
+              <Typography>
+                Is All: {result.is_all ? 'true' : 'false'}
+              </Typography>
+              <Typography>
+                Is Month: {result.is_month ? 'true' : 'false'}
+              </Typography>
+              <Typography>
+                Is Week: {result.is_week ? 'true' : 'false'}
+              </Typography>
             </Stack>
             <Stack spacing={{ xs: 1, sm: 2, md: 2 }} width="50%">
-              <Typography>Is Day: {result.is_day}</Typography>
+              <Typography>
+                Is Day: {result.is_day ? 'true' : 'false'}
+              </Typography>
               <Typography>Interval: {result.interval}</Typography>
               <Typography>Description: {result.description}</Typography>
               <Typography>
