@@ -4,6 +4,7 @@ import {
   BackdropLoading,
   Confirmation,
   CustomButton,
+  SelectFilter,
   SimpleTable
 } from 'components/common';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
@@ -15,7 +16,13 @@ import { Controller, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { moitStatsAction } from 'redux/actions';
-import { dateOnlyFormat, defaultDateFormat, formatDateTime } from 'utils';
+import {
+  dateOnlyFormat,
+  defaultDateFormat,
+  FilterKeys,
+  formatDateTime,
+  websites
+} from 'utils';
 
 const BC_data = [{ label: 'Báo cáo tích hợp' }];
 const defaultLimit = 20;
@@ -23,6 +30,7 @@ const defaultSx = { width: 300, background: 'white' };
 const defaultSize = 'small';
 
 const firstDayInYear = new Date(new Date().getFullYear(), 0, 1);
+const siteOptions = [{ label: '...', value: 0 }, ...websites];
 
 const defaultRangeDate = {
   error: false,
@@ -33,6 +41,7 @@ const defaultRangeDate = {
 };
 
 const defaultValues = {
+  site_id: 0,
   start_date: '',
   end_date: '',
   offset: 0,
@@ -60,11 +69,16 @@ const MoitStats = () => {
 
   // ---------------Effect--------------
   useEffect(() => {
-    //fetch data
-    if (location.hash) {
-      const params = parse(location.hash, { parseNumbers: false });
-      reset(params);
-      getMoitStats(params, params.offset, params.limit);
+    //fetch data with localStorage
+    const dataFilter = JSON.parse(localStorage.getItem(FilterKeys.MoitStats));
+    if (dataFilter) {
+      getMoitStats(dataFilter, dataFilter.offset, dataFilter.limit);
+      reset(dataFilter);
+      setRangeDate({
+        ...defaultRangeDate,
+        beginDate: dataFilter.start_date,
+        endDate: dataFilter.end_date
+      });
     }
   }, []);
 
@@ -132,6 +146,7 @@ const MoitStats = () => {
     setIdToDelete(null);
   };
 
+  //fetch data
   const getMoitStats = (data, offset, limit, isTotal = true) => {
     data.offset = offset > 0 ? offset : 0;
     setValue('offset', offset);
@@ -147,6 +162,7 @@ const MoitStats = () => {
     );
 
     dispatch(moitStatsAction.getMoitStats.request(data, offset, limit));
+    localStorage.setItem(FilterKeys.MoitStats, JSON.stringify(data));
 
     if (isTotal) {
       dispatch(moitStatsAction.getTotalMoitStats.request(data));
@@ -159,8 +175,13 @@ const MoitStats = () => {
   };
 
   const onSubmit = data => {
-    // Khi Tim kiem se tro lai trang dau tien
-    getMoitStats(data, 0, data.limit);
+    if (data.site_id === 0) {
+      toast.error('Website chưa được chọn');
+      return;
+    } else {
+      // Khi Tim kiem se tro lai trang dau tien
+      getMoitStats(data, 0, data.limit);
+    }
   };
 
   const handleClean = () => {
@@ -232,6 +253,15 @@ const MoitStats = () => {
                 alignItems="center"
                 mb={1}
               >
+                <SelectFilter
+                  label="Website"
+                  value={watch('site_id')}
+                  onChange={v => setValue('site_id', v)}
+                  dataSource={siteOptions}
+                  sx={defaultSx}
+                  size={defaultSize}
+                />
+
                 <Controller
                   name="start_date"
                   control={control}

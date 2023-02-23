@@ -454,7 +454,8 @@ export const resources = {
     tranSucceedIsRequired: 'Tổng số đơn hàng thành công không được trống',
     tranFailedIsRequired: 'Tổng số đơn hàng không thành công không được trống',
     quantityIsRequired: 'Số lượng giao dịch không được trống',
-    amountIsRequired: 'Tổng giá trị giao dịch không được trống'
+    amountIsRequired: 'Tổng giá trị giao dịch không được trống',
+    siteIdIsRequired: 'Website không được trống'
   },
 
   promotion: {
