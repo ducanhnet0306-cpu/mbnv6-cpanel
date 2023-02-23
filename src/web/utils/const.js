@@ -283,7 +283,8 @@ export const FilterKeys = {
   PromotionStatistics: 'promotion-statistic',
   ApproveStreetStatistic: 'approve-street-statistic',
   ClassifiedsStatistics: 'classified-statistics',
-  serviceOffers: 'service-offers'
+  serviceOffers: 'service-offers',
+  MoitStats: 'moit-stats'
 };
 
 export const PromotionType = {

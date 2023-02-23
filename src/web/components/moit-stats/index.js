@@ -1,7 +1,7 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { DatePicker } from '@mui/lab';
 import { Stack, TextField } from '@mui/material';
-import { CustomButton } from 'components/common';
+import { CustomButton, SelectFilter } from 'components/common';
 import { BreadCrumb, Page } from 'components/layout/common';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
@@ -13,7 +13,7 @@ import { useDispatch } from 'react-redux';
 import { toast } from 'react-toastify';
 import { moitStatsAction } from 'redux/actions';
 import { resources } from 'resources';
-import { defaultDateFormat } from 'utils';
+import { defaultDateFormat, websites } from 'utils';
 import * as yup from 'yup';
 
 const defaultSx = { width: '100%', background: 'white' };
@@ -23,6 +23,7 @@ const defaultSpacing = 2;
 const schema = yup
   .object({
     ymd: yup.date().typeError(resources.report.ymdIsRequired),
+    site_id: yup.number().typeError(resources.report.siteIdIsRequired),
     visitor: yup.number().typeError(resources.report.visitorIsRequired),
     seller: yup.number().typeError(resources.report.sellerIsRequired),
     new_seller: yup.number().typeError(resources.report.newSellerIsRequired),
@@ -39,6 +40,7 @@ const schema = yup
 
 const defaultValue = {
   ymd: new Date(),
+  site_id: '',
   visitor: 0,
   seller: 0,
   new_seller: 0,
@@ -63,8 +65,7 @@ const MoitStat = ({ isAdd }) => {
     control,
     handleSubmit,
     reset,
-    setValue,
-    getValues,
+    watch,
     formState: { errors, isDirty }
   } = useForm({
     defaultValues: defaultValue,
@@ -142,6 +143,23 @@ const MoitStat = ({ isAdd }) => {
                       helperText={errors.ymd?.message}
                     />
                   )}
+                />
+              )}
+            />
+
+            <Controller
+              name="site_id"
+              control={control}
+              render={({ field }) => (
+                <SelectFilter
+                  {...field}
+                  label="Website"
+                  value={watch('site_id')}
+                  dataSource={websites}
+                  error={!!errors.site_id}
+                  errorMessage={errors.site_id?.message}
+                  size={defaultSize}
+                  sx={defaultSx}
                 />
               )}
             />
