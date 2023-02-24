@@ -67,7 +67,12 @@ const formDefaultValues = {
 const schema = yup.object().shape({
   name: yup.string().nullable().required('Bạn chưa điền tên dịch vụ'),
   service_id: yup.number().typeError('Bạn chưa chọn dịch vụ'),
-  quantity: yup.number().typeError('Bạn chưa chọn số ngày')
+  quantity: yup.number().typeError('Bạn chưa chọn số ngày'),
+  offer_discount_percent: yup
+    .number()
+    .typeError('Bạn chưa nhập giá trị phần trăm giảm')
+    .max(99, 'Giá trị phần trăm giảm không được vượt quá 99%')
+    .min(0, 'Giá trị mã thưởng phải lớn hơn hoặc bằng 0%')
 });
 
 const ServiceOffers = ({ isAdd }) => {
@@ -241,8 +246,6 @@ const ServiceOffers = ({ isAdd }) => {
                   sx={defaultSx}
                   label="Số tiền giảm"
                   size={defaultSize}
-                  error={!!errors.amount}
-                  helperText={errors.amount?.message}
                 />
               )}
             />
@@ -256,8 +259,8 @@ const ServiceOffers = ({ isAdd }) => {
                   sx={defaultSx}
                   label="Phần trăm giảm"
                   size={defaultSize}
-                  error={!!errors.amount}
-                  helperText={errors.amount?.message}
+                  error={!!errors.offer_discount_percent}
+                  helperText={errors.offer_discount_percent?.message}
                 />
               )}
             />
@@ -271,8 +274,6 @@ const ServiceOffers = ({ isAdd }) => {
                   sx={defaultSx}
                   label="Số tiền"
                   size={defaultSize}
-                  error={!!errors.amount}
-                  helperText={errors.amount?.message}
                 />
               )}
             />
