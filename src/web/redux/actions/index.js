@@ -63,3 +63,4 @@ export * from './classifieds-statistics-action';
 export * from './cache-cdn-action';
 export * from './service-offers-action';
 export * from './seo-faq-action';
+export * from './stat-type-action';

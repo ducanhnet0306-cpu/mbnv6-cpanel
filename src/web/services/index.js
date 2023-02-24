@@ -61,3 +61,4 @@ export * from './classifieds-statistics-services';
 export * from './cache-cdn-services';
 export * from './service-offers-services';
 export * from './seo-faq-services';
+export * from './stat-type-services';
