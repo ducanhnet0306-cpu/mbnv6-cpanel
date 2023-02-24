@@ -152,7 +152,7 @@ const GetStatTypes = () => {
       },
       {
         label: 'Tên',
-        id: 'Name',
+        id: 'name',
         align: 'center',
         minWidth: 142
       },
@@ -277,7 +277,7 @@ const GetStatTypes = () => {
         <DialogContent>
           <Stack direction="row" spacing={{ xs: 1, sm: 2, md: 2 }}>
             <Stack spacing={{ xs: 1, sm: 2, md: 2 }} width="50%">
-              <Typography>Tên: {result.Name}</Typography>
+              <Typography>Tên: {result.name}</Typography>
               <Typography>Code: {result.code}</Typography>
               <Typography>
                 Is All: {result.is_all ? 'true' : 'false'}
