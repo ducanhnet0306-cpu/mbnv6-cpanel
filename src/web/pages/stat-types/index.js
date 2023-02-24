@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Stack,
   Dialog,
@@ -79,10 +79,10 @@ const GetStatTypes = () => {
     dispatch(statTypeAction.cleanMessage());
   };
 
-  const onDeleteStatType = useCallback(id => {
+  const onDeleteStatType = id => {
     setStatTypeIdForDelete(id);
     setOpenConfirmDelete(true);
-  });
+  };
 
   const onConfirmDelete = id => {
     setOpenConfirmDelete(false);
@@ -262,7 +262,7 @@ const GetStatTypes = () => {
       {/* Confirmations */}
       <Confirmation
         title="Xác nhận xóa"
-        content="Bạn chắc chắn muốn xóa blog chứ?"
+        content="Bạn chắc chắn muốn xóa dòng này chứ?"
         open={openConfirmDelete}
         data={statTypeIdForDelete}
         onConfirm={onConfirmDelete}

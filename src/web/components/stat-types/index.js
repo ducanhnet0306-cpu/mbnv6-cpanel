@@ -35,7 +35,7 @@ const StatType = ({ isAdd }) => {
     handleSubmit,
     setValue,
     reset,
-    formState: { errors, isSubmitting, isDirty }
+    formState: { isSubmitting, isDirty }
   } = useForm({
     defaultValues: defaultValues,
     mode: 'onBlur'
@@ -120,8 +120,6 @@ const StatType = ({ isAdd }) => {
                   sx={defaultSx}
                   label="Tên"
                   size={defaultSize}
-                  error={!!errors.name}
-                  helperText={errors.name?.message}
                 />
               )}
             />
@@ -135,8 +133,6 @@ const StatType = ({ isAdd }) => {
                   sx={defaultSx}
                   label="Interval"
                   size={defaultSize}
-                  error={!!errors.name}
-                  helperText={errors.name?.message}
                 />
               )}
             />
@@ -150,8 +146,6 @@ const StatType = ({ isAdd }) => {
                   sx={defaultSx}
                   label="Description"
                   size={defaultSize}
-                  error={!!errors.code}
-                  helperText={errors.code?.message}
                 />
               )}
             />
@@ -181,8 +175,6 @@ const StatType = ({ isAdd }) => {
                   sx={defaultSx}
                   label="Code"
                   size={defaultSize}
-                  error={!!errors.code}
-                  helperText={errors.code?.message}
                 />
               )}
             />
