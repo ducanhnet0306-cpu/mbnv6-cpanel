@@ -211,7 +211,7 @@ const GetStatTypes = () => {
       },
       {
         label: 'Update',
-        id: 'update',
+        id: 'updated',
         align: 'center',
         type: 'datetime',
         minWidth: 150
