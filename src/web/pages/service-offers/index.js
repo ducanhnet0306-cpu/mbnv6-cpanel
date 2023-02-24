@@ -33,7 +33,7 @@ const BC_data = [{ label: 'Offer Dịch vụ' }];
 const defaultSx = { width: 250 };
 const defaultSpacing = 2;
 const defaultSize = 'small';
-const defaultLimit = 20;
+const defaultLimit = 100;
 
 const services = [
   { label: 'Tin nổi bật', value: 16 },
@@ -54,8 +54,8 @@ const quantity_date = [
   { label: '90 ngày', value: 90 }
 ];
 
-const servicesOptions = [{ label: '...', value: 0 }, ...services];
-const quantityDateOptions = [{ label: '...', value: 0 }, ...quantity_date];
+const servicesOptions = [{ label: 'Tất cả', value: 0 }, ...services];
+const quantityDateOptions = [{ label: 'Tất cả', value: 0 }, ...quantity_date];
 
 const formDefaultValues = {
   service_id: 0,
@@ -69,7 +69,7 @@ const TYPELANGSTATISTIC = ['Offer'];
 const COLORSEPARATE = ['#6264dd'];
 
 const GROUPS = (() => {
-  let startColumns = 4;
+  let startColumns = 5;
   let groupItem = 6;
   const db = [];
   let i = 0;
@@ -170,8 +170,10 @@ const GetOfferServices = () => {
             'offer_amount',
             'description'
           ].forEach((y, i) => {
+            console.log(y);
             switch (y) {
-              case 'offer_discount_amount' || 'offer_amount':
+              case 'offer_discount_amount':
+              case 'offer_amount':
                 db.push({
                   id: y,
                   align: 'right',
