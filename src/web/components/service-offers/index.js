@@ -36,7 +36,7 @@ const servicesOptions = [
   { label: 'Tin nổi bật', value: 16 },
   { label: 'Vip đặc biệt', value: 8 },
   { label: 'Vip 1', value: 4 },
-  { label: 'Vip 1', value: 2 },
+  { label: 'Vip 2', value: 2 },
   { label: 'Vip 3', value: 1 },
   { label: 'Tin thường', value: 128 }
 ];

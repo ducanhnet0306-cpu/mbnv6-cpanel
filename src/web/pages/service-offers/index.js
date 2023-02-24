@@ -39,7 +39,7 @@ const services = [
   { label: 'Tin nổi bật', value: 16 },
   { label: 'Vip đặc biệt', value: 8 },
   { label: 'Vip 1', value: 4 },
-  { label: 'Vip 1', value: 2 },
+  { label: 'Vip 2', value: 2 },
   { label: 'Vip 3', value: 1 },
   { label: 'Tin thường', value: 128 }
 ];
@@ -241,8 +241,6 @@ const GetOfferServices = () => {
     limit,
     isTotal = true
   }) => {
-    const data = getValues();
-
     if (offset < 0) offset = 0;
 
     setValue('offset', offset);
@@ -275,7 +273,10 @@ const GetOfferServices = () => {
       );
     }
 
-    localStorage.setItem(FilterKeys.serviceOffers, JSON.stringify({ ...data }));
+    localStorage.setItem(
+      FilterKeys.serviceOffers,
+      JSON.stringify({ service_id, quantity, offset, limit })
+    );
   };
 
   //onSubmit
