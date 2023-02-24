@@ -313,8 +313,6 @@ const DisplayCategories = () => {
     if (type) toast(content, { type });
   }, [editCategory.message]);
 
-  console.log('editCategory.message: ', editCategory.message);
-
   useEffect(() => {
     if (onDelete)
       getCategoriesByParentId({

@@ -112,8 +112,6 @@ const ModifyCategory = () => {
     if (type) toast(content, { type });
   }, [editCategory.message.type]);
 
-  console.log('editCategory.message: ', editCategory.message);
-
   // Functions.
   const getCategory = ({ id }) => {
     router.push(
