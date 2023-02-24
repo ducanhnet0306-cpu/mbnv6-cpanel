@@ -15,6 +15,8 @@ import { parse, stringify } from 'query-string';
 import { brandAction } from 'redux/actions';
 import {
   BackdropLoading,
+  ButtonMain,
+  ButtonSecondary,
   Confirmation,
   CustomButton,
   SimpleTable
@@ -29,7 +31,7 @@ import { DialogActions } from '@mui/material';
 import { useIsMobile } from 'hooks';
 
 const defaultLimit = 20;
-const defaultSx = { width: 250 };
+const defaultSx = { width: 250, background: 'white' };
 const defaultSize = 'small';
 const status = [
   {
@@ -67,7 +69,7 @@ const Brands = () => {
     message,
     refesh
   } = useSelector(state => state.brand);
-  const { items, page, pageCount } = cpanelBrandsByParentId;
+  const { items, page, pageCount, total } = cpanelBrandsByParentId;
   const router = useRouter();
   const dispatch = useDispatch();
   const isMobile = useIsMobile();
@@ -88,12 +90,8 @@ const Brands = () => {
   const columns = [
     {
       label: 'STT',
-      align: 'center',
       id: 'index',
       minWidth: 70
-    },
-    {
-      id: 'id'
     },
     {
       label: 'Tên',
@@ -146,7 +144,7 @@ const Brands = () => {
 
     return (
       <Stack direction="row" spacing={1} justifyContent="flex-end">
-        <CustomButton
+        <ButtonMain
           content="Model"
           size="small"
           onClick={() => {
@@ -178,7 +176,7 @@ const Brands = () => {
           }}
         />
 
-        <CustomButton
+        <ButtonSecondary
           content="Hiện"
           size="small"
           disabled={enabled}
@@ -189,7 +187,7 @@ const Brands = () => {
           }
         />
 
-        <CustomButton
+        <ButtonSecondary
           content="Ẩn"
           size="small"
           disabled={!enabled}
@@ -200,7 +198,7 @@ const Brands = () => {
           }
         />
 
-        <CustomButton
+        <ButtonSecondary
           content="Sửa"
           size="small"
           onClick={() => {
@@ -215,7 +213,11 @@ const Brands = () => {
           }}
         />
 
-        <CustomButton content="Xóa" size="small" onClick={() => onDelete(id)} />
+        <ButtonSecondary
+          content="Xóa"
+          size="small"
+          onClick={() => onDelete(id)}
+        />
       </Stack>
     );
   };
@@ -348,99 +350,104 @@ const Brands = () => {
         />
       }
     >
-      <CustomButton
-        content="Thêm mới"
-        theme="buttonCreateSm"
-        sx={{ mb: '10px' }}
-        size="small"
-        onClick={() => {
-          let params = {
-            type: 'brand',
-            category_id: categoryId,
-            parent_id: 0
-          };
-          if (input?.type !== undefined && input.type === 'model') {
-            params = {
-              ...params,
-              type: 'model',
-              parent_id: input.brandChild[input.brandChild.length - 1].id
-            };
-          }
-          router.push(
-            {
-              pathname: '/brands/add',
-              hash: stringify({ ...params })
-            },
-            null,
-            { shallow: true }
-          );
-        }}
-      />
       <BackdropLoading loading={loading} />
-      <Box fullWidth>
-        <Stack direction="row" spacing={2}>
-          <FormControl size={defaultSize} sx={defaultSx}>
-            <InputLabel id="status">Trạng thái</InputLabel>
-            <Select
-              variant="outlined"
-              labelId="status"
-              label="Trạng thái"
-              color="primary"
-              value={isEnable}
-              onChange={e => setIsEnable(e.target.value)}
-            >
-              {status.map(option => (
-                <MenuItem key={option.value} value={option.value}>
-                  {option.label}
+
+      <Stack direction="row" spacing={2} sx={{ marginBottom: 1 }}>
+        <FormControl size={defaultSize} sx={defaultSx}>
+          <InputLabel id="status">Trạng thái</InputLabel>
+          <Select
+            variant="outlined"
+            labelId="status"
+            label="Trạng thái"
+            color="primary"
+            value={isEnable}
+            onChange={e => setIsEnable(e.target.value)}
+          >
+            {status.map(option => (
+              <MenuItem key={option.value} value={option.value}>
+                {option.label}
+              </MenuItem>
+            ))}
+          </Select>
+        </FormControl>
+        <FormControl size={defaultSize} sx={defaultSx}>
+          <InputLabel id="category">Chuyên mục</InputLabel>
+          <Select
+            variant="outlined"
+            label="Chuyên mục"
+            labelId="category"
+            color="primary"
+            disabled={input?.type !== undefined && input.type === 'model'}
+            value={
+              categoryId > 0
+                ? brandCategoriesParent.length > 0
+                  ? categoryId
+                  : ''
+                : ''
+            }
+            onChange={e => setCategoryId(e.target.value)}
+          >
+            {brandCategoriesParent.length > 0 &&
+              brandCategoriesParent.map(option => (
+                <MenuItem key={option.id} value={option.id}>
+                  {option.name}
                 </MenuItem>
               ))}
-            </Select>
-          </FormControl>
-          <FormControl size={defaultSize} sx={defaultSx}>
-            <InputLabel id="category">Chuyên mục</InputLabel>
-            <Select
-              variant="outlined"
-              label="Chuyên mục"
-              labelId="category"
-              color="primary"
-              disabled={input?.type !== undefined && input.type === 'model'}
-              value={
-                categoryId > 0
-                  ? brandCategoriesParent.length > 0
-                    ? categoryId
-                    : ''
-                  : ''
-              }
-              onChange={e => setCategoryId(e.target.value)}
-            >
-              {brandCategoriesParent.length > 0 &&
-                brandCategoriesParent.map(option => (
-                  <MenuItem key={option.id} value={option.id}>
-                    {option.name}
-                  </MenuItem>
-                ))}
-            </Select>
-          </FormControl>
+          </Select>
+        </FormControl>
 
-          <CustomButton
-            content="Tìm kiếm"
-            theme="buttonSearchSm"
-            size="small"
-            onClick={handleSearch}
-            showOnlyStartIcon={isMobile}
+        <CustomButton
+          content="Tìm kiếm"
+          theme="buttonSearchSm"
+          size="small"
+          onClick={handleSearch}
+          showOnlyStartIcon={isMobile}
+        />
+
+        {input?.type === 'model' && (
+          <ModelBulkAdd
+            categoryId={categoryId}
+            input={input}
+            onSuccess={() => getBrands(input)}
           />
+        )}
 
-          {input?.type === 'model' && (
-            <ModelBulkAdd
-              categoryId={categoryId}
-              input={input}
-              onSuccess={() => getBrands(input)}
-            />
-          )}
-        </Stack>
-      </Box>
+        <CustomButton
+          content="Thêm mới"
+          theme="buttonCreateSm"
+          sx={{ mb: '10px' }}
+          size="small"
+          onClick={() => {
+            let params = {
+              type: 'brand',
+              category_id: categoryId,
+              parent_id: 0
+            };
+            if (input?.type !== undefined && input.type === 'model') {
+              params = {
+                ...params,
+                type: 'model',
+                parent_id: input.brandChild[input.brandChild.length - 1].id
+              };
+            }
+            router.push(
+              {
+                pathname: '/brands/add',
+                hash: stringify({ ...params })
+              },
+              null,
+              { shallow: true }
+            );
+          }}
+        />
+      </Stack>
+
       {input?.brandChild !== undefined && input.brandChild.length > 0 && (
-        <Breadcrumbs separator="›" aria-label="breadcrumb">
+        <Breadcrumbs
+          separator="›"
+          aria-label="breadcrumb"
+          sx={{ marginBottom: 1 }}
+        >
           <Chip
             label="Chuyên mục"
             onClick={() =>
@@ -481,9 +488,10 @@ const Brands = () => {
         <SimpleTable
           columns={columns}
           rows={items}
-          onChange={onPageChange}
+          onPageChange={onPageChange}
           page={page}
-          pageCount={pageCount}
+          count={pageCount}
+          total={total}
         />
       </Box>
 
@@ -552,6 +560,7 @@ function ModelBulkAdd({ categoryId, input, onSuccess }) {
       <CustomButton
         content="Thêm mới đồng loạt"
         size="small"
+        theme="buttonCreateSm"
         onClick={() => dialog.show()}
       />
 
@@ -573,10 +582,10 @@ function BulkAddForm(props) {
   const _onOk = () => onOk(model);
 
   return (
-    <Dialog open={display} maxWidth="xl" fullWidth disableEscapeKeyDown>
-      <DialogTitle>Thêm mới đồng loạt</DialogTitle>
+    <Dialog open={display} maxWidth="md" fullWidth disableEscapeKeyDown>
+      <DialogTitle sx={{ padding: '8px 24px' }}>Thêm mới đồng loạt</DialogTitle>
       <DialogContent>
-        <Stack gap={2} direction="row">
+        <Stack gap={2} direction="row" mt={1}>
           <TextField
             fullWidth
             label="Tên"
@@ -584,13 +593,14 @@ function BulkAddForm(props) {
             variant="outlined"
             value={model}
             onChange={e => setModel(e.target.value)}
+            size={defaultSize}
           />
         </Stack>
       </DialogContent>
       <DialogActions>
         <Stack sx={{ flex: 1 }} gap={2} direction="row" justifyContent="center">
           <CustomButton content="Xác nhận" onClick={_onOk} />
-          <CustomButton content="Xác nhận" onClick={dialog.hide} />x
+          <CustomButton content="Hủy" onClick={dialog.hide} />
         </Stack>
       </DialogActions>
     </Dialog>
