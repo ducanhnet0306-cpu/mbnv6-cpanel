@@ -16,7 +16,7 @@ const defaultSpacing = 2;
 const defaultSx = { width: '100%', background: 'white' };
 
 const defaultValues = {
-  Name: '',
+  name: '',
   is_all: '',
   is_month: '',
   is_week: '',
@@ -112,7 +112,7 @@ const StatType = ({ isAdd }) => {
         <form onSubmit={handleSubmit(onSubmit)}>
           <Stack spacing={defaultSpacing} sx={{ maxWidth: 500 }}>
             <Controller
-              name="Name"
+              name="name"
               control={control}
               render={({ field }) => (
                 <TextField
