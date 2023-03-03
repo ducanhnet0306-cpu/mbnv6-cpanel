@@ -28,7 +28,7 @@ const defaultSx = { width: 250, background: 'white' };
 const defaultLimit = 20;
 const defaultSize = 'small';
 
-const defaultCompact = [{ request_id: 0, user_name: 'Tất cả' }];
+const defaultCompact = [{ id: 0, user_name: 'Tất cả' }];
 
 const IDENTITY_API_URL = process.env.MBNV6_API_URL + '/identity/v1/';
 
@@ -41,7 +41,7 @@ const defaultRangeDate = {
 
 const defaultValues = {
   key_date: 1,
-  request_id: '',
+  request_id: 0,
   start_date: '',
   end_date: '',
   offset: 0,

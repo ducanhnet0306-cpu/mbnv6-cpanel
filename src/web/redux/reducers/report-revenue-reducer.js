@@ -41,6 +41,7 @@ export default function reportRevenuesReducer(state = initialState, action) {
     case reportRevenueAction.getReportRevenues.FAILURE:
       return {
         ...state,
+        loading: false,
         message: {
           type: MSG_TYPES.ERROR,
           content: error?.message
