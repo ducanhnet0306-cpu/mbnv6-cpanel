@@ -105,6 +105,15 @@ const GROUPS = (() => {
   let groupItem = 2;
   const db = [];
   let i = 0;
+
+  db.push({
+    id: '_rest',
+    label: 'Số dư',
+    start: startColumns,
+    end: startColumns + groupItem,
+    align: 'center'
+  });
+
   TYPELANGSTATISTIC.forEach(x => {
     db.push({
       id: x,
@@ -126,13 +135,7 @@ const GROUPS = (() => {
     startColumns += groupItem;
   });
 
-  return db.concat({
-    id: '_rest',
-    label: 'Số dư',
-    start: startColumns,
-    end: startColumns + 2,
-    align: 'center'
-  });
+  return db;
 })();
 
 const PhoneClick = row => (
@@ -259,28 +262,6 @@ export default function Listing() {
         render: x => PhoneClick(x)
       },
       { id: 'full_name', label: 'Tên tài khoản', minWidth: 120 },
-
-      ...(() => {
-        const db = [];
-        TYPESTATISTIC.forEach((x, i) => {
-          const Color = COLORSEPARATE.slice(i * 2, i * 2 + 2);
-          const SubType = ['Số lượng', 'Số tiền'];
-          ['_total', '_amount', '_refund_total', '_refund_amount'].forEach(
-            (y, i) => {
-              db.push({
-                id: x + y,
-                type: CellTypes.Money,
-                align: 'right',
-                minWidth: 100,
-                label: SubType[parseInt(i % 2)],
-                color: Color[parseInt(i / 2)]
-              });
-            }
-          );
-        });
-        return db;
-      })(),
-
       {
         id: 'bonus',
         type: CellTypes.Money,
@@ -301,7 +282,28 @@ export default function Listing() {
         label: 'Tổng TK',
         minWidth: 130,
         align: 'right'
-      }
+      },
+
+      ...(() => {
+        const db = [];
+        TYPESTATISTIC.forEach((x, i) => {
+          const Color = COLORSEPARATE.slice(i * 2, i * 2 + 2);
+          const SubType = ['Số lượng', 'Số tiền'];
+          ['_total', '_amount', '_refund_total', '_refund_amount'].forEach(
+            (y, i) => {
+              db.push({
+                id: x + y,
+                type: CellTypes.Money,
+                align: 'right',
+                minWidth: 100,
+                label: SubType[parseInt(i % 2)],
+                color: Color[parseInt(i / 2)]
+              });
+            }
+          );
+        });
+        return db;
+      })()
     ];
   }, [router]);
 
