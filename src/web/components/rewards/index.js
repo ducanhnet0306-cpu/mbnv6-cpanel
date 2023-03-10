@@ -39,6 +39,7 @@ const siteIds = [
 
 const formDefaultValues = {
   site_id: 1,
+  code: '',
   name: '',
   start_date: '',
   end_date: '',
@@ -97,9 +98,7 @@ const Reward = ({ isAdd }) => {
 
   useEffect(() => {
     if (location.hash) {
-      const { id, site_id } = parse(location.hash, {
-        parseNumbers: true
-      });
+      const { id, site_id } = parse(location.hash, { parseNumbers: true });
       setValue('site_id', site_id);
       if (id) {
         dispatch(rewardAction.getRewardById.request({ id }));
@@ -175,60 +174,45 @@ const Reward = ({ isAdd }) => {
       <Page BreadcrumbRender={<BreadCrumb options={[{ label: pageTitle }]} />}>
         <form onSubmit={handleSubmit(onSubmit)}>
           <Stack spacing={defaultSpacing} mt={1}>
-            {isAdd ? (
-              <FormControl fullWidth>
-                <InputLabel id="site_id_label">Website</InputLabel>
-                <Controller
-                  name="site_id"
-                  control={control}
-                  render={({
-                    field: { value, name, ref, onBlur, onChange }
-                  }) => (
-                    <Select
-                      labelId="site_id_label"
-                      label="Website"
-                      sx={defaultSx}
-                      size={defaultSize}
-                      value={value || ''}
-                      onChange={onChange}
-                    >
-                      {siteIds.map(item => (
-                        <MenuItem key={item.value} value={item.value}>
-                          {item.label}
-                        </MenuItem>
-                      ))}
-                    </Select>
-                  )}
+            <FormControl fullWidth>
+              <InputLabel id="site_id_label">Website</InputLabel>
+              <Controller
+                name="site_id"
+                control={control}
+                render={({ field: { value, name, ref, onBlur, onChange } }) => (
+                  <Select
+                    labelId="site_id_label"
+                    label="Website"
+                    sx={defaultSx}
+                    size={defaultSize}
+                    value={value || ''}
+                    onChange={onChange}
+                    disabled={!isAdd}
+                  >
+                    {siteIds.map(item => (
+                      <MenuItem key={item.value} value={item.value}>
+                        {item.label}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                )}
+              />
+            </FormControl>
+
+            <Controller
+              name="code"
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  sx={defaultSx}
+                  label="Code"
+                  size={defaultSize}
+                  value={field.value || ''}
+                  inputRef={field.ref}
                 />
-              </FormControl>
-            ) : (
-              <FormControl fullWidth>
-                <InputLabel id="site_id_label">Website</InputLabel>
-                <Controller
-                  name="site_id"
-                  control={control}
-                  render={({
-                    field: { value, name, ref, onBlur, onChange }
-                  }) => (
-                    <Select
-                      labelId="site_id_label"
-                      label="Website"
-                      disabled
-                      sx={defaultSx}
-                      size={defaultSize}
-                      value={value || ''}
-                      onChange={onChange}
-                    >
-                      {siteIds.map(item => (
-                        <MenuItem key={item.value} value={item.value}>
-                          {item.label}
-                        </MenuItem>
-                      ))}
-                    </Select>
-                  )}
-                />
-              </FormControl>
-            )}
+              )}
+            />
 
             <Controller
               name="name"
