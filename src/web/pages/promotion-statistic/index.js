@@ -28,7 +28,10 @@ import {
   formatOnlyNumber,
   websites,
   PromotionType,
-  FilterKeys
+  FilterKeys,
+  formatDateTime,
+  getOnlyDate,
+  dateStatisticFormat
 } from 'utils';
 import { downloadLink } from 'utils/download';
 import * as yup from 'yup';
@@ -42,6 +45,7 @@ const BC_data = [{ label: 'Thống kê nạp thưởng đồng loạt' }];
 const siteOptions = [...websites];
 
 const schema = yup.object().shape({
+  statistic_date: yup.string().required('Bạn chưa chọn tháng'),
   site_id: yup.string().required('Bạn chưa chọn Website'),
   reward_id: yup
     .string()
@@ -65,9 +69,24 @@ const defaultValues = {
   type_id: '',
   is_bonus: '',
   bonus_type: '',
+  statistic_date: '',
   offset: 0,
   limit: defaultLimit
 };
+
+const DateFilterData = (() => {
+  const now = new Date();
+  let firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
+  let db = [];
+  new Array(13).fill().forEach(() => {
+    db.push({
+      label: 'Tháng ' + formatDateTime(firstDay, 'MM/yyyy'),
+      value: getOnlyDate(firstDay)
+    });
+    firstDay.setMonth(firstDay.getMonth() - 1);
+  });
+  return db;
+})();
 
 const IDENTITY_API_URL = process.env.MBNV6_API_URL + '/identity/v1/';
 
@@ -137,6 +156,7 @@ export default function Listing() {
     reward_id,
     type_id,
     is_bonus,
+    statistic_date,
     offset,
     limit,
     isTotal = true
@@ -155,6 +175,7 @@ export default function Listing() {
           reward_id,
           type_id,
           is_bonus,
+          statistic_date,
           limit,
           offset
         })
@@ -169,6 +190,7 @@ export default function Listing() {
         reward_id,
         type_id,
         is_bonus,
+        statistic_date,
         limit,
         offset
       })
@@ -180,6 +202,7 @@ export default function Listing() {
           reward_id,
           type_id,
           is_bonus,
+          statistic_date,
           limit,
           offset
         })
@@ -200,6 +223,7 @@ export default function Listing() {
       reward_id: data.reward_id,
       type_id: data.type_id,
       is_bonus: data.is_bonus,
+      statistic_date: data.statistic_date,
       limit: defaultLimit,
       offset: 0
     });
@@ -213,6 +237,7 @@ export default function Listing() {
         reward_id: data.reward_id,
         type_id: data.type_id,
         is_bonus: data.is_bonus,
+        statistic_date: data.statistic_date,
         limit: defaultLimit,
         offset: (v - 1) * defaultLimit,
         isTotal: false
@@ -225,11 +250,25 @@ export default function Listing() {
 
   function handleDownload() {
     const data = getValues();
+    const statistic_date_start = formatDateTime(
+      data.statistic_date,
+      dateStatisticFormat
+    );
+    const newDate = new Date(data.statistic_date);
+    const lastDay = new Date(newDate.getFullYear(), newDate.getMonth() + 1, 0);
+    const statistic_date_end = formatDateTime(
+      getOnlyDate(lastDay),
+      dateStatisticFormat
+    );
     downloadLink(
       IDENTITY_API_URL +
         'exports/promotion-statistics?' +
         stringify({ ...data }),
-      'Thống kê nạp thưởng đồng loạt.xlsx'
+      'Thống kê nạp thưởng đồng loạt [từ ' +
+        statistic_date_start +
+        ' đến ' +
+        statistic_date_end +
+        '].xlsx'
     );
   }
 
@@ -285,6 +324,24 @@ export default function Listing() {
             spacing={defaultSpacing}
             alignItems="center"
           >
+            <Controller
+              name="statistic_date"
+              control={control}
+              render={({ field }) => (
+                <ComboBox
+                  {...field}
+                  label="Tháng"
+                  options={DateFilterData}
+                  error={!!errors?.statistic_date}
+                  size={defaultSize}
+                  sx={defaultSx}
+                  helperText={
+                    errors.statistic_date ? errors.statistic_date?.message : ''
+                  }
+                />
+              )}
+            />
+
             <Controller
               name="site_id"
               control={control}
