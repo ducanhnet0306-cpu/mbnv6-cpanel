@@ -42,6 +42,8 @@ const defaultSx = { width: 250, background: 'white' };
 const defaultSize = 'small';
 const defaultSxFilterInput = { width: 550 };
 
+const GROUP = 3;
+
 const DateTypes = [
   { value: 'assigned', label: 'Ngày phân công chăm sóc' },
   { value: 'converted', label: 'Ngày chuyển đổi' },
@@ -389,7 +391,7 @@ const Leads = () => {
               managerSx={defaultSx}
             />
 
-            {watch('manage_data.type') == 3 && (
+            {watch('manage_data.type') == GROUP && (
               <Autocomplete
                 id="group_id"
                 name="group_id"
