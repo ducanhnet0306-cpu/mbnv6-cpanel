@@ -20,6 +20,7 @@ export default function userTaskReducer(state = initialState, action) {
     case userTaskAction.addUserTask.REQUEST: {
       return {
         ...state,
+        addedSuccess: false,
         loading: true,
         message: { ...DEFAULT_MSG }
       };

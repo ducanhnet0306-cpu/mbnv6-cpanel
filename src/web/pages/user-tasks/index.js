@@ -16,34 +16,18 @@ import {
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { stringify } from 'query-string';
-import {
-  BackdropLoading,
-  ButtonMain,
-  ButtonSecondary,
-  CustomButton,
-  SelectFilter,
-  Textarea
-} from 'components/common';
+import { CustomButton, SelectFilter, Textarea } from 'components/common';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
-import {
-  classifiedBlogAction,
-  leadsAction,
-  userTaskAction
-} from 'redux/actions';
+import { leadsAction, userTaskAction } from 'redux/actions';
 import { useRouter } from 'next/router';
-
-import { parseHashLocation } from 'utils/util';
 import { Controller, useForm } from 'react-hook-form';
-import { useIsMobile } from 'hooks';
 import { formatDateTime, websites } from 'utils';
-import * as yup from 'yup';
-import { yupResolver } from '@hookform/resolvers/yup';
 import { DateTimePicker } from '@mui/lab';
 import { defaultDateTimeFormat } from 'utils';
+import { parse } from 'query-string';
 
 const defaultSize = 'small';
 const defaultLimit = 5;
-const defaultSx = { width: 448 };
 const BC_data = [{ label: 'User Tasks' }];
 
 const defaultValues = {
@@ -68,15 +52,16 @@ const UserTasks = () => {
 
   const { lead, message } = useSelector(state => state.lead);
 
-  const { userTasks, message: userTaskMessage } = useSelector(
-    state => state.userTask
-  );
+  const {
+    userTasks,
+    message: userTaskMessage,
+    addedSuccess
+  } = useSelector(state => state.userTask);
 
   const {
     handleSubmit,
     control,
     setValue,
-    getValues,
     reset,
     watch,
     formState: { isSubmitting, isDirty }
@@ -98,18 +83,15 @@ const UserTasks = () => {
 
   // Effects.
   useEffect(() => {
-    // if (location.hash) {
-    //   const { id } = parse(location.hash, { parseNumbers: true });
-    //   getLead(id);
-    //   dispatch(leadsAction.getLead.request(1));
-    // }
-    getLead(1);
-    //getUserTasks({ phone: lead.phone, offset: 0, limit: defaultLimit });
-    getUserTasks({ phone: 123456789, offset: 0, limit: defaultLimit });
+    if (location.hash) {
+      const { id } = parse(location.hash, { parseNumbers: true });
+      getLead(id);
+    }
   }, []);
 
   useEffect(() => {
     if (lead) {
+      getUserTasks({ phone: lead.phone, offset: 0, limit: defaultLimit });
       const findStep = steps.find(step => step.value === lead.status_id);
       setActiveStep(findStep?.step);
     }
@@ -130,15 +112,22 @@ const UserTasks = () => {
       const { content, type } = userTaskMessage;
       toast(content, { type });
       handleClean();
+    }
+  }, [userTaskMessage]);
+
+  useEffect(() => {
+    if (addedSuccess) {
+      reset({ ...defaultValues });
+      setValue('remind_at', new Date());
       dispatch(
         userTaskAction.getUserTasks.request({
-          phone: 123456789,
+          phone: lead.phone,
           offset: 0,
           limit: defaultLimit
         })
       );
     }
-  }, [userTaskMessage]);
+  }, [addedSuccess]);
 
   // Functions.
   const getLead = id => {
@@ -239,7 +228,7 @@ const UserTasks = () => {
                 spacing={{ xs: 1, sm: 2, md: 2 }}
                 maxWidth={450}
               >
-                <h1>Hoạt động</h1>
+                <h2>Hoạt động</h2>
                 <Controller
                   name="site_id"
                   control={control}
@@ -339,7 +328,8 @@ const UserTasks = () => {
               </Stack>
             </Box>
 
-            <Box fullWidth style={{ width: '40%' }}>
+            <Box fullWidth style={{ width: '40%', marginBottom: 9.4 }}>
+              <h2>Lịch sử hoạt động ({userTasks.length})</h2>
               <List sx={{ width: '100%', marginBottom: 10 }}>
                 {userTasks.map((task, index) => (
                   <ListItem key={index} alignItems="flex-start">
