@@ -65,7 +65,9 @@ import {
   cacheCDNAction,
   serviceOffersAction,
   seoFAQAction,
-  statTypeAction
+  statTypeAction,
+  leadsAction,
+  crmRoleAction
 } from './actions';
 
 es6promise.polyfill();
@@ -135,7 +137,9 @@ function* rootSaga() {
     call(cacheCDNAction.saga.watchAll),
     call(serviceOffersAction.saga.watchAll),
     call(seoFAQAction.saga.watchAll),
-    call(statTypeAction.saga.watchAll)
+    call(statTypeAction.saga.watchAll),
+    call(leadsAction.saga.watchAll),
+    call(crmRoleAction.saga.watchAll)
   ]);
 }
 

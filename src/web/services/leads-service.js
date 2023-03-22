@@ -1,0 +1,11 @@
+import { stringify } from 'query-string';
+import { useApi } from './api';
+
+const IDENTITY_API_URL = process.env.MBNV6_API_URL + '/identity/v1/';
+
+const usePrivateApi = () => useApi(IDENTITY_API_URL, true);
+
+export const leadsService = {
+  getLeads: p => usePrivateApi().get(`leads/Listing?${stringify(p)}`),
+  getTotalLeads: p => usePrivateApi().get(`leads/total?${stringify(p)}`)
+};
