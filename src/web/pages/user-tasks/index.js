@@ -94,6 +94,7 @@ const UserTasks = () => {
       getUserTasks({ phone: lead.phone, offset: 0, limit: defaultLimit });
       const findStep = steps.find(step => step.value === lead.status_id);
       setActiveStep(findStep?.step);
+      setValue('status_id', lead.status_id);
     }
   }, [lead]);
 
