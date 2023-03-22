@@ -1,5 +1,6 @@
 import {
   Autocomplete,
+  Button,
   Dialog,
   DialogActions,
   DialogContent,
@@ -22,6 +23,7 @@ import { useRouter } from 'next/router';
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import Head from 'next/head';
+import Link from 'next/link';
 import { useIsMobile } from 'hooks';
 import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
 import {
@@ -36,6 +38,7 @@ import { useForm } from 'react-hook-form';
 import FilterButton from 'components/common/filter-button';
 import { crmRoleAction, leadsAction } from 'redux/actions';
 import { toast } from 'react-toastify';
+import { stringify } from 'query-string';
 
 const defaultLimit = 20;
 const defaultSx = { width: 250, background: 'white' };
@@ -204,13 +207,31 @@ const Leads = () => {
     fetchData(data);
   };
 
+  const handleClick = (item, isPhone = true) => (
+    <Link href={'/detail#' + stringify({ id: item.id })} passHref>
+      <a>
+        {isPhone ? <Button>{item.phone}</Button> : <Button>{item.name}</Button>}
+      </a>
+    </Link>
+  );
+
   console.log('crmRoles', crmRoles);
 
   //Columns
   const columns = [
     { id: 'index', label: 'Stt', minWidth: 20 },
-    { id: 'name', label: 'Họ và tên', minWidth: 100 },
-    { id: 'phone', label: 'Điện thoại', minWidth: 70 },
+    {
+      id: 'name',
+      label: 'Họ và tên',
+      minWidth: 100,
+      render: item => handleClick(item, false)
+    },
+    {
+      id: 'phone',
+      label: 'Điện thoại',
+      minWidth: 70,
+      render: item => handleClick(item)
+    },
     { id: 'email', label: 'Email', minWidth: 70 },
     { id: 'source_name', label: 'Nguồn Lead', minWidth: 70 },
     { id: 'status_name', label: 'Trạng thái', minWidth: 70 },
