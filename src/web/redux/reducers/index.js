@@ -64,6 +64,8 @@ import cacheCDNReducer from './cache-cdn-reducer';
 import serviceOffersReducer from './service-offers-reducer';
 import seoFAQReducer from './seo-faq-reducer';
 import statTypeReducer from './stat-type-reducer';
+import leadsReducer from './leads-reducer';
+import userTaskReducer from './user-task-reducer';
 
 const rootReducer = combineReducers({
   city: cityReducer,
@@ -130,7 +132,9 @@ const rootReducer = combineReducers({
   cacheCDN: cacheCDNReducer,
   serviceOffers: serviceOffersReducer,
   seoFAQ: seoFAQReducer,
-  statType: statTypeReducer
+  statType: statTypeReducer,
+  lead: leadsReducer,
+  userTask: userTaskReducer
 });
 
 export default rootReducer;
