@@ -1,20 +1,13 @@
-import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import {
   Stack,
-  FormControl,
   TextField,
-  Dialog,
-  DialogTitle,
-  DialogContent,
   Typography,
   FormControlLabel,
   Checkbox,
   List,
   ListItem,
-  Divider,
   ListItemText,
-  ListItemAvatar,
-  Avatar,
   Link,
   Stepper,
   Step,
@@ -49,7 +42,7 @@ import { DateTimePicker } from '@mui/lab';
 import { defaultDateTimeFormat } from 'utils';
 
 const defaultSize = 'small';
-const defaultLimit = 3;
+const defaultLimit = 5;
 const defaultSx = { width: 448 };
 const BC_data = [{ label: 'User Tasks' }];
 
@@ -60,8 +53,8 @@ const defaultValues = {
   task_type_id: '',
   task_status_id: '',
   content: '',
-  is_pinned: '',
-  is_completed: '',
+  is_pinned: false,
+  is_completed: false,
   remind_at: new Date()
 };
 
@@ -75,7 +68,9 @@ const UserTasks = () => {
 
   const { lead, message } = useSelector(state => state.lead);
 
-  const { userTasks } = useSelector(state => state.userTask);
+  const { userTasks, message: userTaskMessage } = useSelector(
+    state => state.userTask
+  );
 
   const {
     handleSubmit,
@@ -93,12 +88,12 @@ const UserTasks = () => {
   const [activeStep, setActiveStep] = useState(0);
 
   const steps = [
-    { value: 151, label: 'Mới' },
-    { value: 152, label: 'Đang liên hệ' },
-    { value: 154, label: 'Mua ngay' },
-    { value: 155, label: 'Mua sau' },
-    { value: 159, label: 'Thất bại' },
-    { value: 153, label: 'Được chuyển đổi' }
+    { value: 151, label: 'Mới', step: 1 },
+    { value: 152, label: 'Đang liên hệ', step: 2 },
+    { value: 154, label: 'Mua ngay', step: 3 },
+    { value: 155, label: 'Mua sau', step: 4 },
+    { value: 159, label: 'Thất bại', step: 5 },
+    { value: 153, label: 'Được chuyển đổi', step: 6 }
   ];
 
   // Effects.
@@ -113,7 +108,14 @@ const UserTasks = () => {
     getUserTasks({ phone: 123456789, offset: 0, limit: defaultLimit });
   }, []);
 
-  // Get data message.
+  useEffect(() => {
+    if (lead) {
+      const findStep = steps.find(step => step.value === lead.status_id);
+      setActiveStep(findStep?.step);
+    }
+  }, [lead]);
+
+  // Get lead message.
   useEffect(() => {
     if (message.content) {
       const { content, type } = message;
@@ -121,6 +123,22 @@ const UserTasks = () => {
       handleClean();
     }
   }, [message]);
+
+  // Get user_tasks message.
+  useEffect(() => {
+    if (userTaskMessage.content) {
+      const { content, type } = userTaskMessage;
+      toast(content, { type });
+      handleClean();
+      dispatch(
+        userTaskAction.getUserTasks.request({
+          phone: 123456789,
+          offset: 0,
+          limit: defaultLimit
+        })
+      );
+    }
+  }, [userTaskMessage]);
 
   // Functions.
   const getLead = id => {
@@ -151,9 +169,16 @@ const UserTasks = () => {
       dispatch(userTaskAction.getTotalUserTasks.request({ phone }));
     }
   };
-  const onSubmit = () => {
-    const data = getValues();
-    console.log(data);
+  const onSubmit = (data, e) => {
+    e.preventDefault();
+    dispatch(
+      userTaskAction.addUserTask.request({
+        ...data,
+        user_id: lead.user_id,
+        phone: lead.phone,
+        full_name: lead.name
+      })
+    );
   };
 
   const handleClean = () => {
@@ -166,9 +191,9 @@ const UserTasks = () => {
   };
 
   const submitStatus = () => {
+    const { id } = parse(location.hash, { parseNumbers: true });
     const newStatusId = watch('status_id');
-    console.log(newStatusId);
-    dispatch(leadsAction.editLead.request({ id: 1, status_id: newStatusId }));
+    dispatch(leadsAction.editLead.request({ id: id, status_id: newStatusId }));
   };
 
   return (
@@ -187,7 +212,7 @@ const UserTasks = () => {
             <Box sx={{ width: '100%' }}>
               <Stepper nonLinear activeStep={activeStep} alternativeLabel>
                 {steps.map((label, index) => (
-                  <Step key={index}>
+                  <Step key={index} disabled={index === steps.length - 1}>
                     <StepButton
                       color="inherit"
                       onClick={handleStep(index, label.value)}
@@ -223,7 +248,6 @@ const UserTasks = () => {
                       {...field}
                       label="Website"
                       dataSource={siteOptions}
-                      sx={defaultSx}
                       size={defaultSize}
                     />
                   )}
@@ -247,11 +271,7 @@ const UserTasks = () => {
                       inputFormat={defaultDateTimeFormat}
                       onChange={newDate => field.onChange(newDate)}
                       renderInput={params => (
-                        <TextField
-                          {...params}
-                          size={defaultSize}
-                          sx={defaultSx}
-                        />
+                        <TextField {...params} size={defaultSize} />
                       )}
                     />
                   )}
@@ -263,8 +283,8 @@ const UserTasks = () => {
                   variant="outlined"
                   width={'100%'}
                   sx={{ background: 'white' }}
-                  value={watch('description')}
-                  onChange={e => setValue('description', e.target.value)}
+                  value={watch('content')}
+                  onChange={e => setValue('content', e.target.value)}
                 />
 
                 <Stack
