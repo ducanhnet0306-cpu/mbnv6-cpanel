@@ -31,12 +31,14 @@ const Manage_Enum = {
   ALL: -1,
   MY: 0,
   NONE: 1,
-  OTHER: 2
+  OTHER: 2,
+  GROUP: 3
 };
 
 const Manage_Type = [
   { value: Manage_Enum.ALL, label: 'Tất cả' },
   { value: Manage_Enum.MY, label: 'Tôi phụ trách' },
+  { value: Manage_Enum.GROUP, label: 'Nhóm' },
   { value: Manage_Enum.NONE, label: 'Chưa có người phụ trách' },
   { value: Manage_Enum.OTHER, label: 'Khác' }
 ];
