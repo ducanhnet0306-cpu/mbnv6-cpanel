@@ -65,5 +65,6 @@ export * from './service-offers-action';
 export * from './seo-faq-action';
 export * from './stat-type-action';
 export * from './leads-action';
+export * from './crm-role-action';
 export * from './user-task-action';
 export * from './task-type-status-action';

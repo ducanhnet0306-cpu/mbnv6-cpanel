@@ -9,5 +9,6 @@ export const leadsService = {
   getLeads: p => usePrivateApi().get(`leads/Listing?${stringify(p)}`),
   getTotalLeads: p => usePrivateApi().get(`leads/total?${stringify(p)}`),
   editLead: p => usePrivateApi().put(`leads/${p.id}`, p),
-  getLead: p => usePrivateApi().get(`leads/${p.id}`)
+  getLead: p => usePrivateApi().get(`leads/${p.id}`),
+  getTotalLeads: p => usePrivateApi().get(`leads/total?${stringify(p)}`)
 };
