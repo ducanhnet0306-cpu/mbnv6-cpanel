@@ -67,6 +67,7 @@ import {
   seoFAQAction,
   statTypeAction,
   leadsAction,
+  crmRoleAction,
   userTaskAction,
   taskTypeStatusAction
 } from './actions';
@@ -141,7 +142,8 @@ function* rootSaga() {
     call(statTypeAction.saga.watchAll),
     call(leadsAction.saga.watchAll),
     call(userTaskAction.saga.watchAll),
-    call(taskTypeStatusAction.saga.watchAll)
+    call(taskTypeStatusAction.saga.watchAll),
+    call(crmRoleAction.saga.watchAll)
   ]);
 }
 

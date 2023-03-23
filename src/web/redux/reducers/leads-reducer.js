@@ -60,7 +60,7 @@ export default function leadsReducer(state = initialState, action) {
       return {
         ...state
       };
-
+      
     // GET (lead).
     case leadsAction.getLead.REQUEST: {
       return {
