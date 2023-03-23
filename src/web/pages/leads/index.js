@@ -86,7 +86,7 @@ const defaultValues = {
   site_id: 0,
   status_id: StatusTypes[0].value,
   source_id: SourceTypes[0].value,
-  group_id: '',
+  manage_group_id: '',
   date_type: DateTypes[0].value,
   key_date: DATE_RANGE_TYPES.THIRTY_DAYS,
   start_date: '',
@@ -147,8 +147,8 @@ const Leads = () => {
 
     let builtParams = {
       ...params,
-      assigned_by: params.manage_data.manage_id,
-      assigned_type: params.manage_data.type
+      manage_id: params.manage_data.manage_id,
+      manage_type: params.manage_data.type
     };
 
     dispatch(leadsAction.getLeads.request(builtParams));
@@ -195,8 +195,8 @@ const Leads = () => {
     const data = getValues();
     const params = {
       ...data,
-      assigned_by: data.manage_data.manage_id,
-      assigned_type: data.manage_data.type
+      manage_id: data.manage_data.manage_id,
+      manage_type: data.manage_data.type
     };
     return v => {
       fetchData({ ...params, offset: (v - 1) * defaultLimit }, false);
@@ -208,14 +208,12 @@ const Leads = () => {
   };
 
   const handleClick = (item, isPhone = true) => (
-    <Link href={'/detail#' + stringify({ id: item.id })} passHref>
+    <Link href={'/user-tasks#' + stringify({ id: item.id })} passHref>
       <a>
         {isPhone ? <Button>{item.phone}</Button> : <Button>{item.name}</Button>}
       </a>
     </Link>
   );
-
-  console.log('crmRoles', crmRoles);
 
   //Columns
   const columns = [
@@ -414,8 +412,8 @@ const Leads = () => {
 
             {watch('manage_data.type') == GROUP && (
               <Autocomplete
-                id="group_id"
-                name="group_id"
+                id="manage_group_id"
+                name="manage_group_id"
                 options={crmRoles}
                 renderInput={params => (
                   <TextField {...params} label="Nhóm" variant="outlined" />
@@ -426,7 +424,7 @@ const Leads = () => {
                 size={defaultSize}
                 onChange={(_event, newGroup) => {
                   if (newGroup) {
-                    setValue('group_id', newGroup.id);
+                    setValue('manage_group_id', newGroup.id);
                   }
                 }}
               />

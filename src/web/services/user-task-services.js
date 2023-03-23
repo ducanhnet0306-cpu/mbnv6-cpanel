@@ -8,5 +8,8 @@ export const userTaskServices = {
   addUserTask: p => usePrivateApi().post(`user-tasks`, p),
   getUserTasks: p => usePrivateApi().get(`user-tasks/listing?${stringify(p)}`),
   getTotalUserTasks: p =>
-    usePrivateApi().get(`user-tasks/total?${stringify(p)}`)
+    usePrivateApi().get(`user-tasks/total?${stringify(p)}`),
+  editUserTask: p => usePrivateApi().put('user-tasks', p),
+  deleteUserTask: p => usePrivateApi().delete('user-tasks', p),
+  getUserTask: p => usePrivateApi().get(`user-tasks/${p.id}/detail`)
 };

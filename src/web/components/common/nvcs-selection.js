@@ -109,19 +109,21 @@ const NVCSSelection = ({
         disabled={disabled}
         size={size}
       />
-      <ComboBox
-        disabled={disabled || value.type != Manage_Enum.OTHER}
-        sx={managerSx}
-        labelAttribute="user_name"
-        valueAttribute="id"
-        options={compactCpanels}
-        label="NVCS"
-        onChange={onChangeManage}
-        value={formatValue}
-        error={formatValue === null}
-        helperText={formatValue === null && 'Vui lòng chọn nvcs'}
-        size={size}
-      />
+      {value.type !== Manage_Enum.GROUP && (
+        <ComboBox
+          disabled={disabled || value.type != Manage_Enum.OTHER}
+          sx={managerSx}
+          labelAttribute="user_name"
+          valueAttribute="id"
+          options={compactCpanels}
+          label="NVCS"
+          onChange={onChangeManage}
+          value={formatValue}
+          error={formatValue === null}
+          helperText={formatValue === null && 'Vui lòng chọn nvcs'}
+          size={size}
+        />
+      )}
     </Stack>
   );
 };

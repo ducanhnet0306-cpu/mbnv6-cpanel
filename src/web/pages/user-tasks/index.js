@@ -103,7 +103,7 @@ const UserTasks = () => {
   }, []);
 
   useEffect(() => {
-    if (lead) {
+    if (lead.phone) {
       getUserTasks({ phone: lead.phone, offset: 0, limit: defaultLimit });
       const findStep = steps.find(step => step.value === lead.status_id);
       setActiveStep(findStep?.step);
@@ -398,7 +398,9 @@ const UserTasks = () => {
                   alignItems: 'end'
                 }}
               >
-                <Link href={`/list/history#${lead.phone}`}>Xem tất cả</Link>
+                <Link href={`/leads/history#phone=${lead.phone}`}>
+                  Xem tất cả
+                </Link>
               </Typography>
             </Box>
           </Stack>

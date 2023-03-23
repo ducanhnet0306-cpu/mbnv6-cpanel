@@ -8,6 +8,9 @@ export const userTaskAction = {
   getTotalUserTasks: {
     ...createRequestTypes('GET_TOTAL_USER_TASKS')
   },
+  editUserTask: { ...createRequestTypes('USER_TASKS_EDIT_USER_TASKS') },
+  deleteUserTask: { ...createRequestTypes('USER_TASKS_DELETE_USER_TASKS') },
+  getUserTask: { ...createRequestTypes('USER_TASKS_GET_USER_TASK') },
 
   CLEAN_MESSAGE: 'USER_TASK_CLEAN_MESSAGE',
   cleanMessage: () => action(userTaskAction.CLEAN_MESSAGE, {}),
@@ -19,7 +22,10 @@ export const userTaskAction = {
       const items = [
         saga.watchAddUserTask,
         saga.watchGetUserTasks,
-        saga.watchGetTotalUserTasks
+        saga.watchGetTotalUserTasks,
+        saga.watchEditUserTasks,
+        saga.watchDeleteUserTasks,
+        saga.watchGetUserTask
       ];
 
       yield utilAction.watchAll(items);
@@ -38,6 +44,18 @@ export const userTaskAction = {
         userTaskAction.getTotalUserTasks.REQUEST,
         getTotalUserTasks
       );
+    },
+
+    *watchEditUserTasks() {
+      yield takeEvery(userTaskAction.editUserTask.REQUEST, editUserTask);
+    },
+
+    *watchDeleteUserTasks() {
+      yield takeEvery(userTaskAction.deleteUserTask.REQUEST, deleteUserTask);
+    },
+
+    *watchGetUserTask() {
+      yield takeEvery(userTaskAction.getUserTask.REQUEST, getUserTask);
     }
   }
 };
@@ -55,4 +73,19 @@ const getUserTasks = utilAction.bind(
 const getTotalUserTasks = utilAction.bind(
   userTaskAction.getTotalUserTasks,
   userTaskServices.getTotalUserTasks
+);
+
+const editUserTask = utilAction.bind(
+  userTaskAction.editUserTask,
+  userTaskServices.editUserTask
+);
+
+const deleteUserTask = utilAction.bind(
+  userTaskAction.deleteUserTask,
+  userTaskServices.deleteUserTask
+);
+
+const getUserTask = utilAction.bind(
+  userTaskAction.getUserTask,
+  userTaskServices.getUserTask
 );

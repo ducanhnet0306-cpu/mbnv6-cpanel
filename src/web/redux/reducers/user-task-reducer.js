@@ -4,8 +4,10 @@ import { userTaskAction } from '../actions/user-task-action';
 export const initialState = {
   total: 0,
   userTasks: [],
+  userTask: {},
   loading: false,
   addedSuccess: false,
+  deleteSuccess: false,
   message: {
     type: null,
     content: null
@@ -14,6 +16,7 @@ export const initialState = {
 
 export default function userTaskReducer(state = initialState, action) {
   let { type, response, error } = action;
+  let p = action.p;
 
   switch (type) {
     // POST (userTask).
@@ -83,9 +86,13 @@ export default function userTaskReducer(state = initialState, action) {
 
     case userTaskAction.getUserTasks.SUCCESS: {
       const { items } = response;
+      const userTasksList = items.map((userTask, index) => ({
+        ...userTask,
+        index: p.offset + index + 1
+      }));
       return {
         ...state,
-        userTasks: items,
+        userTasks: userTasksList,
         loading: false
       };
     }
@@ -99,6 +106,76 @@ export default function userTaskReducer(state = initialState, action) {
         }
       };
     }
+
+    //EDIT
+    case userTaskAction.editUserTask.REQUEST:
+      return {
+        ...state,
+        message: { ...DEFAULT_MSG },
+        loading: true
+      };
+
+    case userTaskAction.editUserTask.SUCCESS:
+      return {
+        ...state,
+        message: { type: MSG_TYPES.SUCCESS, content: response.message },
+        loading: false
+      };
+
+    case userTaskAction.editUserTask.FAILURE:
+      return {
+        ...state,
+        message: { type: MSG_TYPES.ERROR, content: error?.message },
+        loading: false
+      };
+
+    //DELETE
+    case userTaskAction.deleteUserTask.REQUEST:
+      return {
+        ...state,
+        deleteSuccess: false,
+        message: { ...DEFAULT_MSG },
+        loading: true
+      };
+
+    case userTaskAction.deleteUserTask.SUCCESS:
+      return {
+        ...state,
+        deleteSuccess: true,
+        message: { type: MSG_TYPES.SUCCESS, content: response.message },
+        loading: false
+      };
+
+    case userTaskAction.deleteUserTask.FAILURE:
+      return {
+        ...state,
+        loading: false,
+        message: { type: MSG_TYPES.ERROR, content: error?.message }
+      };
+
+    //GET USER TASK
+    case userTaskAction.getUserTask.REQUEST:
+      return {
+        ...state,
+        loading: true,
+        message: { ...DEFAULT_MSG },
+        userTask: {}
+      };
+
+    case userTaskAction.getUserTask.SUCCESS:
+      const { result } = response;
+      return {
+        ...state,
+        loading: false,
+        userTask: result
+      };
+
+    case userTaskAction.getUserTask.FAILURE:
+      return {
+        ...state,
+        loading: false,
+        message: { type: MSG_TYPES.ERROR, content: error?.message }
+      };
 
     // CLEAN.
     case userTaskAction.CLEAN_MESSAGE: {
