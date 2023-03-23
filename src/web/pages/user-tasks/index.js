@@ -16,10 +16,18 @@ import {
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { stringify } from 'query-string';
-import { CustomButton, SelectFilter, Textarea } from 'components/common';
+import {
+  ComboBox,
+  CustomButton,
+  SelectFilter,
+  Textarea
+} from 'components/common';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
-import { leadsAction, userTaskAction } from 'redux/actions';
-import { useRouter } from 'next/router';
+import {
+  leadsAction,
+  taskTypeStatusAction,
+  userTaskAction
+} from 'redux/actions';
 import { Controller, useForm } from 'react-hook-form';
 import { formatDateTime, websites } from 'utils';
 import { DateTimePicker } from '@mui/lab';
@@ -46,8 +54,6 @@ const siteOptions = [...websites];
 
 const UserTasks = () => {
   // Init.
-  const router = useRouter();
-
   const dispatch = useDispatch();
 
   const { lead, message } = useSelector(state => state.lead);
@@ -57,6 +63,8 @@ const UserTasks = () => {
     message: userTaskMessage,
     addedSuccess
   } = useSelector(state => state.userTask);
+
+  const { taskTypes, taskStatus } = useSelector(state => state.taskTypeStatus);
 
   const {
     handleSubmit,
@@ -87,6 +95,10 @@ const UserTasks = () => {
       const { id } = parse(location.hash, { parseNumbers: true });
       getLead(id);
     }
+  }, []);
+
+  useEffect(() => {
+    dispatch(taskTypeStatusAction.getTaskTypes.request());
   }, []);
 
   useEffect(() => {
@@ -139,15 +151,6 @@ const UserTasks = () => {
 
     setValue('offset', offset);
 
-    router.push(
-      {
-        pathname: '/user-tasks',
-        hash: stringify({ phone, limit, offset })
-      },
-      undefined,
-      { shallow: true }
-    );
-
     dispatch(
       userTaskAction.getUserTasks.request({
         phone,
@@ -186,6 +189,14 @@ const UserTasks = () => {
     dispatch(leadsAction.editLead.request({ id: id, status_id: newStatusId }));
   };
 
+  const onTaskTypeChange = v => {
+    if (v) {
+      dispatch(taskTypeStatusAction.getTaskStatus.request({ task_type_id: v }));
+    }
+    setValue('task_status_id', taskStatus[0]?.id);
+    setValue('task_type_id', v);
+  };
+
   return (
     <>
       <Page BreadcrumbRender={<BreadCrumb options={BC_data} />}>
@@ -198,29 +209,27 @@ const UserTasks = () => {
           </Stack>
         </Box>
         <form onSubmit={handleSubmit(onSubmit)}>
-          <Box fullWidth>
-            <Box sx={{ width: '100%' }}>
-              <Stepper nonLinear activeStep={activeStep} alternativeLabel>
-                {steps.map((label, index) => (
-                  <Step key={index} disabled={index === steps.length - 1}>
-                    <StepButton
-                      color="inherit"
-                      onClick={handleStep(index, label.value)}
-                    >
-                      {label.label}
-                    </StepButton>
-                  </Step>
-                ))}
-              </Stepper>
-              <div>
-                <Fragment>
-                  <Box sx={{ display: 'flex', flexDirection: 'row', pt: 2 }}>
-                    <Box sx={{ flex: '1 1 auto' }} />
-                  </Box>
-                  <CustomButton content="Xác nhận" onClick={submitStatus} />
-                </Fragment>
-              </div>
-            </Box>
+          <Box sx={{ width: '100%' }}>
+            <Stepper
+              sx={{ mb: 1 }}
+              nonLinear
+              activeStep={activeStep}
+              alternativeLabel
+            >
+              {steps.map((label, index) => (
+                <Step key={index} disabled={index === steps.length - 1}>
+                  <StepButton
+                    color="inherit"
+                    onClick={handleStep(index, label.value)}
+                  >
+                    {label.label}
+                  </StepButton>
+                </Step>
+              ))}
+            </Stepper>
+            <Stack alignItems="center">
+              <CustomButton content="Xác nhận" onClick={submitStatus} />
+            </Stack>
           </Box>
           <Stack direction="row" spacing={{ xs: 1, sm: 2, md: 2 }}>
             <Box fullWidth style={{ width: '60%' }}>
@@ -249,6 +258,32 @@ const UserTasks = () => {
                   render={({ field }) => (
                     <TextField {...field} label="Tiêu đề" size={defaultSize} />
                   )}
+                />
+
+                <ComboBox
+                  labelAttribute="name"
+                  valueAttribute="id"
+                  options={taskTypes}
+                  label="Loại công việc"
+                  isOptionEqualToValue={(option, value) =>
+                    option.id === value.id
+                  }
+                  onChange={v => onTaskTypeChange(v)}
+                  value={watch('task_type_id')}
+                  size={defaultSize}
+                />
+
+                <ComboBox
+                  labelAttribute="name"
+                  valueAttribute="id"
+                  options={taskStatus}
+                  label="Trạng thái"
+                  isOptionEqualToValue={(option, value) =>
+                    option.id === value.id
+                  }
+                  onChange={v => setValue('task_status_id', v)}
+                  value={watch('task_status_id')}
+                  size={defaultSize}
                 />
 
                 <Controller

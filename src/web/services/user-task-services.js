@@ -1,8 +1,8 @@
 import { stringify } from 'query-string';
 import { useApi } from './api';
 
-const LISTING_API_URL = process.env.MBNV6_API_URL + '/tracking/v1/';
-const usePrivateApi = () => useApi(LISTING_API_URL, true);
+const TRACKING_API_URL = process.env.MBNV6_API_URL + '/tracking/v1/';
+const usePrivateApi = () => useApi(TRACKING_API_URL, true);
 
 export const userTaskServices = {
   addUserTask: p => usePrivateApi().post(`user-tasks`, p),
