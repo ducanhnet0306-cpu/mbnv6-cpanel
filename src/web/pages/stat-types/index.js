@@ -298,7 +298,7 @@ const GetStatTypes = () => {
               <Typography>
                 Next Process: {formatDateTime(result.next_process)}
               </Typography>
-              <Typography>Update: {result.update}</Typography>
+              <Typography>Update: {formatDateTime(result.updated)}</Typography>
             </Stack>
           </Stack>
         </DialogContent>

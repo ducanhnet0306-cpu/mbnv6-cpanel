@@ -66,6 +66,8 @@ import seoFAQReducer from './seo-faq-reducer';
 import statTypeReducer from './stat-type-reducer';
 import leadsReducer from './leads-reducer';
 import crmRoleReducer from './crm-role-reducer';
+import userTaskReducer from './user-task-reducer';
+import taskTypeStatusReducer from './task-type-status-reducer';
 
 const rootReducer = combineReducers({
   city: cityReducer,
@@ -134,7 +136,9 @@ const rootReducer = combineReducers({
   seoFAQ: seoFAQReducer,
   statType: statTypeReducer,
   lead: leadsReducer,
-  crmRole: crmRoleReducer
+  crmRole: crmRoleReducer,
+  userTask: userTaskReducer,
+  taskTypeStatus: taskTypeStatusReducer
 });
 
 export default rootReducer;

@@ -2,6 +2,7 @@ import { leadsAction } from 'redux/actions';
 import { DEFAULT_MSG, MSG_TYPES } from 'utils';
 
 export const initialState = {
+  lead: {},
   leads: [],
   total: 0,
   loading: false,
@@ -59,6 +60,61 @@ export default function leadsReducer(state = initialState, action) {
       return {
         ...state
       };
+      
+    // GET (lead).
+    case leadsAction.getLead.REQUEST: {
+      return {
+        ...state,
+        loading: true,
+        message: { ...DEFAULT_MSG }
+      };
+    }
+
+    case leadsAction.getLead.SUCCESS: {
+      return {
+        ...state,
+        lead: { ...response },
+        loading: false
+      };
+    }
+
+    case leadsAction.getLead.FAILURE: {
+      return {
+        ...initialState,
+        message: {
+          type: MSG_TYPES.ERROR,
+          content: error?.message
+        }
+      };
+    }
+
+    // PUT (lead).
+    case leadsAction.editLead.REQUEST: {
+      return {
+        ...state,
+        loading: true,
+        message: { ...DEFAULT_MSG }
+      };
+    }
+
+    case leadsAction.editLead.SUCCESS: {
+      return {
+        ...state,
+        loading: false,
+        message: { type: MSG_TYPES.SUCCESS, content: response.message }
+      };
+    }
+
+    case leadsAction.editLead.FAILURE: {
+      return {
+        ...state,
+        loading: false,
+        message: {
+          type: MSG_TYPES.ERROR,
+          content: error?.message
+        }
+      };
+    }
 
     case leadsAction.CLEAN_MESSAGE:
       return {
