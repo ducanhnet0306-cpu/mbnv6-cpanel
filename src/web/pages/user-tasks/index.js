@@ -33,6 +33,7 @@ import { formatDateTime, websites } from 'utils';
 import { DateTimePicker } from '@mui/lab';
 import { defaultDateTimeFormat } from 'utils';
 import { parse } from 'query-string';
+import Head from 'next/head';
 
 const defaultSize = 'small';
 const defaultLimit = 5;
@@ -198,6 +199,9 @@ const UserTasks = () => {
 
   return (
     <>
+      <Head>
+        <title>Chi tiết lead</title>
+      </Head>
       <Page BreadcrumbRender={<BreadCrumb options={BC_data} />}>
         <Box fullWidth>
           <Stack spacing={{ xs: 1, sm: 2, md: 2 }} width="100%" direction="row">
@@ -394,7 +398,7 @@ const UserTasks = () => {
                   alignItems: 'end'
                 }}
               >
-                <Link href="#">Xem tất cả</Link>
+                <Link href={`/list/history#${lead.phone}`}>Xem tất cả</Link>
               </Typography>
             </Box>
           </Stack>
