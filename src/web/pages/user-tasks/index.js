@@ -131,7 +131,6 @@ const UserTasks = () => {
   useEffect(() => {
     if (addedSuccess) {
       reset({ ...defaultValues });
-      setValue('remind_at', new Date());
       dispatch(
         userTaskAction.getUserTasks.request({
           phone: lead.phone,
