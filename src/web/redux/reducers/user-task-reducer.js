@@ -8,10 +8,7 @@ export const initialState = {
   loading: false,
   addedSuccess: false,
   deleteSuccess: false,
-  message: {
-    type: null,
-    content: null
-  }
+  message: { ...DEFAULT_MSG }
 };
 
 export default function userTaskReducer(state = initialState, action) {

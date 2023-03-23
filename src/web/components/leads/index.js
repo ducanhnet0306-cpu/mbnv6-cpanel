@@ -12,7 +12,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { BreadCrumb, Page } from 'components/layout/common';
 import { Controller, useForm } from 'react-hook-form';
 import { Checkbox, FormControlLabel, Stack, TextField } from '@mui/material';
-import { defaultDateFormat, MSG_TYPES, websites } from 'utils';
+import { defaultDateTimeFormat, MSG_TYPES, websites } from 'utils';
 import { DateTimePicker } from '@mui/lab';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -38,7 +38,7 @@ const defaultValues = {
 const schema = yup.object().shape({
   site_id: yup.string().required('Bạn chưa chọn Website'),
   task_type_id: yup.string().required('Bạn chưa chọn Loại công việc'),
-  task_status_id: yup.string().required('Bạn chưa chọn trạng thái'),
+  task_status_id: yup.string().required('Bạn chưa chọn Trạng thái'),
   is_pinned: yup.bool(),
   is_completed: yup.bool(),
   title: yup.string().required('Bạn chưa nhập Tiêu đề')
@@ -87,6 +87,7 @@ const LeadsHistoryModify = ({ isAdd }) => {
     const { type, content } = userTaskMessage;
     if (type) {
       toast(content, { type });
+      handleClean();
     }
 
     if (isAdd) {
@@ -94,7 +95,7 @@ const LeadsHistoryModify = ({ isAdd }) => {
         reset(defaultValues);
       }
     }
-  }, []);
+  }, [userTaskMessage.type]);
 
   //reset values when [Edit]
   useEffect(() => {
@@ -120,6 +121,10 @@ const LeadsHistoryModify = ({ isAdd }) => {
     }
     setValue('task_status_id', taskStatus[0]?.id);
     setValue('task_type_id', v);
+  };
+
+  const handleClean = () => {
+    dispatch(userTaskAction.cleanMessage());
   };
 
   return (
@@ -205,7 +210,7 @@ const LeadsHistoryModify = ({ isAdd }) => {
                 <DateTimePicker
                   {...field}
                   label="Thời gian nhắc nhở"
-                  inputFormat={defaultDateFormat}
+                  inputFormat={defaultDateTimeFormat}
                   onChange={newDate => field.onChange(newDate)}
                   renderInput={params => (
                     <TextField {...params} size={defaultSize} sx={defaultSx} />

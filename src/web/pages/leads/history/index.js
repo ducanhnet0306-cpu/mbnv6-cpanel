@@ -117,6 +117,7 @@ const ActionLeads = () => {
   //Delete
   const onDelete = id => {
     setIdToDelete(id);
+    setOpenConfirmation(true);
   };
 
   const onConfirmDelete = id => {
