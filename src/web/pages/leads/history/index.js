@@ -108,7 +108,10 @@ const ActionLeads = () => {
   };
 
   const onEdit = id => {
-    router.push({ pathname: '/leads/history/edit', hash: stringify(id) });
+    router.push({
+      pathname: '/leads/history/edit',
+      hash: stringify({ id: id })
+    });
   };
 
   //Delete
@@ -131,7 +134,6 @@ const ActionLeads = () => {
   };
 
   const renderFunction = item => {
-    console.log('item: ', item);
     return (
       <Stack
         direction="row"

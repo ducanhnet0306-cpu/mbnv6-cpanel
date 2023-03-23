@@ -100,10 +100,10 @@ const LeadsHistoryModify = ({ isAdd }) => {
   useEffect(() => {
     if (!isAdd) {
       if (userTask) {
-        reset(userTask);
+        reset({ ...userTask });
       }
     }
-  }, []);
+  }, [userTask]);
 
   //-----------Functions------------
   const onSubmit = data => {

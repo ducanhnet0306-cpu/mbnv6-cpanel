@@ -163,11 +163,10 @@ export default function userTaskReducer(state = initialState, action) {
       };
 
     case userTaskAction.getUserTask.SUCCESS:
-      const { result } = response;
       return {
         ...state,
         loading: false,
-        userTask: result
+        userTask: response
       };
 
     case userTaskAction.getUserTask.FAILURE:
