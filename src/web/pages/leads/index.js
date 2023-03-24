@@ -86,12 +86,12 @@ const defaultValues = {
   site_id: 0,
   status_id: StatusTypes[0].value,
   source_id: SourceTypes[0].value,
-  manage_group_id: '',
+
   date_type: DateTypes[0].value,
   key_date: DATE_RANGE_TYPES.THIRTY_DAYS,
   start_date: '',
   end_date: '',
-  manage_data: { type: 0, manage_id: NaN },
+  manage_data: { type: 0, manage_id: NaN, manage_group_id: NaN },
   offset: 0,
   limit: defaultLimit
 };
@@ -101,21 +101,15 @@ const Leads = () => {
   const isMobile = useIsMobile();
 
   const { leads, loading, message, total } = useSelector(x => x.lead);
-  const { crmRoles } = useSelector(x => x.crmRole);
 
   const [openFilter, setOpenFilter] = useState(false);
   const [rangeDate, setRangeDate] = useState(defaultRangeDate);
-  const [oldFilter, setOldFilter] = useState(null);
 
   const { control, reset, handleSubmit, watch, setValue, getValues } = useForm({
     defaultValues
   });
 
   //---------Effects----------
-  useEffect(() => {
-    dispatch(crmRoleAction.getCrmRoles.request());
-  }, []);
-
   useEffect(() => {
     if (rangeDate) {
       setValue('key_date', rangeDate.keyDate);
@@ -148,7 +142,7 @@ const Leads = () => {
     let builtParams = {
       ...params,
       manage_id: params.manage_data.manage_id,
-      manage_type: params.manage_data.type
+      manage_group_id: params.manage_data.manage_group_id
     };
 
     dispatch(leadsAction.getLeads.request(builtParams));
@@ -181,13 +175,10 @@ const Leads = () => {
   };
 
   const handleOpenModal = () => {
-    setOldFilter(getValues());
     setOpenFilter(true);
   };
 
   const handleCloseFilter = () => {
-    reset(oldFilter);
-    setOldFilter(undefined);
     setOpenFilter(false);
   };
 
@@ -196,7 +187,7 @@ const Leads = () => {
     const params = {
       ...data,
       manage_id: data.manage_data.manage_id,
-      manage_type: data.manage_data.type
+      manage_group_id: data.manage_data.manage_group_id
     };
     return v => {
       fetchData({ ...params, offset: (v - 1) * defaultLimit }, false);
@@ -398,44 +389,34 @@ const Leads = () => {
             </Stack>
           </Dialog>
 
-          <Stack direction="row" spacing={2}>
-            <FilterButton onClick={() => handleOpenModal()} />
+          <Stack
+            direction={isMobile ? 'column' : 'row'}
+            spacing={{ xs: 1, sm: 2, md: 2 }}
+            alignItems={isMobile && 'center'}
+          >
+            {!isMobile && <FilterButton onClick={() => handleOpenModal()} />}
+
             <NVCSSelection
               value={watch('manage_data')}
               onChange={v => setValue('manage_data', v)}
               size={defaultSize}
               spacing={isMobile ? 1 : 2}
-              direction={'row'}
+              direction={isMobile ? 'column' : 'row'}
               managerTypeSx={defaultSx}
               managerSx={defaultSx}
+              managerGroupSx={defaultSx}
             />
 
-            {watch('manage_data.type') == GROUP && (
-              <Autocomplete
-                id="manage_group_id"
-                name="manage_group_id"
-                options={crmRoles}
-                renderInput={params => (
-                  <TextField {...params} label="Nhóm" variant="outlined" />
-                )}
-                getOptionLabel={option => option.name}
-                isOptionEqualToValue={(option, value) => option.id === value.id}
-                style={defaultSx}
-                size={defaultSize}
-                onChange={(_event, newGroup) => {
-                  if (newGroup) {
-                    setValue('manage_group_id', newGroup.id);
-                  }
-                }}
+            <Stack direction="row" spacing={3}>
+              <CustomButton
+                type="submit"
+                content="Tìm kiếm"
+                theme="buttonSearchSm"
+                showOnlyStartIcon={isMobile}
               />
-            )}
 
-            <CustomButton
-              type="submit"
-              content="Tìm kiếm"
-              theme="buttonSearchSm"
-              showOnlyStartIcon={isMobile}
-            />
+              {isMobile && <FilterButton onClick={() => handleOpenModal()} />}
+            </Stack>
           </Stack>
         </form>
 

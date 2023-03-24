@@ -117,7 +117,7 @@ const LeadsHistoryModify = ({ isAdd }) => {
 
   const onTaskTypeChange = v => {
     if (v) {
-      dispatch(taskTypeStatusAction.getTaskStatus.request({ task_type_id: v }));
+      dispatch(taskTypeStatusAction.getTaskStatus.request({ id: v }));
     }
     setValue('task_status_id', taskStatus[0]?.id);
     setValue('task_type_id', v);

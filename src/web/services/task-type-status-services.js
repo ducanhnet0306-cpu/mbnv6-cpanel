@@ -6,6 +6,5 @@ const usePrivateApi = () => useApi(TRACKING_API_URL, true);
 
 export const taskTypeStatusServices = {
   getTaskTypes: p => usePrivateApi().get(`task-types/all`),
-  getTaskStatus: p =>
-    usePrivateApi().get(`task-status/${p.task_type_id}/by-task-type`)
+  getTaskStatus: p => usePrivateApi().get(`task-status/${p.id}/by-task-type`)
 };
