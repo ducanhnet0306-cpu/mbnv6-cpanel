@@ -82,12 +82,12 @@ const UserTasks = () => {
   const [activeStep, setActiveStep] = useState(0);
 
   const steps = [
-    { value: 151, label: 'Mới', step: 1 },
-    { value: 152, label: 'Đang liên hệ', step: 2 },
-    { value: 154, label: 'Mua ngay', step: 3 },
-    { value: 155, label: 'Mua sau', step: 4 },
-    { value: 159, label: 'Thất bại', step: 5 },
-    { value: 153, label: 'Được chuyển đổi', step: 6 }
+    { value: 151, label: 'Mới', step: 0 },
+    { value: 152, label: 'Đang liên hệ', step: 1 },
+    { value: 154, label: 'Mua ngay', step: 2 },
+    { value: 155, label: 'Mua sau', step: 3 },
+    { value: 159, label: 'Thất bại', step: 4 },
+    { value: 153, label: 'Được chuyển đổi', step: 5 }
   ];
 
   // Effects.
@@ -103,7 +103,7 @@ const UserTasks = () => {
   }, []);
 
   useEffect(() => {
-    if (lead) {
+    if (lead.phone) {
       getUserTasks({ phone: lead.phone, offset: 0, limit: defaultLimit });
       const findStep = steps.find(step => step.value === lead.status_id);
       setActiveStep(findStep?.step);
@@ -191,7 +191,7 @@ const UserTasks = () => {
 
   const onTaskTypeChange = v => {
     if (v) {
-      dispatch(taskTypeStatusAction.getTaskStatus.request({ task_type_id: v }));
+      dispatch(taskTypeStatusAction.getTaskStatus.request({ id: v }));
     }
     setValue('task_status_id', taskStatus[0]?.id);
     setValue('task_type_id', v);
@@ -213,12 +213,7 @@ const UserTasks = () => {
         </Box>
         <form onSubmit={handleSubmit(onSubmit)}>
           <Box sx={{ width: '100%' }}>
-            <Stepper
-              sx={{ mb: 1 }}
-              nonLinear
-              activeStep={activeStep}
-              alternativeLabel
-            >
+            <Stepper sx={{ mb: 1 }} activeStep={activeStep} alternativeLabel>
               {steps.map((label, index) => (
                 <Step key={index} disabled={index === steps.length - 1}>
                   <StepButton
@@ -398,7 +393,9 @@ const UserTasks = () => {
                   alignItems: 'end'
                 }}
               >
-                <Link href={`/list/history#${lead.phone}`}>Xem tất cả</Link>
+                <Link href={`/leads/history#phone=${lead.phone}`}>
+                  Xem tất cả
+                </Link>
               </Typography>
             </Box>
           </Stack>

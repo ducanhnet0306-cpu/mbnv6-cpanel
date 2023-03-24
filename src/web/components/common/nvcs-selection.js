@@ -2,8 +2,9 @@ import { Stack } from '@mui/material';
 import { SelectFilter } from 'components/common';
 import ComboBox from 'components/common/combobox';
 import { useEffect } from 'react';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import PropTypes from 'prop-types';
+import { crmRoleAction } from 'redux/actions';
 
 const propTypes = {
   value: PropTypes.any,
@@ -57,13 +58,17 @@ const NVCSSelection = ({
   managerTypeSx,
   /** sx của `NVCS`. */
   managerSx,
+  /** sx của `Nhóm`. */
+  managerGroupSx,
   direction,
   size
 }) => {
+  const dispatch = useDispatch();
   const {
     self: { id: user_id, is_operator },
     compactCpanels
   } = useSelector(state => state.user);
+  const { crmRoles } = useSelector(x => x.crmRole);
 
   useEffect(() => {
     // Nếu là Operator trở lên (operator, manager, admin) sẽ cho chọn Option "Tất cả".
@@ -77,12 +82,18 @@ const NVCSSelection = ({
     }
   }, [user_id, is_operator]);
 
+  useEffect(() => {
+    dispatch(crmRoleAction.getCrmRoles.request());
+  }, []);
+
   function onChangeType(v) {
     if (value == v) return;
     if (v == Manage_Enum.NONE) {
       onChange({ type: v, manage_id: 0 });
     } else if (v == Manage_Enum.ALL) {
       onChange({ type: v, manage_id: -1 });
+    } else if (v == Manage_Enum.GROUP) {
+      onChange({ type: v, manage_group_id: 1 });
     } else {
       onChange({ type: v, manage_id: user_id });
     }
@@ -93,9 +104,19 @@ const NVCSSelection = ({
     onChange({ ...value, manage_id: v });
   }
 
+  function onChangeManageGroup(v) {
+    if (value == v) return;
+    onChange({ ...value, manage_group_id: v });
+  }
+
   let formatValue = value.manage_id;
   if (!Number.isInteger(formatValue) || Number.isNaN(formatValue)) {
     formatValue = null;
+  }
+
+  let groupValue = value.manage_group_id;
+  if (!Number.isInteger(groupValue) || Number.isNaN(groupValue)) {
+    groupValue = null;
   }
 
   return (
@@ -109,19 +130,34 @@ const NVCSSelection = ({
         disabled={disabled}
         size={size}
       />
-      <ComboBox
-        disabled={disabled || value.type != Manage_Enum.OTHER}
-        sx={managerSx}
-        labelAttribute="user_name"
-        valueAttribute="id"
-        options={compactCpanels}
-        label="NVCS"
-        onChange={onChangeManage}
-        value={formatValue}
-        error={formatValue === null}
-        helperText={formatValue === null && 'Vui lòng chọn nvcs'}
-        size={size}
-      />
+      {value.type !== Manage_Enum.GROUP ? (
+        <ComboBox
+          disabled={disabled || value.type != Manage_Enum.OTHER}
+          sx={managerSx}
+          labelAttribute="user_name"
+          valueAttribute="id"
+          options={compactCpanels}
+          label="NVCS"
+          onChange={onChangeManage}
+          value={formatValue}
+          error={formatValue === null}
+          helperText={formatValue === null && 'Vui lòng chọn nvcs'}
+          size={size}
+        />
+      ) : (
+        <ComboBox
+          sx={managerGroupSx}
+          labelAttribute="name"
+          valueAttribute="id"
+          options={crmRoles}
+          label="Nhóm"
+          onChange={onChangeManageGroup}
+          value={groupValue}
+          error={groupValue === null}
+          helperText={groupValue === null && 'Vui lòng chọn Nhóm'}
+          size={size}
+        />
+      )}
     </Stack>
   );
 };

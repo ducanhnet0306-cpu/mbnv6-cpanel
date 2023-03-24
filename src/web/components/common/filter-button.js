@@ -13,8 +13,8 @@ const FilterButton = props => {
           background: 'white',
           color: 'black',
           border: '1px solid rgba(0, 0, 0, 0.23)',
-          width: '70px',
-          height: '37px',
+          width: 'fit-content',
+          minHeight: '34px',
           ':hover': {
             background: 'white',
             color: 'black'
