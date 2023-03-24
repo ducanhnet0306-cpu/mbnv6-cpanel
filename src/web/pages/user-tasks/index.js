@@ -11,17 +11,12 @@ import {
   Link,
   Stepper,
   Step,
-  StepButton
+  StepButton,
+  Divider
 } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
-import { stringify } from 'query-string';
-import {
-  ComboBox,
-  CustomButton,
-  SelectFilter,
-  Textarea
-} from 'components/common';
+import { ComboBox, CustomButton, Textarea } from 'components/common';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
 import {
   leadsAction,
@@ -29,35 +24,38 @@ import {
   userTaskAction
 } from 'redux/actions';
 import { Controller, useForm } from 'react-hook-form';
-import { formatDateTime, websites } from 'utils';
+import { formatDateTime } from 'utils';
 import { DateTimePicker } from '@mui/lab';
 import { defaultDateTimeFormat } from 'utils';
 import { parse } from 'query-string';
 import Head from 'next/head';
+import * as yup from 'yup';
+import { yupResolver } from '@hookform/resolvers/yup';
 
 const defaultSize = 'small';
 const defaultLimit = 5;
-const BC_data = [{ label: 'User Tasks' }];
 
 const defaultValues = {
   status_id: '',
-  site_id: '',
   title: '',
   task_type_id: '',
   task_status_id: '',
   content: '',
-  is_pinned: false,
-  is_completed: false,
+  is_alert: false,
   remind_at: new Date()
 };
 
-const siteOptions = [...websites];
+const schema = yup.object().shape({
+  title: yup.string().required('Bạn chưa chọn tiêu đề'),
+  task_type_id: yup.string().required('Bạn chưa chọn loại công việc'),
+  task_status_id: yup.string().required('Bạn chưa chọn trạng thái công việc')
+});
 
 const UserTasks = () => {
   // Init.
   const dispatch = useDispatch();
 
-  const { lead, message } = useSelector(state => state.lead);
+  const { lead } = useSelector(state => state.lead);
 
   const {
     userTasks,
@@ -67,15 +65,18 @@ const UserTasks = () => {
 
   const { taskTypes, taskStatus } = useSelector(state => state.taskTypeStatus);
 
+  const [idLead, setIdLead] = useState();
+
   const {
     handleSubmit,
     control,
     setValue,
     reset,
     watch,
-    formState: { isSubmitting, isDirty }
+    formState: { isSubmitting, isDirty, errors }
   } = useForm({
     defaultValues: defaultValues,
+    resolver: yupResolver(schema),
     mode: 'onBlur'
   });
 
@@ -94,6 +95,7 @@ const UserTasks = () => {
   useEffect(() => {
     if (location.hash) {
       const { id } = parse(location.hash, { parseNumbers: true });
+      setIdLead(id);
       getLead(id);
     }
   }, []);
@@ -111,24 +113,7 @@ const UserTasks = () => {
     }
   }, [lead]);
 
-  // Get lead message.
-  useEffect(() => {
-    if (message.content) {
-      const { content, type } = message;
-      toast(content, { type });
-      handleClean();
-    }
-  }, [message]);
-
   // Get user_tasks message.
-  useEffect(() => {
-    if (userTaskMessage.content) {
-      const { content, type } = userTaskMessage;
-      toast(content, { type });
-      handleClean();
-    }
-  }, [userTaskMessage]);
-
   useEffect(() => {
     if (addedSuccess) {
       reset({ ...defaultValues });
@@ -139,6 +124,11 @@ const UserTasks = () => {
           limit: defaultLimit
         })
       );
+      if (userTaskMessage.content) {
+        const { content, type } = userTaskMessage;
+        toast(content, { type });
+        handleClean();
+      }
     }
   }, [addedSuccess]);
 
@@ -167,6 +157,7 @@ const UserTasks = () => {
     dispatch(
       userTaskAction.addUserTask.request({
         ...data,
+        site_id: lead.site_id,
         user_id: lead.user_id,
         phone: lead.phone,
         full_name: lead.name
@@ -202,20 +193,87 @@ const UserTasks = () => {
       <Head>
         <title>Chi tiết lead</title>
       </Head>
-      <Page BreadcrumbRender={<BreadCrumb options={BC_data} />}>
+      <Page
+        BreadcrumbRender={
+          <BreadCrumb
+            options={[
+              { label: 'leads', uri: '/leads' },
+              { label: 'Chi tiết lead' }
+            ]}
+          />
+        }
+      >
         <Box fullWidth>
+          <h2>Thông tin lead</h2>
+          <br />
           <Stack spacing={{ xs: 1, sm: 2, md: 2 }} width="100%" direction="row">
-            <Typography>Họ và tên: {lead.name}</Typography>
-            <Typography>Điện thoại: {lead.phone}</Typography>
-            <Typography>Email: {lead.email}</Typography>
-            <Typography>NVCS: {lead.assigned_to_name}</Typography>
+            <Typography>
+              Họ và tên: <br />{' '}
+              <Typography sx={{ fontWeight: 'bold' }}>{lead.name}</Typography>
+            </Typography>
+            <Typography>
+              Điện thoại: <br />{' '}
+              <Typography sx={{ fontWeight: 'bold' }}>{lead.phone}</Typography>
+            </Typography>
+            <Typography>
+              Email: <br />{' '}
+              <Typography sx={{ fontWeight: 'bold' }}>{lead.email}</Typography>
+            </Typography>
+            <Typography>
+              NVCS: <br />{' '}
+              <Typography sx={{ fontWeight: 'bold' }}>
+                {lead.assigned_to_name}
+              </Typography>
+            </Typography>
+            <Typography>
+              Thời gian phân công: <br />{' '}
+              <Typography sx={{ fontWeight: 'bold' }}>
+                {formatDateTime(lead.assigned_at)}
+              </Typography>
+            </Typography>
+            <Typography>
+              Số lần phân công: <br />{' '}
+              <Typography sx={{ fontWeight: 'bold' }}>
+                {lead.assigned_total}
+              </Typography>
+            </Typography>
+            <Typography>
+              Thời gian chuyển đổi: <br />{' '}
+              <Typography sx={{ fontWeight: 'bold' }}>
+                {formatDateTime(lead.converted_at)}
+              </Typography>
+            </Typography>
           </Stack>
         </Box>
         <form onSubmit={handleSubmit(onSubmit)}>
           <Box sx={{ width: '100%' }}>
-            <Stepper sx={{ mb: 1 }} activeStep={activeStep} alternativeLabel>
+            <h2>Trạng thái lead</h2>
+            <Stepper
+              sx={{ mb: 1, mt: 2 }}
+              activeStep={activeStep}
+              alternativeLabel
+            >
               {steps.map((label, index) => (
-                <Step key={index} disabled={index === steps.length - 1}>
+                <Step
+                  key={index}
+                  disabled={index === steps.length - 1}
+                  sx={{
+                    '& .MuiStepLabel-root .Mui-completed': {
+                      color: '#52BD57'
+                    },
+                    '& .MuiStepLabel-label.Mui-completed.MuiStepLabel-alternativeLabel':
+                      {
+                        color: '#212121'
+                      },
+                    '& .MuiStepLabel-label.Mui-active.MuiStepLabel-alternativeLabel':
+                      {
+                        color: '#212121'
+                      },
+                    '& .MuiStepLabel-root .Mui-active': {
+                      color: '#52BD57'
+                    }
+                  }}
+                >
                   <StepButton
                     color="inherit"
                     onClick={handleStep(index, label.value)}
@@ -231,71 +289,63 @@ const UserTasks = () => {
           </Box>
           <Stack direction="row" spacing={{ xs: 1, sm: 2, md: 2 }}>
             <Box fullWidth style={{ width: '60%' }}>
+              <h2>Hoạt động</h2>
               <Stack
                 direction="column"
                 spacing={{ xs: 1, sm: 2, md: 2 }}
-                maxWidth={450}
+                sx={{ marginTop: '10px' }}
+                fullWidth
               >
-                <h2>Hoạt động</h2>
-                <Controller
-                  name="site_id"
-                  control={control}
-                  render={({ field }) => (
-                    <SelectFilter
-                      {...field}
-                      label="Website"
-                      dataSource={siteOptions}
-                      size={defaultSize}
-                    />
-                  )}
-                />
+                <Stack direction="row" spacing={{ xs: 1, sm: 2, md: 2 }}>
+                  <ComboBox
+                    labelAttribute="name"
+                    valueAttribute="id"
+                    options={taskTypes}
+                    label="Loại công việc"
+                    isOptionEqualToValue={(option, value) =>
+                      option.id === value.id
+                    }
+                    onChange={v => onTaskTypeChange(v)}
+                    value={watch('task_type_id')}
+                    size={defaultSize}
+                    error={!!errors?.task_type_id}
+                    helperText={
+                      errors.task_type_id ? errors.task_type_id?.message : ''
+                    }
+                    fullWidth
+                  />
+
+                  <ComboBox
+                    labelAttribute="name"
+                    valueAttribute="id"
+                    options={taskStatus}
+                    label="Trạng thái công việc"
+                    isOptionEqualToValue={(option, value) =>
+                      option.id === value.id
+                    }
+                    onChange={v => setValue('task_status_id', v)}
+                    value={watch('task_status_id')}
+                    size={defaultSize}
+                    error={!!errors?.task_status_id}
+                    helperText={
+                      errors.task_status_id
+                        ? errors.task_status_id?.message
+                        : ''
+                    }
+                    fullWidth
+                  />
+                </Stack>
 
                 <Controller
                   name="title"
                   control={control}
                   render={({ field }) => (
-                    <TextField {...field} label="Tiêu đề" size={defaultSize} />
-                  )}
-                />
-
-                <ComboBox
-                  labelAttribute="name"
-                  valueAttribute="id"
-                  options={taskTypes}
-                  label="Loại công việc"
-                  isOptionEqualToValue={(option, value) =>
-                    option.id === value.id
-                  }
-                  onChange={v => onTaskTypeChange(v)}
-                  value={watch('task_type_id')}
-                  size={defaultSize}
-                />
-
-                <ComboBox
-                  labelAttribute="name"
-                  valueAttribute="id"
-                  options={taskStatus}
-                  label="Trạng thái"
-                  isOptionEqualToValue={(option, value) =>
-                    option.id === value.id
-                  }
-                  onChange={v => setValue('task_status_id', v)}
-                  value={watch('task_status_id')}
-                  size={defaultSize}
-                />
-
-                <Controller
-                  name="remind_at"
-                  control={control}
-                  render={({ field }) => (
-                    <DateTimePicker
+                    <TextField
                       {...field}
-                      label="Thời gian nhắc nhở"
-                      inputFormat={defaultDateTimeFormat}
-                      onChange={newDate => field.onChange(newDate)}
-                      renderInput={params => (
-                        <TextField {...params} size={defaultSize} />
-                      )}
+                      label="Tiêu đề"
+                      size={defaultSize}
+                      error={!!errors?.title}
+                      helperText={errors.title ? errors.title?.message : ''}
                     />
                   )}
                 />
@@ -314,11 +364,13 @@ const UserTasks = () => {
                   direction="row"
                   spacing={{ xs: 1, sm: 2, md: 2 }}
                   alignItems="center"
+                  style={{ width: '50%' }}
                 >
                   <FormControlLabel
+                    sx={{ width: 200 }}
                     control={
                       <Controller
-                        name="is_pinned"
+                        name="is_alert"
                         control={control}
                         render={({ field }) => (
                           <Checkbox
@@ -331,27 +383,29 @@ const UserTasks = () => {
                         )}
                       />
                     }
-                    label="is_pinned"
+                    label="Nhắc nhở tôi"
                   />
-
-                  <FormControlLabel
-                    control={
-                      <Controller
-                        name="is_completed"
-                        control={control}
-                        render={({ field }) => (
-                          <Checkbox
-                            {...field}
-                            checked={field.value}
-                            onChange={e => field.onChange(e.target.checked)}
-                            inputProps={{ 'aria-label': 'controlled' }}
-                            sx={{ width: 50 }}
-                          />
-                        )}
-                      />
-                    }
-                    label="is_completed"
-                  />
+                  {watch('is_alert') ? (
+                    <Controller
+                      name="remind_at"
+                      control={control}
+                      render={({ field }) => (
+                        <DateTimePicker
+                          {...field}
+                          label="Thời gian nhắc nhở"
+                          inputFormat={defaultDateTimeFormat}
+                          onChange={newDate => field.onChange(newDate)}
+                          renderInput={params => (
+                            <TextField
+                              {...params}
+                              size={defaultSize}
+                              fullWidth
+                            />
+                          )}
+                        />
+                      )}
+                    />
+                  ) : null}
                 </Stack>
 
                 <CustomButton
@@ -379,7 +433,16 @@ const UserTasks = () => {
                           >
                             {formatDateTime(task.created)} bởi&nbsp;
                           </Typography>
-                          {task.manage_by}
+                          {task.manage_by} <br />
+                          <Typography
+                            sx={{ display: 'inline' }}
+                            component="span"
+                            variant="body2"
+                            color="text.primary"
+                          >
+                            {task.content}
+                          </Typography>
+                          {index !== userTasks.length - 1 ? <Divider /> : null}
                         </Fragment>
                       }
                     />
@@ -393,7 +456,7 @@ const UserTasks = () => {
                   alignItems: 'end'
                 }}
               >
-                <Link href={`/leads/history#phone=${lead.phone}`}>
+                <Link href={`/leads/history#phone=${lead.phone}&id=${idLead}`}>
                   Xem tất cả
                 </Link>
               </Typography>
