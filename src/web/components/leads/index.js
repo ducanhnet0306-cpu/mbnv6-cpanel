@@ -12,7 +12,12 @@ import { useDispatch, useSelector } from 'react-redux';
 import { BreadCrumb, Page } from 'components/layout/common';
 import { Controller, useForm } from 'react-hook-form';
 import { Checkbox, FormControlLabel, Stack, TextField } from '@mui/material';
-import { defaultDateTimeFormat, MSG_TYPES, websites } from 'utils';
+import {
+  defaultDateTimeFormat,
+  formatDateTime,
+  MSG_TYPES,
+  websites
+} from 'utils';
 import { DateTimePicker } from '@mui/lab';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -32,7 +37,7 @@ const defaultValues = {
   is_pinned: false,
   is_completed: false,
   title: '',
-  remind_at: Date.now()
+  remind_at: new Date()
 };
 
 const schema = yup.object().shape({
@@ -76,8 +81,21 @@ const LeadsHistoryModify = ({ isAdd }) => {
   useEffect(() => {
     if (!isAdd) {
       if (location.hash) {
-        const { id } = parse(location.hash, { parseNumbers: true });
-        dispatch(userTaskAction.getUserTask.request({ id: id }));
+        const { id, task_status_id, task_type_id } = parse(location.hash, {
+          parseNumbers: true
+        });
+
+        if (id) {
+          dispatch(userTaskAction.getUserTask.request({ id: id }));
+        }
+
+        if (task_status_id && task_type_id) {
+          dispatch(
+            taskTypeStatusAction.getTaskStatus.request({ id: task_type_id })
+          );
+          setValue('task_type_id', task_type_id);
+          setValue('task_status_id', task_status_id);
+        }
       }
     }
   }, []);
@@ -193,7 +211,7 @@ const LeadsHistoryModify = ({ isAdd }) => {
               labelAttribute="name"
               valueAttribute="id"
               options={taskStatus}
-              label="Trạng thái"
+              label="Trạng thái công việc"
               isOptionEqualToValue={(option, value) => option.id === value.id}
               onChange={v => setValue('task_status_id', v)}
               value={watch('task_status_id')}

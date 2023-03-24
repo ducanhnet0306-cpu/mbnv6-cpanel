@@ -40,6 +40,7 @@ const ActionLeads = () => {
   const [idToDelete, setIdToDelete] = useState(null);
   const [openConfirmation, setOpenConfirmation] = useState(false);
   const [phoneForFetchData, setPhoneForFetchData] = useState();
+  const [idForFetchData, setIdForFetchData] = useState();
 
   const { watch, setValue } = useForm({
     defaultValues
@@ -48,9 +49,9 @@ const ActionLeads = () => {
   //-----------Effects----------
   useEffect(() => {
     if (location.hash) {
-      const { phone } = parse(location.hash);
-      console.log('phone: ', phone);
+      const { phone, id } = parse(location.hash);
       setPhoneForFetchData(phone);
+      setIdForFetchData(id);
       getUserTasks(phone);
     }
   }, []);
@@ -107,10 +108,15 @@ const ActionLeads = () => {
     router.push({ pathname: '/leads/history/add' });
   };
 
-  const onEdit = id => {
+  const onEdit = item => {
+    const { id, task_type_id, task_status_id } = item;
     router.push({
       pathname: '/leads/history/edit',
-      hash: stringify({ id: id })
+      hash: stringify({
+        id: id,
+        task_type_id: task_type_id,
+        task_status_id: task_status_id
+      })
     });
   };
 
@@ -142,7 +148,7 @@ const ActionLeads = () => {
         alignItems="center"
         spacing={2}
       >
-        <ButtonMain content="Sửa" onClick={() => onEdit(item.id)} />
+        <ButtonMain content="Sửa" onClick={() => onEdit(item)} />
         <ButtonSecondary content="Xóa" onClick={() => onDelete(item.id)} />
       </Stack>
     );
@@ -183,7 +189,17 @@ const ActionLeads = () => {
       <BackdropLoading loading={loading} />
 
       <Page
-        BreadcrumbRender={<BreadCrumb options={[{ label: 'Hoạt động' }]} />}
+        BreadcrumbRender={
+          <BreadCrumb
+            options={[
+              {
+                label: 'Chi tiết Leads',
+                uri: `/user-tasks#${stringify({ id: idForFetchData })}`
+              },
+              { label: 'Hoạt động' }
+            ]}
+          />
+        }
       >
         <CustomButton
           content="Thêm mới"

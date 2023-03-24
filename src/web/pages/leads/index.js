@@ -1,5 +1,4 @@
 import {
-  Autocomplete,
   Button,
   Dialog,
   DialogActions,
@@ -7,7 +6,6 @@ import {
   DialogTitle,
   FormControl,
   Stack,
-  TextField,
   Typography
 } from '@mui/material';
 import {
@@ -31,12 +29,13 @@ import {
   formatDateTime,
   websites,
   DATE_RANGE_TYPES,
-  dateTimeFormatForUpdate
+  dateTimeFormatForUpdate,
+  FilterKeys
 } from 'utils';
 import { tenDaysAgo } from 'components/common/date-filter/date';
 import { useForm } from 'react-hook-form';
 import FilterButton from 'components/common/filter-button';
-import { crmRoleAction, leadsAction } from 'redux/actions';
+import { leadsAction } from 'redux/actions';
 import { toast } from 'react-toastify';
 import { stringify } from 'query-string';
 
@@ -44,8 +43,6 @@ const defaultLimit = 20;
 const defaultSx = { width: 250, background: 'white' };
 const defaultSize = 'small';
 const defaultSxFilterInput = { width: 550 };
-
-const GROUP = 3;
 
 const DateTypes = [
   { value: 'assigned', label: 'Ngày phân công chăm sóc' },
@@ -57,14 +54,14 @@ const DateTypes = [
 const StatusTypes = [
   { value: 151, label: 'Mới' },
   { value: 152, label: 'Đang liên hệ' },
-  { value: 153, label: 'Được chuyển đổi' },
   { value: 154, label: 'Mua ngay' },
   { value: 155, label: 'Mua sau' },
-  { value: 156, label: 'Thất bại' }
+  { value: 156, label: 'Thất bại' },
+  { value: 153, label: 'Được chuyển đổi' }
 ];
 
 const SourceTypes = [
-  { value: 100, label: 'Tất cả' },
+  { value: 0, label: 'Tất cả' },
   { value: 101, label: 'Muaban.net' },
   { value: 102, label: 'Mogi.vn' },
   { value: 103, label: 'Báo giấy' },
@@ -75,7 +72,7 @@ const siteOptions = [{ value: 0, label: 'Tất cả' }, ...websites];
 
 const defaultRangeDate = {
   error: false,
-  keyDate: DATE_RANGE_TYPES.TEN_DAYS,
+  keyDate: DATE_RANGE_TYPES.CURRENT_MONTH,
   // Ngày default cho ô Ngày bắt đầu
   beginDate: formatDateTime(tenDaysAgo, dateOnlyFormat),
   // Ngày default cho ô Ngày ngày kết thúc
@@ -86,7 +83,6 @@ const defaultValues = {
   site_id: 0,
   status_id: StatusTypes[0].value,
   source_id: SourceTypes[0].value,
-
   date_type: DateTypes[0].value,
   key_date: DATE_RANGE_TYPES.THIRTY_DAYS,
   start_date: '',
@@ -118,6 +114,24 @@ const Leads = () => {
     }
   }, [rangeDate]);
 
+  useEffect(() => {
+    const dataFilter = JSON.parse(localStorage.getItem(FilterKeys.Leads));
+    const data = getValues();
+
+    if (dataFilter) {
+      fetchData(dataFilter);
+      setRangeDate({
+        ...defaultRangeDate,
+        beginDate: dataFilter.start_date,
+        endDate: dataFilter.end_date,
+        keyDate: dataFilter.key_date
+      });
+      reset({ ...dataFilter });
+    } else {
+      fetchData(data);
+    }
+  }, []);
+
   // Clean Message
   useEffect(() => {
     return () => {
@@ -146,6 +160,7 @@ const Leads = () => {
     };
 
     dispatch(leadsAction.getLeads.request(builtParams));
+    localStorage.setItem(FilterKeys.Leads, JSON.stringify(builtParams));
 
     if (isTotal) {
       dispatch(leadsAction.getTotalLeads.request(builtParams));

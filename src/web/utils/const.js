@@ -284,7 +284,8 @@ export const FilterKeys = {
   ApproveStreetStatistic: 'approve-street-statistic',
   ClassifiedsStatistics: 'classified-statistics',
   serviceOffers: 'service-offers',
-  MoitStats: 'moit-stats'
+  MoitStats: 'moit-stats',
+  Leads: 'leads'
 };
 
 export const PromotionType = {
