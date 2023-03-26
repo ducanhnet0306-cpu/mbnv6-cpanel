@@ -8,7 +8,7 @@ export const leadsAction = {
   editLead: { ...createRequestTypes('LEADS_EDIT_LEAD') },
   getLead: { ...createRequestTypes('LEADS_GET_LEAD') },
 
-  CLEAN_MESSAGE: 'PROMOTIONS_CLEAN_MESSAGE',
+  CLEAN_MESSAGE: 'LEADS_CLEAN_MESSAGE',
   cleanMessage: () => action(leadsAction.CLEAN_MESSAGE),
 
   //saga watcher
