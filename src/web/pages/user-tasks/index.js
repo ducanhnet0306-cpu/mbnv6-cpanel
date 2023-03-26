@@ -55,7 +55,7 @@ const UserTasks = () => {
   // Init.
   const dispatch = useDispatch();
 
-  const { lead } = useSelector(state => state.lead);
+  const { lead, message, updatedSuccess } = useSelector(state => state.lead);
 
   const {
     userTasks,
@@ -132,6 +132,17 @@ const UserTasks = () => {
     }
   }, [addedSuccess]);
 
+  // Get lead message.
+  useEffect(() => {
+    if (updatedSuccess) {
+      if (message.content) {
+        const { content, type } = message;
+        toast(content, { type });
+        handleClean();
+      }
+    }
+  }, [message]);
+
   // Functions.
   const getLead = id => {
     dispatch(leadsAction.getLead.request({ id }));
@@ -167,6 +178,7 @@ const UserTasks = () => {
 
   const handleClean = () => {
     dispatch(userTaskAction.cleanMessage());
+    dispatch(leadsAction.cleanMessage());
   };
 
   const handleStep = (step, label) => () => {
@@ -197,8 +209,8 @@ const UserTasks = () => {
         BreadcrumbRender={
           <BreadCrumb
             options={[
-              { label: 'leads', uri: '/leads' },
-              { label: 'Chi tiết lead' }
+              { label: 'Leads', uri: '/leads' },
+              { label: 'Chi tiết Lead' }
             ]}
           />
         }
