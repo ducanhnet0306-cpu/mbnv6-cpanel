@@ -55,7 +55,11 @@ const UserTasks = () => {
   // Init.
   const dispatch = useDispatch();
 
-  const { lead, message, updatedSuccess } = useSelector(state => state.lead);
+  const {
+    lead,
+    message: leadMessage,
+    updatedSuccess
+  } = useSelector(state => state.lead);
 
   const {
     userTasks,
@@ -135,13 +139,13 @@ const UserTasks = () => {
   // Get lead message.
   useEffect(() => {
     if (updatedSuccess) {
-      if (message.content) {
-        const { content, type } = message;
+      if (leadMessage.content) {
+        const { content, type } = leadMessage;
         toast(content, { type });
         handleClean();
       }
     }
-  }, [message]);
+  }, [leadMessage]);
 
   // Functions.
   const getLead = id => {
