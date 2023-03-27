@@ -5,6 +5,7 @@ export const initialState = {
   lead: {},
   leads: [],
   total: 0,
+  updatedSuccess: false,
   loading: false,
   message: { ...DEFAULT_MSG }
 };
@@ -60,7 +61,7 @@ export default function leadsReducer(state = initialState, action) {
       return {
         ...state
       };
-      
+
     // GET (lead).
     case leadsAction.getLead.REQUEST: {
       return {
@@ -93,6 +94,7 @@ export default function leadsReducer(state = initialState, action) {
       return {
         ...state,
         loading: true,
+        updatedSuccess: false,
         message: { ...DEFAULT_MSG }
       };
     }
@@ -101,6 +103,7 @@ export default function leadsReducer(state = initialState, action) {
       return {
         ...state,
         loading: false,
+        updatedSuccess: true,
         message: { type: MSG_TYPES.SUCCESS, content: response.message }
       };
     }
@@ -109,6 +112,7 @@ export default function leadsReducer(state = initialState, action) {
       return {
         ...state,
         loading: false,
+        updatedSuccess: false,
         message: {
           type: MSG_TYPES.ERROR,
           content: error?.message

@@ -56,7 +56,7 @@ const StatusTypes = [
   { value: 152, label: 'Đang liên hệ' },
   { value: 154, label: 'Mua ngay' },
   { value: 155, label: 'Mua sau' },
-  { value: 156, label: 'Thất bại' },
+  { value: 159, label: 'Thất bại' },
   { value: 153, label: 'Được chuyển đổi' }
 ];
 
