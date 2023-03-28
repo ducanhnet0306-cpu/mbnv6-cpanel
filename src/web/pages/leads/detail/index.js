@@ -24,16 +24,25 @@ import {
   userTaskAction
 } from 'redux/actions';
 import { Controller, useForm } from 'react-hook-form';
-import { formatDateTime } from 'utils';
+import { formatDateTime, StatusLead } from 'utils';
 import { DateTimePicker } from '@mui/lab';
 import { defaultDateTimeFormat } from 'utils';
 import { parse } from 'query-string';
 import Head from 'next/head';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
+import styled from 'styled-components';
 
 const defaultSize = 'small';
 const defaultLimit = 5;
+
+const FontStyleTitle = styled(Typography)`
+  color: #8b7e74;
+`;
+
+const FontStyleContent = styled(Typography)`
+  color: black;
+`;
 
 const defaultValues = {
   status_id: '',
@@ -86,15 +95,6 @@ const UserTasks = () => {
 
   const [activeStep, setActiveStep] = useState(0);
 
-  const steps = [
-    { value: 151, label: 'Mới', step: 0 },
-    { value: 152, label: 'Đang liên hệ', step: 1 },
-    { value: 154, label: 'Mua ngay', step: 2 },
-    { value: 155, label: 'Mua sau', step: 3 },
-    { value: 159, label: 'Thất bại', step: 4 },
-    { value: 153, label: 'Được chuyển đổi', step: 5 }
-  ];
-
   // Effects.
   useEffect(() => {
     if (location.hash) {
@@ -109,9 +109,9 @@ const UserTasks = () => {
   }, []);
 
   useEffect(() => {
-    if (lead.phone) {
-      getUserTasks({ phone: lead.phone, offset: 0, limit: defaultLimit });
-      const findStep = steps.find(step => step.value === lead.status_id);
+    if (lead.id) {
+      getUserTasks({ id: lead.id, offset: 0, limit: defaultLimit });
+      const findStep = StatusLead.find(step => step.value === lead.status_id);
       setActiveStep(findStep?.step);
       setValue('status_id', lead.status_id);
     }
@@ -123,7 +123,7 @@ const UserTasks = () => {
       reset({ ...defaultValues });
       dispatch(
         userTaskAction.getUserTasks.request({
-          phone: lead.phone,
+          id: lead.id,
           offset: 0,
           limit: defaultLimit
         })
@@ -151,20 +151,20 @@ const UserTasks = () => {
   const getLead = id => {
     dispatch(leadsAction.getLead.request({ id }));
   };
-  const getUserTasks = ({ phone, limit, offset, isTotal = true }) => {
+  const getUserTasks = ({ id, limit, offset, isTotal = true }) => {
     if (offset < 0) offset = 0;
 
     setValue('offset', offset);
 
     dispatch(
       userTaskAction.getUserTasks.request({
-        phone,
+        id,
         limit,
         offset
       })
     );
     if (isTotal) {
-      dispatch(userTaskAction.getTotalUserTasks.request({ phone }));
+      dispatch(userTaskAction.getTotalUserTasks.request({ id }));
     }
   };
   const onSubmit = (data, e) => {
@@ -175,7 +175,9 @@ const UserTasks = () => {
         site_id: lead.site_id,
         user_id: lead.user_id,
         phone: lead.phone,
-        full_name: lead.name
+        full_name: lead.name,
+        lead_id: idLead,
+        is_update_status_id: false
       })
     );
   };
@@ -193,7 +195,13 @@ const UserTasks = () => {
   const submitStatus = () => {
     const { id } = parse(location.hash, { parseNumbers: true });
     const newStatusId = watch('status_id');
-    dispatch(leadsAction.editLead.request({ id: id, status_id: newStatusId }));
+    dispatch(
+      leadsAction.editLead.request({
+        id: id,
+        status_id: newStatusId,
+        is_update_status_id: true
+      })
+    );
   };
 
   const onTaskTypeChange = v => {
@@ -222,57 +230,67 @@ const UserTasks = () => {
         <Box fullWidth>
           <h2>Thông tin lead</h2>
           <br />
-          <Stack spacing={{ xs: 1, sm: 2, md: 2 }} width="100%" direction="row">
-            <Typography>
-              Họ và tên: <br />{' '}
-              <Typography sx={{ fontWeight: 'bold' }}>{lead.name}</Typography>
-            </Typography>
-            <Typography>
+          <Stack spacing={{ xs: 1, sm: 2, md: 2 }} direction="row">
+            <FontStyleTitle>
+              Nguồn: <br />{' '}
+              <FontStyleContent>{lead.source_name}</FontStyleContent>
+            </FontStyleTitle>
+
+            <FontStyleTitle>
+              Website: <br />{' '}
+              <FontStyleContent>{lead.site_name}</FontStyleContent>
+            </FontStyleTitle>
+
+            <FontStyleTitle>
+              Họ và tên: <br /> <FontStyleContent>{lead.name}</FontStyleContent>
+            </FontStyleTitle>
+
+            <FontStyleTitle>
               Điện thoại: <br />{' '}
-              <Typography sx={{ fontWeight: 'bold' }}>{lead.phone}</Typography>
-            </Typography>
-            <Typography>
-              Email: <br />{' '}
-              <Typography sx={{ fontWeight: 'bold' }}>{lead.email}</Typography>
-            </Typography>
-            <Typography>
+              <FontStyleContent>{lead.phone}</FontStyleContent>
+            </FontStyleTitle>
+
+            <FontStyleTitle>
+              Email: <br /> <FontStyleContent>{lead.email}</FontStyleContent>
+            </FontStyleTitle>
+
+            <FontStyleTitle>
               NVCS: <br />{' '}
-              <Typography sx={{ fontWeight: 'bold' }}>
-                {lead.assigned_to_name}
-              </Typography>
-            </Typography>
-            <Typography>
+              <FontStyleContent>{lead.assigned_to_name}</FontStyleContent>
+            </FontStyleTitle>
+
+            <FontStyleTitle>
               Thời gian phân công: <br />{' '}
-              <Typography sx={{ fontWeight: 'bold' }}>
+              <FontStyleContent>
                 {formatDateTime(lead.assigned_at)}
-              </Typography>
-            </Typography>
-            <Typography>
+              </FontStyleContent>
+            </FontStyleTitle>
+
+            <FontStyleTitle>
               Số lần phân công: <br />{' '}
-              <Typography sx={{ fontWeight: 'bold' }}>
-                {lead.assigned_total}
-              </Typography>
-            </Typography>
-            <Typography>
+              <FontStyleContent>{lead.assigned_total}</FontStyleContent>
+            </FontStyleTitle>
+
+            <FontStyleTitle>
               Thời gian chuyển đổi: <br />{' '}
-              <Typography sx={{ fontWeight: 'bold' }}>
+              <FontStyleContent>
                 {formatDateTime(lead.converted_at)}
-              </Typography>
-            </Typography>
+              </FontStyleContent>
+            </FontStyleTitle>
           </Stack>
         </Box>
         <form onSubmit={handleSubmit(onSubmit)}>
-          <Box sx={{ width: '100%' }}>
+          <Box style={{ width: '100%' }}>
             <h2>Trạng thái lead</h2>
             <Stepper
               sx={{ mb: 1, mt: 2 }}
               activeStep={activeStep}
               alternativeLabel
             >
-              {steps.map((label, index) => (
+              {StatusLead.map((label, index) => (
                 <Step
                   key={index}
-                  disabled={index === steps.length - 1}
+                  disabled={index === StatusLead.length - 1}
                   sx={{
                     '& .MuiStepLabel-root .Mui-completed': {
                       color: '#52BD57'
@@ -432,12 +450,13 @@ const UserTasks = () => {
               </Stack>
             </Box>
 
-            <Box fullWidth style={{ width: '40%', marginBottom: 9.4 }}>
+            <Box fullWidth style={{ width: '40%', marginBottom: '10px' }}>
               <h2>Lịch sử hoạt động ({userTasks.length})</h2>
-              <List sx={{ width: '100%', marginBottom: 10 }}>
+              <List>
                 {userTasks.map((task, index) => (
-                  <ListItem key={index} alignItems="flex-start">
+                  <ListItem key={index}>
                     <ListItemText
+                      sx={{ pb: 0 }}
                       primary={task.title}
                       secondary={
                         <Fragment>
@@ -458,7 +477,9 @@ const UserTasks = () => {
                           >
                             {task.content}
                           </Typography>
-                          {index !== userTasks.length - 1 ? <Divider /> : null}
+                          {index !== userTasks.length ? (
+                            <Divider sx={{ marginTop: 2 }} />
+                          ) : null}
                         </Fragment>
                       }
                     />
@@ -467,14 +488,10 @@ const UserTasks = () => {
               </List>
               <Typography
                 sx={{
-                  display: 'flex',
-                  justifyContent: 'center',
-                  alignItems: 'end'
+                  textAlign: 'center'
                 }}
               >
-                <Link href={`/leads/history#phone=${lead.phone}&id=${idLead}`}>
-                  Xem tất cả
-                </Link>
+                <Link href={`/leads/user-task#id=${idLead}`}>Xem tất cả</Link>
               </Typography>
             </Box>
           </Stack>

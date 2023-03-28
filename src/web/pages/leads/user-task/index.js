@@ -39,7 +39,6 @@ const ActionLeads = () => {
 
   const [idToDelete, setIdToDelete] = useState(null);
   const [openConfirmation, setOpenConfirmation] = useState(false);
-  const [phoneForFetchData, setPhoneForFetchData] = useState();
   const [idForFetchData, setIdForFetchData] = useState();
 
   const { watch, setValue } = useForm({
@@ -49,10 +48,9 @@ const ActionLeads = () => {
   //-----------Effects----------
   useEffect(() => {
     if (location.hash) {
-      const { phone, id } = parse(location.hash);
-      setPhoneForFetchData(phone);
+      const { id } = parse(location.hash);
       setIdForFetchData(id);
-      getUserTasks(phone);
+      getUserTasks(id);
     }
   }, []);
 
@@ -66,17 +64,17 @@ const ActionLeads = () => {
 
   useEffect(() => {
     if (deleteSuccess) {
-      getUserTasks(phoneForFetchData, 0, defaultLimit);
+      getUserTasks(idForFetchData, 0, defaultLimit);
     }
   }, [deleteSuccess]);
 
   //-----------Function----------
-  const getUserTasks = (phone, isTotal = true) => {
+  const getUserTasks = (id, isTotal = true) => {
     setValue('offset', 0);
 
     dispatch(
       userTaskAction.getUserTasks.request({
-        phone: phone,
+        id: id,
         offset: 0,
         limit: defaultLimit
       })
@@ -84,7 +82,7 @@ const ActionLeads = () => {
     if (isTotal) {
       dispatch(
         userTaskAction.getTotalUserTasks.request({
-          phone: phone,
+          id: id,
           offset: 0,
           limit: defaultLimit
         })
@@ -96,7 +94,7 @@ const ActionLeads = () => {
     return v => {
       dispatch(
         userTaskAction.getUserTasks.request(
-          phoneForFetchData,
+          idForFetchData,
           (v - 1) * defaultLimit,
           defaultLimit
         )
@@ -105,13 +103,13 @@ const ActionLeads = () => {
   };
 
   const onAdd = () => {
-    router.push({ pathname: '/leads/history/add' });
+    router.push({ pathname: '/leads/user-task/add' });
   };
 
   const onEdit = item => {
     const { id, task_type_id, task_status_id } = item;
     router.push({
-      pathname: '/leads/history/edit',
+      pathname: '/leads/user-task/edit',
       hash: stringify({
         id: id,
         task_type_id: task_type_id,
@@ -194,7 +192,7 @@ const ActionLeads = () => {
             options={[
               {
                 label: 'Chi tiết Leads',
-                uri: `/user-tasks#${stringify({ id: idForFetchData })}`
+                uri: `/leads/detail#id=${idForFetchData}`
               },
               { label: 'Hoạt động' }
             ]}
