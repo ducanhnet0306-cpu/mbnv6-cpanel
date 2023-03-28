@@ -214,7 +214,7 @@ const Leads = () => {
   };
 
   const handleClick = (item, isPhone = true) => (
-    <Link href={'/user-tasks#' + stringify({ id: item.id })} passHref>
+    <Link href={'/leads/detail#' + stringify({ id: item.id })} passHref>
       <a>
         {isPhone ? <Button>{item.phone}</Button> : <Button>{item.name}</Button>}
       </a>
