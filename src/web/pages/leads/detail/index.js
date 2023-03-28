@@ -118,8 +118,8 @@ const UserTasks = () => {
   }, []);
 
   useEffect(() => {
-    if (lead.phone) {
-      getUserTasks({ phone: lead.phone, offset: 0, limit: defaultLimit });
+    if (lead.id) {
+      getUserTasks({ id: lead.id, offset: 0, limit: defaultLimit });
       const findStep = steps.find(step => step.value === lead.status_id);
       setActiveStep(findStep?.step);
       setValue('status_id', lead.status_id);
@@ -132,7 +132,7 @@ const UserTasks = () => {
       reset({ ...defaultValues });
       dispatch(
         userTaskAction.getUserTasks.request({
-          phone: lead.phone,
+          id: lead.id,
           offset: 0,
           limit: defaultLimit
         })
@@ -160,20 +160,20 @@ const UserTasks = () => {
   const getLead = id => {
     dispatch(leadsAction.getLead.request({ id }));
   };
-  const getUserTasks = ({ phone, limit, offset, isTotal = true }) => {
+  const getUserTasks = ({ id, limit, offset, isTotal = true }) => {
     if (offset < 0) offset = 0;
 
     setValue('offset', offset);
 
     dispatch(
       userTaskAction.getUserTasks.request({
-        phone,
+        id,
         limit,
         offset
       })
     );
     if (isTotal) {
-      dispatch(userTaskAction.getTotalUserTasks.request({ phone }));
+      dispatch(userTaskAction.getTotalUserTasks.request({ id }));
     }
   };
   const onSubmit = (data, e) => {
