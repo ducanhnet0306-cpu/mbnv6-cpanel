@@ -185,7 +185,8 @@ const UserTasks = () => {
         user_id: lead.user_id,
         phone: lead.phone,
         full_name: lead.name,
-        lead_id: idLead
+        lead_id: idLead,
+        isUpdateStatusIdOnly: false
       })
     );
   };
@@ -203,7 +204,13 @@ const UserTasks = () => {
   const submitStatus = () => {
     const { id } = parse(location.hash, { parseNumbers: true });
     const newStatusId = watch('status_id');
-    dispatch(leadsAction.editLead.request({ id: id, status_id: newStatusId }));
+    dispatch(
+      leadsAction.editLead.request({
+        id: id,
+        status_id: newStatusId,
+        isUpdateStatusIdOnly: true
+      })
+    );
   };
 
   const onTaskTypeChange = v => {
