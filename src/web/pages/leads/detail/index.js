@@ -24,7 +24,7 @@ import {
   userTaskAction
 } from 'redux/actions';
 import { Controller, useForm } from 'react-hook-form';
-import { formatDateTime } from 'utils';
+import { formatDateTime, StatusLead } from 'utils';
 import { DateTimePicker } from '@mui/lab';
 import { defaultDateTimeFormat } from 'utils';
 import { parse } from 'query-string';
@@ -43,15 +43,6 @@ const FontStyleTitle = styled(Typography)`
 const FontStyleContent = styled(Typography)`
   color: black;
 `;
-
-const steps = [
-  { value: 151, label: 'Mới', step: 0 },
-  { value: 152, label: 'Đang liên hệ', step: 1 },
-  { value: 154, label: 'Mua ngay', step: 2 },
-  { value: 155, label: 'Mua sau', step: 3 },
-  { value: 159, label: 'Thất bại', step: 4 },
-  { value: 153, label: 'Được chuyển đổi', step: 5 }
-];
 
 const defaultValues = {
   status_id: '',
@@ -120,7 +111,7 @@ const UserTasks = () => {
   useEffect(() => {
     if (lead.id) {
       getUserTasks({ id: lead.id, offset: 0, limit: defaultLimit });
-      const findStep = steps.find(step => step.value === lead.status_id);
+      const findStep = StatusLead.find(step => step.value === lead.status_id);
       setActiveStep(findStep?.step);
       setValue('status_id', lead.status_id);
     }
@@ -296,10 +287,10 @@ const UserTasks = () => {
               activeStep={activeStep}
               alternativeLabel
             >
-              {steps.map((label, index) => (
+              {StatusLead.map((label, index) => (
                 <Step
                   key={index}
-                  disabled={index === steps.length - 1}
+                  disabled={index === StatusLead.length - 1}
                   sx={{
                     '& .MuiStepLabel-root .Mui-completed': {
                       color: '#52BD57'

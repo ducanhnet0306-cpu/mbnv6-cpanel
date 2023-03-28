@@ -294,3 +294,20 @@ export const PromotionType = {
   /** 2 - Tạo mã thưởng. */
   CreateCoupon: 2
 };
+
+export const StatusLead = [
+  { value: 151, label: 'Mới', step: 0 },
+  { value: 152, label: 'Đang liên hệ', step: 1 },
+  { value: 154, label: 'Mua ngay', step: 2 },
+  { value: 155, label: 'Mua sau', step: 3 },
+  { value: 159, label: 'Thất bại', step: 4 },
+  { value: 153, label: 'Được chuyển đổi', step: 5 }
+];
+
+export const SourceTypesLead = [
+  { value: 0, label: 'Tất cả' },
+  { value: 101, label: 'Muaban.net' },
+  { value: 102, label: 'Mogi.vn' },
+  { value: 103, label: 'Báo giấy' },
+  { value: 104, label: 'Khác' }
+];

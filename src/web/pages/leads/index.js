@@ -30,7 +30,9 @@ import {
   websites,
   DATE_RANGE_TYPES,
   dateTimeFormatForUpdate,
-  FilterKeys
+  FilterKeys,
+  StatusLead,
+  SourceTypesLead
 } from 'utils';
 import { tenDaysAgo } from 'components/common/date-filter/date';
 import { useForm } from 'react-hook-form';
@@ -51,23 +53,6 @@ const DateTypes = [
   { value: 'updated', label: 'Ngày cập nhật' }
 ];
 
-const StatusTypes = [
-  { value: 151, label: 'Mới' },
-  { value: 152, label: 'Đang liên hệ' },
-  { value: 154, label: 'Mua ngay' },
-  { value: 155, label: 'Mua sau' },
-  { value: 159, label: 'Thất bại' },
-  { value: 153, label: 'Được chuyển đổi' }
-];
-
-const SourceTypes = [
-  { value: 0, label: 'Tất cả' },
-  { value: 101, label: 'Muaban.net' },
-  { value: 102, label: 'Mogi.vn' },
-  { value: 103, label: 'Báo giấy' },
-  { value: 104, label: 'Khác' }
-];
-
 const siteOptions = [{ value: 0, label: 'Tất cả' }, ...websites];
 
 const defaultRangeDate = {
@@ -81,8 +66,8 @@ const defaultRangeDate = {
 
 const defaultValues = {
   site_id: 0,
-  status_id: StatusTypes[0].value,
-  source_id: SourceTypes[0].value,
+  status_id: StatusLead[0].value,
+  source_id: SourceTypesLead[0].value,
   date_type: DateTypes[0].value,
   key_date: DATE_RANGE_TYPES.THIRTY_DAYS,
   start_date: '',
@@ -282,7 +267,7 @@ const Leads = () => {
             label="Trạng thái"
             value={watch('status_id')}
             onChange={v => setValue('status_id', v)}
-            dataSource={StatusTypes}
+            dataSource={StatusLead}
             sx={!isMobile ? defaultSxFilterInput : defaultSx}
             size={defaultSize}
           />
@@ -291,7 +276,7 @@ const Leads = () => {
             label="Nguồn"
             value={watch('source_id')}
             onChange={v => setValue('source_id', v)}
-            dataSource={SourceTypes}
+            dataSource={SourceTypesLead}
             sx={!isMobile ? defaultSxFilterInput : defaultSx}
             size={defaultSize}
           />
