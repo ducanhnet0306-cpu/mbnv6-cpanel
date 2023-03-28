@@ -177,7 +177,7 @@ const UserTasks = () => {
         phone: lead.phone,
         full_name: lead.name,
         lead_id: idLead,
-        isUpdateStatusIdOnly: false
+        is_update_status_id: false
       })
     );
   };
@@ -199,7 +199,7 @@ const UserTasks = () => {
       leadsAction.editLead.request({
         id: id,
         status_id: newStatusId,
-        isUpdateStatusIdOnly: true
+        is_update_status_id: true
       })
     );
   };
