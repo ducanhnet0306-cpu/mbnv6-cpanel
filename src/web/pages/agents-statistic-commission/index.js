@@ -314,17 +314,16 @@ export default function Listing() {
             size={defaultSize}
             sx={!isMobile ? defaultSx : { width: '100%' }}
           />
-          <Stack sx={!isMobile ? { width: 516 } : { width: '100%' }}>
-            <NVCSSelection
-              value={input.manage_data}
-              onChange={handleChange('manage_data')}
-              direction={isMobile ? 'column' : 'row'}
-              size={defaultSize}
-              managerTypeSx={{ width: '100%' }}
-              managerSx={{ width: '100%' }}
-              spacing={defaultSpacing}
-            />
-          </Stack>
+
+          <NVCSSelection
+            value={input.manage_data}
+            onChange={handleChange('manage_data')}
+            direction={isMobile ? 'column' : 'row'}
+            size={defaultSize}
+            managerTypeSx={defaultSx}
+            managerSx={defaultSx}
+            spacing={defaultSpacing}
+          />
         </Stack>
         {isMobile && (
           <Stack

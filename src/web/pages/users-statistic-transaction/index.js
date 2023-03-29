@@ -390,17 +390,16 @@ export default function Listing() {
           spacing={defaultSpacing}
           mb={2}
         >
-          <Stack sx={!isMobile ? { width: 516 } : { width: '100%' }}>
-            <NVCSSelection
-              value={input.manage_data}
-              onChange={handleChange('manage_data')}
-              direction={isMobile ? 'column' : 'row'}
-              size={defaultSize}
-              managerTypeSx={{ width: '100%' }}
-              managerSx={{ width: '100%' }}
-              spacing={defaultSpacing}
-            />
-          </Stack>
+          <NVCSSelection
+            value={input.manage_data}
+            onChange={handleChange('manage_data')}
+            direction={isMobile ? 'column' : 'row'}
+            size={defaultSize}
+            managerTypeSx={defaultSx}
+            managerSx={defaultSx}
+            spacing={defaultSpacing}
+          />
+
           <SelectFilter
             label="Loại từ khoá"
             dataSource={KeywordTypeData}

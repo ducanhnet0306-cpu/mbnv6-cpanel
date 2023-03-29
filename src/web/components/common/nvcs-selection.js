@@ -6,6 +6,8 @@ import { useDispatch, useSelector } from 'react-redux';
 import PropTypes from 'prop-types';
 import { crmRoleAction } from 'redux/actions';
 
+const defaultGroupSx = { width: 350, background: 'white' };
+
 const propTypes = {
   value: PropTypes.any,
   onChange: PropTypes.func,
@@ -146,7 +148,7 @@ const NVCSSelection = ({
         />
       ) : (
         <ComboBox
-          sx={managerGroupSx}
+          sx={defaultGroupSx}
           labelAttribute="name_display"
           valueAttribute="id"
           options={crmRoles}
