@@ -1,20 +1,15 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import CheckIcon from '@mui/icons-material/Check';
-import CloseIcon from '@mui/icons-material/Close';
-import { DatePicker, TabContext, TabList, TabPanel } from '@mui/lab';
+import { DatePicker } from '@mui/lab';
 import {
   Avatar,
-  Box,
   Checkbox,
   FormControl,
   FormControlLabel,
   FormGroup,
-  Icon,
   InputLabel,
   MenuItem,
   Select,
   Stack,
-  Tab,
   TextField,
   useMediaQuery
 } from '@mui/material';
@@ -22,7 +17,6 @@ import {
   BackdropLoading,
   CollapseList,
   CollapseListItem,
-  Loading,
   SnackbarWrapper
 } from 'components/common';
 import ComboBox from 'components/common/combobox';
@@ -37,7 +31,6 @@ import { toast } from 'react-toastify';
 import { UrlConst } from 'resources';
 import { userAction, userSettingAction } from 'redux/actions';
 import {
-  dateOnlyFormat,
   defaultDateFormat,
   defaultDateMask,
   formatDateTime,
@@ -146,6 +139,7 @@ const LoginInfo = () => {
     handleSubmit,
     reset,
     getValues,
+    setValue,
     formState: { errors, isDirty, isSubmitting }
   } = useForm({
     defaultValues,
@@ -242,8 +236,13 @@ const LoginInfo = () => {
   }, [user.user_name]);
 
   useEffect(() => {
-    setEmail(user.email);
-  }, [user.email]);
+    if (getById.user?.email) {
+      setEmail(getById.user.email);
+    } else {
+      setEmail('');
+      setValue('email', '');
+    }
+  }, [getById.user?.email]);
 
   function ChangeUserNameSubmit() {
     dispatch(
