@@ -147,7 +147,7 @@ const NVCSSelection = ({
       ) : (
         <ComboBox
           sx={managerGroupSx}
-          labelAttribute="name"
+          labelAttribute="name_display"
           valueAttribute="id"
           options={crmRoles}
           label="Nhóm"

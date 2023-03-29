@@ -6,7 +6,7 @@ const IDENTITY_API_URL = process.env.MBNV6_API_URL + '/identity/v1/';
 const usePrivateApi = () => useApi(IDENTITY_API_URL, true);
 
 export const leadsService = {
-  getLeads: p => usePrivateApi().get(`leads/Listing?${stringify(p)}`),
+  getLeads: p => usePrivateApi().get(`leads/listing?${stringify(p)}`),
   getTotalLeads: p => usePrivateApi().get(`leads/total?${stringify(p)}`),
   editLead: p => usePrivateApi().put(`leads/${p.id}`, p),
   getLead: p => usePrivateApi().get(`leads/${p.id}/detail`),

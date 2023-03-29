@@ -43,6 +43,7 @@ import { stringify } from 'query-string';
 
 const defaultLimit = 20;
 const defaultSx = { width: 250, background: 'white' };
+const defaultGroupSx = { width: 500, background: 'white' };
 const defaultSize = 'small';
 const defaultSxFilterInput = { width: 550 };
 
@@ -404,7 +405,7 @@ const Leads = () => {
               direction={isMobile ? 'column' : 'row'}
               managerTypeSx={defaultSx}
               managerSx={defaultSx}
-              managerGroupSx={defaultSx}
+              managerGroupSx={defaultGroupSx}
             />
 
             <Stack direction="row" spacing={3}>
