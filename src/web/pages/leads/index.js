@@ -34,7 +34,7 @@ import {
   StatusLead,
   SourceTypesLead
 } from 'utils';
-import { tenDaysAgo } from 'components/common/date-filter/date';
+import { firstDay, lastDay } from 'components/common/date-filter/date';
 import { useForm } from 'react-hook-form';
 import FilterButton from 'components/common/filter-button';
 import { leadsAction } from 'redux/actions';
@@ -59,9 +59,9 @@ const defaultRangeDate = {
   error: false,
   keyDate: DATE_RANGE_TYPES.CURRENT_MONTH,
   // Ngày default cho ô Ngày bắt đầu
-  beginDate: formatDateTime(tenDaysAgo, dateOnlyFormat),
+  beginDate: formatDateTime(firstDay, dateOnlyFormat),
   // Ngày default cho ô Ngày ngày kết thúc
-  endDate: formatDateTime(new Date(), dateOnlyFormat)
+  endDate: formatDateTime(lastDay, dateOnlyFormat)
 };
 
 const defaultValues = {
@@ -195,7 +195,7 @@ const Leads = () => {
   };
 
   const onSubmit = data => {
-    fetchData(data);
+    fetchData({ ...data, offset: 0 });
   };
 
   const handleClick = (item, isPhone = true) => (

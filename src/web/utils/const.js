@@ -309,5 +309,5 @@ export const SourceTypesLead = [
   { value: 101, label: 'Muaban.net' },
   { value: 102, label: 'Mogi.vn' },
   { value: 103, label: 'Báo giấy' },
-  { value: 104, label: 'Khác' }
+  { value: 109, label: 'Khác' }
 ];
