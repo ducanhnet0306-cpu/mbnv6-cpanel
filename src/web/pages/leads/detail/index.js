@@ -76,7 +76,6 @@ const UserTasks = () => {
   const {
     userTasks,
     total,
-    getUserTasksCompleted,
     message: userTaskMessage,
     addedSuccess
   } = useSelector(state => state.userTask);
