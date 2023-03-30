@@ -1,4 +1,4 @@
-import { Stack } from '@mui/material';
+import { Box, Stack } from '@mui/material';
 import { SelectFilter } from 'components/common';
 import ComboBox from 'components/common/combobox';
 import { useEffect } from 'react';
@@ -149,8 +149,13 @@ const NVCSSelection = ({
       ) : (
         <ComboBox
           sx={defaultGroupSx}
-          labelAttribute="name_display"
+          labelAttribute="name"
           valueAttribute="id"
+          renderOption={(props, option) => (
+            <Box component="li" {...props}>
+              {option['name_display']}
+            </Box>
+          )}
           options={crmRoles}
           label="Nhóm"
           onChange={onChangeManageGroup}
