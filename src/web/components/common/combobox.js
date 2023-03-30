@@ -16,6 +16,7 @@ const ComboBox = forwardRef(function (props, ref) {
     helperText,
     inputProps = {},
     getOptionLabel,
+    renderOption,
     ...theRestProps
   } = props;
 
@@ -75,6 +76,7 @@ const ComboBox = forwardRef(function (props, ref) {
       getOptionLabel={option =>
         getOptionLabel ? getOptionLabel(option) : option[labelAttribute]
       }
+      renderOption={renderOption}
       renderInput={params => (
         <TextField
           {...params}
