@@ -75,6 +75,8 @@ const UserTasks = () => {
 
   const {
     userTasks,
+    total,
+    isAddFailed,
     message: userTaskMessage,
     addedSuccess
   } = useSelector(state => state.userTask);
@@ -138,6 +140,16 @@ const UserTasks = () => {
       }
     }
   }, [addedSuccess]);
+
+  useEffect(() => {
+    if (isAddFailed) {
+      if (userTaskMessage.content) {
+        const { content, type } = userTaskMessage;
+        toast(content, { type });
+        handleClean();
+      }
+    }
+  }, [isAddFailed]);
 
   // Get lead message.
   useEffect(() => {
@@ -468,7 +480,7 @@ const UserTasks = () => {
             </Box>
 
             <Box fullWidth style={{ width: '40%', marginBottom: '10px' }}>
-              <h2>Lịch sử hoạt động ({userTasks.length})</h2>
+              <h2>Lịch sử hoạt động ({total})</h2>
               <List>
                 {userTasks.map((task, index) => (
                   <ListItem key={index}>

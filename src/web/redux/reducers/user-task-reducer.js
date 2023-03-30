@@ -7,6 +7,7 @@ export const initialState = {
   userTask: {},
   loading: false,
   addedSuccess: false,
+  isAddFailed: false,
   deleteSuccess: false,
   message: { ...DEFAULT_MSG }
 };
@@ -39,6 +40,7 @@ export default function userTaskReducer(state = initialState, action) {
       return {
         ...state,
         addedSuccess: false,
+        isAddFailed: true,
         loading: false,
         message: {
           type: MSG_TYPES.ERROR,
