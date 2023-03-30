@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import Head from 'next/head';
 import {
   BackdropLoading,
@@ -11,7 +11,13 @@ import { useRouter } from 'next/router';
 import { useDispatch, useSelector } from 'react-redux';
 import { BreadCrumb, Page } from 'components/layout/common';
 import { Controller, useForm } from 'react-hook-form';
-import { Checkbox, FormControlLabel, Stack, TextField } from '@mui/material';
+import {
+  Checkbox,
+  FormControl,
+  FormControlLabel,
+  Stack,
+  TextField
+} from '@mui/material';
 import {
   defaultDateTimeFormat,
   formatDateTime,
@@ -22,7 +28,11 @@ import { DateTimePicker } from '@mui/lab';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { toast } from 'react-toastify';
-import { taskTypeStatusAction, userTaskAction } from 'redux/actions';
+import {
+  leadsAction,
+  taskTypeStatusAction,
+  userTaskAction
+} from 'redux/actions';
 import { useEffect } from 'react';
 import { parse } from 'query-string';
 
@@ -42,8 +52,11 @@ const defaultValues = {
 
 const schema = yup.object().shape({
   site_id: yup.string().required('Bạn chưa chọn Website'),
-  task_type_id: yup.string().required('Bạn chưa chọn Loại công việc'),
-  task_status_id: yup.string().required('Bạn chưa chọn Trạng thái'),
+  task_type_id: yup
+    .string()
+    .nullable()
+    .required('Bạn chưa chọn Loại công việc'),
+  task_status_id: yup.string().nullable().required('Bạn chưa chọn Trạng thái'),
   is_pinned: yup.bool(),
   is_completed: yup.bool(),
   title: yup.string().required('Bạn chưa nhập Tiêu đề')
@@ -60,6 +73,11 @@ const LeadsHistoryModify = ({ isAdd }) => {
     loading
   } = useSelector(state => state.userTask);
 
+  const { lead } = useSelector(state => state.lead);
+
+  const [phoneForFetchData, setPhoneForFetchData] = useState();
+  const [idForFetchData, setIdForFetchData] = useState();
+
   const {
     control,
     handleSubmit,
@@ -68,7 +86,7 @@ const LeadsHistoryModify = ({ isAdd }) => {
     setValue,
     formState: { errors }
   } = useForm({
-    defaultValues,
+    defaultValues: defaultValues,
     resolver: yupResolver(schema),
     mode: 'onBlur'
   });
@@ -81,9 +99,12 @@ const LeadsHistoryModify = ({ isAdd }) => {
   useEffect(() => {
     if (!isAdd) {
       if (location.hash) {
-        const { id, task_status_id, task_type_id } = parse(location.hash, {
-          parseNumbers: true
-        });
+        const { id, task_status_id, task_type_id, phone } = parse(
+          location.hash
+        );
+
+        setPhoneForFetchData(phone);
+        setIdForFetchData(id);
 
         if (id) {
           dispatch(userTaskAction.getUserTask.request({ id: id }));
@@ -97,8 +118,16 @@ const LeadsHistoryModify = ({ isAdd }) => {
           setValue('task_status_id', task_status_id);
         }
       }
+    } else {
+      if (location.hash) {
+        const { id } = parse(location.hash);
+        setIdForFetchData(id);
+        getLead(id);
+      }
     }
   }, []);
+
+  useEffect(() => {}, []);
 
   // Handle Message
   useEffect(() => {
@@ -127,18 +156,39 @@ const LeadsHistoryModify = ({ isAdd }) => {
   //-----------Functions------------
   const onSubmit = data => {
     if (isAdd) {
-      dispatch(userTaskAction.addUserTask.request(data));
+      dispatch(
+        userTaskAction.addUserTask.request({
+          ...data,
+          site_id: lead.site_id,
+          user_id: lead.user_id,
+          phone: lead.phone,
+          full_name: lead.name,
+          lead_id: idForFetchData,
+          is_update_status_id: false
+        })
+      );
     } else {
-      dispatch(userTaskAction.editUserTask.request(data));
+      dispatch(
+        userTaskAction.editUserTask.request({
+          ...data,
+          phone: phoneForFetchData,
+          lead_id: idForFetchData
+        })
+      );
     }
   };
 
-  const onTaskTypeChange = v => {
+  const getLead = id => {
+    dispatch(leadsAction.getLead.request({ id }));
+  };
+
+  const onTaskTypeChange = (v, field) => {
     if (v) {
       dispatch(taskTypeStatusAction.getTaskStatus.request({ id: v }));
     }
-    setValue('task_status_id', taskStatus[0]?.id);
+    setValue('task_status_id', '');
     setValue('task_type_id', v);
+    field.onChange(v);
   };
 
   const handleClean = () => {
@@ -193,32 +243,51 @@ const LeadsHistoryModify = ({ isAdd }) => {
               )}
             />
 
-            <ComboBox
-              labelAttribute="name"
-              valueAttribute="id"
-              options={taskTypes}
-              label="Loại công việc"
-              isOptionEqualToValue={(option, value) => option.id === value.id}
-              onChange={v => onTaskTypeChange(v)}
-              value={watch('task_type_id')}
-              sx={defaultSx}
-              size={defaultSize}
-              error={!!errors?.task_type_id}
-              helperText={errors.task_type_id?.message}
+            <Controller
+              name="task_type_id"
+              control={control}
+              render={({ field }) => (
+                <ComboBox
+                  {...field}
+                  labelAttribute="name"
+                  valueAttribute="id"
+                  options={taskTypes}
+                  label="Loại công việc"
+                  isOptionEqualToValue={(option, value) =>
+                    option.id === value.id
+                  }
+                  onChange={v => onTaskTypeChange(v, field)}
+                  sx={defaultSx}
+                  size={defaultSize}
+                  error={!!errors?.task_type_id}
+                  helperText={
+                    errors.task_type_id ? errors.task_type_id?.message : ''
+                  }
+                />
+              )}
             />
 
-            <ComboBox
-              labelAttribute="name"
-              valueAttribute="id"
-              options={taskStatus}
-              label="Trạng thái công việc"
-              isOptionEqualToValue={(option, value) => option.id === value.id}
-              onChange={v => setValue('task_status_id', v)}
-              value={watch('task_status_id')}
-              sx={defaultSx}
-              size={defaultSize}
-              error={!!errors?.task_status_id}
-              helperText={errors.task_status_id?.message}
+            <Controller
+              name="task_status_id"
+              control={control}
+              render={({ field }) => (
+                <ComboBox
+                  {...field}
+                  labelAttribute="name"
+                  valueAttribute="id"
+                  options={taskStatus}
+                  label="Trạng thái công việc"
+                  isOptionEqualToValue={(option, value) =>
+                    option.id === value.id
+                  }
+                  sx={defaultSx}
+                  size={defaultSize}
+                  error={!!errors?.task_status_id}
+                  helperText={
+                    errors.task_status_id ? errors.task_status_id?.message : ''
+                  }
+                />
+              )}
             />
 
             <Controller

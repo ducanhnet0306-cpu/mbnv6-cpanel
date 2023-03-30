@@ -27,7 +27,7 @@ import { Controller, useForm } from 'react-hook-form';
 import { formatDateTime, StatusLead } from 'utils';
 import { DateTimePicker } from '@mui/lab';
 import { defaultDateTimeFormat } from 'utils';
-import { parse } from 'query-string';
+import { parse, stringify } from 'query-string';
 import Head from 'next/head';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -55,9 +55,12 @@ const defaultValues = {
 };
 
 const schema = yup.object().shape({
-  title: yup.string().required('Bạn chưa chọn tiêu đề'),
-  task_type_id: yup.string().required('Bạn chưa chọn loại công việc'),
-  task_status_id: yup.string().required('Bạn chưa chọn trạng thái công việc')
+  title: yup.string().required('Bạn chưa nhập tiêu đề'),
+  task_type_id: yup
+    .string()
+    .nullable()
+    .required('Bạn chưa chọn Loại công việc'),
+  task_status_id: yup.string().nullable().required('Bạn chưa chọn Trạng thái')
 });
 
 const UserTasks = () => {
@@ -204,25 +207,26 @@ const UserTasks = () => {
     );
   };
 
-  const onTaskTypeChange = v => {
+  const onTaskTypeChange = (v, field) => {
     if (v) {
       dispatch(taskTypeStatusAction.getTaskStatus.request({ id: v }));
     }
-    setValue('task_status_id', taskStatus[0]?.id);
+    setValue('task_status_id', '');
     setValue('task_type_id', v);
+    field.onChange(v);
   };
 
   return (
     <>
       <Head>
-        <title>Chi tiết lead</title>
+        <title>Chi tiết Leads</title>
       </Head>
       <Page
         BreadcrumbRender={
           <BreadCrumb
             options={[
               { label: 'Leads', uri: '/leads' },
-              { label: 'Chi tiết Lead' }
+              { label: 'Chi tiết Leads' }
             ]}
           />
         }
@@ -331,42 +335,55 @@ const UserTasks = () => {
                 fullWidth
               >
                 <Stack direction="row" spacing={{ xs: 1, sm: 2, md: 2 }}>
-                  <ComboBox
-                    labelAttribute="name"
-                    valueAttribute="id"
-                    options={taskTypes}
-                    label="Loại công việc"
-                    isOptionEqualToValue={(option, value) =>
-                      option.id === value.id
-                    }
-                    onChange={v => onTaskTypeChange(v)}
-                    value={watch('task_type_id')}
-                    size={defaultSize}
-                    error={!!errors?.task_type_id}
-                    helperText={
-                      errors.task_type_id ? errors.task_type_id?.message : ''
-                    }
-                    fullWidth
+                  <Controller
+                    name="task_type_id"
+                    control={control}
+                    render={({ field }) => (
+                      <ComboBox
+                        {...field}
+                        labelAttribute="name"
+                        valueAttribute="id"
+                        options={taskTypes}
+                        label="Loại công việc"
+                        isOptionEqualToValue={(option, value) =>
+                          option.id === value.id
+                        }
+                        onChange={v => onTaskTypeChange(v, field)}
+                        fullWidth
+                        size={defaultSize}
+                        error={!!errors?.task_type_id}
+                        helperText={
+                          errors.task_type_id
+                            ? errors.task_type_id?.message
+                            : ''
+                        }
+                      />
+                    )}
                   />
 
-                  <ComboBox
-                    labelAttribute="name"
-                    valueAttribute="id"
-                    options={taskStatus}
-                    label="Trạng thái công việc"
-                    isOptionEqualToValue={(option, value) =>
-                      option.id === value.id
-                    }
-                    onChange={v => setValue('task_status_id', v)}
-                    value={watch('task_status_id')}
-                    size={defaultSize}
-                    error={!!errors?.task_status_id}
-                    helperText={
-                      errors.task_status_id
-                        ? errors.task_status_id?.message
-                        : ''
-                    }
-                    fullWidth
+                  <Controller
+                    name="task_status_id"
+                    control={control}
+                    render={({ field }) => (
+                      <ComboBox
+                        {...field}
+                        labelAttribute="name"
+                        valueAttribute="id"
+                        options={taskStatus}
+                        label="Trạng thái công việc"
+                        isOptionEqualToValue={(option, value) =>
+                          option.id === value.id
+                        }
+                        fullWidth
+                        size={defaultSize}
+                        error={!!errors?.task_status_id}
+                        helperText={
+                          errors.task_status_id
+                            ? errors.task_status_id?.message
+                            : ''
+                        }
+                      />
+                    )}
                   />
                 </Stack>
 
@@ -491,7 +508,9 @@ const UserTasks = () => {
                   textAlign: 'center'
                 }}
               >
-                <Link href={`/leads/user-task#id=${idLead}`}>Xem tất cả</Link>
+                <Link href={`/leads/user-task#` + stringify({ id: idLead })}>
+                  Xem tất cả
+                </Link>
               </Typography>
             </Box>
           </Stack>

@@ -103,7 +103,10 @@ const ActionLeads = () => {
   };
 
   const onAdd = () => {
-    router.push({ pathname: '/leads/user-task/add' });
+    router.push({
+      pathname: '/leads/user-task/add',
+      hash: stringify({ id: idForFetchData })
+    });
   };
 
   const onEdit = item => {
