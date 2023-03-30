@@ -75,6 +75,8 @@ const UserTasks = () => {
 
   const {
     userTasks,
+    total,
+    getUserTasksCompleted,
     message: userTaskMessage,
     addedSuccess
   } = useSelector(state => state.userTask);
@@ -468,7 +470,7 @@ const UserTasks = () => {
             </Box>
 
             <Box fullWidth style={{ width: '40%', marginBottom: '10px' }}>
-              <h2>Lịch sử hoạt động ({userTasks.length})</h2>
+              <h2>Lịch sử hoạt động ({total})</h2>
               <List>
                 {userTasks.map((task, index) => (
                   <ListItem key={index}>
