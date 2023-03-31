@@ -126,13 +126,7 @@ const UserTasks = () => {
   useEffect(() => {
     if (addedSuccess) {
       reset({ ...defaultValues });
-      dispatch(
-        userTaskAction.getUserTasks.request({
-          id: lead.id,
-          offset: 0,
-          limit: defaultLimit
-        })
-      );
+      getUserTasks({ id: lead.id, offset: 0, limit: defaultLimit });
       if (userTaskMessage.content) {
         const { content, type } = userTaskMessage;
         toast(content, { type });
