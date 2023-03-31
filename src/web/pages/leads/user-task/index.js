@@ -40,6 +40,7 @@ const ActionLeads = () => {
   const [idToDelete, setIdToDelete] = useState(null);
   const [openConfirmation, setOpenConfirmation] = useState(false);
   const [idForFetchData, setIdForFetchData] = useState();
+  const [phoneForFetchData, setPhoneForFetchData] = useState();
 
   const { watch, setValue } = useForm({
     defaultValues
@@ -48,8 +49,9 @@ const ActionLeads = () => {
   //-----------Effects----------
   useEffect(() => {
     if (location.hash) {
-      const { id } = parse(location.hash);
+      const { id, phone } = parse(location.hash);
       setIdForFetchData(id);
+      setPhoneForFetchData(phone);
       getUserTasks(id);
     }
   }, []);
@@ -116,7 +118,8 @@ const ActionLeads = () => {
       hash: stringify({
         id: id,
         task_type_id: task_type_id,
-        task_status_id: task_status_id
+        task_status_id: task_status_id,
+        phone: phoneForFetchData
       })
     });
   };

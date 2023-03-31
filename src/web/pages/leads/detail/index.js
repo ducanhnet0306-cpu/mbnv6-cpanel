@@ -520,7 +520,12 @@ const UserTasks = () => {
                   textAlign: 'center'
                 }}
               >
-                <Link href={`/leads/user-task#` + stringify({ id: idLead })}>
+                <Link
+                  href={
+                    `/leads/user-task#` +
+                    stringify({ id: idLead, phone: lead.phone })
+                  }
+                >
                   Xem tất cả
                 </Link>
               </Typography>
