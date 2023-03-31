@@ -66,7 +66,7 @@ const ActionLeads = () => {
 
   useEffect(() => {
     if (deleteSuccess) {
-      getUserTasks(idForFetchData, 0, defaultLimit);
+      getUserTasks(idForFetchData);
     }
   }, [deleteSuccess]);
 
