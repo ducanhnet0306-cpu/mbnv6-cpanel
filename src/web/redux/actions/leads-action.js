@@ -7,6 +7,8 @@ export const leadsAction = {
   getTotalLeads: { ...createRequestTypes('LEADS_GET_TOTAL_LEADS') },
   editLead: { ...createRequestTypes('LEADS_EDIT_LEAD') },
   getLead: { ...createRequestTypes('LEADS_GET_LEAD') },
+  getStatusLead: { ...createRequestTypes('LEADS_GET_STATUS_LEAD') },
+  getSourceLead: { ...createRequestTypes('LEADS_GET_SOURCE_LEAD') },
 
   CLEAN_MESSAGE: 'LEADS_CLEAN_MESSAGE',
   cleanMessage: () => action(leadsAction.CLEAN_MESSAGE),
@@ -19,7 +21,9 @@ export const leadsAction = {
         saga.watchGetLeads,
         saga.watchGetTotalLeads,
         saga.watchGetLead,
-        saga.watchEditLead
+        saga.watchEditLead,
+        saga.watchGetStatusLead,
+        saga.watchGetSourceLead
       ];
 
       yield utilAction.watchAll(items);
@@ -39,6 +43,12 @@ export const leadsAction = {
 
     *watchGetLead() {
       yield takeEvery(leadsAction.getLead.REQUEST, getLead);
+    },
+    *watchGetStatusLead() {
+      yield takeEvery(leadsAction.getStatusLead.REQUEST, getStatusLead);
+    },
+    *watchGetSourceLead() {
+      yield takeEvery(leadsAction.getSourceLead.REQUEST, getSourceLead);
     }
   }
 };
@@ -53,3 +63,13 @@ const getTotalLeads = utilAction.bind(
 const editLead = utilAction.bind(leadsAction.editLead, leadsService.editLead);
 
 const getLead = utilAction.bind(leadsAction.getLead, leadsService.getLead);
+
+const getStatusLead = utilAction.bind(
+  leadsAction.getStatusLead,
+  leadsService.getStatusLead
+);
+
+const getSourceLead = utilAction.bind(
+  leadsAction.getSourceLead,
+  leadsService.getSourceLead
+);

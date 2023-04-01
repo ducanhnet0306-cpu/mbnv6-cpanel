@@ -4,6 +4,8 @@ import { DEFAULT_MSG, MSG_TYPES } from 'utils';
 export const initialState = {
   lead: {},
   leads: [],
+  statusLead: [],
+  sourceLead: [],
   total: 0,
   updatedSuccess: false,
   loading: false,
@@ -119,6 +121,58 @@ export default function leadsReducer(state = initialState, action) {
         }
       };
     }
+
+    //GET (statusLead).
+    case leadsAction.getStatusLead.REQUEST:
+      return {
+        ...state,
+        loading: true,
+        statusLead: [],
+        message: { ...DEFAULT_MSG }
+      };
+
+    case leadsAction.getStatusLead.SUCCESS:
+      return {
+        ...state,
+        statusLead: response,
+        loading: false
+      };
+
+    case leadsAction.getStatusLead.FAILURE:
+      return {
+        ...state,
+        loading: false,
+        message: {
+          type: MSG_TYPES.ERROR,
+          content: error?.message
+        }
+      };
+
+    //GET (sourceLead).
+    case leadsAction.getSourceLead.REQUEST:
+      return {
+        ...state,
+        loading: true,
+        sourceLead: [],
+        message: { ...DEFAULT_MSG }
+      };
+
+    case leadsAction.getSourceLead.SUCCESS:
+      return {
+        ...state,
+        sourceLead: response,
+        loading: false
+      };
+
+    case leadsAction.getSourceLead.FAILURE:
+      return {
+        ...state,
+        loading: false,
+        message: {
+          type: MSG_TYPES.ERROR,
+          content: error?.message
+        }
+      };
 
     case leadsAction.CLEAN_MESSAGE:
       return {

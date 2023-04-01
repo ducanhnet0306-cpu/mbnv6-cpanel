@@ -30,9 +30,7 @@ import {
   websites,
   DATE_RANGE_TYPES,
   dateTimeFormatForUpdate,
-  FilterKeys,
-  StatusLead,
-  SourceTypesLead
+  FilterKeys
 } from 'utils';
 import { firstDay, lastDay } from 'components/common/date-filter/date';
 import { useForm } from 'react-hook-form';
@@ -66,8 +64,8 @@ const defaultRangeDate = {
 
 const defaultValues = {
   site_id: 0,
-  status_id: StatusLead[0].value,
-  source_id: SourceTypesLead[0].value,
+  status_id: '',
+  source_id: '',
   date_type: DateTypes[0].value,
   key_date: DATE_RANGE_TYPES.THIRTY_DAYS,
   start_date: '',
@@ -81,7 +79,8 @@ const Leads = () => {
   const router = useRouter();
   const isMobile = useIsMobile();
 
-  const { leads, loading, message, total } = useSelector(x => x.lead);
+  const { leads, loading, message, total, statusLead, sourceLead } =
+    useSelector(x => x.lead);
 
   const [openFilter, setOpenFilter] = useState(false);
   const [rangeDate, setRangeDate] = useState(defaultRangeDate);
@@ -131,6 +130,24 @@ const Leads = () => {
       toast(content, { type });
     }
   }, [message]);
+
+  // Get StatusLead & SourceLead
+  useEffect(() => {
+    dispatch(leadsAction.getStatusLead.request());
+    dispatch(leadsAction.getSourceLead.request());
+  }, []);
+
+  useEffect(() => {
+    if (statusLead) {
+      setValue('status_id', statusLead[0]?.id);
+    }
+  }, [statusLead]);
+
+  useEffect(() => {
+    if (sourceLead) {
+      setValue('source_id', sourceLead[0]?.id);
+    }
+  }, [sourceLead]);
 
   //---------Functions---------
 
@@ -267,7 +284,7 @@ const Leads = () => {
             label="Trạng thái"
             value={watch('status_id')}
             onChange={v => setValue('status_id', v)}
-            dataSource={StatusLead}
+            dataSource={statusLead}
             sx={!isMobile ? defaultSxFilterInput : defaultSx}
             size={defaultSize}
           />
@@ -276,7 +293,7 @@ const Leads = () => {
             label="Nguồn"
             value={watch('source_id')}
             onChange={v => setValue('source_id', v)}
-            dataSource={SourceTypesLead}
+            dataSource={sourceLead}
             sx={!isMobile ? defaultSxFilterInput : defaultSx}
             size={defaultSize}
           />
