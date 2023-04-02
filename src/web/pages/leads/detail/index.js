@@ -24,7 +24,7 @@ import {
   userTaskAction
 } from 'redux/actions';
 import { Controller, useForm } from 'react-hook-form';
-import { formatDateTime, StatusLead } from 'utils';
+import { formatDateTime } from 'utils';
 import { DateTimePicker } from '@mui/lab';
 import { defaultDateTimeFormat } from 'utils';
 import { parse, stringify } from 'query-string';
@@ -69,6 +69,7 @@ const UserTasks = () => {
 
   const {
     lead,
+    statusLead,
     message: leadMessage,
     updatedSuccess
   } = useSelector(state => state.lead);
@@ -110,17 +111,22 @@ const UserTasks = () => {
   }, []);
 
   useEffect(() => {
+    dispatch(leadsAction.getStatusLead.request());
     dispatch(taskTypeStatusAction.getTaskTypes.request());
   }, []);
 
   useEffect(() => {
     if (lead.id) {
       getUserTasks({ id: lead.id, offset: 0, limit: defaultLimit });
-      const findStep = StatusLead.find(step => step.value === lead.status_id);
-      setActiveStep(findStep?.step);
-      setValue('status_id', lead.status_id);
+      if (statusLead) {
+        // Add step to statusLead.
+        statusLead.map((status, index) => ({ ...status, step: index }));
+        const findStep = statusLead.find(step => step.value === lead.status_id);
+        setActiveStep(findStep?.step);
+        setValue('status_id', lead.status_id);
+      }
     }
-  }, [lead]);
+  }, [lead, statusLead]);
 
   // Get user_tasks message.
   useEffect(() => {
@@ -297,10 +303,10 @@ const UserTasks = () => {
               activeStep={activeStep}
               alternativeLabel
             >
-              {StatusLead.map((label, index) => (
+              {statusLead.map((label, index) => (
                 <Step
                   key={index}
-                  disabled={index === StatusLead.length - 1}
+                  disabled={index === statusLead.length - 1}
                   sx={{
                     '& .MuiStepLabel-root .Mui-completed': {
                       color: '#52BD57'
