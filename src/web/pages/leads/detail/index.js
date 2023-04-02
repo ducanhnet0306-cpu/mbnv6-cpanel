@@ -100,6 +100,7 @@ const UserTasks = () => {
   });
 
   const [activeStep, setActiveStep] = useState(0);
+  const [newStatusLead, setNewStatusLead] = useState();
 
   // Effects.
   useEffect(() => {
@@ -120,8 +121,14 @@ const UserTasks = () => {
       getUserTasks({ id: lead.id, offset: 0, limit: defaultLimit });
       if (statusLead) {
         // Add step to statusLead.
-        statusLead.map((status, index) => ({ ...status, step: index }));
-        const findStep = statusLead.find(step => step.value === lead.status_id);
+        const statusLeadWithStep = statusLead.map((status, index) => ({
+          ...status,
+          step: index
+        }));
+        setNewStatusLead(statusLeadWithStep);
+        const findStep = newStatusLead.find(
+          step => step.value === lead.status_id
+        );
         setActiveStep(findStep?.step);
         setValue('status_id', lead.status_id);
       }
@@ -303,10 +310,10 @@ const UserTasks = () => {
               activeStep={activeStep}
               alternativeLabel
             >
-              {statusLead.map((label, index) => (
+              {newStatusLead?.map((label, index) => (
                 <Step
                   key={index}
-                  disabled={index === statusLead.length - 1}
+                  disabled={index === newStatusLead.length - 1}
                   sx={{
                     '& .MuiStepLabel-root .Mui-completed': {
                       color: '#52BD57'
