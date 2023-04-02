@@ -139,13 +139,13 @@ const Leads = () => {
 
   useEffect(() => {
     if (statusLead) {
-      setValue('status_id', statusLead[0]?.id);
+      setValue('status_id', statusLead[0]?.value);
     }
   }, [statusLead]);
 
   useEffect(() => {
     if (sourceLead) {
-      setValue('source_id', sourceLead[0]?.id);
+      setValue('source_id', sourceLead[0]?.value);
     }
   }, [sourceLead]);
 
