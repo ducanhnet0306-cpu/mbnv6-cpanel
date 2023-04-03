@@ -111,8 +111,6 @@ const Leads = () => {
         keyDate: dataFilter.key_date
       });
       reset({ ...dataFilter });
-      console.log('data: ', data);
-      console.log('dataFilter: ', dataFilter);
     } else {
       fetchData(data);
     }
