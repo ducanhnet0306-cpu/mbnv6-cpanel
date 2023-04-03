@@ -120,7 +120,7 @@ const UserTasks = () => {
     if (lead.id) {
       getUserTasks({ id: lead.id, offset: 0, limit: defaultLimit });
     }
-  }, [lead]);
+  }, [lead.id]);
 
   useEffect(() => {
     if (statusLead) {
