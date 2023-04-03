@@ -63,8 +63,8 @@ const defaultRangeDate = {
 
 const defaultValues = {
   site_id: 0,
-  status_id: '',
-  source_id: '',
+  status_id: 0,
+  source_id: 0,
   date_type: DateTypes[0].value,
   key_date: DATE_RANGE_TYPES.THIRTY_DAYS,
   start_date: '',
