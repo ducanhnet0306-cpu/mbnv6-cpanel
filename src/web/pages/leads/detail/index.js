@@ -177,6 +177,14 @@ const UserTasks = () => {
     }
   }, [leadMessage]);
 
+  useEffect(() => {
+    if (watch('is_alert') == true) {
+      setValue('remind_at', new Date());
+    } else {
+      setValue('remind_at', '');
+    }
+  }, [watch('is_alert')]);
+
   // Functions.
   const getLead = id => {
     dispatch(leadsAction.getLead.request({ id }));
