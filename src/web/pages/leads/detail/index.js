@@ -194,7 +194,7 @@ const UserTasks = () => {
       })
     );
     if (isTotal) {
-      dispatch(userTaskAction.getTotalUserTasks.request());
+      dispatch(userTaskAction.getTotalUserTasks.request({ id }));
     }
   };
   const onSubmit = (data, e) => {
