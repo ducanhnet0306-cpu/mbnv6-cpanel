@@ -424,6 +424,7 @@ const UserTasks = () => {
                       size={defaultSize}
                       error={!!errors?.title}
                       helperText={errors.title ? errors.title?.message : ''}
+                      inputProps={{ maxLength: 50 }}
                     />
                   )}
                 />

@@ -239,6 +239,7 @@ const LeadsHistoryModify = ({ isAdd }) => {
                   size={defaultSize}
                   error={!!errors?.title}
                   helperText={errors.title?.message}
+                  inputProps={{ maxLength: 50 }}
                 />
               )}
             />
