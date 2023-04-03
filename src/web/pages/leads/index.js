@@ -159,7 +159,7 @@ const Leads = () => {
 
   useEffect(() => {
     if (newSourceLead) {
-      setValue('status_id', newSourceLead[0]?.value);
+      setValue('source_id', newSourceLead[0]?.value);
     }
   }, [newSourceLead]);
 
