@@ -17,7 +17,6 @@ import {
   SimpleTable
 } from 'components/common';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
-import { useRouter } from 'next/router';
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import Head from 'next/head';
@@ -76,7 +75,6 @@ const defaultValues = {
 };
 const Leads = () => {
   const dispatch = useDispatch();
-  const router = useRouter();
   const isMobile = useIsMobile();
 
   const { leads, loading, message, total, statusLead, sourceLead } =
@@ -84,8 +82,10 @@ const Leads = () => {
 
   const [openFilter, setOpenFilter] = useState(false);
   const [rangeDate, setRangeDate] = useState(defaultRangeDate);
+  const [newStatusLead, setNewStatusLead] = useState();
+  const [newSourceLead, setNewSourceLead] = useState();
 
-  const { control, reset, handleSubmit, watch, setValue, getValues } = useForm({
+  const { reset, handleSubmit, watch, setValue, getValues } = useForm({
     defaultValues
   });
 
@@ -139,13 +139,17 @@ const Leads = () => {
 
   useEffect(() => {
     if (statusLead) {
-      setValue('status_id', statusLead[0]?.value);
+      const statusLeadWithAll = [{ value: 0, label: 'Tất cả' }, ...statusLead];
+      setNewStatusLead(statusLeadWithAll);
+      setValue('status_id', newStatusLead[0]?.value);
     }
   }, [statusLead]);
 
   useEffect(() => {
     if (sourceLead) {
-      setValue('source_id', sourceLead[0]?.value);
+      const sourceLeadWithAll = [{ value: 0, label: 'Tất cả' }, ...sourceLead];
+      setNewSourceLead(sourceLeadWithAll);
+      setValue('source_id', newSourceLead[0]?.value);
     }
   }, [sourceLead]);
 
@@ -284,7 +288,7 @@ const Leads = () => {
             label="Trạng thái"
             value={watch('status_id')}
             onChange={v => setValue('status_id', v)}
-            dataSource={statusLead}
+            dataSource={newStatusLead}
             sx={!isMobile ? defaultSxFilterInput : defaultSx}
             size={defaultSize}
           />
@@ -293,7 +297,7 @@ const Leads = () => {
             label="Nguồn"
             value={watch('source_id')}
             onChange={v => setValue('source_id', v)}
-            dataSource={sourceLead}
+            dataSource={newSourceLead}
             sx={!isMobile ? defaultSxFilterInput : defaultSx}
             size={defaultSize}
           />
