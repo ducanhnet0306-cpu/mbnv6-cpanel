@@ -51,7 +51,7 @@ const defaultValues = {
   task_status_id: '',
   content: '',
   is_alert: false,
-  remind_at: new Date()
+  remind_at: ''
 };
 
 const schema = yup.object().shape({
