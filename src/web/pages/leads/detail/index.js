@@ -117,18 +117,21 @@ const UserTasks = () => {
   }, []);
 
   useEffect(() => {
-    if (lead) {
+    if (lead.id) {
       getUserTasks({ id: lead.id, offset: 0, limit: defaultLimit });
-      if (statusLead) {
-        // Add step to statusLead.
-        const statusLeadWithStep = statusLead.map((status, index) => ({
-          ...status,
-          step: index
-        }));
-        setNewStatusLead(statusLeadWithStep);
-      }
     }
-  }, [lead, statusLead]);
+  }, [lead]);
+
+  useEffect(() => {
+    if (statusLead) {
+      // Add step to statusLead.
+      const statusLeadWithStep = statusLead.map((status, index) => ({
+        ...status,
+        step: index
+      }));
+      setNewStatusLead(statusLeadWithStep);
+    }
+  }, [statusLead]);
 
   useEffect(() => {
     if (newStatusLead) {
@@ -191,7 +194,7 @@ const UserTasks = () => {
       })
     );
     if (isTotal) {
-      dispatch(userTaskAction.getTotalUserTasks.request({ id }));
+      dispatch(userTaskAction.getTotalUserTasks.request());
     }
   };
   const onSubmit = (data, e) => {
