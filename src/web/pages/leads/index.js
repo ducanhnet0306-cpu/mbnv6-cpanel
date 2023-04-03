@@ -145,23 +145,11 @@ const Leads = () => {
   }, [statusLead]);
 
   useEffect(() => {
-    if (newStatusLead) {
-      setValue('status_id', newStatusLead[0]?.value);
-    }
-  }, [newStatusLead]);
-
-  useEffect(() => {
     if (sourceLead) {
       const sourceLeadWithAll = [{ value: 0, label: 'Tất cả' }, ...sourceLead];
       setNewSourceLead(sourceLeadWithAll);
     }
   }, [sourceLead]);
-
-  useEffect(() => {
-    if (newSourceLead) {
-      setValue('source_id', newSourceLead[0]?.value);
-    }
-  }, [newSourceLead]);
 
   //---------Functions---------
 
