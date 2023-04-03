@@ -166,16 +166,22 @@ const ActionLeads = () => {
       label: 'Nội dung',
       minWidth: 100
     },
-    { id: 'manage_by', label: 'Người tạo', minWidth: 70 },
     {
       id: 'updated',
-      label: 'Ngày cập nhật',
+      label: 'Ngày tạo',
       minWidth: 100,
       render: item => {
-        return <>{formatDateTime(item.updated)}</>;
+        return <>{formatDateTime(item.created)}</>;
       }
     },
-    { id: 'manage_by', label: 'Người cập nhật', minWidth: 70 },
+    {
+      id: 'manage_by',
+      label: 'Người quản lý',
+      minWidth: 70,
+      render: item => {
+        return <>{item.manage_by ? item.manage_by : item.manage_id}</>;
+      }
+    },
     {
       id: 'functions',
       label: 'Thao tác',
