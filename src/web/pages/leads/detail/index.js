@@ -539,8 +539,9 @@ const UserTasks = () => {
                     `/leads/user-task#` +
                     stringify({ id: idLead, phone: lead.phone })
                   }
+                  passHref
                 >
-                  Xem tất cả
+                  <a>Xem tất cả</a>
                 </Link>
               </Typography>
             </Box>
