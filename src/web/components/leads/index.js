@@ -123,7 +123,7 @@ const LeadsHistoryModify = ({ isAdd }) => {
     } else {
       if (location.hash) {
         const { id } = parse(location.hash);
-        setUserTaskId(id);
+        setLeadId(id);
         getLead(id);
       }
     }
@@ -165,7 +165,7 @@ const LeadsHistoryModify = ({ isAdd }) => {
           user_id: lead.user_id,
           phone: lead.phone,
           full_name: lead.name,
-          lead_id: +idForFetchData
+          lead_id: +leadId
         })
       );
     } else {
