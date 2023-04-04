@@ -76,7 +76,8 @@ const LeadsHistoryModify = ({ isAdd }) => {
   const { lead } = useSelector(state => state.lead);
 
   const [phoneForFetchData, setPhoneForFetchData] = useState();
-  const [idForFetchData, setIdForFetchData] = useState();
+  const [leadId, setLeadId] = useState();
+  const [userTaskId, setUserTaskId] = useState();
 
   const {
     control,
@@ -99,12 +100,13 @@ const LeadsHistoryModify = ({ isAdd }) => {
   useEffect(() => {
     if (!isAdd) {
       if (location.hash) {
-        const { id, task_status_id, task_type_id, phone } = parse(
+        const { id, task_status_id, task_type_id, phone, lead_id } = parse(
           location.hash
         );
 
         setPhoneForFetchData(phone);
-        setIdForFetchData(id);
+        setUserTaskId(id);
+        setLeadId(lead_id);
 
         if (id) {
           dispatch(userTaskAction.getUserTask.request({ id: id }));
@@ -121,7 +123,7 @@ const LeadsHistoryModify = ({ isAdd }) => {
     } else {
       if (location.hash) {
         const { id } = parse(location.hash);
-        setIdForFetchData(id);
+        setUserTaskId(id);
         getLead(id);
       }
     }
@@ -171,7 +173,8 @@ const LeadsHistoryModify = ({ isAdd }) => {
         userTaskAction.editUserTask.request({
           ...data,
           phone: phoneForFetchData,
-          lead_id: +idForFetchData
+          lead_id: +leadId,
+          id: +userTaskId
         })
       );
     }
