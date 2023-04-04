@@ -92,7 +92,7 @@ export default function leadsReducer(state = initialState, action) {
     }
 
     // PUT (lead).
-    case leadsAction.editLead.REQUEST: {
+    case leadsAction.editStatusLead.REQUEST: {
       return {
         ...state,
         loading: true,
@@ -101,7 +101,7 @@ export default function leadsReducer(state = initialState, action) {
       };
     }
 
-    case leadsAction.editLead.SUCCESS: {
+    case leadsAction.editStatusLead.SUCCESS: {
       return {
         ...state,
         loading: false,
@@ -110,7 +110,7 @@ export default function leadsReducer(state = initialState, action) {
       };
     }
 
-    case leadsAction.editLead.FAILURE: {
+    case leadsAction.editStatusLead.FAILURE: {
       return {
         ...state,
         loading: false,
