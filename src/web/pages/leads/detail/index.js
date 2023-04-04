@@ -106,8 +106,11 @@ const UserTasks = () => {
   useEffect(() => {
     if (location.hash) {
       const { id } = parse(location.hash, { parseNumbers: true });
-      setIdLead(id);
-      getLead(id);
+      if (id) {
+        setIdLead(id);
+        getUserTasks({ id: id, offset: 0, limit: defaultLimit });
+        getLead(id);
+      }
     }
   }, []);
 
@@ -117,31 +120,20 @@ const UserTasks = () => {
   }, []);
 
   useEffect(() => {
-    if (lead.id) {
-      getUserTasks({ id: lead.id, offset: 0, limit: defaultLimit });
-    }
-  }, [lead.id]);
-
-  useEffect(() => {
     if (statusLead) {
-      // Add step to statusLead.
       const statusLeadWithStep = statusLead.map((status, index) => ({
         ...status,
         step: index
       }));
-      setNewStatusLead(statusLeadWithStep);
-    }
-  }, [statusLead]);
 
-  useEffect(() => {
-    if (newStatusLead) {
-      const findStep = newStatusLead.find(
+      const findStep = statusLeadWithStep.find(
         step => step.value === lead.status_id
       );
       setActiveStep(findStep?.step);
       setValue('status_id', lead.status_id);
+      setNewStatusLead(statusLeadWithStep);
     }
-  }, [newStatusLead]);
+  }, [lead, statusLead]);
 
   // Get user_tasks message.
   useEffect(() => {

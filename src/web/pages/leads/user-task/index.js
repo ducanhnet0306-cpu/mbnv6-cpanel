@@ -50,7 +50,7 @@ const ActionLeads = () => {
   useEffect(() => {
     if (location.hash) {
       const { id, phone } = parse(location.hash);
-      setIdForFetchData(id);
+      setIdForFetchData(+id);
       setPhoneForFetchData(phone);
       getUserTasks(id);
     }
@@ -117,6 +117,7 @@ const ActionLeads = () => {
       pathname: '/leads/user-task/edit',
       hash: stringify({
         id: id,
+        lead_id: idForFetchData,
         task_type_id: task_type_id,
         task_status_id: task_status_id,
         phone: phoneForFetchData
@@ -132,7 +133,9 @@ const ActionLeads = () => {
 
   const onConfirmDelete = id => {
     setOpenConfirmation(false);
-    dispatch(userTaskAction.deleteUserTask.request({ id: id }));
+    dispatch(
+      userTaskAction.deleteUserTask.request({ lead_id: idForFetchData, id: id })
+    );
   };
 
   const onCancelDelete = () => {
