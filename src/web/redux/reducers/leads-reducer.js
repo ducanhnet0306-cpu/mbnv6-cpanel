@@ -7,7 +7,7 @@ export const initialState = {
   statusLead: [],
   sourceLead: [],
   total: 0,
-  updatedSuccess: false,
+  updatedStatusSuccess: false,
   loading: false,
   message: { ...DEFAULT_MSG }
 };
@@ -92,29 +92,29 @@ export default function leadsReducer(state = initialState, action) {
     }
 
     // PUT (lead).
-    case leadsAction.editLead.REQUEST: {
+    case leadsAction.editStatusLead.REQUEST: {
       return {
         ...state,
         loading: true,
-        updatedSuccess: false,
+        updatedStatusSuccess: false,
         message: { ...DEFAULT_MSG }
       };
     }
 
-    case leadsAction.editLead.SUCCESS: {
+    case leadsAction.editStatusLead.SUCCESS: {
       return {
         ...state,
         loading: false,
-        updatedSuccess: true,
+        updatedStatusSuccess: true,
         message: { type: MSG_TYPES.SUCCESS, content: response.message }
       };
     }
 
-    case leadsAction.editLead.FAILURE: {
+    case leadsAction.editStatusLead.FAILURE: {
       return {
         ...state,
         loading: false,
-        updatedSuccess: false,
+        updatedStatusSuccess: false,
         message: {
           type: MSG_TYPES.ERROR,
           content: error?.message

@@ -71,7 +71,7 @@ const UserTasks = () => {
     lead,
     statusLead,
     message: leadMessage,
-    updatedSuccess
+    updatedStatusSuccess
   } = useSelector(state => state.lead);
 
   const {
@@ -168,7 +168,7 @@ const UserTasks = () => {
 
   // Get lead message.
   useEffect(() => {
-    if (updatedSuccess) {
+    if (updatedStatusSuccess) {
       if (leadMessage.content) {
         const { content, type } = leadMessage;
         toast(content, { type });
@@ -214,8 +214,7 @@ const UserTasks = () => {
         user_id: lead.user_id,
         phone: lead.phone,
         full_name: lead.name,
-        lead_id: idLead,
-        is_update_status_id: false
+        lead_id: idLead
       })
     );
   };
@@ -234,10 +233,9 @@ const UserTasks = () => {
     const { id } = parse(location.hash, { parseNumbers: true });
     const newStatusId = watch('status_id');
     dispatch(
-      leadsAction.editLead.request({
+      leadsAction.editStatusLead.request({
         id: id,
-        status_id: newStatusId,
-        is_update_status_id: true
+        status_id: newStatusId
       })
     );
   };
