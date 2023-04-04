@@ -163,8 +163,7 @@ const LeadsHistoryModify = ({ isAdd }) => {
           user_id: lead.user_id,
           phone: lead.phone,
           full_name: lead.name,
-          lead_id: idForFetchData,
-          is_update_status_id: false
+          lead_id: +idForFetchData
         })
       );
     } else {
@@ -172,7 +171,7 @@ const LeadsHistoryModify = ({ isAdd }) => {
         userTaskAction.editUserTask.request({
           ...data,
           phone: phoneForFetchData,
-          lead_id: idForFetchData
+          lead_id: +idForFetchData
         })
       );
     }

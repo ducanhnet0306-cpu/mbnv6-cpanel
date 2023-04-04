@@ -71,7 +71,7 @@ const UserTasks = () => {
     lead,
     statusLead,
     message: leadMessage,
-    updatedSuccess
+    updatedStatusSuccess
   } = useSelector(state => state.lead);
 
   const {
@@ -168,7 +168,7 @@ const UserTasks = () => {
 
   // Get lead message.
   useEffect(() => {
-    if (updatedSuccess) {
+    if (updatedStatusSuccess) {
       if (leadMessage.content) {
         const { content, type } = leadMessage;
         toast(content, { type });
