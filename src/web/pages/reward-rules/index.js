@@ -19,7 +19,13 @@ import {
   SelectFilter,
   SimpleTable
 } from 'components/common';
-import { Statuses, websites, parseHashLocation, MSG_TYPES } from 'utils';
+import {
+  Statuses,
+  websites,
+  parseHashLocation,
+  MSG_TYPES,
+  CellTypes
+} from 'utils';
 import Head from 'next/head';
 import { useIsMobile } from 'hooks';
 import { Controller, useForm } from 'react-hook-form';
@@ -187,7 +193,7 @@ const RewardRules = () => {
       id: 'rule_amounts',
       minWidth: 150,
       align: 'left',
-      type: 'money'
+      type: CellTypes.NumberArray
     },
     { label: 'Mã loại hóa đơn', id: 'invoice_type_id', minWidth: 150 },
     { label: 'Mô tả', id: 'description', minWidth: 100 },

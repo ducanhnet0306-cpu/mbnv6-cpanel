@@ -245,7 +245,8 @@ export const CellTypes = {
   DateDMY: 'dateDMY',
   DateTime: 'datetime',
   Image: 'image',
-  Money: 'money'
+  Money: 'money',
+  NumberArray: 'number_array'
 };
 
 export const SendOtpGateways = [

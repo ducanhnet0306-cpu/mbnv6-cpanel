@@ -233,29 +233,20 @@ const RewardRule = ({ isAdd }) => {
   }, [modifyRewardRuleMessage]);
 
   useEffect(() => {
-    const reward_type_id = watch('reward_type_id');
-    const rewardType = rewardTypes.find(r => r.id === reward_type_id);
-    if (rewardType) {
-      const is_percent = rewardType.is_percent;
-      setValue('reward_percent', is_percent);
-
-      // Thay đổi reward_rule cần set lại giá trị reward_amounts để validate đúng
-      // loại giá trị (%, value).
-      setValue('reward_amounts', []);
-    }
-  }, [watch('reward_type_id')]);
-
-  useEffect(() => {
     // Mã dùng trước sẽ disable Số ngày, số ngày hiển thị dựa trên Ngày kết thúc - Ngày bắt đầu.
     // Ngày kết thúc được chọn làm helperText cho input Số ngày.
     if (reward_coupon_later == RewardCouponLaterStatus.PreUsed) {
-      const { rule_created_to, rule_created_from } = watch();
-      const helperText = formatDateTime(rule_created_to, defaultDateFormat);
+      const { rule_created_from, rule_created_to } = watch();
+      const from = new Date(rule_created_from);
+      const to = new Date(rule_created_to);
+      const rewardExpirationDaysHelperText = formatDateTime(
+        to,
+        defaultDateFormat
+      );
 
-      const reward_expiration_days =
-        differenceInDays(endOfDay(rule_created_to), rule_created_from) + 1;
+      const reward_expiration_days = differenceInDays(endOfDay(to), from) + 1;
       setValue('reward_expiration_days', reward_expiration_days);
-      setRewardExpirationDaysHelperText(helperText);
+      setRewardExpirationDaysHelperText(rewardExpirationDaysHelperText);
     }
   }, [
     reward_coupon_later,
@@ -643,32 +634,47 @@ const RewardRule = ({ isAdd }) => {
       </CollapseListItem>
 
       <CollapseListItem>
-        <FormControl fullWidth sx={defaultSx} size={defaultSize}>
-          <InputLabel id="reward_type_id_label">Loại</InputLabel>
+        <Stack direction="row" spacing={1} sx={defaultSx}>
+          <FormControl fullWidth sx={{ width: '50%' }} size={defaultSize}>
+            <InputLabel id="reward_type_id_label">Loại</InputLabel>
+            <Controller
+              name="reward_type_id"
+              control={control}
+              render={({ field }) => (
+                <>
+                  <Select
+                    {...field}
+                    labelId="reward_type_id_label"
+                    label="Loại"
+                    error={!!errors.reward_type_id}
+                  >
+                    {rewardTypes.map(item => (
+                      <MenuItem key={item.id} value={item.id}>
+                        {item.name}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                  <FormHelperText error={!!errors.reward_type_id}>
+                    {errors.reward_type_id?.message}
+                  </FormHelperText>
+                </>
+              )}
+            />
+          </FormControl>
+
           <Controller
-            name="reward_type_id"
+            name="reward_percent"
             control={control}
             render={({ field }) => (
-              <>
-                <Select
-                  {...field}
-                  labelId="reward_type_id_label"
-                  label="Loại"
-                  error={!!errors.reward_type_id}
-                >
-                  {rewardTypes.map(item => (
-                    <MenuItem key={item.id} value={item.id}>
-                      {item.name}
-                    </MenuItem>
-                  ))}
-                </Select>
-                <FormHelperText error={!!errors.reward_type_id}>
-                  {errors.reward_type_id?.message}
-                </FormHelperText>
-              </>
+              <FormGroup>
+                <FormControlLabel
+                  control={<Checkbox {...field} checked={field.value} />}
+                  label="Sử dụng %"
+                />
+              </FormGroup>
             )}
           />
-        </FormControl>
+        </Stack>
       </CollapseListItem>
 
       <CollapseListItem>
