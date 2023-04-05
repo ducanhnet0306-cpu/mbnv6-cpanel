@@ -252,15 +252,6 @@ const Coupon = ({ isAdd }) => {
   }, [showMulti]);
 
   useEffect(() => {
-    const reward_type_id = watch('reward_type_id');
-    const rewardType = rewardTypes.find(r => r.id === reward_type_id);
-    if (rewardType) {
-      const is_percent = rewardType.is_percent;
-      setValue('is_percent', is_percent);
-    }
-  }, [watch('reward_type_id')]);
-
-  useEffect(() => {
     if (isAdd) {
       const { expire_quantity, reward_rule_id } = watch();
       const rewardRule = rewardRules.find(r => r.id === reward_rule_id);
@@ -273,6 +264,16 @@ const Coupon = ({ isAdd }) => {
       }
     }
   }, [watch('expire_quantity'), watch('reward_rule_id'), rewardRules]);
+
+  useEffect(() => {
+    if (isAdd) {
+      const rewardRuleId = watch('reward_rule_id');
+      const rewardRule = rewardRules.find(r => r.id === rewardRuleId);
+      if (rewardRule) {
+        setValue('is_percent', rewardRule.reward_percent);
+      }
+    }
+  }, [watch('reward_rule_id'), rewardRules]);
 
   const getRewardRules = async () => {
     const { response, success } = await couponServices.getRewardRules();
@@ -561,39 +562,57 @@ const Coupon = ({ isAdd }) => {
               )}
 
               <CollapseListItem>
-                <FormControl
-                  fullWidth
-                  size={defaultSize}
-                  sx={defaultSx}
-                  disabled={!isAdd}
-                >
-                  <InputLabel id="reward_type_id_label">Loại</InputLabel>
+                <Stack direction="row" spacing={1} sx={defaultSx}>
+                  <FormControl
+                    fullWidth
+                    size={defaultSize}
+                    sx={{ width: '50%' }}
+                    disabled={!isAdd}
+                  >
+                    <InputLabel id="reward_type_id_label">Loại</InputLabel>
+                    <Controller
+                      name="reward_type_id"
+                      control={control}
+                      render={({ field }) => (
+                        <>
+                          <Select
+                            {...field}
+                            labelId="reward_type_id_label"
+                            label="Loại"
+                            error={!!errors.reward_type_id}
+                          >
+                            {rewardTypes.map(item => (
+                              <MenuItem key={item.id} value={item.id}>
+                                {item.name}
+                              </MenuItem>
+                            ))}
+                          </Select>
+                          {errors.reward_type_id && (
+                            <FormHelperText error={!!errors.reward_type_id}>
+                              {errors.reward_type_id?.message}
+                            </FormHelperText>
+                          )}
+                        </>
+                      )}
+                    />
+                  </FormControl>
+
                   <Controller
-                    name="reward_type_id"
+                    name="is_percent"
                     control={control}
                     render={({ field }) => (
-                      <>
-                        <Select
-                          {...field}
-                          labelId="reward_type_id_label"
-                          label="Loại"
-                          error={!!errors.reward_type_id}
-                        >
-                          {rewardTypes.map(item => (
-                            <MenuItem key={item.id} value={item.id}>
-                              {item.name}
-                            </MenuItem>
-                          ))}
-                        </Select>
-                        {errors.reward_type_id && (
-                          <FormHelperText error={!!errors.reward_type_id}>
-                            {errors.reward_type_id?.message}
-                          </FormHelperText>
-                        )}
-                      </>
+                      <FormGroup>
+                        <FormControlLabel
+                          disabled={!isAdd}
+                          control={
+                            <Checkbox {...field} checked={field.value} />
+                          }
+                          label="Sử dụng %"
+                        />
+                      </FormGroup>
                     )}
                   />
-                </FormControl>
+                </Stack>
               </CollapseListItem>
 
               <CollapseListItem>

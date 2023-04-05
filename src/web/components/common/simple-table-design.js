@@ -136,19 +136,40 @@ function RenderRow(columns, rows, indexKey) {
               if (column.format) {
                 value = column.format(value);
               }
-              if (type === CellTypes.Index) {
-                value = index + 1;
-              } else if (type === CellTypes.Checkbox) {
-                value = renderCheckBox(value);
-              } else if (type === CellTypes.DateTime) {
-                value = formatDateTime(value);
-              } else if (type === CellTypes.Image) {
-                value = renderImage(value);
-              } else if (type === CellTypes.Money) {
-                value = formatOnlyNumber(value);
-                align = align || 'right';
-              } else if (type === CellTypes.Date) {
-                value = formatDateTime(value, defaultDateFormat);
+
+              switch (type) {
+                case CellTypes.Index:
+                  value = index + 1;
+                  break;
+
+                case CellTypes.Checkbox:
+                  value = renderCheckBox(value);
+                  break;
+
+                case CellTypes.DateTime:
+                  value = formatDateTime(value);
+                  break;
+
+                case CellTypes.Image:
+                  value = renderImage(value);
+                  break;
+
+                case CellTypes.Money: {
+                  value = formatOnlyNumber(value);
+                  align = align || 'right';
+                  break;
+                }
+
+                case CellTypes.Date:
+                  value = formatDateTime(value, defaultDateFormat);
+                  break;
+
+                case CellTypes.NumberArray: {
+                  const arrayValue = value?.map(v => formatOnlyNumber(v)) || [];
+                  value = `[${arrayValue.join(', ')}]`;
+                  align = align || 'right';
+                  break;
+                }
               }
             }
           }

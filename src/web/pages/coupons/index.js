@@ -253,7 +253,7 @@ export default function Coupons() {
             )}
 
             <CustomButton
-              content="Cập nhật"
+              content="Chi tiết"
               onClick={e => {
                 e.preventDefault();
                 router.push(router.pathname + '/edit#id=' + row.id);
