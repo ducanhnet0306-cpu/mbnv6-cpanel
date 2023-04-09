@@ -13,6 +13,7 @@ import {
   CustomButton,
   DateFilterForm,
   NVCSSelection,
+  PhoneInput,
   SelectFilter,
   SimpleTable
 } from 'components/common';
@@ -32,11 +33,14 @@ import {
   FilterKeys
 } from 'utils';
 import { firstDay, lastDay } from 'components/common/date-filter/date';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import FilterButton from 'components/common/filter-button';
 import { leadsAction } from 'redux/actions';
 import { toast } from 'react-toastify';
 import { stringify } from 'query-string';
+import * as yup from 'yup';
+import { resources } from 'resources';
+import { yupResolver } from '@hookform/resolvers/yup';
 
 const defaultLimit = 20;
 const defaultSx = { width: 250, background: 'white' };
@@ -61,6 +65,10 @@ const defaultRangeDate = {
   endDate: formatDateTime(lastDay, dateOnlyFormat)
 };
 
+const schema = yup.object({
+  phone: yup.string().matches(/(^$)||\d/, resources.common.phoneIsInvalidLength)
+});
+
 const defaultValues = {
   site_id: 0,
   status_id: 0,
@@ -70,6 +78,7 @@ const defaultValues = {
   start_date: '',
   end_date: '',
   manage_data: { type: 0, manage_id: NaN, manage_group_id: NaN },
+  phone: '',
   offset: 0,
   limit: defaultLimit
 };
@@ -85,8 +94,18 @@ const Leads = () => {
   const [newStatusLead, setNewStatusLead] = useState();
   const [newSourceLead, setNewSourceLead] = useState();
 
-  const { reset, handleSubmit, watch, setValue, getValues } = useForm({
-    defaultValues
+  const {
+    reset,
+    handleSubmit,
+    watch,
+    setValue,
+    getValues,
+    control,
+    formState: { errors }
+  } = useForm({
+    defaultValues,
+    resolver: yupResolver(schema),
+    mode: 'onBlur'
   });
 
   //---------Effects----------
@@ -423,6 +442,21 @@ const Leads = () => {
               direction={isMobile ? 'column' : 'row'}
               managerTypeSx={defaultSx}
               managerSx={defaultSx}
+            />
+
+            <Controller
+              name="phone"
+              control={control}
+              render={({ field }) => (
+                <PhoneInput
+                  {...field}
+                  label="Số điện thoại"
+                  size={defaultSize}
+                  sx={defaultSx}
+                  error={!!errors.phone}
+                  helperText={errors.phone ? errors.phone.message : ''}
+                />
+              )}
             />
 
             <Stack direction="row" spacing={3}>
