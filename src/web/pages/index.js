@@ -1,6 +1,7 @@
 import useGetUsernameById from 'hooks/useGetUsernameById';
 import Head from 'next/head';
 import { useSelector } from 'react-redux';
+import Dashboard from './dashboard';
 
 const Index = () => {
   const { id } = useSelector(state => state.user);
@@ -10,12 +11,12 @@ const Index = () => {
   return (
     <>
       <Head>
-        <title>Trang chủ</title>
+        <title>Trang chủ | Dashboard</title>
       </Head>
 
       {id > 0 && (
         <div>
-          Chào mừng {getUsernameById(id)} đến với Cpanel của Muaban.net.
+          <Dashboard />
         </div>
       )}
     </>

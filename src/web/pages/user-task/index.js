@@ -39,8 +39,12 @@ const ActionLeads = () => {
 
   const [idToDelete, setIdToDelete] = useState(null);
   const [openConfirmation, setOpenConfirmation] = useState(false);
-  const [idForFetchData, setIdForFetchData] = useState();
+  const [leadId, setLeadId] = useState();
+  const [userId, setUserId] = useState();
+  const [isUser, setIsUser] = useState();
+  const [siteId, setSiteId] = useState();
   const [phoneForFetchData, setPhoneForFetchData] = useState();
+  const [fullName, setFullName] = useState();
 
   const { watch, setValue } = useForm({
     defaultValues
@@ -49,10 +53,21 @@ const ActionLeads = () => {
   //-----------Effects----------
   useEffect(() => {
     if (location.hash) {
-      const { id, phone } = parse(location.hash);
-      setIdForFetchData(+id);
+      const { lead_id, phone, user_id, is_user, site_id, full_name } = parse(
+        location.hash
+      );
+      setLeadId(+lead_id);
+      setUserId(+user_id);
+      setIsUser(is_user);
+      setSiteId(site_id);
       setPhoneForFetchData(phone);
-      getUserTasks(id);
+      setFullName(full_name);
+
+      if (is_user) {
+        getUserTasks(+user_id);
+      } else {
+        getUserTasks(+lead_id, false);
+      }
     }
   }, []);
 
@@ -66,29 +81,56 @@ const ActionLeads = () => {
 
   useEffect(() => {
     if (deleteSuccess) {
-      getUserTasks(idForFetchData);
+      if (isUser) {
+        getUserTasks(userId);
+      } else {
+        getUserTasks(leadId);
+      }
     }
   }, [deleteSuccess]);
 
   //-----------Function----------
-  const getUserTasks = (id, isTotal = true) => {
+  const getUserTasks = (id, isUser = true, isTotal = true) => {
     setValue('offset', 0);
 
-    dispatch(
-      userTaskAction.getUserTasks.request({
-        id: id,
-        offset: 0,
-        limit: defaultLimit
-      })
-    );
-    if (isTotal) {
+    if (isUser) {
       dispatch(
-        userTaskAction.getTotalUserTasks.request({
+        userTaskAction.getUserTasks.request({
+          id: id,
+          offset: 0,
+          limit: defaultLimit,
+          is_user: isUser
+        })
+      );
+    } else {
+      dispatch(
+        userTaskAction.getUserTasks.request({
           id: id,
           offset: 0,
           limit: defaultLimit
         })
       );
+    }
+
+    if (isTotal) {
+      if (isUser) {
+        dispatch(
+          userTaskAction.getTotalUserTasks.request({
+            id: id,
+            offset: 0,
+            limit: defaultLimit,
+            is_user: isUser
+          })
+        );
+      } else {
+        dispatch(
+          userTaskAction.getTotalUserTasks.request({
+            id: id,
+            offset: 0,
+            limit: defaultLimit
+          })
+        );
+      }
     }
   };
 
@@ -96,7 +138,7 @@ const ActionLeads = () => {
     return v => {
       dispatch(
         userTaskAction.getUserTasks.request(
-          idForFetchData,
+          leadId,
           (v - 1) * defaultLimit,
           defaultLimit
         )
@@ -105,24 +147,63 @@ const ActionLeads = () => {
   };
 
   const onAdd = () => {
-    router.push({
-      pathname: '/leads/user-task/add',
-      hash: stringify({ id: idForFetchData })
-    });
+    if (isUser) {
+      router.push({
+        pathname: '/user-task/add',
+        hash: stringify({
+          user_id: userId,
+          site_id: siteId,
+          is_user: isUser,
+          full_name: fullName,
+          phone: phoneForFetchData
+        })
+      });
+    } else {
+      router.push({
+        pathname: '/user-task/add',
+        hash: stringify({ lead_id: leadId, site_id: siteId })
+      });
+    }
   };
 
   const onEdit = item => {
     const { id, task_type_id, task_status_id } = item;
-    router.push({
-      pathname: '/leads/user-task/edit',
-      hash: stringify({
-        id: id,
-        lead_id: idForFetchData,
-        task_type_id: task_type_id,
-        task_status_id: task_status_id,
-        phone: phoneForFetchData
-      })
-    });
+
+    if (isUser) {
+      router.push({
+        pathname: '/user-task/edit',
+        hash: stringify({
+          id: id,
+          user_id: userId,
+          task_type_id: task_type_id,
+          task_status_id: task_status_id,
+          phone: phoneForFetchData,
+          is_user: isUser
+        })
+      });
+    } else {
+      router.push({
+        pathname: '/user-task/edit',
+        hash: stringify({
+          id: id,
+          lead_id: leadId,
+          task_type_id: task_type_id,
+          task_status_id: task_status_id,
+          phone: phoneForFetchData
+        })
+      });
+    }
+  };
+
+  const onBack = () => {
+    if (isUser) {
+      router.back();
+    } else {
+      router.push({
+        pathname: '/leads/detail',
+        hash: stringify({ id: leadId })
+      });
+    }
   };
 
   //Delete
@@ -133,9 +214,20 @@ const ActionLeads = () => {
 
   const onConfirmDelete = id => {
     setOpenConfirmation(false);
-    dispatch(
-      userTaskAction.deleteUserTask.request({ lead_id: idForFetchData, id: id })
-    );
+
+    if (isUser) {
+      dispatch(
+        userTaskAction.deleteUserTask.request({
+          userId: userId,
+          id: id,
+          is_user: isUser
+        })
+      );
+    } else {
+      dispatch(
+        userTaskAction.deleteUserTask.request({ lead_id: leadId, id: id })
+      );
+    }
   };
 
   const onCancelDelete = () => {
@@ -202,23 +294,21 @@ const ActionLeads = () => {
       <BackdropLoading loading={loading} />
 
       <Page
-        BreadcrumbRender={
-          <BreadCrumb
-            options={[
-              {
-                label: 'Chi tiết Leads',
-                uri: `/leads/detail#id=${idForFetchData}`
-              },
-              { label: 'Hoạt động' }
-            ]}
-          />
-        }
+        BreadcrumbRender={<BreadCrumb options={[{ label: 'Hoạt động' }]} />}
       >
-        <CustomButton
-          content="Thêm mới"
-          theme="buttonCreateSm"
-          onClick={onAdd}
-        />
+        <Stack direction="row" spacing={2}>
+          <CustomButton
+            content="Quay lại"
+            theme="buttonBackSm"
+            onClick={onBack}
+          />
+
+          <CustomButton
+            content="Thêm mới"
+            theme="buttonCreateSm"
+            onClick={onAdd}
+          />
+        </Stack>
 
         <Box
           fullWidth

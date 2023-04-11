@@ -10,7 +10,6 @@ export const userTaskServices = {
   getTotalUserTasks: p =>
     usePrivateApi().get(`user-tasks/total?${stringify(p)}`),
   editUserTask: p => usePrivateApi().put('user-tasks', p),
-  deleteUserTask: p =>
-    usePrivateApi().delete(`user-tasks/${p.lead_id}/${p.id}`),
+  deleteUserTask: p => usePrivateApi().delete(`user-tasks/${p.id}`, p),
   getUserTask: p => usePrivateApi().get(`user-tasks/${p.id}/detail`)
 };

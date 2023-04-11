@@ -8,11 +8,11 @@ import {
   List,
   ListItem,
   ListItemText,
-  Link,
   Stepper,
   Step,
   StepButton,
-  Divider
+  Divider,
+  Button
 } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
@@ -32,6 +32,7 @@ import Head from 'next/head';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
 import styled from 'styled-components';
+import Link from 'next/link';
 
 const defaultSize = 'small';
 const defaultLimit = 5;
@@ -536,12 +537,18 @@ const UserTasks = () => {
               >
                 <Link
                   href={
-                    `/leads/user-task#` +
-                    stringify({ id: idLead, phone: lead.phone })
+                    `/user-task#` +
+                    stringify({
+                      lead_id: idLead,
+                      phone: lead.phone,
+                      site_id: lead.site_id
+                    })
                   }
                   passHref
                 >
-                  <a>Xem tất cả</a>
+                  <a>
+                    <Button>Xem tất cả</Button>
+                  </a>
                 </Link>
               </Typography>
             </Box>

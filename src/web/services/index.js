@@ -66,3 +66,4 @@ export * from './leads-service';
 export * from './user-task-services';
 export * from './task-type-status-services';
 export * from './crm-role-service';
+export * from './stat-staffs-service';

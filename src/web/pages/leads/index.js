@@ -188,7 +188,7 @@ const Leads = () => {
     }
 
     if (!useDefault) {
-      fetchData(params);
+      fetchData({ ...params, offset: 0 });
       setOpenFilter(false);
     }
   };

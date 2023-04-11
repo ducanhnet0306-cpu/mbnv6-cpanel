@@ -51,7 +51,6 @@ const defaultValues = {
 };
 
 const schema = yup.object().shape({
-  site_id: yup.string().required('Bạn chưa chọn Website'),
   task_type_id: yup
     .string()
     .nullable()
@@ -77,7 +76,13 @@ const LeadsHistoryModify = ({ isAdd }) => {
 
   const [phoneForFetchData, setPhoneForFetchData] = useState();
   const [leadId, setLeadId] = useState();
+  const [userId, setUserId] = useState();
   const [userTaskId, setUserTaskId] = useState();
+  const [siteId, setSiteId] = useState();
+  const [taskTypeId, setTaskTypeId] = useState();
+  const [taskStatusId, setTaskStatusId] = useState();
+  const [isUser, setIsUser] = useState();
+  const [fullName, setFullName] = useState();
 
   const {
     control,
@@ -98,38 +103,82 @@ const LeadsHistoryModify = ({ isAdd }) => {
   }, []);
 
   useEffect(() => {
-    if (!isAdd) {
-      if (location.hash) {
-        const { id, task_status_id, task_type_id, phone, lead_id } = parse(
-          location.hash
-        );
+    if (location.hash) {
+      const { is_user } = parse(location.hash, { parseBooleans: true });
+      setIsUser(is_user);
 
-        setPhoneForFetchData(phone);
-        setUserTaskId(id);
-        setLeadId(lead_id);
+      if (is_user) {
+        if (!isAdd) {
+          const { id, user_id } = parse(location.hash);
 
-        if (id) {
-          dispatch(userTaskAction.getUserTask.request({ id: id }));
+          setUserTaskId(+id);
+          setUserId(+user_id);
+        } else {
+          const { user_id, site_id, full_name } = parse(location.hash, {
+            parseNumbers: true
+          });
+          setUserId(user_id);
+          setValue('site_id', site_id);
+          setSiteId(site_id);
+          setFullName(full_name);
         }
+      } else {
+        if (!isAdd) {
+          const { id, lead_id } = parse(location.hash);
 
-        if (task_status_id && task_type_id) {
-          dispatch(
-            taskTypeStatusAction.getTaskStatus.request({ id: task_type_id })
-          );
-          setValue('task_type_id', task_type_id);
-          setValue('task_status_id', task_status_id);
+          setUserTaskId(+id);
+          setLeadId(+lead_id);
+        } else {
+          const { lead_id, site_id } = parse(location.hash, {
+            parseNumbers: true
+          });
+          setLeadId(lead_id);
+          setValue('site_id', site_id);
+          setSiteId(site_id);
+          getLead(lead_id);
         }
-      }
-    } else {
-      if (location.hash) {
-        const { id } = parse(location.hash);
-        setLeadId(id);
-        getLead(id);
       }
     }
   }, []);
 
-  useEffect(() => {}, []);
+  useEffect(() => {
+    if (!isAdd) {
+      if (userTaskId) {
+        dispatch(userTaskAction.getUserTask.request({ id: userTaskId }));
+      }
+    }
+  }, [userTaskId]);
+
+  useEffect(() => {
+    if (!isAdd) {
+      if (location.hash) {
+        const { task_status_id, task_type_id } = parse(location.hash, {
+          parseNumbers: true
+        });
+        setTaskStatusId(task_status_id);
+        setTaskTypeId(task_type_id);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!isAdd) {
+      if (taskStatusId && taskTypeId) {
+        dispatch(
+          taskTypeStatusAction.getTaskStatus.request({ id: taskTypeId })
+        );
+        setValue('task_type_id', taskTypeId);
+        setValue('task_status_id', taskStatusId);
+      }
+    }
+  }, [taskTypeId]);
+
+  useEffect(() => {
+    if (location.hash) {
+      const { phone } = parse(location.hash);
+      setPhoneForFetchData(phone);
+    }
+  }, []);
 
   // Handle Message
   useEffect(() => {
@@ -141,7 +190,7 @@ const LeadsHistoryModify = ({ isAdd }) => {
 
     if (isAdd) {
       if (type === MSG_TYPES.SUCCESS) {
-        reset(defaultValues);
+        reset({ ...defaultValues, site_id: siteId });
       }
     }
   }, [userTaskMessage.type]);
@@ -157,26 +206,51 @@ const LeadsHistoryModify = ({ isAdd }) => {
 
   //-----------Functions------------
   const onSubmit = data => {
-    if (isAdd) {
-      dispatch(
-        userTaskAction.addUserTask.request({
-          ...data,
-          site_id: lead.site_id,
-          user_id: lead.user_id,
-          phone: lead.phone,
-          full_name: lead.name,
-          lead_id: +leadId
-        })
-      );
+    if (isUser) {
+      if (isAdd) {
+        dispatch(
+          userTaskAction.addUserTask.request({
+            ...data,
+            site_id: siteId,
+            user_id: userId,
+            phone: phoneForFetchData,
+            full_name: fullName,
+            is_user: isUser
+          })
+        );
+      } else {
+        dispatch(
+          userTaskAction.editUserTask.request({
+            ...data,
+            phone: phoneForFetchData,
+            user_id: +userId,
+            id: +userTaskId,
+            is_user: isUser
+          })
+        );
+      }
     } else {
-      dispatch(
-        userTaskAction.editUserTask.request({
-          ...data,
-          phone: phoneForFetchData,
-          lead_id: +leadId,
-          id: +userTaskId
-        })
-      );
+      if (isAdd) {
+        dispatch(
+          userTaskAction.addUserTask.request({
+            ...data,
+            site_id: lead.site_id,
+            user_id: lead.user_id,
+            phone: lead.phone,
+            full_name: lead.name,
+            lead_id: leadId
+          })
+        );
+      } else {
+        dispatch(
+          userTaskAction.editUserTask.request({
+            ...data,
+            phone: phoneForFetchData,
+            lead_id: +leadId,
+            id: +userTaskId
+          })
+        );
+      }
     }
   };
 
@@ -220,12 +294,11 @@ const LeadsHistoryModify = ({ isAdd }) => {
               render={({ field }) => (
                 <SelectFilter
                   {...field}
+                  disabled
                   label="Website"
                   dataSource={websites}
                   sx={defaultSx}
                   size={defaultSize}
-                  error={!!errors.site_id}
-                  errorMessage={errors.site_id?.message}
                 />
               )}
             />
