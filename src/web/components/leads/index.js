@@ -212,7 +212,7 @@ const LeadsHistoryModify = ({ isAdd }) => {
           userTaskAction.addUserTask.request({
             ...data,
             site_id: siteId,
-            user_id: userId,
+            task_user_id: userId,
             phone: phoneForFetchData,
             full_name: fullName,
             is_user: isUser
@@ -223,7 +223,7 @@ const LeadsHistoryModify = ({ isAdd }) => {
           userTaskAction.editUserTask.request({
             ...data,
             phone: phoneForFetchData,
-            user_id: +userId,
+            task_user_id: +userId,
             id: +userTaskId,
             is_user: isUser
           })
@@ -235,7 +235,6 @@ const LeadsHistoryModify = ({ isAdd }) => {
           userTaskAction.addUserTask.request({
             ...data,
             site_id: lead.site_id,
-            user_id: lead.user_id,
             phone: lead.phone,
             full_name: lead.name,
             lead_id: leadId
@@ -413,7 +412,7 @@ const LeadsHistoryModify = ({ isAdd }) => {
                     )}
                   />
                 }
-                label="is_pinned"
+                label="Ghim"
               />
 
               <FormControlLabel
@@ -432,7 +431,7 @@ const LeadsHistoryModify = ({ isAdd }) => {
                     )}
                   />
                 }
-                label="is_completed"
+                label="Đã hoàn thành"
               />
             </Stack>
 

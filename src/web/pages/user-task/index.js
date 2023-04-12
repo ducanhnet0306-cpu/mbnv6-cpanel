@@ -12,11 +12,12 @@ import { Box, BreadCrumb, Page } from 'components/layout/common';
 import { useDispatch, useSelector } from 'react-redux';
 import { formatDateTime } from 'utils';
 import { useForm } from 'react-hook-form';
-import { Stack } from '@mui/material';
+import { Stack, Typography } from '@mui/material';
 import { useRouter } from 'next/router';
 import { parse, stringify } from 'query-string';
-import { userTaskAction } from 'redux/actions';
+import { leadsAction, userAction, userTaskAction } from 'redux/actions';
 import { toast } from 'react-toastify';
+import styled from 'styled-components';
 
 const defaultLimit = 20;
 
@@ -37,6 +38,18 @@ const ActionLeads = () => {
     deleteSuccess
   } = useSelector(state => state.userTask);
 
+  const { lead } = useSelector(state => state.lead);
+
+  const { getById } = useSelector(state => state.user);
+
+  const FontStyleTitle = styled(Typography)`
+    color: #8b7e74;
+  `;
+
+  const FontStyleContent = styled(Typography)`
+    color: black;
+  `;
+
   const [idToDelete, setIdToDelete] = useState(null);
   const [openConfirmation, setOpenConfirmation] = useState(false);
   const [leadId, setLeadId] = useState();
@@ -56,6 +69,12 @@ const ActionLeads = () => {
       const { lead_id, phone, user_id, is_user, site_id, full_name } = parse(
         location.hash
       );
+      if (lead_id) {
+        getLead(lead_id);
+      }
+      if (user_id) {
+        getUserInfo(user_id);
+      }
       setLeadId(+lead_id);
       setUserId(+user_id);
       setIsUser(is_user);
@@ -90,6 +109,14 @@ const ActionLeads = () => {
   }, [deleteSuccess]);
 
   //-----------Function----------
+  const getLead = id => {
+    dispatch(leadsAction.getLead.request({ id }));
+  };
+
+  const getUserInfo = id => {
+    dispatch(userAction.getById.request({ id }));
+  };
+
   const getUserTasks = (id, isUser = true, isTotal = true) => {
     setValue('offset', 0);
 
@@ -218,7 +245,7 @@ const ActionLeads = () => {
     if (isUser) {
       dispatch(
         userTaskAction.deleteUserTask.request({
-          userId: userId,
+          task_user_id: userId,
           id: id,
           is_user: isUser
         })
@@ -296,7 +323,7 @@ const ActionLeads = () => {
       <Page
         BreadcrumbRender={<BreadCrumb options={[{ label: 'Hoạt động' }]} />}
       >
-        <Stack direction="row" spacing={2}>
+        <Stack direction="row" spacing={2} mb={1}>
           <CustomButton
             content="Quay lại"
             theme="buttonBackSm"
@@ -309,6 +336,47 @@ const ActionLeads = () => {
             onClick={onAdd}
           />
         </Stack>
+
+        <h2>Thông tin tài khoản</h2>
+        {leadId ? (
+          <Stack spacing={{ xs: 1, sm: 2, md: 2 }} direction="row">
+            <FontStyleTitle>
+              Họ và tên: <br />{' '}
+              <FontStyleContent>
+                {lead !== undefined ? lead.name : ''}
+              </FontStyleContent>
+            </FontStyleTitle>
+
+            <FontStyleTitle>
+              Số điện thoại: <br />{' '}
+              <FontStyleContent>
+                {lead !== undefined ? lead.phone : ''}
+              </FontStyleContent>
+            </FontStyleTitle>
+          </Stack>
+        ) : (
+          ''
+        )}
+
+        {userId ? (
+          <Stack spacing={{ xs: 1, sm: 2, md: 2 }} direction="row">
+            <FontStyleTitle>
+              Họ và tên: <br />{' '}
+              <FontStyleContent>
+                {getById.user !== undefined ? getById.user.full_name : ''}
+              </FontStyleContent>
+            </FontStyleTitle>
+
+            <FontStyleTitle>
+              Số điện thoại: <br />{' '}
+              <FontStyleContent>
+                {getById.user !== undefined ? getById.user.phone : ''}
+              </FontStyleContent>
+            </FontStyleTitle>
+          </Stack>
+        ) : (
+          ''
+        )}
 
         <Box
           fullWidth
