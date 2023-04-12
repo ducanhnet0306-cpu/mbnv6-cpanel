@@ -69,7 +69,8 @@ import {
   leadsAction,
   crmRoleAction,
   userTaskAction,
-  taskTypeStatusAction
+  taskTypeStatusAction,
+  statStaffsAction
 } from './actions';
 
 es6promise.polyfill();
@@ -143,7 +144,8 @@ function* rootSaga() {
     call(leadsAction.saga.watchAll),
     call(userTaskAction.saga.watchAll),
     call(taskTypeStatusAction.saga.watchAll),
-    call(crmRoleAction.saga.watchAll)
+    call(crmRoleAction.saga.watchAll),
+    call(statStaffsAction.saga.watchAll)
   ]);
 }
 

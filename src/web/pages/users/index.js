@@ -18,7 +18,7 @@ import {
 import { BackdropLoading, ComboBox, DateFilterForm } from 'components/common';
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { userAction } from 'redux/actions';
+import { statTypeAction, userAction } from 'redux/actions';
 import {
   parseHashLocation,
   DATE_RANGE_TYPES,
@@ -31,7 +31,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { Controller, useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import { useRouter } from 'next/router';
-import { stringify } from 'query-string';
+import { parse, stringify } from 'query-string';
 import Link from 'next/link';
 import Head from 'next/head';
 import SimpleButtonGroup from 'components/common/simple-button-group';
@@ -55,6 +55,7 @@ const defaultSize = 'small';
 const defaultSx = { width: 300, background: 'white' };
 const defaultSxFilterInput = { width: 550 };
 const BC_data = [{ label: 'Tài khoản' }];
+const SiteMuaBan = 1;
 
 const keywordTypes = [
   { label: 'Số điện thoại', value: 'phone' },
@@ -81,7 +82,7 @@ const dateTypes = [
   { label: 'Tất cả', value: 'all' },
   { label: 'Ngày tạo', value: 'created' },
   { label: 'Ngày cập nhật', value: 'updated' },
-  { label: 'Ngày tài khoản nguội', value: 'crm_warm_up_at' }
+  { label: 'Ngày công việc', value: 'job' }
 ];
 
 const manageTypes = [
@@ -104,6 +105,7 @@ const schema = yup
     is_cpanel: yup.string(),
     manage_by: yup.number(),
     date_type: yup.string(),
+    job_type: yup.string(),
     start_date: yup.string(),
     end_date: yup.string(),
     user_type: yup.number(),
@@ -125,6 +127,7 @@ const defaultValues = {
   is_cpanel: cpanelTypes[0].value,
   manage_by: 0,
   date_type: dateTypes[0].value,
+  job_type: '',
   key_date: DATE_RANGE_TYPES.THIRTY_DAYS,
   start_date: '',
   end_date: '',
@@ -151,6 +154,7 @@ const Account = () => {
 
   const { userTypes } = useSelector(state => state.user.userType);
   const { compactCpanels } = useSelector(x => x.user);
+  const { statTypes } = useSelector(state => state.statType);
 
   const [curPage, setCurPage] = useState(defaultPage);
   const [rangeDate, setRangeDate] = useState(defaultRangeDate);
@@ -178,6 +182,8 @@ const Account = () => {
     mode: 'onBlur'
   });
 
+  const { warm_up, service_offer } = parse(location.hash);
+
   const fetchUsers = (params, offset, limit) => {
     params.offset = offset;
     params.limit = limit;
@@ -203,43 +209,14 @@ const Account = () => {
     return () => dispatch(userAction.clearChangeUserTypeMsg());
   }, []);
 
-  //fetch data from params save in localStorage
-  useEffect(() => {
-    const dataFilter = localStorage.getItem(FilterKeys.Users);
-    const dataFilterParse = JSON.parse(dataFilter);
-    if (dataFilterParse) {
-      dispatch(userAction.filterUsers.request(dataFilterParse));
-      reset({ ...defaultValues, ...dataFilterParse });
-    }
-  }, []);
-
   // Dispatch fetch user types.
   useEffect(() => {
     dispatch(userAction.getUserTypes.request());
   }, []);
 
-  // Get hash params.
+  // fetch stat types
   useEffect(() => {
-    if (location.hash) {
-      const params = parseHashLocation(location.hash, ['keyword']);
-
-      if (params.key_date) {
-        setRangeDate({
-          error: false,
-          keyDate: params.key_date,
-          beginDate: params.start_date,
-          endDate: params.end_date
-        });
-      } else {
-        setRangeDate(defaultRangeDate);
-      }
-
-      reset(params);
-      setCurPage(params.offset / params.limit);
-      fetchUsers(params, params.offset, params.limit);
-    } else {
-      setRangeDate(defaultRangeDate);
-    }
+    dispatch(statTypeAction.getStatTypes.request());
   }, []);
 
   useEffect(() => {
@@ -249,6 +226,57 @@ const Account = () => {
       setValue('end_date', rangeDate.endDate);
     }
   }, [rangeDate]);
+
+  // fetch data with warm_up, service_offer
+  useEffect(() => {
+    const data = getValues();
+    let dataFilter = {
+      ...data,
+      keyword_type: keywordTypes[0].value,
+      is_agent: agentTypes[0].value,
+      is_cpanel: cpanelTypes[0].value,
+      manage_by: 0,
+      date_type: dateTypes[3].value,
+      job_type: 'user_warm',
+      key_date: DATE_RANGE_TYPES.TODAY,
+      user_type: defaultUserType,
+      manage_type: manageTypes[0].value,
+      offset: 0,
+      limit: defaultLimit
+    };
+    if (warm_up) {
+      localStorage.setItem(FilterKeys.Users, JSON.stringify(dataFilter));
+      setRangeDate({
+        error: false,
+        keyDate: dataFilter.key_date,
+        beginDate: dataFilter.start_date,
+        endDate: dataFilter.end_date
+      });
+      reset({ ...dataFilter });
+    } else if (service_offer) {
+      localStorage.setItem(
+        FilterKeys.Users,
+        JSON.stringify({ ...dataFilter, job_type: 'service_offer' })
+      );
+      setRangeDate({
+        error: false,
+        keyDate: dataFilter.key_date,
+        beginDate: dataFilter.start_date,
+        endDate: dataFilter.end_date
+      });
+      reset({ ...dataFilter, job_type: 'service_offer' });
+    }
+  }, []);
+
+  //fetch data from params save in localStorage
+  useEffect(() => {
+    const dataFilter = localStorage.getItem(FilterKeys.Users);
+    const dataFilterParse = JSON.parse(dataFilter);
+    if (dataFilterParse) {
+      dispatch(userAction.filterUsers.request(dataFilterParse));
+      reset({ ...defaultValues, ...dataFilterParse });
+    }
+  }, []);
 
   function onPageChange(type) {
     const values = getValues();
@@ -266,7 +294,7 @@ const Account = () => {
   };
 
   const buttonGroup = (row, changeUserTypeCallback) => {
-    const { phone, is_agent } = row;
+    const { phone, is_agent, id, full_name } = row;
 
     const buttons = [
       {
@@ -298,6 +326,20 @@ const Account = () => {
         path: {
           pathname: UrlConst.Coupons,
           hash: stringify({ ...defaultCouponParams, keyword: phone })
+        },
+        isRouter: true
+      },
+      {
+        nameButton: 'Công việc',
+        path: {
+          pathname: '/user-task',
+          hash: stringify({
+            user_id: id,
+            phone: phone,
+            is_user: true,
+            site_id: SiteMuaBan,
+            full_name: full_name
+          })
         },
         isRouter: true
       }
@@ -599,7 +641,10 @@ const Account = () => {
           alignItems="center"
           mt={1}
         >
-          <FormControl sx={!isMobile ? defaultSxFilterInput : defaultSx}>
+          <FormControl
+            sx={!isMobile ? defaultSxFilterInput : defaultSx}
+            size={defaultSize}
+          >
             <InputLabel id="date_type_label">Loại thời gian</InputLabel>
             <Controller
               name="date_type"
@@ -609,7 +654,6 @@ const Account = () => {
                   {...field}
                   labelId="date_type_label"
                   label="Loại thời gian"
-                  size={defaultSize}
                 >
                   {dateTypes.map(item => (
                     <MenuItem key={item.value} value={item.value}>
@@ -620,6 +664,32 @@ const Account = () => {
               )}
             />
           </FormControl>
+
+          {watch('date_type') == 'job' && (
+            <FormControl
+              sx={!isMobile ? defaultSxFilterInput : defaultSx}
+              size={defaultSize}
+            >
+              <InputLabel id="date_type_label">Loại công việc</InputLabel>
+              <Controller
+                name="job_type"
+                control={control}
+                render={({ field }) => (
+                  <Select
+                    {...field}
+                    labelId="date_type_label"
+                    label="Loại công việc"
+                  >
+                    {statTypes.map(item => (
+                      <MenuItem key={item.id} value={item.code}>
+                        {item.name}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                )}
+              />
+            </FormControl>
+          )}
           <FormControl>
             <DateFilterForm
               width={!isMobile ? defaultSxFilterInput.width : defaultSx.width}
@@ -631,18 +701,16 @@ const Account = () => {
             />
           </FormControl>
 
-          <FormControl sx={!isMobile ? defaultSxFilterInput : defaultSx}>
+          <FormControl
+            sx={!isMobile ? defaultSxFilterInput : defaultSx}
+            size={defaultSize}
+          >
             <InputLabel id="agent_type_label">Đại lý</InputLabel>
             <Controller
               name="is_agent"
               control={control}
               render={({ field }) => (
-                <Select
-                  {...field}
-                  labelId="agent_type_label"
-                  label="Đại lý"
-                  size={defaultSize}
-                >
+                <Select {...field} labelId="agent_type_label" label="Đại lý">
                   {agentTypes.map(item => (
                     <MenuItem key={item.value} value={item.value}>
                       {item.label}
@@ -652,7 +720,10 @@ const Account = () => {
               )}
             />
           </FormControl>
-          <FormControl sx={!isMobile ? defaultSxFilterInput : defaultSx}>
+          <FormControl
+            sx={!isMobile ? defaultSxFilterInput : defaultSx}
+            size={defaultSize}
+          >
             <InputLabel id="cpanel_type_label">Nhân viên</InputLabel>
             <Controller
               name="is_cpanel"
@@ -662,7 +733,6 @@ const Account = () => {
                   {...field}
                   labelId="cpanel_type_label"
                   label="Nhân viên"
-                  size={defaultSize}
                 >
                   {cpanelTypes.map(item => (
                     <MenuItem key={item.value} value={item.value}>
@@ -673,18 +743,16 @@ const Account = () => {
               )}
             />
           </FormControl>
-          <FormControl sx={!isMobile ? defaultSxFilterInput : defaultSx}>
+          <FormControl
+            sx={!isMobile ? defaultSxFilterInput : defaultSx}
+            size={defaultSize}
+          >
             <InputLabel id="user_type_label">Loại gói</InputLabel>
             <Controller
               name="user_type"
               control={control}
               render={({ field }) => (
-                <Select
-                  {...field}
-                  labelId="user_type_label"
-                  label="Loại gói"
-                  size={defaultSize}
-                >
+                <Select {...field} labelId="user_type_label" label="Loại gói">
                   <MenuItem value={0}>Tất cả</MenuItem>
 
                   {userTypes.map(item => (
@@ -797,7 +865,7 @@ const Account = () => {
             >
               {!isMobile && <FilterButton onClick={() => handleOpenModal()} />}
 
-              <FormControl sx={defaultSx}>
+              <FormControl sx={defaultSx} size={defaultSize}>
                 <InputLabel id="keyword_type_label">Loại từ khóa</InputLabel>
                 <Controller
                   name="keyword_type"
@@ -807,7 +875,6 @@ const Account = () => {
                       {...field}
                       labelId="keyword_type_label"
                       label="Loại từ khóa"
-                      size={defaultSize}
                     >
                       {keywordTypes.map(item => (
                         <MenuItem key={item.value} value={item.value}>

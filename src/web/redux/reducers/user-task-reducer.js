@@ -69,7 +69,11 @@ export default function userTaskReducer(state = initialState, action) {
 
     case userTaskAction.getTotalUserTasks.FAILURE: {
       return {
-        ...initialState
+        ...initialState,
+        message: {
+          type: null,
+          content: ''
+        }
       };
     }
 
