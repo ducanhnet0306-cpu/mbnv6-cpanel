@@ -185,15 +185,18 @@ const Coupon = ({ isAdd }) => {
   useEffect(() => {
     if (coupon) {
       const rewardRule = rewardRules.find(r => r.id === coupon.reward_rule_id);
+      // Coupon hiện k cho phép sửa, nếu chưa chọn Reward rule thì
+      // tính số ngày tạo sẽ dựa vào thời gian tạo của coupon. Nếu cho phép sửa coupon
+      // cần update lại logic phần này.
+      const start_date = rewardRule?.rule_created_from
+        ? new Date(rewardRule.rule_created_from)
+        : new Date(coupon.created);
 
       const expire_quantity =
-        rewardRule && rewardRule.rule_created_from
-          ? differenceInDays(
-              endOfDay(new Date(coupon.expired_at)),
-              endOfDay(new Date(rewardRule.rule_created_from))
-            ) + 1
-          : 0;
-
+        differenceInDays(
+          endOfDay(new Date(coupon.expired_at)),
+          endOfDay(start_date)
+        ) + 1;
       reset({
         ...formDefaultValues,
         ...coupon,
@@ -256,8 +259,10 @@ const Coupon = ({ isAdd }) => {
       const { expire_quantity, reward_rule_id } = watch();
       const rewardRule = rewardRules.find(r => r.id === reward_rule_id);
 
-      if (rewardRule && rewardRule.rule_created_from && expire_quantity > 0) {
-        const start_date = new Date(rewardRule.rule_created_from);
+      if (expire_quantity > 0) {
+        const start_date = rewardRule?.rule_created_from
+          ? new Date(rewardRule.rule_created_from)
+          : new Date();
         const expired_at = endOfDay(addDays(start_date, expire_quantity - 1));
 
         setValue('expired_at', expired_at);
