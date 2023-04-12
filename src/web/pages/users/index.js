@@ -219,32 +219,6 @@ const Account = () => {
     dispatch(statTypeAction.getStatTypes.request());
   }, []);
 
-  // // Get hash params.
-  // useEffect(() => {
-  //   if (location.hash) {
-  //     const params = parseHashLocation(location.hash, ['keyword']);
-
-  //     if (params.key_date) {
-  //       setRangeDate({
-  //         error: false,
-  //         keyDate: params.key_date,
-  //         beginDate: params.start_date,
-  //         endDate: params.end_date
-  //       });
-  //     } else {
-  //       setRangeDate(defaultRangeDate);
-  //     }
-
-  //     reset(params);
-  //     setCurPage(params.offset / params.limit);
-  //     fetchUsers(params, params.offset, params.limit);
-
-  //     console.log('ninh');
-  //   } else {
-  //     setRangeDate(defaultRangeDate);
-  //   }
-  // }, []);
-
   useEffect(() => {
     if (rangeDate) {
       setValue('key_date', rangeDate.keyDate);
