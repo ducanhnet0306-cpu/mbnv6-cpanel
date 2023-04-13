@@ -275,7 +275,8 @@ const ActionLeads = () => {
         spacing={2}
       >
         <ButtonMain content="Sửa" onClick={() => onEdit(item)} />
-        <ButtonSecondary content="Xóa" onClick={() => onDelete(item.id)} />
+        {/** Tạm thời đóng chức năng [Xóa] */}
+        {/* <ButtonSecondary content="Xóa" onClick={() => onDelete(item.id)} /> */}
       </Stack>
     );
   };
