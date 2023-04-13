@@ -83,9 +83,9 @@ const ActionLeads = () => {
       setFullName(full_name);
 
       if (is_user) {
-        getUserTasks(+user_id);
+        if (user_id) getUserTasks(+user_id);
       } else {
-        getUserTasks(+lead_id, false);
+        if (lead_id) getUserTasks(+lead_id, false);
       }
     }
   }, []);
@@ -103,7 +103,7 @@ const ActionLeads = () => {
       if (isUser) {
         getUserTasks(userId);
       } else {
-        getUserTasks(leadId);
+        getUserTasks(leadId, false);
       }
     }
   }, [deleteSuccess]);
@@ -339,16 +339,16 @@ const ActionLeads = () => {
 
         <h2>Thông tin tài khoản</h2>
         {leadId ? (
-          <Stack spacing={{ xs: 1, sm: 2, md: 2 }} direction="row">
+          <Stack mt={1} spacing={{ xs: 1, sm: 2, md: 2 }} direction="row">
             <FontStyleTitle>
-              Họ và tên: <br />{' '}
+              Họ và tên:
               <FontStyleContent>
                 {lead !== undefined ? lead.name : ''}
               </FontStyleContent>
             </FontStyleTitle>
 
             <FontStyleTitle>
-              Số điện thoại: <br />{' '}
+              Số điện thoại:
               <FontStyleContent>
                 {lead !== undefined ? lead.phone : ''}
               </FontStyleContent>
@@ -359,16 +359,16 @@ const ActionLeads = () => {
         )}
 
         {userId ? (
-          <Stack spacing={{ xs: 1, sm: 2, md: 2 }} direction="row">
+          <Stack mt={1} spacing={{ xs: 1, sm: 2, md: 2 }} direction="row">
             <FontStyleTitle>
-              Họ và tên: <br />{' '}
+              Họ và tên:
               <FontStyleContent>
                 {getById.user !== undefined ? getById.user.full_name : ''}
               </FontStyleContent>
             </FontStyleTitle>
 
             <FontStyleTitle>
-              Số điện thoại: <br />{' '}
+              Số điện thoại:
               <FontStyleContent>
                 {getById.user !== undefined ? getById.user.phone : ''}
               </FontStyleContent>
@@ -381,7 +381,7 @@ const ActionLeads = () => {
         <Box
           fullWidth
           isPadding={false}
-          style={{ marginBottom: -14, marginTop: 10, overflow: 'visible' }}
+          style={{ marginBottom: -14, marginTop: 8, overflow: 'visible' }}
         >
           <SimpleTable
             rows={userTasks}
