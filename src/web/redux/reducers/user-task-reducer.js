@@ -54,7 +54,8 @@ export default function userTaskReducer(state = initialState, action) {
       return {
         ...state,
         loading: true,
-        message: { ...DEFAULT_MSG }
+        message: { ...DEFAULT_MSG },
+        deleteSuccess: false
       };
     }
 
@@ -83,7 +84,8 @@ export default function userTaskReducer(state = initialState, action) {
         ...state,
         userTasks: [],
         loading: true,
-        message: { ...DEFAULT_MSG }
+        message: { ...DEFAULT_MSG },
+        deleteSuccess: false
       };
     }
 
