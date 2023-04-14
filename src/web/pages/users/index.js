@@ -126,7 +126,7 @@ const defaultValues = {
   is_cpanel: cpanelTypes[0].value,
   manage_by: 0,
   date_type: dateTypes[0].value,
-  job_type: '',
+  job_type: 0,
   key_date: DATE_RANGE_TYPES.THIRTY_DAYS,
   start_date: '',
   end_date: '',
@@ -269,6 +269,15 @@ const Account = () => {
       reset({ ...dataFilter, job_type: 1 });
     }
   }, []);
+
+  useEffect(() => {
+    if (watch('date_type') != 'job') {
+      setValue('job_type', 0);
+    } else {
+      //Mặc định là [Chăm sóc tài khoản T-1]
+      setValue('job_type', 1);
+    }
+  }, [watch('date_type')]);
 
   //fetch data from params save in localStorage
   useEffect(() => {
