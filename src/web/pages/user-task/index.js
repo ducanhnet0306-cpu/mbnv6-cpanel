@@ -163,13 +163,25 @@ const ActionLeads = () => {
 
   const handleChange = () => {
     return v => {
-      dispatch(
-        userTaskAction.getUserTasks.request(
-          leadId,
-          (v - 1) * defaultLimit,
-          defaultLimit
-        )
-      );
+      setValue('offset', (v - 1) * defaultLimit);
+      if (isUser) {
+        dispatch(
+          userTaskAction.getUserTasks.request({
+            id: userId,
+            offset: (v - 1) * defaultLimit,
+            limit: defaultLimit,
+            is_user: isUser
+          })
+        );
+      } else {
+        dispatch(
+          userTaskAction.getUserTasks.request({
+            id: leadId,
+            offset: (v - 1) * defaultLimit,
+            limit: defaultLimit
+          })
+        );
+      }
     };
   };
 
