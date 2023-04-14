@@ -296,7 +296,7 @@ const Account = () => {
   };
 
   const buttonGroup = (row, changeUserTypeCallback) => {
-    const { phone, is_agent, id, full_name } = row;
+    const { phone, is_agent, id, full_name, manage_by } = row;
 
     const buttons = [
       {
@@ -330,20 +330,6 @@ const Account = () => {
           hash: stringify({ ...defaultCouponParams, keyword: phone })
         },
         isRouter: true
-      },
-      {
-        nameButton: 'Công việc',
-        path: {
-          pathname: '/user-task',
-          hash: stringify({
-            user_id: id,
-            phone: phone,
-            is_user: true,
-            site_id: SiteMuaBan,
-            full_name: full_name
-          })
-        },
-        isRouter: true
       }
     ];
 
@@ -367,6 +353,23 @@ const Account = () => {
           handleOpenPhone();
         }
       });
+
+      if (manage_by == self.id) {
+        buttons.push({
+          nameButton: 'Công việc',
+          path: {
+            pathname: '/user-task',
+            hash: stringify({
+              user_id: id,
+              phone: phone,
+              is_user: true,
+              site_id: SiteMuaBan,
+              full_name: full_name
+            })
+          },
+          isRouter: true
+        });
+      }
     }
 
     return buttons;

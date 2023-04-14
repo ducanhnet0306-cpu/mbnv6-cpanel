@@ -1,3 +1,5 @@
+import { endOfDay, startOfDay } from 'date-fns';
+
 const getBeforeDate = day => {
   return new Date().getTime() - parseInt(day) * 24 * 60 * 60 * 1000;
 };
@@ -9,20 +11,9 @@ export const thirtyDaysAgo = getBeforeDate(30);
 let today = new Date();
 export const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
 export const lastDay = new Date(today.getFullYear(), today.getMonth() + 1, 0);
-export const beginDay = new Date(
-  today.getFullYear(),
-  today.getMonth(),
-  today.getDate(),
-  0,
-  0
-);
-export const endDay = new Date(
-  today.getFullYear(),
-  today.getMonth(),
-  today.getDate(),
-  23,
-  59
-);
+
+export const startDay = startOfDay(today);
+export const endDay = endOfDay(today);
 
 export const firstDayLastMonth = new Date(
   today.getFullYear(),
