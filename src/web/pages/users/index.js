@@ -353,23 +353,23 @@ const Account = () => {
           handleOpenPhone();
         }
       });
+    }
 
-      if (manage_by == self.id) {
-        buttons.push({
-          nameButton: 'Công việc',
-          path: {
-            pathname: '/user-task',
-            hash: stringify({
-              user_id: id,
-              phone: phone,
-              is_user: true,
-              site_id: SiteMuaBan,
-              full_name: full_name
-            })
-          },
-          isRouter: true
-        });
-      }
+    if (manage_by == self.id) {
+      buttons.push({
+        nameButton: 'Công việc',
+        path: {
+          pathname: '/user-task',
+          hash: stringify({
+            user_id: id,
+            phone: phone,
+            is_user: true,
+            site_id: SiteMuaBan,
+            full_name: full_name
+          })
+        },
+        isRouter: true
+      });
     }
 
     return buttons;
