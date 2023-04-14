@@ -11,19 +11,8 @@ import { useRouter } from 'next/router';
 import { useDispatch, useSelector } from 'react-redux';
 import { BreadCrumb, Page } from 'components/layout/common';
 import { Controller, useForm } from 'react-hook-form';
-import {
-  Checkbox,
-  FormControl,
-  FormControlLabel,
-  Stack,
-  TextField
-} from '@mui/material';
-import {
-  defaultDateTimeFormat,
-  formatDateTime,
-  MSG_TYPES,
-  websites
-} from 'utils';
+import { Checkbox, FormControlLabel, Stack, TextField } from '@mui/material';
+import { defaultDateTimeFormat, MSG_TYPES, websites } from 'utils';
 import { DateTimePicker } from '@mui/lab';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';

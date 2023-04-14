@@ -15,6 +15,7 @@ export default function statStaffsReducer(state = initialState, action) {
       return {
         ...state,
         loading: true,
+        statStaffs: [],
         message: { ...DEFAULT_MSG }
       };
 

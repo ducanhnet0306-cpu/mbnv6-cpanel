@@ -4,7 +4,6 @@ import {
   IconButton,
   List,
   ListItemButton,
-  ListItemIcon,
   ListItemText,
   Stack,
   Typography
@@ -22,6 +21,7 @@ import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import AccountCircleIcon from '@mui/icons-material/AccountCircle';
 import DateRangeIcon from '@mui/icons-material/DateRange';
 import styled from 'styled-components';
+import { beginDay, endDay } from 'components/common/date-filter/date';
 
 const AccountWarm = 13;
 const AccountT1 = 36;
@@ -174,8 +174,8 @@ const Dashboard = () => {
 
                       <Stack ml={6}>
                         <Typography variant="subtitle1">
-                          Từ {formatDateTime(item.start_date, timeDateFormat)}{' '}
-                          đến {formatDateTime(item.end_date, timeDateFormat)}
+                          Từ {formatDateTime(beginDay, timeDateFormat)} đến{' '}
+                          {formatDateTime(endDay, timeDateFormat)}
                         </Typography>
 
                         <Typography variant="subtitle1">

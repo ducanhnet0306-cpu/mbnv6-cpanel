@@ -18,9 +18,8 @@ import {
 import { BackdropLoading, ComboBox, DateFilterForm } from 'components/common';
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { statTypeAction, userAction } from 'redux/actions';
+import { taskTypeStatusAction, userAction } from 'redux/actions';
 import {
-  parseHashLocation,
   DATE_RANGE_TYPES,
   formatDateTime,
   dateOnlyFormat,
@@ -153,8 +152,8 @@ const Account = () => {
   );
 
   const { userTypes } = useSelector(state => state.user.userType);
-  const { compactCpanels } = useSelector(x => x.user);
-  const { statTypes } = useSelector(state => state.statType);
+  const { compactCpanels, self } = useSelector(x => x.user);
+  const { taskTypes } = useSelector(x => x.taskTypeStatus);
 
   const [curPage, setCurPage] = useState(defaultPage);
   const [rangeDate, setRangeDate] = useState(defaultRangeDate);
@@ -214,9 +213,9 @@ const Account = () => {
     dispatch(userAction.getUserTypes.request());
   }, []);
 
-  // fetch stat types
+  // fetch task types
   useEffect(() => {
-    dispatch(statTypeAction.getStatTypes.request());
+    dispatch(taskTypeStatusAction.getTaskTypes.request());
   }, []);
 
   useEffect(() => {
@@ -230,17 +229,20 @@ const Account = () => {
   // fetch data with warm_up, service_offer
   useEffect(() => {
     const data = getValues();
+    const manageBy = compactCpanels.find(x => x.id == self.id)?.id;
     let dataFilter = {
       ...data,
       keyword_type: keywordTypes[0].value,
       is_agent: agentTypes[0].value,
       is_cpanel: cpanelTypes[0].value,
-      manage_by: 0,
+      manage_by: manageBy,
       date_type: dateTypes[3].value,
-      job_type: 'user_warm',
+      job_type: 2,
       key_date: DATE_RANGE_TYPES.TODAY,
       user_type: defaultUserType,
       manage_type: manageTypes[0].value,
+      start_date: formatDateTime(new Date(), dateOnlyFormat),
+      end_date: formatDateTime(new Date(), dateOnlyFormat),
       offset: 0,
       limit: defaultLimit
     };
@@ -256,7 +258,7 @@ const Account = () => {
     } else if (service_offer) {
       localStorage.setItem(
         FilterKeys.Users,
-        JSON.stringify({ ...dataFilter, job_type: 'service_offer' })
+        JSON.stringify({ ...dataFilter, job_type: 1 })
       );
       setRangeDate({
         error: false,
@@ -264,7 +266,7 @@ const Account = () => {
         beginDate: dataFilter.start_date,
         endDate: dataFilter.end_date
       });
-      reset({ ...dataFilter, job_type: 'service_offer' });
+      reset({ ...dataFilter, job_type: 1 });
     }
   }, []);
 
@@ -680,8 +682,8 @@ const Account = () => {
                     labelId="date_type_label"
                     label="Loại công việc"
                   >
-                    {statTypes.map(item => (
-                      <MenuItem key={item.id} value={item.code}>
+                    {taskTypes.map(item => (
+                      <MenuItem key={item.id} value={item.id}>
                         {item.name}
                       </MenuItem>
                     ))}
