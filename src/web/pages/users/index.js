@@ -126,7 +126,7 @@ const defaultValues = {
   is_cpanel: cpanelTypes[0].value,
   manage_by: 0,
   date_type: dateTypes[0].value,
-  job_type: 0,
+  job_type: 1,
   key_date: DATE_RANGE_TYPES.THIRTY_DAYS,
   start_date: '',
   end_date: '',
@@ -273,11 +273,14 @@ const Account = () => {
   useEffect(() => {
     if (watch('date_type') != 'job') {
       setValue('job_type', 0);
-    } else {
-      //Mặc định là [Chăm sóc tài khoản T-1]
-      setValue('job_type', 1);
     }
   }, [watch('date_type')]);
+
+  // useEffect(() => {
+  //   if (watch('job_type') == '') {
+  //     setValue('job_type', 0)
+  //   }
+  // }, [watch('job_type')])
 
   //fetch data from params save in localStorage
   useEffect(() => {
@@ -684,23 +687,16 @@ const Account = () => {
               sx={!isMobile ? defaultSxFilterInput : defaultSx}
               size={defaultSize}
             >
-              <InputLabel id="date_type_label">Loại công việc</InputLabel>
-              <Controller
-                name="job_type"
-                control={control}
-                render={({ field }) => (
-                  <Select
-                    {...field}
-                    labelId="date_type_label"
-                    label="Loại công việc"
-                  >
-                    {taskTypes.map(item => (
-                      <MenuItem key={item.id} value={item.id}>
-                        {item.name}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                )}
+              <ComboBox
+                options={taskTypes}
+                label="Loại công việc"
+                labelAttribute="name"
+                valueAttribute="id"
+                value={watch('job_type')}
+                onChange={v => {
+                  setValue('job_type', v);
+                }}
+                size={defaultSize}
               />
             </FormControl>
           )}
