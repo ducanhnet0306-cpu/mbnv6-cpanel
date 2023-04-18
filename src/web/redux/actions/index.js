@@ -70,3 +70,4 @@ export * from './user-task-action';
 export * from './task-type-status-action';
 export * from './stat-staffs-action';
 export * from './location-action';
+export * from './mapping-action';

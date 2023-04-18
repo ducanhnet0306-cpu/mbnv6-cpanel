@@ -68,3 +68,4 @@ export * from './task-type-status-services';
 export * from './crm-role-service';
 export * from './stat-staffs-service';
 export * from './location-services';
+export * from './mapping-services';
