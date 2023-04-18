@@ -179,7 +179,7 @@ const Dashboard = () => {
                         </Typography>
 
                         <Typography variant="subtitle1">
-                          Số lượng: {item.quantity}
+                          Số lượng: {item.quantity_display}
                         </Typography>
                       </Stack>
                     </List>
