@@ -39,7 +39,8 @@ export default function moitStatsReducer(state = initialState, action) {
         message: {
           type: MSG_TYPES.ERROR,
           content: error?.message
-        }
+        },
+        loading: false
       };
 
     // GET detail moitStats

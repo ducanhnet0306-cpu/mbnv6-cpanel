@@ -54,7 +54,7 @@ import templateReducer from './template-reducer';
 import classifiedBlogReducer from './classified-blog-reducer';
 import cacheReducer from './cache-reducer';
 import seoTagReducer from './seo-tag-reducer';
-import moitStatsReducer from './moit-stats';
+import moitStatsReducer from './moit-stats-reducer';
 import reportRevenueReducer from './report-revenue-reducer';
 import promotionReducer from './promotion-reducer';
 import promotionStatisticReducer from './promotion-statistic-reducer';
