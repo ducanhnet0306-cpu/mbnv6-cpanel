@@ -360,7 +360,6 @@ const Classified = ({ isClassifiedWaitForReview }) => {
     const dataFilter = localStorage.getItem(FilterKeys.Classifieds);
     if (location.hash) {
       let params = parseHashLocation(location.hash, ['keyword']);
-      console.log(params);
       reset(params);
       setRangeDate({
         error: false,
