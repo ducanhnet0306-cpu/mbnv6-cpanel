@@ -105,7 +105,8 @@ const dateTypes = [
   { value: 'all', label: 'Tất cả' },
   { value: 'created', label: 'Ngày tạo' },
   { value: 'upLatest', label: 'Ngày đăng' },
-  { value: 'updated', label: 'Ngày sửa' }
+  { value: 'updated', label: 'Ngày sửa' },
+  { value: 'service_end', label: 'Ngày hết hạn dịch vụ' }
 ];
 
 const keywordTypes = [
@@ -279,7 +280,6 @@ const Classified = ({ isClassifiedWaitForReview }) => {
       } else {
         setRangeDate(defaultRangeDate);
       }
-
       fetchClassifieds(params, params.offset, params.limit);
     } else if (isClassifiedWaitForReview) {
       fetchClassifieds();
@@ -358,8 +358,21 @@ const Classified = ({ isClassifiedWaitForReview }) => {
 
   useEffect(() => {
     const dataFilter = localStorage.getItem(FilterKeys.Classifieds);
-    if (dataFilter) {
+    if (location.hash) {
+      let params = parseHashLocation(location.hash, ['keyword']);
+      console.log(params);
+      reset(params);
+      setRangeDate({
+        error: false,
+        keyDate: params.key_date,
+        beginDate: params.start_date,
+        endDate: params.end_date
+      });
+      fetchClassifieds(params, params.offset, params.limit);
+    } else if (dataFilter) {
       dispatch(classifiedAction.getClassifieds.request(JSON.parse(dataFilter)));
+    } else {
+      setRangeDate(defaultRangeDate);
     }
   }, []);
 

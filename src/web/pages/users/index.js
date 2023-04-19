@@ -34,6 +34,7 @@ import { parse, stringify } from 'query-string';
 import Link from 'next/link';
 import Head from 'next/head';
 import SimpleButtonGroup from 'components/common/simple-button-group';
+import { format } from 'date-fns';
 import {
   defaultTranParams,
   defaultClassifiedParams,
@@ -332,6 +333,21 @@ const Account = () => {
         path: {
           pathname: UrlConst.Classifieds,
           hash: stringify({ ...defaultClassifiedParams, keyword: phone })
+        },
+        isRouter: true
+      },
+      {
+        nameButton: 'Tin Đăng T-1',
+        path: {
+          pathname: UrlConst.Classifieds,
+          hash: stringify({
+            ...defaultClassifiedParams,
+            keyword: phone,
+            key_date: 2,
+            start_date: format(new Date(), 'yyyy-MM-dd'),
+            end_date: format(new Date(), 'yyyy-MM-dd'),
+            date_type: 'service_end'
+          })
         },
         isRouter: true
       },
