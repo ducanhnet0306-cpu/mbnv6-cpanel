@@ -343,6 +343,7 @@ const Account = () => {
           hash: stringify({
             ...defaultClassifiedParams,
             keyword: phone,
+            keyword_type: 'phone',
             key_date: 2,
             start_date: format(new Date(), 'yyyy-MM-dd'),
             end_date: format(new Date(), 'yyyy-MM-dd'),
