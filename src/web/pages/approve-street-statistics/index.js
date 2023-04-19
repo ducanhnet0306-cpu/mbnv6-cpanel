@@ -1,19 +1,11 @@
 import FileDownloadIcon from '@mui/icons-material/FileDownload';
-import { Button, Stack, FormControl, TextField } from '@mui/material';
-import {
-  BackdropLoading,
-  ComboBox,
-  SelectFilter,
-  CollapseList,
-  CustomButton
-} from 'components/common';
-import { firstDay } from 'components/common/date-filter/date';
+import { Stack } from '@mui/material';
+import { BackdropLoading, CollapseList, CustomButton } from 'components/common';
 import SimpleTable from 'components/common/simple-table-design';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
 import { useIsMobile } from 'hooks';
-import Link from 'next/link';
 import { useRouter } from 'next/router';
-import { parse, stringify } from 'query-string';
+import { stringify } from 'query-string';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
@@ -24,14 +16,13 @@ import {
   DATE_RANGE_TYPES,
   formatOnlyNumber,
   dateOnlyFormat,
-  getOnlyDate,
   dateStatisticFormat,
   FilterKeys
 } from 'utils';
 import { downloadLink } from 'utils/download';
 import { tenDaysAgo } from 'components/common/date-filter/date';
 import { DateFilterForm } from 'components/common';
-import { Controller, useForm } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 
 const defaultSx = { width: 250 };
 const defaultSize = 'small';

@@ -286,7 +286,8 @@ export const FilterKeys = {
   ClassifiedsStatistics: 'classified-statistics',
   serviceOffers: 'service-offers',
   MoitStats: 'moit-stats',
-  Leads: 'leads'
+  Leads: 'leads',
+  WorkerStatistic: 'worker-statistic'
 };
 
 export const PromotionType = {
