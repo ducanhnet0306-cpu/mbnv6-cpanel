@@ -65,6 +65,10 @@ const WorkerStatistic = () => {
     dispatch(statTypeAction.getStatTypes.request());
   }, []);
 
+  useEffect(() => {
+    handleCleanMessage();
+  }, []);
+
   //Handle message
   useEffect(() => {
     const { type, content } = message;
@@ -84,6 +88,12 @@ const WorkerStatistic = () => {
       reset({ ...dataFilter });
     }
   }, []);
+
+  useEffect(() => {
+    if (!watch('stat_type_id')) {
+      setValue('stat_type_id', 0);
+    }
+  }, [watch('stat_type_id')]);
 
   //------------------Functions------------------
   const getUserName = userId => {
