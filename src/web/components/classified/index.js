@@ -809,7 +809,10 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                       Ngày dịch vụ từ {formatDateTime(row.service_start)}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography
+                      variant="subtitle1"
+                      color={() => changeColor(row.service_end)}
+                    >
                       Ngày dịch vụ đến {formatDateTime(row.service_end)}
                     </Typography>
                   </>
