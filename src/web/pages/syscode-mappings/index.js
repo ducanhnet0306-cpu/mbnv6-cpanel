@@ -12,7 +12,7 @@ import Head from 'next/head';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
-import { mappingAction } from 'redux/actions';
+import { syscodeAction } from 'redux/actions';
 import * as yup from 'yup';
 import { FilterKeys, MSG_TYPES, MappingStatus, SiteIds, websites } from 'utils';
 import { Stack, Typography } from '@mui/material';
@@ -21,9 +21,11 @@ import { toast } from 'react-toastify';
 import { stringify } from 'query-string';
 import { useRouter } from 'next/router';
 
+const pageTitle = 'SysCode mapping';
+
 const defaultSize = 'small';
 const defaultSx = { width: 250, background: 'white' };
-const defaultLimit = 20;
+const defaultLimit = 50;
 
 const MappingStatusData = [
   { id: MappingStatus.All, name: 'Tất cả' },
@@ -35,6 +37,7 @@ const defaultValues = {
   from_site_id: 0,
   to_site_id: SiteIds.Muaban,
   from_systable_id: 0,
+  to_systable_id: 0,
   status: MappingStatus.All,
   offset: 0,
   limit: defaultLimit
@@ -52,7 +55,7 @@ const SysCodeMappings = () => {
     sysTables: fromSysTables,
     getSysCodeMappings: { loading, total, sysCodeMappings, message },
     mappingSysCode
-  } = useSelector(state => state.mapping);
+  } = useSelector(state => state.syscode);
 
   const [fromSysTable, setFromSysTable] = useState(null);
   // Mặc định site đích là Muaban.
@@ -60,7 +63,7 @@ const SysCodeMappings = () => {
     websites.find(s => s.value === SiteIds.Muaban)
   );
   const [openMappingModal, setOpenMappingModal] = useState(false);
-  const [selectedSysCode, setSelectSysCode] = useState(null);
+  const [fromSysCode, setFromSysCode] = useState(null);
 
   const { reset, handleSubmit, watch, setValue, getValues } = useForm({
     defaultValues,
@@ -68,31 +71,33 @@ const SysCodeMappings = () => {
     mode: 'onBlur'
   });
 
+  const { from_systable_id } = watch();
+
   useEffect(() => {
-    return () => dispatch(mappingAction.resetState());
+    return () => dispatch(syscodeAction.resetState());
   }, []);
 
   useEffect(() => {
-    // Hiện tại chỉ reset form value dựa vào localStorage, không fetch data.
-    // Nếu đổi logic fetch data cần set giá trị cho `fromSysTable` đúng để khi lấy
-    // syscodes to mapping không bị sai logic.
-    const searchHistory = JSON.parse(localStorage.getItem(FilterKeys.SysCodeMapping));
+    const searchHistory = JSON.parse(
+      localStorage.getItem(FilterKeys.SysCodeMapping)
+    );
     if (searchHistory) {
-      setSelectSysTable(searchHistory.from_systable_id);
-      reset({ ...defaultValues, ...searchHistory });
+      const values = { ...defaultValues, ...searchHistory };
+      reset(values);
+      getDataTable(values);
     }
   }, []);
 
   useEffect(() => {
     if (fromSites.length === 0) {
-      dispatch(mappingAction.getSites.request());
+      dispatch(syscodeAction.getSites.request());
     }
   }, []);
 
   useEffect(() => {
     const from_site_id = watch('from_site_id');
     if (from_site_id > 0) {
-      dispatch(mappingAction.getSysTables.request({ site_id: from_site_id }));
+      dispatch(syscodeAction.getSysTables.request({ site_id: from_site_id }));
     }
   }, [watch('from_site_id')]);
 
@@ -104,6 +109,21 @@ const SysCodeMappings = () => {
   }, [message]);
 
   useEffect(() => {
+    // Reload lại danh sách + đang mở modal -> Vừa click mapping xong.
+    // Tiến hành lấy dòng kế tiếp dựa vào id của dòng hiện tại đang lưu.
+    // Nếu k có trong danh sách thì lấy từ dòng đầu tiên.
+    if (sysCodeMappings.length > 0 && openMappingModal) {
+      const currentSysCode = sysCodeMappings.find(
+        s => s.from_syscode_id === fromSysCode.from_syscode_id
+      );
+      const nextIndex = currentSysCode
+        ? sysCodeMappings.indexOf(currentSysCode) + 1
+        : 0;
+      goToRow(nextIndex);
+    }
+  }, [sysCodeMappings]);
+
+  useEffect(() => {
     const { type, content } = mappingSysCode.message;
     if (content) {
       toast(content, { type });
@@ -112,26 +132,33 @@ const SysCodeMappings = () => {
     if (type === MSG_TYPES.SUCCESS) {
       const data = getValues();
       getDataTable(data);
-      onCloseMappingModal();
     }
   }, [mappingSysCode]);
 
-  const setSelectSysTable = from_systable_id => {
-    const fromSysTable = fromSysTables.find(s => s.id === from_systable_id);
-    setFromSysTable(fromSysTable);
-  };
+  useEffect(() => {
+    const sysTable = fromSysTables.find(t => t.id === from_systable_id);
+    setFromSysTable(sysTable);
+  }, [from_systable_id, fromSysTables]);
+
+  const getToSysTableId = from_systable_id =>
+    fromSysTables.find(s => s.id === from_systable_id)?.to_systable_id;
 
   const onSubmit = data => {
-    setSelectSysTable(data.from_systable_id);
+    // Chỉ set giá trị to_systable_id khi submit do giá trị này cần lấy để hiển thị syscodes to mapping.
+    // Nếu dùng onChange hoặc useEffect dựa vào from_systable_id sẽ lấy sai syscodes to mapping
+    // do có thể user submit sau đó onChange from_systable_id.
+    const to_systable_id = getToSysTableId(data.from_systable_id);
+    setValue('to_systable_id', to_systable_id);
+
     const offset = 0;
     setValue('offset', offset);
-    getDataTable({ ...data, offset });
+    getDataTable({ ...data, to_systable_id, offset });
   };
 
   const getDataTable = data => {
     router.push('#' + stringify(data));
     localStorage.setItem(FilterKeys.SysCodeMapping, JSON.stringify(data));
-    dispatch(mappingAction.getSysCodeMappings.request(data));
+    dispatch(syscodeAction.getSysCodeMappings.request(data));
   };
 
   const onPageChange = page => {
@@ -142,35 +169,42 @@ const SysCodeMappings = () => {
   };
 
   const onClickMapping = row => {
+    const to_systable_id = getValues('to_systable_id');
     setOpenMappingModal(true);
-    setSelectSysCode(row);
-    getSysCodesToMapping(fromSysTable?.to_systable_id);
+    setFromSysCode(row);
+    getSysCodesToMapping(to_systable_id);
   };
 
   const getSysCodesToMapping = toSysTableId => {
     dispatch(
-      mappingAction.getSysCodesToMapping.request({
+      syscodeAction.getSysCodesToMapping.request({
         to_systable_id: toSysTableId
       })
     );
   };
 
   const onNextRow = () => {
-    // Duyệt data (đã phân trang) hiện có, nếu đến dòng cuối thì quay lại từ đầu.
-    const currentIndex = sysCodeMappings.indexOf(selectedSysCode);
-    const nextIndex =
-      currentIndex >= 0 && currentIndex < sysCodeMappings.length - 1
-        ? currentIndex + 1
-        : 0;
+    const currentIndex = sysCodeMappings.indexOf(fromSysCode);
+    goToRow(currentIndex + 1);
+  };
 
-    const nextRow = sysCodeMappings[nextIndex];
-    getSysCodesToMapping(fromSysTable.to_systable_id);
-    setSelectSysCode(nextRow);
+  const goToRow = nextIndex => {
+    if (sysCodeMappings.length > 0) {
+      if (nextIndex < sysCodeMappings.length) {
+        const nextRow = sysCodeMappings[nextIndex];
+        setFromSysCode(nextRow);
+      } else {
+        toast.info('Đã duyệt đến cuối trang');
+        onCloseMappingModal();
+      }
+    } else {
+      onCloseMappingModal();
+    }
   };
 
   const onCloseMappingModal = () => {
     setOpenMappingModal(false);
-    setSelectSysCode(null);
+    setFromSysCode(null);
   };
 
   const renderButtons = row => (
@@ -189,12 +223,12 @@ const SysCodeMappings = () => {
   return (
     <>
       <Head>
-        <title>Mapping</title>
+        <title>{pageTitle}</title>
       </Head>
 
       <BackdropLoading loading={loading} />
 
-      <Page BreadcrumbRender={<BreadCrumb options={[{ label: 'Mapping' }]} />}>
+      <Page BreadcrumbRender={<BreadCrumb options={[{ label: pageTitle }]} />}>
         <form onSubmit={handleSubmit(onSubmit)}>
           <Stack
             gap={2}
@@ -241,7 +275,7 @@ const SysCodeMappings = () => {
 
           {fromSysTable && (
             <Typography variant="h5" sx={{ mt: 2 }}>
-              Mapping đến bảng {fromSysTable?.to_systable_name} của site{' '}
+              Mapping đến bảng {fromSysTable.to_systable_name} của site{' '}
               {toSite?.label}
             </Typography>
           )}
@@ -264,7 +298,7 @@ const SysCodeMappings = () => {
 
         <MappingModal
           open={openMappingModal}
-          selectedSysCode={selectedSysCode}
+          selectedSysCode={fromSysCode}
           onClose={onCloseMappingModal}
           onNextRow={onNextRow}
         />
@@ -276,7 +310,7 @@ const SysCodeMappings = () => {
 const MappingModal = ({ open, selectedSysCode, onClose, onNextRow }) => {
   const dispatch = useDispatch();
 
-  const { sysCodeToMappings } = useSelector(state => state.mapping);
+  const { sysCodeToMappings } = useSelector(state => state.syscode);
 
   const [toSysCodeId, setToSysCodeId] = useState(0);
 
@@ -288,7 +322,7 @@ const MappingModal = ({ open, selectedSysCode, onClose, onNextRow }) => {
   }, [selectedSysCode, sysCodeToMappings]);
 
   const onMapping = data => {
-    dispatch(mappingAction.mappingSysCode.request(data));
+    dispatch(syscodeAction.mappingSysCode.request(data));
   };
 
   const renderMappingContent = () => (

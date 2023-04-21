@@ -1,10 +1,10 @@
 import { takeEvery } from 'redux-saga/effects';
 import { action, createRequestTypes, utilAction } from '.';
-import { mappingServices } from 'services';
+import { syscodeServices } from 'services';
 
-const PREFIX = 'MAPPINGS_';
+const PREFIX = 'SYSCODE_';
 
-export const mappingAction = {
+export const syscodeAction = {
   getSites: { ...createRequestTypes(PREFIX + 'GET_SITES') },
   getSysTables: { ...createRequestTypes(PREFIX + 'GET_SYSTABLES') },
   getSysCodeMappings: {
@@ -15,11 +15,11 @@ export const mappingAction = {
   },
   mappingSysCode: { ...createRequestTypes(PREFIX + 'MAPPING_SYSCODE') },
   RESET_STATE: PREFIX + 'RESET_STATE',
-  resetState: () => action(mappingAction.RESET_STATE),
+  resetState: () => action(syscodeAction.RESET_STATE),
 
   saga: {
     *watchAll() {
-      const saga = mappingAction.saga;
+      const saga = syscodeAction.saga;
       const items = [
         saga.watchGetSites,
         saga.watchGetSysTables,
@@ -32,54 +32,54 @@ export const mappingAction = {
     },
 
     *watchGetSites() {
-      yield takeEvery(mappingAction.getSites.REQUEST, getSites);
+      yield takeEvery(syscodeAction.getSites.REQUEST, getSites);
     },
 
     *watchGetSysTables() {
-      yield takeEvery(mappingAction.getSysTables.REQUEST, getSysTables);
+      yield takeEvery(syscodeAction.getSysTables.REQUEST, getSysTables);
     },
 
     *watchGetSysCodeMappings() {
       yield takeEvery(
-        mappingAction.getSysCodeMappings.REQUEST,
+        syscodeAction.getSysCodeMappings.REQUEST,
         getSysCodeMappings
       );
     },
 
     *watchGetSysCodesToMapping() {
       yield takeEvery(
-        mappingAction.getSysCodesToMapping.REQUEST,
+        syscodeAction.getSysCodesToMapping.REQUEST,
         getSysCodesToMapping
       );
     },
 
     *watchMappingSysCode() {
-      yield takeEvery(mappingAction.mappingSysCode.REQUEST, mappingSysCode);
+      yield takeEvery(syscodeAction.mappingSysCode.REQUEST, mappingSysCode);
     }
   }
 };
 
 const getSites = utilAction.bind(
-  mappingAction.getSites,
-  mappingServices.getSites
+  syscodeAction.getSites,
+  syscodeServices.getSites
 );
 
 const getSysTables = utilAction.bind(
-  mappingAction.getSysTables,
-  mappingServices.getSysTables
+  syscodeAction.getSysTables,
+  syscodeServices.getSysTables
 );
 
 const getSysCodeMappings = utilAction.bind(
-  mappingAction.getSysCodeMappings,
-  mappingServices.getSysCodeMappings
+  syscodeAction.getSysCodeMappings,
+  syscodeServices.getSysCodeMappings
 );
 
 const getSysCodesToMapping = utilAction.bind(
-  mappingAction.getSysCodesToMapping,
-  mappingServices.getSysCodesToMapping
+  syscodeAction.getSysCodesToMapping,
+  syscodeServices.getSysCodesToMapping
 );
 
 const mappingSysCode = utilAction.bind(
-  mappingAction.mappingSysCode,
-  mappingServices.mappingSysCode
+  syscodeAction.mappingSysCode,
+  syscodeServices.mappingSysCode
 );

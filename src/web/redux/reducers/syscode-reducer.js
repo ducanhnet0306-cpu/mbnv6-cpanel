@@ -1,5 +1,5 @@
 import { DEFAULT_MSG, MSG_TYPES, SiteIds } from 'utils';
-import { mappingAction } from 'redux/actions';
+import { syscodeAction } from 'redux/actions';
 
 export const initialState = {
   sites: [],
@@ -16,28 +16,28 @@ export const initialState = {
   mappingSysCode: { loading: false, message: { ...DEFAULT_MSG } }
 };
 
-function mappingReducer(state = initialState, action) {
+function syscodeReducer(state = initialState, action) {
   let { type, error, response } = action;
 
   switch (type) {
     // Get sites.
-    case mappingAction.getSites.REQUEST:
+    case syscodeAction.getSites.REQUEST:
       return { ...state, sites: [] };
 
-    case mappingAction.getSites.SUCCESS: {
+    case syscodeAction.getSites.SUCCESS: {
       const sites = response.filter(s => s.id !== SiteIds.Muaban);
       return { ...state, sites };
     }
 
     // Get systables.
-    case mappingAction.getSysTables.REQUEST:
+    case syscodeAction.getSysTables.REQUEST:
       return { ...state, sysTables: [] };
 
-    case mappingAction.getSysTables.SUCCESS:
+    case syscodeAction.getSysTables.SUCCESS:
       return { ...state, sysTables: response };
 
     // Get SysCode mappings.
-    case mappingAction.getSysCodeMappings.REQUEST:
+    case syscodeAction.getSysCodeMappings.REQUEST:
       return {
         ...state,
         getSysCodeMappings: {
@@ -49,7 +49,7 @@ function mappingReducer(state = initialState, action) {
         }
       };
 
-    case mappingAction.getSysCodeMappings.SUCCESS: {
+    case syscodeAction.getSysCodeMappings.SUCCESS: {
       const { total, items } = response;
       return {
         ...state,
@@ -62,7 +62,7 @@ function mappingReducer(state = initialState, action) {
       };
     }
 
-    case mappingAction.getSysCodeMappings.FAILURE:
+    case syscodeAction.getSysCodeMappings.FAILURE:
       return {
         ...state,
         getSysCodeMappings: {
@@ -73,20 +73,20 @@ function mappingReducer(state = initialState, action) {
       };
 
     // Get SysCodes to mapping.
-    case mappingAction.getSysCodesToMapping.REQUEST:
+    case syscodeAction.getSysCodesToMapping.REQUEST:
       return { ...state, sysCodeToMappings: [] };
 
-    case mappingAction.getSysCodesToMapping.SUCCESS:
+    case syscodeAction.getSysCodesToMapping.SUCCESS:
       return { ...state, sysCodeToMappings: response };
 
     // Process mapping sysCode.
-    case mappingAction.mappingSysCode.REQUEST:
+    case syscodeAction.mappingSysCode.REQUEST:
       return {
         ...state,
         mappingSysCode: { loading: true, message: { ...DEFAULT_MSG } }
       };
 
-    case mappingAction.mappingSysCode.SUCCESS:
+    case syscodeAction.mappingSysCode.SUCCESS:
       return {
         ...state,
         mappingSysCode: {
@@ -95,7 +95,7 @@ function mappingReducer(state = initialState, action) {
         }
       };
 
-    case mappingAction.mappingSysCode.FAILURE:
+    case syscodeAction.mappingSysCode.FAILURE:
       return {
         ...state,
         mappingSysCode: {
@@ -104,7 +104,7 @@ function mappingReducer(state = initialState, action) {
         }
       };
 
-    case mappingAction.RESET_STATE:
+    case syscodeAction.RESET_STATE:
       return { ...initialState };
 
     default:
@@ -112,4 +112,4 @@ function mappingReducer(state = initialState, action) {
   }
 }
 
-export default mappingReducer;
+export default syscodeReducer;

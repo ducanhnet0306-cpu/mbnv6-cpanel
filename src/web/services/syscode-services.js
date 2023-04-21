@@ -4,7 +4,7 @@ import { useApi } from './api';
 const BOT_API_URL = process.env.BOT_API_URL + '/v1/';
 const usePrivateApi = () => useApi(BOT_API_URL, true);
 
-export const mappingServices = {
+export const syscodeServices = {
   getSites: () => usePrivateApi().get(`sites`),
   getSysTables: p => usePrivateApi().get('systables/by-site-id/' + p.site_id),
   getSysCodeMappings: p =>
