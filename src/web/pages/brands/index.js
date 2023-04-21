@@ -95,9 +95,9 @@ const Brands = () => {
     setIdBuildUrl(id);
   };
   const onConfirmBuildUrl = id => {
-    dispatch(brandAction.buildUrl.request({ id }));
     setOpenBuildUrlConfirmation(false);
     toast.success('Đang thực hiện build url');
+    dispatch(brandAction.buildUrl.request({ id }));
   };
   const onCancelBuildUrl = () => {
     setOpenBuildUrlConfirmation(false);
