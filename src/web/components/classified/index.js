@@ -936,12 +936,6 @@ const Classified = ({ isClassifiedWaitForReview }) => {
       params.offset = offset;
       params.limit = limit;
 
-      // router.push(
-      //   { pathname: '/classifieds', hash: stringify(params) },
-      //   undefined,
-      //   { shallow: true }
-      // );
-
       dispatch(classifiedAction.getClassifieds.request(params));
       localStorage.setItem(FilterKeys.Classifieds, JSON.stringify(params));
     } else {
