@@ -66,7 +66,7 @@ const Brands = () => {
   const [idToDelete, setIdToDelete] = useState(null);
   const [idBuildUrl, setIdBuildUrl] = useState(null);
   const [brandId, setBrandId] = useState(null);
-  const [type, setType] = useState(null);
+  const [typeBuildUrl, setTypeBuildUrl] = useState(null);
   const {
     cpanelBrandsByParentId,
     brandCategoriesParent,
@@ -97,11 +97,11 @@ const Brands = () => {
     setIdBuildUrl(id);
   };
   const onConfirmBuildUrl = id => {
-    if (type === 'brand') {
-      dispatch(brandAction.buildUrl.success({ brand_id: id, model_id: 0 }));
-    } else if (type === 'model') {
+    if (typeBuildUrl === 'brand') {
+      dispatch(brandAction.buildUrl.request({ brand_id: id, model_id: 0 }));
+    } else if (typeBuildUrl === 'model') {
       dispatch(
-        brandAction.buildUrl.success({ brand_id: brandId, model_id: id })
+        brandAction.buildUrl.request({ brand_id: brandId, model_id: id })
       );
     }
     setOpenBuildUrlConfirmation(false);
@@ -324,7 +324,7 @@ const Brands = () => {
         setBrandId(params.brand_id);
       }
       if (params.type) {
-        setType(params.type);
+        setTypeBuildUrl(params.type);
       }
       setInput({
         ...params
