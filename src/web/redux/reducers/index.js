@@ -69,6 +69,7 @@ import crmRoleReducer from './crm-role-reducer';
 import userTaskReducer from './user-task-reducer';
 import taskTypeStatusReducer from './task-type-status-reducer';
 import statStaffsReducer from './stat-staffs-reducer';
+import locationReducer from './location-reducer';
 
 const rootReducer = combineReducers({
   city: cityReducer,
@@ -140,7 +141,8 @@ const rootReducer = combineReducers({
   crmRole: crmRoleReducer,
   userTask: userTaskReducer,
   taskTypeStatus: taskTypeStatusReducer,
-  statStaffs: statStaffsReducer
+  statStaffs: statStaffsReducer,
+  location: locationReducer
 });
 
 export default rootReducer;
