@@ -65,8 +65,6 @@ const Brands = () => {
     useState(false);
   const [idToDelete, setIdToDelete] = useState(null);
   const [idBuildUrl, setIdBuildUrl] = useState(null);
-  const [brandId, setBrandId] = useState(null);
-  const [typeBuildUrl, setTypeBuildUrl] = useState(null);
   const {
     cpanelBrandsByParentId,
     brandCategoriesParent,
@@ -97,13 +95,7 @@ const Brands = () => {
     setIdBuildUrl(id);
   };
   const onConfirmBuildUrl = id => {
-    if (typeBuildUrl === 'brand') {
-      dispatch(brandAction.buildUrl.request({ brand_id: id, model_id: 0 }));
-    } else if (typeBuildUrl === 'model') {
-      dispatch(
-        brandAction.buildUrl.request({ brand_id: brandId, model_id: id })
-      );
-    }
+    dispatch(brandAction.buildUrl.request({ id }));
     setOpenBuildUrlConfirmation(false);
     toast.success('Đang thực hiện build url');
   };
@@ -114,7 +106,7 @@ const Brands = () => {
 
   const columns = [
     {
-      label: 'STT ',
+      label: 'STT',
       id: 'index',
       minWidth: 70
     },
@@ -197,7 +189,6 @@ const Brands = () => {
                 pathname: '/brands',
                 hash: stringify({
                   ...newInput,
-                  brand_id: id,
                   brandChild: JSON.stringify(newInput.brandChild)
                 })
               },
@@ -319,12 +310,6 @@ const Brands = () => {
       }
       if (params.is_enable) {
         setIsEnable(params.is_enable);
-      }
-      if (params.brand_id) {
-        setBrandId(params.brand_id);
-      }
-      if (params.type) {
-        setTypeBuildUrl(params.type);
       }
       setInput({
         ...params
@@ -600,7 +585,7 @@ function ModelBulkAdd({ categoryId, input, onSuccess }) {
   return (
     <>
       <CustomButton
-        content="Thêm mới đồng loạt   "
+        content="Thêm mới đồng loạt"
         size="small"
         theme="buttonCreateSm"
         onClick={() => dialog.show()}
