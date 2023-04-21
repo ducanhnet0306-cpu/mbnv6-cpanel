@@ -255,6 +255,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
   }, []);
 
   useEffect(() => {
+    const dataFilter = localStorage.getItem(FilterKeys.Classifieds);
     if (location.hash) {
       let notFetchData = false;
       let params = parseHashLocation(location.hash, ['keyword']);
@@ -283,6 +284,8 @@ const Classified = ({ isClassifiedWaitForReview }) => {
       fetchClassifieds(params, params.offset, params.limit);
     } else if (isClassifiedWaitForReview) {
       fetchClassifieds();
+    } else if (dataFilter) {
+      dispatch(classifiedAction.getClassifieds.request(JSON.parse(dataFilter)));
     } else {
       setRangeDate(defaultRangeDate);
     }
@@ -344,6 +347,9 @@ const Classified = ({ isClassifiedWaitForReview }) => {
       setValue('keyword_type', 'userId');
       setValue('keyword', userId);
       setGetUserId(false);
+
+      const data = getValues();
+      fetchClassifieds(data, data.offset, data.limit);
     }
   }, [userId]);
 
@@ -355,25 +361,6 @@ const Classified = ({ isClassifiedWaitForReview }) => {
       }
     }
   }, [getByPhone.user]);
-
-  useEffect(() => {
-    const dataFilter = localStorage.getItem(FilterKeys.Classifieds);
-    if (location.hash) {
-      let params = parseHashLocation(location.hash, ['keyword']);
-      reset(params);
-      setRangeDate({
-        error: false,
-        keyDate: params.key_date,
-        beginDate: params.start_date,
-        endDate: params.end_date
-      });
-      fetchClassifieds(params, params.offset, params.limit);
-    } else if (dataFilter) {
-      dispatch(classifiedAction.getClassifieds.request(JSON.parse(dataFilter)));
-    } else {
-      setRangeDate(defaultRangeDate);
-    }
-  }, []);
 
   const clickShowPostTime = row => {
     setClassified(row);
