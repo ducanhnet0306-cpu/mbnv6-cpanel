@@ -65,6 +65,8 @@ const Brands = () => {
     useState(false);
   const [idToDelete, setIdToDelete] = useState(null);
   const [idBuildUrl, setIdBuildUrl] = useState(null);
+  const [brandId, setBrandId] = useState(null);
+  const [type, setType] = useState(null);
   const {
     cpanelBrandsByParentId,
     brandCategoriesParent,
@@ -95,8 +97,14 @@ const Brands = () => {
     setIdBuildUrl(id);
   };
   const onConfirmBuildUrl = id => {
+    if (type === 'brand') {
+      dispatch(brandAction.buildUrl.success({ brand_id: id, model_id: 0 }));
+    } else if (type === 'model') {
+      dispatch(
+        brandAction.buildUrl.success({ brand_id: brandId, model_id: id })
+      );
+    }
     setOpenBuildUrlConfirmation(false);
-    dispatch(brandAction.buildUrl.success({ brand_id: id, model_id: 0 }));
     toast.success('Đang thực hiện build url');
   };
   const onCancelBuildUrl = () => {
@@ -189,6 +197,7 @@ const Brands = () => {
                 pathname: '/brands',
                 hash: stringify({
                   ...newInput,
+                  brand_id: id,
                   brandChild: JSON.stringify(newInput.brandChild)
                 })
               },
@@ -310,6 +319,12 @@ const Brands = () => {
       }
       if (params.is_enable) {
         setIsEnable(params.is_enable);
+      }
+      if (params.brand_id) {
+        setBrandId(params.brand_id);
+      }
+      if (params.type) {
+        setType(params.type);
       }
       setInput({
         ...params
