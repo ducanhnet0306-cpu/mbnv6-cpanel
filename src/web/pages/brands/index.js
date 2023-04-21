@@ -61,7 +61,10 @@ const Brands = () => {
   const [isEnable, setIsEnable] = useState(0);
   const [categoryId, setCategoryId] = useState(0);
   const [openConfirmation, setOpenConfirmation] = useState(false);
+  const [openBuildUrlConfirmation, setOpenBuildUrlConfirmation] =
+    useState(false);
   const [idToDelete, setIdToDelete] = useState(null);
+  const [idBuildUrl, setIdBuildUrl] = useState(null);
   const {
     cpanelBrandsByParentId,
     brandCategoriesParent,
@@ -87,9 +90,23 @@ const Brands = () => {
     setIdToDelete(null);
   };
 
+  const onBuildUrl = id => {
+    setOpenBuildUrlConfirmation(true);
+    setIdBuildUrl(id);
+  };
+  const onConfirmBuildUrl = id => {
+    setOpenBuildUrlConfirmation(false);
+    dispatch(brandAction.buildUrl.success({ brand_id: id, model_id: 0 }));
+    toast.success('Đang thực hiện build url');
+  };
+  const onCancelBuildUrl = () => {
+    setOpenBuildUrlConfirmation(false);
+    setIdBuildUrl(null);
+  };
+
   const columns = [
     {
-      label: 'STT',
+      label: 'STT ',
       id: 'index',
       minWidth: 70
     },
@@ -145,6 +162,11 @@ const Brands = () => {
     return (
       <Stack direction="row" spacing={1} justifyContent="flex-end">
         <ButtonMain
+          content="Build Url"
+          size="small"
+          onClick={() => onBuildUrl(id)}
+        />
+        <ButtonSecondary
           content="Model"
           size="small"
           onClick={() => {
@@ -351,7 +373,6 @@ const Brands = () => {
       }
     >
       <BackdropLoading loading={loading} />
-
       <Stack direction="row" spacing={2} sx={{ marginBottom: 1 }}>
         <FormControl size={defaultSize} sx={defaultSx}>
           <InputLabel id="status">Trạng thái</InputLabel>
@@ -441,7 +462,6 @@ const Brands = () => {
           }}
         />
       </Stack>
-
       {input?.brandChild !== undefined && input.brandChild.length > 0 && (
         <Breadcrumbs
           separator="›"
@@ -479,7 +499,6 @@ const Brands = () => {
           ))}
         </Breadcrumbs>
       )}
-
       <Box
         fullWidth
         isPadding={false}
@@ -503,6 +522,14 @@ const Brands = () => {
         data={idToDelete}
         onConfirm={onConfirmDelete}
         onCancel={onCancelDelete}
+      />
+      <Confirmation
+        title="Xác nhận Build Url"
+        content="Bạn chắc chắn muốn Build Url?"
+        open={openBuildUrlConfirmation}
+        data={idBuildUrl}
+        onConfirm={onConfirmBuildUrl}
+        onCancel={onCancelBuildUrl}
       />
     </Page>
   );
@@ -558,7 +585,7 @@ function ModelBulkAdd({ categoryId, input, onSuccess }) {
   return (
     <>
       <CustomButton
-        content="Thêm mới đồng loạt"
+        content="Thêm mới đồng loạt   "
         size="small"
         theme="buttonCreateSm"
         onClick={() => dialog.show()}
