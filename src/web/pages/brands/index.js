@@ -360,6 +360,10 @@ const Brands = () => {
       );
     }
   };
+  const getUrlNameById = () => {
+    const urlName = items.find(x => x.id == idBuildUrl)?.name;
+    return urlName;
+  };
   return (
     <Page
       BreadcrumbRender={
@@ -524,8 +528,8 @@ const Brands = () => {
         onCancel={onCancelDelete}
       />
       <Confirmation
-        title="Xác nhận Build Url"
-        content="Bạn chắc chắn muốn Build Url?"
+        title="Xác nhận"
+        content={`Bạn có muốn Build Url của ${getUrlNameById()}`}
         open={openBuildUrlConfirmation}
         data={idBuildUrl}
         onConfirm={onConfirmBuildUrl}
