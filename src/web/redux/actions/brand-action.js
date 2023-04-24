@@ -38,6 +38,7 @@ export const brandAction = {
   CLEAR_ALL_MODIFY_BRAND: 'BRAND_CLEAR_ALL_MODIFY_BRAND',
   clearAllModifyBrand: () => action(brandAction.CLEAR_ALL_MODIFY_BRAND),
   addBulkModel: { ...createRequestTypes('BRAND_ADD_BULK_MODEL') },
+  buildUrl: { ...createRequestTypes('BRAND_BUILD_URL') },
   clearMsg: {
     type: 'BRAND_CLEAR_MSG',
     clear: attr => ({ type: brandAction.clearMsg.type, attr })
@@ -58,7 +59,8 @@ export const brandAction = {
         saga.watchAddBrand,
         saga.watchUpdateBrand,
         saga.watchGetBrandById,
-        saga.watchAddBulkModel
+        saga.watchAddBulkModel,
+        saga.watchBuildUrl
       ];
       yield utilAction.watchAll(items);
     },
@@ -114,6 +116,9 @@ export const brandAction = {
     },
     *watchAddBulkModel() {
       yield takeEvery(brandAction.addBulkModel.REQUEST, addBulkModel);
+    },
+    *watchBuildUrl() {
+      yield takeEvery(brandAction.buildUrl.REQUEST, buildUrl);
     }
   }
 };
@@ -167,3 +172,5 @@ const addBulkModel = utilAction.bind(
   brandAction.addBulkModel,
   brandServices.addBulkModel
 );
+
+const buildUrl = utilAction.bind(brandAction.buildUrl, brandServices.buildUrl);
