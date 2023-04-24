@@ -287,7 +287,8 @@ export const FilterKeys = {
   serviceOffers: 'service-offers',
   MoitStats: 'moit-stats',
   Leads: 'leads',
-  WorkerStatistic: 'worker-statistic'
+  WorkerStatistic: 'worker-statistic',
+  Location: 'locations'
 };
 
 export const PromotionType = {
@@ -296,3 +297,9 @@ export const PromotionType = {
   /** 2 - Tạo mã thưởng. */
   CreateCoupon: 2
 };
+
+export const SiteIds = { Muaban: 1, Mogi: 2, ChoTot: 104 };
+
+export const LocationTypeId = { City: 1, District: 2 };
+
+export const MappingStatus = { All: 0, Mapped: 1, NotMapped: 2 };

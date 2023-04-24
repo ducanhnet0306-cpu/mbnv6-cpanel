@@ -26,7 +26,12 @@ Modal.defaultProps = {
   renderContent: null,
   renderFooter: null,
   isShowButtonClose: false,
-  cssBody: null,
+  cssBody: `
+  ${device.down.sm`
+    max-width: 320px;
+  `}
+  max-width: 800px;
+`,
   onClose: null,
   onOverlayClick: null,
   onButtonCloseClick: null,
@@ -265,7 +270,11 @@ function Modal(props) {
 
   const ModalCustome = () => {
     const handleOverlayClick = e => {
-      if (e.target.className && e.target.className.includes('modal')) {
+      if (
+        e.target.className &&
+        typeof e.target.className === 'string' &&
+        e.target.className.includes('modal')
+      ) {
         if (onOverlayClick) {
           if (onClose) {
             onClose();
