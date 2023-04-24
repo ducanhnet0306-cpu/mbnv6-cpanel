@@ -108,6 +108,10 @@ const ActionLeads = () => {
     }
   }, [deleteSuccess]);
 
+  useEffect(() => {
+    handleClean();
+  }, []);
+
   //-----------Function----------
   const getLead = id => {
     dispatch(leadsAction.getLead.request({ id }));

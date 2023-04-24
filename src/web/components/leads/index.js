@@ -11,9 +11,14 @@ import { useRouter } from 'next/router';
 import { useDispatch, useSelector } from 'react-redux';
 import { BreadCrumb, Page } from 'components/layout/common';
 import { Controller, useForm } from 'react-hook-form';
-import { Checkbox, FormControlLabel, Stack, TextField } from '@mui/material';
-import { defaultDateTimeFormat, MSG_TYPES, websites } from 'utils';
-import { DateTimePicker } from '@mui/lab';
+import {
+  Checkbox,
+  FormControlLabel,
+  Stack,
+  TextField,
+  Typography
+} from '@mui/material';
+import { MSG_TYPES, websites } from 'utils';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { toast } from 'react-toastify';
@@ -36,7 +41,9 @@ const defaultValues = {
   is_pinned: false,
   is_completed: false,
   title: '',
-  remind_at: new Date()
+  remind_at: '',
+  remind_days: 7,
+  is_alert: false
 };
 
 const schema = yup.object().shape({
@@ -47,7 +54,11 @@ const schema = yup.object().shape({
   task_status_id: yup.string().nullable().required('Bạn chưa chọn Trạng thái'),
   is_pinned: yup.bool(),
   is_completed: yup.bool(),
-  title: yup.string().required('Bạn chưa nhập Tiêu đề')
+  title: yup.string().required('Bạn chưa nhập Tiêu đề'),
+  remind_days: yup
+    .number()
+    .typeError('Bạn chưa nhập số ngày hoặc Bạn phải nhập số')
+    .max(99, 'Tối đa 99 ngày')
 });
 
 const LeadsHistoryModify = ({ isAdd }) => {
@@ -79,7 +90,8 @@ const LeadsHistoryModify = ({ isAdd }) => {
     reset,
     watch,
     setValue,
-    formState: { errors }
+    formState: { errors },
+    clearErrors
   } = useForm({
     defaultValues: defaultValues,
     resolver: yupResolver(schema),
@@ -192,6 +204,15 @@ const LeadsHistoryModify = ({ isAdd }) => {
       }
     }
   }, [userTask]);
+
+  useEffect(() => {
+    if (watch('is_alert')) {
+      setValue('remind_days', 7);
+    } else {
+      setValue('remind_days', 0);
+      clearErrors('remind_days');
+    }
+  }, [watch('is_alert')]);
 
   //-----------Functions------------
   const onSubmit = data => {
@@ -354,21 +375,61 @@ const LeadsHistoryModify = ({ isAdd }) => {
               )}
             />
 
-            <Controller
-              name="remind_at"
-              control={control}
-              render={({ field }) => (
-                <DateTimePicker
-                  {...field}
-                  label="Thời gian nhắc nhở"
-                  inputFormat={defaultDateTimeFormat}
-                  onChange={newDate => field.onChange(newDate)}
-                  renderInput={params => (
-                    <TextField {...params} size={defaultSize} sx={defaultSx} />
-                  )}
-                />
+            <Stack direction="row">
+              <FormControlLabel
+                sx={{ marginRight: '5px' }}
+                control={
+                  <Controller
+                    name="is_alert"
+                    control={control}
+                    render={({ field }) => (
+                      <Checkbox
+                        {...field}
+                        checked={field.value}
+                        onChange={e => field.onChange(e.target.checked)}
+                        inputProps={{ 'aria-label': 'controlled' }}
+                        sx={{ width: 50 }}
+                      />
+                    )}
+                  />
+                }
+                label="Nhắc nhở tôi "
+              />
+
+              {watch('is_alert') && (
+                <Stack
+                  direction="row"
+                  justifyContent="center"
+                  alignItems="center"
+                  spacing={1}
+                >
+                  <Typography>sau</Typography>
+                  <Controller
+                    name="remind_days"
+                    control={control}
+                    render={({ field }) => (
+                      <TextField
+                        {...field}
+                        sx={{ width: 45, background: 'white' }}
+                        size={defaultSize}
+                        error={!!errors?.remind_days}
+                        inputProps={{ maxLength: 2 }}
+                      />
+                    )}
+                  />
+                  <Typography>ngày</Typography>
+                </Stack>
               )}
-            />
+            </Stack>
+
+            {errors.remind_days && (
+              <Typography
+                sx={{ textAlign: 'center', background: 'white' }}
+                color="red"
+              >
+                {errors.remind_days?.message}
+              </Typography>
+            )}
 
             <Textarea
               label="Mô tả"

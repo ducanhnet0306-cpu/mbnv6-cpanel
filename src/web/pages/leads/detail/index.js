@@ -52,7 +52,8 @@ const defaultValues = {
   task_status_id: '',
   content: '',
   is_alert: false,
-  remind_at: ''
+  remind_at: '',
+  remind_days: 7
 };
 
 const schema = yup.object().shape({
@@ -61,7 +62,11 @@ const schema = yup.object().shape({
     .string()
     .nullable()
     .required('Bạn chưa chọn Loại công việc'),
-  task_status_id: yup.string().nullable().required('Bạn chưa chọn Trạng thái')
+  task_status_id: yup.string().nullable().required('Bạn chưa chọn Trạng thái'),
+  remind_days: yup
+    .number()
+    .typeError('Bạn chưa nhập số ngày hoặc Bạn phải nhập số')
+    .max(99, 'Tối đa 99 ngày')
 });
 
 const UserTasks = () => {
@@ -93,7 +98,8 @@ const UserTasks = () => {
     setValue,
     reset,
     watch,
-    formState: { isSubmitting, isDirty, errors }
+    formState: { isSubmitting, isDirty, errors },
+    clearErrors
   } = useForm({
     defaultValues: defaultValues,
     resolver: yupResolver(schema),
@@ -171,10 +177,11 @@ const UserTasks = () => {
   }, [leadMessage]);
 
   useEffect(() => {
-    if (watch('is_alert') == true) {
-      setValue('remind_at', new Date());
+    if (watch('is_alert')) {
+      setValue('remind_days', 7);
     } else {
-      setValue('remind_at', '');
+      setValue('remind_days', 0);
+      clearErrors('remind_days');
     }
   }, [watch('is_alert')]);
 
@@ -440,12 +447,11 @@ const UserTasks = () => {
 
                 <Stack
                   direction="row"
-                  spacing={{ xs: 1, sm: 2, md: 2 }}
                   alignItems="center"
                   style={{ width: '50%' }}
                 >
                   <FormControlLabel
-                    sx={{ width: 200 }}
+                    sx={{ marginRight: '5px' }}
                     control={
                       <Controller
                         name="is_alert"
@@ -463,28 +469,39 @@ const UserTasks = () => {
                     }
                     label="Nhắc nhở tôi"
                   />
-                  {watch('is_alert') ? (
-                    <Controller
-                      name="remind_at"
-                      control={control}
-                      render={({ field }) => (
-                        <DateTimePicker
-                          {...field}
-                          label="Thời gian nhắc nhở"
-                          inputFormat={defaultDateTimeFormat}
-                          onChange={newDate => field.onChange(newDate)}
-                          renderInput={params => (
-                            <TextField
-                              {...params}
-                              size={defaultSize}
-                              fullWidth
-                            />
-                          )}
-                        />
-                      )}
-                    />
-                  ) : null}
+
+                  {watch('is_alert') && (
+                    <Stack
+                      direction="row"
+                      justifyContent="center"
+                      alignItems="center"
+                      spacing={1}
+                    >
+                      <Typography>sau</Typography>
+                      <Controller
+                        name="remind_days"
+                        control={control}
+                        render={({ field }) => (
+                          <TextField
+                            {...field}
+                            sx={{ width: 45, background: 'white' }}
+                            size={defaultSize}
+                            error={!!errors?.remind_days}
+                            inputProps={{ maxLength: 2 }}
+                          />
+                        )}
+                      />
+                      <Typography>ngày</Typography>
+                    </Stack>
+                  )}
                 </Stack>
+
+                <Typography
+                  sx={{ textAlign: 'left', background: 'white' }}
+                  color="red"
+                >
+                  {errors.remind_days?.message}
+                </Typography>
 
                 <CustomButton
                   type="submit"
