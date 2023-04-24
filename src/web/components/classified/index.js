@@ -400,6 +400,15 @@ const Classified = ({ isClassifiedWaitForReview }) => {
   const onUpdateService = id =>
     dispatch(classifiedAction.queueUpdateClassifiedService.request({ id }));
 
+  const changeColor = serviceEnd => {
+    const getTimesServiceEnd = new Date(serviceEnd).getTime();
+    if (getTimesServiceEnd > Date.now()) {
+      return 'red';
+    } else {
+      return 'gray';
+    }
+  };
+
   const columns = [
     { label: 'STT', id: 'index', align: 'center', minWidth: 10 },
     {
@@ -485,7 +494,10 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                       Ngày dịch vụ từ: {formatDateTime(row.service_start)}
                     </Typography>
 
-                    <Typography variant="subtitle2" color="gray">
+                    <Typography
+                      variant="subtitle2"
+                      color={() => changeColor(row.service_end)}
+                    >
                       Ngày dịch vụ đến: {formatDateTime(row.service_end)}
                     </Typography>
 
@@ -797,7 +809,10 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                       Ngày dịch vụ từ {formatDateTime(row.service_start)}
                     </Typography>
 
-                    <Typography variant="subtitle1" color="gray">
+                    <Typography
+                      variant="subtitle1"
+                      color={() => changeColor(row.service_end)}
+                    >
                       Ngày dịch vụ đến {formatDateTime(row.service_end)}
                     </Typography>
                   </>
@@ -923,12 +938,6 @@ const Classified = ({ isClassifiedWaitForReview }) => {
     if (!isClassifiedWaitForReview) {
       params.offset = offset;
       params.limit = limit;
-
-      router.push(
-        { pathname: '/classifieds', hash: stringify(params) },
-        undefined,
-        { shallow: true }
-      );
 
       dispatch(classifiedAction.getClassifieds.request(params));
       localStorage.setItem(FilterKeys.Classifieds, JSON.stringify(params));
