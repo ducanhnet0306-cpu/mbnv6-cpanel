@@ -529,7 +529,7 @@ const Brands = () => {
       />
       <Confirmation
         title="Xác nhận"
-        content={`Bạn có chắc chắn muốn Build Url của ${getUrlNameById()}?`}
+        content={`Bạn có chắc chắn muốn Build Url của ${getUrlNameById()} chứ?`}
         open={openBuildUrlConfirmation}
         data={idBuildUrl}
         onConfirm={onConfirmBuildUrl}
