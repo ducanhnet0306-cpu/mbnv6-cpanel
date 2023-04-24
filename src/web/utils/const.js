@@ -288,7 +288,8 @@ export const FilterKeys = {
   MoitStats: 'moit-stats',
   Leads: 'leads',
   WorkerStatistic: 'worker-statistic',
-  Location: 'locations'
+  Location: 'locations',
+  SysCodeMapping: 'syscode-mappings'
 };
 
 export const PromotionType = {

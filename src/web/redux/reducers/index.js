@@ -70,6 +70,7 @@ import userTaskReducer from './user-task-reducer';
 import taskTypeStatusReducer from './task-type-status-reducer';
 import statStaffsReducer from './stat-staffs-reducer';
 import locationReducer from './location-reducer';
+import syscodeReducer from './syscode-reducer';
 
 const rootReducer = combineReducers({
   city: cityReducer,
@@ -142,7 +143,8 @@ const rootReducer = combineReducers({
   userTask: userTaskReducer,
   taskTypeStatus: taskTypeStatusReducer,
   statStaffs: statStaffsReducer,
-  location: locationReducer
+  location: locationReducer,
+  syscode: syscodeReducer
 });
 
 export default rootReducer;
