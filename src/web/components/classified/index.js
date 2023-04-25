@@ -390,7 +390,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
   };
 
   const columns = [
-    { label: 'STT', id: 'index', align: 'center', minWidth: 10 },
+    { label: 'STT', id: 'index', align: 'center', width: 10 },
     {
       id: 'content',
       label: 'Nội Dung',
@@ -426,22 +426,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
               variant="subtitle1"
               sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
             >
-              {isShow ? (
-                <p>{row.body}</p>
-              ) : (
-                <Truncate line="5">
-                  <p>{row.body}</p>
-                </Truncate>
-              )}
-              <Stack alignItems="center" justifyContent="center">
-                <Button color="primary" type="submit" onClick={handleShow}>
-                  {isShow ? (
-                    <KeyboardDoubleArrowUpIcon fontSize="large" />
-                  ) : (
-                    <KeyboardDoubleArrowDownIcon fontSize="large" />
-                  )}
-                </Button>
-              </Stack>
+              <Truncate line="5" data={row.body} />
             </Typography>
           </>
         );

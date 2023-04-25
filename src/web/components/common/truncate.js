@@ -1,9 +1,52 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Text } from 'components/layout/common';
-export function Truncate({ line, children }) {
+import { Button, Stack } from '@mui/material';
+import KeyboardDoubleArrowDownIcon from '@mui/icons-material/KeyboardDoubleArrowDown';
+import KeyboardDoubleArrowUpIcon from '@mui/icons-material/KeyboardDoubleArrowUp';
+
+export function Truncate({ line, data }) {
+  const contentRef = useRef();
+
+  const [isShow, setIsShow] = useState(false);
+  const [isClamped, setIsClamped] = useState(false);
+
+  const handleShow = () => {
+    setIsShow(!isShow);
+  };
+
+  const handleCheckTextClamped = e => {};
+
+  useEffect(() => {
+    const isCheck =
+      contentRef.current.scrollHeight > contentRef.current.clientHeight;
+
+    setIsClamped(isCheck);
+  }, []);
+
   return (
     <>
-      <Text $line={line}>{children}</Text>
+      {isShow ? (
+        <>{data}</>
+      ) : (
+        <Text
+          $line={line}
+          ref={contentRef}
+          onClick={e => handleCheckTextClamped(e)}
+        >
+          {data}
+        </Text>
+      )}
+
+      <Stack alignItems="center" justifyContent="center">
+        <Button color="primary" type="submit" onClick={handleShow}>
+          {isClamped &&
+            (isShow ? (
+              <KeyboardDoubleArrowUpIcon fontSize="large" />
+            ) : (
+              <KeyboardDoubleArrowDownIcon fontSize="large" />
+            ))}
+        </Button>
+      </Stack>
     </>
   );
 }
