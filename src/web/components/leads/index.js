@@ -18,7 +18,7 @@ import {
   TextField,
   Typography
 } from '@mui/material';
-import { MSG_TYPES, websites } from 'utils';
+import { MSG_TYPES, defaultDateFormat, formatDateTime, websites } from 'utils';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { toast } from 'react-toastify';
@@ -29,6 +29,7 @@ import {
 } from 'redux/actions';
 import { useEffect } from 'react';
 import { parse } from 'query-string';
+import { getAfterDate } from 'components/common/date-filter/date';
 
 const defaultSx = { width: '100%', background: 'white' };
 const defaultSize = 'small';
@@ -42,7 +43,7 @@ const defaultValues = {
   is_completed: false,
   title: '',
   remind_at: '',
-  remind_days: 7,
+  remind_days: 0,
   is_alert: false
 };
 
@@ -54,6 +55,7 @@ const schema = yup.object().shape({
   task_status_id: yup.string().nullable().required('Bạn chưa chọn Trạng thái'),
   is_pinned: yup.bool(),
   is_completed: yup.bool(),
+  is_alert: yup.bool(),
   title: yup.string().required('Bạn chưa nhập Tiêu đề'),
   remind_days: yup
     .number()
@@ -200,17 +202,36 @@ const LeadsHistoryModify = ({ isAdd }) => {
   useEffect(() => {
     if (!isAdd) {
       if (userTask) {
-        reset({ ...userTask });
+        if (userTask.remind_days > 0) {
+          reset({ ...userTask, is_alert: true });
+        } else {
+          reset({ ...userTask });
+        }
       }
     }
   }, [userTask]);
 
   useEffect(() => {
-    if (watch('is_alert')) {
-      setValue('remind_days', 7);
+    if (isAdd) {
+      if (watch('is_alert')) {
+        setValue('remind_days', 7);
+      } else {
+        setValue('remind_days', 0);
+        clearErrors('remind_days');
+      }
     } else {
-      setValue('remind_days', 0);
-      clearErrors('remind_days');
+      if (watch('is_alert')) {
+        if (userTask) {
+          if (userTask.remind_days > 0) {
+            setValue('remind_days', userTask.remind_days);
+          } else if (userTask.remind_days == 0) {
+            setValue('remind_days', 7);
+          }
+        }
+      } else {
+        setValue('remind_days', 0);
+        clearErrors('remind_days');
+      }
     }
   }, [watch('is_alert')]);
 
@@ -387,7 +408,6 @@ const LeadsHistoryModify = ({ isAdd }) => {
                         {...field}
                         checked={field.value}
                         onChange={e => field.onChange(e.target.checked)}
-                        inputProps={{ 'aria-label': 'controlled' }}
                         sx={{ width: 50 }}
                       />
                     )}
@@ -417,7 +437,15 @@ const LeadsHistoryModify = ({ isAdd }) => {
                       />
                     )}
                   />
-                  <Typography>ngày</Typography>
+                  <Typography>ngày - </Typography>
+                  <Typography>
+                    (
+                    {formatDateTime(
+                      getAfterDate(watch('remind_days')),
+                      defaultDateFormat
+                    )}
+                    )
+                  </Typography>
                 </Stack>
               )}
             </Stack>

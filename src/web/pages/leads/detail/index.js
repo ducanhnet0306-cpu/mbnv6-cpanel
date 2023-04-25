@@ -24,15 +24,14 @@ import {
   userTaskAction
 } from 'redux/actions';
 import { Controller, useForm } from 'react-hook-form';
-import { formatDateTime } from 'utils';
-import { DateTimePicker } from '@mui/lab';
-import { defaultDateTimeFormat } from 'utils';
+import { defaultDateFormat, formatDateTime } from 'utils';
 import { parse, stringify } from 'query-string';
 import Head from 'next/head';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
 import styled from 'styled-components';
 import Link from 'next/link';
+import { getAfterDate } from 'components/common/date-filter/date';
 
 const defaultSize = 'small';
 const defaultLimit = 5;
@@ -492,6 +491,14 @@ const UserTasks = () => {
                         )}
                       />
                       <Typography>ngày</Typography>
+                      <Typography>
+                        (
+                        {formatDateTime(
+                          getAfterDate(watch('remind_days')),
+                          defaultDateFormat
+                        )}
+                        )
+                      </Typography>
                     </Stack>
                   )}
                 </Stack>
