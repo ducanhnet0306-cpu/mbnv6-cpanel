@@ -14,7 +14,6 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import {
   BackdropLoading,
   CustomButton,
-  Modal,
   SelectFilter,
   SimpleButtonGroup,
   Truncate
@@ -35,14 +34,11 @@ import {
   Stack,
   Typography,
   Autocomplete,
-  InputAdornment,
-  Grid,
   Collapse,
   Dialog,
   DialogTitle,
   DialogActions,
-  DialogContent,
-  DialogContentText
+  DialogContent
 } from '@mui/material';
 import { toast } from 'react-toastify';
 import { DateFilterForm } from 'components/common/date-filter';
@@ -64,12 +60,10 @@ import {
   Page
 } from 'components/layout/common';
 import SimpleTable from 'components/common/simple-table-design';
-import Search from '@mui/icons-material/Search';
 import { UrlConst } from 'resources';
 import { PostTimeDialog } from './post-time-dialog';
 import { useGetCityName, useIsMobile } from 'hooks';
 import RenderCardMobile from 'components/common/card-design';
-import { Close } from '@mui/icons-material';
 import KeyboardDoubleArrowDownIcon from '@mui/icons-material/KeyboardDoubleArrowDown';
 import KeyboardDoubleArrowUpIcon from '@mui/icons-material/KeyboardDoubleArrowUp';
 import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
@@ -81,7 +75,6 @@ const defaultSx = {
 };
 const defaultSxFilterInput = { width: 550 };
 const defaultSize = 'small';
-const defaultSpacing = 3;
 
 const defaultRangeDate = {
   error: false,
@@ -194,7 +187,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
 
   const [openPostTimeDialog, setOpenPostTimeDialog] = useState(false);
   const [classified, setClassified] = useState(null);
-  const [rangeDate, setRangeDate] = useState(undefined);
+  const [rangeDate, setRangeDate] = useState(defaultRangeDate);
   const [categories_1, setCategories_1] = useState([]);
   // user id of phone, from location.hash when get_user_id = 1
   const [getUserId, setGetUserId] = useState(false);
@@ -984,16 +977,14 @@ const Classified = ({ isClassifiedWaitForReview }) => {
           size={defaultSize}
         />
 
-        {rangeDate !== undefined && (
-          <DateFilterForm
-            width={!isMobile ? defaultSxFilterInput.width : defaultSx.width}
-            spacing={{ xs: 1, sm: 2, md: 2 }}
-            direction="column"
-            size={defaultSize}
-            value={rangeDate}
-            onChange={setRangeDate}
-          />
-        )}
+        <DateFilterForm
+          width={!isMobile ? defaultSxFilterInput.width : defaultSx.width}
+          spacing={{ xs: 1, sm: 2, md: 2 }}
+          direction="column"
+          size={defaultSize}
+          value={rangeDate}
+          onChange={setRangeDate}
+        />
 
         <SelectFilter
           label="Website"
