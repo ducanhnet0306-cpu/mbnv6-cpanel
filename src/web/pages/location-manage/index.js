@@ -20,7 +20,6 @@ const defaultSize = 'small';
 const defaultSpacing = 2;
 const defaultSx = { width: 250, background: 'white' };
 const defaultLimit = 100;
-const defaultPage = 1;
 const BC_data = [{ label: 'Quản lý khu vực' }];
 
 const location_types = [
@@ -51,7 +50,6 @@ const LocationManage = () => {
     useSelector(state => state.locationManage);
 
   const [districts, setDistricts] = useState([]);
-  const [curPage, setCurPage] = useState(defaultPage);
   const [openBuildUrlConfirmation, setOpenBuildUrlConfirmation] =
     useState(false);
   const [idBuildUrl, setIdBuildUrl] = useState(null);
@@ -93,7 +91,6 @@ const LocationManage = () => {
         const data = parse(location.hash, { parseNumbers: true });
         defaultCityId = data.city_id;
         defaultDistrictId = data.district_id;
-        setCurPage(data.offset / data.limit + 1);
         reset(data);
         filterData(data, true);
       } else {
@@ -324,7 +321,7 @@ const LocationManage = () => {
           <SimpleTable
             columns={columns}
             rows={locations}
-            page={curPage}
+            page={1 + Math.floor(watch('offset') / defaultLimit)}
             count={Math.ceil(total / defaultLimit)}
             total={total}
             onPageChange={pageChangeHandler}
