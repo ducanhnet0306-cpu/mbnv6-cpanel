@@ -72,16 +72,7 @@ const LocationManage = () => {
   }, [message]);
 
   useEffect(() => {
-    dispatch(
-      locationManageAction.getLocationsByDistrictId.request({
-        district_id: watch('district_id'),
-        location_type: watch('location_type')
-      })
-    );
-  }, []);
-
-  useEffect(() => {
-    if (watch('location_type')) {
+    if (watch('location_type') || watch('location_type') == 0) {
       dispatch(
         locationManageAction.getLocationsByDistrictId.request({
           district_id: watch('district_id'),
