@@ -99,7 +99,7 @@ const dateTypes = [
   { value: 'created', label: 'Ngày tạo' },
   { value: 'upLatest', label: 'Ngày đăng' },
   { value: 'updated', label: 'Ngày sửa' },
-  { value: 'service_end', label: 'Ngày hết hạn dịch vụ' }
+  { value: 'service_end', label: 'Ngày T, T+1' }
 ];
 
 const keywordTypes = [
