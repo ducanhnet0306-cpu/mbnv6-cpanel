@@ -71,17 +71,6 @@ const LocationManage = () => {
     }
   }, [message]);
 
-  useEffect(() => {
-    if (watch('location_type') || watch('location_type') == 0) {
-      dispatch(
-        locationManageAction.getLocationsByDistrictId.request({
-          district_id: watch('district_id'),
-          location_type: watch('location_type')
-        })
-      );
-    }
-  }, [watch('location_type')]);
-
   // Fetch cities config.
   useEffect(() => {
     if (!citiesConfigs) {
@@ -123,6 +112,19 @@ const LocationManage = () => {
       setValue('district_id', defaultDistrictId);
     }
   }, [citiesConfigs]);
+
+  useEffect(() => {
+    if (watch('location_type') || watch('location_type') == 0) {
+      if (watch('district_id')) {
+        dispatch(
+          locationManageAction.getLocationsByDistrictId.request({
+            district_id: watch('district_id'),
+            location_type: watch('location_type')
+          })
+        );
+      }
+    }
+  }, [watch('location_type'), watch('district_id')]);
 
   // Dispatch get location.
   const filterData = (data, isTotal = true) => {

@@ -2,7 +2,7 @@ import { action, createRequestTypes, utilAction } from '.';
 import { locationManageServices } from 'services';
 import { takeEvery } from 'redux-saga/effects';
 
-const PREFIX = 'LOCATION_MANAGE';
+const PREFIX = 'LOCATION_MANAGE_';
 
 export const locationManageAction = {
   getLocations: { ...createRequestTypes(PREFIX + 'GET_LOCATIONS') },
