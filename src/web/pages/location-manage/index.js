@@ -144,9 +144,14 @@ const LocationManage = () => {
       dispatch(locationManageAction.getTotalLocations.request(data));
     }
   };
+
   const onSubmit = data => {
-    // Reset trang đầu tiên.
-    filterData({ ...data }, true);
+    if (!data.location_id) {
+      filterData({ ...data, location_id: 0 }, true);
+      setValue('location_id', 0);
+    } else {
+      filterData({ ...data }, true);
+    }
   };
 
   const pageChangeHandler = () => {
