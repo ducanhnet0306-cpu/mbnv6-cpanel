@@ -380,15 +380,6 @@ const Classified = ({ isClassifiedWaitForReview }) => {
   const onUpdateService = id =>
     dispatch(classifiedAction.queueUpdateClassifiedService.request({ id }));
 
-  const changeColor = serviceEnd => {
-    const getTimesServiceEnd = new Date(serviceEnd).getTime();
-    if (getTimesServiceEnd > Date.now()) {
-      return 'red';
-    } else {
-      return 'gray';
-    }
-  };
-
   const columns = [
     { label: 'STT', id: 'index', align: 'center', width: 10 },
     {
@@ -461,7 +452,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
 
                     <Typography
                       variant="subtitle2"
-                      color={() => changeColor(row.service_end)}
+                      color={row.service_end_color}
                     >
                       Ngày dịch vụ đến: {formatDateTime(row.service_end)}
                     </Typography>
@@ -776,7 +767,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
 
                     <Typography
                       variant="subtitle1"
-                      color={() => changeColor(row.service_end)}
+                      color={row.service_end_color}
                     >
                       Ngày dịch vụ đến {formatDateTime(row.service_end)}
                     </Typography>
