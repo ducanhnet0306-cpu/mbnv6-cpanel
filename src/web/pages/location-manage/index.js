@@ -149,7 +149,7 @@ const LocationManage = () => {
     filterData({ ...data }, true);
   };
 
-  const pageChangeHandler = page => {
+  const pageChangeHandler = () => {
     const data = getValues();
     return v => filterData({ ...data, offset: (v - 1) * defaultLimit }, false);
   };
