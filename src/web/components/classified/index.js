@@ -99,7 +99,7 @@ const dateTypes = [
   { value: 'created', label: 'Ngày tạo' },
   { value: 'upLatest', label: 'Ngày đăng' },
   { value: 'updated', label: 'Ngày sửa' },
-  { value: 'service_end', label: 'Ngày hết hạn dịch vụ' }
+  { value: 'service_end', label: 'Ngày T, T+1' }
 ];
 
 const keywordTypes = [
@@ -380,17 +380,8 @@ const Classified = ({ isClassifiedWaitForReview }) => {
   const onUpdateService = id =>
     dispatch(classifiedAction.queueUpdateClassifiedService.request({ id }));
 
-  const changeColor = serviceEnd => {
-    const getTimesServiceEnd = new Date(serviceEnd).getTime();
-    if (getTimesServiceEnd > Date.now()) {
-      return 'red';
-    } else {
-      return 'gray';
-    }
-  };
-
   const columns = [
-    { label: 'STT', id: 'index', align: 'center', minWidth: 10 },
+    { label: 'STT', id: 'index', align: 'center', width: 10 },
     {
       id: 'content',
       label: 'Nội Dung',
@@ -426,22 +417,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
               variant="subtitle1"
               sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
             >
-              {isShow ? (
-                <p>{row.body}</p>
-              ) : (
-                <Truncate line="5">
-                  <p>{row.body}</p>
-                </Truncate>
-              )}
-              <Stack alignItems="center" justifyContent="center">
-                <Button color="primary" type="submit" onClick={handleShow}>
-                  {isShow ? (
-                    <KeyboardDoubleArrowUpIcon fontSize="large" />
-                  ) : (
-                    <KeyboardDoubleArrowDownIcon fontSize="large" />
-                  )}
-                </Button>
-              </Stack>
+              <Truncate line="5" data={row.body} />
             </Typography>
           </>
         );
@@ -476,7 +452,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
 
                     <Typography
                       variant="subtitle2"
-                      color={() => changeColor(row.service_end)}
+                      color={row.service_end_color}
                     >
                       Ngày dịch vụ đến: {formatDateTime(row.service_end)}
                     </Typography>
@@ -791,7 +767,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
 
                     <Typography
                       variant="subtitle1"
-                      color={() => changeColor(row.service_end)}
+                      color={row.service_end_color}
                     >
                       Ngày dịch vụ đến {formatDateTime(row.service_end)}
                     </Typography>
