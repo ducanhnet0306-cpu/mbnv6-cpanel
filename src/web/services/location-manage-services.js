@@ -9,6 +9,8 @@ export const locationManageServices = {
   getTotalLocations: p =>
     usePrivateApi().get(`locations/total?${stringify(p)}`),
   getLocationsByDistrictId: p =>
-    usePrivateApi().get(`locations/${stringify(p.district_id)}/by-district`),
-  buildUrl: p => usePrivateApi().post(`locations/build-url`, p)
+    usePrivateApi().get(
+      `locations/${p.district_id}/by-district?${stringify(p)}`
+    ),
+  buildUrl: p => usePrivateApi().post(`locations/build-url?${stringify(p)}`)
 };

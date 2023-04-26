@@ -13,7 +13,7 @@ export const initialState = {
 };
 
 export default function locationManageReducer(state = initialState, action) {
-  let { type, response, error } = action;
+  let { type, response, error, p } = action;
 
   switch (type) {
     // GET (totalLocations).
@@ -82,7 +82,6 @@ export default function locationManageReducer(state = initialState, action) {
       return {
         ...state,
         locationsByDistrictId: [],
-        loading: true,
         message: { ...DEFAULT_MSG }
       };
     }
@@ -90,8 +89,7 @@ export default function locationManageReducer(state = initialState, action) {
     case locationManageAction.getLocationsByDistrictId.SUCCESS: {
       return {
         ...state,
-        locationsByDistrictId: response,
-        loading: false
+        locationsByDistrictId: response
       };
     }
 

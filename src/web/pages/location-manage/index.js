@@ -1,6 +1,6 @@
 import { Stack } from '@mui/material';
 import {
-  ButtonSecondary,
+  ButtonMain,
   ComboBox,
   Confirmation,
   CustomButton
@@ -200,13 +200,14 @@ const LocationManage = () => {
         id: 'index',
         label: 'STT',
         align: 'center',
-        minWidth: 150
+        minWidth: 20
       },
-      { id: 'code', label: 'code', align: 'center', minWidth: 150 },
-      { id: 'name', label: 'name', align: 'center', minWidth: 150 },
+      { id: 'code', label: 'code', align: 'center', minWidth: 125 },
+      { id: 'name', label: 'name', align: 'center', minWidth: 125 },
       {
-        id: 'commands',
+        id: 'actions',
         label: 'Thao tác',
+        align: 'center',
         align: 'right',
         render: item => {
           return (
@@ -220,7 +221,6 @@ const LocationManage = () => {
                 size="small"
                 onClick={() => onBuildUrl(item.id)}
               />
-              <ButtonSecondary content="Chi tiết" />
             </Stack>
           );
         }
