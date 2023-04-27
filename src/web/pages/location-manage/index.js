@@ -126,6 +126,7 @@ const LocationManage = () => {
   // Dispatch get location.
   const filterData = (data, isTotal = true) => {
     if (data.offset < 0) data.offset = 0;
+    setValue('offset', data.offset);
     router.push(
       {
         pathname: '/location-manage',
@@ -139,6 +140,11 @@ const LocationManage = () => {
       }
     );
 
+    if (!data.location_id) {
+      data.location_id = 0;
+      setValue('location_id', 0);
+    }
+
     dispatch(locationManageAction.getLocations.request(data));
     if (isTotal) {
       dispatch(locationManageAction.getTotalLocations.request(data));
@@ -146,12 +152,7 @@ const LocationManage = () => {
   };
 
   const onSubmit = data => {
-    if (!data.location_id) {
-      filterData({ ...data, location_id: 0 }, true);
-      setValue('location_id', 0);
-    } else {
-      filterData({ ...data }, true);
-    }
+    filterData({ ...data, offset: 0 }, true);
   };
 
   const pageChangeHandler = () => {
@@ -196,6 +197,19 @@ const LocationManage = () => {
       });
       setValue('district_id', districts[0]?.id);
       setDistricts(districts);
+    }
+  };
+
+  const onChangeLocationType = v => {
+    setValue('location_type', v);
+    if (v || v == 0) {
+      dispatch(
+        locationManageAction.getLocationsByDistrictId.request({
+          district_id: watch('district_id'),
+          location_type: v
+        })
+      );
+      setValue('location_id', 0);
     }
   };
 
@@ -281,7 +295,7 @@ const LocationManage = () => {
                   labelAttribute="label"
                   valueAttribute="value"
                   options={location_types}
-                  onChange={v => setValue('location_type', v)}
+                  onChange={v => onChangeLocationType(v)}
                   value={watch('location_type')}
                   label="Loại khu vực"
                   size={defaultSize}
@@ -329,7 +343,7 @@ const LocationManage = () => {
             page={1 + Math.floor(watch('offset') / defaultLimit)}
             count={Math.ceil(total / defaultLimit)}
             total={total}
-            onPageChange={pageChangeHandler}
+            onPageChange={pageChangeHandler()}
           />
         </Box>
 
