@@ -12,5 +12,5 @@ export const locationManageServices = {
     usePrivateApi().get(
       `locations/${p.district_id}/by-district?${stringify(p)}`
     ),
-  buildUrl: p => usePrivateApi().post(`locations/build-url?${stringify(p)}`)
+  buildUrl: p => usePrivateApi().post(`locations/build-url`, p)
 };
