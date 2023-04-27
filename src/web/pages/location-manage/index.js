@@ -221,8 +221,8 @@ const LocationManage = () => {
         align: 'center',
         minWidth: 20
       },
-      { id: 'code', label: 'code', align: 'center', minWidth: 125 },
-      { id: 'name', label: 'name', align: 'center', minWidth: 125 },
+      { id: 'code', label: 'Code', align: 'center', minWidth: 125 },
+      { id: 'name', label: 'Name', align: 'center', minWidth: 125 },
       {
         id: 'actions',
         label: 'Thao tác',
