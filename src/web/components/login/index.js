@@ -29,6 +29,8 @@ import {
 import GlobalStyle from 'styles/global-style';
 import ReCAPTCHA from 'react-google-recaptcha';
 
+const GoogleRecatpchaSiteKey = process.env.GOOGLE_RECAPTCHA_SITE_KEY;
+
 const defaultValues = {
   phone: '',
   password: '',
@@ -127,10 +129,12 @@ export const Login = () => {
             )}
           </InputWrapper>
 
-          <ReCAPTCHA
-            sitekey={process.env.GOOGLE_RECAPTCHA_SITE_KEY}
-            onChange={onCaptchaChange}
-          />
+          {GoogleRecatpchaSiteKey && (
+            <ReCAPTCHA
+              sitekey={GoogleRecatpchaSiteKey}
+              onChange={onCaptchaChange}
+            />
+          )}
 
           <OtherWrapper>
             <CheckboxWrapper>
