@@ -27,6 +27,14 @@ import {
   TitleWrapper
 } from './styles';
 import GlobalStyle from 'styles/global-style';
+import ReCAPTCHA from 'react-google-recaptcha';
+
+const defaultValues = {
+  phone: '',
+  password: '',
+  remember: false,
+  captcha: 'captcha' // by pass dev.
+};
 
 const loginSchema = yup
   .object()
@@ -60,7 +68,7 @@ export const Login = () => {
   } = useForm({
     resolver: yupResolver(loginSchema),
     mode: 'onBlur',
-    defaultValues: { phone: '', password: '', remember: false }
+    defaultValues
   });
 
   // Effects.
@@ -80,12 +88,16 @@ export const Login = () => {
 
   // Functions.
   const onSubmit = data => {
-    dispatch(userAction.login.request({ ...data, captcha: 'captcha' }));
+    dispatch(userAction.login.request(data));
   };
 
   // const onShowPassword = () => {
   //   setShowPassword(prev => !prev);
   // };
+
+  function onCaptchaChange(captcha) {
+    setValue('captcha', captcha);
+  }
 
   // Render.
   return (
@@ -114,6 +126,11 @@ export const Login = () => {
               <TextErrorWrapper>{errors.password.message}</TextErrorWrapper>
             )}
           </InputWrapper>
+
+          <ReCAPTCHA
+            sitekey={process.env.GOOGLE_RECAPTCHA_SITE_KEY}
+            onChange={onCaptchaChange}
+          />
 
           <OtherWrapper>
             <CheckboxWrapper>
