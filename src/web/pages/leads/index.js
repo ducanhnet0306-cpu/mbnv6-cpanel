@@ -247,8 +247,8 @@ const Leads = () => {
   const handleSourceUrl = item => {
     if (item.source_url) {
       return (
-        <a href={item.source_url} target="_blank">
-          {item.source_url}
+        <a href={item.source_url} target="_blank" style={{ color: 'blue' }}>
+          {item.source_name}
         </a>
       );
     } else {
