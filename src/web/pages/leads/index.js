@@ -244,6 +244,18 @@ const Leads = () => {
     </Link>
   );
 
+  const handleSourceUrl = item => {
+    if (item.source_url) {
+      return (
+        <a href={item.source_url} target="_blank">
+          {item.source_url}
+        </a>
+      );
+    } else {
+      return <>{item.source_name}</>;
+    }
+  };
+
   //Columns
   const columns = [
     { id: 'index', label: 'Stt', minWidth: 20 },
@@ -260,7 +272,12 @@ const Leads = () => {
       render: item => handleClick(item)
     },
     { id: 'email', label: 'Email', minWidth: 70 },
-    { id: 'source_name', label: 'Nguồn Lead', minWidth: 70 },
+    {
+      id: 'source_name',
+      label: 'Nguồn Lead',
+      minWidth: 70,
+      render: item => handleSourceUrl(item)
+    },
     { id: 'status_name', label: 'Trạng thái', minWidth: 70 },
     { id: 'assigned_total', label: 'Lần phân công', minWidth: 50 },
     { id: 'assigned_to_name', label: 'NVCS', minWidth: 70 },
