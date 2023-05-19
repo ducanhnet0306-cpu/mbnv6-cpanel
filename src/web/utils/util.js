@@ -237,3 +237,5 @@ export function downloadBase64File(contentType, base64Data, fileName) {
   downloadLink.download = fileName;
   downloadLink.click();
 }
+
+export const createMarkup = content => ({ __html: content });

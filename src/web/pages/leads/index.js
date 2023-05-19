@@ -244,6 +244,18 @@ const Leads = () => {
     </Link>
   );
 
+  const handleSourceUrl = item => {
+    if (item.source_url) {
+      return (
+        <a href={item.source_url} target="_blank" style={{ color: 'blue' }}>
+          {item.source_name}
+        </a>
+      );
+    } else {
+      return <>{item.source_name}</>;
+    }
+  };
+
   //Columns
   const columns = [
     { id: 'index', label: 'Stt', minWidth: 20 },
@@ -259,10 +271,19 @@ const Leads = () => {
       minWidth: 70,
       render: item => handleClick(item)
     },
-    { id: 'email', label: 'Email', minWidth: 70 },
-    { id: 'source_name', label: 'Nguồn Lead', minWidth: 70 },
+    {
+      id: 'site_name',
+      label: 'Website',
+      minWidth: 70
+    },
+    {
+      id: 'source_name',
+      label: 'Nguồn Lead',
+      minWidth: 70,
+      render: item => handleSourceUrl(item)
+    },
     { id: 'status_name', label: 'Trạng thái', minWidth: 70 },
-    { id: 'assigned_total', label: 'Lần phân công', minWidth: 50 },
+    { id: 'assigned_total', label: 'Phân công', minWidth: 50 },
     { id: 'assigned_to_name', label: 'NVCS', minWidth: 70 },
     {
       id: 'assigned_at',
@@ -270,14 +291,6 @@ const Leads = () => {
       minWidth: 100,
       render: item => {
         return <>{formatDateTime(item.assigned_at, dateTimeFormatForUpdate)}</>;
-      }
-    },
-    {
-      id: 'created',
-      label: 'Ngày tạo',
-      minWidth: 100,
-      render: item => {
-        return <>{formatDateTime(item.created, dateTimeFormatForUpdate)}</>;
       }
     },
     {
