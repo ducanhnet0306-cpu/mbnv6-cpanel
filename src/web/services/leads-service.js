@@ -11,5 +11,12 @@ export const leadsService = {
   getLead: p => usePrivateApi().get(`leads/${p.id}/detail`),
   getTotalLeads: p => usePrivateApi().get(`leads/total?${stringify(p)}`),
   getStatusLead: p => usePrivateApi().get(`leads/status`),
-  getSourceLead: p => usePrivateApi().get(`leads/sources`)
+  getSourceLead: p => usePrivateApi().get(`leads/sources`),
+  getStatusStatistics: p => usePrivateApi().get(`leads/status-statistics`),
+  postLockLead: p => usePrivateApi().post(`leads/lock`, p),
+  postTransferLead: p => usePrivateApi().post(`leads/transfer`, p),
+  getLeadsManage: p =>
+    usePrivateApi().get(`leads/manage/listing?${stringify(p)}`),
+  getTotalLeadsManage: p =>
+    usePrivateApi().get(`leads/manage/total?${stringify(p)}`)
 };

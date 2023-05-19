@@ -11,6 +11,7 @@ import {
 import { useDispatch, useSelector } from 'react-redux';
 import { defaultDateFormat, formatDateTime, timeDateFormat } from 'utils';
 import {
+  leadsAction,
   statStaffsAction,
   statTypeAction,
   userCpanelAction
@@ -47,8 +48,10 @@ const Dashboard = () => {
   const { statTypes } = useSelector(state => state.statType);
   const { statStaffs } = useSelector(state => state.statStaffs);
   const { getCpanel } = useSelector(state => state.userCpanel);
+  const { statusStatistics } = useSelector(state => state.lead);
 
   const { result } = getCpanel;
+  const { resultsStatusStatistics, totalStatusStatistics } = statusStatistics;
 
   /** Effects */
   useEffect(() => {
@@ -56,6 +59,14 @@ const Dashboard = () => {
     fetchUserInfoCpanel();
     fetchStatStaffs();
   }, []);
+
+  useEffect(() => {
+    if (result) {
+      if (result.is_sales_lead) {
+        fetchStatusStatistics();
+      }
+    }
+  }, [result]);
 
   /** Functions */
   const fetchStatTypes = () => {
@@ -68,6 +79,10 @@ const Dashboard = () => {
 
   const fetchUserInfoCpanel = () => {
     dispatch(userCpanelAction.getCpanel.request({ user_id: self.id }));
+  };
+
+  const fetchStatusStatistics = () => {
+    dispatch(leadsAction.getStatusStatistics.request());
   };
 
   const getStatTypesNameById = id => {
@@ -124,70 +139,112 @@ const Dashboard = () => {
           </List>
         </Stack>
 
-        <Stack
-          mt={2}
-          sx={{ background: 'white', borderRadius: '10px', boxShadow: 3 }}
-        >
-          <List disablePadding>
-            <ListTitle>
-              <DateRangeIcon sx={{ mr: 1 }} />
+        {statStaffs.length > 0 && (
+          <Stack
+            mt={2}
+            sx={{ background: 'white', borderRadius: '10px', boxShadow: 3 }}
+          >
+            <List disablePadding>
+              <ListTitle>
+                <DateRangeIcon sx={{ mr: 1 }} />
 
-              <ListItemText
-                primary="Công việc"
-                primaryTypographyProps={{ fontWeight: 600, fontSize: '18px' }}
-              />
-            </ListTitle>
+                <ListItemText
+                  primary="Công việc"
+                  primaryTypographyProps={{ fontWeight: 600, fontSize: '18px' }}
+                />
+              </ListTitle>
 
-            <Collapse in={true} unmountOnExit>
-              {statStaffs &&
-                statStaffs.map(item => {
-                  return (
-                    <List disablePadding>
-                      <Stack
-                        direction="row"
-                        pl={4}
-                        spacing={2}
-                        alignItems="center"
-                      >
-                        <FontStyle>
-                          {item.stat_type_id === AccountWarm
-                            ? getStatTypesNameById(AccountWarm)
-                            : item.stat_type_id === AccountT1
-                            ? getStatTypesNameById(AccountT1)
-                            : ''}
-                        </FontStyle>
+              <Collapse in={true} unmountOnExit>
+                {statStaffs &&
+                  statStaffs.map(item => {
+                    return (
+                      <List disablePadding>
+                        <Stack
+                          direction="row"
+                          pl={4}
+                          spacing={2}
+                          alignItems="center"
+                        >
+                          <FontStyle>
+                            {item.stat_type_id === AccountWarm
+                              ? getStatTypesNameById(AccountWarm)
+                              : item.stat_type_id === AccountT1
+                              ? getStatTypesNameById(AccountT1)
+                              : ''}
+                          </FontStyle>
 
-                        {item.stat_type_id == AccountWarm ? (
-                          <IconButton onClick={() => handleClick('warm-up')}>
-                            <OpenInNewIcon />
-                          </IconButton>
-                        ) : item.stat_type_id == AccountT1 ? (
-                          <IconButton
-                            onClick={() => handleClick('service-offer')}
-                          >
-                            <OpenInNewIcon />
-                          </IconButton>
-                        ) : (
-                          ''
-                        )}
-                      </Stack>
+                          {item.stat_type_id == AccountWarm ? (
+                            <IconButton onClick={() => handleClick('warm-up')}>
+                              <OpenInNewIcon />
+                            </IconButton>
+                          ) : item.stat_type_id == AccountT1 ? (
+                            <IconButton
+                              onClick={() => handleClick('service-offer')}
+                            >
+                              <OpenInNewIcon />
+                            </IconButton>
+                          ) : (
+                            ''
+                          )}
+                        </Stack>
 
-                      <Stack ml={6}>
-                        <Typography variant="subtitle1">
-                          Từ {formatDateTime(startDay, timeDateFormat)} đến{' '}
-                          {formatDateTime(endDay, timeDateFormat)}
+                        <Stack ml={6}>
+                          <Typography variant="subtitle1">
+                            Từ {formatDateTime(startDay, timeDateFormat)} đến{' '}
+                            {formatDateTime(endDay, timeDateFormat)}
+                          </Typography>
+
+                          <Typography variant="subtitle1">
+                            Số lượng: {item.quantity_display}
+                          </Typography>
+                        </Stack>
+                      </List>
+                    );
+                  })}
+              </Collapse>
+            </List>
+          </Stack>
+        )}
+
+        {result && result.is_sales_lead && (
+          <Stack
+            mt={2}
+            sx={{ background: 'white', borderRadius: '10px', boxShadow: 3 }}
+          >
+            <List disablePadding>
+              <ListTitle>
+                <AccountCircleIcon sx={{ mr: 1 }} />
+
+                <ListItemText
+                  primary="Công việc Lead"
+                  primaryTypographyProps={{ fontWeight: 600, fontSize: '18px' }}
+                />
+              </ListTitle>
+
+              <Stack ml={4}>
+                <Stack direction="row" spacing={2}>
+                  {resultsStatusStatistics &&
+                    resultsStatusStatistics.map(item => {
+                      return (
+                        <Typography variant="subtitle1" key={item.status_id}>
+                          {item.status_name}: {item.quantity}
                         </Typography>
+                      );
+                    })}
+                </Stack>
 
-                        <Typography variant="subtitle1">
-                          Số lượng: {item.quantity_display}
-                        </Typography>
-                      </Stack>
-                    </List>
-                  );
-                })}
-            </Collapse>
-          </List>
-        </Stack>
+                {totalStatusStatistics && (
+                  <Typography variant="subtitle1">
+                    <span style={{ fontWeight: 'bold' }}>
+                      Số lượng phân bổ:{' '}
+                    </span>
+                    {totalStatusStatistics}
+                  </Typography>
+                )}
+              </Stack>
+            </List>
+          </Stack>
+        )}
       </Stack>
 
       {/** Anything else */}

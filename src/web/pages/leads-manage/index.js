@@ -1,0 +1,417 @@
+import React, { useEffect, useState } from 'react';
+import Head from 'next/head';
+import {
+  BackdropLoading,
+  ButtonMain,
+  ButtonSecondary,
+  ComboBox,
+  CustomButton,
+  PhoneInput,
+  SimpleTable
+} from 'components/common';
+import { Box, BreadCrumb, Page } from 'components/layout/common';
+import {
+  Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  Stack,
+  TextField,
+  Typography,
+  Box as BoxMUI
+} from '@mui/material';
+import { Controller, useForm } from 'react-hook-form';
+import { useDispatch, useSelector } from 'react-redux';
+import { useIsMobile } from 'hooks';
+import { resources } from 'resources';
+import { yupResolver } from '@hookform/resolvers/yup';
+import * as yup from 'yup';
+import { crmRoleAction, leadsAction } from 'redux/actions';
+import { toast } from 'react-toastify';
+import { FilterKeys, MSG_TYPES } from 'utils';
+
+const defaultSx = { width: 250, background: 'white' };
+const defaultSize = 'small';
+const defaultLimit = 20;
+const defaultGroupSx = { width: 350, background: 'white' };
+
+const defaultValues = {
+  phone: '',
+  offset: 0,
+  limit: defaultLimit,
+  manage_group_id: 0
+};
+
+const schema = yup.object({
+  phone: yup.string().matches(/(^$)||\d/, resources.common.phoneIsInvalidLength)
+});
+
+const LeadsManage = () => {
+  const dispatch = useDispatch();
+  const isMobile = useIsMobile();
+
+  const [isOpenLockLead, setIsOpenLockLead] = useState(false);
+  const [isOpenTransferLead, setIsOpenTransferLead] = useState(false);
+  const [numberOfDay, setNumberOfDay] = useState(0);
+  const [userIdForLock, setUserIdForLock] = useState();
+  const [userIdForTransfer, setUserIdForTransfer] = useState();
+  const [idOfStaff, setIdOfStaff] = useState();
+  const [quantity, setQuantity] = useState();
+
+  const { compactCpanels } = useSelector(state => state.user);
+  const {
+    lockLeadSuccess,
+    transferLeadSuccess,
+    loading,
+    message,
+    leadsManage,
+    totalLeadsManage
+  } = useSelector(state => state.lead);
+  const { crmRoles } = useSelector(x => x.crmRole);
+
+  const {
+    setValue,
+    watch,
+    reset,
+    handleSubmit,
+    control,
+    formState: { errors },
+    getValues
+  } = useForm({
+    defaultValues,
+    resolver: yupResolver(schema),
+    mode: 'onBlur'
+  });
+
+  //-----------------------Effects-------------------------
+  useEffect(() => {
+    const data = getValues();
+    if (lockLeadSuccess) {
+      setIsOpenLockLead(false);
+      fetchData(data);
+    }
+  }, [lockLeadSuccess]);
+
+  useEffect(() => {
+    if (transferLeadSuccess) {
+      setIsOpenTransferLead(false);
+    }
+  }, [transferLeadSuccess]);
+
+  // Handle message
+  useEffect(() => {
+    const { type, content } = message;
+    if (type) {
+      toast(content, { type });
+      handleCleanMessage;
+    }
+
+    if (type === MSG_TYPES.SUCCESS) {
+      setIdOfStaff('');
+    }
+  }, [message]);
+
+  useEffect(() => {
+    handleCleanMessage();
+  }, []);
+
+  useEffect(() => {
+    const dataFilter = JSON.parse(localStorage.getItem(FilterKeys.LeadsManage));
+    const data = getValues();
+
+    if (dataFilter) {
+      fetchData(dataFilter);
+      reset({ ...dataFilter });
+    } else {
+      fetchData(data);
+    }
+  }, []);
+
+  useEffect(() => {
+    dispatch(crmRoleAction.getCrmRoles.request());
+  }, []);
+
+  //-----------------------Functions-------------------------
+  const onSubmit = data => {
+    fetchData({ ...data, offset: 0 });
+  };
+
+  const handlePageChange = () => {
+    const data = getValues();
+    return v => fetchData({ ...data, offset: (v - 1) * defaultLimit }, false);
+  };
+
+  const handleCleanMessage = () => {
+    dispatch(leadsAction.cleanMessage());
+  };
+
+  const fetchData = (data, isTotal = true) => {
+    if (data.offset < 0) data.offset = 0;
+    setValue('offset', data.offset);
+
+    dispatch(leadsAction.getLeadsManage.request(data));
+    localStorage.setItem(FilterKeys.LeadsManage, JSON.stringify(data));
+
+    if (isTotal) {
+      dispatch(leadsAction.getTotalLeadsManage.request(data));
+    }
+  };
+
+  // Khóa nhận Lead
+  const openLockLead = item => {
+    setIsOpenLockLead(true);
+    setUserIdForLock(item.user_id);
+  };
+
+  const handleCloseLockLead = () => {
+    setIsOpenLockLead(false);
+  };
+
+  const handleLockLead = () => {
+    dispatch(
+      leadsAction.postLockLead.request({
+        lock_user_id: userIdForLock,
+        lock_days: numberOfDay
+      })
+    );
+  };
+
+  const handleChangeNumberOfDay = e => {
+    setNumberOfDay(e.target.value);
+  };
+  // END
+
+  // Chuyển Lead
+  const openTransferLead = item => {
+    setIsOpenTransferLead(true);
+    setUserIdForTransfer(item.user_id);
+  };
+
+  const handleCloseTransferLead = () => {
+    setIsOpenTransferLead(false);
+  };
+
+  const handleChangeStaff = e => {
+    setIdOfStaff(e);
+  };
+
+  const handleChangeQuantity = e => {
+    setQuantity(e.target.value);
+  };
+
+  const handleTransferLead = () => {
+    dispatch(
+      leadsAction.postTransferLead.request({
+        from_user_id: userIdForTransfer,
+        to_user_id: idOfStaff,
+        quantity: quantity
+      })
+    );
+  };
+  //END
+
+  const renderButtonFunctions = item => {
+    return (
+      <>
+        <Stack
+          direction="row"
+          spacing={2}
+          alignItems="center"
+          justifyContent="flex-end"
+        >
+          <ButtonMain
+            content="Khóa nhận Lead"
+            onClick={() => openLockLead(item)}
+          />
+          <ButtonSecondary
+            content="Chuyển Lead"
+            onClick={() => openTransferLead(item)}
+          />
+        </Stack>
+      </>
+    );
+  };
+
+  //Columns
+  const columns = [
+    { id: 'index', label: 'Stt', minWidth: 20 },
+    { id: 'group_name', label: 'Nhóm', minWidth: 70 },
+    { id: 'full_name', label: 'Họ và tên', minWidth: 100 },
+    { id: 'phone', label: 'Số điện thoại', minWidth: 70 },
+    { id: 'crm_lead_lock_display', label: 'Khóa nhận Lead', minWidth: 120 },
+    {
+      id: 'functions',
+      label: 'Thao tác',
+      align: 'right',
+      render: item => renderButtonFunctions(item)
+    }
+  ];
+
+  return (
+    <>
+      <Head>
+        <title>Quản lý Leads</title>
+      </Head>
+
+      <BackdropLoading loading={loading} />
+
+      <Page
+        BreadcrumbRender={<BreadCrumb options={[{ label: 'Quản lý Leads' }]} />}
+      >
+        <form onSubmit={handleSubmit(onSubmit)}>
+          <Stack
+            direction={isMobile ? 'column' : 'row'}
+            spacing={{ xs: 1, sm: 2, md: 2 }}
+            alignItems={isMobile && 'center'}
+          >
+            <ComboBox
+              sx={defaultGroupSx}
+              labelAttribute="name"
+              valueAttribute="id"
+              renderOption={(props, option) => (
+                <BoxMUI component="li" {...props}>
+                  {option['name_display']}
+                </BoxMUI>
+              )}
+              options={crmRoles}
+              label="Nhóm"
+              onChange={v => setValue('manage_group_id', v)}
+              value={watch('manage_group_id')}
+              error={watch('manage_group_id') === null}
+              helperText={
+                watch('manage_group_id') === null && 'Vui lòng chọn Nhóm'
+              }
+              size={defaultSize}
+            />
+
+            <Controller
+              name="phone"
+              control={control}
+              render={({ field }) => (
+                <PhoneInput
+                  {...field}
+                  label="Số điện thoại"
+                  size={defaultSize}
+                  sx={defaultSx}
+                  error={!!errors.phone}
+                  helperText={errors.phone ? errors.phone.message : ''}
+                />
+              )}
+            />
+
+            <CustomButton
+              content="Tìm kiếm"
+              type="submit"
+              theme="buttonSearchSm"
+              showOnlyStartIcon={isMobile}
+            />
+          </Stack>
+        </form>
+      </Page>
+
+      <Box
+        fullWidth
+        isPadding={false}
+        style={{ marginBottom: -14, marginTop: 12, overflow: 'visible' }}
+      >
+        <SimpleTable
+          rows={leadsManage}
+          columns={columns}
+          count={Math.ceil(totalLeadsManage / defaultLimit)}
+          page={1 + Math.floor(watch('offset') / defaultLimit)}
+          total={totalLeadsManage}
+          onPageChange={handlePageChange()}
+        />
+      </Box>
+
+      {/** Popup khóa nhận lead */}
+      <Dialog open={isOpenLockLead} onClose={handleCloseLockLead}>
+        <DialogTitle>Khóa nhận Lead</DialogTitle>
+
+        <DialogContent>
+          <Stack
+            direction="row"
+            justifyContent="center"
+            alignItems="center"
+            spacing={1}
+            sx={{ mt: '2px' }}
+          >
+            <Typography variant="subtitle1">Bạn muốn khóa trong </Typography>
+            <TextField
+              sx={{ width: 75, background: 'white' }}
+              size={defaultSize}
+              onChange={e => handleChangeNumberOfDay(e)}
+              onInput={e => {
+                e.target.value = Math.max(0, parseInt(e.target.value))
+                  .toString()
+                  .slice(0, 2);
+              }}
+              type="number"
+              inputProps={{ min: 0, max: 99 }}
+            />
+            <Typography variant="subtitle1">ngày</Typography>
+          </Stack>
+        </DialogContent>
+
+        <DialogActions>
+          <CustomButton content="Xác nhận" onClick={handleLockLead} />
+          <Button
+            variant="outlined"
+            onClick={handleCloseLockLead}
+            sx={{ fontSize: '14px', textTransform: 'none', height: '34px' }}
+          >
+            Hủy
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/** Popup chuyển lead */}
+      <Dialog open={isOpenTransferLead} onClose={handleCloseTransferLead}>
+        <DialogTitle>Chuyển Lead</DialogTitle>
+
+        <DialogContent>
+          <Stack spacing={2} mt={1}>
+            <ComboBox
+              labelAttribute="user_name"
+              valueAttribute="id"
+              label="Nhân viên được chuyển"
+              options={compactCpanels}
+              sx={defaultSx}
+              size={defaultSize}
+              value={idOfStaff}
+              onChange={e => handleChangeStaff(e)}
+            />
+
+            <TextField
+              label="Số lượng"
+              sx={defaultSx}
+              size={defaultSize}
+              onChange={e => handleChangeQuantity(e)}
+              onInput={e => {
+                e.target.value = Math.max(0, parseInt(e.target.value))
+                  .toString()
+                  .slice(0, 2);
+              }}
+              type="number"
+              inputProps={{ min: 0, max: 99 }}
+            />
+          </Stack>
+        </DialogContent>
+
+        <DialogActions>
+          <CustomButton content="Xác nhận" onClick={handleTransferLead} />
+          <Button
+            variant="outlined"
+            onClick={handleCloseTransferLead}
+            sx={{ fontSize: '14px', textTransform: 'none', height: '34px' }}
+          >
+            Hủy
+          </Button>
+        </DialogActions>
+      </Dialog>
+    </>
+  );
+};
+
+export default LeadsManage;
