@@ -290,6 +290,7 @@ export const FilterKeys = {
   WorkerStatistic: 'worker-statistic',
   Location: 'locations',
   SysCodeMapping: 'syscode-mappings',
+  LeadsManage: 'leads-manage'
   Projects: 'projects'
 };
 

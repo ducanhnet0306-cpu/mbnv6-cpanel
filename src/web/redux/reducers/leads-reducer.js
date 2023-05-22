@@ -8,6 +8,15 @@ export const initialState = {
   sourceLead: [],
   total: 0,
   updatedStatusSuccess: false,
+  statusStatistics: {
+    resultsStatusStatistics: [],
+    totalStatusStatistics: 0,
+    messageStatusStatistics: { ...DEFAULT_MSG }
+  },
+  lockLeadSuccess: false,
+  transferLeadSuccess: false,
+  leadsManage: [],
+  totalLeadsManage: 0,
   loading: false,
   message: { ...DEFAULT_MSG }
 };
@@ -172,6 +181,136 @@ export default function leadsReducer(state = initialState, action) {
           type: MSG_TYPES.ERROR,
           content: error?.message
         }
+      };
+
+    //GET (statusStatistics)
+    case leadsAction.getStatusStatistics.REQUEST:
+      return {
+        ...state,
+        statusStatistics: {
+          ...state.statusStatistics,
+          resultsStatusStatistics: [],
+          messageStatusStatistics: { ...DEFAULT_MSG }
+        }
+      };
+
+    case leadsAction.getStatusStatistics.SUCCESS: {
+      const { items, total } = response;
+      return {
+        ...state,
+        statusStatistics: {
+          resultsStatusStatistics: items,
+          totalStatusStatistics: total
+        }
+      };
+    }
+
+    case leadsAction.getStatusStatistics.FAILURE:
+      return {
+        ...state,
+        statusStatistics: {
+          ...state.statusStatistics,
+          messageStatusStatistics: {
+            type: MSG_TYPES.ERROR,
+            content: error?.message
+          }
+        }
+      };
+
+    //POST (lockLead)
+    case leadsAction.postLockLead.REQUEST:
+      return {
+        ...state,
+        loading: true,
+        lockLeadSuccess: false,
+        message: { ...DEFAULT_MSG }
+      };
+
+    case leadsAction.postLockLead.SUCCESS:
+      return {
+        ...state,
+        loading: false,
+        lockLeadSuccess: true,
+        message: { type: MSG_TYPES.SUCCESS, content: response?.message }
+      };
+
+    case leadsAction.postLockLead.FAILURE:
+      return {
+        ...state,
+        loading: false,
+        message: { type: MSG_TYPES.ERROR, content: error?.message }
+      };
+
+    //POST (transferLead)
+    case leadsAction.postTransferLead.REQUEST:
+      return {
+        ...state,
+        loading: true,
+        transferLeadSuccess: false,
+        message: { ...DEFAULT_MSG }
+      };
+
+    case leadsAction.postTransferLead.SUCCESS:
+      return {
+        ...state,
+        loading: false,
+        transferLeadSuccess: true,
+        message: { type: MSG_TYPES.SUCCESS, content: response?.message }
+      };
+
+    case leadsAction.postTransferLead.FAILURE:
+      return {
+        ...state,
+        loading: false,
+        message: { type: MSG_TYPES.ERROR, content: error?.message }
+      };
+
+    //GET (leadsManage)
+    case leadsAction.getLeadsManage.REQUEST:
+      return {
+        ...state,
+        loading: true,
+        leadsManage: [],
+        message: { ...DEFAULT_MSG }
+      };
+
+    case leadsAction.getLeadsManage.SUCCESS: {
+      const { items } = response;
+      const leadsManageList = items.map((leadManage, index) => ({
+        ...leadManage,
+        index: p.offset + index + 1
+      }));
+      return {
+        ...state,
+        loading: false,
+        leadsManage: leadsManageList
+      };
+    }
+
+    case leadsAction.getLeadsManage.FAILURE:
+      return {
+        ...state,
+        loading: false,
+        message: { type: MSG_TYPES.ERROR, content: error?.message }
+      };
+
+    //GET (totalLeadsManage)
+    case leadsAction.getTotalLeadsManage.REQUEST:
+      return {
+        ...state
+      };
+
+    case leadsAction.getTotalLeadsManage.SUCCESS: {
+      const { total } = response;
+      return {
+        ...state,
+        totalLeadsManage: total
+      };
+    }
+
+    case leadsAction.getTotalLeadsManage.FAILURE:
+      return {
+        ...state
       };
 
     case leadsAction.CLEAN_MESSAGE:
