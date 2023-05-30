@@ -239,7 +239,7 @@ const LeadsManage = () => {
     { id: 'group_name', label: 'Nhóm', minWidth: 70 },
     { id: 'full_name', label: 'Họ và tên', minWidth: 100 },
     { id: 'phone', label: 'Số điện thoại', minWidth: 70 },
-    { id: 'crm_blocked_lead_display', label: 'Khóa nhận Lead', minWidth: 120 },
+    { id: 'crm_blocked_to_display', label: 'Khóa nhận Lead', minWidth: 120 },
     {
       id: 'functions',
       label: 'Thao tác',
