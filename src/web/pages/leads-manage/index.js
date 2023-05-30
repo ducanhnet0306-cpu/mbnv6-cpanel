@@ -104,7 +104,7 @@ const LeadsManage = () => {
     const { type, content } = message;
     if (type) {
       toast(content, { type });
-      handleCleanMessage;
+      handleCleanMessage();
     }
 
     if (type === MSG_TYPES.SUCCESS) {
