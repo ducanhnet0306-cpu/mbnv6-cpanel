@@ -59,7 +59,6 @@ const LeadsManage = () => {
   const [idOfStaff, setIdOfStaff] = useState();
   const [quantity, setQuantity] = useState();
 
-  const { compactCpanels } = useSelector(state => state.user);
   const {
     lockLeadSuccess,
     transferLeadSuccess,
@@ -198,7 +197,6 @@ const LeadsManage = () => {
   };
 
   const handleChangeStaff = e => {
-    console.log('e: ', e);
     setIdOfStaff(e);
   };
 

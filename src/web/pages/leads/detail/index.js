@@ -225,13 +225,11 @@ const UserTasks = () => {
 
   const handleStep = (step, label) => () => {
     setActiveStep(step);
-    //setValue('status_id', label);
     setStatusId(label);
   };
 
   const submitStatus = () => {
     const { id } = parse(location.hash, { parseNumbers: true });
-    //const newStatusId = watch('status_id');
     dispatch(
       leadsAction.editStatusLead.request({
         id: id,
