@@ -45,7 +45,6 @@ const FontStyleContent = styled(Typography)`
 `;
 
 const defaultValues = {
-  status_id: '',
   title: '',
   task_type_id: '',
   task_status_id: '',
@@ -107,6 +106,7 @@ const UserTasks = () => {
 
   const [activeStep, setActiveStep] = useState(0);
   const [newStatusLead, setNewStatusLead] = useState();
+  const [statusId, setStatusId] = useState();
 
   // Effects.
   useEffect(() => {
@@ -136,7 +136,7 @@ const UserTasks = () => {
         step => step.value === lead.status_id
       );
       setActiveStep(findStep?.step);
-      setValue('status_id', lead.status_id);
+      setStatusId(lead.status_id);
       setNewStatusLead(statusLeadWithStep);
     }
   }, [lead, statusLead]);
@@ -225,16 +225,15 @@ const UserTasks = () => {
 
   const handleStep = (step, label) => () => {
     setActiveStep(step);
-    setValue('status_id', label);
+    setStatusId(label);
   };
 
   const submitStatus = () => {
     const { id } = parse(location.hash, { parseNumbers: true });
-    const newStatusId = watch('status_id');
     dispatch(
       leadsAction.editStatusLead.request({
         id: id,
-        status_id: newStatusId
+        status_id: statusId
       })
     );
   };
@@ -315,48 +314,48 @@ const UserTasks = () => {
             </FontStyleTitle>
           </Stack>
         </Box>
-        <form onSubmit={handleSubmit(onSubmit)}>
-          <Box style={{ width: '100%' }}>
-            <h2>Trạng thái lead</h2>
-            <Stepper
-              sx={{ mb: 1, mt: 2 }}
-              activeStep={activeStep}
-              alternativeLabel
-            >
-              {newStatusLead?.map((label, index) => (
-                <Step
-                  key={index}
-                  disabled={index === newStatusLead.length - 1}
-                  sx={{
-                    '& .MuiStepLabel-root .Mui-completed': {
-                      color: '#52BD57'
+        <Box style={{ width: '100%' }}>
+          <h2>Trạng thái lead</h2>
+          <Stepper
+            sx={{ mb: 1, mt: 2 }}
+            activeStep={activeStep}
+            alternativeLabel
+          >
+            {newStatusLead?.map((label, index) => (
+              <Step
+                key={index}
+                disabled={index === newStatusLead.length - 1}
+                sx={{
+                  '& .MuiStepLabel-root .Mui-completed': {
+                    color: '#52BD57'
+                  },
+                  '& .MuiStepLabel-label.Mui-completed.MuiStepLabel-alternativeLabel':
+                    {
+                      color: '#212121'
                     },
-                    '& .MuiStepLabel-label.Mui-completed.MuiStepLabel-alternativeLabel':
-                      {
-                        color: '#212121'
-                      },
-                    '& .MuiStepLabel-label.Mui-active.MuiStepLabel-alternativeLabel':
-                      {
-                        color: '#212121'
-                      },
-                    '& .MuiStepLabel-root .Mui-active': {
-                      color: '#52BD57'
-                    }
-                  }}
+                  '& .MuiStepLabel-label.Mui-active.MuiStepLabel-alternativeLabel':
+                    {
+                      color: '#212121'
+                    },
+                  '& .MuiStepLabel-root .Mui-active': {
+                    color: '#52BD57'
+                  }
+                }}
+              >
+                <StepButton
+                  color="inherit"
+                  onClick={handleStep(index, label.value)}
                 >
-                  <StepButton
-                    color="inherit"
-                    onClick={handleStep(index, label.value)}
-                  >
-                    {label.label}
-                  </StepButton>
-                </Step>
-              ))}
-            </Stepper>
-            <Stack alignItems="center">
-              <CustomButton content="Xác nhận" onClick={submitStatus} />
-            </Stack>
-          </Box>
+                  {label.label}
+                </StepButton>
+              </Step>
+            ))}
+          </Stepper>
+          <Stack alignItems="center">
+            <CustomButton content="Xác nhận" onClick={submitStatus} />
+          </Stack>
+        </Box>
+        <form onSubmit={handleSubmit(onSubmit)}>
           <Stack direction="row" spacing={{ xs: 1, sm: 2, md: 2 }}>
             <Box fullWidth style={{ width: '60%' }}>
               <h2>Hoạt động</h2>

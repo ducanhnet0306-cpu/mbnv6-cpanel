@@ -59,7 +59,6 @@ const LeadsManage = () => {
   const [idOfStaff, setIdOfStaff] = useState();
   const [quantity, setQuantity] = useState();
 
-  const { compactCpanels } = useSelector(state => state.user);
   const {
     lockLeadSuccess,
     transferLeadSuccess,
@@ -68,7 +67,7 @@ const LeadsManage = () => {
     leadsManage,
     totalLeadsManage
   } = useSelector(state => state.lead);
-  const { crmRoles } = useSelector(x => x.crmRole);
+  const { crmRoles, crmRolesByManageId } = useSelector(x => x.crmRole);
 
   const {
     setValue,
@@ -184,6 +183,11 @@ const LeadsManage = () => {
 
   // Chuyển Lead
   const openTransferLead = item => {
+    dispatch(
+      crmRoleAction.getCrmRolesByManageId.request({
+        manage_group_id: watch('manage_group_id')
+      })
+    );
     setIsOpenTransferLead(true);
     setUserIdForTransfer(item.user_id);
   };
@@ -205,7 +209,7 @@ const LeadsManage = () => {
       leadsAction.postTransferLead.request({
         from_user_id: userIdForTransfer,
         to_user_id: idOfStaff,
-        quantity: quantity
+        quantity: +quantity
       })
     );
   };
@@ -227,6 +231,7 @@ const LeadsManage = () => {
           <ButtonSecondary
             content="Chuyển Lead"
             onClick={() => openTransferLead(item)}
+            disabled={item.is_blocked}
           />
         </Stack>
       </>
@@ -237,7 +242,8 @@ const LeadsManage = () => {
   const columns = [
     { id: 'index', label: 'Stt', minWidth: 20 },
     { id: 'group_name', label: 'Nhóm', minWidth: 70 },
-    { id: 'full_name', label: 'Họ và tên', minWidth: 100 },
+    { id: 'full_name', label: 'Tên đầy đủ', minWidth: 100 },
+    { id: 'user_name', label: 'Tên', minWidth: 100 },
     { id: 'phone', label: 'Số điện thoại', minWidth: 70 },
     { id: 'crm_blocked_to_display', label: 'Khóa nhận Lead', minWidth: 120 },
     {
@@ -376,7 +382,7 @@ const LeadsManage = () => {
               labelAttribute="user_name"
               valueAttribute="id"
               label="Nhân viên được chuyển"
-              options={compactCpanels}
+              options={crmRolesByManageId}
               sx={defaultSx}
               size={defaultSize}
               value={idOfStaff}
