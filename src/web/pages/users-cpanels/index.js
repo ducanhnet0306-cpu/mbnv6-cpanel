@@ -185,6 +185,11 @@ export default function UsersCpanels() {
         minWidth: 170
       },
       {
+        id: 'crm_roles_name',
+        label: 'Nhóm',
+        minWidth: 170
+      },
+      {
         id: 'is_sales',
         label: 'NVKD',
         minWidth: 70,
