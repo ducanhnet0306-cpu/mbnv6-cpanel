@@ -6,7 +6,7 @@ const usePrivateApi = () => useApi(IDENTITY_API_URL, true);
 
 export const leadStatisticsServices = {
   getLeadStatistics: p =>
-    usePrivateApi().get(`statistics/lead/listing?${stringify(p)}`),
+    usePrivateApi().get(`statistics/lead-status/listing?${stringify(p)}`),
   getTotalLeadStatistics: p =>
-    usePrivateApi().get(`statistics/lead/total?${stringify(p)}`)
+    usePrivateApi().get(`statistics/lead-status/total?${stringify(p)}`)
 };
