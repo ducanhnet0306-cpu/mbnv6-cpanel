@@ -280,14 +280,14 @@ const Leads = () => {
   return (
     <>
       <Head>
-        <title>Thống kê Dashboard Lead</title>
+        <title>Thống kê Leads Trạng thái</title>
       </Head>
 
       <BackdropLoading loading={loading} />
 
       <Page
         BreadcrumbRender={
-          <BreadCrumb options={[{ label: 'Thống kê Dashboard Lead' }]} />
+          <BreadCrumb options={[{ label: 'Thống kê Leads Trạng thái' }]} />
         }
       >
         <form onSubmit={handleSubmit(onSubmit)}>
