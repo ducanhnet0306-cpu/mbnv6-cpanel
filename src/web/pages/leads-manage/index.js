@@ -27,14 +27,16 @@ import { useIsMobile } from 'hooks';
 import { resources } from 'resources';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
-import { crmRoleAction, leadsAction } from 'redux/actions';
+import { crmRoleAction, leadsAction, userCpanelAction } from 'redux/actions';
 import { toast } from 'react-toastify';
 import { FilterKeys, MSG_TYPES } from 'utils';
+import { leadsService } from 'services';
 
 const defaultSx = { width: 250, background: 'white' };
 const defaultSize = 'small';
 const defaultLimit = 20;
 const defaultGroupSx = { width: 350, background: 'white' };
+const limit = 10;
 
 const defaultValues = {
   phone: '',
@@ -57,7 +59,9 @@ const LeadsManage = () => {
   const [userIdForLock, setUserIdForLock] = useState();
   const [userIdForTransfer, setUserIdForTransfer] = useState();
   const [idOfStaff, setIdOfStaff] = useState();
-  const [quantity, setQuantity] = useState();
+  const [quantity, setQuantity] = useState(0);
+  const [isContinue, setIsContinue] = useState();
+  const [leadsCount, setLeadsCount] = useState();
 
   const {
     lockLeadSuccess,
@@ -65,9 +69,14 @@ const LeadsManage = () => {
     loading,
     message,
     leadsManage,
-    totalLeadsManage
+    totalLeadsManage,
+    resultTransfer
   } = useSelector(state => state.lead);
   const { crmRoles, crmRolesByManageId } = useSelector(x => x.crmRole);
+  const { self } = useSelector(state => state.user);
+  const { getCpanel } = useSelector(state => state.userCpanel);
+
+  const { result } = getCpanel;
 
   const {
     setValue,
@@ -84,6 +93,12 @@ const LeadsManage = () => {
   });
 
   //-----------------------Effects-------------------------
+  useEffect(() => {
+    return () => {
+      handleCleanMessage();
+    };
+  }, []);
+
   useEffect(() => {
     const data = getValues();
     if (lockLeadSuccess) {
@@ -112,10 +127,6 @@ const LeadsManage = () => {
   }, [message]);
 
   useEffect(() => {
-    handleCleanMessage();
-  }, []);
-
-  useEffect(() => {
     const dataFilter = JSON.parse(localStorage.getItem(FilterKeys.LeadsManage));
     const data = getValues();
 
@@ -129,6 +140,10 @@ const LeadsManage = () => {
 
   useEffect(() => {
     dispatch(crmRoleAction.getCrmRoles.request());
+  }, []);
+
+  useEffect(() => {
+    fetchUserInfoCpanel();
   }, []);
 
   //-----------------------Functions-------------------------
@@ -204,16 +219,31 @@ const LeadsManage = () => {
     setQuantity(e.target.value);
   };
 
-  const handleTransferLead = () => {
-    dispatch(
-      leadsAction.postTransferLead.request({
+  const handleTransferLead = async () => {
+    let leads_count = 0;
+    for (let i = +quantity; i > 0; i -= limit) {
+      const apiRes = await leadsService.postTransferLead({
         from_user_id: userIdForTransfer,
         to_user_id: idOfStaff,
-        quantity: +quantity
-      })
-    );
+        quantity: i > 10 ? limit : i
+      });
+
+      leads_count += apiRes.response.transfer_total;
+      toast(apiRes.response.message);
+
+      if (apiRes.response.is_continue === false) {
+        break;
+      }
+    }
+    setLeadsCount(leads_count);
   };
   //END
+
+  const fetchUserInfoCpanel = () => {
+    dispatch(userCpanelAction.getCpanel.request({ user_id: self.id }));
+  };
+
+  console.log('resultTransfer: ', resultTransfer);
 
   const renderButtonFunctions = item => {
     return (
@@ -224,15 +254,19 @@ const LeadsManage = () => {
           alignItems="center"
           justifyContent="flex-end"
         >
-          <ButtonMain
-            content="Khóa nhận Lead"
-            onClick={() => openLockLead(item)}
-          />
-          <ButtonSecondary
-            content="Chuyển Lead"
-            onClick={() => openTransferLead(item)}
-            disabled={item.is_blocked}
-          />
+          {item.user_id != result?.user_id && (
+            <>
+              <ButtonMain
+                content="Khóa nhận Lead"
+                onClick={() => openLockLead(item)}
+              />
+              <ButtonSecondary
+                content="Chuyển Lead"
+                onClick={() => openTransferLead(item)}
+                disabled={item.is_blocked}
+              />
+            </>
+          )}
         </Stack>
       </>
     );
@@ -245,7 +279,7 @@ const LeadsManage = () => {
     { id: 'full_name', label: 'Tên đầy đủ', minWidth: 100 },
     { id: 'user_name', label: 'Tên', minWidth: 100 },
     { id: 'phone', label: 'Số điện thoại', minWidth: 70 },
-    { id: 'crm_blocked_to_display', label: 'Khóa nhận Lead', minWidth: 120 },
+    { id: 'crm_blocked_to_display', label: 'Khóa lead đến', minWidth: 120 },
     {
       id: 'functions',
       label: 'Thao tác',
@@ -373,7 +407,11 @@ const LeadsManage = () => {
       </Dialog>
 
       {/** Popup chuyển lead */}
-      <Dialog open={isOpenTransferLead} onClose={handleCloseTransferLead}>
+      <Dialog
+        sx={{ zIndex: 101 }}
+        open={isOpenTransferLead}
+        onClose={handleCloseTransferLead}
+      >
         <DialogTitle>Chuyển Lead</DialogTitle>
 
         <DialogContent>
@@ -381,7 +419,18 @@ const LeadsManage = () => {
             <ComboBox
               labelAttribute="user_name"
               valueAttribute="id"
-              label="Nhân viên được chuyển"
+              label="Nhân viên chuyển lead"
+              options={crmRolesByManageId}
+              sx={defaultSx}
+              size={defaultSize}
+              value={userIdForTransfer}
+              disabled
+            />
+
+            <ComboBox
+              labelAttribute="user_name"
+              valueAttribute="id"
+              label="Nhân viên nhận lead"
               options={crmRolesByManageId}
               sx={defaultSx}
               size={defaultSize}
@@ -397,10 +446,10 @@ const LeadsManage = () => {
               onInput={e => {
                 e.target.value = Math.max(0, parseInt(e.target.value))
                   .toString()
-                  .slice(0, 2);
+                  .slice(0, 4);
               }}
               type="number"
-              inputProps={{ min: 0, max: 99 }}
+              inputProps={{ min: 0, max: 9999 }}
             />
           </Stack>
         </DialogContent>

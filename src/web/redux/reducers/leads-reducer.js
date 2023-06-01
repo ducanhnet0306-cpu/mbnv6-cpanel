@@ -17,6 +17,7 @@ export const initialState = {
   transferLeadSuccess: false,
   leadsManage: [],
   totalLeadsManage: 0,
+  resultTransfer: [],
   loading: false,
   message: { ...DEFAULT_MSG }
 };
@@ -255,6 +256,7 @@ export default function leadsReducer(state = initialState, action) {
         ...state,
         loading: false,
         transferLeadSuccess: true,
+        resultTransfer: response,
         message: { type: MSG_TYPES.SUCCESS, content: response?.message }
       };
 

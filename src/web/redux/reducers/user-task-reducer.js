@@ -5,6 +5,7 @@ export const initialState = {
   total: 0,
   userTasks: [],
   userTask: {},
+  taskQuantity: [],
   loading: false,
   addedSuccess: false,
   isAddFailed: false,
@@ -179,6 +180,27 @@ export default function userTaskReducer(state = initialState, action) {
         ...state,
         loading: false,
         message: { type: MSG_TYPES.ERROR, content: error?.message }
+      };
+
+    case userTaskAction.getTaskQuantity.REQUEST:
+      return {
+        ...state,
+        loading: true,
+        message: { ...DEFAULT_MSG },
+        taskQuantity: []
+      };
+
+    case userTaskAction.getTaskQuantity.SUCCESS:
+      return {
+        ...state,
+        loading: false,
+        taskQuantity: response
+      };
+
+    case userTaskAction.getTaskQuantity.FAILURE:
+      return {
+        ...state,
+        loading: false
       };
 
     // CLEAN.

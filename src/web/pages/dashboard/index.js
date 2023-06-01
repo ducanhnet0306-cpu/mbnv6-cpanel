@@ -23,6 +23,9 @@ import AccountCircleIcon from '@mui/icons-material/AccountCircle';
 import DateRangeIcon from '@mui/icons-material/DateRange';
 import styled from 'styled-components';
 import { startDay, endDay } from 'components/common/date-filter/date';
+import InsertLinkIcon from '@mui/icons-material/InsertLink';
+import VerifiedIcon from '@mui/icons-material/Verified';
+import WorkIcon from '@mui/icons-material/Work';
 
 const AccountWarm = 13;
 const AccountT1 = 36;
@@ -40,6 +43,14 @@ const FontStyle = styled(Typography)`
   font-weight: 600;
 `;
 
+let statusLeadDefault = [
+  { status_id: 151, status_name: 'Mới', quantity: 0 },
+  { status_id: 152, status_name: 'Đang liên hệ', quantity: 0 },
+  { status_id: 154, status_name: 'Mua ngay', quantity: 0 },
+  { status_id: 155, status_name: 'Mua sau', quantity: 0 },
+  { status_id: 159, status_name: 'Thất bại', quantity: 0 }
+];
+
 const Dashboard = () => {
   const dispatch = useDispatch();
   const router = useRouter();
@@ -53,6 +64,8 @@ const Dashboard = () => {
   const { result } = getCpanel;
   const { resultsStatusStatistics, totalStatusStatistics } = statusStatistics;
 
+  const [response, setResponse] = useState([]);
+
   /** Effects */
   useEffect(() => {
     fetchStatTypes();
@@ -62,11 +75,23 @@ const Dashboard = () => {
 
   useEffect(() => {
     if (result) {
-      if (result.is_sales_lead) {
+      if (result.is_sales_lead == true) {
         fetchStatusStatistics();
       }
     }
   }, [result]);
+
+  useEffect(() => {
+    if (resultsStatusStatistics) {
+      const res = statusLeadDefault.map(
+        obj =>
+          resultsStatusStatistics.find(o => o.status_id === obj.status_id) ||
+          obj
+      );
+
+      setResponse(res);
+    }
+  }, [resultsStatusStatistics]);
 
   /** Functions */
   const fetchStatTypes = () => {
@@ -89,7 +114,7 @@ const Dashboard = () => {
     return <>{statTypes.find(item => item.id == id)?.name}</>;
   };
 
-  const handleClick = type => {
+  const handleClick = (type, statusId) => {
     if (type == 'warm-up') {
       router.push({
         pathname: '/users',
@@ -99,6 +124,16 @@ const Dashboard = () => {
       router.push({
         pathname: '/users',
         hash: stringify({ service_offer: true })
+      });
+    } else if (type == 'sales-lead') {
+      router.push({
+        pathname: '/leads',
+        hash: stringify({ sales_lead: true })
+      });
+    } else if (type == 'status') {
+      router.push({
+        pathname: '/leads',
+        hash: stringify({ status: true, statusId: statusId })
       });
     }
   };
@@ -118,7 +153,7 @@ const Dashboard = () => {
               />
             </ListTitle>
 
-            <Stack direction="row" ml={4} spacing={8}>
+            <Stack direction="row" ml={4} mr={2} justifyContent="space-between">
               <Stack>
                 <Typography variant="subtitle1">
                   Tên: {result?.full_name}
@@ -213,22 +248,39 @@ const Dashboard = () => {
           >
             <List disablePadding>
               <ListTitle>
-                <AccountCircleIcon sx={{ mr: 1 }} />
+                <VerifiedIcon sx={{ mr: 1 }} />
 
                 <ListItemText
-                  primary="Công việc Lead"
-                  primaryTypographyProps={{ fontWeight: 600, fontSize: '18px' }}
+                  primary="Trạng thái Lead"
+                  primaryTypographyProps={{
+                    fontWeight: 600,
+                    fontSize: '18px'
+                  }}
                 />
+
+                <IconButton onClick={() => handleClick('sales-lead')}>
+                  <OpenInNewIcon />
+                </IconButton>
               </ListTitle>
 
               <Stack ml={4}>
-                <Stack direction="row" spacing={2}>
-                  {resultsStatusStatistics &&
-                    resultsStatusStatistics.map(item => {
+                <Stack direction="row" flexWrap="wrap">
+                  {response &&
+                    response.map(item => {
                       return (
-                        <Typography variant="subtitle1" key={item.status_id}>
-                          {item.status_name}: {item.quantity}
-                        </Typography>
+                        <Stack direction="row" alignItems="center">
+                          <Typography variant="subtitle1" key={item.status_id}>
+                            {item.status_name}: {item.quantity}
+                          </Typography>
+                          <IconButton
+                            onClick={() =>
+                              handleClick('status', item.status_id)
+                            }
+                            sx={{ mr: 1 }}
+                          >
+                            <InsertLinkIcon fontSize="medium" />
+                          </IconButton>
+                        </Stack>
                       );
                     })}
                 </Stack>
