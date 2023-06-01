@@ -10,7 +10,7 @@ export const leadStatisticsAction = {
     ...createRequestTypes('LEAD_STATISTICS_GET_TOTAL_LEAD_STATISTICS')
   },
 
-  CLEAN_MESSAGE: 'LEADS_CLEAN_MESSAGE',
+  CLEAN_MESSAGE: 'LEAD_STATISTICS_LEADS_CLEAN_MESSAGE',
   cleanMessage: () => action(leadStatisticsAction.CLEAN_MESSAGE),
 
   //saga watcher
