@@ -1,0 +1,408 @@
+import {
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  FormControl,
+  Stack,
+  Typography
+} from '@mui/material';
+import {
+  BackdropLoading,
+  CustomButton,
+  DateFilterForm,
+  NVCSSelection,
+  SelectFilter,
+  SimpleTable
+} from 'components/common';
+import { Box, BreadCrumb, Page } from 'components/layout/common';
+import React, { useEffect, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import Head from 'next/head';
+import { useIsMobile } from 'hooks';
+import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
+import {
+  dateOnlyFormat,
+  formatDateTime,
+  DATE_RANGE_TYPES,
+  FilterKeys
+} from 'utils';
+import { firstDay, lastDay } from 'components/common/date-filter/date';
+import { useForm } from 'react-hook-form';
+import FilterButton from 'components/common/filter-button';
+import { leadStatisticsAction } from 'redux/actions';
+import { toast } from 'react-toastify';
+
+const defaultLimit = 20;
+const defaultSx = { width: 250, background: 'white' };
+const defaultSize = 'small';
+const defaultSxFilterInput = { width: 550 };
+
+const DateTypes = [
+  { value: 'assigned', label: 'Ngày phân công chăm sóc' },
+  { value: 'converted', label: 'Ngày chuyển đổi' },
+  { value: 'created', label: 'Ngày tạo' },
+  { value: 'updated', label: 'Ngày cập nhật' }
+];
+
+const defaultRangeDate = {
+  error: false,
+  keyDate: DATE_RANGE_TYPES.CURRENT_MONTH,
+  // Ngày default cho ô Ngày bắt đầu
+  beginDate: formatDateTime(firstDay, dateOnlyFormat),
+  // Ngày default cho ô Ngày ngày kết thúc
+  endDate: formatDateTime(lastDay, dateOnlyFormat)
+};
+
+const defaultValues = {
+  date_type: DateTypes[0].value,
+  key_date: DATE_RANGE_TYPES.THIRTY_DAYS,
+  start_date: '',
+  end_date: '',
+  manage_data: { type: 0, manage_id: NaN, manage_group_id: NaN },
+  offset: 0,
+  limit: defaultLimit
+};
+const Leads = () => {
+  const dispatch = useDispatch();
+  const isMobile = useIsMobile();
+
+  const { leadStatistics, loading, message, total } = useSelector(
+    x => x.leadStatistics
+  );
+
+  const [openFilter, setOpenFilter] = useState(false);
+  const [rangeDate, setRangeDate] = useState(defaultRangeDate);
+
+  const { reset, handleSubmit, watch, setValue, getValues } = useForm({
+    defaultValues,
+    mode: 'onBlur'
+  });
+
+  //---------Effects----------
+  useEffect(() => {
+    if (rangeDate) {
+      setValue('key_date', rangeDate.keyDate);
+      setValue('start_date', rangeDate.beginDate);
+      setValue('end_date', rangeDate.endDate);
+    }
+  }, [rangeDate]);
+
+  useEffect(() => {
+    const dataFilter = JSON.parse(
+      localStorage.getItem(FilterKeys.LeadStatistics)
+    );
+    const data = getValues();
+
+    if (dataFilter) {
+      fetchData(dataFilter);
+      setRangeDate({
+        ...defaultRangeDate,
+        beginDate: dataFilter.start_date,
+        endDate: dataFilter.end_date,
+        keyDate: dataFilter.key_date
+      });
+      reset({ ...dataFilter });
+    } else {
+      fetchData(data);
+    }
+  }, []);
+
+  // Clean Message
+  useEffect(() => {
+    return () => {
+      dispatch(leadStatisticsAction.cleanMessage());
+    };
+  }, []);
+
+  //Handle message
+  useEffect(() => {
+    const { type, content } = message;
+    if (type) {
+      toast(content, { type });
+    }
+  }, [message]);
+
+  //---------Functions---------
+
+  const fetchData = (params, isTotal = true) => {
+    if (params.offset < 0) params.offset = 0;
+    setValue('offset', params.offset);
+
+    let builtParams = {
+      ...params,
+      manage_id: params.manage_data.manage_id,
+      manage_group_id: params.manage_data.manage_group_id
+    };
+
+    dispatch(leadStatisticsAction.getLeadStatistics.request(builtParams));
+    localStorage.setItem(
+      FilterKeys.LeadStatistics,
+      JSON.stringify(builtParams)
+    );
+
+    if (isTotal) {
+      dispatch(
+        leadStatisticsAction.getTotalLeadStatistics.request(builtParams)
+      );
+    }
+  };
+
+  const handleFilterModal = useDefault => {
+    let params = getValues();
+
+    // set default for filters
+    if (useDefault) {
+      params = {
+        ...defaultValues,
+        manage_data: watch('manage_data'),
+        start_date: defaultRangeDate.beginDate,
+        end_date: defaultRangeDate.endDate,
+        key_date: defaultRangeDate.keyDate
+      };
+      setRangeDate(defaultRangeDate);
+      reset(params);
+    }
+
+    if (!useDefault) {
+      fetchData({ ...params, offset: 0 });
+      setOpenFilter(false);
+    }
+  };
+
+  const handleOpenModal = () => {
+    setOpenFilter(true);
+  };
+
+  const handleCloseFilter = () => {
+    setOpenFilter(false);
+  };
+
+  const handlePageChange = () => {
+    const data = getValues();
+    const params = {
+      ...data,
+      manage_id: data.manage_data.manage_id,
+      manage_group_id: data.manage_data.manage_group_id
+    };
+    return v => {
+      fetchData({ ...params, offset: (v - 1) * defaultLimit }, false);
+    };
+  };
+
+  const onSubmit = data => {
+    fetchData({ ...data, offset: 0 });
+  };
+
+  //Columns
+  const columns = [
+    { id: 'index', label: 'STT', minWidth: 20 },
+    {
+      id: 'user_name',
+      label: 'Tên nhân viên',
+      minWidth: 100
+    },
+    {
+      id: 'code',
+      label: 'Mã nhân viên',
+      minWidth: 70
+    },
+    {
+      id: 'phone',
+      label: 'Số điện thoại',
+      minWidth: 70
+    },
+    {
+      id: 'status_151',
+      label: 'Mới',
+      minWidth: 70
+    },
+    {
+      id: 'status_152',
+      label: 'Đang liên hệ',
+      minWidth: 70
+    },
+    {
+      id: 'status_153',
+      label: 'Được chuyển đổi',
+      minWidth: 70
+    },
+    {
+      id: 'status_154',
+      label: 'Mua ngay',
+      minWidth: 70
+    },
+    {
+      id: 'status_155',
+      label: 'Mua sau',
+      minWidth: 70
+    },
+    {
+      id: 'status_159',
+      label: 'Thất bại',
+      minWidth: 70
+    }
+  ];
+
+  const renderContent = () => {
+    return (
+      <>
+        <Stack
+          direction="column"
+          spacing={{ xs: 1, sm: 2, md: 2 }}
+          alignItems="center"
+          mt={1}
+        >
+          <SelectFilter
+            sx={!isMobile ? defaultSxFilterInput : defaultSx}
+            size={defaultSize}
+            dataSource={DateTypes}
+            label="Loại thời gian"
+            onChange={v => setValue('date_type', v)}
+            value={watch('date_type')}
+          />
+
+          <FormControl>
+            <DateFilterForm
+              width={!isMobile ? defaultSxFilterInput.width : defaultSx.width}
+              spacing={{ xs: 1, sm: 2, md: 2 }}
+              direction={'column'}
+              size={defaultSize}
+              value={rangeDate}
+              onChange={setRangeDate}
+            />
+          </FormControl>
+        </Stack>
+      </>
+    );
+  };
+
+  return (
+    <>
+      <Head>
+        <title>Thống kê Dashboard Lead</title>
+      </Head>
+
+      <BackdropLoading loading={loading} />
+
+      <Page
+        BreadcrumbRender={
+          <BreadCrumb options={[{ label: 'Thống kê Dashboard Lead' }]} />
+        }
+      >
+        <form onSubmit={handleSubmit(onSubmit)}>
+          <Dialog
+            fullWidth={isMobile ? false : true}
+            fullScreen={isMobile ? true : false}
+            scroll="body"
+            open={openFilter}
+            onClose={handleCloseFilter}
+            onBackdropClick={false}
+          >
+            <Stack p="0 16px 0 16px">
+              <DialogTitle sx={{ padding: '8px 16px' }}>
+                <Stack
+                  spacing={2}
+                  direction="row"
+                  justifyContent="space-between"
+                  alignItems="center"
+                >
+                  {isMobile && (
+                    <ArrowBackIosIcon
+                      onClick={handleCloseFilter}
+                      sx={{ cursor: 'pointer' }}
+                    />
+                  )}
+
+                  <Typography
+                    variant="h6"
+                    sx={{ padding: '6px 8px' }}
+                    fontWeight="bold"
+                  >
+                    Bộ lọc
+                  </Typography>
+
+                  <Typography
+                    component="span"
+                    onClick={() => handleFilterModal(true)}
+                    variant="subtitle1"
+                    fontSize="16px"
+                    sx={{
+                      color: '#ff641e',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    Xóa bộ lọc
+                  </Typography>
+                </Stack>
+              </DialogTitle>
+
+              <DialogContent sx={{ maxHeight: 450 }}>
+                {renderContent()}
+              </DialogContent>
+
+              <DialogActions sx={{ justifyContent: 'center' }}>
+                <CustomButton
+                  content="Áp dụng"
+                  width={
+                    !isMobile ? defaultSxFilterInput.width : defaultSx.width
+                  }
+                  onClick={() => {
+                    handleFilterModal(false);
+                  }}
+                  sx={{ borderRadius: '24px' }}
+                />
+              </DialogActions>
+            </Stack>
+          </Dialog>
+
+          <Stack
+            direction={isMobile ? 'column' : 'row'}
+            spacing={{ xs: 1, sm: 2, md: 2 }}
+            alignItems={isMobile && 'center'}
+          >
+            {!isMobile && <FilterButton onClick={() => handleOpenModal()} />}
+
+            <NVCSSelection
+              value={watch('manage_data')}
+              onChange={v => setValue('manage_data', v)}
+              size={defaultSize}
+              spacing={isMobile ? 1 : 2}
+              direction={isMobile ? 'column' : 'row'}
+              managerTypeSx={defaultSx}
+              managerSx={defaultSx}
+            />
+
+            <Stack direction="row" spacing={3}>
+              <CustomButton
+                type="submit"
+                content="Tìm kiếm"
+                theme="buttonSearchSm"
+                showOnlyStartIcon={isMobile}
+              />
+
+              {isMobile && <FilterButton onClick={() => handleOpenModal()} />}
+            </Stack>
+          </Stack>
+        </form>
+
+        <Box
+          fullWidth
+          isPadding={false}
+          style={{ marginBottom: -14, marginTop: 12, overflow: 'visible' }}
+        >
+          <SimpleTable
+            rows={leadStatistics}
+            columns={columns}
+            count={Math.ceil(total / defaultLimit)}
+            page={1 + Math.floor(watch('offset') / defaultLimit)}
+            total={total}
+            onPageChange={handlePageChange()}
+          />
+        </Box>
+      </Page>
+    </>
+  );
+};
+
+export default Leads;

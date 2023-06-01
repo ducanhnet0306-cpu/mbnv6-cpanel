@@ -297,7 +297,8 @@ export const FilterKeys = {
   Location: 'locations',
   SysCodeMapping: 'syscode-mappings',
   LeadsManage: 'leads-manage',
-  Projects: 'projects'
+  Projects: 'projects',
+  LeadStatistics: 'leadStatistics'
 };
 
 export const PromotionType = {
