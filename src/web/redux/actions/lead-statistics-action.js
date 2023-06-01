@@ -3,9 +3,11 @@ import { leadStatisticsServices } from 'services';
 import { action, createRequestTypes, utilAction } from './util-action';
 
 export const leadStatisticsAction = {
-  getLeadStatistics: { ...createRequestTypes('GET_LEAD_STATISTICS') },
+  getLeadStatistics: {
+    ...createRequestTypes('LEAD_STATISTICS_GET_LEAD_STATISTICS')
+  },
   getTotalLeadStatistics: {
-    ...createRequestTypes('GET_TOTAL_LEAD_STATISTICS')
+    ...createRequestTypes('LEAD_STATISTICS_GET_TOTAL_LEAD_STATISTICS')
   },
 
   CLEAN_MESSAGE: 'LEADS_CLEAN_MESSAGE',
