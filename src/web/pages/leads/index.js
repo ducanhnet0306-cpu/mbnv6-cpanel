@@ -35,9 +35,9 @@ import {
 import { firstDay, lastDay } from 'components/common/date-filter/date';
 import { Controller, useForm } from 'react-hook-form';
 import FilterButton from 'components/common/filter-button';
-import { leadsAction } from 'redux/actions';
+import { leadsAction, userCpanelAction } from 'redux/actions';
 import { toast } from 'react-toastify';
-import { stringify } from 'query-string';
+import { parse, stringify } from 'query-string';
 import * as yup from 'yup';
 import { resources } from 'resources';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -88,6 +88,10 @@ const Leads = () => {
 
   const { leads, loading, message, total, statusLead, sourceLead } =
     useSelector(x => x.lead);
+  const { self } = useSelector(state => state.user);
+  const { getCpanel } = useSelector(state => state.userCpanel);
+
+  const { result } = getCpanel;
 
   const [openFilter, setOpenFilter] = useState(false);
   const [rangeDate, setRangeDate] = useState(defaultRangeDate);
@@ -108,6 +112,11 @@ const Leads = () => {
     mode: 'onBlur'
   });
 
+  const { sales_lead, status, statusId } = parse(location.hash, {
+    parseNumbers: true,
+    parseBooleans: true
+  });
+
   //---------Effects----------
   useEffect(() => {
     if (rangeDate) {
@@ -121,24 +130,44 @@ const Leads = () => {
     const dataFilter = JSON.parse(localStorage.getItem(FilterKeys.Leads));
     const data = getValues();
 
-    if (dataFilter) {
-      fetchData(dataFilter);
-      setRangeDate({
-        ...defaultRangeDate,
-        beginDate: dataFilter.start_date,
-        endDate: dataFilter.end_date,
-        keyDate: dataFilter.key_date
-      });
-      reset({ ...dataFilter });
-    } else {
-      fetchData(data);
+    if (sales_lead) {
+      fetchData({ ...data, manage_data: { manage_id: result?.user_id } });
     }
+
+    if (status) {
+      setValue('status_id', statusId);
+      fetchData({
+        ...data,
+        manage_data: { manage_id: result?.user_id },
+        status_id: statusId
+      });
+    }
+
+    if (!sales_lead && !status) {
+      if (dataFilter) {
+        fetchData(dataFilter);
+        setRangeDate({
+          ...defaultRangeDate,
+          beginDate: dataFilter.start_date,
+          endDate: dataFilter.end_date,
+          keyDate: dataFilter.key_date
+        });
+        reset({ ...dataFilter });
+      } else {
+        fetchData(data);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchUserInfoCpanel();
   }, []);
 
   // Clean Message
   useEffect(() => {
     return () => {
       dispatch(leadsAction.cleanMessage());
+      console.log('ninh2');
     };
   }, []);
 
@@ -147,6 +176,7 @@ const Leads = () => {
     const { type, content } = message;
     if (type) {
       toast(content, { type });
+      dispatch(leadsAction.cleanMessage());
     }
   }, [message]);
 
@@ -254,6 +284,10 @@ const Leads = () => {
     } else {
       return <>{item.source_name}</>;
     }
+  };
+
+  const fetchUserInfoCpanel = () => {
+    dispatch(userCpanelAction.getCpanel.request({ user_id: self.id }));
   };
 
   //Columns
