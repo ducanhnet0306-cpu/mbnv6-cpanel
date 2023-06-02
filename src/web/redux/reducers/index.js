@@ -72,6 +72,7 @@ import statStaffsReducer from './stat-staffs-reducer';
 import locationReducer from './location-reducer';
 import syscodeReducer from './syscode-reducer';
 import leadStatisticsReducer from './lead-statistics-reducer';
+import userTaskStatisticsReducer from './user-task-statistics-reducer';
 
 const rootReducer = combineReducers({
   city: cityReducer,
@@ -146,7 +147,8 @@ const rootReducer = combineReducers({
   statStaffs: statStaffsReducer,
   location: locationReducer,
   syscode: syscodeReducer,
-  leadStatistics: leadStatisticsReducer
+  leadStatistics: leadStatisticsReducer,
+  userTaskStatistics: userTaskStatisticsReducer
 });
 
 export default rootReducer;
