@@ -252,10 +252,8 @@ const LeadsManage = () => {
     }
     setTransferLoading(false);
 
-    if (transferLoading === false) {
-      if (leads_count > 0) {
-        toast.success(`Đã chuyển thành công ${leads_count} nhân viên`);
-      }
+    if (leads_count > 0) {
+      toast.success(`Đã chuyển thành công ${leads_count} nhân viên`);
     }
 
     setIdOfStaff('');

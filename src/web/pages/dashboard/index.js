@@ -49,7 +49,8 @@ let statusLeadDefault = [
   { status_id: 152, status_name: 'Đang liên hệ', quantity: 0 },
   { status_id: 154, status_name: 'Mua ngay', quantity: 0 },
   { status_id: 155, status_name: 'Mua sau', quantity: 0 },
-  { status_id: 159, status_name: 'Thất bại', quantity: 0 }
+  { status_id: 159, status_name: 'Thất bại', quantity: 0 },
+  { status_id: 153, status_name: 'Được chuyển đổi', quantity: 0 }
 ];
 
 const Dashboard = () => {
@@ -146,9 +147,8 @@ const Dashboard = () => {
       router.push({
         pathname: '/user-task',
         hash: stringify({
-          is_user: true,
           site_id: MuabanSite,
-          user_id: result.user_id,
+          manage_id: result.user_id,
           full_name: result.full_name,
           phone: result.phone
         })
@@ -305,9 +305,7 @@ const Dashboard = () => {
 
                 {totalStatusStatistics && (
                   <Typography variant="subtitle1">
-                    <span style={{ fontWeight: 'bold' }}>
-                      Số lượng phân bổ:{' '}
-                    </span>
+                    <span style={{ fontWeight: 'bold' }}>Tổng: </span>
                     {totalStatusStatistics}
                   </Typography>
                 )}
