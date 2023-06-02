@@ -58,7 +58,7 @@ const LeadsManage = () => {
   const [numberOfDay, setNumberOfDay] = useState(0);
   const [userIdForLock, setUserIdForLock] = useState();
   const [userIdForTransfer, setUserIdForTransfer] = useState();
-  const [idOfStaff, setIdOfStaff] = useState();
+  const [idOfStaff, setIdOfStaff] = useState('');
   const [quantity, setQuantity] = useState(0);
   const [transferLoading, setTransferLoading] = useState();
 
@@ -219,6 +219,8 @@ const LeadsManage = () => {
 
   const handleCloseTransferLead = () => {
     setIsOpenTransferLead(false);
+    setIdOfStaff('');
+    setQuantity(0);
   };
 
   const handleChangeStaff = e => {
@@ -233,6 +235,12 @@ const LeadsManage = () => {
     let leads_count = 0;
 
     setTransferLoading(true);
+
+    if (idOfStaff == '') {
+      setTransferLoading(false);
+      return toast.error('Nhân viên nhận lead không được trống!!!');
+    }
+
     for (let i = +quantity; i > 0; i -= limit) {
       const apiRes = await leadsService.postTransferLead({
         from_user_id: userIdForTransfer,

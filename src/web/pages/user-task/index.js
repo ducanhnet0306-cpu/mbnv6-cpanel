@@ -327,13 +327,13 @@ const ActionLeads = () => {
   };
 
   const onBack = () => {
-    if (isUser) {
-      router.back();
-    } else {
+    if (leadId) {
       router.push({
         pathname: '/leads/detail',
         hash: stringify({ id: leadId })
       });
+    } else {
+      router.back();
     }
   };
 
@@ -378,7 +378,7 @@ const ActionLeads = () => {
         alignItems="center"
         spacing={2}
       >
-        {!manageId && <ButtonMain content="Sửa" onClick={() => onEdit(item)} />}
+        <ButtonMain content="Sửa" onClick={() => onEdit(item)} />
 
         {/** Tạm thời đóng chức năng [Xóa] */}
         {/* <ButtonSecondary content="Xóa" onClick={() => onDelete(item.id)} /> */}
@@ -417,6 +417,34 @@ const ActionLeads = () => {
       label: 'Thao tác',
       align: 'right',
       render: item => renderFunction(item)
+    }
+  ];
+
+  const columnsManage = [
+    { id: 'index', label: 'Stt', minWidth: 20 },
+    { id: 'task_type_name', label: 'Loại công việc', minWidth: 70 },
+    { id: 'task_status_name', label: 'Trạng thái', minWidth: 50 },
+    { id: 'title', label: 'Tiêu đề', minWidth: 70 },
+    {
+      id: 'content',
+      label: 'Nội dung',
+      minWidth: 100
+    },
+    {
+      id: 'updated',
+      label: 'Ngày cập nhật',
+      minWidth: 100,
+      render: item => {
+        return <>{formatDateTime(item.updated)}</>;
+      }
+    },
+    {
+      id: 'manage_by',
+      label: 'Người quản lý',
+      minWidth: 70,
+      render: item => {
+        return <>{item.manage_by ? item.manage_by : item.manage_id}</>;
+      }
     }
   ];
 
@@ -495,7 +523,7 @@ const ActionLeads = () => {
         >
           <SimpleTable
             rows={userTasks}
-            columns={columns}
+            columns={!manageId ? columns : columnsManage}
             count={Math.ceil(total / defaultLimit)}
             page={1 + Math.floor(watch('offset') / defaultLimit)}
             total={total}
