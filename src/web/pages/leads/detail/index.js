@@ -195,13 +195,13 @@ const UserTasks = () => {
 
     dispatch(
       userTaskAction.getUserTasks.request({
-        id,
+        lead_id: id,
         limit,
         offset
       })
     );
     if (isTotal) {
-      dispatch(userTaskAction.getTotalUserTasks.request({ id }));
+      dispatch(userTaskAction.getTotalUserTasks.request({ lead_id: id }));
     }
   };
   const onSubmit = (data, e) => {

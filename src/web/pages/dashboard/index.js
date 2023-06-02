@@ -147,9 +147,8 @@ const Dashboard = () => {
       router.push({
         pathname: '/user-task',
         hash: stringify({
-          is_user: true,
           site_id: MuabanSite,
-          user_id: result.user_id,
+          manage_id: result.user_id,
           full_name: result.full_name,
           phone: result.phone
         })

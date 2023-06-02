@@ -1,4 +1,5 @@
 import {
+  Button,
   Dialog,
   DialogActions,
   DialogContent,
@@ -32,11 +33,14 @@ import { useForm } from 'react-hook-form';
 import FilterButton from 'components/common/filter-button';
 import { userTaskStatisticsAction } from 'redux/actions';
 import { toast } from 'react-toastify';
+import Link from 'next/link';
+import { stringify } from 'query-string';
 
 const defaultLimit = 20;
 const defaultSx = { width: 250, background: 'white' };
 const defaultSize = 'small';
 const defaultSxFilterInput = { width: 550 };
+const MuabanSite = 1;
 
 const DateTypes = [
   { value: 'task_remind_at', label: 'Ngày nhắc nhở' },
@@ -194,13 +198,32 @@ const userTaskStatistics = () => {
     fetchData({ ...data, offset: 0 });
   };
 
+  const handleClick = item => (
+    <Link
+      href={
+        '/user-task#' +
+        stringify({
+          site_id: MuabanSite,
+          user_id: item.user_id,
+          phone: item.phone,
+          is_user: true
+        })
+      }
+    >
+      <a>
+        <Button>{item.user_name}</Button>
+      </a>
+    </Link>
+  );
+
   //Columns
   const columns = [
     { id: 'index', label: 'STT', minWidth: 20 },
     {
       id: 'user_name',
       label: 'Tên nhân viên',
-      minWidth: 100
+      minWidth: 100,
+      render: item => handleClick(item)
     },
     {
       id: 'code',

@@ -117,7 +117,7 @@ const Leads = () => {
     mode: 'onBlur'
   });
 
-  const { sales_lead, status, statusId } = parse(location.hash, {
+  const { sales_lead, status, statusId, id } = parse(location.hash, {
     parseNumbers: true,
     parseBooleans: true
   });
@@ -181,7 +181,29 @@ const Leads = () => {
       });
     }
 
-    if (!sales_lead && !status) {
+    if (id) {
+      reset({
+        ...data,
+        manage_data: { manage_id: id, type: id == result.user_id ? 0 : 2 }
+      });
+
+      setRangeDate({
+        ...defaultRangeDate,
+        beginDate: formatDateTime(ThirtyOneDayBefore, dateOnlyFormat),
+        endDate: formatDateTime(Date.now(), dateOnlyFormat),
+        keyDate: DATE_RANGE_TYPES.FROM_TO
+      });
+
+      fetchData({
+        ...data,
+        manage_data: { manage_id: id },
+        key_date: DATE_RANGE_TYPES.FROM_TO,
+        start_date: formatDateTime(ThirtyOneDayBefore, dateOnlyFormat),
+        end_date: formatDateTime(Date.now(), dateOnlyFormat)
+      });
+    }
+
+    if (!sales_lead && !status && !id) {
       if (dataFilter) {
         fetchData(dataFilter);
         setRangeDate({
