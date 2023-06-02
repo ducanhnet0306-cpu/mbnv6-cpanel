@@ -26,6 +26,7 @@ import { startDay, endDay } from 'components/common/date-filter/date';
 import InsertLinkIcon from '@mui/icons-material/InsertLink';
 import VerifiedIcon from '@mui/icons-material/Verified';
 import WorkIcon from '@mui/icons-material/Work';
+import ArrowForwardIosIcon from '@mui/icons-material/ArrowForwardIos';
 
 const AccountWarm = 13;
 const AccountT1 = 36;
@@ -210,13 +211,13 @@ const Dashboard = () => {
 
                           {item.stat_type_id == AccountWarm ? (
                             <IconButton onClick={() => handleClick('warm-up')}>
-                              <OpenInNewIcon />
+                              <ArrowForwardIosIcon />
                             </IconButton>
                           ) : item.stat_type_id == AccountT1 ? (
                             <IconButton
                               onClick={() => handleClick('service-offer')}
                             >
-                              <OpenInNewIcon />
+                              <ArrowForwardIosIcon />
                             </IconButton>
                           ) : (
                             ''
@@ -259,7 +260,7 @@ const Dashboard = () => {
                 />
 
                 <IconButton onClick={() => handleClick('sales-lead')}>
-                  <OpenInNewIcon />
+                  <ArrowForwardIosIcon />
                 </IconButton>
               </ListTitle>
 
@@ -278,7 +279,7 @@ const Dashboard = () => {
                             }
                             sx={{ mr: 1 }}
                           >
-                            <InsertLinkIcon fontSize="medium" />
+                            <ArrowForwardIosIcon fontSize="medium" />
                           </IconButton>
                         </Stack>
                       );

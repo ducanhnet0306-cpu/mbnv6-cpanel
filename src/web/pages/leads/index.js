@@ -41,6 +41,7 @@ import { parse, stringify } from 'query-string';
 import * as yup from 'yup';
 import { resources } from 'resources';
 import { yupResolver } from '@hookform/resolvers/yup';
+import { thirtyDaysAgo } from 'components/common/date-filter/date';
 
 const defaultLimit = 20;
 const defaultSx = { width: 250, background: 'white' };
@@ -131,15 +132,48 @@ const Leads = () => {
     const data = getValues();
 
     if (sales_lead) {
-      fetchData({ ...data, manage_data: { manage_id: result?.user_id } });
-    }
+      reset({
+        ...data,
+        manage_data: { manage_id: result?.user_id }
+      });
 
-    if (status) {
-      setValue('status_id', statusId);
+      setRangeDate({
+        ...defaultRangeDate,
+        beginDate: formatDateTime(thirtyDaysAgo, dateOnlyFormat),
+        endDate: formatDateTime(Date.now(), dateOnlyFormat),
+        keyDate: DATE_RANGE_TYPES.THIRTY_DAYS
+      });
+
       fetchData({
         ...data,
         manage_data: { manage_id: result?.user_id },
+        key_date: DATE_RANGE_TYPES.THIRTY_DAYS,
+        start_date: formatDateTime(thirtyDaysAgo, dateOnlyFormat),
+        end_date: formatDateTime(Date.now(), dateOnlyFormat)
+      });
+    }
+
+    if (status) {
+      reset({
+        ...data,
+        manage_data: { manage_id: result?.user_id },
         status_id: statusId
+      });
+
+      setRangeDate({
+        ...defaultRangeDate,
+        beginDate: formatDateTime(thirtyDaysAgo, dateOnlyFormat),
+        endDate: formatDateTime(Date.now(), dateOnlyFormat),
+        keyDate: DATE_RANGE_TYPES.THIRTY_DAYS
+      });
+
+      fetchData({
+        ...data,
+        manage_data: { manage_id: result?.user_id },
+        status_id: statusId,
+        key_date: DATE_RANGE_TYPES.THIRTY_DAYS,
+        start_date: formatDateTime(thirtyDaysAgo, dateOnlyFormat),
+        end_date: formatDateTime(Date.now(), dateOnlyFormat)
       });
     }
 

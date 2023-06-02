@@ -61,7 +61,6 @@ const LeadsManage = () => {
   const [idOfStaff, setIdOfStaff] = useState();
   const [quantity, setQuantity] = useState(0);
   const [transferLoading, setTransferLoading] = useState();
-  const [messageTransfer, setMessageTransfer] = useState();
 
   const {
     lockLeadSuccess,
@@ -231,7 +230,10 @@ const LeadsManage = () => {
       });
 
       leads_count += apiRes.response.transfer_total;
-      setMessageTransfer(apiRes.response.message);
+
+      if (leads_count == 0) {
+        toast.error(apiRes.response.message);
+      }
 
       if (apiRes.response.is_continue === false) {
         break;
@@ -242,11 +244,11 @@ const LeadsManage = () => {
     if (transferLoading === false) {
       if (leads_count > 0) {
         toast.success(`Đã chuyển thành công ${leads_count} nhân viên`);
-        setMessageTransfer('');
-      } else {
-        toast.error(messageTransfer);
       }
     }
+
+    setIdOfStaff('');
+    setQuantity(0);
   };
   //END
 
@@ -459,6 +461,7 @@ const LeadsManage = () => {
               }}
               type="number"
               inputProps={{ min: 0, max: 9999 }}
+              value={quantity}
             />
           </Stack>
         </DialogContent>
