@@ -14,22 +14,22 @@ import {
   leadsAction,
   statStaffsAction,
   statTypeAction,
-  userCpanelAction
+  userCpanelAction,
+  userTaskAction
 } from 'redux/actions';
 import { useRouter } from 'next/router';
 import { stringify } from 'query-string';
-import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import AccountCircleIcon from '@mui/icons-material/AccountCircle';
 import DateRangeIcon from '@mui/icons-material/DateRange';
 import styled from 'styled-components';
 import { startDay, endDay } from 'components/common/date-filter/date';
-import InsertLinkIcon from '@mui/icons-material/InsertLink';
 import VerifiedIcon from '@mui/icons-material/Verified';
 import WorkIcon from '@mui/icons-material/Work';
 import ArrowForwardIosIcon from '@mui/icons-material/ArrowForwardIos';
 
 const AccountWarm = 13;
 const AccountT1 = 36;
+const MuabanSite = 1;
 
 const ListTitle = styled(ListItemButton)`
   padding-top: 0;
@@ -61,6 +61,7 @@ const Dashboard = () => {
   const { statStaffs } = useSelector(state => state.statStaffs);
   const { getCpanel } = useSelector(state => state.userCpanel);
   const { statusStatistics } = useSelector(state => state.lead);
+  const { taskQuantity } = useSelector(state => state.userTask);
 
   const { result } = getCpanel;
   const { resultsStatusStatistics, totalStatusStatistics } = statusStatistics;
@@ -72,6 +73,7 @@ const Dashboard = () => {
     fetchStatTypes();
     fetchUserInfoCpanel();
     fetchStatStaffs();
+    fetchTaskQuantity();
   }, []);
 
   useEffect(() => {
@@ -111,6 +113,10 @@ const Dashboard = () => {
     dispatch(leadsAction.getStatusStatistics.request());
   };
 
+  const fetchTaskQuantity = () => {
+    dispatch(userTaskAction.getTaskQuantity.request());
+  };
+
   const getStatTypesNameById = id => {
     return <>{statTypes.find(item => item.id == id)?.name}</>;
   };
@@ -135,6 +141,17 @@ const Dashboard = () => {
       router.push({
         pathname: '/leads',
         hash: stringify({ status: true, statusId: statusId })
+      });
+    } else if (type == 'task-quantity') {
+      router.push({
+        pathname: '/user-task',
+        hash: stringify({
+          is_user: true,
+          site_id: MuabanSite,
+          user_id: result.user_id,
+          full_name: result.full_name,
+          phone: result.phone
+        })
       });
     }
   };
@@ -295,6 +312,75 @@ const Dashboard = () => {
                   </Typography>
                 )}
               </Stack>
+            </List>
+          </Stack>
+        )}
+
+        {Object.entries(taskQuantity).length > 0 && (
+          <Stack
+            mt={2}
+            sx={{ background: 'white', borderRadius: '10px', boxShadow: 3 }}
+          >
+            <List disablePadding>
+              <ListTitle>
+                <WorkIcon sx={{ mr: 1 }} />
+
+                <ListItemText
+                  primary="Công việc Leads"
+                  primaryTypographyProps={{ fontWeight: 600, fontSize: '18px' }}
+                />
+
+                <IconButton onClick={() => handleClick('task-quantity')}>
+                  <ArrowForwardIosIcon />
+                </IconButton>
+              </ListTitle>
+
+              <Collapse in={true} unmountOnExit>
+                {taskQuantity &&
+                  Object.entries(taskQuantity).map(([key, value]) => {
+                    return (
+                      <List disablePadding>
+                        <Stack>
+                          <Stack
+                            direction="row"
+                            pl={4}
+                            spacing={2}
+                            alignItems="center"
+                          >
+                            <FontStyle>{key}</FontStyle>
+                          </Stack>
+
+                          <Stack ml={6}>
+                            {value.map(itemQuantity => {
+                              return (
+                                <>
+                                  <Stack
+                                    direction="row"
+                                    justifyContent="space-between"
+                                    p={1}
+                                    pr={2}
+                                  >
+                                    <Typography variant="subtitle1">
+                                      Ngày:{' '}
+                                      {formatDateTime(
+                                        itemQuantity.date,
+                                        defaultDateFormat
+                                      )}
+                                    </Typography>
+
+                                    <Typography variant="subtitle1">
+                                      Số lượng: {itemQuantity.quantity}
+                                    </Typography>
+                                  </Stack>
+                                </>
+                              );
+                            })}
+                          </Stack>
+                        </Stack>
+                      </List>
+                    );
+                  })}
+              </Collapse>
             </List>
           </Stack>
         )}

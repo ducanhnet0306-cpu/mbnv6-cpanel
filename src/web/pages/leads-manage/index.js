@@ -68,8 +68,7 @@ const LeadsManage = () => {
     loading,
     message,
     leadsManage,
-    totalLeadsManage,
-    resultTransfer
+    totalLeadsManage
   } = useSelector(state => state.lead);
   const { crmRoles, crmRolesByManageId } = useSelector(x => x.crmRole);
   const { self } = useSelector(state => state.user);
@@ -144,6 +143,18 @@ const LeadsManage = () => {
   useEffect(() => {
     fetchUserInfoCpanel();
   }, []);
+
+  useEffect(() => {
+    if (crmRolesByManageId) {
+      const findUserId = crmRolesByManageId.findIndex(
+        obj => obj.id === result.user_id
+      );
+
+      if (findUserId > -1) {
+        crmRolesByManageId.splice(findUserId, 1);
+      }
+    }
+  }, [crmRolesByManageId]);
 
   //-----------------------Functions-------------------------
   const onSubmit = data => {
@@ -265,19 +276,17 @@ const LeadsManage = () => {
           alignItems="center"
           justifyContent="flex-end"
         >
-          {item.user_id != result?.user_id && (
-            <>
-              <ButtonMain
-                content="Khóa nhận Lead"
-                onClick={() => openLockLead(item)}
-              />
-              <ButtonSecondary
-                content="Chuyển Lead"
-                onClick={() => openTransferLead(item)}
-                disabled={item.is_blocked}
-              />
-            </>
-          )}
+          <>
+            <ButtonMain
+              content="Khóa nhận Lead"
+              onClick={() => openLockLead(item)}
+            />
+            <ButtonSecondary
+              content="Chuyển Lead"
+              onClick={() => openTransferLead(item)}
+              disabled={item.is_blocked}
+            />
+          </>
         </Stack>
       </>
     );

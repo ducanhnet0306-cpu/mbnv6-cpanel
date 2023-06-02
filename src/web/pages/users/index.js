@@ -277,12 +277,6 @@ const Account = () => {
     }
   }, [watch('date_type')]);
 
-  // useEffect(() => {
-  //   if (watch('job_type') == '') {
-  //     setValue('job_type', 0)
-  //   }
-  // }, [watch('job_type')])
-
   //fetch data from params save in localStorage
   useEffect(() => {
     const dataFilter = localStorage.getItem(FilterKeys.Users);
