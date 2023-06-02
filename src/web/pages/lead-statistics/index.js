@@ -241,6 +241,11 @@ const leadStatistics = () => {
       id: 'status_159',
       label: 'Thất bại',
       minWidth: 70
+    },
+    {
+      id: 'total_quantity',
+      label: 'Tổng số trạng thái',
+      minWidth: 70
     }
   ];
 
