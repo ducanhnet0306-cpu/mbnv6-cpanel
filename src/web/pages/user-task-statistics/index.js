@@ -204,9 +204,8 @@ const userTaskStatistics = () => {
         '/user-task#' +
         stringify({
           site_id: MuabanSite,
-          user_id: item.user_id,
-          phone: item.phone,
-          is_user: true
+          manage_id: item.user_id,
+          phone: item.phone
         })
       }
     >

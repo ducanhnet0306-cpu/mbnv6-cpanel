@@ -359,11 +359,7 @@ const Dashboard = () => {
                                     pr={2}
                                   >
                                     <Typography variant="subtitle1">
-                                      Ngày:{' '}
-                                      {formatDateTime(
-                                        itemQuantity.date,
-                                        defaultDateFormat
-                                      )}
+                                      Ngày: itemQuantity.date.display
                                     </Typography>
 
                                     <Typography variant="subtitle1">

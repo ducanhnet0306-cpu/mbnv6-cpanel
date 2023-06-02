@@ -380,12 +380,9 @@ const Leads = () => {
     { id: 'assigned_total', label: 'Phân công', minWidth: 50 },
     { id: 'assigned_to_name', label: 'NVCS', minWidth: 70 },
     {
-      id: 'assigned_at',
+      id: 'assigned_at_display',
       label: 'Ngày chăm sóc',
-      minWidth: 100,
-      render: item => {
-        return <>{formatDateTime(item.assigned_at, dateTimeFormatForUpdate)}</>;
-      }
+      minWidth: 100
     },
     {
       id: 'functions',
