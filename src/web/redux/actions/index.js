@@ -72,3 +72,4 @@ export * from './stat-staffs-action';
 export * from './location-action';
 export * from './syscode-action';
 export * from './lead-statistics-action';
+export * from './user-task-statistics-action';

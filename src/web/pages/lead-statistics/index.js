@@ -63,7 +63,7 @@ const defaultValues = {
   offset: 0,
   limit: defaultLimit
 };
-const Leads = () => {
+const leadStatistics = () => {
   const dispatch = useDispatch();
   const isMobile = useIsMobile();
 
@@ -405,4 +405,4 @@ const Leads = () => {
   );
 };
 
-export default Leads;
+export default leadStatistics;
