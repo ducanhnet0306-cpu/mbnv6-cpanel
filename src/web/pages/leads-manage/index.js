@@ -60,8 +60,8 @@ const LeadsManage = () => {
   const [userIdForTransfer, setUserIdForTransfer] = useState();
   const [idOfStaff, setIdOfStaff] = useState();
   const [quantity, setQuantity] = useState(0);
-  const [isContinue, setIsContinue] = useState();
-  const [leadsCount, setLeadsCount] = useState();
+  const [transferLoading, setTransferLoading] = useState();
+  const [messageTransfer, setMessageTransfer] = useState();
 
   const {
     lockLeadSuccess,
@@ -221,6 +221,8 @@ const LeadsManage = () => {
 
   const handleTransferLead = async () => {
     let leads_count = 0;
+
+    setTransferLoading(true);
     for (let i = +quantity; i > 0; i -= limit) {
       const apiRes = await leadsService.postTransferLead({
         from_user_id: userIdForTransfer,
@@ -229,21 +231,28 @@ const LeadsManage = () => {
       });
 
       leads_count += apiRes.response.transfer_total;
-      toast(apiRes.response.message);
+      setMessageTransfer(apiRes.response.message);
 
       if (apiRes.response.is_continue === false) {
         break;
       }
     }
-    setLeadsCount(leads_count);
+    setTransferLoading(false);
+
+    if (transferLoading === false) {
+      if (leads_count > 0) {
+        toast.success(`Đã chuyển thành công ${leads_count} nhân viên`);
+        setMessageTransfer('');
+      } else {
+        toast.error(messageTransfer);
+      }
+    }
   };
   //END
 
   const fetchUserInfoCpanel = () => {
     dispatch(userCpanelAction.getCpanel.request({ user_id: self.id }));
   };
-
-  console.log('resultTransfer: ', resultTransfer);
 
   const renderButtonFunctions = item => {
     return (
@@ -294,7 +303,7 @@ const LeadsManage = () => {
         <title>Quản lý Leads</title>
       </Head>
 
-      <BackdropLoading loading={loading} />
+      <BackdropLoading loading={loading || transferLoading} />
 
       <Page
         BreadcrumbRender={<BreadCrumb options={[{ label: 'Quản lý Leads' }]} />}
