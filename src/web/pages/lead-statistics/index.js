@@ -223,11 +223,6 @@ const leadStatistics = () => {
       minWidth: 70
     },
     {
-      id: 'status_153',
-      label: 'Được chuyển đổi',
-      minWidth: 70
-    },
-    {
       id: 'status_154',
       label: 'Mua ngay',
       minWidth: 70
@@ -240,6 +235,11 @@ const leadStatistics = () => {
     {
       id: 'status_159',
       label: 'Thất bại',
+      minWidth: 70
+    },
+    {
+      id: 'status_153',
+      label: 'Được chuyển đổi',
       minWidth: 70
     },
     {
