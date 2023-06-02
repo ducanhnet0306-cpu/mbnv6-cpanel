@@ -61,7 +61,6 @@ const LeadsManage = () => {
   const [idOfStaff, setIdOfStaff] = useState();
   const [quantity, setQuantity] = useState(0);
   const [transferLoading, setTransferLoading] = useState();
-  const [messageTransfer, setMessageTransfer] = useState();
 
   const {
     lockLeadSuccess,
@@ -69,8 +68,7 @@ const LeadsManage = () => {
     loading,
     message,
     leadsManage,
-    totalLeadsManage,
-    resultTransfer
+    totalLeadsManage
   } = useSelector(state => state.lead);
   const { crmRoles, crmRolesByManageId } = useSelector(x => x.crmRole);
   const { self } = useSelector(state => state.user);
@@ -145,6 +143,18 @@ const LeadsManage = () => {
   useEffect(() => {
     fetchUserInfoCpanel();
   }, []);
+
+  useEffect(() => {
+    if (crmRolesByManageId) {
+      const findUserId = crmRolesByManageId.findIndex(
+        obj => obj.id === result.user_id
+      );
+
+      if (findUserId > -1) {
+        crmRolesByManageId.splice(findUserId, 1);
+      }
+    }
+  }, [crmRolesByManageId]);
 
   //-----------------------Functions-------------------------
   const onSubmit = data => {
@@ -231,7 +241,10 @@ const LeadsManage = () => {
       });
 
       leads_count += apiRes.response.transfer_total;
-      setMessageTransfer(apiRes.response.message);
+
+      if (leads_count == 0) {
+        toast.error(apiRes.response.message);
+      }
 
       if (apiRes.response.is_continue === false) {
         break;
@@ -242,11 +255,11 @@ const LeadsManage = () => {
     if (transferLoading === false) {
       if (leads_count > 0) {
         toast.success(`Đã chuyển thành công ${leads_count} nhân viên`);
-        setMessageTransfer('');
-      } else {
-        toast.error(messageTransfer);
       }
     }
+
+    setIdOfStaff('');
+    setQuantity(0);
   };
   //END
 
@@ -263,19 +276,17 @@ const LeadsManage = () => {
           alignItems="center"
           justifyContent="flex-end"
         >
-          {item.user_id != result?.user_id && (
-            <>
-              <ButtonMain
-                content="Khóa nhận Lead"
-                onClick={() => openLockLead(item)}
-              />
-              <ButtonSecondary
-                content="Chuyển Lead"
-                onClick={() => openTransferLead(item)}
-                disabled={item.is_blocked}
-              />
-            </>
-          )}
+          <>
+            <ButtonMain
+              content="Khóa nhận Lead"
+              onClick={() => openLockLead(item)}
+            />
+            <ButtonSecondary
+              content="Chuyển Lead"
+              onClick={() => openTransferLead(item)}
+              disabled={item.is_blocked}
+            />
+          </>
         </Stack>
       </>
     );
@@ -459,6 +470,7 @@ const LeadsManage = () => {
               }}
               type="number"
               inputProps={{ min: 0, max: 9999 }}
+              value={quantity}
             />
           </Stack>
         </DialogContent>
