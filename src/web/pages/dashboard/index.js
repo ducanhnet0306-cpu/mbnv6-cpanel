@@ -359,7 +359,7 @@ const Dashboard = () => {
                                     pr={2}
                                   >
                                     <Typography variant="subtitle1">
-                                      Ngày: itemQuantity.date.display
+                                      Ngày: {itemQuantity.date_display}
                                     </Typography>
 
                                     <Typography variant="subtitle1">
