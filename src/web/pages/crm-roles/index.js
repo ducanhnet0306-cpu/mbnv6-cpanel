@@ -231,7 +231,7 @@ const CRMRoles = () => {
           <Box
             fullWidth
             isPadding={false}
-            style={{ marginBottom: -14, overflow: 'visible' }}
+            style={{ marginTop: 10, marginBottom: -14, overflow: 'visible' }}
           >
             <TreeView
               defaultCollapseIcon={<ExpandMoreIcon />}
