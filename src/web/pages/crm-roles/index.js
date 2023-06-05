@@ -233,9 +233,6 @@ const CRMRoles = () => {
             isPadding={false}
             style={{ marginBottom: -14, overflow: 'visible' }}
           >
-            <div>expandeds:{JSON.stringify(expandeds)}</div>
-            <br />
-
             <TreeView
               defaultCollapseIcon={<ExpandMoreIcon />}
               defaultExpandIcon={<ChevronRightIcon />}
