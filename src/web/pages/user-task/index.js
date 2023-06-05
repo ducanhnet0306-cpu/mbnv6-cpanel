@@ -51,9 +51,6 @@ const ActionLeads = () => {
 
   const [idToDelete, setIdToDelete] = useState(null);
   const [openConfirmation, setOpenConfirmation] = useState(false);
-  const [leadId, setLeadId] = useState();
-  const [userId, setUserId] = useState();
-  const [manageId, setManageId] = useState();
   const [isUser, setIsUser] = useState();
   const [siteId, setSiteId] = useState();
   const [phoneForFetchData, setPhoneForFetchData] = useState();
@@ -63,84 +60,33 @@ const ActionLeads = () => {
     defaultValues
   });
 
+  const { lead_id, phone, user_id, is_user, site_id, full_name, manage_id } =
+    parse(location.hash);
+
   //-----------Effects----------
   useEffect(() => {
     if (location.hash) {
-      const {
-        lead_id,
-        phone,
-        user_id,
-        is_user,
-        site_id,
-        full_name,
-        manage_id
-      } = parse(location.hash);
       if (lead_id) {
         getLead(lead_id);
       }
       if (user_id) {
         getUserInfo(user_id);
       }
-      setLeadId(+lead_id);
-      setUserId(+user_id);
-      setManageId(+manage_id);
       setIsUser(is_user);
       setSiteId(site_id);
       setPhoneForFetchData(phone);
       setFullName(full_name);
 
       if (user_id) {
-        dispatch(
-          userTaskAction.getUserTasks.request({
-            user_id: +user_id,
-            offset: 0,
-            limit: defaultLimit
-          })
-        );
-
-        dispatch(
-          userTaskAction.getTotalUserTasks.request({
-            user_id: +user_id,
-            offset: 0,
-            limit: defaultLimit
-          })
-        );
+        getUserTasks(+user_id);
       }
 
       if (lead_id) {
-        dispatch(
-          userTaskAction.getUserTasks.request({
-            lead_id: +lead_id,
-            offset: 0,
-            limit: defaultLimit
-          })
-        );
-
-        dispatch(
-          userTaskAction.getTotalUserTasks.request({
-            lead_id: +lead_id,
-            offset: 0,
-            limit: defaultLimit
-          })
-        );
+        getUserTasks(+lead_id);
       }
 
       if (manage_id) {
-        dispatch(
-          userTaskAction.getUserTasks.request({
-            manage_id: +manage_id,
-            offset: 0,
-            limit: defaultLimit
-          })
-        );
-
-        dispatch(
-          userTaskAction.getTotalUserTasks.request({
-            manage_id: +manage_id,
-            offset: 0,
-            limit: defaultLimit
-          })
-        );
+        getUserTasks(+manage_id);
       }
     }
   }, []);
@@ -153,15 +99,18 @@ const ActionLeads = () => {
     }
   }, [userTaskMessage.type]);
 
-  useEffect(() => {
-    if (deleteSuccess) {
-      if (isUser) {
-        getUserTasks(userId);
-      } else {
-        getUserTasks(leadId, false);
-      }
-    }
-  }, [deleteSuccess]);
+  {
+    /** Tạm thời khóa chức năng [Xóa] */
+  }
+  // useEffect(() => {
+  //   if (deleteSuccess) {
+  //     if (isUser) {
+  //       getUserTasks(userId);
+  //     } else {
+  //       getUserTasks(leadId, false);
+  //     }
+  //   }
+  // }, [deleteSuccess]);
 
   useEffect(() => {
     handleClean();
@@ -179,7 +128,7 @@ const ActionLeads = () => {
   const getUserTasks = (id, isTotal = true) => {
     setValue('offset', 0);
 
-    if (userId) {
+    if (user_id) {
       dispatch(
         userTaskAction.getUserTasks.request({
           user_id: id,
@@ -189,7 +138,7 @@ const ActionLeads = () => {
       );
     }
 
-    if (leadId) {
+    if (lead_id) {
       dispatch(
         userTaskAction.getUserTasks.request({
           lead_id: id,
@@ -199,7 +148,7 @@ const ActionLeads = () => {
       );
     }
 
-    if (manageId) {
+    if (manage_id) {
       dispatch(
         userTaskAction.getUserTasks.request({
           manage_id: id,
@@ -210,7 +159,7 @@ const ActionLeads = () => {
     }
 
     if (isTotal) {
-      if (userId) {
+      if (user_id) {
         dispatch(
           userTaskAction.getTotalUserTasks.request({
             user_id: id,
@@ -220,7 +169,7 @@ const ActionLeads = () => {
         );
       }
 
-      if (leadId) {
+      if (lead_id) {
         dispatch(
           userTaskAction.getTotalUserTasks.request({
             lead_id: id,
@@ -230,7 +179,7 @@ const ActionLeads = () => {
         );
       }
 
-      if (manageId) {
+      if (manage_id) {
         dispatch(
           userTaskAction.getTotalUserTasks.request({
             manage_id: id,
@@ -245,30 +194,30 @@ const ActionLeads = () => {
   const handleChange = () => {
     return v => {
       setValue('offset', (v - 1) * defaultLimit);
-      if (userId) {
+      if (user_id) {
         dispatch(
           userTaskAction.getUserTasks.request({
-            user_id: userId,
+            user_id: +user_id,
             offset: (v - 1) * defaultLimit,
             limit: defaultLimit
           })
         );
       }
 
-      if (leadId) {
+      if (lead_id) {
         dispatch(
           userTaskAction.getUserTasks.request({
-            lead_id: leadId,
+            lead_id: +lead_id,
             offset: (v - 1) * defaultLimit,
             limit: defaultLimit
           })
         );
       }
 
-      if (manageId) {
+      if (manage_id) {
         dispatch(
           userTaskAction.getUserTasks.request({
-            manage_id: manageId,
+            manage_id: +manage_id,
             offset: (v - 1) * defaultLimit,
             limit: defaultLimit
           })
@@ -282,7 +231,7 @@ const ActionLeads = () => {
       router.push({
         pathname: '/user-task/add',
         hash: stringify({
-          user_id: userId,
+          user_id: user_id,
           site_id: siteId,
           is_user: isUser,
           full_name: fullName,
@@ -292,7 +241,7 @@ const ActionLeads = () => {
     } else {
       router.push({
         pathname: '/user-task/add',
-        hash: stringify({ lead_id: leadId, site_id: siteId })
+        hash: stringify({ lead_id: lead_id, site_id: siteId })
       });
     }
   };
@@ -305,7 +254,7 @@ const ActionLeads = () => {
         pathname: '/user-task/edit',
         hash: stringify({
           id: id,
-          user_id: userId,
+          user_id: user_id,
           task_type_id: task_type_id,
           task_status_id: task_status_id,
           phone: phoneForFetchData,
@@ -317,7 +266,7 @@ const ActionLeads = () => {
         pathname: '/user-task/edit',
         hash: stringify({
           id: id,
-          lead_id: leadId,
+          lead_id: lead_id,
           task_type_id: task_type_id,
           task_status_id: task_status_id,
           phone: phoneForFetchData
@@ -327,21 +276,21 @@ const ActionLeads = () => {
   };
 
   const onBack = () => {
-    if (leadId) {
+    if (lead_id) {
       router.push({
         pathname: '/leads/detail',
-        hash: stringify({ id: leadId })
+        hash: stringify({ id: lead_id })
       });
     } else {
       router.back();
     }
   };
 
-  //Delete
-  const onDelete = id => {
-    setIdToDelete(id);
-    setOpenConfirmation(true);
-  };
+  //Delete\
+  // const onDelete = id => {
+  //   setIdToDelete(id);
+  //   setOpenConfirmation(true);
+  // };
 
   const onConfirmDelete = id => {
     setOpenConfirmation(false);
@@ -349,14 +298,14 @@ const ActionLeads = () => {
     if (isUser) {
       dispatch(
         userTaskAction.deleteUserTask.request({
-          task_user_id: userId,
+          task_user_id: user_id,
           id: id,
           is_user: isUser
         })
       );
     } else {
       dispatch(
-        userTaskAction.deleteUserTask.request({ lead_id: leadId, id: id })
+        userTaskAction.deleteUserTask.request({ lead_id: lead_id, id: id })
       );
     }
   };
@@ -466,7 +415,7 @@ const ActionLeads = () => {
             onClick={onBack}
           />
 
-          {!manageId && (
+          {!manage_id && (
             <CustomButton
               content="Thêm mới"
               theme="buttonCreateSm"
@@ -476,7 +425,7 @@ const ActionLeads = () => {
         </Stack>
 
         <h2>Thông tin tài khoản</h2>
-        {leadId ? (
+        {lead_id ? (
           <Stack mt={1} spacing={{ xs: 1, sm: 2, md: 2 }} direction="row">
             <FontStyleTitle>
               Họ và tên:
@@ -496,7 +445,7 @@ const ActionLeads = () => {
           ''
         )}
 
-        {userId ? (
+        {user_id ? (
           <Stack mt={1} spacing={{ xs: 1, sm: 2, md: 2 }} direction="row">
             <FontStyleTitle>
               Họ và tên:
@@ -523,7 +472,7 @@ const ActionLeads = () => {
         >
           <SimpleTable
             rows={userTasks}
-            columns={!manageId ? columns : columnsManage}
+            columns={!manage_id ? columns : columnsManage}
             count={Math.ceil(total / defaultLimit)}
             page={1 + Math.floor(watch('offset') / defaultLimit)}
             total={total}
