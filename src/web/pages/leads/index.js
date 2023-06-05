@@ -29,13 +29,12 @@ import {
   formatDateTime,
   websites,
   DATE_RANGE_TYPES,
-  dateTimeFormatForUpdate,
   FilterKeys
 } from 'utils';
 import {
   firstDay,
-  getBeforeDate,
-  lastDay
+  lastDay,
+  thirtyDaysAgo
 } from 'components/common/date-filter/date';
 import { Controller, useForm } from 'react-hook-form';
 import FilterButton from 'components/common/filter-button';
@@ -50,7 +49,6 @@ const defaultLimit = 20;
 const defaultSx = { width: 250, background: 'white' };
 const defaultSize = 'small';
 const defaultSxFilterInput = { width: 550 };
-const ThirtyOneDayBefore = getBeforeDate(31);
 
 const DateTypes = [
   { value: 'assigned', label: 'Ngày phân công chăm sóc' },
@@ -143,7 +141,7 @@ const Leads = () => {
 
       setRangeDate({
         ...defaultRangeDate,
-        beginDate: formatDateTime(ThirtyOneDayBefore, dateOnlyFormat),
+        beginDate: formatDateTime(thirtyDaysAgo, dateOnlyFormat),
         endDate: formatDateTime(Date.now(), dateOnlyFormat),
         keyDate: DATE_RANGE_TYPES.FROM_TO
       });
@@ -152,7 +150,7 @@ const Leads = () => {
         ...data,
         manage_data: { manage_id: result?.user_id },
         key_date: DATE_RANGE_TYPES.FROM_TO,
-        start_date: formatDateTime(ThirtyOneDayBefore, dateOnlyFormat),
+        start_date: formatDateTime(thirtyDaysAgo, dateOnlyFormat),
         end_date: formatDateTime(Date.now(), dateOnlyFormat)
       });
     }
@@ -166,7 +164,7 @@ const Leads = () => {
 
       setRangeDate({
         ...defaultRangeDate,
-        beginDate: formatDateTime(ThirtyOneDayBefore, dateOnlyFormat),
+        beginDate: formatDateTime(thirtyDaysAgo, dateOnlyFormat),
         endDate: formatDateTime(Date.now(), dateOnlyFormat),
         keyDate: DATE_RANGE_TYPES.FROM_TO
       });
@@ -176,7 +174,7 @@ const Leads = () => {
         manage_data: { manage_id: result?.user_id },
         status_id: statusId,
         key_date: DATE_RANGE_TYPES.FROM_TO,
-        start_date: formatDateTime(ThirtyOneDayBefore, dateOnlyFormat),
+        start_date: formatDateTime(thirtyDaysAgo, dateOnlyFormat),
         end_date: formatDateTime(Date.now(), dateOnlyFormat)
       });
     }
@@ -189,7 +187,7 @@ const Leads = () => {
 
       setRangeDate({
         ...defaultRangeDate,
-        beginDate: formatDateTime(ThirtyOneDayBefore, dateOnlyFormat),
+        beginDate: formatDateTime(thirtyDaysAgo, dateOnlyFormat),
         endDate: formatDateTime(Date.now(), dateOnlyFormat),
         keyDate: DATE_RANGE_TYPES.FROM_TO
       });
@@ -198,7 +196,7 @@ const Leads = () => {
         ...data,
         manage_data: { manage_id: id },
         key_date: DATE_RANGE_TYPES.FROM_TO,
-        start_date: formatDateTime(ThirtyOneDayBefore, dateOnlyFormat),
+        start_date: formatDateTime(thirtyDaysAgo, dateOnlyFormat),
         end_date: formatDateTime(Date.now(), dateOnlyFormat)
       });
     }
