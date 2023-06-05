@@ -153,6 +153,8 @@ const Leads = () => {
         start_date: formatDateTime(thirtyDaysAgo, dateOnlyFormat),
         end_date: formatDateTime(Date.now(), dateOnlyFormat)
       });
+
+      localStorage.removeItem(FilterKeys.Leads);
     }
 
     if (status) {
@@ -177,12 +179,14 @@ const Leads = () => {
         start_date: formatDateTime(thirtyDaysAgo, dateOnlyFormat),
         end_date: formatDateTime(Date.now(), dateOnlyFormat)
       });
+
+      localStorage.removeItem(FilterKeys.Leads);
     }
 
     if (id) {
       reset({
         ...data,
-        manage_data: { manage_id: id, type: id == result.user_id ? 0 : 2 }
+        manage_data: { manage_id: id, type: id == result?.user_id ? 0 : 2 }
       });
 
       setRangeDate({
@@ -199,6 +203,8 @@ const Leads = () => {
         start_date: formatDateTime(thirtyDaysAgo, dateOnlyFormat),
         end_date: formatDateTime(Date.now(), dateOnlyFormat)
       });
+
+      localStorage.removeItem(FilterKeys.Leads);
     }
 
     if (!sales_lead && !status && !id) {
