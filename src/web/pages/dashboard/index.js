@@ -314,70 +314,75 @@ const Dashboard = () => {
           </Stack>
         )}
 
-        {Object.entries(taskQuantity).length > 0 && (
-          <Stack
-            mt={2}
-            sx={{ background: 'white', borderRadius: '10px', boxShadow: 3 }}
-          >
-            <List disablePadding>
-              <ListTitle>
-                <WorkIcon sx={{ mr: 1 }} />
+        {result &&
+          result.is_sales_lead &&
+          Object.entries(taskQuantity).length > 0 && (
+            <Stack
+              mt={2}
+              sx={{ background: 'white', borderRadius: '10px', boxShadow: 3 }}
+            >
+              <List disablePadding>
+                <ListTitle>
+                  <WorkIcon sx={{ mr: 1 }} />
 
-                <ListItemText
-                  primary="Công việc Leads"
-                  primaryTypographyProps={{ fontWeight: 600, fontSize: '18px' }}
-                />
+                  <ListItemText
+                    primary="Công việc Leads"
+                    primaryTypographyProps={{
+                      fontWeight: 600,
+                      fontSize: '18px'
+                    }}
+                  />
 
-                <IconButton onClick={() => handleClick('task-quantity')}>
-                  <ArrowForwardIosIcon />
-                </IconButton>
-              </ListTitle>
+                  <IconButton onClick={() => handleClick('task-quantity')}>
+                    <ArrowForwardIosIcon />
+                  </IconButton>
+                </ListTitle>
 
-              <Collapse in={true} unmountOnExit>
-                {taskQuantity &&
-                  Object.entries(taskQuantity).map(([key, value]) => {
-                    return (
-                      <List disablePadding>
-                        <Stack>
-                          <Stack
-                            direction="row"
-                            pl={4}
-                            spacing={2}
-                            alignItems="center"
-                          >
-                            <FontStyle>{key}</FontStyle>
+                <Collapse in={true} unmountOnExit>
+                  {taskQuantity &&
+                    Object.entries(taskQuantity).map(([key, value]) => {
+                      return (
+                        <List disablePadding>
+                          <Stack>
+                            <Stack
+                              direction="row"
+                              pl={4}
+                              spacing={2}
+                              alignItems="center"
+                            >
+                              <FontStyle>{key}</FontStyle>
+                            </Stack>
+
+                            <Stack ml={6}>
+                              {value.map(itemQuantity => {
+                                return (
+                                  <>
+                                    <Stack
+                                      direction="row"
+                                      justifyContent="space-between"
+                                      p={1}
+                                      pr={2}
+                                    >
+                                      <Typography variant="subtitle1">
+                                        Ngày: {itemQuantity.date_display}
+                                      </Typography>
+
+                                      <Typography variant="subtitle1">
+                                        Số lượng: {itemQuantity.quantity}
+                                      </Typography>
+                                    </Stack>
+                                  </>
+                                );
+                              })}
+                            </Stack>
                           </Stack>
-
-                          <Stack ml={6}>
-                            {value.map(itemQuantity => {
-                              return (
-                                <>
-                                  <Stack
-                                    direction="row"
-                                    justifyContent="space-between"
-                                    p={1}
-                                    pr={2}
-                                  >
-                                    <Typography variant="subtitle1">
-                                      Ngày: {itemQuantity.date_display}
-                                    </Typography>
-
-                                    <Typography variant="subtitle1">
-                                      Số lượng: {itemQuantity.quantity}
-                                    </Typography>
-                                  </Stack>
-                                </>
-                              );
-                            })}
-                          </Stack>
-                        </Stack>
-                      </List>
-                    );
-                  })}
-              </Collapse>
-            </List>
-          </Stack>
-        )}
+                        </List>
+                      );
+                    })}
+                </Collapse>
+              </List>
+            </Stack>
+          )}
       </Stack>
 
       {/** Anything else */}
