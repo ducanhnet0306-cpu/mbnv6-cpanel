@@ -42,7 +42,7 @@ const AddCrmRoleMember = () => {
 
   useEffect(() => {
     if (openAddCrmRoleMember && compactCpanels.length === 0) {
-      getCompactCpanels;
+      getCompactCpanels();
     }
 
     if (openAddCrmRoleMember) {
