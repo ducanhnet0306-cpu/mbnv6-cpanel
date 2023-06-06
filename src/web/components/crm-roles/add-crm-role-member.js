@@ -61,7 +61,9 @@ const AddCrmRoleMember = () => {
     }
 
     if (selectedCpanel.crm_role_id === selectedCrmRole.id) {
-      toast.warn(`Nhân viên này hiện đang thuộc ${selectedCrmRole?.name}`);
+      toast.warn(
+        `Nhân viên này đã là thành viên nhóm ${selectedCrmRole?.name}`
+      );
       return;
     }
 
