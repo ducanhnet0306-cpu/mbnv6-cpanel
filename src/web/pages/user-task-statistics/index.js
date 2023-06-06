@@ -43,8 +43,8 @@ const defaultSxFilterInput = { width: 550 };
 const MuabanSite = 1;
 
 const DateTypes = [
-  { value: 'task_remind_at', label: 'Ngày nhắc nhở' },
-  { value: 'updated', label: 'Ngày cập nhật' }
+  { value: 'updated', label: 'Ngày cập nhật' },
+  { value: 'task_remind_at', label: 'Ngày nhắc nhở' }
 ];
 
 const defaultRangeDate = {

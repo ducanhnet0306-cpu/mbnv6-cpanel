@@ -337,6 +337,7 @@ const ActionLeads = () => {
 
   const columns = [
     { id: 'index', label: 'Stt', minWidth: 20 },
+    { id: 'phone', label: 'Số điện thoại', minWidth: 70 },
     { id: 'task_type_name', label: 'Loại công việc', minWidth: 70 },
     { id: 'task_status_name', label: 'Trạng thái', minWidth: 50 },
     { id: 'title', label: 'Tiêu đề', minWidth: 70 },
@@ -371,6 +372,7 @@ const ActionLeads = () => {
 
   const columnsManage = [
     { id: 'index', label: 'Stt', minWidth: 20 },
+    { id: 'phone', label: 'Số điện thoại', minWidth: 70 },
     { id: 'task_type_name', label: 'Loại công việc', minWidth: 70 },
     { id: 'task_status_name', label: 'Trạng thái', minWidth: 50 },
     { id: 'title', label: 'Tiêu đề', minWidth: 70 },
