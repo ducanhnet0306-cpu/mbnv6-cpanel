@@ -35,6 +35,7 @@ import { getAfterDate } from 'components/common/date-filter/date';
 
 const defaultSize = 'small';
 const defaultLimit = 5;
+const Transfer = 153;
 
 const FontStyleTitle = styled(Typography)`
   color: #8b7e74;
@@ -77,7 +78,6 @@ const UserTasks = () => {
     message: leadMessage,
     updatedStatusSuccess
   } = useSelector(state => state.lead);
-
   const {
     userTasks,
     total,
@@ -85,10 +85,7 @@ const UserTasks = () => {
     message: userTaskMessage,
     addedSuccess
   } = useSelector(state => state.userTask);
-
   const { taskTypes, taskStatus } = useSelector(state => state.taskTypeStatus);
-
-  const [idLead, setIdLead] = useState();
 
   const {
     handleSubmit,
@@ -104,9 +101,11 @@ const UserTasks = () => {
     mode: 'onBlur'
   });
 
+  const [idLead, setIdLead] = useState();
   const [activeStep, setActiveStep] = useState(0);
   const [newStatusLead, setNewStatusLead] = useState();
   const [statusId, setStatusId] = useState();
+  const [isDisabled, setIsDisable] = useState(false);
 
   // Effects.
   useEffect(() => {
@@ -183,6 +182,14 @@ const UserTasks = () => {
       clearErrors('remind_days');
     }
   }, [watch('is_alert')]);
+
+  useEffect(() => {
+    if (lead?.id === Transfer) {
+      setIsDisable(true);
+    } else {
+      setIsDisable(false);
+    }
+  }, [lead]);
 
   // Functions.
   const getLead = id => {
@@ -512,7 +519,7 @@ const UserTasks = () => {
                 <CustomButton
                   type="submit"
                   content="Lưu"
-                  disabled={!isDirty || isSubmitting}
+                  disabled={isDisabled || !isDirty || isSubmitting}
                 />
               </Stack>
             </Box>
@@ -564,7 +571,8 @@ const UserTasks = () => {
                     stringify({
                       lead_id: idLead,
                       phone: lead.phone,
-                      site_id: lead.site_id
+                      site_id: lead.site_id,
+                      status_id: lead.status_id
                     })
                   }
                   passHref

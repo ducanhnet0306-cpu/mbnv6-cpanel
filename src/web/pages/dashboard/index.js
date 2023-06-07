@@ -3,6 +3,7 @@ import {
   Collapse,
   IconButton,
   List,
+  ListItem,
   ListItemButton,
   ListItemText,
   Stack,
@@ -26,6 +27,7 @@ import { startDay, endDay } from 'components/common/date-filter/date';
 import VerifiedIcon from '@mui/icons-material/Verified';
 import WorkIcon from '@mui/icons-material/Work';
 import ArrowForwardIosIcon from '@mui/icons-material/ArrowForwardIos';
+import { useIsMobile } from 'hooks';
 
 const AccountWarm = 13;
 const AccountT1 = 36;
@@ -56,6 +58,7 @@ let statusLeadDefault = [
 const Dashboard = () => {
   const dispatch = useDispatch();
   const router = useRouter();
+  const isMobile = useIsMobile();
 
   const { self } = useSelector(state => state.user);
   const { statTypes } = useSelector(state => state.statType);
@@ -156,10 +159,47 @@ const Dashboard = () => {
     }
   };
 
+  const CustomizeExpanded = ({ title, data }) => {
+    return (
+      <>
+        <Stack>
+          <ListItem disablePadding>
+            <Stack direction="row" pl={4} spacing={2} alignItems="center">
+              <FontStyle>{title}</FontStyle>
+            </Stack>
+          </ListItem>
+
+          <Stack ml={6}>
+            {data.map(item => {
+              return (
+                <>
+                  <Stack
+                    direction="row"
+                    justifyContent="space-between"
+                    p={1}
+                    pr={2}
+                  >
+                    <Typography variant="subtitle1">
+                      Ngày: {item.date_display}
+                    </Typography>
+
+                    <Typography variant="subtitle1">
+                      Số lượng: {item.quantity}
+                    </Typography>
+                  </Stack>
+                </>
+              );
+            })}
+          </Stack>
+        </Stack>
+      </>
+    );
+  };
+
   return (
-    <Stack spacing={2} direction="row" height={'auto'}>
+    <Stack spacing={2} direction={isMobile ? 'column' : 'row'} height={'auto'}>
       {/** Information */}
-      <Stack width="30%">
+      <Stack width={!isMobile ? '30%' : '100%'}>
         <Stack sx={{ background: 'white', borderRadius: '10px', boxShadow: 3 }}>
           <List disablePadding>
             <ListTitle>
@@ -337,56 +377,16 @@ const Dashboard = () => {
                     <ArrowForwardIosIcon />
                   </IconButton>
                 </ListTitle>
-
-                <Collapse in={true} unmountOnExit>
-                  {taskQuantity &&
-                    Object.entries(taskQuantity).map(([key, value]) => {
-                      return (
-                        <List disablePadding>
-                          <Stack>
-                            <Stack
-                              direction="row"
-                              pl={4}
-                              spacing={2}
-                              alignItems="center"
-                            >
-                              <FontStyle>{key}</FontStyle>
-                            </Stack>
-
-                            <Stack ml={6}>
-                              {value.map(itemQuantity => {
-                                return (
-                                  <>
-                                    <Stack
-                                      direction="row"
-                                      justifyContent="space-between"
-                                      p={1}
-                                      pr={2}
-                                    >
-                                      <Typography variant="subtitle1">
-                                        Ngày: {itemQuantity.date_display}
-                                      </Typography>
-
-                                      <Typography variant="subtitle1">
-                                        Số lượng: {itemQuantity.quantity}
-                                      </Typography>
-                                    </Stack>
-                                  </>
-                                );
-                              })}
-                            </Stack>
-                          </Stack>
-                        </List>
-                      );
-                    })}
-                </Collapse>
+                {Object.entries(taskQuantity).map(([key, value]) => {
+                  return <CustomizeExpanded title={key} data={value} />;
+                })}
               </List>
             </Stack>
           )}
       </Stack>
 
       {/** Anything else */}
-      <Stack width="70%"></Stack>
+      <Stack width={!isMobile ? '70%' : '100%'}></Stack>
     </Stack>
   );
 };

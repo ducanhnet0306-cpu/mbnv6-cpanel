@@ -28,7 +28,7 @@ import {
   DATE_RANGE_TYPES,
   FilterKeys
 } from 'utils';
-import { firstDay, lastDay } from 'components/common/date-filter/date';
+import { thirtyDaysAgo } from 'components/common/date-filter/date';
 import { useForm } from 'react-hook-form';
 import FilterButton from 'components/common/filter-button';
 import { userTaskStatisticsAction } from 'redux/actions';
@@ -49,16 +49,16 @@ const DateTypes = [
 
 const defaultRangeDate = {
   error: false,
-  keyDate: DATE_RANGE_TYPES.CURRENT_MONTH,
+  keyDate: DATE_RANGE_TYPES.FROM_TO,
   // Ngày default cho ô Ngày bắt đầu
-  beginDate: formatDateTime(firstDay, dateOnlyFormat),
+  beginDate: formatDateTime(thirtyDaysAgo, dateOnlyFormat),
   // Ngày default cho ô Ngày ngày kết thúc
-  endDate: formatDateTime(lastDay, dateOnlyFormat)
+  endDate: formatDateTime(Date.now(), dateOnlyFormat)
 };
 
 const defaultValues = {
   date_type: DateTypes[0].value,
-  key_date: DATE_RANGE_TYPES.THIRTY_DAYS,
+  key_date: DATE_RANGE_TYPES.FROM_TO,
   start_date: '',
   end_date: '',
   manage_data: { type: 0, manage_id: NaN, manage_group_id: NaN },
@@ -227,17 +227,22 @@ const userTaskStatistics = () => {
     {
       id: 'code',
       label: 'Mã nhân viên',
-      minWidth: 70
+      minWidth: 120
     },
     {
       id: 'phone',
       label: 'Số điện thoại',
-      minWidth: 70
+      minWidth: 100
     },
     {
       id: 'quantity',
+      label: 'Số lead đã làm',
+      minWidth: 120
+    },
+    {
+      id: 'quantity_total',
       label: 'Số lượng công việc',
-      minWidth: 70
+      minWidth: 120
     }
   ];
 
