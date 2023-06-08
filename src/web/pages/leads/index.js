@@ -359,10 +359,25 @@ const Leads = () => {
     fetchData({ ...data, offset: 0 });
   };
 
-  const handleClick = (item, isPhone = true) => (
-    <Link href={'/leads/detail#' + stringify({ id: item.id })} passHref>
+  const handleClick = (item, type) => (
+    <Link
+      href={
+        type == 'user'
+          ? '/users#' + stringify({ phone: item.user_phone })
+          : type == 'phone'
+          ? '/leads/detail#' + stringify({ id: item.id })
+          : ''
+      }
+      passHref
+    >
       <a>
-        {isPhone ? <Button>{item.phone}</Button> : <Button>{item.name}</Button>}
+        {type == 'user' ? (
+          <Button>{item.user_phone}</Button>
+        ) : type == 'phone' ? (
+          <Button>{item.phone}</Button>
+        ) : (
+          ''
+        )}
       </a>
     </Link>
   );
@@ -399,16 +414,16 @@ const Leads = () => {
   const columns = [
     { id: 'index', label: 'Stt', minWidth: 20 },
     {
-      id: 'name',
-      label: 'Họ và tên',
+      id: 'user_phone',
+      label: 'Tài khoản',
       minWidth: 100,
-      render: item => handleClick(item, false)
+      render: item => handleClick(item, 'user')
     },
     {
       id: 'phone',
       label: 'Điện thoại',
       minWidth: 70,
-      render: item => handleClick(item)
+      render: item => handleClick(item, 'phone')
     },
     {
       id: 'site_name',

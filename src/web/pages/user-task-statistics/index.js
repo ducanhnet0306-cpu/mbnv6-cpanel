@@ -236,12 +236,7 @@ const userTaskStatistics = () => {
     },
     {
       id: 'quantity',
-      label: 'Số lead đã làm',
-      minWidth: 120
-    },
-    {
-      id: 'quantity_total',
-      label: 'Số lượng công việc',
+      label: 'Số lượng khách hàng chăm sóc',
       minWidth: 120
     }
   ];
