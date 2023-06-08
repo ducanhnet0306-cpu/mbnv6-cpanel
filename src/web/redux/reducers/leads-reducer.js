@@ -18,6 +18,8 @@ export const initialState = {
   leadsManage: [],
   totalLeadsManage: 0,
   resultTransfer: [],
+  leadByPhone: {},
+  getSuccess: false,
   loading: false,
   message: { ...DEFAULT_MSG }
 };
@@ -313,6 +315,31 @@ export default function leadsReducer(state = initialState, action) {
     case leadsAction.getTotalLeadsManage.FAILURE:
       return {
         ...state
+      };
+
+    //GET (leadByPhone)
+    case leadsAction.getLeadByPhone.REQUEST:
+      return {
+        ...state,
+        loading: true,
+        message: { ...DEFAULT_MSG },
+        leadByPhone: {},
+        getSuccess: false
+      };
+
+    case leadsAction.getLeadByPhone.SUCCESS:
+      return {
+        ...state,
+        loading: false,
+        leadByPhone: response,
+        getSuccess: true
+      };
+
+    case leadsAction.getLeadByPhone.FAILURE:
+      return {
+        ...state,
+        loading: false,
+        message: { type: MSG_TYPES.ERROR, content: error?.message }
       };
 
     case leadsAction.CLEAN_MESSAGE:

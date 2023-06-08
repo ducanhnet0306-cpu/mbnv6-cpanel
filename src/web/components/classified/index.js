@@ -670,10 +670,6 @@ const Classified = ({ isClassifiedWaitForReview }) => {
       id: 'content',
       minWidth: 150,
       render: (row, index) => {
-        const [isShow, setIsShow] = useState(false);
-        function handleShow() {
-          setIsShow(!isShow);
-        }
         return (
           <>
             <Typography
@@ -700,16 +696,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
               variant="subtitle1"
               sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
             >
-              {isShow ? (
-                <p>{row.body}</p>
-              ) : (
-                <Truncate line="5">
-                  <p>{row.body}</p>
-                </Truncate>
-              )}
-              <Button color="primary" type="submit" onClick={handleShow}>
-                {isShow ? 'Thu gọn' : 'Xem thêm  '}
-              </Button>
+              <Truncate line="5" data={row.body} />
             </Typography>
           </>
         );

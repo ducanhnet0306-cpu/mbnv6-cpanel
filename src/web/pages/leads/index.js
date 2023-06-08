@@ -5,7 +5,9 @@ import {
   DialogContent,
   DialogTitle,
   FormControl,
+  IconButton,
   Stack,
+  TextField,
   Typography
 } from '@mui/material';
 import {
@@ -44,6 +46,8 @@ import { parse, stringify } from 'query-string';
 import * as yup from 'yup';
 import { resources } from 'resources';
 import { yupResolver } from '@hookform/resolvers/yup';
+import CloseIcon from '@mui/icons-material/Close';
+import RenderCardMobile from 'components/common/card-design';
 
 const defaultLimit = 20;
 const defaultSx = { width: 250, background: 'white' };
@@ -89,8 +93,16 @@ const Leads = () => {
   const dispatch = useDispatch();
   const isMobile = useIsMobile();
 
-  const { leads, loading, message, total, statusLead, sourceLead } =
-    useSelector(x => x.lead);
+  const {
+    leads,
+    loading,
+    message,
+    total,
+    statusLead,
+    sourceLead,
+    leadByPhone,
+    getSuccess
+  } = useSelector(x => x.lead);
   const { self } = useSelector(state => state.user);
   const { getCpanel } = useSelector(state => state.userCpanel);
 
@@ -100,6 +112,8 @@ const Leads = () => {
   const [rangeDate, setRangeDate] = useState(defaultRangeDate);
   const [newStatusLead, setNewStatusLead] = useState();
   const [newSourceLead, setNewSourceLead] = useState();
+  const [openSearch, setOpenSearch] = useState(false);
+  const [phoneForSearch, setPhoneForSearch] = useState('');
 
   const {
     reset,
@@ -130,100 +144,6 @@ const Leads = () => {
   }, [rangeDate]);
 
   useEffect(() => {
-    const dataFilter = JSON.parse(localStorage.getItem(FilterKeys.Leads));
-    const data = getValues();
-
-    if (sales_lead) {
-      reset({
-        ...data,
-        manage_data: { manage_id: result?.user_id }
-      });
-
-      setRangeDate({
-        ...defaultRangeDate,
-        beginDate: formatDateTime(thirtyDaysAgo, dateOnlyFormat),
-        endDate: formatDateTime(Date.now(), dateOnlyFormat),
-        keyDate: DATE_RANGE_TYPES.FROM_TO
-      });
-
-      fetchData({
-        ...data,
-        manage_data: { manage_id: result?.user_id },
-        key_date: DATE_RANGE_TYPES.FROM_TO,
-        start_date: formatDateTime(thirtyDaysAgo, dateOnlyFormat),
-        end_date: formatDateTime(Date.now(), dateOnlyFormat)
-      });
-
-      localStorage.removeItem(FilterKeys.Leads);
-    }
-
-    if (status) {
-      reset({
-        ...data,
-        manage_data: { manage_id: result?.user_id },
-        status_id: statusId
-      });
-
-      setRangeDate({
-        ...defaultRangeDate,
-        beginDate: formatDateTime(thirtyDaysAgo, dateOnlyFormat),
-        endDate: formatDateTime(Date.now(), dateOnlyFormat),
-        keyDate: DATE_RANGE_TYPES.FROM_TO
-      });
-
-      fetchData({
-        ...data,
-        manage_data: { manage_id: result?.user_id },
-        status_id: statusId,
-        key_date: DATE_RANGE_TYPES.FROM_TO,
-        start_date: formatDateTime(thirtyDaysAgo, dateOnlyFormat),
-        end_date: formatDateTime(Date.now(), dateOnlyFormat)
-      });
-
-      localStorage.removeItem(FilterKeys.Leads);
-    }
-
-    if (id) {
-      reset({
-        ...data,
-        manage_data: { manage_id: id, type: id == result?.user_id ? 0 : 2 }
-      });
-
-      setRangeDate({
-        ...defaultRangeDate,
-        beginDate: formatDateTime(thirtyDaysAgo, dateOnlyFormat),
-        endDate: formatDateTime(Date.now(), dateOnlyFormat),
-        keyDate: DATE_RANGE_TYPES.FROM_TO
-      });
-
-      fetchData({
-        ...data,
-        manage_data: { manage_id: id },
-        key_date: DATE_RANGE_TYPES.FROM_TO,
-        start_date: formatDateTime(thirtyDaysAgo, dateOnlyFormat),
-        end_date: formatDateTime(Date.now(), dateOnlyFormat)
-      });
-
-      localStorage.removeItem(FilterKeys.Leads);
-    }
-
-    if (!sales_lead && !status && !id) {
-      if (dataFilter) {
-        fetchData(dataFilter);
-        setRangeDate({
-          ...defaultRangeDate,
-          beginDate: dataFilter.start_date,
-          endDate: dataFilter.end_date,
-          keyDate: dataFilter.key_date
-        });
-        reset({ ...dataFilter });
-      } else {
-        fetchData(data);
-      }
-    }
-  }, []);
-
-  useEffect(() => {
     fetchUserInfoCpanel();
   }, []);
 
@@ -231,7 +151,6 @@ const Leads = () => {
   useEffect(() => {
     return () => {
       dispatch(leadsAction.cleanMessage());
-      console.log('ninh2');
     };
   }, []);
 
@@ -263,6 +182,117 @@ const Leads = () => {
       setNewSourceLead(sourceLeadWithAll);
     }
   }, [sourceLead]);
+
+  useEffect(() => {
+    const data = getValues();
+
+    if (result) {
+      if (sales_lead) {
+        reset({
+          ...data,
+          manage_data: { manage_id: result?.user_id }
+        });
+
+        setRangeDate({
+          ...defaultRangeDate,
+          beginDate: formatDateTime(thirtyDaysAgo, dateOnlyFormat),
+          endDate: formatDateTime(Date.now(), dateOnlyFormat),
+          keyDate: DATE_RANGE_TYPES.FROM_TO
+        });
+
+        fetchData({
+          ...data,
+          manage_data: { manage_id: result?.user_id },
+          key_date: DATE_RANGE_TYPES.FROM_TO,
+          start_date: formatDateTime(thirtyDaysAgo, dateOnlyFormat),
+          end_date: formatDateTime(Date.now(), dateOnlyFormat)
+        });
+
+        localStorage.removeItem(FilterKeys.Leads);
+      }
+
+      if (status) {
+        reset({
+          ...data,
+          manage_data: { manage_id: result?.user_id },
+          status_id: statusId
+        });
+
+        setRangeDate({
+          ...defaultRangeDate,
+          beginDate: formatDateTime(thirtyDaysAgo, dateOnlyFormat),
+          endDate: formatDateTime(Date.now(), dateOnlyFormat),
+          keyDate: DATE_RANGE_TYPES.FROM_TO
+        });
+
+        fetchData({
+          ...data,
+          manage_data: { manage_id: result?.user_id },
+          status_id: statusId,
+          key_date: DATE_RANGE_TYPES.FROM_TO,
+          start_date: formatDateTime(thirtyDaysAgo, dateOnlyFormat),
+          end_date: formatDateTime(Date.now(), dateOnlyFormat)
+        });
+
+        localStorage.removeItem(FilterKeys.Leads);
+      }
+    }
+  }, [result]);
+
+  useEffect(() => {
+    const data = getValues();
+
+    if (id >= 0) {
+      reset({
+        ...data,
+        manage_data: {
+          manage_id: id,
+          type: id == result?.user_id ? 0 : id == 0 ? 1 : 2
+        }
+      });
+
+      setRangeDate({
+        ...defaultRangeDate,
+        beginDate: formatDateTime(thirtyDaysAgo, dateOnlyFormat),
+        endDate: formatDateTime(Date.now(), dateOnlyFormat),
+        keyDate: DATE_RANGE_TYPES.FROM_TO
+      });
+
+      fetchData({
+        ...data,
+        manage_data: { manage_id: id },
+        key_date: DATE_RANGE_TYPES.FROM_TO,
+        start_date: formatDateTime(thirtyDaysAgo, dateOnlyFormat),
+        end_date: formatDateTime(Date.now(), dateOnlyFormat)
+      });
+
+      localStorage.removeItem(FilterKeys.Leads);
+    }
+  }, [id]);
+
+  useEffect(() => {
+    const dataFilter = JSON.parse(localStorage.getItem(FilterKeys.Leads));
+    const data = getValues();
+
+    if (!sales_lead && !status) {
+      if (id == 0) {
+        return;
+      }
+
+      if (dataFilter) {
+        fetchData(dataFilter);
+        setRangeDate({
+          ...defaultRangeDate,
+          beginDate: dataFilter.start_date,
+          endDate: dataFilter.end_date,
+          keyDate: dataFilter.key_date
+        });
+        reset({ ...dataFilter });
+      } else {
+        fetchData(data);
+      }
+    }
+  }, []);
 
   //---------Functions---------
 
@@ -330,10 +360,25 @@ const Leads = () => {
     fetchData({ ...data, offset: 0 });
   };
 
-  const handleClick = (item, isPhone = true) => (
-    <Link href={'/leads/detail#' + stringify({ id: item.id })} passHref>
+  const handleClick = (item, type) => (
+    <Link
+      href={
+        type == 'user'
+          ? '/users#' + stringify({ phone: item.user_phone })
+          : type == 'phone'
+          ? '/leads/detail#' + stringify({ id: item.id })
+          : ''
+      }
+      passHref
+    >
       <a>
-        {isPhone ? <Button>{item.phone}</Button> : <Button>{item.name}</Button>}
+        {type == 'user' ? (
+          <span style={{ color: 'blue' }}>{item.user_phone}</span>
+        ) : type == 'phone' ? (
+          <span style={{ color: 'blue' }}>{item.phone}</span>
+        ) : (
+          ''
+        )}
       </a>
     </Link>
   );
@@ -354,20 +399,32 @@ const Leads = () => {
     dispatch(userCpanelAction.getCpanel.request({ user_id: self.id }));
   };
 
+  const handleCloseOpenSearch = () => {
+    setOpenSearch(false);
+  };
+
+  const handleChangePhone = e => {
+    setPhoneForSearch(e.target.value);
+  };
+
+  const handleSearch = () => {
+    dispatch(leadsAction.getLeadByPhone.request({ phone: phoneForSearch }));
+  };
+
   //Columns
   const columns = [
     { id: 'index', label: 'Stt', minWidth: 20 },
     {
-      id: 'name',
-      label: 'Họ và tên',
+      id: 'user_phone',
+      label: 'Tài khoản',
       minWidth: 100,
-      render: item => handleClick(item, false)
+      render: item => handleClick(item, 'user')
     },
     {
       id: 'phone',
       label: 'Điện thoại',
       minWidth: 70,
-      render: item => handleClick(item)
+      render: item => handleClick(item, 'phone')
     },
     {
       id: 'site_name',
@@ -392,6 +449,44 @@ const Leads = () => {
       id: 'functions',
       label: 'Thao tác',
       align: 'right',
+      render: item => renderButtonFunction(item)
+    }
+  ];
+
+  const titles = [
+    {
+      id: 'user_phone',
+      label: 'Tài khoản',
+      minWidth: 100,
+      render: item => handleClick(item, 'user')
+    },
+    {
+      id: 'phone',
+      label: 'Điện thoại',
+      minWidth: 70,
+      render: item => handleClick(item, 'phone')
+    },
+    {
+      id: 'site_name',
+      label: 'Website',
+      minWidth: 70
+    },
+    {
+      id: 'source_name',
+      label: 'Nguồn Lead',
+      minWidth: 70,
+      render: item => handleSourceUrl(item)
+    },
+    { id: 'status_name', label: 'Trạng thái', minWidth: 70 },
+    { id: 'assigned_total', label: 'Phân công', minWidth: 50 },
+    { id: 'assigned_to_name', label: 'NVCS', minWidth: 70 },
+    {
+      id: 'assigned_at_display',
+      label: 'Ngày chăm sóc',
+      minWidth: 100
+    },
+    {
+      id: 'functions',
       render: item => renderButtonFunction(item)
     }
   ];
@@ -537,64 +632,145 @@ const Leads = () => {
 
           <Stack
             direction={isMobile ? 'column' : 'row'}
+            justifyContent="space-between"
             spacing={{ xs: 1, sm: 2, md: 2 }}
             alignItems={isMobile && 'center'}
           >
-            {!isMobile && <FilterButton onClick={() => handleOpenModal()} />}
-
-            <NVCSSelection
-              value={watch('manage_data')}
-              onChange={v => setValue('manage_data', v)}
-              size={defaultSize}
-              spacing={isMobile ? 1 : 2}
+            <Stack
               direction={isMobile ? 'column' : 'row'}
-              managerTypeSx={defaultSx}
-              managerSx={defaultSx}
-            />
+              spacing={{ xs: 1, sm: 2, md: 2 }}
+              alignItems={isMobile && 'center'}
+            >
+              {!isMobile && <FilterButton onClick={() => handleOpenModal()} />}
 
-            <Controller
-              name="phone"
-              control={control}
-              render={({ field }) => (
-                <PhoneInput
-                  {...field}
-                  label="Số điện thoại"
-                  size={defaultSize}
-                  sx={defaultSx}
-                  error={!!errors.phone}
-                  helperText={errors.phone ? errors.phone.message : ''}
-                />
-              )}
-            />
-
-            <Stack direction="row" spacing={3}>
-              <CustomButton
-                type="submit"
-                content="Tìm kiếm"
-                theme="buttonSearchSm"
-                showOnlyStartIcon={isMobile}
+              <NVCSSelection
+                value={watch('manage_data')}
+                onChange={v => setValue('manage_data', v)}
+                size={defaultSize}
+                spacing={isMobile ? 1 : 2}
+                direction={isMobile ? 'column' : 'row'}
+                managerTypeSx={defaultSx}
+                managerSx={defaultSx}
               />
 
-              {isMobile && <FilterButton onClick={() => handleOpenModal()} />}
+              <Controller
+                name="phone"
+                control={control}
+                render={({ field }) => (
+                  <PhoneInput
+                    {...field}
+                    label="Số điện thoại"
+                    size={defaultSize}
+                    sx={defaultSx}
+                    error={!!errors.phone}
+                    helperText={errors.phone ? errors.phone.message : ''}
+                  />
+                )}
+              />
+
+              <Stack direction="row" spacing={3}>
+                <CustomButton
+                  type="submit"
+                  content="Tìm kiếm"
+                  theme="buttonSearchSm"
+                  showOnlyStartIcon={isMobile}
+                />
+
+                {isMobile && <FilterButton onClick={() => handleOpenModal()} />}
+              </Stack>
+            </Stack>
+
+            <Stack direction="row">
+              <CustomButton
+                content="Tra cứu NVCS"
+                theme="buttonSearchSm"
+                onClick={() => setOpenSearch(true)}
+              />
             </Stack>
           </Stack>
         </form>
 
-        <Box
-          fullWidth
-          isPadding={false}
-          style={{ marginBottom: -14, marginTop: 12, overflow: 'visible' }}
-        >
-          <SimpleTable
-            rows={leads}
-            columns={columns}
-            count={Math.ceil(total / defaultLimit)}
-            page={1 + Math.floor(watch('offset') / defaultLimit)}
-            total={total}
-            onPageChange={handlePageChange()}
-          />
-        </Box>
+        {!isMobile ? (
+          <Box
+            fullWidth
+            isPadding={false}
+            style={{ marginBottom: -14, marginTop: 12, overflow: 'visible' }}
+          >
+            <SimpleTable
+              rows={leads}
+              columns={columns}
+              count={Math.ceil(total / defaultLimit)}
+              page={1 + Math.floor(watch('offset') / defaultLimit)}
+              total={total}
+              onPageChange={handlePageChange()}
+            />
+          </Box>
+        ) : (
+          <div style={{ marginTop: '8px' }}>
+            <RenderCardMobile
+              values={leads}
+              titles={titles}
+              count={Math.ceil(total / defaultLimit)}
+              page={1 + Math.floor(watch('offset') / defaultLimit)}
+              onPageChange={handlePageChange()}
+            />
+          </div>
+        )}
       </Page>
+
+      {/** Popup Tra cứu NVCS */}
+      <Dialog
+        open={openSearch}
+        onClose={handleCloseOpenSearch}
+        sx={{ zIndex: 101 }}
+      >
+        <DialogTitle>
+          Tra cứu NVCS
+          <IconButton
+            aria-label="close"
+            onClick={handleCloseOpenSearch}
+            sx={{
+              position: 'absolute',
+              right: 8,
+              top: 8
+            }}
+          >
+            <CloseIcon />
+          </IconButton>
+        </DialogTitle>
+
+        <DialogContent>
+          <Stack spacing={2} mt={1} direction="row">
+            <TextField
+              label="Số điện thoại"
+              sx={defaultSx}
+              size={defaultSize}
+              onChange={e => handleChangePhone(e)}
+              value={phoneForSearch}
+            />
+
+            <CustomButton
+              content="Tìm kiếm"
+              onClick={handleSearch}
+              theme="buttonSearchSm"
+            />
+          </Stack>
+
+          {getSuccess && (
+            <Stack mt={1}>
+              <Typography>Nguồn Lead: {leadByPhone.source_name}</Typography>
+              <Typography>Trạng thái: {leadByPhone.status_name}</Typography>
+              <Typography>NVCS: {leadByPhone.assigned_to_name}</Typography>
+              <Typography>
+                Ngày chăm sóc: {leadByPhone.assigned_at_display}
+              </Typography>
+              <Typography>
+                Ngày cập nhật: {leadByPhone.updated_display}
+              </Typography>
+            </Stack>
+          )}
+        </DialogContent>
+      </Dialog>
     </>
   );
 };

@@ -19,6 +19,7 @@ import { toast } from 'react-toastify';
 import styled from 'styled-components';
 
 const defaultLimit = 20;
+const Transfer = 153;
 
 const defaultValues = {
   offset: 0,
@@ -60,8 +61,16 @@ const ActionLeads = () => {
     defaultValues
   });
 
-  const { lead_id, phone, user_id, is_user, site_id, full_name, manage_id } =
-    parse(location.hash);
+  const {
+    lead_id,
+    phone,
+    user_id,
+    is_user,
+    site_id,
+    full_name,
+    manage_id,
+    status_id
+  } = parse(location.hash);
 
   //-----------Effects----------
   useEffect(() => {
@@ -422,6 +431,7 @@ const ActionLeads = () => {
               content="Thêm mới"
               theme="buttonCreateSm"
               onClick={onAdd}
+              disabled={status_id == Transfer}
             />
           )}
         </Stack>

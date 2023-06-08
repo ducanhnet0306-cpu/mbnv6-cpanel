@@ -7,6 +7,7 @@ import {
   ComboBox,
   CustomButton,
   PhoneInput,
+  SelectFilter,
   SimpleTable
 } from 'components/common';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
@@ -61,6 +62,8 @@ const LeadsManage = () => {
   const [idOfStaff, setIdOfStaff] = useState('');
   const [quantity, setQuantity] = useState(0);
   const [transferLoading, setTransferLoading] = useState();
+  const [newSourceLead, setNewSourceLead] = useState();
+  const [sourceId, setSourceId] = useState(0);
 
   const {
     lockLeadSuccess,
@@ -68,7 +71,8 @@ const LeadsManage = () => {
     loading,
     message,
     leadsManage,
-    totalLeadsManage
+    totalLeadsManage,
+    sourceLead
   } = useSelector(state => state.lead);
   const { crmRoles, crmRolesByManageId } = useSelector(x => x.crmRole);
   const { self } = useSelector(state => state.user);
@@ -156,6 +160,17 @@ const LeadsManage = () => {
     }
   }, [crmRolesByManageId]);
 
+  useEffect(() => {
+    dispatch(leadsAction.getSourceLead.request());
+  }, []);
+
+  useEffect(() => {
+    if (sourceLead) {
+      const sourceLeadAll = [{ value: 0, label: 'Tất cả' }, ...sourceLead];
+      setNewSourceLead(sourceLeadAll);
+    }
+  }, [sourceLead]);
+
   //-----------------------Functions-------------------------
   const onSubmit = data => {
     fetchData({ ...data, offset: 0 });
@@ -221,6 +236,7 @@ const LeadsManage = () => {
     setIsOpenTransferLead(false);
     setIdOfStaff('');
     setQuantity(0);
+    setSourceId(0);
   };
 
   const handleChangeStaff = e => {
@@ -266,6 +282,7 @@ const LeadsManage = () => {
 
     setIdOfStaff('');
     setQuantity(0);
+    setSourceId(0);
   };
   //END
 
@@ -301,7 +318,7 @@ const LeadsManage = () => {
   //Columns
   const columns = [
     { id: 'index', label: 'Stt', minWidth: 20 },
-    { id: 'group_name', label: 'Nhóm', minWidth: 70 },
+    { id: 'group_name', label: 'Nhóm', minWidth: 150 },
     { id: 'full_name', label: 'Tên đầy đủ', minWidth: 100 },
     { id: 'user_name', label: 'Tên', minWidth: 100 },
     { id: 'phone', label: 'Số điện thoại', minWidth: 70 },
@@ -310,6 +327,7 @@ const LeadsManage = () => {
       id: 'functions',
       label: 'Thao tác',
       align: 'right',
+      minWidth: 300,
       render: item => renderButtonFunctions(item)
     }
   ];
@@ -332,7 +350,7 @@ const LeadsManage = () => {
             alignItems={isMobile && 'center'}
           >
             <ComboBox
-              sx={defaultGroupSx}
+              sx={isMobile ? defaultSx : defaultGroupSx}
               labelAttribute="name"
               valueAttribute="id"
               renderOption={(props, option) => (
@@ -462,6 +480,15 @@ const LeadsManage = () => {
               size={defaultSize}
               value={idOfStaff}
               onChange={e => handleChangeStaff(e)}
+            />
+
+            <SelectFilter
+              label="Nguồn"
+              value={sourceId}
+              onChange={v => setSourceId(v)}
+              dataSource={newSourceLead}
+              sx={defaultSx}
+              size={defaultSize}
             />
 
             <TextField
