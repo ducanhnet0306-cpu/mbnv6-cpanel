@@ -374,9 +374,9 @@ const Leads = () => {
       {isMobile ? (
         <a>
           {type == 'user' ? (
-            <span style={{ color: 'blue' }}>{item.user_phone}</span>
+            <span style={{ color: '#1976d2' }}>{item.user_phone}</span>
           ) : type == 'phone' ? (
-            <span style={{ color: 'blue' }}>{item.phone}</span>
+            <span style={{ color: '#1976d2' }}>{item.phone}</span>
           ) : (
             ''
           )}
