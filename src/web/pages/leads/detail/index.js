@@ -291,7 +291,7 @@ const UserTasks = () => {
                   </FontStyleContent>
                 </FontStyleTitle>
                 <FontStyleTitle>
-                  Trạng thái{' '}
+                  Trạng thái:{' '}
                   <FontStyleContent>{getStatusName()}</FontStyleContent>
                 </FontStyleTitle>
               </>
@@ -346,7 +346,7 @@ const UserTasks = () => {
                   </FontStyleContent>
                 </FontStyleTitle>
                 <FontStyleTitle>
-                  Trạng thái <br />{' '}
+                  Trạng thái: <br />{' '}
                   <FontStyleContent>{getStatusName()}</FontStyleContent>
                 </FontStyleTitle>
               </>
@@ -354,7 +354,7 @@ const UserTasks = () => {
           </Stack>
         </Box>
         <form onSubmit={handleSubmit(onSubmit)}>
-          <Stack direction={isMobile ? 'column' : 'row'}>
+          <Stack direction={isMobile ? 'column' : 'row'} gap={!isMobile && 1}>
             <Box fullWidth style={{ width: isMobile ? '100%' : '60%' }}>
               <h2>Hoạt động</h2>
               <Stack
