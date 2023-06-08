@@ -8,9 +8,6 @@ import {
   List,
   ListItem,
   ListItemText,
-  Stepper,
-  Step,
-  StepButton,
   Divider,
   Button
 } from '@mui/material';
@@ -32,6 +29,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import styled from 'styled-components';
 import Link from 'next/link';
 import { getAfterDate } from 'components/common/date-filter/date';
+import { useIsMobile } from 'hooks';
 
 const defaultSize = 'small';
 const defaultLimit = 5;
@@ -41,7 +39,7 @@ const FontStyleTitle = styled(Typography)`
   color: #8b7e74;
 `;
 
-const FontStyleContent = styled(Typography)`
+const FontStyleContent = styled.span`
   color: black;
 `;
 
@@ -71,6 +69,7 @@ const schema = yup.object().shape({
 const UserTasks = () => {
   // Init.
   const dispatch = useDispatch();
+  const isMobile = useIsMobile();
 
   const {
     lead,
@@ -102,9 +101,6 @@ const UserTasks = () => {
   });
 
   const [idLead, setIdLead] = useState();
-  const [activeStep, setActiveStep] = useState(0);
-  const [newStatusLead, setNewStatusLead] = useState();
-  const [statusId, setStatusId] = useState();
   const [isDisabled, setIsDisable] = useState(false);
 
   // Effects.
@@ -123,22 +119,6 @@ const UserTasks = () => {
     dispatch(leadsAction.getStatusLead.request());
     dispatch(taskTypeStatusAction.getTaskTypes.request());
   }, []);
-
-  useEffect(() => {
-    if (statusLead) {
-      const statusLeadWithStep = statusLead.map((status, index) => ({
-        ...status,
-        step: index
-      }));
-
-      const findStep = statusLeadWithStep.find(
-        step => step.value === lead.status_id
-      );
-      setActiveStep(findStep?.step);
-      setStatusId(lead.status_id);
-      setNewStatusLead(statusLeadWithStep);
-    }
-  }, [lead, statusLead]);
 
   // Get user_tasks message.
   useEffect(() => {
@@ -230,21 +210,6 @@ const UserTasks = () => {
     dispatch(leadsAction.cleanMessage());
   };
 
-  const handleStep = (step, label) => () => {
-    setActiveStep(step);
-    setStatusId(label);
-  };
-
-  const submitStatus = () => {
-    const { id } = parse(location.hash, { parseNumbers: true });
-    dispatch(
-      leadsAction.editStatusLead.request({
-        id: id,
-        status_id: statusId
-      })
-    );
-  };
-
   const onTaskTypeChange = (v, field) => {
     if (v) {
       dispatch(taskTypeStatusAction.getTaskStatus.request({ id: v }));
@@ -252,6 +217,10 @@ const UserTasks = () => {
     setValue('task_status_id', '');
     setValue('task_type_id', v);
     field.onChange(v);
+  };
+
+  const getStatusName = () => {
+    return statusLead.find(v => v.value === lead.status_id)?.label;
   };
 
   return (
@@ -269,322 +238,298 @@ const UserTasks = () => {
           />
         }
       >
-        <Box fullWidth>
-          <h2>Thông tin lead</h2>
-          <br />
-          <Stack spacing={{ xs: 1, sm: 2, md: 2 }} direction="row">
-            <FontStyleTitle>
-              Nguồn: <br />{' '}
-              <FontStyleContent>{lead.source_name}</FontStyleContent>
-            </FontStyleTitle>
-
-            <FontStyleTitle>
-              Website: <br />{' '}
-              <FontStyleContent>{lead.site_name}</FontStyleContent>
-            </FontStyleTitle>
-
-            <FontStyleTitle>
-              Họ và tên: <br /> <FontStyleContent>{lead.name}</FontStyleContent>
-            </FontStyleTitle>
-
-            <FontStyleTitle>
-              Điện thoại: <br />{' '}
-              <FontStyleContent>{lead.phone}</FontStyleContent>
-            </FontStyleTitle>
-
-            <FontStyleTitle>
-              Email: <br /> <FontStyleContent>{lead.email}</FontStyleContent>
-            </FontStyleTitle>
-
-            <FontStyleTitle>
-              NVCS: <br />{' '}
-              <FontStyleContent>{lead.assigned_to_name}</FontStyleContent>
-            </FontStyleTitle>
-
-            <FontStyleTitle>
-              Thời gian phân công: <br />{' '}
-              <FontStyleContent>
-                {formatDateTime(lead.assigned_at)}
-              </FontStyleContent>
-            </FontStyleTitle>
-
-            <FontStyleTitle>
-              Số lần phân công: <br />{' '}
-              <FontStyleContent>{lead.assigned_total}</FontStyleContent>
-            </FontStyleTitle>
-
-            <FontStyleTitle>
-              Thời gian chuyển đổi: <br />{' '}
-              <FontStyleContent>
-                {formatDateTime(lead.converted_at)}
-              </FontStyleContent>
-            </FontStyleTitle>
-          </Stack>
-        </Box>
-        <Box style={{ width: '100%' }}>
-          <h2>Trạng thái lead</h2>
-          <Stepper
-            sx={{ mb: 1, mt: 2 }}
-            activeStep={activeStep}
-            alternativeLabel
+        <Stack
+          direction={isMobile ? 'column' : 'row'}
+          spacing={{ xs: 1, sm: 2, md: 2 }}
+        >
+          <Box
+            fullWidth
+            style={{
+              width: !isMobile ? '40%' : '100%',
+              marginBottom: isMobile && 0
+            }}
           >
-            {newStatusLead?.map((label, index) => (
-              <Step
-                key={index}
-                disabled={index === newStatusLead.length - 1}
-                sx={{
-                  '& .MuiStepLabel-root .Mui-completed': {
-                    color: '#52BD57'
-                  },
-                  '& .MuiStepLabel-label.Mui-completed.MuiStepLabel-alternativeLabel':
-                    {
-                      color: '#212121'
-                    },
-                  '& .MuiStepLabel-label.Mui-active.MuiStepLabel-alternativeLabel':
-                    {
-                      color: '#212121'
-                    },
-                  '& .MuiStepLabel-root .Mui-active': {
-                    color: '#52BD57'
-                  }
-                }}
-              >
-                <StepButton
-                  color="inherit"
-                  onClick={handleStep(index, label.value)}
-                >
-                  {label.label}
-                </StepButton>
-              </Step>
-            ))}
-          </Stepper>
-          <Stack alignItems="center">
-            <CustomButton content="Xác nhận" onClick={submitStatus} />
-          </Stack>
-        </Box>
-        <form onSubmit={handleSubmit(onSubmit)}>
-          <Stack direction="row" spacing={{ xs: 1, sm: 2, md: 2 }}>
-            <Box fullWidth style={{ width: '60%' }}>
-              <h2>Hoạt động</h2>
-              <Stack
-                direction="column"
-                spacing={{ xs: 1, sm: 2, md: 2 }}
-                sx={{ marginTop: '10px' }}
-                fullWidth
-              >
-                <Stack direction="row" spacing={{ xs: 1, sm: 2, md: 2 }}>
-                  <Controller
-                    name="task_type_id"
-                    control={control}
-                    render={({ field }) => (
-                      <ComboBox
-                        {...field}
-                        labelAttribute="name"
-                        valueAttribute="id"
-                        options={taskTypes}
-                        label="Loại công việc"
-                        isOptionEqualToValue={(option, value) =>
-                          option.id === value.id
-                        }
-                        onChange={v => onTaskTypeChange(v, field)}
-                        fullWidth
-                        size={defaultSize}
-                        error={!!errors?.task_type_id}
-                        helperText={
-                          errors.task_type_id
-                            ? errors.task_type_id?.message
-                            : ''
-                        }
-                      />
-                    )}
-                  />
+            <h2>Thông tin lead</h2>
+            <br />
+            <Stack spacing={{ xs: 1, sm: 2, md: 2 }} direction="column">
+              <>
+                <FontStyleTitle>
+                  Trạng thái:{' '}
+                  <FontStyleContent>{getStatusName()}</FontStyleContent>
+                </FontStyleTitle>
+                <FontStyleTitle>
+                  Nguồn: <FontStyleContent>{lead.source_name}</FontStyleContent>
+                </FontStyleTitle>
 
-                  <Controller
-                    name="task_status_id"
-                    control={control}
-                    render={({ field }) => (
-                      <ComboBox
-                        {...field}
-                        labelAttribute="name"
-                        valueAttribute="id"
-                        options={taskStatus}
-                        label="Trạng thái công việc"
-                        isOptionEqualToValue={(option, value) =>
-                          option.id === value.id
-                        }
-                        fullWidth
-                        size={defaultSize}
-                        error={!!errors?.task_status_id}
-                        helperText={
-                          errors.task_status_id
-                            ? errors.task_status_id?.message
-                            : ''
-                        }
-                      />
-                    )}
-                  />
-                </Stack>
+                <FontStyleTitle>
+                  Website: <FontStyleContent>{lead.site_name}</FontStyleContent>
+                </FontStyleTitle>
 
-                <Controller
-                  name="title"
-                  control={control}
-                  render={({ field }) => (
-                    <TextField
-                      {...field}
-                      label="Tiêu đề"
-                      size={defaultSize}
-                      error={!!errors?.title}
-                      helperText={errors.title ? errors.title?.message : ''}
-                      inputProps={{ maxLength: 50 }}
-                    />
-                  )}
-                />
+                <FontStyleTitle>
+                  Họ và tên: <FontStyleContent>{lead.name}</FontStyleContent>
+                </FontStyleTitle>
 
-                <Textarea
-                  label="Mô tả"
-                  minRows={7}
-                  variant="outlined"
-                  width={'100%'}
-                  sx={{ background: 'white' }}
-                  value={watch('content')}
-                  onChange={e => setValue('content', e.target.value)}
-                />
+                <FontStyleTitle>
+                  Điện thoại: <FontStyleContent>{lead.phone}</FontStyleContent>
+                </FontStyleTitle>
 
+                <FontStyleTitle>
+                  Email: <FontStyleContent>{lead.email}</FontStyleContent>
+                </FontStyleTitle>
+
+                <FontStyleTitle>
+                  NVCS:{' '}
+                  <FontStyleContent>{lead.assigned_to_name}</FontStyleContent>
+                </FontStyleTitle>
+
+                <FontStyleTitle>
+                  Thời gian phân công:{' '}
+                  <FontStyleContent>
+                    {formatDateTime(lead.assigned_at)}
+                  </FontStyleContent>
+                </FontStyleTitle>
+
+                <FontStyleTitle>
+                  Số lần phân công:{' '}
+                  <FontStyleContent>{lead.assigned_total}</FontStyleContent>
+                </FontStyleTitle>
+
+                <FontStyleTitle>
+                  Thời gian chuyển đổi:{' '}
+                  <FontStyleContent>
+                    {formatDateTime(lead.converted_at)}
+                  </FontStyleContent>
+                </FontStyleTitle>
+              </>
+            </Stack>
+          </Box>
+
+          <Stack direction="column" sx={{ width: !isMobile ? '60%' : '100%' }}>
+            <form onSubmit={handleSubmit(onSubmit)}>
+              <Box>
+                <h2>Hoạt động</h2>
                 <Stack
-                  direction="row"
-                  alignItems="center"
-                  style={{ width: '50%' }}
+                  direction="column"
+                  spacing={{ xs: 1, sm: 2, md: 2 }}
+                  mt={1}
                 >
-                  <FormControlLabel
-                    sx={{ marginRight: '5px' }}
-                    control={
-                      <Controller
-                        name="is_alert"
-                        control={control}
-                        render={({ field }) => (
-                          <Checkbox
-                            {...field}
-                            checked={field.value}
-                            onChange={e => field.onChange(e.target.checked)}
-                            inputProps={{ 'aria-label': 'controlled' }}
-                            sx={{ width: 50 }}
-                          />
-                        )}
+                  <Stack
+                    direction={isMobile ? 'column' : 'row'}
+                    spacing={{ xs: 1, sm: 2, md: 2 }}
+                  >
+                    <Controller
+                      name="task_type_id"
+                      control={control}
+                      render={({ field }) => (
+                        <ComboBox
+                          {...field}
+                          labelAttribute="name"
+                          valueAttribute="id"
+                          options={taskTypes}
+                          label="Loại công việc"
+                          isOptionEqualToValue={(option, value) =>
+                            option.id === value.id
+                          }
+                          onChange={v => onTaskTypeChange(v, field)}
+                          fullWidth
+                          size={defaultSize}
+                          error={!!errors?.task_type_id}
+                          helperText={
+                            errors.task_type_id
+                              ? errors.task_type_id?.message
+                              : ''
+                          }
+                        />
+                      )}
+                    />
+
+                    <Controller
+                      name="task_status_id"
+                      control={control}
+                      render={({ field }) => (
+                        <ComboBox
+                          {...field}
+                          labelAttribute="name"
+                          valueAttribute="id"
+                          options={taskStatus}
+                          label="Trạng thái công việc"
+                          isOptionEqualToValue={(option, value) =>
+                            option.id === value.id
+                          }
+                          fullWidth
+                          size={defaultSize}
+                          error={!!errors?.task_status_id}
+                          helperText={
+                            errors.task_status_id
+                              ? errors.task_status_id?.message
+                              : ''
+                          }
+                        />
+                      )}
+                    />
+                  </Stack>
+
+                  <Controller
+                    name="title"
+                    control={control}
+                    render={({ field }) => (
+                      <TextField
+                        {...field}
+                        label="Tiêu đề"
+                        size={defaultSize}
+                        error={!!errors?.title}
+                        helperText={errors.title ? errors.title?.message : ''}
+                        inputProps={{ maxLength: 50 }}
                       />
-                    }
-                    label="Nhắc nhở tôi"
+                    )}
                   />
 
-                  {watch('is_alert') && (
-                    <Stack
-                      direction="row"
-                      justifyContent="center"
-                      alignItems="center"
-                      spacing={1}
-                    >
-                      <Typography>sau</Typography>
-                      <Controller
-                        name="remind_days"
-                        control={control}
-                        render={({ field }) => (
-                          <TextField
-                            {...field}
-                            sx={{ width: 45, background: 'white' }}
-                            size={defaultSize}
-                            error={!!errors?.remind_days}
-                            inputProps={{ maxLength: 2 }}
-                          />
-                        )}
-                      />
-                      <Typography>ngày</Typography>
-                      <Typography>
-                        (
-                        {formatDateTime(
-                          getAfterDate(watch('remind_days')),
-                          defaultDateFormat
-                        )}
-                        )
-                      </Typography>
-                    </Stack>
-                  )}
-                </Stack>
+                  <Textarea
+                    label="Mô tả"
+                    minRows={7}
+                    variant="outlined"
+                    width={'100%'}
+                    sx={{ background: 'white' }}
+                    value={watch('content')}
+                    onChange={e => setValue('content', e.target.value)}
+                  />
 
-                <Typography
-                  sx={{ textAlign: 'left', background: 'white' }}
-                  color="red"
-                >
-                  {errors.remind_days?.message}
-                </Typography>
-
-                <CustomButton
-                  type="submit"
-                  content="Lưu"
-                  disabled={isDisabled || !isDirty || isSubmitting}
-                />
-              </Stack>
-            </Box>
-
-            <Box fullWidth style={{ width: '40%', marginBottom: '10px' }}>
-              <h2>Lịch sử hoạt động ({total})</h2>
-              <List>
-                {userTasks.map((task, index) => (
-                  <ListItem key={index}>
-                    <ListItemText
-                      sx={{ pb: 0 }}
-                      primary={task.title}
-                      secondary={
-                        <Fragment>
-                          <Typography
-                            sx={{ display: 'inline' }}
-                            component="span"
-                            variant="body2"
-                            color="text.primary"
-                          >
-                            {formatDateTime(task.created)} bởi&nbsp;
-                          </Typography>
-                          {task.manage_by} <br />
-                          <Typography
-                            sx={{ display: 'inline' }}
-                            component="span"
-                            variant="body2"
-                            color="text.primary"
-                          >
-                            {task.content}
-                          </Typography>
-                          {index !== userTasks.length ? (
-                            <Divider sx={{ marginTop: 2 }} />
-                          ) : null}
-                        </Fragment>
+                  <Stack
+                    direction="row"
+                    alignItems="center"
+                    style={{ width: '50%' }}
+                  >
+                    <FormControlLabel
+                      sx={{ marginRight: '5px' }}
+                      control={
+                        <Controller
+                          name="is_alert"
+                          control={control}
+                          render={({ field }) => (
+                            <Checkbox
+                              {...field}
+                              checked={field.value}
+                              onChange={e => field.onChange(e.target.checked)}
+                              inputProps={{ 'aria-label': 'controlled' }}
+                              sx={{ width: 50 }}
+                            />
+                          )}
+                        />
                       }
+                      label="Nhắc nhở tôi"
                     />
-                  </ListItem>
-                ))}
-              </List>
-              <Typography
-                sx={{
-                  textAlign: 'center'
-                }}
-              >
-                <Link
-                  href={
-                    `/user-task#` +
-                    stringify({
-                      lead_id: idLead,
-                      phone: lead.phone,
-                      site_id: lead.site_id,
-                      status_id: lead.status_id
-                    })
-                  }
-                  passHref
+
+                    {watch('is_alert') && (
+                      <Stack
+                        direction="row"
+                        justifyContent="center"
+                        alignItems="center"
+                        spacing={1}
+                      >
+                        <Typography>sau</Typography>
+                        <Controller
+                          name="remind_days"
+                          control={control}
+                          render={({ field }) => (
+                            <TextField
+                              {...field}
+                              sx={{ width: 45, background: 'white' }}
+                              size={defaultSize}
+                              error={!!errors?.remind_days}
+                              inputProps={{ maxLength: 2 }}
+                            />
+                          )}
+                        />
+                        <Typography>ngày</Typography>
+                        <Typography>
+                          (
+                          {formatDateTime(
+                            getAfterDate(watch('remind_days')),
+                            defaultDateFormat
+                          )}
+                          )
+                        </Typography>
+                      </Stack>
+                    )}
+                  </Stack>
+
+                  <Typography
+                    sx={{ textAlign: 'left', background: 'white' }}
+                    color="red"
+                  >
+                    {errors.remind_days?.message}
+                  </Typography>
+
+                  <CustomButton
+                    type="submit"
+                    content="Lưu"
+                    disabled={isDisabled || !isDirty || isSubmitting}
+                  />
+                </Stack>
+              </Box>
+
+              <Box>
+                <h2>Lịch sử hoạt động ({total})</h2>
+                <List disablePadding>
+                  {userTasks.map((task, index) => (
+                    <ListItem key={index}>
+                      <ListItemText
+                        sx={{ pb: 0 }}
+                        primary={task.title}
+                        secondary={
+                          <Fragment>
+                            <Typography
+                              sx={{ display: 'inline' }}
+                              component="span"
+                              variant="body2"
+                              color="text.primary"
+                            >
+                              {formatDateTime(task.created)} bởi&nbsp;
+                            </Typography>
+                            {task.manage_by} <br />
+                            <Typography
+                              sx={{ display: 'inline' }}
+                              component="span"
+                              variant="body2"
+                              color="text.primary"
+                            >
+                              {task.content}
+                            </Typography>
+                            {index !== userTasks.length ? (
+                              <Divider sx={{ marginTop: 2 }} />
+                            ) : null}
+                          </Fragment>
+                        }
+                      />
+                    </ListItem>
+                  ))}
+                </List>
+                <Typography
+                  sx={{
+                    textAlign: 'center'
+                  }}
                 >
-                  <a>
-                    <Button>Xem tất cả</Button>
-                  </a>
-                </Link>
-              </Typography>
-            </Box>
+                  <Link
+                    href={
+                      `/user-task#` +
+                      stringify({
+                        lead_id: idLead,
+                        phone: lead.phone,
+                        site_id: lead.site_id,
+                        status_id: lead.status_id
+                      })
+                    }
+                    passHref
+                  >
+                    <a>
+                      <Button>Xem tất cả</Button>
+                    </a>
+                  </Link>
+                </Typography>
+              </Box>
+            </form>
           </Stack>
-        </form>
+        </Stack>
       </Page>
     </>
   );

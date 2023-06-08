@@ -261,7 +261,8 @@ const LeadsManage = () => {
       const apiRes = await leadsService.postTransferLead({
         from_user_id: userIdForTransfer,
         to_user_id: idOfStaff,
-        quantity: i > 10 ? limit : i
+        quantity: i > limit ? limit : i,
+        source_id: sourceId
       });
 
       leads_count += apiRes.response.transfer_total;
