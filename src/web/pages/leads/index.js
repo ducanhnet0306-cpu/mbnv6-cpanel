@@ -371,15 +371,27 @@ const Leads = () => {
       }
       passHref
     >
-      <a>
-        {type == 'user' ? (
-          <span style={{ color: 'blue' }}>{item.user_phone}</span>
-        ) : type == 'phone' ? (
-          <span style={{ color: 'blue' }}>{item.phone}</span>
-        ) : (
-          ''
-        )}
-      </a>
+      {isMobile ? (
+        <a>
+          {type == 'user' ? (
+            <span style={{ color: 'blue' }}>{item.user_phone}</span>
+          ) : type == 'phone' ? (
+            <span style={{ color: 'blue' }}>{item.phone}</span>
+          ) : (
+            ''
+          )}
+        </a>
+      ) : (
+        <a>
+          {type == 'user' ? (
+            <Button>{item.user_phone}</Button>
+          ) : type == 'phone' ? (
+            <Button>{item.phone}</Button>
+          ) : (
+            ''
+          )}
+        </a>
+      )}
     </Link>
   );
 
