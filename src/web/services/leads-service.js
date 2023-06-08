@@ -20,5 +20,5 @@ export const leadsService = {
   getTotalLeadsManage: p =>
     usePrivateApi().get(`leads/manage/total?${stringify(p)}`),
   getLeadByPhone: p =>
-    usePrivateApi().get(`leads/lead-by-phone-number?${stringify(p)}`)
+    usePrivateApi().get(`leads/manage-by-phone?${stringify(p)}`)
 };

@@ -47,6 +47,7 @@ import * as yup from 'yup';
 import { resources } from 'resources';
 import { yupResolver } from '@hookform/resolvers/yup';
 import CloseIcon from '@mui/icons-material/Close';
+import RenderCardMobile from 'components/common/card-design';
 
 const defaultLimit = 20;
 const defaultSx = { width: 250, background: 'white' };
@@ -372,9 +373,9 @@ const Leads = () => {
     >
       <a>
         {type == 'user' ? (
-          <Button>{item.user_phone}</Button>
+          <span style={{ color: 'blue' }}>{item.user_phone}</span>
         ) : type == 'phone' ? (
-          <Button>{item.phone}</Button>
+          <span style={{ color: 'blue' }}>{item.phone}</span>
         ) : (
           ''
         )}
@@ -448,6 +449,44 @@ const Leads = () => {
       id: 'functions',
       label: 'Thao tác',
       align: 'right',
+      render: item => renderButtonFunction(item)
+    }
+  ];
+
+  const titles = [
+    {
+      id: 'user_phone',
+      label: 'Tài khoản',
+      minWidth: 100,
+      render: item => handleClick(item, 'user')
+    },
+    {
+      id: 'phone',
+      label: 'Điện thoại',
+      minWidth: 70,
+      render: item => handleClick(item, 'phone')
+    },
+    {
+      id: 'site_name',
+      label: 'Website',
+      minWidth: 70
+    },
+    {
+      id: 'source_name',
+      label: 'Nguồn Lead',
+      minWidth: 70,
+      render: item => handleSourceUrl(item)
+    },
+    { id: 'status_name', label: 'Trạng thái', minWidth: 70 },
+    { id: 'assigned_total', label: 'Phân công', minWidth: 50 },
+    { id: 'assigned_to_name', label: 'NVCS', minWidth: 70 },
+    {
+      id: 'assigned_at_display',
+      label: 'Ngày chăm sóc',
+      minWidth: 100
+    },
+    {
+      id: 'functions',
       render: item => renderButtonFunction(item)
     }
   ];
@@ -651,20 +690,32 @@ const Leads = () => {
           </Stack>
         </form>
 
-        <Box
-          fullWidth
-          isPadding={false}
-          style={{ marginBottom: -14, marginTop: 12, overflow: 'visible' }}
-        >
-          <SimpleTable
-            rows={leads}
-            columns={columns}
-            count={Math.ceil(total / defaultLimit)}
-            page={1 + Math.floor(watch('offset') / defaultLimit)}
-            total={total}
-            onPageChange={handlePageChange()}
-          />
-        </Box>
+        {!isMobile ? (
+          <Box
+            fullWidth
+            isPadding={false}
+            style={{ marginBottom: -14, marginTop: 12, overflow: 'visible' }}
+          >
+            <SimpleTable
+              rows={leads}
+              columns={columns}
+              count={Math.ceil(total / defaultLimit)}
+              page={1 + Math.floor(watch('offset') / defaultLimit)}
+              total={total}
+              onPageChange={handlePageChange()}
+            />
+          </Box>
+        ) : (
+          <div style={{ marginTop: '8px' }}>
+            <RenderCardMobile
+              values={leads}
+              titles={titles}
+              count={Math.ceil(total / defaultLimit)}
+              page={1 + Math.floor(watch('offset') / defaultLimit)}
+              onPageChange={handlePageChange()}
+            />
+          </div>
+        )}
       </Page>
 
       {/** Popup Tra cứu NVCS */}
