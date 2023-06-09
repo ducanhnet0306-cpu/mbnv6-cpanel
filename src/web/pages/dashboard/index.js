@@ -343,7 +343,7 @@ const Dashboard = () => {
                     })}
                 </Stack>
 
-                {totalStatusStatistics && (
+                {totalStatusStatistics > 0 && (
                   <Typography variant="subtitle1">
                     <span style={{ fontWeight: 'bold' }}>Tổng: </span>
                     {totalStatusStatistics}
