@@ -115,6 +115,7 @@ const Leads = () => {
   const [newSourceLead, setNewSourceLead] = useState();
   const [openSearch, setOpenSearch] = useState(false);
   const [isClear, setIsClear] = useState(false);
+  const [valid, setValid] = useState(true);
   const [phoneForSearch, setPhoneForSearch] = useState('');
 
   const {
@@ -420,12 +421,23 @@ const Leads = () => {
   };
 
   const handleChangePhone = e => {
+    const regexPhone = /^0[0-9]{9}/;
+    setValid(regexPhone.test(e.target.value));
     setPhoneForSearch(e.target.value);
   };
 
   const handleSearch = () => {
-    dispatch(leadsAction.getLeadByPhone.request({ phone: phoneForSearch }));
-    setIsClear(false);
+    if (!valid) {
+      return;
+    } else {
+      dispatch(leadsAction.getLeadByPhone.request({ phone: phoneForSearch }));
+      setIsClear(false);
+    }
+  };
+
+  const handleOpenSearch = () => {
+    setOpenSearch(true);
+    setIsClear(true);
   };
 
   //Columns
@@ -701,7 +713,7 @@ const Leads = () => {
               <CustomButton
                 content="Tra cứu NVCS"
                 theme="buttonSearchSm"
-                onClick={() => setOpenSearch(true)}
+                onClick={() => handleOpenSearch()}
               />
             </Stack>
           </Stack>
@@ -761,6 +773,8 @@ const Leads = () => {
               size={defaultSize}
               onChange={e => handleChangePhone(e)}
               value={phoneForSearch}
+              error={!valid}
+              helperText={!valid && resources.common.phoneIsInvalidLength}
             />
 
             <CustomButton
