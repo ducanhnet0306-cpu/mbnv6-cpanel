@@ -4,6 +4,7 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
+  Divider,
   FormControl,
   IconButton,
   Stack,
@@ -113,6 +114,7 @@ const Leads = () => {
   const [newStatusLead, setNewStatusLead] = useState();
   const [newSourceLead, setNewSourceLead] = useState();
   const [openSearch, setOpenSearch] = useState(false);
+  const [isClear, setIsClear] = useState(false);
   const [phoneForSearch, setPhoneForSearch] = useState('');
 
   const {
@@ -413,6 +415,8 @@ const Leads = () => {
 
   const handleCloseOpenSearch = () => {
     setOpenSearch(false);
+    setPhoneForSearch('');
+    setIsClear(true);
   };
 
   const handleChangePhone = e => {
@@ -421,6 +425,7 @@ const Leads = () => {
 
   const handleSearch = () => {
     dispatch(leadsAction.getLeadByPhone.request({ phone: phoneForSearch }));
+    setIsClear(false);
   };
 
   //Columns
@@ -749,10 +754,7 @@ const Leads = () => {
           >
             <CloseIcon />
           </IconButton>
-        </DialogTitle>
-
-        <DialogContent>
-          <Stack spacing={2} mt={1} direction="row">
+          <Stack spacing={2} mt={2} direction="row">
             <TextField
               label="Số điện thoại"
               sx={defaultSx}
@@ -767,19 +769,29 @@ const Leads = () => {
               theme="buttonSearchSm"
             />
           </Stack>
+        </DialogTitle>
 
-          {getSuccess && (
-            <Stack mt={1}>
-              <Typography>Nguồn Lead: {leadByPhone.source_name}</Typography>
-              <Typography>Trạng thái: {leadByPhone.status_name}</Typography>
-              <Typography>NVCS: {leadByPhone.assigned_to_name}</Typography>
-              <Typography>
-                Ngày chăm sóc: {leadByPhone.assigned_at_display}
-              </Typography>
-              <Typography>
-                Ngày cập nhật: {leadByPhone.updated_display}
-              </Typography>
-            </Stack>
+        <DialogContent sx={{ overflow: 'auto', maxHeight: '250px' }}>
+          {getSuccess && !isClear && (
+            <>
+              {leadByPhone &&
+                leadByPhone.map((item, index) => {
+                  return (
+                    <Stack p={1} key={index}>
+                      <Typography>Nguồn Lead: {item.source_name}</Typography>
+                      <Typography>Trạng thái: {item.status_name}</Typography>
+                      <Typography>NVCS: {item.assigned_to_name}</Typography>
+                      <Typography>
+                        Ngày chăm sóc: {item.assigned_at_display}
+                      </Typography>
+                      <Typography>
+                        Ngày cập nhật: {item.updated_display}
+                      </Typography>
+                      <Divider />
+                    </Stack>
+                  );
+                })}
+            </>
           )}
         </DialogContent>
       </Dialog>
