@@ -55,6 +55,7 @@ const defaultLimit = 20;
 const defaultSx = { width: 250, background: 'white' };
 const defaultSize = 'small';
 const defaultSxFilterInput = { width: 550 };
+const color = '#1976d2';
 
 const DateTypes = [
   { value: 'assigned', label: 'Ngày phân công chăm sóc' },
@@ -367,7 +368,7 @@ const Leads = () => {
   const handleSourceUrl = item => {
     if (item.source_url) {
       return (
-        <a href={item.source_url} target="_blank" style={{ color: '#1976d2' }}>
+        <a href={item.source_url} target="_blank" style={{ color: color }}>
           {item.source_name}
         </a>
       );
@@ -406,71 +407,41 @@ const Leads = () => {
     setIsClear(true);
   };
 
-  const copyToClipboard = (item, e) => {
-    navigator.clipboard.writeText(item.phone);
+  const copyToClipboard = value => {
+    navigator.clipboard.writeText(value);
   };
 
-  const handleChangeClickUser = item => {
+  const handleChangeClick = (item, isLink = true, type) => {
+    const { phone, id } = item;
     return (
-      <Stack direction="row" spacing={1}>
-        {item.user_id ? (
+      <Stack direction="row" spacing={1} alignItems="center">
+        {isLink ? (
           <>
             <Link
-              href={'/users#' + stringify({ phone: item.user_phone })}
+              href={
+                type == 'user'
+                  ? '/users#' + stringify({ phone: phone })
+                  : type == 'phone'
+                  ? '/leads/detail#' + stringify({ id: id })
+                  : ''
+              }
               passHref
             >
-              {!isMobile ? (
-                <a>
-                  <Button>{item.user_phone}</Button>
-                </a>
-              ) : (
-                <a>
-                  <span style={{ color: '#1976d2' }}>{item.user_phone}</span>
-                </a>
-              )}
+              <a>
+                <span style={{ color: color }}>{phone}</span>
+              </a>
             </Link>
           </>
         ) : (
           <>
-            {isMobile ? (
-              <a>
-                <span style={{ color: '#1976d2' }}>{item.phone}</span>
-              </a>
-            ) : (
-              <a>
-                <Button>{item.phone}</Button>
-              </a>
-            )}
+            <a>
+              <span style={{ color: 'black' }}>{phone}</span>
+            </a>
           </>
         )}
 
         <IconButton
-          onClick={e => copyToClipboard(item, e)}
-          sx={{ padding: isMobile ? 0 : 1 }}
-        >
-          <ContentCopyIcon />
-        </IconButton>
-      </Stack>
-    );
-  };
-
-  const handleChangeClickPhone = item => {
-    return (
-      <Stack direction="row" spacing={1}>
-        <Link href={'/leads/detail#' + stringify({ id: item.id })} passHref>
-          {isMobile ? (
-            <a>
-              <span style={{ color: '#1976d2' }}>{item.phone}</span>
-            </a>
-          ) : (
-            <a>
-              <Button>{item.phone}</Button>
-            </a>
-          )}
-        </Link>
-
-        <IconButton
-          onClick={e => copyToClipboard(item, e)}
+          onClick={() => copyToClipboard(item.phone)}
           sx={{ padding: isMobile ? 0 : 1 }}
         >
           <ContentCopyIcon />
@@ -486,13 +457,14 @@ const Leads = () => {
       id: 'user_phone',
       label: 'Tài khoản',
       minWidth: 100,
-      render: item => handleChangeClickUser(item)
+      render: item =>
+        handleChangeClick(item, item.user_id ? true : false, 'user')
     },
     {
       id: 'phone',
       label: 'Điện thoại',
       minWidth: 70,
-      render: item => handleChangeClickPhone(item)
+      render: item => handleChangeClick(item, true, 'phone')
     },
     {
       id: 'site_name',
@@ -526,13 +498,14 @@ const Leads = () => {
       id: 'user_phone',
       label: 'Tài khoản',
       minWidth: 100,
-      render: item => handleChangeClickUser(item)
+      render: item =>
+        handleChangeClick(item, item.user_id ? true : false, 'user')
     },
     {
       id: 'phone',
       label: 'Điện thoại',
       minWidth: 70,
-      render: item => handleChangeClickPhone(item)
+      render: item => handleChangeClick(item, true, 'phone')
     },
     {
       id: 'site_name',
