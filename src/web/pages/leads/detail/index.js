@@ -82,7 +82,8 @@ const UserTasks = () => {
     total,
     isAddFailed,
     message: userTaskMessage,
-    addedSuccess
+    addedSuccess,
+    loading
   } = useSelector(state => state.userTask);
   const { taskTypes, taskStatus } = useSelector(state => state.taskTypeStatus);
 
@@ -230,6 +231,7 @@ const UserTasks = () => {
       <Head>
         <title>Chi tiết Leads</title>
       </Head>
+      <BackdropLoading loading={loading} />
       <Page
         BreadcrumbRender={
           <BreadCrumb
