@@ -103,10 +103,11 @@ const UserTasks = () => {
   const [idLead, setIdLead] = useState();
   const [isDisabled, setIsDisable] = useState(false);
 
+  const { id } = parse(location.hash, { parseNumbers: true });
+
   // Effects.
   useEffect(() => {
     if (location.hash) {
-      const { id } = parse(location.hash, { parseNumbers: true });
       if (id) {
         setIdLead(id);
         getUserTasks({ id: id, offset: 0, limit: defaultLimit });
@@ -125,6 +126,7 @@ const UserTasks = () => {
     if (addedSuccess) {
       reset({ ...defaultValues });
       getUserTasks({ id: lead.id, offset: 0, limit: defaultLimit });
+      getLead(id);
       if (userTaskMessage.content) {
         const { content, type } = userTaskMessage;
         toast(content, { type });
@@ -164,7 +166,7 @@ const UserTasks = () => {
   }, [watch('is_alert')]);
 
   useEffect(() => {
-    if (lead?.id === Transfer) {
+    if (lead?.status_id === Transfer) {
       setIsDisable(true);
     } else {
       setIsDisable(false);
@@ -255,7 +257,7 @@ const UserTasks = () => {
               <>
                 <FontStyleTitle>
                   Trạng thái:{' '}
-                  <FontStyleContent>{getStatusName()}</FontStyleContent>
+                  <span style={{ color: 'green' }}>{getStatusName()}</span>
                 </FontStyleTitle>
                 <FontStyleTitle>
                   Nguồn: <FontStyleContent>{lead.source_name}</FontStyleContent>
