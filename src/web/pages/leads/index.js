@@ -411,22 +411,13 @@ const Leads = () => {
     navigator.clipboard.writeText(value);
   };
 
-  const handleChangeClick = (item, type) => {
-    const { user_phone, id, has_link, phone } = item;
+  const handleChangeClickUser = item => {
+    const { user_phone, has_link } = item;
     return (
       <Stack direction="row" spacing={1} alignItems="center">
         {has_link ? (
           <>
-            <Link
-              href={
-                type == 'user'
-                  ? '/users#' + stringify({ phone: user_phone })
-                  : type == 'phone'
-                  ? '/leads/detail#' + stringify({ id: id })
-                  : ''
-              }
-              passHref
-            >
+            <Link href={'/users#' + stringify({ phone: user_phone })} passHref>
               <a>
                 <span style={{ color: color }}>{user_phone}</span>
               </a>
@@ -439,15 +430,26 @@ const Leads = () => {
             </a>
           </>
         )}
+      </Stack>
+    );
+  };
 
-        {type == 'phone' && (
-          <IconButton
-            onClick={() => copyToClipboard(phone)}
-            sx={{ padding: isMobile ? 0 : 1 }}
-          >
-            <ContentCopyIcon />
-          </IconButton>
-        )}
+  const handleChangeClickPhone = item => {
+    const { id, phone } = item;
+    return (
+      <Stack direction="row" spacing={1} alignItems="center">
+        <Link href={'/leads/detail#' + stringify({ id: id })} passHref>
+          <a>
+            <span style={{ color: color }}>{phone}</span>
+          </a>
+        </Link>
+
+        <IconButton
+          onClick={() => copyToClipboard(phone)}
+          sx={{ padding: isMobile ? 0 : 1 }}
+        >
+          <ContentCopyIcon />
+        </IconButton>
       </Stack>
     );
   };
@@ -459,13 +461,13 @@ const Leads = () => {
       id: 'user_phone',
       label: 'Tài khoản',
       minWidth: 100,
-      render: item => handleChangeClick(item, 'user')
+      render: item => handleChangeClickUser(item)
     },
     {
       id: 'phone',
       label: 'Điện thoại',
       minWidth: 70,
-      render: item => handleChangeClick(item, 'phone')
+      render: item => handleChangeClickPhone(item)
     },
     {
       id: 'site_name',
@@ -499,13 +501,13 @@ const Leads = () => {
       id: 'user_phone',
       label: 'Tài khoản',
       minWidth: 100,
-      render: item => handleChangeClick(item, 'user')
+      render: item => handleChangeClickUser(item)
     },
     {
       id: 'phone',
       label: 'Điện thoại',
       minWidth: 70,
-      render: item => handleChangeClick(item, 'phone')
+      render: item => handleChangeClickPhone(item)
     },
     {
       id: 'site_name',
