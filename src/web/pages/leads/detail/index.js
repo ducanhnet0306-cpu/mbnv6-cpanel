@@ -13,7 +13,12 @@ import {
 } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
-import { ComboBox, CustomButton, Textarea } from 'components/common';
+import {
+  BackdropLoading,
+  ComboBox,
+  CustomButton,
+  Textarea
+} from 'components/common';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
 import {
   leadsAction,
@@ -82,7 +87,8 @@ const UserTasks = () => {
     total,
     isAddFailed,
     message: userTaskMessage,
-    addedSuccess
+    addedSuccess,
+    loading
   } = useSelector(state => state.userTask);
   const { taskTypes, taskStatus } = useSelector(state => state.taskTypeStatus);
 
@@ -230,6 +236,7 @@ const UserTasks = () => {
       <Head>
         <title>Chi tiết Leads</title>
       </Head>
+      <BackdropLoading loading={loading} />
       <Page
         BreadcrumbRender={
           <BreadCrumb
