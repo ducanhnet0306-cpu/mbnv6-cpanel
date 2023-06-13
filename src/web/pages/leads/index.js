@@ -55,6 +55,7 @@ const defaultLimit = 20;
 const defaultSx = { width: 250, background: 'white' };
 const defaultSize = 'small';
 const defaultSxFilterInput = { width: 550 };
+const color = '#1976d2';
 
 const DateTypes = [
   { value: 'assigned', label: 'Ngày phân công chăm sóc' },
@@ -367,7 +368,7 @@ const Leads = () => {
   const handleSourceUrl = item => {
     if (item.source_url) {
       return (
-        <a href={item.source_url} target="_blank" style={{ color: '#1976d2' }}>
+        <a href={item.source_url} target="_blank" style={{ color: color }}>
           {item.source_name}
         </a>
       );
@@ -406,71 +407,45 @@ const Leads = () => {
     setIsClear(true);
   };
 
-  const copyToClipboard = (item, e) => {
-    navigator.clipboard.writeText(item.phone);
+  const copyToClipboard = value => {
+    navigator.clipboard.writeText(value);
   };
 
   const handleChangeClickUser = item => {
+    const { user_phone, has_link } = item;
     return (
-      <Stack direction="row" spacing={1}>
-        {item.user_id ? (
+      <Stack direction="row" spacing={1} alignItems="center">
+        {has_link ? (
           <>
-            <Link
-              href={'/users#' + stringify({ phone: item.user_phone })}
-              passHref
-            >
-              {!isMobile ? (
-                <a>
-                  <Button>{item.user_phone}</Button>
-                </a>
-              ) : (
-                <a>
-                  <span style={{ color: '#1976d2' }}>{item.user_phone}</span>
-                </a>
-              )}
+            <Link href={'/users#' + stringify({ phone: user_phone })} passHref>
+              <a>
+                <span style={{ color: color }}>{user_phone}</span>
+              </a>
             </Link>
           </>
         ) : (
           <>
-            {isMobile ? (
-              <a>
-                <span style={{ color: '#1976d2' }}>{item.phone}</span>
-              </a>
-            ) : (
-              <a>
-                <Button>{item.phone}</Button>
-              </a>
-            )}
+            <a>
+              <span style={{ color: 'black' }}>{user_phone}</span>
+            </a>
           </>
         )}
-
-        <IconButton
-          onClick={e => copyToClipboard(item, e)}
-          sx={{ padding: isMobile ? 0 : 1 }}
-        >
-          <ContentCopyIcon />
-        </IconButton>
       </Stack>
     );
   };
 
   const handleChangeClickPhone = item => {
+    const { id, phone } = item;
     return (
-      <Stack direction="row" spacing={1}>
-        <Link href={'/leads/detail#' + stringify({ id: item.id })} passHref>
-          {isMobile ? (
-            <a>
-              <span style={{ color: '#1976d2' }}>{item.phone}</span>
-            </a>
-          ) : (
-            <a>
-              <Button>{item.phone}</Button>
-            </a>
-          )}
+      <Stack direction="row" spacing={1} alignItems="center">
+        <Link href={'/leads/detail#' + stringify({ id: id })} passHref>
+          <a>
+            <span style={{ color: color }}>{phone}</span>
+          </a>
         </Link>
 
         <IconButton
-          onClick={e => copyToClipboard(item, e)}
+          onClick={() => copyToClipboard(phone)}
           sx={{ padding: isMobile ? 0 : 1 }}
         >
           <ContentCopyIcon />
