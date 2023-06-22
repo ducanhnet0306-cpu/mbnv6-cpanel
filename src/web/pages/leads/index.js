@@ -32,7 +32,8 @@ import {
   formatDateTime,
   websites,
   DATE_RANGE_TYPES,
-  FilterKeys
+  FilterKeys,
+  SiteIds
 } from 'utils';
 import {
   firstDay,
@@ -411,29 +412,6 @@ const Leads = () => {
     navigator.clipboard.writeText(value);
   };
 
-  const handleChangeClickUser = item => {
-    const { user_phone, has_link } = item;
-    return (
-      <Stack direction="row" spacing={1} alignItems="center">
-        {has_link ? (
-          <>
-            <Link href={'/users#' + stringify({ phone: user_phone })} passHref>
-              <a>
-                <span style={{ color: color }}>{user_phone}</span>
-              </a>
-            </Link>
-          </>
-        ) : (
-          <>
-            <a>
-              <span style={{ color: 'black' }}>{user_phone}</span>
-            </a>
-          </>
-        )}
-      </Stack>
-    );
-  };
-
   const handleChangeClickPhone = item => {
     const { id, phone } = item;
     return (
@@ -454,14 +432,41 @@ const Leads = () => {
     );
   };
 
+  const handleUrlWebsite = item => {
+    const { site_id, user_id, site_name } = item;
+
+    if (user_id && user_id > 0) {
+      return (
+        <>
+          <Link
+            href={
+              site_id === SiteIds.Muaban
+                ? '/users/login-info#' + stringify({ id: user_id })
+                : site_id === SiteIds.Mogi
+                ? 'https://cpanel.mogi.vn/Agent/AddAgent/#' +
+                  stringify({ profileId: user_id })
+                : ''
+            }
+            passHref
+          >
+            <a target="_blank">
+              <span style={{ color: color }}>{site_name}</span>
+            </a>
+          </Link>
+        </>
+      );
+    } else {
+      return <a>{site_name}</a>;
+    }
+  };
+
   //Columns
   const columns = [
     { id: 'index', label: 'Stt', minWidth: 20 },
     {
-      id: 'user_phone',
-      label: 'Tài khoản',
-      minWidth: 100,
-      render: item => handleChangeClickUser(item)
+      id: 'name',
+      label: 'Tên liên hệ',
+      minWidth: 100
     },
     {
       id: 'phone',
@@ -472,7 +477,8 @@ const Leads = () => {
     {
       id: 'site_name',
       label: 'Website',
-      minWidth: 70
+      minWidth: 70,
+      render: item => handleUrlWebsite(item)
     },
     {
       id: 'source_name',
@@ -498,10 +504,9 @@ const Leads = () => {
 
   const titles = [
     {
-      id: 'user_phone',
-      label: 'Tài khoản',
-      minWidth: 100,
-      render: item => handleChangeClickUser(item)
+      id: 'name',
+      label: 'Tên liên hệ',
+      minWidth: 100
     },
     {
       id: 'phone',
@@ -512,7 +517,8 @@ const Leads = () => {
     {
       id: 'site_name',
       label: 'Website',
-      minWidth: 70
+      minWidth: 70,
+      render: item => handleUrlWebsite(item)
     },
     {
       id: 'source_name',

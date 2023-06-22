@@ -244,13 +244,20 @@ const ActionLeads = () => {
           site_id: siteId,
           is_user: isUser,
           full_name: fullName,
-          phone: phoneForFetchData
+          phone: phoneForFetchData,
+          is_account: true,
+          status_id: status_id
         })
       });
     } else {
       router.push({
         pathname: '/user-task/add',
-        hash: stringify({ lead_id: lead_id, site_id: siteId })
+        hash: stringify({
+          lead_id: lead_id,
+          site_id: siteId,
+          is_lead: true,
+          status_id: status_id
+        })
       });
     }
   };
@@ -267,7 +274,9 @@ const ActionLeads = () => {
           task_type_id: task_type_id,
           task_status_id: task_status_id,
           phone: phoneForFetchData,
-          is_user: isUser
+          is_user: isUser,
+          is_account: true,
+          status_id: status_id
         })
       });
     } else {
@@ -278,7 +287,9 @@ const ActionLeads = () => {
           lead_id: lead_id,
           task_type_id: task_type_id,
           task_status_id: task_status_id,
-          phone: phoneForFetchData
+          phone: phoneForFetchData,
+          is_lead: true,
+          status_id: status_id
         })
       });
     }

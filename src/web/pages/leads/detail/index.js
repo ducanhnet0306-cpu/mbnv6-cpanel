@@ -48,6 +48,8 @@ const FontStyleContent = styled.span`
   color: black;
 `;
 
+const defaultTransfer = [{ value: 153, label: 'Được chuyển đổi' }];
+
 const defaultValues = {
   title: '',
   task_type_id: '',
@@ -55,7 +57,8 @@ const defaultValues = {
   content: '',
   is_alert: false,
   remind_at: '',
-  remind_days: 7
+  remind_days: 7,
+  lead_status_id: 0
 };
 
 const schema = yup.object().shape({
@@ -108,6 +111,7 @@ const UserTasks = () => {
 
   const [idLead, setIdLead] = useState();
   const [isDisabled, setIsDisable] = useState(false);
+  const [statusLeadsFilter, setStatusLeadsFilter] = useState([]);
 
   const { id } = parse(location.hash, { parseNumbers: true });
 
@@ -124,7 +128,7 @@ const UserTasks = () => {
 
   useEffect(() => {
     dispatch(leadsAction.getStatusLead.request());
-    dispatch(taskTypeStatusAction.getTaskTypes.request());
+    dispatch(taskTypeStatusAction.getTaskTypes.request({ is_lead: true }));
   }, []);
 
   // Get user_tasks message.
@@ -172,12 +176,25 @@ const UserTasks = () => {
   }, [watch('is_alert')]);
 
   useEffect(() => {
-    if (lead?.status_id === Transfer) {
-      setIsDisable(true);
-    } else {
-      setIsDisable(false);
+    if (lead?.status_id) {
+      setValue('lead_status_id', lead.status_id);
+
+      if (lead?.status_id === Transfer) {
+        setIsDisable(true);
+      } else {
+        setIsDisable(false);
+      }
     }
   }, [lead]);
+
+  useEffect(() => {
+    if (statusLead) {
+      const filterStatusLead = statusLead.filter(
+        item => item.value !== Transfer
+      );
+      setStatusLeadsFilter(filterStatusLead);
+    }
+  }, [statusLead]);
 
   // Functions.
   const getLead = id => {
@@ -378,20 +395,49 @@ const UserTasks = () => {
                     />
                   </Stack>
 
-                  <Controller
-                    name="title"
-                    control={control}
-                    render={({ field }) => (
-                      <TextField
-                        {...field}
-                        label="Tiêu đề"
-                        size={defaultSize}
-                        error={!!errors?.title}
-                        helperText={errors.title ? errors.title?.message : ''}
-                        inputProps={{ maxLength: 50 }}
-                      />
-                    )}
-                  />
+                  <Stack
+                    direction={isMobile ? 'column' : 'row'}
+                    spacing={{ xs: 1, sm: 2, md: 2 }}
+                  >
+                    <Controller
+                      name="lead_status_id"
+                      control={control}
+                      render={({ field }) => (
+                        <ComboBox
+                          {...field}
+                          labelAttribute="label"
+                          valueAttribute="value"
+                          options={
+                            lead?.status_id !== Transfer
+                              ? statusLeadsFilter
+                              : defaultTransfer
+                          }
+                          label="Trạng thái Leads"
+                          isOptionEqualToValue={(option, value) =>
+                            option.value === value.value
+                          }
+                          fullWidth
+                          size={defaultSize}
+                        />
+                      )}
+                    />
+
+                    <Controller
+                      name="title"
+                      control={control}
+                      render={({ field }) => (
+                        <TextField
+                          {...field}
+                          label="Tiêu đề"
+                          size={defaultSize}
+                          error={!!errors?.title}
+                          helperText={errors.title ? errors.title?.message : ''}
+                          inputProps={{ maxLength: 50 }}
+                          fullWidth
+                        />
+                      )}
+                    />
+                  </Stack>
 
                   <Textarea
                     label="Mô tả"
@@ -403,7 +449,8 @@ const UserTasks = () => {
                     onChange={e => setValue('content', e.target.value)}
                   />
 
-                  <Stack
+                  {/** [Nhắc nhở tôi] */}
+                  {/* <Stack
                     direction="row"
                     alignItems="center"
                     style={{ width: '50%' }}
@@ -467,7 +514,7 @@ const UserTasks = () => {
                     color="red"
                   >
                     {errors.remind_days?.message}
-                  </Typography>
+                  </Typography> */}
 
                   <CustomButton
                     type="submit"
@@ -525,7 +572,8 @@ const UserTasks = () => {
                         lead_id: idLead,
                         phone: lead.phone,
                         site_id: lead.site_id,
-                        status_id: lead.status_id
+                        status_id: lead.status_id,
+                        is_lead: true
                       })
                     }
                     passHref

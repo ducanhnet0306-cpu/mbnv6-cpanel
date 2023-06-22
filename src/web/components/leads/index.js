@@ -33,6 +33,9 @@ import { getAfterDate } from 'components/common/date-filter/date';
 
 const defaultSx = { width: '100%', background: 'white' };
 const defaultSize = 'small';
+const Transfer = 153;
+
+const defaultTransfer = [{ value: 153, label: 'Được chuyển đổi' }];
 
 const defaultValues = {
   site_id: '',
@@ -44,7 +47,8 @@ const defaultValues = {
   title: '',
   remind_at: '',
   remind_days: 0,
-  is_alert: false
+  is_alert: false,
+  lead_status_id: 0
 };
 
 const schema = yup.object().shape({
@@ -74,7 +78,7 @@ const LeadsHistoryModify = ({ isAdd }) => {
     loading
   } = useSelector(state => state.userTask);
 
-  const { lead } = useSelector(state => state.lead);
+  const { lead, statusLead } = useSelector(state => state.lead);
 
   const [phoneForFetchData, setPhoneForFetchData] = useState();
   const [leadId, setLeadId] = useState();
@@ -85,6 +89,7 @@ const LeadsHistoryModify = ({ isAdd }) => {
   const [taskStatusId, setTaskStatusId] = useState();
   const [isUser, setIsUser] = useState();
   const [fullName, setFullName] = useState();
+  const [statusLeadsFilter, setStatusLeadsFilter] = useState([]);
 
   const {
     control,
@@ -100,10 +105,29 @@ const LeadsHistoryModify = ({ isAdd }) => {
     mode: 'onBlur'
   });
 
+  const { is_lead, is_account, status_id } = parse(location.hash, {
+    parseBooleans: true,
+    parseNumbers: true
+  });
+
   //-----------Effects------------
   useEffect(() => {
-    dispatch(taskTypeStatusAction.getTaskTypes.request());
+    dispatch(leadsAction.getStatusLead.request());
   }, []);
+
+  useEffect(() => {
+    if (location.hash) {
+      if (is_lead) {
+        dispatch(
+          taskTypeStatusAction.getTaskTypes.request({ is_lead: is_lead })
+        );
+      } else if (is_account) {
+        dispatch(
+          taskTypeStatusAction.getTaskTypes.request({ is_account: is_account })
+        );
+      }
+    }
+  }, [location.hash]);
 
   useEffect(() => {
     if (location.hash) {
@@ -234,6 +258,19 @@ const LeadsHistoryModify = ({ isAdd }) => {
       }
     }
   }, [watch('is_alert')]);
+
+  useEffect(() => {
+    if (statusLead) {
+      const filterStatusLead = statusLead.filter(
+        item => item.value !== Transfer
+      );
+      setStatusLeadsFilter(filterStatusLead);
+
+      if (status_id) {
+        setValue('lead_status_id', status_id);
+      }
+    }
+  }, [statusLead, status_id]);
 
   //-----------Functions------------
   const onSubmit = data => {
@@ -396,7 +433,28 @@ const LeadsHistoryModify = ({ isAdd }) => {
               )}
             />
 
-            <Stack direction="row">
+            <Controller
+              name="lead_status_id"
+              control={control}
+              render={({ field }) => (
+                <ComboBox
+                  {...field}
+                  labelAttribute="label"
+                  valueAttribute="value"
+                  options={
+                    status_id !== Transfer ? statusLeadsFilter : defaultTransfer
+                  }
+                  label="Trạng thái Leads"
+                  isOptionEqualToValue={(option, value) =>
+                    option.value === value.value
+                  }
+                  sx={defaultSx}
+                  size={defaultSize}
+                />
+              )}
+            />
+
+            {/* <Stack direction="row">
               <FormControlLabel
                 sx={{ marginRight: '5px' }}
                 control={
@@ -457,7 +515,7 @@ const LeadsHistoryModify = ({ isAdd }) => {
               >
                 {errors.remind_days?.message}
               </Typography>
-            )}
+            )} */}
 
             <Textarea
               label="Mô tả"
