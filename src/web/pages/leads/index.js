@@ -32,7 +32,8 @@ import {
   formatDateTime,
   websites,
   DATE_RANGE_TYPES,
-  FilterKeys
+  FilterKeys,
+  SiteIds
 } from 'utils';
 import {
   firstDay,
@@ -56,10 +57,6 @@ const defaultSx = { width: 250, background: 'white' };
 const defaultSize = 'small';
 const defaultSxFilterInput = { width: 550 };
 const color = '#1976d2';
-const SiteIds = {
-  Muaban: 1,
-  Mogi: 2
-};
 
 const DateTypes = [
   { value: 'assigned', label: 'Ngày phân công chăm sóc' },
