@@ -56,8 +56,10 @@ const defaultSx = { width: 250, background: 'white' };
 const defaultSize = 'small';
 const defaultSxFilterInput = { width: 550 };
 const color = '#1976d2';
-const MuabanSite = 1;
-const MogiSite = 2;
+const SiteIds = {
+  Muaban: 1,
+  Mogi: 2
+};
 
 const DateTypes = [
   { value: 'assigned', label: 'Ngày phân công chăm sóc' },
@@ -441,9 +443,9 @@ const Leads = () => {
         <>
           <Link
             href={
-              site_id === MuabanSite
+              site_id === SiteIds.Muaban
                 ? '/users/login-info#' + stringify({ id: user_id })
-                : site_id === MogiSite
+                : site_id === SiteIds.Mogi
                 ? 'https://cpanel.mogi.vn/Agent/AddAgent/#' +
                   stringify({ profileId: user_id })
                 : ''
