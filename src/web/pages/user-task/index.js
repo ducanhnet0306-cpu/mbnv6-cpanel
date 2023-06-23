@@ -70,7 +70,7 @@ const ActionLeads = () => {
     full_name,
     manage_id,
     status_id
-  } = parse(location.hash);
+  } = parse(location.hash, { parseBooleans: true });
 
   //-----------Effects----------
   useEffect(() => {
@@ -437,7 +437,7 @@ const ActionLeads = () => {
             onClick={onBack}
           />
 
-          {!manage_id && (
+          {is_user && (
             <CustomButton
               content="Thêm mới"
               theme="buttonCreateSm"
@@ -495,7 +495,7 @@ const ActionLeads = () => {
         >
           <SimpleTable
             rows={userTasks}
-            columns={!manage_id ? columns : columnsManage}
+            columns={is_user ? columns : columnsManage}
             count={Math.ceil(total / defaultLimit)}
             page={1 + Math.floor(watch('offset') / defaultLimit)}
             total={total}

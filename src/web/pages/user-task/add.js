@@ -1,4 +1,4 @@
-import LeadsHistoryModify from 'components/leads';
+import LeadsHistoryModify from 'components/user-tasks';
 import React from 'react';
 
 const AddHistory = () => {

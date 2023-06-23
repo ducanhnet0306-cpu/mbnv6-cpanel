@@ -371,22 +371,6 @@ const LeadsHistoryModify = ({ isAdd }) => {
             />
 
             <Controller
-              name="title"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  label="Tiêu đề"
-                  sx={defaultSx}
-                  size={defaultSize}
-                  error={!!errors?.title}
-                  helperText={errors.title?.message}
-                  inputProps={{ maxLength: 50 }}
-                />
-              )}
-            />
-
-            <Controller
               name="task_type_id"
               control={control}
               render={({ field }) => (
@@ -433,26 +417,30 @@ const LeadsHistoryModify = ({ isAdd }) => {
               )}
             />
 
-            <Controller
-              name="lead_status_id"
-              control={control}
-              render={({ field }) => (
-                <ComboBox
-                  {...field}
-                  labelAttribute="label"
-                  valueAttribute="value"
-                  options={
-                    status_id !== Transfer ? statusLeadsFilter : defaultTransfer
-                  }
-                  label="Trạng thái Leads"
-                  isOptionEqualToValue={(option, value) =>
-                    option.value === value.value
-                  }
-                  sx={defaultSx}
-                  size={defaultSize}
-                />
-              )}
-            />
+            {!is_account && (
+              <Controller
+                name="lead_status_id"
+                control={control}
+                render={({ field }) => (
+                  <ComboBox
+                    {...field}
+                    labelAttribute="label"
+                    valueAttribute="value"
+                    options={
+                      status_id !== Transfer
+                        ? statusLeadsFilter
+                        : defaultTransfer
+                    }
+                    label="Trạng thái Leads"
+                    isOptionEqualToValue={(option, value) =>
+                      option.value === value.value
+                    }
+                    sx={defaultSx}
+                    size={defaultSize}
+                  />
+                )}
+              />
+            )}
 
             {/* <Stack direction="row">
               <FormControlLabel
@@ -516,6 +504,22 @@ const LeadsHistoryModify = ({ isAdd }) => {
                 {errors.remind_days?.message}
               </Typography>
             )} */}
+
+            <Controller
+              name="title"
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  label="Tiêu đề"
+                  sx={defaultSx}
+                  size={defaultSize}
+                  error={!!errors?.title}
+                  helperText={errors.title?.message}
+                  inputProps={{ maxLength: 50 }}
+                />
+              )}
+            />
 
             <Textarea
               label="Mô tả"
