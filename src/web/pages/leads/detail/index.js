@@ -222,6 +222,7 @@ const UserTasks = () => {
       userTaskAction.addUserTask.request({
         ...data,
         site_id: lead.site_id,
+        source_id: lead.source_id,
         user_id: lead.user_id,
         phone: lead.phone,
         full_name: lead.name,
@@ -572,6 +573,7 @@ const UserTasks = () => {
                         lead_id: idLead,
                         phone: lead.phone,
                         site_id: lead.site_id,
+                        source_id: lead.source_id,
                         status_id: lead.status_id,
                         is_lead: true
                       })
