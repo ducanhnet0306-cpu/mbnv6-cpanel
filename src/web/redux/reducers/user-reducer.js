@@ -106,18 +106,19 @@ const initialState = {
   changeUserType: { loading: false, message: { ...DEFAULT_MSG } },
   phoneValid: { loading: false, message: { ...DEFAULT_MSG } },
 
-  updateLockState: { loading: false, message: { ...DEFAULT_MSG } }
+  updateLockState: { loading: false, message: { ...DEFAULT_MSG } },
+  updateUserCpanelCrmRole: { loading: false, message: { ...DEFAULT_MSG } }
 };
 const user = userAction;
 
 function userReducer(state = initialState, action) {
-  const p = action.p || null;
+  const p = action.p || {};
   const resp = action.response || {};
   const error = action.error || resources.generalError;
 
   let { type, response } = action;
 
-  switch (action.type) {
+  switch (type) {
     // Login.
     case user.login.REQUEST: {
       return {
@@ -1181,6 +1182,41 @@ function userReducer(state = initialState, action) {
         }
       };
     }
+
+    // Update user cpanel crm role.
+    case userAction.updateUserCpanelCrmRole.REQUEST:
+      return {
+        ...state,
+        updateUserCpanelCrmRole: { loading: true, message: { ...DEFAULT_MSG } }
+      };
+
+    case userAction.updateUserCpanelCrmRole.SUCCESS:
+      return {
+        ...state,
+        updateUserCpanelCrmRole: {
+          loading: false,
+          message: { type: MSG_TYPES.SUCCESS, content: resp.message }
+        }
+      };
+
+    case userAction.updateUserCpanelCrmRole.FAILURE:
+      return {
+        ...state,
+        updateUserCpanelCrmRole: {
+          loading: false,
+          message: { type: MSG_TYPES.ERROR, content: error?.message }
+        }
+      };
+
+    // Clean message of update user cpanel crm role.
+    case userAction.CLEAN_UPDATE_CPANEL_CRM_ROLE_MESSAGE:
+      return {
+        ...state,
+        updateUserCpanelCrmRole: {
+          ...state.updateUserCpanelCrmRole,
+          message: { ...DEFAULT_MSG }
+        }
+      };
 
     default:
       return state;
