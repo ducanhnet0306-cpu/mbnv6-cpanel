@@ -75,7 +75,9 @@ export const userServices = {
     getTotalWrapper('users/statistic-debt', p, '/listing'),
   phoneValid: p => usePrivateApi().post('users/phone-valid', p),
   updateUserCpanelCrmRole: p =>
-    usePrivateApi().put(`usercpanels/${p.user_id}/update-crm-role-id`, p)
+    usePrivateApi().put(`usercpanels/${p.user_id}/update-crm-role-id`, p),
+  getUserCpanelsInCrmRole: p =>
+    usePrivateApi().get(`usercpanels/cpanels-in-crm-role?${stringify(p)}`)
 };
 
 async function getTotalWrapper(uri, p, path = '') {

@@ -1,10 +1,17 @@
-import { Stack, Typography } from '@mui/material';
-import { ComboBox, Confirmation, CustomButton, Modal } from 'components/common';
+import { Divider, Stack, Typography } from '@mui/material';
+import {
+  ComboBox,
+  Confirmation,
+  CustomButton,
+  Modal,
+  SimpleTable
+} from 'components/common';
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { crmRoleAction, userAction } from 'redux/actions';
 import { toast } from 'react-toastify';
 import { MSG_TYPES } from 'utils';
+import { userServices } from 'services';
 
 const defaultSx = { width: 250, background: 'white' };
 const defaultSize = 'small';
@@ -22,6 +29,9 @@ const AddCrmRoleMember = () => {
 
   const [selectedCpanel, setSelectedCpanel] = useState(null);
   const [openConfirm, setOpenConfirm] = useState(false);
+  const [usersInCrmRole, setUsersInCrmRole] = useState([]);
+  const [usersHasNoCrmRole, setUsersHasNoCrmRole] = useState([]);
+  const [userToLeaveCrmRole, setUserToLeaveCrmRole] = useState(null);
 
   useEffect(() => {
     return () => dispatch(userAction.cleanUpdateCpanelCrmRoleMessage());
@@ -35,23 +45,41 @@ const AddCrmRoleMember = () => {
     }
 
     if (type === MSG_TYPES.SUCCESS) {
-      getCompactCpanels();
-      onCloseAddChild();
+      getUsersInCrmRole(selectedCrmRole?.id);
+      getUsersHasNoCrmRole();
+      setSelectedCpanel(null);
     }
   }, [message]);
 
   useEffect(() => {
-    if (openAddCrmRoleMember && compactCpanels.length === 0) {
-      getCompactCpanels();
-    }
-
     if (openAddCrmRoleMember) {
       setSelectedCpanel(null);
     }
   }, [openAddCrmRoleMember]);
 
-  const getCompactCpanels = () => {
-    dispatch(userAction.compactCpanels.request());
+  useEffect(() => {
+    if (selectedCrmRole && openAddCrmRoleMember) {
+      getUsersInCrmRole(selectedCrmRole.id);
+      getUsersHasNoCrmRole();
+    }
+  }, [selectedCrmRole, openAddCrmRoleMember]);
+
+  const getUsersInCrmRole = async crm_role_id => {
+    const { response, success } = await userServices.getUserCpanelsInCrmRole({
+      crm_role_id
+    });
+    if (success) {
+      setUsersInCrmRole(response);
+    }
+  };
+
+  const getUsersHasNoCrmRole = async () => {
+    const { response, success } = await userServices.getUserCpanelsInCrmRole({
+      crm_role_id: 0
+    });
+    if (success) {
+      setUsersHasNoCrmRole(response);
+    }
   };
 
   const proccessAddChild = () => {
@@ -60,31 +88,18 @@ const AddCrmRoleMember = () => {
       return;
     }
 
-    if (selectedCpanel.crm_role_id === selectedCrmRole.id) {
-      toast.warn(
-        `Nhân viên này đã là thành viên nhóm ${selectedCrmRole?.name}`
-      );
-      return;
-    }
-
-    if (selectedCpanel.crm_role_id > 0) {
-      setOpenConfirm(true);
-    } else {
-      updateUserCpanelCrmRole();
-    }
+    updateUserCpanelCrmRole(selectedCpanel.id, selectedCrmRole.id);
   };
 
-  const updateUserCpanelCrmRole = () => {
+  const updateUserCpanelCrmRole = (user_id, crm_role_id) => {
     dispatch(
-      userAction.updateUserCpanelCrmRole.request({
-        user_id: selectedCpanel.id,
-        crm_role_id: selectedCrmRole.id
-      })
+      userAction.updateUserCpanelCrmRole.request({ user_id, crm_role_id })
     );
   };
 
-  const onConfirmAddChild = () => {
-    updateUserCpanelCrmRole();
+  const onConfirmLeaveCrmRole = () => {
+    updateUserCpanelCrmRole(userToLeaveCrmRole.id, 0);
+    setUserToLeaveCrmRole(null);
     setOpenConfirm(false);
   };
 
@@ -104,30 +119,67 @@ const AddCrmRoleMember = () => {
           </Typography>
         )}
         renderContent={() => (
-          <Stack spacing={2}>
-            <ComboBox
-              labelAttribute="user_name"
-              valueAttribute="id"
-              options={compactCpanels}
-              label="Nhân viên"
-              value={selectedCpanel?.id || 0}
-              onChange={v =>
-                setSelectedCpanel(compactCpanels.filter(i => i.id === v)[0])
-              }
-              size={defaultSize}
-              sx={defaultSx}
-            />
+          <Stack spacing={1}>
+            <Stack direction="row" spacing={2}>
+              <ComboBox
+                labelAttribute="user_name"
+                valueAttribute="id"
+                options={usersHasNoCrmRole}
+                label="Nhân viên"
+                value={selectedCpanel?.id || 0}
+                onChange={v =>
+                  setSelectedCpanel(compactCpanels.filter(i => i.id === v)[0])
+                }
+                size={defaultSize}
+                sx={defaultSx}
+              />
 
-            <CustomButton content="Xác nhận" onClick={proccessAddChild} />
+              <CustomButton
+                content="Thêm mới"
+                onClick={proccessAddChild}
+                disabled={!selectedCpanel}
+              />
+            </Stack>
+
+            <Divider />
+
+            <SimpleTable
+              columns={[
+                { id: 'index', type: 'index', label: 'STT' },
+                { id: 'user_name', label: 'Tên nhân viên' },
+                { id: 'phone', label: 'Số điện thoại' },
+                {
+                  id: 'func',
+                  render: data => (
+                    <Stack
+                      direction="row"
+                      spacing={2}
+                      alignItems="center"
+                      justifyContent="center"
+                    >
+                      <CustomButton
+                        content="Xóa"
+                        onClick={() => {
+                          setUserToLeaveCrmRole(data);
+                          setOpenConfirm(true);
+                        }}
+                      />
+                    </Stack>
+                  )
+                }
+              ]}
+              rows={usersInCrmRole}
+              caption={`Danh sách nhân viên thuộc nhóm ${selectedCrmRole?.name}`}
+            />
           </Stack>
         )}
       />
 
       <Confirmation
         open={openConfirm}
-        onConfirm={onConfirmAddChild}
+        onConfirm={onConfirmLeaveCrmRole}
         onCancel={() => setOpenConfirm(false)}
-        content={`Xác nhận chuyển từ nhóm hiện tại sang nhóm mới (${selectedCrmRole?.name})`}
+        content={`Xác nhận xóa nhân viên khỏi nhóm (${selectedCrmRole?.name})`}
       />
     </>
   );
