@@ -1,29 +1,29 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
-  Collapse,
   IconButton,
   List,
-  ListItem,
   ListItemButton,
   ListItemText,
   Stack,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
   Typography
 } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
-import { defaultDateFormat, formatDateTime, timeDateFormat } from 'utils';
+import { SiteIds, defaultDateFormat, formatDateTime } from 'utils';
 import {
   leadsAction,
-  statStaffsAction,
   statTypeAction,
   userCpanelAction,
-  userTaskAction
+  statStaffsAction
 } from 'redux/actions';
 import { useRouter } from 'next/router';
 import { stringify } from 'query-string';
 import AccountCircleIcon from '@mui/icons-material/AccountCircle';
-import DateRangeIcon from '@mui/icons-material/DateRange';
 import styled from 'styled-components';
-import { startDay, endDay } from 'components/common/date-filter/date';
 import VerifiedIcon from '@mui/icons-material/Verified';
 import WorkIcon from '@mui/icons-material/Work';
 import ArrowForwardIosIcon from '@mui/icons-material/ArrowForwardIos';
@@ -31,7 +31,6 @@ import { useIsMobile } from 'hooks';
 
 const AccountWarm = 13;
 const AccountT1 = 36;
-const MuabanSite = 1;
 
 const ListTitle = styled(ListItemButton)`
   padding-top: 0;
@@ -44,6 +43,11 @@ const ListTitle = styled(ListItemButton)`
 const FontStyle = styled(Typography)`
   font-size: 1rem;
   font-weight: 600;
+`;
+
+const TableCellStyle = styled(TableCell)`
+  font-weight: 600;
+  text-align: center;
 `;
 
 let statusLeadDefault = [
@@ -76,14 +80,15 @@ const Dashboard = () => {
   useEffect(() => {
     fetchStatTypes();
     fetchUserInfoCpanel();
-    fetchStatStaffs();
-    fetchTaskQuantity();
   }, []);
 
   useEffect(() => {
     if (result) {
       if (result.is_sales_lead == true) {
         fetchStatusStatistics();
+        fetchStatStaffs('is-lead');
+      } else if (result.is_sales_account == true) {
+        fetchStatStaffs('is-account');
       }
     }
   }, [result]);
@@ -105,25 +110,21 @@ const Dashboard = () => {
     dispatch(statTypeAction.getStatTypes.request());
   };
 
-  const fetchStatStaffs = () => {
-    dispatch(statStaffsAction.getStatStaffs.request());
-  };
+  const fetchStatStaffs = useCallback(type => {
+    if (type == 'is-lead') {
+      dispatch(statStaffsAction.getStatStaffs.request({ is_lead: true }));
+    } else if (type == 'is-account') {
+      dispatch(statStaffsAction.getStatStaffs.request({ is_account: true }));
+    }
+  }, []);
 
   const fetchUserInfoCpanel = () => {
     dispatch(userCpanelAction.getCpanel.request({ user_id: self.id }));
   };
 
-  const fetchStatusStatistics = () => {
+  const fetchStatusStatistics = useCallback(() => {
     dispatch(leadsAction.getStatusStatistics.request());
-  };
-
-  const fetchTaskQuantity = () => {
-    dispatch(userTaskAction.getTaskQuantity.request());
-  };
-
-  const getStatTypesNameById = id => {
-    return <>{statTypes.find(item => item.id == id)?.name}</>;
-  };
+  }, []);
 
   const handleClick = (type, statusId) => {
     if (type == 'warm-up') {
@@ -150,7 +151,7 @@ const Dashboard = () => {
       router.push({
         pathname: '/user-task',
         hash: stringify({
-          site_id: MuabanSite,
+          site_id: SiteIds.Muaban,
           manage_id: result.user_id,
           full_name: result.full_name,
           phone: result.phone
@@ -159,38 +160,72 @@ const Dashboard = () => {
     }
   };
 
-  const CustomizeExpanded = ({ title, data }) => {
+  const TableDesign = ({ title, data }) => {
     return (
       <>
-        <Stack>
-          <ListItem disablePadding>
-            <Stack direction="row" pl={4} spacing={2} alignItems="center">
-              <FontStyle>{title}</FontStyle>
-            </Stack>
-          </ListItem>
+        <Stack
+          direction="row"
+          pl={4}
+          pt={1}
+          spacing={2}
+          alignItems="center"
+          key={title}
+        >
+          <FontStyle>{title}</FontStyle>
 
-          <Stack ml={6}>
-            {data.map(item => {
-              return (
-                <>
-                  <Stack
-                    direction="row"
-                    justifyContent="space-between"
-                    p={1}
-                    pr={2}
-                  >
-                    <Typography variant="subtitle1">
-                      Ngày: {item.date_display}
-                    </Typography>
+          {data[0].stat_type_id == AccountWarm ? (
+            <IconButton onClick={() => handleClick('warm-up')}>
+              <ArrowForwardIosIcon />
+            </IconButton>
+          ) : data[0].stat_type_id == AccountT1 ? (
+            <IconButton onClick={() => handleClick('service-offer')}>
+              <ArrowForwardIosIcon />
+            </IconButton>
+          ) : (
+            ''
+          )}
+        </Stack>
 
-                    <Typography variant="subtitle1">
-                      Số lượng: {item.quantity}
-                    </Typography>
-                  </Stack>
-                </>
-              );
-            })}
-          </Stack>
+        <Stack ml={6} mr={2} pb={1}>
+          <TableContainer>
+            <Table>
+              <TableHead>
+                <TableCellStyle>Ngày</TableCellStyle>
+                {result?.is_sales_lead ? (
+                  <TableCellStyle>Số tài khoản đã làm</TableCellStyle>
+                ) : result?.is_sales_account ? (
+                  <>
+                    <TableCellStyle>Số tài khoản chưa làm</TableCellStyle>
+                    <TableCellStyle>Tổng tài khoản chưa làm</TableCellStyle>
+                  </>
+                ) : (
+                  ''
+                )}
+              </TableHead>
+
+              {data.map(item => (
+                <TableBody>
+                  <TableCell align="center">{item.stat_time_display}</TableCell>
+                  {result?.is_sales_lead ? (
+                    <TableCell align="center">{item.quantity}</TableCell>
+                  ) : result?.is_sales_account ? (
+                    <>
+                      <TableCell align="center">
+                        {item.quantity_total > item.quantity
+                          ? item.quantity_total - item.quantity
+                          : 0}
+                      </TableCell>
+                      <TableCell align="center">
+                        {item.quantity_total}
+                      </TableCell>
+                    </>
+                  ) : (
+                    ''
+                  )}
+                </TableBody>
+              ))}
+            </Table>
+          </TableContainer>
         </Stack>
       </>
     );
@@ -199,7 +234,7 @@ const Dashboard = () => {
   return (
     <Stack spacing={2} direction={isMobile ? 'column' : 'row'} height={'auto'}>
       {/** Information */}
-      <Stack width={!isMobile ? '30%' : '100%'}>
+      <Stack width={!isMobile ? '35%' : '100%'}>
         <Stack sx={{ background: 'white', borderRadius: '10px', boxShadow: 3 }}>
           <List disablePadding>
             <ListTitle>
@@ -232,73 +267,6 @@ const Dashboard = () => {
           </List>
         </Stack>
 
-        {statStaffs.length > 0 && (
-          <Stack
-            mt={2}
-            sx={{ background: 'white', borderRadius: '10px', boxShadow: 3 }}
-          >
-            <List disablePadding>
-              <ListTitle>
-                <DateRangeIcon sx={{ mr: 1 }} />
-
-                <ListItemText
-                  primary="Công việc"
-                  primaryTypographyProps={{ fontWeight: 600, fontSize: '18px' }}
-                />
-              </ListTitle>
-
-              <Collapse in={true} unmountOnExit>
-                {statStaffs &&
-                  statStaffs.map(item => {
-                    return (
-                      <List disablePadding>
-                        <Stack
-                          direction="row"
-                          pl={4}
-                          spacing={2}
-                          alignItems="center"
-                        >
-                          <FontStyle>
-                            {item.stat_type_id === AccountWarm
-                              ? getStatTypesNameById(AccountWarm)
-                              : item.stat_type_id === AccountT1
-                              ? getStatTypesNameById(AccountT1)
-                              : ''}
-                          </FontStyle>
-
-                          {item.stat_type_id == AccountWarm ? (
-                            <IconButton onClick={() => handleClick('warm-up')}>
-                              <ArrowForwardIosIcon />
-                            </IconButton>
-                          ) : item.stat_type_id == AccountT1 ? (
-                            <IconButton
-                              onClick={() => handleClick('service-offer')}
-                            >
-                              <ArrowForwardIosIcon />
-                            </IconButton>
-                          ) : (
-                            ''
-                          )}
-                        </Stack>
-
-                        <Stack ml={6}>
-                          <Typography variant="subtitle1">
-                            Từ {formatDateTime(startDay, timeDateFormat)} đến{' '}
-                            {formatDateTime(endDay, timeDateFormat)}
-                          </Typography>
-
-                          <Typography variant="subtitle1">
-                            Số lượng: {item.quantity_display}
-                          </Typography>
-                        </Stack>
-                      </List>
-                    );
-                  })}
-              </Collapse>
-            </List>
-          </Stack>
-        )}
-
         {result && result.is_sales_lead && (
           <Stack
             mt={2}
@@ -324,9 +292,9 @@ const Dashboard = () => {
               <Stack ml={4}>
                 <Stack direction="row" flexWrap="wrap">
                   {response &&
-                    response.map(item => {
+                    response.map((item, index) => {
                       return (
-                        <Stack direction="row" alignItems="center">
+                        <Stack direction="row" alignItems="center" key={index}>
                           <Typography variant="subtitle1" key={item.status_id}>
                             {item.status_name}: {item.quantity}
                           </Typography>
@@ -354,39 +322,39 @@ const Dashboard = () => {
           </Stack>
         )}
 
-        {result &&
-          result.is_sales_lead &&
-          Object.entries(taskQuantity).length > 0 && (
-            <Stack
-              mt={2}
-              sx={{ background: 'white', borderRadius: '10px', boxShadow: 3 }}
-            >
-              <List disablePadding>
-                <ListTitle>
-                  <WorkIcon sx={{ mr: 1 }} />
+        {Object.entries(statStaffs).length > 0 && (
+          <Stack
+            mt={2}
+            sx={{ background: 'white', borderRadius: '10px', boxShadow: 3 }}
+          >
+            <List disablePadding>
+              <ListTitle>
+                <WorkIcon sx={{ mr: 1 }} />
 
-                  <ListItemText
-                    primary="Công việc Leads"
-                    primaryTypographyProps={{
-                      fontWeight: 600,
-                      fontSize: '18px'
-                    }}
-                  />
+                <ListItemText
+                  primary="Công việc"
+                  primaryTypographyProps={{
+                    fontWeight: 600,
+                    fontSize: '18px'
+                  }}
+                />
 
+                {result?.is_sales_lead && (
                   <IconButton onClick={() => handleClick('task-quantity')}>
                     <ArrowForwardIosIcon />
                   </IconButton>
-                </ListTitle>
-                {Object.entries(taskQuantity).map(([key, value]) => {
-                  return <CustomizeExpanded title={key} data={value} />;
-                })}
-              </List>
-            </Stack>
-          )}
+                )}
+              </ListTitle>
+              {Object.entries(statStaffs).map(([key, value]) => {
+                return <TableDesign title={key} data={value} />;
+              })}
+            </List>
+          </Stack>
+        )}
       </Stack>
 
       {/** Anything else */}
-      <Stack width={!isMobile ? '70%' : '100%'}></Stack>
+      <Stack width={!isMobile ? '65%' : '100%'}></Stack>
     </Stack>
   );
 };

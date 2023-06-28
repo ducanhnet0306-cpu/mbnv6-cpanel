@@ -3,8 +3,6 @@ import {
   Stack,
   TextField,
   Typography,
-  FormControlLabel,
-  Checkbox,
   List,
   ListItem,
   ListItemText,
@@ -26,14 +24,13 @@ import {
   userTaskAction
 } from 'redux/actions';
 import { Controller, useForm } from 'react-hook-form';
-import { defaultDateFormat, formatDateTime } from 'utils';
+import { formatDateTime } from 'utils';
 import { parse, stringify } from 'query-string';
 import Head from 'next/head';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
 import styled from 'styled-components';
 import Link from 'next/link';
-import { getAfterDate } from 'components/common/date-filter/date';
 import { useIsMobile } from 'hooks';
 
 const defaultSize = 'small';
@@ -244,10 +241,6 @@ const UserTasks = () => {
     field.onChange(v);
   };
 
-  const getStatusName = () => {
-    return statusLead.find(v => v.value === lead.status_id)?.label;
-  };
-
   return (
     <>
       <Head>
@@ -281,7 +274,7 @@ const UserTasks = () => {
               <>
                 <FontStyleTitle>
                   Trạng thái:{' '}
-                  <span style={{ color: 'green' }}>{getStatusName()}</span>
+                  <span style={{ color: 'green' }}>{lead.status_name}</span>
                 </FontStyleTitle>
                 <FontStyleTitle>
                   Nguồn: <FontStyleContent>{lead.source_name}</FontStyleContent>

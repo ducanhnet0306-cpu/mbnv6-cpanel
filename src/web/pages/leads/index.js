@@ -433,7 +433,7 @@ const Leads = () => {
   };
 
   const handleUrlWebsite = item => {
-    const { site_id, user_id, site_name } = item;
+    const { site_id, user_id, site_name, phone } = item;
 
     if (user_id && user_id > 0) {
       return (
@@ -441,7 +441,7 @@ const Leads = () => {
           <Link
             href={
               site_id === SiteIds.Muaban
-                ? '/users/login-info#' + stringify({ id: user_id })
+                ? '/users#' + stringify({ phone: phone })
                 : site_id === SiteIds.Mogi
                 ? 'https://cpanel.mogi.vn/Agent/AddAgent/#' +
                   stringify({ profileId: user_id })
@@ -449,7 +449,7 @@ const Leads = () => {
             }
             passHref
           >
-            <a target="_blank">
+            <a target={`${site_id === SiteIds.Mogi ? '_blank' : ''}`}>
               <span style={{ color: color }}>{site_name}</span>
             </a>
           </Link>
@@ -466,7 +466,7 @@ const Leads = () => {
     {
       id: 'name',
       label: 'Tên liên hệ',
-      minWidth: 100
+      minWidth: 150
     },
     {
       id: 'phone',
@@ -483,16 +483,19 @@ const Leads = () => {
     {
       id: 'source_name',
       label: 'Nguồn Lead',
-      minWidth: 70,
+      minWidth: 120,
       render: item => handleSourceUrl(item)
     },
-    { id: 'status_name', label: 'Trạng thái', minWidth: 70 },
-    { id: 'assigned_total', label: 'Phân công', minWidth: 50 },
+    {
+      id: 'status_name',
+      label: 'Trạng thái',
+      minWidth: 150
+    },
     { id: 'assigned_to_name', label: 'NVCS', minWidth: 70 },
     {
       id: 'assigned_at_display',
       label: 'Ngày chăm sóc',
-      minWidth: 100
+      minWidth: 150
     },
     {
       id: 'functions',

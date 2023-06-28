@@ -340,14 +340,16 @@ const GetTransactions = () => {
         render: (row, index) => renderTranType(row.tran_type_id)
       },
       {
-        label: 'Từ TK',
+        label: 'Từ TK đến TK',
         id: 'from_account_no',
-        minWidth: 50
-      },
-      {
-        label: 'Đến TK',
-        id: 'to_account_no',
-        minWidth: 50
+        minWidth: 150,
+        render: item => (
+          <>
+            <span>
+              Từ {item.from_account_no} <br /> đến {item.to_account_no}
+            </span>
+          </>
+        )
       },
       {
         label: 'Mã HĐ',
@@ -357,6 +359,11 @@ const GetTransactions = () => {
       {
         label: 'Cổng thanh toán',
         id: 'paygate_name',
+        minWidth: 50
+      },
+      {
+        label: 'Thụ hưởng',
+        id: 'commission_by',
         minWidth: 50
       },
       {
