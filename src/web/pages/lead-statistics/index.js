@@ -26,12 +26,13 @@ import {
   dateOnlyFormat,
   formatDateTime,
   DATE_RANGE_TYPES,
-  FilterKeys
+  FilterKeys,
+  websites
 } from 'utils';
 import { firstDay, lastDay } from 'components/common/date-filter/date';
 import { useForm } from 'react-hook-form';
 import FilterButton from 'components/common/filter-button';
-import { leadStatisticsAction } from 'redux/actions';
+import { leadStatisticsAction, leadsAction } from 'redux/actions';
 import { toast } from 'react-toastify';
 import Link from 'next/link';
 import { stringify } from 'query-string';
@@ -40,6 +41,8 @@ const defaultLimit = 20;
 const defaultSx = { width: 250, background: 'white' };
 const defaultSize = 'small';
 const defaultSxFilterInput = { width: 550 };
+
+const siteOptions = [{ value: 0, label: 'Tất cả' }, ...websites];
 
 const DateTypes = [
   { value: 'assigned', label: 'Ngày phân công chăm sóc' },
@@ -63,6 +66,8 @@ const defaultValues = {
   start_date: '',
   end_date: '',
   manage_data: { type: 0, manage_id: NaN, manage_group_id: NaN },
+  source_id: 0,
+  site_id: siteOptions[0].value,
   offset: 0,
   limit: defaultLimit
 };
@@ -74,8 +79,11 @@ const leadStatistics = () => {
     x => x.leadStatistics
   );
 
+  const { sourceLead } = useSelector(x => x.lead);
+
   const [openFilter, setOpenFilter] = useState(false);
   const [rangeDate, setRangeDate] = useState(defaultRangeDate);
+  const [newSourceLead, setNewSourceLead] = useState([]);
 
   const { reset, handleSubmit, watch, setValue, getValues } = useForm({
     defaultValues,
@@ -90,6 +98,10 @@ const leadStatistics = () => {
       setValue('end_date', rangeDate.endDate);
     }
   }, [rangeDate]);
+
+  useEffect(() => {
+    dispatch(leadsAction.getSourceLead.request());
+  }, []);
 
   useEffect(() => {
     const dataFilter = JSON.parse(
@@ -108,6 +120,7 @@ const leadStatistics = () => {
       reset({ ...dataFilter });
     } else {
       fetchData(data);
+      reset(data);
     }
   }, []);
 
@@ -125,6 +138,13 @@ const leadStatistics = () => {
       toast(content, { type });
     }
   }, [message]);
+
+  useEffect(() => {
+    if (sourceLead) {
+      const sourceLeadWithAll = [{ value: 0, label: 'Tất cả' }, ...sourceLead];
+      setNewSourceLead(sourceLeadWithAll);
+    }
+  }, [sourceLead]);
 
   //---------Functions---------
 
@@ -270,6 +290,24 @@ const leadStatistics = () => {
           alignItems="center"
           mt={1}
         >
+          <SelectFilter
+            label="Nguồn"
+            value={watch('source_id')}
+            onChange={v => setValue('source_id', v)}
+            dataSource={newSourceLead}
+            sx={!isMobile ? defaultSxFilterInput : defaultSx}
+            size={defaultSize}
+          />
+
+          <SelectFilter
+            label="Websites"
+            value={watch('site_id')}
+            onChange={v => setValue('site_id', v)}
+            dataSource={siteOptions}
+            sx={!isMobile ? defaultSxFilterInput : defaultSx}
+            size={defaultSize}
+          />
+
           <SelectFilter
             sx={!isMobile ? defaultSxFilterInput : defaultSx}
             size={defaultSize}

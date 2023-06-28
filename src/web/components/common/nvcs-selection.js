@@ -148,7 +148,7 @@ const NVCSSelection = ({
         />
       ) : (
         <ComboBox
-          sx={defaultGroupSx}
+          sx={managerGroupSx ? managerGroupSx : defaultGroupSx}
           labelAttribute="name"
           valueAttribute="id"
           renderOption={(props, option) => (

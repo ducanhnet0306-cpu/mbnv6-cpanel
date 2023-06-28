@@ -42,10 +42,7 @@ const defaultSize = 'small';
 const defaultSxFilterInput = { width: 550 };
 const MuabanSite = 1;
 
-const DateTypes = [
-  { value: 'updated', label: 'Ngày cập nhật' },
-  { value: 'task_remind_at', label: 'Ngày nhắc nhở' }
-];
+const DateTypes = [{ value: 'updated', label: 'Ngày thống kê' }];
 
 const defaultRangeDate = {
   error: false,
