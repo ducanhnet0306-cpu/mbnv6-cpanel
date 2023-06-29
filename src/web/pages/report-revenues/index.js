@@ -40,7 +40,6 @@ const defaultRangeDate = {
 
 const defaultValues = {
   key_date: 1,
-  request_id: 0,
   start_date: '',
   end_date: '',
   manage_data: { type: 0, manage_id: NaN, manage_group_id: NaN },
@@ -219,8 +218,8 @@ const ReportRevenues = () => {
       ...params,
       offset: offset,
       limit: limit,
-      manage_id: params.manage_data.manage_id,
-      manage_group_id: params.manage_data.manage_group_id
+      manage_id: params.manage_data?.manage_id,
+      manage_group_id: params.manage_data?.manage_group_id
     };
 
     dispatch(reportRevenueAction.getReportRevenues.request(builtParams));

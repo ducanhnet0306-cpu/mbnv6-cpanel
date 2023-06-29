@@ -267,6 +267,36 @@ const Dashboard = () => {
           </List>
         </Stack>
 
+        {Object.entries(statStaffs).length > 0 && (
+          <Stack
+            mt={2}
+            sx={{ background: 'white', borderRadius: '10px', boxShadow: 3 }}
+          >
+            <List disablePadding>
+              <ListTitle>
+                <WorkIcon sx={{ mr: 1 }} />
+
+                <ListItemText
+                  primary="Công việc đã làm trong 7 ngày"
+                  primaryTypographyProps={{
+                    fontWeight: 600,
+                    fontSize: '18px'
+                  }}
+                />
+
+                {result?.is_sales_lead && (
+                  <IconButton onClick={() => handleClick('task-quantity')}>
+                    <ArrowForwardIosIcon />
+                  </IconButton>
+                )}
+              </ListTitle>
+              {Object.entries(statStaffs).map(([key, value]) => {
+                return <TableDesign title={key} data={value} />;
+              })}
+            </List>
+          </Stack>
+        )}
+
         {result && result.is_sales_lead && (
           <Stack
             mt={2}
@@ -277,7 +307,7 @@ const Dashboard = () => {
                 <VerifiedIcon sx={{ mr: 1 }} />
 
                 <ListItemText
-                  primary="Trạng thái Lead"
+                  primary="Trạng thái Lead trong 30 ngày"
                   primaryTypographyProps={{
                     fontWeight: 600,
                     fontSize: '18px'
@@ -318,36 +348,6 @@ const Dashboard = () => {
                   </Typography>
                 )}
               </Stack>
-            </List>
-          </Stack>
-        )}
-
-        {Object.entries(statStaffs).length > 0 && (
-          <Stack
-            mt={2}
-            sx={{ background: 'white', borderRadius: '10px', boxShadow: 3 }}
-          >
-            <List disablePadding>
-              <ListTitle>
-                <WorkIcon sx={{ mr: 1 }} />
-
-                <ListItemText
-                  primary="Công việc"
-                  primaryTypographyProps={{
-                    fontWeight: 600,
-                    fontSize: '18px'
-                  }}
-                />
-
-                {result?.is_sales_lead && (
-                  <IconButton onClick={() => handleClick('task-quantity')}>
-                    <ArrowForwardIosIcon />
-                  </IconButton>
-                )}
-              </ListTitle>
-              {Object.entries(statStaffs).map(([key, value]) => {
-                return <TableDesign title={key} data={value} />;
-              })}
             </List>
           </Stack>
         )}
