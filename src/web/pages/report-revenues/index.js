@@ -40,7 +40,6 @@ const defaultRangeDate = {
 
 const defaultValues = {
   key_date: 1,
-  request_id: 0,
   start_date: '',
   end_date: '',
   manage_data: { type: 0, manage_id: NaN, manage_group_id: NaN },
