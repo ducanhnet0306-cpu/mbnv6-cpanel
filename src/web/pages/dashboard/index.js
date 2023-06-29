@@ -194,7 +194,7 @@ const Dashboard = () => {
                 ) : result?.is_sales_account ? (
                   <>
                     <TableCellStyle>Số tài khoản chưa làm</TableCellStyle>
-                    <TableCellStyle>Tổng tài khoản chưa làm</TableCellStyle>
+                    <TableCellStyle>Tổng tài khoản</TableCellStyle>
                   </>
                 ) : (
                   ''
