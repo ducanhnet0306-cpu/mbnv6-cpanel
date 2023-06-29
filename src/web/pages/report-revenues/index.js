@@ -203,12 +203,18 @@ const ReportRevenues = () => {
   };
 
   function pageChangeHandler() {
-    let params = getValues();
+    const data = getValues();
+    const params = {
+      ...data,
+      manage_id: data.manage_data?.manage_id,
+      manage_group_id: data.manage_data?.manage_group_id
+    };
     return v => filterData(params, (v - 1) * defaultLimit, defaultLimit);
   }
 
   const filterData = (params, offset, limit) => {
     if (offset < 0) offset = 0;
+    setValue('offset', offset);
 
     let builtParams = {
       ...params,
@@ -230,10 +236,18 @@ const ReportRevenues = () => {
   };
 
   function handleDownload() {
-    var params = getValues();
-    const start_date = params.start_date;
-    const end_date = params.end_date;
+    var data = getValues();
+    const start_date = data.start_date;
+    const end_date = data.end_date;
+
+    const params = {
+      ...data,
+      manage_id: data.manage_data?.manage_id,
+      manage_group_id: data.manage_data?.manage_group_id
+    };
+
     currentParamsRef.current = params;
+
     downloadLink(
       IDENTITY_API_URL +
         'exports/report-revenues?' +
@@ -311,16 +325,16 @@ const ReportRevenues = () => {
       <Box
         fullWidth
         isPadding={false}
-        style={{ marginBottom: -10, overflow: 'visible' }}
+        style={{ marginBottom: -10, marginTop: 8, overflow: 'visible' }}
       >
         {getReportRevenues && getReportRevenues.length != 0 && (
           <SimpleTable
             total={total}
             columns={columns}
             rows={getReportRevenues}
-            page={1 + Math.floor(parseInt(getValues('offset')) / defaultLimit)}
+            page={1 + Math.floor(watch('offset') / defaultLimit)}
             count={Math.ceil(total / defaultLimit)}
-            onPageChange={pageChangeHandler('page')}
+            onPageChange={pageChangeHandler()}
           />
         )}
       </Box>
