@@ -208,11 +208,7 @@ const Dashboard = () => {
                     <TableCell align="center">{item.quantity}</TableCell>
                   ) : result?.is_sales_account ? (
                     <>
-                      <TableCell align="center">
-                        {item.quantity_total > item.quantity
-                          ? item.quantity_total - item.quantity
-                          : 0}
-                      </TableCell>
+                      <TableCell align="center">{item.quantity}</TableCell>
                       <TableCell align="center">
                         {item.quantity_total}
                       </TableCell>
