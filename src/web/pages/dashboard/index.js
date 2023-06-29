@@ -65,11 +65,9 @@ const Dashboard = () => {
   const isMobile = useIsMobile();
 
   const { self } = useSelector(state => state.user);
-  const { statTypes } = useSelector(state => state.statType);
   const { statStaffs } = useSelector(state => state.statStaffs);
   const { getCpanel } = useSelector(state => state.userCpanel);
   const { statusStatistics } = useSelector(state => state.lead);
-  const { taskQuantity } = useSelector(state => state.userTask);
 
   const { result } = getCpanel;
   const { resultsStatusStatistics, totalStatusStatistics } = statusStatistics;
