@@ -214,6 +214,7 @@ const ReportRevenues = () => {
 
   const filterData = (params, offset, limit) => {
     if (offset < 0) offset = 0;
+    setValue('offset', offset);
 
     let builtParams = {
       ...params,
@@ -331,7 +332,7 @@ const ReportRevenues = () => {
             total={total}
             columns={columns}
             rows={getReportRevenues}
-            page={1 + Math.floor(parseInt(getValues('offset')) / defaultLimit)}
+            page={1 + Math.floor(watch('offset') / defaultLimit)}
             count={Math.ceil(total / defaultLimit)}
             onPageChange={pageChangeHandler()}
           />
