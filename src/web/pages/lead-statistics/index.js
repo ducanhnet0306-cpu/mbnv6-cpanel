@@ -41,6 +41,7 @@ const defaultLimit = 20;
 const defaultSx = { width: 250, background: 'white' };
 const defaultSize = 'small';
 const defaultSxFilterInput = { width: 550 };
+const color = '#1976d2';
 
 const siteOptions = [{ value: 0, label: 'Tất cả' }, ...websites];
 
@@ -220,7 +221,7 @@ const leadStatistics = () => {
   const handleClick = item => (
     <Link href={'/leads#' + stringify({ id: item.user_id })} passHref>
       <a>
-        <Button>{item.user_name}</Button>
+        <span style={{ color: color }}>{item.user_name}</span>
       </a>
     </Link>
   );
@@ -233,16 +234,6 @@ const leadStatistics = () => {
       label: 'Tên nhân viên',
       minWidth: 100,
       render: item => handleClick(item)
-    },
-    {
-      id: 'code',
-      label: 'Mã nhân viên',
-      minWidth: 70
-    },
-    {
-      id: 'phone',
-      label: 'Số điện thoại',
-      minWidth: 70
     },
     {
       id: 'status_151',
@@ -272,6 +263,11 @@ const leadStatistics = () => {
     {
       id: 'status_153',
       label: 'Được chuyển đổi',
+      minWidth: 70
+    },
+    {
+      id: 'total_amount',
+      label: 'Tổng số tiền',
       minWidth: 70
     },
     {

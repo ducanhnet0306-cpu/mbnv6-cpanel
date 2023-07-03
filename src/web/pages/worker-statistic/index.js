@@ -15,6 +15,7 @@ import { Controller, useForm } from 'react-hook-form';
 import { DatePicker } from '@mui/lab';
 import {
   FilterKeys,
+  SiteIds,
   dateOnlyFormat,
   defaultDateFormat,
   defaultDateMask,
@@ -24,10 +25,13 @@ import { thirtyDaysAgo } from 'components/common/date-filter/date';
 import { statStaffsAction, statTypeAction } from 'redux/actions';
 import { toast } from 'react-toastify';
 import styled from 'styled-components';
+import Link from 'next/link';
+import { stringify } from 'query-string';
 
 const defaultLimit = 20;
 const defaultSx = { width: 250, background: 'white' };
 const defaultSize = 'small';
+const color = '#1976d2';
 
 const FontStyleContent = styled.span`
   color: black;
@@ -135,6 +139,26 @@ const WorkerStatistic = () => {
     dispatch(statStaffsAction.cleanMessage());
   };
 
+  const handleClick = item => (
+    <Link
+      href={
+        '/user-task-manage#' +
+        stringify({
+          site_id: SiteIds.Muaban,
+          user_id: item.user_id,
+          phone: item.phone,
+          is_lead: false,
+          start_date: watch('stat_time'),
+          end_date: watch('stat_time')
+        })
+      }
+    >
+      <a>
+        <span style={{ color: color }}>{getUserName(item.user_id)}</span>
+      </a>
+    </Link>
+  );
+
   //Columns
   const columns = [
     { id: 'index', type: 'index', label: 'Stt', minWidth: 20 },
@@ -142,7 +166,7 @@ const WorkerStatistic = () => {
       id: 'user_id',
       label: 'Tên nhân viên',
       minWidth: 100,
-      render: item => getUserName(item.user_id)
+      render: item => handleClick(item)
     },
     { id: 'quantity', label: 'Số công việc còn lại', minWidth: 150 },
     { id: 'quantity_total', label: 'Số công việc', minWidth: 150 }

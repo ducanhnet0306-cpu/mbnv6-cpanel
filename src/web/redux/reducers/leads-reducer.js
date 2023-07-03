@@ -342,6 +342,24 @@ export default function leadsReducer(state = initialState, action) {
         message: { type: MSG_TYPES.ERROR, content: error?.message }
       };
 
+    case leadsAction.click2call.REQUEST:
+      return {
+        ...state,
+        message: { ...DEFAULT_MSG }
+      };
+
+    case leadsAction.click2call.SUCCESS:
+      return {
+        ...state,
+        message: { type: MSG_TYPES.SUCCESS, content: response?.message }
+      };
+
+    case leadsAction.click2call.FAILURE:
+      return {
+        ...state,
+        message: { type: MSG_TYPES.ERROR, content: error?.message }
+      };
+
     case leadsAction.CLEAN_MESSAGE:
       return {
         ...state,

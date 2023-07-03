@@ -65,94 +65,6 @@ const ReportRevenues = () => {
     state => state.reportRevenue
   );
 
-  const renderButtonFunction = row => {
-    return (
-      <Stack
-        direction="row"
-        spacing={2}
-        alignItems="center"
-        justifyContent="center"
-      >
-        <CustomButton
-          content="Chi tiết"
-          sx={{ background: '#0096FF' }}
-          onClick={() =>
-            router.push(
-              {
-                pathname: '/report-revenues/detail',
-                hash: stringify({
-                  user_id: row.user_id,
-                  user_name: row.user_name,
-                  start_date: rangeDate.beginDate,
-                  end_date: rangeDate.endDate
-                })
-              },
-              null,
-              { shallow: true }
-            )
-          }
-        />
-      </Stack>
-    );
-  };
-
-  // define column of table
-  const columns = useMemo(() => {
-    return [
-      { id: 'index', type: CellTypes.Index, label: 'STT', minWidth: 70 },
-      {
-        id: 'user_name',
-        label: 'Tên tài khoản',
-        minWidth: 90
-      },
-      {
-        id: 'full_name',
-        label: 'Tên nhân viên',
-        minWidth: 90
-      },
-      {
-        id: 'code',
-        label: 'Mã nhân viên',
-        minWidth: 90
-      },
-      {
-        id: 'mb_revenues',
-        type: CellTypes.Money,
-        label: 'Doanh thu mua bán',
-        align: 'right',
-        minWidth: 90
-      },
-      {
-        id: 'mogi_revenues',
-        type: CellTypes.Money,
-        label: 'Doanh thu mogi',
-        align: 'right',
-        minWidth: 90
-      },
-      {
-        id: 'revenues_total',
-        type: CellTypes.Money,
-        label: 'Tổng doanh thu',
-        align: 'right',
-        minWidth: 90
-      },
-      {
-        id: 'convert_rate',
-        label: 'Số chuyển đổi',
-        align: 'center',
-        minWidth: 90
-      },
-      {
-        id: 'function',
-        label: 'Thao tác',
-        minWidth: 100,
-        width: 100,
-        align: 'right',
-        render: row => renderButtonFunction(row)
-      }
-    ];
-  }, [router, getUsernameById]);
-
   useEffect(() => {
     if (rangeDate) {
       setValue('key_date', rangeDate.keyDate);
@@ -255,6 +167,94 @@ const ReportRevenues = () => {
       'Thống kê doanh thu [từ ' + start_date + ' đến ' + end_date + '].xlsx'
     );
   }
+
+  const renderButtonFunction = row => {
+    return (
+      <Stack
+        direction="row"
+        spacing={2}
+        alignItems="center"
+        justifyContent="center"
+      >
+        <CustomButton
+          content="Chi tiết"
+          sx={{ background: '#0096FF' }}
+          onClick={() =>
+            router.push(
+              {
+                pathname: '/report-revenues/detail',
+                hash: stringify({
+                  user_id: row.user_id,
+                  full_name: row.full_name,
+                  start_date: watch('start_date'),
+                  end_date: watch('end_date')
+                })
+              },
+              null,
+              { shallow: true }
+            )
+          }
+        />
+      </Stack>
+    );
+  };
+
+  // define column of table
+  const columns = useMemo(() => {
+    return [
+      { id: 'index', type: CellTypes.Index, label: 'STT', minWidth: 70 },
+      {
+        id: 'user_name',
+        label: 'Tên tài khoản',
+        minWidth: 90
+      },
+      {
+        id: 'full_name',
+        label: 'Tên nhân viên',
+        minWidth: 90
+      },
+      {
+        id: 'code',
+        label: 'Mã nhân viên',
+        minWidth: 90
+      },
+      {
+        id: 'mb_revenues',
+        type: CellTypes.Money,
+        label: 'Doanh thu mua bán',
+        align: 'right',
+        minWidth: 90
+      },
+      {
+        id: 'mogi_revenues',
+        type: CellTypes.Money,
+        label: 'Doanh thu mogi',
+        align: 'right',
+        minWidth: 90
+      },
+      {
+        id: 'revenues_total',
+        type: CellTypes.Money,
+        label: 'Tổng doanh thu',
+        align: 'right',
+        minWidth: 90
+      },
+      {
+        id: 'convert_rate',
+        label: 'Số chuyển đổi',
+        align: 'center',
+        minWidth: 90
+      },
+      {
+        id: 'function',
+        label: 'Thao tác',
+        minWidth: 100,
+        width: 100,
+        align: 'right',
+        render: row => renderButtonFunction(row)
+      }
+    ];
+  }, [router, getUsernameById]);
 
   const renderContent = () => {
     return (

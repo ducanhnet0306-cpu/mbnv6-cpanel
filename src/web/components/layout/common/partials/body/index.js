@@ -42,7 +42,7 @@ const Box = styled.div`
   border-radius: 12px;
   box-shadow: rgb(16 24 40 / 10%) 0px 1px 3px,
     rgb(16 24 40 / 10%) 0px 1px 2px -1px;
-  margin-bottom: 10px;
+  margin-bottom: 10px !important;
   align-self: ${props =>
     props.fullWidth
       ? 'auto'

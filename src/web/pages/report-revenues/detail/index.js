@@ -26,7 +26,7 @@ import { useRouter } from 'next/router';
 
 const defaultLimit = 20;
 const defaultSize = 'small';
-const defaultWidth = { width: 200 };
+const defaultSx = { width: 250, background: 'white' };
 
 const defaultValues = {
   offset: 0,
@@ -51,12 +51,12 @@ const siteTypes = [
 ];
 
 const ReportRevenuesDetail = () => {
-  const { user_id, user_name, start_date, end_date } = parse(location.hash, {
+  const { user_id, full_name, start_date, end_date } = parse(location.hash, {
     parseNumbers: true
   });
   const BC_data = [
     { uri: '/report-revenues', label: 'Thống kê doanh thu nhận hoa hồng' },
-    { label: `Chi tiết thống kê doanh thu của nhân viên ${user_name}` }
+    { label: `Chi tiết thống kê doanh thu của nhân viên ${full_name}` }
   ];
   const router = useRouter();
 
@@ -80,7 +80,7 @@ const ReportRevenuesDetail = () => {
     reset({
       ...defaultValues,
       user_id: user_id,
-      user_name: user_name,
+      full_name: full_name,
       start_date: formatDateTime(start_date, dateOnlyFormat),
       end_date: formatDateTime(end_date, dateOnlyFormat)
     });
@@ -160,7 +160,7 @@ const ReportRevenuesDetail = () => {
     return (
       <Stack mb={1} sx={{ gap: 2, marginTop: 2 }}>
         <Stack direction="row" sx={{ gap: 2 }}>
-          <FormControl sx={defaultWidth}>
+          <FormControl sx={defaultSx}>
             <InputLabel id="site_id_label">Website</InputLabel>
             <Controller
               name="site_id"
@@ -187,7 +187,7 @@ const ReportRevenuesDetail = () => {
             render={({ field }) => (
               <TextField
                 {...field}
-                sx={defaultWidth}
+                sx={defaultSx}
                 id="phone"
                 label="Số điện thoại"
                 size={defaultSize}

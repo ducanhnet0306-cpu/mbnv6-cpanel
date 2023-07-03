@@ -495,12 +495,6 @@ const Leads = () => {
       id: 'assigned_at_display',
       label: 'Ngày chăm sóc',
       minWidth: 150
-    },
-    {
-      id: 'functions',
-      label: 'Thao tác',
-      align: 'right',
-      render: item => renderButtonFunction(item)
     }
   ];
 
@@ -535,16 +529,8 @@ const Leads = () => {
       id: 'assigned_at_display',
       label: 'Ngày chăm sóc',
       minWidth: 100
-    },
-    {
-      id: 'functions',
-      render: item => renderButtonFunction(item)
     }
   ];
-
-  const renderButtonFunction = item => {
-    return <div></div>;
-  };
 
   const renderContent = () => {
     return (
