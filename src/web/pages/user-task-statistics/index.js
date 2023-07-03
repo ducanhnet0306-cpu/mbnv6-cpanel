@@ -26,7 +26,6 @@ import {
   formatDateTime,
   DATE_RANGE_TYPES,
   FilterKeys,
-  SiteIds,
   websites
 } from 'utils';
 import { thirtyDaysAgo } from 'components/common/date-filter/date';
@@ -34,14 +33,13 @@ import { useForm } from 'react-hook-form';
 import FilterButton from 'components/common/filter-button';
 import { leadsAction, userTaskStatisticsAction } from 'redux/actions';
 import { toast } from 'react-toastify';
-import Link from 'next/link';
 import { stringify } from 'query-string';
+import LinkCustom from 'components/common/link-custom';
 
 const defaultLimit = 20;
 const defaultSx = { width: 250, background: 'white' };
 const defaultSize = 'small';
 const defaultSxFilterInput = { width: 550 };
-const color = '#1976d2';
 
 const DateTypes = [{ value: 'updated', label: 'Ngày thống kê' }];
 
@@ -220,8 +218,9 @@ const userTaskStatistics = () => {
   };
 
   const handleClick = item => (
-    <Link
-      href={
+    <LinkCustom
+      name={item.user_name}
+      url={
         '/user-task-manage#' +
         stringify({
           user_id: item.user_id,
@@ -230,11 +229,7 @@ const userTaskStatistics = () => {
           end_date: watch('end_date')
         })
       }
-    >
-      <a>
-        <span style={{ color: color }}>{item.user_name}</span>
-      </a>
-    </Link>
+    />
   );
 
   //Columns

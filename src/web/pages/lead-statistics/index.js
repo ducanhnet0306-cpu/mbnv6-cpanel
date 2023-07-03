@@ -1,5 +1,4 @@
 import {
-  Button,
   Dialog,
   DialogActions,
   DialogContent,
@@ -34,14 +33,13 @@ import { useForm } from 'react-hook-form';
 import FilterButton from 'components/common/filter-button';
 import { leadStatisticsAction, leadsAction } from 'redux/actions';
 import { toast } from 'react-toastify';
-import Link from 'next/link';
 import { stringify } from 'query-string';
+import LinkCustom from 'components/common/link-custom';
 
 const defaultLimit = 20;
 const defaultSx = { width: 250, background: 'white' };
 const defaultSize = 'small';
 const defaultSxFilterInput = { width: 550 };
-const color = '#1976d2';
 
 const siteOptions = [{ value: 0, label: 'Tất cả' }, ...websites];
 
@@ -218,13 +216,14 @@ const leadStatistics = () => {
     fetchData({ ...data, offset: 0 });
   };
 
-  const handleClick = item => (
-    <Link href={'/leads#' + stringify({ id: item.user_id })} passHref>
-      <a>
-        <span style={{ color: color }}>{item.user_name}</span>
-      </a>
-    </Link>
-  );
+  const handleClick = item => {
+    return (
+      <LinkCustom
+        name={item.user_name}
+        url={'/leads#' + stringify({ id: item.user_id })}
+      />
+    );
+  };
 
   //Columns
   const columns = [

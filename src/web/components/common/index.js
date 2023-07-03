@@ -35,3 +35,4 @@ export * from './upload-excel';
 export * from './seo-editor';
 export * from './button-custom-style';
 export * from './treeview/custom-tree-item';
+export * from './link-custom';

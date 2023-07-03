@@ -15,7 +15,6 @@ import { Controller, useForm } from 'react-hook-form';
 import { DatePicker } from '@mui/lab';
 import {
   FilterKeys,
-  SiteIds,
   dateOnlyFormat,
   defaultDateFormat,
   defaultDateMask,
@@ -25,13 +24,12 @@ import { thirtyDaysAgo } from 'components/common/date-filter/date';
 import { statStaffsAction, statTypeAction } from 'redux/actions';
 import { toast } from 'react-toastify';
 import styled from 'styled-components';
-import Link from 'next/link';
 import { stringify } from 'query-string';
+import LinkCustom from 'components/common/link-custom';
 
 const defaultLimit = 20;
 const defaultSx = { width: 250, background: 'white' };
 const defaultSize = 'small';
-const color = '#1976d2';
 
 const FontStyleContent = styled.span`
   color: black;
@@ -140,8 +138,9 @@ const WorkerStatistic = () => {
   };
 
   const handleClick = item => (
-    <Link
-      href={
+    <LinkCustom
+      name={getUserName(item.user_id)}
+      url={
         '/user-task-manage#' +
         stringify({
           user_id: item.user_id,
@@ -150,11 +149,7 @@ const WorkerStatistic = () => {
           end_date: watch('stat_time')
         })
       }
-    >
-      <a>
-        <span style={{ color: color }}>{getUserName(item.user_id)}</span>
-      </a>
-    </Link>
+    />
   );
 
   //Columns
