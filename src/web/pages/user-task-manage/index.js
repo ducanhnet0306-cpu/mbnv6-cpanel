@@ -2,29 +2,19 @@ import React, { useEffect, useState } from 'react';
 import Head from 'next/head';
 import {
   BackdropLoading,
-  ButtonMain,
   ComboBox,
-  Confirmation,
   CustomButton,
-  SelectFilter,
   SimpleTable
 } from 'components/common';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
 import { useDispatch, useSelector } from 'react-redux';
 import { formatDateTime } from 'utils';
 import { Controller, useForm } from 'react-hook-form';
-import { Stack, Typography } from '@mui/material';
+import { Stack } from '@mui/material';
 import { useRouter } from 'next/router';
-import { parse, stringify } from 'query-string';
-import {
-  leadsAction,
-  taskTypeStatusAction,
-  userAction,
-  userCpanelAction,
-  userTaskAction
-} from 'redux/actions';
+import { parse } from 'query-string';
+import { taskTypeStatusAction, userTaskAction } from 'redux/actions';
 import { toast } from 'react-toastify';
-import styled from 'styled-components';
 import { useIsMobile } from 'hooks';
 
 const defaultLimit = 20;
@@ -49,30 +39,21 @@ const UserTaskManage = () => {
     loading
   } = useSelector(state => state.userTask);
   const { taskTypes } = useSelector(state => state.taskTypeStatus);
-  const { getCpanel } = useSelector(state => state.userCpanel);
-  const { result } = getCpanel;
-
-  const [siteId, setSiteId] = useState();
 
   const { watch, setValue, handleSubmit, control } = useForm({
     defaultValues,
     mode: 'onBlur'
   });
 
-  const { is_lead, start_date, end_date, user_id, site_id } = parse(
-    location.hash,
-    {
-      parseBooleans: true
-    }
-  );
+  const { is_lead, start_date, end_date, user_id } = parse(location.hash, {
+    parseBooleans: true
+  });
 
   //-----------Effects----------
   useEffect(() => {
     if (location.hash) {
-      setSiteId(site_id);
       if (user_id) {
         getUserTasks(user_id, 0, watch('task_type_id'));
-        fetchUserInfo();
       }
     }
   }, [location.hash]);
@@ -168,10 +149,6 @@ const UserTaskManage = () => {
 
   const fetchTasksType = () => {
     dispatch(taskTypeStatusAction.getTaskTypes.request());
-  };
-
-  const fetchUserInfo = () => {
-    dispatch(userCpanelAction.getCpanel.request({ user_id: user_id }));
   };
 
   const onSubmit = data => {

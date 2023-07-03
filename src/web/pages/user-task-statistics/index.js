@@ -224,9 +224,7 @@ const userTaskStatistics = () => {
       href={
         '/user-task-manage#' +
         stringify({
-          site_id: SiteIds.Muaban,
           user_id: item.user_id,
-          phone: item.phone,
           is_lead: true,
           start_date: watch('start_date'),
           end_date: watch('end_date')
