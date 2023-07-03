@@ -5,6 +5,8 @@ export const initialState = {
   total: 0,
   userTasks: [],
   userTask: {},
+  userTasksManage: [],
+  totalManage: 0,
   taskQuantity: [],
   loading: false,
   addedSuccess: false,
@@ -201,6 +203,51 @@ export default function userTaskReducer(state = initialState, action) {
       return {
         ...state,
         loading: false
+      };
+
+    case userTaskAction.getUserTasksManage.REQUEST:
+      return {
+        ...state,
+        loading: true,
+        message: { ...DEFAULT_MSG },
+        userTasksManage: []
+      };
+
+    case userTaskAction.getUserTasksManage.SUCCESS: {
+      const { items } = response;
+      const userTasksManageList = items.map((userTask, index) => ({
+        ...userTask,
+        index: p.offset + index + 1
+      }));
+      return {
+        ...state,
+        loading: false,
+        userTasksManage: userTasksManageList
+      };
+    }
+
+    case userTaskAction.getUserTasksManage.FAILURE:
+      return {
+        ...state,
+        loading: false,
+        message: { type: MSG_TYPES.ERROR, content: error?.message }
+      };
+
+    case userTaskAction.getTotalUserTasksManage.REQUEST:
+      return {
+        ...state,
+        totalManage: 0
+      };
+
+    case userTaskAction.getTotalUserTasksManage.SUCCESS:
+      return {
+        ...state,
+        totalManage: response.total
+      };
+
+    case userTaskAction.getTotalUserTasksManage.FAILURE:
+      return {
+        ...state
       };
 
     // CLEAN.

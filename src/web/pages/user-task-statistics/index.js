@@ -1,5 +1,4 @@
 import {
-  Button,
   Dialog,
   DialogActions,
   DialogContent,
@@ -26,23 +25,25 @@ import {
   dateOnlyFormat,
   formatDateTime,
   DATE_RANGE_TYPES,
-  FilterKeys
+  FilterKeys,
+  websites
 } from 'utils';
 import { thirtyDaysAgo } from 'components/common/date-filter/date';
 import { useForm } from 'react-hook-form';
 import FilterButton from 'components/common/filter-button';
-import { userTaskStatisticsAction } from 'redux/actions';
+import { leadsAction, userTaskStatisticsAction } from 'redux/actions';
 import { toast } from 'react-toastify';
-import Link from 'next/link';
 import { stringify } from 'query-string';
+import LinkCustom from 'components/common/link-custom';
 
 const defaultLimit = 20;
 const defaultSx = { width: 250, background: 'white' };
 const defaultSize = 'small';
 const defaultSxFilterInput = { width: 550 };
-const MuabanSite = 1;
 
 const DateTypes = [{ value: 'updated', label: 'Ngày thống kê' }];
+
+const siteOptions = [{ value: 0, label: 'Tất cả' }, ...websites];
 
 const defaultRangeDate = {
   error: false,
@@ -59,6 +60,8 @@ const defaultValues = {
   start_date: '',
   end_date: '',
   manage_data: { type: 0, manage_id: NaN, manage_group_id: NaN },
+  site_id: 0,
+  source_id: 0,
   offset: 0,
   limit: defaultLimit
 };
@@ -70,8 +73,11 @@ const userTaskStatistics = () => {
     x => x.userTaskStatistics
   );
 
+  const { sourceLead } = useSelector(x => x.lead);
+
   const [openFilter, setOpenFilter] = useState(false);
   const [rangeDate, setRangeDate] = useState(defaultRangeDate);
+  const [newSourceLead, setNewSourceLead] = useState();
 
   const { reset, handleSubmit, watch, setValue, getValues } = useForm({
     defaultValues,
@@ -104,6 +110,7 @@ const userTaskStatistics = () => {
       reset({ ...dataFilter });
     } else {
       fetchData(data);
+      reset(data);
     }
   }, []);
 
@@ -121,6 +128,21 @@ const userTaskStatistics = () => {
       toast(content, { type });
     }
   }, [message]);
+
+  useEffect(() => {
+    if (sourceLead) {
+      const sourceLeadWithAll = [{ value: 0, label: 'Tất cả' }, ...sourceLead];
+      setNewSourceLead(sourceLeadWithAll);
+    }
+  }, [sourceLead]);
+
+  useEffect(() => {
+    dispatch(leadsAction.getSourceLead.request());
+  }, []);
+
+  useEffect(() => {
+    localStorage.removeItem(FilterKeys.UserTaskStatistics);
+  }, []);
 
   //---------Functions---------
 
@@ -196,20 +218,18 @@ const userTaskStatistics = () => {
   };
 
   const handleClick = item => (
-    <Link
-      href={
-        '/user-task#' +
+    <LinkCustom
+      name={item.user_name}
+      url={
+        '/user-task-manage#' +
         stringify({
-          site_id: MuabanSite,
-          manage_id: item.user_id,
-          phone: item.phone
+          user_id: item.user_id,
+          is_lead: true,
+          start_date: watch('start_date'),
+          end_date: watch('end_date')
         })
       }
-    >
-      <a>
-        <Button>{item.user_name}</Button>
-      </a>
-    </Link>
+    />
   );
 
   //Columns
@@ -247,6 +267,24 @@ const userTaskStatistics = () => {
           alignItems="center"
           mt={1}
         >
+          <SelectFilter
+            label="Nguồn"
+            value={watch('source_id')}
+            onChange={v => setValue('source_id', v)}
+            dataSource={newSourceLead}
+            sx={!isMobile ? defaultSxFilterInput : defaultSx}
+            size={defaultSize}
+          />
+
+          <SelectFilter
+            label="Websites"
+            value={watch('site_id')}
+            onChange={v => setValue('site_id', v)}
+            dataSource={siteOptions}
+            sx={!isMobile ? defaultSxFilterInput : defaultSx}
+            size={defaultSize}
+          />
+
           <SelectFilter
             sx={!isMobile ? defaultSxFilterInput : defaultSx}
             size={defaultSize}

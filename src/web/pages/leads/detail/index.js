@@ -7,7 +7,8 @@ import {
   ListItem,
   ListItemText,
   Divider,
-  Button
+  Button,
+  IconButton
 } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
@@ -32,10 +33,12 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import styled from 'styled-components';
 import Link from 'next/link';
 import { useIsMobile } from 'hooks';
+import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 
 const defaultSize = 'small';
 const defaultLimit = 5;
 const Transfer = 153;
+const color = '#1976d2';
 
 const FontStyleTitle = styled(Typography)`
   color: #8b7e74;
@@ -242,6 +245,14 @@ const UserTasks = () => {
     field.onChange(v);
   };
 
+  const handleCall = (id, phone) => {
+    dispatch(leadsAction.click2call.request({ id: id, phone: phone }));
+  };
+
+  const handleCopy = value => {
+    navigator.clipboard.writeText(value);
+  };
+
   return (
     <>
       <Head>
@@ -260,7 +271,7 @@ const UserTasks = () => {
       >
         <Stack
           direction={isMobile ? 'column' : 'row'}
-          spacing={{ xs: 1, sm: 2, md: 2 }}
+          spacing={{ xs: 0, sm: 2, md: 2 }}
         >
           <Box
             fullWidth
@@ -272,55 +283,62 @@ const UserTasks = () => {
             <h2>Thông tin lead</h2>
             <br />
             <Stack spacing={{ xs: 1, sm: 2, md: 2 }} direction="column">
-              <>
-                <FontStyleTitle>
-                  Trạng thái:{' '}
-                  <span style={{ color: 'green' }}>{lead.status_name}</span>
-                </FontStyleTitle>
-                <FontStyleTitle>
-                  Nguồn: <FontStyleContent>{lead.source_name}</FontStyleContent>
-                </FontStyleTitle>
+              <FontStyleTitle>
+                Trạng thái:{' '}
+                <span style={{ color: 'green' }}>{lead.status_name}</span>
+              </FontStyleTitle>
+              <FontStyleTitle>
+                Nguồn: <FontStyleContent>{lead.source_name}</FontStyleContent>
+              </FontStyleTitle>
 
-                <FontStyleTitle>
-                  Website: <FontStyleContent>{lead.site_name}</FontStyleContent>
-                </FontStyleTitle>
+              <FontStyleTitle>
+                Website: <FontStyleContent>{lead.site_name}</FontStyleContent>
+              </FontStyleTitle>
 
-                <FontStyleTitle>
-                  Họ và tên: <FontStyleContent>{lead.name}</FontStyleContent>
-                </FontStyleTitle>
+              <FontStyleTitle>
+                Họ và tên: <FontStyleContent>{lead.name}</FontStyleContent>
+              </FontStyleTitle>
 
-                <FontStyleTitle>
-                  Điện thoại: <FontStyleContent>{lead.phone}</FontStyleContent>
-                </FontStyleTitle>
+              <FontStyleTitle>
+                Điện thoại:{' '}
+                <FontStyleContent
+                  style={{ color: color, cursor: 'pointer' }}
+                  onClick={() => handleCall(lead.id, lead.phone)}
+                >
+                  <a>{lead.phone}</a>
+                </FontStyleContent>
+                <IconButton onClick={() => handleCopy(lead.phone)}>
+                  <ContentCopyIcon />
+                </IconButton>
+              </FontStyleTitle>
 
-                <FontStyleTitle>
-                  Email: <FontStyleContent>{lead.email}</FontStyleContent>
-                </FontStyleTitle>
+              <FontStyleTitle>
+                Email: <FontStyleContent>{lead.email}</FontStyleContent>
+              </FontStyleTitle>
 
-                <FontStyleTitle>
-                  NVCS:{' '}
-                  <FontStyleContent>{lead.assigned_to_name}</FontStyleContent>
-                </FontStyleTitle>
+              <FontStyleTitle>
+                NVCS:{' '}
+                <FontStyleContent>{lead.assigned_to_name}</FontStyleContent>
+              </FontStyleTitle>
 
-                <FontStyleTitle>
-                  Thời gian phân công:{' '}
-                  <FontStyleContent>
-                    {formatDateTime(lead.assigned_at)}
-                  </FontStyleContent>
-                </FontStyleTitle>
+              <FontStyleTitle>
+                Thời gian phân công:{' '}
+                <FontStyleContent>
+                  {formatDateTime(lead.assigned_at)}
+                </FontStyleContent>
+              </FontStyleTitle>
 
-                <FontStyleTitle>
-                  Số lần phân công:{' '}
-                  <FontStyleContent>{lead.assigned_total}</FontStyleContent>
-                </FontStyleTitle>
+              <FontStyleTitle>
+                Số lần phân công:{' '}
+                <FontStyleContent>{lead.assigned_total}</FontStyleContent>
+              </FontStyleTitle>
 
-                <FontStyleTitle>
-                  Thời gian chuyển đổi:{' '}
-                  <FontStyleContent>
-                    {formatDateTime(lead.converted_at)}
-                  </FontStyleContent>
-                </FontStyleTitle>
-              </>
+              <FontStyleTitle>
+                Thời gian chuyển đổi:{' '}
+                <FontStyleContent>
+                  {formatDateTime(lead.converted_at)}
+                </FontStyleContent>
+              </FontStyleTitle>
             </Stack>
           </Box>
 
@@ -520,11 +538,10 @@ const UserTasks = () => {
 
               <Box>
                 <h2>Lịch sử hoạt động ({total})</h2>
-                <List disablePadding>
+                <List>
                   {userTasks.map((task, index) => (
                     <ListItem key={index}>
                       <ListItemText
-                        sx={{ pb: 0 }}
                         primary={task.title}
                         secondary={
                           <Fragment>
@@ -582,6 +599,23 @@ const UserTasks = () => {
             </form>
           </Stack>
         </Stack>
+
+        {/* <Stack
+          direction={isMobile ? 'column' : 'row'}
+          spacing={{ xs: 0, sm: 2, md: 2 }}
+        >
+          <Box style={{ width: !isMobile ? '33.3%' : '100%' }}>
+            <h2>Tin đăng</h2>
+          </Box>
+
+          <Box style={{ width: !isMobile ? '33.3%' : '100%' }}>
+            <h2>Giao dịch</h2>
+          </Box>
+
+          <Box style={{ width: !isMobile ? '33.3%' : '100%' }}>
+            <h2>Hóa đơn</h2>
+          </Box>
+        </Stack> */}
       </Page>
     </>
   );

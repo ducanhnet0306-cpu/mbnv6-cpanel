@@ -24,6 +24,8 @@ import { thirtyDaysAgo } from 'components/common/date-filter/date';
 import { statStaffsAction, statTypeAction } from 'redux/actions';
 import { toast } from 'react-toastify';
 import styled from 'styled-components';
+import { stringify } from 'query-string';
+import LinkCustom from 'components/common/link-custom';
 
 const defaultLimit = 20;
 const defaultSx = { width: 250, background: 'white' };
@@ -135,6 +137,21 @@ const WorkerStatistic = () => {
     dispatch(statStaffsAction.cleanMessage());
   };
 
+  const handleClick = item => (
+    <LinkCustom
+      name={getUserName(item.user_id)}
+      url={
+        '/user-task-manage#' +
+        stringify({
+          user_id: item.user_id,
+          is_lead: false,
+          start_date: watch('stat_time'),
+          end_date: watch('stat_time')
+        })
+      }
+    />
+  );
+
   //Columns
   const columns = [
     { id: 'index', type: 'index', label: 'Stt', minWidth: 20 },
@@ -142,7 +159,7 @@ const WorkerStatistic = () => {
       id: 'user_id',
       label: 'Tên nhân viên',
       minWidth: 100,
-      render: item => getUserName(item.user_id)
+      render: item => handleClick(item)
     },
     { id: 'quantity', label: 'Số công việc còn lại', minWidth: 150 },
     { id: 'quantity_total', label: 'Số công việc', minWidth: 150 }

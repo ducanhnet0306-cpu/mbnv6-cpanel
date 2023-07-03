@@ -23,7 +23,6 @@ import { Box, BreadCrumb, Page } from 'components/layout/common';
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import Head from 'next/head';
-import Link from 'next/link';
 import { useIsMobile } from 'hooks';
 import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
 import {
@@ -50,12 +49,12 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import CloseIcon from '@mui/icons-material/Close';
 import RenderCardMobile from 'components/common/card-design';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
+import LinkCustom from 'components/common/link-custom';
 
 const defaultLimit = 20;
 const defaultSx = { width: 250, background: 'white' };
 const defaultSize = 'small';
 const defaultSxFilterInput = { width: 550 };
-const color = '#1976d2';
 
 const DateTypes = [
   { value: 'assigned', label: 'Ngày phân công chăm sóc' },
@@ -368,9 +367,11 @@ const Leads = () => {
   const handleSourceUrl = item => {
     if (item.source_url) {
       return (
-        <a href={item.source_url} target="_blank" style={{ color: color }}>
-          {item.source_name}
-        </a>
+        <LinkCustom
+          name={item.source_name}
+          url={item.source_url}
+          target="_blank"
+        />
       );
     } else {
       return <>{item.source_name}</>;
@@ -415,11 +416,10 @@ const Leads = () => {
     const { id, phone } = item;
     return (
       <Stack direction="row" spacing={1} alignItems="center">
-        <Link href={'/leads/detail#' + stringify({ id: id })} passHref>
-          <a>
-            <span style={{ color: color }}>{phone}</span>
-          </a>
-        </Link>
+        <LinkCustom
+          name={phone}
+          url={'/leads/detail#' + stringify({ id: id })}
+        />
 
         <IconButton
           onClick={() => copyToClipboard(phone)}
@@ -437,8 +437,9 @@ const Leads = () => {
     if (user_id && user_id > 0) {
       return (
         <>
-          <Link
-            href={
+          <LinkCustom
+            name={site_name}
+            url={
               site_id === SiteIds.Muaban
                 ? '/users#' + stringify({ phone: phone })
                 : site_id === SiteIds.Mogi
@@ -446,12 +447,8 @@ const Leads = () => {
                   stringify({ profileId: user_id })
                 : ''
             }
-            passHref
-          >
-            <a target={`${site_id === SiteIds.Mogi ? '_blank' : ''}`}>
-              <span style={{ color: color }}>{site_name}</span>
-            </a>
-          </Link>
+            target={`${site_id === SiteIds.Mogi ? '_blank' : ''}`}
+          />
         </>
       );
     } else {
@@ -495,12 +492,6 @@ const Leads = () => {
       id: 'assigned_at_display',
       label: 'Ngày chăm sóc',
       minWidth: 150
-    },
-    {
-      id: 'functions',
-      label: 'Thao tác',
-      align: 'right',
-      render: item => renderButtonFunction(item)
     }
   ];
 
@@ -535,16 +526,8 @@ const Leads = () => {
       id: 'assigned_at_display',
       label: 'Ngày chăm sóc',
       minWidth: 100
-    },
-    {
-      id: 'functions',
-      render: item => renderButtonFunction(item)
     }
   ];
-
-  const renderButtonFunction = item => {
-    return <div></div>;
-  };
 
   const renderContent = () => {
     return (
