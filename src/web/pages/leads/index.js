@@ -204,15 +204,16 @@ const Leads = () => {
           keyDate: DATE_RANGE_TYPES.FROM_TO
         });
 
-        fetchData({
-          ...data,
-          manage_data: { manage_id: result?.user_id },
-          key_date: DATE_RANGE_TYPES.FROM_TO,
-          start_date: formatDateTime(thirtyDaysAgo, dateOnlyFormat),
-          end_date: formatDateTime(Date.now(), dateOnlyFormat)
-        });
-
-        localStorage.removeItem(FilterKeys.Leads);
+        localStorage.setItem(
+          FilterKeys.Leads,
+          JSON.stringify({
+            ...data,
+            manage_data: { manage_id: result?.user_id },
+            key_date: DATE_RANGE_TYPES.FROM_TO,
+            start_date: formatDateTime(thirtyDaysAgo, dateOnlyFormat),
+            end_date: formatDateTime(Date.now(), dateOnlyFormat)
+          })
+        );
       }
 
       if (status) {
@@ -229,23 +230,23 @@ const Leads = () => {
           keyDate: DATE_RANGE_TYPES.FROM_TO
         });
 
-        fetchData({
-          ...data,
-          manage_data: { manage_id: result?.user_id },
-          status_id: statusId,
-          key_date: DATE_RANGE_TYPES.FROM_TO,
-          start_date: formatDateTime(thirtyDaysAgo, dateOnlyFormat),
-          end_date: formatDateTime(Date.now(), dateOnlyFormat)
-        });
-
-        localStorage.removeItem(FilterKeys.Leads);
+        localStorage.setItem(
+          FilterKeys.Leads,
+          JSON.stringify({
+            ...data,
+            manage_data: { manage_id: result?.user_id },
+            status_id: statusId,
+            key_date: DATE_RANGE_TYPES.FROM_TO,
+            start_date: formatDateTime(thirtyDaysAgo, dateOnlyFormat),
+            end_date: formatDateTime(Date.now(), dateOnlyFormat)
+          })
+        );
       }
     }
-  }, [result]);
+  }, []);
 
   useEffect(() => {
     const data = getValues();
-
     if (id >= 0) {
       reset({
         ...data,
@@ -262,15 +263,16 @@ const Leads = () => {
         keyDate: DATE_RANGE_TYPES.FROM_TO
       });
 
-      fetchData({
-        ...data,
-        manage_data: { manage_id: id },
-        key_date: DATE_RANGE_TYPES.FROM_TO,
-        start_date: formatDateTime(thirtyDaysAgo, dateOnlyFormat),
-        end_date: formatDateTime(Date.now(), dateOnlyFormat)
-      });
-
-      localStorage.removeItem(FilterKeys.Leads);
+      localStorage.setItem(
+        FilterKeys.Leads,
+        JSON.stringify({
+          ...data,
+          manage_data: { manage_id: id },
+          key_date: DATE_RANGE_TYPES.FROM_TO,
+          start_date: formatDateTime(thirtyDaysAgo, dateOnlyFormat),
+          end_date: formatDateTime(Date.now(), dateOnlyFormat)
+        })
+      );
     }
   }, [id]);
 
@@ -278,23 +280,17 @@ const Leads = () => {
     const dataFilter = JSON.parse(localStorage.getItem(FilterKeys.Leads));
     const data = getValues();
 
-    if (!sales_lead && !status) {
-      if (id == 0) {
-        return;
-      }
-
-      if (dataFilter) {
-        fetchData(dataFilter);
-        setRangeDate({
-          ...defaultRangeDate,
-          beginDate: dataFilter.start_date,
-          endDate: dataFilter.end_date,
-          keyDate: dataFilter.key_date
-        });
-        reset({ ...dataFilter });
-      } else {
-        fetchData(data);
-      }
+    if (dataFilter) {
+      fetchData(dataFilter);
+      setRangeDate({
+        ...defaultRangeDate,
+        beginDate: dataFilter.start_date,
+        endDate: dataFilter.end_date,
+        keyDate: dataFilter.key_date
+      });
+      reset({ ...dataFilter });
+    } else {
+      fetchData(data);
     }
   }, []);
 
