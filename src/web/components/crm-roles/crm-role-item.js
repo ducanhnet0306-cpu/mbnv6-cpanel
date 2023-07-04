@@ -165,13 +165,14 @@ const CrmRoleItem = ({
       }
 
       // Api trả về empty tức là không có children -> đóng treeItem bằng cách xóa
-      // id khỏi danh sách `expandedCodes`.
+      // code khỏi danh sách `expandedCodes`.
       if (response.length === 0) {
-        onRevemoveExpand(data.id);
+        onRevemoveExpand(data.code);
       }
 
       return newCrmRoleConfig;
     } else {
+      onRevemoveExpand(data.code);
       toast.error(response?.message || resources.generalError);
       return currentConfig;
     }
