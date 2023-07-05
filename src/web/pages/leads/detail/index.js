@@ -926,55 +926,72 @@ const UserTasks = () => {
 
             <Box fullWidth style={{ width: isMobile ? '100%' : '60%' }}>
               <h2>Lịch sử hoạt động ({total})</h2>
-              <List>
-                {userTasks.map((task, index) => (
-                  <ListItem key={index}>
-                    <ListItemText
-                      primary={task.title}
-                      secondary={
-                        <Fragment>
-                          <Typography
-                            sx={{ display: 'inline' }}
-                            component="span"
-                            variant="body2"
-                            color="text.primary"
-                          >
-                            {formatDateTime(task.created)} bởi&nbsp;
-                          </Typography>
-                          {task.manage_by} <br />
-                          <Typography
-                            sx={{ display: 'inline' }}
-                            component="span"
-                            variant="body2"
-                            color="text.primary"
-                          >
-                            {task.content}
-                          </Typography>
-                          {index !== userTasks.length ? (
-                            <Divider sx={{ marginTop: 2 }} />
-                          ) : null}
-                        </Fragment>
-                      }
-                    />
-                  </ListItem>
-                ))}
-              </List>
+              {userTasks.length > 0 ? (
+                <>
+                  <List>
+                    {userTasks.map((task, index) => (
+                      <ListItem key={index}>
+                        <ListItemText
+                          primary={task.title}
+                          secondary={
+                            <Fragment>
+                              <Typography
+                                sx={{ display: 'inline' }}
+                                component="span"
+                                variant="body2"
+                                color="text.primary"
+                              >
+                                {formatDateTime(task.created)} bởi&nbsp;
+                              </Typography>
+                              {task.manage_by} <br />
+                              <Typography
+                                sx={{ display: 'inline' }}
+                                component="span"
+                                variant="body2"
+                                color="text.primary"
+                              >
+                                {task.content}
+                              </Typography>
+                              {index !== userTasks.length ? (
+                                <Divider sx={{ marginTop: 2 }} />
+                              ) : null}
+                            </Fragment>
+                          }
+                        />
+                      </ListItem>
+                    ))}
+                  </List>
 
-              <LinkCustom
-                name="Xem tất cả"
-                url={
-                  `/user-task#` +
-                  stringify({
-                    lead_id: idLead,
-                    phone: lead.phone,
-                    site_id: lead.site_id,
-                    source_id: lead.source_id,
-                    status_id: lead.status_id,
-                    is_lead: true
-                  })
-                }
-                isSeeAll={true}
-              />
+                  <LinkCustom
+                    name="Xem tất cả"
+                    url={
+                      `/user-task#` +
+                      stringify({
+                        lead_id: idLead,
+                        phone: lead.phone,
+                        site_id: lead.site_id,
+                        source_id: lead.source_id,
+                        status_id: lead.status_id,
+                        is_lead: true
+                      })
+                    }
+                    isSeeAll={true}
+                  />
+                </>
+              ) : (
+                <Typography
+                  variant="subtitle1"
+                  align="center"
+                  sx={{
+                    position: 'relative',
+                    top: '50%',
+                    left: '50%',
+                    translate: '-50%'
+                  }}
+                >
+                  Không có dữ liệu
+                </Typography>
+              )}
             </Box>
           </Stack>
         </Stack>
