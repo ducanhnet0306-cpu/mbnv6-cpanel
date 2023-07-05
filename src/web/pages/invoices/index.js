@@ -241,7 +241,24 @@ const Invoices = () => {
   const [useFilter, setUseFilter] = useState(false);
 
   useEffect(() => {
+    if (rangeDate !== undefined) {
+      setValue('start_date', rangeDate.beginDate);
+      setValue('end_date', rangeDate.endDate);
+      setValue('key_date', rangeDate.keyDate);
+    }
+  }, [rangeDate]);
+
+  useEffect(() => {
+    if (message !== null) {
+      let { type, content } = message;
+      toast(content, { type });
+      dispatch(invoiceAction.cleanMessage());
+    }
+  }, [message]);
+
+  useEffect(() => {
     if (location.hash) {
+      const data = getValues();
       const params = parse(location.hash, { parseNumbers: false });
       const { manage_by, manage_type } = params;
       params.manage_data = { manage_id: +manage_by, type: +manage_type };
@@ -258,29 +275,22 @@ const Invoices = () => {
         setRangeDate(defaultRangeDate);
       }
 
-      fetchInvoices(params, params.offset, params.limit);
+      if (params.keyword) {
+        fetchInvoices(
+          { ...data, keyword: params.keyword, keyword_type: 'phone' },
+          0,
+          defaultLimit
+        );
+        reset({ ...data, keyword: params.keyword, keyword_type: 'phone' });
+      } else {
+        fetchInvoices(params, params.offset, params.limit);
+      }
     } else {
       setRangeDate(defaultRangeDate);
     }
 
     dispatch(paygateAction.getPaygates.request());
   }, []);
-
-  useEffect(() => {
-    if (rangeDate !== undefined) {
-      setValue('start_date', rangeDate.beginDate);
-      setValue('end_date', rangeDate.endDate);
-      setValue('key_date', rangeDate.keyDate);
-    }
-  }, [rangeDate]);
-
-  useEffect(() => {
-    if (message !== null) {
-      let { type, content } = message;
-      toast(content, { type });
-      dispatch(invoiceAction.cleanMessage());
-    }
-  }, [message]);
 
   useEffect(() => {
     if (getValues('keyword') === '') {
@@ -305,7 +315,7 @@ const Invoices = () => {
     params.manage_by = params.manage_data.manage_id;
     if (params.manage_by == null) return;
     params.manage_type = params.manage_data.type;
-    const keyword = params.keyword.trim();
+    const keyword = params.keyword?.trim();
     router.push(
       {
         pathname: '/invoices',

@@ -134,7 +134,9 @@ export const initialState = {
     },
     refesh: false
   },
-  paidError: undefined
+  paidError: undefined,
+
+  getLatestInvoices: []
 };
 
 function invoiceReducer(state = initialState, action) {
@@ -256,6 +258,23 @@ function invoiceReducer(state = initialState, action) {
         }
       };
     }
+
+    case invoiceAction.getLatestInvoices.REQUEST:
+      return {
+        ...state,
+        getLatestInvoices: []
+      };
+
+    case invoiceAction.getLatestInvoices.SUCCESS:
+      return {
+        ...state,
+        getLatestInvoices: response
+      };
+
+    case invoiceAction.getLatestInvoices.FAILURE:
+      return {
+        ...state
+      };
 
     case invoiceAction.CLEAN_MESSAGE: {
       return {
