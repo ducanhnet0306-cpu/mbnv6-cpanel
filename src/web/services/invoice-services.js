@@ -10,5 +10,7 @@ export const invoiceServices = {
   getInvoiceById: params => usePrivateApi().get(`invoices/${params.id}/detail`),
   paidInvoice: params =>
     usePrivateApi().put(`cpanel/invoices/${params.id}/paid`, params),
-  getInvoiceTypes: () => usePrivateApi().get('invoice-types')
+  getInvoiceTypes: () => usePrivateApi().get('invoice-types'),
+  getLatestInvoices: p =>
+    usePrivateApi().get(`cpanel/invoices/latest-invoices?${stringify(p)}`)
 };

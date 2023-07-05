@@ -64,8 +64,6 @@ import { UrlConst } from 'resources';
 import { PostTimeDialog } from './post-time-dialog';
 import { useGetCityName, useIsMobile } from 'hooks';
 import RenderCardMobile from 'components/common/card-design';
-import KeyboardDoubleArrowDownIcon from '@mui/icons-material/KeyboardDoubleArrowDown';
-import KeyboardDoubleArrowUpIcon from '@mui/icons-material/KeyboardDoubleArrowUp';
 import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
 import FilterButton from 'components/common/filter-button';
 
@@ -230,6 +228,14 @@ const Classified = ({ isClassifiedWaitForReview }) => {
   let cityItems = cities || [];
 
   useEffect(() => {
+    if (rangeDate !== undefined) {
+      setValue('start_date', rangeDate.beginDate);
+      setValue('end_date', rangeDate.endDate);
+      setValue('key_date', rangeDate.keyDate);
+    }
+  }, [rangeDate]);
+
+  useEffect(() => {
     if (refesh == true) {
       const data = getValues();
       fetchClassifieds(data, data.offset, data.limit);
@@ -249,6 +255,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
 
   useEffect(() => {
     const dataFilter = localStorage.getItem(FilterKeys.Classifieds);
+    const data = getValues();
     if (location.hash) {
       let notFetchData = false;
       let params = parseHashLocation(location.hash, ['keyword']);
@@ -274,7 +281,18 @@ const Classified = ({ isClassifiedWaitForReview }) => {
       } else {
         setRangeDate(defaultRangeDate);
       }
-      fetchClassifieds(params, params.offset, params.limit);
+
+      if (params.user_id) {
+        fetchClassifieds(
+          { ...data, keyword_type: 'userId', keyword: params.user_id },
+          0,
+          defaultLimit
+        );
+
+        reset({ ...data, keyword_type: 'userId', keyword: params.user_id });
+      } else {
+        fetchClassifieds(params, params.offset, params.limit);
+      }
     } else if (isClassifiedWaitForReview) {
       fetchClassifieds();
     } else if (dataFilter) {
@@ -326,14 +344,6 @@ const Classified = ({ isClassifiedWaitForReview }) => {
       }
     }
   }, [getCategoryConfig]);
-
-  useEffect(() => {
-    if (rangeDate !== undefined) {
-      setValue('start_date', rangeDate.beginDate);
-      setValue('end_date', rangeDate.endDate);
-      setValue('key_date', rangeDate.keyDate);
-    }
-  }, [rangeDate]);
 
   useEffect(() => {
     if (userId !== undefined && getUserId === true) {

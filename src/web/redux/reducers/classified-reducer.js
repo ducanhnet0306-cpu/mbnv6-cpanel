@@ -64,7 +64,8 @@ const initialState = {
   queueUpdateClassifiedService: {
     loading: false,
     message: { type: null, content: null }
-  }
+  },
+  getLatestClassifieds: []
 };
 
 function classifiedReducer(state = initialState, action) {
@@ -553,6 +554,23 @@ function classifiedReducer(state = initialState, action) {
           items: [],
           message: { ...DEFAULT_MSG }
         }
+      };
+
+    case classifiedAction.getLatestClassifieds.REQUEST:
+      return {
+        ...state,
+        getLatestClassifieds: []
+      };
+
+    case classifiedAction.getLatestClassifieds.SUCCESS:
+      return {
+        ...state,
+        getLatestClassifieds: resp
+      };
+
+    case classifiedAction.getLatestClassifieds.FAILURE:
+      return {
+        ...state
       };
 
     default:

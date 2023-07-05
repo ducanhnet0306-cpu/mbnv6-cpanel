@@ -16,5 +16,7 @@ export const transServices = {
     usePrivateListingApi().post('cpanel/trans/transfer-site', p),
 
   getTransaction: p => usePrivateWalletApi().get(`trans/${p.id}`),
-  getTransactions: p => usePrivateWalletApi().get(`trans?${stringify(p)}`, p)
+  getTransactions: p => usePrivateWalletApi().get(`trans?${stringify(p)}`, p),
+  getLatestTransaction: p =>
+    usePrivateWalletApi().get(`trans/latest-trans?${stringify(p)}`)
 };
