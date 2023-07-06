@@ -308,6 +308,28 @@ const UserTasks = () => {
     }
   };
 
+  const NotData = ({ sx }) => {
+    return (
+      <>
+        <Typography
+          variant="subtitle1"
+          align="center"
+          sx={
+            !isMobile && {
+              ...sx,
+              position: 'absolute',
+              top: '50%',
+              left: '50%',
+              transform: 'translate(-50%, -50%)'
+            }
+          }
+        >
+          Không có dữ liệu
+        </Typography>
+      </>
+    );
+  };
+
   return (
     <>
       <Head>
@@ -591,10 +613,11 @@ const UserTasks = () => {
           <Stack
             direction={isMobile ? 'column' : 'row'}
             spacing={{ xs: 0, sm: 2, md: 2 }}
+            sx={{ minHeight: !isMobile && 500 }}
           >
             {isMobile ? (
               <Stack spacing={{ xs: 0, sm: 2, md: 2 }}>
-                <Box fullWidth>
+                <Box fullWidth style={{ position: 'relative' }}>
                   <Typography variant="h5">Giao dịch</Typography>
                   {getLatestTransaction.length > 0 ? (
                     <>
@@ -637,13 +660,11 @@ const UserTasks = () => {
                       />
                     </>
                   ) : (
-                    <Typography variant="subtitle1" align="center">
-                      Không có dữ liệu
-                    </Typography>
+                    <NotData />
                   )}
                 </Box>
 
-                <Box fullWidth>
+                <Box fullWidth style={{ position: 'relative' }}>
                   <Typography variant="h5">Hóa đơn</Typography>
                   {getLatestInvoices.length > 0 ? (
                     <>
@@ -681,13 +702,11 @@ const UserTasks = () => {
                       />
                     </>
                   ) : (
-                    <Typography variant="subtitle1" align="center">
-                      Không có dữ liệu
-                    </Typography>
+                    <NotData />
                   )}
                 </Box>
 
-                <Box fullWidth>
+                <Box fullWidth style={{ position: 'relative' }}>
                   <Typography variant="h5">Tin đăng</Typography>
                   {getLatestClassifieds.length > 0 ? (
                     <>
@@ -726,9 +745,7 @@ const UserTasks = () => {
                       />
                     </>
                   ) : (
-                    <Typography variant="subtitle1" align="center">
-                      Không có dữ liệu
-                    </Typography>
+                    <NotData />
                   )}
                 </Box>
               </Stack>
@@ -760,7 +777,10 @@ const UserTasks = () => {
                     </TabList>
                   </BoxMui>
 
-                  <TabPanel value="trans">
+                  <TabPanel
+                    value="trans"
+                    sx={{ position: 'relative', height: '100%' }}
+                  >
                     {getLatestTransaction > 0 ? (
                       <>
                         <TableContainer sx={{ mb: 2 }}>
@@ -808,13 +828,14 @@ const UserTasks = () => {
                         />
                       </>
                     ) : (
-                      <Typography variant="subtitle1" align="center">
-                        Không có dữ liệu
-                      </Typography>
+                      <NotData />
                     )}
                   </TabPanel>
 
-                  <TabPanel value="invoices">
+                  <TabPanel
+                    value="invoices"
+                    sx={{ position: 'relative', height: '100%' }}
+                  >
                     {getLatestInvoices.length > 0 ? (
                       <>
                         <TableContainer sx={{ mb: 2 }}>
@@ -863,13 +884,14 @@ const UserTasks = () => {
                         />
                       </>
                     ) : (
-                      <Typography variant="subtitle1" align="center">
-                        Không có dữ liệu
-                      </Typography>
+                      <NotData />
                     )}
                   </TabPanel>
 
-                  <TabPanel value="classifieds">
+                  <TabPanel
+                    value="classifieds"
+                    sx={{ position: 'relative', height: '100%' }}
+                  >
                     {getLatestClassifieds.length > 0 ? (
                       <>
                         <TableContainer sx={{ mb: 2 }}>
@@ -915,17 +937,21 @@ const UserTasks = () => {
                         />
                       </>
                     ) : (
-                      <Typography variant="subtitle1" align="center">
-                        Không có dữ liệu
-                      </Typography>
+                      <NotData />
                     )}
                   </TabPanel>
                 </TabContext>
               </Box>
             )}
 
-            <Box fullWidth style={{ width: isMobile ? '100%' : '60%' }}>
-              <h2>Lịch sử hoạt động ({total})</h2>
+            <Box
+              fullWidth
+              style={{
+                width: isMobile ? '100%' : '60%',
+                position: 'relative'
+              }}
+            >
+              <Typography variant="h5">Lịch sử hoạt động ({total})</Typography>
               {userTasks.length > 0 ? (
                 <>
                   <List>
@@ -979,18 +1005,7 @@ const UserTasks = () => {
                   />
                 </>
               ) : (
-                <Typography
-                  variant="subtitle1"
-                  align="center"
-                  sx={{
-                    position: 'relative',
-                    top: '50%',
-                    left: '50%',
-                    translate: '-50%'
-                  }}
-                >
-                  Không có dữ liệu
-                </Typography>
+                <NotData />
               )}
             </Box>
           </Stack>
