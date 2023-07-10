@@ -20,6 +20,9 @@ export const leadsAction = {
   CLEAN_MESSAGE: 'LEADS_CLEAN_MESSAGE',
   cleanMessage: () => action(leadsAction.CLEAN_MESSAGE),
 
+  CLEAN_GET_LEAD: 'CLEAN_GET_LEAD',
+  cleanGetLead: () => action(leadsAction.CLEAN_GET_LEAD),
+
   //saga watcher
   saga: {
     *watchAll() {
