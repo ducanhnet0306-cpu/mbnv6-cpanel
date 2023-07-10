@@ -224,7 +224,7 @@ const UserTasks = () => {
       fetchLatestData('trans', lead.user_id, lead.site_id);
       fetchLatestData('invoices', lead.user_id, lead.site_id);
     }
-  }, [lead]);
+  }, []);
 
   // Functions.
   const getLead = id => {
@@ -346,7 +346,7 @@ const UserTasks = () => {
           />
         }
       >
-        <Stack direction="column" spacing={{ xs: 0, sm: 2, md: 2 }}>
+        <Stack direction="column">
           <Stack
             direction={isMobile ? 'column' : 'row'}
             spacing={{ xs: 0, sm: 2, md: 2 }}
