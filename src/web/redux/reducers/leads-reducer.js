@@ -3,6 +3,7 @@ import { DEFAULT_MSG, MSG_TYPES } from 'utils';
 
 export const initialState = {
   lead: {},
+  fetchLeadSuccess: false,
   leads: [],
   statusLead: [],
   sourceLead: [],
@@ -81,6 +82,8 @@ export default function leadsReducer(state = initialState, action) {
       return {
         ...state,
         loading: true,
+        lead: {},
+        fetchLeadSuccess: false,
         message: { ...DEFAULT_MSG }
       };
     }
@@ -89,6 +92,7 @@ export default function leadsReducer(state = initialState, action) {
       return {
         ...state,
         lead: { ...response },
+        fetchLeadSuccess: true,
         loading: false
       };
     }
@@ -364,6 +368,14 @@ export default function leadsReducer(state = initialState, action) {
       return {
         ...state,
         loading: false,
+        message: { ...DEFAULT_MSG }
+      };
+
+    case leadsAction.CLEAN_GET_LEAD:
+      return {
+        ...state,
+        loading: false,
+        lead: {},
         message: { ...DEFAULT_MSG }
       };
 

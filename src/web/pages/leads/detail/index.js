@@ -101,7 +101,8 @@ const UserTasks = () => {
     lead,
     statusLead,
     message: leadMessage,
-    updatedStatusSuccess
+    updatedStatusSuccess,
+    fetchLeadSuccess
   } = useSelector(state => state.lead);
   const {
     userTasks,
@@ -138,6 +139,14 @@ const UserTasks = () => {
   const { id } = parse(location.hash, { parseNumbers: true });
 
   // Effects.
+  useEffect(() => {
+    return () => dispatch(leadsAction.cleanGetLead());
+  }, []);
+
+  useEffect(() => {
+    dispatch(leadsAction.cleanGetLead());
+  }, []);
+
   useEffect(() => {
     if (location.hash) {
       if (id) {
@@ -219,12 +228,14 @@ const UserTasks = () => {
   }, [statusLead]);
 
   useEffect(() => {
-    if (lead) {
-      fetchLatestData('classifieds', lead.user_id, lead.site_id);
-      fetchLatestData('trans', lead.user_id, lead.site_id);
-      fetchLatestData('invoices', lead.user_id, lead.site_id);
+    if (fetchLeadSuccess) {
+      if (lead.site_id) {
+        fetchLatestData('classifieds', lead.user_id, lead.site_id);
+        fetchLatestData('trans', lead.user_id, lead.site_id);
+        fetchLatestData('invoices', lead.user_id, lead.site_id);
+      }
     }
-  }, []);
+  }, [lead]);
 
   // Functions.
   const getLead = id => {
@@ -781,7 +792,7 @@ const UserTasks = () => {
                     value="trans"
                     sx={{ position: 'relative', height: '100%' }}
                   >
-                    {getLatestTransaction > 0 ? (
+                    {getLatestTransaction.length > 0 ? (
                       <>
                         <TableContainer sx={{ mb: 2 }}>
                           <Table>
