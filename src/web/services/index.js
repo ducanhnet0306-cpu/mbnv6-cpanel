@@ -69,5 +69,6 @@ export * from './crm-role-service';
 export * from './stat-staffs-service';
 export * from './location-services';
 export * from './syscode-services';
+export * from './location-manage-services';
 export * from './lead-statistics-services';
 export * from './user-task-statistics-services';

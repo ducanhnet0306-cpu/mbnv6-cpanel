@@ -71,6 +71,7 @@ import taskTypeStatusReducer from './task-type-status-reducer';
 import statStaffsReducer from './stat-staffs-reducer';
 import locationReducer from './location-reducer';
 import syscodeReducer from './syscode-reducer';
+import locationManageReducer from './location-manage-reducers';
 import leadStatisticsReducer from './lead-statistics-reducer';
 import userTaskStatisticsReducer from './user-task-statistics-reducer';
 
@@ -147,6 +148,7 @@ const rootReducer = combineReducers({
   statStaffs: statStaffsReducer,
   location: locationReducer,
   syscode: syscodeReducer,
+  locationManage: locationManageReducer,
   leadStatistics: leadStatisticsReducer,
   userTaskStatistics: userTaskStatisticsReducer
 });

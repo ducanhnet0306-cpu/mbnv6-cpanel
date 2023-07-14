@@ -73,6 +73,7 @@ import {
   statStaffsAction,
   locationAction,
   syscodeAction,
+  locationManageAction,
   leadStatisticsAction,
   userTaskStatisticsAction
 } from './actions';
@@ -152,6 +153,7 @@ function* rootSaga() {
     call(statStaffsAction.saga.watchAll),
     call(locationAction.saga.watchAll),
     call(syscodeAction.saga.watchAll),
+    call(locationManageAction.saga.watchAll),
     call(leadStatisticsAction.saga.watchAll),
     call(userTaskStatisticsAction.saga.watchAll)
   ]);

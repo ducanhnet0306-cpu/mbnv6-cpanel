@@ -71,5 +71,6 @@ export * from './task-type-status-action';
 export * from './stat-staffs-action';
 export * from './location-action';
 export * from './syscode-action';
+export * from './location-manage-action';
 export * from './lead-statistics-action';
 export * from './user-task-statistics-action';
