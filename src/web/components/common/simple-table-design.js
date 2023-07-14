@@ -270,7 +270,8 @@ export default function SimpleTable({
   dynamicPage,
   amountTotal,
   limit, // only for dynamicPage
-  hasNext // only for dynamicPage
+  hasNext, // only for dynamicPage,
+  caption
 }) {
   if (!rows || rows.length === 0) {
     return '';
@@ -301,6 +302,11 @@ export default function SimpleTable({
     >
       <TableContainer sx={{ borderRadius: '12px 12px 0 0', flex: 1, ...sx }}>
         <Table stickyHeader size="small">
+          {caption && (
+            <caption style={{ captionSide: 'top', padding: '10px 16px' }}>
+              {caption}
+            </caption>
+          )}
           <TableHead>
             {groups && (
               <TableRow>

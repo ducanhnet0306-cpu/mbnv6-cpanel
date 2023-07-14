@@ -1,6 +1,6 @@
 import { endOfDay, startOfDay } from 'date-fns';
 
-const getBeforeDate = day => {
+export const getBeforeDate = day => {
   return new Date().getTime() - parseInt(day) * 24 * 60 * 60 * 1000;
 };
 

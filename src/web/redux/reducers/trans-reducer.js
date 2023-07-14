@@ -27,7 +27,9 @@ export const initialState = {
       page: 0,
       pageCount: 0
     }
-  }
+  },
+
+  getLatestTransaction: []
 };
 
 function transReducer(state = initialState, action) {
@@ -169,6 +171,23 @@ function transReducer(state = initialState, action) {
         }
       };
     }
+
+    case transAction.getLatestTransaction.REQUEST:
+      return {
+        ...state,
+        getLatestTransaction: []
+      };
+
+    case transAction.getLatestTransaction.SUCCESS:
+      return {
+        ...state,
+        getLatestTransaction: response
+      };
+
+    case transAction.getLatestTransaction.FAILURE:
+      return {
+        ...state
+      };
 
     default:
       return state;

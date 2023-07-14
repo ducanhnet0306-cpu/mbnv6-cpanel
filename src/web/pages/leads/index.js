@@ -1,11 +1,13 @@
 import {
-  Button,
   Dialog,
   DialogActions,
   DialogContent,
   DialogTitle,
+  Divider,
   FormControl,
+  IconButton,
   Stack,
+  TextField,
   Typography
 } from '@mui/material';
 import {
@@ -21,7 +23,6 @@ import { Box, BreadCrumb, Page } from 'components/layout/common';
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import Head from 'next/head';
-import Link from 'next/link';
 import { useIsMobile } from 'hooks';
 import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
 import {
@@ -29,18 +30,26 @@ import {
   formatDateTime,
   websites,
   DATE_RANGE_TYPES,
-  dateTimeFormatForUpdate,
-  FilterKeys
+  FilterKeys,
+  SiteIds
 } from 'utils';
-import { firstDay, lastDay } from 'components/common/date-filter/date';
+import {
+  firstDay,
+  lastDay,
+  thirtyDaysAgo
+} from 'components/common/date-filter/date';
 import { Controller, useForm } from 'react-hook-form';
 import FilterButton from 'components/common/filter-button';
-import { leadsAction } from 'redux/actions';
+import { leadsAction, userCpanelAction } from 'redux/actions';
 import { toast } from 'react-toastify';
-import { stringify } from 'query-string';
+import { parse, stringify } from 'query-string';
 import * as yup from 'yup';
 import { resources } from 'resources';
 import { yupResolver } from '@hookform/resolvers/yup';
+import CloseIcon from '@mui/icons-material/Close';
+import RenderCardMobile from 'components/common/card-design';
+import ContentCopyIcon from '@mui/icons-material/ContentCopy';
+import LinkCustom from 'components/common/link-custom';
 
 const defaultLimit = 20;
 const defaultSx = { width: 250, background: 'white' };
@@ -86,13 +95,29 @@ const Leads = () => {
   const dispatch = useDispatch();
   const isMobile = useIsMobile();
 
-  const { leads, loading, message, total, statusLead, sourceLead } =
-    useSelector(x => x.lead);
+  const {
+    leads,
+    loading,
+    message,
+    total,
+    statusLead,
+    sourceLead,
+    leadByPhone,
+    getSuccess
+  } = useSelector(x => x.lead);
+  const { self } = useSelector(state => state.user);
+  const { getCpanel } = useSelector(state => state.userCpanel);
+
+  const { result } = getCpanel;
 
   const [openFilter, setOpenFilter] = useState(false);
   const [rangeDate, setRangeDate] = useState(defaultRangeDate);
   const [newStatusLead, setNewStatusLead] = useState();
   const [newSourceLead, setNewSourceLead] = useState();
+  const [openSearch, setOpenSearch] = useState(false);
+  const [isClear, setIsClear] = useState(false);
+  const [valid, setValid] = useState(true);
+  const [phoneForSearch, setPhoneForSearch] = useState('');
 
   const {
     reset,
@@ -108,6 +133,11 @@ const Leads = () => {
     mode: 'onBlur'
   });
 
+  const { sales_lead, status, statusId, id } = parse(location.hash, {
+    parseNumbers: true,
+    parseBooleans: true
+  });
+
   //---------Effects----------
   useEffect(() => {
     if (rangeDate) {
@@ -118,21 +148,7 @@ const Leads = () => {
   }, [rangeDate]);
 
   useEffect(() => {
-    const dataFilter = JSON.parse(localStorage.getItem(FilterKeys.Leads));
-    const data = getValues();
-
-    if (dataFilter) {
-      fetchData(dataFilter);
-      setRangeDate({
-        ...defaultRangeDate,
-        beginDate: dataFilter.start_date,
-        endDate: dataFilter.end_date,
-        keyDate: dataFilter.key_date
-      });
-      reset({ ...dataFilter });
-    } else {
-      fetchData(data);
-    }
+    fetchUserInfoCpanel();
   }, []);
 
   // Clean Message
@@ -147,6 +163,7 @@ const Leads = () => {
     const { type, content } = message;
     if (type) {
       toast(content, { type });
+      dispatch(leadsAction.cleanMessage());
     }
   }, [message]);
 
@@ -169,6 +186,113 @@ const Leads = () => {
       setNewSourceLead(sourceLeadWithAll);
     }
   }, [sourceLead]);
+
+  useEffect(() => {
+    const data = getValues();
+
+    if (result) {
+      if (sales_lead) {
+        reset({
+          ...data,
+          manage_data: { manage_id: result?.user_id }
+        });
+
+        setRangeDate({
+          ...defaultRangeDate,
+          beginDate: formatDateTime(thirtyDaysAgo, dateOnlyFormat),
+          endDate: formatDateTime(Date.now(), dateOnlyFormat),
+          keyDate: DATE_RANGE_TYPES.FROM_TO
+        });
+
+        localStorage.setItem(
+          FilterKeys.Leads,
+          JSON.stringify({
+            ...data,
+            manage_data: { manage_id: result?.user_id },
+            key_date: DATE_RANGE_TYPES.FROM_TO,
+            start_date: formatDateTime(thirtyDaysAgo, dateOnlyFormat),
+            end_date: formatDateTime(Date.now(), dateOnlyFormat)
+          })
+        );
+      }
+
+      if (status) {
+        reset({
+          ...data,
+          manage_data: { manage_id: result?.user_id },
+          status_id: statusId
+        });
+
+        setRangeDate({
+          ...defaultRangeDate,
+          beginDate: formatDateTime(thirtyDaysAgo, dateOnlyFormat),
+          endDate: formatDateTime(Date.now(), dateOnlyFormat),
+          keyDate: DATE_RANGE_TYPES.FROM_TO
+        });
+
+        localStorage.setItem(
+          FilterKeys.Leads,
+          JSON.stringify({
+            ...data,
+            manage_data: { manage_id: result?.user_id },
+            status_id: statusId,
+            key_date: DATE_RANGE_TYPES.FROM_TO,
+            start_date: formatDateTime(thirtyDaysAgo, dateOnlyFormat),
+            end_date: formatDateTime(Date.now(), dateOnlyFormat)
+          })
+        );
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    const data = getValues();
+    if (id >= 0) {
+      reset({
+        ...data,
+        manage_data: {
+          manage_id: id,
+          type: id == result?.user_id ? 0 : id == 0 ? 1 : 2
+        }
+      });
+
+      setRangeDate({
+        ...defaultRangeDate,
+        beginDate: formatDateTime(thirtyDaysAgo, dateOnlyFormat),
+        endDate: formatDateTime(Date.now(), dateOnlyFormat),
+        keyDate: DATE_RANGE_TYPES.FROM_TO
+      });
+
+      localStorage.setItem(
+        FilterKeys.Leads,
+        JSON.stringify({
+          ...data,
+          manage_data: { manage_id: id },
+          key_date: DATE_RANGE_TYPES.FROM_TO,
+          start_date: formatDateTime(thirtyDaysAgo, dateOnlyFormat),
+          end_date: formatDateTime(Date.now(), dateOnlyFormat)
+        })
+      );
+    }
+  }, [id]);
+
+  useEffect(() => {
+    const dataFilter = JSON.parse(localStorage.getItem(FilterKeys.Leads));
+    const data = getValues();
+
+    if (dataFilter) {
+      fetchData(dataFilter);
+      setRangeDate({
+        ...defaultRangeDate,
+        beginDate: dataFilter.start_date,
+        endDate: dataFilter.end_date,
+        keyDate: dataFilter.key_date
+      });
+      reset({ ...dataFilter });
+    } else {
+      fetchData(data);
+    }
+  }, []);
 
   //---------Functions---------
 
@@ -236,61 +360,170 @@ const Leads = () => {
     fetchData({ ...data, offset: 0 });
   };
 
-  const handleClick = (item, isPhone = true) => (
-    <Link href={'/leads/detail#' + stringify({ id: item.id })} passHref>
-      <a>
-        {isPhone ? <Button>{item.phone}</Button> : <Button>{item.name}</Button>}
-      </a>
-    </Link>
-  );
+  const handleSourceUrl = item => {
+    if (item.source_url) {
+      return (
+        <LinkCustom
+          name={item.source_name}
+          url={item.source_url}
+          target="_blank"
+        />
+      );
+    } else {
+      return <>{item.source_name}</>;
+    }
+  };
+
+  const fetchUserInfoCpanel = () => {
+    dispatch(userCpanelAction.getCpanel.request({ user_id: self.id }));
+  };
+
+  const handleCloseOpenSearch = () => {
+    setOpenSearch(false);
+    setPhoneForSearch('');
+    setIsClear(true);
+  };
+
+  const handleChangePhone = e => {
+    const regexPhone = /^0[0-9]{9}/;
+    setValid(regexPhone.test(e.target.value));
+    setPhoneForSearch(e.target.value);
+  };
+
+  const handleSearch = () => {
+    if (!valid) {
+      return;
+    } else {
+      dispatch(leadsAction.getLeadByPhone.request({ phone: phoneForSearch }));
+      setIsClear(false);
+    }
+  };
+
+  const handleOpenSearch = () => {
+    setOpenSearch(true);
+    setIsClear(true);
+  };
+
+  const copyToClipboard = value => {
+    navigator.clipboard.writeText(value);
+  };
+
+  const handleChangeClickPhone = item => {
+    const { id, phone } = item;
+    return (
+      <Stack direction="row" spacing={1} alignItems="center">
+        <LinkCustom
+          name={phone}
+          url={'/leads/detail#' + stringify({ id: id })}
+        />
+
+        <IconButton
+          onClick={() => copyToClipboard(phone)}
+          sx={{ padding: isMobile ? 0 : 1 }}
+        >
+          <ContentCopyIcon />
+        </IconButton>
+      </Stack>
+    );
+  };
+
+  const handleUrlWebsite = item => {
+    const { site_id, user_id, site_name, phone } = item;
+
+    if (user_id && user_id > 0) {
+      return (
+        <>
+          <LinkCustom
+            name={site_name}
+            url={
+              site_id === SiteIds.Muaban
+                ? '/users#' + stringify({ phone: phone })
+                : site_id === SiteIds.Mogi
+                ? 'https://cpanel.mogi.vn/Agent/AddAgent/#' +
+                  stringify({ profileId: user_id })
+                : ''
+            }
+            target={`${site_id === SiteIds.Mogi ? '_blank' : ''}`}
+          />
+        </>
+      );
+    } else {
+      return <a>{site_name}</a>;
+    }
+  };
 
   //Columns
   const columns = [
     { id: 'index', label: 'Stt', minWidth: 20 },
     {
       id: 'name',
-      label: 'Họ và tên',
-      minWidth: 100,
-      render: item => handleClick(item, false)
+      label: 'Tên liên hệ',
+      minWidth: 150
     },
     {
       id: 'phone',
       label: 'Điện thoại',
       minWidth: 70,
-      render: item => handleClick(item)
+      render: item => handleChangeClickPhone(item)
     },
-    { id: 'email', label: 'Email', minWidth: 70 },
-    { id: 'source_name', label: 'Nguồn Lead', minWidth: 70 },
-    { id: 'status_name', label: 'Trạng thái', minWidth: 70 },
-    { id: 'assigned_total', label: 'Lần phân công', minWidth: 50 },
+    {
+      id: 'site_name',
+      label: 'Website',
+      minWidth: 70,
+      render: item => handleUrlWebsite(item)
+    },
+    {
+      id: 'source_name',
+      label: 'Nguồn Lead',
+      minWidth: 120,
+      render: item => handleSourceUrl(item)
+    },
+    {
+      id: 'status_name',
+      label: 'Trạng thái',
+      minWidth: 150
+    },
     { id: 'assigned_to_name', label: 'NVCS', minWidth: 70 },
     {
-      id: 'assigned_at',
+      id: 'assigned_at_display',
       label: 'Ngày chăm sóc',
-      minWidth: 100,
-      render: item => {
-        return <>{formatDateTime(item.assigned_at, dateTimeFormatForUpdate)}</>;
-      }
-    },
-    {
-      id: 'created',
-      label: 'Ngày tạo',
-      minWidth: 100,
-      render: item => {
-        return <>{formatDateTime(item.created, dateTimeFormatForUpdate)}</>;
-      }
-    },
-    {
-      id: 'functions',
-      label: 'Thao tác',
-      align: 'right',
-      render: item => renderButtonFunction(item)
+      minWidth: 150
     }
   ];
 
-  const renderButtonFunction = item => {
-    return <div></div>;
-  };
+  const titles = [
+    {
+      id: 'name',
+      label: 'Tên liên hệ',
+      minWidth: 100
+    },
+    {
+      id: 'phone',
+      label: 'Điện thoại',
+      minWidth: 70,
+      render: item => handleChangeClickPhone(item)
+    },
+    {
+      id: 'site_name',
+      label: 'Website',
+      minWidth: 70,
+      render: item => handleUrlWebsite(item)
+    },
+    {
+      id: 'source_name',
+      label: 'Nguồn Lead',
+      minWidth: 70,
+      render: item => handleSourceUrl(item)
+    },
+    { id: 'status_name', label: 'Trạng thái', minWidth: 70 },
+    { id: 'assigned_total', label: 'Phân công', minWidth: 50 },
+    { id: 'assigned_to_name', label: 'NVCS', minWidth: 70 },
+    {
+      id: 'assigned_at_display',
+      label: 'Ngày chăm sóc',
+      minWidth: 100
+    }
+  ];
 
   const renderContent = () => {
     return (
@@ -429,64 +662,154 @@ const Leads = () => {
 
           <Stack
             direction={isMobile ? 'column' : 'row'}
+            justifyContent="space-between"
             spacing={{ xs: 1, sm: 2, md: 2 }}
             alignItems={isMobile && 'center'}
           >
-            {!isMobile && <FilterButton onClick={() => handleOpenModal()} />}
-
-            <NVCSSelection
-              value={watch('manage_data')}
-              onChange={v => setValue('manage_data', v)}
-              size={defaultSize}
-              spacing={isMobile ? 1 : 2}
+            <Stack
               direction={isMobile ? 'column' : 'row'}
-              managerTypeSx={defaultSx}
-              managerSx={defaultSx}
-            />
+              spacing={{ xs: 1, sm: 2, md: 2 }}
+              alignItems={isMobile && 'center'}
+            >
+              {!isMobile && <FilterButton onClick={() => handleOpenModal()} />}
 
-            <Controller
-              name="phone"
-              control={control}
-              render={({ field }) => (
-                <PhoneInput
-                  {...field}
-                  label="Số điện thoại"
-                  size={defaultSize}
-                  sx={defaultSx}
-                  error={!!errors.phone}
-                  helperText={errors.phone ? errors.phone.message : ''}
-                />
-              )}
-            />
-
-            <Stack direction="row" spacing={3}>
-              <CustomButton
-                type="submit"
-                content="Tìm kiếm"
-                theme="buttonSearchSm"
-                showOnlyStartIcon={isMobile}
+              <NVCSSelection
+                value={watch('manage_data')}
+                onChange={v => setValue('manage_data', v)}
+                size={defaultSize}
+                spacing={isMobile ? 1 : 2}
+                direction={isMobile ? 'column' : 'row'}
+                managerTypeSx={defaultSx}
+                managerSx={defaultSx}
               />
 
-              {isMobile && <FilterButton onClick={() => handleOpenModal()} />}
+              <Controller
+                name="phone"
+                control={control}
+                render={({ field }) => (
+                  <PhoneInput
+                    {...field}
+                    label="Số điện thoại"
+                    size={defaultSize}
+                    sx={defaultSx}
+                    error={!!errors.phone}
+                    helperText={errors.phone ? errors.phone.message : ''}
+                  />
+                )}
+              />
+
+              <Stack direction="row" spacing={3}>
+                <CustomButton
+                  type="submit"
+                  content="Tìm kiếm"
+                  theme="buttonSearchSm"
+                  showOnlyStartIcon={isMobile}
+                />
+
+                {isMobile && <FilterButton onClick={() => handleOpenModal()} />}
+              </Stack>
+            </Stack>
+
+            <Stack direction="row">
+              <CustomButton
+                content="Tra cứu NVCS"
+                theme="buttonSearchSm"
+                onClick={() => handleOpenSearch()}
+              />
             </Stack>
           </Stack>
         </form>
 
-        <Box
-          fullWidth
-          isPadding={false}
-          style={{ marginBottom: -14, marginTop: 12, overflow: 'visible' }}
-        >
-          <SimpleTable
-            rows={leads}
-            columns={columns}
-            count={Math.ceil(total / defaultLimit)}
-            page={1 + Math.floor(watch('offset') / defaultLimit)}
-            total={total}
-            onPageChange={handlePageChange()}
-          />
-        </Box>
+        {!isMobile ? (
+          <Box
+            fullWidth
+            isPadding={false}
+            style={{ marginBottom: -14, marginTop: 12, overflow: 'visible' }}
+          >
+            <SimpleTable
+              rows={leads}
+              columns={columns}
+              count={Math.ceil(total / defaultLimit)}
+              page={1 + Math.floor(watch('offset') / defaultLimit)}
+              total={total}
+              onPageChange={handlePageChange()}
+            />
+          </Box>
+        ) : (
+          <div style={{ marginTop: '8px' }}>
+            <RenderCardMobile
+              values={leads}
+              titles={titles}
+              count={Math.ceil(total / defaultLimit)}
+              page={1 + Math.floor(watch('offset') / defaultLimit)}
+              onPageChange={handlePageChange()}
+            />
+          </div>
+        )}
       </Page>
+
+      {/** Popup Tra cứu NVCS */}
+      <Dialog
+        open={openSearch}
+        onClose={handleCloseOpenSearch}
+        sx={{ zIndex: 101 }}
+      >
+        <DialogTitle>
+          Tra cứu NVCS
+          <IconButton
+            aria-label="close"
+            onClick={handleCloseOpenSearch}
+            sx={{
+              position: 'absolute',
+              right: 8,
+              top: 8
+            }}
+          >
+            <CloseIcon />
+          </IconButton>
+          <Stack spacing={2} mt={2} direction="row">
+            <TextField
+              label="Số điện thoại"
+              sx={defaultSx}
+              size={defaultSize}
+              onChange={e => handleChangePhone(e)}
+              value={phoneForSearch}
+              error={!valid}
+              helperText={!valid && resources.common.phoneIsInvalidLength}
+            />
+
+            <CustomButton
+              content="Tìm kiếm"
+              onClick={handleSearch}
+              theme="buttonSearchSm"
+            />
+          </Stack>
+        </DialogTitle>
+
+        <DialogContent sx={{ overflow: 'auto', maxHeight: '250px' }}>
+          {getSuccess && !isClear && (
+            <>
+              {leadByPhone &&
+                leadByPhone.map((item, index) => {
+                  return (
+                    <Stack p={1} key={index}>
+                      <Typography>Nguồn Lead: {item.source_name}</Typography>
+                      <Typography>Trạng thái: {item.status_name}</Typography>
+                      <Typography>NVCS: {item.assigned_to_name}</Typography>
+                      <Typography>
+                        Ngày chăm sóc: {item.assigned_at_display}
+                      </Typography>
+                      <Typography>
+                        Ngày cập nhật: {item.updated_display}
+                      </Typography>
+                      <Divider />
+                    </Stack>
+                  );
+                })}
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
     </>
   );
 };

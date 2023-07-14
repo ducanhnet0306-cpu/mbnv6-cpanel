@@ -134,11 +134,8 @@ const getDate = date => {
 };
 
 const DateFilterForm = props => {
+  const { spacing, direction, size, sx, disabled } = props;
   const width = { width: props.width };
-  const spacing = props.spacing;
-  const direction = props.direction;
-  const size = props.size;
-  const disabled = props.disabled;
 
   const [key, setKey] = useState(
     props.value.keyDate !== undefined
@@ -319,11 +316,12 @@ const DateFilterForm = props => {
           <Select
             label="Chọn ngày"
             labelId="dateSelect"
-            style={width}
             value={key}
             onChange={onDateChange}
             size={size}
             disabled={disabled}
+            sx={sx}
+            style={width}
           >
             {dateOptions.map(option => (
               <MenuItem key={option.key} value={option.key}>
@@ -341,8 +339,9 @@ const DateFilterForm = props => {
           renderInput={props => (
             <TextField
               {...props}
-              style={width}
               size={size}
+              style={width}
+              sx={sx}
               error={beginDateError.isError}
               helperText={beginDateError.message}
             />
@@ -357,8 +356,9 @@ const DateFilterForm = props => {
           renderInput={props => (
             <TextField
               {...props}
-              style={width}
               size={size}
+              style={width}
+              sx={sx}
               error={endDateError.isError}
               helperText={endDateError.message}
             />

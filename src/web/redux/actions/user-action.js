@@ -127,6 +127,13 @@ export const userAction = {
   },
   CLEAR_UPDATE_LOCK_STATE_MSG: 'USER_CLEAR_UPDATE_LOCK_STATE_MSG',
   clearUpdateLockStateMsg: () => action(userAction.CLEAR_UPDATE_LOCK_STATE_MSG),
+  updateUserCpanelCrmRole: {
+    ...createRequestTypes('USER_UPDATE_USERCPANEL_CRM_ROLE')
+  },
+  CLEAN_UPDATE_CPANEL_CRM_ROLE_MESSAGE:
+    'USER_CLEAN_UPDATE_CPANEL_CRM_ROLE_MESSAGE',
+  cleanUpdateCpanelCrmRoleMessage: () =>
+    action(userAction.CLEAN_UPDATE_CPANEL_CRM_ROLE_MESSAGE),
 
   saga: {
     *watchAll() {
@@ -164,7 +171,8 @@ export const userAction = {
         saga.watchGetStatisticTransactionListing,
         saga.watchGetStatisticDebtListing,
         saga.watchPhoneValid,
-        saga.watchUpdateLockState
+        saga.watchUpdateLockState,
+        saga.watchUpdateUserCpanelCrmRole
       ];
       yield utilAction.watchAll(items);
     },
@@ -297,6 +305,13 @@ export const userAction = {
     },
     *watchUpdateLockState() {
       yield takeEvery(userAction.updateLockState.REQUEST, updateLockState);
+    },
+
+    *watchUpdateUserCpanelCrmRole() {
+      yield takeEvery(
+        userAction.updateUserCpanelCrmRole.REQUEST,
+        updateUserCpanelCrmRole
+      );
     }
   }
 };
@@ -476,4 +491,9 @@ const phoneValid = utilAction.bind(
 const updateLockState = utilAction.bind(
   userAction.updateLockState,
   userServices.updateLockState
+);
+
+const updateUserCpanelCrmRole = utilAction.bind(
+  userAction.updateUserCpanelCrmRole,
+  userServices.updateUserCpanelCrmRole
 );

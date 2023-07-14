@@ -1,4 +1,4 @@
-import { Stack, TextField, Autocomplete } from '@mui/material';
+import { Stack } from '@mui/material';
 import { memo, useEffect, useMemo, useState, useRef } from 'react';
 import { stringify } from 'query-string';
 import { useDispatch, useSelector } from 'react-redux';
@@ -6,7 +6,7 @@ import { toast } from 'react-toastify';
 import { useRouter } from 'next/router';
 import { reportRevenueAction } from 'redux/actions';
 import { useForm } from 'react-hook-form';
-import { BackdropLoading } from 'components/common';
+import { BackdropLoading, NVCSSelection } from 'components/common';
 import { downloadLink } from 'utils/download';
 import { DateFilterForm } from 'components/common/date-filter';
 import FileDownloadIcon from '@mui/icons-material/FileDownload';
@@ -25,10 +25,9 @@ import SimpleTable from 'components/common/simple-table-design';
 import { useIsMobile } from 'hooks';
 
 const defaultSx = { width: 250, background: 'white' };
+const defaultGroupSx = { width: 350, background: 'white' };
 const defaultLimit = 20;
 const defaultSize = 'small';
-
-const defaultCompact = [{ id: 0, user_name: 'Tất cả' }];
 
 const IDENTITY_API_URL = process.env.MBNV6_API_URL + '/identity/v1/';
 
@@ -41,9 +40,9 @@ const defaultRangeDate = {
 
 const defaultValues = {
   key_date: 1,
-  request_id: 0,
   start_date: '',
   end_date: '',
+  manage_data: { type: 0, manage_id: NaN, manage_group_id: NaN },
   offset: 0,
   limit: defaultLimit
 };
@@ -55,10 +54,9 @@ const ReportRevenues = () => {
 
   const getUsernameById = useGetUsernameById();
   const isMobile = useIsMobile();
-  const { compactCpanels, self } = useSelector(state => state.user);
   const [rangeDate, setRangeDate] = useState(defaultRangeDate);
   // Useform
-  const { reset, getValues, setValue } = useForm({
+  const { reset, getValues, setValue, watch } = useForm({
     defaultValues: defaultValues,
     mode: 'onBlur'
   });
@@ -66,6 +64,109 @@ const ReportRevenues = () => {
   const { getReportRevenues, message, total, loading } = useSelector(
     state => state.reportRevenue
   );
+
+  useEffect(() => {
+    if (rangeDate) {
+      setValue('key_date', rangeDate.keyDate);
+      setValue('start_date', rangeDate.beginDate);
+      setValue('end_date', rangeDate.endDate);
+    }
+  }, [rangeDate]);
+
+  useEffect(() => {
+    localStorage.removeItem(FilterKeys.ReportRevenues);
+  }, []);
+
+  useEffect(() => {
+    let dataFilter = JSON.parse(
+      localStorage.getItem(FilterKeys.ReportRevenues)
+    );
+    const params = getValues();
+
+    if (dataFilter) {
+      reset(dataFilter);
+      setRangeDate({
+        error: false,
+        keyDate: dataFilter.key_date,
+        beginDate: formatDateTime(dataFilter.start_date, dateOnlyFormat),
+        endDate: formatDateTime(dataFilter.end_date, dateOnlyFormat)
+      });
+      filterData(dataFilter, dataFilter.offset, dataFilter.limit);
+    } else {
+      filterData(params, params.offset, params.limit);
+    }
+  }, []);
+
+  useEffect(() => {
+    let { content, type } = message;
+    if (type) {
+      toast(content, { type });
+      handleCleanMessage();
+    }
+  }, [message]);
+
+  useEffect(() => {
+    handleCleanMessage();
+  }, []);
+
+  const handleFilterModal = () => {
+    let params = getValues();
+    filterData(params, 0, defaultLimit);
+  };
+
+  function pageChangeHandler() {
+    const data = getValues();
+    const params = {
+      ...data,
+      manage_id: data.manage_data?.manage_id,
+      manage_group_id: data.manage_data?.manage_group_id
+    };
+    return v => filterData(params, (v - 1) * defaultLimit, defaultLimit);
+  }
+
+  const filterData = (params, offset, limit) => {
+    if (offset < 0) offset = 0;
+    setValue('offset', offset);
+
+    let builtParams = {
+      ...params,
+      offset: offset,
+      limit: limit,
+      manage_id: params.manage_data?.manage_id,
+      manage_group_id: params.manage_data?.manage_group_id
+    };
+
+    dispatch(reportRevenueAction.getReportRevenues.request(builtParams));
+    localStorage.setItem(
+      FilterKeys.ReportRevenues,
+      JSON.stringify(builtParams)
+    );
+  };
+
+  const handleCleanMessage = () => {
+    dispatch(reportRevenueAction.clearAllReportRevenues());
+  };
+
+  function handleDownload() {
+    var data = getValues();
+    const start_date = data.start_date;
+    const end_date = data.end_date;
+
+    const params = {
+      ...data,
+      manage_id: data.manage_data?.manage_id,
+      manage_group_id: data.manage_data?.manage_group_id
+    };
+
+    currentParamsRef.current = params;
+
+    downloadLink(
+      IDENTITY_API_URL +
+        'exports/report-revenues?' +
+        stringify(currentParamsRef.current),
+      'Thống kê doanh thu [từ ' + start_date + ' đến ' + end_date + '].xlsx'
+    );
+  }
 
   const renderButtonFunction = row => {
     return (
@@ -84,9 +185,9 @@ const ReportRevenues = () => {
                 pathname: '/report-revenues/detail',
                 hash: stringify({
                   user_id: row.user_id,
-                  user_name: row.user_name,
-                  start_date: rangeDate.beginDate,
-                  end_date: rangeDate.endDate
+                  full_name: row.full_name,
+                  start_date: watch('start_date'),
+                  end_date: watch('end_date')
                 })
               },
               null,
@@ -155,125 +256,60 @@ const ReportRevenues = () => {
     ];
   }, [router, getUsernameById]);
 
-  useEffect(() => {
-    let dataFilter = JSON.parse(
-      localStorage.getItem(FilterKeys.ReportRevenues)
-    );
-
-    if (dataFilter) {
-      reset(dataFilter);
-      setRangeDate({
-        error: false,
-        keyDate: dataFilter.key_date,
-        beginDate: formatDateTime(dataFilter.start_date, dateOnlyFormat),
-        endDate: formatDateTime(dataFilter.end_date, dateOnlyFormat)
-      });
-      const params = getValues();
-      filterData(params, params.offset, params.limit);
-    } else {
-      setRangeDate(defaultRangeDate);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (rangeDate) {
-      setValue('start_date', rangeDate.beginDate);
-      setValue('end_date', rangeDate.endDate);
-      setValue('key_date', rangeDate.keyDate);
-    }
-  }, [rangeDate]);
-
-  useEffect(() => {
-    let { content, type } = message;
-    if (type) {
-      toast(content, { type });
-    }
-  }, [message]);
-
-  const handleFilterModal = () => {
-    let params = getValues();
-    filterData(params, 0, defaultLimit);
-  };
-
-  function pageChangeHandler() {
-    let params = getValues();
-    return v => filterData(params, (v - 1) * defaultLimit, defaultLimit);
-  }
-
-  const filterData = (params, offset, limit) => {
-    if (offset < 0) offset = 0;
-
-    params = { ...params, offset: offset, limit: limit };
-    reset({ ...params, offset: offset, limit: limit });
-
-    router.push({ pathname: '/report-revenues', hash: stringify(params) });
-    dispatch(reportRevenueAction.getReportRevenues.request(params));
-    localStorage.setItem(FilterKeys.ReportRevenues, JSON.stringify(params));
-  };
-
-  function handleDownload() {
-    var params = getValues();
-    const start_date = params.start_date;
-    const end_date = params.end_date;
-    currentParamsRef.current = params;
-    downloadLink(
-      IDENTITY_API_URL +
-        'exports/report-revenues?' +
-        stringify(currentParamsRef.current),
-      'Thống kê doanh thu [từ ' + start_date + ' đến ' + end_date + '].xlsx'
-    );
-  }
-
   const renderContent = () => {
     return (
-      <Stack mb={1} alignItems={isMobile ? 'center' : ''} sx={{ gap: 2 }}>
+      <Stack
+        spacing={{ xs: 1, sm: 2, md: 2 }}
+        alignItems={isMobile && 'center'}
+      >
         <DateFilterForm
           size={defaultSize}
+          sx={defaultSx}
           width={defaultSx.width}
           spacing={{ xs: 1, sm: 2, md: 2 }}
-          direction="row"
+          direction={isMobile ? 'column' : 'row'}
           value={rangeDate}
           onChange={setRangeDate}
         />
-        <Stack direction="row" sx={{ gap: 2 }}>
-          <Autocomplete
-            id="request_id"
-            name="request_id"
-            options={[...defaultCompact, ...compactCpanels]}
-            defaultValue={
-              self.is_operator
-                ? { id: 0, user_name: 'Tất cả' }
-                : { id: self.id, user_name: self.user_name }
-            }
-            renderInput={params => (
-              <TextField {...params} label="Nhân viên" variant="outlined" />
-            )}
-            getOptionLabel={option => option.user_name}
-            isOptionEqualToValue={(option, value) => option.id === value.id}
-            style={defaultSx}
+
+        <Stack
+          direction={isMobile ? 'column' : 'row'}
+          spacing={{ xs: 1, sm: 2, md: 2 }}
+        >
+          <NVCSSelection
+            value={watch('manage_data')}
+            onChange={v => setValue('manage_data', v)}
             size={defaultSize}
-            disabled={self.is_operator ? false : true}
-            onChange={(_event, newCompactCpanels) => {
-              if (newCompactCpanels) {
-                setValue('request_id', newCompactCpanels.id);
-              }
-            }}
-          />
-          <CustomButton
-            content="Tìm kiếm"
-            theme="buttonSearchSm"
-            showOnlyStartIcon={isMobile}
-            onClick={handleFilterModal}
+            spacing={isMobile ? 1 : 2}
+            direction={isMobile ? 'column' : 'row'}
+            managerTypeSx={defaultSx}
+            managerSx={defaultSx}
+            managerGroupSx={isMobile ? defaultSx : defaultGroupSx}
           />
 
-          <CustomButton
-            width={70}
-            onClick={handleDownload}
-            disabled={
-              getReportRevenues && getReportRevenues.length === 0 ? true : false
-            }
-            content={<FileDownloadIcon />}
-          />
+          <Stack
+            direction="row"
+            spacing={{ xs: 1, sm: 2, md: 2 }}
+            justifyContent="space-between"
+          >
+            <CustomButton
+              content="Tìm kiếm"
+              theme="buttonSearchSm"
+              showOnlyStartIcon={isMobile}
+              onClick={handleFilterModal}
+            />
+
+            <CustomButton
+              width={70}
+              onClick={handleDownload}
+              disabled={
+                getReportRevenues && getReportRevenues.length === 0
+                  ? true
+                  : false
+              }
+              content={<FileDownloadIcon />}
+            />
+          </Stack>
         </Stack>
       </Stack>
     );
@@ -289,16 +325,16 @@ const ReportRevenues = () => {
       <Box
         fullWidth
         isPadding={false}
-        style={{ marginBottom: -10, overflow: 'visible' }}
+        style={{ marginBottom: -10, marginTop: 8, overflow: 'visible' }}
       >
         {getReportRevenues && getReportRevenues.length != 0 && (
           <SimpleTable
             total={total}
             columns={columns}
             rows={getReportRevenues}
-            page={1 + Math.floor(parseInt(getValues('offset')) / defaultLimit)}
+            page={1 + Math.floor(watch('offset') / defaultLimit)}
             count={Math.ceil(total / defaultLimit)}
-            onPageChange={pageChangeHandler('page')}
+            onPageChange={pageChangeHandler()}
           />
         )}
       </Box>

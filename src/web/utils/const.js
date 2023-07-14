@@ -234,7 +234,13 @@ export const servicePackages = [
   { name: 'VIP 2', id: 2 },
   { name: 'VIP 1', id: 4 },
   { name: 'VIPS', id: 8 },
-  { name: 'SPTOP', id: 16 }
+  { name: 'SPTOP', id: 16 },
+  { name: 'ĐẨY TIN VIP 3', id: 1001 },
+  { name: 'ĐẨY TIN VIP 2', id: 1002 },
+  { name: 'ĐẨY TIN VIP 1', id: 1004 },
+  { name: 'ĐẨY TIN VIP ĐẶC BIỆT', id: 1008 },
+  { name: 'ĐẨY TIN NỔI BẬT', id: 1016 },
+  { name: 'ĐẨY TIN THƯỜNG', id: 1128 }
 ];
 
 export const CellTypes = {
@@ -289,7 +295,11 @@ export const FilterKeys = {
   Leads: 'leads',
   WorkerStatistic: 'worker-statistic',
   Location: 'locations',
-  SysCodeMapping: 'syscode-mappings'
+  SysCodeMapping: 'syscode-mappings',
+  LeadsManage: 'leads-manage',
+  Projects: 'projects',
+  LeadStatistics: 'leadStatistics',
+  UserTaskStatistics: 'userTaskStatistics'
 };
 
 export const PromotionType = {

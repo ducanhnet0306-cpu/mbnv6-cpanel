@@ -3,56 +3,80 @@ import {
   Stack,
   TextField,
   Typography,
-  FormControlLabel,
-  Checkbox,
   List,
   ListItem,
   ListItemText,
-  Stepper,
-  Step,
-  StepButton,
   Divider,
-  Button
+  Box as BoxMui,
+  IconButton,
+  Tab,
+  TableContainer,
+  Table,
+  TableHead,
+  TableCell,
+  TableBody,
+  TableRow
 } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
-import { ComboBox, CustomButton, Textarea } from 'components/common';
-import { Box, BreadCrumb, Page } from 'components/layout/common';
 import {
+  BackdropLoading,
+  ComboBox,
+  CustomButton,
+  Textarea
+} from 'components/common';
+import { Box, BreadCrumb, Page, Text } from 'components/layout/common';
+import {
+  classifiedAction,
+  invoiceAction,
   leadsAction,
   taskTypeStatusAction,
+  transAction,
   userTaskAction
 } from 'redux/actions';
 import { Controller, useForm } from 'react-hook-form';
-import { defaultDateFormat, formatDateTime } from 'utils';
+import {
+  SiteIds,
+  defaultDateFormat,
+  formatCurrency,
+  formatDateTime
+} from 'utils';
 import { parse, stringify } from 'query-string';
 import Head from 'next/head';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
 import styled from 'styled-components';
 import Link from 'next/link';
-import { getAfterDate } from 'components/common/date-filter/date';
+import { useIsMobile } from 'hooks';
+import ContentCopyIcon from '@mui/icons-material/ContentCopy';
+import { TabContext, TabList, TabPanel } from '@mui/lab';
+import LinkCustom from 'components/common/link-custom';
 
 const defaultSize = 'small';
 const defaultLimit = 5;
+const Transfer = 153;
+const color = '#1976d2';
+const uppercase = 'capitalize';
 
 const FontStyleTitle = styled(Typography)`
   color: #8b7e74;
 `;
 
-const FontStyleContent = styled(Typography)`
+const FontStyleContent = styled.span`
   color: black;
 `;
 
+const defaultTransfer = [{ value: 153, label: 'Được chuyển đổi' }];
+
 const defaultValues = {
-  status_id: '',
   title: '',
   task_type_id: '',
   task_status_id: '',
   content: '',
   is_alert: false,
   remind_at: '',
-  remind_days: 7
+  remind_days: 7,
+  lead_status_id: 0
 };
 
 const schema = yup.object().shape({
@@ -71,25 +95,27 @@ const schema = yup.object().shape({
 const UserTasks = () => {
   // Init.
   const dispatch = useDispatch();
+  const isMobile = useIsMobile();
 
   const {
     lead,
     statusLead,
     message: leadMessage,
-    updatedStatusSuccess
+    updatedStatusSuccess,
+    fetchLeadSuccess
   } = useSelector(state => state.lead);
-
   const {
     userTasks,
     total,
     isAddFailed,
     message: userTaskMessage,
-    addedSuccess
+    addedSuccess,
+    loading
   } = useSelector(state => state.userTask);
-
   const { taskTypes, taskStatus } = useSelector(state => state.taskTypeStatus);
-
-  const [idLead, setIdLead] = useState();
+  const { getLatestTransaction } = useSelector(x => x.trans);
+  const { getLatestInvoices } = useSelector(x => x.invoice);
+  const { getLatestClassifieds } = useSelector(x => x.classified);
 
   const {
     handleSubmit,
@@ -105,13 +131,24 @@ const UserTasks = () => {
     mode: 'onBlur'
   });
 
-  const [activeStep, setActiveStep] = useState(0);
-  const [newStatusLead, setNewStatusLead] = useState();
+  const [idLead, setIdLead] = useState();
+  const [isDisabled, setIsDisable] = useState(false);
+  const [statusLeadsFilter, setStatusLeadsFilter] = useState([]);
+  const [tabs, setTabs] = useState('trans');
+
+  const { id } = parse(location.hash, { parseNumbers: true });
 
   // Effects.
   useEffect(() => {
+    return () => dispatch(leadsAction.cleanGetLead());
+  }, []);
+
+  useEffect(() => {
+    dispatch(leadsAction.cleanGetLead());
+  }, []);
+
+  useEffect(() => {
     if (location.hash) {
-      const { id } = parse(location.hash, { parseNumbers: true });
       if (id) {
         setIdLead(id);
         getUserTasks({ id: id, offset: 0, limit: defaultLimit });
@@ -122,30 +159,15 @@ const UserTasks = () => {
 
   useEffect(() => {
     dispatch(leadsAction.getStatusLead.request());
-    dispatch(taskTypeStatusAction.getTaskTypes.request());
+    dispatch(taskTypeStatusAction.getTaskTypes.request({ is_lead: true }));
   }, []);
-
-  useEffect(() => {
-    if (statusLead) {
-      const statusLeadWithStep = statusLead.map((status, index) => ({
-        ...status,
-        step: index
-      }));
-
-      const findStep = statusLeadWithStep.find(
-        step => step.value === lead.status_id
-      );
-      setActiveStep(findStep?.step);
-      setValue('status_id', lead.status_id);
-      setNewStatusLead(statusLeadWithStep);
-    }
-  }, [lead, statusLead]);
 
   // Get user_tasks message.
   useEffect(() => {
     if (addedSuccess) {
       reset({ ...defaultValues });
       getUserTasks({ id: lead.id, offset: 0, limit: defaultLimit });
+      getLead(id);
       if (userTaskMessage.content) {
         const { content, type } = userTaskMessage;
         toast(content, { type });
@@ -184,6 +206,37 @@ const UserTasks = () => {
     }
   }, [watch('is_alert')]);
 
+  useEffect(() => {
+    if (lead?.status_id) {
+      setValue('lead_status_id', lead.status_id);
+
+      if (lead?.status_id === Transfer) {
+        setIsDisable(true);
+      } else {
+        setIsDisable(false);
+      }
+    }
+  }, [lead]);
+
+  useEffect(() => {
+    if (statusLead) {
+      const filterStatusLead = statusLead.filter(
+        item => item.value !== Transfer
+      );
+      setStatusLeadsFilter(filterStatusLead);
+    }
+  }, [statusLead]);
+
+  useEffect(() => {
+    if (fetchLeadSuccess) {
+      if (lead.site_id) {
+        fetchLatestData('classifieds', lead.user_id, lead.site_id);
+        fetchLatestData('trans', lead.user_id, lead.site_id);
+        fetchLatestData('invoices', lead.user_id, lead.site_id);
+      }
+    }
+  }, [lead]);
+
   // Functions.
   const getLead = id => {
     dispatch(leadsAction.getLead.request({ id }));
@@ -195,13 +248,13 @@ const UserTasks = () => {
 
     dispatch(
       userTaskAction.getUserTasks.request({
-        id,
+        lead_id: id,
         limit,
         offset
       })
     );
     if (isTotal) {
-      dispatch(userTaskAction.getTotalUserTasks.request({ id }));
+      dispatch(userTaskAction.getTotalUserTasks.request({ lead_id: id }));
     }
   };
   const onSubmit = (data, e) => {
@@ -210,6 +263,7 @@ const UserTasks = () => {
       userTaskAction.addUserTask.request({
         ...data,
         site_id: lead.site_id,
+        source_id: lead.source_id,
         user_id: lead.user_id,
         phone: lead.phone,
         full_name: lead.name,
@@ -223,22 +277,6 @@ const UserTasks = () => {
     dispatch(leadsAction.cleanMessage());
   };
 
-  const handleStep = (step, label) => () => {
-    setActiveStep(step);
-    setValue('status_id', label);
-  };
-
-  const submitStatus = () => {
-    const { id } = parse(location.hash, { parseNumbers: true });
-    const newStatusId = watch('status_id');
-    dispatch(
-      leadsAction.editStatusLead.request({
-        id: id,
-        status_id: newStatusId
-      })
-    );
-  };
-
   const onTaskTypeChange = (v, field) => {
     if (v) {
       dispatch(taskTypeStatusAction.getTaskStatus.request({ id: v }));
@@ -248,11 +286,67 @@ const UserTasks = () => {
     field.onChange(v);
   };
 
+  const handleCall = (id, phone) => {
+    dispatch(leadsAction.click2call.request({ id: id, phone: phone }));
+  };
+
+  const handleCopy = value => {
+    navigator.clipboard.writeText(value);
+  };
+
+  const fetchLatestData = (type, userId, siteId) => {
+    if (type == 'classifieds') {
+      dispatch(
+        classifiedAction.getLatestClassifieds.request({
+          user_id: userId,
+          site_id: siteId
+        })
+      );
+    } else if (type == 'trans') {
+      dispatch(
+        transAction.getLatestTransaction.request({
+          user_id: userId,
+          site_id: siteId
+        })
+      );
+    } else if (type == 'invoices') {
+      dispatch(
+        invoiceAction.getLatestInvoices.request({
+          user_id: userId,
+          site_id: siteId
+        })
+      );
+    }
+  };
+
+  const NotData = ({ sx }) => {
+    return (
+      <>
+        <Typography
+          variant="subtitle1"
+          align="center"
+          sx={
+            !isMobile && {
+              ...sx,
+              position: 'absolute',
+              top: '50%',
+              left: '50%',
+              transform: 'translate(-50%, -50%)'
+            }
+          }
+        >
+          Không có dữ liệu
+        </Typography>
+      </>
+    );
+  };
+
   return (
     <>
       <Head>
         <title>Chi tiết Leads</title>
       </Head>
+      <BackdropLoading loading={loading} />
       <Page
         BreadcrumbRender={
           <BreadCrumb
@@ -263,321 +357,670 @@ const UserTasks = () => {
           />
         }
       >
-        <Box fullWidth>
-          <h2>Thông tin lead</h2>
-          <br />
-          <Stack spacing={{ xs: 1, sm: 2, md: 2 }} direction="row">
-            <FontStyleTitle>
-              Nguồn: <br />{' '}
-              <FontStyleContent>{lead.source_name}</FontStyleContent>
-            </FontStyleTitle>
-
-            <FontStyleTitle>
-              Website: <br />{' '}
-              <FontStyleContent>{lead.site_name}</FontStyleContent>
-            </FontStyleTitle>
-
-            <FontStyleTitle>
-              Họ và tên: <br /> <FontStyleContent>{lead.name}</FontStyleContent>
-            </FontStyleTitle>
-
-            <FontStyleTitle>
-              Điện thoại: <br />{' '}
-              <FontStyleContent>{lead.phone}</FontStyleContent>
-            </FontStyleTitle>
-
-            <FontStyleTitle>
-              Email: <br /> <FontStyleContent>{lead.email}</FontStyleContent>
-            </FontStyleTitle>
-
-            <FontStyleTitle>
-              NVCS: <br />{' '}
-              <FontStyleContent>{lead.assigned_to_name}</FontStyleContent>
-            </FontStyleTitle>
-
-            <FontStyleTitle>
-              Thời gian phân công: <br />{' '}
-              <FontStyleContent>
-                {formatDateTime(lead.assigned_at)}
-              </FontStyleContent>
-            </FontStyleTitle>
-
-            <FontStyleTitle>
-              Số lần phân công: <br />{' '}
-              <FontStyleContent>{lead.assigned_total}</FontStyleContent>
-            </FontStyleTitle>
-
-            <FontStyleTitle>
-              Thời gian chuyển đổi: <br />{' '}
-              <FontStyleContent>
-                {formatDateTime(lead.converted_at)}
-              </FontStyleContent>
-            </FontStyleTitle>
-          </Stack>
-        </Box>
-        <form onSubmit={handleSubmit(onSubmit)}>
-          <Box style={{ width: '100%' }}>
-            <h2>Trạng thái lead</h2>
-            <Stepper
-              sx={{ mb: 1, mt: 2 }}
-              activeStep={activeStep}
-              alternativeLabel
+        <Stack direction="column">
+          <Stack
+            direction={isMobile ? 'column' : 'row'}
+            spacing={{ xs: 0, sm: 2, md: 2 }}
+          >
+            <Box
+              fullWidth
+              style={{
+                width: isMobile ? '100%' : '40%',
+                marginBottom: isMobile && 0
+              }}
             >
-              {newStatusLead?.map((label, index) => (
-                <Step
-                  key={index}
-                  disabled={index === newStatusLead.length - 1}
-                  sx={{
-                    '& .MuiStepLabel-root .Mui-completed': {
-                      color: '#52BD57'
-                    },
-                    '& .MuiStepLabel-label.Mui-completed.MuiStepLabel-alternativeLabel':
-                      {
-                        color: '#212121'
-                      },
-                    '& .MuiStepLabel-label.Mui-active.MuiStepLabel-alternativeLabel':
-                      {
-                        color: '#212121'
-                      },
-                    '& .MuiStepLabel-root .Mui-active': {
-                      color: '#52BD57'
-                    }
-                  }}
-                >
-                  <StepButton
-                    color="inherit"
-                    onClick={handleStep(index, label.value)}
+              <Stack spacing={{ xs: 1, sm: 2, md: 2 }} direction="column">
+                <h2>Thông tin lead</h2>
+                <FontStyleTitle>
+                  Trạng thái:{' '}
+                  <span style={{ color: 'green' }}>{lead.status_name}</span>
+                </FontStyleTitle>
+
+                <FontStyleTitle>
+                  Thời gian chuyển đổi:{' '}
+                  <FontStyleContent>
+                    {formatDateTime(lead.converted_at)}
+                  </FontStyleContent>
+                </FontStyleTitle>
+
+                <FontStyleTitle>
+                  Nguồn: <FontStyleContent>{lead.source_name}</FontStyleContent>
+                </FontStyleTitle>
+
+                <FontStyleTitle>
+                  Website: <FontStyleContent>{lead.site_name}</FontStyleContent>
+                </FontStyleTitle>
+
+                <FontStyleTitle>
+                  Họ và tên: <FontStyleContent>{lead.name}</FontStyleContent>
+                </FontStyleTitle>
+
+                <FontStyleTitle>
+                  Điện thoại:{' '}
+                  <FontStyleContent
+                    style={{ color: color, cursor: 'pointer' }}
+                    onClick={() => handleCall(lead.id, lead.phone)}
                   >
-                    {label.label}
-                  </StepButton>
-                </Step>
-              ))}
-            </Stepper>
-            <Stack alignItems="center">
-              <CustomButton content="Xác nhận" onClick={submitStatus} />
-            </Stack>
-          </Box>
-          <Stack direction="row" spacing={{ xs: 1, sm: 2, md: 2 }}>
-            <Box fullWidth style={{ width: '60%' }}>
-              <h2>Hoạt động</h2>
-              <Stack
-                direction="column"
-                spacing={{ xs: 1, sm: 2, md: 2 }}
-                sx={{ marginTop: '10px' }}
-                fullWidth
-              >
-                <Stack direction="row" spacing={{ xs: 1, sm: 2, md: 2 }}>
-                  <Controller
-                    name="task_type_id"
-                    control={control}
-                    render={({ field }) => (
-                      <ComboBox
-                        {...field}
-                        labelAttribute="name"
-                        valueAttribute="id"
-                        options={taskTypes}
-                        label="Loại công việc"
-                        isOptionEqualToValue={(option, value) =>
-                          option.id === value.id
-                        }
-                        onChange={v => onTaskTypeChange(v, field)}
-                        fullWidth
-                        size={defaultSize}
-                        error={!!errors?.task_type_id}
-                        helperText={
-                          errors.task_type_id
-                            ? errors.task_type_id?.message
-                            : ''
-                        }
-                      />
-                    )}
-                  />
+                    <a>{lead.phone}</a>
+                  </FontStyleContent>
+                  <IconButton onClick={() => handleCopy(lead.phone)}>
+                    <ContentCopyIcon />
+                  </IconButton>
+                </FontStyleTitle>
 
-                  <Controller
-                    name="task_status_id"
-                    control={control}
-                    render={({ field }) => (
-                      <ComboBox
-                        {...field}
-                        labelAttribute="name"
-                        valueAttribute="id"
-                        options={taskStatus}
-                        label="Trạng thái công việc"
-                        isOptionEqualToValue={(option, value) =>
-                          option.id === value.id
-                        }
-                        fullWidth
-                        size={defaultSize}
-                        error={!!errors?.task_status_id}
-                        helperText={
-                          errors.task_status_id
-                            ? errors.task_status_id?.message
-                            : ''
-                        }
-                      />
-                    )}
-                  />
-                </Stack>
+                <FontStyleTitle>
+                  Email: <FontStyleContent>{lead.email}</FontStyleContent>
+                </FontStyleTitle>
 
-                <Controller
-                  name="title"
-                  control={control}
-                  render={({ field }) => (
-                    <TextField
-                      {...field}
-                      label="Tiêu đề"
-                      size={defaultSize}
-                      error={!!errors?.title}
-                      helperText={errors.title ? errors.title?.message : ''}
-                      inputProps={{ maxLength: 50 }}
-                    />
-                  )}
-                />
+                <FontStyleTitle>
+                  NVCS:{' '}
+                  <FontStyleContent>{lead.assigned_to_name}</FontStyleContent>
+                </FontStyleTitle>
 
-                <Textarea
-                  label="Mô tả"
-                  minRows={7}
-                  variant="outlined"
-                  width={'100%'}
-                  sx={{ background: 'white' }}
-                  value={watch('content')}
-                  onChange={e => setValue('content', e.target.value)}
-                />
-
-                <Stack
-                  direction="row"
-                  alignItems="center"
-                  style={{ width: '50%' }}
-                >
-                  <FormControlLabel
-                    sx={{ marginRight: '5px' }}
-                    control={
-                      <Controller
-                        name="is_alert"
-                        control={control}
-                        render={({ field }) => (
-                          <Checkbox
-                            {...field}
-                            checked={field.value}
-                            onChange={e => field.onChange(e.target.checked)}
-                            inputProps={{ 'aria-label': 'controlled' }}
-                            sx={{ width: 50 }}
-                          />
-                        )}
-                      />
-                    }
-                    label="Nhắc nhở tôi"
-                  />
-
-                  {watch('is_alert') && (
-                    <Stack
-                      direction="row"
-                      justifyContent="center"
-                      alignItems="center"
-                      spacing={1}
-                    >
-                      <Typography>sau</Typography>
-                      <Controller
-                        name="remind_days"
-                        control={control}
-                        render={({ field }) => (
-                          <TextField
-                            {...field}
-                            sx={{ width: 45, background: 'white' }}
-                            size={defaultSize}
-                            error={!!errors?.remind_days}
-                            inputProps={{ maxLength: 2 }}
-                          />
-                        )}
-                      />
-                      <Typography>ngày</Typography>
-                      <Typography>
-                        (
-                        {formatDateTime(
-                          getAfterDate(watch('remind_days')),
-                          defaultDateFormat
-                        )}
-                        )
-                      </Typography>
-                    </Stack>
-                  )}
-                </Stack>
-
-                <Typography
-                  sx={{ textAlign: 'left', background: 'white' }}
-                  color="red"
-                >
-                  {errors.remind_days?.message}
-                </Typography>
-
-                <CustomButton
-                  type="submit"
-                  content="Lưu"
-                  disabled={!isDirty || isSubmitting}
-                />
+                <FontStyleTitle>
+                  Thời gian phân công:{' '}
+                  <FontStyleContent>
+                    {formatDateTime(lead.assigned_at)}
+                  </FontStyleContent>
+                </FontStyleTitle>
               </Stack>
             </Box>
 
-            <Box fullWidth style={{ width: '40%', marginBottom: '10px' }}>
-              <h2>Lịch sử hoạt động ({total})</h2>
-              <List>
-                {userTasks.map((task, index) => (
-                  <ListItem key={index}>
-                    <ListItemText
-                      sx={{ pb: 0 }}
-                      primary={task.title}
-                      secondary={
-                        <Fragment>
-                          <Typography
-                            sx={{ display: 'inline' }}
-                            component="span"
-                            variant="body2"
-                            color="text.primary"
-                          >
-                            {formatDateTime(task.created)} bởi&nbsp;
-                          </Typography>
-                          {task.manage_by} <br />
-                          <Typography
-                            sx={{ display: 'inline' }}
-                            component="span"
-                            variant="body2"
-                            color="text.primary"
-                          >
-                            {task.content}
-                          </Typography>
-                          {index !== userTasks.length ? (
-                            <Divider sx={{ marginTop: 2 }} />
-                          ) : null}
-                        </Fragment>
-                      }
-                    />
-                  </ListItem>
-                ))}
-              </List>
-              <Typography
-                sx={{
-                  textAlign: 'center'
-                }}
-              >
-                <Link
-                  href={
-                    `/user-task#` +
-                    stringify({
-                      lead_id: idLead,
-                      phone: lead.phone,
-                      site_id: lead.site_id
-                    })
-                  }
-                  passHref
+            <Box fullWidth style={{ width: isMobile ? '100%' : '60%' }}>
+              <form onSubmit={handleSubmit(onSubmit)}>
+                <h2>Hoạt động</h2>
+                <Stack
+                  direction="column"
+                  spacing={{ xs: 1, sm: 2, md: 2 }}
+                  mt={1}
                 >
-                  <a>
-                    <Button>Xem tất cả</Button>
-                  </a>
-                </Link>
-              </Typography>
+                  <Stack
+                    direction={isMobile ? 'column' : 'row'}
+                    spacing={{ xs: 1, sm: 2, md: 2 }}
+                  >
+                    <Controller
+                      name="task_type_id"
+                      control={control}
+                      render={({ field }) => (
+                        <ComboBox
+                          {...field}
+                          labelAttribute="name"
+                          valueAttribute="id"
+                          options={taskTypes}
+                          label="Loại công việc"
+                          isOptionEqualToValue={(option, value) =>
+                            option.id === value.id
+                          }
+                          onChange={v => onTaskTypeChange(v, field)}
+                          fullWidth
+                          size={defaultSize}
+                          error={!!errors?.task_type_id}
+                          helperText={
+                            errors.task_type_id
+                              ? errors.task_type_id?.message
+                              : ''
+                          }
+                        />
+                      )}
+                    />
+
+                    <Controller
+                      name="task_status_id"
+                      control={control}
+                      render={({ field }) => (
+                        <ComboBox
+                          {...field}
+                          labelAttribute="name"
+                          valueAttribute="id"
+                          options={taskStatus}
+                          label="Trạng thái công việc"
+                          isOptionEqualToValue={(option, value) =>
+                            option.id === value.id
+                          }
+                          fullWidth
+                          size={defaultSize}
+                          error={!!errors?.task_status_id}
+                          helperText={
+                            errors.task_status_id
+                              ? errors.task_status_id?.message
+                              : ''
+                          }
+                        />
+                      )}
+                    />
+                  </Stack>
+
+                  <Stack
+                    direction={isMobile ? 'column' : 'row'}
+                    spacing={{ xs: 1, sm: 2, md: 2 }}
+                  >
+                    <Controller
+                      name="lead_status_id"
+                      control={control}
+                      render={({ field }) => (
+                        <ComboBox
+                          {...field}
+                          labelAttribute="label"
+                          valueAttribute="value"
+                          options={
+                            lead?.status_id !== Transfer
+                              ? statusLeadsFilter
+                              : defaultTransfer
+                          }
+                          label="Trạng thái Leads"
+                          isOptionEqualToValue={(option, value) =>
+                            option.value === value.value
+                          }
+                          fullWidth
+                          size={defaultSize}
+                        />
+                      )}
+                    />
+
+                    <Controller
+                      name="title"
+                      control={control}
+                      render={({ field }) => (
+                        <TextField
+                          {...field}
+                          label="Tiêu đề"
+                          size={defaultSize}
+                          error={!!errors?.title}
+                          helperText={errors.title ? errors.title?.message : ''}
+                          inputProps={{ maxLength: 50 }}
+                          fullWidth
+                        />
+                      )}
+                    />
+                  </Stack>
+
+                  <Textarea
+                    label="Mô tả"
+                    minRows={7}
+                    variant="outlined"
+                    width={'100%'}
+                    sx={{ background: 'white' }}
+                    value={watch('content')}
+                    onChange={e => setValue('content', e.target.value)}
+                  />
+
+                  {/** [Nhắc nhở tôi] */}
+                  {/* <Stack
+                    direction="row"
+                    alignItems="center"
+                    style={{ width: '50%' }}
+                  >
+                    <FormControlLabel
+                      sx={{ marginRight: '5px' }}
+                      control={
+                        <Controller
+                          name="is_alert"
+                          control={control}
+                          render={({ field }) => (
+                            <Checkbox
+                              {...field}
+                              checked={field.value}
+                              onChange={e => field.onChange(e.target.checked)}
+                              inputProps={{ 'aria-label': 'controlled' }}
+                              sx={{ width: 50 }}
+                            />
+                          )}
+                        />
+                      }
+                      label="Nhắc nhở tôi"
+                    />
+
+                    {watch('is_alert') && (
+                      <Stack
+                        direction="row"
+                        justifyContent="center"
+                        alignItems="center"
+                        spacing={1}
+                      >
+                        <Typography>sau</Typography>
+                        <Controller
+                          name="remind_days"
+                          control={control}
+                          render={({ field }) => (
+                            <TextField
+                              {...field}
+                              sx={{ width: 45, background: 'white' }}
+                              size={defaultSize}
+                              error={!!errors?.remind_days}
+                              inputProps={{ maxLength: 2 }}
+                            />
+                          )}
+                        />
+                        <Typography>ngày</Typography>
+                        <Typography>
+                          (
+                          {formatDateTime(
+                            getAfterDate(watch('remind_days')),
+                            defaultDateFormat
+                          )}
+                          )
+                        </Typography>
+                      </Stack>
+                    )}
+                  </Stack>
+
+                  <Typography
+                    sx={{ textAlign: 'left', background: 'white' }}
+                    color="red"
+                  >
+                    {errors.remind_days?.message}
+                  </Typography> */}
+
+                  <CustomButton
+                    type="submit"
+                    content="Lưu"
+                    disabled={isDisabled || !isDirty || isSubmitting}
+                  />
+                </Stack>
+              </form>
             </Box>
           </Stack>
-        </form>
+
+          <Stack
+            direction={isMobile ? 'column' : 'row'}
+            spacing={{ xs: 0, sm: 2, md: 2 }}
+            sx={{ minHeight: !isMobile && 500 }}
+          >
+            {isMobile ? (
+              <Stack spacing={{ xs: 0, sm: 2, md: 2 }}>
+                <Box fullWidth style={{ position: 'relative' }}>
+                  <Typography variant="h5">Giao dịch</Typography>
+                  {getLatestTransaction.length > 0 ? (
+                    <>
+                      {getLatestTransaction.map((item, index) => (
+                        <>
+                          <Stack key={index} ml={2} p={1}>
+                            <Typography>STT: {index + 1}</Typography>
+                            <Typography>Mã GD: {item.code}</Typography>
+                            <Typography>
+                              Ngày GD:{' '}
+                              {formatDateTime(
+                                item.tran_date,
+                                defaultDateFormat
+                              )}
+                            </Typography>
+                            <Typography>
+                              Loại GD: {item.tran_type_name}
+                            </Typography>
+                            <Typography>
+                              TKC: {formatCurrency(item.amount)} - KM:{' '}
+                              {formatCurrency(item.bonus)}
+                            </Typography>
+                            {index !== getLatestTransaction.length ? (
+                              <Divider sx={{ marginTop: 2 }} />
+                            ) : null}
+                          </Stack>
+                        </>
+                      ))}
+
+                      <LinkCustom
+                        name="Xem tất cả"
+                        url={
+                          `/trans#` +
+                          stringify({
+                            phone: lead.phone,
+                            site_id: lead.site_id
+                          })
+                        }
+                        isSeeAll={true}
+                      />
+                    </>
+                  ) : (
+                    <NotData />
+                  )}
+                </Box>
+
+                <Box fullWidth style={{ position: 'relative' }}>
+                  <Typography variant="h5">Hóa đơn</Typography>
+                  {getLatestInvoices.length > 0 ? (
+                    <>
+                      {getLatestInvoices.map((item, index) => (
+                        <>
+                          <Stack key={index} ml={2} p={1}>
+                            <Typography>STT: {index + 1}</Typography>
+                            <Typography>Mã hóa đơn: {item.code}</Typography>
+                            <Typography>
+                              Mã tin: {item.classified_id}
+                            </Typography>
+                            <Typography>
+                              Số tiền: {formatCurrency(item.amount)}
+                            </Typography>
+                            <Typography>
+                              Ngày tạo:{' '}
+                              {formatDateTime(item.created, defaultDateFormat)}
+                            </Typography>
+                            {index !== getLatestInvoices.length ? (
+                              <Divider sx={{ marginTop: 2 }} />
+                            ) : null}
+                          </Stack>
+                        </>
+                      ))}
+
+                      <LinkCustom
+                        name="Xem tất cả"
+                        url={
+                          lead.site_id == SiteIds.Muaban
+                            ? `/invoices#` + stringify({ keyword: lead.phone })
+                            : 'https://cpanel.mogi.vn/Service/InvoiceList'
+                        }
+                        isSeeAll={true}
+                        target={lead.site_id == SiteIds.Muaban ? '' : '_blank'}
+                      />
+                    </>
+                  ) : (
+                    <NotData />
+                  )}
+                </Box>
+
+                <Box fullWidth style={{ position: 'relative' }}>
+                  <Typography variant="h5">Tin đăng</Typography>
+                  {getLatestClassifieds.length > 0 ? (
+                    <>
+                      {getLatestClassifieds &&
+                        getLatestClassifieds.map((item, index) => (
+                          <>
+                            <Stack key={index} ml={2} p={1}>
+                              <Typography>STT: {index + 1}</Typography>
+                              <Typography>Mã tin: {item.id}</Typography>
+                              <Text $line={1}>
+                                <Typography>Tiêu đề: {item.title}</Typography>
+                              </Text>
+                              <Typography>
+                                Dịch vụ:{' '}
+                                {item.service_name
+                                  ? item.service_name
+                                  : 'Không có'}
+                              </Typography>
+                              {index !== getLatestClassifieds.length ? (
+                                <Divider sx={{ marginTop: 2 }} />
+                              ) : null}
+                            </Stack>
+                          </>
+                        ))}
+
+                      <LinkCustom
+                        name="Xem tất cả"
+                        url={
+                          lead.site_id == SiteIds.Muaban
+                            ? `/classifieds#` +
+                              stringify({ user_id: lead.user_id })
+                            : 'https://cpanel.mogi.vn/property/propertylistview'
+                        }
+                        isSeeAll={true}
+                        target={lead.site_id == SiteIds.Muaban ? '' : '_blank'}
+                      />
+                    </>
+                  ) : (
+                    <NotData />
+                  )}
+                </Box>
+              </Stack>
+            ) : (
+              <Box fullWidth style={{ width: '40%' }}>
+                <TabContext value={tabs}>
+                  <BoxMui
+                    sx={{
+                      borderBottom: 1,
+                      borderColor: 'divider'
+                    }}
+                  >
+                    <TabList onChange={(e, newValue) => setTabs(newValue)}>
+                      <Tab
+                        label="Giao dịch"
+                        value="trans"
+                        sx={{ textTransform: uppercase }}
+                      />
+                      <Tab
+                        label="Hóa đơn"
+                        value="invoices"
+                        sx={{ textTransform: uppercase }}
+                      />
+                      <Tab
+                        label="Tin đăng"
+                        value="classifieds"
+                        sx={{ textTransform: uppercase }}
+                      />
+                    </TabList>
+                  </BoxMui>
+
+                  <TabPanel
+                    value="trans"
+                    sx={{ position: 'relative', height: '100%' }}
+                  >
+                    {getLatestTransaction.length > 0 ? (
+                      <>
+                        <TableContainer sx={{ mb: 2 }}>
+                          <Table>
+                            <TableHead>
+                              <TableCell>STT</TableCell>
+                              <TableCell>Mã GD</TableCell>
+                              <TableCell>Ngày GD</TableCell>
+                              <TableCell>Loại GD</TableCell>
+                              <TableCell>Số tiền</TableCell>
+                            </TableHead>
+
+                            <TableBody>
+                              {getLatestTransaction.map((item, index) => (
+                                <TableRow key={index}>
+                                  <TableCell>{index + 1}</TableCell>
+                                  <TableCell>{item.code}</TableCell>
+                                  <TableCell>
+                                    {formatDateTime(
+                                      item.tran_date,
+                                      defaultDateFormat
+                                    )}
+                                  </TableCell>
+                                  <TableCell>{item.tran_type_name}</TableCell>
+                                  <TableCell>
+                                    TKC: {formatCurrency(item.amount)} <br />{' '}
+                                    KM: {formatCurrency(item.bonus)}
+                                  </TableCell>
+                                </TableRow>
+                              ))}
+                            </TableBody>
+                          </Table>
+                        </TableContainer>
+
+                        <LinkCustom
+                          name="Xem tất cả"
+                          url={
+                            `/trans#` +
+                            stringify({
+                              phone: lead.phone,
+                              site_id: lead.site_id
+                            })
+                          }
+                          isSeeAll={true}
+                        />
+                      </>
+                    ) : (
+                      <NotData />
+                    )}
+                  </TabPanel>
+
+                  <TabPanel
+                    value="invoices"
+                    sx={{ position: 'relative', height: '100%' }}
+                  >
+                    {getLatestInvoices.length > 0 ? (
+                      <>
+                        <TableContainer sx={{ mb: 2 }}>
+                          <Table>
+                            <TableHead>
+                              <TableCell>STT</TableCell>
+                              <TableCell>Mã hóa đơn</TableCell>
+                              <TableCell>Mã tin</TableCell>
+                              <TableCell>Số tiền</TableCell>
+                              <TableCell>Ngày tạo</TableCell>
+                            </TableHead>
+
+                            <TableBody>
+                              {getLatestInvoices.map((item, index) => (
+                                <TableRow key={index}>
+                                  <TableCell>{index + 1}</TableCell>
+                                  <TableCell>{item.code}</TableCell>
+                                  <TableCell>{item.classified_id}</TableCell>
+                                  <TableCell>
+                                    {formatCurrency(item.amount)}
+                                  </TableCell>
+                                  <TableCell>
+                                    {formatDateTime(
+                                      item.created,
+                                      defaultDateFormat
+                                    )}
+                                  </TableCell>
+                                </TableRow>
+                              ))}
+                            </TableBody>
+                          </Table>
+                        </TableContainer>
+
+                        <LinkCustom
+                          name="Xem tất cả"
+                          url={
+                            lead.site_id == SiteIds.Muaban
+                              ? `/invoices#` +
+                                stringify({ keyword: lead.phone })
+                              : 'https://cpanel.mogi.vn/Service/InvoiceList'
+                          }
+                          isSeeAll={true}
+                          target={
+                            lead.site_id == SiteIds.Muaban ? '' : '_blank'
+                          }
+                        />
+                      </>
+                    ) : (
+                      <NotData />
+                    )}
+                  </TabPanel>
+
+                  <TabPanel
+                    value="classifieds"
+                    sx={{ position: 'relative', height: '100%' }}
+                  >
+                    {getLatestClassifieds.length > 0 ? (
+                      <>
+                        <TableContainer sx={{ mb: 2 }}>
+                          <Table>
+                            <TableHead>
+                              <TableCell>STT</TableCell>
+                              <TableCell>Mã tin</TableCell>
+                              <TableCell>Dịch vụ</TableCell>
+                              <TableCell>Tiêu đề</TableCell>
+                            </TableHead>
+
+                            <TableBody>
+                              {getLatestClassifieds.map((item, index) => (
+                                <TableRow key={index}>
+                                  <TableCell>{index + 1}</TableCell>
+                                  <TableCell>{item.id}</TableCell>
+                                  <TableCell>
+                                    {item.service_name
+                                      ? item.service_name
+                                      : 'Không có'}
+                                  </TableCell>
+                                  <TableCell>
+                                    <Text $line={1}>{item.title}</Text>
+                                  </TableCell>
+                                </TableRow>
+                              ))}
+                            </TableBody>
+                          </Table>
+                        </TableContainer>
+
+                        <LinkCustom
+                          name="Xem tất cả"
+                          url={
+                            lead.site_id == SiteIds.Muaban
+                              ? `/classifieds#` +
+                                stringify({ user_id: lead.user_id })
+                              : 'https://cpanel.mogi.vn/property/propertylistview'
+                          }
+                          isSeeAll={true}
+                          target={
+                            lead.site_id == SiteIds.Muaban ? '' : '_blank'
+                          }
+                        />
+                      </>
+                    ) : (
+                      <NotData />
+                    )}
+                  </TabPanel>
+                </TabContext>
+              </Box>
+            )}
+
+            <Box
+              fullWidth
+              style={{
+                width: isMobile ? '100%' : '60%',
+                position: 'relative'
+              }}
+            >
+              <Typography variant="h5">Lịch sử hoạt động ({total})</Typography>
+              {userTasks.length > 0 ? (
+                <>
+                  <List>
+                    {userTasks.map((task, index) => (
+                      <ListItem key={index}>
+                        <ListItemText
+                          primary={task.title}
+                          secondary={
+                            <Fragment>
+                              <Typography
+                                sx={{ display: 'inline' }}
+                                component="span"
+                                variant="body2"
+                                color="text.primary"
+                              >
+                                {formatDateTime(task.created)} bởi&nbsp;
+                              </Typography>
+                              {task.manage_by} <br />
+                              <Typography
+                                sx={{ display: 'inline' }}
+                                component="span"
+                                variant="body2"
+                                color="text.primary"
+                              >
+                                {task.content}
+                              </Typography>
+                              {index !== userTasks.length ? (
+                                <Divider sx={{ marginTop: 2 }} />
+                              ) : null}
+                            </Fragment>
+                          }
+                        />
+                      </ListItem>
+                    ))}
+                  </List>
+
+                  <LinkCustom
+                    name="Xem tất cả"
+                    url={
+                      `/user-task#` +
+                      stringify({
+                        lead_id: idLead,
+                        phone: lead.phone,
+                        site_id: lead.site_id,
+                        source_id: lead.source_id,
+                        status_id: lead.status_id,
+                        is_lead: true
+                      })
+                    }
+                    isSeeAll={true}
+                  />
+                </>
+              ) : (
+                <NotData />
+              )}
+            </Box>
+          </Stack>
+        </Stack>
       </Page>
     </>
   );

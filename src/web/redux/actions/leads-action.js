@@ -9,9 +9,19 @@ export const leadsAction = {
   getLead: { ...createRequestTypes('LEADS_GET_LEAD') },
   getStatusLead: { ...createRequestTypes('LEADS_GET_STATUS_LEAD') },
   getSourceLead: { ...createRequestTypes('LEADS_GET_SOURCE_LEAD') },
+  getStatusStatistics: { ...createRequestTypes('LEADS_GET_STATUS_STATISTICS') },
+  postLockLead: { ...createRequestTypes('LEADS_POST_LOCK_LEAD') },
+  postTransferLead: { ...createRequestTypes('LEADS_POST_TRANSFER_LEAD') },
+  getLeadsManage: { ...createRequestTypes('LEADS_GET_LEAD_MANAGE') },
+  getTotalLeadsManage: { ...createRequestTypes('LEADS_GET_TOTAL_LEAD_MANAGE') },
+  getLeadByPhone: { ...createRequestTypes('LEADS_GET_LEAD_BY_PHONE') },
+  click2call: { ...createRequestTypes('LEADS_POST_CLICK_2_CALL') },
 
   CLEAN_MESSAGE: 'LEADS_CLEAN_MESSAGE',
   cleanMessage: () => action(leadsAction.CLEAN_MESSAGE),
+
+  CLEAN_GET_LEAD: 'CLEAN_GET_LEAD',
+  cleanGetLead: () => action(leadsAction.CLEAN_GET_LEAD),
 
   //saga watcher
   saga: {
@@ -23,7 +33,14 @@ export const leadsAction = {
         saga.watchGetLead,
         saga.watchEditStatusLead,
         saga.watchGetStatusLead,
-        saga.watchGetSourceLead
+        saga.watchGetSourceLead,
+        saga.watchGetStatusStatistics,
+        saga.watchPostLockLead,
+        saga.watchPostTransferLead,
+        saga.watchGetLeadsManage,
+        saga.watchGetTotalLeadsManage,
+        saga.watchGetLeadByPhone,
+        saga.watchClick2call
       ];
 
       yield utilAction.watchAll(items);
@@ -44,11 +61,47 @@ export const leadsAction = {
     *watchGetLead() {
       yield takeEvery(leadsAction.getLead.REQUEST, getLead);
     },
+
     *watchGetStatusLead() {
       yield takeEvery(leadsAction.getStatusLead.REQUEST, getStatusLead);
     },
+
     *watchGetSourceLead() {
       yield takeEvery(leadsAction.getSourceLead.REQUEST, getSourceLead);
+    },
+
+    *watchGetStatusStatistics() {
+      yield takeEvery(
+        leadsAction.getStatusStatistics.REQUEST,
+        getStatusStatistics
+      );
+    },
+
+    *watchPostLockLead() {
+      yield takeEvery(leadsAction.postLockLead.REQUEST, postLockLead);
+    },
+
+    *watchPostTransferLead() {
+      yield takeEvery(leadsAction.postTransferLead.REQUEST, postTransferLead);
+    },
+
+    *watchGetLeadsManage() {
+      yield takeEvery(leadsAction.getLeadsManage.REQUEST, getLeadsManage);
+    },
+
+    *watchGetTotalLeadsManage() {
+      yield takeEvery(
+        leadsAction.getTotalLeadsManage.REQUEST,
+        getTotalLeadsManage
+      );
+    },
+
+    *watchGetLeadByPhone() {
+      yield takeEvery(leadsAction.getLeadByPhone.REQUEST, getLeadByPhone);
+    },
+
+    *watchClick2call() {
+      yield takeEvery(leadsAction.click2call.REQUEST, click2call);
     }
   }
 };
@@ -75,4 +128,39 @@ const getStatusLead = utilAction.bind(
 const getSourceLead = utilAction.bind(
   leadsAction.getSourceLead,
   leadsService.getSourceLead
+);
+
+const getStatusStatistics = utilAction.bind(
+  leadsAction.getStatusStatistics,
+  leadsService.getStatusStatistics
+);
+
+const postLockLead = utilAction.bind(
+  leadsAction.postLockLead,
+  leadsService.postLockLead
+);
+
+const postTransferLead = utilAction.bind(
+  leadsAction.postTransferLead,
+  leadsService.postTransferLead
+);
+
+const getLeadsManage = utilAction.bind(
+  leadsAction.getLeadsManage,
+  leadsService.getLeadsManage
+);
+
+const getTotalLeadsManage = utilAction.bind(
+  leadsAction.getTotalLeadsManage,
+  leadsService.getTotalLeadsManage
+);
+
+const getLeadByPhone = utilAction.bind(
+  leadsAction.getLeadByPhone,
+  leadsService.getLeadByPhone
+);
+
+const click2call = utilAction.bind(
+  leadsAction.click2call,
+  leadsService.click2Call
 );

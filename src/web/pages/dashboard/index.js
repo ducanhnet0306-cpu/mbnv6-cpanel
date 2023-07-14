@@ -1,27 +1,33 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
-  Collapse,
   IconButton,
   List,
   ListItemButton,
   ListItemText,
   Stack,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
   Typography
 } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
-import { defaultDateFormat, formatDateTime, timeDateFormat } from 'utils';
+import { SiteIds, defaultDateFormat, formatDateTime } from 'utils';
 import {
-  statStaffsAction,
+  leadsAction,
   statTypeAction,
-  userCpanelAction
+  userCpanelAction,
+  statStaffsAction
 } from 'redux/actions';
 import { useRouter } from 'next/router';
 import { stringify } from 'query-string';
-import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import AccountCircleIcon from '@mui/icons-material/AccountCircle';
-import DateRangeIcon from '@mui/icons-material/DateRange';
 import styled from 'styled-components';
-import { startDay, endDay } from 'components/common/date-filter/date';
+import VerifiedIcon from '@mui/icons-material/Verified';
+import WorkIcon from '@mui/icons-material/Work';
+import ArrowForwardIosIcon from '@mui/icons-material/ArrowForwardIos';
+import { useIsMobile } from 'hooks';
 
 const AccountWarm = 13;
 const AccountT1 = 36;
@@ -39,42 +45,86 @@ const FontStyle = styled(Typography)`
   font-weight: 600;
 `;
 
+const TableCellStyle = styled(TableCell)`
+  font-weight: 600;
+  text-align: center;
+`;
+
+let statusLeadDefault = [
+  { status_id: 151, status_name: 'Mới', quantity: 0 },
+  { status_id: 152, status_name: 'Đang liên hệ', quantity: 0 },
+  { status_id: 154, status_name: 'Mua ngay', quantity: 0 },
+  { status_id: 155, status_name: 'Mua sau', quantity: 0 },
+  { status_id: 159, status_name: 'Thất bại', quantity: 0 },
+  { status_id: 153, status_name: 'Được chuyển đổi', quantity: 0 }
+];
+
 const Dashboard = () => {
   const dispatch = useDispatch();
   const router = useRouter();
+  const isMobile = useIsMobile();
 
   const { self } = useSelector(state => state.user);
-  const { statTypes } = useSelector(state => state.statType);
   const { statStaffs } = useSelector(state => state.statStaffs);
   const { getCpanel } = useSelector(state => state.userCpanel);
+  const { statusStatistics } = useSelector(state => state.lead);
 
   const { result } = getCpanel;
+  const { resultsStatusStatistics, totalStatusStatistics } = statusStatistics;
+
+  const [response, setResponse] = useState([]);
 
   /** Effects */
   useEffect(() => {
     fetchStatTypes();
     fetchUserInfoCpanel();
-    fetchStatStaffs();
   }, []);
+
+  useEffect(() => {
+    if (result) {
+      if (result.is_sales_lead == true) {
+        fetchStatusStatistics();
+        fetchStatStaffs('is-lead');
+      } else if (result.is_sales_account == true) {
+        fetchStatStaffs('is-account');
+      }
+    }
+  }, [result]);
+
+  useEffect(() => {
+    if (resultsStatusStatistics) {
+      const res = statusLeadDefault.map(
+        obj =>
+          resultsStatusStatistics.find(o => o.status_id === obj.status_id) ||
+          obj
+      );
+
+      setResponse(res);
+    }
+  }, [resultsStatusStatistics]);
 
   /** Functions */
   const fetchStatTypes = () => {
     dispatch(statTypeAction.getStatTypes.request());
   };
 
-  const fetchStatStaffs = () => {
-    dispatch(statStaffsAction.getStatStaffs.request());
-  };
+  const fetchStatStaffs = useCallback(type => {
+    if (type == 'is-lead') {
+      dispatch(statStaffsAction.getStatStaffs.request({ is_lead: true }));
+    } else if (type == 'is-account') {
+      dispatch(statStaffsAction.getStatStaffs.request({ is_account: true }));
+    }
+  }, []);
 
   const fetchUserInfoCpanel = () => {
     dispatch(userCpanelAction.getCpanel.request({ user_id: self.id }));
   };
 
-  const getStatTypesNameById = id => {
-    return <>{statTypes.find(item => item.id == id)?.name}</>;
-  };
+  const fetchStatusStatistics = useCallback(() => {
+    dispatch(leadsAction.getStatusStatistics.request());
+  }, []);
 
-  const handleClick = type => {
+  const handleClick = (type, statusId) => {
     if (type == 'warm-up') {
       router.push({
         pathname: '/users',
@@ -85,13 +135,100 @@ const Dashboard = () => {
         pathname: '/users',
         hash: stringify({ service_offer: true })
       });
+    } else if (type == 'sales-lead') {
+      router.push({
+        pathname: '/leads',
+        hash: stringify({ sales_lead: true })
+      });
+    } else if (type == 'status') {
+      router.push({
+        pathname: '/leads',
+        hash: stringify({ status: true, statusId: statusId })
+      });
+    } else if (type == 'task-quantity') {
+      router.push({
+        pathname: '/user-task',
+        hash: stringify({
+          site_id: SiteIds.Muaban,
+          manage_id: result.user_id,
+          full_name: result.full_name,
+          phone: result.phone
+        })
+      });
     }
   };
 
+  const TableDesign = ({ title, data }) => {
+    return (
+      <>
+        <Stack
+          direction="row"
+          pl={4}
+          pt={1}
+          spacing={2}
+          alignItems="center"
+          key={title}
+        >
+          <FontStyle>{title}</FontStyle>
+
+          {data[0].stat_type_id == AccountWarm ? (
+            <IconButton onClick={() => handleClick('warm-up')}>
+              <ArrowForwardIosIcon />
+            </IconButton>
+          ) : data[0].stat_type_id == AccountT1 ? (
+            <IconButton onClick={() => handleClick('service-offer')}>
+              <ArrowForwardIosIcon />
+            </IconButton>
+          ) : (
+            ''
+          )}
+        </Stack>
+
+        <Stack ml={6} mr={2} pb={1}>
+          <TableContainer>
+            <Table>
+              <TableHead>
+                <TableCellStyle>Ngày</TableCellStyle>
+                {result?.is_sales_lead ? (
+                  <TableCellStyle>Số tài khoản đã làm</TableCellStyle>
+                ) : result?.is_sales_account ? (
+                  <>
+                    <TableCellStyle>Số tài khoản chưa làm</TableCellStyle>
+                    <TableCellStyle>Tổng tài khoản</TableCellStyle>
+                  </>
+                ) : (
+                  ''
+                )}
+              </TableHead>
+
+              {data.map(item => (
+                <TableBody>
+                  <TableCell align="center">{item.stat_time_display}</TableCell>
+                  {result?.is_sales_lead ? (
+                    <TableCell align="center">{item.quantity}</TableCell>
+                  ) : result?.is_sales_account ? (
+                    <>
+                      <TableCell align="center">{item.quantity}</TableCell>
+                      <TableCell align="center">
+                        {item.quantity_total}
+                      </TableCell>
+                    </>
+                  ) : (
+                    ''
+                  )}
+                </TableBody>
+              ))}
+            </Table>
+          </TableContainer>
+        </Stack>
+      </>
+    );
+  };
+
   return (
-    <Stack spacing={2} direction="row" height={'auto'}>
+    <Stack spacing={2} direction={isMobile ? 'column' : 'row'} height={'auto'}>
       {/** Information */}
-      <Stack width="30%">
+      <Stack width={!isMobile ? '35%' : '100%'}>
         <Stack sx={{ background: 'white', borderRadius: '10px', boxShadow: 3 }}>
           <List disablePadding>
             <ListTitle>
@@ -103,7 +240,7 @@ const Dashboard = () => {
               />
             </ListTitle>
 
-            <Stack direction="row" ml={4} spacing={8}>
+            <Stack direction="row" ml={4} mr={2} justifyContent="space-between">
               <Stack>
                 <Typography variant="subtitle1">
                   Tên: {result?.full_name}
@@ -124,74 +261,94 @@ const Dashboard = () => {
           </List>
         </Stack>
 
-        <Stack
-          mt={2}
-          sx={{ background: 'white', borderRadius: '10px', boxShadow: 3 }}
-        >
-          <List disablePadding>
-            <ListTitle>
-              <DateRangeIcon sx={{ mr: 1 }} />
+        {Object.entries(statStaffs).length > 0 && (
+          <Stack
+            mt={2}
+            sx={{ background: 'white', borderRadius: '10px', boxShadow: 3 }}
+          >
+            <List disablePadding>
+              <ListTitle>
+                <WorkIcon sx={{ mr: 1 }} />
 
-              <ListItemText
-                primary="Công việc"
-                primaryTypographyProps={{ fontWeight: 600, fontSize: '18px' }}
-              />
-            </ListTitle>
+                <ListItemText
+                  primary="Công việc đã làm trong 7 ngày"
+                  primaryTypographyProps={{
+                    fontWeight: 600,
+                    fontSize: '18px'
+                  }}
+                />
 
-            <Collapse in={true} unmountOnExit>
-              {statStaffs &&
-                statStaffs.map(item => {
-                  return (
-                    <List disablePadding>
-                      <Stack
-                        direction="row"
-                        pl={4}
-                        spacing={2}
-                        alignItems="center"
-                      >
-                        <FontStyle>
-                          {item.stat_type_id === AccountWarm
-                            ? getStatTypesNameById(AccountWarm)
-                            : item.stat_type_id === AccountT1
-                            ? getStatTypesNameById(AccountT1)
-                            : ''}
-                        </FontStyle>
+                {result?.is_sales_lead && (
+                  <IconButton onClick={() => handleClick('task-quantity')}>
+                    <ArrowForwardIosIcon />
+                  </IconButton>
+                )}
+              </ListTitle>
+              {Object.entries(statStaffs).map(([key, value]) => {
+                return <TableDesign title={key} data={value} />;
+              })}
+            </List>
+          </Stack>
+        )}
 
-                        {item.stat_type_id == AccountWarm ? (
-                          <IconButton onClick={() => handleClick('warm-up')}>
-                            <OpenInNewIcon />
-                          </IconButton>
-                        ) : item.stat_type_id == AccountT1 ? (
+        {result && result.is_sales_lead && (
+          <Stack
+            mt={2}
+            sx={{ background: 'white', borderRadius: '10px', boxShadow: 3 }}
+          >
+            <List disablePadding>
+              <ListTitle>
+                <VerifiedIcon sx={{ mr: 1 }} />
+
+                <ListItemText
+                  primary="Trạng thái Lead trong 30 ngày"
+                  primaryTypographyProps={{
+                    fontWeight: 600,
+                    fontSize: '18px'
+                  }}
+                />
+
+                <IconButton onClick={() => handleClick('sales-lead')}>
+                  <ArrowForwardIosIcon />
+                </IconButton>
+              </ListTitle>
+
+              <Stack ml={4}>
+                <Stack direction="row" flexWrap="wrap">
+                  {response &&
+                    response.map((item, index) => {
+                      return (
+                        <Stack direction="row" alignItems="center" key={index}>
+                          <Typography variant="subtitle1" key={item.status_id}>
+                            {item.status_name}: {item.quantity}
+                          </Typography>
                           <IconButton
-                            onClick={() => handleClick('service-offer')}
+                            onClick={() =>
+                              handleClick('status', item.status_id)
+                            }
+                            sx={{ mr: 1 }}
                           >
-                            <OpenInNewIcon />
+                            <ArrowForwardIosIcon fontSize="medium" />
                           </IconButton>
-                        ) : (
-                          ''
-                        )}
-                      </Stack>
+                        </Stack>
+                      );
+                    })}
+                </Stack>
 
-                      <Stack ml={6}>
-                        <Typography variant="subtitle1">
-                          Từ {formatDateTime(startDay, timeDateFormat)} đến{' '}
-                          {formatDateTime(endDay, timeDateFormat)}
-                        </Typography>
-
-                        <Typography variant="subtitle1">
-                          Số lượng: {item.quantity_display}
-                        </Typography>
-                      </Stack>
-                    </List>
-                  );
-                })}
-            </Collapse>
-          </List>
-        </Stack>
+                {totalStatusStatistics > 0 && (
+                  <Typography variant="subtitle1">
+                    <span style={{ fontWeight: 'bold' }}>Tổng: </span>
+                    {totalStatusStatistics}
+                  </Typography>
+                )}
+              </Stack>
+            </List>
+          </Stack>
+        )}
       </Stack>
 
       {/** Anything else */}
-      <Stack width="70%"></Stack>
+      <Stack width={!isMobile ? '65%' : '100%'}></Stack>
     </Stack>
   );
 };

@@ -3,7 +3,6 @@ import Head from 'next/head';
 import {
   BackdropLoading,
   ButtonMain,
-  ButtonSecondary,
   Confirmation,
   CustomButton,
   SimpleTable
@@ -20,6 +19,7 @@ import { toast } from 'react-toastify';
 import styled from 'styled-components';
 
 const defaultLimit = 20;
+const Transfer = 153;
 
 const defaultValues = {
   offset: 0,
@@ -52,8 +52,6 @@ const ActionLeads = () => {
 
   const [idToDelete, setIdToDelete] = useState(null);
   const [openConfirmation, setOpenConfirmation] = useState(false);
-  const [leadId, setLeadId] = useState();
-  const [userId, setUserId] = useState();
   const [isUser, setIsUser] = useState();
   const [siteId, setSiteId] = useState();
   const [phoneForFetchData, setPhoneForFetchData] = useState();
@@ -63,29 +61,41 @@ const ActionLeads = () => {
     defaultValues
   });
 
+  const {
+    lead_id,
+    phone,
+    user_id,
+    is_user,
+    site_id,
+    full_name,
+    manage_id,
+    status_id
+  } = parse(location.hash, { parseBooleans: true });
+
   //-----------Effects----------
   useEffect(() => {
     if (location.hash) {
-      const { lead_id, phone, user_id, is_user, site_id, full_name } = parse(
-        location.hash
-      );
       if (lead_id) {
         getLead(lead_id);
       }
       if (user_id) {
         getUserInfo(user_id);
       }
-      setLeadId(+lead_id);
-      setUserId(+user_id);
       setIsUser(is_user);
       setSiteId(site_id);
       setPhoneForFetchData(phone);
       setFullName(full_name);
 
-      if (is_user) {
-        if (user_id) getUserTasks(+user_id);
-      } else {
-        if (lead_id) getUserTasks(+lead_id, false);
+      if (user_id) {
+        getUserTasks(+user_id);
+      }
+
+      if (lead_id) {
+        getUserTasks(+lead_id);
+      }
+
+      if (manage_id) {
+        getUserTasks(+manage_id);
       }
     }
   }, []);
@@ -98,15 +108,18 @@ const ActionLeads = () => {
     }
   }, [userTaskMessage.type]);
 
-  useEffect(() => {
-    if (deleteSuccess) {
-      if (isUser) {
-        getUserTasks(userId);
-      } else {
-        getUserTasks(leadId, false);
-      }
-    }
-  }, [deleteSuccess]);
+  {
+    /** Tạm thời khóa chức năng [Xóa] */
+  }
+  // useEffect(() => {
+  //   if (deleteSuccess) {
+  //     if (isUser) {
+  //       getUserTasks(userId);
+  //     } else {
+  //       getUserTasks(leadId, false);
+  //     }
+  //   }
+  // }, [deleteSuccess]);
 
   useEffect(() => {
     handleClean();
@@ -121,22 +134,33 @@ const ActionLeads = () => {
     dispatch(userAction.getById.request({ id }));
   };
 
-  const getUserTasks = (id, isUser = true, isTotal = true) => {
+  const getUserTasks = (id, isTotal = true) => {
     setValue('offset', 0);
 
-    if (isUser) {
+    if (user_id) {
       dispatch(
         userTaskAction.getUserTasks.request({
-          id: id,
+          user_id: id,
           offset: 0,
-          limit: defaultLimit,
-          is_user: isUser
+          limit: defaultLimit
         })
       );
-    } else {
+    }
+
+    if (lead_id) {
       dispatch(
         userTaskAction.getUserTasks.request({
-          id: id,
+          lead_id: id,
+          offset: 0,
+          limit: defaultLimit
+        })
+      );
+    }
+
+    if (manage_id) {
+      dispatch(
+        userTaskAction.getUserTasks.request({
+          manage_id: id,
           offset: 0,
           limit: defaultLimit
         })
@@ -144,19 +168,30 @@ const ActionLeads = () => {
     }
 
     if (isTotal) {
-      if (isUser) {
+      if (user_id) {
         dispatch(
           userTaskAction.getTotalUserTasks.request({
-            id: id,
+            user_id: id,
             offset: 0,
-            limit: defaultLimit,
-            is_user: isUser
+            limit: defaultLimit
           })
         );
-      } else {
+      }
+
+      if (lead_id) {
         dispatch(
           userTaskAction.getTotalUserTasks.request({
-            id: id,
+            lead_id: id,
+            offset: 0,
+            limit: defaultLimit
+          })
+        );
+      }
+
+      if (manage_id) {
+        dispatch(
+          userTaskAction.getTotalUserTasks.request({
+            manage_id: id,
             offset: 0,
             limit: defaultLimit
           })
@@ -168,19 +203,30 @@ const ActionLeads = () => {
   const handleChange = () => {
     return v => {
       setValue('offset', (v - 1) * defaultLimit);
-      if (isUser) {
+      if (user_id) {
         dispatch(
           userTaskAction.getUserTasks.request({
-            id: userId,
+            user_id: +user_id,
             offset: (v - 1) * defaultLimit,
-            limit: defaultLimit,
-            is_user: isUser
+            limit: defaultLimit
           })
         );
-      } else {
+      }
+
+      if (lead_id) {
         dispatch(
           userTaskAction.getUserTasks.request({
-            id: leadId,
+            lead_id: +lead_id,
+            offset: (v - 1) * defaultLimit,
+            limit: defaultLimit
+          })
+        );
+      }
+
+      if (manage_id) {
+        dispatch(
+          userTaskAction.getUserTasks.request({
+            manage_id: +manage_id,
             offset: (v - 1) * defaultLimit,
             limit: defaultLimit
           })
@@ -194,17 +240,24 @@ const ActionLeads = () => {
       router.push({
         pathname: '/user-task/add',
         hash: stringify({
-          user_id: userId,
+          user_id: user_id,
           site_id: siteId,
           is_user: isUser,
           full_name: fullName,
-          phone: phoneForFetchData
+          phone: phoneForFetchData,
+          is_account: true,
+          status_id: status_id
         })
       });
     } else {
       router.push({
         pathname: '/user-task/add',
-        hash: stringify({ lead_id: leadId, site_id: siteId })
+        hash: stringify({
+          lead_id: lead_id,
+          site_id: siteId,
+          is_lead: true,
+          status_id: status_id
+        })
       });
     }
   };
@@ -217,11 +270,13 @@ const ActionLeads = () => {
         pathname: '/user-task/edit',
         hash: stringify({
           id: id,
-          user_id: userId,
+          user_id: user_id,
           task_type_id: task_type_id,
           task_status_id: task_status_id,
           phone: phoneForFetchData,
-          is_user: isUser
+          is_user: isUser,
+          is_account: true,
+          status_id: status_id
         })
       });
     } else {
@@ -229,31 +284,33 @@ const ActionLeads = () => {
         pathname: '/user-task/edit',
         hash: stringify({
           id: id,
-          lead_id: leadId,
+          lead_id: lead_id,
           task_type_id: task_type_id,
           task_status_id: task_status_id,
-          phone: phoneForFetchData
+          phone: phoneForFetchData,
+          is_lead: true,
+          status_id: status_id
         })
       });
     }
   };
 
   const onBack = () => {
-    if (isUser) {
-      router.back();
-    } else {
+    if (lead_id) {
       router.push({
         pathname: '/leads/detail',
-        hash: stringify({ id: leadId })
+        hash: stringify({ id: lead_id })
       });
+    } else {
+      router.back();
     }
   };
 
-  //Delete
-  const onDelete = id => {
-    setIdToDelete(id);
-    setOpenConfirmation(true);
-  };
+  //Delete\
+  // const onDelete = id => {
+  //   setIdToDelete(id);
+  //   setOpenConfirmation(true);
+  // };
 
   const onConfirmDelete = id => {
     setOpenConfirmation(false);
@@ -261,14 +318,14 @@ const ActionLeads = () => {
     if (isUser) {
       dispatch(
         userTaskAction.deleteUserTask.request({
-          task_user_id: userId,
+          task_user_id: user_id,
           id: id,
           is_user: isUser
         })
       );
     } else {
       dispatch(
-        userTaskAction.deleteUserTask.request({ lead_id: leadId, id: id })
+        userTaskAction.deleteUserTask.request({ lead_id: lead_id, id: id })
       );
     }
   };
@@ -291,6 +348,7 @@ const ActionLeads = () => {
         spacing={2}
       >
         <ButtonMain content="Sửa" onClick={() => onEdit(item)} />
+
         {/** Tạm thời đóng chức năng [Xóa] */}
         {/* <ButtonSecondary content="Xóa" onClick={() => onDelete(item.id)} /> */}
       </Stack>
@@ -299,6 +357,9 @@ const ActionLeads = () => {
 
   const columns = [
     { id: 'index', label: 'Stt', minWidth: 20 },
+    { id: 'phone', label: 'Số điện thoại', minWidth: 70 },
+    { id: 'task_type_name', label: 'Loại công việc', minWidth: 70 },
+    { id: 'task_status_name', label: 'Trạng thái', minWidth: 50 },
     { id: 'title', label: 'Tiêu đề', minWidth: 70 },
     {
       id: 'content',
@@ -307,10 +368,10 @@ const ActionLeads = () => {
     },
     {
       id: 'updated',
-      label: 'Ngày tạo',
+      label: 'Ngày cập nhật',
       minWidth: 100,
       render: item => {
-        return <>{formatDateTime(item.created)}</>;
+        return <>{formatDateTime(item.updated)}</>;
       }
     },
     {
@@ -326,6 +387,35 @@ const ActionLeads = () => {
       label: 'Thao tác',
       align: 'right',
       render: item => renderFunction(item)
+    }
+  ];
+
+  const columnsManage = [
+    { id: 'index', label: 'Stt', minWidth: 20 },
+    { id: 'phone', label: 'Số điện thoại', minWidth: 70 },
+    { id: 'task_type_name', label: 'Loại công việc', minWidth: 70 },
+    { id: 'task_status_name', label: 'Trạng thái', minWidth: 50 },
+    { id: 'title', label: 'Tiêu đề', minWidth: 70 },
+    {
+      id: 'content',
+      label: 'Nội dung',
+      minWidth: 100
+    },
+    {
+      id: 'updated',
+      label: 'Ngày cập nhật',
+      minWidth: 100,
+      render: item => {
+        return <>{formatDateTime(item.updated)}</>;
+      }
+    },
+    {
+      id: 'manage_by',
+      label: 'Người quản lý',
+      minWidth: 70,
+      render: item => {
+        return <>{item.manage_by ? item.manage_by : item.manage_id}</>;
+      }
     }
   ];
 
@@ -347,15 +437,18 @@ const ActionLeads = () => {
             onClick={onBack}
           />
 
-          <CustomButton
-            content="Thêm mới"
-            theme="buttonCreateSm"
-            onClick={onAdd}
-          />
+          {is_user && (
+            <CustomButton
+              content="Thêm mới"
+              theme="buttonCreateSm"
+              onClick={onAdd}
+              disabled={status_id == Transfer}
+            />
+          )}
         </Stack>
 
         <h2>Thông tin tài khoản</h2>
-        {leadId ? (
+        {lead_id ? (
           <Stack mt={1} spacing={{ xs: 1, sm: 2, md: 2 }} direction="row">
             <FontStyleTitle>
               Họ và tên:
@@ -375,7 +468,7 @@ const ActionLeads = () => {
           ''
         )}
 
-        {userId ? (
+        {user_id ? (
           <Stack mt={1} spacing={{ xs: 1, sm: 2, md: 2 }} direction="row">
             <FontStyleTitle>
               Họ và tên:
@@ -402,7 +495,7 @@ const ActionLeads = () => {
         >
           <SimpleTable
             rows={userTasks}
-            columns={columns}
+            columns={is_user ? columns : columnsManage}
             count={Math.ceil(total / defaultLimit)}
             page={1 + Math.floor(watch('offset') / defaultLimit)}
             total={total}

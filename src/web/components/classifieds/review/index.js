@@ -46,7 +46,12 @@ import Link from 'next/link';
 import { WarningMessageWrapper } from './styles';
 import WarningIcon from '@mui/icons-material/Warning';
 import useGetUsernameById from 'hooks/useGetUsernameById';
-import { getStatus, getProcessState, getServices } from 'utils/util';
+import {
+  getStatus,
+  getProcessState,
+  getServices,
+  createMarkup
+} from 'utils/util';
 import FiberManualRecord from '@mui/icons-material/FiberManualRecord';
 import { BreadCrumb, Page } from 'components/layout/common';
 import { useIsMobile } from 'hooks';
@@ -477,7 +482,6 @@ const ReviewClassified = () => {
                 )}
               />
             </Stack>
-
             <Stack spacing={defaultSpacing} direction="row">
               <FormControl sx={defaultSx} size={defaultSize}>
                 <InputLabel id="city_id_label">Tỉnh/thành</InputLabel>
@@ -523,7 +527,6 @@ const ReviewClassified = () => {
                 />
               </FormControl>
             </Stack>
-
             <Stack spacing={defaultSpacing}>
               <Controller
                 name="title"
@@ -590,7 +593,6 @@ const ReviewClassified = () => {
                 )}
               />
             </Stack>
-
             <Stack spacing={defaultSpacing} direction="row">
               <Controller
                 name="contact_name"
@@ -622,7 +624,6 @@ const ReviewClassified = () => {
                 />
               </FormControl>
             </Stack>
-
             <Stack spacing={defaultSpacing} direction="row">
               <Controller
                 name="updated_by"
@@ -654,7 +655,6 @@ const ReviewClassified = () => {
                 )}
               />
             </Stack>
-
             <Stack spacing={defaultSpacing} direction="row">
               <Controller
                 name="created_by"
@@ -686,7 +686,6 @@ const ReviewClassified = () => {
                 )}
               />
             </Stack>
-
             <Stack spacing={defaultSpacing} direction="row">
               <Controller
                 name="processed_by"
@@ -718,6 +717,15 @@ const ReviewClassified = () => {
                 )}
               />
             </Stack>
+
+            {watch('error_message') && (
+              <div style={{ color: 'red' }}>
+                <span style={{ fontWeight: 'bold' }}>Lỗi duyệt từ Bot:</span>
+                <div
+                  dangerouslySetInnerHTML={createMarkup(watch('error_message'))}
+                />
+              </div>
+            )}
 
             {/* Lỗi tin đăng. */}
             {!isMobile

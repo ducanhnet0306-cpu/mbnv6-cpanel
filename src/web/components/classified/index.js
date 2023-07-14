@@ -64,8 +64,6 @@ import { UrlConst } from 'resources';
 import { PostTimeDialog } from './post-time-dialog';
 import { useGetCityName, useIsMobile } from 'hooks';
 import RenderCardMobile from 'components/common/card-design';
-import KeyboardDoubleArrowDownIcon from '@mui/icons-material/KeyboardDoubleArrowDown';
-import KeyboardDoubleArrowUpIcon from '@mui/icons-material/KeyboardDoubleArrowUp';
 import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
 import FilterButton from 'components/common/filter-button';
 
@@ -99,7 +97,7 @@ const dateTypes = [
   { value: 'created', label: 'Ngày tạo' },
   { value: 'upLatest', label: 'Ngày đăng' },
   { value: 'updated', label: 'Ngày sửa' },
-  { value: 'service_end', label: 'Ngày hết hạn dịch vụ' }
+  { value: 'service_end', label: 'Ngày T, T+1' }
 ];
 
 const keywordTypes = [
@@ -230,6 +228,14 @@ const Classified = ({ isClassifiedWaitForReview }) => {
   let cityItems = cities || [];
 
   useEffect(() => {
+    if (rangeDate !== undefined) {
+      setValue('start_date', rangeDate.beginDate);
+      setValue('end_date', rangeDate.endDate);
+      setValue('key_date', rangeDate.keyDate);
+    }
+  }, [rangeDate]);
+
+  useEffect(() => {
     if (refesh == true) {
       const data = getValues();
       fetchClassifieds(data, data.offset, data.limit);
@@ -249,6 +255,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
 
   useEffect(() => {
     const dataFilter = localStorage.getItem(FilterKeys.Classifieds);
+    const data = getValues();
     if (location.hash) {
       let notFetchData = false;
       let params = parseHashLocation(location.hash, ['keyword']);
@@ -274,7 +281,18 @@ const Classified = ({ isClassifiedWaitForReview }) => {
       } else {
         setRangeDate(defaultRangeDate);
       }
-      fetchClassifieds(params, params.offset, params.limit);
+
+      if (params.user_id) {
+        fetchClassifieds(
+          { ...data, keyword_type: 'userId', keyword: params.user_id },
+          0,
+          defaultLimit
+        );
+
+        reset({ ...data, keyword_type: 'userId', keyword: params.user_id });
+      } else {
+        fetchClassifieds(params, params.offset, params.limit);
+      }
     } else if (isClassifiedWaitForReview) {
       fetchClassifieds();
     } else if (dataFilter) {
@@ -328,14 +346,6 @@ const Classified = ({ isClassifiedWaitForReview }) => {
   }, [getCategoryConfig]);
 
   useEffect(() => {
-    if (rangeDate !== undefined) {
-      setValue('start_date', rangeDate.beginDate);
-      setValue('end_date', rangeDate.endDate);
-      setValue('key_date', rangeDate.keyDate);
-    }
-  }, [rangeDate]);
-
-  useEffect(() => {
     if (userId !== undefined && getUserId === true) {
       setValue('keyword_type', 'userId');
       setValue('keyword', userId);
@@ -380,17 +390,8 @@ const Classified = ({ isClassifiedWaitForReview }) => {
   const onUpdateService = id =>
     dispatch(classifiedAction.queueUpdateClassifiedService.request({ id }));
 
-  const changeColor = serviceEnd => {
-    const getTimesServiceEnd = new Date(serviceEnd).getTime();
-    if (getTimesServiceEnd > Date.now()) {
-      return 'red';
-    } else {
-      return 'gray';
-    }
-  };
-
   const columns = [
-    { label: 'STT', id: 'index', align: 'center', minWidth: 10 },
+    { label: 'STT', id: 'index', align: 'center', width: 10 },
     {
       id: 'content',
       label: 'Nội Dung',
@@ -426,22 +427,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
               variant="subtitle1"
               sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
             >
-              {isShow ? (
-                <p>{row.body}</p>
-              ) : (
-                <Truncate line="5">
-                  <p>{row.body}</p>
-                </Truncate>
-              )}
-              <Stack alignItems="center" justifyContent="center">
-                <Button color="primary" type="submit" onClick={handleShow}>
-                  {isShow ? (
-                    <KeyboardDoubleArrowUpIcon fontSize="large" />
-                  ) : (
-                    <KeyboardDoubleArrowDownIcon fontSize="large" />
-                  )}
-                </Button>
-              </Stack>
+              <Truncate line="5" data={row.body} />
             </Typography>
           </>
         );
@@ -476,7 +462,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
 
                     <Typography
                       variant="subtitle2"
-                      color={() => changeColor(row.service_end)}
+                      color={row.service_end_color}
                     >
                       Ngày dịch vụ đến: {formatDateTime(row.service_end)}
                     </Typography>
@@ -694,10 +680,6 @@ const Classified = ({ isClassifiedWaitForReview }) => {
       id: 'content',
       minWidth: 150,
       render: (row, index) => {
-        const [isShow, setIsShow] = useState(false);
-        function handleShow() {
-          setIsShow(!isShow);
-        }
         return (
           <>
             <Typography
@@ -724,16 +706,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
               variant="subtitle1"
               sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
             >
-              {isShow ? (
-                <p>{row.body}</p>
-              ) : (
-                <Truncate line="5">
-                  <p>{row.body}</p>
-                </Truncate>
-              )}
-              <Button color="primary" type="submit" onClick={handleShow}>
-                {isShow ? 'Thu gọn' : 'Xem thêm  '}
-              </Button>
+              <Truncate line="5" data={row.body} />
             </Typography>
           </>
         );
@@ -791,7 +764,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
 
                     <Typography
                       variant="subtitle1"
-                      color={() => changeColor(row.service_end)}
+                      color={row.service_end_color}
                     >
                       Ngày dịch vụ đến {formatDateTime(row.service_end)}
                     </Typography>

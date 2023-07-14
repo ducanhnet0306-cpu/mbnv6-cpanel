@@ -7,6 +7,9 @@ export const transAction = {
   transfer: { ...createRequestTypes('TRANS_TRANSFER') },
   getTransaction: { ...createRequestTypes('TRANS_GET_TRANSACTION') },
   getTransactions: { ...createRequestTypes('TRANS_GET_TRANSACTIONS') },
+  getLatestTransaction: {
+    ...createRequestTypes('TRANS_GET_LATEST_TRANSACTIONS')
+  },
 
   // Saga watchers.
   saga: {
@@ -16,7 +19,8 @@ export const transAction = {
         saga.watchGetUserByPhone,
         saga.watchTransfer,
         saga.watchGetTransaction,
-        saga.watchGetTransactions
+        saga.watchGetTransactions,
+        saga.watchGetLatestTransaction
       ];
 
       yield utilAction.watchAll(items);
@@ -36,6 +40,13 @@ export const transAction = {
 
     *watchGetTransactions() {
       yield takeEvery(transAction.getTransactions.REQUEST, getTransactions);
+    },
+
+    *watchGetLatestTransaction() {
+      yield takeEvery(
+        transAction.getLatestTransaction.REQUEST,
+        getLatestTransaction
+      );
     }
   }
 };
@@ -55,4 +66,9 @@ const getTransaction = utilAction.bind(
 const getTransactions = utilAction.bind(
   transAction.getTransactions,
   transServices.getTransactions
+);
+
+const getLatestTransaction = utilAction.bind(
+  transAction.getLatestTransaction,
+  transServices.getLatestTransaction
 );

@@ -182,7 +182,9 @@ const Account = () => {
     mode: 'onBlur'
   });
 
-  const { warm_up, service_offer } = parse(location.hash);
+  const { warm_up, service_offer, phone } = parse(location.hash, {
+    parseBooleans: true
+  });
 
   const fetchUsers = (params, offset, limit) => {
     params.offset = offset;
@@ -268,6 +270,17 @@ const Account = () => {
         endDate: dataFilter.end_date
       });
       reset({ ...dataFilter, job_type: 1 });
+    } else if (phone) {
+      localStorage.setItem(
+        FilterKeys.Users,
+        JSON.stringify({
+          ...data,
+          keyword: phone,
+          offset: 0,
+          limit: defaultLimit
+        })
+      );
+      reset({ ...data, keyword: phone });
     }
   }, []);
 
@@ -276,12 +289,6 @@ const Account = () => {
       setValue('job_type', 0);
     }
   }, [watch('date_type')]);
-
-  // useEffect(() => {
-  //   if (watch('job_type') == '') {
-  //     setValue('job_type', 0)
-  //   }
-  // }, [watch('job_type')])
 
   //fetch data from params save in localStorage
   useEffect(() => {
