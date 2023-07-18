@@ -442,7 +442,7 @@ const LeadsHistoryModify = ({ isAdd }) => {
               />
             )}
 
-            {/* <Stack direction="row">
+            <Stack direction="row">
               <FormControlLabel
                 sx={{ marginRight: '5px' }}
                 control={
@@ -503,7 +503,7 @@ const LeadsHistoryModify = ({ isAdd }) => {
               >
                 {errors.remind_days?.message}
               </Typography>
-            )} */}
+            )}
 
             <Controller
               name="title"

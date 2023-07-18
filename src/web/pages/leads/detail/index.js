@@ -15,7 +15,9 @@ import {
   TableHead,
   TableCell,
   TableBody,
-  TableRow
+  TableRow,
+  FormControlLabel,
+  Checkbox
 } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
@@ -51,6 +53,7 @@ import { useIsMobile } from 'hooks';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import { TabContext, TabList, TabPanel } from '@mui/lab';
 import LinkCustom from 'components/common/link-custom';
+import { getAfterDate } from 'components/common/date-filter/date';
 
 const defaultSize = 'small';
 const defaultLimit = 5;
@@ -544,8 +547,7 @@ const UserTasks = () => {
                     onChange={e => setValue('content', e.target.value)}
                   />
 
-                  {/** [Nhắc nhở tôi] */}
-                  {/* <Stack
+                  <Stack
                     direction="row"
                     alignItems="center"
                     style={{ width: '50%' }}
@@ -609,7 +611,7 @@ const UserTasks = () => {
                     color="red"
                   >
                     {errors.remind_days?.message}
-                  </Typography> */}
+                  </Typography>
 
                   <CustomButton
                     type="submit"
