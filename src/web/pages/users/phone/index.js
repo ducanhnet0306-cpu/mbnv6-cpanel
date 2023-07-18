@@ -23,60 +23,6 @@ import { MSG_TYPES } from 'utils';
 import CheckPhone from 'components/check-phone';
 import { BreadCrumb } from 'components/layout/common';
 
-const columns = (onSetDefaultPhone, onDeleteUserPhone) => [
-  { label: '#', id: 'index', minWidth: 15 },
-  { id: 'id', label: 'ID' },
-  { label: 'Điện thoại', id: 'phone', minWidth: 50 },
-  {
-    label: 'Mặc định',
-    id: 'is_default',
-    minWidth: 20,
-    type: 'checkbox'
-  },
-  {
-    label: 'Xác thực',
-    id: 'is_verified',
-    minWidth: 20,
-    type: 'checkbox'
-  },
-  {
-    label: 'Ngày xác thực',
-    id: 'verified_at',
-    minWidth: 100,
-    render: item => <>{formatDateTime(item.verified_at)}</>
-  },
-  {
-    id: 'commands',
-    label: 'Thao tác',
-    align: 'right',
-    render: item => {
-      const { id, is_default, phone } = item;
-      return (
-        <Stack direction="row" spacing={2} justifyContent="flex-end">
-          <Button
-            variant="outlined"
-            onClick={() => {
-              onSetDefaultPhone(phone);
-            }}
-            disabled={is_default}
-          >
-            Cập nhật làm số chính
-          </Button>
-          <Button
-            variant="outlined"
-            onClick={() => {
-              onDeleteUserPhone(phone);
-            }}
-            disabled={is_default}
-          >
-            Xóa
-          </Button>
-        </Stack>
-      );
-    }
-  }
-];
-
 let userId = undefined;
 
 const Phone = () => {
@@ -85,6 +31,7 @@ const Phone = () => {
   const [openConfirmation, setOpenConfirmation] = useState(false);
   const [openAddPhone, setOpenAddPhone] = useState(false);
   const [phoneToDelete, setPhoneToDelete] = useState(null);
+  const [disabled, setDisabled] = useState(false);
 
   const {
     getUserPhones,
@@ -183,6 +130,68 @@ const Phone = () => {
     }
   }, [addUserPhone.message]);
 
+  useEffect(() => {
+    if (self.is_operator) {
+      setDisabled(true);
+    } else {
+      setDisabled(false);
+    }
+  }, []);
+
+  const columns = (onSetDefaultPhone, onDeleteUserPhone) => [
+    { label: '#', id: 'index', minWidth: 15 },
+    { id: 'id', label: 'ID' },
+    { label: 'Điện thoại', id: 'phone', minWidth: 50 },
+    {
+      label: 'Mặc định',
+      id: 'is_default',
+      minWidth: 20,
+      type: 'checkbox'
+    },
+    {
+      label: 'Xác thực',
+      id: 'is_verified',
+      minWidth: 20,
+      type: 'checkbox'
+    },
+    {
+      label: 'Ngày xác thực',
+      id: 'verified_at',
+      minWidth: 100,
+      render: item => <>{formatDateTime(item.verified_at)}</>
+    },
+    {
+      id: 'commands',
+      label: 'Thao tác',
+      align: 'right',
+      render: item => {
+        const { id, is_default, phone } = item;
+        return (
+          <Stack direction="row" spacing={2} justifyContent="flex-end">
+            <Button
+              variant="outlined"
+              onClick={() => {
+                onSetDefaultPhone(phone);
+              }}
+              disabled={is_default}
+            >
+              Cập nhật làm số chính
+            </Button>
+            <Button
+              variant="outlined"
+              onClick={() => {
+                onDeleteUserPhone(phone);
+              }}
+              disabled={disabled || is_default}
+            >
+              Xóa
+            </Button>
+          </Stack>
+        );
+      }
+    }
+  ];
+
   return (
     <>
       <BreadCrumb
@@ -221,6 +230,7 @@ const Phone = () => {
         variant="outlined"
         onClick={() => setOpenAddPhone(true)}
         sx={{ mt: 1, mb: 1 }}
+        disabled={disabled}
       />
 
       <SimpleTable
