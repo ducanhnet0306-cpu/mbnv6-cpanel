@@ -7,12 +7,7 @@ import {
   DialogTitle,
   Stack
 } from '@mui/material';
-import {
-  CustomButton,
-  DataTable,
-  RenderIsActive,
-  SimpleTable
-} from 'components/common';
+import { CustomButton, SimpleTable } from 'components/common';
 import { formatDateTime } from 'utils';
 import { useDispatch, useSelector } from 'react-redux';
 import { useEffect, useState } from 'react';
