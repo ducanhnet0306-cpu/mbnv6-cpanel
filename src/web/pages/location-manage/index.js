@@ -166,6 +166,7 @@ const LocationManage = () => {
   };
 
   const onConfirmBuildUrl = id => {
+    const data = getValues();
     setOpenBuildUrlConfirmation(false);
     toast.success('Đang thực hiện build url');
     dispatch(
@@ -175,6 +176,7 @@ const LocationManage = () => {
         location_type: watch('location_type')
       })
     );
+    dispatch(locationManageAction.getLocations.request(data));
   };
 
   const onCancelBuildUrl = () => {
@@ -236,7 +238,7 @@ const LocationManage = () => {
               justifyContent="flex-end"
             >
               <ButtonMain
-                content="Build Url"
+                content={locations.is_building ? 'Loading...' : 'Build Url'}
                 size="small"
                 onClick={() => onBuildUrl(item.id)}
               />
