@@ -176,7 +176,7 @@ const LocationManage = () => {
         location_type: watch('location_type')
       })
     );
-    dispatch(locationManageAction.getLocations.request(data));
+    filterData({ ...data, offset: 0 }, true);
   };
 
   const onCancelBuildUrl = () => {
