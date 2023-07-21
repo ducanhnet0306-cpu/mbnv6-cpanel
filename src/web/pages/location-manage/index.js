@@ -241,7 +241,7 @@ const LocationManage = () => {
               justifyContent="flex-end"
             >
               <ButtonMain
-                content={locations.is_building ? 'Loading...' : 'Build Url'}
+                content={item.is_building ? 'Loading...' : 'Build Url'}
                 size="small"
                 onClick={() => onBuildUrl(item.id)}
               />
