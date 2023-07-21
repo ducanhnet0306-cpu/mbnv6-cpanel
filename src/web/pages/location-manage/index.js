@@ -167,15 +167,18 @@ const LocationManage = () => {
 
   const onConfirmBuildUrl = id => {
     const data = getValues();
+    const location = locations.find(location => location.id == id);
     setOpenBuildUrlConfirmation(false);
     toast.success('Đang thực hiện build url');
-    dispatch(
-      locationManageAction.buildUrl.request({
-        location_id: id,
-        district_id: watch('district_id'),
-        location_type: watch('location_type')
-      })
-    );
+    if (location.is_building == false) {
+      dispatch(
+        locationManageAction.buildUrl.request({
+          location_id: id,
+          district_id: watch('district_id'),
+          location_type: watch('location_type')
+        })
+      );
+    }
     filterData({ ...data, offset: 0 }, true);
   };
 
