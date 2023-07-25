@@ -240,9 +240,11 @@ const LocationManage = () => {
               direction="row"
               justifyContent="flex-end"
             >
-              <ButtonMain
+              <CustomButton
                 content={item.is_building ? 'Loading...' : 'Build Url'}
+                sx={{ mb: '1px', mt: '1px' }}
                 size="small"
+                disabled={item.is_building}
                 onClick={() => onBuildUrl(item.id)}
               />
             </Stack>
