@@ -127,9 +127,9 @@ const Phone = () => {
 
   useEffect(() => {
     if (self.is_operator) {
-      setDisabled(true);
-    } else {
       setDisabled(false);
+    } else {
+      setDisabled(true);
     }
   }, []);
 
