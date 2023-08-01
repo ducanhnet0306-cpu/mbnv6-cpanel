@@ -27,6 +27,7 @@ import {
   defaultDateFormat,
   defaultDateMask
 } from 'utils';
+import { endOfDay, startOfDay } from 'date-fns';
 
 const defaultSize = 'small';
 const defaultSpacing = 2;
@@ -158,7 +159,13 @@ const Reward = ({ isAdd }) => {
 
   const onSubmit = data => {
     if (isAdd) {
-      dispatch(rewardAction.addReward.request(data));
+      dispatch(
+        rewardAction.addReward.request({
+          ...data,
+          start_date: startOfDay(data.start_date),
+          end_date: endOfDay(data.end_date)
+        })
+      );
     } else {
       dispatch(rewardAction.updateReward.request(data));
     }
@@ -240,15 +247,6 @@ const Reward = ({ isAdd }) => {
                   label="Ngày bắt đầu"
                   inputFormat={defaultDateFormat}
                   mask={defaultDateMask}
-                  onChange={date => {
-                    if (date !== null && isDateValid(date)) {
-                      const endDate = getValues('end_date');
-                      if (endDate === null) {
-                        setValue('end_date', new Date());
-                      }
-                    }
-                    field.onChange(date);
-                  }}
                   renderInput={params => (
                     <TextField
                       {...params}
@@ -270,15 +268,6 @@ const Reward = ({ isAdd }) => {
                   label="Ngày kết thúc"
                   inputFormat={defaultDateFormat}
                   mask={defaultDateMask}
-                  onChange={date => {
-                    if (date !== null && isDateValid(date)) {
-                      const startDate = getValues('start_date');
-                      if (startDate === null) {
-                        setValue('start_date', new Date());
-                      }
-                    }
-                    field.onChange(date);
-                  }}
                   renderInput={params => (
                     <TextField
                       {...params}
