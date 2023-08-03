@@ -71,7 +71,8 @@ const defaultValues = {
   enabled: true,
   is_sales_lead: false,
   is_sales_account: false,
-  department_id: 209
+  department_id: 209,
+  phone_ext: ''
 };
 
 const departments = [
@@ -124,6 +125,8 @@ export function UsersCpanel() {
   const { result: cpanel } = getCpanel;
 
   let isEdit = user_id >= 0;
+
+  const [isPhoneExtDisable, setIsPhoneExtDisable] = useState(false);
 
   const {
     getValues,
@@ -230,12 +233,21 @@ export function UsersCpanel() {
     }
   }, [watch('is_sales_account')]);
 
+  // check disable phone ext
+  useEffect(() => {
+    if (getCpanel.phone_ext != null) {
+      setIsPhoneExtDisable(true);
+    } else {
+      setIsPhoneExtDisable(false);
+    }
+  }, [watch('is_sales_account')]);
+
   // function
 
   const onSubmit = (data, e) => {
     e.preventDefault();
 
-    const buildParams = { ...data };
+    const buildParams = { ...data, is_update_phone_ext: !isPhoneExtDisable };
     buildParams.user_id = +data.id; // transform to call api
     if (isEdit) dispatch(userCpanelAction.putCpanel.request(buildParams));
     else dispatch(userCpanelAction.addCpanel.request(buildParams));
@@ -314,6 +326,61 @@ export function UsersCpanel() {
             />
 
             <Controller
+              name="phone_ext"
+              control={control}
+              render={({ field: { onChange, onBlur, value, ref } }) => (
+                <TextField
+                  label="Số tổng đài"
+                  onChange={onChange}
+                  onBlur={onBlur}
+                  value={value}
+                  inputRef={ref}
+                  size={defaultSize}
+                  sx={!isMobile ? defaultSx : defaultMaxSx}
+                  disabled={isPhoneExtDisable}
+                />
+              )}
+            />
+          </Stack>
+
+          <Stack
+            gap={2}
+            direction={!isMobile ? 'row' : 'column'}
+            flexWrap="wrap"
+          >
+            <Controller
+              name="nick_name"
+              control={control}
+              render={({ field: { onChange, onBlur, value, ref } }) => (
+                <TextField
+                  label="Biệt danh (nick name)"
+                  onChange={onChange}
+                  onBlur={onBlur}
+                  value={value}
+                  inputRef={ref}
+                  sx={!isMobile ? defaultSx : defaultMaxSx}
+                  size={defaultSize}
+                />
+              )}
+            />
+
+            <Controller
+              name="mobile"
+              control={control}
+              render={({ field: { onChange, onBlur, value, ref } }) => (
+                <TextField
+                  label="Số điện thoại liên hệ"
+                  onChange={onChange}
+                  onBlur={onBlur}
+                  value={value}
+                  inputRef={ref}
+                  sx={!isMobile ? defaultSx : defaultMaxSx}
+                  size={defaultSize}
+                />
+              )}
+            />
+
+            <Controller
               name="full_name"
               control={control}
               render={({ field: { onChange, onBlur, value, ref } }) => (
@@ -354,44 +421,6 @@ export function UsersCpanel() {
                 )}
               />
             </FormControl>
-          </Stack>
-
-          <Stack
-            gap={2}
-            direction={!isMobile ? 'row' : 'column'}
-            flexWrap="wrap"
-          >
-            <Controller
-              name="nick_name"
-              control={control}
-              render={({ field: { onChange, onBlur, value, ref } }) => (
-                <TextField
-                  label="Tên biệt danh"
-                  onChange={onChange}
-                  onBlur={onBlur}
-                  value={value}
-                  inputRef={ref}
-                  sx={!isMobile ? defaultSx : defaultMaxSx}
-                  size={defaultSize}
-                />
-              )}
-            />
-
-            <Controller
-              name="mobile"
-              control={control}
-              render={({ field: { onChange, onBlur, value, ref } }) => (
-                <TextField
-                  label="Số điện thoại liên hệ"
-                  onChange={onChange}
-                  onBlur={onBlur}
-                  value={value}
-                  inputRef={ref}
-                  sx={!isMobile ? defaultSx : defaultMaxSx}
-                  size={defaultSize}
-                />
-              )}
-            />
           </Stack>
           <Stack
             gap={2}
