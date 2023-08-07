@@ -180,6 +180,11 @@ export default function UsersCpanels() {
       { id: 'phone', label: 'Điện thoại', minWidth: 140 },
       { id: 'code', label: 'Mã nhân viên', minWidth: 140 },
       {
+        id: 'phone_ext',
+        label: 'Số tổng đài',
+        minWidth: 170
+      },
+      {
         id: 'user_name',
         label: 'Tên đăng nhập',
         minWidth: 170
@@ -190,29 +195,22 @@ export default function UsersCpanels() {
         minWidth: 170
       },
       {
-        id: 'is_sales',
-        label: 'NVKD',
-        minWidth: 70,
-        align: 'center',
-        type: 'checkbox'
-      },
-      {
         id: 'is_sales_lead',
-        label: 'Lead',
+        label: 'Sale Lead',
         minWidth: 70,
         align: 'center',
         type: 'checkbox'
       },
       {
         id: 'is_sales_account',
-        label: 'Account',
+        label: 'Sale Account',
         minWidth: 70,
         align: 'center',
         type: 'checkbox'
       },
       {
         id: 'enabled',
-        label: 'Trạng thái',
+        label: 'Hiệu lực',
         minWidth: 70,
         align: 'center',
         type: 'checkbox'
