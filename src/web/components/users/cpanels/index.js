@@ -25,7 +25,6 @@ const defaultSize = 'small';
 const defaultSpacing = 2;
 const defaultSx = { width: 300, background: 'white' };
 const defaultMaxSx = { width: '100%', maxWidth: 300, background: 'white' };
-const buttonSx = { width: 'fit-content' };
 
 // Schema
 const shapeCommon = {
@@ -235,12 +234,14 @@ export function UsersCpanel() {
 
   // check disable phone ext
   useEffect(() => {
-    if (getCpanel.phone_ext != null) {
-      setIsPhoneExtDisable(true);
-    } else {
-      setIsPhoneExtDisable(false);
+    if (cpanel) {
+      if (cpanel.phone_ext != null) {
+        setIsPhoneExtDisable(true);
+      } else {
+        setIsPhoneExtDisable(false);
+      }
     }
-  }, [watch('is_sales_account')]);
+  }, [cpanel]);
 
   // function
 
