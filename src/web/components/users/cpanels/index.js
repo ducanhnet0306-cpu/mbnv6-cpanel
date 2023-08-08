@@ -25,7 +25,6 @@ const defaultSize = 'small';
 const defaultSpacing = 2;
 const defaultSx = { width: 300, background: 'white' };
 const defaultMaxSx = { width: '100%', maxWidth: 300, background: 'white' };
-const buttonSx = { width: 'fit-content' };
 
 // Schema
 const shapeCommon = {
