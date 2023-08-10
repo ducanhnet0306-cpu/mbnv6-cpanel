@@ -330,7 +330,7 @@ export function UsersCpanel() {
               name="phone_ext"
               control={control}
               render={({ field: { onChange, onBlur, value, ref } }) => (
-                <TextField
+                <PhoneInput
                   label="Số tổng đài"
                   onChange={onChange}
                   onBlur={onBlur}
