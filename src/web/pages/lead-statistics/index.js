@@ -26,7 +26,8 @@ import {
   formatDateTime,
   DATE_RANGE_TYPES,
   FilterKeys,
-  websites
+  websites,
+  dateStatisticFormat
 } from 'utils';
 import { firstDay, lastDay } from 'components/common/date-filter/date';
 import { useForm } from 'react-hook-form';
@@ -35,12 +36,14 @@ import { leadStatisticsAction, leadsAction } from 'redux/actions';
 import { toast } from 'react-toastify';
 import { stringify } from 'query-string';
 import LinkCustom from 'components/common/link-custom';
+import FileDownloadIcon from '@mui/icons-material/FileDownload';
+import { downloadLink } from 'utils/download';
 
 const defaultLimit = 20;
 const defaultSx = { width: 250, background: 'white' };
 const defaultSize = 'small';
 const defaultSxFilterInput = { width: 550 };
-
+const IDENTITY_API_URL = process.env.MBNV6_API_URL + '/identity/v1/';
 const siteOptions = [{ value: 0, label: 'Tất cả' }, ...websites];
 
 const DateTypes = [
@@ -210,6 +213,27 @@ const leadStatistics = () => {
     return v => {
       fetchData({ ...params, offset: (v - 1) * defaultLimit }, false);
     };
+  };
+
+  const handleDownload = () => {
+    const currentParams = getValues();
+    const statistic_date_start = formatDateTime(
+      rangeDate.beginDate,
+      dateStatisticFormat
+    );
+    const statistic_date_end = formatDateTime(
+      rangeDate.endDate,
+      dateStatisticFormat
+    );
+
+    downloadLink(
+      IDENTITY_API_URL + 'exports/lead-statistics?' + stringify(currentParams),
+      'Thống kê trạng thái [từ ' +
+        statistic_date_start +
+        ' đến ' +
+        statistic_date_end +
+        '].xlsx'
+    );
   };
 
   const onSubmit = data => {
@@ -430,7 +454,12 @@ const leadStatistics = () => {
                 theme="buttonSearchSm"
                 showOnlyStartIcon={isMobile}
               />
-
+              <CustomButton
+                width={70}
+                onClick={handleDownload}
+                disabled={leadStatistics.length <= 0}
+                content={<FileDownloadIcon />}
+              />
               {isMobile && <FilterButton onClick={() => handleOpenModal()} />}
             </Stack>
           </Stack>
