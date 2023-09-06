@@ -580,7 +580,7 @@ const Seos = () => {
 
     downloadLink(
       IDENTITY_API_URL + 'exports/seo?' + stringify(currentParams),
-      'Thống kê danh sách seo.xlsx'
+      'Danh sách SEO.xlsx'
     );
   };
 
