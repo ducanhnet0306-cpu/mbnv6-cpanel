@@ -36,11 +36,14 @@ import { MSG_TYPES } from 'utils';
 import SeoPopupInfo from 'components/seo/seo-popup-info';
 import AddSeoTag from 'components/seo/add-seo-tag';
 import { UrlConst } from 'resources';
+import FileDownloadIcon from '@mui/icons-material/FileDownload';
+import { downloadLink } from 'utils/download';
 
 const defaultSize = 'small';
 const defaultSpacing = 2;
 const defaultSx = { width: 250 };
 const defaultLimit = 20;
+const IDENTITY_API_URL = process.env.MBNV6_API_URL + '/identity/v1/';
 
 const defaultParamsReferTypeFilter = {
   brand_id: 0,
@@ -83,6 +86,11 @@ const keyword_types = [
   { value: 'hashurl', label: 'HashUrl' }
 ];
 
+const site_ids = [
+  { value: 1, label: 'Muaban' },
+  { value: 3, label: 'Vieclam' }
+];
+
 const schema = yup
   .object({
     category_id: yup.number(),
@@ -94,7 +102,8 @@ const schema = yup
     source: yup.number(),
     seo_template_type: yup.number(),
     keyword_type: yup.string(),
-    keyword: yup.string()
+    keyword: yup.string(),
+    site_id: yup.number()
   })
   .required();
 
@@ -111,7 +120,8 @@ const defaultValues = {
   keyword: '',
   page_id: 1,
   active_approve: 0,
-  publish_status: 0
+  publish_status: 0,
+  site_id: site_ids[0].value
 };
 
 const Seos = () => {
@@ -565,6 +575,15 @@ const Seos = () => {
     setAddSeoTagParams(null);
   };
 
+  const handleDownload = () => {
+    const currentParams = getValues();
+
+    downloadLink(
+      IDENTITY_API_URL + 'exports/seo?' + stringify(currentParams),
+      'Thống kê danh sách seo.xlsx'
+    );
+  };
+
   // Render
   const renderPage = item => {
     return (
@@ -783,6 +802,14 @@ const Seos = () => {
                 setParams={setParamsReferTypeFilter}
               />
             )}
+            <SelectFilter
+              label="Website"
+              value={watch('site_id')}
+              onChange={v => setValue('site_id', v)}
+              dataSource={site_ids}
+              sx={!isMobile ? defaultSx : { width: '100%' }}
+              size={defaultSize}
+            />
           </Stack>
 
           {showCategoryFilter && getCategoryConfig.result !== null && (
@@ -936,6 +963,12 @@ const Seos = () => {
                   content="Tìm kiếm"
                   theme="buttonSearchSm"
                   showOnlyStartIcon={isMobile}
+                />
+                <CustomButton
+                  width={70}
+                  onClick={handleDownload}
+                  disabled={!seos?.items.length > 0}
+                  content={<FileDownloadIcon />}
                 />
               </Stack>
             </Stack>

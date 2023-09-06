@@ -124,12 +124,18 @@ const active_approve = [
   }
 ];
 
+const site_ids = [
+  { value: 1, label: 'Muaban' },
+  { value: 3, label: 'Vieclam' }
+];
+
 let defaultInput = {
   category_id: 0,
   city_id: 0,
   district_id: 0,
   refer_type_id: 0,
-  refer_id: 0
+  refer_id: 0,
+  site_id: 1
 };
 
 const Seo = () => {
@@ -231,6 +237,7 @@ const Seo = () => {
       district_id: 0,
       refer_type_id: 0,
       refer_id: 0,
+      site_id: 1,
       params_category_filter: defaultParamsCategoryFilter,
       params_refer_type_filter: defaultParamsReferTypeFilter
     });
@@ -646,6 +653,23 @@ const Seo = () => {
                   onChange={handleChange('approve_status')}
                 >
                   {active_approve.map(option => (
+                    <MenuItem key={option.value} value={option.value}>
+                      {option.label}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+              <FormControl sx={!isMobile ? defaultSx : { width: '100%' }}>
+                <InputLabel id="site_id">Website</InputLabel>
+                <Select
+                  labelId="site_id"
+                  label="Website"
+                  size={defaultSize}
+                  MenuProps={MenuProps}
+                  value={input?.site_id !== undefined ? input.site_id : 1}
+                  onChange={handleChange('site_id')}
+                >
+                  {site_ids.map(option => (
                     <MenuItem key={option.value} value={option.value}>
                       {option.label}
                     </MenuItem>
