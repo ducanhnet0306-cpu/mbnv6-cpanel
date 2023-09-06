@@ -237,7 +237,6 @@ const Seo = () => {
       district_id: 0,
       refer_type_id: 0,
       refer_id: 0,
-      site_id: 1,
       params_category_filter: defaultParamsCategoryFilter,
       params_refer_type_filter: defaultParamsReferTypeFilter
     });
