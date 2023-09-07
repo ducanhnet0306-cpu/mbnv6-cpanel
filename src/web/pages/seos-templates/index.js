@@ -225,6 +225,14 @@ const Seo = () => {
   // Handler.
   const handleChange = value => event => {
     setInput({ ...input, [value]: event.target.value });
+
+    if (value === 'site_id') {
+      dispatch(
+        seoTemplateAction.getPageInitial.request({
+          site_id: event.target.value
+        })
+      );
+    }
   };
 
   const handleCategoryFilter = () => event => {
@@ -333,14 +341,19 @@ const Seo = () => {
       if (params.refer_type_id) {
         setReferType(params.refer_type_id);
       }
-      console.log(params);
+      if (params.site_id) {
+        dispatch(
+          seoTemplateAction.getPageInitial.request({ site_id: params.site_id })
+        );
+      }
+
       setInput({
         ...params
       });
     }
 
     dispatch(seoTemplateAction.getCategoryConfig.request());
-    dispatch(seoTemplateAction.getPageInitial.request());
+    dispatch(seoTemplateAction.getPageInitial.request({ site_id: 1 }));
 
     if (!citiesConfigs) {
       dispatch(cityAction.getCitiesConfig.request());
@@ -494,6 +507,12 @@ const Seo = () => {
       setOpenFilterModal(false);
     }
   }, [isMobile]);
+
+  useEffect(() => {
+    if (seo_pages) {
+      setInput({ ...input, page_id: seo_pages[0]?.id });
+    }
+  }, [seo_pages]);
   // Render
   const renderPage = item => {
     return (
@@ -584,6 +603,23 @@ const Seo = () => {
           mb={2}
         >
           <FormControl sx={!isMobile ? defaultSx : { width: '100%' }}>
+            <InputLabel id="site_id">Website</InputLabel>
+            <Select
+              labelId="site_id"
+              label="Website"
+              size={defaultSize}
+              MenuProps={MenuProps}
+              value={input?.site_id !== undefined ? input.site_id : 1}
+              onChange={handleChange('site_id')}
+            >
+              {site_ids.map(option => (
+                <MenuItem key={option.value} value={option.value}>
+                  {option.label}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+          <FormControl sx={!isMobile ? defaultSx : { width: '100%' }}>
             <InputLabel id="page_id">Trang SEO</InputLabel>
             <Select
               labelId="page_id"
@@ -652,23 +688,6 @@ const Seo = () => {
                   onChange={handleChange('approve_status')}
                 >
                   {active_approve.map(option => (
-                    <MenuItem key={option.value} value={option.value}>
-                      {option.label}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
-              <FormControl sx={!isMobile ? defaultSx : { width: '100%' }}>
-                <InputLabel id="site_id">Website</InputLabel>
-                <Select
-                  labelId="site_id"
-                  label="Website"
-                  size={defaultSize}
-                  MenuProps={MenuProps}
-                  value={input?.site_id !== undefined ? input.site_id : 1}
-                  onChange={handleChange('site_id')}
-                >
-                  {site_ids.map(option => (
                     <MenuItem key={option.value} value={option.value}>
                       {option.label}
                     </MenuItem>

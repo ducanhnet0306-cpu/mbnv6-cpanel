@@ -25,7 +25,8 @@ export const seoServices = {
     return imageUploadApi().upload('articles', formData);
   },
 
-  getPageInitial: () => usePrivateApi().get(`seo/templates/page-initial`),
+  getPageInitial: p =>
+    usePrivateApi().get(`seo/templates/page-initial?${stringify(p)}`),
   publish: p => usePrivateApi().put(`seo/${p.id}/publish`, p),
   getSeoTags: p => usePrivateApi().get(`seo/seo-tags/${p.category_id}`),
   addSeoTags: p => usePrivateApi().post('seo/tag', p),

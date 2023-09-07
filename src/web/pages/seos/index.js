@@ -162,6 +162,7 @@ const Seos = () => {
   const [referTypeCode, setReferTypeCode] = useState('');
   const [showDetail, setShowDetail] = useState(false);
   const [detailSeoId, setDetailSeoId] = useState(null);
+  const [siteId, setSiteId] = useState(1);
 
   const [addSeoTagParams, setAddSeoTagParams] = useState(null);
   const [showAddSeoTag, setShowAddSeoTag] = useState(false);
@@ -298,6 +299,14 @@ const Seos = () => {
     setValue('refer_id', 0);
   };
 
+  const onChangeSite = siteId => {
+    if (siteId > 0) {
+      dispatch(seoAction.getPageInitial.request({ site_id: siteId }));
+      setValue('site_id', siteId);
+      setSiteId(siteId);
+    }
+  };
+
   const fetchData = (params, offset, limit) => {
     params.offset = offset || 0;
     params.limit = limit;
@@ -382,6 +391,12 @@ const Seos = () => {
   }, [isMobile]);
 
   useEffect(() => {
+    if (seo_pages) {
+      setValue('page_id', seo_pages[0]?.id);
+    }
+  }, [seo_pages]);
+
+  useEffect(() => {
     if (location.hash) {
       let params = parse(location.hash, { parseNumbers: true });
 
@@ -410,12 +425,15 @@ const Seos = () => {
       if (params.refer_type_id) {
         setReferType(params.refer_type_id);
       }
+      if (params.site_id) {
+        dispatch(seoAction.getPageInitial.request({ site_id: params.site_id }));
+      }
 
       reset({ ...defaultValues, ...params });
     }
 
     dispatch(seoAction.getCategoryConfig.request());
-    dispatch(seoAction.getPageInitial.request());
+    dispatch(seoAction.getPageInitial.request({ site_id: siteId }));
     dispatch(seoTypeAction.getSeoTypes.request());
 
     if (!citiesConfigs) {
@@ -498,7 +516,7 @@ const Seos = () => {
       }
       setSettingByPageId(page_id || seo_pages[0].id);
     }
-  }, [seo_pages]);
+  }, [seo_pages, siteId]);
 
   useEffect(() => {
     if (message) {
@@ -718,9 +736,17 @@ const Seos = () => {
             sx={{ width: '100%' }}
           >
             <SelectFilter
+              label="Website"
+              value={watch('site_id')}
+              onChange={v => onChangeSite(v)}
+              dataSource={site_ids}
+              sx={!isMobile ? defaultSx : { width: '100%' }}
+              size={defaultSize}
+            />
+            <SelectFilter
               label="Trang SEO"
               value={watch('page_id')}
-              onChange={handleCategoryFilter}
+              onChange={v => handleCategoryFilter(v)}
               dataSource={seo_pages}
               sx={!isMobile ? defaultSx : { width: '100%' }}
               size={defaultSize}
@@ -802,14 +828,6 @@ const Seos = () => {
                 setParams={setParamsReferTypeFilter}
               />
             )}
-            <SelectFilter
-              label="Website"
-              value={watch('site_id')}
-              onChange={v => setValue('site_id', v)}
-              dataSource={site_ids}
-              sx={!isMobile ? defaultSx : { width: '100%' }}
-              size={defaultSize}
-            />
           </Stack>
 
           {showCategoryFilter && getCategoryConfig.result !== null && (
