@@ -258,6 +258,7 @@ export const CellTypes = {
 export const SendOtpGateways = [
   { label: 'ZALO OA', value: 'ZALOOA' },
   { label: 'ZNS', value: 'ZNS' },
+  { label: 'VOICE', value: 'VOICE' },
   { label: 'SMS', value: 'SMS' },
   { label: 'SIM', value: 'SIM' }
 ];
