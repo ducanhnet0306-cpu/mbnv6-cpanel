@@ -589,11 +589,10 @@ const Seos = () => {
 
   useEffect(() => {
     let params = getValues();
-    if (getSeoExportStatus?.exportStatus !== 2) {
-      intervalID = setInterval(() => {
-        dispatch(seoAction.getSeoExportStatus.request({ ...params }));
-      }, 10000);
-    }
+    intervalID = setInterval(() => {
+      dispatch(seoAction.getSeoExportStatus.request({ ...params }));
+    }, 10000);
+
     return () => clearInterval(intervalID);
   }, [getSeoExportStatus]);
 
