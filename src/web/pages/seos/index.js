@@ -129,7 +129,7 @@ const Seos = () => {
   const isMobile = useIsMobile();
   const getCityName = useGetCityName();
   const router = useRouter();
-
+  let intervalID;
   const [referType, setReferType] = useState('');
   const [filter, setFilter] = useState([]);
   const [openFilterModal, setOpenFilterModal] = useState(false);
@@ -146,8 +146,15 @@ const Seos = () => {
   // paramsReferTypeFilter lưu thông tin của brand_id và model_id trường hợp có hiện thị brand và model.
   const [paramsReferTypeFilter, setParamsReferTypeFilter] = useState(null);
 
-  const { pageInitial, seos, loading, message, getCategoryConfig, applySeo } =
-    useSelector(state => state.seo);
+  const {
+    pageInitial,
+    seos,
+    loading,
+    message,
+    getCategoryConfig,
+    applySeo,
+    getSeoExportStatus
+  } = useSelector(state => state.seo);
   const { seo_pages, refer_types } = pageInitial;
   const {
     citiesConfig: { citiesConfigs }
@@ -324,6 +331,7 @@ const Seos = () => {
       { shallow: true }
     );
     dispatch(seoAction.getSeos.request({ ...params }));
+    dispatch(seoAction.getSeoExportStatus.request({ ...params }));
   };
 
   function onPageChange(page) {
@@ -579,6 +587,16 @@ const Seos = () => {
     }
   }, [publish]);
 
+  useEffect(() => {
+    let params = getValues();
+    if (getSeoExportStatus?.exportStatus !== 2) {
+      intervalID = setInterval(() => {
+        dispatch(seoAction.getSeoExportStatus.request({ ...params }));
+      }, 10000);
+    }
+    return () => clearInterval(intervalID);
+  }, [getSeoExportStatus]);
+
   const onSubmit = values => {
     fetchData(values, 0, defaultLimit);
   };
@@ -595,7 +613,6 @@ const Seos = () => {
 
   const handleDownload = () => {
     const currentParams = getValues();
-
     downloadLink(
       IDENTITY_API_URL + 'exports/seo?' + stringify(currentParams),
       'Danh sách SEO.xlsx'
@@ -984,8 +1001,21 @@ const Seos = () => {
                 />
                 <CustomButton
                   width={70}
+                  sx={
+                    getSeoExportStatus?.exportStatus == 2
+                      ? {
+                          backgroundColor: 'red',
+                          '&:hover': {
+                            backgroundColor: '#AA3C3C'
+                          }
+                        }
+                      : ''
+                  }
                   onClick={handleDownload}
-                  disabled={!seos?.items.length > 0}
+                  disabled={
+                    !seos?.items.length > 0 ||
+                    getSeoExportStatus?.exportStatus != 2
+                  }
                   content={<FileDownloadIcon />}
                 />
               </Stack>

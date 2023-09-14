@@ -38,7 +38,12 @@ const initialState = {
   publish: { message: { ...DEFAULT_MSG }, loading: false },
   getSeoTags: { loading: false, seoTags: [], message: { ...DEFAULT_MSG } },
   addSeoTag: { loading: false, message: { ...DEFAULT_MSG } },
-  applySeo: { loading: false, message: { ...DEFAULT_MSG } }
+  applySeo: { loading: false, message: { ...DEFAULT_MSG } },
+  getSeoExportStatus: {
+    loading: false,
+    exportStatus: {},
+    message: { ...DEFAULT_MSG }
+  }
 };
 
 function seoReducer(state = initialState, action) {
@@ -450,6 +455,35 @@ function seoReducer(state = initialState, action) {
       return {
         ...state,
         applySeo: {
+          loading: false,
+          message: { type: MSG_TYPES.ERROR, content: error?.message }
+        }
+      };
+    case seoAction.getSeoExportStatus.REQUEST:
+      return {
+        ...state,
+        getSeoExportStatus: {
+          loading: true,
+          exportStatus: {},
+          message: { ...DEFAULT_MSG }
+        }
+      };
+
+    case seoAction.getSeoExportStatus.SUCCESS:
+      return {
+        ...state,
+        getSeoExportStatus: {
+          ...state.exportStatus,
+          loading: false,
+          exportStatus: response
+        }
+      };
+
+    case seoAction.getSeoExportStatus.FAILURE:
+      return {
+        ...state,
+        getSeoExportStatus: {
+          ...state.exportStatus,
           loading: false,
           message: { type: MSG_TYPES.ERROR, content: error?.message }
         }
