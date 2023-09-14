@@ -332,6 +332,11 @@ const Seos = () => {
     );
     dispatch(seoAction.getSeos.request({ ...params }));
     dispatch(seoAction.getSeoExportStatus.request({ ...params }));
+    intervalID = setInterval(() => {
+      dispatch(seoAction.getSeoExportStatus.request({ ...params }));
+    }, 10000);
+
+    return () => clearInterval(intervalID);
   };
 
   function onPageChange(page) {
@@ -586,15 +591,6 @@ const Seos = () => {
       }
     }
   }, [publish]);
-
-  useEffect(() => {
-    let params = getValues();
-    intervalID = setInterval(() => {
-      dispatch(seoAction.getSeoExportStatus.request({ ...params }));
-    }, 10000);
-
-    return () => clearInterval(intervalID);
-  }, [getSeoExportStatus]);
 
   const onSubmit = values => {
     fetchData(values, 0, defaultLimit);
