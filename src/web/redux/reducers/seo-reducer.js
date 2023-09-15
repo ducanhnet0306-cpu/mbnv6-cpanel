@@ -41,7 +41,7 @@ const initialState = {
   applySeo: { loading: false, message: { ...DEFAULT_MSG } },
   getSeoExportStatus: {
     loading: false,
-    exportStatus: {},
+    exportStatus: -1,
     message: { ...DEFAULT_MSG }
   }
 };

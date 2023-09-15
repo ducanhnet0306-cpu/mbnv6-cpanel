@@ -332,11 +332,6 @@ const Seos = () => {
     );
     dispatch(seoAction.getSeos.request({ ...params }));
     dispatch(seoAction.getSeoExportStatus.request({ ...params }));
-    intervalID = setInterval(() => {
-      dispatch(seoAction.getSeoExportStatus.request({ ...params }));
-    }, 10000);
-
-    return () => clearInterval(intervalID);
   };
 
   function onPageChange(page) {
@@ -591,6 +586,18 @@ const Seos = () => {
       }
     }
   }, [publish]);
+
+  useEffect(() => {
+    const params = getValues();
+    console.log(getSeoExportStatus);
+    if (getSeoExportStatus.exportStatus !== -1) {
+      intervalID = setInterval(() => {
+        dispatch(seoAction.getSeoExportStatus.request({ ...params }));
+      }, 10000);
+
+      return () => clearInterval(intervalID);
+    }
+  }, [getSeoExportStatus?.exportStatus]);
 
   const onSubmit = values => {
     fetchData(values, 0, defaultLimit);
@@ -1011,7 +1018,6 @@ const Seos = () => {
                       ? {
                           backgroundColor: 'red',
                           color: '#FFFFFF !important',
-
                           '&:hover': {
                             backgroundColor: '#AA3C3C'
                           }
