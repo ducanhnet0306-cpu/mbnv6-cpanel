@@ -609,9 +609,19 @@ const Seos = () => {
   const handleDownload = () => {
     const currentParams = getValues();
     downloadLink(
-      IDENTITY_API_URL + 'exports/seo?' + stringify(currentParams),
+      IDENTITY_API_URL + 'exports/seos?' + stringify(currentParams),
       'Danh sách SEO.xlsx'
     );
+  };
+
+  const RenderTextButton = () => {
+    if (getSeoExportStatus?.exportStatus == 0) {
+      return 'Xuất Excel';
+    } else if (getSeoExportStatus?.exportStatus == 1) {
+      return 'Đang xử lý';
+    } else {
+      return 'Xuất Excel';
+    }
   };
 
   // Render
@@ -1000,18 +1010,20 @@ const Seos = () => {
                     getSeoExportStatus?.exportStatus == 2
                       ? {
                           backgroundColor: 'red',
+                          color: '#FFFFFF !important',
+
                           '&:hover': {
                             backgroundColor: '#AA3C3C'
                           }
                         }
-                      : ''
+                      : { color: '#FFFFFF !important' }
                   }
                   onClick={handleDownload}
                   disabled={
                     !seos?.items.length > 0 ||
                     getSeoExportStatus?.exportStatus != 2
                   }
-                  content={<FileDownloadIcon />}
+                  content={RenderTextButton()}
                 />
               </Stack>
             </Stack>
