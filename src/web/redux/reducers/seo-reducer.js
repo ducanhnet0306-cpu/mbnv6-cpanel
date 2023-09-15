@@ -464,7 +464,7 @@ function seoReducer(state = initialState, action) {
         ...state,
         getSeoExportStatus: {
           loading: true,
-          exportStatus: {},
+          ...state.exportStatus,
           message: { ...DEFAULT_MSG }
         }
       };
