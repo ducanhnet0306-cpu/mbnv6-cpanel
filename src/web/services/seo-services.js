@@ -32,5 +32,6 @@ export const seoServices = {
   addSeoTags: p => usePrivateApi().post('seo/tag', p),
   applySeo: p => usePrivateApi().post(`seo/${p.id}/apply`),
   getSeoExportStatus: p =>
-    usePrivateApi().get(`seo/exports/seo-status?${stringify(p)}`)
+    usePrivateApi().get(`seo/exports/seo-status?${stringify(p)}`),
+  exportSeoData: p => usePrivateApi().get(`seo/exports/seos?${stringify(p)}`)
 };

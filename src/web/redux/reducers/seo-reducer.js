@@ -43,7 +43,8 @@ const initialState = {
     loading: false,
     exportStatus: -1,
     message: { ...DEFAULT_MSG }
-  }
+  },
+  exportSeoData: { loading: false, message: { ...DEFAULT_MSG } }
 };
 
 function seoReducer(state = initialState, action) {
@@ -203,7 +204,12 @@ function seoReducer(state = initialState, action) {
 
     // CLEAN MESSAGE
     case singleSeoActions.CLEAN_MESSAGE: {
-      return { ...state, open: false, message: { type: null, content: null } };
+      return {
+        ...state,
+        open: false,
+        message: { type: null, content: null },
+        exportSeoData: { message: { ...DEFAULT_MSG } }
+      };
     }
 
     // addSeo
@@ -489,6 +495,32 @@ function seoReducer(state = initialState, action) {
         }
       };
 
+    case seoAction.exportSeoData.REQUEST:
+      return {
+        ...state,
+        exportSeoData: {
+          loading: true,
+          message: { ...DEFAULT_MSG }
+        }
+      };
+
+    case seoAction.exportSeoData.SUCCESS:
+      return {
+        ...state,
+        exportSeoData: {
+          loading: false,
+          message: { type: MSG_TYPES.SUCCESS, content: response.message }
+        }
+      };
+
+    case seoAction.exportSeoData.FAILURE:
+      return {
+        ...state,
+        exportSeoData: {
+          loading: false,
+          message: { type: MSG_TYPES.ERROR, content: error?.message }
+        }
+      };
     default:
       return state;
   }

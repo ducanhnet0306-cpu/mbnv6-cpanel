@@ -153,7 +153,8 @@ const Seos = () => {
     message,
     getCategoryConfig,
     applySeo,
-    getSeoExportStatus
+    getSeoExportStatus,
+    exportSeoData
   } = useSelector(state => state.seo);
   const { seo_pages, refer_types } = pageInitial;
   const {
@@ -537,6 +538,16 @@ const Seos = () => {
   }, [message]);
 
   useEffect(() => {
+    if (exportSeoData.message) {
+      let { type, content } = exportSeoData.message;
+      if (type) {
+        toast(content, { type });
+        dispatch(seoAction.cleanMessage());
+      }
+    }
+  }, [exportSeoData.message]);
+
+  useEffect(() => {
     const refer_type_id = getValues('refer_type_id');
     const referTypeCode =
       refer_types.find(r => r.id == refer_type_id)?.code || '';
@@ -615,10 +626,14 @@ const Seos = () => {
 
   const handleDownload = () => {
     const currentParams = getValues();
-    downloadLink(
-      IDENTITY_API_URL + 'exports/seos?' + stringify(currentParams),
-      'Danh sách SEO.xlsx'
-    );
+    if (getSeoExportStatus?.exportStatus == 2) {
+      downloadLink(
+        IDENTITY_API_URL + 'exports/seos?' + stringify(currentParams),
+        'Danh sách SEO.xlsx'
+      );
+    } else {
+      dispatch(seoAction.exportSeoData.request(currentParams));
+    }
   };
 
   const RenderTextButton = () => {
@@ -1025,10 +1040,7 @@ const Seos = () => {
                       : { color: '#FFFFFF !important' }
                   }
                   onClick={handleDownload}
-                  disabled={
-                    !seos?.items.length > 0 ||
-                    getSeoExportStatus?.exportStatus != 2
-                  }
+                  disabled={!seos?.items.length > 0}
                   content={RenderTextButton()}
                 />
               </Stack>
