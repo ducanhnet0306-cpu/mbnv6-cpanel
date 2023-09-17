@@ -36,11 +36,14 @@ import { MSG_TYPES } from 'utils';
 import SeoPopupInfo from 'components/seo/seo-popup-info';
 import AddSeoTag from 'components/seo/add-seo-tag';
 import { UrlConst } from 'resources';
+import FileDownloadIcon from '@mui/icons-material/FileDownload';
+import { downloadLink } from 'utils/download';
 
 const defaultSize = 'small';
 const defaultSpacing = 2;
 const defaultSx = { width: 250 };
 const defaultLimit = 20;
+const IDENTITY_API_URL = process.env.MBNV6_API_URL + '/identity/v1/';
 
 const defaultParamsReferTypeFilter = {
   brand_id: 0,
@@ -83,6 +86,11 @@ const keyword_types = [
   { value: 'hashurl', label: 'HashUrl' }
 ];
 
+const site_ids = [
+  { value: 1, label: 'Muaban' },
+  { value: 3, label: 'Vieclam' }
+];
+
 const schema = yup
   .object({
     category_id: yup.number(),
@@ -94,7 +102,8 @@ const schema = yup
     source: yup.number(),
     seo_template_type: yup.number(),
     keyword_type: yup.string(),
-    keyword: yup.string()
+    keyword: yup.string(),
+    site_id: yup.number()
   })
   .required();
 
@@ -111,7 +120,8 @@ const defaultValues = {
   keyword: '',
   page_id: 1,
   active_approve: 0,
-  publish_status: 0
+  publish_status: 0,
+  site_id: site_ids[0].value
 };
 
 const Seos = () => {
@@ -119,7 +129,7 @@ const Seos = () => {
   const isMobile = useIsMobile();
   const getCityName = useGetCityName();
   const router = useRouter();
-
+  let intervalID;
   const [referType, setReferType] = useState('');
   const [filter, setFilter] = useState([]);
   const [openFilterModal, setOpenFilterModal] = useState(false);
@@ -136,8 +146,16 @@ const Seos = () => {
   // paramsReferTypeFilter lưu thông tin của brand_id và model_id trường hợp có hiện thị brand và model.
   const [paramsReferTypeFilter, setParamsReferTypeFilter] = useState(null);
 
-  const { pageInitial, seos, loading, message, getCategoryConfig, applySeo } =
-    useSelector(state => state.seo);
+  const {
+    pageInitial,
+    seos,
+    loading,
+    message,
+    getCategoryConfig,
+    applySeo,
+    getSeoExportStatus,
+    exportSeoData
+  } = useSelector(state => state.seo);
   const { seo_pages, refer_types } = pageInitial;
   const {
     citiesConfig: { citiesConfigs }
@@ -152,6 +170,7 @@ const Seos = () => {
   const [referTypeCode, setReferTypeCode] = useState('');
   const [showDetail, setShowDetail] = useState(false);
   const [detailSeoId, setDetailSeoId] = useState(null);
+  const [siteId, setSiteId] = useState(1);
 
   const [addSeoTagParams, setAddSeoTagParams] = useState(null);
   const [showAddSeoTag, setShowAddSeoTag] = useState(false);
@@ -288,6 +307,14 @@ const Seos = () => {
     setValue('refer_id', 0);
   };
 
+  const onChangeSite = siteId => {
+    if (siteId > 0) {
+      dispatch(seoAction.getPageInitial.request({ site_id: siteId }));
+      setValue('site_id', siteId);
+      setSiteId(siteId);
+    }
+  };
+
   const fetchData = (params, offset, limit) => {
     params.offset = offset || 0;
     params.limit = limit;
@@ -305,6 +332,7 @@ const Seos = () => {
       { shallow: true }
     );
     dispatch(seoAction.getSeos.request({ ...params }));
+    dispatch(seoAction.getSeoExportStatus.request({ ...params }));
   };
 
   function onPageChange(page) {
@@ -372,6 +400,12 @@ const Seos = () => {
   }, [isMobile]);
 
   useEffect(() => {
+    if (seo_pages) {
+      setValue('page_id', seo_pages[0]?.id);
+    }
+  }, [seo_pages]);
+
+  useEffect(() => {
     if (location.hash) {
       let params = parse(location.hash, { parseNumbers: true });
 
@@ -400,12 +434,15 @@ const Seos = () => {
       if (params.refer_type_id) {
         setReferType(params.refer_type_id);
       }
+      if (params.site_id) {
+        dispatch(seoAction.getPageInitial.request({ site_id: params.site_id }));
+      }
 
       reset({ ...defaultValues, ...params });
     }
 
     dispatch(seoAction.getCategoryConfig.request());
-    dispatch(seoAction.getPageInitial.request());
+    dispatch(seoAction.getPageInitial.request({ site_id: siteId }));
     dispatch(seoTypeAction.getSeoTypes.request());
 
     if (!citiesConfigs) {
@@ -488,7 +525,7 @@ const Seos = () => {
       }
       setSettingByPageId(page_id || seo_pages[0].id);
     }
-  }, [seo_pages]);
+  }, [seo_pages, siteId]);
 
   useEffect(() => {
     if (message) {
@@ -499,6 +536,16 @@ const Seos = () => {
       }
     }
   }, [message]);
+
+  useEffect(() => {
+    if (exportSeoData.message) {
+      let { type, content } = exportSeoData.message;
+      if (type) {
+        toast(content, { type });
+        dispatch(seoAction.cleanMessage());
+      }
+    }
+  }, [exportSeoData.message]);
 
   useEffect(() => {
     const refer_type_id = getValues('refer_type_id');
@@ -551,6 +598,18 @@ const Seos = () => {
     }
   }, [publish]);
 
+  useEffect(() => {
+    const params = getValues();
+    console.log(getSeoExportStatus);
+    if (getSeoExportStatus.exportStatus !== -1) {
+      intervalID = setInterval(() => {
+        dispatch(seoAction.getSeoExportStatus.request({ ...params }));
+      }, 10000);
+
+      return () => clearInterval(intervalID);
+    }
+  }, [getSeoExportStatus?.exportStatus]);
+
   const onSubmit = values => {
     fetchData(values, 0, defaultLimit);
   };
@@ -563,6 +622,28 @@ const Seos = () => {
   const onCloseAddSeoTag = () => {
     setShowAddSeoTag(false);
     setAddSeoTagParams(null);
+  };
+
+  const handleDownload = () => {
+    const currentParams = getValues();
+    if (getSeoExportStatus?.exportStatus == 2) {
+      downloadLink(
+        IDENTITY_API_URL + 'exports/seos?' + stringify(currentParams),
+        'Danh sách SEO.xlsx'
+      );
+    } else {
+      dispatch(seoAction.exportSeoData.request(currentParams));
+    }
+  };
+
+  const RenderTextButton = () => {
+    if (getSeoExportStatus?.exportStatus == 0) {
+      return 'Xuất Excel';
+    } else if (getSeoExportStatus?.exportStatus == 1) {
+      return 'Đang xử lý';
+    } else {
+      return 'Xuất Excel';
+    }
   };
 
   // Render
@@ -699,9 +780,17 @@ const Seos = () => {
             sx={{ width: '100%' }}
           >
             <SelectFilter
+              label="Website"
+              value={watch('site_id')}
+              onChange={v => onChangeSite(v)}
+              dataSource={site_ids}
+              sx={!isMobile ? defaultSx : { width: '100%' }}
+              size={defaultSize}
+            />
+            <SelectFilter
               label="Trang SEO"
               value={watch('page_id')}
-              onChange={handleCategoryFilter}
+              onChange={v => handleCategoryFilter(v)}
               dataSource={seo_pages}
               sx={!isMobile ? defaultSx : { width: '100%' }}
               size={defaultSize}
@@ -936,6 +1025,23 @@ const Seos = () => {
                   content="Tìm kiếm"
                   theme="buttonSearchSm"
                   showOnlyStartIcon={isMobile}
+                />
+                <CustomButton
+                  width={70}
+                  sx={
+                    getSeoExportStatus?.exportStatus == 2
+                      ? {
+                          backgroundColor: 'red',
+                          color: '#FFFFFF !important',
+                          '&:hover': {
+                            backgroundColor: '#AA3C3C'
+                          }
+                        }
+                      : { color: '#FFFFFF !important' }
+                  }
+                  onClick={handleDownload}
+                  disabled={!seos?.items.length > 0}
+                  content={RenderTextButton()}
                 />
               </Stack>
             </Stack>
