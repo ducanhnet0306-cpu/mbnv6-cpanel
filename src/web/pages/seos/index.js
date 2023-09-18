@@ -11,7 +11,7 @@ import {
   SelectFilter,
   SimpleButtonGroup
 } from 'components/common';
-import { useEffect, useState, Fragment } from 'react';
+import { useEffect, useState, Fragment, useRef } from 'react';
 import { stringify } from 'query-string';
 import { useDispatch, useSelector } from 'react-redux';
 import { parse } from 'query-string';
@@ -135,6 +135,7 @@ const Seos = () => {
   const [openFilterModal, setOpenFilterModal] = useState(false);
   const [oldFilter, setOldFilter] = useState(undefined);
   const [useFilter, setUseFilter] = useState(false);
+  const exportStatus = useRef();
 
   const [showCategoryFilter, setShowCategoryFilter] = useState(false);
   // settingFilter lưu thông tin để ẩn hiện cá thành phần của bộ lọc
@@ -333,6 +334,9 @@ const Seos = () => {
     );
     dispatch(seoAction.getSeos.request({ ...params }));
     dispatch(seoAction.getSeoExportStatus.request({ ...params }));
+    if (getSeoExportStatus?.exportStatus != -1) {
+      exportStatus.current = getSeoExportStatus?.exportStatus;
+    }
   };
 
   function onPageChange(page) {
@@ -600,13 +604,23 @@ const Seos = () => {
 
   useEffect(() => {
     const params = getValues();
-    console.log(getSeoExportStatus);
     if (getSeoExportStatus.exportStatus !== -1) {
       intervalID = setInterval(() => {
         dispatch(seoAction.getSeoExportStatus.request({ ...params }));
       }, 10000);
-
+      if (exportStatus.current != getSeoExportStatus?.exportStatus) {
+        exportStatus.current = getSeoExportStatus?.exportStatus;
+      }
       return () => clearInterval(intervalID);
+    }
+  }, [getSeoExportStatus?.exportStatus]);
+
+  useEffect(() => {
+    if (
+      getSeoExportStatus?.exportStatus !== undefined &&
+      getSeoExportStatus?.exportStatus !== -1
+    ) {
+      exportStatus.current = getSeoExportStatus?.exportStatus;
     }
   }, [getSeoExportStatus?.exportStatus]);
 
@@ -633,13 +647,17 @@ const Seos = () => {
       );
     } else {
       dispatch(seoAction.exportSeoData.request(currentParams));
+      dispatch(seoAction.getSeoExportStatus.request({ ...currentParams }));
     }
   };
 
   const RenderTextButton = () => {
     if (getSeoExportStatus?.exportStatus == 0) {
       return 'Xuất Excel';
-    } else if (getSeoExportStatus?.exportStatus == 1) {
+    } else if (
+      getSeoExportStatus?.exportStatus == 1 ||
+      exportStatus.current == 1
+    ) {
       return 'Đang xử lý';
     } else {
       return 'Xuất Excel';
@@ -1029,7 +1047,8 @@ const Seos = () => {
                 <CustomButton
                   width={70}
                   sx={
-                    getSeoExportStatus?.exportStatus == 2
+                    getSeoExportStatus?.exportStatus == 2 ||
+                    exportStatus.current == 2
                       ? {
                           backgroundColor: 'red',
                           color: '#FFFFFF !important',

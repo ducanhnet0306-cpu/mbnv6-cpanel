@@ -1,5 +1,5 @@
 import { takeEvery } from 'redux-saga/effects';
-import { categoryServices, seoServices } from 'services';
+import { categoryServices, seoServices, exportServices } from 'services';
 import { createRequestTypes } from './util-action';
 import { action, utilAction } from '.';
 
@@ -148,10 +148,10 @@ const applySeo = utilAction.bind(seoAction.applySeo, seoServices.applySeo);
 
 const getSeoExportStatus = utilAction.bind(
   seoAction.getSeoExportStatus,
-  seoServices.getSeoExportStatus
+  exportServices.getSeoExportStatus
 );
 
 const exportSeoData = utilAction.bind(
   seoAction.exportSeoData,
-  seoServices.exportSeoData
+  exportServices.exportSeoData
 );
