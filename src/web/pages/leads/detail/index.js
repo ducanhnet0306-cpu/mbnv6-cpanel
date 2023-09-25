@@ -17,7 +17,8 @@ import {
   TableBody,
   TableRow,
   FormControlLabel,
-  Checkbox
+  Checkbox,
+  Tooltip
 } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
@@ -48,9 +49,9 @@ import Head from 'next/head';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
 import styled from 'styled-components';
-import Link from 'next/link';
 import { useIsMobile } from 'hooks';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
+import PhoneIcon from '@mui/icons-material/Phone';
 import { TabContext, TabList, TabPanel } from '@mui/lab';
 import LinkCustom from 'components/common/link-custom';
 import { getAfterDate } from 'components/common/date-filter/date';
@@ -191,12 +192,10 @@ const UserTasks = () => {
 
   // Get lead message.
   useEffect(() => {
-    if (updatedStatusSuccess) {
-      if (leadMessage.content) {
-        const { content, type } = leadMessage;
-        toast(content, { type });
-        handleClean();
-      }
+    if (leadMessage.content) {
+      const { content, type } = leadMessage;
+      toast(content, { type });
+      handleClean();
     }
   }, [leadMessage]);
 
@@ -400,12 +399,17 @@ const UserTasks = () => {
 
                 <FontStyleTitle>
                   Điện thoại:{' '}
-                  <FontStyleContent
-                    style={{ color: color, cursor: 'pointer' }}
-                    onClick={() => handleCall(lead.id, lead.phone)}
-                  >
-                    <a>{lead.phone}</a>
-                  </FontStyleContent>
+                  <IconButton onClick={() => handleCall(lead.id, lead.phone)}>
+                    <PhoneIcon />
+                  </IconButton>
+                  <Tooltip title="Bấm để gọi">
+                    <FontStyleContent
+                      style={{ color: color, cursor: 'pointer' }}
+                      onClick={() => handleCall(lead.id, lead.phone)}
+                    >
+                      <a>{lead.phone}</a>
+                    </FontStyleContent>
+                  </Tooltip>
                   <IconButton onClick={() => handleCopy(lead.phone)}>
                     <ContentCopyIcon />
                   </IconButton>
