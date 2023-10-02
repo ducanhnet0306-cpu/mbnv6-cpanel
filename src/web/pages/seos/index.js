@@ -476,7 +476,7 @@ const Seos = () => {
       if (
         settingFilter.has_brand &&
         settingFilter.has_model &&
-        refer_types.length > 0
+        refer_types?.length > 0
       ) {
         const refer_type_id = watch('refer_type_id');
         // paramsReferTypeFilter chỉ cần sử dụng khi brand và model điều hiển thị
@@ -497,7 +497,7 @@ const Seos = () => {
   }, [paramsReferTypeFilter, refer_types, watch('refer_type_id')]);
 
   useEffect(() => {
-    if (refer_types.length > 0) {
+    if (refer_types?.length > 0) {
       let type = refer_types.find(r => r.id == referType)?.code;
 
       const district_id = getValues('district_id');
@@ -522,7 +522,7 @@ const Seos = () => {
   }, [referType, refer_types, results, projects, streetsByDistrictId]);
 
   useEffect(() => {
-    if (seo_pages.length > 0) {
+    if (seo_pages?.length > 0) {
       const page_id = getValues('page_id');
       if (page_id === undefined) {
         setValue('page_id', seo_pages[0].id);
@@ -1045,7 +1045,7 @@ const Seos = () => {
                   showOnlyStartIcon={isMobile}
                 />
                 <CustomButton
-                  width={70}
+                  width={'max-content'}
                   sx={
                     getSeoExportStatus?.exportStatus == 2 ||
                     exportStatus.current == 2
