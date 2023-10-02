@@ -85,7 +85,7 @@ export function InfoSeo({ mode }) {
   });
 
   const currentSeoPage = useMemo(() => {
-    if (seo_pages.length > 0 && params) {
+    if (seo_pages?.length > 0 && params) {
       return seo_pages.find(x => x.id === params.page_id);
     }
     return null;
