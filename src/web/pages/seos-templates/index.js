@@ -199,7 +199,7 @@ const Seo = () => {
   };
 
   const setSettingByPageId = pageId => {
-    let setting = seo_pages.find(p => p.id == pageId);
+    let setting = seo_pages?.find(p => p.id == pageId);
 
     setShowCategoryFilter(setting?.has_category ?? false);
     setSettingFilter({
@@ -263,7 +263,7 @@ const Seo = () => {
     } else {
       setFilter([]);
     }
-    let referTypeCode = refer_types.find(
+    let referTypeCode = refer_types?.find(
       r => r.id == input?.refer_type_id
     )?.code;
     if (referTypeCode !== 'brand' && referTypeCode !== 'model') {
@@ -400,7 +400,7 @@ const Seo = () => {
         refer_types?.length > 0
       ) {
         // paramsReferTypeFilter chỉ cần sử dụng khi brand và model điều hiển thị
-        let referCode = refer_types.find(
+        let referCode = refer_types?.find(
           r => r.id === input?.refer_type_id
         )?.code;
         if (paramsReferTypeFilter && referCode === 'model') {
@@ -416,7 +416,7 @@ const Seo = () => {
 
   useEffect(() => {
     if (refer_types?.length > 0) {
-      let type = refer_types.find(r => r.id == referType)?.code;
+      let type = refer_types?.find(r => r.id == referType)?.code;
 
       if (type !== undefined && input?.district_id !== undefined) {
         if (input.district_id > 0) {
@@ -640,7 +640,7 @@ const Seo = () => {
                   <br />
                 </MenuItem>
               )}
-              {seo_pages.map(seo_page => (
+              {seo_pages?.map(seo_page => (
                 <MenuItem key={seo_page.id} value={seo_page.id}>
                   {seo_page.name}
                 </MenuItem>
@@ -740,7 +740,7 @@ const Seo = () => {
                       setDistricts([]);
                     }
                     setFilter([]);
-                    let referTypeCode = refer_types.find(
+                    let referTypeCode = refer_types?.find(
                       r => r.id == input?.refer_type_id
                     )?.code;
                     if (
@@ -839,7 +839,7 @@ const Seo = () => {
                   {option.label}
                 </MenuItem>
               ))}
-              {refer_types.map(refer_type => (
+              {refer_types?.map(refer_type => (
                 <MenuItem key={refer_type.id} value={refer_type.id}>
                   {refer_type.name}
                 </MenuItem>
@@ -850,7 +850,7 @@ const Seo = () => {
             <ReferTypeFilter
               filter={filter}
               referTypeCode={
-                refer_types.find(r => r.id == input?.refer_type_id)?.code
+                refer_types?.find(r => r.id == input?.refer_type_id)?.code
               }
               settingFilter={settingFilter}
               refer_types={refer_types}

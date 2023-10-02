@@ -263,7 +263,7 @@ const Seos = () => {
   };
 
   const setSettingByPageId = pageId => {
-    let setting = seo_pages.find(p => p.id == pageId);
+    let setting = seo_pages?.find(p => p.id == pageId);
 
     setShowCategoryFilter(setting?.has_category ?? false);
     setSettingFilter({
@@ -480,7 +480,7 @@ const Seos = () => {
       ) {
         const refer_type_id = watch('refer_type_id');
         // paramsReferTypeFilter chỉ cần sử dụng khi brand và model điều hiển thị
-        let referCode = refer_types.find(r => r.id === refer_type_id)?.code;
+        let referCode = refer_types?.find(r => r.id === refer_type_id)?.code;
         if (
           paramsReferTypeFilter &&
           (referCode === 'brand' || referCode === 'model')
@@ -498,7 +498,7 @@ const Seos = () => {
 
   useEffect(() => {
     if (refer_types?.length > 0) {
-      let type = refer_types.find(r => r.id == referType)?.code;
+      let type = refer_types?.find(r => r.id == referType)?.code;
 
       const district_id = getValues('district_id');
       if (type !== undefined && district_id !== undefined) {
@@ -554,7 +554,7 @@ const Seos = () => {
   useEffect(() => {
     const refer_type_id = getValues('refer_type_id');
     const referTypeCode =
-      refer_types.find(r => r.id == refer_type_id)?.code || '';
+      refer_types?.find(r => r.id == refer_type_id)?.code || '';
     setReferTypeCode(referTypeCode);
   }, [refer_types]);
 
