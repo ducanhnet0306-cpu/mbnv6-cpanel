@@ -397,7 +397,7 @@ const Seo = () => {
       if (
         settingFilter.has_brand &&
         settingFilter.has_model &&
-        refer_types.length > 0
+        refer_types?.length > 0
       ) {
         // paramsReferTypeFilter chỉ cần sử dụng khi brand và model điều hiển thị
         let referCode = refer_types.find(
@@ -415,7 +415,7 @@ const Seo = () => {
   }, [paramsReferTypeFilter, refer_types, input?.refer_type_id]);
 
   useEffect(() => {
-    if (refer_types.length > 0) {
+    if (refer_types?.length > 0) {
       let type = refer_types.find(r => r.id == referType)?.code;
 
       if (type !== undefined && input?.district_id !== undefined) {
@@ -439,7 +439,7 @@ const Seo = () => {
   }, [referType, refer_types, results, projects, streetsByDistrictId]);
 
   useEffect(() => {
-    if (seo_pages.length > 0) {
+    if (seo_pages?.length > 0) {
       if (input?.page_id === undefined) {
         defaultInput = {
           ...defaultInput,
@@ -627,15 +627,15 @@ const Seo = () => {
               size={defaultSize}
               MenuProps={MenuProps}
               value={
-                input?.page_id !== undefined && seo_pages.length > 0
+                input?.page_id !== undefined && seo_pages?.length > 0
                   ? input.page_id
-                  : seo_pages.length > 0
+                  : seo_pages?.length > 0
                   ? seo_pages[0].id
                   : 0
               }
               onChange={handleCategoryFilter()}
             >
-              {seo_pages.length < 1 && (
+              {seo_pages?.length < 1 && (
                 <MenuItem key={0} value={0}>
                   <br />
                 </MenuItem>
@@ -818,7 +818,7 @@ const Seo = () => {
               size={defaultSize}
               MenuProps={MenuProps}
               value={
-                input?.refer_type_id !== undefined && refer_types.length > 0
+                input?.refer_type_id !== undefined && refer_types?.length > 0
                   ? input.refer_type_id
                   : 0
               }
