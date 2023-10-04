@@ -306,8 +306,9 @@ const Account = () => {
   }
 
   const onFilterUsers = values => {
-    fetchUsers(values, 0, defaultLimit);
-    setCurPage(0);
+    console.log('value', getValues());
+    // fetchUsers(values, 0, defaultLimit);
+    // setCurPage(0);
   };
 
   const onSubmit = e => {

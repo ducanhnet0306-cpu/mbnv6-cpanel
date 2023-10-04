@@ -37,13 +37,14 @@ import {
   FilterKeys,
   dateOnlyFormat,
   formatDateTime,
-  getDateTypes,
+  getAppType,
+  getCauseType,
+  getDirectionType,
   getStatusTypes
 } from 'utils';
 import { Controller, useForm } from 'react-hook-form';
 import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
 import { thirtyDaysAgo } from 'components/common/date-filter/date';
-import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 
 const defaultSx = { width: 300, background: 'white' };
@@ -65,37 +66,36 @@ const dateTypes = [
 ];
 
 const causeTypes = [
-  { label: 'cause1', value: 1 },
-  { label: 'cause2', value: 2 },
-  { label: 'cause3', value: 3 }
+  { label: 'Không trả lời', value: 166 },
+  { label: 'Bình thường', value: 165 },
+  { label: 'Bận', value: 167 }
 ];
 
 const statusTypes = [
-  { label: 'ANSWERED', value: 1 },
-  { label: 'BUSY', value: 4 },
-  { label: 'BUSY LINE', value: 3 },
-  { label: 'CANCEL', value: 8 },
-  { label: 'CONGESTION', value: 12 },
-  { label: 'DROP', value: 13 },
-  { label: 'FAILED', value: 6 },
-  { label: 'INVALID NUMBER', value: 10 },
-  { label: 'IVR', value: 7 },
-  { label: 'NO ANSWER', value: 2 },
-  { label: 'NOT AVAILABLE', value: 5 },
-  { label: 'PHONE BLOCK', value: 11 },
-  { label: 'VOICEMAIL', value: 9 }
+  { label: 'Trả lời', value: 1 },
+  { label: 'Bận', value: 4 },
+  { label: 'Bận cuộc gọi khác', value: 3 },
+  { label: 'Hủy', value: 8 },
+  { label: 'Tắt nghẽn', value: 12 },
+  { label: 'nhở', value: 6 },
+  { label: 'Sai số', value: 10 },
+  { label: 'ivr', value: 7 },
+  { label: 'Không trả lời', value: 2 },
+  { label: 'Số không tồn tại', value: 5 },
+  { label: 'Số bị chặn', value: 11 },
+  { label: 'Thư thoại', value: 9 }
 ];
 
 const directionTypes = [
-  { label: 'INBOUND', value: 63 },
-  { label: 'OUTBOUND', value: 64 },
-  { label: 'LOCAL', value: 65 }
+  { label: 'inbound', value: 63 },
+  { label: 'outbound', value: 64 },
+  { label: 'local', value: 65 }
 ];
 
 const appTypes = [
-  { label: 'appTypes 1', value: 11 },
-  { label: 'appTypes 2', value: 12 },
-  { label: 'appTypes 3', value: 13 }
+  { label: 'autocall', value: 117 },
+  { label: 'autodialer', value: 118 },
+  { label: 'click to call', value: 116 }
 ];
 
 const defaultRangeDate = {
@@ -117,41 +117,25 @@ const defaultValues = {
   status_id: statusTypes[0].value
 };
 
+const schema = yup
+  .object({
+    app_id: yup.number(),
+    cause_id: yup.number(),
+    date_type: yup.string(),
+    direction_id: yup.number(),
+    end_date: yup.string(),
+    start_date: yup.string(),
+    keyword: yup.string(),
+    keyword_type: yup.number(),
+    status_id: yup.number()
+  })
+  .required();
+
 const CallDetailRecords = () => {
   const isMobile = useIsMobile();
   const [openModalFilter, setOpenModalFilter] = useState(false);
 
   const [rangeDate, setRangeDate] = useState(defaultRangeDate);
-
-  const handleOpenModal = () => {
-    setOpenModalFilter(true);
-  };
-  const handleCloseModal = () => {
-    setOpenModalFilter(false);
-  };
-
-  useEffect(() => {
-    const dataFilter = localStorage.getItem(FilterKeys.CallDetailRecords);
-    const dataFilterParse = JSON.parse(dataFilter);
-    if (dataFilterParse) {
-      // dispatch(userAction.filterUsers.request(dataFilterParse));
-      reset({ ...defaultValues, ...dataFilterParse });
-    }
-  }, []);
-
-  const schema = yup
-    .object({
-      app_id: yup.number(),
-      cause_id: yup.number(),
-      date_type: yup.number(),
-      direction_id: yup.number(),
-      end_date: yup.string(),
-      start_date: yup.string(),
-      keyword: yup.string(),
-      keyword_type: yup.number(),
-      status_id: yup.number()
-    })
-    .required();
 
   const {
     control,
@@ -163,45 +147,77 @@ const CallDetailRecords = () => {
     formState: { errors }
   } = useForm({
     defaultValues: defaultValues,
-    resolver: yupResolver(schema),
+    // resolver: yupResolver(schema),
     mode: 'onBlur'
   });
 
-  const onFilterUsers = values => {
-    console.log('filter >', values);
+  useEffect(() => {
+    const dataFilter = localStorage.getItem(FilterKeys.CallDetailRecords);
+    const dataFilterParse = JSON.parse(dataFilter);
+    if (dataFilterParse) {
+      // dispatch(userAction.filterUsers.request(dataFilterParse));
+      reset({ ...defaultValues, ...dataFilterParse });
+    }
+  }, []);
+
+  useEffect(() => {
+    if (rangeDate) {
+      setValue('start_date', rangeDate.beginDate);
+      setValue('end_date', rangeDate.endDate);
+    }
+  }, [rangeDate]);
+
+  const handleOpenModal = () => {
+    setOpenModalFilter(true);
+  };
+  const handleCloseModal = () => {
+    setOpenModalFilter(false);
+    console.log('ninh');
   };
 
-  const onSubmit = e => {
-    e.preventDefault();
-    handleSubmit(onFilterUsers)();
+  const onSubmit = data => {
+    // e.preventDefault();
+    console.log('onSubmit data >>>>>', data);
   };
+
+  console.log('errors: ', errors);
 
   const columns = [
     { id: 'index', type: 'index', label: 'Stt', minWidth: 30 },
-    // { id: 'parent_id', label: '' },
-    // { id: 'sip_call_id', label: '' },
+    { id: 'from_number', label: 'Gọi từ' },
+    { id: 'to_number', label: 'Gọi đến' },
+    { id: 'phone', label: 'SĐT' },
     {
       id: 'cause',
-      label: 'Trạng thái - SIP',
-      minWidth: 100
-      // render: item => {
-      //   return <>{CAUSE_TYPE[item?.cause]?? 'Chưa xác định'}</>;
-      // }
+      label: 'Nguyên nhân',
+      minWidth: 100,
+      render: item => {
+        return <>{getCauseType[item?.cause] ?? 'Chưa xác định'}</>;
+      }
     },
     { id: 'duration', label: 'TG thực hiện', minWidth: 100 },
-    { id: 'billsec', label: 'TG đàm thoại', minWidth: 110 },
     {
       id: 'direction',
       label: 'Chiều cuộc gọi',
       minWidth: 100,
       render: item => {
-        return <>{DIRECTION_TYPE[item?.direction] ?? 'Chưa xác định'}</>;
+        return <>{getDirectionType[item?.direction] ?? 'Chưa xác định'}</>;
       }
     },
-    { id: 'recording_url', label: 'File ghi âm', minWidth: 100 },
+    {
+      id: 'recording_url',
+      label: 'File ghi âm',
+      minWidth: 100,
+      render: item => {
+        return (
+          <Link href="#" underline="none" target="_blank">
+            {item.recording_url}
+          </Link>
+        );
+      }
+    },
     { id: 'extension', label: 'Extension ' },
-    { id: 'from_number', label: 'Gọi từ' },
-    { id: 'to_number', label: 'Gọi đến' },
+
     { id: 'receive_dest', label: 'receive_dest' },
     { id: 'time_started', label: 'TG bắt đầu', minWidth: 70, type: 'datetime' },
     {
@@ -218,47 +234,38 @@ const CallDetailRecords = () => {
       type: 'datetime'
     },
     {
+      id: 'update',
+      label: 'TG cập nhật',
+      minWidth: 80,
+      type: 'datetime'
+    },
+    {
       id: 'status',
       label: 'Trạng thái',
+      minWidth: 80,
       render: item => {
         return <>{getStatusTypes[item?.cause] ?? 'Chưa xác định'}</>;
       }
     },
-    { id: 'billsec', label: 'TG đàm thoại' },
-    { id: 'app', label: 'Phương thức' },
-    { id: 'press_key', label: 'Phím bấm' },
-    { id: 'fullname', label: 'full name' },
-    { id: 'email', label: 'email' },
-    { id: 'username', label: 'username' },
-    { id: 'sip_hangup_disposition', label: 'Nguyên nhân' },
-    // { id: 'campaign_uuid', label: '' },
-    // { id: 'lead_uuid', label: '' },
-    { id: 'rate', label: 'Xếp hạng' },
-    { id: 'digits', label: 'Điểm' },
-    { id: 'note', label: 'Ghi chú' },
-    { id: 'customer_fullname', label: 'Tên - KH', minWidth: 100 },
-    { id: 'customer_email', label: 'Email - KH', minWidth: 100 },
-    { id: 'demand_customer', label: 'Yêu cầu - KH', minWidth: 100 },
-    { id: 'interest_segment', label: 'Lĩnh vực' },
     {
-      id: 'autocall_presskey_epoch',
-      label: 'TG bấm - timestamp',
-      minWidth: 100
+      id: 'bill_seconds',
+      label: 'TG đàm thoại',
+      minWidth: 80
     },
-    { id: 'time_presskey', label: 'TG bấm' },
-    { id: 'presskey_delay', label: 'Độ trễ bấm', minWidth: 100 },
     {
-      id: 'autocall_recording_url',
-      label: 'File',
-      minWidth: 70,
+      id: 'app_id',
+      label: 'Phương thức',
+      minWidth: 80,
       render: item => {
-        return (
-          <Link href="#" underline="none" target="_blank">
-            {item.autocall_recording_url}
-          </Link>
-        );
+        return <>{getAppType[item?.app_id] ?? 'Chưa xác định'}</>;
       }
-    }
+    },
+    { id: 'ext_user_name', label: 'Mã tổng đài', minWidth: 80 },
+    { id: 'ext_user_id', label: 'Tên tổng đài', minWidth: 80 },
+    { id: 'crm_lead_id', label: 'crm_lead_id' },
+    { id: 'crm_user_id', label: 'crm_user_id' },
+    { id: 'manage_id', label: 'manage_id' },
+    { id: 'manage_name', label: 'manage_name' }
   ];
 
   const renderContent = () => {
@@ -300,6 +307,7 @@ const CallDetailRecords = () => {
             size={defaultSize}
             value={rangeDate}
             onChange={setRangeDate}
+            isFormatDateTime={true}
           />
         </FormControl>
 
@@ -307,7 +315,7 @@ const CallDetailRecords = () => {
           sx={!isMobile ? defaultSxFilterInput : defaultSx}
           size={defaultSize}
         >
-          <InputLabel id="cause_label">Trạng thái cuộc gọi theo mã</InputLabel>
+          <InputLabel id="cause_label">Nguyên nhân</InputLabel>
           <Controller
             name="cause_id"
             control={control}
@@ -396,68 +404,70 @@ const CallDetailRecords = () => {
 
   const renderFilterItem = () => {
     return (
-      <Stack mb={1}>
-        <Dialog
-          fullWidth={isMobile ? false : true}
-          fullScreen={isMobile ? true : false}
-          scroll="body"
-          open={openModalFilter}
-          onClose={handleCloseModal}
-        >
-          <Stack p="0 16px 0 16px">
-            <DialogTitle sx={{ padding: '8px 16px' }}>
-              <Stack
-                spacing={2}
-                direction="row"
-                justifyContent="space-between"
-                alignItems="center"
-              >
-                {isMobile ? (
-                  <ArrowBackIosIcon
-                    onClose={handleCloseModal}
-                    sx={{ cursor: 'pointer' }}
-                  />
-                ) : (
-                  <div></div>
-                )}
-                <Typography
-                  variant="h6"
-                  fontWeight="bold"
-                  sx={{ padding: '6px 8px' }}
+      <form onSubmit={handleSubmit(onSubmit)}>
+        <Stack mb={1}>
+          <Dialog
+            fullWidth={isMobile ? false : true}
+            fullScreen={isMobile ? true : false}
+            scroll="body"
+            open={openModalFilter}
+            onClose={handleCloseModal}
+          >
+            <Stack p="0 16px 0 16px">
+              <DialogTitle sx={{ padding: '8px 16px' }}>
+                <Stack
+                  spacing={2}
+                  direction="row"
+                  justifyContent="space-between"
+                  alignItems="center"
                 >
-                  Bộ lọc
-                </Typography>
+                  {isMobile ? (
+                    <ArrowBackIosIcon
+                      onClick={() => handleCloseModal()}
+                      sx={{ cursor: 'pointer' }}
+                    />
+                  ) : (
+                    <div></div>
+                  )}
+                  <Typography
+                    variant="h6"
+                    fontWeight="bold"
+                    sx={{ padding: '6px 8px' }}
+                  >
+                    Bộ lọc
+                  </Typography>
 
-                <Typography
-                  component="span"
-                  variant="subtitle1"
-                  fontSize="16px"
-                  sx={{
-                    color: '#ff641e',
-                    cursor: 'pointer'
+                  <Typography
+                    component="span"
+                    variant="subtitle1"
+                    fontSize="16px"
+                    sx={{
+                      color: '#ff641e',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    Xóa bộ lọc
+                  </Typography>
+                </Stack>
+              </DialogTitle>
+
+              <DialogContent>{renderContent()}</DialogContent>
+
+              <DialogActions sx={{ justifyContent: 'center' }}>
+                <CustomButton
+                  content="Áp dụng"
+                  width={
+                    !isMobile ? defaultSxFilterInput.width : defaultSx.width
+                  }
+                  onClick={() => {
+                    console.log('getValues()', getValues());
                   }}
-                >
-                  Xóa bộ lọc
-                </Typography>
-              </Stack>
-            </DialogTitle>
+                  sx={{ borderRadius: '24px' }}
+                />
+              </DialogActions>
+            </Stack>
+          </Dialog>
 
-            <DialogContent>{renderContent()}</DialogContent>
-
-            <DialogActions sx={{ justifyContent: 'center' }}>
-              <CustomButton
-                content="Áp dụng"
-                width={!isMobile ? defaultSxFilterInput.width : defaultSx.width}
-                onClick={() => {
-                  console.log('getValues()', getValues());
-                }}
-                sx={{ borderRadius: '24px' }}
-              />
-            </DialogActions>
-          </Stack>
-        </Dialog>
-
-        <form onSubmit={onSubmit}>
           <Stack
             direction={isMobile ? 'column' : 'row'}
             spacing={isMobile ? 1 : 2}
@@ -493,8 +503,8 @@ const CallDetailRecords = () => {
               />
             </Stack>
           </Stack>
-        </form>
-      </Stack>
+        </Stack>
+      </form>
     );
   };
 
@@ -509,7 +519,7 @@ const CallDetailRecords = () => {
       </Box>
     );
   };
-  <></>;
+
   return (
     <>
       <Head>

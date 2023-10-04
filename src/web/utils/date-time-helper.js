@@ -16,6 +16,7 @@ export const dateOnlyFormat = 'yyyy-MM-dd';
 export const dateTimeFormatForUpdate = 'yyyy/MM/dd HH:mm';
 export const timeDateFormat = 'HH:mm dd/MM/yyyy';
 export const dateStatisticFormat = 'dd-MM-yyyy';
+export const defaultDateTimeSecondFormat = 'dd/MM/yyyy HH:mm:ss';
 
 /**
  * Format date sang string.
@@ -88,4 +89,29 @@ export function getNextDate(date, k = 1) {
   let nextDate = new Date(date);
   nextDate.setDate(nextDate.getDate() + k);
   return nextDate;
+}
+
+export function formatDateTimeSecond(
+  date,
+  dateFormat = defaultDateTimeSecondFormat
+) {
+  try {
+    if (date) {
+      if (date instanceof Date || typeof date === 'number') {
+        return format(date, dateFormat);
+      } else if (typeof date === 'string') {
+        const parsedDate = Date.parse(date);
+        return format(parsedDate, dateFormat);
+      }
+    } else {
+      // Nếu giá trị "falsy" thì trả về empty string.
+      return '';
+    }
+
+    // Khác falsy và format không được thì trả về input.
+    return date;
+  } catch (e) {
+    console.log('Invalid date', date);
+    return date;
+  }
 }

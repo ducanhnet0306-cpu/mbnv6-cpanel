@@ -241,10 +241,10 @@ export function downloadBase64File(contentType, base64Data, fileName) {
 
 export const createMarkup = content => ({ __html: content });
 
-export const DIRECTION_TYPE = {
-  INBOUND: 'Nạp tiền',
-  OUTBOUND: 'Không nhấc máy',
-  LOCAL: 'Bận'
+export const getDirectionType = {
+  63: 'Trong nước',
+  64: 'Nước ngoài',
+  65: 'Địa phương'
 };
 
 export const getDateTypes = {
@@ -254,17 +254,29 @@ export const getDateTypes = {
 };
 
 export const getStatusTypes = {
-  ANSWERED: 'Đã trả lời',
-  BUSY: 'Bận',
-  'BUSY LINE': 'Bận cuộc gọi khác',
-  CANCEL: 'Bận',
-  CONGESTION: 'Nghẽn phím',
-  DROP: 'Bỏ lỡ',
-  FAILED: 'Sai số',
-  'INVALID NUMBER': 'Số không đúng',
-  IVR: 'IVR',
-  'NO ANSWER': 'Không trả lời',
-  'NOT AVAILABLE': 'Không nhấc máy',
-  'PHONE BLOCK': 'Số bị chặn',
-  VOICEMAIL: 'Thư thoại'
+  1: 'Đã trả lời',
+  4: 'Bận',
+  3: 'Bận cuộc gọi khác',
+  8: 'Bận',
+  12: 'Nghẽn phím',
+  13: 'Bỏ lỡ',
+  6: 'Sai số',
+  10: 'Số không đúng',
+  7: 'ivr',
+  2: 'Không trả lời',
+  5: 'Không nhấc máy',
+  11: 'Số bị chặn',
+  9: 'Thư thoại'
+};
+
+export const getCauseType = {
+  166: 'Không trả lời',
+  165: 'Bình thường',
+  167: 'Bận'
+};
+
+export const getAppType = {
+  autocall: 'Gọi tự động',
+  autodialer: 'QUay số tự động',
+  'click to call': 'Chọn để gọi'
 };
