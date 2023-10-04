@@ -3,7 +3,8 @@ import {
   LAYOUT_WIDTH,
   REFER_TYPES,
   TRAN_TYPES,
-  CLASSIFIED_STATES
+  CLASSIFIED_STATES,
+  typeCause
 } from './const';
 import * as MuiIcon from '@mui/icons-material';
 import { parse } from 'query-string';
@@ -239,3 +240,31 @@ export function downloadBase64File(contentType, base64Data, fileName) {
 }
 
 export const createMarkup = content => ({ __html: content });
+
+export const DIRECTION_TYPE = {
+  INBOUND: 'Nạp tiền',
+  OUTBOUND: 'Không nhấc máy',
+  LOCAL: 'Bận'
+};
+
+export const getDateTypes = {
+  time_started: 'time_started',
+  time_answered: 'time_answered',
+  time_ended: 'time_ended'
+};
+
+export const getStatusTypes = {
+  ANSWERED: 'Đã trả lời',
+  BUSY: 'Bận',
+  'BUSY LINE': 'Bận cuộc gọi khác',
+  CANCEL: 'Bận',
+  CONGESTION: 'Nghẽn phím',
+  DROP: 'Bỏ lỡ',
+  FAILED: 'Sai số',
+  'INVALID NUMBER': 'Số không đúng',
+  IVR: 'IVR',
+  'NO ANSWER': 'Không trả lời',
+  'NOT AVAILABLE': 'Không nhấc máy',
+  'PHONE BLOCK': 'Số bị chặn',
+  VOICEMAIL: 'Thư thoại'
+};

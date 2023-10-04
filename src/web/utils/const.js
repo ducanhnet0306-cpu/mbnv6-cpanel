@@ -300,7 +300,8 @@ export const FilterKeys = {
   LeadsManage: 'leads-manage',
   Projects: 'projects',
   LeadStatistics: 'leadStatistics',
-  UserTaskStatistics: 'userTaskStatistics'
+  UserTaskStatistics: 'userTaskStatistics',
+  CallDetailRecords: 'callDetailRecords'
 };
 
 export const PromotionType = {
