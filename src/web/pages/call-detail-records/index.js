@@ -16,6 +16,7 @@ import {
   Typography
 } from '@mui/material';
 import {
+  BackdropLoading,
   CustomButton,
   DateFilterForm,
   SelectFilter,
@@ -46,6 +47,7 @@ import { Controller, useForm } from 'react-hook-form';
 import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
 import { thirtyDaysAgo } from 'components/common/date-filter/date';
 import * as yup from 'yup';
+import { useSelector } from 'react-redux';
 
 const defaultSx = { width: 300, background: 'white' };
 const defaultSxFilterInput = { width: 550 };
@@ -136,6 +138,15 @@ const CallDetailRecords = () => {
   const [openModalFilter, setOpenModalFilter] = useState(false);
 
   const [rangeDate, setRangeDate] = useState(defaultRangeDate);
+
+  const { callDetailRecords, loading } = useSelector(
+    state => state.callDetailRecords
+  );
+
+  useEffect(() => {
+    console.log('callDetailRecords', callDetailRecords);
+    console.log('loading', loading);
+  }, [callDetailRecords]);
 
   const {
     control,
@@ -530,6 +541,7 @@ const CallDetailRecords = () => {
           <BreadCrumb options={[{ label: 'Quản lý cuộc gọi' }]} />
         }
       >
+        <BackdropLoading loading={loading} />
         {renderFilterItem()}
 
         {renderTable()}

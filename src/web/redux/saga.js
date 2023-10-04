@@ -75,7 +75,8 @@ import {
   syscodeAction,
   locationManageAction,
   leadStatisticsAction,
-  userTaskStatisticsAction
+  userTaskStatisticsAction,
+  callDetailRecordAction
 } from './actions';
 
 es6promise.polyfill();
@@ -155,7 +156,8 @@ function* rootSaga() {
     call(syscodeAction.saga.watchAll),
     call(locationManageAction.saga.watchAll),
     call(leadStatisticsAction.saga.watchAll),
-    call(userTaskStatisticsAction.saga.watchAll)
+    call(userTaskStatisticsAction.saga.watchAll),
+    call(callDetailRecordAction.saga.watchAll)
   ]);
 }
 

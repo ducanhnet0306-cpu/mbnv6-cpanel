@@ -73,3 +73,4 @@ export * from './location-manage-services';
 export * from './lead-statistics-services';
 export * from './user-task-statistics-services';
 export * from './export-services';
+export * from './call-detail-records-services';
