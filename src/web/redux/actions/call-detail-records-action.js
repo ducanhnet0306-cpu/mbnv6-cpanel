@@ -6,16 +6,29 @@ export const callDetailRecordAction = {
   getCallDetailRecords: {
     ...createRequestTypes('CALL_DETAIL_RECORD_GET_CALL_DETAIL_RECORDS')
   },
+  getCallDetailRecordsTotal: {
+    ...createRequestTypes('CALL_DETAIL_RECORD_GET_CALL_DETAIL_RECORDS_TOTAL')
+  },
   saga: {
     *watchAll() {
       const saga = callDetailRecordAction.saga;
-      const items = [saga.watchGetCallDetailRecords];
+      const items = [
+        saga.watchGetCallDetailRecords,
+        saga.watchGetCallDetailRecordsTotal
+      ];
+
       yield utilAction.watchAll(items);
     },
     *watchGetCallDetailRecords() {
       yield takeEvery(
         callDetailRecordAction.getCallDetailRecords.REQUEST,
         getCallDetailRecords
+      );
+    },
+    *watchGetCallDetailRecordsTotal() {
+      yield takeEvery(
+        callDetailRecordAction.getCallDetailRecordsTotal.REQUEST,
+        getCallDetailRecordsTotal
       );
     }
   }
@@ -24,4 +37,8 @@ export const callDetailRecordAction = {
 const getCallDetailRecords = utilAction.bind(
   callDetailRecordAction.getCallDetailRecords,
   callDetailRecordServices.getCallDetailRecords
+);
+const getCallDetailRecordsTotal = utilAction.bind(
+  callDetailRecordAction.getCallDetailRecordsTotal,
+  callDetailRecordServices.getCallDetailRecordsTotal
 );

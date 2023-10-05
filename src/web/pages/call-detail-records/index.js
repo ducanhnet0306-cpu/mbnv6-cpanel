@@ -112,7 +112,7 @@ const defaultValues = {
   keyword: '',
   keyword_type: keyword_types[0].value,
   status_id: statusTypes[0].value,
-  // manage_data: { type: 0, manage_id: NaN, manage_group_id: NaN },
+  manage_data: { type: 0, manage_id: NaN, manage_group_id: NaN },
   offset: 0,
   limit: defaultLimit
 };
@@ -134,32 +134,6 @@ const CallDetailRecords = () => {
 
   const { result } = getCpanel;
 
-  useEffect(() => {
-    const dataFilter = JSON.parse(
-      localStorage.getItem(FilterKeys.CallDetailRecords)
-    );
-    const data = getValues();
-
-    const builtParams = {
-      ...data
-      // manage_id: data.manage_data.manage_id,
-      // manage_group_id: data.manage_data.manage_group_id
-    };
-
-    if (dataFilter) {
-      fetchData(dataFilter);
-      setRangeDate({
-        ...defaultRangeDate,
-        beginDate: dataFilter.start_date,
-        endDate: dataFilter.end_date,
-        key_date: defaultRangeDate.keyDate
-      });
-      reset({ ...dataFilter });
-    } else {
-      fetchData(builtParams);
-    }
-  }, []);
-
   const {
     control,
     reset,
@@ -180,7 +154,7 @@ const CallDetailRecords = () => {
     const data = getValues();
 
     if (dataFilter) {
-      fetchData(dataFilter);
+      fetchData(dataFilter, dataFilter.offset, dataFilter.limit);
       setRangeDate({
         ...defaultRangeDate,
         beginDate: dataFilter.start_date,
@@ -189,7 +163,7 @@ const CallDetailRecords = () => {
       });
       reset({ ...dataFilter });
     } else {
-      fetchData(data);
+      fetchData(data, watch('offset'), defaultLimit);
       reset(data);
     }
   }, []);
@@ -222,7 +196,7 @@ const CallDetailRecords = () => {
   };
 
   const columns = [
-    { id: 'index', type: 'index', label: 'Stt', minWidth: 30 },
+    { id: 'index', label: 'Stt', minWidth: 30 },
     { id: 'from_number', label: 'Gọi từ' },
     { id: 'to_number', label: 'Gọi đến' },
     { id: 'phone', label: 'SĐT' },
@@ -310,7 +284,7 @@ const CallDetailRecords = () => {
     if (!useDefault) {
       data = {
         ...defaultValues,
-        // manage_data: watch('manage_data'),
+        manage_data: watch('manage_data'),
         start_date: defaultRangeDate.beginDate,
         end_date: defaultRangeDate.endDate,
         key_date: defaultRangeDate.keyDate
@@ -321,6 +295,35 @@ const CallDetailRecords = () => {
   };
 
   const handleDownload = () => {};
+
+  const fetchData = (params, offset, limit) => {
+    if (offset <= 0) offset = 0;
+
+    setValue('offset', offset);
+
+    const builtParams = {
+      ...params,
+      offset: offset,
+      limit: limit,
+      manage_id: params.manage_data.manage_id,
+      manage_group_id: params.manage_data.manage_group_id
+    };
+
+    dispatch(callDetailRecordAction.getCallDetailRecords.request(builtParams));
+    dispatch(
+      callDetailRecordAction.getCallDetailRecordsTotal.request(builtParams)
+    );
+
+    localStorage.setItem(
+      FilterKeys.CallDetailRecords,
+      JSON.stringify(builtParams)
+    );
+  };
+
+  const onPageChange = () => {
+    const data = getValues();
+    return v => fetchData(data, (v - 1) * defaultLimit, defaultLimit);
+  };
 
   const renderContent = () => {
     return (
@@ -365,7 +368,7 @@ const CallDetailRecords = () => {
           />
         </FormControl>
 
-        {/* <NVCSSelection
+        <NVCSSelection
           value={watch('manage_data')}
           onChange={v => setValue('manage_data', v)}
           size={defaultSize}
@@ -373,7 +376,7 @@ const CallDetailRecords = () => {
           direction={'column'}
           managerTypeSx={!isMobile ? defaultSxFilterInput : defaultSx}
           managerSx={!isMobile ? defaultSxFilterInput : defaultSx}
-        /> */}
+        />
 
         <FormControl
           sx={!isMobile ? defaultSxFilterInput : defaultSx}
@@ -585,29 +588,6 @@ const CallDetailRecords = () => {
     );
   };
 
-  const fetchData = (params, offset, limit) => {
-    params.offset = offset;
-    params.limit = limit;
-    setValue('offset', offset);
-    const builtParams = {
-      ...params
-      // manage_id: params.manage_data.manage_id,
-      // manage_group_id: params.manage_data.manage_group_id
-    };
-
-    dispatch(callDetailRecordAction.getCallDetailRecords.request(builtParams));
-
-    localStorage.setItem(
-      FilterKeys.CallDetailRecords,
-      JSON.stringify(builtParams)
-    );
-  };
-
-  const onPageChange = () => {
-    const data = getValues();
-    return v => fetchData(data, (v - 1) * defaultLimit, defaultLimit);
-  };
-
   const renderTable = () => {
     return (
       <Box
@@ -619,8 +599,9 @@ const CallDetailRecords = () => {
           columns={columns}
           rows={callDetailRecords}
           count={Math.ceil(total / defaultLimit)}
-          page={1 + Math.floor(parseInt(0 / defaultLimit))}
+          page={1 + Math.floor(watch('offset') / defaultLimit)}
           onPageChange={onPageChange()}
+          total={total}
         />
       </Box>
     );

@@ -26,12 +26,10 @@ function callDetailRecordReducer(state = initialState, action) {
         ...cdrList,
         index: p.offset + index + 1
       }));
-      const { total } = response;
       return {
         ...state,
         loading: false,
-        callDetailRecords: list,
-        total: total
+        callDetailRecords: list
       };
     case callDetailRecordAction.getCallDetailRecords.FAILURE:
       return {
@@ -42,6 +40,23 @@ function callDetailRecordReducer(state = initialState, action) {
           content: error?.message
         }
       };
+    case callDetailRecordAction.getCallDetailRecordsTotal.REQUEST:
+      return {
+        ...state
+      };
+    case callDetailRecordAction.getCallDetailRecordsTotal.SUCCESS:
+      const { total } = response;
+      return {
+        ...state,
+        loading: false,
+        total: total
+      };
+    case callDetailRecordAction.getCallDetailRecordsTotal.FAILURE:
+      return {
+        ...state,
+        loading: false
+      };
+
     default:
       return state;
   }
