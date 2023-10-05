@@ -1,10 +1,8 @@
 import {
   Box,
-  Button,
   Dialog,
   DialogActions,
   DialogContent,
-  DialogContentText,
   DialogTitle,
   FormControl,
   InputLabel,
@@ -19,24 +17,19 @@ import {
   BackdropLoading,
   CustomButton,
   DateFilterForm,
+  NVCSSelection,
   SelectFilter,
   SimpleTable
 } from 'components/common';
 import FilterButton from 'components/common/filter-button';
-import {
-  BreadCrumb,
-  EachRowFilterWrapper,
-  Page
-} from 'components/layout/common';
+import { BreadCrumb, Page } from 'components/layout/common';
 import { useIsMobile } from 'hooks';
 import Head from 'next/head';
 import React, { useEffect, useState } from 'react';
-import { dataCDRs } from './data';
 import {
   DATE_RANGE_TYPES,
-  DIRECTION_TYPE,
   FilterKeys,
-  dateOnlyFormat,
+  defaultDateTimeFormat,
   formatDateTime,
   getAppType,
   getCauseType,
@@ -47,14 +40,15 @@ import { Controller, useForm } from 'react-hook-form';
 import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
 import { thirtyDaysAgo } from 'components/common/date-filter/date';
 import * as yup from 'yup';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
+import { callDetailRecordAction, userCpanelAction } from 'redux/actions';
+import FileDownloadIcon from '@mui/icons-material/FileDownload';
 
 const defaultSx = { width: 300, background: 'white' };
 const defaultSxFilterInput = { width: 550 };
 const defaultPage = 1;
 const defaultLimit = 20;
 const defaultSize = 'small';
-const defaultSxForMobile = { width: 180 };
 
 const keyword_types = [
   { label: 'Số điện thoại', value: 'phone' },
@@ -103,8 +97,8 @@ const appTypes = [
 const defaultRangeDate = {
   error: false,
   keyDate: DATE_RANGE_TYPES.THIRTY_DAYS,
-  beginDate: formatDateTime(thirtyDaysAgo, dateOnlyFormat), // Ngày default cho ô Ngày bắt đầu
-  endDate: formatDateTime(new Date(), dateOnlyFormat) // Ngày default cho ô Ngày ngày kết thúc
+  beginDate: formatDateTime(thirtyDaysAgo, defaultDateTimeFormat), // Ngày default cho ô Ngày bắt đầu
+  endDate: formatDateTime(new Date(), defaultDateTimeFormat) // Ngày default cho ô Ngày ngày kết thúc
 };
 
 const defaultValues = {
@@ -116,37 +110,42 @@ const defaultValues = {
   start_date: '',
   keyword: '',
   keyword_type: keyword_types[0].value,
-  status_id: statusTypes[0].value
+  status_id: statusTypes[0].value,
+  manage_data: { type: 0, manage_id: NaN, manage_group_id: NaN },
+  offset: 0,
+  limit: defaultLimit
 };
-
-const schema = yup
-  .object({
-    app_id: yup.number(),
-    cause_id: yup.number(),
-    date_type: yup.string(),
-    direction_id: yup.number(),
-    end_date: yup.string(),
-    start_date: yup.string(),
-    keyword: yup.string(),
-    keyword_type: yup.number(),
-    status_id: yup.number()
-  })
-  .required();
 
 const CallDetailRecords = () => {
   const isMobile = useIsMobile();
+  const dispatch = useDispatch();
+
   const [openModalFilter, setOpenModalFilter] = useState(false);
 
   const [rangeDate, setRangeDate] = useState(defaultRangeDate);
 
-  const { callDetailRecords, loading } = useSelector(
-    state => state.callDetailRecords
+  const { callDetailRecords, loading, total } = useSelector(
+    state => state.callDetailRecord
   );
 
   useEffect(() => {
-    console.log('callDetailRecords', callDetailRecords);
-    console.log('loading', loading);
-  }, [callDetailRecords]);
+    const dataFilter = JSON.parse(
+      localStorage.getItem(FilterKeys.CallDetailRecords)
+    );
+    const data = getValues();
+    if (dataFilter) {
+      fetchData(dataFilter);
+      setRangeDate({
+        ...defaultRangeDate,
+        beginDate: dataFilter.start_date,
+        endDate: dataFilter.end_date,
+        key_date: defaultRangeDate.keyDate
+      });
+      reset({ ...dataFilter });
+    } else {
+      fetchData(data);
+    }
+  }, []);
 
   const {
     control,
@@ -158,7 +157,6 @@ const CallDetailRecords = () => {
     formState: { errors }
   } = useForm({
     defaultValues: defaultValues,
-    // resolver: yupResolver(schema),
     mode: 'onBlur'
   });
 
@@ -166,13 +164,16 @@ const CallDetailRecords = () => {
     const dataFilter = localStorage.getItem(FilterKeys.CallDetailRecords);
     const dataFilterParse = JSON.parse(dataFilter);
     if (dataFilterParse) {
-      // dispatch(userAction.filterUsers.request(dataFilterParse));
+      dispatch(
+        callDetailRecordAction.getCallDetailRecords.request(dataFilterParse)
+      );
       reset({ ...defaultValues, ...dataFilterParse });
     }
   }, []);
 
   useEffect(() => {
     if (rangeDate) {
+      setValue('key_date', dateTypes[0].value);
       setValue('start_date', rangeDate.beginDate);
       setValue('end_date', rangeDate.endDate);
     }
@@ -183,15 +184,11 @@ const CallDetailRecords = () => {
   };
   const handleCloseModal = () => {
     setOpenModalFilter(false);
-    console.log('ninh');
   };
 
   const onSubmit = data => {
-    // e.preventDefault();
-    console.log('onSubmit data >>>>>', data);
+    fetchData(data, 0, defaultLimit);
   };
-
-  console.log('errors: ', errors);
 
   const columns = [
     { id: 'index', type: 'index', label: 'Stt', minWidth: 30 },
@@ -270,14 +267,29 @@ const CallDetailRecords = () => {
       render: item => {
         return <>{getAppType[item?.app_id] ?? 'Chưa xác định'}</>;
       }
-    },
-    { id: 'ext_user_name', label: 'Mã tổng đài', minWidth: 80 },
-    { id: 'ext_user_id', label: 'Tên tổng đài', minWidth: 80 },
-    { id: 'crm_lead_id', label: 'crm_lead_id' },
-    { id: 'crm_user_id', label: 'crm_user_id' },
-    { id: 'manage_id', label: 'manage_id' },
-    { id: 'manage_name', label: 'manage_name' }
+    }
   ];
+
+  const handleFilterModal = useDefault => {
+    const data = getValues();
+    if (useDefault) {
+      fetchData({ ...data, offset: 0 });
+      setOpenModalFilter(false);
+    }
+    if (!useDefault) {
+      data = {
+        ...defaultValues,
+        manage_data: watch('manage_data'),
+        start_date: defaultRangeDate.beginDate,
+        end_date: defaultRangeDate.endDate,
+        key_date: defaultRangeDate.keyDate
+      };
+      setRangeDate(defaultRangeDate);
+      reset(data);
+    }
+  };
+
+  const handleDownload = () => {};
 
   const renderContent = () => {
     return (
@@ -321,6 +333,16 @@ const CallDetailRecords = () => {
             isFormatDateTime={true}
           />
         </FormControl>
+
+        <NVCSSelection
+          value={watch('manage_data')}
+          onChange={v => setValue('manage_data', v)}
+          size={defaultSize}
+          spacing={{ xs: 1, sm: 2, md: 2 }}
+          direction={'column'}
+          managerTypeSx={!isMobile ? defaultSxFilterInput : defaultSx}
+          managerSx={!isMobile ? defaultSxFilterInput : defaultSx}
+        />
 
         <FormControl
           sx={!isMobile ? defaultSxFilterInput : defaultSx}
@@ -451,6 +473,7 @@ const CallDetailRecords = () => {
                   <Typography
                     component="span"
                     variant="subtitle1"
+                    onClick={() => handleFilterModal(false)}
                     fontSize="16px"
                     sx={{
                       color: '#ff641e',
@@ -470,9 +493,7 @@ const CallDetailRecords = () => {
                   width={
                     !isMobile ? defaultSxFilterInput.width : defaultSx.width
                   }
-                  onClick={() => {
-                    console.log('getValues()', getValues());
-                  }}
+                  onClick={() => handleFilterModal(true)}
                   sx={{ borderRadius: '24px' }}
                 />
               </DialogActions>
@@ -485,24 +506,31 @@ const CallDetailRecords = () => {
             alignItems={'center'}
           >
             {!isMobile && <FilterButton onClick={() => handleOpenModal()} />}
-            <SelectFilter
-              label="Loại từ khóa"
-              value={watch('keyword_type')}
-              onChange={v => setValue('keyword_type', v)}
-              dataSource={keyword_types}
-              sx={defaultSx}
-              size={defaultSize}
-            />
 
-            <FormControl sx={defaultSx} margin="normal">
-              <Controller
-                name="keyword"
-                control={control}
-                render={({ field }) => (
-                  <TextField {...field} label="Từ khóa" size={defaultSize} />
-                )}
+            <Stack
+              direction={isMobile ? 'column' : 'row'}
+              alignItems={'center'}
+              spacing={isMobile ? 1 : 2}
+            >
+              <SelectFilter
+                label="Loại từ khóa"
+                value={watch('keyword_type')}
+                onChange={v => setValue('keyword_type', v)}
+                dataSource={keyword_types}
+                sx={defaultSx}
+                size={defaultSize}
               />
-            </FormControl>
+
+              <FormControl sx={defaultSx} margin="normal">
+                <Controller
+                  name="keyword"
+                  control={control}
+                  render={({ field }) => (
+                    <TextField {...field} label="Từ khóa" size={defaultSize} />
+                  )}
+                />
+              </FormControl>
+            </Stack>
 
             <Stack direction="row" spacing={{ xs: 1, sm: 2, md: 2 }}>
               {isMobile && <FilterButton onClick={() => handleOpenModal()} />}
@@ -512,11 +540,31 @@ const CallDetailRecords = () => {
                 content="Tìm kiếm"
                 theme="buttonSearchSm"
               />
+
+              <CustomButton
+                width={70}
+                onClick={handleDownload}
+                disabled={callDetailRecords.length <= 0}
+                content={<FileDownloadIcon />}
+              />
             </Stack>
           </Stack>
         </Stack>
       </form>
     );
+  };
+
+  const fetchData = (params, offset, limit) => {
+    params.offset = offset;
+    params.limit = limit;
+    setValue('offset', offset);
+    dispatch(callDetailRecordAction.getCallDetailRecords.request(params));
+    localStorage.setItem(FilterKeys.CallDetailRecords, JSON.stringify(params));
+  };
+
+  const onPageChange = () => {
+    const data = getValues();
+    return v => fetchData(data, (v - 1) * defaultLimit, defaultLimit);
   };
 
   const renderTable = () => {
@@ -526,7 +574,13 @@ const CallDetailRecords = () => {
         isPadding={false}
         style={{ marginBottom: -14, overflow: 'visible' }}
       >
-        <SimpleTable columns={columns} rows={dataCDRs} />
+        <SimpleTable
+          columns={columns}
+          rows={callDetailRecords}
+          count={Math.ceil(total / defaultLimit)}
+          page={1 + Math.floor(parseInt(0 / defaultLimit))}
+          onPageChange={onPageChange()}
+        />
       </Box>
     );
   };

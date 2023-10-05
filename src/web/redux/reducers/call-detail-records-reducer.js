@@ -12,7 +12,7 @@ function callDetailRecordReducer(state = initialState, action) {
   let { type, response, error } = action;
   let p = action.p;
 
-  switch (action.type) {
+  switch (type) {
     case callDetailRecordAction.getCallDetailRecords.REQUEST:
       return {
         ...state,
@@ -21,15 +21,17 @@ function callDetailRecordReducer(state = initialState, action) {
         message: { ...DEFAULT_MSG }
       };
     case callDetailRecordAction.SUCCESS:
-      const { items } = removeEventListener;
+      const { items } = response;
       const list = items.map((cdrList, index) => ({
         ...cdrList,
         index: p.offset + index + 1
       }));
+      const { total } = response;
       return {
         ...state,
         loading: false,
-        callDetailRecords: list
+        callDetailRecords: list,
+        total: total
       };
     case callDetailRecordAction.FAILURE:
       return {
