@@ -20,7 +20,7 @@ function callDetailRecordReducer(state = initialState, action) {
         callDetailRecords: [],
         message: { ...DEFAULT_MSG }
       };
-    case callDetailRecordAction.SUCCESS:
+    case callDetailRecordAction.getCallDetailRecords.SUCCESS:
       const { items } = response;
       const list = items.map((cdrList, index) => ({
         ...cdrList,
@@ -33,7 +33,7 @@ function callDetailRecordReducer(state = initialState, action) {
         callDetailRecords: list,
         total: total
       };
-    case callDetailRecordAction.FAILURE:
+    case callDetailRecordAction.getCallDetailRecords.FAILURE:
       return {
         ...state,
         loading: false,

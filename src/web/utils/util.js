@@ -247,12 +247,6 @@ export const getDirectionType = {
   65: 'Địa phương'
 };
 
-export const getDateTypes = {
-  time_started: 'time_started',
-  time_answered: 'time_answered',
-  time_ended: 'time_ended'
-};
-
 export const getStatusTypes = {
   1: 'Đã trả lời',
   4: 'Bận',
@@ -276,7 +270,7 @@ export const getCauseType = {
 };
 
 export const getAppType = {
-  autocall: 'Gọi tự động',
-  autodialer: 'QUay số tự động',
-  'click to call': 'Chọn để gọi'
+  117: 'Gọi tự động',
+  118: 'QUay số tự động',
+  116: 'Chọn để gọi'
 };

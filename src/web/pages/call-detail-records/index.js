@@ -29,6 +29,7 @@ import React, { useEffect, useState } from 'react';
 import {
   DATE_RANGE_TYPES,
   FilterKeys,
+  dateOnlyFormat,
   defaultDateTimeFormat,
   formatDateTime,
   getAppType,
@@ -97,8 +98,8 @@ const appTypes = [
 const defaultRangeDate = {
   error: false,
   keyDate: DATE_RANGE_TYPES.THIRTY_DAYS,
-  beginDate: formatDateTime(thirtyDaysAgo, defaultDateTimeFormat), // Ngày default cho ô Ngày bắt đầu
-  endDate: formatDateTime(new Date(), defaultDateTimeFormat) // Ngày default cho ô Ngày ngày kết thúc
+  beginDate: formatDateTime(thirtyDaysAgo, dateOnlyFormat), // Ngày default cho ô Ngày bắt đầu
+  endDate: formatDateTime(new Date(), dateOnlyFormat) // Ngày default cho ô Ngày ngày kết thúc
 };
 
 const defaultValues = {
@@ -111,7 +112,7 @@ const defaultValues = {
   keyword: '',
   keyword_type: keyword_types[0].value,
   status_id: statusTypes[0].value,
-  manage_data: { type: 0, manage_id: NaN, manage_group_id: NaN },
+  // manage_data: { type: 0, manage_id: NaN, manage_group_id: NaN },
   offset: 0,
   limit: defaultLimit
 };
@@ -127,12 +128,24 @@ const CallDetailRecords = () => {
   const { callDetailRecords, loading, total } = useSelector(
     state => state.callDetailRecord
   );
+  const { self } = useSelector(state => state.user);
+
+  const { getCpanel } = useSelector(state => state.userCpanel);
+
+  const { result } = getCpanel;
 
   useEffect(() => {
     const dataFilter = JSON.parse(
       localStorage.getItem(FilterKeys.CallDetailRecords)
     );
     const data = getValues();
+
+    const builtParams = {
+      ...data
+      // manage_id: data.manage_data.manage_id,
+      // manage_group_id: data.manage_data.manage_group_id
+    };
+
     if (dataFilter) {
       fetchData(dataFilter);
       setRangeDate({
@@ -143,7 +156,7 @@ const CallDetailRecords = () => {
       });
       reset({ ...dataFilter });
     } else {
-      fetchData(data);
+      fetchData(builtParams);
     }
   }, []);
 
@@ -161,13 +174,23 @@ const CallDetailRecords = () => {
   });
 
   useEffect(() => {
-    const dataFilter = localStorage.getItem(FilterKeys.CallDetailRecords);
-    const dataFilterParse = JSON.parse(dataFilter);
-    if (dataFilterParse) {
-      dispatch(
-        callDetailRecordAction.getCallDetailRecords.request(dataFilterParse)
-      );
-      reset({ ...defaultValues, ...dataFilterParse });
+    const dataFilter = JSON.parse(
+      localStorage.getItem(FilterKeys.CallDetailRecords)
+    );
+    const data = getValues();
+
+    if (dataFilter) {
+      fetchData(dataFilter);
+      setRangeDate({
+        ...defaultRangeDate,
+        beginDate: dataFilter.start_date,
+        endDate: dataFilter.end_date,
+        keyDate: dataFilter.key_date
+      });
+      reset({ ...dataFilter });
+    } else {
+      fetchData(data);
+      reset(data);
     }
   }, []);
 
@@ -188,6 +211,14 @@ const CallDetailRecords = () => {
 
   const onSubmit = data => {
     fetchData(data, 0, defaultLimit);
+  };
+
+  useEffect(() => {
+    fetchUserInfoCpanel();
+  }, []);
+
+  const fetchUserInfoCpanel = () => {
+    dispatch(userCpanelAction.getCpanel.request({ user_id: self.id }));
   };
 
   const columns = [
@@ -279,7 +310,7 @@ const CallDetailRecords = () => {
     if (!useDefault) {
       data = {
         ...defaultValues,
-        manage_data: watch('manage_data'),
+        // manage_data: watch('manage_data'),
         start_date: defaultRangeDate.beginDate,
         end_date: defaultRangeDate.endDate,
         key_date: defaultRangeDate.keyDate
@@ -330,11 +361,11 @@ const CallDetailRecords = () => {
             size={defaultSize}
             value={rangeDate}
             onChange={setRangeDate}
-            isFormatDateTime={true}
+            // isFormatDateTime={true}
           />
         </FormControl>
 
-        <NVCSSelection
+        {/* <NVCSSelection
           value={watch('manage_data')}
           onChange={v => setValue('manage_data', v)}
           size={defaultSize}
@@ -342,7 +373,7 @@ const CallDetailRecords = () => {
           direction={'column'}
           managerTypeSx={!isMobile ? defaultSxFilterInput : defaultSx}
           managerSx={!isMobile ? defaultSxFilterInput : defaultSx}
-        />
+        /> */}
 
         <FormControl
           sx={!isMobile ? defaultSxFilterInput : defaultSx}
@@ -558,8 +589,18 @@ const CallDetailRecords = () => {
     params.offset = offset;
     params.limit = limit;
     setValue('offset', offset);
-    dispatch(callDetailRecordAction.getCallDetailRecords.request(params));
-    localStorage.setItem(FilterKeys.CallDetailRecords, JSON.stringify(params));
+    const builtParams = {
+      ...params
+      // manage_id: params.manage_data.manage_id,
+      // manage_group_id: params.manage_data.manage_group_id
+    };
+
+    dispatch(callDetailRecordAction.getCallDetailRecords.request(builtParams));
+
+    localStorage.setItem(
+      FilterKeys.CallDetailRecords,
+      JSON.stringify(builtParams)
+    );
   };
 
   const onPageChange = () => {
