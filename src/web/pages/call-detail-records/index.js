@@ -189,8 +189,8 @@ const CallDetailRecords = () => {
 
   const columns = [
     { id: 'index', label: 'Stt', minWidth: 30 },
-    { id: 'from_number', label: 'Gọi từ' },
-    { id: 'to_number', label: 'Gọi đến' },
+    { id: 'from_phone', label: 'Gọi từ' },
+    { id: 'to_phone', label: 'Gọi đến' },
     { id: 'phone', label: 'SĐT' },
     {
       id: 'cause',
