@@ -249,29 +249,29 @@ export const getDirectionType = {
 
 export const getStatusTypes = {
   1: 'Đã trả lời',
-  4: 'Bận',
-  3: 'Bận cuộc gọi khác',
-  8: 'Bận',
-  12: 'Nghẽn phím',
-  13: 'Bỏ lỡ',
-  6: 'Sai số',
-  10: 'Số không đúng',
-  7: 'Phản hồi',
   2: 'Không trả lời',
+  3: 'Bận cuộc gọi khác',
+  4: 'Bận',
   5: 'Không nhấc máy',
+  6: 'Sai số',
+  8: 'Bận',
+  7: 'Phản hồi',
+  9: 'Thư thoại',
+  10: 'Số không đúng',
   11: 'Số bị chặn',
-  9: 'Thư thoại'
+  12: 'Nghẽn phím',
+  13: 'Bỏ lỡ'
 };
 
 export const getCauseType = {
-  166: 'Không trả lời',
   165: 'Bình thường',
+  166: 'Không trả lời',
   167: 'Bận'
 };
 
 export const getAppType = {
-  117: 'Gọi tự động',
-  118: 'Quay số tự động',
+  115: 'Quay số',
   116: 'Chọn để gọi',
-  115: 'Quay số'
+  117: 'Gọi tự động',
+  118: 'Quay số tự động'
 };

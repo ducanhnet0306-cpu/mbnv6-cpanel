@@ -245,7 +245,7 @@ const CallDetailRecords = () => {
       type: 'datetime'
     },
     {
-      id: 'status',
+      id: 'status_name',
       label: 'Trạng thái',
       minWidth: 80,
       render: item => {
@@ -258,7 +258,7 @@ const CallDetailRecords = () => {
       minWidth: 80
     },
     {
-      id: 'app_id',
+      id: 'app',
       label: 'Phương thức',
       minWidth: 80,
       render: item => {
