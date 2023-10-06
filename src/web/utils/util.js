@@ -253,14 +253,14 @@ export const getStatusTypes = {
   3: 'Bận cuộc gọi khác',
   4: 'Bận',
   5: 'Không nhấc máy',
-  6: 'Sai số',
-  8: 'Bận',
+  6: 'Thất bại',
+  8: 'Hủy',
   7: 'Phản hồi',
   9: 'Thư thoại',
   10: 'Số không đúng',
   11: 'Số bị chặn',
-  12: 'Nghẽn phím',
-  13: 'Bỏ lỡ'
+  12: 'Tắt nghẽn mạng',
+  13: 'Nhỡ cuộc gọi'
 };
 
 export const getCauseType = {
