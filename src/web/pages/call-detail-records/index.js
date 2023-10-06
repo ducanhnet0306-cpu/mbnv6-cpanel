@@ -10,7 +10,6 @@ import {
   MenuItem,
   Select,
   Stack,
-  TextField,
   Typography
 } from '@mui/material';
 import {
@@ -18,6 +17,7 @@ import {
   CustomButton,
   DateFilterForm,
   NVCSSelection,
+  PhoneInput,
   SelectFilter,
   SimpleTable
 } from 'components/common';
@@ -25,12 +25,11 @@ import FilterButton from 'components/common/filter-button';
 import { BreadCrumb, Page } from 'components/layout/common';
 import { useIsMobile } from 'hooks';
 import Head from 'next/head';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   DATE_RANGE_TYPES,
   FilterKeys,
   dateOnlyFormat,
-  defaultDateTimeFormat,
   formatDateTime,
   getAppType,
   getCauseType,
@@ -40,20 +39,24 @@ import {
 import { Controller, useForm } from 'react-hook-form';
 import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
 import { thirtyDaysAgo } from 'components/common/date-filter/date';
-import * as yup from 'yup';
 import { useDispatch, useSelector } from 'react-redux';
-import { callDetailRecordAction, userCpanelAction } from 'redux/actions';
+import { callDetailRecordAction } from 'redux/actions';
 import FileDownloadIcon from '@mui/icons-material/FileDownload';
+import { downloadLink } from 'utils/download';
+import { stringify } from 'query-string';
 
 const defaultSx = { width: 300, background: 'white' };
 const defaultSxFilterInput = { width: 550 };
-const defaultPage = 1;
 const defaultLimit = 20;
+const defaultSpacing = 2;
 const defaultSize = 'small';
+const defaultSxFilter = { width: 220, background: 'white' };
+
+const IDENTITY_API_URL = process.env.MBNV6_API_URL + '/tracking/v1/';
 
 const keyword_types = [
   { label: 'Số điện thoại', value: 'phone' },
-  { label: 'Thời gian thực hiện', value: 'extension' }
+  { label: 'Số tổng đài', value: 'extension' }
 ];
 
 const dateTypes = [
@@ -90,9 +93,10 @@ const directionTypes = [
 ];
 
 const appTypes = [
-  { label: 'autocall', value: 117 },
-  { label: 'autodialer', value: 118 },
-  { label: 'click to call', value: 116 }
+  { label: 'Gọi tự dộng', value: 117 },
+  { label: 'Quay số tự động', value: 118 },
+  { label: 'Chọn để gọi', value: 116 },
+  { label: 'Quay số', value: 115 }
 ];
 
 const defaultRangeDate = {
@@ -107,8 +111,8 @@ const defaultValues = {
   cause_id: causeTypes[0].value,
   date_type: dateTypes[0].value,
   direction_id: directionTypes[0].value,
-  end_date: '',
-  start_date: '',
+  end_date: formatDateTime(Date.now(), dateOnlyFormat),
+  start_date: formatDateTime(thirtyDaysAgo, dateOnlyFormat),
   keyword: '',
   keyword_type: keyword_types[0].value,
   status_id: statusTypes[0].value,
@@ -120,6 +124,7 @@ const defaultValues = {
 const CallDetailRecords = () => {
   const isMobile = useIsMobile();
   const dispatch = useDispatch();
+  const currentParamsRef = useRef({});
 
   const [openModalFilter, setOpenModalFilter] = useState(false);
 
@@ -128,11 +133,6 @@ const CallDetailRecords = () => {
   const { callDetailRecords, loading, total } = useSelector(
     state => state.callDetailRecord
   );
-  const { self } = useSelector(state => state.user);
-
-  const { getCpanel } = useSelector(state => state.userCpanel);
-
-  const { result } = getCpanel;
 
   const {
     control,
@@ -143,8 +143,8 @@ const CallDetailRecords = () => {
     getValues,
     formState: { errors }
   } = useForm({
-    defaultValues: defaultValues,
-    mode: 'onBlur'
+    mode: 'onBlur',
+    defaultValues: defaultValues
   });
 
   useEffect(() => {
@@ -154,23 +154,19 @@ const CallDetailRecords = () => {
     const data = getValues();
 
     if (dataFilter) {
-      fetchData(dataFilter, dataFilter.offset, dataFilter.limit);
+      reset(dataFilter);
       setRangeDate({
-        ...defaultRangeDate,
-        beginDate: dataFilter.start_date,
-        endDate: dataFilter.end_date,
-        keyDate: dataFilter.key_date
+        ...defaultRangeDate
       });
-      reset({ ...dataFilter });
+
+      fetchData(dataFilter, dataFilter.offset, dataFilter.limit);
     } else {
-      fetchData(data, watch('offset'), defaultLimit);
-      reset(data);
+      fetchData(data, data.offset, data.limit);
     }
   }, []);
 
   useEffect(() => {
     if (rangeDate) {
-      setValue('key_date', dateTypes[0].value);
       setValue('start_date', rangeDate.beginDate);
       setValue('end_date', rangeDate.endDate);
     }
@@ -185,14 +181,6 @@ const CallDetailRecords = () => {
 
   const onSubmit = data => {
     fetchData(data, 0, defaultLimit);
-  };
-
-  useEffect(() => {
-    fetchUserInfoCpanel();
-  }, []);
-
-  const fetchUserInfoCpanel = () => {
-    dispatch(userCpanelAction.getCpanel.request({ user_id: self.id }));
   };
 
   const columns = [
@@ -229,9 +217,9 @@ const CallDetailRecords = () => {
         );
       }
     },
-    { id: 'extension', label: 'Extension ' },
+    { id: 'extension', label: 'Tổng đài' },
 
-    { id: 'receive_dest', label: 'receive_dest' },
+    { id: 'receive_dest', label: 'Nhóm chuông' },
     { id: 'time_started', label: 'TG bắt đầu', minWidth: 70, type: 'datetime' },
     {
       id: 'time_answered',
@@ -277,36 +265,55 @@ const CallDetailRecords = () => {
 
   const handleFilterModal = useDefault => {
     const data = getValues();
+
     if (useDefault) {
-      fetchData({ ...data, offset: 0 });
-      setOpenModalFilter(false);
-    }
-    if (!useDefault) {
-      data = {
+      setRangeDate(defaultRangeDate);
+      reset({
         ...defaultValues,
         manage_data: watch('manage_data'),
         start_date: defaultRangeDate.beginDate,
-        end_date: defaultRangeDate.endDate,
-        key_date: defaultRangeDate.keyDate
-      };
-      setRangeDate(defaultRangeDate);
-      reset(data);
+        end_date: defaultRangeDate.endDate
+      });
+    }
+    if (!useDefault) {
+      fetchData(data, 0, defaultLimit);
+      setOpenModalFilter(false);
     }
   };
 
-  const handleDownload = () => {};
+  const handleDownload = () => {
+    var data = getValues();
+    const start_date = data.start_date;
+    const end_date = data.end_date;
+
+    const params = {
+      ...data,
+      manage_id: data.manage_data?.manage_id,
+      manage_group_id: data.manage_data?.manage_group_id
+    };
+
+    currentParamsRef.current = params;
+
+    downloadLink(
+      IDENTITY_API_URL + '?' + stringify(currentParamsRef.current),
+      'Danh sách lịch sử cuộc gọi [từ ' +
+        start_date +
+        ' đến ' +
+        end_date +
+        '].xlsx'
+    );
+  };
 
   const fetchData = (params, offset, limit) => {
-    if (offset <= 0) offset = 0;
-
+    if (offset <= 0 || undefined) offset = 0;
     setValue('offset', offset);
 
     const builtParams = {
       ...params,
       offset: offset,
       limit: limit,
-      manage_id: params.manage_data.manage_id,
-      manage_group_id: params.manage_data.manage_group_id
+      manage_id: params.manage_data?.manage_id,
+      manage_group_id: params.manage_data?.manage_group_id
     };
 
     dispatch(callDetailRecordAction.getCallDetailRecords.request(builtParams));
@@ -322,7 +329,12 @@ const CallDetailRecords = () => {
 
   const onPageChange = () => {
     const data = getValues();
-    return v => fetchData(data, (v - 1) * defaultLimit, defaultLimit);
+    const params = {
+      ...data,
+      manage_id: data.manage_data?.manage_id,
+      manage_group_id: data.manage_data?.manage_group_id
+    };
+    return v => fetchData(params, (v - 1) * defaultLimit, defaultLimit);
   };
 
   const renderContent = () => {
@@ -364,19 +376,8 @@ const CallDetailRecords = () => {
             size={defaultSize}
             value={rangeDate}
             onChange={setRangeDate}
-            // isFormatDateTime={true}
           />
         </FormControl>
-
-        <NVCSSelection
-          value={watch('manage_data')}
-          onChange={v => setValue('manage_data', v)}
-          size={defaultSize}
-          spacing={{ xs: 1, sm: 2, md: 2 }}
-          direction={'column'}
-          managerTypeSx={!isMobile ? defaultSxFilterInput : defaultSx}
-          managerSx={!isMobile ? defaultSxFilterInput : defaultSx}
-        />
 
         <FormControl
           sx={!isMobile ? defaultSxFilterInput : defaultSx}
@@ -507,7 +508,7 @@ const CallDetailRecords = () => {
                   <Typography
                     component="span"
                     variant="subtitle1"
-                    onClick={() => handleFilterModal(false)}
+                    onClick={() => handleFilterModal(true)}
                     fontSize="16px"
                     sx={{
                       color: '#ff641e',
@@ -527,7 +528,7 @@ const CallDetailRecords = () => {
                   width={
                     !isMobile ? defaultSxFilterInput.width : defaultSx.width
                   }
-                  onClick={() => handleFilterModal(true)}
+                  onClick={() => handleFilterModal(false)}
                   sx={{ borderRadius: '24px' }}
                 />
               </DialogActions>
@@ -535,52 +536,68 @@ const CallDetailRecords = () => {
           </Dialog>
 
           <Stack
-            direction={isMobile ? 'column' : 'row'}
-            spacing={isMobile ? 1 : 2}
+            direction={!isMobile ? 'row' : 'column'}
+            spacing={2}
             alignItems={'center'}
           >
             {!isMobile && <FilterButton onClick={() => handleOpenModal()} />}
+            <NVCSSelection
+              value={watch('manage_data')}
+              onChange={v => setValue('manage_data', v)}
+              size={defaultSize}
+              direction={!isMobile ? 'row' : 'column'}
+              managerTypeSx={!isMobile ? defaultSxFilter : defaultSx}
+              managerSx={!isMobile ? defaultSxFilter : defaultSx}
+              spacing={defaultSpacing}
+            />
 
-            <Stack
-              direction={isMobile ? 'column' : 'row'}
-              alignItems={'center'}
-              spacing={isMobile ? 1 : 2}
+            <SelectFilter
+              label="Loại từ khóa"
+              value={watch('keyword_type')}
+              onChange={v => setValue('keyword_type', v)}
+              dataSource={keyword_types}
+              sx={!isMobile ? defaultSxFilter : defaultSx}
+              size={defaultSize}
+            />
+
+            <FormControl
+              sx={!isMobile ? defaultSxFilter : defaultSx}
+              margin="normal"
             >
-              <SelectFilter
-                label="Loại từ khóa"
-                value={watch('keyword_type')}
-                onChange={v => setValue('keyword_type', v)}
-                dataSource={keyword_types}
-                sx={defaultSx}
-                size={defaultSize}
+              <Controller
+                name="keyword"
+                control={control}
+                render={({ field }) => (
+                  <PhoneInput
+                    {...field}
+                    id="keyword"
+                    label="Từ khóa"
+                    size={defaultSize}
+                    sx={!isMobile ? defaultSxFilter : defaultSx}
+                    error={!!errors.keyword}
+                    helperText={errors.keyword ? errors.keyword?.message : ''}
+                  />
+                )}
               />
+            </FormControl>
 
-              <FormControl sx={defaultSx} margin="normal">
-                <Controller
-                  name="keyword"
-                  control={control}
-                  render={({ field }) => (
-                    <TextField {...field} label="Từ khóa" size={defaultSize} />
-                  )}
+            <Stack direction={!isMobile ? 'row' : 'column'} spacing={2}>
+              <Stack direction="row" spacing={{ xs: 1, sm: 2, md: 2 }}>
+                {isMobile && <FilterButton onClick={() => handleOpenModal()} />}
+
+                <CustomButton
+                  type="submit"
+                  content="Tìm kiếm"
+                  theme="buttonSearchSm"
                 />
-              </FormControl>
-            </Stack>
 
-            <Stack direction="row" spacing={{ xs: 1, sm: 2, md: 2 }}>
-              {isMobile && <FilterButton onClick={() => handleOpenModal()} />}
-
-              <CustomButton
-                type="submit"
-                content="Tìm kiếm"
-                theme="buttonSearchSm"
-              />
-
-              <CustomButton
-                width={70}
-                onClick={handleDownload}
-                disabled={callDetailRecords.length <= 0}
-                content={<FileDownloadIcon />}
-              />
+                <CustomButton
+                  width={70}
+                  onClick={handleDownload}
+                  disabled={callDetailRecords.length <= 0}
+                  content={<FileDownloadIcon />}
+                />
+              </Stack>
             </Stack>
           </Stack>
         </Stack>

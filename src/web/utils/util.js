@@ -243,7 +243,7 @@ export const createMarkup = content => ({ __html: content });
 
 export const getDirectionType = {
   63: 'Trong nước',
-  64: 'Nước ngoài',
+  64: 'Ngoài nước',
   65: 'Địa phương'
 };
 
@@ -271,6 +271,7 @@ export const getCauseType = {
 
 export const getAppType = {
   117: 'Gọi tự động',
-  118: 'QUay số tự động',
-  116: 'Chọn để gọi'
+  118: 'Quay số tự động',
+  116: 'Chọn để gọi',
+  115: 'Quay số'
 };
