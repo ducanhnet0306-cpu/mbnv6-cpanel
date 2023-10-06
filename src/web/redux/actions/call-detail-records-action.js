@@ -1,5 +1,5 @@
 import { takeEvery } from 'redux-saga/effects';
-import { utilAction, createRequestTypes } from '.';
+import { utilAction, createRequestTypes, action } from '.';
 import { callDetailRecordServices } from 'services';
 
 export const callDetailRecordAction = {
@@ -9,6 +9,8 @@ export const callDetailRecordAction = {
   getCallDetailRecordsTotal: {
     ...createRequestTypes('CALL_DETAIL_RECORD_GET_CALL_DETAIL_RECORDS_TOTAL')
   },
+  CLEAN_MESSAGE: 'CALL_DETAIL_RECORD_CLEAN_MESSAGE',
+  cleanMessage: () => action(callDetailRecordAction.CLEAN_MESSAGE),
   saga: {
     *watchAll() {
       const saga = callDetailRecordAction.saga;

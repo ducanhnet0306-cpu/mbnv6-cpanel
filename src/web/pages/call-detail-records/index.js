@@ -48,6 +48,7 @@ import { callDetailRecordAction } from 'redux/actions';
 import FileDownloadIcon from '@mui/icons-material/FileDownload';
 import { downloadLink } from 'utils/download';
 import { stringify } from 'query-string';
+import { toast } from 'react-toastify';
 
 const defaultSx = { width: 300, background: 'white' };
 const defaultSxFilterInput = { width: 550 };
@@ -134,7 +135,7 @@ const CallDetailRecords = () => {
 
   const [rangeDate, setRangeDate] = useState(defaultRangeDate);
 
-  const { callDetailRecords, loading, total } = useSelector(
+  const { callDetailRecords, loading, total, message } = useSelector(
     state => state.callDetailRecord
   );
 
@@ -175,6 +176,14 @@ const CallDetailRecords = () => {
       setValue('end_date', rangeDate.endDate);
     }
   }, [rangeDate]);
+
+  useEffect(() => {
+    const { type, content } = message;
+    if (type) {
+      toast(content, { type });
+      dispatch(callDetailRecordAction.cleanMessage());
+    }
+  }, [message]);
 
   const handleOpenModal = () => {
     setOpenModalFilter(true);
@@ -249,7 +258,7 @@ const CallDetailRecords = () => {
       label: 'Trạng thái',
       minWidth: 80,
       render: item => {
-        return <>{getStatusTypes[item?.cause] ?? 'Chưa xác định'}</>;
+        return <>{getStatusTypes[item?.status_name] ?? 'Chưa xác định'}</>;
       }
     },
     {
