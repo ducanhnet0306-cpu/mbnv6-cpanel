@@ -159,6 +159,7 @@ const Seo = () => {
 
   // paramsReferTypeFilter lưu thông tin của brand_id và model_id trường hợp có hiện thị brand và model.
   const [paramsReferTypeFilter, setParamsReferTypeFilter] = useState(null);
+  const [siteId, setSiteId] = useState(1);
 
   const {
     pageInitial,
@@ -232,6 +233,7 @@ const Seo = () => {
           site_id: event.target.value
         })
       );
+      setSiteId(event.target.value);
     }
   };
 
@@ -345,6 +347,7 @@ const Seo = () => {
         dispatch(
           seoTemplateAction.getPageInitial.request({ site_id: params.site_id })
         );
+        setSiteId(params.site_id);
       }
 
       setInput({
@@ -547,9 +550,8 @@ const Seo = () => {
     );
   };
 
-  const renderCommand = ({ item, dispatch, router }) => {
+  const renderCommand = ({ item, dispatch, router, siteId }) => {
     const { id } = item;
-
     return (
       <>
         <Stack
@@ -564,7 +566,7 @@ const Seo = () => {
               router.push(
                 {
                   pathname: '/seos-templates/edit',
-                  hash: stringify({ id })
+                  hash: stringify({ id, site_id: siteId })
                 },
                 null,
                 { shallow: false }
@@ -977,7 +979,7 @@ const Seo = () => {
       id: 'commands',
       label: 'Thao tác',
       align: 'right',
-      render: item => renderCommand({ item, dispatch, router })
+      render: item => renderCommand({ item, dispatch, router, siteId })
     }
   ];
 

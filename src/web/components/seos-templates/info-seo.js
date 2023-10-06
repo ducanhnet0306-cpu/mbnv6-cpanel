@@ -11,7 +11,7 @@ import {
 } from 'redux/actions';
 import { BuildReverseList } from 'utils';
 
-export function InfoSeo({ mode }) {
+export function InfoSeo({ mode, site_id }) {
   // state
 
   const dispatch = useDispatch();
@@ -39,7 +39,7 @@ export function InfoSeo({ mode }) {
 
   // exception function
   function fetchData(p) {
-    dispatch(seoTemplateAction.getPageInitial.request());
+    dispatch(seoTemplateAction.getPageInitial.request({ site_id }));
   }
 
   function fetchDataLevel(code, args) {

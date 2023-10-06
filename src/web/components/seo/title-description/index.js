@@ -6,7 +6,7 @@ import { CustomButton, BackdropLoading, SeoEditor } from 'components/common';
 import InfoChip from 'components/common/infochip';
 import { useRouter } from 'next/router';
 import { parse } from 'query-string';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
@@ -64,6 +64,7 @@ const refer_type_id = ReferTypeConst.ARTICLES;
 
 export function SeoTitleDescripton({ mode }) {
   const router = useRouter();
+  const [siteId, setSiteId] = useState(0);
 
   const handleChange = (event, field) => {
     const { id } = result;
@@ -105,7 +106,8 @@ export function SeoTitleDescripton({ mode }) {
       city_id = 0,
       district_id = 0,
       refer_type_id = 0,
-      refer_id = 0
+      refer_id = 0,
+      site_id
     } = parse(location.hash, { parseNumbers: true });
     if (!isEdit) {
       const buildParams = {
@@ -121,6 +123,7 @@ export function SeoTitleDescripton({ mode }) {
       dispatch(seoAction.addSeo.request(buildParams));
     } else {
       dispatch(seoAction.getSeo.request({ id }));
+      setSiteId(site_id);
     }
 
     //setId(id);
@@ -250,7 +253,7 @@ export function SeoTitleDescripton({ mode }) {
             flexWrap="wrap"
             justifyContent="center"
           >
-            <InfoSeo mode={mode} />
+            <InfoSeo mode={mode} site_id={siteId} />
           </Stack>
 
           {/* Editable */}
