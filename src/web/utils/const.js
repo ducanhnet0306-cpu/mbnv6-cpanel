@@ -316,3 +316,37 @@ export const SiteIds = { Muaban: 1, Mogi: 2, ChoTot: 104 };
 export const LocationTypeId = { City: 1, District: 2 };
 
 export const MappingStatus = { All: 0, Mapped: 1, NotMapped: 2 };
+
+export const CauseTypes = {
+  NORMAL_CLEARING: 165,
+  NO_ANSWER: 166,
+  USER_BUSY: 167
+};
+
+export const StatusTypes = {
+  ANSWERED: 1,
+  NO_ANSWER: 2,
+  BUSY_LINE: 3,
+  BUSY: 4,
+  NOT_AVAILABLE: 5,
+  FAILED: 6,
+  IVR: 7,
+  CANCEL: 8,
+  VOICEMAIL: 9,
+  INVALID_NUMBER: 10,
+  PHONE_BLOCK: 11,
+  CONGESTION: 12
+};
+
+export const DirectionTypes = {
+  INBOUND: 63,
+  OUTBOUND: 64,
+  LOCAL: 65
+};
+
+export const AppTypes = {
+  AUTOCALL: 117,
+  AUTODIALER: 118,
+  CLICKTOCALL: 116,
+  DIAL: 115
+};

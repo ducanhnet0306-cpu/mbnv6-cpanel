@@ -256,7 +256,7 @@ export const getStatusTypes = {
   13: 'Bỏ lỡ',
   6: 'Sai số',
   10: 'Số không đúng',
-  7: 'ivr',
+  7: 'Phản hồi',
   2: 'Không trả lời',
   5: 'Không nhấc máy',
   11: 'Số bị chặn',

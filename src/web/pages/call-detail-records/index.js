@@ -27,8 +27,12 @@ import { useIsMobile } from 'hooks';
 import Head from 'next/head';
 import React, { useEffect, useRef, useState } from 'react';
 import {
+  AppTypes,
+  CauseTypes,
   DATE_RANGE_TYPES,
+  DirectionTypes,
   FilterKeys,
+  StatusTypes,
   dateOnlyFormat,
   formatDateTime,
   getAppType,
@@ -66,37 +70,37 @@ const dateTypes = [
 ];
 
 const causeTypes = [
-  { label: 'Không trả lời', value: 166 },
-  { label: 'Bình thường', value: 165 },
-  { label: 'Bận', value: 167 }
+  { label: 'Bình thường', value: CauseTypes.NORMAL_CLEARING },
+  { label: 'Không trả lời', value: CauseTypes.NO_ANSWER },
+  { label: 'Bận', value: CauseTypes.USER_BUSY }
 ];
 
 const statusTypes = [
-  { label: 'Trả lời', value: 1 },
-  { label: 'Bận', value: 4 },
-  { label: 'Bận cuộc gọi khác', value: 3 },
-  { label: 'Hủy', value: 8 },
-  { label: 'Tắt nghẽn', value: 12 },
-  { label: 'nhở', value: 6 },
-  { label: 'Sai số', value: 10 },
-  { label: 'ivr', value: 7 },
-  { label: 'Không trả lời', value: 2 },
-  { label: 'Số không tồn tại', value: 5 },
-  { label: 'Số bị chặn', value: 11 },
-  { label: 'Thư thoại', value: 9 }
+  { label: 'Trả lời', value: StatusTypes.ANSWERED },
+  { label: 'Không trả lời', value: StatusTypes.NO_ANSWER },
+  { label: 'Bận cuộc gọi khác', value: StatusTypes.BUSY_LINE },
+  { label: 'Bận', value: StatusTypes.BUSY },
+  { label: 'Số không tồn tại', value: StatusTypes.NOT_AVAILABLE },
+  { label: 'Cuộc gọi nhở', value: StatusTypes.FAILED },
+  { label: 'Phản hồi', value: StatusTypes.IVR },
+  { label: 'Hủy', value: StatusTypes.CANCEL },
+  { label: 'Thư thoại', value: StatusTypes.VOICEMAIL },
+  { label: 'Sai số', value: StatusTypes.INVALID_NUMBER },
+  { label: 'Số bị chặn', value: StatusTypes.PHONE_BLOCK },
+  { label: 'Tắt nghẽn', value: StatusTypes.CONGESTION }
 ];
 
 const directionTypes = [
-  { label: 'inbound', value: 63 },
-  { label: 'outbound', value: 64 },
-  { label: 'local', value: 65 }
+  { label: 'Trong nước', value: DirectionTypes.INBOUND },
+  { label: 'Ngoài nước', value: DirectionTypes.OUTBOUND },
+  { label: 'Địa phương', value: DirectionTypes.LOCAL }
 ];
 
 const appTypes = [
-  { label: 'Gọi tự dộng', value: 117 },
-  { label: 'Quay số tự động', value: 118 },
-  { label: 'Chọn để gọi', value: 116 },
-  { label: 'Quay số', value: 115 }
+  { label: 'Gọi tự dộng', value: AppTypes.AUTOCALL },
+  { label: 'Quay số tự động', value: AppTypes.AUTODIALER },
+  { label: 'Chọn để gọi', value: AppTypes.CLICKTOCALL },
+  { label: 'Quay số', value: AppTypes.DIAL }
 ];
 
 const defaultRangeDate = {
