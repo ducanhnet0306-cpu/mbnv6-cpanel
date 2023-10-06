@@ -56,7 +56,7 @@ const defaultSpacing = 2;
 const defaultSize = 'small';
 const defaultSxFilter = { width: 220, background: 'white' };
 
-const IDENTITY_API_URL = process.env.MBNV6_API_URL + '/tracking/v1/';
+const IDENTITY_API_URL = process.env.MBNV6_API_URL + '/identity/v1/';
 
 const keyword_types = [
   { label: 'Số điện thoại', value: 'phone' },
@@ -299,7 +299,9 @@ const CallDetailRecords = () => {
     currentParamsRef.current = params;
 
     downloadLink(
-      IDENTITY_API_URL + '?' + stringify(currentParamsRef.current),
+      IDENTITY_API_URL +
+        'exports/cdrs-statistics?' +
+        stringify(currentParamsRef.current),
       'Danh sách lịch sử cuộc gọi [từ ' +
         start_date +
         ' đến ' +
