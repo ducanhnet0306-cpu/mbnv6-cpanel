@@ -4,7 +4,7 @@ import { BackdropLoading, CustomButton, SeoEditor } from 'components/common';
 import InfoChip from 'components/common/infochip';
 import { useRouter } from 'next/router';
 import { parse } from 'query-string';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
@@ -50,6 +50,7 @@ export function SeoTemplate({ mode }) {
     x => x.seoTemplate
   );
   const { result } = getSeoTemplate;
+  const [siteId, setSiteId] = useState(1);
 
   const {
     control,
@@ -72,7 +73,8 @@ export function SeoTemplate({ mode }) {
       city_id = 0,
       district_id = 0,
       refer_type_id = 0,
-      refer_id = 0
+      refer_id = 0,
+      site_id
     } = parse(location.hash, { parseNumbers: true });
     if (!isEdit) {
       const nextParams = {
@@ -87,6 +89,7 @@ export function SeoTemplate({ mode }) {
       dispatch(seoTemplateAction.addSeoTemplate.request(nextParams));
     } else {
       dispatch(seoTemplateAction.getSeoTemplate.request({ id }));
+      setSiteId(site_id);
     }
     return () => {
       dispatch(seoTemplateAction.resetState);
@@ -203,7 +206,7 @@ export function SeoTemplate({ mode }) {
             flexWrap="wrap"
             justifyContent="center"
           >
-            <InfoSeo mode={mode} />
+            <InfoSeo mode={mode} site_id={siteId} />
           </Stack>
 
           {/* Editable */}

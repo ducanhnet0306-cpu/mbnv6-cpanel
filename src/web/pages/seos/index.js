@@ -222,7 +222,7 @@ const Seos = () => {
               router.push(
                 {
                   pathname: '/seos/title-description/edit',
-                  hash: stringify({ id })
+                  hash: stringify({ id, site_id: getValues('site_id') })
                 },
                 null,
                 { shallow: false }
