@@ -9,6 +9,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import PropTypes from 'prop-types';
 import { resources } from 'resources';
 import CustomButton from 'components/common/custom-button';
+import GoogleRecaptcha from 'components/common/captcha/google-recaptcha';
 
 const schema = yup
   .object({
@@ -43,15 +44,19 @@ const CheckPhone = ({ isRegister, onSuccess }) => {
     getValues,
     handleSubmit,
     setError,
+    setValue,
+    watch,
     formState: { errors }
   } = useForm({
     defaultValues: {
-      phone: ''
+      phone: '',
+      captcha: ''
     },
     resolver: yupResolver(schema),
     mode: 'onBlur'
   });
   const [openVerifyOtp, setOpenVerifyOtp] = useState(false);
+  const [triggerCaptcha, setTriggerCaptcha] = useState(false);
 
   const { checkPhone } = useSelector(state => state.user);
 
@@ -94,7 +99,7 @@ const CheckPhone = ({ isRegister, onSuccess }) => {
       <VerifyOtp
         open={openVerifyOtp}
         phone={getValues('phone')}
-        captcha="123" // TODO: Sau này áp dụng reCaptcha vào phải handle dữ liệu này.
+        captcha={watch('captcha')}
         isRegister={isRegister}
         sendOtpWhenOpen={true}
         closeHandler={closeVerifyOtpHandler}
@@ -119,6 +124,13 @@ const CheckPhone = ({ isRegister, onSuccess }) => {
           />
 
           <CustomButton type="submit" content="Tiếp tục" />
+
+          <GoogleRecaptcha
+            onResolved={token => setValue('captcha', token)}
+            executeOnLoad={true}
+            triggerCaptcha={triggerCaptcha}
+            setTriggerCaptcha={setTriggerCaptcha}
+          />
         </Stack>
       </form>
     </>
