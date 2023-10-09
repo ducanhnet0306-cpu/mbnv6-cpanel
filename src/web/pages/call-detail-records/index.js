@@ -73,7 +73,11 @@ const dateTypes = [
 const causeTypes = [
   { label: 'Bình thường', value: CauseTypes.NORMAL_CLEARING },
   { label: 'Không trả lời', value: CauseTypes.NO_ANSWER },
-  { label: 'Bận', value: CauseTypes.USER_BUSY }
+  { label: 'Bận', value: CauseTypes.USER_BUSY },
+  { label: 'Chưa đăng ký', value: CauseTypes.SUBSCRIBER_ABSENT },
+  { label: 'Không xác định', value: CauseTypes.NORMAL_UNSPECIFIED },
+  { label: 'Người gọi hủy', value: CauseTypes.ORIGINATOR_CANCEL },
+  { label: 'Phục hồi khi hết hạn', value: CauseTypes.RECOVERY_ON_TIMER_EXPIRE }
 ];
 
 const statusTypes = [
@@ -88,7 +92,8 @@ const statusTypes = [
   { label: 'Thư thoại', value: StatusTypes.VOICEMAIL },
   { label: 'Sai số', value: StatusTypes.INVALID_NUMBER },
   { label: 'Số bị chặn', value: StatusTypes.PHONE_BLOCK },
-  { label: 'Tắt nghẽn', value: StatusTypes.CONGESTION }
+  { label: 'Tắt nghẽn mạng', value: StatusTypes.CONGESTION },
+  { label: 'Nhỡ cuộc gọi', value: StatusTypes.DROP }
 ];
 
 const directionTypes = [
