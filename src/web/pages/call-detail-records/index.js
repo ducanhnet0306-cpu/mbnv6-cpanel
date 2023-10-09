@@ -55,7 +55,7 @@ const defaultSxFilterInput = { width: 550 };
 const defaultLimit = 20;
 const defaultSpacing = 2;
 const defaultSize = 'small';
-const defaultSxFilter = { width: 220, background: 'white' };
+const defaultSxFilter = { width: 250, background: 'white' };
 
 const IDENTITY_API_URL = process.env.MBNV6_API_URL + '/identity/v1/';
 
@@ -403,11 +403,7 @@ const CallDetailRecords = () => {
             name="cause_id"
             control={control}
             render={({ field }) => (
-              <Select
-                {...field}
-                labelId="cause_label"
-                label="Trạng thái cuộc gọi"
-              >
+              <Select {...field} labelId="cause_label" label="Nguyên nhân">
                 {causeTypes.map(item => (
                   <MenuItem key={item.value} value={item.value}>
                     {item.label}
@@ -466,12 +462,12 @@ const CallDetailRecords = () => {
           sx={!isMobile ? defaultSxFilterInput : defaultSx}
           size={defaultSize}
         >
-          <InputLabel id="status_label">Trạng thái cuộc gọi</InputLabel>
+          <InputLabel id="status_label">Trạng thái gọi </InputLabel>
           <Controller
             name="status_id"
             control={control}
             render={({ field }) => (
-              <Select {...field} labelId="status_label" label="Trạng thái">
+              <Select {...field} labelId="status_label" label="Trạng thái gọi ">
                 {statusTypes.map(item => (
                   <MenuItem key={item.value} value={item.value}>
                     {item.label}
@@ -561,8 +557,9 @@ const CallDetailRecords = () => {
               onChange={v => setValue('manage_data', v)}
               size={defaultSize}
               direction={!isMobile ? 'row' : 'column'}
-              managerTypeSx={!isMobile ? defaultSxFilter : defaultSx}
               managerSx={!isMobile ? defaultSxFilter : defaultSx}
+              managerTypeSx={!isMobile ? defaultSxFilter : defaultSx}
+              managerGroupSx={!isMobile ? defaultSxFilter : defaultSx}
               spacing={defaultSpacing}
             />
 
@@ -604,6 +601,7 @@ const CallDetailRecords = () => {
                   type="submit"
                   content="Tìm kiếm"
                   theme="buttonSearchSm"
+                  showOnlyStartIcon={isMobile}
                 />
 
                 <CustomButton
