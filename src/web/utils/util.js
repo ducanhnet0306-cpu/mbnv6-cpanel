@@ -266,7 +266,11 @@ export const getStatusTypes = {
 export const getCauseType = {
   165: 'Bình thường',
   166: 'Không trả lời',
-  167: 'Bận'
+  167: 'Bận',
+  168: 'Chưa đăng ký',
+  169: 'Không xác định',
+  170: 'Người gọi hủy',
+  171: 'Phục hồi khi hết hạn'
 };
 
 export const getAppType = {

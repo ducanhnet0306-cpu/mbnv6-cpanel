@@ -320,7 +320,11 @@ export const MappingStatus = { All: 0, Mapped: 1, NotMapped: 2 };
 export const CauseTypes = {
   NORMAL_CLEARING: 165,
   NO_ANSWER: 166,
-  USER_BUSY: 167
+  USER_BUSY: 167,
+  SUBSCRIBER_ABSENT: 168,
+  NORMAL_UNSPECIFIED: 169,
+  ORIGINATOR_CANCEL: 170,
+  RECOVERY_ON_TIMER_EXPIRE: 171
 };
 
 export const StatusTypes = {
@@ -335,7 +339,8 @@ export const StatusTypes = {
   VOICEMAIL: 9,
   INVALID_NUMBER: 10,
   PHONE_BLOCK: 11,
-  CONGESTION: 12
+  CONGESTION: 12,
+  DROP: 13
 };
 
 export const DirectionTypes = {
@@ -345,8 +350,8 @@ export const DirectionTypes = {
 };
 
 export const AppTypes = {
-  AUTOCALL: 117,
-  AUTODIALER: 118,
+  DIAL: 115,
   CLICKTOCALL: 116,
-  DIAL: 115
+  AUTOCALL: 117,
+  AUTODIALER: 118
 };
