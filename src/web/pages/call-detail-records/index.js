@@ -620,7 +620,7 @@ const CallDetailRecords = () => {
                 <CustomButton
                   width={70}
                   onClick={handleDownload}
-                  // disabled={callDetailRecords.length <= 0}
+                  disabled={callDetailRecords.length <= 0}
                   content={<FileDownloadIcon />}
                 />
               </Stack>
