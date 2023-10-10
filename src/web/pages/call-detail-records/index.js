@@ -34,6 +34,7 @@ import {
   FilterKeys,
   StatusTypes,
   dateOnlyFormat,
+  defaultDateFormat,
   formatDateTime,
   getAppType,
   getCauseType,
@@ -301,8 +302,8 @@ const CallDetailRecords = () => {
 
   const handleDownload = () => {
     var data = getValues();
-    const start_date = data.start_date;
-    const end_date = data.end_date;
+    const start_date = formatDateTime(data.start_date, defaultDateFormat);
+    const end_date = formatDateTime(data.end_date, defaultDateFormat);
 
     const params = {
       ...data,
@@ -613,7 +614,7 @@ const CallDetailRecords = () => {
                 <CustomButton
                   width={70}
                   onClick={handleDownload}
-                  disabled={callDetailRecords.length <= 0}
+                  // disabled={callDetailRecords.length <= 0}
                   content={<FileDownloadIcon />}
                 />
               </Stack>
