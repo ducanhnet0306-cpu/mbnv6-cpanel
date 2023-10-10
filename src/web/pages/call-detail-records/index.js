@@ -215,7 +215,7 @@ const CallDetailRecords = () => {
         return <>{getCauseType[item?.cause] ?? 'Chưa xác định'}</>;
       }
     },
-    { id: 'duration', label: 'TG thực hiện', minWidth: 100 },
+    { id: 'duration', label: 'TG thực hiện s', minWidth: 100 },
     {
       id: 'direction',
       label: 'Chiều cuộc gọi',
@@ -236,7 +236,13 @@ const CallDetailRecords = () => {
         );
       }
     },
-    { id: 'extension', label: 'Tổng đài' },
+    {
+      id: 'extension',
+      label: 'Tổng đài',
+      render: item => {
+        return item?.extension === 0 ? '' : item?.extension;
+      }
+    },
 
     { id: 'receive_dest', label: 'Nhóm chuông' },
     { id: 'time_started', label: 'TG bắt đầu', minWidth: 70, type: 'datetime' },
@@ -269,7 +275,7 @@ const CallDetailRecords = () => {
     },
     {
       id: 'bill_seconds',
-      label: 'TG đàm thoại',
+      label: 'TG đàm thoại s',
       minWidth: 80
     },
     {
