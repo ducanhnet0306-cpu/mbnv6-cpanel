@@ -332,6 +332,7 @@ const CallDetailRecords = () => {
       ...params,
       offset: offset,
       limit: limit,
+      manage_data: watch('manage_data'),
       manage_id: params.manage_data?.manage_id,
       manage_group_id: params.manage_data?.manage_group_id
     };
