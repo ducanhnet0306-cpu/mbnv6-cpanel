@@ -97,6 +97,13 @@ export const userAction = {
   clearRequestDepositMessage: () =>
     action(userAction.CLEAR_REQUEST_DEPOSIT_MESSAGE),
 
+  requestBankDeposit: { ...createRequestTypes('USER_REQUEST_BANK_DEPOSIT') },
+  CLEAR_REQUEST_BANK_DEPOSIT: 'USER_CLEAR_REQUEST_BANK_DEPOSIT',
+  clearRequestBankDeposit: () => action(userAction.CLEAR_REQUEST_BANK_DEPOSIT),
+  CLEAR_REQUEST_BANK_DEPOSIT_MESSAGE: 'USER_CLEAR_REQUEST_BANK_DEPOSIT_MESSAGE',
+  clearRequestBankDepositMessage: () =>
+    action(userAction.CLEAR_REQUEST_BANK_DEPOSIT_MESSAGE),
+
   clearMyState: { type: 'USER_CLEAR_MY_STATE' },
 
   getUserAccount: {
@@ -156,6 +163,7 @@ export const userAction = {
         saga.watchEditVerificationById,
         saga.watchDeleteVerificationById,
         saga.watchRequestDeposit,
+        saga.watchRequestBankDeposit,
         saga.watchGetByPhone,
         saga.watchResetPassword,
         saga.watchLogin,
@@ -248,6 +256,13 @@ export const userAction = {
 
     *watchRequestDeposit() {
       yield takeEvery(userAction.requestDeposit.REQUEST, requestDeposit);
+    },
+
+    *watchRequestBankDeposit() {
+      yield takeEvery(
+        userAction.requestBankDeposit.REQUEST,
+        requestBankDeposit
+      );
     },
 
     *watchGetByPhone() {
@@ -391,6 +406,11 @@ const deleteVerificationById = utilAction.bind(
 const requestDeposit = utilAction.bind(
   userAction.requestDeposit,
   userServices.requestDeposit
+);
+
+const requestBankDeposit = utilAction.bind(
+  userAction.requestBankDeposit,
+  userServices.requestBankDeposit
 );
 
 const getByPhone = utilAction.bind(

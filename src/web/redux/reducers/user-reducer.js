@@ -78,6 +78,10 @@ const initialState = {
     response: undefined,
     message: { ...DEFAULT_MSG }
   },
+  requestBankDeposit: {
+    response: undefined,
+    message: { ...DEFAULT_MSG }
+  },
   getByPhone: {
     loading: false,
     user: undefined,
@@ -789,6 +793,49 @@ function userReducer(state = initialState, action) {
         ...state,
         requestDeposit: {
           ...state.requestDeposit,
+          message: { type: MSG_TYPES.ERROR, content: error.message }
+        }
+      };
+
+    // Clear request bank deposit message.
+    case user.CLEAR_REQUEST_BANK_DEPOSIT_MESSAGE:
+      return {
+        ...state,
+        requestBankDeposit: {
+          ...state.requestBankDeposit,
+          message: { ...DEFAULT_MSG }
+        }
+      };
+
+    // Clear request bank deposit.
+    case user.CLEAR_REQUEST_BANK_DEPOSIT:
+      return {
+        ...state,
+        requestBankDeposit: { message: { ...DEFAULT_MSG }, response: undefined }
+      };
+
+    // Request bank deposit.
+    case user.requestBankDeposit.REQUEST:
+      return {
+        ...state,
+        requestBankDeposit: {
+          response: undefined,
+          message: { ...DEFAULT_MSG }
+        }
+      };
+    case user.requestBankDeposit.SUCCESS:
+      return {
+        ...state,
+        requestBankDeposit: {
+          ...state.requestBankDeposit,
+          response: resp
+        }
+      };
+    case user.requestBankDeposit.FAILURE:
+      return {
+        ...state,
+        requestBankDeposit: {
+          ...state.requestBankDeposit,
           message: { type: MSG_TYPES.ERROR, content: error.message }
         }
       };

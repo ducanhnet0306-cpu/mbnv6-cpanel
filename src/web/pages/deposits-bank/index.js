@@ -97,7 +97,7 @@ const BankDeposit = () => {
     loading: depositLoading
   } = useSelector(state => state.deposit);
   const {
-    requestDeposit: {
+    requestBankDeposit: {
       loading: requestDepositLoading,
       message: requestDepositMessage,
       response: requestDepositResult
@@ -227,7 +227,7 @@ const BankDeposit = () => {
     if (user) {
       const { amount } = getValues();
       const params = { amount, user_id: user.id, site_id: siteId };
-      dispatch(userAction.requestDeposit.request(params));
+      dispatch(userAction.requestBankDeposit.request(params));
     }
   };
 
@@ -273,7 +273,7 @@ const BankDeposit = () => {
 
   // Reset reducer liên quan và form.
   const handleReset = () => {
-    dispatch(userAction.clearRequestDeposit());
+    dispatch(userAction.clearRequestBankDeposit());
     dispatch(depositAction.clearDeposit());
     dispatch(userAction.clearGetByPhone());
 
