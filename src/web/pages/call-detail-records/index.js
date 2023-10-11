@@ -127,7 +127,7 @@ const defaultValues = {
   keyword: '',
   keyword_type: keyword_types[0].value,
   status_id: statusTypes[0].value,
-  manage_data: { type: 0, manage_id: NaN, manage_group_id: NaN },
+  manage_data: { type: 0, ext_user_id: NaN, ext_group_id: NaN },
   offset: 0,
   limit: defaultLimit
 };
@@ -162,7 +162,20 @@ const CallDetailRecords = () => {
     const dataFilter = JSON.parse(
       localStorage.getItem(FilterKeys.CallDetailRecords)
     );
+    const paramsDataFilter = {
+      ...dataFilter,
+      manage_data: watch('manage_data'),
+      ext_user_id: dataFilter?.manage_data?.manage_id,
+      ext_group_id: dataFilter?.manage_data?.manage_group_id
+    };
+
     const data = getValues();
+    const paramsData = {
+      ...data,
+      manage_data: watch('manage_data'),
+      ext_user_id: data?.manage_data?.manage_id,
+      ext_group_id: data?.manage_data?.manage_group_id
+    };
 
     if (dataFilter) {
       reset(dataFilter);
@@ -170,9 +183,13 @@ const CallDetailRecords = () => {
         ...defaultRangeDate
       });
 
-      fetchData(dataFilter, dataFilter.offset, dataFilter.limit);
+      fetchData(
+        paramsDataFilter,
+        paramsDataFilter.offset,
+        paramsDataFilter.limit
+      );
     } else {
-      fetchData(data, data.offset, data.limit);
+      fetchData(paramsData, paramsData.offset, paramsData.limit);
     }
   }, []);
 
@@ -215,7 +232,7 @@ const CallDetailRecords = () => {
         return <>{getCauseType[item?.cause] ?? 'Chưa xác định'}</>;
       }
     },
-    { id: 'duration_display', label: 'TG thực hiện s', minWidth: 100 },
+    { id: 'duration_display', label: 'TG thực hiện', minWidth: 100 },
     {
       id: 'direction',
       label: 'Chiều cuộc gọi',
@@ -275,7 +292,7 @@ const CallDetailRecords = () => {
     },
     {
       id: 'bill_seconds_display',
-      label: 'TG đàm thoại s',
+      label: 'TG đàm thoại',
       minWidth: 80
     },
     {
@@ -313,8 +330,9 @@ const CallDetailRecords = () => {
 
     const params = {
       ...data,
-      manage_id: data.manage_data?.manage_id,
-      manage_group_id: data.manage_data?.manage_group_id
+      manage_data: watch('manage_data'),
+      ext_user_id: data.manage_data?.ext_user_id,
+      ext_group_id: data.manage_data?.ext_group_id
     };
 
     currentParamsRef.current = params;
@@ -340,8 +358,8 @@ const CallDetailRecords = () => {
       offset: offset,
       limit: limit,
       manage_data: watch('manage_data'),
-      manage_id: params.manage_data?.manage_id,
-      manage_group_id: params.manage_data?.manage_group_id
+      ext_user_id: params.manage_data?.manage_id,
+      ext_group_id: params.manage_data?.manage_group_id
     };
 
     dispatch(callDetailRecordAction.getCallDetailRecords.request(builtParams));
@@ -359,8 +377,9 @@ const CallDetailRecords = () => {
     const data = getValues();
     const params = {
       ...data,
-      manage_id: data.manage_data?.manage_id,
-      manage_group_id: data.manage_data?.manage_group_id
+      manage_data: watch('manage_data'),
+      ext_user_id: data.manage_data?.manage_id,
+      ext_group_id: data.manage_data?.manage_group_id
     };
     return v => fetchData(params, (v - 1) * defaultLimit, defaultLimit);
   };
