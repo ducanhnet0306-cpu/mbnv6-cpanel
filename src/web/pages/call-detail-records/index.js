@@ -260,21 +260,18 @@ const CallDetailRecords = () => {
         return item?.extension_display === 0 ? '' : item?.extension_display;
       }
     },
-
     { id: 'receive_dest', label: 'Nhóm chuông' },
-    { id: 'time_started', label: 'TG bắt đầu', minWidth: 70, type: 'datetime' },
+    { id: 'time_started_display', label: 'TG bắt đầu', minWidth: 70 },
     {
-      id: 'time_answered',
+      id: 'time_answered_display',
       label: 'TG kết nối',
-      minWidth: 80,
-      type: 'datetime'
+      minWidth: 80
     },
-    { id: 'time_ended', label: 'TG kết thúc', minWidth: 70, type: 'datetime' },
+    { id: 'time_ended_display', label: 'TG kết thúc', minWidth: 70 },
     {
-      id: 'time_ringging',
+      id: 'time_ringging_display',
       label: 'TG đổ chuông',
-      minWidth: 70,
-      type: 'datetime'
+      minWidth: 70
     },
     {
       id: 'update',
