@@ -235,19 +235,13 @@ const CallDetailRecords = () => {
     {
       id: 'cause',
       label: 'Nguyên nhân',
-      minWidth: 100,
-      render: item => {
-        return <>{getCauseType[item?.cause] ?? 'Chưa xác định'}</>;
-      }
+      minWidth: 100
     },
     { id: 'duration_display', label: 'TG thực hiện', minWidth: 100 },
     {
       id: 'direction',
       label: 'Chiều cuộc gọi',
-      minWidth: 100,
-      render: item => {
-        return <>{getDirectionType[item?.direction] ?? 'Chưa xác định'}</>;
-      }
+      minWidth: 100
     },
     {
       id: 'recording_url',
@@ -282,7 +276,7 @@ const CallDetailRecords = () => {
       minWidth: 70
     },
     {
-      id: 'update',
+      id: 'updated',
       label: 'TG cập nhật',
       minWidth: 80,
       type: 'datetime'
@@ -290,10 +284,7 @@ const CallDetailRecords = () => {
     {
       id: 'status_name',
       label: 'Trạng thái',
-      minWidth: 80,
-      render: item => {
-        return <>{getStatusTypes[item?.status_name] ?? 'Chưa xác định'}</>;
-      }
+      minWidth: 80
     },
     {
       id: 'bill_seconds_display',
@@ -303,10 +294,7 @@ const CallDetailRecords = () => {
     {
       id: 'app',
       label: 'Phương thức',
-      minWidth: 80,
-      render: item => {
-        return <>{getAppType[item?.app_id] ?? 'Chưa xác định'}</>;
-      }
+      minWidth: 80
     }
   ];
 
