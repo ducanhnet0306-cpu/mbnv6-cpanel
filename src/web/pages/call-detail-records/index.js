@@ -67,11 +67,12 @@ const keyword_types = [
 
 const dateTypes = [
   { label: 'Bắt đầu cuộc gọi', value: 'time_started' },
-  { label: 'Cuộc gọi kết thúc', value: 'time_answered' },
+  { label: 'Thời gian kết nối', value: 'time_answered' },
   { label: 'Kết thúc cuộc gọi', value: 'time_ended' }
 ];
 
 const causeTypes = [
+  { label: 'Tất cả', value: 0 },
   { label: 'Bình thường', value: CauseTypes.NORMAL_CLEARING },
   { label: 'Không trả lời', value: CauseTypes.NO_ANSWER },
   { label: 'Bận', value: CauseTypes.USER_BUSY },
@@ -82,6 +83,7 @@ const causeTypes = [
 ];
 
 const statusTypes = [
+  { label: 'Tất cả', value: 0 },
   { label: 'Trả lời', value: StatusTypes.ANSWERED },
   { label: 'Không trả lời', value: StatusTypes.NO_ANSWER },
   { label: 'Bận cuộc gọi khác', value: StatusTypes.BUSY_LINE },
@@ -98,12 +100,14 @@ const statusTypes = [
 ];
 
 const directionTypes = [
+  { label: 'Tất cả', value: 0 },
   { label: 'Trong nước', value: DirectionTypes.INBOUND },
   { label: 'Ngoài nước', value: DirectionTypes.OUTBOUND },
   { label: 'Địa phương', value: DirectionTypes.LOCAL }
 ];
 
 const appTypes = [
+  { label: 'Tất cả', value: 0 },
   { label: 'Gọi tự dộng', value: AppTypes.AUTOCALL },
   { label: 'Quay số tự động', value: AppTypes.AUTODIALER },
   { label: 'Chọn để gọi', value: AppTypes.CLICKTOCALL },
