@@ -56,7 +56,12 @@ function callDetailRecordReducer(state = initialState, action) {
         ...state,
         loading: false
       };
-
+    case callDetailRecordAction.CLEAN_MESSAGE: {
+      return {
+        ...state,
+        message: { ...DEFAULT_MSG }
+      };
+    }
     default:
       return state;
   }

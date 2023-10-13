@@ -126,7 +126,7 @@ const defaultValues = {
   start_date: formatDateTime(thirtyDaysAgo, dateOnlyFormat),
   keyword: '',
   keyword_type: keyword_types[0].value,
-  status: statusTypes[0].value,
+  status_id: statusTypes[0].value,
   manage_data: { type: 0, ext_user_id: NaN, ext_group_id: NaN },
   offset: 0,
   limit: defaultLimit
@@ -199,6 +199,10 @@ const CallDetailRecords = () => {
       setValue('end_date', rangeDate.endDate);
     }
   }, [rangeDate]);
+
+  useEffect(() => {
+    return () => dispatch(callDetailRecordAction.cleanMessage());
+  }, []);
 
   useEffect(() => {
     const { type, content } = message;
@@ -349,7 +353,6 @@ const CallDetailRecords = () => {
   const fetchData = (params, offset, limit) => {
     if (offset <= 0 || undefined) offset = 0;
     setValue('offset', offset);
-
     const builtParams = {
       ...params,
       offset: offset,
@@ -493,7 +496,7 @@ const CallDetailRecords = () => {
         >
           <InputLabel id="status_label">Trạng thái gọi </InputLabel>
           <Controller
-            name="status"
+            name="status_id"
             control={control}
             render={({ field }) => (
               <Select {...field} labelId="status_label" label="Trạng thái gọi ">
