@@ -50,6 +50,7 @@ import FileDownloadIcon from '@mui/icons-material/FileDownload';
 import { downloadLink } from 'utils/download';
 import { stringify } from 'query-string';
 import { toast } from 'react-toastify';
+import InsertDriveFileIcon from '@mui/icons-material/InsertDriveFile';
 
 const defaultSx = { width: 300, background: 'white' };
 const defaultSxFilterInput = { width: 550 };
@@ -286,6 +287,17 @@ const CallDetailRecords = () => {
       id: 'cause',
       label: 'Cause',
       minWidth: 120
+    },
+    {
+      id: 'recording_url',
+      label: '#',
+      render: item => {
+        return (
+          <Link href={`${item.recording_url}`} target="_blank">
+            <InsertDriveFileIcon />
+          </Link>
+        );
+      }
     }
   ];
 
