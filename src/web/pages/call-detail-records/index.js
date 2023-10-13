@@ -28,11 +28,15 @@ import Head from 'next/head';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   AppTypes,
+  AppTypesName,
   CauseTypes,
+  CauseTypesName,
   DATE_RANGE_TYPES,
   DirectionTypes,
+  DirectionTypesName,
   FilterKeys,
   StatusTypes,
+  StatusTypesName,
   dateOnlyFormat,
   defaultDateFormat,
   formatDateTime
@@ -57,57 +61,71 @@ const defaultSxFilter = { width: 250, background: 'white' };
 const IDENTITY_API_URL = process.env.MBNV6_API_URL + '/identity/v1/';
 
 const keyword_types = [
-  { label: 'Số điện thoại', value: 'phone' },
-  { label: 'Số tổng đài', value: 'extension' }
+  { label: 'Phone', value: 'phone' },
+  { label: 'Mobile', value: 'to_phone' },
+  { label: 'Hotline', value: 'from_phone' },
+  { label: 'Extension', value: 'extension' }
 ];
 
 const dateTypes = [
-  { label: 'Bắt đầu cuộc gọi', value: 'time_started' },
-  { label: 'Thời gian kết nối', value: 'time_answered' },
-  { label: 'Kết thúc cuộc gọi', value: 'time_ended' }
+  { label: 'Time Start', value: 'time_started' },
+  { label: 'Time Answer', value: 'time_answered' },
+  { label: 'Time End', value: 'time_ended' }
 ];
 
 const causeTypes = [
-  { label: 'Tất cả', value: 0 },
-  { label: 'Bình thường', value: CauseTypes.NORMAL_CLEARING },
-  { label: 'Không trả lời', value: CauseTypes.NO_ANSWER },
-  { label: 'Bận', value: CauseTypes.USER_BUSY },
-  { label: 'Chưa đăng ký', value: CauseTypes.SUBSCRIBER_ABSENT },
-  { label: 'Không xác định', value: CauseTypes.NORMAL_UNSPECIFIED },
-  { label: 'Người gọi hủy', value: CauseTypes.ORIGINATOR_CANCEL },
-  { label: 'Phục hồi khi hết hạn', value: CauseTypes.RECOVERY_ON_TIMER_EXPIRE }
+  { label: 'All', value: 0 },
+  { label: CauseTypesName.NORMAL_CLEARING, value: CauseTypes.NORMAL_CLEARING },
+  { label: CauseTypesName.NO_ANSWER, value: CauseTypes.NO_ANSWER },
+  { label: CauseTypesName.USER_BUSY, value: CauseTypes.USER_BUSY },
+  {
+    label: CauseTypesName.SUBSCRIBER_ABSENT,
+    value: CauseTypes.SUBSCRIBER_ABSENT
+  },
+  {
+    label: CauseTypesName.NORMAL_UNSPECIFIED,
+    value: CauseTypes.NORMAL_UNSPECIFIED
+  },
+  {
+    label: CauseTypesName.ORIGINATOR_CANCEL,
+    value: CauseTypes.ORIGINATOR_CANCEL
+  },
+  {
+    label: CauseTypesName.RECOVERY_ON_TIMER_EXPIRE,
+    value: CauseTypes.RECOVERY_ON_TIMER_EXPIRE
+  }
 ];
 
 const statusTypes = [
-  { label: 'Tất cả', value: 0 },
-  { label: 'Trả lời', value: StatusTypes.ANSWERED },
-  { label: 'Không trả lời', value: StatusTypes.NO_ANSWER },
-  { label: 'Bận cuộc gọi khác', value: StatusTypes.BUSY_LINE },
-  { label: 'Bận', value: StatusTypes.BUSY },
-  { label: 'Số không tồn tại', value: StatusTypes.NOT_AVAILABLE },
-  { label: 'Cuộc gọi nhở', value: StatusTypes.FAILED },
-  { label: 'Phản hồi', value: StatusTypes.IVR },
-  { label: 'Hủy', value: StatusTypes.CANCEL },
-  { label: 'Thư thoại', value: StatusTypes.VOICEMAIL },
-  { label: 'Sai số', value: StatusTypes.INVALID_NUMBER },
-  { label: 'Số bị chặn', value: StatusTypes.PHONE_BLOCK },
-  { label: 'Tắt nghẽn mạng', value: StatusTypes.CONGESTION },
-  { label: 'Nhỡ cuộc gọi', value: StatusTypes.DROP }
+  { label: 'All', value: 0 },
+  { label: StatusTypesName.ANSWERED, value: StatusTypes.ANSWERED },
+  { label: StatusTypesName.NO_ANSWER, value: StatusTypes.NO_ANSWER },
+  { label: StatusTypesName.BUSY_LINE, value: StatusTypes.BUSY_LINE },
+  { label: StatusTypesName.BUSY, value: StatusTypes.BUSY },
+  { label: StatusTypesName.NOT_AVAILABLE, value: StatusTypes.NOT_AVAILABLE },
+  { label: StatusTypesName.FAILED, value: StatusTypes.FAILED },
+  { label: StatusTypesName.IVR, value: StatusTypes.IVR },
+  { label: StatusTypesName.CANCEL, value: StatusTypes.CANCEL },
+  { label: StatusTypesName.VOICEMAIL, value: StatusTypes.VOICEMAIL },
+  { label: StatusTypesName.INVALID_NUMBER, value: StatusTypes.INVALID_NUMBER },
+  { label: StatusTypesName.PHONE_BLOCK, value: StatusTypes.PHONE_BLOCK },
+  { label: StatusTypesName.CONGESTION, value: StatusTypes.CONGESTION },
+  { label: StatusTypesName.DROP, value: StatusTypes.DROP }
 ];
 
 const directionTypes = [
-  { label: 'Tất cả', value: 0 },
-  { label: 'Trong nước', value: DirectionTypes.INBOUND },
-  { label: 'Ngoài nước', value: DirectionTypes.OUTBOUND },
-  { label: 'Địa phương', value: DirectionTypes.LOCAL }
+  { label: 'All', value: 0 },
+  { label: DirectionTypesName.INBOUND, value: DirectionTypes.INBOUND },
+  { label: DirectionTypesName.OUTBOUND, value: DirectionTypes.OUTBOUND },
+  { label: DirectionTypesName.LOCAL, value: DirectionTypes.LOCAL }
 ];
 
 const appTypes = [
-  { label: 'Tất cả', value: 0 },
-  { label: 'Gọi tự dộng', value: AppTypes.AUTOCALL },
-  { label: 'Quay số tự động', value: AppTypes.AUTODIALER },
-  { label: 'Chọn để gọi', value: AppTypes.CLICKTOCALL },
-  { label: 'Quay số', value: AppTypes.DIAL }
+  { label: 'All', value: 0 },
+  { label: AppTypesName.AUTOCALL, value: AppTypes.AUTOCALL },
+  { label: AppTypesName.AUTODIALER, value: AppTypes.AUTODIALER },
+  { label: AppTypesName.CLICKTOCALL, value: AppTypes.CLICKTOCALL },
+  { label: AppTypesName.DIAL, value: AppTypes.DIAL }
 ];
 
 const defaultRangeDate = {
@@ -224,73 +242,50 @@ const CallDetailRecords = () => {
   };
 
   const columns = [
-    { id: 'index', label: 'Stt', minWidth: 30 },
-    { id: 'from_phone', label: 'Gọi từ' },
-    { id: 'to_phone', label: 'Gọi đến' },
-    { id: 'phone', label: 'SĐT' },
-    {
-      id: 'cause',
-      label: 'Nguyên nhân',
-      minWidth: 100
-    },
-    { id: 'duration_display', label: 'TG thực hiện', minWidth: 100 },
-    {
-      id: 'direction',
-      label: 'Chiều cuộc gọi',
-      minWidth: 100
-    },
-    {
-      id: 'recording_url',
-      label: 'File ghi âm',
-      minWidth: 100,
-      render: item => {
-        return (
-          <Link href="#" underline="none" target="_blank">
-            {item.recording_url}
-          </Link>
-        );
-      }
-    },
+    { id: 'index', label: 'Index', minWidth: 30 },
+    { id: 'to_phone', label: 'Mobile' },
+    { id: 'from_phone', label: 'Hotline' },
+    { id: 'phone', label: 'Phone' },
     {
       id: 'extension_display',
-      label: 'Tổng đài',
+      label: 'Extension',
+      minWidth: 100,
       render: item => {
         return item?.extension_display === 0 ? '' : item?.extension_display;
       }
     },
-    { id: 'receive_dest', label: 'Nhóm chuông' },
-    { id: 'time_started_display', label: 'TG bắt đầu', minWidth: 70 },
+    { id: 'time_started_display', label: 'Time Start', minWidth: 150 },
+    { id: 'time_ended_display', label: 'Time End', minWidth: 150 },
     {
       id: 'time_answered_display',
-      label: 'TG kết nối',
-      minWidth: 80
+      label: 'Time Answer',
+      minWidth: 150
     },
-    { id: 'time_ended_display', label: 'TG kết thúc', minWidth: 70 },
     {
       id: 'time_ringging_display',
-      label: 'TG đổ chuông',
-      minWidth: 70
+      label: 'Time Ring',
+      minWidth: 150
     },
     {
-      id: 'updated',
-      label: 'TG cập nhật',
-      minWidth: 80,
-      type: 'datetime'
+      id: 'direction',
+      label: 'Direction ',
+      minWidth: 120
     },
     {
       id: 'status_name',
-      label: 'Trạng thái',
-      minWidth: 80
+      label: 'Status',
+      minWidth: 150
     },
-    {
-      id: 'bill_seconds_display',
-      label: 'TG đàm thoại',
-      minWidth: 80
-    },
+
     {
       id: 'app',
-      label: 'Phương thức',
-      minWidth: 80
+      label: 'Application  ',
+      minWidth: 120
+    },
+    {
+      id: 'cause',
+      label: 'Cause',
+      minWidth: 120
     }
   ];
 
@@ -418,12 +413,12 @@ const CallDetailRecords = () => {
           sx={!isMobile ? defaultSxFilterInput : defaultSx}
           size={defaultSize}
         >
-          <InputLabel id="cause_label">Nguyên nhân</InputLabel>
+          <InputLabel id="cause_label">Cause</InputLabel>
           <Controller
             name="cause_id"
             control={control}
             render={({ field }) => (
-              <Select {...field} labelId="cause_label" label="Nguyên nhân">
+              <Select {...field} labelId="cause_label" label="Cause">
                 {causeTypes.map(item => (
                   <MenuItem key={item.value} value={item.value}>
                     {item.label}
@@ -438,16 +433,12 @@ const CallDetailRecords = () => {
           sx={!isMobile ? defaultSxFilterInput : defaultSx}
           size={defaultSize}
         >
-          <InputLabel id="direction_label">Chiều cuộc gọi</InputLabel>
+          <InputLabel id="direction_label">Direction</InputLabel>
           <Controller
             name="direction_id"
             control={control}
             render={({ field }) => (
-              <Select
-                {...field}
-                labelId="direction_label"
-                label="Chiều cuộc gọi"
-              >
+              <Select {...field} labelId="direction_label" label="Direction">
                 {directionTypes.map(item => (
                   <MenuItem key={item.value} value={item.value}>
                     {item.label}
@@ -462,12 +453,12 @@ const CallDetailRecords = () => {
           sx={!isMobile ? defaultSxFilterInput : defaultSx}
           size={defaultSize}
         >
-          <InputLabel id="app_label">Phương thức gọi</InputLabel>
+          <InputLabel id="app_label">Application</InputLabel>
           <Controller
             name="app_id"
             control={control}
             render={({ field }) => (
-              <Select {...field} labelId="app_label" label="Phương thức gọi">
+              <Select {...field} labelId="app_label" label="Application">
                 {appTypes.map(item => (
                   <MenuItem key={item.value} value={item.value}>
                     {item.label}
@@ -482,12 +473,12 @@ const CallDetailRecords = () => {
           sx={!isMobile ? defaultSxFilterInput : defaultSx}
           size={defaultSize}
         >
-          <InputLabel id="status_label">Trạng thái gọi </InputLabel>
+          <InputLabel id="status_label">Status</InputLabel>
           <Controller
             name="status_id"
             control={control}
             render={({ field }) => (
-              <Select {...field} labelId="status_label" label="Trạng thái gọi ">
+              <Select {...field} labelId="status_label" label="Status">
                 {statusTypes.map(item => (
                   <MenuItem key={item.value} value={item.value}>
                     {item.label}
