@@ -35,11 +35,7 @@ import {
   StatusTypes,
   dateOnlyFormat,
   defaultDateFormat,
-  formatDateTime,
-  getAppType,
-  getCauseType,
-  getDirectionType,
-  getStatusTypes
+  formatDateTime
 } from 'utils';
 import { Controller, useForm } from 'react-hook-form';
 import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
