@@ -3,7 +3,8 @@ import {
   LAYOUT_WIDTH,
   REFER_TYPES,
   TRAN_TYPES,
-  CLASSIFIED_STATES
+  CLASSIFIED_STATES,
+  typeCause
 } from './const';
 import * as MuiIcon from '@mui/icons-material';
 import { parse } from 'query-string';
@@ -239,3 +240,42 @@ export function downloadBase64File(contentType, base64Data, fileName) {
 }
 
 export const createMarkup = content => ({ __html: content });
+
+export const getDirectionType = {
+  63: 'Trong nước',
+  64: 'Ngoài nước',
+  65: 'Địa phương'
+};
+
+export const getStatusTypes = {
+  1: 'Đã trả lời',
+  2: 'Không trả lời',
+  3: 'Bận cuộc gọi khác',
+  4: 'Bận',
+  5: 'Không nhấc máy',
+  6: 'Thất bại',
+  7: 'Phản hồi',
+  8: 'Hủy',
+  9: 'Thư thoại',
+  10: 'Số không đúng',
+  11: 'Số bị chặn',
+  12: 'Tắt nghẽn mạng',
+  13: 'Nhỡ cuộc gọi'
+};
+
+export const getCauseType = {
+  165: 'Bình thường',
+  166: 'Không trả lời',
+  167: 'Bận',
+  168: 'Chưa đăng ký',
+  169: 'Không xác định',
+  170: 'Người gọi hủy',
+  171: 'Phục hồi khi hết hạn'
+};
+
+export const getAppType = {
+  115: 'Quay số',
+  116: 'Chọn để gọi',
+  117: 'Gọi tự động',
+  118: 'Quay số tự động'
+};

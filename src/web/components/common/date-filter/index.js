@@ -23,7 +23,8 @@ import {
   defaultDateFormat,
   isDateValid,
   DATE_RANGE_TYPES,
-  formatDateTime
+  formatDateTime,
+  formatDateTimeSecond
 } from 'utils';
 import {
   MenuItem,
@@ -126,15 +127,8 @@ const defaultError = {
   message: ''
 };
 
-const getDate = date => {
-  if (isDateValid(date)) {
-    return formatDateTime(date, 'yyyy-MM-dd');
-  }
-  return date;
-};
-
 const DateFilterForm = props => {
-  const { spacing, direction, size, sx, disabled } = props;
+  const { spacing, direction, size, sx, disabled, isFormatDateTime } = props;
   const width = { width: props.width };
 
   const [key, setKey] = useState(
@@ -216,6 +210,17 @@ const DateFilterForm = props => {
         setTo(item.range.endDate);
       }
     }
+  };
+
+  const getDate = date => {
+    if (isDateValid(date)) {
+      if (isFormatDateTime) {
+        return formatDateTimeSecond(date);
+      } else {
+        return formatDateTime(date, 'yyyy-MM-dd');
+      }
+    }
+    return date;
   };
 
   const onSelectDateFrom = date => {

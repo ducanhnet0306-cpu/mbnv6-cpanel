@@ -74,6 +74,7 @@ import syscodeReducer from './syscode-reducer';
 import locationManageReducer from './location-manage-reducers';
 import leadStatisticsReducer from './lead-statistics-reducer';
 import userTaskStatisticsReducer from './user-task-statistics-reducer';
+import callDetailRecordsReducer from './call-detail-records-reducer';
 
 const rootReducer = combineReducers({
   city: cityReducer,
@@ -150,7 +151,8 @@ const rootReducer = combineReducers({
   syscode: syscodeReducer,
   locationManage: locationManageReducer,
   leadStatistics: leadStatisticsReducer,
-  userTaskStatistics: userTaskStatisticsReducer
+  userTaskStatistics: userTaskStatisticsReducer,
+  callDetailRecord: callDetailRecordsReducer
 });
 
 export default rootReducer;
