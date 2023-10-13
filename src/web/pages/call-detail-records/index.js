@@ -201,6 +201,10 @@ const CallDetailRecords = () => {
   }, [rangeDate]);
 
   useEffect(() => {
+    return () => dispatch(callDetailRecordAction.cleanMessage());
+  }, []);
+
+  useEffect(() => {
     const { type, content } = message;
     if (type) {
       toast(content, { type });
@@ -349,7 +353,6 @@ const CallDetailRecords = () => {
   const fetchData = (params, offset, limit) => {
     if (offset <= 0 || undefined) offset = 0;
     setValue('offset', offset);
-
     const builtParams = {
       ...params,
       offset: offset,
