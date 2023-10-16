@@ -11,12 +11,16 @@ export const callDetailRecordAction = {
   },
   CLEAN_MESSAGE: 'CALL_DETAIL_RECORD_CLEAN_MESSAGE',
   cleanMessage: () => action(callDetailRecordAction.CLEAN_MESSAGE),
+  getListOfTypes: {
+    ...createRequestTypes('CALL_DETAIL_RECORD_GET_LIST_OF_TYPES')
+  },
   saga: {
     *watchAll() {
       const saga = callDetailRecordAction.saga;
       const items = [
         saga.watchGetCallDetailRecords,
-        saga.watchGetCallDetailRecordsTotal
+        saga.watchGetCallDetailRecordsTotal,
+        saga.watchGetListOfTypes
       ];
 
       yield utilAction.watchAll(items);
@@ -32,6 +36,12 @@ export const callDetailRecordAction = {
         callDetailRecordAction.getCallDetailRecordsTotal.REQUEST,
         getCallDetailRecordsTotal
       );
+    },
+    *watchGetListOfTypes() {
+      yield takeEvery(
+        callDetailRecordAction.getListOfTypes.REQUEST,
+        getListOfTypes
+      );
     }
   }
 };
@@ -43,4 +53,8 @@ const getCallDetailRecords = utilAction.bind(
 const getCallDetailRecordsTotal = utilAction.bind(
   callDetailRecordAction.getCallDetailRecordsTotal,
   callDetailRecordServices.getCallDetailRecordsTotal
+);
+const getListOfTypes = utilAction.bind(
+  callDetailRecordAction.getListOfTypes,
+  callDetailRecordServices.getListOfTypes
 );

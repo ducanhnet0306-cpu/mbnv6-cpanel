@@ -240,3 +240,10 @@ export function downloadBase64File(contentType, base64Data, fileName) {
 }
 
 export const createMarkup = content => ({ __html: content });
+
+export const changeKeyForArray = array => {
+  const result = array.map(item => {
+    return { label: item.name, value: item.id };
+  });
+  return [{ label: 'All', value: 0 }, ...result];
+};

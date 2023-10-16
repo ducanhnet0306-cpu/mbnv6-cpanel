@@ -1,11 +1,17 @@
 import { callDetailRecordAction } from 'redux/actions';
-import { DEFAULT_MSG, MSG_TYPES } from 'utils';
+import { DEFAULT_MSG, MSG_TYPES, changeKeyForArray } from 'utils';
 
 export const initialState = {
   callDetailRecords: [],
   loading: false,
   total: 0,
-  message: { ...DEFAULT_MSG }
+  message: { ...DEFAULT_MSG },
+  listOfTypes: {
+    causeTypes: [],
+    directionTypes: [],
+    appTypes: [],
+    statusTypes: []
+  }
 };
 
 function callDetailRecordReducer(state = initialState, action) {
@@ -60,6 +66,39 @@ function callDetailRecordReducer(state = initialState, action) {
       return {
         ...state,
         message: { ...DEFAULT_MSG }
+      };
+    }
+    case callDetailRecordAction.getListOfTypes.REQUEST: {
+      return {
+        ...state,
+        listOfTypes: {
+          causeTypes: [],
+          directionTypes: [],
+          appTypes: [],
+          statusTypes: []
+        }
+      };
+    }
+    case callDetailRecordAction.getListOfTypes.SUCCESS: {
+      return {
+        ...state,
+        listOfTypes: {
+          causeTypes: changeKeyForArray(response.cause),
+          directionTypes: changeKeyForArray(response.direction),
+          appTypes: changeKeyForArray(response.app),
+          statusTypes: changeKeyForArray(response.status)
+        }
+      };
+    }
+    case callDetailRecordAction.getListOfTypes.FAILURE: {
+      return {
+        ...state,
+        listOfTypes: {
+          causeTypes: [],
+          directionTypes: [],
+          appTypes: [],
+          statusTypes: []
+        }
       };
     }
     default:

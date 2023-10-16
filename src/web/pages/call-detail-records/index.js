@@ -25,18 +25,10 @@ import FilterButton from 'components/common/filter-button';
 import { BreadCrumb, Page } from 'components/layout/common';
 import { useIsMobile } from 'hooks';
 import Head from 'next/head';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  AppTypes,
-  AppTypesName,
-  CauseTypes,
-  CauseTypesName,
   DATE_RANGE_TYPES,
-  DirectionTypes,
-  DirectionTypesName,
   FilterKeys,
-  StatusTypes,
-  StatusTypesName,
   dateOnlyFormat,
   defaultDateFormat,
   formatDateTime
@@ -74,81 +66,11 @@ const dateTypes = [
   { label: 'Time End', value: 'time_ended' }
 ];
 
-const causeTypes = [
-  { label: 'All', value: 0 },
-  { label: CauseTypesName.NORMAL_CLEARING, value: CauseTypes.NORMAL_CLEARING },
-  { label: CauseTypesName.NO_ANSWER, value: CauseTypes.NO_ANSWER },
-  { label: CauseTypesName.USER_BUSY, value: CauseTypes.USER_BUSY },
-  {
-    label: CauseTypesName.SUBSCRIBER_ABSENT,
-    value: CauseTypes.SUBSCRIBER_ABSENT
-  },
-  {
-    label: CauseTypesName.NORMAL_UNSPECIFIED,
-    value: CauseTypes.NORMAL_UNSPECIFIED
-  },
-  {
-    label: CauseTypesName.ORIGINATOR_CANCEL,
-    value: CauseTypes.ORIGINATOR_CANCEL
-  },
-  {
-    label: CauseTypesName.RECOVERY_ON_TIMER_EXPIRE,
-    value: CauseTypes.RECOVERY_ON_TIMER_EXPIRE
-  }
-];
-
-const statusTypes = [
-  { label: 'All', value: 0 },
-  { label: StatusTypesName.ANSWERED, value: StatusTypes.ANSWERED },
-  { label: StatusTypesName.NO_ANSWER, value: StatusTypes.NO_ANSWER },
-  { label: StatusTypesName.BUSY_LINE, value: StatusTypes.BUSY_LINE },
-  { label: StatusTypesName.BUSY, value: StatusTypes.BUSY },
-  { label: StatusTypesName.NOT_AVAILABLE, value: StatusTypes.NOT_AVAILABLE },
-  { label: StatusTypesName.FAILED, value: StatusTypes.FAILED },
-  { label: StatusTypesName.IVR, value: StatusTypes.IVR },
-  { label: StatusTypesName.CANCEL, value: StatusTypes.CANCEL },
-  { label: StatusTypesName.VOICEMAIL, value: StatusTypes.VOICEMAIL },
-  { label: StatusTypesName.INVALID_NUMBER, value: StatusTypes.INVALID_NUMBER },
-  { label: StatusTypesName.PHONE_BLOCK, value: StatusTypes.PHONE_BLOCK },
-  { label: StatusTypesName.CONGESTION, value: StatusTypes.CONGESTION },
-  { label: StatusTypesName.DROP, value: StatusTypes.DROP }
-];
-
-const directionTypes = [
-  { label: 'All', value: 0 },
-  { label: DirectionTypesName.INBOUND, value: DirectionTypes.INBOUND },
-  { label: DirectionTypesName.OUTBOUND, value: DirectionTypes.OUTBOUND },
-  { label: DirectionTypesName.LOCAL, value: DirectionTypes.LOCAL }
-];
-
-const appTypes = [
-  { label: 'All', value: 0 },
-  { label: AppTypesName.AUTOCALL, value: AppTypes.AUTOCALL },
-  { label: AppTypesName.AUTODIALER, value: AppTypes.AUTODIALER },
-  { label: AppTypesName.CLICKTOCALL, value: AppTypes.CLICKTOCALL },
-  { label: AppTypesName.DIAL, value: AppTypes.DIAL }
-];
-
 const defaultRangeDate = {
   error: false,
   keyDate: DATE_RANGE_TYPES.THIRTY_DAYS,
   beginDate: formatDateTime(thirtyDaysAgo, dateOnlyFormat), // Ngày default cho ô Ngày bắt đầu
   endDate: formatDateTime(new Date(), dateOnlyFormat) // Ngày default cho ô Ngày ngày kết thúc
-};
-
-const defaultValues = {
-  app_id: appTypes[0].value,
-  cause_id: causeTypes[0].value,
-  date_type: dateTypes[0].value,
-  direction_id: directionTypes[0].value,
-  end_date: formatDateTime(Date.now(), dateOnlyFormat),
-  start_date: formatDateTime(thirtyDaysAgo, dateOnlyFormat),
-  keyword: '',
-  keyword_type: keyword_types[0].value,
-  status_id: statusTypes[0].value,
-  manage_data: { type: 0, ext_user_id: NaN, ext_group_id: NaN },
-  offset: 0,
-  limit: defaultLimit
 };
 
 const CallDetailRecords = () => {
@@ -160,9 +82,32 @@ const CallDetailRecords = () => {
 
   const [rangeDate, setRangeDate] = useState(defaultRangeDate);
 
-  const { callDetailRecords, loading, total, message } = useSelector(
-    state => state.callDetailRecord
-  );
+  const {
+    callDetailRecords,
+    loading,
+    total,
+    message,
+    listOfTypes: { causeTypes, directionTypes, appTypes, statusTypes }
+  } = useSelector(state => state.callDetailRecord);
+
+  useEffect(() => {
+    dispatch(callDetailRecordAction.getListOfTypes.request());
+  }, []);
+
+  const defaultValues = {
+    app_id: 0,
+    cause_id: 0,
+    date_type: dateTypes[0].value,
+    direction_id: 0,
+    end_date: formatDateTime(Date.now(), dateOnlyFormat),
+    start_date: formatDateTime(thirtyDaysAgo, dateOnlyFormat),
+    keyword: '',
+    keyword_type: keyword_types[0].value,
+    status_id: 0,
+    manage_data: { type: 0, ext_user_id: NaN, ext_group_id: NaN },
+    offset: 0,
+    limit: defaultLimit
+  };
 
   const {
     control,
@@ -279,7 +224,7 @@ const CallDetailRecords = () => {
 
     {
       id: 'app',
-      label: 'Application  ',
+      label: 'Application',
       minWidth: 90
     },
     {
@@ -313,6 +258,7 @@ const CallDetailRecords = () => {
       setRangeDate(defaultRangeDate);
       reset({
         ...defaultValues,
+
         manage_data: watch('manage_data'),
         start_date: defaultRangeDate.beginDate,
         end_date: defaultRangeDate.endDate
@@ -376,11 +322,96 @@ const CallDetailRecords = () => {
     const data = getValues();
     const params = {
       ...data,
-      manage_data: watch('manage_data'),
       ext_user_id: data.manage_data?.manage_id,
       ext_group_id: data.manage_data?.manage_group_id
     };
     return v => fetchData(params, (v - 1) * defaultLimit, defaultLimit);
+  };
+
+  const renderTypesFilter = () => {
+    return (
+      <>
+        <FormControl
+          sx={!isMobile ? defaultSxFilterInput : defaultSx}
+          size={defaultSize}
+        >
+          <InputLabel id="cause_label">Cause</InputLabel>
+          <Controller
+            name="cause_id"
+            control={control}
+            render={({ field }) => (
+              <Select {...field} labelId="cause_label" label="Cause">
+                {causeTypes?.map(item => (
+                  <MenuItem key={item.value} value={item.value}>
+                    {item.label}
+                  </MenuItem>
+                ))}
+              </Select>
+            )}
+          />
+        </FormControl>
+
+        <FormControl
+          sx={!isMobile ? defaultSxFilterInput : defaultSx}
+          size={defaultSize}
+        >
+          <InputLabel id="direction_label">Direction</InputLabel>
+          <Controller
+            name="direction_id"
+            control={control}
+            render={({ field }) => (
+              <Select {...field} labelId="direction_label" label="Direction">
+                {directionTypes?.map(item => (
+                  <MenuItem key={item.value} value={item.value}>
+                    {item.label}
+                  </MenuItem>
+                ))}
+              </Select>
+            )}
+          />
+        </FormControl>
+
+        <FormControl
+          sx={!isMobile ? defaultSxFilterInput : defaultSx}
+          size={defaultSize}
+        >
+          <InputLabel id="app_label">Application</InputLabel>
+          <Controller
+            name="app_id"
+            control={control}
+            render={({ field }) => (
+              <Select {...field} labelId="app_label" label="Application">
+                {appTypes?.map(item => (
+                  <MenuItem key={item.value} value={item.value}>
+                    {item.label}
+                  </MenuItem>
+                ))}
+              </Select>
+            )}
+          />
+        </FormControl>
+
+        <FormControl
+          sx={!isMobile ? defaultSxFilterInput : defaultSx}
+          size={defaultSize}
+        >
+          <InputLabel id="status_label">Status</InputLabel>
+          <Controller
+            name="status_id"
+            control={control}
+            render={({ field }) => (
+              <Select {...field} labelId="status_label" label="Status">
+                {statusTypes?.map(item => (
+                  <MenuItem key={item.value} value={item.value}>
+                    {item.label}
+                  </MenuItem>
+                ))}
+              </Select>
+            )}
+          />
+        </FormControl>
+      </>
+    );
   };
 
   const renderContent = () => {
@@ -424,86 +455,7 @@ const CallDetailRecords = () => {
             onChange={setRangeDate}
           />
         </FormControl>
-
-        <FormControl
-          sx={!isMobile ? defaultSxFilterInput : defaultSx}
-          size={defaultSize}
-        >
-          <InputLabel id="cause_label">Cause</InputLabel>
-          <Controller
-            name="cause_id"
-            control={control}
-            render={({ field }) => (
-              <Select {...field} labelId="cause_label" label="Cause">
-                {causeTypes.map(item => (
-                  <MenuItem key={item.value} value={item.value}>
-                    {item.label}
-                  </MenuItem>
-                ))}
-              </Select>
-            )}
-          />
-        </FormControl>
-
-        <FormControl
-          sx={!isMobile ? defaultSxFilterInput : defaultSx}
-          size={defaultSize}
-        >
-          <InputLabel id="direction_label">Direction</InputLabel>
-          <Controller
-            name="direction_id"
-            control={control}
-            render={({ field }) => (
-              <Select {...field} labelId="direction_label" label="Direction">
-                {directionTypes.map(item => (
-                  <MenuItem key={item.value} value={item.value}>
-                    {item.label}
-                  </MenuItem>
-                ))}
-              </Select>
-            )}
-          />
-        </FormControl>
-
-        <FormControl
-          sx={!isMobile ? defaultSxFilterInput : defaultSx}
-          size={defaultSize}
-        >
-          <InputLabel id="app_label">Application</InputLabel>
-          <Controller
-            name="app_id"
-            control={control}
-            render={({ field }) => (
-              <Select {...field} labelId="app_label" label="Application">
-                {appTypes.map(item => (
-                  <MenuItem key={item.value} value={item.value}>
-                    {item.label}
-                  </MenuItem>
-                ))}
-              </Select>
-            )}
-          />
-        </FormControl>
-
-        <FormControl
-          sx={!isMobile ? defaultSxFilterInput : defaultSx}
-          size={defaultSize}
-        >
-          <InputLabel id="status_label">Status</InputLabel>
-          <Controller
-            name="status_id"
-            control={control}
-            render={({ field }) => (
-              <Select {...field} labelId="status_label" label="Status">
-                {statusTypes.map(item => (
-                  <MenuItem key={item.value} value={item.value}>
-                    {item.label}
-                  </MenuItem>
-                ))}
-              </Select>
-            )}
-          />
-        </FormControl>
+        {renderTypesFilter()}
       </Stack>
     );
   };
