@@ -25,7 +25,7 @@ import FilterButton from 'components/common/filter-button';
 import { BreadCrumb, Page } from 'components/layout/common';
 import { useIsMobile } from 'hooks';
 import Head from 'next/head';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   DATE_RANGE_TYPES,
   FilterKeys,
