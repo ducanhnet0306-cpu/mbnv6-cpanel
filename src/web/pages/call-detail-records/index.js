@@ -292,9 +292,15 @@ const CallDetailRecords = () => {
       label: '#',
       render: item => {
         return (
-          <Link href={`${item.recording_url}`} target="_blank">
-            <VideoFileOutlinedIcon />
-          </Link>
+          <>
+            {item.recording_url ? (
+              <Link href={`${item.recording_url}`} target="_blank">
+                <VideoFileOutlinedIcon />
+              </Link>
+            ) : (
+              ''
+            )}
+          </>
         );
       }
     }
