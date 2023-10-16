@@ -43,6 +43,12 @@ import { downloadLink } from 'utils/download';
 import { stringify } from 'query-string';
 import { toast } from 'react-toastify';
 import VideoFileOutlinedIcon from '@mui/icons-material/VideoFileOutlined';
+import styled from 'styled-components';
+
+const WrapperCenter = styled('div')`
+  display: flex;
+  justify-content: center;
+`;
 
 const defaultSx = { width: 300, background: 'white' };
 const defaultSxFilterInput = { width: 550 };
@@ -55,8 +61,8 @@ const IDENTITY_API_URL = process.env.MBNV6_API_URL + '/identity/v1/';
 
 const keyword_types = [
   { label: 'Phone', value: 'phone' },
-  { label: 'Mobile', value: 'from_phone' },
-  { label: 'Hotline', value: 'to_phone' },
+  { label: 'To Phone', value: 'to_phone' },
+  { label: 'From Phone', value: 'from_phone' },
   { label: 'Extension', value: 'extension' }
 ];
 
@@ -188,28 +194,34 @@ const CallDetailRecords = () => {
 
   const columns = [
     { id: 'index', label: 'Index', minWidth: 30 },
-    { id: 'from_phone', label: 'Mobile' },
-    { id: 'to_phone', label: 'Hotline' },
+    { id: 'to_phone', label: 'To Phone' },
+    { id: 'from_phone', label: 'From Phone' },
     { id: 'phone', label: 'Phone' },
     {
       id: 'extension_display',
       label: 'Extension',
       minWidth: 60,
       render: item => {
-        return item?.extension_display === 0 ? '' : item?.extension_display;
+        return (
+          <WrapperCenter>
+            {item?.extension_display === 0 ? '' : item?.extension_display}
+          </WrapperCenter>
+        );
       }
     },
-    { id: 'time_started_display', label: 'Time Start', minWidth: 150 },
-    { id: 'time_ended_display', label: 'Time End', minWidth: 150 },
     {
-      id: 'time_answered_display',
-      label: 'Time Answer',
-      minWidth: 150
+      id: 'ext_user_name',
+      label: 'Extension User Name',
+      minWidth: 200
     },
+    { id: 'time_started_display', label: 'Time Start', minWidth: 150 },
     {
-      id: 'time_ringging_display',
-      label: 'Time Ring',
-      minWidth: 150
+      id: 'duration',
+      label: 'Duration (s)',
+      minWidth: 110,
+      render: item => {
+        return <WrapperCenter>{item.duration}</WrapperCenter>;
+      }
     },
     {
       id: 'direction',
@@ -219,9 +231,8 @@ const CallDetailRecords = () => {
     {
       id: 'status_name',
       label: 'Status',
-      minWidth: 150
+      minWidth: 120
     },
-
     {
       id: 'app',
       label: 'Application',
@@ -230,7 +241,7 @@ const CallDetailRecords = () => {
     {
       id: 'cause',
       label: 'Cause',
-      minWidth: 150
+      minWidth: 180
     },
     {
       id: 'recording_url',
@@ -239,7 +250,7 @@ const CallDetailRecords = () => {
         return (
           <>
             {item.recording_url ? (
-              <Link href={`${item.recording_url}`} target="_blank">
+              <Link href={`${item.recording_url}`}>
                 <VideoFileOutlinedIcon />
               </Link>
             ) : (

@@ -10,5 +10,5 @@ export const callDetailRecordServices = {
     usePrivateApi().get(`cdrs/listing?${stringify(p)}`),
   getCallDetailRecordsTotal: p =>
     usePrivateApi().get(`cdrs/total?${stringify(p)}`),
-  getListOfTypes: () => usePrivateApi().get(`cdrs/`)
+  getListOfTypes: () => usePrivateApi().get(`cdrs/syscodes`)
 };
