@@ -249,7 +249,7 @@ const CallDetailRecords = () => {
     {
       id: 'extension_display',
       label: 'Extension',
-      minWidth: 100,
+      minWidth: 60,
       render: item => {
         return item?.extension_display === 0 ? '' : item?.extension_display;
       }
@@ -280,12 +280,12 @@ const CallDetailRecords = () => {
     {
       id: 'app',
       label: 'Application  ',
-      minWidth: 120
+      minWidth: 90
     },
     {
       id: 'cause',
       label: 'Cause',
-      minWidth: 120
+      minWidth: 150
     },
     {
       id: 'recording_url',
