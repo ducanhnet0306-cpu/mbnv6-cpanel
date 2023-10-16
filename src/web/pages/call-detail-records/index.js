@@ -50,7 +50,7 @@ import FileDownloadIcon from '@mui/icons-material/FileDownload';
 import { downloadLink } from 'utils/download';
 import { stringify } from 'query-string';
 import { toast } from 'react-toastify';
-import InsertDriveFileIcon from '@mui/icons-material/InsertDriveFile';
+import VideoFileOutlinedIcon from '@mui/icons-material/VideoFileOutlined';
 
 const defaultSx = { width: 300, background: 'white' };
 const defaultSxFilterInput = { width: 550 };
@@ -63,8 +63,8 @@ const IDENTITY_API_URL = process.env.MBNV6_API_URL + '/identity/v1/';
 
 const keyword_types = [
   { label: 'Phone', value: 'phone' },
-  { label: 'Mobile', value: 'to_phone' },
-  { label: 'Hotline', value: 'from_phone' },
+  { label: 'Mobile', value: 'from_phone' },
+  { label: 'Hotline', value: 'to_phone' },
   { label: 'Extension', value: 'extension' }
 ];
 
@@ -183,9 +183,8 @@ const CallDetailRecords = () => {
     );
     const paramsDataFilter = {
       ...dataFilter,
-      manage_data: watch('manage_data'),
-      ext_user_id: dataFilter?.manage_data?.manage_id,
-      ext_group_id: dataFilter?.manage_data?.manage_group_id
+      ext_user_id: dataFilter?.ext_user_id,
+      ext_group_id: dataFilter?.ext_group_id
     };
 
     const data = getValues();
@@ -244,8 +243,8 @@ const CallDetailRecords = () => {
 
   const columns = [
     { id: 'index', label: 'Index', minWidth: 30 },
-    { id: 'to_phone', label: 'Mobile' },
-    { id: 'from_phone', label: 'Hotline' },
+    { id: 'from_phone', label: 'Mobile' },
+    { id: 'to_phone', label: 'Hotline' },
     { id: 'phone', label: 'Phone' },
     {
       id: 'extension_display',
@@ -294,7 +293,7 @@ const CallDetailRecords = () => {
       render: item => {
         return (
           <Link href={`${item.recording_url}`} target="_blank">
-            <InsertDriveFileIcon />
+            <VideoFileOutlinedIcon />
           </Link>
         );
       }
@@ -356,7 +355,6 @@ const CallDetailRecords = () => {
       ext_user_id: params.manage_data?.manage_id,
       ext_group_id: params.manage_data?.manage_group_id
     };
-
     dispatch(callDetailRecordAction.getCallDetailRecords.request(builtParams));
     dispatch(
       callDetailRecordAction.getCallDetailRecordsTotal.request(builtParams)
