@@ -299,9 +299,9 @@ const GetTransactions = () => {
     const actions = id => {
       return (
         <>
-          {/* <Stack alignItems="flex-end">
+          <Stack alignItems="flex-end">
             <CustomButton content="Chi tiết" onClick={() => handleShow(id)} />
-          </Stack> */}
+          </Stack>
         </>
       );
     };
