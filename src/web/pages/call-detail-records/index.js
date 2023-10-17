@@ -27,19 +27,11 @@ import { useIsMobile } from 'hooks';
 import Head from 'next/head';
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  AppTypes,
-  CauseTypes,
   DATE_RANGE_TYPES,
-  DirectionTypes,
   FilterKeys,
-  StatusTypes,
   dateOnlyFormat,
   defaultDateFormat,
-  formatDateTime,
-  getAppType,
-  getCauseType,
-  getDirectionType,
-  getStatusTypes
+  formatDateTime
 } from 'utils';
 import { Controller, useForm } from 'react-hook-form';
 import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
@@ -50,6 +42,13 @@ import FileDownloadIcon from '@mui/icons-material/FileDownload';
 import { downloadLink } from 'utils/download';
 import { stringify } from 'query-string';
 import { toast } from 'react-toastify';
+import VideoFileOutlinedIcon from '@mui/icons-material/VideoFileOutlined';
+import styled from 'styled-components';
+
+const WrapperCenter = styled('div')`
+  display: flex;
+  justify-content: center;
+`;
 
 const defaultSx = { width: 300, background: 'white' };
 const defaultSxFilterInput = { width: 550 };
@@ -61,57 +60,16 @@ const defaultSxFilter = { width: 250, background: 'white' };
 const IDENTITY_API_URL = process.env.MBNV6_API_URL + '/identity/v1/';
 
 const keyword_types = [
-  { label: 'Số điện thoại', value: 'phone' },
-  { label: 'Số tổng đài', value: 'extension' }
+  { label: 'Phone', value: 'phone' },
+  { label: 'To Phone', value: 'to_phone' },
+  { label: 'From Phone', value: 'from_phone' },
+  { label: 'Extension', value: 'extension' }
 ];
 
 const dateTypes = [
-  { label: 'Bắt đầu cuộc gọi', value: 'time_started' },
-  { label: 'Thời gian kết nối', value: 'time_answered' },
-  { label: 'Kết thúc cuộc gọi', value: 'time_ended' }
-];
-
-const causeTypes = [
-  { label: 'Tất cả', value: 0 },
-  { label: 'Bình thường', value: CauseTypes.NORMAL_CLEARING },
-  { label: 'Không trả lời', value: CauseTypes.NO_ANSWER },
-  { label: 'Bận', value: CauseTypes.USER_BUSY },
-  { label: 'Chưa đăng ký', value: CauseTypes.SUBSCRIBER_ABSENT },
-  { label: 'Không xác định', value: CauseTypes.NORMAL_UNSPECIFIED },
-  { label: 'Người gọi hủy', value: CauseTypes.ORIGINATOR_CANCEL },
-  { label: 'Phục hồi khi hết hạn', value: CauseTypes.RECOVERY_ON_TIMER_EXPIRE }
-];
-
-const statusTypes = [
-  { label: 'Tất cả', value: 0 },
-  { label: 'Trả lời', value: StatusTypes.ANSWERED },
-  { label: 'Không trả lời', value: StatusTypes.NO_ANSWER },
-  { label: 'Bận cuộc gọi khác', value: StatusTypes.BUSY_LINE },
-  { label: 'Bận', value: StatusTypes.BUSY },
-  { label: 'Số không tồn tại', value: StatusTypes.NOT_AVAILABLE },
-  { label: 'Cuộc gọi nhở', value: StatusTypes.FAILED },
-  { label: 'Phản hồi', value: StatusTypes.IVR },
-  { label: 'Hủy', value: StatusTypes.CANCEL },
-  { label: 'Thư thoại', value: StatusTypes.VOICEMAIL },
-  { label: 'Sai số', value: StatusTypes.INVALID_NUMBER },
-  { label: 'Số bị chặn', value: StatusTypes.PHONE_BLOCK },
-  { label: 'Tắt nghẽn mạng', value: StatusTypes.CONGESTION },
-  { label: 'Nhỡ cuộc gọi', value: StatusTypes.DROP }
-];
-
-const directionTypes = [
-  { label: 'Tất cả', value: 0 },
-  { label: 'Trong nước', value: DirectionTypes.INBOUND },
-  { label: 'Ngoài nước', value: DirectionTypes.OUTBOUND },
-  { label: 'Địa phương', value: DirectionTypes.LOCAL }
-];
-
-const appTypes = [
-  { label: 'Tất cả', value: 0 },
-  { label: 'Gọi tự dộng', value: AppTypes.AUTOCALL },
-  { label: 'Quay số tự động', value: AppTypes.AUTODIALER },
-  { label: 'Chọn để gọi', value: AppTypes.CLICKTOCALL },
-  { label: 'Quay số', value: AppTypes.DIAL }
+  { label: 'Time Start', value: 'time_started' },
+  { label: 'Time Answer', value: 'time_answered' },
+  { label: 'Time End', value: 'time_ended' }
 ];
 
 const defaultRangeDate = {
@@ -119,21 +77,6 @@ const defaultRangeDate = {
   keyDate: DATE_RANGE_TYPES.THIRTY_DAYS,
   beginDate: formatDateTime(thirtyDaysAgo, dateOnlyFormat), // Ngày default cho ô Ngày bắt đầu
   endDate: formatDateTime(new Date(), dateOnlyFormat) // Ngày default cho ô Ngày ngày kết thúc
-};
-
-const defaultValues = {
-  app_id: appTypes[0].value,
-  cause_id: causeTypes[0].value,
-  date_type: dateTypes[0].value,
-  direction_id: directionTypes[0].value,
-  end_date: formatDateTime(Date.now(), dateOnlyFormat),
-  start_date: formatDateTime(thirtyDaysAgo, dateOnlyFormat),
-  keyword: '',
-  keyword_type: keyword_types[0].value,
-  status_id: statusTypes[0].value,
-  manage_data: { type: 0, ext_user_id: NaN, ext_group_id: NaN },
-  offset: 0,
-  limit: defaultLimit
 };
 
 const CallDetailRecords = () => {
@@ -145,9 +88,32 @@ const CallDetailRecords = () => {
 
   const [rangeDate, setRangeDate] = useState(defaultRangeDate);
 
-  const { callDetailRecords, loading, total, message } = useSelector(
-    state => state.callDetailRecord
-  );
+  const {
+    callDetailRecords,
+    loading,
+    total,
+    message,
+    listOfTypes: { causeTypes, directionTypes, appTypes, statusTypes }
+  } = useSelector(state => state.callDetailRecord);
+
+  useEffect(() => {
+    dispatch(callDetailRecordAction.getListOfTypes.request());
+  }, []);
+
+  const defaultValues = {
+    app_id: 0,
+    cause_id: 0,
+    date_type: dateTypes[0].value,
+    direction_id: 0,
+    end_date: formatDateTime(Date.now(), dateOnlyFormat),
+    start_date: formatDateTime(thirtyDaysAgo, dateOnlyFormat),
+    keyword: '',
+    keyword_type: keyword_types[0].value,
+    status_id: 0,
+    manage_data: { type: 0, ext_user_id: NaN, ext_group_id: NaN },
+    offset: 0,
+    limit: defaultLimit
+  };
 
   const {
     control,
@@ -168,9 +134,8 @@ const CallDetailRecords = () => {
     );
     const paramsDataFilter = {
       ...dataFilter,
-      manage_data: watch('manage_data'),
-      ext_user_id: dataFilter?.manage_data?.manage_id,
-      ext_group_id: dataFilter?.manage_data?.manage_group_id
+      ext_user_id: dataFilter?.ext_user_id,
+      ext_group_id: dataFilter?.ext_group_id
     };
 
     const data = getValues();
@@ -228,84 +193,71 @@ const CallDetailRecords = () => {
   };
 
   const columns = [
-    { id: 'index', label: 'Stt', minWidth: 30 },
-    { id: 'from_phone', label: 'Gọi từ' },
-    { id: 'to_phone', label: 'Gọi đến' },
-    { id: 'phone', label: 'SĐT' },
+    { id: 'index', label: 'Index', minWidth: 30 },
+    { id: 'to_phone', label: 'To Phone' },
+    { id: 'from_phone', label: 'From Phone' },
+    { id: 'phone', label: 'Phone' },
     {
-      id: 'cause',
-      label: 'Nguyên nhân',
-      minWidth: 100,
-      render: item => {
-        return <>{getCauseType[item?.cause] ?? 'Chưa xác định'}</>;
-      }
-    },
-    { id: 'duration_display', label: 'TG thực hiện', minWidth: 100 },
-    {
-      id: 'direction',
-      label: 'Chiều cuộc gọi',
-      minWidth: 100,
-      render: item => {
-        return <>{getDirectionType[item?.direction] ?? 'Chưa xác định'}</>;
-      }
-    },
-    {
-      id: 'recording_url',
-      label: 'File ghi âm',
-      minWidth: 100,
+      id: 'extension_display',
+      label: 'Extension',
+      minWidth: 60,
       render: item => {
         return (
-          <Link href="#" underline="none" target="_blank">
-            {item.recording_url}
-          </Link>
+          <WrapperCenter>
+            {item?.extension_display === 0 ? '' : item?.extension_display}
+          </WrapperCenter>
         );
       }
     },
     {
-      id: 'extension_display',
-      label: 'Tổng đài',
+      id: 'ext_user_name',
+      label: 'Extension User Name',
+      minWidth: 200
+    },
+    { id: 'time_started_display', label: 'Time Start', minWidth: 150 },
+    {
+      id: 'duration',
+      label: 'Duration (s)',
+      minWidth: 110,
       render: item => {
-        return item?.extension_display === 0 ? '' : item?.extension_display;
+        return <WrapperCenter>{item.duration}</WrapperCenter>;
       }
     },
-    { id: 'receive_dest', label: 'Nhóm chuông' },
-    { id: 'time_started_display', label: 'TG bắt đầu', minWidth: 70 },
     {
-      id: 'time_answered_display',
-      label: 'TG kết nối',
-      minWidth: 80
-    },
-    { id: 'time_ended_display', label: 'TG kết thúc', minWidth: 70 },
-    {
-      id: 'time_ringging_display',
-      label: 'TG đổ chuông',
-      minWidth: 70
-    },
-    {
-      id: 'update',
-      label: 'TG cập nhật',
-      minWidth: 80,
-      type: 'datetime'
+      id: 'direction',
+      label: 'Direction ',
+      minWidth: 120
     },
     {
       id: 'status_name',
-      label: 'Trạng thái',
-      minWidth: 80,
-      render: item => {
-        return <>{getStatusTypes[item?.status_name] ?? 'Chưa xác định'}</>;
-      }
-    },
-    {
-      id: 'bill_seconds_display',
-      label: 'TG đàm thoại',
-      minWidth: 80
+      label: 'Status',
+      minWidth: 120
     },
     {
       id: 'app',
-      label: 'Phương thức',
-      minWidth: 80,
+      label: 'Application',
+      minWidth: 90
+    },
+    {
+      id: 'cause',
+      label: 'Cause',
+      minWidth: 180
+    },
+    {
+      id: 'recording_url',
+      label: '#',
       render: item => {
-        return <>{getAppType[item?.app_id] ?? 'Chưa xác định'}</>;
+        return (
+          <>
+            {item.recording_url ? (
+              <Link href={`${item.recording_url}`}>
+                <VideoFileOutlinedIcon />
+              </Link>
+            ) : (
+              ''
+            )}
+          </>
+        );
       }
     }
   ];
@@ -317,6 +269,7 @@ const CallDetailRecords = () => {
       setRangeDate(defaultRangeDate);
       reset({
         ...defaultValues,
+
         manage_data: watch('manage_data'),
         start_date: defaultRangeDate.beginDate,
         end_date: defaultRangeDate.endDate
@@ -365,7 +318,6 @@ const CallDetailRecords = () => {
       ext_user_id: params.manage_data?.manage_id,
       ext_group_id: params.manage_data?.manage_group_id
     };
-
     dispatch(callDetailRecordAction.getCallDetailRecords.request(builtParams));
     dispatch(
       callDetailRecordAction.getCallDetailRecordsTotal.request(builtParams)
@@ -381,11 +333,96 @@ const CallDetailRecords = () => {
     const data = getValues();
     const params = {
       ...data,
-      manage_data: watch('manage_data'),
       ext_user_id: data.manage_data?.manage_id,
       ext_group_id: data.manage_data?.manage_group_id
     };
     return v => fetchData(params, (v - 1) * defaultLimit, defaultLimit);
+  };
+
+  const renderTypesFilter = () => {
+    return (
+      <>
+        <FormControl
+          sx={!isMobile ? defaultSxFilterInput : defaultSx}
+          size={defaultSize}
+        >
+          <InputLabel id="cause_label">Cause</InputLabel>
+          <Controller
+            name="cause_id"
+            control={control}
+            render={({ field }) => (
+              <Select {...field} labelId="cause_label" label="Cause">
+                {causeTypes?.map(item => (
+                  <MenuItem key={item.value} value={item.value}>
+                    {item.label}
+                  </MenuItem>
+                ))}
+              </Select>
+            )}
+          />
+        </FormControl>
+
+        <FormControl
+          sx={!isMobile ? defaultSxFilterInput : defaultSx}
+          size={defaultSize}
+        >
+          <InputLabel id="direction_label">Direction</InputLabel>
+          <Controller
+            name="direction_id"
+            control={control}
+            render={({ field }) => (
+              <Select {...field} labelId="direction_label" label="Direction">
+                {directionTypes?.map(item => (
+                  <MenuItem key={item.value} value={item.value}>
+                    {item.label}
+                  </MenuItem>
+                ))}
+              </Select>
+            )}
+          />
+        </FormControl>
+
+        <FormControl
+          sx={!isMobile ? defaultSxFilterInput : defaultSx}
+          size={defaultSize}
+        >
+          <InputLabel id="app_label">Application</InputLabel>
+          <Controller
+            name="app_id"
+            control={control}
+            render={({ field }) => (
+              <Select {...field} labelId="app_label" label="Application">
+                {appTypes?.map(item => (
+                  <MenuItem key={item.value} value={item.value}>
+                    {item.label}
+                  </MenuItem>
+                ))}
+              </Select>
+            )}
+          />
+        </FormControl>
+
+        <FormControl
+          sx={!isMobile ? defaultSxFilterInput : defaultSx}
+          size={defaultSize}
+        >
+          <InputLabel id="status_label">Status</InputLabel>
+          <Controller
+            name="status_id"
+            control={control}
+            render={({ field }) => (
+              <Select {...field} labelId="status_label" label="Status">
+                {statusTypes?.map(item => (
+                  <MenuItem key={item.value} value={item.value}>
+                    {item.label}
+                  </MenuItem>
+                ))}
+              </Select>
+            )}
+          />
+        </FormControl>
+      </>
+    );
   };
 
   const renderContent = () => {
@@ -429,90 +466,7 @@ const CallDetailRecords = () => {
             onChange={setRangeDate}
           />
         </FormControl>
-
-        <FormControl
-          sx={!isMobile ? defaultSxFilterInput : defaultSx}
-          size={defaultSize}
-        >
-          <InputLabel id="cause_label">Nguyên nhân</InputLabel>
-          <Controller
-            name="cause_id"
-            control={control}
-            render={({ field }) => (
-              <Select {...field} labelId="cause_label" label="Nguyên nhân">
-                {causeTypes.map(item => (
-                  <MenuItem key={item.value} value={item.value}>
-                    {item.label}
-                  </MenuItem>
-                ))}
-              </Select>
-            )}
-          />
-        </FormControl>
-
-        <FormControl
-          sx={!isMobile ? defaultSxFilterInput : defaultSx}
-          size={defaultSize}
-        >
-          <InputLabel id="direction_label">Chiều cuộc gọi</InputLabel>
-          <Controller
-            name="direction_id"
-            control={control}
-            render={({ field }) => (
-              <Select
-                {...field}
-                labelId="direction_label"
-                label="Chiều cuộc gọi"
-              >
-                {directionTypes.map(item => (
-                  <MenuItem key={item.value} value={item.value}>
-                    {item.label}
-                  </MenuItem>
-                ))}
-              </Select>
-            )}
-          />
-        </FormControl>
-
-        <FormControl
-          sx={!isMobile ? defaultSxFilterInput : defaultSx}
-          size={defaultSize}
-        >
-          <InputLabel id="app_label">Phương thức gọi</InputLabel>
-          <Controller
-            name="app_id"
-            control={control}
-            render={({ field }) => (
-              <Select {...field} labelId="app_label" label="Phương thức gọi">
-                {appTypes.map(item => (
-                  <MenuItem key={item.value} value={item.value}>
-                    {item.label}
-                  </MenuItem>
-                ))}
-              </Select>
-            )}
-          />
-        </FormControl>
-
-        <FormControl
-          sx={!isMobile ? defaultSxFilterInput : defaultSx}
-          size={defaultSize}
-        >
-          <InputLabel id="status_label">Trạng thái gọi </InputLabel>
-          <Controller
-            name="status_id"
-            control={control}
-            render={({ field }) => (
-              <Select {...field} labelId="status_label" label="Trạng thái gọi ">
-                {statusTypes.map(item => (
-                  <MenuItem key={item.value} value={item.value}>
-                    {item.label}
-                  </MenuItem>
-                ))}
-              </Select>
-            )}
-          />
-        </FormControl>
+        {renderTypesFilter()}
       </Stack>
     );
   };
