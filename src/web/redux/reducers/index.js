@@ -74,7 +74,7 @@ import syscodeReducer from './syscode-reducer';
 import locationManageReducer from './location-manage-reducers';
 import leadStatisticsReducer from './lead-statistics-reducer';
 import userTaskStatisticsReducer from './user-task-statistics-reducer';
-import callDetailRecordsReducer from './call-detail-records-reducer';
+import callDetailRecordsReducer from './cdrs-reducer';
 
 const rootReducer = combineReducers({
   city: cityReducer,
