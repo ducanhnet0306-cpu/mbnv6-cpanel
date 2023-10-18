@@ -59,6 +59,13 @@ const defaultSxFilter = { width: 250, background: 'white' };
 
 const IDENTITY_API_URL = process.env.MBNV6_API_URL + '/identity/v1/';
 
+const keyword_types = [
+  { label: 'Phone', value: 'phone' },
+  { label: 'To Phone', value: 'to_phone' },
+  { label: 'From Phone', value: 'from_phone' },
+  { label: 'Extension', value: 'extension' }
+];
+
 const dateTypes = [
   { label: 'Time Start', value: 'time_started' },
   { label: 'Time Answer', value: 'time_answered' },
@@ -86,7 +93,7 @@ const CallDetailRecords = () => {
     loading,
     total,
     message,
-    listOfTypes: { directionTypes, appTypes, statusTypes }
+    listOfTypes: { causeTypes, directionTypes, appTypes, statusTypes }
   } = useSelector(state => state.callDetailRecord);
 
   useEffect(() => {
@@ -95,10 +102,13 @@ const CallDetailRecords = () => {
 
   const defaultValues = {
     app_id: 0,
+    cause_id: 0,
     date_type: dateTypes[0].value,
     direction_id: 0,
     end_date: formatDateTime(Date.now(), dateOnlyFormat),
     start_date: formatDateTime(thirtyDaysAgo, dateOnlyFormat),
+    keyword: '',
+    keyword_type: keyword_types[0].value,
     status_id: 0,
     manage_data: { type: 0, ext_user_id: NaN, ext_group_id: NaN },
     offset: 0,
@@ -287,7 +297,7 @@ const CallDetailRecords = () => {
 
     downloadLink(
       IDENTITY_API_URL +
-        'exports/cdrs-listing?' +
+        'exports/cdrs-statistics?' +
         stringify(currentParamsRef.current),
       'Danh sách lịch sử cuộc gọi [từ ' +
         start_date +
@@ -332,6 +342,26 @@ const CallDetailRecords = () => {
   const renderTypesFilter = () => {
     return (
       <>
+        <FormControl
+          sx={!isMobile ? defaultSxFilterInput : defaultSx}
+          size={defaultSize}
+        >
+          <InputLabel id="cause_label">Cause</InputLabel>
+          <Controller
+            name="cause_id"
+            control={control}
+            render={({ field }) => (
+              <Select {...field} labelId="cause_label" label="Cause">
+                {causeTypes?.map(item => (
+                  <MenuItem key={item.value} value={item.value}>
+                    {item.label}
+                  </MenuItem>
+                ))}
+              </Select>
+            )}
+          />
+        </FormControl>
+
         <FormControl
           sx={!isMobile ? defaultSxFilterInput : defaultSx}
           size={defaultSize}
@@ -522,6 +552,36 @@ const CallDetailRecords = () => {
               managerGroupSx={!isMobile ? defaultSxFilter : defaultSx}
               spacing={defaultSpacing}
             />
+
+            <SelectFilter
+              label="Loại từ khóa"
+              value={watch('keyword_type')}
+              onChange={v => setValue('keyword_type', v)}
+              dataSource={keyword_types}
+              sx={!isMobile ? defaultSxFilter : defaultSx}
+              size={defaultSize}
+            />
+
+            <FormControl
+              sx={!isMobile ? defaultSxFilter : defaultSx}
+              margin="normal"
+            >
+              <Controller
+                name="keyword"
+                control={control}
+                render={({ field }) => (
+                  <PhoneInput
+                    {...field}
+                    id="keyword"
+                    label="Từ khóa"
+                    size={defaultSize}
+                    sx={!isMobile ? defaultSxFilter : defaultSx}
+                    error={!!errors.keyword}
+                    helperText={errors.keyword ? errors.keyword?.message : ''}
+                  />
+                )}
+              />
+            </FormControl>
 
             <Stack direction={!isMobile ? 'row' : 'column'} spacing={2}>
               <Stack direction="row" spacing={{ xs: 1, sm: 2, md: 2 }}>
