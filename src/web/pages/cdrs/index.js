@@ -297,7 +297,7 @@ const CallDetailRecords = () => {
 
     downloadLink(
       IDENTITY_API_URL +
-        'exports/cdrs-statistics?' +
+        'exports/cdrs-listing?' +
         stringify(currentParamsRef.current),
       'Danh sách lịch sử cuộc gọi [từ ' +
         start_date +
