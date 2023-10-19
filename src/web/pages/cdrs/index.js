@@ -129,9 +129,7 @@ const CallDetailRecords = () => {
   });
 
   useEffect(() => {
-    const dataFilter = JSON.parse(
-      localStorage.getItem(FilterKeys.CallDetailRecords)
-    );
+    const dataFilter = JSON.parse(localStorage.getItem(FilterKeys.Cdrs));
     const paramsDataFilter = {
       ...dataFilter,
       ext_user_id: dataFilter?.ext_user_id,
@@ -321,10 +319,7 @@ const CallDetailRecords = () => {
     dispatch(cdrsAction.getCallDetailRecords.request(builtParams));
     dispatch(cdrsAction.getCallDetailRecordsTotal.request(builtParams));
 
-    localStorage.setItem(
-      FilterKeys.CallDetailRecords,
-      JSON.stringify(builtParams)
-    );
+    localStorage.setItem(FilterKeys.Cdrs, JSON.stringify(builtParams));
   };
 
   const onPageChange = () => {
