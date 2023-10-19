@@ -39,6 +39,7 @@ import FileDownloadIcon from '@mui/icons-material/FileDownload';
 import { downloadLink } from 'utils/download';
 import { stringify } from 'query-string';
 import { toast } from 'react-toastify';
+import Head from 'next/head';
 
 const defaultSx = { width: 300, background: 'white' };
 const defaultSxFilterInput = { width: 550 };
@@ -196,7 +197,7 @@ const CdrStatistics = () => {
     arrayKeyTypes?.forEach(x => {
       db.push({
         id: x,
-        label: getLabelByKey[x],
+        label: <Stack paddingLeft={6}>{getLabelByKey[x]}</Stack>,
         align: 'center',
         start: startColumns,
         end: startColumns + keyTypesAndLength[x].length - 1,
@@ -208,11 +209,11 @@ const CdrStatistics = () => {
   };
 
   const GROUPS = (() => {
-    return groupDataByTypesForTable(5);
+    return groupDataByTypesForTable(4);
   })();
 
   const GROUPSTOTAL = (() => {
-    return groupDataByTypesForTable(3);
+    return groupDataByTypesForTable(2);
   })();
 
   const RECORDCOLLUM = useMemo(() => {
@@ -260,9 +261,9 @@ const CdrStatistics = () => {
       })(),
       {
         id: 'duration',
-        label: 'Duration ',
-        minWidth: 70,
-        align: 'center'
+        label: 'Duration (s)',
+        minWidth: 120,
+        align: 'right'
       }
     ];
   }, [cdrStatisticsListing, appTypes, directionTypes, statusTypes]);
@@ -309,9 +310,9 @@ const CdrStatistics = () => {
       })(),
       {
         id: 'duration_total',
-        label: 'Duration ',
+        label: 'Duration (s)',
         minWidth: 120,
-        align: 'center'
+        align: 'right'
       }
     ];
   }, [totalStatistics, appTypes, directionTypes, statusTypes]);
@@ -653,6 +654,9 @@ const CdrStatistics = () => {
 
   return (
     <>
+      <Head>
+        <title>Thống kê cuộc gọi</title>
+      </Head>
       <Page
         BreadcrumbRender={
           <BreadCrumb options={[{ label: 'Thống kê cuộc gọi' }]} />
