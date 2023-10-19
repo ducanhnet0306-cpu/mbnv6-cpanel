@@ -4,7 +4,7 @@ import {
   DATE_RANGE_TYPES,
   FilterKeys,
   dateOnlyFormat,
-  defaultDateFormat,
+  dateStatisticFormat,
   formatDateTime,
   getKeyTypesAndLength
 } from 'utils';
@@ -392,8 +392,8 @@ const CdrStatistics = () => {
 
   const handleDownload = () => {
     var data = getValues();
-    const start_date = formatDateTime(data.start_date, defaultDateFormat);
-    const end_date = formatDateTime(data.end_date, defaultDateFormat);
+    const start_date = formatDateTime(data.start_date, dateStatisticFormat);
+    const end_date = formatDateTime(data.end_date, dateStatisticFormat);
 
     const params = {
       ...data,
@@ -641,7 +641,7 @@ const CdrStatistics = () => {
                 <CustomButton
                   width={70}
                   onClick={handleDownload}
-                  disabled={cdrStatisticsListing.length <= 0}
+                  // disabled={cdrStatisticsListing.length <= 0}
                   content={<FileDownloadIcon />}
                 />
               </Stack>

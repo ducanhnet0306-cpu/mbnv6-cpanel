@@ -30,7 +30,7 @@ import {
   DATE_RANGE_TYPES,
   FilterKeys,
   dateOnlyFormat,
-  defaultDateFormat,
+  dateStatisticFormat,
   formatDateTime
 } from 'utils';
 import { Controller, useForm } from 'react-hook-form';
@@ -281,8 +281,8 @@ const CallDetailRecords = () => {
 
   const handleDownload = () => {
     var data = getValues();
-    const start_date = formatDateTime(data.start_date, defaultDateFormat);
-    const end_date = formatDateTime(data.end_date, defaultDateFormat);
+    const start_date = formatDateTime(data.start_date, dateStatisticFormat);
+    const end_date = formatDateTime(data.end_date, dateStatisticFormat);
 
     const params = {
       ...data,
