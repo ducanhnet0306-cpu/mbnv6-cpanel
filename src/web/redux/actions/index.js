@@ -75,3 +75,4 @@ export * from './location-manage-action';
 export * from './lead-statistics-action';
 export * from './user-task-statistics-action';
 export * from './cdrs-action';
+export * from './cdr-statistics-action';

@@ -301,7 +301,8 @@ export const FilterKeys = {
   Projects: 'projects',
   LeadStatistics: 'leadStatistics',
   UserTaskStatistics: 'userTaskStatistics',
-  CallDetailRecords: 'callDetailRecords'
+  Cdrs: 'cdrs',
+  CdrStatistics: 'cdr-statistics'
 };
 
 export const PromotionType = {

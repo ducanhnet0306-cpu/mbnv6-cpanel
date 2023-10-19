@@ -74,3 +74,4 @@ export * from './lead-statistics-services';
 export * from './user-task-statistics-services';
 export * from './export-services';
 export * from './cdrs-services';
+export * from './cdr-statistics-services';
