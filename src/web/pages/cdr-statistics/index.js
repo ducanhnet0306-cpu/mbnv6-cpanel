@@ -51,13 +51,13 @@ const IDENTITY_API_URL = process.env.MBNV6_API_URL + '/identity/v1/';
 
 const getLabelByKey = {
   status_: 'Status',
-  application_: 'Application',
+  app_: 'Application',
   direction_: 'Direction'
 };
 
 const getColorByKey = {
   status_: '#62a8dd',
-  application_: '#62dddc',
+  app_: '#62dddc',
   direction_: '#62dd98'
 };
 
@@ -220,16 +220,10 @@ const CdrStatistics = () => {
       { id: 'index', label: '#', minWidth: 30 },
       { id: 'extension_display', label: 'Extension ', minWidth: 60 },
       { id: 'ext_user_name', label: 'Extension User Name', minWidth: 200 },
-      {
-        id: 'total_duration',
-        label: 'Duration ',
-        minWidth: 70,
-        align: 'center'
-      },
       ...(() => {
         const db = [];
         arrayKeyTypes?.forEach(x => {
-          x === 'application_'
+          x === 'app_'
             ? appTypes.slice(1).forEach(y => {
                 db.push({
                   id: `${x}${y.value}`,
@@ -263,23 +257,23 @@ const CdrStatistics = () => {
         });
 
         return db;
-      })()
+      })(),
+      {
+        id: 'duration',
+        label: 'Duration ',
+        minWidth: 70,
+        align: 'center'
+      }
     ];
   }, [cdrStatisticsListing, appTypes, directionTypes, statusTypes]);
 
   const RECORDCOLLUMOFTOTAL = useMemo(() => {
     return [
       { id: 'type', label: '#', minWidth: 100 },
-      {
-        id: 'duration_total',
-        label: 'Duration ',
-        minWidth: 120,
-        align: 'center'
-      },
       ...(() => {
         const db = [];
         arrayKeyTypes?.forEach(x => {
-          x === 'application_'
+          x === 'app_'
             ? appTypes.slice(1).forEach(y => {
                 db.push({
                   id: `${x}${y.value}_total`,
@@ -312,17 +306,22 @@ const CdrStatistics = () => {
             : '';
         });
         return db;
-      })()
+      })(),
+      {
+        id: 'duration_total',
+        label: 'Duration ',
+        minWidth: 120,
+        align: 'center'
+      }
     ];
   }, [totalStatistics, appTypes, directionTypes, statusTypes]);
 
   const rows = useMemo(() => {
     if (totalStatistics == null) return [];
     const db = [{ type: 'Số lượng' }];
-
-    db[0].duration_total = totalStatistics['duration_total'];
+    db[0].duration_total = totalStatistics['duration_total'] || 0;
     arrayKeyTypes?.forEach(x => {
-      x === 'application_'
+      x === 'app_'
         ? appTypes
             .slice(1)
             .forEach(
