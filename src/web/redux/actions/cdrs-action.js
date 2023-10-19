@@ -1,22 +1,22 @@
 import { takeEvery } from 'redux-saga/effects';
 import { utilAction, createRequestTypes, action } from '.';
-import { callDetailRecordServices } from 'services';
+import { cdrsServices } from 'services';
 
-export const callDetailRecordAction = {
+export const cdrsAction = {
   getCallDetailRecords: {
-    ...createRequestTypes('CALL_DETAIL_RECORD_GET_CALL_DETAIL_RECORDS')
+    ...createRequestTypes('CDRS_GET_CALL_DETAIL_RECORDS')
   },
   getCallDetailRecordsTotal: {
-    ...createRequestTypes('CALL_DETAIL_RECORD_GET_CALL_DETAIL_RECORDS_TOTAL')
+    ...createRequestTypes('CDRS_GET_CALL_DETAIL_RECORDS_TOTAL')
   },
-  CLEAN_MESSAGE: 'CALL_DETAIL_RECORD_CLEAN_MESSAGE',
-  cleanMessage: () => action(callDetailRecordAction.CLEAN_MESSAGE),
+  CLEAN_MESSAGE: 'CDRS_CLEAN_MESSAGE',
+  cleanMessage: () => action(cdrsAction.CLEAN_MESSAGE),
   getListOfTypes: {
-    ...createRequestTypes('CALL_DETAIL_RECORD_GET_LIST_OF_TYPES')
+    ...createRequestTypes('CDRS_GET_LIST_OF_TYPES')
   },
   saga: {
     *watchAll() {
-      const saga = callDetailRecordAction.saga;
+      const saga = cdrsAction.saga;
       const items = [
         saga.watchGetCallDetailRecords,
         saga.watchGetCallDetailRecordsTotal,
@@ -27,34 +27,31 @@ export const callDetailRecordAction = {
     },
     *watchGetCallDetailRecords() {
       yield takeEvery(
-        callDetailRecordAction.getCallDetailRecords.REQUEST,
+        cdrsAction.getCallDetailRecords.REQUEST,
         getCallDetailRecords
       );
     },
     *watchGetCallDetailRecordsTotal() {
       yield takeEvery(
-        callDetailRecordAction.getCallDetailRecordsTotal.REQUEST,
+        cdrsAction.getCallDetailRecordsTotal.REQUEST,
         getCallDetailRecordsTotal
       );
     },
     *watchGetListOfTypes() {
-      yield takeEvery(
-        callDetailRecordAction.getListOfTypes.REQUEST,
-        getListOfTypes
-      );
+      yield takeEvery(cdrsAction.getListOfTypes.REQUEST, getListOfTypes);
     }
   }
 };
 
 const getCallDetailRecords = utilAction.bind(
-  callDetailRecordAction.getCallDetailRecords,
-  callDetailRecordServices.getCallDetailRecords
+  cdrsAction.getCallDetailRecords,
+  cdrsServices.getCallDetailRecords
 );
 const getCallDetailRecordsTotal = utilAction.bind(
-  callDetailRecordAction.getCallDetailRecordsTotal,
-  callDetailRecordServices.getCallDetailRecordsTotal
+  cdrsAction.getCallDetailRecordsTotal,
+  cdrsServices.getCallDetailRecordsTotal
 );
 const getListOfTypes = utilAction.bind(
-  callDetailRecordAction.getListOfTypes,
-  callDetailRecordServices.getListOfTypes
+  cdrsAction.getListOfTypes,
+  cdrsServices.getListOfTypes
 );

@@ -37,7 +37,7 @@ import { Controller, useForm } from 'react-hook-form';
 import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
 import { thirtyDaysAgo } from 'components/common/date-filter/date';
 import { useDispatch, useSelector } from 'react-redux';
-import { callDetailRecordAction } from 'redux/actions';
+import { cdrsAction } from 'redux/actions';
 import FileDownloadIcon from '@mui/icons-material/FileDownload';
 import { downloadLink } from 'utils/download';
 import { stringify } from 'query-string';
@@ -94,10 +94,10 @@ const CallDetailRecords = () => {
     total,
     message,
     listOfTypes: { causeTypes, directionTypes, appTypes, statusTypes }
-  } = useSelector(state => state.callDetailRecord);
+  } = useSelector(state => state.cdrs);
 
   useEffect(() => {
-    dispatch(callDetailRecordAction.getListOfTypes.request());
+    dispatch(cdrsAction.getListOfTypes.request());
   }, []);
 
   const defaultValues = {
@@ -170,14 +170,14 @@ const CallDetailRecords = () => {
   }, [rangeDate]);
 
   useEffect(() => {
-    return () => dispatch(callDetailRecordAction.cleanMessage());
+    return () => dispatch(cdrsAction.cleanMessage());
   }, []);
 
   useEffect(() => {
     const { type, content } = message;
     if (type) {
       toast(content, { type });
-      dispatch(callDetailRecordAction.cleanMessage());
+      dispatch(cdrsAction.cleanMessage());
     }
   }, [message]);
 
@@ -318,10 +318,8 @@ const CallDetailRecords = () => {
       ext_user_id: params.manage_data?.manage_id,
       ext_group_id: params.manage_data?.manage_group_id
     };
-    dispatch(callDetailRecordAction.getCallDetailRecords.request(builtParams));
-    dispatch(
-      callDetailRecordAction.getCallDetailRecordsTotal.request(builtParams)
-    );
+    dispatch(cdrsAction.getCallDetailRecords.request(builtParams));
+    dispatch(cdrsAction.getCallDetailRecordsTotal.request(builtParams));
 
     localStorage.setItem(
       FilterKeys.CallDetailRecords,

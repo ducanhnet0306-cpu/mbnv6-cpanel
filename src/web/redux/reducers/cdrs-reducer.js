@@ -1,4 +1,4 @@
-import { callDetailRecordAction } from 'redux/actions';
+import { cdrsAction } from 'redux/actions';
 import { DEFAULT_MSG, MSG_TYPES, changeKeyForArray } from 'utils';
 
 export const initialState = {
@@ -14,19 +14,19 @@ export const initialState = {
   }
 };
 
-function callDetailRecordReducer(state = initialState, action) {
+function cdrsReducer(state = initialState, action) {
   let { type, response, error } = action;
   let p = action.p;
 
   switch (type) {
-    case callDetailRecordAction.getCallDetailRecords.REQUEST:
+    case cdrsAction.getCallDetailRecords.REQUEST:
       return {
         ...state,
         loading: true,
         callDetailRecords: [],
         message: { ...DEFAULT_MSG }
       };
-    case callDetailRecordAction.getCallDetailRecords.SUCCESS:
+    case cdrsAction.getCallDetailRecords.SUCCESS:
       const { items } = response;
       const list = items.map((cdrList, index) => ({
         ...cdrList,
@@ -37,7 +37,7 @@ function callDetailRecordReducer(state = initialState, action) {
         loading: false,
         callDetailRecords: list
       };
-    case callDetailRecordAction.getCallDetailRecords.FAILURE:
+    case cdrsAction.getCallDetailRecords.FAILURE:
       return {
         ...state,
         loading: false,
@@ -46,29 +46,29 @@ function callDetailRecordReducer(state = initialState, action) {
           content: error?.message
         }
       };
-    case callDetailRecordAction.getCallDetailRecordsTotal.REQUEST:
+    case cdrsAction.getCallDetailRecordsTotal.REQUEST:
       return {
         ...state
       };
-    case callDetailRecordAction.getCallDetailRecordsTotal.SUCCESS:
+    case cdrsAction.getCallDetailRecordsTotal.SUCCESS:
       const { total } = response;
       return {
         ...state,
         loading: false,
         total: total
       };
-    case callDetailRecordAction.getCallDetailRecordsTotal.FAILURE:
+    case cdrsAction.getCallDetailRecordsTotal.FAILURE:
       return {
         ...state,
         loading: false
       };
-    case callDetailRecordAction.CLEAN_MESSAGE: {
+    case cdrsAction.CLEAN_MESSAGE: {
       return {
         ...state,
         message: { ...DEFAULT_MSG }
       };
     }
-    case callDetailRecordAction.getListOfTypes.REQUEST: {
+    case cdrsAction.getListOfTypes.REQUEST: {
       return {
         ...state,
         listOfTypes: {
@@ -79,7 +79,7 @@ function callDetailRecordReducer(state = initialState, action) {
         }
       };
     }
-    case callDetailRecordAction.getListOfTypes.SUCCESS: {
+    case cdrsAction.getListOfTypes.SUCCESS: {
       return {
         ...state,
         listOfTypes: {
@@ -90,7 +90,7 @@ function callDetailRecordReducer(state = initialState, action) {
         }
       };
     }
-    case callDetailRecordAction.getListOfTypes.FAILURE: {
+    case cdrsAction.getListOfTypes.FAILURE: {
       return {
         ...state,
         listOfTypes: {
@@ -106,4 +106,4 @@ function callDetailRecordReducer(state = initialState, action) {
   }
 }
 
-export default callDetailRecordReducer;
+export default cdrsReducer;

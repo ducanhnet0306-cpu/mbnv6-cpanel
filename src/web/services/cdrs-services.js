@@ -5,7 +5,7 @@ const TRACKING_API_URL = process.env.MBNV6_API_URL + '/tracking/v1/';
 
 const usePrivateApi = () => useApi(TRACKING_API_URL, true);
 
-export const callDetailRecordServices = {
+export const cdrsServices = {
   getCallDetailRecords: p =>
     usePrivateApi().get(`cdrs/listing?${stringify(p)}`),
   getCallDetailRecordsTotal: p =>
