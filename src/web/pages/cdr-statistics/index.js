@@ -917,17 +917,20 @@ const CdrStatistics = () => {
                 label="Application"
               />
               <FormControlLabel
-                control={<Checkbox />}
+                control={
+                  <Checkbox
+                    onChange={handleChange}
+                    name="direction_"
+                    checked={checkedTypes.direction_}
+                    sx={{
+                      color: directionColor,
+                      '&.Mui-checked': {
+                        color: directionColor
+                      }
+                    }}
+                  />
+                }
                 label="Direction"
-                onChange={handleChange}
-                name="direction_"
-                checked={checkedTypes.direction_}
-                sx={{
-                  color: directionColor,
-                  '&.Mui-checked': {
-                    color: directionColor
-                  }
-                }}
               />
             </FormGroup>
           </Stack>
