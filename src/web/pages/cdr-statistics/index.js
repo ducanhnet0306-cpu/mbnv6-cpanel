@@ -104,7 +104,9 @@ const CdrStatistics = () => {
   const [arrayKeyTypes, setArrayKeyTypes] = useState();
   const [keyTypesAndLength, SetKeyTypesAndLength] = useState();
 
-  const [checkedTypes, setcheckedTypes] = useState({
+  const [checked, setCheck] = useState(true);
+
+  const [checkedTypes, setCheckedTypes] = useState({
     status_: true,
     app_: false,
     direction_: false
@@ -211,11 +213,28 @@ const CdrStatistics = () => {
     localStorage.setItem(FilterKeys.CdrStatistics, JSON.stringify(builtParams));
   };
 
-  const handleChange = event => {
-    setcheckedTypes({
-      ...checkedTypes,
-      [event.target.name]: event.target.checked
-    });
+  const handleSelectedCheckbox = event => {
+    if (
+      (event.target.checked === false &&
+        checkedTypes.app_ &&
+        !checkedTypes.direction_ &&
+        !checkedTypes.status_) ||
+      (event.target.checked === false &&
+        !checkedTypes.app_ &&
+        checkedTypes.direction_ &&
+        !checkedTypes.status_) ||
+      (event.target.checked === false &&
+        !checkedTypes.app_ &&
+        !checkedTypes.direction_ &&
+        checkedTypes.status_)
+    ) {
+      return;
+    } else {
+      setCheckedTypes({
+        ...checkedTypes,
+        [event.target.name]: event.target.checked
+      });
+    }
   };
 
   const handleOpenModal = () => {
@@ -293,7 +312,7 @@ const CdrStatistics = () => {
       arrayKeyTypes?.forEach(x => {
         db.push({
           id: x,
-          label: <Stack paddingLeft={6}>{getLabelByKey[x]}</Stack>,
+          label: getLabelByKey[x],
           align: 'center',
           start: startColumns,
           end: startColumns + keyTypesAndLength[x].length - 1,
@@ -305,7 +324,7 @@ const CdrStatistics = () => {
       if (checkedTypes.status_) {
         db.push({
           id: 'status_',
-          label: <Stack paddingLeft={6}>{getLabelByKey['status_']}</Stack>,
+          label: getLabelByKey['status_'],
           align: 'center',
           start: startColumns,
           end: startColumns + keyTypesAndLength?.status_.length - 1,
@@ -316,7 +335,7 @@ const CdrStatistics = () => {
       if (checkedTypes.direction_) {
         db.push({
           id: 'direction_',
-          label: <Stack paddingLeft={6}>{getLabelByKey['direction_']}</Stack>,
+          label: getLabelByKey['direction_'],
           align: 'center',
           start: startColumns,
           end: startColumns + keyTypesAndLength?.direction_.length - 1,
@@ -327,7 +346,7 @@ const CdrStatistics = () => {
       if (checkedTypes.app_) {
         db.push({
           id: 'app_',
-          label: <Stack paddingLeft={6}>{getLabelByKey['app_']}</Stack>,
+          label: getLabelByKey['app_'],
           align: 'center',
           start: startColumns,
           end: startColumns + keyTypesAndLength?.app_.length - 1,
@@ -366,7 +385,7 @@ const CdrStatistics = () => {
             ? appTypes.slice(1).forEach(y => {
                 db.push({
                   id: `${x}${y.value}`,
-                  align: 'right',
+                  align: 'center',
                   minWidth: 130,
                   label: y.label,
                   color: getColorByKey[x]
@@ -376,7 +395,7 @@ const CdrStatistics = () => {
             ? statusTypes.slice(1).forEach(y => {
                 db.push({
                   id: `${x}${y.value}`,
-                  align: 'right',
+                  align: 'center',
                   minWidth: 130,
                   label: y.label,
                   color: getColorByKey[x]
@@ -386,7 +405,7 @@ const CdrStatistics = () => {
             ? directionTypes.slice(1).forEach(y => {
                 db.push({
                   id: `${x}${y.value}`,
-                  align: 'right',
+                  align: 'center',
                   minWidth: 130,
                   label: y.label,
                   color: getColorByKey[x]
@@ -400,7 +419,7 @@ const CdrStatistics = () => {
             ? appTypes.slice(1).forEach(y => {
                 db.push({
                   id: `${x}${y.value}`,
-                  align: 'right',
+                  align: 'center',
                   minWidth: 130,
                   label: y.label,
                   color: getColorByKey[x]
@@ -410,7 +429,7 @@ const CdrStatistics = () => {
             ? statusTypes.slice(1).forEach(y => {
                 db.push({
                   id: `${x}${y.value}`,
-                  align: 'right',
+                  align: 'center',
                   minWidth: 130,
                   label: y.label,
                   color: getColorByKey[x]
@@ -420,7 +439,7 @@ const CdrStatistics = () => {
             ? directionTypes.slice(1).forEach(y => {
                 db.push({
                   id: `${x}${y.value}`,
-                  align: 'right',
+                  align: 'center',
                   minWidth: 130,
                   label: y.label,
                   color: getColorByKey[x]
@@ -443,7 +462,7 @@ const CdrStatistics = () => {
         id: 'duration',
         label: 'Duration (s)',
         minWidth: 120,
-        align: 'right'
+        align: 'center'
       },
       ...renderCollumListring
     ];
@@ -455,8 +474,8 @@ const CdrStatistics = () => {
       {
         id: 'duration_total',
         label: 'Duration (s)',
-        minWidth: 90,
-        align: 'right'
+        minWidth: 120,
+        align: 'center'
       },
       ...(() => {
         const db = [];
@@ -470,7 +489,7 @@ const CdrStatistics = () => {
               ? appTypes.slice(1).forEach(y => {
                   db.push({
                     id: `${x}${y.value}_total`,
-                    align: 'right',
+                    align: 'center',
                     minWidth: 130,
                     label: y.label,
                     color: getColorByKey[x]
@@ -480,7 +499,7 @@ const CdrStatistics = () => {
               ? statusTypes.slice(1).forEach(y => {
                   db.push({
                     id: `${x}${y.value}_total`,
-                    align: 'right',
+                    align: 'center',
                     minWidth: 130,
                     label: y.label,
                     color: getColorByKey[x]
@@ -490,7 +509,7 @@ const CdrStatistics = () => {
               ? directionTypes.slice(1).forEach(y => {
                   db.push({
                     id: `${x}${y.value}_total`,
-                    align: 'right',
+                    align: 'center',
                     minWidth: 130,
                     label: y.label,
                     color: getColorByKey[x]
@@ -504,7 +523,7 @@ const CdrStatistics = () => {
               ? appTypes.slice(1).forEach(y => {
                   db.push({
                     id: `${x}${y.value}_total`,
-                    align: 'right',
+                    align: 'center',
                     minWidth: 130,
                     label: y.label,
                     color: getColorByKey[x]
@@ -514,7 +533,7 @@ const CdrStatistics = () => {
               ? statusTypes.slice(1).forEach(y => {
                   db.push({
                     id: `${x}${y.value}_total`,
-                    align: 'right',
+                    align: 'center',
                     minWidth: 130,
                     label: y.label,
                     color: getColorByKey[x]
@@ -524,7 +543,7 @@ const CdrStatistics = () => {
               ? directionTypes.slice(1).forEach(y => {
                   db.push({
                     id: `${x}${y.value}_total`,
-                    align: 'right',
+                    align: 'center',
                     minWidth: 130,
                     label: y.label,
                     color: getColorByKey[x]
@@ -858,7 +877,7 @@ const CdrStatistics = () => {
                 control={
                   <Checkbox
                     defaultChecked
-                    onChange={handleChange}
+                    onChange={handleSelectedCheckbox}
                     name="status_"
                     checked={checkedTypes.status_}
                     sx={{
@@ -875,7 +894,7 @@ const CdrStatistics = () => {
                 required
                 control={
                   <Checkbox
-                    onChange={handleChange}
+                    onChange={handleSelectedCheckbox}
                     name="app_"
                     checked={checkedTypes.app_}
                     sx={{
@@ -891,7 +910,7 @@ const CdrStatistics = () => {
               <FormControlLabel
                 control={
                   <Checkbox
-                    onChange={handleChange}
+                    onChange={handleSelectedCheckbox}
                     name="direction_"
                     checked={checkedTypes.direction_}
                     sx={{
