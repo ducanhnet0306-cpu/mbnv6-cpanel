@@ -1,11 +1,18 @@
 import { Box, BreadCrumb, Page } from 'components/layout/common';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState
+} from 'react';
 import {
   DATE_RANGE_TYPES,
   FilterKeys,
   dateOnlyFormat,
   dateStatisticFormat,
-  formatDateTime
+  formatDateTime,
+  getKeyTypesAndLength
 } from 'utils';
 import {
   BackdropLoading,
@@ -21,12 +28,14 @@ import FilterButton from 'components/common/filter-button';
 import { thirtyDaysAgo } from 'components/common/date-filter/date';
 import { Controller, useForm } from 'react-hook-form';
 import {
-  Button,
+  Checkbox,
   Dialog,
   DialogActions,
   DialogContent,
   DialogTitle,
   FormControl,
+  FormControlLabel,
+  FormGroup,
   InputLabel,
   MenuItem,
   Select,
@@ -40,7 +49,6 @@ import { downloadLink } from 'utils/download';
 import { stringify } from 'query-string';
 import { toast } from 'react-toastify';
 import Head from 'next/head';
-import styled from 'styled-components';
 
 const defaultSx = { width: 300, background: 'white' };
 const defaultSxFilterInput = { width: 550 };
@@ -54,36 +62,11 @@ const directionColor = '#07beb8';
 
 const IDENTITY_API_URL = process.env.MBNV6_API_URL + '/identity/v1/';
 
-const ButtonType = styled(Button)`
-  color: #fff;
-  font-weight: 500;
-  box-shadow: 0px 5px 10px -5px #80697e99;
-  text-transform: capitalize;
-  font-size: 14px;
-`;
-const ButtonStatus = styled(ButtonType)`
-  background-color: #6894cc;
-  &:hover,
-  &:focus {
-    background-color: #4773ac;
-  }
-`;
-
-const ButtonApplication = styled(ButtonType)`
-  background-color: #40916c;
-  &:hover,
-  &:focus {
-    background-color: #3a7258;
-  }
-`;
-
-const ButtonDirection = styled(ButtonType)`
-  background-color: #07beb8;
-  &:hover,
-  &:focus {
-    background-color: #1f9d99;
-  }
-`;
+const getLabelByKey = {
+  status_: 'Status',
+  app_: 'Application',
+  direction_: 'Direction'
+};
 
 const getColorByKey = {
   status_: statusColor,
@@ -118,6 +101,24 @@ const CdrStatistics = () => {
   const [openModalFilter, setOpenModalFilter] = useState(false);
   const [rangeDate, setRangeDate] = useState(defaultRangeDate);
   const [buttonType, setButtonType] = useState('status_');
+
+  const [arrayKeyTypes, setArrayKeyTypes] = useState();
+  const [keyTypesAndLength, SetKeyTypesAndLength] = useState();
+
+  const [checkedTypes, setcheckedTypes] = useState({
+    status_: true,
+    app_: false,
+    direction_: false
+  });
+
+  useEffect(() => {
+    if (cdrStatisticsListing.length > 0) {
+      const getFirstItem = Object.keys(cdrStatisticsListing[0]);
+      const result = getKeyTypesAndLength(getFirstItem);
+      SetKeyTypesAndLength(result);
+      setArrayKeyTypes(Object.keys(result));
+    }
+  }, [cdrStatisticsListing]);
 
   useEffect(() => {
     if (rangeDate) {
@@ -211,145 +212,12 @@ const CdrStatistics = () => {
     localStorage.setItem(FilterKeys.CdrStatistics, JSON.stringify(builtParams));
   };
 
-  const renderCollumListring = useMemo(() => {
-    return (() => {
-      const db = [];
-      {
-        buttonType === 'status_'
-          ? statusTypes.slice(1).forEach(y => {
-              db.push({
-                id: `${buttonType}${y.value}`,
-                align: 'right',
-
-                label: y.label,
-                color: getColorByKey[`${buttonType}`]
-              });
-            })
-          : buttonType === 'app_'
-          ? appTypes.slice(1).forEach(y => {
-              db.push({
-                id: `${buttonType}${y.value}`,
-                align: 'right',
-
-                label: y.label,
-                color: getColorByKey[`${buttonType}`]
-              });
-            })
-          : buttonType === 'direction_'
-          ? directionTypes.slice(1).forEach(y => {
-              db.push({
-                id: `${buttonType}${y.value}`,
-                align: 'right',
-
-                label: y.label,
-                color: getColorByKey[`${buttonType}`]
-              });
-            })
-          : '';
-      }
-
-      return db;
-    })();
-  }, [buttonType, statusTypes, directionTypes, appTypes]);
-
-  const RECORDCOLLUM = useMemo(() => {
-    return [
-      { id: 'index', label: '#', minWidth: 30 },
-      { id: 'extension_display', label: 'Extension ', minWidth: 60 },
-      { id: 'ext_user_name', label: 'Extension User Name', minWidth: 200 },
-      ...renderCollumListring,
-      {
-        id: 'duration',
-        label: 'Duration (s)',
-        minWidth: 120,
-        align: 'right'
-      }
-    ];
-  }, [renderCollumListring]);
-
-  const RECORDCOLLUMOFTOTAL = useMemo(() => {
-    return [
-      { id: 'type', label: '#', minWidth: 50 },
-      ...(() => {
-        const db = [];
-        {
-          buttonType === 'status_'
-            ? statusTypes.slice(1).forEach(y => {
-                db.push({
-                  id: `${buttonType}${y.value}_total`,
-                  align: 'right',
-
-                  label: y.label,
-                  color: getColorByKey[`${buttonType}`]
-                });
-              })
-            : buttonType === 'app_'
-            ? appTypes.slice(1).forEach(y => {
-                db.push({
-                  id: `${buttonType}${y.value}_total`,
-                  align: 'right',
-                  label: y.label,
-                  color: getColorByKey[`${buttonType}`]
-                });
-              })
-            : buttonType === 'direction_'
-            ? directionTypes.slice(1).forEach(y => {
-                db.push({
-                  id: `${buttonType}${y.value}_total`,
-                  align: 'right',
-
-                  label: y.label,
-                  color: getColorByKey[`${buttonType}`]
-                });
-              })
-            : '';
-        }
-        return db;
-      })(),
-      {
-        id: 'duration_total',
-        label: 'Duration (s)',
-        minWidth: 90,
-        align: 'right'
-      }
-    ];
-  }, [totalStatistics, appTypes, directionTypes, statusTypes, buttonType]);
-
-  const rows = useMemo(() => {
-    if (totalStatistics == null) return [];
-    const db = [{ type: 'Số lượng' }];
-    db[0].duration_total = totalStatistics['duration_total'] || 0;
-
-    if (buttonType === 'app_') {
-      appTypes
-        .slice(1)
-        .forEach(
-          i =>
-            (db[0][`${buttonType}${i.value}_total`] =
-              totalStatistics[buttonType + i.value + '_total'] || 0)
-        );
-    }
-    if (buttonType === 'status_') {
-      statusTypes
-        .slice(1)
-        .forEach(
-          i =>
-            (db[0][`${buttonType}${i.value}_total`] =
-              totalStatistics[buttonType + i.value + '_total'] || 0)
-        );
-    }
-    if (buttonType === 'direction_') {
-      directionTypes
-        .slice(1)
-        .forEach(
-          i =>
-            (db[0][`${buttonType}${i.value}_total`] =
-              totalStatistics[buttonType + i.value + '_total'] || 0)
-        );
-    }
-
-    return db;
-  }, [totalStatistics, buttonType, appTypes, directionTypes, statusTypes]);
+  const handleChange = event => {
+    setcheckedTypes({
+      ...checkedTypes,
+      [event.target.name]: event.target.checked
+    });
+  };
 
   const handleOpenModal = () => {
     setOpenModalFilter(true);
@@ -416,19 +284,374 @@ const CdrStatistics = () => {
     );
   };
 
+  const groupDataByTypesForTable = startColumns => {
+    const db = [];
+    if (
+      !checkedTypes.app_ &&
+      !checkedTypes.status_ &&
+      !checkedTypes.direction_
+    ) {
+      arrayKeyTypes?.forEach(x => {
+        db.push({
+          id: x,
+          label: <Stack paddingLeft={6}>{getLabelByKey[x]}</Stack>,
+          align: 'center',
+          start: startColumns,
+          end: startColumns + keyTypesAndLength[x].length - 1,
+          color: getColorByKey[x]
+        });
+        startColumns += keyTypesAndLength[x].length;
+      });
+    } else {
+      if (checkedTypes.status_) {
+        db.push({
+          id: 'status_',
+          label: <Stack paddingLeft={6}>{getLabelByKey['status_']}</Stack>,
+          align: 'center',
+          start: startColumns,
+          end: startColumns + keyTypesAndLength?.status_.length - 1,
+          color: getColorByKey['status_']
+        });
+        startColumns += keyTypesAndLength?.status_.length;
+      }
+      if (checkedTypes.direction_) {
+        db.push({
+          id: 'direction_',
+          label: <Stack paddingLeft={6}>{getLabelByKey['direction_']}</Stack>,
+          align: 'center',
+          start: startColumns,
+          end: startColumns + keyTypesAndLength?.direction_.length - 1,
+          color: getColorByKey['direction_']
+        });
+        startColumns += keyTypesAndLength?.direction_.length;
+      }
+      if (checkedTypes.app_) {
+        db.push({
+          id: 'app_',
+          label: <Stack paddingLeft={6}>{getLabelByKey['app_']}</Stack>,
+          align: 'center',
+          start: startColumns,
+          end: startColumns + keyTypesAndLength?.app_.length - 1,
+          color: getColorByKey['app_']
+        });
+        startColumns += keyTypesAndLength?.app_.length;
+      }
+    }
+    return db;
+  };
+
+  const GROUPS = useCallback(
+    (() => {
+      return groupDataByTypesForTable(5);
+    })(),
+    [arrayKeyTypes, checkedTypes, keyTypesAndLength]
+  );
+
+  const GROUPSTOTAL = useCallback(
+    (() => {
+      return groupDataByTypesForTable(3);
+    })(),
+    [arrayKeyTypes, checkedTypes, keyTypesAndLength]
+  );
+
+  const renderCollumListring = useMemo(() => {
+    return (() => {
+      const db = [];
+      if (
+        !checkedTypes.app_ &&
+        !checkedTypes.status_ &&
+        !checkedTypes.direction_
+      ) {
+        arrayKeyTypes?.forEach(x => {
+          x === 'app_'
+            ? appTypes.slice(1).forEach(y => {
+                db.push({
+                  id: `${x}${y.value}`,
+                  align: 'right',
+                  minWidth: 130,
+                  label: y.label,
+                  color: getColorByKey[x]
+                });
+              })
+            : x === 'status_'
+            ? statusTypes.slice(1).forEach(y => {
+                db.push({
+                  id: `${x}${y.value}`,
+                  align: 'right',
+                  minWidth: 130,
+                  label: y.label,
+                  color: getColorByKey[x]
+                });
+              })
+            : x === 'direction_'
+            ? directionTypes.slice(1).forEach(y => {
+                db.push({
+                  id: `${x}${y.value}`,
+                  align: 'right',
+                  minWidth: 130,
+                  label: y.label,
+                  color: getColorByKey[x]
+                });
+              })
+            : '';
+        });
+      } else {
+        arrayKeyTypes?.forEach(x => {
+          x === 'app_' && checkedTypes.app_
+            ? appTypes.slice(1).forEach(y => {
+                db.push({
+                  id: `${x}${y.value}`,
+                  align: 'right',
+                  minWidth: 130,
+                  label: y.label,
+                  color: getColorByKey[x]
+                });
+              })
+            : x === 'status_' && checkedTypes.status_
+            ? statusTypes.slice(1).forEach(y => {
+                db.push({
+                  id: `${x}${y.value}`,
+                  align: 'right',
+                  minWidth: 130,
+                  label: y.label,
+                  color: getColorByKey[x]
+                });
+              })
+            : x === 'direction_' && checkedTypes.direction_
+            ? directionTypes.slice(1).forEach(y => {
+                db.push({
+                  id: `${x}${y.value}`,
+                  align: 'right',
+                  minWidth: 130,
+                  label: y.label,
+                  color: getColorByKey[x]
+                });
+              })
+            : '';
+        });
+      }
+
+      return db;
+    })();
+  }, [
+    buttonType,
+    statusTypes,
+    directionTypes,
+    appTypes,
+    arrayKeyTypes,
+    checkedTypes
+  ]);
+
+  const RECORDCOLLUM = useMemo(() => {
+    return [
+      { id: 'index', label: '#', minWidth: 30 },
+      { id: 'extension_display', label: 'Extension ', minWidth: 60 },
+      { id: 'ext_user_name', label: 'Extension User Name', minWidth: 200 },
+      {
+        id: 'duration',
+        label: 'Duration (s)',
+        minWidth: 120,
+        align: 'right'
+      },
+      ...renderCollumListring
+    ];
+  }, [renderCollumListring]);
+
+  const RECORDCOLLUMOFTOTAL = useMemo(() => {
+    return [
+      { id: 'type', label: '#', minWidth: 50 },
+      {
+        id: 'duration_total',
+        label: 'Duration (s)',
+        minWidth: 90,
+        align: 'right'
+      },
+      ...(() => {
+        const db = [];
+        if (
+          !checkedTypes.app_ &&
+          !checkedTypes.status_ &&
+          !checkedTypes.direction_
+        ) {
+          arrayKeyTypes?.forEach(x => {
+            x === 'app_'
+              ? appTypes.slice(1).forEach(y => {
+                  db.push({
+                    id: `${x}${y.value}_total`,
+                    align: 'right',
+                    minWidth: 130,
+                    label: y.label,
+                    color: getColorByKey[x]
+                  });
+                })
+              : x === 'status_'
+              ? statusTypes.slice(1).forEach(y => {
+                  db.push({
+                    id: `${x}${y.value}_total`,
+                    align: 'right',
+                    minWidth: 130,
+                    label: y.label,
+                    color: getColorByKey[x]
+                  });
+                })
+              : x === 'direction_'
+              ? directionTypes.slice(1).forEach(y => {
+                  db.push({
+                    id: `${x}${y.value}_total`,
+                    align: 'right',
+                    minWidth: 130,
+                    label: y.label,
+                    color: getColorByKey[x]
+                  });
+                })
+              : '';
+          });
+        } else {
+          arrayKeyTypes?.forEach(x => {
+            x === 'app_' && checkedTypes.app_
+              ? appTypes.slice(1).forEach(y => {
+                  db.push({
+                    id: `${x}${y.value}_total`,
+                    align: 'right',
+                    minWidth: 130,
+                    label: y.label,
+                    color: getColorByKey[x]
+                  });
+                })
+              : x === 'status_' && checkedTypes.status_
+              ? statusTypes.slice(1).forEach(y => {
+                  db.push({
+                    id: `${x}${y.value}_total`,
+                    align: 'right',
+                    minWidth: 130,
+                    label: y.label,
+                    color: getColorByKey[x]
+                  });
+                })
+              : x === 'direction_' && checkedTypes.direction_
+              ? directionTypes.slice(1).forEach(y => {
+                  db.push({
+                    id: `${x}${y.value}_total`,
+                    align: 'right',
+                    minWidth: 130,
+                    label: y.label,
+                    color: getColorByKey[x]
+                  });
+                })
+              : '';
+          });
+        }
+
+        return db;
+      })()
+    ];
+  }, [
+    totalStatistics,
+    appTypes,
+    directionTypes,
+    statusTypes,
+    buttonType,
+    checkedTypes
+  ]);
+
+  const rows = useMemo(() => {
+    if (totalStatistics == null) return [];
+    const db = [{ type: 'Số lượng' }];
+    db[0].duration_total = totalStatistics['duration_total'] || 0;
+    arrayKeyTypes?.forEach(x => {
+      if (
+        !checkedTypes.app_ &&
+        !checkedTypes.status_ &&
+        !checkedTypes.direction_
+      ) {
+        arrayKeyTypes?.forEach(x => {
+          x === 'app_'
+            ? appTypes
+                .slice(1)
+                .forEach(
+                  i =>
+                    (db[0][`${x}${i.value}_total`] =
+                      totalStatistics[x + i.value + '_total'] || 0)
+                )
+            : x === 'status_'
+            ? statusTypes
+                .slice(1)
+                .forEach(
+                  i =>
+                    (db[0][`${x}${i.value}_total`] =
+                      totalStatistics[x + i.value + '_total'] || 0)
+                )
+            : x === 'direction_'
+            ? directionTypes
+                .slice(1)
+                .forEach(
+                  i =>
+                    (db[0][`${x}${i.value}_total`] =
+                      totalStatistics[x + i.value + '_total'] || 0)
+                )
+            : '';
+        });
+      } else {
+        x === 'app_' && checkedTypes.app_
+          ? appTypes
+              .slice(1)
+              .forEach(
+                i =>
+                  (db[0][`${x}${i.value}_total`] =
+                    totalStatistics[x + i.value + '_total'] || 0)
+              )
+          : x === 'status_' && checkedTypes.status_
+          ? statusTypes
+              .slice(1)
+              .forEach(
+                i =>
+                  (db[0][`${x}${i.value}_total`] =
+                    totalStatistics[x + i.value + '_total'] || 0)
+              )
+          : x === 'direction_' && checkedTypes.direction_
+          ? directionTypes
+              .slice(1)
+              .forEach(
+                i =>
+                  (db[0][`${x}${i.value}_total`] =
+                    totalStatistics[x + i.value + '_total'] || 0)
+              )
+          : '';
+      }
+    });
+    return db;
+  }, [
+    totalStatistics,
+    buttonType,
+    appTypes,
+    directionTypes,
+    statusTypes,
+    checkedTypes
+  ]);
+
   const renderTotalListData = useMemo(() => {
     return (
       <>
         {cdrStatisticsListing.length > 0 && (
           <Box fullWidth>
             <CollapseList title="Tổng">
-              <SimpleTable columns={RECORDCOLLUMOFTOTAL} rows={rows} />
+              <SimpleTable
+                groups={GROUPSTOTAL}
+                columns={RECORDCOLLUMOFTOTAL}
+                rows={rows}
+              />
             </CollapseList>
           </Box>
         )}
       </>
     );
-  }, [cdrStatisticsListing, RECORDCOLLUMOFTOTAL, buttonType]);
+  }, [
+    cdrStatisticsListing,
+    RECORDCOLLUMOFTOTAL,
+    buttonType,
+    GROUPSTOTAL,
+    rows
+  ]);
 
   const renderTypesFilter = () => {
     return (
@@ -658,29 +881,60 @@ const CdrStatistics = () => {
             justifyContent="end"
             padding={1}
           >
-            <ButtonStatus
-              onClick={() => setButtonType('status_')}
-              disabled={buttonType === 'status_' ? true : false}
-            >
-              Status
-            </ButtonStatus>
-            <ButtonApplication
-              onClick={() => setButtonType('app_')}
-              disabled={buttonType === 'app_' ? true : false}
-            >
-              Application
-            </ButtonApplication>
-            <ButtonDirection
-              onClick={() => setButtonType('direction_')}
-              disabled={buttonType === 'direction_' ? true : false}
-            >
-              Direction
-            </ButtonDirection>
+            <FormGroup style={{ display: 'flex', flexDirection: 'row' }}>
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    defaultChecked
+                    onChange={handleChange}
+                    name="status_"
+                    checked={checkedTypes.status_}
+                    sx={{
+                      color: statusColor,
+                      '&.Mui-checked': {
+                        color: statusColor
+                      }
+                    }}
+                  />
+                }
+                label="Status"
+              />
+              <FormControlLabel
+                required
+                control={
+                  <Checkbox
+                    onChange={handleChange}
+                    name="app_"
+                    checked={checkedTypes.app_}
+                    sx={{
+                      color: applicationColor,
+                      '&.Mui-checked': {
+                        color: applicationColor
+                      }
+                    }}
+                  />
+                }
+                label="Application"
+              />
+              <FormControlLabel
+                control={<Checkbox />}
+                label="Direction"
+                onChange={handleChange}
+                name="direction_"
+                checked={checkedTypes.direction_}
+                sx={{
+                  color: directionColor,
+                  '&.Mui-checked': {
+                    color: directionColor
+                  }
+                }}
+              />
+            </FormGroup>
           </Stack>
         )}
       </>
     );
-  }, [buttonType, cdrStatisticsListing]);
+  }, [buttonType, cdrStatisticsListing, checkedTypes]);
 
   const renderTableListTing = useMemo(() => {
     return (
@@ -688,6 +942,7 @@ const CdrStatistics = () => {
         {cdrStatisticsListing.length > 0 && (
           <Box fullWidth>
             <SimpleTable
+              groups={GROUPS}
               columns={RECORDCOLLUM}
               rows={cdrStatisticsListing}
               count={Math.ceil(total / defaultLimit)}
@@ -699,7 +954,7 @@ const CdrStatistics = () => {
         )}
       </>
     );
-  }, [RECORDCOLLUM, cdrStatisticsListing, buttonType]);
+  }, [RECORDCOLLUM, cdrStatisticsListing, buttonType, GROUPS]);
 
   return (
     <>
