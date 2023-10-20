@@ -5,8 +5,7 @@ import {
   FilterKeys,
   dateOnlyFormat,
   dateStatisticFormat,
-  formatDateTime,
-  getKeyTypesAndLength
+  formatDateTime
 } from 'utils';
 import {
   BackdropLoading,
@@ -22,6 +21,7 @@ import FilterButton from 'components/common/filter-button';
 import { thirtyDaysAgo } from 'components/common/date-filter/date';
 import { Controller, useForm } from 'react-hook-form';
 import {
+  Button,
   Dialog,
   DialogActions,
   DialogContent,
@@ -40,6 +40,7 @@ import { downloadLink } from 'utils/download';
 import { stringify } from 'query-string';
 import { toast } from 'react-toastify';
 import Head from 'next/head';
+import styled from 'styled-components';
 
 const defaultSx = { width: 300, background: 'white' };
 const defaultSxFilterInput = { width: 550 };
@@ -47,19 +48,47 @@ const defaultLimit = 20;
 const defaultSpacing = 2;
 const defaultSize = 'small';
 const defaultSxFilter = { width: 250, background: 'white' };
+const statusColor = '#023e8a';
+const applicationColor = '#40916c';
+const directionColor = '#07beb8';
 
 const IDENTITY_API_URL = process.env.MBNV6_API_URL + '/identity/v1/';
 
-const getLabelByKey = {
-  status_: 'Status',
-  app_: 'Application',
-  direction_: 'Direction'
-};
+const ButtonType = styled(Button)`
+  color: #fff;
+  font-weight: 500;
+  box-shadow: 0px 5px 10px -5px #80697e99;
+  text-transform: capitalize;
+  font-size: 14px;
+`;
+const ButtonStatus = styled(ButtonType)`
+  background-color: #6894cc;
+  &:hover,
+  &:focus {
+    background-color: #7fa2ce;
+  }
+`;
+
+const ButtonApplication = styled(ButtonType)`
+  background-color: #40916c;
+  &:hover,
+  &:focus {
+    background-color: #529f7c;
+  }
+`;
+
+const ButtonDirection = styled(ButtonType)`
+  background-color: #07beb8;
+  &:hover,
+  &:focus {
+    background-color: #4fc8c4;
+  }
+`;
 
 const getColorByKey = {
-  status_: '#62a8dd',
-  app_: '#62dddc',
-  direction_: '#62dd98'
+  status_: statusColor,
+  app_: applicationColor,
+  direction_: directionColor
 };
 
 const defaultRangeDate = {
@@ -86,10 +115,9 @@ const CdrStatistics = () => {
   const { cdrStatisticsListing, loading, total, message, totalStatistics } =
     useSelector(state => state.cdrStatistics);
 
-  const [arrayKeyTypes, setArrayKeyTypes] = useState();
-  const [keyTypesAndLength, SetKeyTypesAndLength] = useState();
   const [openModalFilter, setOpenModalFilter] = useState(false);
   const [rangeDate, setRangeDate] = useState(defaultRangeDate);
+  const [buttonType, setButtonType] = useState('status_');
 
   useEffect(() => {
     if (rangeDate) {
@@ -130,15 +158,6 @@ const CdrStatistics = () => {
       dispatch(cdrStatisticsAction.cleanMessage());
     }
   }, [message]);
-
-  useEffect(() => {
-    if (cdrStatisticsListing.length > 0) {
-      const getFirstItem = Object.keys(cdrStatisticsListing[0]);
-      const result = getKeyTypesAndLength(getFirstItem);
-      SetKeyTypesAndLength(result);
-      setArrayKeyTypes(Object.keys(result));
-    }
-  }, [cdrStatisticsListing]);
 
   useEffect(() => {
     const dataFilter = JSON.parse(
@@ -192,30 +211,6 @@ const CdrStatistics = () => {
     localStorage.setItem(FilterKeys.CdrStatistics, JSON.stringify(builtParams));
   };
 
-  const groupDataByTypesForTable = startColumns => {
-    const db = [];
-    arrayKeyTypes?.forEach(x => {
-      db.push({
-        id: x,
-        label: <Stack paddingLeft={6}>{getLabelByKey[x]}</Stack>,
-        align: 'center',
-        start: startColumns,
-        end: startColumns + keyTypesAndLength[x].length - 1,
-        color: getColorByKey[x]
-      });
-      startColumns += keyTypesAndLength[x].length;
-    });
-    return db;
-  };
-
-  const GROUPS = (() => {
-    return groupDataByTypesForTable(4);
-  })();
-
-  const GROUPSTOTAL = (() => {
-    return groupDataByTypesForTable(2);
-  })();
-
   const RECORDCOLLUM = useMemo(() => {
     return [
       { id: 'index', label: '#', minWidth: 30 },
@@ -223,40 +218,39 @@ const CdrStatistics = () => {
       { id: 'ext_user_name', label: 'Extension User Name', minWidth: 200 },
       ...(() => {
         const db = [];
-        arrayKeyTypes?.forEach(x => {
-          x === 'app_'
-            ? appTypes.slice(1).forEach(y => {
-                db.push({
-                  id: `${x}${y.value}`,
-                  align: 'right',
-                  minWidth: 130,
-                  label: y.label,
-                  color: getColorByKey[x]
-                });
-              })
-            : x === 'status_'
-            ? statusTypes.slice(1).forEach(y => {
-                db.push({
-                  id: `${x}${y.value}`,
-                  align: 'right',
-                  minWidth: 130,
-                  label: y.label,
-                  color: getColorByKey[x]
-                });
-              })
-            : x === 'direction_'
-            ? directionTypes.slice(1).forEach(y => {
-                db.push({
-                  id: `${x}${y.value}`,
-                  align: 'right',
-                  minWidth: 130,
-                  label: y.label,
-                  color: getColorByKey[x]
-                });
-              })
-            : '';
-        });
+        if (buttonType === 'status_') {
+          statusTypes.slice(1).forEach(y => {
+            db.push({
+              id: `${buttonType}${y.value}`,
+              align: 'right',
 
+              label: y.label,
+              color: getColorByKey[`${buttonType}`]
+            });
+          });
+        }
+        if (buttonType === 'app_') {
+          appTypes.slice(1).forEach(y => {
+            db.push({
+              id: `${buttonType}${y.value}`,
+              align: 'right',
+
+              label: y.label,
+              color: getColorByKey[`${buttonType}`]
+            });
+          });
+        }
+        if (buttonType === 'direction_') {
+          directionTypes.slice(1).forEach(y => {
+            db.push({
+              id: `${buttonType}${y.value}`,
+              align: 'right',
+
+              label: y.label,
+              color: getColorByKey[`${buttonType}`]
+            });
+          });
+        }
         return db;
       })(),
       {
@@ -266,90 +260,92 @@ const CdrStatistics = () => {
         align: 'right'
       }
     ];
-  }, [cdrStatisticsListing, appTypes, directionTypes, statusTypes]);
+  }, [cdrStatisticsListing, appTypes, directionTypes, statusTypes, buttonType]);
 
   const RECORDCOLLUMOFTOTAL = useMemo(() => {
     return [
-      { id: 'type', label: '#', minWidth: 100 },
+      { id: 'type', label: '#', minWidth: 50 },
       ...(() => {
         const db = [];
-        arrayKeyTypes?.forEach(x => {
-          x === 'app_'
-            ? appTypes.slice(1).forEach(y => {
-                db.push({
-                  id: `${x}${y.value}_total`,
-                  align: 'right',
-                  minWidth: 130,
-                  label: y.label,
-                  color: getColorByKey[x]
-                });
-              })
-            : x === 'status_'
-            ? statusTypes.slice(1).forEach(y => {
-                db.push({
-                  id: `${x}${y.value}_total`,
-                  align: 'right',
-                  minWidth: 130,
-                  label: y.label,
-                  color: getColorByKey[x]
-                });
-              })
-            : x === 'direction_'
-            ? directionTypes.slice(1).forEach(y => {
-                db.push({
-                  id: `${x}${y.value}_total`,
-                  align: 'right',
-                  minWidth: 130,
-                  label: y.label,
-                  color: getColorByKey[x]
-                });
-              })
-            : '';
-        });
+        if (buttonType === 'status_') {
+          statusTypes.slice(1).forEach(y => {
+            db.push({
+              id: `${buttonType}${y.value}_total`,
+              align: 'right',
+
+              label: y.label,
+              color: getColorByKey[`${buttonType}`]
+            });
+          });
+        }
+        if (buttonType === 'app_') {
+          appTypes.slice(1).forEach(y => {
+            db.push({
+              id: `${buttonType}${y.value}_total`,
+              align: 'right',
+              label: y.label,
+              color: getColorByKey[`${buttonType}`]
+            });
+          });
+        }
+        if (buttonType === 'direction_') {
+          directionTypes.slice(1).forEach(y => {
+            db.push({
+              id: `${buttonType}${y.value}_total`,
+              align: 'right',
+
+              label: y.label,
+              color: getColorByKey[`${buttonType}`]
+            });
+          });
+        }
+
         return db;
       })(),
       {
         id: 'duration_total',
         label: 'Duration (s)',
-        minWidth: 120,
+        minWidth: 90,
         align: 'right'
       }
     ];
-  }, [totalStatistics, appTypes, directionTypes, statusTypes]);
+  }, [totalStatistics, appTypes, directionTypes, statusTypes, buttonType]);
 
   const rows = useMemo(() => {
     if (totalStatistics == null) return [];
     const db = [{ type: 'Số lượng' }];
     db[0].duration_total = totalStatistics['duration_total'] || 0;
-    arrayKeyTypes?.forEach(x => {
-      x === 'app_'
-        ? appTypes
-            .slice(1)
-            .forEach(
-              i =>
-                (db[0][`${x}${i.value}_total`] =
-                  totalStatistics[x + i.value + '_total'] || 0)
-            )
-        : x === 'status_'
-        ? statusTypes
-            .slice(1)
-            .forEach(
-              i =>
-                (db[0][`${x}${i.value}_total`] =
-                  totalStatistics[x + i.value + '_total'] || 0)
-            )
-        : x === 'direction_'
-        ? directionTypes
-            .slice(1)
-            .forEach(
-              i =>
-                (db[0][`${x}${i.value}_total`] =
-                  totalStatistics[x + i.value + '_total'] || 0)
-            )
-        : '';
-    });
+
+    if (buttonType === 'app_') {
+      appTypes
+        .slice(1)
+        .forEach(
+          i =>
+            (db[0][`${buttonType}${i.value}_total`] =
+              totalStatistics[buttonType + i.value + '_total'] || 0)
+        );
+    }
+    if (buttonType === 'status_') {
+      statusTypes
+        .slice(1)
+        .forEach(
+          i =>
+            (db[0][`${buttonType}${i.value}_total`] =
+              totalStatistics[buttonType + i.value + '_total'] || 0)
+        );
+    }
+    if (buttonType === 'direction_') {
+      directionTypes
+        .slice(1)
+        .forEach(
+          i =>
+            (db[0][`${buttonType}${i.value}_total`] =
+              totalStatistics[buttonType + i.value + '_total'] || 0)
+        );
+    }
+
     return db;
-  }, [totalStatistics, GROUPSTOTAL, arrayKeyTypes]);
+  }, [totalStatistics, buttonType, appTypes, directionTypes, statusTypes]);
 
   const handleOpenModal = () => {
     setOpenModalFilter(true);
@@ -422,17 +418,13 @@ const CdrStatistics = () => {
         {cdrStatisticsListing.length > 0 && (
           <Box fullWidth>
             <CollapseList title="Tổng">
-              <SimpleTable
-                groups={GROUPSTOTAL}
-                columns={RECORDCOLLUMOFTOTAL}
-                rows={rows}
-              />
+              <SimpleTable columns={RECORDCOLLUMOFTOTAL} rows={rows} />
             </CollapseList>
           </Box>
         )}
       </>
     );
-  }, [cdrStatisticsListing, RECORDCOLLUMOFTOTAL, rows]);
+  }, [cdrStatisticsListing, RECORDCOLLUMOFTOTAL, buttonType]);
 
   const renderTypesFilter = () => {
     return (
@@ -641,7 +633,7 @@ const CdrStatistics = () => {
                 <CustomButton
                   width={70}
                   onClick={handleDownload}
-                  // disabled={cdrStatisticsListing.length <= 0}
+                  disabled={cdrStatisticsListing.length <= 0}
                   content={<FileDownloadIcon />}
                 />
               </Stack>
@@ -651,6 +643,59 @@ const CdrStatistics = () => {
       </form>
     );
   };
+
+  const renderButtonSelectTypes = useMemo(() => {
+    return (
+      <>
+        {cdrStatisticsListing.length > 0 && (
+          <Stack
+            direction="row"
+            spacing={{ xs: 1, sm: 2, md: 2 }}
+            justifyContent={!isMobile ? 'end' : 'center'}
+            padding={1}
+          >
+            <ButtonStatus
+              onClick={() => setButtonType('status_')}
+              disabled={buttonType === 'status_' ? true : false}
+            >
+              Status
+            </ButtonStatus>
+            <ButtonApplication
+              onClick={() => setButtonType('app_')}
+              disabled={buttonType === 'app_' ? true : false}
+            >
+              Application
+            </ButtonApplication>
+            <ButtonDirection
+              onClick={() => setButtonType('direction_')}
+              disabled={buttonType === 'direction_' ? true : false}
+            >
+              Direction
+            </ButtonDirection>
+          </Stack>
+        )}
+      </>
+    );
+  }, [buttonType, cdrStatisticsListing]);
+
+  const renderTableListTing = useMemo(() => {
+    return (
+      <>
+        {cdrStatisticsListing.length > 0 && (
+          <Box fullWidth>
+            <SimpleTable
+              columns={RECORDCOLLUM}
+              rows={cdrStatisticsListing}
+              count={Math.ceil(total / defaultLimit)}
+              page={1 + Math.floor(watch('offset') / defaultLimit)}
+              onPageChange={onPageChange()}
+              total={total}
+            />
+          </Box>
+        )}
+      </>
+    );
+  }, [RECORDCOLLUM, cdrStatisticsListing, buttonType]);
 
   return (
     <>
@@ -663,23 +708,14 @@ const CdrStatistics = () => {
         }
       >
         <BackdropLoading loading={loading} />
+
         {renderFilterItem()}
+
+        {renderButtonSelectTypes}
+
         {renderTotalListData}
-        <Box
-          fullWidth
-          isPadding={false}
-          style={{ marginBottom: -14, overflow: 'visible' }}
-        >
-          <SimpleTable
-            groups={GROUPS}
-            columns={RECORDCOLLUM}
-            rows={cdrStatisticsListing}
-            count={Math.ceil(total / defaultLimit)}
-            page={1 + Math.floor(watch('offset') / defaultLimit)}
-            onPageChange={onPageChange()}
-            total={total}
-          />
-        </Box>
+
+        {renderTableListTing}
       </Page>
     </>
   );
