@@ -211,48 +211,52 @@ const CdrStatistics = () => {
     localStorage.setItem(FilterKeys.CdrStatistics, JSON.stringify(builtParams));
   };
 
+  const renderCollumListring = useMemo(() => {
+    return (() => {
+      const db = [];
+      if (buttonType === 'status_') {
+        statusTypes.slice(1).forEach(y => {
+          db.push({
+            id: `${buttonType}${y.value}`,
+            align: 'right',
+
+            label: y.label,
+            color: getColorByKey[`${buttonType}`]
+          });
+        });
+      }
+      if (buttonType === 'app_') {
+        appTypes.slice(1).forEach(y => {
+          db.push({
+            id: `${buttonType}${y.value}`,
+            align: 'right',
+
+            label: y.label,
+            color: getColorByKey[`${buttonType}`]
+          });
+        });
+      }
+      if (buttonType === 'direction_') {
+        directionTypes.slice(1).forEach(y => {
+          db.push({
+            id: `${buttonType}${y.value}`,
+            align: 'right',
+
+            label: y.label,
+            color: getColorByKey[`${buttonType}`]
+          });
+        });
+      }
+      return db;
+    })();
+  }, [buttonType, statusTypes, directionTypes, appTypes]);
+
   const RECORDCOLLUM = useMemo(() => {
     return [
       { id: 'index', label: '#', minWidth: 30 },
       { id: 'extension_display', label: 'Extension ', minWidth: 60 },
       { id: 'ext_user_name', label: 'Extension User Name', minWidth: 200 },
-      ...(() => {
-        const db = [];
-        if (buttonType === 'status_') {
-          statusTypes.slice(1).forEach(y => {
-            db.push({
-              id: `${buttonType}${y.value}`,
-              align: 'right',
-
-              label: y.label,
-              color: getColorByKey[`${buttonType}`]
-            });
-          });
-        }
-        if (buttonType === 'app_') {
-          appTypes.slice(1).forEach(y => {
-            db.push({
-              id: `${buttonType}${y.value}`,
-              align: 'right',
-
-              label: y.label,
-              color: getColorByKey[`${buttonType}`]
-            });
-          });
-        }
-        if (buttonType === 'direction_') {
-          directionTypes.slice(1).forEach(y => {
-            db.push({
-              id: `${buttonType}${y.value}`,
-              align: 'right',
-
-              label: y.label,
-              color: getColorByKey[`${buttonType}`]
-            });
-          });
-        }
-        return db;
-      })(),
+      ...renderCollumListring,
       {
         id: 'duration',
         label: 'Duration (s)',
@@ -260,7 +264,7 @@ const CdrStatistics = () => {
         align: 'right'
       }
     ];
-  }, [cdrStatisticsListing, appTypes, directionTypes, statusTypes, buttonType]);
+  }, [renderCollumListring]);
 
   const RECORDCOLLUMOFTOTAL = useMemo(() => {
     return [
