@@ -104,8 +104,6 @@ const CdrStatistics = () => {
   const [arrayKeyTypes, setArrayKeyTypes] = useState();
   const [keyTypesAndLength, SetKeyTypesAndLength] = useState();
 
-  const [checked, setCheck] = useState(true);
-
   const [checkedTypes, setCheckedTypes] = useState({
     status_: true,
     app_: false,
