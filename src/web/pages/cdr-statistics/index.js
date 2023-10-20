@@ -65,7 +65,7 @@ const ButtonStatus = styled(ButtonType)`
   background-color: #6894cc;
   &:hover,
   &:focus {
-    background-color: #7fa2ce;
+    background-color: #4773ac;
   }
 `;
 
@@ -73,7 +73,7 @@ const ButtonApplication = styled(ButtonType)`
   background-color: #40916c;
   &:hover,
   &:focus {
-    background-color: #529f7c;
+    background-color: #3a7258;
   }
 `;
 
@@ -81,7 +81,7 @@ const ButtonDirection = styled(ButtonType)`
   background-color: #07beb8;
   &:hover,
   &:focus {
-    background-color: #4fc8c4;
+    background-color: #1f9d99;
   }
 `;
 
@@ -214,39 +214,40 @@ const CdrStatistics = () => {
   const renderCollumListring = useMemo(() => {
     return (() => {
       const db = [];
-      if (buttonType === 'status_') {
-        statusTypes.slice(1).forEach(y => {
-          db.push({
-            id: `${buttonType}${y.value}`,
-            align: 'right',
+      {
+        buttonType === 'status_'
+          ? statusTypes.slice(1).forEach(y => {
+              db.push({
+                id: `${buttonType}${y.value}`,
+                align: 'right',
 
-            label: y.label,
-            color: getColorByKey[`${buttonType}`]
-          });
-        });
-      }
-      if (buttonType === 'app_') {
-        appTypes.slice(1).forEach(y => {
-          db.push({
-            id: `${buttonType}${y.value}`,
-            align: 'right',
+                label: y.label,
+                color: getColorByKey[`${buttonType}`]
+              });
+            })
+          : buttonType === 'app_'
+          ? appTypes.slice(1).forEach(y => {
+              db.push({
+                id: `${buttonType}${y.value}`,
+                align: 'right',
 
-            label: y.label,
-            color: getColorByKey[`${buttonType}`]
-          });
-        });
-      }
-      if (buttonType === 'direction_') {
-        directionTypes.slice(1).forEach(y => {
-          db.push({
-            id: `${buttonType}${y.value}`,
-            align: 'right',
+                label: y.label,
+                color: getColorByKey[`${buttonType}`]
+              });
+            })
+          : buttonType === 'direction_'
+          ? directionTypes.slice(1).forEach(y => {
+              db.push({
+                id: `${buttonType}${y.value}`,
+                align: 'right',
 
-            label: y.label,
-            color: getColorByKey[`${buttonType}`]
-          });
-        });
+                label: y.label,
+                color: getColorByKey[`${buttonType}`]
+              });
+            })
+          : '';
       }
+
       return db;
     })();
   }, [buttonType, statusTypes, directionTypes, appTypes]);
@@ -271,39 +272,38 @@ const CdrStatistics = () => {
       { id: 'type', label: '#', minWidth: 50 },
       ...(() => {
         const db = [];
-        if (buttonType === 'status_') {
-          statusTypes.slice(1).forEach(y => {
-            db.push({
-              id: `${buttonType}${y.value}_total`,
-              align: 'right',
+        {
+          buttonType === 'status_'
+            ? statusTypes.slice(1).forEach(y => {
+                db.push({
+                  id: `${buttonType}${y.value}_total`,
+                  align: 'right',
 
-              label: y.label,
-              color: getColorByKey[`${buttonType}`]
-            });
-          });
-        }
-        if (buttonType === 'app_') {
-          appTypes.slice(1).forEach(y => {
-            db.push({
-              id: `${buttonType}${y.value}_total`,
-              align: 'right',
-              label: y.label,
-              color: getColorByKey[`${buttonType}`]
-            });
-          });
-        }
-        if (buttonType === 'direction_') {
-          directionTypes.slice(1).forEach(y => {
-            db.push({
-              id: `${buttonType}${y.value}_total`,
-              align: 'right',
+                  label: y.label,
+                  color: getColorByKey[`${buttonType}`]
+                });
+              })
+            : buttonType === 'app_'
+            ? appTypes.slice(1).forEach(y => {
+                db.push({
+                  id: `${buttonType}${y.value}_total`,
+                  align: 'right',
+                  label: y.label,
+                  color: getColorByKey[`${buttonType}`]
+                });
+              })
+            : buttonType === 'direction_'
+            ? directionTypes.slice(1).forEach(y => {
+                db.push({
+                  id: `${buttonType}${y.value}_total`,
+                  align: 'right',
 
-              label: y.label,
-              color: getColorByKey[`${buttonType}`]
-            });
-          });
+                  label: y.label,
+                  color: getColorByKey[`${buttonType}`]
+                });
+              })
+            : '';
         }
-
         return db;
       })(),
       {
@@ -655,7 +655,7 @@ const CdrStatistics = () => {
           <Stack
             direction="row"
             spacing={{ xs: 1, sm: 2, md: 2 }}
-            justifyContent={!isMobile ? 'end' : 'center'}
+            justifyContent="end"
             padding={1}
           >
             <ButtonStatus
