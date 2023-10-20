@@ -100,7 +100,6 @@ const CdrStatistics = () => {
 
   const [openModalFilter, setOpenModalFilter] = useState(false);
   const [rangeDate, setRangeDate] = useState(defaultRangeDate);
-  const [buttonType, setButtonType] = useState('status_');
 
   const [arrayKeyTypes, setArrayKeyTypes] = useState();
   const [keyTypesAndLength, SetKeyTypesAndLength] = useState();
@@ -433,14 +432,7 @@ const CdrStatistics = () => {
 
       return db;
     })();
-  }, [
-    buttonType,
-    statusTypes,
-    directionTypes,
-    appTypes,
-    arrayKeyTypes,
-    checkedTypes
-  ]);
+  }, [statusTypes, directionTypes, appTypes, arrayKeyTypes, checkedTypes]);
 
   const RECORDCOLLUM = useMemo(() => {
     return [
@@ -545,14 +537,7 @@ const CdrStatistics = () => {
         return db;
       })()
     ];
-  }, [
-    totalStatistics,
-    appTypes,
-    directionTypes,
-    statusTypes,
-    buttonType,
-    checkedTypes
-  ]);
+  }, [totalStatistics, appTypes, directionTypes, statusTypes, checkedTypes]);
 
   const rows = useMemo(() => {
     if (totalStatistics == null) return [];
@@ -620,14 +605,7 @@ const CdrStatistics = () => {
       }
     });
     return db;
-  }, [
-    totalStatistics,
-    buttonType,
-    appTypes,
-    directionTypes,
-    statusTypes,
-    checkedTypes
-  ]);
+  }, [totalStatistics, appTypes, directionTypes, statusTypes, checkedTypes]);
 
   const renderTotalListData = useMemo(() => {
     return (
@@ -645,13 +623,7 @@ const CdrStatistics = () => {
         )}
       </>
     );
-  }, [
-    cdrStatisticsListing,
-    RECORDCOLLUMOFTOTAL,
-    buttonType,
-    GROUPSTOTAL,
-    rows
-  ]);
+  }, [cdrStatisticsListing, RECORDCOLLUMOFTOTAL, GROUPSTOTAL, rows]);
 
   const renderTypesFilter = () => {
     return (
@@ -937,7 +909,7 @@ const CdrStatistics = () => {
         )}
       </>
     );
-  }, [buttonType, cdrStatisticsListing, checkedTypes]);
+  }, [cdrStatisticsListing, checkedTypes]);
 
   const renderTableListTing = useMemo(() => {
     return (
@@ -957,7 +929,7 @@ const CdrStatistics = () => {
         )}
       </>
     );
-  }, [RECORDCOLLUM, cdrStatisticsListing, buttonType, GROUPS]);
+  }, [RECORDCOLLUM, cdrStatisticsListing, GROUPS]);
 
   return (
     <>
