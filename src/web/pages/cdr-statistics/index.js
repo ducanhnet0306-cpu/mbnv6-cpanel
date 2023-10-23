@@ -373,80 +373,39 @@ const CdrStatistics = () => {
   const renderCollumListring = useMemo(() => {
     return (() => {
       const db = [];
-      if (
-        !checkedTypes.app_ &&
-        !checkedTypes.status_ &&
-        !checkedTypes.direction_
-      ) {
-        arrayKeyTypes?.forEach(x => {
-          x === 'app_'
-            ? appTypes.slice(1).forEach(y => {
-                db.push({
-                  id: `${x}${y.value}`,
-                  align: 'center',
-                  minWidth: 130,
-                  label: y.label,
-                  color: getColorByKey[x]
-                });
-              })
-            : x === 'status_'
-            ? statusTypes.slice(1).forEach(y => {
-                db.push({
-                  id: `${x}${y.value}`,
-                  align: 'center',
-                  minWidth: 130,
-                  label: y.label,
-                  color: getColorByKey[x]
-                });
-              })
-            : x === 'direction_'
-            ? directionTypes.slice(1).forEach(y => {
-                db.push({
-                  id: `${x}${y.value}`,
-                  align: 'center',
-                  minWidth: 130,
-                  label: y.label,
-                  color: getColorByKey[x]
-                });
-              })
-            : '';
-        });
-      } else {
-        arrayKeyTypes?.forEach(x => {
-          x === 'app_' && checkedTypes.app_
-            ? appTypes.slice(1).forEach(y => {
-                db.push({
-                  id: `${x}${y.value}`,
-                  align: 'center',
-                  minWidth: 130,
-                  label: y.label,
-                  color: getColorByKey[x]
-                });
-              })
-            : x === 'status_' && checkedTypes.status_
-            ? statusTypes.slice(1).forEach(y => {
-                db.push({
-                  id: `${x}${y.value}`,
-                  align: 'center',
-                  minWidth: 130,
-                  label: y.label,
-                  color: getColorByKey[x]
-                });
-              })
-            : x === 'direction_' && checkedTypes.direction_
-            ? directionTypes.slice(1).forEach(y => {
-                db.push({
-                  id: `${x}${y.value}`,
-                  align: 'center',
-                  minWidth: 130,
-                  label: y.label,
-                  color: getColorByKey[x]
-                });
-              })
-            : '';
-        });
-      }
-
+      arrayKeyTypes?.forEach(x => {
+        x === 'app_' && checkedTypes.app_
+          ? appTypes.slice(1).forEach(y => {
+              db.push({
+                id: `${x}${y.value}`,
+                align: 'center',
+                minWidth: 130,
+                label: y.label,
+                color: getColorByKey[x]
+              });
+            })
+          : x === 'status_' && checkedTypes.status_
+          ? statusTypes.slice(1).forEach(y => {
+              db.push({
+                id: `${x}${y.value}`,
+                align: 'center',
+                minWidth: 130,
+                label: y.label,
+                color: getColorByKey[x]
+              });
+            })
+          : x === 'direction_' && checkedTypes.direction_
+          ? directionTypes.slice(1).forEach(y => {
+              db.push({
+                id: `${x}${y.value}`,
+                align: 'center',
+                minWidth: 130,
+                label: y.label,
+                color: getColorByKey[x]
+              });
+            })
+          : '';
+      });
       return db;
     })();
   }, [statusTypes, directionTypes, appTypes, arrayKeyTypes, checkedTypes]);
@@ -477,80 +436,39 @@ const CdrStatistics = () => {
       },
       ...(() => {
         const db = [];
-        if (
-          !checkedTypes.app_ &&
-          !checkedTypes.status_ &&
-          !checkedTypes.direction_
-        ) {
-          arrayKeyTypes?.forEach(x => {
-            x === 'app_'
-              ? appTypes.slice(1).forEach(y => {
-                  db.push({
-                    id: `${x}${y.value}_total`,
-                    align: 'center',
-                    minWidth: 130,
-                    label: y.label,
-                    color: getColorByKey[x]
-                  });
-                })
-              : x === 'status_'
-              ? statusTypes.slice(1).forEach(y => {
-                  db.push({
-                    id: `${x}${y.value}_total`,
-                    align: 'center',
-                    minWidth: 130,
-                    label: y.label,
-                    color: getColorByKey[x]
-                  });
-                })
-              : x === 'direction_'
-              ? directionTypes.slice(1).forEach(y => {
-                  db.push({
-                    id: `${x}${y.value}_total`,
-                    align: 'center',
-                    minWidth: 130,
-                    label: y.label,
-                    color: getColorByKey[x]
-                  });
-                })
-              : '';
-          });
-        } else {
-          arrayKeyTypes?.forEach(x => {
-            x === 'app_' && checkedTypes.app_
-              ? appTypes.slice(1).forEach(y => {
-                  db.push({
-                    id: `${x}${y.value}_total`,
-                    align: 'center',
-                    minWidth: 130,
-                    label: y.label,
-                    color: getColorByKey[x]
-                  });
-                })
-              : x === 'status_' && checkedTypes.status_
-              ? statusTypes.slice(1).forEach(y => {
-                  db.push({
-                    id: `${x}${y.value}_total`,
-                    align: 'center',
-                    minWidth: 130,
-                    label: y.label,
-                    color: getColorByKey[x]
-                  });
-                })
-              : x === 'direction_' && checkedTypes.direction_
-              ? directionTypes.slice(1).forEach(y => {
-                  db.push({
-                    id: `${x}${y.value}_total`,
-                    align: 'center',
-                    minWidth: 130,
-                    label: y.label,
-                    color: getColorByKey[x]
-                  });
-                })
-              : '';
-          });
-        }
-
+        arrayKeyTypes?.forEach(x => {
+          x === 'app_' && checkedTypes.app_
+            ? appTypes.slice(1).forEach(y => {
+                db.push({
+                  id: `${x}${y.value}_total`,
+                  align: 'center',
+                  minWidth: 130,
+                  label: y.label,
+                  color: getColorByKey[x]
+                });
+              })
+            : x === 'status_' && checkedTypes.status_
+            ? statusTypes.slice(1).forEach(y => {
+                db.push({
+                  id: `${x}${y.value}_total`,
+                  align: 'center',
+                  minWidth: 130,
+                  label: y.label,
+                  color: getColorByKey[x]
+                });
+              })
+            : x === 'direction_' && checkedTypes.direction_
+            ? directionTypes.slice(1).forEach(y => {
+                db.push({
+                  id: `${x}${y.value}_total`,
+                  align: 'center',
+                  minWidth: 130,
+                  label: y.label,
+                  color: getColorByKey[x]
+                });
+              })
+            : '';
+        });
         return db;
       })()
     ];
@@ -561,65 +479,31 @@ const CdrStatistics = () => {
     const db = [{ type: 'Số lượng' }];
     db[0].duration_total = totalStatistics['duration_total'] || 0;
     arrayKeyTypes?.forEach(x => {
-      if (
-        !checkedTypes.app_ &&
-        !checkedTypes.status_ &&
-        !checkedTypes.direction_
-      ) {
-        arrayKeyTypes?.forEach(x => {
-          x === 'app_'
-            ? appTypes
-                .slice(1)
-                .forEach(
-                  i =>
-                    (db[0][`${x}${i.value}_total`] =
-                      totalStatistics[x + i.value + '_total'] || 0)
-                )
-            : x === 'status_'
-            ? statusTypes
-                .slice(1)
-                .forEach(
-                  i =>
-                    (db[0][`${x}${i.value}_total`] =
-                      totalStatistics[x + i.value + '_total'] || 0)
-                )
-            : x === 'direction_'
-            ? directionTypes
-                .slice(1)
-                .forEach(
-                  i =>
-                    (db[0][`${x}${i.value}_total`] =
-                      totalStatistics[x + i.value + '_total'] || 0)
-                )
-            : '';
-        });
-      } else {
-        x === 'app_' && checkedTypes.app_
-          ? appTypes
-              .slice(1)
-              .forEach(
-                i =>
-                  (db[0][`${x}${i.value}_total`] =
-                    totalStatistics[x + i.value + '_total'] || 0)
-              )
-          : x === 'status_' && checkedTypes.status_
-          ? statusTypes
-              .slice(1)
-              .forEach(
-                i =>
-                  (db[0][`${x}${i.value}_total`] =
-                    totalStatistics[x + i.value + '_total'] || 0)
-              )
-          : x === 'direction_' && checkedTypes.direction_
-          ? directionTypes
-              .slice(1)
-              .forEach(
-                i =>
-                  (db[0][`${x}${i.value}_total`] =
-                    totalStatistics[x + i.value + '_total'] || 0)
-              )
-          : '';
-      }
+      x === 'app_' && checkedTypes.app_
+        ? appTypes
+            .slice(1)
+            .forEach(
+              i =>
+                (db[0][`${x}${i.value}_total`] =
+                  totalStatistics[x + i.value + '_total'] || 0)
+            )
+        : x === 'status_' && checkedTypes.status_
+        ? statusTypes
+            .slice(1)
+            .forEach(
+              i =>
+                (db[0][`${x}${i.value}_total`] =
+                  totalStatistics[x + i.value + '_total'] || 0)
+            )
+        : x === 'direction_' && checkedTypes.direction_
+        ? directionTypes
+            .slice(1)
+            .forEach(
+              i =>
+                (db[0][`${x}${i.value}_total`] =
+                  totalStatistics[x + i.value + '_total'] || 0)
+            )
+        : '';
     });
     return db;
   }, [totalStatistics, appTypes, directionTypes, statusTypes, checkedTypes]);
