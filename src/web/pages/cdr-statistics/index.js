@@ -104,11 +104,7 @@ const CdrStatistics = () => {
   const [arrayKeyTypes, setArrayKeyTypes] = useState();
   const [keyTypesAndLength, SetKeyTypesAndLength] = useState();
 
-  const [checkedTypes, setCheckedTypes] = useState({
-    status_: true,
-    app_: false,
-    direction_: false
-  });
+  const [checkedTypes, setCheckedTypes] = useState({});
 
   useEffect(() => {
     if (cdrStatisticsListing.length > 0) {
@@ -211,7 +207,27 @@ const CdrStatistics = () => {
     localStorage.setItem(FilterKeys.CdrStatistics, JSON.stringify(builtParams));
   };
 
+  useEffect(() => {
+    const filterCheckboxLocal = JSON.parse(
+      localStorage.getItem(FilterKeys.CdrStatisticsCheckbox)
+    );
+    if (!filterCheckboxLocal) {
+      const optionCheckbox = { status_: true, app_: false, direction_: false };
+      setCheckedTypes(optionCheckbox);
+      localStorage.setItem(
+        FilterKeys.CdrStatisticsCheckbox,
+        JSON.stringify(optionCheckbox)
+      );
+    } else {
+      setCheckedTypes(filterCheckboxLocal);
+    }
+  }, []);
+
   const handleSelectedCheckbox = event => {
+    const checked = {
+      ...checkedTypes,
+      [event.target.name]: event.target.checked
+    };
     if (
       (event.target.checked === false &&
         checkedTypes.app_ &&
@@ -228,10 +244,11 @@ const CdrStatistics = () => {
     ) {
       return;
     } else {
-      setCheckedTypes({
-        ...checkedTypes,
-        [event.target.name]: event.target.checked
-      });
+      setCheckedTypes(checked);
+      localStorage.setItem(
+        FilterKeys.CdrStatisticsCheckbox,
+        JSON.stringify(checked)
+      );
     }
   };
 
@@ -758,8 +775,8 @@ const CdrStatistics = () => {
               <FormControlLabel
                 control={
                   <Checkbox
-                    defaultChecked
                     onChange={handleSelectedCheckbox}
+                    defaultChecked={checkedTypes.status_}
                     name="status_"
                     checked={checkedTypes.status_}
                     sx={{
@@ -778,6 +795,7 @@ const CdrStatistics = () => {
                   <Checkbox
                     onChange={handleSelectedCheckbox}
                     name="app_"
+                    defaultChecked={checkedTypes.app_}
                     checked={checkedTypes.app_}
                     sx={{
                       color: applicationColor,
@@ -793,6 +811,7 @@ const CdrStatistics = () => {
                 control={
                   <Checkbox
                     onChange={handleSelectedCheckbox}
+                    defaultChecked={checkedTypes.direction_}
                     name="direction_"
                     checked={checkedTypes.direction_}
                     sx={{
