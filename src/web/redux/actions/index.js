@@ -74,4 +74,5 @@ export * from './syscode-action';
 export * from './location-manage-action';
 export * from './lead-statistics-action';
 export * from './user-task-statistics-action';
-export * from './call-detail-records-action';
+export * from './cdrs-action';
+export * from './cdr-statistics-action';

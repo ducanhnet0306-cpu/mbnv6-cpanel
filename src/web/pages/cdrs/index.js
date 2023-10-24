@@ -30,14 +30,14 @@ import {
   DATE_RANGE_TYPES,
   FilterKeys,
   dateOnlyFormat,
-  defaultDateFormat,
+  dateStatisticFormat,
   formatDateTime
 } from 'utils';
 import { Controller, useForm } from 'react-hook-form';
 import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
 import { thirtyDaysAgo } from 'components/common/date-filter/date';
 import { useDispatch, useSelector } from 'react-redux';
-import { callDetailRecordAction } from 'redux/actions';
+import { cdrsAction } from 'redux/actions';
 import FileDownloadIcon from '@mui/icons-material/FileDownload';
 import { downloadLink } from 'utils/download';
 import { stringify } from 'query-string';
@@ -94,10 +94,10 @@ const CallDetailRecords = () => {
     total,
     message,
     listOfTypes: { causeTypes, directionTypes, appTypes, statusTypes }
-  } = useSelector(state => state.callDetailRecord);
+  } = useSelector(state => state.cdrs);
 
   useEffect(() => {
-    dispatch(callDetailRecordAction.getListOfTypes.request());
+    dispatch(cdrsAction.getListOfTypes.request());
   }, []);
 
   const defaultValues = {
@@ -129,9 +129,7 @@ const CallDetailRecords = () => {
   });
 
   useEffect(() => {
-    const dataFilter = JSON.parse(
-      localStorage.getItem(FilterKeys.CallDetailRecords)
-    );
+    const dataFilter = JSON.parse(localStorage.getItem(FilterKeys.Cdrs));
     const paramsDataFilter = {
       ...dataFilter,
       ext_user_id: dataFilter?.ext_user_id,
@@ -170,14 +168,14 @@ const CallDetailRecords = () => {
   }, [rangeDate]);
 
   useEffect(() => {
-    return () => dispatch(callDetailRecordAction.cleanMessage());
+    return () => dispatch(cdrsAction.cleanMessage());
   }, []);
 
   useEffect(() => {
     const { type, content } = message;
     if (type) {
       toast(content, { type });
-      dispatch(callDetailRecordAction.cleanMessage());
+      dispatch(cdrsAction.cleanMessage());
     }
   }, [message]);
 
@@ -283,8 +281,8 @@ const CallDetailRecords = () => {
 
   const handleDownload = () => {
     var data = getValues();
-    const start_date = formatDateTime(data.start_date, defaultDateFormat);
-    const end_date = formatDateTime(data.end_date, defaultDateFormat);
+    const start_date = formatDateTime(data.start_date, dateStatisticFormat);
+    const end_date = formatDateTime(data.end_date, dateStatisticFormat);
 
     const params = {
       ...data,
@@ -297,7 +295,7 @@ const CallDetailRecords = () => {
 
     downloadLink(
       IDENTITY_API_URL +
-        'exports/cdrs-statistics?' +
+        'exports/cdrs-listing?' +
         stringify(currentParamsRef.current),
       'Danh sách lịch sử cuộc gọi [từ ' +
         start_date +
@@ -318,15 +316,10 @@ const CallDetailRecords = () => {
       ext_user_id: params.manage_data?.manage_id,
       ext_group_id: params.manage_data?.manage_group_id
     };
-    dispatch(callDetailRecordAction.getCallDetailRecords.request(builtParams));
-    dispatch(
-      callDetailRecordAction.getCallDetailRecordsTotal.request(builtParams)
-    );
+    dispatch(cdrsAction.getCallDetailRecords.request(builtParams));
+    dispatch(cdrsAction.getCallDetailRecordsTotal.request(builtParams));
 
-    localStorage.setItem(
-      FilterKeys.CallDetailRecords,
-      JSON.stringify(builtParams)
-    );
+    localStorage.setItem(FilterKeys.Cdrs, JSON.stringify(builtParams));
   };
 
   const onPageChange = () => {
