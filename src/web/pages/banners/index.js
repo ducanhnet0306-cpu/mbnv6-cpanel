@@ -35,7 +35,8 @@ const BC_data = [{ label: 'Banners' }];
 
 const siteIds = [
   { label: 'Muaban.net', value: 1 },
-  { label: 'Mogi.vn', value: 2 }
+  { label: 'Mogi.vn', value: 2 },
+  { label: 'Vieclam.net', value: 3 }
 ];
 const statuses = [
   { label: 'Tất cả', value: 0 },
