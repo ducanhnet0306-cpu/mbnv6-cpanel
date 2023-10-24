@@ -302,7 +302,8 @@ export const FilterKeys = {
   LeadStatistics: 'leadStatistics',
   UserTaskStatistics: 'userTaskStatistics',
   Cdrs: 'cdrs',
-  CdrStatistics: 'cdr-statistics'
+  CdrStatistics: 'cdr-statistics',
+  CdrStatisticsCheckbox: 'cdr-statistics-option'
 };
 
 export const PromotionType = {
