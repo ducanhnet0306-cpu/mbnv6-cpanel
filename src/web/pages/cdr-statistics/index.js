@@ -319,38 +319,56 @@ const CdrStatistics = () => {
 
   const groupDataByTypesForTable = startColumns => {
     const db = [];
-    if (checkedTypes.status_) {
-      db.push({
-        id: 'status_',
-        label: getLabelByKey['status_'],
-        align: 'center',
-        start: startColumns,
-        end: startColumns + keyTypesAndLength?.status_.length - 1,
-        color: getColorByKey['status_']
+    if (
+      !checkedTypes.app_ &&
+      !checkedTypes.status_ &&
+      !checkedTypes.direction_
+    ) {
+      arrayKeyTypes?.forEach(x => {
+        db.push({
+          id: x,
+          label: getLabelByKey[x],
+          align: 'center',
+          start: startColumns,
+          end: startColumns + keyTypesAndLength[x].length - 1,
+          color: getColorByKey[x]
+        });
+        startColumns += keyTypesAndLength[x].length;
       });
-      startColumns += keyTypesAndLength?.status_.length;
-    }
-    if (checkedTypes.direction_) {
-      db.push({
-        id: 'direction_',
-        label: getLabelByKey['direction_'],
-        align: 'center',
-        start: startColumns,
-        end: startColumns + keyTypesAndLength?.direction_.length - 1,
-        color: getColorByKey['direction_']
-      });
-      startColumns += keyTypesAndLength?.direction_.length;
-    }
-    if (checkedTypes.app_) {
-      db.push({
-        id: 'app_',
-        label: getLabelByKey['app_'],
-        align: 'center',
-        start: startColumns,
-        end: startColumns + keyTypesAndLength?.app_.length - 1,
-        color: getColorByKey['app_']
-      });
-      startColumns += keyTypesAndLength?.app_.length;
+    } else {
+      if (checkedTypes.status_) {
+        db.push({
+          id: 'status_',
+          label: getLabelByKey['status_'],
+          align: 'center',
+          start: startColumns,
+          end: startColumns + keyTypesAndLength?.status_.length - 1,
+          color: getColorByKey['status_']
+        });
+        startColumns += keyTypesAndLength?.status_.length;
+      }
+      if (checkedTypes.direction_) {
+        db.push({
+          id: 'direction_',
+          label: getLabelByKey['direction_'],
+          align: 'center',
+          start: startColumns,
+          end: startColumns + keyTypesAndLength?.direction_.length - 1,
+          color: getColorByKey['direction_']
+        });
+        startColumns += keyTypesAndLength?.direction_.length;
+      }
+      if (checkedTypes.app_) {
+        db.push({
+          id: 'app_',
+          label: getLabelByKey['app_'],
+          align: 'center',
+          start: startColumns,
+          end: startColumns + keyTypesAndLength?.app_.length - 1,
+          color: getColorByKey['app_']
+        });
+        startColumns += keyTypesAndLength?.app_.length;
+      }
     }
     return db;
   };
@@ -523,7 +541,7 @@ const CdrStatistics = () => {
         )}
       </>
     );
-  }, [cdrStatisticsListing, RECORDCOLLUMOFTOTAL, GROUPSTOTAL, rows]);
+  }, [totalStatistics, RECORDCOLLUMOFTOTAL, GROUPSTOTAL, rows]);
 
   const renderTypesFilter = () => {
     return (
@@ -831,7 +849,14 @@ const CdrStatistics = () => {
         )}
       </>
     );
-  }, [RECORDCOLLUM, cdrStatisticsListing, GROUPS]);
+  }, [
+    RECORDCOLLUM,
+    cdrStatisticsListing,
+    GROUPS,
+    total,
+    defaultLimit,
+    watch('offset')
+  ]);
 
   return (
     <>
