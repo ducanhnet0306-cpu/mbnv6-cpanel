@@ -299,8 +299,8 @@ const CdrStatistics = () => {
     const params = {
       ...data,
       manage_data: watch('manage_data'),
-      ext_user_id: data.manage_data?.ext_user_id,
-      ext_group_id: data.manage_data?.ext_group_id
+      ext_user_id: data.manage_data?.manage_id,
+      ext_group_id: data.manage_data?.manage_group_id
     };
 
     currentParamsRef.current = params;
