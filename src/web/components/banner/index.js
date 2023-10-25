@@ -43,7 +43,8 @@ const banner_refer_type_id = REFER_TYPES.BANNERS;
 
 const siteIds = [
   { label: 'Muaban.net', value: 1 },
-  { label: 'Mogi.vn', value: 2 }
+  { label: 'Mogi.vn', value: 2 },
+  { label: 'Vieclam.net', value: 3 }
 ];
 const mediaTypes = [
   { label: 'Image', value: 'image' },
@@ -261,7 +262,7 @@ const Banner = ({ isAdd }) => {
                     {...field}
                     labelId="site_id_label"
                     label="Website"
-                    disabled
+                    disabled={!isAdd}
                     sx={defaultSx}
                     size={defaultSize}
                   >
