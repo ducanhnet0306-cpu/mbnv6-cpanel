@@ -88,16 +88,15 @@ const CdrRole = ({
   }, []);
 
   function onChangeType(v) {
-    {
-      value === Manage_Enum.NONE
-        ? onChange({ type: v, ext_user_id: 0 })
-        : v == Manage_Enum.ALL
-        ? onChange({ type: v, ext_user_id: -1 })
-        : v == Manage_Enum.GROUP
-        ? onChange({ type: v, ext_group_id: 1 })
-        : v == Manage_Enum.OTHER
-        ? onChange({ type: v, ext_user_id: user_id })
-        : value;
+    if (value == v) return;
+    if (v == Manage_Enum.NONE) {
+      onChange({ type: v, manage_id: 0 });
+    } else if (v == Manage_Enum.ALL) {
+      onChange({ type: v, manage_id: -1 });
+    } else if (v == Manage_Enum.GROUP) {
+      onChange({ type: v, manage_group_id: 1 });
+    } else {
+      onChange({ type: v, manage_id: user_id });
     }
   }
 
@@ -132,6 +131,7 @@ const CdrRole = ({
         disabled={disabled}
         size={size}
       />
+
       {value.type !== Manage_Enum.GROUP ? (
         <ComboBox
           disabled={disabled || value.type != Manage_Enum.OTHER}
