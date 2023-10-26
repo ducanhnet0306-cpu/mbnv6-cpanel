@@ -14,9 +14,9 @@ import {
 } from '@mui/material';
 import {
   BackdropLoading,
+  CdrRole,
   CustomButton,
   DateFilterForm,
-  NVCSSelection,
   PhoneInput,
   SelectFilter,
   SimpleTable
@@ -140,8 +140,8 @@ const CallDetailRecords = () => {
     const paramsData = {
       ...data,
       manage_data: watch('manage_data'),
-      ext_user_id: data?.manage_data?.manage_id,
-      ext_group_id: data?.manage_data?.manage_group_id
+      ext_user_id: data?.manage_data?.ext_user_id,
+      ext_group_id: data?.manage_data?.ext_group_id
     };
 
     if (dataFilter) {
@@ -313,8 +313,8 @@ const CallDetailRecords = () => {
       offset: offset,
       limit: limit,
       manage_data: watch('manage_data'),
-      ext_user_id: params.manage_data?.manage_id,
-      ext_group_id: params.manage_data?.manage_group_id
+      ext_user_id: params.manage_data?.ext_user_id,
+      ext_group_id: params.manage_data?.ext_group_id
     };
     dispatch(cdrsAction.getCallDetailRecords.request(builtParams));
     dispatch(cdrsAction.getCallDetailRecordsTotal.request(builtParams));
@@ -326,8 +326,8 @@ const CallDetailRecords = () => {
     const data = getValues();
     const params = {
       ...data,
-      ext_user_id: data.manage_data?.manage_id,
-      ext_group_id: data.manage_data?.manage_group_id
+      ext_user_id: data.manage_data?.ext_user_id,
+      ext_group_id: data.manage_data?.ext_group_id
     };
     return v => fetchData(params, (v - 1) * defaultLimit, defaultLimit);
   };
@@ -535,7 +535,7 @@ const CallDetailRecords = () => {
             alignItems={'center'}
           >
             {!isMobile && <FilterButton onClick={() => handleOpenModal()} />}
-            <NVCSSelection
+            <CdrRole
               value={watch('manage_data')}
               onChange={v => setValue('manage_data', v)}
               size={defaultSize}

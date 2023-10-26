@@ -36,3 +36,4 @@ export * from './seo-editor';
 export * from './button-custom-style';
 export * from './treeview/custom-tree-item';
 export * from './link-custom';
+export * from './cdr-role';

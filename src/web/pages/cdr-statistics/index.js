@@ -16,10 +16,10 @@ import {
 } from 'utils';
 import {
   BackdropLoading,
+  CdrRole,
   CollapseList,
   CustomButton,
   DateFilterForm,
-  NVCSSelection,
   SimpleTable
 } from 'components/common';
 import { cdrStatisticsAction, cdrsAction } from 'redux/actions';
@@ -169,8 +169,8 @@ const CdrStatistics = () => {
     const paramsData = {
       ...data,
       manage_data: watch('manage_data'),
-      ext_user_id: data?.manage_data?.manage_id,
-      ext_group_id: data?.manage_data?.manage_group_id
+      ext_user_id: data?.manage_data?.ext_user_id,
+      ext_group_id: data?.manage_data?.ext_group_id
     };
 
     if (dataFilter) {
@@ -197,8 +197,8 @@ const CdrStatistics = () => {
       offset: offset,
       limit: limit,
       manage_data: watch('manage_data'),
-      ext_user_id: params.manage_data?.manage_id,
-      ext_group_id: params.manage_data?.manage_group_id
+      ext_user_id: params.manage_data?.ext_user_id,
+      ext_group_id: params.manage_data?.ext_group_id
     };
 
     dispatch(cdrStatisticsAction.getListCdrStatistics.request(builtParams));
@@ -285,8 +285,8 @@ const CdrStatistics = () => {
     const data = getValues();
     const params = {
       ...data,
-      ext_user_id: data.manage_data?.manage_id,
-      ext_group_id: data.manage_data?.manage_group_id
+      ext_user_id: data.manage_data?.ext_user_id,
+      ext_group_id: data.manage_data?.ext_group_id
     };
     return v => fetchData(params, (v - 1) * defaultLimit, defaultLimit);
   };
@@ -319,56 +319,38 @@ const CdrStatistics = () => {
 
   const groupDataByTypesForTable = startColumns => {
     const db = [];
-    if (
-      !checkedTypes.app_ &&
-      !checkedTypes.status_ &&
-      !checkedTypes.direction_
-    ) {
-      arrayKeyTypes?.forEach(x => {
-        db.push({
-          id: x,
-          label: getLabelByKey[x],
-          align: 'center',
-          start: startColumns,
-          end: startColumns + keyTypesAndLength[x].length - 1,
-          color: getColorByKey[x]
-        });
-        startColumns += keyTypesAndLength[x].length;
+    if (checkedTypes.status_) {
+      db.push({
+        id: 'status_',
+        label: getLabelByKey['status_'],
+        align: 'center',
+        start: startColumns,
+        end: startColumns + keyTypesAndLength?.status_.length - 1,
+        color: getColorByKey['status_']
       });
-    } else {
-      if (checkedTypes.status_) {
-        db.push({
-          id: 'status_',
-          label: getLabelByKey['status_'],
-          align: 'center',
-          start: startColumns,
-          end: startColumns + keyTypesAndLength?.status_.length - 1,
-          color: getColorByKey['status_']
-        });
-        startColumns += keyTypesAndLength?.status_.length;
-      }
-      if (checkedTypes.direction_) {
-        db.push({
-          id: 'direction_',
-          label: getLabelByKey['direction_'],
-          align: 'center',
-          start: startColumns,
-          end: startColumns + keyTypesAndLength?.direction_.length - 1,
-          color: getColorByKey['direction_']
-        });
-        startColumns += keyTypesAndLength?.direction_.length;
-      }
-      if (checkedTypes.app_) {
-        db.push({
-          id: 'app_',
-          label: getLabelByKey['app_'],
-          align: 'center',
-          start: startColumns,
-          end: startColumns + keyTypesAndLength?.app_.length - 1,
-          color: getColorByKey['app_']
-        });
-        startColumns += keyTypesAndLength?.app_.length;
-      }
+      startColumns += keyTypesAndLength?.status_.length;
+    }
+    if (checkedTypes.direction_) {
+      db.push({
+        id: 'direction_',
+        label: getLabelByKey['direction_'],
+        align: 'center',
+        start: startColumns,
+        end: startColumns + keyTypesAndLength?.direction_.length - 1,
+        color: getColorByKey['direction_']
+      });
+      startColumns += keyTypesAndLength?.direction_.length;
+    }
+    if (checkedTypes.app_) {
+      db.push({
+        id: 'app_',
+        label: getLabelByKey['app_'],
+        align: 'center',
+        start: startColumns,
+        end: startColumns + keyTypesAndLength?.app_.length - 1,
+        color: getColorByKey['app_']
+      });
+      startColumns += keyTypesAndLength?.app_.length;
     }
     return db;
   };
@@ -489,7 +471,14 @@ const CdrStatistics = () => {
         return db;
       })()
     ];
-  }, [totalStatistics, appTypes, directionTypes, statusTypes, checkedTypes]);
+  }, [
+    totalStatistics,
+    appTypes,
+    directionTypes,
+    statusTypes,
+    checkedTypes,
+    arrayKeyTypes
+  ]);
 
   const rows = useMemo(() => {
     if (totalStatistics == null) return [];
@@ -523,7 +512,14 @@ const CdrStatistics = () => {
         : '';
     });
     return db;
-  }, [totalStatistics, appTypes, directionTypes, statusTypes, checkedTypes]);
+  }, [
+    totalStatistics,
+    appTypes,
+    directionTypes,
+    statusTypes,
+    checkedTypes,
+    arrayKeyTypes
+  ]);
 
   const renderTotalListData = useMemo(() => {
     return (
@@ -541,7 +537,13 @@ const CdrStatistics = () => {
         )}
       </>
     );
-  }, [cdrStatisticsListing, RECORDCOLLUMOFTOTAL, GROUPSTOTAL, rows]);
+  }, [
+    totalStatistics,
+    RECORDCOLLUMOFTOTAL,
+    GROUPSTOTAL,
+    rows,
+    cdrStatisticsListing
+  ]);
 
   const renderTypesFilter = () => {
     return (
@@ -726,7 +728,7 @@ const CdrStatistics = () => {
             alignItems={'center'}
           >
             {!isMobile && <FilterButton onClick={() => handleOpenModal()} />}
-            <NVCSSelection
+            <CdrRole
               value={watch('manage_data')}
               onChange={v => setValue('manage_data', v)}
               size={defaultSize}
@@ -849,7 +851,14 @@ const CdrStatistics = () => {
         )}
       </>
     );
-  }, [RECORDCOLLUM, cdrStatisticsListing, GROUPS]);
+  }, [
+    RECORDCOLLUM,
+    cdrStatisticsListing,
+    GROUPS,
+    total,
+    defaultLimit,
+    watch('offset')
+  ]);
 
   return (
     <>
