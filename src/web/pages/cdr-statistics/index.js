@@ -512,7 +512,14 @@ const CdrStatistics = () => {
         : '';
     });
     return db;
-  }, [totalStatistics, appTypes, directionTypes, statusTypes, checkedTypes]);
+  }, [
+    totalStatistics,
+    appTypes,
+    directionTypes,
+    statusTypes,
+    checkedTypes,
+    arrayKeyTypes
+  ]);
 
   const renderTotalListData = useMemo(() => {
     return (
@@ -530,7 +537,13 @@ const CdrStatistics = () => {
         )}
       </>
     );
-  }, [totalStatistics, RECORDCOLLUMOFTOTAL, GROUPSTOTAL, rows]);
+  }, [
+    totalStatistics,
+    RECORDCOLLUMOFTOTAL,
+    GROUPSTOTAL,
+    rows,
+    cdrStatisticsListing
+  ]);
 
   const renderTypesFilter = () => {
     return (
