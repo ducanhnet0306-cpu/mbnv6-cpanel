@@ -63,15 +63,15 @@ const directionColor = '#07beb8';
 const IDENTITY_API_URL = process.env.MBNV6_API_URL + '/identity/v1/';
 
 const getLabelByKey = {
-  status_: 'Status',
-  app_: 'Application',
-  direction_: 'Direction'
+  direction_: 'Loại cuộc gọi',
+  app_: 'Ứng dụng',
+  status_: 'Trạng thái cuộc gọi'
 };
 
 const getColorByKey = {
-  status_: statusColor,
+  direction_: directionColor,
   app_: applicationColor,
-  direction_: directionColor
+  status_: statusColor
 };
 
 const defaultRangeDate = {
@@ -80,10 +80,11 @@ const defaultRangeDate = {
   beginDate: formatDateTime(thirtyDaysAgo, dateOnlyFormat),
   endDate: formatDateTime(new Date(), dateOnlyFormat)
 };
+
 const dateTypes = [
-  { label: 'Time Start', value: 'time_started' },
-  { label: 'Time Answer', value: 'time_answered' },
-  { label: 'Time End', value: 'time_ended' }
+  { label: 'Thời gian gọi', value: 'time_started' },
+  { label: 'Thời gian trả lời', value: 'time_answered' },
+  { label: 'Thời gian kết thúc', value: 'time_ended' }
 ];
 
 const CdrStatistics = () => {
@@ -104,7 +105,11 @@ const CdrStatistics = () => {
   const [arrayKeyTypes, setArrayKeyTypes] = useState();
   const [keyTypesAndLength, SetKeyTypesAndLength] = useState();
 
-  const [checkedTypes, setCheckedTypes] = useState({});
+  const [checkedTypes, setCheckedTypes] = useState({
+    direction_: true,
+    app_: false,
+    status_: false
+  });
 
   useEffect(() => {
     if (cdrStatisticsListing.length > 0) {
@@ -207,27 +212,7 @@ const CdrStatistics = () => {
     localStorage.setItem(FilterKeys.CdrStatistics, JSON.stringify(builtParams));
   };
 
-  useEffect(() => {
-    const filterCheckboxLocal = JSON.parse(
-      localStorage.getItem(FilterKeys.CdrStatisticsCheckbox)
-    );
-    if (!filterCheckboxLocal) {
-      const optionCheckbox = { status_: true, app_: false, direction_: false };
-      setCheckedTypes(optionCheckbox);
-      localStorage.setItem(
-        FilterKeys.CdrStatisticsCheckbox,
-        JSON.stringify(optionCheckbox)
-      );
-    } else {
-      setCheckedTypes(filterCheckboxLocal);
-    }
-  }, []);
-
   const handleSelectedCheckbox = event => {
-    const checked = {
-      ...checkedTypes,
-      [event.target.name]: event.target.checked
-    };
     if (
       (event.target.checked === false &&
         checkedTypes.app_ &&
@@ -244,11 +229,10 @@ const CdrStatistics = () => {
     ) {
       return;
     } else {
-      setCheckedTypes(checked);
-      localStorage.setItem(
-        FilterKeys.CdrStatisticsCheckbox,
-        JSON.stringify(checked)
-      );
+      setCheckedTypes({
+        ...checkedTypes,
+        [event.target.name]: event.target.checked
+      });
     }
   };
 
@@ -318,6 +302,9 @@ const CdrStatistics = () => {
   };
 
   const groupDataByTypesForTable = startColumns => {
+    const lenghtDirectionTypes = directionTypes.slice(1).length;
+    const lenghtAppTypes = appTypes.slice(1).length;
+    const lenghtStatusTypes = statusTypes.slice(1).length;
     const db = [];
     if (checkedTypes.status_) {
       db.push({
@@ -325,21 +312,22 @@ const CdrStatistics = () => {
         label: getLabelByKey['status_'],
         align: 'center',
         start: startColumns,
-        end: startColumns + keyTypesAndLength?.status_.length - 1,
+        end: startColumns + lenghtStatusTypes - 1,
         color: getColorByKey['status_']
       });
-      startColumns += keyTypesAndLength?.status_.length;
+      startColumns += lenghtStatusTypes;
     }
+
     if (checkedTypes.direction_) {
       db.push({
         id: 'direction_',
         label: getLabelByKey['direction_'],
         align: 'center',
         start: startColumns,
-        end: startColumns + keyTypesAndLength?.direction_.length - 1,
+        end: startColumns + lenghtDirectionTypes - 1,
         color: getColorByKey['direction_']
       });
-      startColumns += keyTypesAndLength?.direction_.length;
+      startColumns += lenghtDirectionTypes;
     }
     if (checkedTypes.app_) {
       db.push({
@@ -347,10 +335,10 @@ const CdrStatistics = () => {
         label: getLabelByKey['app_'],
         align: 'center',
         start: startColumns,
-        end: startColumns + keyTypesAndLength?.app_.length - 1,
+        end: startColumns + lenghtAppTypes - 1,
         color: getColorByKey['app_']
       });
-      startColumns += keyTypesAndLength?.app_.length;
+      startColumns += lenghtAppTypes;
     }
     return db;
   };
@@ -373,8 +361,8 @@ const CdrStatistics = () => {
     return (() => {
       const db = [];
       arrayKeyTypes?.forEach(x => {
-        x === 'app_' && checkedTypes.app_
-          ? appTypes.slice(1).forEach(y => {
+        x === 'status_' && checkedTypes.status_
+          ? statusTypes.slice(1).forEach(y => {
               db.push({
                 id: `${x}${y.value}`,
                 align: 'center',
@@ -383,8 +371,8 @@ const CdrStatistics = () => {
                 color: getColorByKey[x]
               });
             })
-          : x === 'status_' && checkedTypes.status_
-          ? statusTypes.slice(1).forEach(y => {
+          : x === 'app_' && checkedTypes.app_
+          ? appTypes.slice(1).forEach(y => {
               db.push({
                 id: `${x}${y.value}`,
                 align: 'center',
@@ -407,16 +395,16 @@ const CdrStatistics = () => {
       });
       return db;
     })();
-  }, [statusTypes, directionTypes, appTypes, arrayKeyTypes, checkedTypes]);
+  }, [checkedTypes, arrayKeyTypes, directionTypes, statusTypes, appTypes]);
 
   const RECORDCOLLUM = useMemo(() => {
     return [
-      { id: 'index', label: '#', minWidth: 30 },
-      { id: 'extension_display', label: 'Extension ', minWidth: 60 },
-      { id: 'ext_user_name', label: 'Extension User Name', minWidth: 200 },
+      { id: 'extension_display', label: 'Line', minWidth: 60 },
+      { id: 'ext_user_name', label: 'User Name', minWidth: 200 },
+      { id: 'calls_total', label: 'Tổng cuộc gọi', minWidth: 60 },
       {
         id: 'duration',
-        label: 'Duration (s)',
+        label: 'Tổng thời gian (s)',
         minWidth: 120,
         align: 'center'
       },
@@ -429,14 +417,24 @@ const CdrStatistics = () => {
       { id: 'type', label: '#', minWidth: 50 },
       {
         id: 'duration_total',
-        label: 'Duration (s)',
+        label: 'Tổng thời gian (s)',
         minWidth: 120,
         align: 'center'
       },
       ...(() => {
         const db = [];
         arrayKeyTypes?.forEach(x => {
-          x === 'app_' && checkedTypes.app_
+          x === 'direction_' && checkedTypes.direction_
+            ? directionTypes.slice(1).forEach(y => {
+                db.push({
+                  id: `${x}${y.value}_total`,
+                  align: 'center',
+                  minWidth: 130,
+                  label: y.label,
+                  color: getColorByKey[x]
+                });
+              })
+            : x === 'app_' && checkedTypes.app_
             ? appTypes.slice(1).forEach(y => {
                 db.push({
                   id: `${x}${y.value}_total`,
@@ -448,16 +446,6 @@ const CdrStatistics = () => {
               })
             : x === 'status_' && checkedTypes.status_
             ? statusTypes.slice(1).forEach(y => {
-                db.push({
-                  id: `${x}${y.value}_total`,
-                  align: 'center',
-                  minWidth: 130,
-                  label: y.label,
-                  color: getColorByKey[x]
-                });
-              })
-            : x === 'direction_' && checkedTypes.direction_
-            ? directionTypes.slice(1).forEach(y => {
                 db.push({
                   id: `${x}${y.value}_total`,
                   align: 'center',
@@ -485,7 +473,15 @@ const CdrStatistics = () => {
     const db = [{ type: 'Số lượng' }];
     db[0].duration_total = totalStatistics['duration_total'] || 0;
     arrayKeyTypes?.forEach(x => {
-      x === 'app_' && checkedTypes.app_
+      x === 'direction_' && checkedTypes.direction_
+        ? directionTypes
+            .slice(1)
+            .forEach(
+              i =>
+                (db[0][`${x}${i.value}_total`] =
+                  totalStatistics[x + i.value + '_total'] || 0)
+            )
+        : x === 'app_' && checkedTypes.app_
         ? appTypes
             .slice(1)
             .forEach(
@@ -495,14 +491,6 @@ const CdrStatistics = () => {
             )
         : x === 'status_' && checkedTypes.status_
         ? statusTypes
-            .slice(1)
-            .forEach(
-              i =>
-                (db[0][`${x}${i.value}_total`] =
-                  totalStatistics[x + i.value + '_total'] || 0)
-            )
-        : x === 'direction_' && checkedTypes.direction_
-        ? directionTypes
             .slice(1)
             .forEach(
               i =>
@@ -552,12 +540,16 @@ const CdrStatistics = () => {
           sx={!isMobile ? defaultSxFilterInput : defaultSx}
           size={defaultSize}
         >
-          <InputLabel id="direction_label">Direction</InputLabel>
+          <InputLabel id="direction_label">Loại cuộc gọi</InputLabel>
           <Controller
             name="direction_id"
             control={control}
             render={({ field }) => (
-              <Select {...field} labelId="direction_label" label="Direction">
+              <Select
+                {...field}
+                labelId="direction_label"
+                label="Loại cuộc gọi"
+              >
                 {directionTypes?.map(item => (
                   <MenuItem key={item.value} value={item.value}>
                     {item.label}
@@ -572,12 +564,12 @@ const CdrStatistics = () => {
           sx={!isMobile ? defaultSxFilterInput : defaultSx}
           size={defaultSize}
         >
-          <InputLabel id="app_label">Application</InputLabel>
+          <InputLabel id="app_label">Ứng dụng</InputLabel>
           <Controller
             name="app_id"
             control={control}
             render={({ field }) => (
-              <Select {...field} labelId="app_label" label="Application">
+              <Select {...field} labelId="app_label" label="Ứng dụng">
                 {appTypes?.map(item => (
                   <MenuItem key={item.value} value={item.value}>
                     {item.label}
@@ -592,12 +584,16 @@ const CdrStatistics = () => {
           sx={!isMobile ? defaultSxFilterInput : defaultSx}
           size={defaultSize}
         >
-          <InputLabel id="status_label">Status</InputLabel>
+          <InputLabel id="status_label">Trạng thái cuộc gọi</InputLabel>
           <Controller
             name="status_id"
             control={control}
             render={({ field }) => (
-              <Select {...field} labelId="status_label" label="Status">
+              <Select
+                {...field}
+                labelId="status_label"
+                label="Trạng thái cuộc gọi"
+              >
                 {statusTypes?.map(item => (
                   <MenuItem key={item.value} value={item.value}>
                     {item.label}
@@ -778,7 +774,6 @@ const CdrStatistics = () => {
                 control={
                   <Checkbox
                     onChange={handleSelectedCheckbox}
-                    defaultChecked={checkedTypes.status_}
                     name="status_"
                     checked={checkedTypes.status_}
                     sx={{
@@ -789,31 +784,14 @@ const CdrStatistics = () => {
                     }}
                   />
                 }
-                label="Status"
+                label="Trạng thái cuộc gọi"
               />
-              <FormControlLabel
-                required
-                control={
-                  <Checkbox
-                    onChange={handleSelectedCheckbox}
-                    name="app_"
-                    defaultChecked={checkedTypes.app_}
-                    checked={checkedTypes.app_}
-                    sx={{
-                      color: applicationColor,
-                      '&.Mui-checked': {
-                        color: applicationColor
-                      }
-                    }}
-                  />
-                }
-                label="Application"
-              />
+
               <FormControlLabel
                 control={
                   <Checkbox
                     onChange={handleSelectedCheckbox}
-                    defaultChecked={checkedTypes.direction_}
+                    defaultChecked
                     name="direction_"
                     checked={checkedTypes.direction_}
                     sx={{
@@ -824,7 +802,25 @@ const CdrStatistics = () => {
                     }}
                   />
                 }
-                label="Direction"
+                label="Loại cuộc gọi"
+              />
+
+              <FormControlLabel
+                required
+                control={
+                  <Checkbox
+                    onChange={handleSelectedCheckbox}
+                    name="app_"
+                    checked={checkedTypes.app_}
+                    sx={{
+                      color: applicationColor,
+                      '&.Mui-checked': {
+                        color: applicationColor
+                      }
+                    }}
+                  />
+                }
+                label="Ứng dụng"
               />
             </FormGroup>
           </Stack>

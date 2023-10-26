@@ -58,7 +58,7 @@ const keyword_types = [
   { label: 'Số khách', value: 'phone' },
   { label: 'Tới số', value: 'to_phone' },
   { label: 'Từ số', value: 'from_phone' },
-  { label: 'Extension', value: 'extension' }
+  { label: 'Line', value: 'extension' }
 ];
 
 const dateTypes = [
@@ -590,11 +590,11 @@ const CallDetailRecords = () => {
   return (
     <>
       <Head>
-        <title>Quản lý cuộc gọi</title>
+        <title>Lịch sử cuộc gọi</title>
       </Head>
       <Page
         BreadcrumbRender={
-          <BreadCrumb options={[{ label: 'Quản lý cuộc gọi' }]} />
+          <BreadCrumb options={[{ label: 'Lịch sử cuộc gọi' }]} />
         }
       >
         <BackdropLoading loading={loading} />

@@ -256,7 +256,6 @@ export const getKeyTypesAndLength = array => {
       const [prefix] = item.split('_');
       if (prefix === 'status' || prefix === 'app' || prefix === 'direction') {
         const key = prefix + '_';
-
         if (!grouped[key]) {
           grouped[key] = {
             length: 0
