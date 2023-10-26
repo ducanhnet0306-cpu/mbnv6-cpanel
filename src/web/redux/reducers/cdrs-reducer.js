@@ -7,7 +7,6 @@ export const initialState = {
   total: 0,
   message: { ...DEFAULT_MSG },
   listOfTypes: {
-    causeTypes: [],
     directionTypes: [],
     appTypes: [],
     statusTypes: []
@@ -72,7 +71,6 @@ function cdrsReducer(state = initialState, action) {
       return {
         ...state,
         listOfTypes: {
-          causeTypes: [],
           directionTypes: [],
           appTypes: [],
           statusTypes: []
@@ -93,7 +91,6 @@ function cdrsReducer(state = initialState, action) {
       return {
         ...state,
         listOfTypes: {
-          causeTypes: [],
           directionTypes: [],
           appTypes: [],
           statusTypes: []

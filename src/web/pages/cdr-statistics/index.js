@@ -103,7 +103,6 @@ const CdrStatistics = () => {
   const [rangeDate, setRangeDate] = useState(defaultRangeDate);
 
   const [arrayKeyTypes, setArrayKeyTypes] = useState();
-  const [keyTypesAndLength, SetKeyTypesAndLength] = useState();
 
   const [checkedTypes, setCheckedTypes] = useState({
     direction_: true,
@@ -115,7 +114,6 @@ const CdrStatistics = () => {
     if (cdrStatisticsListing.length > 0) {
       const getFirstItem = Object.keys(cdrStatisticsListing[0]);
       const result = getKeyTypesAndLength(getFirstItem);
-      SetKeyTypesAndLength(result);
       setArrayKeyTypes(Object.keys(result));
     }
   }, [cdrStatisticsListing]);
@@ -347,14 +345,14 @@ const CdrStatistics = () => {
     (() => {
       return groupDataByTypesForTable(5);
     })(),
-    [arrayKeyTypes, checkedTypes, keyTypesAndLength]
+    [arrayKeyTypes, checkedTypes]
   );
 
   const GROUPSTOTAL = useCallback(
     (() => {
       return groupDataByTypesForTable(3);
     })(),
-    [arrayKeyTypes, checkedTypes, keyTypesAndLength]
+    [arrayKeyTypes, checkedTypes]
   );
 
   const renderCollumListring = useMemo(() => {
