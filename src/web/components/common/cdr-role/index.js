@@ -90,13 +90,13 @@ const CdrRole = ({
   function onChangeType(v) {
     if (value == v) return;
     if (v == Manage_Enum.NONE) {
-      onChange({ type: v, manage_id: 0 });
+      onChange({ type: v, ext_user_id: 0 });
     } else if (v == Manage_Enum.ALL) {
-      onChange({ type: v, manage_id: -1 });
+      onChange({ type: v, ext_user_id: -1 });
     } else if (v == Manage_Enum.GROUP) {
-      onChange({ type: v, manage_group_id: 1 });
+      onChange({ type: v, ext_group_id: 1 });
     } else {
-      onChange({ type: v, manage_id: user_id });
+      onChange({ type: v, ext_user_id: user_id });
     }
   }
 
