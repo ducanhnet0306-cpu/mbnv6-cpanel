@@ -45,11 +45,6 @@ import { toast } from 'react-toastify';
 import VideoFileOutlinedIcon from '@mui/icons-material/VideoFileOutlined';
 import styled from 'styled-components';
 
-const WrapperCenter = styled('div')`
-  display: flex;
-  justify-content: center;
-`;
-
 const defaultSx = { width: 300, background: 'white' };
 const defaultSxFilterInput = { width: 550 };
 const defaultLimit = 20;
@@ -60,16 +55,16 @@ const defaultSxFilter = { width: 250, background: 'white' };
 const IDENTITY_API_URL = process.env.MBNV6_API_URL + '/identity/v1/';
 
 const keyword_types = [
-  { label: 'Phone', value: 'phone' },
-  { label: 'To Phone', value: 'to_phone' },
-  { label: 'From Phone', value: 'from_phone' },
+  { label: 'Số khách', value: 'phone' },
+  { label: 'Tới số', value: 'to_phone' },
+  { label: 'Từ số', value: 'from_phone' },
   { label: 'Extension', value: 'extension' }
 ];
 
 const dateTypes = [
-  { label: 'Time Start', value: 'time_started' },
-  { label: 'Time Answer', value: 'time_answered' },
-  { label: 'Time End', value: 'time_ended' }
+  { label: 'Thời gian gọi', value: 'time_started' },
+  { label: 'Thời gian trả lời', value: 'time_answered' },
+  { label: 'Thời gian kết thúc', value: 'time_ended' }
 ];
 
 const defaultRangeDate = {
@@ -93,7 +88,7 @@ const CallDetailRecords = () => {
     loading,
     total,
     message,
-    listOfTypes: { causeTypes, directionTypes, appTypes, statusTypes }
+    listOfTypes: { directionTypes, appTypes, statusTypes }
   } = useSelector(state => state.cdrs);
 
   useEffect(() => {
@@ -102,7 +97,6 @@ const CallDetailRecords = () => {
 
   const defaultValues = {
     app_id: 0,
-    cause_id: 0,
     date_type: dateTypes[0].value,
     direction_id: 0,
     end_date: formatDateTime(Date.now(), dateOnlyFormat),
@@ -191,59 +185,17 @@ const CallDetailRecords = () => {
   };
 
   const columns = [
-    { id: 'index', label: 'Index', minWidth: 30 },
-    { id: 'to_phone', label: 'To Phone' },
-    { id: 'from_phone', label: 'From Phone' },
-    { id: 'phone', label: 'Phone' },
-    {
-      id: 'extension_display',
-      label: 'Extension',
-      minWidth: 60,
-      render: item => {
-        return (
-          <WrapperCenter>
-            {item?.extension_display === 0 ? '' : item?.extension_display}
-          </WrapperCenter>
-        );
-      }
-    },
+    { id: 'index', label: 'STT', minWidth: 30 },
     {
       id: 'ext_user_name',
-      label: 'Extension User Name',
+      label: 'User Name',
       minWidth: 200
     },
-    { id: 'time_started_display', label: 'Time Start', minWidth: 150 },
-    {
-      id: 'duration',
-      label: 'Duration (s)',
-      minWidth: 110,
-      render: item => {
-        return <WrapperCenter>{item.duration}</WrapperCenter>;
-      }
-    },
-    {
-      id: 'direction',
-      label: 'Direction ',
-      minWidth: 120
-    },
-    {
-      id: 'status_name',
-      label: 'Status',
-      minWidth: 120
-    },
-    {
-      id: 'app',
-      label: 'Application',
-      minWidth: 90
-    },
-    {
-      id: 'cause',
-      label: 'Cause',
-      minWidth: 180
-    },
+    { id: 'phone', label: 'Số khách' },
     {
       id: 'recording_url',
-      label: '#',
+      label: 'Ghi âm',
+      align: 'center',
       render: item => {
         return (
           <>
@@ -257,7 +209,38 @@ const CallDetailRecords = () => {
           </>
         );
       }
-    }
+    },
+    {
+      id: 'time_started_display',
+      label: 'Thời gian gọi',
+      minWidth: 150
+    },
+    {
+      id: 'duration',
+      label: 'Tổng thời gian (s)',
+      align: 'center',
+      minWidth: 100
+    },
+    {
+      id: 'direction',
+      label: 'Loại cuộc gọi',
+      align: 'right',
+      minWidth: 100
+    },
+    {
+      id: 'status_name',
+      label: 'Trạng thái',
+      align: 'right',
+      minWidth: 100
+    },
+    {
+      id: 'app',
+      label: 'Ứng dụng',
+      align: 'right',
+      minWidth: 110
+    },
+    { id: 'from_phone', label: 'Từ số' },
+    { id: 'to_phone', label: 'Tới số' }
   ];
 
   const handleFilterModal = useDefault => {
@@ -339,32 +322,16 @@ const CallDetailRecords = () => {
           sx={!isMobile ? defaultSxFilterInput : defaultSx}
           size={defaultSize}
         >
-          <InputLabel id="cause_label">Cause</InputLabel>
-          <Controller
-            name="cause_id"
-            control={control}
-            render={({ field }) => (
-              <Select {...field} labelId="cause_label" label="Cause">
-                {causeTypes?.map(item => (
-                  <MenuItem key={item.value} value={item.value}>
-                    {item.label}
-                  </MenuItem>
-                ))}
-              </Select>
-            )}
-          />
-        </FormControl>
-
-        <FormControl
-          sx={!isMobile ? defaultSxFilterInput : defaultSx}
-          size={defaultSize}
-        >
-          <InputLabel id="direction_label">Direction</InputLabel>
+          <InputLabel id="direction_label">Loại cuộc gọi</InputLabel>
           <Controller
             name="direction_id"
             control={control}
             render={({ field }) => (
-              <Select {...field} labelId="direction_label" label="Direction">
+              <Select
+                {...field}
+                labelId="direction_label"
+                label="Loại cuộc gọi"
+              >
                 {directionTypes?.map(item => (
                   <MenuItem key={item.value} value={item.value}>
                     {item.label}
@@ -379,12 +346,12 @@ const CallDetailRecords = () => {
           sx={!isMobile ? defaultSxFilterInput : defaultSx}
           size={defaultSize}
         >
-          <InputLabel id="app_label">Application</InputLabel>
+          <InputLabel id="app_label">Ứng dụng</InputLabel>
           <Controller
             name="app_id"
             control={control}
             render={({ field }) => (
-              <Select {...field} labelId="app_label" label="Application">
+              <Select {...field} labelId="app_label" label="Ứng dụng">
                 {appTypes?.map(item => (
                   <MenuItem key={item.value} value={item.value}>
                     {item.label}
@@ -399,12 +366,12 @@ const CallDetailRecords = () => {
           sx={!isMobile ? defaultSxFilterInput : defaultSx}
           size={defaultSize}
         >
-          <InputLabel id="status_label">Status</InputLabel>
+          <InputLabel id="status_label">Trạng thái</InputLabel>
           <Controller
             name="status_id"
             control={control}
             render={({ field }) => (
-              <Select {...field} labelId="status_label" label="Status">
+              <Select {...field} labelId="status_label" label="Trạng thái">
                 {statusTypes?.map(item => (
                   <MenuItem key={item.value} value={item.value}>
                     {item.label}

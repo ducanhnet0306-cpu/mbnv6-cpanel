@@ -245,7 +245,7 @@ export const changeKeyForArray = array => {
   const result = array.map(item => {
     return { label: item.name, value: item.id };
   });
-  return [{ label: 'All', value: 0 }, ...result];
+  return [{ label: 'Tất cả', value: 0 }, ...result];
 };
 
 export const getKeyTypesAndLength = array => {
