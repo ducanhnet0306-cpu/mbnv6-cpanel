@@ -16,10 +16,10 @@ import {
 } from 'utils';
 import {
   BackdropLoading,
+  CdrRole,
   CollapseList,
   CustomButton,
   DateFilterForm,
-  NVCSSelection,
   SimpleTable
 } from 'components/common';
 import { cdrStatisticsAction, cdrsAction } from 'redux/actions';
@@ -169,8 +169,8 @@ const CdrStatistics = () => {
     const paramsData = {
       ...data,
       manage_data: watch('manage_data'),
-      ext_user_id: data?.manage_data?.manage_id,
-      ext_group_id: data?.manage_data?.manage_group_id
+      ext_user_id: data?.manage_data?.ext_user_id,
+      ext_group_id: data?.manage_data?.ext_group_id
     };
 
     if (dataFilter) {
@@ -197,8 +197,8 @@ const CdrStatistics = () => {
       offset: offset,
       limit: limit,
       manage_data: watch('manage_data'),
-      ext_user_id: params.manage_data?.manage_id,
-      ext_group_id: params.manage_data?.manage_group_id
+      ext_user_id: params.manage_data?.ext_user_id,
+      ext_group_id: params.manage_data?.ext_group_id
     };
 
     dispatch(cdrStatisticsAction.getListCdrStatistics.request(builtParams));
@@ -285,8 +285,8 @@ const CdrStatistics = () => {
     const data = getValues();
     const params = {
       ...data,
-      ext_user_id: data.manage_data?.manage_id,
-      ext_group_id: data.manage_data?.manage_group_id
+      ext_user_id: data.manage_data?.ext_user_id,
+      ext_group_id: data.manage_data?.ext_group_id
     };
     return v => fetchData(params, (v - 1) * defaultLimit, defaultLimit);
   };
@@ -299,8 +299,8 @@ const CdrStatistics = () => {
     const params = {
       ...data,
       manage_data: watch('manage_data'),
-      ext_user_id: data.manage_data?.manage_id,
-      ext_group_id: data.manage_data?.manage_group_id
+      ext_user_id: data.manage_data?.ext_user_id,
+      ext_group_id: data.manage_data?.ext_group_id
     };
 
     currentParamsRef.current = params;
@@ -728,7 +728,7 @@ const CdrStatistics = () => {
             alignItems={'center'}
           >
             {!isMobile && <FilterButton onClick={() => handleOpenModal()} />}
-            <NVCSSelection
+            <CdrRole
               value={watch('manage_data')}
               onChange={v => setValue('manage_data', v)}
               size={defaultSize}
