@@ -471,7 +471,8 @@ const CdrStatistics = () => {
   const rows = useMemo(() => {
     if (totalStatistics == null) return [];
     const db = [{ type: 'Số lượng' }];
-    db[0].duration_total = totalStatistics['bill_seconds_total'] || 0;
+    db[0].calls_total = totalStatistics['calls_total'] || 0;
+    db[0].bill_seconds_total = totalStatistics['bill_seconds_total'] || 0;
     arrayKeyTypes?.forEach(x => {
       x === TypesCdrStatistics.Direction && checkedTypes.direction_
         ? directionTypes
