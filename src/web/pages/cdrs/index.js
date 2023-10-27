@@ -217,7 +217,7 @@ const CallDetailRecords = () => {
     },
     {
       id: 'bill_seconds',
-      label: 'Thời gian đàm thoại (s)',
+      label: 'Thời gian thoại (s)',
       align: 'center',
       minWidth: 100
     },

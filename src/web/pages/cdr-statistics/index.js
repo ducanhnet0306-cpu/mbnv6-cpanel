@@ -346,7 +346,7 @@ const CdrStatistics = () => {
 
   const GROUPSTOTAL = useCallback(
     (() => {
-      return groupDataByTypesForTable(3);
+      return groupDataByTypesForTable(4);
     })(),
     [arrayKeyTypes, checkedTypes]
   );
@@ -395,11 +395,11 @@ const CdrStatistics = () => {
     return [
       { id: 'extension_display', label: 'Line', minWidth: 60 },
       { id: 'ext_user_name', label: 'User Name', minWidth: 200 },
-      { id: 'calls_total', label: 'Tổng cuộc gọi', minWidth: 60 },
+      { id: 'calls', label: 'Tổng cuộc gọi', minWidth: 120, align: 'center' },
       {
         id: 'bill_seconds',
-        label: 'Thời gian đàm thoại (s)',
-        minWidth: 100,
+        label: 'Thời gian thoại (s)',
+        minWidth: 150,
         align: 'center'
       },
       ...renderCollumListring
@@ -410,9 +410,15 @@ const CdrStatistics = () => {
     return [
       { id: 'type', label: '#', minWidth: 50 },
       {
-        id: 'duration_total',
-        label: 'Tổng thời gian (s)',
+        id: 'calls_total',
+        label: 'Tổng cuộc gọi',
         minWidth: 120,
+        align: 'center'
+      },
+      {
+        id: 'bill_seconds_total',
+        label: 'Thời gian thoại (s)',
+        minWidth: 150,
         align: 'center'
       },
       ...(() => {
@@ -465,7 +471,7 @@ const CdrStatistics = () => {
   const rows = useMemo(() => {
     if (totalStatistics == null) return [];
     const db = [{ type: 'Số lượng' }];
-    db[0].duration_total = totalStatistics['duration_total'] || 0;
+    db[0].duration_total = totalStatistics['bill_seconds_total'] || 0;
     arrayKeyTypes?.forEach(x => {
       x === TypesCdrStatistics.Direction && checkedTypes.direction_
         ? directionTypes
