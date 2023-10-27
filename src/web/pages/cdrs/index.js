@@ -216,8 +216,8 @@ const CallDetailRecords = () => {
       minWidth: 150
     },
     {
-      id: 'duration',
-      label: 'Tổng thời gian (s)',
+      id: 'bill_seconds',
+      label: 'Thời gian đàm thoại (s)',
       align: 'center',
       minWidth: 100
     },

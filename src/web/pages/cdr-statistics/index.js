@@ -397,9 +397,9 @@ const CdrStatistics = () => {
       { id: 'ext_user_name', label: 'User Name', minWidth: 200 },
       { id: 'calls_total', label: 'Tổng cuộc gọi', minWidth: 60 },
       {
-        id: 'duration',
-        label: 'Tổng thời gian (s)',
-        minWidth: 120,
+        id: 'bill_seconds',
+        label: 'Thời gian đàm thoại (s)',
+        minWidth: 100,
         align: 'center'
       },
       ...renderCollumListring
