@@ -9,10 +9,10 @@ import React, {
 import {
   DATE_RANGE_TYPES,
   FilterKeys,
+  TypesCdrStatistics,
   dateOnlyFormat,
   dateStatisticFormat,
-  formatDateTime,
-  getKeyTypesAndLength
+  formatDateTime
 } from 'utils';
 import {
   BackdropLoading,
@@ -87,6 +87,12 @@ const dateTypes = [
   { label: 'Thời gian kết thúc', value: 'time_ended' }
 ];
 
+const arrayKeyTypes = [
+  TypesCdrStatistics.Status,
+  TypesCdrStatistics.Direction,
+  TypesCdrStatistics.App
+];
+
 const CdrStatistics = () => {
   const isMobile = useIsMobile();
   const dispatch = useDispatch();
@@ -102,21 +108,11 @@ const CdrStatistics = () => {
   const [openModalFilter, setOpenModalFilter] = useState(false);
   const [rangeDate, setRangeDate] = useState(defaultRangeDate);
 
-  const [arrayKeyTypes, setArrayKeyTypes] = useState();
-
   const [checkedTypes, setCheckedTypes] = useState({
     direction_: true,
     app_: false,
     status_: false
   });
-
-  useEffect(() => {
-    if (cdrStatisticsListing.length > 0) {
-      const getFirstItem = Object.keys(cdrStatisticsListing[0]);
-      const result = getKeyTypesAndLength(getFirstItem);
-      setArrayKeyTypes(Object.keys(result));
-    }
-  }, [cdrStatisticsListing]);
 
   useEffect(() => {
     if (rangeDate) {
@@ -306,35 +302,35 @@ const CdrStatistics = () => {
     const db = [];
     if (checkedTypes.status_) {
       db.push({
-        id: 'status_',
-        label: getLabelByKey['status_'],
+        id: TypesCdrStatistics.Status,
+        label: getLabelByKey[TypesCdrStatistics.Status],
         align: 'center',
         start: startColumns,
         end: startColumns + lenghtStatusTypes - 1,
-        color: getColorByKey['status_']
+        color: getColorByKey[TypesCdrStatistics.Status]
       });
       startColumns += lenghtStatusTypes;
     }
 
     if (checkedTypes.direction_) {
       db.push({
-        id: 'direction_',
-        label: getLabelByKey['direction_'],
+        id: TypesCdrStatistics.Direction,
+        label: getLabelByKey[TypesCdrStatistics.Direction],
         align: 'center',
         start: startColumns,
         end: startColumns + lenghtDirectionTypes - 1,
-        color: getColorByKey['direction_']
+        color: getColorByKey[TypesCdrStatistics.Direction]
       });
       startColumns += lenghtDirectionTypes;
     }
     if (checkedTypes.app_) {
       db.push({
-        id: 'app_',
-        label: getLabelByKey['app_'],
+        id: TypesCdrStatistics.App,
+        label: getLabelByKey[TypesCdrStatistics.App],
         align: 'center',
         start: startColumns,
         end: startColumns + lenghtAppTypes - 1,
-        color: getColorByKey['app_']
+        color: getColorByKey[TypesCdrStatistics.App]
       });
       startColumns += lenghtAppTypes;
     }
@@ -359,7 +355,7 @@ const CdrStatistics = () => {
     return (() => {
       const db = [];
       arrayKeyTypes?.forEach(x => {
-        x === 'status_' && checkedTypes.status_
+        x === TypesCdrStatistics.Status && checkedTypes.status_
           ? statusTypes.slice(1).forEach(y => {
               db.push({
                 id: `${x}${y.value}`,
@@ -369,7 +365,7 @@ const CdrStatistics = () => {
                 color: getColorByKey[x]
               });
             })
-          : x === 'app_' && checkedTypes.app_
+          : x === TypesCdrStatistics.App && checkedTypes.app_
           ? appTypes.slice(1).forEach(y => {
               db.push({
                 id: `${x}${y.value}`,
@@ -379,7 +375,7 @@ const CdrStatistics = () => {
                 color: getColorByKey[x]
               });
             })
-          : x === 'direction_' && checkedTypes.direction_
+          : x === TypesCdrStatistics.Direction && checkedTypes.direction_
           ? directionTypes.slice(1).forEach(y => {
               db.push({
                 id: `${x}${y.value}`,
@@ -422,7 +418,7 @@ const CdrStatistics = () => {
       ...(() => {
         const db = [];
         arrayKeyTypes?.forEach(x => {
-          x === 'direction_' && checkedTypes.direction_
+          x === TypesCdrStatistics.Direction && checkedTypes.direction_
             ? directionTypes.slice(1).forEach(y => {
                 db.push({
                   id: `${x}${y.value}_total`,
@@ -432,7 +428,7 @@ const CdrStatistics = () => {
                   color: getColorByKey[x]
                 });
               })
-            : x === 'app_' && checkedTypes.app_
+            : x === TypesCdrStatistics.App && checkedTypes.app_
             ? appTypes.slice(1).forEach(y => {
                 db.push({
                   id: `${x}${y.value}_total`,
@@ -442,7 +438,7 @@ const CdrStatistics = () => {
                   color: getColorByKey[x]
                 });
               })
-            : x === 'status_' && checkedTypes.status_
+            : x === TypesCdrStatistics.Status && checkedTypes.status_
             ? statusTypes.slice(1).forEach(y => {
                 db.push({
                   id: `${x}${y.value}_total`,
@@ -471,7 +467,7 @@ const CdrStatistics = () => {
     const db = [{ type: 'Số lượng' }];
     db[0].duration_total = totalStatistics['duration_total'] || 0;
     arrayKeyTypes?.forEach(x => {
-      x === 'direction_' && checkedTypes.direction_
+      x === TypesCdrStatistics.Direction && checkedTypes.direction_
         ? directionTypes
             .slice(1)
             .forEach(
@@ -479,7 +475,7 @@ const CdrStatistics = () => {
                 (db[0][`${x}${i.value}_total`] =
                   totalStatistics[x + i.value + '_total'] || 0)
             )
-        : x === 'app_' && checkedTypes.app_
+        : x === TypesCdrStatistics.App && checkedTypes.app_
         ? appTypes
             .slice(1)
             .forEach(
@@ -487,7 +483,7 @@ const CdrStatistics = () => {
                 (db[0][`${x}${i.value}_total`] =
                   totalStatistics[x + i.value + '_total'] || 0)
             )
-        : x === 'status_' && checkedTypes.status_
+        : x === TypesCdrStatistics.Status && checkedTypes.status_
         ? statusTypes
             .slice(1)
             .forEach(
