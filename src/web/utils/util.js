@@ -245,26 +245,5 @@ export const changeKeyForArray = array => {
   const result = array.map(item => {
     return { label: item.name, value: item.id };
   });
-  return [{ label: 'All', value: 0 }, ...result];
-};
-
-export const getKeyTypesAndLength = array => {
-  const grouped = {};
-  array.forEach(item => {
-    const chr = '_';
-    if (item.includes(chr)) {
-      const [prefix] = item.split('_');
-      if (prefix === 'status' || prefix === 'app' || prefix === 'direction') {
-        const key = prefix + '_';
-
-        if (!grouped[key]) {
-          grouped[key] = {
-            length: 0
-          };
-        }
-        grouped[key].length++;
-      }
-    }
-  });
-  return grouped;
+  return [{ label: 'Tất cả', value: 0 }, ...result];
 };

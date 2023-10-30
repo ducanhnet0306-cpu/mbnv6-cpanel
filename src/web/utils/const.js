@@ -303,8 +303,7 @@ export const FilterKeys = {
   LeadStatistics: 'leadStatistics',
   UserTaskStatistics: 'userTaskStatistics',
   Cdrs: 'cdrs',
-  CdrStatistics: 'cdr-statistics',
-  CdrStatisticsCheckbox: 'cdr-statistics-option'
+  CdrStatistics: 'cdr-statistics'
 };
 
 export const PromotionType = {
@@ -319,3 +318,9 @@ export const SiteIds = { Muaban: 1, Mogi: 2, ChoTot: 104 };
 export const LocationTypeId = { City: 1, District: 2 };
 
 export const MappingStatus = { All: 0, Mapped: 1, NotMapped: 2 };
+
+export const TypesCdrStatistics = {
+  Direction: 'direction_',
+  App: 'app_',
+  Status: 'status_'
+};
