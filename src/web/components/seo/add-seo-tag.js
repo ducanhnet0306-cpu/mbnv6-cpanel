@@ -26,6 +26,7 @@ const defaultSize = 'small';
 const defaultSx = { background: 'white' };
 
 const URL_PREFIX = '/tags/';
+const URL_VIECLAM_PREFIX = '/tags/tim-viec-lam-';
 
 const URL_PATTERN = /^[^\/].*/;
 
@@ -38,12 +39,18 @@ const schema = yup
   })
   .required();
 
+const site_ids = [
+  { value: 1, label: 'Muaban' },
+  { value: 3, label: 'Vieclam' }
+];
+
 const defaultValues = {
   refer_id: '',
   url: '',
   name: '',
   anchor_text: '',
-  publish: false
+  publish: false,
+  site_id: site_ids[0].value
 };
 
 const AddSeoTag = ({
@@ -102,16 +109,24 @@ const AddSeoTag = ({
   }, [message]);
 
   const onSubmit = values => {
-    const url = URL_PREFIX + values.url;
+    const url =
+      (watch('site_id') === 3 ? URL_VIECLAM_PREFIX : URL_PREFIX) + values.url;
     dispatch(seoAction.addSeoTag.request({ ...values, url }));
   };
 
   const getUrlHelperText = value => {
     if (value) {
-      return URL_PREFIX + value + (errors.url?.message || '');
+      var url = watch('site_id') === 3 ? URL_VIECLAM_PREFIX : URL_PREFIX;
+      return url + value + (errors.url?.message || '');
     }
 
     return errors.url?.message;
+  };
+
+  const onChangeSite = siteId => {
+    if (siteId > 0) {
+      setValue('site_id', siteId);
+    }
   };
 
   return (
@@ -120,6 +135,15 @@ const AddSeoTag = ({
         <DialogTitle>Thêm mới Tag</DialogTitle>
         <DialogContent>
           <Stack spacing={2} mt={1}>
+            <SelectFilter
+              label="Website"
+              value={watch('site_id')}
+              onChange={v => onChangeSite(v)}
+              dataSource={site_ids}
+              sx={defaultSx}
+              size={defaultSize}
+            />
+
             <CategoryFilter
               data={categoriesConfig}
               setting={settingFilter}
@@ -174,7 +198,9 @@ const AddSeoTag = ({
                     InputProps={{
                       startAdornment: (
                         <InputAdornment position="start">
-                          {URL_PREFIX}
+                          {watch('site_id') === 3
+                            ? URL_VIECLAM_PREFIX
+                            : URL_PREFIX}
                         </InputAdornment>
                       )
                     }}
