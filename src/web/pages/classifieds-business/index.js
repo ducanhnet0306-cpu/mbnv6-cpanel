@@ -344,7 +344,7 @@ const ClassifiedsBusiness = () => {
 
           <Stack
             justifyContent={!isMobile ? 'space-between' : 'center'}
-            alignItems={!isMobile ? 'stretch' : 'center'}
+            alignItems={!isMobile ? 'end' : 'center'}
             direction={!isMobile ? 'row' : 'column'}
             spacing={2}
           >
