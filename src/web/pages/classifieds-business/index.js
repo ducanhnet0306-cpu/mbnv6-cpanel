@@ -264,7 +264,7 @@ const ClassifiedsBusiness = () => {
         return renderImage(item.old_image, item.old_name);
       }
     },
-    { id: 'approved_by', label: 'Người duyệt' },
+    { id: 'approved_by', label: 'Người duyệt', minWidth: 120 },
     {
       id: 'approved_at_display',
       label: 'Ngày duyệt',
@@ -273,7 +273,6 @@ const ClassifiedsBusiness = () => {
     {
       id: 'fn',
       label: 'Thao tác',
-      align: 'end',
       minWidth: 50,
       render: item => {
         return (
