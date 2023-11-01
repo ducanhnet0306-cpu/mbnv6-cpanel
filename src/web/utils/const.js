@@ -303,7 +303,8 @@ export const FilterKeys = {
   LeadStatistics: 'leadStatistics',
   UserTaskStatistics: 'userTaskStatistics',
   Cdrs: 'cdrs',
-  CdrStatistics: 'cdr-statistics'
+  CdrStatistics: 'cdr-statistics',
+  ClassifiedsBusiness: 'classifieds-business'
 };
 
 export const PromotionType = {
@@ -324,3 +325,11 @@ export const TypesCdrStatistics = {
   App: 'app_',
   Status: 'status_'
 };
+
+export const BusinessTypes = { All: 0, NO: 2, YES: 1 };
+
+export const StatusClassifiedsBusiness = [
+  { label: 'Tất cả', value: BusinessTypes.All },
+  { label: 'Chưa duyệt', value: BusinessTypes.NO },
+  { label: 'Đã duyệt', value: BusinessTypes.YES }
+];
