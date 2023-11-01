@@ -43,6 +43,7 @@ import { userBusinessAction } from 'redux/actions';
 import CheckBoxOutlineBlankIcon from '@mui/icons-material/CheckBoxOutlineBlank';
 import CheckIcon from '@mui/icons-material/Check';
 import { toast } from 'react-toastify';
+import { device } from 'styles/break-points';
 
 const maxWidthImage = '220px';
 const defaultSx = { width: 250, background: 'white' };
@@ -58,6 +59,9 @@ const ImageWrapper = styled.div`
   flex-direction: column;
   height: 100%;
   width: ${maxWidthImage};
+  ${device.down.md`
+  width: 120px;
+`}
 `;
 
 const ImageContent = styled.img`
