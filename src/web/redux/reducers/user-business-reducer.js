@@ -61,7 +61,7 @@ function userBusinessReducer(state = initialState, action) {
     case userBusinessAction.getTotalUserBusiness.FAILURE: {
       return {
         ...state,
-        total: total,
+        total: 0,
         message: { ...DEFAULT_MSG }
       };
     }
