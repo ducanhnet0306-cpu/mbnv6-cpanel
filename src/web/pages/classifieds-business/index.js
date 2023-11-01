@@ -45,7 +45,6 @@ import CheckIcon from '@mui/icons-material/Check';
 import { toast } from 'react-toastify';
 import { device } from 'styles/break-points';
 
-const maxWidthImage = '220px';
 const defaultSx = { width: 250, background: 'white' };
 const defaultLimit = 100;
 const defaultSize = 'small';
@@ -58,9 +57,9 @@ const ImageWrapper = styled.div`
   align-items: start;
   flex-direction: column;
   height: 100%;
-  width: ${maxWidthImage};
-  ${device.down.md`
-  width: 120px;
+  width: ${props => (props.imgSmall ? '220px' : '150px')};
+  ${device.down.lg`
+  width:  ${props => (props.imgSmall ? '200px' : '100px')};
 `}
 `;
 
@@ -228,9 +227,9 @@ const ClassifiedsBusiness = () => {
     onClickCloseDialogApproved();
   };
 
-  const renderImage = (image, name, link) => {
+  const renderImage = (image, name, link, small) => {
     return (
-      <ImageWrapper>
+      <ImageWrapper imgSmall={small ? true : false}>
         {image ? (
           link ? (
             <Link href={`${image}`}>
@@ -345,9 +344,14 @@ const ClassifiedsBusiness = () => {
             </FormGroup>
           )}
 
-          {renderImage(dataApproved?.image, dataApproved?.name, true)}
+          {renderImage(dataApproved?.image, dataApproved?.name, true, true)}
         </Stack>
-        {renderImage(dataApproved?.old_image, dataApproved?.old_name, true)}
+        {renderImage(
+          dataApproved?.old_image,
+          dataApproved?.old_name,
+          true,
+          true
+        )}
       </Stack>
     );
   }, [dataApproved, isMobile, checkedApproved]);
