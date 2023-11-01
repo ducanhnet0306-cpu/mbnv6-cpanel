@@ -11,5 +11,5 @@ export const userBusinessServices = {
   getTotalUserBusiness: p =>
     usePrivateApi().get(`user-business/total?${stringify(p)}`),
   updateStatusApproved: p =>
-    usePrivateApi().put(`${p.id}/approved?${stringify(p)}`)
+    usePrivateApi().put(`user-business/${p.id}/approved?${stringify(p)}`)
 };
