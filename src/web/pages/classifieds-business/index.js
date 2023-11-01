@@ -54,7 +54,6 @@ const defaultMaxSx = { width: '100%', maxWidth: 300, background: 'white' };
 const ImageWrapper = styled.div`
   display: flex;
   justify-content: space-between;
-  align-items: start;
   flex-direction: column;
   height: 100%;
   width: ${props => (props.imgSmall ? '220px' : '150px')};
@@ -315,13 +314,12 @@ const ClassifiedsBusiness = () => {
 
   const dialogContent = useMemo(() => {
     return (
-      <Stack
-        direction={!isMobile ? 'row' : 'column'}
-        spacing={3}
-        justifyContent={!isMobile ? 'space-between' : 'center'}
-        alignItems={!isMobile ? 'flex-end' : 'center'}
-      >
-        <Stack direction="column" spacing={1}>
+      <>
+        <Stack
+          direction="column"
+          alignItems={!isMobile ? 'stretch' : 'center'}
+          spacing={1}
+        >
           {!dataApproved?.is_approved && (
             <FormGroup>
               <FormControlLabel
@@ -344,15 +342,22 @@ const ClassifiedsBusiness = () => {
             </FormGroup>
           )}
 
-          {renderImage(dataApproved?.image, dataApproved?.name, true, true)}
+          <Stack
+            justifyContent={!isMobile ? 'space-between' : 'center'}
+            alignItems={!isMobile ? 'stretch' : 'center'}
+            direction={!isMobile ? 'row' : 'column'}
+            spacing={2}
+          >
+            {renderImage(dataApproved?.image, dataApproved?.name, true, true)}
+            {renderImage(
+              dataApproved?.old_image,
+              dataApproved?.old_name,
+              true,
+              true
+            )}
+          </Stack>
         </Stack>
-        {renderImage(
-          dataApproved?.old_image,
-          dataApproved?.old_name,
-          true,
-          true
-        )}
-      </Stack>
+      </>
     );
   }, [dataApproved, isMobile, checkedApproved]);
 
