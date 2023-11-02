@@ -326,10 +326,17 @@ export const TypesCdrStatistics = {
   Status: 'status_'
 };
 
-export const BusinessTypes = { All: 0, NO: 2, YES: 1 };
+export const BusinessStatusTypes = { All: 2, SHOW: 1, HIDDEN: 0 };
+export const BusinessStatusApprovedTypes = { All: 0, NO: 2, YES: 1 };
 
-export const StatusClassifiedsBusiness = [
-  { label: 'Tất cả', value: BusinessTypes.All },
-  { label: 'Chưa duyệt', value: BusinessTypes.NO },
-  { label: 'Đã duyệt', value: BusinessTypes.YES }
+export const StatusBusiness = [
+  { label: 'Tất cả', value: BusinessStatusTypes.All },
+  { label: 'Hiện', value: BusinessStatusTypes.SHOW },
+  { label: 'Ẩn', value: BusinessStatusTypes.HIDDEN }
+];
+
+export const StatusApprovedBusiness = [
+  { label: 'Tất cả', value: BusinessStatusApprovedTypes.All },
+  { label: 'Chờ duyệt', value: BusinessStatusApprovedTypes.NO },
+  { label: 'Đã duyệt', value: BusinessStatusApprovedTypes.YES }
 ];

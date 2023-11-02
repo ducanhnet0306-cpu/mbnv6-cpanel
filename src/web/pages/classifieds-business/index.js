@@ -1,11 +1,9 @@
 import {
-  Checkbox,
+  Button,
   Dialog,
   DialogContent,
   DialogTitle,
   FormControl,
-  FormControlLabel,
-  FormGroup,
   InputLabel,
   MenuItem,
   Select,
@@ -24,14 +22,15 @@ import {
 import { Box, BreadCrumb, Page } from 'components/layout/common';
 import Head from 'next/head';
 import React, { useEffect, useMemo, useState } from 'react';
-import styled from 'styled-components';
+import styled, { css } from 'styled-components';
 import { useIsMobile } from 'hooks';
 import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
 import CloseIcon from '@mui/icons-material/Close';
 import {
   DATE_RANGE_TYPES,
   FilterKeys,
-  StatusClassifiedsBusiness,
+  StatusApprovedBusiness,
+  StatusBusiness,
   dateOnlyFormat,
   formatDateTime
 } from 'utils';
@@ -40,41 +39,68 @@ import { Controller, useForm } from 'react-hook-form';
 import { thirtyDaysAgo } from 'components/common/date-filter/date';
 import { useDispatch, useSelector } from 'react-redux';
 import { userBusinessAction } from 'redux/actions';
-import CheckBoxOutlineBlankIcon from '@mui/icons-material/CheckBoxOutlineBlank';
-import CheckIcon from '@mui/icons-material/Check';
 import { toast } from 'react-toastify';
 import { device } from 'styles/break-points';
+import { LoadingButton } from '@mui/lab';
 
 const defaultSx = { width: 250, background: 'white' };
 const defaultLimit = 100;
 const defaultSize = 'small';
-const colorCheck = '#40916c';
 const defaultMaxSx = { width: '100%', maxWidth: 300, background: 'white' };
 
 const ImageWrapper = styled.div`
   display: flex;
-  justify-content: space-between;
+  justify-content: center;
   flex-direction: column;
-  height: 100%;
-  width: ${props => (props.imgSmall ? '220px' : '150px')};
-  ${device.down.lg`
-  width:  ${props => (props.imgSmall ? '200px' : '100px')};
-`}
+  ${props => {
+    switch (props.$imgSmall) {
+      case 'link':
+        return css`
+          height: 100%;
+          width: 80%;
+        `;
+      default:
+        return css`
+          height: 100px;
+          width: 150px;
+        `;
+    }
+  }}
+`;
+
+const ButtonImage = styled(Button)`
+  width: 100%;
+  height: 80%;
+  padding: 0;
+  margin: 0;
 `;
 
 const ImageContent = styled.img`
   max-width: 100%;
-  height: 80%;
+  height: 100%;
   object-fit: cover;
 `;
 
 const ImageName = styled.div`
-  height: 20%;
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 1;
   overflow: hidden;
   margin-top: 5px;
+`;
+
+const ButtonWrapper = styled(Button)`
+  background-color: #d71c1c;
+  font-size: 14px;
+  color: white;
+  padding: 5px 7px;
+  border-radius: 8px;
+  cursor: pointer;
+  text-transform: capitalize;
+  &:hover {
+    background-color: #a52b2b;
+    box-shadow: 5px 5px 20px rgb(0 0 0 / 10%);
+  }
 `;
 
 const keyword_types = [
@@ -96,13 +122,15 @@ const ClassifiedsBusiness = () => {
   const [dataApproved, setDataApproved] = useState({});
   const [rangeDate, setRangeDate] = useState(defaultRangeDate);
   const [checkedApproved, setCheckedApproved] = useState(false);
+  const [isOldImage, setOldImage] = useState(false);
 
   const dispatch = useDispatch();
   const { userBusinessListing, loading, total, message, updateApproved } =
     useSelector(state => state.userBusiness);
 
   const defaultValues = {
-    status: StatusClassifiedsBusiness[0].value,
+    status: StatusBusiness[0].value,
+    status_approved: StatusApprovedBusiness[0].value,
     end_date: formatDateTime(Date.now(), dateOnlyFormat),
     start_date: formatDateTime(thirtyDaysAgo, dateOnlyFormat),
     keyword: '',
@@ -193,7 +221,8 @@ const ClassifiedsBusiness = () => {
     setCheckedApproved(false);
   };
 
-  const onClickOpenDialogApproved = item => {
+  const onClickOpenDialogApproved = (item, old) => {
+    setOldImage(old);
     setDialogApproved(true);
     setDataApproved(item);
   };
@@ -202,42 +231,36 @@ const ClassifiedsBusiness = () => {
     fetchData(data, 0, defaultLimit);
   };
 
-  const handleChangeStatusApproved = event => {
-    setCheckedApproved(event.target.checked);
-    updateStatusApproved();
+  const handleChangeStatusApproved = () => {
+    // const params = {
+    //   id: dataApproved?.id,
+    //   is_approved: dataApproved?.is_approved
+    // };
+    // dispatch(userBusinessAction.updateStatusApproved.request(params));
+    // if (updateApproved) {
+    //   const dataFilter = JSON.parse(
+    //     localStorage.getItem(FilterKeys.ClassifiedsBusiness)
+    //   );
+    //   fetchData(dataFilter, dataFilter.offset, dataFilter.limit);
+    //   dispatch(userBusinessAction.cleanMessage());
+    // }
+    // onClickCloseDialogApproved();
   };
 
-  const updateStatusApproved = () => {
-    const params = {
-      id: dataApproved?.id,
-      is_approved: dataApproved?.is_approved
-    };
-
-    dispatch(userBusinessAction.updateStatusApproved.request(params));
-
-    if (updateApproved) {
-      const dataFilter = JSON.parse(
-        localStorage.getItem(FilterKeys.ClassifiedsBusiness)
-      );
-
-      fetchData(dataFilter, dataFilter.offset, dataFilter.limit);
-      dispatch(userBusinessAction.cleanMessage());
-    }
-    onClickCloseDialogApproved();
-  };
-
-  const renderImage = (image, name, link, small) => {
+  const renderImage = (image, name, link, onClick) => {
     return (
-      <ImageWrapper imgSmall={small ? true : false}>
+      <ImageWrapper $imgSmall={!link ? '' : 'link'}>
         {image ? (
           link ? (
-            <Link href={`${image}`}>
+            <Link href={`${image}`} width={'100%'}>
               <a target="_blank">
-                <ImageContent src={image} minWidth={40} />
+                <ImageContent src={image} />
               </a>
             </Link>
           ) : (
-            <ImageContent src={image} minWidth={40} />
+            <ButtonImage onClick={onClick}>
+              <ImageContent src={image} />
+            </ButtonImage>
           )
         ) : (
           ''
@@ -249,13 +272,15 @@ const ClassifiedsBusiness = () => {
 
   const columns = [
     { id: 'index', label: 'Stt', minWidth: 30 },
-    { id: 'phone', label: 'Sđt' },
+    { id: 'phone', label: 'SĐT Doanh nghiệp' },
     {
       id: 'image',
       label: 'Thông tin mới',
       minWidth: 120,
       render: item => {
-        return renderImage(item.image, item.name);
+        return renderImage(item.image, item.name, false, () =>
+          onClickOpenDialogApproved(item, false)
+        );
       }
     },
     {
@@ -263,27 +288,28 @@ const ClassifiedsBusiness = () => {
       label: 'Thông tin cũ',
       minWidth: 120,
       render: item => {
-        return renderImage(item.old_image, item.old_name);
+        return renderImage(item.old_image, item.old_name, false, () => {
+          onClickOpenDialogApproved(item, true);
+        });
       }
     },
     { id: 'approved_by', label: 'Người duyệt', minWidth: 120 },
     {
       id: 'approved_at_display',
-      label: 'Ngày duyệt',
+      label: 'Thời gian duyệt',
       minWidth: 100
     },
     {
       id: 'fn',
-      label: 'Thao tác',
+      label: 'Trạng thái',
       minWidth: 50,
       render: item => {
         return (
           <>
-            {!item?.is_approved ? (
-              <CustomButton
-                content="Duyệt"
-                onClick={() => onClickOpenDialogApproved(item)}
-              />
+            {!item?.is_visible ? (
+              <ButtonWrapper onClick={() => handleChangeStatusApproved()}>
+                Ẩn
+              </ButtonWrapper>
             ) : (
               ''
             )}
@@ -310,56 +336,42 @@ const ClassifiedsBusiness = () => {
         />
       </Box>
     );
-  }, [userBusinessListing, total, watch('offset'), defaultLimit, columns]);
+  }, [
+    userBusinessListing,
+    total,
+    watch('offset'),
+    defaultLimit,
+    columns,
+    isOldImage
+  ]);
 
   const dialogContent = useMemo(() => {
     return (
-      <>
-        <Stack
-          direction="column"
-          alignItems={!isMobile ? 'stretch' : 'center'}
-          spacing={1}
-        >
-          {!dataApproved?.is_approved && (
-            <FormGroup>
-              <FormControlLabel
-                onChange={handleChangeStatusApproved}
-                control={
-                  <Checkbox
-                    checked={checkedApproved}
-                    icon={<CheckBoxOutlineBlankIcon />}
-                    checkedIcon={<CheckIcon />}
-                    sx={{
-                      color: colorCheck,
-                      '&.Mui-checked': {
-                        color: colorCheck
-                      }
-                    }}
-                  />
-                }
-                label="Duyệt"
-              />
-            </FormGroup>
-          )}
+      <Stack spacing={1}>
+        <Typography>
+          {!isOldImage
+            ? 'Bạn có chắc chắn duyệt thông tin mới không? '
+            : 'Bạn có chắc chắn dùng thông tin cũ thay thế thông tin mới không?'}
+        </Typography>
 
-          <Stack
-            justifyContent={!isMobile ? 'space-between' : 'center'}
-            alignItems={!isMobile ? 'end' : 'center'}
-            direction={!isMobile ? 'row' : 'column'}
-            spacing={2}
-          >
-            {renderImage(dataApproved?.image, dataApproved?.name, true, true)}
-            {renderImage(
-              dataApproved?.old_image,
-              dataApproved?.old_name,
-              true,
-              true
-            )}
-          </Stack>
+        <Stack alignItems={'center'} spacing={2}>
+          {!isOldImage
+            ? renderImage(dataApproved?.image, dataApproved?.name, true)
+            : renderImage(
+                dataApproved?.old_image,
+                dataApproved?.old_name,
+                true
+              )}
         </Stack>
-      </>
+        <Stack alignItems={'end'}>
+          <CustomButton
+            content={'Duyệt'}
+            onClick={() => handleChangeStatusApproved()}
+          />
+        </Stack>
+      </Stack>
     );
-  }, [dataApproved, isMobile, checkedApproved]);
+  }, [dataApproved, isMobile, checkedApproved, isOldImage]);
 
   const renderTypeOfKeyWork = useMemo(() => {
     return (
@@ -422,7 +434,33 @@ const ClassifiedsBusiness = () => {
                 sx={!isMobile ? defaultSx : defaultMaxSx}
                 size={defaultSize}
               >
-                <InputLabel id="status_label">Trạng thái duyệt</InputLabel>
+                <InputLabel id="status_approved_label">
+                  Trạng thái duyệt
+                </InputLabel>
+                <Controller
+                  name="status_approved"
+                  control={control}
+                  render={({ field }) => (
+                    <Select
+                      {...field}
+                      labelId="status_approved_label"
+                      label="Trạng thái duyệt"
+                    >
+                      {StatusApprovedBusiness.map(item => (
+                        <MenuItem key={item.value} value={item.value}>
+                          {item.label}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  )}
+                />
+              </FormControl>
+
+              <FormControl
+                sx={!isMobile ? defaultSx : defaultMaxSx}
+                size={defaultSize}
+              >
+                <InputLabel id="status_label">Trạng thái</InputLabel>
                 <Controller
                   name="status"
                   control={control}
@@ -430,9 +468,9 @@ const ClassifiedsBusiness = () => {
                     <Select
                       {...field}
                       labelId="status_label"
-                      label="Trạng thái duyệt"
+                      label="Trạng thái"
                     >
-                      {StatusClassifiedsBusiness.map(item => (
+                      {StatusBusiness.map(item => (
                         <MenuItem key={item.value} value={item.value}>
                           {item.label}
                         </MenuItem>
@@ -489,6 +527,7 @@ const ClassifiedsBusiness = () => {
         <Stack padding={1}>
           <Dialog
             open={openDialogApproved}
+            maxWidth={'xs'}
             onClose={onClickCloseDialogApproved}
             fullWidth={isMobile ? false : true}
             fullScreen={isMobile ? true : false}
@@ -511,7 +550,7 @@ const ClassifiedsBusiness = () => {
                     <div></div>
                   )}
                   <Typography variant="h6" fontWeight="bold">
-                    Duyệt ảnh
+                    Duyệt Thông Tin
                   </Typography>
                   <CloseIcon
                     onClick={onClickCloseDialogApproved}
