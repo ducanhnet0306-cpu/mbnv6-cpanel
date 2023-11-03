@@ -41,10 +41,8 @@ import Link from 'next/link';
 import { Controller, useForm } from 'react-hook-form';
 import { thirtyDaysAgo } from 'components/common/date-filter/date';
 import { useDispatch, useSelector } from 'react-redux';
-import { userBusinessAction } from 'redux/actions';
+import { userAction, userBusinessAction } from 'redux/actions';
 import { toast } from 'react-toastify';
-import { device } from 'styles/break-points';
-import { LoadingButton } from '@mui/lab';
 
 const defaultSx = { width: 250, background: 'white' };
 const defaultLimit = 100;
@@ -59,36 +57,25 @@ const ImageWrapper = styled.div`
     switch (props.$imgSmall) {
       case 'link':
         return css`
-          width: 70%;
+          height: 200px;
+          width: 200px;
         `;
       default:
         return css`
           height: 100px;
-          width: 150px;
+          width: 100px;
         `;
     }
   }}
 `;
-
-const ButtonImage = styled(Button)`
-  width: 100%;
-  height: 80%;
-  padding: 0;
-  margin: 0;
+const WrapperLink = styled.a`
+  max-width: 100%;
+  height: 100%;
 `;
-
 const ImageContent = styled.img`
   max-width: 100%;
   height: 100%;
   object-fit: cover;
-`;
-
-const ImageName = styled.div`
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 1;
-  overflow: hidden;
-  margin-top: 5px;
 `;
 
 const ButtonWrapper = styled(Button)`
@@ -106,7 +93,7 @@ const ButtonWrapper = styled(Button)`
 `;
 
 const keyword_types = [
-  { label: 'Số điện thoại', value: 'phone' },
+  { label: 'Sđt doanh nghiệp', value: 'phone' },
   { label: 'Tên người duyệt', value: 'approved_by' }
 ];
 
@@ -123,9 +110,9 @@ const RadioSelected = [
 ];
 
 const ErrorType = [
-  { label: 'Tất cả', value: 0, invalid_message: '2 type' },
-  { label: 'Hợp lệ', value: false, invalid_message: 'Hop le' },
-  { label: 'Không hợp lệ', value: true, invalid_message: 'Ko Hop le' }
+  { label: 'Tất cả', value: 0 },
+  { label: 'Hợp lệ', value: false },
+  { label: 'Không hợp lệ', value: true }
 ];
 
 const ClassifiedsBusiness = () => {
@@ -134,21 +121,32 @@ const ClassifiedsBusiness = () => {
   const [openDialogApproved, setDialogApproved] = useState(false);
   const [dataApproved, setDataApproved] = useState({});
   const [rangeDate, setRangeDate] = useState(defaultRangeDate);
-  const [checkedApproved, setCheckedApproved] = useState(false);
   const [typeErrorSelected, setErrorSelected] = useState('');
-  const [valueInvalidMessage, setInvalidMessage] = useState(
-    ErrorType[0].invalid_message
-  );
+  const [valueInvalidMessage, setInvalidMessage] = useState(ErrorType[0].label);
 
+  const { compactCpanels } = useSelector(state => state.user);
   const [radioSelected, setRadioSelected] = useState(RadioSelected[1].value);
   const [errorMessage, setErrorMessage] = useState(false);
+
+  const [nvcs, setNvcs] = useState([]);
 
   const dispatch = useDispatch();
   const { userBusinessListing, loading, total, message, updateApproved } =
     useSelector(state => state.userBusiness);
 
+  useEffect(() => {
+    dispatch(userAction.compactCpanels.request());
+  }, []);
+
+  useEffect(() => {
+    const result = compactCpanels.map(item => {
+      return { label: item.user_name, value: item.id };
+    });
+    setNvcs([...result]);
+  }, [compactCpanels]);
+
   const defaultValues = {
-    status: StatusBusiness[0].value,
+    is_invalid: StatusBusiness[0].value,
     status_approved: StatusApprovedBusiness[0].value,
     end_date: formatDateTime(Date.now(), dateOnlyFormat),
     start_date: formatDateTime(thirtyDaysAgo, dateOnlyFormat),
@@ -237,10 +235,10 @@ const ClassifiedsBusiness = () => {
   const onClickCloseDialogApproved = () => {
     setDialogApproved(false);
     setDataApproved({});
-    setCheckedApproved(false);
+
     setRadioSelected(RadioSelected[1].value);
     setErrorSelected(ErrorType[0].value);
-    setInvalidMessage(ErrorType[0].invalid_message);
+    setInvalidMessage(ErrorType[0].label);
     setErrorMessage(false);
   };
 
@@ -276,9 +274,11 @@ const ClassifiedsBusiness = () => {
   const handleChangeTypeError = (e, value) => {
     const type = e.target.value;
     {
-      type
-        ? setInvalidMessage(ErrorType[2].invalid_message)
-        : setInvalidMessage(ErrorType[1].invalid_message);
+      type === 0
+        ? setInvalidMessage(ErrorType[0].label)
+        : type
+        ? setInvalidMessage(ErrorType[2].label)
+        : setInvalidMessage(ErrorType[1].label);
     }
 
     setErrorSelected(e.target.value);
@@ -300,14 +300,15 @@ const ClassifiedsBusiness = () => {
       <Stack
         direction={!isMobile ? 'row' : 'column'}
         spacing={{ xs: 1, sm: 2, md: 2 }}
-        alignItems={!isMobile ? 'stretch' : 'center'}
-        justifyContent={!isMobile ? 'start' : 'center'}
+        // alignItems={!isMobile ? 'stretch' : 'center'}
+        alignItems={'center'}
+        justifyContent={'center'}
       >
         <ImageWrapper $imgSmall="link">
           <Link href={`${image}`} width={'100%'}>
-            <a target="_blank">
+            <WrapperLink target="_blank">
               <ImageContent src={image} />
-            </a>
+            </WrapperLink>
           </Link>
         </ImageWrapper>
         <Typography>{name ? name : ''}</Typography>
@@ -391,18 +392,21 @@ const ClassifiedsBusiness = () => {
 
   const optionMessageSelectedRadio = useMemo(() => {
     return (
-      <>
+      <Stack
+        spacing={{ xs: 1, sm: 2 }}
+        direction={!isMobile ? 'row' : 'column'}
+      >
         {radioSelected === RadioSelected[1].value ? (
           <>
             <FormControl
               sx={!isMobile ? defaultSx : defaultMaxSx}
               size={defaultSize}
             >
-              <InputLabel id="is_invalid ">Chọn lỗi</InputLabel>
+              <InputLabel id="is_invalid_error ">Chọn lỗi</InputLabel>
               <Select
                 defaultValue={ErrorType[0].value}
                 value={typeErrorSelected}
-                labelId="is_invalid "
+                labelId="is_invalid_error"
                 label=" Chọn lỗi"
                 onChange={handleChangeTypeError}
               >
@@ -425,7 +429,7 @@ const ClassifiedsBusiness = () => {
                 id="invalid_message"
                 label="Lỗi"
                 value={valueInvalidMessage}
-                defaultValue={`${ErrorType[0].invalid_message}`}
+                defaultValue={`${ErrorType[0].label}`}
                 onChange={event => handleChangeInvalidMessage(event)}
                 sx={!isMobile ? defaultSx : defaultMaxSx}
                 size={defaultSize}
@@ -434,19 +438,23 @@ const ClassifiedsBusiness = () => {
             </FormControl>
           </>
         ) : (
-          ''
+          <></>
         )}
-      </>
+      </Stack>
     );
-  }, [radioSelected, typeErrorSelected, valueInvalidMessage, errorMessage]);
+  }, [
+    isMobile,
+    radioSelected,
+    typeErrorSelected,
+    valueInvalidMessage,
+    errorMessage
+  ]);
 
   const renderActionApproved = useMemo(() => {
     return (
       <>
         <Stack
-          width={'100%'}
           direction={!isMobile ? 'row' : 'column'}
-          spacing={2}
           alignItems={!isMobile ? 'start' : 'center'}
         >
           <RadioGroup
@@ -482,19 +490,14 @@ const ClassifiedsBusiness = () => {
 
   const dialogContent = useMemo(() => {
     return (
-      <Stack spacing={1}>
-        {/* <Typography>
-          {!isOldImage
-            ? 'Bạn có chắc chắn duyệt thông tin mới không? '
-            : 'Bạn có chắc chắn dùng thông tin cũ thay thế thông tin mới không?'}
-        </Typography> */}
-
+      <Stack spacing={{ xs: 1, sm: 2, md: 2 }} flexWrap="wrap" useFlexGap>
         {renderImage(dataApproved?.image, dataApproved?.name)}
 
         {renderActionApproved}
 
         <Stack alignItems={!isMobile ? 'end' : 'center'}>
           <CustomButton
+            mt={0}
             content={'Xác nhận'}
             onClick={() => handleChangeStatusApproved()}
           />
@@ -510,41 +513,49 @@ const ClassifiedsBusiness = () => {
     errorMessage
   ]);
 
-  const renderTypeOfKeyWork = useMemo(() => {
-    return (
-      <FormControl sx={!isMobile ? defaultSx : defaultMaxSx} size={defaultSize}>
-        <Controller
-          name="keyword"
-          control={control}
-          render={({ field }) => {
-            return (
-              <>
-                {watch('keyword_type') === 'phone' ? (
-                  <PhoneInput
-                    {...field}
-                    id="keyword"
-                    label="Từ khóa"
-                    size={defaultSize}
-                    sx={!isMobile ? defaultSx : defaultMaxSx}
-                    error={!!errors.keyword}
-                    helperText={errors.keyword ? errors.keyword?.message : ''}
-                  />
-                ) : (
-                  <TextField
-                    {...field}
-                    id="keyword"
-                    label="Từ khóa"
-                    sx={!isMobile ? defaultSx : defaultMaxSx}
-                    size={defaultSize}
-                  />
-                )}
-              </>
-            );
-          }}
-        />
-      </FormControl>
-    );
-  }, [watch('keyword_type'), isMobile, defaultValues, watch('keyword')]);
+  const renderTypeOfKeyWork = useMemo(
+    () => {
+      return (
+        <FormControl
+          sx={!isMobile ? defaultSx : defaultMaxSx}
+          size={defaultSize}
+        >
+          <Controller
+            name="keyword"
+            control={control}
+            render={({ field }) => {
+              return (
+                <>
+                  {watch('keyword_type') === 'phone' ? (
+                    <PhoneInput
+                      {...field}
+                      id="keyword"
+                      label="Từ khóa"
+                      size={defaultSize}
+                      sx={!isMobile ? defaultSx : defaultMaxSx}
+                      error={!!errors.keyword}
+                      helperText={errors.keyword ? errors.keyword?.message : ''}
+                    />
+                  ) : (
+                    <SelectFilter
+                      label="NVCS"
+                      value={watch('keyword')}
+                      onChange={v => setValue('keyword', v)}
+                      dataSource={nvcs}
+                      sx={!isMobile ? defaultSx : defaultMaxSx}
+                      size={defaultSize}
+                    />
+                  )}
+                </>
+              );
+            }}
+          />
+        </FormControl>
+      );
+    },
+    [watch('keyword_type'), isMobile, defaultValues, watch('keyword')],
+    nvcs
+  );
 
   const renderFilterItem = () => {
     return (
@@ -597,15 +608,15 @@ const ClassifiedsBusiness = () => {
                 sx={!isMobile ? defaultSx : defaultMaxSx}
                 size={defaultSize}
               >
-                <InputLabel id="status_label">Trạng thái</InputLabel>
+                <InputLabel id="is_invalid">Trạng thái lỗi</InputLabel>
                 <Controller
-                  name="status"
+                  name="is_invalid"
                   control={control}
                   render={({ field }) => (
                     <Select
                       {...field}
-                      labelId="status_label"
-                      label="Trạng thái"
+                      labelId="is_invalid"
+                      label="Trạng thái lỗi"
                     >
                       {StatusBusiness.map(item => (
                         <MenuItem key={item.value} value={item.value}>
