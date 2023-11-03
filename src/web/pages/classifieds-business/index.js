@@ -4,8 +4,11 @@ import {
   DialogContent,
   DialogTitle,
   FormControl,
+  FormControlLabel,
   InputLabel,
   MenuItem,
+  Radio,
+  RadioGroup,
   Select,
   Stack,
   TextField,
@@ -56,8 +59,7 @@ const ImageWrapper = styled.div`
     switch (props.$imgSmall) {
       case 'link':
         return css`
-          height: 100%;
-          width: 80%;
+          width: 70%;
         `;
       default:
         return css`
@@ -115,6 +117,17 @@ const defaultRangeDate = {
   endDate: formatDateTime(new Date(), dateOnlyFormat)
 };
 
+const RadioSelected = [
+  { value: 'is_approved', label: 'Duyệt' },
+  { value: 'approved', label: 'Không Duyệt' }
+];
+
+const ErrorType = [
+  { label: 'Tất cả', value: 0, invalid_message: '2 type' },
+  { label: 'Hợp lệ', value: false, invalid_message: 'Hop le' },
+  { label: 'Không hợp lệ', value: true, invalid_message: 'Ko Hop le' }
+];
+
 const ClassifiedsBusiness = () => {
   const isMobile = useIsMobile();
 
@@ -122,7 +135,13 @@ const ClassifiedsBusiness = () => {
   const [dataApproved, setDataApproved] = useState({});
   const [rangeDate, setRangeDate] = useState(defaultRangeDate);
   const [checkedApproved, setCheckedApproved] = useState(false);
-  const [isOldImage, setOldImage] = useState(false);
+  const [typeErrorSelected, setErrorSelected] = useState('');
+  const [valueInvalidMessage, setInvalidMessage] = useState(
+    ErrorType[0].invalid_message
+  );
+
+  const [radioSelected, setRadioSelected] = useState(RadioSelected[1].value);
+  const [errorMessage, setErrorMessage] = useState(false);
 
   const dispatch = useDispatch();
   const { userBusinessListing, loading, total, message, updateApproved } =
@@ -219,10 +238,13 @@ const ClassifiedsBusiness = () => {
     setDialogApproved(false);
     setDataApproved({});
     setCheckedApproved(false);
+    setRadioSelected(RadioSelected[1].value);
+    setErrorSelected(ErrorType[0].value);
+    setInvalidMessage(ErrorType[0].invalid_message);
+    setErrorMessage(false);
   };
 
-  const onClickOpenDialogApproved = (item, old) => {
-    setOldImage(old);
+  const onClickOpenDialogApproved = item => {
     setDialogApproved(true);
     setDataApproved(item);
   };
@@ -247,26 +269,49 @@ const ClassifiedsBusiness = () => {
     // onClickCloseDialogApproved();
   };
 
-  const renderImage = (image, name, link, onClick) => {
+  const handleSelectedRadio = (e, value) => {
+    setRadioSelected(value);
+  };
+
+  const handleChangeTypeError = (e, value) => {
+    const type = e.target.value;
+    {
+      type
+        ? setInvalidMessage(ErrorType[2].invalid_message)
+        : setInvalidMessage(ErrorType[1].invalid_message);
+    }
+
+    setErrorSelected(e.target.value);
+  };
+  const handleChangeInvalidMessage = e => {
+    setInvalidMessage(e.target.value);
+  };
+
+  useEffect(() => {
+    if (valueInvalidMessage === '' || undefined) {
+      setErrorMessage(true);
+    } else {
+      setErrorMessage(false);
+    }
+  }, [valueInvalidMessage, errorMessage]);
+
+  const renderImage = (image, name) => {
     return (
-      <ImageWrapper $imgSmall={!link ? '' : 'link'}>
-        {image ? (
-          link ? (
-            <Link href={`${image}`} width={'100%'}>
-              <a target="_blank">
-                <ImageContent src={image} />
-              </a>
-            </Link>
-          ) : (
-            <ButtonImage onClick={onClick}>
+      <Stack
+        direction={!isMobile ? 'row' : 'column'}
+        spacing={{ xs: 1, sm: 2, md: 2 }}
+        alignItems={!isMobile ? 'stretch' : 'center'}
+        justifyContent={!isMobile ? 'start' : 'center'}
+      >
+        <ImageWrapper $imgSmall="link">
+          <Link href={`${image}`} width={'100%'}>
+            <a target="_blank">
               <ImageContent src={image} />
-            </ButtonImage>
-          )
-        ) : (
-          ''
-        )}
-        {name ? <ImageName>{name}</ImageName> : ''}
-      </ImageWrapper>
+            </a>
+          </Link>
+        </ImageWrapper>
+        <Typography>{name ? name : ''}</Typography>
+      </Stack>
     );
   };
 
@@ -275,41 +320,47 @@ const ClassifiedsBusiness = () => {
     { id: 'phone', label: 'SĐT Doanh nghiệp' },
     {
       id: 'image',
-      label: 'Thông tin mới',
+      label: 'Logo',
       minWidth: 120,
       render: item => {
-        return renderImage(item.image, item.name, false, () =>
-          onClickOpenDialogApproved(item, false)
+        return (
+          <ImageWrapper>
+            {item.image ? <ImageContent src={item.image} /> : <></>}
+          </ImageWrapper>
         );
       }
     },
+    { id: 'name', label: 'Tên', minWidth: 150 },
+
     {
-      id: 'old_image',
-      label: 'Thông tin cũ',
-      minWidth: 120,
-      render: item => {
-        return renderImage(item.old_image, item.old_name, false, () => {
-          onClickOpenDialogApproved(item, true);
-        });
-      }
+      id: 'approved_at',
+      label: 'Thời gian cập nhật',
+      minWidth: 120
     },
     { id: 'approved_by', label: 'Người duyệt', minWidth: 120 },
     {
       id: 'approved_at_display',
       label: 'Thời gian duyệt',
-      minWidth: 100
+      minWidth: 120
     },
     {
       id: 'fn',
-      label: 'Trạng thái',
-      minWidth: 50,
+      label: 'Thao tác',
+      align: 'right',
+      minWidth: 100,
       render: item => {
         return (
           <>
             {!item?.is_visible ? (
-              <ButtonWrapper onClick={() => handleChangeStatusApproved()}>
-                Ẩn
-              </ButtonWrapper>
+              <Stack spacing={1} direction="row" justifyContent="flex-end">
+                <CustomButton
+                  content="Duyệt"
+                  onClick={() => onClickOpenDialogApproved(item)}
+                />
+                <ButtonWrapper onClick={() => handleChangeStatusApproved(item)}>
+                  Xóa
+                </ButtonWrapper>
+              </Stack>
             ) : (
               ''
             )}
@@ -336,42 +387,128 @@ const ClassifiedsBusiness = () => {
         />
       </Box>
     );
+  }, [userBusinessListing, total, watch('offset'), defaultLimit, columns]);
+
+  const optionMessageSelectedRadio = useMemo(() => {
+    return (
+      <>
+        {radioSelected === RadioSelected[1].value ? (
+          <>
+            <FormControl
+              sx={!isMobile ? defaultSx : defaultMaxSx}
+              size={defaultSize}
+            >
+              <InputLabel id="is_invalid ">Chọn lỗi</InputLabel>
+              <Select
+                defaultValue={ErrorType[0].value}
+                value={typeErrorSelected}
+                labelId="is_invalid "
+                label=" Chọn lỗi"
+                onChange={handleChangeTypeError}
+              >
+                {ErrorType.map(item => (
+                  <MenuItem key={item.value} value={item.value}>
+                    {item.label}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+
+            <FormControl
+              sx={!isMobile ? defaultSx : defaultMaxSx}
+              size={defaultSize}
+              required
+            >
+              <TextField
+                error={errorMessage}
+                variant="outlined"
+                id="invalid_message"
+                label="Lỗi"
+                value={valueInvalidMessage}
+                defaultValue={`${ErrorType[0].invalid_message}`}
+                onChange={event => handleChangeInvalidMessage(event)}
+                sx={!isMobile ? defaultSx : defaultMaxSx}
+                size={defaultSize}
+                helperText={!errorMessage ? '' : 'Vui lòng nhập thông tin '}
+              />
+            </FormControl>
+          </>
+        ) : (
+          ''
+        )}
+      </>
+    );
+  }, [radioSelected, typeErrorSelected, valueInvalidMessage, errorMessage]);
+
+  const renderActionApproved = useMemo(() => {
+    return (
+      <>
+        <Stack
+          width={'100%'}
+          direction={!isMobile ? 'row' : 'column'}
+          spacing={2}
+          alignItems={!isMobile ? 'start' : 'center'}
+        >
+          <RadioGroup
+            name="type"
+            row
+            value={radioSelected}
+            defaultValue={ErrorType[0].value}
+            onChange={handleSelectedRadio}
+          >
+            {RadioSelected.map(i => {
+              return (
+                <FormControlLabel
+                  key={i.value}
+                  value={i.value}
+                  control={<Radio />}
+                  label={i.label}
+                />
+              );
+            })}
+          </RadioGroup>
+
+          {optionMessageSelectedRadio}
+        </Stack>
+      </>
+    );
   }, [
-    userBusinessListing,
-    total,
-    watch('offset'),
-    defaultLimit,
-    columns,
-    isOldImage
+    radioSelected,
+    isMobile,
+    typeErrorSelected,
+    valueInvalidMessage,
+    errorMessage
   ]);
 
   const dialogContent = useMemo(() => {
     return (
       <Stack spacing={1}>
-        <Typography>
+        {/* <Typography>
           {!isOldImage
             ? 'Bạn có chắc chắn duyệt thông tin mới không? '
             : 'Bạn có chắc chắn dùng thông tin cũ thay thế thông tin mới không?'}
-        </Typography>
+        </Typography> */}
 
-        <Stack alignItems={'center'} spacing={2}>
-          {!isOldImage
-            ? renderImage(dataApproved?.image, dataApproved?.name, true)
-            : renderImage(
-                dataApproved?.old_image,
-                dataApproved?.old_name,
-                true
-              )}
-        </Stack>
-        <Stack alignItems={'end'}>
+        {renderImage(dataApproved?.image, dataApproved?.name)}
+
+        {renderActionApproved}
+
+        <Stack alignItems={!isMobile ? 'end' : 'center'}>
           <CustomButton
-            content={'Duyệt'}
+            content={'Xác nhận'}
             onClick={() => handleChangeStatusApproved()}
           />
         </Stack>
       </Stack>
     );
-  }, [dataApproved, isMobile, checkedApproved, isOldImage]);
+  }, [
+    dataApproved,
+    isMobile,
+    radioSelected,
+    typeErrorSelected,
+    valueInvalidMessage,
+    errorMessage
+  ]);
 
   const renderTypeOfKeyWork = useMemo(() => {
     return (
@@ -527,7 +664,7 @@ const ClassifiedsBusiness = () => {
         <Stack padding={1}>
           <Dialog
             open={openDialogApproved}
-            maxWidth={'xs'}
+            maxWidth={'md'}
             onClose={onClickCloseDialogApproved}
             fullWidth={isMobile ? false : true}
             fullScreen={isMobile ? true : false}
@@ -549,7 +686,11 @@ const ClassifiedsBusiness = () => {
                   ) : (
                     <div></div>
                   )}
-                  <Typography variant="h6" fontWeight="bold">
+                  <Typography
+                    variant="h6"
+                    fontWeight="bold"
+                    sx={{ padding: '6px 8px' }}
+                  >
                     Duyệt Thông Tin
                   </Typography>
                   <CloseIcon
