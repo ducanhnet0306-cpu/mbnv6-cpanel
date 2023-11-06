@@ -558,8 +558,9 @@ const ClassifiedsBusiness = () => {
               radioSelected === RadioSelected[0].value ? false : errorMessage
             }
             onClick={() => handleChangeStatusApproved()}
+            variant="outlined"
           >
-            {isUpdate ? <p></p> : ' Xác nhận'}
+            Xác nhận
           </ButtonWrapper>
         </Stack>
       </Stack>
