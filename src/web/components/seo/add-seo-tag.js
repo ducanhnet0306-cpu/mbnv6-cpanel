@@ -26,7 +26,7 @@ const defaultSize = 'small';
 const defaultSx = { background: 'white' };
 
 const URL_PREFIX = '/tags/';
-const URL_VIECLAM_PREFIX = '/tags/tim-viec-lam-';
+const URL_VIECLAM_PREFIX = '/tag/';
 
 const URL_PATTERN = /^[^\/].*/;
 
