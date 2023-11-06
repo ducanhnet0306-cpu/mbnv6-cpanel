@@ -54,6 +54,10 @@ const ImageWrapper = styled.div`
   display: flex;
   justify-content: center;
   flex-direction: column;
+  > a {
+    max-width: 100%;
+    height: 100%;
+  }
   ${props => {
     switch (props.$imgSmall) {
       case 'link':
@@ -84,9 +88,6 @@ const ButtonWrapper = styled(LoadingButton)`
   cursor: pointer;
   text-transform: capitalize;
   box-shadow: 5px 5px 20px rgb(0 0 0 / 10%);
-  > p {
-    padding: 12px 8px;
-  }
   ${props => {
     switch (props.$background) {
       case 'blue':
