@@ -54,10 +54,6 @@ const ImageWrapper = styled.div`
   display: flex;
   justify-content: center;
   flex-direction: column;
-  > a {
-    max-width: 100%;
-    height: 100%;
-  }
   ${props => {
     switch (props.$imgSmall) {
       case 'link':
@@ -128,6 +124,11 @@ const RadioSelected = [
   { value: 'approved', label: 'Không Duyệt' }
 ];
 
+const DateTypes = [
+  { label: 'Ngày cập nhật', value: 0 },
+  { label: 'Ngày duyệt', value: 1 }
+];
+
 const ClassifiedsBusiness = () => {
   const isMobile = useIsMobile();
 
@@ -178,7 +179,8 @@ const ClassifiedsBusiness = () => {
     keyword: '',
     keyword_type: keyword_types[0].value,
     offset: 0,
-    limit: defaultLimit
+    limit: defaultLimit,
+    date_type: DateTypes[0].value
   };
 
   const {
@@ -695,6 +697,26 @@ const ClassifiedsBusiness = () => {
               spacing={{ xs: 1, sm: 2, md: 2 }}
               alignItems="center"
             >
+              <FormControl
+                sx={!isMobile ? defaultSx : defaultMaxSx}
+                size={defaultSize}
+              >
+                <InputLabel id="date_type">Loại ngày</InputLabel>
+                <Controller
+                  name="date_type"
+                  control={control}
+                  render={({ field }) => (
+                    <Select {...field} labelId="date_type" label="Loại ngày">
+                      {DateTypes.map(item => (
+                        <MenuItem key={item.value} value={item.value}>
+                          {item.label}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  )}
+                />
+              </FormControl>
+
               <FormControl>
                 <DateFilterForm
                   size={defaultSize}
