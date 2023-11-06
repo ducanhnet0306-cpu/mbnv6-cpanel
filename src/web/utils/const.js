@@ -327,11 +327,11 @@ export const TypesCdrStatistics = {
 };
 
 export const BusinessStatusApprovedTypes = { All: 0, NO: 2, YES: 1 };
-export const BusinessStatusTypes = { All: 2, ISINVALID: 0, INVALID: 1 };
+export const BusinessStatusTypes = { All: 2, VALID: 0, INVALID: 1 };
 
 export const StatusBusiness = [
   { label: 'Tất cả', value: BusinessStatusTypes.All },
-  { label: 'Hợp lệ', value: BusinessStatusTypes.ISINVALID },
+  { label: 'Hợp lệ', value: BusinessStatusTypes.VALID },
   { label: 'Không hợp lệ', value: BusinessStatusTypes.INVALID }
 ];
 
