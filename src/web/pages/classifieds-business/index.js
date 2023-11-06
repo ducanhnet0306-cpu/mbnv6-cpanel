@@ -347,7 +347,9 @@ const ClassifiedsBusiness = () => {
             </a>
           </Link>
         </ImageWrapper>
-        <Typography>{name ? name : ''}</Typography>
+        <Typography variant="subtitle1" fontWeight="bold">
+          {name ? name : ''}
+        </Typography>
       </Stack>
     );
   };
@@ -397,9 +399,8 @@ const ClassifiedsBusiness = () => {
       }
     },
     { id: 'name', label: 'Tên', minWidth: 150 },
-
     {
-      id: 'approved_at',
+      id: 'updated_display',
       label: 'Thời gian cập nhật',
       minWidth: 120
     },
