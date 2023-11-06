@@ -327,11 +327,12 @@ export const TypesCdrStatistics = {
 };
 
 export const BusinessStatusApprovedTypes = { All: 0, NO: 2, YES: 1 };
+export const BusinessStatusTypes = { All: 2, NONDELETED: 0, ISDELETED: 1 };
 
 export const StatusBusiness = [
-  { label: 'Tất cả', value: 0 },
-  { label: 'Hợp lệ', value: false },
-  { label: 'Không hợp lệ', value: true }
+  { label: 'Tất cả', value: BusinessStatusTypes.All },
+  { label: 'Hợp lệ', value: BusinessStatusTypes.NONDELETED },
+  { label: 'Không hợp lệ', value: BusinessStatusTypes.ISDELETED }
 ];
 
 export const StatusApprovedBusiness = [

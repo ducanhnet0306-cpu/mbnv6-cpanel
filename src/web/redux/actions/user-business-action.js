@@ -14,13 +14,25 @@ export const userBusinessAction = {
   },
   CLEAN_MESSAGE: 'USER_BUSINESS_CLEAN_MESSAGE',
   cleanMessage: () => action(userBusinessAction.CLEAN_MESSAGE),
+  getInvalidMessage: {
+    ...createRequestTypes('USER_BUSINESS_GET_INVALID_MESSAGE')
+  },
+  deleteUserBusiness: {
+    ...createRequestTypes('USER_BUSINESS_DELETE')
+  },
+  CLEAN_MESSAGE_DELETE: 'USER_BUSINESS_CLEAN_MESSAGE_DELETE',
+  cleanMessageDelete: () => action(userBusinessAction.CLEAN_MESSAGE_DELETE),
+  CLEAN_MESSAGE_UPDATE: 'USER_BUSINESS_CLEAN_MESSAGE_UPDATE',
+  cleanMessageUpdate: () => action(userBusinessAction.CLEAN_MESSAGE_UPDATE),
   saga: {
     *watchAll() {
       const saga = userBusinessAction.saga;
       const items = [
         saga.watchGetListingUserBusiness,
         saga.watchGetTotalUserBusiness,
-        saga.watchUpdateStatusApproved
+        saga.watchUpdateStatusApproved,
+        saga.watchGetInvalidMessage,
+        saga.watchDeleteUserBusiness
       ];
       yield utilAction.watchAll(items);
     },
@@ -41,6 +53,18 @@ export const userBusinessAction = {
         userBusinessAction.updateStatusApproved.REQUEST,
         updateStatusApproved
       );
+    },
+    *watchGetInvalidMessage() {
+      yield takeEvery(
+        userBusinessAction.getInvalidMessage.REQUEST,
+        getInvalidMessage
+      );
+    },
+    *watchDeleteUserBusiness() {
+      yield takeEvery(
+        userBusinessAction.deleteUserBusiness.REQUEST,
+        deleteUserBusiness
+      );
     }
   }
 };
@@ -54,7 +78,18 @@ const getTotalUserBusiness = utilAction.bind(
   userBusinessAction.getTotalUserBusiness,
   userBusinessServices.getTotalUserBusiness
 );
+
 const updateStatusApproved = utilAction.bind(
   userBusinessAction.updateStatusApproved,
   userBusinessServices.updateStatusApproved
+);
+
+const getInvalidMessage = utilAction.bind(
+  userBusinessAction.getInvalidMessage,
+  userBusinessServices.getInvalidMessage
+);
+
+const deleteUserBusiness = utilAction.bind(
+  userBusinessAction.deleteUserBusiness,
+  userBusinessServices.deleteUserBusiness
 );

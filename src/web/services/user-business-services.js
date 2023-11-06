@@ -11,5 +11,9 @@ export const userBusinessServices = {
   getTotalUserBusiness: p =>
     usePrivateApi().get(`user-business/total?${stringify(p)}`),
   updateStatusApproved: p =>
-    usePrivateApi().put(`user-business/${p.id}/approved`, p)
+    usePrivateApi().put(`user-business/${p.id}/approved`, p),
+  getInvalidMessage: p =>
+    usePrivateApi().get(`user-business/invalid-msg?${stringify(p)}`),
+  deleteUserBusiness: p =>
+    usePrivateApi().delete(`user-business/${p.id}/delete`)
 };

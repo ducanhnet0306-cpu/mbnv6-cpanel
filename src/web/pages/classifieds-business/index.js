@@ -1,5 +1,4 @@
 import {
-  Button,
   Dialog,
   DialogContent,
   DialogTitle,
@@ -32,6 +31,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import {
   DATE_RANGE_TYPES,
   FilterKeys,
+  MSG_TYPES,
   StatusApprovedBusiness,
   StatusBusiness,
   dateOnlyFormat,
@@ -43,6 +43,7 @@ import { thirtyDaysAgo } from 'components/common/date-filter/date';
 import { useDispatch, useSelector } from 'react-redux';
 import { userAction, userBusinessAction } from 'redux/actions';
 import { toast } from 'react-toastify';
+import { LoadingButton } from '@mui/lab';
 
 const defaultSx = { width: 250, background: 'white' };
 const defaultLimit = 100;
@@ -53,6 +54,10 @@ const ImageWrapper = styled.div`
   display: flex;
   justify-content: center;
   flex-direction: column;
+  > a {
+    max-width: 100%;
+    height: 100%;
+  }
   ${props => {
     switch (props.$imgSmall) {
       case 'link':
@@ -68,28 +73,42 @@ const ImageWrapper = styled.div`
     }
   }}
 `;
-const WrapperLink = styled.a`
-  max-width: 100%;
-  height: 100%;
-`;
+
 const ImageContent = styled.img`
   max-width: 100%;
   height: 100%;
   object-fit: cover;
 `;
 
-const ButtonWrapper = styled(Button)`
-  background-color: #d71c1c;
+const ButtonWrapper = styled(LoadingButton)`
   font-size: 14px;
   color: white;
   padding: 5px 7px;
   border-radius: 8px;
   cursor: pointer;
   text-transform: capitalize;
-  &:hover {
-    background-color: #a52b2b;
-    box-shadow: 5px 5px 20px rgb(0 0 0 / 10%);
+  box-shadow: 5px 5px 20px rgb(0 0 0 / 10%);
+  > p {
+    padding: 12px 8px;
   }
+  ${props => {
+    switch (props.$background) {
+      case 'blue':
+        return css`
+          background-color: #1976d2;
+          &:hover {
+            background-color: #0a5999;
+          }
+        `;
+      default:
+        return css`
+          background-color: #d71c1c;
+          &:hover {
+            background-color: #a52b2b;
+          }
+        `;
+    }
+  }}
 `;
 
 const keyword_types = [
@@ -122,31 +141,43 @@ const ClassifiedsBusiness = () => {
   const [dataApproved, setDataApproved] = useState({});
   const [rangeDate, setRangeDate] = useState(defaultRangeDate);
   const [typeErrorSelected, setErrorSelected] = useState('');
-  const [valueInvalidMessage, setInvalidMessage] = useState(ErrorType[0].label);
+  const [valueInvalidMessage, setInvalidMessage] = useState('');
 
   const { compactCpanels } = useSelector(state => state.user);
   const [radioSelected, setRadioSelected] = useState(RadioSelected[1].value);
   const [errorMessage, setErrorMessage] = useState(false);
-
-  const [nvcs, setNvcs] = useState([]);
+  const [nVCS, setNVCS] = useState([]);
 
   const dispatch = useDispatch();
-  const { userBusinessListing, loading, total, message, updateApproved } =
-    useSelector(state => state.userBusiness);
+  const {
+    userBusinessListing,
+    loading,
+    total,
+    message,
+    updateApproved: { loading: isUpdate, message: messageUpdate },
+    sysCodeInvalidMessage,
+    deleteBusiness: { loading: isDelete, message: messageDelete }
+  } = useSelector(state => state.userBusiness);
+
+  const [idDeleted, setIdDeleted] = useState('');
 
   useEffect(() => {
     dispatch(userAction.compactCpanels.request());
   }, []);
 
   useEffect(() => {
+    dispatch(userBusinessAction.getInvalidMessage.request());
+  }, []);
+
+  useEffect(() => {
     const result = compactCpanels.map(item => {
       return { label: item.user_name, value: item.id };
     });
-    setNvcs([...result]);
+    setNVCS([...result]);
   }, [compactCpanels]);
 
   const defaultValues = {
-    is_invalid: StatusBusiness[0].value,
+    status_invalid: StatusBusiness[0].value,
     status_approved: StatusApprovedBusiness[0].value,
     end_date: formatDateTime(Date.now(), dateOnlyFormat),
     start_date: formatDateTime(thirtyDaysAgo, dateOnlyFormat),
@@ -207,6 +238,14 @@ const ClassifiedsBusiness = () => {
     }
   }, [message]);
 
+  useEffect(() => {
+    if (valueInvalidMessage === '' || undefined) {
+      setErrorMessage(true);
+    } else {
+      setErrorMessage(false);
+    }
+  }, [valueInvalidMessage, errorMessage]);
+
   const fetchData = (params, offset, limit) => {
     if (offset <= 0 || undefined) offset = 0;
     setValue('offset', offset);
@@ -237,8 +276,8 @@ const ClassifiedsBusiness = () => {
     setDataApproved({});
 
     setRadioSelected(RadioSelected[1].value);
-    setErrorSelected(ErrorType[0].value);
-    setInvalidMessage(ErrorType[0].label);
+    setErrorSelected('');
+    setInvalidMessage('');
     setErrorMessage(false);
   };
 
@@ -251,20 +290,50 @@ const ClassifiedsBusiness = () => {
     fetchData(data, 0, defaultLimit);
   };
 
+  useEffect(() => {
+    if (messageUpdate?.content) {
+      const { type, content } = messageUpdate;
+      const onClose = () => dispatch(userBusinessAction.cleanMessageUpdate());
+      toast(content, { type, onClose });
+
+      if (messageUpdate.type === MSG_TYPES.SUCCESS) {
+        const dataFilter = JSON.parse(
+          localStorage.getItem(FilterKeys.ClassifiedsBusiness)
+        );
+        fetchData(dataFilter, dataFilter.offset, dataFilter.limit);
+      }
+      onClickCloseDialogApproved();
+    }
+  }, [messageUpdate]);
+
+  useEffect(() => {
+    if (messageDelete?.content) {
+      const { type, content } = messageDelete;
+      const onClose = () => dispatch(userBusinessAction.cleanMessageDelete());
+      toast(content, { type, onClose });
+
+      if (messageDelete.type === MSG_TYPES.SUCCESS) {
+        const dataFilter = JSON.parse(
+          localStorage.getItem(FilterKeys.ClassifiedsBusiness)
+        );
+        fetchData(dataFilter, dataFilter.offset, dataFilter.limit);
+      }
+    }
+  }, [messageDelete]);
+
   const handleChangeStatusApproved = () => {
-    // const params = {
-    //   id: dataApproved?.id,
-    //   is_approved: dataApproved?.is_approved
-    // };
-    // dispatch(userBusinessAction.updateStatusApproved.request(params));
-    // if (updateApproved) {
-    //   const dataFilter = JSON.parse(
-    //     localStorage.getItem(FilterKeys.ClassifiedsBusiness)
-    //   );
-    //   fetchData(dataFilter, dataFilter.offset, dataFilter.limit);
-    //   dispatch(userBusinessAction.cleanMessage());
-    // }
-    // onClickCloseDialogApproved();
+    const params = {
+      id: dataApproved?.id,
+      is_approved: true,
+      is_invalid: radioSelected === RadioSelected[1].value ? true : false
+    };
+
+    const paramsRequest =
+      radioSelected === RadioSelected[1].value
+        ? { ...params, invalid_msg: valueInvalidMessage }
+        : params;
+
+    dispatch(userBusinessAction.updateStatusApproved.request(paramsRequest));
   };
 
   const handleSelectedRadio = (e, value) => {
@@ -272,47 +341,61 @@ const ClassifiedsBusiness = () => {
   };
 
   const handleChangeTypeError = (e, value) => {
-    const type = e.target.value;
-    {
-      type === 0
-        ? setInvalidMessage(ErrorType[0].label)
-        : type
-        ? setInvalidMessage(ErrorType[2].label)
-        : setInvalidMessage(ErrorType[1].label);
-    }
-
+    setInvalidMessage(value?.props.children);
     setErrorSelected(e.target.value);
   };
+
   const handleChangeInvalidMessage = e => {
     setInvalidMessage(e.target.value);
   };
 
-  useEffect(() => {
-    if (valueInvalidMessage === '' || undefined) {
-      setErrorMessage(true);
-    } else {
-      setErrorMessage(false);
-    }
-  }, [valueInvalidMessage, errorMessage]);
+  const handleDeleteUserBusiness = id => {
+    setIdDeleted(id);
+    const params = {
+      id,
+      is_delete: true
+    };
+    dispatch(userBusinessAction.deleteUserBusiness.request(params));
+  };
 
   const renderImage = (image, name) => {
     return (
       <Stack
         direction={!isMobile ? 'row' : 'column'}
         spacing={{ xs: 1, sm: 2, md: 2 }}
-        // alignItems={!isMobile ? 'stretch' : 'center'}
         alignItems={'center'}
         justifyContent={'center'}
       >
         <ImageWrapper $imgSmall="link">
           <Link href={`${image}`} width={'100%'}>
-            <WrapperLink target="_blank">
+            <a target="_blank">
               <ImageContent src={image} />
-            </WrapperLink>
+            </a>
           </Link>
         </ImageWrapper>
         <Typography>{name ? name : ''}</Typography>
       </Stack>
+    );
+  };
+
+  const renderAction = item => {
+    return (
+      <>
+        <Stack spacing={1} direction="row" justifyContent="flex-end">
+          {!item?.is_visible && (
+            <CustomButton
+              content="Duyệt"
+              onClick={() => onClickOpenDialogApproved(item)}
+            ></CustomButton>
+          )}
+          <ButtonWrapper
+            loading={idDeleted === item.id && isDelete}
+            onClick={() => handleDeleteUserBusiness(item?.id)}
+          >
+            {idDeleted === item.id && isDelete ? <></> : 'Xóa'}
+          </ButtonWrapper>
+        </Stack>
+      </>
     );
   };
 
@@ -325,9 +408,17 @@ const ClassifiedsBusiness = () => {
       minWidth: 120,
       render: item => {
         return (
-          <ImageWrapper>
-            {item.image ? <ImageContent src={item.image} /> : <></>}
-          </ImageWrapper>
+          <>
+            {item?.image ? (
+              <>
+                <ImageWrapper>
+                  <ImageContent src={item.image} />
+                </ImageWrapper>
+              </>
+            ) : (
+              ''
+            )}
+          </>
         );
       }
     },
@@ -349,25 +440,7 @@ const ClassifiedsBusiness = () => {
       label: 'Thao tác',
       align: 'right',
       minWidth: 100,
-      render: item => {
-        return (
-          <>
-            {!item?.is_visible ? (
-              <Stack spacing={1} direction="row" justifyContent="flex-end">
-                <CustomButton
-                  content="Duyệt"
-                  onClick={() => onClickOpenDialogApproved(item)}
-                />
-                <ButtonWrapper onClick={() => handleChangeStatusApproved(item)}>
-                  Xóa
-                </ButtonWrapper>
-              </Stack>
-            ) : (
-              ''
-            )}
-          </>
-        );
-      }
+      render: item => renderAction(item)
     }
   ];
 
@@ -395,6 +468,8 @@ const ClassifiedsBusiness = () => {
       <Stack
         spacing={{ xs: 1, sm: 2 }}
         direction={!isMobile ? 'row' : 'column'}
+        alignItems={!isMobile ? 'start' : 'center'}
+        justifyItems={'center'}
       >
         {radioSelected === RadioSelected[1].value ? (
           <>
@@ -404,13 +479,14 @@ const ClassifiedsBusiness = () => {
             >
               <InputLabel id="is_invalid_error ">Chọn lỗi</InputLabel>
               <Select
-                defaultValue={ErrorType[0].value}
+                displayEmpty
                 value={typeErrorSelected}
                 labelId="is_invalid_error"
                 label=" Chọn lỗi"
                 onChange={handleChangeTypeError}
+                size={defaultSize}
               >
-                {ErrorType.map(item => (
+                {sysCodeInvalidMessage.map(item => (
                   <MenuItem key={item.value} value={item.value}>
                     {item.label}
                   </MenuItem>
@@ -424,12 +500,11 @@ const ClassifiedsBusiness = () => {
               required
             >
               <TextField
-                error={errorMessage}
+                error={!!errorMessage}
                 variant="outlined"
                 id="invalid_message"
                 label="Lỗi"
                 value={valueInvalidMessage}
-                defaultValue={`${ErrorType[0].label}`}
                 onChange={event => handleChangeInvalidMessage(event)}
                 sx={!isMobile ? defaultSx : defaultMaxSx}
                 size={defaultSize}
@@ -455,27 +530,32 @@ const ClassifiedsBusiness = () => {
       <>
         <Stack
           direction={!isMobile ? 'row' : 'column'}
-          alignItems={!isMobile ? 'start' : 'center'}
+          justifyContent={!isMobile ? 'start' : 'center'}
+          alignItems={!isMobile ? 'start' : 'stretch'}
         >
-          <RadioGroup
-            name="type"
-            row
-            value={radioSelected}
-            defaultValue={ErrorType[0].value}
-            onChange={handleSelectedRadio}
+          <Stack
+            spacing={{ xs: 1, sm: 2 }}
+            alignItems={!isMobile ? 'start' : 'center'}
+            justifyItems={'center'}
           >
-            {RadioSelected.map(i => {
-              return (
-                <FormControlLabel
-                  key={i.value}
-                  value={i.value}
-                  control={<Radio />}
-                  label={i.label}
-                />
-              );
-            })}
-          </RadioGroup>
-
+            <RadioGroup
+              name="type"
+              row
+              value={radioSelected}
+              onChange={handleSelectedRadio}
+            >
+              {RadioSelected.map(i => {
+                return (
+                  <FormControlLabel
+                    key={i.value}
+                    value={i.value}
+                    control={<Radio />}
+                    label={i.label}
+                  />
+                );
+              })}
+            </RadioGroup>
+          </Stack>
           {optionMessageSelectedRadio}
         </Stack>
       </>
@@ -490,17 +570,22 @@ const ClassifiedsBusiness = () => {
 
   const dialogContent = useMemo(() => {
     return (
-      <Stack spacing={{ xs: 1, sm: 2, md: 2 }} flexWrap="wrap" useFlexGap>
+      <Stack spacing={{ xs: 1, sm: 2, md: 2 }}>
         {renderImage(dataApproved?.image, dataApproved?.name)}
 
         {renderActionApproved}
 
         <Stack alignItems={!isMobile ? 'end' : 'center'}>
-          <CustomButton
-            mt={0}
-            content={'Xác nhận'}
+          <ButtonWrapper
+            $background="blue"
+            loading={isUpdate}
+            disabled={
+              radioSelected === RadioSelected[0].value ? false : errorMessage
+            }
             onClick={() => handleChangeStatusApproved()}
-          />
+          >
+            {isUpdate ? <p></p> : ' Xác nhận'}
+          </ButtonWrapper>
         </Stack>
       </Stack>
     );
@@ -510,7 +595,8 @@ const ClassifiedsBusiness = () => {
     radioSelected,
     typeErrorSelected,
     valueInvalidMessage,
-    errorMessage
+    errorMessage,
+    isUpdate
   ]);
 
   const renderTypeOfKeyWork = useMemo(
@@ -541,7 +627,7 @@ const ClassifiedsBusiness = () => {
                       label="NVCS"
                       value={watch('keyword')}
                       onChange={v => setValue('keyword', v)}
-                      dataSource={nvcs}
+                      dataSource={nVCS}
                       sx={!isMobile ? defaultSx : defaultMaxSx}
                       size={defaultSize}
                     />
@@ -554,7 +640,7 @@ const ClassifiedsBusiness = () => {
       );
     },
     [watch('keyword_type'), isMobile, defaultValues, watch('keyword')],
-    nvcs
+    nVCS
   );
 
   const renderFilterItem = () => {
