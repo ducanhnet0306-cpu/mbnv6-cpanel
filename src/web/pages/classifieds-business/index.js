@@ -128,12 +128,6 @@ const RadioSelected = [
   { value: 'approved', label: 'Không Duyệt' }
 ];
 
-const ErrorType = [
-  { label: 'Tất cả', value: 0 },
-  { label: 'Hợp lệ', value: false },
-  { label: 'Không hợp lệ', value: true }
-];
-
 const ClassifiedsBusiness = () => {
   const isMobile = useIsMobile();
 
@@ -206,25 +200,6 @@ const ClassifiedsBusiness = () => {
       setValue('end_date', rangeDate.endDate);
     }
   }, [rangeDate]);
-
-  useEffect(() => {
-    const dataFilter = JSON.parse(
-      localStorage.getItem(FilterKeys.ClassifiedsBusiness)
-    );
-
-    const paramsData = getValues();
-
-    if (dataFilter) {
-      reset(dataFilter);
-      setRangeDate({
-        ...defaultRangeDate
-      });
-
-      fetchData(dataFilter, dataFilter.offset, dataFilter.limit);
-    } else {
-      fetchData(paramsData, paramsData.offset, paramsData.limit);
-    }
-  }, []);
 
   useEffect(() => {
     return () => dispatch(userBusinessAction.cleanMessage());
