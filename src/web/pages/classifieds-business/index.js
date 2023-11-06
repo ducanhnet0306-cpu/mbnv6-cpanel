@@ -352,8 +352,7 @@ const ClassifiedsBusiness = () => {
   const handleDeleteUserBusiness = id => {
     setIdDeleted(id);
     const params = {
-      id,
-      is_delete: true
+      id
     };
     dispatch(userBusinessAction.deleteUserBusiness.request(params));
   };
