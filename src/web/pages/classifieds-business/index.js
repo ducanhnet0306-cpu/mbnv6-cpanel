@@ -693,14 +693,14 @@ const ClassifiedsBusiness = () => {
                 sx={!isMobile ? defaultSx : defaultMaxSx}
                 size={defaultSize}
               >
-                <InputLabel id="is_invalid">Trạng thái lỗi</InputLabel>
+                <InputLabel id="status_invalid">Trạng thái lỗi</InputLabel>
                 <Controller
-                  name="is_invalid"
+                  name="status_invalid"
                   control={control}
                   render={({ field }) => (
                     <Select
                       {...field}
-                      labelId="is_invalid"
+                      labelId="status_invalid"
                       label="Trạng thái lỗi"
                     >
                       {StatusBusiness.map(item => (
