@@ -15,6 +15,7 @@ import {
 } from '@mui/material';
 import {
   BackdropLoading,
+  Confirmation,
   CustomButton,
   DateFilterForm,
   PhoneInput,
@@ -23,7 +24,7 @@ import {
 } from 'components/common';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
 import Head from 'next/head';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import styled, { css } from 'styled-components';
 import { useIsMobile } from 'hooks';
 import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
@@ -141,7 +142,7 @@ const ClassifiedsBusiness = () => {
 
   const { compactCpanels } = useSelector(state => state.user);
   const [radioSelected, setRadioSelected] = useState(RadioSelected[1].value);
-  const [errorMessage, setErrorMessage] = useState(false);
+
   const [nVCS, setNVCS] = useState([]);
 
   const dispatch = useDispatch();
@@ -152,10 +153,16 @@ const ClassifiedsBusiness = () => {
     message,
     updateApproved: { loading: isUpdate, message: messageUpdate },
     sysCodeInvalidMessage,
-    deleteBusiness: { loading: isDelete, message: messageDelete }
+    deleteBusiness: { message: messageDelete }
   } = useSelector(state => state.userBusiness);
 
   const [idDeleted, setIdDeleted] = useState('');
+
+  const [openConfirmation, setOpenConfirmation] = useState(false);
+
+  const refInput = useRef(null);
+
+  const [isFocus, setFocus] = useState(false);
 
   useEffect(() => {
     dispatch(userAction.compactCpanels.request());
@@ -216,14 +223,6 @@ const ClassifiedsBusiness = () => {
     }
   }, [message]);
 
-  useEffect(() => {
-    if (valueInvalidMessage === '' || undefined) {
-      setErrorMessage(true);
-    } else {
-      setErrorMessage(false);
-    }
-  }, [valueInvalidMessage, errorMessage]);
-
   const fetchData = (params, offset, limit) => {
     if (offset <= 0 || undefined) offset = 0;
     setValue('offset', offset);
@@ -256,7 +255,6 @@ const ClassifiedsBusiness = () => {
     setRadioSelected(RadioSelected[1].value);
     setErrorSelected('');
     setInvalidMessage('');
-    setErrorMessage(false);
   };
 
   const onClickOpenDialogApproved = item => {
@@ -297,7 +295,15 @@ const ClassifiedsBusiness = () => {
         fetchData(dataFilter, dataFilter.offset, dataFilter.limit);
       }
     }
+    onCancelDelete();
   }, [messageDelete]);
+
+  useEffect(() => {
+    if (isFocus) {
+      refInput.current?.focus();
+      refInput.current?.select();
+    }
+  }, [isFocus]);
 
   const handleChangeStatusApproved = () => {
     const params = {
@@ -319,6 +325,7 @@ const ClassifiedsBusiness = () => {
   };
 
   const handleChangeTypeError = (e, value) => {
+    setFocus(true);
     setInvalidMessage(value?.props.children);
     setErrorSelected(e.target.value);
   };
@@ -329,11 +336,25 @@ const ClassifiedsBusiness = () => {
 
   const handleDeleteUserBusiness = id => {
     setIdDeleted(id);
+    setOpenConfirmation(true);
+  };
+
+  const onConfirmDelete = () => {
     const params = {
-      id
+      id: idDeleted
     };
     dispatch(userBusinessAction.deleteUserBusiness.request(params));
   };
+
+  const onCancelDelete = () => {
+    setOpenConfirmation(false);
+  };
+
+  const onFocusInput = e =>
+    e.currentTarget.setSelectionRange(
+      e.currentTarget.value.length,
+      e.currentTarget.value.length
+    );
 
   const renderImage = (image, name) => {
     return (
@@ -367,11 +388,8 @@ const ClassifiedsBusiness = () => {
               onClick={() => onClickOpenDialogApproved(item)}
             ></CustomButton>
           )}
-          <ButtonWrapper
-            loading={idDeleted === item.id && isDelete}
-            onClick={() => handleDeleteUserBusiness(item?.id)}
-          >
-            {idDeleted === item.id && isDelete ? <></> : 'Xóa'}
+          <ButtonWrapper onClick={() => handleDeleteUserBusiness(item?.id)}>
+            Xóa
           </ButtonWrapper>
         </Stack>
       </>
@@ -475,18 +493,22 @@ const ClassifiedsBusiness = () => {
             <FormControl
               sx={!isMobile ? defaultSx : defaultMaxSx}
               size={defaultSize}
-              required
             >
               <TextField
-                error={!!errorMessage}
                 variant="outlined"
                 id="invalid_message"
                 label="Lỗi"
+                type="text"
+                autoFocus
+                inputRef={refInput}
                 value={valueInvalidMessage}
                 onChange={event => handleChangeInvalidMessage(event)}
                 sx={!isMobile ? defaultSx : defaultMaxSx}
                 size={defaultSize}
-                helperText={!errorMessage ? '' : 'Vui lòng nhập thông tin '}
+                onBlur={() => {
+                  setFocus(false);
+                }}
+                onFocus={onFocusInput}
               />
             </FormControl>
           </>
@@ -500,7 +522,10 @@ const ClassifiedsBusiness = () => {
     radioSelected,
     typeErrorSelected,
     valueInvalidMessage,
-    errorMessage
+
+    sysCodeInvalidMessage,
+    refInput,
+    isFocus
   ]);
 
   const renderActionApproved = useMemo(() => {
@@ -543,7 +568,10 @@ const ClassifiedsBusiness = () => {
     isMobile,
     typeErrorSelected,
     valueInvalidMessage,
-    errorMessage
+
+    sysCodeInvalidMessage,
+    optionMessageSelectedRadio,
+    refInput
   ]);
 
   const dialogContent = useMemo(() => {
@@ -558,7 +586,11 @@ const ClassifiedsBusiness = () => {
             $background="blue"
             loading={isUpdate}
             disabled={
-              radioSelected === RadioSelected[0].value ? false : errorMessage
+              radioSelected === RadioSelected[0].value
+                ? false
+                : valueInvalidMessage === ''
+                ? true
+                : false
             }
             onClick={() => handleChangeStatusApproved()}
             variant="outlined"
@@ -574,8 +606,8 @@ const ClassifiedsBusiness = () => {
     radioSelected,
     typeErrorSelected,
     valueInvalidMessage,
-    errorMessage,
-    isUpdate
+    isUpdate,
+    refInput
   ]);
 
   const renderTypeOfKeyWork = useMemo(
@@ -752,6 +784,7 @@ const ClassifiedsBusiness = () => {
         }
       >
         <BackdropLoading loading={loading} />
+
         {renderFilterItem()}
         {renderTableListing}
       </Page>
@@ -799,6 +832,17 @@ const ClassifiedsBusiness = () => {
             </Stack>
           </Dialog>
         </Stack>
+      )}
+
+      {openConfirmation && (
+        <Confirmation
+          title="Xác nhận xóa"
+          content="Bạn chắc chắn muốn xóa chứ?"
+          open={openConfirmation}
+          data={idDeleted}
+          onConfirm={onConfirmDelete}
+          onCancel={onCancelDelete}
+        />
       )}
     </>
   );
