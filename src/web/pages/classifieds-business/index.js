@@ -425,7 +425,7 @@ const ClassifiedsBusiness = () => {
       label: 'Thời gian cập nhật',
       minWidth: 120
     },
-    { id: 'approved_by', label: 'Người duyệt', minWidth: 120 },
+    { id: 'approved_name', label: 'Người duyệt', minWidth: 120 },
     {
       id: 'approved_at_display',
       label: 'Thời gian duyệt',
