@@ -2,14 +2,16 @@ import { MSG_TYPES, DEFAULT_MSG } from 'utils';
 import { locationManageAction } from '../actions/location-manage-action';
 
 export const initialState = {
-  total: 0,
-  locations: [],
-  locationsByDistrictId: [],
-  loading: false,
-  message: {
-    type: null,
-    content: null
-  }
+  getLocationManage: {
+    total: 0,
+    locations: [],
+    loading: false,
+    message: {
+      type: null,
+      content: null
+    }
+  },
+  getLocationByDistrictId: { locationsByDistrictId: [] }
 };
 
 export default function locationManageReducer(state = initialState, action) {
@@ -20,8 +22,11 @@ export default function locationManageReducer(state = initialState, action) {
     case locationManageAction.getTotalLocations.REQUEST: {
       return {
         ...state,
-        loading: true,
-        message: { ...DEFAULT_MSG }
+        getLocationManage: {
+          ...state.getLocationManage,
+          loading: true,
+          message: { ...DEFAULT_MSG }
+        }
       };
     }
 
@@ -29,17 +34,24 @@ export default function locationManageReducer(state = initialState, action) {
       const { total } = response;
       return {
         ...state,
-        total: total,
-        loading: false
+        getLocationManage: {
+          ...state.getLocationManage,
+          total: total,
+          loading: false
+        }
       };
     }
 
     case locationManageAction.getTotalLocations.FAILURE: {
       return {
-        ...initialState,
-        message: {
-          type: null,
-          content: null
+        ...state,
+        getLocationManage: {
+          ...state.getLocationManage,
+          loading: false,
+          message: {
+            type: null,
+            content: null
+          }
         }
       };
     }
@@ -48,9 +60,12 @@ export default function locationManageReducer(state = initialState, action) {
     case locationManageAction.getLocations.REQUEST: {
       return {
         ...state,
-        locations: [],
-        loading: true,
-        message: { ...DEFAULT_MSG }
+        getLocationManage: {
+          ...state.getLocationManage,
+          locations: [],
+          loading: true,
+          message: { ...DEFAULT_MSG }
+        }
       };
     }
 
@@ -62,17 +77,24 @@ export default function locationManageReducer(state = initialState, action) {
       }));
       return {
         ...state,
-        locations: results,
-        loading: false
+        getLocationManage: {
+          ...state.getLocationManage,
+          locations: results,
+          loading: false
+        }
       };
     }
 
     case locationManageAction.getLocations.FAILURE: {
       return {
-        ...initialState,
-        message: {
-          type: MSG_TYPES.ERROR,
-          content: error?.message
+        ...state,
+        getLocationManage: {
+          ...state.getLocationManage,
+          loading: false,
+          message: {
+            type: MSG_TYPES.ERROR,
+            content: error?.message
+          }
         }
       };
     }
@@ -81,24 +103,33 @@ export default function locationManageReducer(state = initialState, action) {
     case locationManageAction.getLocationsByDistrictId.REQUEST: {
       return {
         ...state,
-        locationsByDistrictId: [],
-        message: { ...DEFAULT_MSG }
+        getLocationByDistrictId: {
+          ...state.getLocationByDistrictId,
+          locationsByDistrictId: [],
+          message: { ...DEFAULT_MSG }
+        }
       };
     }
 
     case locationManageAction.getLocationsByDistrictId.SUCCESS: {
       return {
         ...state,
-        locationsByDistrictId: response
+        getLocationByDistrictId: {
+          ...state.getLocationByDistrictId,
+          locationsByDistrictId: response
+        }
       };
     }
 
     case locationManageAction.getLocationsByDistrictId.FAILURE: {
       return {
-        ...initialState,
-        message: {
-          type: MSG_TYPES.ERROR,
-          content: error?.message
+        ...state,
+        getLocationByDistrictId: {
+          ...state.getLocationByDistrictId,
+          message: {
+            type: MSG_TYPES.ERROR,
+            content: error?.message
+          }
         }
       };
     }
