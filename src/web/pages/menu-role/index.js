@@ -83,6 +83,7 @@ const MenuRole = () => {
   useEffect(() => {
     if (items) {
       setTypeRole(items[0]?.id);
+      setIdRoleCurrent(items[0]?.id);
     }
   }, [items]);
 
@@ -317,7 +318,15 @@ const MenuRole = () => {
         </Box>
       </>
     );
-  }, [typeRole, isMobile, items, listIdUpdate, isDisable, isUpdate]);
+  }, [
+    typeRole,
+    isMobile,
+    items,
+    listIdUpdate,
+    isDisable,
+    isUpdate,
+    idRoleCurrent
+  ]);
 
   const ItemMenuOfTree = ({ item, index }) => {
     const labelItem = item?.name ? `${item?.name} ` : '';
