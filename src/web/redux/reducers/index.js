@@ -77,6 +77,7 @@ import userTaskStatisticsReducer from './user-task-statistics-reducer';
 import cdrsReducer from './cdrs-reducer';
 import cdrStatisticsReducer from './cdr-statistics-reducers';
 import userBusinessReducer from './user-business-reducer';
+import menuRoleReducer from './menu-role-reducer';
 
 const rootReducer = combineReducers({
   city: cityReducer,
@@ -156,7 +157,8 @@ const rootReducer = combineReducers({
   userTaskStatistics: userTaskStatisticsReducer,
   cdrs: cdrsReducer,
   cdrStatistics: cdrStatisticsReducer,
-  userBusiness: userBusinessReducer
+  userBusiness: userBusinessReducer,
+  menuRole: menuRoleReducer
 });
 
 export default rootReducer;
