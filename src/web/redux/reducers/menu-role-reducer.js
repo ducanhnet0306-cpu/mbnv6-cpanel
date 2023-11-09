@@ -24,11 +24,10 @@ function menuRoleReducer(state = initialState, action) {
     }
 
     case menuRoleAction.getStatusUsingMenuByRole.SUCCESS: {
-      const { items } = response;
       return {
         ...state,
         loading: false,
-        listOfStatusUsingMenu: items
+        listOfStatusUsingMenu: response
       };
     }
     case menuRoleAction.getStatusUsingMenuByRole.FAILURE: {

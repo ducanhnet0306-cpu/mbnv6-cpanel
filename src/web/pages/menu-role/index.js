@@ -15,7 +15,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useIsMobile } from 'hooks';
 import { useDispatch, useSelector } from 'react-redux';
 import { menuRoleAction, roleAction } from 'redux/actions';
-import { BackdropLoading, CustomButton } from 'components/common';
+import { BackdropLoading } from 'components/common';
 import { LoadingButton, TreeItem, TreeView } from '@mui/lab';
 import AddIcon from '@mui/icons-material/Add';
 import HorizontalRuleIcon from '@mui/icons-material/HorizontalRule';
@@ -99,11 +99,11 @@ const MenuRole = () => {
 
   const menusStatusFormApi = () => {
     const result = listMenus.map(menu => {
-      const matchedStatus = listOfStatusUsingMenu.find(s => s === menu.id);
+      const matchedStatus = listOfStatusUsingMenu?.find(s => s === menu.id);
 
       if (menu?.subMenu) {
         const updatedSubMenu = menu?.subMenu.map(sub => {
-          const subMatchedStatus = listOfStatusUsingMenu.find(
+          const subMatchedStatus = listOfStatusUsingMenu?.find(
             s => s === sub.id
           );
 
