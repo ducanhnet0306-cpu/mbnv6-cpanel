@@ -117,9 +117,7 @@ const MenuRole = () => {
         return {
           ...menu,
           subMenu: updatedSubMenu,
-          is_checked: updatedSubMenu.every(i =>
-            i.is_checked ? true : matchedStatus ? true : false
-          )
+          is_checked: updatedSubMenu.every(i => (i.is_checked ? true : false))
         };
       }
 
