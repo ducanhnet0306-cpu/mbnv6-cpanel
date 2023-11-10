@@ -40,6 +40,7 @@ const ButtonWrapper = styled(LoadingButton)`
     background-color: #0a5999;
   }
 `;
+
 const MenuRole = () => {
   const isMobile = useIsMobile();
   const dispatch = useDispatch();
@@ -141,6 +142,7 @@ const MenuRole = () => {
       toast(content, { type, onClose });
       if (messageUpdate.type === MSG_TYPES.SUCCESS) {
         handleGetListStatusByChangeTypeRole(idRoleCurrent);
+        revertDefaultHandel();
       }
     }
   }, [messageUpdate]);
@@ -165,7 +167,6 @@ const MenuRole = () => {
   };
 
   const handleChangeTypeRole = (e, value) => {
-    console.log('e.target.value, ', e.target.value);
     setTypeRole(e.target.value);
     setIdRoleCurrent(e.target.value);
     handleGetListStatusByChangeTypeRole(e.target.value);
@@ -188,9 +189,10 @@ const MenuRole = () => {
   };
 
   const handleSelectedChecked = (e, value) => {
+    const idChecked = e.target.name;
     setIsDisable(false);
     const menus = listMenusHadStatus.map(menu => {
-      const matchedStatus = +selected[0] === menu.id;
+      const matchedStatus = +idChecked === menu.id;
       if (matchedStatus) {
         if (menu?.subMenu) {
           const updatedSubMenu = menu?.subMenu.map(sub => {
@@ -209,7 +211,7 @@ const MenuRole = () => {
       } else {
         if (menu?.subMenu) {
           const updatedSubMenu = menu?.subMenu.map(sub => {
-            const sameId = sub.id === +selected[0];
+            const sameId = sub.id === +idChecked;
 
             return {
               ...sub,
@@ -265,7 +267,6 @@ const MenuRole = () => {
   };
 
   const handelUpdateStatus = () => {
-    revertDefaultHandel();
     const params = {
       list_menu_id: listIdUpdate,
       role_id: idRoleCurrent
