@@ -83,7 +83,8 @@ const seo_template_types = [
 const keyword_types = [
   { value: 'url', label: 'Url' },
   { value: 'name', label: 'Name' },
-  { value: 'hashurl', label: 'HashUrl' }
+  { value: 'hashurl', label: 'HashUrl' },
+  { value: 'urllike', label: 'Url Like' }
 ];
 
 const site_ids = [
