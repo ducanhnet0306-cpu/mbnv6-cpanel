@@ -15,8 +15,8 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useIsMobile } from 'hooks';
 import { useDispatch, useSelector } from 'react-redux';
 import { menuRoleAction, roleAction } from 'redux/actions';
-import { BackdropLoading } from 'components/common';
-import { LoadingButton, TreeItem, TreeView } from '@mui/lab';
+import { BackdropLoading, CustomTreeItem } from 'components/common';
+import { LoadingButton, TreeView } from '@mui/lab';
 import AddIcon from '@mui/icons-material/Add';
 import HorizontalRuleIcon from '@mui/icons-material/HorizontalRule';
 import { toast } from 'react-toastify';
@@ -334,7 +334,7 @@ const MenuRole = () => {
     const urlItem = item?.url ? `${item?.url}` : '';
     return (
       <>
-        <TreeItem
+        <CustomTreeItem
           key={index}
           nodeId={`${item?.id}`}
           label={
@@ -376,7 +376,7 @@ const MenuRole = () => {
               ))}
             </>
           )}
-        </TreeItem>
+        </CustomTreeItem>
       </>
     );
   };
