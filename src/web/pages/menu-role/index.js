@@ -181,7 +181,6 @@ const MenuRole = () => {
   };
 
   const handleToggle = (event, nodeIds) => {
-    console.log('event');
     setExpanded(nodeIds);
   };
 
