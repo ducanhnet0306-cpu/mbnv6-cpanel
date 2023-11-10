@@ -180,8 +180,6 @@ const ClassifiedsBusiness = () => {
   }, [compactCpanels]);
 
   const defaultValues = {
-    status_invalid: StatusBusiness[0].value,
-    status_approved: StatusApprovedBusiness[0].value,
     end_date: formatDateTime(Date.now(), dateOnlyFormat),
     start_date: formatDateTime(thirtyDaysAgo, dateOnlyFormat),
     keyword: '',
@@ -226,17 +224,29 @@ const ClassifiedsBusiness = () => {
   const fetchData = (params, offset, limit) => {
     if (offset <= 0 || undefined) offset = 0;
     setValue('offset', offset);
+
     const builtParams = {
-      ...params,
-      offset: offset,
-      limit: limit
+      end_date: params?.end_date,
+      start_date: params?.start_date,
+      keyword: params?.keyword,
+      keyword_type: params?.keyword_type,
+      date_type: params?.date_type,
+      offset: params?.offset,
+      limit: params.limit,
+      status_approved: watch('status_approved')
     };
-    dispatch(userBusinessAction.getListingUserBusiness.request(builtParams));
-    dispatch(userBusinessAction.getTotalUserBusiness.request(builtParams));
+
+    const newParams =
+      StatusApprovedBusiness[0].value === watch('status_approved')
+        ? { ...builtParams, status_invalid: watch('status_invalid') }
+        : builtParams;
+
+    dispatch(userBusinessAction.getListingUserBusiness.request(newParams));
+    dispatch(userBusinessAction.getTotalUserBusiness.request(newParams));
 
     localStorage.setItem(
       FilterKeys.ClassifiedsBusiness,
-      JSON.stringify(builtParams)
+      JSON.stringify(newParams)
     );
   };
 
@@ -420,6 +430,7 @@ const ClassifiedsBusiness = () => {
       }
     },
     { id: 'name', label: 'Tên', minWidth: 150 },
+    { id: 'invalid_message', label: 'Nội dung lỗi', minWidth: 150 },
     {
       id: 'updated_display',
       label: 'Thời gian cập nhật',
@@ -654,6 +665,62 @@ const ClassifiedsBusiness = () => {
     nVCS
   );
 
+  const renderFilterStatusBusiness = useMemo(() => {
+    return (
+      <>
+        <FormControl
+          sx={!isMobile ? defaultSx : defaultMaxSx}
+          size={defaultSize}
+        >
+          <InputLabel id="status_approved_label">Trạng thái duyệt</InputLabel>
+          <Controller
+            name="status_approved"
+            control={control}
+            render={({ field }) => (
+              <Select
+                {...field}
+                labelId="status_approved_label"
+                label="Trạng thái duyệt"
+              >
+                {StatusApprovedBusiness.map(item => (
+                  <MenuItem key={item.value} value={item.value}>
+                    {item.label}
+                  </MenuItem>
+                ))}
+              </Select>
+            )}
+          />
+        </FormControl>
+        {StatusApprovedBusiness[0].value === watch('status_approved') && (
+          <FormControl
+            sx={!isMobile ? defaultSx : defaultMaxSx}
+            size={defaultSize}
+          >
+            <InputLabel id="status_invalid">Trạng thái lỗi</InputLabel>
+            <Controller
+              name="status_invalid"
+              defaultValue={StatusBusiness[0].value}
+              control={control}
+              render={({ field }) => (
+                <Select
+                  {...field}
+                  labelId="status_invalid"
+                  label="Trạng thái lỗi"
+                >
+                  {StatusBusiness.map(item => (
+                    <MenuItem key={item.value} value={item.value}>
+                      {item.label}
+                    </MenuItem>
+                  ))}
+                </Select>
+              )}
+            />
+          </FormControl>
+        )}
+      </>
+    );
+  }, [watch('status_approved'), isMobile, defaultValues]);
+
   const renderFilterItem = () => {
     return (
       <Box fullWidth>
@@ -672,58 +739,9 @@ const ClassifiedsBusiness = () => {
                 sx={!isMobile ? defaultSx : defaultMaxSx}
                 size={defaultSize}
               />
-
               {renderTypeOfKeyWork}
 
-              <FormControl
-                sx={!isMobile ? defaultSx : defaultMaxSx}
-                size={defaultSize}
-              >
-                <InputLabel id="status_approved_label">
-                  Trạng thái duyệt
-                </InputLabel>
-                <Controller
-                  name="status_approved"
-                  control={control}
-                  render={({ field }) => (
-                    <Select
-                      {...field}
-                      labelId="status_approved_label"
-                      label="Trạng thái duyệt"
-                    >
-                      {StatusApprovedBusiness.map(item => (
-                        <MenuItem key={item.value} value={item.value}>
-                          {item.label}
-                        </MenuItem>
-                      ))}
-                    </Select>
-                  )}
-                />
-              </FormControl>
-
-              <FormControl
-                sx={!isMobile ? defaultSx : defaultMaxSx}
-                size={defaultSize}
-              >
-                <InputLabel id="status_invalid">Trạng thái lỗi</InputLabel>
-                <Controller
-                  name="status_invalid"
-                  control={control}
-                  render={({ field }) => (
-                    <Select
-                      {...field}
-                      labelId="status_invalid"
-                      label="Trạng thái lỗi"
-                    >
-                      {StatusBusiness.map(item => (
-                        <MenuItem key={item.value} value={item.value}>
-                          {item.label}
-                        </MenuItem>
-                      ))}
-                    </Select>
-                  )}
-                />
-              </FormControl>
+              {renderFilterStatusBusiness}
             </Stack>
             <Stack
               direction={!isMobile ? 'row' : 'column'}
