@@ -175,12 +175,13 @@ const MenuRole = () => {
 
   const handleGetListStatusByChangeTypeRole = id => {
     const params = {
-      role_id: id
+      id
     };
     dispatch(menuRoleAction.getStatusUsingMenuByRole.request(params));
   };
 
   const handleToggle = (event, nodeIds) => {
+    console.log('event');
     setExpanded(nodeIds);
   };
 
