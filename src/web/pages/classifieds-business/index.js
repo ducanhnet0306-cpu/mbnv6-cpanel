@@ -45,6 +45,8 @@ import { useDispatch, useSelector } from 'react-redux';
 import { userAction, userBusinessAction } from 'redux/actions';
 import { toast } from 'react-toastify';
 import { LoadingButton } from '@mui/lab';
+import { stringify } from 'query-string';
+import { useRouter } from 'next/router';
 
 const defaultSx = { width: 250, background: 'white' };
 const defaultLimit = 100;
@@ -133,7 +135,7 @@ const DateTypes = [
 
 const ClassifiedsBusiness = () => {
   const isMobile = useIsMobile();
-
+  const router = useRouter();
   const [openDialogApproved, setDialogApproved] = useState(false);
   const [dataApproved, setDataApproved] = useState({});
   const [rangeDate, setRangeDate] = useState(defaultRangeDate);
@@ -366,6 +368,15 @@ const ClassifiedsBusiness = () => {
       e.currentTarget.value.length
     );
 
+  const handelLinkToUpdateClassifiedsBusiness = item => {
+    router.push({
+      pathname: '/classifieds-business/update',
+      hash: stringify({
+        id: item.id
+      })
+    });
+  };
+
   const renderImage = (image, name) => {
     return (
       <Stack
@@ -395,7 +406,7 @@ const ClassifiedsBusiness = () => {
           {!item?.is_visible && (
             <CustomButton
               content="Duyệt"
-              onClick={() => onClickOpenDialogApproved(item)}
+              onClick={() => handelLinkToUpdateClassifiedsBusiness(item)}
             ></CustomButton>
           )}
           <ButtonWrapper onClick={() => handleDeleteUserBusiness(item?.id)}>

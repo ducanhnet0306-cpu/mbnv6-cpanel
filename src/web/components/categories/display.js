@@ -244,7 +244,7 @@ const columns = [
 ];
 
 const DisplayCategories = () => {
-  // Init.
+  // Init
   const router = useRouter();
 
   const dispatch = useDispatch();
