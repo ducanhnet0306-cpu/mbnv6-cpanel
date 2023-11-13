@@ -113,6 +113,7 @@ const UpdateClassifiedsBusiness = () => {
           onBackToList();
         } else {
           getNewDetailForPathname(idNext);
+          convertDefaultValue();
         }
       }
     }
@@ -125,6 +126,12 @@ const UpdateClassifiedsBusiness = () => {
         id: id
       })
     });
+  };
+
+  const convertDefaultValue = () => {
+    setInvalidMessage('');
+    setRadioSelectedImage(RadioSelectedImage[1].value);
+    setRadioSelectedName(RadioSelectedName[1].value);
   };
 
   const handleChangeStatusApproved = () => {
@@ -153,7 +160,13 @@ const UpdateClassifiedsBusiness = () => {
         <ImageWrapperUpdate>
           <Link href={`${image}`}>
             <a target="_blank">
-              <ImageContentUpdate src={image} />
+              <ImageContentUpdate
+                src={
+                  image === 'default_image'
+                    ? '/images/default_image.png'
+                    : image
+                }
+              />
             </a>
           </Link>
         </ImageWrapperUpdate>
