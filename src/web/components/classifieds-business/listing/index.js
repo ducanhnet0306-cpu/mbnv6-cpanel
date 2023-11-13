@@ -224,13 +224,12 @@ const ListingClassifiedsBusiness = () => {
     return (
       <>
         <Stack spacing={1} direction="row" justifyContent="flex-end">
-          {/* {!item?.is_approved && (
-           
-          )} */}
-          <CustomButton
-            content="Duyệt"
-            onClick={() => handelLinkToUpdateClassifiedsBusiness(item)}
-          ></CustomButton>
+          {!item?.is_approved && (
+            <CustomButton
+              content="Duyệt"
+              onClick={() => handelLinkToUpdateClassifiedsBusiness(item)}
+            ></CustomButton>
+          )}
           <ButtonWrapper onClick={() => handleDeleteUserBusiness(item?.id)}>
             Xóa
           </ButtonWrapper>
