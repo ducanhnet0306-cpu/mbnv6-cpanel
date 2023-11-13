@@ -35,7 +35,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { userAction, userBusinessAction } from 'redux/actions';
 import { toast } from 'react-toastify';
 
-import { stringify } from 'query-string';
+import { parse, stringify } from 'query-string';
 import { useRouter } from 'next/router';
 import { ButtonWrapper, ImageListing, ImageWrapperListing } from '../style';
 
@@ -87,6 +87,15 @@ const ListingClassifiedsBusiness = () => {
 
   useEffect(() => {
     dispatch(userBusinessAction.getInvalidMessage.request());
+  }, []);
+
+  useEffect(() => {
+    const paramsPath = parse(location.hash, {
+      parseNumbers: true
+    });
+    if (Object.keys(paramsPath).length >= 7) {
+      fetchData(paramsPath);
+    }
   }, []);
 
   useEffect(() => {
@@ -159,6 +168,16 @@ const ListingClassifiedsBusiness = () => {
         ? { ...builtParams, status_invalid: watch('status_invalid') }
         : builtParams;
 
+    router.push(
+      {
+        pathname: '/classifieds-business',
+        hash: stringify(newParams)
+      },
+      undefined,
+      {
+        shallow: true
+      }
+    );
     dispatch(userBusinessAction.getListingUserBusiness.request(newParams));
     dispatch(userBusinessAction.getTotalUserBusiness.request(newParams));
 
