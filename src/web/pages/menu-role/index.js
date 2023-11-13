@@ -99,16 +99,16 @@ const MenuRole = () => {
   }, [listMenus, statusUsingMenu]);
 
   const statusMenusFormApi = (array, arrayStatus) => {
-    const newArray = array.map(menu => {
-      const hadChecked = arrayStatus.includes(menu.id);
+    const newArray = array?.map(menu => {
+      const hadChecked = arrayStatus?.includes(menu.id);
 
-      if (menu.subMenu) {
-        const subNewMenu = statusMenusFormApi(menu.subMenu, arrayStatus);
+      if (menu?.subMenu) {
+        const subNewMenu = statusMenusFormApi(menu?.subMenu, arrayStatus);
 
         return {
           ...menu,
           subMenu: subNewMenu,
-          is_checked: subNewMenu.every(i => (i.is_checked ? true : false))
+          is_checked: subNewMenu?.every(i => (i?.is_checked ? true : false))
         };
       }
 
@@ -145,7 +145,7 @@ const MenuRole = () => {
       }
 
       if (checkedMenu) {
-        ids.push(menu.id);
+        ids.push(menu?.id);
       }
     });
 
@@ -188,7 +188,7 @@ const MenuRole = () => {
         return {
           ...sub,
           subMenu: resultMenu,
-          is_checked: resultMenu.every(item => item.is_checked)
+          is_checked: resultMenu?.every(item => item?.is_checked)
         };
       }
       return {
@@ -201,7 +201,7 @@ const MenuRole = () => {
   };
 
   const getHasCheckMenus = (array, id, value) => {
-    const newArray = array.map(menu => {
+    const newArray = array?.map(menu => {
       if (menu?.id === id) {
         if (menu?.subMenu) {
           return {
@@ -220,12 +220,12 @@ const MenuRole = () => {
           return {
             ...menu,
             subMenu: newSub,
-            is_checked: newSub.every(i => i.is_checked)
+            is_checked: newSub.every(i => i?.is_checked)
           };
         }
         return {
           ...menu,
-          is_checked: menu.is_checked
+          is_checked: menu?.is_checked
         };
       }
     });
@@ -249,14 +249,14 @@ const MenuRole = () => {
   };
 
   const setAllStatusHasCheck = array => {
-    const newArray = array.map(menu => {
-      if (menu.subMenu) {
-        const subNewMenu = setAllStatusHasCheck(menu.subMenu);
+    const newArray = array?.map(menu => {
+      if (menu?.subMenu) {
+        const subNewMenu = setAllStatusHasCheck(menu?.subMenu);
 
         return {
           ...menu,
           subMenu: subNewMenu,
-          is_checked: subNewMenu.every(i => (i.is_checked ? true : false))
+          is_checked: subNewMenu.every(i => (i?.is_checked ? true : false))
         };
       }
 
