@@ -48,7 +48,7 @@ const MenuRole = () => {
   const roleState = useSelector(state => state.role);
   const { getMenu: listMenus } = useSelector(state => state.menu);
   const {
-    listOfStatusUsingMenu,
+    statusUsingMenu,
     loading,
     updateStatus: { loading: isUpdate, message: messageUpdate }
   } = useSelector(state => state.menuRole);
@@ -60,11 +60,11 @@ const MenuRole = () => {
   const [typeRole, setTypeRole] = useState('');
   const [expanded, setExpanded] = useState([]);
   const [selected, setSelected] = useState([]);
-  const [listMenusHadStatus, setListMenusHadStatus] = useState([]);
-  const [checkedAll, setCheckedAll] = useState(false);
-  const [listIdUpdate, setListIdUpdate] = useState([]);
+  const [hasStatusMenus, setHasStatusMenus] = useState([]);
+  const [isCheckAll, setIsCheckAll] = useState(false);
+  const [updateIds, setUpdateIds] = useState([]);
   const [isDisable, setIsDisable] = useState(true);
-  const [idRoleCurrent, setIdRoleCurrent] = useState();
+  const [currentRoleId, setCurrentRoleId] = useState();
 
   useEffect(() => {
     return () => dispatch(menuRoleAction.cleanMessage());
@@ -84,26 +84,26 @@ const MenuRole = () => {
   useEffect(() => {
     if (items) {
       setTypeRole(items[0]?.id);
-      setIdRoleCurrent(items[0]?.id);
+      setCurrentRoleId(items[0]?.id);
     }
   }, [items]);
 
   useEffect(() => {
     if (items[0]?.id) {
-      handleGetListStatusByChangeTypeRole(items[0]?.id);
+      getStatusIdsByTypeRole(items[0]?.id);
     }
   }, [items[0]?.id]);
 
   useEffect(() => {
-    setListMenusHadStatus(menusStatusFormApi(listMenus, listOfStatusUsingMenu));
-  }, [listMenus, listOfStatusUsingMenu]);
+    setHasStatusMenus(statusMenusFormApi(listMenus, statusUsingMenu));
+  }, [listMenus, statusUsingMenu]);
 
-  const menusStatusFormApi = (array, arrayStatus) => {
+  const statusMenusFormApi = (array, arrayStatus) => {
     const newArray = array.map(menu => {
       const hadChecked = arrayStatus.includes(menu.id);
 
       if (menu.subMenu) {
-        const subNewMenu = menusStatusFormApi(menu.subMenu, arrayStatus);
+        const subNewMenu = statusMenusFormApi(menu.subMenu, arrayStatus);
 
         return {
           ...menu,
@@ -122,8 +122,8 @@ const MenuRole = () => {
   };
 
   useEffect(() => {
-    setListIdUpdate(getListIdsHadChecked(listMenusHadStatus, []));
-  }, [listMenusHadStatus]);
+    setUpdateIds(getHasCheckIds(hasStatusMenus, []));
+  }, [hasStatusMenus]);
 
   useEffect(() => {
     if (messageUpdate?.content) {
@@ -131,17 +131,17 @@ const MenuRole = () => {
       const onClose = () => dispatch(menuRoleAction.cleanMessageUpdate());
       toast(content, { type, onClose });
       if (messageUpdate.type === MSG_TYPES.SUCCESS) {
-        handleGetListStatusByChangeTypeRole(idRoleCurrent);
+        getStatusIdsByTypeRole(currentRoleId);
         revertDefaultHandel();
       }
     }
   }, [messageUpdate]);
 
-  const getListIdsHadChecked = (array, ids) => {
+  const getHasCheckIds = (array, ids) => {
     array.map(menu => {
       const checkedMenu = menu?.is_checked;
       if (menu?.subMenu) {
-        getListIdsHadChecked(menu?.subMenu, ids);
+        getHasCheckIds(menu?.subMenu, ids);
       }
 
       if (checkedMenu) {
@@ -154,12 +154,12 @@ const MenuRole = () => {
 
   const handleChangeTypeRole = (e, value) => {
     setTypeRole(e.target.value);
-    setIdRoleCurrent(e.target.value);
-    handleGetListStatusByChangeTypeRole(e.target.value);
+    setCurrentRoleId(e.target.value);
+    getStatusIdsByTypeRole(e.target.value);
     revertDefaultHandel();
   };
 
-  const handleGetListStatusByChangeTypeRole = id => {
+  const getStatusIdsByTypeRole = id => {
     const params = {
       id
     };
@@ -174,17 +174,17 @@ const MenuRole = () => {
     setSelected(nodeIds);
   };
 
-  const handleSelectedChecked = (e, value) => {
+  const handleHasCheck = (e, value) => {
     const idChecked = e.target.name;
     setIsDisable(false);
-    const menus = checkIdFromArray(listMenusHadStatus, +idChecked, value);
-    setListMenusHadStatus(menus);
+    const menus = getHasCheckMenus(hasStatusMenus, +idChecked, value);
+    setHasStatusMenus(menus);
   };
 
-  const updateCheckedActionSubMenu = (array, value) => {
+  const getHasCheckSubMenus = (array, value) => {
     const result = array?.map(sub => {
       if (sub?.subMenu) {
-        const resultMenu = updateCheckedActionSubMenu(sub?.subMenu, value);
+        const resultMenu = getHasCheckSubMenus(sub?.subMenu, value);
         return {
           ...sub,
           subMenu: resultMenu,
@@ -200,13 +200,13 @@ const MenuRole = () => {
     return result;
   };
 
-  const checkIdFromArray = (array, id, value) => {
+  const getHasCheckMenus = (array, id, value) => {
     const newArray = array.map(menu => {
       if (menu?.id === id) {
         if (menu?.subMenu) {
           return {
             ...menu,
-            subMenu: updateCheckedActionSubMenu(menu?.subMenu, value),
+            subMenu: getHasCheckSubMenus(menu?.subMenu, value),
             is_checked: value
           };
         }
@@ -216,7 +216,7 @@ const MenuRole = () => {
         };
       } else {
         if (menu?.subMenu) {
-          const newSub = checkIdFromArray(menu?.subMenu, id, value);
+          const newSub = getHasCheckMenus(menu?.subMenu, id, value);
           return {
             ...menu,
             subMenu: newSub,
@@ -235,25 +235,23 @@ const MenuRole = () => {
 
   const handleChangeCheckAll = (e, value) => {
     setIsDisable(false);
-    setCheckedAll(value);
+    setIsCheckAll(value);
     {
       !value
-        ? setListMenusHadStatus(
-            menusStatusFormApi(listMenus, listOfStatusUsingMenu)
-          )
+        ? setHasStatusMenus(statusMenusFormApi(listMenus, statusUsingMenu))
         : actionCheckedAll();
     }
   };
 
   const actionCheckedAll = () => {
-    const menus = changeAllStatusIsChecked(listMenus);
-    setListMenusHadStatus(menus);
+    const menus = setAllStatusHasCheck(listMenus);
+    setHasStatusMenus(menus);
   };
 
-  const changeAllStatusIsChecked = array => {
+  const setAllStatusHasCheck = array => {
     const newArray = array.map(menu => {
       if (menu.subMenu) {
-        const subNewMenu = changeAllStatusIsChecked(menu.subMenu);
+        const subNewMenu = setAllStatusHasCheck(menu.subMenu);
 
         return {
           ...menu,
@@ -273,14 +271,14 @@ const MenuRole = () => {
 
   const handelUpdateStatus = () => {
     const params = {
-      list_menu_id: listIdUpdate,
-      role_id: idRoleCurrent
+      list_menu_id: updateIds,
+      role_id: currentRoleId
     };
     dispatch(menuRoleAction.updateStatusUsingMenuByRole.request(params));
   };
 
   const revertDefaultHandel = () => {
-    setCheckedAll(false);
+    setIsCheckAll(false);
     setIsDisable(true);
   };
   const renderFilterItem = useMemo(() => {
@@ -328,10 +326,10 @@ const MenuRole = () => {
     typeRole,
     isMobile,
     items,
-    listIdUpdate,
+    updateIds,
     isDisable,
     isUpdate,
-    idRoleCurrent
+    currentRoleId
   ]);
 
   const ItemMenuOfTree = ({ item, index }) => {
@@ -352,7 +350,7 @@ const MenuRole = () => {
                 <FormControlLabel
                   control={
                     <Checkbox
-                      onChange={handleSelectedChecked}
+                      onChange={handleHasCheck}
                       name={`${item?.id}`}
                       checked={item?.is_checked}
                     />
@@ -394,7 +392,7 @@ const MenuRole = () => {
             <FormControlLabel
               control={
                 <Checkbox
-                  checked={checkedAll}
+                  checked={isCheckAll}
                   onChange={handleChangeCheckAll}
                 />
               }
@@ -411,19 +409,13 @@ const MenuRole = () => {
           onNodeSelect={handleSelect}
           multiSelect
         >
-          {listMenusHadStatus.map((item, index) => (
+          {hasStatusMenus.map((item, index) => (
             <ItemMenuOfTree item={item} key={index} />
           ))}
         </TreeView>
       </Box>
     );
-  }, [
-    listMenusHadStatus,
-    expanded,
-    selected,
-    listOfStatusUsingMenu,
-    checkedAll
-  ]);
+  }, [hasStatusMenus, expanded, selected, statusUsingMenu, isCheckAll]);
 
   return (
     <>

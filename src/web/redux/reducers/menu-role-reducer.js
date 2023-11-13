@@ -2,7 +2,7 @@ import { menuRoleAction } from 'redux/actions';
 import { DEFAULT_MSG, MSG_TYPES } from 'utils';
 
 export const initialState = {
-  listOfStatusUsingMenu: [],
+  statusUsingMenu: [],
   loading: false,
   updateStatus: {
     loading: false,
@@ -19,7 +19,7 @@ function menuRoleReducer(state = initialState, action) {
       return {
         ...state,
         loading: true,
-        listOfStatusUsingMenu: []
+        statusUsingMenu: []
       };
     }
 
@@ -27,14 +27,14 @@ function menuRoleReducer(state = initialState, action) {
       return {
         ...state,
         loading: false,
-        listOfStatusUsingMenu: response
+        statusUsingMenu: response
       };
     }
     case menuRoleAction.getStatusUsingMenuByRole.FAILURE: {
       return {
         ...state,
         loading: false,
-        listOfStatusUsingMenu: []
+        statusUsingMenu: []
       };
     }
 
