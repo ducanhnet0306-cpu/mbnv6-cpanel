@@ -271,7 +271,7 @@ const MenuRole = () => {
 
   const handelUpdateStatus = () => {
     const params = {
-      list_menu_id: updateIds,
+      menu_ids: updateIds,
       role_id: currentRoleId
     };
     dispatch(menuRoleAction.updateStatusUsingMenuByRole.request(params));
