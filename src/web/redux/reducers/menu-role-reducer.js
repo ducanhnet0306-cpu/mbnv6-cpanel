@@ -74,7 +74,7 @@ function menuRoleReducer(state = initialState, action) {
     case menuRoleAction.CLEAN_MESSAGE_UPDATE: {
       return {
         ...state,
-        updateApproved: {
+        updateStatus: {
           loading: false,
           message: { ...DEFAULT_MSG }
         }
