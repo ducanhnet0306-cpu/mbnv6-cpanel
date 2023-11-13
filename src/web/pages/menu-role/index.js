@@ -95,42 +95,34 @@ const MenuRole = () => {
   }, [items[0]?.id]);
 
   useEffect(() => {
-    setListMenusHadStatus(menusStatusFormApi());
+    setListMenusHadStatus(menusStatusFormApi(listMenus, listOfStatusUsingMenu));
   }, [listMenus, listOfStatusUsingMenu]);
 
-  const menusStatusFormApi = () => {
-    const result = listMenus.map(menu => {
-      const matchedStatus = listOfStatusUsingMenu?.find(s => s === menu.id);
+  const menusStatusFormApi = (array, arrayStatus) => {
+    const newArray = array.map(menu => {
+      const hadChecked = arrayStatus.includes(menu.id);
 
-      if (menu?.subMenu) {
-        const updatedSubMenu = menu?.subMenu.map(sub => {
-          const subMatchedStatus = listOfStatusUsingMenu?.find(
-            s => s === sub.id
-          );
-
-          return {
-            ...sub,
-            is_checked: subMatchedStatus ? true : false
-          };
-        });
+      if (menu.subMenu) {
+        const subNewMenu = menusStatusFormApi(menu.subMenu, arrayStatus);
 
         return {
           ...menu,
-          subMenu: updatedSubMenu,
-          is_checked: updatedSubMenu.every(i => (i.is_checked ? true : false))
+          subMenu: subNewMenu,
+          is_checked: subNewMenu.every(i => (i.is_checked ? true : false))
         };
       }
 
       return {
         ...menu,
-        is_checked: matchedStatus ? true : false
+        is_checked: hadChecked ? true : false
       };
     });
-    return result;
+
+    return newArray;
   };
 
   useEffect(() => {
-    setListIdUpdate(getListIdsHadChecked(listMenusHadStatus));
+    setListIdUpdate(getListIdsHadChecked(listMenusHadStatus, []));
   }, [listMenusHadStatus]);
 
   useEffect(() => {
@@ -145,22 +137,18 @@ const MenuRole = () => {
     }
   }, [messageUpdate]);
 
-  const getListIdsHadChecked = array => {
-    let ids = [];
+  const getListIdsHadChecked = (array, ids) => {
     array.map(menu => {
-      const checkedMenu = menu.is_checked;
+      const checkedMenu = menu?.is_checked;
       if (menu?.subMenu) {
-        menu?.subMenu.map(sub => {
-          const checked = sub.is_checked;
-          if (checked) {
-            ids.push(sub.id);
-          }
-        });
+        getListIdsHadChecked(menu?.subMenu, ids);
       }
+
       if (checkedMenu) {
         ids.push(menu.id);
       }
     });
+
     return ids;
   };
 
@@ -189,79 +177,98 @@ const MenuRole = () => {
   const handleSelectedChecked = (e, value) => {
     const idChecked = e.target.name;
     setIsDisable(false);
-    const menus = listMenusHadStatus.map(menu => {
-      const matchedStatus = +idChecked === menu.id;
-      if (matchedStatus) {
-        if (menu?.subMenu) {
-          const updatedSubMenu = menu?.subMenu.map(sub => {
-            return {
-              ...sub,
-              is_checked: value
-            };
-          });
+    const menus = checkIdFromArray(listMenusHadStatus, +idChecked, value);
+    setListMenusHadStatus(menus);
+  };
 
-          return {
-            ...menu,
-            subMenu: updatedSubMenu,
-            is_checked: value
-          };
-        }
-      } else {
-        if (menu?.subMenu) {
-          const updatedSubMenu = menu?.subMenu.map(sub => {
-            const sameId = sub.id === +idChecked;
-
-            return {
-              ...sub,
-              is_checked: sameId ? value : sub?.is_checked
-            };
-          });
-
-          return {
-            ...menu,
-            subMenu: updatedSubMenu,
-            is_checked: updatedSubMenu.every(i => (i.is_checked ? true : false))
-          };
-        }
+  const updateCheckedActionSubMenu = (array, value) => {
+    const result = array?.map(sub => {
+      if (sub?.subMenu) {
+        const resultMenu = updateCheckedActionSubMenu(sub?.subMenu, value);
+        return {
+          ...sub,
+          subMenu: resultMenu,
+          is_checked: resultMenu.every(item => item.is_checked)
+        };
       }
-
       return {
-        ...menu
+        ...sub,
+        is_checked: value
       };
     });
 
-    setListMenusHadStatus(menus);
+    return result;
+  };
+
+  const checkIdFromArray = (array, id, value) => {
+    const newArray = array.map(menu => {
+      if (menu?.id === id) {
+        if (menu?.subMenu) {
+          return {
+            ...menu,
+            subMenu: updateCheckedActionSubMenu(menu?.subMenu, value),
+            is_checked: value
+          };
+        }
+        return {
+          ...menu,
+          is_checked: value
+        };
+      } else {
+        if (menu?.subMenu) {
+          const newSub = checkIdFromArray(menu?.subMenu, id, value);
+          return {
+            ...menu,
+            subMenu: newSub,
+            is_checked: newSub.every(i => i.is_checked)
+          };
+        }
+        return {
+          ...menu,
+          is_checked: menu.is_checked
+        };
+      }
+    });
+
+    return newArray;
   };
 
   const handleChangeCheckAll = (e, value) => {
     setIsDisable(false);
     setCheckedAll(value);
     {
-      !value ? setListMenusHadStatus(menusStatusFormApi()) : actionCheckedAll();
+      !value
+        ? setListMenusHadStatus(
+            menusStatusFormApi(listMenus, listOfStatusUsingMenu)
+          )
+        : actionCheckedAll();
     }
   };
 
   const actionCheckedAll = () => {
-    const menus = listMenus.map(menu => {
-      if (menu?.subMenu) {
-        const updatedSubMenu = menu?.subMenu.map(sub => {
-          return {
-            ...sub,
-            is_checked: true
-          };
-        });
+    const menus = changeAllStatusIsChecked(listMenus);
+    setListMenusHadStatus(menus);
+  };
+
+  const changeAllStatusIsChecked = array => {
+    const newArray = array.map(menu => {
+      if (menu.subMenu) {
+        const subNewMenu = changeAllStatusIsChecked(menu.subMenu);
+
         return {
           ...menu,
-          subMenu: updatedSubMenu,
-          is_checked: true
+          subMenu: subNewMenu,
+          is_checked: subNewMenu.every(i => (i.is_checked ? true : false))
         };
       }
+
       return {
         ...menu,
         is_checked: true
       };
     });
-    setListMenusHadStatus(menus);
+
+    return newArray;
   };
 
   const handelUpdateStatus = () => {
