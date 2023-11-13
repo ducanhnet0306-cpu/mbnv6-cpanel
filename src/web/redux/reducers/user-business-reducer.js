@@ -98,7 +98,7 @@ function userBusinessReducer(state = initialState, action) {
           id: id,
           message: {
             type: MSG_TYPES.SUCCESS,
-            content: success_response.message
+            content: success_response?.message
           }
         }
       };
