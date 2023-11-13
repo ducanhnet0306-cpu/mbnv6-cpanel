@@ -93,7 +93,7 @@ const ListingClassifiedsBusiness = () => {
     const paramsPath = parse(location.hash, {
       parseNumbers: true
     });
-    if (Object.keys(paramsPath).length >= 7) {
+    if (JSON.stringify(paramsPath) !== '{}') {
       fetchData(paramsPath);
     }
   }, []);
