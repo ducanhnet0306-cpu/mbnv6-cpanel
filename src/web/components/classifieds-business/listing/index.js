@@ -103,7 +103,8 @@ const ListingClassifiedsBusiness = () => {
     keyword_type: keyword_types[0].value,
     offset: 0,
     limit: defaultLimit,
-    date_type: DateTypes[0].value
+    date_type: DateTypes[0].value,
+    status_approved: StatusApprovedBusiness[1].value
   };
 
   const {
