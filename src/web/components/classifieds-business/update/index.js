@@ -94,7 +94,9 @@ const UpdateClassifiedsBusiness = () => {
   };
 
   const onBackToList = () => {
-    router.back();
+    router.push({
+      pathname: '/classifieds-business'
+    });
   };
 
   const handleChangeInvalidMessage = e => {
@@ -108,17 +110,15 @@ const UpdateClassifiedsBusiness = () => {
       toast(content, { type, onClose });
       if (messageUpdate.type === MSG_TYPES.SUCCESS) {
         if (idNext === 0) {
-          router.push({
-            pathname: '/classifieds-business'
-          });
+          onBackToList();
         } else {
-          getNewDetailForPathname({ idNext });
+          getNewDetailForPathname(idNext);
         }
       }
     }
   }, [messageUpdate, idNext]);
 
-  const getNewDetailForPathname = ({ id }) => {
+  const getNewDetailForPathname = id => {
     router.push({
       pathname: '/classifieds-business/update',
       hash: stringify({
