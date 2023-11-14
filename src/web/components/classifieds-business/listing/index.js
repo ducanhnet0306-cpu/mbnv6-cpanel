@@ -292,7 +292,7 @@ const ListingClassifiedsBusiness = () => {
       }
     },
     { id: 'name', label: 'Tên', minWidth: 150 },
-    { id: 'invalid_message', label: 'Nội dung lỗi', minWidth: 150 },
+    { id: 'invalid_msg', label: 'Nội dung lỗi', minWidth: 150 },
     {
       id: 'updated_display',
       label: 'Thời gian cập nhật',

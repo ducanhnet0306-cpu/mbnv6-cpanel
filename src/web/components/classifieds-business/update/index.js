@@ -209,7 +209,7 @@ const UpdateClassifiedsBusiness = () => {
               alignItems="flex-start"
               spacing={1}
             >
-              <Typography variant="subtitle1">Ảnh:</Typography>
+              <Typography variant="subtitle1">Logo:</Typography>
               <RadioGroup
                 name="image_approved"
                 row
@@ -227,7 +227,7 @@ const UpdateClassifiedsBusiness = () => {
                   );
                 })}
               </RadioGroup>
-              <Typography variant="subtitle1">Tên ảnh:</Typography>
+              <Typography variant="subtitle1">Tên doanh nghiệp :</Typography>
               <RadioGroup
                 name="name_approved"
                 row
