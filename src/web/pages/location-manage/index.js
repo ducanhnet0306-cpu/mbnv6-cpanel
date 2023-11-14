@@ -1,10 +1,5 @@
 import { Stack } from '@mui/material';
-import {
-  ButtonMain,
-  ComboBox,
-  Confirmation,
-  CustomButton
-} from 'components/common';
+import { ComboBox, Confirmation, CustomButton } from 'components/common';
 import { BreadCrumb, Page, Box } from 'components/layout/common';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
@@ -46,8 +41,11 @@ const LocationManage = () => {
     citiesConfig: { citiesConfigs }
   } = useSelector(state => state.city);
 
-  const { locations, loading, locationsByDistrictId, message, total } =
-    useSelector(state => state.locationManage);
+  const { getLocationManage, getLocationByDistrictId } = useSelector(
+    state => state.locationManage
+  );
+  const { locations, loading, message, total } = getLocationManage;
+  const { locationsByDistrictId } = getLocationByDistrictId;
 
   const [districts, setDistricts] = useState([]);
   const [openBuildUrlConfirmation, setOpenBuildUrlConfirmation] =
@@ -167,7 +165,7 @@ const LocationManage = () => {
 
   const onConfirmBuildUrl = id => {
     const data = getValues();
-    const location = locations.find(location => location.id == id);
+    const location = locations?.find(location => location.id == id);
     setOpenBuildUrlConfirmation(false);
     toast.success('Đang thực hiện build url');
     if (location.is_building == false) {
@@ -188,7 +186,7 @@ const LocationManage = () => {
   };
 
   const getUrlNameById = () => {
-    const urlName = locations.find(x => x.id == idBuildUrl)?.name;
+    const urlName = locations?.find(x => x.id == idBuildUrl)?.name;
     return urlName;
   };
 
