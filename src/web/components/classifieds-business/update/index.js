@@ -2,8 +2,11 @@ import {
   Divider,
   FormControl,
   FormControlLabel,
+  InputLabel,
+  MenuItem,
   Radio,
   RadioGroup,
+  Select,
   Stack,
   TextField,
   Typography
@@ -17,7 +20,9 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useIsMobile } from 'hooks';
 import {
   ButtonWrapper,
+  ImageContentSmall,
   ImageContentUpdate,
+  ImageWrapperSmall,
   ImageWrapperUpdate
 } from '../style';
 import { useDispatch, useSelector } from 'react-redux';
@@ -30,12 +35,12 @@ const defaultSize = 'small';
 const defaultMaxSx = { width: '100%', maxWidth: 300, background: 'white' };
 const defaultSpacing = { xs: 1, sm: 2 };
 
-const RadioSelectedName = [
-  { value: 'is_approved', label: 'Duyệt doanh nghiệp' },
-  { value: 'approved', label: 'Không Duyệt doanh nghiệp' }
+const RadioSelected = [
+  { value: 'is_approved', label: 'Duyệt' },
+  { value: 'approved', label: 'Không Duyệt' }
 ];
 
-const RadioSelectedImage = [
+const TypeInValidMessage = [
   { value: 'is_approved', label: 'Duyệt Logo' },
   { value: 'approved', label: 'Không Duyệt Logo' }
 ];
@@ -45,7 +50,8 @@ const UpdateClassifiedsBusiness = () => {
   const isMobile = useIsMobile();
   const dispatch = useDispatch();
 
-  const refInput = useRef(null);
+  const refInputName = useRef(null);
+  const refInputLogo = useRef(null);
   const paramsLocalStorage = JSON.parse(
     localStorage.getItem(FilterKeys.ClassifiedsBusiness)
   );
@@ -54,13 +60,22 @@ const UpdateClassifiedsBusiness = () => {
   });
 
   const [radioSelectedImage, setRadioSelectedImage] = useState(
-    RadioSelectedImage[1].value
+    RadioSelected[1].value
   );
   const [radioSelectedName, setRadioSelectedName] = useState(
-    RadioSelectedName[1].value
+    RadioSelected[1].value
   );
   const [invalidMessage, setInvalidMessage] = useState('');
   const [detailId, setIdDetailId] = useState();
+
+  const [typeInValidLogo, setTypeInValidLogo] = useState('');
+  const [typeInValidName, setTypeInValidName] = useState('');
+
+  const [nameInvalid, setNameInvalid] = useState('');
+  const [logoInvalid, setLogoInvalid] = useState('');
+
+  const [isFocusLogo, setFocusLogo] = useState(false);
+  const [isFocusName, setFocusName] = useState(false);
 
   const {
     userBusinessDetail: { loading, detail },
@@ -77,6 +92,22 @@ const UpdateClassifiedsBusiness = () => {
       setIdDetailId(id);
     }
   }, [id]);
+
+  useEffect(() => {}, []);
+
+  // Focus input
+  useEffect(() => {
+    if (isFocusLogo) {
+      refInputLogo.current?.focus();
+      refInputLogo.current?.select();
+    }
+  }, [isFocusLogo]);
+  useEffect(() => {
+    if (isFocusName) {
+      refInputName.current?.focus();
+      refInputName.current?.select();
+    }
+  }, [isFocusName]);
 
   useEffect(() => {
     if (messageUpdate?.content) {
@@ -95,18 +126,17 @@ const UpdateClassifiedsBusiness = () => {
   }, [messageUpdate, idNext]);
 
   const handleSelectedRadioImage = (e, value) => {
-    foCusInput();
+    if (value === RadioSelected[0].value) {
+      resetLogoForm();
+    }
     setRadioSelectedImage(value);
   };
 
   const handleSelectedRadioName = (e, value) => {
-    foCusInput();
+    if (value === RadioSelected[0].value) {
+      resetNameForm();
+    }
     setRadioSelectedName(value);
-  };
-
-  const foCusInput = () => {
-    refInput.current?.focus();
-    refInput.current?.select();
   };
 
   const onBackToList = () => {
@@ -122,10 +152,6 @@ const UpdateClassifiedsBusiness = () => {
     );
   };
 
-  const handleChangeInvalidMessage = e => {
-    setInvalidMessage(e.target.value);
-  };
-
   const getNewDetailForPathname = id => {
     router.push({
       pathname: '/classifieds-business/update',
@@ -137,46 +163,75 @@ const UpdateClassifiedsBusiness = () => {
 
   const convertDefaultValue = () => {
     setInvalidMessage('');
-    setRadioSelectedImage(RadioSelectedImage[1].value);
-    setRadioSelectedName(RadioSelectedName[1].value);
+    setRadioSelectedImage(RadioSelected[1].value);
+    setRadioSelectedName(RadioSelected[1].value);
   };
 
   const handleChangeStatusApproved = () => {
     const params = {
       id: detailId,
       image_approved:
-        radioSelectedImage === RadioSelectedImage[0].value ? true : false,
+        radioSelectedImage === RadioSelected[0].value ? true : false,
       name_approved:
-        radioSelectedName === RadioSelectedName[0].value ? true : false,
+        radioSelectedName === RadioSelected[0].value ? true : false,
       invalid_msg: invalidMessage
     };
     dispatch(userBusinessAction.updateStatusApproved.request(params));
   };
 
+  // Select
+  const handleChangeErrorLogo = (e, value) => {
+    setFocusLogo(true);
+    setLogoInvalid(value?.props.children);
+    setTypeInValidLogo(e.target.value);
+  };
+  const handleChangeErrorName = (e, value) => {
+    setFocusName(true);
+    setNameInvalid(value?.props.children);
+    setTypeInValidName(e.target.value);
+  };
+
+  // Message
+  const handleChangeNameInvalid = e => {
+    setNameInvalid(e.target.value);
+  };
+  const handleChangeLogoInvalid = e => {
+    setLogoInvalid(e.target.value);
+  };
+
+  // Focus Message
+  const onFocus = e =>
+    e.currentTarget.setSelectionRange(
+      e.currentTarget.value.length,
+      e.currentTarget.value.length
+    );
+
+  // Reset Form
+  const resetLogoForm = () => {
+    setLogoInvalid('');
+    setTypeInValidLogo('');
+    setRadioSelectedImage(RadioSelected[0].value);
+  };
+  const resetNameForm = () => {
+    setNameInvalid('');
+    setTypeInValidName('');
+    setRadioSelectedName(RadioSelected[0].value);
+  };
+
   const RenderImage = ({ image, name, isNew }) => {
     return (
-      <Stack
-        direction={'column'}
-        alignItems={'center'}
-        spacing={{ xs: 1, sm: 2, md: 2 }}
-      >
+      <Stack direction={'column'} alignItems={'center'} spacing={1}>
         <Typography variant="subtitle1">
-          {isNew ? 'Thông tin mới' : 'Thông tin cũ'}
+          {isNew ? 'Thông tin chờ duyệt' : 'Thông tin trước đó'}
         </Typography>
 
         <ImageWrapperUpdate>
           {image === 'default_image' ? (
-            <ImageContentUpdate src={'/images/default_image.png'} />
+            <ImageContentUpdate src={''} />
           ) : (
             <Link href={`${image}`}>
               <a target="_blank">
-                <ImageContentUpdate
-                  src={
-                    image === 'default_image'
-                      ? '/images/default_image.png'
-                      : image
-                  }
-                />
+                <ImageContentUpdate src={image} />
               </a>
             </Link>
           )}
@@ -188,103 +243,234 @@ const UpdateClassifiedsBusiness = () => {
     );
   };
 
-  const renderActionApproved = useMemo(() => {
+  const renderActionFormLogo = useMemo(() => {
     return (
-      <>
+      <Stack
+        spacing={1}
+        direction="column"
+        justifyContent="center"
+        alignItems="flex-start"
+      >
         <Stack
-          spacing={defaultSpacing}
-          direction="column"
-          justifyContent={'center'}
-          alignItems={!isMobile ? 'flex-start' : 'center'}
-          height={'100%'}
+          direction="row"
+          justifyContent="flex-start"
+          alignItems="flex-end"
         >
-          <Stack direction="column" alignItems="flex-start" spacing={1}>
-            <RadioGroup
-              name="image_approved"
-              row
-              value={radioSelectedImage}
-              onChange={handleSelectedRadioImage}
-            >
-              {RadioSelectedImage.map(i => {
-                return (
-                  <FormControlLabel
-                    key={i.value}
-                    value={i.value}
-                    control={<Radio />}
-                    label={i.label}
-                  />
-                );
-              })}
-            </RadioGroup>
+          <Typography variant="subtitle1" fontWeight="bold" paddingRight={2}>
+            Logo doanh nghiệp:
+          </Typography>
+          <Link href={detail?.image ? `${detail?.image}` : '#'}>
+            <ImageContentSmall src={detail?.image ? detail?.image : ''} />
+          </Link>
+        </Stack>
+        <RadioGroup
+          name="name_approved"
+          row
+          value={radioSelectedImage}
+          onChange={handleSelectedRadioImage}
+        >
+          {RadioSelected.map(i => {
+            return (
+              <FormControlLabel
+                key={i.value}
+                value={i.value}
+                control={<Radio />}
+                label={i.label}
+              />
+            );
+          })}
+        </RadioGroup>
 
-            <RadioGroup
-              name="name_approved"
-              row
-              value={radioSelectedName}
-              onChange={handleSelectedRadioName}
+        {radioSelectedImage === RadioSelected[1].value ? (
+          <>
+            <FormControl
+              sx={!isMobile ? defaultSx : defaultMaxSx}
+              size={defaultSize}
             >
-              {RadioSelectedName.map(i => {
-                return (
-                  <FormControlLabel
-                    key={i.value}
-                    value={i.value}
-                    control={<Radio />}
-                    label={i.label}
-                  />
-                );
-              })}
-            </RadioGroup>
-          </Stack>
-
-          <Stack>
-            {radioSelectedImage === RadioSelectedImage[1].value ||
-            radioSelectedName === RadioSelectedName[1].value ? (
-              <FormControl
-                sx={!isMobile ? defaultSx : defaultMaxSx}
+              <InputLabel id="type_invalid_logo ">Chọn lỗi logo</InputLabel>
+              <Select
+                displayEmpty
+                value={typeInValidLogo}
+                labelId="type_invalid_logo"
+                label=" Chọn lỗi logo"
+                onChange={handleChangeErrorLogo}
                 size={defaultSize}
               >
-                <TextField
-                  variant="outlined"
-                  id="invalid_msg"
-                  label="Lỗi"
-                  type="text"
-                  inputRef={refInput}
-                  value={invalidMessage}
-                  onChange={event => handleChangeInvalidMessage(event)}
-                  size={defaultSize}
-                  sx={!isMobile ? defaultSx : defaultMaxSx}
-                />
-              </FormControl>
-            ) : (
-              <div></div>
-            )}
-          </Stack>
-        </Stack>
-      </>
+                {TypeInValidMessage.map(item => (
+                  <MenuItem key={item.value} value={item.value}>
+                    {item.label}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+            <FormControl
+              sx={!isMobile ? defaultSx : defaultMaxSx}
+              size={defaultSize}
+            >
+              <TextField
+                variant="outlined"
+                id="name_inval"
+                label="Lỗi"
+                type="text"
+                inputRef={refInputLogo}
+                value={logoInvalid}
+                onChange={event => handleChangeLogoInvalid(event)}
+                size={defaultSize}
+                sx={!isMobile ? defaultSx : defaultMaxSx}
+                onBlur={() => {
+                  setFocusLogo(false);
+                }}
+                onFocus={onFocus}
+              />
+            </FormControl>
+          </>
+        ) : (
+          <div></div>
+        )}
+      </Stack>
     );
   }, [
-    isMobile,
+    detail,
+    logoInvalid,
+    refInputName,
     radioSelectedImage,
+    typeInValidLogo,
+    isFocusLogo
+  ]);
+
+  const renderActionFormName = useMemo(() => {
+    return (
+      <Stack
+        spacing={1}
+        direction="column"
+        justifyContent="center"
+        alignItems="flex-start"
+      >
+        <Stack
+          direction="row"
+          justifyContent="flex-start"
+          alignItems="flex-end"
+        >
+          <Typography variant="subtitle1" fontWeight="bold" paddingRight={2}>
+            Tên doang nghiệp:
+          </Typography>
+
+          <Typography variant="subtitle1" fontWeight="bold">
+            {detail?.name}
+          </Typography>
+        </Stack>
+
+        <RadioGroup
+          name="name_approved"
+          row
+          value={radioSelectedName}
+          onChange={handleSelectedRadioName}
+        >
+          {RadioSelected.map(i => {
+            return (
+              <FormControlLabel
+                key={i.value}
+                value={i.value}
+                control={<Radio />}
+                label={i.label}
+              />
+            );
+          })}
+        </RadioGroup>
+        {radioSelectedName === RadioSelected[1].value ? (
+          <>
+            <FormControl
+              sx={!isMobile ? defaultSx : defaultMaxSx}
+              size={defaultSize}
+            >
+              <InputLabel id="type_invalid_logo ">Chọn lỗi tên</InputLabel>
+              <Select
+                displayEmpty
+                value={typeInValidName}
+                labelId="type_invalid_logo"
+                label=" Chọn lỗi tên"
+                onChange={handleChangeErrorName}
+                size={defaultSize}
+              >
+                {TypeInValidMessage.map(item => (
+                  <MenuItem key={item.value} value={item.value}>
+                    {item.label}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+            <FormControl
+              sx={!isMobile ? defaultSx : defaultMaxSx}
+              size={defaultSize}
+            >
+              <TextField
+                variant="outlined"
+                id="name_inval"
+                label="Lỗi"
+                type="text"
+                inputRef={refInputName}
+                value={nameInvalid}
+                onChange={event => handleChangeNameInvalid(event)}
+                size={defaultSize}
+                sx={!isMobile ? defaultSx : defaultMaxSx}
+                onBlur={() => {
+                  setFocusName(false);
+                }}
+                onFocus={onFocus}
+              />
+            </FormControl>
+          </>
+        ) : (
+          <div></div>
+        )}
+      </Stack>
+    );
+  }, [
+    detail,
+    nameInvalid,
+    refInputName,
     radioSelectedName,
-    invalidMessage,
-    refInput
+    typeInValidName,
+    isFocusName
   ]);
 
   const renderContentInfo = useMemo(() => {
     return (
       <Stack
-        spacing={defaultSpacing}
-        direction={!isMobile ? 'row' : 'column'}
-        alignItems={!isMobile ? 'start' : 'center'}
-        justifyItems={!isMobile ? 'start' : 'center'}
-        padding={2}
-        divider={<Divider orientation="vertical" flexItem />}
+        direction="row"
+        justifyContent={!isMobile ? 'flex-start' : 'center'}
+        alignItems={!isMobile ? 'flex-start' : 'center'}
+        spacing={2}
       >
         <RenderImage image={detail?.old_image} name={detail?.old_name} />
         <RenderImage image={detail?.image} name={detail?.name} isNew={true} />
       </Stack>
     );
   }, [detail, isMobile]);
+
+  const actionButton = useMemo(() => {
+    return (
+      <Stack
+        direction="row"
+        justifyContent="flex-start"
+        alignItems="center"
+        spacing={defaultSpacing}
+      >
+        <CustomButton
+          content="Quay lại"
+          theme="buttonBackSm"
+          onClick={onBackToList}
+        />
+        <ButtonWrapper
+          $background="blue"
+          loading={isUpdate}
+          onClick={() => handleChangeStatusApproved()}
+        >
+          Xác nhận và tiếp tục
+        </ButtonWrapper>
+      </Stack>
+    );
+  }, [isUpdate]);
 
   return (
     <Page
@@ -298,50 +484,32 @@ const UpdateClassifiedsBusiness = () => {
       }
     >
       <BackdropLoading loading={loading} />
-      <Stack spacing={defaultSpacing} direction={!isMobile ? 'row' : 'column'}>
+      <Stack
+        direction="column"
+        justifyContent="flex-start"
+        alignItems="stretch"
+        spacing={2}
+      >
         <Stack
-          direction={'column'}
-          justifyContent={'flex-start'}
-          alignItems={!isMobile ? 'flex-start' : 'center'}
+          direction="row"
+          alignItems="stretch"
+          paddingLeft={20}
+          spacing={defaultSpacing}
         >
           {renderContentInfo}
-          {!isMobile && (
-            <CustomButton
-              content="Quay lại"
-              theme="buttonBackSm"
-              onClick={onBackToList}
-            />
-          )}
         </Stack>
         <Stack
-          direction={'column'}
-          justifyContent={'space-between'}
+          direction="column"
+          justifyContent={!isMobile ? 'flex-start' : 'center'}
           alignItems={!isMobile ? 'flex-start' : 'center'}
-          spacing={defaultSpacing}
-          height={'100%'}
+          spacing={2}
         >
-          {renderActionApproved}
-          <Stack justifyContent="center" alignItems="center">
-            <ButtonWrapper
-              $background="blue"
-              loading={isUpdate}
-              onClick={() => handleChangeStatusApproved()}
-            >
-              Xác nhận và tiếp tục
-            </ButtonWrapper>
-          </Stack>
+          {renderActionFormName}
+          {renderActionFormLogo}
         </Stack>
+
+        {actionButton}
       </Stack>
-      {isMobile && (
-        <Stack paddingTop={3}>
-          <CustomButton
-            content="Quay lại"
-            theme="buttonBackSm"
-            onClick={onBackToList}
-            showOnlyStartIcon={isMobile}
-          />
-        </Stack>
-      )}
     </Page>
   );
 };

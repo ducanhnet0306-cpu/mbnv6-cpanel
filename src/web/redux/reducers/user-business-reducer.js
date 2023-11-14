@@ -11,7 +11,6 @@ export const initialState = {
     id: 0
   },
   message: { ...DEFAULT_MSG },
-  sysCodeInvalidMessage: [],
   deleteBusiness: {
     loading: false,
     message: { ...DEFAULT_MSG }
@@ -19,7 +18,9 @@ export const initialState = {
   userBusinessDetail: {
     loading: false,
     detail: {}
-  }
+  },
+  sysCodenameInvalid: [],
+  sysCodeLogoInvalid: []
 };
 
 function userBusinessReducer(state = initialState, action) {
@@ -123,25 +124,6 @@ function userBusinessReducer(state = initialState, action) {
         message: { ...DEFAULT_MSG }
       };
     }
-    case userBusinessAction.getInvalidMessage.REQUEST: {
-      return {
-        ...state,
-        sysCodeInvalidMessage: []
-      };
-    }
-    case userBusinessAction.getInvalidMessage.SUCCESS: {
-      return {
-        ...state,
-        sysCodeInvalidMessage: response
-      };
-    }
-    case userBusinessAction.getInvalidMessage.FAILURE: {
-      return {
-        ...state,
-        sysCodeInvalidMessage: []
-      };
-    }
-
     case userBusinessAction.deleteUserBusiness.REQUEST: {
       return {
         ...state,
@@ -215,6 +197,44 @@ function userBusinessReducer(state = initialState, action) {
           loading: false,
           detail: {}
         }
+      };
+    }
+
+    case userBusinessAction.getInvalidMessage.REQUEST: {
+      return {
+        ...state,
+        sysCodeLogoInvalid: []
+      };
+    }
+    case userBusinessAction.getInvalidMessage.SUCCESS: {
+      return {
+        ...state,
+        sysCodeLogoInvalid: response
+      };
+    }
+    case userBusinessAction.getInvalidMessage.FAILURE: {
+      return {
+        ...state,
+        sysCodeLogoInvalid: []
+      };
+    }
+
+    case userBusinessAction.getInvalidMessage.REQUEST: {
+      return {
+        ...state,
+        sysCodenameInvalid: []
+      };
+    }
+    case userBusinessAction.getInvalidMessage.SUCCESS: {
+      return {
+        ...state,
+        sysCodenameInvalid: response
+      };
+    }
+    case userBusinessAction.getInvalidMessage.FAILURE: {
+      return {
+        ...state,
+        sysCodenameInvalid: []
       };
     }
 

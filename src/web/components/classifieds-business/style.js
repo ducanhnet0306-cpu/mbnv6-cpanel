@@ -76,3 +76,21 @@ export const ImageListing = styled.img`
   height: 100%;
   object-fit: cover;
 `;
+
+export const ImageWrapperSmall = styled.div`
+  display: flex;
+  justify-content: center;
+  flex-direction: column;
+  > a {
+    max-width: 100%;
+    height: 100%;
+  }
+  max-width: 50px;
+  height: 50px;
+`;
+
+export const ImageContentSmall = styled.img`
+  width: 50px;
+  height: 50px;
+  object-fit: cover;
+`;
