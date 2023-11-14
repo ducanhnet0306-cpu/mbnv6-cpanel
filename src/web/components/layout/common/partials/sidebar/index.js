@@ -6,7 +6,7 @@ import { LayoutSideBar } from './styles';
 
 export const Sidebar = ({ minimal, onHover, onOutHover }) => {
   const { selectedMenu } = useContext(LayoutContext);
-  const { getMenu: menus } = useSelector(state => state.menu);
+  const { getMenuCpanelSelf: menus } = useSelector(state => state.menu);
 
   const [expandedId, setExpandedId] = useState('');
 
