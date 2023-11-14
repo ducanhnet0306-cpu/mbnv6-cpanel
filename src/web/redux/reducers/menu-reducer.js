@@ -1,5 +1,5 @@
 import { menuAction } from 'redux/actions';
-import { DEFAULT_MSG, getPageInfo, MSG_TYPES } from 'utils';
+import { DEFAULT_MSG, getPageInfo, modifyMenuResponse, MSG_TYPES } from 'utils';
 
 export const initialState = {
   getMenu: [],
