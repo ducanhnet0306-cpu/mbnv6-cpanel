@@ -195,7 +195,8 @@ const UpdateClassifiedsBusiness = () => {
           spacing={defaultSpacing}
           direction="column"
           justifyContent={'center'}
-          alignItems="center"
+          alignItems={!isMobile ? 'flex-start' : 'center'}
+          height={'100%'}
         >
           <Stack direction="column" alignItems="flex-start" spacing={1}>
             <RadioGroup
@@ -250,8 +251,8 @@ const UpdateClassifiedsBusiness = () => {
                   inputRef={refInput}
                   value={invalidMessage}
                   onChange={event => handleChangeInvalidMessage(event)}
-                  sx={!isMobile ? defaultSx : defaultMaxSx}
                   size={defaultSize}
+                  sx={!isMobile ? defaultSx : defaultMaxSx}
                 />
               </FormControl>
             ) : (
@@ -314,12 +315,13 @@ const UpdateClassifiedsBusiness = () => {
         </Stack>
         <Stack
           direction={'column'}
-          justifyContent={'flex-end'}
+          justifyContent={'space-between'}
           alignItems={!isMobile ? 'flex-start' : 'center'}
           spacing={defaultSpacing}
+          height={'100%'}
         >
           {renderActionApproved}
-          <Stack justifyContent="center" alignItems="stretch">
+          <Stack justifyContent="center" alignItems="center">
             <ButtonWrapper
               $background="blue"
               loading={isUpdate}
