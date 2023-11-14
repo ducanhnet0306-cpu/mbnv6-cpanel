@@ -1,0 +1,9 @@
+import { useApi } from './api';
+import { stringify } from 'query-string';
+const LISTING_API_URL = process.env.MBNV6_API_URL + '/v1/cpanel/paygate-banks/';
+const usePrivateApi = () => useApi(LISTING_API_URL, true);
+export const paygateBankService = {
+  filterPaygateBank: p => usePrivateApi().get(`listing/${stringify(p)}`),
+  getTotalPayBank: p => usePrivateApi().get(`total/${stringify(p)}`),
+  editPaygateBank: p => usePrivateApi().get(`paygates-banks/${p.id}/update`, p)
+};
