@@ -14,7 +14,7 @@ import Head from 'next/head';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useIsMobile } from 'hooks';
 import { useDispatch, useSelector } from 'react-redux';
-import { menuRoleAction, roleAction } from 'redux/actions';
+import { menuAction, menuRoleAction, roleAction } from 'redux/actions';
 import { BackdropLoading, CustomTreeItem } from 'components/common';
 import { LoadingButton, TreeView } from '@mui/lab';
 import AddIcon from '@mui/icons-material/Add';
@@ -68,6 +68,10 @@ const MenuRole = () => {
 
   useEffect(() => {
     return () => dispatch(menuRoleAction.cleanMessage());
+  }, []);
+
+  useEffect(() => {
+    dispatch(menuAction.getMenu.request());
   }, []);
 
   useEffect(() => {
@@ -140,15 +144,20 @@ const MenuRole = () => {
   const getHasCheckIds = (array, ids) => {
     array.map(menu => {
       const checkedMenu = menu?.is_checked;
+      const menuId = ids.includes(menu?.id);
+      const parentId = ids.includes(menu?.parent_id);
       if (menu?.subMenu) {
-        getHasCheckIds(menu?.subMenu, ids);
+        return getHasCheckIds(menu?.subMenu, ids);
       }
-
       if (checkedMenu) {
-        ids.push(menu?.id);
+        if (!menuId) {
+          ids.push(menu?.id);
+        }
+        if (menu?.parent_id && !parentId) {
+          ids.push(menu?.parent_id);
+        }
       }
     });
-
     return ids;
   };
 

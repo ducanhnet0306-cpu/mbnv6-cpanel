@@ -14,7 +14,8 @@ export const initialState = {
   deleteMenu: { ...DEFAULT_MSG },
   changeStatus: { ...DEFAULT_MSG },
   getMenuById: { menu: null, message: { ...DEFAULT_MSG } },
-  modifyMenu: { loading: false, message: { ...DEFAULT_MSG } }
+  modifyMenu: { loading: false, message: { ...DEFAULT_MSG } },
+  getMenuCpanelSelf: []
 };
 
 function menuReducer(state = initialState, action) {
@@ -214,6 +215,39 @@ function menuReducer(state = initialState, action) {
         clearCache: { type: MSG_TYPES.ERROR, content: action.error?.message }
       };
 
+    case menuAction.getMenuCpanelSelf.SUCCESS: {
+      const menus = response.menus;
+      const parentIds = menus['0'].childs || [];
+      const parents = [];
+
+      parentIds.forEach(id => {
+        const parent = menus[id];
+        if (parent) {
+          const subMenu = [];
+          if (parent.childs) {
+            parent.childs.forEach(childId => {
+              const child = menus[childId];
+              if (child) {
+                subMenu.push(child);
+              }
+            });
+          }
+
+          parents.push({
+            id: parent.id,
+            name: parent.name,
+            icon: parent.icon_url,
+            subMenu
+          });
+        }
+      });
+
+      return {
+        ...state,
+        getMenuCpanelSelf: parents,
+        menuConfig: menus
+      };
+    }
     default:
       return state;
   }
