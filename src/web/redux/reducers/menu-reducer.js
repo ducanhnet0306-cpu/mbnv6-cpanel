@@ -1,5 +1,5 @@
 import { menuAction } from 'redux/actions';
-import { DEFAULT_MSG, getPageInfo, modifyMenuResponse, MSG_TYPES } from 'utils';
+import { DEFAULT_MSG, getPageInfo, MSG_TYPES } from 'utils';
 
 export const initialState = {
   getMenu: [],
@@ -24,11 +24,10 @@ function menuReducer(state = initialState, action) {
   switch (type) {
     case menuAction.getMenu.SUCCESS: {
       const menus = response.menus;
-      const menusModified = modifyMenuResponse(menus);
-
+      const menusModify = modifyMenuResponse(menus);
       return {
         ...state,
-        getMenu: menusModified
+        getMenu: menusModify
       };
     }
 
@@ -194,11 +193,11 @@ function menuReducer(state = initialState, action) {
     case menuAction.getMenuCpanelSelf.SUCCESS: {
       const menus = response.menus;
 
-      const menusModified = modifyMenuResponse(menus);
+      const menusModify = modifyMenuResponse(menus);
       return {
         ...state,
-        getMenuCpanelSelf: parents,
-        menuConfig: menusModified
+        getMenuCpanelSelf: menusModify,
+        menuConfig: menus
       };
     }
     default:
