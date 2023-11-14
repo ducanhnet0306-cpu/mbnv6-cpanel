@@ -22,13 +22,13 @@ import {
   ButtonWrapper,
   ImageContentSmall,
   ImageContentUpdate,
-  ImageWrapperSmall,
   ImageWrapperUpdate
 } from '../style';
 import { useDispatch, useSelector } from 'react-redux';
 import { userBusinessAction } from 'redux/actions';
 import { toast } from 'react-toastify';
 import { FilterKeys, MSG_TYPES, SysTableBusiness } from 'utils';
+import { userBusinessServices } from 'services/user-business-services';
 
 const defaultSx = { width: 250, background: 'white' };
 const defaultSize = 'small';
@@ -49,10 +49,6 @@ const UpdateClassifiedsBusiness = () => {
   const router = useRouter();
   const isMobile = useIsMobile();
   const dispatch = useDispatch();
-
-  const { sysCodenameInvalid, sysCodeLogoInvalid } = useSelector(
-    state => state.userBusiness
-  );
 
   const refInputName = useRef(null);
   const refInputLogo = useRef(null);
@@ -86,6 +82,9 @@ const UpdateClassifiedsBusiness = () => {
     updateApproved: { loading: isUpdate, message: messageUpdate, id: idNext }
   } = useSelector(state => state.userBusiness);
 
+  const [sysCodeLogo, setSysCodeLogo] = useState([]);
+  const [sysCodeName, setSysCodeName] = useState([]);
+
   useEffect(() => {
     return () => dispatch(userBusinessAction.cleanMessage());
   }, []);
@@ -97,14 +96,33 @@ const UpdateClassifiedsBusiness = () => {
     }
   }, [id]);
 
+  // Get SysTable
   useEffect(() => {
-    SysTableBusiness.map(i => {
-      const name = i?.code;
-      const id = i?.id;
-      const params = { [`${name}`]: [`${id}`] };
-      dispatch(userBusinessAction.getInvalidMessage.request(params));
-    });
+    getSysTableName();
+    getSysTableLogo();
   }, []);
+  const getSysTableName = async () => {
+    const name = SysTableBusiness[0]?.i?.code;
+    const idName = SysTableBusiness[0]?.i?.id;
+    const paramsName = {
+      [`${name}`]: [`${idName}`]
+    };
+    const { response } = await userBusinessServices.getInvalidMessage(
+      paramsName
+    );
+    setSysCodeName(response);
+  };
+  const getSysTableLogo = async () => {
+    const logo = SysTableBusiness[1]?.i?.code;
+    const idLogo = SysTableBusiness[1]?.i?.id;
+    const paramsLogo = {
+      [`${logo}`]: [`${idLogo}`]
+    };
+    const { response } = await userBusinessServices.getInvalidMessage(
+      paramsLogo
+    );
+    setSysCodeLogo(response);
+  };
 
   // Focus input
   useEffect(() => {
@@ -185,9 +203,29 @@ const UpdateClassifiedsBusiness = () => {
         radioSelectedImage === RadioSelected[0].value ? true : false,
       name_approved:
         radioSelectedName === RadioSelected[0].value ? true : false,
-      invalid_msg: invalidMessage
+      name_invalid: nameInvalid
     };
+
+    const hadLogo = radioSelectedImage === RadioSelected[1].value;
+    const hadName = radioSelectedName === RadioSelected[1].value;
+
+    const paramsRequestImage = hadLogo
+      ? { ...params, image_invalid: logoInvalid }
+      : params;
+
+    const paramsRequestName = hadName
+      ? { ...params, image_invalid: logoInvalid }
+      : params;
+
     dispatch(userBusinessAction.updateStatusApproved.request(params));
+  };
+
+  // Message
+  const handleChangeNameInvalid = e => {
+    setNameInvalid(e.target.value);
+  };
+  const handleChangeLogoInvalid = e => {
+    setLogoInvalid(e.target.value);
   };
 
   // Select
@@ -200,14 +238,6 @@ const UpdateClassifiedsBusiness = () => {
     setFocusName(true);
     setNameInvalid(value?.props.children);
     setTypeInValidName(e.target.value);
-  };
-
-  // Message
-  const handleChangeNameInvalid = e => {
-    setNameInvalid(e.target.value);
-  };
-  const handleChangeLogoInvalid = e => {
-    setLogoInvalid(e.target.value);
   };
 
   // Focus Message
@@ -307,7 +337,7 @@ const UpdateClassifiedsBusiness = () => {
                 onChange={handleChangeErrorLogo}
                 size={defaultSize}
               >
-                {TypeInValidMessage.map(item => (
+                {sysCodeLogo?.map(item => (
                   <MenuItem key={item.value} value={item.value}>
                     {item.label}
                   </MenuItem>
@@ -320,7 +350,7 @@ const UpdateClassifiedsBusiness = () => {
             >
               <TextField
                 variant="outlined"
-                id="name_inval"
+                id="image_invalid"
                 label="Lỗi"
                 type="text"
                 inputRef={refInputLogo}
@@ -343,10 +373,11 @@ const UpdateClassifiedsBusiness = () => {
   }, [
     detail,
     logoInvalid,
-    refInputName,
+    refInputLogo,
     radioSelectedImage,
     typeInValidLogo,
-    isFocusLogo
+    isFocusLogo,
+    sysCodeLogo
   ]);
 
   const renderActionFormName = useMemo(() => {
@@ -403,7 +434,7 @@ const UpdateClassifiedsBusiness = () => {
                 onChange={handleChangeErrorName}
                 size={defaultSize}
               >
-                {TypeInValidMessage.map(item => (
+                {sysCodeName?.map(item => (
                   <MenuItem key={item.value} value={item.value}>
                     {item.label}
                   </MenuItem>
@@ -442,7 +473,8 @@ const UpdateClassifiedsBusiness = () => {
     refInputName,
     radioSelectedName,
     typeInValidName,
-    isFocusName
+    isFocusName,
+    sysCodeName
   ]);
 
   const renderContentInfo = useMemo(() => {
@@ -481,7 +513,7 @@ const UpdateClassifiedsBusiness = () => {
         </ButtonWrapper>
       </Stack>
     );
-  }, [isUpdate]);
+  }, [isUpdate, logoInvalid, nameInvalid]);
 
   return (
     <Page

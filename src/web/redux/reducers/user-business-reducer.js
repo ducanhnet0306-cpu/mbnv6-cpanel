@@ -18,9 +18,7 @@ export const initialState = {
   userBusinessDetail: {
     loading: false,
     detail: {}
-  },
-  sysCodenameInvalid: [],
-  sysCodeLogoInvalid: []
+  }
 };
 
 function userBusinessReducer(state = initialState, action) {
@@ -197,44 +195,6 @@ function userBusinessReducer(state = initialState, action) {
           loading: false,
           detail: {}
         }
-      };
-    }
-
-    case userBusinessAction.getInvalidMessage.REQUEST: {
-      return {
-        ...state,
-        sysCodeLogoInvalid: []
-      };
-    }
-    case userBusinessAction.getInvalidMessage.SUCCESS: {
-      return {
-        ...state,
-        sysCodeLogoInvalid: response
-      };
-    }
-    case userBusinessAction.getInvalidMessage.FAILURE: {
-      return {
-        ...state,
-        sysCodeLogoInvalid: []
-      };
-    }
-
-    case userBusinessAction.getInvalidMessage.REQUEST: {
-      return {
-        ...state,
-        sysCodenameInvalid: []
-      };
-    }
-    case userBusinessAction.getInvalidMessage.SUCCESS: {
-      return {
-        ...state,
-        sysCodenameInvalid: response
-      };
-    }
-    case userBusinessAction.getInvalidMessage.FAILURE: {
-      return {
-        ...state,
-        sysCodenameInvalid: []
       };
     }
 
