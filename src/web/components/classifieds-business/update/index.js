@@ -14,9 +14,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { parse, stringify } from 'query-string';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-
 import { useIsMobile } from 'hooks';
-
 import {
   ButtonWrapper,
   ImageContentUpdate,
@@ -25,7 +23,7 @@ import {
 import { useDispatch, useSelector } from 'react-redux';
 import { userBusinessAction } from 'redux/actions';
 import { toast } from 'react-toastify';
-import { MSG_TYPES } from 'utils';
+import { FilterKeys, MSG_TYPES } from 'utils';
 
 const defaultSx = { width: 250, background: 'white' };
 const defaultSize = 'small';
@@ -47,6 +45,10 @@ const UpdateClassifiedsBusiness = () => {
   const isMobile = useIsMobile();
   const dispatch = useDispatch();
 
+  const refInput = useRef(null);
+  const paramsLocalStorage = JSON.parse(
+    localStorage.getItem(FilterKeys.ClassifiedsBusiness)
+  );
   const { id } = parse(location.hash, {
     parseNumbers: true
   });
@@ -59,8 +61,6 @@ const UpdateClassifiedsBusiness = () => {
   );
   const [invalidMessage, setInvalidMessage] = useState('');
   const [detailId, setIdDetailId] = useState();
-
-  const refInput = useRef(null);
 
   const {
     userBusinessDetail: { loading, detail },
@@ -78,6 +78,22 @@ const UpdateClassifiedsBusiness = () => {
     }
   }, [id]);
 
+  useEffect(() => {
+    if (messageUpdate?.content) {
+      const { type, content } = messageUpdate;
+      const onClose = () => dispatch(userBusinessAction.cleanMessageUpdate());
+      toast(content, { type, onClose });
+      if (messageUpdate.type === MSG_TYPES.SUCCESS) {
+        if (idNext === 0) {
+          onBackToList();
+        } else {
+          getNewDetailForPathname(idNext);
+          convertDefaultValue();
+        }
+      }
+    }
+  }, [messageUpdate, idNext]);
+
   const handleSelectedRadioImage = (e, value) => {
     foCusInput();
     setRadioSelectedImage(value);
@@ -94,30 +110,21 @@ const UpdateClassifiedsBusiness = () => {
   };
 
   const onBackToList = () => {
-    router.push({
-      pathname: '/classifieds-business'
-    });
+    router.push(
+      {
+        pathname: '/classifieds-business',
+        hash: stringify(paramsLocalStorage)
+      },
+      undefined,
+      {
+        shallow: true
+      }
+    );
   };
 
   const handleChangeInvalidMessage = e => {
     setInvalidMessage(e.target.value);
   };
-
-  useEffect(() => {
-    if (messageUpdate?.content) {
-      const { type, content } = messageUpdate;
-      const onClose = () => dispatch(userBusinessAction.cleanMessageUpdate());
-      toast(content, { type, onClose });
-      if (messageUpdate.type === MSG_TYPES.SUCCESS) {
-        if (idNext === 0) {
-          onBackToList();
-        } else {
-          getNewDetailForPathname(idNext);
-          convertDefaultValue();
-        }
-      }
-    }
-  }, [messageUpdate, idNext]);
 
   const getNewDetailForPathname = id => {
     router.push({

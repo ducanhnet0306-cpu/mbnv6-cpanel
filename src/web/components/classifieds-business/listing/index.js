@@ -35,7 +35,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { userAction, userBusinessAction } from 'redux/actions';
 import { toast } from 'react-toastify';
 
-import { stringify } from 'query-string';
+import { parse, stringify } from 'query-string';
 import { useRouter } from 'next/router';
 import { ButtonWrapper, ImageListing, ImageWrapperListing } from '../style';
 
@@ -61,13 +61,20 @@ const DateTypes = [
   { label: 'Ngày duyệt', value: 1 }
 ];
 
-const ListingClassifiedsBusiness = () => {
-  const isMobile = useIsMobile();
-  const router = useRouter();
-  const [rangeDate, setRangeDate] = useState(defaultRangeDate);
-  const { compactCpanels } = useSelector(state => state.user);
-  const [nVCS, setNVCS] = useState([]);
+const defaultValues = {
+  end_date: formatDateTime(Date.now(), dateOnlyFormat),
+  start_date: formatDateTime(thirtyDaysAgo, dateOnlyFormat),
+  keyword: '',
+  keyword_type: keyword_types[0].value,
+  offset: 0,
+  limit: defaultLimit,
+  date_type: DateTypes[0].value,
+  status_approved: StatusApprovedBusiness[1].value
+};
 
+const ListingClassifiedsBusiness = () => {
+  const router = useRouter();
+  const isMobile = useIsMobile();
   const dispatch = useDispatch();
   const {
     userBusinessListing,
@@ -77,35 +84,11 @@ const ListingClassifiedsBusiness = () => {
     deleteBusiness: { message: messageDelete }
   } = useSelector(state => state.userBusiness);
 
+  const [rangeDate, setRangeDate] = useState(defaultRangeDate);
+  const { compactCpanels } = useSelector(state => state.user);
+  const [nVCS, setNVCS] = useState([]);
   const [idDeleted, setIdDeleted] = useState('');
-
   const [openConfirmation, setOpenConfirmation] = useState(false);
-
-  useEffect(() => {
-    dispatch(userAction.compactCpanels.request());
-  }, []);
-
-  useEffect(() => {
-    dispatch(userBusinessAction.getInvalidMessage.request());
-  }, []);
-
-  useEffect(() => {
-    const result = compactCpanels.map(item => {
-      return { label: item.user_name, value: item.id };
-    });
-    setNVCS([...result]);
-  }, [compactCpanels]);
-
-  const defaultValues = {
-    end_date: formatDateTime(Date.now(), dateOnlyFormat),
-    start_date: formatDateTime(thirtyDaysAgo, dateOnlyFormat),
-    keyword: '',
-    keyword_type: keyword_types[0].value,
-    offset: 0,
-    limit: defaultLimit,
-    date_type: DateTypes[0].value,
-    status_approved: StatusApprovedBusiness[1].value
-  };
 
   const {
     control,
@@ -119,6 +102,35 @@ const ListingClassifiedsBusiness = () => {
     mode: 'onBlur',
     defaultValues: defaultValues
   });
+
+  useEffect(() => {
+    dispatch(userAction.compactCpanels.request());
+  }, []);
+
+  useEffect(() => {
+    dispatch(userBusinessAction.getInvalidMessage.request());
+  }, []);
+
+  useEffect(() => {
+    const paramsPath = parse(location.hash, {
+      parseNumbers: true
+    });
+
+    if (Object.entries(paramsPath).length > 0) {
+      reset({
+        ...defaultValues,
+        ...paramsPath
+      });
+      fetchData(paramsPath, paramsPath.offset, defaultLimit);
+    }
+  }, []);
+
+  useEffect(() => {
+    const result = compactCpanels.map(item => {
+      return { label: item.user_name, value: item.id };
+    });
+    setNVCS([...result]);
+  }, [compactCpanels]);
 
   useEffect(() => {
     if (rangeDate) {
@@ -139,6 +151,22 @@ const ListingClassifiedsBusiness = () => {
     }
   }, [message]);
 
+  useEffect(() => {
+    if (messageDelete?.content) {
+      const { type, content } = messageDelete;
+      const onClose = () => dispatch(userBusinessAction.cleanMessageDelete());
+      toast(content, { type, onClose });
+
+      if (messageDelete.type === MSG_TYPES.SUCCESS) {
+        const dataFilter = JSON.parse(
+          localStorage.getItem(FilterKeys.ClassifiedsBusiness)
+        );
+        fetchData(dataFilter, dataFilter.offset, dataFilter.limit);
+      }
+    }
+    onCancelDelete();
+  }, [messageDelete]);
+
   const fetchData = (params, offset, limit) => {
     if (offset <= 0 || undefined) offset = 0;
     setValue('offset', offset);
@@ -149,15 +177,26 @@ const ListingClassifiedsBusiness = () => {
       keyword: params?.keyword,
       keyword_type: params?.keyword_type,
       date_type: params?.date_type,
-      offset: params?.offset,
-      limit: params.limit,
-      status_approved: watch('status_approved')
+      offset: offset,
+      limit: limit,
+      status_approved: params?.status_approved
     };
 
     const newParams =
-      StatusApprovedBusiness[0].value === watch('status_approved')
-        ? { ...builtParams, status_invalid: watch('status_invalid') }
+      StatusApprovedBusiness[0].value === params?.status_approved
+        ? { ...builtParams, status_invalid: params?.status_invalid }
         : builtParams;
+
+    router.push(
+      {
+        pathname: '/classifieds-business',
+        hash: stringify(newParams)
+      },
+      undefined,
+      {
+        shallow: true
+      }
+    );
 
     dispatch(userBusinessAction.getListingUserBusiness.request(newParams));
     dispatch(userBusinessAction.getTotalUserBusiness.request(newParams));
@@ -179,22 +218,6 @@ const ListingClassifiedsBusiness = () => {
   const onSubmit = data => {
     fetchData(data, 0, defaultLimit);
   };
-
-  useEffect(() => {
-    if (messageDelete?.content) {
-      const { type, content } = messageDelete;
-      const onClose = () => dispatch(userBusinessAction.cleanMessageDelete());
-      toast(content, { type, onClose });
-
-      if (messageDelete.type === MSG_TYPES.SUCCESS) {
-        const dataFilter = JSON.parse(
-          localStorage.getItem(FilterKeys.ClassifiedsBusiness)
-        );
-        fetchData(dataFilter, dataFilter.offset, dataFilter.limit);
-      }
-    }
-    onCancelDelete();
-  }, [messageDelete]);
 
   const handleDeleteUserBusiness = id => {
     setIdDeleted(id);
@@ -252,7 +275,13 @@ const ListingClassifiedsBusiness = () => {
             {item?.image ? (
               <>
                 <ImageWrapperListing>
-                  <ImageListing src={item.image} />
+                  <ImageListing
+                    src={
+                      item?.image === 'default_image'
+                        ? '/images/default_image.png'
+                        : item?.image
+                    }
+                  />
                 </ImageWrapperListing>
               </>
             ) : (
