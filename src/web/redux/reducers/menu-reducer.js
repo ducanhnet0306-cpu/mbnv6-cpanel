@@ -1,5 +1,5 @@
 import { menuAction } from 'redux/actions';
-import { DEFAULT_MSG, getPageInfo, MSG_TYPES } from 'utils';
+import { DEFAULT_MSG, getPageInfo, modifyMenuResponse, MSG_TYPES } from 'utils';
 
 export const initialState = {
   getMenu: [],
@@ -24,34 +24,11 @@ function menuReducer(state = initialState, action) {
   switch (type) {
     case menuAction.getMenu.SUCCESS: {
       const menus = response.menus;
-      const parentIds = menus['0'].childs || [];
-      const parents = [];
-
-      parentIds.forEach(id => {
-        const parent = menus[id];
-        if (parent) {
-          const subMenu = [];
-          if (parent.childs) {
-            parent.childs.forEach(childId => {
-              const child = menus[childId];
-              if (child) {
-                subMenu.push(child);
-              }
-            });
-          }
-
-          parents.push({
-            id: parent.id,
-            name: parent.name,
-            icon: parent.icon_url,
-            subMenu
-          });
-        }
-      });
+      const menusModified = modifyMenuResponse(menus);
 
       return {
         ...state,
-        getMenu: parents
+        getMenu: menusModified
       };
     }
 
@@ -216,35 +193,12 @@ function menuReducer(state = initialState, action) {
 
     case menuAction.getMenuCpanelSelf.SUCCESS: {
       const menus = response.menus;
-      const parentIds = menus['0'].childs || [];
-      const parents = [];
 
-      parentIds.forEach(id => {
-        const parent = menus[id];
-        if (parent) {
-          const subMenu = [];
-          if (parent.childs) {
-            parent.childs.forEach(childId => {
-              const child = menus[childId];
-              if (child) {
-                subMenu.push(child);
-              }
-            });
-          }
-
-          parents.push({
-            id: parent.id,
-            name: parent.name,
-            icon: parent.icon_url,
-            subMenu
-          });
-        }
-      });
-
+      const menusModified = modifyMenuResponse(menus);
       return {
         ...state,
         getMenuCpanelSelf: parents,
-        menuConfig: menus
+        menuConfig: menusModified
       };
     }
     default:

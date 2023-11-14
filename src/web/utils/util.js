@@ -247,3 +247,32 @@ export const changeKeyForArray = array => {
   });
   return [{ label: 'Tất cả', value: 0 }, ...result];
 };
+
+export const modifyMenuResponse = menus => {
+  const parentIds = menus['0'].childs || [];
+  const parents = [];
+
+  parentIds.forEach(id => {
+    const parent = menus[id];
+    if (parent) {
+      const subMenu = [];
+      if (parent.childs) {
+        parent.childs.forEach(childId => {
+          const child = menus[childId];
+          if (child) {
+            subMenu.push(child);
+          }
+        });
+      }
+
+      parents.push({
+        id: parent.id,
+        name: parent.name,
+        icon: parent.icon_url,
+        subMenu
+      });
+    }
+  });
+
+  return parents;
+};
