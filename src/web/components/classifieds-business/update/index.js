@@ -28,7 +28,7 @@ import {
 import { useDispatch, useSelector } from 'react-redux';
 import { userBusinessAction } from 'redux/actions';
 import { toast } from 'react-toastify';
-import { FilterKeys, MSG_TYPES } from 'utils';
+import { FilterKeys, MSG_TYPES, SysTableBusiness } from 'utils';
 
 const defaultSx = { width: 250, background: 'white' };
 const defaultSize = 'small';
@@ -49,6 +49,10 @@ const UpdateClassifiedsBusiness = () => {
   const router = useRouter();
   const isMobile = useIsMobile();
   const dispatch = useDispatch();
+
+  const { sysCodenameInvalid, sysCodeLogoInvalid } = useSelector(
+    state => state.userBusiness
+  );
 
   const refInputName = useRef(null);
   const refInputLogo = useRef(null);
@@ -93,7 +97,14 @@ const UpdateClassifiedsBusiness = () => {
     }
   }, [id]);
 
-  useEffect(() => {}, []);
+  useEffect(() => {
+    SysTableBusiness.map(i => {
+      const name = i?.code;
+      const id = i?.id;
+      const params = { [`${name}`]: [`${id}`] };
+      dispatch(userBusinessAction.getInvalidMessage.request(params));
+    });
+  }, []);
 
   // Focus input
   useEffect(() => {
