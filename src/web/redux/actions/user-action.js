@@ -464,7 +464,10 @@ const getCompactCpanels = utilAction.bind(
   userServices.compactCpanels
 );
 
-const getMenu = utilAction.bind(menuAction.getMenu, menuServices.getMenu);
+const getMenu = utilAction.bind(
+  menuAction.getMenuCpanelSelf,
+  menuServices.getMenuCpanelSelf
+);
 
 const changeManage = utilAction.bind(
   userAction.changeManage,

@@ -51,8 +51,7 @@ function menuReducer(state = initialState, action) {
 
       return {
         ...state,
-        getMenu: parents,
-        menuConfig: menus
+        getMenu: parents
       };
     }
 
