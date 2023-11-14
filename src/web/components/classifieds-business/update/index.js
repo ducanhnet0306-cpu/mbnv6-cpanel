@@ -31,13 +31,13 @@ const defaultMaxSx = { width: '100%', maxWidth: 300, background: 'white' };
 const defaultSpacing = { xs: 1, sm: 2 };
 
 const RadioSelectedName = [
-  { value: 'is_approved', label: 'Duyệt' },
-  { value: 'approved', label: 'Không Duyệt' }
+  { value: 'is_approved', label: 'Duyệt doanh nghiệp' },
+  { value: 'approved', label: 'Không Duyệt doanh nghiệp' }
 ];
 
 const RadioSelectedImage = [
-  { value: 'is_approved', label: 'Duyệt' },
-  { value: 'approved', label: 'Không Duyệt' }
+  { value: 'is_approved', label: 'Duyệt Logo' },
+  { value: 'approved', label: 'Không Duyệt Logo' }
 ];
 
 const UpdateClassifiedsBusiness = () => {
@@ -165,17 +165,21 @@ const UpdateClassifiedsBusiness = () => {
         </Typography>
 
         <ImageWrapperUpdate>
-          <Link href={`${image}`}>
-            <a target="_blank">
-              <ImageContentUpdate
-                src={
-                  image === 'default_image'
-                    ? '/images/default_image.png'
-                    : image
-                }
-              />
-            </a>
-          </Link>
+          {image === 'default_image' ? (
+            <ImageContentUpdate src={'/images/default_image.png'} />
+          ) : (
+            <Link href={`${image}`}>
+              <a target="_blank">
+                <ImageContentUpdate
+                  src={
+                    image === 'default_image'
+                      ? '/images/default_image.png'
+                      : image
+                  }
+                />
+              </a>
+            </Link>
+          )}
         </ImageWrapperUpdate>
         <Typography variant="subtitle1" fontWeight="bold">
           {name ? name : ''}
@@ -190,85 +194,69 @@ const UpdateClassifiedsBusiness = () => {
         <Stack
           spacing={defaultSpacing}
           direction="column"
-          justifyContent="space-between"
-          alignItems="flex-start"
-          height={'100%'}
-          padding={2}
+          justifyContent={'center'}
+          alignItems="center"
         >
-          <Typography variant="subtitle1">Duyệt thông tin mới</Typography>
-
-          <Stack
-            direction={!isMobile ? 'row' : 'column'}
-            justifyContent="flex-start"
-            alignItems="center"
-            spacing={1}
-          >
-            <Stack
-              direction="column"
-              justifyContent="center"
-              alignItems="flex-start"
-              spacing={1}
+          <Stack direction="column" alignItems="flex-start" spacing={1}>
+            <RadioGroup
+              name="image_approved"
+              row
+              value={radioSelectedImage}
+              onChange={handleSelectedRadioImage}
             >
-              <Typography variant="subtitle1">Logo:</Typography>
-              <RadioGroup
-                name="image_approved"
-                row
-                value={radioSelectedImage}
-                onChange={handleSelectedRadioImage}
+              {RadioSelectedImage.map(i => {
+                return (
+                  <FormControlLabel
+                    key={i.value}
+                    value={i.value}
+                    control={<Radio />}
+                    label={i.label}
+                  />
+                );
+              })}
+            </RadioGroup>
+
+            <RadioGroup
+              name="name_approved"
+              row
+              value={radioSelectedName}
+              onChange={handleSelectedRadioName}
+            >
+              {RadioSelectedName.map(i => {
+                return (
+                  <FormControlLabel
+                    key={i.value}
+                    value={i.value}
+                    control={<Radio />}
+                    label={i.label}
+                  />
+                );
+              })}
+            </RadioGroup>
+          </Stack>
+
+          <Stack>
+            {radioSelectedImage === RadioSelectedImage[1].value ||
+            radioSelectedName === RadioSelectedName[1].value ? (
+              <FormControl
+                sx={!isMobile ? defaultSx : defaultMaxSx}
+                size={defaultSize}
               >
-                {RadioSelectedImage.map(i => {
-                  return (
-                    <FormControlLabel
-                      key={i.value}
-                      value={i.value}
-                      control={<Radio />}
-                      label={i.label}
-                    />
-                  );
-                })}
-              </RadioGroup>
-              <Typography variant="subtitle1">Tên doanh nghiệp :</Typography>
-              <RadioGroup
-                name="name_approved"
-                row
-                value={radioSelectedName}
-                onChange={handleSelectedRadioName}
-              >
-                {RadioSelectedName.map(i => {
-                  return (
-                    <FormControlLabel
-                      key={i.value}
-                      value={i.value}
-                      control={<Radio />}
-                      label={i.label}
-                    />
-                  );
-                })}
-              </RadioGroup>
-            </Stack>
-            <Stack>
-              {radioSelectedImage === RadioSelectedImage[1].value ||
-              radioSelectedName === RadioSelectedName[1].value ? (
-                <FormControl
+                <TextField
+                  variant="outlined"
+                  id="invalid_msg"
+                  label="Lỗi"
+                  type="text"
+                  inputRef={refInput}
+                  value={invalidMessage}
+                  onChange={event => handleChangeInvalidMessage(event)}
                   sx={!isMobile ? defaultSx : defaultMaxSx}
                   size={defaultSize}
-                >
-                  <TextField
-                    variant="outlined"
-                    id="invalid_msg"
-                    label="Lỗi"
-                    type="text"
-                    inputRef={refInput}
-                    value={invalidMessage}
-                    onChange={event => handleChangeInvalidMessage(event)}
-                    sx={!isMobile ? defaultSx : defaultMaxSx}
-                    size={defaultSize}
-                  />
-                </FormControl>
-              ) : (
-                <div></div>
-              )}
-            </Stack>
+                />
+              </FormControl>
+            ) : (
+              <div></div>
+            )}
           </Stack>
         </Stack>
       </>
@@ -326,8 +314,9 @@ const UpdateClassifiedsBusiness = () => {
         </Stack>
         <Stack
           direction={'column'}
-          justifyContent={'flex-start'}
+          justifyContent={'flex-end'}
           alignItems={!isMobile ? 'flex-start' : 'center'}
+          spacing={defaultSpacing}
         >
           {renderActionApproved}
           <Stack justifyContent="center" alignItems="stretch">
