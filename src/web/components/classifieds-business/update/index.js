@@ -58,7 +58,7 @@ const UpdateClassifiedsBusiness = () => {
     parseNumbers: true
   });
 
-  const [radioSelectedImage, setRadioSelectedImage] = useState(
+  const [radioSelectedLogo, setRadioSelectedLogo] = useState(
     RadioSelected[1].value
   );
   const [radioSelectedName, setRadioSelectedName] = useState(
@@ -99,6 +99,8 @@ const UpdateClassifiedsBusiness = () => {
     getSysTableName();
     getSysTableLogo();
   }, []);
+
+  // SysTable Name
   const getSysTableName = async () => {
     const name = SysTableBusiness[0]?.i?.code;
     const idName = SysTableBusiness[0]?.i?.id;
@@ -110,6 +112,8 @@ const UpdateClassifiedsBusiness = () => {
     );
     setSysCodeName(response);
   };
+
+  // SysTable Logo
   const getSysTableLogo = async () => {
     const logo = SysTableBusiness[1]?.i?.code;
     const idLogo = SysTableBusiness[1]?.i?.id;
@@ -136,6 +140,7 @@ const UpdateClassifiedsBusiness = () => {
     }
   }, [isFocusName]);
 
+  // Update action
   useEffect(() => {
     if (messageUpdate?.content) {
       const { type, content } = messageUpdate;
@@ -153,11 +158,11 @@ const UpdateClassifiedsBusiness = () => {
     }
   }, [messageUpdate, idNext]);
 
-  const handleSelectedRadioImage = (e, value) => {
+  const handleSelectedRadioLogo = (e, value) => {
     if (value === RadioSelected[0].value) {
       resetLogoForm();
     }
-    setRadioSelectedImage(value);
+    setRadioSelectedLogo(value);
   };
 
   const handleSelectedRadioName = (e, value) => {
@@ -190,22 +195,21 @@ const UpdateClassifiedsBusiness = () => {
   };
 
   const handleChangeStatusApproved = () => {
+    const isLogo = radioSelectedLogo === RadioSelected[0].value ? true : false;
+    const isName = radioSelectedName === RadioSelected[0].value ? true : false;
+
     const params = {
       id: detailId,
-      image_approved:
-        radioSelectedImage === RadioSelected[0].value ? true : false,
-      name_approved: radioSelectedName === RadioSelected[0].value ? true : false
+      image_approved: isLogo,
+      name_approved: isName
     };
 
-    const hadLogo = radioSelectedImage === RadioSelected[1].value;
-    const hadName = radioSelectedName === RadioSelected[1].value;
-
     const paramsRequest =
-      hadLogo && hadName
+      !isLogo && !isName
         ? { ...params, image_invalid: logoInvalid, name_invalid: nameInvalid }
-        : hadLogo && !hadName
+        : !isLogo && isName
         ? { ...params, image_invalid: logoInvalid }
-        : !hadLogo && hadName
+        : !isName && isLogo
         ? { ...params, name_invalid: nameInvalid }
         : { ...params };
 
@@ -241,11 +245,13 @@ const UpdateClassifiedsBusiness = () => {
 
   // Reset Form
   const resetLogoForm = () => {
+    setFocusLogo(false);
     setLogoInvalid('');
     setTypeInValidLogo('');
-    setRadioSelectedImage(RadioSelected[0].value);
+    setRadioSelectedLogo(RadioSelected[0].value);
   };
   const resetNameForm = () => {
+    setFocusName(false);
     setNameInvalid('');
     setTypeInValidName('');
     setRadioSelectedName(RadioSelected[0].value);
@@ -299,8 +305,8 @@ const UpdateClassifiedsBusiness = () => {
         <RadioGroup
           name="name_approved"
           row
-          value={radioSelectedImage}
-          onChange={handleSelectedRadioImage}
+          value={radioSelectedLogo}
+          onChange={handleSelectedRadioLogo}
         >
           {RadioSelected.map(i => {
             return (
@@ -314,7 +320,7 @@ const UpdateClassifiedsBusiness = () => {
           })}
         </RadioGroup>
 
-        {radioSelectedImage === RadioSelected[1].value ? (
+        {radioSelectedLogo === RadioSelected[1].value ? (
           <>
             <FormControl
               sx={!isMobile ? defaultSx : defaultMaxSx}
@@ -366,7 +372,7 @@ const UpdateClassifiedsBusiness = () => {
     detail,
     logoInvalid,
     refInputLogo,
-    radioSelectedImage,
+    radioSelectedLogo,
     typeInValidLogo,
     isFocusLogo,
     sysCodeLogo
@@ -505,7 +511,13 @@ const UpdateClassifiedsBusiness = () => {
         </ButtonWrapper>
       </Stack>
     );
-  }, [isUpdate, logoInvalid, nameInvalid]);
+  }, [
+    isUpdate,
+    logoInvalid,
+    nameInvalid,
+    radioSelectedLogo,
+    radioSelectedName
+  ]);
 
   return (
     <Page
