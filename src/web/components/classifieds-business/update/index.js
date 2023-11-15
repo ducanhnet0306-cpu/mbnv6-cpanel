@@ -43,7 +43,6 @@ const UpdateClassifiedsBusiness = () => {
   const router = useRouter();
   const isMobile = useIsMobile();
   const dispatch = useDispatch();
-
   const refInputName = useRef(null);
   const refInputLogo = useRef(null);
 
@@ -51,7 +50,6 @@ const UpdateClassifiedsBusiness = () => {
     userBusinessDetail: { loading, detail },
     updateApproved: { loading: isUpdate, message: messageUpdate, id: idNext }
   } = useSelector(state => state.userBusiness);
-
   const paramsLocalStorage = JSON.parse(
     localStorage.getItem(FilterKeys.ClassifiedsBusiness)
   );
@@ -59,25 +57,18 @@ const UpdateClassifiedsBusiness = () => {
     parseNumbers: true
   });
 
-  const [radioSelectedLogo, setRadioSelectedLogo] = useState(
-    RadioSelected[0].value
-  );
-  const [radioSelectedName, setRadioSelectedName] = useState(
-    RadioSelected[0].value
-  );
   const [detailId, setIdDetailId] = useState();
-
   const [typeInValidLogo, setTypeInValidLogo] = useState('');
   const [typeInValidName, setTypeInValidName] = useState('');
-
   const [nameInvalid, setNameInvalid] = useState('');
   const [logoInvalid, setLogoInvalid] = useState('');
-
   const [isFocusLogo, setFocusLogo] = useState(false);
   const [isFocusName, setFocusName] = useState(false);
   const [sysCodeLogo, setSysCodeLogo] = useState([]);
   const [sysCodeName, setSysCodeName] = useState([]);
   const [isDisable, setIsDisable] = useState(false);
+  const [radioLogo, setRadioLogo] = useState(RadioSelected[0].value);
+  const [radioName, setRadioName] = useState(RadioSelected[0].value);
 
   useEffect(() => {
     return () => dispatch(userBusinessAction.cleanMessage());
@@ -154,9 +145,10 @@ const UpdateClassifiedsBusiness = () => {
     }
   }, [messageUpdate, idNext]);
 
+  // Handle disable button
   useEffect(() => {
-    const isLogo = radioSelectedLogo === RadioSelected[0].value ? true : false;
-    const isName = radioSelectedName === RadioSelected[0].value ? true : false;
+    const isLogo = radioLogo === RadioSelected[0].value ? true : false;
+    const isName = radioName === RadioSelected[0].value ? true : false;
     {
       (!isLogo && !isName && logoInvalid === '') ||
       (!isLogo && !isName && nameInvalid === '') ||
@@ -168,20 +160,20 @@ const UpdateClassifiedsBusiness = () => {
         ? setIsDisable(true)
         : setIsDisable(false);
     }
-  }, [radioSelectedLogo, radioSelectedName, nameInvalid, logoInvalid]);
+  }, [radioLogo, radioName, nameInvalid, logoInvalid]);
 
   const handleSelectedRadioLogo = (e, value) => {
     if (value === RadioSelected[0].value) {
       resetLogoForm();
     }
-    setRadioSelectedLogo(value);
+    setRadioLogo(value);
   };
 
   const handleSelectedRadioName = (e, value) => {
     if (value === RadioSelected[0].value) {
       resetNameForm();
     }
-    setRadioSelectedName(value);
+    setRadioName(value);
   };
 
   const onBackToList = () => {
@@ -206,16 +198,15 @@ const UpdateClassifiedsBusiness = () => {
     });
   };
 
+  // Handle update
   const handleChangeStatusApproved = () => {
-    const isLogo = radioSelectedLogo === RadioSelected[0].value ? true : false;
-    const isName = radioSelectedName === RadioSelected[0].value ? true : false;
-
+    const isLogo = radioLogo === RadioSelected[0].value ? true : false;
+    const isName = radioName === RadioSelected[0].value ? true : false;
     const params = {
       id: detailId,
       image_approved: isLogo,
       name_approved: isName
     };
-
     const paramsRequest =
       !isLogo && !isName
         ? { ...params, image_invalid: logoInvalid, name_invalid: nameInvalid }
@@ -260,13 +251,13 @@ const UpdateClassifiedsBusiness = () => {
     setFocusLogo(false);
     setLogoInvalid('');
     setTypeInValidLogo('');
-    setRadioSelectedLogo(RadioSelected[0].value);
+    setRadioLogo(RadioSelected[0].value);
   };
   const resetNameForm = () => {
     setFocusName(false);
     setNameInvalid('');
     setTypeInValidName('');
-    setRadioSelectedName(RadioSelected[0].value);
+    setRadioName(RadioSelected[0].value);
   };
 
   const RenderImage = ({ image, name, isNew }) => {
@@ -278,7 +269,7 @@ const UpdateClassifiedsBusiness = () => {
 
         <ImageWrapperUpdate>
           {image === 'default_image' ? (
-            <ImageContentUpdate src={''} />
+            <ImageContentUpdate />
           ) : (
             <Link href={`${image}`}>
               <a target="_blank">
@@ -310,14 +301,18 @@ const UpdateClassifiedsBusiness = () => {
           <Typography variant="subtitle1" fontWeight="bold" paddingRight={2}>
             Logo doanh nghiệp:
           </Typography>
-          <Link href={detail?.image ? `${detail?.image}` : '#'}>
-            <ImageContentSmall src={detail?.image ? detail?.image : ''} />
-          </Link>
+
+          <Stack paddingLeft={4}>
+            <Link href={detail?.image ? `${detail?.image}` : '#'}>
+              <ImageContentSmall src={detail?.image ? detail?.image : ''} />
+            </Link>
+          </Stack>
         </Stack>
+
         <RadioGroup
           name="name_approved"
           row
-          value={radioSelectedLogo}
+          value={radioLogo}
           onChange={handleSelectedRadioLogo}
         >
           {RadioSelected.map(i => {
@@ -332,7 +327,7 @@ const UpdateClassifiedsBusiness = () => {
           })}
         </RadioGroup>
 
-        {radioSelectedLogo === RadioSelected[1].value ? (
+        {radioLogo === RadioSelected[1].value ? (
           <>
             <FormControl
               sx={!isMobile ? defaultSx : defaultMaxSx}
@@ -346,7 +341,6 @@ const UpdateClassifiedsBusiness = () => {
                 labelId="type_invalid_logo"
                 label=" Chọn lỗi logo"
                 onChange={handleChangeErrorLogo}
-                size={defaultSize}
               >
                 {sysCodeLogo?.map(item => (
                   <MenuItem key={item.value} value={item.value}>
@@ -385,10 +379,11 @@ const UpdateClassifiedsBusiness = () => {
     detail,
     logoInvalid,
     refInputLogo,
-    radioSelectedLogo,
+    radioLogo,
     typeInValidLogo,
     isFocusLogo,
-    sysCodeLogo
+    sysCodeLogo,
+    isMobile
   ]);
 
   const renderActionFormName = useMemo(() => {
@@ -416,7 +411,7 @@ const UpdateClassifiedsBusiness = () => {
         <RadioGroup
           name="name_approved"
           row
-          value={radioSelectedName}
+          value={radioName}
           onChange={handleSelectedRadioName}
         >
           {RadioSelected.map(i => {
@@ -430,7 +425,7 @@ const UpdateClassifiedsBusiness = () => {
             );
           })}
         </RadioGroup>
-        {radioSelectedName === RadioSelected[1].value ? (
+        {radioName === RadioSelected[1].value ? (
           <>
             <FormControl
               sx={!isMobile ? defaultSx : defaultMaxSx}
@@ -483,10 +478,11 @@ const UpdateClassifiedsBusiness = () => {
     detail,
     nameInvalid,
     refInputName,
-    radioSelectedName,
+    radioName,
     typeInValidName,
     isFocusName,
-    sysCodeName
+    sysCodeName,
+    isMobile
   ]);
 
   const renderContentInfo = useMemo(() => {
@@ -497,8 +493,8 @@ const UpdateClassifiedsBusiness = () => {
         alignItems={!isMobile ? 'flex-start' : 'center'}
         spacing={2}
       >
-        <RenderImage image={detail?.old_image} name={detail?.old_name} />
         <RenderImage image={detail?.image} name={detail?.name} isNew={true} />
+        <RenderImage image={detail?.old_image} name={detail?.old_name} />
       </Stack>
     );
   }, [detail, isMobile]);
@@ -507,7 +503,7 @@ const UpdateClassifiedsBusiness = () => {
     return (
       <Stack
         direction="row"
-        justifyContent="flex-start"
+        justifyContent={'flex-start'}
         alignItems="center"
         spacing={defaultSpacing}
       >
@@ -530,10 +526,12 @@ const UpdateClassifiedsBusiness = () => {
     isUpdate,
     logoInvalid,
     nameInvalid,
-    radioSelectedLogo,
-    radioSelectedName,
+    radioLogo,
+    radioName,
     isDisable,
-    detailId
+    detailId,
+    isMobile,
+    detail
   ]);
 
   return (
@@ -556,16 +554,17 @@ const UpdateClassifiedsBusiness = () => {
       >
         <Stack
           direction="row"
-          alignItems="stretch"
-          paddingLeft={20}
+          alignItems={!isMobile ? 'stretch' : 'center'}
+          justifyContent={!isMobile ? 'flex-start' : 'center'}
           spacing={defaultSpacing}
+          paddingLeft={!isMobile ? 20 : 0}
         >
           {renderContentInfo}
         </Stack>
         <Stack
           direction="column"
-          justifyContent={!isMobile ? 'flex-start' : 'center'}
-          alignItems={!isMobile ? 'flex-start' : 'center'}
+          justifyContent={'center'}
+          alignItems={'flex-start'}
           spacing={2}
         >
           {renderActionFormName}

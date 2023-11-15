@@ -18,7 +18,6 @@ import { Box, BreadCrumb, Page } from 'components/layout/common';
 import Head from 'next/head';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useIsMobile } from 'hooks';
-
 import {
   DATE_RANGE_TYPES,
   FilterKeys,
@@ -28,13 +27,11 @@ import {
   dateOnlyFormat,
   formatDateTime
 } from 'utils';
-
 import { Controller, useForm } from 'react-hook-form';
 import { thirtyDaysAgo } from 'components/common/date-filter/date';
 import { useDispatch, useSelector } from 'react-redux';
 import { userAction, userBusinessAction } from 'redux/actions';
 import { toast } from 'react-toastify';
-
 import { parse, stringify } from 'query-string';
 import { useRouter } from 'next/router';
 import { ButtonWrapper, ImageListing, ImageWrapperListing } from '../style';
@@ -83,12 +80,12 @@ const ListingClassifiedsBusiness = () => {
     message,
     deleteBusiness: { message: messageDelete }
   } = useSelector(state => state.userBusiness);
-
-  const [rangeDate, setRangeDate] = useState(defaultRangeDate);
   const { compactCpanels } = useSelector(state => state.user);
+
   const [nVCS, setNVCS] = useState([]);
   const [idDeleted, setIdDeleted] = useState('');
   const [openConfirmation, setOpenConfirmation] = useState(false);
+  const [rangeDate, setRangeDate] = useState(defaultRangeDate);
 
   const {
     control,
@@ -115,7 +112,6 @@ const ListingClassifiedsBusiness = () => {
     const paramsPath = parse(location.hash, {
       parseNumbers: true
     });
-
     if (Object.entries(paramsPath).length > 0) {
       reset({
         ...defaultValues,
@@ -125,6 +121,7 @@ const ListingClassifiedsBusiness = () => {
     }
   }, []);
 
+  // Groups for key filter
   useEffect(() => {
     const result = compactCpanels.map(item => {
       return { label: item.user_name, value: item.id };
@@ -151,6 +148,7 @@ const ListingClassifiedsBusiness = () => {
     }
   }, [message]);
 
+  // Delete action
   useEffect(() => {
     if (messageDelete?.content) {
       const { type, content } = messageDelete;
@@ -167,10 +165,10 @@ const ListingClassifiedsBusiness = () => {
     onCancelDelete();
   }, [messageDelete]);
 
+  // Action fetch data
   const fetchData = (params, offset, limit) => {
     if (offset <= 0 || undefined) offset = 0;
     setValue('offset', offset);
-
     const builtParams = {
       end_date: params?.end_date,
       start_date: params?.start_date,
@@ -272,21 +270,13 @@ const ListingClassifiedsBusiness = () => {
       render: item => {
         return (
           <>
-            {item?.image ? (
-              <>
-                <ImageWrapperListing>
-                  <ImageListing
-                    src={
-                      item?.image === 'default_image'
-                        ? '/images/default_image.png'
-                        : item?.image
-                    }
-                  />
-                </ImageWrapperListing>
-              </>
-            ) : (
-              ''
-            )}
+            <ImageWrapperListing>
+              {item?.image === 'default_image' ? (
+                <ImageListing />
+              ) : (
+                <ImageListing src={item?.image} />
+              )}
+            </ImageWrapperListing>
           </>
         );
       }
