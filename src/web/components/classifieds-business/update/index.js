@@ -1,5 +1,4 @@
 import {
-  Divider,
   FormControl,
   FormControlLabel,
   InputLabel,
@@ -65,7 +64,6 @@ const UpdateClassifiedsBusiness = () => {
   const [radioSelectedName, setRadioSelectedName] = useState(
     RadioSelected[1].value
   );
-  const [invalidMessage, setInvalidMessage] = useState('');
   const [detailId, setIdDetailId] = useState();
 
   const [typeInValidLogo, setTypeInValidLogo] = useState('');
@@ -148,6 +146,8 @@ const UpdateClassifiedsBusiness = () => {
           onBackToList();
         } else {
           getNewDetailForPathname(idNext);
+          resetLogoForm();
+          resetNameForm();
         }
       }
     }
@@ -209,9 +209,7 @@ const UpdateClassifiedsBusiness = () => {
         ? { ...params, name_invalid: nameInvalid }
         : { ...params };
 
-    console.log('paramsRequest >>', paramsRequest);
-
-    // dispatch(userBusinessAction.updateStatusApproved.request(params));
+    dispatch(userBusinessAction.updateStatusApproved.request(paramsRequest));
   };
 
   // Message
