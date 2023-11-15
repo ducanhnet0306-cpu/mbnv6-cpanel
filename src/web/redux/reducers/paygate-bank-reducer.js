@@ -1,6 +1,6 @@
 import { paygateBankAction } from 'redux/actions';
 import { resources } from 'resources';
-import { DEFAULT_MSG, MSG_TYPES, addIndex, getPageInfo } from 'utils';
+import { DEFAULT_MSG, MSG_TYPES } from 'utils';
 
 const apiState = { loading: false, message: { ...DEFAULT_MSG }, result: null };
 const initialState = {
@@ -9,7 +9,7 @@ const initialState = {
   total: 0,
   filterPaygateBanks: { ...apiState },
   updatePaygateBank: { ...apiState },
-  refesh: false
+  refresh: false
 };
 
 export default function paygateBankReducer(state = initialState, action) {
@@ -26,14 +26,14 @@ export default function paygateBankReducer(state = initialState, action) {
     case paygateBankAction.filterPaygateBank.SUCCESS: {
       return {
         ...state,
-        filterPaygateBank: { ...apiState, result: response, loading: false },
+        filterPaygateBanks: { ...apiState, result: response, loading: false },
         loading: false
       };
     }
     case paygateBankAction.filterPaygateBank.FAILURE: {
       return {
         ...state,
-        filterPaygateBank: {
+        filterPaygateBanks: {
           ...apiState,
           message: { type: MSG_TYPES.ERROR, message: error?.message }
         }
@@ -62,11 +62,11 @@ export default function paygateBankReducer(state = initialState, action) {
           ...apiState,
           loading: false,
           message: {
-            type: MSG_TYPES.SUCCESS,
-            content: resources.common.updateSuccess
+            type: response.code,
+            content: response.message
           }
         },
-        refesh: true
+        refresh: true
       };
     }
     case paygateBankAction.editPaygateBank.FAILURE: {
@@ -81,7 +81,7 @@ export default function paygateBankReducer(state = initialState, action) {
             content: error?.message
           }
         },
-        refesh: false
+        refresh: false
       };
     }
     //GET TOTAL

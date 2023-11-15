@@ -22,6 +22,7 @@ import {
   DATE_RANGE_TYPES,
   FilterKeys,
   dateOnlyFormat,
+  formatCurrency,
   formatDateTime
 } from 'utils';
 
@@ -75,8 +76,8 @@ const defaultValues = {
   keyword_type: keywordTypes[0].value,
   date_type: dateTypes[0].value,
   manage_data: { type: 0, ext_user_id: NaN, ext_group_id: NaN },
-  start_date: formatDateTime(Date.now(), dateOnlyFormat),
-  end_date: formatDateTime(tenDaysAgo, dateOnlyFormat),
+  start_date: formatDateTime(tenDaysAgo, dateOnlyFormat),
+  end_date: formatDateTime(Date.now(), dateOnlyFormat),
   offset: 0,
   limit: defaultLimit
 };
@@ -90,6 +91,8 @@ export default function PaygateBanks() {
   const { total, filterPaygateBanks } = useSelector(x => x.paygateBanks);
   const { result } = filterPaygateBanks;
 
+  console.log('filterPaygateBanks', filterPaygateBanks);
+
   const { control, reset, getValues, setValue, watch } = useForm({
     defaultValues: defaultValues,
     mode: 'onBlur'
@@ -97,7 +100,6 @@ export default function PaygateBanks() {
 
   useEffect(() => {
     return () => {
-      dispatch(depositAction.clearMessage());
       dispatch(paygateBankAction.clearMessage());
     };
   }, []);
@@ -151,23 +153,21 @@ export default function PaygateBanks() {
 
   const handleFilterData = data => {
     setValue('offset', data.offset);
-    console.log('data', data);
-    localStorage.setItem(FilterKeys.PaygateBanks, JSON.stringify(data));
 
     const { beginDate: start_date, endDate: end_date } = rangeDate;
     let params = {
       ...data,
-      start_date: start_date, // Ngày bắt đầu cần có time là '00:00:00'.
-      end_date: end_date, // Ngày kết thúc cần có time là '23:59:59'.
+      start_date: start_date,
+      end_date: end_date,
       manage_group_id: data.manage_data?.ext_group_id,
       manage_id: data.manage_data?.ext_user_id
     };
 
     dispatch(paygateBankAction.filterPaygateBank.request(params));
     dispatch(paygateBankAction.getTotalPaygateBank.request(params));
+
+    localStorage.setItem(FilterKeys.PaygateBanks, JSON.stringify(params));
     router.push('#' + stringify(params), undefined, { shallow: true });
-    // setRangeDate(defaultRangeDate);
-    console.log(params);
   };
 
   const columns = [
@@ -190,13 +190,21 @@ export default function PaygateBanks() {
     },
     {
       id: 'bank_date',
-      label: 'Ngày ngân hàng',
-      minWidth: 120
+      label: 'Ngày thanh toán',
+      minWidth: 120,
+      render: row => {
+        const { bank_date } = row;
+        return formatDateTime(bank_date);
+      }
     },
     {
       id: 'amount',
       label: 'Tổng giá trị',
-      minWidth: 120
+      minWidth: 120,
+      render: row => {
+        const { amount } = row;
+        return formatCurrency(amount);
+      }
     },
     {
       id: 'user_id',
@@ -311,11 +319,10 @@ export default function PaygateBanks() {
               <DateFilterForm
                 spacing={{ xs: 1, sm: 2, md: 2 }}
                 direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
-                width={250} // Độ dài của ô ngày tháng mặc định là 300
-                size={defaultSize} // Kích thước của ô (small/medium) mặc định là medium
+                width={250}
+                size={defaultSize}
                 value={rangeDate}
                 onChange={setRangeDate}
-                // disabled={searchOnlyKeyword && !keywordTypeIsPhone}
               />
             </FormControl>
             <CustomButton

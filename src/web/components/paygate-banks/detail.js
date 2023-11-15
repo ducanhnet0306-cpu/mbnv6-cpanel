@@ -7,17 +7,35 @@ import { parse } from 'query-string';
 import { useEffect, useMemo, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
+import { toast } from 'react-toastify';
 import { paygateBankAction } from 'redux/actions';
 import { resources } from 'resources';
-import { FilterKeys } from 'utils';
+import { FilterKeys, formatDateTime } from 'utils';
 import * as yup from 'yup';
+
 const minWidth = 250;
 const defaultSize = 'small';
 
 const defaultValues = {
+  id: 0,
+  site_id: 0,
+  paygate_id: 0,
+  code: '',
+  bank_date: new Date(),
+  content: '',
+  amount: 0,
+  user_id: 0,
+  tran_id: 0,
   phone: '',
+  invoice_id: 0,
   invoice_code: '',
-  description: ''
+  description: '',
+  is_paid: false,
+  manage_user_id: 0,
+  manage_by: '',
+  created: new Date(),
+  updated: new Date(),
+  updated_by: ''
 };
 
 const schema = yup
@@ -32,11 +50,14 @@ const schema = yup
       .typeError('Mã hóa đơn không được để trống')
   })
   .required();
+
 export default function EditPaygateBank({ isAdd }) {
+  const [paygateId, setPaygateId] = useState(null);
   const router = useRouter();
   const dispatch = useDispatch();
-  const [isDisabled, setIsDisabled] = useState(false);
-  const { filterPaygateBanks, updatePaygateBank } = useSelector(
+  const dataFilter = JSON.parse(localStorage.getItem(FilterKeys.PaygateBanks));
+
+  const { filterPaygateBanks, updatePaygateBank, refresh } = useSelector(
     x => x.paygateBanks
   );
   const { result } = filterPaygateBanks;
@@ -51,7 +72,6 @@ export default function EditPaygateBank({ isAdd }) {
     handleSubmit,
     reset,
     watch,
-    setValue,
     formState: { errors, isSubmitting, isDirty }
   } = useForm({
     resolver: yupResolver(schema),
@@ -59,21 +79,28 @@ export default function EditPaygateBank({ isAdd }) {
     defaultValues: defaultValues
   });
 
-  const { id } = parse(location.hash, { parseNumbers: true });
+  //clear message
+  useEffect(() => {
+    return () => {
+      dispatch(paygateBankAction.clearMessage());
+    };
+  }, []);
 
   useEffect(() => {
-    const dataFilter = JSON.parse(
-      localStorage.getItem(FilterKeys.PaygateBanks)
-    );
+    if (location.hash) {
+      const { id } = parse(location.hash, { parseNumbers: true });
+      setPaygateId(id);
+    }
+  }, []);
+
+  useEffect(() => {
     dispatch(paygateBankAction.filterPaygateBank.request({ ...dataFilter }));
   }, []);
 
+  //get data paygate by id
   const data = useMemo(() => {
-    if (!isAdd) {
-      return result?.items.find(item => (item.code = id));
-    }
+    if (!isAdd) return result?.items.find(item => (item.id = paygateId));
   }, [result]);
-  console.log(data);
 
   useEffect(() => {
     if (!isAdd) {
@@ -82,26 +109,41 @@ export default function EditPaygateBank({ isAdd }) {
     }
   }, [data]);
 
+  //handle notify success
   useEffect(() => {
-    if (updatePaygateBank.message.type)
-      toast(updatePaygateBank.message.content);
-  }, [updatePaygateBank.message.type]);
+    const {
+      message: { type, content },
+      loading
+    } = updatePaygateBank;
+    if (!loading && type === 'success') {
+      toast.success(content);
+    }
+    if (refresh) {
+      dispatch(paygateBankAction.filterPaygateBank.request({ ...dataFilter }));
+    }
+  }, [updatePaygateBank.message, refresh]);
 
-  //   useEffect(() => {
-  //     const { invoice_code, phone, description } = defaultValues;
-  //     setIsDisabled(
-  //       !(
-  //         invoice_code !== data.invoice_code ||
-  //         phone !== data.phone ||
-  //         description !== data.description
-  //       )
-  //     );
-  //   }, [defaultValues, data?.invoice_code, data?.phone, data?.description]);
+  //handle notify error
+  useEffect(() => {
+    const {
+      message: { type, content },
+      loading
+    } = updatePaygateBank;
+    if (!loading && type === 'error') {
+      toast.error(content);
+    }
+  }, [updatePaygateBank.message]);
 
   const handleSubmitForm = (data, e) => {
     e.preventDefault();
     if (!isAdd) {
-      dispatch(paygateBankAction.editPaygateBank.request({ id: id, ...data }));
+      const param = {
+        id: data.id,
+        invoice_code: data.invoice_code,
+        phone: data.phone,
+        description: data.description
+      };
+      dispatch(paygateBankAction.editPaygateBank.request(param));
     }
   };
 
@@ -114,13 +156,140 @@ export default function EditPaygateBank({ isAdd }) {
         <form id="form" onSubmit={handleSubmit(handleSubmitForm)}>
           <Stack direction="row" gap={2} flexWrap="wrap" mb={5}>
             <Controller
+              name="id"
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  sx={{ minWidth, flex: 1 }}
+                  label="id"
+                  size={defaultSize}
+                  variant="outlined"
+                  disabled
+                />
+              )}
+            />
+            <Controller
+              name="site_id"
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  sx={{ minWidth, flex: 1 }}
+                  label="Website"
+                  size={defaultSize}
+                  variant="outlined"
+                  disabled
+                />
+              )}
+            />
+            <Controller
+              name="paygate_id"
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  sx={{ minWidth, flex: 1 }}
+                  label="Mã ngân hàng"
+                  size={defaultSize}
+                  variant="outlined"
+                  disabled
+                />
+              )}
+            />
+            <Controller
+              name="code"
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  sx={{ minWidth, flex: 1 }}
+                  label="Mã code"
+                  size={defaultSize}
+                  variant="outlined"
+                  disabled
+                />
+              )}
+            />
+            <Controller
               name="user_id"
               control={control}
               render={({ field }) => (
                 <TextField
                   {...field}
                   sx={{ minWidth, flex: 1 }}
-                  label="paygate_id"
+                  label="user_id"
+                  size={defaultSize}
+                  variant="outlined"
+                  disabled
+                />
+              )}
+            />
+            <Controller
+              name="bank_date"
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  sx={{ minWidth, flex: 1 }}
+                  label="Ngày thanh toán"
+                  size={defaultSize}
+                  value={formatDateTime(watch('bank_date'))}
+                  variant="outlined"
+                  disabled
+                />
+              )}
+            />
+            <Controller
+              name="content"
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  sx={{ minWidth, flex: 1 }}
+                  label="Content"
+                  size={defaultSize}
+                  variant="outlined"
+                  disabled
+                />
+              )}
+            />
+            <Controller
+              name="amount"
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  sx={{ minWidth, flex: 1 }}
+                  label="Tổng giá trị"
+                  size={defaultSize}
+                  variant="outlined"
+                  disabled
+                />
+              )}
+            />
+            <Controller
+              name="tran_id"
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  sx={{ minWidth, flex: 1 }}
+                  label="Mã giao dịch"
+                  size={defaultSize}
+                  variant="outlined"
+                  disabled
+                />
+              )}
+            />
+            <Controller
+              name="invoice_id"
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  sx={{ minWidth, flex: 1 }}
+                  label="Mã hóa đơn"
                   size={defaultSize}
                   variant="outlined"
                   disabled
@@ -142,6 +311,7 @@ export default function EditPaygateBank({ isAdd }) {
                 />
               )}
             />
+
             <Controller
               name="invoice_code"
               control={control}
@@ -149,7 +319,7 @@ export default function EditPaygateBank({ isAdd }) {
                 <TextField
                   {...field}
                   sx={{ minWidth, flex: 1 }}
-                  label="Mã hóa đơn"
+                  label="Code hóa đơn"
                   size={defaultSize}
                   variant="outlined"
                   error={!!errors.invoice_code}
@@ -172,16 +342,14 @@ export default function EditPaygateBank({ isAdd }) {
                 />
               )}
             />
-          </Stack>
-          <Stack direction="row" gap={2} flexWrap="wrap" mb={5}>
             <Controller
-              name="user_id"
+              name="is_paid"
               control={control}
               render={({ field }) => (
                 <TextField
                   {...field}
                   sx={{ minWidth, flex: 1 }}
-                  label="User_id"
+                  label="Đã thanh toán"
                   size={defaultSize}
                   variant="outlined"
                   disabled
@@ -189,13 +357,71 @@ export default function EditPaygateBank({ isAdd }) {
               )}
             />
             <Controller
-              name="start_date"
+              name="manage_user_id"
               control={control}
               render={({ field }) => (
                 <TextField
                   {...field}
                   sx={{ minWidth, flex: 1 }}
-                  label="Ngày bắt đầu"
+                  label="Người dùng quản lý"
+                  size={defaultSize}
+                  variant="outlined"
+                  disabled
+                />
+              )}
+            />
+            <Controller
+              name="manage_by"
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  sx={{ minWidth, flex: 1 }}
+                  label="Quản lý bởi"
+                  size={defaultSize}
+                  variant="outlined"
+                  disabled
+                />
+              )}
+            />
+            <Controller
+              name="created"
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  sx={{ minWidth, flex: 1 }}
+                  label="Ngày tạo"
+                  size={defaultSize}
+                  value={formatDateTime(watch('created'))}
+                  variant="outlined"
+                  disabled
+                />
+              )}
+            />
+            <Controller
+              name="updated"
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  sx={{ minWidth, flex: 1 }}
+                  label="Ngày cập nhật"
+                  value={formatDateTime(watch('updated'))}
+                  size={defaultSize}
+                  variant="outlined"
+                  disabled
+                />
+              )}
+            />
+            <Controller
+              name="updated_by"
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  sx={{ minWidth, flex: 1 }}
+                  label="Cập nhật bởi"
                   size={defaultSize}
                   variant="outlined"
                   disabled
@@ -212,7 +438,7 @@ export default function EditPaygateBank({ isAdd }) {
             <CustomButton
               content={isAdd ? 'Thêm mới' : 'Chỉnh sửa'}
               theme="buttonCreateSm"
-              disabled={!isDirty || isSubmitting || isDisabled}
+              disabled={!isDirty || isSubmitting}
               type="submit"
             />
           </Stack>
