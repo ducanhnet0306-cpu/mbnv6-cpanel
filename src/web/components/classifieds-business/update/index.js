@@ -148,7 +148,6 @@ const UpdateClassifiedsBusiness = () => {
           onBackToList();
         } else {
           getNewDetailForPathname(idNext);
-          convertDefaultValue();
         }
       }
     }
@@ -190,34 +189,29 @@ const UpdateClassifiedsBusiness = () => {
     });
   };
 
-  const convertDefaultValue = () => {
-    setInvalidMessage('');
-    setRadioSelectedImage(RadioSelected[1].value);
-    setRadioSelectedName(RadioSelected[1].value);
-  };
-
   const handleChangeStatusApproved = () => {
     const params = {
       id: detailId,
       image_approved:
         radioSelectedImage === RadioSelected[0].value ? true : false,
-      name_approved:
-        radioSelectedName === RadioSelected[0].value ? true : false,
-      name_invalid: nameInvalid
+      name_approved: radioSelectedName === RadioSelected[0].value ? true : false
     };
 
     const hadLogo = radioSelectedImage === RadioSelected[1].value;
     const hadName = radioSelectedName === RadioSelected[1].value;
 
-    const paramsRequestImage = hadLogo
-      ? { ...params, image_invalid: logoInvalid }
-      : params;
+    const paramsRequest =
+      hadLogo && hadName
+        ? { ...params, image_invalid: logoInvalid, name_invalid: nameInvalid }
+        : hadLogo && !hadName
+        ? { ...params, image_invalid: logoInvalid }
+        : !hadLogo && hadName
+        ? { ...params, name_invalid: nameInvalid }
+        : { ...params };
 
-    const paramsRequestName = hadName
-      ? { ...params, image_invalid: logoInvalid }
-      : params;
+    console.log('paramsRequest >>', paramsRequest);
 
-    dispatch(userBusinessAction.updateStatusApproved.request(params));
+    // dispatch(userBusinessAction.updateStatusApproved.request(params));
   };
 
   // Message
