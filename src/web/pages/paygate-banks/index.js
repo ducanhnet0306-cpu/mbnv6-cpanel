@@ -1,12 +1,4 @@
-import {
-  FormControl,
-  InputLabel,
-  MenuItem,
-  Paper,
-  Select,
-  Stack,
-  TextField
-} from '@mui/material';
+import { FormControl, Stack, TextField } from '@mui/material';
 import {
   CdrRole,
   ComboBox,
@@ -20,7 +12,7 @@ import { Box, BreadCrumb, Page } from 'components/layout/common';
 import { useIsMobile } from 'hooks';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
-import { parse, stringify } from 'query-string';
+import { stringify } from 'query-string';
 import { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
@@ -30,14 +22,12 @@ import {
   DATE_RANGE_TYPES,
   FilterKeys,
   dateOnlyFormat,
-  formatDateTime,
-  resetTime
+  formatDateTime
 } from 'utils';
 
 const defaultLimit = 100;
 const defaultSx = { width: 300, background: 'white' };
 const defaultSize = 'small';
-// const defaultSxFilterInput = { width: 550 };
 const defaultSxFilter = { width: 250, background: 'white' };
 const defaultRangeDate = {
   error: false,
@@ -81,7 +71,6 @@ const dateTypes = [
 const defaultValues = {
   site_id: websites[0].value,
   paygate_id: 0,
-  user_id: 0,
   keyword: '',
   keyword_type: keywordTypes[0].value,
   date_type: dateTypes[0].value,
@@ -118,15 +107,15 @@ export default function PaygateBanks() {
     dispatch(depositAction.getPaygates.request({ source_id }));
   }, []);
 
-  // useEffect(() => {
-  //   const {
-  //     message: { type, message },
-  //     loading
-  //   } = filterPaygateBanks;
-  //   if (!loading && type) {
-  //     toast.error(message);
-  //   }
-  // }, [filterPaygateBanks.message.message]);
+  useEffect(() => {
+    const {
+      message: { type, message },
+      loading
+    } = filterPaygateBanks;
+    if (!loading && type) {
+      toast.error(message);
+    }
+  }, [filterPaygateBanks.message.message]);
 
   useEffect(() => {
     const dataFilter = JSON.parse(
@@ -139,7 +128,8 @@ export default function PaygateBanks() {
     const data = getValues();
     const paramsData = {
       ...data,
-      user_id: data?.manage_data?.ext_user_id
+      manage_id: data.manage_data?.ext_user_id,
+      manage_group_id: data.manage_data?.ext_group_id
     };
 
     if (dataFilter) {
@@ -161,16 +151,17 @@ export default function PaygateBanks() {
 
   const handleFilterData = data => {
     setValue('offset', data.offset);
+    console.log('data', data);
     localStorage.setItem(FilterKeys.PaygateBanks, JSON.stringify(data));
 
     const { beginDate: start_date, endDate: end_date } = rangeDate;
     let params = {
       ...data,
-      user_id: data.manage_data?.ext_user_id,
       start_date: start_date, // Ngày bắt đầu cần có time là '00:00:00'.
-      end_date: end_date // Ngày kết thúc cần có time là '23:59:59'.
+      end_date: end_date, // Ngày kết thúc cần có time là '23:59:59'.
+      manage_group_id: data.manage_data?.ext_group_id,
+      manage_id: data.manage_data?.ext_user_id
     };
-    delete params.manage_data;
 
     dispatch(paygateBankAction.filterPaygateBank.request(params));
     dispatch(paygateBankAction.getTotalPaygateBank.request(params));
