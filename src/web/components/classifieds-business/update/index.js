@@ -39,11 +39,6 @@ const RadioSelected = [
   { value: 'approved', label: 'Không Duyệt' }
 ];
 
-const TypeInValidMessage = [
-  { value: 'is_approved', label: 'Duyệt Logo' },
-  { value: 'approved', label: 'Không Duyệt Logo' }
-];
-
 const UpdateClassifiedsBusiness = () => {
   const router = useRouter();
   const isMobile = useIsMobile();
@@ -51,6 +46,12 @@ const UpdateClassifiedsBusiness = () => {
 
   const refInputName = useRef(null);
   const refInputLogo = useRef(null);
+
+  const {
+    userBusinessDetail: { loading, detail },
+    updateApproved: { loading: isUpdate, message: messageUpdate, id: idNext }
+  } = useSelector(state => state.userBusiness);
+
   const paramsLocalStorage = JSON.parse(
     localStorage.getItem(FilterKeys.ClassifiedsBusiness)
   );
@@ -59,10 +60,10 @@ const UpdateClassifiedsBusiness = () => {
   });
 
   const [radioSelectedLogo, setRadioSelectedLogo] = useState(
-    RadioSelected[1].value
+    RadioSelected[0].value
   );
   const [radioSelectedName, setRadioSelectedName] = useState(
-    RadioSelected[1].value
+    RadioSelected[0].value
   );
   const [detailId, setIdDetailId] = useState();
 
@@ -74,14 +75,9 @@ const UpdateClassifiedsBusiness = () => {
 
   const [isFocusLogo, setFocusLogo] = useState(false);
   const [isFocusName, setFocusName] = useState(false);
-
-  const {
-    userBusinessDetail: { loading, detail },
-    updateApproved: { loading: isUpdate, message: messageUpdate, id: idNext }
-  } = useSelector(state => state.userBusiness);
-
   const [sysCodeLogo, setSysCodeLogo] = useState([]);
   const [sysCodeName, setSysCodeName] = useState([]);
+  const [isDisable, setIsDisable] = useState(false);
 
   useEffect(() => {
     return () => dispatch(userBusinessAction.cleanMessage());
@@ -102,8 +98,8 @@ const UpdateClassifiedsBusiness = () => {
 
   // SysTable Name
   const getSysTableName = async () => {
-    const name = SysTableBusiness[0]?.i?.code;
-    const idName = SysTableBusiness[0]?.i?.id;
+    const name = SysTableBusiness[0].i.code;
+    const idName = SysTableBusiness[0].i.id;
     const paramsName = {
       [`${name}`]: [`${idName}`]
     };
@@ -115,8 +111,8 @@ const UpdateClassifiedsBusiness = () => {
 
   // SysTable Logo
   const getSysTableLogo = async () => {
-    const logo = SysTableBusiness[1]?.i?.code;
-    const idLogo = SysTableBusiness[1]?.i?.id;
+    const logo = SysTableBusiness[1].i.code;
+    const idLogo = SysTableBusiness[1].i.id;
     const paramsLogo = {
       [`${logo}`]: [`${idLogo}`]
     };
@@ -157,6 +153,22 @@ const UpdateClassifiedsBusiness = () => {
       }
     }
   }, [messageUpdate, idNext]);
+
+  useEffect(() => {
+    const isLogo = radioSelectedLogo === RadioSelected[0].value ? true : false;
+    const isName = radioSelectedName === RadioSelected[0].value ? true : false;
+    {
+      (!isLogo && !isName && logoInvalid === '') ||
+      (!isLogo && !isName && nameInvalid === '') ||
+      (!isLogo && !isName && logoInvalid === '' && nameInvalid === '')
+        ? setIsDisable(true)
+        : !isLogo && isName && logoInvalid === ''
+        ? setIsDisable(true)
+        : !isName && isLogo && nameInvalid === ''
+        ? setIsDisable(true)
+        : setIsDisable(false);
+    }
+  }, [radioSelectedLogo, radioSelectedName, nameInvalid, logoInvalid]);
 
   const handleSelectedRadioLogo = (e, value) => {
     if (value === RadioSelected[0].value) {
@@ -325,6 +337,7 @@ const UpdateClassifiedsBusiness = () => {
             <FormControl
               sx={!isMobile ? defaultSx : defaultMaxSx}
               size={defaultSize}
+              required
             >
               <InputLabel id="type_invalid_logo ">Chọn lỗi logo</InputLabel>
               <Select
@@ -422,6 +435,7 @@ const UpdateClassifiedsBusiness = () => {
             <FormControl
               sx={!isMobile ? defaultSx : defaultMaxSx}
               size={defaultSize}
+              required
             >
               <InputLabel id="type_invalid_logo ">Chọn lỗi tên</InputLabel>
               <Select
@@ -505,6 +519,7 @@ const UpdateClassifiedsBusiness = () => {
         <ButtonWrapper
           $background="blue"
           loading={isUpdate}
+          disabled={isDisable}
           onClick={() => handleChangeStatusApproved()}
         >
           Xác nhận và tiếp tục
@@ -516,7 +531,9 @@ const UpdateClassifiedsBusiness = () => {
     logoInvalid,
     nameInvalid,
     radioSelectedLogo,
-    radioSelectedName
+    radioSelectedName,
+    isDisable,
+    detailId
   ]);
 
   return (
