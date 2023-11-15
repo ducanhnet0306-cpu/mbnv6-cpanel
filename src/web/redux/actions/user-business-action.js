@@ -24,6 +24,9 @@ export const userBusinessAction = {
   cleanMessageDelete: () => action(userBusinessAction.CLEAN_MESSAGE_DELETE),
   CLEAN_MESSAGE_UPDATE: 'USER_BUSINESS_CLEAN_MESSAGE_UPDATE',
   cleanMessageUpdate: () => action(userBusinessAction.CLEAN_MESSAGE_UPDATE),
+  getDetailUserBusiness: {
+    ...createRequestTypes('USER_BUSINESS_GET_DETAIL_BY_ID')
+  },
   saga: {
     *watchAll() {
       const saga = userBusinessAction.saga;
@@ -32,7 +35,8 @@ export const userBusinessAction = {
         saga.watchGetTotalUserBusiness,
         saga.watchUpdateStatusApproved,
         saga.watchGetInvalidMessage,
-        saga.watchDeleteUserBusiness
+        saga.watchDeleteUserBusiness,
+        saga.watchGetDetailUserBusiness
       ];
       yield utilAction.watchAll(items);
     },
@@ -65,6 +69,12 @@ export const userBusinessAction = {
         userBusinessAction.deleteUserBusiness.REQUEST,
         deleteUserBusiness
       );
+    },
+    *watchGetDetailUserBusiness() {
+      yield takeEvery(
+        userBusinessAction.getDetailUserBusiness.REQUEST,
+        getDetailUserBusiness
+      );
     }
   }
 };
@@ -92,4 +102,9 @@ const getInvalidMessage = utilAction.bind(
 const deleteUserBusiness = utilAction.bind(
   userBusinessAction.deleteUserBusiness,
   userBusinessServices.deleteUserBusiness
+);
+
+const getDetailUserBusiness = utilAction.bind(
+  userBusinessAction.getDetailUserBusiness,
+  userBusinessServices.getDetailUserBusiness
 );

@@ -7,13 +7,18 @@ export const initialState = {
   total: 0,
   updateApproved: {
     loading: false,
-    message: { ...DEFAULT_MSG }
+    message: { ...DEFAULT_MSG },
+    id: 0
   },
   message: { ...DEFAULT_MSG },
   sysCodeInvalidMessage: [],
   deleteBusiness: {
     loading: false,
     message: { ...DEFAULT_MSG }
+  },
+  userBusinessDetail: {
+    loading: false,
+    detail: {}
   }
 };
 
@@ -79,20 +84,21 @@ function userBusinessReducer(state = initialState, action) {
         ...state,
         updateApproved: {
           loading: true,
-          message: { ...DEFAULT_MSG }
+          message: { ...DEFAULT_MSG },
+          id: 0
         }
       };
     }
     case userBusinessAction.updateStatusApproved.SUCCESS: {
-      const { message } = response;
+      const { id, success_response } = response;
       return {
         ...state,
-
         updateApproved: {
           loading: false,
+          id: id,
           message: {
             type: MSG_TYPES.SUCCESS,
-            content: message
+            content: success_response?.message
           }
         }
       };
@@ -100,9 +106,9 @@ function userBusinessReducer(state = initialState, action) {
     case userBusinessAction.updateStatusApproved.FAILURE: {
       return {
         ...state,
-
         updateApproved: {
           loading: false,
+          id: 0,
           message: {
             type: MSG_TYPES.ERROR,
             content: error?.message
@@ -181,6 +187,33 @@ function userBusinessReducer(state = initialState, action) {
         updateApproved: {
           loading: false,
           message: { ...DEFAULT_MSG }
+        }
+      };
+    }
+    case userBusinessAction.getDetailUserBusiness.REQUEST: {
+      return {
+        ...state,
+        userBusinessDetail: {
+          loading: true,
+          detail: {}
+        }
+      };
+    }
+    case userBusinessAction.getDetailUserBusiness.SUCCESS: {
+      return {
+        ...state,
+        userBusinessDetail: {
+          loading: false,
+          detail: response
+        }
+      };
+    }
+    case userBusinessAction.getDetailUserBusiness.FAILURE: {
+      return {
+        ...state,
+        userBusinessDetail: {
+          loading: false,
+          detail: {}
         }
       };
     }
