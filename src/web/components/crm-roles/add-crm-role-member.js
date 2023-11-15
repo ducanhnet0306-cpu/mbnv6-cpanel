@@ -60,7 +60,7 @@ const AddCrmRoleMember = () => {
   useEffect(() => {
     if (selectedCrmRole && openAddCrmRoleMember) {
       getUsersInCrmRole(selectedCrmRole.id);
-      getUsersHasNoCrmRole();
+      getUsersHasNoCrmRole(selectedCrmRole.id);
     }
   }, [selectedCrmRole, openAddCrmRoleMember]);
 
@@ -73,9 +73,9 @@ const AddCrmRoleMember = () => {
     }
   };
 
-  const getUsersHasNoCrmRole = async () => {
-    const { response, success } = await userServices.getUserCpanelsInCrmRole({
-      crm_role_id: 0
+  const getUsersHasNoCrmRole = async crm_role_id => {
+    const { response, success } = await userServices.getUserCpanelsCrmRole({
+      crm_role_id
     });
     if (success) {
       setUsersHasNoCrmRole(response);
