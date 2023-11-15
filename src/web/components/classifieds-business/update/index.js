@@ -494,7 +494,11 @@ const UpdateClassifiedsBusiness = () => {
         spacing={2}
       >
         <RenderImage image={detail?.image} name={detail?.name} isNew={true} />
-        <RenderImage image={detail?.old_image} name={detail?.old_name} />
+        {detail.old_name !== '' ? (
+          <RenderImage image={detail?.old_image} name={detail?.old_name} />
+        ) : (
+          <></>
+        )}
       </Stack>
     );
   }, [detail, isMobile]);
