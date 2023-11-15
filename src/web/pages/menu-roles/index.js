@@ -126,7 +126,7 @@ const MenuRole = () => {
   };
 
   useEffect(() => {
-    setUpdateIds(getHasCheckIds(hasStatusMenus, []));
+    setUpdateIds(getHasCheckIds(hasStatusMenus));
   }, [hasStatusMenus]);
 
   useEffect(() => {
@@ -141,24 +141,21 @@ const MenuRole = () => {
     }
   }, [messageUpdate]);
 
-  const getHasCheckIds = (array, ids) => {
-    array.map(menu => {
+  const getHasCheckIds = (array, ids = [], paths = []) => {
+    array?.forEach(menu => {
       const checkedMenu = menu?.is_checked;
-      const menuId = ids.includes(menu?.id);
-      const parentId = ids.includes(menu?.parent_id);
-      if (menu?.subMenu) {
-        return getHasCheckIds(menu?.subMenu, ids);
+      const menuId = menu?.id;
+      if (checkedMenu && menuId !== undefined) {
+        paths.push([...ids, menuId]);
       }
-      if (checkedMenu) {
-        if (!menuId) {
-          ids.push(menu?.id);
-        }
-        if (menu?.parent_id && !parentId) {
-          ids.push(menu?.parent_id);
-        }
+      if (menu?.subMenu) {
+        getHasCheckIds(menu?.subMenu, [...ids, menuId], paths);
       }
     });
-    return ids;
+    const result = Array.from(new Set(paths.flat()));
+
+    console.log('result', result);
+    return result;
   };
 
   const handleChangeTypeRole = (e, value) => {
