@@ -281,8 +281,9 @@ const ListingClassifiedsBusiness = () => {
         );
       }
     },
-    { id: 'name', label: 'Tên', minWidth: 150 },
-    { id: 'invalid_msg', label: 'Nội dung lỗi', minWidth: 150 },
+    { id: 'image_invalid', label: 'Nội dung lỗi logo', minWidth: 150 },
+    { id: 'name', label: 'Tên doanh nghiệp', minWidth: 150 },
+    { id: 'name_invalid', label: 'Nội dung lỗi đặt tên', minWidth: 150 },
     {
       id: 'updated_display',
       label: 'Thời gian cập nhật',
@@ -397,17 +398,13 @@ const ListingClassifiedsBusiness = () => {
             sx={!isMobile ? defaultSx : defaultMaxSx}
             size={defaultSize}
           >
-            <InputLabel id="status_invalid">Trạng thái lỗi</InputLabel>
+            <InputLabel id="status_invalid">Trạng thái</InputLabel>
             <Controller
               name="status_invalid"
               defaultValue={StatusBusiness[0].value}
               control={control}
               render={({ field }) => (
-                <Select
-                  {...field}
-                  labelId="status_invalid"
-                  label="Trạng thái lỗi"
-                >
+                <Select {...field} labelId="status_invalid" label="Trạng thái">
                   {StatusBusiness.map(item => (
                     <MenuItem key={item.value} value={item.value}>
                       {item.label}
