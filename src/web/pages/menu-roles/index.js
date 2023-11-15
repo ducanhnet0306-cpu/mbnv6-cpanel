@@ -153,8 +153,6 @@ const MenuRole = () => {
       }
     });
     const result = Array.from(new Set(paths.flat()));
-
-    console.log('result', result);
     return result;
   };
 
