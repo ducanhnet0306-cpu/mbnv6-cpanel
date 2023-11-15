@@ -98,8 +98,8 @@ const UpdateClassifiedsBusiness = () => {
 
   // SysTable Name
   const getSysTableName = async () => {
-    const name = SysTableBusiness[0].i.code;
-    const idName = SysTableBusiness[0].i.id;
+    const name = SysTableBusiness[0].code;
+    const idName = SysTableBusiness[0].id;
     const paramsName = {
       [`${name}`]: [`${idName}`]
     };
@@ -111,8 +111,8 @@ const UpdateClassifiedsBusiness = () => {
 
   // SysTable Logo
   const getSysTableLogo = async () => {
-    const logo = SysTableBusiness[1].i.code;
-    const idLogo = SysTableBusiness[1].i.id;
+    const logo = SysTableBusiness[1].code;
+    const idLogo = SysTableBusiness[1].id;
     const paramsLogo = {
       [`${logo}`]: [`${idLogo}`]
     };
