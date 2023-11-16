@@ -1,6 +1,7 @@
 import { takeEvery } from 'redux-saga/effects';
 import { createRequestTypes, utilAction } from '.';
 import { paygateBankService } from 'services/paygate-bank-service';
+import { action } from './util-action';
 
 export const paygateBankAction = {
   filterPaygateBank: {

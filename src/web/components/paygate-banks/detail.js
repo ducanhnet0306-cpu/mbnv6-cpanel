@@ -80,6 +80,10 @@ export default function EditPaygateBank({ isAdd }) {
   });
 
   useEffect(() => {
+    return () => dispatch(paygateBankAction.clearMessage());
+  }, []);
+
+  useEffect(() => {
     if (location.hash) {
       const { id } = parse(location.hash, { parseNumbers: true });
       setPaygateId(id);

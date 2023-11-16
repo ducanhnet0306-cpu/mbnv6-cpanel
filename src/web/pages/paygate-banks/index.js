@@ -97,6 +97,10 @@ export default function PaygateBanks() {
   });
 
   useEffect(() => {
+    return () => dispatch(paygateBankAction.clearMessage());
+  }, []);
+
+  useEffect(() => {
     const source_id = 6;
     dispatch(depositAction.getPaygates.request({ source_id }));
   }, []);
