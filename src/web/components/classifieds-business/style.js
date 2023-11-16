@@ -76,3 +76,9 @@ export const ImageListing = styled.img`
   height: 100%;
   object-fit: cover;
 `;
+
+export const ImageContentSmall = styled.img`
+  width: 50px;
+  height: 50px;
+  object-fit: cover;
+`;

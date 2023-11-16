@@ -11,7 +11,6 @@ export const initialState = {
     id: 0
   },
   message: { ...DEFAULT_MSG },
-  sysCodeInvalidMessage: [],
   deleteBusiness: {
     loading: false,
     message: { ...DEFAULT_MSG }
@@ -123,25 +122,6 @@ function userBusinessReducer(state = initialState, action) {
         message: { ...DEFAULT_MSG }
       };
     }
-    case userBusinessAction.getInvalidMessage.REQUEST: {
-      return {
-        ...state,
-        sysCodeInvalidMessage: []
-      };
-    }
-    case userBusinessAction.getInvalidMessage.SUCCESS: {
-      return {
-        ...state,
-        sysCodeInvalidMessage: response
-      };
-    }
-    case userBusinessAction.getInvalidMessage.FAILURE: {
-      return {
-        ...state,
-        sysCodeInvalidMessage: []
-      };
-    }
-
     case userBusinessAction.deleteUserBusiness.REQUEST: {
       return {
         ...state,

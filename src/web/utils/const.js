@@ -338,3 +338,8 @@ export const StatusApprovedBusiness = [
   { label: 'Đã duyệt', value: BusinessStatusApprovedTypes.YES },
   { label: 'Chờ duyệt', value: BusinessStatusApprovedTypes.NO }
 ];
+
+export const SysTableBusiness = [
+  { code: 'systable_id', id: 17 },
+  { code: 'systable_id', id: 18 }
+];
