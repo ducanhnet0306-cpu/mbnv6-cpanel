@@ -10,7 +10,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { paygateBankAction } from 'redux/actions';
 import { resources } from 'resources';
-import { FilterKeys, formatDateTime } from 'utils';
+import { FilterKeys, formatCurrency, formatDateTime } from 'utils';
 import * as yup from 'yup';
 
 const minWidth = 250;
@@ -80,7 +80,9 @@ export default function EditPaygateBank({ isAdd }) {
   });
 
   useEffect(() => {
-    return () => dispatch(paygateBankAction.clearMessage());
+    return () => {
+      dispatch(paygateBankAction.clearMessage());
+    };
   }, []);
 
   useEffect(() => {
@@ -96,7 +98,7 @@ export default function EditPaygateBank({ isAdd }) {
 
   //get data paygate by id
   const data = useMemo(() => {
-    if (!isAdd) return result?.items.find(item => (item.id = paygateId));
+    if (!isAdd) return result?.items.find(item => item.id === paygateId);
   }, [result]);
 
   useEffect(() => {
@@ -260,6 +262,7 @@ export default function EditPaygateBank({ isAdd }) {
                   sx={{ minWidth, flex: 1 }}
                   label="Tổng giá trị"
                   size={defaultSize}
+                  value={formatCurrency(watch('amount'))}
                   variant="outlined"
                   disabled
                 />

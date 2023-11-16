@@ -43,7 +43,9 @@ export default function paygateBankReducer(state = initialState, action) {
     case paygateBankAction.CLEAR_MESSAGE: {
       return {
         ...state,
-        loading: false
+        message: null,
+        filterPaygateBanks: { ...apiState },
+        updatePaygateBank: { ...apiState }
       };
     }
     //EDIT
