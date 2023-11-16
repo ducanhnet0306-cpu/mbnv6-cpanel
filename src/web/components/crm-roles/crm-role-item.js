@@ -74,8 +74,7 @@ const CrmRoleItem = ({
       changeStatusCrmRole.id === data.id &&
       changeStatusCrmRole.message.type === MSG_TYPES.SUCCESS
     ) {
-      getCrmRoleById(data.id);
-      getCrmRoles(data.parent_id, crmRoleConfig);
+      afterChangeCrmRoleStatus();
     }
   }, [changeStatusCrmRole]);
 
@@ -87,7 +86,6 @@ const CrmRoleItem = ({
     ) {
       dispatch(crmRoleAction.toggleModalUpdate({ open: false }));
       getCrmRoleById(data.id);
-      getCrmRoles(data.parent_id, crmRoleConfig);
     }
   }, [updateCrmRole]);
 
@@ -118,30 +116,29 @@ const CrmRoleItem = ({
     );
 
     // Load danh sách code con của X đang expanded.
-    // const expandedChildren = Object.entries(newCrmRoleConfig)
-    //   .filter(([id, crmRole]) => {
-    //     return (
-    //       crmRole.code?.startsWith(data.code) &&
-    //       expandedCodes.includes(crmRole.code)
-    //     );
-    //   })
-    //   .map(([id, crmRole]) => crmRole);
+    const expandedChildren = Object.entries(newCrmRoleConfig)
+      .filter(([id, crmRole]) => {
+        return (
+          crmRole.code?.startsWith(data.code) &&
+          expandedCodes.includes(crmRole.code)
+        );
+      })
+      .map(([id, crmRole]) => crmRole);
 
-    // onRevemoveExpand(expandedChildren.map(e => e.code));
+    onRevemoveExpand(expandedChildren.map(e => e.code));
 
     // Xóa crmRole khỏi config sau khi xóa khỏi expandeds ngoại trừ item hiện tại.
-    // expandedChildren.forEach(crmRole => {
-    //   if (crmRole.id !== data.id) {
-    //     delete newCrmRoleConfig[crmRole.id];
-    //   }
-    // });
-    // delete newCrmRoleConfig[data.id].items;
+    expandedChildren.forEach(crmRole => {
+      if (crmRole.id !== data.id) {
+        delete newCrmRoleConfig[crmRole.id];
+      }
+    });
+    delete newCrmRoleConfig[data.id].items;
     pushCrmRoleConfigToStore(newCrmRoleConfig);
   };
 
   // Lấy crm_role = id xong cập nhật store.
   const getCrmRoleById = async id => {
-    console.log('getCrmRoleById >>>', id);
     const { response, success } = await crmRoleService.getCrmRoleById({ id });
     if (success) {
       const newCrmRoleConfig = {
@@ -257,7 +254,7 @@ const CrmRoleItem = ({
               <TreeItemAction
                 actions={[
                   {
-                    name: 'Thêm nhóm',
+                    name: 'Thêm mới nhóm',
                     onClick: onClickAddGroup
                   },
                   {
