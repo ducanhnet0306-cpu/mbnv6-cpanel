@@ -303,11 +303,6 @@ export default function PaygateBanks() {
                     size={defaultSize}
                     label="Từ khóa"
                     id="keyword"
-                    error={watch('keyword') === null || watch('keyword') === ''}
-                    helperText={
-                      watch('keyword') === null ||
-                      (watch('keyword') === '' && 'Vui lòng nhập từ khóa')
-                    }
                   />
                 )}
               />
