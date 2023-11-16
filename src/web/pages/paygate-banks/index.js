@@ -72,7 +72,7 @@ const dateTypes = [
 const defaultValues = {
   site_id: websites[0].value,
   paygate_id: 0,
-  keyword: '',
+  keyword: null,
   keyword_type: keywordTypes[0].value,
   date_type: dateTypes[0].value,
   manage_data: { type: 0, ext_user_id: NaN, ext_group_id: NaN },
@@ -90,8 +90,6 @@ export default function PaygateBanks() {
   const { getPaygates } = useSelector(x => x.deposit);
   const { total, filterPaygateBanks } = useSelector(x => x.paygateBanks);
   const { result } = filterPaygateBanks;
-
-  console.log('filterPaygateBanks', filterPaygateBanks);
 
   const { control, reset, getValues, setValue, watch } = useForm({
     defaultValues: defaultValues,
@@ -181,7 +179,13 @@ export default function PaygateBanks() {
     {
       id: 'paygate_name',
       label: 'Tên ngân hàng',
-      minWidth: 120
+      minWidth: 120,
+      render: row => {
+        const { paygate_id } = row;
+        const { paygates } = getPaygates;
+        const paygate = paygates.find(item => item.id === paygate_id);
+        return paygate?.name;
+      }
     },
     {
       id: 'code',
@@ -209,12 +213,14 @@ export default function PaygateBanks() {
     {
       id: 'user_id',
       label: 'Mã người dùng',
-      minWidth: 70
+      minWidth: 70,
+      align: 'center'
     },
     {
       id: 'tran_id',
       label: 'Mã giao dịch',
-      minWidth: 70
+      minWidth: 70,
+      align: 'center'
     },
     {
       id: 'phone',
@@ -303,6 +309,11 @@ export default function PaygateBanks() {
                     size={defaultSize}
                     label="Từ khóa"
                     id="keyword"
+                    error={watch('keyword') === null || watch('keyword') === ''}
+                    helperText={
+                      watch('keyword') === null ||
+                      (watch('keyword') === '' && 'Vui lòng nhập từ khóa')
+                    }
                   />
                 )}
               />
