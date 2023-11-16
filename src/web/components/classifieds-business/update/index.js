@@ -10,7 +10,7 @@ import {
   TextField,
   Typography
 } from '@mui/material';
-import { BackdropLoading, CustomButton } from 'components/common';
+import { BackdropLoading, CustomButton, Textarea } from 'components/common';
 import { BreadCrumb, Page } from 'components/layout/common';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
@@ -262,7 +262,12 @@ const UpdateClassifiedsBusiness = () => {
 
   const RenderImage = ({ image, name, isNew }) => {
     return (
-      <Stack direction={'column'} alignItems={'center'} spacing={1}>
+      <Stack
+        direction={'column'}
+        alignItems={'center'}
+        spacing={defaultSpacing}
+        paddingBottom={2}
+      >
         <Typography variant="subtitle1">
           {isNew ? 'Thông tin chờ duyệt' : 'Thông tin trước đó'}
         </Typography>
@@ -298,14 +303,16 @@ const UpdateClassifiedsBusiness = () => {
           justifyContent="flex-start"
           alignItems="flex-end"
         >
-          <Typography variant="subtitle1" fontWeight="bold" paddingRight={2}>
+          <Typography
+            variant="subtitle1"
+            fontWeight="bold"
+            paddingRight={!isMobile ? 4 : 8}
+          >
             Logo doanh nghiệp:
           </Typography>
 
           <Stack paddingLeft={4}>
-            <Link href={detail?.image ? `${detail?.image}` : '#'}>
-              <ImageContentSmall src={detail?.image ? detail?.image : ''} />
-            </Link>
+            <ImageContentSmall src={detail?.image ? detail?.image : ''} />
           </Stack>
         </Stack>
 
@@ -353,7 +360,7 @@ const UpdateClassifiedsBusiness = () => {
               sx={!isMobile ? defaultSx : defaultMaxSx}
               size={defaultSize}
             >
-              <TextField
+              <Textarea
                 variant="outlined"
                 id="image_invalid"
                 label="Lỗi"
@@ -362,7 +369,7 @@ const UpdateClassifiedsBusiness = () => {
                 value={logoInvalid}
                 onChange={event => handleChangeLogoInvalid(event)}
                 size={defaultSize}
-                sx={!isMobile ? defaultSx : defaultMaxSx}
+                width={!isMobile ? defaultSx : defaultMaxSx}
                 onBlur={() => {
                   setFocusLogo(false);
                 }}
@@ -452,7 +459,7 @@ const UpdateClassifiedsBusiness = () => {
               sx={!isMobile ? defaultSx : defaultMaxSx}
               size={defaultSize}
             >
-              <TextField
+              <Textarea
                 variant="outlined"
                 id="name_inval"
                 label="Lỗi"
@@ -461,7 +468,7 @@ const UpdateClassifiedsBusiness = () => {
                 value={nameInvalid}
                 onChange={event => handleChangeNameInvalid(event)}
                 size={defaultSize}
-                sx={!isMobile ? defaultSx : defaultMaxSx}
+                width={!isMobile ? defaultSx : defaultMaxSx}
                 onBlur={() => {
                   setFocusName(false);
                 }}
@@ -489,9 +496,9 @@ const UpdateClassifiedsBusiness = () => {
     return (
       <Stack
         direction="row"
-        justifyContent={!isMobile ? 'flex-start' : 'center'}
-        alignItems={!isMobile ? 'flex-start' : 'center'}
-        spacing={2}
+        justifyContent={'flex-start'}
+        alignItems={'flex-start'}
+        spacing={defaultSpacing}
       >
         <RenderImage image={detail?.image} name={detail?.name} isNew={true} />
         {detail.old_name !== '' ? (
@@ -554,17 +561,9 @@ const UpdateClassifiedsBusiness = () => {
         direction="column"
         justifyContent="flex-start"
         alignItems="stretch"
-        spacing={2}
+        spacing={3}
       >
-        <Stack
-          direction="row"
-          alignItems={!isMobile ? 'stretch' : 'center'}
-          justifyContent={!isMobile ? 'flex-start' : 'center'}
-          spacing={defaultSpacing}
-          paddingLeft={!isMobile ? 20 : 0}
-        >
-          {renderContentInfo}
-        </Stack>
+        {renderContentInfo}
         <Stack
           direction="column"
           justifyContent={'center'}
