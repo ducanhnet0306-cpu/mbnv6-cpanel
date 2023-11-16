@@ -75,9 +75,10 @@ const AddCrmRoleMember = () => {
   };
 
   const getUsersHasNoCrmRole = async crm_role_id => {
-    const { response, success } = await userServices.getUserCpanelsCrmRole({
-      crm_role_id
-    });
+    const { response, success } =
+      await userServices.getUserCpanelsExceptCrmRole({
+        crm_role_id
+      });
     if (success) {
       setUsersHasNoCrmRole(response);
     }

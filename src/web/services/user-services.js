@@ -79,7 +79,7 @@ export const userServices = {
     usePrivateApi().put(`usercpanels/${p.user_id}/update-crm-role-id`, p),
   getUserCpanelsInCrmRole: p =>
     usePrivateApi().get(`usercpanels/cpanels-in-crm-role?${stringify(p)}`),
-  getUserCpanelsCrmRole: p =>
+  getUserCpanelsExceptCrmRole: p =>
     usePrivateApi().get(
       `usercpanels/all-cpanels-except-crm-role?${stringify(p)}`
     )
