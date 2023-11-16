@@ -13,6 +13,7 @@ import TreeItemAction from './tree-item-action';
  * nên cần fake child để hiển thị icon expand.
  */
 const FAKE_CRM_ROLE_CODE = '-1';
+const not_found = 'Không tìm thấy dữ liệu';
 
 const CrmRoleItem = ({
   expandedCodes,
@@ -61,8 +62,8 @@ const CrmRoleItem = ({
   // do đó k có trường hợp xóa cha thì con/cháu bị xóa theo. Nên chỉ cần reload lại parent của node bị xóa.
   useEffect(() => {
     if (
-      data.id === deleteCrmRole.id &&
-      deleteCrmRole.message?.type === MSG_TYPES.SUCCESS
+      deleteCrmRole.id === data.id &&
+      deleteCrmRole.message.type === MSG_TYPES.SUCCESS
     ) {
       getCrmRoles(data.parent_id, crmRoleConfig);
     }
@@ -85,11 +86,19 @@ const CrmRoleItem = ({
     ) {
       dispatch(crmRoleAction.toggleModalUpdate({ open: false }));
       getCrmRoleById(data.id);
+      getCrmRoles(data.parent_id, crmRoleConfig);
     }
   }, [updateCrmRole]);
 
   // Sau khi thêm nhóm thành công, fetch lại theo parent_id
   useEffect(() => {
+    if (
+      data.id === addCrmRole.id &&
+      addCrmRole.message?.type === MSG_TYPES.SUCCESS &&
+      crmRoleConfig[data.id]?.items === undefined
+    ) {
+      getCrmRoles(data.parent_id, crmRoleConfig);
+    }
     if (
       addCrmRole.id === data.id &&
       addCrmRole.message.type === MSG_TYPES.SUCCESS
@@ -159,6 +168,7 @@ const CrmRoleItem = ({
       ...filterParams,
       parent_id
     });
+
     setLoading(false);
 
     if (success) {
@@ -187,9 +197,21 @@ const CrmRoleItem = ({
 
       return newCrmRoleConfig;
     } else {
-      onRevemoveExpand(data.code);
-      toast.error(response?.message || resources.generalError);
-      return currentConfig;
+      if (response?.message === not_found) {
+        const newCrmRoleConfig = {
+          ...currentConfig,
+          [parent_id]: { ...currentConfig[parent_id], items: [] }
+        };
+
+        if (pushToStore) {
+          pushCrmRoleConfigToStore(newCrmRoleConfig);
+        }
+        onRevemoveExpand(data.code);
+      } else {
+        onRevemoveExpand(data.code);
+        toast.error(response?.message || resources.generalError);
+        return currentConfig;
+      }
     }
   };
 
