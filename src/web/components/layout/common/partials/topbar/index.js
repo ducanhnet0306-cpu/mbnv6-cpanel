@@ -7,7 +7,7 @@ import { TopbarItem } from './topbar-item';
 export const TopBar = () => {
   const { selectedMenu } = useContext(LayoutContext);
 
-  const { getMenu: menus } = useSelector(state => state.menu);
+  const { getMenuCpanelSelf: menus } = useSelector(state => state.menu);
 
   return (
     <LayoutTopbar>

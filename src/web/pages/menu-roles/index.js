@@ -14,7 +14,7 @@ import Head from 'next/head';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useIsMobile } from 'hooks';
 import { useDispatch, useSelector } from 'react-redux';
-import { menuRoleAction, roleAction } from 'redux/actions';
+import { menuAction, menuRoleAction, roleAction } from 'redux/actions';
 import { BackdropLoading, CustomTreeItem } from 'components/common';
 import { LoadingButton, TreeView } from '@mui/lab';
 import AddIcon from '@mui/icons-material/Add';
@@ -71,6 +71,10 @@ const MenuRole = () => {
   }, []);
 
   useEffect(() => {
+    dispatch(menuAction.getMenu.request());
+  }, []);
+
+  useEffect(() => {
     dispatch(
       roleAction.getRoles.request({
         keyword: '',
@@ -122,7 +126,7 @@ const MenuRole = () => {
   };
 
   useEffect(() => {
-    setUpdateIds(getHasCheckIds(hasStatusMenus, []));
+    setUpdateIds(getHasCheckIds(hasStatusMenus));
   }, [hasStatusMenus]);
 
   useEffect(() => {
@@ -137,19 +141,19 @@ const MenuRole = () => {
     }
   }, [messageUpdate]);
 
-  const getHasCheckIds = (array, ids) => {
-    array.map(menu => {
+  const getHasCheckIds = (array, ids = [], paths = []) => {
+    array?.forEach(menu => {
       const checkedMenu = menu?.is_checked;
-      if (menu?.subMenu) {
-        getHasCheckIds(menu?.subMenu, ids);
+      const menuId = menu?.id;
+      if (checkedMenu && menuId !== undefined) {
+        paths.push([...ids, menuId]);
       }
-
-      if (checkedMenu) {
-        ids.push(menu?.id);
+      if (menu?.subMenu) {
+        getHasCheckIds(menu?.subMenu, [...ids, menuId], paths);
       }
     });
-
-    return ids;
+    const result = Array.from(new Set(paths.flat()));
+    return result;
   };
 
   const handleChangeTypeRole = (e, value) => {

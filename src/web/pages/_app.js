@@ -31,13 +31,13 @@ function App({ Component, pageProps }) {
         dispatch(userAction.self.success(null, resp.response));
         // Get compact cpanels.
         const { response, success } = await userServices.compactCpanels();
-        const getMenu = await menuServices.getMenu();
+        const getMenu = await menuServices.getMenuCpanelSelf();
 
         if (success) {
           dispatch(userAction.compactCpanels.success(null, response));
         }
 
-        dispatch(menuAction.getMenu.success(null, getMenu.response));
+        dispatch(menuAction.getMenuCpanelSelf.success(null, getMenu.response));
       } else {
         api.removeCache('token');
       }

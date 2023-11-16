@@ -16,7 +16,7 @@ export const menuAction = {
   CLEAR_MODIFY_MENU: 'MENU_CLEAR_MODIFY_MENU',
   clearModifyMenu: () => action(menuAction.CLEAR_MODIFY_MENU),
   clearCache: { ...createRequestTypes('MENU_CLEAR_CAHCE') },
-
+  getMenuCpanelSelf: { ...createRequestTypes('MENU_GET_MENU_CPANEL_SEFT') },
   saga: {
     *watchAll() {
       const saga = menuAction.saga;
@@ -28,7 +28,8 @@ export const menuAction = {
         saga.watchDeleteMenu,
         saga.watchGetById,
         saga.watchChangeStatus,
-        saga.watchClearCache
+        saga.watchClearCache,
+        saga.watchGetMenuCpanelSelf
       ];
 
       yield utilAction.watchAll(items);
@@ -64,6 +65,10 @@ export const menuAction = {
 
     *watchClearCache() {
       yield takeEvery(menuAction.clearCache.REQUEST, clearCache);
+    },
+
+    *watchGetMenuCpanelSelf() {
+      yield takeEvery(menuAction.getMenuCpanelSelf.REQUEST, getMenuCpanelSelf);
     }
   }
 };
@@ -100,4 +105,9 @@ const changeStatus = utilAction.bind(
 const clearCache = utilAction.bind(
   menuAction.clearCache,
   menuServices.clearCache
+);
+
+const getMenuCpanelSelf = utilAction.bind(
+  menuAction.getMenuCpanelSelf,
+  menuServices.getMenuCpanelSelf
 );
