@@ -8,7 +8,7 @@ export const initialState = {
   loading: false,
   message: { ...DEFAULT_MSG },
   crmRoleConfig: {},
-  addCrmRole: { loading: false, message: { ...DEFAULT_MSG } },
+  addCrmRole: { id: null, loading: false, message: { ...DEFAULT_MSG } },
   updateCrmRole: { id: null, loading: false, message: { ...DEFAULT_MSG } },
   deleteCrmRole: { id: null, loading: false, message: { ...DEFAULT_MSG } },
   changeStatusCrmRole: {
@@ -20,7 +20,8 @@ export const initialState = {
     openAddCrmRoleMember: false,
     openUpdate: false,
     openDelete: false,
-    selectedCrmRole: null
+    selectedCrmRole: null,
+    openAddGroup: false
   }
 };
 
@@ -89,12 +90,17 @@ export default function crmRoleReducer(state = initialState, action) {
     case crmRoleAction.addCrmRole.REQUEST:
       return {
         ...state,
-        addCrmRole: { loading: true, message: { ...DEFAULT_MSG } }
+        addCrmRole: {
+          id: action.parent_id,
+          loading: true,
+          message: { ...DEFAULT_MSG }
+        }
       };
     case crmRoleAction.addCrmRole.SUCCESS:
       return {
         ...state,
         addCrmRole: {
+          ...state.addCrmRole,
           loading: false,
           message: { type: MSG_TYPES.SUCCESS, content: response.message }
         }
@@ -103,6 +109,7 @@ export default function crmRoleReducer(state = initialState, action) {
       return {
         ...state,
         addCrmRole: {
+          ...state.addCrmRole,
           loading: false,
           message: { type: MSG_TYPES.ERROR, content: error?.message }
         }
@@ -229,6 +236,17 @@ export default function crmRoleReducer(state = initialState, action) {
           ...state.modalState,
           selectedCrmRole,
           openUpdate: action.open
+        }
+      };
+    }
+    case crmRoleAction.TOGGLE_MODAL_ADD_GROUP: {
+      const selectedCrmRole = action.open ? action.data : null;
+      return {
+        ...state,
+        modalState: {
+          ...state.modalState,
+          selectedCrmRole,
+          openAddGroup: action.open
         }
       };
     }

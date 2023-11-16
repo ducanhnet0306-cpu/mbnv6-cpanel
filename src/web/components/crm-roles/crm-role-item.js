@@ -23,8 +23,13 @@ const CrmRoleItem = ({
 }) => {
   const dispatch = useDispatch();
 
-  const { crmRoleConfig, deleteCrmRole, changeStatusCrmRole, updateCrmRole } =
-    useSelector(s => s.crmRole);
+  const {
+    crmRoleConfig,
+    deleteCrmRole,
+    changeStatusCrmRole,
+    updateCrmRole,
+    addCrmRole
+  } = useSelector(s => s.crmRole);
 
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -33,7 +38,7 @@ const CrmRoleItem = ({
     if (
       !data.is_node &&
       new_expanded_code === data.code &&
-      crmRoleConfig[data.id].items === undefined
+      crmRoleConfig[data.id]?.items === undefined
     ) {
       getCrmRoles(data.id, crmRoleConfig);
     }
@@ -42,7 +47,7 @@ const CrmRoleItem = ({
   useEffect(() => {
     if (!data.is_node) {
       if (crmRoleConfig[data.id]?.items?.length > 0) {
-        const items = crmRoleConfig[data.id].items?.map(i => ({
+        const items = crmRoleConfig[data.id]?.items?.map(i => ({
           ...crmRoleConfig[i]
         }));
         setItems(items);
@@ -83,6 +88,16 @@ const CrmRoleItem = ({
     }
   }, [updateCrmRole]);
 
+  // Sau khi thêm nhóm thành công, fetch lại theo parent_id
+  useEffect(() => {
+    if (
+      addCrmRole.id === data.id &&
+      addCrmRole.message.type === MSG_TYPES.SUCCESS
+    ) {
+      getCrmRoles(data.id, crmRoleConfig);
+    }
+  }, [addCrmRole]);
+
   // Sau khi thay đổi trạng thái crmRole tại node X, load lại parent của X và xóa hết node con của X.
   // Người dùng phải tự expand treeItem.
   const afterChangeCrmRoleStatus = async () => {
@@ -93,24 +108,24 @@ const CrmRoleItem = ({
     );
 
     // Load danh sách code con của X đang expanded.
-    const expandedChildren = Object.entries(newCrmRoleConfig)
-      .filter(([id, crmRole]) => {
-        return (
-          crmRole.code?.startsWith(data.code) &&
-          expandedCodes.includes(crmRole.code)
-        );
-      })
-      .map(([id, crmRole]) => crmRole);
+    // const expandedChildren = Object.entries(newCrmRoleConfig)
+    //   .filter(([id, crmRole]) => {
+    //     return (
+    //       crmRole.code?.startsWith(data.code) &&
+    //       expandedCodes.includes(crmRole.code)
+    //     );
+    //   })
+    //   .map(([id, crmRole]) => crmRole);
 
-    onRevemoveExpand(expandedChildren.map(e => e.code));
+    // onRevemoveExpand(expandedChildren.map(e => e.code));
 
     // Xóa crmRole khỏi config sau khi xóa khỏi expandeds ngoại trừ item hiện tại.
-    expandedChildren.forEach(crmRole => {
-      if (crmRole.id !== data.id) {
-        delete newCrmRoleConfig[crmRole.id];
-      }
-    });
-    delete newCrmRoleConfig[data.id].items;
+    // expandedChildren.forEach(crmRole => {
+    //   if (crmRole.id !== data.id) {
+    //     delete newCrmRoleConfig[crmRole.id];
+    //   }
+    // });
+    // delete newCrmRoleConfig[data.id].items;
     pushCrmRoleConfigToStore(newCrmRoleConfig);
   };
 
@@ -199,53 +214,63 @@ const CrmRoleItem = ({
     dispatch(crmRoleAction.toggleModalDelete({ open: true, data }));
   };
 
+  const onClickAddGroup = () => {
+    dispatch(crmRoleAction.toggleModalAddGroup({ open: true, data }));
+  };
+
   return (
     <>
-      <CustomTreeItem
-        nodeId={data.code}
-        disabled={loading}
-        label={
-          <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-            <div>
-              {data.code} - {data.name}
-            </div>
+      {data?.code !== FAKE_CRM_ROLE_CODE && (
+        <CustomTreeItem
+          nodeId={data.code}
+          disabled={loading}
+          label={
+            <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+              <div>
+                {data.code} - {data.name}
+              </div>
 
-            <TreeItemAction
-              actions={[
-                {
-                  name: 'Thêm thành viên',
-                  onClick: onClickAddChild
-                },
-                {
-                  name: data.is_active ? 'Ẩn' : 'Hiện',
-                  onClick: onChangeStatus
-                },
-                {
-                  name: 'Sửa',
-                  onClick: onClickUpdate
-                },
-                {
-                  name: 'Xóa',
-                  onClick: onClickDelete
-                }
-              ]}
+              <TreeItemAction
+                actions={[
+                  {
+                    name: 'Thêm nhóm',
+                    onClick: onClickAddGroup
+                  },
+                  {
+                    name: 'Thêm thành viên',
+                    onClick: onClickAddChild
+                  },
+                  {
+                    name: data.is_active ? 'Ẩn' : 'Hiện',
+                    onClick: onChangeStatus
+                  },
+                  {
+                    name: 'Sửa',
+                    onClick: onClickUpdate
+                  },
+                  {
+                    name: 'Xóa',
+                    onClick: onClickDelete
+                  }
+                ]}
+              />
+
+              {loading && <CircularProgress size={15} />}
+            </Stack>
+          }
+        >
+          {items?.map(i => (
+            <CrmRoleItem
+              key={i.code}
+              data={i}
+              new_expanded_code={new_expanded_code}
+              onRevemoveExpand={onRevemoveExpand}
+              expandedCodes={expandedCodes}
+              filterParams={filterParams}
             />
-
-            {loading && <CircularProgress size={15} />}
-          </Stack>
-        }
-      >
-        {items?.map(i => (
-          <CrmRoleItem
-            key={i.code}
-            data={i}
-            new_expanded_code={new_expanded_code}
-            onRevemoveExpand={onRevemoveExpand}
-            expandedCodes={expandedCodes}
-            filterParams={filterParams}
-          />
-        ))}
-      </CustomTreeItem>
+          ))}
+        </CustomTreeItem>
+      )}
     </>
   );
 };

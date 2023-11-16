@@ -32,6 +32,7 @@ const AddCrmRoleMember = () => {
   const [usersInCrmRole, setUsersInCrmRole] = useState([]);
   const [usersHasNoCrmRole, setUsersHasNoCrmRole] = useState([]);
   const [userToLeaveCrmRole, setUserToLeaveCrmRole] = useState(null);
+  const [confirmAdd, setConfirmAdd] = useState(false);
 
   useEffect(() => {
     return () => dispatch(userAction.cleanUpdateCpanelCrmRoleMessage());
@@ -87,8 +88,7 @@ const AddCrmRoleMember = () => {
       toast.error('Chưa chọn Nhân viên');
       return;
     }
-
-    updateUserCpanelCrmRole(selectedCpanel.id, selectedCrmRole.id);
+    setConfirmAdd(true);
   };
 
   const updateUserCpanelCrmRole = (user_id, crm_role_id) => {
@@ -105,6 +105,11 @@ const AddCrmRoleMember = () => {
 
   const onCloseAddChild = () => {
     dispatch(crmRoleAction.toggleModalAddChild({ open: false }));
+  };
+
+  const onConfirmAdd = () => {
+    setConfirmAdd(false);
+    updateUserCpanelCrmRole(selectedCpanel.id, selectedCrmRole.id);
   };
 
   return (
@@ -180,6 +185,18 @@ const AddCrmRoleMember = () => {
         onConfirm={onConfirmLeaveCrmRole}
         onCancel={() => setOpenConfirm(false)}
         content={`Xác nhận xóa nhân viên khỏi nhóm (${selectedCrmRole?.name})`}
+      />
+
+      <Confirmation
+        open={confirmAdd}
+        onConfirm={onConfirmAdd}
+        onCancel={() => setConfirmAdd(false)}
+        content={
+          <Typography variant="subtitle1">
+            Bạn muốn thêm <i>{selectedCpanel?.user_name}</i> vào nhóm
+            <i> {selectedCrmRole?.name}</i>
+          </Typography>
+        }
       />
     </>
   );
