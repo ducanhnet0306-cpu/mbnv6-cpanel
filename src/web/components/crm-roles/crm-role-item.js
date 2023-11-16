@@ -74,7 +74,8 @@ const CrmRoleItem = ({
       changeStatusCrmRole.id === data.id &&
       changeStatusCrmRole.message.type === MSG_TYPES.SUCCESS
     ) {
-      afterChangeCrmRoleStatus();
+      getCrmRoleById(data.id);
+      getCrmRoles(data.parent_id, crmRoleConfig);
     }
   }, [changeStatusCrmRole]);
 
@@ -140,6 +141,7 @@ const CrmRoleItem = ({
 
   // Lấy crm_role = id xong cập nhật store.
   const getCrmRoleById = async id => {
+    console.log('getCrmRoleById >>>', id);
     const { response, success } = await crmRoleService.getCrmRoleById({ id });
     if (success) {
       const newCrmRoleConfig = {
