@@ -72,7 +72,7 @@ const dateTypes = [
 const defaultValues = {
   site_id: websites[0].value,
   paygate_id: 0,
-  keyword: null,
+  keyword: '',
   keyword_type: keywordTypes[0].value,
   date_type: dateTypes[0].value,
   manage_data: { type: 0, ext_user_id: NaN, ext_group_id: NaN },
@@ -95,12 +95,6 @@ export default function PaygateBanks() {
     defaultValues: defaultValues,
     mode: 'onBlur'
   });
-
-  useEffect(() => {
-    return () => {
-      dispatch(paygateBankAction.clearMessage());
-    };
-  }, []);
 
   useEffect(() => {
     const source_id = 6;
