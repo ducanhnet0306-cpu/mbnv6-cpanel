@@ -30,7 +30,8 @@ import {
   formatDateTime,
   getTranTypes,
   parseHashLocation,
-  websites
+  websites,
+  defaultDateTimeFormat
 } from 'utils';
 import { toast } from 'react-toastify';
 import GetTransaction from './details';
@@ -295,6 +296,23 @@ const GetTransactions = () => {
     setOldRangeDate(undefined);
   };
 
+  const RenderPayment = ({ item }) => {
+    const date = formatDateTime(item?.bank_date, defaultDateTimeFormat);
+    return useMemo(
+      () => (
+        <Stack direction={'column'}>
+          <div>{item?.paygate_name}</div>
+          {watch('tran_channel_id') === transChannels[1].value && (
+            <div>
+              {item?.bank_code} {item?.bank_date && ` - ${date}`}
+            </div>
+          )}
+        </Stack>
+      ),
+      [watch('tran_channel_id')]
+    );
+  };
+
   const columns = useMemo(() => {
     const actions = id => {
       return (
@@ -359,7 +377,10 @@ const GetTransactions = () => {
       {
         label: 'Cổng thanh toán',
         id: 'paygate_name',
-        minWidth: 50
+        minWidth: 50,
+        render: item => {
+          return <RenderPayment item={item} />;
+        }
       },
       {
         label: 'Thụ hưởng',
@@ -643,7 +664,7 @@ const GetTransactions = () => {
                 label="Mã tìm kiếm"
                 size="small"
                 value={value}
-                inputProps={{ maxLength: 15 }}
+                inputProps={{ maxLength: 36 }}
                 onBlur={onBlur}
                 onChange={onChange}
                 error={!!errors.code}
