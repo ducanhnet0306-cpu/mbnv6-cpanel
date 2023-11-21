@@ -11,7 +11,7 @@ import { toast } from 'react-toastify';
 import { paygateBankAction } from 'redux/actions';
 import { resources } from 'resources';
 import { paygateBankService } from 'services/paygate-bank-service';
-import { FilterKeys, formatCurrency, formatDateTime } from 'utils';
+import { formatCurrency } from 'utils';
 import * as yup from 'yup';
 
 const minWidth = 250;
@@ -36,6 +36,9 @@ const defaultValues = {
   manage_by: '',
   created: new Date(),
   updated: new Date(),
+  bank_date_display: '',
+  updated_display: '',
+  created_display: '',
   updated_by: ''
 };
 
@@ -232,7 +235,7 @@ export default function EditPaygateBank({ isAdd }) {
               )}
             />
             <Controller
-              name="bank_date"
+              name="bank_date_display"
               control={control}
               render={({ field }) => (
                 <TextField
@@ -240,7 +243,7 @@ export default function EditPaygateBank({ isAdd }) {
                   sx={{ minWidth, flex: 1 }}
                   label="Ngày thanh toán"
                   size={defaultSize}
-                  value={formatDateTime(watch('bank_date'))}
+                  value={field.value}
                   variant="outlined"
                   disabled
                 />
@@ -392,7 +395,7 @@ export default function EditPaygateBank({ isAdd }) {
               )}
             />
             <Controller
-              name="created"
+              name="created_display"
               control={control}
               render={({ field }) => (
                 <TextField
@@ -400,21 +403,21 @@ export default function EditPaygateBank({ isAdd }) {
                   sx={{ minWidth, flex: 1 }}
                   label="Ngày tạo"
                   size={defaultSize}
-                  value={formatDateTime(watch('created'))}
+                  value={field.value}
                   variant="outlined"
                   disabled
                 />
               )}
             />
             <Controller
-              name="updated"
+              name="updated_display"
               control={control}
               render={({ field }) => (
                 <TextField
                   {...field}
                   sx={{ minWidth, flex: 1 }}
                   label="Ngày cập nhật"
-                  value={formatDateTime(watch('updated'))}
+                  value={field.value}
                   size={defaultSize}
                   variant="outlined"
                   disabled
@@ -444,7 +447,7 @@ export default function EditPaygateBank({ isAdd }) {
             />
             <CustomButton
               content={isAdd ? 'Thêm mới' : 'Chỉnh sửa'}
-              theme="buttonCreateSm"
+              theme="buttonUpdateSm"
               disabled={!isDirty || isSubmitting}
               type="submit"
             />
