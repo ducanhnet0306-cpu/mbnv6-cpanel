@@ -79,3 +79,4 @@ export * from './cdr-statistics-action';
 export * from './user-business-action';
 export * from './paygate-bank-action';
 export * from './menu-role-action';
+export * from './bank-action';
