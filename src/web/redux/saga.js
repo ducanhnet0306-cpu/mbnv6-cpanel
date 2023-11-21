@@ -79,6 +79,7 @@ import {
   cdrsAction,
   cdrStatisticsAction,
   userBusinessAction,
+  paygateBankAction,
   menuRoleAction
 } from './actions';
 
@@ -163,6 +164,7 @@ function* rootSaga() {
     call(cdrsAction.saga.watchAll),
     call(cdrStatisticsAction.saga.watchAll),
     call(userBusinessAction.saga.watchAll),
+    call(paygateBankAction.saga.watchAll),
     call(menuRoleAction.saga.watchAll)
   ]);
 }
