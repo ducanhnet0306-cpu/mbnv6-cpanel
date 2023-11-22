@@ -27,12 +27,12 @@ const ImageWrapper = styled.div`
   justify-content: center;
   align-items: center;
   max-width: ${props => (props.$width ? '250px' : '350px')};
-  height: 220px;
+  height: 200px;
 `;
 
 const ImageContent = styled.img`
   width: ${props => (props.$width ? '250px' : '350px')};
-  height: 220px;
+  height: 200px;
   object-fit: contain;
 `;
 
@@ -159,7 +159,11 @@ const RequestCaptcha = () => {
         >
           <ImageWrapper $width={isMobile}>
             {imageCaptcha && (
-              <ImageContent $width={isMobile} src={imageCaptcha} />
+              <ImageContent
+                $width={isMobile}
+                src={`data:image/jpg;base64,${imageCaptcha}`}
+                alt="Red dot"
+              />
             )}
           </ImageWrapper>
 
@@ -234,7 +238,7 @@ const RequestCaptcha = () => {
         </Stack>
       </Box>
     );
-  }, [isMobile, codeBank, defaultValue]);
+  }, [isMobile, codeBank, defaultValue, imageCaptcha]);
 
   return (
     <>
