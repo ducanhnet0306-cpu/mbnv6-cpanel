@@ -104,6 +104,7 @@ const RequestCaptcha = () => {
     if (response?.code === 'invalid') {
       toast.error(response?.message);
       setCodeBank('');
+      setImageCaptcha();
     }
   };
 
