@@ -191,9 +191,13 @@ export default function PaygateBanks() {
       minWidth: 70
     },
     {
-      id: 'bank_date_display',
+      id: 'bank_date',
       label: 'Ngày thanh toán',
-      minWidth: 120
+      minWidth: 120,
+      render: row => {
+        const { bank_date } = row;
+        return formatDateTime(bank_date);
+      }
     },
     {
       id: 'amount',
