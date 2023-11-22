@@ -298,18 +298,13 @@ const GetTransactions = () => {
 
   const RenderPayment = ({ item }) => {
     const date = formatDateTime(item?.bank_date, defaultDateTimeFormat);
-    return useMemo(
-      () => (
-        <Stack direction={'column'}>
-          <div>{item?.paygate_name}</div>
-          {watch('tran_channel_id') === transChannels[1].value && (
-            <div>
-              {item?.bank_code} {item?.bank_date && ` - ${date}`}
-            </div>
-          )}
-        </Stack>
-      ),
-      [watch('tran_channel_id')]
+    return (
+      <Stack direction={'column'}>
+        <div>{item?.paygate_name}</div>
+        <div>
+          {item?.bank_code && item?.bank_code} {item?.bank_date && ` - ${date}`}
+        </div>
+      </Stack>
     );
   };
 
@@ -377,7 +372,7 @@ const GetTransactions = () => {
       {
         label: 'Cổng thanh toán',
         id: 'paygate_name',
-        minWidth: 50,
+        minWidth: 100,
         render: item => {
           return <RenderPayment item={item} />;
         }
