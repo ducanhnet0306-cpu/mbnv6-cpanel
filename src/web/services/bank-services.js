@@ -1,6 +1,6 @@
 import { useApi } from './api';
 import { stringify } from 'query-string';
-const API_URL = process.env.MBNV6_API_URL + '/v1/banks/';
+const API_URL = process.env.BOT_API_URL + '/v1/banks/';
 
 const usePrivateApi = () => useApi(API_URL, true);
 

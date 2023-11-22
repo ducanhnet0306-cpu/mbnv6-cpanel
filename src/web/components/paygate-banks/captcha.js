@@ -19,7 +19,6 @@ import * as yup from 'yup';
 import { Controller, useForm } from 'react-hook-form';
 import { bankServices } from 'services';
 import { toast } from 'react-toastify';
-import { useDispatch, useSelector } from 'react-redux';
 
 const BC_data = [{ label: 'Danh mục' }, { label: 'Yêu cầu ngân hàng' }];
 
@@ -53,7 +52,7 @@ const defaultValue = {
 };
 
 const schema = yup.object({
-  captcha: yup.string().required('Nhập mã capcha!')
+  captcha: yup.string().required('Nhập mã captcha!')
 });
 
 const RequestCaptcha = () => {
