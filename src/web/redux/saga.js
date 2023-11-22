@@ -80,8 +80,7 @@ import {
   cdrStatisticsAction,
   userBusinessAction,
   paygateBankAction,
-  menuRoleAction,
-  bankAction
+  menuRoleAction
 } from './actions';
 
 es6promise.polyfill();
@@ -166,8 +165,7 @@ function* rootSaga() {
     call(cdrStatisticsAction.saga.watchAll),
     call(userBusinessAction.saga.watchAll),
     call(paygateBankAction.saga.watchAll),
-    call(menuRoleAction.saga.watchAll),
-    call(bankAction.saga.watchAll)
+    call(menuRoleAction.saga.watchAll)
   ]);
 }
 

@@ -79,7 +79,6 @@ import cdrStatisticsReducer from './cdr-statistics-reducers';
 import userBusinessReducer from './user-business-reducer';
 import paygateBankReducer from './paygate-bank-reducer';
 import menuRoleReducer from './menu-role-reducer';
-import bankReducer from './bank-reducer';
 
 const rootReducer = combineReducers({
   city: cityReducer,
@@ -161,8 +160,7 @@ const rootReducer = combineReducers({
   cdrStatistics: cdrStatisticsReducer,
   userBusiness: userBusinessReducer,
   paygateBanks: paygateBankReducer,
-  menuRole: menuRoleReducer,
-  bank: bankReducer
+  menuRole: menuRoleReducer
 });
 
 export default rootReducer;
