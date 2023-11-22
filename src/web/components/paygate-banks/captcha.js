@@ -40,7 +40,6 @@ const defaultSx = { width: 300, background: 'white' };
 const defaultSize = 'small';
 const defaultSxFilter = { width: 250, background: 'white' };
 const defaultSpacing = 2;
-const defaultImage = '/images/default_image.png';
 
 const codeBanks = [
   { value: 'VCB', label: 'VCB' },
@@ -92,17 +91,18 @@ const RequestCaptcha = () => {
   };
 
   const getKeyByCodeBank = async code => {
-    setIsTime(false);
     const param = {
       bank: code
     };
 
     const { response } = await bankServices.getKeyCaptcha(param);
+    setIsTime(false);
     if (response?.key) {
       getCaptchaByKey(code, response?.key);
       setKey(response?.key);
     }
     if (response?.code === 'invalid') {
+      setIsTime(true);
       toast.error(response?.message);
     }
   };
@@ -159,10 +159,9 @@ const RequestCaptcha = () => {
           justifyItems={'flex-start'}
         >
           <ImageWrapper $width={isMobile}>
-            <ImageContent
-              $width={isMobile}
-              src={imageCaptcha ? imageCaptcha : defaultImage}
-            />
+            {imageCaptcha && (
+              <ImageContent $width={isMobile} src={imageCaptcha} />
+            )}
           </ImageWrapper>
 
           <Stack
@@ -225,11 +224,11 @@ const RequestCaptcha = () => {
             </FormControl>
 
             <IconButton
-              color="primary"
+              color={codeBank === '' ? 'default' : 'primary'}
               disabled={codeBank === ''}
               onClick={onGetCaptcha}
             >
-              <AutorenewIcon color="primary" />
+              <AutorenewIcon />
             </IconButton>
           </Stack>
           {infoAuthCaptcha}
