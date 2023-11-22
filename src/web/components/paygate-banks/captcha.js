@@ -61,6 +61,7 @@ const RequestCaptcha = () => {
   const [imageCaptcha, setImageCaptcha] = useState();
   const [key, setKey] = useState('');
   const [isTime, setIsTime] = useState(false);
+  const [isCheck, setIsCheck] = useState(false);
 
   const {
     control,
@@ -74,6 +75,16 @@ const RequestCaptcha = () => {
     resolver: yupResolver(schema),
     mode: 'onBlur'
   });
+
+  // get key  by code bank
+  useEffect(() => {
+    if (isCheck) {
+      const interval = setInterval(() => {
+        getKeyByCodeBank(codeBank);
+      }, 2000);
+      return () => clearInterval(interval);
+    }
+  }, [isCheck, codeBank]);
 
   // get image captcha by time
   useEffect(() => {
@@ -91,18 +102,20 @@ const RequestCaptcha = () => {
   };
 
   const getKeyByCodeBank = async code => {
+    setIsTime(false);
+    setIsCheck(false);
+
     const param = {
       bank: code
     };
-
     const { response } = await bankServices.getKeyCaptcha(param);
-    setIsTime(false);
+
     if (response?.key) {
       getCaptchaByKey(code, response?.key);
       setKey(response?.key);
     }
     if (response?.code === 'invalid') {
-      setIsTime(true);
+      setIsCheck(true);
       toast.error(response?.message);
     }
   };
@@ -141,12 +154,12 @@ const RequestCaptcha = () => {
     setImageCaptcha();
     setKey('');
     setIsTime(false);
+    setIsCheck(false);
     reset();
   };
 
   // get captcha button loading
   const onGetCaptcha = () => {
-    setIsTime(false);
     getKeyByCodeBank(codeBank);
   };
 
