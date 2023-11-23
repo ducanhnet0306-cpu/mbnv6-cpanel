@@ -276,7 +276,7 @@ export default function PaygateBanks() {
         const { is_paid, id, is_deleted } = row;
         return (
           <Stack spacing={2} direction="row" justifyContent="flex-end">
-            {(!is_deleted || is_paid) && (
+            {!is_deleted && is_paid && (
               <CustomButton
                 content="Xóa"
                 onClick={() => handleDeletePaygateBank(id)}
