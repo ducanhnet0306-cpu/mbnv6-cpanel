@@ -20,21 +20,24 @@ import { toast } from 'react-toastify';
 
 const ImageWrapper = styled.div`
   display: flex;
-  justify-content: center;
-  align-items: center;
+  justify-content: flex-start;
+  flex-direction: flex-start;
+  align-items: flex-start;
   max-width: ${props => (props.$width ? '200px' : '320px')};
-  height: ${props => (props.$width ? '140px' : '160px')};
+  height: ${props => (props.$width ? '90px' : '120px')};
+  border: 1px solid #c4c4c4;
 `;
 
 const ImageContent = styled.img`
+  padding: 3px;
   width: ${props => (props.$width ? '200px' : '320px')};
-  height: ${props => (props.$width ? '140px' : '160px')};
+  height: ${props => (props.$width ? '90px' : '120px')};
   object-fit: contain;
 `;
 
 const defaultSx = { width: 320, background: 'white' };
-const defaultLager = { width: 350, background: 'white' };
 const defaultSize = 'small';
+const defaultSizeSx = { width: 200, background: 'white' };
 
 const codeBanks = [
   { value: 'VCB', label: 'VCB' },
@@ -164,21 +167,17 @@ const RequestCaptcha = ({ onClose }) => {
           spacing={1}
           alignItems={'center'}
           width={'100%'}
-          justifyContent={'flex-start'}
+          justifyContent={'stretch'}
         >
           <Typography paddingRight={!isMobile ? 4 : 1}>Mã captcha: </Typography>
           <Stack direction={'column'} alignItems={'stretch'} spacing={1}>
-            <Stack
-              direction={'row'}
-              justifyContent={'space-between'}
-              spacing={1}
-            >
+            <Stack direction={'row'} justifyContent={'space-between'}>
               <Stack
                 direction={'row'}
                 alignItems={'stretch'}
                 justifyContent={'space-between'}
               >
-                <Stack direction={'column'}>
+                <Stack direction={'column'} spacing={1} width={'100%'}>
                   <ImageWrapper $width={isMobile}>
                     {imageCaptcha && (
                       <ImageContent
@@ -205,7 +204,11 @@ const RequestCaptcha = ({ onClose }) => {
                   />
                 </Stack>
 
-                <Stack alignItems={'center'} justifyContent={'center'}>
+                <Stack
+                  alignItems={'center'}
+                  justifyContent={'center'}
+                  paddingLeft={!isMobile ? 3 : 1}
+                >
                   <IconButton
                     color={codeBank === '' ? 'default' : 'primary'}
                     disabled={codeBank === ''}
@@ -237,20 +240,20 @@ const RequestCaptcha = ({ onClose }) => {
         direction="column"
         justifyContent="center"
         alignItems="stretch"
-        spacing={2}
+        width={'100%'}
+        spacing={1}
       >
         <Stack
           direction={'row'}
-          spacing={1}
           alignItems={'center'}
-          justifyContent={'flex-start'}
+          justifyContent={!isMobile ? 'stretch' : 'flex-start'}
         >
-          <Typography paddingRight={!isMobile ? 3 : 1}>
+          <Typography paddingRight={!isMobile ? 3 : 0}>
             Mã ngân hàng:
           </Typography>
           <FormControl
             size={defaultSize}
-            sx={!isMobile ? defaultLager : defaultSx}
+            sx={!isMobile ? defaultSx : defaultSizeSx}
           >
             <Select
               displayEmpty
@@ -266,6 +269,11 @@ const RequestCaptcha = ({ onClose }) => {
               ))}
             </Select>
           </FormControl>
+          {isMobile && (
+            <Stack paddingLeft={3}>
+              <div></div>
+            </Stack>
+          )}
         </Stack>
         {infoAuthCaptcha}
       </Stack>
