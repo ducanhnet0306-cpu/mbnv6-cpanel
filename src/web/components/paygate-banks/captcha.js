@@ -19,10 +19,6 @@ import { bankServices } from 'services';
 import { toast } from 'react-toastify';
 
 const ImageWrapper = styled.div`
-  display: flex;
-  justify-content: flex-start;
-  flex-direction: flex-start;
-  align-items: flex-start;
   max-width: ${props => (props.$width ? '200px' : '320px')};
   height: ${props => (props.$width ? '90px' : '120px')};
   border: 1px solid #c4c4c4;
