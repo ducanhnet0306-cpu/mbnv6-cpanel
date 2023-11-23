@@ -273,19 +273,19 @@ export default function PaygateBanks() {
       minWidth: 100,
       align: 'right',
       render: row => {
-        const { is_paid, id } = row;
+        const { is_paid, id, is_deleted } = row;
         return (
           <Stack spacing={2} direction="row" justifyContent="flex-end">
-            <CustomButton
-              content="Chi tiết"
-              onClick={() => router.push(router.pathname + '/edit#id=' + id)}
-            />
-            {!is_paid && (
+            {!is_paid && !is_deleted && (
               <CustomButton
                 content="Xóa"
                 onClick={() => handleDeletePaygateBank(id)}
               />
             )}
+            <CustomButton
+              content="Chi tiết"
+              onClick={() => router.push(router.pathname + '/edit#id=' + id)}
+            />
           </Stack>
         );
       }
