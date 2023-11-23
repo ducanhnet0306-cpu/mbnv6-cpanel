@@ -1,7 +1,6 @@
 import {
   FormControl,
   IconButton,
-  InputLabel,
   MenuItem,
   Select,
   Stack,
@@ -23,21 +22,19 @@ const ImageWrapper = styled.div`
   display: flex;
   justify-content: center;
   align-items: center;
-  max-width: ${props => (props.$width ? '250px' : '350px')};
-  height: 200px;
+  max-width: ${props => (props.$width ? '200px' : '320px')};
+  height: ${props => (props.$width ? '140px' : '160px')};
 `;
 
 const ImageContent = styled.img`
-  width: ${props => (props.$width ? '250px' : '350px')};
-  height: 200px;
+  width: ${props => (props.$width ? '200px' : '320px')};
+  height: ${props => (props.$width ? '140px' : '160px')};
   object-fit: contain;
 `;
 
-const defaultSx = { width: 300, background: 'white' };
+const defaultSx = { width: 320, background: 'white' };
 const defaultLager = { width: 350, background: 'white' };
 const defaultSize = 'small';
-const defaultSxFilter = { width: 250, background: 'white' };
-const defaultSpacing = 2;
 
 const codeBanks = [
   { value: 'VCB', label: 'VCB' },
@@ -193,8 +190,6 @@ const RequestCaptcha = ({ onClose }) => {
                   </ImageWrapper>
 
                   <Controller
-                    size={defaultSize}
-                    sx={!isMobile ? defaultSxFilter : defaultSxFilter}
                     name="captcha"
                     control={control}
                     render={({ field }) => (
@@ -202,7 +197,7 @@ const RequestCaptcha = ({ onClose }) => {
                         {...field}
                         disabled={imageCaptcha ? false : true}
                         size={defaultSize}
-                        sx={!isMobile ? defaultSxFilter : defaultSxFilter}
+                        sx={!isMobile ? defaultSx : defaultSize}
                         error={!!errors.captcha}
                         helperText={errors?.captcha && errors?.captcha?.message}
                       />
