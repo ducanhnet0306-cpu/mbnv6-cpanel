@@ -349,22 +349,7 @@ export default function PaygateBanks() {
                   spacing={2}
                 />
               </FormControl>
-              <SelectFilter
-                label="Trạng thái phê duyệt"
-                value={watch('status_approved')}
-                onChange={v => setValue('status_approved', v || 0)}
-                dataSource={statusApproved}
-                sx={!isMobile ? defaultSxFilter : defaultSx}
-                size={defaultSize}
-              />
-              <SelectFilter
-                label="Trạng thái hiển thị"
-                value={watch('status_display')}
-                onChange={v => setValue('status_display', v || 0)}
-                dataSource={statusDisplay}
-                sx={!isMobile ? defaultSxFilter : defaultSx}
-                size={defaultSize}
-              />
+
               <ComboBox
                 label="Ngân hàng"
                 options={getPaygates.paygates}
@@ -417,6 +402,22 @@ export default function PaygateBanks() {
                   onChange={setRangeDate}
                 />
               </FormControl>
+              <SelectFilter
+                label="Trạng thái phê duyệt"
+                value={watch('status_approved')}
+                onChange={v => setValue('status_approved', v || 0)}
+                dataSource={statusApproved}
+                sx={!isMobile ? defaultSxFilter : defaultSx}
+                size={defaultSize}
+              />
+              <SelectFilter
+                label="Trạng thái hiển thị"
+                value={watch('status_display')}
+                onChange={v => setValue('status_display', v || 0)}
+                dataSource={statusDisplay}
+                sx={!isMobile ? defaultSxFilter : defaultSx}
+                size={defaultSize}
+              />
             </Stack>
             <Stack
               direction={!isMobile ? 'column' : 'row'}
