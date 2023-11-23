@@ -181,7 +181,7 @@ const RequestCaptcha = ({ onClose }) => {
               render={({ field }) => (
                 <TextField
                   {...field}
-                  // disabled={imageCaptcha ? false : true}
+                  disabled={imageCaptcha ? false : true}
                   label="Mã captcha"
                   size={defaultSize}
                   sx={!isMobile ? defaultSxFilter : defaultSx}
@@ -195,7 +195,7 @@ const RequestCaptcha = ({ onClose }) => {
               type="submit"
               onClick={handleSubmit(onSubmit)}
               content="Xác nhận"
-              // disabled={imageCaptcha ? false : true}
+              disabled={imageCaptcha ? false : true}
             />
           </Stack>
         </Stack>
