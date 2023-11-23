@@ -76,3 +76,4 @@ export * from './export-services';
 export * from './cdrs-services';
 export * from './cdr-statistics-services';
 export * from './menu-role-services';
+export * from './bank-services';
