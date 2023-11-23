@@ -165,9 +165,9 @@ const RequestCaptcha = ({ onClose }) => {
         <Stack
           direction={'row'}
           spacing={1}
-          alignItems={'center'}
+          alignItems={'flex-start'}
           width={'100%'}
-          justifyContent={'stretch'}
+          justifyContent={'flex-start'}
         >
           <Typography paddingRight={!isMobile ? 4 : 1}>Mã captcha: </Typography>
           <Stack direction={'column'} alignItems={'stretch'} spacing={1}>
@@ -202,11 +202,19 @@ const RequestCaptcha = ({ onClose }) => {
                       />
                     )}
                   />
+                  <Stack spacing={1} alignItems={'flex-end'}>
+                    <CustomButton
+                      type="submit"
+                      onClick={handleSubmit(onSubmit)}
+                      content="Xác nhận"
+                      disabled={imageCaptcha ? false : true}
+                    />
+                  </Stack>
                 </Stack>
 
                 <Stack
-                  alignItems={'center'}
-                  justifyContent={'center'}
+                  alignItems={'flex-start'}
+                  justifyContent={'flex-start'}
                   paddingLeft={!isMobile ? 3 : 1}
                 >
                   <IconButton
@@ -218,15 +226,6 @@ const RequestCaptcha = ({ onClose }) => {
                   </IconButton>
                 </Stack>
               </Stack>
-            </Stack>
-
-            <Stack direction={'column'} spacing={1} alignItems={'stretch'}>
-              <CustomButton
-                type="submit"
-                onClick={handleSubmit(onSubmit)}
-                content="Xác nhận"
-                disabled={imageCaptcha ? false : true}
-              />
             </Stack>
           </Stack>
         </Stack>
