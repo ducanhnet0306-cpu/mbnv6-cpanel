@@ -8,9 +8,7 @@ import {
   TextField
 } from '@mui/material';
 import { CustomButton } from 'components/common';
-import { Box, BreadCrumb, Page } from 'components/layout/common';
 import { useIsMobile } from 'hooks';
-import Head from 'next/head';
 import React, { useEffect, useMemo, useState } from 'react';
 import AutorenewIcon from '@mui/icons-material/Autorenew';
 import styled from 'styled-components';
@@ -19,8 +17,6 @@ import * as yup from 'yup';
 import { Controller, useForm } from 'react-hook-form';
 import { bankServices } from 'services';
 import { toast } from 'react-toastify';
-
-const BC_data = [{ label: 'Danh mục' }, { label: 'Yêu cầu ngân hàng' }];
 
 const ImageWrapper = styled.div`
   display: flex;
@@ -54,7 +50,7 @@ const schema = yup.object({
   captcha: yup.string().required('Nhập mã captcha!')
 });
 
-const RequestCaptcha = () => {
+const RequestCaptcha = ({ onClose }) => {
   const isMobile = useIsMobile();
 
   const [codeBank, setCodeBank] = useState('');
@@ -143,11 +139,17 @@ const RequestCaptcha = () => {
     setKey('');
     setIsTime(false);
     reset();
+    onCloseModal();
   };
 
   // get captcha button loading
   const onGetCaptcha = () => {
     getKeyByCodeBank(codeBank);
+  };
+
+  // close modal
+  const onCloseModal = () => {
+    onClose();
   };
 
   const infoAuthCaptcha = useMemo(() => {
@@ -179,7 +181,7 @@ const RequestCaptcha = () => {
               render={({ field }) => (
                 <TextField
                   {...field}
-                  disabled={imageCaptcha ? false : true}
+                  // disabled={imageCaptcha ? false : true}
                   label="Mã captcha"
                   size={defaultSize}
                   sx={!isMobile ? defaultSxFilter : defaultSx}
@@ -193,7 +195,7 @@ const RequestCaptcha = () => {
               type="submit"
               onClick={handleSubmit(onSubmit)}
               content="Xác nhận"
-              disabled={imageCaptcha ? false : true}
+              // disabled={imageCaptcha ? false : true}
             />
           </Stack>
         </Stack>
@@ -203,55 +205,49 @@ const RequestCaptcha = () => {
 
   const renderInfoCaptcha = useMemo(() => {
     return (
-      <Box align="left" fullWidth>
-        <Stack direction="column" spacing={defaultSpacing}>
-          <Stack direction={'row'} spacing={1} alignItems={'center'}>
-            <FormControl
+      <Stack
+        direction="column"
+        spacing={defaultSpacing}
+        padding={1}
+        justifyContent={'center'}
+        alignItems={'center'}
+      >
+        <Stack direction={'row'} spacing={1} alignItems={'center'}>
+          <FormControl
+            size={defaultSize}
+            sx={!isMobile ? defaultSxFilter : defaultSx}
+          >
+            <InputLabel id="bank">Mã Ngân hàng</InputLabel>
+            <Select
+              displayEmpty
+              value={codeBank}
+              labelId="bank"
+              label="Mã Ngân hàng"
+              onChange={handleChangeCodeBank}
               size={defaultSize}
-              sx={!isMobile ? defaultSxFilter : defaultSx}
             >
-              <InputLabel id="bank">Mã Ngân hàng</InputLabel>
-              <Select
-                displayEmpty
-                value={codeBank}
-                labelId="bank"
-                label="Mã Ngân hàng"
-                onChange={handleChangeCodeBank}
-                size={defaultSize}
-              >
-                {codeBanks.map(item => (
-                  <MenuItem key={item.value} value={item.value}>
-                    {item.label}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
+              {codeBanks.map(item => (
+                <MenuItem key={item.value} value={item.value}>
+                  {item.label}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
 
-            <IconButton
-              color={codeBank === '' ? 'default' : 'primary'}
-              disabled={codeBank === ''}
-              onClick={onGetCaptcha}
-            >
-              <AutorenewIcon />
-            </IconButton>
-          </Stack>
-          {infoAuthCaptcha}
+          <IconButton
+            color={codeBank === '' ? 'default' : 'primary'}
+            disabled={codeBank === ''}
+            onClick={onGetCaptcha}
+          >
+            <AutorenewIcon />
+          </IconButton>
         </Stack>
-      </Box>
+        {infoAuthCaptcha}
+      </Stack>
     );
   }, [isMobile, codeBank, defaultValue, imageCaptcha]);
 
-  return (
-    <>
-      <Head>
-        <title>Yêu cầu ngân hàng</title>
-      </Head>
-
-      <Page BreadcrumbRender={<BreadCrumb options={BC_data} />}>
-        {renderInfoCaptcha}
-      </Page>
-    </>
-  );
+  return <>{renderInfoCaptcha}</>;
 };
 
 export default RequestCaptcha;
