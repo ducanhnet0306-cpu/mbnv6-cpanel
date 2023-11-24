@@ -157,9 +157,13 @@ const RequestCaptcha = ({ onClose }) => {
   const infoAuthCaptcha = useMemo(() => {
     return (
       <>
-        <Stack direction={'row'}>
+        <Stack
+          direction={'row'}
+          justifyContent={'end'}
+          alignItems={'flex-start'}
+        >
           <Typography paddingRight={1}>Mã captcha:</Typography>
-          <Stack spacing={1} paddingLeft={!isMobile ? 0 : 2}>
+          <Stack spacing={1}>
             <Stack direction={'column'} spacing={1} width={'100%'}>
               <ImageWrapper $width={isMobile}>
                 {imageCaptcha ? (
@@ -208,11 +212,7 @@ const RequestCaptcha = ({ onClose }) => {
 
   const renderInfoCaptcha = useMemo(() => {
     return (
-      <Stack
-        direction="column"
-        spacing={1}
-        alignItems={!isMobile ? 'end' : 'center'}
-      >
+      <Stack direction="column" spacing={1} alignItems={'end'}>
         <Stack direction="column" justifyContent="flex-start">
           <Typography color="red">
             <i>{errorCodeBank}</i>
