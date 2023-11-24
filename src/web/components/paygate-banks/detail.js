@@ -1,5 +1,5 @@
 import { Stack, TextField, Typography } from '@mui/material';
-import { CustomButton } from 'components/common';
+import { CustomButton, Textarea } from 'components/common';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
 import { useIsMobile } from 'hooks';
 import { useRouter } from 'next/router';
@@ -12,10 +12,9 @@ import { paygateBankAction } from 'redux/actions';
 import { paygateBankService } from 'services/paygate-bank-service';
 import { formatDateTime, formatOnlyNumber } from 'utils';
 
-const minWidth = 250;
 const defaultSize = 'small';
-const defaultSxInput = { width: '50%', background: 'white' };
-const defaultSxSizeInput = { width: '100%', background: 'white' };
+const defaultSxSizeInput = { width: '100%' };
+const defaultSxSize = { width: '50%' };
 
 const websites = ['Tất cả', 'Muaban', 'Mogi'];
 
@@ -24,25 +23,6 @@ const defaultValues = {
   phone: '',
   invoice_code: '',
   description: ''
-};
-
-const InfoPayGateBank = ({ label, value }) => {
-  const isMobile = useIsMobile();
-  return (
-    <>
-      <Stack
-        direction="row"
-        alignItems="center"
-        justifyContent="space-between"
-        px={1}
-        py={0.5}
-        width={!isMobile ? '50%' : '100%'}
-      >
-        <Typography>{label}</Typography>
-        <Typography>{value}</Typography>
-      </Stack>
-    </>
-  );
 };
 
 export default function EditPaygateBank({ isAdd }) {
@@ -57,7 +37,7 @@ export default function EditPaygateBank({ isAdd }) {
 
   const BC_data = [
     { uri: '/paygate-banks', label: 'Danh sách bank' },
-    { label: isAdd ? 'Thêm mới' : 'Chỉnh sửa' }
+    { label: isAdd ? 'Thêm mới' : 'Cập nhật' }
   ];
 
   const {
@@ -145,17 +125,63 @@ export default function EditPaygateBank({ isAdd }) {
       setData(response);
     }
   };
-
+  console.log('isMobile', isMobile);
   return (
     <Page
-      title={(isAdd ? 'Thêm mới' : 'Chỉnh sửa') + 'Paygate banks'}
+      title={(isAdd ? 'Thêm mới' : 'Cập nhật') + 'Paygate banks'}
       BreadcrumbRender={<BreadCrumb options={BC_data} />}
     >
+      <Box align="right" fullWidth>
+        <Typography>Thông tin chi tiết</Typography>
+
+        <Stack
+          direction={!isMobile ? 'row' : 'column'}
+          alignItems="start"
+          justifyContent="space-between"
+          width={!isMobile ? defaultSxSize : defaultSxSizeInput}
+        >
+          <Stack direction="column" gap={0.3} px={1}>
+            <Typography>{`Id:  ${watch('id')}`}</Typography>
+            <Typography>{`Website:  ${websites[watch('site_id')]}`}</Typography>
+            <Typography>{`Ngân hàng:  ${watch('bank_name')}`}</Typography>
+            <Typography>{`Mã ngân hàng:  ${watch('code')}`}</Typography>
+            <Typography>{`Ngày ngân hàng:  ${formatDateTime(
+              watch('bank_date')
+            )}`}</Typography>
+            <Typography>{`Mã giao dịch:  ${watch('tran_id')}`}</Typography>
+            <Typography>{`Số tiền:  ${formatOnlyNumber(
+              watch('amount')
+            )}`}</Typography>
+          </Stack>
+
+          <Stack direction="column" gap={0.3} px={1}>
+            <Typography>{`Trạng thái duyệt:  ${
+              watch('is_approved') ? 'Đã duyệt' : 'Chưa duyệt'
+            }`}</Typography>
+            <Typography>{`Trạng thái thanh toán:  ${
+              watch('is_paid') ? 'Đã thanh toán' : 'Chưa thanh toán'
+            }`}</Typography>
+            <Typography>{`Trạng thái xóa:  ${
+              watch('is_deleted') ? 'Đã xóa' : 'Chưa xóa'
+            }`}</Typography>
+            <Typography>{`Mã người quản lý:  ${watch(
+              'manage_user_id'
+            )}`}</Typography>
+
+            <Typography>{`Người quản lý:  ${watch('manage_by')}`}</Typography>
+            <Typography>{`Ngày tạo:  ${watch('created_display')}`}</Typography>
+            <Typography>{`Người cập nhật:  ${watch('updated_by')}`}</Typography>
+            <Typography>{`Ngày cập nhật:  ${watch(
+              'updated_display'
+            )}`}</Typography>
+          </Stack>
+        </Stack>
+      </Box>
       <Box align="left" fullWidth>
         <form
           id="form"
           onSubmit={handleSubmit(handleSubmitForm)}
-          style={!isMobile ? defaultSxInput : defaultSxSizeInput}
+          style={!isMobile ? defaultSxSize : defaultSxSizeInput}
         >
           <Typography>Thông tin chỉnh sửa</Typography>
 
@@ -164,18 +190,20 @@ export default function EditPaygateBank({ isAdd }) {
               name="content"
               control={control}
               render={({ field }) => (
-                <TextField
+                <Textarea
                   {...field}
-                  label="Diễn giải"
-                  size={defaultSize}
+                  label="Mô tả"
+                  minRows={5}
                   variant="outlined"
-                  multiline
+                  width={'100%'}
+                  sx={{ background: 'white' }}
                   InputProps={{
                     readOnly: true
                   }}
                 />
               )}
             />
+
             <Controller
               name="phone"
               control={control}
@@ -204,18 +232,19 @@ export default function EditPaygateBank({ isAdd }) {
               name="description"
               control={control}
               render={({ field }) => (
-                <TextField
+                <Textarea
                   {...field}
                   label="Ghi chú"
-                  size={defaultSize}
                   variant="outlined"
-                  multiline
+                  width={'100%'}
+                  sx={{ background: 'white' }}
+                  value={watch('description')}
                 />
               )}
             />
           </Stack>
           <Stack
-            direction={!isMobile ? 'row' : 'coloumn'}
+            direction={!isMobile ? 'row' : 'column'}
             justifyContent="space-between"
           >
             <CustomButton
@@ -224,64 +253,13 @@ export default function EditPaygateBank({ isAdd }) {
               onClick={() => router.push('/paygate-banks')}
             />
             <CustomButton
-              content={isAdd ? 'Thêm mới' : 'Chỉnh sửa'}
+              content={isAdd ? 'Thêm mới' : 'Cập nhật'}
               theme="buttonCreateSm"
               disabled={!isDirty || isSubmitting}
               type="submit"
             />
           </Stack>
         </form>
-        <Stack
-          direction="column"
-          alignItems="start"
-          justifyContent="flex-start"
-          mt={2.5}
-          width={!isMobile ? '70%' : '100%'}
-        >
-          <Typography>Thông tin chi tiết</Typography>
-          <InfoPayGateBank label="Id:" value={watch('id')} />
-          <InfoPayGateBank
-            label="Website:"
-            value={websites[watch('site_id')]}
-          />
-          <InfoPayGateBank label="Ngân hàng:" value={watch('bank_name')} />
-          <InfoPayGateBank label="Mã ngân hàng:" value={watch('code')} />
-          <InfoPayGateBank
-            label="Ngày ngân hàng:"
-            value={formatDateTime(watch('bank_date'))}
-          />
-          <InfoPayGateBank label="Mã giao dịch:" value={watch('tran_id')} />
-          <InfoPayGateBank
-            label="Số tiền:"
-            value={formatOnlyNumber(watch('amount'))}
-          />
-          <InfoPayGateBank
-            label="Trạng thái duyệt:"
-            value={watch('is_approved') ? 'Đã duyệt' : 'Chưa duyệt'}
-          />
-          <InfoPayGateBank
-            label="Trạng thái thanh toán:"
-            value={watch('is_paid') ? 'Đã thanh toán' : 'Chưa thanh toán'}
-          />
-          <InfoPayGateBank
-            label="Trạng thái xóa:"
-            value={watch('is_deleted') ? 'Đã xóa' : 'Chưa xóa'}
-          />
-          <InfoPayGateBank
-            label="Mã người quản lý:"
-            value={watch('manage_user_id')}
-          />
-          <InfoPayGateBank label="Người quản lý:" value={watch('manage_by')} />
-          <InfoPayGateBank label="Ngày tạo:" value={watch('created_display')} />
-          <InfoPayGateBank
-            label="Người cập nhật:"
-            value={watch('updated_by')}
-          />
-          <InfoPayGateBank
-            label="Ngày cập nhật:"
-            value={watch('updated_display')}
-          />
-        </Stack>
       </Box>
     </Page>
   );

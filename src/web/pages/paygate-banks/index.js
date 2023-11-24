@@ -250,8 +250,13 @@ export default function PaygateBanks() {
       id: 'index',
       type: 'index',
       label: 'STT',
-      minWidth: 40,
+      width: 5,
       align: 'center'
+    },
+    {
+      id: 'phone',
+      label: 'Số điện thoại',
+      width: 110
     },
     {
       id: 'paygate_name',
@@ -267,12 +272,12 @@ export default function PaygateBanks() {
     {
       id: 'code',
       label: 'Mã ngân hàng',
-      minWidth: 70
+      width: 120
     },
     {
       id: 'bank_date',
       label: 'Ngày ngân hàng',
-      minWidth: 120,
+      width: 150,
       render: row => {
         const { bank_date } = row;
         return formatDateTime(bank_date);
@@ -281,37 +286,33 @@ export default function PaygateBanks() {
     {
       id: 'amount',
       label: 'Số tiền',
-      minWidth: 100,
-      align: 'center',
+      width: 100,
+      align: 'right',
       render: row => {
         const { amount } = row;
-        return (
-          <Typography sx={{ textAlign: 'right', fontSize: 12 }}>
-            {formatOnlyNumber(amount)}
-          </Typography>
-        );
+        return formatOnlyNumber(amount);
       }
     },
     {
       id: 'invoice_code',
       label: 'Mã hóa đơn',
-      minWidth: 70
+      width: 120
     },
     {
       id: 'tran_id',
       label: 'Mã giao dịch',
-      minWidth: 70,
+      width: 120,
       align: 'center'
     },
     {
       id: 'content',
       label: 'Diễn giải',
-      maxWidth: 150,
+      minWidth: 170,
       render: row => {
         const { content } = row;
         return (
           <Typography
-            sx={{ wordWrap: 'break-word', maxWidth: 150, fontSize: 12 }}
+            sx={{ wordWrap: 'break-word', maxWidth: 450, fontSize: 12 }}
           >
             {content}
           </Typography>
