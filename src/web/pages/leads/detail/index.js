@@ -298,6 +298,7 @@ const UserTasks = () => {
 
   const fetchLatestData = (type, userId, siteId, referId) => {
     if (type == 'classifieds') {
+      if (!referId || referId === '') referId = 0;
       dispatch(
         classifiedAction.getLatestClassifieds.request({
           user_id: userId,
