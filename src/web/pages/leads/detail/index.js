@@ -232,7 +232,7 @@ const UserTasks = () => {
   useEffect(() => {
     if (fetchLeadSuccess) {
       if (lead.site_id) {
-        fetchLatestData('classifieds', lead.user_id, lead.site_id);
+        fetchLatestData('classifieds', lead.user_id, lead.site_id, lead.refer_id);
         fetchLatestData('trans', lead.user_id, lead.site_id);
         fetchLatestData('invoices', lead.user_id, lead.site_id);
       }
@@ -296,12 +296,13 @@ const UserTasks = () => {
     navigator.clipboard.writeText(value);
   };
 
-  const fetchLatestData = (type, userId, siteId) => {
+  const fetchLatestData = (type, userId, siteId, referId) => {
     if (type == 'classifieds') {
       dispatch(
         classifiedAction.getLatestClassifieds.request({
           user_id: userId,
-          site_id: siteId
+          site_id: siteId,
+          refer_id: referId
         })
       );
     } else if (type == 'trans') {
