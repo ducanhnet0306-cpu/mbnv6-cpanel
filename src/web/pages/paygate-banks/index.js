@@ -80,9 +80,41 @@ const dateTypes = [
   }
 ];
 
+const statusApproved = [
+  {
+    value: 0,
+    label: 'Tất cả'
+  },
+  {
+    value: 1,
+    label: 'Đã duyệt'
+  },
+  {
+    value: 2,
+    label: 'Chưa duyệt'
+  }
+];
+
+const statusDisplay = [
+  {
+    value: 0,
+    label: 'Tất cả'
+  },
+  {
+    value: 1,
+    label: 'Hiển thị'
+  },
+  {
+    value: 2,
+    label: 'Đã xóa'
+  }
+];
+
 const defaultValues = {
   site_id: websites[0].value,
   paygate_id: 0,
+  status_approved: 0,
+  status_display: 0,
   keyword: '',
   keyword_type: keywordTypes[0].value,
   date_type: dateTypes[0].value,
@@ -99,7 +131,9 @@ export default function PaygateBanks() {
   const router = useRouter();
   const [rangeDate, setRangeDate] = useState(defaultRangeDate);
   const { getPaygates } = useSelector(x => x.deposit);
-  const { total, filterPaygateBanks } = useSelector(x => x.paygateBanks);
+  const { total, filterPaygateBanks, refresh, deletePaygateBank } = useSelector(
+    x => x.paygateBanks
+  );
   const { result } = filterPaygateBanks;
   const [openCaptcha, setOpenCaptcha] = useState(false);
 
@@ -119,13 +153,16 @@ export default function PaygateBanks() {
 
   useEffect(() => {
     const {
-      message: { type, message },
+      message: { type, content },
       loading
-    } = filterPaygateBanks;
-    if (!loading && type) {
-      toast.error(message);
+    } = deletePaygateBank;
+    if (!loading && type === 'success') {
+      toast.success(content);
     }
-  }, [filterPaygateBanks.message.message]);
+    if (refresh) {
+      dispatch(paygateBankAction.filterPaygateBank.request(getValues()));
+    }
+  }, [deletePaygateBank.message, refresh]);
 
   useEffect(() => {
     const dataFilter = JSON.parse(
@@ -176,6 +213,10 @@ export default function PaygateBanks() {
 
     localStorage.setItem(FilterKeys.PaygateBanks, JSON.stringify(params));
     router.push('#' + stringify(params), undefined, { shallow: true });
+  };
+
+  const handleDeletePaygateBank = id => {
+    dispatch(paygateBankAction.deletePaygateBank.request({ id }));
   };
 
   const onOpenCaptcha = () => {
@@ -255,13 +296,18 @@ export default function PaygateBanks() {
       minWidth: 100,
       align: 'right',
       render: row => {
+        const { is_paid, id, is_deleted } = row;
         return (
           <Stack spacing={2} direction="row" justifyContent="flex-end">
+            {!is_deleted && is_paid && (
+              <CustomButton
+                content="Xóa"
+                onClick={() => handleDeletePaygateBank(id)}
+              />
+            )}
             <CustomButton
               content="Chi tiết"
-              onClick={() =>
-                router.push(router.pathname + '/edit#id=' + row.id)
-              }
+              onClick={() => router.push(router.pathname + '/edit#id=' + id)}
             />
           </Stack>
         );
@@ -291,16 +337,19 @@ export default function PaygateBanks() {
                 sx={!isMobile ? defaultSxFilter : defaultSx}
                 size={defaultSize}
               />
-              <CdrRole
-                value={watch('manage_data')}
-                onChange={v => setValue('manage_data', v)}
-                size={defaultSize}
-                direction={!isMobile ? 'row' : 'column'}
-                managerSx={!isMobile ? defaultSxFilter : defaultSx}
-                managerTypeSx={!isMobile ? defaultSxFilter : defaultSx}
-                managerGroupSx={!isMobile ? defaultSxFilter : defaultSx}
-                spacing={2}
-              />
+              <FormControl>
+                <CdrRole
+                  value={watch('manage_data')}
+                  onChange={v => setValue('manage_data', v)}
+                  size={defaultSize}
+                  direction={!isMobile ? 'row' : 'column'}
+                  managerSx={!isMobile ? defaultSxFilter : defaultSx}
+                  managerTypeSx={!isMobile ? defaultSxFilter : defaultSx}
+                  managerGroupSx={!isMobile ? defaultSxFilter : defaultSx}
+                  spacing={2}
+                />
+              </FormControl>
+
               <ComboBox
                 label="Ngân hàng"
                 options={getPaygates.paygates}
@@ -353,6 +402,22 @@ export default function PaygateBanks() {
                   onChange={setRangeDate}
                 />
               </FormControl>
+              <SelectFilter
+                label="Trạng thái phê duyệt"
+                value={watch('status_approved')}
+                onChange={v => setValue('status_approved', v || 0)}
+                dataSource={statusApproved}
+                sx={!isMobile ? defaultSxFilter : defaultSx}
+                size={defaultSize}
+              />
+              <SelectFilter
+                label="Trạng thái hiển thị"
+                value={watch('status_display')}
+                onChange={v => setValue('status_display', v || 0)}
+                dataSource={statusDisplay}
+                sx={!isMobile ? defaultSxFilter : defaultSx}
+                size={defaultSize}
+              />
             </Stack>
             <Stack
               direction={!isMobile ? 'column' : 'row'}

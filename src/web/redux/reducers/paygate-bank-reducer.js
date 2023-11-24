@@ -1,5 +1,4 @@
 import { paygateBankAction } from 'redux/actions';
-import { resources } from 'resources';
 import { DEFAULT_MSG, MSG_TYPES } from 'utils';
 
 const apiState = { loading: false, message: { ...DEFAULT_MSG }, result: null };
@@ -9,6 +8,7 @@ const initialState = {
   total: 0,
   filterPaygateBanks: { ...apiState },
   updatePaygateBank: { ...apiState },
+  deletePaygateBank: { ...apiState },
   refresh: false
 };
 
@@ -106,6 +106,45 @@ export default function paygateBankReducer(state = initialState, action) {
         ...state,
         loading: false,
         message: { type: MSG_TYPES.ERROR, message: error?.message }
+      };
+    }
+
+    //DETELE
+    case paygateBankAction.deletePaygateBank.REQUEST: {
+      return {
+        ...state,
+        loading: true,
+        deletePaygateBank: { ...apiState, loading: true }
+      };
+    }
+    case paygateBankAction.deletePaygateBank.SUCCESS: {
+      return {
+        ...state,
+        loading: false,
+        deletePaygateBank: {
+          ...apiState,
+          loading: false,
+          message: {
+            type: response.code,
+            content: response.message
+          }
+        },
+        refresh: true
+      };
+    }
+    case paygateBankAction.deletePaygateBank.FAILURE: {
+      return {
+        ...state,
+        loading: false,
+        deletePaygateBank: {
+          ...apiState,
+          loading: false,
+          message: {
+            type: MSG_TYPES.ERROR,
+            content: error?.message
+          }
+        },
+        refresh: false
       };
     }
 

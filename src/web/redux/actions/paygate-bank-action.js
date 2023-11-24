@@ -11,6 +11,9 @@ export const paygateBankAction = {
   getTotalPaygateBank: {
     ...createRequestTypes('PAYGATE_BANK_GET_TOTAL_PAYGATE_BANKS')
   },
+  deletePaygateBank: {
+    ...createRequestTypes('PAYGATE_BANK_DELETE_PAYGATE_BANKS')
+  },
   CLEAR_MESSAGE: 'PAYGATE_TRANFERS_CLEAR_MESSAGE',
   clearMessage: () => action(paygateBankAction.CLEAR_MESSAGE, {}),
 
@@ -20,7 +23,8 @@ export const paygateBankAction = {
       const items = [
         saga.watchFilterPaygateBank,
         saga.watchEditPaygateBank,
-        saga.watchGetTotalPaygateBank
+        saga.watchGetTotalPaygateBank,
+        saga.watchDeletePaygateBank
       ];
       yield utilAction.watchAll(items);
     },
@@ -41,6 +45,12 @@ export const paygateBankAction = {
         paygateBankAction.getTotalPaygateBank.REQUEST,
         getTotalPaygateBank
       );
+    },
+    *watchDeletePaygateBank() {
+      yield takeEvery(
+        paygateBankAction.deletePaygateBank.REQUEST,
+        deletePaygateBank
+      );
     }
   }
 };
@@ -58,4 +68,9 @@ const editPaygateBank = utilAction.bind(
 const getTotalPaygateBank = utilAction.bind(
   paygateBankAction.getTotalPaygateBank,
   paygateBankService.getTotalPayBank
+);
+
+const deletePaygateBank = utilAction.bind(
+  paygateBankAction.deletePaygateBank,
+  paygateBankService.deletePaygateBank
 );
