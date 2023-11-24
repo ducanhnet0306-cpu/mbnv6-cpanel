@@ -512,7 +512,7 @@ export default function PaygateBanks() {
             rows={result?.items}
             page={1 + Math.floor(watch('offset') / defaultLimit)}
             count={Math.ceil(total / defaultLimit)}
-            onPageChange={handlePageChange}
+            onPageChange={handlePageChange()}
             total={total}
           />
         </Box>
