@@ -41,6 +41,7 @@ import { Controller, useForm } from 'react-hook-form';
 import {
   SiteIds,
   defaultDateFormat,
+  defaultDateTimeFormat,
   formatCurrency,
   formatDateTime
 } from 'utils';
@@ -55,6 +56,7 @@ import PhoneIcon from '@mui/icons-material/Phone';
 import { TabContext, TabList, TabPanel } from '@mui/lab';
 import LinkCustom from 'components/common/link-custom';
 import { getAfterDate } from 'components/common/date-filter/date';
+import { format } from 'date-fns';
 
 const defaultSize = 'small';
 const defaultLimit = 5;
@@ -232,7 +234,12 @@ const UserTasks = () => {
   useEffect(() => {
     if (fetchLeadSuccess) {
       if (lead.site_id) {
-        fetchLatestData('classifieds', lead.user_id, lead.site_id, lead.refer_id);
+        fetchLatestData(
+          'classifieds',
+          lead.user_id,
+          lead.site_id,
+          lead.refer_id
+        );
         fetchLatestData('trans', lead.user_id, lead.site_id);
         fetchLatestData('invoices', lead.user_id, lead.site_id);
       }
@@ -926,7 +933,17 @@ const UserTasks = () => {
                               {getLatestClassifieds.map((item, index) => (
                                 <TableRow key={index}>
                                   <TableCell>{index + 1}</TableCell>
-                                  <TableCell>{item.id}</TableCell>
+                                  <TableCell>
+                                    {item.url ? (
+                                      <LinkCustom
+                                        name={item.id}
+                                        url={item.url}
+                                        target="_blank"
+                                      />
+                                    ) : (
+                                      <>{item.id}</>
+                                    )}
+                                  </TableCell>
                                   <TableCell>
                                     {item.service_name
                                       ? item.service_name
@@ -934,6 +951,33 @@ const UserTasks = () => {
                                   </TableCell>
                                   <TableCell>
                                     <Text $line={1}>{item.title}</Text>
+                                    {item.publish_at && (
+                                      <Text>
+                                        Ngày hiển thị:
+                                        {format(
+                                          new Date(item.publish_at),
+                                          defaultDateTimeFormat
+                                        )}
+                                      </Text>
+                                    )}
+                                    {item.service_start && (
+                                      <Text>
+                                        Dịch vụ từ:
+                                        {format(
+                                          new Date(item.service_start),
+                                          defaultDateTimeFormat
+                                        )}
+                                      </Text>
+                                    )}
+                                    {item.service_end && (
+                                      <Text>
+                                        Dịch vụ đến:
+                                        {format(
+                                          new Date(item.service_end),
+                                          defaultDateTimeFormat
+                                        )}
+                                      </Text>
+                                    )}
                                   </TableCell>
                                 </TableRow>
                               ))}
