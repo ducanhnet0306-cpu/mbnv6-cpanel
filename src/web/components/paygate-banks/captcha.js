@@ -157,9 +157,9 @@ const RequestCaptcha = ({ onClose }) => {
   const infoAuthCaptcha = useMemo(() => {
     return (
       <>
-        <Stack direction={'row'} spacing={1}>
-          <Typography paddingRight={!isMobile ? 1 : 1}>Mã captcha:</Typography>
-          <Stack spacing={1}>
+        <Stack direction={'row'}>
+          <Typography paddingRight={1}>Mã captcha:</Typography>
+          <Stack spacing={1} paddingLeft={!isMobile ? 0 : 2}>
             <Stack direction={'column'} spacing={1} width={'100%'}>
               <ImageWrapper $width={isMobile}>
                 {imageCaptcha ? (
@@ -208,12 +208,12 @@ const RequestCaptcha = ({ onClose }) => {
 
   const renderInfoCaptcha = useMemo(() => {
     return (
-      <Stack direction="column" spacing={1} alignItems={'center'}>
-        <Stack
-          direction="column"
-          justifyContent="flex-start"
-          alignItems={'stretch'}
-        >
+      <Stack
+        direction="column"
+        spacing={1}
+        alignItems={!isMobile ? 'end' : 'center'}
+      >
+        <Stack direction="column" justifyContent="flex-start">
           <Typography color="red">
             <i>{errorCodeBank}</i>
           </Typography>
@@ -223,7 +223,7 @@ const RequestCaptcha = ({ onClose }) => {
             justifyContent={'space-between'}
           >
             <Stack direction="row">
-              <Typography>Mã ngân hàng:</Typography>
+              <Typography paddingRight={1}>Mã ngân hàng:</Typography>
             </Stack>
 
             <FormControl
