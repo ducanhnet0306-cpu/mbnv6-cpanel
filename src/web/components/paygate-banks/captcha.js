@@ -1,6 +1,5 @@
 import {
   FormControl,
-  IconButton,
   MenuItem,
   Select,
   Stack,
@@ -10,25 +9,27 @@ import {
 import { CustomButton } from 'components/common';
 import { useIsMobile } from 'hooks';
 import React, { useEffect, useMemo, useState } from 'react';
-import AutorenewIcon from '@mui/icons-material/Autorenew';
 import styled from 'styled-components';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import { Controller, useForm } from 'react-hook-form';
 import { bankServices } from 'services';
-import { toast } from 'react-toastify';
+import { LoadingButton } from '@mui/lab';
 
 const ImageWrapper = styled.div`
+  display: flex;
+  justify-content: center;
+  align-items: center;
   max-width: ${props => (props.$width ? '200px' : '320px')};
-  height: ${props => (props.$width ? '90px' : '120px')};
+  height: ${props => (props.$width ? '70px' : '90px')};
   border: 1px solid #c4c4c4;
 `;
 
 const ImageContent = styled.img`
-  padding: 3px;
+  padding: 4px;
   width: ${props => (props.$width ? '200px' : '320px')};
-  height: ${props => (props.$width ? '90px' : '120px')};
-  object-fit: contain;
+  height: ${props => (props.$width ? '70px' : '90px')};
+  object-fit: cover;
 `;
 
 const defaultSx = { width: 320, background: 'white' };
@@ -55,6 +56,7 @@ const RequestCaptcha = ({ onClose }) => {
   const [imageCaptcha, setImageCaptcha] = useState();
   const [key, setKey] = useState('');
   const [isTime, setIsTime] = useState(false);
+  const [errorCodeBank, SetErrorCodeBank] = useState('');
 
   const {
     control,
@@ -86,6 +88,7 @@ const RequestCaptcha = ({ onClose }) => {
   };
 
   const getKeyByCodeBank = async code => {
+    setKey('');
     setIsTime(false);
     const param = {
       bank: code
@@ -95,9 +98,10 @@ const RequestCaptcha = ({ onClose }) => {
     if (response?.key) {
       getCaptchaByKey(code, response?.key);
       setKey(response?.key);
+      SetErrorCodeBank('');
     }
     if (response?.code === 'invalid') {
-      toast.error(response?.message);
+      SetErrorCodeBank(response?.message);
       setCodeBank('');
       setImageCaptcha();
     }
@@ -141,11 +145,6 @@ const RequestCaptcha = ({ onClose }) => {
     onCloseModal();
   };
 
-  // get captcha button loading
-  const onGetCaptcha = () => {
-    getKeyByCodeBank(codeBank);
-  };
-
   // close modal
   const onCloseModal = () => {
     onClose();
@@ -160,120 +159,104 @@ const RequestCaptcha = ({ onClose }) => {
       <>
         <Stack
           direction={'row'}
-          spacing={1}
+          justifyContent={'end'}
           alignItems={'flex-start'}
-          width={'100%'}
-          justifyContent={'flex-start'}
+          paddingLeft={2}
         >
-          <Typography paddingRight={!isMobile ? 4 : 1}>Mã captcha: </Typography>
-          <Stack direction={'column'} alignItems={'stretch'} spacing={1}>
-            <Stack direction={'row'} justifyContent={'space-between'}>
-              <Stack
-                direction={'row'}
-                alignItems={'stretch'}
-                justifyContent={'space-between'}
-              >
-                <Stack direction={'column'} spacing={1} width={'100%'}>
-                  <ImageWrapper $width={isMobile}>
-                    {imageCaptcha && (
-                      <ImageContent
-                        $width={isMobile}
-                        src={`data:image/jpg;base64,${imageCaptcha}`}
-                        alt="Red dot"
-                      />
-                    )}
-                  </ImageWrapper>
-
-                  <Controller
-                    name="captcha"
-                    control={control}
-                    render={({ field }) => (
-                      <TextField
-                        {...field}
-                        disabled={imageCaptcha ? false : true}
-                        size={defaultSize}
-                        sx={!isMobile ? defaultSx : defaultSize}
-                        error={!!errors.captcha}
-                        helperText={errors?.captcha && errors?.captcha?.message}
-                      />
-                    )}
+          <Typography paddingRight={1}>Mã captcha:</Typography>
+          <Stack spacing={1}>
+            <Stack direction={'column'} spacing={1} width={'100%'}>
+              <ImageWrapper $width={isMobile}>
+                {imageCaptcha ? (
+                  <ImageContent
+                    $width={isMobile}
+                    src={`data:image/jpg;base64,${imageCaptcha}`}
+                    alt="Red dot"
                   />
-                  <Stack spacing={1} alignItems={'flex-end'}>
-                    <CustomButton
-                      type="submit"
-                      onClick={handleSubmit(onSubmit)}
-                      content="Xác nhận"
-                      disabled={imageCaptcha ? false : true}
-                    />
-                  </Stack>
-                </Stack>
+                ) : key !== '' ? (
+                  <LoadingButton loading color="primary" />
+                ) : null}
+              </ImageWrapper>
 
-                <Stack
-                  alignItems={'flex-start'}
-                  justifyContent={'flex-start'}
-                  paddingLeft={!isMobile ? 3 : 1}
-                >
-                  <IconButton
-                    color={codeBank === '' ? 'default' : 'primary'}
-                    disabled={codeBank === ''}
-                    onClick={onGetCaptcha}
-                  >
-                    <AutorenewIcon />
-                  </IconButton>
-                </Stack>
+              <Controller
+                name="captcha"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    disabled={imageCaptcha ? false : true}
+                    size={defaultSize}
+                    sx={!isMobile ? defaultSx : defaultSize}
+                    error={!!errors.captcha}
+                    helperText={errors?.captcha && errors?.captcha?.message}
+                  />
+                )}
+              />
+              <Stack
+                spacing={1}
+                alignItems={'center'}
+                justifyContent={'center'}
+              >
+                <CustomButton
+                  type="submit"
+                  onClick={handleSubmit(onSubmit)}
+                  content="Xác nhận"
+                  disabled={imageCaptcha ? false : true}
+                />
               </Stack>
             </Stack>
           </Stack>
         </Stack>
       </>
     );
-  }, [watch('captcha'), imageCaptcha, codeBank, defaultValue, isMobile]);
+  }, [watch('captcha'), imageCaptcha, codeBank, defaultValue, isMobile, key]);
 
   const renderInfoCaptcha = useMemo(() => {
     return (
       <Stack
         direction="column"
-        justifyContent="center"
-        alignItems="stretch"
-        width={'100%'}
         spacing={1}
+        alignItems={!isMobile ? 'end' : 'center'}
       >
-        <Stack
-          direction={'row'}
-          alignItems={'center'}
-          justifyContent={!isMobile ? 'stretch' : 'flex-start'}
-        >
-          <Typography paddingRight={!isMobile ? 3 : 0}>
-            Mã ngân hàng:
+        <Stack direction="column" justifyContent="flex-start">
+          <Typography color="red">
+            <i>{errorCodeBank}</i>
           </Typography>
-          <FormControl
-            size={defaultSize}
-            sx={!isMobile ? defaultSx : defaultSizeSx}
+          <Stack
+            direction={'row'}
+            alignItems={'center'}
+            justifyContent={'space-between'}
           >
-            <Select
-              displayEmpty
-              value={codeBank}
-              labelId="bank"
-              onChange={handleChangeCodeBank}
-              size={defaultSize}
-            >
-              {codeBanks.map(item => (
-                <MenuItem key={item.value} value={item.value}>
-                  {item.label}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
-          {isMobile && (
-            <Stack paddingLeft={3}>
-              <div></div>
+            <Stack direction="row">
+              <Typography paddingRight={1}>Mã ngân hàng:</Typography>
             </Stack>
-          )}
+
+            <FormControl
+              size={defaultSize}
+              sx={!isMobile ? defaultSx : defaultSizeSx}
+            >
+              <Select
+                displayEmpty
+                value={codeBank}
+                labelId="bank"
+                onChange={handleChangeCodeBank}
+                size={defaultSize}
+                sx={!isMobile ? defaultSx : defaultSizeSx}
+              >
+                {codeBanks.map(item => (
+                  <MenuItem key={item.value} value={item.value}>
+                    {item.label}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+          </Stack>
         </Stack>
+
         {infoAuthCaptcha}
       </Stack>
     );
-  }, [isMobile, codeBank, defaultValue, imageCaptcha]);
+  }, [isMobile, codeBank, defaultValue, imageCaptcha, errorCodeBank, key]);
 
   return <>{renderInfoCaptcha}</>;
 };

@@ -462,11 +462,18 @@ export default function PaygateBanks() {
             scroll="body"
             open={openCaptcha}
             onClose={onCloseCaptcha}
+            sx={{
+              '& .MuiDialog-container': {
+                '& .MuiPaper-root': {
+                  width: '100%',
+                  maxWidth: !isMobile ? '475px' : '100%'
+                }
+              }
+            }}
           >
-            <Stack p="0 16px 0 16px">
-              <DialogTitle sx={{ padding: '8px 16px' }}>
+            <Stack>
+              <DialogTitle>
                 <Stack
-                  spacing={2}
                   direction="row"
                   justifyContent="space-between"
                   alignItems="center"
@@ -480,11 +487,7 @@ export default function PaygateBanks() {
                     <div></div>
                   )}
 
-                  <Typography
-                    variant="h6"
-                    sx={{ padding: '6px 8px' }}
-                    fontWeight="bold"
-                  >
+                  <Typography variant="h6" fontWeight="bold">
                     Yêu cầu ngân hàng
                   </Typography>
 
@@ -495,7 +498,7 @@ export default function PaygateBanks() {
                 </Stack>
               </DialogTitle>
 
-              <DialogContent sx={{ maxHeight: 450 }}>
+              <DialogContent sx={{ maxHeight: 400 }}>
                 <RequestCaptcha onClose={onCloseCaptcha} />
               </DialogContent>
             </Stack>
