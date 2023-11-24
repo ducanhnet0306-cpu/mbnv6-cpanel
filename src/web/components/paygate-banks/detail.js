@@ -4,12 +4,13 @@ import { CustomButton } from 'components/common';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
 import { useRouter } from 'next/router';
 import { parse } from 'query-string';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { paygateBankAction } from 'redux/actions';
 import { resources } from 'resources';
+import { paygateBankService } from 'services/paygate-bank-service';
 import { FilterKeys, formatCurrency, formatDateTime } from 'utils';
 import * as yup from 'yup';
 
@@ -55,12 +56,10 @@ export default function EditPaygateBank({ isAdd }) {
   const [paygateId, setPaygateId] = useState(null);
   const router = useRouter();
   const dispatch = useDispatch();
-  const dataFilter = JSON.parse(localStorage.getItem(FilterKeys.PaygateBanks));
 
-  const { filterPaygateBanks, updatePaygateBank, refresh } = useSelector(
-    x => x.paygateBanks
-  );
-  const { result } = filterPaygateBanks;
+  const { updatePaygateBank, refresh } = useSelector(x => x.paygateBanks);
+
+  const [data, setData] = useState();
 
   const BC_data = [
     { uri: '/paygate-banks', label: 'Danh sách bank' },
@@ -92,14 +91,12 @@ export default function EditPaygateBank({ isAdd }) {
     }
   }, []);
 
+  // get detail by id
   useEffect(() => {
-    dispatch(paygateBankAction.filterPaygateBank.request({ ...dataFilter }));
-  }, []);
-
-  //get data paygate by id
-  const data = useMemo(() => {
-    if (!isAdd) return result?.items.find(item => item.id === paygateId);
-  }, [result]);
+    if (paygateId) {
+      getDetail(paygateId);
+    }
+  }, [paygateId]);
 
   useEffect(() => {
     if (!isAdd) {
@@ -118,7 +115,7 @@ export default function EditPaygateBank({ isAdd }) {
       toast.success(content);
     }
     if (refresh) {
-      dispatch(paygateBankAction.filterPaygateBank.request({ ...dataFilter }));
+      getDetail(paygateId);
     }
   }, [updatePaygateBank.message, refresh]);
 
@@ -143,6 +140,16 @@ export default function EditPaygateBank({ isAdd }) {
         description: data.description
       };
       dispatch(paygateBankAction.editPaygateBank.request(param));
+    }
+  };
+
+  const getDetail = async paygateId => {
+    const param = {
+      id: paygateId
+    };
+    const { response } = await paygateBankService.getDetail(param);
+    if (response) {
+      setData(response);
     }
   };
 
