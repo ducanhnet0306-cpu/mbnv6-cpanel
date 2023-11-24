@@ -10,14 +10,17 @@ import {
 import { CustomButton } from 'components/common';
 import { useIsMobile } from 'hooks';
 import React, { useEffect, useMemo, useState } from 'react';
-import AutorenewIcon from '@mui/icons-material/Autorenew';
 import styled from 'styled-components';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import { Controller, useForm } from 'react-hook-form';
 import { bankServices } from 'services';
+import { LoadingButton } from '@mui/lab';
 
 const ImageWrapper = styled.div`
+  display: flex;
+  justify-content: center;
+  align-items: center;
   max-width: ${props => (props.$width ? '200px' : '320px')};
   height: ${props => (props.$width ? '70px' : '90px')};
   border: 1px solid #c4c4c4;
@@ -86,6 +89,7 @@ const RequestCaptcha = ({ onClose }) => {
   };
 
   const getKeyByCodeBank = async code => {
+    setKey('');
     setIsTime(false);
     const param = {
       bank: code
@@ -159,13 +163,15 @@ const RequestCaptcha = ({ onClose }) => {
           <Stack spacing={1}>
             <Stack direction={'column'} spacing={1} width={'100%'}>
               <ImageWrapper $width={isMobile}>
-                {imageCaptcha && (
+                {imageCaptcha ? (
                   <ImageContent
                     $width={isMobile}
                     src={`data:image/jpg;base64,${imageCaptcha}`}
                     alt="Red dot"
                   />
-                )}
+                ) : key !== '' ? (
+                  <LoadingButton loading color="primary" />
+                ) : null}
               </ImageWrapper>
 
               <Controller
@@ -199,7 +205,7 @@ const RequestCaptcha = ({ onClose }) => {
         </Stack>
       </>
     );
-  }, [watch('captcha'), imageCaptcha, codeBank, defaultValue, isMobile]);
+  }, [watch('captcha'), imageCaptcha, codeBank, defaultValue, isMobile, key]);
 
   const renderInfoCaptcha = useMemo(() => {
     return (
@@ -245,7 +251,7 @@ const RequestCaptcha = ({ onClose }) => {
         {infoAuthCaptcha}
       </Stack>
     );
-  }, [isMobile, codeBank, defaultValue, imageCaptcha, errorCodeBank]);
+  }, [isMobile, codeBank, defaultValue, imageCaptcha, errorCodeBank, key]);
 
   return <>{renderInfoCaptcha}</>;
 };
