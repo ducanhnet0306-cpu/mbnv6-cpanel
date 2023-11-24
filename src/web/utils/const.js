@@ -344,3 +344,10 @@ export const SysTableBusiness = [
   { code: 'systable_id', id: 17 },
   { code: 'systable_id', id: 18 }
 ];
+
+export const BusinessDisplayTypes = { NO: 0, YES: 1 };
+
+export const StatusDisPlayBusiness = [
+  { label: 'Đã xóa', value: BusinessDisplayTypes.YES },
+  { label: 'Hiển thị', value: BusinessDisplayTypes.NO }
+];

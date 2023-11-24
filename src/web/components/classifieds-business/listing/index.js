@@ -24,6 +24,7 @@ import {
   MSG_TYPES,
   StatusApprovedBusiness,
   StatusBusiness,
+  StatusDisPlayBusiness,
   dateOnlyFormat,
   formatDateTime
 } from 'utils';
@@ -66,7 +67,8 @@ const defaultValues = {
   offset: 0,
   limit: defaultLimit,
   date_type: DateTypes[0].value,
-  status_approved: StatusApprovedBusiness[1].value
+  status_approved: StatusApprovedBusiness[1].value,
+  status_display: StatusDisPlayBusiness[1].value
 };
 
 const ListingClassifiedsBusiness = () => {
@@ -83,7 +85,7 @@ const ListingClassifiedsBusiness = () => {
   const { compactCpanels } = useSelector(state => state.user);
 
   const [nVCS, setNVCS] = useState([]);
-  const [idDeleted, setIdDeleted] = useState('');
+  const [itemDeleted, setItemDeleted] = useState({});
   const [openConfirmation, setOpenConfirmation] = useState(false);
   const [rangeDate, setRangeDate] = useState(defaultRangeDate);
 
@@ -169,15 +171,17 @@ const ListingClassifiedsBusiness = () => {
   const fetchData = (params, offset, limit) => {
     if (offset <= 0 || undefined) offset = 0;
     setValue('offset', offset);
+
     const builtParams = {
       end_date: params?.end_date,
       start_date: params?.start_date,
       keyword: params?.keyword,
       keyword_type: params?.keyword_type,
       date_type: params?.date_type,
+      status_approved: params?.status_approved,
+      status_display: params?.status_display,
       offset: offset,
-      limit: limit,
-      status_approved: params?.status_approved
+      limit: limit
     };
 
     const newParams =
@@ -217,14 +221,15 @@ const ListingClassifiedsBusiness = () => {
     fetchData(data, 0, defaultLimit);
   };
 
-  const handleDeleteUserBusiness = id => {
-    setIdDeleted(id);
+  const handleDeleteUserBusiness = item => {
+    setItemDeleted(item);
     setOpenConfirmation(true);
   };
 
   const onConfirmDelete = () => {
     const params = {
-      id: idDeleted
+      id: itemDeleted?.id,
+      is_deleted: itemDeleted?.is_deleted ? false : true
     };
     dispatch(userBusinessAction.deleteUserBusiness.request(params));
   };
@@ -252,8 +257,8 @@ const ListingClassifiedsBusiness = () => {
               onClick={() => handelLinkToUpdateClassifiedsBusiness(item)}
             ></CustomButton>
           )}
-          <ButtonWrapper onClick={() => handleDeleteUserBusiness(item?.id)}>
-            Xóa
+          <ButtonWrapper onClick={() => handleDeleteUserBusiness(item)}>
+            {item?.is_deleted ? 'Phục hồi' : 'Xóa'}
           </ButtonWrapper>
         </Stack>
       </>
@@ -393,6 +398,31 @@ const ListingClassifiedsBusiness = () => {
             )}
           />
         </FormControl>
+
+        <FormControl
+          sx={!isMobile ? defaultSx : defaultMaxSx}
+          size={defaultSize}
+        >
+          <InputLabel id="status_display">Trạng thái hiển thị</InputLabel>
+          <Controller
+            name="status_display"
+            control={control}
+            render={({ field }) => (
+              <Select
+                {...field}
+                labelId="status_display"
+                label="Trạng thái hiển thị"
+              >
+                {StatusDisPlayBusiness.map(item => (
+                  <MenuItem key={item.value} value={item.value}>
+                    {item.label}
+                  </MenuItem>
+                ))}
+              </Select>
+            )}
+          />
+        </FormControl>
+
         {StatusApprovedBusiness[0].value === watch('status_approved') && (
           <FormControl
             sx={!isMobile ? defaultSx : defaultMaxSx}
@@ -507,10 +537,12 @@ const ListingClassifiedsBusiness = () => {
 
       {openConfirmation && (
         <Confirmation
-          title="Xác nhận xóa"
-          content="Bạn chắc chắn muốn xóa chứ?"
+          title={`Xác nhận ${itemDeleted?.is_deleted ? 'phục hồi' : 'Xóa'}`}
+          content={`Bạn chắc chắn muốn ${
+            itemDeleted?.is_deleted ? 'phục hồi' : 'Xóa'
+          } chứ?`}
           open={openConfirmation}
-          data={idDeleted}
+          data={itemDeleted}
           onConfirm={onConfirmDelete}
           onCancel={onCancelDelete}
         />
