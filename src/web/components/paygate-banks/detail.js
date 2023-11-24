@@ -11,7 +11,7 @@ import { toast } from 'react-toastify';
 import { paygateBankAction } from 'redux/actions';
 import { resources } from 'resources';
 import { paygateBankService } from 'services/paygate-bank-service';
-import { FilterKeys, formatCurrency, formatDateTime } from 'utils';
+import { formatCurrency, formatDateTime } from 'utils';
 import * as yup from 'yup';
 
 const minWidth = 250;
@@ -210,7 +210,7 @@ export default function EditPaygateBank({ isAdd }) {
                 <TextField
                   {...field}
                   sx={{ minWidth, flex: 1 }}
-                  label="Mã code"
+                  label="Code"
                   size={defaultSize}
                   variant="outlined"
                   disabled
@@ -356,7 +356,8 @@ export default function EditPaygateBank({ isAdd }) {
                 <TextField
                   {...field}
                   sx={{ minWidth, flex: 1 }}
-                  label="Đã thanh toán"
+                  label="Thanh toán"
+                  value={watch('is_paid') ? 'Đã thanh toán' : 'Chưa Thanh toán'}
                   size={defaultSize}
                   variant="outlined"
                   disabled

@@ -57,7 +57,7 @@ const websites = [
 const keywordTypes = [
   {
     value: 0,
-    label: 'Mã giao dịch'
+    label: 'Code'
   },
   {
     value: 1,
@@ -247,8 +247,13 @@ export default function PaygateBanks() {
     },
     {
       id: 'code',
-      label: 'Mã code',
+      label: 'Code',
       minWidth: 70
+    },
+    {
+      id: 'invoice_code',
+      label: 'Mã hóa đơn',
+      minWidth: 120
     },
     {
       id: 'bank_date',
