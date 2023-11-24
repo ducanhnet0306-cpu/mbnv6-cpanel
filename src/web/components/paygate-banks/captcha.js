@@ -161,6 +161,7 @@ const RequestCaptcha = ({ onClose }) => {
           direction={'row'}
           justifyContent={'end'}
           alignItems={'flex-start'}
+          paddingLeft={2}
         >
           <Typography paddingRight={1}>Mã captcha:</Typography>
           <Stack spacing={1}>
@@ -212,7 +213,11 @@ const RequestCaptcha = ({ onClose }) => {
 
   const renderInfoCaptcha = useMemo(() => {
     return (
-      <Stack direction="column" spacing={1} alignItems={'end'}>
+      <Stack
+        direction="column"
+        spacing={1}
+        alignItems={!isMobile ? 'end' : 'center'}
+      >
         <Stack direction="column" justifyContent="flex-start">
           <Typography color="red">
             <i>{errorCodeBank}</i>
