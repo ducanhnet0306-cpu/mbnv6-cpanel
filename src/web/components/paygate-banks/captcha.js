@@ -1,6 +1,5 @@
 import {
   FormControl,
-  IconButton,
   MenuItem,
   Select,
   Stack,
@@ -159,7 +158,7 @@ const RequestCaptcha = ({ onClose }) => {
     return (
       <>
         <Stack direction={'row'} spacing={1}>
-          <Typography paddingRight={!isMobile ? 4 : 1}>Mã captcha: </Typography>
+          <Typography paddingRight={!isMobile ? 1 : 1}>Mã captcha:</Typography>
           <Stack spacing={1}>
             <Stack direction={'column'} spacing={1} width={'100%'}>
               <ImageWrapper $width={isMobile}>
@@ -209,24 +208,24 @@ const RequestCaptcha = ({ onClose }) => {
 
   const renderInfoCaptcha = useMemo(() => {
     return (
-      <Stack
-        direction="column"
-        alignItems="center"
-        spacing={1}
-        justifyContent={'center'}
-      >
-        <Stack direction={'column'}>
+      <Stack direction="column" spacing={1} alignItems={'center'}>
+        <Stack
+          direction="column"
+          justifyContent="flex-start"
+          alignItems={'stretch'}
+        >
           <Typography color="red">
             <i>{errorCodeBank}</i>
           </Typography>
           <Stack
             direction={'row'}
             alignItems={'center'}
-            justifyContent={!isMobile ? 'stretch' : 'flex-start'}
+            justifyContent={'space-between'}
           >
-            <Typography paddingRight={!isMobile ? 3 : 0}>
-              Mã ngân hàng:
-            </Typography>
+            <Stack direction="row">
+              <Typography>Mã ngân hàng:</Typography>
+            </Stack>
+
             <FormControl
               size={defaultSize}
               sx={!isMobile ? defaultSx : defaultSizeSx}
@@ -237,6 +236,7 @@ const RequestCaptcha = ({ onClose }) => {
                 labelId="bank"
                 onChange={handleChangeCodeBank}
                 size={defaultSize}
+                sx={!isMobile ? defaultSx : defaultSizeSx}
               >
                 {codeBanks.map(item => (
                   <MenuItem key={item.value} value={item.value}>
