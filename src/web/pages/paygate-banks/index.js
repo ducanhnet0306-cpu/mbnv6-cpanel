@@ -30,9 +30,10 @@ import {
   DATE_RANGE_TYPES,
   FilterKeys,
   dateOnlyFormat,
-  formatCurrency,
-  formatDateTime
+  formatDateTime,
+  formatOnlyNumber
 } from 'utils';
+
 import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
 import CloseIcon from '@mui/icons-material/Close';
 import RequestCaptcha from 'components/paygate-banks/captcha';
@@ -41,6 +42,7 @@ const defaultLimit = 100;
 const defaultSx = { width: 300, background: 'white' };
 const defaultSize = 'small';
 const defaultSxFilter = { width: 250, background: 'white' };
+const defaultSxKeyWord = { width: 515, background: 'white' };
 const defaultRangeDate = {
   error: false,
   keyDate: DATE_RANGE_TYPES.TEN_DAYS,
@@ -95,6 +97,21 @@ const statusApproved = [
   }
 ];
 
+const statusPaid = [
+  {
+    value: 0,
+    label: 'Tất cả'
+  },
+  {
+    value: 1,
+    label: 'Đã thanh toán'
+  },
+  {
+    value: 2,
+    label: 'Chưa thanh toán'
+  }
+];
+
 const statusDisplay = [
   {
     value: 0,
@@ -115,6 +132,7 @@ const defaultValues = {
   paygate_id: 0,
   status_approved: 0,
   status_display: 0,
+  status_paid: 0,
   keyword: '',
   keyword_type: keywordTypes[0].value,
   date_type: dateTypes[0].value,
@@ -204,6 +222,7 @@ export default function PaygateBanks() {
       ...data,
       start_date: start_date,
       end_date: end_date,
+      keyword: watch('keyword').trim(),
       manage_group_id: data.manage_data?.ext_group_id,
       manage_id: data.manage_data?.ext_user_id
     };
@@ -231,12 +250,12 @@ export default function PaygateBanks() {
       id: 'index',
       type: 'index',
       label: 'STT',
-      minWidth: 50,
-      textAlign: 'center'
+      minWidth: 40,
+      align: 'center'
     },
     {
       id: 'paygate_name',
-      label: 'Tên ngân hàng',
+      label: 'Ngân hàng',
       minWidth: 120,
       render: row => {
         const { paygate_id } = row;
@@ -247,17 +266,12 @@ export default function PaygateBanks() {
     },
     {
       id: 'code',
-      label: 'Code',
+      label: 'Mã ngân hàng',
       minWidth: 70
     },
     {
-      id: 'invoice_code',
-      label: 'Mã hóa đơn',
-      minWidth: 120
-    },
-    {
       id: 'bank_date',
-      label: 'Ngày thanh toán',
+      label: 'Ngày ngân hàng',
       minWidth: 120,
       render: row => {
         const { bank_date } = row;
@@ -266,18 +280,22 @@ export default function PaygateBanks() {
     },
     {
       id: 'amount',
-      label: 'Tổng giá trị',
-      minWidth: 120,
+      label: 'Số tiền',
+      minWidth: 100,
+      align: 'center',
       render: row => {
         const { amount } = row;
-        return formatCurrency(amount);
+        return (
+          <Typography sx={{ textAlign: 'right', fontSize: 12 }}>
+            {formatOnlyNumber(amount)}
+          </Typography>
+        );
       }
     },
     {
-      id: 'user_id',
-      label: 'Mã người dùng',
-      minWidth: 70,
-      align: 'center'
+      id: 'invoice_code',
+      label: 'Mã hóa đơn',
+      minWidth: 70
     },
     {
       id: 'tran_id',
@@ -286,14 +304,19 @@ export default function PaygateBanks() {
       align: 'center'
     },
     {
-      id: 'phone',
-      label: 'Số điện thoại',
-      minWidth: 70
-    },
-    {
-      id: 'description',
-      label: 'Mô tả',
-      minWidth: 120
+      id: 'content',
+      label: 'Diễn giải',
+      maxWidth: 150,
+      render: row => {
+        const { content } = row;
+        return (
+          <Typography
+            sx={{ wordWrap: 'break-word', maxWidth: 150, fontSize: 12 }}
+          >
+            {content}
+          </Typography>
+        );
+      }
     },
     {
       id: 'function',
@@ -304,7 +327,7 @@ export default function PaygateBanks() {
         const { is_paid, id, is_deleted } = row;
         return (
           <Stack spacing={2} direction="row" justifyContent="flex-end">
-            {!is_deleted && is_paid && (
+            {!is_deleted && !is_paid && (
               <CustomButton
                 content="Xóa"
                 onClick={() => handleDeletePaygateBank(id)}
@@ -326,121 +349,157 @@ export default function PaygateBanks() {
         <title>Danh sách ngân hàng</title>
       </Head>
 
-      <Page BreadcrumbRender={<BreadCrumb options={[{ label: 'Danh mục' }]} />}>
+      <Page
+        BreadcrumbRender={
+          <BreadCrumb options={[{ label: 'Cập nhật ngân hàng' }]} />
+        }
+      >
         <Box fullWidth>
           <Stack
-            direction={!isMobile ? 'row' : 'column'}
-            alignItems={'stretch'}
-            spacing={2}
+            direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
+            spacing={{ xs: 1, sm: 2, md: 2 }}
+            alignItems="center"
+            mb={{ xs: 1, sm: 2, md: 2 }}
           >
-            <Stack direction={'row'} gap={2} flexWrap="wrap">
-              <SelectFilter
-                label="Website"
-                value={watch('site_id')}
-                onChange={v => setValue('site_id', v || 0)}
-                dataSource={websites}
-                sx={!isMobile ? defaultSxFilter : defaultSx}
+            <SelectFilter
+              label="Website"
+              value={watch('site_id')}
+              onChange={v => setValue('site_id', v || 0)}
+              dataSource={websites}
+              sx={!isMobile ? defaultSxFilter : defaultSx}
+              size={defaultSize}
+            />
+            <ComboBox
+              label="Ngân hàng"
+              options={getPaygates.paygates}
+              labelAttribute="name"
+              valueAttribute="id"
+              size={defaultSize}
+              sx={!isMobile ? defaultSxFilter : defaultSx}
+              value={watch('paygate_id')}
+              onChange={v => {
+                setValue('paygate_id', v || 0);
+              }}
+            />
+            <FormControl>
+              <CdrRole
+                value={watch('manage_data')}
+                onChange={v => setValue('manage_data', v)}
                 size={defaultSize}
+                direction={!isMobile ? 'row' : 'column'}
+                managerSx={!isMobile ? defaultSxFilter : defaultSx}
+                managerTypeSx={!isMobile ? defaultSxFilter : defaultSx}
+                managerGroupSx={!isMobile ? defaultSxFilter : defaultSx}
+                spacing={2}
               />
-              <FormControl>
-                <CdrRole
-                  value={watch('manage_data')}
-                  onChange={v => setValue('manage_data', v)}
-                  size={defaultSize}
-                  direction={!isMobile ? 'row' : 'column'}
-                  managerSx={!isMobile ? defaultSxFilter : defaultSx}
-                  managerTypeSx={!isMobile ? defaultSxFilter : defaultSx}
-                  managerGroupSx={!isMobile ? defaultSxFilter : defaultSx}
-                  spacing={2}
-                />
-              </FormControl>
+            </FormControl>
+          </Stack>
 
-              <ComboBox
-                label="Ngân hàng"
-                options={getPaygates.paygates}
-                labelAttribute="name"
-                valueAttribute="id"
+          <Stack
+            direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
+            spacing={{ xs: 1, sm: 2, md: 2 }}
+            alignItems="center"
+            mb={{ xs: 1, sm: 2, md: 2 }}
+          >
+            <SelectFilter
+              label="Loại từ khóa"
+              value={watch('keyword_type')}
+              onChange={v => setValue('keyword_type', v || 0)}
+              dataSource={keywordTypes}
+              sx={!isMobile ? defaultSxFilter : defaultSx}
+              size={defaultSize}
+            />
+            <FormControl sx={!isMobile ? defaultSxKeyWord : defaultSx}>
+              <Controller
+                name="keyword"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    size={defaultSize}
+                    label="Từ khóa"
+                    id="keyword"
+                  />
+                )}
+              />
+            </FormControl>
+          </Stack>
+
+          <Stack
+            direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
+            spacing={{ xs: 1, sm: 2, md: 2 }}
+            alignItems="center"
+            mb={{ xs: 1, sm: 2, md: 2 }}
+          >
+            <SelectFilter
+              label="Trạng thái duyệt"
+              value={watch('status_approved')}
+              onChange={v => setValue('status_approved', v || 0)}
+              dataSource={statusApproved}
+              sx={!isMobile ? defaultSxFilter : defaultSx}
+              size={defaultSize}
+            />
+            <SelectFilter
+              label="Trạng thái thanh toán"
+              value={watch('status_display')}
+              onChange={v => setValue('status_display', v || 0)}
+              dataSource={statusPaid}
+              sx={!isMobile ? defaultSxFilter : defaultSx}
+              size={defaultSize}
+            />
+            <SelectFilter
+              label="Trạng thái xóa"
+              value={watch('status_display')}
+              onChange={v => setValue('status_display', v || 0)}
+              dataSource={statusDisplay}
+              sx={!isMobile ? defaultSxFilter : defaultSx}
+              size={defaultSize}
+            />
+          </Stack>
+
+          <Stack
+            direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
+            spacing={{ xs: 1, sm: 2, md: 2 }}
+            alignItems="center"
+            mb={{ xs: 1, sm: 2, md: 2 }}
+          >
+            <SelectFilter
+              label="Loại ngày"
+              value={watch('date_type')}
+              onChange={v => setValue('date_type', v || 0)}
+              dataSource={dateTypes}
+              sx={!isMobile ? defaultSxFilter : defaultSx}
+              size={defaultSize}
+            />
+            <FormControl>
+              <DateFilterForm
+                spacing={{ xs: 1, sm: 2, md: 2 }}
+                direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
+                width={250}
                 size={defaultSize}
-                sx={!isMobile ? defaultSxFilter : defaultSx}
-                value={watch('paygate_id')}
-                onChange={v => {
-                  setValue('paygate_id', v || 0);
-                }}
+                value={rangeDate}
+                onChange={setRangeDate}
               />
-              <SelectFilter
-                label="Loại từ khóa"
-                value={watch('keyword_type')}
-                onChange={v => setValue('keyword_type', v || 0)}
-                dataSource={keywordTypes}
-                sx={!isMobile ? defaultSxFilter : defaultSx}
-                size={defaultSize}
-              />
-              <FormControl sx={defaultSxFilter}>
-                <Controller
-                  name="keyword"
-                  control={control}
-                  render={({ field }) => (
-                    <TextField
-                      {...field}
-                      size={defaultSize}
-                      label="Từ khóa"
-                      id="keyword"
-                    />
-                  )}
-                />
-              </FormControl>
-              <SelectFilter
-                label="Loại ngày"
-                value={watch('date_type')}
-                onChange={v => setValue('date_type', v || 0)}
-                dataSource={dateTypes}
-                sx={!isMobile ? defaultSxFilter : defaultSx}
-                size={defaultSize}
-              />
-              <FormControl>
-                <DateFilterForm
-                  spacing={{ xs: 1, sm: 2, md: 2 }}
-                  direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
-                  width={250}
-                  size={defaultSize}
-                  value={rangeDate}
-                  onChange={setRangeDate}
-                />
-              </FormControl>
-              <SelectFilter
-                label="Trạng thái phê duyệt"
-                value={watch('status_approved')}
-                onChange={v => setValue('status_approved', v || 0)}
-                dataSource={statusApproved}
-                sx={!isMobile ? defaultSxFilter : defaultSx}
-                size={defaultSize}
-              />
-              <SelectFilter
-                label="Trạng thái hiển thị"
-                value={watch('status_display')}
-                onChange={v => setValue('status_display', v || 0)}
-                dataSource={statusDisplay}
-                sx={!isMobile ? defaultSxFilter : defaultSx}
-                size={defaultSize}
-              />
-            </Stack>
-            <Stack
-              direction={!isMobile ? 'column' : 'row'}
-              spacing={2}
-              justifyContent={!isMobile ? 'center' : 'flex-start'}
-            >
-              <CustomButton
-                sx={{ minWidth: 100 }}
-                onClick={() => handleFilterData(getValues())}
-                theme="buttonSearchSm"
-                content="Tìm kiếm"
-              />
-              <CustomButton
-                sx={{ minWidth: 120 }}
-                content="Check Captcha"
-                onClick={onOpenCaptcha}
-              />
-            </Stack>
+            </FormControl>
+          </Stack>
+
+          <Stack
+            direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
+            spacing={{ xs: 1, sm: 2, md: 2 }}
+            alignItems="center"
+            mb={{ xs: 1, sm: 2, md: 2 }}
+          >
+            <CustomButton
+              sx={{ minWidth: 100 }}
+              onClick={() => handleFilterData(getValues())}
+              theme="buttonSearchSm"
+              content="Tìm kiếm"
+            />
+            <CustomButton
+              sx={{ minWidth: 120 }}
+              content="Check Captcha"
+              onClick={onOpenCaptcha}
+            />
           </Stack>
         </Box>
         <Box
