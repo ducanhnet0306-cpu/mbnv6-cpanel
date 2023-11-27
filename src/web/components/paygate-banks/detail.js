@@ -1,7 +1,7 @@
-import { yupResolver } from '@hookform/resolvers/yup';
-import { Stack, TextField } from '@mui/material';
-import { CustomButton } from 'components/common';
+import { Stack, TextField, Typography } from '@mui/material';
+import { CustomButton, Textarea } from 'components/common';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
+import { useIsMobile } from 'hooks';
 import { useRouter } from 'next/router';
 import { parse } from 'query-string';
 import { useEffect, useState } from 'react';
@@ -9,53 +9,27 @@ import { Controller, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { paygateBankAction } from 'redux/actions';
-import { resources } from 'resources';
 import { paygateBankService } from 'services/paygate-bank-service';
-import { FilterKeys, formatCurrency, formatDateTime } from 'utils';
-import * as yup from 'yup';
+import { formatDateTime, formatOnlyNumber } from 'utils';
 
-const minWidth = 250;
 const defaultSize = 'small';
+const defaultSxSizeInput = { width: '100%' };
+const defaultSxSize = { width: '50%' };
+
+const websites = ['Tất cả', 'Muaban', 'Mogi'];
 
 const defaultValues = {
-  id: 0,
-  site_id: 0,
-  paygate_id: 0,
-  code: '',
-  bank_date: new Date(),
   content: '',
-  amount: 0,
-  user_id: 0,
-  tran_id: 0,
   phone: '',
-  invoice_id: 0,
   invoice_code: '',
-  description: '',
-  is_paid: false,
-  manage_user_id: 0,
-  manage_by: '',
-  created: new Date(),
-  updated: new Date(),
-  updated_by: ''
+  description: ''
 };
-
-const schema = yup
-  .object()
-  .shape({
-    phone: yup
-      .string()
-      .matches(/^0\d{9}$/, resources.common.phoneIsInvalidLength),
-    invoice_code: yup
-      .string()
-      .required()
-      .typeError('Mã hóa đơn không được để trống')
-  })
-  .required();
 
 export default function EditPaygateBank({ isAdd }) {
   const [paygateId, setPaygateId] = useState(null);
   const router = useRouter();
   const dispatch = useDispatch();
+  const isMobile = useIsMobile();
 
   const { updatePaygateBank, refresh } = useSelector(x => x.paygateBanks);
 
@@ -63,7 +37,7 @@ export default function EditPaygateBank({ isAdd }) {
 
   const BC_data = [
     { uri: '/paygate-banks', label: 'Danh sách bank' },
-    { label: isAdd ? 'Thêm mới' : 'Chỉnh sửa' }
+    { label: isAdd ? 'Thêm mới' : 'Cập nhật' }
   ];
 
   const {
@@ -71,9 +45,8 @@ export default function EditPaygateBank({ isAdd }) {
     handleSubmit,
     reset,
     watch,
-    formState: { errors, isSubmitting, isDirty }
+    formState: { isSubmitting, isDirty }
   } = useForm({
-    resolver: yupResolver(schema),
     mode: 'onBlur',
     defaultValues: defaultValues
   });
@@ -152,185 +125,106 @@ export default function EditPaygateBank({ isAdd }) {
       setData(response);
     }
   };
-
+  console.log('isMobile', isMobile);
   return (
     <Page
-      title={(isAdd ? 'Thêm mới' : 'Chỉnh sửa') + 'Paygate banks'}
+      title={(isAdd ? 'Thêm mới' : 'Cập nhật') + 'Paygate banks'}
       BreadcrumbRender={<BreadCrumb options={BC_data} />}
     >
+      <Box align="right" fullWidth>
+        <Typography>Thông tin chi tiết</Typography>
+
+        <Stack
+          direction={!isMobile ? 'row' : 'column'}
+          alignItems="start"
+          justifyContent="space-between"
+          width={!isMobile ? defaultSxSize : defaultSxSizeInput}
+        >
+          <Stack direction="column" gap={0.3} px={1}>
+            <Typography>{`Id:  ${watch('id')}`}</Typography>
+            <Typography>{`Website:  ${websites[watch('site_id')]}`}</Typography>
+            <Typography>{`Ngân hàng:  ${watch('bank_name')}`}</Typography>
+            <Typography>{`Mã ngân hàng:  ${watch('code')}`}</Typography>
+            <Typography>{`Ngày ngân hàng:  ${formatDateTime(
+              watch('bank_date')
+            )}`}</Typography>
+            <Typography>{`Mã giao dịch:  ${watch('tran_id')}`}</Typography>
+            <Typography>{`Số tiền:  ${formatOnlyNumber(
+              watch('amount')
+            )}`}</Typography>
+          </Stack>
+
+          <Stack direction="column" gap={0.3} px={1}>
+            <Typography>{`Trạng thái duyệt:  ${
+              watch('is_approved') ? 'Đã duyệt' : 'Chưa duyệt'
+            }`}</Typography>
+            <Typography>{`Trạng thái thanh toán:  ${
+              watch('is_paid') ? 'Đã thanh toán' : 'Chưa thanh toán'
+            }`}</Typography>
+            <Typography>{`Trạng thái xóa:  ${
+              watch('is_deleted') ? 'Đã xóa' : 'Chưa xóa'
+            }`}</Typography>
+            <Typography>{`Mã người quản lý:  ${watch(
+              'manage_user_id'
+            )}`}</Typography>
+
+            <Typography>{`Người quản lý:  ${watch('manage_by')}`}</Typography>
+            <Typography>{`Ngày tạo:  ${watch('created_display')}`}</Typography>
+            <Typography>{`Người cập nhật:  ${watch('updated_by')}`}</Typography>
+            <Typography>{`Ngày cập nhật:  ${watch(
+              'updated_display'
+            )}`}</Typography>
+          </Stack>
+        </Stack>
+      </Box>
       <Box align="left" fullWidth>
-        <form id="form" onSubmit={handleSubmit(handleSubmitForm)}>
-          <Stack direction="row" gap={2} flexWrap="wrap" mb={5}>
-            <Controller
-              name="id"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  sx={{ minWidth, flex: 1 }}
-                  label="id"
-                  size={defaultSize}
-                  variant="outlined"
-                  disabled
-                />
-              )}
-            />
-            <Controller
-              name="site_id"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  sx={{ minWidth, flex: 1 }}
-                  label="Website"
-                  size={defaultSize}
-                  variant="outlined"
-                  disabled
-                />
-              )}
-            />
-            <Controller
-              name="paygate_id"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  sx={{ minWidth, flex: 1 }}
-                  label="Mã ngân hàng"
-                  size={defaultSize}
-                  variant="outlined"
-                  disabled
-                />
-              )}
-            />
-            <Controller
-              name="code"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  sx={{ minWidth, flex: 1 }}
-                  label="Mã code"
-                  size={defaultSize}
-                  variant="outlined"
-                  disabled
-                />
-              )}
-            />
-            <Controller
-              name="user_id"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  sx={{ minWidth, flex: 1 }}
-                  label="user_id"
-                  size={defaultSize}
-                  variant="outlined"
-                  disabled
-                />
-              )}
-            />
-            <Controller
-              name="bank_date"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  sx={{ minWidth, flex: 1 }}
-                  label="Ngày thanh toán"
-                  size={defaultSize}
-                  value={formatDateTime(watch('bank_date'))}
-                  variant="outlined"
-                  disabled
-                />
-              )}
-            />
+        <form
+          id="form"
+          onSubmit={handleSubmit(handleSubmitForm)}
+          style={!isMobile ? defaultSxSize : defaultSxSizeInput}
+        >
+          <Typography>Thông tin chỉnh sửa</Typography>
+
+          <Stack direction="column" flexWrap="wrap" my={1.5} gap={2}>
             <Controller
               name="content"
               control={control}
               render={({ field }) => (
-                <TextField
+                <Textarea
                   {...field}
-                  sx={{ minWidth, flex: 1 }}
-                  label="Content"
-                  size={defaultSize}
+                  label="Mô tả"
+                  minRows={5}
                   variant="outlined"
-                  disabled
+                  width={'100%'}
+                  sx={{ background: 'white' }}
+                  InputProps={{
+                    readOnly: true
+                  }}
                 />
               )}
             />
-            <Controller
-              name="amount"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  sx={{ minWidth, flex: 1 }}
-                  label="Tổng giá trị"
-                  size={defaultSize}
-                  value={formatCurrency(watch('amount'))}
-                  variant="outlined"
-                  disabled
-                />
-              )}
-            />
-            <Controller
-              name="tran_id"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  sx={{ minWidth, flex: 1 }}
-                  label="Mã giao dịch"
-                  size={defaultSize}
-                  variant="outlined"
-                  disabled
-                />
-              )}
-            />
-            <Controller
-              name="invoice_id"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  sx={{ minWidth, flex: 1 }}
-                  label="Mã hóa đơn"
-                  size={defaultSize}
-                  variant="outlined"
-                  disabled
-                />
-              )}
-            />
+
             <Controller
               name="phone"
               control={control}
               render={({ field }) => (
                 <TextField
                   {...field}
-                  sx={{ minWidth, flex: 1 }}
                   label="Số điện thoại"
                   size={defaultSize}
                   variant="outlined"
-                  error={!!errors.phone}
-                  helperText={errors.phone?.message}
                 />
               )}
             />
-
             <Controller
               name="invoice_code"
               control={control}
               render={({ field }) => (
                 <TextField
                   {...field}
-                  sx={{ minWidth, flex: 1 }}
-                  label="Code hóa đơn"
+                  label="Mã hóa đơn"
                   size={defaultSize}
                   variant="outlined"
-                  error={!!errors.invoice_code}
-                  helperText={errors.invoice_code?.message}
                 />
               )}
             />
@@ -338,112 +232,28 @@ export default function EditPaygateBank({ isAdd }) {
               name="description"
               control={control}
               render={({ field }) => (
-                <TextField
+                <Textarea
                   {...field}
-                  sx={{ minWidth, flex: 1 }}
-                  label="Mô tả"
-                  size={defaultSize}
+                  label="Ghi chú"
                   variant="outlined"
-                  error={!!errors.description}
-                  helperText={errors.description?.message}
-                />
-              )}
-            />
-            <Controller
-              name="is_paid"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  sx={{ minWidth, flex: 1 }}
-                  label="Đã thanh toán"
-                  size={defaultSize}
-                  variant="outlined"
-                  disabled
-                />
-              )}
-            />
-            <Controller
-              name="manage_user_id"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  sx={{ minWidth, flex: 1 }}
-                  label="Người dùng quản lý"
-                  size={defaultSize}
-                  variant="outlined"
-                  disabled
-                />
-              )}
-            />
-            <Controller
-              name="manage_by"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  sx={{ minWidth, flex: 1 }}
-                  label="Quản lý bởi"
-                  size={defaultSize}
-                  variant="outlined"
-                  disabled
-                />
-              )}
-            />
-            <Controller
-              name="created"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  sx={{ minWidth, flex: 1 }}
-                  label="Ngày tạo"
-                  size={defaultSize}
-                  value={formatDateTime(watch('created'))}
-                  variant="outlined"
-                  disabled
-                />
-              )}
-            />
-            <Controller
-              name="updated"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  sx={{ minWidth, flex: 1 }}
-                  label="Ngày cập nhật"
-                  value={formatDateTime(watch('updated'))}
-                  size={defaultSize}
-                  variant="outlined"
-                  disabled
-                />
-              )}
-            />
-            <Controller
-              name="updated_by"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  sx={{ minWidth, flex: 1 }}
-                  label="Cập nhật bởi"
-                  size={defaultSize}
-                  variant="outlined"
-                  disabled
+                  width={'100%'}
+                  sx={{ background: 'white' }}
+                  value={watch('description')}
                 />
               )}
             />
           </Stack>
-          <Stack direction="row" justifyContent="space-between">
+          <Stack
+            direction={!isMobile ? 'row' : 'column'}
+            justifyContent="space-between"
+          >
             <CustomButton
               content="Quay lại"
               theme="buttonBackSm"
               onClick={() => router.push('/paygate-banks')}
             />
             <CustomButton
-              content={isAdd ? 'Thêm mới' : 'Chỉnh sửa'}
+              content={isAdd ? 'Thêm mới' : 'Cập nhật'}
               theme="buttonCreateSm"
               disabled={!isDirty || isSubmitting}
               type="submit"
