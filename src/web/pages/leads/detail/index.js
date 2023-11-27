@@ -751,6 +751,21 @@ const UserTasks = () => {
                                   ? item.service_name
                                   : 'Không có'}
                               </Typography>
+                              {item.publish_at && (
+                                <Typography>
+                                  Ngày hiển thị: {item.publish_at}
+                                </Typography>
+                              )}
+                              {item.service_start && (
+                                <Typography>
+                                  Dịch vụ từ: {item.service_start}
+                                </Typography>
+                              )}
+                              {item.service_end && (
+                                <Typography>
+                                  Dịch vụ đến: {item.service_end}
+                                </Typography>
+                              )}
                               {index !== getLatestClassifieds.length ? (
                                 <Divider sx={{ marginTop: 2 }} />
                               ) : null}
