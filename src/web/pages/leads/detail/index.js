@@ -741,7 +741,18 @@ const UserTasks = () => {
                           <>
                             <Stack key={index} ml={2} p={1}>
                               <Typography>STT: {index + 1}</Typography>
-                              <Typography>Mã tin: {item.id}</Typography>
+                              <Typography>
+                                Mã tin:{' '}
+                                {item.url ? (
+                                  <LinkCustom
+                                    name={item.id}
+                                    url={item.url}
+                                    target="_blank"
+                                  />
+                                ) : (
+                                  <>{item.id}</>
+                                )}
+                              </Typography>
                               <Text $line={1}>
                                 <Typography>Tiêu đề: {item.title}</Typography>
                               </Text>
@@ -751,6 +762,33 @@ const UserTasks = () => {
                                   ? item.service_name
                                   : 'Không có'}
                               </Typography>
+                              {item.publish_at && (
+                                <Typography>
+                                  Ngày hiển thị:{' '}
+                                  {formatDateTime(
+                                    item.publish_at,
+                                    defaultDateFormat
+                                  )}
+                                </Typography>
+                              )}
+                              {item.service_start && (
+                                <Typography>
+                                  Dịch vụ từ:{' '}
+                                  {formatDateTime(
+                                    item.service_start,
+                                    defaultDateFormat
+                                  )}
+                                </Typography>
+                              )}
+                              {item.service_end && (
+                                <Typography>
+                                  Dịch vụ đến:{' '}
+                                  {formatDateTime(
+                                    item.service_end,
+                                    defaultDateFormat
+                                  )}
+                                </Typography>
+                              )}
                               {index !== getLatestClassifieds.length ? (
                                 <Divider sx={{ marginTop: 2 }} />
                               ) : null}
