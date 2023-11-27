@@ -15,7 +15,7 @@ export const userBusinessServices = {
   getInvalidMessage: p =>
     usePrivateApi().get(`user-business/invalid-msg?${stringify(p)}`),
   deleteUserBusiness: p =>
-    usePrivateApi().delete(`user-business/${p.id}/delete`),
+    usePrivateApi().delete(`user-business/${p.id}/delete?${stringify(p)}`),
   getDetailUserBusiness: p =>
     usePrivateApi().get(`user-business/${p.id}/detail`)
 };
