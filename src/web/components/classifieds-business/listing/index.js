@@ -227,9 +227,10 @@ const ListingClassifiedsBusiness = () => {
   };
 
   const onConfirmDelete = () => {
+    const { id, is_deleted } = itemDeleted;
     const params = {
-      id: itemDeleted?.id,
-      is_deleted: itemDeleted?.is_deleted ? false : true
+      id,
+      is_deleted: is_deleted ? false : true
     };
     dispatch(userBusinessAction.deleteUserBusiness.request(params));
   };
@@ -251,14 +252,14 @@ const ListingClassifiedsBusiness = () => {
     return (
       <>
         <Stack spacing={1} direction="row" justifyContent="flex-end">
-          {!item?.is_approved && (
+          {!item?.is_deleted && (
             <CustomButton
               content="Duyệt"
               onClick={() => handelLinkToUpdateClassifiedsBusiness(item)}
-            ></CustomButton>
+            />
           )}
           <ButtonWrapper onClick={() => handleDeleteUserBusiness(item)}>
-            {item?.is_deleted ? 'Phục hồi' : 'Xóa'}
+            {item?.is_deleted ? 'Khôi phục' : 'Xóa'}
           </ButtonWrapper>
         </Stack>
       </>
@@ -379,17 +380,17 @@ const ListingClassifiedsBusiness = () => {
           sx={!isMobile ? defaultSx : defaultMaxSx}
           size={defaultSize}
         >
-          <InputLabel id="status_approved_label">Trạng thái duyệt</InputLabel>
+          <InputLabel id="status_display">Trạng thái hiển thị</InputLabel>
           <Controller
-            name="status_approved"
+            name="status_display"
             control={control}
             render={({ field }) => (
               <Select
                 {...field}
-                labelId="status_approved_label"
-                label="Trạng thái duyệt"
+                labelId="status_display"
+                label="Trạng thái hiển thị"
               >
-                {StatusApprovedBusiness.map(item => (
+                {StatusDisPlayBusiness.map(item => (
                   <MenuItem key={item.value} value={item.value}>
                     {item.label}
                   </MenuItem>
@@ -403,17 +404,17 @@ const ListingClassifiedsBusiness = () => {
           sx={!isMobile ? defaultSx : defaultMaxSx}
           size={defaultSize}
         >
-          <InputLabel id="status_display">Trạng thái hiển thị</InputLabel>
+          <InputLabel id="status_approved_label">Trạng thái duyệt</InputLabel>
           <Controller
-            name="status_display"
+            name="status_approved"
             control={control}
             render={({ field }) => (
               <Select
                 {...field}
-                labelId="status_display"
-                label="Trạng thái hiển thị"
+                labelId="status_approved_label"
+                label="Trạng thái duyệt"
               >
-                {StatusDisPlayBusiness.map(item => (
+                {StatusApprovedBusiness.map(item => (
                   <MenuItem key={item.value} value={item.value}>
                     {item.label}
                   </MenuItem>
@@ -537,9 +538,9 @@ const ListingClassifiedsBusiness = () => {
 
       {openConfirmation && (
         <Confirmation
-          title={`Xác nhận ${itemDeleted?.is_deleted ? 'phục hồi' : 'Xóa'}`}
+          title={`Xác nhận ${itemDeleted?.is_deleted ? 'Khôi phục' : 'Xóa'}`}
           content={`Bạn chắc chắn muốn ${
-            itemDeleted?.is_deleted ? 'phục hồi' : 'Xóa'
+            itemDeleted?.is_deleted ? 'Khôi phục' : 'xóa'
           } chứ?`}
           open={openConfirmation}
           data={itemDeleted}
