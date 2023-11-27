@@ -753,17 +753,29 @@ const UserTasks = () => {
                               </Typography>
                               {item.publish_at && (
                                 <Typography>
-                                  Ngày hiển thị: {item.publish_at}
+                                  Ngày hiển thị:{' '}
+                                  {formatDateTime(
+                                    item.publish_at,
+                                    defaultDateFormat
+                                  )}
                                 </Typography>
                               )}
                               {item.service_start && (
                                 <Typography>
-                                  Dịch vụ từ: {item.service_start}
+                                  Dịch vụ từ:{' '}
+                                  {formatDateTime(
+                                    item.service_start,
+                                    defaultDateFormat
+                                  )}
                                 </Typography>
                               )}
                               {item.service_end && (
                                 <Typography>
-                                  Dịch vụ đến: {item.service_end}
+                                  Dịch vụ đến:{' '}
+                                  {formatDateTime(
+                                    item.service_end,
+                                    defaultDateFormat
+                                  )}
                                 </Typography>
                               )}
                               {index !== getLatestClassifieds.length ? (
