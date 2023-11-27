@@ -741,7 +741,18 @@ const UserTasks = () => {
                           <>
                             <Stack key={index} ml={2} p={1}>
                               <Typography>STT: {index + 1}</Typography>
-                              <Typography>Mã tin: {item.id}</Typography>
+                              <Typography>
+                                Mã tin:{' '}
+                                {item.url ? (
+                                  <LinkCustom
+                                    name={item.id}
+                                    url={item.url}
+                                    target="_blank"
+                                  />
+                                ) : (
+                                  <>{item.id}</>
+                                )}
+                              </Typography>
                               <Text $line={1}>
                                 <Typography>Tiêu đề: {item.title}</Typography>
                               </Text>
