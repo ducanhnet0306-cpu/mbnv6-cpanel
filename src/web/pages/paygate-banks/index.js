@@ -285,7 +285,7 @@ export default function PaygateBanks() {
     const params = {
       ...dataFilter,
       tran_id,
-      code_type: 'invoice_code',
+      code_type: 'code',
       tran_channel_id: 6,
       code: tran_id
     };
