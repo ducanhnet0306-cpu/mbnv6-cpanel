@@ -163,7 +163,7 @@ export default function paygateBankReducer(state = initialState, action) {
           loading: false,
           message: {
             type: MSG_TYPES.SUCCESS,
-            content: success_response?.message
+            content: response?.message
           }
         }
       };

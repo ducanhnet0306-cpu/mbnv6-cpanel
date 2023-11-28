@@ -10,6 +10,7 @@ import {
 import {
   CdrRole,
   ComboBox,
+  Confirmation,
   CustomButton,
   DateFilterForm,
   SelectFilter,
@@ -146,7 +147,8 @@ const defaultValues = {
   start_date: formatDateTime(tenDaysAgo, dateOnlyFormat),
   end_date: formatDateTime(Date.now(), dateOnlyFormat),
   offset: 0,
-  limit: defaultLimit
+  limit: defaultLimit,
+  key_date: 1
 };
 
 export default function PaygateBanks() {
@@ -164,6 +166,8 @@ export default function PaygateBanks() {
   } = useSelector(x => x.paygateBanks);
   const { result } = filterPaygateBanks;
   const [openCaptcha, setOpenCaptcha] = useState(false);
+  const [openConfirmDelete, setOpenConfirmDelete] = useState(false);
+  const [idDelete, setIdDelete] = useState();
 
   const { control, reset, getValues, setValue, watch } = useForm({
     defaultValues: defaultValues,
@@ -173,6 +177,14 @@ export default function PaygateBanks() {
   useEffect(() => {
     return () => dispatch(paygateBankAction.clearMessage());
   }, []);
+
+  useEffect(() => {
+    if (rangeDate) {
+      setValue('start_date', rangeDate.beginDate);
+      setValue('end_date', rangeDate.endDate);
+      setValue('key_date', rangeDate.keyDate);
+    }
+  }, [rangeDate]);
 
   useEffect(() => {
     const source_id = 6;
@@ -187,6 +199,7 @@ export default function PaygateBanks() {
     if (!loading && type === 'success') {
       toast.success(content);
     }
+    setOpenConfirmDelete(false);
     if (refresh) {
       dispatch(paygateBankAction.filterPaygateBank.request(getValues()));
     }
@@ -196,9 +209,6 @@ export default function PaygateBanks() {
     const dataFilter = JSON.parse(
       localStorage.getItem(FilterKeys.PaygateBanks)
     );
-    const paramsDataFilter = {
-      ...dataFilter
-    };
 
     const data = getValues();
     const paramsData = {
@@ -208,13 +218,16 @@ export default function PaygateBanks() {
     };
 
     if (dataFilter) {
-      reset(dataFilter);
+      reset({ ...dataFilter });
+      handleFilterData(dataFilter);
       setRangeDate({
-        ...defaultRangeDate
+        ...defaultRangeDate,
+        keyDate: dataFilter.key_date,
+        beginDate: dataFilter.start_date,
+        endDate: dataFilter.end_date
       });
-
-      handleFilterData(paramsDataFilter);
     } else {
+      setRangeDate(defaultRangeDate);
       handleFilterData(paramsData);
     }
   }, []);
@@ -230,6 +243,12 @@ export default function PaygateBanks() {
         const dataFilter = JSON.parse(
           localStorage.getItem(FilterKeys.PaygateBanks)
         );
+        setRangeDate({
+          ...defaultRangeDate,
+          keyDate: dataFilter.key_date,
+          beginDate: dataFilter.start_date,
+          endDate: dataFilter.end_date
+        });
         handleFilterData(dataFilter);
       }
     }
@@ -242,12 +261,8 @@ export default function PaygateBanks() {
 
   const handleFilterData = data => {
     setValue('offset', data.offset);
-
-    const { beginDate: start_date, endDate: end_date } = rangeDate;
     let params = {
       ...data,
-      start_date: start_date,
-      end_date: end_date,
       keyword: getValues('keyword'),
       manage_group_id: data.manage_data?.ext_group_id,
       manage_id: data.manage_data?.ext_user_id
@@ -261,7 +276,8 @@ export default function PaygateBanks() {
   };
 
   const handleDeletePaygateBank = id => {
-    dispatch(paygateBankAction.deletePaygateBank.request({ id }));
+    setOpenConfirmDelete(true);
+    setIdDelete(id);
   };
 
   const onOpenCaptcha = () => {
@@ -275,6 +291,18 @@ export default function PaygateBanks() {
   // update is_approved
   const handleApproved = id => {
     dispatch(paygateBankAction.updateApproved.request({ id }));
+    const dataFilter = JSON.parse(
+      localStorage.getItem(FilterKeys.PaygateBanks)
+    );
+    handleFilterData(dataFilter);
+  };
+
+  const onConfirmDelete = () => {
+    const param = { id: idDelete };
+    dispatch(paygateBankAction.deletePaygateBank.request(param));
+  };
+  const onCancelDelete = () => {
+    setOpenConfirmDelete(false);
   };
 
   const RenderViewTrans = ({ item }) => {
@@ -625,6 +653,16 @@ export default function PaygateBanks() {
             </Stack>
           </Dialog>
         </>
+      )}
+
+      {openConfirmDelete && (
+        <Confirmation
+          title="Xác nhận xóa"
+          content="Bạn chắc chắn muốn xóa chứ?"
+          open={openConfirmDelete}
+          onConfirm={onConfirmDelete}
+          onCancel={onCancelDelete}
+        />
       )}
     </>
   );
