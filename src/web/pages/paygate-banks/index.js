@@ -401,10 +401,6 @@ export default function PaygateBanks() {
                 onClick={() => handleDeletePaygateBank(id)}
               />
             )}
-            <CustomButton
-              content="Chi tiết"
-              onClick={() => router.push(router.pathname + '/edit#id=' + id)}
-            />
 
             {!is_approved && (
               <CustomButton
@@ -412,6 +408,10 @@ export default function PaygateBanks() {
                 onClick={() => handleApproved(id)}
               />
             )}
+            <CustomButton
+              content="Chi tiết"
+              onClick={() => router.push(router.pathname + '/edit#id=' + id)}
+            />
           </Stack>
         );
       }
