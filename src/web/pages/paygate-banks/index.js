@@ -1,5 +1,4 @@
 import {
-  Button,
   Dialog,
   DialogContent,
   DialogTitle,
@@ -278,17 +277,6 @@ export default function PaygateBanks() {
     dispatch(paygateBankAction.updateApproved.request({ id }));
   };
 
-  // set local storage when link to page trans
-  const setLocale = (local, filter) => {
-    const { code } = filter;
-    const router = {
-      ...local,
-      keyword_type: keywordTypes[3].value,
-      keyword: code
-    };
-    localStorage.setItem(FilterKeys.PaygateBanks, JSON.stringify(router));
-  };
-
   const RenderViewTrans = ({ item }) => {
     const { tran_id } = item;
     const dataFilter = JSON.parse(
@@ -302,11 +290,7 @@ export default function PaygateBanks() {
       code: tran_id
     };
     const ref = '/trans#' + stringify(params);
-    return (
-      <Button onClick={() => setLocale(dataFilter, params)}>
-        <LinkCustom url={ref} name={tran_id} />
-      </Button>
-    );
+    return <LinkCustom url={ref} name={tran_id} />;
   };
 
   const columns = [
