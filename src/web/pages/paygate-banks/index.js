@@ -409,7 +409,6 @@ export default function PaygateBanks() {
             {!is_approved && (
               <CustomButton
                 content="Duyệt"
-                loading={isUpdateApproved}
                 onClick={() => handleApproved(id)}
               />
             )}
