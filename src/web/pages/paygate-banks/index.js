@@ -1,4 +1,5 @@
 import {
+  Button,
   Dialog,
   DialogContent,
   DialogTitle,
@@ -20,7 +21,7 @@ import { Box, BreadCrumb, Page } from 'components/layout/common';
 import { useIsMobile } from 'hooks';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
-import { stringify } from 'query-string';
+import { parse, stringify } from 'query-string';
 import { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
@@ -29,6 +30,7 @@ import { depositAction, paygateBankAction } from 'redux/actions';
 import {
   DATE_RANGE_TYPES,
   FilterKeys,
+  MSG_TYPES,
   dateOnlyFormat,
   formatDateTime,
   formatOnlyNumber
@@ -37,6 +39,7 @@ import {
 import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
 import CloseIcon from '@mui/icons-material/Close';
 import RequestCaptcha from 'components/paygate-banks/captcha';
+import LinkCustom from 'components/common/link-custom';
 
 const defaultLimit = 100;
 const defaultSx = { width: 300, background: 'white' };
@@ -59,7 +62,7 @@ const websites = [
 const keywordTypes = [
   {
     value: 0,
-    label: 'Code'
+    label: 'Mã ngân hàng'
   },
   {
     value: 1,
@@ -68,6 +71,10 @@ const keywordTypes = [
   {
     value: 2,
     label: 'Mã hóa đơn'
+  },
+  {
+    value: 3,
+    label: 'Mã giao dịch'
   }
 ];
 
@@ -149,9 +156,13 @@ export default function PaygateBanks() {
   const router = useRouter();
   const [rangeDate, setRangeDate] = useState(defaultRangeDate);
   const { getPaygates } = useSelector(x => x.deposit);
-  const { total, filterPaygateBanks, refresh, deletePaygateBank } = useSelector(
-    x => x.paygateBanks
-  );
+  const {
+    total,
+    filterPaygateBanks,
+    refresh,
+    deletePaygateBank,
+    updateApproved: { loading: isUpdateApproved, message: messageApproved }
+  } = useSelector(x => x.paygateBanks);
   const { result } = filterPaygateBanks;
   const [openCaptcha, setOpenCaptcha] = useState(false);
 
@@ -209,6 +220,22 @@ export default function PaygateBanks() {
     }
   }, []);
 
+  // Update is_approved
+  useEffect(() => {
+    if (messageApproved?.content) {
+      const { type, content } = messageApproved;
+      const onClose = () =>
+        dispatch(paygateBankAction.cleanMessageUpdateApproved());
+      toast(content, { type, onClose });
+      if (messageApproved.type === MSG_TYPES.SUCCESS) {
+        const dataFilter = JSON.parse(
+          localStorage.getItem(FilterKeys.PaygateBanks)
+        );
+        handleFilterData(dataFilter);
+      }
+    }
+  }, [messageApproved]);
+
   function handlePageChange() {
     const data = getValues();
     return v => handleFilterData({ ...data, offset: (v - 1) * defaultLimit });
@@ -222,7 +249,7 @@ export default function PaygateBanks() {
       ...data,
       start_date: start_date,
       end_date: end_date,
-      keyword: watch('keyword').trim(),
+      keyword: getValues('keyword'),
       manage_group_id: data.manage_data?.ext_group_id,
       manage_id: data.manage_data?.ext_user_id
     };
@@ -245,6 +272,43 @@ export default function PaygateBanks() {
   const onCloseCaptcha = () => {
     setOpenCaptcha(false);
   };
+
+  // update is_approved
+  const handleApproved = id => {
+    dispatch(paygateBankAction.updateApproved.request({ id }));
+  };
+
+  // set local storage when link to page trans
+  const setLocale = (local, filter) => {
+    const { code } = filter;
+    const router = {
+      ...local,
+      keyword_type: keywordTypes[3].value,
+      keyword: code
+    };
+    localStorage.setItem(FilterKeys.PaygateBanks, JSON.stringify(router));
+  };
+
+  const RenderViewTrans = ({ item }) => {
+    const { tran_id } = item;
+    const dataFilter = JSON.parse(
+      localStorage.getItem(FilterKeys.PaygateBanks)
+    );
+    const params = {
+      ...dataFilter,
+      tran_id,
+      code_type: 'invoice_code',
+      tran_channel_id: 6,
+      code: tran_id
+    };
+    const ref = '/trans#' + stringify(params);
+    return (
+      <Button onClick={() => setLocale(dataFilter, params)}>
+        <LinkCustom url={ref} name={tran_id} />
+      </Button>
+    );
+  };
+
   const columns = [
     {
       id: 'index',
@@ -302,7 +366,10 @@ export default function PaygateBanks() {
       id: 'tran_id',
       label: 'Mã giao dịch',
       width: 120,
-      align: 'center'
+      align: 'center',
+      render: row => {
+        return <>{row?.tran_id && <RenderViewTrans item={row} />}</>;
+      }
     },
     {
       id: 'content',
@@ -325,7 +392,7 @@ export default function PaygateBanks() {
       minWidth: 100,
       align: 'right',
       render: row => {
-        const { is_paid, id, is_deleted } = row;
+        const { is_paid, id, is_deleted, is_approved } = row;
         return (
           <Stack spacing={2} direction="row" justifyContent="flex-end">
             {!is_deleted && !is_paid && (
@@ -338,6 +405,14 @@ export default function PaygateBanks() {
               content="Chi tiết"
               onClick={() => router.push(router.pathname + '/edit#id=' + id)}
             />
+
+            {!is_approved && (
+              <CustomButton
+                content="Duyệt"
+                loading={isUpdateApproved}
+                onClick={() => handleApproved(id)}
+              />
+            )}
           </Stack>
         );
       }
@@ -441,9 +516,9 @@ export default function PaygateBanks() {
               size={defaultSize}
             />
             <SelectFilter
-              label="Trạng thái thanh toán"
-              value={watch('status_display')}
-              onChange={v => setValue('status_display', v || 0)}
+              label="Trạng thái nạp"
+              value={watch('status_paid')}
+              onChange={v => setValue('status_paid', v || 0)}
               dataSource={statusPaid}
               sx={!isMobile ? defaultSxFilter : defaultSx}
               size={defaultSize}
@@ -497,8 +572,7 @@ export default function PaygateBanks() {
               content="Tìm kiếm"
             />
             <CustomButton
-              sx={{ minWidth: 120 }}
-              content="Check Captcha"
+              content="Đăng nhập ngân hàng"
               onClick={onOpenCaptcha}
             />
           </Stack>

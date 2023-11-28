@@ -1,4 +1,4 @@
-import { createRequestTypes, utilAction } from '.';
+import { action, createRequestTypes, utilAction } from '.';
 import { takeEvery } from 'redux-saga/effects';
 import { transServices } from 'services';
 
@@ -10,7 +10,9 @@ export const transAction = {
   getLatestTransaction: {
     ...createRequestTypes('TRANS_GET_LATEST_TRANSACTIONS')
   },
-
+  CLEAR_MESSAGE_GET_TRANSACTIONS: 'CLEAR_MESSAGE_GET_TRANSACTIONS',
+  clearMessageGetTransactions: () =>
+    action(transAction.CLEAR_MESSAGE_GET_TRANSACTIONS),
   // Saga watchers.
   saga: {
     *watchAll() {

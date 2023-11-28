@@ -125,7 +125,7 @@ export default function EditPaygateBank({ isAdd }) {
       setData(response);
     }
   };
-  console.log('isMobile', isMobile);
+
   return (
     <Page
       title={(isAdd ? 'Thêm mới' : 'Cập nhật') + 'Paygate banks'}
@@ -168,9 +168,13 @@ export default function EditPaygateBank({ isAdd }) {
               'manage_user_id'
             )}`}</Typography>
 
-            <Typography>{`Người quản lý:  ${watch('manage_by')}`}</Typography>
+            <Typography>{`Người quản lý:  ${
+              watch('manage_by') ? watch('manage_by') : ''
+            }`}</Typography>
             <Typography>{`Ngày tạo:  ${watch('created_display')}`}</Typography>
-            <Typography>{`Người cập nhật:  ${watch('updated_by')}`}</Typography>
+            <Typography>{`Người cập nhật:  ${
+              watch('updated_by') ? watch('updated_by') : ''
+            }`}</Typography>
             <Typography>{`Ngày cập nhật:  ${watch(
               'updated_display'
             )}`}</Typography>
@@ -246,6 +250,7 @@ export default function EditPaygateBank({ isAdd }) {
           <Stack
             direction={!isMobile ? 'row' : 'column'}
             justifyContent="space-between"
+            spacing={1}
           >
             <CustomButton
               content="Quay lại"

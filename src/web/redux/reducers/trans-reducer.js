@@ -188,7 +188,16 @@ function transReducer(state = initialState, action) {
       return {
         ...state
       };
-
+    // clear message getTransactions
+    case transAction.CLEAR_MESSAGE_GET_TRANSACTIONS: {
+      return {
+        ...state,
+        getTransactions: {
+          ...state.getTransactions,
+          message: { ...DEFAULT_MSG }
+        }
+      };
+    }
     default:
       return state;
   }
