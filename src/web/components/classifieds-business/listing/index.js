@@ -516,7 +516,6 @@ const ListingClassifiedsBusiness = () => {
 
       {openReApprove && (
         <Confirmation
-          title={`Xác nhận duyệt lại`}
           content={`Bạn chắc chắn muốn duyệt lại thông tin?`}
           open={openReApprove}
           onConfirm={onConfirmReApprove}
