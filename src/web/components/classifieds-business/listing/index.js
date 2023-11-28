@@ -156,12 +156,14 @@ const ListingClassifiedsBusiness = () => {
         dispatch(userBusinessAction.cleanMessageReApprove());
       toast(content, { type, onClose });
       if (messageReApprove.type === MSG_TYPES.SUCCESS) {
-        router.push({
-          pathname: '/classifieds-business/update',
-          hash: stringify({
-            id: nextId
-          })
-        });
+        if (nextId !== 0) {
+          router.push({
+            pathname: '/classifieds-business/update',
+            hash: stringify({
+              id: nextId
+            })
+          });
+        }
       }
     }
     onCancelReApprove();
