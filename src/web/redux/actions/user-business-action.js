@@ -27,6 +27,12 @@ export const userBusinessAction = {
   getDetailUserBusiness: {
     ...createRequestTypes('USER_BUSINESS_GET_DETAIL_BY_ID')
   },
+  reApprove: {
+    ...createRequestTypes('USER_BUSINESS_REAPPROVE_BY_ID')
+  },
+  CLEAN_MESSAGE_REAPPROVE: 'USER_BUSINESS_CLEAN_MESSAGE_REAPPROVE',
+  cleanMessageReApprove: () =>
+    action(userBusinessAction.CLEAN_MESSAGE_REAPPROVE),
   saga: {
     *watchAll() {
       const saga = userBusinessAction.saga;
@@ -36,7 +42,8 @@ export const userBusinessAction = {
         saga.watchUpdateStatusApproved,
         saga.watchGetInvalidMessage,
         saga.watchDeleteUserBusiness,
-        saga.watchGetDetailUserBusiness
+        saga.watchGetDetailUserBusiness,
+        saga.watchReApprove
       ];
       yield utilAction.watchAll(items);
     },
@@ -75,6 +82,9 @@ export const userBusinessAction = {
         userBusinessAction.getDetailUserBusiness.REQUEST,
         getDetailUserBusiness
       );
+    },
+    *watchReApprove() {
+      yield takeEvery(userBusinessAction.reApprove.REQUEST, reApprove);
     }
   }
 };
@@ -107,4 +117,9 @@ const deleteUserBusiness = utilAction.bind(
 const getDetailUserBusiness = utilAction.bind(
   userBusinessAction.getDetailUserBusiness,
   userBusinessServices.getDetailUserBusiness
+);
+
+const reApprove = utilAction.bind(
+  userBusinessAction.reApprove,
+  userBusinessServices.reApprove
 );

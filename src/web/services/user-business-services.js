@@ -17,5 +17,6 @@ export const userBusinessServices = {
   deleteUserBusiness: p =>
     usePrivateApi().delete(`user-business/${p.id}/delete?${stringify(p)}`),
   getDetailUserBusiness: p =>
-    usePrivateApi().get(`user-business/${p.id}/detail`)
+    usePrivateApi().get(`user-business/${p.id}/detail`),
+  reApprove: p => usePrivateApi().put(`user-business/${p.id}/reapprove`, p)
 };

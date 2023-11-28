@@ -24,7 +24,6 @@ import {
   MSG_TYPES,
   StatusApprovedBusiness,
   StatusBusiness,
-  StatusDisPlayBusiness,
   dateOnlyFormat,
   formatDateTime
 } from 'utils';
@@ -67,8 +66,7 @@ const defaultValues = {
   offset: 0,
   limit: defaultLimit,
   date_type: DateTypes[0].value,
-  status_approved: StatusApprovedBusiness[1].value,
-  status_display: StatusDisPlayBusiness[1].value
+  status_approved: StatusApprovedBusiness[1].value
 };
 
 const ListingClassifiedsBusiness = () => {
@@ -80,14 +78,14 @@ const ListingClassifiedsBusiness = () => {
     loading,
     total,
     message,
-    deleteBusiness: { message: messageDelete }
+    reApproved: { message: messageReApprove, id: nextId }
   } = useSelector(state => state.userBusiness);
   const { compactCpanels } = useSelector(state => state.user);
 
   const [nVCS, setNVCS] = useState([]);
-  const [itemDeleted, setItemDeleted] = useState({});
-  const [openConfirmation, setOpenConfirmation] = useState(false);
   const [rangeDate, setRangeDate] = useState(defaultRangeDate);
+  const [openReApprove, setOpenReApprove] = useState(false);
+  const [idReApprove, setIdApprove] = useState();
 
   const {
     control,
@@ -150,22 +148,24 @@ const ListingClassifiedsBusiness = () => {
     }
   }, [message]);
 
-  // Delete action
+  // ReApprove action
   useEffect(() => {
-    if (messageDelete?.content) {
-      const { type, content } = messageDelete;
-      const onClose = () => dispatch(userBusinessAction.cleanMessageDelete());
+    if (messageReApprove?.content) {
+      const { type, content } = messageReApprove;
+      const onClose = () =>
+        dispatch(userBusinessAction.cleanMessageReApprove());
       toast(content, { type, onClose });
-
-      if (messageDelete.type === MSG_TYPES.SUCCESS) {
-        const dataFilter = JSON.parse(
-          localStorage.getItem(FilterKeys.ClassifiedsBusiness)
-        );
-        fetchData(dataFilter, dataFilter.offset, dataFilter.limit);
+      if (messageReApprove.type === MSG_TYPES.SUCCESS) {
+        router.push({
+          pathname: '/classifieds-business/update',
+          hash: stringify({
+            id: nextId
+          })
+        });
       }
     }
-    onCancelDelete();
-  }, [messageDelete]);
+    onCancelReApprove();
+  }, [messageReApprove, nextId]);
 
   // Action fetch data
   const fetchData = (params, offset, limit) => {
@@ -179,7 +179,7 @@ const ListingClassifiedsBusiness = () => {
       keyword_type: params?.keyword_type,
       date_type: params?.date_type,
       status_approved: params?.status_approved,
-      status_display: params?.status_display,
+
       offset: offset,
       limit: limit
     };
@@ -221,24 +221,6 @@ const ListingClassifiedsBusiness = () => {
     fetchData(data, 0, defaultLimit);
   };
 
-  const handleDeleteUserBusiness = item => {
-    setItemDeleted(item);
-    setOpenConfirmation(true);
-  };
-
-  const onConfirmDelete = () => {
-    const { id, is_deleted } = itemDeleted;
-    const params = {
-      id,
-      is_deleted: is_deleted ? false : true
-    };
-    dispatch(userBusinessAction.deleteUserBusiness.request(params));
-  };
-
-  const onCancelDelete = () => {
-    setOpenConfirmation(false);
-  };
-
   const handelLinkToUpdateClassifiedsBusiness = item => {
     router.push({
       pathname: '/classifieds-business/update',
@@ -248,19 +230,37 @@ const ListingClassifiedsBusiness = () => {
     });
   };
 
+  const handelReApprove = id => {
+    setIdApprove(id);
+    setOpenReApprove(true);
+  };
+
+  const onCancelReApprove = () => {
+    setOpenReApprove(false);
+  };
+
+  const onConfirmReApprove = () => {
+    const param = {
+      id: idReApprove
+    };
+    dispatch(userBusinessAction.reApprove.request(param));
+  };
+
   const renderAction = item => {
     return (
       <>
         <Stack spacing={1} direction="row" justifyContent="flex-end">
-          {!item?.is_deleted && (
+          {item?.is_approved ? (
+            <CustomButton
+              content="Duyệt lại"
+              onClick={() => handelReApprove(item.id)}
+            />
+          ) : (
             <CustomButton
               content="Duyệt"
               onClick={() => handelLinkToUpdateClassifiedsBusiness(item)}
             />
           )}
-          <ButtonWrapper onClick={() => handleDeleteUserBusiness(item)}>
-            {item?.is_deleted ? 'Khôi phục' : 'Xóa'}
-          </ButtonWrapper>
         </Stack>
       </>
     );
@@ -376,30 +376,6 @@ const ListingClassifiedsBusiness = () => {
   const renderFilterStatusBusiness = useMemo(() => {
     return (
       <>
-        <FormControl
-          sx={!isMobile ? defaultSx : defaultMaxSx}
-          size={defaultSize}
-        >
-          <InputLabel id="status_display">Trạng thái hiển thị</InputLabel>
-          <Controller
-            name="status_display"
-            control={control}
-            render={({ field }) => (
-              <Select
-                {...field}
-                labelId="status_display"
-                label="Trạng thái hiển thị"
-              >
-                {StatusDisPlayBusiness.map(item => (
-                  <MenuItem key={item.value} value={item.value}>
-                    {item.label}
-                  </MenuItem>
-                ))}
-              </Select>
-            )}
-          />
-        </FormControl>
-
         <FormControl
           sx={!isMobile ? defaultSx : defaultMaxSx}
           size={defaultSize}
@@ -536,16 +512,13 @@ const ListingClassifiedsBusiness = () => {
         {renderTableListing}
       </Page>
 
-      {openConfirmation && (
+      {openReApprove && (
         <Confirmation
-          title={`Xác nhận ${itemDeleted?.is_deleted ? 'Khôi phục' : 'Xóa'}`}
-          content={`Bạn chắc chắn muốn ${
-            itemDeleted?.is_deleted ? 'Khôi phục' : 'xóa'
-          } chứ?`}
-          open={openConfirmation}
-          data={itemDeleted}
-          onConfirm={onConfirmDelete}
-          onCancel={onCancelDelete}
+          title={`Xác nhận duyệt lại`}
+          content={`Bạn chắc chắn muốn duyệt lại thông tin?`}
+          open={openReApprove}
+          onConfirm={onConfirmReApprove}
+          onCancel={onCancelReApprove}
         />
       )}
     </>

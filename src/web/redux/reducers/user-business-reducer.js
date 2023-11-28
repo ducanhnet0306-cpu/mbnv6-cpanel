@@ -18,6 +18,10 @@ export const initialState = {
   userBusinessDetail: {
     loading: false,
     detail: {}
+  },
+  reApproved: {
+    message: { ...DEFAULT_MSG },
+    id: 0
   }
 };
 
@@ -194,6 +198,50 @@ function userBusinessReducer(state = initialState, action) {
         userBusinessDetail: {
           loading: false,
           detail: {}
+        }
+      };
+    }
+    // reApprove
+    case userBusinessAction.reApprove.REQUEST: {
+      return {
+        ...state,
+        reApproved: {
+          message: { ...DEFAULT_MSG },
+          id: 0
+        }
+      };
+    }
+    case userBusinessAction.reApprove.SUCCESS: {
+      const { id, successResponse } = response;
+      return {
+        ...state,
+        reApproved: {
+          id: id,
+          message: {
+            type: MSG_TYPES.SUCCESS,
+            content: successResponse?.message
+          }
+        }
+      };
+    }
+    case userBusinessAction.reApprove.FAILURE: {
+      return {
+        ...state,
+        reApproved: {
+          id: 0,
+          message: {
+            type: MSG_TYPES.ERROR,
+            content: error?.message
+          }
+        }
+      };
+    }
+    case userBusinessAction.CLEAN_MESSAGE_REAPPROVE: {
+      return {
+        ...state,
+        reApproved: {
+          ...state.reApproved,
+          message: { ...DEFAULT_MSG }
         }
       };
     }
