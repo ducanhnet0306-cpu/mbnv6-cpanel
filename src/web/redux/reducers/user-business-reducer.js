@@ -11,10 +11,6 @@ export const initialState = {
     id: 0
   },
   message: { ...DEFAULT_MSG },
-  deleteBusiness: {
-    loading: false,
-    message: { ...DEFAULT_MSG }
-  },
   userBusinessDetail: {
     loading: false,
     detail: {}
@@ -126,45 +122,7 @@ function userBusinessReducer(state = initialState, action) {
         message: { ...DEFAULT_MSG }
       };
     }
-    case userBusinessAction.deleteUserBusiness.REQUEST: {
-      return {
-        ...state,
-        deleteBusiness: {
-          loading: true,
-          message: { ...DEFAULT_MSG }
-        }
-      };
-    }
-    case userBusinessAction.deleteUserBusiness.SUCCESS: {
-      return {
-        ...state,
-        deleteBusiness: {
-          loading: false,
-          message: { type: MSG_TYPES.SUCCESS, content: response.message }
-        }
-      };
-    }
-    case userBusinessAction.deleteUserBusiness.FAILURE: {
-      return {
-        ...state,
-        deleteBusiness: {
-          loading: false,
-          message: {
-            type: MSG_TYPES.ERROR,
-            content: error?.message
-          }
-        }
-      };
-    }
-    case userBusinessAction.CLEAN_MESSAGE_DELETE: {
-      return {
-        ...state,
-        deleteBusiness: {
-          loading: false,
-          message: { ...DEFAULT_MSG }
-        }
-      };
-    }
+
     case userBusinessAction.CLEAN_MESSAGE_UPDATE: {
       return {
         ...state,
