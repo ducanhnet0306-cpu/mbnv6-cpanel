@@ -305,20 +305,17 @@ export default function PaygateBanks() {
     setOpenConfirmDelete(false);
   };
 
-  const RenderViewTrans = ({ item }) => {
-    const { tran_id } = item;
+  const PhoneView = ({ item }) => {
+    const { phone } = item;
     const dataFilter = JSON.parse(
       localStorage.getItem(FilterKeys.PaygateBanks)
     );
     const params = {
       ...dataFilter,
-      tran_id,
-      code_type: 'code',
-      tran_channel_id: 6,
-      code: tran_id
+      phone
     };
     const ref = '/trans#' + stringify(params);
-    return <LinkCustom url={ref} name={tran_id} />;
+    return <LinkCustom url={ref} name={phone} />;
   };
 
   const columns = [
@@ -332,7 +329,10 @@ export default function PaygateBanks() {
     {
       id: 'phone',
       label: 'Số điện thoại',
-      width: 110
+      width: 110,
+      render: row => {
+        return <>{row?.phone && <PhoneView item={row} />}</>;
+      }
     },
     {
       id: 'paygate_name',
@@ -378,10 +378,7 @@ export default function PaygateBanks() {
       id: 'tran_id',
       label: 'Mã giao dịch',
       width: 120,
-      align: 'center',
-      render: row => {
-        return <>{row?.tran_id && <RenderViewTrans item={row} />}</>;
-      }
+      align: 'center'
     },
     {
       id: 'content',
