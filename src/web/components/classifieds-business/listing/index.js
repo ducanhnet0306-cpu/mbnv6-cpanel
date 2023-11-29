@@ -283,8 +283,8 @@ const ListingClassifiedsBusiness = () => {
         return (
           <>
             <ImageWrapperListing>
-              {item?.image === 'default_image' ? (
-                <ImageListing />
+              {item?.image === '' ? (
+                <ImageListing src="/images/default_image.png" />
               ) : (
                 <ImageListing src={item?.image} />
               )}

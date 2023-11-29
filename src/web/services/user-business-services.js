@@ -16,5 +16,5 @@ export const userBusinessServices = {
     usePrivateApi().get(`user-business/invalid-msg?${stringify(p)}`),
   getDetailUserBusiness: p =>
     usePrivateApi().get(`user-business/${p.id}/detail`),
-  reApprove: p => usePrivateApi().put(`user-business/${p.id}/reapprove`, p)
+  reApprove: p => usePrivateApi().put(`user-business/${p.id}/reapproved`, p)
 };
