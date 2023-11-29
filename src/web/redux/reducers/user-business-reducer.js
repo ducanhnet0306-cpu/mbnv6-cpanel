@@ -11,13 +11,13 @@ export const initialState = {
     id: 0
   },
   message: { ...DEFAULT_MSG },
-  deleteBusiness: {
-    loading: false,
-    message: { ...DEFAULT_MSG }
-  },
   userBusinessDetail: {
     loading: false,
     detail: {}
+  },
+  reApproved: {
+    message: { ...DEFAULT_MSG },
+    id: 0
   }
 };
 
@@ -122,45 +122,7 @@ function userBusinessReducer(state = initialState, action) {
         message: { ...DEFAULT_MSG }
       };
     }
-    case userBusinessAction.deleteUserBusiness.REQUEST: {
-      return {
-        ...state,
-        deleteBusiness: {
-          loading: true,
-          message: { ...DEFAULT_MSG }
-        }
-      };
-    }
-    case userBusinessAction.deleteUserBusiness.SUCCESS: {
-      return {
-        ...state,
-        deleteBusiness: {
-          loading: false,
-          message: { type: MSG_TYPES.SUCCESS, content: response.message }
-        }
-      };
-    }
-    case userBusinessAction.deleteUserBusiness.FAILURE: {
-      return {
-        ...state,
-        deleteBusiness: {
-          loading: false,
-          message: {
-            type: MSG_TYPES.ERROR,
-            content: error?.message
-          }
-        }
-      };
-    }
-    case userBusinessAction.CLEAN_MESSAGE_DELETE: {
-      return {
-        ...state,
-        deleteBusiness: {
-          loading: false,
-          message: { ...DEFAULT_MSG }
-        }
-      };
-    }
+
     case userBusinessAction.CLEAN_MESSAGE_UPDATE: {
       return {
         ...state,
@@ -194,6 +156,61 @@ function userBusinessReducer(state = initialState, action) {
         userBusinessDetail: {
           loading: false,
           detail: {}
+        }
+      };
+    }
+    // reApprove
+    case userBusinessAction.reApprove.REQUEST: {
+      return {
+        ...state,
+        reApproved: {
+          message: { ...DEFAULT_MSG },
+          id: 0
+        }
+      };
+    }
+    case userBusinessAction.reApprove.SUCCESS: {
+      const { id, success_response } = response;
+      return {
+        ...state,
+        reApproved: {
+          id: id,
+          message: {
+            type: MSG_TYPES.SUCCESS,
+            content: success_response?.message
+          }
+        }
+      };
+    }
+    case userBusinessAction.reApprove.FAILURE: {
+      return {
+        ...state,
+        reApproved: {
+          id: 0,
+          message: {
+            type: MSG_TYPES.ERROR,
+            content: error?.message
+          }
+        }
+      };
+    }
+    case userBusinessAction.CLEAN_MESSAGE_REAPPROVE: {
+      return {
+        ...state,
+        reApproved: {
+          ...state.reApproved,
+          message: { ...DEFAULT_MSG }
+        }
+      };
+    }
+
+    case userBusinessAction.RESET_REAPPROVE_ID: {
+      return {
+        ...state,
+        reApproved: {
+          ...state.reApproved,
+          id: 0,
+          message: { ...DEFAULT_MSG }
         }
       };
     }

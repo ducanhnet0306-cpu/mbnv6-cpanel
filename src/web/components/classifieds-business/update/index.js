@@ -273,8 +273,8 @@ const UpdateClassifiedsBusiness = () => {
         </Typography>
 
         <ImageWrapperUpdate>
-          {image === 'default_image' ? (
-            <ImageContentUpdate />
+          {image === '' ? (
+            <ImageContentUpdate src="/images/default_image.png" />
           ) : (
             <Link href={`${image}`}>
               <a target="_blank">
@@ -312,7 +312,9 @@ const UpdateClassifiedsBusiness = () => {
           </Typography>
 
           <Stack paddingLeft={4}>
-            <ImageContentSmall src={detail?.image ? detail?.image : ''} />
+            <ImageContentSmall
+              src={detail?.image ? detail?.image : '/images/default_image.png'}
+            />
           </Stack>
         </Stack>
 
