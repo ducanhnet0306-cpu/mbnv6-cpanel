@@ -28,6 +28,9 @@ export const userBusinessAction = {
   CLEAN_MESSAGE_REAPPROVE: 'USER_BUSINESS_CLEAN_MESSAGE_REAPPROVE',
   cleanMessageReApprove: () =>
     action(userBusinessAction.CLEAN_MESSAGE_REAPPROVE),
+
+  RESET_REAPPROVE_ID: 'USER_BUSINESS_RESET_REAPPROVE_ID',
+  resetReApproveId: () => action(userBusinessAction.RESET_REAPPROVE_ID),
   saga: {
     *watchAll() {
       const saga = userBusinessAction.saga;

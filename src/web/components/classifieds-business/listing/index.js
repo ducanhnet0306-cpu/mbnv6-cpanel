@@ -166,6 +166,7 @@ const ListingClassifiedsBusiness = () => {
       if (messageReApprove.type === MSG_TYPES.SUCCESS) {
         if (nextId !== 0) {
           handelLinkToUpdateClassifiedsBusiness(nextId);
+          dispatch(userBusinessAction.resetReApproveId());
         }
       }
     }

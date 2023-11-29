@@ -204,6 +204,17 @@ function userBusinessReducer(state = initialState, action) {
       };
     }
 
+    case userBusinessAction.RESET_REAPPROVE_ID: {
+      return {
+        ...state,
+        reApproved: {
+          ...state.reApproved,
+          id: 0,
+          message: { ...DEFAULT_MSG }
+        }
+      };
+    }
+
     default:
       return state;
   }
