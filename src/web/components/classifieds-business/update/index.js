@@ -69,6 +69,7 @@ const UpdateClassifiedsBusiness = () => {
   const [isDisable, setIsDisable] = useState(false);
   const [radioLogo, setRadioLogo] = useState(RadioSelected[0].value);
   const [radioName, setRadioName] = useState(RadioSelected[0].value);
+  const [isBack, setIsBack] = useState(true);
 
   useEffect(() => {
     return () => dispatch(userBusinessAction.cleanMessage());
@@ -140,6 +141,7 @@ const UpdateClassifiedsBusiness = () => {
           getNewDetailForPathname(idNext);
           resetLogoForm();
           resetNameForm();
+          setIsBack(true);
         }
       }
     }
@@ -200,6 +202,7 @@ const UpdateClassifiedsBusiness = () => {
 
   // Handle update
   const handleChangeStatusApproved = () => {
+    setIsBack(false);
     const isLogo = radioLogo === RadioSelected[0].value ? true : false;
     const isName = radioName === RadioSelected[0].value ? true : false;
     const params = {
@@ -520,6 +523,7 @@ const UpdateClassifiedsBusiness = () => {
       >
         <CustomButton
           content="Quay lại"
+          disabled={!isBack}
           theme="buttonBackSm"
           onClick={onBackToList}
         />
@@ -542,7 +546,8 @@ const UpdateClassifiedsBusiness = () => {
     isDisable,
     detailId,
     isMobile,
-    detail
+    detail,
+    isBack
   ]);
 
   return (
