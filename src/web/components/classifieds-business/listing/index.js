@@ -165,12 +165,7 @@ const ListingClassifiedsBusiness = () => {
       toast(content, { type, onClose });
       if (messageReApprove.type === MSG_TYPES.SUCCESS) {
         if (nextId !== 0) {
-          router.push({
-            pathname: '/classifieds-business/update',
-            hash: stringify({
-              id: nextId
-            })
-          });
+          handelLinkToUpdateClassifiedsBusiness(nextId);
         }
       }
     }
@@ -231,11 +226,11 @@ const ListingClassifiedsBusiness = () => {
     fetchData(data, 0, defaultLimit);
   };
 
-  const handelLinkToUpdateClassifiedsBusiness = item => {
+  const handelLinkToUpdateClassifiedsBusiness = idLink => {
     router.push({
       pathname: '/classifieds-business/update',
       hash: stringify({
-        id: item.id
+        id: idLink
       })
     });
   };
@@ -268,7 +263,7 @@ const ListingClassifiedsBusiness = () => {
           ) : (
             <CustomButton
               content="Duyệt"
-              onClick={() => handelLinkToUpdateClassifiedsBusiness(item)}
+              onClick={() => handelLinkToUpdateClassifiedsBusiness(item.id)}
             />
           )}
         </Stack>
