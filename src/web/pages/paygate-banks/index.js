@@ -1,4 +1,5 @@
 import {
+  Button,
   Dialog,
   DialogContent,
   DialogTitle,
@@ -13,6 +14,7 @@ import {
   Confirmation,
   CustomButton,
   DateFilterForm,
+  Modal,
   SelectFilter,
   SimpleTable
 } from 'components/common';
@@ -40,6 +42,8 @@ import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
 import CloseIcon from '@mui/icons-material/Close';
 import RequestCaptcha from 'components/paygate-banks/captcha';
 import LinkCustom from 'components/common/link-custom';
+import DetailTrans from 'components/paygate-banks/detail-trans';
+import { device } from 'styles/break-points';
 
 const defaultLimit = 100;
 const defaultSx = { width: 300, background: 'white' };
@@ -168,6 +172,8 @@ export default function PaygateBanks() {
   const [openCaptcha, setOpenCaptcha] = useState(false);
   const [openConfirmDelete, setOpenConfirmDelete] = useState(false);
   const [idDelete, setIdDelete] = useState();
+  const [openDetail, setOpenDetail] = useState();
+  const [detailById, setDetailById] = useState(0);
 
   const { control, reset, getValues, setValue, watch } = useForm({
     defaultValues: defaultValues,
@@ -318,6 +324,15 @@ export default function PaygateBanks() {
     return <LinkCustom url={ref} name={phone} />;
   };
 
+  // modal detail by tran_id
+
+  const handelOpenTrans = id => {
+    setOpenDetail(true);
+    setDetailById(id);
+  };
+  const openCloseDetail = () => {
+    setOpenDetail(false);
+  };
   const columns = [
     {
       id: 'index',
@@ -378,7 +393,30 @@ export default function PaygateBanks() {
       id: 'tran_id',
       label: 'Mã giao dịch',
       width: 120,
-      align: 'center'
+      align: 'center',
+      render: row => {
+        const { tran_id } = row;
+        return (
+          <>
+            {tran_id && (
+              <Button
+                disableElevation
+                disableRipple
+                sx={{
+                  backgroundColor: 'transparent',
+                  '&:hover': {
+                    backgroundColor: 'transparent'
+                  }
+                }}
+                focusRipple
+                onClick={() => handelOpenTrans(tran_id)}
+              >
+                {tran_id}
+              </Button>
+            )}
+          </>
+        );
+      }
     },
     {
       id: 'content',
@@ -659,6 +697,31 @@ export default function PaygateBanks() {
           open={openConfirmDelete}
           onConfirm={onConfirmDelete}
           onCancel={onCancelDelete}
+        />
+      )}
+
+      {openDetail && (
+        <Modal
+          isVisible={openDetail}
+          isShowButtonClose={true}
+          renderHeader={() => (
+            <BreadCrumb
+              options={[
+                { label: 'Cập nhật ngân hàng' },
+                { label: 'Chi tiết mã giao dịch' }
+              ]}
+            />
+          )}
+          onClose={openCloseDetail}
+          cssBody={`
+              ${device.down.sm`
+                max-width: px;
+              `}
+              max-width: 700px;
+            `}
+          renderContent={() => (
+            <DetailTrans isOpen={openDetail} id={detailById} />
+          )}
         />
       )}
     </>
