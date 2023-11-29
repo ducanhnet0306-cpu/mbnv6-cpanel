@@ -170,14 +170,14 @@ function userBusinessReducer(state = initialState, action) {
       };
     }
     case userBusinessAction.reApprove.SUCCESS: {
-      const { id, successResponse } = response;
+      const { id, success_response } = response;
       return {
         ...state,
         reApproved: {
           id: id,
           message: {
             type: MSG_TYPES.SUCCESS,
-            content: successResponse?.message
+            content: success_response?.message
           }
         }
       };

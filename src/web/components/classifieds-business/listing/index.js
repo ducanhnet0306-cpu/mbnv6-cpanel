@@ -34,7 +34,7 @@ import { userAction, userBusinessAction } from 'redux/actions';
 import { toast } from 'react-toastify';
 import { parse, stringify } from 'query-string';
 import { useRouter } from 'next/router';
-import { ButtonWrapper, ImageListing, ImageWrapperListing } from '../style';
+import { ImageListing, ImageWrapperListing } from '../style';
 
 const defaultSx = { width: 250, background: 'white' };
 const defaultLimit = 100;
@@ -66,7 +66,8 @@ const defaultValues = {
   offset: 0,
   limit: defaultLimit,
   date_type: DateTypes[0].value,
-  status_approved: StatusApprovedBusiness[1].value
+  status_approved: StatusApprovedBusiness[1].value,
+  key_date: 1
 };
 
 const ListingClassifiedsBusiness = () => {
@@ -117,6 +118,12 @@ const ListingClassifiedsBusiness = () => {
         ...defaultValues,
         ...paramsPath
       });
+      setRangeDate({
+        ...defaultRangeDate,
+        keyDate: paramsPath.key_date,
+        beginDate: paramsPath.start_date,
+        endDate: paramsPath.end_date
+      });
       fetchData(paramsPath, paramsPath.offset, defaultLimit);
     }
   }, []);
@@ -133,6 +140,7 @@ const ListingClassifiedsBusiness = () => {
     if (rangeDate) {
       setValue('start_date', rangeDate.beginDate);
       setValue('end_date', rangeDate.endDate);
+      setValue('key_date', rangeDate.keyDate);
     }
   }, [rangeDate]);
 
@@ -181,9 +189,9 @@ const ListingClassifiedsBusiness = () => {
       keyword_type: params?.keyword_type,
       date_type: params?.date_type,
       status_approved: params?.status_approved,
-
       offset: offset,
-      limit: limit
+      limit: limit,
+      key_date: params?.key_date
     };
 
     const newParams =
