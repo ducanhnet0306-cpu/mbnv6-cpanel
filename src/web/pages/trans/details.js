@@ -1,25 +1,14 @@
 import { useEffect } from 'react';
-import {
-  Paper,
-  Stack,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableRow
-} from '@mui/material';
+import { Paper, Stack, Table, TableContainer } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { MainContent } from 'components/layout/common';
 import { paygateAction, transAction } from 'redux/actions';
-import { useRouter } from 'next/router';
 import { toast } from 'react-toastify';
 import { formatCurrency, formatDateTime } from 'utils';
 import { getTranTypes } from 'utils/util';
+import RowDetailTrans from 'components/trans/row-detail';
 
 const GetTransaction = ({ isOpen = false, id = 0 }) => {
-  // Init.
-  const router = useRouter();
-
   const dispatch = useDispatch();
 
   const {
@@ -52,6 +41,64 @@ const GetTransaction = ({ isOpen = false, id = 0 }) => {
     dispatch(transAction.getTransaction.request(id));
   };
 
+  const leftItems = [
+    { title: 'Mã GD', content: result?.code },
+    {
+      title: 'Ngày GD',
+      content: result?.tran_date && formatDateTime(result.tran_date)
+    },
+    {
+      title: 'Ngày NH',
+      content: result?.bank_date && formatDateTime(result.bank_date)
+    },
+    { title: 'Mã ngân hàng', content: result?.bank_code },
+    { title: 'Mã HĐ', content: result?.invoice_code },
+    {
+      title: 'Số tiền',
+      content: result?.total && formatCurrency(result.total)
+    },
+    { title: 'Diễn giải', content: result?.description },
+    { title: 'Đã xuất VAT', content: result?.is_vat },
+    { title: 'Đã hoàn tiền', content: result?.is_refunded }
+  ];
+
+  const RightTopItems = [
+    {
+      title: 'Loại GD',
+      content: result?.tran_type_id && getTranTypes(result.tran_type_id)
+    },
+    { title: 'Cổng thanh toán', content: walletPaygate?.name ?? '' },
+    { title: 'TKC', content: result?.amount && formatCurrency(result.amount) },
+    { title: 'KM', content: result?.bonus && formatCurrency(result.bonus) }
+  ];
+
+  const RightCenterItems = [
+    { title: 'Từ TK', content: result?.from_account_no },
+    { title: 'Đến TK', content: result?.to_account_no }
+  ];
+
+  const balanceAmounts = [
+    {
+      title: 'Số dư',
+      content:
+        result?.from_balance_amount &&
+        formatCurrency(result.from_balance_amount)
+    },
+    {
+      title: 'Số dư',
+      content:
+        result?.to_balance_amount && formatCurrency(result.to_balance_amount)
+    }
+  ];
+
+  const creates = [
+    {
+      title: 'Ngày tạo',
+      content: result?.created && formatDateTime(result.created)
+    },
+    { title: 'Người tạo', content: result?.created_by ? result.created_by : '' }
+  ];
+
   // Render.
   return (
     <>
@@ -60,116 +107,21 @@ const GetTransaction = ({ isOpen = false, id = 0 }) => {
           {result && (
             <Stack direction="row" spacing="3%">
               <Stack>
-                <TableContainer component={Paper}>
-                  <TableContainer>
-                    <TableBody>
-                      <TableRow>
-                        <TableCell>Mã GD</TableCell>
-                        <TableCell>{result.code}</TableCell>
-                      </TableRow>
-                      <TableRow>
-                        <TableCell>Ngày GD</TableCell>
-                        <TableCell>
-                          {formatDateTime(result.tran_date)}
-                        </TableCell>
-                      </TableRow>
-                      <TableRow>
-                        <TableCell>Ngày NH</TableCell>
-                        <TableCell>
-                          {formatDateTime(result.bank_date)}
-                        </TableCell>
-                      </TableRow>
-                      <TableRow>
-                        <TableCell>Mã ngân hàng</TableCell>
-                        <TableCell>{result.bank_code}</TableCell>
-                      </TableRow>
-                      <TableRow>
-                        <TableCell>Mã HĐ</TableCell>
-                        <TableCell>{result.invoice_code}</TableCell>
-                      </TableRow>
-                      <TableRow>
-                        <TableCell>Số tiền</TableCell>
-                        <TableCell>{formatCurrency(result.total)}</TableCell>
-                      </TableRow>
-                      <TableRow>
-                        <TableCell>Diễn giải</TableCell>
-                        <TableCell>{result.description}</TableCell>
-                      </TableRow>
-                      <TableRow>
-                        <TableCell>Đã xuất VAT</TableCell>
-                        <TableCell>{result.is_vat}</TableCell>
-                      </TableRow>
-                      <TableRow>
-                        <TableCell>Đã hoàn tiền</TableCell>
-                        <TableCell>{result.is_refunded}</TableCell>
-                      </TableRow>
-                    </TableBody>
-                  </TableContainer>
-                </TableContainer>
+                <RowDetailTrans items={leftItems} />
               </Stack>
 
               <Stack direction="column" spacing={2}>
                 <Stack>
-                  <TableContainer component={Paper}>
-                    <Table>
-                      <TableBody>
-                        <TableRow>
-                          <TableCell>Loại GD</TableCell>
-                          <TableCell>
-                            {getTranTypes(result.tran_type_id)}
-                          </TableCell>
-                        </TableRow>
-                        <TableRow>
-                          <TableCell>Cổng thanh toán</TableCell>
-                          <TableCell>{walletPaygate?.name ?? ''}</TableCell>
-                        </TableRow>
-                        <TableRow>
-                          <TableCell>TKC</TableCell>
-                          <TableCell>{formatCurrency(result.amount)}</TableCell>
-                        </TableRow>
-                        <TableRow>
-                          <TableCell>KM</TableCell>
-                          <TableCell>{formatCurrency(result.bonus)}</TableCell>
-                        </TableRow>
-                      </TableBody>
-                    </Table>
-                  </TableContainer>
+                  <RowDetailTrans items={RightTopItems} />
                 </Stack>
 
                 <TableContainer component={Paper}>
                   <Stack direction="row">
                     <Stack>
-                      <Table>
-                        <TableBody>
-                          <TableRow>
-                            <TableCell>Từ TK</TableCell>
-                            <TableCell>{result.from_account_no}</TableCell>
-                          </TableRow>
-                          <TableRow>
-                            <TableCell>Đến TK</TableCell>
-                            <TableCell>{result.to_account_no}</TableCell>
-                          </TableRow>
-                        </TableBody>
-                      </Table>
+                      <RowDetailTrans items={RightCenterItems} isBody={true} />
                     </Stack>
-
                     <Stack>
-                      <Table>
-                        <TableBody>
-                          <TableRow>
-                            <TableCell>Số dư</TableCell>
-                            <TableCell>
-                              {formatCurrency(result.from_balance_amount)}
-                            </TableCell>
-                          </TableRow>
-                          <TableRow>
-                            <TableCell>Số dư</TableCell>
-                            <TableCell>
-                              {formatCurrency(result.to_balance_amount)}
-                            </TableCell>
-                          </TableRow>
-                        </TableBody>
-                      </Table>
+                      <RowDetailTrans items={balanceAmounts} isBody={true} />
                     </Stack>
                   </Stack>
                 </TableContainer>
@@ -177,18 +129,7 @@ const GetTransaction = ({ isOpen = false, id = 0 }) => {
                 <Stack>
                   <TableContainer component={Paper}>
                     <Table>
-                      <TableBody>
-                        <TableRow>
-                          <TableCell>Ngày tạo</TableCell>
-                          <TableCell>
-                            {formatDateTime(result.created)}
-                          </TableCell>
-                        </TableRow>
-                        <TableRow>
-                          <TableCell>Người tạo</TableCell>
-                          <TableCell>{result.created_by}</TableCell>
-                        </TableRow>
-                      </TableBody>
+                      <RowDetailTrans items={creates} isBody={true} />
                     </Table>
                   </TableContainer>
                 </Stack>
