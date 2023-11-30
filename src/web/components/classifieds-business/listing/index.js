@@ -7,6 +7,7 @@ import {
 } from '@mui/material';
 import {
   BackdropLoading,
+  ComboBox,
   Confirmation,
   CustomButton,
   DateFilterForm,
@@ -35,6 +36,7 @@ import { toast } from 'react-toastify';
 import { parse, stringify } from 'query-string';
 import { useRouter } from 'next/router';
 import { ImageListing, ImageWrapperListing } from '../style';
+import { $$ } from 'prettier';
 
 const defaultSx = { width: 250, background: 'white' };
 const defaultLimit = 100;
@@ -86,7 +88,7 @@ const ListingClassifiedsBusiness = () => {
   const [nVCS, setNVCS] = useState([]);
   const [rangeDate, setRangeDate] = useState(defaultRangeDate);
   const [openReApprove, setOpenReApprove] = useState(false);
-  const [idReApprove, setIdApprove] = useState();
+  const [approve, setApprove] = useState();
 
   const {
     control,
@@ -131,7 +133,7 @@ const ListingClassifiedsBusiness = () => {
   // Groups for key filter
   useEffect(() => {
     const result = compactCpanels.map(item => {
-      return { label: item.user_name, value: item.id };
+      return { name: item.user_name, id: item.id };
     });
     setNVCS([...result]);
   }, [compactCpanels]);
@@ -236,8 +238,8 @@ const ListingClassifiedsBusiness = () => {
     });
   };
 
-  const handelReApprove = id => {
-    setIdApprove(id);
+  const handelReApprove = item => {
+    setApprove(item);
     setOpenReApprove(true);
   };
 
@@ -247,7 +249,7 @@ const ListingClassifiedsBusiness = () => {
 
   const onConfirmReApprove = () => {
     const param = {
-      id: idReApprove
+      id: approve?.id
     };
     dispatch(userBusinessAction.reApprove.request(param));
   };
@@ -259,7 +261,7 @@ const ListingClassifiedsBusiness = () => {
           {item?.is_approved ? (
             <CustomButton
               content="Duyệt lại"
-              onClick={() => handelReApprove(item.id)}
+              onClick={() => handelReApprove(item)}
             />
           ) : (
             <CustomButton
@@ -338,17 +340,17 @@ const ListingClassifiedsBusiness = () => {
   const renderTypeOfKeyWork = useMemo(
     () => {
       return (
-        <FormControl
-          sx={!isMobile ? defaultSx : defaultMaxSx}
-          size={defaultSize}
-        >
-          <Controller
-            name="keyword"
-            control={control}
-            render={({ field }) => {
-              return (
-                <>
-                  {watch('keyword_type') === 'phone' ? (
+        <>
+          {watch('keyword_type') === 'phone' ? (
+            <FormControl
+              sx={!isMobile ? defaultSx : defaultMaxSx}
+              size={defaultSize}
+            >
+              <Controller
+                name="keyword"
+                control={control}
+                render={({ field }) => {
+                  return (
                     <PhoneInput
                       {...field}
                       id="keyword"
@@ -358,21 +360,24 @@ const ListingClassifiedsBusiness = () => {
                       error={!!errors.keyword}
                       helperText={errors.keyword ? errors.keyword?.message : ''}
                     />
-                  ) : (
-                    <SelectFilter
-                      label="NVCS"
-                      value={watch('keyword')}
-                      onChange={v => setValue('keyword', v)}
-                      dataSource={nVCS}
-                      sx={!isMobile ? defaultSx : defaultMaxSx}
-                      size={defaultSize}
-                    />
-                  )}
-                </>
-              );
-            }}
-          />
-        </FormControl>
+                  );
+                }}
+              />
+            </FormControl>
+          ) : (
+            <ComboBox
+              labelAttribute="name"
+              valueAttribute="id"
+              options={nVCS}
+              label="NVCS"
+              isOptionEqualToValue={(option, value) => option.id === value.id}
+              onChange={v => setValue('keyword', v)}
+              value={watch('keyword')}
+              sx={!isMobile ? defaultSx : defaultMaxSx}
+              size={defaultSize}
+            />
+          )}
+        </>
       );
     },
     [watch('keyword_type'), isMobile, defaultValues, watch('keyword')],
@@ -445,7 +450,10 @@ const ListingClassifiedsBusiness = () => {
               <SelectFilter
                 label="Loại từ khóa"
                 value={watch('keyword_type')}
-                onChange={v => setValue('keyword_type', v)}
+                onChange={v => {
+                  setValue('keyword_type', v);
+                  setValue('keyword', '');
+                }}
                 dataSource={keyword_types}
                 sx={!isMobile ? defaultSx : defaultMaxSx}
                 size={defaultSize}
@@ -520,7 +528,19 @@ const ListingClassifiedsBusiness = () => {
 
       {openReApprove && (
         <Confirmation
-          content={`Bạn chắc chắn muốn duyệt lại thông tin?`}
+          content={
+            approve?.is_approved && approve?.is_invalid ? (
+              `Bạn có chắc muốn duyệt lại thông tin doanh nghiệp ${approve?.name}?`
+            ) : (
+              <div>
+                Bạn có chắc muốn duyệt lại thông tin doanh nghiệp
+                {' ' + approve?.name}?
+                <br />
+                Việc này sẽ xóa đi thông tin của doanh nghiệp ở chi tiết tin
+                đăng.
+              </div>
+            )
+          }
           open={openReApprove}
           onConfirm={onConfirmReApprove}
           onCancel={onCancelReApprove}
