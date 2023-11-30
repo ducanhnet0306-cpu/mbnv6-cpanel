@@ -36,6 +36,7 @@ import { toast } from 'react-toastify';
 import { parse, stringify } from 'query-string';
 import { useRouter } from 'next/router';
 import { ImageListing, ImageWrapperListing } from '../style';
+import { $$ } from 'prettier';
 
 const defaultSx = { width: 250, background: 'white' };
 const defaultLimit = 100;
@@ -87,7 +88,7 @@ const ListingClassifiedsBusiness = () => {
   const [nVCS, setNVCS] = useState([]);
   const [rangeDate, setRangeDate] = useState(defaultRangeDate);
   const [openReApprove, setOpenReApprove] = useState(false);
-  const [idReApprove, setIdApprove] = useState();
+  const [approve, setApprove] = useState();
 
   const {
     control,
@@ -237,8 +238,8 @@ const ListingClassifiedsBusiness = () => {
     });
   };
 
-  const handelReApprove = id => {
-    setIdApprove(id);
+  const handelReApprove = item => {
+    setApprove(item);
     setOpenReApprove(true);
   };
 
@@ -248,7 +249,7 @@ const ListingClassifiedsBusiness = () => {
 
   const onConfirmReApprove = () => {
     const param = {
-      id: idReApprove
+      id: approve?.id
     };
     dispatch(userBusinessAction.reApprove.request(param));
   };
@@ -260,7 +261,7 @@ const ListingClassifiedsBusiness = () => {
           {item?.is_approved ? (
             <CustomButton
               content="Duyệt lại"
-              onClick={() => handelReApprove(item.id)}
+              onClick={() => handelReApprove(item)}
             />
           ) : (
             <CustomButton
@@ -527,7 +528,20 @@ const ListingClassifiedsBusiness = () => {
 
       {openReApprove && (
         <Confirmation
-          content={`Bạn chắc chắn muốn duyệt lại thông tin?`}
+          content={
+            approve?.is_approved && approve?.is_invalid ? (
+              `Bạn có chắc muốn duyệt lại thông tin doanh nghiệp
+                ${approve?.name}?`
+            ) : (
+              <div>
+                Bạn có chắc muốn duyệt lại thông tin doanh nghiệp
+                {approve?.name}?
+                <br />
+                Việc này sẽ xóa đi thông tin của doanh nghiệp ở chi tiết tin
+                đăng
+              </div>
+            )
+          }
           open={openReApprove}
           onConfirm={onConfirmReApprove}
           onCancel={onCancelReApprove}
