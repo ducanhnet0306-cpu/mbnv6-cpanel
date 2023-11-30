@@ -7,6 +7,7 @@ import {
 } from '@mui/material';
 import {
   BackdropLoading,
+  ComboBox,
   Confirmation,
   CustomButton,
   DateFilterForm,
@@ -131,7 +132,7 @@ const ListingClassifiedsBusiness = () => {
   // Groups for key filter
   useEffect(() => {
     const result = compactCpanels.map(item => {
-      return { label: item.user_name, value: item.id };
+      return { name: item.user_name, id: item.id };
     });
     setNVCS([...result]);
   }, [compactCpanels]);
@@ -338,17 +339,17 @@ const ListingClassifiedsBusiness = () => {
   const renderTypeOfKeyWork = useMemo(
     () => {
       return (
-        <FormControl
-          sx={!isMobile ? defaultSx : defaultMaxSx}
-          size={defaultSize}
-        >
-          <Controller
-            name="keyword"
-            control={control}
-            render={({ field }) => {
-              return (
-                <>
-                  {watch('keyword_type') === 'phone' ? (
+        <>
+          {watch('keyword_type') === 'phone' ? (
+            <FormControl
+              sx={!isMobile ? defaultSx : defaultMaxSx}
+              size={defaultSize}
+            >
+              <Controller
+                name="keyword"
+                control={control}
+                render={({ field }) => {
+                  return (
                     <PhoneInput
                       {...field}
                       id="keyword"
@@ -358,21 +359,24 @@ const ListingClassifiedsBusiness = () => {
                       error={!!errors.keyword}
                       helperText={errors.keyword ? errors.keyword?.message : ''}
                     />
-                  ) : (
-                    <SelectFilter
-                      label="NVCS"
-                      value={watch('keyword')}
-                      onChange={v => setValue('keyword', v)}
-                      dataSource={nVCS}
-                      sx={!isMobile ? defaultSx : defaultMaxSx}
-                      size={defaultSize}
-                    />
-                  )}
-                </>
-              );
-            }}
-          />
-        </FormControl>
+                  );
+                }}
+              />
+            </FormControl>
+          ) : (
+            <ComboBox
+              labelAttribute="name"
+              valueAttribute="id"
+              options={nVCS}
+              label="NVCS"
+              isOptionEqualToValue={(option, value) => option.id === value.id}
+              onChange={v => setValue('keyword', v)}
+              value={watch('keyword')}
+              sx={!isMobile ? defaultSx : defaultMaxSx}
+              size={defaultSize}
+            />
+          )}
+        </>
       );
     },
     [watch('keyword_type'), isMobile, defaultValues, watch('keyword')],
@@ -445,7 +449,10 @@ const ListingClassifiedsBusiness = () => {
               <SelectFilter
                 label="Loại từ khóa"
                 value={watch('keyword_type')}
-                onChange={v => setValue('keyword_type', v)}
+                onChange={v => {
+                  setValue('keyword_type', v);
+                  setValue('keyword', '');
+                }}
                 dataSource={keyword_types}
                 sx={!isMobile ? defaultSx : defaultMaxSx}
                 size={defaultSize}
