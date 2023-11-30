@@ -9,7 +9,8 @@ const initialState = {
   filterPaygateBanks: { ...apiState },
   updatePaygateBank: { ...apiState },
   deletePaygateBank: { ...apiState },
-  refresh: false
+  refresh: false,
+  updateApproved: { ...apiState }
 };
 
 export default function paygateBankReducer(state = initialState, action) {
@@ -145,6 +146,49 @@ export default function paygateBankReducer(state = initialState, action) {
           }
         },
         refresh: false
+      };
+    }
+    // Update
+    case paygateBankAction.updateApproved.REQUEST: {
+      return {
+        ...state,
+        updateApproved: { ...apiState, loading: true }
+      };
+    }
+    case paygateBankAction.updateApproved.SUCCESS: {
+      return {
+        ...state,
+        updateApproved: {
+          ...state.updateApproved,
+          loading: false,
+          message: {
+            type: MSG_TYPES.SUCCESS,
+            content: response?.message
+          }
+        }
+      };
+    }
+    case paygateBankAction.updateApproved.FAILURE: {
+      return {
+        ...state,
+        updateApproved: {
+          ...state.updateApproved,
+          loading: false,
+          message: {
+            type: MSG_TYPES.ERROR,
+            content: error?.message
+          }
+        }
+      };
+    }
+
+    case paygateBankAction.CLEAN_MESSAGE_UPDATE_APPROVED: {
+      return {
+        ...state,
+        updateApproved: {
+          ...state.updateApproved,
+          message: { ...DEFAULT_MSG }
+        }
       };
     }
 

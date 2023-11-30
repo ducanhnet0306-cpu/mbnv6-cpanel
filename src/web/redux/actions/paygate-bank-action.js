@@ -16,7 +16,12 @@ export const paygateBankAction = {
   },
   CLEAR_MESSAGE: 'PAYGATE_TRANFERS_CLEAR_MESSAGE',
   clearMessage: () => action(paygateBankAction.CLEAR_MESSAGE, {}),
-
+  updateApproved: {
+    ...createRequestTypes('PAYGATE_BANK_UPDATE_APPROVED')
+  },
+  CLEAN_MESSAGE_UPDATE_APPROVED: 'PAYGATE_BANK_CLEAN_MESSAGE_UPDATE_APPROVED',
+  cleanMessageUpdateApproved: () =>
+    action(paygateBankAction.CLEAN_MESSAGE_UPDATE_APPROVED),
   saga: {
     *watchAll() {
       const saga = paygateBankAction.saga;
@@ -24,7 +29,8 @@ export const paygateBankAction = {
         saga.watchFilterPaygateBank,
         saga.watchEditPaygateBank,
         saga.watchGetTotalPaygateBank,
-        saga.watchDeletePaygateBank
+        saga.watchDeletePaygateBank,
+        saga.watchUpdateApproved
       ];
       yield utilAction.watchAll(items);
     },
@@ -51,6 +57,9 @@ export const paygateBankAction = {
         paygateBankAction.deletePaygateBank.REQUEST,
         deletePaygateBank
       );
+    },
+    *watchUpdateApproved() {
+      yield takeEvery(paygateBankAction.updateApproved.REQUEST, updateApproved);
     }
   }
 };
@@ -73,4 +82,9 @@ const getTotalPaygateBank = utilAction.bind(
 const deletePaygateBank = utilAction.bind(
   paygateBankAction.deletePaygateBank,
   paygateBankService.deletePaygateBank
+);
+
+const updateApproved = utilAction.bind(
+  paygateBankAction.updateApproved,
+  paygateBankService.updateApproved
 );

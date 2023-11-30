@@ -9,7 +9,7 @@ import {
   Dialog
 } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
-import { stringify } from 'query-string';
+import { parse, stringify } from 'query-string';
 import {
   BackdropLoading,
   DateFilterForm,
@@ -29,7 +29,6 @@ import {
   formatCurrency,
   formatDateTime,
   getTranTypes,
-  parseHashLocation,
   websites,
   defaultDateTimeFormat
 } from 'utils';
@@ -107,7 +106,6 @@ const defaultRangeDate = {
 };
 
 const defaultValues = {
-  site_id: 1,
   code: '',
   phone: '',
   code_type: codeTypes[0].value,
@@ -162,14 +160,38 @@ const GetTransactions = () => {
   const [paygates, setPaygates] = useState([]);
 
   // Effects.
-  useEffect(() => {
-    if (location.hash) {
-      let { phone, site_id } = parseHashLocation(location.hash, ['phone']);
-      setValue('phone', phone);
-      setValue('site_id', site_id || 1);
-    }
+  // useEffect(() => {
+  //   if (location.hash) {
+  //     let { phone, site_id } = parseHashLocation(location.hash, ['phone']);
+  //     setValue('phone', phone);
+  //     setValue('site_id', site_id || 1);
+  //   }
 
-    return () => (isFirstLoad = true);
+  //   return () => (isFirstLoad = true);
+  // }, []);
+
+  // clear message getTransactions
+  useEffect(() => {
+    return () => dispatch(transAction.clearMessageGetTransactions());
+  }, []);
+
+  // Get data form page Paygate-banks
+  useEffect(() => {
+    const paramsPath = parse(location.hash, {
+      parseNumbers: true
+    });
+    if (Object.entries(paramsPath).length > 0) {
+      reset({
+        ...defaultValues,
+        ...paramsPath,
+        manage_data: getValues('manage_data'),
+        start_date: defaultRangeDate.beginDate,
+        end_date: defaultRangeDate.endDate,
+        date_type: watch('date_type'),
+        site_id: watch('site_id')
+      });
+      handleGet();
+    }
   }, []);
 
   useEffect(() => {
@@ -232,7 +254,6 @@ const GetTransactions = () => {
       undefined,
       { shallow: true }
     );
-
     GetTransactions(params);
   }
 
@@ -495,14 +516,15 @@ const GetTransactions = () => {
             <Controller
               name="site_id"
               control={control}
-              render={({ field }) => (
+              render={({ field: { value, name, ref, onChange } }) => (
                 <TextField
-                  {...field}
                   select
-                  id={field.name}
-                  label="Site"
-                  size="small"
                   sx={{ width: 250 }}
+                  id={name}
+                  size="small"
+                  value={value}
+                  onChange={onChange}
+                  label="Site"
                   defaultValue={websites[0].value}
                   error={!!errors.site_id}
                   helperText={errors.site_id ? errors.site_id?.message : ''}
