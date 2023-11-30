@@ -530,15 +530,15 @@ const ListingClassifiedsBusiness = () => {
         <Confirmation
           content={
             approve?.is_approved && approve?.is_invalid ? (
-              `Bạn có chắc muốn duyệt lại thông tin doanh nghiệp
+              `Bạn có chắc muốn duyệt lại thông tin doanh nghiệp 
                 ${approve?.name}?`
             ) : (
               <div>
                 Bạn có chắc muốn duyệt lại thông tin doanh nghiệp
-                {approve?.name}?
+                {' ' + approve?.name}?
                 <br />
                 Việc này sẽ xóa đi thông tin của doanh nghiệp ở chi tiết tin
-                đăng
+                đăng.
               </div>
             )
           }
