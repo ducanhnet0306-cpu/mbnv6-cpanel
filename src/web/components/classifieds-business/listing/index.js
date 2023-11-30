@@ -530,8 +530,7 @@ const ListingClassifiedsBusiness = () => {
         <Confirmation
           content={
             approve?.is_approved && approve?.is_invalid ? (
-              `Bạn có chắc muốn duyệt lại thông tin doanh nghiệp 
-                ${approve?.name}?`
+              `Bạn có chắc muốn duyệt lại thông tin doanh nghiệp ${approve?.name}?`
             ) : (
               <div>
                 Bạn có chắc muốn duyệt lại thông tin doanh nghiệp
