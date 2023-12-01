@@ -168,7 +168,7 @@ const GetTransactions = () => {
   // Get data form page Paygate-banks
   useEffect(() => {
     const paramsPath = parseHashLocation(location.hash, ['phone']);
-    console.log('paramsPath >>>', paramsPath);
+
     if (Object.entries(paramsPath).length > 0) {
       reset({
         ...defaultValues,
