@@ -52,12 +52,15 @@ const GetTransaction = ({ isOpen = false, id = 0 }) => {
       content: result?.bank_date && formatDateTime(result.bank_date)
     },
     { title: 'Mã ngân hàng', content: result?.bank_code },
-    { title: 'Mã HĐ', content: result?.invoice_code },
+    {
+      title: 'Mã HĐ',
+      content: result?.invoice_code ? result.invoice_code : ''
+    },
     {
       title: 'Số tiền',
       content: result?.total && formatCurrency(result.total)
     },
-    { title: 'Diễn giải', content: result?.description },
+    { title: 'Diễn giải', content: result?.description, bigText: true },
     { title: 'Đã xuất VAT', content: result?.is_vat },
     { title: 'Đã hoàn tiền', content: result?.is_refunded }
   ];
@@ -65,11 +68,14 @@ const GetTransaction = ({ isOpen = false, id = 0 }) => {
   const RightTopItems = [
     {
       title: 'Loại GD',
-      content: result?.tran_type_id && getTranTypes(result.tran_type_id)
+      content: result?.tran_type_id ? getTranTypes(result.tran_type_id) : ''
     },
     { title: 'Cổng thanh toán', content: walletPaygate?.name ?? '' },
-    { title: 'TKC', content: result?.amount && formatCurrency(result.amount) },
-    { title: 'KM', content: result?.bonus && formatCurrency(result.bonus) }
+    {
+      title: 'TKC',
+      content: result?.amount ? formatCurrency(result.amount) : ''
+    },
+    { title: 'KM', content: result?.bonus ? formatCurrency(result.bonus) : '' }
   ];
 
   const RightCenterItems = [
@@ -106,11 +112,11 @@ const GetTransaction = ({ isOpen = false, id = 0 }) => {
         <MainContent>
           {result && (
             <Stack direction="row" spacing="3%">
-              <Stack>
+              <Stack width={'50%'}>
                 <RowDetailTrans items={leftItems} />
               </Stack>
 
-              <Stack direction="column" spacing={2}>
+              <Stack direction="column" spacing={2} width={'50%'}>
                 <Stack>
                   <RowDetailTrans items={RightTopItems} />
                 </Stack>
