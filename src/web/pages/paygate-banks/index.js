@@ -16,6 +16,7 @@ import {
   DateFilterForm,
   Modal,
   SelectFilter,
+  SimpleButtonGroup,
   SimpleTable
 } from 'components/common';
 import { tenDaysAgo } from 'components/common/date-filter/date';
@@ -23,7 +24,7 @@ import { Box, BreadCrumb, Page } from 'components/layout/common';
 import { useIsMobile } from 'hooks';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
-import { parse, stringify } from 'query-string';
+import { stringify } from 'query-string';
 import { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
@@ -115,11 +116,11 @@ const statusPaid = [
   },
   {
     value: 1,
-    label: 'Đã thanh toán'
+    label: 'Đã nạp'
   },
   {
     value: 2,
-    label: 'Chưa thanh toán'
+    label: 'Chưa nạp'
   }
 ];
 
@@ -311,8 +312,7 @@ export default function PaygateBanks() {
     setOpenConfirmDelete(false);
   };
 
-  const PhoneView = ({ item }) => {
-    const { phone } = item;
+  const PhoneView = ({ phone }) => {
     const dataFilter = JSON.parse(
       localStorage.getItem(FilterKeys.PaygateBanks)
     );
@@ -320,6 +320,7 @@ export default function PaygateBanks() {
       ...dataFilter,
       phone
     };
+
     const ref = '/trans#' + stringify(params);
     return <LinkCustom url={ref} name={phone} />;
   };
@@ -333,6 +334,26 @@ export default function PaygateBanks() {
   const openCloseDetail = () => {
     setOpenDetail(false);
   };
+
+  const buttonGroup = row => {
+    const { id, is_approved, is_deleted, is_paid } = row;
+    const button = [];
+
+    if (!is_deleted && !is_paid) {
+      button.push({
+        nameButton: 'Xóa',
+        onClick: () => handleDeletePaygateBank(id)
+      });
+    }
+    if (!is_approved) {
+      button.unshift({
+        nameButton: 'Chi tiết',
+        onClick: () => router.push(router.pathname + '/edit#id=' + id)
+      });
+    }
+    return button;
+  };
+
   const columns = [
     {
       id: 'index',
@@ -346,7 +367,7 @@ export default function PaygateBanks() {
       label: 'Số điện thoại',
       width: 110,
       render: row => {
-        return <>{row?.phone && <PhoneView item={row} />}</>;
+        return <>{row?.phone && <PhoneView phone={row.phone} />}</>;
       }
     },
     {
@@ -442,21 +463,19 @@ export default function PaygateBanks() {
         const { is_paid, id, is_deleted, is_approved } = row;
         return (
           <Stack spacing={2} direction="row" justifyContent="flex-end">
-            {!is_approved && (
+            {!is_approved ? (
               <CustomButton
                 content="Duyệt"
                 onClick={() => handleApproved(id)}
               />
-            )}
-            <CustomButton
-              content="Chi tiết"
-              onClick={() => router.push(router.pathname + '/edit#id=' + id)}
-            />
-            {!is_deleted && !is_paid && (
+            ) : (
               <CustomButton
-                content="Xóa"
-                onClick={() => handleDeletePaygateBank(id)}
+                content="Chi tiết"
+                onClick={() => router.push(router.pathname + '/edit#id=' + id)}
               />
+            )}
+            {(!is_approved || (!is_deleted && !is_paid)) && (
+              <SimpleButtonGroup buttonGroup={buttonGroup(row)} />
             )}
           </Stack>
         );
@@ -717,7 +736,7 @@ export default function PaygateBanks() {
               ${device.down.sm`
                 max-width: px;
               `}
-              max-width: 700px;
+              max-width: 750px;
             `}
           renderContent={() => (
             <DetailTrans isOpen={openDetail} id={detailById} />

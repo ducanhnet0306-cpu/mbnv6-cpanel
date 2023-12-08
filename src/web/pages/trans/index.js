@@ -30,7 +30,8 @@ import {
   formatDateTime,
   getTranTypes,
   websites,
-  defaultDateTimeFormat
+  defaultDateTimeFormat,
+  parseHashLocation
 } from 'utils';
 import { toast } from 'react-toastify';
 import GetTransaction from './details';
@@ -100,7 +101,7 @@ const renderTranType = tranTypeId => {
 
 const defaultRangeDate = {
   error: false,
-  keyDate: DATE_RANGE_TYPES.TEN_DAYS,
+  keyDate: DATE_RANGE_TYPES.THIRTY_DAYS,
   beginDate: formatDateTime(tenDaysAgo, dateOnlyFormat), // Ngày default cho ô Ngày bắt đầu
   endDate: formatDateTime(new Date(), dateOnlyFormat) // Ngày default cho ô Ngày ngày kết thúc
 };
@@ -115,7 +116,7 @@ const defaultValues = {
   date_type: dateTypes[0].value,
   start_date: '',
   end_date: '',
-  key_date: DATE_RANGE_TYPES.TEN_DAYS,
+  key_date: DATE_RANGE_TYPES.THIRTY_DAYS,
   manage_data: { manage_id: NaN },
   site_id: websites[0].value
 };
@@ -159,17 +160,6 @@ const GetTransactions = () => {
 
   const [paygates, setPaygates] = useState([]);
 
-  // Effects.
-  // useEffect(() => {
-  //   if (location.hash) {
-  //     let { phone, site_id } = parseHashLocation(location.hash, ['phone']);
-  //     setValue('phone', phone);
-  //     setValue('site_id', site_id || 1);
-  //   }
-
-  //   return () => (isFirstLoad = true);
-  // }, []);
-
   // clear message getTransactions
   useEffect(() => {
     return () => dispatch(transAction.clearMessageGetTransactions());
@@ -177,18 +167,16 @@ const GetTransactions = () => {
 
   // Get data form page Paygate-banks
   useEffect(() => {
-    const paramsPath = parse(location.hash, {
-      parseNumbers: true
-    });
+    const paramsPath = parseHashLocation(location.hash, ['phone']);
+
     if (Object.entries(paramsPath).length > 0) {
       reset({
         ...defaultValues,
         ...paramsPath,
         manage_data: getValues('manage_data'),
-        start_date: defaultRangeDate.beginDate,
-        end_date: defaultRangeDate.endDate,
         date_type: watch('date_type'),
-        site_id: watch('site_id')
+        site_id: watch('site_id'),
+        paygate_id: 0
       });
       handleGet();
     }
@@ -770,7 +758,7 @@ const GetTransactions = () => {
               ${device.down.sm`
                 max-width: px;
               `}
-              max-width: 700px;
+              max-width: 750px;
             `}
         renderContent={() =>
           openModal ? (

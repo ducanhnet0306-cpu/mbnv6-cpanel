@@ -44,7 +44,7 @@ const DetailTrans = ({ isOpen = false, id = 0 }) => {
       title: 'Số tiền',
       content: result?.total && formatCurrency(result.total)
     },
-    { title: 'Diễn giải', content: result?.description },
+    { title: 'Diễn giải', content: result?.description, bigText: true },
     { title: 'Đã xuất VAT', content: result?.is_vat },
     { title: 'Đã hoàn tiền', content: result?.is_refunded }
   ];
@@ -92,11 +92,11 @@ const DetailTrans = ({ isOpen = false, id = 0 }) => {
         <MainContent>
           {result && (
             <Stack direction="row" spacing="3%">
-              <Stack>
+              <Stack width={'50%'}>
                 <RowDetailTrans items={leftItems} />
               </Stack>
 
-              <Stack direction="column" spacing={2}>
+              <Stack direction="column" spacing={2} width={'50%'}>
                 <Stack>
                   <TableContainer component={Paper}>
                     <Table>
