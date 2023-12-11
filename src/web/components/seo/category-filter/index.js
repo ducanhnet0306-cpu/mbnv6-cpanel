@@ -132,11 +132,9 @@ const CategoryFilter = props => {
                   disabled={disabled}
                   sx={sx}
                 >
-                  {props.isOffShowAll === true ? null : (
-                    <MenuItem key={0} value={0}>
-                      Tất cả
-                    </MenuItem>
-                  )}
+                  <MenuItem key={0} value={0}>
+                    Tất cả
+                  </MenuItem>
 
                   <MenuItem key={1} value={-1}>
                     {`Không có cấp ` + (parseInt(key) + 2)}

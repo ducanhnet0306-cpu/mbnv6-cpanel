@@ -1,5 +1,6 @@
 import {
   Checkbox,
+  Chip,
   FormControl,
   FormControlLabel,
   FormGroup,
@@ -58,7 +59,6 @@ import {
   endOfDay,
   startOfDay
 } from 'date-fns';
-import CategoryFilter from 'components/seo/category-filter';
 import { seoAction } from 'redux/actions';
 
 const defaultSize = 'small';
@@ -131,8 +131,6 @@ const RewardRule = ({ isAdd }) => {
 
   const { pageInitial, getCategoryConfig } = useSelector(state => state.seo);
 
-  const { seo_pages, refer_types } = pageInitial;
-
   const {
     modifyRewardRule: { loading, message: modifyRewardRuleMessage },
     getRewardRule: { rewardRule, message: getRewardRuleMessage }
@@ -153,9 +151,9 @@ const RewardRule = ({ isAdd }) => {
 
   const [categoryConfig, setCategoryConfig] = useState({});
   const [parentGroup, setParentGroup] = useState([]);
-  const [settingFilter, setSettingFilter] = useState(null);
-  const [paramsCategoryFilter, setParamsCategoryFilter] = useState(null);
-  const [paramsReferTypeFilter, setParamsReferTypeFilter] = useState(null);
+  const [parentChoice, setParentChoice] = useState(null);
+  const [childrenGroup, setChildrenGroup] = useState([]);
+  const [childrenChoice, setChildrenChoice] = useState([]);
 
   const [rewardExpirationDaysHelperText, setRewardExpirationDaysHelperText] =
     useState('');
@@ -207,12 +205,6 @@ const RewardRule = ({ isAdd }) => {
   }, []);
 
   useEffect(() => {
-    if (seo_pages && seo_pages.length > 0) {
-      setSettingFilter({ ...seo_pages[3] });
-    }
-  }, [pageInitial]);
-
-  useEffect(() => {
     let categoryConfigTemp;
     let parentGroup = [];
     if (getCategoryConfig?.result) {
@@ -228,48 +220,6 @@ const RewardRule = ({ isAdd }) => {
       setParentGroup(parentGroup);
     }
   }, [getCategoryConfig]);
-
-  useEffect(() => {
-    if (paramsCategoryFilter !== null) {
-      // Nếu Danh mục cha có value == 0 thì set value cho category_id = 0.
-      if (paramsCategoryFilter[0] == 0) {
-        setValue('category_id', paramsCategoryFilter[0]);
-        return;
-      } else {
-        Object.entries(paramsCategoryFilter).forEach(([key, value]) => {
-          // lấy danh mục theo cấp từ trên xuống.
-          if (value > 0) {
-            setValue('category_id', paramsCategoryFilter[key]);
-          }
-        });
-      }
-    }
-  }, [paramsCategoryFilter]);
-
-  useEffect(() => {
-    if (settingFilter !== null) {
-      if (
-        settingFilter.has_brand &&
-        settingFilter.has_model &&
-        refer_types?.length > 0
-      ) {
-        const refer_type_id = watch('refer_type_id');
-        // paramsReferTypeFilter chỉ cần sử dụng khi brand và model điều hiển thị
-        let referCode = refer_types?.find(r => r.id === refer_type_id)?.code;
-        if (
-          paramsReferTypeFilter &&
-          (referCode === 'brand' || referCode === 'model')
-        ) {
-          // Set trị cho refer_id trường hợp có hiển thị brand và model
-          if (paramsReferTypeFilter.model_id > 0) {
-            setValue('refer_id', paramsReferTypeFilter.model_id);
-          } else if (paramsReferTypeFilter.model_id == 0) {
-            setValue('refer_id', paramsReferTypeFilter.brand_id);
-          }
-        }
-      }
-    }
-  }, [paramsReferTypeFilter, refer_types, watch('refer_type_id')]);
 
   // Reset form nếu lấy được data.
   useEffect(() => {
@@ -465,15 +415,16 @@ const RewardRule = ({ isAdd }) => {
 
   const onSubmit = e => {
     e.preventDefault();
-    let cateforyFilterArray = [];
-    if (paramsCategoryFilter !== null) {
-      cateforyFilterArray = Object.values(paramsCategoryFilter);
-      let categories = getValues('rule_categories');
-      let newArr = categories.concat(
-        cateforyFilterArray.filter(item => categories.indexOf(item) < 0)
-      );
-      setValue('rule_categories', newArr);
+    let childGroup = [];
+    let categories = getValues('rule_categories');
+
+    if (childrenChoice.length > 0) {
+      childGroup = childrenChoice.map(({ id }) => id);
     }
+    let newArr = categories.concat(
+      childGroup.filter(item => categories.indexOf(item) < 0)
+    );
+    setValue('rule_categories', newArr);
 
     if (validateMore()) {
       handleSubmit(onSaveData)();
@@ -514,6 +465,23 @@ const RewardRule = ({ isAdd }) => {
     } else {
       return getRewardRuleError || (!getRewardRuleError && !isDirty);
     }
+  };
+
+  const handleChoiceParent = e => {
+    setParentChoice(e.target.value);
+    let childGroup = [];
+    if (getCategoryConfig?.result) {
+      Object.entries(categoryConfig).forEach(([key, value]) => {
+        if (value.parent === e.target.value) {
+          childGroup.push(value);
+        }
+      });
+      setChildrenGroup(childGroup);
+    }
+  };
+
+  const handleChoiceChildren = e => {
+    setChildrenChoice(e.target.value);
   };
 
   const reward_coupon_later = watch('reward_coupon_later');
@@ -919,15 +887,72 @@ const RewardRule = ({ isAdd }) => {
           mb={2}
           sx={{ width: '100%' }}
         >
-          <CategoryFilter
-            sx={defaultSx}
-            isOffShowAll={true}
-            data={categoryConfig}
-            setting={settingFilter ? settingFilter : 0}
-            setParams={setParamsCategoryFilter}
-            paramsFilter={paramsCategoryFilter}
-            setParamsReferTypeFilter={setParamsReferTypeFilter}
-          />
+          {getValues('rule_categories')?.length > 0 && (
+            <FormControl fullWidth sx={defaultSx} size={defaultSize}>
+              <InputLabel id="rule_categories_label">
+                Chuyên mục cấp 1
+              </InputLabel>
+              <Select
+                labelId="category"
+                label="Chuyên mục cấp 1"
+                size={defaultSize}
+                value={parentChoice}
+                onChange={e => handleChoiceParent(e)}
+              >
+                {getValues('rule_categories')?.length < 1 && (
+                  <MenuItem key={0} value={0}>
+                    <br />
+                  </MenuItem>
+                )}
+                {getValues('rule_categories')?.map(id =>
+                  parentGroup.map(item =>
+                    item.id === id ? (
+                      <MenuItem key={item.id} value={item.id}>
+                        {item.name}
+                      </MenuItem>
+                    ) : null
+                  )
+                )}
+              </Select>
+            </FormControl>
+          )}
+
+          {childrenGroup?.length > 0 && (
+            <FormControl fullWidth sx={defaultSx} size={defaultSize}>
+              <InputLabel id="child_group_label">
+                Chuyên mục cấp 2 được áp dụng
+              </InputLabel>
+              <Select
+                label="Chuyên mục cấp 2 được áp dụng"
+                value={childrenChoice}
+                onChange={handleChoiceChildren}
+                multiple
+                renderValue={selected => (
+                  <Stack flexWrap="wrap" direction="row" gap={0.5}>
+                    {selected.map(value => {
+                      const item = childrenChoice.find(p => p.id === value.id);
+                      if (item)
+                        return (
+                          <Chip
+                            key={value.id}
+                            label={item.name}
+                            variant="outlined"
+                            color="success"
+                          />
+                        );
+                      return null;
+                    })}
+                  </Stack>
+                )}
+              >
+                {childrenGroup.map(item => (
+                  <MenuItem key={item.id} value={item}>
+                    {item.name}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+          )}
         </Stack>
       </CollapseListItem>
     </CollapseList>
