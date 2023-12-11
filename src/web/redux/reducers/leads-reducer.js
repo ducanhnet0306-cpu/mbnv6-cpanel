@@ -22,7 +22,12 @@ export const initialState = {
   leadByPhone: {},
   getSuccess: false,
   loading: false,
-  message: { ...DEFAULT_MSG }
+  message: { ...DEFAULT_MSG },
+  leadRegister: {
+    loading: false,
+    message: { ...DEFAULT_MSG }
+  },
+  rewardLead: []
 };
 
 export default function leadsReducer(state = initialState, action) {
@@ -377,6 +382,62 @@ export default function leadsReducer(state = initialState, action) {
         loading: false,
         lead: {},
         message: { ...DEFAULT_MSG }
+      };
+
+    // lead-register
+    case leadsAction.addLeadManage.REQUEST: {
+      return {
+        ...state,
+        leadRegister: {
+          message: { ...DEFAULT_MSG },
+          loading: true
+        }
+      };
+    }
+
+    case leadsAction.addLeadManage.SUCCESS: {
+      return {
+        ...state,
+        leadRegister: {
+          loading: false,
+          message: { type: MSG_TYPES.SUCCESS, content: response.message }
+        }
+      };
+    }
+
+    case leadsAction.addLeadManage.FAILURE:
+      return {
+        ...state,
+        leadRegister: {
+          loading: false,
+          message: { type: MSG_TYPES.ERROR, content: error?.message }
+        }
+      };
+    case leadsAction.CLEAN_REGISTER_LEAD:
+      return {
+        ...state,
+        leadRegister: {
+          ...state.leadRegister,
+          message: { ...DEFAULT_MSG }
+        }
+      };
+    //get reward
+    case leadsAction.getRewardLead.REQUEST:
+      return {
+        ...state,
+        rewardLead: []
+      };
+
+    case leadsAction.getRewardLead.SUCCESS:
+      return {
+        ...state,
+        rewardLead: response
+      };
+
+    case leadsAction.getRewardLead.FAILURE:
+      return {
+        ...state,
+        rewardLead: []
       };
 
     default:

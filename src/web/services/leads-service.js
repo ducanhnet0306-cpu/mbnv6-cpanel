@@ -21,5 +21,7 @@ export const leadsService = {
     usePrivateApi().get(`leads/manage/total?${stringify(p)}`),
   getLeadByPhone: p =>
     usePrivateApi().get(`leads/manage-by-phone?${stringify(p)}`),
-  click2Call: p => usePrivateApi().post(`leads/${p.id}/click2call`, p)
+  click2Call: p => usePrivateApi().post(`leads/${p.id}/click2call`, p),
+  addLeadManage: p => usePrivateApi().post(`leads/register`, p),
+  getRewardLead: p => usePrivateApi().get(`leads/register`)
 };

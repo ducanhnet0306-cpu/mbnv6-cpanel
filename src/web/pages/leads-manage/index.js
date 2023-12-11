@@ -32,6 +32,7 @@ import { crmRoleAction, leadsAction, userCpanelAction } from 'redux/actions';
 import { toast } from 'react-toastify';
 import { FilterKeys, MSG_TYPES } from 'utils';
 import { leadsService } from 'services';
+import { useRouter } from 'next/router';
 
 const defaultSx = { width: 250, background: 'white' };
 const defaultSize = 'small';
@@ -53,6 +54,7 @@ const schema = yup.object({
 const LeadsManage = () => {
   const dispatch = useDispatch();
   const isMobile = useIsMobile();
+  const router = useRouter();
 
   const [isOpenLockLead, setIsOpenLockLead] = useState(false);
   const [isOpenTransferLead, setIsOpenTransferLead] = useState(false);
@@ -291,6 +293,12 @@ const LeadsManage = () => {
     dispatch(userCpanelAction.getCpanel.request({ user_id: self.id }));
   };
 
+  const handleAdd = () => {
+    router.push({
+      pathname: '/leads-manage/add'
+    });
+  };
+
   const renderButtonFunctions = item => {
     return (
       <>
@@ -389,6 +397,13 @@ const LeadsManage = () => {
               content="Tìm kiếm"
               type="submit"
               theme="buttonSearchSm"
+              showOnlyStartIcon={isMobile}
+            />
+
+            <CustomButton
+              content="Thêm mới"
+              onClick={handleAdd}
+              theme={'buttonCreateSm'}
               showOnlyStartIcon={isMobile}
             />
           </Stack>
