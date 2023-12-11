@@ -452,6 +452,7 @@ const RewardRule = ({ isAdd }) => {
 
   const onConfirmAdd = () => {
     reset({ ...formDefaultValues, is_add: isAdd });
+    setChildrenGroup([]);
     setOpenConfirm(false);
   };
 
