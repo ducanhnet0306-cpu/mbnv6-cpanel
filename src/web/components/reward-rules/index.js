@@ -58,6 +58,8 @@ import {
   endOfDay,
   startOfDay
 } from 'date-fns';
+import CategoryFilter from 'components/seo/category-filter';
+import { seoAction } from 'redux/actions';
 
 const defaultSize = 'small';
 const defaultSpacing = 2;
@@ -119,12 +121,17 @@ const formDefaultValues = {
   created: '',
   updated: '',
   reward_coupon_later: RewardCouponLaterStatus.PreUsed,
-  reward_percent: false
+  reward_percent: false,
+  rule_categories: []
 };
 
 const RewardRule = ({ isAdd }) => {
   const router = useRouter();
   const dispatch = useDispatch();
+
+  const { pageInitial, getCategoryConfig } = useSelector(state => state.seo);
+
+  const { seo_pages, refer_types } = pageInitial;
 
   const {
     modifyRewardRule: { loading, message: modifyRewardRuleMessage },
@@ -143,6 +150,12 @@ const RewardRule = ({ isAdd }) => {
   const [rewardTypes, setRewardTypes] = useState([]);
   const [services, setServices] = useState([]);
   const [unmounted, setUnmounted] = useState(false);
+
+  const [categoryConfig, setCategoryConfig] = useState({});
+  const [parentGroup, setParentGroup] = useState([]);
+  const [settingFilter, setSettingFilter] = useState(null);
+  const [paramsCategoryFilter, setParamsCategoryFilter] = useState(null);
+  const [paramsReferTypeFilter, setParamsReferTypeFilter] = useState(null);
 
   const [rewardExpirationDaysHelperText, setRewardExpirationDaysHelperText] =
     useState('');
@@ -173,14 +186,6 @@ const RewardRule = ({ isAdd }) => {
     };
   }, []);
 
-  // Gọi api lấy data cho Select.
-  useEffect(() => {
-    getPaygates();
-    getRewardTypes();
-    getInvoiceTypes();
-    getServices();
-  }, []);
-
   // Lấy id từ route.
   useEffect(() => {
     if (location.hash) {
@@ -189,7 +194,82 @@ const RewardRule = ({ isAdd }) => {
         dispatch(rewardRuleAction.getRewardRule.request({ id }));
       }
     }
+    dispatch(seoAction.getCategoryConfig.request());
+    dispatch(seoAction.getPageInitial.request({ site_id: 1 }));
   }, []);
+
+  // Gọi api lấy data cho Select.
+  useEffect(() => {
+    getPaygates();
+    getRewardTypes();
+    getInvoiceTypes();
+    getServices();
+  }, []);
+
+  useEffect(() => {
+    if (seo_pages && seo_pages.length > 0) {
+      setSettingFilter({ ...seo_pages[3] });
+    }
+  }, [pageInitial]);
+
+  useEffect(() => {
+    let categoryConfigTemp;
+    let parentGroup = [];
+    if (getCategoryConfig?.result) {
+      categoryConfigTemp = getCategoryConfig.result;
+      delete categoryConfigTemp[Object.keys(categoryConfigTemp)[0]];
+      setCategoryConfig(categoryConfigTemp);
+
+      Object.entries(categoryConfigTemp).forEach(([key, value]) => {
+        if (value.parent == 0) {
+          parentGroup.push(value);
+        }
+      });
+      setParentGroup(parentGroup);
+    }
+  }, [getCategoryConfig]);
+
+  useEffect(() => {
+    if (paramsCategoryFilter !== null) {
+      // Nếu Danh mục cha có value == 0 thì set value cho category_id = 0.
+      if (paramsCategoryFilter[0] == 0) {
+        setValue('category_id', paramsCategoryFilter[0]);
+        return;
+      } else {
+        Object.entries(paramsCategoryFilter).forEach(([key, value]) => {
+          // lấy danh mục theo cấp từ trên xuống.
+          if (value > 0) {
+            setValue('category_id', paramsCategoryFilter[key]);
+          }
+        });
+      }
+    }
+  }, [paramsCategoryFilter]);
+
+  useEffect(() => {
+    if (settingFilter !== null) {
+      if (
+        settingFilter.has_brand &&
+        settingFilter.has_model &&
+        refer_types?.length > 0
+      ) {
+        const refer_type_id = watch('refer_type_id');
+        // paramsReferTypeFilter chỉ cần sử dụng khi brand và model điều hiển thị
+        let referCode = refer_types?.find(r => r.id === refer_type_id)?.code;
+        if (
+          paramsReferTypeFilter &&
+          (referCode === 'brand' || referCode === 'model')
+        ) {
+          // Set trị cho refer_id trường hợp có hiển thị brand và model
+          if (paramsReferTypeFilter.model_id > 0) {
+            setValue('refer_id', paramsReferTypeFilter.model_id);
+          } else if (paramsReferTypeFilter.model_id == 0) {
+            setValue('refer_id', paramsReferTypeFilter.brand_id);
+          }
+        }
+      }
+    }
+  }, [paramsReferTypeFilter, refer_types, watch('refer_type_id')]);
 
   // Reset form nếu lấy được data.
   useEffect(() => {
@@ -272,6 +352,7 @@ const RewardRule = ({ isAdd }) => {
     }
   }, [reward_coupon_later, watch('reward_expiration_days')]);
 
+  // Function
   const getInvoiceTypes = async () => {
     const { response, success } = await invoiceServices.getInvoiceTypes();
     if (unmounted === false) {
@@ -384,6 +465,15 @@ const RewardRule = ({ isAdd }) => {
 
   const onSubmit = e => {
     e.preventDefault();
+    let cateforyFilterArray = [];
+    if (paramsCategoryFilter !== null) {
+      cateforyFilterArray = Object.values(paramsCategoryFilter);
+      let categories = getValues('rule_categories');
+      let newArr = categories.concat(
+        cateforyFilterArray.filter(item => categories.indexOf(item) < 0)
+      );
+      setValue('rule_categories', newArr);
+    }
 
     if (validateMore()) {
       handleSubmit(onSaveData)();
@@ -797,6 +887,52 @@ const RewardRule = ({ isAdd }) => {
     </CollapseList>
   );
 
+  const renderCategoryRewardRuleGroup = () => (
+    <CollapseList
+      title="Chuyên mục cho quy tắc thưởng"
+      maxWidth={collapseWitdh}
+    >
+      <CollapseListItem>
+        <FormControl fullWidth sx={defaultSx} size={defaultSize}>
+          <InputLabel id="rule_categories_label">
+            Chuyên mục cấp 1 được áp dụng
+          </InputLabel>
+          <Controller
+            name="rule_categories"
+            control={control}
+            render={({ field }) => (
+              <MultiSelect
+                {...field}
+                labelId="rule_categories_label"
+                label="Chuyên mục cấp 1 được áp dụng"
+                data={parentGroup}
+              />
+            )}
+          />
+        </FormControl>
+      </CollapseListItem>
+
+      <CollapseListItem>
+        <Stack
+          direction="column"
+          spacing={defaultSpacing}
+          mb={2}
+          sx={{ width: '100%' }}
+        >
+          <CategoryFilter
+            sx={defaultSx}
+            isOffShowAll={true}
+            data={categoryConfig}
+            setting={settingFilter ? settingFilter : 0}
+            setParams={setParamsCategoryFilter}
+            paramsFilter={paramsCategoryFilter}
+            setParamsReferTypeFilter={setParamsReferTypeFilter}
+          />
+        </Stack>
+      </CollapseListItem>
+    </CollapseList>
+  );
+
   return (
     <>
       <Head>
@@ -851,6 +987,9 @@ const RewardRule = ({ isAdd }) => {
 
             {/* Group Chương trình thưởng. */}
             {renderRewardGroup()}
+
+            {/* Group Chuyên mục cho quy tắc thưởng */}
+            {renderCategoryRewardRuleGroup()}
 
             <Controller
               name="reward_multi_coupon"
