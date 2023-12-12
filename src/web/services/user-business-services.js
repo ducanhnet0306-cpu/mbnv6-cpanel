@@ -2,7 +2,7 @@ import { stringify } from 'query-string';
 import { useApi } from './api';
 
 const IDENTITY_API_URL =
-  process.env.MBNV6_API_URL + '/identity/v1/users/business-setting/';
+  process.env.MBNV6_API_URL + '/identity/v1/user-business/';
 
 const usePrivateApi = () => useApi(IDENTITY_API_URL, true);
 
