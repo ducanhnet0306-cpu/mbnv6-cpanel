@@ -1,5 +1,6 @@
 import {
   Checkbox,
+  Chip,
   FormControl,
   FormControlLabel,
   FormGroup,
@@ -58,6 +59,7 @@ import {
   endOfDay,
   startOfDay
 } from 'date-fns';
+import { seoAction } from 'redux/actions';
 
 const defaultSize = 'small';
 const defaultSpacing = 2;
@@ -119,12 +121,15 @@ const formDefaultValues = {
   created: '',
   updated: '',
   reward_coupon_later: RewardCouponLaterStatus.PreUsed,
-  reward_percent: false
+  reward_percent: false,
+  rule_categories: []
 };
 
 const RewardRule = ({ isAdd }) => {
   const router = useRouter();
   const dispatch = useDispatch();
+
+  const { pageInitial, getCategoryConfig } = useSelector(state => state.seo);
 
   const {
     modifyRewardRule: { loading, message: modifyRewardRuleMessage },
@@ -143,6 +148,12 @@ const RewardRule = ({ isAdd }) => {
   const [rewardTypes, setRewardTypes] = useState([]);
   const [services, setServices] = useState([]);
   const [unmounted, setUnmounted] = useState(false);
+
+  const [categoryConfig, setCategoryConfig] = useState({});
+  const [parentGroup, setParentGroup] = useState([]);
+  const [parentChoice, setParentChoice] = useState(null);
+  const [childrenGroup, setChildrenGroup] = useState([]);
+  const [childrenChoice, setChildrenChoice] = useState([]);
 
   const [rewardExpirationDaysHelperText, setRewardExpirationDaysHelperText] =
     useState('');
@@ -173,14 +184,6 @@ const RewardRule = ({ isAdd }) => {
     };
   }, []);
 
-  // Gọi api lấy data cho Select.
-  useEffect(() => {
-    getPaygates();
-    getRewardTypes();
-    getInvoiceTypes();
-    getServices();
-  }, []);
-
   // Lấy id từ route.
   useEffect(() => {
     if (location.hash) {
@@ -189,7 +192,34 @@ const RewardRule = ({ isAdd }) => {
         dispatch(rewardRuleAction.getRewardRule.request({ id }));
       }
     }
+    dispatch(seoAction.getCategoryConfig.request());
+    dispatch(seoAction.getPageInitial.request({ site_id: 1 }));
   }, []);
+
+  // Gọi api lấy data cho Select.
+  useEffect(() => {
+    getPaygates();
+    getRewardTypes();
+    getInvoiceTypes();
+    getServices();
+  }, []);
+
+  useEffect(() => {
+    let categoryConfigTemp;
+    let parentGroup = [];
+    if (getCategoryConfig?.result) {
+      categoryConfigTemp = getCategoryConfig.result;
+      delete categoryConfigTemp[Object.keys(categoryConfigTemp)[0]];
+      setCategoryConfig(categoryConfigTemp);
+
+      Object.entries(categoryConfigTemp).forEach(([key, value]) => {
+        if (value.parent == 0) {
+          parentGroup.push(value);
+        }
+      });
+      setParentGroup(parentGroup);
+    }
+  }, [getCategoryConfig]);
 
   // Reset form nếu lấy được data.
   useEffect(() => {
@@ -272,6 +302,7 @@ const RewardRule = ({ isAdd }) => {
     }
   }, [reward_coupon_later, watch('reward_expiration_days')]);
 
+  // Function
   const getInvoiceTypes = async () => {
     const { response, success } = await invoiceServices.getInvoiceTypes();
     if (unmounted === false) {
@@ -384,6 +415,16 @@ const RewardRule = ({ isAdd }) => {
 
   const onSubmit = e => {
     e.preventDefault();
+    let childGroup = [];
+    let categories = getValues('rule_categories');
+
+    if (childrenChoice.length > 0) {
+      childGroup = childrenChoice.map(({ id }) => id);
+    }
+    let newArr = categories.concat(
+      childGroup.filter(item => categories.indexOf(item) < 0)
+    );
+    setValue('rule_categories', newArr);
 
     if (validateMore()) {
       handleSubmit(onSaveData)();
@@ -411,6 +452,8 @@ const RewardRule = ({ isAdd }) => {
 
   const onConfirmAdd = () => {
     reset({ ...formDefaultValues, is_add: isAdd });
+    setChildrenGroup([]);
+    setChildrenChoice([]);
     setOpenConfirm(false);
   };
 
@@ -424,6 +467,23 @@ const RewardRule = ({ isAdd }) => {
     } else {
       return getRewardRuleError || (!getRewardRuleError && !isDirty);
     }
+  };
+
+  const handleChoiceParent = e => {
+    setParentChoice(e.target.value);
+    let childGroup = [];
+    if (getCategoryConfig?.result) {
+      Object.entries(categoryConfig).forEach(([key, value]) => {
+        if (value.parent === e.target.value) {
+          childGroup.push(value);
+        }
+      });
+      setChildrenGroup(childGroup);
+    }
+  };
+
+  const handleChoiceChildren = e => {
+    setChildrenChoice(e.target.value);
   };
 
   const reward_coupon_later = watch('reward_coupon_later');
@@ -797,6 +857,109 @@ const RewardRule = ({ isAdd }) => {
     </CollapseList>
   );
 
+  const renderCategoryRewardRuleGroup = () => (
+    <CollapseList
+      title="Chuyên mục cho quy tắc thưởng"
+      maxWidth={collapseWitdh}
+    >
+      <CollapseListItem>
+        <FormControl fullWidth sx={defaultSx} size={defaultSize}>
+          <InputLabel id="rule_categories_label">
+            Chuyên mục cấp 1 được áp dụng
+          </InputLabel>
+          <Controller
+            name="rule_categories"
+            control={control}
+            render={({ field }) => (
+              <MultiSelect
+                {...field}
+                labelId="rule_categories_label"
+                label="Chuyên mục cấp 1 được áp dụng"
+                data={parentGroup}
+              />
+            )}
+          />
+        </FormControl>
+      </CollapseListItem>
+
+      <CollapseListItem>
+        <Stack
+          direction="column"
+          spacing={defaultSpacing}
+          mb={2}
+          sx={{ width: '100%' }}
+        >
+          {getValues('rule_categories')?.length > 0 && (
+            <FormControl fullWidth sx={defaultSx} size={defaultSize}>
+              <InputLabel id="rule_categories_label">
+                Chuyên mục cấp 1
+              </InputLabel>
+              <Select
+                labelId="category"
+                label="Chuyên mục cấp 1"
+                size={defaultSize}
+                value={parentChoice}
+                onChange={e => handleChoiceParent(e)}
+              >
+                {getValues('rule_categories')?.length < 1 && (
+                  <MenuItem key={0} value={0}>
+                    <br />
+                  </MenuItem>
+                )}
+                {getValues('rule_categories')?.map(id =>
+                  parentGroup.map(item =>
+                    item.id === id ? (
+                      <MenuItem key={item.id} value={item.id}>
+                        {item.name}
+                      </MenuItem>
+                    ) : null
+                  )
+                )}
+              </Select>
+            </FormControl>
+          )}
+
+          {childrenGroup?.length > 0 && (
+            <FormControl fullWidth sx={defaultSx} size={defaultSize}>
+              <InputLabel id="child_group_label">
+                Chuyên mục cấp 2 được áp dụng
+              </InputLabel>
+              <Select
+                label="Chuyên mục cấp 2 được áp dụng"
+                value={childrenChoice}
+                onChange={handleChoiceChildren}
+                multiple
+                renderValue={selected => (
+                  <Stack flexWrap="wrap" direction="row" gap={0.5}>
+                    {selected.map(value => {
+                      const item = childrenChoice.find(p => p.id === value.id);
+                      if (item)
+                        return (
+                          <Chip
+                            key={value.id}
+                            label={item.name}
+                            variant="outlined"
+                            color="success"
+                          />
+                        );
+                      return null;
+                    })}
+                  </Stack>
+                )}
+              >
+                {childrenGroup.map(item => (
+                  <MenuItem key={item.id} value={item}>
+                    {item.name}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+          )}
+        </Stack>
+      </CollapseListItem>
+    </CollapseList>
+  );
+
   return (
     <>
       <Head>
@@ -851,6 +1014,9 @@ const RewardRule = ({ isAdd }) => {
 
             {/* Group Chương trình thưởng. */}
             {renderRewardGroup()}
+
+            {/* Group Chuyên mục cho quy tắc thưởng */}
+            {renderCategoryRewardRuleGroup()}
 
             <Controller
               name="reward_multi_coupon"
