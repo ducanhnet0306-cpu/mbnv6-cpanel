@@ -218,6 +218,7 @@ const RewardRule = ({ isAdd }) => {
   useEffect(() => {
     let categoryConfigTemp;
     let parentGroup = [];
+    let parentGroupChoiced = [];
     let childrenChoice = [];
     if (getCategoryConfig?.result) {
       categoryConfigTemp = getCategoryConfig.result;
@@ -235,24 +236,33 @@ const RewardRule = ({ isAdd }) => {
       });
       setParentGroup(parentGroup);
       setChildrenChoice(childrenChoice);
+
+      parentGroupChoiced = parentGroup
+        .filter(item => getValues('rule_categories').indexOf(item.id) >= 0)
+        .map(({ id }) => id);
+      setParentGroupSelected(parentGroupChoiced);
     }
   }, [getCategoryConfig]);
 
   useEffect(() => {
     let idsChoice = getValues('rule_categories');
-    setParentGroupSelected(idsChoice);
-    let idUnselected = parentGroupSelected.filter(
+    let parentGroupChoiced = parentGroup
+      .filter(item => idsChoice.indexOf(item.id) >= 0)
+      .map(({ id }) => id);
+    let idParentUnselected = parentGroupSelected.filter(
       id => idsChoice.indexOf(id) < 0
     )[0];
-    if (idsChoice.indexOf(idUnselected) < 0) {
+
+    if (idsChoice.indexOf(idParentUnselected) < 0) {
       setChildrenChoice(
-        childrenChoice.filter(item => item.parent !== idUnselected)
+        childrenChoice.filter(item => item.parent !== idParentUnselected)
       );
-      if (parentChoice === idUnselected) {
+      if (parentChoice === idParentUnselected) {
         setParentChoice(null);
         setChildrenGroup([]);
       }
     }
+    setParentGroupSelected(parentGroupChoiced);
   }, [watch('rule_categories')]);
 
   // Thông báo lấy data.
@@ -440,16 +450,11 @@ const RewardRule = ({ isAdd }) => {
   const onSubmit = e => {
     e.preventDefault();
     let childGroup = [];
-    let categories = getValues('rule_categories');
-
     if (childrenChoice.length > 0) {
       childGroup = childrenChoice.map(({ id }) => id);
     }
-    let newArr = categories.concat(
-      childGroup.filter(item => categories.indexOf(item) < 0)
-    );
+    let newArr = parentGroupSelected.concat(childGroup);
     setValue('rule_categories', newArr);
-
     if (validateMore()) {
       handleSubmit(onSaveData)();
     }
