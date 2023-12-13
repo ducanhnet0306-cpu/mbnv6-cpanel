@@ -1,5 +1,5 @@
 import { Stack, TextField, Typography } from '@mui/material';
-import { CustomButton, Textarea } from 'components/common';
+import { CustomButton, SelectFilter, Textarea } from 'components/common';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
 import { useIsMobile } from 'hooks';
 import { useRouter } from 'next/router';
@@ -14,15 +14,22 @@ import { formatDateTime, formatOnlyNumber } from 'utils';
 
 const defaultSize = 'small';
 const defaultSxSizeInput = { width: '100%' };
-const defaultSxSize = { width: '50%' };
+const defaultSxSize = { width: '700px' };
+const defaultSizeInfoDetail = { width: '600px' };
 
 const websites = ['Tất cả', 'Muaban', 'Mogi'];
+
+const defaultValueWebsite = [
+  { label: 'Muaban', value: 1 },
+  { label: 'Mogi', value: 2 }
+];
 
 const defaultValues = {
   content: '',
   phone: '',
   invoice_code: '',
-  description: ''
+  description: '',
+  site_id: 0
 };
 
 export default function EditPaygateBank({ isAdd }) {
@@ -110,7 +117,8 @@ export default function EditPaygateBank({ isAdd }) {
         id: data.id,
         invoice_code: data.invoice_code,
         phone: data.phone,
-        description: data.description
+        description: data.description,
+        site_id: data.site_id
       };
       dispatch(paygateBankAction.editPaygateBank.request(param));
     }
@@ -138,11 +146,10 @@ export default function EditPaygateBank({ isAdd }) {
           direction={!isMobile ? 'row' : 'column'}
           alignItems="start"
           justifyContent="space-between"
-          width={!isMobile ? defaultSxSize : defaultSxSizeInput}
+          width={!isMobile ? defaultSizeInfoDetail : defaultSxSizeInput}
         >
           <Stack direction="column" gap={0.3} px={1}>
             <Typography>{`Id:  ${watch('id')}`}</Typography>
-            <Typography>{`Website:  ${websites[watch('site_id')]}`}</Typography>
             <Typography>{`Ngân hàng:  ${watch('bank_name')}`}</Typography>
             <Typography>{`Mã ngân hàng:  ${watch('code')}`}</Typography>
             <Typography>{`Ngày ngân hàng:  ${formatDateTime(
@@ -152,14 +159,14 @@ export default function EditPaygateBank({ isAdd }) {
             <Typography>{`Số tiền:  ${formatOnlyNumber(
               watch('amount')
             )}`}</Typography>
-          </Stack>
-
-          <Stack direction="column" gap={0.3} px={1}>
             <Typography>{`Trạng thái duyệt:  ${
               watch('is_approved') ? 'Đã duyệt' : 'Chưa duyệt'
             }`}</Typography>
-            <Typography>{`Trạng thái thanh toán:  ${
-              watch('is_paid') ? 'Đã thanh toán' : 'Chưa thanh toán'
+          </Stack>
+
+          <Stack direction="column" gap={0.3} px={1}>
+            <Typography>{`Trạng thái nạp:  ${
+              watch('is_paid') ? 'Đã nạp' : 'Chưa nạp'
             }`}</Typography>
             <Typography>{`Trạng thái xóa:  ${
               watch('is_deleted') ? 'Đã xóa' : 'Chưa xóa'
@@ -191,6 +198,18 @@ export default function EditPaygateBank({ isAdd }) {
 
           <Stack direction="column" flexWrap="wrap" my={1.5} gap={2}>
             <Controller
+              name="site_id"
+              control={control}
+              render={({ field }) => (
+                <SelectFilter
+                  {...field}
+                  label="Website"
+                  dataSource={defaultValueWebsite}
+                  size={defaultSize}
+                />
+              )}
+            />
+            <Controller
               name="content"
               control={control}
               render={({ field }) => (
@@ -207,7 +226,6 @@ export default function EditPaygateBank({ isAdd }) {
                 />
               )}
             />
-
             <Controller
               name="phone"
               control={control}
