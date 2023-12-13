@@ -24,8 +24,6 @@ export const initialState = {
 function wardReducer(state = initialState, action) {
   let { type, response, error, p } = action;
 
-  console.log('act', action);
-
   switch (type) {
     // GET (ward).
     case wardAction.getWard.REQUEST: {

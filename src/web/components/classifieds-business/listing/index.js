@@ -529,7 +529,7 @@ const ListingClassifiedsBusiness = () => {
       {openReApprove && (
         <Confirmation
           content={
-            approve?.is_approved && approve?.is_invalid ? (
+            approve?.is_approved && approve?.name_is_invalid ? (
               `Bạn có chắc muốn duyệt lại thông tin doanh nghiệp ${approve?.name}?`
             ) : (
               <div>
