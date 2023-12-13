@@ -154,6 +154,7 @@ const RewardRule = ({ isAdd }) => {
   const [parentChoice, setParentChoice] = useState(null);
   const [childrenGroup, setChildrenGroup] = useState([]);
   const [childrenChoice, setChildrenChoice] = useState([]);
+  const [parentGroupSelected, setParentGroupSelected] = useState([]);
 
   const [rewardExpirationDaysHelperText, setRewardExpirationDaysHelperText] =
     useState('');
@@ -204,23 +205,6 @@ const RewardRule = ({ isAdd }) => {
     getServices();
   }, []);
 
-  useEffect(() => {
-    let categoryConfigTemp;
-    let parentGroup = [];
-    if (getCategoryConfig?.result) {
-      categoryConfigTemp = getCategoryConfig.result;
-      delete categoryConfigTemp[Object.keys(categoryConfigTemp)[0]];
-      setCategoryConfig(categoryConfigTemp);
-
-      Object.entries(categoryConfigTemp).forEach(([key, value]) => {
-        if (value.parent == 0) {
-          parentGroup.push(value);
-        }
-      });
-      setParentGroup(parentGroup);
-    }
-  }, [getCategoryConfig]);
-
   // Reset form nếu lấy được data.
   useEffect(() => {
     if (rewardRule) {
@@ -230,6 +214,56 @@ const RewardRule = ({ isAdd }) => {
       reset({ ...formDefaultValues, ...rewardRule, reward_coupon_later });
     }
   }, [rewardRule]);
+
+  useEffect(() => {
+    let categoryConfigTemp;
+    let parentGroup = [];
+    let parentGroupChoiced = [];
+    let childrenChoice = [];
+    if (getCategoryConfig?.result) {
+      categoryConfigTemp = getCategoryConfig.result;
+      delete categoryConfigTemp[Object.keys(categoryConfigTemp)[0]];
+      setCategoryConfig(categoryConfigTemp);
+      Object.entries(categoryConfigTemp).forEach(([key, value]) => {
+        if (value.parent == 0) {
+          parentGroup.push(value);
+        } else if (
+          value.parent !== 0 &&
+          getValues('rule_categories').filter(id => id === value.id).length > 0
+        ) {
+          childrenChoice.push(value);
+        }
+      });
+      setParentGroup(parentGroup);
+      setChildrenChoice(childrenChoice);
+
+      parentGroupChoiced = parentGroup
+        .filter(item => getValues('rule_categories').indexOf(item.id) >= 0)
+        .map(({ id }) => id);
+      setParentGroupSelected(parentGroupChoiced);
+    }
+  }, [getCategoryConfig]);
+
+  useEffect(() => {
+    let idsChoice = getValues('rule_categories');
+    let parentGroupChoiced = parentGroup
+      .filter(item => idsChoice.indexOf(item.id) >= 0)
+      .map(({ id }) => id);
+    let idParentUnselected = parentGroupSelected.filter(
+      id => idsChoice.indexOf(id) < 0
+    )[0];
+
+    if (idsChoice.indexOf(idParentUnselected) < 0) {
+      setChildrenChoice(
+        childrenChoice.filter(item => item.parent !== idParentUnselected)
+      );
+      if (parentChoice === idParentUnselected) {
+        setParentChoice(null);
+        setChildrenGroup([]);
+      }
+    }
+    setParentGroupSelected(parentGroupChoiced);
+  }, [watch('rule_categories')]);
 
   // Thông báo lấy data.
   useEffect(() => {
@@ -416,16 +450,11 @@ const RewardRule = ({ isAdd }) => {
   const onSubmit = e => {
     e.preventDefault();
     let childGroup = [];
-    let categories = getValues('rule_categories');
-
     if (childrenChoice.length > 0) {
       childGroup = childrenChoice.map(({ id }) => id);
     }
-    let newArr = categories.concat(
-      childGroup.filter(item => categories.indexOf(item) < 0)
-    );
+    let newArr = parentGroupSelected.concat(childGroup);
     setValue('rule_categories', newArr);
-
     if (validateMore()) {
       handleSubmit(onSaveData)();
     }
@@ -471,10 +500,14 @@ const RewardRule = ({ isAdd }) => {
 
   const handleChoiceParent = e => {
     setParentChoice(e.target.value);
+    handleSetChildGroup(e.target.value);
+  };
+
+  const handleSetChildGroup = idParent => {
     let childGroup = [];
     if (getCategoryConfig?.result) {
       Object.entries(categoryConfig).forEach(([key, value]) => {
-        if (value.parent === e.target.value) {
+        if (value.parent === idParent) {
           childGroup.push(value);
         }
       });
@@ -919,7 +952,7 @@ const RewardRule = ({ isAdd }) => {
             </FormControl>
           )}
 
-          {childrenGroup?.length > 0 && (
+          {(childrenGroup?.length || childrenChoice?.length) > 0 && (
             <FormControl fullWidth sx={defaultSx} size={defaultSize}>
               <InputLabel id="child_group_label">
                 Chuyên mục cấp 2 được áp dụng
