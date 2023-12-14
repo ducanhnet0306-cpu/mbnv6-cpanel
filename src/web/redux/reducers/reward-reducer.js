@@ -199,19 +199,23 @@ export default function rewardReducer(state = initialState, action) {
         }
       };
 
-    // get rewards by code.
+    //get reward by code
     case rewardAction.getRewardsByCode.REQUEST:
       return {
-        ...state
+        ...state,
+        rewardsByCode: []
       };
+
     case rewardAction.getRewardsByCode.SUCCESS:
       return {
         ...state,
         rewardsByCode: resp
       };
+
     case rewardAction.getRewardsByCode.FAILURE:
       return {
-        ...state
+        ...state,
+        rewardsByCode: []
       };
 
     default:
