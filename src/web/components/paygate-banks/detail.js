@@ -14,10 +14,7 @@ import { formatDateTime, formatOnlyNumber } from 'utils';
 
 const defaultSize = 'small';
 const defaultSxSizeInput = { width: '100%' };
-const defaultSxSize = { width: '700px' };
 const defaultSizeInfoDetail = { width: '600px' };
-
-const websites = ['Tất cả', 'Muaban', 'Mogi'];
 
 const defaultValueWebsite = [
   { label: 'Muaban', value: 1 },
@@ -139,7 +136,7 @@ export default function EditPaygateBank({ isAdd }) {
       title={(isAdd ? 'Thêm mới' : 'Cập nhật') + 'Paygate banks'}
       BreadcrumbRender={<BreadCrumb options={BC_data} />}
     >
-      <Box align="right" fullWidth>
+      <Box align="left" fullWidth={isMobile}>
         <Typography>Thông tin chi tiết</Typography>
 
         <Stack
@@ -188,11 +185,11 @@ export default function EditPaygateBank({ isAdd }) {
           </Stack>
         </Stack>
       </Box>
-      <Box align="left" fullWidth>
+      <Box align="left" fullWidth={isMobile}>
         <form
           id="form"
           onSubmit={handleSubmit(handleSubmitForm)}
-          style={!isMobile ? defaultSxSize : defaultSxSizeInput}
+          style={!isMobile ? defaultSizeInfoDetail : defaultSxSizeInput}
         >
           <Typography>Thông tin chỉnh sửa</Typography>
 
