@@ -12,7 +12,8 @@ const initialState = {
   deleteReward: { loading: false, message: { ...DEFAULT_MSG } },
   publishReward: { loading: false, message: { ...DEFAULT_MSG } },
   modifyReward: { id: undefined, loading: false, message: { ...DEFAULT_MSG } },
-  getRewardById: { reward: undefined, message: { ...DEFAULT_MSG } }
+  getRewardById: { reward: undefined, message: { ...DEFAULT_MSG } },
+  rewardsByCode: []
 };
 export default function rewardReducer(state = initialState, action) {
   const p = action.p || null;
@@ -196,6 +197,21 @@ export default function rewardReducer(state = initialState, action) {
           ...state.getRewardById,
           message: { type: MSG_TYPES.ERROR, content: action.error?.message }
         }
+      };
+
+    // get rewards by code.
+    case rewardAction.getRewardsByCode.REQUEST:
+      return {
+        ...state
+      };
+    case rewardAction.getRewardsByCode.SUCCESS:
+      return {
+        ...state,
+        rewardsByCode: resp
+      };
+    case rewardAction.getRewardsByCode.FAILURE:
+      return {
+        ...state
       };
 
     default:

@@ -10,6 +10,7 @@ export const rewardAction = {
   addReward: { ...createRequestTypes('REWARD_ADD_REWARD') },
   updateReward: { ...createRequestTypes('REWARD_UPDATE_REWARD') },
   getRewardById: { ...createRequestTypes('REWARD_GET_REWARD_BY_ID') },
+  getRewardsByCode: { ...createRequestTypes('REWARD_GET_REWARDS_BY_CODE') },
   CLEAR_ALL_MODIFY_REWARD: 'REWARD_CLEAR_ALL_MODIFY_REWARD',
   clearAllModifyReward: () => action(rewardAction.CLEAR_ALL_MODIFY_REWARD),
   saga: {
@@ -21,7 +22,8 @@ export const rewardAction = {
         saga.watchDeleteReward,
         saga.watchAddReward,
         saga.watchUpdateReward,
-        saga.watchGetRewardById
+        saga.watchGetRewardById,
+        saga.watchGetRewardsByCode
       ];
 
       yield utilAction.watchAll(items);
@@ -44,6 +46,9 @@ export const rewardAction = {
     },
     *watchGetRewardById() {
       yield takeEvery(rewardAction.getRewardById.REQUEST, getRewardById);
+    },
+    *watchGetRewardsByCode() {
+      yield takeEvery(rewardAction.getRewardsByCode.REQUEST, getRewardsByCode);
     }
   }
 };
@@ -75,4 +80,9 @@ const updateReward = utilAction.bind(
 const getRewardById = utilAction.bind(
   rewardAction.getRewardById,
   rewardServices.getRewardById
+);
+
+const getRewardsByCode = utilAction.bind(
+  rewardAction.getRewardsByCode,
+  rewardServices.getRewardsByCode
 );

@@ -13,7 +13,7 @@ import { Controller, useForm } from 'react-hook-form';
 import { MSG_TYPES, websites } from 'utils';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { leadsAction } from 'redux/actions';
+import { leadsAction, rewardAction } from 'redux/actions';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { useRouter } from 'next/router';
@@ -59,6 +59,8 @@ const Add = () => {
     sourceLead
   } = useSelector(state => state.lead);
 
+  const { rewardsByCode } = useSelector(state => state.reward);
+
   const [rewards, setRewards] = useState([]);
 
   const {
@@ -67,7 +69,6 @@ const Add = () => {
     handleSubmit,
     watch,
     setValue,
-    getValues,
     formState: { errors, isDirty }
   } = useForm({
     mode: 'onBlur',
@@ -76,15 +77,15 @@ const Add = () => {
   });
 
   useEffect(() => {
-    dispatch(leadsAction.getRewardLead.request()); // change
+    const param = { code: 'lead_register' };
+    dispatch(rewardAction.getRewardsByCode.request({ ...param }));
   }, []);
 
   useEffect(() => {
-    const list = rewardLead?.map(item => {
-      return { name: item.label, id: item.value };
-    });
-    setRewards([defaultReward].concat(list));
-  }, [rewardLead]);
+    if (rewardsByCode.length > 0) {
+      setRewards(rewards.concat(rewardsByCode));
+    }
+  }, [rewardsByCode]);
 
   // get sources
   useEffect(() => {
