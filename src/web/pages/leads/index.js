@@ -50,6 +50,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import RenderCardMobile from 'components/common/card-design';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import LinkCustom from 'components/common/link-custom';
+import { useRouter } from 'next/router';
 
 const defaultLimit = 20;
 const defaultSx = { width: 250, background: 'white' };
@@ -94,6 +95,7 @@ const defaultValues = {
 const Leads = () => {
   const dispatch = useDispatch();
   const isMobile = useIsMobile();
+  const router = useRouter();
 
   const {
     leads,
@@ -452,6 +454,12 @@ const Leads = () => {
     }
   };
 
+  const handleAdd = () => {
+    router.push({
+      pathname: '/leads/add'
+    });
+  };
+
   //Columns
   const columns = [
     { id: 'index', label: 'Stt', minWidth: 20 },
@@ -706,6 +714,13 @@ const Leads = () => {
                   showOnlyStartIcon={isMobile}
                 />
 
+                <CustomButton
+                  content="Thêm mới"
+                  onClick={handleAdd}
+                  theme="buttonCreateSm"
+                  showOnlyStartIcon={isMobile}
+                />
+
                 {isMobile && <FilterButton onClick={() => handleOpenModal()} />}
               </Stack>
             </Stack>
@@ -782,6 +797,12 @@ const Leads = () => {
               content="Tìm kiếm"
               onClick={handleSearch}
               theme="buttonSearchSm"
+            />
+
+            <CustomButton
+              content="Thêm mới"
+              onClick={handleAdd}
+              theme="buttonCreateSm"
             />
           </Stack>
         </DialogTitle>
