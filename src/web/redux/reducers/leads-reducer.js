@@ -22,7 +22,11 @@ export const initialState = {
   leadByPhone: {},
   getSuccess: false,
   loading: false,
-  message: { ...DEFAULT_MSG }
+  message: { ...DEFAULT_MSG },
+  leadAddBySale: {
+    loading: false,
+    message: { ...DEFAULT_MSG }
+  }
 };
 
 export default function leadsReducer(state = initialState, action) {
@@ -377,6 +381,44 @@ export default function leadsReducer(state = initialState, action) {
         loading: false,
         lead: {},
         message: { ...DEFAULT_MSG }
+      };
+
+    // POST (addLeadBySale)
+    case leadsAction.addLeadBySale.REQUEST: {
+      return {
+        ...state,
+        leadAddBySale: {
+          message: { ...DEFAULT_MSG },
+          loading: true
+        }
+      };
+    }
+
+    case leadsAction.addLeadBySale.SUCCESS: {
+      return {
+        ...state,
+        leadAddBySale: {
+          loading: false,
+          message: { type: MSG_TYPES.SUCCESS, content: response.message }
+        }
+      };
+    }
+
+    case leadsAction.addLeadBySale.FAILURE:
+      return {
+        ...state,
+        leadAddBySale: {
+          loading: false,
+          message: { type: MSG_TYPES.ERROR, content: error?.message }
+        }
+      };
+    case leadsAction.CLEAN_ADD_LEAD_BY_SALE:
+      return {
+        ...state,
+        leadAddBySale: {
+          ...state.leadAddBySale,
+          message: { ...DEFAULT_MSG }
+        }
       };
 
     default:

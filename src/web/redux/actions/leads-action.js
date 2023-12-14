@@ -23,6 +23,11 @@ export const leadsAction = {
   CLEAN_GET_LEAD: 'CLEAN_GET_LEAD',
   cleanGetLead: () => action(leadsAction.CLEAN_GET_LEAD),
 
+  // add-lead-by-sale
+  addLeadBySale: { ...createRequestTypes('LEAD_ADD_LEAD_BY_SALE') },
+  CLEAN_ADD_LEAD_BY_SALE: 'CLEAN_ADD_LEAD_BY_SALE',
+  cleanAddLeadBySale: () => action(leadsAction.CLEAN_ADD_LEAD_BY_SALE),
+
   //saga watcher
   saga: {
     *watchAll() {
@@ -40,7 +45,8 @@ export const leadsAction = {
         saga.watchGetLeadsManage,
         saga.watchGetTotalLeadsManage,
         saga.watchGetLeadByPhone,
-        saga.watchClick2call
+        saga.watchClick2call,
+        saga.watchAddLeadBySale
       ];
 
       yield utilAction.watchAll(items);
@@ -102,6 +108,10 @@ export const leadsAction = {
 
     *watchClick2call() {
       yield takeEvery(leadsAction.click2call.REQUEST, click2call);
+    },
+
+    *watchAddLeadBySale() {
+      yield takeEvery(leadsAction.addLeadBySale.REQUEST, addLeadBySale);
     }
   }
 };
@@ -163,4 +173,9 @@ const getLeadByPhone = utilAction.bind(
 const click2call = utilAction.bind(
   leadsAction.click2call,
   leadsService.click2Call
+);
+
+const addLeadBySale = utilAction.bind(
+  leadsAction.addLeadBySale,
+  leadsService.addLeadBySale
 );
