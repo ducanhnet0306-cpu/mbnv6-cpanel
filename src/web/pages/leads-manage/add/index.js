@@ -57,13 +57,14 @@ const Add = () => {
   const router = useRouter();
 
   const {
-    leadRegister: { loading, message: messageAdd },
+    leadAddBySale: { loading, message: messageAdd },
     sourceLead
   } = useSelector(state => state.lead);
 
   const { rewardsByCode } = useSelector(state => state.reward);
 
   const [rewards, setRewards] = useState([]);
+  const [sourceLeadId, setSourceLeadId] = useState([]);
 
   const {
     control,
@@ -102,7 +103,7 @@ const Add = () => {
     if (sourceLead.length > 0) {
       const currentSource = sourceLead?.filter(item => getSource(item?.value));
       if (currentSource.length > 0) {
-        SetSourceLeadId(currentSource);
+        setSourceLeadId(currentSource);
         setValue('source_id', currentSource[0].value);
       }
     }
@@ -125,7 +126,7 @@ const Add = () => {
   };
 
   const resetValue = () => {
-    reset({ ...defaultValues, source_id: sourceLead[0]?.value });
+    reset({ ...defaultValues, source_id: sourceLeadId[0]?.value });
   };
 
   const onBackToList = () => {
@@ -208,7 +209,7 @@ const Add = () => {
                 label="Nguồn"
                 value={watch('source_id')}
                 onChange={v => setValue('source_id', v)}
-                dataSource={sourceLead}
+                dataSource={sourceLeadId}
                 sx={!isMobile ? defaultSxFilterInput : defaultSx}
                 size={defaultSize}
               />
