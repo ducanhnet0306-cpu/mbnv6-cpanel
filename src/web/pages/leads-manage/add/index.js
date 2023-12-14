@@ -25,6 +25,8 @@ const defaultSxFilterInput = { width: 550, background: 'white' };
 
 const BC = [{ label: 'Thêm mới Lead' }];
 const defaultReward = { name: 'Không áp dụng chương trình thưởng', id: 0 };
+const muaBanId = 101;
+const mogiId = 102;
 
 const defaultValues = {
   site_id: websites[0].value,
@@ -92,10 +94,17 @@ const Add = () => {
     dispatch(leadsAction.getSourceLead.request());
   }, []);
 
+  const getSource = value => {
+    return value !== muaBanId ? value !== mogiId : false;
+  };
+
   useEffect(() => {
-    if (sourceLead) {
-      sourceLead.pop();
-      setValue('source_id', sourceLead[0]?.value);
+    if (sourceLead.length > 0) {
+      const currentSource = sourceLead?.filter(item => getSource(item?.value));
+      if (currentSource.length > 0) {
+        SetSourceLeadId(currentSource);
+        setValue('source_id', currentSource[0].value);
+      }
     }
   }, [sourceLead]);
 
