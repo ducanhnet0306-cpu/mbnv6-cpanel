@@ -23,12 +23,11 @@ export const leadsAction = {
   CLEAN_GET_LEAD: 'CLEAN_GET_LEAD',
   cleanGetLead: () => action(leadsAction.CLEAN_GET_LEAD),
 
-  // lead-register
-  addLeadManage: { ...createRequestTypes('LEAD_REGISTER_LEAD') },
-  CLEAN_REGISTER_LEAD: 'CLEAN_REGISTER_LEAD',
-  cleanRegisterLead: () => action(leadsAction.CLEAN_REGISTER_LEAD),
+  // add-lead-by-sale
+  addLeadBySale: { ...createRequestTypes('LEAD_ADD_LEAD_BY_SALE') },
+  CLEAN_ADD_LEAD_BY_SALE: 'CLEAN_ADD_LEAD_BY_SALE',
+  cleanAddLeadBySale: () => action(leadsAction.CLEAN_ADD_LEAD_BY_SALE),
 
-  getRewardLead: { ...createRequestTypes('LEADS_GET_REWARD_LEAD') },
   //saga watcher
   saga: {
     *watchAll() {
@@ -47,8 +46,7 @@ export const leadsAction = {
         saga.watchGetTotalLeadsManage,
         saga.watchGetLeadByPhone,
         saga.watchClick2call,
-        saga.watchLeadRegister,
-        saga.watchGetRewardLead
+        saga.watchAddLeadBySale
       ];
 
       yield utilAction.watchAll(items);
@@ -112,12 +110,8 @@ export const leadsAction = {
       yield takeEvery(leadsAction.click2call.REQUEST, click2call);
     },
 
-    *watchLeadRegister() {
-      yield takeEvery(leadsAction.addLeadManage.REQUEST, leadRegister);
-    },
-
-    *watchGetRewardLead() {
-      yield takeEvery(leadsAction.getRewardLead.REQUEST, getRewardLead);
+    *watchAddLeadBySale() {
+      yield takeEvery(leadsAction.addLeadBySale.REQUEST, addLeadBySale);
     }
   }
 };
@@ -181,12 +175,7 @@ const click2call = utilAction.bind(
   leadsService.click2Call
 );
 
-const leadRegister = utilAction.bind(
-  leadsAction.addLeadManage,
-  leadsService.addLeadManage
-);
-
-const getRewardLead = utilAction.bind(
-  leadsAction.getRewardLead,
-  leadsService.getRewardLead
+const addLeadBySale = utilAction.bind(
+  leadsAction.addLeadBySale,
+  leadsService.addLeadBySale
 );

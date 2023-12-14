@@ -56,7 +56,6 @@ const Add = () => {
 
   const {
     leadRegister: { loading, message: messageAdd },
-    rewardLead,
     sourceLead
   } = useSelector(state => state.lead);
 
@@ -77,7 +76,7 @@ const Add = () => {
   });
 
   useEffect(() => {
-    dispatch(leadsAction.getRewardLead.request());
+    dispatch(leadsAction.getRewardLead.request()); // change
   }, []);
 
   useEffect(() => {
@@ -99,11 +98,11 @@ const Add = () => {
     }
   }, [sourceLead]);
 
-  // action register
+  // action add lead by sale
   useEffect(() => {
     if (messageAdd?.content) {
       const { type, content } = messageAdd;
-      const onClose = () => dispatch(leadsAction.cleanRegisterLead());
+      const onClose = () => dispatch(leadsAction.cleanAddLeadBySale());
       toast(content, { type, onClose });
       if (messageAdd.type === MSG_TYPES.SUCCESS) {
         resetValue();
@@ -112,7 +111,7 @@ const Add = () => {
   }, [messageAdd]);
 
   const onSubmit = data => {
-    dispatch(leadsAction.addLeadManage.request(data));
+    dispatch(leadsAction.addLeadBySale.request(data));
   };
 
   const resetValue = () => {
