@@ -23,11 +23,10 @@ export const initialState = {
   getSuccess: false,
   loading: false,
   message: { ...DEFAULT_MSG },
-  leadRegister: {
+  leadAddBySale: {
     loading: false,
     message: { ...DEFAULT_MSG }
-  },
-  rewardLead: []
+  }
 };
 
 export default function leadsReducer(state = initialState, action) {
@@ -384,60 +383,42 @@ export default function leadsReducer(state = initialState, action) {
         message: { ...DEFAULT_MSG }
       };
 
-    // lead-register
-    case leadsAction.addLeadManage.REQUEST: {
+    // POST (addLeadBySale)
+    case leadsAction.addLeadBySale.REQUEST: {
       return {
         ...state,
-        leadRegister: {
+        leadAddBySale: {
           message: { ...DEFAULT_MSG },
           loading: true
         }
       };
     }
 
-    case leadsAction.addLeadManage.SUCCESS: {
+    case leadsAction.addLeadBySale.SUCCESS: {
       return {
         ...state,
-        leadRegister: {
+        leadAddBySale: {
           loading: false,
           message: { type: MSG_TYPES.SUCCESS, content: response.message }
         }
       };
     }
 
-    case leadsAction.addLeadManage.FAILURE:
+    case leadsAction.addLeadBySale.FAILURE:
       return {
         ...state,
-        leadRegister: {
+        leadAddBySale: {
           loading: false,
           message: { type: MSG_TYPES.ERROR, content: error?.message }
         }
       };
-    case leadsAction.CLEAN_REGISTER_LEAD:
+    case leadsAction.CLEAN_ADD_LEAD_BY_SALE:
       return {
         ...state,
-        leadRegister: {
-          ...state.leadRegister,
+        leadAddBySale: {
+          ...state.leadAddBySale,
           message: { ...DEFAULT_MSG }
         }
-      };
-    //get reward
-    case leadsAction.getRewardLead.REQUEST:
-      return {
-        ...state,
-        rewardLead: []
-      };
-
-    case leadsAction.getRewardLead.SUCCESS:
-      return {
-        ...state,
-        rewardLead: response
-      };
-
-    case leadsAction.getRewardLead.FAILURE:
-      return {
-        ...state,
-        rewardLead: []
       };
 
     default:

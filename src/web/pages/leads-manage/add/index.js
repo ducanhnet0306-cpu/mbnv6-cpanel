@@ -13,7 +13,7 @@ import { Controller, useForm } from 'react-hook-form';
 import { MSG_TYPES, websites } from 'utils';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { leadsAction } from 'redux/actions';
+import { leadsAction, rewardAction } from 'redux/actions';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { useRouter } from 'next/router';
@@ -25,6 +25,8 @@ const defaultSxFilterInput = { width: 550, background: 'white' };
 
 const BC = [{ label: 'Thêm mới Lead' }];
 const defaultReward = { name: 'Không áp dụng chương trình thưởng', id: 0 };
+const muaBanId = 101;
+const mogiId = 102;
 
 const defaultValues = {
   site_id: websites[0].value,
@@ -55,12 +57,14 @@ const Add = () => {
   const router = useRouter();
 
   const {
-    leadRegister: { loading, message: messageAdd },
-    rewardLead,
+    leadAddBySale: { loading, message: messageAdd },
     sourceLead
   } = useSelector(state => state.lead);
 
+  const { rewardsByCode } = useSelector(state => state.reward);
+
   const [rewards, setRewards] = useState([]);
+  const [sourceLeadId, setSourceLeadId] = useState([]);
 
   const {
     control,
@@ -68,7 +72,6 @@ const Add = () => {
     handleSubmit,
     watch,
     setValue,
-    getValues,
     formState: { errors, isDirty }
   } = useForm({
     mode: 'onBlur',
@@ -77,33 +80,41 @@ const Add = () => {
   });
 
   useEffect(() => {
-    dispatch(leadsAction.getRewardLead.request());
+    const param = { code: 'lead_register' };
+    dispatch(rewardAction.getRewardsByCode.request({ ...param }));
   }, []);
 
   useEffect(() => {
-    const list = rewardLead?.map(item => {
-      return { name: item.label, id: item.value };
+    const list = rewardsByCode?.map(item => {
+      return { name: item.name, id: item.id };
     });
     setRewards([defaultReward].concat(list));
-  }, [rewardLead]);
+  }, [rewardsByCode]);
 
   // get sources
   useEffect(() => {
     dispatch(leadsAction.getSourceLead.request());
   }, []);
 
+  const getSource = value => {
+    return value !== muaBanId ? value !== mogiId : false;
+  };
+
   useEffect(() => {
-    if (sourceLead) {
-      sourceLead.pop();
-      setValue('source_id', sourceLead[0]?.value);
+    if (sourceLead.length > 0) {
+      const currentSource = sourceLead?.filter(item => getSource(item?.value));
+      if (currentSource.length > 0) {
+        setSourceLeadId(currentSource);
+        setValue('source_id', currentSource[0].value);
+      }
     }
   }, [sourceLead]);
 
-  // action register
+  // action add lead by sale
   useEffect(() => {
     if (messageAdd?.content) {
       const { type, content } = messageAdd;
-      const onClose = () => dispatch(leadsAction.cleanRegisterLead());
+      const onClose = () => dispatch(leadsAction.cleanAddLeadBySale());
       toast(content, { type, onClose });
       if (messageAdd.type === MSG_TYPES.SUCCESS) {
         resetValue();
@@ -112,11 +123,11 @@ const Add = () => {
   }, [messageAdd]);
 
   const onSubmit = data => {
-    dispatch(leadsAction.addLeadManage.request(data));
+    dispatch(leadsAction.addLeadBySale.request(data));
   };
 
   const resetValue = () => {
-    reset({ ...defaultValues, source_id: sourceLead[0]?.value });
+    reset({ ...defaultValues, source_id: sourceLeadId[0]?.value });
   };
 
   const onBackToList = () => {
@@ -199,7 +210,7 @@ const Add = () => {
                 label="Nguồn"
                 value={watch('source_id')}
                 onChange={v => setValue('source_id', v)}
-                dataSource={sourceLead}
+                dataSource={sourceLeadId}
                 sx={!isMobile ? defaultSxFilterInput : defaultSx}
                 size={defaultSize}
               />
