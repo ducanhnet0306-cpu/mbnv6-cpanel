@@ -85,9 +85,10 @@ const Add = () => {
   }, []);
 
   useEffect(() => {
-    if (rewardsByCode.length > 0) {
-      setRewards(rewards.concat(rewardsByCode));
-    }
+    const list = rewardsByCode?.map(item => {
+      return { name: item.name, id: item.id };
+    });
+    setRewards([defaultReward].concat(list));
   }, [rewardsByCode]);
 
   // get sources
