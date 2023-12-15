@@ -409,7 +409,7 @@ const UpdateClassifiedsBusiness = () => {
           alignItems="flex-end"
         >
           <Typography variant="subtitle1" fontWeight="bold" paddingRight={2}>
-            Tên doang nghiệp:
+            Tên doanh nghiệp:
           </Typography>
 
           <Typography variant="subtitle1" fontWeight="bold">
