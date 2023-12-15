@@ -219,7 +219,7 @@ const ReportRevenues = () => {
         minWidth: 90
       },
       {
-        id: 'recharge',
+        id: 'amount',
         type: CellTypes.Money,
         label: 'Nạp',
         align: 'right',
