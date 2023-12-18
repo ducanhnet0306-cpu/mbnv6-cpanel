@@ -7,8 +7,8 @@ import { stringify } from 'query-string';
 const SEO_API_URL = process.env.MBNV6_API_URL + '/seo/v1/';
 const usePrivateApi = () => useApi(SEO_API_URL, true);
 
-const IMAGE_UPLOAD = process.env.CDN_URL;
-const imageUploadApi = () => useApi(IMAGE_UPLOAD, true);
+const CDN_UPLOAD_URL = process.env.CDN_UPLOAD_URL;
+const imageUploadApi = () => useApi(CDN_UPLOAD_URL, true);
 
 export const seoServices = {
   getSeos: p => usePrivateApi().get(`seo?${stringify(p)}`),
