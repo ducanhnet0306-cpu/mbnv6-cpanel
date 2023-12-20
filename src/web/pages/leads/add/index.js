@@ -1,6 +1,7 @@
-import { Stack, TextField } from '@mui/material';
+import { Checkbox, FormControlLabel, Stack, TextField } from '@mui/material';
 import {
   ComboBox,
+  Confirmation,
   CustomButton,
   PhoneInput,
   SelectFilter
@@ -20,8 +21,10 @@ import { useRouter } from 'next/router';
 import { resources } from 'resources';
 
 const defaultSx = { width: 300, background: 'white' };
+const defaultSxSmall = { width: 210 };
 const defaultSize = 'small';
 const defaultSxFilterInput = { width: 550, background: 'white' };
+const defaultSxInputSmall = { width: 430 };
 
 const BC = [{ label: 'Thêm mới Lead' }];
 const defaultReward = { name: 'Không áp dụng chương trình thưởng', id: 0 };
@@ -61,10 +64,19 @@ const Add = () => {
     sourceLead
   } = useSelector(state => state.lead);
 
-  const { rewardsByCode } = useSelector(state => state.reward);
+  const {
+    rewardsByCode,
+    rewardDefault: { message: messDefaultReward }
+  } = useSelector(state => state.reward);
 
   const [rewards, setRewards] = useState([]);
   const [sourceLeadId, setSourceLeadId] = useState([]);
+
+  const [isChecked, setIsChecked] = useState(false);
+
+  const {
+    self: { is_operator }
+  } = useSelector(state => state.user);
 
   const {
     control,
@@ -80,15 +92,20 @@ const Add = () => {
   });
 
   useEffect(() => {
-    const param = { code: 'lead_register' };
-    dispatch(rewardAction.getRewardsByCode.request({ ...param }));
+    getRewardByCode();
   }, []);
 
   useEffect(() => {
-    const list = rewardsByCode?.map(item => {
-      return { name: item.name, id: item.id };
-    });
-    setRewards([defaultReward].concat(list));
+    if (rewardsByCode.length > 0) {
+      setRewards([defaultReward].concat(rewardsByCode));
+      // isCheck default rewards
+      const isDefault = rewardsByCode.find(i => i?.is_default);
+      if (isDefault) {
+        setValue('reward_id', isDefault?.id);
+      } else {
+        setValue('reward_id', defaultReward.id);
+      }
+    }
   }, [rewardsByCode]);
 
   // get sources
@@ -122,6 +139,31 @@ const Add = () => {
     }
   }, [messageAdd]);
 
+  // Set Default reward action
+  useEffect(() => {
+    if (messDefaultReward?.content) {
+      const { type, content } = messDefaultReward;
+      const onClose = () => dispatch(rewardAction.clearSetRewardDefault());
+      toast(content, { type, onClose });
+      if (messDefaultReward.type === MSG_TYPES.SUCCESS) {
+        getRewardByCode();
+      }
+      afterReCallReward();
+    }
+  }, [messDefaultReward]);
+
+  const getRewardByCode = () => {
+    const param = { code: 'lead_register' };
+    dispatch(rewardAction.getRewardsByCode.request(param));
+  };
+
+  // get rewards call api
+  const getRewards = () => {
+    const idSelected = watch('reward_id');
+    const param = { reward_id: idSelected };
+    dispatch(rewardAction.setRewardsDefault.request(param));
+  };
+
   const onSubmit = data => {
     dispatch(leadsAction.addLeadBySale.request(data));
   };
@@ -132,6 +174,28 @@ const Add = () => {
 
   const onBackToList = () => {
     router.back();
+  };
+
+  const handleCheck = (e, value) => {
+    setIsChecked(value);
+  };
+
+  const onConfirm = () => {
+    getRewards();
+  };
+
+  const afterReCallReward = () => {
+    setIsChecked(false);
+  };
+
+  const hadDefaultReward = () => {
+    const idSelected = watch('reward_id');
+    const hadDefault = rewards.find(i => i?.is_default);
+    if (hadDefault && idSelected === hadDefault?.id) {
+      return true;
+    } else {
+      return false;
+    }
   };
 
   // button
@@ -162,28 +226,51 @@ const Add = () => {
 
   const renderReward = useMemo(() => {
     return (
-      <Controller
-        name="reward_id"
-        control={control}
-        render={({ field }) => (
-          <ComboBox
-            {...field}
-            labelAttribute="name"
-            valueAttribute="id"
-            options={rewards}
-            label="Chương trình thưởng"
-            isOptionEqualToValue={(option, value) => option.id === value.id}
-            onChange={v => setValue('reward_id', v)}
-            value={watch('reward_id')}
-            sx={!isMobile ? defaultSxFilterInput : defaultSx}
-            size={defaultSize}
-            error={!!errors.reward_id}
-            helperText={errors.reward_id ? errors.reward_id?.message : ''}
+      <Stack direction={'row'} spacing={1} justifyContent={'flex-start'}>
+        <Controller
+          name="reward_id"
+          control={control}
+          render={({ field }) => (
+            <ComboBox
+              {...field}
+              labelAttribute="name"
+              valueAttribute="id"
+              options={rewards}
+              label="Chương trình thưởng"
+              isOptionEqualToValue={(option, value) => option.id === value.id}
+              onChange={v => setValue('reward_id', v)}
+              value={watch('reward_id')}
+              sx={
+                !isMobile
+                  ? !is_operator
+                    ? defaultSxFilterInput
+                    : defaultSxInputSmall
+                  : !is_operator
+                  ? defaultSxSmall
+                  : defaultSx
+              }
+              size={defaultSize}
+              error={!!errors.reward_id}
+              helperText={errors.reward_id ? errors.reward_id?.message : ''}
+            />
+          )}
+        />
+
+        {is_operator && (
+          <FormControlLabel
+            control={
+              <Checkbox
+                checked={isChecked || hadDefaultReward()}
+                onChange={handleCheck}
+                disabled={watch('reward_id') === defaultReward.id}
+              />
+            }
+            label="Mặc định"
           />
         )}
-      />
+      </Stack>
     );
-  }, [watch('reward_id'), isMobile, rewards]);
+  }, [watch('reward_id'), isMobile, rewards, isChecked, is_operator]);
 
   return (
     <>
@@ -304,6 +391,16 @@ const Add = () => {
           </form>
         </Box>
       </Page>
+
+      {isChecked && (
+        <Confirmation
+          title="Xác nhận"
+          content={`Bạn có muốn chọn chương trình này làm chương trình mặc định cho chức năng thêm mới Lead hay không?`}
+          open={isChecked}
+          onConfirm={onConfirm}
+          onCancel={() => setIsChecked(false)}
+        />
+      )}
     </>
   );
 };

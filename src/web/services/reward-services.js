@@ -11,5 +11,6 @@ export const rewardServices = {
   addReward: p => usePrivateApi().post(`rewards`, p),
   updateReward: p => usePrivateApi().put(`rewards/${p.id}`, p),
   getRewardById: p => usePrivateApi().get(`rewards/${p.id}`),
-  getRewardsByCode: p => usePrivateApi().get(`rewards/by-code?${stringify(p)}`)
+  getRewardsByCode: p => usePrivateApi().get(`rewards/by-code?${stringify(p)}`),
+  setRewardsDefault: p => usePrivateApi().post(`rewards/set-default`, p)
 };

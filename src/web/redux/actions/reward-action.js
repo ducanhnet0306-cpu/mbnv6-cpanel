@@ -13,6 +13,9 @@ export const rewardAction = {
   getRewardsByCode: { ...createRequestTypes('REWARD_GET_REWARDS_BY_CODE') },
   CLEAR_ALL_MODIFY_REWARD: 'REWARD_CLEAR_ALL_MODIFY_REWARD',
   clearAllModifyReward: () => action(rewardAction.CLEAR_ALL_MODIFY_REWARD),
+  setRewardsDefault: { ...createRequestTypes('REWARD_SET_REWARDS_DEFAULT') },
+  CLEAR_SET_REWARD_DEFAULT: 'REWARD_CLEAR_SET_REWARD_DEFAULT',
+  clearSetRewardDefault: () => action(rewardAction.CLEAR_SET_REWARD_DEFAULT),
   saga: {
     *watchAll() {
       const saga = rewardAction.saga;
@@ -23,7 +26,8 @@ export const rewardAction = {
         saga.watchAddReward,
         saga.watchUpdateReward,
         saga.watchGetRewardById,
-        saga.watchGetRewardsByCode
+        saga.watchGetRewardsByCode,
+        saga.watchSetRewardsDefault
       ];
 
       yield utilAction.watchAll(items);
@@ -49,6 +53,12 @@ export const rewardAction = {
     },
     *watchGetRewardsByCode() {
       yield takeEvery(rewardAction.getRewardsByCode.REQUEST, getRewardsByCode);
+    },
+    *watchSetRewardsDefault() {
+      yield takeEvery(
+        rewardAction.setRewardsDefault.REQUEST,
+        setRewardsDefault
+      );
     }
   }
 };
@@ -85,4 +95,9 @@ const getRewardById = utilAction.bind(
 const getRewardsByCode = utilAction.bind(
   rewardAction.getRewardsByCode,
   rewardServices.getRewardsByCode
+);
+
+const setRewardsDefault = utilAction.bind(
+  rewardAction.setRewardsDefault,
+  rewardServices.setRewardsDefault
 );
