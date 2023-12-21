@@ -21,7 +21,7 @@ import { useRouter } from 'next/router';
 import { resources } from 'resources';
 
 const defaultSx = { width: 300, background: 'white' };
-const defaultSxSmall = { width: 210 };
+const defaultSxSmall = { width: 200 };
 const defaultSize = 'small';
 const defaultSxFilterInput = { width: 550, background: 'white' };
 const defaultSxInputSmall = { width: 430 };
@@ -30,6 +30,7 @@ const BC = [{ label: 'Thêm mới Lead' }];
 const defaultReward = { name: 'Không áp dụng chương trình thưởng', id: 0 };
 const muaBanId = 101;
 const mogiId = 102;
+const defaultFilters = [muaBanId, mogiId];
 
 const defaultValues = {
   site_id: websites[0].value,
@@ -124,7 +125,8 @@ const Add = () => {
   }, []);
 
   const getSource = value => {
-    return value !== muaBanId ? value !== mogiId : false;
+    const hasId = defaultFilters.includes(value);
+    return !hasId;
   };
 
   useEffect(() => {
@@ -256,8 +258,8 @@ const Add = () => {
                     ? defaultSxFilterInput
                     : defaultSxInputSmall
                   : !is_operator
-                  ? defaultSxSmall
-                  : defaultSx
+                  ? defaultSx
+                  : defaultSxSmall
               }
               size={defaultSize}
               error={!!errors.reward_id}
