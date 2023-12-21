@@ -70,7 +70,7 @@ const Add = () => {
     rewardDefault: { message: messDefaultReward }
   } = useSelector(state => state.reward);
 
-  const [rewards, setRewards] = useState([]);
+  const [rewards, setRewards] = useState([defaultReward]);
   const [sourceLeadId, setSourceLeadId] = useState([]);
 
   const [isChecked, setIsChecked] = useState(false);
@@ -200,14 +200,12 @@ const Add = () => {
     setIsChecked(false);
   };
 
-  const hadDefaultReward = () => {
+  const hasDefaultReward = () => {
     const idSelected = watch('reward_id');
-    const hadDefault = rewards.find(i => i?.is_default);
-    if (hadDefault && idSelected === hadDefault?.id) {
+    const hasDefault = rewards.find(i => i?.is_default);
+    if (hasDefault && idSelected === hasDefault?.id) {
       return true;
-    } else {
-      return false;
-    }
+    } else return false;
   };
 
   // button
@@ -272,7 +270,7 @@ const Add = () => {
           <FormControlLabel
             control={
               <Checkbox
-                checked={isChecked || hadDefaultReward()}
+                checked={isChecked || hasDefaultReward()}
                 onChange={handleCheck}
                 disabled={watch('reward_id') === defaultReward.id}
               />
