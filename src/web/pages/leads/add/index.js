@@ -91,10 +91,12 @@ const Add = () => {
     resolver: yupResolver(schema)
   });
 
+  // Get reward
   useEffect(() => {
     getRewardByCode();
   }, []);
 
+  // Set default reward
   useEffect(() => {
     if (rewardsByCode.length > 0) {
       setRewards([defaultReward].concat(rewardsByCode));
@@ -107,6 +109,14 @@ const Add = () => {
       }
     }
   }, [rewardsByCode]);
+
+  // clear messages
+  useEffect(() => {
+    return () => {
+      dispatch(leadsAction.cleanAddLeadBySale());
+      dispatch(rewardAction.clearSetRewardDefault());
+    };
+  }, []);
 
   // get sources
   useEffect(() => {
