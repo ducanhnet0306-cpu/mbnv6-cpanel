@@ -64,6 +64,12 @@ const DateTypes = [
   { value: 'updated', label: 'Ngày cập nhật' }
 ];
 
+const AccountStatus = [
+  { value: 0, label: 'Tất cả' },
+  { value: 1, label: 'Có tài khoản' },
+  { value: 2, label: 'Chưa có tài khoản' }
+];
+
 const siteOptions = [{ value: 0, label: 'Tất cả' }, ...websites];
 
 const defaultRangeDate = {
@@ -84,6 +90,7 @@ const defaultValues = {
   status_id: 0,
   source_id: 0,
   date_type: DateTypes[0].value,
+  account_status: AccountStatus[0].value,
   key_date: DATE_RANGE_TYPES.THIRTY_DAYS,
   start_date: '',
   end_date: '',
@@ -549,6 +556,15 @@ const Leads = () => {
             dataSource={newStatusLead}
             sx={!isMobile ? defaultSxFilterInput : defaultSx}
             size={defaultSize}
+          />
+
+          <SelectFilter
+            sx={!isMobile ? defaultSxFilterInput : defaultSx}
+            size={defaultSize}
+            dataSource={AccountStatus}
+            label="Tài khoản"
+            onChange={v => setValue('account_status', v)}
+            value={watch('account_status')}
           />
 
           <SelectFilter

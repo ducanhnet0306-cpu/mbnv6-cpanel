@@ -27,7 +27,8 @@ import {
   DATE_RANGE_TYPES,
   FilterKeys,
   websites,
-  dateStatisticFormat
+  dateStatisticFormat,
+  CellTypes
 } from 'utils';
 import { firstDay, lastDay } from 'components/common/date-filter/date';
 import { useForm } from 'react-hook-form';
@@ -53,6 +54,12 @@ const DateTypes = [
   { value: 'updated', label: 'Ngày cập nhật' }
 ];
 
+const AccountStatus = [
+  { value: 0, label: 'Tất cả' },
+  { value: 1, label: 'Có tài khoản' },
+  { value: 2, label: 'Chưa có tài khoản' }
+];
+
 const defaultRangeDate = {
   error: false,
   keyDate: DATE_RANGE_TYPES.CURRENT_MONTH,
@@ -64,6 +71,7 @@ const defaultRangeDate = {
 
 const defaultValues = {
   date_type: DateTypes[0].value,
+  account_status: AccountStatus[0].value,
   key_date: DATE_RANGE_TYPES.THIRTY_DAYS,
   start_date: '',
   end_date: '',
@@ -269,11 +277,6 @@ const leadStatistics = () => {
       minWidth: 70
     },
     {
-      id: 'status_154',
-      label: 'Mua ngay',
-      minWidth: 70
-    },
-    {
       id: 'status_155',
       label: 'Mua sau',
       minWidth: 70
@@ -285,17 +288,24 @@ const leadStatistics = () => {
     },
     {
       id: 'status_153',
-      label: 'Được chuyển đổi',
-      minWidth: 70
-    },
-    {
-      id: 'total_amount',
-      label: 'Tổng số tiền',
+      label: 'Chuyển đổi',
       minWidth: 70
     },
     {
       id: 'total_quantity',
-      label: 'Tổng số trạng thái',
+      label: 'Tổng trạng thái',
+      minWidth: 70
+    },
+    {
+      id: 'total_amount',
+      type: CellTypes.Money,
+      label: 'Tổng tiền',
+      minWidth: 70,
+      align: 'right'
+    },
+    {
+      id: 'account_status',
+      label: 'Có tài khoản',
       minWidth: 70
     }
   ];
@@ -316,6 +326,15 @@ const leadStatistics = () => {
             dataSource={newSourceLead}
             sx={!isMobile ? defaultSxFilterInput : defaultSx}
             size={defaultSize}
+          />
+
+          <SelectFilter
+            sx={!isMobile ? defaultSxFilterInput : defaultSx}
+            size={defaultSize}
+            dataSource={AccountStatus}
+            label="Tài khoản"
+            onChange={v => setValue('account_status', v)}
+            value={watch('account_status')}
           />
 
           <SelectFilter
