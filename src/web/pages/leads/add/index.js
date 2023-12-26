@@ -1,4 +1,10 @@
-import { Checkbox, FormControlLabel, Stack, TextField } from '@mui/material';
+import {
+  Autocomplete,
+  FormControl,
+  Stack,
+  TextField,
+  Typography
+} from '@mui/material';
 import {
   ComboBox,
   Confirmation,
@@ -31,6 +37,7 @@ const defaultReward = { name: 'Không áp dụng chương trình thưởng', id:
 const muaBanId = 101;
 const mogiId = 102;
 const defaultFilters = [muaBanId, mogiId];
+const noOptionsText = 'Không tìm thấy';
 
 const defaultValues = {
   site_id: websites[0].value,
@@ -72,8 +79,8 @@ const Add = () => {
 
   const [rewards, setRewards] = useState([defaultReward]);
   const [sourceLeadId, setSourceLeadId] = useState([]);
-
-  const [isChecked, setIsChecked] = useState(false);
+  const [onOpen, setOnOpen] = useState(false);
+  const [rewardType, setRewardType] = useState({});
 
   const {
     self: { is_operator }
@@ -124,6 +131,13 @@ const Add = () => {
     dispatch(leadsAction.getSourceLead.request());
   }, []);
 
+  // set reward type popup
+  useEffect(() => {
+    if (rewardsByCode.length > 0) {
+      setRewardType(rewardsByCode[0]);
+    }
+  }, [rewardsByCode]);
+
   const getSource = value => {
     const hasId = defaultFilters.includes(value);
     return !hasId;
@@ -169,13 +183,6 @@ const Add = () => {
     dispatch(rewardAction.getRewardsByCode.request(param));
   };
 
-  // get rewards call api
-  const getRewards = () => {
-    const idSelected = watch('reward_id');
-    const param = { reward_id: idSelected };
-    dispatch(rewardAction.setRewardsDefault.request(param));
-  };
-
   const onSubmit = data => {
     dispatch(leadsAction.addLeadBySale.request(data));
   };
@@ -188,24 +195,21 @@ const Add = () => {
     router.back();
   };
 
-  const handleCheck = (e, value) => {
-    setIsChecked(value);
-  };
-
+  // confirm popup
   const onConfirm = () => {
-    getRewards();
+    const idSelected = rewardType?.id;
+    if (idSelected) {
+      const param = { reward_id: idSelected };
+      dispatch(rewardAction.setRewardsDefault.request(param));
+    }
   };
 
   const afterReCallReward = () => {
-    setIsChecked(false);
+    setOnOpen(false);
   };
 
-  const hasDefaultReward = () => {
-    const idSelected = watch('reward_id');
-    const hasDefault = rewards.find(i => i?.is_default);
-    if (hasDefault && idSelected === hasDefault?.id) {
-      return true;
-    } else return false;
+  const handleOnOpen = () => {
+    setOnOpen(true);
   };
 
   // button
@@ -236,7 +240,21 @@ const Add = () => {
 
   const renderReward = useMemo(() => {
     return (
-      <Stack direction={'row'} spacing={1} justifyContent={'flex-start'}>
+      <>
+        <Stack
+          sx={!isMobile ? defaultSxFilterInput : defaultSx}
+          alignItems={'flex-end'}
+          justifyContent={'flex-end'}
+        >
+          {is_operator && (
+            <CustomButton
+              content="Thiết lập mặc định Reward"
+              showOnlyStartIcon={isMobile}
+              onClick={handleOnOpen}
+              disabled={rewardsByCode.length === 0}
+            />
+          )}
+        </Stack>
         <Controller
           name="reward_id"
           control={control}
@@ -250,37 +268,23 @@ const Add = () => {
               isOptionEqualToValue={(option, value) => option.id === value.id}
               onChange={v => setValue('reward_id', v)}
               value={watch('reward_id')}
-              sx={
-                !isMobile
-                  ? !is_operator
-                    ? defaultSxFilterInput
-                    : defaultSxInputSmall
-                  : !is_operator
-                  ? defaultSx
-                  : defaultSxSmall
-              }
+              sx={!isMobile ? defaultSxFilterInput : defaultSx}
               size={defaultSize}
               error={!!errors.reward_id}
               helperText={errors.reward_id ? errors.reward_id?.message : ''}
             />
           )}
         />
-
-        {is_operator && (
-          <FormControlLabel
-            control={
-              <Checkbox
-                checked={isChecked || hasDefaultReward()}
-                onChange={handleCheck}
-                disabled={watch('reward_id') === defaultReward.id}
-              />
-            }
-            label="Mặc định"
-          />
-        )}
-      </Stack>
+      </>
     );
-  }, [watch('reward_id'), isMobile, rewards, isChecked, is_operator]);
+  }, [
+    watch('reward_id'),
+    isMobile,
+    rewards,
+    onOpen,
+    is_operator,
+    rewardsByCode
+  ]);
 
   return (
     <>
@@ -402,13 +406,58 @@ const Add = () => {
         </Box>
       </Page>
 
-      {isChecked && (
+      {onOpen && (
         <Confirmation
           title="Xác nhận"
-          content={`Bạn có muốn chọn chương trình này làm chương trình mặc định cho chức năng thêm mới Lead hay không?`}
-          open={isChecked}
+          content={
+            <>
+              {rewardsByCode.length > 0 && (
+                <Stack
+                  direction={'column'}
+                  justifyContent={'center'}
+                  alignItems={'center'}
+                  spacing={2}
+                >
+                  <Typography>
+                    Bạn có muốn chọn chương trình này làm chương trình mặc định
+                    cho chức năng thêm mới Lead hay không?
+                  </Typography>
+                  <FormControl
+                    sx={!isMobile ? defaultSxInputSmall : defaultSxSmall}
+                    size={defaultSize}
+                  >
+                    <Autocomplete
+                      id="reward_confirm_label"
+                      name="reward_confirm"
+                      options={rewardsByCode}
+                      value={rewardType}
+                      defaultValue={rewardType}
+                      renderInput={params => (
+                        <TextField
+                          {...params}
+                          label="Chương trình thưởng"
+                          variant="outlined"
+                        />
+                      )}
+                      getOptionLabel={option => option.name}
+                      isOptionEqualToValue={(option, value) =>
+                        option?.id === value
+                      }
+                      sx={!isMobile ? defaultSxInputSmall : defaultSxSmall}
+                      size={defaultSize}
+                      onChange={(event, newValue) => {
+                        setRewardType(newValue);
+                      }}
+                      noOptionsText={noOptionsText}
+                    />
+                  </FormControl>
+                </Stack>
+              )}
+            </>
+          }
+          open={onOpen}
           onConfirm={onConfirm}
-          onCancel={() => setIsChecked(false)}
+          onCancel={() => setOnOpen(false)}
         />
       )}
     </>
