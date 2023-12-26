@@ -203,8 +203,9 @@ const Add = () => {
   // confirm popup
   const onConfirm = () => {
     const idSelected = rewardType?.id;
+    const nameSelected = rewardType?.name;
     if (idSelected) {
-      const param = { reward_id: idSelected };
+      const param = { reward_id: idSelected, reward_name: nameSelected };
       dispatch(rewardAction.setRewardsDefault.request(param));
     }
   };
