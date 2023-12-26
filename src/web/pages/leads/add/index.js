@@ -1,6 +1,13 @@
-import { Stack, TextField } from '@mui/material';
+import {
+  Autocomplete,
+  FormControl,
+  Stack,
+  TextField,
+  Typography
+} from '@mui/material';
 import {
   ComboBox,
+  Confirmation,
   CustomButton,
   PhoneInput,
   SelectFilter
@@ -20,13 +27,17 @@ import { useRouter } from 'next/router';
 import { resources } from 'resources';
 
 const defaultSx = { width: 300, background: 'white' };
+const defaultSxSmall = { width: 200 };
 const defaultSize = 'small';
 const defaultSxFilterInput = { width: 550, background: 'white' };
+const defaultSxInputSmall = { width: 430 };
 
 const BC = [{ label: 'Thêm mới Lead' }];
 const defaultReward = { name: 'Không áp dụng chương trình thưởng', id: 0 };
 const muaBanId = 101;
 const mogiId = 102;
+const defaultFilters = [muaBanId, mogiId];
+const noOptionsText = 'Không tìm thấy';
 
 const defaultValues = {
   site_id: websites[0].value,
@@ -61,10 +72,19 @@ const Add = () => {
     sourceLead
   } = useSelector(state => state.lead);
 
-  const { rewardsByCode } = useSelector(state => state.reward);
+  const {
+    rewardsByCode,
+    rewardDefault: { message: messDefaultReward }
+  } = useSelector(state => state.reward);
 
-  const [rewards, setRewards] = useState([]);
+  const [rewards, setRewards] = useState([defaultReward]);
   const [sourceLeadId, setSourceLeadId] = useState([]);
+  const [onOpen, setOnOpen] = useState(false);
+  const [rewardType, setRewardType] = useState({});
+
+  const {
+    self: { is_operator }
+  } = useSelector(state => state.user);
 
   const {
     control,
@@ -79,25 +99,53 @@ const Add = () => {
     resolver: yupResolver(schema)
   });
 
+  // Get reward
   useEffect(() => {
-    const param = { code: 'lead_register' };
-    dispatch(rewardAction.getRewardsByCode.request({ ...param }));
+    getRewardByCode();
   }, []);
 
+  // Set default reward
   useEffect(() => {
-    const list = rewardsByCode?.map(item => {
-      return { name: item.name, id: item.id };
-    });
-    setRewards([defaultReward].concat(list));
+    if (rewardsByCode.length > 0) {
+      setRewards([defaultReward].concat(rewardsByCode));
+      // isCheck default rewards
+      const isDefault = rewardsByCode.find(i => i?.is_default);
+      if (isDefault) {
+        setValue('reward_id', isDefault?.id);
+      } else {
+        setValue('reward_id', defaultReward.id);
+      }
+    }
   }, [rewardsByCode]);
+
+  // clear messages
+  useEffect(() => {
+    return () => {
+      dispatch(leadsAction.cleanAddLeadBySale());
+      dispatch(rewardAction.clearSetRewardDefault());
+    };
+  }, []);
 
   // get sources
   useEffect(() => {
     dispatch(leadsAction.getSourceLead.request());
   }, []);
 
+  // set reward type popup
+  useEffect(() => {
+    setDefaultReward();
+  }, [rewardsByCode]);
+
+  // default value popup
+  const setDefaultReward = () => {
+    if (rewardsByCode.length > 0) {
+      setRewardType(rewardsByCode[0]);
+    }
+  };
+
   const getSource = value => {
-    return value !== muaBanId ? value !== mogiId : false;
+    const hasId = defaultFilters.includes(value);
+    return !hasId;
   };
 
   useEffect(() => {
@@ -122,6 +170,24 @@ const Add = () => {
     }
   }, [messageAdd]);
 
+  // Set Default reward action
+  useEffect(() => {
+    if (messDefaultReward?.content) {
+      const { type, content } = messDefaultReward;
+      const onClose = () => dispatch(rewardAction.clearSetRewardDefault());
+      toast(content, { type, onClose });
+      if (messDefaultReward.type === MSG_TYPES.SUCCESS) {
+        getRewardByCode();
+      }
+      afterReCallReward();
+    }
+  }, [messDefaultReward]);
+
+  const getRewardByCode = () => {
+    const param = { code: 'lead_register' };
+    dispatch(rewardAction.getRewardsByCode.request(param));
+  };
+
   const onSubmit = data => {
     dispatch(leadsAction.addLeadBySale.request(data));
   };
@@ -134,6 +200,30 @@ const Add = () => {
     router.back();
   };
 
+  // confirm popup
+  const onConfirm = () => {
+    const idSelected = rewardType?.id;
+    const nameSelected = rewardType?.name;
+    if (idSelected) {
+      const param = { reward_id: idSelected, reward_name: nameSelected };
+      dispatch(rewardAction.setRewardsDefault.request(param));
+    }
+  };
+
+  const afterReCallReward = () => {
+    setOnOpen(false);
+  };
+
+  const handleOnOpen = () => {
+    setOnOpen(true);
+  };
+
+  // cancel popup
+  const onCancel = () => {
+    setOnOpen(false);
+    setDefaultReward();
+  };
+
   // button
   const btnAdd = useMemo(() => {
     return (
@@ -141,6 +231,8 @@ const Add = () => {
         sx={!isMobile ? defaultSxFilterInput : defaultSx}
         direction={'row'}
         justifyContent={'space-between'}
+        alignItems={'center'}
+        spacing={2}
       >
         <CustomButton
           content="Quay lại"
@@ -148,40 +240,53 @@ const Add = () => {
           showOnlyStartIcon={isMobile}
           onClick={onBackToList}
         />
-        <CustomButton
-          content="Thêm mới"
-          type="submit"
-          loading={loading}
-          disabled={!isDirty}
-          theme={'buttonCreateSm'}
-          showOnlyStartIcon={isMobile}
-        />
+
+        <Stack direction={'row'} alignItems={'flex-end'} spacing={2}>
+          {is_operator && (
+            <CustomButton
+              content="Thiết lập mặc định Reward"
+              showOnlyStartIcon={isMobile}
+              onClick={handleOnOpen}
+              disabled={rewardsByCode.length === 0}
+            />
+          )}
+          <CustomButton
+            content="Thêm mới"
+            type="submit"
+            loading={loading}
+            disabled={!isDirty}
+            theme={'buttonCreateSm'}
+            showOnlyStartIcon={isMobile}
+          />
+        </Stack>
       </Stack>
     );
-  }, [loading, isDirty, isMobile]);
+  }, [loading, isDirty, isMobile, rewardsByCode, is_operator]);
 
   const renderReward = useMemo(() => {
     return (
-      <Controller
-        name="reward_id"
-        control={control}
-        render={({ field }) => (
-          <ComboBox
-            {...field}
-            labelAttribute="name"
-            valueAttribute="id"
-            options={rewards}
-            label="Chương trình thưởng"
-            isOptionEqualToValue={(option, value) => option.id === value.id}
-            onChange={v => setValue('reward_id', v)}
-            value={watch('reward_id')}
-            sx={!isMobile ? defaultSxFilterInput : defaultSx}
-            size={defaultSize}
-            error={!!errors.reward_id}
-            helperText={errors.reward_id ? errors.reward_id?.message : ''}
-          />
-        )}
-      />
+      <>
+        <Controller
+          name="reward_id"
+          control={control}
+          render={({ field }) => (
+            <ComboBox
+              {...field}
+              labelAttribute="name"
+              valueAttribute="id"
+              options={rewards}
+              label="Chương trình thưởng"
+              isOptionEqualToValue={(option, value) => option.id === value.id}
+              onChange={v => setValue('reward_id', v)}
+              value={watch('reward_id')}
+              sx={!isMobile ? defaultSxFilterInput : defaultSx}
+              size={defaultSize}
+              error={!!errors.reward_id}
+              helperText={errors.reward_id ? errors.reward_id?.message : ''}
+            />
+          )}
+        />
+      </>
     );
   }, [watch('reward_id'), isMobile, rewards]);
 
@@ -304,6 +409,61 @@ const Add = () => {
           </form>
         </Box>
       </Page>
+
+      {onOpen && (
+        <Confirmation
+          title="Xác nhận"
+          content={
+            <>
+              {rewardsByCode.length > 0 && (
+                <Stack
+                  direction={'column'}
+                  justifyContent={'center'}
+                  alignItems={'center'}
+                  spacing={2}
+                >
+                  <Typography>
+                    Bạn có muốn chọn chương trình này làm chương trình mặc định
+                    cho chức năng thêm mới Lead hay không?
+                  </Typography>
+                  <FormControl
+                    sx={!isMobile ? defaultSxInputSmall : defaultSxSmall}
+                    size={defaultSize}
+                  >
+                    <Autocomplete
+                      id="reward_confirm_label"
+                      name="reward_confirm"
+                      options={rewardsByCode}
+                      value={rewardType}
+                      defaultValue={rewardType}
+                      renderInput={params => (
+                        <TextField
+                          {...params}
+                          label="Chương trình thưởng"
+                          variant="outlined"
+                        />
+                      )}
+                      getOptionLabel={option => option.name}
+                      isOptionEqualToValue={(option, value) =>
+                        option?.id === value
+                      }
+                      sx={!isMobile ? defaultSxInputSmall : defaultSxSmall}
+                      size={defaultSize}
+                      onChange={(event, newValue) => {
+                        setRewardType(newValue);
+                      }}
+                      noOptionsText={noOptionsText}
+                    />
+                  </FormControl>
+                </Stack>
+              )}
+            </>
+          }
+          open={onOpen}
+          onConfirm={onConfirm}
+          onCancel={onCancel}
+        />
+      )}
     </>
   );
 };
