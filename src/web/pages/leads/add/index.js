@@ -22,10 +22,21 @@ import { resources } from 'resources';
 const defaultSx = { width: 300, background: 'white' };
 const defaultSize = 'small';
 const defaultSxFilterInput = { width: 550, background: 'white' };
+const defaultReward = { name: 'Khai thác khách việc làm', id: 213 };
 
 const BC = [{ label: 'Thêm mới Lead' }];
 const muaBanId = 101;
 const mogiId = 102;
+
+const defaultValues = {
+  site_id: websites[0].value,
+  source_id: 0,
+  source_url: '',
+  name: '',
+  phone: '',
+  email: '',
+  reward_id: defaultReward.id
+};
 
 const schema = yup.object().shape({
   name: yup
@@ -55,16 +66,6 @@ const Add = () => {
   const [rewards, setRewards] = useState([]);
   const [sourceLeadId, setSourceLeadId] = useState([]);
 
-  const defaultValues = {
-    site_id: websites[0].value,
-    source_id: 0,
-    source_url: '',
-    name: '',
-    phone: '',
-    email: '',
-    reward_id: 0
-  };
-
   const {
     control,
     reset,
@@ -87,8 +88,7 @@ const Add = () => {
     const list = rewardsByCode?.map(item => {
       return { name: item.name, id: item.id };
     });
-    setValue('reward_id', 213);
-    setRewards(list);
+    setRewards([defaultReward].concat(list));
   }, [rewardsByCode]);
 
   // get sources

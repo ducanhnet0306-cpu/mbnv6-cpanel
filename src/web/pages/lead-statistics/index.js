@@ -54,12 +54,6 @@ const DateTypes = [
   { value: 'updated', label: 'Ngày cập nhật' }
 ];
 
-const AccountStatus = [
-  { value: 0, label: 'Tất cả' },
-  { value: 1, label: 'Có tài khoản' },
-  { value: 2, label: 'Chưa có tài khoản' }
-];
-
 const defaultRangeDate = {
   error: false,
   keyDate: DATE_RANGE_TYPES.CURRENT_MONTH,
@@ -71,7 +65,6 @@ const defaultRangeDate = {
 
 const defaultValues = {
   date_type: DateTypes[0].value,
-  account_status: AccountStatus[0].value,
   key_date: DATE_RANGE_TYPES.THIRTY_DAYS,
   start_date: '',
   end_date: '',
@@ -304,9 +297,10 @@ const leadStatistics = () => {
       align: 'right'
     },
     {
-      id: 'account_status',
+      id: 'account_quantity',
       label: 'Có tài khoản',
-      minWidth: 70
+      minWidth: 70,
+      align: 'right'
     }
   ];
 
@@ -326,15 +320,6 @@ const leadStatistics = () => {
             dataSource={newSourceLead}
             sx={!isMobile ? defaultSxFilterInput : defaultSx}
             size={defaultSize}
-          />
-
-          <SelectFilter
-            sx={!isMobile ? defaultSxFilterInput : defaultSx}
-            size={defaultSize}
-            dataSource={AccountStatus}
-            label="Tài khoản"
-            onChange={v => setValue('account_status', v)}
-            value={watch('account_status')}
           />
 
           <SelectFilter
