@@ -219,6 +219,13 @@ const ReportRevenues = () => {
         minWidth: 90
       },
       {
+        id: 'amount',
+        type: CellTypes.Money,
+        label: 'Nạp',
+        align: 'right',
+        minWidth: 90
+      },
+      {
         id: 'mb_revenues',
         type: CellTypes.Money,
         label: 'Doanh thu mua bán',
@@ -317,7 +324,7 @@ const ReportRevenues = () => {
   return (
     <Page
       BreadcrumbRender={
-        <BreadCrumb options={[{ label: 'Thống kê doanh thu nhận hoa hồng' }]} />
+        <BreadCrumb options={[{ label: 'Thống kê doanh thu sale' }]} />
       }
     >
       {renderContent()}
