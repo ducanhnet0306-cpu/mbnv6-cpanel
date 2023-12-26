@@ -133,10 +133,15 @@ const Add = () => {
 
   // set reward type popup
   useEffect(() => {
+    setDefaultReward();
+  }, [rewardsByCode]);
+
+  // default value popup
+  const setDefaultReward = () => {
     if (rewardsByCode.length > 0) {
       setRewardType(rewardsByCode[0]);
     }
-  }, [rewardsByCode]);
+  };
 
   const getSource = value => {
     const hasId = defaultFilters.includes(value);
@@ -212,6 +217,12 @@ const Add = () => {
     setOnOpen(true);
   };
 
+  // cancel popup
+  const onCancel = () => {
+    setOnOpen(false);
+    setDefaultReward();
+  };
+
   // button
   const btnAdd = useMemo(() => {
     return (
@@ -219,6 +230,8 @@ const Add = () => {
         sx={!isMobile ? defaultSxFilterInput : defaultSx}
         direction={'row'}
         justifyContent={'space-between'}
+        alignItems={'center'}
+        spacing={2}
       >
         <CustomButton
           content="Quay lại"
@@ -226,26 +239,8 @@ const Add = () => {
           showOnlyStartIcon={isMobile}
           onClick={onBackToList}
         />
-        <CustomButton
-          content="Thêm mới"
-          type="submit"
-          loading={loading}
-          disabled={!isDirty}
-          theme={'buttonCreateSm'}
-          showOnlyStartIcon={isMobile}
-        />
-      </Stack>
-    );
-  }, [loading, isDirty, isMobile]);
 
-  const renderReward = useMemo(() => {
-    return (
-      <>
-        <Stack
-          sx={!isMobile ? defaultSxFilterInput : defaultSx}
-          alignItems={'flex-end'}
-          justifyContent={'flex-end'}
-        >
+        <Stack direction={'row'} alignItems={'flex-end'} spacing={2}>
           {is_operator && (
             <CustomButton
               content="Thiết lập mặc định Reward"
@@ -254,7 +249,22 @@ const Add = () => {
               disabled={rewardsByCode.length === 0}
             />
           )}
+          <CustomButton
+            content="Thêm mới"
+            type="submit"
+            loading={loading}
+            disabled={!isDirty}
+            theme={'buttonCreateSm'}
+            showOnlyStartIcon={isMobile}
+          />
         </Stack>
+      </Stack>
+    );
+  }, [loading, isDirty, isMobile, rewardsByCode, is_operator]);
+
+  const renderReward = useMemo(() => {
+    return (
+      <>
         <Controller
           name="reward_id"
           control={control}
@@ -277,14 +287,7 @@ const Add = () => {
         />
       </>
     );
-  }, [
-    watch('reward_id'),
-    isMobile,
-    rewards,
-    onOpen,
-    is_operator,
-    rewardsByCode
-  ]);
+  }, [watch('reward_id'), isMobile, rewards]);
 
   return (
     <>
@@ -457,7 +460,7 @@ const Add = () => {
           }
           open={onOpen}
           onConfirm={onConfirm}
-          onCancel={() => setOnOpen(false)}
+          onCancel={onCancel}
         />
       )}
     </>
