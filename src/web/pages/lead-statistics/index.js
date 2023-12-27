@@ -27,7 +27,8 @@ import {
   DATE_RANGE_TYPES,
   FilterKeys,
   websites,
-  dateStatisticFormat
+  dateStatisticFormat,
+  CellTypes
 } from 'utils';
 import { firstDay, lastDay } from 'components/common/date-filter/date';
 import { useForm } from 'react-hook-form';
@@ -269,11 +270,6 @@ const leadStatistics = () => {
       minWidth: 70
     },
     {
-      id: 'status_154',
-      label: 'Mua ngay',
-      minWidth: 70
-    },
-    {
       id: 'status_155',
       label: 'Mua sau',
       minWidth: 70
@@ -285,18 +281,26 @@ const leadStatistics = () => {
     },
     {
       id: 'status_153',
-      label: 'Được chuyển đổi',
-      minWidth: 70
-    },
-    {
-      id: 'total_amount',
-      label: 'Tổng số tiền',
+      label: 'Chuyển đổi',
       minWidth: 70
     },
     {
       id: 'total_quantity',
-      label: 'Tổng số trạng thái',
+      label: 'Tổng trạng thái',
       minWidth: 70
+    },
+    {
+      id: 'total_amount',
+      type: CellTypes.Money,
+      label: 'Tổng tiền',
+      minWidth: 70,
+      align: 'right'
+    },
+    {
+      id: 'account_quantity',
+      label: 'Có tài khoản',
+      minWidth: 70,
+      align: 'right'
     }
   ];
 
