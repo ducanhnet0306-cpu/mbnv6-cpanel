@@ -22,9 +22,9 @@ import { resources } from 'resources';
 const defaultSx = { width: 300, background: 'white' };
 const defaultSize = 'small';
 const defaultSxFilterInput = { width: 550, background: 'white' };
-const defaultReward = { name: 'Khai thác khách việc làm', id: 213 };
 
 const BC = [{ label: 'Thêm mới Lead' }];
+const defaultReward = { name: 'Không áp dụng chương trình thưởng', id: 0 };
 const muaBanId = 101;
 const mogiId = 102;
 
