@@ -221,7 +221,7 @@ const ReportRevenues = () => {
       {
         id: 'amount',
         type: CellTypes.Money,
-        label: 'Nạp',
+        label: 'Nạp NV',
         align: 'right',
         minWidth: 90
       },
