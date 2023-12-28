@@ -226,9 +226,14 @@ const leadStatistics = () => {
       rangeDate.endDate,
       dateStatisticFormat
     );
+    const params = {
+      ...currentParams,
+      manage_id: currentParams.manage_data.manage_id,
+      manage_group_id: currentParams.manage_data.manage_group_id
+    };
 
     downloadLink(
-      IDENTITY_API_URL + 'exports/lead-statistics?' + stringify(currentParams),
+      IDENTITY_API_URL + 'exports/lead-statistics?' + stringify(params),
       'Thống kê trạng thái [từ ' +
         statistic_date_start +
         ' đến ' +
