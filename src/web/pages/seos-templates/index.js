@@ -230,6 +230,7 @@ const Seo = () => {
     if (value === 'site_id') {
       dispatch(
         seoTemplateAction.getPageInitial.request({
+          v: 20231229,
           site_id: event.target.value
         })
       );
