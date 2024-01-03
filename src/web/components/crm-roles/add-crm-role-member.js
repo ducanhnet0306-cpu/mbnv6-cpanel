@@ -163,6 +163,25 @@ const AddCrmRoleMember = () => {
     );
   }, [selectedCpanel, compactCpanels, usersHasNoCrmRole]);
 
+  const confirmAddModal = useMemo(() => {
+    return (
+      <Typography variant="subtitle1">
+        {selectedCpanel?.crm_role_id === 0 ? (
+          <div>
+            Bạn muốn thêm <i>{selectedCpanel?.user_name}</i> vào nhóm
+            <i> {selectedCrmRole?.name}</i>
+          </div>
+        ) : (
+          <div>
+            Bạn muốn chuyển <i>{selectedCpanel?.user_name}</i> từ nhóm
+            <i>{selectedCpanel?.crm_role_name}</i> vào nhóm
+            <i> {selectedCrmRole?.name}</i>
+          </div>
+        )}
+      </Typography>
+    );
+  }, [selectedCpanel, selectedCrmRole]);
+
   return (
     <>
       <Modal
@@ -201,27 +220,14 @@ const AddCrmRoleMember = () => {
         content={`Xác nhận xóa nhân viên khỏi nhóm (${selectedCrmRole?.name})`}
       />
 
-      <Confirmation
-        open={confirmAdd}
-        onConfirm={onConfirmAdd}
-        onCancel={() => setConfirmAdd(false)}
-        content={
-          <Typography variant="subtitle1">
-            {selectedCpanel?.crm_role_id === 0 ? (
-              <div>
-                Bạn muốn thêm <i>{selectedCpanel?.user_name}</i> vào nhóm
-                <i> {selectedCrmRole?.name}</i>
-              </div>
-            ) : (
-              <di>
-                Bạn muốn chuyển <i>{selectedCpanel?.user_name}</i> từ nhóm
-                <i>{selectedCpanel?.crm_role_name}</i> vào nhóm
-                <i> {selectedCrmRole?.name}</i>
-              </di>
-            )}
-          </Typography>
-        }
-      />
+      {confirmAdd && (
+        <Confirmation
+          open={confirmAdd}
+          onConfirm={onConfirmAdd}
+          onCancel={() => setConfirmAdd(false)}
+          content={confirmAddModal}
+        />
+      )}
     </>
   );
 };
