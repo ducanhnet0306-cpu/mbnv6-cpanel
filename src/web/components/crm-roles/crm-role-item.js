@@ -253,26 +253,26 @@ const CrmRoleItem = ({
 
               <TreeItemAction
                 actions={[
+                  // {
+                  //   name: 'Thêm mới nhóm',
+                  //   onClick: onClickAddGroup
+                  // },
                   {
-                    name: 'Thêm mới nhóm',
-                    onClick: onClickAddGroup
-                  },
-                  {
-                    name: 'Thêm thành viên',
+                    name: 'Thêm mới thành viên',
                     onClick: onClickAddChild
-                  },
-                  {
-                    name: data.is_active ? 'Ẩn' : 'Hiện',
-                    onClick: onChangeStatus
-                  },
-                  {
-                    name: 'Sửa',
-                    onClick: onClickUpdate
-                  },
-                  {
-                    name: 'Xóa',
-                    onClick: onClickDelete
                   }
+                  // {
+                  //   name: data.is_active ? 'Ẩn' : 'Hiện',
+                  //   onClick: onChangeStatus
+                  // },
+                  // {
+                  //   name: 'Sửa',
+                  //   onClick: onClickUpdate
+                  // },
+                  // {
+                  //   name: 'Xóa',
+                  //   onClick: onClickDelete
+                  // }
                 ]}
               />
 
