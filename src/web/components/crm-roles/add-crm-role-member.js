@@ -168,13 +168,13 @@ const AddCrmRoleMember = () => {
       <Typography variant="subtitle1">
         {selectedCpanel?.crm_role_id === 0 ? (
           <div>
-            Bạn muốn thêm <i>{selectedCpanel?.user_name}</i> vào nhóm
+            Bạn muốn thêm <i> {selectedCpanel?.user_name}</i> vào nhóm
             <i> {selectedCrmRole?.name}</i>
           </div>
         ) : (
           <div>
-            Bạn muốn chuyển <i>{selectedCpanel?.user_name}</i> từ nhóm
-            <i>{selectedCpanel?.crm_role_name}</i> vào nhóm
+            Bạn muốn chuyển <i> {selectedCpanel?.user_name}</i> từ nhóm
+            <i> {selectedCpanel?.crm_role_name}</i> vào nhóm
             <i> {selectedCrmRole?.name}</i>
           </div>
         )}
