@@ -155,13 +155,13 @@ const AddCrmRoleMember = () => {
         label="Nhân viên"
         value={selectedCpanel?.id || 0}
         onChange={v =>
-          setSelectedCpanel(compactCpanels.filter(i => i.id === v)[0])
+          setSelectedCpanel(usersHasNoCrmRole.filter(i => i.id === v)[0])
         }
         size={defaultSize}
         sx={defaultSx}
       />
     );
-  }, [selectedCpanel, compactCpanels, usersHasNoCrmRole]);
+  }, [selectedCpanel, usersHasNoCrmRole]);
 
   const confirmAddModal = useMemo(() => {
     return (
