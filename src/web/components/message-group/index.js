@@ -28,13 +28,11 @@ const defaultSx = { background: 'white' };
 
 const schemaForm = yup
   .object({
-    code: yup.string().required('Thiếu thông tin mã'),
     name: yup.string().required('Thiếu thông tin tên nhóm')
   })
   .required();
 
 const defaultInput = {
-  code: '',
   name: '',
   message_type_ids: []
 };
@@ -139,21 +137,6 @@ const MessageGroup = ({ isUpdate }) => {
 
         <form onSubmit={handleSubmit(onSubmit)}>
           <Stack spacing={2} sx={{ maxWidth: 500, mt: 1 }}>
-            <Controller
-              name="code"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  variant="outlined"
-                  label="Mã nhóm"
-                  size={defaultSize}
-                  sx={defaultSx}
-                  error={!!errors.code}
-                  helperText={errors.code?.message}
-                />
-              )}
-            />
             <Controller
               name="name"
               control={control}

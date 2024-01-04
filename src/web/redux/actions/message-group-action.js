@@ -21,6 +21,9 @@ export const messageGroupAction = {
   deleteMessageGroup: {
     ...createRequestTypes('MESSAGE_GROUP_DELETE_MESSAGE_GROUP')
   },
+  updateMessageGroup: {
+    ...createRequestTypes('MESSAGE_GROUP_UPDATE_MESSAGE_GROUP')
+  },
   cleanMessage: () => action(messageGroupAction.CLEAR_MESSAGE, {}),
 
   saga: {
@@ -31,7 +34,8 @@ export const messageGroupAction = {
         saga.watchGetTotalMessageGroups,
         saga.watchCreateMessageGroup,
         saga.watchUpdateMessageTypeIdsMessageGroup,
-        saga.watchDeleteMessageGroup
+        saga.watchDeleteMessageGroup,
+        saga.watchUpdateMessageGroup
       ];
 
       yield utilAction.watchAll(items);
@@ -70,6 +74,13 @@ export const messageGroupAction = {
         messageGroupAction.deleteMessageGroup.REQUEST,
         deleteMessageGroup
       );
+    },
+
+    *watchUpdateMessageGroup() {
+      yield takeEvery(
+        messageGroupAction.updateMessageGroup.REQUEST,
+        updateMessageGroup
+      );
     }
   }
 };
@@ -96,4 +107,9 @@ const updateMessageTypeIdsMessageGroup = utilAction.bind(
 const deleteMessageGroup = utilAction.bind(
   messageGroupAction.deleteMessageGroup,
   messageGroupServices.deleteMessageGroups
+);
+
+const updateMessageGroup = utilAction.bind(
+  messageGroupAction.updateMessageGroup,
+  messageGroupServices.updateMessageGroups
 );

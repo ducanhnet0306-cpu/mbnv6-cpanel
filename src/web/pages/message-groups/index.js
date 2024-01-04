@@ -32,6 +32,8 @@ import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
 import Checkbox from '@mui/material/Checkbox';
 import { useRouter } from 'next/router';
+import DeleteIcon from '@mui/icons-material/Delete';
+import AddIcon from '@mui/icons-material/Add';
 
 const defaultSx = { width: 250, background: 'white' };
 const defaultSize = 'small';
@@ -54,8 +56,12 @@ const MessageGroups = () => {
     useState(false);
   const [isOpenDeleteMessageGroup, setIsOpenDeleteMessageGroup] =
     useState(false);
+  const [isOpenUpdateMessageGroup, setIsOpenUpdateMessageGroup] =
+    useState(false);
   const [messageGroupChoice, setMessageGroupChoice] = useState();
-  const [manageGroupDelete, setManageGroupDelete] = useState();
+  const [messageGroupDelete, setMessageGroupDelete] = useState();
+
+  const [messageGroupName, setMessageGroupName] = useState('');
 
   const [checked, setChecked] = React.useState([]);
 
@@ -202,24 +208,49 @@ const MessageGroups = () => {
   // Xóa manage group
   const openDeleteManageGroup = item => {
     setIsOpenDeleteMessageGroup(true);
-    setManageGroupDelete(item);
+    setMessageGroupDelete(item);
   };
 
   const handleCloseDeleteManageGroup = () => {
     setIsOpenDeleteMessageGroup(false);
-    setManageGroupDelete();
+    setMessageGroupDelete();
   };
 
   const handleDeleteManageGroup = () => {
     dispatch(
       messageGroupAction.deleteMessageGroup.request({
-        id: manageGroupDelete.id
+        id: messageGroupDelete.id
       })
     );
     setIsOpenDeleteMessageGroup(false);
-    setManageGroupDelete();
+    setMessageGroupDelete();
   };
 
+  //END
+
+  // Cập nhật manage group
+  const openUpdateManageGroup = item => {
+    setIsOpenUpdateMessageGroup(true);
+    setMessageGroupChoice(item);
+    setMessageGroupName(item.name);
+  };
+
+  const handleCloseUpdateManageGroup = () => {
+    setIsOpenUpdateMessageGroup(false);
+    setMessageGroupChoice();
+  };
+
+  const handleUpdateManageGroup = () => {
+    dispatch(
+      messageGroupAction.updateMessageGroup.request({
+        id: messageGroupChoice.id,
+        name: messageGroupName
+      })
+    );
+    setIsOpenUpdateMessageGroup(false);
+    setMessageGroupChoice();
+    setMessageGroupName('');
+  };
   //END
 
   const renderButtonFunctions = item => {
@@ -231,19 +262,12 @@ const MessageGroups = () => {
           alignItems="center"
           justifyContent="flex-end"
         >
-          <>
-            <ButtonMain
-              content={
-                item?.message_type_ids.length > 0 ? 'Cập nhật' : 'Thêm mới'
-              }
-              onClick={() => openUpdateMessageTypeIds(item)}
-            />
-            <ButtonSecondary
-              content="Xóa"
-              onClick={() => openDeleteManageGroup(item)}
-              disabled={item.is_blocked}
-            />
-          </>
+          <ButtonSecondary
+            content={<DeleteIcon />}
+            showOnlyStartIcon={true}
+            onClick={() => openDeleteManageGroup(item)}
+            disabled={item.is_blocked}
+          />
         </Stack>
       </>
     );
@@ -256,26 +280,68 @@ const MessageGroups = () => {
     messageTypeDisplay = messageTypes
       .filter(x => messgeTypeIds.find(i => i == x.id))
       .map(item => item.name)
+      .splice(0, 2)
       .join(', ');
 
-    return <p>{messageTypeDisplay}</p>;
+    return (
+      <Stack
+        direction="column"
+        justifyContent="center"
+        alignItems="center"
+        spacing={1}
+      >
+        <p>{messageTypeDisplay}</p>
+        <Button
+          sx={{
+            background: '#0096FF',
+            width: 'fit-content',
+            '&:hover': {
+              background: '#0A5999'
+            },
+            height: '23px'
+          }}
+          onClick={() => openUpdateMessageTypeIds(item)}
+          size="small"
+        >
+          <AddIcon sx={{ color: '#FFFFFF' }} />
+        </Button>
+      </Stack>
+    );
+  };
+
+  const renderName = item => {
+    return (
+      <Typography
+        sx={{ color: '#0A5999', cursor: 'pointer' }}
+        variant="body2"
+        onClick={() => openUpdateManageGroup(item)}
+      >
+        {item.name}
+      </Typography>
+    );
   };
 
   //Columns
   const columns = [
     { id: 'index', label: 'Stt', align: 'left', minWidth: 20 },
-    { id: 'code', label: 'Mã', align: 'left', minWidth: 150 },
-    { id: 'name', label: 'Tên', align: 'left', minWidth: 100 },
+    { id: 'code', label: 'Mã', align: 'left', minWidth: 100 },
+    {
+      id: 'name',
+      label: 'Tên',
+      align: 'left',
+      minWidth: 100,
+      render: item => renderName(item)
+    },
     {
       id: 'message_type_ids',
       label: 'Nhóm thông báo',
-      align: 'left',
-      minWidth: 300,
+      align: 'center',
+      minWidth: 400,
       render: item => renderMessageGroups(item)
     },
     {
       id: 'functions',
-      label: 'Nút chức năng',
+      label: '',
       align: 'right',
       minWidth: 100,
       render: item => renderButtonFunctions(item)
@@ -410,11 +476,11 @@ const MessageGroups = () => {
         open={isOpenDeleteMessageGroup}
         onClose={handleCloseDeleteManageGroup}
       >
-        <DialogTitle>Xóa nhóm thông báo {manageGroupDelete?.name}</DialogTitle>
+        <DialogTitle>Xóa nhóm thông báo {messageGroupDelete?.name}</DialogTitle>
 
         <DialogContent>
           <Stack spacing={2} mt={1}>
-            Xác nhận xóa nhóm thông báo {manageGroupDelete?.name}
+            Xác nhận xóa nhóm thông báo {messageGroupDelete?.name}
           </Stack>
         </DialogContent>
 
@@ -423,6 +489,50 @@ const MessageGroups = () => {
           <Button
             variant="outlined"
             onClick={handleCloseDeleteManageGroup}
+            sx={{ fontSize: '14px', textTransform: 'none', height: '34px' }}
+          >
+            Hủy
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/** Popup update message group*/}
+      <Dialog
+        sx={{ zIndex: 101 }}
+        open={isOpenUpdateMessageGroup}
+        onClose={handleCloseUpdateManageGroup}
+      >
+        <DialogTitle>
+          Cập nhật nhóm thông báo {messageGroupChoice?.name}
+        </DialogTitle>
+
+        <DialogContent>
+          <Stack spacing={2} mt={1}>
+            <TextField
+              id="outlined-basic"
+              label="Tên nhóm thông báo"
+              value={messageGroupName}
+              onChange={e => setMessageGroupName(e.target.value)}
+              variant="outlined"
+              error={messageGroupName.trim().length === 0 ? true : false}
+              helperText={
+                messageGroupName.trim().length === 0
+                  ? 'Thiếu thông tin tên nhóm'
+                  : null
+              }
+            />
+          </Stack>
+        </DialogContent>
+
+        <DialogActions>
+          <CustomButton
+            content="Xác nhận"
+            onClick={handleUpdateManageGroup}
+            disabled={messageGroupName.trim().length === 0 ? true : false}
+          />
+          <Button
+            variant="outlined"
+            onClick={handleCloseUpdateManageGroup}
             sx={{ fontSize: '14px', textTransform: 'none', height: '34px' }}
           >
             Hủy

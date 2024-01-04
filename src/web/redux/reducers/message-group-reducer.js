@@ -9,6 +9,7 @@ const initialState = {
   loading: false,
   createMessageGroup: false,
   updateMessageTypeIdsMessageGroup: false,
+  updateMessageGroup: false,
   message: { ...DEFAULT_MSG }
 };
 
@@ -122,6 +123,37 @@ export default function messageGroupReducer(state = initialState, action) {
     }
 
     case messageGroupAction.updateMessageTypeIdsMessageGroup.FAILURE: {
+      return {
+        ...state,
+        message: {
+          type: MSG_TYPES.ERROR,
+          content: error?.message
+        }
+      };
+    }
+
+    // PUT (update message group)
+    case messageGroupAction.updateMessageGroup.REQUEST: {
+      return {
+        ...state,
+        updateMessageGroup: false,
+        message: initialState.message
+      };
+    }
+
+    case messageGroupAction.updateMessageGroup.SUCCESS: {
+      return {
+        ...state,
+        refesh: true,
+        updateMessageGroup: true,
+        message: {
+          type: MSG_TYPES.SUCCESS,
+          content: response?.message
+        }
+      };
+    }
+
+    case messageGroupAction.updateMessageGroup.FAILURE: {
       return {
         ...state,
         message: {

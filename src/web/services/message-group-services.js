@@ -12,5 +12,6 @@ export const messageGroupServices = {
   createMessageGroups: p => usePrivateApi().post(`message-groups`, p),
   updateMessageTypeIdsMessageGroups: p =>
     usePrivateApi().put(`message-groups/${p.id}/message-type-ids`, p),
-  deleteMessageGroups: p => usePrivateApi().delete(`message-groups/${p.id}`)
+  deleteMessageGroups: p => usePrivateApi().delete(`message-groups/${p.id}`),
+  updateMessageGroups: p => usePrivateApi().put(`message-groups/${p.id}`, p)
 };
