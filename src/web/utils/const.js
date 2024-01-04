@@ -305,7 +305,8 @@ export const FilterKeys = {
   Cdrs: 'cdrs',
   CdrStatistics: 'cdr-statistics',
   ClassifiedsBusiness: 'classifieds-business',
-  PaygateBanks: 'paygate-banks'
+  PaygateBanks: 'paygate-banks',
+  MessageGroups: 'message-groups'
 };
 
 export const PromotionType = {
