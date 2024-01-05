@@ -17,7 +17,8 @@ import {
   Stack,
   TextField,
   Typography,
-  Box as BoxMUI
+  Box as BoxMUI,
+  IconButton
 } from '@mui/material';
 import { Controller, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
@@ -57,6 +58,8 @@ const MessageGroups = () => {
   const [isOpenDeleteMessageGroup, setIsOpenDeleteMessageGroup] =
     useState(false);
   const [isOpenUpdateMessageGroup, setIsOpenUpdateMessageGroup] =
+    useState(false);
+  const [isOpenCreateMessageGroup, setIsOpenCreateMessageGroup] =
     useState(false);
   const [messageGroupChoice, setMessageGroupChoice] = useState();
   const [messageGroupDelete, setMessageGroupDelete] = useState();
@@ -205,18 +208,18 @@ const MessageGroups = () => {
 
   // END
 
-  // Xóa manage group
-  const openDeleteManageGroup = item => {
+  // Xóa message group
+  const openDeleteMessageGroup = item => {
     setIsOpenDeleteMessageGroup(true);
     setMessageGroupDelete(item);
   };
 
-  const handleCloseDeleteManageGroup = () => {
+  const handleCloseDeleteMessageGroup = () => {
     setIsOpenDeleteMessageGroup(false);
     setMessageGroupDelete();
   };
 
-  const handleDeleteManageGroup = () => {
+  const handleDeleteMessageGroup = () => {
     dispatch(
       messageGroupAction.deleteMessageGroup.request({
         id: messageGroupDelete.id
@@ -228,19 +231,20 @@ const MessageGroups = () => {
 
   //END
 
-  // Cập nhật manage group
-  const openUpdateManageGroup = item => {
+  // Cập nhật message group
+  const openUpdateMessageGroup = item => {
     setIsOpenUpdateMessageGroup(true);
     setMessageGroupChoice(item);
     setMessageGroupName(item.name);
   };
 
-  const handleCloseUpdateManageGroup = () => {
+  const handleCloseUpdateMessageGroup = () => {
     setIsOpenUpdateMessageGroup(false);
     setMessageGroupChoice();
+    setMessageGroupName('');
   };
 
-  const handleUpdateManageGroup = () => {
+  const handleUpdateMessageGroup = () => {
     dispatch(
       messageGroupAction.updateMessageGroup.request({
         id: messageGroupChoice.id,
@@ -249,6 +253,27 @@ const MessageGroups = () => {
     );
     setIsOpenUpdateMessageGroup(false);
     setMessageGroupChoice();
+    setMessageGroupName('');
+  };
+  //END
+
+  // Thêm mới message group
+  const openCreateMessageGroup = () => {
+    setIsOpenCreateMessageGroup(true);
+  };
+
+  const handleCloseCreateMessageGroup = () => {
+    setIsOpenCreateMessageGroup(false);
+  };
+
+  const handleCreateMessageGroup = () => {
+    dispatch(
+      messageGroupAction.createMessageGroup.request({
+        name: messageGroupName,
+        message_type_ids: []
+      })
+    );
+    setIsOpenCreateMessageGroup(false);
     setMessageGroupName('');
   };
   //END
@@ -262,12 +287,9 @@ const MessageGroups = () => {
           alignItems="center"
           justifyContent="flex-end"
         >
-          <ButtonSecondary
-            content={<DeleteIcon />}
-            showOnlyStartIcon={true}
-            onClick={() => openDeleteManageGroup(item)}
-            disabled={item.is_blocked}
-          />
+          <IconButton size="large" onClick={() => openDeleteMessageGroup(item)}>
+            <DeleteIcon sx={{ color: '#47B5FF', width: 'fit-content' }} />
+          </IconButton>
         </Stack>
       </>
     );
@@ -317,7 +339,7 @@ const MessageGroups = () => {
       <Typography
         sx={{ color: '#0A5999', cursor: 'pointer' }}
         variant="body2"
-        onClick={() => openUpdateManageGroup(item)}
+        onClick={() => openUpdateMessageGroup(item)}
       >
         {item.name}
       </Typography>
@@ -391,7 +413,7 @@ const MessageGroups = () => {
             />
             <CustomButton
               content="Thêm mới"
-              onClick={onClickAdd}
+              onClick={openCreateMessageGroup}
               theme="buttonCreateSm"
               showOnlyStartIcon={isMobile}
             />
@@ -477,7 +499,7 @@ const MessageGroups = () => {
       <Dialog
         sx={{ zIndex: 101 }}
         open={isOpenDeleteMessageGroup}
-        onClose={handleCloseDeleteManageGroup}
+        onClose={handleCloseDeleteMessageGroup}
       >
         <DialogTitle>Xóa nhóm thông báo {messageGroupDelete?.name}</DialogTitle>
 
@@ -488,10 +510,10 @@ const MessageGroups = () => {
         </DialogContent>
 
         <DialogActions>
-          <CustomButton content="Xác nhận" onClick={handleDeleteManageGroup} />
+          <CustomButton content="Xác nhận" onClick={handleDeleteMessageGroup} />
           <Button
             variant="outlined"
-            onClick={handleCloseDeleteManageGroup}
+            onClick={handleCloseDeleteMessageGroup}
             sx={{ fontSize: '14px', textTransform: 'none', height: '34px' }}
           >
             Hủy
@@ -503,7 +525,7 @@ const MessageGroups = () => {
       <Dialog
         sx={{ zIndex: 101 }}
         open={isOpenUpdateMessageGroup}
-        onClose={handleCloseUpdateManageGroup}
+        onClose={handleCloseUpdateMessageGroup}
       >
         <DialogTitle>
           Cập nhật nhóm thông báo {messageGroupChoice?.name}
@@ -530,12 +552,48 @@ const MessageGroups = () => {
         <DialogActions>
           <CustomButton
             content="Xác nhận"
-            onClick={handleUpdateManageGroup}
+            onClick={handleUpdateMessageGroup}
             disabled={messageGroupName.trim().length === 0 ? true : false}
           />
           <Button
             variant="outlined"
-            onClick={handleCloseUpdateManageGroup}
+            onClick={handleCloseUpdateMessageGroup}
+            sx={{ fontSize: '14px', textTransform: 'none', height: '34px' }}
+          >
+            Hủy
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/** Popup create message group*/}
+      <Dialog
+        sx={{ zIndex: 101 }}
+        open={isOpenCreateMessageGroup}
+        onClose={handleCloseCreateMessageGroup}
+      >
+        <DialogTitle>Thêm mới nhóm thông báo</DialogTitle>
+
+        <DialogContent>
+          <Stack spacing={2} mt={1}>
+            <TextField
+              id="outlined-basic"
+              label="Tên nhóm thông báo"
+              value={messageGroupName}
+              onChange={e => setMessageGroupName(e.target.value)}
+              variant="outlined"
+            />
+          </Stack>
+        </DialogContent>
+
+        <DialogActions>
+          <CustomButton
+            content="Thêm mới"
+            onClick={handleCreateMessageGroup}
+            disabled={messageGroupName.trim().length === 0 ? true : false}
+          />
+          <Button
+            variant="outlined"
+            onClick={handleCloseCreateMessageGroup}
             sx={{ fontSize: '14px', textTransform: 'none', height: '34px' }}
           >
             Hủy
