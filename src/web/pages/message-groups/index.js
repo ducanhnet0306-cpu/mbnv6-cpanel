@@ -275,13 +275,12 @@ const MessageGroups = () => {
 
   const renderMessageGroups = item => {
     let messgeTypeIds = item.message_type_ids;
-    let messageTypeDisplay = [];
-
+    let messageTypeDisplay;
     messageTypeDisplay = messageTypes
       .filter(x => messgeTypeIds.find(i => i == x.id))
       .map(item => item.name)
-      .splice(0, 2)
       .join(', ');
+    messageTypeDisplay = messageTypeDisplay?.substr(0, 39);
 
     return (
       <Stack
@@ -290,7 +289,7 @@ const MessageGroups = () => {
         alignItems="center"
         spacing={1}
       >
-        <p>{messageTypeDisplay}</p>
+        <p>{messageTypeDisplay}...</p>
         <Button
           sx={{
             background: '#0096FF',
