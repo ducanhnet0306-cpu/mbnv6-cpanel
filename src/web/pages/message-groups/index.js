@@ -289,7 +289,11 @@ const MessageGroups = () => {
         alignItems="center"
         spacing={1}
       >
-        <p>{messageTypeDisplay}...</p>
+        <p>
+          {messageTypeDisplay.trim().length > 0
+            ? messageTypeDisplay + '...'
+            : null}
+        </p>
         <Button
           sx={{
             background: '#0096FF',
