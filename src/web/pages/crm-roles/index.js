@@ -19,11 +19,11 @@ import { crmRoleService } from 'services';
 import { resources } from 'resources';
 import {
   AddCrmRoleMember,
-  AddCrmRole,
   CrmRoleItem,
   FAKE_CRM_ROLE_CODE,
   UpdateCrmRole
 } from 'components/crm-roles';
+import AddGroup from 'components/crm-roles/add-crm-role-group';
 
 const defaultSx = { width: 250, background: 'white' };
 const defaultSize = 'small';
@@ -69,8 +69,6 @@ const CRMRoles = () => {
   const [searchLoading, setSearchLoading] = useState(false);
   const [expandeds, setExpandeds] = useState([]);
   const [newExpanded, setNewExpanded] = useState(null);
-
-  const [openAdd, setOpenAdd] = useState(false);
 
   // Clear state.
   useEffect(() => {
@@ -132,9 +130,11 @@ const CRMRoles = () => {
       const crmRoles = {
         0: { id: 0, parent_id: 0, name: '', items: response.map(i => i.id) }
       };
+
       response.forEach(i => {
         crmRoles[i.id] = { ...i };
       });
+
       dispatch(crmRoleAction.pushCrmRoleConfig(crmRoles));
     } else {
       toast.error(response?.message || resources.generalError);
@@ -186,12 +186,12 @@ const CRMRoles = () => {
       <BackdropLoading loading={loading} />
 
       <Page BreadcrumbRender={<BreadCrumb options={BC_data} />}>
-        <CustomButton
+        {/* <CustomButton
           theme="buttonCreateSm"
           content="Thêm mới"
           sx={{ mb: '10px' }}
           onClick={() => setOpenAdd(true)}
-        />
+        /> */}
 
         <Box fullWidth>
           <form onSubmit={handleSubmit(onGetCrmRolesListing)}>
@@ -257,8 +257,6 @@ const CRMRoles = () => {
           </Box>
         </Box>
 
-        <AddCrmRole open={openAdd} onClose={() => setOpenAdd(false)} />
-
         <AddCrmRoleMember />
 
         <UpdateCrmRole />
@@ -269,6 +267,8 @@ const CRMRoles = () => {
           onConfirm={onConfirmDelete}
           content={`Xác nhận xóa nhóm ${modalState.selectedCrmRole?.name}?`}
         />
+
+        <AddGroup />
       </Page>
     </>
   );

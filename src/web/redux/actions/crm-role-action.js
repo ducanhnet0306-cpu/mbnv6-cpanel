@@ -30,7 +30,9 @@ export const crmRoleAction = {
   toggleModalDelete: p => action(crmRoleAction.TOGGLE_MODAL_DELETE, p),
   RESET_STATE: PREFIX + 'RESET_STATE',
   resetState: () => action(crmRoleAction.RESET_STATE),
-
+  TOGGLE_MODAL_ADD_GROUP: PREFIX + 'TOGGLE_MODAL_ADD_GROUP',
+  toggleModalAddGroup: p => action(crmRoleAction.TOGGLE_MODAL_ADD_GROUP, p),
+  addGroupCrmRole: { ...createRequestTypes(PREFIX + 'ADD_GROUP_CRM_ROLE') },
   //saga watcher
   saga: {
     *watchAll() {
