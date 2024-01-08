@@ -170,7 +170,8 @@ export const DATE_RANGE_TYPES = {
   THIRTY_DAYS: '5',
   CURRENT_MONTH: '6',
   LAST_MONTH: '7',
-  TWO_MONTHS_AGO: '8'
+  TWO_MONTHS_AGO: '8',
+  SEVEN_DAYS: '9'
 };
 
 export const PAYGATE_TRANSFER_STATUS = {
