@@ -365,9 +365,8 @@ export default function Listing() {
           spacing={defaultSpacing}
           mb={2}
         >
-          {/*    Range date - TK  */}
           <Stack direction={'column'} spacing={defaultSpacing} mb={2}>
-            {/*    Range date - TK  */}
+            {/* Range date - TK */}
             <DateFilterForm
               size={defaultSize}
               width={defaultSx.width}
@@ -376,30 +375,6 @@ export default function Listing() {
               value={rangeDate}
               onChange={setRangeDate}
             />
-
-            {isMobile && (
-              <Stack
-                direction="row"
-                justifyContent="center"
-                spacing={defaultSpacing}
-                mt={2}
-              >
-                <CustomButton
-                  content="Xóa bộ lọc"
-                  onClick={e => handleFilterModal(e, true)}
-                />
-                <CustomButton
-                  content="Tìm kiếm"
-                  theme="buttonSearchSm"
-                  onClick={e => handleFilterModal(e, false)}
-                  disabled={
-                    getStatisticTransactionListing.loading ||
-                    input.manage_data.manage_id === null ||
-                    input.balance_amount_start > input.balance_amount_end
-                  }
-                />
-              </Stack>
-            )}
           </Stack>
           <NVCSSelection
             value={input.manage_data}
@@ -462,6 +437,30 @@ export default function Listing() {
             size={defaultSize}
             sx={defaultSx}
           />
+
+          {isMobile && (
+            <Stack
+              direction="row"
+              justifyContent="center"
+              spacing={defaultSpacing}
+              mt={2}
+            >
+              <CustomButton
+                content="Xóa bộ lọc"
+                onClick={e => handleFilterModal(e, true)}
+              />
+              <CustomButton
+                content="Tìm kiếm"
+                theme="buttonSearchSm"
+                onClick={e => handleFilterModal(e, false)}
+                disabled={
+                  getStatisticTransactionListing.loading ||
+                  input.manage_data.manage_id === null ||
+                  input.balance_amount_start > input.balance_amount_end
+                }
+              />
+            </Stack>
+          )}
         </Stack>
       </Stack>
     );
