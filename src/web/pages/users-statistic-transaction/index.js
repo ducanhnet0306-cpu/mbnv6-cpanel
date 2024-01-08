@@ -1,5 +1,5 @@
 import FileDownloadIcon from '@mui/icons-material/FileDownload';
-import { Close, Input } from '@mui/icons-material';
+import { Close } from '@mui/icons-material';
 import { Dialog, Stack, TextField, Button } from '@mui/material';
 import {
   BackdropLoading,
@@ -9,8 +9,7 @@ import {
   NVCSSelection,
   SelectFilter,
   CustomButton,
-  SimpleTable,
-  DateFilterForm
+  SimpleTable
 } from 'components/common';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
 import { useRouter } from 'next/router';
@@ -23,13 +22,11 @@ import { downloadLink } from 'utils/download';
 import {
   formatDateTime,
   formatOnlyNumber,
-  CellTypes,
-  DATE_RANGE_TYPES,
-  dateOnlyFormat
+  getOnlyDate,
+  CellTypes
 } from 'utils';
 import Link from 'next/link';
 import { useIsMobile } from 'hooks';
-import { thirtyDaysAgo } from 'components/common/date-filter/date';
 
 const limit = 20;
 const defaultSx = { width: 250 };
@@ -69,6 +66,20 @@ const AMOUNTTYPE = [{ label: 'Tất cả', value: 'all' }].concat(
 
 // const IDENTITY_API_URL = process.env.IDENTITY_API_URL + '/v1/';
 const IDENTITY_API_URL = process.env.MBNV6_API_URL + '/identity/v1/';
+
+const DateFilterData = (() => {
+  const now = new Date();
+  let firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
+  let db = [];
+  new Array(13).fill().forEach(() => {
+    db.push({
+      label: 'Tháng ' + formatDateTime(firstDay, 'MM/yyyy'),
+      value: getOnlyDate(firstDay)
+    });
+    firstDay.setMonth(firstDay.getMonth() - 1);
+  });
+  return db;
+})();
 
 const KeywordTypeData = [
   { value: 1, label: 'Số điện thoại' },
@@ -145,28 +156,22 @@ export default function Listing() {
 
   const currentParamsRef = useRef({});
 
+  const now = new Date();
+  let firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
+
   const [openFilterModal, setOpenFilterModal] = useState(false);
-
-  const [rangeDate, setRangeDate] = useState({
-    error: false,
-    keyDate: DATE_RANGE_TYPES.THIRTY_DAYS,
-    beginDate: formatDateTime(thirtyDaysAgo, dateOnlyFormat),
-    endDate: formatDateTime(new Date(), dateOnlyFormat)
-  });
-
   const [input, setInput] = useState(() => {
     const {
       keyword,
       keyword_type,
+      start_date,
+      end_date,
       amount_type,
       balance_amount_start,
       balance_amount_end,
       manage_by,
       manage_type,
-      offset,
-      start_date,
-      end_date,
-      key_date
+      offset
     } = parse(location.hash);
     return {
       keyword,
@@ -174,28 +179,13 @@ export default function Listing() {
       amount_type: amount_type || 'all',
       balance_amount_start: +balance_amount_start || 0,
       balance_amount_end: +balance_amount_end || 0,
+      start_date: start_date || getOnlyDate(firstDay),
+      end_date: end_date || getOnlyDate(firstDay),
       manage_data: { manage_id: +manage_by, type: +manage_type },
       offset: +offset || 0,
-      limit,
-      start_date,
-      end_date,
-      key_date
+      limit
     };
   });
-
-  useEffect(() => {
-    if (rangeDate && input.manage_data.type) {
-      setInput({
-        ...input,
-        manage_data: input.manage_data,
-        manage_by: input.manage_data.manage_id,
-        manage_type: input.manage_data.type,
-        key_date: rangeDate.keyDate,
-        start_date: rangeDate.beginDate,
-        end_date: rangeDate.endDate
-      });
-    }
-  }, [rangeDate]);
 
   useEffect(() => {
     handleCloseModal();
@@ -237,18 +227,8 @@ export default function Listing() {
     let buildParams = {
       ...input,
       manage_by: input.manage_data.manage_id,
-      manage_type: input.manage_data.type,
-      start_date: input.start_date,
-      end_date: input.end_date,
-      key_date: input.key_date
+      manage_type: input.manage_data.type
     };
-    setRangeDate({
-      error: false,
-      keyDate: buildParams.key_date,
-      beginDate: buildParams.start_date,
-      endDate: buildParams.end_date
-    });
-
     if (offset >= 0) {
       handleChange('offset')(offset);
       buildParams.offset = offset;
@@ -256,7 +236,6 @@ export default function Listing() {
     if (fetchTotal) {
       buildParams.total_only = true;
     }
-
     currentParamsRef.current = buildParams;
     dispatch(userAction.getStatisticTransactionListing.request(buildParams));
     router.push('#' + stringify(buildParams), undefined, { shallow: true });
@@ -343,6 +322,8 @@ export default function Listing() {
     if (useDefault) {
       setInput({
         ...input,
+        start_date: getOnlyDate(firstDay),
+        end_date: getOnlyDate(firstDay),
         amount_type: 'all',
         balance_amount_start: 0,
         balance_amount_end: 0,
@@ -365,32 +346,26 @@ export default function Listing() {
           spacing={defaultSpacing}
           mb={2}
         >
-          <Stack direction={'column'} spacing={defaultSpacing} mb={2}>
-            {/* Range date - TK */}
-            <DateFilterForm
-              size={defaultSize}
-              width={defaultSx.width}
-              spacing={2}
-              direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
-              value={rangeDate}
-              onChange={setRangeDate}
-            />
-          </Stack>
-          <NVCSSelection
-            value={input.manage_data}
-            onChange={handleChange('manage_data')}
-            direction={isMobile ? 'column' : 'row'}
+          <ComboBox
+            label="Từ tháng"
+            options={DateFilterData}
+            value={input.start_date}
+            onChange={handleChange('start_date')}
+            error={input.start_date === null}
             size={defaultSize}
-            managerTypeSx={defaultSx}
-            managerSx={defaultSx}
-            spacing={defaultSpacing}
+            sx={defaultSx}
           />
-        </Stack>
-        <Stack
-          direction={isMobile ? 'column' : 'row'}
-          spacing={defaultSpacing}
-          mb={2}
-        >
+
+          <ComboBox
+            label="Đến tháng"
+            options={DateFilterData}
+            value={input.end_date}
+            onChange={handleChange('end_date')}
+            error={input.end_date === null}
+            size={defaultSize}
+            sx={defaultSx}
+          />
+
           <SelectFilter
             label="Loại tiền"
             dataSource={AMOUNTTYPE}
@@ -422,13 +397,22 @@ export default function Listing() {
               sx={{ width: '100%' }}
             />
           </Stack>
-          <TextField
-            label="Từ khoá"
-            onChange={handleBlur}
-            value={input.keyword}
+        </Stack>
+        <Stack
+          direction={isMobile ? 'column' : 'row'}
+          spacing={defaultSpacing}
+          mb={2}
+        >
+          <NVCSSelection
+            value={input.manage_data}
+            onChange={handleChange('manage_data')}
+            direction={isMobile ? 'column' : 'row'}
             size={defaultSize}
-            sx={defaultSx}
+            managerTypeSx={defaultSx}
+            managerSx={defaultSx}
+            spacing={defaultSpacing}
           />
+
           <SelectFilter
             label="Loại từ khoá"
             dataSource={KeywordTypeData}
@@ -438,30 +422,59 @@ export default function Listing() {
             sx={defaultSx}
           />
 
-          {isMobile && (
-            <Stack
-              direction="row"
-              justifyContent="center"
-              spacing={defaultSpacing}
-              mt={2}
-            >
-              <CustomButton
-                content="Xóa bộ lọc"
-                onClick={e => handleFilterModal(e, true)}
-              />
-              <CustomButton
-                content="Tìm kiếm"
-                theme="buttonSearchSm"
-                onClick={e => handleFilterModal(e, false)}
-                disabled={
-                  getStatisticTransactionListing.loading ||
-                  input.manage_data.manage_id === null ||
-                  input.balance_amount_start > input.balance_amount_end
-                }
-              />
-            </Stack>
-          )}
+          <TextField
+            label="Từ khoá"
+            onChange={handleBlur}
+            value={input.keyword}
+            size={defaultSize}
+            sx={defaultSx}
+          />
+          <CustomButton
+            content="Tìm kiếm"
+            theme="buttonSearchSm"
+            onClick={() => handleSearch({ offset: 0 })}
+            showOnlyStartIcon={isMobile}
+            disabled={
+              getStatisticTransactionListing.loading ||
+              input.start_date === null ||
+              input.end_date === null ||
+              input.manage_data.manage_id === null ||
+              input.balance_amount_start > input.balance_amount_end
+            }
+          />
+
+          <CustomButton
+            width={70}
+            onClick={handleDownload}
+            disabled={!result?.items}
+            content={<FileDownloadIcon />}
+          />
         </Stack>
+        {isMobile && (
+          <Stack
+            direction="row"
+            justifyContent="center"
+            spacing={defaultSpacing}
+            mt={2}
+          >
+            <CustomButton
+              content="Xóa bộ lọc"
+              onClick={e => handleFilterModal(e, true)}
+            />
+            <CustomButton
+              content="Tìm kiếm"
+              theme="buttonSearchSm"
+              onClick={e => handleFilterModal(e, false)}
+              disabled={
+                getStatisticTransactionListing.loading ||
+                input.start_date === null ||
+                input.end_date === null ||
+                input.manage_data.manage_id === null ||
+                input.balance_amount_start > input.balance_amount_end
+              }
+            />
+          </Stack>
+        )}
       </Stack>
     );
   };
@@ -509,34 +522,6 @@ export default function Listing() {
               />
             </Stack>
           )}
-
-          <Stack direction="row" gap={2}>
-            <CustomButton
-              content="Bộ lọc"
-              theme="buttonFilterSm"
-              onClick={() => handleOpenModal()}
-              showOnlyStartIcon={isMobile}
-              hidden={!isMobile}
-            />
-            <CustomButton
-              content="Tìm kiếm"
-              theme="buttonSearchSm"
-              onClick={() => handleSearch({ offset: 0 })}
-              showOnlyStartIcon={isMobile}
-              disabled={
-                getStatisticTransactionListing.loading ||
-                input.manage_data.manage_id === null ||
-                input.balance_amount_start > input.balance_amount_end
-              }
-            />
-
-            <CustomButton
-              width={70}
-              onClick={handleDownload}
-              disabled={!result?.items}
-              content={<FileDownloadIcon />}
-            />
-          </Stack>
         </Stack>
       </Box>
       {result?.items && (
