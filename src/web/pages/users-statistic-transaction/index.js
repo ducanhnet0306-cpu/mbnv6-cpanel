@@ -426,6 +426,7 @@ export default function Listing() {
         <Stack
           direction={isMobile ? 'column' : 'row'}
           spacing={defaultSpacing}
+          style={{ flexWrap: 'wrap' }}
           mb={2}
         >
           <MonthFilter
