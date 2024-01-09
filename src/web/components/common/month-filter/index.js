@@ -126,6 +126,7 @@ const MonthFilter = props => {
   /* Handel change StartMonth  */
   const onChangeStartMonth = v => {
     setStartMonth(DateFilterData.filter(i => i.value === v)[0]);
+    setErrorEndMonth(defaultError);
     props.onChange({
       keyMonthDefault: monthKey,
       endMonth: endMonth?.value,
@@ -140,21 +141,22 @@ const MonthFilter = props => {
       });
     } else {
       setErrorStartMonth(defaultError);
-    }
-    if (checkDate(v, endMonth?.value)) {
-      setErrorEndMonth(defaultError);
+      if (checkDate(v, endMonth?.value)) {
+        setErrorEndMonth(defaultError);
+      }
     }
   };
 
   /* Handel change EndMonth  */
   const onChangeEndMonth = v => {
     setEndMonth(DateFilterData.filter(i => i.value === v)[0]);
+    setErrorEndMonth(defaultError);
     props.onChange({
       keyMonthDefault: monthKey,
       endMonth: v,
       statMonth: startMonth?.value
     });
-    if (checkDate(v, endMonth?.value)) {
+    if (!checkDate(startMonth?.value, v)) {
       setErrorEndMonth({
         ...errorEndMonth,
         error: true,
@@ -162,9 +164,9 @@ const MonthFilter = props => {
       });
     } else {
       setErrorEndMonth(defaultError);
-    }
-    if (!checkDate(v, endMonth?.value)) {
-      setErrorStartMonth(defaultError);
+      if (!checkDate(startMonth?.value, v)) {
+        setErrorStartMonth(defaultError);
+      }
     }
   };
 
