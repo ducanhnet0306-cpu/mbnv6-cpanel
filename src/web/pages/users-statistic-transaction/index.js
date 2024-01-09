@@ -380,6 +380,7 @@ export default function Listing() {
           direction={!isMobile ? 'row' : 'column'}
           spacing={defaultSpacing}
           useFlexGap
+          style={{ flexWrap: 'wrap' }}
         >
           <SelectFilter
             label="Loại tiền"
