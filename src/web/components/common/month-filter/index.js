@@ -3,18 +3,18 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { SelectFilter } from '../select-filter';
 import { formatDateTime, getOnlyDate } from 'utils';
 import ComboBox from '../combobox';
-import { isBefore, parseISO } from 'date-fns';
+import { isBefore, isEqual, parseISO } from 'date-fns';
 
 /**
  *
  * @param {*} start
  * @param {*} end
- * @returns là true nếu Từ Tháng nhỏ hơn Đến Tháng
+ * @returns là true nếu Từ Tháng nhỏ hơn hoặc bằng Đến Tháng
  */
 const checkDate = (start, end) => {
   const monthFrom = parseISO(start);
   const monthTo = parseISO(end);
-  return isBefore(monthFrom, monthTo);
+  return isEqual(monthFrom, monthTo) || isBefore(monthFrom, monthTo);
 };
 
 /* Giá trị cho loại tháng */
