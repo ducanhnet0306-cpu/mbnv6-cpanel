@@ -57,7 +57,6 @@ const MonthFilter = props => {
   const width = { width: props.width };
 
   const now = new Date();
-  let firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
 
   /* Value key  */
   const [monthKey, setMonthKey] = useState(
@@ -66,9 +65,6 @@ const MonthFilter = props => {
       : monthOptions[0].value
   );
 
-  useEffect(() => {
-    console.log('startMonth >>>>', props.value.statMonth);
-  }, []);
   /* Value startMonth  */
   const [startMonth, setStartMonth] = useState(
     props.value.statMonth
