@@ -432,7 +432,11 @@ export default function Listing() {
           <Stack
             direction={isMobile ? 'column' : 'row'}
             spacing={defaultSpacing}
-            style={{ flexWrap: 'wrap', marginLeft: 0 }}
+            style={{
+              flexWrap: 'wrap',
+              marginLeft: 0,
+              marginTop: isMobile ? 0 : ''
+            }}
           >
             {' '}
             <SelectFilter
