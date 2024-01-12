@@ -14,7 +14,7 @@ import {
 import { Box, BreadCrumb, Page } from 'components/layout/common';
 import { useRouter } from 'next/router';
 import { parse, stringify } from 'query-string';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { userAction } from 'redux/actions';
@@ -117,6 +117,10 @@ export default function Listing() {
   const [openFilterModal, setOpenFilterModal] = useState(false);
   const [monthRange, setMonthRange] = useState(monthRangeDefault);
 
+  const [labelByMont, setLabelByMont] = useState(
+    formatDateTime(monthRangeDefault.endMonth, 'MM/yyyy')
+  );
+
   const [input, setInput] = useState(() => {
     const {
       keyword,
@@ -166,6 +170,10 @@ export default function Listing() {
         statMonth: params?.start_date,
         endMonth: params?.end_date
       });
+      if (params?.end_date) {
+        const labelByMont = formatDateTime(params.end_date, 'MM/yyyy');
+        setLabelByMont(labelByMont);
+      }
       handleSearch({});
     }
     return () => dispatch(userAction.resetState);
@@ -210,6 +218,10 @@ export default function Listing() {
     if (fetchTotal) {
       buildParams.total_only = true;
     }
+
+    const labelByMont = formatDateTime(buildParams.end_date, 'MM/yyyy');
+    setLabelByMont(labelByMont);
+
     currentParamsRef.current = buildParams;
     dispatch(userAction.getStatisticTransactionListing.request(buildParams));
     router.push('#' + stringify(buildParams), undefined, { shallow: true });
@@ -228,45 +240,44 @@ export default function Listing() {
     handleChange('keyword')(e.target.value);
   }
 
-  const GROUPS = (() => {
-    let startColumns = 4;
-    let groupItem = 2;
-    const db = [];
-    let i = 0;
-    const labelByMont = monthRange.endMonth
-      ? formatDateTime(monthRange.endMonth, 'MM/yyyy')
-      : '';
-    db.push({
-      id: '_rest',
-      label: `Số dư ${labelByMont}`,
-      start: startColumns,
-      end: startColumns + groupItem,
-      align: 'center'
-    });
-
-    TYPELANGSTATISTIC.forEach(x => {
+  const GROUPS = useCallback(
+    (() => {
+      let startColumns = 4;
+      let groupItem = 2;
+      const db = [];
+      let i = 0;
       db.push({
-        id: x,
-        label: x,
+        id: '_rest',
+        label: `Số dư ${labelByMont}`,
         start: startColumns,
-        end: startColumns + groupItem - 1,
-        align: 'center',
-        color: COLORSEPARATE[i++]
+        end: startColumns + groupItem,
+        align: 'center'
       });
-      startColumns += groupItem;
-      db.push({
-        id: 'refund_' + x,
-        label: 'Huỷ ' + x,
-        start: startColumns,
-        end: startColumns + groupItem - 1,
-        align: 'center',
-        color: COLORSEPARATE[i++]
-      });
-      startColumns += groupItem;
-    });
 
-    return db;
-  })();
+      TYPELANGSTATISTIC.forEach(x => {
+        db.push({
+          id: x,
+          label: x,
+          start: startColumns,
+          end: startColumns + groupItem - 1,
+          align: 'center',
+          color: COLORSEPARATE[i++]
+        });
+        startColumns += groupItem;
+        db.push({
+          id: 'refund_' + x,
+          label: 'Huỷ ' + x,
+          start: startColumns,
+          end: startColumns + groupItem - 1,
+          align: 'center',
+          color: COLORSEPARATE[i++]
+        });
+        startColumns += groupItem;
+      });
+      return db;
+    })(),
+    [labelByMont]
+  );
 
   const RECORDCOLUMN = useMemo(() => {
     return [
@@ -345,6 +356,7 @@ export default function Listing() {
         end_date: monthRangeDefault?.endMonth
       });
     }
+
     setMonthRange({
       ...monthRangeDefault,
       statMonth: monthRangeDefault?.statMonth,
@@ -429,6 +441,7 @@ export default function Listing() {
             value={monthRange}
             onChange={setMonthRange}
           />
+
           <Stack
             direction={isMobile ? 'column' : 'row'}
             spacing={defaultSpacing}
@@ -438,7 +451,6 @@ export default function Listing() {
               marginTop: isMobile ? 0 : ''
             }}
           >
-            {' '}
             <SelectFilter
               label="Loại từ khoá"
               dataSource={KeywordTypeData}
@@ -447,6 +459,7 @@ export default function Listing() {
               size={defaultSize}
               sx={defaultSx}
             />
+
             <TextField
               label="Từ khoá"
               onChange={handleBlur}
@@ -484,88 +497,8 @@ export default function Listing() {
     );
   };
 
-  return (
-    <Page BreadcrumbRender={<BreadCrumb options={BC_data} />}>
-      <BackdropLoading loading={getStatisticTransactionListing.loading} />
-      <Box fullWidth>
-        {isMobile ? (
-          <Dialog fullScreen open={openFilterModal} onClose={handleCloseModal}>
-            <Stack
-              direction="row"
-              justifyContent="space-between"
-              padding={2}
-              alignItems="center"
-              marginLeft={2}
-            >
-              <h2>Bộ lọc</h2>
-              <Close onClick={handleCloseModal} />
-            </Stack>
-            {renderContent()}
-          </Dialog>
-        ) : (
-          <>{renderContent()}</>
-        )}
-        <Stack
-          direction={{ xs: 'column', md: 'row' }}
-          gap={2}
-          sx={{ marginTop: '10px' }}
-        >
-          {isMobile && (
-            <Stack direction="row" spacing={2}>
-              <SelectFilter
-                label="Loại từ khoá"
-                dataSource={KeywordTypeData}
-                onChange={handleChange('keyword_type')}
-                value={input.keyword_type}
-                size={defaultSize}
-                sx={defaultSx}
-              />
-
-              <TextField
-                label="Từ khoá"
-                autoFocus="true"
-                onChange={handleBlur}
-                value={input.keyword}
-                size={defaultSize}
-                sx={defaultSx}
-              />
-            </Stack>
-          )}
-
-          <Stack direction="row" gap={2}>
-            <CustomButton
-              content="Bộ lọc"
-              theme="buttonFilterSm"
-              onClick={() => handleOpenModal()}
-              showOnlyStartIcon={isMobile}
-              hidden={!isMobile}
-            />
-            <CustomButton
-              content="Tìm kiếm"
-              theme="buttonSearchSm"
-              onClick={() => handleSearch({ offset: 0 })}
-              showOnlyStartIcon={isMobile}
-              disabled={
-                getStatisticTransactionListing.loading ||
-                input.manage_data.manage_id === null ||
-                input.balance_amount_start > input.balance_amount_end
-              }
-            />
-
-            <CustomButton
-              width={70}
-              onClick={handleDownload}
-              disabled={!result?.items}
-              content={<FileDownloadIcon />}
-            />
-          </Stack>
-        </Stack>
-      </Box>
-      {result?.items && (
-        <Box fullWidth>
-          <StatisticInfo result={result} />
-        </Box>
-      )}
+  const renderListing = useMemo(() => {
+    return (
       <Box
         fullWidth
         isPadding={false}
@@ -580,7 +513,99 @@ export default function Listing() {
           onPageChange={handleChange('page')}
         />
       </Box>
-    </Page>
+    );
+  }, [GROUPS, RECORDCOLUMN, result?.items, input?.offset]);
+
+  return (
+    <>
+      <Page BreadcrumbRender={<BreadCrumb options={BC_data} />}>
+        <BackdropLoading loading={getStatisticTransactionListing.loading} />
+        <Box fullWidth>
+          {isMobile ? (
+            <Dialog
+              fullScreen
+              open={openFilterModal}
+              onClose={handleCloseModal}
+            >
+              <Stack
+                direction="row"
+                justifyContent="space-between"
+                padding={2}
+                alignItems="center"
+                marginLeft={2}
+              >
+                <h2>Bộ lọc</h2>
+                <Close onClick={handleCloseModal} />
+              </Stack>
+              {renderContent()}
+            </Dialog>
+          ) : (
+            <>{renderContent()}</>
+          )}
+          <Stack
+            direction={{ xs: 'column', md: 'row' }}
+            gap={2}
+            sx={{ marginTop: '10px' }}
+          >
+            {isMobile && (
+              <Stack direction="row" spacing={2}>
+                <SelectFilter
+                  label="Loại từ khoá"
+                  dataSource={KeywordTypeData}
+                  onChange={handleChange('keyword_type')}
+                  value={input.keyword_type}
+                  size={defaultSize}
+                  sx={defaultSx}
+                />
+
+                <TextField
+                  label="Từ khoá"
+                  autoFocus="true"
+                  onChange={handleBlur}
+                  value={input.keyword}
+                  size={defaultSize}
+                  sx={defaultSx}
+                />
+              </Stack>
+            )}
+
+            <Stack direction="row" gap={2}>
+              <CustomButton
+                content="Bộ lọc"
+                theme="buttonFilterSm"
+                onClick={() => handleOpenModal()}
+                showOnlyStartIcon={isMobile}
+                hidden={!isMobile}
+              />
+              <CustomButton
+                content="Tìm kiếm"
+                theme="buttonSearchSm"
+                onClick={() => handleSearch({ offset: 0 })}
+                showOnlyStartIcon={isMobile}
+                disabled={
+                  getStatisticTransactionListing.loading ||
+                  input.manage_data.manage_id === null ||
+                  input.balance_amount_start > input.balance_amount_end
+                }
+              />
+
+              <CustomButton
+                width={70}
+                onClick={handleDownload}
+                disabled={!result?.items}
+                content={<FileDownloadIcon />}
+              />
+            </Stack>
+          </Stack>
+        </Box>
+        {result?.items && (
+          <Box fullWidth>
+            <StatisticInfo result={result} />
+          </Box>
+        )}
+        {renderListing}
+      </Page>
+    </>
   );
 }
 
