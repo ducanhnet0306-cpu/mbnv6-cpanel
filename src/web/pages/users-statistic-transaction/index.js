@@ -68,20 +68,6 @@ const AMOUNTTYPE = [{ label: 'Tất cả', value: 'all' }].concat(
 // const IDENTITY_API_URL = process.env.IDENTITY_API_URL + '/v1/';
 const IDENTITY_API_URL = process.env.MBNV6_API_URL + '/identity/v1/';
 
-const DateFilterData = (() => {
-  const now = new Date();
-  let firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
-  let db = [];
-  new Array(13).fill().forEach(() => {
-    db.push({
-      label: 'Tháng ' + formatDateTime(firstDay, 'MM/yyyy'),
-      value: getOnlyDate(firstDay)
-    });
-    firstDay.setMonth(firstDay.getMonth() - 1);
-  });
-  return db;
-})();
-
 const KeywordTypeData = [
   { value: 1, label: 'Số điện thoại' },
   { value: 2, label: 'Mã tài khoản' },
@@ -100,44 +86,6 @@ const COLORSEPARATE = [
   '#9edd62',
   '#ddaf62'
 ];
-
-const GROUPS = (() => {
-  let startColumns = 4;
-  let groupItem = 2;
-  const db = [];
-  let i = 0;
-
-  db.push({
-    id: '_rest',
-    label: 'Số dư',
-    start: startColumns,
-    end: startColumns + groupItem,
-    align: 'center'
-  });
-
-  TYPELANGSTATISTIC.forEach(x => {
-    db.push({
-      id: x,
-      label: x,
-      start: startColumns,
-      end: startColumns + groupItem - 1,
-      align: 'center',
-      color: COLORSEPARATE[i++]
-    });
-    startColumns += groupItem;
-    db.push({
-      id: 'refund_' + x,
-      label: 'Huỷ ' + x,
-      start: startColumns,
-      end: startColumns + groupItem - 1,
-      align: 'center',
-      color: COLORSEPARATE[i++]
-    });
-    startColumns += groupItem;
-  });
-
-  return db;
-})();
 
 const PhoneClick = row => (
   <Link href={'/trans#' + stringify({ phone: row.phone })} passHref>
@@ -215,8 +163,8 @@ export default function Listing() {
     if (Object.keys(params).length > 0) {
       setMonthRange({
         ...monthRangeDefault,
-        endMonth: params?.start_date,
-        statMonth: params?.end_date
+        statMonth: params?.start_date,
+        endMonth: params?.end_date
       });
       handleSearch({});
     }
@@ -279,6 +227,46 @@ export default function Listing() {
   function handleBlur(e) {
     handleChange('keyword')(e.target.value);
   }
+
+  const GROUPS = (() => {
+    let startColumns = 4;
+    let groupItem = 2;
+    const db = [];
+    let i = 0;
+    const labelByMont = monthRange.endMonth
+      ? formatDateTime(monthRange.endMonth, 'MM/yyyy')
+      : '';
+    db.push({
+      id: '_rest',
+      label: `Số dư ${labelByMont}`,
+      start: startColumns,
+      end: startColumns + groupItem,
+      align: 'center'
+    });
+
+    TYPELANGSTATISTIC.forEach(x => {
+      db.push({
+        id: x,
+        label: x,
+        start: startColumns,
+        end: startColumns + groupItem - 1,
+        align: 'center',
+        color: COLORSEPARATE[i++]
+      });
+      startColumns += groupItem;
+      db.push({
+        id: 'refund_' + x,
+        label: 'Huỷ ' + x,
+        start: startColumns,
+        end: startColumns + groupItem - 1,
+        align: 'center',
+        color: COLORSEPARATE[i++]
+      });
+      startColumns += groupItem;
+    });
+
+    return db;
+  })();
 
   const RECORDCOLUMN = useMemo(() => {
     return [
@@ -359,8 +347,8 @@ export default function Listing() {
     }
     setMonthRange({
       ...monthRangeDefault,
-      endMonth: monthRangeDefault?.statMonth,
-      statMonth: monthRangeDefault?.endMonth
+      statMonth: monthRangeDefault?.statMonth,
+      endMonth: monthRangeDefault?.endMonth
     });
     // setUseFilter(true);
     if (!useDefault) {
@@ -380,7 +368,9 @@ export default function Listing() {
           direction={!isMobile ? 'row' : 'column'}
           spacing={defaultSpacing}
           useFlexGap
-          style={{ flexWrap: 'wrap' }}
+          style={{
+            flexWrap: 'wrap'
+          }}
         >
           <SelectFilter
             label="Loại tiền"
@@ -428,6 +418,7 @@ export default function Listing() {
           spacing={defaultSpacing}
           style={{ flexWrap: 'wrap' }}
           mb={2}
+          gap={defaultSpacing}
         >
           <MonthFilter
             width={250}

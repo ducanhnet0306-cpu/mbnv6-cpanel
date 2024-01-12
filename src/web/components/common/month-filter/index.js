@@ -5,6 +5,17 @@ import { formatDateTime, getOnlyDate } from 'utils';
 import ComboBox from '../combobox';
 import { isBefore, isEqual, parseISO } from 'date-fns';
 
+/* 
+Khai báo để sử dụng 
+ {
+  keyMonthDefault: ,// default key option
+  statMonth: , // mặt định ngày bát đầu
+  endMonth: , // mặc định ngày kết thúc
+} */
+
+const now = new Date();
+const first = new Date(now.getFullYear(), now.getMonth(), 1);
+
 /**
  *
  * @param {*} start
@@ -26,7 +37,11 @@ const MONTH_RANGE_TYPES = {
 const monthOptions = [
   {
     label: 'Từ... đến...',
-    value: MONTH_RANGE_TYPES.FROM_TO
+    value: MONTH_RANGE_TYPES.FROM_TO,
+    range: {
+      beginMonth: new Date(),
+      endMonth: new Date()
+    }
   }
 ];
 
@@ -34,7 +49,6 @@ const monthOptions = [
  * Option cho những tháng
  */
 const DateFilterData = (() => {
-  const now = new Date();
   let firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
   let db = [];
   new Array(13).fill().forEach(() => {
@@ -55,8 +69,6 @@ const defaultError = {
 const MonthFilter = props => {
   const { spacing, direction, size, sx, disabled } = props;
   const width = { width: props.width };
-
-  const now = new Date();
 
   /* Value key  */
   const [monthKey, setMonthKey] = useState(
@@ -84,18 +96,39 @@ const MonthFilter = props => {
   const [errorEndMonth, setErrorEndMonth] = useState(defaultError);
 
   useEffect(() => {
+    const item = monthOptions.find(
+      i =>
+        i.range.beginMonth === startMonth?.value &&
+        i.range.endMonth === endMonth?.value
+    );
+
+    if (item) {
+      const { value, range } = item;
+      onChangeOption(value, range.beginMonth, range.endMonth);
+    } else {
+      setMonthKey(monthOptions[0].value);
+    }
+  }, [startMonth]);
+
+  useEffect(() => {
+    const item = monthOptions.find(
+      i =>
+        i.range.endMonth === startMonth?.value &&
+        i.range.endMonth === endMonth?.value
+    );
+    if (item) {
+      const { value, range } = item;
+      onChangeOption(value, range.beginMonth, range.endMonth);
+    } else {
+      setMonthKey(monthOptions[0].value);
+    }
+  }, [endMonth]);
+
+  useEffect(() => {
     if (props.value.keyMonthDefault) {
       setMonthKey(props.value.keyMonthDefault);
     }
   }, [props.value.keyMonthDefault]);
-
-  useEffect(() => {
-    if (props.value.key) {
-      setStartMonth(
-        DateFilterData.filter(i => i.value === props.value.statMonth)[0]
-      );
-    }
-  }, [props.value.statMonth]);
 
   useEffect(() => {
     if (props.value.statMonth) {
@@ -115,18 +148,25 @@ const MonthFilter = props => {
 
   /* change key select */
   const onChange = v => {
+    const typeKey = monthOptions.find(i => i.value === v);
+    if (v === monthOptions[0].value) {
+      onChangeOption(
+        v,
+        DateFilterData[DateFilterData.length - 1].value,
+        DateFilterData[0].value
+      );
+    }
     setMonthKey(v);
-    props.onChange({
-      keyMonthDefault: v,
-      endMonth: endMonth?.value,
-      statMonth: startMonth?.value
-    });
+    if (typeKey && v !== monthOptions[0].value) {
+      const { value, range } = typeKey;
+      onChangeOption(value, range.beginMonth, range.endMonth);
+    }
   };
 
   /* Handel change StartMonth  */
   const onChangeStartMonth = v => {
     setStartMonth(DateFilterData.filter(i => i.value === v)[0]);
-    setErrorEndMonth(defaultError);
+    setErrorStartMonth(defaultError);
     props.onChange({
       keyMonthDefault: monthKey,
       endMonth: endMonth?.value,
@@ -141,9 +181,7 @@ const MonthFilter = props => {
       });
     } else {
       setErrorStartMonth(defaultError);
-      if (checkDate(v, endMonth?.value)) {
-        setErrorEndMonth(defaultError);
-      }
+      setErrorEndMonth(defaultError);
     }
   };
 
@@ -156,6 +194,7 @@ const MonthFilter = props => {
       endMonth: v,
       statMonth: startMonth?.value
     });
+
     if (!checkDate(startMonth?.value, v)) {
       setErrorEndMonth({
         ...errorEndMonth,
@@ -164,9 +203,17 @@ const MonthFilter = props => {
       });
     } else {
       setErrorEndMonth(defaultError);
-      if (!checkDate(startMonth?.value, v)) {
-        setErrorStartMonth(defaultError);
-      }
+      setErrorStartMonth(defaultError);
+    }
+  };
+
+  const onChangeOption = (key, start, end) => {
+    if (props.onChange) {
+      props.onChange({
+        keyMonthDefault: key,
+        statMonth: start,
+        endMonth: end
+      });
     }
   };
 
