@@ -429,23 +429,28 @@ export default function Listing() {
             value={monthRange}
             onChange={setMonthRange}
           />
-
-          <SelectFilter
-            label="Loại từ khoá"
-            dataSource={KeywordTypeData}
-            onChange={handleChange('keyword_type')}
-            value={input.keyword_type}
-            size={defaultSize}
-            sx={defaultSx}
-          />
-
-          <TextField
-            label="Từ khoá"
-            onChange={handleBlur}
-            value={input.keyword}
-            size={defaultSize}
-            sx={defaultSx}
-          />
+          <Stack
+            direction={isMobile ? 'column' : 'row'}
+            spacing={defaultSpacing}
+            style={{ flexWrap: 'wrap', marginLeft: 0 }}
+          >
+            {' '}
+            <SelectFilter
+              label="Loại từ khoá"
+              dataSource={KeywordTypeData}
+              onChange={handleChange('keyword_type')}
+              value={input.keyword_type}
+              size={defaultSize}
+              sx={defaultSx}
+            />
+            <TextField
+              label="Từ khoá"
+              onChange={handleBlur}
+              value={input.keyword}
+              size={defaultSize}
+              sx={defaultSx}
+            />
+          </Stack>
         </Stack>
 
         {isMobile && (
