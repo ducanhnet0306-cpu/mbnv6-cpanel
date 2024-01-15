@@ -1,20 +1,20 @@
 import FileDownloadIcon from '@mui/icons-material/FileDownload';
-import { Close, Input } from '@mui/icons-material';
+import { Close } from '@mui/icons-material';
 import { Dialog, Stack, TextField, Button } from '@mui/material';
 import {
   BackdropLoading,
   CollapseList,
-  ComboBox,
   MoneyTextBox,
   NVCSSelection,
   SelectFilter,
   CustomButton,
-  SimpleTable
+  SimpleTable,
+  MonthFilter
 } from 'components/common';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
 import { useRouter } from 'next/router';
 import { parse, stringify } from 'query-string';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { userAction } from 'redux/actions';
@@ -29,9 +29,10 @@ import Link from 'next/link';
 import { useIsMobile } from 'hooks';
 
 const limit = 20;
-const defaultSx = { width: 250 };
 const defaultSize = 'small';
 const defaultSpacing = 2;
+const defaultSx = { width: 250, background: 'white' };
+const defaultMaxSx = { width: '100%', maxWidth: 300, background: 'white' };
 const BC_data = [{ label: 'Thống kê giao dịch' }];
 
 const HEADER = [
@@ -67,20 +68,6 @@ const AMOUNTTYPE = [{ label: 'Tất cả', value: 'all' }].concat(
 // const IDENTITY_API_URL = process.env.IDENTITY_API_URL + '/v1/';
 const IDENTITY_API_URL = process.env.MBNV6_API_URL + '/identity/v1/';
 
-const DateFilterData = (() => {
-  const now = new Date();
-  let firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
-  let db = [];
-  new Array(13).fill().forEach(() => {
-    db.push({
-      label: 'Tháng ' + formatDateTime(firstDay, 'MM/yyyy'),
-      value: getOnlyDate(firstDay)
-    });
-    firstDay.setMonth(firstDay.getMonth() - 1);
-  });
-  return db;
-})();
-
 const KeywordTypeData = [
   { value: 1, label: 'Số điện thoại' },
   { value: 2, label: 'Mã tài khoản' },
@@ -99,44 +86,6 @@ const COLORSEPARATE = [
   '#9edd62',
   '#ddaf62'
 ];
-
-const GROUPS = (() => {
-  let startColumns = 4;
-  let groupItem = 2;
-  const db = [];
-  let i = 0;
-
-  db.push({
-    id: '_rest',
-    label: 'Số dư',
-    start: startColumns,
-    end: startColumns + groupItem,
-    align: 'center'
-  });
-
-  TYPELANGSTATISTIC.forEach(x => {
-    db.push({
-      id: x,
-      label: x,
-      start: startColumns,
-      end: startColumns + groupItem - 1,
-      align: 'center',
-      color: COLORSEPARATE[i++]
-    });
-    startColumns += groupItem;
-    db.push({
-      id: 'refund_' + x,
-      label: 'Huỷ ' + x,
-      start: startColumns,
-      end: startColumns + groupItem - 1,
-      align: 'center',
-      color: COLORSEPARATE[i++]
-    });
-    startColumns += groupItem;
-  });
-
-  return db;
-})();
 
 const PhoneClick = row => (
   <Link href={'/trans#' + stringify({ phone: row.phone })} passHref>
@@ -159,18 +108,31 @@ export default function Listing() {
   const now = new Date();
   let firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
 
+  const monthRangeDefault = {
+    keyMonthDefault: 0,
+    endMonth: getOnlyDate(firstDay),
+    statMonth: getOnlyDate(firstDay.setMonth(firstDay.getMonth() - 1))
+  };
+
   const [openFilterModal, setOpenFilterModal] = useState(false);
+  const [monthRange, setMonthRange] = useState(monthRangeDefault);
+
+  const [labelByMont, setLabelByMont] = useState(
+    formatDateTime(monthRangeDefault.endMonth, 'MM/yyyy')
+  );
+
   const [input, setInput] = useState(() => {
     const {
       keyword,
       keyword_type,
-      statistic_date,
       amount_type,
       balance_amount_start,
       balance_amount_end,
       manage_by,
       manage_type,
-      offset
+      offset,
+      start_date,
+      end_date
     } = parse(location.hash);
     return {
       keyword,
@@ -178,10 +140,11 @@ export default function Listing() {
       amount_type: amount_type || 'all',
       balance_amount_start: +balance_amount_start || 0,
       balance_amount_end: +balance_amount_end || 0,
-      statistic_date: statistic_date || getOnlyDate(firstDay),
       manage_data: { manage_id: +manage_by, type: +manage_type },
       offset: +offset || 0,
-      limit
+      limit,
+      start_date: start_date || monthRangeDefault.statMonth,
+      end_date: end_date || monthRangeDefault.endMonth
     };
   });
 
@@ -200,11 +163,30 @@ export default function Listing() {
   }, [getStatisticTransactionListing.loading]);
 
   useEffect(() => {
-    if (Object.keys(parse(location.hash)).length > 0) {
+    const params = parse(location.hash);
+    if (Object.keys(params).length > 0) {
+      setMonthRange({
+        ...monthRangeDefault,
+        statMonth: params?.start_date,
+        endMonth: params?.end_date
+      });
+      if (params?.end_date) {
+        const labelByMont = formatDateTime(params.end_date, 'MM/yyyy');
+        setLabelByMont(labelByMont);
+      }
       handleSearch({});
     }
     return () => dispatch(userAction.resetState);
   }, []);
+
+  useEffect(() => {
+    if (monthRange && input?.manage_data?.type)
+      setInput({
+        ...input,
+        start_date: monthRange?.statMonth,
+        end_date: monthRange?.endMonth
+      });
+  }, [monthRange]);
 
   function handleChange(type) {
     if (type === 'page') {
@@ -225,7 +207,9 @@ export default function Listing() {
     let buildParams = {
       ...input,
       manage_by: input.manage_data.manage_id,
-      manage_type: input.manage_data.type
+      manage_type: input.manage_data.type,
+      start_date: input?.start_date,
+      end_date: input?.end_date
     };
     if (offset >= 0) {
       handleChange('offset')(offset);
@@ -234,6 +218,10 @@ export default function Listing() {
     if (fetchTotal) {
       buildParams.total_only = true;
     }
+
+    const labelByMont = formatDateTime(buildParams.end_date, 'MM/yyyy');
+    setLabelByMont(labelByMont);
+
     currentParamsRef.current = buildParams;
     dispatch(userAction.getStatisticTransactionListing.request(buildParams));
     router.push('#' + stringify(buildParams), undefined, { shallow: true });
@@ -251,6 +239,45 @@ export default function Listing() {
   function handleBlur(e) {
     handleChange('keyword')(e.target.value);
   }
+
+  const GROUPS = useCallback(
+    (() => {
+      let startColumns = 4;
+      let groupItem = 2;
+      const db = [];
+      let i = 0;
+      db.push({
+        id: '_rest',
+        label: `Số dư ${labelByMont}`,
+        start: startColumns,
+        end: startColumns + groupItem,
+        align: 'center'
+      });
+
+      TYPELANGSTATISTIC.forEach(x => {
+        db.push({
+          id: x,
+          label: x,
+          start: startColumns,
+          end: startColumns + groupItem - 1,
+          align: 'center',
+          color: COLORSEPARATE[i++]
+        });
+        startColumns += groupItem;
+        db.push({
+          id: 'refund_' + x,
+          label: 'Huỷ ' + x,
+          start: startColumns,
+          end: startColumns + groupItem - 1,
+          align: 'center',
+          color: COLORSEPARATE[i++]
+        });
+        startColumns += groupItem;
+      });
+      return db;
+    })(),
+    [labelByMont]
+  );
 
   const RECORDCOLUMN = useMemo(() => {
     return [
@@ -320,14 +347,21 @@ export default function Listing() {
     if (useDefault) {
       setInput({
         ...input,
-        statistic_date: getOnlyDate(firstDay),
         amount_type: 'all',
         balance_amount_start: 0,
         balance_amount_end: 0,
         keyword_type: 1,
-        keyword: ''
+        keyword: '',
+        start_date: monthRangeDefault?.statMonth,
+        end_date: monthRangeDefault?.endMonth
       });
     }
+
+    setMonthRange({
+      ...monthRangeDefault,
+      statMonth: monthRangeDefault?.statMonth,
+      endMonth: monthRangeDefault?.endMonth
+    });
     // setUseFilter(true);
     if (!useDefault) {
       handleSearch({ offset: 0 });
@@ -337,59 +371,49 @@ export default function Listing() {
 
   const renderContent = () => {
     return (
-      <Stack alignItems={isMobile ? 'center' : ''}>
+      <Stack
+        alignItems={!isMobile ? 'flex-start' : 'center'}
+        direction={'column'}
+        spacing={defaultSpacing}
+      >
         <Stack
-          direction={isMobile ? 'column' : 'row'}
+          direction={!isMobile ? 'row' : 'column'}
           spacing={defaultSpacing}
-          mb={2}
+          useFlexGap
+          style={{
+            flexWrap: 'wrap'
+          }}
         >
-          <ComboBox
-            label="Tháng"
-            options={DateFilterData}
-            value={input.statistic_date}
-            onChange={handleChange('statistic_date')}
-            error={input.statistic_date === null}
-            size={defaultSize}
-            sx={defaultSx}
-          />
-
           <SelectFilter
             label="Loại tiền"
             dataSource={AMOUNTTYPE}
             onChange={handleChange('amount_type')}
             value={input.amount_type}
+            sx={!isMobile ? defaultSx : defaultMaxSx}
             size={defaultSize}
-            sx={defaultSx}
+          />
+          <MoneyTextBox
+            label="Số tiền từ"
+            value={input.balance_amount_start}
+            onChange={handleChange('balance_amount_start')}
+            error={input.balance_amount_start > input.balance_amount_end}
+            errorMessage=" "
+            disabled={input.amount_type === 'all'}
+            sx={!isMobile ? defaultSx : defaultMaxSx}
+            size={defaultSize}
           />
 
-          <Stack sx={!isMobile ? { width: 250 } : { width: '100%' }}>
-            <MoneyTextBox
-              label="Số tiền từ"
-              value={input.balance_amount_start}
-              onChange={handleChange('balance_amount_start')}
-              error={input.balance_amount_start > input.balance_amount_end}
-              errorMessage=" "
-              disabled={input.amount_type === 'all'}
-              sx={{ width: '100%' }}
-            />
-          </Stack>
-          <Stack sx={!isMobile ? { width: 250 } : { width: '100%' }}>
-            <MoneyTextBox
-              label="Số tiền đến"
-              value={input.balance_amount_end}
-              onChange={handleChange('balance_amount_end')}
-              error={input.balance_amount_start > input.balance_amount_end}
-              errorMessage=" "
-              disabled={input.amount_type === 'all'}
-              sx={{ width: '100%' }}
-            />
-          </Stack>
-        </Stack>
-        <Stack
-          direction={isMobile ? 'column' : 'row'}
-          spacing={defaultSpacing}
-          mb={2}
-        >
+          <MoneyTextBox
+            label="Số tiền đến"
+            value={input.balance_amount_end}
+            onChange={handleChange('balance_amount_end')}
+            error={input.balance_amount_start > input.balance_amount_end}
+            errorMessage=" "
+            disabled={input.amount_type === 'all'}
+            sx={!isMobile ? defaultSx : defaultMaxSx}
+            size={defaultSize}
+          />
+
           <NVCSSelection
             value={input.manage_data}
             onChange={handleChange('manage_data')}
@@ -399,24 +423,53 @@ export default function Listing() {
             managerSx={defaultSx}
             spacing={defaultSpacing}
           />
-
-          <SelectFilter
-            label="Loại từ khoá"
-            dataSource={KeywordTypeData}
-            onChange={handleChange('keyword_type')}
-            value={input.keyword_type}
-            size={defaultSize}
-            sx={defaultSx}
-          />
-
-          <TextField
-            label="Từ khoá"
-            onChange={handleBlur}
-            value={input.keyword}
-            size={defaultSize}
-            sx={defaultSx}
-          />
         </Stack>
+
+        <Stack
+          direction={isMobile ? 'column' : 'row'}
+          spacing={defaultSpacing}
+          style={{ flexWrap: 'wrap' }}
+          mb={2}
+          gap={defaultSpacing}
+        >
+          <MonthFilter
+            width={250}
+            spacing={defaultSpacing}
+            size="small"
+            sx={defaultSx}
+            direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
+            value={monthRange}
+            onChange={setMonthRange}
+          />
+
+          <Stack
+            direction={isMobile ? 'column' : 'row'}
+            spacing={defaultSpacing}
+            style={{
+              flexWrap: 'wrap',
+              marginLeft: 0,
+              marginTop: isMobile ? 0 : ''
+            }}
+          >
+            <SelectFilter
+              label="Loại từ khoá"
+              dataSource={KeywordTypeData}
+              onChange={handleChange('keyword_type')}
+              value={input.keyword_type}
+              size={defaultSize}
+              sx={defaultSx}
+            />
+
+            <TextField
+              label="Từ khoá"
+              onChange={handleBlur}
+              value={input.keyword}
+              size={defaultSize}
+              sx={defaultSx}
+            />
+          </Stack>
+        </Stack>
+
         {isMobile && (
           <Stack
             direction="row"
@@ -434,7 +487,6 @@ export default function Listing() {
               onClick={e => handleFilterModal(e, false)}
               disabled={
                 getStatisticTransactionListing.loading ||
-                input.statistic_date === null ||
                 input.manage_data.manage_id === null ||
                 input.balance_amount_start > input.balance_amount_end
               }
@@ -445,85 +497,8 @@ export default function Listing() {
     );
   };
 
-  return (
-    <Page BreadcrumbRender={<BreadCrumb options={BC_data} />}>
-      <BackdropLoading loading={getStatisticTransactionListing.loading} />
-      <Box fullWidth>
-        {isMobile ? (
-          <Dialog fullScreen open={openFilterModal} onClose={handleCloseModal}>
-            <Stack
-              direction="row"
-              justifyContent="space-between"
-              padding={2}
-              alignItems="center"
-              marginLeft={2}
-            >
-              <h2>Bộ lọc</h2>
-              <Close onClick={handleCloseModal} />
-            </Stack>
-            {renderContent()}
-          </Dialog>
-        ) : (
-          <>{renderContent()}</>
-        )}
-        <Stack direction={{ xs: 'column', md: 'row' }} gap={2}>
-          {isMobile && (
-            <Stack direction="row" spacing={2}>
-              <SelectFilter
-                label="Loại từ khoá"
-                dataSource={KeywordTypeData}
-                onChange={handleChange('keyword_type')}
-                value={input.keyword_type}
-                size={defaultSize}
-                sx={defaultSx}
-              />
-
-              <TextField
-                label="Từ khoá"
-                autoFocus="true"
-                onChange={handleBlur}
-                value={input.keyword}
-                size={defaultSize}
-                sx={defaultSx}
-              />
-            </Stack>
-          )}
-
-          <Stack direction="row" gap={2}>
-            <CustomButton
-              content="Bộ lọc"
-              theme="buttonFilterSm"
-              onClick={() => handleOpenModal()}
-              showOnlyStartIcon={isMobile}
-              hidden={!isMobile}
-            />
-            <CustomButton
-              content="Tìm kiếm"
-              theme="buttonSearchSm"
-              onClick={() => handleSearch({ offset: 0 })}
-              showOnlyStartIcon={isMobile}
-              disabled={
-                getStatisticTransactionListing.loading ||
-                input.statistic_date === null ||
-                input.manage_data.manage_id === null ||
-                input.balance_amount_start > input.balance_amount_end
-              }
-            />
-
-            <CustomButton
-              width={70}
-              onClick={handleDownload}
-              disabled={!result?.items}
-              content={<FileDownloadIcon />}
-            />
-          </Stack>
-        </Stack>
-      </Box>
-      {result?.items && (
-        <Box fullWidth>
-          <StatisticInfo result={result} />
-        </Box>
-      )}
+  const renderListing = useMemo(() => {
+    return (
       <Box
         fullWidth
         isPadding={false}
@@ -538,7 +513,99 @@ export default function Listing() {
           onPageChange={handleChange('page')}
         />
       </Box>
-    </Page>
+    );
+  }, [GROUPS, RECORDCOLUMN, result?.items, input?.offset]);
+
+  return (
+    <>
+      <Page BreadcrumbRender={<BreadCrumb options={BC_data} />}>
+        <BackdropLoading loading={getStatisticTransactionListing.loading} />
+        <Box fullWidth>
+          {isMobile ? (
+            <Dialog
+              fullScreen
+              open={openFilterModal}
+              onClose={handleCloseModal}
+            >
+              <Stack
+                direction="row"
+                justifyContent="space-between"
+                padding={2}
+                alignItems="center"
+                marginLeft={2}
+              >
+                <h2>Bộ lọc</h2>
+                <Close onClick={handleCloseModal} />
+              </Stack>
+              {renderContent()}
+            </Dialog>
+          ) : (
+            <>{renderContent()}</>
+          )}
+          <Stack
+            direction={{ xs: 'column', md: 'row' }}
+            gap={2}
+            sx={{ marginTop: '10px' }}
+          >
+            {isMobile && (
+              <Stack direction="row" spacing={2}>
+                <SelectFilter
+                  label="Loại từ khoá"
+                  dataSource={KeywordTypeData}
+                  onChange={handleChange('keyword_type')}
+                  value={input.keyword_type}
+                  size={defaultSize}
+                  sx={defaultSx}
+                />
+
+                <TextField
+                  label="Từ khoá"
+                  autoFocus="true"
+                  onChange={handleBlur}
+                  value={input.keyword}
+                  size={defaultSize}
+                  sx={defaultSx}
+                />
+              </Stack>
+            )}
+
+            <Stack direction="row" gap={2}>
+              <CustomButton
+                content="Bộ lọc"
+                theme="buttonFilterSm"
+                onClick={() => handleOpenModal()}
+                showOnlyStartIcon={isMobile}
+                hidden={!isMobile}
+              />
+              <CustomButton
+                content="Tìm kiếm"
+                theme="buttonSearchSm"
+                onClick={() => handleSearch({ offset: 0 })}
+                showOnlyStartIcon={isMobile}
+                disabled={
+                  getStatisticTransactionListing.loading ||
+                  input.manage_data.manage_id === null ||
+                  input.balance_amount_start > input.balance_amount_end
+                }
+              />
+
+              <CustomButton
+                width={70}
+                onClick={handleDownload}
+                disabled={!result?.items}
+                content={<FileDownloadIcon />}
+              />
+            </Stack>
+          </Stack>
+        </Box>
+        {result?.items && (
+          <Box fullWidth>
+            <StatisticInfo result={result} />
+          </Box>
+        )}
+        {renderListing}
+      </Page>
+    </>
   );
 }
 
