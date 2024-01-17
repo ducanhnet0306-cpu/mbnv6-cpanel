@@ -208,8 +208,8 @@ export default function Listing() {
       ...input,
       manage_by: input.manage_data.manage_id,
       manage_type: input.manage_data.type,
-      start_date: input?.start_date,
-      end_date: input?.end_date
+      start_date: monthRange?.statMonth,
+      end_date: monthRange?.endMonth
     };
     if (offset >= 0) {
       handleChange('offset')(offset);
