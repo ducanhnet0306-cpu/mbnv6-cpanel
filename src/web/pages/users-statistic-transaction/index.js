@@ -36,7 +36,7 @@ const defaultMaxSx = { width: '100%', maxWidth: 300, background: 'white' };
 const BC_data = [{ label: 'Thống kê giao dịch' }];
 
 const HEADER = [
-  '',
+  'balance_',
   'deposit_',
   'deposit_refund_',
   'payment_',
