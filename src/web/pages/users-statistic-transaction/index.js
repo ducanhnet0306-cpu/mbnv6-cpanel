@@ -34,7 +34,9 @@ const defaultSpacing = 2;
 const defaultSx = { width: 250, background: 'white' };
 const defaultMaxSx = { width: '100%', maxWidth: 300, background: 'white' };
 const BC_data = [{ label: 'Thống kê giao dịch' }];
-const groupTypeConst = 3;
+
+const nvcsTypeGroupId = 3;
+const nvcsTypeTotalId = -1;
 
 const HEADER = [
   'balance_',
@@ -142,8 +144,8 @@ export default function Listing() {
       balance_amount_start: +balance_amount_start || 0,
       balance_amount_end: +balance_amount_end || 0,
       manage_data: {
-        manage_id: +manage_by || -1,
-        type: manage_type ? +manage_type : -1
+        manage_id: +manage_by || nvcsTypeTotalId,
+        type: manage_type ? +manage_type : nvcsTypeTotalId
       },
       offset: +offset || 0,
       limit,
@@ -217,20 +219,21 @@ export default function Listing() {
     }
     let buildParams = {
       ...input,
+      /* Case chọn loại nvcs: Nhóm */
       manage_data:
-        input.manage_data?.type === groupTypeConst
-          ? { manage_id: -1, type: -1 }
+        input.manage_data?.type === nvcsTypeGroupId
+          ? { manage_id: nvcsTypeTotalId, type: nvcsTypeTotalId }
           : {
               manage_id: +input.manage_data?.manage_id,
               type: +input.manage_data?.type
             },
       manage_by:
-        input.manage_data?.type === groupTypeConst
-          ? -1
+        input.manage_data?.type === nvcsTypeGroupId
+          ? nvcsTypeTotalId
           : input.manage_data?.manage_id,
       manage_type:
-        input.manage_data?.type === groupTypeConst
-          ? -1
+        input.manage_data?.type === nvcsTypeGroupId
+          ? nvcsTypeTotalId
           : input.manage_data?.type
     };
     if (offset >= 0) {
