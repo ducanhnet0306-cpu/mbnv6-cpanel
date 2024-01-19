@@ -128,8 +128,7 @@ export default function Listing() {
       amount_type,
       balance_amount_start,
       balance_amount_end,
-      manage_id,
-      manage_group_id,
+      manage_by,
       manage_type,
       offset,
       start_date,
@@ -141,11 +140,7 @@ export default function Listing() {
       amount_type: amount_type || 'all',
       balance_amount_start: +balance_amount_start || 0,
       balance_amount_end: +balance_amount_end || 0,
-      manage_data: {
-        manage_id: +manage_id | NaN,
-        type: +manage_type | 0,
-        manage_group_id: +manage_group_id | NaN
-      },
+      manage_data: { manage_id: +manage_by || -1, type: +manage_type || -1 },
       offset: +offset || 0,
       limit,
       start_date: start_date || monthRangeDefault.statMonth,
@@ -178,8 +173,7 @@ export default function Listing() {
       setInput({
         ...input,
         start_date: monthRange?.statMonth,
-        end_date: monthRange?.endMonth,
-        manage_data: input?.manage_data
+        end_date: monthRange?.endMonth
       });
 
       if (params?.end_date) {
@@ -219,10 +213,16 @@ export default function Listing() {
     }
     let buildParams = {
       ...input,
-      manage_data: input.manage_data,
-      manage_id: input.manage_data.manage_id,
-      manage_type: input.manage_data.type,
-      manage_group_id: input?.manage_data?.manage_group_id
+      manage_data:
+        input.manage_data?.type === 3
+          ? { manage_id: -1, type: -1 }
+          : {
+              manage_id: +input.manage_data?.manage_id,
+              type: +input.manage_data?.type
+            },
+      manage_by:
+        input.manage_data?.type === 3 ? -1 : input.manage_data?.manage_id,
+      manage_type: input.manage_data?.type === 3 ? -1 : input.manage_data?.type
     };
     if (offset >= 0) {
       handleChange('offset')(offset);
@@ -381,6 +381,33 @@ export default function Listing() {
     }
   };
 
+  const INFOCOLUMNS = [
+    { id: 'type', label: '#', minWidth: 90 },
+    ...(() =>
+      HEADERNAME.map((x, i) => ({
+        id: 'info_' + HEADER[i],
+        format: formatOnlyNumber,
+        label: x,
+        minWidth: 90,
+        align: 'right'
+      })))()
+  ];
+
+  const rows = (() => {
+    if (result == null) return [];
+    const db = [{ type: 'Số lượng' }, { type: 'Số tiền' }];
+
+    HEADER.forEach(v => {
+      if (v === 'balance_') {
+        db[0]['info_' + v] = result['total'] || 0;
+      } else {
+        db[0]['info_' + v] = result[v + 'total'] || 0;
+      }
+      db[1]['info_' + v] = result[v + 'amount'] || 0;
+    });
+    return db;
+  })();
+
   const renderContent = () => {
     return (
       <Stack
@@ -527,6 +554,20 @@ export default function Listing() {
     );
   }, [GROUPS, RECORDCOLUMN, result?.items, input?.offset]);
 
+  const renderListingTotal = (() => {
+    return (
+      <>
+        {result?.items && (
+          <Box fullWidth>
+            <CollapseList title="Tổng">
+              <SimpleTable columns={INFOCOLUMNS} rows={rows} />
+            </CollapseList>
+          </Box>
+        )}
+      </>
+    );
+  })();
+
   return (
     <>
       <Page BreadcrumbRender={<BreadCrumb options={BC_data} />}>
@@ -608,48 +649,9 @@ export default function Listing() {
             </Stack>
           </Stack>
         </Box>
-        {result?.items && (
-          <Box fullWidth>
-            <StatisticInfo result={result} />
-          </Box>
-        )}
+        {renderListingTotal}
         {renderListing}
       </Page>
     </>
-  );
-}
-
-const INFOCOLUMNS = [
-  { id: 'type', label: '#', minWidth: 90 },
-  ...(() =>
-    HEADERNAME.map((x, i) => ({
-      id: 'info_' + HEADER[i],
-      format: formatOnlyNumber,
-      label: x,
-      minWidth: 90,
-      align: 'right'
-    })))()
-];
-
-function StatisticInfo({ result }) {
-  const rows = () => {
-    if (result == null) return [];
-    const db = [{ type: 'Số lượng' }, { type: 'Số tiền' }];
-
-    HEADER.forEach(v => {
-      if (v === 'balance_') {
-        db[0]['info_' + v] = result['total'] || 0;
-      } else {
-        db[0]['info_' + v] = result[v + 'total'] || 0;
-      }
-      db[1]['info_' + v] = result[v + 'amount'] || 0;
-    });
-    return db;
-  };
-
-  return (
-    <CollapseList title="Tổng">
-      <SimpleTable columns={INFOCOLUMNS} rows={rows()} />
-    </CollapseList>
   );
 }
