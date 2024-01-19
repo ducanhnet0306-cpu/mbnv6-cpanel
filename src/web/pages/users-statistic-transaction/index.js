@@ -381,33 +381,6 @@ export default function Listing() {
     }
   };
 
-  const INFOCOLUMNS = [
-    { id: 'type', label: '#', minWidth: 90 },
-    ...(() =>
-      HEADERNAME.map((x, i) => ({
-        id: 'info_' + HEADER[i],
-        format: formatOnlyNumber,
-        label: x,
-        minWidth: 90,
-        align: 'right'
-      })))()
-  ];
-
-  const rows = (() => {
-    if (result == null) return [];
-    const db = [{ type: 'Số lượng' }, { type: 'Số tiền' }];
-
-    HEADER.forEach(v => {
-      if (v === 'balance_') {
-        db[0]['info_' + v] = result['total'] || 0;
-      } else {
-        db[0]['info_' + v] = result[v + 'total'] || 0;
-      }
-      db[1]['info_' + v] = result[v + 'amount'] || 0;
-    });
-    return db;
-  })();
-
   const renderContent = () => {
     return (
       <Stack
@@ -554,20 +527,6 @@ export default function Listing() {
     );
   }, [GROUPS, RECORDCOLUMN, result?.items, input?.offset]);
 
-  const renderListingTotal = (() => {
-    return (
-      <>
-        {result?.items && (
-          <Box fullWidth>
-            <CollapseList title="Tổng">
-              <SimpleTable columns={INFOCOLUMNS} rows={rows} />
-            </CollapseList>
-          </Box>
-        )}
-      </>
-    );
-  })();
-
   return (
     <>
       <Page BreadcrumbRender={<BreadCrumb options={BC_data} />}>
@@ -649,9 +608,48 @@ export default function Listing() {
             </Stack>
           </Stack>
         </Box>
-        {renderListingTotal}
+        {result?.items && (
+          <Box fullWidth>
+            <StatisticInfo result={result} />
+          </Box>
+        )}
         {renderListing}
       </Page>
     </>
+  );
+}
+
+const INFOCOLUMNS = [
+  { id: 'type', label: '#', minWidth: 90 },
+  ...(() =>
+    HEADERNAME.map((x, i) => ({
+      id: 'info_' + HEADER[i],
+      format: formatOnlyNumber,
+      label: x,
+      minWidth: 90,
+      align: 'right'
+    })))()
+];
+
+function StatisticInfo({ result }) {
+  const rows = () => {
+    if (result == null) return [];
+    const db = [{ type: 'Số lượng' }, { type: 'Số tiền' }];
+
+    HEADER.forEach(v => {
+      if (v === 'balance_') {
+        db[0]['info_' + v] = result['total'] || 0;
+      } else {
+        db[0]['info_' + v] = result[v + 'total'] || 0;
+      }
+      db[1]['info_' + v] = result[v + 'amount'] || 0;
+    });
+    return db;
+  };
+
+  return (
+    <CollapseList title="Tổng">
+      <SimpleTable columns={INFOCOLUMNS} rows={rows()} />
+    </CollapseList>
   );
 }
