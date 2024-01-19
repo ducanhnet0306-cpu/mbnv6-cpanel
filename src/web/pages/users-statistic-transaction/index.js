@@ -128,7 +128,8 @@ export default function Listing() {
       amount_type,
       balance_amount_start,
       balance_amount_end,
-      manage_by,
+      manage_id,
+      manage_group_id,
       manage_type,
       offset,
       start_date,
@@ -140,7 +141,11 @@ export default function Listing() {
       amount_type: amount_type || 'all',
       balance_amount_start: +balance_amount_start || 0,
       balance_amount_end: +balance_amount_end || 0,
-      manage_data: { manage_id: +manage_by, type: +manage_type },
+      manage_data: {
+        manage_id: +manage_id | NaN,
+        type: +manage_type | 0,
+        manage_group_id: +manage_group_id | NaN
+      },
       offset: +offset || 0,
       limit,
       start_date: start_date || monthRangeDefault.statMonth,
@@ -170,6 +175,13 @@ export default function Listing() {
         statMonth: params?.start_date,
         endMonth: params?.end_date
       });
+      setInput({
+        ...input,
+        start_date: monthRange?.statMonth,
+        end_date: monthRange?.endMonth,
+        manage_data: input?.manage_data
+      });
+
       if (params?.end_date) {
         const labelByMont = formatDateTime(params.end_date, 'MM/yyyy');
         setLabelByMont(labelByMont);
@@ -180,7 +192,7 @@ export default function Listing() {
   }, []);
 
   useEffect(() => {
-    if (monthRange && input?.manage_data?.type)
+    if (monthRange && input?.manage_data)
       setInput({
         ...input,
         start_date: monthRange?.statMonth,
@@ -192,6 +204,7 @@ export default function Listing() {
     if (type === 'page') {
       return v => handleSearch({ offset: (v - 1) * limit, fetchTotal: false });
     }
+
     return v => setInput({ ...input, [type]: v });
   }
 
@@ -206,10 +219,10 @@ export default function Listing() {
     }
     let buildParams = {
       ...input,
-      manage_by: input.manage_data.manage_id,
+      manage_data: input.manage_data,
+      manage_id: input.manage_data.manage_id,
       manage_type: input.manage_data.type,
-      start_date: monthRange?.statMonth,
-      end_date: monthRange?.endMonth
+      manage_group_id: input?.manage_data?.manage_group_id
     };
     if (offset >= 0) {
       handleChange('offset')(offset);
@@ -218,7 +231,6 @@ export default function Listing() {
     if (fetchTotal) {
       buildParams.total_only = true;
     }
-
     const labelByMont = formatDateTime(buildParams.end_date, 'MM/yyyy');
     setLabelByMont(labelByMont);
 
@@ -369,6 +381,33 @@ export default function Listing() {
     }
   };
 
+  const INFOCOLUMNS = [
+    { id: 'type', label: '#', minWidth: 90 },
+    ...(() =>
+      HEADERNAME.map((x, i) => ({
+        id: 'info_' + HEADER[i],
+        format: formatOnlyNumber,
+        label: x,
+        minWidth: 90,
+        align: 'right'
+      })))()
+  ];
+
+  const rows = (() => {
+    if (result == null) return [];
+    const db = [{ type: 'Số lượng' }, { type: 'Số tiền' }];
+
+    HEADER.forEach(v => {
+      if (v === 'balance_') {
+        db[0]['info_' + v] = result['total'] || 0;
+      } else {
+        db[0]['info_' + v] = result[v + 'total'] || 0;
+      }
+      db[1]['info_' + v] = result[v + 'amount'] || 0;
+    });
+    return db;
+  })();
+
   const renderContent = () => {
     return (
       <Stack
@@ -487,7 +526,6 @@ export default function Listing() {
               onClick={e => handleFilterModal(e, false)}
               disabled={
                 getStatisticTransactionListing.loading ||
-                input.manage_data.manage_id === null ||
                 input.balance_amount_start > input.balance_amount_end
               }
             />
@@ -515,6 +553,20 @@ export default function Listing() {
       </Box>
     );
   }, [GROUPS, RECORDCOLUMN, result?.items, input?.offset]);
+
+  const renderListingTotal = (() => {
+    return (
+      <>
+        {result?.items && (
+          <Box fullWidth>
+            <CollapseList title="Tổng">
+              <SimpleTable columns={INFOCOLUMNS} rows={rows} />
+            </CollapseList>
+          </Box>
+        )}
+      </>
+    );
+  })();
 
   return (
     <>
@@ -584,7 +636,6 @@ export default function Listing() {
                 showOnlyStartIcon={isMobile}
                 disabled={
                   getStatisticTransactionListing.loading ||
-                  input.manage_data.manage_id === null ||
                   input.balance_amount_start > input.balance_amount_end
                 }
               />
@@ -598,48 +649,9 @@ export default function Listing() {
             </Stack>
           </Stack>
         </Box>
-        {result?.items && (
-          <Box fullWidth>
-            <StatisticInfo result={result} />
-          </Box>
-        )}
+        {renderListingTotal}
         {renderListing}
       </Page>
     </>
-  );
-}
-
-const INFOCOLUMNS = [
-  { id: 'type', label: '#', minWidth: 90 },
-  ...(() =>
-    HEADERNAME.map((x, i) => ({
-      id: 'info_' + HEADER[i],
-      format: formatOnlyNumber,
-      label: x,
-      minWidth: 90,
-      align: 'right'
-    })))()
-];
-
-function StatisticInfo({ result }) {
-  const rows = (() => {
-    if (result == null) return [];
-    const db = [{ type: 'Số lượng' }, { type: 'Số tiền' }];
-
-    HEADER.forEach(v => {
-      if (v === 'balance_') {
-        db[0]['info_' + v] = result['total'] || 0;
-      } else {
-        db[0]['info_' + v] = result[v + 'total'] || 0;
-      }
-      db[1]['info_' + v] = result[v + 'amount'] || 0;
-    });
-    return db;
-  })();
-
-  return (
-    <CollapseList title="Tổng">
-      <SimpleTable columns={INFOCOLUMNS} rows={rows} />
-    </CollapseList>
   );
 }
