@@ -622,16 +622,20 @@ const INFOCOLUMNS = [
 ];
 
 function StatisticInfo({ result }) {
-  const rows = useMemo(() => {
+  const rows = (() => {
     if (result == null) return [];
     const db = [{ type: 'Số lượng' }, { type: 'Số tiền' }];
 
     HEADER.forEach(v => {
-      db[0]['info_' + v] = result[v + 'total'] || 0;
+      if (v === 'balance_') {
+        db[0]['info_' + v] = result['total'] || 0;
+      } else {
+        db[0]['info_' + v] = result[v + 'total'] || 0;
+      }
       db[1]['info_' + v] = result[v + 'amount'] || 0;
     });
     return db;
-  }, [result]);
+  })();
 
   return (
     <CollapseList title="Tổng">
