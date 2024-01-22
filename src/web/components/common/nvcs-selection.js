@@ -17,7 +17,9 @@ const propTypes = {
   /** `sx` của `NVCS`. */
   managerSx: PropTypes.object,
   direction: PropTypes.string,
-  size: PropTypes.string
+  size: PropTypes.string,
+  /*   Option chọn NVCS không có nhóm */
+  nonGroups: PropTypes.bool
 };
 
 const defaultProps = {
@@ -63,7 +65,9 @@ const NVCSSelection = ({
   /** sx của `Nhóm`. */
   managerGroupSx,
   direction,
-  size
+  size,
+  /*   Option chọn NVCS không có nhóm */
+  nonGroups
 }) => {
   const dispatch = useDispatch();
   const {
@@ -121,11 +125,15 @@ const NVCSSelection = ({
     groupValue = null;
   }
 
+  const Manage_Type_NonGRoup = Manage_Type.filter(
+    i => i.value !== Manage_Enum.GROUP
+  );
+
   return (
     <Stack direction={direction} spacing={spacing}>
       <SelectFilter
         sx={managerTypeSx}
-        dataSource={Manage_Type}
+        dataSource={!nonGroups ? Manage_Type : Manage_Type_NonGRoup}
         label="Loại NVCS"
         onChange={onChangeType}
         value={value.type || Manage_Enum.MY}
