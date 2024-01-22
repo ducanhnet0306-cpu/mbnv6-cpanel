@@ -189,7 +189,7 @@ export default function Listing() {
   }, []);
 
   useEffect(() => {
-    if (monthRange && input?.manage_data)
+    if (monthRange && input?.manage_data?.manage_type)
       setInput({
         ...input,
         start_date: monthRange?.statMonth,
