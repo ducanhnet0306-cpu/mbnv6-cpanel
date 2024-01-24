@@ -79,11 +79,11 @@ const NVCSSelection = ({
   useEffect(() => {
     // Nếu là Operator trở lên (operator, manager, admin) sẽ cho chọn Option "Tất cả".
     if (is_operator) {
-      onChange({ type: Manage_Enum.ALL, manage_id: -1 });
+      value.manage_id = -1;
+      value.type = Manage_Enum.ALL;
     } else {
       if (Number.isNaN(value.manage_id)) {
-        //Inital data without manage_id
-        onChange({ type: Manage_Enum.MY, manage_id: user_id });
+        (value.type = Manage_Enum.MY), (value.manage_id = user_id);
       }
     }
   }, [user_id, is_operator]);
