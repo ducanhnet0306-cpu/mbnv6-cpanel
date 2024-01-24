@@ -86,7 +86,7 @@ const NVCSSelection = ({
         (value.type = Manage_Enum.MY), (value.manage_id = user_id);
       }
     }
-  }, [user_id, is_operator, value.manage_id]);
+  }, [user_id, is_operator, value?.manage_id]);
 
   useEffect(() => {
     dispatch(crmRoleAction.getCrmRoles.request());
