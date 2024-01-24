@@ -141,8 +141,8 @@ export default function Listing() {
       balance_amount_start: +balance_amount_start || 0,
       balance_amount_end: +balance_amount_end || 0,
       manage_data: {
-        manage_id: +manage_by || -1,
-        type: manage_type ? +manage_type : -1
+        manage_id: +manage_by,
+        type: manage_type
       },
       offset: +offset || 0,
       limit,
