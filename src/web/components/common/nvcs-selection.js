@@ -78,15 +78,14 @@ const NVCSSelection = ({
 
   useEffect(() => {
     // Nếu là Operator trở lên (operator, manager, admin) sẽ cho chọn Option "Tất cả".
-    if (is_operator) {
-      value.manage_id = -1;
-      value.type = Manage_Enum.ALL;
-    } else {
-      if (Number.isNaN(value.manage_id)) {
-        (value.type = Manage_Enum.MY), (value.manage_id = user_id);
-      }
-    }
-  }, [user_id, is_operator, value?.manage_id]);
+    Number.isNaN(value.manage_id) && !is_operator
+      ? ((value.type = Manage_Enum.MY), (value.manage_id = user_id))
+      : Number.isNaN(value.manage_id) && is_operator
+      ? ((value.manage_id = -1), (value.type = Manage_Enum.ALL))
+      : Number.isNaN(value.manage_id)
+      ? ((value.type = Manage_Enum.MY), (value.manage_id = user_id))
+      : { ...value };
+  }, [user_id, is_operator]);
 
   useEffect(() => {
     dispatch(crmRoleAction.getCrmRoles.request());
