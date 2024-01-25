@@ -169,33 +169,36 @@ export default function Listing() {
     const params = parse(location.hash);
     if (Object.keys(params).length > 0) {
       setMonthRange({
-        ...monthRangeDefault,
+        ...monthRange,
         statMonth: params?.start_date,
         endMonth: params?.end_date
       });
       setInput({
         ...input,
-        start_date: monthRange?.statMonth,
-        end_date: monthRange?.endMonth
+        start_date: params.start_date,
+        end_date: params.end_date,
+        manage_by: params.manage_by,
+        manage_type: params.manage_type
       });
+
+      let buildParams = {
+        ...input,
+        start_date: params.start_date,
+        end_date: params.end_date,
+        manage_by: params.manage_by,
+        manage_type: params.manage_type,
+        total_only: true
+      };
 
       if (params?.end_date) {
         const labelByMont = formatDateTime(params.end_date, 'MM/yyyy');
         setLabelByMont(labelByMont);
       }
-      handleSearch({});
+      dispatch(userAction.getStatisticTransactionListing.request(buildParams));
     }
+
     return () => dispatch(userAction.resetState);
   }, []);
-
-  useEffect(() => {
-    if (monthRange)
-      setInput({
-        ...input,
-        start_date: monthRange?.statMonth,
-        end_date: monthRange?.endMonth
-      });
-  }, [monthRange]);
 
   function handleChange(type) {
     if (type === 'page') {
@@ -218,7 +221,9 @@ export default function Listing() {
     let buildParams = {
       ...input,
       manage_by: input.manage_data?.manage_id,
-      manage_type: input.manage_data?.type
+      manage_type: input.manage_data?.type,
+      start_date: monthRange?.statMonth,
+      end_date: monthRange?.endMonth
     };
     if (offset >= 0) {
       handleChange('offset')(offset);

@@ -9,7 +9,7 @@ import {
   Dialog
 } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
-import { parse, stringify } from 'query-string';
+import { stringify } from 'query-string';
 import {
   BackdropLoading,
   DateFilterForm,
@@ -41,10 +41,9 @@ import SimpleTable from 'components/common/simple-table-design';
 import { Close } from '@mui/icons-material';
 import { useIsMobile } from 'hooks';
 import Head from 'next/head';
-import { tenDaysAgo } from 'components/common/date-filter/date';
+import { thirtyDaysAgo } from 'components/common/date-filter/date';
 
 const defaultLimit = 20;
-let isFirstLoad = true;
 
 const schema = yup
   .object({
@@ -102,7 +101,7 @@ const renderTranType = tranTypeId => {
 const defaultRangeDate = {
   error: false,
   keyDate: DATE_RANGE_TYPES.THIRTY_DAYS,
-  beginDate: formatDateTime(tenDaysAgo, dateOnlyFormat), // Ngày default cho ô Ngày bắt đầu
+  beginDate: formatDateTime(thirtyDaysAgo, dateOnlyFormat), // Ngày default cho ô Ngày bắt đầu
   endDate: formatDateTime(new Date(), dateOnlyFormat) // Ngày default cho ô Ngày ngày kết thúc
 };
 
@@ -176,15 +175,21 @@ const GetTransactions = () => {
         manage_data: getValues('manage_data'),
         date_type: watch('date_type'),
         site_id: watch('site_id'),
-        paygate_id: 0
+        paygate_id: 0,
+        start_date: rangeDate.beginDate,
+        end_date: rangeDate.endDate
       });
       handleGet();
     }
   }, []);
 
   useEffect(() => {
-    if (!isFirstLoad && message.type) toast(message.content);
-  }, [message.type]);
+    if (message.content) {
+      const { content, type } = message;
+      toast(content, { type });
+      dispatch(transAction.clearMessageGetTransactions());
+    }
+  }, [message]);
 
   useEffect(() => {
     setValue('start_date', rangeDate.beginDate);
@@ -247,7 +252,6 @@ const GetTransactions = () => {
 
   const onSubmit = (data, e) => {
     e.preventDefault();
-    isFirstLoad = false;
     if (data.manage_data.manage_id == null) return;
     handleGet();
   };
