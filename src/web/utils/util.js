@@ -227,6 +227,10 @@ export const getTranTypes = tran_type_id => {
       return 'Hủy chuyển tiền';
     case TRAN_TYPES.TRANSACTION_REFUND_FEE:
       return 'Hủy giao dịch phí';
+    case TRAN_TYPES.EXPIRED:
+      return 'Hết hạn sử dụng';
+    case TRAN_TYPES.CANCELLATION_EXPIRED:
+      return 'Hủy hết hạn sử dụng';
   }
 };
 

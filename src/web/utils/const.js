@@ -38,7 +38,11 @@ export const TRAN_TYPES = {
   /* Hủy chuyển tiền */
   TRANSFER_REFUND: 54,
   /* Hủy gioa dịch phí */
-  TRANSACTION_REFUND_FEE: 55
+  TRANSACTION_REFUND_FEE: 55,
+  /*   Hết hạn sử dụng */
+  EXPIRED: 6,
+  /*  Hủy hết hạn sử dụng */
+  CANCELLATION_EXPIRED: 56
 };
 
 // roles
