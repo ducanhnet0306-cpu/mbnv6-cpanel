@@ -75,10 +75,12 @@ const transTypes = [
   { value: '3', label: 'Thanh toán' },
   { value: '4', label: 'Chuyển tiền' },
   { value: '5', label: 'Phí' },
+  { value: '6', label: 'Hết hạn sử dụng' },
   { value: '51', label: 'Hủy nạp tiền' },
   { value: '53', label: 'Hủy thanh toán' },
   { value: '54', label: 'Hủy chuyển tiền' },
-  { value: '55', label: 'Hủy giao dịch phí' }
+  { value: '55', label: 'Hủy giao dịch phí' },
+  { value: '56', label: 'Hủy hết hạn sử dụng' }
 ];
 
 const transChannels = [
