@@ -1,6 +1,13 @@
 import FileDownloadIcon from '@mui/icons-material/FileDownload';
 import { Close } from '@mui/icons-material';
-import { Dialog, Stack, TextField, Button } from '@mui/material';
+import {
+  Dialog,
+  Stack,
+  TextField,
+  Button,
+  FormControlLabel,
+  Checkbox
+} from '@mui/material';
 import {
   BackdropLoading,
   CollapseList,
@@ -65,6 +72,11 @@ const AMOUNTTYPE = [{ label: 'Tất cả', value: 'all' }].concat(
   }))
 );
 
+const SORTTYPE = HEADER.map((x, i) => ({
+  label: HEADERNAME[i],
+  value: x + 'amount'
+}));
+
 // const IDENTITY_API_URL = process.env.IDENTITY_API_URL + '/v1/';
 const IDENTITY_API_URL = process.env.MBNV6_API_URL + '/identity/v1/';
 
@@ -126,6 +138,8 @@ export default function Listing() {
       keyword,
       keyword_type,
       amount_type,
+      sort_type,
+      is_increase,
       balance_amount_start,
       balance_amount_end,
       manage_by,
@@ -138,6 +152,8 @@ export default function Listing() {
       keyword,
       keyword_type: +keyword_type || 1,
       amount_type: amount_type || 'all',
+      sort_type: sort_type || 'balance_amount',
+      is_increase: is_increase || false,
       balance_amount_start: +balance_amount_start || 0,
       balance_amount_end: +balance_amount_end || 0,
       manage_data: {
@@ -166,7 +182,7 @@ export default function Listing() {
   }, [getStatisticTransactionListing.loading]);
 
   useEffect(() => {
-    const params = parse(location.hash);
+    const params = parse(location.hash, { parseBooleans: true });
     if (Object.keys(params).length > 0) {
       setMonthRange({
         ...monthRange,
@@ -178,7 +194,8 @@ export default function Listing() {
         start_date: params.start_date,
         end_date: params.end_date,
         manage_by: params.manage_by,
-        manage_type: params.manage_type
+        manage_type: params.manage_type,
+        is_increase: params.is_increase
       });
 
       let buildParams = {
@@ -187,6 +204,7 @@ export default function Listing() {
         end_date: params.end_date,
         manage_by: params.manage_by,
         manage_type: params.manage_type,
+        is_increase: params.is_increase,
         total_only: true
       };
 
@@ -207,6 +225,10 @@ export default function Listing() {
 
     return v => setInput({ ...input, [type]: v });
   }
+
+  const handleChangeCheckbox = e => {
+    setInput({ ...input, is_increase: e.target.checked });
+  };
 
   function handleSearch({ recall = false, offset = -1, fetchTotal = true }) {
     if (recall) {
@@ -361,6 +383,8 @@ export default function Listing() {
       setInput({
         ...input,
         amount_type: 'all',
+        sort_type: 'balance_amount',
+        is_increase: false,
         balance_amount_start: 0,
         balance_amount_end: 0,
         keyword_type: 1,
@@ -482,6 +506,35 @@ export default function Listing() {
               sx={defaultSx}
             />
           </Stack>
+        </Stack>
+
+        <Stack
+          direction={isMobile ? 'column' : 'row'}
+          spacing={defaultSpacing}
+          style={{ flexWrap: 'wrap' }}
+          mb={2}
+          gap={defaultSpacing}
+        >
+          <SelectFilter
+            label="Sắp xếp"
+            dataSource={SORTTYPE}
+            onChange={handleChange('sort_type')}
+            value={input.sort_type}
+            sx={!isMobile ? defaultSx : defaultMaxSx}
+            size={defaultSize}
+          />
+
+          <FormControlLabel
+            control={
+              <Checkbox
+                checked={input.is_increase}
+                onChange={handleChangeCheckbox}
+                inputProps={{ 'aria-label': 'controlled' }}
+                sx={{ width: 50 }}
+              />
+            }
+            label="Sắp xếp tăng dần"
+          />
         </Stack>
 
         {isMobile && (
