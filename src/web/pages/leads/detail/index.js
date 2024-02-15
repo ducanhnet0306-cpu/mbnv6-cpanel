@@ -250,9 +250,7 @@ const UserTasks = () => {
   }, [lead]);
 
   useEffect(() => {
-    console.log('aaa');
     if (fetchLeadSuccess) {
-      console.log('bbb');
       dispatch(
         cdrsAction.getCallDetailRecordsByPhone.request({
           extension: lead.assigned_extension,
