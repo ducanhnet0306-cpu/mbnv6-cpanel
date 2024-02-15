@@ -30,6 +30,7 @@ import {
 } from 'components/common';
 import { Box, BreadCrumb, Page, Text } from 'components/layout/common';
 import {
+  cdrsAction,
   classifiedAction,
   invoiceAction,
   leadsAction,
@@ -57,6 +58,8 @@ import { TabContext, TabList, TabPanel } from '@mui/lab';
 import LinkCustom from 'components/common/link-custom';
 import { getAfterDate } from 'components/common/date-filter/date';
 import { format } from 'date-fns';
+import VideoFileOutlinedIcon from '@mui/icons-material/VideoFileOutlined';
+import Link from 'next/dist/client/link';
 
 const defaultSize = 'small';
 const defaultLimit = 5;
@@ -107,7 +110,6 @@ const UserTasks = () => {
     lead,
     statusLead,
     message: leadMessage,
-    updatedStatusSuccess,
     fetchLeadSuccess
   } = useSelector(state => state.lead);
   const {
@@ -122,6 +124,7 @@ const UserTasks = () => {
   const { getLatestTransaction } = useSelector(x => x.trans);
   const { getLatestInvoices } = useSelector(x => x.invoice);
   const { getLatestClassifieds } = useSelector(x => x.classified);
+  const { callDetailRecordsByPhone } = useSelector(state => state.cdrs);
 
   const {
     handleSubmit,
@@ -243,6 +246,17 @@ const UserTasks = () => {
         fetchLatestData('trans', lead.user_id, lead.site_id);
         fetchLatestData('invoices', lead.user_id, lead.site_id);
       }
+    }
+  }, [lead]);
+
+  useEffect(() => {
+    if (fetchLeadSuccess) {
+      dispatch(
+        cdrsAction.getCallDetailRecordsByPhone.request({
+          extension: lead.assigned_extension,
+          phone: lead.phone
+        })
+      );
     }
   }, [lead]);
 
@@ -812,6 +826,64 @@ const UserTasks = () => {
                     <NotData />
                   )}
                 </Box>
+
+                <Box fullWidth style={{ position: 'relative' }}>
+                  <Typography variant="h5">Gọi điện</Typography>
+                  {callDetailRecordsByPhone.length > 0 ? (
+                    <>
+                      {callDetailRecordsByPhone &&
+                        callDetailRecordsByPhone.map((item, index) => (
+                          <>
+                            <Stack key={index} ml={2} p={1}>
+                              <Typography>STT: {index + 1}</Typography>
+                              <Typography>
+                                User Name: {item.ext_user_name}
+                              </Typography>
+                              <Typography>Số khách: {item.phone}</Typography>
+                              <Typography>
+                                Ghi âm:{' '}
+                                {item.recording_url ? (
+                                  <Link href={`${item.recording_url}`}>
+                                    <VideoFileOutlinedIcon />
+                                  </Link>
+                                ) : (
+                                  ''
+                                )}
+                              </Typography>
+                              <Typography>
+                                Thời gian gọi: {item.time_started_display}
+                              </Typography>
+                              <Typography>
+                                Thời gian thoại (s): {item.bill_seconds}
+                              </Typography>
+                              <Typography>
+                                Loại cuộc gọi: {item.direction}
+                              </Typography>
+                              <Typography>
+                                Trạng thái: {item.status_name}
+                              </Typography>
+                              <Typography>Ứng dụng: {item.app}</Typography>
+                              <Typography>Từ số: {item.from_phone}</Typography>
+                              <Typography>Tới số: {item.to_phone}</Typography>
+
+                              {index !== callDetailRecordsByPhone.length ? (
+                                <Divider sx={{ marginTop: 2 }} />
+                              ) : null}
+                            </Stack>
+                          </>
+                        ))}
+
+                      <LinkCustom
+                        name="Xem tất cả"
+                        url="/cdrs"
+                        isSeeAll={true}
+                        target="_blank"
+                      />
+                    </>
+                  ) : (
+                    <NotData />
+                  )}
+                </Box>
               </Stack>
             ) : (
               <Box fullWidth style={{ width: '40%' }}>
@@ -836,6 +908,11 @@ const UserTasks = () => {
                       <Tab
                         label="Tin đăng"
                         value="classifieds"
+                        sx={{ textTransform: uppercase }}
+                      />
+                      <Tab
+                        label="Gọi điện"
+                        value="calls"
                         sx={{ textTransform: uppercase }}
                       />
                     </TabList>
@@ -1035,6 +1112,70 @@ const UserTasks = () => {
                           target={
                             lead.site_id == SiteIds.Muaban ? '' : '_blank'
                           }
+                        />
+                      </>
+                    ) : (
+                      <NotData />
+                    )}
+                  </TabPanel>
+
+                  <TabPanel
+                    value="calls"
+                    sx={{ position: 'relative', height: '100%' }}
+                  >
+                    {callDetailRecordsByPhone.length > 0 ? (
+                      <>
+                        <TableContainer sx={{ mb: 2 }}>
+                          <Table>
+                            <TableHead>
+                              <TableCell>STT</TableCell>
+                              <TableCell>User Name</TableCell>
+                              <TableCell>Số khách</TableCell>
+                              <TableCell>Ghi âm</TableCell>
+                              <TableCell>Thời gian gọi</TableCell>
+                              <TableCell>Thời gian thoại (s)</TableCell>
+                              <TableCell>Loại cuộc gọi</TableCell>
+                              <TableCell>Trạng thái</TableCell>
+                              <TableCell>Ứng dụng</TableCell>
+                              <TableCell>Từ số</TableCell>
+                              <TableCell>Tới số</TableCell>
+                            </TableHead>
+
+                            <TableBody>
+                              {callDetailRecordsByPhone.map((item, index) => (
+                                <TableRow key={index}>
+                                  <TableCell>{index + 1}</TableCell>
+                                  <TableCell>{item.ext_user_name}</TableCell>
+                                  <TableCell>{item.phone}</TableCell>
+                                  <TableCell>
+                                    {item.recording_url ? (
+                                      <Link href={`${item.recording_url}`}>
+                                        <VideoFileOutlinedIcon />
+                                      </Link>
+                                    ) : (
+                                      ''
+                                    )}
+                                  </TableCell>
+                                  <TableCell>
+                                    {item.time_started_display}
+                                  </TableCell>
+                                  <TableCell>{item.bill_seconds}</TableCell>
+                                  <TableCell>{item.direction}</TableCell>
+                                  <TableCell>{item.status_name}</TableCell>
+                                  <TableCell>{item.app}</TableCell>
+                                  <TableCell>{item.from_phone}</TableCell>
+                                  <TableCell>{item.to_phone}</TableCell>
+                                </TableRow>
+                              ))}
+                            </TableBody>
+                          </Table>
+                        </TableContainer>
+
+                        <LinkCustom
+                          name="Xem tất cả"
+                          url="/cdrs"
+                          isSeeAll={true}
+                          target="_blank"
                         />
                       </>
                     ) : (
