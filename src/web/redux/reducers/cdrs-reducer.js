@@ -10,7 +10,8 @@ export const initialState = {
     directionTypes: [],
     appTypes: [],
     statusTypes: []
-  }
+  },
+  callDetailRecordsByPhone: []
 };
 
 function cdrsReducer(state = initialState, action) {
@@ -97,6 +98,24 @@ function cdrsReducer(state = initialState, action) {
         }
       };
     }
+    case cdrsAction.getCallDetailRecordsByPhone.REQUEST:
+      return {
+        ...state,
+        loading: true,
+        callDetailRecordsByPhone: [],
+        message: { ...DEFAULT_MSG }
+      };
+    case cdrsAction.getCallDetailRecordsByPhone.SUCCESS:
+      return {
+        ...state,
+        loading: false,
+        callDetailRecordsByPhone: response
+      };
+    case cdrsAction.getCallDetailRecordsByPhone.FAILURE:
+      return {
+        ...state,
+        loading: false
+      };
     default:
       return state;
   }
