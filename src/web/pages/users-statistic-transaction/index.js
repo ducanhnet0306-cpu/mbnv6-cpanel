@@ -6,7 +6,8 @@ import {
   TextField,
   Button,
   FormControlLabel,
-  Checkbox
+  Checkbox,
+  IconButton
 } from '@mui/material';
 import {
   BackdropLoading,
@@ -34,6 +35,7 @@ import {
 } from 'utils';
 import Link from 'next/link';
 import { useIsMobile } from 'hooks';
+import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 
 const limit = 20;
 const defaultSize = 'small';
@@ -99,12 +101,24 @@ const COLORSEPARATE = [
   '#ddaf62'
 ];
 
+const copyToClipboard = value => {
+  navigator.clipboard.writeText(value);
+};
+
 const PhoneClick = row => (
-  <Link href={'/trans#' + stringify({ phone: row.phone })} passHref>
-    <a>
-      <Button>{row.phone}</Button>
-    </a>
-  </Link>
+  <Stack direction="row" spacing={1} alignItems="center">
+    <Link href={'/trans#' + stringify({ phone: row.phone })} passHref>
+      <a>
+        <Button>{row.phone}</Button>
+      </a>
+    </Link>
+    <IconButton
+      onClick={() => copyToClipboard(row.phone)}
+      sx={{ padding: isMobile ? 0 : 1 }}
+    >
+      <ContentCopyIcon />
+    </IconButton>
+  </Stack>
 );
 
 export default function Listing() {
