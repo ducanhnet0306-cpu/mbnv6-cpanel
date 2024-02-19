@@ -112,10 +112,7 @@ const PhoneClick = row => (
         <Button>{row.phone}</Button>
       </a>
     </Link>
-    <IconButton
-      onClick={() => copyToClipboard(row.phone)}
-      sx={{ padding: isMobile ? 0 : 1 }}
-    >
+    <IconButton onClick={() => copyToClipboard(row.phone)} sx={{ padding: 1 }}>
       <ContentCopyIcon />
     </IconButton>
   </Stack>
