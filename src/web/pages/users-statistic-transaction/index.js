@@ -101,26 +101,6 @@ const COLORSEPARATE = [
   '#ddaf62'
 ];
 
-const copyToClipboard = value => {
-  navigator.clipboard.writeText(value);
-};
-
-const PhoneClick = row => (
-  <Stack direction="row" spacing={1} alignItems="center">
-    <Link href={'/trans#' + stringify({ phone: row.phone })} passHref>
-      <a>
-        <Button>{row.phone}</Button>
-      </a>
-    </Link>
-    <IconButton
-      onClick={() => copyToClipboard(row.phone)}
-      sx={{ padding: isMobile ? 0 : 1 }}
-    >
-      <ContentCopyIcon />
-    </IconButton>
-  </Stack>
-);
-
 export default function Listing() {
   const router = useRouter();
   const dispatch = useDispatch();
@@ -231,6 +211,26 @@ export default function Listing() {
 
     return () => dispatch(userAction.resetState);
   }, []);
+
+  const copyToClipboard = value => {
+    navigator.clipboard.writeText(value);
+  };
+
+  const PhoneClick = row => (
+    <Stack direction="row" spacing={1} alignItems="center">
+      <Link href={'/trans#' + stringify({ phone: row.phone })} passHref>
+        <a>
+          <Button>{row.phone}</Button>
+        </a>
+      </Link>
+      <IconButton
+        onClick={() => copyToClipboard(row.phone)}
+        sx={{ padding: isMobile ? 0 : 1 }}
+      >
+        <ContentCopyIcon />
+      </IconButton>
+    </Stack>
+  );
 
   function handleChange(type) {
     if (type === 'page') {
