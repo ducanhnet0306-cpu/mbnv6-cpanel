@@ -288,6 +288,7 @@ export const FilterKeys = {
   Classifieds: 'classifieds',
   Users: 'users',
   Agents: 'agents',
+  AgentMembers: 'agent-members',
   UsersCpanels: 'usersCpanel',
   StreetsUnapprove: 'streets-unapprove',
   Streets: 'street',

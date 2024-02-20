@@ -38,6 +38,7 @@ export const initialState = {
 
   getAgentSelfChilds: {
     loading: false,
+    total: 0,
     message: { type: null, content: null },
     pageCount: 0,
     Items: []
@@ -287,6 +288,7 @@ function agentReducer(state = initialState, action) {
           ...state.getAgentSelfChilds,
           loading: false,
           pageCount: pageInfos.pageCount,
+          total: sum,
           Items,
           message: { type: MSG_TYPES.SUCCESS, content: resp.message }
         }
