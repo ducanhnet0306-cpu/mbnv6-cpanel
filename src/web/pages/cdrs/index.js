@@ -40,10 +40,9 @@ import { useDispatch, useSelector } from 'react-redux';
 import { cdrsAction } from 'redux/actions';
 import FileDownloadIcon from '@mui/icons-material/FileDownload';
 import { downloadLink } from 'utils/download';
-import { stringify } from 'query-string';
+import { parse, stringify } from 'query-string';
 import { toast } from 'react-toastify';
 import VideoFileOutlinedIcon from '@mui/icons-material/VideoFileOutlined';
-import styled from 'styled-components';
 
 const defaultSx = { width: 300, background: 'white' };
 const defaultSxFilterInput = { width: 550 };
@@ -123,6 +122,7 @@ const CallDetailRecords = () => {
   });
 
   useEffect(() => {
+    //Params for localStorage
     const dataFilter = JSON.parse(localStorage.getItem(FilterKeys.Cdrs));
     const paramsDataFilter = {
       ...dataFilter,
@@ -130,6 +130,7 @@ const CallDetailRecords = () => {
       ext_group_id: dataFilter?.ext_group_id
     };
 
+    //Params default
     const data = getValues();
     const paramsData = {
       ...data,
@@ -138,12 +139,27 @@ const CallDetailRecords = () => {
       ext_group_id: data?.manage_data?.ext_group_id
     };
 
-    if (dataFilter) {
-      reset(dataFilter);
+    //Params from local hash
+    const dataLocalHash = parse(location.hash);
+    const dataLocalHashFilter = {
+      ...data,
+      ...dataLocalHash
+    };
+
+    if (dataLocalHash) {
+      reset(dataLocalHashFilter);
       setRangeDate({
         ...defaultRangeDate
       });
 
+      fetchData(dataLocalHashFilter, 0, defaultLimit);
+
+      return;
+    } else if (dataFilter) {
+      reset(dataFilter);
+      setRangeDate({
+        ...defaultRangeDate
+      });
       fetchData(
         paramsDataFilter,
         paramsDataFilter.offset,
