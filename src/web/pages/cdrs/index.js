@@ -100,6 +100,7 @@ const CallDetailRecords = () => {
     direction_id: 0,
     end_date: formatDateTime(Date.now(), dateOnlyFormat),
     start_date: formatDateTime(thirtyDaysAgo, dateOnlyFormat),
+    key_date: DATE_RANGE_TYPES.THIRTY_DAYS,
     keyword: '',
     keyword_type: keyword_types[0].value,
     status_id: 0,
@@ -158,7 +159,10 @@ const CallDetailRecords = () => {
     } else if (dataFilter) {
       reset(dataFilter);
       setRangeDate({
-        ...defaultRangeDate
+        ...defaultRangeDate,
+        beginDate: dataFilter.start_date,
+        endDate: dataFilter.end_date,
+        keyDate: dataFilter.key_date
       });
       fetchData(
         paramsDataFilter,
@@ -174,6 +178,7 @@ const CallDetailRecords = () => {
     if (rangeDate) {
       setValue('start_date', rangeDate.beginDate);
       setValue('end_date', rangeDate.endDate);
+      setValue('key_date', rangeDate.keyDate);
     }
   }, [rangeDate]);
 
@@ -261,15 +266,14 @@ const CallDetailRecords = () => {
 
   const handleFilterModal = useDefault => {
     const data = getValues();
-
     if (useDefault) {
       setRangeDate(defaultRangeDate);
       reset({
         ...defaultValues,
-
         manage_data: watch('manage_data'),
         start_date: defaultRangeDate.beginDate,
-        end_date: defaultRangeDate.endDate
+        end_date: defaultRangeDate.endDate,
+        key_date: defaultRangeDate.keyDate
       });
     }
     if (!useDefault) {
