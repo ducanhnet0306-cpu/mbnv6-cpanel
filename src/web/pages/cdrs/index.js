@@ -143,18 +143,19 @@ const CallDetailRecords = () => {
     //Params from local hash
     const dataLocalHash = parse(location.hash);
     const dataLocalHashFilter = {
-      ...data,
+      ...paramsDataFilter,
       ...dataLocalHash
     };
 
     if (dataLocalHash) {
       reset(dataLocalHashFilter);
       setRangeDate({
-        ...defaultRangeDate
+        ...defaultRangeDate,
+        beginDate: dataFilter.start_date,
+        endDate: dataFilter.end_date,
+        keyDate: dataFilter.key_date
       });
-
       fetchData(dataLocalHashFilter, 0, defaultLimit);
-
       return;
     } else if (dataFilter) {
       reset(dataFilter);
