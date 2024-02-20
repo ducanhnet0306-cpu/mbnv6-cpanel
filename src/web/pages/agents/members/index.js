@@ -84,16 +84,21 @@ const Agent = () => {
   // Lấy params từ hash route.
   useEffect(() => {
     const dataFilter = JSON.parse(localStorage.getItem(FilterKeys.Leads));
+    const data = parse(location.hash, { parseNumbers: true });
     if (dataFilter) {
       const dataFilter = parse(location.hash, { parseNumbers: true });
 
-      setId(dataFilter.parent_id);
+      setId(data.parent_id);
       // Reset form values, page.
-      setValue('parent_id', dataFilter.parent_id);
+      setValue('parent_id', data.parent_id);
       let page = 1 + Math.floor(data.offset / defaultLimit);
       setValue('offset', dataFilter.offset);
       setCurPage(dataFilter.offset / dataFilter.limit + 1);
       pushRouteAndGetAgents(dataFilter, page);
+    } else {
+      setId(data.parent_id);
+      setValue('parent_id', data.parent_id);
+      pushRouteAndGetAgents(dataFilter, 0);
     }
   }, []);
 
