@@ -65,7 +65,7 @@ const Agent = () => {
       if (type === MSG_TYPES.SUCCESS) {
         const data = getValues();
         let page = 1 + Math.floor(data.offset / defaultLimit);
-        // // Nếu đang là trang chỉ có 1 items, thì lấy data trang trước nó.
+        // Nếu đang là trang chỉ có 1 items, thì lấy data trang trước nó.
         if (page > 1 && selfChildItems.length === 1) {
           page--;
         }
@@ -85,8 +85,6 @@ const Agent = () => {
   useEffect(() => {
     const dataFilter = JSON.parse(localStorage.getItem(FilterKeys.Leads));
     if (dataFilter) {
-      const dataFilter = parse(location.hash, { parseNumbers: true });
-
       setId(dataFilter.parent_id);
       // Reset form values, page.
       setValue('parent_id', dataFilter.parent_id);
