@@ -80,3 +80,6 @@ export * from './user-business-action';
 export * from './paygate-bank-action';
 export * from './menu-role-action';
 export * from './message-group-action';
+export * from './loyalty-setting-actions';
+export * from './loyalty-review-action';
+export * from './loyalty-redeem-action';

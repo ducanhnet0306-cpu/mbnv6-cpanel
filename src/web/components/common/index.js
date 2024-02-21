@@ -38,3 +38,4 @@ export * from './treeview/custom-tree-item';
 export * from './link-custom';
 export * from './cdr-role';
 export * from './month-filter';
+export * from './date-filter-with-label';

@@ -4,7 +4,8 @@ import {
   REFER_TYPES,
   TRAN_TYPES,
   CLASSIFIED_STATES,
-  typeCause
+  typeCause,
+  LOYALTY_REVIEW_TYPE
 } from './const';
 import * as MuiIcon from '@mui/icons-material';
 import { parse } from 'query-string';
@@ -279,4 +280,15 @@ export const modifyMenuResponse = menus => {
   });
 
   return parents;
+};
+
+export const getLoyaltyReview = type => {
+  switch (type) {
+    case LOYALTY_REVIEW_TYPE.UP_TYPE:
+      return 'Nâng hạng';
+    case LOYALTY_REVIEW_TYPE.HOLD_TYPE:
+      return 'Giữ hạng';
+    case LOYALTY_REVIEW_TYPE.DOWN_TYPE:
+      return 'Hạ hạng';
+  }
 };

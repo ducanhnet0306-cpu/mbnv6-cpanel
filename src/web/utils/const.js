@@ -349,3 +349,11 @@ export const SysTableBusiness = [
   { code: 'systable_id', id: 17 },
   { code: 'systable_id', id: 18 }
 ];
+
+/* Loyaly Review Type */
+
+export const LOYALTY_REVIEW_TYPE = {
+  UP_TYPE: 1,
+  HOLD_TYPE: 2,
+  DOWN_TYPE: 3
+};
