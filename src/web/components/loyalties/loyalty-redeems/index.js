@@ -151,6 +151,12 @@ const LoyaltyRedeems = () => {
     }
   }, [watch('redeem_type_id')]);
 
+  useEffect(() => {
+    if (watch('account_id').length === 0) {
+      setValue('account_id', 0);
+    }
+  }, [watch('account_id')]);
+
   const onSubmit = data => {
     fetchData(data, 0, defaultLimit);
     router.push(
@@ -168,6 +174,7 @@ const LoyaltyRedeems = () => {
   const fetchData = (data, offset, limit) => {
     if (offset <= 0 || undefined) offset = 0;
     setValue('offset', offset);
+
     const params = {
       ...data,
       offset,
@@ -353,100 +360,119 @@ const LoyaltyRedeems = () => {
       <Box fullWidth>
         <form onSubmit={handleSubmit(onSubmit)}>
           <Stack
-            direction={!isMobile ? 'row' : 'column'}
+            direction={'column'}
             alignItems={!isMobile ? 'self-start' : 'center'}
             justifyContent={!isMobile ? 'flex-start' : 'center'}
             style={{ flexWrap: 'wrap' }}
             mb={2}
             gap={2}
           >
-            <Controller
-              name="phone"
-              control={control}
-              render={({ field }) => (
-                <PhoneInput
-                  {...field}
-                  label="Số điện thoại"
-                  sx={defaultSx}
-                  size={defaultSize}
-                />
-              )}
-            />
-            <Controller
-              name="account_id"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  id={field.name}
-                  label="Số tài khoản"
-                  value={field.value || ''}
-                  inputRef={field.ref}
-                  sx={defaultSx}
-                  size={defaultSize}
-                />
-              )}
-            />
-
-            <Controller
-              name="redeem_type_id"
-              control={control}
-              render={({ field }) => (
-                <ComboBox
-                  {...field}
-                  labelAttribute="name"
-                  valueAttribute="id"
-                  options={typeRangeRedeems}
-                  label="Hình thức đổi điểm "
-                  isOptionEqualToValue={(option, value) =>
-                    option.id === value.id
-                  }
-                  value={watch('redeem_type_id') || 0}
-                  sx={defaultSx}
-                  size={defaultSize}
-                />
-              )}
-            />
-            <Controller
-              name="refer_id"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  type="number"
-                  id={field.name}
-                  label="Id liên quan đổi điểm"
-                  value={field.value || ''}
-                  inputRef={field.ref}
-                  sx={defaultSx}
-                  size={defaultSize}
-                />
-              )}
-            />
-
-            <Controller
-              name="refer_code"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  id={field.name}
-                  label="Code liên quan đổi điểm "
-                  value={field.value || ''}
-                  inputRef={field.ref}
-                  sx={defaultSx}
-                  size={defaultSize}
-                />
-              )}
-            />
-            {renderTypeAmounts}
-            <Stack direction={'row'} spacing={2} alignItems={'center'}>
-              <CustomButton
-                type="submit"
-                content="Tìm kiếm"
-                theme="buttonSearchSm"
-                showOnlyStartIcon={isMobile}
+            <Stack
+              direction={!isMobile ? 'row' : 'column'}
+              justifyContent={'center'}
+              alignItems={'center'}
+              spacing={2}
+            >
+              <Controller
+                name="phone"
+                control={control}
+                render={({ field }) => (
+                  <PhoneInput
+                    {...field}
+                    label="Số điện thoại"
+                    sx={defaultSx}
+                    size={defaultSize}
+                  />
+                )}
               />
+              <Controller
+                name="account_id"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    type="number"
+                    id={field.name}
+                    label="Số tài khoản"
+                    value={field.value || ''}
+                    inputRef={field.ref}
+                    sx={defaultSx}
+                    size={defaultSize}
+                  />
+                )}
+              />
+
+              <Controller
+                name="redeem_type_id"
+                control={control}
+                render={({ field }) => (
+                  <ComboBox
+                    {...field}
+                    labelAttribute="name"
+                    valueAttribute="id"
+                    options={typeRangeRedeems}
+                    label="Hình thức đổi điểm "
+                    isOptionEqualToValue={(option, value) =>
+                      option.id === value.id
+                    }
+                    value={watch('redeem_type_id') || 0}
+                    sx={defaultSx}
+                    size={defaultSize}
+                  />
+                )}
+              />
+              <Controller
+                name="refer_id"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    type="number"
+                    id={field.name}
+                    label="Id liên quan đổi điểm"
+                    value={field.value || ''}
+                    inputRef={field.ref}
+                    sx={defaultSx}
+                    size={defaultSize}
+                  />
+                )}
+              />
+
+              <Controller
+                name="refer_code"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    id={field.name}
+                    label="Code liên quan đổi điểm "
+                    value={field.value || ''}
+                    inputRef={field.ref}
+                    sx={defaultSx}
+                    size={defaultSize}
+                  />
+                )}
+              />
+            </Stack>
+            <Stack
+              direction={!isMobile ? 'row' : 'column'}
+              justifyContent={'center'}
+              spacing={2}
+            >
+              {renderTypeAmounts}
+              <Stack
+                direction={'row'}
+                spacing={2}
+                alignItems={'flex-start'}
+                justifyContent={'center'}
+              >
+                <CustomButton
+                  type="submit"
+                  content="Tìm kiếm"
+                  theme="buttonSearchSm"
+                  showOnlyStartIcon={isMobile}
+                />
+              </Stack>
             </Stack>
           </Stack>
         </form>

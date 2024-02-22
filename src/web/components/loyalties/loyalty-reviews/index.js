@@ -149,6 +149,12 @@ const LoyaltyReviews = () => {
     }
   }, [watch('old_loyalty_id'), watch('new_loyalty_id')]);
 
+  useEffect(() => {
+    if (watch('account_id') === null) {
+      setValue('account_id', 0);
+    }
+  }, [watch('account_id')]);
+
   /* Fetch data with location.hash*/
   const fetDataLocationHash = () => {
     const { phone } = parse(location.hash);
@@ -219,6 +225,12 @@ const LoyaltyReviews = () => {
       setValue('key_date_end', rangeDateEnd.keyDate);
     }
   }, [rangeDateEnd]);
+
+  useEffect(() => {
+    if (watch('account_id').length === 0) {
+      setValue('account_id', 0);
+    }
+  }, [watch('account_id')]);
 
   const onSubmit = data => {
     fetchData(data, 0, defaultLimit);
@@ -468,8 +480,9 @@ const LoyaltyReviews = () => {
                   <TextField
                     {...field}
                     id={field.name}
+                    type="number"
                     label="Số tài khoản"
-                    value={field.value || ''}
+                    value={field.value || 0}
                     inputRef={field.ref}
                     sx={defaultSx}
                     size={defaultSize}
