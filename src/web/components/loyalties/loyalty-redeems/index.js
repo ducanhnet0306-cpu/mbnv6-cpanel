@@ -96,11 +96,9 @@ const LoyaltyRedeems = () => {
   /* Fetch data with location.hash*/
   const fetDataLocationHash = () => {
     const { phone } = parse(location.hash);
-    console.log('phone >>', phone);
     const paramsPath = parse(location.hash, {
       parseNumbers: true
     });
-    console.log('paramsPath >>>', paramsPath);
     if (Object.entries(paramsPath).length > 0) {
       reset({
         ...defaultValues,
