@@ -40,10 +40,9 @@ import { useDispatch, useSelector } from 'react-redux';
 import { cdrsAction } from 'redux/actions';
 import FileDownloadIcon from '@mui/icons-material/FileDownload';
 import { downloadLink } from 'utils/download';
-import { stringify } from 'query-string';
+import { parse, stringify } from 'query-string';
 import { toast } from 'react-toastify';
 import VideoFileOutlinedIcon from '@mui/icons-material/VideoFileOutlined';
-import styled from 'styled-components';
 
 const defaultSx = { width: 300, background: 'white' };
 const defaultSxFilterInput = { width: 550 };
@@ -101,6 +100,7 @@ const CallDetailRecords = () => {
     direction_id: 0,
     end_date: formatDateTime(Date.now(), dateOnlyFormat),
     start_date: formatDateTime(thirtyDaysAgo, dateOnlyFormat),
+    key_date: DATE_RANGE_TYPES.THIRTY_DAYS,
     keyword: '',
     keyword_type: keyword_types[0].value,
     status_id: 0,
@@ -123,6 +123,7 @@ const CallDetailRecords = () => {
   });
 
   useEffect(() => {
+    //Params for localStorage
     const dataFilter = JSON.parse(localStorage.getItem(FilterKeys.Cdrs));
     const paramsDataFilter = {
       ...dataFilter,
@@ -130,6 +131,7 @@ const CallDetailRecords = () => {
       ext_group_id: dataFilter?.ext_group_id
     };
 
+    //Params default
     const data = getValues();
     const paramsData = {
       ...data,
@@ -138,12 +140,31 @@ const CallDetailRecords = () => {
       ext_group_id: data?.manage_data?.ext_group_id
     };
 
-    if (dataFilter) {
+    //Params from local hash
+    const dataLocalHash = parse(location.hash);
+    const dataLocalHashFilter = {
+      ...paramsDataFilter,
+      ...dataLocalHash
+    };
+
+    if (dataLocalHash) {
+      reset(dataLocalHashFilter);
+      setRangeDate({
+        ...defaultRangeDate,
+        beginDate: dataFilter.start_date,
+        endDate: dataFilter.end_date,
+        keyDate: dataFilter.key_date
+      });
+      fetchData(dataLocalHashFilter, 0, defaultLimit);
+      return;
+    } else if (dataFilter) {
       reset(dataFilter);
       setRangeDate({
-        ...defaultRangeDate
+        ...defaultRangeDate,
+        beginDate: dataFilter.start_date,
+        endDate: dataFilter.end_date,
+        keyDate: dataFilter.key_date
       });
-
       fetchData(
         paramsDataFilter,
         paramsDataFilter.offset,
@@ -158,6 +179,7 @@ const CallDetailRecords = () => {
     if (rangeDate) {
       setValue('start_date', rangeDate.beginDate);
       setValue('end_date', rangeDate.endDate);
+      setValue('key_date', rangeDate.keyDate);
     }
   }, [rangeDate]);
 
@@ -245,15 +267,14 @@ const CallDetailRecords = () => {
 
   const handleFilterModal = useDefault => {
     const data = getValues();
-
     if (useDefault) {
       setRangeDate(defaultRangeDate);
       reset({
         ...defaultValues,
-
         manage_data: watch('manage_data'),
         start_date: defaultRangeDate.beginDate,
-        end_date: defaultRangeDate.endDate
+        end_date: defaultRangeDate.endDate,
+        key_date: defaultRangeDate.keyDate
       });
     }
     if (!useDefault) {
