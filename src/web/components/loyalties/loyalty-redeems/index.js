@@ -185,7 +185,7 @@ const LoyaltyRedeems = () => {
 
   const columns = [
     { id: 'index', label: 'STT', minWidth: 30 },
-    { id: 'account_id', label: 'Số tài khoản', minWidth: 50, align: 'right' },
+    { id: 'account_id', label: 'Số tài khoản', minWidth: 50 },
     { id: 'phone', label: 'Số điện thoại', minWidth: 90 },
     {
       id: 'redeem_type_id',
