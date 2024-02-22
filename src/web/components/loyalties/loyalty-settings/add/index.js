@@ -125,7 +125,7 @@ const LoyaltyAdd = ({ isAdd }) => {
       setValue('amount', loyalTyDetail?.amount);
       setValue('maintain_amount', loyalTyDetail?.maintain_amount);
       setValue('exchange_amount', loyalTyDetail?.exchange_amount);
-      setValue('exchange_points', loyalTyDetail?.exchange_points);
+      setValue('sort', loyalTyDetail?.sort);
     }
   }, [loyalTyDetail, isAdd]);
 
