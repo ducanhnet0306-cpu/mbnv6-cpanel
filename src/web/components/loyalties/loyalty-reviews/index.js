@@ -47,7 +47,7 @@ const BC = [
 const defaultSize = 'small';
 const defaultSx = { width: 250, background: 'white' };
 const defaultSxMax = { width: 500, background: 'white' };
-const defaultLimit = 2;
+const defaultLimit = 100;
 
 const reviewTypes = [
   { id: LOYALTY_REVIEW_TYPE.UP_TYPE, name: 'Nâng hạng' },
@@ -57,10 +57,10 @@ const reviewTypes = [
 
 const defaultValues = {
   phone: '',
-  account_id: '',
-  review_type_id: '',
-  old_loyalty_id: '',
-  new_loyalty_id: '',
+  account_id: 0,
+  review_type_id: 0,
+  old_loyalty_id: 0,
+  new_loyalty_id: 0,
   /*   Start Date */
   key_date_start: DATE_RANGE_TYPES.THIRTY_DAYS,
   start_date_start: formatDateTime(thirtyDaysAgo, dateOnlyFormat),
