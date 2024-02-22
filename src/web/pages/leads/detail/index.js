@@ -875,7 +875,13 @@ const UserTasks = () => {
 
                       <LinkCustom
                         name="Xem tất cả"
-                        url="/cdrs"
+                        url={
+                          `/cdrs#` +
+                          stringify({
+                            keyword: lead.phone,
+                            keyword_type: 'phone'
+                          })
+                        }
                         isSeeAll={true}
                         target="_blank"
                       />
@@ -1173,7 +1179,13 @@ const UserTasks = () => {
 
                         <LinkCustom
                           name="Xem tất cả"
-                          url="/cdrs"
+                          url={
+                            `/cdrs#` +
+                            stringify({
+                              keyword: lead.phone,
+                              keyword_type: 'phone'
+                            })
+                          }
                           isSeeAll={true}
                           target="_blank"
                         />
