@@ -140,22 +140,41 @@ const CallDetailRecords = () => {
       ext_group_id: data?.manage_data?.ext_group_id
     };
 
-    //Params from local hash
+    // params khi có localStorage
     const dataLocalHash = parse(location.hash);
     const dataLocalHashFilter = {
       ...paramsDataFilter,
       ...dataLocalHash
     };
 
+    // params khi không có localStorage
+    const dataParamsHashFilter = {
+      ...paramsData,
+      ...dataLocalHash
+    };
+
     if (dataLocalHash) {
-      reset(dataLocalHashFilter);
-      setRangeDate({
-        ...defaultRangeDate,
-        beginDate: dataFilter.start_date,
-        endDate: dataFilter.end_date,
-        keyDate: dataFilter.key_date
-      });
-      fetchData(dataLocalHashFilter, 0, defaultLimit);
+      if (dataFilter) {
+        reset(dataLocalHashFilter);
+        setRangeDate({
+          ...defaultRangeDate,
+          beginDate: dataLocalHashFilter.start_date,
+          endDate: dataLocalHashFilter.end_date,
+          keyDate: dataLocalHashFilter.key_date
+        });
+
+        fetchData(dataLocalHashFilter, 0, defaultLimit);
+      } else {
+        reset(dataParamsHashFilter);
+        setRangeDate({
+          ...defaultRangeDate,
+          beginDate: dataParamsHashFilter.start_date,
+          endDate: dataParamsHashFilter.end_date,
+          keyDate: dataParamsHashFilter.key_date
+        });
+
+        fetchData(dataParamsHashFilter, 0, defaultLimit);
+      }
       return;
     } else if (dataFilter) {
       reset(dataFilter);
