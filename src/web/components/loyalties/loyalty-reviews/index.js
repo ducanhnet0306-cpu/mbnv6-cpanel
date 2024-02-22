@@ -140,6 +140,15 @@ const LoyaltyReviews = () => {
     fetDataLocationHash();
   }, []);
 
+  useEffect(() => {
+    if (watch('old_loyalty_id') === null) {
+      setValue('old_loyalty_id', 0);
+    }
+    if (watch('new_loyalty_id') === null) {
+      setValue('new_loyalty_id', 0);
+    }
+  }, [watch('old_loyalty_id'), watch('new_loyalty_id')]);
+
   /* Fetch data with location.hash*/
   const fetDataLocationHash = () => {
     const { phone } = parse(location.hash);
@@ -227,7 +236,6 @@ const LoyaltyReviews = () => {
 
   const fetchData = (data, offset, limit) => {
     if (offset <= 0 || undefined) offset = 0;
-    setValue('offset', offset);
 
     const params = {
       ...data,
