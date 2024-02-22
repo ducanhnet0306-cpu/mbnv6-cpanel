@@ -12,7 +12,7 @@ export const initialState = {
 
 function loyaltyReviewReducer(state = initialState, action) {
   let { type, response, error } = action;
-
+  let p = action.p;
   switch (type) {
     /* Listing */
     case loyaltyReviewAction.getLoyaltyReviews.REQUEST:
