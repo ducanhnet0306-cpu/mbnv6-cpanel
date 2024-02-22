@@ -69,8 +69,8 @@ const defaultValues = {
   key_date_end: DATE_RANGE_TYPES.THIRTY_DAYS,
   end_date_start: formatDateTime(thirtyDaysAgo, dateOnlyFormat),
   end_date_end: formatDateTime(Date.now(), dateOnlyFormat),
-  payment_amount_start: '',
-  payment_amount_end: '',
+  payment_amount_start: 0,
+  payment_amount_end: 0,
 
   offset: 0,
   limit: defaultLimit
