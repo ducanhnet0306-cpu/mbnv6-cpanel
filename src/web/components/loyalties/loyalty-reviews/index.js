@@ -9,7 +9,7 @@ import {
 } from 'components/common';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
 import Head from 'next/head';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Dialog,
   DialogActions,
@@ -236,14 +236,22 @@ const LoyaltyReviews = () => {
     setRangeDateEnd(defaultDateEnd);
   };
 
+  const getNameTypeReview = useCallback(
+    type => {
+      const value = typeRangeReview?.filter(item => item.id === type);
+      return value && value[0]?.name;
+    },
+    [typeRangeReview]
+  );
+
   const columns = [
     { id: 'index', label: 'STT', minWidth: 30 },
-    { id: 'account_id', label: 'Số tài khoản', minWidth: 70 },
-    { id: 'phone', label: 'Số điện thoại', minWidth: 70 },
+    { id: 'account_id', label: 'Số tài khoản', minWidth: 50, align: 'right' },
+    { id: 'phone', label: 'Số điện thoại', minWidth: 70, align: 'right' },
     {
       id: 'review_type_id',
       label: 'Loại',
-      align: 'right',
+      align: 'left',
       minWidth: 70,
       render: row => {
         return <>{getLoyaltyReview(row?.review_type_id)}</>;
@@ -252,14 +260,20 @@ const LoyaltyReviews = () => {
     {
       id: 'old_loyalty_id',
       label: 'Hạng cũ',
-      align: 'right',
-      minWidth: 70
+      align: 'left',
+      minWidth: 70,
+      render: row => {
+        return <>{getNameTypeReview(row?.old_loyalty_id)}</>;
+      }
     },
     {
       id: 'new_loyalty_id',
       label: 'Hạng mới',
-      align: 'right',
-      minWidth: 70
+      align: 'left',
+      minWidth: 70,
+      render: row => {
+        return <>{getNameTypeReview(row?.new_loyalty_id)}</>;
+      }
     },
     {
       id: 'payment_amount',
@@ -554,7 +568,7 @@ const LoyaltyReviews = () => {
         <SimpleTable columns={columns} rows={listing} />
       </Box>
     );
-  }, [listing]);
+  }, [listing, typeRangeReview]);
 
   return (
     <>

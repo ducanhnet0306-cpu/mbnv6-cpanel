@@ -138,12 +138,12 @@ const LoyaltyRedeems = () => {
 
   const columns = [
     { id: 'index', label: 'STT', minWidth: 30 },
-    { id: 'account_id', label: 'Số tài khoản', minWidth: 70 },
-    { id: 'phone', label: 'Số điện thoại', minWidth: 70 },
+    { id: 'account_id', label: 'Số tài khoản', minWidth: 50, align: 'right' },
+    { id: 'phone', label: 'Số điện thoại', minWidth: 70, align: 'right' },
     {
       id: 'redeem_type_id',
       label: 'Hình thức đổi điểm',
-      align: 'right',
+      align: 'left',
       minWidth: 100,
       render: row => {
         return <>{getLoyaltyRedeemType(row?.redeem_type_id)}</>;

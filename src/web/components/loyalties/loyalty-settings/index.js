@@ -111,8 +111,8 @@ const LoyaltySetting = () => {
 
   const columns = [
     { id: 'index', label: 'STT', minWidth: 30 },
-    { id: 'id', label: 'Mã loại khách hàng', minWidth: 70, align: 'right' },
-    { id: 'name', label: 'Loại khách hàng', minWidth: 50, align: 'right' },
+    { id: 'id', label: 'Mã loại khách hàng', minWidth: 50, align: 'right' },
+    { id: 'name', label: 'Loại khách hàng', minWidth: 50, align: 'left' },
     {
       id: 'amount',
       type: CellTypes.Money,
