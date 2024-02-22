@@ -2,7 +2,12 @@ import { loyaltyReviewAction } from 'redux/actions';
 import { DEFAULT_MSG, MSG_TYPES } from 'utils';
 
 export const initialState = {
-  loyaltyReviews: { list: [], loading: false, message: { ...DEFAULT_MSG } }
+  loyaltyReviews: {
+    list: [],
+    loading: false,
+    message: { ...DEFAULT_MSG }
+  },
+  total: 0
 };
 
 function loyaltyReviewReducer(state = initialState, action) {
@@ -18,7 +23,7 @@ function loyaltyReviewReducer(state = initialState, action) {
     case loyaltyReviewAction.getLoyaltyReviews.SUCCESS: {
       const listing = response?.items?.map((item, index) => ({
         ...item,
-        index: index + 1
+        index: p.offset + index + 1
       }));
       return {
         ...state,
@@ -51,7 +56,22 @@ function loyaltyReviewReducer(state = initialState, action) {
         }
       };
     }
-
+    // Total
+    case loyaltyReviewAction.getLoyaltyReviewsTotal.REQUEST:
+      return {
+        ...state,
+        total: 0
+      };
+    case loyaltyReviewAction.getLoyaltyReviewsTotal.SUCCESS:
+      return {
+        ...state,
+        total: response?.total
+      };
+    case loyaltyReviewAction.getLoyaltyReviewsTotal.FAILURE:
+      return {
+        ...state,
+        total: 0
+      };
     default:
       return state;
   }

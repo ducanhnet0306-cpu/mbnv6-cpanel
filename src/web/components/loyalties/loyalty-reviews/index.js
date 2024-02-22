@@ -47,6 +47,7 @@ const BC = [
 const defaultSize = 'small';
 const defaultSx = { width: 250, background: 'white' };
 const defaultSxMax = { width: 500, background: 'white' };
+const defaultLimit = 2;
 
 const reviewTypes = [
   { id: LOYALTY_REVIEW_TYPE.UP_TYPE, name: 'Nâng hạng' },
@@ -69,7 +70,10 @@ const defaultValues = {
   end_date_start: formatDateTime(thirtyDaysAgo, dateOnlyFormat),
   end_date_end: formatDateTime(Date.now(), dateOnlyFormat),
   payment_amount_start: '',
-  payment_amount_end: ''
+  payment_amount_end: '',
+
+  offset: 0,
+  limit: defaultLimit
 };
 
 const defaultDateStart = {
@@ -100,7 +104,8 @@ const LoyaltyReviews = () => {
   } = useSelector(state => state.loyaltySetting);
 
   const {
-    loyaltyReviews: { list: listing, message, loading }
+    loyaltyReviews: { list: listing, message, loading },
+    total
   } = useSelector(state => state.loyaltyReview);
 
   const {
@@ -109,6 +114,7 @@ const LoyaltyReviews = () => {
     handleSubmit,
     watch,
     setValue,
+    getValues,
     formState: { errors }
   } = useForm({
     mode: 'onBlur',
@@ -161,7 +167,7 @@ const LoyaltyReviews = () => {
         endDate: formatDateTime(paramsPath.end_date_end, dateOnlyFormat)
       });
 
-      fetchData(paramsPath);
+      fetchData(paramsPath, paramsPath.offset, defaultLimit);
     }
   };
 
@@ -206,7 +212,7 @@ const LoyaltyReviews = () => {
   }, [rangeDateEnd]);
 
   const onSubmit = data => {
-    fetchData(data);
+    fetchData(data, 0, defaultLimit);
     router.push(
       {
         pathname: '/loyalties/loyalty-reviews',
@@ -219,8 +225,18 @@ const LoyaltyReviews = () => {
     );
   };
 
-  const fetchData = data => {
-    dispatch(loyaltyReviewAction.getLoyaltyReviews.request(data));
+  const fetchData = (data, offset, limit) => {
+    if (offset <= 0 || undefined) offset = 0;
+    setValue('offset', offset);
+
+    const params = {
+      ...data,
+      offset,
+      limit
+    };
+
+    dispatch(loyaltyReviewAction.getLoyaltyReviews.request(params));
+    dispatch(loyaltyReviewAction.getLoyaltyReviewsTotal.request(params));
   };
 
   const handleOpenModal = () => {
@@ -243,6 +259,11 @@ const LoyaltyReviews = () => {
     },
     [typeRangeReview]
   );
+
+  const onPageChange = () => {
+    const params = getValues();
+    return v => fetchData(params, (v - 1) * defaultLimit, defaultLimit);
+  };
 
   const columns = [
     { id: 'index', label: 'STT', minWidth: 30 },
@@ -346,14 +367,13 @@ const LoyaltyReviews = () => {
       <Box fullWidth>
         <form onSubmit={handleSubmit(onSubmit)}>
           <Stack
-            direction={!isMobile ? 'row' : 'column'}
+            direction={'column'}
             alignItems={!isMobile ? 'self-start' : 'center'}
             justifyContent={!isMobile ? 'flex-start' : 'center'}
             style={{ flexWrap: 'wrap' }}
             mb={2}
             gap={2}
           >
-            {!isMobile && <FilterButton onClick={() => handleOpenModal()} />}
             <Dialog
               fullWidth={isMobile ? false : true}
               fullScreen={isMobile ? true : false}
@@ -413,144 +433,176 @@ const LoyaltyReviews = () => {
               </Stack>
             </Dialog>
 
-            <Controller
-              name="phone"
-              control={control}
-              render={({ field }) => (
-                <PhoneInput
-                  {...field}
-                  label="Số điện thoại"
-                  sx={defaultSx}
-                  size={defaultSize}
-                  error={!!errors.phone}
-                  helperText={errors.phone ? errors.phone.message : ''}
-                />
-              )}
-            />
-
-            <Controller
-              name="account_id"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  id={field.name}
-                  label="Số tài khoản"
-                  value={field.value || ''}
-                  inputRef={field.ref}
-                  sx={defaultSx}
-                  size={defaultSize}
-                  error={!!errors.account_id}
-                  helperText={errors.account_id ? errors?.phone?.message : ''}
-                />
-              )}
-            />
-            <Controller
-              name="review_type_id"
-              control={control}
-              render={({ field }) => (
-                <ComboBox
-                  {...field}
-                  labelAttribute="name"
-                  valueAttribute="id"
-                  options={reviewTypes}
-                  label="Loại"
-                  isOptionEqualToValue={(option, value) =>
-                    option.id === value.id
-                  }
-                  value={watch('review_type_id') || 0}
-                  sx={defaultSx}
-                  size={defaultSize}
-                  error={!!errors.review_type_id}
-                  helperText={
-                    errors.review_type_id ? errors.review_type_id?.message : ''
-                  }
-                />
-              )}
-            />
-
-            <Controller
-              name="old_loyalty_id"
-              control={control}
-              render={({ field }) => (
-                <ComboBox
-                  {...field}
-                  labelAttribute="name"
-                  valueAttribute="id"
-                  options={typeRangeReview}
-                  label="Hạng cũ"
-                  isOptionEqualToValue={(option, value) =>
-                    option.id === value.id
-                  }
-                  value={watch('old_loyalty_id') || 0}
-                  sx={defaultSx}
-                  size={defaultSize}
-                  error={!!errors.old_loyalty_id}
-                  helperText={
-                    errors.old_loyalty_id ? errors?.old_loyalty_id?.message : ''
-                  }
-                />
-              )}
-            />
-
-            <Controller
-              name="new_loyalty_id"
-              control={control}
-              render={({ field }) => (
-                <ComboBox
-                  {...field}
-                  labelAttribute="name"
-                  valueAttribute="id"
-                  options={typeRangeReview}
-                  label="Hạng mới"
-                  isOptionEqualToValue={(option, value) =>
-                    option.id === value.id
-                  }
-                  value={watch('new_loyalty_id') || 0}
-                  sx={defaultSx}
-                  size={defaultSize}
-                  error={!!errors.new_loyalty_id}
-                  helperText={
-                    errors.new_loyalty_id ? errors?.new_loyalty_id?.message : ''
-                  }
-                />
-              )}
-            />
-
-            <Controller
-              name="payment_amount_start"
-              control={control}
-              render={({ field }) => (
-                <MoneyTextBox
-                  {...field}
-                  sx={defaultSx}
-                  size={defaultSize}
-                  label="Thổng tiền thanh toán từ"
-                />
-              )}
-            />
-
-            <Controller
-              name="payment_amount_end"
-              control={control}
-              render={({ field }) => (
-                <MoneyTextBox
-                  {...field}
-                  sx={defaultSx}
-                  size={defaultSize}
-                  label="Thổng tiền thanh toán đến"
-                />
-              )}
-            />
-
-            <Stack direction={'row'} spacing={2} alignItems={'center'}>
-              {isMobile && <FilterButton onClick={() => handleOpenModal()} />}
-              <CustomButton
-                type="submit"
-                content="Tìm kiếm"
-                theme="buttonSearchSm"
-                showOnlyStartIcon={isMobile}
+            <Stack
+              direction={!isMobile ? 'row' : 'column'}
+              justifyContent={'center'}
+              spacing={2}
+            >
+              <Controller
+                name="phone"
+                control={control}
+                render={({ field }) => (
+                  <PhoneInput
+                    {...field}
+                    label="Số điện thoại"
+                    sx={defaultSx}
+                    size={defaultSize}
+                    error={!!errors.phone}
+                    helperText={errors.phone ? errors.phone.message : ''}
+                  />
+                )}
               />
+
+              <Controller
+                name="account_id"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    id={field.name}
+                    label="Số tài khoản"
+                    value={field.value || ''}
+                    inputRef={field.ref}
+                    sx={defaultSx}
+                    size={defaultSize}
+                    error={!!errors.account_id}
+                    helperText={errors.account_id ? errors?.phone?.message : ''}
+                  />
+                )}
+              />
+
+              <Controller
+                name="review_type_id"
+                control={control}
+                render={({ field }) => (
+                  <ComboBox
+                    {...field}
+                    labelAttribute="name"
+                    valueAttribute="id"
+                    options={reviewTypes}
+                    label="Loại"
+                    isOptionEqualToValue={(option, value) =>
+                      option.id === value.id
+                    }
+                    value={watch('review_type_id') || 0}
+                    sx={defaultSx}
+                    size={defaultSize}
+                    error={!!errors.review_type_id}
+                    helperText={
+                      errors.review_type_id
+                        ? errors.review_type_id?.message
+                        : ''
+                    }
+                  />
+                )}
+              />
+
+              {!isMobile && <FilterButton onClick={() => handleOpenModal()} />}
+            </Stack>
+
+            <Stack
+              direction={!isMobile ? 'row' : 'column'}
+              justifyContent={'center'}
+              spacing={2}
+            >
+              <Controller
+                name="payment_amount_start"
+                control={control}
+                render={({ field }) => (
+                  <MoneyTextBox
+                    {...field}
+                    sx={defaultSx}
+                    size={defaultSize}
+                    label="Tổng tiền thanh toán từ"
+                  />
+                )}
+              />
+
+              <Controller
+                name="payment_amount_end"
+                control={control}
+                render={({ field }) => (
+                  <MoneyTextBox
+                    {...field}
+                    sx={defaultSx}
+                    size={defaultSize}
+                    label="Tổng tiền thanh toán đến"
+                  />
+                )}
+              />
+            </Stack>
+
+            <Stack
+              direction={!isMobile ? 'row' : 'column'}
+              justifyContent={'center'}
+              spacing={2}
+            >
+              <Controller
+                name="old_loyalty_id"
+                control={control}
+                render={({ field }) => (
+                  <ComboBox
+                    {...field}
+                    labelAttribute="name"
+                    valueAttribute="id"
+                    options={typeRangeReview}
+                    label="Hạng cũ"
+                    isOptionEqualToValue={(option, value) =>
+                      option.id === value.id
+                    }
+                    value={watch('old_loyalty_id') || 0}
+                    sx={defaultSx}
+                    size={defaultSize}
+                    error={!!errors.old_loyalty_id}
+                    helperText={
+                      errors.old_loyalty_id
+                        ? errors?.old_loyalty_id?.message
+                        : ''
+                    }
+                  />
+                )}
+              />
+
+              <Controller
+                name="new_loyalty_id"
+                control={control}
+                render={({ field }) => (
+                  <ComboBox
+                    {...field}
+                    labelAttribute="name"
+                    valueAttribute="id"
+                    options={typeRangeReview}
+                    label="Hạng mới"
+                    isOptionEqualToValue={(option, value) =>
+                      option.id === value.id
+                    }
+                    value={watch('new_loyalty_id') || 0}
+                    sx={defaultSx}
+                    size={defaultSize}
+                    error={!!errors.new_loyalty_id}
+                    helperText={
+                      errors.new_loyalty_id
+                        ? errors?.new_loyalty_id?.message
+                        : ''
+                    }
+                  />
+                )}
+              />
+
+              <Stack
+                direction={'row'}
+                spacing={2}
+                alignItems={'center'}
+                justifyContent={'center'}
+              >
+                {isMobile && <FilterButton onClick={() => handleOpenModal()} />}
+                <CustomButton
+                  type="submit"
+                  content="Tìm kiếm"
+                  theme="buttonSearchSm"
+                  showOnlyStartIcon={isMobile}
+                />
+              </Stack>
             </Stack>
           </Stack>
         </form>
@@ -565,10 +617,17 @@ const LoyaltyReviews = () => {
         isPadding={false}
         style={{ marginBottom: -14, overflow: 'visible' }}
       >
-        <SimpleTable columns={columns} rows={listing} />
+        <SimpleTable
+          columns={columns}
+          rows={listing}
+          count={Math.ceil(total / defaultLimit)}
+          page={1 + Math.floor(watch('offset') / defaultLimit)}
+          onPageChange={onPageChange()}
+          total={total}
+        />
       </Box>
     );
-  }, [listing, typeRangeReview]);
+  }, [listing, typeRangeReview, total, watch('offset'), defaultLimit]);
 
   return (
     <>
