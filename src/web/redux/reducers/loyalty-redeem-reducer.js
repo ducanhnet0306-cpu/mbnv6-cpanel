@@ -12,7 +12,7 @@ export const initialState = {
 
 function loyaltyRedeemReducer(state = initialState, action) {
   let { type, response, error } = action;
-
+  let p = action.p;
   switch (type) {
     /* Listing */
     case loyaltyRedeemAction.getLoyaltyRedeems.REQUEST:

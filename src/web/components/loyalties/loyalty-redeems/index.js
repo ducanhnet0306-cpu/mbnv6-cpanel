@@ -124,6 +124,33 @@ const LoyaltyRedeems = () => {
     }
   }, [message]);
 
+  useEffect(() => {
+    if (watch('amount_type') === TypeAmount.AMOUNT) {
+      setValue('point_start', 0);
+      setValue('point_end', 0);
+      setValue('remain_point_start', 0);
+      setValue('remain_point_end', 0);
+    }
+    if (watch('amount_type') === TypeAmount.POINTS) {
+      setValue('amount_start', 0);
+      setValue('amount_end', 0);
+      setValue('remain_point_start', 0);
+      setValue('remain_point_end', 0);
+    }
+    if (watch('amount_type') === TypeAmount.REMAIN_POINTS) {
+      setValue('amount_start', 0);
+      setValue('amount_end', 0);
+      setValue('point_start', 0);
+      setValue('point_end', 0);
+    }
+  }, [watch('amount_type')]);
+
+  useEffect(() => {
+    if (watch('redeem_type_id') === null) {
+      setValue('redeem_type_id', 0);
+    }
+  }, [watch('redeem_type_id')]);
+
   const onSubmit = data => {
     fetchData(data, 0, defaultLimit);
     router.push(
