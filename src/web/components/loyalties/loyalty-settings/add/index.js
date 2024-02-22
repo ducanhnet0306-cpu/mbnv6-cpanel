@@ -1,12 +1,12 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Stack, TextField } from '@mui/material';
-import { CustomButton, MoneyTextBox } from 'components/common';
+import { Confirmation, CustomButton, MoneyTextBox } from 'components/common';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
 import { useIsMobile } from 'hooks';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { parse } from 'query-string';
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
@@ -20,35 +20,45 @@ const defaultSxMax = { width: 500, background: 'white' };
 
 const defaultValues = {
   name: '',
-  amount: 0,
-  maintain_amount: 0,
-  exchange_amount: 0,
-  exchange_points: 0,
-  sort: 0
+  amount: '',
+  maintain_amount: '',
+  exchange_amount: '',
+  exchange_points: '',
+  sort: ''
 };
 
 const schema = yup.object().shape({
   name: yup.string().required('Chưa nhập Loại khách hàng'),
   amount: yup
     .number()
-    .min(0, 'Số tiền để nâng hạng phải lớn hơn hoặc bằng không'),
+    .min(0, 'Số tiền để nâng hạng phải lớn hơn hoặc bằng không')
+    .typeError('Số tiền để nâng hạng phải lớn hơn hoặc bằng không'),
   maintain_amount: yup
     .number()
-    .min(0, 'Số tiền để duy trì hạng phải lớn hơn hoặc bằng không'),
+    .min(0, 'Số tiền để duy trì hạng phải lớn hơn hoặc bằng không')
+    .typeError('Số tiền để duy trìhạng phải lớn hơn hoặc bằng không'),
   exchange_amount: yup
     .number()
-    .min(0, 'Đơn vị số tiền để quy đổi phải lớn hơn hoặc bằng không'),
+    .min(0, 'Đơn vị số tiền để quy đổi phải lớn hơn hoặc bằng không')
+    .typeError('Đơn vị số tiền để quy đổi  phải lớn hơn hoặc bằng không'),
   exchange_points: yup
     .number()
     .required('Chưa nhập Số điểm được quy đổi')
     .min(0, 'Số điểm được quy đổi phải lớn hơn hoặc bằng không')
-    .typeError('Số điểm được quy đổi phải là số lớn hơn hoặc bằng không')
+    .typeError('Số điểm được quy đổi phải là số lớn hơn hoặc bằng không'),
+  sort: yup
+    .number()
+    .required('Chưa nhập Sắp xếp')
+    .min(0, 'Sắp xếp phải lớn hơn hoặc bằng không')
+    .typeError('Sắp xếp phải là số lớn hơn hoặc bằng không')
 });
 
 const LoyaltyAdd = ({ isAdd }) => {
   const router = useRouter();
   const isMobile = useIsMobile();
   const dispatch = useDispatch();
+
+  const [openConfirmAdd, setOpenConfirmAdd] = useState();
 
   const {
     loyalTyDetail,
@@ -138,7 +148,7 @@ const LoyaltyAdd = ({ isAdd }) => {
 
   const onSubmit = value => {
     if (isAdd) {
-      dispatch(loyaltySettingAction.createLoyalty.request(value));
+      setOpenConfirmAdd(true);
     } else {
       const paramsUpdate = {
         ...value,
@@ -151,6 +161,20 @@ const LoyaltyAdd = ({ isAdd }) => {
 
   const onBackToList = () => {
     router.back();
+  };
+
+  const onConfirmAdd = () => {
+    const values = getValues();
+    const params = {
+      ...values,
+      amount: +values.amount,
+      maintain_amount: +values.maintain_amount,
+      exchange_amount: +values.exchange_amount,
+      exchange_points: +values.exchange_points,
+      sort: +values.sort
+    };
+    setOpenConfirmAdd(false);
+    dispatch(loyaltySettingAction.createLoyalty.request(params));
   };
 
   const renderForm = useMemo(() => {
@@ -244,6 +268,25 @@ const LoyaltyAdd = ({ isAdd }) => {
           )}
         />
 
+        <Controller
+          name="sort"
+          control={control}
+          render={({ field }) => (
+            <TextField
+              {...field}
+              type="number"
+              id={field.name}
+              label="Sắp xếp"
+              value={field.value || ''}
+              inputRef={field.ref}
+              sx={!isMobile ? defaultSxMax : defaultSx}
+              size={defaultSize}
+              error={!!errors?.sort}
+              helperText={errors?.sort ? errors?.sort?.message : ''}
+            />
+          )}
+        />
+
         <Stack
           alignItems={'center'}
           direction={'row'}
@@ -261,7 +304,7 @@ const LoyaltyAdd = ({ isAdd }) => {
             content={isAdd ? 'Thêm mới' : 'Sửa'}
             disabled={!isDirty}
             theme="buttonCreateSm"
-            loading={loadingAdd || loadingUpdate}
+            // loading={loadingAdd || loadingUpdate}
             showOnlyStartIcon={isMobile}
           />
         </Stack>
@@ -279,6 +322,15 @@ const LoyaltyAdd = ({ isAdd }) => {
           <form onSubmit={handleSubmit(onSubmit)}>{renderForm}</form>
         </Box>
       </Page>
+      {isAdd && (
+        <Confirmation
+          title="Xác nhận tiếp tục thêm mới"
+          content={`Chọn "Xác nhận" để tiếp tục thêm mới, "Hủy" để quay về danh sách`}
+          onConfirm={onConfirmAdd}
+          onCancel={onBackToList}
+          open={openConfirmAdd}
+        />
+      )}
     </>
   );
 };
