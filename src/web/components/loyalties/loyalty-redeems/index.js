@@ -27,6 +27,7 @@ const BC = [
 
 const defaultSize = 'small';
 const defaultSx = { width: 250, background: 'white' };
+const defaultLimit = 100;
 
 const typeRangeRedeems = [
   { id: LOYALTY_REDEEM_TYPE.REWARD_CODE, name: ' Mã nạp khuyến mãi' },
@@ -39,28 +40,30 @@ const TypeAmount = {
   REMAIN_POINTS: 'remain_points'
 };
 const amountTypes = [
-  { label: 'Tất cả', value: '' },
   { label: 'Giá trị được chuyển đổi ', value: TypeAmount.AMOUNT },
   { label: 'Số điểm sử dụng để quy đổi ', value: TypeAmount.POINTS },
   { label: 'Số điểm còn lại sau quy đổi', value: TypeAmount.REMAIN_POINTS }
 ];
 const defaultValues = {
   phone: '',
-  account_id: '',
-  redeem_type_id: '',
-  refer_id: '',
+  account_id: 0,
+  redeem_type_id: 0,
+  refer_id: 0,
   refer_code: '',
 
-  amount_type: '',
+  amount_type: amountTypes[0].value,
   /*   Giá trị được chuyển đổi */
-  amount_start: '',
-  amount_end: '',
+  amount_start: 0,
+  amount_end: 0,
   /*   Số điểm sử dụng để quy đổi  */
-  point_start: '',
-  point_end: '',
+  point_start: 0,
+  point_end: 0,
   /*   Số điểm còn lại sau quy đổi  */
-  remain_point_start: '',
-  remain_point_end: ''
+  remain_point_start: 0,
+  remain_point_end: 0,
+
+  offset: 0,
+  limit: defaultLimit
 };
 const LoyaltyRedeems = () => {
   const router = useRouter();
@@ -68,7 +71,8 @@ const LoyaltyRedeems = () => {
   const dispatch = useDispatch();
 
   const {
-    loyaltyRedeems: { list: listing, message, loading }
+    loyaltyRedeems: { list: listing, message, loading },
+    total
   } = useSelector(state => state.loyaltyRedeem);
 
   const {
@@ -77,6 +81,7 @@ const LoyaltyRedeems = () => {
     handleSubmit,
     watch,
     setValue,
+    getValues,
     formState: { errors }
   } = useForm({
     mode: 'onBlur',
@@ -105,7 +110,8 @@ const LoyaltyRedeems = () => {
         ...paramsPath,
         phone
       });
-      fetchData(paramsPath);
+
+      fetchData(paramsPath, paramsPath.offset, defaultLimit);
     }
   };
 
@@ -119,7 +125,7 @@ const LoyaltyRedeems = () => {
   }, [message]);
 
   const onSubmit = data => {
-    fetchData(data);
+    fetchData(data, 0, defaultLimit);
     router.push(
       {
         pathname: '/loyalties/loyalty-redeems',
@@ -132,8 +138,22 @@ const LoyaltyRedeems = () => {
     );
   };
 
-  const fetchData = data => {
-    dispatch(loyaltyRedeemAction.getLoyaltyRedeems.request(data));
+  const fetchData = (data, offset, limit) => {
+    if (offset <= 0 || undefined) offset = 0;
+    setValue('offset', offset);
+    const params = {
+      ...data,
+      offset,
+      limit
+    };
+
+    dispatch(loyaltyRedeemAction.getLoyaltyRedeems.request(params));
+    dispatch(loyaltyRedeemAction.getLoyaltyRedeemsTotal.request(params));
+  };
+
+  const onPageChange = () => {
+    const params = getValues();
+    return v => fetchData(params, (v - 1) * defaultLimit, defaultLimit);
   };
 
   const columns = [
@@ -193,34 +213,36 @@ const LoyaltyRedeems = () => {
           sx={defaultSx}
           size={defaultSize}
         />
-
-        <Controller
-          name="amount_start"
-          control={control}
-          render={({ field }) => (
-            <MoneyTextBox
-              {...field}
-              sx={defaultSx}
-              size={defaultSize}
-              label="Từ"
-              disabled={watch('amount_type') === ''}
+        {watch('amount_type') === TypeAmount.AMOUNT && (
+          <>
+            <Controller
+              name="amount_start"
+              control={control}
+              render={({ field }) => (
+                <MoneyTextBox
+                  {...field}
+                  sx={defaultSx}
+                  size={defaultSize}
+                  label="Từ"
+                />
+              )}
             />
-          )}
-        />
 
-        <Controller
-          name="amount_end"
-          control={control}
-          render={({ field }) => (
-            <MoneyTextBox
-              {...field}
-              sx={defaultSx}
-              size={defaultSize}
-              disabled={watch('amount_type') === ''}
-              label="Đến"
+            <Controller
+              name="amount_end"
+              control={control}
+              render={({ field }) => (
+                <MoneyTextBox
+                  {...field}
+                  sx={defaultSx}
+                  size={defaultSize}
+                  label="Đến"
+                />
+              )}
             />
-          )}
-        />
+          </>
+        )}
+
         {watch('amount_type') === TypeAmount.POINTS && (
           <>
             <Controller
@@ -412,10 +434,17 @@ const LoyaltyRedeems = () => {
         isPadding={false}
         style={{ marginBottom: -14, overflow: 'visible' }}
       >
-        <SimpleTable columns={columns} rows={listing} />
+        <SimpleTable
+          columns={columns}
+          rows={listing}
+          count={Math.ceil(total / defaultLimit)}
+          page={1 + Math.floor(watch('offset') / defaultLimit)}
+          onPageChange={onPageChange()}
+          total={total}
+        />
       </Box>
     );
-  }, [listing]);
+  }, [listing, total, watch('offset'), defaultLimit]);
 
   return (
     <>
