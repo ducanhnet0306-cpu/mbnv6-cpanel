@@ -16,7 +16,7 @@ function loyaltyRedeemReducer(state = initialState, action) {
         loyaltyRedeems: { list: [], loading: true, message: { ...DEFAULT_MSG } }
       };
     case loyaltyRedeemAction.getLoyaltyRedeems.SUCCESS: {
-      const listing = response?.map((item, index) => ({
+      const listing = response?.items?.map((item, index) => ({
         ...item,
         index: index + 1
       }));

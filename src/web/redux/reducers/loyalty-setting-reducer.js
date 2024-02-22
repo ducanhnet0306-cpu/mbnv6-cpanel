@@ -1,6 +1,14 @@
 import { loyaltySettingAction } from 'redux/actions';
 import { DEFAULT_MSG, MSG_TYPES } from 'utils';
 
+export const initialState = {
+  loyalties: { list: [], loading: false, message: { ...DEFAULT_MSG } },
+  add: { loading: false, message: { ...DEFAULT_MSG } },
+  delete: { loading: false, message: { ...DEFAULT_MSG } },
+  loyalTyDetail: {},
+  update: { loading: false, message: { ...DEFAULT_MSG } }
+};
+
 function loyaltySettingReducer(state = initialState, action) {
   let { type, response, error } = action;
 

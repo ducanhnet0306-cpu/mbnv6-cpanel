@@ -1,8 +1,8 @@
 import { useApi } from './api';
 
-const API_URL = process.env.MBNV6_API_URL + '/v1/';
+const WALLET_API_URL = process.env.MBNV6_API_URL + '/wallet/v1/';
 
-const usePrivateApi = () => useApi(API_URL, true);
+const usePrivateApi = () => useApi(WALLET_API_URL, true);
 
 export const loyaltySettingServices = {
   getLoyalties: () => usePrivateApi().get(`loyalties`),

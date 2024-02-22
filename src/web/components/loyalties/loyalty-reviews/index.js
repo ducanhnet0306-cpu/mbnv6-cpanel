@@ -68,8 +68,8 @@ const defaultValues = {
   key_date_end: DATE_RANGE_TYPES.THIRTY_DAYS,
   end_date_start: formatDateTime(thirtyDaysAgo, dateOnlyFormat),
   end_date_end: formatDateTime(Date.now(), dateOnlyFormat),
-  payment_amount_start: 0,
-  payment_amount_end: 0
+  payment_amount_start: '',
+  payment_amount_end: ''
 };
 
 const defaultDateStart = {
@@ -339,7 +339,7 @@ const LoyaltyReviews = () => {
             mb={2}
             gap={2}
           >
-            <FilterButton onClick={() => handleOpenModal()} />
+            {!isMobile && <FilterButton onClick={() => handleOpenModal()} />}
             <Dialog
               fullWidth={isMobile ? false : true}
               fullScreen={isMobile ? true : false}
@@ -509,8 +509,6 @@ const LoyaltyReviews = () => {
               render={({ field }) => (
                 <MoneyTextBox
                   {...field}
-                  error={!!errors?.amount}
-                  errorMessage={errors?.amount?.message}
                   sx={defaultSx}
                   size={defaultSize}
                   label="Thổng tiền thanh toán từ"
@@ -524,8 +522,6 @@ const LoyaltyReviews = () => {
               render={({ field }) => (
                 <MoneyTextBox
                   {...field}
-                  error={!!errors?.amount}
-                  errorMessage={errors?.amount?.message}
                   sx={defaultSx}
                   size={defaultSize}
                   label="Thổng tiền thanh toán đến"
@@ -533,7 +529,8 @@ const LoyaltyReviews = () => {
               )}
             />
 
-            <Stack direction={'row'} spacing={2}>
+            <Stack direction={'row'} spacing={2} alignItems={'center'}>
+              {isMobile && <FilterButton onClick={() => handleOpenModal()} />}
               <CustomButton
                 type="submit"
                 content="Tìm kiếm"

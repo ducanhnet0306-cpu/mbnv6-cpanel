@@ -5,7 +5,8 @@ import {
   TRAN_TYPES,
   CLASSIFIED_STATES,
   typeCause,
-  LOYALTY_REVIEW_TYPE
+  LOYALTY_REVIEW_TYPE,
+  LOYALTY_REDEEM_TYPE
 } from './const';
 import * as MuiIcon from '@mui/icons-material';
 import { parse } from 'query-string';
@@ -290,5 +291,13 @@ export const getLoyaltyReview = type => {
       return 'Giữ hạng';
     case LOYALTY_REVIEW_TYPE.DOWN_TYPE:
       return 'Hạ hạng';
+  }
+};
+export const getLoyaltyRedeemType = type => {
+  switch (type) {
+    case LOYALTY_REDEEM_TYPE.REWARD_CODE:
+      return 'Mã nạp khuyến mãi';
+    case LOYALTY_REDEEM_TYPE.BONUS_CODE:
+      return 'Mã thưởng';
   }
 };

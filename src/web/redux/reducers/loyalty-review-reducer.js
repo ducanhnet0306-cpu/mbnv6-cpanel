@@ -16,7 +16,7 @@ function loyaltyReviewReducer(state = initialState, action) {
         loyaltyReviews: { list: [], loading: true, message: { ...DEFAULT_MSG } }
       };
     case loyaltyReviewAction.getLoyaltyReviews.SUCCESS: {
-      const listing = response?.map((item, index) => ({
+      const listing = response?.items?.map((item, index) => ({
         ...item,
         index: index + 1
       }));

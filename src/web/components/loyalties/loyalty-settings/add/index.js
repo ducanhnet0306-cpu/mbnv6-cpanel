@@ -2,7 +2,6 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { Stack, TextField } from '@mui/material';
 import { CustomButton, MoneyTextBox } from 'components/common';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
-
 import { useIsMobile } from 'hooks';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
@@ -43,7 +42,7 @@ const schema = yup.object().shape({
     .number()
     .required('Chưa nhập Số điểm được quy đổi')
     .min(0, 'Số điểm được quy đổi phải lớn hơn hoặc bằng không')
-    .typeError('Số điểm được quy đổi phải là số')
+    .typeError('Số điểm được quy đổi phải là số lớn hơn hoặc bằng không')
 });
 
 const LoyaltyAdd = ({ isAdd }) => {
@@ -56,11 +55,13 @@ const LoyaltyAdd = ({ isAdd }) => {
     add: { loading: loadingAdd, message: messageAdd },
     update: { loading: loadingUpdate, message: messageUpdate }
   } = useSelector(state => state.loyaltySetting);
+
   const BC = [
     { label: 'Loyalties', uri: '/loyalties' },
     { label: 'Thiết lập', uri: '/loyalties/loyalty-settings' },
     { label: isAdd ? 'Thêm mới' : 'Sửa' }
   ];
+
   const {
     control,
     reset,
@@ -227,6 +228,7 @@ const LoyaltyAdd = ({ isAdd }) => {
           render={({ field }) => (
             <TextField
               {...field}
+              type="number"
               id={field.name}
               label="Số điểm được quy đổi"
               value={field.value || ''}
@@ -258,12 +260,13 @@ const LoyaltyAdd = ({ isAdd }) => {
             content={isAdd ? 'Thêm mới' : 'Sửa'}
             disabled={!isDirty}
             theme="buttonCreateSm"
+            loading={loadingAdd || loadingUpdate}
             showOnlyStartIcon={isMobile}
           />
         </Stack>
       </Stack>
     );
-  }, [isDirty, isAdd, watch(), errors]);
+  }, [isDirty, isAdd, watch(), errors, loadingAdd, loadingUpdate]);
 
   return (
     <>

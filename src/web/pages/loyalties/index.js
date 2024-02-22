@@ -4,7 +4,7 @@ import { Box, BreadCrumb, Page } from 'components/layout/common';
 import { useIsMobile } from 'hooks';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
-import React from 'react';
+import React, { useMemo } from 'react';
 
 const BC = [{ label: 'Loyalties' }];
 
@@ -22,31 +22,35 @@ const Loyalties = () => {
     router.push(link);
   };
 
+  const renderButton = useMemo(
+    () => (
+      <Stack
+        direction={!isMobile ? 'row' : 'column'}
+        alignItems={!isMobile ? 'flex-start' : 'center'}
+        spacing={!isMobile ? 2 : 1}
+      >
+        {Action.map((item, index) => {
+          return (
+            <div key={index}>
+              <CustomButton
+                content={item.content}
+                onClick={() => toPage(item.link)}
+              />
+            </div>
+          );
+        })}
+      </Stack>
+    ),
+    [isMobile]
+  );
+
   return (
     <>
       <Head>
         <title>Loyalties</title>
       </Head>
       <Page BreadcrumbRender={<BreadCrumb options={BC} />}>
-        <Box fullWidth>
-          <Stack
-            direction={!isMobile ? 'row' : 'column'}
-            alignItems={!isMobile ? 'center' : 'flex-start'}
-            justifyContent={'flex-start'}
-            spacing={!isMobile ? 2 : 1}
-          >
-            {Action.map((item, index) => {
-              return (
-                <div key={index}>
-                  <CustomButton
-                    content={item.content}
-                    onClick={() => toPage(item.link)}
-                  />
-                </div>
-              );
-            })}
-          </Stack>
-        </Box>
+        <Box fullWidth>{renderButton}</Box>
       </Page>
     </>
   );

@@ -16,7 +16,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { loyaltySettingAction } from 'redux/actions';
 import { toast } from 'react-toastify';
 
-const BC = [{ label: 'Loyalties', uri: 'loyalties' }, { label: 'Thiết lập' }];
+const BC = [{ label: 'Loyalties', uri: '/loyalties' }, { label: 'Thiết lập' }];
 
 const LoyaltySetting = () => {
   const router = useRouter();
