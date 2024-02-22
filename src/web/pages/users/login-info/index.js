@@ -595,21 +595,6 @@ const LoginInfo = () => {
           </CollapseListItem>
           <CollapseListItem>
             <TextField
-              label="Thời hạn tài khoản"
-              value={
-                userSetting !== null
-                  ? userSetting.account_expired_at !== undefined
-                    ? formatDateTime(userSetting.account_expired_at)
-                    : ''
-                  : ''
-              }
-              sx={defaultSx}
-              size={defaultSize}
-              disabled
-            />
-          </CollapseListItem>
-          <CollapseListItem>
-            <TextField
               label="Thời hạn dịch vụ"
               value={
                 userSetting !== null
