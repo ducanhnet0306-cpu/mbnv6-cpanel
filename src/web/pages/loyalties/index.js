@@ -6,7 +6,8 @@ import { useRouter } from 'next/router';
 import React from 'react';
 
 const BC = [{ label: 'Loyalties' }];
-const widthButton = '155px';
+const widthButton = '260px';
+const heightButton = '68px';
 
 const Loyalties = () => {
   const router = useRouter();
@@ -33,7 +34,7 @@ const Loyalties = () => {
               return (
                 <div key={index}>
                   <CustomButton
-                    sx={{ width: widthButton }}
+                    sx={{ width: widthButton, height: heightButton }}
                     content={item.content}
                     onClick={() => toPage(item.link)}
                   />
