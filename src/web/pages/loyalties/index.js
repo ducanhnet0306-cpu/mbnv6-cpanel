@@ -1,16 +1,15 @@
 import { Stack } from '@mui/material';
 import { CustomButton } from 'components/common';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
-import { useIsMobile } from 'hooks';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
-import React, { useMemo } from 'react';
+import React from 'react';
 
 const BC = [{ label: 'Loyalties' }];
+const widthButton = '155px';
 
 const Loyalties = () => {
   const router = useRouter();
-  const isMobile = useIsMobile();
 
   const Action = [
     { content: 'Thiết lập', link: '/loyalties/loyalty-settings' },
@@ -22,35 +21,27 @@ const Loyalties = () => {
     router.push(link);
   };
 
-  const renderButton = useMemo(
-    () => (
-      <Stack
-        direction={!isMobile ? 'row' : 'column'}
-        alignItems={!isMobile ? 'flex-start' : 'center'}
-        spacing={!isMobile ? 2 : 1}
-      >
-        {Action.map((item, index) => {
-          return (
-            <div key={index}>
-              <CustomButton
-                content={item.content}
-                onClick={() => toPage(item.link)}
-              />
-            </div>
-          );
-        })}
-      </Stack>
-    ),
-    [isMobile]
-  );
-
   return (
     <>
       <Head>
         <title>Loyalties</title>
       </Head>
       <Page BreadcrumbRender={<BreadCrumb options={BC} />}>
-        <Box fullWidth>{renderButton}</Box>
+        <Box align="left">
+          <Stack direction={'column'} spacing={2}>
+            {Action.map((item, index) => {
+              return (
+                <div key={index}>
+                  <CustomButton
+                    sx={{ width: widthButton }}
+                    content={item.content}
+                    onClick={() => toPage(item.link)}
+                  />
+                </div>
+              );
+            })}
+          </Stack>
+        </Box>
       </Page>
     </>
   );
