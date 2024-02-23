@@ -45,7 +45,10 @@ import { UrlConst } from 'resources';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
 import SimpleTable from 'components/common/simple-table-design';
 import CustomButton from 'components/common/custom-button';
-import { thirtyDaysAgo } from 'components/common/date-filter/date';
+import {
+  thirtyDaysAgo,
+  getAfterDate
+} from 'components/common/date-filter/date';
 import { ChangeUserType } from 'components/users/change-user-type';
 import RenderCardMobile from 'components/common/card-design';
 import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
@@ -56,6 +59,7 @@ const defaultSx = { width: 300, background: 'white' };
 const defaultSxFilterInput = { width: 550 };
 const BC_data = [{ label: 'Tài khoản' }];
 const SiteMuaBan = 1;
+const nextThirtyDays = getAfterDate(30);
 
 const keywordTypes = [
   { label: 'Số điện thoại', value: 'phone' },
@@ -82,7 +86,8 @@ const dateTypes = [
   { label: 'Tất cả', value: 'all' },
   { label: 'Ngày tạo', value: 'created' },
   { label: 'Ngày cập nhật', value: 'updated' },
-  { label: 'Ngày công việc', value: 'job' }
+  { label: 'Ngày công việc', value: 'job' },
+  { label: 'Ngày hết hạn', value: 'expired' }
 ];
 
 const manageTypes = [
@@ -287,6 +292,14 @@ const Account = () => {
   useEffect(() => {
     if (watch('date_type') != 'job') {
       setValue('job_type', 0);
+    }
+    if (watch('date_type') === 'expired') {
+      setRangeDate({
+        error: false,
+        keyDate: 1,
+        beginDate: formatDateTime(new Date(), dateOnlyFormat),
+        endDate: formatDateTime(nextThirtyDays, dateOnlyFormat)
+      });
     }
   }, [watch('date_type')]);
 
@@ -564,6 +577,12 @@ const Account = () => {
       label: 'Ngày sửa',
       id: 'updated',
       minWidth: 70,
+      type: 'datetime'
+    },
+    {
+      label: 'Ngày hết hạn',
+      id: 'account_expired_at',
+      minWidth: 115,
       type: 'datetime'
     },
     {

@@ -8,7 +8,7 @@ import { useRouter } from 'next/router';
 import { agentAction } from 'redux/actions';
 import { Controller, useForm } from 'react-hook-form';
 import { BackdropLoading, CustomButton, SimpleTable } from 'components/common';
-import { MSG_TYPES } from 'utils';
+import { FilterKeys, MSG_TYPES } from 'utils';
 import {
   RemoveAgentConfirmation,
   AddAgentConfirmation
@@ -22,7 +22,9 @@ const defaultPage = 1;
 const defaultLimit = 20;
 
 const formDefaultValues = {
-  phone: ''
+  phone: '',
+  offset: 0,
+  limit: defaultLimit
 };
 
 const Agent = () => {
@@ -35,6 +37,7 @@ const Agent = () => {
       pageCount,
       Items: selfChildItems,
       loading,
+      total,
       message: selfChildsMessage
     },
     addInvitation: { message: addInvitationMessage },
@@ -48,7 +51,7 @@ const Agent = () => {
   const [phoneNumber, setPhoneNumber] = useState(null);
   const [agentName, setAgentName] = useState(null);
 
-  const { control, handleSubmit, getValues, setValue } = useForm({
+  const { control, handleSubmit, getValues, setValue, watch } = useForm({
     defaultValues: formDefaultValues,
     mode: 'onBlur'
   });
@@ -61,12 +64,12 @@ const Agent = () => {
       toast(content, { type, onClose });
       if (type === MSG_TYPES.SUCCESS) {
         const data = getValues();
-        let page = curPage;
-        // Nếu đang là trang cuối (> 1) và chỉ có 1 items, thì lấy data trang trước nó.
-        if (page > 1 && page === pageCount && selfChildItems.length === 1) {
+        let page = 1 + Math.floor(data.offset / defaultLimit);
+        // Nếu đang là trang chỉ có 1 items, thì lấy data trang trước nó.
+        if (page > 1 && selfChildItems.length === 1) {
           page--;
-          setCurPage(page);
         }
+
         pushRouteAndGetAgents(data, page);
       }
     }
@@ -80,13 +83,22 @@ const Agent = () => {
 
   // Lấy params từ hash route.
   useEffect(() => {
-    if (location.hash) {
-      const data = parse(location.hash, { parseNumbers: true });
+    const dataFilter = JSON.parse(localStorage.getItem(FilterKeys.Leads));
+    const data = parse(location.hash, { parseNumbers: true });
+    if (dataFilter) {
+      const dataFilter = parse(location.hash, { parseNumbers: true });
+
       setId(data.parent_id);
       // Reset form values, page.
       setValue('parent_id', data.parent_id);
-      setCurPage(data.offset / data.limit + 1);
-      pushRouteAndGetAgents(data, defaultPage);
+      let page = 1 + Math.floor(data.offset / defaultLimit);
+      setValue('offset', dataFilter.offset);
+      setCurPage(dataFilter.offset / dataFilter.limit + 1);
+      pushRouteAndGetAgents(dataFilter, page);
+    } else {
+      setId(data.parent_id);
+      setValue('parent_id', data.parent_id);
+      pushRouteAndGetAgents(dataFilter, 0);
     }
   }, []);
 
@@ -94,11 +106,13 @@ const Agent = () => {
   const pushRouteAndGetAgents = (data, page) => {
     data.offset = page > 1 ? (page - 1) * defaultLimit : 0;
     data.limit = defaultLimit;
+    setValue('offset', data.offset);
     filterData(data);
   };
 
   const filterData = data => {
     dispatch(agentAction.getAgentSelfChilds.request(data));
+    localStorage.setItem(FilterKeys.AgentMembers, JSON.stringify(data));
   };
 
   // Get data message.
@@ -120,10 +134,11 @@ const Agent = () => {
     }
   }, [addInvitationMessage]);
 
-  const pageChangeHandler = (e, page) => {
-    setCurPage(page);
+  const handlePageChange = () => {
     const data = getValues();
-    pushRouteAndGetAgents(data, page);
+    return v => {
+      pushRouteAndGetAgents({ ...data, offset: (v - 1) * defaultLimit }, v);
+    };
   };
 
   const onDelete = useCallback((id, phone, agent_name) => {
@@ -272,9 +287,10 @@ const Agent = () => {
           <SimpleTable
             columns={columns(router, onDelete)}
             rows={selfChildItems}
-            page={curPage}
-            pageCount={pageCount}
-            onChange={pageChangeHandler}
+            page={1 + Math.floor(watch('offset') / defaultLimit)}
+            count={Math.ceil(total / defaultLimit)}
+            total={total}
+            onPageChange={handlePageChange()}
           />
         </Box>
       </Page>
