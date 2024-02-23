@@ -155,6 +155,12 @@ const LoyaltyReviews = () => {
     }
   }, [watch('account_id')]);
 
+  useEffect(() => {
+    if (watch('review_type_id') === null) {
+      setValue('review_type_id', 0);
+    }
+  }, [watch('review_type_id')]);
+
   /* Fetch data with location.hash*/
   const fetDataLocationHash = () => {
     const { phone } = parse(location.hash);
@@ -505,7 +511,7 @@ const LoyaltyReviews = () => {
                     isOptionEqualToValue={(option, value) =>
                       option.id === value.id
                     }
-                    value={watch('review_type_id') || 0}
+                    value={watch('review_type_id') || ''}
                     sx={defaultSx}
                     size={defaultSize}
                     error={!!errors.review_type_id}
