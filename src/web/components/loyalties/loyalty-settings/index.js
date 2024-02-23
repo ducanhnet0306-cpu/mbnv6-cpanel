@@ -111,7 +111,7 @@ const LoyaltySetting = () => {
 
   const columns = [
     { id: 'index', label: 'STT', minWidth: 30 },
-    { id: 'id', label: 'Mã loại khách hàng', minWidth: 50, align: 'right' },
+    { id: 'id', label: 'Mã loại khách hàng', minWidth: 50 },
     { id: 'name', label: 'Loại khách hàng', minWidth: 50, align: 'left' },
     {
       id: 'amount',

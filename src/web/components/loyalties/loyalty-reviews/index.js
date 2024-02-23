@@ -482,7 +482,7 @@ const LoyaltyReviews = () => {
                     id={field.name}
                     type="number"
                     label="Số tài khoản"
-                    value={field.value || 0}
+                    value={field.value || ''}
                     inputRef={field.ref}
                     sx={defaultSx}
                     size={defaultSize}
