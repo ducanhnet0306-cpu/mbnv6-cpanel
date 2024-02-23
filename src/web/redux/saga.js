@@ -81,7 +81,10 @@ import {
   userBusinessAction,
   paygateBankAction,
   menuRoleAction,
-  messageGroupAction
+  messageGroupAction,
+  loyaltySettingAction,
+  loyaltyReviewAction,
+  loyaltyRedeemAction
 } from './actions';
 
 es6promise.polyfill();
@@ -167,7 +170,10 @@ function* rootSaga() {
     call(userBusinessAction.saga.watchAll),
     call(paygateBankAction.saga.watchAll),
     call(menuRoleAction.saga.watchAll),
-    call(messageGroupAction.saga.watchAll)
+    call(messageGroupAction.saga.watchAll),
+    call(loyaltySettingAction.saga.watchAll),
+    call(loyaltyReviewAction.saga.watchAll),
+    call(loyaltyRedeemAction.saga.watchAll)
   ]);
 }
 

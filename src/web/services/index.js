@@ -78,3 +78,6 @@ export * from './cdr-statistics-services';
 export * from './menu-role-services';
 export * from './bank-services';
 export * from './message-group-services';
+export * from './loyalty-setting-services';
+export * from './loyalty-review-services';
+export * from './loyalty-redeem-services';

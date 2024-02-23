@@ -80,6 +80,9 @@ import userBusinessReducer from './user-business-reducer';
 import paygateBankReducer from './paygate-bank-reducer';
 import menuRoleReducer from './menu-role-reducer';
 import messageGroupReducer from './message-group-reducer';
+import loyaltySettingReducer from './loyalty-setting-reducer';
+import loyaltyReviewReducer from './loyalty-review-reducer';
+import loyaltyRedeemReducer from './loyalty-redeem-reducer';
 
 const rootReducer = combineReducers({
   city: cityReducer,
@@ -162,7 +165,10 @@ const rootReducer = combineReducers({
   userBusiness: userBusinessReducer,
   paygateBanks: paygateBankReducer,
   menuRole: menuRoleReducer,
-  messageGroup: messageGroupReducer
+  messageGroup: messageGroupReducer,
+  loyaltySetting: loyaltySettingReducer,
+  loyaltyReview: loyaltyReviewReducer,
+  loyaltyRedeem: loyaltyRedeemReducer
 });
 
 export default rootReducer;
