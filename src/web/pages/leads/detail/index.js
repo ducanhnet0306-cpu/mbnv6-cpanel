@@ -250,10 +250,9 @@ const UserTasks = () => {
   }, [lead]);
 
   useEffect(() => {
-    if (fetchLeadSuccess) {
+    if (fetchLeadSuccess && lead) {
       dispatch(
         cdrsAction.getCallDetailRecordsByPhone.request({
-          extension: lead.assigned_extension,
           phone: lead.phone
         })
       );
@@ -841,16 +840,6 @@ const UserTasks = () => {
                               </Typography>
                               <Typography>Số khách: {item.phone}</Typography>
                               <Typography>
-                                Ghi âm:{' '}
-                                {item.recording_url ? (
-                                  <Link href={`${item.recording_url}`}>
-                                    <VideoFileOutlinedIcon />
-                                  </Link>
-                                ) : (
-                                  ''
-                                )}
-                              </Typography>
-                              <Typography>
                                 Thời gian gọi: {item.time_started_display}
                               </Typography>
                               <Typography>
@@ -1137,7 +1126,6 @@ const UserTasks = () => {
                               <TableCell>STT</TableCell>
                               <TableCell>User Name</TableCell>
                               <TableCell>Số khách</TableCell>
-                              <TableCell>Ghi âm</TableCell>
                               <TableCell>Thời gian gọi</TableCell>
                               <TableCell>Thời gian thoại (s)</TableCell>
                               <TableCell>Loại cuộc gọi</TableCell>
@@ -1153,15 +1141,6 @@ const UserTasks = () => {
                                   <TableCell>{index + 1}</TableCell>
                                   <TableCell>{item.ext_user_name}</TableCell>
                                   <TableCell>{item.phone}</TableCell>
-                                  <TableCell>
-                                    {item.recording_url ? (
-                                      <Link href={`${item.recording_url}`}>
-                                        <VideoFileOutlinedIcon />
-                                      </Link>
-                                    ) : (
-                                      ''
-                                    )}
-                                  </TableCell>
                                   <TableCell>
                                     {item.time_started_display}
                                   </TableCell>
