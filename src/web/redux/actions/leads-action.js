@@ -16,6 +16,10 @@ export const leadsAction = {
   getTotalLeadsManage: { ...createRequestTypes('LEADS_GET_TOTAL_LEAD_MANAGE') },
   getLeadByPhone: { ...createRequestTypes('LEADS_GET_LEAD_BY_PHONE') },
   click2call: { ...createRequestTypes('LEADS_POST_CLICK_2_CALL') },
+  selfAssignedLead: { ...createRequestTypes('LEADS_SELF_ASSIGNED_LEAD') },
+  deleteSelfAssignedLead: {
+    ...createRequestTypes('LEADS_DELETE_SELF_ASSIGNED_LEAD')
+  },
 
   CLEAN_MESSAGE: 'LEADS_CLEAN_MESSAGE',
   cleanMessage: () => action(leadsAction.CLEAN_MESSAGE),
@@ -46,7 +50,9 @@ export const leadsAction = {
         saga.watchGetTotalLeadsManage,
         saga.watchGetLeadByPhone,
         saga.watchClick2call,
-        saga.watchAddLeadBySale
+        saga.watchAddLeadBySale,
+        saga.watchSelfAssignedLead,
+        saga.watchDeleteSelfAssignedLead
       ];
 
       yield utilAction.watchAll(items);
@@ -112,6 +118,17 @@ export const leadsAction = {
 
     *watchAddLeadBySale() {
       yield takeEvery(leadsAction.addLeadBySale.REQUEST, addLeadBySale);
+    },
+
+    *watchSelfAssignedLead() {
+      yield takeEvery(leadsAction.selfAssignedLead.REQUEST, selfAssignedLead);
+    },
+
+    *watchDeleteSelfAssignedLead() {
+      yield takeEvery(
+        leadsAction.deleteSelfAssignedLead.REQUEST,
+        deleteSelfAssignedLead
+      );
     }
   }
 };
@@ -178,4 +195,14 @@ const click2call = utilAction.bind(
 const addLeadBySale = utilAction.bind(
   leadsAction.addLeadBySale,
   leadsService.addLeadBySale
+);
+
+const selfAssignedLead = utilAction.bind(
+  leadsAction.selfAssignedLead,
+  leadsService.selfAssignedLead
+);
+
+const deleteSelfAssignedLead = utilAction.bind(
+  leadsAction.deleteSelfAssignedLead,
+  leadsService.deleteSelfAssignedLead
 );

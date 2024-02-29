@@ -421,6 +421,62 @@ export default function leadsReducer(state = initialState, action) {
         }
       };
 
+    // PUT (selfAssignedlead).
+    case leadsAction.selfAssignedLead.REQUEST: {
+      return {
+        ...state,
+        loading: true,
+        message: { ...DEFAULT_MSG }
+      };
+    }
+
+    case leadsAction.selfAssignedLead.SUCCESS: {
+      return {
+        ...state,
+        loading: false,
+        message: { type: MSG_TYPES.SUCCESS, content: response.message }
+      };
+    }
+
+    case leadsAction.selfAssignedLead.FAILURE: {
+      return {
+        ...state,
+        loading: false,
+        message: {
+          type: MSG_TYPES.ERROR,
+          content: error?.message
+        }
+      };
+    }
+
+    // DELETE (deleteSelfAssignedlead).
+    case leadsAction.deleteSelfAssignedLead.REQUEST: {
+      return {
+        ...state,
+        loading: true,
+        message: { ...DEFAULT_MSG }
+      };
+    }
+
+    case leadsAction.deleteSelfAssignedLead.SUCCESS: {
+      return {
+        ...state,
+        loading: false,
+        message: { type: MSG_TYPES.SUCCESS, content: response.message }
+      };
+    }
+
+    case leadsAction.deleteSelfAssignedLead.FAILURE: {
+      return {
+        ...state,
+        loading: false,
+        message: {
+          type: MSG_TYPES.ERROR,
+          content: error?.message
+        }
+      };
+    }
+
     default:
       return state;
   }

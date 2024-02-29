@@ -1,10 +1,13 @@
 import {
+  Checkbox,
   Dialog,
   DialogActions,
   DialogContent,
   DialogTitle,
   Divider,
   FormControl,
+  FormControlLabel,
+  FormGroup,
   IconButton,
   Stack,
   TextField,
@@ -12,6 +15,9 @@ import {
 } from '@mui/material';
 import {
   BackdropLoading,
+  ButtonMain,
+  ButtonSecondary,
+  Confirmation,
   CustomButton,
   DateFilterForm,
   NVCSSelection,
@@ -20,7 +26,7 @@ import {
   SimpleTable
 } from 'components/common';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import Head from 'next/head';
 import { useIsMobile } from 'hooks';
@@ -97,7 +103,8 @@ const defaultValues = {
   manage_data: { type: 0, manage_id: NaN, manage_group_id: NaN },
   phone: '',
   offset: 0,
-  limit: defaultLimit
+  limit: defaultLimit,
+  is_self_assigned: false
 };
 const Leads = () => {
   const dispatch = useDispatch();
@@ -127,6 +134,10 @@ const Leads = () => {
   const [isClear, setIsClear] = useState(false);
   const [valid, setValid] = useState(true);
   const [phoneForSearch, setPhoneForSearch] = useState('');
+  const [openDelete, setOpenDelete] = useState(false);
+  const [itemDelete, setItemDelete] = useState({});
+  const [validDescription, setValidDescription] = useState(false);
+  const [description, setDescription] = useState('');
 
   const {
     reset,
@@ -303,6 +314,14 @@ const Leads = () => {
     }
   }, []);
 
+  useEffect(() => {
+    if (description.length <= 0) {
+      setValidDescription(true);
+    } else {
+      setValidDescription(false);
+    }
+  }, [description]);
+
   //---------Functions---------
 
   const fetchData = (params, isTotal = true) => {
@@ -417,6 +436,10 @@ const Leads = () => {
     navigator.clipboard.writeText(value);
   };
 
+  const handleChangDescription = e => {
+    setDescription(e.target.value);
+  };
+
   const handleChangeClickPhone = item => {
     const { id, phone } = item;
     return (
@@ -467,6 +490,55 @@ const Leads = () => {
     });
   };
 
+  const onHandleSelfAssigned = row => {
+    dispatch(leadsAction.selfAssignedLead.request({ id: row.id }));
+  };
+
+  const handelDelete = row => {
+    setOpenDelete(true);
+    setItemDelete(row);
+    setValidDescription(false);
+  };
+
+  const onCancelDelete = () => {
+    setOpenDelete(false);
+    setValidDescription(false);
+    setDescription('');
+    setItemDelete({});
+  };
+
+  const onHandleDeleteSelfAssigned = () => {
+    if (description.length > 0) {
+      dispatch(
+        leadsAction.selfAssignedLead.request({ id: itemDelete.id, description })
+      );
+    } else {
+      setValidDescription(true);
+    }
+    setDescription('');
+    setOpenDelete(false);
+  };
+
+  const renderActions = row => {
+    return (
+      <Stack
+        direction={'row'}
+        alignContent={'center'}
+        spacing={1}
+        justifyContent={'flex-end'}
+      >
+        <ButtonMain
+          content=" Gán chăm sóc"
+          onClick={() => onHandleSelfAssigned(row)}
+        />
+        <ButtonSecondary
+          content="Xóa chăm sóc"
+          onClick={() => handelDelete(row)}
+        />
+      </Stack>
+    );
+  };
+
   //Columns
   const columns = [
     { id: 'index', label: 'Stt', minWidth: 20 },
@@ -503,6 +575,12 @@ const Leads = () => {
       id: 'assigned_at_display',
       label: 'Ngày chăm sóc',
       minWidth: 150
+    },
+    {
+      id: 'fn',
+      label: 'Thao tác',
+      align: 'right',
+      render: row => renderActions(row)
     }
   ];
 
@@ -537,6 +615,12 @@ const Leads = () => {
       id: 'assigned_at_display',
       label: 'Ngày chăm sóc',
       minWidth: 100
+    },
+    {
+      id: 'fn',
+      label: '',
+      align: 'right',
+      render: row => renderActions(row)
     }
   ];
 
@@ -608,6 +692,26 @@ const Leads = () => {
       </>
     );
   };
+
+  const renderContentDelete = useMemo(() => {
+    return (
+      <Stack direction={'column'} spacing={1}>
+        <div>
+          Bạn có chắc muốn xóa chăm sóc <i> Tên liên hệ {itemDelete?.name}</i>
+        </div>
+
+        <TextField
+          label="Lý do xóa"
+          sx={!isMobile ? defaultSxFilterInput : defaultSx}
+          size={defaultSize}
+          onChange={e => handleChangDescription(e)}
+          value={description}
+          error={validDescription}
+          helperText={validDescription && 'Vui lòng nhập lý do!'}
+        />
+      </Stack>
+    );
+  }, [description, validDescription, isMobile, itemDelete?.name]);
 
   return (
     <>
@@ -688,12 +792,12 @@ const Leads = () => {
             direction={isMobile ? 'column' : 'row'}
             justifyContent="space-between"
             spacing={{ xs: 1, sm: 2, md: 2 }}
-            alignItems={isMobile && 'center'}
+            alignItems={!isMobile ? 'flex-start' : 'center'}
           >
             <Stack
               direction={isMobile ? 'column' : 'row'}
               spacing={{ xs: 1, sm: 2, md: 2 }}
-              alignItems={isMobile && 'center'}
+              alignItems={!isMobile ? 'flex-start' : 'center'}
             >
               {!isMobile && <FilterButton onClick={() => handleOpenModal()} />}
 
@@ -719,6 +823,19 @@ const Leads = () => {
                     error={!!errors.phone}
                     helperText={errors.phone ? errors.phone.message : ''}
                   />
+                )}
+              />
+
+              <Controller
+                name="is_self_assigned"
+                control={control}
+                render={({ field }) => (
+                  <FormGroup>
+                    <FormControlLabel
+                      control={<Checkbox {...field} checked={field.value} />}
+                      label="Tự gán chăm sóc"
+                    />
+                  </FormGroup>
                 )}
               />
 
@@ -847,6 +964,16 @@ const Leads = () => {
           )}
         </DialogContent>
       </Dialog>
+
+      {openDelete && (
+        <Confirmation
+          title="Xác nhận xóa"
+          content={renderContentDelete}
+          onConfirm={onHandleDeleteSelfAssigned}
+          onCancel={onCancelDelete}
+          open={openDelete}
+        />
+      )}
     </>
   );
 };
