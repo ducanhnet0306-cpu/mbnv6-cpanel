@@ -2,7 +2,7 @@ import { stringify } from 'query-string';
 import { useApi } from './api';
 
 const CMS_API_URL = process.env.MBNV6_API_URL + '/cms/v1/';
-const LISTING_API_URL = process.env.MBNV6_API_URL + '/listing/v1/';
+const LISTING_API_URL = 'https://localhost:44334/v1/';
 const usePrivateApi = () => useApi(LISTING_API_URL, true);
 const usePublicApi = () => useApi(LISTING_API_URL, false);
 const usePrivateCmsApi = () => useApi(CMS_API_URL, true);
@@ -24,7 +24,7 @@ export const categoryServices = {
     ),
   getCategory: p => usePrivateApi().get(`cpanel/categories/${p.id}`),
   getCategoryConfig: () =>
-    usePrivateApi().get(`cpanel/categories/cpanel/config`),
+    usePrivateApi().post(`cpanel/categories/cpanel/config`),
 
   addCategoryCms: p => usePrivateCmsApi().post(`categories`, p),
   editCategoryCms: p => usePrivateCmsApi().put(`categories/${p.id}`, p),
