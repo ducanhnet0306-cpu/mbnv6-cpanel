@@ -2,7 +2,7 @@ import { stringify } from 'query-string';
 import { useApi } from './api';
 
 const CMS_API_URL = process.env.MBNV6_API_URL + '/cms/v1/';
-const LISTING_API_URL = 'https://localhost:44334/v1/';
+const LISTING_API_URL = process.env.MBNV6_API_URL + '/listing/v1/';
 const usePrivateApi = () => useApi(LISTING_API_URL, true);
 const usePublicApi = () => useApi(LISTING_API_URL, false);
 const usePrivateCmsApi = () => useApi(CMS_API_URL, true);
