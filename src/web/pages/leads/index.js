@@ -510,7 +510,10 @@ const Leads = () => {
   const onHandleDeleteSelfAssigned = () => {
     if (description.length > 0) {
       dispatch(
-        leadsAction.selfAssignedLead.request({ id: itemDelete.id, description })
+        leadsAction.deleteSelfAssignedLead.request({
+          id: itemDelete.id,
+          description
+        })
       );
     } else {
       setValidDescription(true);
