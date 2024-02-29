@@ -16,7 +16,6 @@ import {
 import {
   BackdropLoading,
   ButtonMain,
-  ButtonSecondary,
   Confirmation,
   CustomButton,
   DateFilterForm,
@@ -57,6 +56,7 @@ import RenderCardMobile from 'components/common/card-design';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import LinkCustom from 'components/common/link-custom';
 import { useRouter } from 'next/router';
+import { el } from 'date-fns/locale';
 
 const defaultLimit = 20;
 const defaultSx = { width: 250, background: 'white' };
@@ -119,7 +119,9 @@ const Leads = () => {
     statusLead,
     sourceLead,
     leadByPhone,
-    getSuccess
+    getSuccess,
+    selfAssignedSuccess,
+    deleteSelfAssignedSuccess
   } = useSelector(x => x.lead);
   const { self } = useSelector(state => state.user);
   const { getCpanel } = useSelector(state => state.userCpanel);
@@ -322,6 +324,20 @@ const Leads = () => {
     }
   }, [description]);
 
+  useEffect(() => {
+    const data = getValues();
+    if (deleteSelfAssignedSuccess) {
+      fetchData({ ...data, offset: 0 });
+    }
+  }, [deleteSelfAssignedSuccess]);
+
+  useEffect(() => {
+    const data = getValues();
+    if (selfAssignedSuccess) {
+      fetchData({ ...data, offset: 0 });
+    }
+  }, [selfAssignedSuccess]);
+
   //---------Functions---------
 
   const fetchData = (params, isTotal = true) => {
@@ -497,9 +513,18 @@ const Leads = () => {
   };
 
   const handelDelete = row => {
-    setOpenDelete(true);
+    if (!row.is_converted) {
+      setOpenDelete(true);
+      setValidDescription(false);
+    } else {
+      dispatch(
+        leadsAction.deleteSelfAssignedLead.request({
+          id: row.id,
+          site_id: row.site_id
+        })
+      );
+    }
     setItemDelete(row);
-    setValidDescription(false);
   };
 
   const onCancelDelete = () => {
@@ -518,7 +543,7 @@ const Leads = () => {
           description
         })
       );
-    } else {
+    } else if (description.length === 0) {
       setValidDescription(true);
     }
     setDescription('');
@@ -533,14 +558,18 @@ const Leads = () => {
         spacing={1}
         justifyContent={'flex-end'}
       >
-        <ButtonMain
-          content=" Gán chăm sóc"
-          onClick={() => onHandleSelfAssigned(row)}
-        />
-        <ButtonSecondary
-          content="Xóa chăm sóc"
-          onClick={() => handelDelete(row)}
-        />
+        {row.is_hold == false && (
+          <ButtonMain
+            content=" Gán chăm sóc"
+            onClick={() => onHandleSelfAssigned(row)}
+          />
+        )}
+        {row.assigned_to_id == result?.user_id && row.is_hold == true && (
+          <ButtonMain
+            content="Xóa chăm sóc"
+            onClick={() => handelDelete(row)}
+          />
+        )}
       </Stack>
     );
   };

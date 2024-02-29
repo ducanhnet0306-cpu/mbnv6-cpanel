@@ -26,7 +26,9 @@ export const initialState = {
   leadAddBySale: {
     loading: false,
     message: { ...DEFAULT_MSG }
-  }
+  },
+  selfAssignedSuccess: false,
+  deleteSelfAssignedSuccess: false
 };
 
 export default function leadsReducer(state = initialState, action) {
@@ -425,6 +427,7 @@ export default function leadsReducer(state = initialState, action) {
     case leadsAction.selfAssignedLead.REQUEST: {
       return {
         ...state,
+        selfAssignedSuccess: false,
         loading: true,
         message: { ...DEFAULT_MSG }
       };
@@ -433,6 +436,7 @@ export default function leadsReducer(state = initialState, action) {
     case leadsAction.selfAssignedLead.SUCCESS: {
       return {
         ...state,
+        selfAssignedSuccess: true,
         loading: false,
         message: { type: MSG_TYPES.SUCCESS, content: response.message }
       };
@@ -453,6 +457,7 @@ export default function leadsReducer(state = initialState, action) {
     case leadsAction.deleteSelfAssignedLead.REQUEST: {
       return {
         ...state,
+        deleteSelfAssignedSuccess: false,
         loading: true,
         message: { ...DEFAULT_MSG }
       };
@@ -461,6 +466,7 @@ export default function leadsReducer(state = initialState, action) {
     case leadsAction.deleteSelfAssignedLead.SUCCESS: {
       return {
         ...state,
+        deleteSelfAssignedSuccess: true,
         loading: false,
         message: { type: MSG_TYPES.SUCCESS, content: response.message }
       };
