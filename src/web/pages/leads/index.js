@@ -491,7 +491,9 @@ const Leads = () => {
   };
 
   const onHandleSelfAssigned = row => {
-    dispatch(leadsAction.selfAssignedLead.request({ id: row.id }));
+    dispatch(
+      leadsAction.selfAssignedLead.request({ id: row.id, site_id: row.site_id })
+    );
   };
 
   const handelDelete = row => {
@@ -512,6 +514,7 @@ const Leads = () => {
       dispatch(
         leadsAction.deleteSelfAssignedLead.request({
           id: itemDelete.id,
+          site_id: itemDelete.site_id,
           description
         })
       );
