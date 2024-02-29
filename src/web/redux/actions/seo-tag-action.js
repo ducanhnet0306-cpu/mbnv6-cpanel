@@ -9,6 +9,7 @@ export const seoTagAction = {
   getSeoTag: { ...createRequestTypes('SEO_TAG_GET') },
   addSeoTag: { ...createRequestTypes('SEO_TAG_ADD') },
   putSeoTag: { ...createRequestTypes('SEO_TAG_PUT') },
+  putRefreshTag: { ...createRequestTypes('REFRESH_SEO_TAG_PUT') },
   deleteSeoTag: { ...createRequestTypes('SEO_TAG_DELETE') },
 
   CLEAN_MESSAGE: 'SEO_TAGS_CLEAN_MESSAGE',
@@ -23,6 +24,7 @@ export const seoTagAction = {
         saga.watchGetSeoTag,
         saga.watchAddSeoTag,
         saga.watchPutSeoTag,
+        saga.watchPutRefreshTag,
         saga.watchDeleteSeoTag
       ];
       yield utilAction.watchAll(items);
@@ -45,6 +47,9 @@ export const seoTagAction = {
     },
     *watchPutSeoTag() {
       yield takeEvery(seoTagAction.putSeoTag.REQUEST, putSeoTag);
+    },
+    *watchPutRefreshTag() {
+      yield takeEvery(seoTagAction.putRefreshTag.REQUEST, putRefreshTag);
     },
     *watchDeleteSeoTag() {
       yield takeEvery(seoTagAction.deleteSeoTag.REQUEST, deleteSeoTag);
@@ -75,4 +80,8 @@ const addSeoTag = utilAction.bind(
 const putSeoTag = utilAction.bind(
   seoTagAction.putSeoTag,
   seoTagServices.putSeoTag
+);
+const putRefreshTag = utilAction.bind(
+  seoTagAction.putRefreshTag,
+  seoTagServices.putRefreshTag
 );
