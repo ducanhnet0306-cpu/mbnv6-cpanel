@@ -1,4 +1,4 @@
-export const listing = [
+export const datas = [
   {
     user_id: 0,
     full_name: 'string',

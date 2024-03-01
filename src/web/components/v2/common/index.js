@@ -6,3 +6,4 @@ export * from './title-page';
 export * from './select-filter';
 export * from './filter-button';
 export * from './dialog-filter';
+export * from './text-area';

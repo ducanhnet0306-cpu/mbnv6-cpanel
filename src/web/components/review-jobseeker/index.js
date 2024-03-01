@@ -7,27 +7,25 @@ import {
   V2Table,
   V2TitlePage
 } from 'components/v2/common';
-
 import { useIsMobile } from 'hooks';
 import React, { useEffect, useMemo, useState } from 'react';
-import { listing, total } from './data';
-
 import {
   DATE_RANGE_TYPES,
   JOBSEEKER_REVIEW_TYPE,
-  REFER_TYPES,
   dateOnlyFormat,
   formatDateTime
 } from 'utils';
-
 import { V2Page, V2TopPage } from 'components/v2/layout';
 import { CssText, ImageListing, ImageWrapperListing } from './style';
 import { Controller, useForm } from 'react-hook-form';
 import { Stack } from '@mui/material';
 import V2CustomButton from 'components/v2/common/custom-button';
 import { useRouter } from 'next/router';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { parse, stringify } from 'query-string';
+import { jobseekerAction, jobseekerReviewAction } from 'redux/actions';
+import { toast } from 'react-toastify';
+import { BackdropLoading } from 'components/common';
 
 const defaultSize = 'small';
 const defaultSx = { width: 300, background: 'white' };
@@ -44,6 +42,10 @@ const defaultDate = {
 };
 
 const dateTypes = [
+  {
+    value: 0,
+    label: 'Tất cả'
+  },
   {
     value: 1,
     label: 'Ngày cập nhật'
@@ -66,12 +68,12 @@ const approveTypes = [
 
 const defaultValues = {
   keyword: '',
-  date_type: 1,
+  date_type: 0,
   key_date: DATE_RANGE_TYPES.THIRTY_DAYS,
   start_date: formatDateTime(Date.now(), dateOnlyFormat),
   end_date: formatDateTime(Date.now(), dateOnlyFormat),
-  review_status: JOBSEEKER_REVIEW_TYPE.APPROVED,
-  approve_type: 0,
+  review_status: JOBSEEKER_REVIEW_TYPE.REJECT,
+  approve_status: 1,
   limit: defaultLimit,
   offset: 0
 };
@@ -79,6 +81,11 @@ const ReviewJobseeker = () => {
   const router = useRouter();
   const isMobile = useIsMobile();
   const dispatch = useDispatch();
+
+  const {
+    jobseekers: { list: listing, message, loading },
+    total
+  } = useSelector(state => state.jobseeker);
 
   const [rangeDate, setRangeDate] = useState(defaultDate);
   const [onFilter, setOnFilter] = useState(false);
@@ -95,6 +102,19 @@ const ReviewJobseeker = () => {
     mode: 'onBlur',
     defaultValues: defaultValues
   });
+
+  useEffect(() => {
+    () => dispatch(jobseekerAction.cleanMessageGetListing());
+  }, []);
+
+  //   Message  Listing
+  useEffect(() => {
+    if (message?.content) {
+      const { type, content } = message;
+      toast(content, { type });
+      dispatch(jobseekerAction.cleanMessageGetListing());
+    }
+  }, [message]);
 
   useEffect(() => {
     fetDataLocationHash();
@@ -154,8 +174,30 @@ const ReviewJobseeker = () => {
     setOnFilter(false);
   };
 
-  const handelApprove = () => {};
+  /*   Approve - Reject Jobseeker */
+  const handelApprove = item => {
+    const { user_id } = item;
+    getDetailJobseeker(user_id);
+  };
 
+  const getDetailJobseeker = id => {
+    dispatch(jobseekerReviewAction.getJobseeker.request({ id }));
+
+    router.push(
+      {
+        pathname: '/review-jobseeker/detail',
+        hash: stringify({
+          id
+        })
+      },
+      undefined,
+      {
+        shallow: true
+      }
+    );
+  };
+
+  /* On Change page */
   const onPageChange = () => {
     const params = getValues();
     return v => fetchData(params, (v - 1) * defaultLimit, defaultLimit);
@@ -169,7 +211,13 @@ const ReviewJobseeker = () => {
       offset,
       limit
     };
-    console.log('params >>>', params);
+
+    if (watch('review_status') === JOBSEEKER_REVIEW_TYPE.REJECT) {
+      delete params.approve_status;
+    }
+
+    dispatch(jobseekerAction.getJobseekers.request(params));
+    dispatch(jobseekerAction.getJobseekersTotal.request(params));
   };
 
   const renderAction = item => {
@@ -184,7 +232,6 @@ const ReviewJobseeker = () => {
 
   const columns = [
     { id: 'index', label: 'STT', minWidth: 30 },
-
     {
       id: 'full_name',
       label: 'Tên ứng viên',
@@ -250,6 +297,7 @@ const ReviewJobseeker = () => {
     );
   };
 
+  /* Filter for Review status */
   const filterType = useMemo(() => {
     return (
       <Stack direction={onFilter ? 'column' : 'row'} spacing={2}>
@@ -262,20 +310,19 @@ const ReviewJobseeker = () => {
           size={defaultSize}
         />
 
-        <V2SelectFilter
-          label="Loại hồ sơ"
-          value={watch('approve_type') || ''}
-          dataSource={approveTypes}
-          onChange={v => setValue('approve_type', v)}
-          sx={defaultSx}
-          size={defaultSize}
-          disabled={
-            !(watch('review_status') === JOBSEEKER_REVIEW_TYPE.APPROVED)
-          }
-        />
+        {watch('review_status') === JOBSEEKER_REVIEW_TYPE.APPROVED && (
+          <V2SelectFilter
+            label="Loại hồ sơ"
+            value={watch('approve_status') || ''}
+            dataSource={approveTypes}
+            onChange={v => setValue('approve_status', v)}
+            sx={defaultSx}
+            size={defaultSize}
+          />
+        )}
       </Stack>
     );
-  }, [watch('approve_type'), watch('review_status'), isMobile, onFilter]);
+  }, [watch('approve_status'), watch('review_status'), isMobile, onFilter]);
 
   const renderFilter = () => {
     return (
@@ -319,16 +366,20 @@ const ReviewJobseeker = () => {
 
   const renderListing = useMemo(() => {
     return (
-      <Stack sx={{ marginTop: '10px' }}>
-        <V2Table
-          count={Math.ceil(total / defaultLimit)}
-          page={1 + Math.floor(watch('offset') / defaultLimit)}
-          onPageChange={onPageChange()}
-          total={total}
-          columns={columns}
-          rows={listing}
-        />
-      </Stack>
+      <>
+        {listing.length > 0 && (
+          <Stack sx={{ marginTop: '10px' }}>
+            <V2Table
+              count={Math.ceil(total / defaultLimit)}
+              page={1 + Math.floor(watch('offset') / defaultLimit)}
+              onPageChange={onPageChange()}
+              total={total}
+              columns={columns}
+              rows={listing}
+            />
+          </Stack>
+        )}
+      </>
     );
   }, [listing, total, watch('offset')]);
 
@@ -344,10 +395,11 @@ const ReviewJobseeker = () => {
   };
   return (
     <>
-      <V2Page title="Duyệt hồ sơ ứng viên">
+      <V2Page title="Hồ sơ ứng viên">
+        <BackdropLoading loading={loading} />
         <form onSubmit={handleSubmit(onSubmit)}>
           <V2TopPage>
-            <V2TitlePage description="Duyệt hồ sơ ứng viên" />
+            <V2TitlePage description="Hồ sơ ứng viên" />
             {renderFilterSearch()}
           </V2TopPage>
           {isMobile && (
@@ -358,7 +410,6 @@ const ReviewJobseeker = () => {
 
           {!isMobile && !onFilter && <>{renderFilter()}</>}
         </form>
-
         {renderListing}
       </V2Page>
 

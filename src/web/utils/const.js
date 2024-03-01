@@ -371,6 +371,8 @@ export const LOYALTY_REDEEM_TYPE = {
 };
 
 export const JOBSEEKER_REVIEW_TYPE = {
-  APPROVED: 1001,
-  REJECT: 1002
+  /* Đã duyệt */
+  APPROVED: 1,
+  /* Chưa duyệt */
+  REJECT: 2
 };
