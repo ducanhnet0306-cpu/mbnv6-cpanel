@@ -8,24 +8,17 @@ export const ImageWrapperListing = styled.div`
     max-width: 100%;
     height: 100%;
   }
-  ${props => {
-    switch (props.$imgSmall) {
-      case 'link':
-        return css`
-          height: 200px;
-          width: 200px;
-        `;
-      default:
-        return css`
-          height: 100px;
-          width: 100px;
-        `;
-    }
-  }}
+  height: 100px;
+  width: 100px;
 `;
 
 export const ImageListing = styled.img`
   max-width: 100%;
   height: 100%;
   object-fit: cover;
+  border-radius: 8px;
+`;
+
+export const CssText = styled.div`
+  color: #6cabff;
 `;

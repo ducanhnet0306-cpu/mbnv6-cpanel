@@ -14,7 +14,7 @@ const V2FilterButton = props => {
           color: 'black',
           border: '1px solid rgba(0, 0, 0, 0.23)',
           width: 'fit-content',
-          minHeight: '34px',
+          minHeight: '40px',
           ':hover': {
             background: 'white',
             color: 'black'

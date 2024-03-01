@@ -25,7 +25,7 @@ export const CssTextField = styled(TextField)`
     ${BorderRadiusInput}
     ${HeightInputBase}
     .MuiOutlinedInput-input {
-      ${HeightInputBase}
+      padding-right: 30px;
       ${props => {
         switch (props.$cssInput) {
           case 'search':
@@ -33,18 +33,12 @@ export const CssTextField = styled(TextField)`
               padding-right: 35px;
             `;
         }
-      }}
+      }};
     }
   }
 `;
 
 export const CssIconButton = styled(IconButton)`
-  position: absolute;
-  right: 30px;
-  ${({ isMobile }) =>
-    isMobile &&
-    css`
-      position: relative;
-      right: 35px;
-    `}
+  position: relative;
+  right: 35px;
 `;

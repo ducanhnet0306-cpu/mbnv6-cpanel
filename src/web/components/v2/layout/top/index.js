@@ -20,5 +20,5 @@ const V2TopPage = ({ children }) => {
   );
 };
 
-V2TopPage.PropTypes = PropTypes;
+V2TopPage.PropTypes = propTypes;
 export { V2TopPage };

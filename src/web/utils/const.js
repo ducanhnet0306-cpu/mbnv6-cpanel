@@ -369,3 +369,8 @@ export const LOYALTY_REDEEM_TYPE = {
   /*   Mã thưởng  */
   BONUS_CODE: 2
 };
+
+export const JOBSEEKER_REVIEW_TYPE = {
+  APPROVED: 1001,
+  REJECT: 1002
+};

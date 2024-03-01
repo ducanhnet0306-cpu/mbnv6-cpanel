@@ -1,35 +1,25 @@
-import { IconButton, Stack, TextField } from '@mui/material';
+import { onlyNumeric } from 'utils';
 import PropTypes from 'prop-types';
 import { forwardRef } from 'react';
-import styled from 'styled-components';
-import {
-  CssBox,
-  CssContent,
-  CssIconButton,
-  CssStack,
-  CssTextField
-} from './style';
-
 import SearchIcon from '@mui/icons-material/Search';
+import { CssContent, CssIconButton, CssTextField } from './style';
 import { useIsMobile } from 'hooks';
 
 const propTypes = {
   onChange: PropTypes.func,
   onEnter: PropTypes.func,
   loading: PropTypes.bool,
-  label: PropTypes.string,
-  sx: PropTypes.object,
-  size: PropTypes.string,
-  search: PropTypes.bool,
-  isMobile: PropTypes.bool
+  allow11Digits: PropTypes.bool,
+  searh: PropTypes.bool,
+  isPhone: PropTypes.bool
 };
 
 const defaultProps = {
   onChange: () => void 0,
   onEnter: () => void 0,
-  label: '',
+  label: 'Số điện thoại',
   loading: false,
-  search: false
+  allow11Digits: false
 };
 
 export const V2Input = forwardRef((props, ref) => {
@@ -37,17 +27,20 @@ export const V2Input = forwardRef((props, ref) => {
     onChange,
     loading,
     disabled,
+    allow11Digits,
     onEnter,
-    label,
-    sx,
     search,
+    isPhone,
     ...otherProps
   } = props;
+
   const isMobile = useIsMobile();
 
   const changeValueHandler = e => {
-    const { value } = e.target;
-    if (value == '') {
+    if (isPhone && (value == '' || onlyNumeric.test(value))) {
+      onChange(e);
+    } else {
+      const { value } = e.target;
       onChange(e);
     }
   };
@@ -60,23 +53,24 @@ export const V2Input = forwardRef((props, ref) => {
   };
 
   return (
-    <CssContent isMobile={isMobile}>
-      <CssTextField
-        {...otherProps}
-        ref={ref}
-        label={label}
-        onChange={changeValueHandler}
-        onKeyPress={onKeyPress}
-        sx={sx}
-        disabled={loading || disabled}
-        $cssInput={search && 'search'}
-      />
-      {search && (
-        <CssIconButton type="button" aria-label="search" isMobile={isMobile}>
-          <SearchIcon />
-        </CssIconButton>
-      )}
-    </CssContent>
+    <>
+      <CssContent isMobile={isMobile}>
+        <CssTextField
+          {...otherProps}
+          ref={ref}
+          onChange={changeValueHandler}
+          onKeyPress={onKeyPress}
+          inputProps={isPhone && { maxLength: allow11Digits ? 11 || 10 : 10 }}
+          disabled={loading || disabled}
+          $cssInput={search && 'search'}
+        />
+        {search && (
+          <CssIconButton type="submit" aria-label="search" isMobile={isMobile}>
+            <SearchIcon />
+          </CssIconButton>
+        )}
+      </CssContent>
+    </>
   );
 });
 

@@ -4,15 +4,12 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
-  FormControl,
   Stack,
-  TextField,
   Typography
 } from '@mui/material';
 import { useIsMobile } from 'hooks';
 import PropTypes from 'prop-types';
 import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
-import V2CustomButton from '../custom-button';
 import styled from 'styled-components';
 
 const CssDialogContent = styled(DialogContent)`
@@ -20,10 +17,11 @@ const CssDialogContent = styled(DialogContent)`
     padding-top: 10px;
   }
 `;
-const defaultSize = 'small';
-const defaultSx = { width: 250, background: 'white' };
-const defaultSxMax = { width: 500, background: 'white' };
-const defaultLimit = 100;
+const CssDialog = styled(Dialog)`
+  .MuiPaper-root {
+    border-radius: 20px;
+  }
+`;
 
 const propTypes = {
   openModal: PropTypes.bool,
@@ -32,7 +30,8 @@ const propTypes = {
   onConfirm: PropTypes.func,
   dialogContent: PropTypes.element,
   title: PropTypes.string,
-  contentButton: PropTypes.string
+  contentButton: PropTypes.string,
+  dialogActions: PropTypes.func
 };
 
 const V2DialogFilter = props => {
@@ -43,11 +42,12 @@ const V2DialogFilter = props => {
     dialogContent,
     title,
     onConfirm,
-    contentButton
+    contentButton,
+    dialogActions
   } = props;
   const isMobile = useIsMobile();
   return (
-    <Dialog
+    <CssDialog
       fullWidth={isMobile ? false : true}
       fullScreen={isMobile ? true : false}
       scroll="body"
@@ -92,16 +92,11 @@ const V2DialogFilter = props => {
 
         <CssDialogContent>{dialogContent}</CssDialogContent>
 
-        <DialogActions sx={{ justifyContent: 'center' }}>
-          <V2CustomButton
-            content={contentButton ? contentButton : 'Áp dụng'}
-            width={!isMobile ? defaultSxMax.width : defaultSx.width}
-            onClick={onConfirm}
-            sx={{ borderRadius: '24px' }}
-          />
+        <DialogActions sx={{ justifyContent: 'center', padding: '10px 0' }}>
+          {dialogActions}
         </DialogActions>
       </Stack>
-    </Dialog>
+    </CssDialog>
   );
 };
 V2DialogFilter.propTypes = propTypes;

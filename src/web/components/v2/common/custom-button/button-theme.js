@@ -12,9 +12,9 @@ const buttonSm = {
   fontWeight: 400,
   fontSize: '14px',
   lineHeight: '16px',
-  background: '#0671CA',
+  background: '#1F7CF7',
   '&:hover': {
-    background: '#0A5999'
+    background: '#0671CA'
   },
   color: '#FFFFFF',
   textTransform: 'none'

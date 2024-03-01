@@ -26,7 +26,7 @@ const StyledTableCell = styled(TableCell)(({}) => ({
     textTransform: 'none',
     fontWeight: 700,
     fontSize: 12,
-    color: '#717375'
+    color: '#000000'
   }
 }));
 
