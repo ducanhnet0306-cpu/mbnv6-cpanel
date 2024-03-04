@@ -181,8 +181,6 @@ const ReviewJobseeker = () => {
   };
 
   const getDetailJobseeker = id => {
-    dispatch(jobseekerReviewAction.getJobseeker.request({ id }));
-
     router.push(
       {
         pathname: '/review-jobseeker/detail',

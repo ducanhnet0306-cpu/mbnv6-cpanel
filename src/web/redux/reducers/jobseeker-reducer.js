@@ -2,7 +2,7 @@ import { jobseekerAction } from 'redux/actions';
 import { DEFAULT_MSG, MSG_TYPES } from 'utils';
 export const datas = [
   {
-    user_id: 0,
+    user_id: 1,
     full_name: 'string',
     avatar: 'https://i.postimg.cc/NLnvH4hx/SonTung.png',
     updated: '2024-03-01T02:57:29.386Z',

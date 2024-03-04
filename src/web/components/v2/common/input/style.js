@@ -13,7 +13,6 @@ export const CssContent = styled.div`
     css`
       align-items: center;
       justify-content: center;
-      padding-left: 37px;
     `}
 `;
 
@@ -40,5 +39,5 @@ export const CssTextField = styled(TextField)`
 
 export const CssIconButton = styled(IconButton)`
   position: relative;
-  right: 35px;
+  right: 38px;
 `;

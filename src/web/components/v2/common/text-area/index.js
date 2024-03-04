@@ -15,10 +15,12 @@ V2Textarea.defaultProps = {
 
 const TextareaWrapper = styled(TextField)`
   width: ${props => props.width || '300px'};
+  & .MuiOutlinedInput-root {
+    ${BorderRadiusInput}
+  }
   & .MuiOutlinedInput-input {
     resize: both;
     width: ${props => props.width || '500px'};
-    ${BorderRadiusInput}
   }
 `;
 

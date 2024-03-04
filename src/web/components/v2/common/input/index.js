@@ -11,13 +11,14 @@ const propTypes = {
   loading: PropTypes.bool,
   allow11Digits: PropTypes.bool,
   searh: PropTypes.bool,
-  isPhone: PropTypes.bool
+  isPhone: PropTypes.bool,
+  maxLength: PropTypes.number
 };
 
 const defaultProps = {
   onChange: () => void 0,
   onEnter: () => void 0,
-  label: 'Số điện thoại',
+  label: '',
   loading: false,
   allow11Digits: false
 };
@@ -31,6 +32,7 @@ export const V2Input = forwardRef((props, ref) => {
     onEnter,
     search,
     isPhone,
+    maxLength,
     ...otherProps
   } = props;
 
@@ -60,7 +62,11 @@ export const V2Input = forwardRef((props, ref) => {
           ref={ref}
           onChange={changeValueHandler}
           onKeyPress={onKeyPress}
-          inputProps={isPhone && { maxLength: allow11Digits ? 11 || 10 : 10 }}
+          inputProps={
+            isPhone
+              ? { maxLength: allow11Digits ? 11 || 10 : 10 }
+              : { maxLength: maxLength }
+          }
           disabled={loading || disabled}
           $cssInput={search && 'search'}
         />
