@@ -376,3 +376,12 @@ export const JOBSEEKER_REVIEW_TYPE = {
   /* Chưa duyệt */
   REJECT: 2
 };
+
+export const ProcessState = {
+  /* Đang chờ duyệt */
+  WAITING: 1000,
+  /* Đã được duyệt */
+  APPROVED: 1001,
+  /* Vi phạm */
+  REJECT: 1002
+};

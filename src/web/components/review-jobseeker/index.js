@@ -13,6 +13,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   DATE_RANGE_TYPES,
   JOBSEEKER_REVIEW_TYPE,
+  ProcessState,
   dateOnlyFormat,
   formatDateTime
 } from 'utils';
@@ -65,15 +66,6 @@ const approveTypes = [
   { label: 'Hợp lệ', value: 1 },
   { label: 'Không hợp lệ', value: 2 }
 ];
-
-const ProcessState = {
-  /* Đang chờ duyệt */
-  WAITING: 1000,
-  /* Đã được duyệt */
-  APPROVED: 1001,
-  /* Vi phạm */
-  REJECT: 1002
-};
 
 const defaultValues = {
   keyword: '',
@@ -230,10 +222,8 @@ const ReviewJobseeker = () => {
 
   const renderAction = item => {
     const { process_state } = item;
-    console.log(' ProcessState[process_state] >>', ProcessState[process_state]);
     const title =
       process_state === ProcessState.WAITING ? 'Duyệt' : 'Duyệt lại';
-
     return (
       <V2CustomButton
         content={title}

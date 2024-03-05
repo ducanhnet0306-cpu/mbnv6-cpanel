@@ -1,23 +1,18 @@
 import {
   Checkbox,
-  Divider,
   FormControlLabel,
-  FormGroup,
-  IconButton,
   Radio,
   RadioGroup,
-  Stack,
-  TextField
+  Stack
 } from '@mui/material';
 import {
   V2BackdropLoading,
-  V2IconButton,
   V2Input,
   V2Textarea,
   V2TitlePage
 } from 'components/v2/common';
 import { V2Box, V2Page, V2TopPage } from 'components/v2/layout';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   CssButtonConform,
   CssContentTitle,
@@ -37,7 +32,7 @@ import { useRouter } from 'next/router';
 import { parse } from 'query-string';
 import { jobseekerReviewAction } from 'redux/actions';
 import { toast } from 'react-toastify';
-import { MSG_TYPES } from 'utils';
+import { MSG_TYPES, ProcessState } from 'utils';
 
 const defaultSize = 'small';
 const defaultSx = { width: 300, background: 'white' };
@@ -176,7 +171,6 @@ const ReviewJobSeekerDetail = () => {
   }, [watch('is_approve')]);
 
   /* Set data for jobseeker  */
-
   useEffect(() => {
     initValueForJobseeker();
   }, [jobseeker, reviewId]);
@@ -189,6 +183,11 @@ const ReviewJobSeekerDetail = () => {
     setValue('skills', jobseeker?.skills);
     setValue('experiences', jobseeker?.experiences);
     setErrorDataWithErrorMess();
+    if (jobseeker?.process_state === ProcessState.WAITING) {
+      setValue('is_approve', RadioValue.APPROVED);
+    } else {
+      setValue('is_approve', RadioValue.REJECT);
+    }
   };
 
   const setErrorDataWithErrorMess = () => {
