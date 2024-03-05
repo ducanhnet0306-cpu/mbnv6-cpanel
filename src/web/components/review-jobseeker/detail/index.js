@@ -427,7 +427,7 @@ const ReviewJobSeekerDetail = () => {
   }, [watch('full_name')]);
 
   const avatarContent = useMemo(() => {
-    const avatar = 'https://i.postimg.cc/NLnvH4hx/SonTung.png';
+    const { avatar } = jobseeker;
     return (
       <ImageWrapperListing isMobile={isMobile}>
         {avatar === '' ? (

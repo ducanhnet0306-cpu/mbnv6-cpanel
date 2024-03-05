@@ -1,4 +1,5 @@
 import {
+  V2BackdropLoading,
   V2DateFilter,
   V2DialogFilter,
   V2FilterButton,
@@ -7,7 +8,7 @@ import {
   V2Table,
   V2TitlePage
 } from 'components/v2/common';
-import { useIsMobile } from 'hooks';
+import { useGetUsernameById, useIsMobile } from 'hooks';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   DATE_RANGE_TYPES,
@@ -23,9 +24,8 @@ import V2CustomButton from 'components/v2/common/custom-button';
 import { useRouter } from 'next/router';
 import { useDispatch, useSelector } from 'react-redux';
 import { parse, stringify } from 'query-string';
-import { jobseekerAction, jobseekerReviewAction } from 'redux/actions';
+import { jobseekerAction } from 'redux/actions';
 import { toast } from 'react-toastify';
-import { BackdropLoading } from 'components/common';
 
 const defaultSize = 'small';
 const defaultSx = { width: 300, background: 'white' };
@@ -66,6 +66,15 @@ const approveTypes = [
   { label: 'Không hợp lệ', value: 2 }
 ];
 
+const ProcessState = {
+  /* Đang chờ duyệt */
+  WAITING: 1000,
+  /* Đã được duyệt */
+  APPROVED: 1001,
+  /* Vi phạm */
+  REJECT: 1002
+};
+
 const defaultValues = {
   keyword: '',
   date_type: 0,
@@ -81,6 +90,7 @@ const ReviewJobseeker = () => {
   const router = useRouter();
   const isMobile = useIsMobile();
   const dispatch = useDispatch();
+  const getUsernameById = useGetUsernameById();
 
   const {
     jobseekers: { list: listing, message, loading },
@@ -219,9 +229,14 @@ const ReviewJobseeker = () => {
   };
 
   const renderAction = item => {
+    const { process_state } = item;
+    console.log(' ProcessState[process_state] >>', ProcessState[process_state]);
+    const title =
+      process_state === ProcessState.WAITING ? 'Duyệt' : 'Duyệt lại';
+
     return (
       <V2CustomButton
-        content="Duyệt"
+        content={title}
         onClick={() => handelApprove(item)}
         sx={{ padding: '0 20px' }}
       />
@@ -259,15 +274,23 @@ const ReviewJobseeker = () => {
       id: 'updated',
       label: 'Thời gian cập nhật',
       minWidth: 120,
-      align: 'left'
+      align: 'left',
+      render: row => <>{formatDateTime(row?.updated)}</>
     },
     {
-      id: 'review_by_name',
+      id: 'processed_by',
       label: 'Người duyệt',
       minWidth: 150,
-      align: 'left'
+      align: 'left',
+      render: row => getUsernameById(row?.processed_by)
     },
-    { id: 'review_at', label: 'Thời gian duyệt', minWidth: 120, align: 'left' },
+    {
+      id: 'processed_at',
+      label: 'Thời gian duyệt',
+      minWidth: 120,
+      align: 'left',
+      render: row => <>{formatDateTime(row?.processed_at)}</>
+    },
     {
       id: 'fn',
       label: 'Thao tác',
@@ -394,7 +417,7 @@ const ReviewJobseeker = () => {
   return (
     <>
       <V2Page title="Hồ sơ ứng viên">
-        <BackdropLoading loading={loading} />
+        <V2BackdropLoading loading={loading} />
         <form onSubmit={handleSubmit(onSubmit)}>
           <V2TopPage>
             <V2TitlePage description="Hồ sơ ứng viên" />

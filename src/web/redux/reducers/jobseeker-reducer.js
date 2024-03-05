@@ -1,75 +1,5 @@
 import { jobseekerAction } from 'redux/actions';
 import { DEFAULT_MSG, MSG_TYPES } from 'utils';
-export const datas = [
-  {
-    user_id: 1,
-    full_name: 'string',
-    avatar: 'https://i.postimg.cc/NLnvH4hx/SonTung.png',
-    updated: '2024-03-01T02:57:29.386Z',
-    review_by_name: 'string',
-    review_at: '2024-03-01T02:57:29.386Z',
-    updated_display: 'string',
-    review_display: 'string',
-    phone: 'string'
-  },
-  {
-    user_id: 0,
-    full_name: 'string',
-    avatar: 'https://i.postimg.cc/NLnvH4hx/SonTung.png',
-    updated: '2024-03-01T02:57:29.386Z',
-    review_by_name: 'string',
-    review_at: '2024-03-01T02:57:29.386Z',
-    updated_display: 'string',
-    review_display: 'string',
-    phone: 'string'
-  },
-  {
-    user_id: 0,
-    full_name: 'string',
-    avatar: 'https://i.postimg.cc/NLnvH4hx/SonTung.png',
-    updated: '2024-03-01T02:57:29.386Z',
-    review_by_name: 'string',
-    review_at: '2024-03-01T02:57:29.386Z',
-    updated_display: 'string',
-    review_display: 'string',
-    phone: 'string'
-  },
-  {
-    user_id: 0,
-    full_name: 'string',
-    avatar: 'https://i.postimg.cc/NLnvH4hx/SonTung.png',
-    updated: '2024-03-01T02:57:29.386Z',
-    review_by_name: 'string',
-    review_at: '2024-03-01T02:57:29.386Z',
-    updated_display: 'string',
-    review_display: 'string',
-    phone: 'string'
-  },
-  {
-    user_id: 0,
-    full_name: 'string',
-    avatar: 'https://i.postimg.cc/NLnvH4hx/SonTung.png',
-    updated: '2024-03-01T02:57:29.386Z',
-    review_by_name: 'string',
-    review_at: '2024-03-01T02:57:29.386Z',
-    updated_display: 'string',
-    review_display: 'string',
-    phone: 'string'
-  },
-  {
-    user_id: 0,
-    full_name: 'string',
-    avatar: 'https://i.postimg.cc/NLnvH4hx/SonTung.png',
-    updated: '2024-03-01T02:57:29.386Z',
-    review_by_name: 'string',
-    review_at: '2024-03-01T02:57:29.386Z',
-    updated_display: 'string',
-    review_display: 'string',
-    phone: 'string'
-  }
-];
-
-export const totaldata = 20;
 
 export const initialState = {
   jobseekers: {
@@ -108,11 +38,11 @@ function jobseekerReducer(state = initialState, action) {
       return {
         ...state,
         jobseekers: {
-          list: datas,
+          list: [],
           loading: false,
           message: {
             type: MSG_TYPES.ERROR,
-            content: 'Fail listing'
+            content: error?.message
           }
         }
       };
@@ -140,7 +70,7 @@ function jobseekerReducer(state = initialState, action) {
     case jobseekerAction.getJobseekersTotal.FAILURE:
       return {
         ...state,
-        total: totaldata
+        total: 0
       };
     default:
       return state;

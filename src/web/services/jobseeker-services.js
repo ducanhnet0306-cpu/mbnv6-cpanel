@@ -1,7 +1,7 @@
 import { stringify } from 'query-string';
 import { useApi } from './api';
 
-const JOB_API_URL = process.env.MBNV6_API_URL + '/v1/cpanel/';
+const JOB_API_URL = process.env.MBNV6_API_URL + '/job/v1/cpanel/';
 
 const usePrivateApi = () => useApi(JOB_API_URL, true);
 
