@@ -24,7 +24,7 @@ export const categoryServices = {
     ),
   getCategory: p => usePrivateApi().get(`cpanel/categories/${p.id}`),
   getCategoryConfig: () =>
-    usePrivateApi().get(`cpanel/categories/cpanel/config`),
+    usePrivateApi().post(`cpanel/categories/cpanel/config`),
 
   addCategoryCms: p => usePrivateCmsApi().post(`categories`, p),
   editCategoryCms: p => usePrivateCmsApi().put(`categories/${p.id}`, p),
