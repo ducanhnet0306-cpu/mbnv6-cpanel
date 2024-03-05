@@ -85,14 +85,6 @@ export const CssButtonConform = styled(Button)`
   }
 `;
 
-export const CssIconButton = styled(IconButton)`
-  &.MuiButtonBase-root:hover {
-    border-width: 1px;
-    background-color: transparent;
-    color: #000000;
-  }
-`;
-
 export const CssStackError = styled(Stack)`
   background-color: #ffe9e9;
   border-radius: 8px;
@@ -106,4 +98,11 @@ export const CssStackError = styled(Stack)`
   span {
     font-size: 12px;
   }
+`;
+
+export const CssTittle = styled.div`
+  font-size: 12px;
+  color: #000000;
+  font-weight: bold;
+  padding-left: 8px;
 `;

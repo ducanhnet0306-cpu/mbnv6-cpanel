@@ -1,11 +1,6 @@
 import Head from 'next/head';
 import React from 'react';
-import PropTypes from 'prop-types';
 
-const propTypes = {
-  title: PropTypes.string,
-  children: PropTypes.element
-};
 const V2Page = ({ title, children }) => {
   return (
     <>
@@ -16,6 +11,5 @@ const V2Page = ({ title, children }) => {
     </>
   );
 };
-V2Page.propTypes = propTypes;
 
 export { V2Page };

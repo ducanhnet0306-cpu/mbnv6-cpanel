@@ -10,21 +10,21 @@ import {
   TextField
 } from '@mui/material';
 import {
+  V2BackdropLoading,
   V2IconButton,
   V2Input,
   V2Textarea,
   V2TitlePage
 } from 'components/v2/common';
 import { V2Box, V2Page, V2TopPage } from 'components/v2/layout';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  CssButton,
   CssButtonConform,
   CssContentTitle,
-  CssIconButton,
   CssStackError,
   CssSubTitle,
   CssTitle,
+  CssTittle,
   CssToError,
   ImageListing,
   ImageWrapperListing
@@ -36,9 +36,8 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useRouter } from 'next/router';
 import { parse } from 'query-string';
 import { jobseekerReviewAction } from 'redux/actions';
-import * as yup from 'yup';
-import AddIcon from '@mui/icons-material/Add';
-import RemoveIcon from '@mui/icons-material/Remove';
+import { toast } from 'react-toastify';
+import { MSG_TYPES } from 'utils';
 
 const defaultSize = 'small';
 const defaultSx = { width: 300, background: 'white' };
@@ -85,9 +84,11 @@ const ReviewJobSeekerDetail = () => {
   const isMobile = useIsMobile();
   const router = useRouter();
   const dispatch = useDispatch();
-  const { jobseeker, configErrors } = useSelector(
-    state => state.jobseekerReview
-  );
+  const {
+    jobseeker,
+    configErrors,
+    review: { loading, message }
+  } = useSelector(state => state.jobseekerReview);
 
   const [errorsName, setErrorsName] = useState([]);
   const [errorsAvatar, setErrorsAvatar] = useState([]);
@@ -110,26 +111,64 @@ const ReviewJobSeekerDetail = () => {
     defaultValues: defaultValues
   });
 
-  const { fields, append, prepend, remove, swap, move, insert } = useFieldArray(
+  const { fields } = useFieldArray({
+    control,
+    name: 'experiences'
+  });
+
+  const listValues = [
     {
-      control,
-      name: 'experiences'
+      key: ListName.NAME,
+      value: errorsName,
+      setArray: value => setErrorsName(value)
+    },
+    {
+      key: ListName.AVATAR,
+      value: errorsAvatar,
+      setArray: value => setErrorsAvatar(value)
+    },
+    {
+      key: ListName.SKILLS,
+      value: errorsSkill,
+      setArray: value => setErrorsSkill(value)
+    },
+
+    {
+      key: ListName.EXPERIENCES,
+      value: errorsOldComp,
+      setArray: value => setErrorsOldComp(value)
     }
-  );
+  ];
 
   /* Get id jobseeker  */
   const { id: reviewId } = parse(location.hash);
 
   useEffect(() => {
     if (reviewId) {
-      dispatch(jobseekerReviewAction.getJobseeker.request({ id: reviewId }));
+      getJobseekerInfo();
     }
   }, [reviewId]);
+
+  //   Message  Review
+  useEffect(() => {
+    if (message?.content) {
+      const { type, content } = message;
+      toast(content, { type });
+      dispatch(jobseekerReviewAction.cleanMessageReview());
+      if (message.type === MSG_TYPES.SUCCESS) {
+        getJobseekerInfo();
+      }
+    }
+  }, [message]);
 
   useEffect(() => {
     if (watch('is_approve') === RadioValue.REJECT) {
       /* Get list of config  if Reject jobseeker*/
       dispatch(jobseekerReviewAction.getListOfConfig.request());
+      const haveErrorMess = checkReviewWithErrorMess();
+      if (haveErrorMess) {
+        initValueForJobseeker();
+      }
     } else if (watch('is_approve') == RadioValue.APPROVED) {
       /*   Reset all Error if select Radio Approved */
       resetAllError();
@@ -139,13 +178,48 @@ const ReviewJobSeekerDetail = () => {
   /* Set data for jobseeker  */
 
   useEffect(() => {
+    initValueForJobseeker();
+  }, [jobseeker, reviewId]);
+
+  const initValueForJobseeker = () => {
     setValue('phone', jobseeker?.phone);
     setValue('full_name', jobseeker?.full_name);
     setValue('email', jobseeker?.email);
     setValue('avatar', jobseeker?.avatar);
     setValue('skills', jobseeker?.skills);
     setValue('experiences', jobseeker?.experiences);
-  }, [jobseeker, reviewId]);
+    setErrorDataWithErrorMess();
+  };
+
+  const setErrorDataWithErrorMess = () => {
+    const { error_message } = jobseeker;
+
+    let errorObject = {};
+    listValues.map(item => {
+      if (error_message?.hasOwnProperty(item.key)) {
+        errorObject[item.key] = error_message[item.key];
+      }
+    });
+    setErrorData(errorObject);
+  };
+
+  /**
+   *
+   * @returns true if have error_message
+   */
+  const checkReviewWithErrorMess = () => {
+    const { error_message } = jobseeker;
+    const result = listValues?.some(
+      item =>
+        error_message?.hasOwnProperty(item.key) &&
+        error_message[`${item.key}`]?.length > 0
+    );
+    return result;
+  };
+
+  const getJobseekerInfo = () => {
+    dispatch(jobseekerReviewAction.getJobseeker.request({ id: reviewId }));
+  };
 
   const resetAllError = () => {
     setErrorsName([]);
@@ -153,73 +227,31 @@ const ReviewJobSeekerDetail = () => {
     setErrorsSkill([]);
     setErrorsOldComp([]);
     setErrorCurrent([]);
-  };
-  /* Add field for experiences */
-  const handleAddPldComp = () => {
-    const index = +watch('experiences').length;
-    insert(index, experiencesForm);
-  };
-  /* Remove field for experiences */
-  const handleRemovePldComp = () => {
-    const index = +watch('experiences').length - 1;
-    remove(index);
+    setErrorData({});
   };
 
   /*  Set list error for type selected*/
   const getErrorText = type => {
     setErrorCurrent(type);
-
-    /* List error for full_name */
     if (configErrors?.review_text_error?.length > 0) {
-      const newList = changeDataErrors(configErrors.review_text_error);
-      const errorDesCurrent = errorData?.full_name;
-      if (type === ListName.NAME) {
-        if (errorDesCurrent?.length > 0) {
-          const listCompared = getListCompareWithErrorData(
-            newList,
-            errorDesCurrent
-          );
-          setErrorsName(listCompared);
-        } else {
-          setErrorsName(newList);
+      listValues?.forEach(item => {
+        const newList = changeDataErrors(configErrors.review_text_error);
+        const errorDesCurrent = errorData[`${item.key}`];
+        if (type === item.key) {
+          if (errorDesCurrent?.length > 0) {
+            const listCompared = getListCompareWithErrorData(
+              newList,
+              errorDesCurrent
+            );
+            item.setArray(listCompared);
+          } else {
+            item.setArray(newList);
+          }
         }
-      }
-    }
-
-    /* List error for skills */
-    if (configErrors?.review_text_error?.length > 0) {
-      const newList = changeDataErrors(configErrors.review_text_error);
-      const errorDesCurrent = errorData?.skills;
-      if (type === ListName.SKILLS) {
-        if (errorDesCurrent?.length > 0) {
-          const listCompared = getListCompareWithErrorData(
-            newList,
-            errorDesCurrent
-          );
-          setErrorsSkill(listCompared);
-        } else {
-          setErrorsSkill(newList);
-        }
-      }
-    }
-
-    /* List error for experiences */
-    if (configErrors?.review_text_error?.length > 0) {
-      const newList = changeDataErrors(configErrors.review_text_error);
-      const errorDesCurrent = errorData?.experiences;
-      if (type === ListName.EXPERIENCES) {
-        if (errorDesCurrent?.length > 0) {
-          const listCompared = getListCompareWithErrorData(
-            newList,
-            errorDesCurrent
-          );
-          setErrorsOldComp(listCompared);
-        } else {
-          setErrorsOldComp(newList);
-        }
-      }
+      });
     }
   };
+
   /**
    *
    * @param {*} arrayByType type "text" or "image"
@@ -227,26 +259,42 @@ const ReviewJobSeekerDetail = () => {
    * @returns
    */
   const getListCompareWithErrorData = (arrayByType, array) => {
-    const listCompare = arrayByType.map(item => {
+    const listCompare = arrayByType?.map(item => {
       const hadId = array?.filter(i => item.id === i.id);
       return hadId.length > 0
-        ? { ...item, isSelect: true, desc: hadId[0]?.desc }
+        ? {
+            ...item,
+            isSelect: true,
+            desc: hadId[0]?.desc ? hadId[0]?.desc : ''
+          }
         : item;
     });
     return listCompare;
   };
 
-  /* Set list error for image */
+  /* Set list error for avatar */
   const getErrorImage = () => {
     setErrorCurrent(ListName.AVATAR);
+
     if (configErrors?.review_image_error?.length > 0) {
       const newList = changeDataErrors(configErrors.review_image_error);
-      setErrorsAvatar(newList);
+      const errorDesCurrent = errorData?.avatar;
+
+      if (errorDesCurrent?.length > 0) {
+        const listCompared = getListCompareWithErrorData(
+          newList,
+          errorDesCurrent
+        );
+
+        setErrorsAvatar(listCompared);
+      } else {
+        setErrorsAvatar(newList);
+      }
     }
   };
 
   const changeDataErrors = list => {
-    const newList = list.map((i, index) => {
+    const newList = list?.map((i, index) => {
       return { ...i, isSelect: false, index: index + 1, desc: '' };
     });
     return newList;
@@ -257,37 +305,23 @@ const ReviewJobSeekerDetail = () => {
     const id = +event.target.name;
     const checked = event.target.checked;
 
-    /*   error Name */
-    if (errorCurrent === ListName.NAME) {
-      const changeList = getItemChecked(errorsName, id, checked);
-      setErrorsName(changeList);
-    }
-
-    /*   error Image */
-    if (errorCurrent === ListName.AVATAR) {
-      const changeList = getItemChecked(errorsAvatar, id, checked);
-      setErrorsAvatar(changeList);
-    }
-
-    /*   error Skills */
-    if (errorCurrent === ListName.SKILLS) {
-      const changeList = getItemChecked(errorsSkill, id, checked);
-      setErrorsSkill(changeList);
-    }
-
-    /*   error OldComp */
-    if (errorCurrent === ListName.EXPERIENCES) {
-      const changeList = getItemChecked(
-        errorsOldComp,
-        +event.target.name,
-        event.target.checked
-      );
-      setErrorsOldComp(changeList);
-    }
+    listValues.forEach(item => {
+      if (item.key === errorCurrent) {
+        const changeList = getItemChecked(item.value, id, checked);
+        item.setArray(changeList);
+      }
+    });
   };
 
+  /**
+   *
+   * @param {*} array list error current
+   * @param {*} id
+   * @param {*} check
+   * @returns
+   */
   const getItemChecked = (array, id, check) => {
-    const item = array.map(i => {
+    const item = array?.map(i => {
       return i.id === id ? { ...i, isSelect: check } : i;
     });
     return item;
@@ -298,107 +332,81 @@ const ReviewJobSeekerDetail = () => {
     const id = e.target.name;
     const value = e.target.value;
 
-    if (errorCurrent === ListName.NAME) {
-      const newList = getItemDesc(errorsName, +id, value);
-      setErrorsName(newList);
-    }
-    if (errorCurrent === ListName.AVATAR) {
-      const newList = getItemDesc(errorsAvatar, +id, value);
-      setErrorsAvatar(newList);
-    }
-
-    if (errorCurrent === ListName.SKILLS) {
-      const newList = getItemDesc(errorsSkill, +id, value);
-      setErrorsSkill(newList);
-    }
-
-    if (errorCurrent === ListName.EXPERIENCES) {
-      const newList = getItemDesc(errorsOldComp, +id, value);
-      setErrorsOldComp(newList);
-    }
+    listValues.forEach(item => {
+      if (item.key === errorCurrent) {
+        const changeList = getItemDesc(item.value, +id, value);
+        item.setArray(changeList);
+      }
+    });
   };
 
+  /**
+   *
+   * @param {*} array array error current
+   * @param {*} id
+   * @param {*} value
+   * @returns
+   */
   const getItemDesc = (array, id, value) => {
-    const item = array.map(i => {
-      return i.id === id ? { ...i, desc: value } : i;
+    const item = array?.map(i => {
+      return i.id === id ? { ...i, desc: value ? value : '' } : i;
     });
     return item;
   };
 
   const handleConform = () => {
-    if (errorCurrent === ListName.NAME) {
-      const newList = resetForConform(errorsName);
-      if (errorData?.full_name > 0) {
-        const list = Array.from(new Set(newList.flat()));
-        setErrorData({
-          ...errorData,
-          full_name: errorData?.full_name?.concat(list)
-        });
-      } else {
-        setErrorData({
-          ...errorData,
-          full_name: newList
-        });
-      }
-    }
-
-    if (errorCurrent === ListName.AVATAR) {
-      const newList = resetForConform(errorsAvatar);
-      if (errorData?.avatar > 0) {
-        const list = Array.from(new Set(newList.flat()));
-        setErrorData({
-          ...errorData,
-          avatar: errorData?.avatar?.concat(list)
-        });
-      } else {
-        setErrorData({
-          ...errorData,
-          avatar: newList
-        });
-      }
-    }
-
-    if (errorCurrent === ListName.SKILLS) {
-      const newList = resetForConform(errorsSkill);
-      if (errorData?.skills > 0) {
-        const list = Array.from(new Set(newList.flat()));
-        setErrorData({
-          ...errorData,
-          avatar: errorData?.skills?.concat(list)
-        });
-      } else {
-        setErrorData({
-          ...errorData,
-          skills: newList
-        });
-      }
-    }
-
-    if (errorCurrent === ListName.EXPERIENCES) {
-      const newList = resetForConform(errorsOldComp);
-      if (errorData?.experiences > 0) {
-        const list = Array.from(new Set(newList.flat()));
-        setErrorData({
-          ...errorData,
-          experiences: errorData?.experiences?.concat(list)
-        });
-      } else {
-        setErrorData({
-          ...errorData,
-          experiences: newList
-        });
-      }
-    }
+    actionConfig();
   };
 
+  const actionConfig = () => {
+    listValues.forEach(item => {
+      if (errorCurrent === item?.key) {
+        const newList = resetForConform(item?.value);
+        if (errorData[`${errorCurrent}`]?.length > 0) {
+          const list = Array.from(new Set(newList.flat()));
+          setErrorData({
+            ...errorData,
+            [errorCurrent]: list
+          });
+        } else {
+          if (newList?.length > 0) {
+            setErrorData({
+              ...errorData,
+              [errorCurrent]: newList
+            });
+          }
+        }
+        item.setArray([]);
+      }
+    });
+  };
+  /**
+   *
+   * @param {*} array array error current
+   * @returns
+   */
   const resetForConform = array => {
-    const errorItem = array?.filter(i => i.isSelect);
+    const errorItem = array?.filter(i => i.isSelect && i?.desc?.length > 0);
     const newList = errorItem?.map(i => {
       return { id: i.id, name: i.name, desc: i.desc };
     });
     return newList;
   };
 
+  const handleReview = () => {
+    const is_approve = watch('is_approve') === RadioValue.APPROVED;
+    let params = {
+      id: +reviewId,
+      is_approve
+    };
+    {
+      is_approve
+        ? (params = { ...params })
+        : (params = { ...params, review_data: errorData });
+    }
+    dispatch(jobseekerReviewAction.reviewJobseeker.request(params));
+    resetAllError();
+  };
   const nameContent = useMemo(() => {
     return (
       <Controller
@@ -407,7 +415,8 @@ const ReviewJobSeekerDetail = () => {
         render={({ field }) => (
           <V2Input
             {...field}
-            label="Tên"
+            label=""
+            disabled={true}
             ref={field.ref}
             sx={!isMobile ? defaultInput : defaultSx}
             size={defaultSize}
@@ -440,6 +449,7 @@ const ReviewJobSeekerDetail = () => {
             <V2Textarea
               {...field}
               minRows={5}
+              disabled={true}
               variant="outlined"
               width={defaultSxMax.width}
               sx={defaultSxMax}
@@ -451,38 +461,41 @@ const ReviewJobSeekerDetail = () => {
   }, [[watch('skills')]]);
 
   const renderOldComp = useMemo(() => {
+    const position = listValues?.findIndex(
+      ({ key }) => key === ListName.EXPERIENCES
+    );
     return (
       <>
-        {/* {fields.length > 0 && (
-          <Stack alignItems={'flex-end'} sx={{ width: defaultSxMax.width }}>
-            <V2IconButton icon={<RemoveIcon />} onClick={handleRemovePldComp} />
-          </Stack>
-        )} */}
-
         {fields.map((item, index) => {
           return (
             <Stack
               direction={'column'}
               alignItems={'flex-start'}
               justifyContent={'center'}
-              spacing={1.5}
-              marginTop={'16px'}
+              spacing={1}
+              marginBottom={'8px'}
               key={item.id}
             >
+              <CssTittle>
+                {position + 1}.{index + 1}. Tên nơi làm việc cũ
+              </CssTittle>
               <Controller
                 name={`experiences.[${index}].company_name`}
                 control={control}
                 render={({ field }) => (
                   <V2Input
                     {...field}
-                    label="Tên công ty"
+                    label=""
+                    disabled={true}
                     ref={field.ref}
                     sx={{ width: defaultSxMax.width }}
                     size={defaultSize}
                   />
                 )}
               />
-
+              <CssTittle>
+                {position + 1}.{index + 1}. Phụ trách công việc
+              </CssTittle>
               <Controller
                 key={item.id}
                 name={`experiences.[${index}].description`}
@@ -490,7 +503,8 @@ const ReviewJobSeekerDetail = () => {
                 render={({ field }) => (
                   <V2Input
                     {...field}
-                    label="Mô tả"
+                    label=""
+                    disabled={true}
                     ref={field.ref}
                     sx={{ width: defaultSxMax.width }}
                     size={defaultSize}
@@ -500,10 +514,6 @@ const ReviewJobSeekerDetail = () => {
             </Stack>
           );
         })}
-
-        {/* <Stack alignItems={'flex-end'} sx={{ width: defaultSxMax.width }}>
-          <V2IconButton icon={<AddIcon />} onClick={handleAddPldComp} />
-        </Stack> */}
       </>
     );
   }, [watch('experiences')]);
@@ -540,7 +550,7 @@ const ReviewJobSeekerDetail = () => {
       errorDesc: errorData?.skills
     },
     {
-      name: 'Tên nơi làm việc cũ',
+      name: 'Mô tả làm việc cũ',
       content: <>{renderOldComp}</>,
       toError:
         errorData?.experiences?.length > 0 ? 'Duyệt lại' : 'Chọn lý do vi phạm',
@@ -552,7 +562,7 @@ const ReviewJobSeekerDetail = () => {
   ];
 
   const renderFormErrors = useMemo(() => {
-    const newList = formList.filter(i => i.isError === errorCurrent)[0];
+    const newList = formList?.filter(i => i.isError === errorCurrent)[0];
     return (
       <>
         {watch('is_approve') === RadioValue.REJECT && (
@@ -567,7 +577,11 @@ const ReviewJobSeekerDetail = () => {
                 >
                   {newList?.errors?.map((i, inx) => {
                     return (
-                      <Stack direction={'column'} alignItems={'flex-start'}>
+                      <Stack
+                        direction={'column'}
+                        alignItems={'flex-start'}
+                        spacing={1}
+                      >
                         <FormControlLabel
                           key={inx}
                           sx={{ marginTop: '8px' }}
@@ -587,11 +601,12 @@ const ReviewJobSeekerDetail = () => {
 
                         {i.isSelect && (
                           <Controller
-                            name={i.desc}
+                            name={i?.desc}
                             control={control}
                             render={({ field }) => (
                               <V2Input
                                 label="Mô tả"
+                                value={i?.desc || ''}
                                 onChange={handelChangeDesc}
                                 name={i.id}
                                 maxLength={70}
@@ -639,29 +654,41 @@ const ReviewJobSeekerDetail = () => {
   ]);
 
   const renderButtonApproved = useMemo(() => {
+    const checkButton = listValues.some(
+      item => errorData[`${item.key}`]?.length > 0
+    );
+    const isReview = checkReviewWithErrorMess();
+
     return (
       <V2Box align="left">
         <Stack sx={{ width: defaultSxLeft.width }}>
           <V2CustomButton
-            content="Duyệt hồ sơ"
+            content={isReview ? 'Duyệt lại hồ sơ' : 'Duyệt hồ sơ'}
             size={defaultSize}
-            disabled={watch('is_approve') !== RadioValue.APPROVED}
+            disabled={
+              watch('is_approve') === RadioValue.REJECT && checkButton
+                ? false
+                : watch('is_approve') === RadioValue.APPROVED
+                ? false
+                : true
+            }
             sx={{
               width: '100%',
               '&.Mui-disabled': {
                 backgroundColor: '#dadcdf'
               }
             }}
+            onClick={handleReview}
           />
         </Stack>
       </V2Box>
     );
-  }, [watch('is_approve')]);
+  }, [watch('is_approve'), errorData, jobseeker]);
 
   return (
     <>
       <V2Page title="Duyệt hồ sơ ứng viên ">
-        {/* <BackdropLoading loading={loading} /> */}
+        <V2BackdropLoading loading={loading} />
         <V2TopPage>
           <V2TitlePage description="Duyệt hồ sơ ứng viên" backPage={true} />
         </V2TopPage>
@@ -671,8 +698,8 @@ const ReviewJobSeekerDetail = () => {
             <Stack direction="column" sx={{ marginTop: '10px' }}>
               {formList.map((item, index) => {
                 return (
-                  <>
-                    <Stack key={index} spacing={0.5} paddingBottom={'4px'}>
+                  <div key={index}>
+                    <Stack spacing={0.5} paddingBottom={'4px'}>
                       <CssContentTitle>
                         <CssSubTitle>
                           {`${index + 1}. ${item.name}`}:{' '}
@@ -696,10 +723,10 @@ const ReviewJobSeekerDetail = () => {
                     </Stack>
                     {item.errorDesc?.length > 0 && (
                       <CssStackError>
-                        {item.errorDesc?.map((i, index) => {
+                        {item.errorDesc?.map((i, inx) => {
                           return (
                             <div
-                              key={index}
+                              key={inx}
                               marginTop={'4px'}
                               sx={{ width: defaultSxMax.width }}
                             >
@@ -712,7 +739,7 @@ const ReviewJobSeekerDetail = () => {
                         })}
                       </CssStackError>
                     )}
-                  </>
+                  </div>
                 );
               })}
             </Stack>
