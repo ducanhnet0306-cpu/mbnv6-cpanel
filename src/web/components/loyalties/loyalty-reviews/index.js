@@ -24,10 +24,9 @@ import { useIsMobile } from 'hooks';
 import {
   CellTypes,
   DATE_RANGE_TYPES,
-  LOYALTY_REVIEW_TYPE,
+  SYSTABLE_LOYALTY,
   dateOnlyFormat,
-  formatDateTime,
-  getLoyaltyReview
+  formatDateTime
 } from 'utils';
 import { Controller, useForm } from 'react-hook-form';
 import { thirtyDaysAgo } from 'components/common/date-filter/date';
@@ -38,6 +37,7 @@ import FilterButton from 'components/common/filter-button';
 import { toast } from 'react-toastify';
 import { parse, stringify } from 'query-string';
 import { useRouter } from 'next/router';
+import { loyaltySettingServices } from 'services';
 
 const BC = [
   { label: 'Loyalties', uri: '/loyalties' },
@@ -48,12 +48,6 @@ const defaultSize = 'small';
 const defaultSx = { width: 250, background: 'white' };
 const defaultSxMax = { width: 500, background: 'white' };
 const defaultLimit = 100;
-
-const reviewTypes = [
-  { id: LOYALTY_REVIEW_TYPE.UP_TYPE, name: 'Nâng hạng' },
-  { id: LOYALTY_REVIEW_TYPE.HOLD_TYPE, name: 'Giữ hạng' },
-  { id: LOYALTY_REVIEW_TYPE.DOWN_TYPE, name: 'Hạ hạng' }
-];
 
 const defaultValues = {
   phone: '',
@@ -98,6 +92,7 @@ const LoyaltyReviews = () => {
   const [openModal, setOpenModal] = useState(false);
   const [rangeDateStart, setRangeDateStart] = useState(defaultDateStart);
   const [rangeDateEnd, setRangeDateEnd] = useState(defaultDateEnd);
+  const [reviewTypes, setReviewTypes] = useState([]);
 
   const {
     loyalties: { list: loyaltyListing }
@@ -134,6 +129,20 @@ const LoyaltyReviews = () => {
   useEffect(() => {
     getLoyaltyListing();
   }, []);
+
+  useEffect(() => {
+    getSysCodeReviewTypes();
+  }, []);
+
+  const getSysCodeReviewTypes = async () => {
+    const param = {
+      systable_id: SYSTABLE_LOYALTY.REVIEW_TYPE
+    };
+    const { response } = await loyaltySettingServices.getSysCode(param);
+    if (response.length > 0) {
+      setReviewTypes(response);
+    }
+  };
 
   /*   Get Listing with location.hash */
   useEffect(() => {
@@ -290,6 +299,14 @@ const LoyaltyReviews = () => {
     const params = getValues();
     return v => fetchData(params, (v - 1) * defaultLimit, defaultLimit);
   };
+
+  const getLoyaltyReview = useCallback(
+    type => {
+      const value = reviewTypes?.filter(item => item.id === type);
+      return value && value[0]?.name;
+    },
+    [reviewTypes]
+  );
 
   const columns = [
     { id: 'index', label: 'STT', minWidth: 30 },

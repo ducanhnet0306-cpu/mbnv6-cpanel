@@ -163,6 +163,35 @@ export default function seoTagReducer(state = initialState, action) {
       };
     }
 
+    case seoTagAction.putRefreshTag.REQUEST: {
+      return {
+        ...state,
+        loading: true,
+        message: { ...DEFAULT_MSG },
+        modified: false
+      };
+    }
+
+    case seoTagAction.putRefreshTag.SUCCESS: {
+      return {
+        ...state,
+        loading: false,
+        modified: true,
+        message: { type: MSG_TYPES.SUCCESS, content: response.message }
+      };
+    }
+
+    case seoTagAction.putRefreshTag.FAILURE: {
+      return {
+        ...state,
+        loading: false,
+        message: {
+          type: MSG_TYPES.ERROR,
+          content: error?.message
+        }
+      };
+    }
+
     // DELETE (seoTag).
     case seoTagAction.deleteSeoTag.REQUEST: {
       return {

@@ -352,22 +352,12 @@ export const SysTableBusiness = [
   { code: 'systable_id', id: 18 }
 ];
 
-/* Loyaly Review Type */
-export const LOYALTY_REVIEW_TYPE = {
-  /*  Nâng hạng */
-  UP_TYPE: 1,
-  /*   Giữ hạng */
-  HOLD_TYPE: 2,
-  /* Hạ hạng */
-  DOWN_TYPE: 3
-};
-
-/* Loyaly Review Type */
-export const LOYALTY_REDEEM_TYPE = {
-  /* Mã nạp khuyến mãi  */
-  REWARD_CODE: 1,
-  /*   Mã thưởng  */
-  BONUS_CODE: 2
+/* Loyaly SysTable */
+export const SYSTABLE_LOYALTY = {
+  /* Loại  */
+  REVIEW_TYPE: 99,
+  /*  Hình thức đổi điểm  */
+  REDEEM_TYPE: 100
 };
 
 export const JOBSEEKER_REVIEW_TYPE = {

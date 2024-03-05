@@ -9,7 +9,7 @@ import {
 } from 'components/common';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
 import Head from 'next/head';
-import React, { useEffect, useMemo } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Stack, TextField } from '@mui/material';
 import { useIsMobile } from 'hooks';
 import { parse, stringify } from 'query-string';
@@ -18,7 +18,8 @@ import { useDispatch, useSelector } from 'react-redux';
 import { Controller, useForm } from 'react-hook-form';
 import { loyaltyRedeemAction } from 'redux/actions';
 import { toast } from 'react-toastify';
-import { LOYALTY_REDEEM_TYPE, getLoyaltyRedeemType } from 'utils';
+import { SYSTABLE_LOYALTY } from 'utils';
+import { loyaltySettingServices } from 'services';
 
 const BC = [
   { label: 'Loyalties', uri: '/loyalties' },
@@ -28,11 +29,6 @@ const BC = [
 const defaultSize = 'small';
 const defaultSx = { width: 250, background: 'white' };
 const defaultLimit = 100;
-
-const typeRangeRedeems = [
-  { id: LOYALTY_REDEEM_TYPE.REWARD_CODE, name: ' Mã nạp khuyến mãi' },
-  { id: LOYALTY_REDEEM_TYPE.BONUS_CODE, name: ' Mã thưởng' }
-];
 
 const TypeAmount = {
   AMOUNT: 'amount',
@@ -88,6 +84,8 @@ const LoyaltyRedeems = () => {
     defaultValues: defaultValues
   });
 
+  const [redeemTypes, setRedeemTypes] = useState([]);
+
   /* Get Listing */
   useEffect(() => {
     return () => dispatch(loyaltyRedeemAction.cleanMessageGetLoyaltyRedeems());
@@ -97,6 +95,20 @@ const LoyaltyRedeems = () => {
   useEffect(() => {
     fetDataLocationHash();
   }, []);
+
+  useEffect(() => {
+    getSysCodeRedeemTypes();
+  }, []);
+
+  const getSysCodeRedeemTypes = async () => {
+    const param = {
+      systable_id: SYSTABLE_LOYALTY.REDEEM_TYPE
+    };
+    const { response } = await loyaltySettingServices.getSysCode(param);
+    if (response.length > 0) {
+      setRedeemTypes(response);
+    }
+  };
 
   /* Fetch data with location.hash*/
   const fetDataLocationHash = () => {
@@ -189,6 +201,14 @@ const LoyaltyRedeems = () => {
     const params = getValues();
     return v => fetchData(params, (v - 1) * defaultLimit, defaultLimit);
   };
+
+  const getLoyaltyRedeemType = useCallback(
+    type => {
+      const value = redeemTypes?.filter(item => item.id === type);
+      return value && value[0]?.name;
+    },
+    [redeemTypes]
+  );
 
   const columns = [
     { id: 'index', label: 'STT', minWidth: 30 },
@@ -410,7 +430,7 @@ const LoyaltyRedeems = () => {
                     {...field}
                     labelAttribute="name"
                     valueAttribute="id"
-                    options={typeRangeRedeems}
+                    options={redeemTypes}
                     label="Hình thức đổi điểm "
                     isOptionEqualToValue={(option, value) =>
                       option.id === value.id

@@ -12,5 +12,6 @@ export const seoTagServices = {
 
   addSeoTag: p => usePrivateApi().post(`seo-tags`, p),
   deleteSeoTag: p => usePrivateApi().delete(`seo-tags/${p.id}`),
-  putSeoTag: p => usePrivateApi().put(`seo-tags/${p.id}`, p)
+  putSeoTag: p => usePrivateApi().put(`seo-tags/${p.id}`, p),
+  putRefreshTag: p => usePrivateApi().put(`seo-tags/refresh`, p)
 };

@@ -5,7 +5,7 @@ import { useRouter } from 'next/router';
 import { useForm } from 'react-hook-form';
 import { Confirmation } from 'components/common';
 import { BackdropLoading, CustomButton, SelectFilter } from 'components/common';
-import { Stack } from '@mui/material';
+import { Stack, FormControl, TextField } from '@mui/material';
 import { toast } from 'react-toastify';
 import { parseHashLocation } from 'utils/util';
 import {
@@ -20,9 +20,15 @@ import { useGetCategoryName, useIsMobile } from 'hooks';
 import { categoryAction, seoAction, seoTagAction } from 'redux/actions';
 import Head from 'next/head';
 
-const defaultSx = { width: 300, background: 'white' };
+const defaultSx = { width: 250, background: 'white' };
 const defaultSize = 'small';
 const defaultLimit = 20;
+
+const keyword_types = [
+  { value: 'url', label: 'Url' },
+  { value: 'keyword', label: 'Từ khóa' },
+  { value: 'name', label: 'Tên' }
+];
 
 const SeoTags = () => {
   const dispatch = useDispatch();
@@ -47,7 +53,13 @@ const SeoTags = () => {
   } = useSelector(state => state.seo);
 
   const { control, handleSubmit, reset, getValues, setValue, watch } = useForm({
-    defaultValues: { category_id: 0, offset: 0, limit: defaultLimit },
+    defaultValues: {
+      category_id: 0,
+      offset: 0,
+      limit: defaultLimit,
+      keyword_type: keyword_types[0].value,
+      keyword: ''
+    },
     mode: 'onBlur'
   });
 
@@ -160,6 +172,15 @@ const SeoTags = () => {
     return <>{seoTagsConfig.find(item => item.id === id)?.name}</>;
   };
 
+  const handleChange = name => event => {
+    setValue(name, event.target.value);
+  };
+
+  const handleClick = () => {
+    console.log('handleClick');
+    dispatch(seoTagAction.putRefreshTag.request());
+  };
+
   // Render
   const renderActions = item => {
     const { id } = item;
@@ -266,6 +287,24 @@ const SeoTags = () => {
                 attribute={{ label: 'name', value: 'id' }}
               />
 
+              <SelectFilter
+                label="Loại từ khóa"
+                value={watch('keyword_type')}
+                onChange={v => setValue('keyword_type', v)}
+                dataSource={keyword_types}
+                sx={!isMobile ? defaultSx : { width: '100%' }}
+                size={defaultSize}
+              />
+
+              <FormControl sx={defaultSx}>
+                <TextField
+                  label="Từ khóa"
+                  size={defaultSize}
+                  value={watch('keyword')}
+                  onChange={handleChange('keyword')}
+                />
+              </FormControl>
+
               <ButtonFilterWrapper>
                 <CustomButton
                   type="submit"
@@ -279,6 +318,15 @@ const SeoTags = () => {
                   theme="buttonCreateSm"
                   content="Thêm mới"
                   onClick={() => router.push(router.pathname + '/add')}
+                  showOnlyStartIcon={isMobile}
+                  sx={isMobile ? { width: '35%' } : null}
+                />
+
+                <CustomButton
+                  theme="popular"
+                  content="Làm mới Tag"
+                  // width={150}
+                  onClick={handleClick}
                   showOnlyStartIcon={isMobile}
                   sx={isMobile ? { width: '35%' } : null}
                 />
