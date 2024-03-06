@@ -42,6 +42,11 @@ const defaultSxMax = { width: 550, background: 'white' };
 const defaultInput = { width: 326, background: 'white', height: 40 };
 const defaultSxLeft = { width: 443, background: 'white' };
 
+const InputType = {
+  input: 'input',
+  fieldArray: 'field_array'
+};
+
 const RadioValue = {
   APPROVED: 'is_approved',
   REJECT: 'approve'
@@ -92,6 +97,10 @@ const ReviewJobSeekerDetail = () => {
   const [errorsSkill, setErrorsSkill] = useState([]);
   const [errorsOldComp, setErrorsOldComp] = useState([]);
   const [errorCurrent, setErrorCurrent] = useState('');
+  const [fieldArrayConfig, setFieldArrayConfig] = useState({
+    index: null,
+    field: null
+  });
 
   const [errorData, setErrorData] = useState({});
 
@@ -113,6 +122,8 @@ const ReviewJobSeekerDetail = () => {
     name: 'experiences'
   });
 
+  const reviewStatus = watch('is_approve');
+
   const listValues = [
     {
       key: ListName.NAME,
@@ -133,7 +144,9 @@ const ReviewJobSeekerDetail = () => {
     {
       key: ListName.EXPERIENCES,
       value: errorsOldComp,
-      setArray: value => setErrorsOldComp(value)
+      setArray: value => setErrorsOldComp(value),
+      setFieldArrayConfig,
+      type: InputType.fieldArray
     }
   ];
 
@@ -235,24 +248,46 @@ const ReviewJobSeekerDetail = () => {
   };
 
   /*  Set list error for type selected*/
-  const getErrorText = type => {
+  const getErrorText = (type, config) => {
     setErrorCurrent(type);
     if (configErrors?.review_text_error?.length > 0) {
-      listValues?.forEach(item => {
+      const field = listValues.find(i => i.key == type);
+      if (field) {
         const newList = changeDataErrors(configErrors.review_text_error);
-        const errorDesCurrent = errorData[`${item.key}`];
-        if (type === item.key) {
+        const errorDesCurrent = errorData[type];
+
+        if (field.type === InputType.fieldArray) {
+          if (config?.index >= 0) {
+            const errorAtIndex = errorDesCurrent[config.index];
+            if (errorAtIndex) {
+              const errors = errorAtIndex[config.field];
+              if (errors?.length > 0) {
+                const listCompared = getListCompareWithErrorData(
+                  newList,
+                  errors
+                );
+                field.setArray(listCompared);
+              } else {
+                field.setArray(newList);
+              }
+            } else {
+              field.setArray(newList);
+            }
+          } else {
+            console.error('config is null');
+          }
+        } else {
           if (errorDesCurrent?.length > 0) {
             const listCompared = getListCompareWithErrorData(
               newList,
               errorDesCurrent
             );
-            item.setArray(listCompared);
+            field.setArray(listCompared);
           } else {
-            item.setArray(newList);
+            field.setArray(newList);
           }
         }
-      });
+      }
     }
   };
 
@@ -264,7 +299,7 @@ const ReviewJobSeekerDetail = () => {
    */
   const getListCompareWithErrorData = (arrayByType, array) => {
     const listCompare = arrayByType?.map(item => {
-      const hadId = array?.filter(i => item.id === i.id);
+      const hadId = array?.filter(i => item && item?.id === i?.id);
       return hadId.length > 0
         ? {
             ...item,
@@ -335,13 +370,11 @@ const ReviewJobSeekerDetail = () => {
   const handelChangeDesc = e => {
     const id = e.target.name;
     const value = e.target.value;
-
-    listValues.forEach(item => {
-      if (item.key === errorCurrent) {
-        const changeList = getItemDesc(item.value, +id, value);
-        item.setArray(changeList);
-      }
-    });
+    const field = listValues.find(i => i.key === errorCurrent);
+    if (field) {
+      const changeList = getItemDesc(field.value, +id, value);
+      field.setArray(changeList);
+    }
   };
 
   /**
@@ -364,9 +397,24 @@ const ReviewJobSeekerDetail = () => {
   };
 
   const actionConfig = () => {
-    listValues.forEach(item => {
-      if (errorCurrent === item?.key) {
-        const newList = resetForConform(item?.value);
+    const field = listValues.find(i => i.key === errorCurrent);
+
+    if (field) {
+      const newList = resetForConform(field.value);
+      // Field array set data/error khác với input còn lại.
+      if (field.type === InputType.fieldArray) {
+        const fieldArray = errorData[errorCurrent];
+        const finalErrors = errorsOldComp.filter(i => i.isSelect);
+        if (fieldArray && fieldArrayConfig.index >= 0) {
+          const errorByIndex = fieldArray[fieldArrayConfig.index];
+          if (!errorByIndex) {
+            fieldArray[fieldArrayConfig.index] = {};
+          }
+          fieldArray[fieldArrayConfig.index][fieldArrayConfig.field] =
+            finalErrors;
+          setErrorData({ ...errorData, [errorCurrent]: fieldArray });
+        }
+      } else {
         if (errorData[`${errorCurrent}`]?.length > 0) {
           const list = Array.from(new Set(newList.flat()));
           setErrorData({
@@ -381,9 +429,9 @@ const ReviewJobSeekerDetail = () => {
             });
           }
         }
-        item.setArray([]);
+        field.setArray([]);
       }
-    });
+    }
   };
   /**
    *
@@ -461,10 +509,11 @@ const ReviewJobSeekerDetail = () => {
     );
   }, [[watch('skills')]]);
 
-  const renderOldComp = useMemo(() => {
+  const renderOldComp = (() => {
     const position = listValues?.findIndex(
       ({ key }) => key === ListName.EXPERIENCES
     );
+    const errorExp = errorData?.experiences;
     return (
       <>
         {fields.map((item, index) => {
@@ -476,9 +525,27 @@ const ReviewJobSeekerDetail = () => {
               spacing={1}
               key={item.id}
             >
-              <CssTittle>
-                {position + 1}.{index + 1}. Tên nơi làm việc cũ
-              </CssTittle>
+              <div>
+                <CssTittle>
+                  <span>
+                    {position + 1}.{index + 1}. Tên nơi làm việc cũ
+                  </span>
+                </CssTittle>
+
+                {reviewStatus === RadioValue.REJECT && (
+                  <CssToError
+                    onClick={() => {
+                      const config = { index, field: 'company_name' };
+                      getErrorText(ListName.EXPERIENCES, config);
+                      setFieldArrayConfig(config);
+                    }}
+                    // reApproved={item?.errorDesc?.length > 0}
+                  >
+                    {/* {item.toError} */}
+                    Chọn lý do vi phạm
+                  </CssToError>
+                )}
+              </div>
 
               <Controller
                 name={`experiences.[${index}].company_name`}
@@ -494,9 +561,46 @@ const ReviewJobSeekerDetail = () => {
                   />
                 )}
               />
-              <CssTittle>
-                {position + 1}.{index + 1}. Phụ trách công việc
-              </CssTittle>
+
+              {errorExp &&
+                errorExp[index]?.company_name?.map(
+                  (err, idx) =>
+                    err && (
+                      <CssStackError key={err.id || idx}>
+                        <div
+                          marginTop={'4px'}
+                          sx={{ width: defaultSxMax.width }}
+                        >
+                          <Stack>
+                            <p>
+                              {idx + 1}. {err.name}
+                            </p>
+                            <span>{err.desc}</span>
+                          </Stack>
+                        </div>
+                      </CssStackError>
+                    )
+                )}
+
+              <div>
+                <CssTittle>
+                  {position + 1}.{index + 1}. Phụ trách công việc
+                </CssTittle>
+
+                {reviewStatus === RadioValue.REJECT && (
+                  <CssToError
+                    onClick={() => {
+                      const config = { index, field: 'description' };
+                      getErrorText(ListName.EXPERIENCES, config);
+                      setFieldArrayConfig(config);
+                    }}
+                    // reApproved={item?.errorDesc?.length > 0}
+                  >
+                    {/* {item.toError} */}
+                    Chọn lý do vi phạm
+                  </CssToError>
+                )}
+              </div>
               <Controller
                 key={item.id}
                 name={`experiences.[${index}].description`}
@@ -512,12 +616,31 @@ const ReviewJobSeekerDetail = () => {
                   />
                 )}
               />
+              {errorExp &&
+                errorExp[index]?.description?.map(
+                  (err, idx) =>
+                    err && (
+                      <CssStackError key={err.id || idx}>
+                        <div
+                          marginTop={'4px'}
+                          sx={{ width: defaultSxMax.width }}
+                        >
+                          <Stack>
+                            <p>
+                              {idx + 1}. {err.name}
+                            </p>
+                            <span>{err.desc}</span>
+                          </Stack>
+                        </div>
+                      </CssStackError>
+                    )
+                )}
             </CssContentExperience>
           );
         })}
       </>
     );
-  }, [watch('experiences')]);
+  })();
 
   const formList = [
     {
@@ -552,9 +675,9 @@ const ReviewJobSeekerDetail = () => {
     },
     {
       name: 'Mô tả việc làm cũ',
+      type: InputType.fieldArray,
       content: <>{renderOldComp}</>,
-      toError:
-        errorData?.experiences?.length > 0 ? 'Duyệt lại' : 'Chọn lý do vi phạm',
+      toError: null,
       getError: () => getErrorText(ListName.EXPERIENCES),
       isError: ListName.EXPERIENCES,
       errors: errorsOldComp,
@@ -563,8 +686,8 @@ const ReviewJobSeekerDetail = () => {
   ];
 
   const renderFormErrors = useMemo(() => {
-    console.log('is_approve >>>', watch('is_approve'));
     const newList = formList?.filter(i => i.isError === errorCurrent)[0];
+
     return (
       <>
         {watch('is_approve') === RadioValue.REJECT && (
@@ -727,23 +850,29 @@ const ReviewJobSeekerDetail = () => {
                           {item.content}
                         </Stack>
                       </Stack>
-                      {item.errorDesc?.length > 0 && (
-                        <CssStackError>
+                      {item.errorDesc?.length && (
+                        <>
                           {item.errorDesc?.map((i, inx) => {
+                            if (item?.isError === ListName.EXPERIENCES) {
+                              return <></>;
+                            }
+
                             return (
-                              <div
-                                key={inx}
-                                marginTop={'4px'}
-                                sx={{ width: defaultSxMax.width }}
-                              >
-                                <Stack>
-                                  <p>{`${inx + 1}. ${i?.name}`}</p>
-                                  <span>{i?.desc}</span>
-                                </Stack>
-                              </div>
+                              <CssStackError>
+                                <div
+                                  key={inx}
+                                  marginTop={'4px'}
+                                  sx={{ width: defaultSxMax.width }}
+                                >
+                                  <Stack>
+                                    <p>{`${inx + 1}. ${i?.name}`}</p>
+                                    <span>{i?.desc}</span>
+                                  </Stack>
+                                </div>
+                              </CssStackError>
                             );
                           })}
-                        </CssStackError>
+                        </>
                       )}
                     </Stack>
                   </CssContentInfo>
