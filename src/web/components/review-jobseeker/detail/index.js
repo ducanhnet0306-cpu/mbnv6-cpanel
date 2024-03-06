@@ -737,7 +737,7 @@ const ReviewJobSeekerDetail = () => {
                                 sx={{ width: defaultSxMax.width }}
                               >
                                 <Stack>
-                                  <p>{`${index + 1}. ${i?.name}`}</p>
+                                  <p>{`${inx + 1}. ${i?.name}`}</p>
                                   <span>{i?.desc}</span>
                                 </Stack>
                               </div>
