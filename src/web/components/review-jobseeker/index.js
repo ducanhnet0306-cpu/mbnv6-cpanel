@@ -123,6 +123,7 @@ const ReviewJobseeker = () => {
       setValue('start_date', rangeDate.beginDate);
       setValue('end_date', rangeDate.endDate);
       setValue('key_date', rangeDate.keyDate);
+      fetDatChangeFilter();
     }
   }, [rangeDate]);
 
@@ -258,11 +259,7 @@ const ReviewJobseeker = () => {
         return (
           <>
             <ImageWrapperListing isMobile={isMobile}>
-              {row?.avatar === '' ? (
-                <ImageListing src="/images/default_image.png" />
-              ) : (
-                <ImageListing src={row?.avatar} />
-              )}
+              {row?.avatar && <ImageListing src={row?.avatar} />}
             </ImageWrapperListing>
           </>
         );

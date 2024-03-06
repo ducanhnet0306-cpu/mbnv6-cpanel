@@ -175,6 +175,14 @@ const ReviewJobSeekerDetail = () => {
   /* Set data for jobseeker  */
   useEffect(() => {
     initValueForJobseeker();
+
+    const { process_state } = jobseeker;
+
+    if (process_state === ReviewJobseekerStatus.APPROVED) {
+      setValue('is_approve', RadioValue.APPROVED);
+    } else if (process_state === ReviewJobseekerStatus.REJECT) {
+      setValue('is_approve', RadioValue.REJECT);
+    }
   }, [jobseeker, reviewId]);
 
   const initValueForJobseeker = () => {
@@ -185,11 +193,6 @@ const ReviewJobSeekerDetail = () => {
     setValue('skills', jobseeker?.skills);
     setValue('experiences', jobseeker?.experiences);
     setErrorDataWithErrorMess();
-    if (jobseeker?.process_state === ReviewJobseekerStatus.WAITING) {
-      setValue('is_approve', RadioValue.APPROVED);
-    } else {
-      setValue('is_approve', RadioValue.REJECT);
-    }
   };
 
   const setErrorDataWithErrorMess = () => {
@@ -388,7 +391,7 @@ const ReviewJobSeekerDetail = () => {
    * @returns
    */
   const resetForConform = array => {
-    const errorItem = array?.filter(i => i.isSelect && i?.desc?.length > 0);
+    const errorItem = array?.filter(i => i.isSelect);
     const newList = errorItem?.map(i => {
       return { id: i.id, name: i.name, desc: i.desc };
     });
@@ -432,11 +435,7 @@ const ReviewJobSeekerDetail = () => {
     const { avatar } = jobseeker;
     return (
       <ImageWrapperListing isMobile={isMobile}>
-        {avatar === '' ? (
-          <ImageListing src="/images/default_image.png" />
-        ) : (
-          <ImageListing src={avatar} />
-        )}
+        {avatar && <ImageListing src={avatar} />}
       </ImageWrapperListing>
     );
   }, [watch('avatar')]);
@@ -480,6 +479,7 @@ const ReviewJobSeekerDetail = () => {
               <CssTittle>
                 {position + 1}.{index + 1}. Tên nơi làm việc cũ
               </CssTittle>
+
               <Controller
                 name={`experiences.[${index}].company_name`}
                 control={control}
@@ -551,7 +551,7 @@ const ReviewJobSeekerDetail = () => {
       errorDesc: errorData?.skills
     },
     {
-      name: 'Mô tả làm việc cũ',
+      name: 'Mô tả việc làm cũ',
       content: <>{renderOldComp}</>,
       toError:
         errorData?.experiences?.length > 0 ? 'Duyệt lại' : 'Chọn lý do vi phạm',
@@ -563,6 +563,7 @@ const ReviewJobSeekerDetail = () => {
   ];
 
   const renderFormErrors = useMemo(() => {
+    console.log('is_approve >>>', watch('is_approve'));
     const newList = formList?.filter(i => i.isError === errorCurrent)[0];
     return (
       <>
