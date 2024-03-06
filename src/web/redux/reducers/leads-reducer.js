@@ -26,7 +26,9 @@ export const initialState = {
   leadAddBySale: {
     loading: false,
     message: { ...DEFAULT_MSG }
-  }
+  },
+  selfAssignedSuccess: false,
+  deleteSelfAssignedSuccess: false
 };
 
 export default function leadsReducer(state = initialState, action) {
@@ -420,6 +422,66 @@ export default function leadsReducer(state = initialState, action) {
           message: { ...DEFAULT_MSG }
         }
       };
+
+    // PUT (selfAssignedlead).
+    case leadsAction.selfAssignedLead.REQUEST: {
+      return {
+        ...state,
+        selfAssignedSuccess: false,
+        loading: true,
+        message: { ...DEFAULT_MSG }
+      };
+    }
+
+    case leadsAction.selfAssignedLead.SUCCESS: {
+      return {
+        ...state,
+        selfAssignedSuccess: true,
+        loading: false,
+        message: { type: MSG_TYPES.SUCCESS, content: response.message }
+      };
+    }
+
+    case leadsAction.selfAssignedLead.FAILURE: {
+      return {
+        ...state,
+        loading: false,
+        message: {
+          type: MSG_TYPES.ERROR,
+          content: error?.message
+        }
+      };
+    }
+
+    // DELETE (deleteSelfAssignedlead).
+    case leadsAction.deleteSelfAssignedLead.REQUEST: {
+      return {
+        ...state,
+        deleteSelfAssignedSuccess: false,
+        loading: true,
+        message: { ...DEFAULT_MSG }
+      };
+    }
+
+    case leadsAction.deleteSelfAssignedLead.SUCCESS: {
+      return {
+        ...state,
+        deleteSelfAssignedSuccess: true,
+        loading: false,
+        message: { type: MSG_TYPES.SUCCESS, content: response.message }
+      };
+    }
+
+    case leadsAction.deleteSelfAssignedLead.FAILURE: {
+      return {
+        ...state,
+        loading: false,
+        message: {
+          type: MSG_TYPES.ERROR,
+          content: error?.message
+        }
+      };
+    }
 
     default:
       return state;

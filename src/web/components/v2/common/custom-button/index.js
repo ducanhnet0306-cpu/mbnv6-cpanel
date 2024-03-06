@@ -1,0 +1,81 @@
+import { LoadingButton } from '@mui/lab';
+import { Button, ThemeProvider } from '@mui/material';
+import PropTypes from 'prop-types';
+import { getButtonTheme } from './button-theme';
+
+// showOnlyStartIcon = true trường hợp chỉ muốn hiển thị icon.
+function V2CustomButton({
+  showOnlyStartIcon,
+  sx,
+  type,
+  theme,
+  content,
+  onClick,
+  disabled,
+  width,
+  height,
+  hidden,
+  loading,
+  minHeight
+}) {
+  let { theme: buttonTheme, icon } = getButtonTheme(
+    theme,
+    width,
+    height,
+    showOnlyStartIcon
+  );
+  return (
+    <ThemeProvider theme={buttonTheme}>
+      {loading ? (
+        <LoadingButton loading={loading} sx={sx}>
+          {content}
+        </LoadingButton>
+      ) : (
+        <Button
+          sx={sx}
+          type={type}
+          onClick={onClick}
+          disabled={disabled}
+          style={hidden ? { display: 'none' } : { minHeight: minHeight }}
+        >
+          {showOnlyStartIcon && icon !== undefined ? icon : content}
+        </Button>
+      )}
+    </ThemeProvider>
+  );
+}
+
+V2CustomButton.propTypes = {
+  showOnlyStartIcon: PropTypes.bool,
+  sx: PropTypes.any,
+  theme: PropTypes.string,
+  type: PropTypes.string,
+  content: PropTypes.any,
+  onChange: PropTypes.func,
+  disabled: PropTypes.bool,
+  startIcon: PropTypes.any,
+  width: PropTypes.number,
+  height: PropTypes.number,
+  minHeight: PropTypes.number,
+  hidden: PropTypes.bool,
+  loading: PropTypes.bool
+};
+
+V2CustomButton.defaultProps = {
+  showOnlyStartIcon: false,
+  sx: { width: 'fit-content' },
+  theme: 'popular',
+  type: 'button',
+  content: '',
+  onChange: () => void 0,
+  disabled: false,
+  startIcon: undefined,
+  width: 0,
+  height: 0,
+  minHeight: 34,
+  hidden: false,
+  loading: false
+};
+export default V2CustomButton;
+
+export { V2CustomButton };

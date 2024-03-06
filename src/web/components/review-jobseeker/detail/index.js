@@ -1,0 +1,959 @@
+import {
+  Checkbox,
+  FormControlLabel,
+  Radio,
+  RadioGroup,
+  Stack
+} from '@mui/material';
+import {
+  V2BackdropLoading,
+  V2Input,
+  V2Textarea,
+  V2TitlePage
+} from 'components/v2/common';
+import { V2Box, V2Page, V2TopPage } from 'components/v2/layout';
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  CssButtonConform,
+  CssContentExperience,
+  CssContentInfo,
+  CssContentTitle,
+  CssStackError,
+  CssSubTitle,
+  CssTitle,
+  CssTittle,
+  CssToError,
+  ImageListing,
+  ImageWrapperListing
+} from '../style';
+import { useIsMobile } from 'hooks';
+import { Controller, useFieldArray, useForm } from 'react-hook-form';
+import V2CustomButton from 'components/v2/common/custom-button';
+import { useDispatch, useSelector } from 'react-redux';
+import { useRouter } from 'next/router';
+import { parse } from 'query-string';
+import { jobseekerReviewAction } from 'redux/actions';
+import { toast } from 'react-toastify';
+import { MSG_TYPES, ReviewJobseekerStatus } from 'utils';
+
+const defaultSize = 'small';
+const defaultSx = { width: 300, background: 'white' };
+const defaultSxMax = { width: 550, background: 'white' };
+const defaultInput = { width: 326, background: 'white', height: 40 };
+const defaultSxLeft = { width: 443, background: 'white' };
+
+const InputType = {
+  input: 'input',
+  fieldArray: 'field_array'
+};
+
+const RadioValue = {
+  APPROVED: 'is_approved',
+  REJECT: 'approve'
+};
+/* define list error */
+const ListName = {
+  /* Tên */
+  NAME: 'full_name',
+  /* Mô tả năng lực bản thân */
+  SKILLS: 'skills',
+  /* Công ty cũ */
+  EXPERIENCES: 'experiences',
+  /* Ảnh đaị diện */
+  AVATAR: 'avatar'
+};
+
+const RadioSelected = [
+  { value: RadioValue.APPROVED, label: 'Duyệt hồ sơ' },
+  { value: RadioValue.REJECT, label: 'Không duyệt hồ sơ' }
+];
+
+const experiencesForm = {
+  company_name: '',
+  description: ''
+};
+const defaultValues = {
+  is_approve: '',
+  phone: '',
+  full_name: '',
+  email: '',
+  avatar: '',
+  skills: '',
+  experiences: [experiencesForm]
+};
+
+const ReviewJobSeekerDetail = () => {
+  const isMobile = useIsMobile();
+  const router = useRouter();
+  const dispatch = useDispatch();
+  const {
+    jobseeker,
+    configErrors,
+    review: { loading, message }
+  } = useSelector(state => state.jobseekerReview);
+
+  const [errorsName, setErrorsName] = useState([]);
+  const [errorsAvatar, setErrorsAvatar] = useState([]);
+  const [errorsSkill, setErrorsSkill] = useState([]);
+  const [errorsOldComp, setErrorsOldComp] = useState([]);
+  const [errorCurrent, setErrorCurrent] = useState('');
+  const [fieldArrayConfig, setFieldArrayConfig] = useState({
+    index: null,
+    field: null
+  });
+
+  const [errorData, setErrorData] = useState({});
+
+  const {
+    control,
+    reset,
+    handleSubmit,
+    watch,
+    setValue,
+    getValues,
+    formState: { errors }
+  } = useForm({
+    mode: 'onBlur',
+    defaultValues: defaultValues
+  });
+
+  const { fields } = useFieldArray({
+    control,
+    name: 'experiences'
+  });
+
+  const reviewStatus = watch('is_approve');
+
+  const listValues = [
+    {
+      key: ListName.NAME,
+      value: errorsName,
+      setArray: value => setErrorsName(value)
+    },
+    {
+      key: ListName.AVATAR,
+      value: errorsAvatar,
+      setArray: value => setErrorsAvatar(value)
+    },
+    {
+      key: ListName.SKILLS,
+      value: errorsSkill,
+      setArray: value => setErrorsSkill(value)
+    },
+
+    {
+      key: ListName.EXPERIENCES,
+      value: errorsOldComp,
+      setArray: value => setErrorsOldComp(value),
+      setFieldArrayConfig,
+      type: InputType.fieldArray
+    }
+  ];
+
+  /* Get id jobseeker  */
+  const { id: reviewId } = parse(location.hash);
+
+  useEffect(() => {
+    if (reviewId) {
+      getJobseekerInfo();
+    }
+  }, [reviewId]);
+
+  //   Message  Review
+  useEffect(() => {
+    if (message?.content) {
+      const { type, content } = message;
+      toast(content, { type });
+      dispatch(jobseekerReviewAction.cleanMessageReview());
+      if (message.type === MSG_TYPES.SUCCESS) {
+        getJobseekerInfo();
+      }
+    }
+  }, [message]);
+
+  useEffect(() => {
+    if (watch('is_approve') === RadioValue.REJECT) {
+      /* Get list of config  if Reject jobseeker*/
+      dispatch(jobseekerReviewAction.getListOfConfig.request());
+      const haveErrorMess = checkReviewWithErrorMess();
+      if (haveErrorMess) {
+        initValueForJobseeker();
+      }
+    } else if (watch('is_approve') == RadioValue.APPROVED) {
+      /*   Reset all Error if select Radio Approved */
+      resetAllError();
+    }
+  }, [watch('is_approve')]);
+
+  /* Set data for jobseeker  */
+  useEffect(() => {
+    initValueForJobseeker();
+
+    const { process_state } = jobseeker;
+
+    if (process_state === ReviewJobseekerStatus.APPROVED) {
+      setValue('is_approve', RadioValue.APPROVED);
+    } else if (process_state === ReviewJobseekerStatus.REJECT) {
+      setValue('is_approve', RadioValue.REJECT);
+    }
+  }, [jobseeker, reviewId]);
+
+  const initValueForJobseeker = () => {
+    setValue('phone', jobseeker?.phone);
+    setValue('full_name', jobseeker?.full_name);
+    setValue('email', jobseeker?.email);
+    setValue('avatar', jobseeker?.avatar);
+    setValue('skills', jobseeker?.skills);
+    setValue('experiences', jobseeker?.experiences);
+    setErrorDataWithErrorMess();
+  };
+
+  const setErrorDataWithErrorMess = () => {
+    const { error_message } = jobseeker;
+
+    let errorObject = {};
+    listValues.map(item => {
+      if (error_message?.hasOwnProperty(item.key)) {
+        errorObject[item.key] = error_message[item.key];
+      }
+    });
+    setErrorData(errorObject);
+  };
+
+  /**
+   *
+   * @returns true if have error_message
+   */
+  const checkReviewWithErrorMess = () => {
+    const { error_message } = jobseeker;
+    const result = listValues?.some(
+      item =>
+        error_message?.hasOwnProperty(item.key) &&
+        error_message[`${item.key}`]?.length > 0
+    );
+    return result;
+  };
+
+  const getJobseekerInfo = () => {
+    dispatch(jobseekerReviewAction.getJobseeker.request({ id: reviewId }));
+  };
+
+  const resetAllError = () => {
+    setErrorsName([]);
+    setErrorsAvatar([]);
+    setErrorsSkill([]);
+    setErrorsOldComp([]);
+    setErrorCurrent([]);
+    setErrorData({});
+  };
+
+  /*  Set list error for type selected*/
+  const getErrorText = (type, config) => {
+    setErrorCurrent(type);
+    if (configErrors?.review_text_error?.length > 0) {
+      const field = listValues.find(i => i.key == type);
+      if (field) {
+        const newList = changeDataErrors(configErrors.review_text_error);
+        const errorDesCurrent = errorData[type];
+
+        if (field.type === InputType.fieldArray) {
+          if (config?.index >= 0) {
+            const errorAtIndex = errorDesCurrent[config.index];
+            if (errorAtIndex) {
+              const errors = errorAtIndex[config.field];
+              if (errors?.length > 0) {
+                const listCompared = getListCompareWithErrorData(
+                  newList,
+                  errors
+                );
+                field.setArray(listCompared);
+              } else {
+                field.setArray(newList);
+              }
+            } else {
+              field.setArray(newList);
+            }
+          } else {
+            console.error('config is null');
+          }
+        } else {
+          if (errorDesCurrent?.length > 0) {
+            const listCompared = getListCompareWithErrorData(
+              newList,
+              errorDesCurrent
+            );
+            field.setArray(listCompared);
+          } else {
+            field.setArray(newList);
+          }
+        }
+      }
+    }
+  };
+
+  /**
+   *
+   * @param {*} arrayByType type "text" or "image"
+   * @param {*} array type error data
+   * @returns
+   */
+  const getListCompareWithErrorData = (arrayByType, array) => {
+    const listCompare = arrayByType?.map(item => {
+      const hadId = array?.filter(i => item && item?.id === i?.id);
+      return hadId.length > 0
+        ? {
+            ...item,
+            isSelect: true,
+            desc: hadId[0]?.desc ? hadId[0]?.desc : ''
+          }
+        : item;
+    });
+    return listCompare;
+  };
+
+  /* Set list error for avatar */
+  const getErrorImage = () => {
+    setErrorCurrent(ListName.AVATAR);
+
+    if (configErrors?.review_image_error?.length > 0) {
+      const newList = changeDataErrors(configErrors.review_image_error);
+      const errorDesCurrent = errorData?.avatar;
+
+      if (errorDesCurrent?.length > 0) {
+        const listCompared = getListCompareWithErrorData(
+          newList,
+          errorDesCurrent
+        );
+
+        setErrorsAvatar(listCompared);
+      } else {
+        setErrorsAvatar(newList);
+      }
+    }
+  };
+
+  const changeDataErrors = list => {
+    const newList = list?.map((i, index) => {
+      return { ...i, isSelect: false, index: index + 1, desc: '' };
+    });
+    return newList;
+  };
+
+  /* Handle checked change checked for list */
+  const handleChange = event => {
+    const id = +event.target.name;
+    const checked = event.target.checked;
+
+    listValues.forEach(item => {
+      if (item.key === errorCurrent) {
+        const changeList = getItemChecked(item.value, id, checked);
+        item.setArray(changeList);
+      }
+    });
+  };
+
+  /**
+   *
+   * @param {*} array list error current
+   * @param {*} id
+   * @param {*} check
+   * @returns
+   */
+  const getItemChecked = (array, id, check) => {
+    const item = array?.map(i => {
+      return i.id === id ? { ...i, isSelect: check } : i;
+    });
+    return item;
+  };
+
+  /* Change value for desc of error */
+  const handelChangeDesc = e => {
+    const id = e.target.name;
+    const value = e.target.value;
+    const field = listValues.find(i => i.key === errorCurrent);
+    if (field) {
+      const changeList = getItemDesc(field.value, +id, value);
+      field.setArray(changeList);
+    }
+  };
+
+  /**
+   *
+   * @param {*} array array error current
+   * @param {*} id
+   * @param {*} value
+   * @returns
+   */
+  const getItemDesc = (array, id, value) => {
+    const item = array?.map(i => {
+      return i.id === id ? { ...i, desc: value ? value : '' } : i;
+    });
+    return item;
+  };
+
+  const handleConform = () => {
+    actionConfig();
+    setErrorCurrent('');
+  };
+
+  const actionConfig = () => {
+    const field = listValues.find(i => i.key === errorCurrent);
+
+    if (field) {
+      const newList = resetForConform(field.value);
+      // Field array set data/error khác với input còn lại.
+      if (field.type === InputType.fieldArray) {
+        const fieldArray = errorData[errorCurrent];
+        const finalErrors = errorsOldComp.filter(i => i.isSelect);
+        if (fieldArray && fieldArrayConfig.index >= 0) {
+          const errorByIndex = fieldArray[fieldArrayConfig.index];
+          if (!errorByIndex) {
+            fieldArray[fieldArrayConfig.index] = {};
+          }
+          fieldArray[fieldArrayConfig.index][fieldArrayConfig.field] =
+            finalErrors;
+          setErrorData({ ...errorData, [errorCurrent]: fieldArray });
+        }
+      } else {
+        if (errorData[`${errorCurrent}`]?.length > 0) {
+          const list = Array.from(new Set(newList.flat()));
+          setErrorData({
+            ...errorData,
+            [errorCurrent]: list
+          });
+        } else {
+          if (newList?.length > 0) {
+            setErrorData({
+              ...errorData,
+              [errorCurrent]: newList
+            });
+          }
+        }
+        field.setArray([]);
+      }
+    }
+  };
+  /**
+   *
+   * @param {*} array array error current
+   * @returns
+   */
+  const resetForConform = array => {
+    const errorItem = array?.filter(i => i.isSelect);
+    const newList = errorItem?.map(i => {
+      return { id: i.id, name: i.name, desc: i.desc };
+    });
+    return newList;
+  };
+
+  const handleReview = () => {
+    const is_approve = watch('is_approve') === RadioValue.APPROVED;
+    let params = {
+      id: +reviewId,
+      is_approve
+    };
+    {
+      is_approve
+        ? (params = { ...params })
+        : (params = { ...params, review_data: errorData });
+    }
+    dispatch(jobseekerReviewAction.reviewJobseeker.request(params));
+    resetAllError();
+  };
+  const nameContent = useMemo(() => {
+    return (
+      <Controller
+        name="full_name"
+        control={control}
+        render={({ field }) => (
+          <V2Input
+            {...field}
+            label=""
+            disabled={true}
+            ref={field.ref}
+            sx={!isMobile ? defaultInput : defaultSx}
+            size={defaultSize}
+          />
+        )}
+      />
+    );
+  }, [watch('full_name')]);
+
+  const avatarContent = useMemo(() => {
+    const { avatar } = jobseeker;
+    return (
+      <ImageWrapperListing isMobile={isMobile}>
+        {avatar && <ImageListing src={avatar} />}
+      </ImageWrapperListing>
+    );
+  }, [watch('avatar')]);
+
+  const renderDescription = useMemo(() => {
+    return (
+      <>
+        <Controller
+          name={'skills'}
+          control={control}
+          render={({ field }) => (
+            <V2Textarea
+              {...field}
+              minRows={5}
+              disabled={true}
+              variant="outlined"
+              width={defaultSxMax.width}
+              sx={defaultSxMax}
+            />
+          )}
+        />
+      </>
+    );
+  }, [[watch('skills')]]);
+
+  const renderOldComp = (() => {
+    const position = listValues?.findIndex(
+      ({ key }) => key === ListName.EXPERIENCES
+    );
+    const errorExp = errorData?.experiences;
+    return (
+      <>
+        {fields.map((item, index) => {
+          return (
+            <CssContentExperience
+              direction={'column'}
+              alignItems={'flex-start'}
+              justifyContent={'center'}
+              spacing={1}
+              key={item.id}
+            >
+              <Stack direction={'row'} alignItems={'flex-start'} spacing={0.1}>
+                <CssTittle>
+                  <span>
+                    {position + 1}.{index + 1}. Tên nơi làm việc cũ:
+                  </span>
+                </CssTittle>
+
+                {reviewStatus === RadioValue.REJECT && (
+                  <CssToError
+                    onClick={() => {
+                      const config = { index, field: 'company_name' };
+                      getErrorText(ListName.EXPERIENCES, config);
+                      setFieldArrayConfig(config);
+                    }}
+                    reApproved={
+                      errorExp && errorExp[index]?.company_name?.length > 0
+                    }
+                  >
+                    <Stack
+                      sx={{
+                        marginLeft: '4px',
+                        marginTop: '2px'
+                      }}
+                    >
+                      {errorExp && errorExp[index]?.company_name?.length > 0
+                        ? 'Duyệt lại'
+                        : 'Chọn lý do vi phạm'}
+                    </Stack>
+                  </CssToError>
+                )}
+              </Stack>
+
+              <Controller
+                name={`experiences.[${index}].company_name`}
+                control={control}
+                render={({ field }) => (
+                  <V2Input
+                    {...field}
+                    label=""
+                    disabled={true}
+                    ref={field.ref}
+                    sx={{ width: defaultSxMax.width }}
+                    size={defaultSize}
+                  />
+                )}
+              />
+
+              {errorExp && (
+                <>
+                  {errorExp[index]?.company_name?.length > 0 && (
+                    <CssStackError>
+                      {errorExp[index]?.company_name?.map(
+                        (err, idx) =>
+                          err && (
+                            <div
+                              key={err.id || idx}
+                              marginTop={'4px'}
+                              sx={{ width: defaultSxMax.width }}
+                            >
+                              <Stack>
+                                <p>
+                                  {idx + 1}. {err.name}
+                                </p>
+                                <span>{err.desc}</span>
+                              </Stack>
+                            </div>
+                          )
+                      )}
+                    </CssStackError>
+                  )}
+                </>
+              )}
+
+              <Stack direction={'row'} spacing={0.1}>
+                <CssTittle>
+                  {position + 1}.{index + 1}. Phụ trách công việc:
+                </CssTittle>
+
+                {reviewStatus === RadioValue.REJECT && (
+                  <CssToError
+                    onClick={() => {
+                      const config = { index, field: 'description' };
+                      getErrorText(ListName.EXPERIENCES, config);
+                      setFieldArrayConfig(config);
+                    }}
+                    reApproved={
+                      errorExp && errorExp[index]?.description?.length > 0
+                    }
+                  >
+                    <Stack
+                      sx={{
+                        marginLeft: '4px',
+                        marginTop: '2px'
+                      }}
+                    >
+                      {errorExp && errorExp[index]?.description?.length > 0
+                        ? 'Duyệt lại'
+                        : 'Chọn lý do vi phạm'}
+                    </Stack>
+                  </CssToError>
+                )}
+              </Stack>
+              <Controller
+                key={item.id}
+                name={`experiences.[${index}].description`}
+                control={control}
+                render={({ field }) => (
+                  <V2Input
+                    {...field}
+                    label=""
+                    disabled={true}
+                    ref={field.ref}
+                    sx={{ width: defaultSxMax.width }}
+                    size={defaultSize}
+                  />
+                )}
+              />
+              {errorExp && (
+                <>
+                  {errorExp[index]?.description?.length > 0 && (
+                    <CssStackError>
+                      {errorExp[index]?.description?.map(
+                        (err, idx) =>
+                          err && (
+                            <div
+                              key={err.id || idx}
+                              marginTop={'4px'}
+                              sx={{ width: defaultSxMax.width }}
+                            >
+                              <Stack>
+                                <p>
+                                  {idx + 1}. {err.name}
+                                </p>
+                                <span>{err.desc}</span>
+                              </Stack>
+                            </div>
+                          )
+                      )}
+                    </CssStackError>
+                  )}
+                </>
+              )}
+            </CssContentExperience>
+          );
+        })}
+      </>
+    );
+  })();
+
+  const formList = [
+    {
+      name: 'Tên ứng viên',
+      content: <>{nameContent}</>,
+      toError:
+        errorData?.full_name?.length > 0 ? 'Duyệt lại' : 'Chọn lý do vi phạm',
+      getError: () => getErrorText(ListName.NAME),
+      isError: ListName.NAME,
+      errors: errorsName,
+      errorDesc: errorData?.full_name
+    },
+    {
+      name: 'Ảnh đại diện',
+      content: <>{avatarContent}</>,
+      toError:
+        errorData?.avatar?.length > 0 ? 'Duyệt lại' : 'Chọn lý do vi phạm',
+      getError: () => getErrorImage(ListName.AVATAR),
+      isError: ListName.AVATAR,
+      errors: errorsAvatar,
+      errorDesc: errorData?.avatar
+    },
+    {
+      name: 'Mô tả năng lực bản thân',
+      content: <>{renderDescription}</>,
+      toError:
+        errorData?.skills?.length > 0 ? 'Duyệt lại' : 'Chọn lý do vi phạm',
+      getError: () => getErrorText(ListName.SKILLS),
+      isError: ListName.SKILLS,
+      errors: errorsSkill,
+      errorDesc: errorData?.skills
+    },
+    {
+      name: 'Mô tả việc làm cũ',
+      type: InputType.fieldArray,
+      content: <>{renderOldComp}</>,
+      toError: null,
+      getError: () => getErrorText(ListName.EXPERIENCES),
+      isError: ListName.EXPERIENCES,
+      errors: errorsOldComp,
+      errorDesc: errorData?.experiences
+    }
+  ];
+
+  const renderFormErrors = useMemo(() => {
+    const newList = formList?.filter(i => i.isError === errorCurrent)[0];
+
+    return (
+      <>
+        {watch('is_approve') === RadioValue.REJECT && (
+          <>
+            {newList?.errors?.length > 0 && (
+              <>
+                <CssTitle top={true}>Chọn lý do vi phạm</CssTitle>
+                <Stack
+                  alignItems={'flex-start'}
+                  direction={'column'}
+                  sx={{ width: defaultSxLeft.width }}
+                >
+                  {newList?.errors?.map((i, inx) => {
+                    return (
+                      <Stack
+                        direction={'column'}
+                        alignItems={'flex-start'}
+                        spacing={1}
+                      >
+                        <FormControlLabel
+                          key={inx}
+                          sx={{ marginTop: '8px' }}
+                          control={
+                            <Checkbox
+                              checked={i.isSelect}
+                              onChange={handleChange}
+                              inputProps={{ 'aria-label': 'controlled' }}
+                              sx={{
+                                '&.Mui-checked': { color: '#D14200' }
+                              }}
+                              name={i?.id}
+                            />
+                          }
+                          label={i?.name}
+                        />
+
+                        {i.isSelect && (
+                          <Controller
+                            name={i?.desc}
+                            control={control}
+                            render={({ field }) => (
+                              <V2Input
+                                label="Mô tả"
+                                value={i?.desc || ''}
+                                onChange={handelChangeDesc}
+                                name={i.id}
+                                maxLength={70}
+                                ref={field.ref}
+                                sx={{ width: defaultSxLeft.width }}
+                                size={defaultSize}
+                              />
+                            )}
+                          />
+                        )}
+                      </Stack>
+                    );
+                  })}
+
+                  <Stack
+                    justifyContent={'end'}
+                    alignItems={'end'}
+                    sx={{ width: defaultSxLeft.width, paddingTop: '8px' }}
+                  >
+                    <CssButtonConform
+                      variant="outlined"
+                      color=""
+                      onClick={handleConform}
+                    >
+                      Xác nhận
+                    </CssButtonConform>
+                  </Stack>
+                </Stack>
+              </>
+            )}
+          </>
+        )}
+      </>
+    );
+  }, [
+    formList,
+    errorsName,
+    errorsAvatar,
+    errorsSkill,
+    errorsOldComp,
+    configErrors,
+    errorCurrent,
+    watch('is_approve'),
+    errorData
+  ]);
+
+  const renderButtonApproved = useMemo(() => {
+    const checkButton = listValues.some(
+      item => errorData[`${item.key}`]?.length > 0
+    );
+    const isReview = checkReviewWithErrorMess();
+
+    return (
+      <V2Box align="left">
+        <Stack sx={{ width: defaultSxLeft.width }}>
+          <V2CustomButton
+            content={isReview ? 'Duyệt lại hồ sơ' : 'Duyệt hồ sơ'}
+            size={defaultSize}
+            disabled={
+              watch('is_approve') === RadioValue.REJECT && checkButton
+                ? false
+                : watch('is_approve') === RadioValue.APPROVED
+                ? false
+                : true
+            }
+            sx={{
+              width: '100%',
+              '&.Mui-disabled': {
+                backgroundColor: '#dadcdf'
+              }
+            }}
+            onClick={handleReview}
+          />
+        </Stack>
+      </V2Box>
+    );
+  }, [watch('is_approve'), errorData, jobseeker]);
+
+  return (
+    <>
+      <V2Page title="Duyệt hồ sơ ứng viên ">
+        <V2BackdropLoading loading={loading} />
+        <V2TopPage>
+          <V2TitlePage description="Duyệt hồ sơ ứng viên" backPage={true} />
+        </V2TopPage>
+        <Stack direction={!isMobile ? 'row' : 'column'} spacing={1}>
+          <V2Box align="left">
+            <CssTitle>Chi tiết ứng viên</CssTitle>
+            <Stack direction="column" sx={{ marginTop: '10px' }}>
+              {formList.map((item, index) => {
+                return (
+                  <CssContentInfo
+                    key={index}
+                    selected={errorCurrent === item.isError}
+                  >
+                    <Stack direction="column" sx={{ width: '100%' }}>
+                      <Stack spacing={0.5} paddingBottom={'4px'}>
+                        <CssContentTitle>
+                          <CssSubTitle>
+                            {`${index + 1}. ${item.name}`}:{' '}
+                          </CssSubTitle>
+                          {watch('is_approve') === RadioValue.REJECT && (
+                            <CssToError
+                              onClick={() => item.getError()}
+                              reApproved={item?.errorDesc?.length > 0}
+                            >
+                              {item.toError}
+                            </CssToError>
+                          )}
+                        </CssContentTitle>
+                        <Stack
+                          direction="column"
+                          alignItems={'flex-start'}
+                          justifyContent={'flex-start'}
+                        >
+                          {item.content}
+                        </Stack>
+                      </Stack>
+                      {item.errorDesc?.length && (
+                        <>
+                          {item?.isError === ListName.EXPERIENCES ? (
+                            <></>
+                          ) : (
+                            <CssStackError>
+                              {item.errorDesc?.map((i, inx) => {
+                                return (
+                                  <div
+                                    key={inx}
+                                    marginTop={'4px'}
+                                    sx={{ width: defaultSxMax.width }}
+                                  >
+                                    <Stack>
+                                      <p>{`${inx + 1}. ${i?.name}`}</p>
+                                      <span>{i?.desc}</span>
+                                    </Stack>
+                                  </div>
+                                );
+                              })}
+                            </CssStackError>
+                          )}
+                        </>
+                      )}
+                    </Stack>
+                  </CssContentInfo>
+                );
+              })}
+            </Stack>
+          </V2Box>
+
+          <Stack direction={'column'}>
+            <V2Box align="left">
+              <CssTitle>Duyệt hồ sơ ứng viên</CssTitle>
+              <Stack direction="column" sx={{ marginTop: '8px' }}>
+                <Controller
+                  name="is_approve"
+                  control={control}
+                  render={({ field }) => (
+                    <RadioGroup {...field}>
+                      {RadioSelected.map(i => {
+                        return (
+                          <FormControlLabel
+                            key={i.value}
+                            value={i.value}
+                            control={
+                              <Radio
+                                sx={{
+                                  '&.Mui-checked': {
+                                    color: '#D14200'
+                                  }
+                                }}
+                              />
+                            }
+                            label={i.label}
+                            sx={defaultSxLeft}
+                          />
+                        );
+                      })}
+                    </RadioGroup>
+                  )}
+                />
+              </Stack>
+
+              {renderFormErrors}
+            </V2Box>
+            {renderButtonApproved}
+          </Stack>
+        </Stack>
+      </V2Page>
+    </>
+  );
+};
+
+export default ReviewJobSeekerDetail;

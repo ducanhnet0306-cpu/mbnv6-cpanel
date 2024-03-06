@@ -359,3 +359,19 @@ export const SYSTABLE_LOYALTY = {
   /*  Hình thức đổi điểm  */
   REDEEM_TYPE: 100
 };
+
+export const JOBSEEKER_REVIEW_TYPE = {
+  /* Đã duyệt */
+  APPROVED: 2,
+  /* Chưa duyệt */
+  REJECT: 1
+};
+
+export const ReviewJobseekerStatus = {
+  /* Đang chờ duyệt */
+  WAITING: 1000,
+  /* Đã được duyệt */
+  APPROVED: 1001,
+  /* Vi phạm */
+  REJECT: 1002
+};

@@ -83,6 +83,8 @@ import messageGroupReducer from './message-group-reducer';
 import loyaltySettingReducer from './loyalty-setting-reducer';
 import loyaltyReviewReducer from './loyalty-review-reducer';
 import loyaltyRedeemReducer from './loyalty-redeem-reducer';
+import jobseekerReducer from './jobseeker-reducer';
+import jobseekerReviewReducer from './jobseeker-review-reducer';
 
 const rootReducer = combineReducers({
   city: cityReducer,
@@ -168,7 +170,9 @@ const rootReducer = combineReducers({
   messageGroup: messageGroupReducer,
   loyaltySetting: loyaltySettingReducer,
   loyaltyReview: loyaltyReviewReducer,
-  loyaltyRedeem: loyaltyRedeemReducer
+  loyaltyRedeem: loyaltyRedeemReducer,
+  jobseeker: jobseekerReducer,
+  jobseekerReview: jobseekerReviewReducer
 });
 
 export default rootReducer;

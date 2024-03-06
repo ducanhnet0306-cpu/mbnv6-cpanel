@@ -1,0 +1,465 @@
+import {
+  V2BackdropLoading,
+  V2DateFilter,
+  V2DialogFilter,
+  V2FilterButton,
+  V2Input,
+  V2SelectFilter,
+  V2Table,
+  V2TitlePage
+} from 'components/v2/common';
+import { useGetUsernameById, useIsMobile } from 'hooks';
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  DATE_RANGE_TYPES,
+  JOBSEEKER_REVIEW_TYPE,
+  dateOnlyFormat,
+  formatDateTime,
+  getReviewJobseekerStatus
+} from 'utils';
+import { V2Page, V2TopPage } from 'components/v2/layout';
+import { CssText, ImageListing, ImageWrapperListing } from './style';
+import { Controller, useForm } from 'react-hook-form';
+import { Stack } from '@mui/material';
+import V2CustomButton from 'components/v2/common/custom-button';
+import { useRouter } from 'next/router';
+import { useDispatch, useSelector } from 'react-redux';
+import { parse, stringify } from 'query-string';
+import { jobseekerAction } from 'redux/actions';
+import { toast } from 'react-toastify';
+
+const defaultSize = 'small';
+const defaultSx = { width: 200, background: 'white' };
+const defaultSxMax = { width: 500, background: 'white' };
+const defaultInput = { width: 300, background: 'white', height: 40 };
+
+const defaultLimit = 2;
+
+const defaultDate = {
+  error: false,
+  keyDate: DATE_RANGE_TYPES.TODAY,
+  beginDate: formatDateTime(new Date(), dateOnlyFormat),
+  endDate: formatDateTime(new Date(), dateOnlyFormat)
+};
+
+const dateTypes = [
+  {
+    value: 'updated',
+    label: 'Ngày cập nhật'
+  },
+  {
+    value: 'reviewed',
+    label: 'Ngày duyệt'
+  }
+];
+
+const reviewStatus = [
+  { label: 'Đã duyệt', value: JOBSEEKER_REVIEW_TYPE.APPROVED },
+  { label: 'Chưa duyệt', value: JOBSEEKER_REVIEW_TYPE.REJECT }
+];
+
+const approveTypes = [
+  { label: 'Hợp lệ', value: 1 },
+  { label: 'Không hợp lệ', value: 2 }
+];
+
+const defaultValues = {
+  keyword: '',
+  date_type: 0,
+  key_date: DATE_RANGE_TYPES.THIRTY_DAYS,
+  start_date: formatDateTime(Date.now(), dateOnlyFormat),
+  end_date: formatDateTime(Date.now(), dateOnlyFormat),
+  review_status: JOBSEEKER_REVIEW_TYPE.REJECT,
+  approve_status: 1,
+  limit: defaultLimit,
+  offset: 0
+};
+const ReviewJobseeker = () => {
+  const router = useRouter();
+  const isMobile = useIsMobile();
+  const dispatch = useDispatch();
+  const getUsernameById = useGetUsernameById();
+
+  const {
+    jobseekers: { list: listing, message, loading },
+    total
+  } = useSelector(state => state.jobseeker);
+
+  const [rangeDate, setRangeDate] = useState(defaultDate);
+  const [onFilter, setOnFilter] = useState(false);
+
+  const {
+    control,
+    reset,
+    handleSubmit,
+    watch,
+    setValue,
+    getValues,
+    formState: { errors }
+  } = useForm({
+    mode: 'onBlur',
+    defaultValues: defaultValues
+  });
+
+  useEffect(() => {
+    () => dispatch(jobseekerAction.cleanMessageGetListing());
+  }, []);
+
+  //   Message  Listing
+  useEffect(() => {
+    if (message?.content) {
+      const { type, content } = message;
+      toast(content, { type });
+      dispatch(jobseekerAction.cleanMessageGetListing());
+    }
+  }, [message]);
+
+  useEffect(() => {
+    fetDataLocationHash();
+  }, []);
+
+  useEffect(() => {
+    if (rangeDate) {
+      setValue('start_date', rangeDate.beginDate);
+      setValue('end_date', rangeDate.endDate);
+      setValue('key_date', rangeDate.keyDate);
+      fetDatChangeFilter();
+    }
+  }, [rangeDate]);
+
+  const fetDatChangeFilter = () => {
+    if (!onFilter) {
+      fetDataWithoutKey();
+    }
+  };
+
+  const fetDataWithoutKey = () => {
+    setValue('keyword', '');
+    const offsetCurrent = watch('offset');
+    const data = getValues();
+    fetchData(data, offsetCurrent, defaultLimit);
+  };
+
+  const fetDataLocationHash = () => {
+    const { keyword } = parse(location.hash);
+    const paramsPath = parse(location.hash, {
+      parseNumbers: true
+    });
+    if (Object.entries(paramsPath).length > 0) {
+      reset({
+        ...defaultValues,
+        ...paramsPath,
+        keyword
+      });
+      /*Set Date  */
+      setRangeDate({
+        ...defaultDate,
+        keyDate: paramsPath.key_date,
+        beginDate: formatDateTime(paramsPath.start_date, dateOnlyFormat),
+        endDate: formatDateTime(paramsPath.end_date, dateOnlyFormat)
+      });
+
+      fetchData(paramsPath, paramsPath.offset, defaultLimit);
+    }
+  };
+
+  /* Handel onSearch  */
+  const onSubmit = data => {
+    fetchData(data, 0, defaultLimit);
+    router.push(
+      {
+        pathname: '/review-jobseeker',
+        hash: stringify(data)
+      },
+      undefined,
+      {
+        shallow: true
+      }
+    );
+  };
+
+  const handleOpenFilter = () => {
+    setOnFilter(true);
+  };
+
+  const handelCloseFilter = () => {
+    setOnFilter(false);
+  };
+
+  /*   Approve - Reject Jobseeker */
+  const handelApprove = item => {
+    const { user_id } = item;
+    getDetailJobseeker(user_id);
+  };
+
+  const getDetailJobseeker = id => {
+    router.push(
+      {
+        pathname: '/review-jobseeker/detail',
+        hash: stringify({
+          id
+        })
+      },
+      undefined,
+      {
+        shallow: true
+      }
+    );
+  };
+
+  /* On Change page */
+  const onPageChange = () => {
+    const params = getValues();
+    return v => fetchData(params, (v - 1) * defaultLimit, defaultLimit);
+  };
+
+  const fetchData = (data, offset, limit) => {
+    if (offset <= 0 || undefined) offset = 0;
+
+    const params = {
+      ...data,
+      offset,
+      limit
+    };
+
+    if (watch('review_status') === JOBSEEKER_REVIEW_TYPE.REJECT) {
+      delete params.approve_status;
+    }
+
+    dispatch(jobseekerAction.getJobseekers.request(params));
+    dispatch(jobseekerAction.getJobseekersTotal.request(params));
+  };
+
+  const onKeyEnter = e => {
+    const data = getValues();
+    fetchData(data, 0, defaultLimit);
+  };
+
+  const renderAction = item => {
+    const { process_state } = item;
+    const title = getReviewJobseekerStatus(process_state);
+    return (
+      <V2CustomButton
+        content={title}
+        onClick={() => handelApprove(item)}
+        sx={{ padding: '0 20px' }}
+      />
+    );
+  };
+
+  const columns = [
+    { id: 'index', label: 'STT', minWidth: 30 },
+    {
+      id: 'full_name',
+      label: 'Tên ứng viên',
+      minWidth: 50,
+      align: 'left',
+      render: row => <CssText>{row?.full_name}</CssText>
+    },
+    {
+      id: 'avatar',
+      label: 'Ảnh đại diện',
+      minWidth: 120,
+      render: row => {
+        return (
+          <>
+            <ImageWrapperListing isMobile={isMobile}>
+              {row?.avatar && <ImageListing src={row?.avatar} />}
+            </ImageWrapperListing>
+          </>
+        );
+      }
+    },
+    {
+      id: 'updated',
+      label: 'Thời gian cập nhật',
+      minWidth: 120,
+      align: 'left',
+      render: row => <>{formatDateTime(row?.updated)}</>
+    },
+    {
+      id: 'processed_by',
+      label: 'Người duyệt',
+      minWidth: 150,
+      align: 'left',
+      render: row => {
+        const name = getUsernameById(row?.processed_by);
+        return <>{row?.processed_by > 0 ? name : ''}</>;
+      }
+    },
+    {
+      id: 'processed_at',
+      label: 'Thời gian duyệt',
+      minWidth: 120,
+      align: 'left',
+      render: row => <>{formatDateTime(row?.processed_at)}</>
+    },
+    {
+      id: 'fn',
+      label: 'Thao tác',
+      align: 'right',
+      minWidth: 100,
+      render: row => renderAction(row)
+    }
+  ];
+  const renderFilterSearch = () => {
+    return (
+      <Controller
+        name="keyword"
+        control={control}
+        render={({ field }) => (
+          <V2Input
+            {...field}
+            label="Nhập tên hoặc số điện thoại"
+            sx={!isMobile ? defaultInput : defaultSx}
+            size={defaultSize}
+            search={true}
+            ref={field.ref}
+            onEnter={e => onKeyEnter(e)}
+          />
+        )}
+      />
+    );
+  };
+
+  /* Filter for Review status */
+  const filterType = useMemo(() => {
+    return (
+      <>
+        <V2SelectFilter
+          label="Trạng thái hồ sơ"
+          value={watch('review_status') || ''}
+          dataSource={reviewStatus}
+          onChange={v => {
+            setValue('review_status', v);
+            fetDatChangeFilter();
+          }}
+          sx={!isMobile ? defaultSx : defaultInput}
+          size={defaultSize}
+        />
+
+        {watch('review_status') === JOBSEEKER_REVIEW_TYPE.APPROVED && (
+          <V2SelectFilter
+            label="Loại hồ sơ"
+            value={watch('approve_status') || ''}
+            dataSource={approveTypes}
+            onChange={v => {
+              setValue('approve_status', v);
+              fetDatChangeFilter();
+            }}
+            sx={!isMobile ? defaultSx : defaultInput}
+            size={defaultSize}
+          />
+        )}
+      </>
+    );
+  }, [watch('approve_status'), watch('review_status'), isMobile, onFilter]);
+
+  const renderFilter = () => {
+    return (
+      <Stack
+        alignItems={!onFilter ? 'flex-start' : 'center'}
+        direction={'column'}
+        spacing={2}
+      >
+        <Stack
+          direction={onFilter ? 'column' : 'row'}
+          spacing={2}
+          alignItems={'flex-start'}
+        >
+          <V2SelectFilter
+            label="Loại ngày"
+            value={watch('date_type') || ''}
+            dataSource={dateTypes}
+            onChange={v => {
+              setValue('date_type', v);
+              fetDatChangeFilter();
+            }}
+            sx={!isMobile ? defaultSx : defaultInput}
+            size={defaultSize}
+          />
+
+          <V2DateFilter
+            labelType="Chọn ngày"
+            labelStart="Ngày bắt đầu "
+            labelEnd="Ngày kết thúc"
+            sx={defaultSx}
+            size={defaultSize}
+            direction={!onFilter ? 'row' : 'column'}
+            width={!onFilter ? defaultSx.width : defaultSxMax.maxWidth}
+            spacing={{ xs: 1, sm: 2, md: 2 }}
+            value={rangeDate}
+            onChange={setRangeDate}
+          />
+
+          {filterType}
+        </Stack>
+      </Stack>
+    );
+  };
+
+  const renderListing = useMemo(() => {
+    return (
+      <>
+        {listing.length > 0 && (
+          <Stack sx={{ marginTop: '10px' }}>
+            <V2Table
+              count={Math.ceil(total / defaultLimit)}
+              page={1 + Math.floor(watch('offset') / defaultLimit)}
+              onPageChange={onPageChange()}
+              total={total}
+              columns={columns}
+              rows={listing}
+            />
+          </Stack>
+        )}
+      </>
+    );
+  }, [listing, total, watch('offset')]);
+
+  const buttonFilter = () => {
+    return (
+      <V2CustomButton
+        content="Áp dụng"
+        sx={{ width: defaultSx.width }}
+        size={defaultSize}
+        onClick={() => {
+          fetDataWithoutKey();
+          handelCloseFilter();
+        }}
+      />
+    );
+  };
+  return (
+    <>
+      <V2Page title="Hồ sơ ứng viên">
+        <V2BackdropLoading loading={loading} />
+        <form onSubmit={handleSubmit(onSubmit)}>
+          <V2TopPage>
+            <V2TitlePage description="Hồ sơ ứng viên" />
+            {renderFilterSearch()}
+          </V2TopPage>
+          {isMobile && (
+            <Stack alignItems="center" justifyContent="center">
+              <V2FilterButton onClick={() => handleOpenFilter()} />
+            </Stack>
+          )}
+
+          {!isMobile && !onFilter && <>{renderFilter()}</>}
+        </form>
+        {renderListing}
+      </V2Page>
+
+      {onFilter && (
+        <V2DialogFilter
+          openModal={onFilter}
+          onClose={handelCloseFilter}
+          dialogContent={renderFilter()}
+          dialogActions={buttonFilter()}
+        />
+      )}
+    </>
+  );
+};
+
+export default ReviewJobseeker;

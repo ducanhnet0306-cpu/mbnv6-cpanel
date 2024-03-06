@@ -1,0 +1,379 @@
+import { DatePicker } from '@mui/lab';
+import { React, useState, useEffect } from 'react';
+import {
+  resetTime,
+  defaultDateFormat,
+  isDateValid,
+  DATE_RANGE_TYPES,
+  formatDateTime,
+  formatDateTimeSecond
+} from 'utils';
+import { MenuItem, InputLabel, FormControl, Stack } from '@mui/material';
+import {
+  yesterday,
+  tenDaysAgo,
+  thirtyDaysAgo,
+  firstDay,
+  lastDay,
+  firstDayLastMonth,
+  lastDayLastMonth,
+  firstDay2MonthsAgo,
+  lastDay2MonthsAgo
+} from './date';
+import { resources } from 'resources';
+import { CssSelect, CssTextField } from './style';
+import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
+import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
+
+const dateOptions = [
+  {
+    key: DATE_RANGE_TYPES.FROM_TO,
+    text: 'Từ... đến...',
+    range: {
+      beginDate: new Date(),
+      endDate: new Date()
+    }
+  },
+  {
+    key: DATE_RANGE_TYPES.TODAY,
+    text: 'Hôm nay',
+    range: {
+      beginDate: new Date(),
+      endDate: new Date()
+    }
+  },
+  {
+    key: DATE_RANGE_TYPES.YESTERDAY,
+    text: 'Hôm qua',
+    range: {
+      beginDate: new Date(yesterday),
+      endDate: new Date(yesterday)
+    }
+  },
+  {
+    key: DATE_RANGE_TYPES.TEN_DAYS,
+    text: 'Trong vòng 10 ngày',
+    range: {
+      beginDate: new Date(tenDaysAgo),
+      endDate: new Date()
+    }
+  },
+  {
+    key: DATE_RANGE_TYPES.THIRTY_DAYS,
+    text: 'Trong vòng 30 ngày',
+    range: {
+      beginDate: new Date(thirtyDaysAgo),
+      endDate: new Date()
+    }
+  },
+  {
+    key: DATE_RANGE_TYPES.CURRENT_MONTH,
+    text: 'Tháng ' + (firstDay.getMonth() + 1) + '/' + firstDay.getFullYear(),
+    range: {
+      beginDate: firstDay,
+      endDate: lastDay
+    }
+  },
+  {
+    key: DATE_RANGE_TYPES.LAST_MONTH,
+    text:
+      'Tháng ' +
+      (firstDayLastMonth.getMonth() + 1) +
+      '/' +
+      firstDayLastMonth.getFullYear(),
+    range: {
+      beginDate: firstDayLastMonth,
+      endDate: lastDayLastMonth
+    }
+  },
+  {
+    key: DATE_RANGE_TYPES.TWO_MONTHS_AGO,
+    text:
+      'Tháng ' +
+      (firstDay2MonthsAgo.getMonth() + 1) +
+      '/' +
+      firstDay2MonthsAgo.getFullYear(),
+    range: {
+      beginDate: firstDay2MonthsAgo,
+      endDate: lastDay2MonthsAgo
+    }
+  }
+];
+
+const defaultError = {
+  isError: false,
+  message: ''
+};
+
+const V2DateFilter = props => {
+  const {
+    spacing,
+    direction,
+    size,
+    sx,
+    disabled,
+    isFormatDateTime,
+    labelType,
+    labelStart,
+    labelEnd
+  } = props;
+  const width = { width: props.width };
+
+  const [key, setKey] = useState(
+    props.value.keyDate !== undefined
+      ? dateOptions.find(x => x.key == props.value.keyDate) === undefined
+        ? dateOptions[0].key
+        : props.value.keyDate
+      : dateOptions[0].key
+  );
+  const [from, setFrom] = useState(
+    props.value.beginDate != '' && props.value.beginDate !== undefined
+      ? props.value.beginDate
+      : new Date()
+  );
+  const [to, setTo] = useState(
+    props.value.endDate != '' && props.value.endDate !== undefined
+      ? props.value.endDate
+      : new Date()
+  );
+
+  const [beginDateError, setBeginDateError] = useState(defaultError);
+  const [endDateError, setEndDateError] = useState(defaultError);
+  useEffect(() => {
+    if (props.value) {
+      if (!props.value.error) {
+        var item = dateOptions.find(x => x.key == key);
+        if (item) {
+          if (item.key === DATE_RANGE_TYPES.FROM_TO) {
+            dateChange(from, to, item.key);
+          } else {
+            dateChange(item.range.beginDate, item.range.endDate, item.key);
+          }
+        }
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    if (props.value) {
+      if (!props.value.error) {
+        setValues(props.value.keyDate);
+      }
+    }
+  }, [props.value]);
+
+  const onDateChange = event => {
+    var item = dateOptions.find(x => x.key == event.target.value);
+
+    if (item) {
+      if (item.key === DATE_RANGE_TYPES.FROM_TO) {
+        dateChange(props.value.beginDate, props.value.endDate, item.key);
+      } else {
+        dateChange(item.range.beginDate, item.range.endDate, item.key);
+      }
+    }
+  };
+
+  const setValues = key => {
+    var item = dateOptions.find(x => x.key == key);
+    if (item) {
+      setKey(item.key);
+      if (item.key === DATE_RANGE_TYPES.FROM_TO) {
+        setFrom(
+          props.value.beginDate != '' &&
+            props.value.beginDate !== undefined &&
+            props.value.beginDate !== null
+            ? new Date(props.value.beginDate)
+            : ''
+        );
+        setTo(
+          props.value.endDate !== '' &&
+            props.value.endDate !== undefined &&
+            props.value.endDate !== null
+            ? new Date(props.value.endDate)
+            : ''
+        );
+      } else {
+        setFrom(item.range.beginDate);
+        setTo(item.range.endDate);
+      }
+    }
+  };
+
+  const getDate = date => {
+    if (isDateValid(date)) {
+      if (isFormatDateTime) {
+        return formatDateTimeSecond(date);
+      } else {
+        return formatDateTime(date, 'yyyy-MM-dd');
+      }
+    }
+    return date;
+  };
+
+  const onSelectDateFrom = date => {
+    dateChange(date, to, DATE_RANGE_TYPES.FROM_TO);
+  };
+
+  const onSelectDateTo = date => {
+    dateChange(from, date, DATE_RANGE_TYPES.FROM_TO);
+  };
+
+  const dateChange = (fromDate, toDate, keyDate) => {
+    if (props.onChange) {
+      props.onChange({
+        error: false,
+        beginDate: getDate(fromDate),
+        endDate: getDate(toDate),
+        keyDate: keyDate
+      });
+    }
+  };
+
+  useEffect(() => {
+    setBeginDateError(defaultError);
+    if (from !== null && from !== '') {
+      if (!isDateValid(new Date(from))) {
+        setBeginDateError({
+          isError: true,
+          message: resources.common.startDateIsInvalid
+        });
+      }
+    } else {
+      setBeginDateError({
+        isError: true,
+        message: resources.common.startDateIsRequired
+      });
+    }
+  }, [from]);
+
+  useEffect(() => {
+    setEndDateError(defaultError);
+    if (to !== null && to !== '') {
+      if (!isDateValid(new Date(to))) {
+        setEndDateError({
+          isError: true,
+          message: resources.common.endDateIsInvalid
+        });
+      }
+    } else {
+      setEndDateError({
+        isError: true,
+        message: resources.common.endDateIsRequired
+      });
+    }
+  }, [to]);
+
+  useEffect(() => {
+    if (from !== null && to !== null) {
+      if (isDateValid(new Date(from)) && isDateValid(new Date(to))) {
+        setEndDateError(defaultError);
+        if (endDateIsInValid()) {
+          setEndDateError({
+            isError: true,
+            message: resources.common.endDateMustGreaterThanStartDate
+          });
+        }
+      }
+    }
+  }, [from, to]);
+
+  useEffect(() => {
+    if (beginDateError.isError || endDateError.isError) {
+      props.onChange({
+        error: true,
+        beginDate: getDate(from),
+        endDate: getDate(to),
+        keyDate: DATE_RANGE_TYPES.FROM_TO
+      });
+    }
+  }, [beginDateError, endDateError]);
+
+  // end date phải là ngày sau của begin date
+  const endDateIsInValid = () => {
+    let begin = resetTime(new Date(from), 0, 0, 0);
+    let end = resetTime(new Date(to), 0, 0, 0);
+
+    const checkDate = (end.getTime() - begin.getTime()) / (1000 * 60 * 60 * 24);
+    if (checkDate < 0) {
+      return true;
+    }
+    return false;
+  };
+
+  const render = () => {
+    return (
+      <Stack direction={direction} gap={spacing} flexWrap="wrap">
+        <FormControl>
+          <InputLabel id="date_select">
+            {labelType ? labelType : 'Chọn ngày'}
+          </InputLabel>
+          <CssSelect
+            label={labelType ? labelType : 'Chọn ngày'}
+            labelId="dateSelect"
+            value={key}
+            onChange={onDateChange}
+            size={size}
+            disabled={disabled}
+            sx={sx}
+            style={width}
+          >
+            {dateOptions.map(option => (
+              <MenuItem key={option.key} value={option.key}>
+                {option.text}
+              </MenuItem>
+            ))}
+          </CssSelect>
+        </FormControl>
+        <DatePicker
+          label={labelStart ? labelStart : 'Ngày bắt đầu'}
+          value={from}
+          onChange={onSelectDateFrom}
+          inputFormat={defaultDateFormat}
+          disabled={disabled}
+          renderInput={props => (
+            <CssTextField
+              {...props}
+              size={size}
+              style={width}
+              sx={sx}
+              error={beginDateError.isError}
+              helperText={beginDateError.message}
+            />
+          )}
+        />
+        <DatePicker
+          label={labelEnd ? labelEnd : 'Ngày kết thúc'}
+          value={to}
+          onChange={onSelectDateTo}
+          inputFormat={defaultDateFormat}
+          disabled={disabled}
+          renderInput={props => (
+            <CssTextField
+              {...props}
+              size={size}
+              style={width}
+              sx={sx}
+              error={endDateError.isError}
+              helperText={endDateError.message}
+            />
+          )}
+        />
+      </Stack>
+    );
+  };
+
+  return render();
+};
+
+V2DateFilter.defaultProps = {
+  width: 300,
+  spacing: 2,
+  direction: 'row',
+  size: 'medium',
+  disabled: false,
+  gap: 2,
+  flexWrap: 'wrap'
+};
+
+export { V2DateFilter };
