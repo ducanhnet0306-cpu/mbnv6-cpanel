@@ -31,7 +31,7 @@ import { toast } from 'react-toastify';
 const defaultSize = 'small';
 const defaultSx = { width: 200, background: 'white' };
 const defaultSxMax = { width: 500, background: 'white' };
-const defaultInput = { width: 326, background: 'white', height: 40 };
+const defaultInput = { width: 300, background: 'white', height: 40 };
 
 const defaultLimit = 2;
 
@@ -331,7 +331,7 @@ const ReviewJobseeker = () => {
             setValue('review_status', v);
             fetDatChangeFilter();
           }}
-          sx={defaultSx}
+          sx={!isMobile ? defaultSx : defaultInput}
           size={defaultSize}
         />
 
@@ -344,7 +344,7 @@ const ReviewJobseeker = () => {
               setValue('approve_status', v);
               fetDatChangeFilter();
             }}
-            sx={defaultSx}
+            sx={!isMobile ? defaultSx : defaultInput}
             size={defaultSize}
           />
         )}
@@ -372,7 +372,7 @@ const ReviewJobseeker = () => {
               setValue('date_type', v);
               fetDatChangeFilter();
             }}
-            sx={defaultSx}
+            sx={!isMobile ? defaultSx : defaultInput}
             size={defaultSize}
           />
 
