@@ -230,6 +230,11 @@ const ReviewJobseeker = () => {
     dispatch(jobseekerAction.getJobseekersTotal.request(params));
   };
 
+  const onKeyEnter = e => {
+    const data = getValues();
+    fetchData(data, 0, defaultLimit);
+  };
+
   const renderAction = item => {
     const { process_state } = item;
     const title = getReviewJobseekerStatus(process_state);
@@ -310,6 +315,7 @@ const ReviewJobseeker = () => {
             size={defaultSize}
             search={true}
             ref={field.ref}
+            onEnter={e => onKeyEnter(e)}
           />
         )}
       />

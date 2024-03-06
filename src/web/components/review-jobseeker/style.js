@@ -145,7 +145,6 @@ export const CssContentExperience = styled(Stack)`
       height: 0.5px;
     }
   }
-
   :first-of-type {
     content: '';
   }
