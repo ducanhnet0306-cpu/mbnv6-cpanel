@@ -127,6 +127,12 @@ const ReviewJobseeker = () => {
   }, [rangeDate]);
 
   const fetDatChangeFilter = () => {
+    if (!onFilter) {
+      fetDataWithoutKey();
+    }
+  };
+
+  const fetDataWithoutKey = () => {
     setValue('keyword', '');
     const offsetCurrent = watch('offset');
     const data = getValues();
@@ -415,7 +421,10 @@ const ReviewJobseeker = () => {
         content="Áp dụng"
         sx={{ width: defaultSx.width }}
         size={defaultSize}
-        onClick={handelCloseFilter}
+        onClick={() => {
+          fetDataWithoutKey();
+          handelCloseFilter();
+        }}
       />
     );
   };
