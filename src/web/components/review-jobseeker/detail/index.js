@@ -525,10 +525,10 @@ const ReviewJobSeekerDetail = () => {
               spacing={1}
               key={item.id}
             >
-              <div>
+              <Stack direction={'row'} alignItems={'flex-start'} spacing={0.1}>
                 <CssTittle>
                   <span>
-                    {position + 1}.{index + 1}. Tên nơi làm việc cũ
+                    {position + 1}.{index + 1}. Tên nơi làm việc cũ:
                   </span>
                 </CssTittle>
 
@@ -539,14 +539,23 @@ const ReviewJobSeekerDetail = () => {
                       getErrorText(ListName.EXPERIENCES, config);
                       setFieldArrayConfig(config);
                     }}
-                    reApproved={errorExp[index]?.company_name?.length > 0}
+                    reApproved={
+                      errorExp && errorExp[index]?.company_name?.length > 0
+                    }
                   >
-                    {errorExp[index]?.company_name?.length > 0
-                      ? 'Duyệt lại'
-                      : 'Chọn lý do vi phạm'}
+                    <Stack
+                      sx={{
+                        marginLeft: '4px',
+                        marginTop: '2px'
+                      }}
+                    >
+                      {errorExp && errorExp[index]?.company_name?.length > 0
+                        ? 'Duyệt lại'
+                        : 'Chọn lý do vi phạm'}
+                    </Stack>
                   </CssToError>
                 )}
-              </div>
+              </Stack>
 
               <Controller
                 name={`experiences.[${index}].company_name`}
@@ -565,31 +574,33 @@ const ReviewJobSeekerDetail = () => {
 
               {errorExp && (
                 <>
-                  <CssStackError>
-                    {errorExp[index]?.company_name?.map(
-                      (err, idx) =>
-                        err && (
-                          <div
-                            key={err.id || idx}
-                            marginTop={'4px'}
-                            sx={{ width: defaultSxMax.width }}
-                          >
-                            <Stack>
-                              <p>
-                                {idx + 1}. {err.name}
-                              </p>
-                              <span>{err.desc}</span>
-                            </Stack>
-                          </div>
-                        )
-                    )}
-                  </CssStackError>
+                  {errorExp[index]?.company_name?.length > 0 && (
+                    <CssStackError>
+                      {errorExp[index]?.company_name?.map(
+                        (err, idx) =>
+                          err && (
+                            <div
+                              key={err.id || idx}
+                              marginTop={'4px'}
+                              sx={{ width: defaultSxMax.width }}
+                            >
+                              <Stack>
+                                <p>
+                                  {idx + 1}. {err.name}
+                                </p>
+                                <span>{err.desc}</span>
+                              </Stack>
+                            </div>
+                          )
+                      )}
+                    </CssStackError>
+                  )}
                 </>
               )}
 
-              <div>
+              <Stack direction={'row'} spacing={0.1}>
                 <CssTittle>
-                  {position + 1}.{index + 1}. Phụ trách công việc
+                  {position + 1}.{index + 1}. Phụ trách công việc:
                 </CssTittle>
 
                 {reviewStatus === RadioValue.REJECT && (
@@ -599,14 +610,23 @@ const ReviewJobSeekerDetail = () => {
                       getErrorText(ListName.EXPERIENCES, config);
                       setFieldArrayConfig(config);
                     }}
-                    reApproved={errorExp[index]?.description?.length > 0}
+                    reApproved={
+                      errorExp && errorExp[index]?.description?.length > 0
+                    }
                   >
-                    {errorExp[index]?.description?.length > 0
-                      ? 'Duyệt lại'
-                      : 'Chọn lý do vi phạm'}
+                    <Stack
+                      sx={{
+                        marginLeft: '4px',
+                        marginTop: '2px'
+                      }}
+                    >
+                      {errorExp && errorExp[index]?.description?.length > 0
+                        ? 'Duyệt lại'
+                        : 'Chọn lý do vi phạm'}
+                    </Stack>
                   </CssToError>
                 )}
-              </div>
+              </Stack>
               <Controller
                 key={item.id}
                 name={`experiences.[${index}].description`}
@@ -624,25 +644,27 @@ const ReviewJobSeekerDetail = () => {
               />
               {errorExp && (
                 <>
-                  <CssStackError>
-                    {errorExp[index]?.description?.map(
-                      (err, idx) =>
-                        err && (
-                          <div
-                            key={err.id || idx}
-                            marginTop={'4px'}
-                            sx={{ width: defaultSxMax.width }}
-                          >
-                            <Stack>
-                              <p>
-                                {idx + 1}. {err.name}
-                              </p>
-                              <span>{err.desc}</span>
-                            </Stack>
-                          </div>
-                        )
-                    )}
-                  </CssStackError>
+                  {errorExp[index]?.description?.length > 0 && (
+                    <CssStackError>
+                      {errorExp[index]?.description?.map(
+                        (err, idx) =>
+                          err && (
+                            <div
+                              key={err.id || idx}
+                              marginTop={'4px'}
+                              sx={{ width: defaultSxMax.width }}
+                            >
+                              <Stack>
+                                <p>
+                                  {idx + 1}. {err.name}
+                                </p>
+                                <span>{err.desc}</span>
+                              </Stack>
+                            </div>
+                          )
+                      )}
+                    </CssStackError>
+                  )}
                 </>
               )}
             </CssContentExperience>
