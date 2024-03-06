@@ -1,6 +1,5 @@
-import { IconButton, Stack } from '@mui/material';
+import { Stack } from '@mui/material';
 import Button from '@mui/material/Button';
-import V2CustomButton from 'components/v2/common/custom-button';
 import styled, { css } from 'styled-components';
 
 const $colorText = '#000000';
@@ -105,4 +104,49 @@ export const CssTittle = styled.div`
   color: #000000;
   font-weight: bold;
   padding-left: 8px;
+`;
+
+export const CssContentInfo = styled.div`
+  display: flex;
+  flex-direction: row;
+  position: relative;
+  align-items: center;
+  height: 100%;
+
+  ${({ selected }) =>
+    selected &&
+    css`
+      ::before {
+        position: absolute;
+        content: '';
+        background-color: #1f7cf7;
+        width: 4px;
+        height: 100%;
+        display: block;
+        float: left;
+        left: -19px;
+        border-top-right-radius: 4px;
+        border-bottom-right-radius: 4px;
+      }
+    `};
+`;
+
+export const CssContentExperience = styled(Stack)`
+  :first-of-type {
+    position: relative;
+    width: 100%;
+    ::after {
+      margin: 16px 0;
+      position: relative;
+      content: '';
+      background-color: #c6c0c0;
+      width: 98%;
+      left: 10px;
+      height: 0.5px;
+    }
+  }
+
+  :first-of-type {
+    content: '';
+  }
 `;

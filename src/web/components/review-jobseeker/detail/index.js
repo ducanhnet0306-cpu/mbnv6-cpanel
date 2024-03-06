@@ -15,6 +15,8 @@ import { V2Box, V2Page, V2TopPage } from 'components/v2/layout';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   CssButtonConform,
+  CssContentExperience,
+  CssContentInfo,
   CssContentTitle,
   CssStackError,
   CssSubTitle,
@@ -32,7 +34,7 @@ import { useRouter } from 'next/router';
 import { parse } from 'query-string';
 import { jobseekerReviewAction } from 'redux/actions';
 import { toast } from 'react-toastify';
-import { MSG_TYPES, ProcessState } from 'utils';
+import { MSG_TYPES, ReviewJobseekerStatus } from 'utils';
 
 const defaultSize = 'small';
 const defaultSx = { width: 300, background: 'white' };
@@ -183,7 +185,7 @@ const ReviewJobSeekerDetail = () => {
     setValue('skills', jobseeker?.skills);
     setValue('experiences', jobseeker?.experiences);
     setErrorDataWithErrorMess();
-    if (jobseeker?.process_state === ProcessState.WAITING) {
+    if (jobseeker?.process_state === ReviewJobseekerStatus.WAITING) {
       setValue('is_approve', RadioValue.APPROVED);
     } else {
       setValue('is_approve', RadioValue.REJECT);
@@ -355,6 +357,7 @@ const ReviewJobSeekerDetail = () => {
 
   const handleConform = () => {
     actionConfig();
+    setErrorCurrent('');
   };
 
   const actionConfig = () => {
@@ -467,12 +470,11 @@ const ReviewJobSeekerDetail = () => {
       <>
         {fields.map((item, index) => {
           return (
-            <Stack
+            <CssContentExperience
               direction={'column'}
               alignItems={'flex-start'}
               justifyContent={'center'}
               spacing={1}
-              marginBottom={'8px'}
               key={item.id}
             >
               <CssTittle>
@@ -510,7 +512,7 @@ const ReviewJobSeekerDetail = () => {
                   />
                 )}
               />
-            </Stack>
+            </CssContentExperience>
           );
         })}
       </>
@@ -697,48 +699,53 @@ const ReviewJobSeekerDetail = () => {
             <Stack direction="column" sx={{ marginTop: '10px' }}>
               {formList.map((item, index) => {
                 return (
-                  <div key={index}>
-                    <Stack spacing={0.5} paddingBottom={'4px'}>
-                      <CssContentTitle>
-                        <CssSubTitle>
-                          {`${index + 1}. ${item.name}`}:{' '}
-                        </CssSubTitle>
-                        {watch('is_approve') === RadioValue.REJECT && (
-                          <CssToError
-                            onClick={() => item.getError()}
-                            reApproved={item?.errorDesc?.length > 0}
-                          >
-                            {item.toError}
-                          </CssToError>
-                        )}
-                      </CssContentTitle>
-                      <Stack
-                        direction="column"
-                        alignItems={'flex-start'}
-                        justifyContent={'flex-start'}
-                      >
-                        {item.content}
-                      </Stack>
-                    </Stack>
-                    {item.errorDesc?.length > 0 && (
-                      <CssStackError>
-                        {item.errorDesc?.map((i, inx) => {
-                          return (
-                            <div
-                              key={inx}
-                              marginTop={'4px'}
-                              sx={{ width: defaultSxMax.width }}
+                  <CssContentInfo
+                    key={index}
+                    selected={errorCurrent === item.isError}
+                  >
+                    <Stack direction="column" sx={{ width: '100%' }}>
+                      <Stack spacing={0.5} paddingBottom={'4px'}>
+                        <CssContentTitle>
+                          <CssSubTitle>
+                            {`${index + 1}. ${item.name}`}:{' '}
+                          </CssSubTitle>
+                          {watch('is_approve') === RadioValue.REJECT && (
+                            <CssToError
+                              onClick={() => item.getError()}
+                              reApproved={item?.errorDesc?.length > 0}
                             >
-                              <Stack>
-                                <p>{`${index + 1}. ${i?.name}`}</p>
-                                <span>{i?.desc}</span>
-                              </Stack>
-                            </div>
-                          );
-                        })}
-                      </CssStackError>
-                    )}
-                  </div>
+                              {item.toError}
+                            </CssToError>
+                          )}
+                        </CssContentTitle>
+                        <Stack
+                          direction="column"
+                          alignItems={'flex-start'}
+                          justifyContent={'flex-start'}
+                        >
+                          {item.content}
+                        </Stack>
+                      </Stack>
+                      {item.errorDesc?.length > 0 && (
+                        <CssStackError>
+                          {item.errorDesc?.map((i, inx) => {
+                            return (
+                              <div
+                                key={inx}
+                                marginTop={'4px'}
+                                sx={{ width: defaultSxMax.width }}
+                              >
+                                <Stack>
+                                  <p>{`${index + 1}. ${i?.name}`}</p>
+                                  <span>{i?.desc}</span>
+                                </Stack>
+                              </div>
+                            );
+                          })}
+                        </CssStackError>
+                      )}
+                    </Stack>
+                  </CssContentInfo>
                 );
               })}
             </Stack>

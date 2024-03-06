@@ -367,7 +367,7 @@ export const JOBSEEKER_REVIEW_TYPE = {
   REJECT: 2
 };
 
-export const ProcessState = {
+export const ReviewJobseekerStatus = {
   /* Đang chờ duyệt */
   WAITING: 1000,
   /* Đã được duyệt */

@@ -13,7 +13,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   DATE_RANGE_TYPES,
   JOBSEEKER_REVIEW_TYPE,
-  ProcessState,
+  ReviewJobseekerStatus,
   dateOnlyFormat,
   formatDateTime
 } from 'utils';
@@ -43,10 +43,6 @@ const defaultDate = {
 };
 
 const dateTypes = [
-  {
-    value: 0,
-    label: 'Tất cả'
-  },
   {
     value: 1,
     label: 'Ngày cập nhật'
@@ -129,6 +125,13 @@ const ReviewJobseeker = () => {
       setValue('key_date', rangeDate.keyDate);
     }
   }, [rangeDate]);
+
+  const fetDatChangeFilter = () => {
+    setValue('keyword', '');
+    const offsetCurrent = watch('offset');
+    const data = getValues();
+    fetchData(data, offsetCurrent, defaultLimit);
+  };
 
   const fetDataLocationHash = () => {
     const { keyword } = parse(location.hash);
@@ -223,7 +226,7 @@ const ReviewJobseeker = () => {
   const renderAction = item => {
     const { process_state } = item;
     const title =
-      process_state === ProcessState.WAITING ? 'Duyệt' : 'Duyệt lại';
+      process_state === ReviewJobseekerStatus.WAITING ? 'Duyệt' : 'Duyệt lại';
     return (
       <V2CustomButton
         content={title}
@@ -272,7 +275,10 @@ const ReviewJobseeker = () => {
       label: 'Người duyệt',
       minWidth: 150,
       align: 'left',
-      render: row => getUsernameById(row?.processed_by)
+      render: row => {
+        const name = getUsernameById(row?.processed_by);
+        return <>{name > 0 ? name : ''}</>;
+      }
     },
     {
       id: 'processed_at',
@@ -316,7 +322,10 @@ const ReviewJobseeker = () => {
           label="Trạng thái hồ sơ"
           value={watch('review_status') || ''}
           dataSource={reviewStatus}
-          onChange={v => setValue('review_status', v)}
+          onChange={v => {
+            setValue('review_status', v);
+            fetDatChangeFilter();
+          }}
           sx={defaultSx}
           size={defaultSize}
         />
@@ -326,7 +335,10 @@ const ReviewJobseeker = () => {
             label="Loại hồ sơ"
             value={watch('approve_status') || ''}
             dataSource={approveTypes}
-            onChange={v => setValue('approve_status', v)}
+            onChange={v => {
+              setValue('approve_status', v);
+              fetDatChangeFilter();
+            }}
             sx={defaultSx}
             size={defaultSize}
           />
@@ -351,7 +363,10 @@ const ReviewJobseeker = () => {
             label="Loại ngày"
             value={watch('date_type') || ''}
             dataSource={dateTypes}
-            onChange={v => setValue('date_type', v)}
+            onChange={v => {
+              setValue('date_type', v);
+              fetDatChangeFilter();
+            }}
             sx={defaultSx}
             size={defaultSize}
           />
