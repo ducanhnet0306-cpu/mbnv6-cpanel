@@ -13,9 +13,9 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   DATE_RANGE_TYPES,
   JOBSEEKER_REVIEW_TYPE,
-  ReviewJobseekerStatus,
   dateOnlyFormat,
-  formatDateTime
+  formatDateTime,
+  getReviewJobseekerStatus
 } from 'utils';
 import { V2Page, V2TopPage } from 'components/v2/layout';
 import { CssText, ImageListing, ImageWrapperListing } from './style';
@@ -29,7 +29,7 @@ import { jobseekerAction } from 'redux/actions';
 import { toast } from 'react-toastify';
 
 const defaultSize = 'small';
-const defaultSx = { width: 300, background: 'white' };
+const defaultSx = { width: 200, background: 'white' };
 const defaultSxMax = { width: 500, background: 'white' };
 const defaultInput = { width: 326, background: 'white', height: 40 };
 
@@ -44,11 +44,11 @@ const defaultDate = {
 
 const dateTypes = [
   {
-    value: 1,
+    value: 'updated',
     label: 'Ngày cập nhật'
   },
   {
-    value: 2,
+    value: 'reviewed',
     label: 'Ngày duyệt'
   }
 ];
@@ -231,8 +231,7 @@ const ReviewJobseeker = () => {
 
   const renderAction = item => {
     const { process_state } = item;
-    const title =
-      process_state === ReviewJobseekerStatus.WAITING ? 'Duyệt' : 'Duyệt lại';
+    const title = getReviewJobseekerStatus(process_state);
     return (
       <V2CustomButton
         content={title}
@@ -283,7 +282,7 @@ const ReviewJobseeker = () => {
       align: 'left',
       render: row => {
         const name = getUsernameById(row?.processed_by);
-        return <>{name > 0 ? name : ''}</>;
+        return <>{row?.processed_by > 0 ? name : ''}</>;
       }
     },
     {
@@ -323,7 +322,7 @@ const ReviewJobseeker = () => {
   /* Filter for Review status */
   const filterType = useMemo(() => {
     return (
-      <Stack direction={onFilter ? 'column' : 'row'} spacing={2}>
+      <>
         <V2SelectFilter
           label="Trạng thái hồ sơ"
           value={watch('review_status') || ''}
@@ -349,7 +348,7 @@ const ReviewJobseeker = () => {
             size={defaultSize}
           />
         )}
-      </Stack>
+      </>
     );
   }, [watch('approve_status'), watch('review_status'), isMobile, onFilter]);
 
@@ -389,9 +388,9 @@ const ReviewJobseeker = () => {
             value={rangeDate}
             onChange={setRangeDate}
           />
-        </Stack>
 
-        {filterType}
+          {filterType}
+        </Stack>
       </Stack>
     );
   };

@@ -362,9 +362,9 @@ export const SYSTABLE_LOYALTY = {
 
 export const JOBSEEKER_REVIEW_TYPE = {
   /* Đã duyệt */
-  APPROVED: 1,
+  APPROVED: 2,
   /* Chưa duyệt */
-  REJECT: 2
+  REJECT: 1
 };
 
 export const ReviewJobseekerStatus = {

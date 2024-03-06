@@ -4,7 +4,8 @@ import {
   REFER_TYPES,
   TRAN_TYPES,
   CLASSIFIED_STATES,
-  typeCause
+  typeCause,
+  ReviewJobseekerStatus
 } from './const';
 import * as MuiIcon from '@mui/icons-material';
 import { parse } from 'query-string';
@@ -279,4 +280,17 @@ export const modifyMenuResponse = menus => {
   });
 
   return parents;
+};
+
+export const getReviewJobseekerStatus = state => {
+  switch (state) {
+    case ReviewJobseekerStatus.WAITING:
+      return 'Duyệt ';
+    case ReviewJobseekerStatus.APPROVED:
+      return 'Duyệt lại';
+    case ReviewJobseekerStatus.REJECT:
+      return 'Duyệt  lại';
+    default:
+      return 'Duyệt';
+  }
 };
