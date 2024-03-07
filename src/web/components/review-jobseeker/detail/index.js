@@ -259,8 +259,8 @@ const ReviewJobSeekerDetail = () => {
 
         if (field.type === InputType.fieldArray) {
           if (config?.index >= 0) {
-            const errorAtIndex = errorDesCurrent[config.index];
-            if (errorAtIndex) {
+            if (errorDesCurrent?.length > 0) {
+              const errorAtIndex = errorDesCurrent[config.index];
               const errors = errorAtIndex[config.field];
               if (errors?.length > 0) {
                 const listCompared = getListCompareWithErrorData(
@@ -274,8 +274,6 @@ const ReviewJobSeekerDetail = () => {
             } else {
               field.setArray(newList);
             }
-          } else {
-            console.error('config is null');
           }
         } else {
           if (errorDesCurrent?.length > 0) {
@@ -404,7 +402,10 @@ const ReviewJobSeekerDetail = () => {
       const newList = resetForConform(field.value);
       // Field array set data/error khác với input còn lại.
       if (field.type === InputType.fieldArray) {
-        const fieldArray = errorData[errorCurrent];
+        let fieldArray = errorData[errorCurrent];
+        if (!fieldArray) {
+          fieldArray = [];
+        }
         const finalErrors = errorsOldComp.filter(i => i.isSelect);
         if (fieldArray && fieldArrayConfig.index >= 0) {
           const errorByIndex = fieldArray[fieldArrayConfig.index];
