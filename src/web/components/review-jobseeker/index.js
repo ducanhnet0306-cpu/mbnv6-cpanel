@@ -138,6 +138,7 @@ const ReviewJobseeker = () => {
     const offsetCurrent = watch('offset');
     const data = getValues();
     fetchData(data, offsetCurrent, defaultLimit);
+    pushToBrowser(data);
   };
 
   const fetDataLocationHash = () => {
@@ -166,16 +167,7 @@ const ReviewJobseeker = () => {
   /* Handel onSearch  */
   const onSubmit = data => {
     fetchData(data, 0, defaultLimit);
-    router.push(
-      {
-        pathname: '/review-jobseeker',
-        hash: stringify(data)
-      },
-      undefined,
-      {
-        shallow: true
-      }
-    );
+    pushToBrowser(data);
   };
 
   const handleOpenFilter = () => {
@@ -215,6 +207,7 @@ const ReviewJobseeker = () => {
 
   const fetchData = (data, offset, limit) => {
     if (offset <= 0 || undefined) offset = 0;
+    setValue('offset', offset);
 
     const params = {
       ...data,
@@ -233,10 +226,25 @@ const ReviewJobseeker = () => {
   const onKeyEnter = e => {
     const data = getValues();
     fetchData(data, 0, defaultLimit);
+    pushToBrowser(data);
   };
 
   const handleResetFilter = () => {
-    reset();
+    reset(defaultValues);
+    setRangeDate(defaultDate);
+  };
+
+  const pushToBrowser = data => {
+    router.push(
+      {
+        pathname: '/review-jobseeker',
+        hash: stringify(data)
+      },
+      undefined,
+      {
+        shallow: true
+      }
+    );
   };
 
   const renderAction = item => {
@@ -451,8 +459,8 @@ const ReviewJobseeker = () => {
 
           {!isMobile && !onFilter && <>{renderFilter()}</>}
         </form>
-        {renderListing}
       </V2Page>
+      {renderListing}
 
       {onFilter && (
         <V2DialogFilter
