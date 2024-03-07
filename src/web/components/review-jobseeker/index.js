@@ -33,7 +33,7 @@ const defaultSx = { width: 200, background: 'white' };
 const defaultSxMax = { width: 500, background: 'white' };
 const defaultInput = { width: 300, background: 'white', height: 40 };
 
-const defaultLimit = 2;
+const defaultLimit = 20;
 
 const defaultDate = {
   error: false,
@@ -235,6 +235,10 @@ const ReviewJobseeker = () => {
     fetchData(data, 0, defaultLimit);
   };
 
+  const handleResetFilter = () => {
+    reset();
+  };
+
   const renderAction = item => {
     const { process_state } = item;
     const title = getReviewJobseekerStatus(process_state);
@@ -311,7 +315,7 @@ const ReviewJobseeker = () => {
           <V2Input
             {...field}
             label="Nhập tên hoặc số điện thoại"
-            sx={!isMobile ? defaultInput : defaultSx}
+            sx={defaultInput}
             size={defaultSize}
             search={true}
             ref={field.ref}
@@ -456,6 +460,7 @@ const ReviewJobseeker = () => {
           onClose={handelCloseFilter}
           dialogContent={renderFilter()}
           dialogActions={buttonFilter()}
+          handleDefaultModal={handleResetFilter}
         />
       )}
     </>

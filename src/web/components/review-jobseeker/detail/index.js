@@ -520,12 +520,16 @@ const ReviewJobSeekerDetail = () => {
           return (
             <CssContentExperience
               direction={'column'}
-              alignItems={'flex-start'}
-              justifyContent={'center'}
+              alignItems="stretch"
               spacing={1}
               key={item.id}
             >
-              <Stack direction={'row'} alignItems={'flex-start'} spacing={0.1}>
+              <Stack
+                direction={'row'}
+                alignItems={'flex-start'}
+                spacing={0.1}
+                sx={{ width: defaultSxMax.width }}
+              >
                 <CssTittle>
                   <span>
                     {position + 1}.{index + 1}. Tên nơi làm việc cũ:
@@ -556,26 +560,26 @@ const ReviewJobSeekerDetail = () => {
                   </CssToError>
                 )}
               </Stack>
-
-              <Controller
-                name={`experiences.[${index}].company_name`}
-                control={control}
-                render={({ field }) => (
-                  <V2Input
-                    {...field}
-                    label=""
-                    disabled={true}
-                    ref={field.ref}
-                    sx={{ width: defaultSxMax.width }}
-                    size={defaultSize}
-                  />
-                )}
-              />
-
+              <Stack alignItems={'flex-start'}>
+                <Controller
+                  name={`experiences.[${index}].company_name`}
+                  control={control}
+                  render={({ field }) => (
+                    <V2Input
+                      {...field}
+                      label=""
+                      disabled={true}
+                      ref={field.ref}
+                      sx={{ width: defaultSxMax.width }}
+                      size={defaultSize}
+                    />
+                  )}
+                />
+              </Stack>
               {errorExp && (
                 <>
                   {errorExp[index]?.company_name?.length > 0 && (
-                    <CssStackError>
+                    <CssStackError sx={{ width: defaultSxMax.width }}>
                       {errorExp[index]?.company_name?.map(
                         (err, idx) =>
                           err && (
@@ -627,25 +631,28 @@ const ReviewJobSeekerDetail = () => {
                   </CssToError>
                 )}
               </Stack>
-              <Controller
-                key={item.id}
-                name={`experiences.[${index}].description`}
-                control={control}
-                render={({ field }) => (
-                  <V2Input
-                    {...field}
-                    label=""
-                    disabled={true}
-                    ref={field.ref}
-                    sx={{ width: defaultSxMax.width }}
-                    size={defaultSize}
-                  />
-                )}
-              />
+
+              <Stack alignItems={'flex-start'}>
+                <Controller
+                  key={item.id}
+                  name={`experiences.[${index}].description`}
+                  control={control}
+                  render={({ field }) => (
+                    <V2Input
+                      {...field}
+                      label=""
+                      disabled={true}
+                      ref={field.ref}
+                      sx={{ width: defaultSxMax.width }}
+                      size={defaultSize}
+                    />
+                  )}
+                />
+              </Stack>
               {errorExp && (
                 <>
                   {errorExp[index]?.description?.length > 0 && (
-                    <CssStackError>
+                    <CssStackError sx={{ width: defaultSxMax.width }}>
                       {errorExp[index]?.description?.map(
                         (err, idx) =>
                           err && (
@@ -887,7 +894,7 @@ const ReviewJobSeekerDetail = () => {
                           {item?.isError === ListName.EXPERIENCES ? (
                             <></>
                           ) : (
-                            <CssStackError>
+                            <CssStackError sx={{ width: defaultSxMax.width }}>
                               {item.errorDesc?.map((i, inx) => {
                                 return (
                                   <div
