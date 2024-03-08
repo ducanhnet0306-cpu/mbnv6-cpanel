@@ -192,10 +192,12 @@ const ReviewJobSeekerDetail = () => {
 
     const { process_state } = jobseeker;
 
-    if (process_state === ReviewJobseekerStatus.APPROVED) {
-      setValue('is_approve', RadioValue.APPROVED);
-    } else if (process_state === ReviewJobseekerStatus.REJECT) {
-      setValue('is_approve', RadioValue.REJECT);
+    {
+      process_state === ReviewJobseekerStatus.APPROVED
+        ? setValue('is_approve', RadioValue.APPROVED)
+        : process_state === ReviewJobseekerStatus.REJECT
+        ? setValue('is_approve', RadioValue.REJECT)
+        : setValue('is_approve', '');
     }
   }, [jobseeker, reviewId]);
 
