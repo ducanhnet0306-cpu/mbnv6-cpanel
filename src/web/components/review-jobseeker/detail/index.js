@@ -485,7 +485,11 @@ const ReviewJobSeekerDetail = () => {
     const { avatar } = jobseeker;
     return (
       <ImageWrapperListing isMobile={isMobile}>
-        {avatar && <ImageListing src={avatar} />}
+        {avatar ? (
+          <ImageListing src={avatar} />
+        ) : (
+          <ImageListing src="/images/default_avatar.png" />
+        )}
       </ImageWrapperListing>
     );
   }, [watch('avatar'), isMobile]);
@@ -827,13 +831,12 @@ const ReviewJobSeekerDetail = () => {
     const checkButton = listValues.some(
       item => errorData[`${item.key}`]?.length > 0
     );
-    const isReview = checkReviewWithErrorMess();
 
     return (
       <V2Box align="left">
         <Stack sx={{ width: !isMobile ? defaultSxLeft.width : minWidth }}>
           <V2CustomButton
-            content={isReview ? 'Duyệt lại hồ sơ' : 'Duyệt hồ sơ'}
+            content={'Duyệt hồ sơ'}
             size={defaultSize}
             disabled={
               watch('is_approve') === RadioValue.REJECT && checkButton
@@ -895,7 +898,7 @@ const ReviewJobSeekerDetail = () => {
                           {item.content}
                         </Stack>
                       </Stack>
-                      {item.errorDesc?.length && (
+                      {item.errorDesc?.length > 0 && (
                         <>
                           {item?.isError === ListName.EXPERIENCES ? (
                             <></>

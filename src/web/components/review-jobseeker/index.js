@@ -65,12 +65,12 @@ const approveTypes = [
 
 const defaultValues = {
   keyword: '',
-  date_type: 0,
+  date_type: dateTypes[0].value,
   key_date: DATE_RANGE_TYPES.THIRTY_DAYS,
   start_date: formatDateTime(Date.now(), dateOnlyFormat),
   end_date: formatDateTime(Date.now(), dateOnlyFormat),
   review_status: JOBSEEKER_REVIEW_TYPE.REJECT,
-  approve_status: 1,
+  approve_status: approveTypes[0].value,
   limit: defaultLimit,
   offset: 0
 };
@@ -118,14 +118,37 @@ const ReviewJobseeker = () => {
     fetDataLocationHash();
   }, []);
 
-  useEffect(() => {
-    if (rangeDate) {
-      setValue('start_date', rangeDate.beginDate);
-      setValue('end_date', rangeDate.endDate);
-      setValue('key_date', rangeDate.keyDate);
-      fetDatChangeFilter();
+  const fetDataLocationHash = () => {
+    const { keyword } = parse(location.hash);
+    const paramsPath = parse(location.hash);
+    if (Object.entries(paramsPath).length > 0) {
+      reset({
+        ...defaultValues,
+        ...paramsPath,
+        keyword,
+        start_date: paramsPath?.start_date,
+        end_date: paramsPath?.end_date,
+        key_date: paramsPath?.key_date
+      });
+
+      /*Set Date  */
+      setRangeDate({
+        ...defaultDate,
+        keyDate: paramsPath?.key_date,
+        beginDate: formatDateTime(paramsPath?.start_date, dateOnlyFormat),
+        endDate: formatDateTime(paramsPath?.end_date, dateOnlyFormat)
+      });
+
+      fetchData(paramsPath, paramsPath?.offset, defaultLimit);
     }
-  }, [rangeDate]);
+  };
+
+  const setDateFilter = rangeDate => {
+    setValue('key_date', rangeDate.keyDate);
+    setValue('start_date', rangeDate.beginDate);
+    setValue('end_date', rangeDate.endDate);
+    setRangeDate(rangeDate);
+  };
 
   const fetDatChangeFilter = () => {
     if (!onFilter) {
@@ -133,35 +156,13 @@ const ReviewJobseeker = () => {
     }
   };
 
+  /* Fetch data without "keyword"  */
   const fetDataWithoutKey = () => {
     setValue('keyword', '');
     const offsetCurrent = watch('offset');
     const data = getValues();
     fetchData(data, offsetCurrent, defaultLimit);
     pushToBrowser(data);
-  };
-
-  const fetDataLocationHash = () => {
-    const { keyword } = parse(location.hash);
-    const paramsPath = parse(location.hash, {
-      parseNumbers: true
-    });
-    if (Object.entries(paramsPath).length > 0) {
-      reset({
-        ...defaultValues,
-        ...paramsPath,
-        keyword
-      });
-      /*Set Date  */
-      setRangeDate({
-        ...defaultDate,
-        keyDate: paramsPath.key_date,
-        beginDate: formatDateTime(paramsPath.start_date, dateOnlyFormat),
-        endDate: formatDateTime(paramsPath.end_date, dateOnlyFormat)
-      });
-
-      fetchData(paramsPath, paramsPath.offset, defaultLimit);
-    }
   };
 
   /* Handel onSearch  */
@@ -212,10 +213,13 @@ const ReviewJobseeker = () => {
     const params = {
       ...data,
       offset,
-      limit
+      limit,
+      key_date: watch('key_date'),
+      start_date: watch('start_date'),
+      end_date: watch('end_date')
     };
 
-    if (watch('review_status') === JOBSEEKER_REVIEW_TYPE.REJECT) {
+    if (params?.review_status == JOBSEEKER_REVIEW_TYPE.REJECT) {
       delete params.approve_status;
     }
 
@@ -266,7 +270,7 @@ const ReviewJobseeker = () => {
       label: 'Tên ứng viên',
       minWidth: 50,
       align: 'left',
-      render: row => <CssText>{row?.full_name}</CssText>
+      render: row => <CssText isMobile={isMobile}>{row?.full_name}</CssText>
     },
     {
       id: 'avatar',
@@ -276,7 +280,11 @@ const ReviewJobseeker = () => {
         return (
           <>
             <ImageWrapperListing isMobile={isMobile}>
-              {row?.avatar && <ImageListing src={row?.avatar} />}
+              {row?.avatar ? (
+                <ImageListing src={row?.avatar} />
+              ) : (
+                <ImageListing src="/images/default_avatar.png" />
+              )}
             </ImageWrapperListing>
           </>
         );
@@ -350,7 +358,7 @@ const ReviewJobseeker = () => {
           size={defaultSize}
         />
 
-        {watch('review_status') === JOBSEEKER_REVIEW_TYPE.APPROVED && (
+        {watch('review_status') == JOBSEEKER_REVIEW_TYPE.APPROVED && (
           <V2SelectFilter
             label="Loại hồ sơ"
             value={watch('approve_status') || ''}
@@ -365,7 +373,13 @@ const ReviewJobseeker = () => {
         )}
       </>
     );
-  }, [watch('approve_status'), watch('review_status'), isMobile, onFilter]);
+  }, [
+    watch('approve_status'),
+    watch('review_status'),
+    isMobile,
+    onFilter,
+    defaultValues
+  ]);
 
   const renderFilter = () => {
     return (
@@ -401,7 +415,10 @@ const ReviewJobseeker = () => {
             width={!onFilter ? defaultSx.width : defaultSxMax.maxWidth}
             spacing={{ xs: 1, sm: 2, md: 2 }}
             value={rangeDate}
-            onChange={setRangeDate}
+            onChange={setDateFilter}
+            handleFrom={() => fetDatChangeFilter()}
+            handleTo={() => fetDatChangeFilter()}
+            handleChangeType={() => fetDatChangeFilter()}
           />
 
           {filterType}
