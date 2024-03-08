@@ -41,6 +41,7 @@ const defaultSx = { width: 300, background: 'white' };
 const defaultSxMax = { width: 550, background: 'white' };
 const defaultInput = { width: 326, background: 'white', height: 40 };
 const defaultSxLeft = { width: 443, background: 'white' };
+const minWidth = 350;
 
 const InputType = {
   input: 'input',
@@ -258,8 +259,8 @@ const ReviewJobSeekerDetail = () => {
 
         if (field.type === InputType.fieldArray) {
           if (config?.index >= 0) {
-            const errorAtIndex = errorDesCurrent[config.index];
-            if (errorAtIndex) {
+            if (errorDesCurrent?.length > 0) {
+              const errorAtIndex = errorDesCurrent[config.index];
               const errors = errorAtIndex[config.field];
               if (errors?.length > 0) {
                 const listCompared = getListCompareWithErrorData(
@@ -273,8 +274,6 @@ const ReviewJobSeekerDetail = () => {
             } else {
               field.setArray(newList);
             }
-          } else {
-            console.error('config is null');
           }
         } else {
           if (errorDesCurrent?.length > 0) {
@@ -403,7 +402,10 @@ const ReviewJobSeekerDetail = () => {
       const newList = resetForConform(field.value);
       // Field array set data/error khác với input còn lại.
       if (field.type === InputType.fieldArray) {
-        const fieldArray = errorData[errorCurrent];
+        let fieldArray = errorData[errorCurrent];
+        if (!fieldArray) {
+          fieldArray = [];
+        }
         const finalErrors = errorsOldComp.filter(i => i.isSelect);
         if (fieldArray && fieldArrayConfig.index >= 0) {
           const errorByIndex = fieldArray[fieldArrayConfig.index];
@@ -477,20 +479,24 @@ const ReviewJobSeekerDetail = () => {
         )}
       />
     );
-  }, [watch('full_name')]);
+  }, [watch('full_name'), isMobile]);
 
   const avatarContent = useMemo(() => {
     const { avatar } = jobseeker;
     return (
       <ImageWrapperListing isMobile={isMobile}>
-        {avatar && <ImageListing src={avatar} />}
+        {avatar ? (
+          <ImageListing src={avatar} />
+        ) : (
+          <ImageListing src="/images/default_avatar.png" />
+        )}
       </ImageWrapperListing>
     );
-  }, [watch('avatar')]);
+  }, [watch('avatar'), isMobile]);
 
   const renderDescription = useMemo(() => {
     return (
-      <>
+      <Stack sx={{ width: !isMobile ? defaultSxMax.width : minWidth }}>
         <Controller
           name={'skills'}
           control={control}
@@ -500,16 +506,17 @@ const ReviewJobSeekerDetail = () => {
               minRows={5}
               disabled={true}
               variant="outlined"
-              width={defaultSxMax.width}
-              sx={defaultSxMax}
+              width={!isMobile ? defaultSxMax.width : minWidth}
+              sx={minWidth}
+              // size={defaultSize}
             />
           )}
         />
-      </>
+      </Stack>
     );
-  }, [[watch('skills')]]);
+  }, [[watch('skills'), isMobile]]);
 
-  const renderOldComp = (() => {
+  const renderOldComp = useMemo(() => {
     const position = listValues?.findIndex(
       ({ key }) => key === ListName.EXPERIENCES
     );
@@ -520,12 +527,16 @@ const ReviewJobSeekerDetail = () => {
           return (
             <CssContentExperience
               direction={'column'}
-              alignItems={'flex-start'}
-              justifyContent={'center'}
+              alignItems="stretch"
               spacing={1}
               key={item.id}
             >
-              <Stack direction={'row'} alignItems={'flex-start'} spacing={0.1}>
+              <Stack
+                direction={'row'}
+                alignItems={'flex-start'}
+                spacing={0.1}
+                sx={{ width: !isMobile ? defaultSxMax.width : minWidth }}
+              >
                 <CssTittle>
                   <span>
                     {position + 1}.{index + 1}. Tên nơi làm việc cũ:
@@ -556,26 +567,28 @@ const ReviewJobSeekerDetail = () => {
                   </CssToError>
                 )}
               </Stack>
-
-              <Controller
-                name={`experiences.[${index}].company_name`}
-                control={control}
-                render={({ field }) => (
-                  <V2Input
-                    {...field}
-                    label=""
-                    disabled={true}
-                    ref={field.ref}
-                    sx={{ width: defaultSxMax.width }}
-                    size={defaultSize}
-                  />
-                )}
-              />
-
+              <Stack alignItems={'flex-start'}>
+                <Controller
+                  name={`experiences.[${index}].company_name`}
+                  control={control}
+                  render={({ field }) => (
+                    <V2Input
+                      {...field}
+                      label=""
+                      disabled={true}
+                      ref={field.ref}
+                      sx={{ width: !isMobile ? defaultSxMax.width : minWidth }}
+                      size={defaultSize}
+                    />
+                  )}
+                />
+              </Stack>
               {errorExp && (
                 <>
                   {errorExp[index]?.company_name?.length > 0 && (
-                    <CssStackError>
+                    <CssStackError
+                      sx={{ width: !isMobile ? defaultSxMax.width : minWidth }}
+                    >
                       {errorExp[index]?.company_name?.map(
                         (err, idx) =>
                           err && (
@@ -627,25 +640,30 @@ const ReviewJobSeekerDetail = () => {
                   </CssToError>
                 )}
               </Stack>
-              <Controller
-                key={item.id}
-                name={`experiences.[${index}].description`}
-                control={control}
-                render={({ field }) => (
-                  <V2Input
-                    {...field}
-                    label=""
-                    disabled={true}
-                    ref={field.ref}
-                    sx={{ width: defaultSxMax.width }}
-                    size={defaultSize}
-                  />
-                )}
-              />
+
+              <Stack alignItems={'flex-start'}>
+                <Controller
+                  key={item.id}
+                  name={`experiences.[${index}].description`}
+                  control={control}
+                  render={({ field }) => (
+                    <V2Input
+                      {...field}
+                      label=""
+                      disabled={true}
+                      ref={field.ref}
+                      sx={{ width: !isMobile ? defaultSxMax.width : minWidth }}
+                      size={defaultSize}
+                    />
+                  )}
+                />
+              </Stack>
               {errorExp && (
                 <>
                   {errorExp[index]?.description?.length > 0 && (
-                    <CssStackError>
+                    <CssStackError
+                      sx={{ width: !isMobile ? defaultSxMax.width : minWidth }}
+                    >
                       {errorExp[index]?.description?.map(
                         (err, idx) =>
                           err && (
@@ -672,7 +690,7 @@ const ReviewJobSeekerDetail = () => {
         })}
       </>
     );
-  })();
+  }, [isMobile, errorData, listValues]);
 
   const formList = [
     {
@@ -719,7 +737,6 @@ const ReviewJobSeekerDetail = () => {
 
   const renderFormErrors = useMemo(() => {
     const newList = formList?.filter(i => i.isError === errorCurrent)[0];
-
     return (
       <>
         {watch('is_approve') === RadioValue.REJECT && (
@@ -730,7 +747,7 @@ const ReviewJobSeekerDetail = () => {
                 <Stack
                   alignItems={'flex-start'}
                   direction={'column'}
-                  sx={{ width: defaultSxLeft.width }}
+                  sx={{ width: !isMobile ? defaultSxLeft.width : minWidth }}
                 >
                   {newList?.errors?.map((i, inx) => {
                     return (
@@ -814,13 +831,12 @@ const ReviewJobSeekerDetail = () => {
     const checkButton = listValues.some(
       item => errorData[`${item.key}`]?.length > 0
     );
-    const isReview = checkReviewWithErrorMess();
 
     return (
       <V2Box align="left">
-        <Stack sx={{ width: defaultSxLeft.width }}>
+        <Stack sx={{ width: !isMobile ? defaultSxLeft.width : minWidth }}>
           <V2CustomButton
-            content={isReview ? 'Duyệt lại hồ sơ' : 'Duyệt hồ sơ'}
+            content={'Duyệt hồ sơ'}
             size={defaultSize}
             disabled={
               watch('is_approve') === RadioValue.REJECT && checkButton
@@ -840,7 +856,7 @@ const ReviewJobSeekerDetail = () => {
         </Stack>
       </V2Box>
     );
-  }, [watch('is_approve'), errorData, jobseeker]);
+  }, [watch('is_approve'), errorData, jobseeker, isMobile]);
 
   return (
     <>
@@ -882,12 +898,16 @@ const ReviewJobSeekerDetail = () => {
                           {item.content}
                         </Stack>
                       </Stack>
-                      {item.errorDesc?.length && (
+                      {item.errorDesc?.length > 0 && (
                         <>
                           {item?.isError === ListName.EXPERIENCES ? (
                             <></>
                           ) : (
-                            <CssStackError>
+                            <CssStackError
+                              sx={{
+                                width: !isMobile ? defaultSxMax.width : minWidth
+                              }}
+                            >
                               {item.errorDesc?.map((i, inx) => {
                                 return (
                                   <div
@@ -916,7 +936,13 @@ const ReviewJobSeekerDetail = () => {
           <Stack direction={'column'}>
             <V2Box align="left">
               <CssTitle>Duyệt hồ sơ ứng viên</CssTitle>
-              <Stack direction="column" sx={{ marginTop: '8px' }}>
+              <Stack
+                direction="column"
+                sx={{
+                  marginTop: '8px',
+                  width: !isMobile ? defaultSxLeft.width : minWidth
+                }}
+              >
                 <Controller
                   name="is_approve"
                   control={control}
@@ -925,6 +951,9 @@ const ReviewJobSeekerDetail = () => {
                       {RadioSelected.map(i => {
                         return (
                           <FormControlLabel
+                            sx={{
+                              width: !isMobile ? defaultSxLeft.width : minWidth
+                            }}
                             key={i.value}
                             value={i.value}
                             control={
@@ -937,7 +966,6 @@ const ReviewJobSeekerDetail = () => {
                               />
                             }
                             label={i.label}
-                            sx={defaultSxLeft}
                           />
                         );
                       })}

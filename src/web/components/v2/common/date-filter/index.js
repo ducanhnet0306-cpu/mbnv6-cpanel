@@ -22,8 +22,6 @@ import {
 } from './date';
 import { resources } from 'resources';
 import { CssSelect, CssTextField } from './style';
-import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
-import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
 
 const dateOptions = [
   {
@@ -115,7 +113,13 @@ const V2DateFilter = props => {
     isFormatDateTime,
     labelType,
     labelStart,
-    labelEnd
+    labelEnd,
+    /* Event change field Date From */
+    handleFrom,
+    /* Event change field Date From */
+    handleTo,
+    /* Event change field Type Date  */
+    handleChangeType
   } = props;
   const width = { width: props.width };
 
@@ -172,6 +176,8 @@ const V2DateFilter = props => {
         dateChange(item.range.beginDate, item.range.endDate, item.key);
       }
     }
+
+    handleChangeType();
   };
 
   const setValues = key => {
@@ -213,10 +219,12 @@ const V2DateFilter = props => {
 
   const onSelectDateFrom = date => {
     dateChange(date, to, DATE_RANGE_TYPES.FROM_TO);
+    handleFrom();
   };
 
   const onSelectDateTo = date => {
     dateChange(from, date, DATE_RANGE_TYPES.FROM_TO);
+    handleTo();
   };
 
   const dateChange = (fromDate, toDate, keyDate) => {
@@ -373,7 +381,10 @@ V2DateFilter.defaultProps = {
   size: 'medium',
   disabled: false,
   gap: 2,
-  flexWrap: 'wrap'
+  flexWrap: 'wrap',
+  handleFrom: () => void 0,
+  handleTo: () => void 0,
+  handleChangeType: () => void 0
 };
 
 export { V2DateFilter };

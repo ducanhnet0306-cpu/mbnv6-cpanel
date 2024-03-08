@@ -25,6 +25,14 @@ export const ImageListing = styled.img`
 
 export const CssText = styled.div`
   color: #6cabff;
+  width: 200px;
+  overflow-wrap: break-word;
+
+  ${({ isMobile }) =>
+    isMobile &&
+    css`
+      width: 120px;
+    `}
 `;
 
 export const CssTitle = styled.h2`
