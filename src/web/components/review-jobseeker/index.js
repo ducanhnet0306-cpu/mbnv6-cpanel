@@ -66,7 +66,7 @@ const approveTypes = [
 const defaultValues = {
   keyword: '',
   date_type: dateTypes[0].value,
-  key_date: DATE_RANGE_TYPES.THIRTY_DAYS,
+  key_date: DATE_RANGE_TYPES.TODAY,
   start_date: formatDateTime(Date.now(), dateOnlyFormat),
   end_date: formatDateTime(Date.now(), dateOnlyFormat),
   review_status: JOBSEEKER_REVIEW_TYPE.REJECT,
@@ -140,6 +140,9 @@ const ReviewJobseeker = () => {
       });
 
       fetchData(paramsPath, paramsPath?.offset, defaultLimit);
+    } else {
+      pushToBrowser(defaultValues);
+      fetchData(defaultValues, defaultValues.offset, defaultLimit);
     }
   };
 
@@ -159,16 +162,18 @@ const ReviewJobseeker = () => {
   /* Fetch data without "keyword"  */
   const fetDataWithoutKey = () => {
     setValue('keyword', '');
-    const offsetCurrent = watch('offset');
     const data = getValues();
-    fetchData(data, offsetCurrent, defaultLimit);
-    pushToBrowser(data);
+    const params = { ...data, offset: 0 };
+    fetchData(params, 0, defaultLimit);
+    pushToBrowser(params);
   };
 
   /* Handel onSearch  */
   const onSubmit = data => {
-    fetchData(data, 0, defaultLimit);
-    pushToBrowser(data);
+    const offset = 0;
+    const params = { ...data, offset };
+    fetchData(params, 0, defaultLimit);
+    pushToBrowser(params);
   };
 
   const handleOpenFilter = () => {
@@ -201,9 +206,11 @@ const ReviewJobseeker = () => {
   };
 
   /* On Change page */
-  const onPageChange = () => {
+  const onPageChange = v => {
     const params = getValues();
-    return v => fetchData(params, (v - 1) * defaultLimit, defaultLimit);
+    const offset = (v - 1) * defaultLimit;
+    pushToBrowser({ ...params, offset });
+    return fetchData(params, offset, defaultLimit);
   };
 
   const fetchData = (data, offset, limit) => {
@@ -435,7 +442,7 @@ const ReviewJobseeker = () => {
             <V2Table
               count={Math.ceil(total / defaultLimit)}
               page={1 + Math.floor(watch('offset') / defaultLimit)}
-              onPageChange={onPageChange()}
+              onPageChange={onPageChange}
               total={total}
               columns={columns}
               rows={listing}
