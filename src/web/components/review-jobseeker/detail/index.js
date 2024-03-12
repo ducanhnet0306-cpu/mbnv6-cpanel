@@ -12,7 +12,7 @@ import {
   V2TitlePage
 } from 'components/v2/common';
 import { V2Box, V2Page, V2TopPage } from 'components/v2/layout';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   CssButtonConform,
   CssContentExperience,
@@ -31,7 +31,7 @@ import { Controller, useFieldArray, useForm } from 'react-hook-form';
 import V2CustomButton from 'components/v2/common/custom-button';
 import { useDispatch, useSelector } from 'react-redux';
 import { useRouter } from 'next/router';
-import { parse } from 'query-string';
+import { parse, stringify } from 'query-string';
 import { jobseekerReviewAction } from 'redux/actions';
 import { toast } from 'react-toastify';
 import { MSG_TYPES, ReviewJobseekerStatus } from 'utils';
@@ -90,7 +90,8 @@ const ReviewJobSeekerDetail = () => {
   const {
     jobseeker,
     configErrors,
-    review: { loading, message }
+    review: { loading, message },
+    nextReview: { message: messageNext, idNext }
   } = useSelector(state => state.jobseekerReview);
 
   const [errorsName, setErrorsName] = useState([]);
@@ -102,6 +103,8 @@ const ReviewJobSeekerDetail = () => {
     index: null,
     field: null
   });
+  /* disable button */
+  const [disableBtn, setDisableBtn] = useState(false);
 
   const [errorData, setErrorData] = useState({});
 
@@ -152,7 +155,7 @@ const ReviewJobSeekerDetail = () => {
   ];
 
   /* Get id jobseeker  */
-  const { id: reviewId } = parse(location.hash);
+  let { id: reviewId } = parse(location.hash);
 
   useEffect(() => {
     if (reviewId) {
@@ -167,10 +170,27 @@ const ReviewJobSeekerDetail = () => {
       toast(content, { type });
       dispatch(jobseekerReviewAction.cleanMessageReview());
       if (message.type === MSG_TYPES.SUCCESS) {
-        getJobseekerInfo();
+        /* get next review jobseeker */
+        const params = getLocationHash();
+        getNextReviewJobseeker(params);
+        setDisableBtn(true);
       }
     }
   }, [message]);
+
+  //   Message  Next Review
+  useEffect(() => {
+    if (messageNext?.content) {
+      const { type, content } = messageNext;
+      toast(content, { type });
+      dispatch(jobseekerReviewAction.cleanMessageReviewNext());
+      if (idNext !== 0) {
+        setDisableBtn(false);
+        reviewId = idNext;
+        updateFilterHash(reviewId);
+      }
+    }
+  }, [messageNext, idNext]);
 
   useEffect(() => {
     if (watch('is_approve') === RadioValue.REJECT) {
@@ -200,6 +220,31 @@ const ReviewJobSeekerDetail = () => {
         : setValue('is_approve', '');
     }
   }, [jobseeker, reviewId]);
+
+  const updateFilterHash = idReview => {
+    const paramsPath = getLocationHash();
+    const path = { ...paramsPath, id: idReview };
+    router.push(
+      {
+        pathname: '/review-jobseeker/detail',
+        hash: stringify(path)
+      },
+      undefined,
+      {
+        shallow: true
+      }
+    );
+  };
+
+  const getLocationHash = () => {
+    const params = parse(location.hash);
+    return params;
+  };
+
+  const getNextReviewJobseeker = params => {
+    delete params?.id;
+    dispatch(jobseekerReviewAction.getReviewNextJobseeker.request(params));
+  };
 
   const initValueForJobseeker = () => {
     setValue('phone', jobseeker?.phone);
@@ -464,6 +509,22 @@ const ReviewJobSeekerDetail = () => {
     dispatch(jobseekerReviewAction.reviewJobseeker.request(params));
     resetAllError();
   };
+
+  const onBackPage = () => {
+    let paramsPath = getLocationHash();
+    delete paramsPath?.id;
+    router.push(
+      {
+        pathname: '/review-jobseeker',
+        hash: stringify(paramsPath)
+      },
+      undefined,
+      {
+        shallow: true
+      }
+    );
+  };
+
   const nameContent = useMemo(() => {
     return (
       <Controller
@@ -838,10 +899,12 @@ const ReviewJobSeekerDetail = () => {
       <V2Box align="left">
         <Stack sx={{ width: !isMobile ? defaultSxLeft.width : minWidth }}>
           <V2CustomButton
-            content={'Duyệt hồ sơ'}
+            content={'Xác nhận và tiếp tục'}
             size={defaultSize}
             disabled={
-              watch('is_approve') === RadioValue.REJECT && checkButton
+              disableBtn
+                ? disableBtn
+                : watch('is_approve') === RadioValue.REJECT && checkButton
                 ? false
                 : watch('is_approve') === RadioValue.APPROVED
                 ? false
@@ -858,14 +921,18 @@ const ReviewJobSeekerDetail = () => {
         </Stack>
       </V2Box>
     );
-  }, [watch('is_approve'), errorData, jobseeker, isMobile]);
+  }, [watch('is_approve'), errorData, jobseeker, isMobile, disableBtn]);
 
   return (
     <>
       <V2Page title="Duyệt hồ sơ ứng viên ">
         <V2BackdropLoading loading={loading} />
         <V2TopPage>
-          <V2TitlePage description="Duyệt hồ sơ ứng viên" backPage={true} />
+          <V2TitlePage
+            description="Duyệt hồ sơ ứng viên"
+            backPage={true}
+            onBackPage={onBackPage}
+          />
         </V2TopPage>
         <Stack direction={!isMobile ? 'row' : 'column'} spacing={1}>
           <V2Box align="left">

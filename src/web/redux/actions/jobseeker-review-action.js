@@ -22,13 +22,22 @@ export const jobseekerReviewAction = {
   CLEAN_MESSAGE_REVIEW: `${type}_CLEAN_MESSAGE_REVIEW`,
   cleanMessageReview: () => action(jobseekerReviewAction.CLEAN_MESSAGE_REVIEW),
 
+  /* Review next Jobseeker */
+  getReviewNextJobseeker: {
+    ...createRequestTypes(`${type}_REVIEW_NEXT_JOBSEEKER`)
+  },
+  CLEAN_MESSAGE_REVIEW_NEXT: `${type}_CLEAN_MESSAGE_REVIEW_NEXT`,
+  cleanMessageReviewNext: () =>
+    action(jobseekerReviewAction.CLEAN_MESSAGE_REVIEW_NEXT),
+
   saga: {
     *watchAll() {
       const saga = jobseekerReviewAction.saga;
       const items = [
         saga.watchGetJobseeker,
         saga.watchGetListOfConfig,
-        saga.watchReviewJobseeker
+        saga.watchReviewJobseeker,
+        saga.watchGetReviewNextJobseeker
       ];
       yield utilAction.watchAll(items);
     },
@@ -45,6 +54,12 @@ export const jobseekerReviewAction = {
       yield takeEvery(
         jobseekerReviewAction.reviewJobseeker.REQUEST,
         reviewJobseeker
+      );
+    },
+    *watchGetReviewNextJobseeker() {
+      yield takeEvery(
+        jobseekerReviewAction.getReviewNextJobseeker.REQUEST,
+        getReviewNextJobseeker
       );
     }
   }
@@ -63,4 +78,9 @@ const getListOfConfig = utilAction.bind(
 const reviewJobseeker = utilAction.bind(
   jobseekerReviewAction.reviewJobseeker,
   jobseekerReviewServices.reviewJobseeker
+);
+
+const getReviewNextJobseeker = utilAction.bind(
+  jobseekerReviewAction.getReviewNextJobseeker,
+  jobseekerReviewServices.getJobseekerReviewNext
 );
