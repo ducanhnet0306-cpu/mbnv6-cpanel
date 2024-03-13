@@ -899,7 +899,7 @@ const ReviewJobSeekerDetail = () => {
       <V2Box align="left">
         <Stack sx={{ width: !isMobile ? defaultSxLeft.width : minWidth }}>
           <V2CustomButton
-            content={'Xác nhận và tiếp tục'}
+            content={'Duyệt hoàn tất và tiếp tục'}
             size={defaultSize}
             disabled={
               disableBtn
