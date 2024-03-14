@@ -15,7 +15,6 @@ import {
 } from '@mui/material';
 import {
   BackdropLoading,
-  ButtonMain,
   Confirmation,
   CustomButton,
   DateFilterForm,
@@ -56,12 +55,12 @@ import RenderCardMobile from 'components/common/card-design';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import LinkCustom from 'components/common/link-custom';
 import { useRouter } from 'next/router';
-import { el } from 'date-fns/locale';
 
 const defaultLimit = 20;
 const defaultSx = { width: 250, background: 'white' };
 const defaultSize = 'small';
 const defaultSxFilterInput = { width: 550 };
+const convertedStatusId = 153;
 
 const DateTypes = [
   { value: 'assigned', label: 'Ngày phân công chăm sóc' },
@@ -120,8 +119,8 @@ const Leads = () => {
     sourceLead,
     leadByPhone,
     getSuccess,
-    selfAssignedSuccess,
-    deleteSelfAssignedSuccess
+    assignedSuccess,
+    unassignedSuccess
   } = useSelector(x => x.lead);
   const { self } = useSelector(state => state.user);
   const { getCpanel } = useSelector(state => state.userCpanel);
@@ -317,7 +316,7 @@ const Leads = () => {
   }, []);
 
   useEffect(() => {
-    if (description.length <= 0) {
+    if (description.length == 0) {
       setValidDescription(true);
     } else {
       setValidDescription(false);
@@ -326,17 +325,17 @@ const Leads = () => {
 
   useEffect(() => {
     const data = getValues();
-    if (deleteSelfAssignedSuccess) {
+    if (unassignedSuccess) {
       fetchData({ ...data, offset: 0 });
     }
-  }, [deleteSelfAssignedSuccess]);
+  }, [unassignedSuccess]);
 
   useEffect(() => {
     const data = getValues();
-    if (selfAssignedSuccess) {
+    if (assignedSuccess) {
       fetchData({ ...data, offset: 0 });
     }
-  }, [selfAssignedSuccess]);
+  }, [assignedSuccess]);
 
   //---------Functions---------
 
@@ -508,17 +507,17 @@ const Leads = () => {
 
   const onHandleSelfAssigned = row => {
     dispatch(
-      leadsAction.selfAssignedLead.request({ id: row.id, site_id: row.site_id })
+      leadsAction.assignedLead.request({ id: row.id, site_id: row.site_id })
     );
   };
 
-  const handelDelete = row => {
+  const handleDelete = row => {
     if (!row.is_converted) {
-      setOpenDelete(true);
       setValidDescription(false);
+      setOpenDelete(true);
     } else {
       dispatch(
-        leadsAction.deleteSelfAssignedLead.request({
+        leadsAction.unassignedLead.request({
           id: row.id,
           site_id: row.site_id
         })
@@ -535,19 +534,19 @@ const Leads = () => {
   };
 
   const onHandleDeleteSelfAssigned = () => {
-    if (description.length > 0) {
+    if (description.length == 0) {
+      setValidDescription(true);
+    } else if (description.length > 0) {
       dispatch(
-        leadsAction.deleteSelfAssignedLead.request({
+        leadsAction.unassignedLead.request({
           id: itemDelete.id,
           site_id: itemDelete.site_id,
           description
         })
       );
-    } else if (description.length === 0) {
-      setValidDescription(true);
+      setDescription('');
+      setOpenDelete(false);
     }
-    setDescription('');
-    setOpenDelete(false);
   };
 
   const renderActions = row => {
@@ -558,16 +557,22 @@ const Leads = () => {
         spacing={1}
         justifyContent={'flex-end'}
       >
-        {row.is_hold == false && (
-          <ButtonMain
-            content=" Gán chăm sóc"
-            onClick={() => onHandleSelfAssigned(row)}
-          />
-        )}
+        {row.assigned_to_id == 0 &&
+          row.is_hold == false &&
+          row.status_id != convertedStatusId && (
+            <CustomButton
+              sx={{ background: '#0096FF' }}
+              width={120}
+              content=" Gán chăm sóc"
+              onClick={() => onHandleSelfAssigned(row)}
+            />
+          )}
         {row.assigned_to_id == result?.user_id && row.is_hold == true && (
-          <ButtonMain
-            content="Xóa chăm sóc"
-            onClick={() => handelDelete(row)}
+          <CustomButton
+            sx={{ background: '#47B5FF' }}
+            width={120}
+            content="Gỡ chăm sóc"
+            onClick={() => handleDelete(row)}
           />
         )}
       </Stack>
@@ -732,11 +737,11 @@ const Leads = () => {
     return (
       <Stack direction={'column'} spacing={1}>
         <div>
-          Bạn có chắc muốn xóa chăm sóc <i> Tên liên hệ {itemDelete?.name}</i>
+          Bạn có chắc muốn gỡ chăm sóc <i> Tên liên hệ {itemDelete?.name}</i>
         </div>
 
         <TextField
-          label="Lý do xóa"
+          label="Lý do gỡ"
           sx={!isMobile ? defaultSxFilterInput : defaultSx}
           size={defaultSize}
           onChange={e => handleChangDescription(e)}
@@ -1002,7 +1007,7 @@ const Leads = () => {
 
       {openDelete && (
         <Confirmation
-          title="Xác nhận xóa"
+          title="Xác nhận gỡ"
           content={renderContentDelete}
           onConfirm={onHandleDeleteSelfAssigned}
           onCancel={onCancelDelete}
