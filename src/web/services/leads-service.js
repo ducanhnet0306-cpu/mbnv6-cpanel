@@ -22,7 +22,6 @@ export const leadsService = {
     usePrivateApi().get(`leads/manage-by-phone?${stringify(p)}`),
   click2Call: p => usePrivateApi().post(`leads/${p.id}/click2call`, p),
   addLeadBySale: p => usePrivateApi().post(`leads/add-by-sale`, p),
-  selfAssignedLead: p => usePrivateApi().put(`leads/${p.id}/self-assigned`, p),
-  deleteSelfAssignedLead: p =>
-    usePrivateApi().delete(`leads/${p.id}/self-assigned`, p)
+  assignedLead: p => usePrivateApi().put(`leads/${p.id}/assigned`, p),
+  unassignedLead: p => usePrivateApi().put(`leads/${p.id}/unassigned`, p)
 };
