@@ -303,10 +303,12 @@ const ReviewJobSeekerDetail = () => {
       if (field) {
         const newList = changeDataErrors(configErrors.review_text_error);
         const errorDesCurrent = errorData[type];
-
         if (field.type === InputType.fieldArray) {
-          if (config?.index >= 0) {
-            if (errorDesCurrent?.length > 0) {
+          if (errorDesCurrent?.length > 0) {
+            //error type index don't exist
+            if (config.index >= errorDesCurrent.length) {
+              field.setArray(newList);
+            } else {
               const errorAtIndex = errorDesCurrent[config.index];
               const errors = errorAtIndex[config.field];
               if (errors?.length > 0) {
@@ -318,9 +320,9 @@ const ReviewJobSeekerDetail = () => {
               } else {
                 field.setArray(newList);
               }
-            } else {
-              field.setArray(newList);
             }
+          } else {
+            field.setArray(newList);
           }
         } else {
           if (errorDesCurrent?.length > 0) {
@@ -339,7 +341,7 @@ const ReviewJobSeekerDetail = () => {
 
   /**
    *
-   * @param {*} arrayByType type "text" or "image"
+   * @param {*} arrayByType by type error
    * @param {*} array type error data
    * @returns
    */
@@ -355,27 +357,6 @@ const ReviewJobSeekerDetail = () => {
         : item;
     });
     return listCompare;
-  };
-
-  /* Set list error for avatar */
-  const getErrorImage = () => {
-    setErrorCurrent(ListName.AVATAR);
-
-    if (configErrors?.review_image_error?.length > 0) {
-      const newList = changeDataErrors(configErrors.review_image_error);
-      const errorDesCurrent = errorData?.avatar;
-
-      if (errorDesCurrent?.length > 0) {
-        const listCompared = getListCompareWithErrorData(
-          newList,
-          errorDesCurrent
-        );
-
-        setErrorsAvatar(listCompared);
-      } else {
-        setErrorsAvatar(newList);
-      }
-    }
   };
 
   const changeDataErrors = list => {
@@ -771,7 +752,7 @@ const ReviewJobSeekerDetail = () => {
       content: <>{avatarContent}</>,
       toError:
         errorData?.avatar?.length > 0 ? 'Duyệt lại' : 'Chọn lý do vi phạm',
-      getError: () => getErrorImage(ListName.AVATAR),
+      getError: () => getErrorText(ListName.AVATAR),
       isError: ListName.AVATAR,
       errors: errorsAvatar,
       errorDesc: errorData?.avatar
