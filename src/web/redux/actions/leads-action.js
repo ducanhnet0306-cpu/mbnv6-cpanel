@@ -16,9 +16,9 @@ export const leadsAction = {
   getTotalLeadsManage: { ...createRequestTypes('LEADS_GET_TOTAL_LEAD_MANAGE') },
   getLeadByPhone: { ...createRequestTypes('LEADS_GET_LEAD_BY_PHONE') },
   click2call: { ...createRequestTypes('LEADS_POST_CLICK_2_CALL') },
-  selfAssignedLead: { ...createRequestTypes('LEADS_SELF_ASSIGNED_LEAD') },
-  deleteSelfAssignedLead: {
-    ...createRequestTypes('LEADS_DELETE_SELF_ASSIGNED_LEAD')
+  assignedLead: { ...createRequestTypes('LEADS_ASSIGNED_LEAD') },
+  unassignedLead: {
+    ...createRequestTypes('LEADS_UNASSIGNED_LEAD')
   },
 
   CLEAN_MESSAGE: 'LEADS_CLEAN_MESSAGE',
@@ -51,8 +51,8 @@ export const leadsAction = {
         saga.watchGetLeadByPhone,
         saga.watchClick2call,
         saga.watchAddLeadBySale,
-        saga.watchSelfAssignedLead,
-        saga.watchDeleteSelfAssignedLead
+        saga.watchAssignedLead,
+        saga.watchUnassignedLead
       ];
 
       yield utilAction.watchAll(items);
@@ -120,15 +120,12 @@ export const leadsAction = {
       yield takeEvery(leadsAction.addLeadBySale.REQUEST, addLeadBySale);
     },
 
-    *watchSelfAssignedLead() {
-      yield takeEvery(leadsAction.selfAssignedLead.REQUEST, selfAssignedLead);
+    *watchAssignedLead() {
+      yield takeEvery(leadsAction.assignedLead.REQUEST, assignedLead);
     },
 
-    *watchDeleteSelfAssignedLead() {
-      yield takeEvery(
-        leadsAction.deleteSelfAssignedLead.REQUEST,
-        deleteSelfAssignedLead
-      );
+    *watchUnassignedLead() {
+      yield takeEvery(leadsAction.unassignedLead.REQUEST, unassignedLead);
     }
   }
 };
@@ -197,12 +194,12 @@ const addLeadBySale = utilAction.bind(
   leadsService.addLeadBySale
 );
 
-const selfAssignedLead = utilAction.bind(
-  leadsAction.selfAssignedLead,
-  leadsService.selfAssignedLead
+const assignedLead = utilAction.bind(
+  leadsAction.assignedLead,
+  leadsService.assignedLead
 );
 
-const deleteSelfAssignedLead = utilAction.bind(
-  leadsAction.deleteSelfAssignedLead,
-  leadsService.deleteSelfAssignedLead
+const unassignedLead = utilAction.bind(
+  leadsAction.unassignedLead,
+  leadsService.unassignedLead
 );

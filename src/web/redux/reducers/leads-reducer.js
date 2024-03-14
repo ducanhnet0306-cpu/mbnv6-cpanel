@@ -27,8 +27,8 @@ export const initialState = {
     loading: false,
     message: { ...DEFAULT_MSG }
   },
-  selfAssignedSuccess: false,
-  deleteSelfAssignedSuccess: false
+  assignedSuccess: false,
+  unassignedSuccess: false
 };
 
 export default function leadsReducer(state = initialState, action) {
@@ -423,26 +423,26 @@ export default function leadsReducer(state = initialState, action) {
         }
       };
 
-    // PUT (selfAssignedlead).
-    case leadsAction.selfAssignedLead.REQUEST: {
+    // PUT (assignedLead).
+    case leadsAction.assignedLead.REQUEST: {
       return {
         ...state,
-        selfAssignedSuccess: false,
+        assignedSuccess: false,
         loading: true,
         message: { ...DEFAULT_MSG }
       };
     }
 
-    case leadsAction.selfAssignedLead.SUCCESS: {
+    case leadsAction.assignedLead.SUCCESS: {
       return {
         ...state,
-        selfAssignedSuccess: true,
+        assignedSuccess: true,
         loading: false,
         message: { type: MSG_TYPES.SUCCESS, content: response.message }
       };
     }
 
-    case leadsAction.selfAssignedLead.FAILURE: {
+    case leadsAction.assignedLead.FAILURE: {
       return {
         ...state,
         loading: false,
@@ -453,26 +453,26 @@ export default function leadsReducer(state = initialState, action) {
       };
     }
 
-    // DELETE (deleteSelfAssignedlead).
-    case leadsAction.deleteSelfAssignedLead.REQUEST: {
+    // PUT (unassignedLead).
+    case leadsAction.unassignedLead.REQUEST: {
       return {
         ...state,
-        deleteSelfAssignedSuccess: false,
+        unassignedSuccess: false,
         loading: true,
         message: { ...DEFAULT_MSG }
       };
     }
 
-    case leadsAction.deleteSelfAssignedLead.SUCCESS: {
+    case leadsAction.unassignedLead.SUCCESS: {
       return {
         ...state,
-        deleteSelfAssignedSuccess: true,
+        unassignedSuccess: true,
         loading: false,
         message: { type: MSG_TYPES.SUCCESS, content: response.message }
       };
     }
 
-    case leadsAction.deleteSelfAssignedLead.FAILURE: {
+    case leadsAction.unassignedLead.FAILURE: {
       return {
         ...state,
         loading: false,
