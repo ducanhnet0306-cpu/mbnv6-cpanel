@@ -8,17 +8,22 @@ import ArrowBackIosNewIcon from '@mui/icons-material/ArrowBackIosNew';
 
 const propTypes = {
   description: PropTypes.string,
-
-  backPage: PropTypes.bool
+  backPage: PropTypes.bool,
+  onBackPage: PropTypes.func
 };
 
-const V2TitlePage = ({ description, backPage }) => {
+const V2TitlePage = props => {
+  const { description, backPage, onBackPage } = props;
   const isMobile = useIsMobile();
 
   const router = useRouter();
 
   const onBack = () => {
-    router.back();
+    if (onBackPage) {
+      onBackPage();
+    } else {
+      router.back();
+    }
   };
   return (
     <TopLeft>

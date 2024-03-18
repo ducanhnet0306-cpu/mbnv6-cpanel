@@ -119,8 +119,8 @@ const ReviewJobseeker = () => {
   }, []);
 
   const fetDataLocationHash = () => {
-    const { keyword } = parse(location.hash);
-    const paramsPath = parse(location.hash);
+    const { keyword } = parse(location.hash, { parseNumbers: false });
+    let paramsPath = parse(location.hash, { parseNumbers: true });
     if (Object.entries(paramsPath).length > 0) {
       reset({
         ...defaultValues,
@@ -130,7 +130,6 @@ const ReviewJobseeker = () => {
         end_date: paramsPath?.end_date,
         key_date: paramsPath?.key_date
       });
-
       /*Set Date  */
       setRangeDate({
         ...defaultDate,
@@ -139,7 +138,7 @@ const ReviewJobseeker = () => {
         endDate: formatDateTime(paramsPath?.end_date, dateOnlyFormat)
       });
 
-      fetchData(paramsPath, paramsPath?.offset, defaultLimit);
+      fetchData({ ...paramsPath, keyword }, paramsPath?.offset, defaultLimit);
     } else {
       pushToBrowser(defaultValues);
       fetchData(defaultValues, defaultValues.offset, defaultLimit);
@@ -191,12 +190,11 @@ const ReviewJobseeker = () => {
   };
 
   const getDetailJobseeker = id => {
+    const paramsPath = parse(location.hash);
     router.push(
       {
         pathname: '/review-jobseeker/detail',
-        hash: stringify({
-          id
-        })
+        hash: stringify({ ...paramsPath, id })
       },
       undefined,
       {
@@ -246,6 +244,10 @@ const ReviewJobseeker = () => {
   };
 
   const pushToBrowser = data => {
+    if (data?.review_status == JOBSEEKER_REVIEW_TYPE.REJECT) {
+      delete data?.approve_status;
+    }
+
     router.push(
       {
         pathname: '/review-jobseeker',
@@ -275,7 +277,7 @@ const ReviewJobseeker = () => {
     {
       id: 'full_name',
       label: 'Tên ứng viên',
-      minWidth: 50,
+      width: 100,
       align: 'left',
       render: row => <CssText isMobile={isMobile}>{row?.full_name}</CssText>
     },

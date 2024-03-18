@@ -246,7 +246,8 @@ export const servicePackages = [
   { name: 'ĐẨY TIN VIP ĐẶC BIỆT', id: 1008 },
   { name: 'ĐẨY TIN NỔI BẬT', id: 1016 },
   { name: 'ĐẨY TIN THƯỜNG', id: 1128 },
-  { name: 'JOB', id: 7001 }
+  { name: 'JOB', id: 7001 },
+  { name: 'Đẩy tin Vieclamnet', id: 7002 }
 ];
 
 export const CellTypes = {

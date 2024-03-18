@@ -9,9 +9,7 @@ const propTypes = {
 
 const V2IconButton = ({ onClick, icon }) => {
   return (
-    <CssIconButton onClick={onClick}>
-      {icon ? icon : <AddIcon onClick={onClick} />}
-    </CssIconButton>
+    <CssIconButton onClick={onClick}>{icon ? icon : <AddIcon />}</CssIconButton>
   );
 };
 
