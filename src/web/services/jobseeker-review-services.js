@@ -11,5 +11,5 @@ export const jobseekerReviewServices = {
   reviewJobseeker: p =>
     usePrivateApi().put(`cpanel/jobseekers/${p.id}/review`, p),
   getJobseekerReviewNext: p =>
-    usePrivateApi().put(`cpanel/jobseekers/review-next?${stringify(p)}`)
+    usePrivateApi().get(`cpanel/jobseekers/review-next?${stringify(p)}`)
 };
