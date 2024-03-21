@@ -104,7 +104,6 @@ const ReviewJobSeekerDetail = () => {
     field: null
   });
   /* disable button */
-  const [disableBtn, setDisableBtn] = useState(false);
 
   const [errorData, setErrorData] = useState({});
 
@@ -173,7 +172,6 @@ const ReviewJobSeekerDetail = () => {
         /* get next review jobseeker */
         const params = getLocationHash();
         getNextReviewJobseeker(params);
-        setDisableBtn(true);
       }
     }
   }, [message]);
@@ -184,11 +182,10 @@ const ReviewJobSeekerDetail = () => {
       const { type, content } = messageNext;
       toast(content, { type });
       dispatch(jobseekerReviewAction.cleanMessageReviewNext());
-      if (idNext !== 0) {
-        setDisableBtn(false);
-        reviewId = idNext;
-        updateFilterHash(reviewId);
-      }
+    }
+    if (idNext !== 0) {
+      reviewId = idNext;
+      updateFilterHash(reviewId);
     }
   }, [messageNext, idNext]);
 
@@ -883,9 +880,7 @@ const ReviewJobSeekerDetail = () => {
             content={'Duyệt hoàn tất và tiếp tục'}
             size={defaultSize}
             disabled={
-              disableBtn
-                ? disableBtn
-                : watch('is_approve') === RadioValue.REJECT && checkButton
+              watch('is_approve') === RadioValue.REJECT && checkButton
                 ? false
                 : watch('is_approve') === RadioValue.APPROVED
                 ? false
@@ -902,7 +897,7 @@ const ReviewJobSeekerDetail = () => {
         </Stack>
       </V2Box>
     );
-  }, [watch('is_approve'), errorData, jobseeker, isMobile, disableBtn]);
+  }, [watch('is_approve'), errorData, jobseeker, isMobile]);
 
   return (
     <>
