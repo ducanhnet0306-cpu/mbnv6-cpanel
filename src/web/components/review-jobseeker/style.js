@@ -162,3 +162,7 @@ export const CssContentExperience = styled(Stack)`
     }
   }
 `;
+
+export const PhoneContent = styled.span`
+  color: #6cabff;
+`;

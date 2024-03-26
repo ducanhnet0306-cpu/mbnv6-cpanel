@@ -18,7 +18,8 @@ import {
   firstDayLastMonth,
   lastDayLastMonth,
   firstDay2MonthsAgo,
-  lastDay2MonthsAgo
+  lastDay2MonthsAgo,
+  sevenDaysAgo
 } from './date';
 import { resources } from 'resources';
 import { CssSelect, CssTextField } from './style';
@@ -46,6 +47,14 @@ const dateOptions = [
     range: {
       beginDate: new Date(yesterday),
       endDate: new Date(yesterday)
+    }
+  },
+  {
+    key: DATE_RANGE_TYPES.SEVEN_DAYS,
+    text: 'Trong vòng 7 ngày',
+    range: {
+      beginDate: new Date(sevenDaysAgo),
+      endDate: new Date()
     }
   },
   {
