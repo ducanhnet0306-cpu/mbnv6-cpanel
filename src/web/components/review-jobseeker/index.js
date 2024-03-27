@@ -34,6 +34,7 @@ import { parse, stringify } from 'query-string';
 import { jobseekerAction } from 'redux/actions';
 import { toast } from 'react-toastify';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
+import { sevenDaysAgo } from 'components/v2/common/date-filter/date';
 
 const defaultSize = 'small';
 const defaultSx = { width: 200, background: 'white' };
@@ -45,7 +46,7 @@ const defaultLimit = 20;
 const defaultDate = {
   error: false,
   keyDate: DATE_RANGE_TYPES.SEVEN_DAYS,
-  beginDate: formatDateTime(new Date(), dateOnlyFormat),
+  beginDate: formatDateTime(new Date(sevenDaysAgo), dateOnlyFormat),
   endDate: formatDateTime(new Date(), dateOnlyFormat)
 };
 
@@ -74,7 +75,7 @@ const defaultValues = {
   keyword: '',
   date_type: dateTypes[0].value,
   key_date: DATE_RANGE_TYPES.SEVEN_DAYS,
-  start_date: formatDateTime(Date.now(), dateOnlyFormat),
+  start_date: formatDateTime(new Date(sevenDaysAgo), dateOnlyFormat),
   end_date: formatDateTime(Date.now(), dateOnlyFormat),
   review_status: JOBSEEKER_REVIEW_TYPE.REJECT,
   approve_status: approveTypes[0].value,
