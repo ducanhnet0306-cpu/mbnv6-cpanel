@@ -336,6 +336,21 @@ const ReviewJobSeekerDetail = () => {
     }
   };
 
+  const getImageError = type => {
+    setErrorCurrent(type);
+    const newList = changeDataErrors(configErrors.review_image_error);
+    const errorDesCurrent = errorData[type];
+    if (errorDesCurrent?.length > 0) {
+      const listCompared = getListCompareWithErrorData(
+        newList,
+        errorDesCurrent
+      );
+      setErrorsAvatar(listCompared);
+    } else {
+      setErrorsAvatar(newList);
+    }
+  };
+
   /**
    *
    * @param {*} arrayByType by type error
@@ -749,7 +764,7 @@ const ReviewJobSeekerDetail = () => {
       content: <>{avatarContent}</>,
       toError:
         errorData?.avatar?.length > 0 ? 'Duyệt lại' : 'Chọn lý do vi phạm',
-      getError: () => getErrorText(ListName.AVATAR),
+      getError: () => getImageError(ListName.AVATAR),
       isError: ListName.AVATAR,
       errors: errorsAvatar,
       errorDesc: errorData?.avatar
