@@ -244,8 +244,9 @@ const Classified = ({ isClassifiedWaitForReview }) => {
 
   useEffect(() => {
     if (!isClassifiedWaitForReview) {
+      const paramGetService = { v: 20240402 };
       dispatch(categoryAction.getCategoryConfig.request());
-      dispatch(serviceAction.getServices.request());
+      dispatch(serviceAction.getServices.request(paramGetService));
       dispatch(cityAction.getCities.request());
       if (!citiesConfigs) {
         dispatch(cityAction.getCitiesConfig.request());
