@@ -115,7 +115,7 @@ function jobseekerReviewReducer(state = initialState, action) {
       return {
         ...state,
         nextReview: {
-          ...state.nextReview,
+          idNext: 0,
           message: { ...DEFAULT_MSG }
         }
       };

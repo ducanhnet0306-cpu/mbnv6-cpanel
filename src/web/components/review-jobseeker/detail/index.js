@@ -186,6 +186,7 @@ const ReviewJobSeekerDetail = () => {
     if (idNext !== 0) {
       reviewId = idNext;
       updateFilterHash(reviewId);
+      dispatch(jobseekerReviewAction.cleanMessageReviewNext());
     }
   }, [messageNext, idNext]);
 

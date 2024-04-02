@@ -3,6 +3,7 @@ import {
   V2DateFilter,
   V2DialogFilter,
   V2FilterButton,
+  V2IconButton,
   V2Input,
   V2SelectFilter,
   V2Table,
@@ -18,7 +19,12 @@ import {
   getReviewJobseekerStatus
 } from 'utils';
 import { V2Page, V2TopPage } from 'components/v2/layout';
-import { CssText, ImageListing, ImageWrapperListing } from './style';
+import {
+  CssText,
+  ImageListing,
+  ImageWrapperListing,
+  PhoneContent
+} from './style';
 import { Controller, useForm } from 'react-hook-form';
 import { Stack } from '@mui/material';
 import V2CustomButton from 'components/v2/common/custom-button';
@@ -27,6 +33,8 @@ import { useDispatch, useSelector } from 'react-redux';
 import { parse, stringify } from 'query-string';
 import { jobseekerAction } from 'redux/actions';
 import { toast } from 'react-toastify';
+import ContentCopyIcon from '@mui/icons-material/ContentCopy';
+import { sevenDaysAgo } from 'components/v2/common/date-filter/date';
 
 const defaultSize = 'small';
 const defaultSx = { width: 200, background: 'white' };
@@ -37,8 +45,8 @@ const defaultLimit = 20;
 
 const defaultDate = {
   error: false,
-  keyDate: DATE_RANGE_TYPES.TODAY,
-  beginDate: formatDateTime(new Date(), dateOnlyFormat),
+  keyDate: DATE_RANGE_TYPES.SEVEN_DAYS,
+  beginDate: formatDateTime(new Date(sevenDaysAgo), dateOnlyFormat),
   endDate: formatDateTime(new Date(), dateOnlyFormat)
 };
 
@@ -66,8 +74,8 @@ const approveTypes = [
 const defaultValues = {
   keyword: '',
   date_type: dateTypes[0].value,
-  key_date: DATE_RANGE_TYPES.TODAY,
-  start_date: formatDateTime(Date.now(), dateOnlyFormat),
+  key_date: DATE_RANGE_TYPES.SEVEN_DAYS,
+  start_date: formatDateTime(new Date(sevenDaysAgo), dateOnlyFormat),
   end_date: formatDateTime(Date.now(), dateOnlyFormat),
   review_status: JOBSEEKER_REVIEW_TYPE.REJECT,
   approve_status: approveTypes[0].value,
@@ -260,6 +268,10 @@ const ReviewJobseeker = () => {
     );
   };
 
+  const copyToClipboard = phone => {
+    navigator.clipboard.writeText(phone);
+  };
+
   const renderAction = item => {
     const { process_state } = item;
     const title = getReviewJobseekerStatus(process_state);
@@ -272,6 +284,23 @@ const ReviewJobseeker = () => {
     );
   };
 
+  const renderPhone = item => {
+    const { phone } = item;
+    return (
+      <>
+        {phone && (
+          <Stack direction={'row'} gap={1}>
+            <PhoneContent>{phone}</PhoneContent>
+            <V2IconButton
+              onClick={() => copyToClipboard(phone)}
+              icon={<ContentCopyIcon />}
+            />
+          </Stack>
+        )}
+      </>
+    );
+  };
+
   const columns = [
     { id: 'index', label: 'STT', minWidth: 30 },
     {
@@ -280,6 +309,12 @@ const ReviewJobseeker = () => {
       width: 100,
       align: 'left',
       render: row => <CssText isMobile={isMobile}>{row?.full_name}</CssText>
+    },
+    {
+      id: 'phone',
+      label: 'SĐT',
+      minWidth: 90,
+      render: x => renderPhone(x)
     },
     {
       id: 'avatar',

@@ -11,6 +11,7 @@ export const getAfterDate = day => {
 export const yesterday = getBeforeDate(1);
 export const tenDaysAgo = getBeforeDate(10);
 export const thirtyDaysAgo = getBeforeDate(30);
+export const sevenDaysAgo = getBeforeDate(7);
 
 let today = new Date();
 export const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
