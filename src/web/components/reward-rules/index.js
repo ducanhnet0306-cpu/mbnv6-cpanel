@@ -325,7 +325,10 @@ const RewardRule = ({ isAdd }) => {
   };
 
   const getServices = async () => {
-    const { response, success } = await serviceServices.getServices();
+    const paramGetService = { v: 20240402 };
+    const { response, success } = await serviceServices.getServices(
+      paramGetService
+    );
     if (unmounted === false) {
       if (success) {
         setServices(response);
