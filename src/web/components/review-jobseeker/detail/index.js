@@ -570,7 +570,7 @@ const ReviewJobSeekerDetail = () => {
         />
       </Stack>
     );
-  }, [[watch('skills'), isMobile]]);
+  }, [watch('skills'), isMobile]);
 
   const renderOldComp = useMemo(() => {
     const position = listValues?.findIndex(
