@@ -75,9 +75,7 @@ const experiencesForm = {
 };
 const defaultValues = {
   is_approve: '',
-  phone: '',
   full_name: '',
-  email: '',
   avatar: '',
   skills: '',
   experiences: [experiencesForm]
@@ -245,12 +243,13 @@ const ReviewJobSeekerDetail = () => {
   };
 
   const initValueForJobseeker = () => {
-    setValue('phone', jobseeker?.phone);
-    setValue('full_name', jobseeker?.full_name);
-    setValue('email', jobseeker?.email);
-    setValue('avatar', jobseeker?.avatar);
-    setValue('skills', jobseeker?.skills);
-    setValue('experiences', jobseeker?.experiences);
+    setValue('full_name', jobseeker?.full_name ? jobseeker?.full_name : '');
+    setValue('avatar', jobseeker?.avatar ? jobseeker?.avatar : '');
+    setValue('skills', jobseeker?.skills ? jobseeker?.skills : '');
+    setValue(
+      'experiences',
+      jobseeker?.experiences ? jobseeker?.experiences : [experiencesForm]
+    );
     setErrorDataWithErrorMess();
   };
 
