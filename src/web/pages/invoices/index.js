@@ -26,7 +26,8 @@ import {
   Stack,
   TextField,
   useMediaQuery,
-  Dialog
+  Dialog,
+  Checkbox
 } from '@mui/material';
 import { useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -99,6 +100,17 @@ const keywordTypes = [
   {
     value: 'tran',
     label: 'Mã giao dịch'
+  }
+];
+
+const softTypes = [
+  {
+    value: 'default',
+    label: 'Mặc định'
+  },
+  {
+    value: 'amount',
+    label: 'Số tiền'
   }
 ];
 
@@ -204,7 +216,9 @@ const defaultValues = {
   key_date: 1,
   manage_data: { manage_id: NaN },
   invoice_type_id: 0,
-  service_id: 0
+  service_id: 0,
+  sort_type: 'default',
+  order_asc: false
 };
 
 const Invoices = () => {
@@ -213,6 +227,7 @@ const Invoices = () => {
   const dispatch = useDispatch();
   const [rangeDate, setRangeDate] = useState(defaultRangeDate);
   const [searchOnlyKeyword, setSearchOnlyKeyword] = useState(false);
+  const [sortTypeAmount, setSortTypeAmount] = useState(false);
   const [keywordTypeIsPhone, setKeywordTypeIsPhone] = useState(false);
   const [openModal, setOpenModal] = useState(false);
   const [invoiceIdForModal, setInvoiceIdForModal] = useState(0);
@@ -325,6 +340,14 @@ const Invoices = () => {
       setKeywordTypeIsPhone(true);
     }
   }, [watch('keyword_type')]);
+
+  useEffect(() => {
+    if (getValues('sort_type') !== 'amount') {
+      setSortTypeAmount(false);
+    } else {
+      setSortTypeAmount(true);
+    }
+  }, [watch('sort_type')]);
 
   const fetchInvoices = (params, offset, limit) => {
     params.offset = offset > 0 ? offset : 0;
@@ -585,6 +608,53 @@ const Invoices = () => {
               )}
             />
           </FormControl>
+          <FormControl style={defaultWidth}>
+            <InputLabel id="sort_type_id_label">Sắp xếp</InputLabel>
+            <Controller
+              name="sort_type"
+              control={control}
+              render={({ field }) => (
+                <Select
+                  {...field}
+                  labelId="sort_type_id_label"
+                  label="Sắp xếp"
+                  size={defaultSize}
+                  disabled={searchOnlyKeyword && !keywordTypeIsPhone}
+                >
+                  {softTypes.map(item => (
+                    <MenuItem key={item.value} value={item.value}>
+                      {item.label}
+                    </MenuItem>
+                  ))}
+                </Select>
+              )}
+            />
+          </FormControl>
+          {sortTypeAmount === true &&
+          !(searchOnlyKeyword && !keywordTypeIsPhone) ? (
+            <FormControl>
+              <Controller
+                name="order_asc"
+                control={control}
+                render={({ field }) => (
+                  <Stack
+                    direction="row"
+                    justifyContent="flex-start"
+                    alignItems="center"
+                    spacing={0}
+                  >
+                    <Checkbox
+                      {...field}
+                      inputProps={{ 'aria-label': 'controlled' }}
+                      sx={{ width: 50 }}
+                      disabled={searchOnlyKeyword && !keywordTypeIsPhone}
+                    />
+                    <p>Sắp xếp tăng dần</p>
+                  </Stack>
+                )}
+              />
+            </FormControl>
+          ) : null}
         </Stack>
         <Stack
           direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
