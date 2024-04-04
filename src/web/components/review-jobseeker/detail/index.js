@@ -12,7 +12,7 @@ import {
   V2TitlePage
 } from 'components/v2/common';
 import { V2Box, V2Page, V2TopPage } from 'components/v2/layout';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   CssButtonConform,
   CssContentExperience,
@@ -243,13 +243,10 @@ const ReviewJobSeekerDetail = () => {
   };
 
   const initValueForJobseeker = () => {
-    setValue('full_name', jobseeker?.full_name ? jobseeker?.full_name : '');
-    setValue('avatar', jobseeker?.avatar ? jobseeker?.avatar : '');
-    setValue('skills', jobseeker?.skills ? jobseeker?.skills : '');
-    setValue(
-      'experiences',
-      jobseeker?.experiences ? jobseeker?.experiences : [experiencesForm]
-    );
+    setValue('full_name', jobseeker?.full_name ?? '');
+    setValue('avatar', jobseeker?.avatar ?? '');
+    setValue('skills', jobseeker?.skills ?? '');
+    setValue('experiences', jobseeker?.experiences ?? [experiencesForm]);
     setErrorDataWithErrorMess();
   };
 
