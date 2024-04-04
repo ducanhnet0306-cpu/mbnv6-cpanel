@@ -12,7 +12,7 @@ import {
   V2TitlePage
 } from 'components/v2/common';
 import { V2Box, V2Page, V2TopPage } from 'components/v2/layout';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   CssButtonConform,
   CssContentExperience,
@@ -75,9 +75,7 @@ const experiencesForm = {
 };
 const defaultValues = {
   is_approve: '',
-  phone: '',
   full_name: '',
-  email: '',
   avatar: '',
   skills: '',
   experiences: [experiencesForm]
@@ -245,12 +243,10 @@ const ReviewJobSeekerDetail = () => {
   };
 
   const initValueForJobseeker = () => {
-    setValue('phone', jobseeker?.phone);
-    setValue('full_name', jobseeker?.full_name);
-    setValue('email', jobseeker?.email);
-    setValue('avatar', jobseeker?.avatar);
-    setValue('skills', jobseeker?.skills);
-    setValue('experiences', jobseeker?.experiences);
+    setValue('full_name', jobseeker?.full_name ?? '');
+    setValue('avatar', jobseeker?.avatar ?? '');
+    setValue('skills', jobseeker?.skills ?? '');
+    setValue('experiences', jobseeker?.experiences ?? [experiencesForm]);
     setErrorDataWithErrorMess();
   };
 
@@ -571,7 +567,7 @@ const ReviewJobSeekerDetail = () => {
         />
       </Stack>
     );
-  }, [[watch('skills'), isMobile]]);
+  }, [watch('skills'), isMobile]);
 
   const renderOldComp = useMemo(() => {
     const position = listValues?.findIndex(
