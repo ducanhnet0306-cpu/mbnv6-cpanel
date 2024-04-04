@@ -26,7 +26,8 @@ import {
   Stack,
   TextField,
   useMediaQuery,
-  Dialog
+  Dialog,
+  Checkbox
 } from '@mui/material';
 import { useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -37,11 +38,14 @@ import { tenDaysAgo } from 'components/common/date-filter/date';
 import InvoiceDetails from './details';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
 import { Close } from '@mui/icons-material';
+import { invoiceServices, serviceServices } from 'services';
 
 const defaultSize = 'small';
 const defaultWidth = { width: 200 };
 const defaultLimit = 20;
 const defaultSxForMobile = { width: 180 };
+const defaultSx = { width: '100%', background: 'white' };
+
 const schema = yup
   .object({
     date_type: yup.string(),
@@ -96,6 +100,17 @@ const keywordTypes = [
   {
     value: 'tran',
     label: 'Mã giao dịch'
+  }
+];
+
+const softTypes = [
+  {
+    value: 'default',
+    label: 'Mặc định'
+  },
+  {
+    value: 'amount',
+    label: 'Số tiền'
   }
 ];
 
@@ -199,7 +214,11 @@ const defaultValues = {
   keyword_type: keywordTypes[0].value,
   keyword: '',
   key_date: 1,
-  manage_data: { manage_id: NaN }
+  manage_data: { manage_id: NaN },
+  invoice_type_id: 0,
+  service_id: 0,
+  sort_type: 'default',
+  order_asc: false
 };
 
 const Invoices = () => {
@@ -208,6 +227,7 @@ const Invoices = () => {
   const dispatch = useDispatch();
   const [rangeDate, setRangeDate] = useState(defaultRangeDate);
   const [searchOnlyKeyword, setSearchOnlyKeyword] = useState(false);
+  const [sortTypeAmount, setSortTypeAmount] = useState(false);
   const [keywordTypeIsPhone, setKeywordTypeIsPhone] = useState(false);
   const [openModal, setOpenModal] = useState(false);
   const [invoiceIdForModal, setInvoiceIdForModal] = useState(0);
@@ -239,6 +259,9 @@ const Invoices = () => {
   const [oldFilter, setOldFilter] = useState(undefined);
   const [oldRangeDate, setOldRangeDate] = useState(undefined);
   const [useFilter, setUseFilter] = useState(false);
+
+  const [invoiceTypes, setInvoiceTypes] = useState([]);
+  const [services, setServices] = useState([]);
 
   useEffect(() => {
     if (rangeDate !== undefined) {
@@ -277,11 +300,19 @@ const Invoices = () => {
 
       if (params.keyword) {
         fetchInvoices(
-          { ...data, keyword: params.keyword, keyword_type: 'phone' },
+          {
+            ...data,
+            keyword: params.keyword,
+            keyword_type: params.keyword_type
+          },
           0,
           defaultLimit
         );
-        reset({ ...data, keyword: params.keyword, keyword_type: 'phone' });
+        reset({
+          ...data,
+          keyword: params.keyword,
+          keyword_type: params.keyword_type
+        });
       } else {
         fetchInvoices(params, params.offset, params.limit);
       }
@@ -290,6 +321,8 @@ const Invoices = () => {
     }
 
     dispatch(paygateAction.getPaygates.request());
+    getInvoiceTypes();
+    getServices();
   }, []);
 
   useEffect(() => {
@@ -307,6 +340,14 @@ const Invoices = () => {
       setKeywordTypeIsPhone(true);
     }
   }, [watch('keyword_type')]);
+
+  useEffect(() => {
+    if (getValues('sort_type') !== 'amount') {
+      setSortTypeAmount(false);
+    } else {
+      setSortTypeAmount(true);
+    }
+  }, [watch('sort_type')]);
 
   const fetchInvoices = (params, offset, limit) => {
     params.offset = offset > 0 ? offset : 0;
@@ -328,6 +369,24 @@ const Invoices = () => {
     dispatch(
       invoiceAction.getInvoices.request({ ...params, keyword: keyword })
     );
+  };
+
+  const getInvoiceTypes = async () => {
+    const { response, success } = await invoiceServices.getInvoiceTypes();
+    if (success) {
+      setInvoiceTypes(response);
+    } else {
+      toast.error(response.message || 'Không lấy được thông tin Loại hóa đơn');
+    }
+  };
+
+  const getServices = async () => {
+    const { response, success } = await serviceServices.getServices();
+    if (success) {
+      setServices(response);
+    } else {
+      toast.error(response.message || 'Không lấy được Danh sách mã dịch vụ');
+    }
   };
 
   const onFilterInvoices = values => {
@@ -493,6 +552,109 @@ const Invoices = () => {
                 )}
               />
             </FormControl> */}
+        </Stack>
+        <Stack
+          direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
+          spacing={{ xs: 1, sm: 2, md: 2 }}
+          alignItems="center"
+        >
+          <FormControl style={defaultWidth}>
+            <InputLabel id="service_id_label">Dịch vụ</InputLabel>
+            <Controller
+              name="service_id"
+              control={control}
+              render={({ field }) => (
+                <Select
+                  {...field}
+                  labelId="service_id_label"
+                  label="Dịch vụ"
+                  size={defaultSize}
+                  disabled={searchOnlyKeyword && !keywordTypeIsPhone}
+                >
+                  <MenuItem key={0} value={0}>
+                    Tất cả
+                  </MenuItem>
+                  {services.map(item => (
+                    <MenuItem key={item.id} value={item.id}>
+                      {item.name}
+                    </MenuItem>
+                  ))}
+                </Select>
+              )}
+            />
+          </FormControl>
+          <FormControl style={defaultWidth}>
+            <InputLabel id="invoice_type_id_label">Loại hóa đơn</InputLabel>
+            <Controller
+              name="invoice_type_id"
+              control={control}
+              render={({ field }) => (
+                <Select
+                  {...field}
+                  labelId="invoice_type_id_label"
+                  label="Loại hóa đơn"
+                  size={defaultSize}
+                  disabled={searchOnlyKeyword && !keywordTypeIsPhone}
+                >
+                  <MenuItem key={0} value={0}>
+                    Tất cả
+                  </MenuItem>
+                  {invoiceTypes.map(item => (
+                    <MenuItem key={item.id} value={item.id}>
+                      {item.name}
+                    </MenuItem>
+                  ))}
+                </Select>
+              )}
+            />
+          </FormControl>
+          <FormControl style={defaultWidth}>
+            <InputLabel id="sort_type_id_label">Sắp xếp</InputLabel>
+            <Controller
+              name="sort_type"
+              control={control}
+              render={({ field }) => (
+                <Select
+                  {...field}
+                  labelId="sort_type_id_label"
+                  label="Sắp xếp"
+                  size={defaultSize}
+                  disabled={searchOnlyKeyword && !keywordTypeIsPhone}
+                >
+                  {softTypes.map(item => (
+                    <MenuItem key={item.value} value={item.value}>
+                      {item.label}
+                    </MenuItem>
+                  ))}
+                </Select>
+              )}
+            />
+          </FormControl>
+          {sortTypeAmount === true &&
+          !(searchOnlyKeyword && !keywordTypeIsPhone) ? (
+            <FormControl>
+              <Controller
+                name="order_asc"
+                control={control}
+                render={({ field }) => (
+                  <Stack
+                    direction="row"
+                    justifyContent="flex-start"
+                    alignItems="center"
+                    spacing={0}
+                  >
+                    <Checkbox
+                      {...field}
+                      inputProps={{ 'aria-label': 'controlled' }}
+                      sx={{ width: 50 }}
+                      disabled={searchOnlyKeyword && !keywordTypeIsPhone}
+                    />
+                    <p>Sắp xếp tăng dần</p>
+                  </Stack>
+                )}
+              />
+            </FormControl>
+          ) : null}
         </Stack>
         <Stack
           direction={!isMobile ? { xs: 'column', sm: 'row' } : 'column'}
