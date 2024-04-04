@@ -113,6 +113,16 @@ const softTypes = [
     label: 'Số tiền'
   }
 ];
+const invoiceStatus = [
+  {
+    value: 1,
+    label: 'Đã thanh toán'
+  },
+  {
+    value: 2,
+    label: 'Chưa thanh toán'
+  }
+];
 
 // Render.
 const renderShowDetails = (item, handleModal) => {
@@ -215,7 +225,7 @@ const defaultValues = {
   keyword: '',
   key_date: 1,
   manage_data: { manage_id: NaN },
-  invoice_type_id: 0,
+  invoice_status: 0,
   service_id: 0,
   sort_type: 'default',
   order_asc: false
@@ -260,7 +270,6 @@ const Invoices = () => {
   const [oldRangeDate, setOldRangeDate] = useState(undefined);
   const [useFilter, setUseFilter] = useState(false);
 
-  const [invoiceTypes, setInvoiceTypes] = useState([]);
   const [services, setServices] = useState([]);
 
   useEffect(() => {
@@ -321,7 +330,6 @@ const Invoices = () => {
     }
 
     dispatch(paygateAction.getPaygates.request());
-    getInvoiceTypes();
     getServices();
   }, []);
 
@@ -369,15 +377,6 @@ const Invoices = () => {
     dispatch(
       invoiceAction.getInvoices.request({ ...params, keyword: keyword })
     );
-  };
-
-  const getInvoiceTypes = async () => {
-    const { response, success } = await invoiceServices.getInvoiceTypes();
-    if (success) {
-      setInvoiceTypes(response);
-    } else {
-      toast.error(response.message || 'Không lấy được thông tin Loại hóa đơn');
-    }
   };
 
   const getServices = async () => {
@@ -584,24 +583,24 @@ const Invoices = () => {
             />
           </FormControl>
           <FormControl style={defaultWidth}>
-            <InputLabel id="invoice_type_id_label">Loại hóa đơn</InputLabel>
+            <InputLabel id="invoice_status_label">Trạng thái</InputLabel>
             <Controller
-              name="invoice_type_id"
+              name="invoice_status"
               control={control}
               render={({ field }) => (
                 <Select
                   {...field}
-                  labelId="invoice_type_id_label"
-                  label="Loại hóa đơn"
+                  labelId="invoice_status_label"
+                  label="Trạng thái"
                   size={defaultSize}
                   disabled={searchOnlyKeyword && !keywordTypeIsPhone}
                 >
                   <MenuItem key={0} value={0}>
                     Tất cả
                   </MenuItem>
-                  {invoiceTypes.map(item => (
-                    <MenuItem key={item.id} value={item.id}>
-                      {item.name}
+                  {invoiceStatus.map(item => (
+                    <MenuItem key={item.value} value={item.value}>
+                      {item.label}
                     </MenuItem>
                   ))}
                 </Select>
