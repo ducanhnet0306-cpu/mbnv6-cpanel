@@ -4,12 +4,22 @@ import PropTypes from 'prop-types';
 
 const propTypes = {
   onClick: PropTypes.func,
-  icon: PropTypes.element
+  icon: PropTypes.element,
+  colorIcon: PropTypes.string,
+  size: PropTypes.number,
+  padding: PropTypes.string
 };
 
-const V2IconButton = ({ onClick, icon }) => {
+const V2IconButton = ({ onClick, icon, colorIcon, size, padding }) => {
   return (
-    <CssIconButton onClick={onClick}>{icon ? icon : <AddIcon />}</CssIconButton>
+    <CssIconButton
+      onClick={onClick}
+      colorIcon={colorIcon}
+      size={size}
+      padding={padding}
+    >
+      {icon ? icon : <AddIcon />}
+    </CssIconButton>
   );
 };
 
