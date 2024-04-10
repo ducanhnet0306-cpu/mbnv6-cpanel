@@ -9,3 +9,4 @@ export * from './dialog-filter';
 export * from './text-area';
 export * from './icon-button';
 export * from './loading';
+export * from './dialog';
