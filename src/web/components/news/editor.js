@@ -246,6 +246,7 @@ const EditorWrapper = props => {
       image_title: true,
       automatic_uploads: true,
       file_picker_types: 'image',
+      entity_encoding: 'raw',
       setup: editor => {
         {
           refer_id > 0 &&
