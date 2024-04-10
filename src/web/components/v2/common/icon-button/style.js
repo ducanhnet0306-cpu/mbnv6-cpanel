@@ -3,7 +3,7 @@ import styled from 'styled-components';
 
 export const CssIconButton = styled(IconButton)`
   padding: ${props => props.padding || '0px'};
-  color: ${props => props.colorIcon || '#666666'};
+  color: ${props => props.iconcolor || '#666666'};
   opacity: 0.8;
   &.MuiButtonBase-root:hover {
     background-color: transparent;
