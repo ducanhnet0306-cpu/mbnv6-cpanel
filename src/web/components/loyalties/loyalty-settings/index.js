@@ -138,14 +138,14 @@ const LoyaltySetting = () => {
       label: 'Số điểm được quy đổi',
       align: 'right',
       minWidth: 50
-    },
-    {
-      id: 'fn',
-      label: '',
-      align: 'right',
-      minWidth: 100,
-      render: item => renderAction(item)
     }
+    // {
+    //   id: 'fn',
+    //   label: '',
+    //   align: 'right',
+    //   minWidth: 100,
+    //   render: item => renderAction(item)
+    // }
   ];
 
   const renderListing = useMemo(() => {
@@ -167,14 +167,14 @@ const LoyaltySetting = () => {
       </Head>
       <Page BreadcrumbRender={<BreadCrumb options={BC} />}>
         <BackdropLoading loading={loading} />
-        <Box fullWidth>
+        {/* <Box fullWidth>
           <CustomButton
             content="Thêm mới"
             theme="buttonCreateSm"
             showOnlyStartIcon={isMobile}
             onClick={() => handelAdd()}
           />
-        </Box>
+        </Box> */}
         {renderListing}
       </Page>
 
