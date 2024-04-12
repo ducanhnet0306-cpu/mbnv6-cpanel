@@ -294,3 +294,15 @@ export const getReviewJobseekerStatus = state => {
       return 'Duyệt';
   }
 };
+
+const minAge = 18;
+const maxAge = 60;
+export const getBirthYears = () => {
+  const ages = [];
+  const currentYear = new Date().getFullYear();
+  for (let i = minAge; i <= maxAge; i++) {
+    const age = currentYear - i;
+    ages.push({ value: age, label: age.toString() });
+  }
+  return ages;
+};
