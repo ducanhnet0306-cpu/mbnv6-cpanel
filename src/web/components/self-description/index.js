@@ -145,7 +145,7 @@ const SelfDescription = () => {
   };
 
   const getInfoFormChatGPT = async value => {
-    const res = await chatGPTServices.getChatGPT(value);
+    const res = await chatGPTServices.postChatGPT(value);
     if (res?.response?.result) {
       setValue('text', res?.response?.result);
     }

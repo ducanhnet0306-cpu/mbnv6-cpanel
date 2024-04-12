@@ -5,5 +5,5 @@ const usePrivateApi = () => useApi(IDENTITY_API_URL, true);
 //const usePrivateApi = () => useApi('https://localhost:44339/v1/', true);
 
 export const chatGPTServices = {
-  getChatGPT: p => usePrivateApi().post(`chat-gpt`, p)
+  postChatGPT: p => usePrivateApi().post(`chat-gpt`, p)
 };
