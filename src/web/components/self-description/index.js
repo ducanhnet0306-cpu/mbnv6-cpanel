@@ -19,7 +19,7 @@ import Head from 'next/head';
 import { chatGPTServices } from 'services';
 import { V2Textarea } from 'components/v2/common';
 
-const BC = [{ label: 'Title' }];
+const BC = [{ label: 'Tạo mô tả năng lực' }];
 
 const defaultSize = 'small';
 const defaultSx = { width: 300, background: 'white' };
@@ -299,6 +299,7 @@ const SelfDescription = () => {
           render={({ field }) => (
             <V2Textarea
               {...field}
+              label="Mô tả năng lực"
               minRows={5}
               variant="outlined"
               disabled={watch('text') === ''}
@@ -310,7 +311,7 @@ const SelfDescription = () => {
 
         <Stack alignItems={'end'}>
           <CustomButton
-            content="Tạo"
+            content="Xác nhận tạo"
             type="submit"
             sx={{ padding: '0 20px' }}
             height={40}
@@ -323,7 +324,7 @@ const SelfDescription = () => {
   return (
     <>
       <Head>
-        <title>Title</title>
+        <title>Tạo mô tả năng lực</title>
       </Head>
       <Page BreadcrumbRender={<BreadCrumb options={BC} />}>
         <Box align="left">
