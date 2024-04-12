@@ -8,7 +8,6 @@ import { getBirthYears } from 'utils';
 import { ContentField, CssRadio } from './style';
 import RadioGroup from '@mui/material/RadioGroup';
 import FormControlLabel from '@mui/material/FormControlLabel';
-import Radio from '@mui/material/Radio';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
 import {
   ComboBox,
@@ -19,7 +18,6 @@ import {
 import Head from 'next/head';
 import { chatGPTServices } from 'services';
 import { V2Textarea } from 'components/v2/common';
-import { response } from 'express';
 
 const BC = [{ label: 'Title' }];
 
@@ -138,13 +136,13 @@ const SelfDescription = () => {
 
   const getInfoFormChatGPT = async value => {
     const res = await chatGPTServices.getChatGPT(value);
-    console.log('response >>>', res?.result);
-    if (res?.result) {
+    if (res?.response?.result) {
+      setValue('text', res?.response?.result);
     }
-    setValue('text', res.result);
   };
 
   const onSubmit = value => {
+    setValue('text', '');
     let values = value;
     delete values.text;
 
