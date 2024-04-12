@@ -141,7 +141,7 @@ const SelfDescription = () => {
       return objectParams;
     });
 
-    return objectParams;
+    return JSON.stringify(objectParams);
   };
 
   const getInfoFormChatGPT = async value => {
@@ -188,10 +188,8 @@ const SelfDescription = () => {
       };
     }
 
-    const paramsReq = {
-      cv: JSON.stringify(values)
-    };
-    getInfoFormChatGPT(paramsReq);
+    const cv = convertValuesToString(values);
+    getInfoFormChatGPT({ cv });
   };
   const renderForm = () => {
     return (
