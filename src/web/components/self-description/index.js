@@ -3,7 +3,7 @@ import * as yup from 'yup';
 import { useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useIsMobile } from 'hooks';
-import { Stack, TextField } from '@mui/material';
+import { FormControl, InputLabel, Stack, TextField } from '@mui/material';
 import { getBirthYears } from 'utils';
 import { ContentField, CssRadio } from './style';
 import RadioGroup from '@mui/material/RadioGroup';
@@ -19,6 +19,7 @@ import {
 import Head from 'next/head';
 import { chatGPTServices } from 'services';
 import { V2Textarea } from 'components/v2/common';
+import { response } from 'express';
 
 const BC = [{ label: 'Title' }];
 
@@ -86,26 +87,15 @@ const SelfDescription = () => {
 
   const {
     control,
-    reset,
     handleSubmit,
     watch,
     setValue,
-    getValues,
-    formState: { errors, isDirty }
+    formState: { errors }
   } = useForm({
     mode: 'onBlur',
     defaultValues: defaultValues,
     resolver: yupResolver(schema)
   });
-
-  const BgRadio = props => {
-    return <Radio disableRipple color="default" {...props} />;
-  };
-
-  const handleChange = event => {
-    console.log('event.target.value >>>', event.target.value);
-    setValue('gender', event.target.value);
-  };
 
   /* get list name with list Id */
   const getListForTypeWithIds = (listId, arrayType) => {
@@ -148,11 +138,10 @@ const SelfDescription = () => {
 
   const getInfoFormChatGPT = async value => {
     const res = await chatGPTServices.getChatGPT(value);
-    const { success, response } = res;
-    if (success) {
-      console.log('response >>>', response);
-      setValue('text', res);
+    console.log('response >>>', res?.result);
+    if (res?.result) {
     }
+    setValue('text', res.result);
   };
 
   const onSubmit = value => {
@@ -182,10 +171,7 @@ const SelfDescription = () => {
         gender: getNameWithIs(values.gender, genderTypes)
       };
     }
-
     const paramsJson = convertValuesToString(values);
-    console.log('paramsJson >>>', paramsJson);
-
     getInfoFormChatGPT(paramsJson);
   };
   const renderForm = () => {
@@ -273,20 +259,28 @@ const SelfDescription = () => {
           />
         </ContentField>
 
-        <Controller
-          name="jobs_ids"
-          control={control}
-          render={({ field }) => (
-            <MultiSelect
-              {...field}
-              labelId="jobs_ids_label"
-              label="Ngành nghề"
-              sx={!isMobile ? defaultSxMax : defaultSx}
-              size={defaultSize}
-              data={jobList}
-            />
-          )}
-        />
+        <FormControl
+          fullWidth
+          sx={!isMobile ? defaultSxMax : defaultSx}
+          size={defaultSize}
+        >
+          <InputLabel id="jobs_ids_label">Ngành nghề</InputLabel>
+          <Controller
+            name="jobs_ids"
+            control={control}
+            render={({ field }) => (
+              <MultiSelect
+                {...field}
+                labelId="jobs_ids_label"
+                label="Ngành nghề"
+                sx={!isMobile ? defaultSxMax : defaultSx}
+                size={defaultSize}
+                data={jobList}
+              />
+            )}
+          />
+        </FormControl>
+
         <Controller
           name="price"
           control={control}
