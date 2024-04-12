@@ -53,6 +53,14 @@ const levelTypes = [
   { value: 5, label: 'Khác' }
 ];
 
+const experienceYearTypes = [
+  { value: 0, label: '< 2 năm' },
+  { value: 1, label: '2-3 năm' },
+  { value: 2, label: '3-5 năm' },
+  { value: 3, label: '5-10 năm' },
+  { value: 4, label: '> 10 năm' }
+];
+
 const jobList = [
   { name: 'Quản lý', id: 1 },
   { name: 'Kế toán', id: 2 },
@@ -67,6 +75,7 @@ const defaultValues = {
   birth_year: '',
   gender: genderTypes[0].value,
   level: levelTypes[0].value,
+  experience: experienceYearTypes[0].value,
   jobs_ids: [],
   price: 0,
   text: ''
@@ -77,6 +86,7 @@ const filedReq = {
   birth_year: 'Ngày Sinh',
   gender: 'Giới tính',
   level: 'Trình độ học vấn',
+  experience: 'Số năm kinh nghiệm',
   jobs_ids: 'Ngành nghề',
   price: 'Mức lương'
 };
@@ -155,7 +165,7 @@ const SelfDescription = () => {
       };
     }
 
-    if (values.level) {
+    if (values.level >= 0) {
       const name = getNameWithIs(+values.level, levelTypes);
       values = {
         ...values,
@@ -163,7 +173,15 @@ const SelfDescription = () => {
       };
     }
 
-    if (values.gender) {
+    if (values.experience >= 0) {
+      const name = getNameWithIs(+values.experience, experienceYearTypes);
+      values = {
+        ...values,
+        experience: name
+      };
+    }
+
+    if (values.gender >= 0) {
       values = {
         ...values,
         gender: getNameWithIs(values.gender, genderTypes)
@@ -278,6 +296,30 @@ const SelfDescription = () => {
             )}
           />
         </FormControl>
+
+        <ContentField width={!isMobile ? defaultSxMax.width : defaultSx.width}>
+          <span className="title">Số năm kinh nghiệm </span>
+          <Controller
+            name="experience"
+            control={control}
+            render={({ field }) => (
+              <RadioGroup {...field}>
+                {experienceYearTypes.map(i => {
+                  return (
+                    <FormControlLabel
+                      sx={!isMobile ? defaultSxMax : defaultSx}
+                      size={defaultSize}
+                      key={i.value}
+                      value={i.value}
+                      control={<CssRadio />}
+                      label={i.label}
+                    />
+                  );
+                })}
+              </RadioGroup>
+            )}
+          />
+        </ContentField>
 
         <Controller
           name="price"
