@@ -187,8 +187,11 @@ const SelfDescription = () => {
         gender: getNameWithIs(values.gender, genderTypes)
       };
     }
-    const paramsJson = convertValuesToString(values);
-    getInfoFormChatGPT(paramsJson);
+
+    const paramsReq = {
+      cv: JSON.stringify(values)
+    };
+    getInfoFormChatGPT(paramsReq);
   };
   const renderForm = () => {
     return (
