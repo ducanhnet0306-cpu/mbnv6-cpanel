@@ -24,7 +24,9 @@ import {
   formatDateTime,
   dateOnlyFormat,
   DeviceWidth,
-  FilterKeys
+  FilterKeys,
+  LOYALTY_TYPES,
+  getLoyaltyType
 } from 'utils';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Controller, useForm } from 'react-hook-form';
@@ -125,6 +127,16 @@ const defaultRangeDate = {
   endDate: formatDateTime(new Date(), dateOnlyFormat) // Ngày default cho ô Ngày ngày kết thúc
 };
 
+const LoyaltyTypes = [
+  { label: 'Tất cả', value: 0 },
+  { label: 'Thường', value: LOYALTY_TYPES.ORDINARY },
+  { label: 'Đồng', value: LOYALTY_TYPES.BRONZE },
+  { label: 'Bạc', value: LOYALTY_TYPES.SILVER },
+  { label: 'Vàng', value: LOYALTY_TYPES.GOLD },
+  { label: 'Bạch Kim', value: LOYALTY_TYPES.PLATINUM },
+  { label: 'Kim Cương', value: LOYALTY_TYPES.DIAMOND }
+];
+
 const defaultValues = {
   keyword_type: keywordTypes[0].value,
   keyword: '',
@@ -137,7 +149,8 @@ const defaultValues = {
   start_date: '',
   end_date: '',
   user_type: defaultUserType,
-  manage_type: manageTypes[0].value
+  manage_type: manageTypes[0].value,
+  loyalty_id: LoyaltyTypes[0].value
 };
 
 const Account = () => {
@@ -473,7 +486,13 @@ const Account = () => {
   const titles = [
     { id: 'phone', label: 'Sđt' },
     { id: 'full_name', label: 'Tên tài khoản' },
-    { id: 'user_type_name', label: 'Loại gói' },
+    {
+      id: 'loyalty_id',
+      label: 'Hạng thành viên',
+      render: item => {
+        return <>{item?.loyalty_id && getLoyaltyType(item.loyalty_id)} </>;
+      }
+    },
     {
       id: 'manage_user_name',
       label: 'NVCS',
@@ -537,9 +556,12 @@ const Account = () => {
     { label: 'Sđt đăng nhập', id: 'phone', minWidth: 120 },
     { label: 'Tên tài khoản', id: 'full_name', minWidth: 120 },
     {
-      label: 'Loại gói',
-      id: 'user_type_name',
-      minWidth: 80
+      id: 'loyalty_id',
+      label: 'Hạng thành viên',
+      minWidth: 100,
+      render: item => {
+        return <>{item?.loyalty_id && getLoyaltyType(item.loyalty_id)} </>;
+      }
     },
     {
       label: 'NVCS',
@@ -830,6 +852,23 @@ const Account = () => {
               size={defaultSize}
             />
           </FormControl>
+
+          <Controller
+            name="loyalty_id"
+            control={control}
+            render={({ field }) => (
+              <ComboBox
+                {...field}
+                options={LoyaltyTypes}
+                label="Hạng thành viên"
+                isOptionEqualToValue={(option, value) => option.id === value.id}
+                onChange={v => setValue('loyalty_id', v)}
+                value={watch('loyalty_id')}
+                sx={!isMobile ? defaultSxFilterInput : defaultSx}
+                size={defaultSize}
+              />
+            )}
+          />
         </Stack>
       </>
     );

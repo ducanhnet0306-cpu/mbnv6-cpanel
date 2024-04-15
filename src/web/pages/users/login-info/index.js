@@ -35,6 +35,7 @@ import {
   defaultDateMask,
   formatDateTime,
   formatNumber,
+  getLoyaltyType,
   MSG_TYPES
 } from 'utils';
 import * as yup from 'yup';
@@ -593,16 +594,45 @@ const LoginInfo = () => {
               disabled
             />
           </CollapseListItem>
+
           <CollapseListItem>
             <TextField
-              label="Thời hạn dịch vụ"
+              label="Mã ví"
+              value={userSetting?.account_id ?? ''}
+              sx={defaultSx}
+              size={defaultSize}
+              disabled
+            />
+          </CollapseListItem>
+
+          <CollapseListItem>
+            <TextField
+              label="Hạng thành viên"
               value={
-                userSetting !== null
-                  ? userSetting.service_expired_at !== undefined
-                    ? formatDateTime(userSetting.service_expired_at)
-                    : ''
+                userSetting?.loyalty_id
+                  ? getLoyaltyType(userSetting.loyalty_id)
                   : ''
               }
+              sx={defaultSx}
+              size={defaultSize}
+              disabled
+            />
+          </CollapseListItem>
+
+          <CollapseListItem>
+            <TextField
+              label="Point"
+              value={userSetting?.loyalty_points ?? ''}
+              sx={defaultSx}
+              size={defaultSize}
+              disabled
+            />
+          </CollapseListItem>
+
+          <CollapseListItem>
+            <TextField
+              label="Hạn sử dụng điểm"
+              value={userSetting?.loyalty_expired_display ?? ''}
               sx={defaultSx}
               size={defaultSize}
               disabled

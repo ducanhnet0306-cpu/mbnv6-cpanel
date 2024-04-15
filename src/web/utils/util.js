@@ -5,7 +5,8 @@ import {
   TRAN_TYPES,
   CLASSIFIED_STATES,
   typeCause,
-  ReviewJobseekerStatus
+  ReviewJobseekerStatus,
+  LOYALTY_TYPES
 } from './const';
 import * as MuiIcon from '@mui/icons-material';
 import { parse } from 'query-string';
@@ -292,5 +293,22 @@ export const getReviewJobseekerStatus = state => {
       return 'Duyệt  lại';
     default:
       return 'Duyệt';
+  }
+};
+
+export const getLoyaltyType = type => {
+  switch (type) {
+    case LOYALTY_TYPES.ORDINARY:
+      return 'Thường';
+    case LOYALTY_TYPES.BRONZE:
+      return 'Đồng';
+    case LOYALTY_TYPES.SILVER:
+      return 'Bạc';
+    case LOYALTY_TYPES.GOLD:
+      return 'Vàng';
+    case LOYALTY_TYPES.PLATINUM:
+      return 'Bạch Kim';
+    case LOYALTY_TYPES.DIAMOND:
+      return 'Kim Cương';
   }
 };
