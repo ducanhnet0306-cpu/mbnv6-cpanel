@@ -760,7 +760,7 @@ const Agent = () => {
         minWidth: 10
       },
       { id: 'phone', label: 'Điện thoại', minWidth: 50 },
-      { id: 'customer_id', label: 'Mã KH', minWidth: 30 },
+      { id: 'parent_phone', label: 'Đại lý cấp cha', minWidth: 30 },
       { id: 'contract_no', label: 'Số hợp đồng', minWidth: 30 },
       { label: 'Tên đại lý', id: 'agent_name', minWidth: 150 },
       {
