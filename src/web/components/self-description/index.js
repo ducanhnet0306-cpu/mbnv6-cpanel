@@ -20,7 +20,7 @@ import Head from 'next/head';
 import { chatGPTServices } from 'services';
 import { V2Textarea } from 'components/v2/common';
 
-const BC = [{ label: 'Tạo mô tả năng lực' }];
+const BC = [{ label: 'Tạo CV' }];
 
 const defaultSize = 'small';
 const defaultSx = { width: 300, background: 'white' };
@@ -343,7 +343,7 @@ const SelfDescription = () => {
           )}
         />
         <Stack alignItems={'end'}>
-          <CustomButton content="Xác nhận tạo" type="submit" />
+          <CustomButton content="Tạo CV" type="submit" />
         </Stack>
       </Stack>
     );
@@ -371,7 +371,7 @@ const SelfDescription = () => {
                   render={({ field }) => (
                     <V2Textarea
                       {...field}
-                      label="Mô tả năng lực"
+                      label="CV"
                       minRows={5}
                       variant="outlined"
                       disabled={watch('text') === ''}
