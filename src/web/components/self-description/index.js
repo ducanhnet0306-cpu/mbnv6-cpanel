@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import * as yup from 'yup';
 import { useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -10,6 +10,7 @@ import RadioGroup from '@mui/material/RadioGroup';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
 import {
+  BackdropLoading,
   ComboBox,
   CustomButton,
   MoneyTextBox,
@@ -92,6 +93,7 @@ const filedReq = {
 };
 const SelfDescription = () => {
   const isMobile = useIsMobile();
+  const [loading, setLoading] = useState(false);
 
   const {
     control,
@@ -147,11 +149,16 @@ const SelfDescription = () => {
   const getInfoFormChatGPT = async value => {
     const res = await chatGPTServices.postChatGPT(value);
     if (res?.response?.result) {
+      setLoading(false);
       setValue('text', res?.response?.result);
+    } else {
+      setValue('text', '');
+      setLoading(false);
     }
   };
 
   const onSubmit = value => {
+    setLoading(true);
     setValue('text', '');
     let values = value;
     delete values.text;
@@ -335,30 +342,8 @@ const SelfDescription = () => {
             />
           )}
         />
-
-        <Controller
-          name="text"
-          control={control}
-          render={({ field }) => (
-            <V2Textarea
-              {...field}
-              label="Mô tả năng lực"
-              minRows={5}
-              variant="outlined"
-              disabled={watch('text') === ''}
-              width={!isMobile ? defaultSxMax.width : defaultSx.width}
-              sx={defaultSx.width}
-            />
-          )}
-        />
-
         <Stack alignItems={'end'}>
-          <CustomButton
-            content="Xác nhận tạo"
-            type="submit"
-            sx={{ padding: '0 20px' }}
-            height={40}
-          />
+          <CustomButton content="Xác nhận tạo" type="submit" />
         </Stack>
       </Stack>
     );
@@ -370,9 +355,35 @@ const SelfDescription = () => {
         <title>Tạo mô tả năng lực</title>
       </Head>
       <Page BreadcrumbRender={<BreadCrumb options={BC} />}>
-        <Box align="left">
-          <form onSubmit={handleSubmit(onSubmit)}>{renderForm()}</form>
-        </Box>
+        <BackdropLoading loading={loading} />
+        <form onSubmit={handleSubmit(onSubmit)}>
+          <Stack direction={!isMobile ? 'row' : 'column'} gap={2}>
+            <Box align="left">{renderForm()}</Box>
+            <Box align="left">
+              <Stack
+                direction="column"
+                gap={2}
+                sx={{ width: !isMobile ? defaultSxMax.width : defaultSx.width }}
+              >
+                <Controller
+                  name="text"
+                  control={control}
+                  render={({ field }) => (
+                    <V2Textarea
+                      {...field}
+                      label="Mô tả năng lực"
+                      minRows={5}
+                      variant="outlined"
+                      disabled={watch('text') === ''}
+                      width={!isMobile ? defaultSxMax.width : defaultSx.width}
+                      sx={defaultSx.width}
+                    />
+                  )}
+                />
+              </Stack>
+            </Box>
+          </Stack>
+        </form>
       </Page>
     </>
   );
