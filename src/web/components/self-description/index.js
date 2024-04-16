@@ -369,7 +369,7 @@ const SelfDescription = () => {
                   render={({ field }) => (
                     <V2Textarea
                       {...field}
-                      label="CV"
+                      label="CV mẫu"
                       minRows={5}
                       variant="outlined"
                       disabled={watch('text') === ''}
