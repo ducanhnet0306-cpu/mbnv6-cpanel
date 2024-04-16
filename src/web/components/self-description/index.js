@@ -19,6 +19,7 @@ import {
 import Head from 'next/head';
 import { chatGPTServices } from 'services';
 import { V2Textarea } from 'components/v2/common';
+import AutorenewIcon from '@mui/icons-material/Autorenew';
 
 const BC = [{ label: 'Tạo CV' }];
 
@@ -342,9 +343,6 @@ const SelfDescription = () => {
             />
           )}
         />
-        <Stack alignItems={'end'}>
-          <CustomButton content="Tạo CV" type="submit" />
-        </Stack>
       </Stack>
     );
   };
@@ -380,6 +378,9 @@ const SelfDescription = () => {
                     />
                   )}
                 />
+                <Stack alignItems={'end'}>
+                  <CustomButton content={<AutorenewIcon />} type="submit" />
+                </Stack>
               </Stack>
             </Box>
           </Stack>
