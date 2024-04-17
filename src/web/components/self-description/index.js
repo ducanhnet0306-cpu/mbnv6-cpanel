@@ -20,6 +20,7 @@ import Head from 'next/head';
 import { chatGPTServices } from 'services';
 import { V2Textarea } from 'components/v2/common';
 import AutorenewIcon from '@mui/icons-material/Autorenew';
+import { toast } from 'react-toastify';
 
 const BC = [{ label: 'Tạo CV' }];
 
@@ -144,15 +145,17 @@ const SelfDescription = () => {
       return objectParams;
     });
 
-    return JSON.stringify(objectParams);
+    return objectParams;
   };
 
   const getInfoFormChatGPT = async value => {
     const res = await chatGPTServices.postChatGPT(value);
     if (res?.response?.result) {
+      toast.success('Tạo CV thành công');
       setLoading(false);
       setValue('text', res?.response?.result);
     } else {
+      toast.error('Tạo CV thất bại');
       setValue('text', '');
       setLoading(false);
     }
