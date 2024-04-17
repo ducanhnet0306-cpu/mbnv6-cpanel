@@ -15,7 +15,12 @@ import {
   Button,
   Typography
 } from '@mui/material';
-import { BackdropLoading, ComboBox, DateFilterForm } from 'components/common';
+import {
+  BackdropLoading,
+  ComboBox,
+  DateFilterForm,
+  SelectFilter
+} from 'components/common';
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { taskTypeStatusAction, userAction } from 'redux/actions';
@@ -127,7 +132,7 @@ const defaultRangeDate = {
   endDate: formatDateTime(new Date(), dateOnlyFormat) // Ngày default cho ô Ngày ngày kết thúc
 };
 
-const LoyaltyTypes = [
+const loyaltyTypes = [
   { label: 'Tất cả', value: 0 },
   { label: 'Thường', value: LOYALTY_TYPES.ORDINARY },
   { label: 'Đồng', value: LOYALTY_TYPES.BRONZE },
@@ -135,6 +140,11 @@ const LoyaltyTypes = [
   { label: 'Vàng', value: LOYALTY_TYPES.GOLD },
   { label: 'Bạch Kim', value: LOYALTY_TYPES.PLATINUM },
   { label: 'Kim Cương', value: LOYALTY_TYPES.DIAMOND }
+];
+
+const sortTypes = [
+  { label: 'Mặc định', value: 1 },
+  { label: 'Tổng thanh toán kỳ này', value: 2 }
 ];
 
 const defaultValues = {
@@ -150,7 +160,8 @@ const defaultValues = {
   end_date: '',
   user_type: defaultUserType,
   manage_type: manageTypes[0].value,
-  loyalty_id: LoyaltyTypes[0].value
+  loyalty_id: loyaltyTypes[0].value,
+  sort: sortTypes[0].value
 };
 
 const Account = () => {
@@ -489,9 +500,7 @@ const Account = () => {
     {
       id: 'loyalty_id',
       label: 'Hạng thành viên',
-      render: item => {
-        return <>{item?.loyalty_id && getLoyaltyType(item.loyalty_id)} </>;
-      }
+      render: item => getLoyaltyType(item.account_loyalty_id)
     },
     {
       id: 'manage_user_name',
@@ -529,9 +538,7 @@ const Account = () => {
     },
     {
       label: 'Đại lý',
-      id: 'is_agent',
-      type: 'checkbox',
-      align: 'center'
+      id: 'parent_display'
     },
     {
       label: 'Nhân viên',
@@ -555,13 +562,12 @@ const Account = () => {
     { id: 'index', type: 'index', label: 'Stt', minWidth: 30 },
     { label: 'Sđt đăng nhập', id: 'phone', minWidth: 120 },
     { label: 'Tên tài khoản', id: 'full_name', minWidth: 120 },
+
     {
-      id: 'loyalty_id',
       label: 'Hạng thành viên',
-      minWidth: 100,
-      render: item => {
-        return <>{item?.loyalty_id && getLoyaltyType(item.loyalty_id)} </>;
-      }
+      id: 'account_loyalty_id',
+      minWidth: 130,
+      render: item => getLoyaltyType(item.account_loyalty_id)
     },
     {
       label: 'NVCS',
@@ -609,11 +615,9 @@ const Account = () => {
     },
     {
       label: 'Đại lý',
-      id: 'is_agent',
-      type: 'checkbox',
+      id: 'parent_display',
       minWidth: 50,
-      width: 80,
-      align: 'center'
+      width: 80
     },
     {
       label: 'Nhân viên',
@@ -859,7 +863,7 @@ const Account = () => {
             render={({ field }) => (
               <ComboBox
                 {...field}
-                options={LoyaltyTypes}
+                options={loyaltyTypes}
                 label="Hạng thành viên"
                 isOptionEqualToValue={(option, value) => option.id === value.id}
                 onChange={v => setValue('loyalty_id', v)}
@@ -868,6 +872,15 @@ const Account = () => {
                 size={defaultSize}
               />
             )}
+          />
+
+          <SelectFilter
+            label="Sắp xếp"
+            value={watch('sort')}
+            onChange={v => setValue('sort', v)}
+            dataSource={sortTypes}
+            sx={!isMobile ? defaultSxFilterInput : defaultSx}
+            size={defaultSize}
           />
         </Stack>
       </>

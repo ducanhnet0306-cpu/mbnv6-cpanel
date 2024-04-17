@@ -607,10 +607,10 @@ const LoginInfo = () => {
 
           <CollapseListItem>
             <TextField
-              label="Hạng thành viên"
+              label="Hạng thành viên hiện tại"
               value={
                 userSetting?.loyalty_id
-                  ? getLoyaltyType(userSetting.loyalty_id)
+                  ? getLoyaltyType(userSetting.account_loyalty_id)
                   : ''
               }
               sx={defaultSx}
@@ -622,7 +622,7 @@ const LoginInfo = () => {
           <CollapseListItem>
             <TextField
               label="Point"
-              value={userSetting?.loyalty_points ?? ''}
+              value={userSetting?.account_loyalty_points ?? ''}
               sx={defaultSx}
               size={defaultSize}
               disabled
@@ -632,7 +632,31 @@ const LoginInfo = () => {
           <CollapseListItem>
             <TextField
               label="Hạn sử dụng điểm"
-              value={userSetting?.loyalty_expired_display ?? ''}
+              value={formatDateTime(userSetting?.account_loyalty_expired) ?? ''}
+              sx={defaultSx}
+              size={defaultSize}
+              disabled
+            />
+          </CollapseListItem>
+
+          <CollapseListItem>
+            <TextField
+              label="Tổng thanh toán kỳ này"
+              value={formatNumber(
+                userSetting?.account_loyalty_payment ?? 0,
+                0,
+                true
+              )}
+              sx={defaultSx}
+              size={defaultSize}
+              disabled
+            />
+          </CollapseListItem>
+
+          <CollapseListItem>
+            <TextField
+              label="Hạng thành viên dự kiến"
+              value={getLoyaltyType(userSetting?.account_next_loyalty) ?? ''}
               sx={defaultSx}
               size={defaultSize}
               disabled
