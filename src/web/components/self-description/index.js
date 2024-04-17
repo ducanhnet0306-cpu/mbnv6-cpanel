@@ -80,7 +80,7 @@ const defaultValues = {
   level: levelTypes[0].value,
   experience: experienceYearTypes[0].value,
   jobs_ids: [],
-  price: 0,
+  salary: 0,
   text: ''
 };
 
@@ -91,7 +91,7 @@ const filedReq = {
   level: 'Trình độ học vấn',
   experience: 'Số năm kinh nghiệm',
   jobs_ids: 'Ngành nghề',
-  price: 'Mức lương'
+  salary: 'Mức lương'
 };
 const SelfDescription = () => {
   const isMobile = useIsMobile();
@@ -334,7 +334,7 @@ const SelfDescription = () => {
         </ContentField>
 
         <Controller
-          name="price"
+          name="salary"
           control={control}
           render={({ field }) => (
             <MoneyTextBox
