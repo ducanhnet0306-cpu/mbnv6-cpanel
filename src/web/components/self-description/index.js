@@ -323,7 +323,7 @@ const SelfDescription = () => {
   return (
     <>
       <Head>
-        <title>Tạo mô tả năng lực</title>
+        <title>Tạo CV</title>
       </Head>
       <Page BreadcrumbRender={<BreadCrumb options={BC} />}>
         <BackdropLoading loading={loading} />
