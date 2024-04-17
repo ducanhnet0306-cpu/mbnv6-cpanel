@@ -79,20 +79,11 @@ const defaultValues = {
   gender: genderTypes[0].value,
   level: levelTypes[0].value,
   experience: experienceYearTypes[0].value,
-  jobs_ids: [],
+  jobs: [],
   salary: 0,
   text: ''
 };
 
-const filedReq = {
-  name: 'Họ và Tên',
-  birth_year: 'Ngày Sinh',
-  gender: 'Giới tính',
-  level: 'Trình độ học vấn',
-  experience: 'Số năm kinh nghiệm',
-  jobs_ids: 'Ngành nghề',
-  salary: 'Mức lương'
-};
 const SelfDescription = () => {
   const isMobile = useIsMobile();
   const [loading, setLoading] = useState(false);
@@ -129,25 +120,6 @@ const SelfDescription = () => {
     return field.label;
   };
 
-  const convertValuesToString = values => {
-    /* get files name of value  */
-    const valueToObjects = Object.keys(values);
-
-    const params = valueToObjects.map(item => {
-      const keyName = filedReq[item];
-      const valueName = values[item];
-      return { [`${keyName}`]: valueName.toString() };
-    });
-
-    let objectParams = {};
-    params.forEach(item => {
-      objectParams = Object.assign(item, objectParams);
-      return objectParams;
-    });
-
-    return objectParams;
-  };
-
   const getInfoFormChatGPT = async value => {
     const res = await chatGPTServices.postChatGPT(value);
     if (res?.response?.result) {
@@ -167,12 +139,12 @@ const SelfDescription = () => {
     let values = value;
     delete values.text;
 
-    /* Get list Job with list id - jobs_ids*/
-    if (values.jobs_ids.length > 0) {
-      const name = getListForTypeWithIds(values.jobs_ids, jobList);
+    /* Get list Job with list id - jobs*/
+    if (values.jobs.length > 0) {
+      const name = getListForTypeWithIds(values.jobs, jobList);
       values = {
         ...values,
-        jobs_ids: name.toString()
+        jobs: name
       };
     }
 
@@ -198,9 +170,7 @@ const SelfDescription = () => {
         gender: getNameWithIs(values.gender, genderTypes)
       };
     }
-
-    const cv = convertValuesToString(values);
-    getInfoFormChatGPT({ cv });
+    getInfoFormChatGPT(values);
   };
   const renderForm = () => {
     return (
@@ -294,7 +264,7 @@ const SelfDescription = () => {
         >
           <InputLabel id="jobs_ids_label">Ngành nghề</InputLabel>
           <Controller
-            name="jobs_ids"
+            name="jobs"
             control={control}
             render={({ field }) => (
               <MultiSelect
