@@ -598,7 +598,7 @@ const LoginInfo = () => {
           <CollapseListItem>
             <TextField
               label="Mã ví"
-              value={userAccount?.account_id ?? ''}
+              value={userAccount?.id ?? ''}
               sx={defaultSx}
               size={defaultSize}
               disabled
