@@ -608,11 +608,7 @@ const LoginInfo = () => {
           <CollapseListItem>
             <TextField
               label="Hạng thành viên hiện tại"
-              value={
-                userSetting?.loyalty_id
-                  ? getLoyaltyType(userAccount.loyalty_id)
-                  : ''
-              }
+              value={getLoyaltyType(userAccount?.loyalty_id) ?? ''}
               sx={defaultSx}
               size={defaultSize}
               disabled
