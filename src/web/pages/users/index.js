@@ -546,12 +546,7 @@ const Account = () => {
       type: 'checkbox',
       align: 'center'
     },
-    {
-      label: 'Khóa',
-      id: 'is_locked',
-      type: 'checkbox',
-      align: 'center'
-    },
+
     {
       id: 'button',
       render: row => renderButtonFunction(row)
@@ -627,14 +622,7 @@ const Account = () => {
       width: 80,
       align: 'center'
     },
-    {
-      label: 'Khóa',
-      id: 'is_locked',
-      type: 'checkbox',
-      minWidth: 50,
-      width: 80,
-      align: 'center'
-    },
+
     {
       id: 'function',
       label: 'Thao tác',
