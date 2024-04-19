@@ -168,7 +168,7 @@ const Phone = () => {
               onClick={() => {
                 onSetDefaultPhone(phone);
               }}
-              disabled={is_default}
+              disabled={disabled}
             >
               Cập nhật làm số chính
             </Button>
