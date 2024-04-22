@@ -264,7 +264,7 @@ const LoyaltyStatistics = () => {
 
   const columnsTotal = [
     { id: 'total_type', label: '#', minWidth: 50 },
-    { id: '', label: 'Tổng tài khoản', minWidth: 70, align: 'center' },
+    { id: 'total', label: 'Tổng tài khoản', minWidth: 70, align: 'center' },
     ...(() =>
       ranksValue.map((item, index) => ({
         id: `total_rank_${item.value}`,
@@ -319,6 +319,7 @@ const LoyaltyStatistics = () => {
   };
 
   const renderTableTotal = useMemo(() => {
+    console.log('totals >>>', totals);
     const rowsTotal = [
       {
         ...totals,
