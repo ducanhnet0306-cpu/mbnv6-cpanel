@@ -85,6 +85,7 @@ import loyaltyReviewReducer from './loyalty-review-reducer';
 import loyaltyRedeemReducer from './loyalty-redeem-reducer';
 import jobseekerReducer from './jobseeker-reducer';
 import jobseekerReviewReducer from './jobseeker-review-reducer';
+import loyaltyStatisticReducer from './loyalty-statistic-reducer';
 
 const rootReducer = combineReducers({
   city: cityReducer,
@@ -172,7 +173,8 @@ const rootReducer = combineReducers({
   loyaltyReview: loyaltyReviewReducer,
   loyaltyRedeem: loyaltyRedeemReducer,
   jobseeker: jobseekerReducer,
-  jobseekerReview: jobseekerReviewReducer
+  jobseekerReview: jobseekerReviewReducer,
+  loyaltyStatistic: loyaltyStatisticReducer
 });
 
 export default rootReducer;

@@ -238,6 +238,7 @@ const Account = () => {
   useEffect(() => {
     const data = getValues();
     const manageBy = compactCpanels.find(x => x.id == self.id)?.id;
+
     let dataFilter = {
       ...data,
       keyword_type: keywordTypes[0].value,
@@ -307,9 +308,10 @@ const Account = () => {
   useEffect(() => {
     const dataFilter = localStorage.getItem(FilterKeys.Users);
     const dataFilterParse = JSON.parse(dataFilter);
+    const params = { ...defaultValues, ...dataFilterParse };
     if (dataFilterParse) {
-      dispatch(userAction.filterUsers.request(dataFilterParse));
-      reset({ ...defaultValues, ...dataFilterParse });
+      fetchUsers(params, dataFilterParse?.offset, dataFilterParse?.limit);
+      reset(params);
     }
   }, []);
 

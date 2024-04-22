@@ -1,16 +1,22 @@
 import { Button, Stack } from '@mui/material';
-import { NVCSSelection, SelectFilter } from 'components/common';
+import {
+  BackdropLoading,
+  NVCSSelection,
+  SelectFilter,
+  SimpleTable
+} from 'components/common';
 import { BreadCrumb, Page } from 'components/layout/common';
-import { V2Table } from 'components/v2/common';
 import { V2Box, V2Page } from 'components/v2/layout';
 import { useIsMobile } from 'hooks';
 import React, { useEffect, useMemo } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { loyaltyStatistics, loyaltyStatisticsTotal } from './data';
-import { FilterKeys } from 'utils';
-import { stringify } from 'query-string';
+import { FilterKeys, getOnlyDate, parseDate } from 'utils';
 import { useRouter } from 'next/router';
 import V2CustomButton from 'components/v2/common/custom-button';
+import { useDispatch, useSelector } from 'react-redux';
+import { loyaltyStatisticAction } from 'redux/actions';
+import { parse, stringify } from 'query-string';
+import { toast } from 'react-toastify';
 
 const BC = [{ label: 'Thống kê hạng thành viên' }];
 const defaultLimit = 20;
@@ -19,7 +25,14 @@ const defaultSize = 'small';
 const defaultSx = { width: 250, background: 'white' };
 const defaultSxMax = { width: 300, background: 'white' };
 
-const rankingPeriods = [{ value: '1', label: '["01/01/2024", "01/07/2024"]' }];
+const rankingPeriods = [
+  {
+    value: 1,
+    label: 'Từ 01/01/2024 Đến 01/07/2024',
+    start_date: parseDate('01/01/2024'),
+    end_date: parseDate('07/01/2024')
+  }
+];
 
 const LOYALTY_TYPES = {
   /*  Thường */
@@ -52,7 +65,6 @@ const ranksValue = [
   { value: 'bronze', id: LOYALTY_TYPES.BRONZE },
   { value: 'ordinary', id: LOYALTY_TYPES.ORDINARY }
 ];
-const total = 10;
 
 const defaultValues = {
   manage_data: { type: 0, manage_id: NaN, manage_group_id: NaN },
@@ -64,31 +76,52 @@ const defaultValues = {
 const LoyaltyStatistics = () => {
   const isMobile = useIsMobile();
   const router = useRouter();
+  const dispatch = useDispatch();
+
   const {
-    control,
-    reset,
-    handleSubmit,
-    watch,
-    setValue,
-    getValues,
-    formState: { errors, isDirty }
-  } = useForm({
+    statisticList: { list: loyaltyStatistics, total, loading, message },
+    totals
+  } = useSelector(state => state.loyaltyStatistic);
+
+  const { control, reset, handleSubmit, watch, setValue, getValues } = useForm({
     mode: 'onBlur',
     defaultValues: defaultValues
   });
 
-  const valuesSetDataLocal = idLoyalty => {
-    const dataLocal = localStorage.getItem(FilterKeys.Users);
-    const dataLocalParse = JSON.parse(dataLocal);
+  useEffect(() => {
+    return () =>
+      dispatch(loyaltyStatisticAction.cleanMessageGetLoyaltyStatistics());
+  }, []);
 
-    let params = dataLocalParse;
+  useEffect(() => {
+    fetDataLocationHash();
+  }, []);
+
+  //   Action Listing
+  useEffect(() => {
+    if (message?.content) {
+      const { type, content } = message;
+      toast(content, { type });
+      dispatch(loyaltyStatisticAction.cleanMessageGetLoyaltyStatistics());
+    }
+  }, [message]);
+
+  /**
+   *
+   * @param {*} idLoyalty - loyalty_id
+   * @param {*} userId - NVCS: manage_by
+   */
+  const valuesSetDataLocal = (idLoyalty, userId) => {
+    let params = {};
     params = {
-      ...params,
-      manage_by: watch('manage_data'),
+      offset: 0,
+      limit: defaultLimit,
+      manage_by: userId,
       loyalty_id: idLoyalty,
       /* 2 - Tổng thanh toán kỳ này */
       sort: 2
     };
+
     localStorage.setItem(FilterKeys.Users, JSON.stringify(params));
   };
 
@@ -98,30 +131,32 @@ const LoyaltyStatistics = () => {
    * @returns start_date, end_date with value
    */
   const getDateValue = value => {
-    const dates = rankingPeriods.find(i => i.value === value).label.split(',');
-    /* date must right format ex - '["01/01/2024", "01/07/2024"]' */
-    const start_date = dates[0].slice(2, -1);
-    const end_date = dates[1].slice(2, -2);
+    const dates = rankingPeriods.find(i => i.value === value);
+    const start_date = getOnlyDate(dates.start_date);
+    const end_date = getOnlyDate(dates.end_date);
     return { start_date, end_date };
   };
 
   const onSubmit = value => {
     let values = value;
     const { start_date, end_date } = getDateValue(value.date);
-    delete value.date;
     values = {
       ...values,
       start_date,
-      end_date
+      end_date,
+      manage_type: values?.manage_data?.type,
+      manage_id: values?.manage_data?.manage_id,
+      manage_group_id: values?.manage_data?.manage_group_id
     };
+
+    fetchData(values, 0, defaultLimit);
   };
 
-  const handleLinkToPage = idLoyalty => {
-    const params = valuesSetDataLocal(idLoyalty);
+  const handleLinkToPage = (idLoyalty, userId) => {
+    valuesSetDataLocal(idLoyalty, userId);
     router.push(
       {
-        pathname: '/users',
-        hash: stringify(params)
+        pathname: '/users'
       },
       undefined,
       {
@@ -135,23 +170,73 @@ const LoyaltyStatistics = () => {
     return v => fetchData(params, (v - 1) * defaultLimit, defaultLimit);
   };
 
-  const fetchData = (data, offset, limit) => {};
+  const fetchData = (data, offset, limit) => {
+    setValue('offset', offset ?? 0);
+    let params = {
+      ...data,
+      offset,
+      limit
+    };
+    pushToBrowser(params);
 
-  const renderToUsers = (rank, idLoyalty) => {
+    delete params?.manage_type;
+
+    dispatch(loyaltyStatisticAction.getLoyaltyStatistics.request(params));
+    dispatch(loyaltyStatisticAction.getLoyaltyStatisticsTotal.request(params));
+  };
+
+  const pushToBrowser = params => {
+    router.push(
+      {
+        pathname: '/loyalty-statistics',
+        hash: stringify(params)
+      },
+      undefined,
+      {
+        shallow: true
+      }
+    );
+  };
+
+  /* Fetch data with location.hash*/
+  const fetDataLocationHash = () => {
+    const paramsPath = parse(location.hash, { parseNumbers: true });
+
+    if (Object.entries(paramsPath).length > 0) {
+      const params = {
+        ...defaultValues,
+        ...paramsPath,
+        manage_data: {
+          type: paramsPath?.manage_type,
+          manage_id: paramsPath?.manage_id,
+          manage_group_id: paramsPath?.manage_group_id
+        }
+      };
+      reset({ ...params });
+      fetchData(params, paramsPath.offset, defaultLimit);
+    }
+  };
+
+  const renderToUsers = (rank, idLoyalty, userId) => {
     return (
       <Button
         sx={{
           backgroundColor: 'transparent',
           '&.MuiButton-root:hover': {
             backgroundColor: 'transparent'
-          }
+          },
+          minHeight: 0,
+          minWidth: 0,
+          padding: '5px'
         }}
-        onClick={() => handleLinkToPage(idLoyalty)}
+        disableRipple={true}
+        onClick={() => handleLinkToPage(idLoyalty, userId)}
       >
         {rank}
       </Button>
     );
   };
+
   const columns = [
     { id: 'index', label: 'STT', minWidth: 50 },
     { id: 'user_name', label: 'Tên nhân viên', minWidth: 120 },
@@ -162,7 +247,7 @@ const LoyaltyStatistics = () => {
         align: 'center',
         render: row => {
           const value = `rank_${item.value}`;
-          return <>{renderToUsers(row[value], item.id)}</>;
+          return <>{renderToUsers(row[value], item.id, row?.user_id)}</>;
         }
       })))()
   ];
@@ -174,11 +259,7 @@ const LoyaltyStatistics = () => {
       ranksValue.map((item, index) => ({
         id: `rank_${item.value}`,
         label: ranksTitle[index],
-        align: 'center',
-        render: row => {
-          const value = `rank_${item.value}`;
-          return <>{renderToUsers(row[value], item.id)}</>;
-        }
+        align: 'center'
       })))()
   ];
 
@@ -188,7 +269,7 @@ const LoyaltyStatistics = () => {
         <Stack
           direction={!isMobile ? 'row' : 'column'}
           alignItems={!isMobile ? 'flex-start' : 'center'}
-          spacing={2}
+          spacing={isMobile ? 1 : 2}
           marginBottom={'10px'}
         >
           <NVCSSelection
@@ -230,22 +311,21 @@ const LoyaltyStatistics = () => {
   const renderTableTotal = useMemo(() => {
     const rowsTotal = [
       {
-        ...loyaltyStatisticsTotal,
+        ...totals,
         total: 'Số lượng'
       }
     ];
-
     return (
-      <V2Box align="left">
-        <V2Table columns={columnsTotal} rows={rowsTotal} />
+      <V2Box fullWidth>
+        <SimpleTable columns={columnsTotal} rows={rowsTotal} />
       </V2Box>
     );
-  }, [columnsTotal]);
+  }, [totals, loyaltyStatistics]);
 
   const renderTable = useMemo(() => {
     return (
       <V2Box fullWidth>
-        <V2Table
+        <SimpleTable
           columns={columns}
           rows={loyaltyStatistics}
           count={Math.ceil(total / defaultLimit)}
@@ -261,11 +341,15 @@ const LoyaltyStatistics = () => {
     <>
       <V2Page title="Thống kê hạng thành viên">
         <Page BreadcrumbRender={<BreadCrumb options={BC} />}>
-          {/* <BackdropLoading loading={loading} /> */}
+          <BackdropLoading loading={loading} />
           {renderFilter()}
 
-          {renderTableTotal}
-          {renderTable}
+          {loyaltyStatistics.length > 0 && (
+            <>
+              {renderTableTotal}
+              {renderTable}
+            </>
+          )}
         </Page>
       </V2Page>
     </>
