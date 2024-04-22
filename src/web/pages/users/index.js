@@ -538,7 +538,7 @@ const Account = () => {
     },
     {
       label: 'Đại lý',
-      id: 'parent_display'
+      id: 'agent_type_name'
     },
     {
       label: 'Nhân viên',
@@ -610,7 +610,7 @@ const Account = () => {
     },
     {
       label: 'Đại lý',
-      id: 'parent_display',
+      id: 'agent_type_name',
       minWidth: 50,
       width: 80
     },
