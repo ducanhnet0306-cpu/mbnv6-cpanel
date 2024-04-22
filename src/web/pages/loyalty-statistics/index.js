@@ -134,16 +134,11 @@ const LoyaltyStatistics = () => {
    * @returns start_date, end_date with value
    */
   const getDateValue = value => {
-    // for label 'Từ 01/01/2024 Đến 01/07/2024'
-    const dates = rankingPeriods.find(i => i.value === value).label.split(' ');
-    const start_date = reverseDate(dates[1]);
-    const end_date = reverseDate(dates[3]);
-
-    // for label -["01/01/2024", "01/07/2024"]
-    // const dates = rankingPeriods.find(i => i.value === value).label.split(',');
-    // const start_date = reverseDate(dates[0].slice(2, -1));
-    // const end_date = reverseDate(dates[1].slice(2, -2));
-
+    const dates = rankingPeriods.find(i => i.value === value).label;
+    const regex = /\b(\d{2}\/\d{2}\/\d{4})\b/g;
+    const datesRegex = dates.match(regex);
+    const start_date = reverseDate(datesRegex[0]);
+    const end_date = reverseDate(datesRegex[1]);
     return { start_date, end_date };
   };
 
