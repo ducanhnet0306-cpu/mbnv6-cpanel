@@ -10,7 +10,7 @@ import { V2Box, V2Page } from 'components/v2/layout';
 import { useIsMobile } from 'hooks';
 import React, { useEffect, useMemo } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { FilterKeys, getOnlyDate, parseDate } from 'utils';
+import { FilterKeys } from 'utils';
 import { useRouter } from 'next/router';
 import V2CustomButton from 'components/v2/common/custom-button';
 import { useDispatch, useSelector } from 'react-redux';
@@ -28,9 +28,7 @@ const defaultSxMax = { width: 300, background: 'white' };
 const rankingPeriods = [
   {
     value: 1,
-    label: 'Từ 01/01/2024 Đến 01/07/2024',
-    start_date: parseDate('01/01/2024'),
-    end_date: parseDate('07/01/2024')
+    label: 'Từ 01/01/2024 Đến 01/07/2024'
   }
 ];
 
@@ -59,11 +57,11 @@ const ranksTitle = [
 ];
 const ranksValue = [
   { value: 'diamond', id: LOYALTY_TYPES.DIAMOND },
-  { value: 'platinum', id: LOYALTY_TYPES.PLATINUM },
+  { value: 'platium', id: LOYALTY_TYPES.PLATINUM },
   { value: 'gold', id: LOYALTY_TYPES.GOLD },
   { value: 'silver', id: LOYALTY_TYPES.SILVER },
   { value: 'bronze', id: LOYALTY_TYPES.BRONZE },
-  { value: 'ordinary', id: LOYALTY_TYPES.ORDINARY }
+  { value: 'normal', id: LOYALTY_TYPES.ORDINARY }
 ];
 
 const defaultValues = {
@@ -79,8 +77,9 @@ const LoyaltyStatistics = () => {
   const dispatch = useDispatch();
 
   const {
-    statisticList: { list: loyaltyStatistics, total, loading, message },
-    totals
+    statisticList: { list: loyaltyStatistics, loading, message },
+    totals,
+    total
   } = useSelector(state => state.loyaltyStatistic);
 
   const { control, reset, handleSubmit, watch, setValue, getValues } = useForm({
@@ -125,15 +124,26 @@ const LoyaltyStatistics = () => {
     localStorage.setItem(FilterKeys.Users, JSON.stringify(params));
   };
 
+  const reverseDate = date => {
+    return date.split('/').reverse().join('-');
+  };
+
   /**
    *
    * @param {*} value
    * @returns start_date, end_date with value
    */
   const getDateValue = value => {
-    const dates = rankingPeriods.find(i => i.value === value);
-    const start_date = getOnlyDate(dates.start_date);
-    const end_date = getOnlyDate(dates.end_date);
+    // for label 'Từ 01/01/2024 Đến 01/07/2024'
+    const dates = rankingPeriods.find(i => i.value === value).label.split(' ');
+    const start_date = reverseDate(dates[1]);
+    const end_date = reverseDate(dates[3]);
+
+    // for label -["01/01/2024", "01/07/2024"]
+    // const dates = rankingPeriods.find(i => i.value === value).label.split(',');
+    // const start_date = reverseDate(dates[0].slice(2, -1));
+    // const end_date = reverseDate(dates[1].slice(2, -2));
+
     return { start_date, end_date };
   };
 
@@ -253,11 +263,11 @@ const LoyaltyStatistics = () => {
   ];
 
   const columnsTotal = [
-    { id: 'total', label: '#', minWidth: 50 },
+    { id: 'total_type', label: '#', minWidth: 50 },
     { id: '', label: 'Tổng tài khoản', minWidth: 70, align: 'center' },
     ...(() =>
       ranksValue.map((item, index) => ({
-        id: `rank_${item.value}`,
+        id: `total_rank_${item.value}`,
         label: ranksTitle[index],
         align: 'center'
       })))()
@@ -312,7 +322,7 @@ const LoyaltyStatistics = () => {
     const rowsTotal = [
       {
         ...totals,
-        total: 'Số lượng'
+        total_type: 'Số lượng'
       }
     ];
     return (
@@ -320,7 +330,7 @@ const LoyaltyStatistics = () => {
         <SimpleTable columns={columnsTotal} rows={rowsTotal} />
       </V2Box>
     );
-  }, [totals, loyaltyStatistics]);
+  }, [totals, loyaltyStatistics, total]);
 
   const renderTable = useMemo(() => {
     return (

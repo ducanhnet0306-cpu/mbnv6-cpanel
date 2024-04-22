@@ -9,9 +9,9 @@ export const loyaltyStatisticAction = {
   getLoyaltyStatistics: {
     ...createRequestTypes(`${type}_GET_LISTING`)
   },
-  CLEAN_MESSAGE_GET_LISTING: `${type}_CLEAN_MESSAGE_GET_LISTING`,
+  CLEAN_MESSAGE_GET_LISTING_LOYALTY_STATISTIC: `${type}_CLEAN_MESSAGE_GET_LISTING`,
   cleanMessageGetLoyaltyStatistics: () =>
-    action(loyaltyStatisticAction.CLEAN_MESSAGE_GET_LISTING),
+    action(loyaltyStatisticAction.CLEAN_MESSAGE_GET_LISTING_LOYALTY_STATISTIC),
   getLoyaltyStatisticsTotal: {
     ...createRequestTypes(`${type}_GET_LISTING_TOTAL`)
   },

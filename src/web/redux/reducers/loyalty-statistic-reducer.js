@@ -4,10 +4,10 @@ import { DEFAULT_MSG, MSG_TYPES } from 'utils';
 export const initialState = {
   statisticList: {
     list: [],
-    total: 0,
     loading: false,
     message: { ...DEFAULT_MSG }
   },
+  total: 0,
   totals: {}
 };
 
@@ -21,13 +21,12 @@ function loyaltyStatisticReducer(state = initialState, action) {
         ...state,
         statisticList: {
           list: [],
-          total: 0,
           loading: true,
           message: { ...DEFAULT_MSG }
         }
       };
     case loyaltyStatisticAction.getLoyaltyStatistics.SUCCESS: {
-      const listing = response?.items?.map((item, index) => ({
+      const listing = response?.details?.map((item, index) => ({
         ...item,
         index: p.offset + index + 1
       }));
@@ -35,7 +34,6 @@ function loyaltyStatisticReducer(state = initialState, action) {
         ...state,
         statisticList: {
           list: listing,
-          total: response?.total,
           loading: false,
           message: { ...DEFAULT_MSG }
         }
@@ -46,13 +44,12 @@ function loyaltyStatisticReducer(state = initialState, action) {
         ...state,
         statisticList: {
           list: [],
-          total: 0,
           loading: false,
           message: { type: MSG_TYPES.ERROR, content: error?.message }
         }
       };
     }
-    case loyaltyStatisticAction.CLEAN_MESSAGE_GET_LOYALTY_REDEEMS: {
+    case loyaltyStatisticAction.CLEAN_MESSAGE_GET_LISTING_LOYALTY_STATISTIC: {
       return {
         ...state,
         statisticList: {
@@ -65,16 +62,19 @@ function loyaltyStatisticReducer(state = initialState, action) {
     case loyaltyStatisticAction.getLoyaltyStatisticsTotal.REQUEST:
       return {
         ...state,
+        total: 0,
         totals: {}
       };
     case loyaltyStatisticAction.getLoyaltyStatisticsTotal.SUCCESS:
       return {
         ...state,
+        total: response?.totals?.total,
         totals: response?.totals
       };
     case loyaltyStatisticAction.getLoyaltyStatisticsTotal.FAILURE:
       return {
         ...state,
+        total: 0,
         totals: {}
       };
 
