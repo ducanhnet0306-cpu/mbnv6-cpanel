@@ -190,6 +190,7 @@ const LoyaltyStatistics = () => {
     pushToBrowser(params);
 
     delete params?.manage_type;
+    delete params?.date;
 
     dispatch(loyaltyStatisticAction.getLoyaltyStatistics.request(params));
     dispatch(loyaltyStatisticAction.getLoyaltyStatisticsTotal.request(params));
