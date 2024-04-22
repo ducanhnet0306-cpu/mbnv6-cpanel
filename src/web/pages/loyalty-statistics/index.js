@@ -320,7 +320,6 @@ const LoyaltyStatistics = () => {
   };
 
   const renderTableTotal = useMemo(() => {
-    console.log('totals >>>', totals);
     const rowsTotal = [
       {
         ...totals,
@@ -332,7 +331,7 @@ const LoyaltyStatistics = () => {
         <SimpleTable columns={columnsTotal} rows={rowsTotal} />
       </V2Box>
     );
-  }, [totals, loyaltyStatistics, total]);
+  }, [totals, loyaltyStatistics]);
 
   const renderTable = useMemo(() => {
     return (
