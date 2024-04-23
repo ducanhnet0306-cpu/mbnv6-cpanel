@@ -143,18 +143,7 @@ const LoyaltyStatistics = () => {
   };
 
   const onSubmit = value => {
-    let values = value;
-    const { start_date, end_date } = getDateValue(value.date);
-    values = {
-      ...values,
-      start_date,
-      end_date,
-      manage_type: values?.manage_data?.type,
-      manage_id: values?.manage_data?.manage_id,
-      manage_group_id: values?.manage_data?.manage_group_id
-    };
-
-    fetchData(values, 0, defaultLimit);
+    fetchData(value, 0, defaultLimit);
   };
 
   const handleLinkToPage = (idLoyalty, userId) => {
@@ -177,13 +166,19 @@ const LoyaltyStatistics = () => {
 
   const fetchData = (data, offset, limit) => {
     setValue('offset', offset ?? 0);
+    const { start_date, end_date } = getDateValue(data.date);
     let params = {
       ...data,
       offset,
-      limit
+      limit,
+      start_date,
+      end_date,
+      manage_type: data?.manage_data?.type,
+      manage_id: data?.manage_data?.manage_id,
+      manage_group_id: data?.manage_data?.manage_group_id
     };
-    pushToBrowser(params);
 
+    pushToBrowser(params);
     delete params?.manage_type;
     delete params?.date;
 
@@ -207,6 +202,7 @@ const LoyaltyStatistics = () => {
   /* Fetch data with location.hash*/
   const fetDataLocationHash = () => {
     const paramsPath = parse(location.hash, { parseNumbers: true });
+    const values = getValues();
 
     if (Object.entries(paramsPath).length > 0) {
       const params = {
@@ -220,6 +216,8 @@ const LoyaltyStatistics = () => {
       };
       reset({ ...params });
       fetchData(params, paramsPath.offset, defaultLimit);
+    } else {
+      fetchData(values, 0, defaultLimit);
     }
   };
 
