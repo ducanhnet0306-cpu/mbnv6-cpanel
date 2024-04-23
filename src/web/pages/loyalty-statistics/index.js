@@ -260,7 +260,12 @@ const LoyaltyStatistics = () => {
 
   const columnsTotal = [
     { id: 'total_type', label: '#', minWidth: 50 },
-    { id: 'total', label: 'Tổng tài khoản', minWidth: 70, align: 'center' },
+    {
+      id: 'total_account',
+      label: 'Tổng tài khoản',
+      minWidth: 70,
+      align: 'center'
+    },
     ...(() =>
       ranksValue.map((item, index) => ({
         id: `total_rank_${item.value}`,
