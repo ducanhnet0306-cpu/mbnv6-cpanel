@@ -70,6 +70,8 @@ const defaultValues = {
   offset: 0,
   limit: defaultLimit
 };
+/* 1 - Mặc định */
+const sortId = 1;
 
 const LoyaltyStatistics = () => {
   const isMobile = useIsMobile();
@@ -117,8 +119,7 @@ const LoyaltyStatistics = () => {
       limit: defaultLimit,
       manage_by: userId,
       loyalty_id: idLoyalty,
-      /* 2 - Tổng thanh toán kỳ này */
-      sort: 2
+      sort: sortId
     };
 
     localStorage.setItem(FilterKeys.Users, JSON.stringify(params));
