@@ -163,6 +163,11 @@ const ReviewJobSeekerDetail = () => {
     }
   }, [reviewId]);
 
+  useEffect(() => {
+    /* Get list of config  if Reject jobseeker*/
+    dispatch(jobseekerReviewAction.getListOfConfig.request());
+  }, []);
+
   //   Message  Review
   useEffect(() => {
     if (message?.content) {
@@ -193,8 +198,6 @@ const ReviewJobSeekerDetail = () => {
 
   useEffect(() => {
     if (watch('is_approve') === RadioValue.REJECT) {
-      /* Get list of config  if Reject jobseeker*/
-      dispatch(jobseekerReviewAction.getListOfConfig.request());
       const haveErrorMess = checkReviewWithErrorMess();
       if (haveErrorMess) {
         initValueForJobseeker();
@@ -1049,7 +1052,7 @@ const ReviewJobSeekerDetail = () => {
         </Stack>
       </V2Page>
 
-      {modalInfo && (
+      {modalInfo && jobseeker && (
         <ModalInfo
           modalInfo={modalInfo}
           setModalInfo={setModalInfo}
