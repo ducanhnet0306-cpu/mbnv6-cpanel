@@ -3,11 +3,15 @@ import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 import DialogTitle from '@mui/material/DialogTitle';
+import { device } from 'styles/break-points';
 
 export const WrapperDialog = styled(Dialog)`
   .MuiPaper-root {
     border-radius: ${props => props.radius || 16}px;
     min-width: ${props => props.width || 550}px;
+    ${device.down.md`
+   min-width: 100%;
+  `};
   }
 `;
 

@@ -24,7 +24,8 @@ import {
   CssTittle,
   CssToError,
   ImageListing,
-  ImageWrapperListing
+  ImageWrapperListing,
+  WarperTitle
 } from '../style';
 import { useIsMobile } from 'hooks';
 import { Controller, useFieldArray, useForm } from 'react-hook-form';
@@ -35,6 +36,7 @@ import { parse, stringify } from 'query-string';
 import { jobseekerReviewAction } from 'redux/actions';
 import { toast } from 'react-toastify';
 import { MSG_TYPES, ReviewJobseekerStatus } from 'utils';
+import ModalInfo from './modal';
 
 const defaultSize = 'small';
 const defaultSx = { width: 300, background: 'white' };
@@ -104,6 +106,7 @@ const ReviewJobSeekerDetail = () => {
   /* disable button */
 
   const [errorData, setErrorData] = useState({});
+  const [modalInfo, setModalInfo] = useState(false);
 
   const {
     control,
@@ -515,6 +518,10 @@ const ReviewJobSeekerDetail = () => {
     );
   };
 
+  const handleOpenModalInfo = () => {
+    setModalInfo(!modalInfo);
+  };
+
   const nameContent = useMemo(() => {
     return (
       <Controller
@@ -924,7 +931,11 @@ const ReviewJobSeekerDetail = () => {
         </V2TopPage>
         <Stack direction={!isMobile ? 'row' : 'column'} spacing={1}>
           <V2Box align="left">
-            <CssTitle>Chi tiết ứng viên</CssTitle>
+            <WarperTitle>
+              <CssTitle>Chi tiết ứng viên</CssTitle>
+              <span onClick={handleOpenModalInfo}>Xem chi tiết hồ sơ</span>
+            </WarperTitle>
+
             <Stack direction="column" sx={{ marginTop: '10px' }}>
               {formList.map((item, index) => {
                 return (
@@ -1037,6 +1048,14 @@ const ReviewJobSeekerDetail = () => {
           </Stack>
         </Stack>
       </V2Page>
+
+      {modalInfo && (
+        <ModalInfo
+          modalInfo={modalInfo}
+          setModalInfo={setModalInfo}
+          data={jobseeker}
+        />
+      )}
     </>
   );
 };

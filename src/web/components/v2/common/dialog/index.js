@@ -9,13 +9,14 @@ import {
 import { V2IconButton } from '../icon-button';
 import CloseIcon from '@mui/icons-material/Close';
 import V2CustomButton from '../custom-button';
+import { useIsMobile } from 'hooks';
 
 const V2Dialog = ({
   open,
   setModal,
   typeScroll,
   radius,
-  fullscreen,
+  fullScreen,
   actionStyles,
   renderAction,
   maxWidth,
@@ -31,6 +32,7 @@ const V2Dialog = ({
   heightFooterButton,
   theme
 }) => {
+  const isMobile = useIsMobile();
   const handleClose = () => {
     setModal(!open);
   };
@@ -97,7 +99,8 @@ const V2Dialog = ({
       onClose={handleClose}
       scroll={typeScroll}
       radius={radius}
-      fullScreen={fullscreen}
+      fullWidth={isMobile ? false : true}
+      fullScreen={fullScreen}
       maxWidth={maxWidth}
       width={width}
     >
@@ -106,7 +109,7 @@ const V2Dialog = ({
       {/* DialogContent */}
       {renderDialogContent()}
       {/* DialogAction */}
-      {renderDialogAction()}
+      {renderAction || contentFooterButton ? renderDialogAction() : <></>}
     </WrapperDialog>
   );
 };
@@ -143,7 +146,7 @@ V2Dialog.propTypes = {
 V2Dialog.defaultProps = {
   open: false,
   setModal: () => void 0,
-  fullscreen: false,
+  fullScreen: false,
   typeScroll: 'body',
   maxWidth: 'sm',
   nonActionButton: false,
