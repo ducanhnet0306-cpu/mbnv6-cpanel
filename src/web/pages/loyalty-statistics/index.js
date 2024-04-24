@@ -244,7 +244,8 @@ const LoyaltyStatistics = () => {
 
   const columns = [
     { id: 'index', label: 'STT', minWidth: 50 },
-    { id: 'user_name', label: 'Tên nhân viên', minWidth: 120 },
+    { id: 'user_name', label: 'Tên tài khoản', minWidth: 120 },
+    { id: 'full_name', label: 'Tên nhân viên', minWidth: 120 },
     ...(() =>
       ranksValue.map((item, index) => ({
         id: `rank_${item.value}`,
