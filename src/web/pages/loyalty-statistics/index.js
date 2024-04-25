@@ -281,7 +281,9 @@ const LoyaltyStatistics = () => {
           direction={!isMobile ? 'row' : 'column'}
           alignItems={!isMobile ? 'flex-start' : 'center'}
           spacing={isMobile ? 1 : 2}
+          gap={1}
           marginBottom={'10px'}
+          flexWrap={'wrap'}
         >
           <NVCSSelection
             value={watch('manage_data')}
