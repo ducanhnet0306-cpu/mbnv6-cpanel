@@ -84,3 +84,4 @@ export * from './loyalty-redeem-services';
 export * from './jobseeker-services';
 export * from './jobseeker-review-services';
 export * from './recruiter-services';
+export * from './chat-gpt-services';
