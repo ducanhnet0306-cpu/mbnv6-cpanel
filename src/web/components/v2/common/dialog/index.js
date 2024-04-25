@@ -16,7 +16,6 @@ const V2Dialog = ({
   setModal,
   typeScroll,
   radius,
-  fullScreen,
   actionStyles,
   renderAction,
   maxWidth,
@@ -30,9 +29,11 @@ const V2Dialog = ({
   renderContent,
   onClick,
   heightFooterButton,
-  theme
+  theme,
+  fullScreen
 }) => {
   const isMobile = useIsMobile();
+
   const handleClose = () => {
     setModal(!open);
   };
@@ -110,6 +111,7 @@ const V2Dialog = ({
       {renderDialogContent()}
       {/* DialogAction */}
       {renderAction || contentFooterButton ? renderDialogAction() : <></>}
+      <></>
     </WrapperDialog>
   );
 };
@@ -120,7 +122,6 @@ V2Dialog.propTypes = {
   /* paper or body */
   typeScroll: PropTypes.string,
   radius: PropTypes.string,
-  fullscreen: PropTypes.bool,
   /* DialogAction - style custom ex: {'justify-content': 'flex-start'} */
   actionStyles: PropTypes.object,
   renderAction: PropTypes.element,
@@ -140,18 +141,19 @@ V2Dialog.propTypes = {
   /* DialogContent */
   renderContent: PropTypes.element,
   onClick: PropTypes.func,
-  heightFooterButton: PropTypes.number
+  heightFooterButton: PropTypes.number,
+  fullScreen: PropTypes.bool
 };
 
 V2Dialog.defaultProps = {
   open: false,
   setModal: () => void 0,
-  fullScreen: false,
   typeScroll: 'body',
   maxWidth: 'sm',
   nonActionButton: false,
   onClick: () => void 0,
-  heightFooterButton: 40
+  heightFooterButton: 40,
+  fullScreen: false
 };
 
 export default V2Dialog;

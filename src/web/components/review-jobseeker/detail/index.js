@@ -33,7 +33,7 @@ import V2CustomButton from 'components/v2/common/custom-button';
 import { useDispatch, useSelector } from 'react-redux';
 import { useRouter } from 'next/router';
 import { parse, stringify } from 'query-string';
-import { jobseekerReviewAction } from 'redux/actions';
+import { cityAction, jobseekerReviewAction } from 'redux/actions';
 import { toast } from 'react-toastify';
 import { MSG_TYPES, ReviewJobseekerStatus } from 'utils';
 import ModalInfo from './modal';
@@ -163,11 +163,6 @@ const ReviewJobSeekerDetail = () => {
     }
   }, [reviewId]);
 
-  useEffect(() => {
-    /* Get list of config  if Reject jobseeker*/
-    dispatch(jobseekerReviewAction.getListOfConfig.request());
-  }, []);
-
   //   Message  Review
   useEffect(() => {
     if (message?.content) {
@@ -222,6 +217,15 @@ const ReviewJobSeekerDetail = () => {
         : setValue('is_approve', '');
     }
   }, [jobseeker, reviewId]);
+
+  useEffect(() => {
+    /* Get list of config  if Reject jobseeker*/
+    dispatch(jobseekerReviewAction.getListOfConfig.request());
+  }, []);
+
+  useEffect(() => {
+    dispatch(cityAction.getCitiesConfig.request());
+  }, []);
 
   const updateFilterHash = idReview => {
     const paramsPath = getLocationHash();
