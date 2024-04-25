@@ -81,7 +81,8 @@ const defaultValues = {
   experience: experienceYearTypes[0].value,
   jobs: [],
   salary: 0,
-  text: ''
+  cv: '',
+  job: ''
 };
 
 const SelfDescription = () => {
@@ -122,22 +123,26 @@ const SelfDescription = () => {
 
   const getInfoFormChatGPT = async value => {
     const res = await chatGPTServices.postChatGPT(value);
-    if (res?.response?.result) {
-      toast.success('Tạo CV thành công');
+    if (res?.response?.cv && res?.response?.job) {
+      toast.success('Thành công');
       setLoading(false);
-      setValue('text', res?.response?.result);
+      setValue('cv', res?.response?.cv);
+      setValue('job', res?.response?.job);
     } else {
-      toast.error('Tạo CV thất bại');
-      setValue('text', '');
+      toast.error('Thất bại');
+      setValue('cv', '');
+      setValue('job', '');
       setLoading(false);
     }
   };
 
   const onSubmit = value => {
     setLoading(true);
-    setValue('text', '');
+    setValue('cv', '');
+    setValue('job', '');
     let values = value;
-    delete values.text;
+    delete values.cv;
+    delete values.job;
 
     /* Get list Job with list id - jobs*/
     if (values.jobs.length > 0) {
@@ -337,7 +342,7 @@ const SelfDescription = () => {
                 sx={{ width: !isMobile ? defaultSxMax.width : defaultSx.width }}
               >
                 <Controller
-                  name="text"
+                  name="cv"
                   control={control}
                   render={({ field }) => (
                     <V2Textarea
@@ -345,7 +350,22 @@ const SelfDescription = () => {
                       label="CV mẫu"
                       minRows={5}
                       variant="outlined"
-                      disabled={watch('text') === ''}
+                      disabled={watch('cv') === ''}
+                      width={!isMobile ? defaultSxMax.width : defaultSx.width}
+                      sx={defaultSx.width}
+                    />
+                  )}
+                />
+                <Controller
+                  name="job"
+                  control={control}
+                  render={({ field }) => (
+                    <V2Textarea
+                      {...field}
+                      label="Đề xuất công việc phù hợp"
+                      minRows={5}
+                      variant="outlined"
+                      disabled={watch('job') === ''}
                       width={!isMobile ? defaultSxMax.width : defaultSx.width}
                       sx={defaultSx.width}
                     />
