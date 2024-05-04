@@ -166,3 +166,16 @@ export const CssContentExperience = styled(Stack)`
 export const PhoneContent = styled.span`
   color: #6cabff;
 `;
+
+export const WarperTitle = styled.div`
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  > span {
+    font-weight: 400;
+    font-size: 14px;
+    color: #084ab9;
+    cursor: pointer;
+  }
+`;

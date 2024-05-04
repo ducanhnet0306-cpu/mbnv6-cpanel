@@ -1,15 +1,26 @@
 import React from 'react';
 import { CssIconButton } from './style';
 import PropTypes from 'prop-types';
+import AddIcon from '@mui/icons-material/Add';
 
 const propTypes = {
   onClick: PropTypes.func,
-  icon: PropTypes.element
+  icon: PropTypes.element,
+  colorIcon: PropTypes.string,
+  size: PropTypes.string,
+  padding: PropTypes.string
 };
 
-const V2IconButton = ({ onClick, icon }) => {
+const V2IconButton = ({ onClick, icon, colorIcon, size, padding }) => {
   return (
-    <CssIconButton onClick={onClick}>{icon ? icon : <AddIcon />}</CssIconButton>
+    <CssIconButton
+      onClick={onClick}
+      iconcolor={colorIcon}
+      size={size}
+      padding={padding}
+    >
+      {icon ? icon : <AddIcon />}
+    </CssIconButton>
   );
 };
 

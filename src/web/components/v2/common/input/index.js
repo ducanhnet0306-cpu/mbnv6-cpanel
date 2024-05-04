@@ -10,9 +10,11 @@ const propTypes = {
   onEnter: PropTypes.func,
   loading: PropTypes.bool,
   allow11Digits: PropTypes.bool,
-  searh: PropTypes.bool,
+  search: PropTypes.bool,
   isPhone: PropTypes.bool,
-  maxLength: PropTypes.number
+  maxLength: PropTypes.number,
+  disabled: PropTypes.bool,
+  isFocus: PropTypes.bool
 };
 
 const defaultProps = {
@@ -20,7 +22,10 @@ const defaultProps = {
   onEnter: () => void 0,
   label: '',
   loading: false,
-  allow11Digits: false
+  allow11Digits: false,
+  disabled: false,
+  isFocus: false,
+  search: false
 };
 
 export const V2Input = forwardRef((props, ref) => {
@@ -33,16 +38,19 @@ export const V2Input = forwardRef((props, ref) => {
     search,
     isPhone,
     maxLength,
+    isFocus,
     ...otherProps
   } = props;
 
   const isMobile = useIsMobile();
 
   const changeValueHandler = e => {
-    if (isPhone && (value == '' || onlyNumeric.test(value))) {
-      onChange(e);
-    } else {
-      const { value } = e.target;
+    onChange(e);
+  };
+
+  const changeValueHandlerPhone = e => {
+    const { value } = e.target;
+    if (value == '' || onlyNumeric.test(value)) {
       onChange(e);
     }
   };
@@ -53,6 +61,11 @@ export const V2Input = forwardRef((props, ref) => {
       onEnter(e);
     }
   };
+  const handleFocus = e => {
+    if (isFocus) {
+      e.target.select();
+    }
+  };
 
   return (
     <>
@@ -60,7 +73,7 @@ export const V2Input = forwardRef((props, ref) => {
         <CssTextField
           {...otherProps}
           ref={ref}
-          onChange={changeValueHandler}
+          onChange={isPhone ? changeValueHandlerPhone : changeValueHandler}
           onKeyPress={onKeyPress}
           inputProps={
             isPhone
@@ -69,9 +82,15 @@ export const V2Input = forwardRef((props, ref) => {
           }
           disabled={loading || disabled}
           $cssInput={search && 'search'}
+          onFocus={handleFocus}
         />
         {search && (
-          <CssIconButton type="submit" aria-label="search" isMobile={isMobile}>
+          <CssIconButton
+            type="submit"
+            aria-label="search"
+            isMobile={isMobile}
+            disabled={disabled}
+          >
             <SearchIcon />
           </CssIconButton>
         )}

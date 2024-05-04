@@ -24,7 +24,8 @@ import {
   CssTittle,
   CssToError,
   ImageListing,
-  ImageWrapperListing
+  ImageWrapperListing,
+  WarperTitle
 } from '../style';
 import { useIsMobile } from 'hooks';
 import { Controller, useFieldArray, useForm } from 'react-hook-form';
@@ -32,9 +33,10 @@ import V2CustomButton from 'components/v2/common/custom-button';
 import { useDispatch, useSelector } from 'react-redux';
 import { useRouter } from 'next/router';
 import { parse, stringify } from 'query-string';
-import { jobseekerReviewAction } from 'redux/actions';
+import { cityAction, jobseekerReviewAction } from 'redux/actions';
 import { toast } from 'react-toastify';
 import { MSG_TYPES, ReviewJobseekerStatus } from 'utils';
+import ModalInfo from './modal';
 
 const defaultSize = 'small';
 const defaultSx = { width: 300, background: 'white' };
@@ -104,6 +106,7 @@ const ReviewJobSeekerDetail = () => {
   /* disable button */
 
   const [errorData, setErrorData] = useState({});
+  const [modalInfo, setModalInfo] = useState(false);
 
   const {
     control,
@@ -190,8 +193,6 @@ const ReviewJobSeekerDetail = () => {
 
   useEffect(() => {
     if (watch('is_approve') === RadioValue.REJECT) {
-      /* Get list of config  if Reject jobseeker*/
-      dispatch(jobseekerReviewAction.getListOfConfig.request());
       const haveErrorMess = checkReviewWithErrorMess();
       if (haveErrorMess) {
         initValueForJobseeker();
@@ -216,6 +217,15 @@ const ReviewJobSeekerDetail = () => {
         : setValue('is_approve', '');
     }
   }, [jobseeker, reviewId]);
+
+  useEffect(() => {
+    /* Get list of config  if Reject jobseeker*/
+    dispatch(jobseekerReviewAction.getListOfConfig.request());
+  }, []);
+
+  useEffect(() => {
+    dispatch(cityAction.getCitiesConfig.request());
+  }, []);
 
   const updateFilterHash = idReview => {
     const paramsPath = getLocationHash();
@@ -513,6 +523,10 @@ const ReviewJobSeekerDetail = () => {
         shallow: true
       }
     );
+  };
+
+  const handleOpenModalInfo = () => {
+    setModalInfo(!modalInfo);
   };
 
   const nameContent = useMemo(() => {
@@ -924,7 +938,11 @@ const ReviewJobSeekerDetail = () => {
         </V2TopPage>
         <Stack direction={!isMobile ? 'row' : 'column'} spacing={1}>
           <V2Box align="left">
-            <CssTitle>Chi tiết ứng viên</CssTitle>
+            <WarperTitle>
+              <CssTitle>Chi tiết ứng viên</CssTitle>
+              <span onClick={handleOpenModalInfo}>Xem chi tiết hồ sơ</span>
+            </WarperTitle>
+
             <Stack direction="column" sx={{ marginTop: '10px' }}>
               {formList.map((item, index) => {
                 return (
@@ -1037,6 +1055,14 @@ const ReviewJobSeekerDetail = () => {
           </Stack>
         </Stack>
       </V2Page>
+
+      {modalInfo && jobseeker && (
+        <ModalInfo
+          modalInfo={modalInfo}
+          setModalInfo={setModalInfo}
+          data={jobseeker}
+        />
+      )}
     </>
   );
 };

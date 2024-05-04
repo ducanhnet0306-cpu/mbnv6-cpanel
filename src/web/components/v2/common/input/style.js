@@ -5,7 +5,7 @@ const { TextField, IconButton } = require('@mui/material');
 
 export const CssContent = styled.div`
   display: flex;
-  flex-direction: 'row';
+  flex-direction: row;
   align-items: flex-end;
   justify-content: flex-end;
   ${({ isMobile }) =>
@@ -40,4 +40,10 @@ export const CssTextField = styled(TextField)`
 export const CssIconButton = styled(IconButton)`
   position: relative;
   right: 38px;
+  .MuiButtonBase-root {
+    &:hover,
+    &:focus {
+      background-color: transparent;
+    }
+  }
 `;

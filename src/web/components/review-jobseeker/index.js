@@ -380,6 +380,7 @@ const ReviewJobseeker = () => {
             search={true}
             ref={field.ref}
             onEnter={e => onKeyEnter(e)}
+            isFocus={true}
           />
         )}
       />
