@@ -165,7 +165,7 @@ export const SatisfiedDes = styled.span`
   flex-direction: row;
   color: ${props => (props.isatisfied ? '#078959' : '#e59900')};
   gap: 4px;
-
+  padding-left: 8px;
   .icon {
     width: 16px;
     height: 16px;
