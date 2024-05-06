@@ -35,6 +35,7 @@ import {
   defaultDateMask,
   formatDateTime,
   formatNumber,
+  getLoyaltyType,
   MSG_TYPES
 } from 'utils';
 import * as yup from 'yup';
@@ -593,16 +594,61 @@ const LoginInfo = () => {
               disabled
             />
           </CollapseListItem>
+
           <CollapseListItem>
             <TextField
-              label="Thời hạn dịch vụ"
-              value={
-                userSetting !== null
-                  ? userSetting.service_expired_at !== undefined
-                    ? formatDateTime(userSetting.service_expired_at)
-                    : ''
-                  : ''
-              }
+              label="Mã ví"
+              value={userAccount?.id ?? ''}
+              sx={defaultSx}
+              size={defaultSize}
+              disabled
+            />
+          </CollapseListItem>
+
+          <CollapseListItem>
+            <TextField
+              label="Hạng thành viên hiện tại"
+              value={getLoyaltyType(userAccount?.loyalty_id) ?? ''}
+              sx={defaultSx}
+              size={defaultSize}
+              disabled
+            />
+          </CollapseListItem>
+
+          <CollapseListItem>
+            <TextField
+              label="Point"
+              value={userAccount?.loyalty_points ?? ''}
+              sx={defaultSx}
+              size={defaultSize}
+              disabled
+            />
+          </CollapseListItem>
+
+          <CollapseListItem>
+            <TextField
+              label="Hạn sử dụng điểm"
+              value={formatDateTime(userAccount?.loyalty_expired) ?? ''}
+              sx={defaultSx}
+              size={defaultSize}
+              disabled
+            />
+          </CollapseListItem>
+
+          <CollapseListItem>
+            <TextField
+              label="Tổng thanh toán kỳ này"
+              value={formatNumber(userAccount?.loyalty_payment ?? 0, 0, true)}
+              sx={defaultSx}
+              size={defaultSize}
+              disabled
+            />
+          </CollapseListItem>
+
+          <CollapseListItem>
+            <TextField
+              label="Hạng thành viên dự kiến"
+              value={getLoyaltyType(userAccount?.next_loyalty) ?? ''}
               sx={defaultSx}
               size={defaultSize}
               disabled

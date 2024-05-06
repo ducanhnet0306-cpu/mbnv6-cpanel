@@ -377,3 +377,18 @@ export const ReviewJobseekerStatus = {
   /* Vi phạm */
   REJECT: 1002
 };
+
+export const LOYALTY_TYPES = {
+  /*  Thường */
+  ORDINARY: 1,
+  /* Đồng  */
+  BRONZE: 2,
+  /*  Bạc */
+  SILVER: 3,
+  /*  Vàng */
+  GOLD: 4,
+  /*  Bạch Kim */
+  PLATINUM: 5,
+  /*  Kim Cương */
+  DIAMOND: 6
+};
