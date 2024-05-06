@@ -13,7 +13,7 @@ import {
 } from './style';
 import { useIsMobile } from 'hooks';
 import { useSelector } from 'react-redux';
-import { formatDateTime, formatNumber } from 'utils';
+import { formatDateTime, readSalary } from 'utils';
 import { V2IconButton } from 'components/v2/common';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 
@@ -235,7 +235,7 @@ const ModalInfo = memo(({ modalInfo, setModalInfo, data }) => {
             {salary > 0 && (
               <ItemContent>
                 <div className="content-label">Mức lương mong muốn</div>
-                <div className="content-value">{formatNumber(salary)}</div>
+                <div className="content-value">{readSalary(salary)}</div>
               </ItemContent>
             )}
             {benefit_ids?.length > 0 && (
