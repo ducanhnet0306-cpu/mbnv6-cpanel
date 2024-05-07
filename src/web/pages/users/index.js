@@ -528,9 +528,7 @@ const Account = () => {
       label: 'Email',
       id: 'email',
       render: item => {
-        return (
-          <>{item.email ? item.email : <font color="red">Chưa có</font>}</>
-        );
+        return <>{item.email ?? ''}</>;
       }
     },
     {
@@ -554,15 +552,7 @@ const Account = () => {
       id: 'manage_user_name',
       label: 'NVCS',
       render: item => {
-        return (
-          <>
-            {item.manage_user_name ? (
-              item.manage_user_name
-            ) : (
-              <font color="red">Chưa có</font>
-            )}
-          </>
-        );
+        return <>{item.manage_user_name ?? ''}</>;
       }
     },
     {
@@ -618,9 +608,7 @@ const Account = () => {
       label: 'Email',
       id: 'email',
       render: item => {
-        return (
-          <>{item.email ? item.email : <font color="red">Chưa có</font>}</>
-        );
+        return <>{item.email ?? ''}</>;
       }
     },
     {
@@ -646,15 +634,7 @@ const Account = () => {
       id: 'manage_user_name',
       minWidth: 70,
       render: item => {
-        return (
-          <>
-            {item.manage_user_name ? (
-              item.manage_user_name
-            ) : (
-              <font color="red">Chưa có</font>
-            )}
-          </>
-        );
+        return <>{item.manage_user_name ?? ''}</>;
       }
     },
     {
