@@ -9,7 +9,8 @@ import {
   FilterKeys,
   LOYALTY_TYPES,
   defaultDateFormat,
-  formatDateTime
+  formatDateTime,
+  formatOnlyNumber
 } from 'utils';
 import { useRouter } from 'next/router';
 import V2CustomButton from 'components/v2/common/custom-button';
@@ -26,14 +27,7 @@ const defaultSize = 'small';
 const defaultSx = { width: 250, background: 'white' };
 const defaultSxMax = { width: 300, background: 'white' };
 
-const ranksTitle = [
-  'Hạng kim cương',
-  'Hạng bạch kim',
-  'Hạng vàng',
-  'Hạng bạc',
-  'Hạng đồng',
-  'Hạng thường'
-];
+const ranksTitle = ['Kim Cương', 'Bạch Kim', 'Vàng', 'Bạc', 'Đồng', 'Thường'];
 const ranksValue = [
   { value: 'diamond', id: LOYALTY_TYPES.DIAMOND },
   { value: 'platium', id: LOYALTY_TYPES.PLATINUM },
@@ -254,7 +248,7 @@ const LoyaltyStatistics = () => {
         disableRipple={true}
         onClick={() => handleLinkToPage(idLoyalty, userId)}
       >
-        {rank}
+        {formatOnlyNumber(rank ?? 0)}
       </Button>
     );
   };
@@ -272,7 +266,14 @@ const LoyaltyStatistics = () => {
           const value = `rank_${item.value}`;
           return <>{renderToUsers(row[value], item.id, row?.user_id)}</>;
         }
-      })))()
+      })))(),
+    {
+      id: 'total_rank',
+      label: 'Tổng cộng',
+      minWidth: 120,
+      align: 'center',
+      render: row => <div>{formatOnlyNumber(row?.total_rank ?? 0)}</div>
+    }
   ];
 
   const columnsTotal = [
@@ -281,13 +282,18 @@ const LoyaltyStatistics = () => {
       id: 'total_account',
       label: 'Tổng tài khoản',
       minWidth: 70,
-      align: 'center'
+      align: 'center',
+      render: row => <div>{formatOnlyNumber(row?.total_account ?? 0)}</div>
     },
     ...(() =>
       ranksValue.map((item, index) => ({
-        id: `total_rank_${item.value}`,
+        id: `rank_${item.value}`,
         label: ranksTitle[index],
-        align: 'center'
+        align: 'center',
+        render: row => {
+          const value = `rank_${item.value}`;
+          return <div>{formatOnlyNumber(row[value] ?? 0)}</div>;
+        }
       })))()
   ];
 
