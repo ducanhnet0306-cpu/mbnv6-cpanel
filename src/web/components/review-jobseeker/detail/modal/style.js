@@ -126,7 +126,7 @@ export const WrapperSatisfied = styled.div`
   border-radius: 16px;
   height: 26px;
   background-color: #fcff8f;
-  width: 100%;
+  width: ${props => (props.isready ? '95px' : '100%')};
 
   .icon {
     width: 16px;

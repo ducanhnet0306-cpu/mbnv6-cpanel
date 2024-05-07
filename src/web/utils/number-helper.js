@@ -45,3 +45,33 @@ export const convertNumberToLetter = v => {
   }
   return res;
 };
+
+export const readSalary = money => {
+  const oneThousand = 1000;
+  const oneMilion = 1000000;
+  const oneBilion = 1000000000;
+
+  if (money < oneThousand) {
+    return money.toString();
+  }
+
+  if (money < oneMilion) {
+    // Case 999.999 làm tròn lên 1tr.
+    const thousands = money / oneThousand;
+    return thousands >= oneThousand
+      ? removeTrailDecimalZero(`${(money / oneMilion).toFixed(1)} triệu`)
+      : `${thousands.toFixed(0)} nghìn`;
+  }
+
+  if (money < oneBilion) {
+    // Case 999.999.999 làm tròn lên 1 tỷ.
+    const milions = money / oneMilion;
+    return milions >= oneThousand
+      ? removeTrailDecimalZero(`${(money / oneBilion).toFixed(1)} tỷ`)
+      : removeTrailDecimalZero(`${(money / oneMilion).toFixed(1)} triệu`);
+  }
+
+  return removeTrailDecimalZero(`${(money / oneBilion).toFixed(1)} tỷ`);
+};
+
+const removeTrailDecimalZero = input => input.replace('.0', '');

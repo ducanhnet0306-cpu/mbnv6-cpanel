@@ -13,7 +13,7 @@ import {
 } from './style';
 import { useIsMobile } from 'hooks';
 import { useSelector } from 'react-redux';
-import { formatDateTime } from 'utils';
+import { formatDateTime, readSalary } from 'utils';
 import { V2IconButton } from 'components/v2/common';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 
@@ -36,7 +36,9 @@ const ModalInfo = memo(({ modalInfo, setModalInfo, data }) => {
     experiences,
     missing_fields,
     is_satisfied,
-    complete_percentage
+    complete_percentage,
+    is_ready,
+    age
   } = data;
 
   const isMobile = useIsMobile();
@@ -113,15 +115,21 @@ const ModalInfo = memo(({ modalInfo, setModalInfo, data }) => {
         </ImageWrapper>
         <div className={`left-info ${!is_satisfied ? 'full' : ''}`}>
           <Title>{full_name}</Title>
-          <WrapperSatisfied>
+
+          <WrapperSatisfied isready={missing_fields > 0 ? '' : 'isready'}>
             <span className="icon" />
-            <span className="title">Hồ sơ tốt:</span>
-            {missing_fields > 0 && <span>Cần {missing_fields} mục</span>}
-            <ProgressBar percentage={complete_percentage} />
+            <span className="title">Hồ sơ tốt {missing_fields > 0 && ':'}</span>
+            {missing_fields > 0 && (
+              <>
+                <span>Cần {missing_fields} mục</span>
+                <ProgressBar percentage={complete_percentage} />
+              </>
+            )}
           </WrapperSatisfied>
-          <SatisfiedDes isatisfied={is_satisfied && 'isatisfied'}>
-            <span className={is_satisfied ? 'icon-satisfied' : 'icon'} />
-            {is_satisfied ? 'Sẵn sàng đi làm ngay' : 'Cần thời gian chuẩn bị'}
+
+          <SatisfiedDes isatisfied={is_ready && 'isatisfied'}>
+            <span className={is_ready ? 'icon-satisfied' : 'icon'} />
+            {is_ready ? 'Sẵn sàng đi làm ngay' : 'Cần thời gian chuẩn bị'}
           </SatisfiedDes>
         </div>
       </WrapperAvatar>
@@ -159,7 +167,10 @@ const ModalInfo = memo(({ modalInfo, setModalInfo, data }) => {
           </div>
         )}
 
-        {(job_types?.length > 0 || locations?.length > 0 || education) && (
+        {(job_types?.length > 0 ||
+          locations?.length > 0 ||
+          education ||
+          age) && (
           <div className="item-content">
             <Title>Thông tin cá nhân của tôi</Title>
             {gender && (
@@ -168,6 +179,12 @@ const ModalInfo = memo(({ modalInfo, setModalInfo, data }) => {
                 <div className="content-value">
                   {getConfigValue('gender', gender)}
                 </div>
+              </ItemContent>
+            )}
+            {age && (
+              <ItemContent>
+                <div className="content-label">Độ tuổi</div>
+                <div className="content-value">{age} tuổi</div>
               </ItemContent>
             )}
             {education && (
@@ -194,7 +211,7 @@ const ModalInfo = memo(({ modalInfo, setModalInfo, data }) => {
               <ItemContent>
                 <div className="content-label">Ngành nghề ứng tuyển</div>
                 <div className="content-tag">
-                  {jobsType.map((item, index) => (
+                  {jobsType?.map((item, index) => (
                     <div key={index} className="tag">
                       {item}
                     </div>
@@ -218,7 +235,7 @@ const ModalInfo = memo(({ modalInfo, setModalInfo, data }) => {
             {salary > 0 && (
               <ItemContent>
                 <div className="content-label">Mức lương mong muốn</div>
-                <div className="content-value">{salary}</div>
+                <div className="content-value">{readSalary(salary)}</div>
               </ItemContent>
             )}
             {benefit_ids?.length > 0 && (
