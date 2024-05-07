@@ -279,11 +279,11 @@ const LoyaltyStatistics = () => {
   const columnsTotal = [
     { id: 'total_type', label: '#', minWidth: 50 },
     {
-      id: 'total_account',
+      id: 'total_rank',
       label: 'Tổng tài khoản',
       minWidth: 70,
       align: 'center',
-      render: row => <div>{formatOnlyNumber(row?.total_account ?? 0)}</div>
+      render: row => <div>{formatOnlyNumber(row?.total_rank ?? 0)}</div>
     },
     ...(() =>
       ranksValue.map((item, index) => ({
