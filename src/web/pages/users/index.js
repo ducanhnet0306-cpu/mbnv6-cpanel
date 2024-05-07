@@ -38,7 +38,6 @@ import { Controller, useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import { useRouter } from 'next/router';
 import { parse, stringify } from 'query-string';
-import Link from 'next/link';
 import Head from 'next/head';
 import SimpleButtonGroup from 'components/common/simple-button-group';
 import { format } from 'date-fns';
@@ -107,7 +106,6 @@ const MUABAN_URL = process.env.MBNV6_FE_ROOT;
 
 const defaultLimit = 20;
 const defaultPage = 0;
-const defaultUserType = 0;
 
 const schema = yup
   .object({
@@ -120,7 +118,6 @@ const schema = yup
     job_type: yup.string(),
     start_date: yup.string(),
     end_date: yup.string(),
-    user_type: yup.number(),
     manage_type: yup.string()
   })
   .required();
@@ -144,7 +141,7 @@ const loyaltyTypes = [
 
 const sortTypes = [
   { label: 'Mặc định', value: 1 },
-  { label: 'Tổng thanh toán kỳ này', value: 2 }
+  { label: 'Thanh toán giảm dần', value: 2 }
 ];
 
 const defaultValues = {
@@ -158,7 +155,6 @@ const defaultValues = {
   key_date: DATE_RANGE_TYPES.THIRTY_DAYS,
   start_date: '',
   end_date: '',
-  user_type: defaultUserType,
   manage_type: manageTypes[0].value,
   loyalty_id: loyaltyTypes[0].value,
   sort: sortTypes[0].value
@@ -181,7 +177,6 @@ const Account = () => {
     state => state.user.filteredUser
   );
 
-  const { userTypes } = useSelector(state => state.user.userType);
   const { compactCpanels, self } = useSelector(x => x.user);
   const { taskTypes } = useSelector(x => x.taskTypeStatus);
 
@@ -272,7 +267,6 @@ const Account = () => {
       date_type: dateTypes[3].value,
       job_type: 2,
       key_date: DATE_RANGE_TYPES.TODAY,
-      user_type: defaultUserType,
       manage_type: manageTypes[0].value,
       start_date: formatDateTime(new Date(), dateOnlyFormat),
       end_date: formatDateTime(new Date(), dateOnlyFormat),
@@ -359,26 +353,10 @@ const Account = () => {
 
     const buttons = [
       {
-        nameButton: 'Giao dịch',
-        path: {
-          pathname: UrlConst.Trans,
-          hash: stringify({ ...defaultTranParams, phone: phone })
-        },
-        isRouter: true
-      },
-      {
         nameButton: 'Hóa đơn',
         path: {
           pathname: UrlConst.Invoices,
           hash: stringify({ ...defaultInvocieParams, keyword: phone })
-        },
-        isRouter: true
-      },
-      {
-        nameButton: 'Tin Đăng',
-        path: {
-          pathname: UrlConst.Classifieds,
-          hash: stringify({ ...defaultClassifiedParams, keyword: phone })
         },
         isRouter: true
       },
@@ -447,6 +425,19 @@ const Account = () => {
       });
     }
 
+    if (full_name) {
+      buttons.push({
+        nameButton: 'Đăng tin',
+        isLink: true,
+        path: `${MUABAN_URL}/dang-tin#user_id=${row.id}`
+      });
+    } else {
+      buttons.push({
+        nameButton: 'Đăng tin',
+        onClick: () => handleOpen()
+      });
+    }
+
     return buttons;
   };
 
@@ -459,13 +450,16 @@ const Account = () => {
         justifyContent="center"
       >
         <CustomButton
-          content="Chi tiết"
+          content="Tin đăng"
           sx={{ background: '#0096FF' }}
           onClick={() =>
             router.push(
               {
-                pathname: '/users/login-info',
-                hash: stringify({ id: row.id })
+                pathname: UrlConst.Classifieds,
+                hash: stringify({
+                  ...defaultClassifiedParams,
+                  keyword: row.phone
+                })
               },
               null,
               { shallow: true }
@@ -473,20 +467,18 @@ const Account = () => {
           }
         />
         <CustomButton
-          content={
-            row.full_name != '' ? (
-              <Link href={`${MUABAN_URL}/dang-tin#user_id=${row.id}`}>
-                <a target="_blank">Đăng tin</a>
-              </Link>
-            ) : (
-              <>
-                <div onClick={handleOpen}>
-                  <p>Đăng tin</p>
-                </div>
-              </>
+          content="Giao dịch"
+          sx={{ background: '#47B5FF' }}
+          onClick={() =>
+            router.push(
+              {
+                pathname: UrlConst.Trans,
+                hash: stringify({ ...defaultTranParams, phone: row.phone })
+              },
+              null,
+              { shallow: true }
             )
           }
-          sx={{ background: '#47B5FF' }}
         />
 
         <SimpleButtonGroup
@@ -497,112 +489,36 @@ const Account = () => {
   };
 
   const titles = [
-    { id: 'phone', label: 'Sđt' },
+    {
+      id: 'phone',
+      label: 'Điện thoại',
+      render: row => {
+        return (
+          <Button
+            sx={{
+              backgroundColor: 'transparent',
+              '&.MuiButton-root:hover': {
+                backgroundColor: 'transparent'
+              },
+              minHeight: 0,
+              minWidth: 0,
+              padding: 0,
+              textTransform: 'capitalize'
+            }}
+            disableRipple={true}
+            onClick={() => linkToLoginInfo(row)}
+          >
+            {row.phone ? row.phone : 'Chưa có'}
+          </Button>
+        );
+      }
+    },
     { id: 'full_name', label: 'Tên tài khoản' },
     {
       id: 'loyalty_id',
-      label: 'Hạng thành viên',
+      label: 'Hạng',
+
       render: item => getLoyaltyType(item.account_loyalty_id)
-    },
-    {
-      id: 'manage_user_name',
-      label: 'NVCS',
-      render: item => {
-        return (
-          <>
-            {item.manage_user_name ? (
-              item.manage_user_name
-            ) : (
-              <font color="red">Chưa có</font>
-            )}
-          </>
-        );
-      }
-    },
-    {
-      label: 'Email',
-      id: 'email',
-      render: item => {
-        return (
-          <>{item.email ? item.email : <font color="red">Chưa có</font>}</>
-        );
-      }
-    },
-    {
-      label: 'Ngày tạo',
-      id: 'created',
-      type: 'datetime'
-    },
-    {
-      label: 'Ngày sửa',
-      id: 'updated',
-      type: 'datetime'
-    },
-    {
-      label: 'Đại lý',
-      id: 'agent_type_name'
-    },
-    {
-      label: 'Nhân viên',
-      id: 'is_cpanel',
-      type: 'checkbox',
-      align: 'center'
-    },
-
-    {
-      id: 'button',
-      render: row => renderButtonFunction(row)
-    }
-  ];
-
-  const columns = [
-    { id: 'index', type: 'index', label: 'Stt', minWidth: 30 },
-    { label: 'Sđt đăng nhập', id: 'phone', minWidth: 120 },
-    { label: 'Tên tài khoản', id: 'full_name', minWidth: 120 },
-
-    {
-      label: 'Hạng thành viên',
-      id: 'account_loyalty_id',
-      minWidth: 130,
-      render: item => getLoyaltyType(item.account_loyalty_id)
-    },
-    {
-      label: 'NVCS',
-      id: 'manage_user_name',
-      minWidth: 70,
-      render: item => {
-        return (
-          <>
-            {item.manage_user_name ? (
-              item.manage_user_name
-            ) : (
-              <font color="red">Chưa có</font>
-            )}
-          </>
-        );
-      }
-    },
-    {
-      label: 'Email',
-      id: 'email',
-      minWidth: 70,
-      render: item => {
-        return (
-          <>{item.email ? item.email : <font color="red">Chưa có</font>}</>
-        );
-      }
-    },
-    {
-      label: 'Ngày tạo',
-      id: 'created',
-      minWidth: 70,
-      type: 'datetime'
-    },
-    {
-      label: 'Ngày sửa',
-      id: 'updated',
-      minWidth: 70,
-      type: 'datetime'
     },
     {
       label: 'Ngày hết hạn',
@@ -611,20 +527,115 @@ const Account = () => {
       type: 'datetime'
     },
     {
+      label: 'Ngày tạo',
+      id: 'created',
+      type: 'datetime'
+    },
+    {
+      label: 'Ngày sửa',
+      id: 'updated',
+      type: 'datetime'
+    },
+    {
+      id: 'manage_user_name',
+      label: 'NVCS',
+      render: item => {
+        return (
+          <>
+            {item.manage_user_name ? (
+              item.manage_user_name
+            ) : (
+              <font color="red">Chưa có</font>
+            )}
+          </>
+        );
+      }
+    },
+    {
+      label: 'Đại lý',
+      id: 'agent_type_name'
+    },
+    {
+      id: 'button',
+      render: row => renderButtonFunction(row)
+    }
+  ];
+
+  const columns = [
+    { id: 'index', type: 'index', label: 'Stt', minWidth: 30 },
+    {
+      label: 'Điện thoại',
+      id: 'phone',
+      minWidth: 120,
+      render: row => {
+        return (
+          <Button
+            sx={{
+              backgroundColor: 'transparent',
+              '&.MuiButton-root:hover': {
+                backgroundColor: 'transparent'
+              },
+              minHeight: 0,
+              minWidth: 0,
+              padding: '5px',
+              textTransform: 'capitalize'
+            }}
+            disableRipple={true}
+            onClick={() => linkToLoginInfo(row)}
+          >
+            {row.phone ? row.phone : 'Chưa có'}
+          </Button>
+        );
+      }
+    },
+    { label: 'Tên tài khoản', id: 'full_name', minWidth: 120 },
+
+    {
+      label: 'Hạng',
+      id: 'account_loyalty_id',
+      minWidth: 100,
+      render: item => getLoyaltyType(item.account_loyalty_id)
+    },
+    {
+      label: 'Ngày hết hạn',
+      id: 'account_expired_at',
+      minWidth: 115,
+      type: 'datetime'
+    },
+    {
+      label: 'Ngày tạo',
+      id: 'created',
+      minWidth: 70,
+      type: 'datetime'
+    },
+    {
+      label: 'Ngày sửa',
+      id: 'updated',
+      minWidth: 70,
+      type: 'datetime'
+    },
+    {
+      label: 'NVCS',
+      id: 'manage_user_name',
+      minWidth: 70,
+      render: item => {
+        return (
+          <>
+            {item.manage_user_name ? (
+              item.manage_user_name
+            ) : (
+              <font color="red">Chưa có</font>
+            )}
+          </>
+        );
+      }
+    },
+    {
       label: 'Đại lý',
       id: 'agent_type_name',
       minWidth: 50,
       width: 80
     },
-    {
-      label: 'Nhân viên',
-      id: 'is_cpanel',
-      type: 'checkbox',
-      minWidth: 50,
-      width: 80,
-      align: 'center'
-    },
-
     {
       id: 'function',
       label: 'Thao tác',
@@ -708,6 +719,18 @@ const Account = () => {
     setOldRangeDate(undefined);
   };
 
+  const linkToLoginInfo = item => {
+    const { id } = item;
+    router.push(
+      {
+        pathname: '/users/login-info',
+        hash: stringify({ id })
+      },
+      null,
+      { shallow: true }
+    );
+  };
+
   const renderContent = () => {
     return (
       <>
@@ -770,6 +793,46 @@ const Account = () => {
             />
           </FormControl>
 
+          <Controller
+            name="loyalty_id"
+            control={control}
+            render={({ field }) => (
+              <ComboBox
+                {...field}
+                options={loyaltyTypes}
+                label="Hạng thành viên"
+                isOptionEqualToValue={(option, value) => option.id === value.id}
+                onChange={v => setValue('loyalty_id', v)}
+                value={watch('loyalty_id')}
+                sx={!isMobile ? defaultSxFilterInput : defaultSx}
+                size={defaultSize}
+              />
+            )}
+          />
+
+          <SelectFilter
+            label="Sắp xếp"
+            value={watch('sort')}
+            onChange={v => setValue('sort', v)}
+            dataSource={sortTypes}
+            sx={!isMobile ? defaultSxFilterInput : defaultSx}
+            size={defaultSize}
+          />
+
+          <FormControl sx={!isMobile ? defaultSxFilterInput : defaultSx}>
+            <ComboBox
+              options={compactCpanels}
+              label="Nhân viên chăm sóc"
+              labelAttribute="user_name"
+              valueAttribute="id"
+              value={watch('manage_by')}
+              onChange={v => {
+                setValue('manage_by', v || 0);
+              }}
+              size={defaultSize}
+            />
+          </FormControl>
+
           <FormControl
             sx={!isMobile ? defaultSxFilterInput : defaultSx}
             size={defaultSize}
@@ -812,66 +875,6 @@ const Account = () => {
               )}
             />
           </FormControl>
-          <FormControl
-            sx={!isMobile ? defaultSxFilterInput : defaultSx}
-            size={defaultSize}
-          >
-            <InputLabel id="user_type_label">Loại gói</InputLabel>
-            <Controller
-              name="user_type"
-              control={control}
-              render={({ field }) => (
-                <Select {...field} labelId="user_type_label" label="Loại gói">
-                  <MenuItem value={0}>Tất cả</MenuItem>
-
-                  {userTypes.map(item => (
-                    <MenuItem key={item.id} value={item.id}>
-                      {item.name}
-                    </MenuItem>
-                  ))}
-                </Select>
-              )}
-            />
-          </FormControl>
-          <FormControl sx={!isMobile ? defaultSxFilterInput : defaultSx}>
-            <ComboBox
-              options={compactCpanels}
-              label="Nhân viên chăm sóc"
-              labelAttribute="user_name"
-              valueAttribute="id"
-              value={watch('manage_by')}
-              onChange={v => {
-                setValue('manage_by', v || 0);
-              }}
-              size={defaultSize}
-            />
-          </FormControl>
-
-          <Controller
-            name="loyalty_id"
-            control={control}
-            render={({ field }) => (
-              <ComboBox
-                {...field}
-                options={loyaltyTypes}
-                label="Hạng thành viên"
-                isOptionEqualToValue={(option, value) => option.id === value.id}
-                onChange={v => setValue('loyalty_id', v)}
-                value={watch('loyalty_id')}
-                sx={!isMobile ? defaultSxFilterInput : defaultSx}
-                size={defaultSize}
-              />
-            )}
-          />
-
-          <SelectFilter
-            label="Sắp xếp"
-            value={watch('sort')}
-            onChange={v => setValue('sort', v)}
-            dataSource={sortTypes}
-            sx={!isMobile ? defaultSxFilterInput : defaultSx}
-            size={defaultSize}
-          />
         </Stack>
       </>
     );
