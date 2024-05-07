@@ -508,7 +508,11 @@ const Account = () => {
             disableRipple={true}
             onClick={() => linkToLoginInfo(row)}
           >
-            {row.phone ? row.phone : 'Chưa có'}
+            {row.phone ? (
+              <div>{row.phone}</div>
+            ) : (
+              <font color="red">Chưa có</font>
+            )}
           </Button>
         );
       }
@@ -521,11 +525,21 @@ const Account = () => {
       render: item => getLoyaltyType(item.account_loyalty_id)
     },
     {
+      label: 'Email',
+      id: 'email',
+      render: item => {
+        return (
+          <>{item.email ? item.email : <font color="red">Chưa có</font>}</>
+        );
+      }
+    },
+    {
       label: 'Ngày hết hạn',
       id: 'account_expired_at',
       minWidth: 115,
       type: 'datetime'
     },
+
     {
       label: 'Ngày tạo',
       id: 'created',
@@ -583,7 +597,11 @@ const Account = () => {
             disableRipple={true}
             onClick={() => linkToLoginInfo(row)}
           >
-            {row.phone ? row.phone : 'Chưa có'}
+            {row.phone ? (
+              <div>{row.phone}</div>
+            ) : (
+              <font color="red">Chưa có</font>
+            )}
           </Button>
         );
       }
@@ -595,6 +613,15 @@ const Account = () => {
       id: 'account_loyalty_id',
       minWidth: 100,
       render: item => getLoyaltyType(item.account_loyalty_id)
+    },
+    {
+      label: 'Email',
+      id: 'email',
+      render: item => {
+        return (
+          <>{item.email ? item.email : <font color="red">Chưa có</font>}</>
+        );
+      }
     },
     {
       label: 'Ngày hết hạn',
