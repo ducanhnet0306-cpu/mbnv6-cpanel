@@ -1,22 +1,23 @@
 import { Button, Stack } from '@mui/material';
-import {
-  BackdropLoading,
-  NVCSSelection,
-  SelectFilter,
-  SimpleTable
-} from 'components/common';
+import { BackdropLoading, NVCSSelection, SimpleTable } from 'components/common';
 import { BreadCrumb, Page } from 'components/layout/common';
 import { V2Box, V2Page } from 'components/v2/layout';
 import { useIsMobile } from 'hooks';
-import React, { useEffect, useMemo } from 'react';
-import { Controller, useForm } from 'react-hook-form';
-import { FilterKeys } from 'utils';
+import React, { useEffect, useMemo, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import {
+  FilterKeys,
+  LOYALTY_TYPES,
+  defaultDateFormat,
+  formatDateTime
+} from 'utils';
 import { useRouter } from 'next/router';
 import V2CustomButton from 'components/v2/common/custom-button';
 import { useDispatch, useSelector } from 'react-redux';
 import { loyaltyStatisticAction } from 'redux/actions';
 import { parse, stringify } from 'query-string';
 import { toast } from 'react-toastify';
+import styled from 'styled-components';
 
 const BC = [{ label: 'Thống kê hạng thành viên' }];
 const defaultLimit = 20;
@@ -24,28 +25,6 @@ const defaultLimit = 20;
 const defaultSize = 'small';
 const defaultSx = { width: 250, background: 'white' };
 const defaultSxMax = { width: 300, background: 'white' };
-
-const rankingPeriods = [
-  {
-    value: 1,
-    label: 'Từ 01/01/2024 Đến 01/07/2024'
-  }
-];
-
-const LOYALTY_TYPES = {
-  /*  Thường */
-  ORDINARY: 1,
-  /* Đồng  */
-  BRONZE: 2,
-  /*  Bạc */
-  SILVER: 3,
-  /*  Vàng */
-  GOLD: 4,
-  /*  Bạch Kim */
-  PLATINUM: 5,
-  /*  Kim Cương */
-  DIAMOND: 6
-};
 
 const ranksTitle = [
   'Hạng kim cương',
@@ -66,12 +45,23 @@ const ranksValue = [
 
 const defaultValues = {
   manage_data: { type: 0, manage_id: NaN, manage_group_id: NaN },
-  date: rankingPeriods[0].value,
   offset: 0,
   limit: defaultLimit
 };
 /* 1 - Mặc định */
 const sortId = 1;
+
+const ContentDate = styled.div`
+  padding: 10px 0;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  span {
+    font-weight: 700;
+    font-size: 12;
+    color: #717375;
+  }
+`;
 
 const LoyaltyStatistics = () => {
   const isMobile = useIsMobile();
@@ -83,6 +73,8 @@ const LoyaltyStatistics = () => {
     totals,
     total
   } = useSelector(state => state.loyaltyStatistic);
+
+  const [rankingPeriodCurrent, setRankingPeriodCurrent] = useState('');
 
   const { control, reset, handleSubmit, watch, setValue, getValues } = useForm({
     mode: 'onBlur',
@@ -107,6 +99,10 @@ const LoyaltyStatistics = () => {
     }
   }, [message]);
 
+  useEffect(() => {
+    getRankingPeriods();
+  }, []);
+
   /**
    *
    * @param {*} idLoyalty - loyalty_id
@@ -123,24 +119,6 @@ const LoyaltyStatistics = () => {
     };
 
     localStorage.setItem(FilterKeys.Users, JSON.stringify(params));
-  };
-
-  const reverseDate = date => {
-    return date.split('/').reverse().join('-');
-  };
-
-  /**
-   *
-   * @param {*} value
-   * @returns start_date, end_date with value
-   */
-  const getDateValue = value => {
-    const dates = rankingPeriods.find(i => i.value === value).label;
-    const regex = /\b(\d{2}\/\d{2}\/\d{4})\b/g;
-    const datesRegex = dates.match(regex);
-    const start_date = reverseDate(datesRegex[0]);
-    const end_date = reverseDate(datesRegex[1]);
-    return { start_date, end_date };
   };
 
   const onSubmit = value => {
@@ -167,13 +145,11 @@ const LoyaltyStatistics = () => {
 
   const fetchData = (data, offset, limit) => {
     setValue('offset', offset ?? 0);
-    const { start_date, end_date } = getDateValue(data.date);
+
     let params = {
       ...data,
       offset,
       limit,
-      start_date,
-      end_date,
       manage_type: data?.manage_data?.type,
       manage_id: data?.manage_data?.manage_id,
       manage_group_id: data?.manage_data?.manage_group_id
@@ -181,7 +157,6 @@ const LoyaltyStatistics = () => {
 
     pushToBrowser(params);
     delete params?.manage_type;
-    delete params?.date;
 
     dispatch(loyaltyStatisticAction.getLoyaltyStatistics.request(params));
     dispatch(loyaltyStatisticAction.getLoyaltyStatisticsTotal.request(params));
@@ -220,6 +195,48 @@ const LoyaltyStatistics = () => {
     } else {
       fetchData(values, 0, defaultLimit);
     }
+  };
+
+  /**
+ * [1] 01/01/yyyy -> 30/06/yyyy
+   [2] 01/07/yyyy -> 31/12/yyyy
+   step 1 : x = now - (6 month)
+   step 2 : yyyy = x.year
+   step 3 : x.month < 6 -> lấy [1] else lấy [2]
+ */
+  const getRankingPeriods = () => {
+    let SIX_MONTHS_AGO = new Date();
+    SIX_MONTHS_AGO.setMonth(SIX_MONTHS_AGO.getMonth() - 6);
+
+    const sixMonth = SIX_MONTHS_AGO.getMonth() + 1;
+    let dateCurrent = '';
+
+    if (sixMonth < 6) {
+      const theFirstRank = {
+        first: new Date(SIX_MONTHS_AGO.getFullYear(), 0, 1),
+        second: new Date(SIX_MONTHS_AGO.getFullYear(), 5, 30)
+      };
+      dateCurrent = getDate(theFirstRank);
+    } else {
+      const theSecondRank = {
+        first: new Date(SIX_MONTHS_AGO.getFullYear(), 6, 1),
+        second: new Date(SIX_MONTHS_AGO.getFullYear(), 11, 31)
+      };
+      dateCurrent = getDate(theSecondRank);
+    }
+    setRankingPeriodCurrent(dateCurrent);
+  };
+
+  /**
+   *
+   * @param {*} date first, second
+   * @returns  Ranking Period content
+   */
+  const getDate = date => {
+    const { first, second } = date;
+    const firstRank = formatDateTime(first, defaultDateFormat);
+    const secondRank = formatDateTime(second, defaultDateFormat);
+    return `Kỳ xếp hạng : từ ${firstRank} đến ${secondRank}`;
   };
 
   const renderToUsers = (rank, idLoyalty, userId) => {
@@ -295,21 +312,6 @@ const LoyaltyStatistics = () => {
             managerSx={!isMobile ? defaultSx : defaultSxMax}
             managerGroupSx={!isMobile ? defaultSx : defaultSxMax}
           />
-          <Controller
-            name="date"
-            control={control}
-            render={({ field }) => (
-              <SelectFilter
-                {...field}
-                ref={field.ref}
-                label="Kỳ xếp hạng"
-                sx={!isMobile ? defaultSx : defaultSxMax}
-                size={defaultSize}
-                value={field.value || ''}
-                dataSource={rankingPeriods}
-              />
-            )}
-          />
           <V2CustomButton
             type="submit"
             content="Tìm kiếm"
@@ -350,6 +352,14 @@ const LoyaltyStatistics = () => {
     );
   }, [loyaltyStatistics, total, watch('offset')]);
 
+  const renderRankDate = useMemo(() => {
+    return (
+      <ContentDate>
+        <span>{rankingPeriodCurrent}</span>
+      </ContentDate>
+    );
+  }, [rankingPeriodCurrent]);
+
   return (
     <>
       <V2Page title="Thống kê hạng thành viên">
@@ -359,6 +369,7 @@ const LoyaltyStatistics = () => {
 
           {loyaltyStatistics.length > 0 && (
             <>
+              {renderRankDate}
               {renderTableTotal}
               {renderTable}
             </>
