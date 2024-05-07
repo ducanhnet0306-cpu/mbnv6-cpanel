@@ -121,10 +121,6 @@ const LoyaltyStatistics = () => {
     localStorage.setItem(FilterKeys.Users, JSON.stringify(params));
   };
 
-  const reverseDate = date => {
-    return date.split('/').reverse().join('-');
-  };
-
   const onSubmit = value => {
     fetchData(value, 0, defaultLimit);
   };
