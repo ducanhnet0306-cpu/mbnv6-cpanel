@@ -120,8 +120,7 @@ const LoyaltyStatistics = () => {
       sort: sortId,
       start_date,
       end_date,
-      key_date: DATE_RANGE_TYPES.FROM_TO,
-      date_type: 'review'
+      key_date: DATE_RANGE_TYPES.FROM_TO
     };
 
     localStorage.setItem(FilterKeys.Users, JSON.stringify(params));
@@ -251,8 +250,10 @@ const LoyaltyStatistics = () => {
    */
   const getDateValue = value => {
     const dates = value;
+    console.log('dates >>', dates);
     const regex = /\b(\d{2}\/\d{2}\/\d{4})\b/g;
     const datesRegex = dates.match(regex);
+    console.log('datesRegex >>', datesRegex);
     const start_date = reverseDate(datesRegex[0]);
     const end_date = reverseDate(datesRegex[1]);
     return { start_date, end_date };
