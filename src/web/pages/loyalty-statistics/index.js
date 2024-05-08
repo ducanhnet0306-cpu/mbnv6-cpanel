@@ -42,8 +42,8 @@ const defaultValues = {
   offset: 0,
   limit: defaultLimit
 };
-/* 1 - Mặc định */
-const sortId = 1;
+/* 2- Thanh toán giảm dần */
+const sortId = 2;
 
 const ContentDate = styled.div`
   padding: 10px 0;
