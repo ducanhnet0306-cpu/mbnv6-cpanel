@@ -35,6 +35,7 @@ import {
   defaultDateMask,
   formatDateTime,
   formatNumber,
+  formatOnlyNumber,
   getLoyaltyType,
   MSG_TYPES
 } from 'utils';
@@ -618,7 +619,7 @@ const LoginInfo = () => {
           <CollapseListItem>
             <TextField
               label="Point"
-              value={userAccount?.loyalty_points ?? ''}
+              value={formatOnlyNumber(userAccount.loyalty_points ?? 0)}
               sx={defaultSx}
               size={defaultSize}
               disabled
