@@ -6,6 +6,7 @@ import { useIsMobile } from 'hooks';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import {
+  DATE_RANGE_TYPES,
   FilterKeys,
   LOYALTY_TYPES,
   defaultDateFormat,
@@ -118,7 +119,8 @@ const LoyaltyStatistics = () => {
       loyalty_id: idLoyalty,
       sort: sortId,
       start_date,
-      end_date
+      end_date,
+      key_date: DATE_RANGE_TYPES.FROM_TO
     };
 
     localStorage.setItem(FilterKeys.Users, JSON.stringify(params));

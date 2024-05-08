@@ -334,6 +334,13 @@ const Account = () => {
     const dataFilterParse = JSON.parse(dataFilter);
     const params = { ...defaultValues, ...dataFilterParse };
     if (dataFilterParse) {
+      setRangeDate({
+        ...defaultRangeDate,
+        error: false,
+        keyDate: dataFilterParse.key_date,
+        beginDate: dataFilterParse.start_date,
+        endDate: dataFilterParse.end_date
+      });
       fetchUsers(params, dataFilterParse?.offset, dataFilterParse?.limit);
       reset(params);
     }
