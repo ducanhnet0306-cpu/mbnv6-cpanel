@@ -488,40 +488,37 @@ const Account = () => {
     );
   };
 
+  const renderPhone = row => {
+    return (
+      <Button
+        sx={{
+          backgroundColor: 'transparent',
+          '&.MuiButton-root:hover': {
+            backgroundColor: 'transparent'
+          },
+          minHeight: 0,
+          minWidth: 0,
+          padding: 0,
+          textTransform: 'capitalize'
+        }}
+        disableRipple={true}
+        onClick={() => linkToLoginInfo(row)}
+      >
+        {row.phone ? <div>{row.phone}</div> : <font color="red">Chưa có</font>}
+      </Button>
+    );
+  };
+
   const titles = [
     {
       id: 'phone',
       label: 'Điện thoại',
-      render: row => {
-        return (
-          <Button
-            sx={{
-              backgroundColor: 'transparent',
-              '&.MuiButton-root:hover': {
-                backgroundColor: 'transparent'
-              },
-              minHeight: 0,
-              minWidth: 0,
-              padding: 0,
-              textTransform: 'capitalize'
-            }}
-            disableRipple={true}
-            onClick={() => linkToLoginInfo(row)}
-          >
-            {row.phone ? (
-              <div>{row.phone}</div>
-            ) : (
-              <font color="red">Chưa có</font>
-            )}
-          </Button>
-        );
-      }
+      render: row => renderPhone(row)
     },
     { id: 'full_name', label: 'Tên tài khoản' },
     {
       id: 'loyalty_id',
       label: 'Hạng',
-
       render: item => getLoyaltyType(item.account_loyalty_id)
     },
     {
@@ -571,30 +568,7 @@ const Account = () => {
       label: 'Điện thoại',
       id: 'phone',
       minWidth: 120,
-      render: row => {
-        return (
-          <Button
-            sx={{
-              backgroundColor: 'transparent',
-              '&.MuiButton-root:hover': {
-                backgroundColor: 'transparent'
-              },
-              minHeight: 0,
-              minWidth: 0,
-              padding: '5px',
-              textTransform: 'capitalize'
-            }}
-            disableRipple={true}
-            onClick={() => linkToLoginInfo(row)}
-          >
-            {row.phone ? (
-              <div>{row.phone}</div>
-            ) : (
-              <font color="red">Chưa có</font>
-            )}
-          </Button>
-        );
-      }
+      render: row => renderPhone(row)
     },
     { label: 'Tên tài khoản', id: 'full_name', minWidth: 120 },
 
