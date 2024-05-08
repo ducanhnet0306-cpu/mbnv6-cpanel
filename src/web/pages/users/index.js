@@ -94,7 +94,8 @@ const dateTypes = [
   { label: 'Ngày tạo', value: 'created' },
   { label: 'Ngày cập nhật', value: 'updated' },
   { label: 'Ngày công việc', value: 'job' },
-  { label: 'Ngày hết hạn', value: 'expired' }
+  { label: 'Ngày hết hạn', value: 'expired' },
+  { label: 'Ngày Review', value: 'review' }
 ];
 
 const manageTypes = [
