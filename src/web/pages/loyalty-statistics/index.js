@@ -230,7 +230,7 @@ const LoyaltyStatistics = () => {
     const { first, second } = date;
     const firstRank = formatDateTime(first, defaultDateFormat);
     const secondRank = formatDateTime(second, defaultDateFormat);
-    return `Kỳ xếp hạng : từ ${firstRank} đến ${secondRank}`;
+    return `Kỳ xếp hạng: từ ${firstRank} đến ${secondRank}`;
   };
 
   const renderToUsers = (rank, idLoyalty, userId) => {
