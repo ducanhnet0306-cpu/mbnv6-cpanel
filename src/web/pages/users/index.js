@@ -59,6 +59,7 @@ import { ChangeUserType } from 'components/users/change-user-type';
 import RenderCardMobile from 'components/common/card-design';
 import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
 import FilterButton from 'components/common/filter-button';
+import styled from 'styled-components';
 
 const defaultSize = 'small';
 const defaultSx = { width: 300, background: 'white' };
@@ -159,6 +160,11 @@ const defaultValues = {
   loyalty_id: loyaltyTypes[0].value,
   sort: sortTypes[0].value
 };
+
+const CssText = styled.div`
+  max-width: ${props => (props.ismobile ? 160 : 200)}px;
+  overflow-wrap: break-word;
+`;
 
 const Account = () => {
   const [openFilterModal, setOpenFilterModal] = useState(false);
@@ -515,18 +521,20 @@ const Account = () => {
       label: 'Điện thoại',
       render: row => renderPhone(row)
     },
-    { id: 'full_name', label: 'Tên tài khoản' },
+    {
+      id: 'full_name',
+      label: 'Tên tài khoản',
+      render: row => (
+        <CssText ismobile={isMobile && 'ismobile'}>
+          {row.full_name ?? ''}
+        </CssText>
+      )
+    },
     {
       id: 'loyalty_id',
       label: 'Hạng',
+      minWidth: 115,
       render: item => getLoyaltyType(item.account_loyalty_id)
-    },
-    {
-      label: 'Email',
-      id: 'email',
-      render: item => {
-        return <>{item.email ?? ''}</>;
-      }
     },
     {
       label: 'Ngày hết hạn',
@@ -570,21 +578,23 @@ const Account = () => {
       minWidth: 120,
       render: row => renderPhone(row)
     },
-    { label: 'Tên tài khoản', id: 'full_name', minWidth: 120 },
+    {
+      label: 'Tên tài khoản',
+      id: 'full_name',
+      render: row => (
+        <CssText ismobile={isMobile && 'ismobile'}>
+          {row.full_name ?? ''}
+        </CssText>
+      )
+    },
 
     {
       label: 'Hạng',
       id: 'account_loyalty_id',
-      minWidth: 100,
+      minWidth: 115,
       render: item => getLoyaltyType(item.account_loyalty_id)
     },
-    {
-      label: 'Email',
-      id: 'email',
-      render: item => {
-        return <>{item.email ?? ''}</>;
-      }
-    },
+
     {
       label: 'Ngày hết hạn',
       id: 'account_expired_at',
