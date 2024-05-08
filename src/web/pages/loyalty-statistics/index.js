@@ -272,7 +272,9 @@ const LoyaltyStatistics = () => {
       label: 'Tổng cộng',
       minWidth: 120,
       align: 'center',
-      render: row => <div>{formatOnlyNumber(row?.total_rank ?? 0)}</div>
+      render: row => {
+        return <>{renderToUsers(row?.total_rank, 0, row?.user_id)}</>;
+      }
     }
   ];
 
