@@ -109,12 +109,16 @@ const LoyaltyStatistics = () => {
    */
   const valuesSetDataLocal = (idLoyalty, userId) => {
     let params = {};
+
+    const { start_date, end_date } = getDateValue(rankingPeriodCurrent);
     params = {
       offset: 0,
       limit: defaultLimit,
       manage_by: userId,
       loyalty_id: idLoyalty,
-      sort: sortId
+      sort: sortId,
+      start_date,
+      end_date
     };
 
     localStorage.setItem(FilterKeys.Users, JSON.stringify(params));
@@ -144,7 +148,6 @@ const LoyaltyStatistics = () => {
 
   const fetchData = (data, offset, limit) => {
     setValue('offset', offset ?? 0);
-
     let params = {
       ...data,
       offset,
@@ -238,6 +241,24 @@ const LoyaltyStatistics = () => {
     return `Kỳ xếp hạng: từ ${firstRank} đến ${secondRank}`;
   };
 
+  /**
+   *
+   * @param {*} value
+   * @returns start_date, end_date with value
+   */
+  const getDateValue = value => {
+    const dates = value;
+    const regex = /\b(\d{2}\/\d{2}\/\d{4})\b/g;
+    const datesRegex = dates.match(regex);
+    const start_date = reverseDate(datesRegex[0]);
+    const end_date = reverseDate(datesRegex[1]);
+    return { start_date, end_date };
+  };
+
+  const reverseDate = date => {
+    return date.split('/').reverse().join('-');
+  };
+
   const renderToUsers = (rank, idLoyalty, userId) => {
     return (
       <Button
@@ -273,7 +294,7 @@ const LoyaltyStatistics = () => {
         align: 'center',
         render: row => {
           const value = `rank_${item.value}`;
-          return <>{renderToUsers(row[value], item.id, row?.user_id)}</>;
+          return <>{renderToUsers(row[value], item.id, +row?.manage_by)}</>;
         }
       })))(),
     {
@@ -282,7 +303,7 @@ const LoyaltyStatistics = () => {
       minWidth: 120,
       align: 'center',
       render: row => {
-        return <>{renderToUsers(row?.total_rank, 0, row?.user_id)}</>;
+        return <>{renderToUsers(row?.total_rank, 0, +row?.manage_by)}</>;
       }
     }
   ];
