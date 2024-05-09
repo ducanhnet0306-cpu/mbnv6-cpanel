@@ -334,14 +334,19 @@ const Account = () => {
   useEffect(() => {
     const dataFilter = localStorage.getItem(FilterKeys.Users);
     const dataFilterParse = JSON.parse(dataFilter);
-    const params = { ...defaultValues, ...dataFilterParse };
+
+    let values = defaultValues;
+    values = {
+      ...values,
+      start_date: defaultRangeDate.beginDate,
+      end_date: defaultRangeDate.endDate,
+      key_date: defaultRangeDate.keyDate
+    };
+
+    const params = { ...values, ...dataFilterParse };
     if (dataFilterParse) {
       setRangeDate({
-        ...defaultRangeDate,
-        error: false,
-        keyDate: dataFilterParse.key_date,
-        beginDate: dataFilterParse.start_date,
-        endDate: dataFilterParse.end_date
+        ...defaultRangeDate
       });
       fetchUsers(params, dataFilterParse?.offset, dataFilterParse?.limit);
       reset(params);
