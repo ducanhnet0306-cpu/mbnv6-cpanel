@@ -112,10 +112,9 @@ const LoyaltyStatistics = () => {
     params = {
       offset: 0,
       limit: defaultLimit,
-      manage_by: userId,
+      manage_by: userId === 0 ? -1 : userId,
       loyalty_id: idLoyalty,
-      sort: sortId,
-      manage_type: 'not_manage'
+      sort: sortId
     };
 
     localStorage.setItem(FilterKeys.Users, JSON.stringify(params));
