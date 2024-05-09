@@ -120,7 +120,8 @@ const LoyaltyStatistics = () => {
       sort: sortId,
       start_date,
       end_date,
-      key_date: DATE_RANGE_TYPES.FROM_TO
+      key_date: DATE_RANGE_TYPES.FROM_TO,
+      manage_type: 'not_manage'
     };
 
     localStorage.setItem(FilterKeys.Users, JSON.stringify(params));
