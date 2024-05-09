@@ -60,6 +60,8 @@ import RenderCardMobile from 'components/common/card-design';
 import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
 import FilterButton from 'components/common/filter-button';
 import styled from 'styled-components';
+import { V2IconButton } from 'components/v2/common';
+import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 
 const defaultSize = 'small';
 const defaultSx = { width: 300, background: 'white' };
@@ -454,6 +456,10 @@ const Account = () => {
     return buttons;
   };
 
+  const copyToClipboard = phone => {
+    navigator.clipboard.writeText(phone);
+  };
+
   const renderButtonFunction = row => {
     return (
       <Stack
@@ -503,22 +509,34 @@ const Account = () => {
 
   const renderPhone = row => {
     return (
-      <Button
-        sx={{
-          backgroundColor: 'transparent',
-          '&.MuiButton-root:hover': {
-            backgroundColor: 'transparent'
-          },
-          minHeight: 0,
-          minWidth: 0,
-          padding: 0,
-          textTransform: 'capitalize'
-        }}
-        disableRipple={true}
-        onClick={() => linkToLoginInfo(row)}
-      >
-        {row.phone ? <div>{row.phone}</div> : <font color="red">Chưa có</font>}
-      </Button>
+      <Stack direction={'row'} spacing={1}>
+        <Button
+          sx={{
+            backgroundColor: 'transparent',
+            '&.MuiButton-root:hover': {
+              backgroundColor: 'transparent'
+            },
+            minHeight: 0,
+            minWidth: 0,
+            padding: 0,
+            textTransform: 'capitalize'
+          }}
+          disableRipple={true}
+          onClick={() => linkToLoginInfo(row)}
+        >
+          {row.phone ? (
+            <div>{row.phone}</div>
+          ) : (
+            <font color="red">Chưa có</font>
+          )}
+        </Button>
+        {row?.phone && (
+          <V2IconButton
+            onClick={() => copyToClipboard(row.phone)}
+            icon={<ContentCopyIcon />}
+          />
+        )}
+      </Stack>
     );
   };
 
