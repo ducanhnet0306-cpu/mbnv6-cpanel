@@ -157,7 +157,10 @@ const Agent = () => {
   const [valueForFilterLocation, setValueForFilterLocation] =
     useState(undefined);
   const [valueForFilterNVCS, setValueForFilterNVCS] = useState(undefined);
-  const { compactCpanels } = useSelector(state => state.user);
+  const {
+    compactCpanels,
+    self: { id: user_id, is_operator }
+  } = useSelector(state => state.user);
 
   const [openConfirmDelete, setOpenConfirmDelete] = useState(false);
   const [openConfirmReview, setOpenConfirmReview] = useState(false);
@@ -197,12 +200,13 @@ const Agent = () => {
 
     // set default for filters
     if (useDefault) {
-      // setValue('manage_by',0);
+      const manageValue = watch('manage_by');
       params = {
         ...defaultValues,
         start_date: defaultRangeDate.beginDate,
         end_date: defaultRangeDate.endDate,
-        key_date: defaultRangeDate.keyDate
+        key_date: defaultRangeDate.keyDate,
+        manage_by: !is_operator ? manageValue : defaultValues.manage_by
       };
       setRangeDate(defaultRangeDate);
       reset(params);
@@ -251,13 +255,19 @@ const Agent = () => {
 
   let cityItems = cities || [];
   useEffect(() => {
-    if (cities.length > 0) {
+    if (cities?.length > 0) {
       let city = cities.find(city => city.id === getValues('city_id'));
       setValueForFilterLocation(city !== undefined ? city : defaultCity[0]);
     } else {
       setValueForFilterLocation(defaultCity[0]);
     }
   }, [cities, watch('city_id')]);
+
+  useEffect(() => {
+    let compact = compactCpanels.find(compact => compact.id === user_id);
+    setValueForFilterNVCS(compact ? compact : defaultCompact[0]);
+    setValue('manage_by', compact ? compact.id : 0);
+  }, []);
 
   let compacts = compactCpanels || [];
   useEffect(() => {
@@ -330,6 +340,18 @@ const Agent = () => {
       dataFilter = parse(location.hash, { parseNumbers: false });
     } else {
       dataFilter = JSON.parse(localStorage.getItem(FilterKeys.Agents));
+    }
+
+    dataFilter = {
+      ...dataFilter,
+      manage_by: !is_operator
+        ? user_id
+        : user_id
+        ? user_id
+        : defaultValues.manage_by
+    };
+    if (!is_operator) {
+      setValue('manage_by', user_id || 0);
     }
 
     if (dataFilter) {
@@ -712,6 +734,7 @@ const Agent = () => {
                 setValue('manage_by', newCompactCpanels.id);
               }
             }}
+            disabled={!is_operator}
           />
         )}
 
