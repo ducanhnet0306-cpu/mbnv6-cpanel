@@ -109,23 +109,22 @@ export const StatisticAgent = ({ agent, open, handleClose }) => {
             </CollapseListItem>
           </CollapseList>
 
-          <CollapseList title="Thông tin hoa hồng" maxWidth={collapseWidth}>
-            <StatisticComissionTable
-              data={[
-                {
-                  ...curMonthCommission,
-                  key: 1,
-                  month: formatDateTime(today, commissionFormatDate)
-                },
-                {
-                  ...lastMonthCommission,
-                  key: 2,
-                  month: formatDateTime(lastMonth, commissionFormatDate)
-                }
-              ]}
-            />
-          </CollapseList>
-
+          {/* <CollapseList title="Thông tin hoa hồng" maxWidth={collapseWidth}>
+              <StatisticComissionTable
+                data={[
+                  {
+                    ...curMonthCommission,
+                    key: 1,
+                    month: formatDateTime(today, commissionFormatDate)
+                  },
+                  {
+                    ...lastMonthCommission,
+                    key: 2,
+                    month: formatDateTime(lastMonth, commissionFormatDate)
+                  }
+                ]}
+              />
+            </CollapseList> */}
           <CollapseList title="Thông tin tài khoản" maxWidth={collapseWidth}>
             <CollapseListItem>
               <DataDisplay
