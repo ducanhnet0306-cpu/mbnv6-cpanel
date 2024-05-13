@@ -324,3 +324,91 @@ export const getBirthYears = () => {
   }
   return ages;
 };
+
+// Date
+const today = new Date();
+export const getBeforeDate = day => {
+  return new Date().getTime() - parseInt(day) * 24 * 60 * 60 * 1000;
+};
+
+export const getAfterDate = day => {
+  return new Date().getTime() + parseInt(day) * 24 * 60 * 60 * 1000;
+};
+
+export const getWeekAgo = dayCurrent => {
+  switch (dayCurrent) {
+    case 0: {
+      return { monday: getBeforeDate(13), sunday: getBeforeDate(7) };
+    }
+    case 1: {
+      return { monday: getBeforeDate(7), sunday: getBeforeDate(1) };
+    }
+    case 2: {
+      return { monday: getBeforeDate(8), sunday: getBeforeDate(2) };
+    }
+    case 3: {
+      return { monday: getBeforeDate(9), sunday: getBeforeDate(3) };
+    }
+    case 4: {
+      return { monday: getBeforeDate(10), sunday: getBeforeDate(4) };
+    }
+    case 5: {
+      return { monday: getBeforeDate(11), sunday: getBeforeDate(5) };
+    }
+    case 6: {
+      return { monday: getBeforeDate(13), sunday: getBeforeDate(6) };
+    }
+  }
+};
+
+export const getWeekCurrent = dayCurrent => {
+  switch (dayCurrent) {
+    case 0: {
+      return { monday: getBeforeDate(6), sunday: today };
+    }
+    case 1: {
+      return { monday: today, sunday: getAfterDate(6) };
+    }
+    case 2: {
+      return { monday: getBeforeDate(1), sunday: getAfterDate(5) };
+    }
+    case 3: {
+      return { monday: getBeforeDate(2), sunday: getAfterDate(4) };
+    }
+    case 4: {
+      return { monday: getBeforeDate(3), sunday: getAfterDate(3) };
+    }
+    case 5: {
+      return { monday: getBeforeDate(4), sunday: getAfterDate(2) };
+    }
+    case 6: {
+      return { monday: getBeforeDate(5), sunday: getAfterDate(1) };
+    }
+  }
+};
+
+export const getWeekAfter = dayCurrent => {
+  switch (dayCurrent) {
+    case 0: {
+      return { monday: getAfterDate(1), sunday: getAfterDate(7) };
+    }
+    case 1: {
+      return { monday: getAfterDate(7), sunday: getAfterDate(13) };
+    }
+    case 2: {
+      return { monday: getAfterDate(6), sunday: getAfterDate(12) };
+    }
+    case 3: {
+      return { monday: getAfterDate(5), sunday: getAfterDate(11) };
+    }
+    case 4: {
+      return { monday: getAfterDate(4), sunday: getAfterDate(10) };
+    }
+    case 5: {
+      return { monday: getAfterDate(3), sunday: getAfterDate(9) };
+    }
+    case 6: {
+      return { monday: getAfterDate(2), sunday: getAfterDate(8) };
+    }
+  }
+};

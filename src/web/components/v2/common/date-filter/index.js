@@ -19,7 +19,13 @@ import {
   lastDayLastMonth,
   firstDay2MonthsAgo,
   lastDay2MonthsAgo,
-  sevenDaysAgo
+  sevenDaysAgo,
+  tomorrow,
+  weekAgo,
+  weekCurrent,
+  weekAfter,
+  sevenDaysAfter,
+  thirtyDaysAfter
 } from './date';
 import { resources } from 'resources';
 import { CssSelect, CssTextField } from './style';
@@ -50,27 +56,67 @@ const dateOptions = [
     }
   },
   {
+    key: DATE_RANGE_TYPES.TOMORROW,
+    text: 'Ngày mai',
+    range: {
+      beginDate: new Date(tomorrow),
+      endDate: new Date(tomorrow)
+    }
+  },
+  {
+    key: DATE_RANGE_TYPES.WEEK_AGO,
+    text: 'Tuần trước',
+    range: {
+      beginDate: new Date(weekAgo().monday),
+      endDate: new Date(weekAgo().sunday)
+    }
+  },
+  {
+    key: DATE_RANGE_TYPES.WEEK_CURRENT,
+    text: 'Tuần này',
+    range: {
+      beginDate: new Date(weekCurrent().monday),
+      endDate: new Date(weekCurrent().sunday)
+    }
+  },
+  {
+    key: DATE_RANGE_TYPES.WEEK_AFTER,
+    text: 'Tuần sau',
+    range: {
+      beginDate: new Date(weekAfter().monday),
+      endDate: new Date(weekAfter().sunday)
+    }
+  },
+  {
     key: DATE_RANGE_TYPES.SEVEN_DAYS,
-    text: 'Trong vòng 7 ngày',
+    text: 'Trước 7 ngày',
     range: {
       beginDate: new Date(sevenDaysAgo),
       endDate: new Date()
     }
   },
   {
-    key: DATE_RANGE_TYPES.TEN_DAYS,
-    text: 'Trong vòng 10 ngày',
+    key: DATE_RANGE_TYPES.SEVEN_DAYS_AFTER,
+    text: 'Sau 7 ngày',
     range: {
-      beginDate: new Date(tenDaysAgo),
-      endDate: new Date()
+      beginDate: new Date(),
+      endDate: new Date(sevenDaysAfter)
     }
   },
   {
     key: DATE_RANGE_TYPES.THIRTY_DAYS,
-    text: 'Trong vòng 30 ngày',
+    text: 'Trước 30 ngày',
     range: {
       beginDate: new Date(thirtyDaysAgo),
       endDate: new Date()
+    }
+  },
+  {
+    key: DATE_RANGE_TYPES.THIRTY_DAYS_AFTER,
+    text: 'Sau 30 ngày',
+    range: {
+      beginDate: new Date(),
+      endDate: new Date(thirtyDaysAfter)
     }
   },
   {
