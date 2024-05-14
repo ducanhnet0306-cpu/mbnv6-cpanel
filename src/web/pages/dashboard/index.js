@@ -13,7 +13,7 @@ import {
   Typography
 } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
-import { SiteIds, defaultDateFormat, formatDateTime } from 'utils';
+import { SiteIds } from 'utils';
 import {
   leadsAction,
   statTypeAction,
@@ -22,14 +22,16 @@ import {
 } from 'redux/actions';
 import { useRouter } from 'next/router';
 import { stringify } from 'query-string';
-import AccountCircleIcon from '@mui/icons-material/AccountCircle';
 import styled from 'styled-components';
 import VerifiedIcon from '@mui/icons-material/Verified';
 import WorkIcon from '@mui/icons-material/Work';
 import ArrowForwardIosIcon from '@mui/icons-material/ArrowForwardIos';
 import { useIsMobile } from 'hooks';
+import { device } from 'styles/break-points';
 
 const AccountWarm = 13;
+const AccountExpired = 14;
+const AccountManagedBy = 15;
 const AccountT1 = 36;
 
 const ListTitle = styled(ListItemButton)`
@@ -43,6 +45,10 @@ const ListTitle = styled(ListItemButton)`
 const FontStyle = styled(Typography)`
   font-size: 1rem;
   font-weight: 600;
+
+  ${device.down.md`
+    font-size: 0.9rem;
+  `}
 `;
 
 const TableCellStyle = styled(TableCell)`
@@ -159,24 +165,34 @@ const Dashboard = () => {
   };
 
   const TableDesign = ({ title, data }) => {
+    const isMobile = useIsMobile();
+
     return (
-      <>
+      <Stack>
         <Stack
           direction="row"
-          pl={4}
+          pl={isMobile ? 2 : 4}
           pt={1}
-          spacing={2}
+          spacing={1}
           alignItems="center"
           key={title}
         >
           <FontStyle>{title}</FontStyle>
 
-          {data[0].stat_type_id == AccountWarm ? (
-            <IconButton onClick={() => handleClick('warm-up')}>
+          {data[0].stat_type_id == AccountT1 ? (
+            <IconButton onClick={() => handleClick('service-offer')}>
               <ArrowForwardIosIcon />
             </IconButton>
-          ) : data[0].stat_type_id == AccountT1 ? (
-            <IconButton onClick={() => handleClick('service-offer')}>
+          ) : data[0].stat_type_id == AccountExpired ? (
+            <IconButton onClick={() => handleClick('expired')}>
+              <ArrowForwardIosIcon />
+            </IconButton>
+          ) : data[0].stat_type_id == AccountManagedBy ? (
+            <IconButton onClick={() => handleClick('managed-by')}>
+              <ArrowForwardIosIcon />
+            </IconButton>
+          ) : data[0].stat_type_id == AccountWarm ? (
+            <IconButton onClick={() => handleClick('warm-up')}>
               <ArrowForwardIosIcon />
             </IconButton>
           ) : (
@@ -184,7 +200,7 @@ const Dashboard = () => {
           )}
         </Stack>
 
-        <Stack ml={6} mr={2} pb={1}>
+        <Stack ml={isMobile ? 2 : 6} mr={2} pb={1}>
           <TableContainer>
             <Table>
               <TableHead>
@@ -193,8 +209,9 @@ const Dashboard = () => {
                   <TableCellStyle>Số tài khoản đã làm</TableCellStyle>
                 ) : result?.is_sales_account ? (
                   <>
-                    <TableCellStyle>Số tài khoản chưa làm</TableCellStyle>
-                    <TableCellStyle>Tổng tài khoản</TableCellStyle>
+                    <TableCellStyle>Tổng khách</TableCellStyle>
+                    <TableCellStyle>Đã làm</TableCellStyle>
+                    <TableCellStyle>Chưa làm</TableCellStyle>
                   </>
                 ) : (
                   ''
@@ -208,10 +225,13 @@ const Dashboard = () => {
                     <TableCell align="center">{item.quantity}</TableCell>
                   ) : result?.is_sales_account ? (
                     <>
-                      <TableCell align="center">{item.quantity}</TableCell>
                       <TableCell align="center">
                         {item.quantity_total}
                       </TableCell>
+                      <TableCell align="center">
+                        {item.quantity_completed}
+                      </TableCell>
+                      <TableCell align="center">{item.quantity}</TableCell>
                     </>
                   ) : (
                     ''
@@ -221,72 +241,54 @@ const Dashboard = () => {
             </Table>
           </TableContainer>
         </Stack>
-      </>
+      </Stack>
     );
   };
 
   return (
     <Stack spacing={2} direction={isMobile ? 'column' : 'row'} height={'auto'}>
       {/** Information */}
-      <Stack width={!isMobile ? '35%' : '100%'}>
-        <Stack sx={{ background: 'white', borderRadius: '10px', boxShadow: 3 }}>
-          <List disablePadding>
-            <ListTitle>
-              <AccountCircleIcon sx={{ mr: 1 }} />
+      <Stack width={isMobile ? '100%' : '60%'}>
+        <ListTitle>
+          <WorkIcon sx={{ mr: 1 }} />
+          <ListItemText
+            primary="Công việc đã làm trong 3 ngày"
+            primaryTypographyProps={{
+              fontWeight: 600,
+              fontSize: isMobile ? '16px' : '18px'
+            }}
+          />
 
-              <ListItemText
-                primary="Thông tin nhân viên"
-                primaryTypographyProps={{ fontWeight: 600, fontSize: '18px' }}
-              />
-            </ListTitle>
-
-            <Stack direction="row" ml={4} mr={2} justifyContent="space-between">
-              <Stack>
-                <Typography variant="subtitle1">
-                  Tên: {result?.full_name}
-                </Typography>
-                <Typography variant="subtitle1">Mã: {result?.code} </Typography>
-              </Stack>
-
-              <Stack>
-                <Typography variant="subtitle1">
-                  Số điện thoại: {result?.phone}
-                </Typography>
-                <Typography variant="subtitle1">
-                  Ngày vào làm:{' '}
-                  {formatDateTime(result?.created, defaultDateFormat)}
-                </Typography>
-              </Stack>
-            </Stack>
-          </List>
-        </Stack>
+          {result?.is_sales_lead && (
+            <IconButton onClick={() => handleClick('task-quantity')}>
+              <ArrowForwardIosIcon />
+            </IconButton>
+          )}
+        </ListTitle>
 
         {Object.entries(statStaffs).length > 0 && (
           <Stack
-            mt={2}
-            sx={{ background: 'white', borderRadius: '10px', boxShadow: 3 }}
+            direction="row"
+            sx={{
+              background: 'white',
+              borderBottomLeftRadius: '10px',
+              borderBottomRightRadius: '10px',
+              boxShadow: 3
+            }}
+            flexWrap={'wrap'}
           >
-            <List disablePadding>
-              <ListTitle>
-                <WorkIcon sx={{ mr: 1 }} />
-
-                <ListItemText
-                  primary="Công việc đã làm trong 7 ngày"
-                  primaryTypographyProps={{
-                    fontWeight: 600,
-                    fontSize: '18px'
-                  }}
-                />
-
-                {result?.is_sales_lead && (
-                  <IconButton onClick={() => handleClick('task-quantity')}>
-                    <ArrowForwardIosIcon />
-                  </IconButton>
-                )}
-              </ListTitle>
-              {Object.entries(statStaffs).map(([key, value]) => {
-                return <TableDesign title={key} data={value} />;
-              })}
+            <List
+              disablePadding
+              style={{
+                display: 'flex',
+                flexDirection: 'row',
+                flexWrap: 'wrap',
+                justifyContent: 'space-evenly'
+              }}
+            >
+              {Object.entries(statStaffs).map(([key, value]) => (
+                <TableDesign title={key} data={value} />
+              ))}
             </List>
           </Stack>
         )}
@@ -346,9 +348,6 @@ const Dashboard = () => {
           </Stack>
         )}
       </Stack>
-
-      {/** Anything else */}
-      <Stack width={!isMobile ? '65%' : '100%'}></Stack>
     </Stack>
   );
 };
