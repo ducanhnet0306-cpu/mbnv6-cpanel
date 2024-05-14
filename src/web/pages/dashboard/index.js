@@ -29,10 +29,12 @@ import ArrowForwardIosIcon from '@mui/icons-material/ArrowForwardIos';
 import { useIsMobile } from 'hooks';
 import { device } from 'styles/break-points';
 
-const AccountWarm = 13;
-const AccountExpired = 14;
-const AccountManagedBy = 15;
-const AccountT1 = 36;
+const AccountStatisticInfo = {
+  13: 'warm-up',
+  14: 'expired',
+  15: 'managed-by',
+  36: 'service-offer'
+};
 
 const ListTitle = styled(ListItemButton)`
   padding-top: 0;
@@ -130,16 +132,21 @@ const Dashboard = () => {
     dispatch(leadsAction.getStatusStatistics.request());
   }, []);
 
-  const handleClick = (type, statusId) => {
+  const handleClick = (type, statusId, idx = 0) => {
     if (type == 'warm-up') {
       router.push({
         pathname: '/users',
-        hash: stringify({ warm_up: true })
+        hash: stringify({ warm_up: true, order: idx })
       });
     } else if (type == 'service-offer') {
       router.push({
         pathname: '/users',
         hash: stringify({ service_offer: true })
+      });
+    } else if (type == 'managed-by') {
+      router.push({
+        pathname: '/users',
+        hash: stringify({ managed_by: true, order: idx + 1 })
       });
     } else if (type == 'sales-lead') {
       router.push({
@@ -178,26 +185,6 @@ const Dashboard = () => {
           key={title}
         >
           <FontStyle>{title}</FontStyle>
-
-          {data[0].stat_type_id == AccountT1 ? (
-            <IconButton onClick={() => handleClick('service-offer')}>
-              <ArrowForwardIosIcon />
-            </IconButton>
-          ) : data[0].stat_type_id == AccountExpired ? (
-            <IconButton onClick={() => handleClick('expired')}>
-              <ArrowForwardIosIcon />
-            </IconButton>
-          ) : data[0].stat_type_id == AccountManagedBy ? (
-            <IconButton onClick={() => handleClick('managed-by')}>
-              <ArrowForwardIosIcon />
-            </IconButton>
-          ) : data[0].stat_type_id == AccountWarm ? (
-            <IconButton onClick={() => handleClick('warm-up')}>
-              <ArrowForwardIosIcon />
-            </IconButton>
-          ) : (
-            ''
-          )}
         </Stack>
 
         <Stack ml={isMobile ? 2 : 6} mr={2} pb={1}>
@@ -212,14 +199,15 @@ const Dashboard = () => {
                     <TableCellStyle>Tổng khách</TableCellStyle>
                     <TableCellStyle>Đã làm</TableCellStyle>
                     <TableCellStyle>Chưa làm</TableCellStyle>
+                    <TableCellStyle></TableCellStyle>
                   </>
                 ) : (
                   ''
                 )}
               </TableHead>
 
-              {data.map(item => (
-                <TableBody>
+              {data.map((item, idx) => (
+                <TableBody key={idx}>
                   <TableCell align="center">{item.stat_time_display}</TableCell>
                   {result?.is_sales_lead ? (
                     <TableCell align="center">{item.quantity}</TableCell>
@@ -232,6 +220,19 @@ const Dashboard = () => {
                         {item.quantity_completed}
                       </TableCell>
                       <TableCell align="center">{item.quantity}</TableCell>
+                      <TableCell>
+                        <IconButton
+                          onClick={() =>
+                            handleClick(
+                              AccountStatisticInfo[item.stat_type_id],
+                              0,
+                              idx
+                            )
+                          }
+                        >
+                          <ArrowForwardIosIcon />
+                        </IconButton>
+                      </TableCell>
                     </>
                   ) : (
                     ''
@@ -286,8 +287,8 @@ const Dashboard = () => {
                 justifyContent: 'space-evenly'
               }}
             >
-              {Object.entries(statStaffs).map(([key, value]) => (
-                <TableDesign title={key} data={value} />
+              {Object.entries(statStaffs).map(([key, value], idx) => (
+                <TableDesign key={idx} title={key} data={value} />
               ))}
             </List>
           </Stack>

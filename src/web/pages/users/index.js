@@ -31,7 +31,8 @@ import {
   DeviceWidth,
   FilterKeys,
   LOYALTY_TYPES,
-  getLoyaltyType
+  getLoyaltyType,
+  getBeforeDate
 } from 'utils';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Controller, useForm } from 'react-hook-form';
@@ -212,9 +213,12 @@ const Account = () => {
     mode: 'onBlur'
   });
 
-  const { warm_up, service_offer, phone } = parse(location.hash, {
-    parseBooleans: true
-  });
+  const { warm_up, service_offer, managed_by, phone, order } = parse(
+    location.hash,
+    {
+      parseBooleans: true
+    }
+  );
 
   const fetchUsers = (params, offset, limit) => {
     params.offset = offset;
@@ -272,22 +276,31 @@ const Account = () => {
       manage_by: manageBy,
       date_type: dateTypes[3].value,
       job_type: 2,
-      key_date: DATE_RANGE_TYPES.TODAY,
+      key_date:
+        order == 0
+          ? DATE_RANGE_TYPES.TODAY
+          : order == 1
+          ? DATE_RANGE_TYPES.YESTERDAY
+          : DATE_RANGE_TYPES.FROM_TO,
       manage_type: manageTypes[0].value,
-      start_date: formatDateTime(new Date(), dateOnlyFormat),
-      end_date: formatDateTime(new Date(), dateOnlyFormat),
+      start_date: formatDateTime(getBeforeDate(order), dateOnlyFormat),
+      end_date: formatDateTime(getBeforeDate(order), dateOnlyFormat),
       offset: 0,
       limit: defaultLimit
     };
     if (warm_up) {
-      localStorage.setItem(FilterKeys.Users, JSON.stringify(dataFilter));
+      localStorage.setItem(
+        FilterKeys.Users,
+        JSON.stringify({ ...dataFilter, job_type: 2 })
+      );
       setRangeDate({
         error: false,
         keyDate: dataFilter.key_date,
         beginDate: dataFilter.start_date,
         endDate: dataFilter.end_date
       });
-      reset({ ...dataFilter });
+      reset({ ...dataFilter, job_type: 2 });
+      console.log(formatDateTime(getBeforeDate(-1), dateOnlyFormat));
     } else if (service_offer) {
       localStorage.setItem(
         FilterKeys.Users,
@@ -300,6 +313,18 @@ const Account = () => {
         endDate: dataFilter.end_date
       });
       reset({ ...dataFilter, job_type: 1 });
+    } else if (managed_by) {
+      localStorage.setItem(
+        FilterKeys.Users,
+        JSON.stringify({ ...dataFilter, job_type: 4 })
+      );
+      setRangeDate({
+        error: false,
+        keyDate: dataFilter.key_date,
+        beginDate: dataFilter.start_date,
+        endDate: dataFilter.end_date
+      });
+      reset({ ...dataFilter, job_type: 4 });
     } else if (phone) {
       localStorage.setItem(
         FilterKeys.Users,
