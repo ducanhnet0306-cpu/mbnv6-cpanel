@@ -61,6 +61,7 @@ import RenderCardMobile from 'components/common/card-design';
 import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
 import FilterButton from 'components/common/filter-button';
 import styled from 'styled-components';
+import { el } from 'date-fns/locale';
 
 const defaultSize = 'small';
 const defaultSx = { width: 300, background: 'white' };
@@ -213,7 +214,7 @@ const Account = () => {
     mode: 'onBlur'
   });
 
-  const { warm_up, service_offer, managed_by, phone, order } = parse(
+  const { warm_up, service_offer, managed_by, expired, phone, order } = parse(
     location.hash,
     {
       parseBooleans: true
@@ -281,6 +282,8 @@ const Account = () => {
           ? DATE_RANGE_TYPES.TODAY
           : order == 1
           ? DATE_RANGE_TYPES.YESTERDAY
+          : order == -1
+          ? DATE_RANGE_TYPES.TOMORROW
           : DATE_RANGE_TYPES.FROM_TO,
       manage_type: manageTypes[0].value,
       start_date: formatDateTime(getBeforeDate(order), dateOnlyFormat),
@@ -300,7 +303,6 @@ const Account = () => {
         endDate: dataFilter.end_date
       });
       reset({ ...dataFilter, job_type: 2 });
-      console.log(formatDateTime(getBeforeDate(-1), dateOnlyFormat));
     } else if (service_offer) {
       localStorage.setItem(
         FilterKeys.Users,
@@ -325,6 +327,18 @@ const Account = () => {
         endDate: dataFilter.end_date
       });
       reset({ ...dataFilter, job_type: 4 });
+    } else if (expired) {
+      localStorage.setItem(
+        FilterKeys.Users,
+        JSON.stringify({ ...dataFilter, job_type: 3 })
+      );
+      setRangeDate({
+        error: false,
+        keyDate: dataFilter.key_date,
+        beginDate: dataFilter.start_date,
+        endDate: dataFilter.end_date
+      });
+      reset({ ...dataFilter, job_type: 3 });
     } else if (phone) {
       localStorage.setItem(
         FilterKeys.Users,

@@ -148,6 +148,11 @@ const Dashboard = () => {
         pathname: '/users',
         hash: stringify({ managed_by: true, order: idx + 1 })
       });
+    } else if (type == 'expired') {
+      router.push({
+        pathname: '/users',
+        hash: stringify({ expired: true, order: idx - 1 })
+      });
     } else if (type == 'sales-lead') {
       router.push({
         pathname: '/leads',
@@ -250,22 +255,24 @@ const Dashboard = () => {
     <Stack spacing={2} direction={isMobile ? 'column' : 'row'} height={'auto'}>
       {/** Information */}
       <Stack width={isMobile ? '100%' : '60%'}>
-        <ListTitle>
-          <WorkIcon sx={{ mr: 1 }} />
-          <ListItemText
-            primary="Công việc đã làm trong 3 ngày"
-            primaryTypographyProps={{
-              fontWeight: 600,
-              fontSize: isMobile ? '16px' : '18px'
-            }}
-          />
+        {Object.entries(statStaffs).length > 0 && (
+          <ListTitle>
+            <WorkIcon sx={{ mr: 1 }} />
+            <ListItemText
+              primary="Công việc đã làm trong 3 ngày"
+              primaryTypographyProps={{
+                fontWeight: 600,
+                fontSize: isMobile ? '16px' : '18px'
+              }}
+            />
 
-          {result?.is_sales_lead && (
-            <IconButton onClick={() => handleClick('task-quantity')}>
-              <ArrowForwardIosIcon />
-            </IconButton>
-          )}
-        </ListTitle>
+            {result?.is_sales_lead && (
+              <IconButton onClick={() => handleClick('task-quantity')}>
+                <ArrowForwardIosIcon />
+              </IconButton>
+            )}
+          </ListTitle>
+        )}
 
         {Object.entries(statStaffs).length > 0 && (
           <Stack
