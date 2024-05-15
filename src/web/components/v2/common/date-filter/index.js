@@ -6,7 +6,10 @@ import {
   isDateValid,
   DATE_RANGE_TYPES,
   formatDateTime,
-  formatDateTimeSecond
+  formatDateTimeSecond,
+  getWeekAgo,
+  getWeekAfter,
+  getWeekCurrent
 } from 'utils';
 import { MenuItem, InputLabel, FormControl, Stack } from '@mui/material';
 import {
@@ -21,14 +24,14 @@ import {
   lastDay2MonthsAgo,
   sevenDaysAgo,
   tomorrow,
-  weekAgo,
-  weekCurrent,
-  weekAfter,
   sevenDaysAfter,
   thirtyDaysAfter
 } from './date';
 import { resources } from 'resources';
 import { CssSelect, CssTextField } from './style';
+
+const today = new Date();
+const getToday = today.getDay();
 
 const dateOptions = [
   {
@@ -67,24 +70,24 @@ const dateOptions = [
     key: DATE_RANGE_TYPES.WEEK_AGO,
     text: 'Tuần trước',
     range: {
-      beginDate: new Date(weekAgo().monday),
-      endDate: new Date(weekAgo().sunday)
+      beginDate: new Date(getWeekAgo(getToday).monday),
+      endDate: new Date(getWeekAgo(getToday).sunday)
     }
   },
   {
     key: DATE_RANGE_TYPES.WEEK_CURRENT,
     text: 'Tuần này',
     range: {
-      beginDate: new Date(weekCurrent().monday),
-      endDate: new Date(weekCurrent().sunday)
+      beginDate: new Date(getWeekCurrent(getToday).monday),
+      endDate: new Date(getWeekCurrent(getToday).sunday)
     }
   },
   {
     key: DATE_RANGE_TYPES.WEEK_AFTER,
     text: 'Tuần sau',
     range: {
-      beginDate: new Date(weekAfter().monday),
-      endDate: new Date(weekAfter().sunday)
+      beginDate: new Date(getWeekAfter(getToday).monday),
+      endDate: new Date(getWeekAfter(getToday).sunday)
     }
   },
   {

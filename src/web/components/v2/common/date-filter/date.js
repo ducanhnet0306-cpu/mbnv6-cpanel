@@ -1,5 +1,4 @@
 import { endOfDay, startOfDay } from 'date-fns';
-import { getWeekAfter, getWeekAgo, getWeekCurrent } from 'utils';
 
 export const getBeforeDate = day => {
   return new Date().getTime() - parseInt(day) * 24 * 60 * 60 * 1000;
@@ -46,23 +45,6 @@ export const lastDay2MonthsAgo = new Date(
 // Ngày mai
 export const tomorrow = getAfterDate(1);
 
-// Tuần trước
-export const weekAgo = () => {
-  const { monday, sunday } = getWeekAgo(today.getDay());
-  return { monday, sunday };
-};
-
-// Tuần này
-export const weekCurrent = () => {
-  const { monday, sunday } = getWeekCurrent(today.getDay());
-  return { monday, sunday };
-};
-
-// Tuần sau
-export const weekAfter = () => {
-  const { monday, sunday } = getWeekAfter(today.getDay());
-  return { monday, sunday };
-};
 // Sau 7 ngày = (today; today + 6)
 export const sevenDaysAfter = getAfterDate(6);
 // Trước 30 ngày = (today - 29; today)
