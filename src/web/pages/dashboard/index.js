@@ -141,7 +141,7 @@ const Dashboard = () => {
     } else if (type == 'service-offer') {
       router.push({
         pathname: '/users',
-        hash: stringify({ service_offer: true })
+        hash: stringify({ service_offer: true, order: idx })
       });
     } else if (type == 'managed-by') {
       router.push({
