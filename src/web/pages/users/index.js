@@ -144,7 +144,8 @@ const loyaltyTypes = [
 
 const sortTypes = [
   { label: 'Mặc định', value: 1 },
-  { label: 'Thanh toán giảm dần', value: 2 }
+  { label: 'Thanh toán giảm dần', value: 2 },
+  { label: 'Tổng tiền giảm dần', value: 3 }
 ];
 
 const defaultValues = {
@@ -330,7 +331,7 @@ const Account = () => {
     } else if (expired) {
       localStorage.setItem(
         FilterKeys.Users,
-        JSON.stringify({ ...dataFilter, job_type: 3 })
+        JSON.stringify({ ...dataFilter, job_type: 3, sort: 3 })
       );
       setRangeDate({
         error: false,
@@ -338,7 +339,7 @@ const Account = () => {
         beginDate: dataFilter.start_date,
         endDate: dataFilter.end_date
       });
-      reset({ ...dataFilter, job_type: 3 });
+      reset({ ...dataFilter, job_type: 3, sort: 3 });
     } else if (phone) {
       localStorage.setItem(
         FilterKeys.Users,
