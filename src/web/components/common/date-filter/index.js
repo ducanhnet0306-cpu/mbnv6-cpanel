@@ -67,14 +67,6 @@ const dateOptions = [
     }
   },
   {
-    key: DATE_RANGE_TYPES.TODAY,
-    text: 'Hôm nay',
-    range: {
-      beginDate: new Date(),
-      endDate: new Date()
-    }
-  },
-  {
     key: DATE_RANGE_TYPES.YESTERDAY,
     text: 'Hôm qua',
     range: {
@@ -82,6 +74,15 @@ const dateOptions = [
       endDate: new Date(yesterday)
     }
   },
+  {
+    key: DATE_RANGE_TYPES.TODAY,
+    text: 'Hôm nay',
+    range: {
+      beginDate: new Date(),
+      endDate: new Date()
+    }
+  },
+
   {
     key: DATE_RANGE_TYPES.TOMORROW,
     text: 'Ngày mai',
