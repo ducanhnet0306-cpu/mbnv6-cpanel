@@ -6,7 +6,6 @@ import { useIsMobile } from 'hooks';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import {
-  DATE_RANGE_TYPES,
   FilterKeys,
   LOYALTY_TYPES,
   defaultDateFormat,
@@ -110,17 +109,12 @@ const LoyaltyStatistics = () => {
    */
   const valuesSetDataLocal = (idLoyalty, userId) => {
     let params = {};
-
-    const { start_date, end_date } = getDateValue(rankingPeriodCurrent);
     params = {
       offset: 0,
       limit: defaultLimit,
-      manage_by: userId,
+      manage_by: userId === 0 ? -1 : userId,
       loyalty_id: idLoyalty,
-      sort: sortId,
-      start_date,
-      end_date,
-      key_date: DATE_RANGE_TYPES.FROM_TO
+      sort: sortId
     };
 
     localStorage.setItem(FilterKeys.Users, JSON.stringify(params));
@@ -241,26 +235,6 @@ const LoyaltyStatistics = () => {
     const firstRank = formatDateTime(first, defaultDateFormat);
     const secondRank = formatDateTime(second, defaultDateFormat);
     return `Kỳ xếp hạng: từ ${firstRank} đến ${secondRank}`;
-  };
-
-  /**
-   *
-   * @param {*} value
-   * @returns start_date, end_date with value
-   */
-  const getDateValue = value => {
-    const dates = value;
-    console.log('dates >>', dates);
-    const regex = /\b(\d{2}\/\d{2}\/\d{4})\b/g;
-    const datesRegex = dates.match(regex);
-    console.log('datesRegex >>', datesRegex);
-    const start_date = reverseDate(datesRegex[0]);
-    const end_date = reverseDate(datesRegex[1]);
-    return { start_date, end_date };
-  };
-
-  const reverseDate = date => {
-    return date.split('/').reverse().join('-');
   };
 
   const renderToUsers = (rank, idLoyalty, userId) => {

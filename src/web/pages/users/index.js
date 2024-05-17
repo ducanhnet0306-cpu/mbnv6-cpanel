@@ -61,7 +61,8 @@ import RenderCardMobile from 'components/common/card-design';
 import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
 import FilterButton from 'components/common/filter-button';
 import styled from 'styled-components';
-import { el } from 'date-fns/locale';
+import { V2IconButton } from 'components/v2/common';
+import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 
 const defaultSize = 'small';
 const defaultSx = { width: 300, background: 'white' };
@@ -372,14 +373,19 @@ const Account = () => {
   useEffect(() => {
     const dataFilter = localStorage.getItem(FilterKeys.Users);
     const dataFilterParse = JSON.parse(dataFilter);
-    const params = { ...defaultValues, ...dataFilterParse };
+
+    let values = defaultValues;
+    values = {
+      ...values,
+      start_date: defaultRangeDate.beginDate,
+      end_date: defaultRangeDate.endDate,
+      key_date: defaultRangeDate.keyDate
+    };
+
+    const params = { ...values, ...dataFilterParse };
     if (dataFilterParse) {
       setRangeDate({
-        ...defaultRangeDate,
-        error: false,
-        keyDate: dataFilterParse.key_date,
-        beginDate: dataFilterParse.start_date,
-        endDate: dataFilterParse.end_date
+        ...defaultRangeDate
       });
       fetchUsers(params, dataFilterParse?.offset, dataFilterParse?.limit);
       reset(params);
@@ -494,6 +500,10 @@ const Account = () => {
     return buttons;
   };
 
+  const copyToClipboard = phone => {
+    navigator.clipboard.writeText(phone);
+  };
+
   const renderButtonFunction = row => {
     return (
       <Stack
@@ -543,22 +553,34 @@ const Account = () => {
 
   const renderPhone = row => {
     return (
-      <Button
-        sx={{
-          backgroundColor: 'transparent',
-          '&.MuiButton-root:hover': {
-            backgroundColor: 'transparent'
-          },
-          minHeight: 0,
-          minWidth: 0,
-          padding: 0,
-          textTransform: 'capitalize'
-        }}
-        disableRipple={true}
-        onClick={() => linkToLoginInfo(row)}
-      >
-        {row.phone ? <div>{row.phone}</div> : <font color="red">Chưa có</font>}
-      </Button>
+      <Stack direction={'row'} spacing={1}>
+        <Button
+          sx={{
+            backgroundColor: 'transparent',
+            '&.MuiButton-root:hover': {
+              backgroundColor: 'transparent'
+            },
+            minHeight: 0,
+            minWidth: 0,
+            padding: 0,
+            textTransform: 'capitalize'
+          }}
+          disableRipple={true}
+          onClick={() => linkToLoginInfo(row)}
+        >
+          {row.phone ? (
+            <div>{row.phone}</div>
+          ) : (
+            <font color="red">Chưa có</font>
+          )}
+        </Button>
+        {row?.phone && (
+          <V2IconButton
+            onClick={() => copyToClipboard(row.phone)}
+            icon={<ContentCopyIcon />}
+          />
+        )}
+      </Stack>
     );
   };
 
