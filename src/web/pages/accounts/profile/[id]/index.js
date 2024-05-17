@@ -10,7 +10,7 @@ import { device } from 'styles/break-points';
 import styled from 'styled-components';
 import styles from 'styles/home.module.scss';
 import { useRouter } from 'next/router';
-import { user } from 'redux/actions';
+import { userAction } from 'redux/actions';
 import { wrapper } from 'redux/store';
 
 const Container = styled.div`
@@ -65,12 +65,12 @@ Profile.getInitialProps = wrapper.getInitialPageProps(
   store =>
     async ({ query, req }) => {
       if (req) {
-        store.dispatch(user.getById.request({ id: query.id }));
+        store.dispatch(userAction.getById.request({ id: query.id }));
         return {};
       }
 
       console.log('cookie', req.cookies);
-      await store.dispatch(user.getById.request({ id: query.id }));
+      await store.dispatch(userAction.getById.request({ id: query.id }));
       store.dispatch(END);
       await store.sagaTask.toPromise();
       const data = store.getState().user.getById;
