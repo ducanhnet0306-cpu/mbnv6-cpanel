@@ -319,7 +319,7 @@ const Account = () => {
     } else if (managed_by) {
       localStorage.setItem(
         FilterKeys.Users,
-        JSON.stringify({ ...dataFilter, job_type: 4 })
+        JSON.stringify({ ...dataFilter, job_type: 6 })
       );
       setRangeDate({
         error: false,
@@ -327,11 +327,11 @@ const Account = () => {
         beginDate: dataFilter.start_date,
         endDate: dataFilter.end_date
       });
-      reset({ ...dataFilter, job_type: 4 });
+      reset({ ...dataFilter, job_type: 6 });
     } else if (expired) {
       localStorage.setItem(
         FilterKeys.Users,
-        JSON.stringify({ ...dataFilter, job_type: 3, sort: 3 })
+        JSON.stringify({ ...dataFilter, job_type: 5, sort: 3 })
       );
       setRangeDate({
         error: false,
@@ -339,7 +339,7 @@ const Account = () => {
         beginDate: dataFilter.start_date,
         endDate: dataFilter.end_date
       });
-      reset({ ...dataFilter, job_type: 3, sort: 3 });
+      reset({ ...dataFilter, job_type: 5, sort: 3 });
     } else if (phone) {
       localStorage.setItem(
         FilterKeys.Users,
