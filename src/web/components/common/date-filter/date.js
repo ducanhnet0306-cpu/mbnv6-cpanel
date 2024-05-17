@@ -7,6 +7,7 @@ export const getAfterDate = day => {
 };
 
 export const yesterday = getBeforeDate(1);
+export const tenDaysAgo = getBeforeDate(10);
 export const sevenDaysAgo = getBeforeDate(6);
 export const thirtyDaysAgo = getBeforeDate(29);
 

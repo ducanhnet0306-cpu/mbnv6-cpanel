@@ -40,8 +40,7 @@ import {
 import {
   firstDay,
   lastDay,
-  thirtyDaysAgo,
-  weekAgo
+  thirtyDaysAgo
 } from 'components/common/date-filter/date';
 import { Controller, useForm } from 'react-hook-form';
 import FilterButton from 'components/common/filter-button';
@@ -178,9 +177,6 @@ const Leads = () => {
     return () => {
       dispatch(leadsAction.cleanMessage());
     };
-  }, []);
-  useEffect(() => {
-    weekAgo();
   }, []);
 
   //Handle message
