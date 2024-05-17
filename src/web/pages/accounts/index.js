@@ -2,7 +2,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import { useEffect } from 'react';
 import Link from 'next/link';
 import styled from 'styled-components';
-import { user } from 'redux/actions';
+import { userAction } from 'redux/actions';
 import { PrimaryButton } from 'components/common/button';
 import styles from 'styles/home.module.scss';
 import { device } from 'styles/break-points';
@@ -26,7 +26,7 @@ const Account = () => {
   const dispatch = useDispatch();
   const compactCpanels = useSelector(state => state.user.compactCpanels);
   useEffect(() => {
-    dispatch(user.compactCpanels.request());
+    dispatch(userAction.compactCpanels.request());
   }, [dispatch]);
 
   return (

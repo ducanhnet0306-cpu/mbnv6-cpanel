@@ -3,7 +3,7 @@ import { categoryServices, seoTemplateServices } from 'services';
 import { createRequestTypes } from './util-action';
 import { action, utilAction } from '.';
 
-export const singleSeoActions = {
+export const singleSeoTemplateActions = {
   CLEAN_MESSAGE: 'SEO_CLEAN_MESSAGE'
 };
 
@@ -23,7 +23,7 @@ export const seoTemplateAction = {
 
   getPageInitial: { ...createRequestTypes('SEO_GET_PAGE_INITIAL') },
 
-  cleanMessage: () => action(singleSeoActions.CLEAN_MESSAGE, {}),
+  cleanMessage: () => action(singleSeoTemplateActions.CLEAN_MESSAGE, {}),
 
   SHOW_REPORT: 'SEO_SHOW_REPORT',
   showReport: p => action(seoTemplateAction.SHOW_REPORT, { p }),
