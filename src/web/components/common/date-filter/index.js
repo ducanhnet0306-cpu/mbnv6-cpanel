@@ -39,7 +39,6 @@ import {
 } from '@mui/material';
 import {
   yesterday,
-  tenDaysAgo,
   thirtyDaysAgo,
   firstDay,
   lastDay,
@@ -50,12 +49,10 @@ import {
   sevenDaysAgo,
   tomorrow,
   sevenDaysAfter,
-  thirtyDaysAfter
+  thirtyDaysAfter,
+  getToday
 } from './date';
 import { resources } from 'resources';
-
-const today = new Date();
-const getToday = today.getDay();
 
 const dateOptions = [
   {

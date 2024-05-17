@@ -14,7 +14,6 @@ import {
 import { MenuItem, InputLabel, FormControl, Stack } from '@mui/material';
 import {
   yesterday,
-  tenDaysAgo,
   thirtyDaysAgo,
   firstDay,
   lastDay,
@@ -25,13 +24,11 @@ import {
   sevenDaysAgo,
   tomorrow,
   sevenDaysAfter,
-  thirtyDaysAfter
+  thirtyDaysAfter,
+  getToday
 } from './date';
 import { resources } from 'resources';
 import { CssSelect, CssTextField } from './style';
-
-const today = new Date();
-const getToday = today.getDay();
 
 const dateOptions = [
   {
