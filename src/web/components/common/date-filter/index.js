@@ -24,7 +24,10 @@ import {
   isDateValid,
   DATE_RANGE_TYPES,
   formatDateTime,
-  formatDateTimeSecond
+  formatDateTimeSecond,
+  getWeekCurrent,
+  getWeekAfter,
+  getWeekAgo
 } from 'utils';
 import {
   MenuItem,
@@ -36,7 +39,6 @@ import {
 } from '@mui/material';
 import {
   yesterday,
-  tenDaysAgo,
   thirtyDaysAgo,
   firstDay,
   lastDay,
@@ -44,7 +46,11 @@ import {
   lastDayLastMonth,
   firstDay2MonthsAgo,
   lastDay2MonthsAgo,
-  sevenDaysAgo
+  sevenDaysAgo,
+  tomorrow,
+  sevenDaysAfter,
+  thirtyDaysAfter,
+  getToday
 } from './date';
 import { resources } from 'resources';
 
@@ -52,14 +58,6 @@ const dateOptions = [
   {
     key: DATE_RANGE_TYPES.FROM_TO,
     text: 'Từ... đến...',
-    range: {
-      beginDate: new Date(),
-      endDate: new Date()
-    }
-  },
-  {
-    key: DATE_RANGE_TYPES.TODAY,
-    text: 'Hôm nay',
     range: {
       beginDate: new Date(),
       endDate: new Date()
@@ -74,27 +72,78 @@ const dateOptions = [
     }
   },
   {
+    key: DATE_RANGE_TYPES.TODAY,
+    text: 'Hôm nay',
+    range: {
+      beginDate: new Date(),
+      endDate: new Date()
+    }
+  },
+
+  {
+    key: DATE_RANGE_TYPES.TOMORROW,
+    text: 'Ngày mai',
+    range: {
+      beginDate: new Date(tomorrow),
+      endDate: new Date(tomorrow)
+    }
+  },
+  {
+    key: DATE_RANGE_TYPES.WEEK_AGO,
+    text: 'Tuần trước',
+    range: {
+      beginDate: new Date(getWeekAgo(getToday).monday),
+      endDate: new Date(getWeekAgo(getToday).sunday)
+    }
+  },
+  {
+    key: DATE_RANGE_TYPES.WEEK_CURRENT,
+    text: 'Tuần này',
+    range: {
+      beginDate: new Date(getWeekCurrent(getToday).monday),
+      endDate: new Date(getWeekCurrent(getToday).sunday)
+    }
+  },
+  {
+    key: DATE_RANGE_TYPES.WEEK_AFTER,
+    text: 'Tuần sau',
+    range: {
+      beginDate: new Date(getWeekAfter(getToday).monday),
+      endDate: new Date(getWeekAfter(getToday).sunday)
+    }
+  },
+
+  {
     key: DATE_RANGE_TYPES.SEVEN_DAYS,
-    text: 'Trong vòng 7 ngày',
+    text: 'Trước 7 ngày',
     range: {
       beginDate: new Date(sevenDaysAgo),
       endDate: new Date()
     }
   },
+
   {
-    key: DATE_RANGE_TYPES.TEN_DAYS,
-    text: 'Trong vòng 10 ngày',
+    key: DATE_RANGE_TYPES.SEVEN_DAYS_AFTER,
+    text: 'Sau 7 ngày',
     range: {
-      beginDate: new Date(tenDaysAgo),
-      endDate: new Date()
+      beginDate: new Date(),
+      endDate: new Date(sevenDaysAfter)
     }
   },
   {
     key: DATE_RANGE_TYPES.THIRTY_DAYS,
-    text: 'Trong vòng 30 ngày',
+    text: 'Trước 30 ngày',
     range: {
       beginDate: new Date(thirtyDaysAgo),
       endDate: new Date()
+    }
+  },
+  {
+    key: DATE_RANGE_TYPES.THIRTY_DAYS_AFTER,
+    text: 'Sau 30 ngày',
+    range: {
+      beginDate: new Date(),
+      endDate: new Date(thirtyDaysAfter)
     }
   },
   {

@@ -324,3 +324,70 @@ export const getBirthYears = () => {
   }
   return ages;
 };
+
+// Date
+const today = new Date();
+export const getBeforeDate = day => {
+  return new Date().getTime() - parseInt(day) * 24 * 60 * 60 * 1000;
+};
+
+export const getAfterDate = day => {
+  return new Date().getTime() + parseInt(day) * 24 * 60 * 60 * 1000;
+};
+
+const daysToAddOrSubtract = {
+  getWeekAgo: {
+    0: { monday: 13, sunday: 7 },
+    1: { monday: 7, sunday: 1 },
+    2: { monday: 8, sunday: 2 },
+    3: { monday: 9, sunday: 3 },
+    4: { monday: 10, sunday: 4 },
+    5: { monday: 11, sunday: 5 },
+    6: { monday: 13, sunday: 6 }
+  },
+  getWeekCurrent: {
+    0: { monday: 6, sunday: 0 },
+    1: { monday: 0, sunday: 6 },
+    2: { monday: 1, sunday: 5 },
+    3: { monday: 2, sunday: 4 },
+    4: { monday: 3, sunday: 3 },
+    5: { monday: 4, sunday: 2 },
+    6: { monday: 5, sunday: 1 }
+  },
+  getWeekAfter: {
+    0: { monday: 1, sunday: 7 },
+    1: { monday: 7, sunday: 13 },
+    2: { monday: 6, sunday: 12 },
+    3: { monday: 5, sunday: 11 },
+    4: { monday: 4, sunday: 10 },
+    5: { monday: 3, sunday: 9 },
+    6: { monday: 2, sunday: 8 }
+  }
+};
+
+// Tuần trước
+export const getWeekAgo = dayCurrent => {
+  const { monday, sunday } = daysToAddOrSubtract.getWeekAgo[dayCurrent];
+  return {
+    monday: getBeforeDate(monday),
+    sunday: getBeforeDate(sunday)
+  };
+};
+
+// Tuần này
+export const getWeekCurrent = dayCurrent => {
+  const { monday, sunday } = daysToAddOrSubtract.getWeekCurrent[dayCurrent];
+  return {
+    monday: monday === 0 ? today : getBeforeDate(monday),
+    sunday: sunday === 0 ? today : getAfterDate(sunday)
+  };
+};
+
+// Tuần sau
+export const getWeekAfter = dayCurrent => {
+  const { monday, sunday } = daysToAddOrSubtract.getWeekAfter[dayCurrent];
+  return {
+    monday: getAfterDate(monday),
+    sunday: getAfterDate(sunday)
+  };
+};
