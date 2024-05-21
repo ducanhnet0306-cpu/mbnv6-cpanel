@@ -6,7 +6,6 @@ import { useIsMobile } from 'hooks';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import {
-  FilterKeys,
   LOYALTY_TYPES,
   defaultDateFormat,
   formatDateTime,
@@ -102,33 +101,23 @@ const LoyaltyStatistics = () => {
     getRankingPeriods();
   }, []);
 
-  /**
-   *
-   * @param {*} idLoyalty - loyalty_id
-   * @param {*} userId - NVCS: manage_by
-   */
-  const valuesSetDataLocal = (idLoyalty, userId) => {
-    let params = {};
-    params = {
-      offset: 0,
-      limit: defaultLimit,
-      manage_by: userId === 0 ? -1 : userId,
-      loyalty_id: idLoyalty,
-      sort: sortId
-    };
-
-    localStorage.setItem(FilterKeys.Users, JSON.stringify(params));
-  };
-
   const onSubmit = value => {
     fetchData(value, 0, defaultLimit);
   };
 
   const handleLinkToPage = (idLoyalty, userId) => {
-    valuesSetDataLocal(idLoyalty, userId);
+    let params = {};
+    params = {
+      manage_by: userId === 0 ? -1 : userId,
+      loyalty_id: idLoyalty,
+      sort: sortId,
+      loyalty: true
+    };
+
     router.push(
       {
-        pathname: '/users'
+        pathname: '/users',
+        hash: stringify(params)
       },
       undefined,
       {

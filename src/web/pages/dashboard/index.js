@@ -224,7 +224,9 @@ const Dashboard = () => {
                       <TableCell align="center">
                         {item.quantity_completed}
                       </TableCell>
-                      <TableCell align="center">{item.quantity}</TableCell>
+                      <TableCell align="center" sx={{ color: 'red' }}>
+                        {item.quantity}
+                      </TableCell>
                       <TableCell>
                         <IconButton
                           onClick={() =>
@@ -259,7 +261,7 @@ const Dashboard = () => {
           <ListTitle>
             <WorkIcon sx={{ mr: 1 }} />
             <ListItemText
-              primary="Công việc đã làm trong 3 ngày"
+              primary="Công việc trong 3 ngày"
               primaryTypographyProps={{
                 fontWeight: 600,
                 fontSize: isMobile ? '16px' : '18px'
