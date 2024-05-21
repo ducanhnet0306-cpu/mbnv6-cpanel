@@ -258,10 +258,19 @@ const Dashboard = () => {
   return (
     <Stack spacing={2} direction={isMobile ? 'column' : 'row'} height={'auto'}>
       {/** Information */}
-      <Stack width={isMobile ? '100%' : result?.is_sales_lead ? '28%' : '60%'}>
+      <Stack
+        width={
+          isMobile
+            ? '100%'
+            : result?.is_sales_lead
+            ? '350px'
+            : Object.entries(statStaffs).length > 1
+            ? '60%'
+            : '520px'
+        }
+      >
         {result && result.is_sales_lead && (
           <Stack
-            mt={2}
             sx={{ background: 'white', borderRadius: '10px', boxShadow: 3 }}
           >
             <List disablePadding>
@@ -315,22 +324,24 @@ const Dashboard = () => {
         )}
 
         {Object.entries(statStaffs).length > 0 && (
-          <ListTitle>
-            <WorkIcon sx={{ mr: 1 }} />
-            <ListItemText
-              primary="Công việc trong 3 ngày"
-              primaryTypographyProps={{
-                fontWeight: 600,
-                fontSize: isMobile ? '16px' : '18px'
-              }}
-            />
+          <Stack mt={result?.is_sales_lead ? 2 : 0}>
+            <ListTitle>
+              <WorkIcon sx={{ mr: 1 }} />
+              <ListItemText
+                primary="Công việc trong 3 ngày"
+                primaryTypographyProps={{
+                  fontWeight: 600,
+                  fontSize: isMobile ? '16px' : '18px'
+                }}
+              />
 
-            {result?.is_sales_lead && (
-              <IconButton onClick={() => handleClick('task-quantity')}>
-                <ArrowForwardIosIcon />
-              </IconButton>
-            )}
-          </ListTitle>
+              {result?.is_sales_lead && (
+                <IconButton onClick={() => handleClick('task-quantity')}>
+                  <ArrowForwardIosIcon />
+                </IconButton>
+              )}
+            </ListTitle>
+          </Stack>
         )}
 
         {Object.entries(statStaffs).length > 0 && (
