@@ -261,12 +261,12 @@ const ReviewJobSeekerDetail = () => {
   };
 
   const setErrorDataWithErrorMess = () => {
-    const { error_message } = jobseeker;
+    const { error_message_display } = jobseeker;
 
     let errorObject = {};
     listValues.map(item => {
-      if (error_message?.hasOwnProperty(item.key)) {
-        errorObject[item.key] = error_message[item.key];
+      if (error_message_display?.hasOwnProperty(item.key)) {
+        errorObject[item.key] = error_message_display[item.key];
       }
     });
     setErrorData(errorObject);
@@ -274,14 +274,14 @@ const ReviewJobSeekerDetail = () => {
 
   /**
    *
-   * @returns true if have error_message
+   * @returns true if have error_message_display
    */
   const checkReviewWithErrorMess = () => {
-    const { error_message } = jobseeker;
+    const { error_message_display } = jobseeker;
     const result = listValues?.some(
       item =>
-        error_message?.hasOwnProperty(item.key) &&
-        error_message[`${item.key}`]?.length > 0
+        error_message_display?.hasOwnProperty(item.key) &&
+        error_message_display[`${item.key}`]?.length > 0
     );
     return result;
   };
