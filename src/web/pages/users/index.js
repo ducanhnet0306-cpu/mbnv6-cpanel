@@ -158,8 +158,8 @@ const defaultValues = {
   date_type: dateTypes[0].value,
   job_type: 0,
   key_date: DATE_RANGE_TYPES.THIRTY_DAYS,
-  start_date: '',
-  end_date: '',
+  start_date: formatDateTime(thirtyDaysAgo, dateOnlyFormat),
+  end_date: formatDateTime(new Date(), dateOnlyFormat),
   manage_type: manageTypes[0].value,
   loyalty_id: loyaltyTypes[0].value,
   sort: sortTypes[0].value
@@ -216,12 +216,20 @@ const Account = () => {
     mode: 'onBlur'
   });
 
-  const { warm_up, service_offer, managed_by, expired, phone, order } = parse(
-    location.hash,
-    {
-      parseBooleans: true
-    }
-  );
+  const {
+    warm_up,
+    service_offer,
+    managed_by,
+    expired,
+    phone,
+    order,
+    loyalty,
+    manage_by,
+    loyalty_id,
+    sort
+  } = parse(location.hash, {
+    parseBooleans: true
+  });
 
   const fetchUsers = (params, offset, limit) => {
     params.offset = offset;
@@ -352,6 +360,23 @@ const Account = () => {
         })
       );
       reset({ ...data, keyword: phone });
+    } else if (loyalty) {
+      let params = {};
+      params = {
+        ...data,
+        offset: 0,
+        manage_by: +manage_by,
+        loyalty_id: +loyalty_id,
+        sort: +sort
+      };
+      setRangeDate({
+        ...defaultRangeDate,
+        keyDate: defaultRangeDate.keyDate,
+        beginDate: defaultRangeDate.beginDate,
+        endDate: defaultRangeDate.endDate
+      });
+      localStorage.setItem(FilterKeys.Users, JSON.stringify(params));
+      reset({ ...params });
     }
   }, []);
 
@@ -373,19 +398,14 @@ const Account = () => {
   useEffect(() => {
     const dataFilter = localStorage.getItem(FilterKeys.Users);
     const dataFilterParse = JSON.parse(dataFilter);
-
-    let values = defaultValues;
-    values = {
-      ...values,
-      start_date: defaultRangeDate.beginDate,
-      end_date: defaultRangeDate.endDate,
-      key_date: defaultRangeDate.keyDate
-    };
-
-    const params = { ...values, ...dataFilterParse };
+    const params = { ...defaultValues, ...dataFilterParse };
     if (dataFilterParse) {
       setRangeDate({
-        ...defaultRangeDate
+        ...defaultRangeDate,
+        error: false,
+        keyDate: dataFilterParse.key_date,
+        beginDate: dataFilterParse.start_date,
+        endDate: dataFilterParse.end_date
       });
       fetchUsers(params, dataFilterParse?.offset, dataFilterParse?.limit);
       reset(params);

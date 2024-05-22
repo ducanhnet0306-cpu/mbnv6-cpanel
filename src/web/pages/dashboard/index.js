@@ -181,16 +181,18 @@ const Dashboard = () => {
 
     return (
       <Stack>
-        <Stack
-          direction="row"
-          pl={isMobile ? 2 : 4}
-          pt={1}
-          spacing={1}
-          alignItems="center"
-          key={title}
-        >
-          <FontStyle>{title}</FontStyle>
-        </Stack>
+        {!result?.is_sales_lead && (
+          <Stack
+            direction="row"
+            pl={isMobile ? 2 : 4}
+            pt={1}
+            spacing={1}
+            alignItems="center"
+            key={title}
+          >
+            <FontStyle>{title}</FontStyle>
+          </Stack>
+        )}
 
         <Stack ml={isMobile ? 2 : 6} mr={2} pb={1}>
           <TableContainer>
@@ -224,7 +226,9 @@ const Dashboard = () => {
                       <TableCell align="center">
                         {item.quantity_completed}
                       </TableCell>
-                      <TableCell align="center">{item.quantity}</TableCell>
+                      <TableCell align="center" sx={{ color: 'red' }}>
+                        {item.quantity}
+                      </TableCell>
                       <TableCell>
                         <IconButton
                           onClick={() =>
@@ -254,56 +258,19 @@ const Dashboard = () => {
   return (
     <Stack spacing={2} direction={isMobile ? 'column' : 'row'} height={'auto'}>
       {/** Information */}
-      <Stack width={isMobile ? '100%' : '60%'}>
-        {Object.entries(statStaffs).length > 0 && (
-          <ListTitle>
-            <WorkIcon sx={{ mr: 1 }} />
-            <ListItemText
-              primary="Công việc đã làm trong 3 ngày"
-              primaryTypographyProps={{
-                fontWeight: 600,
-                fontSize: isMobile ? '16px' : '18px'
-              }}
-            />
-
-            {result?.is_sales_lead && (
-              <IconButton onClick={() => handleClick('task-quantity')}>
-                <ArrowForwardIosIcon />
-              </IconButton>
-            )}
-          </ListTitle>
-        )}
-
-        {Object.entries(statStaffs).length > 0 && (
-          <Stack
-            direction="row"
-            sx={{
-              background: 'white',
-              borderBottomLeftRadius: '10px',
-              borderBottomRightRadius: '10px',
-              boxShadow: 3
-            }}
-            flexWrap={'wrap'}
-          >
-            <List
-              disablePadding
-              style={{
-                display: 'flex',
-                flexDirection: 'row',
-                flexWrap: 'wrap',
-                justifyContent: 'space-evenly'
-              }}
-            >
-              {Object.entries(statStaffs).map(([key, value], idx) => (
-                <TableDesign key={idx} title={key} data={value} />
-              ))}
-            </List>
-          </Stack>
-        )}
-
+      <Stack
+        width={
+          isMobile
+            ? '100%'
+            : result?.is_sales_lead
+            ? '350px'
+            : Object.entries(statStaffs).length > 1
+            ? '60%'
+            : '520px'
+        }
+      >
         {result && result.is_sales_lead && (
           <Stack
-            mt={2}
             sx={{ background: 'white', borderRadius: '10px', boxShadow: 3 }}
           >
             <List disablePadding>
@@ -352,6 +319,54 @@ const Dashboard = () => {
                   </Typography>
                 )}
               </Stack>
+            </List>
+          </Stack>
+        )}
+
+        {Object.entries(statStaffs).length > 0 && (
+          <Stack mt={result?.is_sales_lead ? 2 : 0}>
+            <ListTitle>
+              <WorkIcon sx={{ mr: 1 }} />
+              <ListItemText
+                primary="Công việc trong 3 ngày"
+                primaryTypographyProps={{
+                  fontWeight: 600,
+                  fontSize: isMobile ? '16px' : '18px'
+                }}
+              />
+
+              {result?.is_sales_lead && (
+                <IconButton onClick={() => handleClick('task-quantity')}>
+                  <ArrowForwardIosIcon />
+                </IconButton>
+              )}
+            </ListTitle>
+          </Stack>
+        )}
+
+        {Object.entries(statStaffs).length > 0 && (
+          <Stack
+            direction="row"
+            sx={{
+              background: 'white',
+              borderBottomLeftRadius: '10px',
+              borderBottomRightRadius: '10px',
+              boxShadow: 3
+            }}
+            flexWrap={'wrap'}
+          >
+            <List
+              disablePadding
+              style={{
+                display: 'flex',
+                flexDirection: 'row',
+                flexWrap: 'wrap',
+                justifyContent: 'space-evenly'
+              }}
+            >
+              {Object.entries(statStaffs).map(([key, value], idx) => (
+                <TableDesign key={idx} title={key} data={value} />
+              ))}
             </List>
           </Stack>
         )}
