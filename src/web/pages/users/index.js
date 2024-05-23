@@ -367,7 +367,8 @@ const Account = () => {
         offset: 0,
         manage_by: +manage_by,
         loyalty_id: +loyalty_id,
-        sort: +sort
+        sort: +sort,
+        limit: defaultLimit
       };
       setRangeDate({
         ...defaultRangeDate,
