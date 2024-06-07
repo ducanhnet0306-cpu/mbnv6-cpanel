@@ -11,7 +11,8 @@ import {
   InputAdornment,
   OutlinedInput,
   Stack,
-  TextField
+  TextField,
+  Typography
 } from '@mui/material';
 import {
   BackdropLoading,
@@ -39,6 +40,7 @@ import AddIcon from '@mui/icons-material/Add';
 import TextLink from 'components/text-link';
 import { textlinkServices } from 'services';
 import ClearIcon from '@mui/icons-material/Clear';
+import CloseIcon from '@mui/icons-material/Close';
 import { useDispatch, useSelector } from 'react-redux';
 import { templateAction } from 'redux/actions';
 import * as yup from 'yup';
@@ -174,11 +176,37 @@ const TextLinkPage = () => {
   const [isAdd, setIsAdd] = useState(false);
   const [openConfirmDialog, setOpenConfirmDialog] = useState(false);
   const [openConfirmUpdateDialog, setOpenConfirmUpdateDialog] = useState(false);
+  const [openWarningDialog, setOpenWarningDialog] = useState(false);
+  const [isNotReadySubmit, setIsNotReadySubmit] = useState(true);
+  const [routeChangeStarted, setRouteChangeStarted] = useState(false);
 
   const [templates, setTemplates] = useState([]);
   const [file, setFile] = useState([]);
   const [openUploadDialog, setOpenUploadDialog] = useState(false);
   const dispatch = useDispatch();
+
+  useEffect(() => {
+    const handleRouteChangeStart = url => {
+      if (!isNotReadySubmit) {
+        setOpenWarningDialog(true);
+        setRouteChangeStarted(true);
+        router.events.emit('routeChangeError');
+        throw 'Routing canceled due to condition not met';
+      }
+    };
+
+    const handleRouteChangeComplete = () => {
+      setRouteChangeStarted(false);
+    };
+
+    router.events.on('routeChangeStart', handleRouteChangeStart);
+    router.events.on('routeChangeComplete', handleRouteChangeComplete);
+
+    return () => {
+      router.events.off('routeChangeStart', handleRouteChangeStart);
+      router.events.off('routeChangeComplete', handleRouteChangeComplete);
+    };
+  }, [router.events, isNotReadySubmit, routeChangeStarted]);
 
   const {
     getTemplate: { template }
@@ -192,7 +220,7 @@ const TextLinkPage = () => {
     setValue,
     getValues,
     register,
-    formState: { errors }
+    formState: { errors, isDirty, dirtyFields }
   } = useForm({
     defaultValues: defaultValues,
     resolver: !onSearch ? yupResolver(schemaAdd) : yupResolver(schema),
@@ -402,6 +430,7 @@ const TextLinkPage = () => {
         page_id: params.page_id
       });
     }
+    setIsNotReadySubmit(true);
   };
 
   const fetchTextlinks = async params => {
@@ -463,6 +492,24 @@ const TextLinkPage = () => {
   const onFileChange = files => {
     setFile(files);
   };
+
+  const CheckIsItem = () => {
+    if (items && items.length > 0) {
+      setIsNotReadySubmit(false);
+    }
+  };
+
+  const handleMoveRouter = () => {
+    setRouteChangeStarted(false);
+    setIsNotReadySubmit(true);
+    setOpenWarningDialog(false);
+  };
+
+  const handleConfirmStayRouter = () => {
+    setOpenWarningDialog(false);
+    setOpenConfirmUpdateDialog(true);
+  };
+
   return (
     <>
       <Head>
@@ -623,6 +670,7 @@ const TextLinkPage = () => {
                       id="title-textlink-column"
                       key={field.idColumn}
                       {...register(`column_list.${index}.title`)}
+                      onChange={() => setIsNotReadySubmit(false)}
                       sx={defaultSxTextfield}
                       error={
                         !!errors?.column_list
@@ -693,6 +741,7 @@ const TextLinkPage = () => {
                             `column_list.${index}.data.${itemIndex}.keyword`
                           )}
                           sx={{ ...defaultSxTextfield, width: '260px' }}
+                          onChange={CheckIsItem}
                           error={
                             !!errors?.column_list &&
                             errors.column_list[index]?.data &&
@@ -719,6 +768,7 @@ const TextLinkPage = () => {
                             `column_list.${index}.data.${itemIndex}.url`
                           )}
                           sx={{ ...defaultSxTextfield, width: '140px' }}
+                          onChange={CheckIsItem}
                           error={
                             !!errors?.column_list &&
                             errors.column_list[index]?.data &&
@@ -754,6 +804,7 @@ const TextLinkPage = () => {
               <Button
                 variant="contained"
                 sx={{ ...defaultSxButton, width: '100%' }}
+                disabled={isNotReadySubmit}
                 onClick={() => setOpenConfirmUpdateDialog(true)}
               >
                 Cập nhật thông tin
@@ -764,15 +815,37 @@ const TextLinkPage = () => {
       </Box>
 
       <Dialog open={openConfirmDialog} keepMounted onClose={handleCloseDialog}>
-        <DialogTitle>
-          {isAdd
-            ? 'Bạn có thực sự muốn thêm cột'
-            : 'Bạn có thực sự muốn xóa cột'}
-        </DialogTitle>
-
+        <DialogTitle></DialogTitle>
+        <IconButton
+          aria-label="close"
+          onClick={handleCloseDialog}
+          sx={{
+            position: 'absolute',
+            right: 8,
+            top: 8,
+            color: theme => theme.palette.grey[500]
+          }}
+        >
+          <CloseIcon />
+        </IconButton>
+        <DialogContent>
+          <Typography gutterBottom>
+            {isAdd
+              ? 'Bạn có thực sự muốn thêm cột'
+              : 'Bạn có thực sự muốn xóa cột'}
+          </Typography>
+        </DialogContent>
         <DialogActions>
-          <Button onClick={handleCloseDialog}>Hủy bỏ</Button>
-          <Button onClick={handleConfirm}>Xác nhận</Button>
+          <Stack
+            direction="row"
+            justifyContent="center"
+            alignItems="center"
+            spacing={2}
+            sx={{ width: '100%' }}
+          >
+            <Button onClick={handleCloseDialog}>Hủy bỏ</Button>
+            <Button onClick={handleConfirm}>Xác nhận</Button>
+          </Stack>
         </DialogActions>
       </Dialog>
 
@@ -781,17 +854,41 @@ const TextLinkPage = () => {
         keepMounted
         onClose={() => setOpenConfirmUpdateDialog(false)}
       >
-        <DialogTitle>{'Bạn có thực sự muốn cập nhật thông tin'}</DialogTitle>
-
+        <DialogTitle></DialogTitle>
+        <IconButton
+          aria-label="close"
+          onClick={() => setOpenConfirmUpdateDialog(false)}
+          sx={{
+            position: 'absolute',
+            right: 8,
+            top: 8,
+            color: theme => theme.palette.grey[500]
+          }}
+        >
+          <CloseIcon />
+        </IconButton>
+        <DialogContent>
+          <Typography gutterBottom>
+            {'Bạn có thực sự muốn cập nhật thông tin'}
+          </Typography>
+        </DialogContent>
         <DialogActions>
-          <Button onClick={() => setOpenConfirmUpdateDialog(false)}>
-            Hủy bỏ
-          </Button>
-          <form onSubmit={onSubmit}>
-            <Button type="submit" onClick={() => setOnSearch(false)}>
-              Xác nhận
+          <Stack
+            direction="row"
+            justifyContent="center"
+            alignItems="center"
+            spacing={2}
+            sx={{ width: '100%' }}
+          >
+            <Button onClick={() => setOpenConfirmUpdateDialog(false)}>
+              Hủy bỏ
             </Button>
-          </form>
+            <form onSubmit={onSubmit}>
+              <Button type="submit" onClick={() => setOnSearch(false)}>
+                Xác nhận
+              </Button>
+            </form>
+          </Stack>
         </DialogActions>
       </Dialog>
 
@@ -813,6 +910,43 @@ const TextLinkPage = () => {
         <DialogActions>
           <Button onClick={() => setOpenUploadDialog(false)}>Hủy bỏ</Button>
           <Button onClick={handleUpload}>Xác nhận</Button>
+        </DialogActions>
+      </Dialog>
+
+      <Dialog
+        open={openWarningDialog}
+        keepMounted
+        onClose={() => setOpenWarningDialog(false)}
+      >
+        <DialogTitle></DialogTitle>
+        <IconButton
+          aria-label="close"
+          onClick={() => setOpenWarningDialog(false)}
+          sx={{
+            position: 'absolute',
+            right: 8,
+            top: 8,
+            color: theme => theme.palette.grey[500]
+          }}
+        >
+          <CloseIcon />
+        </IconButton>
+        <DialogContent>
+          <Typography gutterBottom>
+            Bạn có muốn lưu thông tin chỉnh sửa
+          </Typography>
+        </DialogContent>
+        <DialogActions>
+          <Stack
+            direction="row"
+            justifyContent="center"
+            alignItems="center"
+            spacing={2}
+            sx={{ width: '100%' }}
+          >
+            <Button onClick={handleMoveRouter}>Hủy bỏ</Button>
+            <Button onClick={handleConfirmStayRouter}>Xác nhận</Button>
+          </Stack>
         </DialogActions>
       </Dialog>
     </>
