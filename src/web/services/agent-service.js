@@ -2,8 +2,10 @@ import { stringify } from 'query-string';
 import { useApi } from './api';
 
 const IDENTITY_API_URL = process.env.MBNV6_API_URL + '/identity/v1/';
+const MAIL_API_URL = process.env.MBNV6_API_URL + '/mail/v1/';
 // const IDENTITY_API_URL = process.env.IDENTITY_API_URL + '/v1/';
 const usePrivateApi = () => useApi(IDENTITY_API_URL, true);
+const usePrivateMailApi = () => useApi(MAIL_API_URL, true);
 
 export const agentServices = {
   getAgents: p => usePrivateApi().get(`agents?${stringify(p)}`),
@@ -42,7 +44,9 @@ export const agentServices = {
   getStatisticCommissionType: p =>
     usePrivateApi().get(
       `agents/statistic-commission-type/total?${stringify(p)}`
-    )
+    ),
+  resendNotifyUpgrade: p =>
+    usePrivateMailApi().put(`inboxes/${p.id}/agents/resend-notify-upgrade`)
 };
 
 async function getTotalWrapper(uri, p, path = '') {

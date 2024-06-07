@@ -65,6 +65,7 @@ export const initialState = {
   },
   getByPhone: {
     loading: false,
+    isErrorCheckPhone: false,
     user: undefined,
     message: { ...DEFAULT_MSG }
   },
@@ -524,6 +525,7 @@ function agentReducer(state = initialState, action) {
         ...state,
         getByPhone: {
           ...state.getByPhone,
+          isErrorCheckPhone: false,
           loading: false,
           user: resp
         }
@@ -534,6 +536,7 @@ function agentReducer(state = initialState, action) {
         getByPhone: {
           ...state.getByPhone,
           loading: false,
+          isErrorCheckPhone: true,
           message: {
             type: MSG_TYPES.ERROR,
             content: action.error.message

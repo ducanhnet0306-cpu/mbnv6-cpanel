@@ -122,7 +122,8 @@ function PhoneBox() {
   const {
     user,
     loading: getUserLoading,
-    message: getUserMessage
+    message: getUserMessage,
+    isErrorCheckPhone
   } = useSelector(state => state.agent.getByPhone);
 
   const [phone, setPhone] = useState('');
@@ -132,7 +133,11 @@ function PhoneBox() {
   useEffect(() => {
     if (getUserMessage.content) {
       const { content, type } = getUserMessage;
-      toast(content, { type });
+      if (type === 'error' && isErrorCheckPhone == true) {
+        setPhoneError(content);
+      } else {
+        toast(content, { type });
+      }
     }
   }, [getUserMessage]);
 

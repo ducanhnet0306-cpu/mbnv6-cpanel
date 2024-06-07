@@ -59,6 +59,7 @@ import {
 import { useIsMobile } from 'hooks';
 import FilterButton from 'components/common/filter-button';
 import { parse } from 'query-string';
+import { agentServices } from 'services';
 
 const defaultSx = { width: 300, background: 'white' };
 const defaultSxFilterInput = { width: 550 };
@@ -459,6 +460,21 @@ const Agent = () => {
     setReviewDate(null);
   };
 
+  const onSendNotification = async id => {
+    const { response, success } = await agentServices.resendNotifyUpgrade({
+      id
+    });
+    if (success) {
+      const params = getValues();
+      let message = response.message;
+      toast.success(message);
+      filterData(params, params.offset, params.limit);
+    } else {
+      let message = response.message;
+      toast.error(message);
+    }
+  };
+
   const clickStatisticAgent = agent => event => {
     setAgentToStatistic(agent);
     setOpen(true);
@@ -486,7 +502,8 @@ const Agent = () => {
       commission_approved_at,
       phone,
       agent_type_id,
-      parent_id
+      parent_id,
+      is_active
     } = agent;
 
     const buttons = [
@@ -586,6 +603,13 @@ const Agent = () => {
           }
         }
       );
+    }
+
+    if (!is_active) {
+      buttons.push({
+        nameButton: 'Gửi thông báo',
+        onClick: () => onSendNotification(id)
+      });
     }
 
     return buttons;
