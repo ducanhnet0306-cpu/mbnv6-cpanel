@@ -18,7 +18,6 @@ import {
   BackdropLoading,
   CustomButton,
   SelectFilter,
-  SimpleTable,
   UploadExcel
 } from 'components/common';
 import { BreadCrumb, Page, Box } from 'components/layout/common';
@@ -73,6 +72,46 @@ const defaultSxTextfield = {
       border: `0px solid #ECEDEF`
     }
   }
+};
+
+const defaultSxPaperDialog = {
+  width: '400px',
+  borderRadius: '16px',
+  gap: '24px',
+  padding: '20px 24px'
+};
+
+const defaultSxContentDialog = {
+  textAlign: 'center',
+  width: '100%',
+  fontWeight: '400',
+  fontSize: '15px'
+};
+
+const defaultSxButtonReject = {
+  width: '100%',
+  background: '#ffffff',
+  color: '#000000',
+  borderRadius: '8px',
+  fontWeight: '700',
+  fontSize: '14px',
+  borderColor: '#000000'
+};
+
+const defaultSxButtonAccept = {
+  width: '100%',
+  background: '#000000',
+  color: '#ffffff',
+  borderRadius: '8px',
+  fontWeight: '700',
+  fontSize: '14px'
+};
+
+const defaultSxCloseDialogButton = {
+  position: 'absolute',
+  right: 8,
+  top: 8,
+  color: theme => theme.palette.grey[500]
 };
 
 const siteId = [
@@ -814,22 +853,25 @@ const TextLinkPage = () => {
         </Stack>
       </Box>
 
-      <Dialog open={openConfirmDialog} keepMounted onClose={handleCloseDialog}>
+      {/* Dialog  */}
+      <Dialog
+        open={openConfirmDialog}
+        keepMounted
+        onClose={handleCloseDialog}
+        PaperProps={{
+          style: defaultSxPaperDialog
+        }}
+      >
         <DialogTitle></DialogTitle>
         <IconButton
           aria-label="close"
           onClick={handleCloseDialog}
-          sx={{
-            position: 'absolute',
-            right: 8,
-            top: 8,
-            color: theme => theme.palette.grey[500]
-          }}
+          sx={defaultSxCloseDialogButton}
         >
           <CloseIcon />
         </IconButton>
         <DialogContent>
-          <Typography gutterBottom>
+          <Typography sx={defaultSxContentDialog}>
             {isAdd
               ? 'Bạn có thực sự muốn thêm cột'
               : 'Bạn có thực sự muốn xóa cột'}
@@ -843,8 +885,20 @@ const TextLinkPage = () => {
             spacing={2}
             sx={{ width: '100%' }}
           >
-            <Button onClick={handleCloseDialog}>Hủy bỏ</Button>
-            <Button onClick={handleConfirm}>Xác nhận</Button>
+            <Button
+              onClick={handleCloseDialog}
+              variant="outlined"
+              sx={defaultSxButtonReject}
+            >
+              Hủy bỏ
+            </Button>
+            <Button
+              onClick={handleConfirm}
+              variant="contained"
+              sx={defaultSxButtonAccept}
+            >
+              Xác nhận
+            </Button>
           </Stack>
         </DialogActions>
       </Dialog>
@@ -853,22 +907,20 @@ const TextLinkPage = () => {
         open={openConfirmUpdateDialog}
         keepMounted
         onClose={() => setOpenConfirmUpdateDialog(false)}
+        PaperProps={{
+          style: defaultSxPaperDialog
+        }}
       >
         <DialogTitle></DialogTitle>
         <IconButton
           aria-label="close"
           onClick={() => setOpenConfirmUpdateDialog(false)}
-          sx={{
-            position: 'absolute',
-            right: 8,
-            top: 8,
-            color: theme => theme.palette.grey[500]
-          }}
+          sx={defaultSxCloseDialogButton}
         >
           <CloseIcon />
         </IconButton>
         <DialogContent>
-          <Typography gutterBottom>
+          <Typography sx={defaultSxContentDialog}>
             {'Bạn có thực sự muốn cập nhật thông tin'}
           </Typography>
         </DialogContent>
@@ -880,11 +932,19 @@ const TextLinkPage = () => {
             spacing={2}
             sx={{ width: '100%' }}
           >
-            <Button onClick={() => setOpenConfirmUpdateDialog(false)}>
+            <Button
+              sx={defaultSxButtonReject}
+              type="button"
+              onClick={() => setOpenConfirmUpdateDialog(false)}
+            >
               Hủy bỏ
             </Button>
-            <form onSubmit={onSubmit}>
-              <Button type="submit" onClick={() => setOnSearch(false)}>
+            <form onSubmit={onSubmit} style={defaultSxButtonAccept}>
+              <Button
+                type="submit"
+                sx={defaultSxButtonAccept}
+                onClick={() => setOnSearch(false)}
+              >
                 Xác nhận
               </Button>
             </form>
@@ -895,9 +955,11 @@ const TextLinkPage = () => {
       <Dialog
         open={openUploadDialog}
         onClose={() => setOpenUploadDialog(false)}
-        sx={{ height: '100%' }}
+        PaperProps={{
+          style: defaultSxPaperDialog
+        }}
       >
-        <DialogTitle>Upload file excel</DialogTitle>
+        <DialogTitle sx={defaultSxContentDialog}>Upload file excel</DialogTitle>
         <DialogContent>
           <UploadExcel
             label="Tải lên file excel text link"
@@ -908,8 +970,18 @@ const TextLinkPage = () => {
           />
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setOpenUploadDialog(false)}>Hủy bỏ</Button>
-          <Button onClick={handleUpload}>Xác nhận</Button>
+          <Button
+            sx={defaultSxButtonReject}
+            onClick={() => {
+              setOpenUploadDialog(false);
+              setFile([]);
+            }}
+          >
+            Hủy bỏ
+          </Button>
+          <Button onClick={handleUpload} sx={defaultSxButtonAccept}>
+            Xác nhận
+          </Button>
         </DialogActions>
       </Dialog>
 
@@ -917,22 +989,20 @@ const TextLinkPage = () => {
         open={openWarningDialog}
         keepMounted
         onClose={() => setOpenWarningDialog(false)}
+        PaperProps={{
+          style: defaultSxPaperDialog
+        }}
       >
         <DialogTitle></DialogTitle>
         <IconButton
           aria-label="close"
           onClick={() => setOpenWarningDialog(false)}
-          sx={{
-            position: 'absolute',
-            right: 8,
-            top: 8,
-            color: theme => theme.palette.grey[500]
-          }}
+          sx={defaultSxCloseDialogButton}
         >
           <CloseIcon />
         </IconButton>
         <DialogContent>
-          <Typography gutterBottom>
+          <Typography sx={defaultSxContentDialog}>
             Bạn có muốn lưu thông tin chỉnh sửa
           </Typography>
         </DialogContent>
@@ -944,8 +1014,15 @@ const TextLinkPage = () => {
             spacing={2}
             sx={{ width: '100%' }}
           >
-            <Button onClick={handleMoveRouter}>Hủy bỏ</Button>
-            <Button onClick={handleConfirmStayRouter}>Xác nhận</Button>
+            <Button onClick={handleMoveRouter} sx={defaultSxButtonReject}>
+              Hủy bỏ
+            </Button>
+            <Button
+              onClick={handleConfirmStayRouter}
+              sx={defaultSxButtonAccept}
+            >
+              Xác nhận
+            </Button>
           </Stack>
         </DialogActions>
       </Dialog>
