@@ -218,6 +218,7 @@ const TextLinkPage = () => {
   const [openWarningDialog, setOpenWarningDialog] = useState(false);
   const [isNotReadySubmit, setIsNotReadySubmit] = useState(true);
   const [routeChangeStarted, setRouteChangeStarted] = useState(false);
+  const [currentslide, setCurrentslide] = useState(0);
 
   const [templates, setTemplates] = useState([]);
   const [file, setFile] = useState([]);
@@ -352,6 +353,7 @@ const TextLinkPage = () => {
       itemArray.push({ keyword: '', url: '' });
     }
     append({ idColumn: 0, title: '', data: itemArray });
+    setIsAdd(false);
   };
 
   const onGetTextLinks = values => {
@@ -691,7 +693,12 @@ const TextLinkPage = () => {
           {/* Text Link */}
 
           {fields.length > 0 && (
-            <TextLink>
+            <TextLink
+              length={fields.length}
+              isAdd={isAdd}
+              currentslide={currentslide}
+              setCurrentslide={setCurrentslide}
+            >
               {fields.map((field, index) => (
                 <Stack
                   direction="column"

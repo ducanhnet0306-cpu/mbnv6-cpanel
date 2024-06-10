@@ -4,7 +4,13 @@ import 'slick-carousel/slick/slick.css';
 import 'slick-carousel/slick/slick-theme.css';
 import styled from 'styled-components';
 
-const TextLink = ({ children }) => {
+const TextLink = ({
+  children,
+  length,
+  isAdd,
+  currentslide,
+  setCurrentslide
+}) => {
   const SampleNextArrow = props => {
     const { className, style, onClick } = props;
     return (
@@ -46,8 +52,10 @@ const TextLink = ({ children }) => {
     // slidesToShow: 5,
     variableWidth: true,
     nextArrow: <SampleNextArrow />,
-    prevArrow: <SamplePrevArrow />
-
+    prevArrow: <SamplePrevArrow />,
+    afterChange: index => {
+      setCurrentslide(index);
+    }
     // responsive: [
     //   {
     //     breakpoint: 1685,
@@ -75,7 +83,14 @@ const TextLink = ({ children }) => {
 
   return (
     <SliderContainer>
-      <SliderStyle {...settings}>{children}</SliderStyle>
+      <SliderStyle
+        ref={slider => {
+          isAdd ? slider?.slickGoTo(length) : slider?.slickGoTo(currentslide);
+        }}
+        {...settings}
+      >
+        {children}
+      </SliderStyle>
     </SliderContainer>
   );
 };
