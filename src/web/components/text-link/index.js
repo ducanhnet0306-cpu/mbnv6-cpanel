@@ -41,35 +41,36 @@ const TextLink = ({ children }) => {
     dots: false,
     infinite: false,
     speed: 500,
-    slidesToShow: 5,
+    swipe: false,
     slidesToScroll: 1,
+    // slidesToShow: 5,
     variableWidth: true,
     nextArrow: <SampleNextArrow />,
-    prevArrow: <SamplePrevArrow />,
+    prevArrow: <SamplePrevArrow />
 
-    responsive: [
-      {
-        breakpoint: 1905,
-        settings: {
-          slidesToShow: 3,
-          slidesToScroll: 1
-        }
-      },
-      {
-        breakpoint: 1500,
-        settings: {
-          slidesToShow: 2,
-          slidesToScroll: 1
-        }
-      },
-      {
-        breakpoint: 1093,
-        settings: {
-          slidesToShow: 1,
-          slidesToScroll: 1
-        }
-      }
-    ]
+    // responsive: [
+    //   {
+    //     breakpoint: 1685,
+    //     settings: {
+    //       slidesToShow: 4,
+    //       slidesToScroll: 1
+    //     }
+    //   },
+    //   {
+    //     breakpoint: 1295,
+    //     settings: {
+    //       slidesToShow: 3,
+    //       slidesToScroll: 1
+    //     }
+    //   },
+    //   {
+    //     breakpoint: 1110,
+    //     settings: {
+    //       slidesToShow: 2,
+    //       slidesToScroll: 1
+    //     }
+    //   }
+    // ]
   };
 
   return (
