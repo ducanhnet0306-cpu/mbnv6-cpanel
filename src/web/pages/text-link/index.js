@@ -525,6 +525,8 @@ const TextLinkPage = () => {
     setLoading(false);
 
     if (type === MSG_TYPES.SUCCESS) {
+      setFile(files);
+      setOpenUploadDialog(false);
       fetchTextlinks(params);
     }
   };
