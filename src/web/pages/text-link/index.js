@@ -444,6 +444,7 @@ const TextLinkPage = () => {
     const type = success ? MSG_TYPES.SUCCESS : MSG_TYPES.ERROR;
     toast(response.message, { type });
     setLoading(false);
+    setIdColumnDelete(0);
 
     if (type === MSG_TYPES.SUCCESS) {
       const params = parse(location.hash, { parseNumbers: false });
