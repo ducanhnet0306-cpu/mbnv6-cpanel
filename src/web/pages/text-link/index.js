@@ -436,13 +436,12 @@ const TextLinkPage = () => {
   };
 
   const handleDeleteColumn = async data => {
-    setLoading(true);
     const { response, success } = await textlinkServices.deleteTextlink({
       ...data
     });
     const type = success ? MSG_TYPES.SUCCESS : MSG_TYPES.ERROR;
     toast(response.message, { type });
-    setLoading(false);
+
     setIdColumnDelete(0);
 
     if (type === MSG_TYPES.SUCCESS) {
@@ -452,13 +451,12 @@ const TextLinkPage = () => {
   };
 
   const handleAddTextlinks = async data => {
-    setLoading(true);
     const { response, success } = await textlinkServices.addTextlinks({
       ...data
     });
     const type = success ? MSG_TYPES.SUCCESS : MSG_TYPES.ERROR;
     toast(response.message, { type });
-    setLoading(false);
+
     setOpenConfirmUpdateDialog(false);
 
     if (type === MSG_TYPES.SUCCESS) {
@@ -493,9 +491,10 @@ const TextLinkPage = () => {
       undefined,
       { shallow: true }
     );
-    setLoading(false);
+
     if (success) {
       setItems(response);
+      setLoading(false);
     } else {
       let message = response.message;
       setItems([]);
@@ -552,14 +551,13 @@ const TextLinkPage = () => {
     setOpenConfirmUpdateDialog(true);
   };
 
-  const handleAddPairKeywordUrl = (data, index) => {
-    let itemArray = [];
-
+  const handleAddPairKeywordUrl = (idColumn, title, data, i) => {
     if (data.length < 30) {
+      remove(i);
       for (let index = 0; index < 30 - data.length; index++) {
-        itemArray = data.push({ keyword: '', url: '' });
+        data.push({ keyword: '', url: '' });
       }
-      setValue('test', [...getValues().column_list[index].data, ...itemArray]);
+      insert(i, { idColumn: idColumn, title: title, data: data });
     } else {
       toast.error('Số cặp từ khóa và url đã vượt quá 30 cặp!');
     }
@@ -743,7 +741,12 @@ const TextLinkPage = () => {
                         <InputAdornment position="end">
                           <IconButton
                             onClick={() =>
-                              handleAddPairKeywordUrl(field.data, index)
+                              handleAddPairKeywordUrl(
+                                field.idColumn,
+                                field.title,
+                                field.data,
+                                index
+                              )
                             }
                           >
                             <AddIcon />
@@ -789,7 +792,7 @@ const TextLinkPage = () => {
                       }
                     }}
                   >
-                    {field.data.map((item, itemIndex) => (
+                    {field.data?.map((item, itemIndex) => (
                       <Stack
                         direction="row"
                         justifyContent="flex-start"
@@ -861,6 +864,7 @@ const TextLinkPage = () => {
               ))}
             </TextLink>
           )}
+
           <Stack
             direction="row"
             justifyContent="flex-end"
@@ -878,6 +882,7 @@ const TextLinkPage = () => {
             </div>
           </Stack>
         </Stack>
+        <BackdropLoading loading={loading} />
       </Box>
 
       {/* Dialog  */}
