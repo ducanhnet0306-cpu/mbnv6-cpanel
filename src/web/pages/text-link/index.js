@@ -403,6 +403,7 @@ const TextLinkPage = () => {
   };
 
   const handleCloseDialog = () => {
+    setIsAdd(false);
     setOpenConfirmDialog(false);
   };
 
@@ -429,7 +430,7 @@ const TextLinkPage = () => {
       if (idColumnDelete > 0 && items.length > 3) {
         handleDeleteColumn({ id: idColumnDelete });
       } else {
-        if (indexColumnDelete < 3) {
+        if (indexColumnDelete < 3 && fields.length <= 3) {
           toast.error('Không thể xóa cột, số lượng cột tối thiểu là 3!');
         } else {
           remove(indexColumnDelete);
@@ -786,14 +787,6 @@ const TextLinkPage = () => {
                       }
                       placeholder={`Tiêu đề cột ${index + 1}`}
                     />
-                    {!!errors?.column_list &&
-                    errors.column_list[index]?.title ? (
-                      <FormHelperText error>
-                        {errors.column_list[index].title?.message}
-                      </FormHelperText>
-                    ) : (
-                      false
-                    )}
                   </FormControl>
                   <Stack
                     direction="column"
@@ -844,15 +837,6 @@ const TextLinkPage = () => {
                               ? true
                               : false
                           }
-                          helperText={
-                            !!errors?.column_list &&
-                            errors.column_list[index]?.data &&
-                            errors.column_list[index]?.data.length > 0 &&
-                            errors.column_list[index]?.data[itemIndex]?.keyword
-                              ? errors.column_list[index]?.data[itemIndex]
-                                  ?.keyword.message
-                              : ''
-                          }
                         />
                         <TextField
                           id="url"
@@ -870,15 +854,6 @@ const TextLinkPage = () => {
                             errors.column_list[index]?.data[itemIndex]?.url
                               ? true
                               : false
-                          }
-                          helperText={
-                            !!errors?.column_list &&
-                            errors.column_list[index]?.data &&
-                            errors.column_list[index]?.data.length > 0 &&
-                            errors.column_list[index]?.data[itemIndex]?.url
-                              ? errors.column_list[index]?.data[itemIndex]?.url
-                                  .message
-                              : ''
                           }
                         />
                       </Stack>
