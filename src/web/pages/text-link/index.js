@@ -340,16 +340,13 @@ const TextLinkPage = () => {
       for (let i of dataDisplay) {
         itemArray.push({ keyword: i.keyword, url: i.url });
       }
-      for (let index = 0; index < 30 - dataDisplay.length; index++) {
-        itemArray.push({ keyword: '', url: '' });
-      }
     }
     return itemArray;
   };
 
   const handleAddNewTextLinks = () => {
     let itemArray = [];
-    for (let i = 0; i < 30; i++) {
+    for (let i = 0; i < 6; i++) {
       itemArray.push({ keyword: '', url: '' });
     }
     append({ idColumn: 0, title: '', data: itemArray });
@@ -483,6 +480,7 @@ const TextLinkPage = () => {
       category_id: params.category_id,
       page_id: params.page_id
     };
+    setLoading(true);
     const { response, success } = await textlinkServices.getTextlinks({
       ...paramSetting
     });
@@ -495,7 +493,7 @@ const TextLinkPage = () => {
       undefined,
       { shallow: true }
     );
-
+    setLoading(false);
     if (success) {
       setItems(response);
     } else {
@@ -552,6 +550,19 @@ const TextLinkPage = () => {
   const handleConfirmStayRouter = () => {
     setOpenWarningDialog(false);
     setOpenConfirmUpdateDialog(true);
+  };
+
+  const handleAddPairKeywordUrl = (data, index) => {
+    let itemArray = [];
+
+    if (data.length < 30) {
+      for (let index = 0; index < 30 - data.length; index++) {
+        itemArray = data.push({ keyword: '', url: '' });
+      }
+      setValue('test', [...getValues().column_list[index].data, ...itemArray]);
+    } else {
+      toast.error('Số cặp từ khóa và url đã vượt quá 30 cặp!');
+    }
   };
 
   return (
@@ -732,6 +743,13 @@ const TextLinkPage = () => {
                         <InputAdornment position="end">
                           <IconButton
                             onClick={() =>
+                              handleAddPairKeywordUrl(field.data, index)
+                            }
+                          >
+                            <AddIcon />
+                          </IconButton>
+                          <IconButton
+                            onClick={() =>
                               handleOpenDialog(false, field.idColumn, index)
                             }
                           >
@@ -843,7 +861,6 @@ const TextLinkPage = () => {
               ))}
             </TextLink>
           )}
-
           <Stack
             direction="row"
             justifyContent="flex-end"

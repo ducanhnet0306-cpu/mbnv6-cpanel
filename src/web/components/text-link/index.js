@@ -46,7 +46,7 @@ const TextLink = ({
   const settings = {
     dots: false,
     infinite: false,
-    speed: 500,
+    speed: 100,
     swipe: false,
     slidesToScroll: 1,
     // slidesToShow: 5,
