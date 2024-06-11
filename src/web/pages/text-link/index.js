@@ -997,7 +997,7 @@ const TextLinkPage = () => {
             name="excel"
             onChange={onFileChange}
             files={file}
-            width={defaultSx.width}
+            width={defaultSx.width.toString()}
           />
         </DialogContent>
         <DialogActions>
