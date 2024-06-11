@@ -56,29 +56,6 @@ const TextLink = ({
     afterChange: index => {
       setCurrentslide(index);
     }
-    // responsive: [
-    //   {
-    //     breakpoint: 1685,
-    //     settings: {
-    //       slidesToShow: 4,
-    //       slidesToScroll: 1
-    //     }
-    //   },
-    //   {
-    //     breakpoint: 1295,
-    //     settings: {
-    //       slidesToShow: 3,
-    //       slidesToScroll: 1
-    //     }
-    //   },
-    //   {
-    //     breakpoint: 1110,
-    //     settings: {
-    //       slidesToShow: 2,
-    //       slidesToScroll: 1
-    //     }
-    //   }
-    // ]
   };
 
   return (
