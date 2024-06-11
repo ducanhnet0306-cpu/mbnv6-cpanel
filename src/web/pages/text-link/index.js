@@ -132,7 +132,7 @@ const categoriesId = [
   }
 ];
 
-const pageId = [
+let pageId = [
   {
     value: 1,
     label: 'Trang chủ'
@@ -277,7 +277,9 @@ const TextLinkPage = () => {
 
   useEffect(() => {
     const params = parse(location.hash, { parseNumbers: false });
-    fetchTextlinks(params);
+    if (Object.keys(params).length > 0) {
+      fetchTextlinks(params);
+    }
     dispatch(
       templateAction.getTemplate.request({ id: addMultipleTextlinksTemplateId })
     );
@@ -293,6 +295,9 @@ const TextLinkPage = () => {
       });
     } else {
       reset({ ...defaultValues });
+      for (var i = 0; i < 3; i++) {
+        handleAddNewTextLinks();
+      }
     }
   }, []);
 
@@ -346,7 +351,7 @@ const TextLinkPage = () => {
 
   const handleAddNewTextLinks = () => {
     let itemArray = [];
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 7; i++) {
       itemArray.push({ keyword: '', url: '' });
     }
     append({ idColumn: 0, title: '', data: itemArray });
@@ -504,6 +509,7 @@ const TextLinkPage = () => {
       for (var i = 0; i < 3; i++) {
         handleAddNewTextLinks();
       }
+      setLoading(false);
     }
   };
 
@@ -514,19 +520,25 @@ const TextLinkPage = () => {
       category_id: uploadData.category_id,
       page_id: uploadData.page_id
     };
-    setLoading(true);
-    const { response, success } = await textlinkServices.addMultipleTextlinks({
-      ...params,
-      body_binary: file[0]
-    });
-    const type = success ? MSG_TYPES.SUCCESS : MSG_TYPES.ERROR;
-    toast(response.message, { type });
-    setLoading(false);
+    if (file.length === 0) {
+      toast.error('File import không được để trống!');
+    } else {
+      setLoading(true);
+      const { response, success } = await textlinkServices.addMultipleTextlinks(
+        {
+          ...params,
+          body_binary: file[0]
+        }
+      );
+      const type = success ? MSG_TYPES.SUCCESS : MSG_TYPES.ERROR;
+      toast(response.message, { type });
+      setLoading(false);
 
-    if (type === MSG_TYPES.SUCCESS) {
-      setFile([]);
-      setOpenUploadDialog(false);
-      fetchTextlinks(params);
+      if (type === MSG_TYPES.SUCCESS) {
+        setFile([]);
+        setOpenUploadDialog(false);
+        fetchTextlinks(params);
+      }
     }
   };
 
@@ -596,9 +608,21 @@ const TextLinkPage = () => {
                   onChange={v => {
                     setValue('category_id', v);
                     if (v === 1) {
+                      pageId = [
+                        {
+                          value: 1,
+                          label: 'Trang chủ'
+                        }
+                      ];
                       setValue('page_id', pageId[0].value);
                     } else {
-                      setValue('page_id', pageId[1].value);
+                      pageId = [
+                        {
+                          value: 2,
+                          label: 'Trang chủ BĐS'
+                        }
+                      ];
+                      setValue('page_id', pageId[0].value);
                     }
                   }}
                   dataSource={categoriesId}
