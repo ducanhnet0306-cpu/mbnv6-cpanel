@@ -39,7 +39,6 @@ const defaultValues = {
   is_agent: 'all',
   is_cpanel: 'all',
   job_type: 0,
-  keyword: '',
   keyword_type: keywordType,
   manage_type: manageType
 };
