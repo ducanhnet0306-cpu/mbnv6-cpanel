@@ -49,7 +49,7 @@ const Detail = () => {
   const params = parse(location.hash);
 
   useEffect(() => {
-    if (!!params) {
+    if (Object.entries(params).length > 0) {
       const { loyalty_id, manage_by, sort } = params;
       let data = {
         ...values,
