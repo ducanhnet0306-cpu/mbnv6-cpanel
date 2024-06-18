@@ -69,7 +69,7 @@ const Detail = () => {
 
   //   Action Listing
   useEffect(() => {
-    if (error?.message && !!params) {
+    if (error?.message) {
       toast.error(error?.message);
     }
   }, [error]);
