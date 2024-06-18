@@ -110,13 +110,12 @@ const LoyaltyStatistics = () => {
     params = {
       manage_by: userId === 0 ? -1 : userId,
       loyalty_id: idLoyalty,
-      sort: sortId,
-      loyalty: true
+      sort: sortId
     };
 
     router.push(
       {
-        pathname: '/users',
+        pathname: 'loyalty-statistics/detail',
         hash: stringify(params)
       },
       undefined,

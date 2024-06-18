@@ -1265,6 +1265,16 @@ function userReducer(state = initialState, action) {
         }
       };
 
+    // Clear message filterUsers.
+    case userAction.CLEAR_MESSAGE_USER_FILTER_USERS:
+      return {
+        ...state,
+        filteredUser: {
+          ...state.filteredUser,
+          error: undefined
+        }
+      };
+
     default:
       return state;
   }

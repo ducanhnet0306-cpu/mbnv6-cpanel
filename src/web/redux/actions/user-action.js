@@ -142,6 +142,10 @@ export const userAction = {
   cleanUpdateCpanelCrmRoleMessage: () =>
     action(userAction.CLEAN_UPDATE_CPANEL_CRM_ROLE_MESSAGE),
 
+  CLEAR_MESSAGE_USER_FILTER_USERS: 'CLEAR_MESSAGE_USER_FILTER_USERS',
+  clearMessageFilterUsers: () =>
+    action(userAction.CLEAR_MESSAGE_USER_FILTER_USERS),
+
   saga: {
     *watchAll() {
       const saga = userAction.saga;
