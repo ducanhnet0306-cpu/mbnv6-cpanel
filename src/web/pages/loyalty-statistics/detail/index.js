@@ -23,8 +23,11 @@ const BC = [
 ];
 
 const defaultLimit = 20;
-// default value date_type
+
+// default values
 const loyaltyReview = 'loyalty_review';
+const keywordType = 'userid';
+const manageType = 'manage_by_my_self';
 
 const defaultValues = {
   manage_by: 0,
@@ -32,7 +35,13 @@ const defaultValues = {
   loyalty_id: 0,
   sort: 0,
   limit: defaultLimit,
-  offset: 0
+  offset: 0,
+  is_agent: 'all',
+  is_cpanel: 'all',
+  job_type: 0,
+  keyword: '',
+  keyword_type: keywordType,
+  manage_type: manageType
 };
 
 const Detail = () => {
