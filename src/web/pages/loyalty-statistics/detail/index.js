@@ -38,7 +38,6 @@ const defaultValues = {
   offset: 0,
   is_agent: 'all',
   is_cpanel: 'all',
-  job_type: 0,
   keyword_type: keywordType,
   manage_type: manageType
 };
@@ -154,12 +153,12 @@ const Detail = () => {
       }
     },
     {
-      id: 'loyalty_id',
+      id: 'account_loyalty_id',
       label: 'Hạng hiện tại',
       render: row => getLoyaltyType(row?.loyalty_id) ?? ''
     },
     {
-      id: 'loyalty_points',
+      id: 'account_loyalty_points',
       label: 'Điểm tích lũy',
       align: 'right',
       render: row =>
@@ -167,7 +166,7 @@ const Detail = () => {
     },
 
     {
-      id: 'loyalty_payment',
+      id: 'account_loyalty_payment',
       label: 'Tổng TT kỳ này',
       align: 'right',
       render: row =>
