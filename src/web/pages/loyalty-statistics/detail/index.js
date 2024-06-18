@@ -39,7 +39,9 @@ const defaultValues = {
   is_agent: 'all',
   is_cpanel: 'all',
   keyword_type: keywordType,
-  manage_type: manageType
+  manage_type: manageType,
+  start_date: '',
+  end_date: ''
 };
 
 const Detail = () => {
@@ -57,12 +59,14 @@ const Detail = () => {
 
   useEffect(() => {
     if (Object.entries(params).length > 0) {
-      const { loyalty_id, manage_by, sort } = params;
+      const { loyalty_id, manage_by, sort, start_date, end_date } = params;
       let data = {
         ...values,
         loyalty_id: +loyalty_id,
         manage_by: +manage_by,
-        sort: +sort
+        sort: +sort,
+        start_date,
+        end_date
       };
       setValues(data);
       fetchData(data, data.offset);
@@ -161,18 +165,14 @@ const Detail = () => {
       id: 'account_loyalty_points',
       label: 'Điểm tích lũy',
       align: 'right',
-      render: row =>
-        row?.account_loyalty_points &&
-        formatOnlyNumber(row.account_loyalty_points ?? 0)
+      render: row => formatOnlyNumber(row.account_loyalty_points ?? 0)
     },
 
     {
       id: 'account_loyalty_payment',
       label: 'Tổng TT kỳ này',
       align: 'right',
-      render: row =>
-        row?.account_loyalty_payment &&
-        formatNumber(row?.account_loyalty_payment ?? 0, 0, true)
+      render: row => formatNumber(row?.account_loyalty_payment ?? 0, 0, true)
     },
 
     {

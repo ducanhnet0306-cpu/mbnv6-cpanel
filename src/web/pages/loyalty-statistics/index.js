@@ -7,6 +7,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import {
   LOYALTY_TYPES,
+  dateOnlyFormat,
   defaultDateFormat,
   formatDateTime,
   formatOnlyNumber
@@ -74,6 +75,8 @@ const LoyaltyStatistics = () => {
 
   const [rankingPeriodCurrent, setRankingPeriodCurrent] = useState('');
 
+  const [dates, setDates] = useState({});
+
   const { control, reset, handleSubmit, watch, setValue, getValues } = useForm({
     mode: 'onBlur',
     defaultValues: defaultValues
@@ -107,10 +110,14 @@ const LoyaltyStatistics = () => {
 
   const handleLinkToPage = (idLoyalty, userId) => {
     let params = {};
+
+    const { start_date, end_date } = dates;
     params = {
       manage_by: userId === 0 ? -1 : userId,
       loyalty_id: idLoyalty,
-      sort: sortId
+      sort: sortId,
+      start_date,
+      end_date
     };
 
     router.push(
@@ -196,20 +203,24 @@ const LoyaltyStatistics = () => {
 
     const sixMonth = SIX_MONTHS_AGO.getMonth() + 1;
     let dateCurrent = '';
-
+    let datesCurrent = '';
     if (sixMonth < 6) {
       const theFirstRank = {
         first: new Date(SIX_MONTHS_AGO.getFullYear(), 0, 1),
         second: new Date(SIX_MONTHS_AGO.getFullYear(), 5, 30)
       };
       dateCurrent = getDate(theFirstRank);
+      datesCurrent = theFirstRank;
     } else {
       const theSecondRank = {
         first: new Date(SIX_MONTHS_AGO.getFullYear(), 6, 1),
         second: new Date(SIX_MONTHS_AGO.getFullYear(), 11, 31)
       };
       dateCurrent = getDate(theSecondRank);
+      datesCurrent = theSecondRank;
     }
+    getDates(datesCurrent);
+
     setRankingPeriodCurrent(dateCurrent);
   };
 
@@ -223,6 +234,13 @@ const LoyaltyStatistics = () => {
     const firstRank = formatDateTime(first, defaultDateFormat);
     const secondRank = formatDateTime(second, defaultDateFormat);
     return `Kỳ xếp hạng: từ ${firstRank} đến ${secondRank}`;
+  };
+  /* set start_date, end_date  */
+  const getDates = date => {
+    const { first, second } = date;
+    const start_date = formatDateTime(first, dateOnlyFormat);
+    const end_date = formatDateTime(second, dateOnlyFormat);
+    setDates({ start_date, end_date });
   };
 
   const renderToUsers = (rank, idLoyalty, userId) => {
