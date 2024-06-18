@@ -155,14 +155,15 @@ const Detail = () => {
     {
       id: 'account_loyalty_id',
       label: 'Hạng hiện tại',
-      render: row => getLoyaltyType(row?.loyalty_id) ?? ''
+      render: row => getLoyaltyType(row?.account_loyalty_id) ?? ''
     },
     {
       id: 'account_loyalty_points',
       label: 'Điểm tích lũy',
       align: 'right',
       render: row =>
-        row?.loyalty_points && formatOnlyNumber(row.loyalty_points ?? 0)
+        row?.account_loyalty_points &&
+        formatOnlyNumber(row.account_loyalty_points ?? 0)
     },
 
     {
@@ -170,7 +171,8 @@ const Detail = () => {
       label: 'Tổng TT kỳ này',
       align: 'right',
       render: row =>
-        row?.loyalty_payment && formatNumber(row?.loyalty_payment ?? 0, 0, true)
+        row?.account_loyalty_payment &&
+        formatNumber(row?.account_loyalty_payment ?? 0, 0, true)
     },
 
     {
