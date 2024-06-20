@@ -19,9 +19,7 @@ export const categoryServices = {
   deleteCategory: p => usePrivateApi().delete(`categories/${p.id}`),
   getCategories: p => usePrivateApi().get(`cpanel/categories?${stringify(p)}`),
   getCategoriesByParentId: p =>
-    usePrivateApi().get(
-      `cpanel/categories/${p.id}/by-parent?status=${p.status}&offset=${p.offset}`
-    ),
+    usePrivateApi().get(`cpanel/categories/${p.id}/by-parent?${stringify(p)}`),
   getCategory: p => usePrivateApi().get(`cpanel/categories/${p.id}`),
   getCategoryConfig: () =>
     usePrivateApi().post(`cpanel/categories/cpanel/config`),
