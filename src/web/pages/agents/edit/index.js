@@ -510,7 +510,13 @@ const EditAgent = () => {
               control={control}
               render={({ field }) => (
                 <FormControlLabel
-                  control={<Checkbox {...field} checked={field.value} />}
+                  control={
+                    <Checkbox
+                      {...field}
+                      disabled={true}
+                      checked={field.value}
+                    />
+                  }
                   label="Kích hoạt đại lý"
                 />
               )}
