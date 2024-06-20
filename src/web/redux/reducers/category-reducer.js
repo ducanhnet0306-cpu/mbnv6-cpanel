@@ -258,7 +258,7 @@ function categoryReducer(state = initialState, action) {
 
     case categoryAction.getCategoriesByParentId.SUCCESS: {
       let { total, items } = response;
-      let pageInfo = getPageInfo(p.offset, 20, total);
+      let pageInfo = getPageInfo(p.offset, p.limit, total);
 
       addIndex(items, p.offset);
 

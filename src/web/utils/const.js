@@ -320,7 +320,8 @@ export const FilterKeys = {
   ClassifiedsBusiness: 'classifieds-business',
   PaygateBanks: 'paygate-banks',
   MessageGroups: 'message-groups',
-  RecruiterCredits: 'recruiter-credit'
+  RecruiterCredits: 'recruiter-credit',
+  Categories: 'categories'
 };
 
 export const PromotionType = {

@@ -14,9 +14,10 @@ import { categoryAction } from 'redux/actions';
 import { useRouter } from 'next/router';
 import { toast } from 'react-toastify';
 import { CustomButton, BackdropLoading, Confirmation } from 'components/common';
-import { MSG_TYPES } from 'utils';
+import { FilterKeys, MSG_TYPES } from 'utils';
 import HomeIcon from '@mui/icons-material/Home';
 import SimpleTable from 'components/common/simple-table-design';
+import { storage } from 'services/storage';
 
 function BuildReverseList(array, attribute, current) {
   if (current[attribute] == 0) {
@@ -52,7 +53,7 @@ const display = [
   }
 ];
 
-function Actions({ item }) {
+function Actions({ item, onViewSubCategories }) {
   const dispatch = useDispatch();
 
   const router = useRouter();
@@ -60,35 +61,11 @@ function Actions({ item }) {
   const [openConfirmation, setOpenConfirmation] = useState(false);
   const [idToDelete, setIdToDelete] = useState(null);
 
-  const {
-    id,
-    code,
-    code_url,
-    name,
-    enabled,
-    sort,
-    icon_pos,
-    icon_url,
-    flow_id
-  } = item;
-
-  const {
-    getCategoriesByParentId: { status }
-  } = useSelector(state => state.category);
+  const { id } = item;
 
   const handleDisplay = () => {
     dispatch(
-      categoryAction.editCategory.request({
-        id,
-        code,
-        code_url,
-        name,
-        sort,
-        icon_pos,
-        icon_url,
-        flow_id,
-        enabled: !enabled
-      })
+      categoryAction.editCategory.request({ ...item, enabled: !item.enabled })
     );
   };
 
@@ -105,39 +82,11 @@ function Actions({ item }) {
     setIdToDelete(null);
   };
 
-  const subCategories = e => {
-    e.preventDefault();
-    router.push(
-      {
-        pathname: '/categories/by-parent',
-        hash: stringify({
-          id,
-          status: status,
-          code,
-          name
-        })
-      },
-      null,
-      { shallow: true }
-    );
-    dispatch(
-      categoryAction.getCategoriesByParentId.request({
-        id,
-        status: status,
-        offset: 0
-      })
-    );
-    localStorage.setItem(
-      'subCategories',
-      JSON.stringify({ id, status: status, code, name })
-    );
-  };
-
   return (
     <>
       <Stack direction="row" justifyContent="flex-end" spacing={2}>
         <CustomButton
-          content={enabled ? <p>Ẩn</p> : <p>Hiện</p>}
+          content={item.enabled ? <p>Ẩn</p> : <p>Hiện</p>}
           size="small"
           onClick={handleDisplay}
         />
@@ -163,7 +112,7 @@ function Actions({ item }) {
         <CustomButton
           content="Chuyên mục con"
           size="small"
-          onClick={subCategories}
+          onClick={onViewSubCategories}
         />
       </Stack>
 
@@ -180,69 +129,6 @@ function Actions({ item }) {
   );
 }
 
-const columns = [
-  {
-    label: 'STT',
-    align: 'center',
-    id: 'index',
-    minWidth: 70
-  },
-  {
-    label: 'Tên',
-    id: 'name',
-    minWidth: 170
-  },
-  {
-    label: 'Mã',
-    id: 'code',
-    minWidth: 50
-  },
-  {
-    label: 'Mã URL',
-    id: 'code_url',
-    minWidth: 150
-  },
-  {
-    label: 'Icon',
-    id: 'icon_url',
-    minWidth: 100
-  },
-  {
-    label: 'Vị trí',
-    id: 'icon_pos',
-    render: item => {
-      const { icon_pos } = item;
-      let iconPosStr = '';
-      if (icon_pos) {
-        iconPosStr = JSON.parse(icon_pos);
-      }
-      return <>{icon_pos ? `${iconPosStr.x}:${iconPosStr.y}` : '0:0'}</>;
-    },
-    minWidth: 100
-  },
-  {
-    label: 'Hiệu lực',
-    id: 'enabled',
-    align: 'center',
-    type: 'checkbox'
-  },
-  {
-    label: 'Flow',
-    id: 'flow_id',
-    minWidth: 50
-  },
-  {
-    label: 'Sắp xếp',
-    id: 'sort'
-  },
-  {
-    label: 'Thao tác',
-    id: 'actions',
-    align: 'right',
-    render: item => <Actions item={item} />
-  }
-];
-
 const DisplayCategories = () => {
   // Init.
   const router = useRouter();
@@ -252,19 +138,23 @@ const DisplayCategories = () => {
   const {
     getCategoriesByParentId: { parent_id, results, loading, message, onDelete },
     getCategoryConfig: { getCategoryConfig },
-    editCategory,
-    onToggle
+    editCategory
   } = useSelector(state => state.category);
 
-  const { id, code } = parse(location.hash, { parseNumbers: true });
+  const savedCategories = storage.getCache(FilterKeys.Categories);
 
-  const [input, setInput] = useState({
-    name: '',
-    status: 1,
-    offset: 0,
-    onToggle: onToggle
-  });
-  const subCategories = JSON.parse(localStorage.getItem('subCategories'));
+  const getDefaultInput = () => {
+    if (savedCategories) {
+      return savedCategories;
+    } else
+      return {
+        status: 1,
+        offset: 0,
+        limit: defaultLimit
+      };
+  };
+
+  const [input, setInput] = useState(getDefaultInput());
 
   const currentCategory = useMemo(() => {
     if (getCategoryConfig && parent_id !== 0) {
@@ -286,19 +176,8 @@ const DisplayCategories = () => {
   }, []);
 
   useEffect(() => {
-    if (parent_id === 0) {
-      getCategoriesByParentId({
-        id: parent_id,
-        status: input.status,
-        offset: input.offset
-      });
-    } else if (subCategories) {
-      getCategoriesByParentId({
-        id: subCategories.id,
-        status: subCategories.status,
-        offset: input.offset
-      });
-    }
+    const queryParams = { ...input, ...savedCategories };
+    onGetCategoriesByParentId(queryParams);
 
     dispatch(categoryAction.getCategoryConfig.request());
   }, []);
@@ -311,65 +190,128 @@ const DisplayCategories = () => {
   useEffect(() => {
     const { type, content } = editCategory.message;
     if (type) toast(content, { type });
+
+    if (type === MSG_TYPES.SUCCESS) {
+      onGetCategoriesByParentId({
+        id: parent_id,
+        status: input.status,
+        offset: input.offset
+      });
+    }
   }, [editCategory.message]);
 
   useEffect(() => {
-    if (onDelete)
-      getCategoriesByParentId({
+    if (onDelete) {
+      onGetCategoriesByParentId({
         id: parent_id,
         status: input.status,
         offset: input.offset
       });
+    }
   }, [onDelete]);
 
-  useEffect(() => {
-    if (onToggle !== input.onToggle)
-      getCategoriesByParentId({
-        id: parent_id,
-        status: input.status,
-        offset: input.offset
-      });
-  }, [onToggle]);
-
   // Functions.
-  const getCategoriesByParentId = ({ id, status, offset }) => {
-    setInput({ ...input, status: status, offset: offset, onToggle: onToggle });
-
-    let path = '/categories';
-    let hash = { status, offset };
-
-    if (input.id !== 0) {
-      path += '/by-parent';
-      hash = { ...hash, id, offset };
-    }
+  const onGetCategoriesByParentId = ({ id, status, offset }) => {
+    const newInput = { ...input, id: id || 0, status, offset };
+    setInput(newInput);
 
     router.push(
-      {
-        pathname: path,
-        hash: stringify(hash)
-      },
+      { pathname: router.pathname, hash: stringify(newInput) },
       undefined,
       { shallow: true }
     );
 
-    dispatch(
-      categoryAction.getCategoriesByParentId.request({ id, status, offset })
-    );
+    dispatch(categoryAction.getCategoriesByParentId.request(newInput));
+    storage.setCache(FilterKeys.Categories, newInput);
   };
 
   const handleChange = value => e => {
     setInput({ ...input, [value]: e.target.value });
   };
 
-  const handleGet = (e, value = 1) => {
-    let offset = (value - 1) * defaultLimit;
+  const onPageChange = (page = 1) => {
+    let offset = (page - 1) * defaultLimit;
 
-    getCategoriesByParentId({
+    onGetCategoriesByParentId({
       id: parent_id,
       status: input.status,
       offset: offset
     });
   };
+
+  const columns = [
+    {
+      label: 'STT',
+      align: 'center',
+      id: 'index',
+      minWidth: 70
+    },
+    {
+      label: 'Tên',
+      id: 'name',
+      minWidth: 170
+    },
+    {
+      label: 'Mã',
+      id: 'code',
+      minWidth: 50
+    },
+    {
+      label: 'Mã URL',
+      id: 'code_url',
+      minWidth: 150
+    },
+    {
+      label: 'Icon',
+      id: 'icon_url',
+      minWidth: 100
+    },
+    {
+      label: 'Vị trí',
+      id: 'icon_pos',
+      render: item => {
+        const { icon_pos } = item;
+        let iconPosStr = '';
+        if (icon_pos) {
+          iconPosStr = JSON.parse(icon_pos);
+        }
+        return <>{icon_pos ? `${iconPosStr.x}:${iconPosStr.y}` : '0:0'}</>;
+      },
+      minWidth: 100
+    },
+    {
+      label: 'Hiệu lực',
+      id: 'enabled',
+      align: 'center',
+      type: 'checkbox'
+    },
+    {
+      label: 'Flow',
+      id: 'flow_id',
+      minWidth: 50
+    },
+    {
+      label: 'Sắp xếp',
+      id: 'sort'
+    },
+    {
+      label: 'Thao tác',
+      id: 'actions',
+      align: 'right',
+      render: item => (
+        <Actions
+          item={item}
+          onViewSubCategories={() =>
+            onGetCategoriesByParentId({
+              id: item.id,
+              status: input.status,
+              offset: 0
+            })
+          }
+        />
+      )
+    }
+  ];
 
   // Render.
   return (
@@ -382,53 +324,31 @@ const DisplayCategories = () => {
         <Chip
           label="Chuyên mục"
           onClick={() => {
-            router.push('/categories');
-            dispatch(
-              categoryAction.getCategoriesByParentId.request({
-                id: 0,
-                status: input.status,
-                offset: 0
-              })
-            );
+            onGetCategoriesByParentId({
+              id: 0,
+              status: input.status,
+              offset: 0
+            });
           }}
         />
 
-        {currentCategory &&
-          currentCategory.map(x => (
-            <Chip
-              key={x.id}
-              label={x.name}
-              onClick={() => {
-                router.push({
-                  pathname: '/categories/by-parent',
-                  hash: stringify({
-                    id: x.id,
-                    status: input.status,
-                    code: x.code,
-                    name: x.name
-                  })
-                });
-                dispatch(
-                  categoryAction.getCategoriesByParentId.request({
-                    id: x.id,
-                    status: input.status,
-                    offset: 0
-                  })
-                );
-                localStorage.setItem(
-                  'subCategories',
-                  JSON.stringify({
-                    id: x.id,
-                    status: input.status,
-                    code: x.code,
-                    name: x.name
-                  })
-                );
-              }}
-            />
-          ))}
+        {currentCategory?.map(item => (
+          <Chip
+            key={item.id}
+            label={getCategoryConfig[item.id]?.name}
+            onClick={() => {
+              onGetCategoriesByParentId({
+                id: item.id,
+                status: input.status,
+                offset: 0
+              });
+            }}
+          />
+        ))}
       </Breadcrumbs>
+
       <BackdropLoading loading={loading} />
+
       <Page>
         <CustomButton
           content="Thêm mới"
@@ -436,15 +356,13 @@ const DisplayCategories = () => {
           size="small"
           sx={{ mb: '10px', mt: '10px' }}
           onClick={e => {
-            let hash =
-              parent_id === 0
-                ? {}
-                : {
-                    parent_id: subCategories.id,
-                    parent_code: subCategories.code
-                  };
-
             e.preventDefault();
+            const hash = {};
+            if (parent_id > 0) {
+              hash.parent_id = savedCategories.id;
+              hash.parent_code = getCategoryConfig[savedCategories.id]?.code;
+            }
+
             router.push(
               {
                 pathname: '/categories/add',
@@ -483,7 +401,7 @@ const DisplayCategories = () => {
               content="Tìm kiếm"
               theme="buttonSearchSm"
               onClick={() =>
-                getCategoriesByParentId({
+                onGetCategoriesByParentId({
                   id: parent_id,
                   status: input.status,
                   offset: 0
@@ -502,8 +420,10 @@ const DisplayCategories = () => {
         {results.total > 0 && (
           <SimpleTable
             columns={columns}
-            onPageChange={handleGet}
+            onPageChange={onPageChange}
             rows={results.items}
+            count={results.pageCount}
+            page={results.page}
           />
         )}
       </Box>

@@ -1,5 +1,5 @@
 import * as yup from 'yup';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Container, Divider, Stack, TextField } from '@mui/material';
 import { Controller, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
@@ -11,6 +11,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { toast } from 'react-toastify';
 import { useRouter } from 'next/router';
 import { CustomButton } from 'components/common';
+import { categoryServices } from 'services';
 
 const defaultSx = { width: '100%', background: 'white' };
 const defaultSize = 'small';
@@ -63,7 +64,9 @@ const ModifyCategory = () => {
     defaultValues: defaultValues
   });
 
-  const { id, parent_id, parent_code } = parse(location.hash, {
+  const [parentCate, setParentCate] = useState(null);
+
+  const { id, parent_id } = parse(location.hash, {
     parseNumbers: true
   });
 
@@ -84,6 +87,14 @@ const ModifyCategory = () => {
   // }, []);
 
   useEffect(() => {
+    if (isAdding && parent_id) {
+      categoryServices.getCategory({ id: parent_id }).then(resp => {
+        setParentCate(resp.response);
+      });
+    }
+  }, [isAdding]);
+
+  useEffect(() => {
     // Access edit page from category list page.
     if (!isAdding) {
       if (result?.id !== id && addCategory.id === undefined)
@@ -99,30 +110,25 @@ const ModifyCategory = () => {
   }, [result]);
 
   useEffect(() => {
-    return () => dispatch(categoryAction.cleanMessage());
-  }, []);
-
-  useEffect(() => {
     const { content, type } = addCategory.message;
-    if (type && id === undefined) toast(content, { type });
+    if (type && id === undefined) {
+      toast(content, { type });
+      cleanMessage();
+    }
   }, [addCategory.message.type]);
 
   useEffect(() => {
     const { type, content } = editCategory.message;
-    if (type) toast(content, { type });
+    if (type) {
+      toast(content, { type });
+      cleanMessage();
+    }
   }, [editCategory.message.type]);
 
   // Functions.
-  const getCategory = ({ id }) => {
-    router.push(
-      {
-        pathname: '/categories/edit',
-        hash: stringify({ id })
-      },
-      undefined,
-      { shallow: true }
-    );
+  const cleanMessage = () => dispatch(categoryAction.cleanMessage());
 
+  const getCategory = ({ id }) => {
     dispatch(categoryAction.getCategory.request({ id }));
   };
 
@@ -136,7 +142,7 @@ const ModifyCategory = () => {
         ? {
             ...data,
             parent_id,
-            code: parent_code + data.code,
+            code: (parentCate?.code || '') + data.code,
             icon_pos: JSON.stringify(coordinates)
           }
         : { ...data, icon_pos: JSON.stringify(coordinates) };
@@ -163,7 +169,7 @@ const ModifyCategory = () => {
             options={[
               { label: 'Chuyên mục' },
               isAdding
-                ? parent_code
+                ? parentCate?.code
                   ? { label: 'Thêm chuyên mục con' }
                   : { label: 'Thêm chuyên mục' }
                 : { label: 'Chỉnh sửa chuyên mục' }
@@ -192,7 +198,8 @@ const ModifyCategory = () => {
                     <TextField
                       disabled
                       label="Mã chuyên mục cấp cha"
-                      defaultValue={parent_code}
+                      value={parentCate?.code || ''}
+                      onChange={() => void 0}
                       sx={defaultSx}
                       size={defaultSize}
                     />
