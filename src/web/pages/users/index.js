@@ -223,10 +223,7 @@ const Account = () => {
     expired,
     phone,
     order,
-    loyalty,
-    manage_by,
-    loyalty_id,
-    sort
+    loyalty_statistics_detail
   } = parse(location.hash, {
     parseBooleans: true
   });
@@ -360,15 +357,13 @@ const Account = () => {
         })
       );
       reset({ ...data, keyword: phone });
-    } else if (loyalty) {
+    } else if (loyalty_statistics_detail) {
       let params = {};
       params = {
         ...data,
         offset: 0,
-        manage_by: +manage_by,
-        loyalty_id: +loyalty_id,
-        sort: +sort,
-        limit: defaultLimit
+        limit: defaultLimit,
+        keyword: phone
       };
       setRangeDate({
         ...defaultRangeDate,
