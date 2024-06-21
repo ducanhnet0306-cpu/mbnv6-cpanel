@@ -10,7 +10,7 @@ import {
 } from 'utils';
 import { V2IconButton } from 'components/v2/common';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
-import { Stack } from '@mui/material';
+import { Button, Stack } from '@mui/material';
 import { parse, stringify } from 'query-string';
 import { userAction } from 'redux/actions';
 import { useDispatch, useSelector } from 'react-redux';
@@ -116,9 +116,42 @@ const Detail = () => {
     dispatch(userAction.filterUsers.request(params));
   };
 
+  const handleLinkToPageUsers = phone => {
+    let params = {};
+    params = {
+      loyalty_statistics_detail: true,
+      phone
+    };
+    router.push(
+      {
+        pathname: '/users',
+        hash: stringify(params)
+      },
+      undefined,
+      {
+        shallow: true
+      }
+    );
+  };
+
   const RenderPhone = ({ phone }) => (
     <Stack direction={'row'} spacing={1} alignItems={'center'}>
-      <span>{phone}</span>
+      <Button
+        sx={{
+          backgroundColor: 'transparent',
+          '&.MuiButton-root:hover': {
+            backgroundColor: 'transparent'
+          },
+          minHeight: 0,
+          minWidth: 0,
+          padding: '5px'
+        }}
+        disableRipple={true}
+        onClick={() => handleLinkToPageUsers(phone)}
+      >
+        <span>{phone}</span>
+      </Button>
+
       <V2IconButton
         onClick={() => copyToClipboard(phone)}
         icon={<ContentCopyIcon />}
