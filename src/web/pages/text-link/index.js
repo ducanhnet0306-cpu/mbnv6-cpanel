@@ -681,18 +681,22 @@ const TextLinkPage = () => {
           content="Sửa"
           onClick={e => onUpdate(e, row)}
         />
-        <CustomButton
-          sx={{ background: '#47B5FF' }}
-          width={120}
-          content="Xóa"
-          onClick={() => handleOpenDialog(row, false)}
-        />
-        <CustomButton
-          sx={{ background: '#47B5FF' }}
-          width={120}
-          content="Xóa tiêu đề"
-          onClick={() => handleOpenDialog(row, true)}
-        />
+        {items?.length === 1 ? null : (
+          <>
+            <CustomButton
+              sx={{ background: '#47B5FF' }}
+              width={120}
+              content="Xóa"
+              onClick={() => handleOpenDialog(row, false)}
+            />
+            <CustomButton
+              sx={{ background: '#47B5FF' }}
+              width={120}
+              content="Xóa tiêu đề"
+              onClick={() => handleOpenDialog(row, true)}
+            />
+          </>
+        )}
       </Stack>
     );
   };
@@ -890,146 +894,6 @@ const TextLinkPage = () => {
               </Button>
             </Stack>
           </Stack>
-
-          {/* Text Link */}
-
-          {/* {fields.length > 0 && (
-            <TextLink
-              length={fields.length}
-              isAdd={isAdd}
-              currentslide={currentslide}
-              setCurrentslide={setCurrentslide}
-            >
-              {fields.map((field, index) => (
-                <Stack
-                  direction="column"
-                  justifyContent="flex-start"
-                  alignItems="flex-start"
-                  spacing={0}
-                  sx={{
-                    width: '400px !important',
-                    border: '1px solid #000000',
-                    borderRadius: '4px 0px 0px 4px'
-                  }}
-                >
-                  <FormControl
-                    sx={{ width: '100%', margin: '0px' }}
-                    variant="outlined"
-                  >
-                    <OutlinedInput
-                      id="title-textlink-column"
-                      key={field.idColumn}
-                      {...register(`column_list.${index}.title`)}
-                      onChange={() => setIsNotReadySubmit(false)}
-                      sx={defaultSxTextfield}
-                      error={
-                        !!errors?.column_list
-                          ? errors.column_list[index]?.title
-                            ? true
-                            : false
-                          : false
-                      }
-                      endAdornment={
-                        <InputAdornment position="end">
-                          <IconButton
-                            onClick={() =>
-                              handleAddPairKeywordUrl(
-                                field.idColumn,
-                                field.title,
-                                field.data,
-                                index
-                              )
-                            }
-                          >
-                            <AddIcon />
-                          </IconButton>
-                          <IconButton
-                            onClick={() =>
-                              handleOpenDialog(false, field.idColumn, index)
-                            }
-                          >
-                            <ClearIcon />
-                          </IconButton>
-                        </InputAdornment>
-                      }
-                      placeholder={`Tiêu đề cột ${index + 1}`}
-                    />
-                  </FormControl>
-                  <Stack
-                    direction="column"
-                    justifyContent="flex-start"
-                    alignItems="flex-start"
-                    spacing={0}
-                    sx={{
-                      width: '100%',
-                      height: '373px',
-                      maxHeight: '1680px',
-                      overflow: 'scroll',
-                      overflowX: 'hidden',
-                      '::-webkit-scrollbar': {
-                        width: '4px'
-                      },
-
-                      '*::-webkit-scrollbar-thumb': {
-                        backgroundColor: '#DADCDF',
-                        borderRadius: '8px'
-                      }
-                    }}
-                  >
-                    {field.data?.map((item, itemIndex) => (
-                      <Stack
-                        direction="row"
-                        justifyContent="flex-start"
-                        alignItems="flex-start"
-                        spacing={0}
-                        sx={{
-                          width: '100%'
-                        }}
-                        key={item.id}
-                      >
-                        <TextField
-                          id="keywork"
-                          placeholder="Bộ tự khóa"
-                          variant="outlined"
-                          {...register(
-                            `column_list.${index}.data.${itemIndex}.keyword`
-                          )}
-                          sx={{ ...defaultSxTextfield, width: '260px' }}
-                          onChange={CheckIsItem}
-                          error={
-                            !!errors?.column_list &&
-                              errors.column_list[index]?.data &&
-                              errors.column_list[index]?.data.length > 0 &&
-                              errors.column_list[index]?.data[itemIndex]?.keyword
-                              ? true
-                              : false
-                          }
-                        />
-                        <TextField
-                          id="url"
-                          placeholder="Url"
-                          variant="outlined"
-                          {...register(
-                            `column_list.${index}.data.${itemIndex}.url`
-                          )}
-                          sx={{ ...defaultSxTextfield, width: '140px' }}
-                          onChange={CheckIsItem}
-                          error={
-                            !!errors?.column_list &&
-                              errors.column_list[index]?.data &&
-                              errors.column_list[index]?.data.length > 0 &&
-                              errors.column_list[index]?.data[itemIndex]?.url
-                              ? true
-                              : false
-                          }
-                        />
-                      </Stack>
-                    ))}
-                  </Stack>
-                </Stack>
-              ))}
-            </TextLink>
-          )} */}
 
           {items.length > 0 && (
             <SimpleTable

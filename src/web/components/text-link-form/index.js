@@ -317,14 +317,22 @@ const TextLinkForm = ({ isAdd }) => {
       title: values.column_list[0].title
     };
     if (values.column_list[0].data.length > 0) {
+      let dataError;
       let trimData = values.column_list[0].data.map(item => ({
         keyword: item.keyword.trim(),
         url: item.url.trim()
       }));
-      trimData = trimData.filter(obj => obj.keyword !== '' || obj.url !== '');
-      if (trimData.length == 0) {
+      dataError = trimData.filter(
+        obj =>
+          (obj.keyword.trim() !== '' && obj.url.trim() === '') ||
+          (obj.keyword.trim() === '' && obj.url.trim() !== '')
+      );
+      trimData = trimData.filter(
+        obj => obj.keyword.trim() !== '' && obj.url.trim() !== ''
+      );
+      if (trimData.length == 0 || dataError.length > 0) {
         setOpenConfirmDialog(false);
-        toast.error('Text link chưa có dữ liệu cặp keyword/url!');
+        toast.error('Text link chưa có đầy đủ cặp dữ liệu keyword/url!');
       } else {
         params = { ...params, data: trimData };
         handleAddTextlinks(params);
@@ -571,12 +579,6 @@ const TextLinkForm = ({ isAdd }) => {
                   onClick={() => {
                     router.push({
                       pathname: '/text-link'
-                      // hash: stringify({
-                      //   id: parent_id || 0,
-                      //   link_type_id,
-                      //   status,
-                      //   offset
-                      // })
                     });
                   }}
                 />
