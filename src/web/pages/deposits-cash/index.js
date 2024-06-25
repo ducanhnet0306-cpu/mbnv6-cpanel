@@ -139,7 +139,11 @@ const CashDeposit = () => {
 
   const onConfirmDeposit = () => {
     if (requestDepositResult) {
-      const { agent_id: agent_user_id, bonus } = requestDepositResult;
+      const {
+        agent_id: agent_user_id,
+        bonus,
+        reward_id
+      } = requestDepositResult;
       // user_id là người được nạp tiền, k phải người thực hiện giao dịch.
       const { id: user_id } = user;
       const params = {
@@ -149,7 +153,8 @@ const CashDeposit = () => {
         agent_user_id,
         amount,
         bonus,
-        description
+        description,
+        reward_id
       };
       dispatch(depositAction.cashDeposit.request(params));
     }
