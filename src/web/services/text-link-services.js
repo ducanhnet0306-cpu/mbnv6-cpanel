@@ -10,9 +10,15 @@ const imageUploadApi = () => useApi(CDN_UPLOAD_URL, true);
 export const textlinkServices = {
   getTextlinks: p =>
     usePrivateApi().get(`text-links/cpanel/listing?${stringify(p)}`),
-  deleteTextlink: p => usePrivateApi().delete(`text-links/${p.id}`),
+  getTextlinkFilterTitles: p =>
+    usePrivateApi().get(`text-links/filter-title?${stringify(p)}`),
+
+  deleteTextlink: p => usePrivateApi().delete(`text-links/${p.id}`, p),
 
   addTextlinks: p => usePrivateApi().post(`text-links`, p),
+
+  updateTextlink: p => usePrivateApi().post(`text-links/cpanel`, p),
+
   addMultipleTextlinks: p =>
     usePrivateApi().upload(`text-links/multi-import`, p)
 };

@@ -572,6 +572,7 @@ function TableBox() {
                     onChange={onChange}
                     onBlur={onBlur}
                     inputRef={ref}
+                    disabled={true}
                   />
                 }
                 label="Kích hoạt"
