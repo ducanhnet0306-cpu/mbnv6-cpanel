@@ -359,6 +359,10 @@ const TextLinkForm = ({ isAdd }) => {
     }
   };
 
+  const onBackToList = () => {
+    router.back();
+  };
+
   return (
     <>
       <Head>
@@ -576,11 +580,7 @@ const TextLinkForm = ({ isAdd }) => {
                 <CustomButton
                   content="Quay lại"
                   theme="buttonBackSm"
-                  onClick={() => {
-                    router.push({
-                      pathname: '/text-link'
-                    });
-                  }}
+                  onClick={onBackToList}
                 />
 
                 <CustomButton
