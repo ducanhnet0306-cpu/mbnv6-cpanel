@@ -185,8 +185,8 @@ const TextLinkForm = ({ isAdd }) => {
   useEffect(() => {
     fetchAllTextlink({
       site_id: defaultSiteId,
-      category_id: category_id,
-      page_id: page_id
+      category_id: category_id || 1,
+      page_id: page_id || 1
     });
     if (!isAdd) {
       remove();
@@ -437,8 +437,8 @@ const TextLinkForm = ({ isAdd }) => {
         pathname: '/text-link',
         hash: stringify({
           site_id: defaultSiteId,
-          category_id: category_id,
-          page_id: page_id,
+          category_id: category_id || 1,
+          page_id: page_id || 1,
           id: id
         })
       },
@@ -666,6 +666,7 @@ const TextLinkForm = ({ isAdd }) => {
                 <CustomButton
                   content="Quay lại"
                   theme="buttonBackSm"
+                  type="button"
                   onClick={e => onBackToList(e)}
                 />
 
