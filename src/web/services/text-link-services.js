@@ -17,7 +17,8 @@ export const textlinkServices = {
 
   addTextlinks: p => usePrivateApi().post(`text-links`, p),
 
-  updateTextlink: p => usePrivateApi().post(`text-links/cpanel`, p),
+  addTextlink: p => usePrivateApi().post(`text-links/cpanel`, p),
+  updateTextlink: p => usePrivateApi().put(`text-links/${p.id}`, p),
 
   addMultipleTextlinks: p =>
     usePrivateApi().upload(`text-links/multi-import`, p)

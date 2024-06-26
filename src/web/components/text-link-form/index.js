@@ -1,6 +1,6 @@
 import { useRouter } from 'next/router';
 import React, { useEffect, useState } from 'react';
-import { parse } from 'query-string';
+import { parse, stringify } from 'query-string';
 import Head from 'next/head';
 import { BreadCrumb, Page } from 'components/layout/common';
 import {
@@ -210,6 +210,14 @@ const TextLinkForm = ({ isAdd }) => {
   }, []);
 
   useEffect(() => {
+    fetchAllTextlink({
+      site_id: defaultSiteId,
+      category_id: getValues('category_id'),
+      page_id: getValues('page_id')
+    });
+  }, [watch('category_id')]);
+
+  useEffect(() => {
     let group;
     if (listGroup?.length > 0) {
       group = listGroup.find(group => group.id === getValues('group_id'));
@@ -225,9 +233,6 @@ const TextLinkForm = ({ isAdd }) => {
           title: group.id == 0 ? '' : group.title,
           data: handlerAddTextLinkData()
         });
-        // if (group.id !== 0) {
-        //   setTitleTextLink(group.title);
-        // }
       }
       if (group.id !== 0) {
         setTitleTextLink(group.title);
@@ -301,14 +306,14 @@ const TextLinkForm = ({ isAdd }) => {
 
   const onSubmit = e => {
     e.preventDefault();
-    if (isAdd) {
-      handleSubmit(onSubmitUpdateOrAddTextLink)();
+    if (isAdd && groupSelected?.id === 0) {
+      handleSubmit(onSubmitAddTextLink)();
     } else {
-      handleSubmit(onSubmitUpdateOrAddTextLink)();
+      handleSubmit(onSubmitUpdateTextLink)();
     }
   };
 
-  const onSubmitUpdateOrAddTextLink = values => {
+  const onSubmitAddTextLink = values => {
     let params = {
       id: values.group_id,
       site_id: values.site_id,
@@ -344,7 +349,7 @@ const TextLinkForm = ({ isAdd }) => {
   };
 
   const handleAddTextlinks = async data => {
-    const { response, success } = await textlinkServices.updateTextlink({
+    const { response, success } = await textlinkServices.addTextlink({
       ...data
     });
     const type = success ? MSG_TYPES.SUCCESS : MSG_TYPES.ERROR;
@@ -359,8 +364,87 @@ const TextLinkForm = ({ isAdd }) => {
     }
   };
 
-  const onBackToList = () => {
-    router.back();
+  const onSubmitUpdateTextLink = values => {
+    let params = {
+      id: values.group_id,
+      keyword_old: keyword || ''
+    };
+    if (values.column_list[0].data.length > 0) {
+      let dataError;
+      let trimData = values.column_list[0].data.map(item => ({
+        keyword: item.keyword.trim(),
+        url: item.url.trim()
+      }));
+      dataError = trimData.filter(
+        obj =>
+          (obj.keyword.trim() !== '' && obj.url.trim() === '') ||
+          (obj.keyword.trim() === '' && obj.url.trim() !== '')
+      );
+      trimData = trimData.filter(
+        obj => obj.keyword.trim() !== '' && obj.url.trim() !== ''
+      );
+      if (trimData.length == 0 || dataError.length > 0) {
+        setOpenConfirmDialog(false);
+        toast.error('Text link chưa có đầy đủ cặp dữ liệu keyword/url!');
+      } else {
+        params = { ...params, keyword_new: trimData };
+        handleUpdateTextlinks(params);
+      }
+    } else {
+      setOpenConfirmDialog(false);
+      toast.error('Text link chưa có dữ liệu cặp keyword/url!');
+    }
+  };
+
+  const handleUpdateTextlinks = async data => {
+    const { response, success } = await textlinkServices.updateTextlink({
+      ...data
+    });
+    const type = success ? MSG_TYPES.SUCCESS : MSG_TYPES.ERROR;
+    toast(response.message, { type });
+
+    setOpenConfirmDialog(false);
+
+    if (type === MSG_TYPES.SUCCESS) {
+      if (!isAdd) {
+        router.push(
+          {
+            pathname: '/text-link/edit',
+            hash: stringify({
+              id: id,
+              category_id: category_id,
+              page_id: page_id,
+              title: title,
+              keyword: data.keyword_new[0].keyword || keyword,
+              url: data.keyword_new[0].url || url
+            })
+          },
+          undefined,
+          { shallow: true }
+        );
+      }
+    } else {
+      let message = response.message;
+      toast.error(message);
+    }
+  };
+
+  const onBackToList = e => {
+    e.preventDefault();
+    // router.back();
+    router.push(
+      {
+        pathname: '/text-link',
+        hash: stringify({
+          site_id: defaultSiteId,
+          category_id: category_id,
+          page_id: page_id,
+          id: id
+        })
+      },
+      null,
+      { shallow: true }
+    );
   };
 
   return (
@@ -421,6 +505,7 @@ const TextLinkForm = ({ isAdd }) => {
                     sx={defaultSx}
                     size={defaultSize}
                     error={!!errors?.category_id}
+                    disabled={!isAdd || groupSelected?.id !== 0}
                     errorMessage={
                       errors.category_id ? errors.category_id?.message : ''
                     }
@@ -432,6 +517,7 @@ const TextLinkForm = ({ isAdd }) => {
                     onChange={v => setValue('page_id', v)}
                     dataSource={pageId}
                     sx={defaultSx}
+                    disabled={!isAdd || groupSelected?.id !== 0}
                     size={defaultSize}
                     error={!!errors?.page_id}
                     errorMessage={errors.page_id ? errors.page_id?.message : ''}
@@ -580,7 +666,7 @@ const TextLinkForm = ({ isAdd }) => {
                 <CustomButton
                   content="Quay lại"
                   theme="buttonBackSm"
-                  onClick={onBackToList}
+                  onClick={e => onBackToList(e)}
                 />
 
                 <CustomButton
