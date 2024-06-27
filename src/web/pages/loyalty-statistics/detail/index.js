@@ -190,8 +190,9 @@ const Detail = () => {
       }
     },
     {
-      id: 'account_old_loyalty_name',
-      label: 'Hạng kỳ trước'
+      id: 'account_old_loyalty_id',
+      label: 'Hạng kỳ trước',
+      render: row => getLoyaltyType(row?.account_old_loyalty_id) ?? ''
     },
     {
       id: 'account_loyalty_id',
