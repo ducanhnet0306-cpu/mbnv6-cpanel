@@ -237,7 +237,8 @@ const BankDeposit = () => {
       const {
         request_id,
         agent_id: agent_user_id,
-        bonus
+        bonus,
+        reward_id
       } = requestDepositResult;
       // user_id là người được nạp tiền, k phải người thực hiện giao dịch.
       const { id: user_id } = user;
@@ -260,7 +261,8 @@ const BankDeposit = () => {
         paygate_id,
         bank_code,
         bank_date,
-        description
+        description,
+        reward_id
       };
       // Tùy pay_source mà gọi bank/wallet deposit api.
       if (pay_source === PAY_SOURCES.BANK) {
