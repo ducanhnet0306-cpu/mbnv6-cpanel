@@ -215,22 +215,22 @@ export function UsersCpanel() {
   }, [putCpanel.result]);
 
   // check disable Lead
-  useEffect(() => {
-    if (watch('is_sales_lead') === true) {
-      setIsAccountDisable(true);
-    } else {
-      setIsAccountDisable(false);
-    }
-  }, [watch('is_sales_lead')]);
+  // useEffect(() => {
+  //   if (watch('is_sales_lead') === true) {
+  //     setIsAccountDisable(true);
+  //   } else {
+  //     setIsAccountDisable(false);
+  //   }
+  // }, [watch('is_sales_lead')]);
 
   // check disable Account
-  useEffect(() => {
-    if (watch('is_sales_account') === true) {
-      setIsLeadDisable(true);
-    } else {
-      setIsLeadDisable(false);
-    }
-  }, [watch('is_sales_account')]);
+  // useEffect(() => {
+  //   if (watch('is_sales_account') === true) {
+  //     setIsLeadDisable(true);
+  //   } else {
+  //     setIsLeadDisable(false);
+  //   }
+  // }, [watch('is_sales_account')]);
 
   // check disable phone ext
   useEffect(() => {
