@@ -114,9 +114,6 @@ export function UsersCpanel() {
     return user_id;
   });
 
-  const [isLeadDisable, setIsLeadDisable] = useState(false);
-  const [isAccountDisable, setIsAccountDisable] = useState(false);
-
   const { addCpanel, getCpanel, putCpanel, checkPhone, step } = useSelector(
     x => x.userCpanel
   );
@@ -213,24 +210,6 @@ export function UsersCpanel() {
       dispatch(userCpanelAction.getCpanel.request({ user_id }));
     }
   }, [putCpanel.result]);
-
-  // check disable Lead
-  useEffect(() => {
-    if (watch('is_sales_lead') === true) {
-      setIsAccountDisable(true);
-    } else {
-      setIsAccountDisable(false);
-    }
-  }, [watch('is_sales_lead')]);
-
-  // check disable Account
-  useEffect(() => {
-    if (watch('is_sales_account') === true) {
-      setIsLeadDisable(true);
-    } else {
-      setIsLeadDisable(false);
-    }
-  }, [watch('is_sales_account')]);
 
   // check disable phone ext
   useEffect(() => {
@@ -521,7 +500,6 @@ export function UsersCpanel() {
                         onChange={onChange}
                         checked={value}
                         inputRef={ref}
-                        disabled={isLeadDisable}
                       />
                     }
                     label="Lead"
@@ -541,7 +519,6 @@ export function UsersCpanel() {
                         onChange={onChange}
                         checked={value}
                         inputRef={ref}
-                        disabled={isAccountDisable}
                       />
                     }
                     label="Account"
