@@ -1,4 +1,5 @@
 import {
+  Autocomplete,
   Button,
   Dialog,
   DialogActions,
@@ -18,6 +19,7 @@ import {
   BackdropLoading,
   CustomButton,
   SelectFilter,
+  SimpleTable,
   UploadExcel
 } from 'components/common';
 import { BreadCrumb, Page, Box } from 'components/layout/common';
@@ -31,7 +33,8 @@ import {
   MSG_TYPES,
   downloadBase64File,
   FileType,
-  TemplateFileType
+  TemplateFileType,
+  CellTypes
 } from 'utils';
 import DownloadIcon from '@mui/icons-material/Download';
 import FileUploadIcon from '@mui/icons-material/FileUpload';
@@ -50,6 +53,7 @@ const defaultWidth = { width: 200 };
 const defaultLimit = 20;
 const addMultipleTextlinksTemplateId = 87;
 const defaultSx = { width: 200, background: 'white' };
+const defaultTextLink = [{ id: 0, title: 'Tất cả' }];
 const defaultSxButton = {
   textTransform: 'none',
   fontSize: '14px',
@@ -144,9 +148,10 @@ let pageId = [
 ];
 
 const defaultValues = {
-  site_id: '',
-  category_id: '',
-  page_id: ''
+  site_id: 1,
+  category_id: 1,
+  page_id: 1,
+  id: 0
 };
 
 const schemaAdd = yup.object().shape({
@@ -190,24 +195,43 @@ const schemaAdd = yup.object().shape({
   )
 });
 
-const schema = yup.object().shape({
-  site_id: yup
-    .number()
-    .typeError('Bạn chưa chọn Website')
-    .required('Bạn chưa chọn Website'),
-  category_id: yup
-    .number()
-    .typeError('Bạn chưa chọn chuyên mục')
-    .required('Bạn chưa chọn chuyên mục'),
-  page_id: yup
-    .number()
-    .typeError('Bạn chưa chọn trang')
-    .required('Bạn chưa chọn trang')
-});
+const schema = yup.object().shape(
+  {
+    site_id: yup.number().when(['id'], {
+      is: id => !id || id === 0,
+      then: yup
+        .number()
+        .min(1, 'Bạn chưa chọn Website')
+        .required('Bạn chưa chọn Website')
+    }),
+    category_id: yup.number().when(['id'], {
+      is: id => !id || id === 0,
+      then: yup
+        .number()
+        .min(1, 'Bạn chưa chọn chuyên mục')
+        .required('Bạn chưa chọn chuyên mục')
+    }),
+    page_id: yup.number().when(['id'], {
+      is: id => !id || id === 0,
+      then: yup
+        .number()
+        .min(1, 'Bạn chưa chọn trang')
+        .required('Bạn chưa chọn trang')
+    }),
+    id: yup.number()
+  },
+  [['site_id', 'category_id', 'page_id', 'id']]
+);
 
 const TextLinkPage = () => {
   const router = useRouter();
   const [items, setItems] = useState([]);
+  const [itemsDisplayed, setItemsDisplayed] = useState([]);
+  const [page, setPage] = useState(0);
+  const [listGroup, setListGroup] = useState([]);
+  const [groupSelected, setGroupSelected] = useState();
+  const [dataDelete, setDataDelete] = useState();
+
   const [onSearch, setOnSearch] = useState(-1);
   const [loading, setLoading] = useState(false);
   const [idColumnDelete, setIdColumnDelete] = useState(0);
@@ -279,7 +303,12 @@ const TextLinkPage = () => {
     const params = parse(location.hash, { parseNumbers: false });
     if (Object.keys(params).length > 0) {
       fetchTextlinks(params);
+      fetchAllTextlinkTitle(params);
+    } else {
+      fetchTextlinks(defaultValues);
+      fetchAllTextlinkTitle(defaultValues);
     }
+
     dispatch(
       templateAction.getTemplate.request({ id: addMultipleTextlinksTemplateId })
     );
@@ -293,28 +322,9 @@ const TextLinkPage = () => {
         category_id: params.category_id,
         page_id: params.page_id
       });
-    } else {
-      reset({ ...defaultValues });
-      for (var i = 0; i < 3; i++) {
-        handleAddNewTextLinks();
-      }
+      setValue('id', params.id);
     }
   }, []);
-
-  // TextLinks
-  useEffect(() => {
-    if (items.length > 0) {
-      for (let i of items) {
-        {
-          append({
-            idColumn: i.id,
-            title: i.title,
-            data: handlerAddTextLinkData(i.data_display)
-          });
-        }
-      }
-    }
-  }, [items]);
 
   //Template
   useEffect(() => {
@@ -328,6 +338,22 @@ const TextLinkPage = () => {
     }
   }, [template]);
 
+  useEffect(() => {
+    if (Object.keys(errors).length > 0) {
+      setOpenConfirmUpdateDialog(false);
+    }
+  }, [errors]);
+
+  useEffect(() => {
+    if (listGroup?.length > 0) {
+      let id = getValues('id');
+      let group = listGroup.find(group => group.id === +id);
+      setGroupSelected(group !== undefined ? group : defaultTextLink[0]);
+    } else {
+      setGroupSelected(defaultTextLink[0]);
+    }
+  }, [listGroup, watch('id')]);
+
   const onDownload = () => {
     // Template lấy từ db lên cho phép click để download.
     if (templates.type === TemplateFileType.Custom) {
@@ -339,14 +365,38 @@ const TextLinkPage = () => {
     }
   };
 
-  const handlerAddTextLinkData = dataDisplay => {
-    let itemArray = [];
-    if (dataDisplay) {
-      for (let i of dataDisplay) {
-        itemArray.push({ keyword: i.keyword, url: i.url });
+  const handleGetItems = response => {
+    let listItem = [];
+    if (response.length > 0) {
+      for (let i of response) {
+        if (i.data_display) {
+          for (let j of i.data_display) {
+            listItem.push({
+              id: i.id,
+              title: i.title,
+              keyword: j.keyword,
+              url: j.url
+            });
+          }
+        }
       }
     }
-    return itemArray;
+    setItemsDisplayed(
+      listItem.filter((item, index) => {
+        return index >= page && index < (page + 1) * defaultLimit;
+      })
+    );
+    setItems(listItem);
+  };
+
+  const handleGetAllTextlinkTitle = response => {
+    let listGroupTextLink = [];
+    if (response.length > 0) {
+      for (let i of response) {
+        listGroupTextLink.push({ id: i.id, title: i.title });
+      }
+      setListGroup(listGroupTextLink);
+    }
   };
 
   const handleAddNewTextLinks = () => {
@@ -360,11 +410,11 @@ const TextLinkPage = () => {
 
   const onGetTextLinks = values => {
     fetchTextlinks(values);
+    fetchAllTextlinkTitle(values);
   };
 
   const onSubmitTextLink = values => {
     let checkDataFalse = false;
-
     for (var item of values.column_list) {
       if (item.title.trim() !== '') {
         let emptyData = item.data.filter(
@@ -403,57 +453,41 @@ const TextLinkPage = () => {
   };
 
   const handleCloseDialog = () => {
-    setIsAdd(false);
     setOpenConfirmDialog(false);
   };
 
-  const handleOpenDialog = (isAdd, idColumn, indexColumn) => {
-    if (isAdd) {
-      setIsAdd(true);
-      setOpenConfirmDialog(true);
-    } else {
-      setIsAdd(false);
-      if (idColumn > 0) {
-        setIdColumnDelete(idColumn);
-        setIndexColumnDelete(indexColumn);
-      } else {
-        setIndexColumnDelete(indexColumn);
-      }
-      setOpenConfirmDialog(true);
-    }
+  const handleOpenDialog = (data, isDeleteTitle) => {
+    setDataDelete({ ...data, isDeleteTitle: isDeleteTitle });
+    setOpenConfirmDialog(true);
   };
 
   const handleConfirm = () => {
-    if (isAdd) {
-      handleAddNewTextLinks();
-    } else {
-      if (idColumnDelete > 0 && items.length > 3) {
-        handleDeleteColumn({ id: idColumnDelete });
-      } else {
-        if (indexColumnDelete < 3 && fields.length <= 3) {
-          toast.error('Không thể xóa cột, số lượng cột tối thiểu là 3!');
-        } else {
-          remove(indexColumnDelete);
-          toast.success('Xóa cột thành công');
-        }
-      }
+    let params = { id: dataDelete.id };
+    if (!dataDelete.isDeleteTitle) {
+      params = { ...params, keyword: dataDelete.keyword };
     }
-    setOpenConfirmDialog(false);
+    handleDelete(params);
   };
 
-  const handleDeleteColumn = async data => {
+  const handleDelete = async data => {
     const { response, success } = await textlinkServices.deleteTextlink({
       ...data
     });
     const type = success ? MSG_TYPES.SUCCESS : MSG_TYPES.ERROR;
     toast(response.message, { type });
 
-    setIdColumnDelete(0);
-
     if (type === MSG_TYPES.SUCCESS) {
-      const params = parse(location.hash, { parseNumbers: false });
-      fetchTextlinks(params);
+      if (dataDelete.isDeleteTitle) {
+        fetchTextlinks(defaultValues);
+        fetchAllTextlinkTitle(defaultValues);
+      } else {
+        const params = parse(location.hash, { parseNumbers: false });
+        fetchTextlinks(params);
+        fetchAllTextlinkTitle(params);
+      }
     }
+    setDataDelete({});
+    setOpenConfirmDialog(false);
   };
 
   const handleAddTextlinks = async data => {
@@ -476,13 +510,14 @@ const TextLinkPage = () => {
     setIsNotReadySubmit(true);
   };
 
+  // FETCH DATA
   const fetchTextlinks = async params => {
     // Get text links
-    remove();
     let paramSetting = {
       site_id: params.site_id,
       category_id: params.category_id,
-      page_id: params.page_id
+      page_id: params.page_id,
+      id: params.id
     };
     setLoading(true);
     const { response, success } = await textlinkServices.getTextlinks({
@@ -499,7 +534,7 @@ const TextLinkPage = () => {
     );
 
     if (success) {
-      setItems(response);
+      handleGetItems(response);
       setLoading(false);
     } else {
       let message = response.message;
@@ -511,6 +546,29 @@ const TextLinkPage = () => {
         handleAddNewTextLinks();
       }
       setLoading(false);
+    }
+  };
+
+  const fetchAllTextlinkTitle = async params => {
+    // Get text links
+    let paramSetting = {
+      site_id: params.site_id,
+      category_id: params.category_id,
+      page_id: params.page_id
+    };
+    const { response, success } =
+      await textlinkServices.getTextlinkFilterTitles({
+        ...paramSetting
+      });
+
+    if (success) {
+      handleGetAllTextlinkTitle(response);
+    } else {
+      let message = response.message;
+      setListGroup([]);
+      if (params !== null) {
+        toast.error(message);
+      }
     }
   };
 
@@ -564,6 +622,7 @@ const TextLinkPage = () => {
     setOpenConfirmUpdateDialog(true);
   };
 
+  // limit add 30
   const handleAddPairKeywordUrl = (idColumn, title, data, i) => {
     if (data.length < 30) {
       remove(i);
@@ -575,6 +634,100 @@ const TextLinkPage = () => {
       toast.error('Số cặp từ khóa và url đã vượt quá 30 cặp!');
     }
   };
+
+  const pageChangeHandler = e => {
+    setItemsDisplayed(
+      items.filter((item, index) => {
+        return index >= (e - 1) * defaultLimit && index < defaultLimit * e;
+      })
+    );
+    setPage(e - 1);
+  };
+
+  // Update
+  const onUpdate = (e, row) => {
+    e.preventDefault();
+    router.push(
+      {
+        pathname: '/text-link/edit',
+        hash: stringify({
+          ...row,
+          category_id: getValues('category_id'),
+          page_id: getValues('page_id')
+        })
+      },
+      null,
+      { shallow: true }
+    );
+  };
+
+  // Add
+  const onAdd = () => {
+    router.push({ pathname: '/text-link/add' }, undefined, { shallow: true });
+  };
+
+  // render Action
+  const renderActions = row => {
+    return (
+      <Stack
+        direction={'row'}
+        alignContent={'center'}
+        spacing={1}
+        justifyContent={'flex-end'}
+      >
+        <CustomButton
+          sx={{ background: '#0096FF' }}
+          width={120}
+          content="Sửa"
+          onClick={e => onUpdate(e, row)}
+        />
+        {items?.length === 1 ? null : (
+          <>
+            <CustomButton
+              sx={{ background: '#47B5FF' }}
+              width={120}
+              content="Xóa"
+              onClick={() => handleOpenDialog(row, false)}
+            />
+            <CustomButton
+              sx={{ background: '#47B5FF' }}
+              width={120}
+              content="Xóa tiêu đề"
+              onClick={() => handleOpenDialog(row, true)}
+            />
+          </>
+        )}
+      </Stack>
+    );
+  };
+
+  //Columns
+  const columns = [
+    { id: 'index', type: CellTypes.Index, label: 'STT', minWidth: 70 },
+    {
+      id: 'title',
+      label: 'Tiêu đề',
+      minWidth: 150
+    },
+    {
+      id: 'keyword',
+      label: 'Keyword',
+      minWidth: 70
+      // render: item => handleChangeClickPhone(item)
+    },
+    {
+      id: 'url',
+      label: 'URL',
+      minWidth: 70
+      // render: item => handleUrlWebsite(item)
+    },
+    {
+      id: 'fn',
+      label: 'Thao tác',
+      align: 'right',
+      render: row => renderActions(row)
+    }
+  ];
 
   return (
     <>
@@ -646,12 +799,44 @@ const TextLinkPage = () => {
                   errorMessage={errors.page_id ? errors.page_id?.message : ''}
                 />
 
+                {listGroup.length > 0 && (
+                  <Autocomplete
+                    id="id"
+                    name="id"
+                    options={[...defaultTextLink, ...listGroup]}
+                    value={groupSelected}
+                    renderInput={params => (
+                      <TextField
+                        {...params}
+                        label="Text link"
+                        variant="outlined"
+                      />
+                    )}
+                    getOptionLabel={option => option.title}
+                    isOptionEqualToValue={(option, value) =>
+                      option.id === value.id
+                    }
+                    size={defaultSize}
+                    style={defaultSx}
+                    onChange={(_event, group) => {
+                      if (group) {
+                        setValue('id', group.id);
+                      }
+                    }}
+                  />
+                )}
+
                 <Stack direction="row" spacing={2} justifyContent="center">
                   <CustomButton
                     theme="buttonSearchSm"
                     type="submit"
                     content="Tìm kiếm"
                     onClick={() => setOnSearch(true)}
+                  />
+                  <CustomButton
+                    theme="buttonCreateSm"
+                    content="Thêm mới"
+                    onClick={onAdd}
                   />
                 </Stack>
               </Stack>
@@ -680,21 +865,7 @@ const TextLinkPage = () => {
             spacing={2}
             sx={{ width: '100%' }}
           >
-            <Button
-              variant="contained"
-              startIcon={<AddIcon />}
-              sx={{
-                ...defaultSxButton,
-                backgroundColor: '#EAEEFD',
-                color: '#1F7CF7',
-                '&:hover': {
-                  background: 'none'
-                }
-              }}
-              onClick={() => handleOpenDialog(true)}
-            >
-              Thêm cột
-            </Button>
+            <div></div>
             <Stack
               direction="row"
               justifyContent="flex-start"
@@ -724,162 +895,16 @@ const TextLinkPage = () => {
             </Stack>
           </Stack>
 
-          {/* Text Link */}
-
-          {fields.length > 0 && (
-            <TextLink
-              length={fields.length}
-              isAdd={isAdd}
-              currentslide={currentslide}
-              setCurrentslide={setCurrentslide}
-            >
-              {fields.map((field, index) => (
-                <Stack
-                  direction="column"
-                  justifyContent="flex-start"
-                  alignItems="flex-start"
-                  spacing={0}
-                  sx={{
-                    width: '400px !important',
-                    border: '1px solid #000000',
-                    borderRadius: '4px 0px 0px 4px'
-                  }}
-                >
-                  <FormControl
-                    sx={{ width: '100%', margin: '0px' }}
-                    variant="outlined"
-                  >
-                    <OutlinedInput
-                      id="title-textlink-column"
-                      key={field.idColumn}
-                      {...register(`column_list.${index}.title`)}
-                      onChange={() => setIsNotReadySubmit(false)}
-                      sx={defaultSxTextfield}
-                      error={
-                        !!errors?.column_list
-                          ? errors.column_list[index]?.title
-                            ? true
-                            : false
-                          : false
-                      }
-                      endAdornment={
-                        <InputAdornment position="end">
-                          <IconButton
-                            onClick={() =>
-                              handleAddPairKeywordUrl(
-                                field.idColumn,
-                                field.title,
-                                field.data,
-                                index
-                              )
-                            }
-                          >
-                            <AddIcon />
-                          </IconButton>
-                          <IconButton
-                            onClick={() =>
-                              handleOpenDialog(false, field.idColumn, index)
-                            }
-                          >
-                            <ClearIcon />
-                          </IconButton>
-                        </InputAdornment>
-                      }
-                      placeholder={`Tiêu đề cột ${index + 1}`}
-                    />
-                  </FormControl>
-                  <Stack
-                    direction="column"
-                    justifyContent="flex-start"
-                    alignItems="flex-start"
-                    spacing={0}
-                    sx={{
-                      width: '100%',
-                      height: '373px',
-                      maxHeight: '1680px',
-                      overflow: 'scroll',
-                      overflowX: 'hidden',
-                      '::-webkit-scrollbar': {
-                        width: '4px'
-                      },
-
-                      '*::-webkit-scrollbar-thumb': {
-                        backgroundColor: '#DADCDF',
-                        borderRadius: '8px'
-                      }
-                    }}
-                  >
-                    {field.data?.map((item, itemIndex) => (
-                      <Stack
-                        direction="row"
-                        justifyContent="flex-start"
-                        alignItems="flex-start"
-                        spacing={0}
-                        sx={{
-                          width: '100%'
-                        }}
-                        key={item.id}
-                      >
-                        <TextField
-                          id="keywork"
-                          placeholder="Bộ tự khóa"
-                          variant="outlined"
-                          {...register(
-                            `column_list.${index}.data.${itemIndex}.keyword`
-                          )}
-                          sx={{ ...defaultSxTextfield, width: '260px' }}
-                          onChange={CheckIsItem}
-                          error={
-                            !!errors?.column_list &&
-                            errors.column_list[index]?.data &&
-                            errors.column_list[index]?.data.length > 0 &&
-                            errors.column_list[index]?.data[itemIndex]?.keyword
-                              ? true
-                              : false
-                          }
-                        />
-                        <TextField
-                          id="url"
-                          placeholder="Url"
-                          variant="outlined"
-                          {...register(
-                            `column_list.${index}.data.${itemIndex}.url`
-                          )}
-                          sx={{ ...defaultSxTextfield, width: '140px' }}
-                          onChange={CheckIsItem}
-                          error={
-                            !!errors?.column_list &&
-                            errors.column_list[index]?.data &&
-                            errors.column_list[index]?.data.length > 0 &&
-                            errors.column_list[index]?.data[itemIndex]?.url
-                              ? true
-                              : false
-                          }
-                        />
-                      </Stack>
-                    ))}
-                  </Stack>
-                </Stack>
-              ))}
-            </TextLink>
+          {items.length > 0 && (
+            <SimpleTable
+              rows={itemsDisplayed}
+              columns={columns}
+              count={Math.ceil(items.length / defaultLimit)}
+              page={1 + page}
+              total={items.length}
+              onPageChange={e => pageChangeHandler(e)}
+            />
           )}
-
-          <Stack
-            direction="row"
-            justifyContent="flex-end"
-            sx={{ width: '100%' }}
-          >
-            <div>
-              <Button
-                variant="contained"
-                sx={{ ...defaultSxButton, width: '100%' }}
-                disabled={isNotReadySubmit}
-                onClick={() => setOpenConfirmUpdateDialog(true)}
-              >
-                Cập nhật thông tin
-              </Button>
-            </div>
-          </Stack>
         </Stack>
         <BackdropLoading loading={loading} />
       </Box>
@@ -903,9 +928,9 @@ const TextLinkPage = () => {
         </IconButton>
         <DialogContent>
           <Typography sx={defaultSxContentDialog}>
-            {isAdd
-              ? 'Bạn có thực sự muốn thêm cột'
-              : 'Bạn có thực sự muốn xóa cột'}
+            {dataDelete?.isDeleteTitle
+              ? `Ban có thực sự muốn xóa tiêu đề  [${dataDelete?.title}]`
+              : `Bạn có thực sự muốn xóa cặp keyword/url của tiêu đề [${dataDelete?.title}]`}
           </Typography>
         </DialogContent>
         <DialogActions>
@@ -930,55 +955,6 @@ const TextLinkPage = () => {
             >
               Xác nhận
             </Button>
-          </Stack>
-        </DialogActions>
-      </Dialog>
-
-      <Dialog
-        open={openConfirmUpdateDialog}
-        keepMounted
-        onClose={() => setOpenConfirmUpdateDialog(false)}
-        PaperProps={{
-          style: defaultSxPaperDialog
-        }}
-      >
-        <DialogTitle></DialogTitle>
-        <IconButton
-          aria-label="close"
-          onClick={() => setOpenConfirmUpdateDialog(false)}
-          sx={defaultSxCloseDialogButton}
-        >
-          <CloseIcon />
-        </IconButton>
-        <DialogContent>
-          <Typography sx={defaultSxContentDialog}>
-            {'Bạn có thực sự muốn cập nhật thông tin'}
-          </Typography>
-        </DialogContent>
-        <DialogActions>
-          <Stack
-            direction="row"
-            justifyContent="center"
-            alignItems="center"
-            spacing={2}
-            sx={{ width: '100%' }}
-          >
-            <Button
-              sx={defaultSxButtonReject}
-              type="button"
-              onClick={() => setOpenConfirmUpdateDialog(false)}
-            >
-              Hủy bỏ
-            </Button>
-            <form onSubmit={onSubmit} style={defaultSxButtonAccept}>
-              <Button
-                type="submit"
-                sx={defaultSxButtonAccept}
-                onClick={() => setOnSearch(false)}
-              >
-                Xác nhận
-              </Button>
-            </form>
           </Stack>
         </DialogActions>
       </Dialog>
@@ -1013,48 +989,6 @@ const TextLinkPage = () => {
           <Button onClick={handleUpload} sx={defaultSxButtonAccept}>
             Xác nhận
           </Button>
-        </DialogActions>
-      </Dialog>
-
-      <Dialog
-        open={openWarningDialog}
-        keepMounted
-        onClose={() => setOpenWarningDialog(false)}
-        PaperProps={{
-          style: defaultSxPaperDialog
-        }}
-      >
-        <DialogTitle></DialogTitle>
-        <IconButton
-          aria-label="close"
-          onClick={() => setOpenWarningDialog(false)}
-          sx={defaultSxCloseDialogButton}
-        >
-          <CloseIcon />
-        </IconButton>
-        <DialogContent>
-          <Typography sx={defaultSxContentDialog}>
-            Bạn có muốn lưu thông tin chỉnh sửa
-          </Typography>
-        </DialogContent>
-        <DialogActions>
-          <Stack
-            direction="row"
-            justifyContent="center"
-            alignItems="center"
-            spacing={2}
-            sx={{ width: '100%' }}
-          >
-            <Button onClick={handleMoveRouter} sx={defaultSxButtonReject}>
-              Hủy bỏ
-            </Button>
-            <Button
-              onClick={handleConfirmStayRouter}
-              sx={defaultSxButtonAccept}
-            >
-              Xác nhận
-            </Button>
-          </Stack>
         </DialogActions>
       </Dialog>
     </>
