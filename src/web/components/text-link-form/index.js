@@ -27,6 +27,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import CloseIcon from '@mui/icons-material/Close';
 import { toast } from 'react-toastify';
 import { MSG_TYPES } from 'utils';
+import CircularProgress from '@mui/material/CircularProgress';
 
 const defaultSx = { background: 'white' };
 const defaultSize = 'small';
@@ -105,15 +106,14 @@ const defaultValues = {
 const defaultTextLink = [{ id: 0, title: 'Nhóm mới' }];
 
 const TextLinkForm = ({ isAdd }) => {
-  const { id, keyword, url, page_id, category_id, title } = parse(
-    location.hash,
-    { parseNumbers: true }
-  );
+  const { id, keyword, url, page_id, category_id, title, offset, preId } =
+    parse(location.hash, { parseNumbers: true });
   const router = useRouter();
   const [listGroup, setListGroup] = useState([]);
   const [groupSelected, setGroupSelected] = useState();
   const [titleTextLink, setTitleTextLink] = useState('');
   const [openConfirmDialog, setOpenConfirmDialog] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   // Validate
   const schema = yup.object().shape({
@@ -166,11 +166,12 @@ const TextLinkForm = ({ isAdd }) => {
     setValue,
     getValues,
     register,
+    setError,
     formState: { errors, isDirty, dirtyFields }
   } = useForm({
     defaultValues: defaultValues,
     resolver: yupResolver(schema),
-    mode: 'onBlur'
+    mode: 'onChange'
   });
 
   // useFieldArray
@@ -183,6 +184,14 @@ const TextLinkForm = ({ isAdd }) => {
 
   // useEffects
   useEffect(() => {
+    if (isAdd) {
+      pageId = [
+        {
+          value: 1,
+          label: 'Trang chủ'
+        }
+      ];
+    }
     fetchAllTextlink({
       site_id: defaultSiteId,
       category_id: category_id || 1,
@@ -304,8 +313,11 @@ const TextLinkForm = ({ isAdd }) => {
     }
   };
 
-  const onSubmit = e => {
-    e.preventDefault();
+  const onSubmit = data => {
+    setOpenConfirmDialog(true);
+  };
+
+  const handleAction = () => {
     if (isAdd && groupSelected?.id === 0) {
       handleSubmit(onSubmitAddTextLink)();
     } else {
@@ -349,10 +361,13 @@ const TextLinkForm = ({ isAdd }) => {
   };
 
   const handleAddTextlinks = async data => {
+    setLoading(true);
     const { response, success } = await textlinkServices.addTextlink({
       ...data
     });
+
     const type = success ? MSG_TYPES.SUCCESS : MSG_TYPES.ERROR;
+    setLoading(false);
     toast(response.message, { type });
 
     setOpenConfirmDialog(false);
@@ -397,10 +412,13 @@ const TextLinkForm = ({ isAdd }) => {
   };
 
   const handleUpdateTextlinks = async data => {
+    setLoading(true);
     const { response, success } = await textlinkServices.updateTextlink({
       ...data
     });
     const type = success ? MSG_TYPES.SUCCESS : MSG_TYPES.ERROR;
+
+    setLoading(false);
     toast(response.message, { type });
 
     setOpenConfirmDialog(false);
@@ -416,7 +434,8 @@ const TextLinkForm = ({ isAdd }) => {
               page_id: page_id,
               title: title,
               keyword: data.keyword_new[0].keyword || keyword,
-              url: data.keyword_new[0].url || url
+              url: data.keyword_new[0].url || url,
+              offset: offset
             })
           },
           undefined,
@@ -431,7 +450,6 @@ const TextLinkForm = ({ isAdd }) => {
 
   const onBackToList = e => {
     e.preventDefault();
-    // router.back();
     router.push(
       {
         pathname: '/text-link',
@@ -439,7 +457,9 @@ const TextLinkForm = ({ isAdd }) => {
           site_id: defaultSiteId,
           category_id: category_id || 1,
           page_id: page_id || 1,
-          id: id
+          id: preId || 0,
+          offset: offset || 0,
+          isSearchPageNotZero: preId !== 0 && offset !== 0 ? true : false
         })
       },
       null,
@@ -469,7 +489,7 @@ const TextLinkForm = ({ isAdd }) => {
       >
         <Container maxWidth="sm">
           {/* onSubmit={handleSubmit(onSubmit)} */}
-          <form onSubmit={onSubmit}>
+          <form onSubmit={handleSubmit(onSubmit)}>
             <Stack
               spacing={2}
               mt={2}
@@ -559,19 +579,21 @@ const TextLinkForm = ({ isAdd }) => {
                         key={field.idColumn}
                         disabled={!isAdd || groupSelected?.id !== 0}
                         {...register(`column_list.${index}.title`)}
+                        value={titleTextLink}
                         onChange={e => setTitleTextLink(e.target.value)}
                         // sx={defaultSxTextfield}
-
                         error={
                           !!errors?.column_list
-                            ? errors.column_list[index]?.title
+                            ? errors.column_list[index]?.title &&
+                              titleTextLink === ''
                               ? true
                               : false
                             : false
                         }
                         helperText={
                           !!errors?.column_list &&
-                          errors.column_list[index]?.title
+                          errors.column_list[index]?.title &&
+                          titleTextLink === ''
                             ? errors.column_list[index]?.title?.message
                             : ''
                         }
@@ -661,7 +683,6 @@ const TextLinkForm = ({ isAdd }) => {
                   {/* Form */}
                 </>
               )}
-
               <Stack direction="row" justifyContent="space-between" spacing={2}>
                 <CustomButton
                   content="Quay lại"
@@ -671,11 +692,10 @@ const TextLinkForm = ({ isAdd }) => {
                 />
 
                 <CustomButton
-                  type="button"
+                  type="submit"
                   content={isAdd === true ? 'Thêm mới' : 'Cập nhật'}
                   theme={isAdd === true ? 'buttonCreateSm' : 'buttonUpdateSm'}
                   // disabled={!isDirty || isSubmitting}
-                  onClick={() => setOpenConfirmDialog(true)}
                 />
               </Stack>
             </Stack>
@@ -720,11 +740,14 @@ const TextLinkForm = ({ isAdd }) => {
             >
               Hủy bỏ
             </Button>
-            <form onSubmit={onSubmit} style={defaultSxButtonAccept}>
-              <Button type="submit" sx={defaultSxButtonAccept}>
-                Xác nhận
-              </Button>
-            </form>
+
+            <Button
+              type="button"
+              sx={defaultSxButtonAccept}
+              onClick={handleAction}
+            >
+              {loading ? <CircularProgress color="inherit" /> : 'Xác nhận'}
+            </Button>
           </Stack>
         </DialogActions>
       </Dialog>

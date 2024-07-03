@@ -140,7 +140,9 @@ let pageId = [
   {
     value: 1,
     label: 'Trang chủ'
-  },
+  }
+];
+let pageId2 = [
   {
     value: 2,
     label: 'Trang chủ BĐS'
@@ -232,7 +234,7 @@ const TextLinkPage = () => {
   const [groupSelected, setGroupSelected] = useState();
   const [dataDelete, setDataDelete] = useState();
 
-  const [onSearch, setOnSearch] = useState(-1);
+  const [onSearch, setOnSearch] = useState(false);
   const [loading, setLoading] = useState(false);
   const [idColumnDelete, setIdColumnDelete] = useState(0);
   const [indexColumnDelete, setIndexColumnDelete] = useState(-1);
@@ -304,6 +306,14 @@ const TextLinkPage = () => {
     if (Object.keys(params).length > 0) {
       fetchTextlinks(params);
       fetchAllTextlinkTitle(params);
+      if (params.category_id === 33) {
+        pageId = [
+          {
+            value: 2,
+            label: 'Trang chủ BĐS'
+          }
+        ];
+      }
     } else {
       fetchTextlinks(defaultValues);
       fetchAllTextlinkTitle(defaultValues);
@@ -354,6 +364,14 @@ const TextLinkPage = () => {
     }
   }, [listGroup, watch('id')]);
 
+  useEffect(() => {
+    fetchAllTextlinkTitle({
+      site_id: 1,
+      category_id: getValues('category_id'),
+      page_id: getValues('page_id')
+    });
+  }, [watch('category_id')]);
+
   const onDownload = () => {
     // Template lấy từ db lên cho phép click để download.
     if (templates.type === TemplateFileType.Custom) {
@@ -365,7 +383,7 @@ const TextLinkPage = () => {
     }
   };
 
-  const handleGetItems = response => {
+  const handleGetItems = (response, offset, isSearchPageNotZero) => {
     let listItem = [];
     if (response.length > 0) {
       for (let i of response) {
@@ -381,11 +399,46 @@ const TextLinkPage = () => {
         }
       }
     }
-    setItemsDisplayed(
-      listItem.filter((item, index) => {
-        return index >= page && index < (page + 1) * defaultLimit;
-      })
-    );
+
+    let itemDisplayTemp;
+    if (onSearch == true) {
+      itemDisplayTemp = listItem.filter((item, index) => {
+        setPage(0);
+        return index >= 0 && index < (0 + 1) * defaultLimit;
+      });
+      itemDisplayTemp = itemDisplayTemp.map((item, index) => ({
+        ...item,
+        stt: index + 1 + 0 * defaultLimit
+      }));
+      setOnSearch(false);
+    } else {
+      itemDisplayTemp = listItem.filter((item, index) => {
+        if (isNaN(offset) || offset === 0) {
+          if (isSearchPageNotZero) {
+            setPage(!isNaN(offset) ? offset : page);
+            return (
+              index >= offset * defaultLimit &&
+              index < (offset + 1) * defaultLimit
+            );
+          }
+          return index >= page && index < (page + 1) * defaultLimit;
+        } else {
+          setPage(!isNaN(offset) ? offset : page);
+          return (
+            index >= offset * defaultLimit &&
+            index < (offset + 1) * defaultLimit
+          );
+        }
+      });
+      itemDisplayTemp = itemDisplayTemp.map((item, index) => ({
+        ...item,
+        stt: !isNaN(offset)
+          ? index + 1 + offset * defaultLimit
+          : index + 1 + page * defaultLimit
+      }));
+    }
+
+    setItemsDisplayed(itemDisplayTemp);
     setItems(listItem);
   };
 
@@ -514,10 +567,11 @@ const TextLinkPage = () => {
   const fetchTextlinks = async params => {
     // Get text links
     let paramSetting = {
-      site_id: params.site_id,
+      site_id: params.site_id || 1,
       category_id: params.category_id,
       page_id: params.page_id,
-      id: params.id
+      id: params.id || 0,
+      offset: isNaN(+params.offset) ? page : +params.offset
     };
     setLoading(true);
     const { response, success } = await textlinkServices.getTextlinks({
@@ -534,7 +588,7 @@ const TextLinkPage = () => {
     );
 
     if (success) {
-      handleGetItems(response);
+      handleGetItems(response, +params.offset, params.isSearchPageNotZero);
       setLoading(false);
     } else {
       let message = response.message;
@@ -579,6 +633,7 @@ const TextLinkPage = () => {
       category_id: uploadData.category_id,
       page_id: uploadData.page_id
     };
+
     if (file.length === 0) {
       toast.error('File import không được để trống!');
     } else {
@@ -597,6 +652,7 @@ const TextLinkPage = () => {
         setFile([]);
         setOpenUploadDialog(false);
         fetchTextlinks(params);
+        fetchAllTextlinkTitle(params);
       }
     }
   };
@@ -636,12 +692,30 @@ const TextLinkPage = () => {
   };
 
   const pageChangeHandler = e => {
-    setItemsDisplayed(
-      items.filter((item, index) => {
-        return index >= (e - 1) * defaultLimit && index < defaultLimit * e;
-      })
-    );
+    let itemDisplayTemp = items.filter((item, index) => {
+      return index >= (e - 1) * defaultLimit && index < defaultLimit * e;
+    });
+    itemDisplayTemp = itemDisplayTemp.map((item, index) => ({
+      ...item,
+      stt: index + 1 + (e - 1) * defaultLimit
+    }));
+    setItemsDisplayed(itemDisplayTemp);
     setPage(e - 1);
+
+    router.push(
+      {
+        pathname: '/text-link',
+        hash: stringify({
+          site_id: 1,
+          category_id: getValues('category_id'),
+          page_id: getValues('page_id'),
+          offset: e - 1,
+          id: getValues('id')
+        })
+      },
+      undefined,
+      { shallow: true }
+    );
   };
 
   // Update
@@ -653,7 +727,9 @@ const TextLinkPage = () => {
         hash: stringify({
           ...row,
           category_id: getValues('category_id'),
-          page_id: getValues('page_id')
+          page_id: getValues('page_id'),
+          offset: page,
+          preId: getValues('id')
         })
       },
       null,
@@ -689,21 +765,21 @@ const TextLinkPage = () => {
               content="Xóa"
               onClick={() => handleOpenDialog(row, false)}
             />
-            <CustomButton
-              sx={{ background: '#47B5FF' }}
-              width={120}
-              content="Xóa tiêu đề"
-              onClick={() => handleOpenDialog(row, true)}
-            />
           </>
         )}
+        <CustomButton
+          sx={{ background: '#47B5FF' }}
+          width={120}
+          content="Xóa tiêu đề"
+          onClick={() => handleOpenDialog(row, true)}
+        />
       </Stack>
     );
   };
 
   //Columns
   const columns = [
-    { id: 'index', type: CellTypes.Index, label: 'STT', minWidth: 70 },
+    { id: 'stt', label: 'STT', minWidth: 70 },
     {
       id: 'title',
       label: 'Tiêu đề',
@@ -713,13 +789,11 @@ const TextLinkPage = () => {
       id: 'keyword',
       label: 'Keyword',
       minWidth: 70
-      // render: item => handleChangeClickPhone(item)
     },
     {
       id: 'url',
       label: 'URL',
       minWidth: 70
-      // render: item => handleUrlWebsite(item)
     },
     {
       id: 'fn',
@@ -762,21 +836,9 @@ const TextLinkPage = () => {
                   onChange={v => {
                     setValue('category_id', v);
                     if (v === 1) {
-                      pageId = [
-                        {
-                          value: 1,
-                          label: 'Trang chủ'
-                        }
-                      ];
                       setValue('page_id', pageId[0].value);
                     } else {
-                      pageId = [
-                        {
-                          value: 2,
-                          label: 'Trang chủ BĐS'
-                        }
-                      ];
-                      setValue('page_id', pageId[0].value);
+                      setValue('page_id', pageId2[0].value);
                     }
                   }}
                   dataSource={categoriesId}
@@ -792,7 +854,7 @@ const TextLinkPage = () => {
                   label="Trang SEO"
                   value={watch('page_id')}
                   onChange={v => setValue('page_id', v)}
-                  dataSource={pageId}
+                  dataSource={watch('category_id') === 1 ? pageId : pageId2}
                   sx={defaultSx}
                   size={defaultSize}
                   error={!!errors?.page_id}
@@ -895,6 +957,7 @@ const TextLinkPage = () => {
             </Stack>
           </Stack>
 
+          {/* table */}
           {items.length > 0 && (
             <SimpleTable
               rows={itemsDisplayed}
