@@ -183,7 +183,7 @@ const TextLinkForm = ({ isAdd }) => {
   );
   // useEffects
   useEffect(() => {
-    if (isAdd) {
+    if (category_id === 1) {
       pageId = [
         {
           value: 1,
@@ -191,21 +191,12 @@ const TextLinkForm = ({ isAdd }) => {
         }
       ];
     } else {
-      if (category_id === 1) {
-        pageId = [
-          {
-            value: 1,
-            label: 'Trang chủ'
-          }
-        ];
-      } else {
-        pageId = [
-          {
-            value: 2,
-            label: 'Trang chủ BĐS'
-          }
-        ];
-      }
+      pageId = [
+        {
+          value: 2,
+          label: 'Trang chủ BĐS'
+        }
+      ];
     }
     fetchAllTextlink({
       site_id: defaultSiteId,
@@ -225,6 +216,8 @@ const TextLinkForm = ({ isAdd }) => {
       });
     } else {
       remove();
+      setValue('category_id', category_id);
+      setValue('page_id', page_id);
       append({
         idColumn: defaultTextLink[0].id,
         title: '',
@@ -384,10 +377,23 @@ const TextLinkForm = ({ isAdd }) => {
     const type = success ? MSG_TYPES.SUCCESS : MSG_TYPES.ERROR;
     setLoading(false);
     toast(response.message, { type });
-
     setOpenConfirmDialog(false);
-
     if (type === MSG_TYPES.SUCCESS) {
+      router.push(
+        {
+          pathname: '/text-link',
+          hash: stringify({
+            site_id: defaultSiteId,
+            category_id: category_id || 1,
+            page_id: page_id || 1,
+            id: preId || id || 0,
+            offset: offset || 0,
+            isSearchPageNotZero: preId !== 0 && offset !== 0 ? true : false
+          })
+        },
+        null,
+        { shallow: true }
+      );
     } else {
       let message = response.message;
       toast.error(message);
@@ -439,24 +445,21 @@ const TextLinkForm = ({ isAdd }) => {
     setOpenConfirmDialog(false);
 
     if (type === MSG_TYPES.SUCCESS) {
-      if (!isAdd) {
-        router.push(
-          {
-            pathname: '/text-link/edit',
-            hash: stringify({
-              id: id,
-              category_id: category_id,
-              page_id: page_id,
-              title: title,
-              keyword: data.keyword_new[0].keyword || keyword,
-              url: data.keyword_new[0].url || url,
-              offset: offset
-            })
-          },
-          undefined,
-          { shallow: true }
-        );
-      }
+      router.push(
+        {
+          pathname: '/text-link',
+          hash: stringify({
+            site_id: defaultSiteId,
+            category_id: category_id || 1,
+            page_id: page_id || 1,
+            id: preId || id || 0,
+            offset: offset || 0,
+            isSearchPageNotZero: preId !== 0 && offset !== 0 ? true : false
+          })
+        },
+        null,
+        { shallow: true }
+      );
     } else {
       let message = response.message;
       toast.error(message);
