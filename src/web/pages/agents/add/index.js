@@ -235,6 +235,7 @@ function TableBox() {
     bank_account_no: '',
     bank_name: '',
     code: '',
+    id_card: '',
     city_id: 0,
     commission_type_id: 0,
     description: '',
