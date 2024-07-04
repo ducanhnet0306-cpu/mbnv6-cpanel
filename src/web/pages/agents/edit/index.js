@@ -42,6 +42,7 @@ const formDefaultValues = {
   bank_account_no: '',
   bank_name: '',
   code: '',
+  id_card: '',
   city_id: '',
   commission_type_id: '',
   description: '',

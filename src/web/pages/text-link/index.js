@@ -140,10 +140,6 @@ let pageId = [
   {
     value: 1,
     label: 'Trang chủ'
-  },
-  {
-    value: 2,
-    label: 'Trang chủ BĐS'
   }
 ];
 
@@ -231,47 +227,14 @@ const TextLinkPage = () => {
   const [listGroup, setListGroup] = useState([]);
   const [groupSelected, setGroupSelected] = useState();
   const [dataDelete, setDataDelete] = useState();
-
-  const [onSearch, setOnSearch] = useState(-1);
+  const [onSearch, setOnSearch] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [idColumnDelete, setIdColumnDelete] = useState(0);
-  const [indexColumnDelete, setIndexColumnDelete] = useState(-1);
-  const [isAdd, setIsAdd] = useState(false);
   const [openConfirmDialog, setOpenConfirmDialog] = useState(false);
-  const [openConfirmUpdateDialog, setOpenConfirmUpdateDialog] = useState(false);
-  const [openWarningDialog, setOpenWarningDialog] = useState(false);
-  const [isNotReadySubmit, setIsNotReadySubmit] = useState(true);
-  const [routeChangeStarted, setRouteChangeStarted] = useState(false);
-  const [currentslide, setCurrentslide] = useState(0);
-
   const [templates, setTemplates] = useState([]);
   const [file, setFile] = useState([]);
   const [openUploadDialog, setOpenUploadDialog] = useState(false);
+
   const dispatch = useDispatch();
-
-  useEffect(() => {
-    const handleRouteChangeStart = url => {
-      if (!isNotReadySubmit) {
-        setOpenWarningDialog(true);
-        setRouteChangeStarted(true);
-        router.events.emit('routeChangeError');
-        throw 'Routing canceled due to condition not met';
-      }
-    };
-
-    const handleRouteChangeComplete = () => {
-      setRouteChangeStarted(false);
-    };
-
-    router.events.on('routeChangeStart', handleRouteChangeStart);
-    router.events.on('routeChangeComplete', handleRouteChangeComplete);
-
-    return () => {
-      router.events.off('routeChangeStart', handleRouteChangeStart);
-      router.events.off('routeChangeComplete', handleRouteChangeComplete);
-    };
-  }, [router.events, isNotReadySubmit, routeChangeStarted]);
-
   const {
     getTemplate: { template }
   } = useSelector(s => s.template);
@@ -291,16 +254,10 @@ const TextLinkPage = () => {
     mode: 'onBlur'
   });
 
-  // useFieldArray
-  const { fields, append, prepend, remove, swap, move, insert } = useFieldArray(
-    {
-      control, // control props comes from useForm (optional: if you are using FormContext)
-      name: 'column_list' // unique name for your Field Array
-    }
-  );
-
+  // useEffect
   useEffect(() => {
-    const params = parse(location.hash, { parseNumbers: false });
+    const params = parse(location.hash, { parseNumbers: true });
+
     if (Object.keys(params).length > 0) {
       fetchTextlinks(params);
       fetchAllTextlinkTitle(params);
@@ -322,7 +279,7 @@ const TextLinkPage = () => {
         category_id: params.category_id,
         page_id: params.page_id
       });
-      setValue('id', params.id);
+      setValue('id', params.preId != 0 ? params.id : 0);
     }
   }, []);
 
@@ -339,12 +296,6 @@ const TextLinkPage = () => {
   }, [template]);
 
   useEffect(() => {
-    if (Object.keys(errors).length > 0) {
-      setOpenConfirmUpdateDialog(false);
-    }
-  }, [errors]);
-
-  useEffect(() => {
     if (listGroup?.length > 0) {
       let id = getValues('id');
       let group = listGroup.find(group => group.id === +id);
@@ -354,6 +305,15 @@ const TextLinkPage = () => {
     }
   }, [listGroup, watch('id')]);
 
+  useEffect(() => {
+    fetchAllTextlinkTitle({
+      site_id: 1,
+      category_id: getValues('category_id'),
+      page_id: getValues('page_id')
+    });
+  }, [watch('category_id')]);
+
+  // function
   const onDownload = () => {
     // Template lấy từ db lên cho phép click để download.
     if (templates.type === TemplateFileType.Custom) {
@@ -365,7 +325,7 @@ const TextLinkPage = () => {
     }
   };
 
-  const handleGetItems = response => {
+  const handleGetItems = (response, offset, isSearchPageNotZero) => {
     let listItem = [];
     if (response.length > 0) {
       for (let i of response) {
@@ -381,11 +341,46 @@ const TextLinkPage = () => {
         }
       }
     }
-    setItemsDisplayed(
-      listItem.filter((item, index) => {
-        return index >= page && index < (page + 1) * defaultLimit;
-      })
-    );
+
+    let itemDisplayTemp;
+    if (onSearch == true) {
+      itemDisplayTemp = listItem.filter((item, index) => {
+        setPage(0);
+        return index >= 0 && index < (0 + 1) * defaultLimit;
+      });
+      itemDisplayTemp = itemDisplayTemp.map((item, index) => ({
+        ...item,
+        stt: index + 1 + 0 * defaultLimit
+      }));
+      setOnSearch(false);
+    } else {
+      itemDisplayTemp = listItem.filter((item, index) => {
+        if (isNaN(offset) || offset === 0) {
+          if (isSearchPageNotZero) {
+            setPage(!isNaN(offset) ? offset : page);
+            return (
+              index >= offset * defaultLimit &&
+              index < (offset + 1) * defaultLimit
+            );
+          }
+          return index >= page && index < (page + 1) * defaultLimit;
+        } else {
+          setPage(!isNaN(offset) ? offset : page);
+          return (
+            index >= offset * defaultLimit &&
+            index < (offset + 1) * defaultLimit
+          );
+        }
+      });
+      itemDisplayTemp = itemDisplayTemp.map((item, index) => ({
+        ...item,
+        stt: !isNaN(offset)
+          ? index + 1 + offset * defaultLimit
+          : index + 1 + page * defaultLimit
+      }));
+    }
+
+    setItemsDisplayed(itemDisplayTemp);
     setItems(listItem);
   };
 
@@ -399,56 +394,16 @@ const TextLinkPage = () => {
     }
   };
 
-  const handleAddNewTextLinks = () => {
-    let itemArray = [];
-    for (let i = 0; i < 7; i++) {
-      itemArray.push({ keyword: '', url: '' });
-    }
-    append({ idColumn: 0, title: '', data: itemArray });
-    setIsAdd(false);
-  };
-
   const onGetTextLinks = values => {
+    values.id = groupSelected.id;
     fetchTextlinks(values);
     fetchAllTextlinkTitle(values);
-  };
-
-  const onSubmitTextLink = values => {
-    let checkDataFalse = false;
-    for (var item of values.column_list) {
-      if (item.title.trim() !== '') {
-        let emptyData = item.data.filter(
-          obj => obj.keyword.trim() !== '' || obj.url.trim() !== ''
-        );
-        if (emptyData.length === 0) {
-          toast.error(
-            `Cột số ${values.column_list.indexOf(item) + 1} chưa có dữ liệu!`
-          );
-          checkDataFalse = true;
-          break;
-        }
-      }
-    }
-
-    if (checkDataFalse) {
-      setOpenConfirmUpdateDialog(false);
-    } else {
-      for (var item of values.column_list) {
-        item.data = item.data.filter(
-          obj => obj.keyword.trim() !== '' || obj.url.trim() !== ''
-        );
-        item.id = item.idColumn;
-      }
-      handleAddTextlinks(values);
-    }
   };
 
   const onSubmit = e => {
     e.preventDefault();
     if (onSearch) {
       handleSubmit(onGetTextLinks)();
-    } else {
-      handleSubmit(onSubmitTextLink)();
     }
   };
 
@@ -478,7 +433,11 @@ const TextLinkPage = () => {
 
     if (type === MSG_TYPES.SUCCESS) {
       if (dataDelete.isDeleteTitle) {
-        fetchTextlinks(defaultValues);
+        fetchTextlinks({
+          ...defaultValues,
+          category_id: getValues('category_id'),
+          page_id: getValues('page_id')
+        });
         fetchAllTextlinkTitle(defaultValues);
       } else {
         const params = parse(location.hash, { parseNumbers: false });
@@ -490,34 +449,16 @@ const TextLinkPage = () => {
     setOpenConfirmDialog(false);
   };
 
-  const handleAddTextlinks = async data => {
-    const { response, success } = await textlinkServices.addTextlinks({
-      ...data
-    });
-    const type = success ? MSG_TYPES.SUCCESS : MSG_TYPES.ERROR;
-    toast(response.message, { type });
-
-    setOpenConfirmUpdateDialog(false);
-
-    if (type === MSG_TYPES.SUCCESS) {
-      const params = getValues();
-      fetchTextlinks({
-        site_id: params.site_id,
-        category_id: params.category_id,
-        page_id: params.page_id
-      });
-    }
-    setIsNotReadySubmit(true);
-  };
-
   // FETCH DATA
   const fetchTextlinks = async params => {
+    console.log(params);
     // Get text links
     let paramSetting = {
-      site_id: params.site_id,
+      site_id: params.site_id || 1,
       category_id: params.category_id,
       page_id: params.page_id,
-      id: params.id
+      id: params.preId !== 0 ? params.id : 0,
+      offset: isNaN(+params.offset) ? page : +params.offset
     };
     setLoading(true);
     const { response, success } = await textlinkServices.getTextlinks({
@@ -533,8 +474,23 @@ const TextLinkPage = () => {
       { shallow: true }
     );
 
+    if (paramSetting.category_id == 1) {
+      pageId = [
+        {
+          value: 1,
+          label: 'Trang chủ'
+        }
+      ];
+    } else {
+      pageId = [
+        {
+          value: 2,
+          label: 'Trang chủ BĐS'
+        }
+      ];
+    }
     if (success) {
-      handleGetItems(response);
+      handleGetItems(response, +params.offset, params.isSearchPageNotZero);
       setLoading(false);
     } else {
       let message = response.message;
@@ -542,15 +498,11 @@ const TextLinkPage = () => {
       if (params !== null) {
         toast.error(message);
       }
-      for (var i = 0; i < 3; i++) {
-        handleAddNewTextLinks();
-      }
       setLoading(false);
     }
   };
 
   const fetchAllTextlinkTitle = async params => {
-    // Get text links
     let paramSetting = {
       site_id: params.site_id,
       category_id: params.category_id,
@@ -579,6 +531,7 @@ const TextLinkPage = () => {
       category_id: uploadData.category_id,
       page_id: uploadData.page_id
     };
+
     if (file.length === 0) {
       toast.error('File import không được để trống!');
     } else {
@@ -597,6 +550,7 @@ const TextLinkPage = () => {
         setFile([]);
         setOpenUploadDialog(false);
         fetchTextlinks(params);
+        fetchAllTextlinkTitle(params);
       }
     }
   };
@@ -605,43 +559,31 @@ const TextLinkPage = () => {
     setFile(files);
   };
 
-  const CheckIsItem = () => {
-    if (items && items.length > 0) {
-      setIsNotReadySubmit(false);
-    }
-  };
-
-  const handleMoveRouter = () => {
-    setRouteChangeStarted(false);
-    setIsNotReadySubmit(true);
-    setOpenWarningDialog(false);
-  };
-
-  const handleConfirmStayRouter = () => {
-    setOpenWarningDialog(false);
-    setOpenConfirmUpdateDialog(true);
-  };
-
-  // limit add 30
-  const handleAddPairKeywordUrl = (idColumn, title, data, i) => {
-    if (data.length < 30) {
-      remove(i);
-      for (let index = 0; index < 30 - data.length; index++) {
-        data.push({ keyword: '', url: '' });
-      }
-      insert(i, { idColumn: idColumn, title: title, data: data });
-    } else {
-      toast.error('Số cặp từ khóa và url đã vượt quá 30 cặp!');
-    }
-  };
-
   const pageChangeHandler = e => {
-    setItemsDisplayed(
-      items.filter((item, index) => {
-        return index >= (e - 1) * defaultLimit && index < defaultLimit * e;
-      })
-    );
+    let itemDisplayTemp = items.filter((item, index) => {
+      return index >= (e - 1) * defaultLimit && index < defaultLimit * e;
+    });
+    itemDisplayTemp = itemDisplayTemp.map((item, index) => ({
+      ...item,
+      stt: index + 1 + (e - 1) * defaultLimit
+    }));
+    setItemsDisplayed(itemDisplayTemp);
     setPage(e - 1);
+
+    router.push(
+      {
+        pathname: '/text-link',
+        hash: stringify({
+          site_id: 1,
+          category_id: getValues('category_id'),
+          page_id: getValues('page_id'),
+          offset: e - 1,
+          id: getValues('id')
+        })
+      },
+      undefined,
+      { shallow: true }
+    );
   };
 
   // Update
@@ -653,7 +595,9 @@ const TextLinkPage = () => {
         hash: stringify({
           ...row,
           category_id: getValues('category_id'),
-          page_id: getValues('page_id')
+          page_id: getValues('page_id'),
+          offset: page,
+          preId: getValues('id')
         })
       },
       null,
@@ -663,7 +607,18 @@ const TextLinkPage = () => {
 
   // Add
   const onAdd = () => {
-    router.push({ pathname: '/text-link/add' }, undefined, { shallow: true });
+    router.push(
+      {
+        pathname: '/text-link/add',
+        hash: stringify({
+          category_id: getValues('category_id'),
+          page_id: getValues('page_id'),
+          offset: page
+        })
+      },
+      undefined,
+      { shallow: true }
+    );
   };
 
   // render Action
@@ -689,21 +644,21 @@ const TextLinkPage = () => {
               content="Xóa"
               onClick={() => handleOpenDialog(row, false)}
             />
-            <CustomButton
-              sx={{ background: '#47B5FF' }}
-              width={120}
-              content="Xóa tiêu đề"
-              onClick={() => handleOpenDialog(row, true)}
-            />
           </>
         )}
+        <CustomButton
+          sx={{ background: '#47B5FF' }}
+          width={120}
+          content="Xóa tiêu đề"
+          onClick={() => handleOpenDialog(row, true)}
+        />
       </Stack>
     );
   };
 
   //Columns
   const columns = [
-    { id: 'index', type: CellTypes.Index, label: 'STT', minWidth: 70 },
+    { id: 'stt', label: 'STT', minWidth: 70 },
     {
       id: 'title',
       label: 'Tiêu đề',
@@ -713,13 +668,11 @@ const TextLinkPage = () => {
       id: 'keyword',
       label: 'Keyword',
       minWidth: 70
-      // render: item => handleChangeClickPhone(item)
     },
     {
       id: 'url',
       label: 'URL',
       minWidth: 70
-      // render: item => handleUrlWebsite(item)
     },
     {
       id: 'fn',
@@ -895,6 +848,7 @@ const TextLinkPage = () => {
             </Stack>
           </Stack>
 
+          {/* table */}
           {items.length > 0 && (
             <SimpleTable
               rows={itemsDisplayed}
