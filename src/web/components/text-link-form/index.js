@@ -181,7 +181,6 @@ const TextLinkForm = ({ isAdd }) => {
       name: 'column_list' // unique name for your Field Array
     }
   );
-
   // useEffects
   useEffect(() => {
     if (isAdd) {
@@ -191,6 +190,22 @@ const TextLinkForm = ({ isAdd }) => {
           label: 'Trang chủ'
         }
       ];
+    } else {
+      if (category_id === 1) {
+        pageId = [
+          {
+            value: 1,
+            label: 'Trang chủ'
+          }
+        ];
+      } else {
+        pageId = [
+          {
+            value: 2,
+            label: 'Trang chủ BĐS'
+          }
+        ];
+      }
     }
     fetchAllTextlink({
       site_id: defaultSiteId,
@@ -457,7 +472,7 @@ const TextLinkForm = ({ isAdd }) => {
           site_id: defaultSiteId,
           category_id: category_id || 1,
           page_id: page_id || 1,
-          id: preId || 0,
+          id: preId || id || 0,
           offset: offset || 0,
           isSearchPageNotZero: preId !== 0 && offset !== 0 ? true : false
         })

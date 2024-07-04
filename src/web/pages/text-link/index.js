@@ -142,12 +142,6 @@ let pageId = [
     label: 'Trang chủ'
   }
 ];
-let pageId2 = [
-  {
-    value: 2,
-    label: 'Trang chủ BĐS'
-  }
-];
 
 const defaultValues = {
   site_id: 1,
@@ -302,18 +296,10 @@ const TextLinkPage = () => {
   );
 
   useEffect(() => {
-    const params = parse(location.hash, { parseNumbers: false });
+    const params = parse(location.hash, { parseNumbers: true });
     if (Object.keys(params).length > 0) {
       fetchTextlinks(params);
       fetchAllTextlinkTitle(params);
-      if (params.category_id === 33) {
-        pageId = [
-          {
-            value: 2,
-            label: 'Trang chủ BĐS'
-          }
-        ];
-      }
     } else {
       fetchTextlinks(defaultValues);
       fetchAllTextlinkTitle(defaultValues);
@@ -462,6 +448,7 @@ const TextLinkPage = () => {
   };
 
   const onGetTextLinks = values => {
+    values.id = groupSelected.id;
     fetchTextlinks(values);
     fetchAllTextlinkTitle(values);
   };
@@ -528,10 +515,19 @@ const TextLinkPage = () => {
     });
     const type = success ? MSG_TYPES.SUCCESS : MSG_TYPES.ERROR;
     toast(response.message, { type });
-
+    console.log(data);
+    console.log(
+      getValues('category_id'),
+      getValues('page_id'),
+      getValues('id')
+    );
     if (type === MSG_TYPES.SUCCESS) {
       if (dataDelete.isDeleteTitle) {
-        fetchTextlinks(defaultValues);
+        fetchTextlinks({
+          ...defaultValues,
+          category_id: getValues('category_id'),
+          page_id: getValues('page_id')
+        });
         fetchAllTextlinkTitle(defaultValues);
       } else {
         const params = parse(location.hash, { parseNumbers: false });
@@ -586,6 +582,24 @@ const TextLinkPage = () => {
       undefined,
       { shallow: true }
     );
+
+    if (paramSetting.category_id == 1) {
+      pageId = [
+        {
+          value: 1,
+          label: 'Trang chủ'
+        }
+      ];
+    } else {
+      pageId = [
+        {
+          value: 2,
+          label: 'Trang chủ BĐS'
+        }
+      ];
+    }
+    console.log(pageId);
+    console.log(getValues('page_id'));
 
     if (success) {
       handleGetItems(response, +params.offset, params.isSearchPageNotZero);
@@ -739,7 +753,18 @@ const TextLinkPage = () => {
 
   // Add
   const onAdd = () => {
-    router.push({ pathname: '/text-link/add' }, undefined, { shallow: true });
+    router.push(
+      {
+        pathname: '/text-link/add',
+        hash: stringify({
+          category_id: getValues('category_id'),
+          page_id: getValues('page_id'),
+          offset: page
+        })
+      },
+      undefined,
+      { shallow: true }
+    );
   };
 
   // render Action
@@ -836,9 +861,21 @@ const TextLinkPage = () => {
                   onChange={v => {
                     setValue('category_id', v);
                     if (v === 1) {
+                      pageId = [
+                        {
+                          value: 1,
+                          label: 'Trang chủ'
+                        }
+                      ];
                       setValue('page_id', pageId[0].value);
                     } else {
-                      setValue('page_id', pageId2[0].value);
+                      pageId = [
+                        {
+                          value: 2,
+                          label: 'Trang chủ BĐS'
+                        }
+                      ];
+                      setValue('page_id', pageId[0].value);
                     }
                   }}
                   dataSource={categoriesId}
@@ -854,7 +891,7 @@ const TextLinkPage = () => {
                   label="Trang SEO"
                   value={watch('page_id')}
                   onChange={v => setValue('page_id', v)}
-                  dataSource={watch('category_id') === 1 ? pageId : pageId2}
+                  dataSource={pageId}
                   sx={defaultSx}
                   size={defaultSize}
                   error={!!errors?.page_id}
