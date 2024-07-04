@@ -388,7 +388,8 @@ const TextLinkForm = ({ isAdd }) => {
             page_id: page_id || 1,
             id: preId || id || 0,
             offset: offset || 0,
-            isSearchPageNotZero: preId !== 0 && offset !== 0 ? true : false
+            isSearchPageNotZero: preId !== 0 && offset !== 0 ? true : false,
+            preId: preId
           })
         },
         null,
@@ -454,7 +455,8 @@ const TextLinkForm = ({ isAdd }) => {
             page_id: page_id || 1,
             id: preId || id || 0,
             offset: offset || 0,
-            isSearchPageNotZero: preId !== 0 && offset !== 0 ? true : false
+            isSearchPageNotZero: preId !== 0 && offset !== 0 ? true : false,
+            preId: preId
           })
         },
         null,
@@ -477,7 +479,8 @@ const TextLinkForm = ({ isAdd }) => {
           page_id: page_id || 1,
           id: preId || id || 0,
           offset: offset || 0,
-          isSearchPageNotZero: preId !== 0 && offset !== 0 ? true : false
+          isSearchPageNotZero: preId !== 0 && offset !== 0 ? true : false,
+          preId: preId
         })
       },
       null,
