@@ -461,17 +461,21 @@ const Agent = () => {
   };
 
   const onSendNotification = async id => {
-    const { response, success } = await agentServices.resendNotifyUpgrade({
-      id
-    });
-    if (success) {
-      const params = getValues();
-      let message = response.message;
-      toast.success(message);
-      filterData(params, params.offset, params.limit);
+    const params = getValues();
+    filterData(params, params.offset, params.limit);
+    if (!agents.is_active) {
+      const { response, success } = await agentServices.resendNotifyUpgrade({
+        id
+      });
+      if (success) {
+        let message = response.message;
+        toast.success(message);
+      } else {
+        let message = response.message;
+        toast.error(message);
+      }
     } else {
-      let message = response.message;
-      toast.error(message);
+      toast.error('Tài khoản đã trở thành đại lý.');
     }
   };
 
