@@ -515,12 +515,7 @@ const TextLinkPage = () => {
     });
     const type = success ? MSG_TYPES.SUCCESS : MSG_TYPES.ERROR;
     toast(response.message, { type });
-    console.log(data);
-    console.log(
-      getValues('category_id'),
-      getValues('page_id'),
-      getValues('id')
-    );
+
     if (type === MSG_TYPES.SUCCESS) {
       if (dataDelete.isDeleteTitle) {
         fetchTextlinks({
@@ -598,8 +593,6 @@ const TextLinkPage = () => {
         }
       ];
     }
-    console.log(pageId);
-    console.log(getValues('page_id'));
 
     if (success) {
       handleGetItems(response, +params.offset, params.isSearchPageNotZero);
