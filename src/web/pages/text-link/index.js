@@ -359,13 +359,13 @@ const TextLinkPage = () => {
   };
 
   const handleGetAllTextlinkTitle = response => {
-    let listGroupTextLink = defaultTextLink;
+    let listGroupTextLink = [];
     if (response.length > 0) {
       for (let i of response) {
         listGroupTextLink.push({ id: i.id, title: i.title });
       }
     }
-    setListGroup(listGroupTextLink);
+    setListGroup([...defaultTextLink, ...listGroupTextLink]);
   };
 
   const onGetTextLinks = values => {
