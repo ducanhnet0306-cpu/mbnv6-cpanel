@@ -390,8 +390,8 @@ const TextLinkPage = () => {
       for (let i of response) {
         listGroupTextLink.push({ id: i.id, title: i.title });
       }
-      setListGroup(listGroupTextLink);
     }
+    setListGroup(listGroupTextLink);
   };
 
   const onGetTextLinks = values => {
