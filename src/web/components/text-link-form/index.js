@@ -132,7 +132,14 @@ const TextLinkForm = ({ isAdd }) => {
     group_id: yup.number(),
     column_list: yup.array().of(
       yup.object().shape({
-        title: yup.string().required('Tiêu đề không được trống'),
+        title: yup
+          .string()
+          .test(
+            'len',
+            'Tiêu đề không vượt quá 150 ký tự',
+            val => val.length <= 150
+          )
+          .required('Tiêu đề không được trống'),
         data: yup.array().of(
           yup.object().shape(
             {
@@ -606,7 +613,8 @@ const TextLinkForm = ({ isAdd }) => {
                         error={
                           !!errors?.column_list
                             ? errors.column_list[index]?.title &&
-                              titleTextLink === ''
+                              (titleTextLink === '' ||
+                                titleTextLink.length >= 150)
                               ? true
                               : false
                             : false
@@ -614,7 +622,7 @@ const TextLinkForm = ({ isAdd }) => {
                         helperText={
                           !!errors?.column_list &&
                           errors.column_list[index]?.title &&
-                          titleTextLink === ''
+                          (titleTextLink === '' || titleTextLink.length >= 150)
                             ? errors.column_list[index]?.title?.message
                             : ''
                         }
