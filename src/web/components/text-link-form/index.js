@@ -9,8 +9,6 @@ import {
   Divider,
   Stack,
   TextField,
-  FormControl,
-  OutlinedInput,
   Dialog,
   DialogTitle,
   IconButton,
@@ -21,7 +19,7 @@ import {
 } from '@mui/material';
 import { CustomButton, SelectFilter } from 'components/common';
 import { textlinkServices } from 'services';
-import { Controller, useForm, useFieldArray } from 'react-hook-form';
+import { useForm, useFieldArray } from 'react-hook-form';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
 import CloseIcon from '@mui/icons-material/Close';
@@ -132,7 +130,14 @@ const TextLinkForm = ({ isAdd }) => {
     group_id: yup.number(),
     column_list: yup.array().of(
       yup.object().shape({
-        title: yup.string().required('Tiêu đề không được trống'),
+        title: yup
+          .string()
+          .test(
+            'len',
+            'Tiêu đề không vượt quá 150 ký tự',
+            val => val.length <= 150
+          )
+          .required('Tiêu đề không được trống'),
         data: yup.array().of(
           yup.object().shape(
             {
@@ -160,14 +165,12 @@ const TextLinkForm = ({ isAdd }) => {
 
   const {
     control,
-    reset,
     handleSubmit,
     watch,
     setValue,
     getValues,
     register,
-    setError,
-    formState: { errors, isDirty, dirtyFields }
+    formState: { errors }
   } = useForm({
     defaultValues: defaultValues,
     resolver: yupResolver(schema),
@@ -175,12 +178,10 @@ const TextLinkForm = ({ isAdd }) => {
   });
 
   // useFieldArray
-  const { fields, append, prepend, remove, swap, move, insert } = useFieldArray(
-    {
-      control, // control props comes from useForm (optional: if you are using FormContext)
-      name: 'column_list' // unique name for your Field Array
-    }
-  );
+  const { fields, append, remove, insert } = useFieldArray({
+    control,
+    name: 'column_list'
+  });
   // useEffects
   useEffect(() => {
     if (category_id === 1) {
@@ -266,7 +267,6 @@ const TextLinkForm = ({ isAdd }) => {
   }, [errors]);
 
   // Handler
-
   const handlerAddTextLinkData = () => {
     let itemArray = [];
     if (!isAdd) {
@@ -303,7 +303,7 @@ const TextLinkForm = ({ isAdd }) => {
       handleGetAllTextlink(response);
     } else {
       let message = response.message;
-      setListGroup([]);
+      setListGroup(defaultTextLink);
       if (params !== null) {
         toast.error(message);
       }
@@ -317,8 +317,8 @@ const TextLinkForm = ({ isAdd }) => {
       for (let i of response) {
         listGroupTextLink.push({ id: i.id, title: i.title });
       }
-      setListGroup(listGroupTextLink);
     }
+    setListGroup([...defaultTextLink, ...listGroupTextLink]);
   };
 
   const onSubmit = data => {
@@ -509,7 +509,6 @@ const TextLinkForm = ({ isAdd }) => {
         }
       >
         <Container maxWidth="sm">
-          {/* onSubmit={handleSubmit(onSubmit)} */}
           <form onSubmit={handleSubmit(onSubmit)}>
             <Stack
               spacing={2}
@@ -568,7 +567,7 @@ const TextLinkForm = ({ isAdd }) => {
                     <Autocomplete
                       id="group_id"
                       name="group_id"
-                      options={[...defaultTextLink, ...listGroup]}
+                      options={listGroup}
                       value={groupSelected}
                       renderInput={params => (
                         <TextField
@@ -602,11 +601,11 @@ const TextLinkForm = ({ isAdd }) => {
                         {...register(`column_list.${index}.title`)}
                         value={titleTextLink}
                         onChange={e => setTitleTextLink(e.target.value)}
-                        // sx={defaultSxTextfield}
                         error={
                           !!errors?.column_list
                             ? errors.column_list[index]?.title &&
-                              titleTextLink === ''
+                              (titleTextLink === '' ||
+                                titleTextLink.length >= 150)
                               ? true
                               : false
                             : false
@@ -614,7 +613,7 @@ const TextLinkForm = ({ isAdd }) => {
                         helperText={
                           !!errors?.column_list &&
                           errors.column_list[index]?.title &&
-                          titleTextLink === ''
+                          (titleTextLink === '' || titleTextLink.length >= 150)
                             ? errors.column_list[index]?.title?.message
                             : ''
                         }
@@ -641,7 +640,6 @@ const TextLinkForm = ({ isAdd }) => {
                               `column_list.${index}.data.${itemIndex}.keyword`
                             )}
                             sx={{ width: '100%' }}
-                            // onChange={CheckIsItem}
                             error={
                               !!errors?.column_list &&
                               errors.column_list[index]?.data &&
@@ -671,7 +669,6 @@ const TextLinkForm = ({ isAdd }) => {
                               `column_list.${index}.data.${itemIndex}.url`
                             )}
                             sx={{ width: '100%' }}
-                            // onChange={CheckIsItem}
                             error={
                               !!errors?.column_list &&
                               errors.column_list[index]?.data &&
@@ -716,7 +713,6 @@ const TextLinkForm = ({ isAdd }) => {
                   type="submit"
                   content={isAdd === true ? 'Thêm mới' : 'Cập nhật'}
                   theme={isAdd === true ? 'buttonCreateSm' : 'buttonUpdateSm'}
-                  // disabled={!isDirty || isSubmitting}
                 />
               </Stack>
             </Stack>

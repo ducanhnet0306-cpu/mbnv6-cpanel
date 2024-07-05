@@ -4,13 +4,8 @@ import {
   Dialog,
   DialogActions,
   DialogContent,
-  DialogContentText,
   DialogTitle,
-  FormControl,
-  FormHelperText,
   IconButton,
-  InputAdornment,
-  OutlinedInput,
   Stack,
   TextField,
   Typography
@@ -26,22 +21,18 @@ import { BreadCrumb, Page, Box } from 'components/layout/common';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { parse, stringify } from 'query-string';
-import React, { useEffect, useMemo, useState } from 'react';
-import { Controller, useForm, useFieldArray } from 'react-hook-form';
+import React, { useEffect, useState } from 'react';
+import { useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
 import {
   MSG_TYPES,
   downloadBase64File,
   FileType,
-  TemplateFileType,
-  CellTypes
+  TemplateFileType
 } from 'utils';
 import DownloadIcon from '@mui/icons-material/Download';
 import FileUploadIcon from '@mui/icons-material/FileUpload';
-import AddIcon from '@mui/icons-material/Add';
-import TextLink from 'components/text-link';
 import { textlinkServices } from 'services';
-import ClearIcon from '@mui/icons-material/Clear';
 import CloseIcon from '@mui/icons-material/Close';
 import { useDispatch, useSelector } from 'react-redux';
 import { templateAction } from 'redux/actions';
@@ -49,7 +40,6 @@ import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
 
 const defaultSize = 'small';
-const defaultWidth = { width: 200 };
 const defaultLimit = 20;
 const addMultipleTextlinksTemplateId = 87;
 const defaultSx = { width: 200, background: 'white' };
@@ -62,20 +52,6 @@ const defaultSxButton = {
   width: '160px',
   height: '40px',
   borderRadius: '8px'
-};
-const defaultSxTextfield = {
-  borderRadius: '0px',
-  '.MuiOutlinedInput-root': {
-    borderRadius: 0
-  },
-  '&:hover .MuiOutlinedInput-notchedOutline': {
-    borderColor: '#ECEDEF'
-  },
-  '&:forcus .MuiOutlinedInput-notchedOutline': {
-    '& .MuiOutlinedInput-notchedOutline': {
-      border: `0px solid #ECEDEF`
-    }
-  }
 };
 
 const defaultSxPaperDialog = {
@@ -240,14 +216,12 @@ const TextLinkPage = () => {
   } = useSelector(s => s.template);
 
   const {
-    control,
     reset,
     handleSubmit,
     watch,
     setValue,
     getValues,
-    register,
-    formState: { errors, isDirty, dirtyFields }
+    formState: { errors }
   } = useForm({
     defaultValues: defaultValues,
     resolver: !onSearch ? yupResolver(schemaAdd) : yupResolver(schema),
@@ -390,8 +364,8 @@ const TextLinkPage = () => {
       for (let i of response) {
         listGroupTextLink.push({ id: i.id, title: i.title });
       }
-      setListGroup(listGroupTextLink);
     }
+    setListGroup([...defaultTextLink, ...listGroupTextLink]);
   };
 
   const onGetTextLinks = values => {
@@ -451,7 +425,6 @@ const TextLinkPage = () => {
 
   // FETCH DATA
   const fetchTextlinks = async params => {
-    console.log(params);
     // Get text links
     let paramSetting = {
       site_id: params.site_id || 1,
@@ -517,7 +490,7 @@ const TextLinkPage = () => {
       handleGetAllTextlinkTitle(response);
     } else {
       let message = response.message;
-      setListGroup([]);
+      setListGroup(defaultTextLink);
       if (params !== null) {
         toast.error(message);
       }
@@ -756,7 +729,7 @@ const TextLinkPage = () => {
                   <Autocomplete
                     id="id"
                     name="id"
-                    options={[...defaultTextLink, ...listGroup]}
+                    options={listGroup}
                     value={groupSelected}
                     renderInput={params => (
                       <TextField
