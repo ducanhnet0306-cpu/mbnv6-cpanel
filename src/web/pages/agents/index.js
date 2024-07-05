@@ -462,7 +462,6 @@ const Agent = () => {
 
   const onSendNotification = async id => {
     const params = getValues();
-    filterData(params, params.offset, params.limit);
     if (!agents.is_active) {
       const { response, success } = await agentServices.resendNotifyUpgrade({
         id
@@ -470,6 +469,7 @@ const Agent = () => {
       if (success) {
         let message = response.message;
         toast.success(message);
+        filterData(params, params.offset, params.limit);
       } else {
         let message = response.message;
         toast.error(message);

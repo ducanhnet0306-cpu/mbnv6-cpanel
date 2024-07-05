@@ -303,7 +303,7 @@ const TextLinkForm = ({ isAdd }) => {
       handleGetAllTextlink(response);
     } else {
       let message = response.message;
-      setListGroup([]);
+      setListGroup(defaultTextLink);
       if (params !== null) {
         toast.error(message);
       }
@@ -312,7 +312,7 @@ const TextLinkForm = ({ isAdd }) => {
   };
 
   const handleGetAllTextlink = response => {
-    let listGroupTextLink = [];
+    let listGroupTextLink = defaultTextLink;
     if (response.length > 0) {
       for (let i of response) {
         listGroupTextLink.push({ id: i.id, title: i.title });
@@ -568,7 +568,7 @@ const TextLinkForm = ({ isAdd }) => {
                     <Autocomplete
                       id="group_id"
                       name="group_id"
-                      options={[...defaultTextLink, ...listGroup]}
+                      options={listGroup}
                       value={groupSelected}
                       renderInput={params => (
                         <TextField

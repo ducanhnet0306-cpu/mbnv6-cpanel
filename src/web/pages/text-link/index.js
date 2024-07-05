@@ -385,7 +385,7 @@ const TextLinkPage = () => {
   };
 
   const handleGetAllTextlinkTitle = response => {
-    let listGroupTextLink = [];
+    let listGroupTextLink = defaultTextLink;
     if (response.length > 0) {
       for (let i of response) {
         listGroupTextLink.push({ id: i.id, title: i.title });
@@ -451,7 +451,6 @@ const TextLinkPage = () => {
 
   // FETCH DATA
   const fetchTextlinks = async params => {
-    console.log(params);
     // Get text links
     let paramSetting = {
       site_id: params.site_id || 1,
@@ -517,7 +516,7 @@ const TextLinkPage = () => {
       handleGetAllTextlinkTitle(response);
     } else {
       let message = response.message;
-      setListGroup([]);
+      setListGroup(defaultTextLink);
       if (params !== null) {
         toast.error(message);
       }
@@ -756,7 +755,7 @@ const TextLinkPage = () => {
                   <Autocomplete
                     id="id"
                     name="id"
-                    options={[...defaultTextLink, ...listGroup]}
+                    options={listGroup}
                     value={groupSelected}
                     renderInput={params => (
                       <TextField
