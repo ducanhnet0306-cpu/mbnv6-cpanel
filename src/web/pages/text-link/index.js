@@ -40,7 +40,7 @@ import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
 
 const defaultSize = 'small';
-const defaultLimit = 20;
+const defaultLimit = 150;
 const addMultipleTextlinksTemplateId = 87;
 const defaultSx = { width: 200, background: 'white' };
 const defaultTextLink = [{ id: 0, title: 'Tất cả' }];
@@ -407,8 +407,13 @@ const TextLinkPage = () => {
 
     if (type === MSG_TYPES.SUCCESS) {
       const params = parse(location.hash, { parseNumbers: false });
-      fetchTextlinks(params);
+      fetchTextlinks({
+        offset: 0,
+        category_id: getValues('category_id'),
+        page_id: getValues('page_id')
+      });
       fetchAllTextlinkTitle(params);
+      setPage(0);
     }
     setDataDelete({});
     setOpenConfirmDialog(false);
