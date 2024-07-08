@@ -406,18 +406,9 @@ const TextLinkPage = () => {
     toast(response.message, { type });
 
     if (type === MSG_TYPES.SUCCESS) {
-      if (dataDelete.isDeleteTitle) {
-        fetchTextlinks({
-          ...defaultValues,
-          category_id: getValues('category_id'),
-          page_id: getValues('page_id')
-        });
-        fetchAllTextlinkTitle(defaultValues);
-      } else {
-        const params = parse(location.hash, { parseNumbers: false });
-        fetchTextlinks(params);
-        fetchAllTextlinkTitle(params);
-      }
+      const params = parse(location.hash, { parseNumbers: false });
+      fetchTextlinks(params);
+      fetchAllTextlinkTitle(params);
     }
     setDataDelete({});
     setOpenConfirmDialog(false);
