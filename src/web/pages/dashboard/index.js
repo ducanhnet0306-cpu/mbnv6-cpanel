@@ -181,56 +181,69 @@ const Dashboard = () => {
 
   const TableDesign = ({ title, data }) => {
     const isMobile = useIsMobile();
-
     return (
-      <div style={{ flex: '50%' }}>
-        <FontStyle>{title}</FontStyle>
-        <TableContainer>
-          <Table>
-            <TableHead>
-              <TableCellStyle>Ngày</TableCellStyle>
-              {result?.is_sales_account && (
-                <>
-                  <TableCellStyle>Tổng khách</TableCellStyle>
-                  <TableCellStyle>Đã làm</TableCellStyle>
-                  <TableCellStyle>Chưa làm</TableCellStyle>
-                  <TableCellStyle></TableCellStyle>
-                </>
-              )}
-            </TableHead>
+      <Stack direction="column">
+        <Stack
+          direction="row"
+          pl={isMobile ? 2 : 4}
+          pt={1}
+          spacing={1}
+          alignItems="center"
+          key={title}
+        >
+          <FontStyle>{title}</FontStyle>
+        </Stack>
 
-            {data.map((item, idx) => (
-              <TableBody key={idx}>
-                <TableCell align="center">{item.stat_time_display}</TableCell>
+        <Stack ml={isMobile ? 2 : 6} mr={2} pb={1}>
+          <TableContainer>
+            <Table>
+              <TableHead>
+                <TableCellStyle>Ngày</TableCellStyle>
                 {result?.is_sales_account && (
                   <>
-                    <TableCell align="center">{item.quantity_total}</TableCell>
-                    <TableCell align="center">
-                      {item.quantity_completed}
-                    </TableCell>
-                    <TableCell align="center" sx={{ color: 'red' }}>
-                      {item.quantity}
-                    </TableCell>
-                    <TableCell>
-                      <IconButton
-                        onClick={() =>
-                          handleClick(
-                            AccountStatisticInfo[item.stat_type_id],
-                            0,
-                            idx
-                          )
-                        }
-                      >
-                        <ArrowForwardIosIcon />
-                      </IconButton>
-                    </TableCell>
+                    <TableCellStyle>Tổng khách</TableCellStyle>
+                    <TableCellStyle>Đã làm</TableCellStyle>
+                    <TableCellStyle>Chưa làm</TableCellStyle>
+                    <TableCellStyle></TableCellStyle>
                   </>
                 )}
-              </TableBody>
-            ))}
-          </Table>
-        </TableContainer>
-      </div>
+              </TableHead>
+
+              {data.map((item, idx) => (
+                <TableBody key={idx}>
+                  <TableCell align="center">{item.stat_time_display}</TableCell>
+                  {result?.is_sales_account && (
+                    <>
+                      <TableCell align="center">
+                        {item.quantity_total}
+                      </TableCell>
+                      <TableCell align="center">
+                        {item.quantity_completed}
+                      </TableCell>
+                      <TableCell align="center" sx={{ color: 'red' }}>
+                        {item.quantity}
+                      </TableCell>
+                      <TableCell>
+                        <IconButton
+                          onClick={() =>
+                            handleClick(
+                              AccountStatisticInfo[item.stat_type_id],
+                              0,
+                              idx
+                            )
+                          }
+                        >
+                          <ArrowForwardIosIcon />
+                        </IconButton>
+                      </TableCell>
+                    </>
+                  )}
+                </TableBody>
+              ))}
+            </Table>
+          </TableContainer>
+        </Stack>
+      </Stack>
     );
   };
 
@@ -242,7 +255,7 @@ const Dashboard = () => {
           isMobile
             ? '100%'
             : result?.is_sales_lead && result?.is_sales_account
-            ? '100%'
+            ? 'auto'
             : result?.is_sales_lead
             ? '350px'
             : Object.entries(statStaffs).length > 1
@@ -278,17 +291,17 @@ const Dashboard = () => {
               background: 'white',
               borderBottomLeftRadius: '10px',
               borderBottomRightRadius: '10px',
-              boxShadow: 3
+              boxShadow: 3,
+              marginBottom: '10px'
             }}
             flexWrap={'wrap'}
           >
             <List
               disablePadding
               style={{
-                display: 'flex',
                 flexDirection: 'row',
                 flexWrap: 'wrap',
-                gap: '32px'
+                display: 'flex'
               }}
             >
               {Object.entries(statStaffs).map(([key, value], idx) => (
