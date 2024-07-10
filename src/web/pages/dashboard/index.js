@@ -194,7 +194,7 @@ const Dashboard = () => {
           <FontStyle>{title}</FontStyle>
         </Stack>
 
-        <Stack ml={isMobile ? 2 : 6} mr={2} pb={1}>
+        <Stack ml={isMobile ? 2 : 6} mr={2} pb={1} sx={{ marginLeft: '-1px' }}>
           <TableContainer>
             <Table>
               <TableHead>
