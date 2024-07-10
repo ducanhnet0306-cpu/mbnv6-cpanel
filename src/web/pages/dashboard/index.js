@@ -182,7 +182,7 @@ const Dashboard = () => {
   const TableDesign = ({ title, data }) => {
     const isMobile = useIsMobile();
     return (
-      <Stack direction="column">
+      <Stack direction="column" sx={{ flex: '50%' }}>
         <Stack
           direction="row"
           pl={isMobile ? 2 : 4}
@@ -194,7 +194,7 @@ const Dashboard = () => {
           <FontStyle>{title}</FontStyle>
         </Stack>
 
-        <Stack ml={isMobile ? 2 : 6} mr={2} pb={1} sx={{ marginLeft: '-1px' }}>
+        <Stack ml={isMobile ? 2 : 6} mr={2} pb={1}>
           <TableContainer>
             <Table>
               <TableHead>
@@ -301,7 +301,8 @@ const Dashboard = () => {
               style={{
                 flexDirection: 'row',
                 flexWrap: 'wrap',
-                display: 'flex'
+                display: 'flex',
+                width: '100%'
               }}
             >
               {Object.entries(statStaffs).map(([key, value], idx) => (
