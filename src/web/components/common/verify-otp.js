@@ -12,7 +12,7 @@ import {
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import { Box } from '@mui/system';
 import PropTypes from 'prop-types';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { otpAction } from 'redux/actions';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -21,6 +21,7 @@ import * as yup from 'yup';
 import { otpServices } from 'services';
 import { toast } from 'react-toastify';
 import CustomButton from './custom-button';
+import GoogleRecaptcha from './captcha/google-recaptcha';
 
 const propTypes = {
   /**

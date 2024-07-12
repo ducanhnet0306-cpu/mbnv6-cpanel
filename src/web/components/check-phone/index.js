@@ -2,14 +2,13 @@ import * as yup from 'yup';
 import { Stack } from '@mui/material';
 import { Controller, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { PhoneInput, VerifyOtp } from 'components/common';
 import { otpAction, userAction } from 'redux/actions';
 import { yupResolver } from '@hookform/resolvers/yup';
 import PropTypes from 'prop-types';
 import { resources } from 'resources';
 import CustomButton from 'components/common/custom-button';
-import GoogleRecaptcha from 'components/common/captcha/google-recaptcha';
 
 const schema = yup
   .object({
