@@ -1,4 +1,4 @@
-import { forwardRef, useEffect } from 'react';
+import { forwardRef, useEffect, useImperativeHandle } from 'react';
 import PropTypes from 'prop-types';
 
 const ReCaptcha = (props, ref) => {
@@ -22,12 +22,14 @@ const ReCaptcha = (props, ref) => {
     }
   };
 
-  const execute = () => {
+  const execute = async () => {
     if (window && window.grecaptcha) {
       window.grecaptcha.reset();
-      window.grecaptcha.execute();
+      return await window.grecaptcha.execute();
     }
   };
+
+  useImperativeHandle(ref, () => ({ execute }));
 
   useEffect(() => {
     if (props.triggerCaptcha) {
@@ -38,7 +40,7 @@ const ReCaptcha = (props, ref) => {
 
   useEffect(() => {
     injectScript();
-    if (ref) ref.current.execute = execute;
+    // if (ref) ref.current.execute = execute;
 
     var waitForReady = setInterval(() => {
       if (window && window.grecaptcha && window.grecaptcha.render) {
@@ -80,6 +82,6 @@ ReCaptcha.propTypes = {
 };
 
 ReCaptcha.defaultProps = {
-  onResolved: undefined,
-  executeOnLoad: true
+  onResolved: () => void 0,
+  executeOnLoad: false
 };

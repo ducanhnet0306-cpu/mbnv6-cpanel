@@ -73,10 +73,10 @@ const schema = yup
 export const VerifyOtp = ({
   open,
   phone,
-  captcha,
   isRegister,
   sendOtpWhenOpen,
-  closeHandler
+  closeHandler,
+  refCaptcha
 }) => {
   const {
     control,
@@ -95,7 +95,8 @@ export const VerifyOtp = ({
 
   const dispatch = useDispatch();
 
-  const sendOtpHandler = () => {
+  const sendOtpHandler = async () => {
+    const captcha = await refCaptcha.current.execute();
     dispatch(
       otpAction.sendOtp.request({ phone, captcha, is_register: isRegister })
     );
@@ -118,7 +119,9 @@ export const VerifyOtp = ({
     }
   }, [verifyOtp.otpVerify]);
 
-  const verifyOtpHandler = values => {
+  const verifyOtpHandler = async values => {
+    const captcha = await refCaptcha.current.execute();
+
     dispatch(otpAction.verifyOtp.request({ ...values, phone, captcha }));
   };
 

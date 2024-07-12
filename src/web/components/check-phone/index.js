@@ -2,7 +2,7 @@ import * as yup from 'yup';
 import { Stack } from '@mui/material';
 import { Controller, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { PhoneInput, VerifyOtp } from 'components/common';
 import { otpAction, userAction } from 'redux/actions';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -56,7 +56,8 @@ const CheckPhone = ({ isRegister, onSuccess }) => {
     mode: 'onBlur'
   });
   const [openVerifyOtp, setOpenVerifyOtp] = useState(false);
-  const [triggerCaptcha, setTriggerCaptcha] = useState(false);
+
+  const refCaptcha = useRef();
 
   const { checkPhone } = useSelector(state => state.user);
 
@@ -99,10 +100,10 @@ const CheckPhone = ({ isRegister, onSuccess }) => {
       <VerifyOtp
         open={openVerifyOtp}
         phone={getValues('phone')}
-        captcha={watch('captcha')}
         isRegister={isRegister}
         sendOtpWhenOpen={true}
         closeHandler={closeVerifyOtpHandler}
+        refCaptcha={refCaptcha}
       />
 
       <form onSubmit={handleSubmit(checkPhoneHandler)}>
@@ -125,12 +126,7 @@ const CheckPhone = ({ isRegister, onSuccess }) => {
 
           <CustomButton type="submit" content="Tiếp tục" />
 
-          <GoogleRecaptcha
-            onResolved={token => setValue('captcha', token)}
-            executeOnLoad={true}
-            triggerCaptcha={triggerCaptcha}
-            setTriggerCaptcha={setTriggerCaptcha}
-          />
+          <GoogleRecaptcha ref={refCaptcha} />
         </Stack>
       </form>
     </>
