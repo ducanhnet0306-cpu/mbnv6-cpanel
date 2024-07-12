@@ -75,8 +75,7 @@ export const VerifyOtp = ({
   phone,
   isRegister,
   sendOtpWhenOpen,
-  closeHandler,
-  refCaptcha
+  closeHandler
 }) => {
   const {
     control,
@@ -94,6 +93,8 @@ export const VerifyOtp = ({
   const { sendOtp, verifyOtp } = useSelector(state => state.otp);
 
   const dispatch = useDispatch();
+
+  const refCaptcha = useRef();
 
   const sendOtpHandler = async () => {
     const captcha = await refCaptcha.current.execute();
@@ -216,6 +217,8 @@ export const VerifyOtp = ({
               }}
             />
           </DialogActions>
+
+          <GoogleRecaptcha ref={refCaptcha} />
         </DialogContent>
       </form>
     </Dialog>

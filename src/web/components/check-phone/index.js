@@ -57,8 +57,6 @@ const CheckPhone = ({ isRegister, onSuccess }) => {
   });
   const [openVerifyOtp, setOpenVerifyOtp] = useState(false);
 
-  const refCaptcha = useRef();
-
   const { checkPhone } = useSelector(state => state.user);
 
   useEffect(() => {
@@ -103,7 +101,6 @@ const CheckPhone = ({ isRegister, onSuccess }) => {
         isRegister={isRegister}
         sendOtpWhenOpen={true}
         closeHandler={closeVerifyOtpHandler}
-        refCaptcha={refCaptcha}
       />
 
       <form onSubmit={handleSubmit(checkPhoneHandler)}>
@@ -125,8 +122,6 @@ const CheckPhone = ({ isRegister, onSuccess }) => {
           />
 
           <CustomButton type="submit" content="Tiếp tục" />
-
-          <GoogleRecaptcha ref={refCaptcha} />
         </Stack>
       </form>
     </>
