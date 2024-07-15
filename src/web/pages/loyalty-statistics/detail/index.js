@@ -183,7 +183,7 @@ const Detail = () => {
 
     downloadLink(
       IDENTITY_API_URL +
-        'exports/loyalty-statistics?' +
+        'exports/loyalty-statistics-detail?' +
         stringify(currentParamsRef.current),
       'Thống kê chi tiết hạng KH [từ ' +
         start_date +
