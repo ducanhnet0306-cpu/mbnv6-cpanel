@@ -12,7 +12,7 @@ import {
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import { Box } from '@mui/system';
 import PropTypes from 'prop-types';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { otpAction } from 'redux/actions';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -21,6 +21,7 @@ import * as yup from 'yup';
 import { otpServices } from 'services';
 import { toast } from 'react-toastify';
 import CustomButton from './custom-button';
+import GoogleRecaptcha from './captcha/google-recaptcha';
 
 const propTypes = {
   /**
@@ -73,7 +74,6 @@ const schema = yup
 export const VerifyOtp = ({
   open,
   phone,
-  captcha,
   isRegister,
   sendOtpWhenOpen,
   closeHandler
@@ -95,7 +95,10 @@ export const VerifyOtp = ({
 
   const dispatch = useDispatch();
 
-  const sendOtpHandler = () => {
+  const refCaptcha = useRef();
+
+  const sendOtpHandler = async () => {
+    const captcha = await refCaptcha.current.execute();
     dispatch(
       otpAction.sendOtp.request({ phone, captcha, is_register: isRegister })
     );
@@ -118,7 +121,9 @@ export const VerifyOtp = ({
     }
   }, [verifyOtp.otpVerify]);
 
-  const verifyOtpHandler = values => {
+  const verifyOtpHandler = async values => {
+    const captcha = await refCaptcha.current.execute();
+
     dispatch(otpAction.verifyOtp.request({ ...values, phone, captcha }));
   };
 
@@ -213,6 +218,8 @@ export const VerifyOtp = ({
               }}
             />
           </DialogActions>
+
+          <GoogleRecaptcha ref={refCaptcha} />
         </DialogContent>
       </form>
     </Dialog>
