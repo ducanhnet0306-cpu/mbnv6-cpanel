@@ -76,7 +76,6 @@ const LoyaltyStatistics = () => {
   const isMobile = useIsMobile();
   const router = useRouter();
   const dispatch = useDispatch();
-  const currentParamsRef = useRef({});
 
   const {
     statisticList: { list: loyaltyStatistics, loading, message },
@@ -235,7 +234,7 @@ const LoyaltyStatistics = () => {
     }
     getDates(datesCurrent);
 
-    dateCurrent;
+    setRankingPeriodCurrent(dateCurrent);
   };
 
   /**
@@ -414,18 +413,14 @@ const LoyaltyStatistics = () => {
     const params = {
       ...data,
       manage_data: watch('manage_data'),
-      ext_user_id: data.manage_data?.ext_user_id,
-      ext_group_id: data.manage_data?.ext_group_id,
+      ext_user_id: data.manage_data?.manage_id,
+      ext_group_id: data.manage_data?.manage_group_id,
       start_date,
       end_date
     };
 
-    currentParamsRef.current = params;
-
     downloadLink(
-      IDENTITY_API_URL +
-        'exports/loyalty-statistics?' +
-        stringify(currentParamsRef.current),
+      IDENTITY_API_URL + 'exports/loyalty-statistics?' + stringify(params),
       'Thống kê hạng KH [từ ' +
         start_date_statistics +
         ' đến ' +
