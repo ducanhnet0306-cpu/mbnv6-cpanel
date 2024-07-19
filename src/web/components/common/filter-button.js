@@ -1,8 +1,7 @@
 import React from 'react';
 import CustomButton from './custom-button';
 
-const FilterButton = props => {
-  const { onClick } = props;
+const FilterButton = ({ onClick }) => {
   return (
     <>
       <CustomButton

@@ -87,7 +87,8 @@ import {
   loyaltyRedeemAction,
   jobseekerAction,
   jobseekerReviewAction,
-  loyaltyStatisticAction
+  loyaltyStatisticAction,
+  saleTaskStatisticsAction
 } from './actions';
 
 es6promise.polyfill();
@@ -179,7 +180,8 @@ function* rootSaga() {
     call(loyaltyRedeemAction.saga.watchAll),
     call(jobseekerAction.saga.watchAll),
     call(jobseekerReviewAction.saga.watchAll),
-    call(loyaltyStatisticAction.saga.watchAll)
+    call(loyaltyStatisticAction.saga.watchAll),
+    call(saleTaskStatisticsAction.saga.watchAll)
   ]);
 }
 

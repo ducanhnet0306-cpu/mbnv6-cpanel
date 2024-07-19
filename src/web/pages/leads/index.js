@@ -298,21 +298,7 @@ const Leads = () => {
   }, [id]);
 
   useEffect(() => {
-    const dataFilter = JSON.parse(localStorage.getItem(FilterKeys.Leads));
-    const data = getValues();
-
-    if (dataFilter) {
-      fetchData(dataFilter);
-      setRangeDate({
-        ...defaultRangeDate,
-        beginDate: dataFilter.start_date,
-        endDate: dataFilter.end_date,
-        keyDate: dataFilter.key_date
-      });
-      reset({ ...dataFilter });
-    } else {
-      fetchData(data);
-    }
+    fetchDataFromLocationHash();
   }, []);
 
   useEffect(() => {
@@ -349,11 +335,50 @@ const Leads = () => {
       manage_group_id: params.manage_data.manage_group_id
     };
 
+    pushToUrl(builtParams);
     dispatch(leadsAction.getLeads.request(builtParams));
-    localStorage.setItem(FilterKeys.Leads, JSON.stringify(builtParams));
 
     if (isTotal) {
       dispatch(leadsAction.getTotalLeads.request(builtParams));
+    }
+  };
+
+  const pushToUrl = params => {
+    router.push(
+      {
+        pathname: '/leads',
+        hash: stringify(params)
+      },
+      null,
+      {
+        shallow: true
+      }
+    );
+  };
+
+  const fetchDataFromLocationHash = () => {
+    const dataLocationHash = parse(location.hash, { parseNumbers: true });
+    const data = getValues();
+
+    if (Object.entries(dataLocationHash).length > 0) {
+      const params = {
+        ...dataLocationHash,
+        manage_data: {
+          type: dataLocationHash?.manage_type,
+          manage_id: dataLocationHash?.manage_id,
+          manage_group_id: dataLocationHash?.manage_group_id
+        }
+      };
+      setRangeDate({
+        ...defaultRangeDate,
+        beginDate: dataLocationHash.start_date,
+        endDate: dataLocationHash.end_date,
+        keyDate: dataLocationHash.key_date
+      });
+      reset({ ...data, ...params });
+      fetchData({ ...data, ...params });
+    } else {
+      fetchData(data);
     }
   };
 
