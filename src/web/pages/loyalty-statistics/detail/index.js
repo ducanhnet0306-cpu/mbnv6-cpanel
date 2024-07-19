@@ -1,9 +1,11 @@
-import { BackdropLoading, SimpleTable } from 'components/common';
+import { BackdropLoading, CustomButton, SimpleTable } from 'components/common';
 import { BreadCrumb, Page } from 'components/layout/common';
 import { V2Box, V2Page } from 'components/v2/layout';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState, useRef } from 'react';
 import {
+  dateStatisticFormat,
   formatCurrency,
+  formatDateTime,
   formatNumber,
   formatOnlyNumber,
   getLoyaltyType
@@ -16,6 +18,10 @@ import { userAction } from 'redux/actions';
 import { useDispatch, useSelector } from 'react-redux';
 import { useRouter } from 'next/router';
 import { toast } from 'react-toastify';
+import FileDownloadIcon from '@mui/icons-material/FileDownload';
+import { downloadLink } from 'utils/download';
+
+const IDENTITY_API_URL = process.env.MBNV6_API_URL + '/identity/v1/';
 
 const BC = [
   { label: 'Thống kê hạng thành viên', uri: '/loyalty-statistics' },
@@ -48,6 +54,7 @@ const Detail = () => {
   const router = useRouter();
   const dispatch = useDispatch();
   const [values, setValues] = useState(defaultValues);
+  const currentParamsRef = useRef({});
   const {
     users: details,
     hasNext,
@@ -168,6 +175,24 @@ const Detail = () => {
     );
   };
 
+  const handleDownload = () => {
+    const start_date = formatDateTime(values.start_date, dateStatisticFormat);
+    const end_date = formatDateTime(values.end_date, dateStatisticFormat);
+
+    currentParamsRef.current = values;
+
+    downloadLink(
+      IDENTITY_API_URL +
+        'exports/loyalty-statistics-detail?' +
+        stringify(currentParamsRef.current),
+      'Thống kê chi tiết hạng KH [từ ' +
+        start_date +
+        ' đến ' +
+        end_date +
+        '].xlsx'
+    );
+  };
+
   const columns = [
     { id: 'index', type: 'index', label: 'Stt', minWidth: 30 },
     {
@@ -225,17 +250,26 @@ const Detail = () => {
     return (
       <>
         {details?.length > 0 && (
-          <V2Box fullWidth>
-            <SimpleTable
-              columns={columns}
-              rows={details}
-              page={1 + Math.floor(parseInt(values.offset) / defaultLimit)}
-              hasNext={hasNext}
-              dynamicPage={true}
-              limit={defaultLimit}
-              onPageChange={onPageChange()}
+          <Stack>
+            <CustomButton
+              sx={{ marginBottom: '10px', marginLeft: 'auto' }}
+              width={70}
+              onClick={handleDownload}
+              disabled={details.length <= 0}
+              content={<FileDownloadIcon />}
             />
-          </V2Box>
+            <V2Box fullWidth>
+              <SimpleTable
+                columns={columns}
+                rows={details}
+                page={1 + Math.floor(parseInt(values.offset) / defaultLimit)}
+                hasNext={hasNext}
+                dynamicPage={true}
+                limit={defaultLimit}
+                onPageChange={onPageChange()}
+              />
+            </V2Box>
+          </Stack>
         )}
       </>
     );

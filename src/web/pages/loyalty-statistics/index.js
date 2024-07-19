@@ -1,13 +1,19 @@
 import { Button, Stack } from '@mui/material';
-import { BackdropLoading, NVCSSelection, SimpleTable } from 'components/common';
+import {
+  BackdropLoading,
+  CustomButton,
+  NVCSSelection,
+  SimpleTable
+} from 'components/common';
 import { BreadCrumb, Page } from 'components/layout/common';
 import { V2Box, V2Page } from 'components/v2/layout';
 import { useIsMobile } from 'hooks';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import {
   LOYALTY_TYPES,
   dateOnlyFormat,
+  dateStatisticFormat,
   defaultDateFormat,
   formatDateTime,
   formatOnlyNumber
@@ -18,7 +24,11 @@ import { useDispatch, useSelector } from 'react-redux';
 import { loyaltyStatisticAction } from 'redux/actions';
 import { parse, stringify } from 'query-string';
 import { toast } from 'react-toastify';
+import FileDownloadIcon from '@mui/icons-material/FileDownload';
 import styled from 'styled-components';
+import { downloadLink } from 'utils/download';
+
+const IDENTITY_API_URL = process.env.MBNV6_API_URL + '/identity/v1/';
 
 const BC = [{ label: 'Thống kê hạng thành viên' }];
 const defaultLimit = 20;
@@ -66,6 +76,7 @@ const LoyaltyStatistics = () => {
   const isMobile = useIsMobile();
   const router = useRouter();
   const dispatch = useDispatch();
+  const currentParamsRef = useRef({});
 
   const {
     statisticList: { list: loyaltyStatistics, loading, message },
@@ -77,7 +88,7 @@ const LoyaltyStatistics = () => {
 
   const [dates, setDates] = useState({});
 
-  const { control, reset, handleSubmit, watch, setValue, getValues } = useForm({
+  const { reset, handleSubmit, watch, setValue, getValues } = useForm({
     mode: 'onBlur',
     defaultValues: defaultValues
   });
@@ -138,6 +149,7 @@ const LoyaltyStatistics = () => {
   };
 
   const fetchData = (data, offset, limit) => {
+    const { start_date, end_date } = dates;
     setValue('offset', offset ?? 0);
     let params = {
       ...data,
@@ -145,7 +157,9 @@ const LoyaltyStatistics = () => {
       limit,
       manage_type: data?.manage_data?.type,
       manage_id: data?.manage_data?.manage_id,
-      manage_group_id: data?.manage_data?.manage_group_id
+      manage_group_id: data?.manage_data?.manage_group_id,
+      start_date,
+      end_date
     };
 
     pushToBrowser(params);
@@ -221,7 +235,7 @@ const LoyaltyStatistics = () => {
     }
     getDates(datesCurrent);
 
-    setRankingPeriodCurrent(dateCurrent);
+    dateCurrent;
   };
 
   /**
@@ -294,13 +308,6 @@ const LoyaltyStatistics = () => {
 
   const columnsTotal = [
     { id: 'total_type', label: '#', minWidth: 50 },
-    {
-      id: 'total_rank',
-      label: 'Tổng tài khoản',
-      minWidth: 70,
-      align: 'center',
-      render: row => <div>{formatOnlyNumber(row?.total_rank ?? 0)}</div>
-    },
     ...(() =>
       ranksValue.map((item, index) => ({
         id: `rank_${item.value}`,
@@ -310,7 +317,14 @@ const LoyaltyStatistics = () => {
           const value = `rank_${item.value}`;
           return <div>{formatOnlyNumber(row[value] ?? 0)}</div>;
         }
-      })))()
+      })))(),
+    {
+      id: 'total_rank',
+      label: 'Tổng tài khoản',
+      minWidth: 70,
+      align: 'center',
+      render: row => <div>{formatOnlyNumber(row?.total_rank ?? 0)}</div>
+    }
   ];
 
   const renderFilter = () => {
@@ -339,6 +353,12 @@ const LoyaltyStatistics = () => {
             content="Tìm kiếm"
             theme="buttonSearchSm"
             showOnlyStartIcon={isMobile}
+          />
+          <CustomButton
+            width={70}
+            onClick={handleDownload}
+            disabled={loyaltyStatistics.length <= 0}
+            content={<FileDownloadIcon />}
           />
         </Stack>
       </form>
@@ -381,6 +401,38 @@ const LoyaltyStatistics = () => {
       </ContentDate>
     );
   }, [rankingPeriodCurrent]);
+
+  const handleDownload = () => {
+    const data = getValues();
+    const { start_date, end_date } = dates;
+    const start_date_statistics = formatDateTime(
+      start_date,
+      dateStatisticFormat
+    );
+    const end_date_statistics = formatDateTime(end_date, dateStatisticFormat);
+
+    const params = {
+      ...data,
+      manage_data: watch('manage_data'),
+      ext_user_id: data.manage_data?.ext_user_id,
+      ext_group_id: data.manage_data?.ext_group_id,
+      start_date,
+      end_date
+    };
+
+    currentParamsRef.current = params;
+
+    downloadLink(
+      IDENTITY_API_URL +
+        'exports/loyalty-statistics?' +
+        stringify(currentParamsRef.current),
+      'Thống kê hạng KH [từ ' +
+        start_date_statistics +
+        ' đến ' +
+        end_date_statistics +
+        '].xlsx'
+    );
+  };
 
   return (
     <>
