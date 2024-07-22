@@ -413,8 +413,8 @@ const LoyaltyStatistics = () => {
     const params = {
       ...data,
       manage_data: watch('manage_data'),
-      ext_user_id: data.manage_data?.manage_id,
-      ext_group_id: data.manage_data?.manage_group_id,
+      manage_id: data.manage_data?.manage_id,
+      manage_group_id: data.manage_data?.manage_group_id,
       start_date,
       end_date
     };
