@@ -10,6 +10,7 @@ export const initialState = {
     items: [],
     totals: {}
   },
+  totals: {},
   loading: false,
   message: {
     ...DEFAULT_MSG
@@ -29,12 +30,13 @@ export default function reportRevenuesReducer(state = initialState, action) {
       };
 
     case reportRevenueAction.getReportRevenues.SUCCESS:
-      const { items, total } = response;
+      const { items, total, totals } = response;
       return {
         ...state,
         getReportRevenues: items,
         total: total,
         loading: false,
+        totals: totals,
         message: { ...DEFAULT_MSG }
       };
 

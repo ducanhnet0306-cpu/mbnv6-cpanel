@@ -6,7 +6,11 @@ import { toast } from 'react-toastify';
 import { useRouter } from 'next/router';
 import { reportRevenueAction } from 'redux/actions';
 import { useForm } from 'react-hook-form';
-import { BackdropLoading, NVCSSelection } from 'components/common';
+import {
+  BackdropLoading,
+  NVCSSelection,
+  CollapseList
+} from 'components/common';
 import { downloadLink } from 'utils/download';
 import { DateFilterForm } from 'components/common/date-filter';
 import FileDownloadIcon from '@mui/icons-material/FileDownload';
@@ -55,34 +59,22 @@ const ReportRevenues = () => {
   const getUsernameById = useGetUsernameById();
   const isMobile = useIsMobile();
   const [rangeDate, setRangeDate] = useState(defaultRangeDate);
+  const [totalDetail, setTotalDetail] = useState([]);
   // Useform
   const { reset, getValues, setValue, watch } = useForm({
     defaultValues: defaultValues,
     mode: 'onBlur'
   });
 
-  const { getReportRevenues, message, total, loading } = useSelector(
+  const { getReportRevenues, message, total, loading, totals } = useSelector(
     state => state.reportRevenue
   );
-
-  useEffect(() => {
-    if (rangeDate) {
-      setValue('key_date', rangeDate.keyDate);
-      setValue('start_date', rangeDate.beginDate);
-      setValue('end_date', rangeDate.endDate);
-    }
-  }, [rangeDate]);
-
-  useEffect(() => {
-    localStorage.removeItem(FilterKeys.ReportRevenues);
-  }, []);
 
   useEffect(() => {
     let dataFilter = JSON.parse(
       localStorage.getItem(FilterKeys.ReportRevenues)
     );
     const params = getValues();
-
     if (dataFilter) {
       reset(dataFilter);
       setRangeDate({
@@ -98,6 +90,14 @@ const ReportRevenues = () => {
   }, []);
 
   useEffect(() => {
+    if (rangeDate) {
+      setValue('key_date', rangeDate.keyDate);
+      setValue('start_date', rangeDate.beginDate);
+      setValue('end_date', rangeDate.endDate);
+    }
+  }, [rangeDate]);
+
+  useEffect(() => {
     let { content, type } = message;
     if (type) {
       toast(content, { type });
@@ -108,6 +108,14 @@ const ReportRevenues = () => {
   useEffect(() => {
     handleCleanMessage();
   }, []);
+
+  useEffect(() => {
+    let totalArray = [{ type: 'Tổng cộng' }];
+    if (Object.keys(totals).length > 0) {
+      totalArray[0] = { ...totalArray[0], ...totals };
+      setTotalDetail(totalArray);
+    }
+  }, [totals]);
 
   const handleFilterModal = () => {
     let params = getValues();
@@ -204,6 +212,16 @@ const ReportRevenues = () => {
     return [
       { id: 'index', type: CellTypes.Index, label: 'STT', minWidth: 70 },
       {
+        id: 'crm_role',
+        label: 'Nhóm',
+        minWidth: 90
+      },
+      {
+        id: 'code',
+        label: 'Mã NV',
+        minWidth: 90
+      },
+      {
         id: 'user_name',
         label: 'Tên tài khoản',
         minWidth: 90
@@ -214,35 +232,49 @@ const ReportRevenues = () => {
         minWidth: 90
       },
       {
-        id: 'code',
-        label: 'Mã nhân viên',
+        id: 'convert_rate',
+        label: 'Số chuyển đổi',
+        align: 'center',
+        minWidth: 90
+      },
+      {
+        id: 'deposit_customers',
+        label: 'Số KH nạp',
+        align: 'center',
         minWidth: 90
       },
       {
         id: 'amount',
         type: CellTypes.Money,
-        label: 'Nạp NV',
-        align: 'right',
-        minWidth: 90
-      },
-      {
-        id: 'mb_revenues',
-        type: CellTypes.Money,
-        label: 'Doanh thu mua bán',
-        align: 'right',
-        minWidth: 90
-      },
-      {
-        id: 'mogi_revenues',
-        type: CellTypes.Money,
-        label: 'Doanh thu mogi',
+        label: 'Nạp từ NV',
         align: 'right',
         minWidth: 90
       },
       {
         id: 'revenues_total',
         type: CellTypes.Money,
-        label: 'Tổng doanh thu',
+        label: 'Tổng nạp',
+        align: 'right',
+        minWidth: 90
+      },
+      {
+        id: 'function',
+        label: 'Thao tác',
+        minWidth: 100,
+        width: 100,
+        align: 'right',
+        render: row => renderButtonFunction(row)
+      }
+    ];
+  }, [router, getUsernameById]);
+
+  const totalColumns = useMemo(() => {
+    return [
+      { id: 'type', label: '#', minWidth: 90 },
+      {
+        id: 'revenues_total',
+        type: CellTypes.Money,
+        label: 'Tổng nạp',
         align: 'right',
         minWidth: 90
       },
@@ -253,12 +285,10 @@ const ReportRevenues = () => {
         minWidth: 90
       },
       {
-        id: 'function',
-        label: 'Thao tác',
-        minWidth: 100,
-        width: 100,
-        align: 'right',
-        render: row => renderButtonFunction(row)
+        id: 'deposit_customers',
+        label: 'Số KH nạp',
+        align: 'center',
+        minWidth: 90
       }
     ];
   }, [router, getUsernameById]);
@@ -324,11 +354,18 @@ const ReportRevenues = () => {
   return (
     <Page
       BreadcrumbRender={
-        <BreadCrumb options={[{ label: 'Thống kê doanh thu sale' }]} />
+        <BreadCrumb options={[{ label: 'Thống kê nạp tiền sale' }]} />
       }
     >
       {renderContent()}
       <BackdropLoading loading={loading} />
+      {totalDetail.length > 0 && (
+        <Box fullWidth style={{ marginTop: 15, overflow: 'visible' }}>
+          <CollapseList title="Tổng">
+            <SimpleTable columns={totalColumns} rows={totalDetail} />
+          </CollapseList>
+        </Box>
+      )}
       <Box
         fullWidth
         isPadding={false}
