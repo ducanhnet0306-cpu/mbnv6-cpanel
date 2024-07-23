@@ -1,23 +1,22 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import Head from 'next/head';
 import {
   BackdropLoading,
   ComboBox,
   CustomButton,
+  DateFilterForm,
   NVCSSelection,
   SimpleTable
 } from 'components/common';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
-import { Stack, TextField, Typography } from '@mui/material';
+import { FormControl, Stack, Typography } from '@mui/material';
 import { useIsMobile } from 'hooks';
 import { useDispatch, useSelector } from 'react-redux';
 import { Controller, useForm } from 'react-hook-form';
-import { DatePicker } from '@mui/lab';
 import {
+  DATE_RANGE_TYPES,
   FilterKeys,
   dateOnlyFormat,
-  defaultDateFormat,
-  defaultDateMask,
   formatDateTime
 } from 'utils';
 import { thirtyDaysAgo } from 'components/common/date-filter/date';
@@ -31,21 +30,25 @@ const defaultLimit = 20;
 const defaultSx = { width: 250, background: 'white' };
 const defaultSize = 'small';
 
-const FontStyleContent = styled.span`
-  color: black;
-  font-weight: bold;
-  font-size: 1rem;
-`;
-
-const FontStyleTitle = styled(Typography)`
-  color: #8b7e74;
-`;
-
 const defaultValues = {
   stat_type_id: 0,
   manage_data: { type: 0, manage_id: NaN, manage_group_id: NaN },
-  stat_time: formatDateTime(new Date(), dateOnlyFormat)
+  key_date: DATE_RANGE_TYPES.THIRTY_DAYS,
+  start_date: formatDateTime(thirtyDaysAgo, dateOnlyFormat),
+  end_date: formatDateTime(Date.now(), dateOnlyFormat)
 };
+
+const defaultStatType = { name: 'Tất cả', id: 0 };
+
+const defaultDate = {
+  error: false,
+  keyDate: DATE_RANGE_TYPES.THIRTY_DAYS,
+  beginDate: formatDateTime(thirtyDaysAgo, dateOnlyFormat),
+  endDate: formatDateTime(new Date(), dateOnlyFormat)
+};
+
+const ValuesTotal = ['_total', '_completed', ''];
+const LabelsTotal = ['Tổng công việc', 'Đã làm', 'Chưa làm'];
 
 const WorkerStatistic = () => {
   const isMobile = useIsMobile();
@@ -56,6 +59,8 @@ const WorkerStatistic = () => {
     x => x.statStaffs
   );
   const { compactCpanels } = useSelector(x => x.user);
+
+  const [rangeDate, setRangeDate] = useState(defaultDate);
 
   const { handleSubmit, setValue, getValues, watch, control, reset } = useForm({
     defaultValues
@@ -86,6 +91,12 @@ const WorkerStatistic = () => {
 
     if (dataFilter) {
       fetchData(dataFilter);
+      setRangeDate({
+        ...defaultDate,
+        keyDate: dataFilter.key_date,
+        beginDate: dataFilter.start_date,
+        endDate: dataFilter.end_date
+      });
       reset({ ...dataFilter });
     }
   }, []);
@@ -95,6 +106,12 @@ const WorkerStatistic = () => {
       setValue('stat_type_id', 0);
     }
   }, [watch('stat_type_id')]);
+
+  useEffect(() => {
+    setValue('start_date', rangeDate.beginDate);
+    setValue('key_date', rangeDate.keyDate);
+    setValue('end_date', rangeDate.endDate);
+  }, [rangeDate]);
 
   //------------------Functions------------------
   const getUserName = userId => {
@@ -127,12 +144,6 @@ const WorkerStatistic = () => {
     fetchData(data);
   };
 
-  const onChangeDate = (newDate, field) => {
-    const formatDate = formatDateTime(newDate, dateOnlyFormat);
-
-    field.onChange(formatDate);
-  };
-
   const handleCleanMessage = () => {
     dispatch(statStaffsAction.cleanMessage());
   };
@@ -145,8 +156,8 @@ const WorkerStatistic = () => {
         stringify({
           user_id: item.user_id,
           is_lead: false,
-          start_date: watch('stat_time'),
-          end_date: watch('stat_time')
+          start_date: watch('start_date'),
+          end_date: watch('end_date')
         })
       }
     />
@@ -154,16 +165,63 @@ const WorkerStatistic = () => {
 
   //Columns
   const columns = [
-    { id: 'index', type: 'index', label: 'Stt', minWidth: 20 },
+    { id: 'index', type: 'index', label: 'STT', minWidth: 20 },
     {
       id: 'user_id',
-      label: 'Tên nhân viên',
+      label: 'Tài khoản nhân viên',
       minWidth: 100,
       render: item => handleClick(item)
     },
-    { id: 'quantity', label: 'Số công việc còn lại', minWidth: 150 },
-    { id: 'quantity_total', label: 'Số công việc', minWidth: 150 }
+
+    {
+      id: 'quantity_total',
+      label: 'Tổng công việc',
+      minWidth: 150,
+      align: 'center'
+    },
+    {
+      id: 'quantity_completed',
+      label: 'Đã làm',
+      minWidth: 150,
+      align: 'center'
+    },
+    {
+      id: 'quantity',
+      label: 'Chưa làm',
+      minWidth: 150,
+      align: 'center',
+      render: item => <div style={{ color: 'red' }}>{item?.quantity}</div>
+    }
   ];
+
+  const columnsTotal = [
+    { id: 'total_type', label: '#', minWidth: 50 },
+    ...(() =>
+      ValuesTotal.map((item, index) => ({
+        id: `sum_quantity${item}`,
+        label: LabelsTotal[index],
+        align: 'center'
+      })))()
+  ];
+
+  const renderTableTotal = useMemo(() => {
+    const rowsTotal = [
+      {
+        ...statisticTotal,
+        total_type: 'Số lượng'
+      }
+    ];
+
+    return (
+      <Box
+        fullWidth
+        isPadding={false}
+        style={{ marginBottom: 14, overflow: 'visible', marginTop: 14 }}
+      >
+        <SimpleTable columns={columnsTotal} rows={rowsTotal} />
+      </Box>
+    );
+  }, [statisticStatStaffs, statisticTotal]);
 
   return (
     <>
@@ -180,59 +238,60 @@ const WorkerStatistic = () => {
       >
         <form onSubmit={handleSubmit(onSubmit)}>
           <Stack
-            direction={isMobile ? 'column' : 'row'}
+            direction={'column'}
             spacing={{ xs: 1, sm: 2, md: 2 }}
             alignItems={isMobile && 'center'}
           >
-            <NVCSSelection
-              value={watch('manage_data')}
-              onChange={v => setValue('manage_data', v)}
-              size={defaultSize}
-              spacing={isMobile ? 1 : 2}
+            <Stack
               direction={isMobile ? 'column' : 'row'}
-              managerTypeSx={defaultSx}
-              managerSx={defaultSx}
-            />
+              spacing={{ xs: 1, sm: 2, md: 2 }}
+            >
+              <NVCSSelection
+                value={watch('manage_data')}
+                onChange={v => setValue('manage_data', v)}
+                size={defaultSize}
+                spacing={isMobile ? 1 : 2}
+                direction={isMobile ? 'column' : 'row'}
+                managerTypeSx={defaultSx}
+                managerSx={defaultSx}
+                managerGroupSx={defaultSx}
+              />
 
-            <Controller
-              name="stat_type_id"
-              control={control}
-              render={({ field }) => (
-                <ComboBox
-                  {...field}
-                  options={statTypes}
-                  label="Loại công việc"
-                  labelAttribute="name"
-                  valueAttribute="id"
-                  isOptionEqualToValue={(option, value) =>
-                    option.id === value.id
-                  }
-                  sx={defaultSx}
+              <Controller
+                name="stat_type_id"
+                control={control}
+                render={({ field }) => (
+                  <ComboBox
+                    {...field}
+                    options={[...[defaultStatType], ...statTypes]}
+                    label="Loại công việc"
+                    labelAttribute="name"
+                    valueAttribute="id"
+                    isOptionEqualToValue={(option, value) =>
+                      option.id === value.id
+                    }
+                    sx={defaultSx}
+                    size={defaultSize}
+                  />
+                )}
+              />
+            </Stack>
+
+            <Stack
+              direction={isMobile ? 'column' : 'row'}
+              spacing={isMobile ? 2 : 3}
+              alignItems={isMobile && 'center'}
+            >
+              <FormControl sx={isMobile && { width: defaultSx.width }}>
+                <DateFilterForm
                   size={defaultSize}
+                  spacing={{ xs: 1, sm: 2, md: 2 }}
+                  direction={'row'}
+                  value={rangeDate}
+                  onChange={setRangeDate}
+                  width={defaultSx.width}
                 />
-              )}
-            />
-
-            <Controller
-              name="stat_time"
-              control={control}
-              render={({ field }) => (
-                <DatePicker
-                  {...field}
-                  label="Ngày"
-                  inputFormat={defaultDateFormat}
-                  mask={defaultDateMask}
-                  renderInput={params => (
-                    <TextField {...params} sx={defaultSx} size={defaultSize} />
-                  )}
-                  maxDate={new Date()}
-                  minDate={thirtyDaysAgo}
-                  onChange={newDate => onChangeDate(newDate, field)}
-                />
-              )}
-            />
-
-            <Stack direction="row" spacing={3}>
+              </FormControl>
               <CustomButton
                 content="Tìm kiếm"
                 type="submit"
@@ -243,32 +302,24 @@ const WorkerStatistic = () => {
           </Stack>
         </form>
 
-        <Stack direction="row" spacing={2} m={1}>
-          <FontStyleTitle>
-            Tổng công việc còn lại:{' '}
-            <FontStyleContent>{statisticTotal.sum_quantity}</FontStyleContent>
-          </FontStyleTitle>
-          <FontStyleTitle>
-            Tổng công việc:{' '}
-            <FontStyleContent>
-              {statisticTotal.sum_quantity_total}
-            </FontStyleContent>
-          </FontStyleTitle>
-        </Stack>
-
-        <Box
-          fullWidth
-          isPadding={false}
-          style={{ marginBottom: 14, overflow: 'visible' }}
-        >
-          <SimpleTable
-            rows={statisticStatStaffs}
-            columns={columns}
-            count={Math.ceil(statisticTotal.total / defaultLimit)}
-            page={1 + Math.floor(watch('offset') / defaultLimit)}
-            total={statisticTotal.total}
-          />
-        </Box>
+        {statisticStatStaffs.length > 0 && (
+          <>
+            {renderTableTotal}
+            <Box
+              fullWidth
+              isPadding={false}
+              style={{ marginBottom: 14, overflow: 'visible' }}
+            >
+              <SimpleTable
+                rows={statisticStatStaffs}
+                columns={columns}
+                count={Math.ceil(statisticTotal.total / defaultLimit)}
+                page={1 + Math.floor(watch('offset') / defaultLimit)}
+                total={statisticTotal.total}
+              />
+            </Box>
+          </>
+        )}
       </Page>
     </>
   );
