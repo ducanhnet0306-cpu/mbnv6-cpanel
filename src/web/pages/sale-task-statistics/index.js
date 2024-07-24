@@ -209,13 +209,13 @@ const SaleTaskStatistics = () => {
       minWidth: 120
     },
     {
-      id: 'leads_converted',
+      id: 'leads_holding',
       label: 'Tổng số lead đang giữ',
       align: 'center',
       minWidth: 120
     },
     {
-      id: 'accounts_pending',
+      id: 'accounts_total',
       label: 'Tổng TK cần CS',
       align: 'center',
       minWidth: 120
@@ -227,7 +227,7 @@ const SaleTaskStatistics = () => {
       minWidth: 120
     },
     {
-      id: 'calls_successful',
+      id: 'outbound_calls',
       label: 'Tổng số cuộc gọi ra',
       align: 'center',
       minWidth: 120
@@ -280,13 +280,13 @@ const SaleTaskStatistics = () => {
       )
     },
     {
-      id: 'leads_converted',
+      id: 'leads_holding',
       label: 'Số Lead đang giữ',
       align: 'center',
       minWidth: 100
     },
     {
-      id: 'accounts_pending',
+      id: 'accounts_total',
       label: 'Tài khoản cần CS',
       align: 'center',
       minWidth: 100,
@@ -332,7 +332,7 @@ const SaleTaskStatistics = () => {
       )
     },
     {
-      id: 'calls_successful',
+      id: 'outbound_calls',
       label: 'Số cuộc gọi ra',
       align: 'center',
       minWidth: 100,
@@ -351,7 +351,7 @@ const SaleTaskStatistics = () => {
             })
           }
         >
-          {row.calls_successful}
+          {row.outbound_calls}
         </Button>
       )
     },
