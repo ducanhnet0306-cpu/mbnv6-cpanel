@@ -9,7 +9,7 @@ import {
   SimpleTable
 } from 'components/common';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
-import { FormControl, Stack, Typography } from '@mui/material';
+import { FormControl, Stack } from '@mui/material';
 import { useIsMobile } from 'hooks';
 import { useDispatch, useSelector } from 'react-redux';
 import { Controller, useForm } from 'react-hook-form';
@@ -22,7 +22,6 @@ import {
 import { thirtyDaysAgo } from 'components/common/date-filter/date';
 import { statStaffsAction, statTypeAction } from 'redux/actions';
 import { toast } from 'react-toastify';
-import styled from 'styled-components';
 import { stringify } from 'query-string';
 import LinkCustom from 'components/common/link-custom';
 
@@ -50,6 +49,8 @@ const defaultDate = {
 const ValuesTotal = ['_total', '_completed', ''];
 const LabelsTotal = ['Tổng công việc', 'Đã làm', 'Chưa làm'];
 
+const statTypeNVCS = 43;
+
 const WorkerStatistic = () => {
   const isMobile = useIsMobile();
   const dispatch = useDispatch();
@@ -61,6 +62,8 @@ const WorkerStatistic = () => {
   const { compactCpanels } = useSelector(x => x.user);
 
   const [rangeDate, setRangeDate] = useState(defaultDate);
+
+  const [statTypesList, setStatTypesList] = useState([]);
 
   const { handleSubmit, setValue, getValues, watch, control, reset } = useForm({
     defaultValues
@@ -112,6 +115,11 @@ const WorkerStatistic = () => {
     setValue('key_date', rangeDate.keyDate);
     setValue('end_date', rangeDate.endDate);
   }, [rangeDate]);
+
+  useEffect(() => {
+    const types = statTypes.filter(item => item.id !== statTypeNVCS);
+    setStatTypesList([...[defaultStatType], ...types]);
+  }, [statTypes]);
 
   //------------------Functions------------------
   const getUserName = userId => {
@@ -263,7 +271,7 @@ const WorkerStatistic = () => {
                 render={({ field }) => (
                   <ComboBox
                     {...field}
-                    options={[...[defaultStatType], ...statTypes]}
+                    options={statTypesList}
                     label="Loại công việc"
                     labelAttribute="name"
                     valueAttribute="id"
