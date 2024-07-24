@@ -117,6 +117,7 @@ const WorkerStatistic = () => {
   }, [rangeDate]);
 
   useEffect(() => {
+    // filter loại công việc không lấy loại Chăm sóc khách hàng.
     const types = statTypes.filter(item => item.id !== statTypeNVCS);
     setStatTypesList([...[defaultStatType], ...types]);
   }, [statTypes]);
