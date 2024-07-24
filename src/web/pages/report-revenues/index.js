@@ -210,7 +210,6 @@ const ReportRevenues = () => {
   // define column of table
   const columns = useMemo(() => {
     return [
-      { id: 'index', type: CellTypes.Index, label: 'STT', minWidth: 70 },
       {
         id: 'crm_role',
         label: 'Nhóm',
