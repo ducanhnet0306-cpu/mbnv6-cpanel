@@ -275,7 +275,7 @@ const ReportRevenues = () => {
         id: 'revenues_total',
         type: CellTypes.Money,
         label: 'Tổng nạp',
-        align: 'right',
+        align: 'center',
         minWidth: 90
       },
       {
@@ -286,7 +286,7 @@ const ReportRevenues = () => {
       },
       {
         id: 'deposit_customers',
-        label: 'Số KH nạp',
+        label: 'Tổng KH nạp',
         align: 'center',
         minWidth: 90
       }
