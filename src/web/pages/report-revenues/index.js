@@ -71,6 +71,18 @@ const ReportRevenues = () => {
   );
 
   useEffect(() => {
+    if (rangeDate) {
+      setValue('key_date', rangeDate.keyDate);
+      setValue('start_date', rangeDate.beginDate);
+      setValue('end_date', rangeDate.endDate);
+    }
+  }, [rangeDate]);
+
+  useEffect(() => {
+    localStorage.removeItem(FilterKeys.ReportRevenues);
+  }, []);
+
+  useEffect(() => {
     let dataFilter = JSON.parse(
       localStorage.getItem(FilterKeys.ReportRevenues)
     );
@@ -88,14 +100,6 @@ const ReportRevenues = () => {
       filterData(params, params.offset, params.limit);
     }
   }, []);
-
-  useEffect(() => {
-    if (rangeDate) {
-      setValue('key_date', rangeDate.keyDate);
-      setValue('start_date', rangeDate.beginDate);
-      setValue('end_date', rangeDate.endDate);
-    }
-  }, [rangeDate]);
 
   useEffect(() => {
     let { content, type } = message;
