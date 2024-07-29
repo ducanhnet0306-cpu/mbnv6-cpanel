@@ -135,8 +135,6 @@ const ServiceOffers = ({ isAdd }) => {
     }
   };
 
-  console.log(serviceOffer);
-
   return (
     <>
       <Page

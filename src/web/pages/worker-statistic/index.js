@@ -22,8 +22,10 @@ import {
 import { thirtyDaysAgo } from 'components/common/date-filter/date';
 import { statStaffsAction, statTypeAction } from 'redux/actions';
 import { toast } from 'react-toastify';
-import { stringify } from 'query-string';
+import styled from 'styled-components';
+import { parse, stringify } from 'query-string';
 import LinkCustom from 'components/common/link-custom';
+import { useRouter } from 'next/router';
 
 const defaultLimit = 20;
 const defaultSx = { width: 250, background: 'white' };
@@ -54,6 +56,7 @@ const statTypeNVCS = 43;
 const WorkerStatistic = () => {
   const isMobile = useIsMobile();
   const dispatch = useDispatch();
+  const router = useRouter();
 
   const { statTypes } = useSelector(x => x.statType);
   const { statisticStatStaffs, statisticTotal, loading, message } = useSelector(
@@ -88,20 +91,7 @@ const WorkerStatistic = () => {
   }, [message]);
 
   useEffect(() => {
-    const dataFilter = JSON.parse(
-      localStorage.getItem(FilterKeys.WorkerStatistic)
-    );
-
-    if (dataFilter) {
-      fetchData(dataFilter);
-      setRangeDate({
-        ...defaultDate,
-        keyDate: dataFilter.key_date,
-        beginDate: dataFilter.start_date,
-        endDate: dataFilter.end_date
-      });
-      reset({ ...dataFilter });
-    }
+    fetchDataFromLocationHash();
   }, []);
 
   useEffect(() => {
@@ -135,16 +125,47 @@ const WorkerStatistic = () => {
       manage_group_id: params.manage_data.manage_group_id
     };
 
+    pushToBrowser(buildParams);
     dispatch(statStaffsAction.getStatisticStatStaffs.request(buildParams));
-    localStorage.setItem(
-      FilterKeys.WorkerStatistic,
-      JSON.stringify(buildParams)
-    );
 
     if (isTotal) {
       dispatch(
         statStaffsAction.getTotalStatisticStatStaffs.request(buildParams)
       );
+    }
+  };
+
+  const pushToBrowser = params => {
+    router.push(
+      {
+        pathname: '/worker-statistic',
+        hash: stringify(params)
+      },
+      undefined,
+      {
+        shallow: true
+      }
+    );
+  };
+
+  const fetchDataFromLocationHash = () => {
+    const dataLocationHash = parse(location.hash, { parseNumbers: true });
+    const data = getValues();
+
+    if (Object.entries(dataLocationHash).length > 0) {
+      const params = {
+        ...dataLocationHash,
+        manage_data: {
+          type: dataLocationHash?.manage_type,
+          manage_id: dataLocationHash?.manage_id,
+          manage_group_id: dataLocationHash?.manage_group_id
+        },
+        stat_time: dataLocationHash.end_date
+      };
+      reset({ ...data, ...params });
+      fetchData({ ...data, ...params });
+    } else {
+      fetchData(data);
     }
   };
 

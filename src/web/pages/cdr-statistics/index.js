@@ -46,9 +46,10 @@ import { useIsMobile } from 'hooks';
 import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
 import FileDownloadIcon from '@mui/icons-material/FileDownload';
 import { downloadLink } from 'utils/download';
-import { stringify } from 'query-string';
+import { parse, stringify } from 'query-string';
 import { toast } from 'react-toastify';
 import Head from 'next/head';
+import { useRouter } from 'next/router';
 
 const defaultSx = { width: 300, background: 'white' };
 const defaultSxFilterInput = { width: 550 };
@@ -96,6 +97,7 @@ const arrayKeyTypes = [
 const CdrStatistics = () => {
   const isMobile = useIsMobile();
   const dispatch = useDispatch();
+  const router = useRouter();
   const currentParamsRef = useRef({});
 
   const {
@@ -113,13 +115,6 @@ const CdrStatistics = () => {
     app_: false,
     status_: false
   });
-
-  useEffect(() => {
-    if (rangeDate) {
-      setValue('start_date', rangeDate.beginDate);
-      setValue('end_date', rangeDate.endDate);
-    }
-  }, [rangeDate]);
 
   const defaultValues = {
     app_id: 0,
@@ -139,6 +134,13 @@ const CdrStatistics = () => {
   });
 
   useEffect(() => {
+    if (rangeDate) {
+      setValue('start_date', rangeDate.beginDate);
+      setValue('end_date', rangeDate.endDate);
+    }
+  }, [rangeDate]);
+
+  useEffect(() => {
     dispatch(cdrsAction.getListOfTypes.request());
   }, []);
 
@@ -155,37 +157,7 @@ const CdrStatistics = () => {
   }, [message]);
 
   useEffect(() => {
-    const dataFilter = JSON.parse(
-      localStorage.getItem(FilterKeys.CdrStatistics)
-    );
-    const paramsDataFilter = {
-      ...dataFilter,
-      ext_user_id: dataFilter?.ext_user_id,
-      ext_group_id: dataFilter?.ext_group_id
-    };
-
-    const data = getValues();
-    const paramsData = {
-      ...data,
-      manage_data: watch('manage_data'),
-      ext_user_id: data?.manage_data?.ext_user_id,
-      ext_group_id: data?.manage_data?.ext_group_id
-    };
-
-    if (dataFilter) {
-      reset(dataFilter);
-      setRangeDate({
-        ...defaultRangeDate
-      });
-
-      fetchData(
-        paramsDataFilter,
-        paramsDataFilter.offset,
-        paramsDataFilter.limit
-      );
-    } else {
-      fetchData(paramsData, paramsData.offset, paramsData.limit);
-    }
+    fetchDataFromLocationHash();
   }, []);
 
   const fetchData = (params, offset, limit) => {
@@ -202,8 +174,46 @@ const CdrStatistics = () => {
 
     dispatch(cdrStatisticsAction.getListCdrStatistics.request(builtParams));
     dispatch(cdrStatisticsAction.getTotalStatistics.request(builtParams));
+    pushToUrl(builtParams);
+  };
 
-    localStorage.setItem(FilterKeys.CdrStatistics, JSON.stringify(builtParams));
+  const pushToUrl = params => {
+    router.push(
+      {
+        pathname: '/cdr-statistics',
+        hash: stringify(params)
+      },
+      null,
+      {
+        shallow: true
+      }
+    );
+  };
+
+  const fetchDataFromLocationHash = () => {
+    const dataLocationHash = parse(location.hash, { parseNumbers: true });
+    const data = getValues();
+
+    if (Object.entries(dataLocationHash).length > 0) {
+      const params = {
+        ...dataLocationHash,
+        manage_data: {
+          type: dataLocationHash?.manage_type,
+          ext_user_id: dataLocationHash?.manage_id,
+          ext_group_id: dataLocationHash?.manage_group_id
+        }
+      };
+      setRangeDate({
+        ...defaultRangeDate,
+        beginDate: dataLocationHash.start_date,
+        endDate: dataLocationHash.end_date,
+        keyDate: dataLocationHash.key_date
+      });
+      reset({ ...data, ...params });
+      fetchData({ ...data, ...params }, 0, defaultLimit);
+    } else {
+      fetchData(data, 0, defaultLimit);
+    }
   };
 
   const handleSelectedCheckbox = event => {

@@ -147,7 +147,6 @@ const SeoTags = () => {
 
   // Delete function
   const onDeleteSeoTag = useCallback(id => {
-    console.log(id);
     setSeoTagIdForDelete(id);
     setOpenConfirmDelete(true);
   });
