@@ -23,7 +23,6 @@ import { cityAction, agentAction } from 'redux/actions';
 import { Controller, useForm } from 'react-hook-form';
 import {
   BackdropLoading,
-  Modal,
   SimpleButtonGroup,
   SelectFilter
 } from 'components/common';
@@ -32,10 +31,8 @@ import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
 import {
   DATE_RANGE_TYPES,
   MSG_TYPES,
-  parseHashLocation,
   formatDateTime,
   dateOnlyFormat,
-  DeviceWidth,
   FilterKeys
 } from 'utils';
 import { UrlConst } from 'resources';
@@ -81,9 +78,7 @@ const MenuProps = {
 
 const keyword_types = [
   { value: 1, label: 'Số điện thoại' },
-  { value: 2, label: 'Mã khách hàng' },
-  { value: 3, label: 'Email' },
-  { value: 4, label: 'Số hợp đồng' }
+  { value: 3, label: 'Email' }
 ];
 
 const status_types = [
@@ -405,24 +400,6 @@ const Agent = () => {
     setAgentName(agent_name);
   });
 
-  const onReview = useCallback((id, phone, agent_name, reviewed_date) => {
-    setOpenConfirmReview(true);
-    setId(id);
-    setPhoneNumber(phone);
-    setAgentName(agent_name);
-    setReviewDate(reviewed_date);
-  });
-
-  const onCommission = useCallback(
-    (id, phone, agent_name, commission_approved_at) => {
-      setOpenConfirmCommission(true);
-      setId(id);
-      setPhoneNumber(phone);
-      setAgentName(agent_name);
-      setReviewDate(commission_approved_at);
-    }
-  );
-
   const onConfirmDelete = id => {
     setOpenConfirmDelete(false);
     dispatch(agentAction.deleteAgent.request({ id }));
@@ -511,15 +488,6 @@ const Agent = () => {
     } = agent;
 
     const buttons = [
-      {
-        nameButton: 'Xét duyệt',
-        onClick: () => onReview(id, phone, agent_name, reviewed_date)
-      },
-      {
-        nameButton: 'Hoa hồng',
-        onClick: () =>
-          onCommission(id, phone, agent_name, commission_approved_at)
-      },
       {
         nameButton: 'Xóa',
         onClick: () => onDelete(id, phone, agent_name)
@@ -812,7 +780,7 @@ const Agent = () => {
       },
       { id: 'phone', label: 'Điện thoại', minWidth: 50 },
       { id: 'parent_phone', label: 'Đại lý cấp cha', minWidth: 30 },
-      { id: 'contract_no', label: 'Số hợp đồng', minWidth: 30 },
+      // { id: 'contract_no', label: 'Số hợp đồng', minWidth: 30 },
       { label: 'Tên đại lý', id: 'agent_name', minWidth: 150 },
       {
         label: 'Loại đại lý',
@@ -834,19 +802,19 @@ const Agent = () => {
         minWidth: 100
       },
       {
-        label: 'Ngày ký',
-        id: 'contract_date',
+        label: 'Ngày tạo',
+        id: 'created',
         minWidth: 70,
         type: 'datetime'
       },
-      {
-        label: 'Hình thức hoa hồng',
-        id: 'commission_type_id',
-        minWidth: 100,
-        render: item => {
-          return renderCommissionType(item.commission_type_id);
-        }
-      },
+      // {
+      //   label: 'Hình thức hoa hồng',
+      //   id: 'commission_type_id',
+      //   minWidth: 100,
+      //   render: item => {
+      //     return renderCommissionType(item.commission_type_id);
+      //   }
+      // },
       {
         label: 'Kích hoạt',
         id: 'is_active',

@@ -37,24 +37,24 @@ const formDefaultValues = {
   agent_address: '',
   agent_name: '',
   agent_type_id: 0,
-  contract_no: '',
-  bank_account_name: '',
-  bank_account_no: '',
-  bank_name: '',
+  // contract_no: '',
+  // bank_account_name: '',
+  // bank_account_no: '',
+  // bank_name: '',
   code: '',
   id_card: '',
   city_id: '',
-  commission_type_id: '',
+  // commission_type_id: '',
   description: '',
   parent_id: 0,
-  contract_date: null,
+  // contract_date: null,
   is_active: false,
-  customer_id: 0,
-  payment_account: '',
-  is_reviewed: false,
-  is_interviewed: false,
-  commission_approved: false,
-  is_vat: false
+  // customer_id: 0,
+  payment_account: ''
+  // is_reviewed: false,
+  // is_interviewed: false,
+  // commission_approved: false,
+  // is_vat: false
 };
 
 const schema = yup
@@ -62,19 +62,19 @@ const schema = yup
     agent_address: yup.string(),
     agent_name: yup.string().required(resources.agent.agentNameIsRequired),
     // agent_type_id: yup.number().required(resources.agent.agentTypeIdIsRequired),
-    bank_account_name: yup.string(),
-    bank_name: yup.string(),
+    // bank_account_name: yup.string(),
+    // bank_name: yup.string(),
     city_id: yup.string().required(resources.agent.cityIdIsRequired),
-    commission_type_id: yup.string(),
-    description: yup.string(),
-    interviewed_date: yup
-      .date()
-      .nullable()
-      .typeError(resources.agent.interviewedDateIsInvalid),
-    reviewed_date: yup
-      .date()
-      .nullable()
-      .typeError(resources.agent.reviewedDateIsInvalid)
+    // commission_type_id: yup.string(),
+    description: yup.string()
+    // interviewed_date: yup
+    //   .date()
+    //   .nullable()
+    //   .typeError(resources.agent.interviewedDateIsInvalid),
+    // reviewed_date: yup
+    //   .date()
+    //   .nullable()
+    //   .typeError(resources.agent.reviewedDateIsInvalid)
   })
   .required();
 
@@ -173,7 +173,7 @@ const EditAgent = () => {
                   />
                 </CollapseListItem>
               )}
-
+              {/* 
               <CollapseListItem>
                 <Controller
                   name="customer_id"
@@ -188,9 +188,9 @@ const EditAgent = () => {
                     />
                   )}
                 />
-              </CollapseListItem>
+              </CollapseListItem> */}
 
-              <CollapseListItem>
+              {/* <CollapseListItem>
                 <Controller
                   name="contract_no"
                   control={control}
@@ -203,9 +203,9 @@ const EditAgent = () => {
                     />
                   )}
                 />
-              </CollapseListItem>
+              </CollapseListItem> */}
 
-              <CollapseListItem>
+              {/* <CollapseListItem>
                 <Controller
                   name="contract_date"
                   control={control}
@@ -225,7 +225,7 @@ const EditAgent = () => {
                     />
                   )}
                 />
-              </CollapseListItem>
+              </CollapseListItem> */}
 
               <CollapseListItem>
                 <Controller
@@ -321,7 +321,7 @@ const EditAgent = () => {
                 </FormControl>
               </CollapseListItem>
             </CollapseList>
-
+            {/* 
             <CollapseList title="Thông tin tài khoản" maxWidth={collapseWidth}>
               <CollapseListItem>
                 <Controller
@@ -371,9 +371,9 @@ const EditAgent = () => {
                   )}
                 />
               </CollapseListItem>
-            </CollapseList>
+            </CollapseList> */}
 
-            <FormControl>
+            {/* <FormControl>
               <InputLabel id="commission_type_id_label">
                 Hình thức nhận hoa hồng
               </InputLabel>
@@ -396,8 +396,8 @@ const EditAgent = () => {
                   </Select>
                 )}
               />
-            </FormControl>
-            <Controller
+            </FormControl> */}
+            {/* <Controller
               name="is_vat"
               control={control}
               render={({ field }) => (
@@ -406,8 +406,8 @@ const EditAgent = () => {
                   label="Xuất hóa đơn VAT"
                 />
               )}
-            />
-            <Controller
+            /> */}
+            {/* <Controller
               name="commission_approved"
               control={control}
               render={({ field }) => (
@@ -416,17 +416,17 @@ const EditAgent = () => {
                   label="Duyệt hoa hồng"
                 />
               )}
-            />
-
+            /> */}
+            {/* 
             <div>
               <InfoChip
                 label="duyệt hoa hồng"
                 created_by={agent?.commission_approved_by}
                 createddate={agent?.commission_approved_at}
               />
-            </div>
+            </div> */}
 
-            <Controller
+            {/* <Controller
               name="is_interviewed"
               control={control}
               render={({ field }) => (
@@ -435,9 +435,9 @@ const EditAgent = () => {
                   label="Phỏng vấn"
                 />
               )}
-            />
+            /> */}
 
-            <Controller
+            {/* <Controller
               name="interviewed_date"
               control={control}
               render={({ field }) => (
@@ -456,9 +456,9 @@ const EditAgent = () => {
                   )}
                 />
               )}
-            />
+            /> */}
 
-            <Controller
+            {/* <Controller
               name="is_reviewed"
               control={control}
               render={({ field }) => (
@@ -467,9 +467,9 @@ const EditAgent = () => {
                   label="Xét duyệt"
                 />
               )}
-            />
+            /> */}
 
-            <Controller
+            {/* <Controller
               name="reviewed_date"
               control={control}
               render={({ field }) => (
@@ -488,7 +488,7 @@ const EditAgent = () => {
                   )}
                 />
               )}
-            />
+            /> */}
 
             <Controller
               name="created"
