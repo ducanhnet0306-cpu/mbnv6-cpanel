@@ -32,7 +32,7 @@ const defaultProps = {
 };
 
 // define hardcode data
-const Manage_Enum = {
+export const Manage_Enum = {
   ALL: -1,
   MY: 0,
   NONE: 1,

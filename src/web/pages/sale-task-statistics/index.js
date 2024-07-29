@@ -13,6 +13,7 @@ import {
   ComboBox,
   CustomButton,
   DateFilterForm,
+  Manage_Enum,
   NVCSSelection,
   SimpleTable
 } from 'components/common';
@@ -67,6 +68,7 @@ const SaleTaskStatistics = () => {
   const { saleTaskStatistics, loading, message, total, totals } = useSelector(
     x => x.saleTaskStatistics
   );
+  const { self } = useSelector(state => state.user);
 
   const newStatTypes = [{ id: 0, name: 'Tất cả' }, ...statTypes];
 
@@ -269,9 +271,10 @@ const SaleTaskStatistics = () => {
         <Button
           onClick={() =>
             onRedirect('/loyalty-statistics', {
-              manage_id: watch('manage_data').manage_id,
-              manage_group_id: watch('manage_data').manage_group_id,
-              manage_type: watch('manage_data').type
+              manage_id: row.user_id,
+              manage_type:
+                row.user_id == self.id ? Manage_Enum.MY : Manage_Enum.OTHER,
+              offset: 0
             })
           }
         >
@@ -294,9 +297,10 @@ const SaleTaskStatistics = () => {
         <Button
           onClick={() =>
             onRedirect('/worker-statistic', {
-              manage_id: watch('manage_data').manage_id,
-              manage_group_id: watch('manage_data').manage_group_id,
-              manage_type: watch('manage_data').type,
+              manage_id: row.user_id,
+              manage_type:
+                row.user_id == self.id ? Manage_Enum.MY : Manage_Enum.OTHER,
+              offset: 0,
               key_date: watch('key_date'),
               start_date: watch('start_date'),
               end_date: watch('end_date'),
@@ -304,7 +308,7 @@ const SaleTaskStatistics = () => {
             })
           }
         >
-          {row.accounts_pending}
+          {row.accounts_total}
         </Button>
       )
     },
@@ -317,9 +321,10 @@ const SaleTaskStatistics = () => {
         <Button
           onClick={() =>
             onRedirect('/leads', {
-              manage_id: watch('manage_data').manage_id,
-              manage_group_id: watch('manage_data').manage_group_id,
-              manage_type: watch('manage_data').type,
+              manage_id: row.user_id,
+              manage_type:
+                row.user_id == self.id ? Manage_Enum.MY : Manage_Enum.OTHER,
+              offset: 0,
               status_id: 151,
               key_date: watch('key_date'),
               start_date: watch('start_date'),
@@ -340,9 +345,10 @@ const SaleTaskStatistics = () => {
         <Button
           onClick={() =>
             onRedirect('/cdr-statistics', {
-              manage_id: watch('manage_data').manage_id,
-              manage_group_id: watch('manage_data').manage_group_id,
-              manage_type: watch('manage_data').type,
+              manage_id: row.user_id,
+              manage_type:
+                row.user_id == self.id ? Manage_Enum.MY : Manage_Enum.OTHER,
+              offset: 0,
               direction_id: 63,
               status_id: 1,
               key_date: watch('key_date'),
@@ -523,8 +529,12 @@ const SaleTaskStatistics = () => {
         }
       >
         {renderFilter()}
-        {saleTaskStatistics.length > 0 && renderTableTotal}
-        {saleTaskStatistics.length > 0 && renderTable()}
+        {saleTaskStatistics.length > 0 && (
+          <>
+            {renderTableTotal}
+            {renderTable()}
+          </>
+        )}
       </Page>
     </>
   );

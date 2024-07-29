@@ -193,7 +193,6 @@ const CdrStatistics = () => {
   const fetchDataFromLocationHash = () => {
     const dataLocationHash = parse(location.hash, { parseNumbers: true });
     const data = getValues();
-    console.log('data: ', data);
 
     if (Object.entries(dataLocationHash).length > 0) {
       const params = {

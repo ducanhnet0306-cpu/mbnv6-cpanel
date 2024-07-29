@@ -147,8 +147,6 @@ const SeoTag = ({ isAdd }) => {
         setCheckTags(false);
       }
     }
-
-    console.log('data: ', data);
   }, [seoTag]);
 
   useEffect(() => {
