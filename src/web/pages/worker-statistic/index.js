@@ -142,12 +142,6 @@ const WorkerStatistic = () => {
         },
         stat_time: dataLocationHash.end_date
       };
-      // setRangeDate({
-      //   ...defaultRangeDate,
-      //   beginDate: dataLocationHash.start_date,
-      //   endDate: dataLocationHash.end_date,
-      //   keyDate: dataLocationHash.key_date
-      // });
       reset({ ...data, ...params });
       fetchData({ ...data, ...params });
     } else {
