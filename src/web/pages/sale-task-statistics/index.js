@@ -349,7 +349,7 @@ const SaleTaskStatistics = () => {
               manage_type:
                 row.user_id == self.id ? Manage_Enum.MY : Manage_Enum.OTHER,
               offset: 0,
-              direction_id: 63,
+              direction_id: 64,
               status_id: 1,
               key_date: watch('key_date'),
               start_date: watch('start_date'),
