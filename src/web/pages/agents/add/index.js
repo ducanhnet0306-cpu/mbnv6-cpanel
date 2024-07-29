@@ -324,10 +324,6 @@ function TableBox() {
     field.onChange(event);
   };
 
-  useEffect(() => {
-    log;
-  }, []);
-
   return (
     <>
       <form onSubmit={handleSubmit(onSubmit)}>
