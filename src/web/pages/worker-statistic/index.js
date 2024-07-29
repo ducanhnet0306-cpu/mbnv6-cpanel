@@ -161,7 +161,8 @@ const WorkerStatistic = () => {
           manage_id: dataLocationHash?.manage_id,
           manage_group_id: dataLocationHash?.manage_group_id
         },
-        stat_time: dataLocationHash.end_date
+        start_date: dataLocationHash.start_date,
+        end_date: dataLocationHash.end_date
       };
       reset({ ...data, ...params });
       fetchData({ ...data, ...params });
