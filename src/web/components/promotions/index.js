@@ -474,7 +474,6 @@ const PromotionModify = ({ isAdd, isAddMultiple, isEdit }) => {
                             name="coupon_is_percent"
                             control={control}
                             render={({ field }) => {
-                              console.log('field: ', field.value);
                               return (
                                 <Checkbox
                                   {...field}

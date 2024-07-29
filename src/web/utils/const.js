@@ -321,7 +321,8 @@ export const FilterKeys = {
   PaygateBanks: 'paygate-banks',
   MessageGroups: 'message-groups',
   RecruiterCredits: 'recruiter-credit',
-  Categories: 'categories'
+  Categories: 'categories',
+  SaleTaskStatistics: 'sale-task-statistics'
 };
 
 export const PromotionType = {
