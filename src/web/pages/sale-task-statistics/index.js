@@ -41,6 +41,7 @@ import { toast } from 'react-toastify';
 
 const IDENTITY_API_URL = process.env.MBNV6_API_URL + '/identity/v1/';
 
+const statTypeNVCS = 43;
 const defaultRangeDate = {
   error: false,
   keyDate: DATE_RANGE_TYPES.THIRTY_DAYS,
@@ -74,6 +75,7 @@ const SaleTaskStatistics = () => {
 
   const [openFilter, setOpenFilter] = useState(false);
   const [rangeDate, setRangeDate] = useState(defaultRangeDate);
+  const [statTypesList, setStatTypesList] = useState([]);
 
   const { handleSubmit, setValue, watch, control, getValues, reset } = useForm({
     defaultValues,
@@ -114,6 +116,12 @@ const SaleTaskStatistics = () => {
       fetchData(dataDefault);
     }
   }, []);
+
+  useEffect(() => {
+    // filter loại công việc không lấy loại Chăm sóc khách hàng.
+    const types = newStatTypes.filter(item => item.id !== statTypeNVCS);
+    setStatTypesList([...types]);
+  }, [statTypes]);
 
   useEffect(() => {
     if (message?.content) {
@@ -439,7 +447,7 @@ const SaleTaskStatistics = () => {
                 render={({ field }) => (
                   <ComboBox
                     {...field}
-                    options={newStatTypes}
+                    options={statTypesList}
                     label="Loại công việc"
                     labelAttribute="name"
                     valueAttribute="id"
