@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Head from 'next/head';
 import {
   BackdropLoading,
@@ -72,6 +72,8 @@ const WorkerStatistic = () => {
     defaultValues
   });
 
+  const [offset, setOffset] = useState(0);
+
   //------------------Effects--------------------
   useEffect(() => {
     dispatch(statTypeAction.getStatTypes.request());
@@ -134,6 +136,8 @@ const WorkerStatistic = () => {
         statStaffsAction.getTotalStatisticStatStaffs.request(buildParams)
       );
     }
+    // reset về trang đầu
+    setOffset(0);
   };
 
   const pushToBrowser = params => {
@@ -194,9 +198,17 @@ const WorkerStatistic = () => {
     />
   );
 
+  const onPageChange = () => {
+    return v => setOffset((v - 1) * defaultLimit);
+  };
+
   //Columns
   const columns = [
-    { id: 'index', type: 'index', label: 'STT', minWidth: 20 },
+    {
+      id: 'index',
+      label: 'STT',
+      minWidth: 20
+    },
     {
       id: 'user_id',
       label: 'Tài khoản nhân viên',
@@ -253,6 +265,41 @@ const WorkerStatistic = () => {
       </Box>
     );
   }, [statisticStatStaffs, statisticTotal]);
+
+  // phân trang theo chỉ mục index của list data
+  const listWithPagination = useCallback(
+    (offsetValue, listData) => {
+      let list = [];
+      const endIndex = offsetValue + defaultLimit;
+      list = listData.slice(offsetValue, endIndex);
+      const newList = list.map((item, index) => {
+        return { ...item, index: index + 1 + offsetValue };
+      });
+      return newList;
+    },
+    [offset, statisticStatStaffs]
+  );
+
+  const renderListing = useMemo(() => {
+    const rows = listWithPagination(offset, statisticStatStaffs);
+    const totalList = statisticStatStaffs.length;
+    return (
+      <Box
+        fullWidth
+        isPadding={false}
+        style={{ marginBottom: 14, overflow: 'visible' }}
+      >
+        <SimpleTable
+          rows={rows}
+          columns={columns}
+          count={Math.ceil(totalList / defaultLimit)}
+          page={1 + Math.floor(offset / defaultLimit)}
+          total={totalList}
+          onPageChange={onPageChange()}
+        />
+      </Box>
+    );
+  }, [statisticTotal, offset, statisticStatStaffs]);
 
   return (
     <>
@@ -336,19 +383,7 @@ const WorkerStatistic = () => {
         {statisticStatStaffs.length > 0 && (
           <>
             {renderTableTotal}
-            <Box
-              fullWidth
-              isPadding={false}
-              style={{ marginBottom: 14, overflow: 'visible' }}
-            >
-              <SimpleTable
-                rows={statisticStatStaffs}
-                columns={columns}
-                count={Math.ceil(statisticTotal.total / defaultLimit)}
-                page={1 + Math.floor(watch('offset') / defaultLimit)}
-                total={statisticTotal.total}
-              />
-            </Box>
+            {renderListing}
           </>
         )}
       </Page>
