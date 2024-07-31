@@ -221,30 +221,30 @@ function TableBox() {
 
   const { detail } = useSelector(state => state.user.verificationDetail);
 
-  const {
-    getCommissionTypes: { commissionTypes }
-  } = useSelector(state => state.agent);
+  // const {
+  //   getCommissionTypes: { commissionTypes }
+  // } = useSelector(state => state.agent);
 
   const formDefaultValues = {
     user_id: '',
     agent_address: '',
     agent_name: '',
     agent_type_id: 20,
-    contract_no: '',
-    bank_account_name: '',
-    bank_account_no: '',
-    bank_name: '',
+    // contract_no: '',
+    // bank_account_name: '',
+    // bank_account_no: '',
+    // bank_name: '',
     code: '',
     id_card: '',
     city_id: 0,
-    commission_type_id: 0,
+    // commission_type_id: 0,
     description: '',
     parent_id: 0,
-    contract_date: new Date(),
-    is_active: false,
+    // contract_date: new Date(),
+    // is_active: false,
     id: user == undefined ? 0 : user.id,
-    customer_id: detail?.customer_id ?? 0,
-    is_vat: false
+    customer_id: detail?.customer_id ?? 0
+    // is_vat: false
   };
 
   const {
@@ -373,7 +373,7 @@ function TableBox() {
               )}
             /> */}
 
-          <Controller
+          {/* <Controller
             name="contract_no"
             control={control}
             render={({ field }) => (
@@ -384,9 +384,9 @@ function TableBox() {
                 size={defaultSize}
               />
             )}
-          />
+          /> */}
 
-          <Controller
+          {/* <Controller
             name="contract_date"
             control={control}
             render={({ field }) => (
@@ -404,7 +404,7 @@ function TableBox() {
                 )}
               />
             )}
-          />
+          /> */}
 
           <Controller
             name="agent_name"
@@ -489,7 +489,7 @@ function TableBox() {
             />
           </FormControl>
 
-          <Controller
+          {/* <Controller
             name="bank_account_no"
             control={control}
             render={({ field }) => (
@@ -501,9 +501,9 @@ function TableBox() {
                 size={defaultSize}
               />
             )}
-          />
+          /> */}
 
-          <Controller
+          {/* <Controller
             name="bank_account_name"
             control={control}
             render={({ field }) => (
@@ -515,9 +515,9 @@ function TableBox() {
                 size={defaultSize}
               />
             )}
-          />
+          /> */}
 
-          <Controller
+          {/* <Controller
             name="bank_name"
             control={control}
             render={({ field }) => (
@@ -530,9 +530,9 @@ function TableBox() {
                 size={defaultSize}
               />
             )}
-          />
+          /> */}
 
-          <FormControl size={defaultSize}>
+          {/* <FormControl size={defaultSize}>
             <InputLabel id="commission_type_id">
               Hình thức nhận hoa hồng
             </InputLabel>
@@ -559,9 +559,9 @@ function TableBox() {
                 </Select>
               )}
             />
-          </FormControl>
+          </FormControl> */}
 
-          <Controller
+          {/* <Controller
             name="is_active"
             control={control}
             render={({ field: { onChange, onBlur, value, name, ref } }) => (
@@ -579,8 +579,8 @@ function TableBox() {
                 label="Kích hoạt"
               />
             )}
-          />
-          <Controller
+          /> */}
+          {/* <Controller
             name="is_vat"
             control={control}
             render={({ field }) => (
@@ -589,7 +589,7 @@ function TableBox() {
                 label="Xuất hóa đơn VAT"
               />
             )}
-          />
+          /> */}
         </Stack>
         <Stack
           direction="row"

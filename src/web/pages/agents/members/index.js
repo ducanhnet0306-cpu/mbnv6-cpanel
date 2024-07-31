@@ -98,7 +98,7 @@ const Agent = () => {
     } else {
       setId(data.parent_id);
       setValue('parent_id', data.parent_id);
-      pushRouteAndGetAgents(dataFilter, 0);
+      pushRouteAndGetAgents(data, 0);
     }
   }, []);
 
