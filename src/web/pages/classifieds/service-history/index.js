@@ -367,7 +367,7 @@ const ServiceHistory = () => {
 
   const renderActions = item => {
     // id là classified_schedules.id.
-    const { id } = item;
+    const { id, is_expired } = item;
 
     return (
       <>
@@ -378,10 +378,12 @@ const ServiceHistory = () => {
           justifyContent="flex-end"
         >
           <CustomButton content="Kích hoạt" onClick={() => onActive(id)} />
-          <CustomButton
-            content="Chuyển"
-            onClick={() => onClickTransferService(id)}
-          />
+          {!is_expired && (
+            <CustomButton
+              content="Chuyển"
+              onClick={() => onClickTransferService(id)}
+            />
+          )}
 
           <SimpleButtonGroup buttonGroup={buttonGroup(item)} />
         </Stack>
