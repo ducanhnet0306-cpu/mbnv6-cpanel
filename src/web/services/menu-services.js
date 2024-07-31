@@ -13,6 +13,6 @@ export const menuServices = {
   deleteMenu: p => usePrivateApi().delete('menus/' + p.id),
   getMenuById: p => usePrivateApi().get('menus/' + p.id),
   changeStatus: p => usePrivateApi().put(`menus/${p.id}/status`, p),
-  clearCache: () => usePrivateApi().post('cache/menus'),
+  clearCache: p => usePrivateApi().post('cache/menus', p),
   getMenuCpanelSelf: () => usePrivateApi().get('menus/cpanel-self')
 };
