@@ -78,6 +78,9 @@ export const agentAction = {
 
   resetState: { type: 'AGENT_INIT' },
 
+  CLEAR_GET_AGENT: 'AGENT_CLEAR_GET_AGENT',
+  clearGetAgent: () => action(agentAction.CLEAR_GET_AGENT),
+
   // Saga Watchers.
   saga: {
     *watchAll() {
@@ -184,11 +187,17 @@ export const agentAction = {
       yield takeEvery(agentAction.getCommission.REQUEST, getCommission);
     },
     *watchGetStatisticCommissionListing() {
-      yield takeEvery(agentAction.getStatisticCommissionListing.REQUEST, getStatisticCommissionListing);
+      yield takeEvery(
+        agentAction.getStatisticCommissionListing.REQUEST,
+        getStatisticCommissionListing
+      );
     },
     *watchGetStatisticCommissionType() {
-      yield takeEvery(agentAction.getStatisticCommissionType.REQUEST, getStatisticCommissionType);
-    },
+      yield takeEvery(
+        agentAction.getStatisticCommissionType.REQUEST,
+        getStatisticCommissionType
+      );
+    }
   }
 };
 
