@@ -784,6 +784,14 @@ function agentReducer(state = initialState, action) {
       };
     }
 
+    case agentAction.CLEAR_GET_AGENT:
+      return {
+        ...state,
+        getAgent: {
+          ...initialState.getAgent
+        }
+      };
+
     default:
       return state;
   }

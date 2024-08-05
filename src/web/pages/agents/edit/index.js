@@ -8,11 +8,17 @@ import {
   Select,
   MenuItem,
   FormControlLabel,
-  Checkbox
+  Checkbox,
+  FormHelperText
 } from '@mui/material';
 import { Controller, useForm } from 'react-hook-form';
 import { resources } from 'resources';
-import { MSG_TYPES, defaultDateFormat, defaultDateMask } from 'utils';
+import {
+  MSG_TYPES,
+  defaultDateFormat,
+  defaultDateMask,
+  onlyNumeric
+} from 'utils';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import { agentAction, cityAction } from 'redux/actions';
@@ -37,21 +43,21 @@ const formDefaultValues = {
   agent_address: '',
   agent_name: '',
   agent_type_id: 0,
-  // contract_no: '',
-  // bank_account_name: '',
-  // bank_account_no: '',
-  // bank_name: '',
+  contract_no: '',
+  bank_account_name: '',
+  bank_account_no: '',
+  bank_name: '',
   code: '',
   id_card: '',
   city_id: '',
   // commission_type_id: '',
-  description: '',
+  // description: '',
   parent_id: 0,
-  // contract_date: null,
+  contract_date: null,
   is_active: false,
-  // customer_id: 0,
+  customer_id: '',
   payment_account: ''
-  // is_reviewed: false,
+  // is_reviewed: false
   // is_interviewed: false,
   // commission_approved: false,
   // is_vat: false
@@ -61,20 +67,14 @@ const schema = yup
   .object({
     agent_address: yup.string(),
     agent_name: yup.string().required(resources.agent.agentNameIsRequired),
-    // agent_type_id: yup.number().required(resources.agent.agentTypeIdIsRequired),
-    // bank_account_name: yup.string(),
-    // bank_name: yup.string(),
-    city_id: yup.string().required(resources.agent.cityIdIsRequired),
-    // commission_type_id: yup.string(),
-    description: yup.string()
-    // interviewed_date: yup
-    //   .date()
-    //   .nullable()
-    //   .typeError(resources.agent.interviewedDateIsInvalid),
-    // reviewed_date: yup
-    //   .date()
-    //   .nullable()
-    //   .typeError(resources.agent.reviewedDateIsInvalid)
+    city_id: yup
+      .string()
+      .test(
+        'is-valid-city-id',
+        resources.agent.cityIdIsRequired,
+        value => !(+value <= 0 || value === '')
+      )
+      .required(resources.agent.cityIdIsRequired)
   })
   .required();
 
@@ -123,9 +123,19 @@ const EditAgent = () => {
   // Reset form nếu lấy được data.
   useEffect(() => {
     if (agent) {
-      reset({ ...agent });
+      reset({ ...formDefaultValues, ...agent });
     }
   }, [agent]);
+
+  // clear message update
+  useEffect(() => {
+    return () => dispatch(agentAction.clearUpdateAgentMessage());
+  }, []);
+
+  // reset store Agent
+  useEffect(() => {
+    return () => dispatch(agentAction.clearGetAgent());
+  }, []);
 
   // Thông báo Update.
   useEffect(() => {
@@ -173,59 +183,64 @@ const EditAgent = () => {
                   />
                 </CollapseListItem>
               )}
-              {/* 
-              <CollapseListItem>
-                <Controller
-                  name="customer_id"
-                  control={control}
-                  render={({ field }) => (
-                    <NumberInput
-                      {...field}
-                      showFormattedValue={false}
-                      sx={defaultSx}
-                      label="Mã khách hàng"
-                      size={defaultSize}
-                    />
-                  )}
-                />
-              </CollapseListItem> */}
+              {!!agent?.customer_id && (
+                <CollapseListItem>
+                  <Controller
+                    name="customer_id"
+                    control={control}
+                    render={({ field }) => (
+                      <NumberInput
+                        {...field}
+                        showFormattedValue={false}
+                        sx={defaultSx}
+                        label="Mã khách hàng"
+                        size={defaultSize}
+                      />
+                    )}
+                  />
+                </CollapseListItem>
+              )}
 
-              {/* <CollapseListItem>
-                <Controller
-                  name="contract_no"
-                  control={control}
-                  render={({ field }) => (
-                    <TextField
-                      {...field}
-                      sx={defaultSx}
-                      label="Số hợp đồng"
-                      size={defaultSize}
-                    />
-                  )}
-                />
-              </CollapseListItem> */}
+              {!!agent?.contract_no && (
+                <CollapseListItem>
+                  <Controller
+                    name="contract_no"
+                    control={control}
+                    render={({ field }) => (
+                      <TextField
+                        {...field}
+                        sx={defaultSx}
+                        label="Số hợp đồng"
+                        size={defaultSize}
+                      />
+                    )}
+                  />
+                </CollapseListItem>
+              )}
 
-              {/* <CollapseListItem>
-                <Controller
-                  name="contract_date"
-                  control={control}
-                  render={({ field }) => (
-                    <DatePicker
-                      {...field}
-                      label="Ngày ký hợp đồng"
-                      inputFormat={defaultDateFormat}
-                      mask={defaultDateMask}
-                      renderInput={params => (
-                        <TextField
-                          {...params}
-                          size={defaultSize}
-                          sx={defaultSx}
-                        />
-                      )}
-                    />
-                  )}
-                />
-              </CollapseListItem> */}
+              {!!agent?.contract_date && (
+                <CollapseListItem>
+                  <Controller
+                    name="contract_date"
+                    control={control}
+                    render={({ field }) => (
+                      <DatePicker
+                        {...field}
+                        label="Ngày ký hợp đồng"
+                        inputFormat={defaultDateFormat}
+                        mask={defaultDateMask}
+                        renderInput={params => (
+                          <TextField
+                            {...params}
+                            size={defaultSize}
+                            sx={defaultSx}
+                          />
+                        )}
+                      />
+                    )}
+                  />
+                </CollapseListItem>
+              )}
 
               <CollapseListItem>
                 <Controller
@@ -254,6 +269,12 @@ const EditAgent = () => {
                       sx={defaultSx}
                       label="CMND/CCCD"
                       size={defaultSize}
+                      onChange={e => {
+                        const value = e.target.value;
+                        if (value == '' || onlyNumeric.test(value)) {
+                          field.onChange(e);
+                        }
+                      }}
                     />
                   )}
                 />
@@ -291,88 +312,113 @@ const EditAgent = () => {
               </CollapseListItem>
 
               <CollapseListItem>
-                <FormControl sx={defaultSx}>
-                  <InputLabel id="cities">Tỉnh/Thành</InputLabel>
+                <FormControl sx={defaultSx} error={!!errors.city_id}>
+                  <InputLabel id="city_id_label">Tỉnh/Thành</InputLabel>
                   <Controller
                     name="city_id"
                     control={control}
                     render={({
                       field: { value, name, ref, onBlur, onChange }
                     }) => (
-                      <Select
-                        value={value || ''}
-                        id={name}
-                        inputRef={ref}
-                        onBlur={onBlur}
-                        onChange={onChange}
-                        labelId="cities"
-                        label="Tỉnh/Thành"
-                        variant="outlined"
-                        size={defaultSize}
-                      >
-                        {cities.map(option => (
-                          <MenuItem key={option.id} value={option.id}>
-                            {option.name}
-                          </MenuItem>
-                        ))}
-                      </Select>
+                      <>
+                        <Select
+                          value={value || ''}
+                          id={name}
+                          inputRef={ref}
+                          onBlur={onBlur}
+                          onChange={onChange}
+                          labelId="city_id_label"
+                          label="Tỉnh/Thành"
+                          variant="outlined"
+                          size={defaultSize}
+                        >
+                          {cities.map(option => (
+                            <MenuItem key={option.id} value={option.id}>
+                              {option.name}
+                            </MenuItem>
+                          ))}
+                        </Select>
+                        {!!errors.city_id && (
+                          <FormHelperText style={{ color: '#d32f2f' }}>
+                            {errors.city_id?.message}
+                          </FormHelperText>
+                        )}
+                      </>
                     )}
                   />
                 </FormControl>
               </CollapseListItem>
             </CollapseList>
-            {/* 
-            <CollapseList title="Thông tin tài khoản" maxWidth={collapseWidth}>
-              <CollapseListItem>
-                <Controller
-                  name="bank_account_no"
-                  control={control}
-                  render={({ field }) => (
-                    <TextField
-                      {...field}
-                      label="Số tài khoản ngân hàng"
-                      inputProps={{ maxLength: 50 }}
-                      sx={defaultSx}
-                      size={defaultSize}
-                    />
-                  )}
-                />
-              </CollapseListItem>
 
-              <CollapseListItem>
-                <Controller
-                  name="bank_account_name"
-                  control={control}
-                  render={({ field }) => (
-                    <TextField
-                      {...field}
-                      label="Tên chủ tài khoản ngân hàng"
-                      inputProps={{ maxLength: 80 }}
-                      sx={defaultSx}
-                      size={defaultSize}
+            {(!!agent?.bank_account_no ||
+              !!agent?.bank_account_name ||
+              !!agent?.bank_name) && (
+              <CollapseList
+                title="Thông tin tài khoản"
+                maxWidth={collapseWidth}
+              >
+                {!!agent?.bank_account_no && (
+                  <CollapseListItem>
+                    <Controller
+                      name="bank_account_no"
+                      control={control}
+                      render={({ field }) => (
+                        <TextField
+                          {...field}
+                          label="Số tài khoản ngân hàng"
+                          inputProps={{ maxLength: 50 }}
+                          sx={defaultSx}
+                          size={defaultSize}
+                          onChange={e => {
+                            const value = e.target.value;
+                            if (value == '' || onlyNumeric.test(value)) {
+                              field.onChange(e);
+                            }
+                          }}
+                        />
+                      )}
                     />
-                  )}
-                />
-              </CollapseListItem>
+                  </CollapseListItem>
+                )}
 
-              <CollapseListItem>
-                <Controller
-                  name="bank_name"
-                  control={control}
-                  render={({ field }) => (
-                    <TextField
-                      {...field}
-                      label="Tên ngân hàng"
-                      type="text"
-                      placeholder="Nhập tên ngân hàng"
-                      sx={defaultSx}
-                      size={defaultSize}
+                {!!agent?.bank_account_name && (
+                  <CollapseListItem>
+                    <Controller
+                      name="bank_account_name"
+                      control={control}
+                      render={({ field }) => (
+                        <TextField
+                          {...field}
+                          label="Tên chủ tài khoản ngân hàng"
+                          inputProps={{ maxLength: 80 }}
+                          sx={defaultSx}
+                          size={defaultSize}
+                        />
+                      )}
                     />
-                  )}
-                />
-              </CollapseListItem>
-            </CollapseList> */}
+                  </CollapseListItem>
+                )}
 
+                {!!agent?.bank_name && (
+                  <CollapseListItem>
+                    <Controller
+                      name="bank_name"
+                      control={control}
+                      render={({ field }) => (
+                        <TextField
+                          {...field}
+                          label="Tên ngân hàng"
+                          type="text"
+                          placeholder="Nhập tên ngân hàng"
+                          sx={defaultSx}
+                          size={defaultSize}
+                        />
+                      )}
+                    />
+                  </CollapseListItem>
+                )}
+              </CollapseList>
+            )}
             {/* <FormControl>
               <InputLabel id="commission_type_id_label">
                 Hình thức nhận hoa hồng
@@ -398,24 +444,24 @@ const EditAgent = () => {
               />
             </FormControl> */}
             {/* <Controller
-              name="is_vat"
-              control={control}
-              render={({ field }) => (
-                <FormControlLabel
-                  control={<Checkbox {...field} checked={field.value} />}
-                  label="Xuất hóa đơn VAT"
-                />
-              )}
+                name="is_vat"
+                control={control}
+                render={({ field }) => (
+                  <FormControlLabel
+                    control={<Checkbox {...field} checked={field.value} />}
+                    label="Xuất hóa đơn VAT"
+                  />
+                )}
             /> */}
             {/* <Controller
-              name="commission_approved"
-              control={control}
-              render={({ field }) => (
-                <FormControlLabel
-                  control={<Checkbox {...field} checked={field.value} />}
-                  label="Duyệt hoa hồng"
-                />
-              )}
+                name="commission_approved"
+                control={control}
+                render={({ field }) => (
+                  <FormControlLabel
+                    control={<Checkbox {...field} checked={field.value} />}
+                    label="Duyệt hoa hồng"
+                  />
+                )}
             /> */}
             {/* 
             <div>
@@ -427,14 +473,14 @@ const EditAgent = () => {
             </div> */}
 
             {/* <Controller
-              name="is_interviewed"
-              control={control}
-              render={({ field }) => (
-                <FormControlLabel
-                  control={<Checkbox {...field} checked={field.value} />}
-                  label="Phỏng vấn"
-                />
-              )}
+                name="is_interviewed"
+                control={control}
+                render={({ field }) => (
+                  <FormControlLabel
+                    control={<Checkbox {...field} checked={field.value} />}
+                    label="Phỏng vấn"
+                  />
+                )}
             /> */}
 
             {/* <Controller
@@ -459,14 +505,14 @@ const EditAgent = () => {
             /> */}
 
             {/* <Controller
-              name="is_reviewed"
-              control={control}
-              render={({ field }) => (
-                <FormControlLabel
-                  control={<Checkbox {...field} checked={field.value} />}
-                  label="Xét duyệt"
-                />
-              )}
+                name="is_reviewed"
+                control={control}
+                render={({ field }) => (
+                  <FormControlLabel
+                    control={<Checkbox {...field} checked={field.value} />}
+                    label="Xét duyệt"
+                  />
+                )}
             /> */}
 
             {/* <Controller
