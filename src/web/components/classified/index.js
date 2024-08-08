@@ -176,6 +176,10 @@ const buttonGroup = (
   }
 ];
 
+const isPostFree = isFree => {
+  return isFree ? '(Tin miễn phí)' : '';
+};
+
 const Classified = ({ isClassifiedWaitForReview }) => {
   const router = useRouter();
   const dispatch = useDispatch();
@@ -469,7 +473,9 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                     </Typography>
 
                     <Typography variant="subtitle2" color="gray">
-                      Trạng thái: {getProcessState(row.process_state)}
+                      {`Trạng thái: ${getProcessState(
+                        row.process_state
+                      )} ${isPostFree(row?.is_free)}`}
                     </Typography>
 
                     <Typography variant="subtitle2" color="gray">
@@ -558,7 +564,9 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                     </Typography>
 
                     <Typography variant="subtitle2" color="gray">
-                      Trạng thái: {getProcessState(row.process_state)}
+                      {`Trạng thái: ${getProcessState(
+                        row.process_state
+                      )} ${isPostFree(row?.is_free)}`}
                     </Typography>
 
                     <Typography variant="subtitle2" color="gray">
@@ -773,7 +781,9 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                 )}
 
                 <Typography variant="subtitle1" color="gray">
-                  Trạng thái: {getProcessState(row.process_state)}
+                  {`Trạng thái: ${getProcessState(
+                    row.process_state
+                  )} ${isPostFree(row?.is_free)}`}
                 </Typography>
 
                 <Typography variant="subtitle1" color="gray">
