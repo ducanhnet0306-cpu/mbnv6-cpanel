@@ -362,7 +362,7 @@ const ReportRevenues = () => {
     >
       {renderContent()}
       <BackdropLoading loading={loading} />
-      {totalDetail.length > 0 && (
+      {totalDetail.length > 0 && getReportRevenues.length > 0 && (
         <Box fullWidth style={{ marginTop: 15, overflow: 'visible' }}>
           <CollapseList title="Tổng">
             <SimpleTable columns={totalColumns} rows={totalDetail} />
