@@ -115,20 +115,6 @@ const ReportRevenuesDetail = () => {
         minWidth: 90
       },
       {
-        id: 'mb_revenues',
-        type: CellTypes.Money,
-        label: 'Doanh thu Mua Bán',
-        align: 'right',
-        minWidth: 90
-      },
-      {
-        id: 'mogi_revenues',
-        type: CellTypes.Money,
-        label: 'Doanh thu Mogi',
-        align: 'right',
-        minWidth: 90
-      },
-      {
         id: 'revenues_total',
         type: CellTypes.Money,
         label: 'Tổng doanh thu',
