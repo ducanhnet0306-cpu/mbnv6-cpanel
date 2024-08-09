@@ -60,7 +60,7 @@ import {
   Page
 } from 'components/layout/common';
 import SimpleTable from 'components/common/simple-table-design';
-import { UrlConst } from 'resources';
+import { resources, UrlConst } from 'resources';
 import { PostTimeDialog } from './post-time-dialog';
 import { useGetCityName, useIsMobile } from 'hooks';
 import RenderCardMobile from 'components/common/card-design';
@@ -103,7 +103,7 @@ const dateTypes = [
 const keywordTypes = [
   { value: 'phone', label: 'SĐT liên hệ' },
   { value: 'classifiedsid', label: 'Mã tin' },
-  { value: 'userId', label: 'Mã người đăng' }
+  { value: 'userId', label: 'Mã tài khoản' }
 ];
 
 const keywordTypesStaff = [
@@ -156,7 +156,6 @@ const buttonGroup = (
   clickPostTimeCallback,
   clickUpdateServiceCallback
 ) => [
-  { nameButton: 'Thời điểm up', onClick: () => clickPostTimeCallback(row) },
   {
     nameButton: 'Lịch sử dịch vụ',
     path: {
@@ -164,11 +163,6 @@ const buttonGroup = (
       hash: stringify({ id: row.id, offset: 0, limit: 20 })
     },
     isRouter: true
-  },
-  {
-    nameButton: 'Mua dịch vụ',
-    path: `${MUABAN_URL}/mua-dich-vu#classified_id=${row.id}`,
-    isLink: true
   },
   {
     nameButton: 'Cập nhật dịch vụ',
@@ -395,6 +389,19 @@ const Classified = ({ isClassifiedWaitForReview }) => {
   const onUpdateService = id =>
     dispatch(classifiedAction.queueUpdateClassifiedService.request({ id }));
 
+  const getClassifiedReviewUrl = id =>
+    `${resources.page.reviewClassified}#id=${id}`;
+
+  const getCreator = item =>
+    item.created_by !== item.user_id
+      ? getUsernameById(item.created_by)
+      : item.user_id;
+
+  const getUpdater = item =>
+    item.updated_by !== item.user_id
+      ? getUsernameById(item.updated_by)
+      : item.user_id;
+
   const columns = [
     { label: 'STT', id: 'index', align: 'center', width: 10 },
     {
@@ -408,13 +415,33 @@ const Classified = ({ isClassifiedWaitForReview }) => {
         }
         return (
           <>
+            <Link href={getClassifiedReviewUrl(row.id)}>
+              <a>
+                <Typography
+                  variant="h5"
+                  color="blue"
+                  sx={{ fontFamily: 'Times New Roman' }}
+                >
+                  {row.title}
+                </Typography>
+              </a>
+            </Link>
+
             <Typography
-              variant="h5"
-              color="blue"
-              sx={{ fontFamily: 'Times New Roman' }}
+              variant="subtitle1"
+              sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
             >
-              {row.title}
+              Chuyên mục: {row.category_name} &gt; {row.subcategory_name}
             </Typography>
+
+            <Typography
+              variant="subtitle1"
+              sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
+            >
+              Khu vực: {getCityById(row.city_id)} &gt;{' '}
+              {getCityById(row.district_id)}
+            </Typography>
+
             <Typography
               variant="subtitle1"
               sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
@@ -426,13 +453,13 @@ const Classified = ({ isClassifiedWaitForReview }) => {
               color="gray"
               sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
             >
-              Giá: {row.price_display}
+              Giá: {row.price === 0 ? 'Thỏa thuận' : row.price_display}
             </Typography>
             <Typography
               variant="subtitle1"
               sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
             >
-              <Truncate line="5" data={row.body} />
+              <Truncate line="2" data={row.body} />
             </Typography>
           </>
         );
@@ -454,22 +481,18 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                     </Typography>
 
                     <Typography variant="subtitle2" color="gray">
-                      Chuyên mục: {row.category_name}
-                    </Typography>
-
-                    <Typography variant="subtitle2" color="gray">
                       Dịch vụ: {getServices(row.service_id)}
                     </Typography>
 
                     <Typography variant="subtitle2" color="gray">
-                      Ngày dịch vụ từ: {formatDateTime(row.service_start)}
+                      Bắt đầu: {formatDateTime(row.service_start)}
                     </Typography>
 
                     <Typography
                       variant="subtitle2"
                       color={row.service_end_color}
                     >
-                      Ngày dịch vụ đến: {formatDateTime(row.service_end)}
+                      Kết thúc: {formatDateTime(row.service_end)}
                     </Typography>
 
                     <Typography variant="subtitle2" color="gray">
@@ -479,15 +502,11 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                     </Typography>
 
                     <Typography variant="subtitle2" color="gray">
-                      Giờ làm mới: {row.up_schedule_display}
+                      Người tạo: {getCreator(row)}
                     </Typography>
 
                     <Typography variant="subtitle2" color="gray">
-                      Người tạo: {getUsernameById(row.created_by)}
-                    </Typography>
-
-                    <Typography variant="subtitle2" color="gray">
-                      Người sửa: {getUsernameById(row.updated_by)}
+                      Người sửa: {getUpdater(row)}
                     </Typography>
 
                     <Typography variant="subtitle2" color="gray">
@@ -498,21 +517,6 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                   <Stack>
                     <Typography variant="subtitle1" color="gray">
                       Ngày hiển thị: {formatDateTime(row.publish_at)}
-                    </Typography>
-
-                    <Typography variant="subtitle2" color="gray">
-                      Khu vực:{' '}
-                      {citiesConfigs !== undefined &&
-                        citiesConfigs !== null &&
-                        getCityById(row.city_id)}
-                    </Typography>
-
-                    <Typography variant="subtitle2" color="gray">
-                      Điện thoại liên hệ: {row.phone}
-                    </Typography>
-
-                    <Typography variant="subtitle2" color="gray">
-                      Tên liên hệ: {row.contact_name}
                     </Typography>
 
                     <Typography variant="subtitle2" color="gray">
@@ -531,16 +535,16 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                     </Typography>
 
                     <Typography variant="subtitle2" color="gray">
-                      Thời gian tạo:
+                      Ngày tạo:
                       {formatDateTime(row.created)}
                     </Typography>
 
                     <Typography variant="subtitle2" color="gray">
-                      Thời gian sửa: {formatDateTime(row.updated)}
+                      Ngày sửa: {formatDateTime(row.updated)}
                     </Typography>
 
                     <Typography variant="subtitle2" color="gray">
-                      Thời gian duyệt: {formatDateTime(row.processed_at)}
+                      Ngày duyệt: {formatDateTime(row.processed_at)}
                     </Typography>
                   </Stack>
                 </>
@@ -552,15 +556,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                     </Typography>
 
                     <Typography variant="subtitle2" color="gray">
-                      Chuyên mục: {row.category_name}
-                    </Typography>
-
-                    <Typography variant="subtitle2" color="gray">
                       Dịch vụ: {getServices(row.service_id)}
-                    </Typography>
-
-                    <Typography variant="subtitle2" color="gray">
-                      Tên liên hệ: {row.contact_name}
                     </Typography>
 
                     <Typography variant="subtitle2" color="gray">
@@ -570,15 +566,11 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                     </Typography>
 
                     <Typography variant="subtitle2" color="gray">
-                      Giờ làm mới: {row.up_schedule_display}
+                      Người tạo: {getCreator(row)}
                     </Typography>
 
                     <Typography variant="subtitle2" color="gray">
-                      Người tạo: {getUsernameById(row.created_by)}
-                    </Typography>
-
-                    <Typography variant="subtitle2" color="gray">
-                      Người sửa: {getUsernameById(row.updated_by)}
+                      Người sửa: {getUpdater(row)}
                     </Typography>
 
                     <Typography variant="subtitle2" color="gray">
@@ -589,17 +581,6 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                   <Stack>
                     <Typography variant="subtitle1" color="gray">
                       Ngày hiển thị: {formatDateTime(row.publish_at)}
-                    </Typography>
-
-                    <Typography variant="subtitle2" color="gray">
-                      Khu vực:{' '}
-                      {citiesConfigs !== undefined &&
-                        citiesConfigs !== null &&
-                        getCityById(row.city_id)}
-                    </Typography>
-
-                    <Typography variant="subtitle2" color="gray">
-                      Điện thoại liên hệ: {row.phone}
                     </Typography>
 
                     <Typography variant="subtitle2" color="gray">
@@ -618,16 +599,16 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                     </Typography>
 
                     <Typography variant="subtitle2" color="gray">
-                      Thời gian tạo:
+                      Ngày tạo:
                       {formatDateTime(row.created)}
                     </Typography>
 
                     <Typography variant="subtitle2" color="gray">
-                      Thời gian sửa: {formatDateTime(row.updated)}
+                      Ngày sửa: {formatDateTime(row.updated)}
                     </Typography>
 
                     <Typography variant="subtitle2" color="gray">
-                      Thời gian duyệt: {formatDateTime(row.processed_at)}
+                      Ngày duyệt: {formatDateTime(row.processed_at)}
                     </Typography>
                   </Stack>
                 </>
@@ -651,29 +632,22 @@ const Classified = ({ isClassifiedWaitForReview }) => {
             alignItems="center"
             justifyContent="flex-end"
           >
-            <CustomButton
-              content="Duyệt tin"
-              sx={{ background: '#0096FF' }}
-              onClick={() => {
-                router.push(
-                  {
-                    pathname: '/classifieds/review',
-                    hash: stringify({ id })
-                  },
-                  null,
-                  { shallow: true }
-                );
-              }}
-            />
+            <a href={`${MUABAN_URL}/dang-tin#id=${id}`} target="_blank">
+              <CustomButton
+                sx={{ background: '#47B5FF' }}
+                content={<span>Sửa tin</span>}
+              />
+            </a>
 
-            <CustomButton
-              sx={{ background: '#47B5FF' }}
-              content={
-                <Link href={`${MUABAN_URL}/dang-tin#id=${id}`}>
-                  <a target="_blank">Sửa tin</a>
-                </Link>
-              }
-            />
+            <a
+              href={`${MUABAN_URL}/mua-dich-vu#classified_id=${row.id}`}
+              target="_blank"
+            >
+              <CustomButton
+                sx={{ background: '#47B5FF' }}
+                content={<span>Mua dịch vụ</span>}
+              />
+            </a>
 
             <SimpleButtonGroup
               buttonGroup={buttonGroup(row, clickShowPostTime, onUpdateService)}
@@ -691,13 +665,18 @@ const Classified = ({ isClassifiedWaitForReview }) => {
       render: (row, index) => {
         return (
           <>
-            <Typography
-              variant="h5"
-              color="blue"
-              sx={{ fontFamily: 'Times New Roman' }}
-            >
-              {row.title}
-            </Typography>
+            <Link href={getClassifiedReviewUrl(row.id)}>
+              <a>
+                <Typography
+                  variant="h5"
+                  color="blue"
+                  sx={{ fontFamily: 'Times New Roman' }}
+                >
+                  {row.title}
+                </Typography>
+              </a>
+            </Link>
+
             <Typography
               variant="subtitle1"
               sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
@@ -709,13 +688,13 @@ const Classified = ({ isClassifiedWaitForReview }) => {
               color="gray"
               sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
             >
-              Giá: {row.price_display}
+              Giá: {row.price === 0 ? 'Thỏa thuận' : row.price_display}
             </Typography>
             <Typography
               variant="subtitle1"
               sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
             >
-              <Truncate line="5" data={row.body} />
+              <Truncate line="2" data={row.body} />
             </Typography>
           </>
         );
@@ -743,22 +722,12 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                 </Typography>
 
                 <Typography variant="subtitle1" color="gray">
-                  Điện thoại liên hệ: {row.phone}
+                  Chuyên mục: {row.category_name} &gt; {row.subcategory_name}
                 </Typography>
 
                 <Typography variant="subtitle1" color="gray">
-                  Chuyên mục: {row.category_name}
-                </Typography>
-
-                <Typography variant="subtitle1" color="gray">
-                  Khu vực:{' '}
-                  {citiesConfigs !== undefined &&
-                    citiesConfigs !== null &&
-                    getCityById(row.city_id)}
-                </Typography>
-
-                <Typography variant="subtitle1" color="gray">
-                  Tên liên hệ: {row.contact_name}
+                  Khu vực: {getCityById(row.city_id)} &gt;{' '}
+                  {getCityById(row.district_id)}
                 </Typography>
 
                 <Typography variant="subtitle1" color="gray">
@@ -768,14 +737,14 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                 {row.service_id > 0 && (
                   <>
                     <Typography variant="subtitle1" color="gray">
-                      Ngày dịch vụ từ {formatDateTime(row.service_start)}
+                      Bắt đầu {formatDateTime(row.service_start)}
                     </Typography>
 
                     <Typography
                       variant="subtitle1"
                       color={row.service_end_color}
                     >
-                      Ngày dịch vụ đến {formatDateTime(row.service_end)}
+                      Kết thúc {formatDateTime(row.service_end)}
                     </Typography>
                   </>
                 )}
@@ -799,23 +768,19 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                   </Typography>
 
                   <Typography variant="subtitle1" color="gray">
-                    Người tạo: {getUsernameById(row.created_by)}
+                    Người tạo: {getCreator(row)}
                   </Typography>
 
                   <Typography variant="subtitle1" color="gray">
-                    Thời gian tạo: {formatDateTime(row.created)}
+                    Ngày tạo: {formatDateTime(row.created)}
                   </Typography>
 
                   <Typography variant="subtitle1" color="gray">
-                    Giờ làm mới: {row.up_schedule_display}
+                    Người sửa: {getUpdater(row)}
                   </Typography>
 
                   <Typography variant="subtitle1" color="gray">
-                    Người sửa: {getUsernameById(row.updated_by)}
-                  </Typography>
-
-                  <Typography variant="subtitle1" color="gray">
-                    Thời gian sửa: {formatDateTime(row.updated)}
+                    Ngày sửa: {formatDateTime(row.updated)}
                   </Typography>
 
                   <Typography variant="subtitle1" color="gray">
@@ -827,7 +792,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                   </Typography>
 
                   <Typography variant="subtitle1" color="gray">
-                    Thời gian duyệt: {formatDateTime(row.processed_at)}
+                    Ngày duyệt: {formatDateTime(row.processed_at)}
                   </Typography>
                 </Collapse>
               </Stack>
@@ -846,29 +811,22 @@ const Classified = ({ isClassifiedWaitForReview }) => {
         const { id } = row;
         return (
           <Stack direction="row" spacing={2} alignItems="center">
-            <CustomButton
-              content="Duyệt tin"
-              sx={{ background: '#0096FF' }}
-              onClick={() => {
-                router.push(
-                  {
-                    pathname: '/classifieds/review',
-                    hash: stringify({ id })
-                  },
-                  null,
-                  { shallow: true }
-                );
-              }}
-            />
+            <a href={`${MUABAN_URL}/dang-tin#id=${id}`} target="_blank">
+              <CustomButton
+                content={<span>Sửa tin</span>}
+                sx={{ background: '#47B5FF' }}
+              />
+            </a>
 
-            <CustomButton
-              content={
-                <Link href={`${MUABAN_URL}/dang-tin#id=${id}`}>
-                  <a target="_blank">Sửa tin</a>
-                </Link>
-              }
-              sx={{ background: '#47B5FF' }}
-            />
+            <a
+              href={`${MUABAN_URL}/mua-dich-vu#classified_id=${row.id}`}
+              target="_blank"
+            >
+              <CustomButton
+                sx={{ background: '#47B5FF' }}
+                content={<span>Mua dịch vụ</span>}
+              />
+            </a>
 
             <SimpleButtonGroup
               buttonGroup={buttonGroup(row, clickShowPostTime, onUpdateService)}

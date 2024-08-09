@@ -34,6 +34,10 @@ export const resources = {
     rootUrl: `${process.env.ROOT}`
   },
 
+  page: {
+    reviewClassified: 'classifieds/review'
+  },
+
   icon: {
     staticUrl: `${process.env.STATIC_URL}`,
     logo: `${process.env.STATIC_URL}${process.env.IMAGE_LOGO}`,
