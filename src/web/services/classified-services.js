@@ -36,5 +36,8 @@ export const classifiedServices = {
   queueUpdateClassifiedService: p =>
     usePrivateApi().post(`classifieds/queue-service`, p),
   getLatestClassifieds: p =>
-    usePrivateApi().get(`cpanel/classifieds/latest-classifieds?${stringify(p)}`)
+    usePrivateApi().get(
+      `cpanel/classifieds/latest-classifieds?${stringify(p)}`
+    ),
+  getUpHistories: p => usePrivateApi().get(`classifieds/${p.id}/up-history`)
 };

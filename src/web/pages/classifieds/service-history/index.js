@@ -17,6 +17,7 @@ import { useRouter } from 'next/router';
 import { DatePicker } from '@mui/lab';
 import { addDays } from 'date-fns';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
+import UpHistoriesPopup from './up-histories-popup';
 
 const defaultSize = 'small';
 // const defaultSx = { width: 300 };
@@ -53,6 +54,8 @@ const ServiceHistory = () => {
 
   const [idToDelete, setIdToDelete] = useState(null);
   const [openDelete, setOpenDelete] = useState(false);
+
+  const [openUpHistories, setOpenUpHistories] = useState(false);
 
   const {
     getServiceHistory: {
@@ -178,6 +181,10 @@ const ServiceHistory = () => {
 
   const onClickRestore = () => {
     setOpenRestore(true);
+  };
+
+  const onOpenUpHistories = () => {
+    setOpenUpHistories(true);
   };
 
   const onConfirmRestore = () => {
@@ -418,6 +425,8 @@ const ServiceHistory = () => {
         />
 
         <CustomButton content="Khôi phục" onClick={onClickRestore} />
+
+        <CustomButton content="Lịch sử đẩy tin" onClick={onOpenUpHistories} />
       </Stack>
 
       <Box fullWidth isPadding={false} style={{ mb: -14, overflow: 'visible' }}>
@@ -477,6 +486,10 @@ const ServiceHistory = () => {
           </Stack>
         }
       />
+
+      {openUpHistories && (
+        <UpHistoriesPopup id={id} onClose={() => setOpenUpHistories(false)} />
+      )}
 
       <Confirmation
         title="Sửa dịch vụ tin đăng"

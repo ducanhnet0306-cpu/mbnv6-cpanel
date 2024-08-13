@@ -65,7 +65,8 @@ const initialState = {
     loading: false,
     message: { type: null, content: null }
   },
-  getLatestClassifieds: []
+  getLatestClassifieds: [],
+  upHistories: {}
 };
 
 function classifiedReducer(state = initialState, action) {
@@ -572,6 +573,13 @@ function classifiedReducer(state = initialState, action) {
       return {
         ...state
       };
+
+    case classifiedAction.getUpHistories.REQUEST: {
+      return { ...state, upHistories: {} };
+    }
+    case classifiedAction.getUpHistories.SUCCESS: {
+      return { ...state, upHistories: resp };
+    }
 
     default:
       return state;

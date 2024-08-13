@@ -78,6 +78,9 @@ export const classifiedAction = {
     'CLASSIFIED_CLEAR_QUEUE_UPDATE_CLASSIFIED_SERVICE_MESSAGE',
   clearQueueUpdateClassifiedServiceMessage: () =>
     action(classifiedAction.CLEAR_QUEUE_UPDATE_CLASSIFIED_SERVICE_MESSAGE),
+
+  getUpHistories: { ...createRequestTypes('CLASSIFIED_GET_UP_HISTORIES') },
+
   saga: {
     *watchAll() {
       const saga = classifiedAction.saga;
@@ -95,7 +98,8 @@ export const classifiedAction = {
         saga.watchUpdateUpSchedule,
         saga.watchGetServiceHistory,
         saga.watchQueueUpdateClassifiedService,
-        saga.watchGetLatestClassifieds
+        saga.watchGetLatestClassifieds,
+        saga.watchGetUpHistories
       ];
       yield utilAction.watchAll(items);
     },
@@ -179,6 +183,9 @@ export const classifiedAction = {
         classifiedAction.getLatestClassifieds.REQUEST,
         getLatestClassifieds
       );
+    },
+    *watchGetUpHistories() {
+      yield takeEvery(classifiedAction.getUpHistories.REQUEST, getUpHistories);
     }
   }
 };
@@ -249,4 +256,9 @@ const queueUpdateClassifiedService = utilAction.bind(
 const getLatestClassifieds = utilAction.bind(
   classifiedAction.getLatestClassifieds,
   classifiedServices.getLatestClassifieds
+);
+
+const getUpHistories = utilAction.bind(
+  classifiedAction.getUpHistories,
+  classifiedServices.getUpHistories
 );
