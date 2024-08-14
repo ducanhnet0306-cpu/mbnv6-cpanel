@@ -481,6 +481,10 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                     </Typography>
 
                     <Typography variant="subtitle2" color="gray">
+                      Tài khoản: {row.user_id}
+                    </Typography>
+
+                    <Typography variant="subtitle2" color="gray">
                       Dịch vụ: {getServices(row.service_id)}
                     </Typography>
 
@@ -553,6 +557,10 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                   <Stack>
                     <Typography variant="subtitle1" color="gray">
                       Mã tin: {row.id}
+                    </Typography>
+
+                    <Typography variant="subtitle2" color="gray">
+                      Tài khoản: {row.user_id}
                     </Typography>
 
                     <Typography variant="subtitle2" color="gray">
@@ -715,6 +723,10 @@ const Classified = ({ isClassifiedWaitForReview }) => {
               <Stack sx={{ width: '100%' }}>
                 <Typography variant="subtitle1" color="gray">
                   Mã tin: {row.id}
+                </Typography>
+
+                <Typography variant="subtitle2" color="gray">
+                  Tài khoản: {row.user_id}
                 </Typography>
 
                 <Typography variant="subtitle1" color="gray">
