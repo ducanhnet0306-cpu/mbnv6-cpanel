@@ -9,7 +9,8 @@ const initialState = {
     serviceItems: [],
     loading: false,
     message: { ...DEFAULT_MSG }
-  }
+  },
+  allServices: []
 };
 
 export default function serviceReducer(state = initialState, action) {
@@ -47,6 +48,13 @@ export default function serviceReducer(state = initialState, action) {
           message: { type: 'error', content: action.error.message }
         }
       };
+
+    case serviceAction.getAllServices.REQUEST: {
+      return { ...state, allServices: [] };
+    }
+    case serviceAction.getAllServices.SUCCESS: {
+      return { ...state, allServices: resp || [] };
+    }
 
     // CLEAR MESSAGE.
     case serviceAction.CLEAR_GET_SERVICES_MESSAGE:

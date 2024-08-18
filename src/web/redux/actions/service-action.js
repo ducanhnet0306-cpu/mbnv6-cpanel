@@ -7,18 +7,23 @@ export const serviceAction = {
   clearGetServicesMessage: () =>
     action(serviceAction.CLEAR_GET_SERVICES_MESSAGE),
   getServices: { ...createRequestTypes('SERVICE_GET_SERVICES') },
+  getAllServices: { ...createRequestTypes('SERVICE_GET_ALL') },
 
   // Saga Watchers.
   saga: {
     *watchAll() {
       const saga = serviceAction.saga;
-      const items = [saga.watchGetServices];
+      const items = [saga.watchGetServices, saga.watchGetAllServices];
 
       yield utilAction.watchAll(items);
     },
 
     *watchGetServices() {
       yield takeEvery(serviceAction.getServices.REQUEST, getServices);
+    },
+
+    *watchGetAllServices() {
+      yield takeEvery(serviceAction.getAllServices.REQUEST, getAllServices);
     }
   }
 };
@@ -26,4 +31,9 @@ export const serviceAction = {
 const getServices = utilAction.bind(
   serviceAction.getServices,
   serviceServices.getServices
+);
+
+const getAllServices = utilAction.bind(
+  serviceAction.getAllServices,
+  serviceServices.getAllServices
 );
