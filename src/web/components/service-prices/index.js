@@ -30,7 +30,7 @@ const transformForNumber = (currentValue, originalValue) => {
 };
 
 const defaultSize = 'small';
-const defaultSx = { width: 500, background: 'white' };
+const defaultSx = { maxWidth: 500, background: 'white' };
 
 const formDefaultValues = {
   service_id: 0,
@@ -173,6 +173,7 @@ const ServicePricesSub = ({ isEdit }) => {
       }
     }
   }, [result]);
+
   const onSubmit = (data, e) => {
     e.preventDefault();
     if (isEdit) {
@@ -212,7 +213,11 @@ const ServicePricesSub = ({ isEdit }) => {
               name="service_id"
               control={control}
               render={({ field }) => (
-                <FormControl size={defaultSize} sx={defaultSx}>
+                <FormControl
+                  size={defaultSize}
+                  sx={defaultSx}
+                  disabled={isEdit}
+                >
                   <InputLabel id="service_id_label">service_id</InputLabel>
                   <Select
                     {...field}
