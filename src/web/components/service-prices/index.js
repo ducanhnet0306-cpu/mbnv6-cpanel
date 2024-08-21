@@ -18,9 +18,9 @@ import { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
-import { servicePriceAction } from 'redux/actions';
+import { serviceAction, servicePriceAction } from 'redux/actions';
 import { resources } from 'resources';
-import { defaultDateFormat, defaultDateMask, servicePackages } from 'utils';
+import { defaultDateFormat, defaultDateMask } from 'utils';
 import * as yup from 'yup';
 import { useRouter } from 'next/router';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -30,7 +30,7 @@ const transformForNumber = (currentValue, originalValue) => {
 };
 
 const defaultSize = 'small';
-const defaultSx = { width: 500, background: 'white' };
+const defaultSx = { maxWidth: 500, background: 'white' };
 
 const formDefaultValues = {
   service_id: 0,
@@ -125,6 +125,8 @@ const ServicePricesSub = ({ isEdit }) => {
   const { servicePrice, updateState, message } = useSelector(
     state => state.servicePrice
   );
+  const { allServices: servicePackages } = useSelector(s => s.service);
+
   const { loading: getting, result } = servicePrice;
   const { loading: updating, message: resultOfUpdate } = updateState;
 
@@ -141,6 +143,12 @@ const ServicePricesSub = ({ isEdit }) => {
       }
     }
   }, []);
+
+  useEffect(() => {
+    if (servicePackages.length === 0) {
+      dispatch(serviceAction.getAllServices.request());
+    }
+  }, [servicePackages.length]);
 
   useEffect(() => {
     if (message?.type !== undefined) {
@@ -165,6 +173,7 @@ const ServicePricesSub = ({ isEdit }) => {
       }
     }
   }, [result]);
+
   const onSubmit = (data, e) => {
     e.preventDefault();
     if (isEdit) {
@@ -204,7 +213,11 @@ const ServicePricesSub = ({ isEdit }) => {
               name="service_id"
               control={control}
               render={({ field }) => (
-                <FormControl size={defaultSize} sx={defaultSx}>
+                <FormControl
+                  size={defaultSize}
+                  sx={defaultSx}
+                  disabled={isEdit}
+                >
                   <InputLabel id="service_id_label">service_id</InputLabel>
                   <Select
                     {...field}

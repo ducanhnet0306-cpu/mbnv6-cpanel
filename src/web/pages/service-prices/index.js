@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/router';
 import { useDispatch, useSelector } from 'react-redux';
-import { servicePriceAction } from 'redux/actions';
+import { serviceAction, servicePriceAction } from 'redux/actions';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
 import {
   FormControl,
@@ -14,14 +14,15 @@ import { parse, stringify } from 'query-string';
 import SimpleTable from 'components/common/simple-table-design';
 import { useGetUsernameById } from 'hooks';
 import CustomButton from 'components/common/custom-button';
-import { servicePackages } from 'utils';
 import { toast } from 'react-toastify';
 import { BackdropLoading, Confirmation } from 'components/common';
+import { CellTypes } from 'utils';
+
 const ServicePrices = () => {
   // Init.
   const router = useRouter();
   const dispatch = useDispatch();
-  const [serviceId, setServiceId] = useState(undefined);
+  const [serviceId, setServiceId] = useState(0);
   const [openConfirmation, setOpenConfirmation] = useState(false);
   const [idToDelete, setIdToDelete] = useState(null);
   // Get data.
@@ -30,6 +31,8 @@ const ServicePrices = () => {
   const { loading: getting, result } = servicePricesByServiceId;
   const { loading: updating, message: resultOfUpdate } = updateState;
 
+  const { allServices: servicePackages } = useSelector(s => s.service);
+
   // Handle page.
 
   useEffect(() => {
@@ -37,9 +40,15 @@ const ServicePrices = () => {
       let { id } = parse(location.hash);
       setServiceId(id);
     } else {
-      setServiceId(servicePackages[0].id);
+      setServiceId(servicePackages[0]?.id || 0);
     }
   }, []);
+
+  useEffect(() => {
+    if (servicePackages.length === 0) {
+      dispatch(serviceAction.getAllServices.request());
+    }
+  }, [servicePackages.length]);
 
   useEffect(() => {
     if (serviceId) {
@@ -104,7 +113,7 @@ const ServicePrices = () => {
         minWidth: 50,
         align: 'center'
       },
-      { label: 'amount', id: 'amount', minWidth: 50 },
+      { label: 'amount', id: 'amount', minWidth: 50, type: CellTypes.Money },
       { label: 'unit', id: 'unit', minWidth: 50 },
       { label: 'plus', id: 'plus', minWidth: 50 },
       { label: 'plus_fixed', id: 'plus_fixed', minWidth: 50 },
@@ -172,7 +181,7 @@ const ServicePrices = () => {
           <Select
             label="Dịch vụ"
             labelId="service-name"
-            value={serviceId || servicePackages[0].id}
+            value={serviceId}
             onChange={e => setServiceId(e.target.value)}
           >
             {servicePackages.map(service => (
