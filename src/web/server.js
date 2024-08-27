@@ -103,10 +103,12 @@ app.prepare().then(() => {
 
   if (dev) {
     const devServer = createServer(httpsOptions, server);
-    devServer.listen(port, 'localhost.muaban.net', function () {
+    devServer.listen(port, 'dev.muaban.net', function () {
       console.log(`the current env is ${process.env.NODE_ENV}`);
       console.log(
-        `> Ready on https://localhost:${port}${process.env.BASE_PATH || ''}`
+        `> Ready on https://dev.muaban.net:${port}${
+          process.env.BASE_PATH || ''
+        }`
       );
     });
   } else {
