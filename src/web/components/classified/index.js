@@ -83,6 +83,8 @@ const defaultRangeDate = {
 
 const BC_data = [{ label: 'Danh sách tin' }];
 const BC_WaitForReview_data = [{ label: 'Tin chờ duyệt' }];
+const nonService = 2;
+const freeClassified = 3;
 
 const schema = yup
   .object({
@@ -130,6 +132,13 @@ const status_type = [
   { label: 'Tin khác', value: 558 }
 ];
 
+const service_type = [
+  { label: 'Tất cả', value: 0 },
+  { label: 'Có dịch vụ', value: 1 },
+  { label: 'Không dịch vụ', value: 2 },
+  { label: 'Tin miễn phí', value: 3 }
+];
+
 const defaultCity = [{ id: 0, code: 0, code_url: '', name: 'Tất cả' }];
 const defaultCompact = [{ id: 0, user_name: 'Tất cả' }];
 const MUABAN_URL = process.env.MBNV6_FE_ROOT;
@@ -148,7 +157,8 @@ const defaultValues = {
   service_id: 0,
   city_id: 0,
   category_id: 0,
-  key_date: DATE_RANGE_TYPES.FROM_TO
+  key_date: DATE_RANGE_TYPES.FROM_TO,
+  service_type: 0
 };
 
 const buttonGroup = (
@@ -401,6 +411,21 @@ const Classified = ({ isClassifiedWaitForReview }) => {
     item.updated_by !== item.user_id
       ? getUsernameById(item.updated_by)
       : item.user_id;
+
+  const showService = serviceType => {
+    if (serviceType === nonService || serviceType === freeClassified) {
+      return false;
+    }
+
+    return true;
+  };
+
+  const onChangeServiceType = value => {
+    setValue('service_type', value);
+    if (showService(value)) {
+      setValue('service_id', 0);
+    }
+  };
 
   const columns = [
     { label: 'STT', id: 'index', align: 'center', width: 10 },
@@ -873,6 +898,10 @@ const Classified = ({ isClassifiedWaitForReview }) => {
       params.offset = offset;
       params.limit = limit;
 
+      if (!showService(params.service_type)) {
+        params.service_id = 0;
+      }
+
       dispatch(classifiedAction.getClassifieds.request(params));
       localStorage.setItem(FilterKeys.Classifieds, JSON.stringify(params));
     } else {
@@ -968,14 +997,25 @@ const Classified = ({ isClassifiedWaitForReview }) => {
         />
 
         <SelectFilter
-          label="Loại dịch vụ"
-          value={watch('service_id')}
-          onChange={v => setValue('service_id', v)}
-          dataSource={[{ id: '0', name: 'Tất cả' }, ...serviceItems]}
-          attribute={{ value: 'id', label: 'name' }}
+          label="Loại tin"
+          value={watch('service_type')}
+          onChange={v => onChangeServiceType(v)}
+          dataSource={service_type}
           sx={!isMobile ? defaultSxFilterInput : defaultSx}
           size={defaultSize}
         />
+
+        {showService(watch('service_type')) && (
+          <SelectFilter
+            label="Loại dịch vụ"
+            value={watch('service_id')}
+            onChange={v => setValue('service_id', v)}
+            dataSource={[{ id: '0', name: 'Tất cả' }, ...serviceItems]}
+            attribute={{ value: 'id', label: 'name' }}
+            sx={!isMobile ? defaultSxFilterInput : defaultSx}
+            size={defaultSize}
+          />
+        )}
 
         <Autocomplete
           id="city_id"
