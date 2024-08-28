@@ -255,7 +255,7 @@ export const changeKeyForArray = array => {
 };
 
 export const modifyMenuResponse = menus => {
-  const parentIds = menus['0'].childs || [];
+  const parentIds = menus ? menus['0'].childs || [] : [];
   const parents = [];
 
   parentIds.forEach(id => {
