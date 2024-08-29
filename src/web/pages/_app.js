@@ -6,13 +6,13 @@ import { LocalizationProvider } from '@mui/lab';
 import { toast } from 'react-toastify';
 import { useDispatch, useSelector } from 'react-redux';
 import AdapterDateFns from '@mui/lab/AdapterDateFns';
-import Login from 'pages/login';
 // import 'react-toastify/dist/ReactToastify.css';
 import 'styles/_common.scss';
 import { api, menuServices, userServices } from 'services';
 import { menuAction, userAction } from 'redux/actions';
 import { Backdrop, CircularProgress } from '@mui/material';
 import ToastifyStyle from 'styles/toastify';
+import { Login } from 'components/login';
 
 toast.configure({});
 
@@ -21,7 +21,8 @@ function App({ Component, pageProps }) {
 
   const [loading, setLoading] = useState(true);
 
-  const { is_login } = useSelector(state => state.user);
+  const { is_login, reloadAfterLogin } = useSelector(state => state.user);
+  console.log('is_login: ', is_login);
 
   useEffect(() => {
     userServices.validToken().then(async resp => {
@@ -39,11 +40,17 @@ function App({ Component, pageProps }) {
 
         dispatch(menuAction.getMenuCpanelSelf.success(null, getMenu.response));
       } else {
-        api.removeCache('token');
+        dispatch(userAction.logout.request({}));
       }
       setLoading(false);
     });
   }, []);
+
+  useEffect(() => {
+    if (reloadAfterLogin) {
+      location.reload();
+    }
+  }, [reloadAfterLogin]);
 
   if (loading) {
     return (
@@ -56,7 +63,8 @@ function App({ Component, pageProps }) {
     );
   }
 
-  if (!is_login) {
+  // chờ useEffect reloadAfterLogin hoạt động
+  if (!is_login || reloadAfterLogin) {
     return (
       <>
         <ToastifyStyle />

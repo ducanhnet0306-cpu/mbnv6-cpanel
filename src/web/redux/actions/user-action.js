@@ -2,6 +2,7 @@ import { action, createRequestTypes, utilAction } from '.';
 import { call, put, takeEvery } from '@redux-saga/core/effects';
 import { api, menuServices, userServices } from 'services';
 import { menuAction } from './menu-action';
+import { resources } from 'resources';
 
 export const userAction = {
   CLEAN_MESSAGE: 'USER_CLEAN_MESSAGE',
@@ -437,8 +438,18 @@ function* login(p) {
   if (success) {
     const token = response.access_token;
     api.addCache('token', token);
-    yield put(userAction.login.success(p, { token }));
-    yield call(actionsAfterLogin);
+
+    const validToken = yield call(userServices.validToken);
+
+    if (validToken.success && validToken.response?.is_cpanel) {
+      yield put(userAction.login.success(p, { token, reloadAfterLogin: true }));
+    } else if (validToken.response?.is_cpanel === false) {
+      yield put(
+        userAction.login.failure(p, { message: resources.auth.forbidden })
+      );
+    } else {
+      yield put(userAction.login.failure(p, response));
+    }
   } else {
     yield put(userAction.login.failure(p, response));
   }
@@ -450,7 +461,7 @@ function* logout() {
     api.removeCache('token');
     yield put(userAction.logout.success());
   } else {
-    yield put(userAction.logout.failure(p, response));
+    yield put(userAction.logout.failure({}, response));
   }
 }
 
