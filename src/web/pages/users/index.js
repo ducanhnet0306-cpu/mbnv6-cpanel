@@ -170,6 +170,11 @@ const CssText = styled.div`
   overflow-wrap: break-word;
 `;
 
+const LabelsModalRequired = {
+  full_name: 'Thiếu tên tài khoản do đó không thể đăng tin hộ được.',
+  phone: 'Thiếu số điện thoại do đó không thể đăng tin hộ được.'
+};
+
 const Account = () => {
   const [openFilterModal, setOpenFilterModal] = useState(false);
 
@@ -195,10 +200,16 @@ const Account = () => {
   const [userToChangeType, setUserToChangeType] = useState(null);
 
   const [open, setOpen] = useState(false);
-  const handleOpen = () => setOpen(true);
+
+  const handleOpen = async row => {
+    setLabelWarningModal(row);
+    setOpen(true);
+  };
   const handleClose = () => setOpen(false);
 
   const [openPhone, setOpenPhone] = useState(false);
+  const [labelModal, setLabelModal] = useState('');
+
   const handleOpenPhone = () => setOpenPhone(true);
   const handleClosePhone = () => setOpenPhone(false);
 
@@ -423,6 +434,16 @@ const Account = () => {
     handleSubmit(onFilterUsers)();
   };
 
+  const setLabelWarningModal = row => {
+    const { phone, full_name } = row;
+    if (!phone) {
+      setLabelModal(LabelsModalRequired['phone']);
+    }
+    if (!full_name) {
+      setLabelModal(LabelsModalRequired['full_name']);
+    }
+  };
+
   const buttonGroup = (row, changeUserTypeCallback) => {
     const { phone, is_agent, id, full_name, manage_by } = row;
 
@@ -501,15 +522,22 @@ const Account = () => {
     }
 
     if (full_name) {
-      buttons.push({
-        nameButton: 'Đăng tin',
-        isLink: true,
-        path: `${MUABAN_URL}/dang-tin#user_id=${row.id}`
-      });
+      if (!phone) {
+        buttons.push({
+          nameButton: 'Đăng tin',
+          onClick: async () => handleOpen(row)
+        });
+      } else {
+        buttons.push({
+          nameButton: 'Đăng tin',
+          isLink: true,
+          path: `${MUABAN_URL}/dang-tin#user_id=${row.id}`
+        });
+      }
     } else {
       buttons.push({
         nameButton: 'Đăng tin',
-        onClick: () => handleOpen()
+        onClick: () => handleOpen(row)
       });
     }
 
@@ -1142,13 +1170,11 @@ const Account = () => {
         onClose={onCloseChangeUserType}
       />
 
-      {/** Dialog thông báo khi không có full_name */}
+      {/** Dialog thông báo */}
       <Dialog open={open} onClose={handleClose}>
         <DialogTitle>Thông báo</DialogTitle>
         <DialogContent>
-          <DialogContentText>
-            Thiếu tên tài khoản do đó không thể đăng tin hộ được.
-          </DialogContentText>
+          <DialogContentText>{labelModal}</DialogContentText>
         </DialogContent>
         <DialogActions>
           <Button onClick={handleClose}>Thoát</Button>
