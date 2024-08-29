@@ -73,12 +73,11 @@ export const Login = () => {
     defaultValues
   });
 
-  // Effects.
-  // useEffect(() => {
-  //   router.push('/login');
-
-  //   return () => router.push('/');
-  // }, []);
+  useEffect(() => {
+    if (!is_login) {
+      router.push('/login');
+    }
+  }, []);
 
   useEffect(() => {
     if (message.content) {

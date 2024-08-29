@@ -13,20 +13,25 @@ import { menuAction, userAction } from 'redux/actions';
 import { Backdrop, CircularProgress } from '@mui/material';
 import ToastifyStyle from 'styles/toastify';
 import { Login } from 'components/login';
+import { useRouter } from 'next/router';
 
 toast.configure({});
 
 function App({ Component, pageProps }) {
   const dispatch = useDispatch();
+  const router = useRouter();
 
   const [loading, setLoading] = useState(true);
 
   const { is_login, reloadAfterLogin } = useSelector(state => state.user);
-  console.log('is_login: ', is_login);
 
   useEffect(() => {
     userServices.validToken().then(async resp => {
       if (resp && resp.success) {
+        if (router.asPath.startsWith('/login')) {
+          router.push('/');
+        }
+
         let token = api.getCache('token');
         dispatch(userAction.login.success({ token }));
         dispatch(userAction.self.success(null, resp.response));
