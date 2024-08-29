@@ -412,6 +412,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
       ? getUsernameById(item.updated_by)
       : item.user_id;
 
+  //check service type để hiển thị 'Loại dịch vụ'
   const showService = serviceType => {
     if (serviceType === nonService || serviceType === freeClassified) {
       return false;
