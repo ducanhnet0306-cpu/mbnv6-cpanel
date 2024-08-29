@@ -45,7 +45,7 @@ function App({ Component, pageProps }) {
 
         dispatch(menuAction.getMenuCpanelSelf.success(null, getMenu.response));
       } else {
-        dispatch(userAction.logout.request({}));
+        api.removeCache('token');
       }
       setLoading(false);
     });
