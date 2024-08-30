@@ -6,7 +6,6 @@ import {
   MSG_TYPES
 } from 'utils';
 import { cdn, userAction } from 'redux/actions';
-
 import { resources } from 'resources';
 
 const apiState = { loading: false, message: { ...DEFAULT_MSG }, result: null };
@@ -111,7 +110,8 @@ const initialState = {
   phoneValid: { loading: false, message: { ...DEFAULT_MSG } },
 
   updateLockState: { loading: false, message: { ...DEFAULT_MSG } },
-  updateUserCpanelCrmRole: { loading: false, message: { ...DEFAULT_MSG } }
+  updateUserCpanelCrmRole: { loading: false, message: { ...DEFAULT_MSG } },
+  reloadAfterLogin: false
 };
 const user = userAction;
 
@@ -129,12 +129,18 @@ function userReducer(state = initialState, action) {
         ...state,
         is_login: false,
         token: null,
-        message: { ...DEFAULT_MSG }
+        message: { ...DEFAULT_MSG },
+        reloadAfterLogin: false
       };
     }
     case user.login.SUCCESS: {
       const { token } = resp;
-      return { ...state, is_login: true, token };
+      return {
+        ...state,
+        is_login: true,
+        token,
+        reloadAfterLogin: resp.reloadAfterLogin
+      };
     }
     case user.login.FAILURE: {
       return {
