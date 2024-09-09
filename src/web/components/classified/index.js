@@ -38,7 +38,8 @@ import {
   Dialog,
   DialogTitle,
   DialogActions,
-  DialogContent
+  DialogContent,
+  IconButton
 } from '@mui/material';
 import { toast } from 'react-toastify';
 import { DateFilterForm } from 'components/common/date-filter';
@@ -66,6 +67,8 @@ import { useGetCityName, useIsMobile } from 'hooks';
 import RenderCardMobile from 'components/common/card-design';
 import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
 import FilterButton from 'components/common/filter-button';
+import ContentCopyIcon from '@mui/icons-material/ContentCopy';
+import { userServices } from 'services';
 
 const defaultSx = {
   width: 300,
@@ -203,6 +206,8 @@ const Classified = ({ isClassifiedWaitForReview }) => {
   const [openAdvancedFilter, setOpenAdvancedFilter] = useState(false);
   const [oldFilter, setOldFilter] = useState(null);
   const [oldRangeDate, setOldRangeDate] = useState(undefined);
+
+  const [phones, setPhones] = useState({});
 
   const { control, reset, handleSubmit, setValue, getValues, watch } = useForm({
     defaultValues,
@@ -428,6 +433,24 @@ const Classified = ({ isClassifiedWaitForReview }) => {
     }
   };
 
+  const onCopyPhone = async (id, classifiedId) => {
+    let findPhone = '';
+
+    if (!phones[classifiedId]) {
+      const resp = await userServices.getUserPhones({ id: id });
+
+      if (resp.success && resp.response.length > 0) {
+        findPhone = resp.response.find(p => p.is_default === true);
+      }
+      setPhones({ [classifiedId]: findPhone.phone, ...phones });
+      navigator.clipboard.writeText(findPhone.phone);
+      toast.success(`Đã sao chép số điện thoại ${findPhone.phone}`);
+    } else {
+      navigator.clipboard.writeText(phones[classifiedId]);
+      toast.success(`Đã sao chép số điện thoại ${phones[classifiedId]}`);
+    }
+  };
+
   const columns = [
     { label: 'STT', id: 'index', align: 'center', width: 10 },
     {
@@ -507,7 +530,26 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                     </Typography>
 
                     <Typography variant="subtitle2" color="gray">
-                      Tài khoản: {row.user_id}
+                      <Stack spacing={1} direction="row" alignItems="center">
+                        <span>Tài khoản: {row.user_id}</span>
+                        <div>
+                          <span
+                            style={{ color: 'blue', cursor: 'pointer' }}
+                            onClick={() => onCopyPhone(row.user_id, row.id)}
+                          >
+                            {phones[row.id] ? phones[row.id] : 'Copy SĐT'}
+                          </span>
+                          <IconButton
+                            onClick={() => onCopyPhone(row.user_id, row.id)}
+                            sx={{ padding: isMobile ? 0 : 1 }}
+                          >
+                            <ContentCopyIcon
+                              sx={{ color: 'blue' }}
+                              fontSize="small"
+                            />
+                          </IconButton>
+                        </div>
+                      </Stack>
                     </Typography>
 
                     <Typography variant="subtitle2" color="gray">
@@ -586,7 +628,26 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                     </Typography>
 
                     <Typography variant="subtitle2" color="gray">
-                      Tài khoản: {row.user_id}
+                      <Stack spacing={1} direction="row" alignItems="center">
+                        <span>Tài khoản: {row.user_id}</span>
+                        <div>
+                          <span
+                            style={{ color: 'blue', cursor: 'pointer' }}
+                            onClick={() => onCopyPhone(row.user_id, row.id)}
+                          >
+                            {phones[row.id] ? phones[row.id] : 'Copy SĐT'}
+                          </span>
+                          <IconButton
+                            onClick={() => onCopyPhone(row.user_id, row.id)}
+                            sx={{ padding: isMobile ? 0 : 1 }}
+                          >
+                            <ContentCopyIcon
+                              sx={{ color: 'blue' }}
+                              fontSize="small"
+                            />
+                          </IconButton>
+                        </div>
+                      </Stack>
                     </Typography>
 
                     <Typography variant="subtitle2" color="gray">
@@ -752,7 +813,26 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                 </Typography>
 
                 <Typography variant="subtitle2" color="gray">
-                  Tài khoản: {row.user_id}
+                  <Stack spacing={1} direction="row" alignItems="center">
+                    <span>Tài khoản: {row.user_id}</span>
+                    <div>
+                      <span
+                        style={{ color: 'blue', cursor: 'pointer' }}
+                        onClick={() => onCopyPhone(row.user_id, row.id)}
+                      >
+                        {phones[row.id] ? phones[row.id] : 'Copy SĐT'}
+                      </span>
+                      <IconButton
+                        onClick={() => onCopyPhone(row.user_id, row.id)}
+                        sx={{ padding: 1 }}
+                      >
+                        <ContentCopyIcon
+                          sx={{ color: 'blue' }}
+                          fontSize="small"
+                        />
+                      </IconButton>
+                    </div>
+                  </Stack>
                 </Typography>
 
                 <Typography variant="subtitle1" color="gray">
