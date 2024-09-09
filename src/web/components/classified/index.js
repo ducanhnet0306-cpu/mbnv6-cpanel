@@ -50,7 +50,8 @@ import {
   getStatus,
   getProcessState,
   getServices,
-  parseHashLocation
+  parseHashLocation,
+  copyToClipboard
 } from 'utils/util';
 import { tenDaysAgo } from 'components/common/date-filter/date';
 import {
@@ -443,10 +444,10 @@ const Classified = ({ isClassifiedWaitForReview }) => {
         findPhone = resp.response.find(p => p.is_default === true);
       }
       setPhones({ [classifiedId]: findPhone.phone, ...phones });
-      navigator.clipboard.writeText(findPhone.phone);
+      copyToClipboard(findPhone.phone);
       toast.success(`Đã sao chép số điện thoại ${findPhone.phone}`);
     } else {
-      navigator.clipboard.writeText(phones[classifiedId]);
+      copyToClipboard(phones[classifiedId]);
       toast.success(`Đã sao chép số điện thoại ${phones[classifiedId]}`);
     }
   };

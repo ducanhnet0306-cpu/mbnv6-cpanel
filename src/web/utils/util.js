@@ -391,3 +391,13 @@ export const getWeekAfter = dayCurrent => {
     sunday: getAfterDate(sunday)
   };
 };
+
+// Copy text
+export const copyToClipboard = value => {
+  const textArea = document.createElement('textarea');
+  textArea.value = value;
+  document.body.appendChild(textArea);
+  textArea.select();
+  document.execCommand('Copy');
+  textArea.remove();
+};
