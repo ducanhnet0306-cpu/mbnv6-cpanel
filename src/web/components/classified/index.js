@@ -88,6 +88,7 @@ const BC_data = [{ label: 'Danh sách tin' }];
 const BC_WaitForReview_data = [{ label: 'Tin chờ duyệt' }];
 const nonService = 2;
 const freeClassified = 3;
+const sourceIdVLN = 3;
 
 const schema = yup
   .object({
@@ -727,22 +728,21 @@ const Classified = ({ isClassifiedWaitForReview }) => {
             alignItems="center"
             justifyContent="flex-end"
           >
-            <a href={`${MUABAN_URL}/dang-tin#id=${id}`} target="_blank">
-              <CustomButton
-                sx={{ background: '#47B5FF' }}
-                content={<span>Sửa tin</span>}
-              />
-            </a>
+            <CustomButton
+              content={<span>Sửa tin</span>}
+              sx={{ background: '#47B5FF' }}
+              disabled={row.source_id === sourceIdVLN}
+              onClick={() => window.open(`${MUABAN_URL}/dang-tin#id=${id}`)}
+            />
 
-            <a
-              href={`${MUABAN_URL}/mua-dich-vu#classified_id=${row.id}`}
-              target="_blank"
-            >
-              <CustomButton
-                sx={{ background: '#47B5FF' }}
-                content={<span>Mua dịch vụ</span>}
-              />
-            </a>
+            <CustomButton
+              sx={{ background: '#47B5FF' }}
+              content={<span>Mua dịch vụ</span>}
+              disabled={row.source_id === sourceIdVLN}
+              onClick={() =>
+                window.open(`${MUABAN_URL}/mua-dich-vu#classified_id=${row.id}`)
+              }
+            />
 
             <SimpleButtonGroup
               buttonGroup={buttonGroup(row, clickShowPostTime, onUpdateService)}
@@ -929,22 +929,21 @@ const Classified = ({ isClassifiedWaitForReview }) => {
         const { id } = row;
         return (
           <Stack direction="row" spacing={2} alignItems="center">
-            <a href={`${MUABAN_URL}/dang-tin#id=${id}`} target="_blank">
-              <CustomButton
-                content={<span>Sửa tin</span>}
-                sx={{ background: '#47B5FF' }}
-              />
-            </a>
+            <CustomButton
+              content={<span>Sửa tin</span>}
+              sx={{ background: '#47B5FF' }}
+              disabled={row.source_id === sourceIdVLN}
+              onClick={() => window.open(`${MUABAN_URL}/dang-tin#id=${id}`)}
+            />
 
-            <a
-              href={`${MUABAN_URL}/mua-dich-vu#classified_id=${row.id}`}
-              target="_blank"
-            >
-              <CustomButton
-                sx={{ background: '#47B5FF' }}
-                content={<span>Mua dịch vụ</span>}
-              />
-            </a>
+            <CustomButton
+              sx={{ background: '#47B5FF' }}
+              content={<span>Mua dịch vụ</span>}
+              disabled={row.source_id === sourceIdVLN}
+              onClick={() =>
+                window.open(`${MUABAN_URL}/mua-dich-vu#classified_id=${row.id}`)
+              }
+            />
 
             <SimpleButtonGroup
               buttonGroup={buttonGroup(row, clickShowPostTime, onUpdateService)}
