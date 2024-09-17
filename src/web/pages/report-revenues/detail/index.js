@@ -1,5 +1,4 @@
 import { Page, BreadCrumb, Box } from 'components/layout/common';
-import { parse } from 'query-string';
 import { CollapseList, BackdropLoading } from 'components/common';
 import SimpleTable from 'components/common/simple-table-design';
 import { memo, useEffect, useMemo } from 'react';
@@ -21,7 +20,7 @@ import {
   TextField
 } from '@mui/material';
 import CustomButton from 'components/common/custom-button';
-import { stringify } from 'query-string';
+import { parse, stringify } from 'query-string';
 import { useRouter } from 'next/router';
 
 const defaultLimit = 20;
