@@ -10,6 +10,7 @@ import {
   BackdropLoading,
   CollapseList,
   CustomButton,
+  PhoneInput,
   SimpleTable
 } from 'components/common';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
@@ -89,7 +90,8 @@ const ReportPaymentDetail = () => {
       reportPaymentAction.getDetailReportPayment.request({
         user_id: parseInt(user_id),
         start_date: formatDateTime(start_date, dateOnlyFormat),
-        end_date: formatDateTime(end_date, dateOnlyFormat)
+        end_date: formatDateTime(end_date, dateOnlyFormat),
+        offset: 0
       })
     );
     reset({
@@ -129,7 +131,7 @@ const ReportPaymentDetail = () => {
   };
 
   const columns = [
-    { id: 'index', type: 'index', label: 'STT', minWidth: 70 },
+    { id: 'index', label: 'STT', minWidth: 70 },
     {
       id: 'phone',
       label: 'Số điện thoại',
@@ -214,12 +216,11 @@ const ReportPaymentDetail = () => {
             name="phone"
             control={control}
             render={({ field }) => (
-              <TextField
+              <PhoneInput
                 {...field}
-                sx={defaultSx}
-                id="phone"
                 label="Số điện thoại"
                 size={defaultSize}
+                sx={defaultSx}
               />
             )}
           />

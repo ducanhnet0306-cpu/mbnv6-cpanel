@@ -179,6 +179,7 @@ const ReportPayment = () => {
       id: 'total_payment',
       label: 'Tổng TT',
       align: 'center',
+      type: CellTypes.Money,
       minWidth: 120
     },
     {
@@ -191,18 +192,21 @@ const ReportPayment = () => {
       id: 'mb_payment',
       label: 'Tổng TT MBN',
       align: 'center',
+      type: CellTypes.Money,
       minWidth: 120
     },
     {
       id: 'mogi_payment',
       label: 'Tổng TT Mogi',
       align: 'center',
+      type: CellTypes.Money,
       minWidth: 120
     },
     {
       id: 'vln_payment',
       label: 'Tổng TT VLN',
       align: 'center',
+      type: CellTypes.Money,
       minWidth: 120
     }
   ];
