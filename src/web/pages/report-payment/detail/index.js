@@ -15,6 +15,7 @@ import {
 } from 'components/common';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
 import { V2Box } from 'components/v2/layout';
+import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { parse, stringify } from 'query-string';
 import React, { useEffect, useMemo } from 'react';
@@ -325,19 +326,24 @@ const ReportPaymentDetail = () => {
   };
 
   return (
-    <Page BreadcrumbRender={<BreadCrumb options={BC_data} />}>
-      <BackdropLoading loading={loading} />
-      {renderFilter()}
-      {totals && (
-        <Box
-          fullWidth
-          style={{ marginBottom: 10, overflow: 'visible', marginTop: 10 }}
-        >
-          <RenderTableTotal result={totals} />
-        </Box>
-      )}
-      {items && items.length > 0 && <> {renderTable()}</>}
-    </Page>
+    <>
+      <Head>
+        <title>Thống kê thanh toán sale</title>
+      </Head>
+      <Page BreadcrumbRender={<BreadCrumb options={BC_data} />}>
+        <BackdropLoading loading={loading} />
+        {renderFilter()}
+        {totals && (
+          <Box
+            fullWidth
+            style={{ marginBottom: 10, overflow: 'visible', marginTop: 10 }}
+          >
+            <RenderTableTotal result={totals} />
+          </Box>
+        )}
+        {items && items.length > 0 && <> {renderTable()}</>}
+      </Page>
+    </>
   );
 };
 
