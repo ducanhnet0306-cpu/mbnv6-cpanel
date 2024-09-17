@@ -12,6 +12,7 @@ export const depositAction = {
   getPaygates: { ...createRequestTypes('DEPOSIT_GET_PAYGATES') },
   bankDeposit: { ...createRequestTypes('DEPOSIT_BANK_DEPOSIT') },
   walletDeposit: { ...createRequestTypes('DEPOSIT_WALLET_DEPOSIT') },
+  getDepositLevel: { ...createRequestTypes('DEPOSIT_GET_DEPOSIT_LEVEL') },
 
   saga: {
     *watchAll() {
@@ -20,7 +21,8 @@ export const depositAction = {
         saga.watchCashDeposit,
         saga.watchBankDeposit,
         saga.watchWalletDeposit,
-        saga.watchGetPaygates
+        saga.watchGetPaygates,
+        saga.watchGetDepositLevel
       ];
       yield utilAction.watchAll(items);
     },
@@ -39,6 +41,10 @@ export const depositAction = {
 
     *watchGetPaygates() {
       yield takeEvery(depositAction.getPaygates.REQUEST, getPaygates);
+    },
+
+    *watchGetDepositLevel() {
+      yield takeEvery(depositAction.getDepositLevel.REQUEST, getDepositLevel);
     }
   }
 };
@@ -61,4 +67,9 @@ const getPaygates = utilAction.bind(
 const walletDeposit = utilAction.bind(
   depositAction.walletDeposit,
   depositServices.walletDeposit
+);
+
+const getDepositLevel = utilAction.bind(
+  depositAction.getDepositLevel,
+  depositServices.getDepositLevel
 );

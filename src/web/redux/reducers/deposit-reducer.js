@@ -5,7 +5,8 @@ const initialState = {
   loading: false,
   tran: undefined,
   message: DEFAULT_MSG,
-  getPaygates: { paygates: [], message: { ...DEFAULT_MSG } }
+  getPaygates: { paygates: [], message: { ...DEFAULT_MSG } },
+  getDepositLevel: { depositLevel: [], message: { ...DEFAULT_MSG } }
 };
 
 export default function depositReducer(state = initialState, action) {
@@ -91,6 +92,28 @@ export default function depositReducer(state = initialState, action) {
         ...state,
         getPaygates: {
           ...state.getPaygates,
+          message: { type: MSG_TYPES.ERROR, content: action.error?.message }
+        }
+      };
+
+    // Get deposit level
+    case depositAction.getDepositLevel.REQUEST:
+      return {
+        ...state,
+        getDepositLevel: { depositLevel: [], message: { ...DEFAULT_MSG } }
+      };
+
+    case depositAction.getDepositLevel.SUCCESS:
+      return {
+        ...state,
+        getDepositLevel: { ...state.getDepositLevel, depositLevel: resp }
+      };
+
+    case depositAction.getDepositLevel.FAILURE:
+      return {
+        ...state,
+        getDepositLevel: {
+          ...state.getDepositLevel,
           message: { type: MSG_TYPES.ERROR, content: action.error?.message }
         }
       };
