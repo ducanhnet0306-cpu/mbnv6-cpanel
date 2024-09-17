@@ -87,3 +87,4 @@ export * from './jobseeker-action';
 export * from './jobseeker-review-action';
 export * from './loyalty-statistic-action';
 export * from './sale-task-statistics';
+export * from './report-payment-action';

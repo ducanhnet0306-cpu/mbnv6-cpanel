@@ -323,7 +323,8 @@ export const FilterKeys = {
   MessageGroups: 'message-groups',
   RecruiterCredits: 'recruiter-credit',
   Categories: 'categories',
-  SaleTaskStatistics: 'sale-task-statistics'
+  SaleTaskStatistics: 'sale-task-statistics',
+  ReportPayment: 'report-payment'
 };
 
 export const PromotionType = {
