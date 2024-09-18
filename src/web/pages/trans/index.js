@@ -6,7 +6,9 @@ import {
   MenuItem,
   Autocomplete,
   FormControl,
-  Dialog
+  Dialog,
+  Typography,
+  IconButton
 } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { stringify } from 'query-string';
@@ -31,7 +33,8 @@ import {
   getTranTypes,
   websites,
   defaultDateTimeFormat,
-  parseHashLocation
+  parseHashLocation,
+  copyToClipboard
 } from 'utils';
 import { toast } from 'react-toastify';
 import GetTransaction from './details';
@@ -42,6 +45,7 @@ import { Close } from '@mui/icons-material';
 import { useIsMobile } from 'hooks';
 import Head from 'next/head';
 import { thirtyDaysAgo } from 'components/common/date-filter/date';
+import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 
 const defaultLimit = 20;
 
@@ -102,7 +106,7 @@ const renderTranType = tranTypeId => {
 
 const defaultRangeDate = {
   error: false,
-  keyDate: DATE_RANGE_TYPES.THIRTY_DAYS,
+  keyDate: DATE_RANGE_TYPES.WEEK_CURRENT,
   beginDate: formatDateTime(thirtyDaysAgo, dateOnlyFormat), // Ngày default cho ô Ngày bắt đầu
   endDate: formatDateTime(new Date(), dateOnlyFormat) // Ngày default cho ô Ngày ngày kết thúc
 };
@@ -117,7 +121,7 @@ const defaultValues = {
   date_type: dateTypes[0].value,
   start_date: '',
   end_date: '',
-  key_date: DATE_RANGE_TYPES.THIRTY_DAYS,
+  key_date: DATE_RANGE_TYPES.WEEK_CURRENT,
   manage_data: { manage_id: NaN },
   site_id: websites[0].value
 };
@@ -311,6 +315,11 @@ const GetTransactions = () => {
     setOldRangeDate(undefined);
   };
 
+  const onCopy = item => {
+    copyToClipboard(item);
+    toast.success('Copy thành công!');
+  };
+
   const RenderPayment = ({ item }) => {
     const date = formatDateTime(item?.bank_date, defaultDateTimeFormat);
     return (
@@ -353,7 +362,43 @@ const GetTransactions = () => {
       {
         label: 'Mã GD',
         id: 'code',
-        minWidth: 50
+        minWidth: 50,
+        render: row => (
+          <Stack spacing={1} direction="row" alignItems="center">
+            <Typography
+              component="span"
+              onClick={() => handleShow(row.id)}
+              sx={{
+                fontSize: '12px',
+                cursor: 'pointer',
+                color: 'blue',
+                textDecoration: 'underline'
+              }}
+            >
+              {row.code}
+            </Typography>
+            <IconButton
+              onClick={() => onCopy(row.code)}
+              sx={{ padding: isMobile ? 0 : 1 }}
+            >
+              <ContentCopyIcon sx={{ color: 'blue' }} fontSize="small" />
+            </IconButton>
+          </Stack>
+        )
+      },
+      {
+        label: 'Số tiền',
+        id: 'total',
+        minWidth: 100,
+        render: (row, index) => {
+          return renderAmount(row.amount, row.bonus);
+        }
+      },
+      {
+        label: 'Loại GD',
+        id: 'tran_type_id',
+        minWidth: 50,
+        render: (row, index) => renderTranType(row.tran_type_id)
       },
       {
         label: 'Ngày GD',
@@ -362,10 +407,14 @@ const GetTransactions = () => {
         type: 'datetime'
       },
       {
-        label: 'Loại GD',
-        id: 'tran_type_id',
-        minWidth: 50,
-        render: (row, index) => renderTranType(row.tran_type_id)
+        label: 'Mã HĐ',
+        id: 'invoice_code',
+        minWidth: 50
+      },
+      {
+        label: 'Thụ hưởng',
+        id: 'commission_by',
+        minWidth: 50
       },
       {
         label: 'Từ TK đến TK',
@@ -380,38 +429,11 @@ const GetTransactions = () => {
         )
       },
       {
-        label: 'Mã HĐ',
-        id: 'invoice_code',
-        minWidth: 50
-      },
-      {
         label: 'Cổng thanh toán',
         id: 'paygate_name',
         minWidth: 100,
         render: item => {
           return <RenderPayment item={item} />;
-        }
-      },
-      {
-        label: 'Thụ hưởng',
-        id: 'commission_by',
-        minWidth: 50
-      },
-      {
-        label: 'Số tiền',
-        id: 'total',
-        minWidth: 100,
-        render: (row, index) => {
-          return renderAmount(row.amount, row.bonus);
-        }
-      },
-      {
-        id: 'function',
-        label: 'Thao tác',
-        minWidth: 50,
-        align: 'right',
-        render: (row, index) => {
-          return actions(row.id);
         }
       }
     ];

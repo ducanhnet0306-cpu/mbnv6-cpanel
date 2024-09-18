@@ -62,7 +62,9 @@ const GetTransaction = ({ isOpen = false, id = 0 }) => {
     },
     { title: 'Diễn giải', content: result?.description, bigText: true },
     { title: 'Đã xuất VAT', content: result?.is_vat },
-    { title: 'Đã hoàn tiền', content: result?.is_refunded }
+    { title: 'Đã hoàn tiền', content: result?.is_refunded },
+    { title: 'Điểm thưởng', content: result?.points },
+    { title: 'TK nhận điểm', content: result?.user_get_point_id }
   ];
 
   const RightTopItems = [
