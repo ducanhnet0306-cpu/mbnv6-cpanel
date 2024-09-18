@@ -784,8 +784,8 @@ const Seos = () => {
   };
 
   const onClickAddTag = () => {
-    const { page_id, city_id, district_id, category_id } = getValues();
-    setAddSeoTagParams({ page_id, category_id, city_id, district_id });
+    const { page_id, city_id, district_id, category_id, site_id } = getValues();
+    setAddSeoTagParams({ page_id, category_id, city_id, district_id, site_id });
     setShowAddSeoTag(true);
   };
 
