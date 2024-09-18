@@ -100,13 +100,15 @@ export default function depositReducer(state = initialState, action) {
     case depositAction.getDepositLevel.REQUEST:
       return {
         ...state,
-        getDepositLevel: { depositLevel: [], message: { ...DEFAULT_MSG } }
+        getDepositLevel: { depositLevel: [], message: { ...DEFAULT_MSG } },
+        loading: true
       };
 
     case depositAction.getDepositLevel.SUCCESS:
       return {
         ...state,
-        getDepositLevel: { ...state.getDepositLevel, depositLevel: resp }
+        getDepositLevel: { ...state.getDepositLevel, depositLevel: resp },
+        loading: false
       };
 
     case depositAction.getDepositLevel.FAILURE:
@@ -115,7 +117,8 @@ export default function depositReducer(state = initialState, action) {
         getDepositLevel: {
           ...state.getDepositLevel,
           message: { type: MSG_TYPES.ERROR, content: action.error?.message }
-        }
+        },
+        loading: false
       };
 
     default:

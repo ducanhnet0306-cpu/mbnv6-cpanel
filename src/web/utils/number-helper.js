@@ -6,6 +6,15 @@ export const formatCurrency = (num, precision = 0) =>
     maximumFractionDigits: precision
   }).format(num);
 
+export const formatPercentage = (num, precision = 0) => {
+  const res = Number(num / 100).toLocaleString(undefined, {
+    style: 'percent',
+    minimumFractionDigits: 0
+  });
+
+  return res;
+};
+
 export const formatOnlyNumber = (num, precision = 0) =>
   new Intl.NumberFormat('vi-VN', {
     minimumFractionDigits: precision,
