@@ -166,16 +166,8 @@ const InvoiceDetails = ({ isModal = false, invoiceId = 0 }) => {
                   <ItemCompact>
                     {item.displayNormal === true && invoice[item.typeName]}
 
-                    {item.typeName === 'manage_by'
-                      ? invoice[item.typeName] > 0
-                        ? getUsernameById(invoice[item.typeName])
-                        : ''
-                      : ''}
                     {item.typeName === 'paygate_id' &&
-                    paygates.find(p => p.id == invoice[item.typeName]) !==
-                      undefined
-                      ? paygates.find(p => p.id == invoice[item.typeName]).name
-                      : ''}
+                      paygates.find(p => p.id == invoice[item.typeName])?.name}
 
                     {item.isMoney !== undefined &&
                       item.isMoney === true &&
