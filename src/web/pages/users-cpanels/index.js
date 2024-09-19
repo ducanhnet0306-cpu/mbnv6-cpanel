@@ -119,7 +119,7 @@ export default function UsersCpanels() {
     if (!loading && type) {
       toast.error(message);
     }
-  }, [getRoles.loading]);
+  }, [getRoles.message]);
 
   // Handle error of getCpanels action
   useEffect(() => {

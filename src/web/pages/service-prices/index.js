@@ -1,14 +1,19 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/router';
 import { useDispatch, useSelector } from 'react-redux';
-import { serviceAction, servicePriceAction } from 'redux/actions';
+import {
+  serviceAction,
+  servicePriceAction,
+  userCpanelAction
+} from 'redux/actions';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
 import {
   FormControl,
   InputLabel,
   MenuItem,
   Select,
-  Stack
+  Stack,
+  TextField
 } from '@mui/material';
 import { parse, stringify } from 'query-string';
 import SimpleTable from 'components/common/simple-table-design';
@@ -16,7 +21,11 @@ import { useGetUsernameById } from 'hooks';
 import CustomButton from 'components/common/custom-button';
 import { toast } from 'react-toastify';
 import { BackdropLoading, Confirmation } from 'components/common';
-import { CellTypes } from 'utils';
+import { CellTypes, defaultDateTimeFormat } from 'utils';
+import { DateTimePicker } from '@mui/lab';
+
+const defaultSize = 'small';
+const defaultSx = { width: '200px', background: 'white' };
 
 const ServicePrices = () => {
   // Init.
@@ -25,16 +34,24 @@ const ServicePrices = () => {
   const [serviceId, setServiceId] = useState(0);
   const [openConfirmation, setOpenConfirmation] = useState(false);
   const [idToDelete, setIdToDelete] = useState(null);
+  const [date, setDate] = useState(new Date());
   // Get data.
-  const { servicePricesByServiceId, updateState, message, refesh } =
-    useSelector(state => state.servicePrice);
+  const {
+    servicePricesByServiceId,
+    updateState,
+    message,
+    refesh,
+    loading,
+    serviceCacheInterval: { loading: cacheIntervalLoading, resultCacheInterval }
+  } = useSelector(state => state.servicePrice);
   const { loading: getting, result } = servicePricesByServiceId;
   const { loading: updating, message: resultOfUpdate } = updateState;
+  const { getRoles } = useSelector(x => x.userCpanel);
+  const { result: roleList } = getRoles;
 
   const { allServices: servicePackages } = useSelector(s => s.service);
 
   // Handle page.
-
   useEffect(() => {
     if (location.hash) {
       let { id } = parse(location.hash);
@@ -42,6 +59,10 @@ const ServicePrices = () => {
     } else {
       setServiceId(servicePackages[0]?.id || 0);
     }
+  }, []);
+
+  useEffect(() => {
+    dispatch(servicePriceAction.getServiceCacheInterval.request());
   }, []);
 
   useEffect(() => {
@@ -90,6 +111,24 @@ const ServicePrices = () => {
     }
   }, [refesh]);
 
+  useEffect(() => {
+    dispatch(userCpanelAction.getRoles.request());
+
+    return () => dispatch(userCpanelAction.resetState);
+  }, []);
+
+  // Handle error of getRoles action
+  useEffect(() => {
+    const {
+      message: { type, content },
+      loading
+    } = getRoles;
+    if (!loading && type) {
+      toast(content, { type });
+      dispatch(servicePriceAction.clearAllMessage());
+    }
+  }, [getRoles.message]);
+
   const onDelete = id => {
     setOpenConfirmation(true);
     setIdToDelete(id);
@@ -101,6 +140,11 @@ const ServicePrices = () => {
   const onCancelDelete = () => {
     setOpenConfirmation(false);
     setIdToDelete(null);
+  };
+  const handleClearCache = () => {
+    dispatch(
+      servicePriceAction.clearCacheServicePrice.request({ start_date: date })
+    );
   };
   // Setup Table.
   const getUserName = useGetUsernameById();
@@ -166,14 +210,39 @@ const ServicePrices = () => {
     ];
   });
 
+  // Loading initial
+  if (getRoles.loading || !roleList) {
+    return <BackdropLoading loading={getRoles.loading} />;
+  }
+
   return (
     <Page BreadcrumbRender={<BreadCrumb options={[{ label: 'Bảng giá' }]} />}>
-      <CustomButton
-        theme="buttonCreateSm"
-        onClick={() => router.push(`/service-prices/add#id=${serviceId}`)}
-        content="Thêm mới"
-        sx={{ mb: '10px' }}
-      />
+      <Stack direction="row" mb={1} spacing={2}>
+        <DateTimePicker
+          label="Chọn ngày"
+          value={date}
+          onChange={newValue => setDate(newValue)}
+          inputFormat={defaultDateTimeFormat}
+          renderInput={params => (
+            <TextField {...params} size={defaultSize} sx={defaultSx} />
+          )}
+        />
+        <CustomButton onClick={handleClearCache} content="Clear cache" />
+        {resultCacheInterval && (
+          <TextField
+            size={defaultSize}
+            sx={defaultSx}
+            value={`VD: ${resultCacheInterval}`}
+            inputProps={{ readOnly: true }}
+          />
+        )}
+
+        <CustomButton
+          theme="buttonCreateSm"
+          onClick={() => router.push(`/service-prices/add#id=${serviceId}`)}
+          content="Thêm mới"
+        />
+      </Stack>
 
       <Box fullWidth>
         <FormControl fullWidth size="small">
@@ -193,7 +262,9 @@ const ServicePrices = () => {
         </FormControl>
       </Box>
 
-      <BackdropLoading loading={getting || updating} />
+      <BackdropLoading
+        loading={getting || updating || cacheIntervalLoading || loading}
+      />
 
       <Box
         fullWidth

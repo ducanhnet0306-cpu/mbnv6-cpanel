@@ -10,13 +10,15 @@ const initialState = {
   servicePricesByServiceId: apiState,
   servicePrice: apiState,
   message: defaultMessage,
+  loading: false,
 
   // state of update
   updateState: {
     message: defaultMessage,
     loading: false
   },
-  refesh: false
+  refesh: false,
+  serviceCacheInterval: apiState
 };
 
 export function servicePriceReducer(state = initialState, action) {
@@ -190,6 +192,61 @@ export function servicePriceReducer(state = initialState, action) {
         }
       };
     }
+    // clear cache
+    case servicePriceAction.clearCacheServicePrice.REQUEST:
+      return {
+        ...state,
+        loading: true
+      };
+    case servicePriceAction.clearCacheServicePrice.SUCCESS:
+      return {
+        ...state,
+        loading: false,
+        message: {
+          type: MSG_TYPES.SUCCESS,
+          content: response?.message
+        }
+      };
+    case servicePriceAction.clearCacheServicePrice.FAILURE:
+      return {
+        ...state,
+        loading: false,
+        message: {
+          type: MSG_TYPES.ERROR,
+          content: error?.message
+        }
+      };
+
+    // Get service cache interval
+    case servicePriceAction.getServiceCacheInterval.REQUEST:
+      return {
+        ...state,
+        serviceCacheInterval: {
+          ...state.serviceCacheInterval,
+          loading: true
+        }
+      };
+    case servicePriceAction.getServiceCacheInterval.SUCCESS:
+      return {
+        ...state,
+        serviceCacheInterval: {
+          ...state.serviceCacheInterval,
+          loading: false,
+          result: response
+        }
+      };
+    case servicePriceAction.getServiceCacheInterval.FAILURE:
+      return {
+        ...state,
+        serviceCacheInterval: {
+          ...state.serviceCacheInterval,
+          loading: false
+        },
+        message: {
+          type: MSG_TYPES.ERROR,
+          content: error?.message
+        }
+      };
     // Clear message.
     case servicePriceAction.CLEAR_ALL_MESSAGE: {
       return {
