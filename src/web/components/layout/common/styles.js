@@ -1,5 +1,6 @@
 import { Collapse } from '@mui/material';
 import styled, { css } from 'styled-components';
+import { device } from 'styles/break-points';
 
 const LayoutHorizontal = styled.div`
   display: flex;
@@ -50,6 +51,10 @@ const MainContent = styled.div`
   overflow: auto;
   padding: 8px 20px 20px 20px;
   background-color: #f9f9f9;
+
+  ${device.down.md`
+    padding: 8px;
+  `}
 `;
 
 const Text = styled.div`

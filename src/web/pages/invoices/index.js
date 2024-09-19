@@ -2,7 +2,8 @@ import {
   dateOnlyFormat,
   DATE_RANGE_TYPES,
   DeviceWidth,
-  formatDateTime
+  formatDateTime,
+  copyToClipboard
 } from 'utils';
 import { useDispatch, useSelector } from 'react-redux';
 import {
@@ -12,7 +13,7 @@ import {
   NVCSSelection,
   SimpleTable
 } from 'components/common';
-import router, { useRouter } from 'next/router';
+import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import { parse, stringify } from 'query-string';
 import { invoiceAction, paygateAction } from 'redux/actions';
@@ -27,7 +28,9 @@ import {
   TextField,
   useMediaQuery,
   Dialog,
-  Checkbox
+  Checkbox,
+  Typography,
+  IconButton
 } from '@mui/material';
 import { useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -38,13 +41,14 @@ import { tenDaysAgo } from 'components/common/date-filter/date';
 import InvoiceDetails from './details';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
 import { Close } from '@mui/icons-material';
-import { invoiceServices, serviceServices } from 'services';
+import { serviceServices } from 'services';
+import ContentCopyIcon from '@mui/icons-material/ContentCopy';
+import Link from 'next/link';
 
 const defaultSize = 'small';
 const defaultWidth = { width: 200 };
 const defaultLimit = 20;
 const defaultSxForMobile = { width: 180 };
-const defaultSx = { width: '100%', background: 'white' };
 
 const schema = yup
   .object({
@@ -113,6 +117,7 @@ const softTypes = [
     label: 'Số tiền'
   }
 ];
+
 const invoiceStatus = [
   {
     value: 1,
@@ -124,39 +129,59 @@ const invoiceStatus = [
   }
 ];
 
-// Render.
-const renderShowDetails = (item, handleModal) => {
-  const { id } = item;
-  return (
-    <Stack direction="row" spacing={2} justifyContent="flex-end">
-      <CustomButton
-        content="Thanh toán"
-        onClick={() => {
-          router.push(
-            {
-              pathname: '/invoices/details',
-              hash: stringify({ id: id })
-            },
-            null,
-            { shallow: true }
-          );
-        }}
-      />
-      <CustomButton content="Chi tiết" onClick={() => handleModal(id)} />
-    </Stack>
-  );
+const onCopyCode = content => {
+  copyToClipboard(content);
+  toast.success(`Đã sao chép mã hóa đơn: "${content}"`);
 };
 
-const columns = (paygates, handleModal) => [
+const renderCode = (row, callback) => (
+  <Typography variant="subtitle2" sx={{ color: '#1976d2' }} noWrap>
+    <span style={{ cursor: 'pointer' }} onClick={() => callback(row)}>
+      {row.code}{' '}
+    </span>
+    <IconButton onClick={() => onCopyCode(row.code)} sx={{ padding: '4px' }}>
+      <ContentCopyIcon sx={{ color: '#1976d2' }} fontSize="small" />
+    </IconButton>
+  </Typography>
+);
+
+const renderPaymentDate = row =>
+  row.is_paid ? (
+    <>{formatDateTime(row.payment_date)}</>
+  ) : (
+    <Link href={`/invoices/details#id=${row.id}`}>
+      <a style={{ color: '#1976d2' }}>Thanh toán</a>
+    </Link>
+  );
+
+const columns = (paygates, onOpenDetail) => [
   {
     label: 'Stt',
     id: 'index',
     type: 'index',
-    minWidth: 70
+    minWidth: 20
   },
   {
     label: 'Mã hóa đơn',
     id: 'code',
+    minWidth: 70,
+    render: row => renderCode(row, onOpenDetail)
+  },
+  {
+    label: 'Số tiền',
+    id: 'amount',
+    minWidth: 70,
+    type: 'money',
+    align: 'right'
+  },
+  {
+    label: 'Số ngày',
+    id: 'quantity',
+    minWidth: 50
+  },
+  {
+    label: 'Loại dịch vụ',
+    id: 'service_name',
     minWidth: 70
   },
   {
@@ -165,11 +190,26 @@ const columns = (paygates, handleModal) => [
     minWidth: 70
   },
   {
-    label: 'Số tiền',
-    id: 'amount',
+    label: 'Tài khoản',
+    id: 'user_name',
+    minWidth: 70
+  },
+  {
+    label: 'NVCS',
+    id: 'manage_name',
+    minWidth: 70
+  },
+  {
+    label: 'Ngày tạo',
+    id: 'created',
     minWidth: 70,
-    type: 'money',
-    align: 'left'
+    type: 'datetime'
+  },
+  {
+    label: 'Ngày thanh toán',
+    id: 'payment_date',
+    minWidth: 70,
+    render: row => renderPaymentDate(row)
   },
   {
     label: 'Cổng thanh toán',
@@ -182,35 +222,12 @@ const columns = (paygates, handleModal) => [
           : ''}
       </>
     )
-  },
-  {
-    label: 'Ngày tạo',
-    id: 'created',
-    minWidth: 70,
-    type: 'datetime'
-  },
-  {
-    label: 'Ngày thanh toán',
-    id: 'payment_date',
-    minWidth: 70,
-    type: 'datetime'
-  },
-  {
-    label: 'Dịch vụ',
-    id: 'service_name',
-    minWidth: 70
-  },
-  {
-    id: 'actions',
-    align: 'right',
-    label: 'Thao tác',
-    render: item => renderShowDetails(item, handleModal)
   }
 ];
 
 const defaultRangeDate = {
   error: false,
-  keyDate: DATE_RANGE_TYPES.TEN_DAYS,
+  keyDate: DATE_RANGE_TYPES.WEEK_CURRENT,
   beginDate: formatDateTime(tenDaysAgo, dateOnlyFormat), // Ngày default cho ô Ngày bắt đầu
   endDate: formatDateTime(new Date(), dateOnlyFormat) // Ngày default cho ô Ngày ngày kết thúc
 };
@@ -228,7 +245,8 @@ const defaultValues = {
   invoice_status: 0,
   service_id: 0,
   sort_type: 'default',
-  order_asc: false
+  order_asc: false,
+  offset: 0
 };
 
 const Invoices = () => {
@@ -403,9 +421,9 @@ const Invoices = () => {
   }
 
   // handle modal invoice detail
-  const handleModal = id => {
+  const openDetail = row => {
     setOpenModal(true);
-    setInvoiceIdForModal(id);
+    setInvoiceIdForModal(row.id);
   };
 
   // handle modal
@@ -718,6 +736,7 @@ const Invoices = () => {
       </Stack>
     );
   };
+
   return (
     <>
       <Head>
@@ -819,7 +838,7 @@ const Invoices = () => {
       >
         <SimpleTable
           total={total}
-          columns={columns(paygates, handleModal)}
+          columns={columns(paygates, openDetail)}
           rows={items || []}
           page={1 + Math.floor(getValues('offset') / defaultLimit)}
           count={Math.ceil(total / defaultLimit)}
