@@ -5,7 +5,7 @@ import {
   DateFilterForm,
   SimpleTable
 } from 'components/common';
-import { tenDaysAgo } from 'components/common/date-filter/date';
+import { thirtyDaysAgo } from 'components/common/date-filter/date';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
 import { useIsMobile } from 'hooks';
 import Head from 'next/head';
@@ -26,8 +26,8 @@ const defaultSize = 'small';
 
 const defaultRangeDate = {
   error: false,
-  keyDate: DATE_RANGE_TYPES.FROM_TO,
-  beginDate: formatDateTime(new Date(tenDaysAgo), dateOnlyFormat),
+  keyDate: DATE_RANGE_TYPES.THIRTY_DAYS,
+  beginDate: formatDateTime(new Date(thirtyDaysAgo), dateOnlyFormat),
   endDate: formatDateTime(new Date(), dateOnlyFormat)
 };
 
@@ -60,7 +60,7 @@ const DepositLevel = () => {
     loading
   } = useSelector(state => state.deposit);
 
-  const { reset, getValues, setValue, watch } = useForm({
+  const { getValues, setValue } = useForm({
     defaultValues: defaultValues,
     mode: 'onBlur'
   });
@@ -78,7 +78,7 @@ const DepositLevel = () => {
 
   useEffect(() => {
     const params = getValues();
-    dispatch(depositAction.getDepositLevel.request(params));
+    fetchData(params);
   }, []);
 
   //------------------------Functions-----------------------------
@@ -143,6 +143,11 @@ const DepositLevel = () => {
 
   const handleFilter = () => {
     const params = getValues();
+    fetchData(params);
+  };
+
+  const fetchData = params => {
+    delete params.key_date;
     dispatch(depositAction.getDepositLevel.request(params));
   };
 

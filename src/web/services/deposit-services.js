@@ -11,5 +11,5 @@ export const depositServices = {
   walletDeposit: p => usePrivateApi().post('deposits/wallet', p),
   getPaygates: p => usePrivateApi().get(`paygates/by-source/${p.source_id}`),
   getDepositLevel: p =>
-    usePrivateApi().get(`reports/deposit-level-statistic/${stringify(p)}`)
+    usePrivateApi().get(`reports/deposit-level-statistic?${stringify(p)}`)
 };
