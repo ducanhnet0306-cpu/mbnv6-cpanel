@@ -42,10 +42,12 @@ const ServicePrices = () => {
     message,
     refesh,
     loading,
-    serviceCacheInterval: { loading: cacheIntervalLoading, resultCacheInterval }
+    serviceCacheInterval
   } = useSelector(state => state.servicePrice);
   const { loading: getting, result } = servicePricesByServiceId;
   const { loading: updating, message: resultOfUpdate } = updateState;
+  const { loading: cacheIntervalLoading, resultCacheInterval } =
+    serviceCacheInterval;
   const { getRoles } = useSelector(x => x.userCpanel);
   const { result: roleList } = getRoles;
 
