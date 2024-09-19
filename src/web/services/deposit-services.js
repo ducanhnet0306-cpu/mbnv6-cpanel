@@ -1,3 +1,4 @@
+import { stringify } from 'query-string';
 import { useApi } from './api';
 
 const WALLET_API_URL = process.env.MBNV6_API_URL + '/wallet/v1/';
@@ -9,5 +10,6 @@ export const depositServices = {
   bankDeposit: p => usePrivateApi().post('deposits/bank', p),
   walletDeposit: p => usePrivateApi().post('deposits/wallet', p),
   getPaygates: p => usePrivateApi().get(`paygates/by-source/${p.source_id}`),
-  getDepositLevel: p => usePrivateApi().get('reports/deposit-level-statistic')
+  getDepositLevel: p =>
+    usePrivateApi().get(`reports/deposit-level-statistic?${stringify(p)}`)
 };
