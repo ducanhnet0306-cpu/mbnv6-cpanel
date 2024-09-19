@@ -12,13 +12,13 @@ import Head from 'next/head';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
-import { depositAction } from 'redux/actions';
+import { toast } from 'react-toastify';
+import { depositAction, userCpanelAction } from 'redux/actions';
 import {
   DATE_RANGE_TYPES,
   dateOnlyFormat,
   formatDateTime,
-  formatOnlyNumber,
-  formatPercentage
+  formatOnlyNumber
 } from 'utils';
 
 const defaultSx = { width: 250, background: 'white' };
@@ -59,6 +59,8 @@ const DepositLevel = () => {
     getDepositLevel: { depositLevel, message },
     loading
   } = useSelector(state => state.deposit);
+  const { getRoles } = useSelector(x => x.userCpanel);
+  const { result: roleList } = getRoles;
 
   const { getValues, setValue } = useForm({
     defaultValues: defaultValues,
@@ -80,6 +82,23 @@ const DepositLevel = () => {
     const params = getValues();
     fetchData(params);
   }, []);
+
+  useEffect(() => {
+    dispatch(userCpanelAction.getRoles.request());
+
+    return () => dispatch(userCpanelAction.resetState);
+  }, []);
+
+  // Handle error of getRoles action
+  useEffect(() => {
+    const {
+      message: { type, message },
+      loading
+    } = getRoles;
+    if (!loading && type) {
+      toast.error(message);
+    }
+  }, [getRoles.message]);
 
   //------------------------Functions-----------------------------
   const columns = [
@@ -104,8 +123,8 @@ const DepositLevel = () => {
       id: 'percentage',
       label: '%',
       width: 70,
-      format: formatPercentage,
-      align: 'right'
+      align: 'right',
+      render: row => <>{row.percentage}%</>
     }
   ];
 
@@ -175,6 +194,11 @@ const DepositLevel = () => {
       />
     </Stack>
   );
+
+  // Loading initial
+  if (getRoles.loading || !roleList) {
+    return <BackdropLoading loading={getRoles.loading} />;
+  }
 
   return (
     <>
