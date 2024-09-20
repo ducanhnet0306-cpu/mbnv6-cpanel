@@ -102,8 +102,8 @@ export const initialState = {
       {
         id: 10,
         name: 'NVCS',
-        typeName: 'manage_by',
-        displayNormal: false
+        typeName: 'manage_name',
+        displayNormal: true
       },
       { id: 11, name: 'Ngày tạo', typeName: 'created', displayNormal: false },
       { id: 12, name: 'Tạo bởi', typeName: 'created_by', displayNormal: true },
