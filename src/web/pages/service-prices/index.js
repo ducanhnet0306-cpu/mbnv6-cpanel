@@ -17,13 +17,14 @@ import {
 } from '@mui/material';
 import { parse, stringify } from 'query-string';
 import SimpleTable from 'components/common/simple-table-design';
-import { useGetUsernameById } from 'hooks';
+import { useGetUsernameById, useIsMobile } from 'hooks';
 import CustomButton from 'components/common/custom-button';
 import { toast } from 'react-toastify';
 import { BackdropLoading, Confirmation } from 'components/common';
 import { CellTypes, defaultDateTimeFormat } from 'utils';
 import { DateTimePicker } from '@mui/lab';
 import { servicePriceServices } from 'services';
+import moment from 'moment';
 
 const defaultSize = 'small';
 const defaultSx = { width: '200px', background: 'white' };
@@ -32,6 +33,7 @@ const ServicePrices = () => {
   // Init.
   const router = useRouter();
   const dispatch = useDispatch();
+  const isMobile = useIsMobile();
   const [serviceId, setServiceId] = useState(0);
   const [openConfirmation, setOpenConfirmation] = useState(false);
   const [openConfirmClearCache, setOpenConfirmClearCache] = useState(false);
@@ -227,7 +229,12 @@ const ServicePrices = () => {
 
   return (
     <Page BreadcrumbRender={<BreadCrumb options={[{ label: 'Bảng giá' }]} />}>
-      <Stack direction="row" mb={1} spacing={2}>
+      <Stack
+        direction={isMobile ? 'column' : 'row'}
+        mb={1}
+        spacing={2}
+        alignItems="center"
+      >
         <DateTimePicker
           label="Chọn ngày"
           value={date}
@@ -244,13 +251,14 @@ const ServicePrices = () => {
           content="Clear cache"
         />
         {resultCacheInterval?.start_date && (
-          <DateTimePicker
-            inputFormat={defaultDateTimeFormat}
-            value={resultCacheInterval?.start_date}
-            readOnly={true}
-            renderInput={params => (
-              <TextField {...params} size={defaultSize} sx={defaultSx} />
+          <TextField
+            value={moment(new Date(resultCacheInterval?.start_date)).format(
+              'DD/MM/yyyy HH:mm'
             )}
+            size={defaultSize}
+            sx={{ width: '150px', background: 'white' }}
+            inputProps={{ readOnly: true }}
+            label="Ngày cache được clear"
           />
         )}
 
