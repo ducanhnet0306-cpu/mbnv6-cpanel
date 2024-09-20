@@ -63,6 +63,8 @@ const ServicePrices = () => {
     } else {
       setServiceId(servicePackages[0]?.id || 0);
     }
+
+    dispatch(servicePriceAction.getServiceCacheInterval.request());
   }, []);
 
   useEffect(() => {
