@@ -13,6 +13,12 @@ export const servicePriceAction = {
   createServicePrice: { ...createRequestTypes('SERVICE_PRICES_CREATE') },
   updateServicePrice: { ...createRequestTypes('SERVICE_PRICES_UPDATE') },
   deleteServicePrice: { ...createRequestTypes('SERVICE_PRICES_DELETE') },
+  clearCacheServicePrice: {
+    ...createRequestTypes('SERVICE_PRICE_CLEAR_CACHE')
+  },
+  getServiceCacheInterval: {
+    ...createRequestTypes('SERVICE_PRICE_GET_SERVICE_CACHE_INTERVAL')
+  },
 
   saga: {
     *watchAll() {
@@ -22,7 +28,9 @@ export const servicePriceAction = {
         saga.watchGetServicePriceById,
         saga.watchCreateServicePrice,
         saga.watchUpdateServicePrice,
-        saga.watchDeleteServicePrice
+        saga.watchDeleteServicePrice,
+        saga.watchClearCacheServicePrice,
+        saga.watchGetServiceCacheInterval
       ];
 
       yield utilAction.watchAll(items);
@@ -56,6 +64,18 @@ export const servicePriceAction = {
         servicePriceAction.deleteServicePrice.REQUEST,
         deleteServicePrice
       );
+    },
+    *watchClearCacheServicePrice() {
+      yield takeEvery(
+        servicePriceAction.clearCacheServicePrice.REQUEST,
+        clearCacheServicePrice
+      );
+    },
+    *watchGetServiceCacheInterval() {
+      yield takeEvery(
+        servicePriceAction.getServiceCacheInterval.REQUEST,
+        getServiceCacheInterval
+      );
     }
   }
 };
@@ -83,4 +103,14 @@ const updateServicePrice = utilAction.bind(
 const deleteServicePrice = utilAction.bind(
   servicePriceAction.deleteServicePrice,
   servicePriceServices.deleteServicePrice
+);
+
+const clearCacheServicePrice = utilAction.bind(
+  servicePriceAction.clearCacheServicePrice,
+  servicePriceServices.clearCacheServicePrice
+);
+
+const getServiceCacheInterval = utilAction.bind(
+  servicePriceAction.getServiceCacheInterval,
+  servicePriceServices.getServiceCacheInterval
 );
