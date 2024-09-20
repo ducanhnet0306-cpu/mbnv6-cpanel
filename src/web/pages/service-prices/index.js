@@ -23,6 +23,7 @@ import { toast } from 'react-toastify';
 import { BackdropLoading, Confirmation } from 'components/common';
 import { CellTypes, defaultDateTimeFormat } from 'utils';
 import { DateTimePicker } from '@mui/lab';
+import { servicePriceServices } from 'services';
 
 const defaultSize = 'small';
 const defaultSx = { width: '200px', background: 'white' };
@@ -33,6 +34,7 @@ const ServicePrices = () => {
   const dispatch = useDispatch();
   const [serviceId, setServiceId] = useState(0);
   const [openConfirmation, setOpenConfirmation] = useState(false);
+  const [openConfirmClearCache, setOpenConfirmClearCache] = useState(false);
   const [idToDelete, setIdToDelete] = useState(null);
   const [date, setDate] = useState(new Date());
   // Get data.
@@ -46,7 +48,7 @@ const ServicePrices = () => {
   } = useSelector(state => state.servicePrice);
   const { loading: getting, result } = servicePricesByServiceId;
   const { loading: updating, message: resultOfUpdate } = updateState;
-  const { loading: cacheIntervalLoading, resultCacheInterval } =
+  const { loading: cacheIntervalLoading, result: resultCacheInterval } =
     serviceCacheInterval;
   const { getRoles } = useSelector(x => x.userCpanel);
   const { result: roleList } = getRoles;
@@ -61,10 +63,6 @@ const ServicePrices = () => {
     } else {
       setServiceId(servicePackages[0]?.id || 0);
     }
-  }, []);
-
-  useEffect(() => {
-    dispatch(servicePriceAction.getServiceCacheInterval.request());
   }, []);
 
   useEffect(() => {
@@ -143,10 +141,18 @@ const ServicePrices = () => {
     setOpenConfirmation(false);
     setIdToDelete(null);
   };
-  const handleClearCache = () => {
-    dispatch(
-      servicePriceAction.clearCacheServicePrice.request({ start_date: date })
-    );
+  const handleClearCache = async date => {
+    const resp = await servicePriceServices.clearCacheServicePrice({
+      start_date: date
+    });
+    if (resp.success) {
+      toast.success(resp.response?.message);
+      dispatch(servicePriceAction.getServiceCacheInterval.request());
+    } else {
+      toast.error(resp.response?.message);
+    }
+
+    setOpenConfirmClearCache(false);
   };
   // Setup Table.
   const getUserName = useGetUsernameById();
@@ -225,17 +231,24 @@ const ServicePrices = () => {
           value={date}
           onChange={newValue => setDate(newValue)}
           inputFormat={defaultDateTimeFormat}
+          ampm={false}
+          minDate={new Date()}
           renderInput={params => (
             <TextField {...params} size={defaultSize} sx={defaultSx} />
           )}
         />
-        <CustomButton onClick={handleClearCache} content="Clear cache" />
-        {resultCacheInterval && (
-          <TextField
-            size={defaultSize}
-            sx={defaultSx}
-            value={`VD: ${resultCacheInterval}`}
-            inputProps={{ readOnly: true }}
+        <CustomButton
+          onClick={() => setOpenConfirmClearCache(true)}
+          content="Clear cache"
+        />
+        {resultCacheInterval?.start_date && (
+          <DateTimePicker
+            inputFormat={defaultDateTimeFormat}
+            value={resultCacheInterval?.start_date}
+            readOnly={true}
+            renderInput={params => (
+              <TextField {...params} size={defaultSize} sx={defaultSx} />
+            )}
           />
         )}
 
@@ -290,6 +303,15 @@ const ServicePrices = () => {
         data={idToDelete}
         onConfirm={onConfirmDelete}
         onCancel={onCancelDelete}
+      />
+
+      <Confirmation
+        title="Xác nhận clear cache"
+        content="Bạn chắc chắn muốn clear cache chứ?"
+        open={openConfirmClearCache}
+        data={date}
+        onConfirm={handleClearCache}
+        onCancel={() => setOpenConfirmClearCache(false)}
       />
     </Page>
   );
