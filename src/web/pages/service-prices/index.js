@@ -24,7 +24,7 @@ import { BackdropLoading, Confirmation } from 'components/common';
 import { CellTypes, defaultDateTimeFormat } from 'utils';
 import { DateTimePicker } from '@mui/lab';
 import { servicePriceServices } from 'services';
-import moment from 'moment';
+import { format } from 'date-fns';
 
 const defaultSize = 'small';
 const defaultSx = { width: '200px', background: 'white' };
@@ -252,8 +252,9 @@ const ServicePrices = () => {
         />
         {resultCacheInterval?.start_date && (
           <TextField
-            value={moment(new Date(resultCacheInterval?.start_date)).format(
-              'DD/MM/yyyy HH:mm'
+            value={format(
+              new Date(resultCacheInterval?.start_date),
+              'dd/MM/yyyy HH:mm'
             )}
             size={defaultSize}
             sx={{ width: '150px', background: 'white' }}
