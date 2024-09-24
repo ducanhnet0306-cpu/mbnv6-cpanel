@@ -10,6 +10,7 @@ import {
   BackdropLoading,
   CustomButton,
   DateFilterForm,
+  getDateRange,
   NVCSSelection,
   SimpleTable
 } from 'components/common';
@@ -227,9 +228,7 @@ const columns = (paygates, onOpenDetail) => [
 
 const defaultRangeDate = {
   error: false,
-  keyDate: DATE_RANGE_TYPES.WEEK_CURRENT,
-  beginDate: formatDateTime(tenDaysAgo, dateOnlyFormat), // Ngày default cho ô Ngày bắt đầu
-  endDate: formatDateTime(new Date(), dateOnlyFormat) // Ngày default cho ô Ngày ngày kết thúc
+  ...getDateRange(DATE_RANGE_TYPES.WEEK_CURRENT)
 };
 
 const defaultValues = {
