@@ -181,7 +181,7 @@ const dateOptions = [
   }
 ];
 
-/** Lấy range date theo key, nếu không tìm thấy trả về range hôm nay. */
+/** Lấy range date theo `key`, nếu không tìm thấy trả về range hôm nay. */
 export const getDateRange = keyDate => {
   const option =
     dateOptions.find(i => i.key === keyDate)?.range || dateOptions[0].range;
