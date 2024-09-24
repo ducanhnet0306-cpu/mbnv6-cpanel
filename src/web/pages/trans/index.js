@@ -15,6 +15,7 @@ import { stringify } from 'query-string';
 import {
   BackdropLoading,
   DateFilterForm,
+  getDateRange,
   Modal,
   NVCSSelection,
   PhoneInput
@@ -106,9 +107,7 @@ const renderTranType = tranTypeId => {
 
 const defaultRangeDate = {
   error: false,
-  keyDate: DATE_RANGE_TYPES.WEEK_CURRENT,
-  beginDate: formatDateTime(thirtyDaysAgo, dateOnlyFormat), // Ngày default cho ô Ngày bắt đầu
-  endDate: formatDateTime(new Date(), dateOnlyFormat) // Ngày default cho ô Ngày ngày kết thúc
+  ...getDateRange(DATE_RANGE_TYPES.WEEK_CURRENT)
 };
 
 const defaultValues = {

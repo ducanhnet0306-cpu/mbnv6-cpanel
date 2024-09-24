@@ -27,7 +27,8 @@ import {
   formatDateTimeSecond,
   getWeekCurrent,
   getWeekAfter,
-  getWeekAgo
+  getWeekAgo,
+  dateOnlyFormat
 } from 'utils';
 import {
   MenuItem,
@@ -179,6 +180,18 @@ const dateOptions = [
     }
   }
 ];
+
+/** Lấy range date theo key, nếu không tìm thấy trả về range hôm nay. */
+export const getDateRange = keyDate => {
+  const option =
+    dateOptions.find(i => i.key === keyDate)?.range || dateOptions[0].range;
+
+  return {
+    keyDate,
+    beginDate: formatDateTime(option.beginDate, dateOnlyFormat),
+    endDate: formatDateTime(option.endDate, dateOnlyFormat)
+  };
+};
 
 const defaultError = {
   isError: false,
