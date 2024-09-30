@@ -92,7 +92,8 @@ const ReportPaymentDetail = () => {
         user_id: parseInt(user_id),
         start_date: formatDateTime(start_date, dateOnlyFormat),
         end_date: formatDateTime(end_date, dateOnlyFormat),
-        offset: 0
+        offset: 0,
+        limit: defaultLimit
       })
     );
     reset({
@@ -107,7 +108,7 @@ const ReportPaymentDetail = () => {
   //----------------------------Functions-----------------------------
   const handleFilter = () => {
     const params = getValues();
-    fetchData(params);
+    fetchData({ ...params, offset: 0 });
   };
 
   const fetchData = params => {
