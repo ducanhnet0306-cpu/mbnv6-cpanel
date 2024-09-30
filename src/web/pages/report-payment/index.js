@@ -167,7 +167,7 @@ const ReportPayment = () => {
 
   const handleFilterModal = () => {
     const params = getValues();
-    fetchData(params);
+    fetchData({ ...params, offset: 0 });
   };
 
   /**
