@@ -89,3 +89,4 @@ export * from './chat-gpt-services';
 export * from './text-link-services';
 export * from './sale-task-statistics-service';
 export * from './report-payment-services';
+export * from './org-services';
