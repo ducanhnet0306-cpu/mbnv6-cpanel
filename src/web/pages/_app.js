@@ -27,7 +27,7 @@ function App({ Component, pageProps }) {
 
   useEffect(() => {
     userServices.validToken().then(async resp => {
-      if (resp && resp.success) {
+      if (resp && resp.success && resp.response?.is_cpanel) {
         if (router.asPath.startsWith('/login')) {
           router.push('/');
         }
