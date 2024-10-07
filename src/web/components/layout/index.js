@@ -13,9 +13,8 @@ export const Layout = ({ children }) => {
   const { menuConfig } = useSelector(state => state.menu);
 
   useEffect(() => {
-    // Lấy route đầu tiên trong path, theo quy tắc hiện tại đó là
-    // menu được chọn.
-    const currentPath = '/' + location.pathname.split('/')[1];
+    // Lấy path (k bao gồm query, hash).
+    const currentPath = location.pathname;
     if (currentPath === '/' && layoutContext.selectedMenu !== null) {
       layoutContext.setSelectedMenu(null);
     } else if (
