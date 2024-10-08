@@ -15,7 +15,7 @@ export const Layout = ({ children }) => {
   useEffect(() => {
     // Lấy path (k bao gồm query, hash).
     const currentPath = location.pathname;
-    if (currentPath === '/' && layoutContext.selectedMenu !== null) {
+    if (currentPath === '/') {
       layoutContext.setSelectedMenu(null);
     } else if (
       currentPath.length > 1 &&
@@ -23,10 +23,11 @@ export const Layout = ({ children }) => {
       menuConfig
     ) {
       let selectedMenu = null;
-      // Hiện tại menu chỉ có 2 cấp. Nếu tăng số cấp lên phải
-      // chỉnh lại code đọc menu cha để biết menu nào được chọn.
+      // active menu là menu có url trùng currentPath
+      // hoặc slug đầu tiên của currentPath trùng url (case sub-page vd /add, /edit, /review).
+      const firstSlug = '/' + currentPath.split('/')[1];
       for (const [key, menu] of Object.entries(menuConfig)) {
-        if (menu.url === currentPath) {
+        if (menu.url === currentPath || menu.url === firstSlug) {
           selectedMenu = menu;
           break;
         }
