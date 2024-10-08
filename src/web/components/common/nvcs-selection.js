@@ -24,11 +24,11 @@ const propTypes = {
 
 const defaultProps = {
   disabled: false,
-  spacing: {},
+  spacing: 2,
   managerTypeSx: {},
   managerSx: {},
   direction: 'row',
-  size: 'medium'
+  size: 'small'
 };
 
 // define hardcode data

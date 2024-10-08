@@ -1,0 +1,304 @@
+import { Avatar, Chip, FormControl, Stack, TextField } from '@mui/material';
+import {
+  BackdropLoading,
+  CustomButton,
+  DateFilterForm,
+  getDateRange,
+  NVCSSelection,
+  SelectFilter,
+  SimpleTable
+} from 'components/common';
+import { Box, BreadCrumb, Page } from 'components/layout/common';
+import Head from 'next/head';
+import { useRouter } from 'next/router';
+import { stringify } from 'query-string';
+import { useEffect, useState } from 'react';
+import { Controller, useForm } from 'react-hook-form';
+import { orgServices } from 'services';
+import {
+  apiHelper,
+  CellTypes,
+  DATE_RANGE_TYPES,
+  parseHashLocation
+} from 'utils';
+
+const breadcrumbs = [{ label: 'Danh sách tên miền bị cấm' }];
+
+const inputConfig = {
+  sx: { width: '250px', background: 'white' },
+  size: 'small'
+};
+
+const renderOrg = row => (
+  <Stack spacing={1} direction="row" alignItems="center">
+    <Avatar alt={row.name} src={row.avatar ?? '/images/default-org.png'} />
+    <span>{row.name}</span>
+  </Stack>
+);
+
+const StatusColorMapping = {
+  1: '#9FB1B8', // Chờ duyệt.
+  2: '#2DC26D', // Đã duyệt.
+  3: '#FFC400' // Chờ bổ sung.
+};
+
+const renderStatus = row => (
+  <Chip
+    label={row.status_name}
+    sx={{ backgroundColor: StatusColorMapping[row.status_id], color: '#fff' }}
+  />
+);
+
+const keywordTypes = [
+  { label: 'Số điện thoại', value: 1 },
+  { label: 'Tên doanh nghiệp', value: 2 }
+];
+
+const reviewStatuses = [
+  { label: 'Đã duyệt', value: 1 },
+  { label: 'Chưa duyệt', value: 2 }
+];
+
+const dateTypes = [
+  { label: 'Ngày tạo yêu cầu', value: 1 },
+  { label: 'Ngày duyệt', value: 2 }
+];
+
+const defaultValues = {
+  keyword_type: keywordTypes[0].value,
+  keyword: '',
+  status_approved: reviewStatuses[0].value,
+  date_type: dateTypes[0].value,
+  manage_data: { type: -1, manage_id: -1 },
+  offset: 0,
+  limit: 20
+};
+
+const defaultDateRange = {
+  error: false,
+  ...getDateRange(DATE_RANGE_TYPES.WEEK_CURRENT)
+};
+
+const ReviewOrgs = () => {
+  const router = useRouter();
+
+  const [loading, setLoading] = useState(false);
+  const [data, setData] = useState({ items: [], total: 0 });
+
+  const [dateRange, setDateRange] = useState(defaultDateRange);
+
+  const {
+    control,
+    reset,
+    handleSubmit,
+    watch,
+    setValue,
+    getValues,
+    formState: { errors }
+  } = useForm({
+    mode: 'onBlur',
+    defaultValues
+  });
+
+  useEffect(() => {
+    if (location.hash) {
+      const hash = parseHashLocation(location.hash, ['keyword']);
+      const formValues = {
+        ...defaultValues,
+        ...hash,
+        manage_data: { type: +hash.manage_type, manage_id: +hash.manage_id }
+      };
+
+      if (hash.keyDate) {
+        setDateRange({
+          error: false,
+          keyDate: hash.keyDate,
+          beginDate: hash.beginDate,
+          endDate: hash.endDate
+        });
+      }
+
+      reset(formValues);
+      getListing(formValues);
+    } else {
+      onSubmit(defaultValues);
+    }
+  }, []);
+
+  const getListing = async data => {
+    setLoading(true);
+
+    router.push({ pathname: router.pathname, hash: stringify(data) }, null, {
+      shallow: true
+    });
+
+    const { success, response } = await apiHelper(orgServices.getList, data);
+    if (success && response) {
+      setData({ ...response });
+    }
+
+    setLoading(false);
+  };
+
+  const onViewDetail = row => {
+    const pathname = router.pathname + '/review';
+    const hash = `${location.hash}&id=${row.id}`;
+    router.push({ pathname, hash });
+  };
+
+  const columns = [
+    { id: 'index', type: 'index', label: 'STT', minWidth: 20 },
+    { id: 'phone', label: 'Tài khoản liên kết', minWidth: 140 },
+    { id: 'org', label: 'Doanh nghiệp liên kết', render: renderOrg },
+    {
+      id: 'updated',
+      label: 'Ngày cập nhật',
+      type: CellTypes.DateTime,
+      minWidth: 170
+    },
+    {
+      id: 'status',
+      label: 'Trạng thái',
+      render: renderStatus
+    },
+    {
+      id: 'fn',
+      label: 'Thao tác',
+      minWidth: 180,
+      render: row => (
+        <Stack direction="row" spacing={2}>
+          <CustomButton
+            // sx={{ background: '#0096FF' }}
+            content="Xem chi tiết"
+            onClick={onViewDetail}
+          />
+        </Stack>
+      )
+    }
+  ];
+
+  const onPageChange = page => {
+    const values = getValues();
+    const offset = (page - 1) * values.limit;
+    const newParams = { ...values, offset };
+    reset({ ...values, offset });
+    getListing(newParams);
+  };
+
+  const onSubmit = async data => {
+    const body = {
+      ...data,
+      manage_id: data.manage_data.manage_id,
+      manage_type: data.manage_data.type
+    };
+    getListing(body);
+  };
+
+  const offset = watch('offset');
+  const limit = watch('limit');
+
+  const renderFilter = () => (
+    <Box fullWidth>
+      <form onSubmit={handleSubmit(onSubmit)}>
+        <Stack spacing={2}>
+          <Stack spacing={2} direction="row" flexWrap>
+            <SelectFilter
+              label="Loại từ khóa"
+              value={watch('keyword_type')}
+              onChange={v => {
+                setValue('keyword_type', v);
+                setValue('keyword', '');
+              }}
+              dataSource={keywordTypes}
+              {...inputConfig}
+            />
+
+            <Controller
+              name="keyword"
+              control={control}
+              render={({ field }) => {
+                return (
+                  <TextField
+                    {...field}
+                    id="keyword"
+                    label="Từ khóa"
+                    {...inputConfig}
+                    error={!!errors.keyword}
+                    helperText={errors.keyword?.message}
+                  />
+                );
+              }}
+            />
+
+            <SelectFilter
+              label="Trạng thái duyệt"
+              value={watch('status_approved')}
+              onChange={v => setValue('keyword_type', v)}
+              dataSource={reviewStatuses}
+              {...inputConfig}
+            />
+
+            <NVCSSelection
+              value={watch('manage_data')}
+              onChange={v => setValue('manage_data', v)}
+              managerSx={inputConfig.sx}
+              managerTypeSx={inputConfig.sx}
+            />
+          </Stack>
+
+          <Stack spacing={2} direction="row" flexWrap>
+            <SelectFilter
+              label="Loại ngày"
+              value={watch('date_type')}
+              onChange={v => setValue('date_type', v)}
+              dataSource={dateTypes}
+              {...inputConfig}
+            />
+
+            <FormControl>
+              <DateFilterForm
+                value={dateRange}
+                onChange={setDateRange}
+                {...inputConfig.sx}
+              />
+            </FormControl>
+
+            <CustomButton
+              type="submit"
+              content="Tìm kiếm"
+              theme="buttonSearchSm"
+              disabled={loading}
+            />
+          </Stack>
+        </Stack>
+      </form>
+    </Box>
+  );
+
+  return (
+    <>
+      <Head>
+        <title>Doanh nghiệp chờ duyệt</title>
+      </Head>
+
+      <BackdropLoading loading={loading} />
+
+      <Page BreadcrumbRender={<BreadCrumb options={breadcrumbs} />}>
+        {renderFilter()}
+
+        <Box fullWidth>
+          <SimpleTable
+            total={data.total}
+            columns={columns}
+            rows={data.items}
+            page={1 + Math.floor(offset / limit)}
+            count={Math.ceil(data.total / limit)}
+            onPageChange={onPageChange}
+          />
+        </Box>
+      </Page>
+    </>
+  );
+};
+
+export default ReviewOrgs;

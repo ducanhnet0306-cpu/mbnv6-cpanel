@@ -15,7 +15,7 @@ import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { orgServices } from 'services';
+import { bannedDomainServices } from 'services';
 import { apiHelper, parseHashLocation } from 'utils';
 import * as yup from 'yup';
 
@@ -71,7 +71,10 @@ const BannedDomain = ({ isAdd }) => {
   }, []);
 
   const getBannedDomain = async id => {
-    const { response, success } = await apiHelper(orgServices.getById, { id });
+    const { response, success } = await apiHelper(
+      bannedDomainServices.getById,
+      { id }
+    );
     if (success && response) {
       console.log('response :>> ', response);
       reset({ ...defaultValues, ...response });
@@ -79,7 +82,9 @@ const BannedDomain = ({ isAdd }) => {
   };
 
   const onSubmit = async data => {
-    const service = isAdd ? orgServices.add : orgServices.edit;
+    const service = isAdd
+      ? bannedDomainServices.add
+      : bannedDomainServices.edit;
     const { success } = await apiHelper(service, data, {
       toastIfSuccess: true
     });

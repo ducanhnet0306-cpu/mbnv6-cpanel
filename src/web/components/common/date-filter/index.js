@@ -451,7 +451,7 @@ DateFilterForm.defaultProps = {
   width: 300,
   spacing: 2,
   direction: 'row',
-  size: 'medium',
+  size: 'small',
   disabled: false,
   gap: 2,
   flexWrap: 'wrap'

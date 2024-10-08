@@ -10,7 +10,7 @@ import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { parse, stringify } from 'query-string';
 import { useEffect, useState } from 'react';
-import { orgServices } from 'services';
+import { bannedDomainServices } from 'services';
 import { apiHelper, CellTypes } from 'utils';
 
 const breadcrumbs = [{ label: 'Danh sách tên miền bị cấm' }];
@@ -28,7 +28,9 @@ const BannedDomains = () => {
   useEffect(() => {
     if (location.hash) {
       const hash = parse(location.hash, { parseNumbers: true });
-      getBannedDomains(hash);
+      const formValues = { ...params, ...hash };
+      setParams(formValues);
+      getBannedDomains(formValues);
     } else {
       getBannedDomains(params);
     }
@@ -41,7 +43,10 @@ const BannedDomains = () => {
       shallow: true
     });
 
-    const { success, response } = await apiHelper(orgServices.getList, data);
+    const { success, response } = await apiHelper(
+      bannedDomainServices.getList,
+      data
+    );
     if (success && response) {
       setData({ ...response });
     }
@@ -83,7 +88,7 @@ const BannedDomains = () => {
 
   const onConfirmDelete = async () => {
     const { success } = await apiHelper(
-      orgServices.delete,
+      bannedDomainServices.delete,
       { id: selectedRow.id },
       { toastIfSuccess: true }
     );
