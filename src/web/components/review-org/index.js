@@ -8,6 +8,7 @@ import { apiHelper, ReviewOrgSystableId } from 'utils';
 import { orgServices } from 'services';
 import { useGetJobConfig } from 'hooks';
 import OrgInfo from './org-info';
+import EmailInfo from './email-info';
 
 const breadcrumbs = [
   { label: 'Doanh nghiệp chờ duyệt', uri: '/review-orgs' },
@@ -73,6 +74,9 @@ const ReviewOrg = () => {
   const attachmentRejectErrors = rejectErrors.find(
     i => i.systable_id === ReviewOrgSystableId.Attachment
   );
+  const emailRejectErrors = rejectErrors.find(
+    i => i.systable_id === ReviewOrgSystableId.Email
+  );
 
   return (
     <>
@@ -93,6 +97,11 @@ const ReviewOrg = () => {
             <AttachmentInfo
               data={data}
               rejectErrors={attachmentRejectErrors?.items || []}
+            />
+
+            <EmailInfo
+              data={data}
+              rejectErrors={emailRejectErrors?.items || []}
             />
           </>
         )}

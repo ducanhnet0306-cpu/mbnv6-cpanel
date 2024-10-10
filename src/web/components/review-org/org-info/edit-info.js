@@ -4,6 +4,7 @@ import {
   FormControlLabel,
   FormGroup,
   FormHelperText,
+  InputAdornment,
   Stack,
   TextField,
   Typography
@@ -17,7 +18,7 @@ import * as yup from 'yup';
 import styled from 'styled-components';
 import { resources } from 'resources';
 import CloseIcon from '@mui/icons-material/Close';
-import { OrgRejectStatuses } from 'utils';
+import { OrgRejectStatuses, ReviewOrgOtherErrMaxLength } from 'utils';
 
 const inputConfig = {
   sx: { width: '100%', maxWidth: '600px', background: 'white' },
@@ -319,6 +320,7 @@ const EditOrgInfo = ({ data = {}, onSubmit, rejectErrors = [] }) => {
                       <TextField
                         label="Nhập lỗi vi phạm"
                         {...inputConfig}
+                        inputProps={{ maxlength: ReviewOrgOtherErrMaxLength }}
                         value={selectedOtherError?.message || ''}
                         onChange={e =>
                           setValue('errors', {
@@ -331,6 +333,14 @@ const EditOrgInfo = ({ data = {}, onSubmit, rejectErrors = [] }) => {
                         }
                         error={!!errors.other_message}
                         helperText={errors.other_message?.message}
+                        InputProps={{
+                          endAdornment: (
+                            <InputAdornment position="end">
+                              {selectedOtherError?.message?.length || 0}/
+                              {ReviewOrgOtherErrMaxLength}
+                            </InputAdornment>
+                          )
+                        }}
                       />
                     )}
                   </Fragment>

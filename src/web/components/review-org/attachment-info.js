@@ -4,6 +4,7 @@ import {
   FormControlLabel,
   FormGroup,
   FormHelperText,
+  InputAdornment,
   Stack,
   TextField,
   Typography
@@ -14,7 +15,7 @@ import { Box } from 'components/layout/common';
 import { Fragment, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import styled from 'styled-components';
-import { OrgRejectStatuses } from 'utils';
+import { OrgRejectStatuses, ReviewOrgOtherErrMaxLength } from 'utils';
 import CloseIcon from '@mui/icons-material/Close';
 
 const inputConfig = {
@@ -100,7 +101,6 @@ const AttachmentInfo = ({ data = {}, rejectErrors = [] }) => {
   const is_rejected = watch('is_rejected');
   const selectedRejectErrors = watch('errors');
   const selectedOtherError = selectedRejectErrors[otherErrorId?.id];
-  const logo = watch('logo');
 
   useEffect(() => {
     if (data) {
@@ -145,7 +145,6 @@ const AttachmentInfo = ({ data = {}, rejectErrors = [] }) => {
   };
 
   const files = watch('files');
-  console.log('files :>> ', files);
 
   return (
     <form onSubmit={e => e.preventDefault()}>
@@ -232,6 +231,7 @@ const AttachmentInfo = ({ data = {}, rejectErrors = [] }) => {
                         <TextField
                           label="Nhập lỗi vi phạm"
                           {...inputConfig}
+                          inputProps={{ maxlength: ReviewOrgOtherErrMaxLength }}
                           value={selectedOtherError?.message || ''}
                           onChange={e =>
                             setValue('errors', {
@@ -245,6 +245,14 @@ const AttachmentInfo = ({ data = {}, rejectErrors = [] }) => {
                           error={!!errors.other_message}
                           helperText={errors.other_message?.message}
                           disabled={disabledReview}
+                          InputProps={{
+                            endAdornment: (
+                              <InputAdornment position="end">
+                                {selectedOtherError?.message?.length || 0}/
+                                {ReviewOrgOtherErrMaxLength}
+                              </InputAdornment>
+                            )
+                          }}
                         />
                       )}
                     </Fragment>

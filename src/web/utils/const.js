@@ -415,3 +415,6 @@ export const OrgRejectStatuses = [
   { label: 'Được duyệt', value: 'false' }, // cờ is_rejected nên value ngược với title.
   { label: 'Không duyệt', value: 'true' }
 ];
+
+/** maxlenth input lỗi Khác (30). */
+export const ReviewOrgOtherErrMaxLength = 30;

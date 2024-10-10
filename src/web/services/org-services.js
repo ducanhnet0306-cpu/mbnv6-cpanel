@@ -67,6 +67,12 @@ const list = (() => {
         ],
         is_rejected: null
       },
+      email: { is_verified: false, value: 'huan@gmail.com' },
+      org_email: {
+        is_verified: false,
+        is_rejected: false,
+        value: 'cong_tyhuan@gmail.com'
+      },
       audit_error: { error: { org: { 1: 'test' } } }
     });
   }
@@ -90,6 +96,13 @@ const errors = [
     systable_id: 701,
     items: [
       { id: 1, name: 'MST không khớp' },
+      { id: 2, name: 'Khac', is_other: true }
+    ]
+  },
+  {
+    systable_id: 702,
+    items: [
+      { id: 1, name: 'email tao lao' },
       { id: 2, name: 'Khac', is_other: true }
     ]
   }
