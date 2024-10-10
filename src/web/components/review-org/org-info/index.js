@@ -4,14 +4,16 @@ import ViewOrgInfo from './view-info';
 import { useEffect, useState } from 'react';
 
 /** Chuyển qua form edit khi chưa được cpanel thao tác duyệt (duyệt/từ chối duyệt). */
-const isFormEdit = data =>
-  data.is_rejected === null || data.is_rejected === undefined;
+const isFormEdit = org =>
+  org.is_rejected === null || org.is_rejected === undefined;
 
-const OrgInfo = ({ reviewErrors = [], data, onSubmit }) => {
-  const [isEdit, setIsEdit] = useState(isFormEdit(data));
+const OrgInfo = ({ rejectErrors = [], data = {}, onSubmit }) => {
+  const [isEdit, setIsEdit] = useState(isFormEdit(data.org));
 
   useEffect(() => {
-    setIsEdit(isFormEdit(data));
+    if (data) {
+      setIsEdit(isFormEdit(data.org));
+    }
   }, [data]);
 
   return (
@@ -20,7 +22,7 @@ const OrgInfo = ({ reviewErrors = [], data, onSubmit }) => {
         <EditOrgInfo
           data={data}
           onSubmit={onSubmit}
-          reviewErrors={reviewErrors}
+          rejectErrors={rejectErrors}
         />
       ) : (
         <ViewOrgInfo data={data} onEdit={() => setIsEdit(true)} />

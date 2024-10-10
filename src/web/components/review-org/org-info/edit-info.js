@@ -51,7 +51,7 @@ const defaultValues = {
 /** Id mã lỗi `Khác` của Info.  */
 const InfoOtherError = 2;
 
-const EditOrgInfo = ({ data, onSubmit, reviewErrors }) => {
+const EditOrgInfo = ({ data = {}, onSubmit, rejectErrors = [] }) => {
   const { jobConfig } = useSelector(s => s.common);
 
   const [loading, setLoading] = useState(false);
@@ -73,19 +73,15 @@ const EditOrgInfo = ({ data, onSubmit, reviewErrors }) => {
   });
 
   const is_rejected = watch('is_rejected');
-  const selectedReviewErrors = watch('errors');
-  const selectedOtherError = selectedReviewErrors[InfoOtherError];
-
-  console.log('errors :>> ', errors);
+  const selectedRejectErrors = watch('errors');
+  const selectedOtherError = selectedRejectErrors[InfoOtherError];
 
   useEffect(() => {
-    const formData = { ...data };
-    // Convert error từ array sang object để dễ xử lí.
-    formData.errors = data.errors.reduce((prev, current) => {
-      prev[current.id] = current;
-      return prev;
-    }, {});
-    reset({ ...defaultValues, ...formData });
+    if (data) {
+      const formData = { ...data.org };
+      formData.errors = data.audit_error?.error?.org || {};
+      reset({ ...defaultValues, ...formData });
+    }
   }, [data]);
 
   const validateData = data => {
@@ -124,7 +120,7 @@ const EditOrgInfo = ({ data, onSubmit, reviewErrors }) => {
   };
 
   const onChangeRejectError = (id, checked) => {
-    const errors = { ...selectedReviewErrors };
+    const errors = { ...selectedRejectErrors };
     if (checked) {
       errors[id] = { id };
     } else {
@@ -255,12 +251,12 @@ const EditOrgInfo = ({ data, onSubmit, reviewErrors }) => {
 
             {is_rejected && (
               <FormGroup sx={{ marginLeft: 2.5 }}>
-                {reviewErrors.map(err => (
+                {rejectErrors.map(err => (
                   <Fragment key={err.id}>
                     <FormControlLabel
                       control={
                         <Checkbox
-                          checked={selectedReviewErrors.hasOwnProperty(err.id)}
+                          checked={selectedRejectErrors.hasOwnProperty(err.id)}
                           onChange={e =>
                             onChangeRejectError(err.id, e.target.checked)
                           }
@@ -277,7 +273,7 @@ const EditOrgInfo = ({ data, onSubmit, reviewErrors }) => {
                         value={selectedOtherError.message || ''}
                         onChange={e =>
                           setValue('errors', {
-                            ...selectedReviewErrors,
+                            ...selectedRejectErrors,
                             [selectedOtherError.id]: {
                               id: selectedOtherError.id,
                               message: e.target.value
@@ -299,7 +295,7 @@ const EditOrgInfo = ({ data, onSubmit, reviewErrors }) => {
             )}
           </div>
 
-          <CustomButton type="submit" content="Tạo mới" loading={loading} />
+          <CustomButton type="submit" content="Cập nhật" loading={loading} />
         </Stack>
       </form>
     </Stack>

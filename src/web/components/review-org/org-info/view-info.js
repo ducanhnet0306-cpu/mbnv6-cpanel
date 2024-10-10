@@ -40,31 +40,39 @@ const Description = ({ label, value }) => (
 const ViewOrgInfo = ({ data, onEdit }) => {
   const { jobConfig } = useSelector(s => s.common);
 
+  const { org } = data;
+
   const orgSize =
-    jobConfig.org_sizes?.find(i => i.id === data.org_size)?.name || '';
-  const orgIndustries = data.industry_ids
+    jobConfig.org_sizes?.find(i => i.id === org.org_size)?.name || '';
+  const orgIndustries = org.industry_ids
     ? jobConfig.org_industries
-        ?.filter(i => data.industry_ids.includes(i.id))
+        ?.filter(i => org.industry_ids.includes(i.id))
         .map(i => i.name)
     : [];
   const orgIndustriesDisplay = orgIndustries.join(', ');
 
   return (
     <Stack spacing={2}>
-      <Typography variant="h5">Thông tin doanh nghiệp</Typography>
+      <Stack direction="row">
+        <Typography variant="h5">Thông tin doanh nghiệp</Typography>
+        <EditLink onClick={onEdit}>Duyệt lại</EditLink>
+      </Stack>
 
       <Stack direction="row" spacing={2}>
-        <Chip label={data.org_type_display} color="primary" />
-        <Chip label={data.org_type_display} color="primary" />
+        <Chip label={org.org_type_display} color="primary" />
+        <Chip
+          label={org.is_from_list ? 'Chọn từ danh sách' : 'Tạo mới'}
+          color="primary"
+        />
       </Stack>
 
       <Stack direction="row" spacing={2} alignItems="center">
-        <Avatar alt="logo" src={data.avatar || resources.icon.defaultOrg} />
+        <Avatar alt="logo" src={org.avatar || resources.icon.defaultOrg} />
         <Stack spacing={0.5}>
           <Typography sx={{ fontWeight: 700, fontSize: '18px' }}>
-            {data.name}
+            {org.name}
           </Typography>
-          <Typography>{data.address}</Typography>
+          <Typography>{org.address}</Typography>
         </Stack>
       </Stack>
 
@@ -76,13 +84,13 @@ const ViewOrgInfo = ({ data, onEdit }) => {
       </Stack>
 
       <Stack direction="row" spacing={5}>
-        <Description label="Mã số thuế:" value={data.tax_code} />
-        <Description label="Website:" value={data.site_url} />
+        <Description label="Mã số thuế:" value={org.tax_code} />
+        <Description label="Website:" value={org.site_url} />
         <Description label="Quy mô:" value={orgSize} />
         <Description label="Lĩnh vực kinh doanh" value={orgIndustriesDisplay} />
       </Stack>
 
-      <Description label="Mô tả:" value={data.about} />
+      <Description label="Mô tả:" value={org.about} />
     </Stack>
   );
 };

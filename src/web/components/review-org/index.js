@@ -21,7 +21,7 @@ const ReviewOrg = () => {
 
   const [loading, setLoading] = useState(false);
   const [data, setData] = useState(null);
-  const [reviewErrors, setReviewErrors] = useState([]);
+  const [rejectErrors, setRejectErrors] = useState([]);
 
   useEffect(() => {
     if (!router.isReady) return;
@@ -41,9 +41,8 @@ const ReviewOrg = () => {
       orgServices.getReviewErrors,
       null
     );
-    console.log('response :>> ', response);
     if (success) {
-      setReviewErrors(response);
+      setRejectErrors(response);
     }
   };
 
@@ -52,7 +51,7 @@ const ReviewOrg = () => {
 
     const { response, success } = await apiHelper(orgServices.getById, { id });
     if (success) {
-      setData(response);
+      setData({ ...response });
     }
 
     setLoading(false);
@@ -68,7 +67,7 @@ const ReviewOrg = () => {
     }
   };
 
-  const infoReviewError = reviewErrors.find(
+  const infoRejectErrors = rejectErrors.find(
     i => i.systable_id === ReviewOrgSystableId.Info
   );
 
@@ -84,9 +83,9 @@ const ReviewOrg = () => {
         {data && Object.keys(data).length > 0 && (
           <>
             <OrgInfo
-              data={data.org}
+              data={data}
               onSubmit={onSubmitInfo}
-              reviewErrors={infoReviewError?.items}
+              rejectErrors={infoRejectErrors?.items || []}
             />
             <AttachmentInfo data={data} />
           </>
