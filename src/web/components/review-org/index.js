@@ -2,12 +2,12 @@ import { BackdropLoading } from 'components/common';
 import { BreadCrumb, Page } from 'components/layout/common';
 import Head from 'next/head';
 import { useEffect, useState } from 'react';
-import OrgInfo from './org-info';
 import AttachmentInfo from './attachment-info';
 import { useRouter } from 'next/router';
 import { apiHelper, ReviewOrgSystableId } from 'utils';
 import { orgServices } from 'services';
 import { useGetJobConfig } from 'hooks';
+import OrgInfo from './org-info';
 
 const breadcrumbs = [{ label: 'Doanh nghiệp chờ duyệt', uri: '/review-orgs' }];
 

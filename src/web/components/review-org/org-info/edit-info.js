@@ -10,8 +10,7 @@ import {
 } from '@mui/material';
 import { CustomButton, Radio, SelectFilter, Textarea } from 'components/common';
 import Asterisk from 'components/common/asterisk';
-import { Box } from 'components/layout/common';
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useSelector } from 'react-redux';
 import * as yup from 'yup';
@@ -257,9 +256,8 @@ const EditOrgInfo = ({ data, onSubmit, reviewErrors }) => {
             {is_rejected && (
               <FormGroup sx={{ marginLeft: 2.5 }}>
                 {reviewErrors.map(err => (
-                  <>
+                  <Fragment key={err.id}>
                     <FormControlLabel
-                      key={err.id}
                       control={
                         <Checkbox
                           checked={selectedReviewErrors.hasOwnProperty(err.id)}
@@ -290,7 +288,7 @@ const EditOrgInfo = ({ data, onSubmit, reviewErrors }) => {
                         helperText={errors.other_message?.message}
                       />
                     )}
-                  </>
+                  </Fragment>
                 ))}
                 {errors.is_rejected && (
                   <FormHelperText error>
@@ -308,20 +306,4 @@ const EditOrgInfo = ({ data, onSubmit, reviewErrors }) => {
   );
 };
 
-const OrgInfo = ({ reviewErrors = [], data, onSubmit }) => {
-  const isEdit = data.is_rejected === null || data.is_rejected === undefined;
-
-  return (
-    <Box fullWidth>
-      {isEdit ? (
-        <EditOrgInfo
-          data={data}
-          onSubmit={onSubmit}
-          reviewErrors={reviewErrors}
-        />
-      ) : null}
-    </Box>
-  );
-};
-
-export default OrgInfo;
+export default EditOrgInfo;
