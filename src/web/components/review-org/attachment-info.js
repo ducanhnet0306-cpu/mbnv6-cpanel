@@ -1,5 +1,267 @@
-const AttachmentInfo = ({}) => {
-  return <></>;
+import {
+  Checkbox,
+  Chip,
+  FormControlLabel,
+  FormGroup,
+  FormHelperText,
+  Stack,
+  TextField,
+  Typography
+} from '@mui/material';
+import { Radio } from 'components/common';
+import Asterisk from 'components/common/asterisk';
+import { Box } from 'components/layout/common';
+import { Fragment, useEffect, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import styled from 'styled-components';
+import { OrgRejectStatuses } from 'utils';
+import CloseIcon from '@mui/icons-material/Close';
+
+const inputConfig = {
+  sx: { width: '100%', maxWidth: '600px', background: 'white' },
+  size: 'small'
+};
+
+const EditLink = styled.span`
+  margin-left: auto;
+  color: #084ab9;
+  text-decoration: underline;
+  cursor: pointer;
+  text-underline-offset: 3px;
+`;
+
+const FileWrapper = styled.div`
+  padding: 4px;
+  border: solid 1px #084ab9;
+  border-radius: 4px;
+
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  width: fit-content;
+
+  a {
+    max-width: 180px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  color: #084ab9;
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 21px;
+
+  .remove-button {
+    position: relative;
+    cursor: pointer;
+  }
+`;
+
+const getAttachmentStatus = (attachment = {}) => {
+  if (attachment.is_rejected === null || attachment.is_rejected === undefined) {
+    return { color: '#FFE880', value: 'Đang chờ duyệt' };
+  }
+
+  if (attachment.is_rejected === false) {
+    return { color: '#B7EFC3', value: 'Đã xác thực' };
+  }
+
+  if (attachment.is_rejected === true) {
+    return { color: 'red', value: 'Từ chối duyệt' };
+  }
+
+  return null;
+};
+
+const defaultValues = { files: [], is_rejected: '', errors: {} };
+
+const AttachmentInfo = ({ data = {}, rejectErrors = [] }) => {
+  const { attachments = {} } = data;
+  const attachmentStatus = getAttachmentStatus(attachments);
+
+  const [disabledReview, setDisabledReview] = useState(false);
+
+  const {
+    control,
+    reset,
+    handleSubmit,
+    watch,
+    setValue,
+    getValues,
+    setError,
+    clearErrors,
+    formState: { errors }
+  } = useForm({ mode: 'onBlur', defaultValues });
+
+  const otherErrorId = rejectErrors.find(i => i.is_other);
+
+  const is_rejected = watch('is_rejected');
+  const selectedRejectErrors = watch('errors');
+  const selectedOtherError = selectedRejectErrors[otherErrorId?.id];
+  const logo = watch('logo');
+
+  useEffect(() => {
+    if (data) {
+      const formData = { ...attachments };
+      formData.errors = data.audit_error?.error?.attachments || {};
+      reset({ ...defaultValues, ...formData });
+    }
+  }, [data]);
+
+  const validateData = data => {
+    if (data.is_rejected && Object.keys(data.errors).length === 0) {
+      setError('is_rejected', { message: 'Thiếu thông chi tiết lỗi' });
+      return false;
+    } else {
+      clearErrors('is_rejected');
+    }
+
+    if (data.is_rejected && Object.keys(data.errors).length > 0) {
+      if (selectedOtherError && !selectedOtherError?.message) {
+        setError('other_message', { message: 'Cần mô tả rõ hơn chi tiết lỗi' });
+        return false;
+      } else {
+        clearErrors('other_message');
+      }
+    }
+
+    return true;
+  };
+
+  const onEnableReview = () => {
+    setDisabledReview(false);
+  };
+
+  const onChangeRejectError = (err, checked) => {
+    const errors = { ...selectedRejectErrors };
+    if (checked) {
+      errors[err.id] = { ...err };
+    } else {
+      delete errors[err.id];
+    }
+    setValue('errors', errors);
+  };
+
+  const files = watch('files');
+  console.log('files :>> ', files);
+
+  return (
+    <form onSubmit={e => e.preventDefault()}>
+      <Stack direction="row" spacing={4}>
+        <Box width="50%" align="left">
+          <Stack spacing={2}>
+            <Typography variant="h5" sx={{ fontWeight: 700 }}>
+              Giấy tờ xác thực
+            </Typography>
+            <Stack direction="row" spacing={1} alignItems="center">
+              <span style={{ fontWeight: 700 }}>
+                Giấy phép kinh doanh
+                <Asterisk />
+              </span>
+              {attachmentStatus && (
+                <Chip
+                  label={attachmentStatus.value}
+                  sx={{
+                    color: '#000',
+                    backgroundColor: attachmentStatus.color
+                  }}
+                  size="small"
+                />
+              )}
+            </Stack>
+
+            <Stack direction="row" flexWrap spacing={2}>
+              {files?.map(f => (
+                <FileWrapper key={f.id}>
+                  <a href={f.url} target="_blank">
+                    {f.title}
+                  </a>
+                  <CloseIcon
+                    className="remove-button"
+                    onClick={() =>
+                      setValue(
+                        'files',
+                        files.filter(i => f.id !== i.id)
+                      )
+                    }
+                  />
+                </FileWrapper>
+              ))}
+            </Stack>
+          </Stack>
+        </Box>
+
+        <Box width="50%" align="left">
+          <Stack spacing={2}>
+            <Stack direction="row">
+              <Typography variant="h5">Duyệt giấy tờ</Typography>
+              <EditLink onClick={onEnableReview}>Duyệt lại</EditLink>
+            </Stack>
+
+            <div>
+              <Radio
+                disabled={disabledReview}
+                value={watch('is_rejected')}
+                onChange={v => setValue('is_rejected', v === 'true')}
+                options={OrgRejectStatuses}
+              />
+
+              {is_rejected && (
+                <FormGroup sx={{ marginLeft: 2.5 }}>
+                  {rejectErrors.map(err => (
+                    <Fragment key={err.id}>
+                      <FormControlLabel
+                        control={
+                          <Checkbox
+                            disabled={disabledReview}
+                            checked={selectedRejectErrors.hasOwnProperty(
+                              err.id
+                            )}
+                            onChange={e =>
+                              onChangeRejectError(err, e.target.checked)
+                            }
+                          />
+                        }
+                        label={err.name}
+                      />
+
+                      {/* Lỗi vi phạm Khác cần input field chi tiết. */}
+                      {err.is_other && selectedOtherError && (
+                        <TextField
+                          label="Nhập lỗi vi phạm"
+                          {...inputConfig}
+                          value={selectedOtherError?.message || ''}
+                          onChange={e =>
+                            setValue('errors', {
+                              ...selectedRejectErrors,
+                              [selectedOtherError.id]: {
+                                id: selectedOtherError.id,
+                                message: e.target.value
+                              }
+                            })
+                          }
+                          error={!!errors.other_message}
+                          helperText={errors.other_message?.message}
+                          disabled={disabledReview}
+                        />
+                      )}
+                    </Fragment>
+                  ))}
+                  {errors.is_rejected && (
+                    <FormHelperText error>
+                      {errors.is_rejected.message}
+                    </FormHelperText>
+                  )}
+                </FormGroup>
+              )}
+            </div>
+          </Stack>
+        </Box>
+      </Stack>
+    </form>
+  );
 };
 
 export default AttachmentInfo;

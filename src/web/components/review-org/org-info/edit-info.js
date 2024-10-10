@@ -14,16 +14,44 @@ import { Fragment, useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useSelector } from 'react-redux';
 import * as yup from 'yup';
-
-const rejectStatuses = [
-  { label: 'Được duyệt', value: 'false' }, // cờ is_rejected nên value ngược với title.
-  { label: 'Không duyệt', value: 'true' }
-];
+import styled from 'styled-components';
+import { resources } from 'resources';
+import CloseIcon from '@mui/icons-material/Close';
+import { OrgRejectStatuses } from 'utils';
 
 const inputConfig = {
   sx: { width: '100%', maxWidth: '600px', background: 'white' },
   size: 'small'
 };
+
+const LogoWrapper = styled.div`
+  border: solid 1px #ecedef;
+  border-radius: 8px;
+  position: relative;
+  width: 108px;
+  height: 108px;
+  padding: 8px;
+
+  img {
+    width: 100%;
+    border-radius: 2px;
+  }
+
+  .close-button {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+
+    width: 24px;
+    height: 24px;
+    background-color: #fff;
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    border-radius: 50%;
+  }
+`;
 
 const schema = yup
   .object({
@@ -44,12 +72,10 @@ const defaultValues = {
   site_url: '',
   about: '',
   is_rejected: '',
+  logo: '',
   errors: {} // errors as object, dùng object vì tìm theo key dễ hơn. Cần convert sang mảng khi submit.
   // Ngược lại cần convert mảng sang object khi reset form.
 };
-
-/** Id mã lỗi `Khác` của Info.  */
-const InfoOtherError = 2;
 
 const EditOrgInfo = ({ data = {}, onSubmit, rejectErrors = [] }) => {
   const { jobConfig } = useSelector(s => s.common);
@@ -72,9 +98,12 @@ const EditOrgInfo = ({ data = {}, onSubmit, rejectErrors = [] }) => {
     resolver: yupResolver(schema)
   });
 
+  const otherErrorId = rejectErrors.find(i => i.is_other);
+
   const is_rejected = watch('is_rejected');
   const selectedRejectErrors = watch('errors');
-  const selectedOtherError = selectedRejectErrors[InfoOtherError];
+  const selectedOtherError = selectedRejectErrors[otherErrorId?.id];
+  const logo = watch('logo');
 
   useEffect(() => {
     if (data) {
@@ -119,12 +148,12 @@ const EditOrgInfo = ({ data = {}, onSubmit, rejectErrors = [] }) => {
     setLoading(false);
   };
 
-  const onChangeRejectError = (id, checked) => {
+  const onChangeRejectError = (err, checked) => {
     const errors = { ...selectedRejectErrors };
     if (checked) {
-      errors[id] = { id };
+      errors[err.id] = { ...err };
     } else {
-      delete errors[id];
+      delete errors[err.id];
     }
     setValue('errors', errors);
   };
@@ -237,6 +266,26 @@ const EditOrgInfo = ({ data = {}, onSubmit, rejectErrors = [] }) => {
             )}
           />
 
+          <Stack spacing={1}>
+            <Typography
+              sx={{ fontWeight: 700, fontSize: '13px' }}
+              variant="subtitle2"
+            >
+              Logo
+            </Typography>
+            <LogoWrapper>
+              <img alt="logo" src={logo || resources.icon.defaultOrg} />
+              {logo && (
+                <div
+                  className="close-button"
+                  onClick={() => setValue('logo', '')}
+                >
+                  <CloseIcon />
+                </div>
+              )}
+            </LogoWrapper>
+          </Stack>
+
           <div>
             <Radio
               label={
@@ -246,7 +295,7 @@ const EditOrgInfo = ({ data = {}, onSubmit, rejectErrors = [] }) => {
               }
               value={watch('is_rejected')}
               onChange={v => setValue('is_rejected', v === 'true')}
-              options={rejectStatuses}
+              options={OrgRejectStatuses}
             />
 
             {is_rejected && (
@@ -258,7 +307,7 @@ const EditOrgInfo = ({ data = {}, onSubmit, rejectErrors = [] }) => {
                         <Checkbox
                           checked={selectedRejectErrors.hasOwnProperty(err.id)}
                           onChange={e =>
-                            onChangeRejectError(err.id, e.target.checked)
+                            onChangeRejectError(err, e.target.checked)
                           }
                         />
                       }
@@ -266,11 +315,11 @@ const EditOrgInfo = ({ data = {}, onSubmit, rejectErrors = [] }) => {
                     />
 
                     {/* Lỗi vi phạm Khác cần input field chi tiết. */}
-                    {err.id === InfoOtherError && selectedOtherError && (
+                    {err.is_other && selectedOtherError && (
                       <TextField
                         label="Nhập lỗi vi phạm"
                         {...inputConfig}
-                        value={selectedOtherError.message || ''}
+                        value={selectedOtherError?.message || ''}
                         onChange={e =>
                           setValue('errors', {
                             ...selectedRejectErrors,

@@ -70,6 +70,9 @@ const ReviewOrg = () => {
   const infoRejectErrors = rejectErrors.find(
     i => i.systable_id === ReviewOrgSystableId.Info
   );
+  const attachmentRejectErrors = rejectErrors.find(
+    i => i.systable_id === ReviewOrgSystableId.Attachment
+  );
 
   return (
     <>
@@ -87,7 +90,10 @@ const ReviewOrg = () => {
               onSubmit={onSubmitInfo}
               rejectErrors={infoRejectErrors?.items || []}
             />
-            <AttachmentInfo data={data} />
+            <AttachmentInfo
+              data={data}
+              rejectErrors={attachmentRejectErrors?.items || []}
+            />
           </>
         )}
       </Page>

@@ -33,7 +33,7 @@ const list = (() => {
       id: i + 1,
       phone: '000000000' + i,
       name: 'Doanh nghiệp ' + i,
-      avatar:
+      logo:
         i % 3 > 0
           ? 'https://stagingcdn.muaban.net/images/thumb-avatar/2024/03/22/074/d031325a104b43fdbe2de7a79621cc0c.jpg'
           : null,
@@ -43,7 +43,7 @@ const list = (() => {
       org: {
         id: i + 1,
         org_size: 1600,
-        avatar:
+        logo:
           i % 3 > 0
             ? 'https://stagingcdn.muaban.net/images/thumb-avatar/2024/03/22/074/d031325a104b43fdbe2de7a79621cc0c.jpg'
             : null,
@@ -57,6 +57,15 @@ const list = (() => {
         org_type_display: 'Doanh nghiệp',
         about: `Meta Tech is a provider of technology solutions and services
         blockchain applications to customers around the world.With the motto of professional and creative operation, the company aims to create a dynamic working environment and bring many benefits for employees. Meta Tech is an organization of employees  who make efforts and contribute to the development of the company and then receive worthy rewards as well as attractive remuneration. The company's operating principle is to focus on harnessing the power of blockchain technology and putting effort into in each project towards competitive quality in the field throughout the world market.`
+      },
+      attachments: {
+        files: [
+          { id: 1, title: 'file1.pdf', url: 'http' },
+          { id: 2, title: 'file2.pdf', url: 'http' },
+          { id: 3, title: 'file3.pdf', url: 'http' },
+          { id: 4, title: 'file4.pdf', url: 'http' }
+        ],
+        is_rejected: null
       },
       audit_error: { error: { org: { 1: 'test' } } }
     });
@@ -74,14 +83,14 @@ const errors = [
     systable_id: 700,
     items: [
       { id: 1, name: 'MST không khớp' },
-      { id: 2, name: 'Khac' }
+      { id: 2, name: 'Khac', is_other: true }
     ]
   },
   {
     systable_id: 701,
     items: [
       { id: 1, name: 'MST không khớp' },
-      { id: 2, name: 'Khac' }
+      { id: 2, name: 'Khac', is_other: true }
     ]
   }
 ];

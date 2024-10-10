@@ -8,6 +8,7 @@ const EditLink = styled.span`
   color: #084ab9;
   text-decoration: underline;
   cursor: pointer;
+  text-underline-offset: 3px;
 `;
 
 const Avatar = styled.img`
@@ -54,7 +55,9 @@ const ViewOrgInfo = ({ data, onEdit }) => {
   return (
     <Stack spacing={2}>
       <Stack direction="row">
-        <Typography variant="h5">Thông tin doanh nghiệp</Typography>
+        <Typography variant="h5" sx={{ fontWeight: 700 }}>
+          Thông tin doanh nghiệp
+        </Typography>
         <EditLink onClick={onEdit}>Duyệt lại</EditLink>
       </Stack>
 
@@ -67,7 +70,7 @@ const ViewOrgInfo = ({ data, onEdit }) => {
       </Stack>
 
       <Stack direction="row" spacing={2} alignItems="center">
-        <Avatar alt="logo" src={org.avatar || resources.icon.defaultOrg} />
+        <Avatar alt="logo" src={org.logo || resources.icon.defaultOrg} />
         <Stack spacing={0.5}>
           <Typography sx={{ fontWeight: 700, fontSize: '18px' }}>
             {org.name}
@@ -79,7 +82,9 @@ const ViewOrgInfo = ({ data, onEdit }) => {
       <Divider orientation="horizontal" />
 
       <Stack direction="row">
-        <Typography variant="h6">Giới thiệu về công ty:</Typography>
+        <Typography variant="h6" sx={{ fontWeight: 700 }}>
+          Giới thiệu về công ty:
+        </Typography>
         <EditLink onClick={onEdit}>Chỉnh sửa</EditLink>
       </Stack>
 

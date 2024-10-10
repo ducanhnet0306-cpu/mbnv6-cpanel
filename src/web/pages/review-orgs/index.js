@@ -31,7 +31,7 @@ const inputConfig = {
 
 const renderOrg = row => (
   <Stack spacing={1} direction="row" alignItems="center">
-    <Avatar alt={row.name} src={row.avatar ?? '/images/default-org.png'} />
+    <Avatar alt={row.name} src={row.logo ?? '/images/default-org.png'} />
     <span>{row.name}</span>
   </Stack>
 );
