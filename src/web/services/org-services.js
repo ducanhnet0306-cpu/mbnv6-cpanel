@@ -43,16 +43,22 @@ const list = (() => {
       org: {
         id: i + 1,
         org_size: 1600,
+        avatar:
+          i % 3 > 0
+            ? 'https://stagingcdn.muaban.net/images/thumb-avatar/2024/03/22/074/d031325a104b43fdbe2de7a79621cc0c.jpg'
+            : null,
         name: 'Doanh nghiệp ' + i,
         industry_ids: [1700, 1701],
-        website: 'https://test.com',
+        site_url: 'https://test.com',
         tax_code: '000012' + (i + 1),
         address: 'Quan 1, HCMC',
-        is_rejected: null,
+        is_rejected: true,
         errors: [{ id: 1 }],
+        org_type_display: 'Doanh nghiệp',
         about: `Meta Tech is a provider of technology solutions and services
         blockchain applications to customers around the world.With the motto of professional and creative operation, the company aims to create a dynamic working environment and bring many benefits for employees. Meta Tech is an organization of employees  who make efforts and contribute to the development of the company and then receive worthy rewards as well as attractive remuneration. The company's operating principle is to focus on harnessing the power of blockchain technology and putting effort into in each project towards competitive quality in the field throughout the world market.`
-      }
+      },
+      audit_error: { error: { org: { 1: 'test' } } }
     });
   }
   return arr;

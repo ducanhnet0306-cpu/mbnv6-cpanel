@@ -9,7 +9,10 @@ import { orgServices } from 'services';
 import { useGetJobConfig } from 'hooks';
 import OrgInfo from './org-info';
 
-const breadcrumbs = [{ label: 'Doanh nghiệp chờ duyệt', uri: '/review-orgs' }];
+const breadcrumbs = [
+  { label: 'Doanh nghiệp chờ duyệt', uri: '/review-orgs' },
+  { label: 'Xác minh doanh nghiệp' }
+];
 
 const ReviewOrg = () => {
   const router = useRouter();

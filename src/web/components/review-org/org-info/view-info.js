@@ -1,3 +1,90 @@
-const ViewOrgInfo = ({ data, onEdit }) => {};
+import { Chip, Divider, Stack, Typography } from '@mui/material';
+import { useSelector } from 'react-redux';
+import { resources } from 'resources';
+import styled from 'styled-components';
+
+const EditLink = styled.span`
+  margin-left: auto;
+  color: #084ab9;
+  text-decoration: underline;
+  cursor: pointer;
+`;
+
+const Avatar = styled.img`
+  border-radius: 50%;
+  width: 80px;
+  height: 80px;
+`;
+
+const DescriptionWrapper = styled.div`
+  .label {
+    color: #808089;
+    font-size: 14px;
+    line-height: 21px;
+  }
+
+  .value {
+    color: #000;
+    font-size: 16px;
+    line-height: 24px;
+  }
+`;
+
+const Description = ({ label, value }) => (
+  <DescriptionWrapper>
+    <div className="label">{label}</div>
+    <div className="value">{value}</div>
+  </DescriptionWrapper>
+);
+
+const ViewOrgInfo = ({ data, onEdit }) => {
+  const { jobConfig } = useSelector(s => s.common);
+
+  const orgSize =
+    jobConfig.org_sizes?.find(i => i.id === data.org_size)?.name || '';
+  const orgIndustries = data.industry_ids
+    ? jobConfig.org_industries
+        ?.filter(i => data.industry_ids.includes(i.id))
+        .map(i => i.name)
+    : [];
+  const orgIndustriesDisplay = orgIndustries.join(', ');
+
+  return (
+    <Stack spacing={2}>
+      <Typography variant="h5">Thông tin doanh nghiệp</Typography>
+
+      <Stack direction="row" spacing={2}>
+        <Chip label={data.org_type_display} color="primary" />
+        <Chip label={data.org_type_display} color="primary" />
+      </Stack>
+
+      <Stack direction="row" spacing={2} alignItems="center">
+        <Avatar alt="logo" src={data.avatar || resources.icon.defaultOrg} />
+        <Stack spacing={0.5}>
+          <Typography sx={{ fontWeight: 700, fontSize: '18px' }}>
+            {data.name}
+          </Typography>
+          <Typography>{data.address}</Typography>
+        </Stack>
+      </Stack>
+
+      <Divider orientation="horizontal" />
+
+      <Stack direction="row">
+        <Typography variant="h6">Giới thiệu về công ty:</Typography>
+        <EditLink onClick={onEdit}>Chỉnh sửa</EditLink>
+      </Stack>
+
+      <Stack direction="row" spacing={5}>
+        <Description label="Mã số thuế:" value={data.tax_code} />
+        <Description label="Website:" value={data.site_url} />
+        <Description label="Quy mô:" value={orgSize} />
+        <Description label="Lĩnh vực kinh doanh" value={orgIndustriesDisplay} />
+      </Stack>
+
+      <Description label="Mô tả:" value={data.about} />
+    </Stack>
+  );
+};
 
 export default ViewOrgInfo;

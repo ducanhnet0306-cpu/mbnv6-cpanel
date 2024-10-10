@@ -41,7 +41,7 @@ const defaultValues = {
   org_size: '',
   industry_ids: [],
   address: '',
-  website: '',
+  site_url: '',
   about: '',
   is_rejected: '',
   errors: {} // errors as object, dùng object vì tìm theo key dễ hơn. Cần convert sang mảng khi submit.
@@ -222,7 +222,7 @@ const EditOrgInfo = ({ data, onSubmit, reviewErrors }) => {
           />
 
           <Controller
-            name="website"
+            name="site_url"
             control={control}
             render={({ field }) => (
               <TextField {...field} label="Website" {...inputConfig} />

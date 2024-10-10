@@ -41,7 +41,8 @@ export const resources = {
   icon: {
     staticUrl: `${process.env.STATIC_URL}`,
     logo: `${process.env.STATIC_URL}${process.env.IMAGE_LOGO}`,
-    userDefault: `${process.env.STATIC_URL}${process.env.IMAGE_USER_DEFAULT}`
+    userDefault: `${process.env.STATIC_URL}${process.env.IMAGE_USER_DEFAULT}`,
+    defaultOrg: '/images/default-org.png'
   },
 
   user: {
