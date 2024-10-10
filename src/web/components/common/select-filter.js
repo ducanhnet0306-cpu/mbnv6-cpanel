@@ -1,11 +1,14 @@
 import {
+  Box,
+  Chip,
   FormControl,
   FormHelperText,
   InputLabel,
   MenuItem,
   Select
 } from '@mui/material';
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
+import Asterisk from './asterisk';
 
 export function SelectFilter({
   onChange,
@@ -18,7 +21,9 @@ export function SelectFilter({
   errorMessage,
   disabled,
   size = 'small',
-  MenuProps
+  MenuProps,
+  multiple = false,
+  required = false
 }) {
   let mapField = {};
   if (attribute) {
@@ -37,16 +42,46 @@ export function SelectFilter({
     [onChange]
   );
 
+  const multipleDisplay = useMemo(() => {
+    if (multiple) {
+      const values = dataSource.filter(i => value.includes(i[mapField.value]));
+      return values.map(v => ({
+        id: v[mapField.value],
+        name: v[mapField.label]
+      }));
+    }
+    return [];
+  }, [multiple, value, dataSource]);
+
+  const renderValue = multiple
+    ? () => (
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+          {multipleDisplay.map(value => (
+            <Chip key={value.id} label={value.name} />
+          ))}
+        </Box>
+      )
+    : null;
+
+  const renderedLabel = (
+    <>
+      {label}
+      {required && <Asterisk />}
+    </>
+  );
+
   return (
     <>
       <FormControl sx={sx} size={size} fullWidth disabled={disabled}>
-        <InputLabel>{label}</InputLabel>
+        <InputLabel>{renderedLabel}</InputLabel>
         <Select
           value={value}
-          label={label}
+          label={renderedLabel}
           onChange={handleChange}
           error={error}
           MenuProps={MenuProps}
+          multiple={multiple}
+          renderValue={renderValue}
         >
           {dataSource &&
             dataSource.map(x => (

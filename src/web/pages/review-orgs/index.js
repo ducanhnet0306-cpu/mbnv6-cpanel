@@ -22,7 +22,7 @@ import {
   parseHashLocation
 } from 'utils';
 
-const breadcrumbs = [{ label: 'Danh sách tên miền bị cấm' }];
+const breadcrumbs = [{ label: 'Doanh nghiệp chờ duyệt' }];
 
 const inputConfig = {
   sx: { width: '250px', background: 'white' },
@@ -141,9 +141,10 @@ const ReviewOrgs = () => {
   };
 
   const onViewDetail = row => {
-    const pathname = router.pathname + '/review';
-    const hash = `${location.hash}&id=${row.id}`;
-    router.push({ pathname, hash });
+    const pathname = `${router.pathname}/review`;
+    const hash = location.hash;
+    const query = { id: row.id };
+    router.push({ pathname, hash, query });
   };
 
   const columns = [
@@ -168,9 +169,8 @@ const ReviewOrgs = () => {
       render: row => (
         <Stack direction="row" spacing={2}>
           <CustomButton
-            // sx={{ background: '#0096FF' }}
             content="Xem chi tiết"
-            onClick={onViewDetail}
+            onClick={() => onViewDetail(row)}
           />
         </Stack>
       )

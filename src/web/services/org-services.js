@@ -39,7 +39,20 @@ const list = (() => {
           : null,
       updated: new Date().toISOString(),
       status_id: i % 4 === 0 ? 1 : i % 4,
-      status_name: getStatusName(i)
+      status_name: getStatusName(i),
+      org: {
+        id: i + 1,
+        org_size: 1600,
+        name: 'Doanh nghiệp ' + i,
+        industry_ids: [1700, 1701],
+        website: 'https://test.com',
+        tax_code: '000012' + (i + 1),
+        address: 'Quan 1, HCMC',
+        is_rejected: null,
+        errors: [{ id: 1 }],
+        about: `Meta Tech is a provider of technology solutions and services
+        blockchain applications to customers around the world.With the motto of professional and creative operation, the company aims to create a dynamic working environment and bring many benefits for employees. Meta Tech is an organization of employees  who make efforts and contribute to the development of the company and then receive worthy rewards as well as attractive remuneration. The company's operating principle is to focus on harnessing the power of blockchain technology and putting effort into in each project towards competitive quality in the field throughout the world market.`
+      }
     });
   }
   return arr;
@@ -50,6 +63,23 @@ const getList = ({ offset, limit }) => ({
   items: list.slice(offset, offset + limit)
 });
 
+const errors = [
+  {
+    systable_id: 700,
+    items: [
+      { id: 1, name: 'MST không khớp' },
+      { id: 2, name: 'Khac' }
+    ]
+  },
+  {
+    systable_id: 701,
+    items: [
+      { id: 1, name: 'MST không khớp' },
+      { id: 2, name: 'Khac' }
+    ]
+  }
+];
+
 export const orgServices = {
   getList: p =>
     //usePrivateApi().get(`domains/banned`)
@@ -58,5 +88,14 @@ export const orgServices = {
     mockApi(
       true,
       list.find(i => i.id === p.id)
-    )
+    ),
+  updateInfo: p => {
+    const item = list.find(i => i.id === p.id);
+    if (item) {
+      item.is_rejected = p.is_rejected;
+    }
+
+    return mockApi(true, { message: 'updated' });
+  },
+  getReviewErrors: () => mockApi(true, errors)
 };

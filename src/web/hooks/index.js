@@ -7,3 +7,4 @@ export * from './use-window-size';
 export * from './use-get-city-name';
 export { useDialog, useGetUsernameById };
 export * from './use-get-category-name';
+export * from './use-get-job-config';

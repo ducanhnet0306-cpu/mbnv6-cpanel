@@ -88,6 +88,7 @@ import jobseekerReviewReducer from './jobseeker-review-reducer';
 import loyaltyStatisticReducer from './loyalty-statistic-reducer';
 import saleTaskStatisticsReducer from './sale-task-statistics-reducer';
 import reportPaymentReducer from './report-payment-reducer';
+import commonReducer from './common-reducer';
 
 const rootReducer = combineReducers({
   city: cityReducer,
@@ -178,7 +179,8 @@ const rootReducer = combineReducers({
   jobseekerReview: jobseekerReviewReducer,
   loyaltyStatistic: loyaltyStatisticReducer,
   saleTaskStatistics: saleTaskStatisticsReducer,
-  reportPayment: reportPaymentReducer
+  reportPayment: reportPaymentReducer,
+  common: commonReducer
 });
 
 export default rootReducer;
