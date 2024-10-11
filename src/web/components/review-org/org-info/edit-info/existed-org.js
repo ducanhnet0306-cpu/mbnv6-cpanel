@@ -273,7 +273,7 @@ const ExistedOrg = ({ data = {}, onSubmit, rejectErrors = [] }) => {
       {...inputConfig}
       error={!!errors[name] || isSelected}
       helperText={errors[name]?.message}
-      value={isSelected ? originData[name] : getValues(name)}
+      value={isSelected ? watch(name) : originData[name]}
       onChange={e => setValue(name, e.target.value)}
       InputProps={{
         endAdornment: (
