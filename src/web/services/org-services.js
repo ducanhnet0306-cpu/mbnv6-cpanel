@@ -52,7 +52,7 @@ const list = (() => {
         site_url: 'https://test.com',
         tax_code: '000012' + (i + 1),
         address: 'Quan 1, HCMC',
-        is_rejected: true,
+        is_rejected: null,
         errors: [{ id: 1 }],
         org_type_display: 'Doanh nghiệp',
         about: `Meta Tech is a provider of technology solutions and services
@@ -69,11 +69,47 @@ const list = (() => {
       },
       email: { is_verified: false, value: 'huan@gmail.com' },
       org_email: {
-        is_verified: false,
-        is_rejected: false,
+        is_verified: true,
+        is_rejected: null,
         value: 'cong_tyhuan@gmail.com'
       },
-      audit_error: { error: { org: { 1: 'test' } } }
+      audit_error: { error: { org: { 1: 'test' } } },
+      audits: [
+        {
+          id: 1,
+          action: 'Tạo mới y/cầu duyệt',
+          created: new Date().toISOString(),
+          created_by: '@011111111'
+        },
+        {
+          id: 2,
+          action: 'Tạo mới y/cầu duyệt',
+          created: new Date().toISOString(),
+          created_by: '@011111111'
+        }
+      ],
+      org_approved: {
+        id: 1,
+        tax_code: '123456',
+        name: 'Công ty TNHH ABC',
+        address: '123 Hùng Vương, Quận 11, Phường AAA, TPHCM',
+        industry_ids: [1726, 1727, 1728],
+        org_size: 1603,
+        org_type: 1,
+        org_type_display: 'Doanh nghiệp',
+        logo: 'ABC LOGO',
+        site_url: 'abc.com',
+        about: 'ABC about\n'
+      },
+      differences: {
+        name: true,
+        address: true,
+        industry_ids: true,
+        org_size: true,
+        logo: true,
+        site_url: true,
+        about: true
+      }
     });
   }
   return arr;
@@ -125,5 +161,6 @@ export const orgServices = {
 
     return mockApi(true, { message: 'updated' });
   },
-  getReviewErrors: () => mockApi(true, errors)
+  getReviewErrors: () => mockApi(true, errors),
+  submitReview: p => mockApi(true, { message: 'review done' })
 };

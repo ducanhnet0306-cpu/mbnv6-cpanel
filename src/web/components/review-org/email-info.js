@@ -13,11 +13,19 @@ import {
 import { Radio } from 'components/common';
 import Asterisk from 'components/common/asterisk';
 import { Box } from 'components/layout/common';
-import { Fragment, useEffect, useState } from 'react';
+import {
+  forwardRef,
+  Fragment,
+  useEffect,
+  useImperativeHandle,
+  useState
+} from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import styled from 'styled-components';
 import { OrgRejectStatuses, ReviewOrgOtherErrMaxLength } from 'utils';
 import CloseIcon from '@mui/icons-material/Close';
+import * as yup from 'yup';
+import { yupResolver } from '@hookform/resolvers/yup';
 
 const inputConfig = {
   sx: { width: '100%', maxWidth: '600px', background: 'white' },
@@ -33,7 +41,7 @@ const EditLink = styled.span`
 `;
 
 const getEmailStatus = (email = {}) => {
-  if (email.is_verify) {
+  if (email.is_verified) {
     return { color: '#B7EFC3', value: 'Đã xác thực' };
   }
 
@@ -41,7 +49,7 @@ const getEmailStatus = (email = {}) => {
 };
 
 const getOrgEmailStatus = (orgEmail = {}) => {
-  if (!orgEmail.is_verify) {
+  if (!orgEmail.is_verified) {
     return { color: '#FFE880', value: 'Đang chờ xác thực' };
   }
 
@@ -50,7 +58,7 @@ const getOrgEmailStatus = (orgEmail = {}) => {
   }
 
   if (orgEmail.is_rejected === false) {
-    return { color: '#B7EFC3', value: 'Đã xác thực' };
+    return { color: '#B7EFC3', value: 'Đã duyệt' };
   }
 
   return null;
@@ -77,8 +85,17 @@ const InputLabel = ({ label, status }) => (
 
 const defaultValues = { email: '', org_email: '', is_rejected: '', errors: {} };
 
-const EmailInfo = ({ data = {}, rejectErrors = [] }) => {
+const schema = yup
+  .object({
+    is_rejected: yup.bool().typeError('Thiếu thông tin Duyệt')
+  })
+  .required();
+
+const EmailInfo = forwardRef((props, ref) => {
+  const { data = {}, rejectErrors = [] } = props;
+
   const { email = {}, org_email = {} } = data;
+
   const emailStatus = getEmailStatus(email);
   const orgEmailStatus = getOrgEmailStatus(org_email);
 
@@ -93,8 +110,11 @@ const EmailInfo = ({ data = {}, rejectErrors = [] }) => {
     getValues,
     setError,
     clearErrors,
+    trigger,
     formState: { errors }
-  } = useForm({ mode: 'onBlur', defaultValues });
+  } = useForm({ mode: 'onBlur', defaultValues, resolver: yupResolver(schema) });
+
+  console.log('errors :>> ', errors);
 
   const otherErrorId = rejectErrors.find(i => i.is_other);
 
@@ -114,12 +134,20 @@ const EmailInfo = ({ data = {}, rejectErrors = [] }) => {
     }
   }, [data]);
 
-  const validateData = data => {
+  const validateData = async () => {
+    if (false === (await trigger())) {
+      return false;
+    }
+
+    const data = getValues();
+
     if (data.is_rejected && Object.keys(data.errors).length === 0) {
-      setError('is_rejected', { message: 'Thiếu thông chi tiết lỗi' });
+      setError('rejected_radio', {
+        message: 'Cần chọn chi tiết lỗi khi Không duyệt'
+      });
       return false;
     } else {
-      clearErrors('is_rejected');
+      clearErrors('rejected_radio');
     }
 
     if (data.is_rejected && Object.keys(data.errors).length > 0) {
@@ -148,11 +176,24 @@ const EmailInfo = ({ data = {}, rejectErrors = [] }) => {
     setValue('errors', errors);
   };
 
+  const getFormValues = () => {
+    const values = getValues();
+    // Convert error object sang array.
+    const submitErrors = Object.entries(values.errors).map(
+      ([key, value]) => value
+    );
+    return { ...values, errors: submitErrors };
+  };
+
+  useImperativeHandle(ref, () => {
+    return { validateData, getFormValues };
+  });
+
   return (
     <form onSubmit={e => e.preventDefault()}>
       <Stack direction="row" spacing={4}>
         <Box width="50%" align="left">
-          <Stack spacing={2}>
+          <Stack spacing={4}>
             <Typography variant="h5" sx={{ fontWeight: 700 }}>
               Email xác thực
             </Typography>
@@ -217,7 +258,9 @@ const EmailInfo = ({ data = {}, rejectErrors = [] }) => {
         <Box width="50%" align="left">
           <Stack spacing={2}>
             <Stack direction="row">
-              <Typography variant="h5">Duyệt email</Typography>
+              <Typography variant="h5" sx={{ fontWeight: 700 }}>
+                Duyệt email
+              </Typography>
               <EditLink onClick={onEnableReview}>Duyệt lại</EditLink>
             </Stack>
 
@@ -225,8 +268,14 @@ const EmailInfo = ({ data = {}, rejectErrors = [] }) => {
               <Radio
                 disabled={disabledReview}
                 value={watch('is_rejected')}
-                onChange={v => setValue('is_rejected', v === 'true')}
+                onChange={v =>
+                  setValue('is_rejected', v === 'true', {
+                    shouldValidate: true
+                  })
+                }
                 options={OrgRejectStatuses}
+                error={!!errors.is_rejected}
+                errorMessage={errors.is_rejected?.message}
               />
 
               {is_rejected && (
@@ -279,9 +328,9 @@ const EmailInfo = ({ data = {}, rejectErrors = [] }) => {
                       )}
                     </Fragment>
                   ))}
-                  {errors.is_rejected && (
+                  {errors.rejected_radio && (
                     <FormHelperText error>
-                      {errors.is_rejected.message}
+                      {errors.rejected_radio.message}
                     </FormHelperText>
                   )}
                 </FormGroup>
@@ -292,6 +341,6 @@ const EmailInfo = ({ data = {}, rejectErrors = [] }) => {
       </Stack>
     </form>
   );
-};
+});
 
 export default EmailInfo;

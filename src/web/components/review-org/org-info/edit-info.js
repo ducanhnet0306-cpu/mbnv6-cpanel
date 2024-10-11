@@ -60,7 +60,8 @@ const schema = yup
     name: yup.string().required('Thiếu thông tin Tên doanh nghiệp'),
     org_size: yup.number().moreThan(0, 'Thiếu thông tin Quy mô'),
     industry_ids: yup.array().required('Thiếu thông tin Lĩnh vực kinh doanh'),
-    address: yup.string().required('Thiếu thông tin Địa chỉ')
+    address: yup.string().required('Thiếu thông tin Địa chỉ'),
+    is_rejected: yup.bool().typeError('Thiếu thông tin Duyệt')
   })
   .required();
 
@@ -116,10 +117,12 @@ const EditOrgInfo = ({ data = {}, onSubmit, rejectErrors = [] }) => {
 
   const validateData = data => {
     if (data.is_rejected && Object.keys(data.errors).length === 0) {
-      setError('is_rejected', { message: 'Thiếu thông chi tiết lỗi' });
+      setError('rejected_radio', {
+        message: 'Cần chọn chi tiết lỗi khi Không duyệt'
+      });
       return false;
     } else {
-      clearErrors('is_rejected');
+      clearErrors('rejected_radio');
     }
 
     if (data.is_rejected && Object.keys(data.errors).length > 0) {
@@ -290,13 +293,17 @@ const EditOrgInfo = ({ data = {}, onSubmit, rejectErrors = [] }) => {
           <div>
             <Radio
               label={
-                <Typography variant="h5" color="#000">
+                <Typography variant="h5" color="#000" sx={{ fontWeight: 700 }}>
                   Duyệt thông tin doanh nghiệp
                 </Typography>
               }
               value={watch('is_rejected')}
-              onChange={v => setValue('is_rejected', v === 'true')}
+              onChange={v =>
+                setValue('is_rejected', v === 'true', { shouldValidate: true })
+              }
               options={OrgRejectStatuses}
+              error={!!errors.is_rejected}
+              errorMessage={errors.is_rejected?.message}
             />
 
             {is_rejected && (
@@ -345,9 +352,9 @@ const EditOrgInfo = ({ data = {}, onSubmit, rejectErrors = [] }) => {
                     )}
                   </Fragment>
                 ))}
-                {errors.is_rejected && (
+                {errors.rejected_radio && (
                   <FormHelperText error>
-                    {errors.is_rejected.message}
+                    {errors.rejected_radio.message}
                   </FormHelperText>
                 )}
               </FormGroup>

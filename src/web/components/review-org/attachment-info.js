@@ -12,11 +12,19 @@ import {
 import { Radio } from 'components/common';
 import Asterisk from 'components/common/asterisk';
 import { Box } from 'components/layout/common';
-import { Fragment, useEffect, useState } from 'react';
+import {
+  forwardRef,
+  Fragment,
+  useEffect,
+  useImperativeHandle,
+  useState
+} from 'react';
 import { useForm } from 'react-hook-form';
 import styled from 'styled-components';
 import { OrgRejectStatuses, ReviewOrgOtherErrMaxLength } from 'utils';
 import CloseIcon from '@mui/icons-material/Close';
+import * as yup from 'yup';
+import { yupResolver } from '@hookform/resolvers/yup';
 
 const inputConfig = {
   sx: { width: '100%', maxWidth: '600px', background: 'white' },
@@ -78,7 +86,15 @@ const getAttachmentStatus = (attachment = {}) => {
 
 const defaultValues = { files: [], is_rejected: '', errors: {} };
 
-const AttachmentInfo = ({ data = {}, rejectErrors = [] }) => {
+const schema = yup
+  .object({
+    is_rejected: yup.bool().typeError('Thiếu thông tin Duyệt')
+  })
+  .required();
+
+const AttachmentInfo = forwardRef((props, ref) => {
+  const { data = {}, rejectErrors = [] } = props;
+
   const { attachments = {} } = data;
   const attachmentStatus = getAttachmentStatus(attachments);
 
@@ -93,8 +109,9 @@ const AttachmentInfo = ({ data = {}, rejectErrors = [] }) => {
     getValues,
     setError,
     clearErrors,
+    trigger,
     formState: { errors }
-  } = useForm({ mode: 'onBlur', defaultValues });
+  } = useForm({ mode: 'onBlur', defaultValues, resolver: yupResolver(schema) });
 
   const otherErrorId = rejectErrors.find(i => i.is_other);
 
@@ -110,12 +127,20 @@ const AttachmentInfo = ({ data = {}, rejectErrors = [] }) => {
     }
   }, [data]);
 
-  const validateData = data => {
+  const validateData = async () => {
+    if (false === (await trigger())) {
+      return false;
+    }
+
+    const data = getValues();
+
     if (data.is_rejected && Object.keys(data.errors).length === 0) {
-      setError('is_rejected', { message: 'Thiếu thông chi tiết lỗi' });
+      setError('rejected_radio', {
+        message: 'Cần chọn chi tiết lỗi khi Không duyệt'
+      });
       return false;
     } else {
-      clearErrors('is_rejected');
+      clearErrors('rejected_radio');
     }
 
     if (data.is_rejected && Object.keys(data.errors).length > 0) {
@@ -145,6 +170,19 @@ const AttachmentInfo = ({ data = {}, rejectErrors = [] }) => {
   };
 
   const files = watch('files');
+
+  const getFormValues = () => {
+    const values = getValues();
+    // Convert error object sang array.
+    const submitErrors = Object.entries(values.errors).map(
+      ([key, value]) => value
+    );
+    return { ...values, errors: submitErrors };
+  };
+
+  useImperativeHandle(ref, () => {
+    return { validateData, getFormValues };
+  });
 
   return (
     <form onSubmit={e => e.preventDefault()}>
@@ -195,7 +233,9 @@ const AttachmentInfo = ({ data = {}, rejectErrors = [] }) => {
         <Box width="50%" align="left">
           <Stack spacing={2}>
             <Stack direction="row">
-              <Typography variant="h5">Duyệt giấy tờ</Typography>
+              <Typography variant="h5" sx={{ fontWeight: 700 }}>
+                Duyệt giấy tờ
+              </Typography>
               <EditLink onClick={onEnableReview}>Duyệt lại</EditLink>
             </Stack>
 
@@ -203,8 +243,14 @@ const AttachmentInfo = ({ data = {}, rejectErrors = [] }) => {
               <Radio
                 disabled={disabledReview}
                 value={watch('is_rejected')}
-                onChange={v => setValue('is_rejected', v === 'true')}
+                onChange={v =>
+                  setValue('is_rejected', v === 'true', {
+                    shouldValidate: true
+                  })
+                }
                 options={OrgRejectStatuses}
+                error={!!errors.is_rejected}
+                errorMessage={errors.is_rejected?.message}
               />
 
               {is_rejected && (
@@ -257,9 +303,9 @@ const AttachmentInfo = ({ data = {}, rejectErrors = [] }) => {
                       )}
                     </Fragment>
                   ))}
-                  {errors.is_rejected && (
+                  {errors.rejected_radio && (
                     <FormHelperText error>
-                      {errors.is_rejected.message}
+                      {errors.rejected_radio.message}
                     </FormHelperText>
                   )}
                 </FormGroup>
@@ -270,6 +316,6 @@ const AttachmentInfo = ({ data = {}, rejectErrors = [] }) => {
       </Stack>
     </form>
   );
-};
+});
 
 export default AttachmentInfo;

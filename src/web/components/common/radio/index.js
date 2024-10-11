@@ -3,7 +3,8 @@ import {
   FormControlLabel,
   FormLabel,
   RadioGroup,
-  Radio as MuiRadio
+  Radio as MuiRadio,
+  FormHelperText
 } from '@mui/material';
 import PropTypes from 'prop-types';
 
@@ -47,7 +48,9 @@ const Radio = ({
   valueKey,
   labelKey,
   size,
-  row
+  row,
+  error,
+  errorMessage
 }) => {
   const onRadioChange = (e, value) => {
     onChange(value);
@@ -72,6 +75,7 @@ const Radio = ({
             />
           ))}
         </RadioGroup>
+        {error && <FormHelperText error>{errorMessage}</FormHelperText>}
       </FormControl>
     </div>
   );
