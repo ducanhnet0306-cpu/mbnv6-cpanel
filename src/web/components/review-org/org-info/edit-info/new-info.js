@@ -58,7 +58,7 @@ const schema = yup
   .object({
     tax_code: yup.string().required('Thiếu thông tin Mã số thuế doanh nghiệp'),
     name: yup.string().required('Thiếu thông tin Tên doanh nghiệp'),
-    org_size: yup.number().moreThan(0, 'Thiếu thông tin Quy mô'),
+    org_size: yup.number().typeError('Thiếu thông tin Quy mô'),
     industry_ids: yup.array().required('Thiếu thông tin Lĩnh vực kinh doanh'),
     address: yup.string().required('Thiếu thông tin Địa chỉ'),
     is_rejected: yup.bool().typeError('Thiếu thông tin Duyệt')
@@ -79,7 +79,7 @@ const defaultValues = {
   // Ngược lại cần convert mảng sang object khi reset form.
 };
 
-const EditOrgInfo = ({ data = {}, onSubmit, rejectErrors = [] }) => {
+const NewInfo = ({ data = {}, onSubmit, rejectErrors = [] }) => {
   const { jobConfig } = useSelector(s => s.common);
 
   const [loading, setLoading] = useState(false);
@@ -164,7 +164,9 @@ const EditOrgInfo = ({ data = {}, onSubmit, rejectErrors = [] }) => {
 
   return (
     <Stack spacing={2}>
-      <Typography variant="h5">Thông tin doanh nghiệp</Typography>
+      <Typography variant="h5" sx={{ fontWeight: 700 }}>
+        Thông tin doanh nghiệp
+      </Typography>
 
       <form onSubmit={handleSubmit(prepareSubmit)}>
         <Stack spacing={2} sx={{ width: '100%', maxWidth: '600px' }}>
@@ -368,4 +370,4 @@ const EditOrgInfo = ({ data = {}, onSubmit, rejectErrors = [] }) => {
   );
 };
 
-export default EditOrgInfo;
+export default NewInfo;

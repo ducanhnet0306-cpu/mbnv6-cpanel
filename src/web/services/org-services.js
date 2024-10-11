@@ -97,7 +97,7 @@ const list = (() => {
         org_size: 1603,
         org_type: 1,
         org_type_display: 'Doanh nghiệp',
-        logo: 'ABC LOGO',
+        logo: 'https://stagingcdn.muaban.net/images/thumb-avatar/2024/03/22/074/d031325a104b43fdbe2de7a79621cc0c.jpg',
         site_url: 'abc.com',
         about: 'ABC about\n'
       },
