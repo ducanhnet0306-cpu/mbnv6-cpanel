@@ -103,12 +103,10 @@ const ExistedOrg = ({ data = {}, onSubmit, rejectErrors = [] }) => {
   const [rightCheckeds, setRightCheckeds] = useState({});
 
   const {
-    control,
     reset,
     handleSubmit,
     watch,
     setValue,
-    getValues,
     setError,
     clearErrors,
     formState: { errors }
@@ -137,7 +135,7 @@ const ExistedOrg = ({ data = {}, onSubmit, rejectErrors = [] }) => {
       // Xử lí case giá trị giống nhau (org cũ, mới) thì set giá trị vào form.
       for (const key in fieldNames) {
         if (!differences[fieldNames[key]]) {
-          formValues[key] = existedOrg[key];
+          formValues[key] = existedOrg[key] || '';
         }
       }
 
@@ -409,11 +407,12 @@ const ExistedOrg = ({ data = {}, onSubmit, rejectErrors = [] }) => {
   }) => {
     const isDifferent = differences[name] === true;
 
-    const selectedValues = isDifferent
-      ? isSelected
-        ? watch(name)
-        : originData[name]
-      : watch(name);
+    const selectedValues =
+      (isDifferent
+        ? isSelected
+          ? watch(name)
+          : originData[name]
+        : watch(name)) || [];
     const displayValues = options.filter(i => selectedValues.includes(i.id));
 
     return (
