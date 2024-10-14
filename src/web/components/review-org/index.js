@@ -11,6 +11,7 @@ import OrgInfo from './org-info';
 import EmailInfo from './email-info';
 import AuditInfo from './audit-info';
 import { Stack } from '@mui/material';
+import { stringify } from 'query-string';
 
 const breadcrumbs = [
   { label: 'Doanh nghiệp chờ duyệt', uri: '/review-orgs' },
@@ -70,6 +71,7 @@ const ReviewOrg = () => {
     });
     if (success) {
       getData(data.id);
+      document.scrollingElement.scrollTop = 0;
     }
   };
 
@@ -106,20 +108,49 @@ const ReviewOrg = () => {
     }
   };
 
+  const getList = params => apiHelper(orgServices.getList, params);
+
+  /** Dựa vào hash tìm item tiếp theo của id hiện tại. */
   const onGetNext = async () => {
-    const hash = parseHashLocation(location.hash);
-    const { response, success } = await apiHelper(orgServices.getList, hash);
+    setLoading(true);
+
+    const hashAsString = location.hash;
+    const hash = parseHashLocation(hashAsString);
+    const { response, success } = await getList(hash);
     if (success && response.items?.length > 0) {
       const id = data.id;
       const currentIndex = response.items.findIndex(i => i.id === id);
+
+      // Tìm thấy trong danh sách -> xử lí next item.
       if (currentIndex >= 0) {
-        // TODO: xử lý get next.
-        // const pathname= router.pathname
-        // query = {id: }
-        // router.push({pathname: router.pathname, hash, query})
+        // K phải phần tử cuối -> next item.
+        if (currentIndex < response.items.length - 1) {
+          const nextItem = response.items[currentIndex + 1];
+          const pathname = router.pathname;
+          const query = { id: nextItem.id };
+          pushNext({ pathname, hash: hashAsString, query });
+        } else {
+          // Item cuối => next page.
+          const newHash = { ...hash, offset: hash.offset + 20 };
+          const nextPageResp = await getList(newHash);
+          if (nextPageResp.success && nextPageResp.response.items?.length > 0) {
+            const pathname = router.pathname;
+            const query = { id: nextPageResp.response.items[0].id };
+            pushNext({ pathname, hash: stringify(newHash), query });
+          }
+        }
+      } else {
+        // Không tìm thấy trong danh sách theo hash từ listing -> bị ẩn đi rồi nên duyệt từ đầu danh sách.
+        const pathname = router.pathname;
+        const query = { id: response.items[0].id };
+        pushNext({ pathname, hash: hashAsString, query });
       }
     }
+
+    setLoading(false);
   };
+
+  const pushNext = data => router.push(data);
 
   const infoRejectErrors = rejectErrors.find(
     i => i.systable_id === ReviewOrgSystableId.Info
