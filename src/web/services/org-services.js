@@ -94,7 +94,7 @@ const list = (() => {
           created_by: '@011111111'
         }
       ],
-      org_approved: {
+      old_org: {
         id: 1,
         tax_code: '123456',
         name: 'Công ty TNHH ABC',
@@ -109,7 +109,7 @@ const list = (() => {
       },
       differences: {
         tax_code: true,
-        name: true,
+        name: false,
         address: false,
         industry_ids: true,
         logo: false,

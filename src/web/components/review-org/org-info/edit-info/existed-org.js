@@ -73,7 +73,7 @@ const schema = yup
     tax_code: yup.string().required('Thiếu thông tin Mã số thuế doanh nghiệp'),
     name: yup.string().required('Thiếu thông tin Tên doanh nghiệp'),
     org_size: yup.number().typeError('Thiếu thông tin Quy mô'),
-    industry_ids: yup.array().length(1, 'Thiếu thông tin Lĩnh vực kinh doanh'),
+    industry_ids: yup.array().min(1, 'Thiếu thông tin Lĩnh vực kinh doanh'),
     address: yup.string().required('Thiếu thông tin Địa chỉ'),
     is_rejected: yup.bool().typeError('Thiếu thông tin Duyệt')
   })
