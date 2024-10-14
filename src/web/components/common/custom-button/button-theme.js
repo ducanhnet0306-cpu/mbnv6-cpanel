@@ -50,14 +50,23 @@ const setupTheme = (style, icon) => {
     }
   };
 };
+
+export const buttonThemes = {
+  buttonCreateSm: 'buttonCreateSm',
+  buttonSearchSm: 'buttonSearchSm',
+  buttonFilterSm: 'buttonFilterSm',
+  popular: 'popular',
+  buttonBackSm: 'buttonBackSm',
+  buttonUpdateSm: 'buttonUpdateSm'
+};
+
 const buttonTheme = {
-  buttonCreateSm: setupTheme(buttonSm, <Add />),
-  buttonSearchSm: setupTheme(buttonSm, <Search />),
-  buttonFilterSm: setupTheme(buttonSm, <FilterAlt />),
-  popular: setupTheme(buttonSm, undefined),
-  popular: setupTheme(buttonSm, undefined),
-  buttonBackSm: setupTheme(buttonSm, <ArrowBack />),
-  buttonUpdateSm: setupTheme(buttonSm, <Update />)
+  [buttonThemes.buttonCreateSm]: setupTheme(buttonSm, <Add />),
+  [buttonThemes.buttonSearchSm]: setupTheme(buttonSm, <Search />),
+  [buttonThemes.buttonFilterSm]: setupTheme(buttonSm, <FilterAlt />),
+  [buttonThemes.popular]: setupTheme(buttonSm, undefined),
+  [buttonThemes.buttonThemes]: setupTheme(buttonSm, <ArrowBack />),
+  [buttonThemes.buttonUpdateSm]: setupTheme(buttonSm, <Update />)
 };
 
 export function getButtonTheme(nameOfTheme, width, height, showOnlyStartIcon) {

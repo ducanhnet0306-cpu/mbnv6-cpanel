@@ -3,6 +3,7 @@ import { CustomButton } from 'components/common';
 import { Box } from 'components/layout/common';
 import styled from 'styled-components';
 import { defaultDateFormat, formatDateTime } from 'utils';
+import ArrowForwardIosIcon from '@mui/icons-material/ArrowForwardIos';
 
 const StyledList = styled.ul`
   display: flex;
@@ -13,6 +14,21 @@ const StyledList = styled.ul`
     margin-inline: 24px;
   }
 `;
+
+const submitBtnSx = {
+  background: '#D14200',
+  color: '#fff',
+  '&:hover': { background: '#ce744e' }
+};
+
+const nextBtnSx = {
+  backgroundColor: 'transparent',
+  color: '#0671CA',
+  '&:hover': {
+    background: 'transparent',
+    border: 'solid 1px #0671CA'
+  }
+};
 
 const AuditInfo = ({ data, onSubmitReview, onGetNext }) => {
   const { audits = [] } = data;
@@ -38,8 +54,17 @@ const AuditInfo = ({ data, onSubmitReview, onGetNext }) => {
       </Box>
       <div style={{ width: '50%', marginBottom: 10, alignSelf: 'end' }}>
         <Stack direction="row" spacing={2}>
-          <CustomButton content="Lưu thông tin" onClick={onSubmitReview} />
-          <CustomButton content="Kế tiếp" onClick={onGetNext} />
+          <CustomButton
+            content="Lưu thông tin"
+            onClick={onSubmitReview}
+            sx={submitBtnSx}
+          />
+          <CustomButton
+            content="Kế tiếp"
+            onClick={onGetNext}
+            endIcon={<ArrowForwardIosIcon />}
+            sx={nextBtnSx}
+          />
         </Stack>
       </div>
     </Stack>
