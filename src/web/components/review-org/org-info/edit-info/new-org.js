@@ -84,7 +84,7 @@ const defaultValues = {
   // Ngược lại cần convert mảng sang object khi reset form.
 };
 
-const NewInfo = ({ data = {}, onSubmit, rejectErrors = [] }) => {
+const NewOrg = ({ data = {}, onSubmit, rejectErrors = [] }) => {
   const { jobConfig } = useSelector(s => s.common);
 
   const [loading, setLoading] = useState(false);
@@ -376,4 +376,4 @@ const NewInfo = ({ data = {}, onSubmit, rejectErrors = [] }) => {
   );
 };
 
-export default NewInfo;
+export default NewOrg;
