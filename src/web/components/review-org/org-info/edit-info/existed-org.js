@@ -73,7 +73,7 @@ const schema = yup
     tax_code: yup.string().required('Thiếu thông tin Mã số thuế doanh nghiệp'),
     name: yup.string().required('Thiếu thông tin Tên doanh nghiệp'),
     org_size: yup.number().typeError('Thiếu thông tin Quy mô'),
-    industry_ids: yup.array().required('Thiếu thông tin Lĩnh vực kinh doanh'),
+    industry_ids: yup.array().length(1, 'Thiếu thông tin Lĩnh vực kinh doanh'),
     address: yup.string().required('Thiếu thông tin Địa chỉ'),
     is_rejected: yup.bool().typeError('Thiếu thông tin Duyệt')
   })
@@ -128,11 +128,20 @@ const ExistedOrg = ({ data = {}, onSubmit, rejectErrors = [] }) => {
 
   const existedOrg = data.org_approved || {};
   const newOrg = data.org || {};
+  const differences = data.differences || {};
 
   useEffect(() => {
     if (data) {
-      const errors = data.audit_error?.error?.org || {};
-      reset({ ...defaultValues, errors });
+      const formValues = {};
+      formValues.errors = data.audit_error?.error?.org || {};
+      // Xử lí case giá trị giống nhau (org cũ, mới) thì set giá trị vào form.
+      for (const key in fieldNames) {
+        if (!differences[fieldNames[key]]) {
+          formValues[key] = existedOrg[key];
+        }
+      }
+
+      reset({ ...defaultValues, ...formValues });
       setLeftCheckeds({});
       setRightCheckeds({});
     }
@@ -221,6 +230,10 @@ const ExistedOrg = ({ data = {}, onSubmit, rejectErrors = [] }) => {
 
   const isRightChecked = name => rightCheckeds[name] === true;
 
+  /** Disable input khi khác nhau và chưa chọn checkbox. */
+  const checkIsDisabled = (name, isSelected) =>
+    differences[name] === true ? !isSelected : false;
+
   const renderTextInput = ({
     originData,
     name,
@@ -228,30 +241,46 @@ const ExistedOrg = ({ data = {}, onSubmit, rejectErrors = [] }) => {
     required,
     isSelected,
     onSelect
-  }) => (
-    <TextField
-      name={name}
-      label={
-        <>
-          {label}
-          {required && <Asterisk />}
-        </>
-      }
-      {...inputConfig}
-      error={!!errors[name] || isSelected}
-      helperText={errors[name]?.message}
-      value={isSelected ? watch(name) : originData[name]}
-      onChange={e => setValue(name, e.target.value)}
-      InputProps={{
-        endAdornment: (
-          <InputAdornment position="end">
-            <Checkbox checked={isSelected} onChange={e => onSelect(e, name)} />
-          </InputAdornment>
-        )
-      }}
-      disabled={!isSelected}
-    />
-  );
+  }) => {
+    const isDifferent = differences[name] === true;
+    const value = isDifferent
+      ? isSelected
+        ? watch(name)
+        : originData[name]
+      : watch(name);
+
+    return (
+      <TextField
+        name={name}
+        label={
+          <>
+            {label}
+            {required && <Asterisk />}
+          </>
+        }
+        {...inputConfig}
+        error={!!errors[name] || isSelected}
+        helperText={errors[name]?.message}
+        value={value}
+        onChange={e => setValue(name, e.target.value)}
+        InputProps={{
+          endAdornment: (
+            <>
+              {isDifferent && (
+                <InputAdornment position="end">
+                  <Checkbox
+                    checked={isSelected}
+                    onChange={e => onSelect(e, name)}
+                  />
+                </InputAdornment>
+              )}
+            </>
+          )
+        }}
+        disabled={checkIsDisabled(name, isSelected)}
+      />
+    );
+  };
 
   const renderTextArea = ({
     originData,
@@ -260,32 +289,48 @@ const ExistedOrg = ({ data = {}, onSubmit, rejectErrors = [] }) => {
     required,
     isSelected,
     onSelect
-  }) => (
-    <TextField
-      multiline
-      name={name}
-      label={
-        <>
-          {label}
-          {required && <Asterisk />}
-        </>
-      }
-      {...inputConfig}
-      error={!!errors[name] || isSelected}
-      helperText={errors[name]?.message}
-      value={isSelected ? watch(name) : originData[name]}
-      onChange={e => setValue(name, e.target.value)}
-      InputProps={{
-        endAdornment: (
-          <InputAdornment position="end">
-            <Checkbox checked={isSelected} onChange={e => onSelect(e, name)} />
-          </InputAdornment>
-        )
-      }}
-      disabled={!isSelected}
-      minRows={5}
-    />
-  );
+  }) => {
+    const isDifferent = differences[name] === true;
+    const value = isDifferent
+      ? isSelected
+        ? watch(name)
+        : originData[name]
+      : watch(name);
+
+    return (
+      <TextField
+        multiline
+        name={name}
+        label={
+          <>
+            {label}
+            {required && <Asterisk />}
+          </>
+        }
+        {...inputConfig}
+        error={!!errors[name] || isSelected}
+        helperText={errors[name]?.message}
+        value={value}
+        onChange={e => setValue(name, e.target.value)}
+        InputProps={{
+          endAdornment: (
+            <>
+              {isDifferent && (
+                <InputAdornment position="end">
+                  <Checkbox
+                    checked={isSelected}
+                    onChange={e => onSelect(e, name)}
+                  />
+                </InputAdornment>
+              )}
+            </>
+          )
+        }}
+        disabled={checkIsDisabled(name, isSelected)}
+        minRows={5}
+      />
+    );
+  };
 
   const renderSelect = ({
     originData,
@@ -295,49 +340,63 @@ const ExistedOrg = ({ data = {}, onSubmit, rejectErrors = [] }) => {
     options = [],
     isSelected,
     onSelect
-  }) => (
-    <div style={{ position: 'relative' }}>
-      <FormControl fullWidth {...inputConfig}>
-        <InputLabel id={`label_${name}`}>
-          {label}
-          {required && <Asterisk />}
-        </InputLabel>
-        <Select
-          labelId={`label_${name}`}
-          value={isSelected ? watch(name) : originData[name]}
-          label={
-            <>
+  }) => {
+    const isDifferent = differences[name] === true;
+    const value = isDifferent
+      ? isSelected
+        ? watch(name)
+        : originData[name]
+      : watch(name);
+
+    return (
+      <div>
+        <div style={{ position: 'relative' }}>
+          <FormControl fullWidth {...inputConfig}>
+            <InputLabel id={`label_${name}`}>
               {label}
               {required && <Asterisk />}
-            </>
-          }
-          onChange={e => setValue(name, e.target.value)}
-          disabled={!isSelected}
-          error={!!errors[name] || isSelected}
-        >
-          {options.map(option => (
-            <MenuItem key={option.id} value={option.id}>
-              {option.name}
-            </MenuItem>
-          ))}
-        </Select>
+            </InputLabel>
+            <Select
+              labelId={`label_${name}`}
+              value={value}
+              label={
+                <>
+                  {label}
+                  {required && <Asterisk />}
+                </>
+              }
+              onChange={e => setValue(name, e.target.value)}
+              disabled={checkIsDisabled(name, isSelected)}
+              error={!!errors[name] || isSelected}
+            >
+              {options.map(option => (
+                <MenuItem key={option.id} value={option.id}>
+                  {option.name}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+
+          {isDifferent && (
+            <Checkbox
+              sx={{
+                position: 'absolute',
+                top: '50%',
+                right: '16px',
+                transform: 'translateY(-50%)'
+              }}
+              checked={isSelected}
+              onChange={e => onSelect(e, name)}
+            />
+          )}
+        </div>
+
         {errors[name] && (
           <FormHelperText error>{errors[name].message}</FormHelperText>
         )}
-      </FormControl>
-
-      <Checkbox
-        sx={{
-          position: 'absolute',
-          top: '50%',
-          right: '16px',
-          transform: 'translateY(-50%)'
-        }}
-        checked={isSelected}
-        onChange={e => onSelect(e, name)}
-      />
-    </div>
-  );
+      </div>
+    );
+  };
 
   const renderMultiSelect = ({
     originData,
@@ -348,87 +407,104 @@ const ExistedOrg = ({ data = {}, onSubmit, rejectErrors = [] }) => {
     isSelected,
     onSelect
   }) => {
-    const selectedValues = isSelected ? watch(name) : originData[name];
+    const isDifferent = differences[name] === true;
+
+    const selectedValues = isDifferent
+      ? isSelected
+        ? watch(name)
+        : originData[name]
+      : watch(name);
     const displayValues = options.filter(i => selectedValues.includes(i.id));
 
     return (
-      <div style={{ position: 'relative' }}>
-        <FormControl fullWidth {...inputConfig}>
-          <InputLabel id={`label_${name}`}>
-            {label}
-            {required && <Asterisk />}
-          </InputLabel>
-          <Select
-            labelId={`label_${name}`}
-            value={selectedValues}
-            label={
-              <>
-                {label}
-                {required && <Asterisk />}
-              </>
-            }
-            onChange={e => setValue(name, e.target.value)}
-            disabled={!isSelected}
-            error={!!errors[name] || isSelected}
-            multiple
-            renderValue={() => (
-              <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
-                {displayValues.map(value => (
-                  <Chip key={value.id} label={value.name} />
-                ))}
-              </Box>
-            )}
-          >
-            {options.map(option => (
-              <MenuItem key={option.id} value={option.id}>
-                {option.name}
-              </MenuItem>
-            ))}
-          </Select>
-          {errors[name] && (
-            <FormHelperText error>{errors[name].message}</FormHelperText>
-          )}
-        </FormControl>
+      <div>
+        <div style={{ position: 'relative' }}>
+          <FormControl fullWidth {...inputConfig}>
+            <InputLabel id={`label_${name}`}>
+              {label}
+              {required && <Asterisk />}
+            </InputLabel>
+            <Select
+              labelId={`label_${name}`}
+              value={selectedValues}
+              label={
+                <>
+                  {label}
+                  {required && <Asterisk />}
+                </>
+              }
+              onChange={e => setValue(name, e.target.value)}
+              disabled={checkIsDisabled(name, isSelected)}
+              error={!!errors[name] || isSelected}
+              multiple
+              renderValue={() => (
+                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+                  {displayValues.map(value => (
+                    <Chip key={value.id} label={value.name} />
+                  ))}
+                </Box>
+              )}
+            >
+              {options.map(option => (
+                <MenuItem key={option.id} value={option.id}>
+                  {option.name}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
 
-        <Checkbox
-          sx={{
-            position: 'absolute',
-            top: '50%',
-            right: '16px',
-            transform: 'translateY(-50%)'
-          }}
-          checked={isSelected}
-          onChange={e => onSelect(e, name)}
-        />
+          {isDifferent && (
+            <Checkbox
+              sx={{
+                position: 'absolute',
+                top: '50%',
+                right: '16px',
+                transform: 'translateY(-50%)'
+              }}
+              checked={isSelected}
+              onChange={e => onSelect(e, name)}
+            />
+          )}
+        </div>
+
+        {errors[name] && (
+          <FormHelperText error>{errors[name].message}</FormHelperText>
+        )}
       </div>
     );
   };
 
-  const renderLogo = ({ originData, name, isSelected, onSelect }) => (
-    <Stack spacing={1}>
-      <Typography
-        sx={{ fontWeight: 700, fontSize: '13px' }}
-        variant="subtitle2"
-      >
-        Logo
-      </Typography>
-      <LogoWrapper>
-        <img
-          alt="logo"
-          src={
-            (isSelected ? watch(name) : originData[name]) ||
-            resources.icon.defaultOrg
-          }
-        />
+  const renderLogo = ({ originData, name, isSelected, onSelect }) => {
+    const isDifferent = differences[name] === true;
+    const value =
+      (isDifferent
+        ? isSelected
+          ? watch(name)
+          : originData[name]
+        : watch(name)) || resources.icon.defaultOrg;
 
-        <Checkbox
-          className="checkbox"
-          checked={isSelected}
-          onChange={e => onSelect(e, name)}
-        />
-      </LogoWrapper>
-    </Stack>
-  );
+    return (
+      <Stack spacing={1}>
+        <Typography
+          sx={{ fontWeight: 700, fontSize: '13px' }}
+          variant="subtitle2"
+        >
+          Logo
+        </Typography>
+        <LogoWrapper>
+          <img alt="logo" src={value} />
+
+          {isDifferent && (
+            <Checkbox
+              className="checkbox"
+              checked={isSelected}
+              onChange={e => onSelect(e, name)}
+            />
+          )}
+        </LogoWrapper>
+      </Stack>
+    );
+  };
 
   // Disable submit button khi có field chưa được chọn.
   const formValues = watch();

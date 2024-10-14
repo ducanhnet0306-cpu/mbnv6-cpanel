@@ -8,7 +8,7 @@ const mockApi = (success, data) =>
   new Promise(r =>
     setTimeout(() => {
       r({ success, response: data });
-    }, 1500)
+    }, 1000)
   );
 
 const getStatusName = i => {
@@ -97,16 +97,16 @@ const list = (() => {
         org_size: 1603,
         org_type: 1,
         org_type_display: 'Doanh nghiệp',
-        logo: 'https://stagingcdn.muaban.net/images/thumb-avatar/2024/03/22/074/d031325a104b43fdbe2de7a79621cc0c.jpg',
+        logo: 'https://stagingcdn.muaban.net/images/thumb-avatar/2024/10/14/577/fff010b9239c433e806937900a8aff80.jpg',
         site_url: 'abc.com',
         about: 'ABC about\n'
       },
       differences: {
+        tax_code: true,
         name: true,
-        address: true,
+        address: false,
         industry_ids: true,
-        org_size: true,
-        logo: true,
+        logo: false,
         site_url: true,
         about: true
       }
