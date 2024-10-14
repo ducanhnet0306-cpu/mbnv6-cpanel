@@ -329,7 +329,7 @@ const NewInfo = ({ data = {}, onSubmit, rejectErrors = [] }) => {
                       <TextField
                         label="Nhập lỗi vi phạm"
                         {...inputConfig}
-                        inputProps={{ maxlength: ReviewOrgOtherErrMaxLength }}
+                        inputProps={{ maxLength: ReviewOrgOtherErrMaxLength }}
                         value={selectedOtherError?.message || ''}
                         onChange={e =>
                           setValue('errors', {

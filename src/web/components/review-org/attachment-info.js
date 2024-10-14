@@ -95,15 +95,13 @@ const schema = yup
 const AttachmentInfo = forwardRef((props, ref) => {
   const { data = {}, rejectErrors = [] } = props;
 
-  const { attachments = {} } = data;
+  const { attachments = {}, differences = {} } = data;
   const attachmentStatus = getAttachmentStatus(attachments);
 
   const [disabledReview, setDisabledReview] = useState(false);
 
   const {
-    control,
     reset,
-    handleSubmit,
     watch,
     setValue,
     getValues,
@@ -124,6 +122,13 @@ const AttachmentInfo = forwardRef((props, ref) => {
       const formData = { ...attachments };
       formData.errors = data.audit_error?.error?.attachments || {};
       reset({ ...defaultValues, ...formData });
+
+      if (
+        !differences.attachments &&
+        attachments.hasOwnProperty('is_rejected')
+      ) {
+        setDisabledReview(true);
+      }
     }
   }, [data]);
 
@@ -215,15 +220,17 @@ const AttachmentInfo = forwardRef((props, ref) => {
                   <a href={f.url} target="_blank">
                     {f.title}
                   </a>
-                  <CloseIcon
-                    className="remove-button"
-                    onClick={() =>
-                      setValue(
-                        'files',
-                        files.filter(i => f.id !== i.id)
-                      )
-                    }
-                  />
+                  {!disabledReview && (
+                    <CloseIcon
+                      className="remove-button"
+                      onClick={() =>
+                        setValue(
+                          'files',
+                          files.filter(i => f.id !== i.id)
+                        )
+                      }
+                    />
+                  )}
                 </FileWrapper>
               ))}
             </Stack>
@@ -236,7 +243,9 @@ const AttachmentInfo = forwardRef((props, ref) => {
               <Typography variant="h5" sx={{ fontWeight: 700 }}>
                 Duyệt giấy tờ
               </Typography>
-              <EditLink onClick={onEnableReview}>Duyệt lại</EditLink>
+              {disabledReview && (
+                <EditLink onClick={onEnableReview}>Duyệt lại</EditLink>
+              )}
             </Stack>
 
             <div>
@@ -277,7 +286,7 @@ const AttachmentInfo = forwardRef((props, ref) => {
                         <TextField
                           label="Nhập lỗi vi phạm"
                           {...inputConfig}
-                          inputProps={{ maxlength: ReviewOrgOtherErrMaxLength }}
+                          inputProps={{ maxLength: ReviewOrgOtherErrMaxLength }}
                           value={selectedOtherError?.message || ''}
                           onChange={e =>
                             setValue('errors', {

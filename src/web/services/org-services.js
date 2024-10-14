@@ -71,12 +71,12 @@ const list = (() => {
           { id: 9, title: 'file41111114.pdf', url: 'http' },
           { id: 10, title: 'file41111114.pdf', url: 'http' }
         ],
-        is_rejected: null
+        is_rejected: false
       },
       email: { is_verified: false, value: 'huan@gmail.com' },
       org_email: {
         is_verified: true,
-        is_rejected: null,
+        is_rejected: false,
         value: 'cong_tyhuan@gmail.com'
       },
       audit_error: { error: { org: { 1: 'test' } } },
@@ -114,7 +114,9 @@ const list = (() => {
         industry_ids: true,
         logo: false,
         site_url: true,
-        about: true
+        about: true,
+        attachments: true,
+        org_email: false
       }
     });
   }

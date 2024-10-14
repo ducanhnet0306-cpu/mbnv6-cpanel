@@ -94,7 +94,7 @@ const schema = yup
 const EmailInfo = forwardRef((props, ref) => {
   const { data = {}, rejectErrors = [] } = props;
 
-  const { email = {}, org_email = {} } = data;
+  const { email = {}, org_email = {}, differences = {} } = data;
 
   const emailStatus = getEmailStatus(email);
   const orgEmailStatus = getOrgEmailStatus(org_email);
@@ -131,6 +131,10 @@ const EmailInfo = forwardRef((props, ref) => {
       };
       formData.errors = data.audit_error?.error?.email || {};
       reset({ ...defaultValues, ...formData });
+
+      if (!differences.org_email && org_email.hasOwnProperty('is_rejected')) {
+        setDisabledReview(true);
+      }
     }
   }, [data]);
 
@@ -261,7 +265,9 @@ const EmailInfo = forwardRef((props, ref) => {
               <Typography variant="h5" sx={{ fontWeight: 700 }}>
                 Duyệt email
               </Typography>
-              <EditLink onClick={onEnableReview}>Duyệt lại</EditLink>
+              {disabledReview && (
+                <EditLink onClick={onEnableReview}>Duyệt lại</EditLink>
+              )}
             </Stack>
 
             <div>
@@ -302,7 +308,7 @@ const EmailInfo = forwardRef((props, ref) => {
                         <TextField
                           label="Nhập lỗi vi phạm"
                           {...inputConfig}
-                          inputProps={{ maxlength: ReviewOrgOtherErrMaxLength }}
+                          inputProps={{ maxLength: ReviewOrgOtherErrMaxLength }}
                           value={selectedOtherError?.message || ''}
                           onChange={e =>
                             setValue('errors', {

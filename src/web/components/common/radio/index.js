@@ -50,7 +50,8 @@ const Radio = ({
   size,
   row,
   error,
-  errorMessage
+  errorMessage,
+  disabled
 }) => {
   const onRadioChange = (e, value) => {
     onChange(value);
@@ -72,6 +73,7 @@ const Radio = ({
               value={item[valueKey]}
               control={<MuiRadio size={size} />}
               label={item[labelKey]}
+              disabled={disabled}
             />
           ))}
         </RadioGroup>
