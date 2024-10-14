@@ -209,7 +209,7 @@ const AttachmentInfo = forwardRef((props, ref) => {
               )}
             </Stack>
 
-            <Stack direction="row" flexWrap spacing={2}>
+            <Stack direction="row" flexWrap="wrap" gap={2}>
               {files?.map(f => (
                 <FileWrapper key={f.id}>
                   <a href={f.url} target="_blank">
