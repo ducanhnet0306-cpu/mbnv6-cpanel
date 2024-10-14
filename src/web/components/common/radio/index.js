@@ -51,7 +51,8 @@ const Radio = ({
   row,
   error,
   errorMessage,
-  disabled
+  disabled,
+  formControlLabelSx
 }) => {
   const onRadioChange = (e, value) => {
     onChange(value);
@@ -69,6 +70,7 @@ const Radio = ({
         >
           {options.map(item => (
             <FormControlLabel
+              sx={formControlLabelSx}
               key={item[valueKey]}
               value={item[valueKey]}
               control={<MuiRadio size={size} />}

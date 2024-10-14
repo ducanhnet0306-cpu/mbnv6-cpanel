@@ -25,6 +25,11 @@ const inputConfig = {
   size: 'small'
 };
 
+// sx checkbox/radio.
+const formControlLabelSx = {
+  width: 'fit-content'
+};
+
 const LogoWrapper = styled.div`
   border: solid 1px #ecedef;
   border-radius: 8px;
@@ -90,7 +95,6 @@ const NewInfo = ({ data = {}, onSubmit, rejectErrors = [] }) => {
     handleSubmit,
     watch,
     setValue,
-    getValues,
     setError,
     clearErrors,
     formState: { errors }
@@ -306,6 +310,7 @@ const NewInfo = ({ data = {}, onSubmit, rejectErrors = [] }) => {
               options={OrgRejectStatuses}
               error={!!errors.is_rejected}
               errorMessage={errors.is_rejected?.message}
+              formControlLabelSx={formControlLabelSx}
             />
 
             {is_rejected && (
@@ -313,6 +318,7 @@ const NewInfo = ({ data = {}, onSubmit, rejectErrors = [] }) => {
                 {rejectErrors.map(err => (
                   <Fragment key={err.id}>
                     <FormControlLabel
+                      sx={formControlLabelSx}
                       control={
                         <Checkbox
                           checked={selectedRejectErrors.hasOwnProperty(err.id)}

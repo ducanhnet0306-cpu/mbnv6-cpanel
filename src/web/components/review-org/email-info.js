@@ -32,6 +32,11 @@ const inputConfig = {
   size: 'small'
 };
 
+// sx checkbox/radio.
+const formControlLabelSx = {
+  width: 'fit-content'
+};
+
 const EditLink = styled.span`
   margin-left: auto;
   color: #084ab9;
@@ -207,6 +212,7 @@ const EmailInfo = forwardRef((props, ref) => {
               control={control}
               render={({ field }) => (
                 <TextField
+                  disabled={disabledReview}
                   label={
                     <InputLabel label="Email cá nhân" status={emailStatus} />
                   }
@@ -214,14 +220,18 @@ const EmailInfo = forwardRef((props, ref) => {
                   {...inputConfig}
                   InputProps={{
                     endAdornment: (
-                      <InputAdornment position="end">
-                        <IconButton
-                          aria-label="remove"
-                          onClick={() => setValue('email', '')}
-                        >
-                          <CloseIcon />
-                        </IconButton>
-                      </InputAdornment>
+                      <>
+                        {!disabledReview && (
+                          <InputAdornment position="end">
+                            <IconButton
+                              aria-label="remove"
+                              onClick={() => setValue('email', '')}
+                            >
+                              <CloseIcon />
+                            </IconButton>
+                          </InputAdornment>
+                        )}
+                      </>
                     )
                   }}
                 />
@@ -233,6 +243,7 @@ const EmailInfo = forwardRef((props, ref) => {
               control={control}
               render={({ field }) => (
                 <TextField
+                  disabled={disabledReview}
                   label={
                     <InputLabel
                       label="Email doanh nghiệp"
@@ -243,14 +254,18 @@ const EmailInfo = forwardRef((props, ref) => {
                   {...inputConfig}
                   InputProps={{
                     endAdornment: (
-                      <InputAdornment position="end">
-                        <IconButton
-                          aria-label="remove"
-                          onClick={() => setValue('org_email', '')}
-                        >
-                          <CloseIcon />
-                        </IconButton>
-                      </InputAdornment>
+                      <>
+                        {!disabledReview && (
+                          <InputAdornment position="end">
+                            <IconButton
+                              aria-label="remove"
+                              onClick={() => setValue('org_email', '')}
+                            >
+                              <CloseIcon />
+                            </IconButton>
+                          </InputAdornment>
+                        )}
+                      </>
                     )
                   }}
                 />
@@ -282,6 +297,7 @@ const EmailInfo = forwardRef((props, ref) => {
                 options={OrgRejectStatuses}
                 error={!!errors.is_rejected}
                 errorMessage={errors.is_rejected?.message}
+                formControlLabelSx={formControlLabelSx}
               />
 
               {is_rejected && (
@@ -289,6 +305,7 @@ const EmailInfo = forwardRef((props, ref) => {
                   {rejectErrors.map(err => (
                     <Fragment key={err.id}>
                       <FormControlLabel
+                        sx={formControlLabelSx}
                         control={
                           <Checkbox
                             disabled={disabledReview}

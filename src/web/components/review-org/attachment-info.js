@@ -31,6 +31,11 @@ const inputConfig = {
   size: 'small'
 };
 
+// sx checkbox/radio.
+const formControlLabelSx = {
+  width: 'fit-content'
+};
+
 const EditLink = styled.span`
   margin-left: auto;
   color: #084ab9;
@@ -260,6 +265,7 @@ const AttachmentInfo = forwardRef((props, ref) => {
                 options={OrgRejectStatuses}
                 error={!!errors.is_rejected}
                 errorMessage={errors.is_rejected?.message}
+                formControlLabelSx={formControlLabelSx}
               />
 
               {is_rejected && (
@@ -267,6 +273,7 @@ const AttachmentInfo = forwardRef((props, ref) => {
                   {rejectErrors.map(err => (
                     <Fragment key={err.id}>
                       <FormControlLabel
+                        sx={formControlLabelSx}
                         control={
                           <Checkbox
                             disabled={disabledReview}

@@ -52,7 +52,7 @@ const list = (() => {
         site_url: 'https://test.com',
         tax_code: '000012' + (i + 1),
         address: 'Quan 1, HCMC',
-        is_rejected: null,
+        is_rejected: false,
         errors: [{ id: 1 }],
         org_type_display: 'Doanh nghiệp',
         about: `Meta Tech is a provider of technology solutions and services
