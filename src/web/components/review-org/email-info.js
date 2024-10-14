@@ -105,11 +105,11 @@ const EmailInfo = forwardRef((props, ref) => {
   const orgEmailStatus = getOrgEmailStatus(org_email);
 
   const [disabledReview, setDisabledReview] = useState(false);
+  const [allowReview, setAllowReview] = useState(true);
 
   const {
     control,
     reset,
-    handleSubmit,
     watch,
     setValue,
     getValues,
@@ -137,13 +137,26 @@ const EmailInfo = forwardRef((props, ref) => {
       formData.errors = data.audit_error?.error?.email || {};
       reset({ ...defaultValues, ...formData });
 
-      if (!differences.org_email && org_email.hasOwnProperty('is_rejected')) {
+      const isOrgEmailChanged = differences.org_email;
+      const isReviewed = typeof org_email.is_rejected === 'boolean';
+      const isOrgEmailVerified = org_email.is_verified;
+      if ((!isOrgEmailChanged && isReviewed) || !isOrgEmailVerified) {
         setDisabledReview(true);
+      }
+
+      if (!isOrgEmailVerified) {
+        setAllowReview(false);
       }
     }
   }, [data]);
 
   const validateData = async () => {
+    // Khi email doanh nghiệp chưa được xác thực thì bỏ qua phần validate form
+    // do lúc này đã disable toàn bộ input (text, radio, ...).
+    if (!allowReview) {
+      return true;
+    }
+
     if (false === (await trigger())) {
       return false;
     }
@@ -280,7 +293,7 @@ const EmailInfo = forwardRef((props, ref) => {
               <Typography variant="h5" sx={{ fontWeight: 700 }}>
                 Duyệt email
               </Typography>
-              {disabledReview && (
+              {disabledReview && allowReview && (
                 <EditLink onClick={onEnableReview}>Duyệt lại</EditLink>
               )}
             </Stack>

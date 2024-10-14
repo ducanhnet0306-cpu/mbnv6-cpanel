@@ -130,7 +130,7 @@ const AttachmentInfo = forwardRef((props, ref) => {
 
       if (
         !differences.attachments &&
-        attachments.hasOwnProperty('is_rejected')
+        typeof attachments.is_rejected === 'boolean'
       ) {
         setDisabledReview(true);
       }
