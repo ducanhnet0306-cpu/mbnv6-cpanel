@@ -1,3 +1,4 @@
+import { layoutMainId } from '..';
 import { Header, LayoutHorizontal, Main, MainContent, TopBar } from '../common';
 import GlobalStyle from 'styles/global-style';
 
@@ -10,7 +11,7 @@ export const HorizontalLayout = ({ children }) => {
           <TopBar />
         </Header>
         <Main>
-          <MainContent>{children}</MainContent>
+          <MainContent id={layoutMainId}>{children}</MainContent>
         </Main>
       </LayoutHorizontal>
     </>

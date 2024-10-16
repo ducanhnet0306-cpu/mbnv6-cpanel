@@ -1,13 +1,15 @@
-import { useContext, useEffect } from 'react';
-import { LayoutContext } from './common';
+import { useEffect } from 'react';
+import { useLayoutContext } from './common';
 import { LayoutType } from 'resources';
 import { HorizontalLayout, VerticalLayout } from './types';
 import { useSelector } from 'react-redux';
 import Head from 'next/head';
 import { useIsMobile } from 'hooks';
 
+export const layoutMainId = 'layout_main_id';
+
 export const Layout = ({ children }) => {
-  const layoutContext = useContext(LayoutContext);
+  const layoutContext = useLayoutContext();
   const isMobile = useIsMobile();
 
   const { menuConfig } = useSelector(state => state.menu);

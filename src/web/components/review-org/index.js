@@ -1,5 +1,5 @@
 import { BackdropLoading } from 'components/common';
-import { BreadCrumb, Page } from 'components/layout/common';
+import { BreadCrumb, Page, useLayoutContext } from 'components/layout/common';
 import Head from 'next/head';
 import { useEffect, useRef, useState } from 'react';
 import AttachmentInfo from './attachment-info';
@@ -20,6 +20,8 @@ const breadcrumbs = [
 
 const ReviewOrg = () => {
   const router = useRouter();
+
+  const { onScrollTop } = useLayoutContext();
 
   useGetJobConfig();
 
@@ -59,6 +61,8 @@ const ReviewOrg = () => {
     const { response, success } = await apiHelper(orgServices.getById, { id });
     if (success) {
       setData({ ...response });
+
+      onScrollTop();
     }
 
     setLoading(false);
@@ -71,7 +75,6 @@ const ReviewOrg = () => {
     });
     if (success) {
       getData(data.id);
-      document.scrollingElement.scrollTop = 0;
     }
   };
 

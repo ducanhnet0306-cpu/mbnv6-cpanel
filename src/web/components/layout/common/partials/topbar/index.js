@@ -1,11 +1,10 @@
-import { useContext } from 'react';
 import { useSelector } from 'react-redux';
-import { LayoutContext } from '../../context';
+import { useLayoutContext } from '../../context';
 import { LayoutTopbar } from './styles';
 import { TopbarItem } from './topbar-item';
 
 export const TopBar = () => {
-  const { selectedMenu } = useContext(LayoutContext);
+  const { selectedMenu } = useLayoutContext();
 
   const { getMenuCpanelSelf: menus } = useSelector(state => state.menu);
 

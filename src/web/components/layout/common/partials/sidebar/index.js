@@ -1,11 +1,11 @@
-import { useContext, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
-import { LayoutContext } from '../../context';
+import { useLayoutContext } from '../../context';
 import { SidebarItem } from './sidebar-item';
 import { LayoutSideBar } from './styles';
 
 export const Sidebar = ({ minimal, onHover, onOutHover }) => {
-  const { selectedMenu } = useContext(LayoutContext);
+  const { selectedMenu } = useLayoutContext();
   const { getMenuCpanelSelf: menus } = useSelector(state => state.menu);
 
   const [expandedId, setExpandedId] = useState('');
