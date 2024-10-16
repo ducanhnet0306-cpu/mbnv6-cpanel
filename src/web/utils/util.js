@@ -176,6 +176,9 @@ export const getProcessState = process_state => {
       return 'Được đăng';
     case CLASSIFIED_STATES.REJECTED:
       return 'Không đăng';
+
+    default:
+      return '';
   }
 };
 
