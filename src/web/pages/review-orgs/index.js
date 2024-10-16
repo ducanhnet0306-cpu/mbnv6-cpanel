@@ -201,7 +201,7 @@ const ReviewOrgs = () => {
     <Box fullWidth>
       <form onSubmit={handleSubmit(onSubmit)}>
         <Stack spacing={2}>
-          <Stack spacing={2} direction="row" flexWrap>
+          <Stack gap={2} direction="row" flexWrap="wrap">
             <SelectFilter
               label="Loại từ khóa"
               value={watch('keyword_type')}
@@ -246,7 +246,7 @@ const ReviewOrgs = () => {
             />
           </Stack>
 
-          <Stack spacing={2} direction="row" flexWrap>
+          <Stack gap={2} direction="row" flexWrap="wrap">
             <SelectFilter
               label="Loại ngày"
               value={watch('date_type')}
