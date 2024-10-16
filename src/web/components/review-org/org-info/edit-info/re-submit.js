@@ -1,13 +1,9 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import {
   Box,
-  Checkbox,
   Chip,
   FormControl,
-  FormControlLabel,
-  FormGroup,
   FormHelperText,
-  InputAdornment,
   InputLabel,
   MenuItem,
   Select,
@@ -15,25 +11,18 @@ import {
   TextField,
   Typography
 } from '@mui/material';
-import { CustomButton, Radio } from 'components/common';
 import Asterisk from 'components/common/asterisk';
-import { Fragment, useEffect, useState } from 'react';
+import { forwardRef, useEffect, useImperativeHandle } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useSelector } from 'react-redux';
 import * as yup from 'yup';
 import styled from 'styled-components';
 import { resources } from 'resources';
-import { OrgRejectStatuses, ReviewOrgOtherErrMaxLength } from 'utils';
 import CloseIcon from '@mui/icons-material/Close';
 
 const inputConfig = {
   sx: { width: '100%', maxWidth: '600px', background: 'white' },
   size: 'small'
-};
-
-// sx checkbox/radio.
-const formControlLabelSx = {
-  width: 'fit-content'
 };
 
 const LogoWrapper = styled.div`
@@ -89,8 +78,7 @@ const schema = yup
     name: yup.string().required('Thiếu thông tin Tên doanh nghiệp'),
     org_size: yup.number().typeError('Thiếu thông tin Quy mô'),
     industry_ids: yup.array().min(1, 'Thiếu thông tin Lĩnh vực kinh doanh'),
-    address: yup.string().required('Thiếu thông tin Địa chỉ'),
-    is_rejected: yup.bool().typeError('Thiếu thông tin Duyệt')
+    address: yup.string().required('Thiếu thông tin Địa chỉ')
   })
   .required();
 
@@ -102,25 +90,21 @@ const defaultValues = {
   address: '',
   site_url: '',
   about: '',
-  is_rejected: '',
-  logo: '',
-  errors: {} // errors as object, dùng object vì tìm theo key dễ hơn. Cần convert sang mảng khi submit.
-  // Ngược lại cần convert mảng sang object khi reset form.
+  logo: ''
 };
 
-const ReSubmit = ({ data = {}, onSubmit, rejectErrors = [] }) => {
-  const { jobConfig = {} } = useSelector(s => s.common);
+const ReSubmit = forwardRef((props, ref) => {
+  const { data = {} } = props;
 
-  const [loading, setLoading] = useState(false);
+  const { jobConfig = {} } = useSelector(s => s.common);
 
   const {
     control,
     reset,
-    handleSubmit,
     watch,
     setValue,
-    setError,
-    clearErrors,
+    getValues,
+    trigger,
     formState: { errors }
   } = useForm({
     mode: 'onBlur',
@@ -129,13 +113,7 @@ const ReSubmit = ({ data = {}, onSubmit, rejectErrors = [] }) => {
   });
 
   console.log(watch());
-  console.log('errors :>> ', errors);
-
-  const otherErrorId = rejectErrors.find(i => i.is_other);
-
-  const is_rejected = watch('is_rejected');
-  const selectedRejectErrors = watch('errors');
-  const selectedOtherError = selectedRejectErrors[otherErrorId?.id];
+  console.log('ReSubmit errors :>> ', errors);
 
   const newOrg = data.org || {};
   const differences = data.differences || {};
@@ -143,58 +121,9 @@ const ReSubmit = ({ data = {}, onSubmit, rejectErrors = [] }) => {
 
   useEffect(() => {
     if (data) {
-      const formValues = { ...newOrg };
-      formValues.errors = data.audit_error?.error?.org || {};
-      reset({ ...defaultValues, ...formValues });
+      reset({ ...defaultValues, ...newOrg });
     }
   }, [data]);
-
-  const validateData = data => {
-    if (data.is_rejected && Object.keys(data.errors).length === 0) {
-      setError('rejected_radio', {
-        message: 'Cần chọn chi tiết lỗi khi Không duyệt'
-      });
-      return false;
-    } else {
-      clearErrors('rejected_radio');
-    }
-
-    if (data.is_rejected && Object.keys(data.errors).length > 0) {
-      if (selectedOtherError && !selectedOtherError?.message) {
-        setError('other_message', { message: 'Cần mô tả rõ hơn chi tiết lỗi' });
-        return false;
-      } else {
-        clearErrors('other_message');
-      }
-    }
-
-    return true;
-  };
-
-  const prepareSubmit = async data => {
-    setLoading(true);
-
-    if (validateData(data)) {
-      // Chỉ convert error từ object sang array sau khi validate.
-      const submitErrors = Object.entries(data.errors).map(
-        ([key, value]) => value
-      );
-      const submitData = { ...data, errors: submitErrors };
-      await onSubmit(submitData);
-    }
-
-    setLoading(false);
-  };
-
-  const onChangeRejectError = (err, checked) => {
-    const errors = { ...selectedRejectErrors };
-    if (checked) {
-      errors[err.id] = { ...err };
-    } else {
-      delete errors[err.id];
-    }
-    setValue('errors', errors);
-  };
 
   const renderTextInput = ({ name, label, required }) => (
     <Stack spacing={4} direction="row">
@@ -474,13 +403,19 @@ const ReSubmit = ({ data = {}, onSubmit, rejectErrors = [] }) => {
 
   const isInputHightLight = name => differences[name] === true;
 
+  useImperativeHandle(ref, () => ({
+    validateData: trigger,
+    getFormValues: getValues,
+    checkDisabledSubmit: () => false
+  }));
+
   return (
     <Stack spacing={2}>
       <Typography variant="h5" sx={{ fontWeight: 700 }}>
         Thông tin doanh nghiệp
       </Typography>
 
-      <form onSubmit={handleSubmit(prepareSubmit)}>
+      <form onSubmit={e => e.preventDefault()}>
         <Stack spacing={3}>
           {renderTextInput({
             name: fieldNames.tax_code,
@@ -533,85 +468,10 @@ const ReSubmit = ({ data = {}, onSubmit, rejectErrors = [] }) => {
 
             <Stack spacing={4}></Stack>
           </Stack>
-
-          <div>
-            <Radio
-              label={
-                <Typography variant="h5" color="#000" sx={{ fontWeight: 700 }}>
-                  Duyệt thông tin doanh nghiệp
-                </Typography>
-              }
-              value={watch('is_rejected')}
-              onChange={v =>
-                setValue('is_rejected', v === 'true', { shouldValidate: true })
-              }
-              options={OrgRejectStatuses}
-              error={!!errors.is_rejected}
-              errorMessage={errors.is_rejected?.message}
-              formControlLabelSx={formControlLabelSx}
-            />
-
-            {is_rejected && (
-              <FormGroup sx={{ marginLeft: 2.5 }}>
-                {rejectErrors.map(err => (
-                  <Fragment key={err.id}>
-                    <FormControlLabel
-                      sx={formControlLabelSx}
-                      control={
-                        <Checkbox
-                          checked={selectedRejectErrors.hasOwnProperty(err.id)}
-                          onChange={e =>
-                            onChangeRejectError(err, e.target.checked)
-                          }
-                        />
-                      }
-                      label={err.name}
-                    />
-
-                    {/* Lỗi vi phạm Khác cần input field chi tiết. */}
-                    {err.is_other && selectedOtherError && (
-                      <TextField
-                        label="Nhập lỗi vi phạm"
-                        {...inputConfig}
-                        inputProps={{ maxLength: ReviewOrgOtherErrMaxLength }}
-                        value={selectedOtherError?.message || ''}
-                        onChange={e =>
-                          setValue('errors', {
-                            ...selectedRejectErrors,
-                            [selectedOtherError.id]: {
-                              id: selectedOtherError.id,
-                              message: e.target.value
-                            }
-                          })
-                        }
-                        error={!!errors.other_message}
-                        helperText={errors.other_message?.message}
-                        InputProps={{
-                          endAdornment: (
-                            <InputAdornment position="end">
-                              {selectedOtherError?.message?.length || 0}/
-                              {ReviewOrgOtherErrMaxLength}
-                            </InputAdornment>
-                          )
-                        }}
-                      />
-                    )}
-                  </Fragment>
-                ))}
-                {errors.rejected_radio && (
-                  <FormHelperText error>
-                    {errors.rejected_radio.message}
-                  </FormHelperText>
-                )}
-              </FormGroup>
-            )}
-          </div>
-
-          <CustomButton type="submit" content="Cập nhật" loading={loading} />
         </Stack>
       </form>
     </Stack>
   );
-};
+});
 
 export default ReSubmit;
