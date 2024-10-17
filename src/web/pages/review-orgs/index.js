@@ -15,12 +15,7 @@ import { stringify } from 'query-string';
 import { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { orgServices } from 'services';
-import {
-  apiHelper,
-  CellTypes,
-  DATE_RANGE_TYPES,
-  parseHashLocation
-} from 'utils';
+import { apiHelper, DATE_RANGE_TYPES, parseHashLocation } from 'utils';
 
 const breadcrumbs = [{ label: 'Doanh nghiệp chờ duyệt' }];
 
@@ -66,8 +61,8 @@ const reviewStatuses = [
 ];
 
 const dateTypes = [
-  { label: 'Ngày tạo yêu cầu', value: 1 },
-  { label: 'Ngày duyệt', value: 2 }
+  { label: 'Ngày tạo yêu cầu', value: 0 },
+  { label: 'Ngày duyệt', value: 1 }
 ];
 
 const defaultValues = {
@@ -126,6 +121,13 @@ const ReviewOrgs = () => {
       onSubmit(defaultValues);
     }
   }, []);
+
+  useEffect(() => {
+    if (dateRange !== undefined) {
+      setValue('start_date', dateRange.beginDate);
+      setValue('end_date', dateRange.endDate);
+    }
+  }, [dateRange]);
 
   const getTotal = async data => {
     const { success, response } = await apiHelper(orgServices.getTotal, data, {
@@ -219,22 +221,20 @@ const ReviewOrgs = () => {
             <Controller
               name="keyword"
               control={control}
-              render={({ field }) => {
-                return (
-                  <TextField
-                    {...field}
-                    id="keyword"
-                    label="Từ khóa"
-                    {...inputConfig}
-                  />
-                );
-              }}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  id="keyword"
+                  label="Từ khóa"
+                  {...inputConfig}
+                />
+              )}
             />
 
             <SelectFilter
               label="Trạng thái duyệt"
               value={watch('status_approved')}
-              onChange={v => setValue('keyword_type', v)}
+              onChange={v => setValue('status_approved', v)}
               dataSource={reviewStatuses}
               {...inputConfig}
             />
