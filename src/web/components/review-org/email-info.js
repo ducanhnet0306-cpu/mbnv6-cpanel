@@ -245,28 +245,12 @@ const EmailInfo = forwardRef((props, ref) => {
               control={control}
               render={({ field }) => (
                 <TextField
-                  disabled={disabledReview}
+                  disabled
                   label={
                     <InputLabel label="Email cá nhân" status={emailStatus} />
                   }
                   {...field}
                   {...inputConfig}
-                  InputProps={{
-                    endAdornment: (
-                      <>
-                        {!disabledReview && (
-                          <InputAdornment position="end">
-                            <IconButton
-                              aria-label="remove"
-                              onClick={() => setValue('email', '')}
-                            >
-                              <CloseIcon />
-                            </IconButton>
-                          </InputAdornment>
-                        )}
-                      </>
-                    )
-                  }}
                 />
               )}
             />
@@ -276,7 +260,7 @@ const EmailInfo = forwardRef((props, ref) => {
               control={control}
               render={({ field }) => (
                 <TextField
-                  disabled={disabledReview}
+                  disabled
                   label={
                     <InputLabel
                       label="Email doanh nghiệp"
@@ -285,22 +269,6 @@ const EmailInfo = forwardRef((props, ref) => {
                   }
                   {...field}
                   {...inputConfig}
-                  InputProps={{
-                    endAdornment: (
-                      <>
-                        {!disabledReview && (
-                          <InputAdornment position="end">
-                            <IconButton
-                              aria-label="remove"
-                              onClick={() => setValue('org_email', '')}
-                            >
-                              <CloseIcon />
-                            </IconButton>
-                          </InputAdornment>
-                        )}
-                      </>
-                    )
-                  }}
                 />
               )}
             />
