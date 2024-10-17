@@ -62,10 +62,11 @@ const ViewOrgInfo = ({ data, onEdit }) => {
       </Stack>
 
       <Stack direction="row" spacing={2}>
-        <Chip label={org.org_type_display} color="primary" />
+        <Chip label={org.org_type_display} color="primary" size="small" />
         <Chip
           label={org.is_from_list ? 'Chọn từ danh sách' : 'Tạo mới'}
           color="primary"
+          size="small"
         />
       </Stack>
 

@@ -88,7 +88,15 @@ const InputLabel = ({ label, status }) => (
   </Stack>
 );
 
-const defaultValues = { email: '', org_email: '', is_rejected: '', errors: {} };
+const defaultValues = {
+  email: '',
+  org_email: '',
+  is_rejected: '',
+
+  /** Có dạng { id: [errors] }, trong đó errors là mảng string,
+   * có 1 phần tử là error.name hoặc input other (case chọn lỗi Khác). */
+  error: {}
+};
 
 const schema = yup
   .object({
@@ -99,7 +107,7 @@ const schema = yup
 const EmailInfo = forwardRef((props, ref) => {
   const { data = {}, rejectErrors = [] } = props;
 
-  const { email = {}, org_email = {}, differences = {} } = data;
+  const { email = {}, org_email = {} } = data;
 
   const emailStatus = getEmailStatus(email);
   const orgEmailStatus = getOrgEmailStatus(org_email);
@@ -119,34 +127,34 @@ const EmailInfo = forwardRef((props, ref) => {
     formState: { errors }
   } = useForm({ mode: 'onBlur', defaultValues, resolver: yupResolver(schema) });
 
-  console.log('errors :>> ', errors);
-
-  const otherErrorId = rejectErrors.find(i => i.is_other);
+  const otherErrorId = rejectErrors.find(i => i.is_other)?.id || -1;
 
   const is_rejected = watch('is_rejected');
-  const selectedRejectErrors = watch('errors');
-  const selectedOtherError = selectedRejectErrors[otherErrorId?.id];
+  const selectedRejectErrors = watch('error');
+  const selectedOtherErrors = selectedRejectErrors[otherErrorId] || [];
 
   useEffect(() => {
     if (data) {
       const formData = {
-        email: email.value,
-        org_email: org_email.value,
-        is_rejected: org_email.is_rejected
+        email: email.value || '',
+        org_email: org_email.value || ''
       };
-      formData.errors = data.audit_error?.error?.email || {};
-      reset({ ...defaultValues, ...formData });
+      formData.error = data.audit_error?.org_email || {};
 
-      const isOrgEmailChanged = differences.org_email;
-      const isReviewed = typeof org_email.is_rejected === 'boolean';
-      const isOrgEmailVerified = org_email.is_verified;
-      if ((!isOrgEmailChanged && isReviewed) || !isOrgEmailVerified) {
-        setDisabledReview(true);
+      // Xử lí is_rejected: nếu có error -> is_rejected = true.
+      let is_rejected =
+        typeof org_email.is_rejected === 'boolean' ? org_email.is_rejected : '';
+      if (Object.keys(formData.error).length > 0) {
+        is_rejected = true;
       }
+      reset({ ...defaultValues, ...formData, is_rejected });
 
-      if (!isOrgEmailVerified) {
-        setAllowReview(false);
-      }
+      // Trạng thái là Duyệt/Từ chối nghĩa là user chưa update thông tin -> disabled input.
+      const isDisabledReview =
+        typeof org_email.is_rejected === 'boolean' || !org_email.is_verified;
+      setDisabledReview(isDisabledReview);
+
+      setAllowReview(!!org_email.is_verified);
     }
   }, [data]);
 
@@ -163,7 +171,7 @@ const EmailInfo = forwardRef((props, ref) => {
 
     const data = getValues();
 
-    if (data.is_rejected && Object.keys(data.errors).length === 0) {
+    if (data.is_rejected && Object.keys(data.error).length === 0) {
       setError('rejected_radio', {
         message: 'Cần chọn chi tiết lỗi khi Không duyệt'
       });
@@ -172,8 +180,14 @@ const EmailInfo = forwardRef((props, ref) => {
       clearErrors('rejected_radio');
     }
 
-    if (data.is_rejected && Object.keys(data.errors).length > 0) {
-      if (selectedOtherError && !selectedOtherError?.message) {
+    console.log('data :>> ', data);
+    console.log('selectedOtherErrors :>> ', selectedOtherErrors);
+
+    if (data.is_rejected && Object.keys(data.error).length > 0) {
+      if (
+        selectedOtherErrors.length > 0 &&
+        selectedOtherErrors[0].length === 0
+      ) {
         setError('other_message', { message: 'Cần mô tả rõ hơn chi tiết lỗi' });
         return false;
       } else {
@@ -184,27 +198,33 @@ const EmailInfo = forwardRef((props, ref) => {
     return true;
   };
 
+  console.log('errors :>> ', errors);
+
   const onEnableReview = () => {
     setDisabledReview(false);
   };
 
   const onChangeRejectError = (err, checked) => {
-    const errors = { ...selectedRejectErrors };
+    const error = { ...selectedRejectErrors };
     if (checked) {
-      errors[err.id] = { ...err };
+      error[err.id] = [err.name];
     } else {
-      delete errors[err.id];
+      delete error[err.id];
     }
-    setValue('errors', errors);
+    setValue('error', error);
   };
 
   const getFormValues = () => {
     const values = getValues();
-    // Convert error object sang array.
-    const submitErrors = Object.entries(values.errors).map(
-      ([key, value]) => value
-    );
-    return { ...values, errors: submitErrors };
+    return {
+      org_email: {
+        ...org_email,
+        value: values.org_email,
+        error: { org_email: values.error }
+      },
+      org_email_approved: !values.is_rejected,
+      email: values.email
+    };
   };
 
   useImperativeHandle(ref, () => {
@@ -334,19 +354,16 @@ const EmailInfo = forwardRef((props, ref) => {
                       />
 
                       {/* Lỗi vi phạm Khác cần input field chi tiết. */}
-                      {err.is_other && selectedOtherError && (
+                      {err.is_other && selectedOtherErrors.length > 0 && (
                         <TextField
                           label="Nhập lỗi vi phạm"
                           {...inputConfig}
                           inputProps={{ maxLength: ReviewOrgOtherErrMaxLength }}
-                          value={selectedOtherError?.message || ''}
+                          value={selectedOtherErrors[0] || ''}
                           onChange={e =>
-                            setValue('errors', {
+                            setValue('error', {
                               ...selectedRejectErrors,
-                              [selectedOtherError.id]: {
-                                id: selectedOtherError.id,
-                                message: e.target.value
-                              }
+                              [err.id]: [e.target.value]
                             })
                           }
                           error={!!errors.other_message}
@@ -355,7 +372,7 @@ const EmailInfo = forwardRef((props, ref) => {
                           InputProps={{
                             endAdornment: (
                               <InputAdornment position="end">
-                                {selectedOtherError?.message?.length || 0}/
+                                {selectedOtherErrors[0]?.length || 0}/
                                 {ReviewOrgOtherErrMaxLength}
                               </InputAdornment>
                             )
@@ -378,5 +395,7 @@ const EmailInfo = forwardRef((props, ref) => {
     </form>
   );
 });
+
+EmailInfo.displayName = 'EmailInfo';
 
 export default EmailInfo;

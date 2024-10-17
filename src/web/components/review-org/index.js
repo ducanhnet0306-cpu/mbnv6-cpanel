@@ -27,7 +27,7 @@ const ReviewOrg = () => {
 
   const [loading, setLoading] = useState(false);
   const [data, setData] = useState(null);
-  const [rejectErrors, setRejectErrors] = useState([]);
+  const [rejectErrors, setRejectErrors] = useState({});
 
   const attachmentRef = useRef(null);
   const emailRef = useRef(null);
@@ -48,7 +48,8 @@ const ReviewOrg = () => {
   const getReviewErrors = async () => {
     const { response, success } = await apiHelper(
       orgServices.getReviewErrors,
-      null
+      null,
+      { toastIfError: false }
     );
     if (success) {
       setRejectErrors(response);
@@ -68,9 +69,10 @@ const ReviewOrg = () => {
     setLoading(false);
   };
 
-  const onSubmitInfo = async data => {
-    console.log('onSubmitInfo data :>> ', data);
-    const { success } = await apiHelper(orgServices.updateInfo, data, {
+  const onReviewInfo = async reviewData => {
+    console.log('onSubmitInfo data :>> ', reviewData);
+    const body = { ...reviewData, id: data.id };
+    const { success } = await apiHelper(orgServices.reviewInfo, body, {
       toastIfSuccess: true
     });
     if (success) {
@@ -78,33 +80,41 @@ const ReviewOrg = () => {
     }
   };
 
-  const onSubmitReview = async () => {
+  const onSubmitReviewLevel = async () => {
     if (!attachmentRef.current || !emailRef.current) {
       console.error('Không tạo được ref attachment hoặc email');
       return;
     }
 
+    const validateAttachmentTask = attachmentRef.current.validateData();
+    const validateEmailTask = emailRef.current.validateData();
+
+    const [isAttachmentValid, isEmailValid] = await Promise.all([
+      validateAttachmentTask,
+      validateEmailTask
+    ]);
+
     let isDataValid = true;
-    const data = {};
-    if (await attachmentRef.current.validateData()) {
-      data.attachments = attachmentRef.current.getFormValues();
+    let attachmentData = {};
+    let emailData = {};
+    if (isAttachmentValid) {
+      attachmentData = attachmentRef.current.getFormValues();
     } else {
       isDataValid = false;
     }
 
-    if (await emailRef.current.validateData()) {
-      data.email = emailRef.current.getFormValues();
+    if (isEmailValid) {
+      emailData = emailRef.current.getFormValues();
     } else {
       isDataValid = false;
     }
 
-    console.log('data ref:>> ', data);
     if (isDataValid) {
-      const { response, success } = await apiHelper(
-        orgServices.submitReview,
-        data,
-        { toastIfSuccess: true }
-      );
+      const body = { ...attachmentData, ...emailData, id: data.id };
+      console.log('data ref:>> ', body);
+      const { success } = await apiHelper(orgServices.submitReview, body, {
+        toastIfSuccess: true
+      });
       if (success) {
         onGetNext();
       }
@@ -155,15 +165,11 @@ const ReviewOrg = () => {
 
   const pushNext = data => router.push(data);
 
-  const infoRejectErrors = rejectErrors.find(
-    i => i.systable_id === ReviewOrgSystableId.Info
-  );
-  const attachmentRejectErrors = rejectErrors.find(
-    i => i.systable_id === ReviewOrgSystableId.Attachment
-  );
-  const emailRejectErrors = rejectErrors.find(
-    i => i.systable_id === ReviewOrgSystableId.Email
-  );
+  const infoRejectErrors = rejectErrors[ReviewOrgSystableId.Info];
+  const attachmentRejectErrors = rejectErrors[ReviewOrgSystableId.Attachment];
+  const emailRejectErrors = rejectErrors[ReviewOrgSystableId.Email];
+
+  console.log('data :>> ', data);
 
   return (
     <>
@@ -178,25 +184,25 @@ const ReviewOrg = () => {
           <Stack spacing={2}>
             <OrgInfo
               data={data}
-              onSubmit={onSubmitInfo}
-              rejectErrors={infoRejectErrors?.items || []}
+              onSubmit={onReviewInfo}
+              rejectErrors={infoRejectErrors || []}
             />
 
             <AttachmentInfo
               data={data}
-              rejectErrors={attachmentRejectErrors?.items || []}
+              rejectErrors={attachmentRejectErrors || []}
               ref={attachmentRef}
             />
 
             <EmailInfo
               data={data}
-              rejectErrors={emailRejectErrors?.items || []}
+              rejectErrors={emailRejectErrors || []}
               ref={emailRef}
             />
 
             <AuditInfo
               data={data}
-              onSubmitReview={onSubmitReview}
+              onSubmitReview={onSubmitReviewLevel}
               onGetNext={onGetNext}
             />
           </Stack>

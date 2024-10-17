@@ -116,7 +116,7 @@ const ExistedOrg = forwardRef((props, ref) => {
 
   const existedOrg = data.org_approved || {};
   const newOrg = data.org || {};
-  const differences = data.differences || {};
+  const differences = data.differences_approved || {};
 
   const formValues = watch();
 
@@ -695,5 +695,7 @@ const ExistedOrg = forwardRef((props, ref) => {
     </Stack>
   );
 });
+
+ExistedOrg.displayName = 'ExistedOrg';
 
 export default ExistedOrg;

@@ -2,7 +2,6 @@ import { Stack, Typography } from '@mui/material';
 import { CustomButton } from 'components/common';
 import { Box } from 'components/layout/common';
 import styled from 'styled-components';
-import { defaultDateFormat, formatDateTime } from 'utils';
 import ArrowForwardIosIcon from '@mui/icons-material/ArrowForwardIos';
 
 const StyledList = styled.ul`
@@ -31,7 +30,7 @@ const nextBtnSx = {
 };
 
 const AuditInfo = ({ data, onSubmitReview, onGetNext }) => {
-  const { audits = [] } = data;
+  const { log = [] } = data;
 
   return (
     <Stack direction="row" spacing={4}>
@@ -42,12 +41,8 @@ const AuditInfo = ({ data, onSubmitReview, onGetNext }) => {
           </Typography>
 
           <StyledList>
-            {audits.map(audit => (
-              <li key={audit.id}>
-                {audit.action} -{' '}
-                {formatDateTime(audit.created, defaultDateFormat)} thực hiện bởi{' '}
-                {audit.created_by}
-              </li>
+            {log.map((logItem, index) => (
+              <li key={index}>{logItem}</li>
             ))}
           </StyledList>
         </Stack>

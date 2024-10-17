@@ -116,8 +116,8 @@ const ReSubmit = forwardRef((props, ref) => {
   console.log('ReSubmit errors :>> ', errors);
 
   const newOrg = data.org || {};
-  const differences = data.differences || {};
-  const oldOrg = data.old_org || {};
+  const differences = data.differences_old || {};
+  const oldOrg = data.org_old || {};
 
   useEffect(() => {
     if (data) {
@@ -473,5 +473,7 @@ const ReSubmit = forwardRef((props, ref) => {
     </Stack>
   );
 });
+
+ReSubmit.displayName = 'ReSubmit';
 
 export default ReSubmit;

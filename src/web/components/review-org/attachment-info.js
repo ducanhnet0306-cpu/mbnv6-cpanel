@@ -89,7 +89,13 @@ const getAttachmentStatus = (attachment = {}) => {
   return null;
 };
 
-const defaultValues = { files: [], is_rejected: '', errors: {} };
+const defaultValues = {
+  files: [],
+  is_rejected: '',
+  /** Có dạng { id: [errors] }, trong đó errors là mảng string,
+   * có 1 phần tử là error.name hoặc input other (case chọn lỗi Khác). */
+  error: {}
+};
 
 const schema = yup
   .object({
@@ -100,7 +106,7 @@ const schema = yup
 const AttachmentInfo = forwardRef((props, ref) => {
   const { data = {}, rejectErrors = [] } = props;
 
-  const { attachments = {}, differences = {} } = data;
+  const { attachments = {} } = data;
   const attachmentStatus = getAttachmentStatus(attachments);
 
   const [disabledReview, setDisabledReview] = useState(false);
@@ -116,24 +122,30 @@ const AttachmentInfo = forwardRef((props, ref) => {
     formState: { errors }
   } = useForm({ mode: 'onBlur', defaultValues, resolver: yupResolver(schema) });
 
-  const otherErrorId = rejectErrors.find(i => i.is_other);
+  const otherErrorId = rejectErrors.find(i => i.is_other)?.id || -1;
 
   const is_rejected = watch('is_rejected');
-  const selectedRejectErrors = watch('errors');
-  const selectedOtherError = selectedRejectErrors[otherErrorId?.id];
+  const selectedRejectErrors = watch('error');
+  const selectedOtherErrors = selectedRejectErrors[otherErrorId] || [];
 
   useEffect(() => {
     if (data) {
       const formData = { ...attachments };
-      formData.errors = data.audit_error?.error?.attachments || {};
-      reset({ ...defaultValues, ...formData });
+      formData.error = data.audit_error?.attachments || {};
 
-      if (
-        !differences.attachments &&
+      // Xử lí is_rejected: nếu có error -> is_rejected = true.
+      let is_rejected =
         typeof attachments.is_rejected === 'boolean'
-      ) {
-        setDisabledReview(true);
+          ? attachments.is_rejected
+          : '';
+      if (Object.keys(formData.error).length > 0) {
+        is_rejected = true;
       }
+      reset({ ...defaultValues, ...formData, is_rejected });
+
+      // Trạng thái là Duyệt/Từ chối nghĩa là user chưa update thông tin -> disabled input.
+      const isDisabledReview = typeof attachments.is_rejected === 'boolean';
+      setDisabledReview(isDisabledReview);
     }
   }, [data]);
 
@@ -144,7 +156,7 @@ const AttachmentInfo = forwardRef((props, ref) => {
 
     const data = getValues();
 
-    if (data.is_rejected && Object.keys(data.errors).length === 0) {
+    if (data.is_rejected && Object.keys(data.error).length === 0) {
       setError('rejected_radio', {
         message: 'Cần chọn chi tiết lỗi khi Không duyệt'
       });
@@ -153,8 +165,11 @@ const AttachmentInfo = forwardRef((props, ref) => {
       clearErrors('rejected_radio');
     }
 
-    if (data.is_rejected && Object.keys(data.errors).length > 0) {
-      if (selectedOtherError && !selectedOtherError?.message) {
+    if (data.is_rejected && Object.keys(data.error).length > 0) {
+      if (
+        selectedOtherErrors.length > 0 &&
+        selectedOtherErrors[0].length === 0
+      ) {
         setError('other_message', { message: 'Cần mô tả rõ hơn chi tiết lỗi' });
         return false;
       } else {
@@ -170,24 +185,26 @@ const AttachmentInfo = forwardRef((props, ref) => {
   };
 
   const onChangeRejectError = (err, checked) => {
-    const errors = { ...selectedRejectErrors };
+    const error = { ...selectedRejectErrors };
     if (checked) {
-      errors[err.id] = { ...err };
+      error[err.id] = [err.is_other ? '' : err.name];
     } else {
-      delete errors[err.id];
+      delete error[err.id];
     }
-    setValue('errors', errors);
+    setValue('error', error);
   };
 
   const files = watch('files');
 
   const getFormValues = () => {
     const values = getValues();
-    // Convert error object sang array.
-    const submitErrors = Object.entries(values.errors).map(
-      ([key, value]) => value
-    );
-    return { ...values, errors: submitErrors };
+    return {
+      attachments: {
+        ...values,
+        error: { attachment: values.error }
+      },
+      attachment_approved: !values.is_rejected
+    };
   };
 
   useImperativeHandle(ref, () => {
@@ -289,19 +306,16 @@ const AttachmentInfo = forwardRef((props, ref) => {
                       />
 
                       {/* Lỗi vi phạm Khác cần input field chi tiết. */}
-                      {err.is_other && selectedOtherError && (
+                      {err.is_other && selectedOtherErrors.length > 0 && (
                         <TextField
                           label="Nhập lỗi vi phạm"
                           {...inputConfig}
                           inputProps={{ maxLength: ReviewOrgOtherErrMaxLength }}
-                          value={selectedOtherError?.message || ''}
+                          value={selectedOtherErrors[0] || ''}
                           onChange={e =>
-                            setValue('errors', {
+                            setValue('error', {
                               ...selectedRejectErrors,
-                              [selectedOtherError.id]: {
-                                id: selectedOtherError.id,
-                                message: e.target.value
-                              }
+                              [err.id]: [e.target.value]
                             })
                           }
                           error={!!errors.other_message}
@@ -310,7 +324,7 @@ const AttachmentInfo = forwardRef((props, ref) => {
                           InputProps={{
                             endAdornment: (
                               <InputAdornment position="end">
-                                {selectedOtherError?.message?.length || 0}/
+                                {selectedOtherErrors[0]?.length || 0}/
                                 {ReviewOrgOtherErrMaxLength}
                               </InputAdornment>
                             )
@@ -333,5 +347,7 @@ const AttachmentInfo = forwardRef((props, ref) => {
     </form>
   );
 });
+
+AttachmentInfo.displayName = 'AttachmentInfo';
 
 export default AttachmentInfo;

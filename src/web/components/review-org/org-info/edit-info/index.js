@@ -37,8 +37,10 @@ const schema = yup
 
 const defaultValues = {
   is_rejected: '',
-  errors: {} // errors as object, dùng object vì tìm theo key dễ hơn. Cần convert sang mảng khi submit.
-  // Ngược lại cần convert mảng sang object khi reset form.
+
+  /** Có dạng { id: [errors] }, trong đó errors là mảng string,
+   * có 1 phần tử là error.name hoặc input other (case chọn lỗi Khác). */
+  error: {}
 };
 
 /**
@@ -48,8 +50,6 @@ const defaultValues = {
  */
 const EditOrgInfo = props => {
   const { data = {}, rejectErrors = [], onSubmit } = props;
-
-  const otherErrorId = rejectErrors.find(i => i.is_other);
 
   const [loading, setLoading] = useState(false);
   const [disabledSubmit, setDisabledSubmit] = useState(false);
@@ -68,6 +68,12 @@ const EditOrgInfo = props => {
     resolver: yupResolver(schema)
   });
 
+  const otherErrorId = rejectErrors.find(i => i.is_other)?.id || -1;
+
+  const is_rejected = watch('is_rejected');
+  const selectedRejectErrors = watch('error');
+  const selectedOtherErrors = selectedRejectErrors[otherErrorId?.id] || [];
+
   /** edit form ref: dùng để active child's func từ parent's func thông qua `useImperativeHandle` hook.
    * Hiện tại sử dụng object
    * {
@@ -80,9 +86,16 @@ const EditOrgInfo = props => {
 
   useEffect(() => {
     if (data) {
-      const formData = { is_rejected: data.org.is_rejected };
-      formData.errors = data.audit_error?.error?.org || {};
-      reset({ ...defaultValues, ...formData });
+      const formData = { error: data.audit_error?.org || {} };
+      const { org = {} } = data;
+
+      // Xử lí is_rejected: nếu có error -> is_rejected = true.
+      let is_rejected =
+        typeof org.is_rejected === 'boolean' ? org.is_rejected : '';
+      if (Object.keys(formData.error).length > 0) {
+        is_rejected = true;
+      }
+      reset({ ...defaultValues, ...formData, is_rejected });
     }
   }, [data]);
 
@@ -123,7 +136,7 @@ const EditOrgInfo = props => {
   };
 
   const validateInput = data => {
-    if (data.is_rejected && Object.keys(data.errors).length === 0) {
+    if (data.is_rejected && Object.keys(data.error).length === 0) {
       setError('rejected_radio', {
         message: 'Cần chọn chi tiết lỗi khi Không duyệt'
       });
@@ -132,8 +145,11 @@ const EditOrgInfo = props => {
       clearErrors('rejected_radio');
     }
 
-    if (data.is_rejected && Object.keys(data.errors).length > 0) {
-      if (selectedOtherError && !selectedOtherError?.message) {
+    if (data.is_rejected && Object.keys(data.error).length > 0) {
+      if (
+        selectedOtherErrors.length > 0 &&
+        selectedOtherErrors[0].length === 0
+      ) {
         setError('other_message', { message: 'Cần mô tả rõ hơn chi tiết lỗi' });
         return false;
       } else {
@@ -145,13 +161,13 @@ const EditOrgInfo = props => {
   };
 
   const onChangeRejectError = (err, checked) => {
-    const errors = { ...selectedRejectErrors };
+    const error = { ...selectedRejectErrors };
     if (checked) {
-      errors[err.id] = { ...err };
+      error[err.id] = [];
     } else {
-      delete errors[err.id];
+      delete error[err.id];
     }
-    setValue('errors', errors);
+    setValue('error', error);
   };
 
   const validateReviewInfo = async data => {
@@ -176,20 +192,19 @@ const EditOrgInfo = props => {
     setLoading(true);
 
     if (await validateReviewInfo(data)) {
-      const submitErrors = Object.entries(data.errors).map(
-        ([key, value]) => value
-      );
+      // Covert data submit.
       const formData = editFormRef.current.getFormValues();
-      const submitData = { ...formData, ...data, errors: submitErrors };
+      const submitData = {
+        org_data: { ...formData, error: { org: data.error } },
+        is_approved: !data.is_rejected
+      };
       await onSubmit(submitData);
     }
 
     setLoading(false);
   };
 
-  const is_rejected = watch('is_rejected');
-  const selectedRejectErrors = watch('errors');
-  const selectedOtherError = selectedRejectErrors[otherErrorId?.id];
+  console.log('watch() :>> ', watch());
 
   return (
     <Stack spacing={2}>
@@ -232,20 +247,17 @@ const EditOrgInfo = props => {
                     />
 
                     {/* Lỗi vi phạm Khác cần input field chi tiết. */}
-                    {err.is_other && selectedOtherError && (
+                    {err.is_other && selectedOtherErrors.length > 0 && (
                       <TextField
                         label="Nhập lỗi vi phạm"
                         {...inputConfig}
                         sx={{ ...inputConfig.sx, marginLeft: 3 }}
                         inputProps={{ maxLength: ReviewOrgOtherErrMaxLength }}
-                        value={selectedOtherError?.message || ''}
+                        value={selectedOtherErrors[0] || ''}
                         onChange={e =>
-                          setValue('errors', {
+                          setValue('error', {
                             ...selectedRejectErrors,
-                            [selectedOtherError.id]: {
-                              id: selectedOtherError.id,
-                              message: e.target.value
-                            }
+                            [err.id]: [e.target.value]
                           })
                         }
                         error={!!errors.other_message}
@@ -253,7 +265,7 @@ const EditOrgInfo = props => {
                         InputProps={{
                           endAdornment: (
                             <InputAdornment position="end">
-                              {selectedOtherError?.message?.length || 0}/
+                              {selectedOtherErrors[0]?.length || 0}/
                               {ReviewOrgOtherErrMaxLength}
                             </InputAdornment>
                           )

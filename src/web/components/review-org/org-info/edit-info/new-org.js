@@ -233,4 +233,6 @@ const NewOrg = forwardRef((props, ref) => {
   );
 });
 
+NewOrg.displayName = 'NewOrg';
+
 export default NewOrg;

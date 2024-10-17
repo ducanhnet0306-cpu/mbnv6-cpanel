@@ -30,6 +30,56 @@ const list = (() => {
   const arr = [];
   for (let i = 0; i < 49; i++) {
     arr.push({
+      id: 3082,
+      org: {
+        id: 0,
+        tax_code: '123456',
+        name: 'Công ty ngàn sao',
+        address: '1234 Bình Thạnh',
+        industry_ids: [1, 2],
+        org_size: 1,
+        org_type: 1,
+        org_type_display: 'Doanh nghiệp',
+        logo: 'https://stagingcdn.muaban.net/images/thumb-avatar/2024/10/14/577/fff010b9239c433e806937900a8aff80.jpg',
+        site_url: 'ngansao.net',
+        about: 'Công ty ngàn sao Công ty ngàn sao Công ty ngàn sao',
+        is_rejected: true
+      },
+      org_approved2: {
+        id: 1,
+        tax_code: '123456',
+        name: 'Công ty TNHH ABC',
+        address: '123 Hùng Vương, Quận 11, Phường AAA, TPHCM',
+        industry_ids: [1726, 1727, 1728],
+        org_size: 1603,
+        org_type: 1,
+        org_type_display: 'Doanh nghiệp',
+        logo: 'https://stagingcdn.muaban.net/images/thumb-avatar/2024/10/14/577/fff010b9239c433e806937900a8aff80.jpg',
+        site_url: 'abc.com',
+        about: 'ABC about\n'
+      },
+      differences: {
+        name: true,
+        address: true,
+        industry_ids: true,
+        org_size: true,
+        logo: true,
+        site_url: true,
+        about: true
+      },
+      attachments: { files: [], is_rejected: null },
+      audit_error: {
+        org: {
+          1: ['test12345654'],
+          2: ['test2654654']
+        },
+        org_email: {
+          1807: ['45654']
+        },
+        attachments: {}
+      }
+    });
+    arr.push({
       id: i + 1,
       phone: '000000000' + i,
       name: 'Doanh nghiệp ' + i,
@@ -123,35 +173,6 @@ const list = (() => {
   return arr;
 })();
 
-const getList = ({ offset, limit }) => ({
-  total: list.length,
-  items: list.slice(offset, offset + limit)
-});
-
-const errors = [
-  {
-    systable_id: 700,
-    items: [
-      { id: 1, name: 'MST không khớp' },
-      { id: 2, name: 'Khac', is_other: true }
-    ]
-  },
-  {
-    systable_id: 701,
-    items: [
-      { id: 1, name: 'MST không khớp' },
-      { id: 2, name: 'Khac', is_other: true }
-    ]
-  },
-  {
-    systable_id: 702,
-    items: [
-      { id: 1, name: 'email tao lao' },
-      { id: 2, name: 'Khac', is_other: true }
-    ]
-  }
-];
-
 export const orgServices = {
   getList: p => useJobPrivateApi().get(`recruiters/org-audit?${stringify(p)}`),
   getTotal: p =>
@@ -161,14 +182,13 @@ export const orgServices = {
       true,
       list.find(i => i.id === p.id)
     ),
-  updateInfo: p => {
-    const item = list.find(i => i.id === p.id);
-    if (item) {
-      item.is_rejected = p.is_rejected;
-    }
-
-    return mockApi(true, { message: 'updated' });
+  reviewInfo: p =>
+    useJobPrivateApi().put(`recruiters/org-audit/${p.id}/approved-info`, p),
+  reviewLevel: p =>
+    useJobPrivateApi().put(`recruiters/org-audit/${p.id}/approved-level`, p),
+  getReviewErrors: () => {
+    const p = { systable_ids: [700, 701, 702] };
+    return useJobPrivateApi().post('recruiters/org-audit/invalid-msg', p);
   },
-  getReviewErrors: () => mockApi(true, errors),
   submitReview: p => mockApi(true, { message: 'review done' })
 };
