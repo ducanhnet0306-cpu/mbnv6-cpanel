@@ -70,6 +70,7 @@ const defaultValues = {
   status_approved: reviewStatuses[0].value,
   date_type: dateTypes[0].value,
   manage_data: { type: -1, manage_id: -1 },
+  tax_code: '',
   offset: 0,
   limit: 20
 };
@@ -87,15 +88,7 @@ const ReviewOrgs = () => {
 
   const [dateRange, setDateRange] = useState(defaultDateRange);
 
-  const {
-    control,
-    reset,
-    handleSubmit,
-    watch,
-    setValue,
-    getValues,
-    formState: { errors }
-  } = useForm({
+  const { control, reset, handleSubmit, watch, setValue, getValues } = useForm({
     mode: 'onBlur',
     defaultValues
   });
@@ -223,8 +216,6 @@ const ReviewOrgs = () => {
                     id="keyword"
                     label="Từ khóa"
                     {...inputConfig}
-                    error={!!errors.keyword}
-                    helperText={errors.keyword?.message}
                   />
                 );
               }}
@@ -262,6 +253,21 @@ const ReviewOrgs = () => {
                 {...inputConfig.sx}
               />
             </FormControl>
+
+            <Controller
+              name="tax_code"
+              control={control}
+              render={({ field }) => {
+                return (
+                  <TextField
+                    {...field}
+                    id="tax_code"
+                    label="Mã số thuế"
+                    {...inputConfig}
+                  />
+                );
+              }}
+            />
 
             <CustomButton
               type="submit"
