@@ -1,8 +1,8 @@
-import { stringify } from 'query-string';
+import { parse, stringify } from 'query-string';
 import { useApi } from './api';
 
-const API_URL = process.env.MBNV6_API_URL + '/v1/';
-const usePrivateApi = () => useApi(API_URL, true);
+const JOB_API_URL = process.env.MBNV6_API_URL + '/job/v1/';
+const useJobPrivateApi = () => useApi(JOB_API_URL, true);
 
 const mockApi = (success, data) =>
   new Promise(r =>
@@ -153,9 +153,9 @@ const errors = [
 ];
 
 export const orgServices = {
-  getList: p =>
-    //usePrivateApi().get(`domains/banned`)
-    mockApi(true, getList(p)),
+  getList: p => useJobPrivateApi().get(`recruiters/org-audit?${stringify(p)}`),
+  getTotal: p =>
+    useJobPrivateApi().get(`recruiters/org-audit/total?${stringify(p)}`),
   getById: p =>
     mockApi(
       true,

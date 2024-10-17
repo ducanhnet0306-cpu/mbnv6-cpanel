@@ -1,6 +1,8 @@
 import { toast } from 'react-toastify';
 import { resources } from 'resources';
 
+const defaultConfig = { toastIfError: true, toastIfSuccess: false };
+
 /**
  * Func hỗ trợ gọi api.
  * @param {*} service api service.
@@ -12,19 +14,23 @@ import { resources } from 'resources';
  * }`.
  * @returns
  */
-export default async function apiHelper(
-  service,
-  input,
-  config = { toastIfError: true }
-) {
+export default async function apiHelper(service, input, config) {
+  // Merge config với default config, ưu tiên config hơn default.
+  const mergedConfig = { ...defaultConfig };
+  if (config) {
+    for (const key in config) {
+      mergedConfig[key] = config[key];
+    }
+  }
+
   const { success, response } = await service(input);
 
   if (success) {
-    if (config.toastIfSuccess && response.message) {
+    if (mergedConfig.toastIfSuccess && response.message) {
       toast.success(response.message);
     }
   } else {
-    if (config.toastIfError) {
+    if (mergedConfig.toastIfError) {
       toast.error(response.message || resources.generalError);
     }
   }

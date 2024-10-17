@@ -31,8 +31,11 @@ const inputConfig = {
 
 const renderOrg = row => (
   <Stack spacing={1} direction="row" alignItems="center">
-    <Avatar alt={row.name} src={row.logo ?? '/images/default-org.png'} />
-    <span>{row.name}</span>
+    <Avatar
+      alt={row.org_name}
+      src={row.org_logo ?? '/images/default-org.png'}
+    />
+    <span>{row.org_name}</span>
   </Stack>
 );
 
@@ -44,8 +47,11 @@ const StatusColorMapping = {
 
 const renderStatus = row => (
   <Chip
-    label={row.status_name}
-    sx={{ backgroundColor: StatusColorMapping[row.status_id], color: '#fff' }}
+    label={row.audit_status_display}
+    sx={{
+      backgroundColor: StatusColorMapping[row.audit_status],
+      color: '#fff'
+    }}
   />
 );
 
@@ -84,7 +90,8 @@ const ReviewOrgs = () => {
   const router = useRouter();
 
   const [loading, setLoading] = useState(false);
-  const [data, setData] = useState({ items: [], total: 0 });
+  const [items, setItems] = useState([]);
+  const [total, setTotal] = useState(0);
 
   const [dateRange, setDateRange] = useState(defaultDateRange);
 
@@ -112,11 +119,22 @@ const ReviewOrgs = () => {
       }
 
       reset(formValues);
+
+      getTotal(formValues);
       getListing(formValues);
     } else {
       onSubmit(defaultValues);
     }
   }, []);
+
+  const getTotal = async data => {
+    const { success, response } = await apiHelper(orgServices.getTotal, data, {
+      toastIfError: false
+    });
+    if (success && response) {
+      setTotal(response.total);
+    }
+  };
 
   const getListing = async data => {
     setLoading(true);
@@ -126,8 +144,8 @@ const ReviewOrgs = () => {
     });
 
     const { success, response } = await apiHelper(orgServices.getList, data);
-    if (success && response) {
-      setData({ ...response });
+    if (success && response?.items) {
+      setItems([...response.items]);
     }
 
     setLoading(false);
@@ -143,18 +161,9 @@ const ReviewOrgs = () => {
   const columns = [
     { id: 'index', type: 'index', label: 'STT', minWidth: 20 },
     { id: 'phone', label: 'Tài khoản liên kết', minWidth: 140 },
-    { id: 'org', label: 'Doanh nghiệp liên kết', render: renderOrg },
-    {
-      id: 'updated',
-      label: 'Ngày cập nhật',
-      type: CellTypes.DateTime,
-      minWidth: 170
-    },
-    {
-      id: 'status',
-      label: 'Trạng thái',
-      render: renderStatus
-    },
+    { id: 'org_name', label: 'Doanh nghiệp liên kết', render: renderOrg },
+    { id: 'updated_display', label: 'Ngày cập nhật', minWidth: 170 },
+    { id: 'status', label: 'Trạng thái', render: renderStatus },
     {
       id: 'fn',
       label: 'Thao tác',
@@ -178,12 +187,13 @@ const ReviewOrgs = () => {
     getListing(newParams);
   };
 
-  const onSubmit = async data => {
+  const onSubmit = data => {
     const body = {
       ...data,
       manage_id: data.manage_data.manage_id,
       manage_type: data.manage_data.type
     };
+    getTotal(body);
     getListing(body);
   };
 
@@ -292,16 +302,18 @@ const ReviewOrgs = () => {
       <Page BreadcrumbRender={<BreadCrumb options={breadcrumbs} />}>
         {renderFilter()}
 
-        <Box fullWidth>
-          <SimpleTable
-            total={data.total}
-            columns={columns}
-            rows={data.items}
-            page={1 + Math.floor(offset / limit)}
-            count={Math.ceil(data.total / limit)}
-            onPageChange={onPageChange}
-          />
-        </Box>
+        {items.length > 0 && (
+          <Box fullWidth>
+            <SimpleTable
+              total={total}
+              columns={columns}
+              rows={items}
+              page={1 + Math.floor(offset / limit)}
+              count={Math.ceil(total / limit)}
+              onPageChange={onPageChange}
+            />
+          </Box>
+        )}
       </Page>
     </>
   );
