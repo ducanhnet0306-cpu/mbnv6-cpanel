@@ -64,6 +64,10 @@ const getOrgEmailStatus = (orgEmail = {}) => {
     return { color: '#B7EFC3', value: 'Đã duyệt' };
   }
 
+  if (orgEmail.is_rejected === true) {
+    return { color: 'red', value: 'Từ chối duyệt' };
+  }
+
   return null;
 };
 
@@ -210,7 +214,7 @@ const EmailInfo = forwardRef((props, ref) => {
   const getFormValues = () => {
     const values = getValues();
     // Nếu k cho duyệt email thì trạng thái duyệt sẽ là null (Chưa duyệt).
-    const is_rejected = allowReview ? !values.is_rejected : null;
+    const is_rejected = allowReview ? values.is_rejected : null;
     return {
       org_email: {
         ...org_email,
