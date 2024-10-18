@@ -134,7 +134,7 @@ const ReSubmit = forwardRef((props, ref) => {
             </>
           }
           {...inputConfig}
-          value={oldOrg[name]}
+          value={oldOrg[name] || ''}
           disabled
         />
       </Column>
@@ -174,7 +174,7 @@ const ReSubmit = forwardRef((props, ref) => {
             </>
           }
           {...inputConfig}
-          value={oldOrg[name]}
+          value={oldOrg[name] || ''}
           disabled
           multiline
           minRows={5}
@@ -216,7 +216,7 @@ const ReSubmit = forwardRef((props, ref) => {
           </InputLabel>
           <Select
             labelId={`label_${name}`}
-            value={oldOrg[name]}
+            value={oldOrg[name] || ''}
             label={
               <>
                 {label}
@@ -294,7 +294,7 @@ const ReSubmit = forwardRef((props, ref) => {
             </InputLabel>
             <Select
               labelId={`label_${name}`}
-              value={oldOrg[name]}
+              value={oldOrg[name] || []}
               label={
                 <>
                   {label}

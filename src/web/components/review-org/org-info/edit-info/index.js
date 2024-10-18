@@ -102,7 +102,7 @@ const EditOrgInfo = props => {
   const renderEditForm = () => {
     const isNewOrg =
       (!data.org_approved || Object.keys(data.org_approved).length === 0) &&
-      (!data.old_org || Object.keys(data.old_org) === 0);
+      (!data.org_old || Object.keys(data.org_old) === 0);
     if (isNewOrg) {
       return <NewOrg data={data} ref={editFormRef} />;
     }
@@ -118,7 +118,7 @@ const EditOrgInfo = props => {
       );
     }
 
-    const isReSubmit = data.org && data.old_org;
+    const isReSubmit = data.org && data.org_old;
     if (isReSubmit) {
       return <ReSubmit data={data} ref={editFormRef} />;
     }

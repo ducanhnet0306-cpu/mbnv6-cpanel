@@ -48,7 +48,7 @@ const ViewOrgInfo = ({ data, onEdit }) => {
   const orgIndustries = org.industry_ids
     ? jobConfig.org_industries
         ?.filter(i => org.industry_ids.includes(i.id))
-        .map(i => i.name)
+        .map(i => i.name) || []
     : [];
   const orgIndustriesDisplay = orgIndustries.join(', ');
 

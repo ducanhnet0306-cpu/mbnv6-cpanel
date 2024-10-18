@@ -79,7 +79,7 @@ const getAttachmentStatus = (attachment = {}) => {
   }
 
   if (attachment.is_rejected === false) {
-    return { color: '#B7EFC3', value: 'Đã xác thực' };
+    return { color: '#B7EFC3', value: 'Đã duyệt' };
   }
 
   if (attachment.is_rejected === true) {

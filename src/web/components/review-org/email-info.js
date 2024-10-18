@@ -215,6 +215,17 @@ const EmailInfo = forwardRef((props, ref) => {
     const values = getValues();
     // Nếu k cho duyệt email thì trạng thái duyệt sẽ là null (Chưa duyệt).
     const is_rejected = allowReview ? values.is_rejected : null;
+
+    if (Object.keys(org_email).length > 0) {
+      return {
+        org_email: {
+          ...org_email,
+          error: { org_email: values.error },
+          is_rejected
+        }
+      };
+    }
+
     return {
       org_email: {
         ...org_email,
@@ -252,23 +263,25 @@ const EmailInfo = forwardRef((props, ref) => {
               )}
             />
 
-            <Controller
-              name="org_email"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  disabled
-                  label={
-                    <InputLabel
-                      label="Email doanh nghiệp"
-                      status={orgEmailStatus}
-                    />
-                  }
-                  {...field}
-                  {...inputConfig}
-                />
-              )}
-            />
+            {watch('org_email') && (
+              <Controller
+                name="org_email"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    disabled
+                    label={
+                      <InputLabel
+                        label="Email doanh nghiệp"
+                        status={orgEmailStatus}
+                      />
+                    }
+                    {...field}
+                    {...inputConfig}
+                  />
+                )}
+              />
+            )}
           </Stack>
         </Box>
 
