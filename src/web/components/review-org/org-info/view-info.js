@@ -93,7 +93,10 @@ const ViewOrgInfo = ({ data, onEdit }) => {
         <Description label="Mã số thuế:" value={org.tax_code} />
         <Description label="Website:" value={org.site_url} />
         <Description label="Quy mô:" value={orgSize} />
-        <Description label="Lĩnh vực kinh doanh" value={orgIndustriesDisplay} />
+        <Description
+          label="Lĩnh vực kinh doanh:"
+          value={orgIndustriesDisplay}
+        />
       </Stack>
 
       <Description label="Mô tả:" value={org.about} />

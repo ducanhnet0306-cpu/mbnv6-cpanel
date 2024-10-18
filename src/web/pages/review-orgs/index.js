@@ -51,13 +51,14 @@ const renderStatus = row => (
 );
 
 const keywordTypes = [
-  { label: 'Số điện thoại', value: 1 },
-  { label: 'Tên doanh nghiệp', value: 2 }
+  { label: 'Số điện thoại', value: 'phone' },
+  { label: 'Tên doanh nghiệp', value: 'org_name' },
+  { label: 'Mã số thuế', value: 'tax_code' }
 ];
 
 const reviewStatuses = [
-  { label: 'Đã duyệt', value: 1 },
-  { label: 'Chưa duyệt', value: 2 }
+  { label: 'Chưa duyệt', value: 0 },
+  { label: 'Đã duyệt', value: 1 }
 ];
 
 const dateTypes = [
@@ -65,28 +66,28 @@ const dateTypes = [
   { label: 'Ngày duyệt', value: 1 }
 ];
 
+const defaultDateRange = {
+  error: false,
+  ...getDateRange(DATE_RANGE_TYPES.WEEK_CURRENT)
+};
+
 const defaultValues = {
   keyword_type: keywordTypes[0].value,
   keyword: '',
   status_approved: reviewStatuses[0].value,
   date_type: dateTypes[0].value,
-  manage_data: { type: -1, manage_id: -1 },
-  tax_code: '',
+  // manage_data: { type: -1, manage_id: -1 },
   offset: 0,
-  limit: 20
-};
-
-const defaultDateRange = {
-  error: false,
-  ...getDateRange(DATE_RANGE_TYPES.WEEK_CURRENT)
+  limit: 20,
+  start_date: defaultDateRange.beginDate,
+  end_date: defaultDateRange.endDate
 };
 
 const ReviewOrgs = () => {
   const router = useRouter();
 
   const [loading, setLoading] = useState(false);
-  const [items, setItems] = useState([]);
-  const [total, setTotal] = useState(0);
+  const [data, setData] = useState({ items: [], total: 0 });
 
   const [dateRange, setDateRange] = useState(defaultDateRange);
 
@@ -100,8 +101,8 @@ const ReviewOrgs = () => {
       const hash = parseHashLocation(location.hash, ['keyword']);
       const formValues = {
         ...defaultValues,
-        ...hash,
-        manage_data: { type: +hash.manage_type, manage_id: +hash.manage_id }
+        ...hash
+        // manage_data: { type: +hash.manage_type, manage_id: +hash.manage_id }
       };
 
       if (hash.keyDate) {
@@ -115,10 +116,9 @@ const ReviewOrgs = () => {
 
       reset(formValues);
 
-      getTotal(formValues);
       getListing(formValues);
     } else {
-      onSubmit(defaultValues);
+      getListing(defaultValues);
     }
   }, []);
 
@@ -129,15 +129,6 @@ const ReviewOrgs = () => {
     }
   }, [dateRange]);
 
-  const getTotal = async data => {
-    const { success, response } = await apiHelper(orgServices.getTotal, data, {
-      toastIfError: false
-    });
-    if (success && response) {
-      setTotal(response.total);
-    }
-  };
-
   const getListing = async data => {
     setLoading(true);
 
@@ -146,8 +137,10 @@ const ReviewOrgs = () => {
     });
 
     const { success, response } = await apiHelper(orgServices.getList, data);
-    if (success && response?.items) {
-      setItems([...response.items]);
+    if (success && response) {
+      setData({ ...response });
+    } else {
+      setData({ items: [], total: 0 });
     }
 
     setLoading(false);
@@ -185,17 +178,20 @@ const ReviewOrgs = () => {
     const values = getValues();
     const offset = (page - 1) * values.limit;
     const newParams = { ...values, offset };
-    reset({ ...values, offset });
+    setValue('offset', offset);
     getListing(newParams);
   };
 
   const onSubmit = data => {
+    const offset = 0;
+
     const body = {
       ...data,
-      manage_id: data.manage_data.manage_id,
-      manage_type: data.manage_data.type
+      // manage_id: data.manage_data.manage_id,
+      // manage_type: data.manage_data.type,
+      offset
     };
-    getTotal(body);
+    setValue('offset', offset);
     getListing(body);
   };
 
@@ -239,12 +235,12 @@ const ReviewOrgs = () => {
               {...inputConfig}
             />
 
-            <NVCSSelection
+            {/* <NVCSSelection
               value={watch('manage_data')}
               onChange={v => setValue('manage_data', v)}
               managerSx={inputConfig.sx}
               managerTypeSx={inputConfig.sx}
-            />
+            /> */}
           </Stack>
 
           <Stack gap={2} direction="row" flexWrap="wrap">
@@ -263,21 +259,6 @@ const ReviewOrgs = () => {
                 {...inputConfig.sx}
               />
             </FormControl>
-
-            <Controller
-              name="tax_code"
-              control={control}
-              render={({ field }) => {
-                return (
-                  <TextField
-                    {...field}
-                    id="tax_code"
-                    label="Mã số thuế"
-                    {...inputConfig}
-                  />
-                );
-              }}
-            />
 
             <CustomButton
               type="submit"
@@ -302,14 +283,14 @@ const ReviewOrgs = () => {
       <Page BreadcrumbRender={<BreadCrumb options={breadcrumbs} />}>
         {renderFilter()}
 
-        {items.length > 0 && (
+        {data.items.length > 0 && (
           <Box fullWidth>
             <SimpleTable
-              total={total}
+              total={data.total}
               columns={columns}
-              rows={items}
+              rows={data.items}
               page={1 + Math.floor(offset / limit)}
-              count={Math.ceil(total / limit)}
+              count={Math.ceil(data.total / limit)}
               onPageChange={onPageChange}
             />
           </Box>

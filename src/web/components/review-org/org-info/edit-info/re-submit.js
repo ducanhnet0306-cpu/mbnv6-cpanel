@@ -112,9 +112,6 @@ const ReSubmit = forwardRef((props, ref) => {
     resolver: yupResolver(schema)
   });
 
-  console.log(watch());
-  console.log('ReSubmit errors :>> ', errors);
-
   const newOrg = data.org || {};
   const differences = data.differences_old || {};
   const oldOrg = data.org_old || {};

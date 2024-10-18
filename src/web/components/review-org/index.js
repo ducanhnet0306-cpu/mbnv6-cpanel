@@ -12,6 +12,7 @@ import EmailInfo from './email-info';
 import AuditInfo from './audit-info';
 import { Stack } from '@mui/material';
 import { stringify } from 'query-string';
+import { toast } from 'react-toastify';
 
 const breadcrumbs = [
   { label: 'Doanh nghiệp chờ duyệt', uri: '/review-orgs' },
@@ -70,13 +71,17 @@ const ReviewOrg = () => {
   };
 
   const onReviewInfo = async reviewData => {
-    console.log('onSubmitInfo data :>> ', reviewData);
     const body = { ...reviewData, id: data.id };
-    const { success } = await apiHelper(orgServices.reviewInfo, body, {
-      toastIfSuccess: true
-    });
+    const { success, response } = await apiHelper(
+      orgServices.submitReviewInfo,
+      body
+    );
     if (success) {
       getData(data.id);
+
+      if (response.success_response?.message) {
+        toast.success(response.success_response.message);
+      }
     }
   };
 
@@ -111,8 +116,7 @@ const ReviewOrg = () => {
 
     if (isDataValid) {
       const body = { ...attachmentData, ...emailData, id: data.id };
-      console.log('data ref:>> ', body);
-      const { success } = await apiHelper(orgServices.submitReview, body, {
+      const { success } = await apiHelper(orgServices.submitReviewLevel, body, {
         toastIfSuccess: true
       });
       if (success) {
@@ -168,8 +172,6 @@ const ReviewOrg = () => {
   const infoRejectErrors = rejectErrors[ReviewOrgSystableId.Info];
   const attachmentRejectErrors = rejectErrors[ReviewOrgSystableId.Attachment];
   const emailRejectErrors = rejectErrors[ReviewOrgSystableId.Email];
-
-  console.log('data :>> ', data);
 
   return (
     <>

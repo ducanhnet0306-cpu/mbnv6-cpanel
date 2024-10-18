@@ -72,7 +72,7 @@ const EditOrgInfo = props => {
 
   const is_rejected = watch('is_rejected');
   const selectedRejectErrors = watch('error');
-  const selectedOtherErrors = selectedRejectErrors[otherErrorId?.id] || [];
+  const selectedOtherErrors = selectedRejectErrors[otherErrorId] || [];
 
   /** edit form ref: dùng để active child's func từ parent's func thông qua `useImperativeHandle` hook.
    * Hiện tại sử dụng object
@@ -86,7 +86,7 @@ const EditOrgInfo = props => {
 
   useEffect(() => {
     if (data) {
-      const formData = { error: data.audit_error?.org || {} };
+      const formData = { error: data.audit_error?.error?.org || {} };
       const { org = {} } = data;
 
       // Xử lí is_rejected: nếu có error -> is_rejected = true.
@@ -135,7 +135,7 @@ const EditOrgInfo = props => {
     }
   };
 
-  const validateInput = data => {
+  const validateReviewRegion = data => {
     if (data.is_rejected && Object.keys(data.error).length === 0) {
       setError('rejected_radio', {
         message: 'Cần chọn chi tiết lỗi khi Không duyệt'
@@ -163,7 +163,7 @@ const EditOrgInfo = props => {
   const onChangeRejectError = (err, checked) => {
     const error = { ...selectedRejectErrors };
     if (checked) {
-      error[err.id] = [];
+      error[err.id] = [err.is_other ? '' : err.name];
     } else {
       delete error[err.id];
     }
@@ -171,14 +171,12 @@ const EditOrgInfo = props => {
   };
 
   const validateReviewInfo = async data => {
-    const isInputValid = validateInput(data);
+    const isInputValid = validateReviewRegion(data);
     const isEditFormValid = await editFormRef.current.validateData();
     return isInputValid && isEditFormValid;
   };
 
   const onSubmitReviewInfo = async data => {
-    console.log('onSubmitReviewInfo data :>> ', data);
-
     if (!editFormRef.current) {
       console.error('Không khởi tạo được ref edit form');
       return;
@@ -193,18 +191,19 @@ const EditOrgInfo = props => {
 
     if (await validateReviewInfo(data)) {
       // Covert data submit.
-      const formData = editFormRef.current.getFormValues();
+      const editFormData = editFormRef.current.getFormValues();
       const submitData = {
-        org_data: { ...formData, error: { org: data.error } },
-        is_approved: !data.is_rejected
+        org: {
+          ...editFormData,
+          error: { org: data.error },
+          is_rejected: data.is_rejected
+        }
       };
       await onSubmit(submitData);
     }
 
     setLoading(false);
   };
-
-  console.log('watch() :>> ', watch());
 
   return (
     <Stack spacing={2}>

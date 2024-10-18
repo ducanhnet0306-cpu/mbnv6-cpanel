@@ -14,13 +14,7 @@ import {
   Typography
 } from '@mui/material';
 import Asterisk from 'components/common/asterisk';
-import {
-  forwardRef,
-  Fragment,
-  useEffect,
-  useImperativeHandle,
-  useState
-} from 'react';
+import { forwardRef, useEffect, useImperativeHandle, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useSelector } from 'react-redux';
 import * as yup from 'yup';
@@ -112,8 +106,6 @@ const ExistedOrg = forwardRef((props, ref) => {
     resolver: yupResolver(schema)
   });
 
-  console.log('ExistedOrg', watch());
-
   const existedOrg = data.org_approved || {};
   const newOrg = data.org || {};
   const differences = data.differences_approved || {};
@@ -122,16 +114,16 @@ const ExistedOrg = forwardRef((props, ref) => {
 
   useEffect(() => {
     if (data) {
-      const formValues = {};
-      // Xử lí case giá trị giống nhau (org cũ, mới) thì set giá trị vào form.
-      for (const key in fieldNames) {
-        if (!differences[fieldNames[key]]) {
-          formValues[key] = existedOrg[key] || '';
-        }
-      }
+      const formValues = { ...defaultValues };
 
-      reset({ ...defaultValues, ...formValues });
-      setLeftCheckeds({});
+      // Mặc định chọn DN có sẵn (left-side).
+      const leftCheckeds = {};
+      Object.entries(fieldNames).map(([_, field]) => {
+        leftCheckeds[field] = true;
+        formValues[field] = existedOrg[field];
+      });
+      reset(formValues);
+      setLeftCheckeds(leftCheckeds);
       setRightCheckeds({});
     }
   }, [data]);

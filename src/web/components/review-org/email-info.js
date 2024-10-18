@@ -4,7 +4,6 @@ import {
   FormControlLabel,
   FormGroup,
   FormHelperText,
-  IconButton,
   InputAdornment,
   Stack,
   TextField,
@@ -23,7 +22,6 @@ import {
 import { Controller, useForm } from 'react-hook-form';
 import styled from 'styled-components';
 import { OrgRejectStatuses, ReviewOrgOtherErrMaxLength } from 'utils';
-import CloseIcon from '@mui/icons-material/Close';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
 
@@ -139,7 +137,7 @@ const EmailInfo = forwardRef((props, ref) => {
         email: email.value || '',
         org_email: org_email.value || ''
       };
-      formData.error = data.audit_error?.org_email || {};
+      formData.error = data.audit_error?.error?.org_email || {};
 
       // Xử lí is_rejected: nếu có error -> is_rejected = true.
       let is_rejected =
@@ -180,9 +178,6 @@ const EmailInfo = forwardRef((props, ref) => {
       clearErrors('rejected_radio');
     }
 
-    console.log('data :>> ', data);
-    console.log('selectedOtherErrors :>> ', selectedOtherErrors);
-
     if (data.is_rejected && Object.keys(data.error).length > 0) {
       if (
         selectedOtherErrors.length > 0 &&
@@ -197,8 +192,6 @@ const EmailInfo = forwardRef((props, ref) => {
 
     return true;
   };
-
-  console.log('errors :>> ', errors);
 
   const onEnableReview = () => {
     setDisabledReview(false);
@@ -216,14 +209,14 @@ const EmailInfo = forwardRef((props, ref) => {
 
   const getFormValues = () => {
     const values = getValues();
+    // Nếu k cho duyệt email thì trạng thái duyệt sẽ là null (Chưa duyệt).
+    const is_rejected = allowReview ? !values.is_rejected : null;
     return {
       org_email: {
         ...org_email,
-        value: values.org_email,
-        error: { org_email: values.error }
-      },
-      org_email_approved: !values.is_rejected,
-      email: values.email
+        error: { org_email: values.error },
+        is_rejected
+      }
     };
   };
 

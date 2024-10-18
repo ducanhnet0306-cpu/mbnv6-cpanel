@@ -131,7 +131,7 @@ const AttachmentInfo = forwardRef((props, ref) => {
   useEffect(() => {
     if (data) {
       const formData = { ...attachments };
-      formData.error = data.audit_error?.attachments || {};
+      formData.error = data.audit_error?.error?.attachment || {};
 
       // Xử lí is_rejected: nếu có error -> is_rejected = true.
       let is_rejected =
@@ -202,8 +202,7 @@ const AttachmentInfo = forwardRef((props, ref) => {
       attachments: {
         ...values,
         error: { attachment: values.error }
-      },
-      attachment_approved: !values.is_rejected
+      }
     };
   };
 

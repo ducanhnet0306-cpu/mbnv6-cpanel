@@ -76,7 +76,6 @@ const BannedDomain = ({ isAdd }) => {
       { id }
     );
     if (success && response) {
-      console.log('response :>> ', response);
       reset({ ...defaultValues, ...response });
     }
   };
