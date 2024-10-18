@@ -120,7 +120,7 @@ const ReviewOrg = () => {
         toastIfSuccess: true
       });
       if (success) {
-        onGetNext();
+        getData(data.id);
       }
     }
   };
