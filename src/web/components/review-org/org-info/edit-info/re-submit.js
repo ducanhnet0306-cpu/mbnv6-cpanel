@@ -126,7 +126,6 @@ const ReSubmit = forwardRef((props, ref) => {
     <Stack spacing={4} direction="row">
       <Column>
         <TextField
-          name={name}
           label={
             <>
               {label}
@@ -141,8 +140,8 @@ const ReSubmit = forwardRef((props, ref) => {
 
       <Column>
         <Controller
-          name={name}
           control={control}
+          name={name}
           render={({ field }) => (
             <TextField
               {...field}
@@ -166,7 +165,6 @@ const ReSubmit = forwardRef((props, ref) => {
     <Stack spacing={4} direction="row">
       <Column>
         <TextField
-          name={name}
           label={
             <>
               {label}
@@ -210,12 +208,12 @@ const ReSubmit = forwardRef((props, ref) => {
     <Stack spacing={4} direction="row">
       <Column>
         <FormControl fullWidth {...inputConfig}>
-          <InputLabel id={`label_${name}}`}>
+          <InputLabel id={`label_old_${name}}`}>
             {label}
             {required && <Asterisk />}
           </InputLabel>
           <Select
-            labelId={`label_${name}`}
+            labelId={`label_old_${name}`}
             value={oldOrg[name] || ''}
             label={
               <>
@@ -288,12 +286,12 @@ const ReSubmit = forwardRef((props, ref) => {
       <Stack spacing={4} direction="row">
         <Column>
           <FormControl fullWidth {...inputConfig}>
-            <InputLabel id={`label_${name}}`}>
+            <InputLabel id={`label_old_${name}}`}>
               {label}
               {required && <Asterisk />}
             </InputLabel>
             <Select
-              labelId={`label_${name}`}
+              labelId={`label_old_${name}`}
               value={oldOrg[name] || []}
               label={
                 <>
@@ -459,12 +457,6 @@ const ReSubmit = forwardRef((props, ref) => {
           })}
 
           {renderLogo({ name: fieldNames.logo, label: 'Logo' })}
-
-          <Stack spacing={2} direction="row">
-            <Stack spacing={4}></Stack>
-
-            <Stack spacing={4}></Stack>
-          </Stack>
         </Stack>
       </form>
     </Stack>

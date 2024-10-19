@@ -45,7 +45,7 @@ const defaultValues = {
 
 /**
  * Chia ra 2 form, 1 form input thông tin DN, 1 form duyệt (Đồng ý, Từ chối duyệt).
- * Form input DN tùy trạng thái hiển thị khác nhau.
+ * Form input DN tùy trạng thái hiển thị khác nhau (Case tạo mới, case thay đổi thông tin, case submit trùng thông tin).
  * Form duyệt hiển thị giống nhau.
  */
 const EditOrgInfo = props => {
@@ -107,7 +107,7 @@ const EditOrgInfo = props => {
       return <NewOrg data={data} ref={editFormRef} />;
     }
 
-    const isChangeExistedOrg = data.org_approved && data.org_approved.id > 0;
+    const isChangeExistedOrg = data.org_approved?.id > 0;
     if (isChangeExistedOrg) {
       return (
         <ExistedOrg
@@ -118,7 +118,8 @@ const EditOrgInfo = props => {
       );
     }
 
-    const isReSubmit = data.org && data.org_old;
+    const isReSubmit =
+      data.org && data.org_old && Object.keys(data.org_old).length > 0;
     if (isReSubmit) {
       return <ReSubmit data={data} ref={editFormRef} />;
     }

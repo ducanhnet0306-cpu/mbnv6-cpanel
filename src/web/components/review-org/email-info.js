@@ -111,6 +111,11 @@ const EmailInfo = forwardRef((props, ref) => {
 
   const { email = {}, org_email = {} } = data;
 
+  /** Không có email và org email thì return null, tuy nhiên vẫn để func (validateData, getFormValues, ...) để parent gọi được. */
+  const showEmailContent =
+    Object.keys(email).length > 0 || Object.keys(org_email).length > 0;
+  const hasOrgEmail = Object.keys(org_email).length > 0;
+
   const emailStatus = getEmailStatus(email);
   const orgEmailStatus = getOrgEmailStatus(org_email);
 
@@ -143,24 +148,38 @@ const EmailInfo = forwardRef((props, ref) => {
       };
       formData.error = data.audit_error?.error?.org_email || {};
 
-      // Xử lí is_rejected: nếu có error -> is_rejected = true.
-      let is_rejected =
-        typeof org_email.is_rejected === 'boolean' ? org_email.is_rejected : '';
-      if (Object.keys(formData.error).length > 0) {
-        is_rejected = true;
+      // Xử lí is_rejected khi có org_email: nếu có error -> is_rejected = true.
+      let is_rejected = '';
+      if (hasOrgEmail) {
+        is_rejected =
+          typeof org_email.is_rejected === 'boolean'
+            ? org_email.is_rejected
+            : '';
+
+        if (Object.keys(formData.error).length > 0) {
+          is_rejected = true;
+        }
       }
+
       reset({ ...defaultValues, ...formData, is_rejected });
 
-      // Trạng thái là Duyệt/Từ chối nghĩa là user chưa update thông tin -> disabled input.
-      const isDisabledReview =
-        typeof org_email.is_rejected === 'boolean' || !org_email.is_verified;
-      setDisabledReview(isDisabledReview);
+      // Khi có org_email, trạng thái = Duyệt/Từ chối nghĩa là user chưa update thông tin -> disabled input.
+      if (hasOrgEmail) {
+        const isDisabledReview =
+          typeof org_email.is_rejected === 'boolean' || !org_email.is_verified;
+        setDisabledReview(isDisabledReview);
 
-      setAllowReview(!!org_email.is_verified);
+        setAllowReview(org_email.is_verified);
+      }
     }
   }, [data]);
 
   const validateData = async () => {
+    // Không có orgEmail bỏ qua validate form.
+    if (!hasOrgEmail) {
+      return true;
+    }
+
     // Khi email doanh nghiệp chưa được xác thực thì bỏ qua phần validate form
     // do lúc này đã disable toàn bộ input (text, radio, ...).
     if (!allowReview) {
@@ -212,11 +231,11 @@ const EmailInfo = forwardRef((props, ref) => {
   };
 
   const getFormValues = () => {
-    const values = getValues();
-    // Nếu k cho duyệt email thì trạng thái duyệt sẽ là null (Chưa duyệt).
-    const is_rejected = allowReview ? values.is_rejected : null;
-
-    if (Object.keys(org_email).length > 0) {
+    // Chỉ trả về form values khi có email DN, tránh submit thông tin k cần thiết.
+    if (hasOrgEmail) {
+      const values = getValues();
+      // Nếu k cho duyệt email thì trạng thái duyệt sẽ là null (Chưa duyệt).
+      const is_rejected = allowReview ? values.is_rejected : null;
       return {
         org_email: {
           ...org_email,
@@ -226,18 +245,101 @@ const EmailInfo = forwardRef((props, ref) => {
       };
     }
 
-    return {
-      org_email: {
-        ...org_email,
-        error: { org_email: values.error },
-        is_rejected
-      }
-    };
+    return {};
   };
 
   useImperativeHandle(ref, () => {
     return { validateData, getFormValues };
   });
+
+  if (!showEmailContent) {
+    return null;
+  }
+
+  const renderReviewEmail = () => (
+    <Box width="50%" align="left">
+      <Stack spacing={2}>
+        <Stack direction="row">
+          <Typography variant="h5" sx={{ fontWeight: 700 }}>
+            Duyệt email
+          </Typography>
+          {disabledReview && allowReview && (
+            <EditLink onClick={onEnableReview}>Duyệt lại</EditLink>
+          )}
+        </Stack>
+
+        <div>
+          <Radio
+            disabled={disabledReview}
+            value={watch('is_rejected')}
+            onChange={v =>
+              setValue('is_rejected', v === 'true', {
+                shouldValidate: true
+              })
+            }
+            options={OrgRejectStatuses}
+            error={!!errors.is_rejected}
+            errorMessage={errors.is_rejected?.message}
+            formControlLabelSx={formControlLabelSx}
+          />
+
+          {is_rejected && (
+            <FormGroup sx={{ marginLeft: 2.5 }}>
+              {rejectErrors.map(err => (
+                <Fragment key={err.id}>
+                  <FormControlLabel
+                    sx={formControlLabelSx}
+                    control={
+                      <Checkbox
+                        disabled={disabledReview}
+                        checked={selectedRejectErrors.hasOwnProperty(err.id)}
+                        onChange={e =>
+                          onChangeRejectError(err, e.target.checked)
+                        }
+                      />
+                    }
+                    label={err.name}
+                  />
+
+                  {/* Lỗi vi phạm Khác cần input field chi tiết. */}
+                  {err.is_other && selectedOtherErrors.length > 0 && (
+                    <TextField
+                      label="Nhập lỗi vi phạm"
+                      {...inputConfig}
+                      inputProps={{ maxLength: ReviewOrgOtherErrMaxLength }}
+                      value={selectedOtherErrors[0] || ''}
+                      onChange={e =>
+                        setValue('error', {
+                          ...selectedRejectErrors,
+                          [err.id]: [e.target.value]
+                        })
+                      }
+                      error={!!errors.other_message}
+                      helperText={errors.other_message?.message}
+                      disabled={disabledReview}
+                      InputProps={{
+                        endAdornment: (
+                          <InputAdornment position="end">
+                            {selectedOtherErrors[0]?.length || 0}/
+                            {ReviewOrgOtherErrMaxLength}
+                          </InputAdornment>
+                        )
+                      }}
+                    />
+                  )}
+                </Fragment>
+              ))}
+              {errors.rejected_radio && (
+                <FormHelperText error>
+                  {errors.rejected_radio.message}
+                </FormHelperText>
+              )}
+            </FormGroup>
+          )}
+        </div>
+      </Stack>
+    </Box>
+  );
 
   return (
     <form onSubmit={e => e.preventDefault()}>
@@ -263,7 +365,7 @@ const EmailInfo = forwardRef((props, ref) => {
               )}
             />
 
-            {watch('org_email') && (
+            {hasOrgEmail && (
               <Controller
                 name="org_email"
                 control={control}
@@ -285,90 +387,7 @@ const EmailInfo = forwardRef((props, ref) => {
           </Stack>
         </Box>
 
-        <Box width="50%" align="left">
-          <Stack spacing={2}>
-            <Stack direction="row">
-              <Typography variant="h5" sx={{ fontWeight: 700 }}>
-                Duyệt email
-              </Typography>
-              {disabledReview && allowReview && (
-                <EditLink onClick={onEnableReview}>Duyệt lại</EditLink>
-              )}
-            </Stack>
-
-            <div>
-              <Radio
-                disabled={disabledReview}
-                value={watch('is_rejected')}
-                onChange={v =>
-                  setValue('is_rejected', v === 'true', {
-                    shouldValidate: true
-                  })
-                }
-                options={OrgRejectStatuses}
-                error={!!errors.is_rejected}
-                errorMessage={errors.is_rejected?.message}
-                formControlLabelSx={formControlLabelSx}
-              />
-
-              {is_rejected && (
-                <FormGroup sx={{ marginLeft: 2.5 }}>
-                  {rejectErrors.map(err => (
-                    <Fragment key={err.id}>
-                      <FormControlLabel
-                        sx={formControlLabelSx}
-                        control={
-                          <Checkbox
-                            disabled={disabledReview}
-                            checked={selectedRejectErrors.hasOwnProperty(
-                              err.id
-                            )}
-                            onChange={e =>
-                              onChangeRejectError(err, e.target.checked)
-                            }
-                          />
-                        }
-                        label={err.name}
-                      />
-
-                      {/* Lỗi vi phạm Khác cần input field chi tiết. */}
-                      {err.is_other && selectedOtherErrors.length > 0 && (
-                        <TextField
-                          label="Nhập lỗi vi phạm"
-                          {...inputConfig}
-                          inputProps={{ maxLength: ReviewOrgOtherErrMaxLength }}
-                          value={selectedOtherErrors[0] || ''}
-                          onChange={e =>
-                            setValue('error', {
-                              ...selectedRejectErrors,
-                              [err.id]: [e.target.value]
-                            })
-                          }
-                          error={!!errors.other_message}
-                          helperText={errors.other_message?.message}
-                          disabled={disabledReview}
-                          InputProps={{
-                            endAdornment: (
-                              <InputAdornment position="end">
-                                {selectedOtherErrors[0]?.length || 0}/
-                                {ReviewOrgOtherErrMaxLength}
-                              </InputAdornment>
-                            )
-                          }}
-                        />
-                      )}
-                    </Fragment>
-                  ))}
-                  {errors.rejected_radio && (
-                    <FormHelperText error>
-                      {errors.rejected_radio.message}
-                    </FormHelperText>
-                  )}
-                </FormGroup>
-              )}
-            </div>
-          </Stack>
-        </Box>
+        {hasOrgEmail && renderReviewEmail()}
       </Stack>
     </form>
   );

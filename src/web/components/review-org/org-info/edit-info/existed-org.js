@@ -119,7 +119,10 @@ const ExistedOrg = forwardRef((props, ref) => {
       // Mặc định chọn DN có sẵn (left-side).
       const leftCheckeds = {};
       Object.entries(fieldNames).map(([_, field]) => {
-        leftCheckeds[field] = true;
+        // Chỉ set checked với field khác nhau, do có logic kiểm tra checked để hiển thị trạng thái.
+        if (differences[field] === true) {
+          leftCheckeds[field] = true;
+        }
         formValues[field] = existedOrg[field];
       });
       reset(formValues);
