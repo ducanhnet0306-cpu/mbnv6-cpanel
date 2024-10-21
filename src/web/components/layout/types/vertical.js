@@ -9,6 +9,7 @@ import {
 } from '../common';
 import GlobalStyle from 'styles/global-style';
 import { useClickOutside, useIsMobile } from 'hooks';
+import { layoutMainId } from '..';
 
 export const VerticalLayout = ({ children, defaultOpen }) => {
   // Cờ đóng/mở sidebar.
@@ -107,7 +108,7 @@ export const VerticalLayout = ({ children, defaultOpen }) => {
               onOutHover={onOutHover}
             />
           </CollapseWrapper>
-          <MainContent>{children}</MainContent>
+          <MainContent id={layoutMainId}>{children}</MainContent>
         </Main>
       </LayoutVertical>
     </>

@@ -1,8 +1,11 @@
 import { useIsMobile } from 'hooks';
-import { createContext, useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 import { LayoutType } from 'resources';
+import { layoutMainId } from '..';
 
-export const LayoutContext = createContext();
+const LayoutContext = createContext();
+
+export const useLayoutContext = () => useContext(LayoutContext);
 
 const themeKey = 'currentTheme';
 
@@ -46,11 +49,19 @@ export const LayoutProvider = ({ children }) => {
     setTheme(theme);
   };
 
+  const onScrollTop = () => {
+    const mainElement = document.getElementById(layoutMainId);
+    if (mainElement) {
+      mainElement.scrollTop = 0;
+    }
+  };
+
   const value = {
     changeTheme,
     theme,
     selectedMenu,
-    setSelectedMenu
+    setSelectedMenu,
+    onScrollTop
   };
 
   return (

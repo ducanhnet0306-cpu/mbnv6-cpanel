@@ -39,3 +39,4 @@ export * from './link-custom';
 export * from './cdr-role';
 export * from './month-filter';
 export * from './date-filter-with-label';
+export * from './asterisk';

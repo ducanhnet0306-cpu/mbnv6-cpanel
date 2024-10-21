@@ -24,11 +24,11 @@ const propTypes = {
 
 const defaultProps = {
   disabled: false,
-  spacing: {},
+  spacing: 2,
   managerTypeSx: {},
   managerSx: {},
   direction: 'row',
-  size: 'medium'
+  size: 'small'
 };
 
 // define hardcode data
@@ -130,7 +130,7 @@ const NVCSSelection = ({
   );
 
   return (
-    <Stack direction={direction} spacing={spacing}>
+    <Stack direction={direction} gap={spacing} flexWrap="wrap">
       <SelectFilter
         sx={managerTypeSx}
         dataSource={!nonGroups ? Manage_Type : Manage_Type_NonGRoup}

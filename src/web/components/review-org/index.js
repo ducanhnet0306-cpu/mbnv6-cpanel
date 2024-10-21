@@ -1,0 +1,217 @@
+import { BackdropLoading } from 'components/common';
+import { BreadCrumb, Page, useLayoutContext } from 'components/layout/common';
+import Head from 'next/head';
+import { useEffect, useRef, useState } from 'react';
+import AttachmentInfo from './attachment-info';
+import { useRouter } from 'next/router';
+import { apiHelper, parseHashLocation, ReviewOrgSystableId } from 'utils';
+import { orgServices } from 'services';
+import { useGetJobConfig } from 'hooks';
+import OrgInfo from './org-info';
+import EmailInfo from './email-info';
+import AuditInfo from './audit-info';
+import { Stack } from '@mui/material';
+import { stringify } from 'query-string';
+import { toast } from 'react-toastify';
+
+const breadcrumbs = [
+  { label: 'Doanh nghiệp chờ duyệt', uri: '/review-orgs' },
+  { label: 'Xác minh doanh nghiệp' }
+];
+
+const ReviewOrg = () => {
+  const router = useRouter();
+
+  const { onScrollTop } = useLayoutContext();
+
+  useGetJobConfig();
+
+  const [loading, setLoading] = useState(false);
+  const [data, setData] = useState(null);
+  const [rejectErrors, setRejectErrors] = useState({});
+
+  const attachmentRef = useRef(null);
+  const emailRef = useRef(null);
+
+  useEffect(() => {
+    if (!router.isReady) return;
+
+    const id = +router.query.id;
+    if (id > 0) {
+      getData(id);
+    }
+  }, [router]);
+
+  useEffect(() => {
+    getReviewErrors();
+  }, []);
+
+  const getReviewErrors = async () => {
+    const { response, success } = await apiHelper(
+      orgServices.getReviewErrors,
+      null,
+      { toastIfError: false }
+    );
+    if (success) {
+      setRejectErrors(response);
+    }
+  };
+
+  const getData = async id => {
+    setLoading(true);
+
+    const { response, success } = await apiHelper(orgServices.getById, { id });
+    if (success) {
+      setData({ ...response });
+
+      onScrollTop();
+    }
+
+    setLoading(false);
+  };
+
+  const onReviewInfo = async reviewData => {
+    const body = { ...reviewData, id: data.id };
+    const { success, response } = await apiHelper(
+      orgServices.submitReviewInfo,
+      body
+    );
+    if (success) {
+      getData(data.id);
+
+      if (response.success_response?.message) {
+        toast.success(response.success_response.message);
+      }
+    }
+  };
+
+  const onSubmitReviewLevel = async () => {
+    if (!attachmentRef.current || !emailRef.current) {
+      console.error('Không tạo được ref attachment hoặc email');
+      return;
+    }
+
+    const validateAttachmentTask = attachmentRef.current.validateData();
+    const validateEmailTask = emailRef.current.validateData();
+
+    const [isAttachmentValid, isEmailValid] = await Promise.all([
+      validateAttachmentTask,
+      validateEmailTask
+    ]);
+
+    let isDataValid = true;
+    let attachmentData = {};
+    let emailData = {};
+    if (isAttachmentValid) {
+      attachmentData = attachmentRef.current.getFormValues();
+    } else {
+      isDataValid = false;
+    }
+
+    if (isEmailValid) {
+      emailData = emailRef.current.getFormValues();
+    } else {
+      isDataValid = false;
+    }
+
+    if (isDataValid) {
+      const body = { ...attachmentData, ...emailData, id: data.id };
+      const { success } = await apiHelper(orgServices.submitReviewLevel, body, {
+        toastIfSuccess: true
+      });
+      if (success) {
+        getData(data.id);
+      }
+    }
+  };
+
+  const getList = params => apiHelper(orgServices.getList, params);
+
+  /** Dựa vào hash tìm item tiếp theo của id hiện tại. */
+  const onGetNext = async () => {
+    setLoading(true);
+
+    const hashAsString = location.hash;
+    const hash = parseHashLocation(hashAsString);
+    const { response, success } = await getList(hash);
+    if (success && response.items?.length > 0) {
+      const id = data.id;
+      const currentIndex = response.items.findIndex(i => i.id === id);
+
+      // Tìm thấy trong danh sách -> xử lí next item.
+      if (currentIndex >= 0) {
+        // K phải phần tử cuối -> next item.
+        if (currentIndex < response.items.length - 1) {
+          const nextItem = response.items[currentIndex + 1];
+          const pathname = router.pathname;
+          const query = { id: nextItem.id };
+          pushNext({ pathname, hash: hashAsString, query });
+        } else {
+          // Item cuối => next page.
+          const newHash = { ...hash, offset: hash.offset + 20 };
+          const nextPageResp = await getList(newHash);
+          if (nextPageResp.success && nextPageResp.response.items?.length > 0) {
+            const pathname = router.pathname;
+            const query = { id: nextPageResp.response.items[0].id };
+            pushNext({ pathname, hash: stringify(newHash), query });
+          }
+        }
+      } else {
+        // Không tìm thấy trong danh sách theo hash từ listing -> bị ẩn đi rồi nên duyệt từ đầu danh sách.
+        const pathname = router.pathname;
+        const query = { id: response.items[0].id };
+        pushNext({ pathname, hash: hashAsString, query });
+      }
+    }
+
+    setLoading(false);
+  };
+
+  const pushNext = data => router.push(data);
+
+  const infoRejectErrors = rejectErrors[ReviewOrgSystableId.Info];
+  const attachmentRejectErrors = rejectErrors[ReviewOrgSystableId.Attachment];
+  const emailRejectErrors = rejectErrors[ReviewOrgSystableId.Email];
+
+  return (
+    <>
+      <Head>
+        <title>Doanh nghiệp chờ duyệt | Xác minh</title>
+      </Head>
+
+      <BackdropLoading loading={loading} />
+
+      <Page BreadcrumbRender={<BreadCrumb options={breadcrumbs} />}>
+        {data && Object.keys(data).length > 0 && (
+          <Stack spacing={2}>
+            <OrgInfo
+              data={data}
+              onSubmit={onReviewInfo}
+              rejectErrors={infoRejectErrors || []}
+            />
+
+            <AttachmentInfo
+              data={data}
+              rejectErrors={attachmentRejectErrors || []}
+              ref={attachmentRef}
+            />
+
+            <EmailInfo
+              data={data}
+              rejectErrors={emailRejectErrors || []}
+              ref={emailRef}
+            />
+
+            <AuditInfo
+              data={data}
+              onSubmitReview={onSubmitReviewLevel}
+              onGetNext={onGetNext}
+            />
+          </Stack>
+        )}
+      </Page>
+    </>
+  );
+};
+
+export default ReviewOrg;

@@ -8,15 +8,14 @@ import {
 import SettingsIcon from '@mui/icons-material/SettingsOutlined';
 import VerticalSplitOutlinedIcon from '@mui/icons-material/VerticalSplitOutlined';
 import HorizontalSplitOutlinedIcon from '@mui/icons-material/HorizontalSplitOutlined';
-import { useContext } from 'react';
-import { LayoutContext } from '../../context';
+import { useLayoutContext } from '../../context';
 import { LayoutType } from 'resources';
 import Link from 'next/link';
 import MenuBookOutlinedIcon from '@mui/icons-material/MenuBookOutlined';
 import { useIsMobile } from 'hooks';
 
 export const LayoutSetting = () => {
-  const layoutContext = useContext(LayoutContext);
+  const layoutContext = useLayoutContext();
   const isMobile = useIsMobile();
 
   return (

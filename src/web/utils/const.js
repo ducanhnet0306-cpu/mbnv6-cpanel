@@ -402,3 +402,19 @@ export const LOYALTY_TYPES = {
   /*  Kim Cương */
   DIAMOND: 6
 };
+
+/** SystableId của danh sách lỗi duyệt thông tin doanh nghiệp. */
+export const ReviewOrgSystableId = {
+  Info: 700,
+  Attachment: 701,
+  Email: 702
+};
+
+/** options duyệt doanh nghiệp. */
+export const OrgRejectStatuses = [
+  { label: 'Được duyệt', value: 'false' }, // cờ is_rejected nên value ngược với title.
+  { label: 'Không duyệt', value: 'true' }
+];
+
+/** maxlenth input lỗi Khác (30). */
+export const ReviewOrgOtherErrMaxLength = 30;

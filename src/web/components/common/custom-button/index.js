@@ -16,9 +16,10 @@ function CustomButton({
   height,
   hidden,
   loading,
-  minHeight
+  minHeight,
+  endIcon
 }) {
-  let { theme: buttonTheme, icon } = getButtonTheme(
+  let { theme: buttonTheme, icon: themeIcon } = getButtonTheme(
     theme,
     width,
     height,
@@ -37,8 +38,9 @@ function CustomButton({
           onClick={onClick}
           disabled={disabled}
           style={hidden ? { display: 'none' } : { minHeight: minHeight }}
+          endIcon={endIcon}
         >
-          {showOnlyStartIcon && icon !== undefined ? icon : content}
+          {showOnlyStartIcon && themeIcon !== undefined ? themeIcon : content}
         </Button>
       )}
     </ThemeProvider>

@@ -1,4 +1,5 @@
 import { TextField } from '@mui/material';
+import { forwardRef } from 'react';
 import styled from 'styled-components';
 
 /**
@@ -6,9 +7,9 @@ import styled from 'styled-components';
  * @param {*} props props của `TextField`.
  * @returns `TextField`.
  */
-export const Textarea = props => (
-  <TextareaWrapper {...props} fullWidth multiline />
-);
+export const Textarea = forwardRef((props, ref) => (
+  <TextareaWrapper {...props} ref={ref} fullWidth multiline />
+));
 
 Textarea.defaultProps = {
   minRows: 5

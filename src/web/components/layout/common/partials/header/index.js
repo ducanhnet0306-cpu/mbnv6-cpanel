@@ -1,17 +1,14 @@
-import { useContext, useState } from 'react';
 import { LayoutType } from 'resources';
 import { IconButton } from '@mui/material';
-import MenuIcon from '@mui/icons-material/Menu';
 import KeyboardDoubleArrowRightIcon from '@mui/icons-material/KeyboardDoubleArrowRight';
 import KeyboardDoubleArrowLeftIcon from '@mui/icons-material/KeyboardDoubleArrowLeft';
 import Link from 'next/link';
 import { LayoutHeader, LogoWrapper, MenuIconWrapper } from './styles';
-import { LayoutContext } from '../../context';
+import { useLayoutContext } from '../../context';
 import { RightTopbar } from '../topbar/right-topbar';
-import { useIsMobile } from 'hooks';
 
 export const Header = ({ children, onClick, open }) => {
-  const layoutContext = useContext(LayoutContext);
+  const layoutContext = useLayoutContext();
 
   return (
     <LayoutHeader>

@@ -453,7 +453,10 @@ const Classified = ({ isClassifiedWaitForReview }) => {
     }
   };
 
-  const columns = [
+  const getPostedBy = row =>
+    row.is_anonymous ? 'Đại lý đăng hộ' : 'Khách đăng';
+
+  const desktopColumns = [
     { label: 'STT', id: 'index', align: 'center', width: 10 },
     {
       id: 'content',
@@ -620,6 +623,10 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                     <Typography variant="subtitle2" color="gray">
                       Ngày duyệt: {formatDateTime(row.processed_at)}
                     </Typography>
+
+                    <Typography variant="subtitle2" color="gray">
+                      Người đăng: {getPostedBy(row)}
+                    </Typography>
                   </Stack>
                 </>
               ) : (
@@ -707,6 +714,10 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                     <Typography variant="subtitle2" color="gray">
                       Ngày duyệt: {formatDateTime(row.processed_at)}
                     </Typography>
+
+                    <Typography variant="subtitle2" color="gray">
+                      Người đăng: {getPostedBy(row)}
+                    </Typography>
                   </Stack>
                 </>
               )}
@@ -754,7 +765,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
     }
   ];
 
-  const titles = [
+  const mobileTitles = [
     {
       id: 'content',
       minWidth: 150,
@@ -813,7 +824,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                   Mã tin: {row.id}
                 </Typography>
 
-                <Typography variant="subtitle2" color="gray">
+                <Typography variant="subtitle1" color="gray">
                   <Stack spacing={1} direction="row" alignItems="center">
                     <span>Tài khoản: {row.user_id}</span>
                     <div>
@@ -912,6 +923,10 @@ const Classified = ({ isClassifiedWaitForReview }) => {
 
                   <Typography variant="subtitle1" color="gray">
                     Ngày duyệt: {formatDateTime(row.processed_at)}
+                  </Typography>
+
+                  <Typography variant="subtitle1" color="gray">
+                    Người đăng: {getPostedBy(row)}
                   </Typography>
                 </Collapse>
               </Stack>
@@ -1308,7 +1323,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
           style={{ marginBottom: -14, overflow: 'visible' }}
         >
           <SimpleTable
-            columns={columns}
+            columns={desktopColumns}
             rows={tableItems.items || []}
             page={tableItems.page}
             count={tableItems.pageCount}
@@ -1319,7 +1334,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
       ) : (
         <RenderCardMobile
           values={tableItems.items || []}
-          titles={titles}
+          titles={mobileTitles}
           page={tableItems.page}
           count={tableItems.pageCount}
           onPageChange={onPageChange}
