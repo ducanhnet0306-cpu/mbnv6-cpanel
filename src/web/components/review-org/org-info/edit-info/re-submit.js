@@ -105,6 +105,7 @@ const ReSubmit = forwardRef((props, ref) => {
     setValue,
     getValues,
     trigger,
+    handleSubmit,
     formState: { errors }
   } = useForm({
     mode: 'onBlur',
@@ -142,9 +143,10 @@ const ReSubmit = forwardRef((props, ref) => {
         <Controller
           control={control}
           name={name}
-          render={({ field }) => (
+          render={({ field: { ref, ...restField } }) => (
             <TextField
-              {...field}
+              {...restField}
+              inputRef={ref}
               label={
                 <>
                   {label}
@@ -183,9 +185,10 @@ const ReSubmit = forwardRef((props, ref) => {
         <Controller
           name={name}
           control={control}
-          render={({ field }) => (
+          render={({ field: { ref, ...restField } }) => (
             <TextField
-              {...field}
+              {...restField}
+              inputRef={ref}
               label={
                 <>
                   {label}
@@ -236,7 +239,7 @@ const ReSubmit = forwardRef((props, ref) => {
         <Controller
           name={name}
           control={control}
-          render={({ field }) => (
+          render={({ field: { ref, ...restField } }) => (
             <FormControl fullWidth {...inputConfig}>
               <InputLabel id={`label_${name}}`}>
                 {label}
@@ -244,7 +247,8 @@ const ReSubmit = forwardRef((props, ref) => {
               </InputLabel>
               <Select
                 labelId={`label_${name}`}
-                {...field}
+                {...restField}
+                inputRef={ref}
                 label={
                   <>
                     {label}
@@ -316,7 +320,7 @@ const ReSubmit = forwardRef((props, ref) => {
           <Controller
             name={name}
             control={control}
-            render={({ field }) => (
+            render={({ field: { ref, ...restField } }) => (
               <FormControl fullWidth {...inputConfig}>
                 <InputLabel id={`label_${name}}`}>
                   {label}
@@ -324,7 +328,8 @@ const ReSubmit = forwardRef((props, ref) => {
                 </InputLabel>
                 <Select
                   labelId={`label_${name}`}
-                  {...field}
+                  {...restField}
+                  inputRef={ref}
                   label={
                     <>
                       {label}
@@ -399,10 +404,15 @@ const ReSubmit = forwardRef((props, ref) => {
   const isInputHightLight = name => differences[name] === true;
 
   useImperativeHandle(ref, () => ({
-    validateData: trigger,
+    validateData: () => trigger(undefined, { shouldFocus: true }),
     getFormValues: getValues,
     checkDisabledSubmit: () => false
   }));
+
+  const onSubmit = data => {
+    // Không làm gì cả vì handle submit ở parent component.
+    // Phải giữ lại onSubmit vì handle trigger focus input khi có lỗi.
+  };
 
   return (
     <Stack spacing={2}>
@@ -410,7 +420,7 @@ const ReSubmit = forwardRef((props, ref) => {
         Thông tin doanh nghiệp
       </Typography>
 
-      <form onSubmit={e => e.preventDefault()}>
+      <form onSubmit={handleSubmit(onSubmit)}>
         <Stack spacing={3}>
           {renderTextInput({
             name: fieldNames.tax_code,
@@ -457,6 +467,10 @@ const ReSubmit = forwardRef((props, ref) => {
           })}
 
           {renderLogo({ name: fieldNames.logo, label: 'Logo' })}
+
+          <button type="submit" hidden>
+            hidden submit button
+          </button>
         </Stack>
       </form>
     </Stack>

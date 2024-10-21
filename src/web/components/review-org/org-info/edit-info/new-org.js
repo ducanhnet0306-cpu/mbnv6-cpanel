@@ -1,5 +1,16 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import { Stack, TextField, Typography } from '@mui/material';
+import {
+  Box,
+  Chip,
+  FormControl,
+  FormHelperText,
+  InputLabel,
+  MenuItem,
+  Select,
+  Stack,
+  TextField,
+  Typography
+} from '@mui/material';
 import { SelectFilter, Textarea } from 'components/common';
 import Asterisk from 'components/common/asterisk';
 import { forwardRef, useEffect, useImperativeHandle } from 'react';
@@ -77,6 +88,7 @@ const NewOrg = forwardRef((props, ref) => {
     setValue,
     getValues,
     trigger,
+    handleSubmit,
     formState: { errors }
   } = useForm({
     mode: 'onBlur',
@@ -93,10 +105,69 @@ const NewOrg = forwardRef((props, ref) => {
   }, [data]);
 
   useImperativeHandle(ref, () => ({
-    validateData: trigger,
+    validateData: () => trigger(undefined, { shouldFocus: true }),
     getFormValues: getValues,
     checkDisabledSubmit: () => false
   }));
+
+  const onSubmit = data => {
+    // Không làm gì cả vì handle submit ở parent component.
+    // Phải giữ lại onSubmit vì handle trigger focus input khi có lỗi.
+  };
+
+  const renderIndustries = () => {
+    const options = jobConfig.org_industries || [];
+    const getDisplayValues = selectedValues =>
+      options.filter(i => selectedValues.includes(i.id));
+
+    return (
+      <Controller
+        name="industry_ids"
+        control={control}
+        render={({ field: { ref, ...restField } }) => (
+          <FormControl fullWidth {...inputConfig}>
+            <InputLabel id="label_industry_ids">
+              Lĩnh vực kinh doanh
+              <Asterisk />
+            </InputLabel>
+
+            <Select
+              {...restField}
+              inputRef={ref}
+              labelId="label_industry_ids"
+              label={
+                <>
+                  Lĩnh vực kinh doanh
+                  <Asterisk />
+                </>
+              }
+              error={!!errors.industry_ids}
+              multiple
+              renderValue={selectedValues => (
+                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+                  {getDisplayValues(selectedValues).map(value => (
+                    <Chip key={value.id} label={value.name} />
+                  ))}
+                </Box>
+              )}
+            >
+              {options.map(option => (
+                <MenuItem key={option.id} value={option.id}>
+                  {option.name}
+                </MenuItem>
+              ))}
+            </Select>
+
+            {errors.industry_ids && (
+              <FormHelperText error>
+                {errors.industry_ids.message}
+              </FormHelperText>
+            )}
+          </FormControl>
+        )}
+      />
+    );
+  };
 
   return (
     <Stack spacing={2}>
@@ -104,14 +175,15 @@ const NewOrg = forwardRef((props, ref) => {
         Thông tin doanh nghiệp
       </Typography>
 
-      <form onSubmit={e => e.preventDefault()}>
+      <form onSubmit={handleSubmit(onSubmit)}>
         <Stack spacing={2} sx={{ width: '100%', maxWidth: '600px' }}>
           <Controller
             name="tax_code"
             control={control}
-            render={({ field }) => (
+            render={({ field: { ref, ...restField } }) => (
               <TextField
-                {...field}
+                {...restField}
+                inputRef={ref}
                 label={
                   <>
                     Mã số thuế doanh nghiệp
@@ -128,9 +200,10 @@ const NewOrg = forwardRef((props, ref) => {
           <Controller
             name="name"
             control={control}
-            render={({ field }) => (
+            render={({ field: { ref, ...restField } }) => (
               <TextField
-                {...field}
+                {...restField}
+                inputRef={ref}
                 label={
                   <>
                     Tên doanh nghiệp
@@ -156,25 +229,15 @@ const NewOrg = forwardRef((props, ref) => {
             required
           />
 
-          <SelectFilter
-            label="Lĩnh vực kinh doanh"
-            value={watch('industry_ids')}
-            onChange={v => setValue('industry_ids', v)}
-            dataSource={jobConfig.org_industries || []}
-            attribute={{ label: 'name', value: 'id' }}
-            {...inputConfig}
-            multiple
-            required
-            error={!!errors.industry_ids}
-            errorMessage={errors.industry_ids?.message}
-          />
+          {renderIndustries()}
 
           <Controller
             name="address"
             control={control}
-            render={({ field }) => (
+            render={({ field: { ref, ...restField } }) => (
               <TextField
-                {...field}
+                {...restField}
+                inputRef={ref}
                 label={
                   <>
                     Địa chỉ
@@ -191,17 +254,23 @@ const NewOrg = forwardRef((props, ref) => {
           <Controller
             name="site_url"
             control={control}
-            render={({ field }) => (
-              <TextField {...field} label="Website" {...inputConfig} />
+            render={({ field: { ref, ...restField } }) => (
+              <TextField
+                {...restField}
+                inputRef={ref}
+                label="Website"
+                {...inputConfig}
+              />
             )}
           />
 
           <Controller
             name="about"
             control={control}
-            render={({ field }) => (
+            render={({ field: { ref, ...restField } }) => (
               <Textarea
-                {...field}
+                {...restField}
+                inputRef={ref}
                 label="Mô tả về doanh nghiệp"
                 width={inputConfig.sx.maxWidth}
               />
@@ -227,6 +296,10 @@ const NewOrg = forwardRef((props, ref) => {
               )}
             </LogoWrapper>
           </Stack>
+
+          <button type="submit" hidden>
+            hidden submit button
+          </button>
         </Stack>
       </form>
     </Stack>
