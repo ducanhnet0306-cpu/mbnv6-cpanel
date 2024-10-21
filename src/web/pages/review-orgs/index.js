@@ -185,13 +185,17 @@ const ReviewOrgs = () => {
   const onSubmit = data => {
     const offset = 0;
 
+    let keyword = data.keyword?.trim() || '';
+
     const body = {
       ...data,
       // manage_id: data.manage_data.manage_id,
       // manage_type: data.manage_data.type,
-      offset
+      offset,
+      keyword
     };
     setValue('offset', offset);
+    setValue('keyword', keyword);
     getListing(body);
   };
 
