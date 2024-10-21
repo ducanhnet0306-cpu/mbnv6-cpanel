@@ -183,7 +183,7 @@ const ReviewOrg = () => {
 
       <Page BreadcrumbRender={<BreadCrumb options={breadcrumbs} />}>
         {data && Object.keys(data).length > 0 && (
-          <Stack spacing={2}>
+          <Stack spacing={3}>
             <OrgInfo
               data={data}
               onSubmit={onReviewInfo}

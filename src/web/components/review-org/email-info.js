@@ -11,7 +11,6 @@ import {
 } from '@mui/material';
 import { Radio } from 'components/common';
 import Asterisk from 'components/common/asterisk';
-import { Box } from 'components/layout/common';
 import {
   forwardRef,
   Fragment,
@@ -24,6 +23,8 @@ import styled from 'styled-components';
 import { OrgRejectStatuses, ReviewOrgOtherErrMaxLength } from 'utils';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
+import { device } from 'styles/break-points';
+import { WhiteBox } from './style';
 
 const inputConfig = {
   sx: { width: '100%', maxWidth: '600px', background: 'white' },
@@ -41,6 +42,15 @@ const EditLink = styled.span`
   text-decoration: underline;
   cursor: pointer;
   text-underline-offset: 3px;
+`;
+
+const StyledBox = styled(WhiteBox)`
+  max-width: calc(50% - 16px);
+  width: 100%;
+
+  ${device.down.lg`
+    max-width: 100%;
+  `}
 `;
 
 const getEmailStatus = (email = {}) => {
@@ -257,7 +267,7 @@ const EmailInfo = forwardRef((props, ref) => {
   }
 
   const renderReviewEmail = () => (
-    <Box width="50%" align="left">
+    <StyledBox>
       <Stack spacing={2}>
         <Stack direction="row">
           <Typography variant="h5" sx={{ fontWeight: 700 }}>
@@ -338,13 +348,13 @@ const EmailInfo = forwardRef((props, ref) => {
           )}
         </div>
       </Stack>
-    </Box>
+    </StyledBox>
   );
 
   return (
     <form onSubmit={e => e.preventDefault()}>
-      <Stack direction="row" spacing={4}>
-        <Box width="50%" align="left">
+      <Stack direction="row" columnGap={4} rowGap={1} flexWrap="wrap">
+        <StyledBox>
           <Stack spacing={4}>
             <Typography variant="h5" sx={{ fontWeight: 700 }}>
               Email xác thực
@@ -385,7 +395,7 @@ const EmailInfo = forwardRef((props, ref) => {
               />
             )}
           </Stack>
-        </Box>
+        </StyledBox>
 
         {hasOrgEmail && renderReviewEmail()}
       </Stack>

@@ -89,7 +89,7 @@ const ViewOrgInfo = ({ data, onEdit }) => {
         <EditLink onClick={onEdit}>Chỉnh sửa</EditLink>
       </Stack>
 
-      <Stack direction="row" spacing={5}>
+      <Stack direction="row" flexWrap="wrap" columnGap={5} rowGap={2}>
         <Description label="Mã số thuế:" value={org.tax_code} />
         <Description label="Website:" value={org.site_url} />
         <Description label="Quy mô:" value={orgSize} />
