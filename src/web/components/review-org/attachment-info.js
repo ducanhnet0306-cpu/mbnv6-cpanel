@@ -85,15 +85,15 @@ const StyledBox = styled(WhiteBox)`
 
 const getAttachmentStatus = (attachment = {}) => {
   if (attachment.is_rejected === null || attachment.is_rejected === undefined) {
-    return { color: '#FFE880', value: 'Đang chờ duyệt' };
+    return { color: '#000', bgColor: '#FFE880', value: 'Đang chờ duyệt' };
   }
 
   if (attachment.is_rejected === false) {
-    return { color: '#B7EFC3', value: 'Đã duyệt' };
+    return { color: '#000', bgColor: '#B7EFC3', value: 'Đã được duyệt' };
   }
 
   if (attachment.is_rejected === true) {
-    return { color: 'red', value: 'Từ chối duyệt' };
+    return { color: '#fff', bgColor: 'red', value: 'Từ chối duyệt' };
   }
 
   return null;
@@ -237,8 +237,8 @@ const AttachmentInfo = forwardRef((props, ref) => {
                 <Chip
                   label={attachmentStatus.value}
                   sx={{
-                    color: '#000',
-                    backgroundColor: attachmentStatus.color
+                    color: attachmentStatus.color,
+                    backgroundColor: attachmentStatus.bgColor
                   }}
                   size="small"
                 />

@@ -55,27 +55,27 @@ const StyledBox = styled(WhiteBox)`
 
 const getEmailStatus = (email = {}) => {
   if (email.is_verified) {
-    return { color: '#B7EFC3', value: 'Đã xác thực' };
+    return { color: '#000', bgColor: '#B7EFC3', value: 'Đã xác thực' };
   }
 
-  return { color: '#FFE880', value: 'Đang chờ xác thực' };
+  return { color: '#000', bgColor: '#FFE880', value: 'Đang chờ xác thực' };
 };
 
 const getOrgEmailStatus = (orgEmail = {}) => {
   if (!orgEmail.is_verified) {
-    return { color: '#FFE880', value: 'Đang chờ xác thực' };
+    return { color: '#000', bgColor: '#FFE880', value: 'Đang chờ xác thực' };
   }
 
   if (orgEmail.is_rejected === null || orgEmail.is_rejected === undefined) {
-    return { color: '#FFE880', value: 'Đang chờ duyệt' };
+    return { color: '#000', bgColor: '#FFE880', value: 'Đang chờ duyệt' };
   }
 
   if (orgEmail.is_rejected === false) {
-    return { color: '#B7EFC3', value: 'Đã duyệt' };
+    return { color: '#000', bgColor: '#B7EFC3', value: 'Đã được duyệt' };
   }
 
   if (orgEmail.is_rejected === true) {
-    return { color: 'red', value: 'Từ chối duyệt' };
+    return { color: '#fff', bgColor: 'red', value: 'Từ chối duyệt' };
   }
 
   return null;
@@ -91,8 +91,8 @@ const InputLabel = ({ label, status }) => (
       <Chip
         label={status.value}
         sx={{
-          color: '#000',
-          backgroundColor: status.color
+          color: status.color,
+          backgroundColor: status.bgColor
         }}
         size="small"
       />
