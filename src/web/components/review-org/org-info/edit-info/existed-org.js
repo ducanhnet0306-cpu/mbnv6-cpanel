@@ -64,6 +64,14 @@ const fieldNames = {
   logo: 'logo'
 };
 
+const requiredFields = {
+  [fieldNames.tax_code]: true,
+  [fieldNames.name]: true,
+  [fieldNames.org_size]: true,
+  [fieldNames.industry_ids]: true,
+  [fieldNames.address]: true
+};
+
 const schema = yup
   .object({
     tax_code: yup.string().required('Thiếu thông tin Mã số thuế doanh nghiệp'),
@@ -99,6 +107,7 @@ const ExistedOrg = forwardRef((props, ref) => {
     setValue,
     getValues,
     trigger,
+    handleSubmit,
     formState: { errors }
   } = useForm({
     mode: 'onBlur',
@@ -142,7 +151,7 @@ const ExistedOrg = forwardRef((props, ref) => {
     toggleLeftSide(checked, name);
 
     if (checked) {
-      setValue(name, existedOrg[name]);
+      setValue(name, existedOrg[name], { shouldValidate: true });
       toggleRightSide(false, name);
     } else {
       setValue(name, '');
@@ -160,7 +169,7 @@ const ExistedOrg = forwardRef((props, ref) => {
     toggleRightSide(checked, name);
 
     if (checked) {
-      setValue(name, newOrg[name]);
+      setValue(name, newOrg[name], { shouldValidate: true });
       toggleLeftSide(false, name);
     } else {
       setValue(name, '');
@@ -205,7 +214,7 @@ const ExistedOrg = forwardRef((props, ref) => {
         error={!!errors[name] || isSelected}
         helperText={errors[name]?.message}
         value={value}
-        onChange={e => setValue(name, e.target.value)}
+        onChange={e => setValue(name, e.target.value, { shouldValidate: true })}
         InputProps={{
           endAdornment: (
             <>
@@ -254,7 +263,7 @@ const ExistedOrg = forwardRef((props, ref) => {
         error={!!errors[name] || isSelected}
         helperText={errors[name]?.message}
         value={value}
-        onChange={e => setValue(name, e.target.value)}
+        onChange={e => setValue(name, e.target.value, { shouldValidate: true })}
         InputProps={{
           endAdornment: (
             <>
@@ -308,7 +317,9 @@ const ExistedOrg = forwardRef((props, ref) => {
                   {required && <Asterisk />}
                 </>
               }
-              onChange={e => setValue(name, e.target.value)}
+              onChange={e =>
+                setValue(name, e.target.value, { shouldValidate: true })
+              }
               disabled={checkIsDisabled(name, isSelected)}
               error={!!errors[name] || isSelected}
             >
@@ -377,7 +388,9 @@ const ExistedOrg = forwardRef((props, ref) => {
                   {required && <Asterisk />}
                 </>
               }
-              onChange={e => setValue(name, e.target.value)}
+              onChange={e =>
+                setValue(name, e.target.value, { shouldValidate: true })
+              }
               disabled={checkIsDisabled(name, isSelected)}
               error={!!errors[name] || isSelected}
               multiple
@@ -450,13 +463,15 @@ const ExistedOrg = forwardRef((props, ref) => {
     );
   };
 
-  // Disable submit button khi có field chưa được chọn.
+  // Disable submit button khi có field required hoặc khác nhau chưa được chọn.
   const checkDisabledSubmit = () => {
     for (const key in fieldNames) {
-      if (!formValues[fieldNames[key]]) {
+      const field = fieldNames[key];
+      if (!formValues[field] && (requiredFields[field] || differences[field])) {
         return true;
       }
     }
+
     return false;
   };
 
@@ -466,13 +481,18 @@ const ExistedOrg = forwardRef((props, ref) => {
     checkDisabledSubmit
   }));
 
+  const onSubmit = data => {
+    // Không làm gì cả vì handle submit ở parent component.
+    // Phải giữ lại onSubmit vì handle trigger focus input khi có lỗi.
+  };
+
   return (
     <Stack spacing={2}>
       <Typography variant="h5" sx={{ fontWeight: 700 }}>
         Thông tin doanh nghiệp
       </Typography>
 
-      <form onSubmit={e => e.preventDefault()}>
+      <form onSubmit={handleSubmit(onSubmit)}>
         <Stack spacing={3}>
           <Stack spacing={4} direction="row">
             <Column>
@@ -680,11 +700,9 @@ const ExistedOrg = forwardRef((props, ref) => {
             </Column>
           </Stack>
 
-          <Stack spacing={2} direction="row">
-            <Stack spacing={4}></Stack>
-
-            <Stack spacing={4}></Stack>
-          </Stack>
+          <button type="submit" hidden>
+            hidden submit button
+          </button>
         </Stack>
       </form>
     </Stack>

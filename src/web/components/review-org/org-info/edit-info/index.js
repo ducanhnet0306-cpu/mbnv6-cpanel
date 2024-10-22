@@ -107,7 +107,8 @@ const EditOrgInfo = props => {
       return <NewOrg data={data} ref={editFormRef} />;
     }
 
-    const isChangeExistedOrg = data.org_approved?.id > 0;
+    const isChangeExistedOrg =
+      data.org_approved && Object.keys(data.org_approved).length > 0;
     if (isChangeExistedOrg) {
       return (
         <ExistedOrg
