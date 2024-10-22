@@ -1,7 +1,7 @@
-import { Box } from 'components/layout/common';
 import EditOrgInfo from './edit-info';
 import ViewOrgInfo from './view-info';
 import { useEffect, useState } from 'react';
+import { WhiteBox } from '../style';
 
 /** Chuyển qua form edit khi chưa được cpanel thao tác duyệt (duyệt/từ chối duyệt). */
 const isFormEdit = org =>
@@ -17,7 +17,7 @@ const OrgInfo = ({ rejectErrors = [], data = {}, onSubmit }) => {
   }, [data]);
 
   return (
-    <Box fullWidth>
+    <WhiteBox>
       {isEdit ? (
         <EditOrgInfo
           data={data}
@@ -27,7 +27,7 @@ const OrgInfo = ({ rejectErrors = [], data = {}, onSubmit }) => {
       ) : (
         <ViewOrgInfo data={data} onEdit={() => setIsEdit(true)} />
       )}
-    </Box>
+    </WhiteBox>
   );
 };
 

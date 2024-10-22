@@ -15,6 +15,8 @@ Textarea.defaultProps = {
   minRows: 5
 };
 
+Textarea.name = 'Textarea';
+
 const TextareaWrapper = styled(TextField)`
   width: ${props => props.width || '300px'};
   & .MuiOutlinedInput-input {

@@ -11,7 +11,6 @@ import {
 } from '@mui/material';
 import { Radio } from 'components/common';
 import Asterisk from 'components/common/asterisk';
-import { Box } from 'components/layout/common';
 import {
   forwardRef,
   Fragment,
@@ -25,6 +24,8 @@ import { OrgRejectStatuses, ReviewOrgOtherErrMaxLength } from 'utils';
 import CloseIcon from '@mui/icons-material/Close';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
+import { WhiteBox } from './style';
+import { device } from 'styles/break-points';
 
 const inputConfig = {
   sx: { width: '100%', maxWidth: '600px', background: 'white' },
@@ -73,17 +74,26 @@ const FileWrapper = styled.div`
   }
 `;
 
+const StyledBox = styled(WhiteBox)`
+  max-width: calc(50% - 16px);
+  width: 100%;
+
+  ${device.down.lg`
+    max-width: 100%;
+  `}
+`;
+
 const getAttachmentStatus = (attachment = {}) => {
   if (attachment.is_rejected === null || attachment.is_rejected === undefined) {
-    return { color: '#FFE880', value: 'Đang chờ duyệt' };
+    return { color: '#000', bgColor: '#FFE880', value: 'Đang chờ duyệt' };
   }
 
   if (attachment.is_rejected === false) {
-    return { color: '#B7EFC3', value: 'Đã duyệt' };
+    return { color: '#000', bgColor: '#B7EFC3', value: 'Đã được duyệt' };
   }
 
   if (attachment.is_rejected === true) {
-    return { color: 'red', value: 'Từ chối duyệt' };
+    return { color: '#fff', bgColor: 'red', value: 'Từ chối duyệt' };
   }
 
   return null;
@@ -212,8 +222,8 @@ const AttachmentInfo = forwardRef((props, ref) => {
 
   return (
     <form onSubmit={e => e.preventDefault()}>
-      <Stack direction="row" spacing={4}>
-        <Box width="50%" align="left">
+      <Stack direction="row" columnGap={4} rowGap={1} flexWrap="wrap">
+        <StyledBox>
           <Stack spacing={2}>
             <Typography variant="h5" sx={{ fontWeight: 700 }}>
               Giấy tờ xác thực
@@ -227,8 +237,8 @@ const AttachmentInfo = forwardRef((props, ref) => {
                 <Chip
                   label={attachmentStatus.value}
                   sx={{
-                    color: '#000',
-                    backgroundColor: attachmentStatus.color
+                    color: attachmentStatus.color,
+                    backgroundColor: attachmentStatus.bgColor
                   }}
                   size="small"
                 />
@@ -256,9 +266,9 @@ const AttachmentInfo = forwardRef((props, ref) => {
               ))}
             </Stack>
           </Stack>
-        </Box>
+        </StyledBox>
 
-        <Box width="50%" align="left">
+        <StyledBox>
           <Stack spacing={2}>
             <Stack direction="row">
               <Typography variant="h5" sx={{ fontWeight: 700 }}>
@@ -341,7 +351,7 @@ const AttachmentInfo = forwardRef((props, ref) => {
               )}
             </div>
           </Stack>
-        </Box>
+        </StyledBox>
       </Stack>
     </form>
   );

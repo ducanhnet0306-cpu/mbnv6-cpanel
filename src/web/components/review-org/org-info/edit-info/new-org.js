@@ -273,6 +273,7 @@ const NewOrg = forwardRef((props, ref) => {
                 inputRef={ref}
                 label="Mô tả về doanh nghiệp"
                 width={inputConfig.sx.maxWidth}
+                sx={{ maxWidth: '100%' }}
               />
             )}
           />

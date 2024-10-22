@@ -1,8 +1,9 @@
 import { Stack, Typography } from '@mui/material';
 import { CustomButton } from 'components/common';
-import { Box } from 'components/layout/common';
 import styled from 'styled-components';
 import ArrowForwardIosIcon from '@mui/icons-material/ArrowForwardIos';
+import { WhiteBox } from './style';
+import { device } from 'styles/break-points';
 
 const StyledList = styled.ul`
   display: flex;
@@ -29,12 +30,21 @@ const nextBtnSx = {
   }
 };
 
+const StyledBox = styled(WhiteBox)`
+  max-width: calc(50% - 16px);
+  width: 100%;
+
+  ${device.down.lg`
+    max-width: 100%;
+  `}
+`;
+
 const AuditInfo = ({ data, onSubmitReview, onGetNext }) => {
   const { log = [] } = data;
 
   return (
-    <Stack direction="row" spacing={4}>
-      <Box width="50%" align="left">
+    <Stack direction="row" columnGap={4} rowGap={2} flexWrap="wrap">
+      <StyledBox>
         <Stack spacing={2}>
           <Typography variant="h5" sx={{ fontWeight: 700 }}>
             Log
@@ -46,8 +56,9 @@ const AuditInfo = ({ data, onSubmitReview, onGetNext }) => {
             ))}
           </StyledList>
         </Stack>
-      </Box>
-      <div style={{ width: '50%', marginBottom: 10, alignSelf: 'end' }}>
+      </StyledBox>
+
+      <div style={{ alignSelf: 'end' }}>
         <Stack direction="row" spacing={2}>
           <CustomButton
             content="Lưu thông tin"
