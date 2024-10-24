@@ -27,7 +27,8 @@ const inputConfig = {
 };
 
 const LogoWrapper = styled.div`
-  border: solid 1px #ecedef;
+  border: solid 1px;
+  border-color: ${props => (props.isHightLight ? '#d32f2f' : '#ecedef')};
   border-radius: 8px;
   position: relative;
   width: 108px;
@@ -123,16 +124,15 @@ const ExistedOrg = forwardRef((props, ref) => {
 
   useEffect(() => {
     if (data) {
-      const formValues = { ...defaultValues };
-
       // Mặc định chọn DN có sẵn (left-side).
+      const formValues = { ...defaultValues, ...existedOrg };
+
       const leftCheckeds = {};
       Object.entries(fieldNames).map(([_, field]) => {
         // Chỉ set checked với field khác nhau, do có logic kiểm tra checked để hiển thị trạng thái.
         if (differences[field] === true) {
           leftCheckeds[field] = true;
         }
-        formValues[field] = existedOrg[field];
       });
       reset(formValues);
       setLeftCheckeds(leftCheckeds);
@@ -192,7 +192,8 @@ const ExistedOrg = forwardRef((props, ref) => {
     label,
     required,
     isSelected,
-    onSelect
+    onSelect,
+    isNewOrg = false
   }) => {
     const isDifferent = differences[name] === true;
     const value = isDifferent
@@ -200,6 +201,15 @@ const ExistedOrg = forwardRef((props, ref) => {
         ? watch(name)
         : originData[name]
       : watch(name);
+
+    const isHightLight = isDifferent && isNewOrg;
+
+    const sx = { ...inputConfig.sx };
+    if (isHightLight) {
+      sx['& fieldset'] = {
+        borderColor: '#d32f2f !important'
+      };
+    }
 
     return (
       <TextField
@@ -210,8 +220,9 @@ const ExistedOrg = forwardRef((props, ref) => {
             {required && <Asterisk />}
           </>
         }
-        {...inputConfig}
-        error={!!errors[name] || isSelected}
+        size={inputConfig.size}
+        sx={sx}
+        error={!!errors[name] || isHightLight}
         helperText={errors[name]?.message}
         value={value}
         onChange={e => setValue(name, e.target.value, { shouldValidate: true })}
@@ -240,7 +251,8 @@ const ExistedOrg = forwardRef((props, ref) => {
     label,
     required,
     isSelected,
-    onSelect
+    onSelect,
+    isNewOrg = false
   }) => {
     const isDifferent = differences[name] === true;
     const value = isDifferent
@@ -248,6 +260,15 @@ const ExistedOrg = forwardRef((props, ref) => {
         ? watch(name)
         : originData[name]
       : watch(name);
+
+    const isHightLight = isDifferent && isNewOrg;
+
+    const sx = { ...inputConfig.sx };
+    if (isHightLight) {
+      sx['& fieldset'] = {
+        borderColor: '#d32f2f !important'
+      };
+    }
 
     return (
       <TextField
@@ -259,8 +280,9 @@ const ExistedOrg = forwardRef((props, ref) => {
             {required && <Asterisk />}
           </>
         }
-        {...inputConfig}
-        error={!!errors[name] || isSelected}
+        size={inputConfig.size}
+        sx={sx}
+        error={!!errors[name] || isHightLight}
         helperText={errors[name]?.message}
         value={value}
         onChange={e => setValue(name, e.target.value, { shouldValidate: true })}
@@ -291,7 +313,8 @@ const ExistedOrg = forwardRef((props, ref) => {
     required,
     options = [],
     isSelected,
-    onSelect
+    onSelect,
+    isNewOrg = false
   }) => {
     const isDifferent = differences[name] === true;
     const value = isDifferent
@@ -299,11 +322,24 @@ const ExistedOrg = forwardRef((props, ref) => {
         ? watch(name)
         : originData[name]
       : watch(name);
+    const isHightLight = isDifferent && isNewOrg;
+
+    const sx = { ...inputConfig.sx };
+    if (isHightLight) {
+      sx['& fieldset'] = {
+        borderColor: '#d32f2f !important'
+      };
+    }
 
     return (
       <div>
         <div style={{ position: 'relative' }}>
-          <FormControl fullWidth {...inputConfig}>
+          <FormControl
+            fullWidth
+            size={inputConfig.size}
+            sx={sx}
+            error={!!errors[name] || isHightLight}
+          >
             <InputLabel id={`label_${name}`}>
               {label}
               {required && <Asterisk />}
@@ -321,7 +357,6 @@ const ExistedOrg = forwardRef((props, ref) => {
                 setValue(name, e.target.value, { shouldValidate: true })
               }
               disabled={checkIsDisabled(name, isSelected)}
-              error={!!errors[name] || isSelected}
             >
               {options.map(option => (
                 <MenuItem key={option.id} value={option.id}>
@@ -359,7 +394,8 @@ const ExistedOrg = forwardRef((props, ref) => {
     required,
     options = [],
     isSelected,
-    onSelect
+    onSelect,
+    isNewOrg = false
   }) => {
     const isDifferent = differences[name] === true;
 
@@ -371,10 +407,24 @@ const ExistedOrg = forwardRef((props, ref) => {
         : watch(name)) || [];
     const displayValues = options.filter(i => selectedValues.includes(i.id));
 
+    const isHightLight = isDifferent && isNewOrg;
+
+    const sx = { ...inputConfig.sx };
+    if (isHightLight) {
+      sx['& fieldset'] = {
+        borderColor: '#d32f2f !important'
+      };
+    }
+
     return (
       <div>
         <div style={{ position: 'relative' }}>
-          <FormControl fullWidth {...inputConfig}>
+          <FormControl
+            fullWidth
+            size={inputConfig.size}
+            sx={sx}
+            error={!!errors[name] || isHightLight}
+          >
             <InputLabel id={`label_${name}`}>
               {label}
               {required && <Asterisk />}
@@ -392,7 +442,6 @@ const ExistedOrg = forwardRef((props, ref) => {
                 setValue(name, e.target.value, { shouldValidate: true })
               }
               disabled={checkIsDisabled(name, isSelected)}
-              error={!!errors[name] || isSelected}
               multiple
               renderValue={() => (
                 <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
@@ -431,7 +480,13 @@ const ExistedOrg = forwardRef((props, ref) => {
     );
   };
 
-  const renderLogo = ({ originData, name, isSelected, onSelect }) => {
+  const renderLogo = ({
+    originData,
+    name,
+    isSelected,
+    onSelect,
+    isNewOrg = false
+  }) => {
     const isDifferent = differences[name] === true;
     const value =
       (isDifferent
@@ -439,6 +494,8 @@ const ExistedOrg = forwardRef((props, ref) => {
           ? watch(name)
           : originData[name]
         : watch(name)) || resources.icon.defaultOrg;
+
+    const isHightLight = isDifferent && isNewOrg;
 
     return (
       <Stack spacing={1}>
@@ -448,7 +505,7 @@ const ExistedOrg = forwardRef((props, ref) => {
         >
           Logo
         </Typography>
-        <LogoWrapper>
+        <LogoWrapper isHightLight={isHightLight}>
           <img alt="logo" src={value} />
 
           {isDifferent && (
@@ -527,7 +584,8 @@ const ExistedOrg = forwardRef((props, ref) => {
                 label: 'Mã số thuế doanh nghiệp',
                 required: true,
                 isSelected: isRightChecked(fieldNames.tax_code),
-                onSelect: onSelectRight
+                onSelect: onSelectRight,
+                isNewOrg: true
               })}
             </Column>
           </Stack>
@@ -551,7 +609,8 @@ const ExistedOrg = forwardRef((props, ref) => {
                 label: 'Tên doanh nghiệp',
                 required: true,
                 isSelected: isRightChecked(fieldNames.name),
-                onSelect: onSelectRight
+                onSelect: onSelectRight,
+                isNewOrg: true
               })}
             </Column>
           </Stack>
@@ -577,7 +636,8 @@ const ExistedOrg = forwardRef((props, ref) => {
                 required: true,
                 options: jobConfig.org_sizes,
                 isSelected: isRightChecked(fieldNames.org_size),
-                onSelect: onSelectRight
+                onSelect: onSelectRight,
+                isNewOrg: true
               })}
             </Column>
           </Stack>
@@ -603,7 +663,8 @@ const ExistedOrg = forwardRef((props, ref) => {
                 required: true,
                 options: jobConfig.org_industries,
                 isSelected: isRightChecked(fieldNames.industry_ids),
-                onSelect: onSelectRight
+                onSelect: onSelectRight,
+                isNewOrg: true
               })}
             </Column>
           </Stack>
@@ -627,7 +688,8 @@ const ExistedOrg = forwardRef((props, ref) => {
                 label: 'Địa chỉ',
                 required: true,
                 isSelected: isRightChecked(fieldNames.address),
-                onSelect: onSelectRight
+                onSelect: onSelectRight,
+                isNewOrg: true
               })}
             </Column>
           </Stack>
@@ -651,7 +713,8 @@ const ExistedOrg = forwardRef((props, ref) => {
                 label: 'Website',
                 required: false,
                 isSelected: isRightChecked(fieldNames.site_url),
-                onSelect: onSelectRight
+                onSelect: onSelectRight,
+                isNewOrg: true
               })}
             </Column>
           </Stack>
@@ -675,7 +738,8 @@ const ExistedOrg = forwardRef((props, ref) => {
                 label: 'Mô tả về doanh nghiệp',
                 required: false,
                 isSelected: isRightChecked(fieldNames.about),
-                onSelect: onSelectRight
+                onSelect: onSelectRight,
+                isNewOrg: true
               })}
             </Column>
           </Stack>
@@ -695,7 +759,8 @@ const ExistedOrg = forwardRef((props, ref) => {
                 originData: newOrg,
                 name: fieldNames.logo,
                 isSelected: isRightChecked(fieldNames.logo),
-                onSelect: onSelectRight
+                onSelect: onSelectRight,
+                isNewOrg: true
               })}
             </Column>
           </Stack>

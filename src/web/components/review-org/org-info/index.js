@@ -3,9 +3,8 @@ import ViewOrgInfo from './view-info';
 import { useEffect, useState } from 'react';
 import { WhiteBox } from '../style';
 
-/** Chuyển qua form edit khi chưa được cpanel thao tác duyệt (duyệt/từ chối duyệt). */
-const isFormEdit = org =>
-  org.is_rejected === null || org.is_rejected === undefined;
+/** Chuyển qua form edit khi chưa được Đồng ý duyệt. */
+const isFormEdit = org => !(org.is_rejected === false);
 
 const OrgInfo = ({ rejectErrors = [], data = {}, onSubmit }) => {
   const [isEdit, setIsEdit] = useState(isFormEdit(data.org));
