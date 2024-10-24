@@ -123,16 +123,15 @@ const ExistedOrg = forwardRef((props, ref) => {
 
   useEffect(() => {
     if (data) {
-      const formValues = { ...defaultValues };
-
       // Mặc định chọn DN có sẵn (left-side).
+      const formValues = { ...defaultValues, ...existedOrg };
+
       const leftCheckeds = {};
       Object.entries(fieldNames).map(([_, field]) => {
         // Chỉ set checked với field khác nhau, do có logic kiểm tra checked để hiển thị trạng thái.
         if (differences[field] === true) {
           leftCheckeds[field] = true;
         }
-        formValues[field] = existedOrg[field];
       });
       reset(formValues);
       setLeftCheckeds(leftCheckeds);
