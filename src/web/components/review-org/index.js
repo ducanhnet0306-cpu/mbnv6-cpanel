@@ -132,7 +132,7 @@ const ReviewOrg = () => {
     setLoading(true);
 
     const hashAsString = location.hash;
-    const hash = parseHashLocation(hashAsString);
+    const hash = parseHashLocation(hashAsString, ['keyword']);
     const { response, success } = await getList(hash);
     if (success && response.items?.length > 0) {
       const id = data.id;
