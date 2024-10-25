@@ -524,7 +524,13 @@ const ExistedOrg = forwardRef((props, ref) => {
   const checkDisabledSubmit = () => {
     for (const key in fieldNames) {
       const field = fieldNames[key];
-      if (!formValues[field] && (requiredFields[field] || differences[field])) {
+
+      const isEmpty = !formValues[field] || formValues[field]?.length === 0;
+      const isRequired = requiredFields[field];
+      const isDiffNotChecked =
+        differences[field] && !leftCheckeds[field] && !rightCheckeds[field];
+
+      if (isEmpty && (isRequired || isDiffNotChecked)) {
         return true;
       }
     }
