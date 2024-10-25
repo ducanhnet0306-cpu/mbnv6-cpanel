@@ -33,7 +33,8 @@ const BC_data = [{ label: 'Danh sách chương trình khuyến mãi' }];
 
 const SiteIds = [
   { label: 'Muaban.net', value: 1 },
-  { label: 'Mogi.vn', value: 2 }
+  { label: 'Mogi.vn', value: 2 },
+  { label: 'Vieclam.net', value: 3 }
 ];
 const Statuses = [
   { label: 'Tất cả', value: 0 },
