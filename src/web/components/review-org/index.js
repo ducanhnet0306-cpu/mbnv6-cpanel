@@ -65,6 +65,7 @@ const ReviewOrg = () => {
     const { response, success } = await apiHelper(orgServices.getById, { id });
     if (success) {
       setData({ ...response });
+      setDeletedFiles([]);
 
       onScrollTop();
     }
@@ -84,6 +85,21 @@ const ReviewOrg = () => {
       if (response.success_response?.message) {
         toast.success(response.success_response.message);
       }
+    }
+  };
+
+  const deleteFiles = async () => {
+    if (deletedFiles.length > 0) {
+      // Chỉ call api xóa, k cần check resp. Case xóa không được bỏ qua.
+      const deleteFileTasks = deletedFiles.map(file =>
+        apiHelper(
+          jobMediaService.deleteById,
+          { id: file.id, user_id: data.id },
+          { toastIfError: false }
+        )
+      );
+      await Promise.all(deleteFileTasks);
+      setDeletedFiles([]);
     }
   };
 
@@ -117,15 +133,7 @@ const ReviewOrg = () => {
     }
 
     if (isDataValid) {
-      // Chỉ call api xóa, k cần check resp. Case xóa không được bỏ qua.
-      const deleteFileTasks = deletedFiles.map(file =>
-        apiHelper(
-          jobMediaService.deleteById,
-          { id: file.id, user_id: data.id },
-          { toastIfError: false }
-        )
-      );
-      await Promise.all(deleteFileTasks);
+      await deleteFiles();
 
       // Xóa xong file mới tiến hành update.
       const body = { ...attachmentData, ...emailData, id: data.id };

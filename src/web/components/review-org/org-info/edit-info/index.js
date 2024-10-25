@@ -192,7 +192,7 @@ const EditOrgInfo = props => {
     setLoading(true);
 
     if (await validateReviewInfo(data)) {
-      // Covert data submit.
+      // Convert data submit.
       const editFormData = editFormRef.current.getFormValues();
       const submitData = {
         org: {
