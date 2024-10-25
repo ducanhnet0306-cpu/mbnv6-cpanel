@@ -32,8 +32,7 @@ import {
   formatDateTime,
   getPageInfo,
   MSG_TYPES,
-  parseHashLocation,
-  websites
+  parseHashLocation
 } from 'utils';
 
 const defaultLimit = 20;
@@ -64,6 +63,13 @@ const Status = [
   { value: '1', label: 'Chưa sử dụng' },
   { value: '2', label: 'Đã sử dụng' }
 ];
+
+const SiteIds = [
+  { label: 'Muaban.net', value: 1 },
+  { label: 'Mogi.vn', value: 2 },
+  { label: 'Vieclam.net', value: 3 }
+];
+
 const defaultPage = {
   page: 0,
   pageCount: 0
@@ -354,7 +360,7 @@ export default function Coupons() {
             sx={defaultSx}
             size={defaultSize}
             // sx={{ flexBasis: minWidth }}
-            dataSource={websites}
+            dataSource={SiteIds}
             label="Website"
             onChange={v => setValue('site_id', v)}
             value={watch('site_id')}

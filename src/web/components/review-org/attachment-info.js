@@ -114,7 +114,7 @@ const schema = yup
   .required();
 
 const AttachmentInfo = forwardRef((props, ref) => {
-  const { data = {}, rejectErrors = [] } = props;
+  const { data = {}, rejectErrors = [], onDeleteFile } = props;
 
   const { attachments = {} } = data;
   const attachmentStatus = getAttachmentStatus(attachments);
@@ -220,6 +220,16 @@ const AttachmentInfo = forwardRef((props, ref) => {
     return { validateData, getFormValues };
   });
 
+  const onClickRemove = file => {
+    if (onDeleteFile) {
+      onDeleteFile(file);
+    }
+    setValue(
+      'files',
+      files.filter(i => file.id !== i.id)
+    );
+  };
+
   return (
     <form onSubmit={e => e.preventDefault()}>
       <Stack direction="row" columnGap={4} rowGap={1} flexWrap="wrap">
@@ -246,20 +256,15 @@ const AttachmentInfo = forwardRef((props, ref) => {
             </Stack>
 
             <Stack direction="row" flexWrap="wrap" gap={2}>
-              {files?.map(f => (
-                <FileWrapper key={f.id}>
-                  <a href={f.url} target="_blank">
-                    {f.title}
+              {files?.map(file => (
+                <FileWrapper key={file.id}>
+                  <a href={file.url} target="_blank">
+                    {file.title}
                   </a>
                   {!disabledReview && (
                     <CloseIcon
                       className="remove-button"
-                      onClick={() =>
-                        setValue(
-                          'files',
-                          files.filter(i => f.id !== i.id)
-                        )
-                      }
+                      onClick={() => onClickRemove(file)}
                     />
                   )}
                 </FileWrapper>

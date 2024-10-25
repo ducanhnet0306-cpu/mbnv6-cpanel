@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import AttachmentInfo from './attachment-info';
 import { useRouter } from 'next/router';
 import { apiHelper, parseHashLocation, ReviewOrgSystableId } from 'utils';
-import { orgServices } from 'services';
+import { jobMediaService, orgServices } from 'services';
 import { useGetJobConfig } from 'hooks';
 import OrgInfo from './org-info';
 import EmailInfo from './email-info';
@@ -29,6 +29,8 @@ const ReviewOrg = () => {
   const [loading, setLoading] = useState(false);
   const [data, setData] = useState(null);
   const [rejectErrors, setRejectErrors] = useState({});
+
+  const [deletedFiles, setDeletedFiles] = useState([]);
 
   const attachmentRef = useRef(null);
   const emailRef = useRef(null);
@@ -115,6 +117,17 @@ const ReviewOrg = () => {
     }
 
     if (isDataValid) {
+      // Chỉ call api xóa, k cần check resp. Case xóa không được bỏ qua.
+      const deleteFileTasks = deletedFiles.map(file =>
+        apiHelper(
+          jobMediaService.deleteById,
+          { id: file.id, user_id: data.id },
+          { toastIfError: false }
+        )
+      );
+      await Promise.all(deleteFileTasks);
+
+      // Xóa xong file mới tiến hành update.
       const body = { ...attachmentData, ...emailData, id: data.id };
       const { success } = await apiHelper(orgServices.submitReviewLevel, body, {
         toastIfSuccess: true
@@ -167,6 +180,8 @@ const ReviewOrg = () => {
     setLoading(false);
   };
 
+  const onDeleteFile = file => setDeletedFiles([...deletedFiles, file]);
+
   const pushNext = data => router.push(data);
 
   const infoRejectErrors = rejectErrors[ReviewOrgSystableId.Info];
@@ -194,6 +209,7 @@ const ReviewOrg = () => {
               data={data}
               rejectErrors={attachmentRejectErrors || []}
               ref={attachmentRef}
+              onDeleteFile={onDeleteFile}
             />
 
             <EmailInfo

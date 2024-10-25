@@ -35,7 +35,8 @@ const defaultSx = { width: 300, background: 'white' };
 
 const siteIds = [
   { label: 'Muaban.net', value: 1 },
-  { label: 'Mogi.vn', value: 2 }
+  { label: 'Mogi.vn', value: 2 },
+  { label: 'Vieclam.net', value: 3 }
 ];
 
 const formDefaultValues = {
