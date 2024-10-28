@@ -21,11 +21,17 @@ function App({ Component, pageProps }) {
   const dispatch = useDispatch();
   const router = useRouter();
 
+  const { layoutConfig } = Component;
+
   const [loading, setLoading] = useState(true);
 
   const { is_login, reloadAfterLogin } = useSelector(state => state.user);
 
   useEffect(() => {
+    if (layoutConfig?.type === 'none') {
+      return;
+    }
+
     userServices.validToken().then(async resp => {
       if (resp && resp.success && resp.response?.is_cpanel) {
         if (router.asPath.startsWith('/login')) {
@@ -49,13 +55,22 @@ function App({ Component, pageProps }) {
       }
       setLoading(false);
     });
-  }, []);
+  }, [layoutConfig]);
 
   useEffect(() => {
     if (reloadAfterLogin) {
       location.reload();
     }
   }, [reloadAfterLogin]);
+
+  if (layoutConfig?.type === 'none') {
+    return (
+      <>
+        <ToastifyStyle />
+        <Component {...pageProps} />
+      </>
+    );
+  }
 
   if (loading) {
     return (
