@@ -86,6 +86,8 @@ const defaultValues = {
   // manage_data: { type: -1, manage_id: -1 },
   offset: 0,
   limit: 20,
+
+  key_date: defaultDateRange.keyDate,
   start_date: defaultDateRange.beginDate,
   end_date: defaultDateRange.endDate
 };
@@ -112,12 +114,12 @@ const ReviewOrgs = () => {
         // manage_data: { type: +hash.manage_type, manage_id: +hash.manage_id }
       };
 
-      if (hash.keyDate) {
+      if (hash.key_date) {
         setDateRange({
           error: false,
-          keyDate: hash.keyDate,
-          beginDate: hash.beginDate,
-          endDate: hash.endDate
+          keyDate: hash.key_date,
+          beginDate: hash.start_date,
+          endDate: hash.end_date
         });
       }
 
@@ -131,6 +133,7 @@ const ReviewOrgs = () => {
 
   useEffect(() => {
     if (dateRange !== undefined) {
+      setValue('key_date', dateRange.keyDate);
       setValue('start_date', dateRange.beginDate);
       setValue('end_date', dateRange.endDate);
     }
