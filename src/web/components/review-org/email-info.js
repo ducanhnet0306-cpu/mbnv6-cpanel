@@ -233,7 +233,7 @@ const EmailInfo = forwardRef((props, ref) => {
   const onChangeRejectError = (err, checked) => {
     const error = { ...selectedRejectErrors };
     if (checked) {
-      error[err.id] = [err.name];
+      error[err.id] = [err.is_other ? '' : err.name];
     } else {
       delete error[err.id];
     }
