@@ -15,7 +15,13 @@ import { stringify } from 'query-string';
 import { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { orgServices } from 'services';
-import { apiHelper, DATE_RANGE_TYPES, parseHashLocation } from 'utils';
+import {
+  addIndex,
+  apiHelper,
+  CellTypes,
+  DATE_RANGE_TYPES,
+  parseHashLocation
+} from 'utils';
 
 const breadcrumbs = [{ label: 'Doanh nghiệp chờ duyệt' }];
 
@@ -139,7 +145,9 @@ const ReviewOrgs = () => {
 
     const { success, response } = await apiHelper(orgServices.getList, data);
     if (success && response) {
-      setData({ ...response });
+      const items = [...(response?.items || [])];
+      addIndex(items, data.offset);
+      setData({ total: response.total, items });
     } else {
       setData({ items: [], total: 0 });
     }
@@ -155,7 +163,7 @@ const ReviewOrgs = () => {
   };
 
   const columns = [
-    { id: 'index', type: 'index', label: 'STT', minWidth: 20 },
+    { id: 'index', label: 'STT', align: 'center', width: 20 },
     { id: 'phone', label: 'Tài khoản liên kết', minWidth: 140 },
     { id: 'org_name', label: 'Doanh nghiệp liên kết', render: renderOrg },
     { id: 'updated_display', label: 'Ngày cập nhật', minWidth: 170 },
