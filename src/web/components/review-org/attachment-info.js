@@ -9,7 +9,7 @@ import {
   TextField,
   Typography
 } from '@mui/material';
-import { Radio } from 'components/common';
+import { CustomButton, Radio } from 'components/common';
 import Asterisk from 'components/common/asterisk';
 import {
   forwardRef,
@@ -26,6 +26,7 @@ import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { WhiteBox } from './style';
 import { device } from 'styles/break-points';
+import { stringify } from 'query-string';
 
 const inputConfig = {
   sx: { width: '100%', maxWidth: '600px', background: 'white' },
@@ -230,6 +231,19 @@ const AttachmentInfo = forwardRef((props, ref) => {
     );
   };
 
+  const onPreviewAll = () => {
+    files?.forEach((file, index) => {
+      window.open(getPreviewLink(file, index));
+    });
+  };
+
+  const getFileTitle = (file, index) => `[File ${index + 1}] - ${file.title}`;
+
+  const getPreviewLink = (file, index) => {
+    const query = { ...file, title: getFileTitle(file, index) };
+    return `/review-orgs/preview-attachment?${stringify(query)}`;
+  };
+
   return (
     <form onSubmit={e => e.preventDefault()}>
       <Stack direction="row" columnGap={4} rowGap={1} flexWrap="wrap">
@@ -256,11 +270,12 @@ const AttachmentInfo = forwardRef((props, ref) => {
             </Stack>
 
             <Stack direction="row" flexWrap="wrap" gap={2}>
-              {files?.map(file => (
+              {files?.map((file, index) => (
                 <FileWrapper key={file.id}>
-                  <a href={file.url} target="_blank">
-                    {file.title}
+                  <a href={getPreviewLink(file, index)} target="_blank">
+                    {getFileTitle(file, index)}
                   </a>
+
                   {!disabledReview && (
                     <CloseIcon
                       className="remove-button"
@@ -269,6 +284,10 @@ const AttachmentInfo = forwardRef((props, ref) => {
                   )}
                 </FileWrapper>
               ))}
+
+              {files.length > 1 && (
+                <CustomButton content="Xem tất cả" onClick={onPreviewAll} />
+              )}
             </Stack>
           </Stack>
         </StyledBox>
