@@ -41,10 +41,10 @@ const renderOrg = row => (
 );
 
 const StatusColorMapping = {
-  1: '#9FB1B8', // Chờ duyệt.
   0: '#2DC26D', // Đã duyệt.
-  2: '#2DC26D', // Đã duyệt.
-  3: '#FFC400' // Chờ bổ sung.
+  1: '#9FB1B8', // Chờ duyệt.
+  2: '#FFC400', // Chờ bổ sung.
+  4: '#FFC400' // Chờ bổ sung.
 };
 
 const renderStatus = row => (
@@ -65,8 +65,7 @@ const keywordTypes = [
 
 const reviewStatuses = [
   { label: 'Chưa duyệt', value: 0 },
-  { label: 'Đã duyệt', value: 1 },
-  { label: 'Không có yêu cầu duyệt', value: 2 }
+  { label: 'Đã duyệt', value: 1 }
 ];
 
 const dateTypes = [
