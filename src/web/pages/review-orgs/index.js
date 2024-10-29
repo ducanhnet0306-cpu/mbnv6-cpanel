@@ -65,8 +65,7 @@ const keywordTypes = [
 
 const reviewStatuses = [
   { label: 'Chưa duyệt', value: 0 },
-  { label: 'Đã duyệt', value: 1 },
-  { label: 'Không có yêu cầu duyệt', value: 2 }
+  { label: 'Đã duyệt', value: 1 }
 ];
 
 const dateTypes = [
