@@ -15,8 +15,8 @@ import { stringify } from 'query-string';
 import { toast } from 'react-toastify';
 
 const breadcrumbs = [
-  { label: 'Doanh nghiệp chờ duyệt', uri: '/review-orgs' },
-  { label: 'Xác minh doanh nghiệp' }
+  { label: 'Xác minh tài khoản thuộc doanh nghiệp', uri: '/review-orgs' },
+  { label: 'Chi tiết' }
 ];
 
 const ReviewOrg = () => {

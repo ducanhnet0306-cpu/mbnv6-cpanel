@@ -23,7 +23,7 @@ import {
   parseHashLocation
 } from 'utils';
 
-const breadcrumbs = [{ label: 'Doanh nghiệp chờ duyệt' }];
+const breadcrumbs = [{ label: 'Xác minh tài khoản thuộc doanh nghiệp' }];
 
 const inputConfig = {
   sx: { width: '250px', background: 'white' },
