@@ -187,7 +187,7 @@ const ExistedOrg = forwardRef((props, ref) => {
 
   /** Disable input khi Không có quyền hoặc (khác nhau và chưa chọn checkbox). */
   const checkIsDisabled = (name, isSelected) =>
-    !hasEditRole || differences[name] === true ? !isSelected : false;
+    !hasEditRole || (differences[name] === true ? !isSelected : false);
 
   const renderTextInput = ({
     originData,
