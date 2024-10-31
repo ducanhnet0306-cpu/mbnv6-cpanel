@@ -97,6 +97,9 @@ const ReSubmit = forwardRef((props, ref) => {
   const { data = {} } = props;
 
   const { jobConfig = {} } = useSelector(s => s.common);
+  const { self } = useSelector(state => state.user);
+
+  const hasEditRole = self?.is_operator === true;
 
   const {
     control,
@@ -123,130 +126,37 @@ const ReSubmit = forwardRef((props, ref) => {
     }
   }, [data]);
 
-  const renderTextInput = ({ name, label, required }) => (
-    <Stack spacing={4} direction="row">
-      <Column>
-        <TextField
-          label={
-            <>
-              {label}
-              {required && <Asterisk />}
-            </>
-          }
-          {...inputConfig}
-          value={oldOrg[name] || ''}
-          disabled
-        />
-      </Column>
+  const renderTextInput = ({ name, label, required }) => {
+    const isHightLight = isInputHightLight(name);
+    const sx = { ...inputConfig.sx };
+    if (isHightLight) {
+      sx['& fieldset'] = {
+        borderColor: '#d32f2f !important'
+      };
+    }
 
-      <Column>
-        <Controller
-          control={control}
-          name={name}
-          render={({ field: { ref, ...restField } }) => (
-            <TextField
-              {...restField}
-              inputRef={ref}
-              label={
-                <>
-                  {label}
-                  {required && <Asterisk />}
-                </>
-              }
-              {...inputConfig}
-              error={!!errors[name] || isInputHightLight(name)}
-              helperText={errors[name]?.message}
-            />
-          )}
-        />
-      </Column>
-    </Stack>
-  );
-
-  const renderTextArea = ({ name, label, required }) => (
-    <Stack spacing={4} direction="row">
-      <Column>
-        <TextField
-          label={
-            <>
-              {label}
-              {required && <Asterisk />}
-            </>
-          }
-          {...inputConfig}
-          value={oldOrg[name] || ''}
-          disabled
-          multiline
-          minRows={5}
-        />
-      </Column>
-
-      <Column>
-        <Controller
-          name={name}
-          control={control}
-          render={({ field: { ref, ...restField } }) => (
-            <TextField
-              {...restField}
-              inputRef={ref}
-              label={
-                <>
-                  {label}
-                  {required && <Asterisk />}
-                </>
-              }
-              {...inputConfig}
-              error={!!errors[name] || isInputHightLight(name)}
-              helperText={errors[name]?.message}
-              multiline
-              minRows={5}
-            />
-          )}
-        />
-      </Column>
-    </Stack>
-  );
-
-  const renderSelect = ({ name, label, required, options = [] }) => (
-    <Stack spacing={4} direction="row">
-      <Column>
-        <FormControl fullWidth {...inputConfig}>
-          <InputLabel id={`label_old_${name}}`}>
-            {label}
-            {required && <Asterisk />}
-          </InputLabel>
-          <Select
-            labelId={`label_old_${name}`}
-            value={oldOrg[name] || ''}
+    return (
+      <Stack spacing={4} direction="row">
+        <Column>
+          <TextField
             label={
               <>
                 {label}
                 {required && <Asterisk />}
               </>
             }
+            {...inputConfig}
+            value={oldOrg[name] || ''}
             disabled
-          >
-            {options.map(option => (
-              <MenuItem key={option.id} value={option.id}>
-                {option.name}
-              </MenuItem>
-            ))}
-          </Select>
-        </FormControl>
-      </Column>
+          />
+        </Column>
 
-      <Column>
-        <Controller
-          name={name}
-          control={control}
-          render={({ field: { ref, ...restField } }) => (
-            <FormControl fullWidth {...inputConfig}>
-              <InputLabel id={`label_${name}}`}>
-                {label}
-                {required && <Asterisk />}
-              </InputLabel>
-              <Select
-                labelId={`label_${name}`}
+        <Column>
+          <Controller
+            control={control}
+            name={name}
+            render={({ field: { ref, ...restField } }) => (
+              <TextField
                 {...restField}
                 inputRef={ref}
                 label={
@@ -255,24 +165,156 @@ const ReSubmit = forwardRef((props, ref) => {
                     {required && <Asterisk />}
                   </>
                 }
-                error={!!errors[name] || isInputHightLight(name)}
-              >
-                {options.map(option => (
-                  <MenuItem key={option.id} value={option.id}>
-                    {option.name}
-                  </MenuItem>
-                ))}
-              </Select>
+                size={inputConfig.size}
+                sx={sx}
+                error={!!errors[name] || isHightLight}
+                helperText={errors[name]?.message}
+                disabled={!hasEditRole}
+              />
+            )}
+          />
+        </Column>
+      </Stack>
+    );
+  };
 
-              {errors[name] && (
-                <FormHelperText error>{errors[name].message}</FormHelperText>
-              )}
-            </FormControl>
-          )}
-        />
-      </Column>
-    </Stack>
-  );
+  const renderTextArea = ({ name, label, required }) => {
+    const isHightLight = isInputHightLight(name);
+    const sx = { ...inputConfig.sx };
+    if (isHightLight) {
+      sx['& fieldset'] = {
+        borderColor: '#d32f2f !important'
+      };
+    }
+
+    return (
+      <Stack spacing={4} direction="row">
+        <Column>
+          <TextField
+            label={
+              <>
+                {label}
+                {required && <Asterisk />}
+              </>
+            }
+            {...inputConfig}
+            value={oldOrg[name] || ''}
+            disabled
+            multiline
+            minRows={5}
+          />
+        </Column>
+
+        <Column>
+          <Controller
+            name={name}
+            control={control}
+            render={({ field: { ref, ...restField } }) => (
+              <TextField
+                {...restField}
+                inputRef={ref}
+                label={
+                  <>
+                    {label}
+                    {required && <Asterisk />}
+                  </>
+                }
+                size={inputConfig.size}
+                sx={sx}
+                error={!!errors[name] || isHightLight}
+                helperText={errors[name]?.message}
+                multiline
+                minRows={5}
+                disabled={!hasEditRole}
+              />
+            )}
+          />
+        </Column>
+      </Stack>
+    );
+  };
+
+  const renderSelect = ({ name, label, required, options = [] }) => {
+    const isHightLight = isInputHightLight(name);
+    const sx = { ...inputConfig.sx };
+    if (isHightLight) {
+      sx['& fieldset'] = {
+        borderColor: '#d32f2f !important'
+      };
+    }
+
+    return (
+      <Stack spacing={4} direction="row">
+        <Column>
+          <FormControl fullWidth {...inputConfig}>
+            <InputLabel id={`label_old_${name}}`}>
+              {label}
+              {required && <Asterisk />}
+            </InputLabel>
+            <Select
+              labelId={`label_old_${name}`}
+              value={oldOrg[name] || ''}
+              label={
+                <>
+                  {label}
+                  {required && <Asterisk />}
+                </>
+              }
+              disabled
+            >
+              {options.map(option => (
+                <MenuItem key={option.id} value={option.id}>
+                  {option.name}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+        </Column>
+
+        <Column>
+          <Controller
+            name={name}
+            control={control}
+            render={({ field: { ref, ...restField } }) => (
+              <FormControl
+                fullWidth
+                size={inputConfig.size}
+                sx={sx}
+                disabled={!hasEditRole}
+                error={!!errors[name] || isHightLight}
+              >
+                <InputLabel id={`label_${name}}`}>
+                  {label}
+                  {required && <Asterisk />}
+                </InputLabel>
+                <Select
+                  labelId={`label_${name}`}
+                  {...restField}
+                  inputRef={ref}
+                  label={
+                    <>
+                      {label}
+                      {required && <Asterisk />}
+                    </>
+                  }
+                >
+                  {options.map(option => (
+                    <MenuItem key={option.id} value={option.id}>
+                      {option.name}
+                    </MenuItem>
+                  ))}
+                </Select>
+
+                {errors[name] && (
+                  <FormHelperText error>{errors[name].message}</FormHelperText>
+                )}
+              </FormControl>
+            )}
+          />
+        </Column>
+      </Stack>
+    );
+  };
 
   const renderMultiSelect = ({ name, label, required, options = [] }) => {
     const getValues = selectedIds =>
@@ -285,6 +327,14 @@ const ReSubmit = forwardRef((props, ref) => {
         ))}
       </Box>
     );
+
+    const isHightLight = isInputHightLight(name);
+    const sx = { ...inputConfig.sx };
+    if (isHightLight) {
+      sx['& fieldset'] = {
+        borderColor: '#d32f2f !important'
+      };
+    }
 
     return (
       <Stack spacing={4} direction="row">
@@ -321,7 +371,13 @@ const ReSubmit = forwardRef((props, ref) => {
             name={name}
             control={control}
             render={({ field: { ref, ...restField } }) => (
-              <FormControl fullWidth {...inputConfig}>
+              <FormControl
+                fullWidth
+                size={inputConfig.size}
+                sx={sx}
+                disabled={!hasEditRole}
+                error={!!errors[name] || isHightLight}
+              >
                 <InputLabel id={`label_${name}}`}>
                   {label}
                   {required && <Asterisk />}
@@ -338,7 +394,6 @@ const ReSubmit = forwardRef((props, ref) => {
                   }
                   multiple
                   renderValue={renderValue}
-                  error={!!errors[name] || isInputHightLight(name)}
                 >
                   {options.map(option => (
                     <MenuItem key={option.id} value={option.id}>
@@ -386,7 +441,7 @@ const ReSubmit = forwardRef((props, ref) => {
             <LogoWrapper hightLight={isInputHightLight(name)}>
               <img alt="logo" src={watch(name) || resources.icon.defaultOrg} />
 
-              {watch(name) && (
+              {hasEditRole && watch(name) && (
                 <div
                   className="close-button"
                   onClick={() => setValue(name, '')}

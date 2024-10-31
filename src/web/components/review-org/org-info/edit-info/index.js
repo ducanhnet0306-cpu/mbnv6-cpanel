@@ -18,6 +18,7 @@ import { CustomButton, Radio } from 'components/common';
 import * as yup from 'yup';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
+import { useSelector } from 'react-redux';
 
 // sx checkbox/radio.
 const formControlLabelSx = {
@@ -50,6 +51,10 @@ const defaultValues = {
  */
 const EditOrgInfo = props => {
   const { data = {}, rejectErrors = [], onSubmit } = props;
+
+  const { self } = useSelector(state => state.user);
+
+  const hasEditRole = self?.is_operator === true;
 
   const [loading, setLoading] = useState(false);
   const [disabledSubmit, setDisabledSubmit] = useState(false);
@@ -228,6 +233,7 @@ const EditOrgInfo = props => {
               error={!!errors.is_rejected}
               errorMessage={errors.is_rejected?.message}
               formControlLabelSx={formControlLabelSx}
+              disabled={!hasEditRole}
             />
 
             {is_rejected && (
@@ -236,6 +242,7 @@ const EditOrgInfo = props => {
                   <Fragment key={err.id}>
                     <FormControlLabel
                       sx={formControlLabelSx}
+                      disabled={!hasEditRole}
                       control={
                         <Checkbox
                           checked={selectedRejectErrors.hasOwnProperty(err.id)}
@@ -271,6 +278,7 @@ const EditOrgInfo = props => {
                             </InputAdornment>
                           )
                         }}
+                        disabled={!hasEditRole}
                       />
                     )}
                   </Fragment>
@@ -289,7 +297,7 @@ const EditOrgInfo = props => {
             content="Cập nhật"
             type="submit"
             loading={loading}
-            disabled={disabledSubmit}
+            disabled={disabledSubmit || !hasEditRole}
           />
         </Stack>
       </form>

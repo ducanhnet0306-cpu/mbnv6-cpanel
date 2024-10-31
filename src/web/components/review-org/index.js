@@ -13,6 +13,7 @@ import AuditInfo from './audit-info';
 import { Stack } from '@mui/material';
 import { stringify } from 'query-string';
 import { toast } from 'react-toastify';
+import { useSelector } from 'react-redux';
 
 const breadcrumbs = [
   { label: 'Xác minh tài khoản thuộc doanh nghiệp', uri: '/review-orgs' },
@@ -24,6 +25,8 @@ const ReviewOrg = () => {
 
   const { onScrollTop } = useLayoutContext();
 
+  const { self } = useSelector(state => state.user);
+
   useGetJobConfig();
 
   const [loading, setLoading] = useState(false);
@@ -34,6 +37,8 @@ const ReviewOrg = () => {
 
   const attachmentRef = useRef(null);
   const emailRef = useRef(null);
+
+  const hasEditRole = self?.is_operator === true;
 
   useEffect(() => {
     if (!router.isReady) return;
@@ -74,6 +79,10 @@ const ReviewOrg = () => {
   };
 
   const onReviewInfo = async reviewData => {
+    if (!hasEditRole) {
+      toast.error('Bạn không có quyền sử dụng tính năng này');
+    }
+
     const body = { ...reviewData, id: data.id };
     const { success, response } = await apiHelper(
       orgServices.submitReviewInfo,
@@ -104,6 +113,10 @@ const ReviewOrg = () => {
   };
 
   const onSubmitReviewLevel = async () => {
+    if (!hasEditRole) {
+      toast.error('Bạn không có quyền sử dụng tính năng này');
+    }
+
     if (!attachmentRef.current || !emailRef.current) {
       console.error('Không tạo được ref attachment hoặc email');
       return;
@@ -150,6 +163,10 @@ const ReviewOrg = () => {
 
   /** Dựa vào hash tìm item tiếp theo của id hiện tại. */
   const onGetNext = async () => {
+    if (!hasEditRole) {
+      toast.error('Bạn không có quyền sử dụng tính năng này');
+    }
+
     setLoading(true);
 
     const hashAsString = location.hash;

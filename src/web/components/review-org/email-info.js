@@ -25,6 +25,7 @@ import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { device } from 'styles/break-points';
 import { WhiteBox } from './style';
+import { useSelector } from 'react-redux';
 
 const inputConfig = {
   sx: { width: '100%', maxWidth: '600px', background: 'white' },
@@ -129,6 +130,10 @@ const EmailInfo = forwardRef((props, ref) => {
   const emailStatus = getEmailStatus(email);
   const orgEmailStatus = getOrgEmailStatus(org_email);
 
+  const { self } = useSelector(state => state.user);
+
+  const hasEditRole = self?.is_operator === true;
+
   const [disabledReview, setDisabledReview] = useState(false);
   const [allowReview, setAllowReview] = useState(true);
 
@@ -173,13 +178,20 @@ const EmailInfo = forwardRef((props, ref) => {
 
       reset({ ...defaultValues, ...formData, is_rejected });
 
-      // Khi có org_email, trạng thái = Duyệt/Từ chối nghĩa là user chưa update thông tin -> disabled input.
-      if (hasOrgEmail) {
-        const isDisabledReview =
-          typeof org_email.is_rejected === 'boolean' || !org_email.is_verified;
-        setDisabledReview(isDisabledReview);
+      // Check quyền nhân viên trước.
+      if (!hasEditRole) {
+        setDisabledReview(true);
+        setAllowReview(false);
+      } else {
+        // Khi có org_email, trạng thái = Duyệt/Từ chối nghĩa là user chưa update thông tin -> disabled input.
+        if (hasOrgEmail) {
+          const isDisabledReview =
+            typeof org_email.is_rejected === 'boolean' ||
+            !org_email.is_verified;
+          setDisabledReview(isDisabledReview);
 
-        setAllowReview(org_email.is_verified);
+          setAllowReview(org_email.is_verified);
+        }
       }
     }
   }, [data]);
