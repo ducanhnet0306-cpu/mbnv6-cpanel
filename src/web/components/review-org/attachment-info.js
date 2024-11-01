@@ -27,6 +27,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { WhiteBox } from './style';
 import { device } from 'styles/break-points';
 import { stringify } from 'query-string';
+import { useSelector } from 'react-redux';
 
 const inputConfig = {
   sx: { width: '100%', maxWidth: '600px', background: 'white' },
@@ -117,6 +118,10 @@ const schema = yup
 const AttachmentInfo = forwardRef((props, ref) => {
   const { data = {}, rejectErrors = [], onDeleteFile } = props;
 
+  const { self } = useSelector(state => state.user);
+
+  const hasEditRole = self?.is_operator === true;
+
   const { attachments = {} } = data;
   const attachmentStatus = getAttachmentStatus(attachments);
 
@@ -140,7 +145,7 @@ const AttachmentInfo = forwardRef((props, ref) => {
   const selectedOtherErrors = selectedRejectErrors[otherErrorId] || [];
 
   useEffect(() => {
-    if (data) {
+    if (data && self?.id > 0) {
       const formData = { ...attachments };
       formData.error = data.audit_error?.error?.attachment || {};
 
@@ -154,11 +159,16 @@ const AttachmentInfo = forwardRef((props, ref) => {
       }
       reset({ ...defaultValues, ...formData, is_rejected });
 
-      // Trạng thái là Duyệt/Từ chối nghĩa là user chưa update thông tin -> disabled input.
-      const isDisabledReview = typeof attachments.is_rejected === 'boolean';
-      setDisabledReview(isDisabledReview);
+      // Check quyền sửa trước.
+      if (!hasEditRole) {
+        setDisabledReview(true);
+      } else {
+        // Trạng thái là Duyệt/Từ chối nghĩa là user chưa update thông tin -> disabled input.
+        const isDisabledReview = typeof attachments.is_rejected === 'boolean';
+        setDisabledReview(isDisabledReview);
+      }
     }
-  }, [data]);
+  }, [data, self]);
 
   const validateData = async () => {
     if (false === (await trigger())) {
@@ -298,7 +308,7 @@ const AttachmentInfo = forwardRef((props, ref) => {
               <Typography variant="h5" sx={{ fontWeight: 700 }}>
                 Duyệt giấy tờ
               </Typography>
-              {disabledReview && (
+              {hasEditRole && disabledReview && (
                 <EditLink onClick={onEnableReview}>Duyệt lại</EditLink>
               )}
             </Stack>

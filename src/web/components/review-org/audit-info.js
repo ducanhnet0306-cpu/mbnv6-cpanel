@@ -4,6 +4,7 @@ import styled from 'styled-components';
 import ArrowForwardIosIcon from '@mui/icons-material/ArrowForwardIos';
 import { WhiteBox } from './style';
 import { device } from 'styles/break-points';
+import { useSelector } from 'react-redux';
 
 const StyledList = styled.ul`
   display: flex;
@@ -42,6 +43,10 @@ const StyledBox = styled(WhiteBox)`
 const AuditInfo = ({ data, onSubmitReview, onGetNext }) => {
   const { log = [] } = data;
 
+  const { self } = useSelector(state => state.user);
+
+  const hasEditRole = self?.is_operator === true;
+
   return (
     <Stack direction="row" columnGap={4} rowGap={2} flexWrap="wrap">
       <StyledBox>
@@ -60,17 +65,21 @@ const AuditInfo = ({ data, onSubmitReview, onGetNext }) => {
 
       <div style={{ alignSelf: 'end' }}>
         <Stack direction="row" spacing={2}>
-          <CustomButton
-            content="Lưu thông tin"
-            onClick={onSubmitReview}
-            sx={submitBtnSx}
-          />
-          <CustomButton
-            content="Kế tiếp"
-            onClick={onGetNext}
-            endIcon={<ArrowForwardIosIcon />}
-            sx={nextBtnSx}
-          />
+          {hasEditRole && (
+            <>
+              <CustomButton
+                content="Lưu thông tin"
+                onClick={onSubmitReview}
+                sx={submitBtnSx}
+              />
+              <CustomButton
+                content="Kế tiếp"
+                onClick={onGetNext}
+                endIcon={<ArrowForwardIosIcon />}
+                sx={nextBtnSx}
+              />
+            </>
+          )}
         </Stack>
       </div>
     </Stack>

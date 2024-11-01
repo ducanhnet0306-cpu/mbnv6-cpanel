@@ -97,6 +97,9 @@ const defaultValues = {
 const ExistedOrg = forwardRef((props, ref) => {
   const { data = {}, onValuesChanged } = props;
   const { jobConfig = {} } = useSelector(s => s.common);
+  const { self } = useSelector(state => state.user);
+
+  const hasEditRole = self?.is_operator === true;
 
   // Object 'name' được check (trái-phải), có dạng { [input_name]: bool }.
   const [leftCheckeds, setLeftCheckeds] = useState({});
@@ -182,9 +185,9 @@ const ExistedOrg = forwardRef((props, ref) => {
 
   const isRightChecked = name => rightCheckeds[name] === true;
 
-  /** Disable input khi khác nhau và chưa chọn checkbox. */
+  /** Disable input khi Không có quyền hoặc (khác nhau và chưa chọn checkbox). */
   const checkIsDisabled = (name, isSelected) =>
-    differences[name] === true ? !isSelected : false;
+    !hasEditRole || (differences[name] === true ? !isSelected : false);
 
   const renderTextInput = ({
     originData,
@@ -234,6 +237,7 @@ const ExistedOrg = forwardRef((props, ref) => {
                   <Checkbox
                     checked={isSelected}
                     onChange={e => onSelect(e, name)}
+                    disabled={!hasEditRole}
                   />
                 </InputAdornment>
               )}
@@ -294,6 +298,7 @@ const ExistedOrg = forwardRef((props, ref) => {
                   <Checkbox
                     checked={isSelected}
                     onChange={e => onSelect(e, name)}
+                    disabled={!hasEditRole}
                   />
                 </InputAdornment>
               )}
@@ -376,6 +381,7 @@ const ExistedOrg = forwardRef((props, ref) => {
               }}
               checked={isSelected}
               onChange={e => onSelect(e, name)}
+              disabled={!hasEditRole}
             />
           )}
         </div>
@@ -469,6 +475,7 @@ const ExistedOrg = forwardRef((props, ref) => {
               }}
               checked={isSelected}
               onChange={e => onSelect(e, name)}
+              disabled={!hasEditRole}
             />
           )}
         </div>
@@ -513,6 +520,7 @@ const ExistedOrg = forwardRef((props, ref) => {
               className="checkbox"
               checked={isSelected}
               onChange={e => onSelect(e, name)}
+              disabled={!hasEditRole}
             />
           )}
         </LogoWrapper>
@@ -520,8 +528,12 @@ const ExistedOrg = forwardRef((props, ref) => {
     );
   };
 
-  // Disable submit button khi có field required hoặc khác nhau chưa được chọn.
+  // Disable submit button khi có quyền và (field required hoặc khác nhau chưa được chọn).
   const checkDisabledSubmit = () => {
+    if (!hasEditRole) {
+      return true;
+    }
+
     for (const key in fieldNames) {
       const field = fieldNames[key];
 

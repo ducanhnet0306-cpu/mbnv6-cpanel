@@ -80,6 +80,9 @@ const NewOrg = forwardRef((props, ref) => {
   const { data = {} } = props;
 
   const { jobConfig = {} } = useSelector(s => s.common);
+  const { self } = useSelector(state => state.user);
+
+  const hasEditRole = self?.is_operator === true;
 
   const {
     control,
@@ -150,6 +153,7 @@ const NewOrg = forwardRef((props, ref) => {
                   ))}
                 </Box>
               )}
+              disabled={!hasEditRole}
             >
               {options.map(option => (
                 <MenuItem key={option.id} value={option.id}>
@@ -193,6 +197,7 @@ const NewOrg = forwardRef((props, ref) => {
                 {...inputConfig}
                 error={!!errors.tax_code}
                 helperText={errors.tax_code?.message}
+                disabled={!hasEditRole}
               />
             )}
           />
@@ -213,6 +218,7 @@ const NewOrg = forwardRef((props, ref) => {
                 {...inputConfig}
                 error={!!errors.name}
                 helperText={errors.name?.message}
+                disabled={!hasEditRole}
               />
             )}
           />
@@ -227,6 +233,7 @@ const NewOrg = forwardRef((props, ref) => {
             error={!!errors.org_size}
             errorMessage={errors.org_size?.message}
             required
+            disabled={!hasEditRole}
           />
 
           {renderIndustries()}
@@ -247,6 +254,7 @@ const NewOrg = forwardRef((props, ref) => {
                 {...inputConfig}
                 error={!!errors.address}
                 helperText={errors.address?.message}
+                disabled={!hasEditRole}
               />
             )}
           />
@@ -260,6 +268,7 @@ const NewOrg = forwardRef((props, ref) => {
                 inputRef={ref}
                 label="Website"
                 {...inputConfig}
+                disabled={!hasEditRole}
               />
             )}
           />
@@ -274,6 +283,7 @@ const NewOrg = forwardRef((props, ref) => {
                 label="Mô tả về doanh nghiệp"
                 width={inputConfig.sx.maxWidth}
                 sx={{ maxWidth: '100%' }}
+                disabled={!hasEditRole}
               />
             )}
           />
@@ -287,7 +297,7 @@ const NewOrg = forwardRef((props, ref) => {
             </Typography>
             <LogoWrapper>
               <img alt="logo" src={logo || resources.icon.defaultOrg} />
-              {logo && (
+              {logo && hasEditRole && (
                 <div
                   className="close-button"
                   onClick={() => setValue('logo', '')}

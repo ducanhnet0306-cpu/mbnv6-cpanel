@@ -40,8 +40,11 @@ const Description = ({ label, value }) => (
 
 const ViewOrgInfo = ({ data, onEdit }) => {
   const { jobConfig } = useSelector(s => s.common);
+  const { self } = useSelector(state => state.user);
 
   const { org } = data;
+
+  const hasEditRole = self?.is_operator === true;
 
   const orgSize =
     jobConfig.org_sizes?.find(i => i.id === org.org_size)?.name || '';
@@ -58,7 +61,7 @@ const ViewOrgInfo = ({ data, onEdit }) => {
         <Typography variant="h5" sx={{ fontWeight: 700 }}>
           Thông tin doanh nghiệp
         </Typography>
-        <EditLink onClick={onEdit}>Duyệt lại</EditLink>
+        {hasEditRole && <EditLink onClick={onEdit}>Duyệt lại</EditLink>}
       </Stack>
 
       <Stack direction="row" spacing={2}>
@@ -86,7 +89,7 @@ const ViewOrgInfo = ({ data, onEdit }) => {
         <Typography variant="h6" sx={{ fontWeight: 700 }}>
           Giới thiệu về công ty:
         </Typography>
-        <EditLink onClick={onEdit}>Chỉnh sửa</EditLink>
+        {hasEditRole && <EditLink onClick={onEdit}>Chỉnh sửa</EditLink>}
       </Stack>
 
       <Stack direction="row" flexWrap="wrap" columnGap={5} rowGap={2}>
