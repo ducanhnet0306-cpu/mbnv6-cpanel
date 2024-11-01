@@ -101,11 +101,11 @@ const EditorWrapper = props => {
   }, [uploadImage]);
 
   const formatImage = path => {
-    return process.env.CDN_URL.concat('articles/thumb-list/').concat(path);
+    return process.env.CDN_URL.concat('/articles/thumb-list/').concat(path);
   };
 
   const setImageStyle = path => {
-    const imageUrl = process.env.CDN_URL.concat('articles/thumb-list/').concat(
+    const imageUrl = process.env.CDN_URL.concat('/articles/thumb-list/').concat(
       path
     );
     if (images.find(x => x === imageUrl)) {

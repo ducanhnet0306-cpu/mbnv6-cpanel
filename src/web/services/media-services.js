@@ -5,8 +5,8 @@ import { getUploadAWSSuffix, REFER_TYPES } from 'utils';
 const MEDIA_API_URL = process.env.MBNV6_API_URL + '/media/v1/';
 const usePrivateApi = () => useApi(MEDIA_API_URL, true);
 
-const CDN_UPLOAD_URL = process.env.CDN_UPLOAD_URL;
-const useUploadPrivateApi = () => useApi(CDN_UPLOAD_URL, true);
+const CDN_URL = process.env.CDN_URL + '/';
+const useUploadPrivateApi = () => useApi(CDN_URL, true);
 
 export { REFER_TYPES as ReferTypeConst };
 

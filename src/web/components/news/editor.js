@@ -162,11 +162,11 @@ const EditorWrapper = props => {
 
   const formatImageThumb = path => {
     const { uri, thumb } = hardcodeReferType[refer_type_id];
-    return process.env.CDN_URL.concat(`${uri}/${thumb}`).concat(path);
+    return process.env.CDN_URL.concat(`/${uri}/${thumb}`).concat(path);
   };
   const formatImageOrigin = path => {
     const { uri } = hardcodeReferType[refer_type_id];
-    return process.env.CDN_URL.concat(`${uri}/`).concat(path);
+    return process.env.CDN_URL.concat(`/${uri}/`).concat(path);
   };
 
   const setImageStyle = id => {

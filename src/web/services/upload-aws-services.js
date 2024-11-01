@@ -1,8 +1,8 @@
 import { getUploadAWSSuffix } from 'utils';
 import { useApi } from './api';
-const CDN_UPLOAD_URL = process.env.CDN_UPLOAD_URL;
+const CDN_URL = process.env.CDN_URL + '/';
 
-const usePrivateApi = () => useApi(CDN_UPLOAD_URL, true);
+const usePrivateApi = () => useApi(CDN_URL, true);
 
 export const uploadAWSServices = {
   uploadImg: (data, refer_type_id) => {
