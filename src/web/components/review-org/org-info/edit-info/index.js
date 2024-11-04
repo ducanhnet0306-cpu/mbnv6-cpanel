@@ -293,12 +293,14 @@ const EditOrgInfo = props => {
             )}
           </div>
 
-          <CustomButton
-            content="Cập nhật"
-            type="submit"
-            loading={loading}
-            disabled={disabledSubmit || !hasEditRole}
-          />
+          {hasEditRole && (
+            <CustomButton
+              content="Cập nhật"
+              type="submit"
+              loading={loading}
+              disabled={disabledSubmit}
+            />
+          )}
         </Stack>
       </form>
     </Stack>

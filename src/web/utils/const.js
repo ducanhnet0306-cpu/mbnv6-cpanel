@@ -416,5 +416,5 @@ export const OrgRejectStatuses = [
   { label: 'Không duyệt', value: 'true' }
 ];
 
-/** maxlenth input lỗi Khác (30). */
-export const ReviewOrgOtherErrMaxLength = 30;
+/** maxlenth input lỗi Khác (200). */
+export const ReviewOrgOtherErrMaxLength = 200;
