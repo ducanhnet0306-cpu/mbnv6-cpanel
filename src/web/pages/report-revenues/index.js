@@ -235,14 +235,14 @@ const ReportRevenues = () => {
         minWidth: 90
       },
       {
-        id: 'convert_rate',
-        label: 'Số chuyển đổi',
+        id: 'org_commission_amount',
+        label: 'Xác minh DN',
         align: 'center',
         minWidth: 90
       },
       {
-        id: 'deposit_customers',
-        label: 'Số KH nạp',
+        id: 'convert_rate',
+        label: 'Số chuyển đổi',
         align: 'center',
         minWidth: 90
       },
@@ -282,14 +282,14 @@ const ReportRevenues = () => {
         minWidth: 90
       },
       {
-        id: 'convert_rate',
-        label: 'Số chuyển đổi',
+        id: 'org_commission_amount_total',
+        label: 'Tổng xác minh DN',
         align: 'center',
         minWidth: 90
       },
       {
-        id: 'deposit_customers',
-        label: 'Tổng KH nạp',
+        id: 'convert_rate',
+        label: 'Số chuyển đổi',
         align: 'center',
         minWidth: 90
       }
