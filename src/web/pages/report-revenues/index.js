@@ -289,13 +289,6 @@ const ReportRevenues = () => {
         minWidth: 90
       },
       {
-        id: 'amount_total',
-        type: CellTypes.Money,
-        label: 'Nạp từ nhân viên',
-        align: 'center',
-        minWidth: 90
-      },
-      {
         id: 'revenues_total',
         type: CellTypes.Money,
         label: 'Tổng nạp',
