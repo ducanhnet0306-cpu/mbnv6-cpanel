@@ -236,6 +236,7 @@ const ReportRevenues = () => {
       },
       {
         id: 'org_commission_amount',
+        type: CellTypes.Money,
         label: 'Xác minh DN',
         align: 'center',
         minWidth: 90
@@ -275,21 +276,29 @@ const ReportRevenues = () => {
     return [
       { id: 'type', label: '#', minWidth: 90 },
       {
-        id: 'revenues_total',
-        type: CellTypes.Money,
-        label: 'Tổng nạp',
-        align: 'center',
-        minWidth: 90
-      },
-      {
         id: 'org_commission_amount_total',
-        label: 'Tổng xác minh DN',
+        type: CellTypes.Money,
+        label: 'Xác minh DN',
         align: 'center',
         minWidth: 90
       },
       {
         id: 'convert_rate',
         label: 'Số chuyển đổi',
+        align: 'center',
+        minWidth: 90
+      },
+      {
+        id: 'amount_total',
+        type: CellTypes.Money,
+        label: 'Nạp từ NV',
+        align: 'center',
+        minWidth: 90
+      },
+      {
+        id: 'revenues_total',
+        type: CellTypes.Money,
+        label: 'Tổng nạp',
         align: 'center',
         minWidth: 90
       }
