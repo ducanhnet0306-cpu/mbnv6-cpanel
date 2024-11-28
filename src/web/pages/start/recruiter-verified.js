@@ -78,10 +78,7 @@ const TextStyled = styled.span`
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
-`;
-
-const TagStyled = styled.span`
-  color: #1976d2;
+  ${props => props.hasUrl && `color: #1976d2;`}
 `;
 
 const RecruiterVerified = () => {
@@ -397,26 +394,18 @@ const RecruiterVerified = () => {
   ];
 
   const columnsOrganization = [
-    { id: 'index', label: 'STT', width: 70 },
+    { id: 'index', label: 'STT', width: 50 },
     {
       id: 'tax_code',
       label: 'Mã số thuế',
-      minWidth: 150,
+      width: 150,
       align: 'center'
     },
     {
       id: 'org_name',
-      label: 'Tên công ty',
+      label: 'Tên doanh nghiệp',
       minWidth: 300,
-      width: 300,
-      render: ({ org_name }) => (
-        <TextStyled noWrap={true}>{org_name}</TextStyled>
-      )
-    },
-    {
-      id: 'org_url',
-      label: 'Website công ty',
-      minWidth: 300,
+      width: 400,
       render: row => {
         let url = row?.org_url;
         if (row?.org_url && !url.startsWith('https')) {
@@ -424,12 +413,14 @@ const RecruiterVerified = () => {
         }
         return (
           <>
-            {row.org_url && (
+            {row.org_url ? (
               <Link href={url}>
                 <a target="_blank">
-                  <TagStyled>{row.org_url}</TagStyled>
+                  <TextStyled hasUrl={true}>{row.org_name}</TextStyled>
                 </a>
               </Link>
+            ) : (
+              <TextStyled noWrap={true}>{row.org_name}</TextStyled>
             )}
           </>
         );
@@ -509,7 +500,7 @@ const RecruiterVerified = () => {
           setModal={setModalList}
           title="Danh sách Doanh nghiệp"
           renderContent={contentModalOrgList()}
-          width={isMobile ? 500 : 900}
+          width={800}
           typeScroll="paper"
         />
       )}
