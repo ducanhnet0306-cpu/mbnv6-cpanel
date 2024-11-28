@@ -206,9 +206,15 @@ const RecruiterVerified = () => {
   };
 
   const handleDownload = () => {
-    const values = getValues();
+    let values = getValues();
     const start_date = formatDateTime(values.start_date, dateStatisticFormat);
     const end_date = formatDateTime(values.end_date, dateStatisticFormat);
+
+    values = {
+      ...values,
+      manage_id: values?.manage_data?.manage_id,
+      manage_group_id: values?.manage_data?.manage_group_id
+    };
 
     downloadLink(
       IDENTITY_API_URL +
