@@ -135,7 +135,7 @@ const RecruiterVerified = () => {
   const pushToBrowser = params => {
     router.push(
       {
-        pathname: '/start/recruiter-verified',
+        pathname: '/statistics/recruiter-verified',
         hash: stringify(params)
       },
       undefined,
