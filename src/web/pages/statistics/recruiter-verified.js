@@ -383,7 +383,7 @@ const RecruiterVerified = () => {
     },
     {
       id: 'level_3_quantity',
-      label: 'Tài khoản xác thực cấp 2',
+      label: 'Tài khoản xác thực cấp 3',
       align: 'center',
       minWidth: 90,
       render: row => {
