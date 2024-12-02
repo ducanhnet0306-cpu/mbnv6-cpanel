@@ -338,11 +338,11 @@ const RecruiterVerified = () => {
         }
       })))(),
     {
-      id: 'total',
-      label: 'Tổng tài khoản',
+      id: 'sum_quantity_total',
+      label: 'Tổng tài khoản xác thực',
       minWidth: 70,
       align: 'center',
-      render: row => <div>{formatOnlyNumber(row?.total ?? 0)}</div>
+      render: row => <div>{formatOnlyNumber(row?.sum_quantity_total ?? 0)}</div>
     }
   ];
 
@@ -429,12 +429,11 @@ const RecruiterVerified = () => {
   ];
 
   const renderTableTotal = useMemo(() => {
-    const { totals, total } = recruiterVerifiedList;
+    const { totals } = recruiterVerifiedList;
     const rowsTotal = [
       {
         ...totals,
-        total_type: 'Số lượng',
-        total: total
+        total_type: 'Số lượng'
       }
     ];
     return (
