@@ -1,11 +1,4 @@
-import {
-  Button,
-  Checkbox,
-  FormControl,
-  FormControlLabel,
-  Stack,
-  Typography
-} from '@mui/material';
+import { Button, FormControl, Stack, Typography } from '@mui/material';
 import {
   BackdropLoading,
   CollapseList,
@@ -22,9 +15,10 @@ import { useRouter } from 'next/router';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import {
+  CellTypes,
   DATE_RANGE_TYPES,
   dateOnlyFormat,
-  dateStatisticFormat,
+  formatCurrency,
   formatDateTime,
   formatOnlyNumber,
   MSG_TYPES
@@ -35,12 +29,8 @@ import { toast } from 'react-toastify';
 import V2Dialog from 'components/v2/common/dialog';
 import styled from 'styled-components';
 import Link from 'next/link';
-import FileDownloadIcon from '@mui/icons-material/FileDownload';
-import { downloadLink } from 'utils/download';
 
-const IDENTITY_API_URL = process.env.MBNV6_API_URL + '/identity/v1/';
-
-const BC = [{ label: 'Thống kê xác minh doanh nghiệp' }];
+const BC = [{ label: 'Lịch sử thưởng xác minh doanh nghiệp' }];
 
 const defaultLimit = 20;
 const defaultSize = 'small';
@@ -55,7 +45,6 @@ const defaultDateRange = {
 const defaultValues = {
   offset: 0,
   limit: defaultLimit,
-  is_approved: false,
   manage_data: { type: 0, manage_id: NaN, manage_group_id: NaN },
   key_date: defaultDateRange.keyDate,
   start_date: defaultDateRange.beginDate,
@@ -63,8 +52,8 @@ const defaultValues = {
 };
 
 const LevelValues = [
-  { id: 102, level: 2, label: 'Tài khoản xác thực cấp 2' },
-  { id: 103, level: 3, label: 'Tài khoản xác thực cấp 3' }
+  { id: 102, level: 2, label: 'DN cấp 2', label_amount: 'Tiền thưởng cấp 2' },
+  { id: 103, level: 3, label: 'DN cấp 3', label_amount: 'Tiền thưởng cấp 3' }
 ];
 
 const defaultList = {
@@ -157,8 +146,7 @@ const RecruiterVerified = () => {
           type: paramsPath?.manage_type,
           manage_id: paramsPath?.manage_id,
           manage_group_id: paramsPath?.manage_group_id
-        },
-        is_approved: paramsPath.is_approved == 'true' ? true : false
+        }
       };
       reset({ ...params });
       fetchData(params, paramsPath.offset, defaultLimit);
@@ -183,7 +171,10 @@ const RecruiterVerified = () => {
         ...item,
         index: params.offset + index + 1
       }));
-      setRecruiterVerifiedList({ ...dataResp, items: listTemp });
+      setRecruiterVerifiedList({
+        ...dataResp,
+        items: listTemp
+      });
     } else {
       toast(resp.response?.message, { type: MSG_TYPES.ERROR });
       setRecruiterVerifiedList(defaultList);
@@ -202,57 +193,21 @@ const RecruiterVerified = () => {
     }
   };
 
-  const handleDownload = () => {
-    let values = getValues();
-    const start_date = formatDateTime(values.start_date, dateStatisticFormat);
-    const end_date = formatDateTime(values.end_date, dateStatisticFormat);
-
-    values = {
-      ...values,
-      manage_id: values?.manage_data?.manage_id,
-      manage_group_id: values?.manage_data?.manage_group_id
-    };
-
-    downloadLink(
-      IDENTITY_API_URL +
-        'exports/recruiter-verified-statistics?' +
-        stringify(values),
-      'Danh sách thống kê xác minh doanh nghiệp [từ ' +
-        start_date +
-        ' đến ' +
-        end_date +
-        '].xlsx'
-    );
-  };
-
   const renderFilter = () => {
     return (
       <Box fullWidth>
         <form onSubmit={handleSubmit(onSubmit)}>
-          <Stack gap={2}>
-            <Stack gap={2} direction="row" flexWrap="wrap">
-              <NVCSSelection
-                value={watch('manage_data')}
-                onChange={v => setValue('manage_data', v)}
-                size={defaultSize}
-                spacing={isMobile ? 1 : 2}
-                direction={isMobile ? 'column' : 'row'}
-                managerTypeSx={!isMobile ? defaultSx : defaultSxMax}
-                managerSx={!isMobile ? defaultSx : defaultSxMax}
-                managerGroupSx={!isMobile ? defaultSx : defaultSxMax}
-              />
-              <FormControlLabel
-                label="Được thưởng"
-                control={
-                  <Checkbox
-                    checked={watch('is_approved')}
-                    onChange={v => {
-                      setValue('is_approved', v.target.checked);
-                    }}
-                  />
-                }
-              />
-            </Stack>
+          <Stack gap={2} flexWrap="wrap">
+            <NVCSSelection
+              value={watch('manage_data')}
+              onChange={v => setValue('manage_data', v)}
+              size={defaultSize}
+              spacing={isMobile ? 1 : 2}
+              direction={isMobile ? 'column' : 'row'}
+              managerTypeSx={!isMobile ? defaultSx : defaultSxMax}
+              managerSx={!isMobile ? defaultSx : defaultSxMax}
+              managerGroupSx={!isMobile ? defaultSx : defaultSxMax}
+            />
 
             <Stack gap={2} direction="row" flexWrap="wrap">
               <FormControl>
@@ -276,13 +231,6 @@ const RecruiterVerified = () => {
                 theme="buttonSearchSm"
                 showOnlyStartIcon={isMobile}
               />
-
-              <CustomButton
-                width={70}
-                onClick={handleDownload}
-                disabled={recruiterVerifiedList.items.length <= 0}
-                content={<FileDownloadIcon />}
-              />
             </Stack>
           </Stack>
         </form>
@@ -292,15 +240,14 @@ const RecruiterVerified = () => {
 
   const RowTotalLevel = ({ row, total, level }) => {
     const { user_id } = row;
-    const { start_date, end_date, is_approved } = getValues();
+    const { start_date, end_date } = getValues();
 
     const handleModalLevel = async () => {
       const params = {
         user_id,
         level,
         start_date,
-        end_date,
-        is_approved
+        end_date
       };
       await getOrgListApi(params);
     };
@@ -325,26 +272,55 @@ const RecruiterVerified = () => {
     );
   };
 
+  const RenderRowTableTotal = (item, index) => ({
+    id: index,
+    label: item.label,
+    align: 'right',
+    width: 300,
+    render: row => {
+      const value = `level_${item.level}_quantity_total`;
+      return <div>{formatOnlyNumber(row[value] ?? 0)}</div>;
+    }
+  });
+
+  const RenderRowTableTotalAmount = (item, index) => ({
+    id: index,
+    label: item.label_amount,
+    minWidth: 200,
+    align: 'right',
+    render: row => {
+      const value = `level_${item.level}_amount_total`;
+      return <div>{formatCurrency(row[value] ?? 0)}</div>;
+    }
+  });
+
   const columnsTotal = [
-    { id: 'total_type', label: '#', minWidth: 50 },
-    ...(() =>
-      LevelValues.map((item, index) => ({
-        id: index,
-        label: item.label,
-        align: 'center',
-        render: row => {
-          const value = `level_${item.level}_quantity_total`;
-          return <div>{formatOnlyNumber(row[value] ?? 0)}</div>;
-        }
-      })))(),
+    { id: 'total_type', label: '#', width: 150 },
+    { ...RenderRowTableTotal(LevelValues[0], 0) },
+    { ...RenderRowTableTotalAmount(LevelValues[0], 0) },
+
+    { ...RenderRowTableTotal(LevelValues[1], 1) },
+    { ...RenderRowTableTotalAmount(LevelValues[1], 1) },
     {
-      id: 'sum_quantity_total',
-      label: 'Tổng tài khoản xác thực',
-      minWidth: 70,
-      align: 'center',
-      render: row => <div>{formatOnlyNumber(row?.sum_quantity_total ?? 0)}</div>
+      id: 'sum_amount_total',
+      label: 'Tổng tiền thưởng',
+      minWidth: 200,
+      width: 300,
+      align: 'right',
+      render: row => <div>{formatCurrency(row?.sum_amount_total ?? 0)}</div>
     }
   ];
+
+  const RenderRowListingAmount = (item, index) => ({
+    id: index,
+    label: item.label_amount,
+    align: 'right',
+    width: 200,
+    render: row => {
+      const value = `level_${item.level}_amount`;
+      return <div>{formatCurrency(row[value] ?? 0)}</div>;
+    }
+  });
 
   const columns = [
     { id: 'index', label: 'STT', width: 50 },
@@ -372,24 +348,32 @@ const RecruiterVerified = () => {
     },
     {
       id: 'level_2_quantity',
-      label: 'Tài khoản xác thực cấp 2',
-      align: 'center',
-      minWidth: 90,
+      label: 'DN cấp 2',
+      align: 'right',
+      width: 100,
       render: row => {
         const total = row.level_2_quantity;
-
         return <RowTotalLevel row={row} total={total} level={2} />;
       }
     },
+    { ...RenderRowListingAmount(LevelValues[0], 0) },
     {
       id: 'level_3_quantity',
-      label: 'Tài khoản xác thực cấp 3',
-      align: 'center',
-      minWidth: 90,
+      label: 'DN cấp 3',
+      align: 'right',
+      width: 150,
       render: row => {
         const total = row.level_3_quantity;
         return <RowTotalLevel row={row} total={total} level={3} />;
       }
+    },
+    { ...RenderRowListingAmount(LevelValues[1], 1) },
+    {
+      id: 'sum_amount',
+      label: 'Tổng tiền thưởng',
+      width: 200,
+      align: 'right',
+      render: row => <div>{formatCurrency(row?.sum_amount ?? 0)}</div>
     }
   ];
 
@@ -408,7 +392,10 @@ const RecruiterVerified = () => {
       width: 400,
       render: row => {
         let url = row?.org_url;
-        if (row?.org_url && !url.startsWith('https')) {
+        if (
+          row?.org_url &&
+          (!url.startsWith('https') || !url.startsWith('http'))
+        ) {
           url = `https://${url}`;
         }
         return (
@@ -425,6 +412,12 @@ const RecruiterVerified = () => {
           </>
         );
       }
+    },
+    {
+      id: 'created',
+      label: 'Thời gian duyệt',
+      minWidth: 170,
+      type: CellTypes.DateTime
     }
   ];
 
@@ -480,7 +473,7 @@ const RecruiterVerified = () => {
   };
 
   return (
-    <V2Page title="Thống kê xác minh doanh nghiệp">
+    <V2Page title={BC[0].label}>
       <Page BreadcrumbRender={<BreadCrumb options={BC} />}>
         <BackdropLoading loading={loading} />
         {renderFilter()}
