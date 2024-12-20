@@ -18,7 +18,6 @@ import { orgServices } from 'services';
 import {
   addIndex,
   apiHelper,
-  CellTypes,
   DATE_RANGE_TYPES,
   parseHashLocation
 } from 'utils';
@@ -64,8 +63,12 @@ const keywordTypes = [
 ];
 
 const reviewStatuses = [
-  { label: 'Chưa duyệt', value: 0 },
-  { label: 'Đã duyệt', value: 1 }
+  { label: 'Tất cả', value: -1 },
+  { label: 'Chờ duyệt xác minh', value: 0 },
+  { label: 'Đã duyệt cấp 2', value: 1 },
+  { label: 'Đã duyệt cấp 3', value: 2 },
+  { label: 'Đang chờ bổ sung', value: 3 },
+  { label: 'Đang chờ xác thực', value: 4 }
 ];
 
 const dateTypes = [
@@ -77,6 +80,13 @@ const defaultDateRange = {
   error: false,
   ...getDateRange(DATE_RANGE_TYPES.WEEK_CURRENT)
 };
+
+const excludeDateTypes = [
+  DATE_RANGE_TYPES.TOMORROW,
+  DATE_RANGE_TYPES.WEEK_AFTER,
+  DATE_RANGE_TYPES.SEVEN_DAYS_AFTER,
+  DATE_RANGE_TYPES.THIRTY_DAYS_AFTER
+];
 
 const defaultValues = {
   keyword_type: keywordTypes[0].value,
@@ -273,6 +283,7 @@ const ReviewOrgs = () => {
                 value={dateRange}
                 onChange={setDateRange}
                 {...inputConfig.sx}
+                excludeOptions={excludeDateTypes}
               />
             </FormControl>
 

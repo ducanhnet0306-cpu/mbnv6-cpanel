@@ -17,7 +17,7 @@
 //  />
 //////////////////////////////////////////////////////////////////////////////////////////
 import { DatePicker } from '@mui/lab';
-import { React, useState, useEffect } from 'react';
+import { React, useState, useEffect, useMemo } from 'react';
 import {
   resetTime,
   defaultDateFormat,
@@ -199,7 +199,15 @@ const defaultError = {
 };
 
 const DateFilterForm = props => {
-  const { spacing, direction, size, sx, disabled, isFormatDateTime } = props;
+  const {
+    spacing,
+    direction,
+    size,
+    sx,
+    disabled,
+    isFormatDateTime,
+    excludeOptions
+  } = props;
   const width = { width: props.width };
 
   const [key, setKey] = useState(
@@ -384,6 +392,14 @@ const DateFilterForm = props => {
     return false;
   };
 
+  const renderDateOptions = useMemo(() => {
+    if (excludeOptions?.length > 0) {
+      return dateOptions.filter(item => !excludeOptions.includes(item.key));
+    }
+
+    return dateOptions;
+  }, [excludeOptions]);
+
   const render = () => {
     return (
       <Stack direction={direction} gap={spacing} flexWrap="wrap">
@@ -399,7 +415,7 @@ const DateFilterForm = props => {
             sx={sx}
             style={width}
           >
-            {dateOptions.map(option => (
+            {renderDateOptions.map(option => (
               <MenuItem key={option.key} value={option.key}>
                 {option.text}
               </MenuItem>
@@ -454,7 +470,8 @@ DateFilterForm.defaultProps = {
   size: 'small',
   disabled: false,
   gap: 2,
-  flexWrap: 'wrap'
+  flexWrap: 'wrap',
+  excludeOptions: []
 };
 
 export { DateFilterForm };
