@@ -156,16 +156,15 @@ const LocationMappings = () => {
         setValue('has_city', has_city);
         setValue('has_district', has_district);
 
-        if (has_city && cities.length === 0) {
+        if (has_city) {
           getCities(from_site_id);
-        }
-
-        if (city_id > 0 && has_district) {
-          getDistricts(from_site_id, city_id);
+          setValue('city_id', 0);
+          setValue('district_id', 0);
+          setDistricts([]);
         }
       }
     }
-  }, [location_type_id, from_site_id, city_id, locationTypes]);
+  }, [location_type_id, from_site_id, locationTypes]);
 
   const getCities = async site_id => {
     const getCitiesResp = await locationService.getCities({ site_id });
@@ -263,6 +262,11 @@ const LocationMappings = () => {
   const onCityChange = city_id => {
     setValue('city_id', city_id || 0);
     setValue('district_id', 0);
+    setDistricts([]);
+
+    if (city_id > 0 && has_district) {
+      getDistricts(from_site_id, city_id);
+    }
   };
 
   const columns = [
