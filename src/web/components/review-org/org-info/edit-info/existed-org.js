@@ -562,233 +562,227 @@ const ExistedOrg = forwardRef((props, ref) => {
   };
 
   return (
-    <Stack spacing={2}>
-      <Typography variant="h5" sx={{ fontWeight: 700 }}>
-        Thông tin doanh nghiệp
-      </Typography>
+    <form onSubmit={handleSubmit(onSubmit)}>
+      <Stack spacing={3}>
+        <Stack spacing={4} direction="row">
+          <Column>
+            <Typography variant="h6" sx={{ fontWeight: 700 }}>
+              Doanh nghiệp đã có
+            </Typography>
+          </Column>
 
-      <form onSubmit={handleSubmit(onSubmit)}>
-        <Stack spacing={3}>
-          <Stack spacing={4} direction="row">
-            <Column>
-              <Typography variant="h6" sx={{ fontWeight: 700 }}>
-                Doanh nghiệp đã có
-              </Typography>
-            </Column>
-
-            <Column>
-              <Typography variant="h6" sx={{ fontWeight: 700 }}>
-                Doanh nghiệp trùng lặp
-              </Typography>
-            </Column>
-          </Stack>
-
-          <Stack spacing={4} direction="row">
-            <Column>
-              {renderTextInput({
-                originData: existedOrg,
-                name: fieldNames.tax_code,
-                label: 'Mã số thuế doanh nghiệp',
-                required: true,
-                isSelected: isLeftChecked(fieldNames.tax_code),
-                onSelect: onSelectLeft
-              })}
-            </Column>
-
-            <Column>
-              {renderTextInput({
-                originData: newOrg,
-                name: fieldNames.tax_code,
-                label: 'Mã số thuế doanh nghiệp',
-                required: true,
-                isSelected: isRightChecked(fieldNames.tax_code),
-                onSelect: onSelectRight,
-                isNewOrg: true
-              })}
-            </Column>
-          </Stack>
-
-          <Stack spacing={4} direction="row">
-            <Column>
-              {renderTextInput({
-                originData: existedOrg,
-                name: fieldNames.name,
-                label: 'Tên doanh nghiệp',
-                required: true,
-                isSelected: isLeftChecked(fieldNames.name),
-                onSelect: onSelectLeft
-              })}
-            </Column>
-
-            <Column>
-              {renderTextInput({
-                originData: newOrg,
-                name: fieldNames.name,
-                label: 'Tên doanh nghiệp',
-                required: true,
-                isSelected: isRightChecked(fieldNames.name),
-                onSelect: onSelectRight,
-                isNewOrg: true
-              })}
-            </Column>
-          </Stack>
-
-          <Stack spacing={4} direction="row">
-            <Column>
-              {renderSelect({
-                originData: existedOrg,
-                name: fieldNames.org_size,
-                label: 'Quy mô',
-                required: true,
-                options: jobConfig.org_sizes,
-                isSelected: isLeftChecked(fieldNames.org_size),
-                onSelect: onSelectLeft
-              })}
-            </Column>
-
-            <Column>
-              {renderSelect({
-                originData: newOrg,
-                name: fieldNames.org_size,
-                label: 'Quy mô',
-                required: true,
-                options: jobConfig.org_sizes,
-                isSelected: isRightChecked(fieldNames.org_size),
-                onSelect: onSelectRight,
-                isNewOrg: true
-              })}
-            </Column>
-          </Stack>
-
-          <Stack spacing={4} direction="row">
-            <Column>
-              {renderMultiSelect({
-                originData: existedOrg,
-                name: fieldNames.industry_ids,
-                label: 'Lĩnh vực kinh doanh',
-                required: true,
-                options: jobConfig.org_industries,
-                isSelected: isLeftChecked(fieldNames.industry_ids),
-                onSelect: onSelectLeft
-              })}
-            </Column>
-
-            <Column>
-              {renderMultiSelect({
-                originData: newOrg,
-                name: fieldNames.industry_ids,
-                label: 'Lĩnh vực kinh doanh',
-                required: true,
-                options: jobConfig.org_industries,
-                isSelected: isRightChecked(fieldNames.industry_ids),
-                onSelect: onSelectRight,
-                isNewOrg: true
-              })}
-            </Column>
-          </Stack>
-
-          <Stack spacing={4} direction="row">
-            <Column>
-              {renderTextInput({
-                originData: existedOrg,
-                name: fieldNames.address,
-                label: 'Địa chỉ',
-                required: true,
-                isSelected: isLeftChecked(fieldNames.address),
-                onSelect: onSelectLeft
-              })}
-            </Column>
-
-            <Column>
-              {renderTextInput({
-                originData: newOrg,
-                name: fieldNames.address,
-                label: 'Địa chỉ',
-                required: true,
-                isSelected: isRightChecked(fieldNames.address),
-                onSelect: onSelectRight,
-                isNewOrg: true
-              })}
-            </Column>
-          </Stack>
-
-          <Stack spacing={4} direction="row">
-            <Column>
-              {renderTextInput({
-                originData: existedOrg,
-                name: fieldNames.site_url,
-                label: 'Website',
-                required: false,
-                isSelected: isLeftChecked(fieldNames.site_url),
-                onSelect: onSelectLeft
-              })}
-            </Column>
-
-            <Column>
-              {renderTextInput({
-                originData: newOrg,
-                name: fieldNames.site_url,
-                label: 'Website',
-                required: false,
-                isSelected: isRightChecked(fieldNames.site_url),
-                onSelect: onSelectRight,
-                isNewOrg: true
-              })}
-            </Column>
-          </Stack>
-
-          <Stack spacing={4} direction="row">
-            <Column>
-              {renderTextArea({
-                originData: existedOrg,
-                name: fieldNames.about,
-                label: 'Mô tả về doanh nghiệp',
-                required: false,
-                isSelected: isLeftChecked(fieldNames.about),
-                onSelect: onSelectLeft
-              })}
-            </Column>
-
-            <Column>
-              {renderTextArea({
-                originData: newOrg,
-                name: fieldNames.about,
-                label: 'Mô tả về doanh nghiệp',
-                required: false,
-                isSelected: isRightChecked(fieldNames.about),
-                onSelect: onSelectRight,
-                isNewOrg: true
-              })}
-            </Column>
-          </Stack>
-
-          <Stack spacing={4} direction="row">
-            <Column>
-              {renderLogo({
-                originData: existedOrg,
-                name: fieldNames.logo,
-                isSelected: isLeftChecked(fieldNames.logo),
-                onSelect: onSelectLeft
-              })}
-            </Column>
-
-            <Column>
-              {renderLogo({
-                originData: newOrg,
-                name: fieldNames.logo,
-                isSelected: isRightChecked(fieldNames.logo),
-                onSelect: onSelectRight,
-                isNewOrg: true
-              })}
-            </Column>
-          </Stack>
-
-          <button type="submit" hidden>
-            hidden submit button
-          </button>
+          <Column>
+            <Typography variant="h6" sx={{ fontWeight: 700 }}>
+              Doanh nghiệp trùng lặp
+            </Typography>
+          </Column>
         </Stack>
-      </form>
-    </Stack>
+
+        <Stack spacing={4} direction="row">
+          <Column>
+            {renderTextInput({
+              originData: existedOrg,
+              name: fieldNames.tax_code,
+              label: 'Mã số thuế doanh nghiệp',
+              required: true,
+              isSelected: isLeftChecked(fieldNames.tax_code),
+              onSelect: onSelectLeft
+            })}
+          </Column>
+
+          <Column>
+            {renderTextInput({
+              originData: newOrg,
+              name: fieldNames.tax_code,
+              label: 'Mã số thuế doanh nghiệp',
+              required: true,
+              isSelected: isRightChecked(fieldNames.tax_code),
+              onSelect: onSelectRight,
+              isNewOrg: true
+            })}
+          </Column>
+        </Stack>
+
+        <Stack spacing={4} direction="row">
+          <Column>
+            {renderTextInput({
+              originData: existedOrg,
+              name: fieldNames.name,
+              label: 'Tên doanh nghiệp',
+              required: true,
+              isSelected: isLeftChecked(fieldNames.name),
+              onSelect: onSelectLeft
+            })}
+          </Column>
+
+          <Column>
+            {renderTextInput({
+              originData: newOrg,
+              name: fieldNames.name,
+              label: 'Tên doanh nghiệp',
+              required: true,
+              isSelected: isRightChecked(fieldNames.name),
+              onSelect: onSelectRight,
+              isNewOrg: true
+            })}
+          </Column>
+        </Stack>
+
+        <Stack spacing={4} direction="row">
+          <Column>
+            {renderSelect({
+              originData: existedOrg,
+              name: fieldNames.org_size,
+              label: 'Quy mô',
+              required: true,
+              options: jobConfig.org_sizes,
+              isSelected: isLeftChecked(fieldNames.org_size),
+              onSelect: onSelectLeft
+            })}
+          </Column>
+
+          <Column>
+            {renderSelect({
+              originData: newOrg,
+              name: fieldNames.org_size,
+              label: 'Quy mô',
+              required: true,
+              options: jobConfig.org_sizes,
+              isSelected: isRightChecked(fieldNames.org_size),
+              onSelect: onSelectRight,
+              isNewOrg: true
+            })}
+          </Column>
+        </Stack>
+
+        <Stack spacing={4} direction="row">
+          <Column>
+            {renderMultiSelect({
+              originData: existedOrg,
+              name: fieldNames.industry_ids,
+              label: 'Lĩnh vực kinh doanh',
+              required: true,
+              options: jobConfig.org_industries,
+              isSelected: isLeftChecked(fieldNames.industry_ids),
+              onSelect: onSelectLeft
+            })}
+          </Column>
+
+          <Column>
+            {renderMultiSelect({
+              originData: newOrg,
+              name: fieldNames.industry_ids,
+              label: 'Lĩnh vực kinh doanh',
+              required: true,
+              options: jobConfig.org_industries,
+              isSelected: isRightChecked(fieldNames.industry_ids),
+              onSelect: onSelectRight,
+              isNewOrg: true
+            })}
+          </Column>
+        </Stack>
+
+        <Stack spacing={4} direction="row">
+          <Column>
+            {renderTextInput({
+              originData: existedOrg,
+              name: fieldNames.address,
+              label: 'Địa chỉ',
+              required: true,
+              isSelected: isLeftChecked(fieldNames.address),
+              onSelect: onSelectLeft
+            })}
+          </Column>
+
+          <Column>
+            {renderTextInput({
+              originData: newOrg,
+              name: fieldNames.address,
+              label: 'Địa chỉ',
+              required: true,
+              isSelected: isRightChecked(fieldNames.address),
+              onSelect: onSelectRight,
+              isNewOrg: true
+            })}
+          </Column>
+        </Stack>
+
+        <Stack spacing={4} direction="row">
+          <Column>
+            {renderTextInput({
+              originData: existedOrg,
+              name: fieldNames.site_url,
+              label: 'Website',
+              required: false,
+              isSelected: isLeftChecked(fieldNames.site_url),
+              onSelect: onSelectLeft
+            })}
+          </Column>
+
+          <Column>
+            {renderTextInput({
+              originData: newOrg,
+              name: fieldNames.site_url,
+              label: 'Website',
+              required: false,
+              isSelected: isRightChecked(fieldNames.site_url),
+              onSelect: onSelectRight,
+              isNewOrg: true
+            })}
+          </Column>
+        </Stack>
+
+        <Stack spacing={4} direction="row">
+          <Column>
+            {renderTextArea({
+              originData: existedOrg,
+              name: fieldNames.about,
+              label: 'Mô tả về doanh nghiệp',
+              required: false,
+              isSelected: isLeftChecked(fieldNames.about),
+              onSelect: onSelectLeft
+            })}
+          </Column>
+
+          <Column>
+            {renderTextArea({
+              originData: newOrg,
+              name: fieldNames.about,
+              label: 'Mô tả về doanh nghiệp',
+              required: false,
+              isSelected: isRightChecked(fieldNames.about),
+              onSelect: onSelectRight,
+              isNewOrg: true
+            })}
+          </Column>
+        </Stack>
+
+        <Stack spacing={4} direction="row">
+          <Column>
+            {renderLogo({
+              originData: existedOrg,
+              name: fieldNames.logo,
+              isSelected: isLeftChecked(fieldNames.logo),
+              onSelect: onSelectLeft
+            })}
+          </Column>
+
+          <Column>
+            {renderLogo({
+              originData: newOrg,
+              name: fieldNames.logo,
+              isSelected: isRightChecked(fieldNames.logo),
+              onSelect: onSelectRight,
+              isNewOrg: true
+            })}
+          </Column>
+        </Stack>
+
+        <button type="submit" hidden>
+          hidden submit button
+        </button>
+      </Stack>
+    </form>
   );
 });
 

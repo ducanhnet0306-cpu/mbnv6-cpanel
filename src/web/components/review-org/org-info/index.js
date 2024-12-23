@@ -1,12 +1,18 @@
 import EditOrgInfo from './edit-info';
 import ViewOrgInfo from './view-info';
-import { useEffect, useState } from 'react';
-import { WhiteBox } from '../style';
+import { forwardRef, useEffect, useState } from 'react';
+import { EditLink, WhiteBox } from '../style';
+import { Chip, Stack, Typography } from '@mui/material';
+import { useSelector } from 'react-redux';
+import { getOrgBlockStatus } from '..';
 
 /** Chuyển qua form edit khi chưa được Đồng ý duyệt. */
 const isFormEdit = org => !(org.is_rejected === false);
 
-const OrgInfo = ({ rejectErrors = [], data = {}, onSubmit }) => {
+const OrgInfo = forwardRef((props, ref) => {
+  const { rejectErrors = [], data = {} } = props;
+  const { self } = useSelector(state => state.user);
+
   const [isEdit, setIsEdit] = useState(isFormEdit(data.org));
 
   useEffect(() => {
@@ -15,19 +21,42 @@ const OrgInfo = ({ rejectErrors = [], data = {}, onSubmit }) => {
     }
   }, [data]);
 
+  const onEdit = () => setIsEdit(true);
+
+  const orgStatus = getOrgBlockStatus(data?.org);
+
+  const hasEditRole = self?.is_operator === true;
+
   return (
     <WhiteBox>
-      {isEdit ? (
-        <EditOrgInfo
-          data={data}
-          onSubmit={onSubmit}
-          rejectErrors={rejectErrors}
-        />
-      ) : (
-        <ViewOrgInfo data={data} onEdit={() => setIsEdit(true)} />
-      )}
+      <Stack spacing={2}>
+        <Stack direction="row" spacing={1} alignItems="center">
+          <Typography variant="h5" sx={{ fontWeight: 700 }}>
+            Thông tin doanh nghiệp
+          </Typography>
+
+          {orgStatus && (
+            <Chip
+              label={orgStatus.name}
+              sx={{ backgroundColor: orgStatus.bgrColor, color: '#fff' }}
+            />
+          )}
+
+          {hasEditRole && !isEdit && (
+            <EditLink onClick={onEdit}>Duyệt lại</EditLink>
+          )}
+        </Stack>
+
+        {isEdit ? (
+          <EditOrgInfo data={data} ref={ref} rejectErrors={rejectErrors} />
+        ) : (
+          <ViewOrgInfo data={data} />
+        )}
+      </Stack>
     </WhiteBox>
   );
-};
+});
+
+OrgInfo.displayName = 'OrgInfo';
 
 export default OrgInfo;

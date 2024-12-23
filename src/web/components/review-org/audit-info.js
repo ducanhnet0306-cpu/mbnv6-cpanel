@@ -40,7 +40,7 @@ const StyledBox = styled(WhiteBox)`
   `}
 `;
 
-const AuditInfo = ({ data, onSubmitReview, onGetNext }) => {
+const AuditInfo = ({ data, onSubmit, onGetNext }) => {
   const { log = [] } = data;
 
   const { self } = useSelector(state => state.user);
@@ -69,7 +69,7 @@ const AuditInfo = ({ data, onSubmitReview, onGetNext }) => {
             <>
               <CustomButton
                 content="Lưu thông tin"
-                onClick={onSubmitReview}
+                onClick={onSubmit}
                 sx={submitBtnSx}
               />
               <CustomButton

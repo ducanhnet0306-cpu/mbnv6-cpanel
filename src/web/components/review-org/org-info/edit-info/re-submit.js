@@ -470,65 +470,59 @@ const ReSubmit = forwardRef((props, ref) => {
   };
 
   return (
-    <Stack spacing={2}>
-      <Typography variant="h5" sx={{ fontWeight: 700 }}>
-        Thông tin doanh nghiệp
-      </Typography>
+    <form onSubmit={handleSubmit(onSubmit)}>
+      <Stack spacing={3}>
+        {renderTextInput({
+          name: fieldNames.tax_code,
+          label: 'Mã số thuế doanh nghiệp',
+          required: true
+        })}
 
-      <form onSubmit={handleSubmit(onSubmit)}>
-        <Stack spacing={3}>
-          {renderTextInput({
-            name: fieldNames.tax_code,
-            label: 'Mã số thuế doanh nghiệp',
-            required: true
-          })}
+        {renderTextInput({
+          name: fieldNames.name,
+          label: 'Tên doanh nghiệp',
+          required: true
+        })}
 
-          {renderTextInput({
-            name: fieldNames.name,
-            label: 'Tên doanh nghiệp',
-            required: true
-          })}
+        {renderSelect({
+          name: fieldNames.org_size,
+          label: 'Quy mô',
+          required: true,
+          options: jobConfig.org_sizes
+        })}
 
-          {renderSelect({
-            name: fieldNames.org_size,
-            label: 'Quy mô',
-            required: true,
-            options: jobConfig.org_sizes
-          })}
+        {renderMultiSelect({
+          name: fieldNames.industry_ids,
+          label: 'Lĩnh vực kinh doanh',
+          required: true,
+          options: jobConfig.org_industries
+        })}
 
-          {renderMultiSelect({
-            name: fieldNames.industry_ids,
-            label: 'Lĩnh vực kinh doanh',
-            required: true,
-            options: jobConfig.org_industries
-          })}
+        {renderTextInput({
+          name: fieldNames.address,
+          label: 'Địa chỉ',
+          required: true
+        })}
 
-          {renderTextInput({
-            name: fieldNames.address,
-            label: 'Địa chỉ',
-            required: true
-          })}
+        {renderTextInput({
+          name: fieldNames.site_url,
+          label: 'Website',
+          required: false
+        })}
 
-          {renderTextInput({
-            name: fieldNames.site_url,
-            label: 'Website',
-            required: false
-          })}
+        {renderTextArea({
+          name: fieldNames.about,
+          label: 'Mô tả thêm về doanh nghiệp của bạn',
+          required: false
+        })}
 
-          {renderTextArea({
-            name: fieldNames.about,
-            label: 'Mô tả thêm về doanh nghiệp của bạn',
-            required: false
-          })}
+        {renderLogo({ name: fieldNames.logo, label: 'Logo' })}
 
-          {renderLogo({ name: fieldNames.logo, label: 'Logo' })}
-
-          <button type="submit" hidden>
-            hidden submit button
-          </button>
-        </Stack>
-      </form>
-    </Stack>
+        <button type="submit" hidden>
+          hidden submit button
+        </button>
+      </Stack>
+    </form>
   );
 });
 

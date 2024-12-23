@@ -20,6 +20,23 @@ const breadcrumbs = [
   { label: 'Chi tiết' }
 ];
 
+export const getOrgBlockStatus = data => {
+  // Email.
+  if (data.is_verified === false) {
+    return { name: 'Đang chờ xác thực', bgrColor: '#FFC400' };
+  }
+
+  if ('is_rejected' in data) {
+    if (data.is_rejected) {
+      return { name: 'Đang chờ bổ sung', bgrColor: '#BF1D28' };
+    }
+
+    return { name: 'Đã duyệt', bgrColor: '#078959' };
+  }
+
+  return null;
+};
+
 const ReviewOrg = () => {
   const router = useRouter();
 
@@ -35,6 +52,7 @@ const ReviewOrg = () => {
 
   const [deletedFiles, setDeletedFiles] = useState([]);
 
+  const orgInfoRef = useRef(null);
   const attachmentRef = useRef(null);
   const emailRef = useRef(null);
 
@@ -78,25 +96,6 @@ const ReviewOrg = () => {
     setLoading(false);
   };
 
-  const onReviewInfo = async reviewData => {
-    if (!hasEditRole) {
-      toast.error('Bạn không có quyền sử dụng tính năng này');
-    }
-
-    const body = { ...reviewData, id: data.id };
-    const { success, response } = await apiHelper(
-      orgServices.submitReviewInfo,
-      body
-    );
-    if (success) {
-      getData(data.id);
-
-      if (response.success_response?.message) {
-        toast.success(response.success_response.message);
-      }
-    }
-  };
-
   const deleteFiles = async () => {
     if (deletedFiles.length > 0) {
       // Chỉ call api xóa, k cần check resp. Case xóa không được bỏ qua.
@@ -112,14 +111,26 @@ const ReviewOrg = () => {
     }
   };
 
-  const onSubmitReviewLevel = async () => {
+  const onSubmit = async () => {
     if (!hasEditRole) {
       toast.error('Bạn không có quyền sử dụng tính năng này');
+      return;
     }
 
-    if (!attachmentRef.current || !emailRef.current) {
-      console.error('Không tạo được ref attachment hoặc email');
+    if (!attachmentRef.current) {
+      console.error('Không tạo được ref attachment');
       return;
+    }
+
+    if (!emailRef.current) {
+      console.error('Không tạo được ref email');
+      return;
+    }
+
+    let isOrgInfoValid = true;
+    // Case view info sẽ k có ref và không cần validate.
+    if (orgInfoRef.current) {
+      isOrgInfoValid = await orgInfoRef.current.validateData();
     }
 
     const validateAttachmentTask = attachmentRef.current.validateData();
@@ -130,27 +141,19 @@ const ReviewOrg = () => {
       validateEmailTask
     ]);
 
-    let isDataValid = true;
-    let attachmentData = {};
-    let emailData = {};
-    if (isAttachmentValid) {
-      attachmentData = attachmentRef.current.getFormValues();
-    } else {
-      isDataValid = false;
-    }
-
-    if (isEmailValid) {
-      emailData = emailRef.current.getFormValues();
-    } else {
-      isDataValid = false;
-    }
+    const isDataValid = isOrgInfoValid && isAttachmentValid && isEmailValid;
 
     if (isDataValid) {
+      // Case view info sẽ dùng lại data.org, edit info lấy từ RHF.
+      const orgInfo = orgInfoRef.current?.getFormValues() || { org: data.org };
+      const attachmentData = attachmentRef.current.getFormValues();
+      const emailData = emailRef.current.getFormValues();
+
       await deleteFiles();
 
       // Xóa xong file mới tiến hành update.
-      const body = { ...attachmentData, ...emailData, id: data.id };
-      const { success } = await apiHelper(orgServices.submitReviewLevel, body, {
+      const body = { ...orgInfo, ...attachmentData, ...emailData, id: data.id };
+      const { success } = await apiHelper(orgServices.submitReviewOrg, body, {
         toastIfSuccess: true
       });
       if (success) {
@@ -226,8 +229,8 @@ const ReviewOrg = () => {
           <Stack spacing={3}>
             <OrgInfo
               data={data}
-              onSubmit={onReviewInfo}
               rejectErrors={infoRejectErrors || []}
+              ref={orgInfoRef}
             />
 
             <AttachmentInfo
@@ -243,11 +246,7 @@ const ReviewOrg = () => {
               ref={emailRef}
             />
 
-            <AuditInfo
-              data={data}
-              onSubmitReview={onSubmitReviewLevel}
-              onGetNext={onGetNext}
-            />
+            <AuditInfo data={data} onSubmit={onSubmit} onGetNext={onGetNext} />
           </Stack>
         )}
       </Page>

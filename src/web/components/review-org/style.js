@@ -12,3 +12,11 @@ export const WhiteBox = styled.div`
     border-radius: 8px;
   `}
 `;
+
+export const EditLink = styled.span`
+  margin-left: auto !important;
+  color: #084ab9;
+  text-decoration: underline;
+  cursor: pointer;
+  text-underline-offset: 3px;
+`;

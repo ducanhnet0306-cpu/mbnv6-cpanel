@@ -174,146 +174,140 @@ const NewOrg = forwardRef((props, ref) => {
   };
 
   return (
-    <Stack spacing={2}>
-      <Typography variant="h5" sx={{ fontWeight: 700 }}>
-        Thông tin doanh nghiệp
-      </Typography>
+    <form onSubmit={handleSubmit(onSubmit)}>
+      <Stack spacing={2} sx={{ width: '100%', maxWidth: '600px' }}>
+        <Controller
+          name="tax_code"
+          control={control}
+          render={({ field: { ref, ...restField } }) => (
+            <TextField
+              {...restField}
+              inputRef={ref}
+              label={
+                <>
+                  Mã số thuế doanh nghiệp
+                  <Asterisk />
+                </>
+              }
+              {...inputConfig}
+              error={!!errors.tax_code}
+              helperText={errors.tax_code?.message}
+              disabled={!hasEditRole}
+            />
+          )}
+        />
 
-      <form onSubmit={handleSubmit(onSubmit)}>
-        <Stack spacing={2} sx={{ width: '100%', maxWidth: '600px' }}>
-          <Controller
-            name="tax_code"
-            control={control}
-            render={({ field: { ref, ...restField } }) => (
-              <TextField
-                {...restField}
-                inputRef={ref}
-                label={
-                  <>
-                    Mã số thuế doanh nghiệp
-                    <Asterisk />
-                  </>
-                }
-                {...inputConfig}
-                error={!!errors.tax_code}
-                helperText={errors.tax_code?.message}
-                disabled={!hasEditRole}
-              />
+        <Controller
+          name="name"
+          control={control}
+          render={({ field: { ref, ...restField } }) => (
+            <TextField
+              {...restField}
+              inputRef={ref}
+              label={
+                <>
+                  Tên doanh nghiệp
+                  <Asterisk />
+                </>
+              }
+              {...inputConfig}
+              error={!!errors.name}
+              helperText={errors.name?.message}
+              disabled={!hasEditRole}
+            />
+          )}
+        />
+
+        <SelectFilter
+          label="Quy mô"
+          value={watch('org_size')}
+          onChange={v => setValue('org_size', v)}
+          dataSource={jobConfig.org_sizes || []}
+          attribute={{ label: 'name', value: 'id' }}
+          {...inputConfig}
+          error={!!errors.org_size}
+          errorMessage={errors.org_size?.message}
+          required
+          disabled={!hasEditRole}
+        />
+
+        {renderIndustries()}
+
+        <Controller
+          name="address"
+          control={control}
+          render={({ field: { ref, ...restField } }) => (
+            <TextField
+              {...restField}
+              inputRef={ref}
+              label={
+                <>
+                  Địa chỉ
+                  <Asterisk />
+                </>
+              }
+              {...inputConfig}
+              error={!!errors.address}
+              helperText={errors.address?.message}
+              disabled={!hasEditRole}
+            />
+          )}
+        />
+
+        <Controller
+          name="site_url"
+          control={control}
+          render={({ field: { ref, ...restField } }) => (
+            <TextField
+              {...restField}
+              inputRef={ref}
+              label="Website"
+              {...inputConfig}
+              disabled={!hasEditRole}
+            />
+          )}
+        />
+
+        <Controller
+          name="about"
+          control={control}
+          render={({ field: { ref, ...restField } }) => (
+            <Textarea
+              {...restField}
+              inputRef={ref}
+              label="Mô tả về doanh nghiệp"
+              width={inputConfig.sx.maxWidth}
+              sx={{ maxWidth: '100%' }}
+              disabled={!hasEditRole}
+            />
+          )}
+        />
+
+        <Stack spacing={1}>
+          <Typography
+            sx={{ fontWeight: 700, fontSize: '13px' }}
+            variant="subtitle2"
+          >
+            Logo
+          </Typography>
+          <LogoWrapper>
+            <img alt="logo" src={logo || resources.icon.defaultOrg} />
+            {logo && hasEditRole && (
+              <div
+                className="close-button"
+                onClick={() => setValue('logo', '')}
+              >
+                <CloseIcon />
+              </div>
             )}
-          />
-
-          <Controller
-            name="name"
-            control={control}
-            render={({ field: { ref, ...restField } }) => (
-              <TextField
-                {...restField}
-                inputRef={ref}
-                label={
-                  <>
-                    Tên doanh nghiệp
-                    <Asterisk />
-                  </>
-                }
-                {...inputConfig}
-                error={!!errors.name}
-                helperText={errors.name?.message}
-                disabled={!hasEditRole}
-              />
-            )}
-          />
-
-          <SelectFilter
-            label="Quy mô"
-            value={watch('org_size')}
-            onChange={v => setValue('org_size', v)}
-            dataSource={jobConfig.org_sizes || []}
-            attribute={{ label: 'name', value: 'id' }}
-            {...inputConfig}
-            error={!!errors.org_size}
-            errorMessage={errors.org_size?.message}
-            required
-            disabled={!hasEditRole}
-          />
-
-          {renderIndustries()}
-
-          <Controller
-            name="address"
-            control={control}
-            render={({ field: { ref, ...restField } }) => (
-              <TextField
-                {...restField}
-                inputRef={ref}
-                label={
-                  <>
-                    Địa chỉ
-                    <Asterisk />
-                  </>
-                }
-                {...inputConfig}
-                error={!!errors.address}
-                helperText={errors.address?.message}
-                disabled={!hasEditRole}
-              />
-            )}
-          />
-
-          <Controller
-            name="site_url"
-            control={control}
-            render={({ field: { ref, ...restField } }) => (
-              <TextField
-                {...restField}
-                inputRef={ref}
-                label="Website"
-                {...inputConfig}
-                disabled={!hasEditRole}
-              />
-            )}
-          />
-
-          <Controller
-            name="about"
-            control={control}
-            render={({ field: { ref, ...restField } }) => (
-              <Textarea
-                {...restField}
-                inputRef={ref}
-                label="Mô tả về doanh nghiệp"
-                width={inputConfig.sx.maxWidth}
-                sx={{ maxWidth: '100%' }}
-                disabled={!hasEditRole}
-              />
-            )}
-          />
-
-          <Stack spacing={1}>
-            <Typography
-              sx={{ fontWeight: 700, fontSize: '13px' }}
-              variant="subtitle2"
-            >
-              Logo
-            </Typography>
-            <LogoWrapper>
-              <img alt="logo" src={logo || resources.icon.defaultOrg} />
-              {logo && hasEditRole && (
-                <div
-                  className="close-button"
-                  onClick={() => setValue('logo', '')}
-                >
-                  <CloseIcon />
-                </div>
-              )}
-            </LogoWrapper>
-          </Stack>
-
-          <button type="submit" hidden>
-            hidden submit button
-          </button>
+          </LogoWrapper>
         </Stack>
-      </form>
-    </Stack>
+
+        <button type="submit" hidden>
+          hidden submit button
+        </button>
+      </Stack>
+    </form>
   );
 });
 

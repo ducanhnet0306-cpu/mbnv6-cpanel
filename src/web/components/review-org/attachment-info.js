@@ -28,6 +28,7 @@ import { WhiteBox } from './style';
 import { device } from 'styles/break-points';
 import { stringify } from 'query-string';
 import { useSelector } from 'react-redux';
+import { getOrgBlockStatus } from '.';
 
 const inputConfig = {
   sx: { width: '100%', maxWidth: '600px', background: 'white' },
@@ -85,22 +86,6 @@ const StyledBox = styled(WhiteBox)`
   `}
 `;
 
-const getAttachmentStatus = (attachment = {}) => {
-  if (attachment.is_rejected === null || attachment.is_rejected === undefined) {
-    return { color: '#000', bgColor: '#FFE880', value: 'Đang chờ duyệt' };
-  }
-
-  if (attachment.is_rejected === false) {
-    return { color: '#000', bgColor: '#B7EFC3', value: 'Đã được duyệt' };
-  }
-
-  if (attachment.is_rejected === true) {
-    return { color: '#fff', bgColor: 'red', value: 'Từ chối duyệt' };
-  }
-
-  return null;
-};
-
 const defaultValues = {
   files: [],
   is_rejected: '',
@@ -123,7 +108,6 @@ const AttachmentInfo = forwardRef((props, ref) => {
   const hasEditRole = self?.is_operator === true;
 
   const { attachments = {} } = data;
-  const attachmentStatus = getAttachmentStatus(attachments);
 
   const [disabledReview, setDisabledReview] = useState(false);
 
@@ -254,29 +238,34 @@ const AttachmentInfo = forwardRef((props, ref) => {
     return `/review-orgs/preview-attachment?${stringify(query)}`;
   };
 
+  const attachmentStatus = getOrgBlockStatus(attachments);
+
   return (
     <form onSubmit={e => e.preventDefault()}>
       <Stack direction="row" columnGap={4} rowGap={1} flexWrap="wrap">
         <StyledBox>
           <Stack spacing={2}>
-            <Typography variant="h5" sx={{ fontWeight: 700 }}>
-              Giấy tờ xác thực
-            </Typography>
+            <Stack direction="row" spacing={2} alignItems="center">
+              <Typography variant="h5" sx={{ fontWeight: 700 }}>
+                Giấy tờ xác thực
+              </Typography>
+
+              {attachmentStatus && (
+                <Chip
+                  label={attachmentStatus.name}
+                  sx={{
+                    backgroundColor: attachmentStatus.bgrColor,
+                    color: '#fff'
+                  }}
+                />
+              )}
+            </Stack>
+
             <Stack direction="row" spacing={1} alignItems="center">
               <span style={{ fontWeight: 700 }}>
                 Giấy phép kinh doanh
                 <Asterisk />
               </span>
-              {attachmentStatus && (
-                <Chip
-                  label={attachmentStatus.value}
-                  sx={{
-                    color: attachmentStatus.color,
-                    backgroundColor: attachmentStatus.bgColor
-                  }}
-                  size="small"
-                />
-              )}
             </Stack>
 
             <Stack direction="row" flexWrap="wrap" gap={2}>

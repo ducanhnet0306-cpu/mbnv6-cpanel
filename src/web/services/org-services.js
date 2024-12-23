@@ -11,8 +11,8 @@ export const orgServices = {
   getById: p => useJobPrivateApi().get(`recruiters/org-audit/${p.id}/detail`),
   submitReviewInfo: p =>
     useJobPrivateApi().put(`recruiters/org-audit/${p.id}/approved-info`, p),
-  submitReviewLevel: p =>
-    useJobPrivateApi().put(`recruiters/org-audit/${p.id}/approved-level`, p),
+  submitReviewOrg: p =>
+    useJobPrivateApi().put(`recruiters/${p.id}/review-org`, p),
   getReviewErrors: () => {
     const p = { systable_ids: [700, 701, 702] };
     return useJobPrivateApi().post('recruiters/org-audit/invalid-msg', p);

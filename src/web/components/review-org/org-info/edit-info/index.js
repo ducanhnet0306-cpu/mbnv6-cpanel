@@ -12,9 +12,16 @@ import {
   TextField,
   Typography
 } from '@mui/material';
-import { Fragment, useEffect, useRef, useState } from 'react';
+import {
+  forwardRef,
+  Fragment,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState
+} from 'react';
 import { OrgRejectStatuses, ReviewOrgOtherErrMaxLength } from 'utils';
-import { CustomButton, Radio } from 'components/common';
+import { Radio } from 'components/common';
 import * as yup from 'yup';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -49,23 +56,22 @@ const defaultValues = {
  * Form input DN tùy trạng thái hiển thị khác nhau (Case tạo mới, case thay đổi thông tin, case submit trùng thông tin).
  * Form duyệt hiển thị giống nhau.
  */
-const EditOrgInfo = props => {
-  const { data = {}, rejectErrors = [], onSubmit } = props;
+const EditOrgInfo = forwardRef((props, ref) => {
+  const { data = {}, rejectErrors = [] } = props;
 
   const { self } = useSelector(state => state.user);
 
   const hasEditRole = self?.is_operator === true;
 
-  const [loading, setLoading] = useState(false);
   const [disabledSubmit, setDisabledSubmit] = useState(false);
 
   const {
     reset,
-    handleSubmit,
     watch,
     setValue,
     setError,
     clearErrors,
+    getValues,
     formState: { errors }
   } = useForm({
     mode: 'onBlur',
@@ -177,13 +183,24 @@ const EditOrgInfo = props => {
     setValue('error', error);
   };
 
-  const validateReviewInfo = async data => {
-    const isInputValid = validateReviewRegion(data);
+  const validateReviewInfo = async () => {
+    if (!editFormRef.current) {
+      console.error('Không khởi tạo được ref edit form');
+      return false;
+    }
+
+    if (!editFormRef.current.validateData) {
+      console.error('Không nhận được "validateData" callback');
+      return false;
+    }
+
+    const data = getValues();
+    const isReviewRegionValid = validateReviewRegion(data);
     const isEditFormValid = await editFormRef.current.validateData();
-    return isInputValid && isEditFormValid;
+    return isReviewRegionValid && isEditFormValid;
   };
 
-  const onSubmitReviewInfo = async data => {
+  const getFormValues = () => {
     if (!editFormRef.current) {
       console.error('Không khởi tạo được ref edit form');
       return;
@@ -194,29 +211,27 @@ const EditOrgInfo = props => {
       return;
     }
 
-    setLoading(true);
-
-    if (await validateReviewInfo(data)) {
-      // Convert data submit.
-      const editFormData = editFormRef.current.getFormValues();
-      const submitData = {
-        org: {
-          ...editFormData,
-          error: { org: data.error },
-          is_rejected: data.is_rejected
-        }
-      };
-      await onSubmit(submitData);
-    }
-
-    setLoading(false);
+    const data = getValues();
+    // Convert data submit.
+    const editFormData = editFormRef.current.getFormValues();
+    return {
+      org: {
+        ...editFormData,
+        error: { org: data.error },
+        is_rejected: data.is_rejected
+      }
+    };
   };
+
+  useImperativeHandle(ref, () => {
+    return { validateData: validateReviewInfo, getFormValues };
+  });
 
   return (
     <Stack spacing={2}>
       {renderEditForm()}
 
-      <form id="review-info" onSubmit={handleSubmit(onSubmitReviewInfo)}>
+      <form id="review-info" onSubmit={e => e.preventDefault()}>
         <Stack spacing={2}>
           <div>
             <Radio
@@ -292,31 +307,22 @@ const EditOrgInfo = props => {
               </FormGroup>
             )}
           </div>
-
-          {hasEditRole && (
-            <CustomButton
-              content="Cập nhật"
-              type="submit"
-              loading={loading}
-              disabled={disabledSubmit}
-            />
-          )}
         </Stack>
       </form>
     </Stack>
   );
-};
+});
 
 EditOrgInfo.propsTypes = {
   data: PropTypes.object,
-  onSubmit: PropTypes.func,
   rejectErrors: PropTypes.array
 };
 
 EditOrgInfo.defaultProps = {
   data: {},
-  onSubmit: () => void 0,
   rejectErrors: []
 };
+
+EditOrgInfo.displayName = 'EditOrgInfo';
 
 export default EditOrgInfo;
