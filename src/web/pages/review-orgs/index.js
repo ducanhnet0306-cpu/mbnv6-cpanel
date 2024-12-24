@@ -63,12 +63,12 @@ const keywordTypes = [
 ];
 
 const reviewStatuses = [
-  { label: 'Tất cả', value: -1 },
-  { label: 'Chờ duyệt xác minh', value: 0 },
-  { label: 'Đã duyệt cấp 2', value: 1 },
-  { label: 'Đã duyệt cấp 3', value: 2 },
-  { label: 'Đang chờ bổ sung', value: 3 },
-  { label: 'Đang chờ xác thực', value: 4 }
+  { label: 'Tất cả', value: 10 },
+  { label: 'Chờ duyệt xác minh', value: 11 },
+  { label: 'Đã duyệt cấp 2', value: 12 },
+  { label: 'Đã duyệt cấp 3', value: 13 },
+  { label: 'Đang chờ bổ sung', value: 14 },
+  { label: 'Đang chờ xác thực', value: 15 }
 ];
 
 const dateTypes = [
