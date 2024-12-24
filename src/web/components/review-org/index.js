@@ -34,7 +34,7 @@ export const getOrgBlockStatus = data => {
     return { name: 'Đã duyệt', bgrColor: '#078959' };
   }
 
-  return null;
+  return { name: 'Chờ duyệt xác minh', bgrColor: '#9FB1B8' };
 };
 
 const ReviewOrg = () => {
@@ -99,13 +99,13 @@ const ReviewOrg = () => {
   const deleteFiles = async () => {
     if (deletedFiles.length > 0) {
       // Chỉ call api xóa, k cần check resp. Case xóa không được bỏ qua.
-      const deleteFileTasks = deletedFiles.map(file =>
-        apiHelper(
-          jobMediaService.deleteById,
-          { id: file.id, user_id: data.id },
-          { toastIfError: false }
-        )
-      );
+      const deleteFileTasks = deletedFiles.map(file => {
+        if (file.id) {
+          return jobMediaService.deleteById({ id: file.id, user_id: data.id });
+        } else if (file.url) {
+          return jobMediaService.deleteByUrl({ url: file.url });
+        }
+      });
       await Promise.all(deleteFileTasks);
       setDeletedFiles([]);
     }
@@ -152,7 +152,12 @@ const ReviewOrg = () => {
       await deleteFiles();
 
       // Xóa xong file mới tiến hành update.
-      const body = { ...orgInfo, ...attachmentData, ...emailData, id: data.id };
+      const body = {
+        ...orgInfo,
+        ...attachmentData,
+        ...emailData,
+        recruiter_id: data.id
+      };
       const { success } = await apiHelper(orgServices.submitReviewOrg, body, {
         toastIfSuccess: true
       });
@@ -231,6 +236,7 @@ const ReviewOrg = () => {
               data={data}
               rejectErrors={infoRejectErrors || []}
               ref={orgInfoRef}
+              onDeleteFile={onDeleteFile}
             />
 
             <AttachmentInfo

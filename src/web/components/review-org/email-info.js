@@ -21,7 +21,7 @@ import {
 } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import styled from 'styled-components';
-import { ReviewOrgOtherErrMaxLength } from 'utils';
+import { OrgEmailType, ReviewOrgOtherErrMaxLength } from 'utils';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { device } from 'styles/break-points';
@@ -30,7 +30,11 @@ import { useSelector } from 'react-redux';
 import { getOrgBlockStatus } from '.';
 import CloseIcon from '@mui/icons-material/Close';
 
-const reviewEmailValue = { personal_email: '1', org_email: '2', rejected: '3' };
+const reviewEmailValue = {
+  personal_email: OrgEmailType.personal.toString(),
+  org_email: OrgEmailType.org.toString(),
+  rejected: '3'
+};
 
 const ReviewEmailOptions = [
   { label: 'Email cá nhân', value: reviewEmailValue.personal_email },
@@ -85,7 +89,7 @@ const InputLabel = ({ label, status }) => (
 );
 
 const defaultValues = {
-  email: '',
+  org_email: '',
   is_rejected: '',
   review_option: '',
   is_org_email: false,
@@ -98,7 +102,7 @@ const defaultValues = {
 
 const schema = yup
   .object({
-    email: yup.string().required('Thiếu thông tin Email'),
+    org_email: yup.string().required('Thiếu thông tin Email'),
     is_rejected: yup.bool().typeError('Thiếu thông tin Duyệt')
   })
   .required();
@@ -106,10 +110,10 @@ const schema = yup
 const EmailInfo = forwardRef((props, ref) => {
   const { data = {}, rejectErrors = [] } = props;
 
-  const { email = {} } = data;
+  const { org_email = {} } = data;
 
   /** Không có email và org email thì return null, tuy nhiên vẫn để func (validateData, getFormValues, ...) để parent gọi được. */
-  const showEmailContent = Object.keys(email).length > 0;
+  const showEmailContent = Object.keys(org_email).length > 0;
 
   const { self } = useSelector(state => state.user);
 
@@ -139,14 +143,14 @@ const EmailInfo = forwardRef((props, ref) => {
   useEffect(() => {
     if (data) {
       const formData = {
-        email: email.value || ''
+        org_email: org_email.value || ''
       };
-      formData.error = data.audit_error?.error?.email || {};
+      formData.error = data.audit_error?.error?.org_email || {};
 
       // Xử lí is_rejected khi có org_email: nếu có error -> is_rejected = true.
       let is_rejected = '';
       is_rejected =
-        typeof email.is_rejected === 'boolean' ? email.is_rejected : '';
+        typeof org_email.is_rejected === 'boolean' ? org_email.is_rejected : '';
 
       if (Object.keys(formData.error).length > 0) {
         is_rejected = true;
@@ -155,9 +159,9 @@ const EmailInfo = forwardRef((props, ref) => {
       let review_option = '';
       if (is_rejected) {
         review_option = reviewEmailValue.rejected;
-      } else if (email.is_org_email) {
+      } else if (org_email.org_email_type === OrgEmailType.org) {
         review_option = reviewEmailValue.org_email;
-      } else if (email.is_personal_email) {
+      } else if (org_email.org_email_type === OrgEmailType.personal) {
         review_option = reviewEmailValue.personal_email;
       }
 
@@ -168,9 +172,9 @@ const EmailInfo = forwardRef((props, ref) => {
         setDisabledReview(true);
         setAllowReview(false);
       } else {
-        // Khi có org_email, trạng thái = Duyệt/Từ chối nghĩa là user chưa update thông tin -> disabled input.
+        // Disable email khi chưa Xác thực hoặc đã có trạng thái duyệt trước đó.
         const isDisabledReview =
-          typeof email.is_rejected === 'boolean' || !email.is_verified;
+          typeof org_email.is_rejected === 'boolean' || !org_email.is_verified;
         setDisabledReview(isDisabledReview);
       }
     }
@@ -225,15 +229,15 @@ const EmailInfo = forwardRef((props, ref) => {
     const values = getValues();
 
     return {
-      email: {
-        ...email,
-        error: { email: values.error },
+      org_email: {
+        ...org_email,
+        error: { org_email: values.error },
         is_rejected: values.is_rejected,
-        is_org_email: values.is_org_email
+        org_email_type: values.is_rejected
+          ? org_email.org_email_type
+          : +values.review_option
       }
     };
-
-    return {};
   };
 
   useImperativeHandle(ref, () => {
@@ -278,57 +282,67 @@ const EmailInfo = forwardRef((props, ref) => {
           />
 
           {is_rejected && (
-            <FormGroup sx={{ marginLeft: 2.5 }}>
-              {rejectErrors.map(err => (
-                <Fragment key={err.id}>
-                  <FormControlLabel
-                    sx={formControlLabelSx}
-                    control={
-                      <Checkbox
-                        disabled={disabledReview}
-                        checked={selectedRejectErrors.hasOwnProperty(err.id)}
-                        onChange={e =>
-                          onChangeRejectError(err, e.target.checked)
-                        }
-                      />
-                    }
-                    label={err.name}
-                  />
+            <>
+              <Typography
+                variant="subtitle1"
+                sx={{ mt: 1, fontSize: 14, fontWeight: 700 }}
+              >
+                Chọn lỗi vi phạm
+              </Typography>
 
-                  {/* Lỗi vi phạm Khác cần input field chi tiết. */}
-                  {err.is_other && selectedOtherErrors.length > 0 && (
-                    <TextField
-                      label="Nhập lỗi vi phạm"
-                      {...inputConfig}
-                      inputProps={{ maxLength: ReviewOrgOtherErrMaxLength }}
-                      value={selectedOtherErrors[0] || ''}
-                      onChange={e =>
-                        setValue('error', {
-                          ...selectedRejectErrors,
-                          [err.id]: [e.target.value]
-                        })
+              <FormGroup>
+                {rejectErrors.map(err => (
+                  <Fragment key={err.id}>
+                    <FormControlLabel
+                      sx={formControlLabelSx}
+                      control={
+                        <Checkbox
+                          disabled={disabledReview}
+                          checked={selectedRejectErrors.hasOwnProperty(err.id)}
+                          onChange={e =>
+                            onChangeRejectError(err, e.target.checked)
+                          }
+                        />
                       }
-                      error={!!errors.other_message}
-                      helperText={errors.other_message?.message}
-                      disabled={disabledReview}
-                      InputProps={{
-                        endAdornment: (
-                          <InputAdornment position="end">
-                            {selectedOtherErrors[0]?.length || 0}/
-                            {ReviewOrgOtherErrMaxLength}
-                          </InputAdornment>
-                        )
-                      }}
+                      label={err.name}
                     />
-                  )}
-                </Fragment>
-              ))}
-              {errors.rejected_radio && (
-                <FormHelperText error>
-                  {errors.rejected_radio.message}
-                </FormHelperText>
-              )}
-            </FormGroup>
+
+                    {/* Lỗi vi phạm Khác cần input field chi tiết. */}
+                    {err.is_other && selectedOtherErrors.length > 0 && (
+                      <TextField
+                        label="Nhập lỗi vi phạm"
+                        {...inputConfig}
+                        inputProps={{ maxLength: ReviewOrgOtherErrMaxLength }}
+                        value={selectedOtherErrors[0] || ''}
+                        onChange={e =>
+                          setValue('error', {
+                            ...selectedRejectErrors,
+                            [err.id]: [e.target.value]
+                          })
+                        }
+                        error={!!errors.other_message}
+                        helperText={errors.other_message?.message}
+                        disabled={disabledReview}
+                        InputProps={{
+                          endAdornment: (
+                            <InputAdornment position="end">
+                              {selectedOtherErrors[0]?.length || 0}/
+                              {ReviewOrgOtherErrMaxLength}
+                            </InputAdornment>
+                          )
+                        }}
+                      />
+                    )}
+                  </Fragment>
+                ))}
+
+                {errors.rejected_radio && (
+                  <FormHelperText error>
+                    {errors.rejected_radio.message}
+                  </FormHelperText>
+                )}
+              </FormGroup>
+            </>
           )}
         </div>
       </Stack>
@@ -336,10 +350,10 @@ const EmailInfo = forwardRef((props, ref) => {
   );
 
   const onResetEmail = () => {
-    setValue('email', '', { shouldValidate: true });
+    setValue('org_email', '', { shouldValidate: true });
   };
 
-  const emailStatus = getOrgBlockStatus(email);
+  const emailStatus = getOrgBlockStatus(org_email);
 
   return (
     <form onSubmit={e => e.preventDefault()}>
@@ -363,18 +377,18 @@ const EmailInfo = forwardRef((props, ref) => {
             </Stack>
 
             <Controller
-              name="email"
+              name="org_email"
               control={control}
               render={({ field }) => (
                 <TextField
                   disabled={disabledReview}
                   label={<InputLabel label="Email" />}
-                  error={!!errors.email}
+                  error={!!errors.org_email}
                   helperText={errors.mail?.message}
                   InputProps={{
                     endAdornment: (
                       <>
-                        {!disabledReview && getValues('email').length > 0 && (
+                        {!disabledReview && getValues('org_email').length > 0 && (
                           <InputAdornment position="end">
                             <IconButton onClick={onResetEmail} edge="end">
                               <CloseIcon />

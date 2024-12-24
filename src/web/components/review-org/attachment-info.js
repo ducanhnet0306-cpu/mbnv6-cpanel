@@ -318,59 +318,70 @@ const AttachmentInfo = forwardRef((props, ref) => {
               />
 
               {is_rejected && (
-                <FormGroup sx={{ marginLeft: 2.5 }}>
-                  {rejectErrors.map(err => (
-                    <Fragment key={err.id}>
-                      <FormControlLabel
-                        sx={formControlLabelSx}
-                        control={
-                          <Checkbox
-                            disabled={disabledReview}
-                            checked={selectedRejectErrors.hasOwnProperty(
-                              err.id
-                            )}
-                            onChange={e =>
-                              onChangeRejectError(err, e.target.checked)
-                            }
-                          />
-                        }
-                        label={err.name}
-                      />
+                <>
+                  <Typography
+                    variant="subtitle1"
+                    sx={{ mt: 1, fontSize: 14, fontWeight: 700 }}
+                  >
+                    Chọn lỗi vi phạm
+                  </Typography>
 
-                      {/* Lỗi vi phạm Khác cần input field chi tiết. */}
-                      {err.is_other && selectedOtherErrors.length > 0 && (
-                        <TextField
-                          label="Nhập lỗi vi phạm"
-                          {...inputConfig}
-                          inputProps={{ maxLength: ReviewOrgOtherErrMaxLength }}
-                          value={selectedOtherErrors[0] || ''}
-                          onChange={e =>
-                            setValue('error', {
-                              ...selectedRejectErrors,
-                              [err.id]: [e.target.value]
-                            })
+                  <FormGroup>
+                    {rejectErrors.map(err => (
+                      <Fragment key={err.id}>
+                        <FormControlLabel
+                          sx={formControlLabelSx}
+                          control={
+                            <Checkbox
+                              disabled={disabledReview}
+                              checked={selectedRejectErrors.hasOwnProperty(
+                                err.id
+                              )}
+                              onChange={e =>
+                                onChangeRejectError(err, e.target.checked)
+                              }
+                            />
                           }
-                          error={!!errors.other_message}
-                          helperText={errors.other_message?.message}
-                          disabled={disabledReview}
-                          InputProps={{
-                            endAdornment: (
-                              <InputAdornment position="end">
-                                {selectedOtherErrors[0]?.length || 0}/
-                                {ReviewOrgOtherErrMaxLength}
-                              </InputAdornment>
-                            )
-                          }}
+                          label={err.name}
                         />
-                      )}
-                    </Fragment>
-                  ))}
-                  {errors.rejected_radio && (
-                    <FormHelperText error>
-                      {errors.rejected_radio.message}
-                    </FormHelperText>
-                  )}
-                </FormGroup>
+
+                        {/* Lỗi vi phạm Khác cần input field chi tiết. */}
+                        {err.is_other && selectedOtherErrors.length > 0 && (
+                          <TextField
+                            label="Nhập lỗi vi phạm"
+                            {...inputConfig}
+                            inputProps={{
+                              maxLength: ReviewOrgOtherErrMaxLength
+                            }}
+                            value={selectedOtherErrors[0] || ''}
+                            onChange={e =>
+                              setValue('error', {
+                                ...selectedRejectErrors,
+                                [err.id]: [e.target.value]
+                              })
+                            }
+                            error={!!errors.other_message}
+                            helperText={errors.other_message?.message}
+                            disabled={disabledReview}
+                            InputProps={{
+                              endAdornment: (
+                                <InputAdornment position="end">
+                                  {selectedOtherErrors[0]?.length || 0}/
+                                  {ReviewOrgOtherErrMaxLength}
+                                </InputAdornment>
+                              )
+                            }}
+                          />
+                        )}
+                      </Fragment>
+                    ))}
+                    {errors.rejected_radio && (
+                      <FormHelperText error>
+                        {errors.rejected_radio.message}
+                      </FormHelperText>
+                    )}
+                  </FormGroup>
+                </>
               )}
             </div>
           </Stack>

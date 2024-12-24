@@ -418,3 +418,13 @@ export const OrgRejectStatuses = [
 
 /** maxlenth input lỗi Khác (200). */
 export const ReviewOrgOtherErrMaxLength = 200;
+
+export const OrgReferType = {
+  logo: 1,
+  attachments: 2
+};
+
+export const OrgEmailType = {
+  personal: 1,
+  org: 2
+};

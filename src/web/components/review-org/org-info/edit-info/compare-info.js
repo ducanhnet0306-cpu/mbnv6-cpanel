@@ -18,41 +18,29 @@ import { useSelector } from 'react-redux';
 import * as yup from 'yup';
 import styled from 'styled-components';
 import { resources } from 'resources';
-import CloseIcon from '@mui/icons-material/Close';
+import { UploadLogo } from 'components/review-org/upload-logo';
 
 const inputConfig = {
   sx: { width: '100%', maxWidth: '600px', background: 'white' },
   size: 'small'
 };
 
-const LogoWrapper = styled.div`
-  border: solid 1px #ecedef;
-  border-radius: 8px;
-  position: relative;
+const OldLogoWrapper = styled.div`
   width: 108px;
   height: 108px;
   padding: 8px;
-
-  border-color: ${props => (props.hightLight ? 'red' : '#ecedef')};
+  border: solid 1px #ecedef;
+  border-radius: 8px;
 
   img {
     width: 100%;
-    border-radius: 2px;
+    height: 100%;
   }
+`;
 
-  .close-button {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    cursor: pointer;
-
-    width: 24px;
-    height: 24px;
-    background-color: #fff;
-    position: absolute;
-    top: 2px;
-    right: 2px;
-    border-radius: 50%;
+const LogoWrapper = styled.div`
+  .hight-light {
+    border-color: red !important;
   }
 `;
 
@@ -93,8 +81,10 @@ const defaultValues = {
   logo: ''
 };
 
-const ReSubmit = forwardRef((props, ref) => {
-  const { data = {} } = props;
+const CompareInfo = forwardRef((props, ref) => {
+  const { data = {}, onDeleteFile, config } = props;
+
+  const { newOrgKey, newOrgTitle, diffKey, oldOrgKey, oldOrgTitle } = config;
 
   const { jobConfig = {} } = useSelector(s => s.common);
   const { self } = useSelector(state => state.user);
@@ -116,9 +106,9 @@ const ReSubmit = forwardRef((props, ref) => {
     resolver: yupResolver(schema)
   });
 
-  const newOrg = data.org || {};
-  const differences = data.differences_old || {};
-  const oldOrg = data.org_old || {};
+  const newOrg = data[newOrgKey] || {};
+  const differences = data[diffKey] || {};
+  const oldOrg = data[oldOrgKey] || {};
 
   useEffect(() => {
     if (data) {
@@ -424,9 +414,9 @@ const ReSubmit = forwardRef((props, ref) => {
             >
               {label}
             </Typography>
-            <LogoWrapper>
+            <OldLogoWrapper>
               <img alt="logo" src={oldOrg[name] || resources.icon.defaultOrg} />
-            </LogoWrapper>
+            </OldLogoWrapper>
           </Stack>
         </Column>
 
@@ -438,17 +428,15 @@ const ReSubmit = forwardRef((props, ref) => {
             >
               {label}
             </Typography>
-            <LogoWrapper hightLight={isInputHightLight(name)}>
-              <img alt="logo" src={watch(name) || resources.icon.defaultOrg} />
 
-              {hasEditRole && watch(name) && (
-                <div
-                  className="close-button"
-                  onClick={() => setValue(name, '')}
-                >
-                  <CloseIcon />
-                </div>
-              )}
+            <LogoWrapper>
+              <UploadLogo
+                logo={watch(name)}
+                onUploadDone={onUploadDone}
+                onRemove={onRemove}
+                disabled={!hasEditRole}
+                className={isInputHightLight(name) ? 'hight-light' : ''}
+              />
             </LogoWrapper>
           </Stack>
         </Column>
@@ -460,9 +448,22 @@ const ReSubmit = forwardRef((props, ref) => {
 
   useImperativeHandle(ref, () => ({
     validateData: () => trigger(undefined, { shouldFocus: true }),
-    getFormValues: getValues,
-    checkDisabledSubmit: () => false
+    getFormValues: getValues
   }));
+
+  const onUploadDone = newLogo => {
+    setValue('logo', newLogo);
+    if (newOrg.logo) {
+      onDeleteFile(newOrg.logo);
+    }
+  };
+
+  const onRemove = removedFile => {
+    setValue('logo', '');
+    if (removedFile.url || removedFile.id) {
+      onDeleteFile(removedFile);
+    }
+  };
 
   const onSubmit = data => {
     // Không làm gì cả vì handle submit ở parent component.
@@ -472,6 +473,20 @@ const ReSubmit = forwardRef((props, ref) => {
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
       <Stack spacing={3}>
+        <Stack spacing={4} direction="row">
+          <Column>
+            <Typography variant="h6" sx={{ fontWeight: 700 }}>
+              {oldOrgTitle}
+            </Typography>
+          </Column>
+
+          <Column>
+            <Typography variant="h6" sx={{ fontWeight: 700 }}>
+              {newOrgTitle}
+            </Typography>
+          </Column>
+        </Stack>
+
         {renderTextInput({
           name: fieldNames.tax_code,
           label: 'Mã số thuế doanh nghiệp',
@@ -526,6 +541,6 @@ const ReSubmit = forwardRef((props, ref) => {
   );
 });
 
-ReSubmit.displayName = 'ReSubmit';
+CompareInfo.displayName = 'CompareInfo';
 
-export default ReSubmit;
+export default CompareInfo;

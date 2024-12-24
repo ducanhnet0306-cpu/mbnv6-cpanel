@@ -20,6 +20,7 @@ import * as yup from 'yup';
 import styled from 'styled-components';
 import { resources } from 'resources';
 import CloseIcon from '@mui/icons-material/Close';
+import { UploadLogo } from 'components/review-org/upload-logo';
 
 const inputConfig = {
   sx: { width: '100%', maxWidth: '600px', background: 'white' },
@@ -77,7 +78,7 @@ const defaultValues = {
 };
 
 const NewOrg = forwardRef((props, ref) => {
-  const { data = {} } = props;
+  const { data = {}, onDeleteFile } = props;
 
   const { jobConfig = {} } = useSelector(s => s.common);
   const { self } = useSelector(state => state.user);
@@ -109,13 +110,26 @@ const NewOrg = forwardRef((props, ref) => {
 
   useImperativeHandle(ref, () => ({
     validateData: () => trigger(undefined, { shouldFocus: true }),
-    getFormValues: getValues,
-    checkDisabledSubmit: () => false
+    getFormValues: getValues
   }));
 
   const onSubmit = data => {
     // Không làm gì cả vì handle submit ở parent component.
     // Phải giữ lại onSubmit vì handle trigger focus input khi có lỗi.
+  };
+
+  const onUploadDone = newLogo => {
+    setValue('logo', newLogo);
+    if (logo) {
+      onDeleteFile(logo);
+    }
+  };
+
+  const onRemove = removedFile => {
+    setValue('logo', '');
+    if (removedFile.url || removedFile.id) {
+      onDeleteFile(removedFile);
+    }
   };
 
   const renderIndustries = () => {
@@ -290,17 +304,13 @@ const NewOrg = forwardRef((props, ref) => {
           >
             Logo
           </Typography>
-          <LogoWrapper>
-            <img alt="logo" src={logo || resources.icon.defaultOrg} />
-            {logo && hasEditRole && (
-              <div
-                className="close-button"
-                onClick={() => setValue('logo', '')}
-              >
-                <CloseIcon />
-              </div>
-            )}
-          </LogoWrapper>
+
+          <UploadLogo
+            logo={logo}
+            onUploadDone={onUploadDone}
+            onRemove={onRemove}
+            disabled={!hasEditRole}
+          />
         </Stack>
 
         <button type="submit" hidden>

@@ -9,10 +9,11 @@ export const orgServices = {
   getTotal: p =>
     useJobPrivateApi().get(`recruiters/org-audit/total?${stringify(p)}`),
   getById: p => useJobPrivateApi().get(`recruiters/org-audit/${p.id}/detail`),
-  submitReviewInfo: p =>
-    useJobPrivateApi().put(`recruiters/org-audit/${p.id}/approved-info`, p),
   submitReviewOrg: p =>
-    useJobPrivateApi().put(`recruiters/${p.id}/review-org`, p),
+    useJobPrivateApi().post(
+      `recruiters/org_audit/${p.recruiter_id}/approved`,
+      p
+    ),
   getReviewErrors: () => {
     const p = { systable_ids: [700, 701, 702] };
     return useJobPrivateApi().post('recruiters/org-audit/invalid-msg', p);

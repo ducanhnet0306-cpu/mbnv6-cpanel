@@ -10,10 +10,10 @@ import { getOrgBlockStatus } from '..';
 const isFormEdit = org => !(org.is_rejected === false);
 
 const OrgInfo = forwardRef((props, ref) => {
-  const { rejectErrors = [], data = {} } = props;
+  const { rejectErrors = [], data = {}, onDeleteFile } = props;
   const { self } = useSelector(state => state.user);
 
-  const [isEdit, setIsEdit] = useState(isFormEdit(data.org));
+  const [isEdit, setIsEdit] = useState(() => isFormEdit(data.org));
 
   useEffect(() => {
     if (data) {
@@ -48,7 +48,12 @@ const OrgInfo = forwardRef((props, ref) => {
         </Stack>
 
         {isEdit ? (
-          <EditOrgInfo data={data} ref={ref} rejectErrors={rejectErrors} />
+          <EditOrgInfo
+            data={data}
+            ref={ref}
+            rejectErrors={rejectErrors}
+            onDeleteFile={onDeleteFile}
+          />
         ) : (
           <ViewOrgInfo data={data} />
         )}
