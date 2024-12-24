@@ -101,7 +101,12 @@ const schema = yup
   .required();
 
 const AttachmentInfo = forwardRef((props, ref) => {
-  const { data = {}, rejectErrors = [], onDeleteFile } = props;
+  const {
+    data = {},
+    rejectErrors = [],
+    onDeleteFile,
+    setDisabledSubmit
+  } = props;
 
   const { self } = useSelector(state => state.user);
 
@@ -187,6 +192,7 @@ const AttachmentInfo = forwardRef((props, ref) => {
 
   const onEnableReview = () => {
     setDisabledReview(false);
+    setDisabledSubmit(false);
   };
 
   const onChangeRejectError = (err, checked) => {
@@ -236,6 +242,11 @@ const AttachmentInfo = forwardRef((props, ref) => {
   const getPreviewLink = (file, index) => {
     const query = { ...file, title: getFileTitle(file, index) };
     return `/review-orgs/preview-attachment?${stringify(query)}`;
+  };
+
+  const onReviewRadioChange = v => {
+    setValue('is_rejected', v === 'true', { shouldValidate: true });
+    setDisabledSubmit(false);
   };
 
   const attachmentStatus = getOrgBlockStatus(attachments);
@@ -306,11 +317,7 @@ const AttachmentInfo = forwardRef((props, ref) => {
               <Radio
                 disabled={disabledReview}
                 value={watch('is_rejected')}
-                onChange={v =>
-                  setValue('is_rejected', v === 'true', {
-                    shouldValidate: true
-                  })
-                }
+                onChange={onReviewRadioChange}
                 options={OrgRejectStatuses}
                 error={!!errors.is_rejected}
                 errorMessage={errors.is_rejected?.message}

@@ -19,7 +19,8 @@ const StyledList = styled.ul`
 const submitBtnSx = {
   background: '#D14200',
   color: '#fff',
-  '&:hover': { background: '#ce744e' }
+  '&:hover': { background: '#ce744e' },
+  '&:disabled': { opacity: 0.4, color: '#fff' }
 };
 
 const nextBtnSx = {
@@ -40,7 +41,7 @@ const StyledBox = styled(WhiteBox)`
   `}
 `;
 
-const AuditInfo = ({ data, onSubmit, onGetNext }) => {
+const AuditInfo = ({ data, onSubmit, onGetNext, disabledSubmit }) => {
   const { log = [] } = data;
 
   const { self } = useSelector(state => state.user);
@@ -71,6 +72,7 @@ const AuditInfo = ({ data, onSubmit, onGetNext }) => {
                 content="Lưu thông tin"
                 onClick={onSubmit}
                 sx={submitBtnSx}
+                disabled={disabledSubmit}
               />
               <CustomButton
                 content="Kế tiếp"

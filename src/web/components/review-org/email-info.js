@@ -92,8 +92,7 @@ const defaultValues = {
   org_email: '',
   is_rejected: '',
   review_option: '',
-  is_org_email: false,
-  is_personal_email: false,
+  org_email_type: '',
 
   /** Có dạng { id: [errors] }, trong đó errors là mảng string,
    * có 1 phần tử là error.name hoặc input other (case chọn lỗi Khác). */
@@ -108,7 +107,7 @@ const schema = yup
   .required();
 
 const EmailInfo = forwardRef((props, ref) => {
-  const { data = {}, rejectErrors = [] } = props;
+  const { data = {}, rejectErrors = [], setDisabledSubmit } = props;
 
   const { org_email = {} } = data;
 
@@ -143,7 +142,8 @@ const EmailInfo = forwardRef((props, ref) => {
   useEffect(() => {
     if (data) {
       const formData = {
-        org_email: org_email.value || ''
+        org_email: org_email.value || '',
+        org_email_type: org_email.org_email_type || ''
       };
       formData.error = data.audit_error?.error?.org_email || {};
 
@@ -213,6 +213,7 @@ const EmailInfo = forwardRef((props, ref) => {
 
   const onEnableReview = () => {
     setDisabledReview(false);
+    setDisabledSubmit(false);
   };
 
   const onChangeRejectError = (err, checked) => {
@@ -233,9 +234,7 @@ const EmailInfo = forwardRef((props, ref) => {
         ...org_email,
         error: { org_email: values.error },
         is_rejected: values.is_rejected,
-        org_email_type: values.is_rejected
-          ? org_email.org_email_type
-          : +values.review_option
+        org_email_type: values.org_email_type
       }
     };
   };
@@ -248,14 +247,18 @@ const EmailInfo = forwardRef((props, ref) => {
     return null;
   }
 
-  const onReviewRadioChange = v => {
-    const is_rejected = v === reviewEmailValue.rejected;
+  const onReviewRadioChange = value => {
+    setValue('review_option', value);
+
+    const is_rejected = value === reviewEmailValue.rejected;
     setValue('is_rejected', is_rejected, {
       shouldValidate: true
     });
-    setValue('review_option', v);
-    setValue('is_org_email', v === reviewEmailValue.org_email);
-    setValue('is_personal_email', v === reviewEmailValue.personal_email);
+
+    const org_email_type = is_rejected ? org_email.org_email_type : +value;
+
+    setValue('org_email_type', org_email_type);
+    setDisabledSubmit(false);
   };
 
   const renderReviewEmail = () => (

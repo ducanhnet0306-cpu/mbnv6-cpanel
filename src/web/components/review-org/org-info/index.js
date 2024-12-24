@@ -10,7 +10,12 @@ import { getOrgBlockStatus } from '..';
 const isFormEdit = org => !(org.is_rejected === false);
 
 const OrgInfo = forwardRef((props, ref) => {
-  const { rejectErrors = [], data = {}, onDeleteFile } = props;
+  const {
+    rejectErrors = [],
+    data = {},
+    onDeleteFile,
+    setDisabledSubmit
+  } = props;
   const { self } = useSelector(state => state.user);
 
   const [isEdit, setIsEdit] = useState(() => isFormEdit(data.org));
@@ -21,7 +26,10 @@ const OrgInfo = forwardRef((props, ref) => {
     }
   }, [data]);
 
-  const onEdit = () => setIsEdit(true);
+  const onEdit = () => {
+    setIsEdit(true);
+    setDisabledSubmit(false);
+  };
 
   const orgStatus = getOrgBlockStatus(data?.org);
 
@@ -53,6 +61,7 @@ const OrgInfo = forwardRef((props, ref) => {
             ref={ref}
             rejectErrors={rejectErrors}
             onDeleteFile={onDeleteFile}
+            setDisabledSubmit={setDisabledSubmit}
           />
         ) : (
           <ViewOrgInfo data={data} />

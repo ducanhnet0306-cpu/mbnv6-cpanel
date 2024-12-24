@@ -52,6 +52,8 @@ const ReviewOrg = () => {
 
   const [deletedFiles, setDeletedFiles] = useState([]);
 
+  const [disabledSubmit, setDisabledSubmit] = useState(true);
+
   const orgInfoRef = useRef(null);
   const attachmentRef = useRef(null);
   const emailRef = useRef(null);
@@ -89,6 +91,7 @@ const ReviewOrg = () => {
     if (success) {
       setData({ ...response });
       setDeletedFiles([]);
+      setDisabledSubmit(true);
 
       onScrollTop();
     }
@@ -237,6 +240,7 @@ const ReviewOrg = () => {
               rejectErrors={infoRejectErrors || []}
               ref={orgInfoRef}
               onDeleteFile={onDeleteFile}
+              setDisabledSubmit={setDisabledSubmit}
             />
 
             <AttachmentInfo
@@ -244,15 +248,22 @@ const ReviewOrg = () => {
               rejectErrors={attachmentRejectErrors || []}
               ref={attachmentRef}
               onDeleteFile={onDeleteFile}
+              setDisabledSubmit={setDisabledSubmit}
             />
 
             <EmailInfo
               data={data}
               rejectErrors={emailRejectErrors || []}
               ref={emailRef}
+              setDisabledSubmit={setDisabledSubmit}
             />
 
-            <AuditInfo data={data} onSubmit={onSubmit} onGetNext={onGetNext} />
+            <AuditInfo
+              data={data}
+              onSubmit={onSubmit}
+              onGetNext={onGetNext}
+              disabledSubmit={disabledSubmit}
+            />
           </Stack>
         )}
       </Page>

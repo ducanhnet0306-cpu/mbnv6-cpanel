@@ -57,7 +57,12 @@ const defaultValues = {
  * Form duyệt hiển thị giống nhau.
  */
 const EditOrgInfo = forwardRef((props, ref) => {
-  const { data = {}, rejectErrors = [], onDeleteFile } = props;
+  const {
+    data = {},
+    rejectErrors = [],
+    onDeleteFile,
+    setDisabledSubmit
+  } = props;
 
   const { self } = useSelector(state => state.user);
 
@@ -70,6 +75,7 @@ const EditOrgInfo = forwardRef((props, ref) => {
     setError,
     clearErrors,
     getValues,
+    trigger,
     formState: { errors }
   } = useForm({
     mode: 'onBlur',
@@ -214,7 +220,13 @@ const EditOrgInfo = forwardRef((props, ref) => {
       return false;
     }
 
+    // Trigger validate RHF trước.
+    if (false === (await trigger())) {
+      return false;
+    }
+
     const data = getValues();
+
     const isReviewRegionValid = validateReviewRegion(data);
     const isEditFormValid = await editFormRef.current.validateData();
     return isReviewRegionValid && isEditFormValid;
@@ -247,6 +259,16 @@ const EditOrgInfo = forwardRef((props, ref) => {
     return { validateData: validateReviewInfo, getFormValues };
   });
 
+  const onReviewRadioChange = v => {
+    setValue('is_rejected', v === 'true', { shouldValidate: true });
+    setDisabledSubmit(false);
+  };
+
+  const onReReview = () => {
+    setDisableReview(false);
+    setDisabledSubmit(false);
+  };
+
   return (
     <Stack spacing={2}>
       {renderEditForm()}
@@ -260,9 +282,7 @@ const EditOrgInfo = forwardRef((props, ref) => {
               </Typography>
             }
             value={watch('is_rejected')}
-            onChange={v =>
-              setValue('is_rejected', v === 'true', { shouldValidate: true })
-            }
+            onChange={onReviewRadioChange}
             options={OrgRejectStatuses}
             error={!!errors.is_rejected}
             errorMessage={errors.is_rejected?.message}
@@ -270,11 +290,7 @@ const EditOrgInfo = forwardRef((props, ref) => {
             disabled={disableReview}
           />
 
-          {disableReview && (
-            <EditLink onClick={() => setDisableReview(false)}>
-              Duyệt lại
-            </EditLink>
-          )}
+          {disableReview && <EditLink onClick={onReReview}>Duyệt lại</EditLink>}
         </Stack>
 
         {is_rejected && (
