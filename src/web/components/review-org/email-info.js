@@ -387,7 +387,7 @@ const EmailInfo = forwardRef((props, ref) => {
                   disabled={disabledReview}
                   label={<InputLabel label="Email" />}
                   error={!!errors.org_email}
-                  helperText={errors.mail?.message}
+                  helperText={errors.org_email?.message}
                   InputProps={{
                     endAdornment: (
                       <>

@@ -118,7 +118,7 @@ const EditOrgInfo = forwardRef((props, ref) => {
         setDisableReview(true);
       } else {
         // Chỉ disable case Từ chối duyệt.
-        setDisableReview(is_rejected);
+        setDisableReview(is_rejected === true);
       }
     }
   }, [data]);
