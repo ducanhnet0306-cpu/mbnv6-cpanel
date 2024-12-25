@@ -27,7 +27,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { device } from 'styles/break-points';
 import { WhiteBox } from './style';
 import { useSelector } from 'react-redux';
-import { getOrgBlockStatus } from '.';
+import { getOrgBlockStatusColor } from '.';
 import CloseIcon from '@mui/icons-material/Close';
 
 const reviewEmailValue = {
@@ -356,7 +356,7 @@ const EmailInfo = forwardRef((props, ref) => {
     setValue('org_email', '', { shouldValidate: true });
   };
 
-  const emailStatus = getOrgBlockStatus(org_email);
+  const statusColor = getOrgBlockStatusColor(org_email);
 
   return (
     <form onSubmit={e => e.preventDefault()}>
@@ -368,13 +368,10 @@ const EmailInfo = forwardRef((props, ref) => {
                 Email xác thực
               </Typography>
 
-              {emailStatus && (
+              {org_email.status_id && (
                 <Chip
-                  label={emailStatus.name}
-                  sx={{
-                    backgroundColor: emailStatus.bgrColor,
-                    color: '#fff'
-                  }}
+                  label={org_email.status_name}
+                  sx={{ backgroundColor: statusColor, color: '#fff' }}
                 />
               )}
             </Stack>

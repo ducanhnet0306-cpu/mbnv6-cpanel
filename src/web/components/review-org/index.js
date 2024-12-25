@@ -20,21 +20,27 @@ const breadcrumbs = [
   { label: 'Chi tiết' }
 ];
 
-export const getOrgBlockStatus = data => {
-  // Email.
-  if (data.is_verified === false) {
-    return { name: 'Đang chờ xác thực', bgrColor: '#FFC400' };
+export const getOrgBlockStatusColor = data => {
+  switch (data.status_id) {
+    // Chờ duyệt xác minh.
+    case 1:
+      return '#9FB1B8';
+
+    // Đã duyệt.
+    case 2:
+      '#078959';
+
+    // Đang chờ bổ sung.
+    case 3:
+      return '#BF1D28';
+
+    // Đang chờ xác thực.
+    case 4:
+      return '#FFC400';
+
+    default:
+      return '#fff';
   }
-
-  if ('is_rejected' in data) {
-    if (data.is_rejected) {
-      return { name: 'Đang chờ bổ sung', bgrColor: '#BF1D28' };
-    }
-
-    return { name: 'Đã duyệt', bgrColor: '#078959' };
-  }
-
-  return { name: 'Chờ duyệt xác minh', bgrColor: '#9FB1B8' };
 };
 
 const ReviewOrg = () => {

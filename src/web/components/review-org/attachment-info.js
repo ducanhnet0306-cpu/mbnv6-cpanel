@@ -28,7 +28,7 @@ import { WhiteBox } from './style';
 import { device } from 'styles/break-points';
 import { stringify } from 'query-string';
 import { useSelector } from 'react-redux';
-import { getOrgBlockStatus } from '.';
+import { getOrgBlockStatusColor } from '.';
 
 const inputConfig = {
   sx: { width: '100%', maxWidth: '600px', background: 'white' },
@@ -249,7 +249,7 @@ const AttachmentInfo = forwardRef((props, ref) => {
     setDisabledSubmit(false);
   };
 
-  const attachmentStatus = getOrgBlockStatus(attachments);
+  const statusColor = getOrgBlockStatusColor(attachments);
 
   return (
     <form onSubmit={e => e.preventDefault()}>
@@ -261,13 +261,10 @@ const AttachmentInfo = forwardRef((props, ref) => {
                 Giấy tờ xác thực
               </Typography>
 
-              {attachmentStatus && (
+              {attachments.status_id && (
                 <Chip
-                  label={attachmentStatus.name}
-                  sx={{
-                    backgroundColor: attachmentStatus.bgrColor,
-                    color: '#fff'
-                  }}
+                  label={attachments.status_name}
+                  sx={{ backgroundColor: statusColor, color: '#fff' }}
                 />
               )}
             </Stack>

@@ -4,7 +4,7 @@ import { forwardRef, useEffect, useState } from 'react';
 import { EditLink, WhiteBox } from '../style';
 import { Chip, Stack, Typography } from '@mui/material';
 import { useSelector } from 'react-redux';
-import { getOrgBlockStatus } from '..';
+import { getOrgBlockStatusColor } from '..';
 
 /** Chuyển qua form edit khi chưa được Đồng ý duyệt. */
 const isFormEdit = org => !(org.is_rejected === false);
@@ -31,7 +31,7 @@ const OrgInfo = forwardRef((props, ref) => {
     setDisabledSubmit(false);
   };
 
-  const orgStatus = getOrgBlockStatus(data?.org);
+  const statusColor = getOrgBlockStatusColor(data?.org);
 
   const hasEditRole = self?.is_operator === true;
 
@@ -43,10 +43,10 @@ const OrgInfo = forwardRef((props, ref) => {
             Thông tin doanh nghiệp
           </Typography>
 
-          {orgStatus && (
+          {data?.org?.status_id && (
             <Chip
-              label={orgStatus.name}
-              sx={{ backgroundColor: orgStatus.bgrColor, color: '#fff' }}
+              label={data.org.status_name}
+              sx={{ backgroundColor: statusColor, color: '#fff' }}
             />
           )}
 
