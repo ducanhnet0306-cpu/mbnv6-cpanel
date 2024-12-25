@@ -1,4 +1,4 @@
-import { useWindowSize } from 'hooks';
+import { useIsMobile, useWindowSize } from 'hooks';
 import { useEffect, useRef, useState } from 'react';
 import styled from 'styled-components';
 
@@ -13,6 +13,8 @@ const ImageWrapper = styled.div`
 
 function ImageViewer({ file }) {
   const windowSize = useWindowSize();
+
+  const isMobile = useIsMobile();
 
   const [imageSize, setImageSize] = useState({ width: 'auto', height: 'auto' });
   const [isZoomIn, setIsZoomIn] = useState(true);
@@ -43,12 +45,14 @@ function ImageViewer({ file }) {
   };
 
   const onZoom = () => {
-    if (isZoomIn) {
-      setImageSize({ width: naturalWidth, height: naturalHeight });
-    } else {
-      calculateImageSize();
+    if (!isMobile) {
+      if (isZoomIn) {
+        setImageSize({ width: naturalWidth, height: naturalHeight });
+      } else {
+        calculateImageSize();
+      }
+      setIsZoomIn(!isZoomIn);
     }
-    setIsZoomIn(!isZoomIn);
   };
 
   return (
