@@ -181,6 +181,10 @@ const EmailInfo = forwardRef((props, ref) => {
   }, [data]);
 
   const validateData = async () => {
+    if (!showEmailContent) {
+      return true;
+    }
+
     if (false === (await trigger())) {
       return false;
     }
@@ -227,6 +231,10 @@ const EmailInfo = forwardRef((props, ref) => {
   };
 
   const getFormValues = () => {
+    if (!showEmailContent) {
+      return { org_email: {} };
+    }
+
     const values = getValues();
 
     return {

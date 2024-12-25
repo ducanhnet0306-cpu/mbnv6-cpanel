@@ -59,6 +59,7 @@ const ReviewOrg = () => {
   const [deletedFiles, setDeletedFiles] = useState([]);
 
   const [disabledSubmit, setDisabledSubmit] = useState(true);
+  const [loadingSubmit, setLoadingSubmit] = useState(false);
 
   const orgInfoRef = useRef(null);
   const attachmentRef = useRef(null);
@@ -136,6 +137,8 @@ const ReviewOrg = () => {
       return;
     }
 
+    setLoadingSubmit(true);
+
     let isOrgInfoValid = true;
     // Case view info sẽ k có ref và không cần validate.
     if (orgInfoRef.current) {
@@ -174,6 +177,8 @@ const ReviewOrg = () => {
         getData(data.id);
       }
     }
+
+    setLoadingSubmit(false);
   };
 
   const getList = params => apiHelper(orgServices.getList, params);
@@ -269,6 +274,7 @@ const ReviewOrg = () => {
               onSubmit={onSubmit}
               onGetNext={onGetNext}
               disabledSubmit={disabledSubmit}
+              loadingSubmit={loadingSubmit}
             />
           </Stack>
         )}
