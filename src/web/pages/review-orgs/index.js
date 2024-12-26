@@ -40,7 +40,7 @@ const renderOrg = row => (
 );
 
 const StatusColorMapping = {
-  0: '#2DC26D', // Đã duyệt.
+  0: '#078959', // Đã duyệt.
   1: '#9FB1B8', // Chờ duyệt.
   2: '#FFC400', // Chờ bổ sung.
   4: '#FFC400' // Chờ bổ sung.
@@ -68,7 +68,8 @@ const reviewStatuses = [
   { label: 'Đã duyệt cấp 2', value: 12 },
   { label: 'Đã duyệt cấp 3', value: 13 },
   { label: 'Đang chờ bổ sung', value: 14 },
-  { label: 'Đang chờ xác thực', value: 15 }
+  { label: 'Đang chờ xác thực', value: 15 },
+  { label: 'Đã hủy liên kết', value: 16 }
 ];
 
 const dateTypes = [

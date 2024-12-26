@@ -28,7 +28,7 @@ export const getOrgBlockStatusColor = data => {
 
     // Đã duyệt.
     case 2:
-      '#078959';
+      return '#078959';
 
     // Đang chờ bổ sung.
     case 3:
@@ -38,8 +38,12 @@ export const getOrgBlockStatusColor = data => {
     case 4:
       return '#FFC400';
 
+    // Đã hủy liên kết.
+    case 5:
+      return '#212325';
+
     default:
-      return '#fff';
+      return '';
   }
 };
 

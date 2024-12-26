@@ -17,44 +17,12 @@ import { forwardRef, useEffect, useImperativeHandle } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useSelector } from 'react-redux';
 import * as yup from 'yup';
-import styled from 'styled-components';
-import { resources } from 'resources';
-import CloseIcon from '@mui/icons-material/Close';
 import { UploadLogo } from 'components/review-org/upload-logo';
 
 const inputConfig = {
   sx: { width: '100%', maxWidth: '600px', background: 'white' },
   size: 'small'
 };
-
-const LogoWrapper = styled.div`
-  border: solid 1px #ecedef;
-  border-radius: 8px;
-  position: relative;
-  width: 108px;
-  height: 108px;
-  padding: 8px;
-
-  img {
-    width: 100%;
-    border-radius: 2px;
-  }
-
-  .close-button {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    cursor: pointer;
-
-    width: 24px;
-    height: 24px;
-    background-color: #fff;
-    position: absolute;
-    top: 2px;
-    right: 2px;
-    border-radius: 50%;
-  }
-`;
 
 const schema = yup
   .object({
@@ -78,12 +46,9 @@ const defaultValues = {
 };
 
 const NewOrg = forwardRef((props, ref) => {
-  const { data = {}, onDeleteFile } = props;
+  const { data = {}, onDeleteFile, disableReviewInput } = props;
 
   const { jobConfig = {} } = useSelector(s => s.common);
-  const { self } = useSelector(state => state.user);
-
-  const hasEditRole = self?.is_operator === true;
 
   const {
     control,
@@ -167,7 +132,7 @@ const NewOrg = forwardRef((props, ref) => {
                   ))}
                 </Box>
               )}
-              disabled={!hasEditRole}
+              disabled={disableReviewInput}
             >
               {options.map(option => (
                 <MenuItem key={option.id} value={option.id}>
@@ -206,7 +171,7 @@ const NewOrg = forwardRef((props, ref) => {
               {...inputConfig}
               error={!!errors.tax_code}
               helperText={errors.tax_code?.message}
-              disabled={!hasEditRole}
+              disabled={disableReviewInput}
             />
           )}
         />
@@ -227,7 +192,7 @@ const NewOrg = forwardRef((props, ref) => {
               {...inputConfig}
               error={!!errors.name}
               helperText={errors.name?.message}
-              disabled={!hasEditRole}
+              disabled={disableReviewInput}
             />
           )}
         />
@@ -242,7 +207,7 @@ const NewOrg = forwardRef((props, ref) => {
           error={!!errors.org_size}
           errorMessage={errors.org_size?.message}
           required
-          disabled={!hasEditRole}
+          disabled={disableReviewInput}
         />
 
         {renderIndustries()}
@@ -263,7 +228,7 @@ const NewOrg = forwardRef((props, ref) => {
               {...inputConfig}
               error={!!errors.address}
               helperText={errors.address?.message}
-              disabled={!hasEditRole}
+              disabled={disableReviewInput}
             />
           )}
         />
@@ -277,7 +242,7 @@ const NewOrg = forwardRef((props, ref) => {
               inputRef={ref}
               label="Website"
               {...inputConfig}
-              disabled={!hasEditRole}
+              disabled={disableReviewInput}
             />
           )}
         />
@@ -292,7 +257,7 @@ const NewOrg = forwardRef((props, ref) => {
               label="Mô tả về doanh nghiệp"
               width={inputConfig.sx.maxWidth}
               sx={{ maxWidth: '100%' }}
-              disabled={!hasEditRole}
+              disabled={disableReviewInput}
             />
           )}
         />
@@ -309,7 +274,7 @@ const NewOrg = forwardRef((props, ref) => {
             logo={logo}
             onUploadDone={onUploadDone}
             onRemove={onRemove}
-            disabled={!hasEditRole}
+            disabled={disableReviewInput}
           />
         </Stack>
 

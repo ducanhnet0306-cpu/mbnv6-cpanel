@@ -19,6 +19,7 @@ import * as yup from 'yup';
 import styled from 'styled-components';
 import { resources } from 'resources';
 import { UploadLogo } from 'components/review-org/upload-logo';
+import { OrgStatusId } from 'utils';
 
 const inputConfig = {
   sx: { width: '100%', maxWidth: '600px', background: 'white' },
@@ -82,14 +83,14 @@ const defaultValues = {
 };
 
 const CompareInfo = forwardRef((props, ref) => {
-  const { data = {}, onDeleteFile, config } = props;
+  const { data = {}, onDeleteFile, config, disableReviewInput } = props;
 
   const { newOrgKey, newOrgTitle, diffKey, oldOrgKey, oldOrgTitle } = config;
+  const newOrg = data[newOrgKey] || {};
+  const differences = data[diffKey] || {};
+  const oldOrg = data[oldOrgKey] || {};
 
   const { jobConfig = {} } = useSelector(s => s.common);
-  const { self } = useSelector(state => state.user);
-
-  const hasEditRole = self?.is_operator === true;
 
   const {
     control,
@@ -105,10 +106,6 @@ const CompareInfo = forwardRef((props, ref) => {
     defaultValues,
     resolver: yupResolver(schema)
   });
-
-  const newOrg = data[newOrgKey] || {};
-  const differences = data[diffKey] || {};
-  const oldOrg = data[oldOrgKey] || {};
 
   useEffect(() => {
     if (data) {
@@ -159,7 +156,7 @@ const CompareInfo = forwardRef((props, ref) => {
                 sx={sx}
                 error={!!errors[name] || isHightLight}
                 helperText={errors[name]?.message}
-                disabled={!hasEditRole}
+                disabled={disableReviewInput}
               />
             )}
           />
@@ -215,7 +212,7 @@ const CompareInfo = forwardRef((props, ref) => {
                 helperText={errors[name]?.message}
                 multiline
                 minRows={5}
-                disabled={!hasEditRole}
+                disabled={disableReviewInput}
               />
             )}
           />
@@ -270,7 +267,7 @@ const CompareInfo = forwardRef((props, ref) => {
                 fullWidth
                 size={inputConfig.size}
                 sx={sx}
-                disabled={!hasEditRole}
+                disabled={disableReviewInput}
                 error={!!errors[name] || isHightLight}
               >
                 <InputLabel id={`label_${name}}`}>
@@ -365,7 +362,7 @@ const CompareInfo = forwardRef((props, ref) => {
                 fullWidth
                 size={inputConfig.size}
                 sx={sx}
-                disabled={!hasEditRole}
+                disabled={disableReviewInput}
                 error={!!errors[name] || isHightLight}
               >
                 <InputLabel id={`label_${name}}`}>
@@ -434,7 +431,7 @@ const CompareInfo = forwardRef((props, ref) => {
                 logo={watch(name)}
                 onUploadDone={onUploadDone}
                 onRemove={onRemove}
-                disabled={!hasEditRole}
+                disabled={disableReviewInput}
                 className={isInputHightLight(name) ? 'hight-light' : ''}
               />
             </LogoWrapper>

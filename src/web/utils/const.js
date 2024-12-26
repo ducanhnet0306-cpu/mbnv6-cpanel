@@ -428,3 +428,7 @@ export const OrgEmailType = {
   personal: 1,
   org: 2
 };
+
+export const OrgStatusId = {
+  unlink: 5
+};

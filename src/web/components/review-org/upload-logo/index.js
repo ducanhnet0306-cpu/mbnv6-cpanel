@@ -45,7 +45,8 @@ export const UploadLogo = ({
     accept: 'image/jpeg,image/png',
     maxFiles: 1,
     maxSize: maxSize,
-    noDrag: true
+    noDrag: true,
+    disabled
   });
 
   const initLogo = () => (logo ? { url: logo } : null);
@@ -122,7 +123,7 @@ export const UploadLogo = ({
   };
 
   return (
-    <UploadWrapper className={className}>
+    <UploadWrapper className={className} isDisabled={disabled}>
       {file || loading ? (
         <UploadResult>
           {loading ? (
@@ -142,7 +143,7 @@ export const UploadLogo = ({
           )}
         </UploadResult>
       ) : (
-        <Uploader {...getRootProps()}>
+        <Uploader {...getRootProps()} isDisabled={disabled}>
           <input {...getInputProps()} />
           <CloudUploadIcon />
           <span className="title">Tải ảnh</span>

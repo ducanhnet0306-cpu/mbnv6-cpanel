@@ -20,8 +20,8 @@ import {
   useState
 } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import styled from 'styled-components';
-import { OrgEmailType, ReviewOrgOtherErrMaxLength } from 'utils';
+import styled, { css } from 'styled-components';
+import { OrgEmailType, OrgStatusId, ReviewOrgOtherErrMaxLength } from 'utils';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { device } from 'styles/break-points';
@@ -58,6 +58,13 @@ const EditLink = styled.span`
   text-decoration: underline;
   cursor: pointer;
   text-underline-offset: 3px;
+
+  ${props =>
+    props.isDisabled &&
+    css`
+      color: #b1b3b5;
+      cursor: not-allowed;
+    `}
 `;
 
 const StyledBox = styled(WhiteBox)`
@@ -118,8 +125,7 @@ const EmailInfo = forwardRef((props, ref) => {
 
   const hasEditRole = self?.is_operator === true;
 
-  const [disabledReview, setDisabledReview] = useState(false);
-  const [allowReview, setAllowReview] = useState(true);
+  const [disabledReviewInput, setDisableReviewInput] = useState(false);
 
   const {
     control,
@@ -138,6 +144,9 @@ const EmailInfo = forwardRef((props, ref) => {
   const is_rejected = watch('is_rejected');
   const selectedRejectErrors = watch('error');
   const selectedOtherErrors = selectedRejectErrors[otherErrorId] || [];
+
+  const isUnlink = data.status_id === OrgStatusId.unlink;
+  const showReviewTextLink = hasEditRole && disabledReviewInput;
 
   useEffect(() => {
     if (data) {
@@ -168,14 +177,13 @@ const EmailInfo = forwardRef((props, ref) => {
       reset({ ...defaultValues, ...formData, is_rejected, review_option });
 
       // Check quyền nhân viên trước.
-      if (!hasEditRole) {
-        setDisabledReview(true);
-        setAllowReview(false);
+      if (!hasEditRole || isUnlink) {
+        setDisableReviewInput(true);
       } else {
         // Disable email khi chưa Xác thực hoặc đã có trạng thái duyệt trước đó.
         const isDisabledReview =
           typeof org_email.is_rejected === 'boolean' || !org_email.is_verified;
-        setDisabledReview(isDisabledReview);
+        setDisableReviewInput(isDisabledReview);
       }
     }
   }, [data]);
@@ -216,8 +224,10 @@ const EmailInfo = forwardRef((props, ref) => {
   };
 
   const onEnableReview = () => {
-    setDisabledReview(false);
-    setDisabledSubmit(false);
+    if (!isUnlink) {
+      setDisableReviewInput(false);
+      setDisabledSubmit(false);
+    }
   };
 
   const onChangeRejectError = (err, checked) => {
@@ -276,14 +286,16 @@ const EmailInfo = forwardRef((props, ref) => {
           <Typography variant="h5" sx={{ fontWeight: 700 }}>
             Duyệt email
           </Typography>
-          {disabledReview && allowReview && (
-            <EditLink onClick={onEnableReview}>Duyệt lại</EditLink>
+          {showReviewTextLink && (
+            <EditLink onClick={onEnableReview} isDisabled={isUnlink}>
+              Duyệt lại
+            </EditLink>
           )}
         </Stack>
 
         <div>
           <Radio
-            disabled={disabledReview}
+            disabled={disabledReviewInput}
             value={watch('review_option')}
             onChange={onReviewRadioChange}
             options={ReviewEmailOptions}
@@ -308,7 +320,7 @@ const EmailInfo = forwardRef((props, ref) => {
                       sx={formControlLabelSx}
                       control={
                         <Checkbox
-                          disabled={disabledReview}
+                          disabled={disabledReviewInput}
                           checked={selectedRejectErrors.hasOwnProperty(err.id)}
                           onChange={e =>
                             onChangeRejectError(err, e.target.checked)
@@ -333,7 +345,7 @@ const EmailInfo = forwardRef((props, ref) => {
                         }
                         error={!!errors.other_message}
                         helperText={errors.other_message?.message}
-                        disabled={disabledReview}
+                        disabled={disabledReviewInput}
                         InputProps={{
                           endAdornment: (
                             <InputAdornment position="end">
@@ -389,20 +401,21 @@ const EmailInfo = forwardRef((props, ref) => {
               control={control}
               render={({ field }) => (
                 <TextField
-                  disabled={disabledReview}
+                  disabled={disabledReviewInput}
                   label={<InputLabel label="Email" />}
                   error={!!errors.org_email}
                   helperText={errors.org_email?.message}
                   InputProps={{
                     endAdornment: (
                       <>
-                        {!disabledReview && getValues('org_email').length > 0 && (
-                          <InputAdornment position="end">
-                            <IconButton onClick={onResetEmail} edge="end">
-                              <CloseIcon />
-                            </IconButton>
-                          </InputAdornment>
-                        )}
+                        {!disabledReviewInput &&
+                          getValues('org_email').length > 0 && (
+                            <InputAdornment position="end">
+                              <IconButton onClick={onResetEmail} edge="end">
+                                <CloseIcon />
+                              </IconButton>
+                            </InputAdornment>
+                          )}
                       </>
                     )
                   }}

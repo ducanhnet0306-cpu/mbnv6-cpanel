@@ -19,8 +19,12 @@ import {
   useState
 } from 'react';
 import { useForm } from 'react-hook-form';
-import styled from 'styled-components';
-import { OrgRejectStatuses, ReviewOrgOtherErrMaxLength } from 'utils';
+import styled, { css } from 'styled-components';
+import {
+  OrgRejectStatuses,
+  OrgStatusId,
+  ReviewOrgOtherErrMaxLength
+} from 'utils';
 import CloseIcon from '@mui/icons-material/Close';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -46,6 +50,13 @@ const EditLink = styled.span`
   text-decoration: underline;
   cursor: pointer;
   text-underline-offset: 3px;
+
+  ${props =>
+    props.isDisabled &&
+    css`
+      color: #b1b3b5;
+      cursor: not-allowed;
+    `}
 `;
 
 const FileWrapper = styled.div`
@@ -114,7 +125,7 @@ const AttachmentInfo = forwardRef((props, ref) => {
 
   const { attachments = {} } = data;
 
-  const [disabledReview, setDisabledReview] = useState(false);
+  const [disabledReviewInput, setDisableReviewInput] = useState(false);
 
   const {
     reset,
@@ -133,6 +144,11 @@ const AttachmentInfo = forwardRef((props, ref) => {
   const selectedRejectErrors = watch('error');
   const selectedOtherErrors = selectedRejectErrors[otherErrorId] || [];
 
+  const statusColor = getOrgBlockStatusColor(attachments);
+
+  const isUnlink = data.status_id === OrgStatusId.unlink;
+  const showReviewTextLink = hasEditRole && disabledReviewInput;
+
   useEffect(() => {
     if (data && self?.id > 0) {
       const formData = { ...attachments };
@@ -149,12 +165,12 @@ const AttachmentInfo = forwardRef((props, ref) => {
       reset({ ...defaultValues, ...formData, is_rejected });
 
       // Check quyền sửa trước.
-      if (!hasEditRole) {
-        setDisabledReview(true);
+      if (!hasEditRole || isUnlink) {
+        setDisableReviewInput(true);
       } else {
         // Trạng thái là Duyệt/Từ chối nghĩa là user chưa update thông tin -> disabled input.
         const isDisabledReview = typeof attachments.is_rejected === 'boolean';
-        setDisabledReview(isDisabledReview);
+        setDisableReviewInput(isDisabledReview);
       }
     }
   }, [data, self]);
@@ -191,8 +207,10 @@ const AttachmentInfo = forwardRef((props, ref) => {
   };
 
   const onEnableReview = () => {
-    setDisabledReview(false);
-    setDisabledSubmit(false);
+    if (!isUnlink) {
+      setDisableReviewInput(false);
+      setDisabledSubmit(false);
+    }
   };
 
   const onChangeRejectError = (err, checked) => {
@@ -249,8 +267,6 @@ const AttachmentInfo = forwardRef((props, ref) => {
     setDisabledSubmit(false);
   };
 
-  const statusColor = getOrgBlockStatusColor(attachments);
-
   return (
     <form onSubmit={e => e.preventDefault()}>
       <Stack direction="row" columnGap={4} rowGap={1} flexWrap="wrap">
@@ -283,7 +299,7 @@ const AttachmentInfo = forwardRef((props, ref) => {
                     {getFileTitle(file, index)}
                   </a>
 
-                  {!disabledReview && (
+                  {!disabledReviewInput && (
                     <CloseIcon
                       className="remove-button"
                       onClick={() => onClickRemove(file)}
@@ -305,14 +321,16 @@ const AttachmentInfo = forwardRef((props, ref) => {
               <Typography variant="h5" sx={{ fontWeight: 700 }}>
                 Duyệt giấy tờ
               </Typography>
-              {hasEditRole && disabledReview && (
-                <EditLink onClick={onEnableReview}>Duyệt lại</EditLink>
+              {showReviewTextLink && (
+                <EditLink onClick={onEnableReview} isDisabled={isUnlink}>
+                  Duyệt lại
+                </EditLink>
               )}
             </Stack>
 
             <div>
               <Radio
-                disabled={disabledReview}
+                disabled={disabledReviewInput}
                 value={watch('is_rejected')}
                 onChange={onReviewRadioChange}
                 options={OrgRejectStatuses}
@@ -337,7 +355,7 @@ const AttachmentInfo = forwardRef((props, ref) => {
                           sx={formControlLabelSx}
                           control={
                             <Checkbox
-                              disabled={disabledReview}
+                              disabled={disabledReviewInput}
                               checked={selectedRejectErrors.hasOwnProperty(
                                 err.id
                               )}
@@ -366,7 +384,7 @@ const AttachmentInfo = forwardRef((props, ref) => {
                             }
                             error={!!errors.other_message}
                             helperText={errors.other_message?.message}
-                            disabled={disabledReview}
+                            disabled={disabledReviewInput}
                             InputProps={{
                               endAdornment: (
                                 <InputAdornment position="end">

@@ -5,6 +5,7 @@ import { EditLink, WhiteBox } from '../style';
 import { Chip, Stack, Typography } from '@mui/material';
 import { useSelector } from 'react-redux';
 import { getOrgBlockStatusColor } from '..';
+import { OrgStatusId } from 'utils';
 
 /** Chuyển qua form edit khi chưa được Đồng ý duyệt. */
 const isFormEdit = org => !(org.is_rejected === false);
@@ -27,13 +28,18 @@ const OrgInfo = forwardRef((props, ref) => {
   }, [data]);
 
   const onEdit = () => {
-    setIsEdit(true);
-    setDisabledSubmit(false);
+    if (!isUnlink) {
+      setIsEdit(true);
+      setDisabledSubmit(false);
+    }
   };
 
   const statusColor = getOrgBlockStatusColor(data?.org);
 
   const hasEditRole = self?.is_operator === true;
+
+  const isUnlink = data?.status_id === OrgStatusId.unlink;
+  const showReviewTextLink = !isEdit && hasEditRole;
 
   return (
     <WhiteBox>
@@ -50,8 +56,10 @@ const OrgInfo = forwardRef((props, ref) => {
             />
           )}
 
-          {hasEditRole && !isEdit && (
-            <EditLink onClick={onEdit}>Duyệt lại</EditLink>
+          {showReviewTextLink && (
+            <EditLink onClick={onEdit} isDisabled={isUnlink}>
+              Duyệt lại
+            </EditLink>
           )}
         </Stack>
 

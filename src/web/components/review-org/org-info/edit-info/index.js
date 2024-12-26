@@ -19,7 +19,11 @@ import {
   useRef,
   useState
 } from 'react';
-import { OrgRejectStatuses, ReviewOrgOtherErrMaxLength } from 'utils';
+import {
+  OrgRejectStatuses,
+  OrgStatusId,
+  ReviewOrgOtherErrMaxLength
+} from 'utils';
 import { Radio } from 'components/common';
 import * as yup from 'yup';
 import { useForm } from 'react-hook-form';
@@ -89,7 +93,11 @@ const EditOrgInfo = forwardRef((props, ref) => {
   const selectedRejectErrors = watch('error');
   const selectedOtherErrors = selectedRejectErrors[otherErrorId] || [];
 
-  const [disableReview, setDisableReview] = useState(false);
+  const [disableReviewRegion, setDisableReviewRegion] = useState(false);
+
+  const isUnlink = data.status_id === OrgStatusId.unlink;
+  const showReviewTextLink = hasEditRole && disableReviewRegion;
+  const disableReviewInput = !hasEditRole || isUnlink;
 
   /** edit form ref: dùng để active child's func từ parent's func thông qua `useImperativeHandle` hook.
    * Hiện tại sử dụng object
@@ -114,11 +122,11 @@ const EditOrgInfo = forwardRef((props, ref) => {
       reset({ ...defaultValues, ...formData, is_rejected });
 
       // Check quyền sửa trước.
-      if (!hasEditRole) {
-        setDisableReview(true);
+      if (!hasEditRole || isUnlink) {
+        setDisableReviewRegion(true);
       } else {
         // Chỉ disable case Từ chối duyệt.
-        setDisableReview(is_rejected === true);
+        setDisableReviewRegion(is_rejected === true);
       }
     }
   }, [data]);
@@ -129,10 +137,16 @@ const EditOrgInfo = forwardRef((props, ref) => {
       (!data.org_old || Object.keys(data.org_old) === 0);
     if (isNewOrg) {
       return (
-        <NewOrg data={data} ref={editFormRef} onDeleteFile={onDeleteFile} />
+        <NewOrg
+          data={data}
+          ref={editFormRef}
+          onDeleteFile={onDeleteFile}
+          disableReviewInput={disableReviewInput}
+        />
       );
     }
 
+    // Thay đổi org có sẵn hoặc nhiều user submit trùng DN khi chưa có org.
     const isChangeExistedOrg =
       data.org_approved && Object.keys(data.org_approved).length > 0;
     if (isChangeExistedOrg) {
@@ -141,6 +155,7 @@ const EditOrgInfo = forwardRef((props, ref) => {
           data={data}
           ref={editFormRef}
           onDeleteFile={onDeleteFile}
+          disableReviewInput={disableReviewInput}
           config={{
             newOrgKey: 'org',
             oldOrgKey: 'org_approved',
@@ -152,6 +167,7 @@ const EditOrgInfo = forwardRef((props, ref) => {
       );
     }
 
+    // Sửa DN khi chưa được duyệt (khi chưa có org).
     const isReSubmit =
       data.org && data.org_old && Object.keys(data.org_old).length > 0;
     if (isReSubmit) {
@@ -160,6 +176,7 @@ const EditOrgInfo = forwardRef((props, ref) => {
           data={data}
           ref={editFormRef}
           onDeleteFile={onDeleteFile}
+          disableReviewInput={disableReviewInput}
           config={{
             newOrgKey: 'org',
             oldOrgKey: 'org_old',
@@ -265,8 +282,10 @@ const EditOrgInfo = forwardRef((props, ref) => {
   };
 
   const onReReview = () => {
-    setDisableReview(false);
-    setDisabledSubmit(false);
+    if (!isUnlink) {
+      setDisableReviewRegion(false);
+      setDisabledSubmit(false);
+    }
   };
 
   return (
@@ -287,10 +306,14 @@ const EditOrgInfo = forwardRef((props, ref) => {
             error={!!errors.is_rejected}
             errorMessage={errors.is_rejected?.message}
             formControlLabelSx={formControlLabelSx}
-            disabled={disableReview}
+            disabled={disableReviewRegion}
           />
 
-          {disableReview && <EditLink onClick={onReReview}>Duyệt lại</EditLink>}
+          {showReviewTextLink && (
+            <EditLink onClick={onReReview} isDisabled={isUnlink}>
+              Duyệt lại
+            </EditLink>
+          )}
         </Stack>
 
         {is_rejected && (
@@ -307,7 +330,7 @@ const EditOrgInfo = forwardRef((props, ref) => {
                 <Fragment key={err.id}>
                   <FormControlLabel
                     sx={formControlLabelSx}
-                    disabled={disableReview}
+                    disabled={disableReviewRegion}
                     control={
                       <Checkbox
                         checked={selectedRejectErrors.hasOwnProperty(err.id)}
@@ -343,7 +366,7 @@ const EditOrgInfo = forwardRef((props, ref) => {
                           </InputAdornment>
                         )
                       }}
-                      disabled={disableReview}
+                      disabled={disableReviewRegion}
                     />
                   )}
                 </Fragment>

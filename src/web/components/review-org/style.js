@@ -1,4 +1,4 @@
-import styled from 'styled-components';
+import styled, { css } from 'styled-components';
 import { device } from 'styles/break-points';
 
 export const WhiteBox = styled.div`
@@ -19,4 +19,11 @@ export const EditLink = styled.span`
   text-decoration: underline;
   cursor: pointer;
   text-underline-offset: 3px;
+
+  ${props =>
+    props.isDisabled &&
+    css`
+      color: #b1b3b5;
+      cursor: not-allowed;
+    `}
 `;
