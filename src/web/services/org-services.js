@@ -17,5 +17,7 @@ export const orgServices = {
   getReviewErrors: () => {
     const p = { systable_ids: [700, 701, 702] };
     return useJobPrivateApi().post('recruiters/org-audit/invalid-msg', p);
-  }
+  },
+  getAuditLogs: p =>
+    useJobPrivateApi().get('recruiters/audit-log?' + stringify(p))
 };

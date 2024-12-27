@@ -5,6 +5,9 @@ import ArrowForwardIosIcon from '@mui/icons-material/ArrowForwardIos';
 import { WhiteBox } from './style';
 import { device } from 'styles/break-points';
 import { useSelector } from 'react-redux';
+import { apiHelper } from 'utils';
+import { orgServices } from 'services';
+import { useEffect, useState } from 'react';
 
 const StyledList = styled.ul`
   display: flex;
@@ -48,11 +51,25 @@ const AuditInfo = ({
   disabledSubmit,
   loadingSubmit
 }) => {
-  const { log = [] } = data;
+  const { log = [], totalLog = 0 } = data;
 
   const { self } = useSelector(state => state.user);
 
   const hasEditRole = self?.is_operator === true;
+
+  const [logs, setLogs] = useState({ items: log || [], total: totalLog });
+
+  useEffect(() => {
+    setLogs({ items: log || [], total: totalLog });
+  }, [log]);
+
+  const getMoreLog = () => {
+    const p = { offset: logs.items.length, limit: 10 };
+    const { response, success } = apiHelper(orgServices.getAuditLogs, p);
+    if (success) {
+      setLogs([...logs, ...response]);
+    }
+  };
 
   return (
     <Stack direction="row" columnGap={4} rowGap={2} flexWrap="wrap">
@@ -63,9 +80,13 @@ const AuditInfo = ({
           </Typography>
 
           <StyledList>
-            {log.map((logItem, index) => (
+            {logs.items.map((logItem, index) => (
               <li key={index}>{logItem}</li>
             ))}
+
+            {logs.items.length < logs.total && (
+              <CustomButton content="Xem thêm" onClick={getMoreLog} />
+            )}
           </StyledList>
         </Stack>
       </StyledBox>
