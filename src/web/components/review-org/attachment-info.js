@@ -32,7 +32,7 @@ import { WhiteBox } from './style';
 import { device } from 'styles/break-points';
 import { stringify } from 'query-string';
 import { useSelector } from 'react-redux';
-import { getOrgBlockStatusColor } from '.';
+import { getBlockOrgStatusColor } from '.';
 
 const inputConfig = {
   sx: { width: '100%', maxWidth: '600px', background: 'white' },
@@ -144,9 +144,9 @@ const AttachmentInfo = forwardRef((props, ref) => {
   const selectedRejectErrors = watch('error');
   const selectedOtherErrors = selectedRejectErrors[otherErrorId] || [];
 
-  const statusColor = getOrgBlockStatusColor(attachments);
+  const statusColor = getBlockOrgStatusColor(attachments);
 
-  const isUnlink = data.status_id === OrgStatusId.unlink;
+  const isUnlink = data.status_id === OrgStatusId.unlinked;
   const showReviewTextLink = hasEditRole && disabledReviewInput;
 
   useEffect(() => {

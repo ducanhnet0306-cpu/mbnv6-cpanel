@@ -4,7 +4,12 @@ import Head from 'next/head';
 import { useEffect, useRef, useState } from 'react';
 import AttachmentInfo from './attachment-info';
 import { useRouter } from 'next/router';
-import { apiHelper, parseHashLocation, ReviewOrgSystableId } from 'utils';
+import {
+  apiHelper,
+  BlockOrgStatusId,
+  parseHashLocation,
+  ReviewOrgSystableId
+} from 'utils';
 import { jobMediaService, orgServices } from 'services';
 import { useGetJobConfig } from 'hooks';
 import OrgInfo from './org-info';
@@ -20,26 +25,26 @@ const breadcrumbs = [
   { label: 'Chi tiết' }
 ];
 
-export const getOrgBlockStatusColor = data => {
+export const getBlockOrgStatusColor = data => {
   switch (data.status_id) {
     // Chờ duyệt xác minh.
-    case 1:
+    case BlockOrgStatusId.wait_to_review:
       return '#9FB1B8';
 
     // Đã duyệt.
-    case 2:
+    case BlockOrgStatusId.approved:
       return '#078959';
 
     // Đang chờ bổ sung.
-    case 3:
+    case BlockOrgStatusId.rejected:
       return '#BF1D28';
 
     // Đang chờ xác thực.
-    case 4:
+    case BlockOrgStatusId.wait_to_verified:
       return '#FFC400';
 
     // Đã hủy liên kết.
-    case 5:
+    case BlockOrgStatusId.unlinked:
       return '#212325';
 
     default:

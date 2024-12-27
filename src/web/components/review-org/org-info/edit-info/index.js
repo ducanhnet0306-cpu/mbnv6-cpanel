@@ -20,6 +20,7 @@ import {
   useState
 } from 'react';
 import {
+  BlockOrgStatusId,
   OrgRejectStatuses,
   OrgStatusId,
   ReviewOrgOtherErrMaxLength
@@ -98,7 +99,7 @@ const EditOrgInfo = forwardRef((props, ref) => {
 
   const [disableReviewInput, setDisableReviewInput] = useState(false);
 
-  const isUnlink = data.status_id === OrgStatusId.unlink;
+  const isUnlink = data.status_id === OrgStatusId.unlinked;
   const showReviewTextLink = hasEditRole && disableReviewInput;
 
   /** edit form ref: dùng để active child's func từ parent's func thông qua `useImperativeHandle` hook.
@@ -126,6 +127,11 @@ const EditOrgInfo = forwardRef((props, ref) => {
       // Check quyền sửa trước.
       if (!hasEditRole || isUnlink) {
         setDisableReviewInput(true);
+      } else if (editType === OrgEditType.existedOrg) {
+        // Case chỉnh sửa DN disable khi trạng thái chờ Duyệt.
+        setDisableReviewInput(
+          org.status_id === BlockOrgStatusId.wait_to_review
+        );
       } else {
         // Chỉ disable case Từ chối duyệt + user có update thông tin.
         // Nếu từ chối duyệt mà user chưa update thì k vào form edit mà ở form view

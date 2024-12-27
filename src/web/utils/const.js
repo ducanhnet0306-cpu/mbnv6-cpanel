@@ -429,6 +429,21 @@ export const OrgEmailType = {
   org: 2
 };
 
+/** Trạng thái chung của yêu cầu duyệt. */
 export const OrgStatusId = {
-  unlink: 5
+  unlinked: 5
+};
+
+/** Trạng thái từng phần của yêu cầu duyệt. */
+export const BlockOrgStatusId = {
+  /** Chờ duyệt xác minh. */
+  wait_to_review: 1,
+  /** Đã duyệt. */
+  approved: 2,
+  /** Từ chối duyệt/Đang chờ bổ sung. */
+  rejected: 3,
+  /** Đang chờ xác thực (email). */
+  wait_to_verified: 4,
+  /** Đã hủy liên kết. */
+  unlinked: 5
 };

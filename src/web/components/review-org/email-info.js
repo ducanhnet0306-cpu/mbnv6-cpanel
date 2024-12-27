@@ -27,7 +27,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { device } from 'styles/break-points';
 import { WhiteBox } from './style';
 import { useSelector } from 'react-redux';
-import { getOrgBlockStatusColor } from '.';
+import { getBlockOrgStatusColor } from '.';
 import CloseIcon from '@mui/icons-material/Close';
 
 const reviewEmailValue = {
@@ -145,7 +145,7 @@ const EmailInfo = forwardRef((props, ref) => {
   const selectedRejectErrors = watch('error');
   const selectedOtherErrors = selectedRejectErrors[otherErrorId] || [];
 
-  const isUnlink = data.status_id === OrgStatusId.unlink;
+  const isUnlink = data.status_id === OrgStatusId.unlinked;
   const showReviewTextLink = hasEditRole && disabledReviewInput;
 
   useEffect(() => {
@@ -378,7 +378,7 @@ const EmailInfo = forwardRef((props, ref) => {
     setValue('org_email', '', { shouldValidate: true });
   };
 
-  const statusColor = getOrgBlockStatusColor(org_email);
+  const statusColor = getBlockOrgStatusColor(org_email);
 
   return (
     <form onSubmit={e => e.preventDefault()}>

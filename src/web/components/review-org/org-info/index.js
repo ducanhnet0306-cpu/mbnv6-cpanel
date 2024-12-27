@@ -4,8 +4,8 @@ import { forwardRef, useEffect, useState } from 'react';
 import { EditLink, WhiteBox } from '../style';
 import { Chip, Stack, Typography } from '@mui/material';
 import { useSelector } from 'react-redux';
-import { getOrgBlockStatusColor } from '..';
-import { OrgStatusId } from 'utils';
+import { getBlockOrgStatusColor } from '..';
+import { BlockOrgStatusId, OrgStatusId } from 'utils';
 
 export const OrgEditType = { newOrg: 1, reSubmit: 2, existedOrg: 3 };
 
@@ -41,6 +41,11 @@ const OrgInfo = forwardRef((props, ref) => {
   };
 
   const checkIsFormEdit = () => {
+    // Nếu đã hủy liên kết thì luôn hiện form view.
+    if (data.status_id === OrgStatusId.unlinked) {
+      return false;
+    }
+
     // Case tạo mới thì hiển thị form edit khi chưa có trạng thái duyệt.
     if (isNewOrg) {
       return !('is_rejected' in data.org);
@@ -53,10 +58,13 @@ const OrgInfo = forwardRef((props, ref) => {
       );
     }
 
-    // Case sửa DN đã tồn tại nếu có field thay đổi thì form edit.
+    // Case sửa DN đã tồn tại nếu có field thay hoặc trạng thái chờ duyệt đổi thì form edit.
     if (isChangeExistedOrg) {
-      return Object.keys(data.differences_approved).some(
-        key => data.differences_approved[key] === true
+      return (
+        data.org.status_id === BlockOrgStatusId.wait_to_review ||
+        Object.keys(data.differences_approved).some(
+          key => data.differences_approved[key] === true
+        )
       );
     }
   };
@@ -78,11 +86,11 @@ const OrgInfo = forwardRef((props, ref) => {
     }
   };
 
-  const statusColor = getOrgBlockStatusColor(data?.org);
+  const statusColor = getBlockOrgStatusColor(data?.org);
 
   const hasEditRole = self?.is_operator === true;
 
-  const isUnlink = data?.status_id === OrgStatusId.unlink;
+  const isUnlink = data?.status_id === OrgStatusId.unlinked;
   const showReviewTextLink = !isEdit && hasEditRole;
 
   return (
