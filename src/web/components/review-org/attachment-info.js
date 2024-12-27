@@ -168,8 +168,10 @@ const AttachmentInfo = forwardRef((props, ref) => {
       if (!hasEditRole || isUnlink) {
         setDisableReviewInput(true);
       } else {
-        // Trạng thái là Duyệt/Từ chối nghĩa là user chưa update thông tin -> disabled input.
-        const isDisabledReview = typeof attachments.is_rejected === 'boolean';
+        // Disable input khi đã có trạng thái duyệt.
+        const isDisabledReview =
+          typeof attachments.is_rejected === 'boolean' ||
+          Object.keys(formData.error).length > 0;
         setDisableReviewInput(isDisabledReview);
       }
     }

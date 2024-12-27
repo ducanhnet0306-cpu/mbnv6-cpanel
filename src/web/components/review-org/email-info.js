@@ -182,7 +182,9 @@ const EmailInfo = forwardRef((props, ref) => {
       } else {
         // Disable email khi chưa Xác thực hoặc đã có trạng thái duyệt trước đó.
         const isDisabledReview =
-          typeof org_email.is_rejected === 'boolean' || !org_email.is_verified;
+          typeof org_email.is_rejected === 'boolean' ||
+          Object.keys(formData.error).length > 0 ||
+          !org_email.is_verified;
         setDisableReviewInput(isDisabledReview);
       }
     }

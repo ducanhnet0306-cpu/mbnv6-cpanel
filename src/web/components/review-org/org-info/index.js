@@ -7,8 +7,7 @@ import { useSelector } from 'react-redux';
 import { getOrgBlockStatusColor } from '..';
 import { OrgStatusId } from 'utils';
 
-/** Chuyển qua form edit khi chưa được Đồng ý duyệt. */
-const isFormEdit = org => !(org.is_rejected === false);
+export const OrgEditType = { newOrg: 1, reSubmit: 2, existedOrg: 3 };
 
 const OrgInfo = forwardRef((props, ref) => {
   const {
@@ -19,11 +18,55 @@ const OrgInfo = forwardRef((props, ref) => {
   } = props;
   const { self } = useSelector(state => state.user);
 
-  const [isEdit, setIsEdit] = useState(() => isFormEdit(data.org));
+  const isNewOrg =
+    (!data.org_approved || Object.keys(data.org_approved).length === 0) &&
+    (!data.org_old || Object.keys(data.org_old) === 0);
+
+  // Thay đổi org có sẵn hoặc nhiều user submit trùng DN khi chưa có org.
+  const isChangeExistedOrg =
+    data.org_approved && Object.keys(data.org_approved).length > 0;
+
+  // Sửa DN khi chưa được duyệt (khi chưa có org).
+  const isReSubmit =
+    data.org && data.org_old && Object.keys(data.org_old).length > 0;
+
+  const getEditType = () => {
+    if (isNewOrg) return OrgEditType.newOrg;
+
+    if (isReSubmit) return OrgEditType.reSubmit;
+
+    if (isChangeExistedOrg) return OrgEditType.existedOrg;
+
+    return null;
+  };
+
+  const checkIsFormEdit = () => {
+    // Case tạo mới thì hiển thị form edit khi chưa có trạng thái duyệt.
+    if (isNewOrg) {
+      return !('is_rejected' in data.org);
+    }
+
+    // Case sửa DN khi chưa có org nếu có field thay đổi thì form edit.
+    if (isReSubmit) {
+      return Object.keys(data.differences_old).some(
+        key => data.differences_old[key] === true
+      );
+    }
+
+    // Case sửa DN đã tồn tại nếu có field thay đổi thì form edit.
+    if (isChangeExistedOrg) {
+      return Object.keys(data.differences_approved).some(
+        key => data.differences_approved[key] === true
+      );
+    }
+  };
+
+  const [isEdit, setIsEdit] = useState(() => checkIsFormEdit(data.org));
+  const [isClickEdit, setIsClickEdit] = useState(false);
 
   useEffect(() => {
     if (data) {
-      setIsEdit(isFormEdit(data.org));
+      setIsEdit(checkIsFormEdit(data.org));
     }
   }, [data]);
 
@@ -31,6 +74,7 @@ const OrgInfo = forwardRef((props, ref) => {
     if (!isUnlink) {
       setIsEdit(true);
       setDisabledSubmit(false);
+      setIsClickEdit(true);
     }
   };
 
@@ -70,6 +114,8 @@ const OrgInfo = forwardRef((props, ref) => {
             rejectErrors={rejectErrors}
             onDeleteFile={onDeleteFile}
             setDisabledSubmit={setDisabledSubmit}
+            editType={getEditType()}
+            isClickEdit={isClickEdit}
           />
         ) : (
           <ViewOrgInfo data={data} />

@@ -40,10 +40,12 @@ const renderOrg = row => (
 );
 
 const StatusColorMapping = {
-  0: '#078959', // Đã duyệt.
-  1: '#9FB1B8', // Chờ duyệt.
-  2: '#FFC400', // Chờ bổ sung.
-  4: '#FFC400' // Chờ bổ sung.
+  11: '#9FB1B8', // Chờ duyệt xác minh.
+  12: '#00AB56', // Đã duyệt cấp 2.
+  13: '#078959', // Đã duyệt cấp 3.
+  14: '#BF1D28', // Đang chờ bổ sung.
+  15: '#FFC400', // Đang chờ xác thực.
+  16: '#212325' // Đã hủy liên kết.
 };
 
 const renderStatus = row => (
