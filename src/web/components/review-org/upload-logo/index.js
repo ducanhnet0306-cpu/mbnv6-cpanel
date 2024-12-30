@@ -7,6 +7,7 @@ import { toast } from 'react-toastify';
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import CloseIcon from '@mui/icons-material/Close';
 import { IconButton, LinearProgress } from '@mui/material';
+import { resizeImage } from 'utils/image-resize';
 
 const maxSize = 5 * 1024 * 1024;
 
@@ -18,8 +19,14 @@ export const UploadLogo = ({
   disabled
 }) => {
   const onDrop = useCallback((acceptedFiles, rejectFiles) => {
-    acceptedFiles.forEach(file => {
-      mediasRequest(file);
+    acceptedFiles.forEach(originFile => {
+      const img = new Image();
+      img.src = URL.createObjectURL(originFile);
+      img.onload = () => {
+        resizeImage(img).toBlob(resizedFile => {
+          sendMediasRequest(originFile, resizedFile);
+        }, originFile.type);
+      };
     });
 
     if (rejectFiles.length > 0) {
@@ -85,33 +92,14 @@ export const UploadLogo = ({
     setLoading(false);
   };
 
-  const handelRemoveImage = async () => {
-    // Trường hợp tạo mới thì xóa trực tiếp hoặc xóa khi chỉnh sửa khi có data request
-    if (!isEdit || (isEdit && Object.entries(imageData)?.length > 0)) {
-      const { id } = imageData;
-      const params = { id };
-      const { imageDeleted, messageDelete } = await handleDeleteMediaOrgs(
-        params,
-        false
-      );
-      if (!imageDeleted) {
-        messageDelete && toast.error(messageDelete);
-        return;
-      }
-    }
-    setImageSrc('');
-    setValue(item.name, '');
-    setImageData({});
-  };
-
-  const mediasRequest = async file => {
+  const sendMediasRequest = async (originFile, resizedFile) => {
     setLoading(true);
 
-    const typeRequest = getTypeUpload(file.type);
+    const typeRequest = getTypeUpload(originFile.type);
     const resp = await jobMediaService.mediasRequest({ exts: [typeRequest] });
     if (resp.success) {
       const header = resp.response?.items?.[0] || [];
-      uploadAWS(file, header);
+      uploadAWS(resizedFile, header);
     } else {
       setLoading(false);
     }
