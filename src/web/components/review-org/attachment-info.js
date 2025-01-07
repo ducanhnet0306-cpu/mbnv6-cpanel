@@ -279,7 +279,7 @@ const AttachmentInfo = forwardRef((props, ref) => {
                 Giấy tờ xác thực
               </Typography>
 
-              {attachments.status_id && (
+              {attachments.status_id > 0 && (
                 <Chip
                   label={attachments.status_name}
                   sx={{ backgroundColor: statusColor, color: '#fff' }}

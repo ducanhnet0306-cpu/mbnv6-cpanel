@@ -121,6 +121,11 @@ const EditOrgInfo = forwardRef((props, ref) => {
         typeof org.is_rejected === 'boolean' ? org.is_rejected : '';
       if (Object.keys(formData.error).length > 0) {
         is_rejected = true;
+      } else if (editType === OrgEditType.existedOrg) {
+        // Case chỉnh sửa DN nếu k có trạng thái duyệt trước đó và k có lỗi => Đã được duyêt.
+        if (typeof org.is_rejected !== 'boolean') {
+          is_rejected = false;
+        }
       }
       reset({ ...defaultValues, ...formData, is_rejected });
 

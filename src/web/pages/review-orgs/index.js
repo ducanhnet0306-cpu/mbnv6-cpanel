@@ -67,6 +67,7 @@ const keywordTypes = [
 const reviewStatuses = [
   { label: 'Tất cả', value: 10 },
   { label: 'Chờ duyệt xác minh', value: 11 },
+  { label: 'Chờ duyệt thiếu thông tin', value: 17 },
   { label: 'Đã duyệt cấp 2', value: 12 },
   { label: 'Đã duyệt cấp 3', value: 13 },
   { label: 'Đang chờ bổ sung', value: 14 },

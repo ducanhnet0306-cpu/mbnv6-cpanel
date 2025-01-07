@@ -11,7 +11,7 @@ export const orgServices = {
   getById: p => useJobPrivateApi().get(`recruiters/org-audit/${p.id}/detail`),
   submitReviewOrg: p =>
     useJobPrivateApi().post(
-      `recruiters/org_audit/${p.recruiter_id}/approved`,
+      `recruiters/org-audit/${p.recruiter_id}/approved`,
       p
     ),
   getReviewErrors: () => {
@@ -19,5 +19,7 @@ export const orgServices = {
     return useJobPrivateApi().post('recruiters/org-audit/invalid-msg', p);
   },
   getAuditLogs: p =>
-    useJobPrivateApi().get('recruiters/audit-log?' + stringify(p))
+    useJobPrivateApi().get(
+      `recruiters/org-audit/${p.id}/log-audits?${stringify(p)}`
+    )
 };

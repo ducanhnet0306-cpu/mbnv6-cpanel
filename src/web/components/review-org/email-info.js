@@ -252,6 +252,7 @@ const EmailInfo = forwardRef((props, ref) => {
     return {
       org_email: {
         ...org_email,
+        value: values.org_email,
         error: { org_email: values.error },
         is_rejected: values.is_rejected,
         org_email_type: values.org_email_type
@@ -390,7 +391,7 @@ const EmailInfo = forwardRef((props, ref) => {
                 Email xác thực
               </Typography>
 
-              {org_email.status_id && (
+              {org_email.status_id > 0 && (
                 <Chip
                   label={org_email.status_name}
                   sx={{ backgroundColor: statusColor, color: '#fff' }}

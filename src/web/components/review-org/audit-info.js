@@ -60,14 +60,22 @@ const AuditInfo = ({
   const [logs, setLogs] = useState({ items: log || [], total: totalLog });
 
   useEffect(() => {
-    setLogs({ items: log || [], total: totalLog });
+    getInitLogs();
   }, [log]);
 
-  const getMoreLog = () => {
-    const p = { offset: logs.items.length, limit: 10 };
-    const { response, success } = apiHelper(orgServices.getAuditLogs, p);
-    if (success) {
-      setLogs([...logs, ...response]);
+  const getInitLogs = async () => {
+    const p = { offset: 0, limit: 5, id: data.id };
+    const { response, success } = await apiHelper(orgServices.getAuditLogs, p);
+    if (success && response) {
+      setLogs([...response]);
+    }
+  };
+
+  const getAllLogs = async () => {
+    const p = { offset: 0, limit: 0, id: data.id };
+    const { response, success } = await apiHelper(orgServices.getAuditLogs, p);
+    if (success && response) {
+      setLogs([...response]);
     }
   };
 
@@ -85,7 +93,7 @@ const AuditInfo = ({
             ))}
 
             {logs.items.length < logs.total && (
-              <CustomButton content="Xem thêm" onClick={getMoreLog} />
+              <CustomButton content="Hiển thị tất cả" onClick={getAllLogs} />
             )}
           </StyledList>
         </Stack>

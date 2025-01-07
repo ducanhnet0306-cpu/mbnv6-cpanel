@@ -58,14 +58,9 @@ const OrgInfo = forwardRef((props, ref) => {
       );
     }
 
-    // Case sửa DN đã tồn tại nếu có field thay hoặc trạng thái chờ duyệt đổi thì form edit.
+    // Case sửa DN đã tồn tại nếu trạng thái chờ duyệt thì form edit.
     if (isChangeExistedOrg) {
-      return (
-        data.org.status_id === BlockOrgStatusId.wait_to_review ||
-        Object.keys(data.differences_approved).some(
-          key => data.differences_approved[key] === true
-        )
-      );
+      return data.org.status_id === BlockOrgStatusId.wait_to_review;
     }
   };
 
@@ -101,7 +96,7 @@ const OrgInfo = forwardRef((props, ref) => {
             Thông tin doanh nghiệp
           </Typography>
 
-          {data?.org?.status_id && (
+          {data?.org?.status_id > 0 && (
             <Chip
               label={data.org.status_name}
               sx={{ backgroundColor: statusColor, color: '#fff' }}
