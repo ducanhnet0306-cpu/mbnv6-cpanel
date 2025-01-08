@@ -418,3 +418,32 @@ export const OrgRejectStatuses = [
 
 /** maxlenth input lỗi Khác (200). */
 export const ReviewOrgOtherErrMaxLength = 200;
+
+export const OrgReferType = {
+  logo: 1,
+  attachments: 2
+};
+
+export const OrgEmailType = {
+  personal: 1,
+  org: 2
+};
+
+/** Trạng thái chung của yêu cầu duyệt. */
+export const OrgStatusId = {
+  unlinked: 5
+};
+
+/** Trạng thái từng phần của yêu cầu duyệt. */
+export const BlockOrgStatusId = {
+  /** Chờ duyệt xác minh. */
+  wait_to_review: 1,
+  /** Đã duyệt. */
+  approved: 2,
+  /** Từ chối duyệt/Đang chờ bổ sung. */
+  rejected: 3,
+  /** Đang chờ xác thực (email). */
+  wait_to_verified: 4,
+  /** Đã hủy liên kết. */
+  unlinked: 5
+};

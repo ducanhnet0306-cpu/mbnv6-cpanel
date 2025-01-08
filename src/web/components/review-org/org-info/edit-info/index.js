@@ -1,7 +1,6 @@
-import ExistedOrg from './existed-org';
 import NewOrg from './new-org';
 import PropTypes from 'prop-types';
-import ReSubmit from './re-submit';
+import CompareInfo from './compare-info';
 import {
   Checkbox,
   FormControlLabel,
@@ -12,13 +11,27 @@ import {
   TextField,
   Typography
 } from '@mui/material';
-import { Fragment, useEffect, useRef, useState } from 'react';
-import { OrgRejectStatuses, ReviewOrgOtherErrMaxLength } from 'utils';
-import { CustomButton, Radio } from 'components/common';
+import {
+  forwardRef,
+  Fragment,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState
+} from 'react';
+import {
+  BlockOrgStatusId,
+  OrgRejectStatuses,
+  OrgStatusId,
+  ReviewOrgOtherErrMaxLength
+} from 'utils';
+import { Radio } from 'components/common';
 import * as yup from 'yup';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useSelector } from 'react-redux';
+import { EditLink } from 'components/review-org/style';
+import { OrgEditType } from '..';
 
 // sx checkbox/radio.
 const formControlLabelSx = {
@@ -49,23 +62,28 @@ const defaultValues = {
  * Form input DN tùy trạng thái hiển thị khác nhau (Case tạo mới, case thay đổi thông tin, case submit trùng thông tin).
  * Form duyệt hiển thị giống nhau.
  */
-const EditOrgInfo = props => {
-  const { data = {}, rejectErrors = [], onSubmit } = props;
+const EditOrgInfo = forwardRef((props, ref) => {
+  const {
+    data = {},
+    rejectErrors = [],
+    onDeleteFile,
+    setDisabledSubmit,
+    editType,
+    isClickEdit
+  } = props;
 
   const { self } = useSelector(state => state.user);
 
   const hasEditRole = self?.is_operator === true;
 
-  const [loading, setLoading] = useState(false);
-  const [disabledSubmit, setDisabledSubmit] = useState(false);
-
   const {
     reset,
-    handleSubmit,
     watch,
     setValue,
     setError,
     clearErrors,
+    getValues,
+    trigger,
     formState: { errors }
   } = useForm({
     mode: 'onBlur',
@@ -79,18 +97,22 @@ const EditOrgInfo = props => {
   const selectedRejectErrors = watch('error');
   const selectedOtherErrors = selectedRejectErrors[otherErrorId] || [];
 
+  const [disableReviewInput, setDisableReviewInput] = useState(false);
+
+  const isUnlink = data?.org?.status_id === OrgStatusId.unlinked;
+  const showReviewTextLink = hasEditRole && disableReviewInput;
+
   /** edit form ref: dùng để active child's func từ parent's func thông qua `useImperativeHandle` hook.
    * Hiện tại sử dụng object
    * {
    *  validateData: callback validate form return bool,
    *  getFormValues: callback get form values return object,
-   *  checkDisabledSubmit: callback check disable submit button (hiện chỉ dùng case tồn tại DN) return bool.
    * }
    */
   const editFormRef = useRef(null);
 
   useEffect(() => {
-    if (data) {
+    if (data && self?.id > 0) {
       const formData = { error: data.audit_error?.error?.org || {} };
       const { org = {} } = data;
 
@@ -99,47 +121,85 @@ const EditOrgInfo = props => {
         typeof org.is_rejected === 'boolean' ? org.is_rejected : '';
       if (Object.keys(formData.error).length > 0) {
         is_rejected = true;
+      } else if (editType === OrgEditType.existedOrg) {
+        // Case chỉnh sửa DN nếu k có trạng thái duyệt trước đó và k có lỗi => Đã được duyêt.
+        if (typeof org.is_rejected !== 'boolean') {
+          is_rejected = false;
+        }
       }
       reset({ ...defaultValues, ...formData, is_rejected });
+
+      // Check quyền sửa trước.
+      if (!hasEditRole || isUnlink) {
+        setDisableReviewInput(true);
+      } else if (editType === OrgEditType.existedOrg) {
+        // Case chỉnh sửa DN disable khi trạng thái chờ Duyệt.
+        setDisableReviewInput(
+          org.status_id === BlockOrgStatusId.wait_to_review
+        );
+      } else {
+        // Chỉ disable case Từ chối duyệt + user có update thông tin.
+        // Nếu từ chối duyệt mà user chưa update thì k vào form edit mà ở form view
+        // khi đó useEffect này k chạy.
+        const disableReviewRegion = is_rejected === true;
+        setDisableReviewInput(disableReviewRegion);
+      }
     }
   }, [data]);
 
-  const renderEditForm = () => {
-    const isNewOrg =
-      (!data.org_approved || Object.keys(data.org_approved).length === 0) &&
-      (!data.org_old || Object.keys(data.org_old) === 0);
-    if (isNewOrg) {
-      return <NewOrg data={data} ref={editFormRef} />;
-    }
+  useEffect(() => {
+    if (isClickEdit) setDisableReviewInput(false);
+  }, [isClickEdit]);
 
-    const isChangeExistedOrg =
-      data.org_approved && Object.keys(data.org_approved).length > 0;
-    if (isChangeExistedOrg) {
+  const renderEditForm = () => {
+    if (editType === OrgEditType.newOrg) {
       return (
-        <ExistedOrg
+        <NewOrg
           data={data}
           ref={editFormRef}
-          onValuesChanged={onValuesChanged}
+          onDeleteFile={onDeleteFile}
+          disableReviewInput={disableReviewInput}
         />
       );
     }
 
-    const isReSubmit =
-      data.org && data.org_old && Object.keys(data.org_old).length > 0;
-    if (isReSubmit) {
-      return <ReSubmit data={data} ref={editFormRef} />;
+    if (editType === OrgEditType.existedOrg) {
+      return (
+        <CompareInfo
+          data={data}
+          ref={editFormRef}
+          onDeleteFile={onDeleteFile}
+          disableReviewInput={disableReviewInput}
+          config={{
+            newOrgKey: 'org',
+            oldOrgKey: 'org_approved',
+            diffKey: 'differences_approved',
+            oldOrgTitle: 'Doanh nghiệp đang có',
+            newOrgTitle: 'Thông tin điều chỉnh'
+          }}
+        />
+      );
+    }
+
+    if (editType === OrgEditType.reSubmit) {
+      return (
+        <CompareInfo
+          data={data}
+          ref={editFormRef}
+          onDeleteFile={onDeleteFile}
+          disableReviewInput={disableReviewInput}
+          config={{
+            newOrgKey: 'org',
+            oldOrgKey: 'org_old',
+            diffKey: 'differences_old',
+            oldOrgTitle: 'Thông tin cũ',
+            newOrgTitle: 'Thông tin mới'
+          }}
+        />
+      );
     }
 
     return null;
-  };
-
-  /** form value change cần check disable submit. Hiện tại chỉ check disable với case đã tồn tại DN. */
-  const onValuesChanged = () => {
-    if (editFormRef.current?.checkDisabledSubmit) {
-      setDisabledSubmit(editFormRef.current.checkDisabledSubmit());
-    } else {
-      setDisabledSubmit(false);
-    }
   };
 
   const validateReviewRegion = data => {
@@ -177,13 +237,30 @@ const EditOrgInfo = props => {
     setValue('error', error);
   };
 
-  const validateReviewInfo = async data => {
-    const isInputValid = validateReviewRegion(data);
+  const validateReviewInfo = async () => {
+    if (!editFormRef.current) {
+      console.error('Không khởi tạo được ref edit form');
+      return false;
+    }
+
+    if (!editFormRef.current.validateData) {
+      console.error('Không nhận được "validateData" callback');
+      return false;
+    }
+
+    // Trigger validate RHF trước.
+    if (false === (await trigger())) {
+      return false;
+    }
+
+    const data = getValues();
+
+    const isReviewRegionValid = validateReviewRegion(data);
     const isEditFormValid = await editFormRef.current.validateData();
-    return isInputValid && isEditFormValid;
+    return isReviewRegionValid && isEditFormValid;
   };
 
-  const onSubmitReviewInfo = async data => {
+  const getFormValues = () => {
     if (!editFormRef.current) {
       console.error('Không khởi tạo được ref edit form');
       return;
@@ -194,129 +271,144 @@ const EditOrgInfo = props => {
       return;
     }
 
-    setLoading(true);
+    const data = getValues();
+    // Convert data submit.
+    const editFormData = editFormRef.current.getFormValues();
+    return {
+      org: {
+        ...editFormData,
+        error: { org: data.error },
+        is_rejected: data.is_rejected
+      }
+    };
+  };
 
-    if (await validateReviewInfo(data)) {
-      // Convert data submit.
-      const editFormData = editFormRef.current.getFormValues();
-      const submitData = {
-        org: {
-          ...editFormData,
-          error: { org: data.error },
-          is_rejected: data.is_rejected
-        }
-      };
-      await onSubmit(submitData);
+  useImperativeHandle(ref, () => {
+    return {
+      validateData: validateReviewInfo,
+      getFormValues
+    };
+  });
+
+  const onReviewRadioChange = v => {
+    setValue('is_rejected', v === 'true', { shouldValidate: true });
+    setDisabledSubmit(false);
+  };
+
+  const onReReview = () => {
+    if (!isUnlink) {
+      setDisableReviewInput(false);
+      setDisabledSubmit(false);
     }
-
-    setLoading(false);
   };
 
   return (
     <Stack spacing={2}>
       {renderEditForm()}
 
-      <form id="review-info" onSubmit={handleSubmit(onSubmitReviewInfo)}>
-        <Stack spacing={2}>
-          <div>
-            <Radio
-              label={
-                <Typography variant="h5" color="#000" sx={{ fontWeight: 700 }}>
-                  Duyệt thông tin doanh nghiệp
-                </Typography>
-              }
-              value={watch('is_rejected')}
-              onChange={v =>
-                setValue('is_rejected', v === 'true', { shouldValidate: true })
-              }
-              options={OrgRejectStatuses}
-              error={!!errors.is_rejected}
-              errorMessage={errors.is_rejected?.message}
-              formControlLabelSx={formControlLabelSx}
-              disabled={!hasEditRole}
-            />
+      <form id="review-info" onSubmit={e => e.preventDefault()}>
+        <Stack direction="row">
+          <Radio
+            label={
+              <Typography variant="h5" color="#000" sx={{ fontWeight: 700 }}>
+                Duyệt thông tin doanh nghiệp
+              </Typography>
+            }
+            value={watch('is_rejected')}
+            onChange={onReviewRadioChange}
+            options={OrgRejectStatuses}
+            error={!!errors.is_rejected}
+            errorMessage={errors.is_rejected?.message}
+            formControlLabelSx={formControlLabelSx}
+            disabled={disableReviewInput}
+          />
 
-            {is_rejected && (
-              <FormGroup sx={{ marginLeft: 2.5 }}>
-                {rejectErrors.map(err => (
-                  <Fragment key={err.id}>
-                    <FormControlLabel
-                      sx={formControlLabelSx}
-                      disabled={!hasEditRole}
-                      control={
-                        <Checkbox
-                          checked={selectedRejectErrors.hasOwnProperty(err.id)}
-                          onChange={e =>
-                            onChangeRejectError(err, e.target.checked)
-                          }
-                        />
-                      }
-                      label={err.name}
-                    />
-
-                    {/* Lỗi vi phạm Khác cần input field chi tiết. */}
-                    {err.is_other && selectedOtherErrors.length > 0 && (
-                      <TextField
-                        label="Nhập lỗi vi phạm"
-                        {...inputConfig}
-                        sx={{ ...inputConfig.sx, marginLeft: 3 }}
-                        inputProps={{ maxLength: ReviewOrgOtherErrMaxLength }}
-                        value={selectedOtherErrors[0] || ''}
-                        onChange={e =>
-                          setValue('error', {
-                            ...selectedRejectErrors,
-                            [err.id]: [e.target.value]
-                          })
-                        }
-                        error={!!errors.other_message}
-                        helperText={errors.other_message?.message}
-                        InputProps={{
-                          endAdornment: (
-                            <InputAdornment position="end">
-                              {selectedOtherErrors[0]?.length || 0}/
-                              {ReviewOrgOtherErrMaxLength}
-                            </InputAdornment>
-                          )
-                        }}
-                        disabled={!hasEditRole}
-                      />
-                    )}
-                  </Fragment>
-                ))}
-
-                {errors.rejected_radio && (
-                  <FormHelperText error>
-                    {errors.rejected_radio.message}
-                  </FormHelperText>
-                )}
-              </FormGroup>
-            )}
-          </div>
-
-          {hasEditRole && (
-            <CustomButton
-              content="Cập nhật"
-              type="submit"
-              loading={loading}
-              disabled={disabledSubmit}
-            />
+          {showReviewTextLink && (
+            <EditLink onClick={onReReview} isDisabled={isUnlink}>
+              Duyệt lại
+            </EditLink>
           )}
         </Stack>
+
+        {is_rejected && (
+          <>
+            <Typography
+              variant="subtitle1"
+              sx={{ mt: 1, fontSize: 14, fontWeight: 700 }}
+            >
+              Chọn lỗi vi phạm
+            </Typography>
+
+            <FormGroup>
+              {rejectErrors.map(err => (
+                <Fragment key={err.id}>
+                  <FormControlLabel
+                    sx={formControlLabelSx}
+                    disabled={disableReviewInput}
+                    control={
+                      <Checkbox
+                        checked={selectedRejectErrors.hasOwnProperty(err.id)}
+                        onChange={e =>
+                          onChangeRejectError(err, e.target.checked)
+                        }
+                      />
+                    }
+                    label={err.name}
+                  />
+
+                  {/* Lỗi vi phạm Khác cần input field chi tiết. */}
+                  {err.is_other && selectedOtherErrors.length > 0 && (
+                    <TextField
+                      label="Nhập lỗi vi phạm"
+                      {...inputConfig}
+                      sx={inputConfig.sx}
+                      inputProps={{ maxLength: ReviewOrgOtherErrMaxLength }}
+                      value={selectedOtherErrors[0] || ''}
+                      onChange={e =>
+                        setValue('error', {
+                          ...selectedRejectErrors,
+                          [err.id]: [e.target.value]
+                        })
+                      }
+                      error={!!errors.other_message}
+                      helperText={errors.other_message?.message}
+                      InputProps={{
+                        endAdornment: (
+                          <InputAdornment position="end">
+                            {selectedOtherErrors[0]?.length || 0}/
+                            {ReviewOrgOtherErrMaxLength}
+                          </InputAdornment>
+                        )
+                      }}
+                      disabled={disableReviewInput}
+                    />
+                  )}
+                </Fragment>
+              ))}
+
+              {errors.rejected_radio && (
+                <FormHelperText error>
+                  {errors.rejected_radio.message}
+                </FormHelperText>
+              )}
+            </FormGroup>
+          </>
+        )}
       </form>
     </Stack>
   );
-};
+});
 
 EditOrgInfo.propsTypes = {
   data: PropTypes.object,
-  onSubmit: PropTypes.func,
   rejectErrors: PropTypes.array
 };
 
 EditOrgInfo.defaultProps = {
   data: {},
-  onSubmit: () => void 0,
   rejectErrors: []
 };
+
+EditOrgInfo.displayName = 'EditOrgInfo';
 
 export default EditOrgInfo;

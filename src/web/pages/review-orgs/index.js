@@ -18,7 +18,6 @@ import { orgServices } from 'services';
 import {
   addIndex,
   apiHelper,
-  CellTypes,
   DATE_RANGE_TYPES,
   parseHashLocation
 } from 'utils';
@@ -41,10 +40,12 @@ const renderOrg = row => (
 );
 
 const StatusColorMapping = {
-  0: '#2DC26D', // Đã duyệt.
-  1: '#9FB1B8', // Chờ duyệt.
-  2: '#FFC400', // Chờ bổ sung.
-  4: '#FFC400' // Chờ bổ sung.
+  11: '#9FB1B8', // Chờ duyệt xác minh.
+  12: '#00AB56', // Đã duyệt cấp 2.
+  13: '#078959', // Đã duyệt cấp 3.
+  14: '#BF1D28', // Đang chờ bổ sung.
+  15: '#FFC400', // Đang chờ xác thực.
+  16: '#212325' // Đã hủy liên kết.
 };
 
 const renderStatus = row => (
@@ -64,8 +65,14 @@ const keywordTypes = [
 ];
 
 const reviewStatuses = [
-  { label: 'Chưa duyệt', value: 0 },
-  { label: 'Đã duyệt', value: 1 }
+  { label: 'Tất cả', value: 10 },
+  { label: 'Chờ duyệt xác minh', value: 11 },
+  { label: 'Chờ duyệt thiếu thông tin', value: 17 },
+  { label: 'Đã duyệt cấp 2', value: 12 },
+  { label: 'Đã duyệt cấp 3', value: 13 },
+  { label: 'Đang chờ bổ sung', value: 14 },
+  { label: 'Đang chờ xác thực', value: 15 },
+  { label: 'Đã hủy liên kết', value: 16 }
 ];
 
 const dateTypes = [
@@ -77,6 +84,13 @@ const defaultDateRange = {
   error: false,
   ...getDateRange(DATE_RANGE_TYPES.WEEK_CURRENT)
 };
+
+const excludeDateTypes = [
+  DATE_RANGE_TYPES.TOMORROW,
+  DATE_RANGE_TYPES.WEEK_AFTER,
+  DATE_RANGE_TYPES.SEVEN_DAYS_AFTER,
+  DATE_RANGE_TYPES.THIRTY_DAYS_AFTER
+];
 
 const defaultValues = {
   keyword_type: keywordTypes[0].value,
@@ -273,6 +287,7 @@ const ReviewOrgs = () => {
                 value={dateRange}
                 onChange={setDateRange}
                 {...inputConfig.sx}
+                excludeOptions={excludeDateTypes}
               />
             </FormControl>
 

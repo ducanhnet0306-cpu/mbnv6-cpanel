@@ -17,43 +17,12 @@ import { forwardRef, useEffect, useImperativeHandle } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useSelector } from 'react-redux';
 import * as yup from 'yup';
-import styled from 'styled-components';
-import { resources } from 'resources';
-import CloseIcon from '@mui/icons-material/Close';
+import { UploadLogo } from 'components/review-org/upload-logo';
 
 const inputConfig = {
   sx: { width: '100%', maxWidth: '600px', background: 'white' },
   size: 'small'
 };
-
-const LogoWrapper = styled.div`
-  border: solid 1px #ecedef;
-  border-radius: 8px;
-  position: relative;
-  width: 108px;
-  height: 108px;
-  padding: 8px;
-
-  img {
-    width: 100%;
-    border-radius: 2px;
-  }
-
-  .close-button {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    cursor: pointer;
-
-    width: 24px;
-    height: 24px;
-    background-color: #fff;
-    position: absolute;
-    top: 2px;
-    right: 2px;
-    border-radius: 50%;
-  }
-`;
 
 const schema = yup
   .object({
@@ -77,12 +46,9 @@ const defaultValues = {
 };
 
 const NewOrg = forwardRef((props, ref) => {
-  const { data = {} } = props;
+  const { data = {}, onDeleteFile, disableReviewInput } = props;
 
   const { jobConfig = {} } = useSelector(s => s.common);
-  const { self } = useSelector(state => state.user);
-
-  const hasEditRole = self?.is_operator === true;
 
   const {
     control,
@@ -109,13 +75,26 @@ const NewOrg = forwardRef((props, ref) => {
 
   useImperativeHandle(ref, () => ({
     validateData: () => trigger(undefined, { shouldFocus: true }),
-    getFormValues: getValues,
-    checkDisabledSubmit: () => false
+    getFormValues: getValues
   }));
 
   const onSubmit = data => {
     // Không làm gì cả vì handle submit ở parent component.
     // Phải giữ lại onSubmit vì handle trigger focus input khi có lỗi.
+  };
+
+  const onUploadDone = newLogo => {
+    setValue('logo', newLogo);
+    if (logo) {
+      onDeleteFile(logo);
+    }
+  };
+
+  const onRemove = removedFile => {
+    setValue('logo', '');
+    if (removedFile.url || removedFile.id) {
+      onDeleteFile(removedFile);
+    }
   };
 
   const renderIndustries = () => {
@@ -153,7 +132,7 @@ const NewOrg = forwardRef((props, ref) => {
                   ))}
                 </Box>
               )}
-              disabled={!hasEditRole}
+              disabled={disableReviewInput}
             >
               {options.map(option => (
                 <MenuItem key={option.id} value={option.id}>
@@ -174,146 +153,136 @@ const NewOrg = forwardRef((props, ref) => {
   };
 
   return (
-    <Stack spacing={2}>
-      <Typography variant="h5" sx={{ fontWeight: 700 }}>
-        Thông tin doanh nghiệp
-      </Typography>
+    <form onSubmit={handleSubmit(onSubmit)}>
+      <Stack spacing={2} sx={{ width: '100%', maxWidth: '600px' }}>
+        <Controller
+          name="tax_code"
+          control={control}
+          render={({ field: { ref, ...restField } }) => (
+            <TextField
+              {...restField}
+              inputRef={ref}
+              label={
+                <>
+                  Mã số thuế doanh nghiệp
+                  <Asterisk />
+                </>
+              }
+              {...inputConfig}
+              error={!!errors.tax_code}
+              helperText={errors.tax_code?.message}
+              disabled={disableReviewInput}
+            />
+          )}
+        />
 
-      <form onSubmit={handleSubmit(onSubmit)}>
-        <Stack spacing={2} sx={{ width: '100%', maxWidth: '600px' }}>
-          <Controller
-            name="tax_code"
-            control={control}
-            render={({ field: { ref, ...restField } }) => (
-              <TextField
-                {...restField}
-                inputRef={ref}
-                label={
-                  <>
-                    Mã số thuế doanh nghiệp
-                    <Asterisk />
-                  </>
-                }
-                {...inputConfig}
-                error={!!errors.tax_code}
-                helperText={errors.tax_code?.message}
-                disabled={!hasEditRole}
-              />
-            )}
+        <Controller
+          name="name"
+          control={control}
+          render={({ field: { ref, ...restField } }) => (
+            <TextField
+              {...restField}
+              inputRef={ref}
+              label={
+                <>
+                  Tên doanh nghiệp
+                  <Asterisk />
+                </>
+              }
+              {...inputConfig}
+              error={!!errors.name}
+              helperText={errors.name?.message}
+              disabled={disableReviewInput}
+            />
+          )}
+        />
+
+        <SelectFilter
+          label="Quy mô"
+          value={watch('org_size')}
+          onChange={v => setValue('org_size', v)}
+          dataSource={jobConfig.org_sizes || []}
+          attribute={{ label: 'name', value: 'id' }}
+          {...inputConfig}
+          error={!!errors.org_size}
+          errorMessage={errors.org_size?.message}
+          required
+          disabled={disableReviewInput}
+        />
+
+        {renderIndustries()}
+
+        <Controller
+          name="address"
+          control={control}
+          render={({ field: { ref, ...restField } }) => (
+            <TextField
+              {...restField}
+              inputRef={ref}
+              label={
+                <>
+                  Địa chỉ
+                  <Asterisk />
+                </>
+              }
+              {...inputConfig}
+              error={!!errors.address}
+              helperText={errors.address?.message}
+              disabled={disableReviewInput}
+            />
+          )}
+        />
+
+        <Controller
+          name="site_url"
+          control={control}
+          render={({ field: { ref, ...restField } }) => (
+            <TextField
+              {...restField}
+              inputRef={ref}
+              label="Website"
+              {...inputConfig}
+              disabled={disableReviewInput}
+            />
+          )}
+        />
+
+        <Controller
+          name="about"
+          control={control}
+          render={({ field: { ref, ...restField } }) => (
+            <Textarea
+              {...restField}
+              inputRef={ref}
+              label="Mô tả về doanh nghiệp"
+              width={inputConfig.sx.maxWidth}
+              sx={{ maxWidth: '100%' }}
+              disabled={disableReviewInput}
+            />
+          )}
+        />
+
+        <Stack spacing={1}>
+          <Typography
+            sx={{ fontWeight: 700, fontSize: '13px' }}
+            variant="subtitle2"
+          >
+            Logo
+          </Typography>
+
+          <UploadLogo
+            logo={logo}
+            onUploadDone={onUploadDone}
+            onRemove={onRemove}
+            disabled={disableReviewInput}
           />
-
-          <Controller
-            name="name"
-            control={control}
-            render={({ field: { ref, ...restField } }) => (
-              <TextField
-                {...restField}
-                inputRef={ref}
-                label={
-                  <>
-                    Tên doanh nghiệp
-                    <Asterisk />
-                  </>
-                }
-                {...inputConfig}
-                error={!!errors.name}
-                helperText={errors.name?.message}
-                disabled={!hasEditRole}
-              />
-            )}
-          />
-
-          <SelectFilter
-            label="Quy mô"
-            value={watch('org_size')}
-            onChange={v => setValue('org_size', v)}
-            dataSource={jobConfig.org_sizes || []}
-            attribute={{ label: 'name', value: 'id' }}
-            {...inputConfig}
-            error={!!errors.org_size}
-            errorMessage={errors.org_size?.message}
-            required
-            disabled={!hasEditRole}
-          />
-
-          {renderIndustries()}
-
-          <Controller
-            name="address"
-            control={control}
-            render={({ field: { ref, ...restField } }) => (
-              <TextField
-                {...restField}
-                inputRef={ref}
-                label={
-                  <>
-                    Địa chỉ
-                    <Asterisk />
-                  </>
-                }
-                {...inputConfig}
-                error={!!errors.address}
-                helperText={errors.address?.message}
-                disabled={!hasEditRole}
-              />
-            )}
-          />
-
-          <Controller
-            name="site_url"
-            control={control}
-            render={({ field: { ref, ...restField } }) => (
-              <TextField
-                {...restField}
-                inputRef={ref}
-                label="Website"
-                {...inputConfig}
-                disabled={!hasEditRole}
-              />
-            )}
-          />
-
-          <Controller
-            name="about"
-            control={control}
-            render={({ field: { ref, ...restField } }) => (
-              <Textarea
-                {...restField}
-                inputRef={ref}
-                label="Mô tả về doanh nghiệp"
-                width={inputConfig.sx.maxWidth}
-                sx={{ maxWidth: '100%' }}
-                disabled={!hasEditRole}
-              />
-            )}
-          />
-
-          <Stack spacing={1}>
-            <Typography
-              sx={{ fontWeight: 700, fontSize: '13px' }}
-              variant="subtitle2"
-            >
-              Logo
-            </Typography>
-            <LogoWrapper>
-              <img alt="logo" src={logo || resources.icon.defaultOrg} />
-              {logo && hasEditRole && (
-                <div
-                  className="close-button"
-                  onClick={() => setValue('logo', '')}
-                >
-                  <CloseIcon />
-                </div>
-              )}
-            </LogoWrapper>
-          </Stack>
-
-          <button type="submit" hidden>
-            hidden submit button
-          </button>
         </Stack>
-      </form>
-    </Stack>
+
+        <button type="submit" hidden>
+          hidden submit button
+        </button>
+      </Stack>
+    </form>
   );
 });
 

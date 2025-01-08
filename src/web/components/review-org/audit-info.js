@@ -5,6 +5,9 @@ import ArrowForwardIosIcon from '@mui/icons-material/ArrowForwardIos';
 import { WhiteBox } from './style';
 import { device } from 'styles/break-points';
 import { useSelector } from 'react-redux';
+import { apiHelper } from 'utils';
+import { orgServices } from 'services';
+import { useEffect, useState } from 'react';
 
 const StyledList = styled.ul`
   display: flex;
@@ -19,7 +22,8 @@ const StyledList = styled.ul`
 const submitBtnSx = {
   background: '#D14200',
   color: '#fff',
-  '&:hover': { background: '#ce744e' }
+  '&:hover': { background: '#ce744e' },
+  '&:disabled': { opacity: 0.4, color: '#fff' }
 };
 
 const nextBtnSx = {
@@ -40,12 +44,40 @@ const StyledBox = styled(WhiteBox)`
   `}
 `;
 
-const AuditInfo = ({ data, onSubmitReview, onGetNext }) => {
-  const { log = [] } = data;
-
+const AuditInfo = ({
+  data,
+  onSubmit,
+  onGetNext,
+  disabledSubmit,
+  loadingSubmit
+}) => {
   const { self } = useSelector(state => state.user);
 
   const hasEditRole = self?.is_operator === true;
+
+  const [logs, setLogs] = useState({ log: [], has_more: false });
+
+  useEffect(() => {
+    if (data.id) {
+      getInitLogs();
+    }
+  }, [data?._v]);
+
+  const getInitLogs = async () => {
+    const p = { offset: 0, limit: 5, id: data.id };
+    const { response, success } = await apiHelper(orgServices.getAuditLogs, p);
+    if (success && response) {
+      setLogs({ ...response });
+    }
+  };
+
+  const getAllLogs = async () => {
+    const p = { offset: 0, limit: 0, id: data.id };
+    const { response, success } = await apiHelper(orgServices.getAuditLogs, p);
+    if (success && response) {
+      setLogs({ ...response, has_more: false });
+    }
+  };
 
   return (
     <Stack direction="row" columnGap={4} rowGap={2} flexWrap="wrap">
@@ -56,9 +88,13 @@ const AuditInfo = ({ data, onSubmitReview, onGetNext }) => {
           </Typography>
 
           <StyledList>
-            {log.map((logItem, index) => (
+            {logs.log?.map((logItem, index) => (
               <li key={index}>{logItem}</li>
             ))}
+
+            {logs.has_more && (
+              <CustomButton content="Hiển thị tất cả" onClick={getAllLogs} />
+            )}
           </StyledList>
         </Stack>
       </StyledBox>
@@ -69,8 +105,10 @@ const AuditInfo = ({ data, onSubmitReview, onGetNext }) => {
             <>
               <CustomButton
                 content="Lưu thông tin"
-                onClick={onSubmitReview}
+                onClick={onSubmit}
                 sx={submitBtnSx}
+                disabled={disabledSubmit || loadingSubmit}
+                loading={loadingSubmit}
               />
               <CustomButton
                 content="Kế tiếp"

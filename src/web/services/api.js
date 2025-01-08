@@ -77,6 +77,28 @@ class http {
     response: undefined
   };
 
+  createUploadOrgRequestWithInterceptor = async (headers, body) => {
+    const request = {
+      method: 'POST',
+      headers
+    };
+
+    if (body instanceof FormData === false) {
+      const formData = new FormData();
+      for (const key in body) {
+        formData.append(key, body[key]);
+      }
+      request.body = formData;
+    } else {
+      request.body = body;
+    }
+
+    if (typeof this.interceptors.request === 'function') {
+      return await this.interceptors.request(request);
+    }
+    return request;
+  };
+
   createRequestWithInterceptorUpload = async (method, body = undefined) => {
     const request = {
       method: method
@@ -174,6 +196,24 @@ class http {
 
   uploadPut = async (pathAndQuery, body) => {
     const request = await this.createRequestWithInterceptorUpload('PUT', body);
+    return await this.fetchWithInterceptor(
+      this.baseUrl + pathAndQuery,
+      request
+    );
+  };
+
+  uploadOrg = async (pathAndQuery, header, body) => {
+    const { time, mac, key } = header;
+    const convertedHeader = {
+      'file-time': time,
+      'file-mac': mac,
+      'file-key': key
+    };
+
+    const request = await this.createUploadOrgRequestWithInterceptor(
+      convertedHeader,
+      body
+    );
     return await this.fetchWithInterceptor(
       this.baseUrl + pathAndQuery,
       request
