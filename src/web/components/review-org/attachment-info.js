@@ -7,6 +7,7 @@ import {
   InputAdornment,
   Stack,
   TextField,
+  Tooltip,
   Typography
 } from '@mui/material';
 import { CustomButton, Radio } from 'components/common';
@@ -296,18 +297,20 @@ const AttachmentInfo = forwardRef((props, ref) => {
 
             <Stack direction="row" flexWrap="wrap" gap={2}>
               {files?.map((file, index) => (
-                <FileWrapper key={file.id}>
-                  <a href={getPreviewLink(file, index)} target="_blank">
-                    {getFileTitle(file, index)}
-                  </a>
+                <Tooltip key={file.id} title={getFileTitle(file, index)}>
+                  <FileWrapper>
+                    <a href={getPreviewLink(file, index)} target="_blank">
+                      {getFileTitle(file, index)}
+                    </a>
 
-                  {!disabledReviewInput && (
-                    <CloseIcon
-                      className="remove-button"
-                      onClick={() => onClickRemove(file)}
-                    />
-                  )}
-                </FileWrapper>
+                    {!disabledReviewInput && (
+                      <CloseIcon
+                        className="remove-button"
+                        onClick={() => onClickRemove(file)}
+                      />
+                    )}
+                  </FileWrapper>
+                </Tooltip>
               ))}
 
               {files.length > 1 && (
