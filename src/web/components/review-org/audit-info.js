@@ -51,23 +51,21 @@ const AuditInfo = ({
   disabledSubmit,
   loadingSubmit
 }) => {
-  const { log = [], totalLog = 0 } = data;
-
   const { self } = useSelector(state => state.user);
 
   const hasEditRole = self?.is_operator === true;
 
-  const [logs, setLogs] = useState(log || []);
+  const [logs, setLogs] = useState({ log: [], has_more: false });
 
   useEffect(() => {
     getInitLogs();
-  }, [log]);
+  }, [data?.id]);
 
   const getInitLogs = async () => {
     const p = { offset: 0, limit: 5, id: data.id };
     const { response, success } = await apiHelper(orgServices.getAuditLogs, p);
     if (success && response) {
-      setLogs(response.log || []);
+      setLogs({ ...response });
     }
   };
 
@@ -75,7 +73,7 @@ const AuditInfo = ({
     const p = { offset: 0, limit: 0, id: data.id };
     const { response, success } = await apiHelper(orgServices.getAuditLogs, p);
     if (success && response) {
-      setLogs(response.log || []);
+      setLogs({ ...response });
     }
   };
 
@@ -88,11 +86,11 @@ const AuditInfo = ({
           </Typography>
 
           <StyledList>
-            {logs.map((logItem, index) => (
+            {logs.log?.map((logItem, index) => (
               <li key={index}>{logItem}</li>
             ))}
 
-            {logs.length < totalLog && (
+            {logs.has_more && (
               <CustomButton content="Hiển thị tất cả" onClick={getAllLogs} />
             )}
           </StyledList>
