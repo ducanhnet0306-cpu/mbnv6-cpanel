@@ -57,7 +57,7 @@ const AuditInfo = ({
 
   const hasEditRole = self?.is_operator === true;
 
-  const [logs, setLogs] = useState({ items: log || [], total: totalLog });
+  const [logs, setLogs] = useState(log || []);
 
   useEffect(() => {
     getInitLogs();
@@ -67,7 +67,7 @@ const AuditInfo = ({
     const p = { offset: 0, limit: 5, id: data.id };
     const { response, success } = await apiHelper(orgServices.getAuditLogs, p);
     if (success && response) {
-      setLogs([...response]);
+      setLogs(response.log || []);
     }
   };
 
@@ -75,7 +75,7 @@ const AuditInfo = ({
     const p = { offset: 0, limit: 0, id: data.id };
     const { response, success } = await apiHelper(orgServices.getAuditLogs, p);
     if (success && response) {
-      setLogs([...response]);
+      setLogs(response.log || []);
     }
   };
 
@@ -88,11 +88,11 @@ const AuditInfo = ({
           </Typography>
 
           <StyledList>
-            {logs.items.map((logItem, index) => (
+            {logs.map((logItem, index) => (
               <li key={index}>{logItem}</li>
             ))}
 
-            {logs.items.length < logs.total && (
+            {logs.length < totalLog && (
               <CustomButton content="Hiển thị tất cả" onClick={getAllLogs} />
             )}
           </StyledList>
