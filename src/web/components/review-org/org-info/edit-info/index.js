@@ -99,7 +99,7 @@ const EditOrgInfo = forwardRef((props, ref) => {
 
   const [disableReviewInput, setDisableReviewInput] = useState(false);
 
-  const isUnlink = data.status_id === OrgStatusId.unlinked;
+  const isUnlink = data?.org?.status_id === OrgStatusId.unlinked;
   const showReviewTextLink = hasEditRole && disableReviewInput;
 
   /** edit form ref: dùng để active child's func từ parent's func thông qua `useImperativeHandle` hook.

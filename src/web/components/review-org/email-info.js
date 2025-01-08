@@ -145,7 +145,7 @@ const EmailInfo = forwardRef((props, ref) => {
   const selectedRejectErrors = watch('error');
   const selectedOtherErrors = selectedRejectErrors[otherErrorId] || [];
 
-  const isUnlink = data.status_id === OrgStatusId.unlinked;
+  const isUnlink = org_email.status_id === OrgStatusId.unlinked;
   const showReviewTextLink = hasEditRole && disabledReviewInput;
 
   useEffect(() => {

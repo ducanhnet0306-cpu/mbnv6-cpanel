@@ -42,7 +42,7 @@ const OrgInfo = forwardRef((props, ref) => {
 
   const checkIsFormEdit = () => {
     // Nếu đã hủy liên kết thì luôn hiện form view.
-    if (data.status_id === OrgStatusId.unlinked) {
+    if (data?.org?.status_id === OrgStatusId.unlinked) {
       return false;
     }
 
@@ -85,7 +85,7 @@ const OrgInfo = forwardRef((props, ref) => {
 
   const hasEditRole = self?.is_operator === true;
 
-  const isUnlink = data?.status_id === OrgStatusId.unlinked;
+  const isUnlink = data?.org?.status_id === OrgStatusId.unlinked;
   const showReviewTextLink = !isEdit && hasEditRole;
 
   return (

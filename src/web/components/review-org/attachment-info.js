@@ -147,7 +147,7 @@ const AttachmentInfo = forwardRef((props, ref) => {
 
   const statusColor = getBlockOrgStatusColor(attachments);
 
-  const isUnlink = data.status_id === OrgStatusId.unlinked;
+  const isUnlink = attachments.status_id === OrgStatusId.unlinked;
   const showReviewTextLink = hasEditRole && disabledReviewInput;
 
   useEffect(() => {
