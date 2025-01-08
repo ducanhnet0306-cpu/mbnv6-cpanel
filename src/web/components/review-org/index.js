@@ -15,7 +15,7 @@ import { useGetJobConfig } from 'hooks';
 import OrgInfo from './org-info';
 import EmailInfo from './email-info';
 import AuditInfo from './audit-info';
-import { Stack } from '@mui/material';
+import { Alert, Stack } from '@mui/material';
 import { stringify } from 'query-string';
 import { toast } from 'react-toastify';
 import { useSelector } from 'react-redux';
@@ -244,6 +244,8 @@ const ReviewOrg = () => {
   const attachmentRejectErrors = rejectErrors[ReviewOrgSystableId.Attachment];
   const emailRejectErrors = rejectErrors[ReviewOrgSystableId.Email];
 
+  const hasOrg = data?.id > 0;
+
   return (
     <>
       <Head>
@@ -253,7 +255,7 @@ const ReviewOrg = () => {
       <BackdropLoading loading={loading} />
 
       <Page BreadcrumbRender={<BreadCrumb options={breadcrumbs} />}>
-        {data && Object.keys(data).length > 0 && (
+        {hasOrg && (
           <Stack spacing={3}>
             <OrgInfo
               data={data}
@@ -286,6 +288,10 @@ const ReviewOrg = () => {
               loadingSubmit={loadingSubmit}
             />
           </Stack>
+        )}
+
+        {!loading && !hasOrg && (
+          <Alert severity="error">Không có dữ liệu</Alert>
         )}
       </Page>
     </>
