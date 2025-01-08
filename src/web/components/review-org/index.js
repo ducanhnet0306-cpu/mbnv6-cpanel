@@ -105,7 +105,7 @@ const ReviewOrg = () => {
 
     const { response, success } = await apiHelper(orgServices.getById, { id });
     if (success) {
-      setData({ ...response });
+      setData({ ...response, _v: new Date().getTime() });
       setDeletedFiles([]);
       setDisabledSubmit(true);
 
@@ -252,7 +252,7 @@ const ReviewOrg = () => {
         <title>Doanh nghiệp chờ duyệt | Xác minh</title>
       </Head>
 
-      <BackdropLoading loading={loading} />
+      <BackdropLoading loading={loading || loadingSubmit} />
 
       <Page BreadcrumbRender={<BreadCrumb options={breadcrumbs} />}>
         {hasOrg && (

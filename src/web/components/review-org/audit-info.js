@@ -58,8 +58,10 @@ const AuditInfo = ({
   const [logs, setLogs] = useState({ log: [], has_more: false });
 
   useEffect(() => {
-    getInitLogs();
-  }, [data?.id]);
+    if (data.id) {
+      getInitLogs();
+    }
+  }, [data?._v]);
 
   const getInitLogs = async () => {
     const p = { offset: 0, limit: 5, id: data.id };
