@@ -75,7 +75,7 @@ const AuditInfo = ({
     const p = { offset: 0, limit: 0, id: data.id };
     const { response, success } = await apiHelper(orgServices.getAuditLogs, p);
     if (success && response) {
-      setLogs({ ...response });
+      setLogs({ ...response, has_more: false });
     }
   };
 

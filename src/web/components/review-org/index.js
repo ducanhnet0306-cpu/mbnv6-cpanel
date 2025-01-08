@@ -179,10 +179,12 @@ const ReviewOrg = () => {
         ...emailData,
         recruiter_id: data.id
       };
-      const { success } = await apiHelper(orgServices.submitReviewOrg, body, {
-        toastIfSuccess: true
-      });
+      const { response, success } = await apiHelper(
+        orgServices.submitReviewOrg,
+        body
+      );
       if (success) {
+        toast.success(response.success_response?.message);
         getData(data.id);
       }
     }
@@ -244,7 +246,7 @@ const ReviewOrg = () => {
   const attachmentRejectErrors = rejectErrors[ReviewOrgSystableId.Attachment];
   const emailRejectErrors = rejectErrors[ReviewOrgSystableId.Email];
 
-  const hasOrg = data?.id > 0;
+  const hasOrg = data?.org && Object.keys(data.org).length > 0;
 
   return (
     <>
