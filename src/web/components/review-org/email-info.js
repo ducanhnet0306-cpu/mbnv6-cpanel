@@ -204,6 +204,8 @@ const EmailInfo = forwardRef((props, ref) => {
 
   useEffect(() => {
     if (emailInputValue && emailInputValue !== org_email.value) {
+      setDisabledSubmit(true);
+
       const timeoutFunc = () => {
         // Kiểm tra định dạng trước khi gọi api vì yup validate mode đang là onBlur, k phải onChange.
         trigger('org_email').then(isValid => {
@@ -231,6 +233,8 @@ const EmailInfo = forwardRef((props, ref) => {
       setEmailApiError(response.message);
       setError('org_email', { type: 'custom', message: response.message });
     }
+
+    setDisabledSubmit(false);
   };
 
   const validateData = async () => {
