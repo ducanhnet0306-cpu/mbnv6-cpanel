@@ -51,6 +51,8 @@ const AuditInfo = ({
   disabledSubmit,
   loadingSubmit
 }) => {
+  // Dùng _id vì khi hủy liên kết id = 0.
+  const recruiter_id = data?._id;
   const { self } = useSelector(state => state.user);
 
   const hasEditRole = self?.is_operator === true;
@@ -58,13 +60,13 @@ const AuditInfo = ({
   const [logs, setLogs] = useState({ log: [], has_more: false });
 
   useEffect(() => {
-    if (data.id) {
+    if (recruiter_id) {
       getInitLogs();
     }
   }, [data?._v]);
 
   const getInitLogs = async () => {
-    const p = { offset: 0, limit: 5, id: data.id };
+    const p = { offset: 0, limit: 5, id: recruiter_id };
     const { response, success } = await apiHelper(orgServices.getAuditLogs, p);
     if (success && response) {
       setLogs({ ...response });
@@ -72,7 +74,7 @@ const AuditInfo = ({
   };
 
   const getAllLogs = async () => {
-    const p = { offset: 0, limit: 0, id: data.id };
+    const p = { offset: 0, limit: 0, id: recruiter_id };
     const { response, success } = await apiHelper(orgServices.getAuditLogs, p);
     if (success && response) {
       setLogs({ ...response, has_more: false });

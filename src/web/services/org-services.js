@@ -21,5 +21,7 @@ export const orgServices = {
   getAuditLogs: p =>
     useJobPrivateApi().get(
       `recruiters/org-audit/${p.id}/log-audits?${stringify(p)}`
-    )
+    ),
+  validateEmail: p =>
+    useJobPrivateApi().get(`recruiters/org-email-valid?email=${p.email}`)
 };

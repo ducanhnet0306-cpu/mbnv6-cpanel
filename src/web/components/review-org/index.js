@@ -105,7 +105,7 @@ const ReviewOrg = () => {
 
     const { response, success } = await apiHelper(orgServices.getById, { id });
     if (success) {
-      setData({ ...response, _v: new Date().getTime() });
+      setData({ ...response, _v: new Date().getTime(), _id: id });
       setDeletedFiles([]);
       setDisabledSubmit(true);
 
