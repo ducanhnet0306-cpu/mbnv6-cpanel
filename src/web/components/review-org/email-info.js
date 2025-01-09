@@ -21,7 +21,12 @@ import {
 } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import styled, { css } from 'styled-components';
-import { OrgEmailType, OrgStatusId, ReviewOrgOtherErrMaxLength } from 'utils';
+import {
+  apiHelper,
+  OrgEmailType,
+  OrgStatusId,
+  ReviewOrgOtherErrMaxLength
+} from 'utils';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { device } from 'styles/break-points';
@@ -29,6 +34,7 @@ import { WhiteBox } from './style';
 import { useSelector } from 'react-redux';
 import { getBlockOrgStatusColor } from '.';
 import CloseIcon from '@mui/icons-material/Close';
+import { orgServices } from 'services';
 
 const reviewEmailValue = {
   personal_email: OrgEmailType.personal.toString(),
@@ -108,7 +114,10 @@ const defaultValues = {
 
 const schema = yup
   .object({
-    org_email: yup.string().required('Thiếu thông tin Email'),
+    org_email: yup
+      .string()
+      .required('Thiếu thông tin Email')
+      .email('Email không đúng định dạng'),
     is_rejected: yup.bool().typeError('Thiếu thông tin Duyệt')
   })
   .required();
@@ -126,6 +135,7 @@ const EmailInfo = forwardRef((props, ref) => {
   const hasEditRole = self?.is_operator === true;
 
   const [disabledReviewInput, setDisableReviewInput] = useState(false);
+  const [emailApiError, setEmailApiError] = useState('');
 
   const {
     control,
@@ -143,6 +153,7 @@ const EmailInfo = forwardRef((props, ref) => {
 
   const is_rejected = watch('is_rejected');
   const selectedRejectErrors = watch('error');
+  const emailInputValue = watch('org_email');
   const selectedOtherErrors = selectedRejectErrors[otherErrorId] || [];
 
   const isUnlink = org_email.status_id === OrgStatusId.unlinked;
@@ -190,9 +201,44 @@ const EmailInfo = forwardRef((props, ref) => {
     }
   }, [data]);
 
+  useEffect(() => {
+    if (emailInputValue && emailInputValue !== org_email.value) {
+      const timeoutFunc = () => {
+        // Kiểm tra định dạng trước khi gọi api vì yup validate mode đang là onBlur, k phải onChange.
+        trigger('org_email').then(isValid => {
+          if (isValid) {
+            validateEmail(emailInputValue);
+          }
+        });
+      };
+
+      const timeout = 2 * 1000;
+      const tid = setTimeout(timeoutFunc, timeout);
+
+      return () => clearTimeout(tid);
+    }
+  }, [emailInputValue]);
+
+  const validateEmail = async email => {
+    const { response } = await apiHelper(orgServices.validateEmail, {
+      email
+    });
+    if (response.code === 'success') {
+      setEmailApiError('');
+      clearErrors('org_email');
+    } else {
+      setEmailApiError(response.message);
+      setError('org_email', { type: 'custom', message: response.message });
+    }
+  };
+
   const validateData = async () => {
     if (!showEmailContent) {
       return true;
+    }
+
+    if (emailApiError) {
+      return false;
     }
 
     if (false === (await trigger())) {
@@ -406,8 +452,8 @@ const EmailInfo = forwardRef((props, ref) => {
                 <TextField
                   disabled={disabledReviewInput}
                   label={<InputLabel label="Email" />}
-                  error={!!errors.org_email}
-                  helperText={errors.org_email?.message}
+                  error={!!errors.org_email || !!emailApiError}
+                  helperText={errors.org_email?.message || emailApiError}
                   InputProps={{
                     endAdornment: (
                       <>
