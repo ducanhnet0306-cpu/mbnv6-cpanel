@@ -186,6 +186,7 @@ const EmailInfo = forwardRef((props, ref) => {
       }
 
       reset({ ...defaultValues, ...formData, is_rejected, review_option });
+      setEmailApiError('');
 
       // Check quyền nhân viên trước.
       if (!hasEditRole || isUnlink) {
