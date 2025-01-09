@@ -16,9 +16,15 @@ export const UploadLogo = ({
   logo,
   onUploadDone,
   onRemove,
-  disabled
+  disabled,
+  onUploadStart,
+  onUploadFailure
 }) => {
   const onDrop = useCallback((acceptedFiles, rejectFiles) => {
+    if (acceptedFiles.length > 0 && onUploadStart) {
+      onUploadStart();
+    }
+
     acceptedFiles.forEach(originFile => {
       const img = new Image();
       img.src = URL.createObjectURL(originFile);
@@ -43,6 +49,10 @@ export const UploadLogo = ({
       );
       if (isManyFile) {
         toast.error('Vượt quá số lượng ảnh có thể tải lên');
+      }
+
+      if (rejectFiles.some(f => f.errors[0].code === 'file-invalid-type')) {
+        toast.error('Không đúng định dạng file');
       }
     }
   }, []);
@@ -74,6 +84,9 @@ export const UploadLogo = ({
     } else {
       toast.error(res.response.message);
       setLoading(false);
+      if (onUploadFailure) {
+        onUploadFailure();
+      }
     }
   };
 
@@ -88,6 +101,9 @@ export const UploadLogo = ({
       // Xóa logo cũ.
     } else {
       toast.error(resp.error.message);
+      if (onUploadFailure) {
+        onUploadFailure();
+      }
     }
     setLoading(false);
   };
@@ -101,6 +117,9 @@ export const UploadLogo = ({
       const header = resp.response?.items?.[0] || [];
       uploadAWS(resizedFile, header);
     } else {
+      if (onUploadFailure) {
+        onUploadFailure();
+      }
       setLoading(false);
     }
   };

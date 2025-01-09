@@ -45,7 +45,8 @@ const StatusColorMapping = {
   13: '#078959', // Đã duyệt cấp 3.
   14: '#BF1D28', // Đang chờ bổ sung.
   15: '#FFC400', // Đang chờ xác thực.
-  16: '#212325' // Đã hủy liên kết.
+  16: '#212325', // Đã hủy liên kết.
+  17: '#9FB1B8' // Chờ duyệt thiếu thông tin.
 };
 
 const renderStatus = row => (

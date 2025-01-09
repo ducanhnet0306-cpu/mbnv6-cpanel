@@ -88,6 +88,8 @@ const NewOrg = forwardRef((props, ref) => {
     if (logo) {
       onDeleteFile(logo);
     }
+
+    setDisabledSubmit(false);
   };
 
   const onRemove = removedFile => {
@@ -272,7 +274,9 @@ const NewOrg = forwardRef((props, ref) => {
 
           <UploadLogo
             logo={logo}
+            onUploadStart={() => setDisabledSubmit(true)}
             onUploadDone={onUploadDone}
+            onUploadFailure={() => setDisabledSubmit(false)}
             onRemove={onRemove}
             disabled={disableReviewInput}
           />

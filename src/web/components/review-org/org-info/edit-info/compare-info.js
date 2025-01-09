@@ -19,7 +19,6 @@ import * as yup from 'yup';
 import styled from 'styled-components';
 import { resources } from 'resources';
 import { UploadLogo } from 'components/review-org/upload-logo';
-import { OrgStatusId } from 'utils';
 
 const inputConfig = {
   sx: { width: '100%', maxWidth: '600px', background: 'white' },
@@ -83,7 +82,13 @@ const defaultValues = {
 };
 
 const CompareInfo = forwardRef((props, ref) => {
-  const { data = {}, onDeleteFile, config, disableReviewInput } = props;
+  const {
+    data = {},
+    onDeleteFile,
+    config,
+    disableReviewInput,
+    setDisabledSubmit
+  } = props;
 
   const { newOrgKey, newOrgTitle, diffKey, oldOrgKey, oldOrgTitle } = config;
   const newOrg = data[newOrgKey] || {};
@@ -429,7 +434,9 @@ const CompareInfo = forwardRef((props, ref) => {
             <LogoWrapper>
               <UploadLogo
                 logo={watch(name)}
+                onUploadStart={() => setDisabledSubmit(true)}
                 onUploadDone={onUploadDone}
+                onUploadFailure={() => setDisabledSubmit(false)}
                 onRemove={onRemove}
                 disabled={disableReviewInput}
                 className={isInputHightLight(name) ? 'hight-light' : ''}
@@ -453,6 +460,7 @@ const CompareInfo = forwardRef((props, ref) => {
     if (newOrg.logo) {
       onDeleteFile(newOrg.logo);
     }
+    setDisabledSubmit(false);
   };
 
   const onRemove = removedFile => {

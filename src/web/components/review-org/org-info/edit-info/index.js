@@ -159,6 +159,7 @@ const EditOrgInfo = forwardRef((props, ref) => {
           ref={editFormRef}
           onDeleteFile={onDeleteFile}
           disableReviewInput={disableReviewInput}
+          setDisabledSubmit={setDisabledSubmit}
         />
       );
     }
@@ -170,6 +171,7 @@ const EditOrgInfo = forwardRef((props, ref) => {
           ref={editFormRef}
           onDeleteFile={onDeleteFile}
           disableReviewInput={disableReviewInput}
+          setDisabledSubmit={setDisabledSubmit}
           config={{
             newOrgKey: 'org',
             oldOrgKey: 'org_approved',
@@ -188,6 +190,7 @@ const EditOrgInfo = forwardRef((props, ref) => {
           ref={editFormRef}
           onDeleteFile={onDeleteFile}
           disableReviewInput={disableReviewInput}
+          setDisabledSubmit={setDisabledSubmit}
           config={{
             newOrgKey: 'org',
             oldOrgKey: 'org_old',
