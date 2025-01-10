@@ -46,22 +46,7 @@ const OrgInfo = forwardRef((props, ref) => {
       return false;
     }
 
-    // Case tạo mới thì hiển thị form edit khi chưa có trạng thái duyệt.
-    if (isNewOrg) {
-      return !('is_rejected' in data.org);
-    }
-
-    // Case sửa DN khi chưa có org nếu có field thay đổi thì form edit.
-    if (isReSubmit) {
-      return Object.keys(data.differences_old).some(
-        key => data.differences_old[key] === true
-      );
-    }
-
-    // Case sửa DN đã tồn tại nếu trạng thái chờ duyệt thì form edit.
-    if (isChangeExistedOrg) {
-      return data.org.status_id === BlockOrgStatusId.wait_to_review;
-    }
+    return data.org.status_id === BlockOrgStatusId.wait_to_review;
   };
 
   const [isEdit, setIsEdit] = useState(() => checkIsFormEdit(data.org));
