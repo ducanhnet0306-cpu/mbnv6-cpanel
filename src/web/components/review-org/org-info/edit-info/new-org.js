@@ -18,6 +18,7 @@ import { Controller, useForm } from 'react-hook-form';
 import { useSelector } from 'react-redux';
 import * as yup from 'yup';
 import { UploadLogo } from 'components/review-org/upload-logo';
+import { ReviewOrgAboutMaxLength } from 'utils';
 
 const inputConfig = {
   sx: { width: '100%', maxWidth: '600px', background: 'white' },
@@ -256,10 +257,13 @@ const NewOrg = forwardRef((props, ref) => {
             <Textarea
               {...restField}
               inputRef={ref}
-              label="Mô tả về doanh nghiệp"
+              label={`Mô tả về doanh nghiệp (${restField.value.length} / ${ReviewOrgAboutMaxLength})`}
               width={inputConfig.sx.maxWidth}
               sx={{ maxWidth: '100%' }}
               disabled={disableReviewInput}
+              inputProps={{
+                maxLength: ReviewOrgAboutMaxLength
+              }}
             />
           )}
         />

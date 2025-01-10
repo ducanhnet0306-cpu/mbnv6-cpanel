@@ -177,12 +177,15 @@ const EmailInfo = forwardRef((props, ref) => {
       }
 
       let review_option = '';
-      if (is_rejected) {
-        review_option = reviewEmailValue.rejected;
-      } else if (org_email.org_email_type === OrgEmailType.org) {
-        review_option = reviewEmailValue.org_email;
-      } else if (org_email.org_email_type === OrgEmailType.personal) {
-        review_option = reviewEmailValue.personal_email;
+      // Chỉ xử lí radio option khi is_rejected có giá trị (true/false).
+      if (typeof is_rejected === 'boolean') {
+        if (is_rejected) {
+          review_option = reviewEmailValue.rejected;
+        } else if (org_email.org_email_type === OrgEmailType.org) {
+          review_option = reviewEmailValue.org_email;
+        } else if (org_email.org_email_type === OrgEmailType.personal) {
+          review_option = reviewEmailValue.personal_email;
+        }
       }
 
       reset({ ...defaultValues, ...formData, is_rejected, review_option });

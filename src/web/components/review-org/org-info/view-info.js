@@ -20,7 +20,7 @@ const DescriptionWrapper = styled.div`
     color: #000;
     font-size: 16px;
     line-height: 24px;
-    white-space: pre;
+    white-space: pre-line;
   }
 `;
 
