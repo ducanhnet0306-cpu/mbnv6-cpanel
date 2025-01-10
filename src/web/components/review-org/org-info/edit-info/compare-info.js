@@ -19,6 +19,7 @@ import * as yup from 'yup';
 import styled from 'styled-components';
 import { resources } from 'resources';
 import { UploadLogo } from 'components/review-org/upload-logo';
+import { ReviewOrgAboutMaxLength } from 'utils';
 
 const inputConfig = {
   sx: { width: '100%', maxWidth: '600px', background: 'white' },
@@ -185,8 +186,8 @@ const CompareInfo = forwardRef((props, ref) => {
           <TextField
             label={
               <>
-                {label}
-                {required && <Asterisk />}
+                {label} ({oldOrg[name]?.length || 0} / {ReviewOrgAboutMaxLength}
+                ){required && <Asterisk />}
               </>
             }
             {...inputConfig}
@@ -194,6 +195,9 @@ const CompareInfo = forwardRef((props, ref) => {
             disabled
             multiline
             minRows={5}
+            inputProps={{
+              maxLength: ReviewOrgAboutMaxLength
+            }}
           />
         </Column>
 
@@ -207,8 +211,8 @@ const CompareInfo = forwardRef((props, ref) => {
                 inputRef={ref}
                 label={
                   <>
-                    {label}
-                    {required && <Asterisk />}
+                    {label} ({restField.value.length} /{' '}
+                    {ReviewOrgAboutMaxLength}){required && <Asterisk />}
                   </>
                 }
                 size={inputConfig.size}
@@ -218,6 +222,9 @@ const CompareInfo = forwardRef((props, ref) => {
                 multiline
                 minRows={5}
                 disabled={disableReviewInput}
+                inputProps={{
+                  maxLength: ReviewOrgAboutMaxLength
+                }}
               />
             )}
           />
