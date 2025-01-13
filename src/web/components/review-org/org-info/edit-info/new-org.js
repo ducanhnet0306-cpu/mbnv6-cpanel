@@ -47,7 +47,12 @@ const defaultValues = {
 };
 
 const NewOrg = forwardRef((props, ref) => {
-  const { data = {}, onDeleteFile, disableReviewInput } = props;
+  const {
+    data = {},
+    onDeleteFile,
+    disableReviewInput,
+    setDisabledSubmit
+  } = props;
 
   const { jobConfig = {} } = useSelector(s => s.common);
 
