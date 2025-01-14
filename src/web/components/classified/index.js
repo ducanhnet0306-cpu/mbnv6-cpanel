@@ -612,6 +612,16 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                     </Typography>
 
                     <Typography variant="subtitle2" color="gray">
+                      Lượt liên hệ: {row.total_contacts || 0}
+                    </Typography>
+
+                    {row.source_id === sourceIdVLN && (
+                      <Typography variant="subtitle2" color="gray">
+                        Lượt ứng tuyển: {row.total_applies || 0}
+                      </Typography>
+                    )}
+
+                    <Typography variant="subtitle2" color="gray">
                       Ngày tạo:
                       {formatDateTime(row.created)}
                     </Typography>
@@ -701,6 +711,16 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                     <Typography variant="subtitle2" color="gray">
                       Lượt xem: {row.total_views}
                     </Typography>
+
+                    <Typography variant="subtitle2" color="gray">
+                      Lượt liên hệ: {row.total_contacts || 0}
+                    </Typography>
+
+                    {row.source_id === sourceIdVLN && (
+                      <Typography variant="subtitle2" color="gray">
+                        Lượt ứng tuyển: {row.total_applies || 0}
+                      </Typography>
+                    )}
 
                     <Typography variant="subtitle2" color="gray">
                       Ngày tạo:
@@ -916,6 +936,16 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                   <Typography variant="subtitle1" color="gray">
                     Lượt xem: {row.total_views}
                   </Typography>
+
+                  <Typography variant="subtitle1" color="gray">
+                    Lượt liên hệ: {row.total_contacts || 0}
+                  </Typography>
+
+                  {row.source_id === sourceIdVLN && (
+                    <Typography variant="subtitle1" color="gray">
+                      Lượt ứng tuyển: {row.total_applies || 0}
+                    </Typography>
+                  )}
 
                   <Typography variant="subtitle1" color="gray">
                     Người duyệt: {getUsernameById(row.processed_by)}
