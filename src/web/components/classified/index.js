@@ -90,6 +90,10 @@ const BC_WaitForReview_data = [{ label: 'Tin chờ duyệt' }];
 const nonService = 2;
 const freeClassified = 3;
 const sourceIdVLN = 3;
+// Case: Viêc làm
+const Jobs = 2;
+// Case: Viêc tìm người
+const JobType = 3;
 
 const schema = yup
   .object({
@@ -524,6 +528,8 @@ const Classified = ({ isClassifiedWaitForReview }) => {
       label: 'Thông tin',
       minWidth: 500,
       render: (row, index) => {
+        const isJobType =
+          row.category_id === Jobs && row.subcategory_id === JobType;
         return (
           <>
             <Stack direction="row" spacing={2} justifyContent="space-between">
@@ -615,7 +621,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                       Lượt liên hệ: {row.total_contacts || 0}
                     </Typography>
 
-                    {row.source_id === sourceIdVLN && (
+                    {isJobType && (
                       <Typography variant="subtitle2" color="gray">
                         Lượt ứng tuyển: {row.total_applies || 0}
                       </Typography>
@@ -716,7 +722,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                       Lượt liên hệ: {row.total_contacts || 0}
                     </Typography>
 
-                    {row.source_id === sourceIdVLN && (
+                    {isJobType && (
                       <Typography variant="subtitle2" color="gray">
                         Lượt ứng tuyển: {row.total_applies || 0}
                       </Typography>
@@ -835,6 +841,9 @@ const Classified = ({ isClassifiedWaitForReview }) => {
         const handleExpandClick = () => {
           setExpanded(!expanded);
         };
+
+        const isJobType =
+          row.category_id === Jobs && row.subcategory_id === JobType;
         return (
           <>
             <div style={{ border: '1px dashed #DADCDF' }} />
@@ -941,7 +950,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                     Lượt liên hệ: {row.total_contacts || 0}
                   </Typography>
 
-                  {row.source_id === sourceIdVLN && (
+                  {isJobType && (
                     <Typography variant="subtitle1" color="gray">
                       Lượt ứng tuyển: {row.total_applies || 0}
                     </Typography>
