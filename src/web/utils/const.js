@@ -324,7 +324,8 @@ export const FilterKeys = {
   RecruiterCredits: 'recruiter-credit',
   Categories: 'categories',
   SaleTaskStatistics: 'sale-task-statistics',
-  ReportPayment: 'report-payment'
+  ReportPayment: 'report-payment',
+  ReviewOrg: 'reiew-org'
 };
 
 export const PromotionType = {
