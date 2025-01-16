@@ -7,7 +7,7 @@ import { useRouter } from 'next/router';
 import {
   apiHelper,
   BlockOrgStatusId,
-  parseHashLocation,
+  FilterKeys,
   ReviewOrgSystableId
 } from 'utils';
 import { jobMediaService, orgServices } from 'services';
@@ -16,9 +16,9 @@ import OrgInfo from './org-info';
 import EmailInfo from './email-info';
 import AuditInfo from './audit-info';
 import { Alert, Stack } from '@mui/material';
-import { stringify } from 'query-string';
 import { toast } from 'react-toastify';
 import { useSelector } from 'react-redux';
+import { storage } from 'services/storage';
 
 const breadcrumbs = [
   { label: 'Xác minh tài khoản thuộc doanh nghiệp', uri: '/review-orgs' },
@@ -194,7 +194,7 @@ const ReviewOrg = () => {
 
   const getList = params => apiHelper(orgServices.getList, params);
 
-  /** Dựa vào hash tìm item tiếp theo của id hiện tại. */
+  /** Dựa vào bộ lọc ở localStorage tìm item tiếp theo của id hiện tại. */
   const onGetNext = async () => {
     if (!hasEditRole) {
       toast.error('Bạn không có quyền sử dụng tính năng này');
@@ -202,9 +202,13 @@ const ReviewOrg = () => {
 
     setLoading(true);
 
-    const hashAsString = location.hash;
-    const hash = parseHashLocation(hashAsString, ['keyword']);
-    const { response, success } = await getList(hash);
+    const savedFilters = storage.getCache(FilterKeys.ReviewOrg);
+    const { response, success } = await getList(savedFilters);
+
+    if (response.items?.length === 0) {
+      toast.error('Đã duyệt hết danh sách');
+    }
+
     if (success && response.items?.length > 0) {
       const id = data.id;
       const currentIndex = response.items.findIndex(i => i.id === id);
@@ -216,22 +220,31 @@ const ReviewOrg = () => {
           const nextItem = response.items[currentIndex + 1];
           const pathname = router.pathname;
           const query = { id: nextItem.id };
-          pushNext({ pathname, hash: hashAsString, query });
+          router.push({ pathname, query });
         } else {
           // Item cuối => next page.
-          const newHash = { ...hash, offset: hash.offset + 20 };
-          const nextPageResp = await getList(newHash);
+          const newFilters = {
+            ...savedFilters,
+            offset: savedFilters.offset + 20
+          };
+          const nextPageResp = await getList(newFilters);
+
+          if (nextPageResp.response.items?.length === 0) {
+            toast.error('Đã duyệt hết danh sách');
+          }
+
           if (nextPageResp.success && nextPageResp.response.items?.length > 0) {
             const pathname = router.pathname;
             const query = { id: nextPageResp.response.items[0].id };
-            pushNext({ pathname, hash: stringify(newHash), query });
+            storage.setCache(FilterKeys.ReviewOrg, newFilters);
+            router.push({ pathname, query });
           }
         }
       } else {
-        // Không tìm thấy trong danh sách theo hash từ listing -> bị ẩn đi rồi nên duyệt từ đầu danh sách.
+        // Không tìm thấy trong danh sách -> bị ẩn đi rồi nên duyệt từ đầu danh sách.
         const pathname = router.pathname;
         const query = { id: response.items[0].id };
-        pushNext({ pathname, hash: hashAsString, query });
+        router.push({ pathname, query });
       }
     }
 
@@ -239,8 +252,6 @@ const ReviewOrg = () => {
   };
 
   const onDeleteFile = file => setDeletedFiles([...deletedFiles, file]);
-
-  const pushNext = data => router.push(data);
 
   const infoRejectErrors = rejectErrors[ReviewOrgSystableId.Info];
   const attachmentRejectErrors = rejectErrors[ReviewOrgSystableId.Attachment];

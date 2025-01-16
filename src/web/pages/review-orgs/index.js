@@ -11,16 +11,11 @@ import {
 import { Box, BreadCrumb, Page } from 'components/layout/common';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
-import { stringify } from 'query-string';
 import { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { orgServices } from 'services';
-import {
-  addIndex,
-  apiHelper,
-  DATE_RANGE_TYPES,
-  parseHashLocation
-} from 'utils';
+import { storage } from 'services/storage';
+import { addIndex, apiHelper, DATE_RANGE_TYPES, FilterKeys } from 'utils';
 
 const breadcrumbs = [{ label: 'Xác minh tài khoản thuộc doanh nghiệp' }];
 
@@ -121,20 +116,21 @@ const ReviewOrgs = () => {
   });
 
   useEffect(() => {
-    if (location.hash) {
-      const hash = parseHashLocation(location.hash, ['keyword']);
+    const savedFilters = storage.getCache(FilterKeys.ReviewOrg);
+
+    if (savedFilters) {
       const formValues = {
         ...defaultValues,
-        ...hash
+        ...savedFilters
         // manage_data: { type: +hash.manage_type, manage_id: +hash.manage_id }
       };
 
-      if (hash.key_date) {
+      if (savedFilters.key_date) {
         setDateRange({
           error: false,
-          keyDate: hash.key_date,
-          beginDate: hash.start_date,
-          endDate: hash.end_date
+          keyDate: savedFilters.key_date,
+          beginDate: savedFilters.start_date,
+          endDate: savedFilters.end_date
         });
       }
 
@@ -157,9 +153,7 @@ const ReviewOrgs = () => {
   const getListing = async data => {
     setLoading(true);
 
-    router.push({ pathname: router.pathname, hash: stringify(data) }, null, {
-      shallow: true
-    });
+    storage.setCache(FilterKeys.ReviewOrg, data);
 
     const { success, response } = await apiHelper(orgServices.getList, data);
     if (success && response) {
@@ -175,9 +169,8 @@ const ReviewOrgs = () => {
 
   const onViewDetail = row => {
     const pathname = `${router.pathname}/review`;
-    const hash = location.hash;
     const query = { id: row.id };
-    router.push({ pathname, hash, query });
+    router.push({ pathname, query });
   };
 
   const columns = [
