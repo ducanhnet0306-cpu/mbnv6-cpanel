@@ -104,7 +104,7 @@ const defaultValues = {
   offset: 0,
   limit: defaultLimit,
   is_self_assigned: false,
-  is_free_classifieds: false
+  is_service_free: false
 };
 const Leads = () => {
   const dispatch = useDispatch();
@@ -762,7 +762,7 @@ const Leads = () => {
             alignItems={isMobile ? 'center' : 'flex-start'}
           >
             <Controller
-              name="is_free_classifieds"
+              name="is_service_free"
               control={control}
               render={({ field }) => (
                 <FormGroup>
