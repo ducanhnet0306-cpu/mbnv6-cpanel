@@ -768,7 +768,7 @@ const Leads = () => {
                 <FormGroup>
                   <FormControlLabel
                     control={<Checkbox {...field} checked={field.value} />}
-                    label="Đăng tin miễn phí"
+                    label="Có tin đăng miễn phí"
                   />
                 </FormGroup>
               )}
