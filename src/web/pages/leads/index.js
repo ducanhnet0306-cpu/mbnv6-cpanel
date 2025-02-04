@@ -103,7 +103,8 @@ const defaultValues = {
   phone: '',
   offset: 0,
   limit: defaultLimit,
-  is_self_assigned: false
+  is_self_assigned: false,
+  is_service_free: false
 };
 const Leads = () => {
   const dispatch = useDispatch();
@@ -753,6 +754,26 @@ const Leads = () => {
               onChange={setRangeDate}
             />
           </FormControl>
+
+          <Stack
+            sx={{
+              width: '100%'
+            }}
+            alignItems={isMobile ? 'center' : 'flex-start'}
+          >
+            <Controller
+              name="is_service_free"
+              control={control}
+              render={({ field }) => (
+                <FormGroup>
+                  <FormControlLabel
+                    control={<Checkbox {...field} checked={field.value} />}
+                    label="Có tin đăng miễn phí"
+                  />
+                </FormGroup>
+              )}
+            />
+          </Stack>
         </Stack>
       </>
     );
