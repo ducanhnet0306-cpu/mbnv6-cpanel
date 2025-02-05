@@ -41,7 +41,7 @@ import { useRouter } from 'next/router';
 import { parse, stringify } from 'query-string';
 import Head from 'next/head';
 import SimpleButtonGroup from 'components/common/simple-button-group';
-import { format } from 'date-fns';
+import { addDays, format } from 'date-fns';
 import {
   defaultTranParams,
   defaultClassifiedParams,
@@ -63,6 +63,7 @@ import FilterButton from 'components/common/filter-button';
 import styled from 'styled-components';
 import { V2IconButton } from 'components/v2/common';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
+import { thirtyDaysAfter } from 'components/v2/common/date-filter/date';
 
 const defaultSize = 'small';
 const defaultSx = { width: 300, background: 'white' };
@@ -234,7 +235,8 @@ const Account = () => {
     expired,
     phone,
     order,
-    loyalty_statistics_detail
+    loyalty_statistics_detail,
+    stat_time
   } = parse(location.hash, {
     parseBooleans: true
   });
@@ -346,15 +348,27 @@ const Account = () => {
       });
       reset({ ...dataFilter, job_type: 6 });
     } else if (expired) {
+      const startDate = new Date(stat_time);
+      const endDate = addDays(startDate, 29);
+
+      dataFilter = {
+        ...dataFilter,
+        key_date: DATE_RANGE_TYPES.FROM_TO,
+        job_type: 5,
+        date_type: dateTypes[3].value,
+        start_date: formatDateTime(startDate, dateOnlyFormat),
+        end_date: formatDateTime(endDate, dateOnlyFormat)
+      };
+
       localStorage.setItem(
         FilterKeys.Users,
         JSON.stringify({ ...dataFilter, job_type: 5, sort: 3 })
       );
       setRangeDate({
         error: false,
-        keyDate: dataFilter.key_date,
-        beginDate: dataFilter.start_date,
-        endDate: dataFilter.end_date
+        keyDate: DATE_RANGE_TYPES.FROM_TO,
+        beginDate: formatDateTime(startDate, dateOnlyFormat),
+        endDate: formatDateTime(endDate, dateOnlyFormat)
       });
       reset({ ...dataFilter, job_type: 5, sort: 3 });
     } else if (phone) {
