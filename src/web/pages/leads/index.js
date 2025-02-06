@@ -767,7 +767,14 @@ const Leads = () => {
               render={({ field }) => (
                 <FormGroup>
                   <FormControlLabel
-                    control={<Checkbox {...field} checked={field.value} />}
+                    control={
+                      <Checkbox
+                        {...field}
+                        checked={
+                          field.value.toString() == 'true' ? true : false
+                        }
+                      />
+                    }
                     label="Có tin đăng miễn phí"
                   />
                 </FormGroup>
@@ -918,7 +925,14 @@ const Leads = () => {
                 render={({ field }) => (
                   <FormGroup>
                     <FormControlLabel
-                      control={<Checkbox {...field} checked={field.value} />}
+                      control={
+                        <Checkbox
+                          {...field}
+                          checked={
+                            field.value.toString() == 'true' ? true : false
+                          }
+                        />
+                      }
                       label="Tự gán chăm sóc"
                     />
                   </FormGroup>
