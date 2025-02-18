@@ -106,8 +106,13 @@ const ReviewOrg = () => {
     setLoading(true);
 
     const { response, success } = await apiHelper(orgServices.getById, { id });
+
     if (success) {
-      setData({ ...response, _v: new Date().getTime(), _id: id });
+      setData({
+        ...response,
+        _v: new Date().getTime(),
+        _id: id
+      });
       setDeletedFiles([]);
       setDisabledSubmit(true);
 
@@ -168,9 +173,15 @@ const ReviewOrg = () => {
 
     if (isDataValid) {
       // Case view info sẽ dùng lại data.org, edit info lấy từ RHF.
-      const orgInfo = orgInfoRef.current?.getFormValues() || {
-        org: { ...data.org, is_partner: isPartner }
+      let orgInfo = orgInfoRef.current?.getFormValues() || {
+        org: { ...data.org }
       };
+
+      orgInfo = {
+        ...orgInfo,
+        is_partner: isPartner
+      };
+
       const attachmentData = attachmentRef.current.getFormValues();
       const emailData = emailRef.current.getFormValues();
 

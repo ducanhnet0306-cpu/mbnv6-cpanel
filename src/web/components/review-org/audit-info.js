@@ -132,7 +132,7 @@ const AuditInfo = ({
       <div style={{ alignSelf: 'end' }}>
         <Stack spacing={2}>
           {/* function for admin */}
-          {hasEditRole && (
+          {hasEditRole && data?.org_level >= 2 && (
             <Controller
               name="is_partner"
               control={control}
