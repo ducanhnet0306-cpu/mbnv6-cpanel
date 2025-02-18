@@ -74,6 +74,8 @@ const ReviewOrg = () => {
   const attachmentRef = useRef(null);
   const emailRef = useRef(null);
 
+  const [isPartner, setIsPartner] = useState(false);
+
   const hasEditRole = self?.is_operator === true;
 
   useEffect(() => {
@@ -166,7 +168,9 @@ const ReviewOrg = () => {
 
     if (isDataValid) {
       // Case view info sẽ dùng lại data.org, edit info lấy từ RHF.
-      const orgInfo = orgInfoRef.current?.getFormValues() || { org: data.org };
+      const orgInfo = orgInfoRef.current?.getFormValues() || {
+        org: { ...data.org, is_partner: isPartner }
+      };
       const attachmentData = attachmentRef.current.getFormValues();
       const emailData = emailRef.current.getFormValues();
 
@@ -299,6 +303,8 @@ const ReviewOrg = () => {
               onGetNext={onGetNext}
               disabledSubmit={disabledSubmit}
               loadingSubmit={loadingSubmit}
+              setIsPartner={setIsPartner}
+              setDisabledSubmit={setDisabledSubmit}
             />
           </Stack>
         )}

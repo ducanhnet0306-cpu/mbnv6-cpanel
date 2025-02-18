@@ -1,13 +1,21 @@
-import { Stack, Typography } from '@mui/material';
+import {
+  Checkbox,
+  FormControlLabel,
+  FormGroup,
+  Stack,
+  Typography
+} from '@mui/material';
 import { CustomButton } from 'components/common';
 import styled from 'styled-components';
 import ArrowForwardIosIcon from '@mui/icons-material/ArrowForwardIos';
 import { WhiteBox } from './style';
 import { device } from 'styles/break-points';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { apiHelper } from 'utils';
 import { orgServices } from 'services';
 import { useEffect, useState } from 'react';
+import { Controller, useForm } from 'react-hook-form';
+import { userCpanelAction } from 'redux/actions';
 
 const StyledList = styled.ul`
   display: flex;
@@ -23,7 +31,11 @@ const submitBtnSx = {
   background: '#D14200',
   color: '#fff',
   '&:hover': { background: '#ce744e' },
-  '&:disabled': { opacity: 0.4, color: '#fff' }
+  '&:disabled': { opacity: 0.4, color: '#fff' },
+  width: {
+    xs: 'auto',
+    lg: '240px'
+  }
 };
 
 const nextBtnSx = {
@@ -49,7 +61,9 @@ const AuditInfo = ({
   onSubmit,
   onGetNext,
   disabledSubmit,
-  loadingSubmit
+  loadingSubmit,
+  setIsPartner,
+  setDisabledSubmit
 }) => {
   // Dùng _id vì khi hủy liên kết id = 0.
   const recruiter_id = data?._id;
@@ -59,11 +73,25 @@ const AuditInfo = ({
 
   const [logs, setLogs] = useState({ log: [], has_more: false });
 
+  const { control, watch } = useForm({
+    mode: 'onBlur',
+    defaultValues: {
+      is_partner: data?.org?.is_partner
+    }
+  });
+
   useEffect(() => {
     if (recruiter_id) {
       getInitLogs();
     }
   }, [data?._v]);
+
+  useEffect(() => {
+    setIsPartner(watch('is_partner'));
+    if (disabledSubmit && watch('is_partner') !== data?.org?.is_partner) {
+      setDisabledSubmit(false);
+    }
+  }, [watch('is_partner')]);
 
   const getInitLogs = async () => {
     const p = { offset: 0, limit: 5, id: recruiter_id };
@@ -102,9 +130,32 @@ const AuditInfo = ({
       </StyledBox>
 
       <div style={{ alignSelf: 'end' }}>
-        <Stack direction="row" spacing={2}>
+        <Stack spacing={2}>
+          {/* function for admin */}
           {hasEditRole && (
-            <>
+            <Controller
+              name="is_partner"
+              control={control}
+              render={({ field }) => (
+                <FormGroup>
+                  <FormControlLabel
+                    control={
+                      <Checkbox
+                        {...field}
+                        checked={
+                          field?.value?.toString() == 'true' ? true : false
+                        }
+                      />
+                    }
+                    label="Công ty Đối tác"
+                  />
+                </FormGroup>
+              )}
+            />
+          )}
+
+          {hasEditRole && (
+            <Stack spacing={2} direction="row">
               <CustomButton
                 content="Lưu thông tin"
                 onClick={onSubmit}
@@ -118,7 +169,7 @@ const AuditInfo = ({
                 endIcon={<ArrowForwardIosIcon />}
                 sx={nextBtnSx}
               />
-            </>
+            </Stack>
           )}
         </Stack>
       </div>
