@@ -179,7 +179,7 @@ const ReviewOrg = () => {
 
       orgInfo = {
         ...orgInfo,
-        is_partner: isPartner
+        org: { ...orgInfo.org, is_partner: isPartner }
       };
 
       const attachmentData = attachmentRef.current.getFormValues();
