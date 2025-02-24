@@ -19,11 +19,7 @@ const defaultSpacing = 2;
 const defaultSx = { width: 300, background: 'white' };
 const defaultMaxSx = { width: '100%', maxWidth: 300, background: 'white' };
 const buttonSx = { width: 'fit-content' };
-const siteIdFilterItems = [
-  { value: 0, label: 'Tất cả' },
-  ...websites,
-  { value: 3, label: 'Vieclam.net' }
-];
+const siteIdFilterItems = [...websites, { value: 3, label: 'Vieclam.net' }];
 
 // Main
 export default function PaymentsStaff() {
