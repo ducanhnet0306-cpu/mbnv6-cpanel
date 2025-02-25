@@ -74,6 +74,8 @@ const ReviewOrg = () => {
   const attachmentRef = useRef(null);
   const emailRef = useRef(null);
 
+  const [isPartner, setIsPartner] = useState(false);
+
   const hasEditRole = self?.is_operator === true;
 
   useEffect(() => {
@@ -104,8 +106,13 @@ const ReviewOrg = () => {
     setLoading(true);
 
     const { response, success } = await apiHelper(orgServices.getById, { id });
+
     if (success) {
-      setData({ ...response, _v: new Date().getTime(), _id: id });
+      setData({
+        ...response,
+        _v: new Date().getTime(),
+        _id: id
+      });
       setDeletedFiles([]);
       setDisabledSubmit(true);
 
@@ -166,7 +173,15 @@ const ReviewOrg = () => {
 
     if (isDataValid) {
       // Case view info sẽ dùng lại data.org, edit info lấy từ RHF.
-      const orgInfo = orgInfoRef.current?.getFormValues() || { org: data.org };
+      let orgInfo = orgInfoRef.current?.getFormValues() || {
+        org: { ...data.org }
+      };
+
+      orgInfo = {
+        ...orgInfo,
+        org: { ...orgInfo.org, is_partner: isPartner }
+      };
+
       const attachmentData = attachmentRef.current.getFormValues();
       const emailData = emailRef.current.getFormValues();
 
@@ -299,6 +314,8 @@ const ReviewOrg = () => {
               onGetNext={onGetNext}
               disabledSubmit={disabledSubmit}
               loadingSubmit={loadingSubmit}
+              setIsPartner={setIsPartner}
+              setDisabledSubmit={setDisabledSubmit}
             />
           </Stack>
         )}
