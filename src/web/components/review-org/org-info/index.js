@@ -1,7 +1,7 @@
 import EditOrgInfo from './edit-info';
 import ViewOrgInfo from './view-info';
 import { forwardRef, useEffect, useState } from 'react';
-import { EditLink, WhiteBox } from '../style';
+import { BadgePartner, EditLink, WhiteBox } from '../style';
 import { Chip, Stack, Typography } from '@mui/material';
 import { useSelector } from 'react-redux';
 import { getBlockOrgStatusColor } from '..';
@@ -80,6 +80,11 @@ const OrgInfo = forwardRef((props, ref) => {
           <Typography variant="h5" sx={{ fontWeight: 700 }}>
             Thông tin doanh nghiệp
           </Typography>
+          {data?.org?.is_partner && (
+            <BadgePartner>
+              <span>Đối tác</span>
+            </BadgePartner>
+          )}
 
           {data?.org?.status_id > 0 && (
             <Chip

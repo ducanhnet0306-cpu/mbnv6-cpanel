@@ -27,3 +27,15 @@ export const EditLink = styled.span`
       cursor: not-allowed;
     `}
 `;
+
+export const BadgePartner = styled.div`
+  border-radius: 5.5px;
+  background: #f26622;
+  padding: 3px 16px;
+  > span {
+    font-size: 12px;
+    color: #fff;
+    font-weight: 700;
+    line-height: 18px;
+  }
+`;
