@@ -1,21 +1,13 @@
-import {
-  Checkbox,
-  FormControlLabel,
-  FormGroup,
-  Stack,
-  Typography
-} from '@mui/material';
+import { Checkbox, FormControlLabel, Stack, Typography } from '@mui/material';
 import { CustomButton } from 'components/common';
 import styled from 'styled-components';
 import ArrowForwardIosIcon from '@mui/icons-material/ArrowForwardIos';
 import { WhiteBox } from './style';
 import { device } from 'styles/break-points';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
 import { apiHelper } from 'utils';
 import { orgServices } from 'services';
 import { useEffect, useState } from 'react';
-import { Controller, useForm } from 'react-hook-form';
-import { userCpanelAction } from 'redux/actions';
 
 const StyledList = styled.ul`
   display: flex;
@@ -63,7 +55,8 @@ const AuditInfo = ({
   disabledSubmit,
   loadingSubmit,
   setIsPartner,
-  setDisabledSubmit
+  setDisabledSubmit,
+  isPartner
 }) => {
   // Dùng _id vì khi hủy liên kết id = 0.
   const recruiter_id = data?._id;
@@ -73,13 +66,6 @@ const AuditInfo = ({
 
   const [logs, setLogs] = useState({ log: [], has_more: false });
 
-  const { control, watch } = useForm({
-    mode: 'onBlur',
-    defaultValues: {
-      is_partner: data?.org?.is_partner
-    }
-  });
-
   useEffect(() => {
     if (recruiter_id) {
       getInitLogs();
@@ -87,11 +73,10 @@ const AuditInfo = ({
   }, [data?._v]);
 
   useEffect(() => {
-    setIsPartner(watch('is_partner'));
-    if (disabledSubmit && watch('is_partner') !== data?.org?.is_partner) {
+    if (disabledSubmit && isPartner !== data?.org?.is_partner) {
       setDisabledSubmit(false);
     }
-  }, [watch('is_partner')]);
+  }, [isPartner]);
 
   const getInitLogs = async () => {
     const p = { offset: 0, limit: 5, id: recruiter_id };
@@ -133,24 +118,15 @@ const AuditInfo = ({
         <Stack spacing={2}>
           {/* function for admin */}
           {hasEditRole && (
-            <Controller
-              name="is_partner"
-              control={control}
-              render={({ field }) => (
-                <FormGroup>
-                  <FormControlLabel
-                    control={
-                      <Checkbox
-                        {...field}
-                        checked={
-                          field?.value?.toString() == 'true' ? true : false
-                        }
-                      />
-                    }
-                    label="Công ty Đối tác"
-                  />
-                </FormGroup>
-              )}
+            <FormControlLabel
+              control={
+                <Checkbox
+                  onChange={e => setIsPartner(e.target.checked)}
+                  checked={isPartner}
+                  inputProps={{ 'aria-label': 'controlled' }}
+                />
+              }
+              label="Công ty Đối tác"
             />
           )}
 
