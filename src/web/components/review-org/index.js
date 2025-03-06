@@ -115,7 +115,7 @@ const ReviewOrg = () => {
       });
       setDeletedFiles([]);
       setDisabledSubmit(true);
-
+      setIsPartner(response.org?.is_partner);
       onScrollTop();
     }
 
@@ -316,6 +316,7 @@ const ReviewOrg = () => {
               loadingSubmit={loadingSubmit}
               setIsPartner={setIsPartner}
               setDisabledSubmit={setDisabledSubmit}
+              isPartner={isPartner}
             />
           </Stack>
         )}
