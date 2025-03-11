@@ -182,6 +182,20 @@ export const getProcessState = process_state => {
   }
 };
 
+export const getSite = siteId => {
+  switch (siteId) {
+    case 3:
+      return 'Vieclam.net';
+    case 7:
+      return 'Mogi.vn';
+    case 9:
+      return 'Muaban.net';
+
+    default:
+      return '';
+  }
+};
+
 export const getStatus = status_id => {
   switch (status_id) {
     case 555:

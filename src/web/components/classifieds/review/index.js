@@ -2,7 +2,12 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useEffect, useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { parse, stringify } from 'query-string';
-import { categoryAction, cityAction, classifiedAction } from 'redux/actions';
+import {
+  categoryAction,
+  cityAction,
+  classifiedAction,
+  wardAction
+} from 'redux/actions';
 import {
   Checkbox,
   FormControl,
@@ -10,6 +15,7 @@ import {
   FormGroup,
   FormHelperText,
   FormLabel,
+  InputAdornment,
   InputLabel,
   List,
   ListItem,
@@ -30,7 +36,9 @@ import {
   MSG_TYPES,
   REFER_TYPES,
   CLASSIFIED_STATES,
-  defaultDateFormat
+  defaultDateFormat,
+  formatOnlyNumber,
+  formatNumber
 } from 'utils';
 import {
   FieldInput,
@@ -38,7 +46,8 @@ import {
   Upload,
   LabelWrapper,
   CollapseList,
-  CustomButton
+  CustomButton,
+  SelectFilter
 } from 'components/common';
 import { classifiedServices, postingServices } from 'services';
 import { toast } from 'react-toastify';
@@ -50,11 +59,13 @@ import {
   getStatus,
   getProcessState,
   getServices,
-  createMarkup
+  createMarkup,
+  getSite
 } from 'utils/util';
 import FiberManualRecord from '@mui/icons-material/FiberManualRecord';
 import { BreadCrumb, Page } from 'components/layout/common';
 import { useIsMobile } from 'hooks';
+import CloseIcon from '@mui/icons-material/Close';
 
 const MUABAN_URL = process.env.MBNV6_FE_ROOT;
 
@@ -84,8 +95,17 @@ const mainFields = [
   'url',
   'created',
   'updated',
-  'published'
+  'published',
+  'min_salary',
+  'max_salary',
+  'salary_type',
+  'price',
+  'skills',
+  'benefits'
 ];
+
+//** Danh sách các field sẽ hiển thị dưới dạng input text */
+const showTextFields = ['skills', 'benefits'];
 
 const schema = yup
   .object({
@@ -144,7 +164,7 @@ const formDefaultValues = {
   error_id: 0,
   error_times: 0,
   customer_id: 0,
-  user_id: 0,
+  classified_user_id: 0,
   agent_id: 0,
   refer_id: 0,
   refer_updated: 0,
@@ -171,12 +191,17 @@ const formDefaultValues = {
   up_latest: '',
   total_views: 0,
   total_favorites: 0,
+  min_salary: 0,
+  max_salary: 0,
+  salary_type: 0,
+  price: 0,
+  skills: '',
+  benefits: '',
 
   status_id: 0,
-  category: ''
+  category: '',
+  new_area: ''
 };
-
-let cities = [];
 
 const ReviewClassified = () => {
   const dispatch = useDispatch();
@@ -185,15 +210,16 @@ const ReviewClassified = () => {
   const {
     getCategoryConfig: { getCategoryConfig }
   } = useSelector(state => state.category);
+
   const {
     citiesConfig: { citiesConfigs }
   } = useSelector(state => state.city);
+  const { wardById: ward } = useSelector(state => state.ward);
   const {
     getReview: { classified, is_locked, message: getClassifiedMessage },
     classifiedErrors
   } = useSelector(state => state.classified);
 
-  const [districts, setDistricts] = useState([]);
   const [postingConfigs, setPostingConfigs] = useState(undefined);
   const [loadingButtons, setLoadingButtons] = useState({
     [buttonIds.save]: false,
@@ -203,6 +229,8 @@ const ReviewClassified = () => {
 
   const errorsRef = useRef(null);
   const isMobile = useIsMobile();
+
+  console.log('postingConfigs', postingConfigs);
 
   const getUsernameById = useGetUsernameById();
 
@@ -232,6 +260,8 @@ const ReviewClassified = () => {
     }
   }, []);
 
+  console.log('classified', classified);
+
   // Fetch cities config.
   useEffect(() => {
     if (!citiesConfigs) {
@@ -242,17 +272,6 @@ const ReviewClassified = () => {
     }
   }, []);
 
-  // Lấy danh sách Tỉnh/Thành.
-  useEffect(() => {
-    if (citiesConfigs) {
-      cities = [];
-      const cityIds = citiesConfigs['0']?.childs || [];
-      cityIds.forEach(cityId => {
-        cities.push(citiesConfigs[cityId]);
-      });
-    }
-  }, [citiesConfigs]);
-
   useEffect(() => {
     if (location.hash) {
       const { id } = parse(location.hash, { parseNumbers: true });
@@ -262,33 +281,43 @@ const ReviewClassified = () => {
     }
   }, []);
 
+  useEffect(() => {
+    if (classified) {
+      dispatch(wardAction.getWard.request({ id: classified.ward_id }));
+    }
+  }, [classified]);
+
   // Load xong thông tin tin đăng + thông tin phụ trợ.
   useEffect(() => {
     if (classified && citiesConfigs && getCategoryConfig) {
-      // Load danh sách Quận/Huyện.
-      let { city_id } = classified;
-      const districts = [];
-      const districtIds = citiesConfigs[city_id]?.childs || [];
-      districtIds.forEach(districtId => {
-        districts.push(citiesConfigs[districtId]);
-      });
-      setDistricts(districts);
-
       // Thông tin chuyên mục.
       let categoryName = getCategoryConfig[classified.category_id]?.name;
       let subCategoryName = getCategoryConfig[classified.subcategory_id]?.name;
       let category = `${categoryName} > ${subCategoryName}`;
 
+      // Thông tin khu vực
+      let currentCity = citiesConfigs[classified.city_id]?.name || null;
+      let currentDistrict = citiesConfigs[classified.district_id]?.name || null;
+      let new_area =
+        `${currentCity} > ${currentDistrict}` +
+        `${ward?.id > 0 ? ` > ${ward.name}` : ''}`;
+
       // Hình ảnh.
       const images = classified.images || [];
 
       // Reset form data.
-      reset({ ...formDefaultValues, ...classified, category, images });
+      reset({
+        ...formDefaultValues,
+        ...classified,
+        category,
+        new_area,
+        images
+      });
 
       // Gọi api lấy posting configs.
       getPostingConfigs(classified.flow_id);
     }
-  }, [classified, citiesConfigs, getCategoryConfig]);
+  }, [classified, citiesConfigs, getCategoryConfig, ward]);
 
   // Thông báo lấy data.
   useEffect(() => {
@@ -396,6 +425,12 @@ const ReviewClassified = () => {
     }
   };
 
+  const handleChange = (e, field) => {
+    const value = e.target.value;
+    const numericValue = value.replace(/[^0-9]/g, '');
+    field.onChange(numericValue);
+  };
+
   // Render danh sách lỗi tin đăng.
   const renderClassifiedErrors = () => (
     <div ref={errorsRef}>
@@ -453,80 +488,49 @@ const ReviewClassified = () => {
             gap={2}
             sx={!isMobile ? { width: '60%' } : { maxWidth: 768 }}
           >
-            <Stack spacing={defaultSpacing} direction="row">
+            <Controller
+              name="category"
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  label="Chuyên mục"
+                  size={defaultSize}
+                  sx={defaultSx}
+                  disabled
+                />
+              )}
+            />
+
+            <Controller
+              name="new_area"
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  label="Khu vực"
+                  size={defaultSize}
+                  sx={defaultSx}
+                  disabled
+                />
+              )}
+            />
+
+            {classified?.company && (
               <Controller
-                name="id"
+                name="company"
                 control={control}
                 render={({ field }) => (
                   <TextField
                     {...field}
-                    label="Mã tin đăng"
+                    label="Doanh nghiệp"
                     size={defaultSize}
                     sx={defaultSx}
-                    disabled
                   />
                 )}
               />
+            )}
 
-              <Controller
-                name="category"
-                control={control}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    label="Chuyên mục"
-                    size={defaultSize}
-                    sx={defaultSx}
-                    disabled
-                  />
-                )}
-              />
-            </Stack>
-            <Stack spacing={defaultSpacing} direction="row">
-              <FormControl sx={defaultSx} size={defaultSize}>
-                <InputLabel id="city_id_label">Tỉnh/thành</InputLabel>
-                <Controller
-                  name="city_id"
-                  control={control}
-                  render={({ field }) => (
-                    <Select
-                      {...field}
-                      labelId="city_id_label"
-                      label="Tỉnh/thành"
-                      disabled
-                    >
-                      {cities.map(item => (
-                        <MenuItem key={item.id} value={item.id}>
-                          {item.name}
-                        </MenuItem>
-                      ))}
-                    </Select>
-                  )}
-                />
-              </FormControl>
-
-              <FormControl sx={defaultSx} size={defaultSize}>
-                <InputLabel id="district_id_label">Quận/huyện</InputLabel>
-                <Controller
-                  name="district_id"
-                  control={control}
-                  render={({ field }) => (
-                    <Select
-                      {...field}
-                      labelId="district_id_label"
-                      label="Quận/huyện"
-                      disabled
-                    >
-                      {districts.map(item => (
-                        <MenuItem key={item.id} value={item.id}>
-                          {item.name}
-                        </MenuItem>
-                      ))}
-                    </Select>
-                  )}
-                />
-              </FormControl>
-            </Stack>
             <Stack spacing={defaultSpacing}>
               <Controller
                 name="title"
@@ -544,6 +548,105 @@ const ReviewClassified = () => {
                   />
                 )}
               />
+
+              {classified &&
+                postingConfigs &&
+                Object.keys(postingConfigs.fields).map(fieldKey => {
+                  // Nếu là field mở rộng mới hiển thị.
+                  if (fieldKey === 'min_salary') {
+                    // id của item trong posting config.
+                    const itemId = postingConfigs.fields[fieldKey];
+                    const item = postingConfigs.items[itemId];
+                    let parent_value = undefined;
+                    if (item.parent_id) {
+                      const parentKey =
+                        postingConfigs.items[item.parent_id]?.name;
+                      parent_value = classified[parentKey];
+                    }
+                    return (
+                      <Controller
+                        name={item.name}
+                        control={control}
+                        render={({ field }) => (
+                          <TextField
+                            {...field}
+                            {...item}
+                            inputProps={{ maxLength: 11 }}
+                            key={itemId}
+                            parent_value={parent_value}
+                            size={defaultSize}
+                            sx={defaultSx}
+                            value={formatNumber(field.value, 0, false)}
+                            onChange={e => handleChange(e, field)}
+                          />
+                        )}
+                      />
+                    );
+                  }
+                })}
+              {classified &&
+                postingConfigs &&
+                Object.keys(postingConfigs.fields).map(fieldKey => {
+                  // Nếu là field mở rộng mới hiển thị.
+                  if (fieldKey === 'max_salary') {
+                    // id của item trong posting config.
+                    const itemId = postingConfigs.fields[fieldKey];
+                    const item = postingConfigs.items[itemId];
+                    let parent_value = undefined;
+                    if (item.parent_id) {
+                      const parentKey =
+                        postingConfigs.items[item.parent_id]?.name;
+                      parent_value = classified[parentKey];
+                    }
+                    return (
+                      <Controller
+                        name={item.name}
+                        control={control}
+                        render={({ field }) => (
+                          <TextField
+                            {...field}
+                            {...item}
+                            inputProps={{ maxLength: 11 }}
+                            key={itemId}
+                            parent_value={parent_value}
+                            size={defaultSize}
+                            sx={defaultSx}
+                            value={formatNumber(field.value, 0, false)}
+                            onChange={e => handleChange(e, field)}
+                          />
+                        )}
+                      />
+                    );
+                  }
+                })}
+
+              {classified &&
+                postingConfigs &&
+                Object.keys(postingConfigs.fields).map(fieldKey => {
+                  // Nếu là field mở rộng mới hiển thị.
+                  if (fieldKey === 'salary_type') {
+                    // id của item trong posting config.
+                    const itemId = postingConfigs.fields[fieldKey];
+                    const item = postingConfigs.items[itemId];
+                    let parent_value = undefined;
+                    if (item.parent_id) {
+                      const parentKey =
+                        postingConfigs.items[item.parent_id]?.name;
+                      parent_value = classified[parentKey];
+                    }
+                    return (
+                      <SelectFilter
+                        attribute={{ value: 'id', label: 'name' }}
+                        label={item.label}
+                        value={watch(item.name)}
+                        onChange={v => setValue(item.name, v)}
+                        dataSource={item.options}
+                        sx={defaultSx}
+                        size={defaultSize}
+                      />
+                    );
+                  }
+                })}
 
               <Controller
                 name="body"
@@ -563,6 +666,42 @@ const ReviewClassified = () => {
                   />
                 )}
               />
+
+              {classified &&
+                postingConfigs &&
+                Object.keys(postingConfigs.fields).map(fieldKey => {
+                  // Nếu là field mở rộng mới hiển thị.
+                  if (showTextFields.includes(fieldKey)) {
+                    // id của item trong posting config.
+                    const itemId = postingConfigs.fields[fieldKey];
+                    const item = postingConfigs.items[itemId];
+                    let parent_value = undefined;
+                    if (item.parent_id) {
+                      const parentKey =
+                        postingConfigs.items[item.parent_id]?.name;
+                      parent_value = classified[parentKey];
+                    }
+                    setValue(item.name, classified[fieldKey]);
+
+                    return (
+                      <Controller
+                        name={item.name}
+                        control={control}
+                        render={({ field }) => (
+                          <TextField
+                            {...field}
+                            {...item}
+                            multiline
+                            key={itemId}
+                            parent_value={parent_value}
+                            size={defaultSize}
+                            sx={defaultSx}
+                          />
+                        )}
+                      />
+                    );
+                  }
+                })}
 
               <Upload
                 name="images"
@@ -624,37 +763,7 @@ const ReviewClassified = () => {
                 />
               </FormControl>
             </Stack>
-            <Stack spacing={defaultSpacing} direction="row">
-              <Controller
-                name="updated_by"
-                control={control}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    value={getUsernameById(field.value)}
-                    label="Người sửa"
-                    size={defaultSize}
-                    sx={defaultSx}
-                    disabled
-                  />
-                )}
-              />
 
-              <Controller
-                name="updated"
-                control={control}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    value={formatDateTime(field.value)}
-                    label="Ngày sửa"
-                    size={defaultSize}
-                    sx={defaultSx}
-                    disabled
-                  />
-                )}
-              />
-            </Stack>
             <Stack spacing={defaultSpacing} direction="row">
               <Controller
                 name="created_by"
@@ -693,7 +802,6 @@ const ReviewClassified = () => {
                 render={({ field }) => (
                   <TextField
                     {...field}
-                    value={getUsernameById(field.value)}
                     label="Người duyệt"
                     size={defaultSize}
                     sx={defaultSx}
@@ -710,6 +818,37 @@ const ReviewClassified = () => {
                     {...field}
                     value={formatDateTime(field.value)}
                     label="Ngày duyệt"
+                    size={defaultSize}
+                    sx={defaultSx}
+                    disabled
+                  />
+                )}
+              />
+            </Stack>
+            <Stack spacing={defaultSpacing} direction="row">
+              <Controller
+                name="updated_by"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    value={getUsernameById(field.value)}
+                    label="Người sửa"
+                    size={defaultSize}
+                    sx={defaultSx}
+                    disabled
+                  />
+                )}
+              />
+
+              <Controller
+                name="updated"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    value={formatDateTime(field.value)}
+                    label="Ngày sửa"
                     size={defaultSize}
                     sx={defaultSx}
                     disabled
@@ -744,6 +883,28 @@ const ReviewClassified = () => {
             {classified && (
               <CollapseList title="Thông tin">
                 <List>
+                  <ListItem>
+                    <ListItemIcon>
+                      <FiberManualRecord
+                        fontSize="small"
+                        sx={{ width: 5, m: 0.5 }}
+                      />
+                      <Typography variant="subtitle1">
+                        Mã tin đăng: {classified.id}
+                      </Typography>
+                    </ListItemIcon>
+                  </ListItem>
+                  <ListItem>
+                    <ListItemIcon>
+                      <FiberManualRecord
+                        fontSize="small"
+                        sx={{ width: 5, m: 0.5 }}
+                      />
+                      <Typography variant="subtitle1">
+                        Nguồn đăng: {getSite(classified.source_id)}
+                      </Typography>
+                    </ListItemIcon>
+                  </ListItem>
                   <ListItem>
                     <ListItemIcon>
                       <FiberManualRecord
@@ -849,7 +1010,13 @@ const ReviewClassified = () => {
                       </Typography>
                     </ListItemIcon>
                   </ListItem>
+                </List>
+              </CollapseList>
+            )}
 
+            {classified && (
+              <CollapseList title="Hiệu quả tin">
+                <List>
                   <ListItem>
                     <ListItemIcon>
                       <FiberManualRecord
@@ -928,12 +1095,28 @@ const ReviewClassified = () => {
                     <RadioGroup {...field} row sx={{ flexWrap: 'nowrap' }}>
                       <FormControlLabel
                         value={CLASSIFIED_STATES.APPROVED}
-                        control={<Radio />}
+                        control={
+                          <Radio
+                            sx={{
+                              '&.Mui-checked': {
+                                color: '#D24900'
+                              }
+                            }}
+                          />
+                        }
                         label="Duyệt đăng"
                       />
                       <FormControlLabel
                         value={CLASSIFIED_STATES.REJECTED}
-                        control={<Radio />}
+                        control={
+                          <Radio
+                            sx={{
+                              '&.Mui-checked': {
+                                color: '#D24900'
+                              }
+                            }}
+                          />
+                        }
                         label="Không đăng"
                       />
                     </RadioGroup>
@@ -948,6 +1131,14 @@ const ReviewClassified = () => {
                 justifyContent={isMobile ? 'center' : ''}
               >
                 <CustomButton
+                  sx={{
+                    backgroundColor: '#D14200',
+                    width: 'fit-content',
+                    fontWeight: 700,
+                    fontSize: '15px',
+                    lineHeight: '150%',
+                    padding: '8px 16px'
+                  }}
                   content="Lưu tin"
                   type="submit"
                   loading={loadingButtons[buttonIds.save]}
@@ -956,7 +1147,15 @@ const ReviewClassified = () => {
                 />
 
                 <CustomButton
-                  content="Lưu &amp; tin kế"
+                  sx={{
+                    backgroundColor: '#D14200',
+                    width: 'fit-content',
+                    fontWeight: 700,
+                    fontSize: '15px',
+                    lineHeight: '150%',
+                    padding: '8px 16px'
+                  }}
+                  content="Lưu và tin kế"
                   type="submit"
                   loading={loadingButtons[buttonIds.save_and_next]}
                   disabled={disabledButton()}
@@ -964,12 +1163,30 @@ const ReviewClassified = () => {
                 />
 
                 <CustomButton
+                  sx={{
+                    backgroundColor: '#0000001A',
+                    width: 'fit-content',
+                    fontWeight: 700,
+                    fontSize: '15px',
+                    lineHeight: '150%',
+                    padding: '8px 16px',
+                    color: '#212325'
+                  }}
                   content="Tin kế"
                   onClick={onNext}
                   disabled={disabledButton()}
                 />
 
                 <CustomButton
+                  sx={{
+                    backgroundColor: '#0000001A',
+                    width: 'fit-content',
+                    fontWeight: 700,
+                    fontSize: '15px',
+                    lineHeight: '150%',
+                    padding: '8px 16px',
+                    color: '#212325'
+                  }}
                   content={
                     <Link href={`${MUABAN_URL}/dang-tin#id=${classified?.id}`}>
                       <a target="_blank">Sửa tin</a>
@@ -978,7 +1195,19 @@ const ReviewClassified = () => {
                   disabled={disabledButton()}
                 />
 
-                <CustomButton content="Quay lại" onClick={onBackToList} />
+                <CustomButton
+                  sx={{
+                    backgroundColor: '#0000001A',
+                    width: 'fit-content',
+                    fontWeight: 700,
+                    fontSize: '15px',
+                    lineHeight: '150%',
+                    padding: '8px 16px',
+                    color: '#212325'
+                  }}
+                  content="Quay lại"
+                  onClick={onBackToList}
+                />
               </Stack>
             </Stack>
           </Stack>
