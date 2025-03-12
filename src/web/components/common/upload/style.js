@@ -3,7 +3,7 @@ import styled, { keyframes } from 'styled-components';
 import { UPLOAD_IMAGE_STATUS } from 'utils';
 
 export const StepUploadImgWrapper = styled.div`
-  width: 500px;
+  width: 100%;
   display: flex;
   flex-direction: column;
   p {
@@ -22,7 +22,7 @@ export const StepUploadImgWrapper = styled.div`
 `;
 
 export const ImageUploadWrapper = styled.div`
-  width: 100%;
+  width: 500px;
   display: flex;
   flex-wrap: wrap;
   padding-top: 8px;
@@ -154,9 +154,10 @@ export const ImageUploadBlock = styled.div`
     color: var(--state-negative);
   }
   img {
-    width: 100%;
-    height: 100%;
+    width: 98px;
+    height: 98px;
     object-fit: cover;
+    border-radius: 8px;
   }
   ${device.down.md`
     flex: 0 calc(33.333% - 7px);
@@ -167,8 +168,8 @@ export const ImageUploadBlock = styled.div`
 `;
 
 export const ButtonRemove = styled.div`
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
   background-color: var(--state-white);
   position: absolute;
@@ -177,12 +178,31 @@ export const ButtonRemove = styled.div`
   cursor: pointer;
   &::before {
     content: '';
-    width: 8px;
-    height: 8px;
-    background: url(/images/icon/8/close/fill.svg) no-repeat center;
+    width: 24px;
+    height: 24px;
+    background: url(/images/icon/24/close/close-white-bg.svg) no-repeat center;
     position: absolute;
-    right: 7px;
-    top: 7px;
+    top: 6px;
+  }
+`;
+
+export const ButtonDownload = styled.div`
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background-color: var(--state-white);
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  cursor: pointer;
+  &::before {
+    content: '';
+    width: 24px;
+    height: 24px;
+    background: url(/images/icon/24/download/download-white-bg.svg) no-repeat
+      center;
+    position: absolute;
+    bottom: 8px;
   }
 `;
 
@@ -216,15 +236,36 @@ export const ProgressBar = styled.div`
 `;
 
 export const ButtonEdit = styled(ButtonRemove)`
-  right: 36px;
+  top: 6px;
+  left: 6px;
   &::before {
     content: '';
+    width: 24px;
+    height: 24px;
+    background: url(/images/icon/24/edit/edit-white-bg.svg) no-repeat center;
+    position: absolute;
+  }
+`;
+
+export const LabelTitleWrapper = styled.div`
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+`;
+
+export const DownloadAll = styled.div`
+  display: flex;
+  gap: 4px;
+  cursor: pointer;
+
+  span {
+    font-size: 14px;
+    line-height: 150%;
+    color: #003a9b;
+  }
+
+  img {
     width: 16px;
     height: 16px;
-    background: url(/images/icon/16/edit/lineal.svg) no-repeat center;
-    background-size: 14px;
-    position: absolute;
-    right: 3px;
-    top: 3px;
   }
 `;

@@ -66,6 +66,7 @@ import FiberManualRecord from '@mui/icons-material/FiberManualRecord';
 import { BreadCrumb, Page } from 'components/layout/common';
 import { useIsMobile } from 'hooks';
 import CloseIcon from '@mui/icons-material/Close';
+import UploadFiles from './upload-files';
 
 const MUABAN_URL = process.env.MBNV6_FE_ROOT;
 
@@ -230,8 +231,6 @@ const ReviewClassified = () => {
   const errorsRef = useRef(null);
   const isMobile = useIsMobile();
 
-  console.log('postingConfigs', postingConfigs);
-
   const getUsernameById = useGetUsernameById();
 
   const {
@@ -259,8 +258,6 @@ const ReviewClassified = () => {
       dispatch(classifiedAction.getClassifiedErrors.request());
     }
   }, []);
-
-  console.log('classified', classified);
 
   // Fetch cities config.
   useEffect(() => {
@@ -712,9 +709,11 @@ const ReviewClassified = () => {
                 data={watch('images')}
               />
 
+              <UploadFiles />
+
               <div>
                 <LabelWrapper>Link hiển thị:</LabelWrapper>
-                <a href={url} target="_blank">
+                <a href={url} target="_blank" style={{ color: '#0671CA' }}>
                   {url}
                 </a>
               </div>

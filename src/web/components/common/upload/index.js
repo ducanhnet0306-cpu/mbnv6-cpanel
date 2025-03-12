@@ -23,7 +23,9 @@ import {
   StepUploadImgWrapper,
   ImageUploadWrapper,
   ImageNumberWrapper,
-  Error
+  Error,
+  LabelTitleWrapper,
+  DownloadAll
 } from './style';
 import PropTypes from 'prop-types';
 import { LabelWrapper } from '../field-input';
@@ -36,6 +38,7 @@ import {
   Button,
   CircularProgress
 } from '@mui/material';
+import { downloadLink } from 'utils/download';
 
 const propTypes = {
   /** Định danh component. */
@@ -171,6 +174,18 @@ const Upload = props => {
     setIsActive(true);
   };
 
+  const handleDownloadImage = item => {
+    downloadLink(item.url, `${item.id}.jpg`);
+  };
+
+  const handleDownLoadAllImage = (files = []) => {
+    if (files.length > 0) {
+      files.forEach(file => {
+        downloadLink(file.url, `${file.id}.jpg`);
+      });
+    }
+  };
+
   const uploadMedias = async (data, file) => {
     const resp = await mediasServices.postMedias({
       ...data,
@@ -299,7 +314,18 @@ const Upload = props => {
   return (
     <>
       <StepUploadImgWrapper>
-        <LabelWrapper>{imageTitle()}</LabelWrapper>
+        <LabelTitleWrapper>
+          <LabelWrapper>{imageTitle()}</LabelWrapper>
+          <DownloadAll onClick={() => handleDownLoadAllImage(files)}>
+            <span>Tải tất cả</span>
+            <img
+              src="/images/icon/16/download/download-blue.svg"
+              alt=""
+              width={16}
+              height={16}
+            />
+          </DownloadAll>
+        </LabelTitleWrapper>
 
         {files.length > 0 ? (
           <>
@@ -313,6 +339,7 @@ const Upload = props => {
                     id={item.id}
                     removeImage={() => handleOpen(item)}
                     editImage={() => handleEditImage(item)}
+                    downloadImage={() => handleDownloadImage(item)}
                     moveListItem={moveFileListItem}
                     rotate={rotate}
                   />
