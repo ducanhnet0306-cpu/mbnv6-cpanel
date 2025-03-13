@@ -174,14 +174,23 @@ const Upload = props => {
     setIsActive(true);
   };
 
+  // Mong muốn tải về hình ảnh với kích thước gốc nên phải bỏ những phần trong url như bên dưới
   const handleDownloadImage = item => {
+    // Xóa phần /cdn-cgi/image/format=auto,quality=85
+    let cleanedUrl = item.url.replace(/\/cdn-cgi\/image\/[^\/]+/g, '');
+    // Xóa phần /thumb-detail
+    cleanedUrl = cleanedUrl.replace(/\/thumb-detail/g, '');
     downloadLink(item.url, `${item.id}.jpg`);
   };
 
   const handleDownLoadAllImage = (files = []) => {
     if (files.length > 0) {
       files.forEach(file => {
-        downloadLink(file.url, `${file.id}.jpg`);
+        // Xóa phần /cdn-cgi/image/format=auto,quality=85
+        let cleanedUrl = file.url.replace(/\/cdn-cgi\/image\/[^\/]+/g, '');
+        // Xóa phần /thumb-detail
+        cleanedUrl = cleanedUrl.replace(/\/thumb-detail/g, '');
+        downloadLink(cleanedUrl, `${file.id}.jpg`);
       });
     }
   };
