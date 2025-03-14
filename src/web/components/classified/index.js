@@ -70,6 +70,23 @@ import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
 import FilterButton from 'components/common/filter-button';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import { userServices } from 'services';
+import styled from 'styled-components';
+import { device } from 'styles/break-points';
+
+const TitleCategory = styled(Typography)`
+  display: flex;
+  flex-direction: row;
+  .source {
+    padding-left: 30px;
+  }
+  ${device.down.lg`
+     flex-direction: column;
+     color:gray;
+    .source{
+      padding-left: 0px;
+    }
+  `}
+`;
 
 const defaultSx = {
   width: 300,
@@ -492,6 +509,13 @@ const Classified = ({ classifiedType = ClassifiedType.Common }) => {
       ? ` - Lượt chat: ${row.total_chat || 0}`
       : '';
 
+  const renderSourceName = name =>
+    classified != ClassifiedType ? (
+      <span className="source">Nguồn đăng: {name}</span>
+    ) : (
+      ''
+    );
+
   const desktopColumns = [
     { label: 'STT', id: 'index', align: 'center', width: 10 },
     {
@@ -516,13 +540,15 @@ const Classified = ({ classifiedType = ClassifiedType.Common }) => {
                 </Typography>
               </a>
             </Link>
-
-            <Typography
+            <TitleCategory
               variant="subtitle1"
               sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
             >
-              Chuyên mục: {row.category_name} &gt; {row.subcategory_name}
-            </Typography>
+              <span>
+                Chuyên mục: {row.category_name} &gt; {row.subcategory_name}
+              </span>
+              {renderSourceName(row.source_name)}
+            </TitleCategory>
 
             <Typography
               variant="subtitle1"
@@ -912,9 +938,10 @@ const Classified = ({ classifiedType = ClassifiedType.Common }) => {
                   Ngày hiển thị: {formatDateTime(row.publish_at)}
                 </Typography>
 
-                <Typography variant="subtitle1" color="gray">
-                  Chuyên mục: {row.category_name} &gt; {row.subcategory_name}
-                </Typography>
+                <TitleCategory variant="subtitle1" color="gray">
+                  Chuyên mục: {row.category_name} &gt; {row.subcategory_name}{' '}
+                  {renderSourceName(row.source_name)}
+                </TitleCategory>
 
                 <Typography variant="subtitle1" color="gray">
                   Khu vực: {getCityById(row.city_id)} &gt;{' '}
