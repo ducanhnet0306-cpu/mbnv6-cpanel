@@ -32,15 +32,8 @@ const UploadFilesItemWrapper = styled.div`
   }
 `;
 
-const acceptFile = {
-  'application/pdf': ['.pdf'],
-  'image/jpeg': ['.jpeg'],
-  'image/png': ['.png'],
-  'application/msword': ['.doc'],
-  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': [
-    '.docx'
-  ]
-};
+const acceptFile =
+  'image/jpeg,image/png,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 
 const maxFiles = 15;
 

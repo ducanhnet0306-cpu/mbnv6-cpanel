@@ -227,6 +227,7 @@ const ReviewClassified = () => {
     [buttonIds.save_and_next]: false
   });
   const [btnSave, setBtnSave] = useState(false);
+  const [files, setFiles] = useState([]);
 
   const errorsRef = useRef(null);
   const isMobile = useIsMobile();
@@ -709,7 +710,7 @@ const ReviewClassified = () => {
                 data={watch('images')}
               />
 
-              <UploadFiles />
+              <UploadFiles files={files} setFiles={setFiles} />
 
               <div>
                 <LabelWrapper>Link hiển thị:</LabelWrapper>
