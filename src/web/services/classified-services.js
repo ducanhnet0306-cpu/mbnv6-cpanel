@@ -39,5 +39,9 @@ export const classifiedServices = {
     usePrivateApi().get(
       `cpanel/classifieds/latest-classifieds?${stringify(p)}`
     ),
-  getUpHistories: p => usePrivateApi().get(`classifieds/${p.id}/up-history`)
+  getUpHistories: p => usePrivateApi().get(`classifieds/${p.id}/up-history`),
+  getClassifiedsRecruitmentNews: p =>
+    usePrivateApi().get(
+      `cpanel/classifieds/wait-for-review-job?${stringify(p)}`
+    )
 };

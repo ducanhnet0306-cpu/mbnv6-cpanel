@@ -1,7 +1,7 @@
 import Classified from 'components/classified';
 
 const Classifieds = () => {
-  return <Classified isClassifiedWaitForReview={false} />;
+  return <Classified />;
 };
 
 export default Classifieds;

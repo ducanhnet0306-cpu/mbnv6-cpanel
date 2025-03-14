@@ -81,6 +81,10 @@ export const classifiedAction = {
 
   getUpHistories: { ...createRequestTypes('CLASSIFIED_GET_UP_HISTORIES') },
 
+  getClassifiedsRecruitmentNews: {
+    ...createRequestTypes('CLASSIFIED_GET_CLASSIFIEDS_RECRUITMENT_NEWS')
+  },
+
   saga: {
     *watchAll() {
       const saga = classifiedAction.saga;
@@ -99,7 +103,8 @@ export const classifiedAction = {
         saga.watchGetServiceHistory,
         saga.watchQueueUpdateClassifiedService,
         saga.watchGetLatestClassifieds,
-        saga.watchGetUpHistories
+        saga.watchGetUpHistories,
+        saga.watchGetClassifiedsRecruitmentNews
       ];
       yield utilAction.watchAll(items);
     },
@@ -186,6 +191,12 @@ export const classifiedAction = {
     },
     *watchGetUpHistories() {
       yield takeEvery(classifiedAction.getUpHistories.REQUEST, getUpHistories);
+    },
+    *watchGetClassifiedsRecruitmentNews() {
+      yield takeEvery(
+        classifiedAction.getClassifiedsRecruitmentNews.REQUEST,
+        getClassifiedsRecruitmentNews
+      );
     }
   }
 };
@@ -261,4 +272,9 @@ const getLatestClassifieds = utilAction.bind(
 const getUpHistories = utilAction.bind(
   classifiedAction.getUpHistories,
   classifiedServices.getUpHistories
+);
+
+const getClassifiedsRecruitmentNews = utilAction.bind(
+  classifiedAction.getClassifiedsRecruitmentNews,
+  classifiedServices.getClassifiedsRecruitmentNews
 );
