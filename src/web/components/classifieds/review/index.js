@@ -710,12 +710,17 @@ const ReviewClassified = () => {
                 data={watch('images')}
               />
 
-              <UploadFiles files={files} setFiles={setFiles} />
+              {/* Tạm thời pending tới tháng 4 */}
+              {/* <UploadFiles files={files} setFiles={setFiles} /> */}
 
               <div>
                 <LabelWrapper>Link hiển thị:</LabelWrapper>
-                <a href={url} target="_blank" style={{ color: '#0671CA' }}>
-                  {url}
+                <a
+                  href={classified.url_display}
+                  target="_blank"
+                  style={{ color: '#0671CA' }}
+                >
+                  {classified.url_display}
                 </a>
               </div>
 
