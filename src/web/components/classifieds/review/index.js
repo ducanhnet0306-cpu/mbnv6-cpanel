@@ -15,15 +15,11 @@ import {
   FormGroup,
   FormHelperText,
   FormLabel,
-  InputAdornment,
-  InputLabel,
   List,
   ListItem,
   ListItemIcon,
-  MenuItem,
   Radio,
   RadioGroup,
-  Select,
   Stack,
   TextField,
   Typography
@@ -59,13 +55,11 @@ import {
   getStatus,
   getProcessState,
   getServices,
-  createMarkup,
-  getSite
+  createMarkup
 } from 'utils/util';
 import FiberManualRecord from '@mui/icons-material/FiberManualRecord';
 import { BreadCrumb, Page } from 'components/layout/common';
 import { useIsMobile } from 'hooks';
-import CloseIcon from '@mui/icons-material/Close';
 import UploadFiles from './upload-files';
 
 const MUABAN_URL = process.env.MBNV6_FE_ROOT;
@@ -163,6 +157,7 @@ const formDefaultValues = {
   processed_by: 0,
   error_message: '',
   error_id: 0,
+  error_ids: [],
   error_times: 0,
   customer_id: 0,
   classified_user_id: 0,
@@ -201,7 +196,8 @@ const formDefaultValues = {
 
   status_id: 0,
   category: '',
-  new_area: ''
+  new_area: '',
+  category_display: ''
 };
 
 const ReviewClassified = () => {
@@ -439,6 +435,7 @@ const ReviewClassified = () => {
           {classifiedErrors.map(errorOption => {
             const { id, name } = errorOption;
             const error_id = watch('error_id');
+            const error_ids = watch('error_ids');
 
             return (
               <FormControlLabel
@@ -454,6 +451,14 @@ const ReviewClassified = () => {
                         : (error_id | id) ^ id;
 
                       setValue('error_id', currentErrorId);
+                      if (checked) {
+                        setValue('error_ids', [...error_ids, id]);
+                      } else {
+                        setValue(
+                          'error_ids',
+                          error_ids.filter(errorId => errorId !== id)
+                        );
+                      }
                     }}
                   />
                 }
@@ -469,7 +474,7 @@ const ReviewClassified = () => {
   );
 
   // url hiển thị cần có domain đọc từ environment.
-  const url = MUABAN_URL + watch('url') + '-id' + classified?.id;
+  // const url = MUABAN_URL + watch('url') + '-id' + classified?.id;
 
   return (
     <Page BreadcrumbRender={<BreadCrumb options={[{ label: 'Duyệt tin' }]} />}>
@@ -487,7 +492,7 @@ const ReviewClassified = () => {
             sx={!isMobile ? { width: '60%' } : { maxWidth: 768 }}
           >
             <Controller
-              name="category"
+              name="category_display"
               control={control}
               render={({ field }) => (
                 <TextField
@@ -679,7 +684,6 @@ const ReviewClassified = () => {
                         postingConfigs.items[item.parent_id]?.name;
                       parent_value = classified[parentKey];
                     }
-                    setValue(item.name, classified[fieldKey]);
 
                     return (
                       <Controller
@@ -716,11 +720,11 @@ const ReviewClassified = () => {
               <div>
                 <LabelWrapper>Link hiển thị:</LabelWrapper>
                 <a
-                  href={classified.url_display}
+                  href={classified?.url_display}
                   target="_blank"
                   style={{ color: '#0671CA' }}
                 >
-                  {classified.url_display}
+                  {classified?.url_display}
                 </a>
               </div>
 
@@ -895,7 +899,7 @@ const ReviewClassified = () => {
                         sx={{ width: 5, m: 0.5 }}
                       />
                       <Typography variant="subtitle1">
-                        Mã tin đăng: {classified.id}
+                        Mã tin đăng: {classified?.id}
                       </Typography>
                     </ListItemIcon>
                   </ListItem>
@@ -906,7 +910,7 @@ const ReviewClassified = () => {
                         sx={{ width: 5, m: 0.5 }}
                       />
                       <Typography variant="subtitle1">
-                        Nguồn đăng: {getSite(classified.source_id)}
+                        Nguồn đăng: {classified?.source_name}
                       </Typography>
                     </ListItemIcon>
                   </ListItem>
@@ -1022,17 +1026,61 @@ const ReviewClassified = () => {
             {classified && (
               <CollapseList title="Hiệu quả tin">
                 <List>
-                  <ListItem>
-                    <ListItemIcon>
-                      <FiberManualRecord
-                        fontSize="small"
-                        sx={{ width: 5, m: 0.5 }}
-                      />
-                      <Typography variant="subtitle1">
-                        Lượt xem: {classified.total_views}
-                      </Typography>
-                    </ListItemIcon>
-                  </ListItem>
+                  {classified?.total_views > 0 && (
+                    <ListItem>
+                      <ListItemIcon>
+                        <FiberManualRecord
+                          fontSize="small"
+                          sx={{ width: 5, m: 0.5 }}
+                        />
+                        <Typography variant="subtitle1">
+                          Lượt xem: {classified.total_views}
+                        </Typography>
+                      </ListItemIcon>
+                    </ListItem>
+                  )}
+
+                  {classified?.total_call > 0 && (
+                    <ListItem>
+                      <ListItemIcon>
+                        <FiberManualRecord
+                          fontSize="small"
+                          sx={{ width: 5, m: 0.5 }}
+                        />
+                        <Typography variant="subtitle1">
+                          Lượt xem: {classified.total_call}
+                        </Typography>
+                      </ListItemIcon>
+                    </ListItem>
+                  )}
+
+                  {classified?.total_chat > 0 && (
+                    <ListItem>
+                      <ListItemIcon>
+                        <FiberManualRecord
+                          fontSize="small"
+                          sx={{ width: 5, m: 0.5 }}
+                        />
+                        <Typography variant="subtitle1">
+                          Lượt xem: {classified.total_chat}
+                        </Typography>
+                      </ListItemIcon>
+                    </ListItem>
+                  )}
+
+                  {classified?.total_applies > 0 && (
+                    <ListItem>
+                      <ListItemIcon>
+                        <FiberManualRecord
+                          fontSize="small"
+                          sx={{ width: 5, m: 0.5 }}
+                        />
+                        <Typography variant="subtitle1">
+                          Lượt xem: {classified.total_applies}
+                        </Typography>
+                      </ListItemIcon>
+                    </ListItem>
+                  )}
                 </List>
               </CollapseList>
             )}

@@ -325,15 +325,17 @@ const Upload = props => {
       <StepUploadImgWrapper>
         <LabelTitleWrapper>
           <LabelWrapper>{imageTitle()}</LabelWrapper>
-          <DownloadAll onClick={() => handleDownLoadAllImage(files)}>
-            <span>Tải tất cả</span>
-            <img
-              src="/images/icon/16/download/download-blue.svg"
-              alt=""
-              width={16}
-              height={16}
-            />
-          </DownloadAll>
+          {files.length > 0 && (
+            <DownloadAll onClick={() => handleDownLoadAllImage(files)}>
+              <span>Tải tất cả</span>
+              <img
+                src="/images/icon/16/download/download-blue.svg"
+                alt=""
+                width={16}
+                height={16}
+              />
+            </DownloadAll>
+          )}
         </LabelTitleWrapper>
 
         {files.length > 0 ? (
