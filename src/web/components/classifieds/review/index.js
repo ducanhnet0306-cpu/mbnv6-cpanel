@@ -691,6 +691,57 @@ const ReviewClassified = () => {
                   }
                 })}
 
+              {classified &&
+                postingConfigs &&
+                Object.keys(postingConfigs.fields).map(fieldKey => {
+                  // Nếu là field mở rộng mới hiển thị.
+                  if (fieldKey === 'price') {
+                    // id của item trong posting config.
+                    const itemId = postingConfigs.fields[fieldKey];
+                    const item = postingConfigs.items[itemId];
+                    let parent_value = undefined;
+                    if (item.parent_id) {
+                      const parentKey =
+                        postingConfigs.items[item.parent_id]?.name;
+                      parent_value = classified[parentKey];
+                    }
+                    return (
+                      <Controller
+                        name={item.name}
+                        control={control}
+                        render={({ field }) => (
+                          <TextField
+                            {...field}
+                            {...item}
+                            inputProps={{ maxLength: 11 }}
+                            key={itemId}
+                            parent_value={parent_value}
+                            size={defaultSize}
+                            sx={defaultSx}
+                            value={formatNumber(field.value, 0, false)}
+                            onChange={e => handleChange(e, field)}
+                            InputProps={{
+                              endAdornment: (
+                                <InputAdornment position="end">
+                                  <CloseIcon
+                                    sx={{ cursor: 'pointer' }}
+                                    onClick={() =>
+                                      handleDeleteValue(
+                                        item.name,
+                                        item.input_type
+                                      )
+                                    }
+                                  />
+                                </InputAdornment>
+                              )
+                            }}
+                          />
+                        )}
+                      />
+                    );
+                  }
+                })}
+
               <Controller
                 name="body"
                 control={control}
