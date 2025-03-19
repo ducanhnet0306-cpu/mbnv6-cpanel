@@ -15,6 +15,7 @@ import {
   FormGroup,
   FormHelperText,
   FormLabel,
+  InputAdornment,
   List,
   ListItem,
   ListItemIcon,
@@ -60,6 +61,7 @@ import {
 import FiberManualRecord from '@mui/icons-material/FiberManualRecord';
 import { BreadCrumb, Page } from 'components/layout/common';
 import { useIsMobile } from 'hooks';
+import CloseIcon from '@mui/icons-material/Close';
 import UploadFiles from './upload-files';
 
 const MUABAN_URL = process.env.MBNV6_FE_ROOT;
@@ -425,6 +427,14 @@ const ReviewClassified = () => {
     field.onChange(numericValue);
   };
 
+  const handleDeleteValue = (name, type) => {
+    if (type === 'number') {
+      setValue(name, 0);
+    } else {
+      setValue(name, '');
+    }
+  };
+
   // Render danh sách lỗi tin đăng.
   const renderClassifiedErrors = () => (
     <div ref={errorsRef}>
@@ -581,6 +591,21 @@ const ReviewClassified = () => {
                             sx={defaultSx}
                             value={formatNumber(field.value, 0, false)}
                             onChange={e => handleChange(e, field)}
+                            InputProps={{
+                              endAdornment: (
+                                <InputAdornment position="end">
+                                  <CloseIcon
+                                    sx={{ cursor: 'pointer' }}
+                                    onClick={() =>
+                                      handleDeleteValue(
+                                        item.name,
+                                        item.input_type
+                                      )
+                                    }
+                                  />
+                                </InputAdornment>
+                              )
+                            }}
                           />
                         )}
                       />
@@ -616,6 +641,21 @@ const ReviewClassified = () => {
                             sx={defaultSx}
                             value={formatNumber(field.value, 0, false)}
                             onChange={e => handleChange(e, field)}
+                            InputProps={{
+                              endAdornment: (
+                                <InputAdornment position="end">
+                                  <CloseIcon
+                                    sx={{ cursor: 'pointer' }}
+                                    onClick={() =>
+                                      handleDeleteValue(
+                                        item.name,
+                                        item.input_type
+                                      )
+                                    }
+                                  />
+                                </InputAdornment>
+                              )
+                            }}
                           />
                         )}
                       />
@@ -666,6 +706,16 @@ const ReviewClassified = () => {
                     error={!!errors.body}
                     helperText={errors.body?.message}
                     sx={defaultSx}
+                    InputProps={{
+                      endAdornment: (
+                        <InputAdornment position="end">
+                          <CloseIcon
+                            sx={{ cursor: 'pointer' }}
+                            onClick={() => handleDeleteValue('body', 'text')}
+                          />
+                        </InputAdornment>
+                      )
+                    }}
                   />
                 )}
               />
@@ -698,6 +748,21 @@ const ReviewClassified = () => {
                             parent_value={parent_value}
                             size={defaultSize}
                             sx={defaultSx}
+                            InputProps={{
+                              endAdornment: (
+                                <InputAdornment position="end">
+                                  <CloseIcon
+                                    sx={{ cursor: 'pointer' }}
+                                    onClick={() =>
+                                      handleDeleteValue(
+                                        item.name,
+                                        item.input_type
+                                      )
+                                    }
+                                  />
+                                </InputAdornment>
+                              )
+                            }}
                           />
                         )}
                       />
@@ -737,6 +802,18 @@ const ReviewClassified = () => {
                     label="Link youtube"
                     size={defaultSize}
                     sx={defaultSx}
+                    InputProps={{
+                      endAdornment: (
+                        <InputAdornment position="end">
+                          <CloseIcon
+                            sx={{ cursor: 'pointer' }}
+                            onClick={() =>
+                              handleDeleteValue('video_url', 'text')
+                            }
+                          />
+                        </InputAdornment>
+                      )
+                    }}
                   />
                 )}
               />
@@ -751,6 +828,18 @@ const ReviewClassified = () => {
                     label="Tên liên hệ"
                     size={defaultSize}
                     sx={defaultSx}
+                    InputProps={{
+                      endAdornment: (
+                        <InputAdornment position="end">
+                          <CloseIcon
+                            sx={{ cursor: 'pointer' }}
+                            onClick={() =>
+                              handleDeleteValue('contact_name', 'text')
+                            }
+                          />
+                        </InputAdornment>
+                      )
+                    }}
                   />
                 )}
               />
@@ -767,6 +856,16 @@ const ReviewClassified = () => {
                       size={defaultSize}
                       allow11Digits
                       helperText={errors.phone?.message}
+                      InputProps={{
+                        endAdornment: (
+                          <InputAdornment position="end">
+                            <CloseIcon
+                              sx={{ cursor: 'pointer' }}
+                              onClick={() => handleDeleteValue('phone', 'text')}
+                            />
+                          </InputAdornment>
+                        )
+                      }}
                     />
                   )}
                 />
