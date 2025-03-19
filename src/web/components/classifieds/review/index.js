@@ -1176,49 +1176,43 @@ const ReviewClassified = () => {
             {classified && (
               <CollapseList title="Hiệu quả tin">
                 <List>
-                  {classified?.total_views > 0 && (
-                    <ListItem>
-                      <ListItemIcon>
-                        <FiberManualRecord
-                          fontSize="small"
-                          sx={{ width: 5, m: 0.5 }}
-                        />
-                        <Typography variant="subtitle1">
-                          Lượt xem: {classified.total_views}
-                        </Typography>
-                      </ListItemIcon>
-                    </ListItem>
-                  )}
+                  <ListItem>
+                    <ListItemIcon>
+                      <FiberManualRecord
+                        fontSize="small"
+                        sx={{ width: 5, m: 0.5 }}
+                      />
+                      <Typography variant="subtitle1">
+                        Lượt xem: {classified.total_views}
+                      </Typography>
+                    </ListItemIcon>
+                  </ListItem>
 
-                  {classified?.total_call > 0 && (
-                    <ListItem>
-                      <ListItemIcon>
-                        <FiberManualRecord
-                          fontSize="small"
-                          sx={{ width: 5, m: 0.5 }}
-                        />
-                        <Typography variant="subtitle1">
-                          Lượt xem: {classified.total_call}
-                        </Typography>
-                      </ListItemIcon>
-                    </ListItem>
-                  )}
+                  <ListItem>
+                    <ListItemIcon>
+                      <FiberManualRecord
+                        fontSize="small"
+                        sx={{ width: 5, m: 0.5 }}
+                      />
+                      <Typography variant="subtitle1">
+                        Lượt gọi: {classified.total_call}
+                      </Typography>
+                    </ListItemIcon>
+                  </ListItem>
 
-                  {classified?.total_chat > 0 && (
-                    <ListItem>
-                      <ListItemIcon>
-                        <FiberManualRecord
-                          fontSize="small"
-                          sx={{ width: 5, m: 0.5 }}
-                        />
-                        <Typography variant="subtitle1">
-                          Lượt xem: {classified.total_chat}
-                        </Typography>
-                      </ListItemIcon>
-                    </ListItem>
-                  )}
+                  <ListItem>
+                    <ListItemIcon>
+                      <FiberManualRecord
+                        fontSize="small"
+                        sx={{ width: 5, m: 0.5 }}
+                      />
+                      <Typography variant="subtitle1">
+                        Lượt chat: {classified.total_chat}
+                      </Typography>
+                    </ListItemIcon>
+                  </ListItem>
 
-                  {classified?.total_applies > 0 && (
+                  {classified?.subcategory_id == 3 && (
                     <ListItem>
                       <ListItemIcon>
                         <FiberManualRecord
@@ -1226,7 +1220,7 @@ const ReviewClassified = () => {
                           sx={{ width: 5, m: 0.5 }}
                         />
                         <Typography variant="subtitle1">
-                          Lượt xem: {classified.total_applies}
+                          Lượt ứng tuyển: {classified.total_applies}
                         </Typography>
                       </ListItemIcon>
                     </ListItem>
