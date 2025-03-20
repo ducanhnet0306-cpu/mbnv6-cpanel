@@ -761,7 +761,12 @@ const ReviewClassified = () => {
                       endAdornment: (
                         <InputAdornment position="end">
                           <CloseIcon
-                            sx={{ cursor: 'pointer' }}
+                            sx={{
+                              cursor: 'pointer',
+                              position: 'absolute',
+                              top: '8.5px',
+                              right: '14px'
+                            }}
                             onClick={() => handleDeleteValue('body', 'text')}
                           />
                         </InputAdornment>
@@ -803,7 +808,12 @@ const ReviewClassified = () => {
                               endAdornment: (
                                 <InputAdornment position="end">
                                   <CloseIcon
-                                    sx={{ cursor: 'pointer' }}
+                                    sx={{
+                                      cursor: 'pointer',
+                                      position: 'absolute',
+                                      top: '8.5px',
+                                      right: '14px'
+                                    }}
                                     onClick={() =>
                                       handleDeleteValue(
                                         item.name,
