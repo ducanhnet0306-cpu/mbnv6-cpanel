@@ -189,8 +189,8 @@ const formDefaultValues = {
   up_latest: '',
   total_views: 0,
   total_favorites: 0,
-  min_salary: 0,
-  max_salary: 0,
+  min_salary: '',
+  max_salary: '',
   salary_type: 0,
   price: 0,
   skills: '',
@@ -424,7 +424,7 @@ const ReviewClassified = () => {
   const handleChange = (e, field) => {
     const value = e.target.value;
     const numericValue = value.replace(/[^0-9]/g, '');
-    field.onChange(numericValue);
+    field.onChange(formatOnlyNumber(numericValue));
   };
 
   const handleDeleteValue = (name, type) => {
@@ -462,7 +462,9 @@ const ReviewClassified = () => {
 
                       setValue('error_id', currentErrorId);
                       if (checked) {
-                        setValue('error_ids', [...error_ids, id]);
+                        if (!error_ids.includes(id)) {
+                          setValue('error_ids', [...error_ids, id]);
+                        }
                       } else {
                         setValue(
                           'error_ids',
@@ -482,6 +484,8 @@ const ReviewClassified = () => {
       )}
     </div>
   );
+
+  console.log('ninh', getValues('error_ids'));
 
   // url hiển thị cần có domain đọc từ environment.
   // const url = MUABAN_URL + watch('url') + '-id' + classified?.id;
@@ -589,7 +593,6 @@ const ReviewClassified = () => {
                             parent_value={parent_value}
                             size={defaultSize}
                             sx={defaultSx}
-                            value={formatNumber(field.value, 0, false)}
                             onChange={e => handleChange(e, field)}
                             InputProps={{
                               endAdornment: (
@@ -639,7 +642,6 @@ const ReviewClassified = () => {
                             parent_value={parent_value}
                             size={defaultSize}
                             sx={defaultSx}
-                            value={formatNumber(field.value, 0, false)}
                             onChange={e => handleChange(e, field)}
                             InputProps={{
                               endAdornment: (
@@ -718,7 +720,6 @@ const ReviewClassified = () => {
                             parent_value={parent_value}
                             size={defaultSize}
                             sx={defaultSx}
-                            value={formatNumber(field.value, 0, false)}
                             onChange={e => handleChange(e, field)}
                             InputProps={{
                               endAdornment: (
