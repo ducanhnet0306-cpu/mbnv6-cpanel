@@ -7,6 +7,7 @@ const usePrivateApi = () => useApi(MEDIA_API_URL, true);
 
 const CDN_UPLOAD_URL = process.env.CDN_UPLOAD_URL;
 const useUploadPrivateApi = () => useApi(CDN_UPLOAD_URL, true);
+const useUploadPublicApi = () => useApi(CDN_UPLOAD_URL, false);
 
 export { REFER_TYPES as ReferTypeConst };
 

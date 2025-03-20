@@ -7,12 +7,21 @@ import {
   ImageUploadBlock,
   ProgressBarWrapper,
   ProgressBar,
-  ButtonEdit
+  ButtonEdit,
+  ButtonDownload
 } from './style';
 
 const ImageUploadResult = props => {
-  const { data, removeImage, editImage, index, id, moveListItem, rotate } =
-    props;
+  const {
+    data,
+    removeImage,
+    editImage,
+    downloadImage,
+    index,
+    id,
+    moveListItem,
+    rotate
+  } = props;
   const status = data.id ? UPLOAD_IMAGE_STATUS.SUCCESS : data.status;
   const ref = useRef(null);
   const [{ handlerId }, drop] = useDrop({
@@ -95,6 +104,7 @@ const ImageUploadResult = props => {
     >
       <ButtonRemove onClick={removeImage} />
       {renderResult()}
+      <ButtonDownload onClick={downloadImage} />
     </ImageUploadBlock>
   );
 };
