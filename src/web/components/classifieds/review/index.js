@@ -33,9 +33,7 @@ import {
   MSG_TYPES,
   REFER_TYPES,
   CLASSIFIED_STATES,
-  defaultDateFormat,
-  formatOnlyNumber,
-  formatNumber
+  defaultDateFormat
 } from 'utils';
 import {
   FieldInput,
@@ -56,7 +54,8 @@ import {
   getStatus,
   getProcessState,
   getServices,
-  createMarkup
+  createMarkup,
+  getSite
 } from 'utils/util';
 import FiberManualRecord from '@mui/icons-material/FiberManualRecord';
 import { BreadCrumb, Page } from 'components/layout/common';
@@ -189,8 +188,8 @@ const formDefaultValues = {
   up_latest: '',
   total_views: 0,
   total_favorites: 0,
-  min_salary: '',
-  max_salary: '',
+  min_salary: 0,
+  max_salary: 0,
   salary_type: 0,
   price: 0,
   skills: '',
@@ -377,7 +376,11 @@ const ReviewClassified = () => {
 
   const onSave = async data => {
     // Chuẩn bị dữ liệu gọi api.
-    const body = { ...data };
+    const body = {
+      ...data,
+      min_salary: +data.min_salary,
+      max_salary: +data.max_salary
+    };
     if (body.process_state == CLASSIFIED_STATES.APPROVED) {
       body.is_approved = true;
     } else {
@@ -424,7 +427,7 @@ const ReviewClassified = () => {
   const handleChange = (e, field) => {
     const value = e.target.value;
     const numericValue = value.replace(/[^0-9]/g, '');
-    field.onChange(formatOnlyNumber(numericValue));
+    field.onChange(numericValue);
   };
 
   const handleDeleteValue = (name, type) => {
@@ -1069,7 +1072,7 @@ const ReviewClassified = () => {
                         sx={{ width: 5, m: 0.5 }}
                       />
                       <Typography variant="subtitle1">
-                        Nguồn đăng: {classified?.source_name}
+                        Nguồn đăng: {getSite(classified?.source_id)}
                       </Typography>
                     </ListItemIcon>
                   </ListItem>
