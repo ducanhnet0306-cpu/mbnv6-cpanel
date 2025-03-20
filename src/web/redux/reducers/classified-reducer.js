@@ -9,6 +9,13 @@ const getClassifiedNotExpired = {
   message: { ...DEFAULT_MSG }
 };
 
+const defaultListData = {
+  total: 0,
+  items: [],
+  page: 0,
+  pageCount: 0,
+  message: { type: null, content: null }
+};
 const initialState = {
   result: {},
   getClassifiedNotExpired,
@@ -40,13 +47,7 @@ const initialState = {
     message: { type: null, content: null }
   },
 
-  getClassifiedsWaitForReview: {
-    total: 0,
-    items: [],
-    page: 0,
-    pageCount: 0,
-    message: { type: null, content: null }
-  },
+  getClassifiedsWaitForReview: { ...defaultListData },
   getServiceHistory: {
     loading: false,
     total: 0,
@@ -66,7 +67,10 @@ const initialState = {
     message: { type: null, content: null }
   },
   getLatestClassifieds: [],
-  upHistories: {}
+  upHistories: {},
+  getClassifiedsRecruitmentNews: {
+    ...defaultListData
+  }
 };
 
 function classifiedReducer(state = initialState, action) {
@@ -579,6 +583,52 @@ function classifiedReducer(state = initialState, action) {
     }
     case classifiedAction.getUpHistories.SUCCESS: {
       return { ...state, upHistories: resp };
+    }
+    // Tin tuyển dụng
+    case classifiedAction.getClassifiedsRecruitmentNews.REQUEST: {
+      return {
+        ...state,
+        getClassifiedsRecruitmentNews: {
+          ...state.getClassifiedsRecruitmentNews,
+          items: []
+        },
+        loading: true
+      };
+    }
+    case classifiedAction.getClassifiedsRecruitmentNews.SUCCESS: {
+      let items = [];
+      let total = 0;
+      let pageInfo = { page: 0, pageCount: 0 };
+
+      // Api trả về {} khi k có tin chờ duyệt.
+      if (Object.keys(resp).length !== 0) {
+        items = resp.items;
+        total = resp.total;
+        pageInfo = getPageInfo(p.offset, 20, total);
+        addIndex(items, parseInt(p.offset));
+      }
+
+      return {
+        ...state,
+        getClassifiedsRecruitmentNews: {
+          ...state.getClassifiedsRecruitmentNews,
+          items,
+          total,
+          ...pageInfo
+        },
+        loading: false
+      };
+    }
+    case classifiedAction.getClassifiedsRecruitmentNews.FAILURE: {
+      return {
+        ...initialState,
+        open: true,
+        getClassifiedsRecruitmentNews: {
+          ...state.getClassifiedsRecruitmentNews,
+          message: { type: MSG_TYPES.ERROR, content: action.error.message }
+        },
+        loading: false
+      };
     }
 
     default:

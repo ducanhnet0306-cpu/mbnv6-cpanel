@@ -1,4 +1,6 @@
-import Classified from 'components/classified';
+import Classified, { ClassifiedType } from 'components/classified';
 
-const ClassifiedWaitForReview = () => <Classified isClassifiedWaitForReview />;
+const ClassifiedWaitForReview = () => (
+  <Classified classifiedType={ClassifiedType.WaitForReview} />
+);
 export default ClassifiedWaitForReview;
