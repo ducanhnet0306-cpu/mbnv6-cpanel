@@ -485,8 +485,6 @@ const ReviewClassified = () => {
     </div>
   );
 
-  console.log('ninh', getValues('error_ids'));
-
   // url hiển thị cần có domain đọc từ environment.
   // const url = MUABAN_URL + watch('url') + '-id' + classified?.id;
 
