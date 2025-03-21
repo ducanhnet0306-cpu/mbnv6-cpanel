@@ -499,16 +499,6 @@ const Classified = ({ classifiedType = ClassifiedType.Common }) => {
   const getPostedBy = row =>
     row.is_anonymous ? 'Đại lý đăng hộ' : 'Khách đăng';
 
-  const getTotalCallForJob = row =>
-    isJobType(row) && classifiedType == ClassifiedType.RecruitmentNews
-      ? ` - Lượt gọi: ${row.total_call || 0}`
-      : '';
-
-  const getTotalChatForJob = row =>
-    classifiedType == ClassifiedType.RecruitmentNews
-      ? ` - Lượt chat: ${row.total_chat || 0}`
-      : '';
-
   const renderSourceName = name =>
     classified != ClassifiedType ? (
       <span className="source">Nguồn đăng: {name}</span>
@@ -670,20 +660,15 @@ const Classified = ({ classifiedType = ClassifiedType.Common }) => {
                     </Typography>
 
                     <Typography variant="subtitle2" color="gray">
-                      Lượt xem: {row.total_views} {getTotalCallForJob(row)}
+                      Lượt xem: {row.total_views} - Lượt gọi:
+                      {row.total_call || 0}
                     </Typography>
-                    {classifiedType != ClassifiedType.RecruitmentNews && (
-                      <Typography variant="subtitle2" color="gray">
-                        Lượt liên hệ: {row.total_contacts || 0}
-                      </Typography>
-                    )}
 
-                    {isJobType(row) && (
-                      <Typography variant="subtitle2" color="gray">
-                        Lượt ứng tuyển: {row.total_applies || 0}{' '}
-                        {getTotalChatForJob(row)}
-                      </Typography>
-                    )}
+                    <Typography variant="subtitle2" color="gray">
+                      {isJobType(row) &&
+                        `Ứng tuyển: ${row.total_applies || 0} - `}
+                      Lượt chat: {row.total_chat || 0}
+                    </Typography>
 
                     <Typography variant="subtitle2" color="gray">
                       Ngày tạo:
@@ -773,20 +758,15 @@ const Classified = ({ classifiedType = ClassifiedType.Common }) => {
                     </Typography>
 
                     <Typography variant="subtitle2" color="gray">
-                      Lượt xem: {row.total_views} {getTotalCallForJob(row)}
+                      Lượt xem: {row.total_views} - Lượt gọi:{' '}
+                      {row.total_call || 0}
                     </Typography>
-                    {classifiedType != ClassifiedType.RecruitmentNews && (
-                      <Typography variant="subtitle2" color="gray">
-                        Lượt liên hệ: {row.total_contacts || 0}
-                      </Typography>
-                    )}
 
-                    {isJobType(row) && (
-                      <Typography variant="subtitle2" color="gray">
-                        Lượt ứng tuyển: {row.total_applies || 0}{' '}
-                        {getTotalChatForJob(row)}
-                      </Typography>
-                    )}
+                    <Typography variant="subtitle2" color="gray">
+                      {isJobType(row) &&
+                        `Ứng tuyển: ${row.total_applies || 0} - `}
+                      Lượt chat: {row.total_chat || 0}
+                    </Typography>
 
                     <Typography variant="subtitle2" color="gray">
                       Ngày tạo:
@@ -1002,21 +982,15 @@ const Classified = ({ classifiedType = ClassifiedType.Common }) => {
                   </Typography>
 
                   <Typography variant="subtitle1" color="gray">
-                    Lượt xem: {row.total_views} {getTotalCallForJob(row)}
+                    Lượt xem: {row.total_views} - Lượt gọi:{' '}
+                    {row.total_call || 0}
                   </Typography>
 
-                  {classifiedType != ClassifiedType.RecruitmentNews && (
-                    <Typography variant="subtitle1" color="gray">
-                      Lượt liên hệ: {row.total_contacts || 0}
-                    </Typography>
-                  )}
-
-                  {isJobType(row) && (
-                    <Typography variant="subtitle1" color="gray">
-                      Lượt ứng tuyển: {row.total_applies || 0}{' '}
-                      {getTotalChatForJob(row)}
-                    </Typography>
-                  )}
+                  <Typography variant="subtitle1" color="gray">
+                    {isJobType(row) &&
+                      `Ứng tuyển: ${row.total_applies || 0} - `}
+                    Lượt chat: {row.total_chat || 0}
+                  </Typography>
 
                   <Typography variant="subtitle1" color="gray">
                     Người duyệt: {getUsernameById(row.processed_by)}
