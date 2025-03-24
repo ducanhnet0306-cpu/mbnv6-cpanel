@@ -33,7 +33,8 @@ import {
   MSG_TYPES,
   REFER_TYPES,
   CLASSIFIED_STATES,
-  defaultDateFormat
+  defaultDateFormat,
+  formatOnlyNumber
 } from 'utils';
 import {
   FieldInput,
@@ -439,8 +440,19 @@ const ReviewClassified = () => {
 
   const handleChange = (e, field) => {
     const value = e.target.value;
-    const numericValue = value.replace(/[^0-9]/g, '');
-    field.onChange(numericValue);
+    let displayAmount = String(value);
+    let removeSymbol = displayAmount.replaceAll('.', '');
+    // Loại bỏ cá ký tự, chỉ giữ số
+    let removeChar = removeSymbol.match(/\d+/g);
+
+    if (removeChar) {
+      let numberStr = removeChar.join('');
+      if (numberStr !== null) {
+        field.onChange(parseInt(numberStr));
+        return;
+      }
+    }
+    field.onChange(0);
   };
 
   const handleDeleteValue = (name, type) => {
@@ -607,6 +619,7 @@ const ReviewClassified = () => {
                             parent_value={parent_value}
                             size={defaultSize}
                             sx={defaultSx}
+                            value={formatOnlyNumber(field.value)}
                             onChange={e => handleChange(e, field)}
                             InputProps={{
                               endAdornment: (
@@ -656,6 +669,7 @@ const ReviewClassified = () => {
                             parent_value={parent_value}
                             size={defaultSize}
                             sx={defaultSx}
+                            value={formatOnlyNumber(field.value)}
                             onChange={e => handleChange(e, field)}
                             InputProps={{
                               endAdornment: (
@@ -729,11 +743,12 @@ const ReviewClassified = () => {
                           <TextField
                             {...field}
                             {...item}
-                            inputProps={{ maxLength: 11 }}
+                            inputProps={{ maxLength: 15 }}
                             key={itemId}
                             parent_value={parent_value}
                             size={defaultSize}
                             sx={defaultSx}
+                            value={formatOnlyNumber(field.value)}
                             onChange={e => handleChange(e, field)}
                             InputProps={{
                               endAdornment: (
