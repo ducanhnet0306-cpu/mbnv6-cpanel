@@ -1,5 +1,5 @@
 import { useDispatch, useSelector } from 'react-redux';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { parse, stringify } from 'query-string';
 import {
@@ -33,7 +33,8 @@ import {
   MSG_TYPES,
   REFER_TYPES,
   CLASSIFIED_STATES,
-  defaultDateFormat
+  defaultDateFormat,
+  formatOnlyNumber
 } from 'utils';
 import {
   FieldInput,
@@ -200,6 +201,7 @@ const formDefaultValues = {
   new_area: '',
   category_display: ''
 };
+const SOURCE_ID_JOB = 3;
 
 const ReviewClassified = () => {
   const dispatch = useDispatch();
@@ -278,6 +280,8 @@ const ReviewClassified = () => {
 
   useEffect(() => {
     if (classified) {
+      // Gọi api lấy posting configs.
+      getConfigByFlowID();
       dispatch(wardAction.getWard.request({ id: classified.ward_id }));
     }
   }, [classified]);
@@ -308,11 +312,15 @@ const ReviewClassified = () => {
         new_area,
         images
       });
-
-      // Gọi api lấy posting configs.
-      getPostingConfigs(classified.flow_id);
     }
   }, [classified, citiesConfigs, getCategoryConfig, ward]);
+
+  const getConfigByFlowID = useCallback(() => {
+    const isSourceIdJob = classified?.source_id === SOURCE_ID_JOB;
+    const loadConfig = async () =>
+      await getPostingConfigs(classified?.flow_id, isSourceIdJob);
+    loadConfig();
+  }, [classified?.flow_id]);
 
   // Thông báo lấy data.
   useEffect(() => {
@@ -330,14 +338,20 @@ const ReviewClassified = () => {
     }
   }, [watch('process_state')]);
 
-  const getPostingConfigs = async flow_id => {
-    const { response, success } = await postingServices.getPostingConfig({
-      flow_id
-    });
-    if (success) {
-      setPostingConfigs(response);
+  const getPostingConfigs = async (flow_id, isSourceIdJob) => {
+    let resp = null;
+    if (isSourceIdJob) {
+      resp = await postingServices.getJobPostingConfig();
     } else {
-      let message = response.message;
+      resp = await postingServices.getPostingConfig({
+        flow_id
+      });
+    }
+
+    if (resp?.success) {
+      setPostingConfigs(resp?.response);
+    } else {
+      let message = resp?.response.message;
       if (!message) {
         message = 'Không lấy được posting config của flow_id: ' + flow_id;
       }
@@ -426,8 +440,19 @@ const ReviewClassified = () => {
 
   const handleChange = (e, field) => {
     const value = e.target.value;
-    const numericValue = value.replace(/[^0-9]/g, '');
-    field.onChange(numericValue);
+    let displayAmount = String(value);
+    let removeSymbol = displayAmount.replaceAll('.', '');
+    // Loại bỏ cá ký tự, chỉ giữ số
+    let removeChar = removeSymbol.match(/\d+/g);
+
+    if (removeChar) {
+      let numberStr = removeChar.join('');
+      if (numberStr !== null) {
+        field.onChange(parseInt(numberStr));
+        return;
+      }
+    }
+    field.onChange(0);
   };
 
   const handleDeleteValue = (name, type) => {
@@ -594,6 +619,7 @@ const ReviewClassified = () => {
                             parent_value={parent_value}
                             size={defaultSize}
                             sx={defaultSx}
+                            value={formatOnlyNumber(field.value)}
                             onChange={e => handleChange(e, field)}
                             InputProps={{
                               endAdornment: (
@@ -643,6 +669,7 @@ const ReviewClassified = () => {
                             parent_value={parent_value}
                             size={defaultSize}
                             sx={defaultSx}
+                            value={formatOnlyNumber(field.value)}
                             onChange={e => handleChange(e, field)}
                             InputProps={{
                               endAdornment: (
@@ -716,11 +743,12 @@ const ReviewClassified = () => {
                           <TextField
                             {...field}
                             {...item}
-                            inputProps={{ maxLength: 11 }}
+                            inputProps={{ maxLength: 15 }}
                             key={itemId}
                             parent_value={parent_value}
                             size={defaultSize}
                             sx={defaultSx}
+                            value={formatOnlyNumber(field.value)}
                             onChange={e => handleChange(e, field)}
                             InputProps={{
                               endAdornment: (
@@ -806,6 +834,17 @@ const ReviewClassified = () => {
                             parent_value={parent_value}
                             size={defaultSize}
                             sx={defaultSx}
+                            label={`${item.label} ${
+                              item?.is_max_length &&
+                              `(${field.value.length}/${item.max_length})`
+                            }  `}
+                            error={!!errors?.[item.name]}
+                            helperText={errors?.[item.name]?.message}
+                            inputProps={
+                              item?.is_max_length && {
+                                maxLength: item.max_length
+                              }
+                            }
                             InputProps={{
                               endAdornment: (
                                 <InputAdornment position="end">
