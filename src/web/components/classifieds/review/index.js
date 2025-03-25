@@ -282,7 +282,7 @@ const ReviewClassified = () => {
         dispatch(classifiedAction.getReview.request({ id }));
       }
     }
-  }, []);
+  }, [router?.asPath]);
 
   useEffect(() => {
     if (classified) {
