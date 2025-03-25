@@ -27,7 +27,12 @@ export const classifiedServices = {
   getClassifiedErrors: () => usePrivateApi().get('common/classified-errors'),
   getReview: p => usePrivateApi().get(`cpanel/classifieds/${p.id}/review`),
   review: p => usePrivateApi().put(`cpanel/classifieds/${p.id}/review`, p),
-  getNext: () => usePrivateApi().get('cpanel/classifieds/review-next'),
+  getNext: p =>
+    usePrivateApi().get(
+      `cpanel/classifieds/review-next${
+        p?.category_id ? `?${stringify(p)}` : ''
+      }`
+    ),
   updateUpSchedule: p =>
     usePrivateApi().put(`classifieds/${p.id}/up-schedule`, p),
   getServiceHistory: p =>

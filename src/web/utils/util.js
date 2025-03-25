@@ -214,8 +214,8 @@ export const getServices = service_id => {
   }
 };
 
-export const getSite = siteId => {
-  switch (siteId) {
+export const getSite = sourceId => {
+  switch (sourceId) {
     case 3:
       return 'Vieclam.net';
     case 7:
@@ -224,7 +224,7 @@ export const getSite = siteId => {
       return 'Muaban.net';
 
     default:
-      return '';
+      return 'Muaban.net';
   }
 };
 

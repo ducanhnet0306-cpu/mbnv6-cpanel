@@ -278,6 +278,14 @@ const Classified = ({ classifiedType = ClassifiedType.Common }) => {
   const { getByPhone } = useSelector(state => state.user);
   let cityItems = cities || [];
 
+  // Ẩn thao tác
+  const hiddenHandle = useMemo(
+    () =>
+      classifiedType == ClassifiedType.RecruitmentNews ||
+      classifiedType == ClassifiedType.WaitForReview,
+    [classifiedType, router]
+  );
+
   useEffect(() => {
     if (rangeDate !== undefined) {
       setValue('start_date', rangeDate.beginDate);
@@ -449,8 +457,13 @@ const Classified = ({ classifiedType = ClassifiedType.Common }) => {
   const onUpdateService = id =>
     dispatch(classifiedAction.queueUpdateClassifiedService.request({ id }));
 
-  const getClassifiedReviewUrl = id =>
-    `${resources.page.reviewClassified}#id=${id}`;
+  const getClassifiedReviewUrl = id => {
+    let url = `${resources.page.reviewClassified}#id=${id}`;
+    if (classifiedType == ClassifiedType.RecruitmentNews) {
+      url = url + `&type=${classifiedType}`;
+    }
+    return url;
+  };
 
   const getCreator = item =>
     item.created_by !== item.user_id
@@ -506,7 +519,7 @@ const Classified = ({ classifiedType = ClassifiedType.Common }) => {
       ''
     );
 
-  const desktopColumns = [
+  const defaultColumnData = [
     { label: 'STT', id: 'index', align: 'center', width: 10 },
     {
       id: 'content',
@@ -791,14 +804,21 @@ const Classified = ({ classifiedType = ClassifiedType.Common }) => {
           </>
         );
       }
-    },
-    {
+    }
+  ];
+
+  const lastColumnData = () => {
+    if (hiddenHandle) {
+      return '';
+    }
+    return {
       id: 'function',
       label: 'Thao tác',
       align: 'right',
       minWidth: 70,
       render: (row, index) => {
         const { id } = row;
+
         return (
           <Stack
             direction="column"
@@ -828,10 +848,11 @@ const Classified = ({ classifiedType = ClassifiedType.Common }) => {
           </Stack>
         );
       }
-    }
-  ];
+    };
+  };
+  const desktopColumns = [...defaultColumnData, lastColumnData()];
 
-  const mobileTitles = [
+  const defaultDataMobile = [
     {
       id: 'content',
       minWidth: 150,
@@ -1012,8 +1033,14 @@ const Classified = ({ classifiedType = ClassifiedType.Common }) => {
           </>
         );
       }
-    },
-    {
+    }
+  ];
+
+  const lastColumnDataMobile = () => {
+    if (hiddenHandle) {
+      return '';
+    }
+    return {
       id: 'function',
       minWidth: 150,
       render: (row, index) => {
@@ -1042,8 +1069,10 @@ const Classified = ({ classifiedType = ClassifiedType.Common }) => {
           </Stack>
         );
       }
-    }
-  ];
+    };
+  };
+
+  const mobileTitles = [...defaultDataMobile, lastColumnDataMobile()];
 
   const onPageChange = page => {
     const offset = (page - 1) * defaultLimit;

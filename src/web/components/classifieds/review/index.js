@@ -1,5 +1,5 @@
 import { useDispatch, useSelector } from 'react-redux';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { parse, stringify } from 'query-string';
 import {
@@ -63,6 +63,7 @@ import { BreadCrumb, Page } from 'components/layout/common';
 import { useIsMobile } from 'hooks';
 import CloseIcon from '@mui/icons-material/Close';
 import UploadFiles from './upload-files';
+import { ClassifiedType } from 'components/classified';
 
 const MUABAN_URL = process.env.MBNV6_FE_ROOT;
 
@@ -233,6 +234,11 @@ const ReviewClassified = () => {
 
   const getUsernameById = useGetUsernameById();
 
+  const isTypeJobFromHash = useMemo(
+    () => router?.asPath?.includes(`type=${ClassifiedType.RecruitmentNews}`),
+    [router]
+  );
+
   const {
     control,
     handleSubmit,
@@ -393,7 +399,8 @@ const ReviewClassified = () => {
     const body = {
       ...data,
       min_salary: +data.min_salary,
-      max_salary: +data.max_salary
+      max_salary: +data.max_salary,
+      old_process_state: data.process_state
     };
     if (body.process_state == CLASSIFIED_STATES.APPROVED) {
       body.is_approved = true;
@@ -421,12 +428,26 @@ const ReviewClassified = () => {
   };
 
   const onNext = async () => {
-    const { success, response } = await classifiedServices.getNext();
+    let params = '';
+    if (isTypeJobFromHash) {
+      params = {
+        category_id: classified?.category_id || 0
+      };
+    }
+    const { success, response } = await classifiedServices.getNext(params);
+
     if (success) {
+      let hash = { id: response.classified.id };
+      if (isTypeJobFromHash) {
+        hash = {
+          ...hash,
+          type: ClassifiedType.RecruitmentNews
+        };
+      }
       router.push(
         {
           pathname: router.pathname,
-          hash: stringify({ id: response.classified.id })
+          hash: stringify(hash)
         },
         null,
         { shallow: true }
@@ -569,6 +590,7 @@ const ReviewClassified = () => {
                     label="Doanh nghiệp"
                     size={defaultSize}
                     sx={defaultSx}
+                    disabled
                   />
                 )}
               />
