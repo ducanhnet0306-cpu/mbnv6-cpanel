@@ -1,4 +1,4 @@
-import Classified from 'components/classified';
+import Classified, { ClassifiedType } from 'components/classified';
 
 const Classifieds = () => {
   return <Classified />;
