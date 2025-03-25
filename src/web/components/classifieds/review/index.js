@@ -399,8 +399,7 @@ const ReviewClassified = () => {
     const body = {
       ...data,
       min_salary: +data.min_salary,
-      max_salary: +data.max_salary,
-      old_process_state: data.process_state
+      max_salary: +data.max_salary
     };
     if (body.process_state == CLASSIFIED_STATES.APPROVED) {
       body.is_approved = true;
