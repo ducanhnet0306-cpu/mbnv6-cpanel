@@ -253,9 +253,6 @@ const ReviewClassified = () => {
     mode: 'onBlur'
   });
 
-  useEffect(() => {
-    console.log('asPath >>>', router.asPath.split('&type='));
-  }, []);
   // Clear data when unmount.
   useEffect(() => {
     return () => dispatch(classifiedAction.clearReview());
