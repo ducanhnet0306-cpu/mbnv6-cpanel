@@ -449,8 +449,13 @@ const Classified = ({ classifiedType = ClassifiedType.Common }) => {
   const onUpdateService = id =>
     dispatch(classifiedAction.queueUpdateClassifiedService.request({ id }));
 
-  const getClassifiedReviewUrl = id =>
-    `${resources.page.reviewClassified}#id=${id}`;
+  const getClassifiedReviewUrl = id => {
+    let url = `${resources.page.reviewClassified}#id=${id}`;
+    if (classifiedType == ClassifiedType.RecruitmentNews) {
+      url = url + `&type=${classifiedType}`;
+    }
+    return url;
+  };
 
   const getCreator = item =>
     item.created_by !== item.user_id
