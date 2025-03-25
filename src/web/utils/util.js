@@ -214,14 +214,14 @@ export const getServices = service_id => {
   }
 };
 
-export const getSite = siteId => {
-  switch (siteId) {
+export const getSite = sourceId => {
+  switch (sourceId) {
+    case 0:
+      return 'Muaban.net';
     case 3:
       return 'Vieclam.net';
     case 7:
       return 'Mogi.vn';
-    case 9:
-      return 'Muaban.net';
 
     default:
       return '';

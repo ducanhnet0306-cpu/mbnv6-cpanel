@@ -569,6 +569,7 @@ const ReviewClassified = () => {
                     label="Doanh nghiệp"
                     size={defaultSize}
                     sx={defaultSx}
+                    disabled
                   />
                 )}
               />
