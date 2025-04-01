@@ -110,11 +110,11 @@ const schema = yup
     title: yup
       .string()
       .required('Thiếu thông tin Tiêu đề')
-      .min(30, 'Tiêu đề phải từ 30-70 ký tự'),
+      .min(20, 'Tiêu đề phải từ 20-70 ký tự'),
     body: yup
       .string()
       .required('Thiếu thông tin Nội dung')
-      .max(bodyMaxLength, 'Nội dung tối đa 4000 ký tự'),
+      .max(bodyMaxLength, 'Nội dung tối đa 2000 ký tự'),
     // phone: yup
     //   .string()
     //   .matches(phone11Pattern, resources.common.phone11IsInvalidLength),
@@ -1297,6 +1297,18 @@ const ReviewClassified = () => {
                       </ListItemIcon>
                     </ListItem>
                   )}
+
+                  <ListItem>
+                    <ListItemIcon>
+                      <FiberManualRecord
+                        fontSize="small"
+                        sx={{ width: 5, m: 0.5 }}
+                      />
+                      <Typography variant="subtitle1">
+                        Tổng lượt liên hệ: {classified.total_contacts}
+                      </Typography>
+                    </ListItemIcon>
+                  </ListItem>
                 </List>
               </CollapseList>
             )}
