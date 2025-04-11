@@ -673,7 +673,7 @@ const Classified = ({ classifiedType = ClassifiedType.Common }) => {
                     </Typography>
 
                     <Typography variant="subtitle2" color="gray">
-                      Lượt xem: {row.total_views} - Lượt gọi:
+                      Lượt xem: {row.total_views} - Lượt gọi:{' '}
                       {row.total_call || 0}
                     </Typography>
 
@@ -681,6 +681,10 @@ const Classified = ({ classifiedType = ClassifiedType.Common }) => {
                       {isJobType(row) &&
                         `Ứng tuyển: ${row.total_applies || 0} - `}
                       Lượt chat: {row.total_chat || 0}
+                    </Typography>
+
+                    <Typography variant="subtitle2" color="gray">
+                      Tổng lượt liên hệ: {row.total_contacts || 0}
                     </Typography>
 
                     <Typography variant="subtitle2" color="gray">
