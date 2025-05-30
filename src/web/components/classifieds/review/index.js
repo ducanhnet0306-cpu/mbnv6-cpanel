@@ -73,6 +73,7 @@ const defaultSx = { width: '100%', background: 'white' };
 
 const titleMaxLength = 70;
 const bodyMaxLength = 2000;
+const errorDetailMaxLength = 300;
 
 const refer_type_id = REFER_TYPES.CLASSIFIEDS;
 
@@ -159,6 +160,7 @@ const formDefaultValues = {
   processed_at: '',
   processed_by: 0,
   error_message: '',
+  error_detail: '',
   error_id: 0,
   error_ids: [],
   error_times: 0,
@@ -487,46 +489,93 @@ const ReviewClassified = () => {
   const renderClassifiedErrors = () => (
     <div ref={errorsRef}>
       {/* <Divider /> */}
-      <FormControl required error={!!errors.error_id} sx={{ mt: 1 }}>
-        <FormLabel>Lỗi khi không duyệt</FormLabel>
-        <FormGroup>
-          {classifiedErrors.map(errorOption => {
-            const { id, name } = errorOption;
-            const error_id = watch('error_id');
-            const error_ids = watch('error_ids');
+      <Stack direction="column" spacing={3}>
+        <FormControl required error={!!errors.error_id} sx={{ mt: 1 }}>
+          <FormLabel>Lỗi khi không duyệt</FormLabel>
+          <FormGroup>
+            {classifiedErrors.map(errorOption => {
+              const { id, name } = errorOption;
+              const error_id = watch('error_id');
+              const error_ids = watch('error_ids');
 
-            return (
-              <FormControlLabel
-                key={id}
-                label={name}
-                control={
-                  <Checkbox
-                    value={id}
-                    checked={(error_id & id) > 0}
-                    onChange={(e, checked) => {
-                      const currentErrorId = checked
-                        ? error_id | id
-                        : (error_id | id) ^ id;
+              return (
+                <FormControlLabel
+                  key={id}
+                  label={name}
+                  control={
+                    <Checkbox
+                      value={id}
+                      checked={(error_id & id) > 0}
+                      onChange={(e, checked) => {
+                        const currentErrorId = checked
+                          ? error_id | id
+                          : (error_id | id) ^ id;
 
-                      setValue('error_id', currentErrorId);
-                      if (checked) {
-                        if (!error_ids.includes(id)) {
-                          setValue('error_ids', [...error_ids, id]);
+                        setValue('error_id', currentErrorId);
+                        if (checked) {
+                          if (!error_ids.includes(id)) {
+                            setValue('error_ids', [...error_ids, id]);
+                          }
+                        } else {
+                          setValue(
+                            'error_ids',
+                            error_ids.filter(errorId => errorId !== id)
+                          );
                         }
-                      } else {
-                        setValue(
-                          'error_ids',
-                          error_ids.filter(errorId => errorId !== id)
-                        );
-                      }
-                    }}
-                  />
-                }
-              />
-            );
-          })}
-        </FormGroup>
-      </FormControl>
+                      }}
+                    />
+                  }
+                />
+              );
+            })}
+          </FormGroup>
+        </FormControl>
+
+        <FormControl required error={!!errors.error_id} sx={{ mt: 1 }}>
+          <FormLabel
+            sx={{ mb: 2, fontWeight: 600, fontSize: '14px', color: '#222222' }}
+          >
+            Mô tả chi tiết các lỗi trên
+          </FormLabel>
+          <FormGroup>
+            <Controller
+              name="error_detail"
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  multiline
+                  minRows={5}
+                  placeholder="Vui lòng nhập tiếng Việt có dấu"
+                  label="Mô tả lỗi"
+                  size={defaultSize}
+                  inputProps={{ maxLength: errorDetailMaxLength }}
+                  sx={defaultSx}
+                  InputProps={{
+                    endAdornment: (
+                      <InputAdornment position="end">
+                        <Typography
+                          sx={{
+                            cursor: 'pointer',
+                            position: 'absolute',
+                            top: '-8px',
+                            right: '14px',
+                            background: 'white',
+                            zIndex: 2,
+                            fontSize: '12px'
+                          }}
+                        >
+                          {field.value.length}/{errorDetailMaxLength}
+                        </Typography>
+                      </InputAdornment>
+                    )
+                  }}
+                />
+              )}
+            />
+          </FormGroup>
+        </FormControl>
+      </Stack>
       {errors.error_id && (
         <FormHelperText error>{errors.error_id.message}</FormHelperText>
       )}
