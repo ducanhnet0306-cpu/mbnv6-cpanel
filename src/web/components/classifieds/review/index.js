@@ -1033,6 +1033,7 @@ const ReviewClassified = () => {
                 render={({ field }) => (
                   <TextField
                     {...field}
+                    value={getUsernameById(field.value)}
                     label="Người duyệt"
                     size={defaultSize}
                     sx={defaultSx}
