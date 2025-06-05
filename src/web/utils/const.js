@@ -295,6 +295,7 @@ export const SITE_ID = process.env.SITE_ID || 1;
 
 export const FilterKeys = {
   Classifieds: 'classifieds',
+  ClassifiedItems: 'classifiedItems',
   Users: 'users',
   Agents: 'agents',
   AgentMembers: 'agent-members',

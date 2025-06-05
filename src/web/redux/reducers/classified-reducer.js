@@ -46,7 +46,16 @@ const initialState = {
     pageCount: 0,
     message: { type: null, content: null }
   },
-
+  getClassifiedItems: {
+    items: [],
+    loading: false,
+    message: { type: null, content: null }
+  },
+  getClassifiedTotal: {
+    total: 0,
+    pageCount: 0,
+    loading: false
+  },
   getClassifiedsWaitForReview: { ...defaultListData },
   getServiceHistory: {
     loading: false,
@@ -626,6 +635,76 @@ function classifiedReducer(state = initialState, action) {
         getClassifiedsRecruitmentNews: {
           ...state.getClassifiedsRecruitmentNews,
           message: { type: MSG_TYPES.ERROR, content: action.error.message }
+        },
+        loading: false
+      };
+    }
+
+    // GetClassifiedTotal.
+    case classifiedAction.getClassifiedTotal.REQUEST: {
+      return {
+        ...state,
+        getClassifiedTotal: {
+          ...state.getClassifiedTotal
+        },
+        loading: true
+      };
+    }
+
+    case classifiedAction.getClassifiedTotal.SUCCESS: {
+      const { total } = resp;
+      let pageInfo = getPageInfo(p.offset, p.limit, total);
+      return {
+        ...state,
+        getClassifiedTotal: {
+          ...state.getClassifiedTotal,
+          total: total,
+          pageCount: pageInfo.pageCount
+        },
+        loading: false
+      };
+    }
+
+    case classifiedAction.getClassifiedTotal.FAILURE: {
+      return {
+        ...state,
+        loading: false
+      };
+    }
+
+    // GetClassifiedItems.
+    case classifiedAction.getClassifiedItems.REQUEST: {
+      return {
+        ...state,
+        getClassifiedItems: {
+          ...state.getClassifiedItems,
+          message: { ...DEFAULT_MSG }
+        },
+        loading: true
+      };
+    }
+
+    case classifiedAction.getClassifiedItems.SUCCESS: {
+      const { items } = resp;
+      const results = items.map((item, index) => ({
+        ...item,
+        index: p.offset + index + 1
+      }));
+      return {
+        ...state,
+        getClassifiedItems: {
+          ...state.getClassifiedItems,
+          items: results
+        },
+        loading: false
+      };
+    }
+
+    case classifiedAction.getClassifiedItems.FAILURE: {
+      return {
+        ...state,
+        getClassifiedItems: {
+          message: { type: MSG_TYPES.ERROR, content: action.error?.message }
         },
         loading: false
       };
