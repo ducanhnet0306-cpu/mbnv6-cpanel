@@ -1325,7 +1325,7 @@ const V2Classified = () => {
             columns={desktopColumns}
             rows={getClassifiedItems.items || []}
             page={1 + Math.floor(watch('offset') / defaultLimit)}
-            count={getClassifiedTotal.pageCount}
+            count={Math.ceil(total / defaultLimit)}
             onPageChange={onPageChange}
             total={getClassifiedTotal.total}
           />
@@ -1335,7 +1335,7 @@ const V2Classified = () => {
           values={getClassifiedItems.items || []}
           titles={mobileTitles}
           page={1 + Math.floor(watch('offset') / defaultLimit)}
-          count={getClassifiedTotal.pageCount}
+          count={Math.ceil(total / defaultLimit)}
           onPageChange={onPageChange}
         />
       )}

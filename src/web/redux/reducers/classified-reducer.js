@@ -53,7 +53,6 @@ const initialState = {
   },
   getClassifiedTotal: {
     total: 0,
-    pageCount: 0,
     loading: false
   },
   getClassifiedsWaitForReview: { ...defaultListData },
@@ -653,13 +652,11 @@ function classifiedReducer(state = initialState, action) {
 
     case classifiedAction.getClassifiedTotal.SUCCESS: {
       const { total } = resp;
-      let pageInfo = getPageInfo(p.offset, p.limit, total);
       return {
         ...state,
         getClassifiedTotal: {
           ...state.getClassifiedTotal,
-          total: total,
-          pageCount: pageInfo.pageCount
+          total: total
         },
         loading: false
       };
