@@ -5,8 +5,7 @@ import {
   cityAction,
   classifiedAction,
   categoryAction,
-  serviceAction,
-  userAction
+  serviceAction
 } from 'redux/actions';
 import { useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -48,7 +47,6 @@ import {
   getStatus,
   getProcessState,
   getServices,
-  parseHashLocation,
   copyToClipboard
 } from 'utils/util';
 import { tenDaysAgo } from 'components/common/date-filter/date';
