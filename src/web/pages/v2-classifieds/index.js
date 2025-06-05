@@ -287,7 +287,7 @@ const V2Classified = () => {
   }, []);
 
   useEffect(() => {
-    const dataFilter = localStorage.getItem(FilterKeys.ClassifiedItems);
+    const dataFilter = localStorage.getItem(FilterKeys.ClassifiedsV2);
     if (dataFilter) {
       dispatch(
         classifiedAction.getClassifiedItems.request(JSON.parse(dataFilter))
@@ -1029,7 +1029,7 @@ const V2Classified = () => {
       dispatch(classifiedAction.getClassifiedTotal.request(params));
     }
     dispatch(classifiedAction.getClassifiedItems.request(params));
-    localStorage.setItem(FilterKeys.ClassifiedItems, JSON.stringify(params));
+    localStorage.setItem(FilterKeys.ClassifiedsV2, JSON.stringify(params));
   };
 
   const onClickAdvancedFilter = () => {
