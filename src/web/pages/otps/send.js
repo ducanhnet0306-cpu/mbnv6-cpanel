@@ -153,25 +153,31 @@ const SendOtp = () => {
       >
         <DialogContent sx={{ maxHeight: 450 }}>
           <FormControl sx={defaultSx} margin="normal">
-            <Controller
-              name="phoneOtp"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  label="Số điện thoại"
-                  size={defaultSize}
-                />
-              )}
-            />
+            <Stack direction="row" spacing={2}>
+              <Controller
+                name="phoneOtp"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    label="Số điện thoại"
+                    size={defaultSize}
+                  />
+                )}
+              />
 
-            <Controller
-              name="keyOtp"
-              control={control}
-              render={({ field }) => (
-                <TextField {...field} label="Key mở khóa" size={defaultSize} />
-              )}
-            />
+              <Controller
+                name="keyOtp"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    label="Key mở khóa"
+                    size={defaultSize}
+                  />
+                )}
+              />
+            </Stack>
           </FormControl>
         </DialogContent>
         <DialogActions sx={{ justifyContent: 'center' }}>
