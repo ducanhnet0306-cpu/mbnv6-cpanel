@@ -28,7 +28,7 @@ export const otpAction = {
         saga.sendOtp,
         saga.verifyOtp,
         saga.watchCpanelSendOtp,
-        ,
+        saga.watchUnlockOtp,
         saga.watchPhoneValid
       ];
       yield utilAction.watchAll(items);
