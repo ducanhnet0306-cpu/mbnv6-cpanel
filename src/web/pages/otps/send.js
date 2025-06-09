@@ -2,7 +2,6 @@ import {
   Dialog,
   DialogActions,
   DialogContent,
-  FormControl,
   Stack,
   Step,
   StepContent,
@@ -47,7 +46,7 @@ const SendOtp = () => {
   const dispatch = useDispatch();
   const isMobile = useIsMobile();
 
-  const { cpanelSendOtp, phoneValid } = useSelector(s => s.otp);
+  const { cpanelSendOtp, phoneValid, unlockOtp } = useSelector(s => s.otp);
 
   const [step, setStep] = useState(0);
   const [input, setInput] = useState(defaultInput);
@@ -57,7 +56,7 @@ const SendOtp = () => {
     method: ''
   });
 
-  const { control, getValues } = useForm({
+  const { control, getValues, reset } = useForm({
     defaultValues,
     mode: 'onBlur'
   });
@@ -67,6 +66,7 @@ const SendOtp = () => {
     return () => {
       dispatch(otpAction.clearPhoneValid());
       dispatch(otpAction.clearCpanelSendOtp());
+      dispatch(otpAction.clearUnlockOtp());
     };
   }, []);
 
@@ -80,6 +80,13 @@ const SendOtp = () => {
       setStep(1);
     }
   }, [phoneValid]);
+
+  useEffect(() => {
+    const { type, content } = unlockOtp.message;
+    if (content) {
+      toast(content, { type });
+    }
+  }, [unlockOtp]);
 
   useEffect(() => {
     const { type, content } = cpanelSendOtp.message;
@@ -113,85 +120,20 @@ const SendOtp = () => {
 
   const handleOpenUnlockOtp = () => {
     setOpenUnlockOtp(true);
-    renderContentUnlockOtp();
+    reset(defaultValues);
   };
 
   const handleCloseUnlockOtp = () => {
     setOpenUnlockOtp(false);
+    reset(defaultValues);
   };
 
-  const handleUnlockOtp = useDefault => {
-    let params = getValues();
-
-    // set default for filters
-    if (useDefault) {
-      params = { ...defaultValues };
-      reset(params);
-    }
-
-    if (!useDefault) {
-      let builtParams = {
-        ...params,
-        phoneOtp: params.phoneOtp,
-        keyOtp: params.keyOtp
-      };
-
-      //call api
-      setOpenFilter(false);
-    }
-  };
-
-  const renderContentUnlockOtp = () => {
-    return (
-      <Dialog
-        fullWidth={isMobile ? false : true}
-        fullScreen={isMobile ? true : false}
-        scroll="body"
-        open={openUnlockOtp}
-        onClose={handleCloseUnlockOtp}
-        onBackdropClick={false}
-      >
-        <DialogContent sx={{ maxHeight: 450 }}>
-          <FormControl sx={defaultSx} margin="normal">
-            <Stack direction="row" spacing={2}>
-              <Controller
-                name="phoneOtp"
-                control={control}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    label="Số điện thoại"
-                    size={defaultSize}
-                  />
-                )}
-              />
-
-              <Controller
-                name="keyOtp"
-                control={control}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    label="Key mở khóa"
-                    size={defaultSize}
-                  />
-                )}
-              />
-            </Stack>
-          </FormControl>
-        </DialogContent>
-        <DialogActions sx={{ justifyContent: 'center' }}>
-          <CustomButton
-            content="<Mở khóa"
-            width={defaultSx.width}
-            onClick={() => {
-              handleUnlockOtp(false);
-            }}
-            sx={{ borderRadius: '24px' }}
-          />
-        </DialogActions>
-      </Dialog>
+  const handleUnlockOtp = () => {
+    let data = getValues();
+    dispatch(
+      otpAction.unlockOtp.request({ phone: data.phoneOtp, key: data.keyOtp })
     );
+    setOpenUnlockOtp(false);
   };
 
   return (
@@ -211,7 +153,7 @@ const SendOtp = () => {
             <CustomButton
               content="Mở khóa otp"
               sx={buttonSx}
-              onClick={() => handleOpenUnlockOtp()}
+              onClick={handleOpenUnlockOtp}
             />
           </Stack>
           <Stepper activeStep={step} orientation="vertical">
@@ -259,7 +201,7 @@ const SendOtp = () => {
                   />
                   <Stack
                     direction="row"
-                    justifyContent={!isMobile ? 'rigth' : 'center'}
+                    justifyContent={!isMobile ? 'right' : 'center'}
                   >
                     <CustomButton
                       loading={cpanelSendOtp.loading}
@@ -272,6 +214,85 @@ const SendOtp = () => {
             </Step>
           </Stepper>
         </Stack>
+
+        {/* Dialog mở khóa otp */}
+        <Dialog
+          fullWidth={false}
+          fullScreen={isMobile}
+          scroll="body"
+          open={openUnlockOtp}
+          onClose={handleCloseUnlockOtp}
+          maxWidth="sm"
+          PaperProps={{
+            sx: {
+              width: isMobile ? '100%' : '480px',
+              maxWidth: isMobile ? '100%' : '480px'
+            }
+          }}
+        >
+          <DialogContent
+            sx={{
+              maxHeight: 450,
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+              minHeight: 97,
+              padding: '24px 24px 8px 24px'
+            }}
+          >
+            <Stack
+              direction={isMobile ? 'column' : 'row'}
+              spacing={2}
+              sx={{ width: '100%', maxWidth: 400 }}
+            >
+              <Controller
+                name="phoneOtp"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    label="Số điện thoại"
+                    size={defaultSize}
+                    fullWidth
+                  />
+                )}
+              />
+
+              <Controller
+                name="keyOtp"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    label="Key mở khóa"
+                    size={defaultSize}
+                    fullWidth
+                  />
+                )}
+              />
+            </Stack>
+          </DialogContent>
+          <DialogActions
+            sx={{
+              justifyContent: 'center',
+              paddingTop: '8px',
+              paddingBottom: '24px'
+            }}
+          >
+            <Stack direction="row" spacing={2}>
+              <CustomButton
+                content="Mở khóa"
+                sx={{ minWidth: '120px' }}
+                onClick={handleUnlockOtp}
+              />
+              <CustomButton
+                content="Đóng"
+                sx={{ minWidth: '120px' }}
+                onClick={handleCloseUnlockOtp}
+              />
+            </Stack>
+          </DialogActions>
+        </Dialog>
       </Page>
     </>
   );

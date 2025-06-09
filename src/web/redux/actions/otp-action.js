@@ -17,6 +17,10 @@ export const otpAction = {
   CLEAR_PHONE_VALID: 'OTP_CLEAR_PHONE_VALID',
   clearPhoneValid: () => action(otpAction.CLEAR_PHONE_VALID),
 
+  unlockOtp: { ...createRequestTypes('UNLOCK_OTP') },
+  CLEAR_UNLOCK_OTP: 'OTP_CLEAR_UNLOCK_OTP',
+  clearUnlockOtp: () => action(otpAction.CLEAR_UNLOCK_OTP),
+
   saga: {
     *watchAll() {
       const saga = otpAction.saga;
@@ -40,6 +44,9 @@ export const otpAction = {
     },
     *watchPhoneValid() {
       yield takeEvery(otpAction.phoneValid.REQUEST, phoneValid);
+    },
+    *watchUnlockOtp() {
+      yield takeEvery(otpAction.unlockOtp.REQUEST, unlockOtp);
     }
   }
 };
@@ -57,3 +64,5 @@ const phoneValid = utilAction.bind(
   otpAction.phoneValid,
   otpServices.phoneValid
 );
+
+const unlockOtp = utilAction.bind(otpAction.unlockOtp, otpServices.unlockOtp);
