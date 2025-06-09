@@ -1,4 +1,14 @@
-import { Stack, Step, StepContent, Stepper } from '@mui/material';
+import {
+  Dialog,
+  DialogActions,
+  DialogContent,
+  FormControl,
+  Stack,
+  Step,
+  StepContent,
+  Stepper,
+  TextField
+} from '@mui/material';
 import {
   CustomButton,
   LabelWrapper,
@@ -10,6 +20,7 @@ import { BreadCrumb, Page } from 'components/layout/common';
 import { useIsMobile } from 'hooks';
 import Head from 'next/head';
 import { useEffect, useState } from 'react';
+import { Controller, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { otpAction } from 'redux/actions';
@@ -27,6 +38,11 @@ const defaultInput = {
   gateway: SendOtpGateways[0].value
 };
 
+const defaultValues = {
+  phoneOtp: '',
+  keyOtp: ''
+};
+
 const SendOtp = () => {
   const dispatch = useDispatch();
   const isMobile = useIsMobile();
@@ -35,9 +51,15 @@ const SendOtp = () => {
 
   const [step, setStep] = useState(0);
   const [input, setInput] = useState(defaultInput);
+  const [openUnlockOtp, setOpenUnlockOtp] = useState(false);
   const [errors, setErrors] = useState({
     phone: '',
     method: ''
+  });
+
+  const { control, getValues } = useForm({
+    defaultValues,
+    mode: 'onBlur'
   });
 
   // Clear redux's store when unmount.
@@ -89,6 +111,83 @@ const SendOtp = () => {
     setStep(0);
   };
 
+  const handleOpenUnlockOtp = () => {
+    setOpenUnlockOtp(true);
+    renderContentUnlockOtp();
+  };
+
+  const handleCloseUnlockOtp = () => {
+    setOpenUnlockOtp(false);
+  };
+
+  const handleUnlockOtp = useDefault => {
+    let params = getValues();
+
+    // set default for filters
+    if (useDefault) {
+      params = { ...defaultValues };
+      reset(params);
+    }
+
+    if (!useDefault) {
+      let builtParams = {
+        ...params,
+        phoneOtp: params.phoneOtp,
+        keyOtp: params.keyOtp
+      };
+
+      //call api
+      setOpenFilter(false);
+    }
+  };
+
+  const renderContentUnlockOtp = () => {
+    return (
+      <Dialog
+        fullWidth={isMobile ? false : true}
+        fullScreen={isMobile ? true : false}
+        scroll="body"
+        open={openUnlockOtp}
+        onClose={handleCloseUnlockOtp}
+        onBackdropClick={false}
+      >
+        <DialogContent sx={{ maxHeight: 450 }}>
+          <FormControl sx={defaultSx} margin="normal">
+            <Controller
+              name="phoneOtp"
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  label="Số điện thoại"
+                  size={defaultSize}
+                />
+              )}
+            />
+
+            <Controller
+              name="keyOtp"
+              control={control}
+              render={({ field }) => (
+                <TextField {...field} label="Key mở khóa" size={defaultSize} />
+              )}
+            />
+          </FormControl>
+        </DialogContent>
+        <DialogActions sx={{ justifyContent: 'center' }}>
+          <CustomButton
+            content="<Mở khóa"
+            width={defaultSx.width}
+            onClick={() => {
+              handleUnlockOtp(false);
+            }}
+            sx={{ borderRadius: '24px' }}
+          />
+        </DialogActions>
+      </Dialog>
+    );
+  };
+
   return (
     <>
       <Head>
@@ -97,11 +196,18 @@ const SendOtp = () => {
 
       <Page BreadcrumbRender={<BreadCrumb options={BC_data} />}>
         <Stack spacing={2}>
-          <CustomButton
-            content="Nhập lại thông tin"
-            sx={buttonSx}
-            onClick={handleReset}
-          />
+          <Stack direction="row" spacing={2}>
+            <CustomButton
+              content="Nhập lại thông tin"
+              sx={buttonSx}
+              onClick={handleReset}
+            />
+            <CustomButton
+              content="Mở khóa otp"
+              sx={buttonSx}
+              onClick={() => handleOpenUnlockOtp()}
+            />
+          </Stack>
           <Stepper activeStep={step} orientation="vertical">
             <Step>
               <CustomStepLabel content="Nhập thông tin số điện thoại" />
