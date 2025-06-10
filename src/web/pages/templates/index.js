@@ -70,7 +70,7 @@ export default function Templates() {
       const params = parse(location.hash);
 
       reset(params);
-      onGetTemplates(params, +params.offset, defaultLimit);
+      onGetTemplates(params, params.offset, defaultLimit);
     }
   }, []);
 
