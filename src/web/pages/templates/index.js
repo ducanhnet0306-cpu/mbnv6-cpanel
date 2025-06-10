@@ -24,9 +24,11 @@ import { toast } from 'react-toastify';
 import { templateAction } from 'redux/actions';
 import { MSG_TYPES, websites } from 'utils';
 
-const defaultLimit = 20;
+const defaultLimit = 50;
 const defaultSx = { width: 250 };
 const defaultSize = 'small';
+
+const updatedWebsites = [...websites, { label: 'Vieclam.net', value: 3 }];
 
 const BC_data = [{ label: 'Danh sách template' }];
 
@@ -38,7 +40,7 @@ const Sorts = [
 ];
 
 const defaultValues = {
-  site_id: websites[0].value,
+  site_id: updatedWebsites[0].value,
   keyword: '',
   sort: Sorts[0].value
 };
@@ -48,7 +50,9 @@ export default function Templates() {
   const dispatch = useDispatch();
   const isMobile = useIsMobile();
 
-  const { getTemplates, deleteTemplate } = useSelector(s => s.template);
+  const { getTemplates, deleteTemplate, getTotalTemplates } = useSelector(
+    s => s.template
+  );
 
   const [openConfirm, setOpenConfirm] = useState(false);
   const [idToDelete, setIdToDelete] = useState(null);
@@ -66,7 +70,7 @@ export default function Templates() {
       const params = parse(location.hash);
 
       reset(params);
-      onGetTemplates(params, params.offset, defaultLimit);
+      onGetTemplates(params, +params.offset, defaultLimit);
     }
   }, []);
 
@@ -90,26 +94,34 @@ export default function Templates() {
     }
   }, [deleteTemplate.message]);
 
-  const onGetTemplates = (values, offset = 0, limit = defaultLimit) => {
+  const onGetTemplates = (
+    values,
+    offset = 0,
+    limit = defaultLimit,
+    isPageChange
+  ) => {
     const requestBody = {
       ...values,
       keyword: values.keyword.trim(),
-      offset,
+      offset: +offset,
       limit
     };
     router.push('#' + stringify(requestBody), undefined, { shallow: true });
     dispatch(templateAction.getTemplates.request(requestBody));
+    if (!isPageChange) {
+      dispatch(templateAction.getTotalTemplates.request(requestBody));
+    }
   };
 
   const onPageChange = page => {
     let offset = (page - 1) * defaultLimit;
     setValue('offset', offset);
-    onGetTemplates(getValues(), offset, defaultLimit);
+    onGetTemplates(getValues(), offset, defaultLimit, true);
   };
 
   const onSubmit = values => {
     setValue('offset', 0);
-    onGetTemplates(values, 0, defaultLimit);
+    onGetTemplates(values, 0, defaultLimit, false);
   };
 
   const onDelete = id => {
@@ -133,7 +145,6 @@ export default function Templates() {
     { id: 'code', label: 'Mã', minWidth: 60 },
     { id: 'name', label: 'Tên', minWidth: 150 },
     { id: 'subject', label: 'Tiêu đề', minWidth: 200 },
-    { id: 'body', label: 'Nội dung', minWidth: 200 },
     {
       id: 'fn',
       label: 'Thao tác',
@@ -159,7 +170,7 @@ export default function Templates() {
   return (
     <>
       <Head>
-        <title>Danh sách mã thưởng của tôi</title>
+        <title>Danh sách template</title>
       </Head>
 
       <BackdropLoading loading={getLoading()} />
@@ -171,7 +182,7 @@ export default function Templates() {
               <SelectFilter
                 sx={defaultSx}
                 size={defaultSize}
-                dataSource={websites}
+                dataSource={updatedWebsites}
                 label="Trang"
                 onChange={v => setValue('site_id', v)}
                 value={watch('site_id')}
@@ -227,8 +238,8 @@ export default function Templates() {
             columns={columns}
             rows={getTemplates.templates}
             limit={defaultLimit}
-            count={1} // Hiện tại k có phân trang.
-            page={1}
+            page={1 + Math.floor(watch('offset') / defaultLimit)}
+            count={Math.ceil(getTotalTemplates.total / defaultLimit)}
             onPageChange={onPageChange}
           />
         </Box>
