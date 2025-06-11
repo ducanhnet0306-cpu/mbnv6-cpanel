@@ -39,8 +39,8 @@ const ManageTransfer = () => {
   };
   const handleManageTransfer = async () => {
     const resp = await userServices.changeManageMulti({
-      from_manage_by: formUserId.toString(),
-      to_manage_by: toUserId.toString()
+      from_manage_by: getUserNameById(formUserId),
+      to_manage_by: getUserNameById(toUserId)
     });
     if (resp.success) {
       toast.success('Đã chuyển NVCS thành công');
