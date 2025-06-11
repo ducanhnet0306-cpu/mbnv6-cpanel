@@ -11,7 +11,8 @@ export const initialState = {
   addCpanel: { ...apiState },
   getCpanel: { ...apiState },
   putCpanel: { ...apiState },
-  checkPhone: { ...apiState }
+  checkPhone: { ...apiState },
+  manageTransfer: { ...apiState }
 };
 
 function userCpanelReducer(state = initialState, action) {
@@ -209,6 +210,34 @@ function userCpanelReducer(state = initialState, action) {
         checkPhone: {
           ...apiState,
           message: { type: MSG_TYPES.ERROR, message: error.message }
+        }
+      };
+    }
+
+    case userCpanelAction.manageTransfer.REQUEST: {
+      return {
+        ...state,
+        manageTransfer: { ...apiState, loading: true }
+      };
+    }
+
+    case userCpanelAction.manageTransfer.SUCCESS: {
+      return {
+        ...state,
+        manageTransfer: { ...apiState, result: response, loading: false }
+      };
+    }
+
+    case userCpanelAction.manageTransfer.FAILURE: {
+      return {
+        ...state,
+        manageTransfer: {
+          ...apiState,
+          message: {
+            type: MSG_TYPES.ERROR,
+            message: error.message,
+            loading: false
+          }
         }
       };
     }
