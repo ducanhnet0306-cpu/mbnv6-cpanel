@@ -48,5 +48,10 @@ export const classifiedServices = {
   getClassifiedsRecruitmentNews: p =>
     usePrivateApi().get(
       `cpanel/classifieds/wait-for-review-job?${stringify(p)}`
-    )
+    ),
+
+  getClassifiedItems: p =>
+    usePrivateApi().get(`cpanel/classifieds/classified-items?${stringify(p)}`),
+  getClassifiedTotal: p =>
+    usePrivateApi().get(`cpanel/classifieds/classified-total?${stringify(p)}`)
 };
