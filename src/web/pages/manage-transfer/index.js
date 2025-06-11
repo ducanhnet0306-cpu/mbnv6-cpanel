@@ -39,8 +39,8 @@ const ManageTransfer = () => {
   };
   const handleManageTransfer = async () => {
     const resp = await userCpanelServices.manageTransfer({
-      from_managed_user_id: formUserId,
-      to_managed_user_id: toUserId
+      from_user_id: formUserId,
+      to_user_id: toUserId
     });
 
     if (resp.success) {
