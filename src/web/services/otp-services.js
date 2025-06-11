@@ -9,5 +9,6 @@ export const otpServices = {
   verifyOtp: p => usePublicApi().post('otps/verify', p),
   getOtp: p => usePrivateApi().get('otps?phone=' + p.phone),
   cpanelSendOtp: p => usePrivateApi().post('otps/cpanel-send', p),
-  phoneValid: p => usePrivateApi().post('otps/phone-valid', p)
+  phoneValid: p => usePrivateApi().post('otps/phone-valid', p),
+  unlockOtp: p => usePrivateApi().put('otps/unlock', p)
 };

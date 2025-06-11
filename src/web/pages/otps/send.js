@@ -1,4 +1,13 @@
-import { Stack, Step, StepContent, Stepper } from '@mui/material';
+import {
+  Dialog,
+  DialogActions,
+  DialogContent,
+  Stack,
+  Step,
+  StepContent,
+  Stepper,
+  TextField
+} from '@mui/material';
 import {
   CustomButton,
   LabelWrapper,
@@ -10,6 +19,7 @@ import { BreadCrumb, Page } from 'components/layout/common';
 import { useIsMobile } from 'hooks';
 import Head from 'next/head';
 import { useEffect, useState } from 'react';
+import { Controller, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { otpAction } from 'redux/actions';
@@ -27,17 +37,28 @@ const defaultInput = {
   gateway: SendOtpGateways[0].value
 };
 
+const defaultValues = {
+  phoneOtp: '',
+  keyOtp: ''
+};
+
 const SendOtp = () => {
   const dispatch = useDispatch();
   const isMobile = useIsMobile();
 
-  const { cpanelSendOtp, phoneValid } = useSelector(s => s.otp);
+  const { cpanelSendOtp, phoneValid, unlockOtp } = useSelector(s => s.otp);
 
   const [step, setStep] = useState(0);
   const [input, setInput] = useState(defaultInput);
+  const [openUnlockOtp, setOpenUnlockOtp] = useState(false);
   const [errors, setErrors] = useState({
     phone: '',
     method: ''
+  });
+
+  const { control, getValues, reset } = useForm({
+    defaultValues,
+    mode: 'onBlur'
   });
 
   // Clear redux's store when unmount.
@@ -45,6 +66,7 @@ const SendOtp = () => {
     return () => {
       dispatch(otpAction.clearPhoneValid());
       dispatch(otpAction.clearCpanelSendOtp());
+      dispatch(otpAction.clearUnlockOtp());
     };
   }, []);
 
@@ -58,6 +80,13 @@ const SendOtp = () => {
       setStep(1);
     }
   }, [phoneValid]);
+
+  useEffect(() => {
+    const { type, content } = unlockOtp.message;
+    if (content) {
+      toast(content, { type });
+    }
+  }, [unlockOtp]);
 
   useEffect(() => {
     const { type, content } = cpanelSendOtp.message;
@@ -89,6 +118,24 @@ const SendOtp = () => {
     setStep(0);
   };
 
+  const handleOpenUnlockOtp = () => {
+    setOpenUnlockOtp(true);
+    reset(defaultValues);
+  };
+
+  const handleCloseUnlockOtp = () => {
+    setOpenUnlockOtp(false);
+    reset(defaultValues);
+  };
+
+  const handleUnlockOtp = () => {
+    let data = getValues();
+    dispatch(
+      otpAction.unlockOtp.request({ phone: data.phoneOtp, key: data.keyOtp })
+    );
+    setOpenUnlockOtp(false);
+  };
+
   return (
     <>
       <Head>
@@ -97,11 +144,18 @@ const SendOtp = () => {
 
       <Page BreadcrumbRender={<BreadCrumb options={BC_data} />}>
         <Stack spacing={2}>
-          <CustomButton
-            content="Nhập lại thông tin"
-            sx={buttonSx}
-            onClick={handleReset}
-          />
+          <Stack direction="row" spacing={2}>
+            <CustomButton
+              content="Nhập lại thông tin"
+              sx={buttonSx}
+              onClick={handleReset}
+            />
+            <CustomButton
+              content="Mở khóa otp"
+              sx={buttonSx}
+              onClick={handleOpenUnlockOtp}
+            />
+          </Stack>
           <Stepper activeStep={step} orientation="vertical">
             <Step>
               <CustomStepLabel content="Nhập thông tin số điện thoại" />
@@ -147,7 +201,7 @@ const SendOtp = () => {
                   />
                   <Stack
                     direction="row"
-                    justifyContent={!isMobile ? 'rigth' : 'center'}
+                    justifyContent={!isMobile ? 'right' : 'center'}
                   >
                     <CustomButton
                       loading={cpanelSendOtp.loading}
@@ -160,6 +214,85 @@ const SendOtp = () => {
             </Step>
           </Stepper>
         </Stack>
+
+        {/* Dialog mở khóa otp */}
+        <Dialog
+          fullWidth={false}
+          fullScreen={isMobile}
+          scroll="body"
+          open={openUnlockOtp}
+          onClose={handleCloseUnlockOtp}
+          maxWidth="sm"
+          PaperProps={{
+            sx: {
+              width: isMobile ? '100%' : '480px',
+              maxWidth: isMobile ? '100%' : '480px'
+            }
+          }}
+        >
+          <DialogContent
+            sx={{
+              maxHeight: 450,
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+              minHeight: 97,
+              padding: '24px 24px 8px 24px'
+            }}
+          >
+            <Stack
+              direction={isMobile ? 'column' : 'row'}
+              spacing={2}
+              sx={{ width: '100%', maxWidth: 400 }}
+            >
+              <Controller
+                name="phoneOtp"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    label="Số điện thoại"
+                    size={defaultSize}
+                    fullWidth
+                  />
+                )}
+              />
+
+              <Controller
+                name="keyOtp"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    label="Key mở khóa"
+                    size={defaultSize}
+                    fullWidth
+                  />
+                )}
+              />
+            </Stack>
+          </DialogContent>
+          <DialogActions
+            sx={{
+              justifyContent: 'center',
+              paddingTop: '8px',
+              paddingBottom: '24px'
+            }}
+          >
+            <Stack direction="row" spacing={2}>
+              <CustomButton
+                content="Mở khóa"
+                sx={{ minWidth: '120px' }}
+                onClick={handleUnlockOtp}
+              />
+              <CustomButton
+                content="Đóng"
+                sx={{ minWidth: '120px' }}
+                onClick={handleCloseUnlockOtp}
+              />
+            </Stack>
+          </DialogActions>
+        </Dialog>
       </Page>
     </>
   );
