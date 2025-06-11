@@ -28,6 +28,8 @@ const defaultLimit = 50;
 const defaultSx = { width: 250 };
 const defaultSize = 'small';
 
+const updatedWebsites = [...websites, { label: 'Vieclam.net', value: 3 }];
+
 const BC_data = [{ label: 'Danh sách template' }];
 
 const Sorts = [
@@ -38,7 +40,7 @@ const Sorts = [
 ];
 
 const defaultValues = {
-  site_id: websites[0].value,
+  site_id: updatedWebsites[0].value,
   keyword: '',
   sort: Sorts[0].value
 };
@@ -180,7 +182,7 @@ export default function Templates() {
               <SelectFilter
                 sx={defaultSx}
                 size={defaultSize}
-                dataSource={websites}
+                dataSource={updatedWebsites}
                 label="Trang"
                 onChange={v => setValue('site_id', v)}
                 value={watch('site_id')}

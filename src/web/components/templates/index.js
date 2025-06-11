@@ -30,6 +30,7 @@ const defaultSize = 'small';
 const defaultSpacing = 2;
 const defaultSx = { width: '100%', background: 'white' };
 const largeInputWidth = '500px';
+const updatedWebsites = [...websites, { label: 'Vieclam.net', value: 3 }];
 
 const site_id = +(process.env.SITE_ID || 1);
 
@@ -198,7 +199,7 @@ export const Template = ({ isAdd }) => {
             <SelectFilter
               sx={defaultSx}
               size={defaultSize}
-              dataSource={websites}
+              dataSource={updatedWebsites}
               label="Trang"
               onChange={v => setValue('site_id', v)}
               value={watch('site_id')}

@@ -89,8 +89,7 @@ export const InputTypeDataSouce = [
 
 export const websites = [
   { label: 'Muaban.net', value: 1 },
-  { label: 'Mogi.vn', value: 2 },
-  { label: 'Vieclam.net', value: 3 }
+  { label: 'Mogi.vn', value: 2 }
 ];
 
 export const Statuses = [
