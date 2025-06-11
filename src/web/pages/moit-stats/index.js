@@ -30,7 +30,11 @@ const defaultSx = { width: 300, background: 'white' };
 const defaultSize = 'small';
 
 const firstDayInYear = new Date(new Date().getFullYear(), 0, 1);
-const siteOptions = [{ label: '...', value: 0 }, ...websites];
+const siteOptions = [
+  { label: '...', value: 0 },
+  ...websites,
+  { label: 'Vieclam.net', value: 3 }
+];
 
 const defaultRangeDate = {
   error: false,

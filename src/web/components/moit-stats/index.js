@@ -19,6 +19,7 @@ import * as yup from 'yup';
 const defaultSx = { width: '100%', background: 'white' };
 const defaultSize = 'small';
 const defaultSpacing = 2;
+const updatedWebsites = [...websites, { label: 'Vieclam.net', value: 3 }];
 
 const schema = yup
   .object({
@@ -155,7 +156,7 @@ const MoitStat = ({ isAdd }) => {
                   {...field}
                   label="Website"
                   value={watch('site_id')}
-                  dataSource={websites}
+                  dataSource={updatedWebsites}
                   error={!!errors.site_id}
                   errorMessage={errors.site_id?.message}
                   size={defaultSize}
