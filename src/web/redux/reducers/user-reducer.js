@@ -13,6 +13,7 @@ const apiState = { loading: false, message: { ...DEFAULT_MSG }, result: null };
 const initialState = {
   getStatisticTransactionListing: { ...apiState },
   getStatisticDebtListing: { ...apiState },
+  changeManageMulti: { ...apiState },
 
   isFirstLoad: true,
   isReload: false,
@@ -1260,6 +1261,34 @@ function userReducer(state = initialState, action) {
           message: { type: MSG_TYPES.ERROR, content: error?.message }
         }
       };
+
+    case userAction.changeManageMulti.REQUEST: {
+      return {
+        ...state,
+        changeManageMulti: { ...apiState, loading: true }
+      };
+    }
+
+    case userAction.changeManageMulti.SUCCESS: {
+      return {
+        ...state,
+        changeManageMulti: { ...apiState, result: response, loading: false }
+      };
+    }
+
+    case userAction.changeManageMulti.FAILURE: {
+      return {
+        ...state,
+        changeManageMulti: {
+          ...apiState,
+          message: {
+            type: MSG_TYPES.ERROR,
+            message: error.message,
+            loading: false
+          }
+        }
+      };
+    }
 
     // Clean message of update user cpanel crm role.
     case userAction.CLEAN_UPDATE_CPANEL_CRM_ROLE_MESSAGE:

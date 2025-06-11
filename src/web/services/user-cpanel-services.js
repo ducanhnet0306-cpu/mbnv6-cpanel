@@ -13,6 +13,5 @@ export const userCpanelServices = {
   getCpanel: p => usePrivateApi().get('usercpanels/' + p.user_id),
   putCpanel: p => usePrivateApi().put('usercpanels/' + p.user_id, p),
   checkPhone: p =>
-    usePrivateApi().get('users/by-phone?is_check_cpanel=true&phone=' + p.phone),
-  manageTransfer: p => usePrivateApi().put('usercpanels/manage-transfer', p)
+    usePrivateApi().get('users/by-phone?is_check_cpanel=true&phone=' + p.phone)
 };

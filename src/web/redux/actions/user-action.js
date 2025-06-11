@@ -133,6 +133,11 @@ export const userAction = {
   updateLockState: {
     ...createRequestTypes('USER_UPDATE_LOCK_STATE')
   },
+
+  changeManageMulti: {
+    ...createRequestTypes('USER_CHANGE_MANAGE_MULTI')
+  },
+
   CLEAR_UPDATE_LOCK_STATE_MSG: 'USER_CLEAR_UPDATE_LOCK_STATE_MSG',
   clearUpdateLockStateMsg: () => action(userAction.CLEAR_UPDATE_LOCK_STATE_MSG),
   updateUserCpanelCrmRole: {
@@ -185,7 +190,8 @@ export const userAction = {
         saga.watchGetStatisticDebtListing,
         saga.watchPhoneValid,
         saga.watchUpdateLockState,
-        saga.watchUpdateUserCpanelCrmRole
+        saga.watchUpdateUserCpanelCrmRole,
+        saga.watchChangeManageMulti
       ];
       yield utilAction.watchAll(items);
     },
@@ -332,6 +338,9 @@ export const userAction = {
         userAction.updateUserCpanelCrmRole.REQUEST,
         updateUserCpanelCrmRole
       );
+    },
+    *watchChangeManageMulti() {
+      yield takeEvery(userAction.changeManageMulti.REQUEST, changeManageMulti);
     }
   }
 };
@@ -534,4 +543,9 @@ const updateLockState = utilAction.bind(
 const updateUserCpanelCrmRole = utilAction.bind(
   userAction.updateUserCpanelCrmRole,
   userServices.updateUserCpanelCrmRole
+);
+
+const changeManageMulti = utilAction.bind(
+  userAction.changeManageMulti,
+  userServices.changeManageMulti
 );

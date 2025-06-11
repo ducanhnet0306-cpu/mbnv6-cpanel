@@ -16,7 +16,7 @@ import { useIsMobile } from 'hooks';
 import { useState } from 'react';
 import { useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
-import { userCpanelServices } from 'services';
+import { userServices } from 'services';
 import Head from 'next/head';
 
 const BC_data = [{ label: 'Chuyển chăm sóc hàng loạt' }];
@@ -25,7 +25,7 @@ const defaultSx = { width: 300, background: 'white' };
 
 const ManageTransfer = () => {
   const { compactCpanels } = useSelector(state => state.user);
-  const { manageTransfer } = useSelector(x => x.userCpanel);
+  const { changeManageMulti } = useSelector(x => x.user);
 
   const [formUserId, setFormUserId] = useState(null);
   const [toUserId, setToUserId] = useState(null);
@@ -38,17 +38,16 @@ const ManageTransfer = () => {
     callback(value);
   };
   const handleManageTransfer = async () => {
-    const resp = await userCpanelServices.manageTransfer({
-      from_user_id: formUserId,
-      to_user_id: toUserId
+    const resp = await userServices.changeManageMulti({
+      from_manage_by: formUserId.toString(),
+      to_manage_by: toUserId.toString()
     });
-
     if (resp.success) {
       toast.success('Đã chuyển NVCS thành công');
       onResetUsersId();
       setIsConfirmPopup(false);
     } else {
-      toast.error(resp.error?.message);
+      toast.error(resp.response?.message);
       setIsConfirmPopup(false);
     }
   };
@@ -68,7 +67,7 @@ const ManageTransfer = () => {
         <title>Chuyển chăm sóc hàng loạt</title>
       </Head>
       <Page BreadcrumbRender={<BreadCrumb options={BC_data} />}>
-        <BackdropLoading loading={manageTransfer.loading} />
+        <BackdropLoading loading={changeManageMulti.loading} />
         <Stack
           direction={'column'}
           spacing={{ xs: 1, sm: 2, md: 2 }}

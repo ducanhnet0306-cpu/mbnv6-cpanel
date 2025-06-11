@@ -18,9 +18,6 @@ export const userCpanelAction = {
     type: 'USER_CPANEL_SET_STEP',
     run: p => ({ p, type: userCpanelAction.setStep.type })
   },
-  manageTransfer: {
-    ...createRequestTypes('USER_CPANEL_MOVE_ALL_MANAGED_USER')
-  },
 
   // Saga watchers.
   saga: {
@@ -33,8 +30,7 @@ export const userCpanelAction = {
         saga.watchAddCpanel,
         saga.watchGetCpanel,
         saga.watchPutCpanel,
-        saga.watchCheckPhone,
-        saga.watchManageTransfer
+        saga.watchCheckPhone
       ];
 
       yield utilAction.watchAll(items);
@@ -63,9 +59,6 @@ export const userCpanelAction = {
     },
     *watchCheckPhone() {
       yield takeEvery(userCpanelAction.checkPhone.REQUEST, checkPhone);
-    },
-    *watchManageTransfer() {
-      yield takeEvery(userCpanelAction.manageTransfer.REQUEST, manageTransfer);
     }
   }
 };
@@ -103,9 +96,4 @@ const putCpanel = utilAction.bind(
 const checkPhone = utilAction.bind(
   userCpanelAction.checkPhone,
   userCpanelServices.checkPhone
-);
-
-const manageTransfer = utilAction.bind(
-  userCpanelAction.manageTransfer,
-  userCpanelServices.manageTransfer
 );
