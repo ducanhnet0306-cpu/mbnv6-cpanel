@@ -1,11 +1,12 @@
 import { templateAction } from 'redux/actions';
-import { addIndex, DEFAULT_MSG, MSG_TYPES } from 'utils';
+import { DEFAULT_MSG, MSG_TYPES } from 'utils';
 
 const initialState = {
   getTemplates: { templates: [], loading: false, message: { ...DEFAULT_MSG } },
   deleteTemplate: { loading: false, message: { ...DEFAULT_MSG } },
   getTemplate: { loading: false, template: null, message: { ...DEFAULT_MSG } },
-  modifyTemplate: { loading: false, message: { ...DEFAULT_MSG } }
+  modifyTemplate: { loading: false, message: { ...DEFAULT_MSG } },
+  getTotalTemplates: { total: 0, loading: false }
 };
 
 function templateReducer(state = initialState, action) {
@@ -24,13 +25,17 @@ function templateReducer(state = initialState, action) {
       };
 
     case templateAction.getTemplates.SUCCESS: {
-      addIndex(response, +p.offset);
+      const { items } = response;
+      const results = items.map((item, index) => ({
+        ...item,
+        index: p.offset + index + 1
+      }));
       return {
         ...state,
         getTemplates: {
           ...state.getTemplates,
           loading: false,
-          templates: response
+          templates: results
         }
       };
     }
@@ -134,6 +139,36 @@ function templateReducer(state = initialState, action) {
           message: { type: MSG_TYPES.ERROR, content: error?.message }
         }
       };
+
+    // GetTotalTemplates.
+    case templateAction.getTotalTemplates.REQUEST: {
+      return {
+        ...state,
+        getTotalTemplates: {
+          ...state.getTotalTemplates
+        },
+        loading: true
+      };
+    }
+
+    case templateAction.getTotalTemplates.SUCCESS: {
+      const { total } = response;
+      return {
+        ...state,
+        getTotalTemplates: {
+          ...state.getTotalTemplates,
+          total: total
+        },
+        loading: false
+      };
+    }
+
+    case templateAction.getTotalTemplates.FAILURE: {
+      return {
+        ...state,
+        loading: false
+      };
+    }
 
     case templateAction.CLEAR_GET_LIST:
       return {
