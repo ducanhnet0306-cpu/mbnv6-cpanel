@@ -1,15 +1,7 @@
-import { Chip, Divider, Stack, Typography } from '@mui/material';
+import { Divider, Stack, Typography } from '@mui/material';
 import { useSelector } from 'react-redux';
 import { resources } from 'resources';
 import styled from 'styled-components';
-
-const EditLink = styled.span`
-  margin-left: auto;
-  color: #084ab9;
-  text-decoration: underline;
-  cursor: pointer;
-  text-underline-offset: 3px;
-`;
 
 const Avatar = styled.img`
   border-radius: 50%;
@@ -28,6 +20,7 @@ const DescriptionWrapper = styled.div`
     color: #000;
     font-size: 16px;
     line-height: 24px;
+    white-space: pre-line;
   }
 `;
 
@@ -38,7 +31,7 @@ const Description = ({ label, value }) => (
   </DescriptionWrapper>
 );
 
-const ViewOrgInfo = ({ data, onEdit }) => {
+const ViewOrgInfo = ({ data }) => {
   const { jobConfig } = useSelector(s => s.common);
 
   const { org } = data;
@@ -54,22 +47,6 @@ const ViewOrgInfo = ({ data, onEdit }) => {
 
   return (
     <Stack spacing={2}>
-      <Stack direction="row">
-        <Typography variant="h5" sx={{ fontWeight: 700 }}>
-          Thông tin doanh nghiệp
-        </Typography>
-        <EditLink onClick={onEdit}>Duyệt lại</EditLink>
-      </Stack>
-
-      <Stack direction="row" spacing={2}>
-        <Chip label={org.org_type_display} color="primary" size="small" />
-        <Chip
-          label={org.is_from_list ? 'Chọn từ danh sách' : 'Tạo mới'}
-          color="primary"
-          size="small"
-        />
-      </Stack>
-
       <Stack direction="row" spacing={2} alignItems="center">
         <Avatar alt="logo" src={org.logo || resources.icon.defaultOrg} />
         <Stack spacing={0.5}>
@@ -86,7 +63,6 @@ const ViewOrgInfo = ({ data, onEdit }) => {
         <Typography variant="h6" sx={{ fontWeight: 700 }}>
           Giới thiệu về công ty:
         </Typography>
-        <EditLink onClick={onEdit}>Chỉnh sửa</EditLink>
       </Stack>
 
       <Stack direction="row" flexWrap="wrap" columnGap={5} rowGap={2}>

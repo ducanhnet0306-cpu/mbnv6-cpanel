@@ -235,14 +235,15 @@ const ReportRevenues = () => {
         minWidth: 90
       },
       {
-        id: 'convert_rate',
-        label: 'Số chuyển đổi',
+        id: 'org_commission_amount',
+        type: CellTypes.Money,
+        label: 'Xác minh DN',
         align: 'center',
         minWidth: 90
       },
       {
-        id: 'deposit_customers',
-        label: 'Số KH nạp',
+        id: 'convert_rate',
+        label: 'Số chuyển đổi',
         align: 'center',
         minWidth: 90
       },
@@ -275,9 +276,9 @@ const ReportRevenues = () => {
     return [
       { id: 'type', label: '#', minWidth: 90 },
       {
-        id: 'revenues_total',
+        id: 'org_commission_amount_total',
         type: CellTypes.Money,
-        label: 'Tổng nạp',
+        label: 'Xác minh DN',
         align: 'center',
         minWidth: 90
       },
@@ -288,8 +289,16 @@ const ReportRevenues = () => {
         minWidth: 90
       },
       {
-        id: 'deposit_customers',
-        label: 'Tổng KH nạp',
+        id: 'amount_total',
+        type: CellTypes.Money,
+        label: 'Nạp từ NV',
+        align: 'center',
+        minWidth: 90
+      },
+      {
+        id: 'revenues_total',
+        type: CellTypes.Money,
+        label: 'Tổng nạp',
         align: 'center',
         minWidth: 90
       }

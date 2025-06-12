@@ -1,33 +1,123 @@
 import EditOrgInfo from './edit-info';
 import ViewOrgInfo from './view-info';
-import { useEffect, useState } from 'react';
-import { WhiteBox } from '../style';
+import { forwardRef, useEffect, useState } from 'react';
+import { BadgePartner, EditLink, WhiteBox } from '../style';
+import { Chip, Stack, Typography } from '@mui/material';
+import { useSelector } from 'react-redux';
+import { getBlockOrgStatusColor } from '..';
+import { BlockOrgStatusId, OrgStatusId } from 'utils';
 
-/** Chuyển qua form edit khi chưa được Đồng ý duyệt. */
-const isFormEdit = org => !(org.is_rejected === false);
+export const OrgEditType = { newOrg: 1, reSubmit: 2, existedOrg: 3 };
 
-const OrgInfo = ({ rejectErrors = [], data = {}, onSubmit }) => {
-  const [isEdit, setIsEdit] = useState(isFormEdit(data.org));
+const OrgInfo = forwardRef((props, ref) => {
+  const {
+    rejectErrors = [],
+    data = {},
+    onDeleteFile,
+    setDisabledSubmit
+  } = props;
+  const { self } = useSelector(state => state.user);
+
+  const isNewOrg =
+    (!data.org_approved || Object.keys(data.org_approved).length === 0) &&
+    (!data.org_old || Object.keys(data.org_old) === 0);
+
+  // Thay đổi org có sẵn hoặc nhiều user submit trùng DN khi chưa có org.
+  const isChangeExistedOrg =
+    data.org_approved && Object.keys(data.org_approved).length > 0;
+
+  // Sửa DN khi chưa được duyệt (khi chưa có org).
+  const isReSubmit =
+    data.org && data.org_old && Object.keys(data.org_old).length > 0;
+
+  const getEditType = () => {
+    if (isNewOrg) return OrgEditType.newOrg;
+
+    if (isReSubmit) return OrgEditType.reSubmit;
+
+    if (isChangeExistedOrg) return OrgEditType.existedOrg;
+
+    return null;
+  };
+
+  const checkIsFormEdit = () => {
+    // Nếu đã hủy liên kết thì luôn hiện form view.
+    if (data?.org?.status_id === OrgStatusId.unlinked) {
+      return false;
+    }
+
+    return data.org.status_id === BlockOrgStatusId.wait_to_review;
+  };
+
+  const [isEdit, setIsEdit] = useState(() => checkIsFormEdit(data.org));
+  const [isClickEdit, setIsClickEdit] = useState(false);
 
   useEffect(() => {
     if (data) {
-      setIsEdit(isFormEdit(data.org));
+      setIsEdit(checkIsFormEdit(data.org));
     }
   }, [data]);
 
+  const onEdit = () => {
+    if (!isUnlink) {
+      setIsEdit(true);
+      setDisabledSubmit(false);
+      setIsClickEdit(true);
+    }
+  };
+
+  const statusColor = getBlockOrgStatusColor(data?.org);
+
+  const hasEditRole = self?.is_operator === true;
+
+  const isUnlink = data?.org?.status_id === OrgStatusId.unlinked;
+  const showReviewTextLink = !isEdit && hasEditRole;
+
   return (
     <WhiteBox>
-      {isEdit ? (
-        <EditOrgInfo
-          data={data}
-          onSubmit={onSubmit}
-          rejectErrors={rejectErrors}
-        />
-      ) : (
-        <ViewOrgInfo data={data} onEdit={() => setIsEdit(true)} />
-      )}
+      <Stack spacing={2}>
+        <Stack direction="row" spacing={1} alignItems="center">
+          <Typography variant="h5" sx={{ fontWeight: 700 }}>
+            Thông tin doanh nghiệp
+          </Typography>
+          {data?.org?.is_partner && (
+            <BadgePartner>
+              <span>Đối tác</span>
+            </BadgePartner>
+          )}
+
+          {data?.org?.status_id > 0 && (
+            <Chip
+              label={data.org.status_name}
+              sx={{ backgroundColor: statusColor, color: '#fff' }}
+            />
+          )}
+
+          {showReviewTextLink && (
+            <EditLink onClick={onEdit} isDisabled={isUnlink}>
+              Duyệt lại
+            </EditLink>
+          )}
+        </Stack>
+
+        {isEdit ? (
+          <EditOrgInfo
+            data={data}
+            ref={ref}
+            rejectErrors={rejectErrors}
+            onDeleteFile={onDeleteFile}
+            setDisabledSubmit={setDisabledSubmit}
+            editType={getEditType()}
+            isClickEdit={isClickEdit}
+          />
+        ) : (
+          <ViewOrgInfo data={data} />
+        )}
+      </Stack>
     </WhiteBox>
   );
-};
+});
+
+OrgInfo.displayName = 'OrgInfo';
 
 export default OrgInfo;

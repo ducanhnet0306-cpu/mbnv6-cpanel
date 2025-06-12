@@ -81,6 +81,17 @@ export const classifiedAction = {
 
   getUpHistories: { ...createRequestTypes('CLASSIFIED_GET_UP_HISTORIES') },
 
+  getClassifiedsRecruitmentNews: {
+    ...createRequestTypes('CLASSIFIED_GET_CLASSIFIEDS_RECRUITMENT_NEWS')
+  },
+
+  getClassifiedItems: {
+    ...createRequestTypes('CLASSIFIED_GET_CLASSIFIED_ITEMS')
+  },
+  getClassifiedTotal: {
+    ...createRequestTypes('CLASSIFIED_GET_CLASSIFIED_TOTAL')
+  },
+
   saga: {
     *watchAll() {
       const saga = classifiedAction.saga;
@@ -99,7 +110,10 @@ export const classifiedAction = {
         saga.watchGetServiceHistory,
         saga.watchQueueUpdateClassifiedService,
         saga.watchGetLatestClassifieds,
-        saga.watchGetUpHistories
+        saga.watchGetUpHistories,
+        saga.watchGetClassifiedsRecruitmentNews,
+        saga.watchGetClassifiedItems,
+        saga.watchGetClassifiedTotal
       ];
       yield utilAction.watchAll(items);
     },
@@ -186,6 +200,24 @@ export const classifiedAction = {
     },
     *watchGetUpHistories() {
       yield takeEvery(classifiedAction.getUpHistories.REQUEST, getUpHistories);
+    },
+    *watchGetClassifiedsRecruitmentNews() {
+      yield takeEvery(
+        classifiedAction.getClassifiedsRecruitmentNews.REQUEST,
+        getClassifiedsRecruitmentNews
+      );
+    },
+    *watchGetClassifiedItems() {
+      yield takeEvery(
+        classifiedAction.getClassifiedItems.REQUEST,
+        getClassifiedItems
+      );
+    },
+    *watchGetClassifiedTotal() {
+      yield takeEvery(
+        classifiedAction.getClassifiedTotal.REQUEST,
+        getClassifiedTotal
+      );
     }
   }
 };
@@ -261,4 +293,19 @@ const getLatestClassifieds = utilAction.bind(
 const getUpHistories = utilAction.bind(
   classifiedAction.getUpHistories,
   classifiedServices.getUpHistories
+);
+
+const getClassifiedsRecruitmentNews = utilAction.bind(
+  classifiedAction.getClassifiedsRecruitmentNews,
+  classifiedServices.getClassifiedsRecruitmentNews
+);
+
+const getClassifiedItems = utilAction.bind(
+  classifiedAction.getClassifiedItems,
+  classifiedServices.getClassifiedItems
+);
+
+const getClassifiedTotal = utilAction.bind(
+  classifiedAction.getClassifiedTotal,
+  classifiedServices.getClassifiedTotal
 );

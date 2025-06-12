@@ -135,7 +135,7 @@ const Dashboard = () => {
     dispatch(leadsAction.getStatusStatistics.request());
   }, []);
 
-  const handleClick = (type, statusId, idx = 0) => {
+  const handleClick = (type, statusId, idx = 0, stat_time = '') => {
     if (type == 'warm-up') {
       router.push({
         pathname: '/users',
@@ -154,7 +154,7 @@ const Dashboard = () => {
     } else if (type == 'expired') {
       router.push({
         pathname: '/users',
-        hash: stringify({ expired: true, order: idx - 1 })
+        hash: stringify({ expired: true, order: idx - 1, stat_time })
       });
     } else if (type == 'sales-lead') {
       router.push({
@@ -229,7 +229,8 @@ const Dashboard = () => {
                             handleClick(
                               AccountStatisticInfo[item.stat_type_id],
                               0,
-                              idx
+                              idx,
+                              item.stat_time
                             )
                           }
                         >

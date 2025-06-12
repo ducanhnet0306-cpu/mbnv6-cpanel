@@ -9,6 +9,13 @@ const getClassifiedNotExpired = {
   message: { ...DEFAULT_MSG }
 };
 
+const defaultListData = {
+  total: 0,
+  items: [],
+  page: 0,
+  pageCount: 0,
+  message: { type: null, content: null }
+};
 const initialState = {
   result: {},
   getClassifiedNotExpired,
@@ -39,14 +46,16 @@ const initialState = {
     pageCount: 0,
     message: { type: null, content: null }
   },
-
-  getClassifiedsWaitForReview: {
-    total: 0,
+  getClassifiedItems: {
     items: [],
-    page: 0,
-    pageCount: 0,
+    loading: false,
     message: { type: null, content: null }
   },
+  getClassifiedTotal: {
+    total: 0,
+    loading: false
+  },
+  getClassifiedsWaitForReview: { ...defaultListData },
   getServiceHistory: {
     loading: false,
     total: 0,
@@ -66,7 +75,10 @@ const initialState = {
     message: { type: null, content: null }
   },
   getLatestClassifieds: [],
-  upHistories: {}
+  upHistories: {},
+  getClassifiedsRecruitmentNews: {
+    ...defaultListData
+  }
 };
 
 function classifiedReducer(state = initialState, action) {
@@ -579,6 +591,120 @@ function classifiedReducer(state = initialState, action) {
     }
     case classifiedAction.getUpHistories.SUCCESS: {
       return { ...state, upHistories: resp };
+    }
+    // Tin tuyển dụng
+    case classifiedAction.getClassifiedsRecruitmentNews.REQUEST: {
+      return {
+        ...state,
+        getClassifiedsRecruitmentNews: {
+          ...state.getClassifiedsRecruitmentNews,
+          items: []
+        },
+        loading: true
+      };
+    }
+    case classifiedAction.getClassifiedsRecruitmentNews.SUCCESS: {
+      let items = [];
+      let total = 0;
+      let pageInfo = { page: 0, pageCount: 0 };
+
+      // Api trả về {} khi k có tin chờ duyệt.
+      if (Object.keys(resp).length !== 0) {
+        items = resp.items;
+        total = resp.total;
+        pageInfo = getPageInfo(p.offset, 20, total);
+        addIndex(items, parseInt(p.offset));
+      }
+
+      return {
+        ...state,
+        getClassifiedsRecruitmentNews: {
+          ...state.getClassifiedsRecruitmentNews,
+          items,
+          total,
+          ...pageInfo
+        },
+        loading: false
+      };
+    }
+    case classifiedAction.getClassifiedsRecruitmentNews.FAILURE: {
+      return {
+        ...initialState,
+        open: true,
+        getClassifiedsRecruitmentNews: {
+          ...state.getClassifiedsRecruitmentNews,
+          message: { type: MSG_TYPES.ERROR, content: action.error.message }
+        },
+        loading: false
+      };
+    }
+
+    // GetClassifiedTotal.
+    case classifiedAction.getClassifiedTotal.REQUEST: {
+      return {
+        ...state,
+        getClassifiedTotal: {
+          ...state.getClassifiedTotal
+        },
+        loading: true
+      };
+    }
+
+    case classifiedAction.getClassifiedTotal.SUCCESS: {
+      const { total } = resp;
+      return {
+        ...state,
+        getClassifiedTotal: {
+          ...state.getClassifiedTotal,
+          total: total
+        },
+        loading: false
+      };
+    }
+
+    case classifiedAction.getClassifiedTotal.FAILURE: {
+      return {
+        ...state,
+        loading: false
+      };
+    }
+
+    // GetClassifiedItems.
+    case classifiedAction.getClassifiedItems.REQUEST: {
+      return {
+        ...state,
+        getClassifiedItems: {
+          ...state.getClassifiedItems,
+          message: { ...DEFAULT_MSG }
+        },
+        loading: true
+      };
+    }
+
+    case classifiedAction.getClassifiedItems.SUCCESS: {
+      const { items } = resp;
+      const results = items.map((item, index) => ({
+        ...item,
+        index: p.offset + index + 1
+      }));
+      return {
+        ...state,
+        getClassifiedItems: {
+          ...state.getClassifiedItems,
+          items: results
+        },
+        loading: false
+      };
+    }
+
+    case classifiedAction.getClassifiedItems.FAILURE: {
+      return {
+        ...state,
+        getClassifiedItems: {
+          message: { type: MSG_TYPES.ERROR, content: action.error?.message }
+        },
+        loading: false
+      };
     }
 
     default:

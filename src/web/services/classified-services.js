@@ -27,7 +27,12 @@ export const classifiedServices = {
   getClassifiedErrors: () => usePrivateApi().get('common/classified-errors'),
   getReview: p => usePrivateApi().get(`cpanel/classifieds/${p.id}/review`),
   review: p => usePrivateApi().put(`cpanel/classifieds/${p.id}/review`, p),
-  getNext: () => usePrivateApi().get('cpanel/classifieds/review-next'),
+  getNext: p =>
+    usePrivateApi().get(
+      `cpanel/classifieds/review-next${
+        p?.category_id ? `?${stringify(p)}` : ''
+      }`
+    ),
   updateUpSchedule: p =>
     usePrivateApi().put(`classifieds/${p.id}/up-schedule`, p),
   getServiceHistory: p =>
@@ -39,5 +44,14 @@ export const classifiedServices = {
     usePrivateApi().get(
       `cpanel/classifieds/latest-classifieds?${stringify(p)}`
     ),
-  getUpHistories: p => usePrivateApi().get(`classifieds/${p.id}/up-history`)
+  getUpHistories: p => usePrivateApi().get(`classifieds/${p.id}/up-history`),
+  getClassifiedsRecruitmentNews: p =>
+    usePrivateApi().get(
+      `cpanel/classifieds/wait-for-review-job?${stringify(p)}`
+    ),
+
+  getClassifiedItems: p =>
+    usePrivateApi().get(`cpanel/classifieds/classified-items?${stringify(p)}`),
+  getClassifiedTotal: p =>
+    usePrivateApi().get(`cpanel/classifieds/classified-total?${stringify(p)}`)
 };

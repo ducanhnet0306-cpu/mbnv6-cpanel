@@ -7,6 +7,7 @@ import {
   InputAdornment,
   Stack,
   TextField,
+  Tooltip,
   Typography
 } from '@mui/material';
 import { CustomButton, Radio } from 'components/common';
@@ -19,14 +20,20 @@ import {
   useState
 } from 'react';
 import { useForm } from 'react-hook-form';
-import styled from 'styled-components';
-import { OrgRejectStatuses, ReviewOrgOtherErrMaxLength } from 'utils';
+import styled, { css } from 'styled-components';
+import {
+  OrgRejectStatuses,
+  OrgStatusId,
+  ReviewOrgOtherErrMaxLength
+} from 'utils';
 import CloseIcon from '@mui/icons-material/Close';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { WhiteBox } from './style';
 import { device } from 'styles/break-points';
 import { stringify } from 'query-string';
+import { useSelector } from 'react-redux';
+import { getBlockOrgStatusColor } from '.';
 
 const inputConfig = {
   sx: { width: '100%', maxWidth: '600px', background: 'white' },
@@ -44,6 +51,13 @@ const EditLink = styled.span`
   text-decoration: underline;
   cursor: pointer;
   text-underline-offset: 3px;
+
+  ${props =>
+    props.isDisabled &&
+    css`
+      color: #b1b3b5;
+      cursor: not-allowed;
+    `}
 `;
 
 const FileWrapper = styled.div`
@@ -84,22 +98,6 @@ const StyledBox = styled(WhiteBox)`
   `}
 `;
 
-const getAttachmentStatus = (attachment = {}) => {
-  if (attachment.is_rejected === null || attachment.is_rejected === undefined) {
-    return { color: '#000', bgColor: '#FFE880', value: 'Đang chờ duyệt' };
-  }
-
-  if (attachment.is_rejected === false) {
-    return { color: '#000', bgColor: '#B7EFC3', value: 'Đã được duyệt' };
-  }
-
-  if (attachment.is_rejected === true) {
-    return { color: '#fff', bgColor: 'red', value: 'Từ chối duyệt' };
-  }
-
-  return null;
-};
-
 const defaultValues = {
   files: [],
   is_rejected: '',
@@ -115,12 +113,20 @@ const schema = yup
   .required();
 
 const AttachmentInfo = forwardRef((props, ref) => {
-  const { data = {}, rejectErrors = [], onDeleteFile } = props;
+  const {
+    data = {},
+    rejectErrors = [],
+    onDeleteFile,
+    setDisabledSubmit
+  } = props;
+
+  const { self } = useSelector(state => state.user);
+
+  const hasEditRole = self?.is_operator === true;
 
   const { attachments = {} } = data;
-  const attachmentStatus = getAttachmentStatus(attachments);
 
-  const [disabledReview, setDisabledReview] = useState(false);
+  const [disabledReviewInput, setDisableReviewInput] = useState(false);
 
   const {
     reset,
@@ -139,8 +145,13 @@ const AttachmentInfo = forwardRef((props, ref) => {
   const selectedRejectErrors = watch('error');
   const selectedOtherErrors = selectedRejectErrors[otherErrorId] || [];
 
+  const statusColor = getBlockOrgStatusColor(attachments);
+
+  const isUnlink = attachments.status_id === OrgStatusId.unlinked;
+  const showReviewTextLink = hasEditRole && disabledReviewInput;
+
   useEffect(() => {
-    if (data) {
+    if (data && self?.id > 0) {
       const formData = { ...attachments };
       formData.error = data.audit_error?.error?.attachment || {};
 
@@ -154,11 +165,18 @@ const AttachmentInfo = forwardRef((props, ref) => {
       }
       reset({ ...defaultValues, ...formData, is_rejected });
 
-      // Trạng thái là Duyệt/Từ chối nghĩa là user chưa update thông tin -> disabled input.
-      const isDisabledReview = typeof attachments.is_rejected === 'boolean';
-      setDisabledReview(isDisabledReview);
+      // Check quyền sửa trước.
+      if (!hasEditRole || isUnlink) {
+        setDisableReviewInput(true);
+      } else {
+        // Disable input khi đã có trạng thái duyệt.
+        const isDisabledReview =
+          typeof attachments.is_rejected === 'boolean' ||
+          Object.keys(formData.error).length > 0;
+        setDisableReviewInput(isDisabledReview);
+      }
     }
-  }, [data]);
+  }, [data, self]);
 
   const validateData = async () => {
     if (false === (await trigger())) {
@@ -192,7 +210,10 @@ const AttachmentInfo = forwardRef((props, ref) => {
   };
 
   const onEnableReview = () => {
-    setDisabledReview(false);
+    if (!isUnlink) {
+      setDisableReviewInput(false);
+      setDisabledSubmit(false);
+    }
   };
 
   const onChangeRejectError = (err, checked) => {
@@ -244,45 +265,52 @@ const AttachmentInfo = forwardRef((props, ref) => {
     return `/review-orgs/preview-attachment?${stringify(query)}`;
   };
 
+  const onReviewRadioChange = v => {
+    setValue('is_rejected', v === 'true', { shouldValidate: true });
+    setDisabledSubmit(false);
+  };
+
   return (
     <form onSubmit={e => e.preventDefault()}>
       <Stack direction="row" columnGap={4} rowGap={1} flexWrap="wrap">
         <StyledBox>
           <Stack spacing={2}>
-            <Typography variant="h5" sx={{ fontWeight: 700 }}>
-              Giấy tờ xác thực
-            </Typography>
+            <Stack direction="row" spacing={2} alignItems="center">
+              <Typography variant="h5" sx={{ fontWeight: 700 }}>
+                Giấy tờ xác thực
+              </Typography>
+
+              {attachments.status_id > 0 && (
+                <Chip
+                  label={attachments.status_name}
+                  sx={{ backgroundColor: statusColor, color: '#fff' }}
+                />
+              )}
+            </Stack>
+
             <Stack direction="row" spacing={1} alignItems="center">
               <span style={{ fontWeight: 700 }}>
                 Giấy phép kinh doanh
                 <Asterisk />
               </span>
-              {attachmentStatus && (
-                <Chip
-                  label={attachmentStatus.value}
-                  sx={{
-                    color: attachmentStatus.color,
-                    backgroundColor: attachmentStatus.bgColor
-                  }}
-                  size="small"
-                />
-              )}
             </Stack>
 
             <Stack direction="row" flexWrap="wrap" gap={2}>
               {files?.map((file, index) => (
-                <FileWrapper key={file.id}>
-                  <a href={getPreviewLink(file, index)} target="_blank">
-                    {getFileTitle(file, index)}
-                  </a>
+                <Tooltip key={file.id} title={getFileTitle(file, index)}>
+                  <FileWrapper>
+                    <a href={getPreviewLink(file, index)} target="_blank">
+                      {getFileTitle(file, index)}
+                    </a>
 
-                  {!disabledReview && (
-                    <CloseIcon
-                      className="remove-button"
-                      onClick={() => onClickRemove(file)}
-                    />
-                  )}
-                </FileWrapper>
+                    {!disabledReviewInput && (
+                      <CloseIcon
+                        className="remove-button"
+                        onClick={() => onClickRemove(file)}
+                      />
+                    )}
+                  </FileWrapper>
+                </Tooltip>
               ))}
 
               {files.length > 1 && (
@@ -298,20 +326,18 @@ const AttachmentInfo = forwardRef((props, ref) => {
               <Typography variant="h5" sx={{ fontWeight: 700 }}>
                 Duyệt giấy tờ
               </Typography>
-              {disabledReview && (
-                <EditLink onClick={onEnableReview}>Duyệt lại</EditLink>
+              {showReviewTextLink && (
+                <EditLink onClick={onEnableReview} isDisabled={isUnlink}>
+                  Duyệt lại
+                </EditLink>
               )}
             </Stack>
 
             <div>
               <Radio
-                disabled={disabledReview}
+                disabled={disabledReviewInput}
                 value={watch('is_rejected')}
-                onChange={v =>
-                  setValue('is_rejected', v === 'true', {
-                    shouldValidate: true
-                  })
-                }
+                onChange={onReviewRadioChange}
                 options={OrgRejectStatuses}
                 error={!!errors.is_rejected}
                 errorMessage={errors.is_rejected?.message}
@@ -319,59 +345,70 @@ const AttachmentInfo = forwardRef((props, ref) => {
               />
 
               {is_rejected && (
-                <FormGroup sx={{ marginLeft: 2.5 }}>
-                  {rejectErrors.map(err => (
-                    <Fragment key={err.id}>
-                      <FormControlLabel
-                        sx={formControlLabelSx}
-                        control={
-                          <Checkbox
-                            disabled={disabledReview}
-                            checked={selectedRejectErrors.hasOwnProperty(
-                              err.id
-                            )}
-                            onChange={e =>
-                              onChangeRejectError(err, e.target.checked)
-                            }
-                          />
-                        }
-                        label={err.name}
-                      />
+                <>
+                  <Typography
+                    variant="subtitle1"
+                    sx={{ mt: 1, fontSize: 14, fontWeight: 700 }}
+                  >
+                    Chọn lỗi vi phạm
+                  </Typography>
 
-                      {/* Lỗi vi phạm Khác cần input field chi tiết. */}
-                      {err.is_other && selectedOtherErrors.length > 0 && (
-                        <TextField
-                          label="Nhập lỗi vi phạm"
-                          {...inputConfig}
-                          inputProps={{ maxLength: ReviewOrgOtherErrMaxLength }}
-                          value={selectedOtherErrors[0] || ''}
-                          onChange={e =>
-                            setValue('error', {
-                              ...selectedRejectErrors,
-                              [err.id]: [e.target.value]
-                            })
+                  <FormGroup>
+                    {rejectErrors.map(err => (
+                      <Fragment key={err.id}>
+                        <FormControlLabel
+                          sx={formControlLabelSx}
+                          control={
+                            <Checkbox
+                              disabled={disabledReviewInput}
+                              checked={selectedRejectErrors.hasOwnProperty(
+                                err.id
+                              )}
+                              onChange={e =>
+                                onChangeRejectError(err, e.target.checked)
+                              }
+                            />
                           }
-                          error={!!errors.other_message}
-                          helperText={errors.other_message?.message}
-                          disabled={disabledReview}
-                          InputProps={{
-                            endAdornment: (
-                              <InputAdornment position="end">
-                                {selectedOtherErrors[0]?.length || 0}/
-                                {ReviewOrgOtherErrMaxLength}
-                              </InputAdornment>
-                            )
-                          }}
+                          label={err.name}
                         />
-                      )}
-                    </Fragment>
-                  ))}
-                  {errors.rejected_radio && (
-                    <FormHelperText error>
-                      {errors.rejected_radio.message}
-                    </FormHelperText>
-                  )}
-                </FormGroup>
+
+                        {/* Lỗi vi phạm Khác cần input field chi tiết. */}
+                        {err.is_other && selectedOtherErrors.length > 0 && (
+                          <TextField
+                            label="Nhập lỗi vi phạm"
+                            {...inputConfig}
+                            inputProps={{
+                              maxLength: ReviewOrgOtherErrMaxLength
+                            }}
+                            value={selectedOtherErrors[0] || ''}
+                            onChange={e =>
+                              setValue('error', {
+                                ...selectedRejectErrors,
+                                [err.id]: [e.target.value]
+                              })
+                            }
+                            error={!!errors.other_message}
+                            helperText={errors.other_message?.message}
+                            disabled={disabledReviewInput}
+                            InputProps={{
+                              endAdornment: (
+                                <InputAdornment position="end">
+                                  {selectedOtherErrors[0]?.length || 0}/
+                                  {ReviewOrgOtherErrMaxLength}
+                                </InputAdornment>
+                              )
+                            }}
+                          />
+                        )}
+                      </Fragment>
+                    ))}
+                    {errors.rejected_radio && (
+                      <FormHelperText error>
+                        {errors.rejected_radio.message}
+                      </FormHelperText>
+                    )}
+                  </FormGroup>
+                </>
               )}
             </div>
           </Stack>

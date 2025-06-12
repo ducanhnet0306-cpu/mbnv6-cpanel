@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { parse, stringify } from 'query-string';
 import { useDispatch, useSelector } from 'react-redux';
 import {
@@ -70,6 +70,23 @@ import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
 import FilterButton from 'components/common/filter-button';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import { userServices } from 'services';
+import styled from 'styled-components';
+import { device } from 'styles/break-points';
+
+const TitleCategory = styled(Typography)`
+  display: flex;
+  flex-direction: row;
+  .source {
+    padding-left: 30px;
+  }
+  ${device.down.lg`
+     flex-direction: column;
+     color:gray;
+    .source{
+      padding-left: 0px;
+    }
+  `}
+`;
 
 const defaultSx = {
   width: 300,
@@ -87,9 +104,14 @@ const defaultRangeDate = {
 
 const BC_data = [{ label: 'Danh sách tin' }];
 const BC_WaitForReview_data = [{ label: 'Tin chờ duyệt' }];
+const BC_RecruitmentNews_data = [{ label: 'Tin chờ duyệt việc làm' }];
 const nonService = 2;
 const freeClassified = 3;
 const sourceIdVLN = 3;
+// Case: Viêc làm
+const Jobs = 2;
+// Case: Viêc tìm người
+const JobType = 3;
 
 const schema = yup
   .object({
@@ -189,7 +211,20 @@ const isPostFree = isFree => {
   return isFree ? '(Tin miễn phí)' : '';
 };
 
-const Classified = ({ isClassifiedWaitForReview }) => {
+export const ClassifiedType = {
+  // Tất cả
+  Common: 'common',
+  // Tin tuyển dụng
+  RecruitmentNews: 'recruitment-news',
+  // Tin chờ duyệt
+  WaitForReview: 'wait-for-review'
+};
+
+// Cate việc tìm người
+const isJobType = data =>
+  (data.category_id === Jobs && data.subcategory_id === JobType) || false;
+
+const Classified = ({ classifiedType = ClassifiedType.Common }) => {
   const router = useRouter();
   const dispatch = useDispatch();
   const getUsernameById = useGetUsernameById();
@@ -233,7 +268,8 @@ const Classified = ({ isClassifiedWaitForReview }) => {
     defaultLimit,
     getClassifieds,
     refesh,
-    queueUpdateClassifiedService
+    queueUpdateClassifiedService,
+    getClassifiedsRecruitmentNews
   } = useSelector(state => state.classified);
 
   const {
@@ -241,6 +277,14 @@ const Classified = ({ isClassifiedWaitForReview }) => {
   } = useSelector(state => state.category);
   const { getByPhone } = useSelector(state => state.user);
   let cityItems = cities || [];
+
+  // Ẩn thao tác
+  const hiddenHandle = useMemo(
+    () =>
+      classifiedType == ClassifiedType.RecruitmentNews ||
+      classifiedType == ClassifiedType.WaitForReview,
+    [classifiedType, router]
+  );
 
   useEffect(() => {
     if (rangeDate !== undefined) {
@@ -258,7 +302,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
   }, [refesh]);
 
   useEffect(() => {
-    if (!isClassifiedWaitForReview) {
+    if (classifiedType == ClassifiedType.Common) {
       const paramGetService = { v: 20240402 };
       dispatch(categoryAction.getCategoryConfig.request());
       dispatch(serviceAction.getServices.request(paramGetService));
@@ -309,14 +353,14 @@ const Classified = ({ isClassifiedWaitForReview }) => {
       } else {
         fetchClassifieds(params, params.offset, params.limit);
       }
-    } else if (isClassifiedWaitForReview) {
+    } else if (classifiedType != ClassifiedType.Common) {
       fetchClassifieds();
     } else if (dataFilter) {
       dispatch(classifiedAction.getClassifieds.request(JSON.parse(dataFilter)));
     } else {
       setRangeDate(defaultRangeDate);
     }
-  }, []);
+  }, [classifiedType]);
 
   useEffect(() => {
     if (getClassifieds.message.content) {
@@ -342,6 +386,13 @@ const Classified = ({ isClassifiedWaitForReview }) => {
       toast(content, { type });
     }
   }, [getClassifiedsWaitForReview.message]);
+  // message Tin tuyển dụng
+  useEffect(() => {
+    if (getClassifiedsRecruitmentNews?.message?.content) {
+      const { content, type } = getClassifiedsRecruitmentNews.message;
+      toast(content, { type });
+    }
+  }, [getClassifiedsRecruitmentNews]);
 
   useEffect(() => {
     if (getCategoryConfig) {
@@ -406,8 +457,13 @@ const Classified = ({ isClassifiedWaitForReview }) => {
   const onUpdateService = id =>
     dispatch(classifiedAction.queueUpdateClassifiedService.request({ id }));
 
-  const getClassifiedReviewUrl = id =>
-    `${resources.page.reviewClassified}#id=${id}`;
+  const getClassifiedReviewUrl = id => {
+    let url = `${resources.page.reviewClassified}#id=${id}`;
+    if (classifiedType == ClassifiedType.RecruitmentNews) {
+      url = url + `&type=${classifiedType}`;
+    }
+    return url;
+  };
 
   const getCreator = item =>
     item.created_by !== item.user_id
@@ -456,7 +512,14 @@ const Classified = ({ isClassifiedWaitForReview }) => {
   const getPostedBy = row =>
     row.is_anonymous ? 'Đại lý đăng hộ' : 'Khách đăng';
 
-  const desktopColumns = [
+  const renderSourceName = name =>
+    classified != ClassifiedType ? (
+      <span className="source">Nguồn đăng: {name}</span>
+    ) : (
+      ''
+    );
+
+  const defaultColumnData = [
     { label: 'STT', id: 'index', align: 'center', width: 10 },
     {
       id: 'content',
@@ -480,13 +543,15 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                 </Typography>
               </a>
             </Link>
-
-            <Typography
+            <TitleCategory
               variant="subtitle1"
               sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
             >
-              Chuyên mục: {row.category_name} &gt; {row.subcategory_name}
-            </Typography>
+              <span>
+                Chuyên mục: {row.category_name} &gt; {row.subcategory_name}
+              </span>
+              {renderSourceName(row.source_name)}
+            </TitleCategory>
 
             <Typography
               variant="subtitle1"
@@ -608,7 +673,18 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                     </Typography>
 
                     <Typography variant="subtitle2" color="gray">
-                      Lượt xem: {row.total_views}
+                      Lượt xem: {row.total_views} - Lượt gọi:{' '}
+                      {row.total_call || 0}
+                    </Typography>
+
+                    <Typography variant="subtitle2" color="gray">
+                      {isJobType(row) &&
+                        `Ứng tuyển: ${row.total_applies || 0} - `}
+                      Lượt chat: {row.total_chat || 0}
+                    </Typography>
+
+                    <Typography variant="subtitle2" color="gray">
+                      Tổng lượt liên hệ: {row.total_contacts || 0}
                     </Typography>
 
                     <Typography variant="subtitle2" color="gray">
@@ -699,7 +775,14 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                     </Typography>
 
                     <Typography variant="subtitle2" color="gray">
-                      Lượt xem: {row.total_views}
+                      Lượt xem: {row.total_views} - Lượt gọi:{' '}
+                      {row.total_call || 0}
+                    </Typography>
+
+                    <Typography variant="subtitle2" color="gray">
+                      {isJobType(row) &&
+                        `Ứng tuyển: ${row.total_applies || 0} - `}
+                      Lượt chat: {row.total_chat || 0}
                     </Typography>
 
                     <Typography variant="subtitle2" color="gray">
@@ -725,14 +808,21 @@ const Classified = ({ isClassifiedWaitForReview }) => {
           </>
         );
       }
-    },
-    {
+    }
+  ];
+
+  const lastColumnData = () => {
+    if (hiddenHandle) {
+      return '';
+    }
+    return {
       id: 'function',
       label: 'Thao tác',
       align: 'right',
       minWidth: 70,
       render: (row, index) => {
         const { id } = row;
+
         return (
           <Stack
             direction="column"
@@ -762,10 +852,11 @@ const Classified = ({ isClassifiedWaitForReview }) => {
           </Stack>
         );
       }
-    }
-  ];
+    };
+  };
+  const desktopColumns = [...defaultColumnData, lastColumnData()];
 
-  const mobileTitles = [
+  const defaultDataMobile = [
     {
       id: 'content',
       minWidth: 150,
@@ -815,6 +906,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
         const handleExpandClick = () => {
           setExpanded(!expanded);
         };
+
         return (
           <>
             <div style={{ border: '1px dashed #DADCDF' }} />
@@ -851,9 +943,10 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                   Ngày hiển thị: {formatDateTime(row.publish_at)}
                 </Typography>
 
-                <Typography variant="subtitle1" color="gray">
-                  Chuyên mục: {row.category_name} &gt; {row.subcategory_name}
-                </Typography>
+                <TitleCategory variant="subtitle1" color="gray">
+                  Chuyên mục: {row.category_name} &gt; {row.subcategory_name}{' '}
+                  {renderSourceName(row.source_name)}
+                </TitleCategory>
 
                 <Typography variant="subtitle1" color="gray">
                   Khu vực: {getCityById(row.city_id)} &gt;{' '}
@@ -914,7 +1007,14 @@ const Classified = ({ isClassifiedWaitForReview }) => {
                   </Typography>
 
                   <Typography variant="subtitle1" color="gray">
-                    Lượt xem: {row.total_views}
+                    Lượt xem: {row.total_views} - Lượt gọi:{' '}
+                    {row.total_call || 0}
+                  </Typography>
+
+                  <Typography variant="subtitle1" color="gray">
+                    {isJobType(row) &&
+                      `Ứng tuyển: ${row.total_applies || 0} - `}
+                    Lượt chat: {row.total_chat || 0}
                   </Typography>
 
                   <Typography variant="subtitle1" color="gray">
@@ -937,8 +1037,14 @@ const Classified = ({ isClassifiedWaitForReview }) => {
           </>
         );
       }
-    },
-    {
+    }
+  ];
+
+  const lastColumnDataMobile = () => {
+    if (hiddenHandle) {
+      return '';
+    }
+    return {
       id: 'function',
       minWidth: 150,
       render: (row, index) => {
@@ -967,8 +1073,10 @@ const Classified = ({ isClassifiedWaitForReview }) => {
           </Stack>
         );
       }
-    }
-  ];
+    };
+  };
+
+  const mobileTitles = [...defaultDataMobile, lastColumnDataMobile()];
 
   const onPageChange = page => {
     const offset = (page - 1) * defaultLimit;
@@ -990,7 +1098,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
   };
 
   const fetchClassifieds = (params, offset, limit) => {
-    if (!isClassifiedWaitForReview) {
+    if (classifiedType == ClassifiedType.Common) {
       params.offset = offset;
       params.limit = limit;
 
@@ -1001,11 +1109,22 @@ const Classified = ({ isClassifiedWaitForReview }) => {
       dispatch(classifiedAction.getClassifieds.request(params));
       localStorage.setItem(FilterKeys.Classifieds, JSON.stringify(params));
     } else {
-      dispatch(
-        classifiedAction.getClassifiedsWaitForReview.request({
-          offset: offset ?? 0
-        })
-      );
+      if (classifiedType == ClassifiedType.WaitForReview) {
+        dispatch(
+          classifiedAction.getClassifiedsWaitForReview.request({
+            offset: offset ?? 0
+          })
+        );
+      }
+
+      if (classifiedType == ClassifiedType.RecruitmentNews) {
+        dispatch(
+          classifiedAction.getClassifiedsRecruitmentNews.request({
+            offset: offset ?? 0,
+            limit: 20
+          })
+        );
+      }
     }
   };
 
@@ -1035,9 +1154,16 @@ const Classified = ({ isClassifiedWaitForReview }) => {
     setOpenAdvancedFilter(false);
   };
 
-  const tableItems = isClassifiedWaitForReview
-    ? getClassifiedsWaitForReview
-    : getClassifieds;
+  const tableItems = (() => {
+    if (classifiedType == ClassifiedType.WaitForReview) {
+      return getClassifiedsWaitForReview;
+    }
+
+    if (classifiedType == ClassifiedType.RecruitmentNews) {
+      return getClassifiedsRecruitmentNews;
+    }
+    return getClassifieds;
+  })();
 
   const renderAdvancedFilter = () => (
     <>
@@ -1296,23 +1422,69 @@ const Classified = ({ isClassifiedWaitForReview }) => {
         marginTop: '8px'
       }}
     >
-      Tổng kết quả: {formatOnlyNumber(getClassifieds.total)}
+      Tổng kết quả: {formatOnlyNumber(getClassifiedsWaitForReview.total)}
     </Typography>
   );
 
   const getLoading = () => getClassifiedLoading;
 
+  const getNameBreadCrumb = useCallback(
+    type => {
+      switch (type) {
+        case ClassifiedType.WaitForReview: {
+          return BC_WaitForReview_data;
+        }
+        case ClassifiedType.RecruitmentNews: {
+          return BC_RecruitmentNews_data;
+        }
+        default:
+          return BC_data;
+      }
+    },
+    [classifiedType]
+  );
+
+  const renderTotalRecruitmentNews = () => (
+    <Typography
+      sx={{
+        fontWeight: '600',
+        fontSize: 14,
+        marginTop: '8px'
+      }}
+    >
+      Tổng kết quả: {formatOnlyNumber(getClassifiedsRecruitmentNews.total)}
+    </Typography>
+  );
+
+  const renderFilterByType = type => {
+    if (type == ClassifiedType.WaitForReview) {
+      return renderWaitForReviewFilter();
+    }
+    if (type == ClassifiedType.RecruitmentNews) {
+      return renderTotalRecruitmentNews();
+    }
+    return renderClassifiedManagementFilter();
+  };
+
+  const getTotalTable = type => {
+    switch (type) {
+      case ClassifiedType.WaitForReview: {
+        return getClassifiedsWaitForReview.total;
+      }
+      case ClassifiedType.RecruitmentNews: {
+        return getClassifiedsRecruitmentNews.total;
+      }
+      default:
+        return getClassifieds.total;
+    }
+  };
   return (
     <Page
       BreadcrumbRender={
-        <BreadCrumb
-          options={isClassifiedWaitForReview ? BC_WaitForReview_data : BC_data}
-        />
+        <BreadCrumb options={getNameBreadCrumb(classifiedType)} />
       }
     >
-      {isClassifiedWaitForReview
-        ? renderWaitForReviewFilter()
-        : renderClassifiedManagementFilter()}
+      {renderFilterByType(classifiedType)}
 
       <BackdropLoading loading={getLoading()} />
 
@@ -1328,7 +1500,7 @@ const Classified = ({ isClassifiedWaitForReview }) => {
             page={tableItems.page}
             count={tableItems.pageCount}
             onPageChange={onPageChange}
-            total={getClassifieds.total}
+            total={getTotalTable(classifiedType)}
           />
         </Box>
       ) : (

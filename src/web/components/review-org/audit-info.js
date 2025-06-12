@@ -1,9 +1,13 @@
-import { Stack, Typography } from '@mui/material';
+import { Checkbox, FormControlLabel, Stack, Typography } from '@mui/material';
 import { CustomButton } from 'components/common';
 import styled from 'styled-components';
 import ArrowForwardIosIcon from '@mui/icons-material/ArrowForwardIos';
 import { WhiteBox } from './style';
 import { device } from 'styles/break-points';
+import { useSelector } from 'react-redux';
+import { apiHelper } from 'utils';
+import { orgServices } from 'services';
+import { useEffect, useState } from 'react';
 
 const StyledList = styled.ul`
   display: flex;
@@ -18,7 +22,12 @@ const StyledList = styled.ul`
 const submitBtnSx = {
   background: '#D14200',
   color: '#fff',
-  '&:hover': { background: '#ce744e' }
+  '&:hover': { background: '#ce744e' },
+  '&:disabled': { opacity: 0.4, color: '#fff' },
+  width: {
+    xs: 'auto',
+    lg: '240px'
+  }
 };
 
 const nextBtnSx = {
@@ -39,8 +48,51 @@ const StyledBox = styled(WhiteBox)`
   `}
 `;
 
-const AuditInfo = ({ data, onSubmitReview, onGetNext }) => {
-  const { log = [] } = data;
+const AuditInfo = ({
+  data,
+  onSubmit,
+  onGetNext,
+  disabledSubmit,
+  loadingSubmit,
+  setIsPartner,
+  setDisabledSubmit,
+  isPartner
+}) => {
+  // Dùng _id vì khi hủy liên kết id = 0.
+  const recruiter_id = data?._id;
+  const { self } = useSelector(state => state.user);
+
+  const hasEditRole = self?.is_operator === true;
+
+  const [logs, setLogs] = useState({ log: [], has_more: false });
+
+  useEffect(() => {
+    if (recruiter_id) {
+      getInitLogs();
+    }
+  }, [data?._v]);
+
+  useEffect(() => {
+    if (disabledSubmit && isPartner !== data?.org?.is_partner) {
+      setDisabledSubmit(false);
+    }
+  }, [isPartner]);
+
+  const getInitLogs = async () => {
+    const p = { offset: 0, limit: 5, id: recruiter_id };
+    const { response, success } = await apiHelper(orgServices.getAuditLogs, p);
+    if (success && response) {
+      setLogs({ ...response });
+    }
+  };
+
+  const getAllLogs = async () => {
+    const p = { offset: 0, limit: 0, id: recruiter_id };
+    const { response, success } = await apiHelper(orgServices.getAuditLogs, p);
+    if (success && response) {
+      setLogs({ ...response, has_more: false });
+    }
+  };
 
   return (
     <Stack direction="row" columnGap={4} rowGap={2} flexWrap="wrap">
@@ -51,26 +103,50 @@ const AuditInfo = ({ data, onSubmitReview, onGetNext }) => {
           </Typography>
 
           <StyledList>
-            {log.map((logItem, index) => (
+            {logs.log?.map((logItem, index) => (
               <li key={index}>{logItem}</li>
             ))}
+
+            {logs.has_more && (
+              <CustomButton content="Hiển thị tất cả" onClick={getAllLogs} />
+            )}
           </StyledList>
         </Stack>
       </StyledBox>
 
       <div style={{ alignSelf: 'end' }}>
-        <Stack direction="row" spacing={2}>
-          <CustomButton
-            content="Lưu thông tin"
-            onClick={onSubmitReview}
-            sx={submitBtnSx}
-          />
-          <CustomButton
-            content="Kế tiếp"
-            onClick={onGetNext}
-            endIcon={<ArrowForwardIosIcon />}
-            sx={nextBtnSx}
-          />
+        <Stack spacing={2}>
+          {/* function for admin */}
+          {hasEditRole && (
+            <FormControlLabel
+              control={
+                <Checkbox
+                  onChange={e => setIsPartner(e.target.checked)}
+                  checked={isPartner}
+                  inputProps={{ 'aria-label': 'controlled' }}
+                />
+              }
+              label="Công ty Đối tác"
+            />
+          )}
+
+          {hasEditRole && (
+            <Stack spacing={2} direction="row">
+              <CustomButton
+                content="Lưu thông tin"
+                onClick={onSubmit}
+                sx={submitBtnSx}
+                disabled={disabledSubmit || loadingSubmit}
+                loading={loadingSubmit}
+              />
+              <CustomButton
+                content="Kế tiếp"
+                onClick={onGetNext}
+                endIcon={<ArrowForwardIosIcon />}
+                sx={nextBtnSx}
+              />
+            </Stack>
+          )}
         </Stack>
       </div>
     </Stack>

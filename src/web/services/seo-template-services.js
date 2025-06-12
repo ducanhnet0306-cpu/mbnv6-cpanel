@@ -26,7 +26,9 @@ export const seoTemplateServices = {
   },
 
   getPageInitial: p =>
-    usePrivateApi().get(`templates/page-initial?${stringify(p)}`)
+    usePrivateApi().get(
+      `templates/page-initial?${stringify({ ...p, v: '20240617' })}`
+    )
   // editSeo: p => {
   //   return new Promise(
   //     (resolve, reject) =>
