@@ -3,7 +3,16 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
-  Stack
+  Stack,
+  Typography,
+  Box,
+  Divider,
+  TextField,
+  FormControl,
+  InputLabel,
+  Select,
+  MenuItem,
+  Chip
 } from '@mui/material';
 import {
   BackdropLoading,
@@ -12,131 +21,505 @@ import {
   CustomButton
 } from 'components/common';
 import { BreadCrumb, Page } from 'components/layout/common';
+import { DateTimePicker, LocalizationProvider } from '@mui/lab';
+import AdapterDateFns from '@mui/lab/AdapterDateFns';
 import { useIsMobile } from 'hooks';
-import { useState } from 'react';
+import { useState, useCallback, useMemo } from 'react';
 import { useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { userServices } from 'services';
 import Head from 'next/head';
+import { format } from 'date-fns';
+import { vi } from 'date-fns/locale';
 
-const BC_data = [{ label: 'Chuyển chăm sóc hàng loạt' }];
+const BC_data = [{ label: 'Chuyển Chăm Sóc' }];
 const defaultSize = 'small';
-const defaultSx = { width: 300, background: 'white' };
+const defaultSx = { width: '100%', background: 'white' };
+
+// Hardcoded key
+const Key = 'XACNHAN2025';
+
+const TASK_OPTIONS = [
+  { value: 'mbn', label: 'Chuyển chăm sóc MBN' },
+  { value: 'mogi', label: 'Chuyển chăm sóc Mogi' },
+  { value: 'commission', label: 'Chuyển thụ hưởng' }
+];
 
 const ManageTransfer = () => {
   const { compactCpanels } = useSelector(state => state.user);
-  const { changeManageMulti } = useSelector(x => x.user);
-
-  const [formUserId, setFormUserId] = useState(null);
-  const [toUserId, setToUserId] = useState(null);
+  const { changeManageMulti } = useSelector(state => state.user);
+  const [taskType, setTaskType] = useState('');
+  const [maxLimit, setMaxLimit] = useState('');
+  const [fromUserId, setFromUserId] = useState(null);
+  const [toUserIds, setToUserIds] = useState([]);
+  const [startDate, setStartDate] = useState(null);
+  const [endDate, setEndDate] = useState(null);
   const [isConfirmPopup, setIsConfirmPopup] = useState(false);
+  const [confirmationKey, setConfirmationKey] = useState('');
 
   const isMobile = useIsMobile();
 
-  //--------------------------Functions--------------------------
-  const handleChangeUserId = (value, callback) => {
-    callback(value);
-  };
-  const handleManageTransfer = async () => {
-    const resp = await userServices.changeManageMulti({
-      from_manage_by: getUserNameById(formUserId),
-      to_manage_by: getUserNameById(toUserId)
-    });
-    if (resp.success) {
-      toast.success('Đã chuyển NVCS thành công');
-      onResetUsersId();
-      setIsConfirmPopup(false);
-    } else {
-      toast.error(resp.response?.message);
-      setIsConfirmPopup(false);
+  // Helper functions
+  const getUserById = useCallback(
+    id => {
+      return compactCpanels?.find(user => user.id === id);
+    },
+    [compactCpanels]
+  );
+
+  const getUserNameById = useCallback(
+    id => {
+      const user = getUserById(id);
+      return user?.user_name || '';
+    },
+    [getUserById]
+  );
+
+  const getTaskLabel = useCallback(value => {
+    const task = TASK_OPTIONS.find(opt => opt.value === value);
+    return task?.label || '';
+  }, []);
+
+  // Form validation
+  const isFormValid = useMemo(() => {
+    const basicValid =
+      taskType && fromUserId && toUserIds.length > 0 && maxLimit;
+
+    if (taskType === 'commission') {
+      return basicValid && startDate && endDate;
+    }
+
+    return basicValid;
+  }, [taskType, fromUserId, toUserIds, maxLimit, startDate, endDate]);
+
+  const isConfirmationValid = useMemo(() => {
+    return confirmationKey === Key;
+  }, [confirmationKey]);
+
+  // Generate description
+  const description = useMemo(() => {
+    if (!taskType) return '';
+
+    const task = getTaskLabel(taskType);
+    const fromUser = getUserNameById(fromUserId);
+    const toUsers = toUserIds.map(id => getUserNameById(id)).join(', ');
+
+    let desc = `${task} từ ${fromUser || '[Chưa chọn]'} đến ${
+      toUsers || '[Chưa chọn]'
+    }`;
+
+    if (taskType === 'commission' && startDate && endDate) {
+      const fromDateStr = format(startDate, 'dd/MM/yyyy HH:mm', { locale: vi });
+      const toDateStr = format(endDate, 'dd/MM/yyyy HH:mm', { locale: vi });
+      desc += ` vào thời gian từ ${fromDateStr} đến ${toDateStr}`;
+    }
+
+    return desc;
+  }, [
+    taskType,
+    fromUserId,
+    toUserIds,
+    startDate,
+    endDate,
+    getTaskLabel,
+    getUserNameById
+  ]);
+
+  // Event handlers
+  const handleTaskChange = useCallback(event => {
+    const value = event.target.value;
+    setTaskType(value);
+
+    // Reset date fields if not commission task
+    if (value !== 'commission') {
+      setStartDate(null);
+      setEndDate(null);
+    }
+  }, []);
+
+  const handleToUsersChange = useCallback(event => {
+    const value = event.target.value;
+    setToUserIds(typeof value === 'string' ? value.split(',') : value);
+  }, []);
+
+  const handleOpenConfirmDialog = useCallback(() => {
+    if (!isFormValid) {
+      toast.warning('Vui lòng điền đầy đủ thông tin bắt buộc');
+      return;
+    }
+    setConfirmationKey('');
+    setIsConfirmPopup(true);
+  }, [isFormValid]);
+
+  const handleCloseConfirmDialog = useCallback(() => {
+    setIsConfirmPopup(false);
+    setConfirmationKey('');
+  }, []);
+
+  const handleConfirmTransfer = async () => {
+    if (!isConfirmationValid) {
+      toast.error('Key xác nhận không đúng');
+      return;
+    }
+
+    try {
+      const payload = {
+        [taskType]: true,
+        from_manage_by: getUserNameById(fromUserId),
+        to_manage_by: toUserIds.map(id => getUserNameById(id)).join(','),
+        limit: parseInt(maxLimit)
+      };
+
+      if (taskType === 'commission') {
+        payload.start_date = startDate.toISOString();
+        payload.end_date = endDate.toISOString();
+      }
+
+      const resp = await userServices.changeManageMulti(payload);
+
+      if (resp.success) {
+        toast.success('Thực hiện thành công');
+        handleResetForm();
+        setIsConfirmPopup(false);
+      } else {
+        toast.error(resp.response?.message || 'Có lỗi xảy ra');
+      }
+    } catch (error) {
+      console.error('Transfer error:', error);
+      toast.error('Có lỗi xảy ra khi thực hiện');
     }
   };
-  const onResetUsersId = () => {
-    setFormUserId(null);
-    setToUserId(null);
-  };
 
-  const getUserNameById = id => {
-    const user = compactCpanels.find(x => x.id === id);
-    return user ? user.user_name : '';
-  };
+  const handleResetForm = useCallback(() => {
+    setTaskType('');
+    setMaxLimit('');
+    setFromUserId(null);
+    setToUserIds([]);
+    setStartDate(null);
+    setEndDate(null);
+  }, []);
+
+  const availableToUsers = useMemo(() => {
+    return compactCpanels?.filter(user => user.id !== fromUserId) || [];
+  }, [compactCpanels, fromUserId]);
 
   return (
     <>
       <Head>
-        <title>Chuyển chăm sóc hàng loạt</title>
+        <title>Chuyển Chăm Sóc</title>
       </Head>
+
       <Page BreadcrumbRender={<BreadCrumb options={BC_data} />}>
         <BackdropLoading loading={changeManageMulti.loading} />
-        <Stack
-          direction={'column'}
-          spacing={{ xs: 1, sm: 2, md: 2 }}
-          alignItems="center"
-        >
-          <ComboBox
-            labelAttribute="user_name"
-            valueAttribute="id"
-            label="Từ nhân viên"
-            options={compactCpanels}
-            sx={defaultSx}
-            size={defaultSize}
-            value={formUserId}
-            onChange={v => handleChangeUserId(v, setFormUserId)}
-            getOptionDisabled={option => {
-              // Disable option nếu đã được chọn ở autocomplete kia
-              return toUserId && option.id === toUserId;
-            }}
-          />
 
-          <ComboBox
-            labelAttribute="user_name"
-            valueAttribute="id"
-            label="Đến nhân viên"
-            options={compactCpanels}
-            sx={defaultSx}
-            size={defaultSize}
-            value={toUserId}
-            onChange={v => handleChangeUserId(v, setToUserId)}
-            getOptionDisabled={option => {
-              // Disable option nếu đã được chọn ở autocomplete kia
-              return formUserId && option.id === formUserId;
-            }}
-          />
+        <Box sx={{ maxWidth: 600, margin: '0 auto', padding: 2 }}>
+          <Typography
+            variant="h5"
+            gutterBottom
+            align="center"
+            sx={{ mb: 4, fontWeight: 600 }}
+          >
+            Chuyển Chăm Sóc
+          </Typography>
 
-          <CustomButton
-            content="Xác nhận"
-            onClick={() => setIsConfirmPopup(true)}
-            disabled={!formUserId || !toUserId}
-          />
-        </Stack>
+          <LocalizationProvider dateAdapter={AdapterDateFns} adapterLocale={vi}>
+            <Stack spacing={3}>
+              <FormControl fullWidth size={defaultSize}>
+                <InputLabel>Tác vụ *</InputLabel>
+                <Select
+                  value={taskType}
+                  label="Tác vụ *"
+                  onChange={handleTaskChange}
+                  sx={{
+                    background: 'white',
+                    minHeight: '40px'
+                  }}
+                  MenuProps={{
+                    PaperProps: {
+                      style: {
+                        minWidth: 250
+                      }
+                    }
+                  }}
+                >
+                  {TASK_OPTIONS.map(option => (
+                    <MenuItem key={option.value} value={option.value}>
+                      {option.label}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+
+              <TextField
+                label="Thực hiện tối đa *"
+                type="number"
+                value={maxLimit}
+                onChange={e => setMaxLimit(e.target.value)}
+                size={defaultSize}
+                fullWidth
+                sx={{
+                  background: 'white',
+                  minHeight: '40px',
+                  '& .MuiInputBase-root': {
+                    minHeight: '40px'
+                  }
+                }}
+                inputProps={{ min: 1 }}
+              />
+
+              <ComboBox
+                labelAttribute="user_name"
+                valueAttribute="id"
+                label="Từ nhân viên *"
+                placeholder="Chọn nhân viên"
+                options={compactCpanels || []}
+                sx={{ ...defaultSx, minHeight: '40px' }}
+                size={defaultSize}
+                value={fromUserId}
+                onChange={setFromUserId}
+              />
+
+              <FormControl fullWidth size={defaultSize}>
+                <InputLabel>Đến nhân viên *</InputLabel>
+                <Select
+                  multiple
+                  value={toUserIds}
+                  onChange={handleToUsersChange}
+                  label="Đến nhân viên *"
+                  sx={{
+                    background: 'white',
+                    minHeight: toUserIds.length > 3 ? '80px' : '40px'
+                  }}
+                  MenuProps={{
+                    PaperProps: {
+                      style: {
+                        maxHeight: 300,
+                        width: 400
+                      }
+                    }
+                  }}
+                  renderValue={selected => (
+                    <Box
+                      sx={{
+                        display: 'flex',
+                        flexWrap: 'wrap',
+                        gap: 0.5,
+                        minHeight: '24px'
+                      }}
+                    >
+                      {selected.map(value => (
+                        <Chip
+                          key={value}
+                          label={getUserNameById(value)}
+                          size="small"
+                          sx={{
+                            maxWidth: '120px',
+                            '& .MuiChip-label': {
+                              overflow: 'hidden',
+                              textOverflow: 'ellipsis',
+                              whiteSpace: 'nowrap'
+                            }
+                          }}
+                        />
+                      ))}
+                    </Box>
+                  )}
+                >
+                  {availableToUsers.map(user => (
+                    <MenuItem key={user.id} value={user.id}>
+                      {user.user_name}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+
+              {taskType === 'commission' && (
+                <>
+                  <DateTimePicker
+                    label="Từ ngày *"
+                    value={startDate}
+                    onChange={setStartDate}
+                    renderInput={params => (
+                      <TextField
+                        {...params}
+                        size={defaultSize}
+                        fullWidth
+                        sx={{
+                          background: 'white',
+                          minHeight: '40px',
+                          '& .MuiInputBase-root': {
+                            minHeight: '40px'
+                          }
+                        }}
+                      />
+                    )}
+                  />
+
+                  <DateTimePicker
+                    label="Đến ngày *"
+                    value={endDate}
+                    onChange={setEndDate}
+                    minDateTime={startDate}
+                    renderInput={params => (
+                      <TextField
+                        {...params}
+                        size={defaultSize}
+                        fullWidth
+                        sx={{
+                          background: 'white',
+                          minHeight: '40px',
+                          '& .MuiInputBase-root': {
+                            minHeight: '40px'
+                          }
+                        }}
+                      />
+                    )}
+                  />
+                </>
+              )}
+
+              <Box
+                sx={{
+                  mt: 3,
+                  p: 2,
+                  bgcolor: 'grey.50',
+                  borderRadius: 1,
+                  minHeight: '60px',
+                  display: 'flex',
+                  alignItems: 'center'
+                }}
+              >
+                <Typography
+                  variant="body2"
+                  color="text.secondary"
+                  sx={{
+                    fontStyle: description ? 'normal' : 'italic',
+                    lineHeight: 1.4,
+                    display: '-webkit-box',
+                    WebkitLineClamp: 2,
+                    WebkitBoxOrient: 'vertical',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis'
+                  }}
+                >
+                  <strong>Mô tả:</strong>{' '}
+                  {description ||
+                    'Vui lòng chọn các trường thông tin để xem mô tả'}
+                </Typography>
+              </Box>
+
+              <Stack
+                direction="row"
+                spacing={2}
+                justifyContent="center"
+                sx={{ mt: 2 }}
+              >
+                <CustomButton
+                  content="Thực hiện"
+                  onClick={handleOpenConfirmDialog}
+                  disabled={!isFormValid}
+                  variant="contained"
+                  size="medium"
+                />
+
+                <Button
+                  variant="outlined"
+                  onClick={handleResetForm}
+                  sx={{ textTransform: 'none' }}
+                  size="medium"
+                >
+                  Đặt lại
+                </Button>
+              </Stack>
+            </Stack>
+          </LocalizationProvider>
+        </Box>
       </Page>
 
       <Dialog
         open={isConfirmPopup}
-        onClose={() => setIsConfirmPopup(false)}
-        fullWidth={isMobile ? false : true}
+        onClose={handleCloseConfirmDialog}
+        fullWidth={!isMobile}
+        maxWidth="sm"
+        PaperProps={{
+          sx: { borderRadius: 2 }
+        }}
       >
-        <DialogTitle sx={{ padding: '8px 16px', textAlign: 'center' }}>
-          Xác nhận chuyển NVCS
+        <DialogTitle
+          sx={{
+            padding: '16px 24px 8px',
+            textAlign: 'center',
+            fontWeight: 600
+          }}
+        >
+          Xác nhận thực hiện
         </DialogTitle>
 
-        <DialogContent sx={{ textAlign: 'center' }}>
-          Bạn có chắc chắn Chuyển chăm sóc hàng loạt từ{' '}
-          {getUserNameById(formUserId)} đến {getUserNameById(toUserId)} không?
+        <Divider />
+
+        <DialogContent
+          sx={{
+            padding: '20px 24px'
+          }}
+        >
+          <Typography variant="body1" gutterBottom>
+            Thông tin thực hiện:
+          </Typography>
+
+          <Box sx={{ mt: 2, p: 2, bgcolor: 'grey.50', borderRadius: 1 }}>
+            <Typography
+              variant="body2"
+              color="text.secondary"
+              sx={{
+                lineHeight: 1.5,
+                whiteSpace: 'pre-wrap'
+              }}
+            >
+              {description}
+            </Typography>
+          </Box>
+
+          <TextField
+            label="Nhập key xác nhận *"
+            value={confirmationKey}
+            onChange={e => setConfirmationKey(e.target.value)}
+            fullWidth
+            size="small"
+            sx={{ mt: 3 }}
+            placeholder="Vui lòng nhập key để xác nhận"
+            error={confirmationKey && !isConfirmationValid}
+            helperText={
+              confirmationKey && !isConfirmationValid ? 'Key không đúng' : ''
+            }
+          />
         </DialogContent>
 
-        <DialogActions>
-          <CustomButton
-            content="Chuyển toàn bộ"
-            onClick={handleManageTransfer}
-          />
-          <Button
-            variant="outlined"
-            onClick={() => setIsConfirmPopup(false)}
-            sx={{ fontSize: '14px', textTransform: 'none', height: '34px' }}
-          >
-            Hủy
-          </Button>
+        <Divider />
+
+        <DialogActions
+          sx={{ padding: '12px 24px 20px', justifyContent: 'center' }}
+        >
+          <Stack direction="row" spacing={2}>
+            <CustomButton
+              content="Xác nhận"
+              onClick={handleConfirmTransfer}
+              disabled={!isConfirmationValid}
+              variant="contained"
+              color="primary"
+            />
+            <Button
+              variant="outlined"
+              onClick={handleCloseConfirmDialog}
+              sx={{
+                fontSize: '14px',
+                textTransform: 'none',
+                height: '36px',
+                minWidth: '80px'
+              }}
+            >
+              Hủy bỏ
+            </Button>
+          </Stack>
         </DialogActions>
       </Dialog>
     </>
