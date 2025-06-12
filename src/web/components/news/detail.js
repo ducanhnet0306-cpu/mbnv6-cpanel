@@ -44,7 +44,7 @@ const defaultValues = {
 
 const refer_type_id = ReferTypeConst.NEWS;
 
-const CDN_URL = process.env.CDN_URL + '/';
+const CDN_URL = process.env.CDN_UPLOAD_URL + '/';
 
 function CategoryWrapper({ value, onChange, categoriesDataSource, sx }) {
   const api = useRef();

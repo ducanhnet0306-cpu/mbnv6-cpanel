@@ -1,6 +1,6 @@
 import { getUploadAWSSuffix } from 'utils';
 import { useApi } from './api';
-const CDN_URL = process.env.CDN_URL + '/';
+const CDN_URL = process.env.CDN_UPLOAD_URL + '/';
 
 const usePrivateApi = () => useApi(CDN_URL, true);
 

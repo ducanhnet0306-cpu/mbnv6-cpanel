@@ -4,7 +4,7 @@ import { stringify } from 'query-string';
 const SEO_API_URL = process.env.MBNV6_API_URL + '/seo/v1/';
 const usePrivateApi = () => useApi(SEO_API_URL, true);
 
-// const CDN_URL = process.env.CDN_URL + "/";
+// const CDN_URL = process.env.CDN_UPLOAD_URL + "/";
 // const imageUploadApi = () => useApi(CDN_URL, true);
 
 export const textlinkServices = {

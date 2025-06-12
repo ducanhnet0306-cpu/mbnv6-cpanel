@@ -315,7 +315,7 @@ async function get(endpoint, credentials) {
 
 async function upload(param) {
   try {
-    const response = await fetch(process.env.CDN_URL, {
+    const response = await fetch(process.env.CDN_UPLOAD_URL, {
       method: 'POST',
       body: param
     });
