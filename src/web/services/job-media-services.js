@@ -11,6 +11,6 @@ export const jobMediaService = {
     usePrivateApi().delete(`org-medias/${p.id}?user_id=${p.user_id}`),
   deleteByUrl: p => usePrivateApi().delete(`org-medias`, p),
   mediasRequest: p => usePrivateApi().post('medias/request', p),
-  uploadAWS: (header, body) => useUploadApi().uploadOrg('orgs', header, body),
+  uploadAWS: (header, body) => useUploadApi().uploadOrg('/orgs', header, body),
   addMedia: p => usePrivateApi().post('org-medias', p)
 };
