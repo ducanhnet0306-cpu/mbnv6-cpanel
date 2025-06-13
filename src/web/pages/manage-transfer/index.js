@@ -212,7 +212,7 @@ const ManageTransfer = () => {
       <Page BreadcrumbRender={<BreadCrumb options={BC_data} />}>
         <BackdropLoading loading={changeManageMulti.loading} />
 
-        <Box sx={{ maxWidth: 600, margin: '0 auto', padding: 2 }}>
+        <Box sx={{ width: 600, margin: '0 auto', padding: 2 }}>
           <Typography
             variant="h5"
             gutterBottom
