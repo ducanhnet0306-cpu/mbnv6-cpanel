@@ -35,9 +35,7 @@ import { vi } from 'date-fns/locale';
 const BC_data = [{ label: 'Chuyển Chăm Sóc' }];
 const defaultSize = 'small';
 const defaultSx = { width: '100%', background: 'white' };
-
-// Hardcoded key
-const Key = 'XACNHAN2025';
+const Key = process.env.KEY_MANAGE_TRANSFER;
 
 const TASK_OPTIONS = [
   { value: 'mbn', label: 'Chuyển chăm sóc MBN' },
