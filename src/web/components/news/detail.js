@@ -19,6 +19,7 @@ import { toast } from 'react-toastify';
 import { newsAction } from 'redux/actions';
 import { hardcodeReferType, ReferTypeConst } from 'services';
 import { websites } from 'utils';
+import { cdnUrlUpload } from 'utils/cnd-path';
 
 const defaultSpacing = 2;
 const defaultSx2 = { width: 150 };
@@ -43,8 +44,6 @@ const defaultValues = {
 };
 
 const refer_type_id = ReferTypeConst.NEWS;
-
-const CDN_URL = process.env.CDN_UPLOAD_URL + '/';
 
 function CategoryWrapper({ value, onChange, categoriesDataSource, sx }) {
   const api = useRef();
@@ -190,8 +189,8 @@ export function NewsInformation({ mode }) {
       const db = hardcodeReferType[refer_type_id];
       images = medias.map(x => ({
         id: x.id,
-        url: `${CDN_URL}${db.uri}/${x.url}`,
-        thumb_url: `${CDN_URL}${db.uri}/${db.thumb}${x.url}`
+        url: `${cdnUrlUpload(db.uri)}/${db.uri}/${x.url}`,
+        thumb_url: `${cdnUrlUpload(db.uri)}/${db.uri}/${db.thumb}${x.url}`
       }));
     }
     const buildParams = {

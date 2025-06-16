@@ -19,6 +19,7 @@ import DialogActions from '@mui/material/DialogActions';
 
 // icons
 import CloseIcon from '@mui/icons-material/Close';
+import { cdnUrlUpload } from 'utils/cnd-path';
 
 const Input = styled('input')({
   display: 'none'
@@ -101,15 +102,15 @@ const EditorWrapper = props => {
   }, [uploadImage]);
 
   const formatImage = path => {
-    return process.env.CDN_UPLOAD_URL.concat('/articles/thumb-list/').concat(
-      path
-    );
+    return cdnUrlUpload('articles/thumb-list')
+      .concat('/articles/thumb-list/')
+      .concat(path);
   };
 
   const setImageStyle = path => {
-    const imageUrl = process.env.CDN_UPLOAD_URL.concat(
-      '/articles/thumb-list/'
-    ).concat(path);
+    const imageUrl = cdnUrlUpload('articles/thumb-list')
+      .concat('/articles/thumb-list/')
+      .concat(path);
     if (images.find(x => x === imageUrl)) {
       return {
         border: 2,
