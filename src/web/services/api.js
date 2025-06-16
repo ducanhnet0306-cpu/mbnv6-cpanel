@@ -1,6 +1,7 @@
 import cookies from 'js-cookie';
 import { resources } from '../resources';
 import { storage } from './storage';
+import { cdnUrlUpload } from 'utils/cnd-path';
 
 const API_ROOT = process.env.API_ROOT;
 const isBrowser = typeof window !== 'undefined';
@@ -315,7 +316,7 @@ async function get(endpoint, credentials) {
 
 async function upload(param) {
   try {
-    const response = await fetch(process.env.CDN_UPLOAD_URL, {
+    const response = await fetch(cdnUrlUpload(), {
       method: 'POST',
       body: param
     });

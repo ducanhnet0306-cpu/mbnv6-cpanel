@@ -1,3 +1,4 @@
+import { cdnUrlUpload } from 'utils/cnd-path';
 import { useApi } from './api';
 import { stringify } from 'query-string';
 
@@ -7,8 +8,7 @@ import { stringify } from 'query-string';
 const SEO_API_URL = process.env.MBNV6_API_URL + '/seo/v1/seo/';
 const usePrivateApi = () => useApi(SEO_API_URL, true);
 
-const CDN_URL = process.env.CDN_UPLOAD_URL + '/';
-const imageUploadApi = () => useApi(CDN_URL, true);
+const imageUploadApi = folder => useApi(cdnUrlUpload(folder), true);
 
 export const seoTemplateServices = {
   getSeoTemplates: p => usePrivateApi().get(`templates?${stringify(p)}`),
@@ -22,7 +22,7 @@ export const seoTemplateServices = {
   uploadImage: p => {
     const formData = new FormData();
     formData.append('file', p.file);
-    return imageUploadApi().upload('articles', formData);
+    return imageUploadApi('articles').upload('/articles', formData);
   },
 
   getPageInitial: p =>

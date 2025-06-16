@@ -21,6 +21,7 @@ import { toast } from 'react-toastify';
 import { mediaAction } from 'redux/actions';
 import { hardcodeReferType } from 'services';
 import { MediaTypeConsts } from 'utils';
+import { cdnUrlUpload } from 'utils/cnd-path';
 
 const Input = styled('input')({
   display: 'none'
@@ -162,11 +163,11 @@ const SeoEditor = props => {
 
   const formatImageThumb = path => {
     const { uri, thumb } = hardcodeReferType[refer_type_id];
-    return process.env.CDN_UPLOAD_URL.concat(`/${uri}/${thumb}`).concat(path);
+    return cdnUrlUpload(uri).concat(`/${uri}/${thumb}`).concat(path);
   };
   const formatImageOrigin = path => {
     const { uri } = hardcodeReferType[refer_type_id];
-    return process.env.CDN_UPLOAD_URL.concat(`/${uri}/`).concat(path);
+    return cdnUrlUpload(uri).concat(`/${uri}/`).concat(path);
   };
 
   const setImageStyle = id => {

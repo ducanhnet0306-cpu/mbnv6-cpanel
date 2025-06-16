@@ -1,12 +1,12 @@
 import { useApi } from './api';
 import { stringify } from 'query-string';
 import { getUploadAWSSuffix, REFER_TYPES } from 'utils';
+import { cdnUrlUpload } from 'utils/cnd-path';
 
 const MEDIA_API_URL = process.env.MBNV6_API_URL + '/media/v1/';
 const usePrivateApi = () => useApi(MEDIA_API_URL, true);
 
-const CDN_URL = process.env.CDN_UPLOAD_URL + '/';
-const useUploadPrivateApi = () => useApi(CDN_URL, true);
+const useUploadPrivateApi = folder => useApi(cdnUrlUpload(folder) + '/', true);
 
 export { REFER_TYPES as ReferTypeConst };
 
@@ -32,7 +32,7 @@ export const mediaServices = {
   uploadImage: p => {
     const formData = new FormData();
     formData.append('file', p.file);
-    return useUploadPrivateApi().upload(
+    return useUploadPrivateApi(hardcodeReferType[p.refer_type_id].uri).upload(
       hardcodeReferType[p.refer_type_id].uri,
       formData
     );
