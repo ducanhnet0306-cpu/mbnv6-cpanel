@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { parse, stringify } from 'query-string';
 import { useDispatch, useSelector } from 'react-redux';
 import {
@@ -259,6 +259,8 @@ const V2Classified = () => {
   const { getByPhone } = useSelector(state => state.user);
   let cityItems = cities || [];
 
+  const tableRef = useRef(null);
+
   useEffect(() => {
     if (rangeDate !== undefined) {
       setValue('start_date', rangeDate.beginDate);
@@ -287,10 +289,13 @@ const V2Classified = () => {
   useEffect(() => {
     const dataFilter = localStorage.getItem(FilterKeys.ClassifiedsV2);
     if (dataFilter) {
+      reset(JSON.parse(dataFilter));
       dispatch(
         classifiedAction.getClassifiedItems.request(JSON.parse(dataFilter))
       );
-      classifiedAction.getClassifiedTotal.request(JSON.parse(dataFilter));
+      dispatch(
+        classifiedAction.getClassifiedTotal.request(JSON.parse(dataFilter))
+      );
     } else {
       setRangeDate(defaultRangeDate);
     }
@@ -768,7 +773,7 @@ const V2Classified = () => {
             />
 
             <SimpleButtonGroup
-              buttonGroup={buttonGroup(row, clickShowPostTime, onUpdateService)}
+              buttonGroup={buttonGroup(row, onUpdateService)}
             />
           </Stack>
         );
@@ -986,7 +991,7 @@ const V2Classified = () => {
             />
 
             <SimpleButtonGroup
-              buttonGroup={buttonGroup(row, clickShowPostTime, onUpdateService)}
+              buttonGroup={buttonGroup(row, onUpdateService)}
             />
           </Stack>
         );
@@ -1002,6 +1007,9 @@ const V2Classified = () => {
     setValue('offset', offset);
 
     fetchClassifieds(values, offset, defaultLimit);
+    if (tableRef.current) {
+      tableRef.current.scrollIntoView({ behavior: 'smooth' });
+    }
   };
 
   const onSubmit = e => {
@@ -1318,6 +1326,7 @@ const V2Classified = () => {
           fullWidth
           isPadding={false}
           style={{ marginBottom: -14, overflow: 'visible' }}
+          ref={tableRef}
         >
           <SimpleTable
             columns={desktopColumns}
