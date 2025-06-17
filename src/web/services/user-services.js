@@ -82,7 +82,8 @@ export const userServices = {
   getUserCpanelsExceptCrmRole: p =>
     usePrivateApi().get(
       `usercpanels/all-cpanels-except-crm-role?${stringify(p)}`
-    )
+    ),
+  changeManageMulti: p => usePrivateApi().put(`users/change-manage-multi`, p)
 };
 
 async function getTotalWrapper(uri, p, path = '') {

@@ -1,4 +1,4 @@
-import { parse, stringify } from 'query-string';
+import { stringify } from 'query-string';
 import {
   FormControlLabel,
   Stack,
@@ -13,7 +13,7 @@ import {
 } from '@mui/material';
 import { FilterKeys } from 'utils';
 import { useRouter } from 'next/router';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Controller, useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
@@ -520,12 +520,26 @@ export default function UsersCpanels() {
                   showOnlyStartIcon={isMobile}
                 />
 
+                {!isMobile && (
+                  <CustomButton
+                    content="Chuyển chăm sóc hàng loạt"
+                    onClick={() => router.push('/manage-transfer')}
+                  />
+                )}
+
                 {isMobile ? (
                   <FilterButton onClick={onClickAdvancedFilter} />
                 ) : (
                   ''
                 )}
               </ButtonFilterWrapper>
+
+              {isMobile && (
+                <CustomButton
+                  content="Chuyển chăm sóc hàng loạt"
+                  onClick={() => router.push('/manage-transfer')}
+                />
+              )}
             </EachRowFilterWrapper>
           </Stack>
         </>
