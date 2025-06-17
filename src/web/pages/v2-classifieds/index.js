@@ -1026,6 +1026,7 @@ const V2Classified = () => {
   const fetchClassifieds = (params, offset, limit, isPageChange = true) => {
     params.offset = offset;
     params.limit = limit;
+    setValue('offset', offset);
 
     if (!showService(params.service_type)) {
       params.service_id = 0;
