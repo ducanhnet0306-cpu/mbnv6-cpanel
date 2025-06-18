@@ -211,6 +211,8 @@ export const getServices = service_id => {
       return 'Tin nổi bật';
     case 128:
       return 'Tin thường';
+    case 7004:
+      return 'Tin hiển thị';
   }
 };
 
