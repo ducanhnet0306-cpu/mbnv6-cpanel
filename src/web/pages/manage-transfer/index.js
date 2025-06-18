@@ -12,7 +12,8 @@ import {
   InputLabel,
   Select,
   MenuItem,
-  Chip
+  Chip,
+  Autocomplete
 } from '@mui/material';
 import {
   BackdropLoading,
@@ -24,7 +25,7 @@ import { BreadCrumb, Page } from 'components/layout/common';
 import { DateTimePicker, LocalizationProvider } from '@mui/lab';
 import AdapterDateFns from '@mui/lab/AdapterDateFns';
 import { useIsMobile } from 'hooks';
-import { useState, useCallback, useMemo } from 'react';
+import { useEffect, useState, useCallback, useMemo } from 'react';
 import { useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { userServices } from 'services';
@@ -54,10 +55,24 @@ const ManageTransfer = () => {
   const [endDate, setEndDate] = useState(null);
   const [isConfirmPopup, setIsConfirmPopup] = useState(false);
   const [confirmationKey, setConfirmationKey] = useState('');
+  const [hasAccess, setHasAccess] = useState(false);
 
   const isMobile = useIsMobile();
 
-  // Helper functions
+  // Kiểm tra quyền truy cập
+  useEffect(() => {
+    const validateToken = async () => {
+      const resp = await userServices.validToken();
+      if (resp && resp.success && !resp.response?.is_operator) {
+        toast.error('Bạn không có quyền truy cập');
+        setHasAccess(false);
+      } else {
+        setHasAccess(true);
+      }
+    };
+    validateToken();
+  }, []);
+
   const getUserById = useCallback(
     id => {
       return compactCpanels?.find(user => user.id === id);
@@ -135,9 +150,8 @@ const ManageTransfer = () => {
     }
   }, []);
 
-  const handleToUsersChange = useCallback(event => {
-    const value = event.target.value;
-    setToUserIds(typeof value === 'string' ? value.split(',') : value);
+  const handleToUsersChange = useCallback((event, newValue) => {
+    setToUserIds(newValue.map(user => user.id));
   }, []);
 
   const handleOpenConfirmDialog = useCallback(() => {
@@ -201,6 +215,18 @@ const ManageTransfer = () => {
     return compactCpanels?.filter(user => user.id !== fromUserId) || [];
   }, [compactCpanels, fromUserId]);
 
+  const selectedToUsers = useMemo(() => {
+    return toUserIds.map(id => getUserById(id)).filter(Boolean);
+  }, [toUserIds, getUserById]);
+
+  if (!hasAccess) {
+    return (
+      <Head>
+        <title>Chuyển Chăm Sóc</title>
+      </Head>
+    );
+  }
+
   return (
     <>
       <Head>
@@ -223,7 +249,9 @@ const ManageTransfer = () => {
           <LocalizationProvider dateAdapter={AdapterDateFns} adapterLocale={vi}>
             <Stack spacing={3}>
               <FormControl fullWidth size={defaultSize}>
-                <InputLabel>Tác vụ *</InputLabel>
+                <InputLabel>
+                  Tác vụ <span style={{ color: 'red' }}>*</span>
+                </InputLabel>
                 <Select
                   value={taskType}
                   label="Tác vụ *"
@@ -249,7 +277,11 @@ const ManageTransfer = () => {
               </FormControl>
 
               <TextField
-                label="Thực hiện tối đa *"
+                label={
+                  <>
+                    Thực hiện tối đa <span style={{ color: 'red' }}>*</span>
+                  </>
+                }
                 type="number"
                 value={maxLimit}
                 onChange={e => setMaxLimit(e.target.value)}
@@ -268,7 +300,11 @@ const ManageTransfer = () => {
               <ComboBox
                 labelAttribute="user_name"
                 valueAttribute="id"
-                label="Từ nhân viên *"
+                label={
+                  <>
+                    Từ nhân viên <span style={{ color: 'red' }}>*</span>
+                  </>
+                }
                 placeholder="Chọn nhân viên"
                 options={compactCpanels || []}
                 sx={{ ...defaultSx, minHeight: '40px' }}
@@ -277,66 +313,71 @@ const ManageTransfer = () => {
                 onChange={setFromUserId}
               />
 
-              <FormControl fullWidth size={defaultSize}>
-                <InputLabel>Đến nhân viên *</InputLabel>
-                <Select
-                  multiple
-                  value={toUserIds}
-                  onChange={handleToUsersChange}
-                  label="Đến nhân viên *"
-                  sx={{
-                    background: 'white',
-                    minHeight: toUserIds.length > 3 ? '80px' : '40px'
-                  }}
-                  MenuProps={{
-                    PaperProps: {
-                      style: {
-                        maxHeight: 300,
-                        width: 400
-                      }
+              <Autocomplete
+                multiple
+                id="to-users-autocomplete"
+                options={availableToUsers}
+                getOptionLabel={option => option.user_name || ''}
+                value={selectedToUsers}
+                onChange={handleToUsersChange}
+                filterSelectedOptions
+                renderInput={params => (
+                  <TextField
+                    {...params}
+                    label={
+                      <>
+                        Đến nhân viên <span style={{ color: 'red' }}>*</span>
+                      </>
                     }
-                  }}
-                  renderValue={selected => (
-                    <Box
+                    placeholder="Chọn nhân viên"
+                    size={defaultSize}
+                    sx={{
+                      background: 'white',
+                      minHeight: '40px',
+                      '& .MuiInputBase-root': {
+                        minHeight: '40px'
+                      }
+                    }}
+                  />
+                )}
+                renderTags={(value, getTagProps) =>
+                  value.map((option, index) => (
+                    <Chip
+                      variant="outlined"
+                      label={option.user_name}
+                      size="small"
+                      {...getTagProps({ index })}
+                      key={option.id}
                       sx={{
-                        display: 'flex',
-                        flexWrap: 'wrap',
-                        gap: 0.5,
-                        minHeight: '24px'
+                        maxWidth: '120px',
+                        '& .MuiChip-label': {
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          whiteSpace: 'nowrap'
+                        }
                       }}
-                    >
-                      {selected.map(value => (
-                        <Chip
-                          key={value}
-                          label={getUserNameById(value)}
-                          size="small"
-                          sx={{
-                            maxWidth: '120px',
-                            '& .MuiChip-label': {
-                              overflow: 'hidden',
-                              textOverflow: 'ellipsis',
-                              whiteSpace: 'nowrap'
-                            }
-                          }}
-                        />
-                      ))}
-                    </Box>
-                  )}
-                >
-                  {availableToUsers.map(user => (
-                    <MenuItem key={user.id} value={user.id}>
-                      {user.user_name}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
+                    />
+                  ))
+                }
+                sx={{
+                  '& .MuiAutocomplete-inputRoot': {
+                    minHeight: selectedToUsers.length > 3 ? '80px' : '40px',
+                    background: 'white'
+                  }
+                }}
+              />
 
               {taskType === 'commission' && (
                 <>
                   <DateTimePicker
-                    label="Từ ngày *"
+                    label={
+                      <>
+                        Từ ngày <span style={{ color: 'red' }}>*</span>
+                      </>
+                    }
                     value={startDate}
                     onChange={setStartDate}
+                    inputFormat="dd/MM/yyyy HH:mm"
                     renderInput={params => (
                       <TextField
                         {...params}
@@ -354,10 +395,15 @@ const ManageTransfer = () => {
                   />
 
                   <DateTimePicker
-                    label="Đến ngày *"
+                    label={
+                      <>
+                        Đến ngày <span style={{ color: 'red' }}>*</span>
+                      </>
+                    }
                     value={endDate}
                     onChange={setEndDate}
                     minDateTime={startDate}
+                    inputFormat="dd/MM/yyyy HH:mm"
                     renderInput={params => (
                       <TextField
                         {...params}
@@ -478,7 +524,11 @@ const ManageTransfer = () => {
           </Box>
 
           <TextField
-            label="Nhập key xác nhận *"
+            label={
+              <>
+                Nhập key xác nhận <span style={{ color: 'red' }}>*</span>
+              </>
+            }
             value={confirmationKey}
             onChange={e => setConfirmationKey(e.target.value)}
             fullWidth
