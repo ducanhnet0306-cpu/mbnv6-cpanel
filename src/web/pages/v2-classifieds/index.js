@@ -260,6 +260,7 @@ const V2Classified = () => {
   let cityItems = cities || [];
 
   const tableRef = useRef(null);
+  const mobileTableRef = useRef(null);
 
   useEffect(() => {
     if (rangeDate !== undefined) {
@@ -1010,6 +1011,9 @@ const V2Classified = () => {
     if (tableRef.current) {
       tableRef.current.scrollIntoView({ behavior: 'smooth' });
     }
+    if (mobileTableRef.current) {
+      mobileTableRef.current.scrollIntoView({ behavior: 'smooth' });
+    }
   };
 
   const onSubmit = e => {
@@ -1339,13 +1343,20 @@ const V2Classified = () => {
           />
         </Box>
       ) : (
-        <RenderCardMobile
-          values={getClassifiedItems.items || []}
-          titles={mobileTitles}
-          page={1 + Math.floor(watch('offset') / defaultLimit)}
-          count={Math.ceil(getClassifiedTotal.total / defaultLimit)}
-          onPageChange={onPageChange}
-        />
+        <Box
+          fullWidth
+          isPadding={false}
+          style={{ marginBottom: -14, overflow: 'visible' }}
+          ref={mobileTableRef}
+        >
+          <RenderCardMobile
+            values={getClassifiedItems.items || []}
+            titles={mobileTitles}
+            page={1 + Math.floor(watch('offset') / defaultLimit)}
+            count={Math.ceil(getClassifiedTotal.total / defaultLimit)}
+            onPageChange={onPageChange}
+          />
+        </Box>
       )}
 
       <PostTimeDialog
