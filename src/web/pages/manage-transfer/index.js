@@ -219,6 +219,34 @@ const ManageTransfer = () => {
     return toUserIds.map(id => getUserById(id)).filter(Boolean);
   }, [toUserIds, getUserById]);
 
+  const containerStyle = useMemo(
+    () => ({
+      width: isMobile ? '100%' : 600,
+      maxWidth: isMobile ? '100vw' : 600,
+      margin: '0 auto',
+      padding: isMobile ? '8px' : '16px'
+    }),
+    [isMobile]
+  );
+
+  const fieldSize = useMemo(
+    () => (isMobile ? 'medium' : defaultSize),
+    [isMobile]
+  );
+
+  const fieldSx = useMemo(
+    () => ({
+      ...defaultSx,
+      minHeight: isMobile ? '48px' : '40px',
+      '& .MuiInputBase-root': {
+        minHeight: isMobile ? '48px' : '40px'
+      }
+    }),
+    [isMobile]
+  );
+
+  const buttonSize = useMemo(() => (isMobile ? 'large' : 'medium'), [isMobile]);
+
   if (!hasAccess) {
     return (
       <Head>
@@ -236,19 +264,23 @@ const ManageTransfer = () => {
       <Page BreadcrumbRender={<BreadCrumb options={BC_data} />}>
         <BackdropLoading loading={changeManageMulti.loading} />
 
-        <Box sx={{ width: 600, margin: '0 auto', padding: 2 }}>
+        <Box sx={containerStyle}>
           <Typography
-            variant="h5"
+            variant={isMobile ? 'h6' : 'h5'}
             gutterBottom
             align="center"
-            sx={{ mb: 4, fontWeight: 600 }}
+            sx={{
+              mb: isMobile ? 2 : 4,
+              fontWeight: 600,
+              px: isMobile ? 1 : 0
+            }}
           >
             Chuyển Chăm Sóc
           </Typography>
 
           <LocalizationProvider dateAdapter={AdapterDateFns} adapterLocale={vi}>
-            <Stack spacing={3}>
-              <FormControl fullWidth size={defaultSize}>
+            <Stack spacing={isMobile ? 2.5 : 3}>
+              <FormControl fullWidth size={fieldSize}>
                 <InputLabel>
                   Tác vụ <span style={{ color: 'red' }}>*</span>
                 </InputLabel>
@@ -256,20 +288,24 @@ const ManageTransfer = () => {
                   value={taskType}
                   label="Tác vụ *"
                   onChange={handleTaskChange}
-                  sx={{
-                    background: 'white',
-                    minHeight: '40px'
-                  }}
+                  sx={fieldSx}
                   MenuProps={{
                     PaperProps: {
                       style: {
-                        minWidth: 250
+                        minWidth: isMobile ? '100%' : 250
                       }
                     }
                   }}
                 >
                   {TASK_OPTIONS.map(option => (
-                    <MenuItem key={option.value} value={option.value}>
+                    <MenuItem
+                      key={option.value}
+                      value={option.value}
+                      sx={{
+                        minHeight: isMobile ? '48px' : 'auto',
+                        fontSize: isMobile ? '16px' : '14px'
+                      }}
+                    >
                       {option.label}
                     </MenuItem>
                   ))}
@@ -285,16 +321,13 @@ const ManageTransfer = () => {
                 type="number"
                 value={maxLimit}
                 onChange={e => setMaxLimit(e.target.value)}
-                size={defaultSize}
+                size={fieldSize}
                 fullWidth
-                sx={{
-                  background: 'white',
-                  minHeight: '40px',
-                  '& .MuiInputBase-root': {
-                    minHeight: '40px'
-                  }
+                sx={fieldSx}
+                inputProps={{
+                  min: 1,
+                  style: { fontSize: isMobile ? '16px' : '14px' }
                 }}
-                inputProps={{ min: 1 }}
               />
 
               <ComboBox
@@ -307,8 +340,8 @@ const ManageTransfer = () => {
                 }
                 placeholder="Chọn nhân viên"
                 options={compactCpanels || []}
-                sx={{ ...defaultSx, minHeight: '40px' }}
-                size={defaultSize}
+                sx={fieldSx}
+                size={fieldSize}
                 value={fromUserId}
                 onChange={setFromUserId}
               />
@@ -330,13 +363,11 @@ const ManageTransfer = () => {
                       </>
                     }
                     placeholder="Chọn nhân viên"
-                    size={defaultSize}
-                    sx={{
-                      background: 'white',
-                      minHeight: '40px',
-                      '& .MuiInputBase-root': {
-                        minHeight: '40px'
-                      }
+                    size={fieldSize}
+                    sx={fieldSx}
+                    inputProps={{
+                      ...params.inputProps,
+                      style: { fontSize: isMobile ? '16px' : '14px' }
                     }}
                   />
                 )}
@@ -345,11 +376,13 @@ const ManageTransfer = () => {
                     <Chip
                       variant="outlined"
                       label={option.user_name}
-                      size="small"
+                      size={isMobile ? 'medium' : 'small'}
                       {...getTagProps({ index })}
                       key={option.id}
                       sx={{
-                        maxWidth: '120px',
+                        maxWidth: isMobile ? '140px' : '120px',
+                        fontSize: isMobile ? '14px' : '12px',
+                        height: isMobile ? '32px' : '24px',
                         '& .MuiChip-label': {
                           overflow: 'hidden',
                           textOverflow: 'ellipsis',
@@ -361,8 +394,20 @@ const ManageTransfer = () => {
                 }
                 sx={{
                   '& .MuiAutocomplete-inputRoot': {
-                    minHeight: selectedToUsers.length > 3 ? '80px' : '40px',
+                    minHeight:
+                      selectedToUsers.length > (isMobile ? 2 : 3)
+                        ? isMobile
+                          ? '96px'
+                          : '80px'
+                        : isMobile
+                        ? '48px'
+                        : '40px',
                     background: 'white'
+                  }
+                }}
+                ListboxProps={{
+                  style: {
+                    fontSize: isMobile ? '16px' : '14px'
                   }
                 }}
               />
@@ -381,14 +426,12 @@ const ManageTransfer = () => {
                     renderInput={params => (
                       <TextField
                         {...params}
-                        size={defaultSize}
+                        size={fieldSize}
                         fullWidth
-                        sx={{
-                          background: 'white',
-                          minHeight: '40px',
-                          '& .MuiInputBase-root': {
-                            minHeight: '40px'
-                          }
+                        sx={fieldSx}
+                        inputProps={{
+                          ...params.inputProps,
+                          style: { fontSize: isMobile ? '16px' : '14px' }
                         }}
                       />
                     )}
@@ -407,14 +450,12 @@ const ManageTransfer = () => {
                     renderInput={params => (
                       <TextField
                         {...params}
-                        size={defaultSize}
+                        size={fieldSize}
                         fullWidth
-                        sx={{
-                          background: 'white',
-                          minHeight: '40px',
-                          '& .MuiInputBase-root': {
-                            minHeight: '40px'
-                          }
+                        sx={fieldSx}
+                        inputProps={{
+                          ...params.inputProps,
+                          style: { fontSize: isMobile ? '16px' : '14px' }
                         }}
                       />
                     )}
@@ -424,11 +465,11 @@ const ManageTransfer = () => {
 
               <Box
                 sx={{
-                  mt: 3,
-                  p: 2,
+                  mt: isMobile ? 2 : 3,
+                  p: isMobile ? 1.5 : 2,
                   bgcolor: 'grey.50',
                   borderRadius: 1,
-                  minHeight: '60px',
+                  minHeight: isMobile ? '80px' : '60px',
                   display: 'flex',
                   alignItems: 'center'
                 }}
@@ -439,8 +480,9 @@ const ManageTransfer = () => {
                   sx={{
                     fontStyle: description ? 'normal' : 'italic',
                     lineHeight: 1.4,
+                    fontSize: isMobile ? '14px' : '13px',
                     display: '-webkit-box',
-                    WebkitLineClamp: 2,
+                    WebkitLineClamp: isMobile ? 3 : 2,
                     WebkitBoxOrient: 'vertical',
                     overflow: 'hidden',
                     textOverflow: 'ellipsis'
@@ -453,24 +495,37 @@ const ManageTransfer = () => {
               </Box>
 
               <Stack
-                direction="row"
+                direction={isMobile ? 'column' : 'row'}
                 spacing={2}
                 justifyContent="center"
-                sx={{ mt: 2 }}
+                sx={{
+                  mt: isMobile ? 3 : 2,
+                  px: isMobile ? 1 : 0
+                }}
               >
                 <CustomButton
                   content="Thực hiện"
                   onClick={handleOpenConfirmDialog}
                   disabled={!isFormValid}
                   variant="contained"
-                  size="medium"
+                  size={buttonSize}
+                  sx={{
+                    minHeight: isMobile ? '48px' : '36px',
+                    fontSize: isMobile ? '16px' : '14px',
+                    width: isMobile ? '100%' : 'auto'
+                  }}
                 />
 
                 <Button
                   variant="outlined"
                   onClick={handleResetForm}
-                  sx={{ textTransform: 'none' }}
-                  size="medium"
+                  sx={{
+                    textTransform: 'none',
+                    minHeight: isMobile ? '48px' : '36px',
+                    fontSize: isMobile ? '16px' : '14px',
+                    width: isMobile ? '100%' : 'auto'
+                  }}
+                  size={buttonSize}
                 >
                   Đặt lại
                 </Button>
@@ -483,17 +538,23 @@ const ManageTransfer = () => {
       <Dialog
         open={isConfirmPopup}
         onClose={handleCloseConfirmDialog}
-        fullWidth={!isMobile}
-        maxWidth="sm"
+        fullWidth={true}
+        fullScreen={isMobile}
+        maxWidth={isMobile ? false : 'sm'}
         PaperProps={{
-          sx: { borderRadius: 2 }
+          sx: {
+            borderRadius: isMobile ? 0 : 2,
+            margin: isMobile ? 0 : 2,
+            maxHeight: isMobile ? '100vh' : '90vh'
+          }
         }}
       >
         <DialogTitle
           sx={{
-            padding: '16px 24px 8px',
+            padding: isMobile ? '20px 16px 12px' : '16px 24px 8px',
             textAlign: 'center',
-            fontWeight: 600
+            fontWeight: 600,
+            fontSize: isMobile ? '18px' : '16px'
           }}
         >
           Xác nhận thực hiện
@@ -503,20 +564,33 @@ const ManageTransfer = () => {
 
         <DialogContent
           sx={{
-            padding: '20px 24px'
+            padding: isMobile ? '16px' : '20px 24px',
+            overflow: 'auto'
           }}
         >
-          <Typography variant="body1" gutterBottom>
+          <Typography
+            variant="body1"
+            gutterBottom
+            sx={{ fontSize: isMobile ? '16px' : '14px' }}
+          >
             Thông tin thực hiện:
           </Typography>
 
-          <Box sx={{ mt: 2, p: 2, bgcolor: 'grey.50', borderRadius: 1 }}>
+          <Box
+            sx={{
+              mt: 2,
+              p: isMobile ? 1.5 : 2,
+              bgcolor: 'grey.50',
+              borderRadius: 1
+            }}
+          >
             <Typography
               variant="body2"
               color="text.secondary"
               sx={{
                 lineHeight: 1.5,
-                whiteSpace: 'pre-wrap'
+                whiteSpace: 'pre-wrap',
+                fontSize: isMobile ? '14px' : '13px'
               }}
             >
               {description}
@@ -532,37 +606,58 @@ const ManageTransfer = () => {
             value={confirmationKey}
             onChange={e => setConfirmationKey(e.target.value)}
             fullWidth
-            size="small"
-            sx={{ mt: 3 }}
+            size={isMobile ? 'medium' : 'small'}
+            sx={{
+              mt: 3,
+              '& .MuiInputBase-root': {
+                minHeight: isMobile ? '48px' : '40px'
+              }
+            }}
             placeholder="Vui lòng nhập key để xác nhận"
             error={confirmationKey && !isConfirmationValid}
             helperText={
               confirmationKey && !isConfirmationValid ? 'Key không đúng' : ''
             }
+            inputProps={{
+              style: { fontSize: isMobile ? '16px' : '14px' }
+            }}
           />
         </DialogContent>
 
         <Divider />
 
         <DialogActions
-          sx={{ padding: '12px 24px 20px', justifyContent: 'center' }}
+          sx={{
+            padding: isMobile ? '16px' : '12px 24px 20px',
+            justifyContent: 'center',
+            flexDirection: isMobile ? 'column' : 'row'
+          }}
         >
-          <Stack direction="row" spacing={2}>
+          <Stack
+            direction={isMobile ? 'column' : 'row'}
+            spacing={2}
+            sx={{ width: isMobile ? '100%' : 'auto' }}
+          >
             <CustomButton
               content="Xác nhận"
               onClick={handleConfirmTransfer}
               disabled={!isConfirmationValid}
               variant="contained"
               color="primary"
+              sx={{
+                minHeight: isMobile ? '48px' : '36px',
+                fontSize: isMobile ? '16px' : '14px',
+                width: isMobile ? '100%' : 'auto'
+              }}
             />
             <Button
               variant="outlined"
               onClick={handleCloseConfirmDialog}
               sx={{
-                fontSize: '14px',
+                fontSize: isMobile ? '16px' : '14px',
                 textTransform: 'none',
-                height: '36px',
-                minWidth: '80px'
+                minHeight: isMobile ? '48px' : '36px',
+                minWidth: isMobile ? '100%' : '80px'
               }}
             >
               Hủy bỏ
