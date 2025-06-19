@@ -675,6 +675,7 @@ function classifiedReducer(state = initialState, action) {
         ...state,
         getClassifiedItems: {
           ...state.getClassifiedItems,
+          items: [],
           message: { ...DEFAULT_MSG }
         },
         loading: true

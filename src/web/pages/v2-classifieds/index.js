@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import { parse, stringify } from 'query-string';
 import { useDispatch, useSelector } from 'react-redux';
 import {
@@ -245,6 +245,7 @@ const V2Classified = () => {
 
   const {
     getClassifiedsWaitForReview,
+    loading: getClassifiedLoading,
     defaultLimit,
     getClassifiedItems,
     getClassifiedTotal,
@@ -258,9 +259,6 @@ const V2Classified = () => {
   } = useSelector(state => state.category);
   const { getByPhone } = useSelector(state => state.user);
   let cityItems = cities || [];
-
-  const tableRef = useRef(null);
-  const mobileTableRef = useRef(null);
 
   useEffect(() => {
     if (rangeDate !== undefined) {
@@ -1008,12 +1006,6 @@ const V2Classified = () => {
     setValue('offset', offset);
 
     fetchClassifieds(values, offset, defaultLimit);
-    if (tableRef.current) {
-      tableRef.current.scrollIntoView({ behavior: 'smooth' });
-    }
-    if (mobileTableRef.current) {
-      mobileTableRef.current.scrollIntoView({ behavior: 'smooth' });
-    }
   };
 
   const onSubmit = e => {
@@ -1322,16 +1314,13 @@ const V2Classified = () => {
     <Page BreadcrumbRender={<BreadCrumb options={BC_data} />}>
       {renderClassifiedManagementFilter()}
 
-      <BackdropLoading
-        loading={getClassifiedItems.loading || getClassifiedTotal.loading}
-      />
+      <BackdropLoading loading={getClassifiedLoading} />
 
       {!isMobile ? (
         <Box
           fullWidth
           isPadding={false}
           style={{ marginBottom: -14, overflow: 'visible' }}
-          ref={tableRef}
         >
           <SimpleTable
             columns={desktopColumns}
@@ -1343,20 +1332,13 @@ const V2Classified = () => {
           />
         </Box>
       ) : (
-        <Box
-          fullWidth
-          isPadding={false}
-          style={{ marginBottom: -14, overflow: 'visible' }}
-          ref={mobileTableRef}
-        >
-          <RenderCardMobile
-            values={getClassifiedItems.items || []}
-            titles={mobileTitles}
-            page={1 + Math.floor(watch('offset') / defaultLimit)}
-            count={Math.ceil(getClassifiedTotal.total / defaultLimit)}
-            onPageChange={onPageChange}
-          />
-        </Box>
+        <RenderCardMobile
+          values={getClassifiedItems.items || []}
+          titles={mobileTitles}
+          page={1 + Math.floor(watch('offset') / defaultLimit)}
+          count={Math.ceil(getClassifiedTotal.total / defaultLimit)}
+          onPageChange={onPageChange}
+        />
       )}
 
       <PostTimeDialog
