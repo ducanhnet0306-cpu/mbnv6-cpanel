@@ -246,7 +246,6 @@ const V2Classified = () => {
   const {
     getClassifiedsWaitForReview,
     loading: getClassifiedLoading,
-    defaultLimit,
     getClassifiedItems,
     getClassifiedTotal,
     refesh,
@@ -259,6 +258,7 @@ const V2Classified = () => {
   } = useSelector(state => state.category);
   const { getByPhone } = useSelector(state => state.user);
   let cityItems = cities || [];
+  const defaultLimit = 20;
 
   useEffect(() => {
     if (rangeDate !== undefined) {
