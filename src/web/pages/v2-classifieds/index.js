@@ -168,8 +168,8 @@ const defaultValues = {
   process_state: process_state_type[0].value,
   date_type: dateTypes[0].value,
   source_id: classified_source[0].value,
-  start_date: '',
-  end_date: '',
+  start_date: formatDateTime(tenDaysAgo, dateOnlyFormat),
+  end_date: formatDateTime(new Date(), dateOnlyFormat),
   keyword_type: keywordTypes[0].value,
   keyword_type_staff: keywordTypesStaff[0].value,
   keyword: '',
@@ -246,7 +246,6 @@ const V2Classified = () => {
   const {
     getClassifiedsWaitForReview,
     loading: getClassifiedLoading,
-    defaultLimit,
     getClassifiedItems,
     getClassifiedTotal,
     refesh,
@@ -259,6 +258,7 @@ const V2Classified = () => {
   } = useSelector(state => state.category);
   const { getByPhone } = useSelector(state => state.user);
   let cityItems = cities || [];
+  const defaultLimit = 20;
 
   useEffect(() => {
     if (rangeDate !== undefined) {
