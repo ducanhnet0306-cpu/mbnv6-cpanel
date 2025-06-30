@@ -155,6 +155,36 @@ const renderPaymentDate = row =>
     </Link>
   );
 
+const renderQuantity = row => {
+  return (
+    <>
+      {row?.service_cart ? (
+        row?.service_cart.map(service => (
+          <p key={service.service_id}>{service.quantity}</p>
+        ))
+      ) : (
+        <p>{row.quantity}</p>
+      )}
+    </>
+  );
+};
+
+const renderServiceName = row => {
+  return (
+    <>
+      {row?.service_cart ? (
+        row?.service_cart.map(service => (
+          <>
+            <p>{service.service_name}</p>
+          </>
+        ))
+      ) : (
+        <p>{row.service_name}</p>
+      )}
+    </>
+  );
+};
+
 const columns = (paygates, onOpenDetail) => [
   {
     label: 'Stt',
@@ -176,14 +206,16 @@ const columns = (paygates, onOpenDetail) => [
     align: 'right'
   },
   {
-    label: 'Số ngày',
-    id: 'quantity',
-    minWidth: 50
-  },
-  {
     label: 'Loại dịch vụ',
     id: 'service_name',
-    minWidth: 70
+    minWidth: 70,
+    render: row => renderServiceName(row)
+  },
+  {
+    label: 'Số ngày',
+    id: 'quantity',
+    minWidth: 50,
+    render: row => renderQuantity(row)
   },
   {
     label: 'Mã tin',
@@ -381,6 +413,11 @@ const Invoices = () => {
     params.manage_by = params.manage_data.manage_id;
     if (params.manage_by == null) return;
     params.manage_type = params.manage_data.type;
+    // Set site_id dựa trên service_id
+    // 6999: Thanh toán giỏ hàng
+    params.site_id = [6999].includes(params.service_id) ? 3 : 1;
+    setValue('site_id', params.site_id);
+
     const keyword = params.keyword?.trim();
     router.push(
       {
@@ -399,7 +436,15 @@ const Invoices = () => {
   const getServices = async () => {
     const { response, success } = await serviceServices.getServices();
     if (success) {
-      setServices(response);
+      const updatedServices = [
+        ...response,
+        {
+          id: 6999,
+          name: 'Thanh toán giỏ hàng',
+          code: 'CART_PAYMENT'
+        }
+      ];
+      setServices(updatedServices);
     } else {
       toast.error(response.message || 'Không lấy được Danh sách mã dịch vụ');
     }
