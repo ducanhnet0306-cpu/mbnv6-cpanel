@@ -11,6 +11,9 @@ export const classifiedScheduleAction = {
   },
   activeClassifiedSchedule: { ...createRequestTypes(PREFIX + 'ACTIVE') },
   transferService: { ...createRequestTypes(PREFIX + 'TRANSFER_SERVICE') },
+  transferServiceJob: {
+    ...createRequestTypes(PREFIX + 'TRANSFER_SERVICE_JOB')
+  },
   updateClassifiedSchedule: { ...createRequestTypes(PREFIX + 'UPDATE') },
   deleteClassifiedSchedule: { ...createRequestTypes(PREFIX + 'DELETE') },
   RESET_STATE: PREFIX + 'RESET_STATE',
@@ -22,6 +25,7 @@ export const classifiedScheduleAction = {
         saga.watchRestoreClassifiedSchedule,
         saga.watchActiveClassifiedSchedule,
         saga.watchTransferService,
+        saga.watchTransferServiceJob,
         saga.watchUpdateClassifiedSchedule,
         saga.watchDeleteClassifiedSchedule
       ];
@@ -46,6 +50,13 @@ export const classifiedScheduleAction = {
       yield takeEvery(
         classifiedScheduleAction.transferService.REQUEST,
         transferService
+      );
+    },
+
+    *watchTransferServiceJob() {
+      yield takeEvery(
+        classifiedScheduleAction.transferServiceJob.REQUEST,
+        transferServiceJob
       );
     },
 
@@ -78,6 +89,11 @@ const activeClassifiedSchedule = utilAction.bind(
 const transferService = utilAction.bind(
   classifiedScheduleAction.transferService,
   classifiedScheduleServices.transferService
+);
+
+const transferServiceJob = utilAction.bind(
+  classifiedScheduleAction.transferServiceJob,
+  classifiedScheduleServices.transferServiceJob
 );
 
 const updateClassifiedSchedule = utilAction.bind(

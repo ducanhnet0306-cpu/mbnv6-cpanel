@@ -5,6 +5,7 @@ const initialState = {
   restore: { ...apiResponseBaseState() },
   active: { ...apiResponseBaseState() },
   transferService: { ...apiResponseBaseState() },
+  transferServiceJob: { ...apiResponseBaseState() },
   update: { ...apiResponseBaseState() },
   deleteClassifiedSchedule: { ...apiResponseBaseState() }
 };
@@ -77,6 +78,28 @@ export default function classifiedScheduleReducer(
       return {
         ...state,
         transferService: {
+          loading: false,
+          message: { type: MSG_TYPES.ERROR, content: error?.message }
+        }
+      };
+
+    // Transfer service job.
+    case classifiedScheduleAction.transferServiceJob.REQUEST:
+      return { ...state, transferServiceJob: { ...apiResponseBaseState() } };
+
+    case classifiedScheduleAction.transferServiceJob.SUCCESS:
+      return {
+        ...state,
+        transferServiceJob: {
+          loading: false,
+          message: { type: MSG_TYPES.SUCCESS, content: response?.message }
+        }
+      };
+
+    case classifiedScheduleAction.transferServiceJob.FAILURE:
+      return {
+        ...state,
+        transferServiceJob: {
           loading: false,
           message: { type: MSG_TYPES.ERROR, content: error?.message }
         }

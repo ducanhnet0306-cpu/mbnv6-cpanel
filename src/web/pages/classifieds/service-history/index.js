@@ -20,7 +20,8 @@ import { Box, BreadCrumb, Page } from 'components/layout/common';
 import UpHistoriesPopup from './up-histories-popup';
 
 const defaultSize = 'small';
-// const defaultSx = { width: 300 };
+// Case: Việc làm
+const Jobs = 2;
 
 const ServiceHistory = () => {
   const dispatch = useDispatch();
@@ -67,8 +68,14 @@ const ServiceHistory = () => {
     },
     defaultLimit
   } = useSelector(state => state.classified);
-  const { restore, active, transferService, update, deleteClassifiedSchedule } =
-    useSelector(state => state.classifiedSchedule);
+  const {
+    restore,
+    active,
+    transferService,
+    transferServiceJob,
+    update,
+    deleteClassifiedSchedule
+  } = useSelector(state => state.classifiedSchedule);
 
   useEffect(() => {
     return () => {
@@ -126,6 +133,17 @@ const ServiceHistory = () => {
       reloadAfterRemoveItem();
     }
   }, [transferService.message]);
+
+  useEffect(() => {
+    const { type, content } = transferServiceJob.message;
+    if (content) {
+      toast(content, { type });
+    }
+
+    if (type === MSG_TYPES.SUCCESS) {
+      reloadAfterRemoveItem();
+    }
+  }, [transferServiceJob.message]);
 
   // Update message.
   useEffect(() => {
@@ -222,22 +240,40 @@ const ServiceHistory = () => {
     dispatch(classifiedScheduleAction.activeClassifiedSchedule.request({ id }));
   };
 
-  const onClickTransferService = id => {
-    setTransferItem({ ...transferItem, id });
+  const onClickTransferService = item => {
+    setTransferItem({ ...transferItem, id: item.id, code: item.invoice_code });
     setOpenTransfer(true);
   };
 
   const onConfirmTransfer = () => {
-    if (transferItem.to_classified_id === '') {
-      setTransferItemError({
-        ...transferItemError,
-        to_classified_id: 'Thiếu thông tin Mã tin được chuyển'
-      });
+    const { category_id, id } = parse(location.hash, { parseNumbers: true });
+    if (category_id !== Jobs) {
+      if (transferItem.to_classified_id === '') {
+        setTransferItemError({
+          ...transferItemError,
+          to_classified_id: 'Thiếu thông tin Mã tin được chuyển'
+        });
+      } else {
+        dispatch(
+          classifiedScheduleAction.transferService.request(transferItem)
+        );
+        resetTransferItem();
+        setOpenTransfer(false);
+      }
     } else {
-      dispatch(classifiedScheduleAction.transferService.request(transferItem));
-      resetTransferItem();
-      setOpenTransfer(false);
+      const ids = getIdsByCode(items, transferItem.code);
+      dispatch(
+        classifiedScheduleAction.transferServiceJob.request({
+          from_classified_id: id,
+          to_classified_id: transferItem.to_classified_id,
+          ids: ids
+        })
+      );
     }
+  };
+
+  const getIdsByCode = (items, code) => {
+    return items.filter(item => item.invoice_code == code).map(item => item.id);
   };
 
   const onCancelTransfer = () => {
@@ -388,7 +424,7 @@ const ServiceHistory = () => {
           {!is_expired && (
             <CustomButton
               content="Chuyển"
-              onClick={() => onClickTransferService(id)}
+              onClick={() => onClickTransferService(item)}
             />
           )}
 
@@ -475,7 +511,6 @@ const ServiceHistory = () => {
               label="Mã tin được chuyển"
               error={!!transferItemError?.to_classified_id}
               helperText={transferItemError?.to_classified_id}
-              c
               onChange={e =>
                 setTransferItem({
                   ...transferItem,

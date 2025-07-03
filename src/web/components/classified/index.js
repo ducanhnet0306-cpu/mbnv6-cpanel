@@ -197,7 +197,12 @@ const buttonGroup = (
     nameButton: 'Lịch sử dịch vụ',
     path: {
       pathname: UrlConst.ClassifiedsServiceHistory,
-      hash: stringify({ id: row.id, offset: 0, limit: 20 })
+      hash: stringify({
+        id: row.id,
+        offset: 0,
+        limit: 20,
+        category_id: row.category_id
+      })
     },
     isRouter: true
   },
