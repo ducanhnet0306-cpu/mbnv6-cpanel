@@ -812,8 +812,7 @@ const Classified = ({ classifiedType = ClassifiedType.Common }) => {
   ];
 
   const isRelease = async () => {
-    const releaseDateStr =
-      process.env.RELEASE_DATE || '2025-07-08T00:00:00+07:00';
+    const releaseDateStr = '2025-07-08T00:00:00+07:00';
     const releaseDate = new Date(releaseDateStr);
     const currentDate = new Date();
 
