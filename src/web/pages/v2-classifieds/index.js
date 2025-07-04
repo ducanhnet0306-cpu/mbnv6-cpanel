@@ -767,7 +767,9 @@ const V2Classified = () => {
               content={<span>Mua dịch vụ</span>}
               disabled={row.source_id === sourceIdVLN}
               onClick={() =>
-                window.open(`${MUABAN_URL}/mua-dich-vu#classified_id=${row.id}`)
+                window.open(
+                  `${MUABAN_URL}/dang-tin#classified_id=${row.id}&is_buy_service=true`
+                )
               }
             />
 
@@ -985,7 +987,9 @@ const V2Classified = () => {
               content={<span>Mua dịch vụ</span>}
               disabled={row.source_id === sourceIdVLN}
               onClick={() =>
-                window.open(`${MUABAN_URL}/mua-dich-vu#classified_id=${row.id}`)
+                window.open(
+                  `${MUABAN_URL}/dang-tin#classified_id=${row.id}&is_buy_service=true`
+                )
               }
             />
 
