@@ -811,6 +811,23 @@ const Classified = ({ classifiedType = ClassifiedType.Common }) => {
     }
   ];
 
+  const isRelease = async () => {
+    const releaseDateStr =
+      process.env.RELEASE_DATE || '2025-07-08T00:00:00+07:00';
+    const releaseDate = new Date(releaseDateStr);
+    const currentDate = new Date();
+
+    return currentDate >= releaseDate;
+  };
+
+  const handleBuyService = async row => {
+    const released = await isRelease();
+    const url = released
+      ? `${MUABAN_URL}/dang-tin#classified_id=${row.id}&is_buy_service=true`
+      : `${MUABAN_URL}/mua-dich-vu#classified_id=${row.id}`;
+    window.open(url);
+  };
+
   const lastColumnData = () => {
     if (hiddenHandle) {
       return '';
@@ -841,9 +858,7 @@ const Classified = ({ classifiedType = ClassifiedType.Common }) => {
               sx={{ background: '#47B5FF' }}
               content={<span>Mua dịch vụ</span>}
               disabled={row.source_id === sourceIdVLN}
-              onClick={() =>
-                window.open(`${MUABAN_URL}/mua-dich-vu#classified_id=${row.id}`)
-              }
+              onClick={() => handleBuyService(row)}
             />
 
             <SimpleButtonGroup
@@ -1062,9 +1077,7 @@ const Classified = ({ classifiedType = ClassifiedType.Common }) => {
               sx={{ background: '#47B5FF' }}
               content={<span>Mua dịch vụ</span>}
               disabled={row.source_id === sourceIdVLN}
-              onClick={() =>
-                window.open(`${MUABAN_URL}/mua-dich-vu#classified_id=${row.id}`)
-              }
+              onClick={() => handleBuyService(row)}
             />
 
             <SimpleButtonGroup
