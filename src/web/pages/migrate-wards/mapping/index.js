@@ -580,55 +580,65 @@ const MigrateWardMapping = () => {
         id: 'actions',
         align: 'center',
         minWidth: 120,
-        render: item => (
-          <Stack
-            direction="row"
-            spacing={1}
-            justifyContent="center"
-            alignItems="center"
-          >
-            {item.is_mapped ? (
-              <>
-                <CustomButton
-                  content="Xóa"
-                  size="small"
-                  onClick={() => onRemoveMapping(item.id)}
-                  startIcon={<Remove />}
-                  sx={{
-                    backgroundColor: '#64b5f6',
-                    color: 'white',
-                    '&:hover': {
-                      backgroundColor: '#42a5f5'
-                    },
-                    minWidth: 80
-                  }}
-                />
-              </>
-            ) : (
-              <>
-                <CustomButton
-                  content="Thêm"
-                  size="small"
-                  onClick={() => onAddMapping(item.id)}
-                  startIcon={<Add />}
-                  disabled={!getWardById}
-                  sx={{
-                    backgroundColor: '#1976d2',
-                    color: 'white',
-                    '&:hover': {
-                      backgroundColor: '#1565c0'
-                    },
-                    '&:disabled': {
-                      backgroundColor: '#e0e0e0',
-                      color: '#9e9e9e'
-                    },
-                    minWidth: 80
-                  }}
-                />
-              </>
-            )}
-          </Stack>
-        )
+        render: item => {
+          const isMapped =
+            item.parents &&
+            item.parents.length > 0 &&
+            item.parents.includes(getCurrentId());
+
+          return (
+            <Stack
+              direction="row"
+              spacing={1}
+              justifyContent="center"
+              alignItems="center"
+            >
+              {isMapped ? (
+                <>
+                  <CustomButton
+                    content="Xóa"
+                    size="small"
+                    onClick={() => onRemoveMapping(item.id)}
+                    startIcon={<Remove />}
+                    sx={{
+                      backgroundColor: '#64b5f6',
+                      color: 'white',
+                      '&:hover': {
+                        backgroundColor: '#42a5f5'
+                      },
+                      minWidth: 80
+                    }}
+                  />
+                  <span style={{ fontSize: '12px', color: '#666' }}>
+                    {item.parent_names || 'Đã ánh xạ'}
+                  </span>
+                </>
+              ) : (
+                <>
+                  <CustomButton
+                    content="Thêm"
+                    size="small"
+                    onClick={() => onAddMapping(item.id)}
+                    startIcon={<Add />}
+                    disabled={!getWardById}
+                    sx={{
+                      backgroundColor: '#1976d2',
+                      color: 'white',
+                      '&:hover': {
+                        backgroundColor: '#1565c0'
+                      },
+                      '&:disabled': {
+                        backgroundColor: '#e0e0e0',
+                        color: '#9e9e9e'
+                      },
+                      minWidth: 80
+                    }}
+                  />
+                </>
+              )}
+            </Stack>
+          );
+        }
       }
     ];
 
