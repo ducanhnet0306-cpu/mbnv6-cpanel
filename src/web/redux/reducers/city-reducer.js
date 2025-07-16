@@ -88,7 +88,7 @@ function cityReducer(state = initialState, action) {
       };
     }
 
-    // GET (cities v2).
+    // GET (citiesV2).
     case cityAction.getCitiesV2.REQUEST: {
       return {
         ...state,
@@ -98,8 +98,6 @@ function cityReducer(state = initialState, action) {
     }
 
     case cityAction.getCitiesV2.SUCCESS: {
-      addIndex(response, 0);
-
       return {
         ...state,
         citiesV2: response,
@@ -110,7 +108,8 @@ function cityReducer(state = initialState, action) {
 
     case cityAction.getCitiesV2.FAILURE: {
       return {
-        ...initialState,
+        ...state,
+        loading: false,
         open: true,
         message: {
           type: 'error',
