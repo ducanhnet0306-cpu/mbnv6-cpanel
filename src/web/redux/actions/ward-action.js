@@ -2,6 +2,7 @@ import { action, createRequestTypes, utilAction } from '.';
 import { wardServices } from 'services';
 import { takeEvery } from 'redux-saga/effects';
 
+const PREFIX = 'WARD_';
 export const wardAction = {
   addWard: { ...createRequestTypes('WARD_ADD_WARD') },
   deleteWard: { ...createRequestTypes('WARD_DELETE_WARD') },
@@ -15,6 +16,20 @@ export const wardAction = {
   cleanMessage: () => action(wardAction.CLEAN_MESSAGE, {}),
   CLEAR_ALL_MODIFY_WARD: 'WARD_CLEAR_ALL_MODIFY_WARD',
   clearAllModifyWard: () => action(wardAction.CLEAR_ALL_MODIFY_WARD),
+  getMigrateWardById: {
+    ...createRequestTypes('WARD_GET_MIGRATE_WARD_BY_ID')
+  },
+  getWardMerges: {
+    ...createRequestTypes('WARD_GET_WARD_MERGES')
+  },
+  getTotalWardMerges: {
+    ...createRequestTypes('WARD_GET_TOTAL_WARD_MERGES')
+  },
+  mappingWardMerges: {
+    ...createRequestTypes('WARD_MAPPING_WARD_MERGES')
+  },
+  CLEAR_GET_LIST: PREFIX + 'CLEAR_GET_LIST',
+  clearGetList: () => action(wardAction.CLEAR_GET_LIST),
 
   // Saga watchers.
   saga: {
@@ -26,7 +41,11 @@ export const wardAction = {
         saga.watchEditWard,
         saga.watchGetWard,
         saga.watchGetWardsByDistrictId,
-        saga.watchGetMigrateWards
+        saga.watchGetMigrateWards,
+        saga.watchGetMigrateWardById,
+        saga.watchGetWardMerges,
+        saga.watchGetTotalWardMerges,
+        saga.watchMappingWardMerges
       ];
 
       yield utilAction.watchAll(items);
@@ -61,6 +80,28 @@ export const wardAction = {
 
     *watchCleanMessage() {
       yield takeEvery(wardAction.CLEAN_MESSAGE, cleanMessage);
+    },
+
+    *watchGetMigrateWardById() {
+      yield takeEvery(
+        wardAction.getMigrateWardById.REQUEST,
+        getMigrateWardById
+      );
+    },
+
+    *watchGetWardMerges() {
+      yield takeEvery(wardAction.getWardMerges.REQUEST, getWardMerges);
+    },
+
+    *watchGetTotalWardMerges() {
+      yield takeEvery(
+        wardAction.getTotalWardMerges.REQUEST,
+        getTotalWardMerges
+      );
+    },
+
+    *watchMappingWardMerges() {
+      yield takeEvery(wardAction.mappingWardMerges.REQUEST, mappingWardMerges);
     }
   }
 };
@@ -84,4 +125,24 @@ const getWardsByDistrictId = utilAction.bind(
 const getMigrateWards = utilAction.bind(
   wardAction.getMigrateWards,
   wardServices.getMigrateWards
+);
+
+const getMigrateWardById = utilAction.bind(
+  wardAction.getMigrateWardById,
+  wardServices.getMigrateWardById
+);
+
+const getWardMerges = utilAction.bind(
+  wardAction.getWardMerges,
+  wardServices.getWardMerges
+);
+
+const getTotalWardMerges = utilAction.bind(
+  wardAction.getTotalWardMerges,
+  wardServices.getTotalWardMerges
+);
+
+const mappingWardMerges = utilAction.bind(
+  wardAction.mappingWardMerges,
+  wardServices.mappingWardMerges
 );

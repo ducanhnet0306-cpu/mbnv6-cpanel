@@ -2,6 +2,21 @@ import { addIndex, DEFAULT_MSG, MSG_TYPES, getPageInfo } from 'utils';
 import { wardAction } from '../actions/ward-action';
 
 export const initialState = {
+  getWardMerges: {
+    wardMerges: [],
+    loading: false,
+    message: { ...DEFAULT_MSG }
+  },
+  getTotalWardMerges: { total: 0, loading: false },
+  migrateWardById: {
+    code: '',
+    name: '',
+    city_name: '',
+    merge_name: '',
+    ward_id: 0,
+    old_ward_code: '',
+    old_ward_name: ''
+  },
   wardById: {
     id: 0,
     code: '',
@@ -24,7 +39,8 @@ export const initialState = {
   onDelete: false,
   ward: { value: {}, _id: 0 },
   /** Item chung cho Add/Modify. */
-  modifyWard: { id: undefined, loading: false, message: { ...DEFAULT_MSG } }
+  modifyWard: { id: undefined, loading: false, message: { ...DEFAULT_MSG } },
+  mappingWardMerges: { id: null, loading: false, message: { ...DEFAULT_MSG } }
 };
 
 function wardReducer(state = initialState, action) {
@@ -102,6 +118,7 @@ function wardReducer(state = initialState, action) {
         ...state,
         modifyWard: {
           ...state.modifyWard,
+          id: response.id,
           loading: false,
           message: {
             type: MSG_TYPES.SUCCESS,
@@ -124,6 +141,140 @@ function wardReducer(state = initialState, action) {
         ...state,
         modifyWard: {
           ...state.modifyWard,
+          loading: false,
+          message: { type: MSG_TYPES.ERROR, content: action.error?.message }
+        }
+      };
+
+    // GET (migrate ward).
+    case wardAction.getMigrateWardById.REQUEST: {
+      return {
+        ...state,
+        loading: true,
+        message: null
+      };
+    }
+
+    case wardAction.getMigrateWardById.SUCCESS: {
+      return {
+        ...state,
+        migrateWardById: { ...response },
+        loading: false
+      };
+    }
+
+    case wardAction.getMigrateWardById.FAILURE: {
+      return {
+        ...initialState,
+        open: true,
+        message: {
+          type: MSG_TYPES.ERROR,
+          content: error.message
+        }
+      };
+    }
+
+    // Get WardMerges.
+    case wardAction.getWardMerges.REQUEST:
+      return {
+        ...state,
+        getWardMerges: {
+          loading: true,
+          wardMerges: [],
+          message: { ...DEFAULT_MSG }
+        }
+      };
+
+    case wardAction.getWardMerges.SUCCESS: {
+      const { items } = response;
+      const results = items.map((item, index) => ({
+        ...item,
+        index: p.offset + index + 1
+      }));
+      return {
+        ...state,
+        getWardMerges: {
+          ...state.getWardMerges,
+          loading: false,
+          wardMerges: results
+        }
+      };
+    }
+
+    case wardAction.getWardMerges.FAILURE:
+      return {
+        ...state,
+        getWardMerges: {
+          ...state.getWardMerges,
+          loading: false,
+          message: { type: MSG_TYPES.ERROR, content: error?.message }
+        }
+      };
+
+    // GetTotalWardMerges.
+    case wardAction.getTotalWardMerges.REQUEST: {
+      return {
+        ...state,
+        getTotalWardMerges: {
+          ...state.getTotalWardMerges
+        },
+        loading: true
+      };
+    }
+
+    case wardAction.getTotalWardMerges.SUCCESS: {
+      const { total } = response;
+      return {
+        ...state,
+        getTotalWardMerges: {
+          ...state.getTotalWardMerges,
+          total: total
+        },
+        loading: false
+      };
+    }
+
+    case wardAction.getTotalWardMerges.FAILURE: {
+      return {
+        ...state,
+        loading: false
+      };
+    }
+
+    case wardAction.CLEAR_GET_LIST:
+      return {
+        ...state,
+        getWardMerges: {
+          loading: false,
+          wardMerges: [],
+          message: { ...DEFAULT_MSG }
+        }
+      };
+
+    // Mapping WardMerges.
+    case wardAction.mappingWardMerges.REQUEST:
+      return {
+        ...state,
+        mappingWardMerges: {
+          id: null,
+          loading: true,
+          message: { ...DEFAULT_MSG }
+        }
+      };
+    case wardAction.mappingWardMerges.SUCCESS:
+      return {
+        ...state,
+        mappingWardMerges: {
+          ...state.mappingWardMerges,
+          loading: false,
+          message: { type: MSG_TYPES.SUCCESS, content: response.message }
+        }
+      };
+    case wardAction.mappingWardMerges.FAILURE:
+      return {
+        ...state,
+        mappingWardMerges: {
+          ...state.mappingWardMerges,
           loading: false,
           message: { type: MSG_TYPES.ERROR, content: action.error?.message }
         }
