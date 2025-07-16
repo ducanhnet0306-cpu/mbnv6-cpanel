@@ -178,7 +178,7 @@ const MigrateWards = () => {
       align: 'center',
       id: 'status',
       render: item => {
-        return <> {renderCheckBox(item.sta)}</>;
+        return <> {renderCheckBox(item.status)}</>;
       },
       minWidth: 170
     },
