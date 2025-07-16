@@ -1,4 +1,4 @@
-import { addIndex, DEFAULT_MSG, MSG_TYPES } from 'utils';
+import { addIndex, DEFAULT_MSG, MSG_TYPES, getPageInfo } from 'utils';
 import { wardAction } from '../actions/ward-action';
 
 export const initialState = {
@@ -9,6 +9,12 @@ export const initialState = {
     name: ''
   },
   results: [],
+  getMigrateWards: {
+    loading: false,
+    message: { ...DEFAULT_MSG },
+    pageCount: 0,
+    migrateWards: []
+  },
   loading: false,
   open: false,
   message: {
@@ -164,6 +170,48 @@ function wardReducer(state = initialState, action) {
         }
       };
     }
+
+    // Get migrate wards.
+    case wardAction.getMigrateWards.REQUEST:
+      return {
+        ...state,
+        getMigrateWards: {
+          loading: true,
+          total: 0,
+          migrateWards: [],
+          message: { ...DEFAULT_MSG }
+        }
+      };
+    case wardAction.getMigrateWards.SUCCESS: {
+      const { total, items } = response;
+      const pageInfo = getPageInfo(p.offset, p.limit, total);
+      const migrateWards = items.map((migrateWards, index) => ({
+        ...migrateWards,
+        index: p.offset + index + 1
+      }));
+      return {
+        ...state,
+        getMigrateWards: {
+          ...state.getMigrateWards,
+          migrateWards,
+          loading: false,
+          total,
+          pageCount: pageInfo.pageCount
+        }
+      };
+    }
+    case wardAction.getMigrateWards.FAILURE:
+      return {
+        ...state,
+        getMigrateWards: {
+          ...state.getMigrateWards,
+          loading: false,
+          message: {
+            type: MSG_TYPES.ERROR,
+            content: action.error?.message
+          }
+        }
+      };
 
     // CLEAN.
     case wardAction.CLEAN_MESSAGE: {

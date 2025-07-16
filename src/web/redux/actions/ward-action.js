@@ -10,7 +10,7 @@ export const wardAction = {
   getWardsByDistrictId: {
     ...createRequestTypes('WARD_GET_WARDS_BY_DISTRICT_ID')
   },
-
+  getMigrateWards: { ...createRequestTypes('WARD_GET_MIGRATE_WARDS') },
   CLEAN_MESSAGE: 'WARD_CLEAN_MESSAGE',
   cleanMessage: () => action(wardAction.CLEAN_MESSAGE, {}),
   CLEAR_ALL_MODIFY_WARD: 'WARD_CLEAR_ALL_MODIFY_WARD',
@@ -25,7 +25,8 @@ export const wardAction = {
         saga.watchDeleteWard,
         saga.watchEditWard,
         saga.watchGetWard,
-        saga.watchGetWardsByDistrictId
+        saga.watchGetWardsByDistrictId,
+        saga.watchGetMigrateWards
       ];
 
       yield utilAction.watchAll(items);
@@ -54,6 +55,10 @@ export const wardAction = {
       );
     },
 
+    *watchGetMigrateWards() {
+      yield takeEvery(wardAction.getMigrateWards.REQUEST, getMigrateWards);
+    },
+
     *watchCleanMessage() {
       yield takeEvery(wardAction.CLEAN_MESSAGE, cleanMessage);
     }
@@ -74,4 +79,9 @@ const getWard = utilAction.bind(wardAction.getWard, wardServices.getWard);
 const getWardsByDistrictId = utilAction.bind(
   wardAction.getWardsByDistrictId,
   wardServices.getWardsByDistrictId
+);
+
+const getMigrateWards = utilAction.bind(
+  wardAction.getMigrateWards,
+  wardServices.getMigrateWards
 );

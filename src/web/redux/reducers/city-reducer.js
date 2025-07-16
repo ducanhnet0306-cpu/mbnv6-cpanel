@@ -12,6 +12,7 @@ export const initialState = {
     postal_code: '' // Response schema does not include this property.
   },
   cities: [],
+  citiesV2: [],
   districts: [],
   loading: false,
   open: false,
@@ -77,6 +78,37 @@ function cityReducer(state = initialState, action) {
     }
 
     case cityAction.getCities.FAILURE: {
+      return {
+        ...initialState,
+        open: true,
+        message: {
+          type: 'error',
+          content: error.message
+        }
+      };
+    }
+
+    // GET (cities v2).
+    case cityAction.getCitiesV2.REQUEST: {
+      return {
+        ...state,
+        loading: true,
+        message: null
+      };
+    }
+
+    case cityAction.getCitiesV2.SUCCESS: {
+      addIndex(response, 0);
+
+      return {
+        ...state,
+        citiesV2: response,
+        loading: false,
+        onDelete: false
+      };
+    }
+
+    case cityAction.getCitiesV2.FAILURE: {
       return {
         ...initialState,
         open: true,
