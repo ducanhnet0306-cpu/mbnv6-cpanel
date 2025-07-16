@@ -301,6 +301,7 @@ export const FilterKeys = {
   AgentMembers: 'agent-members',
   UsersCpanels: 'usersCpanel',
   StreetsUnapprove: 'streets-unapprove',
+  MigrateWards: 'migrate-wards',
   Streets: 'street',
   ReportRevenues: 'report-revenues',
   Promotions: 'promotions',
