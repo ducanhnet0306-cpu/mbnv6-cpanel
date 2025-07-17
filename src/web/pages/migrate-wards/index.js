@@ -70,7 +70,10 @@ const MigrateWards = () => {
     mode: 'onBlur'
   });
 
-  const citiesOptions = [{ id: 0, name: 'Tất cả' }, ...citiesV2];
+  const citiesOptions = [
+    { id: 0, name: 'Tất cả' },
+    ...citiesV2.filter(city => city.parent_id === 0)
+  ];
 
   // Fetch cities.
   useEffect(() => {
@@ -163,7 +166,7 @@ const MigrateWards = () => {
     { label: 'Mã', id: 'code', minWidth: 170 },
     { label: 'Tỉnh/Thành', id: 'city_name', minWidth: 170 },
     { label: 'Phường/Xã', id: 'name', minWidth: 170 },
-    { label: 'Danh sách sát nhập', id: 'merge_name', minWidth: 170 },
+    { label: 'Danh sách sáp nhập', id: 'merge_name', minWidth: 170 },
     {
       label: 'Ánh xạ',
       align: 'center',
@@ -233,7 +236,7 @@ const MigrateWards = () => {
                 labelAttribute="name"
                 valueAttribute="id"
                 options={citiesOptions}
-                label="Tỉnh/thành"
+                label="Tỉnh/Thành"
                 isOptionEqualToValue={(option, value) => option.id === value.id}
                 onChange={v => onCityChange(v)}
                 value={watch('city_id')}
@@ -288,7 +291,7 @@ const MigrateWards = () => {
                   render={({ field }) => (
                     <TextField
                       {...field}
-                      label="Từ khóa (tên phường/danh sách phường)"
+                      label="Từ khóa (Phường/Xã)"
                       size={defaultSize}
                     />
                   )}
