@@ -74,11 +74,17 @@ const MigrateWardMapping = () => {
   const [openAddWardModal, setOpenAddWardModal] = useState(false);
   const [openConfirmation, setOpenConfirmation] = useState(false);
   const [confirmData, setConfirmData] = useState(null);
+  const [isWardCreated, setIsWardCreated] = useState(false);
   const { setValue, getValues, watch, reset } = useForm({
     defaultValues
   });
 
   const { id } = router.query;
+
+  // clear message
+  useEffect(() => {
+    return () => dispatch(wardAction.clearAllModifyWard());
+  }, []);
 
   useEffect(() => {
     if (!citiesConfigs) {
@@ -172,6 +178,7 @@ const MigrateWardMapping = () => {
     if (migrateWardById?.ward_id && migrateWardById.ward_id > 0) {
       setWardIdInput(migrateWardById.ward_id.toString());
       fetchWardById(migrateWardById.ward_id);
+      setIsWardCreated(true);
     }
   }, [migrateWardById?.ward_id]);
 
@@ -200,6 +207,7 @@ const MigrateWardMapping = () => {
             setWardIdInput(newWardId.toString());
             // Tự động load thông tin phường vừa tạo
             fetchWardById(newWardId);
+            setIsWardCreated(true);
           }
           setOpenAddWardModal(false);
         }
@@ -416,7 +424,7 @@ const MigrateWardMapping = () => {
             <Grid item xs={12} md={3}>
               <TextField
                 label="Mã"
-                value={migrateWardById.code || ''}
+                value={getCurrentId() || ''}
                 fullWidth
                 size="small"
                 InputProps={{
@@ -504,11 +512,12 @@ const MigrateWardMapping = () => {
 
   const renderOldWardSection = () => {
     const showAddNewButton =
-      migrateWardById?.ward_id === 0 || !migrateWardById?.ward_id;
+      (migrateWardById?.ward_id === 0 || !migrateWardById?.ward_id) &&
+      !isWardCreated;
 
-    // Kiểm tra xem có ward_id từ migrateWardById không để set readonly
     const isWardCodeReadonly =
-      migrateWardById?.ward_id && migrateWardById.ward_id > 0;
+      (migrateWardById?.ward_id && migrateWardById.ward_id > 0) ||
+      isWardCreated;
 
     return (
       <Box sx={{ mb: 3 }} fullWidth>
@@ -704,7 +713,7 @@ const MigrateWardMapping = () => {
               />
 
               <TextField
-                label="Từ khóa phường"
+                label="Phường/Xã"
                 value={watch('keyword')}
                 onChange={e => setValue('keyword', e.target.value)}
                 size={defaultSize}
@@ -793,7 +802,7 @@ const MigrateWardMapping = () => {
     };
 
     const cityOptionsFromV2 = citiesV2
-      ? citiesV2.filter(city => city.id !== 0)
+      ? citiesV2.filter(city => city.parent_id === 0)
       : [];
 
     return (

@@ -38,8 +38,8 @@ const formDefaultValues = {
 
 const statuses = [
   { label: 'Tất cả', value: 0 },
-  { label: 'Chưa hiệu lực', value: 2 },
-  { label: 'Hiệu lực', value: 1 }
+  { label: 'Hoàn thành', value: 1 },
+  { label: 'Chưa hoàn thành', value: 2 }
 ];
 
 const mergeTypes = [
