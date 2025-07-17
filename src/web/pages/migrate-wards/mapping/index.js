@@ -271,9 +271,10 @@ const MigrateWardMapping = () => {
     }
   };
 
-  const addWardMapping = async (oldWardId, newWardId) => {
+  const addWardMapping = async (oldWardId, newWardId, cityId) => {
     const requestBody = {
       id: oldWardId,
+      city_id: cityId,
       merge_id: newWardId
     };
     dispatch(wardAction.mappingWardMerges.request(requestBody));
@@ -289,7 +290,6 @@ const MigrateWardMapping = () => {
 
   const createNewWard = async wardData => {
     try {
-      console.log(migrateWardById);
       dispatch(
         wardAction.addWard.request({
           ...wardData,
@@ -330,23 +330,42 @@ const MigrateWardMapping = () => {
     }, 500);
   };
 
-  const onAddMapping = wardId => {
+  const onAddMapping = wardItem => {
     if (!getWardById) {
       toast.error('Vui lòng chọn Phường/Xã cũ');
       return;
     }
-    setConfirmData({ action: 'add', wardId, mergeId: getCurrentId() });
+
+    setConfirmData({
+      action: 'add',
+      wardId: wardItem.id,
+      mergeId: getCurrentId(),
+      cityId: wardItem.city_id,
+      oldWardName: wardItem.name || '',
+      newWardName: migrateWardById?.name || '',
+      cityName: migrateWardById?.city_name || ''
+    });
     setOpenConfirmation(true);
   };
 
-  const onRemoveMapping = wardId => {
-    setConfirmData({ action: 'remove', wardId });
+  const onRemoveMapping = wardItem => {
+    setConfirmData({
+      action: 'remove',
+      wardId: wardItem.id,
+      oldWardName: wardItem.name || '',
+      newWardName: migrateWardById?.name || '',
+      cityName: migrateWardById?.city_name || ''
+    });
     setOpenConfirmation(true);
   };
 
   const onConfirmAction = () => {
     if (confirmData.action === 'add') {
-      addWardMapping(confirmData.wardId, confirmData.mergeId);
+      addWardMapping(
+        confirmData.wardId,
+        confirmData.mergeId,
+        confirmData.cityId
+      );
     } else {
       removeWardMapping(confirmData.wardId);
     }
@@ -571,7 +590,7 @@ const MigrateWardMapping = () => {
 
     const columns = [
       { id: 'index', label: 'STT', minWidth: 50, align: 'center' },
-      { label: 'Mã', id: 'code', minWidth: 100 },
+      { label: 'Mã', id: 'id', minWidth: 100 },
       { label: 'Tên', id: 'name', minWidth: 200 },
       { label: 'Quận/Huyện', id: 'district_name', minWidth: 150 },
       { label: 'Tỉnh/Thành', id: 'city_name', minWidth: 150 },
@@ -598,7 +617,7 @@ const MigrateWardMapping = () => {
                   <CustomButton
                     content="Xóa"
                     size="small"
-                    onClick={() => onRemoveMapping(item.id)}
+                    onClick={() => onRemoveMapping(item)}
                     startIcon={<Remove />}
                     sx={{
                       backgroundColor: '#64b5f6',
@@ -609,16 +628,13 @@ const MigrateWardMapping = () => {
                       minWidth: 80
                     }}
                   />
-                  <span style={{ fontSize: '12px', color: '#666' }}>
-                    {item.parent_names || 'Đã ánh xạ'}
-                  </span>
                 </>
               ) : (
                 <>
                   <CustomButton
                     content="Thêm"
                     size="small"
-                    onClick={() => onAddMapping(item.id)}
+                    onClick={() => onAddMapping(item)}
                     startIcon={<Add />}
                     disabled={!getWardById}
                     sx={{
@@ -916,7 +932,7 @@ const MigrateWardMapping = () => {
         BreadcrumbRender={
           <BreadCrumb
             options={[
-              { label: 'Quản lý phường mới', href: '/migrate-wards' },
+              { label: 'Quản lý phường mới' },
               { label: 'Ánh xạ phường xã' }
             ]}
           />
@@ -939,8 +955,16 @@ const MigrateWardMapping = () => {
           }
           content={
             confirmData?.action === 'add'
-              ? 'Bạn chắc chắn muốn thêm ánh xạ?'
-              : 'Bạn chắc chắn muốn xóa ánh xạ?'
+              ? `Bạn có muốn sáp nhập phường ${
+                  confirmData?.oldWardName || 'N/A'
+                } vào phường ${
+                  confirmData?.newWardName || 'N/A'
+                } thuộc tỉnh thành ${confirmData?.cityName || 'N/A'}?`
+              : `Bạn có muốn xóa sáp nhập phường ${
+                  confirmData?.oldWardName || 'N/A'
+                } vào phường ${
+                  confirmData?.newWardName || 'N/A'
+                } thuộc tỉnh thành ${confirmData?.cityName || 'N/A'}?`
           }
           open={openConfirmation}
           data={confirmData}
