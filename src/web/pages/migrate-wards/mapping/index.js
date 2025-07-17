@@ -603,7 +603,7 @@ const MigrateWardMapping = () => {
           const isMapped =
             item.parents &&
             item.parents.length > 0 &&
-            item.parents.includes(getCurrentId());
+            item.parents.includes(migrateWardById.ward_id);
 
           return (
             <Stack
