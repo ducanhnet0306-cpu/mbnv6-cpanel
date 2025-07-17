@@ -5,7 +5,6 @@ const LISTING_API_URL = process.env.MBNV6_API_URL + '/listing/v1/';
 const usePrivateApi = () => useApi(LISTING_API_URL, true);
 const usePublicApi = () => useApi(LISTING_API_URL, false);
 const usePublicApi2 = () => useApi(LISTING_API_URL, true);
-const useAbcApi = () => useApi('https://localhost:44334/v1/', true);
 
 export const wardServices = {
   addWard: p => usePrivateApi().post(`wards`, p),
@@ -20,5 +19,5 @@ export const wardServices = {
   getWardMerges: p => usePrivateApi().get(`wards/merges?${stringify(p)}`),
   getTotalWardMerges: p =>
     usePrivateApi().get(`wards/merges/total?${stringify(p)}`),
-  mappingWardMerges: p => useAbcApi().put(`wards/merges/${p.id}/mapping`, p)
+  mappingWardMerges: p => usePrivateApi().put(`wards/merges/${p.id}/mapping`, p)
 };
