@@ -172,20 +172,17 @@ const MigrateWardMapping = () => {
 
   // Load ward merges khi đã có migrateWardById
   useEffect(() => {
-    if (migrateWardById?.ward_id >= 0) {
-      let params = defaultValues;
-      if (location.hash) {
-        const hashParams = parse(location.hash, { parseNumbers: true });
-        params = { ...defaultValues, ...hashParams };
-        reset(params);
-      }
-      onGetWardMerges(params, params.offset || 0, defaultLimit);
+    let params = defaultValues;
+    if (location.hash) {
+      params = { ...defaultValues };
+      reset(params);
     }
-  }, [migrateWardById]);
+    onGetWardMerges(params, params.offset || 0, defaultLimit);
+  }, []);
 
   // Auto-load ward info khi có migrateWardById.ward_id
   useEffect(() => {
-    if (migrateWardById?.ward_id && migrateWardById.ward_id > 0) {
+    if (migrateWardById.ward_id > 0) {
       setWardIdInput(migrateWardById.ward_id.toString());
       fetchWardById(migrateWardById.ward_id);
       setIsWardCreated(true);
