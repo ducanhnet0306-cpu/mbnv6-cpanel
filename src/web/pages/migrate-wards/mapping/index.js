@@ -530,72 +530,70 @@ const MigrateWardMapping = () => {
     return (
       <Box sx={{ mb: 3 }} fullWidth>
         <CardHeader title="Thông tin ánh xạ Phường/Xã cho hệ thống MBN" />
-        <CardContent>
+        <CardContent sx={{ padding: ' 0px 16px 16px' }}>
           <Typography variant="h6" gutterBottom>
             Phường/Xã cũ:
           </Typography>
-          <Grid container spacing={2} alignItems="center">
-            <Grid item xs={12} md={4}>
-              <TextField
-                label="Mã phường cũ"
-                size="small"
-                fullWidth
-                value={wardIdInput}
-                onChange={e => onWardIdChange(e.target.value)}
-                placeholder="Nhập ID Phường/Xã"
-                InputProps={{
-                  readOnly: isWardCodeReadonly,
-                  sx: isWardCodeReadonly
-                    ? {
-                        backgroundColor: '#f5f5f5',
+          <Stack alignItems="center" direction="row" gap={2} flexWrap="wrap">
+            <TextField
+              label="Mã phường cũ"
+              size="small"
+              fullWidth
+              value={wardIdInput}
+              onChange={e => onWardIdChange(e.target.value)}
+              placeholder="Nhập ID Phường/Xã"
+              InputProps={{
+                readOnly: isWardCodeReadonly,
+                sx: isWardCodeReadonly
+                  ? {
+                      backgroundColor: '#f5f5f5',
+                      color: '#666'
+                    }
+                  : {}
+              }}
+              sx={{
+                ...(!isMobile ? defaultSx : defaultMaxSx),
+                ...(isWardCodeReadonly
+                  ? {
+                      '& .MuiInputBase-root': {
+                        backgroundColor: '#f5f5f5'
+                      },
+                      '& .MuiInputBase-input': {
                         color: '#666'
                       }
-                    : {}
-                }}
-                sx={
-                  isWardCodeReadonly
-                    ? {
-                        '& .MuiInputBase-root': {
-                          backgroundColor: '#f5f5f5'
-                        },
-                        '& .MuiInputBase-input': {
-                          color: '#666'
-                        }
-                      }
-                    : {}
-                }
-              />
-            </Grid>
-            <Grid item xs={12} md={4}>
-              <TextField
-                label="Tên phường cũ"
-                value={getWardById?.name || ''}
-                size="small"
-                fullWidth
-                InputProps={{
-                  readOnly: true,
-                  sx: { backgroundColor: '#f5f5f5', color: '#666' }
-                }}
-                sx={{
+                    }
+                  : {})
+              }}
+            />
+            <TextField
+              label="Tên phường cũ"
+              value={getWardById?.name || ''}
+              size="small"
+              fullWidth
+              InputProps={{
+                readOnly: true,
+                sx: { backgroundColor: '#f5f5f5', color: '#666' }
+              }}
+              sx={{
+                ...(!isMobile ? defaultSx : defaultMaxSx),
+                ...{
                   '& .MuiInputBase-root': {
                     backgroundColor: '#f5f5f5'
                   },
                   '& .MuiInputBase-input': {
                     color: '#666'
                   }
-                }}
+                }
+              }}
+            />
+            {showAddNewButton && (
+              <CustomButton
+                content="Thêm mới"
+                onClick={() => setOpenAddWardModal(true)}
+                theme="buttonCreateSm"
               />
-            </Grid>
-            <Grid item xs={12} md={4}>
-              {showAddNewButton && (
-                <CustomButton
-                  content="Thêm mới"
-                  onClick={() => setOpenAddWardModal(true)}
-                  theme="buttonCreateSm"
-                />
-              )}
-            </Grid>
-          </Grid>
+            )}
+          </Stack>
         </CardContent>
       </Box>
     );
@@ -822,7 +820,7 @@ const MigrateWardMapping = () => {
                 isOptionEqualToValue={(option, value) => option.id === value}
                 onChange={value => handleInputChange('city_id', value)}
                 value={newWardData.city_id}
-                required
+                inputProps={{ required: true }}
                 size="small"
                 fullWidth
               />
@@ -939,7 +937,7 @@ const MigrateWardMapping = () => {
         BreadcrumbRender={
           <BreadCrumb
             options={[
-              { label: 'Quản lý phường mới' },
+              { label: 'Quản lý phường xã mới', uri: '/migrate-wards' },
               { label: 'Ánh xạ phường xã' }
             ]}
           />

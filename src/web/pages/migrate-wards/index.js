@@ -221,7 +221,7 @@ const MigrateWards = () => {
   return (
     <>
       <Head>
-        <title>Quản lý phường mới</title>
+        <title>Quản lý phường xã mới</title>
       </Head>
       <BackdropLoading loading={loading} />
       <Page BreadcrumbRender={<BreadCrumb options={BC_data} />}>
