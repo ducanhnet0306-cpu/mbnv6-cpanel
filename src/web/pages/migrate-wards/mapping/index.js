@@ -276,6 +276,8 @@ const MigrateWardMapping = () => {
       merge_id: migrateWardById.ward_id,
       ...values,
       keyword: values.keyword?.trim() || '',
+      city_id: values.city_id || 0,
+      district_id: values.district_id || 0,
       offset: +offset,
       limit
     };
