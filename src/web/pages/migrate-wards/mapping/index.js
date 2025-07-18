@@ -23,7 +23,6 @@ import {
   ComboBox
 } from 'components/common';
 import { parse, stringify } from 'query-string';
-import { useRouter } from 'next/router';
 import { toast } from 'react-toastify';
 import { useForm } from 'react-hook-form';
 import { cityAction, wardAction } from 'redux/actions';
@@ -51,7 +50,6 @@ let cities = [];
 
 const MigrateWardMapping = () => {
   const dispatch = useDispatch();
-  const router = useRouter();
 
   const {
     migrateWardById,
@@ -79,11 +77,17 @@ const MigrateWardMapping = () => {
     defaultValues
   });
 
-  const { id } = router.query;
-
   // clear message
   useEffect(() => {
     return () => dispatch(wardAction.clearAllModifyWard());
+  }, []);
+
+  useEffect(() => {
+    return () => dispatch(wardAction.clearGetList());
+  }, []);
+
+  useEffect(() => {
+    return () => dispatch(wardAction.clearGetMigrateWard());
   }, []);
 
   useEffect(() => {
@@ -154,24 +158,21 @@ const MigrateWardMapping = () => {
       if (params.id) {
         fetchMigrateWardById(params.id);
       }
-    } else if (id) {
-      // Fallback về router.query.id nếu không có hash
-      fetchMigrateWardById(id);
     }
-  }, [id]);
+  }, []);
 
   // Load ward merges khi đã có migrateWardById
   useEffect(() => {
-    if (migrateWardById?.ward_id) {
+    if (migrateWardById?.ward_id >= 0) {
       let params = defaultValues;
       if (location.hash) {
         const hashParams = parse(location.hash, { parseNumbers: true });
-        params = { ...defaultValues, ...hashParams }; // Merge với defaultValues
+        params = { ...defaultValues, ...hashParams };
         reset(params);
       }
       onGetWardMerges(params, params.offset || 0, defaultLimit);
     }
-  }, [migrateWardById?.ward_id]);
+  }, [migrateWardById]);
 
   // Auto-load ward info khi có migrateWardById.ward_id
   useEffect(() => {
@@ -339,8 +340,8 @@ const MigrateWardMapping = () => {
   };
 
   const onAddMapping = wardItem => {
-    if (!getWardById) {
-      toast.error('Vui lòng chọn Phường/Xã cũ');
+    if (getWardById?.id === 0) {
+      toast.error('Vui lòng chọn hoặc thêm mới Phường/Xã cũ');
       return;
     }
 
@@ -645,7 +646,7 @@ const MigrateWardMapping = () => {
                     size="small"
                     onClick={() => onAddMapping(item)}
                     startIcon={<Add />}
-                    disabled={!getWardById}
+                    disabled={wardById?.id === 0}
                     sx={{
                       backgroundColor: '#1976d2',
                       color: 'white',

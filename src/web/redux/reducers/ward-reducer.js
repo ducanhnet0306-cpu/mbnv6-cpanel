@@ -66,8 +66,9 @@ function wardReducer(state = initialState, action) {
 
     case wardAction.getWard.FAILURE: {
       return {
-        ...initialState,
+        ...state,
         open: true,
+        wardById: { ...initialState.wardById },
         message: {
           type: MSG_TYPES.ERROR,
           content: error.message
@@ -362,6 +363,13 @@ function wardReducer(state = initialState, action) {
             content: action.error?.message
           }
         }
+      };
+
+    // clear migrateWardById
+    case wardAction.CLEAR_GET_MIGRATE_WARD:
+      return {
+        ...state,
+        migrateWardById: initialState.migrateWardById
       };
 
     // CLEAN.

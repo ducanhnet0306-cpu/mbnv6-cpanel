@@ -31,6 +31,9 @@ export const wardAction = {
   CLEAR_GET_LIST: PREFIX + 'CLEAR_GET_LIST',
   clearGetList: () => action(wardAction.CLEAR_GET_LIST),
 
+  CLEAR_GET_MIGRATE_WARD: PREFIX + 'CLEAR_GET_MIGRATE_WARD',
+  clearGetMigrateWard: () => action(wardAction.CLEAR_GET_MIGRATE_WARD),
+
   // Saga watchers.
   saga: {
     *watchAll() {
