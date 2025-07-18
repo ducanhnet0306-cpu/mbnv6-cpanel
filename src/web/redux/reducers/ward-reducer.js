@@ -289,6 +289,18 @@ function wardReducer(state = initialState, action) {
         modifyWard: { id: null, loading: false, message: { ...DEFAULT_MSG } }
       };
 
+    // Clear mapping wardMerges.
+    case wardAction.CLEAR_ALL_MAPPING_WARD_MERGES:
+      return {
+        ...state,
+        wardById: { ...initialState.wardById },
+        mappingWardMerges: {
+          id: null,
+          loading: false,
+          message: { ...DEFAULT_MSG }
+        }
+      };
+
     // DELETE.
     case wardAction.deleteWard.REQUEST: {
       return {

@@ -14,6 +14,7 @@ import {
 import { Add, Remove } from '@mui/icons-material';
 import { useDispatch, useSelector } from 'react-redux';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
+import { useIsMobile } from 'hooks';
 import {
   CustomButton,
   BackdropLoading,
@@ -29,6 +30,9 @@ import { cityAction, wardAction } from 'redux/actions';
 import Head from 'next/head';
 
 const defaultLimit = 100;
+const defaultSx = { width: 250, background: 'white' };
+const defaultSize = 'small';
+const defaultMaxSx = { width: '100%', maxWidth: 300, background: 'white' };
 
 const statusFilter = [
   { value: 0, label: 'Tất cả' },
@@ -50,6 +54,7 @@ let cities = [];
 
 const MigrateWardMapping = () => {
   const dispatch = useDispatch();
+  const isMobile = useIsMobile();
 
   const {
     migrateWardById,
@@ -80,6 +85,10 @@ const MigrateWardMapping = () => {
   // clear message
   useEffect(() => {
     return () => dispatch(wardAction.clearAllModifyWard());
+  }, []);
+
+  useEffect(() => {
+    return () => dispatch(wardAction.clearAllMappingWardMerges());
   }, []);
 
   useEffect(() => {
@@ -421,8 +430,13 @@ const MigrateWardMapping = () => {
       <Box sx={{ mb: 3 }} fullWidth>
         <CardHeader title="Thông tin Phường/Xã mới áp dụng từ 01/07/2025" />
         <CardContent>
-          <Grid container spacing={2}>
-            <Grid item xs={12} md={3}>
+          <Grid container spacing={2} columns={16} size={{ xs: 6, lg: 3 }}>
+            <Stack
+              direction="column"
+              width="100%"
+              spacing={2}
+              sx={{ padding: '0px 16px' }}
+            >
               <TextField
                 label="Mã"
                 value={getCurrentId() || ''}
@@ -441,8 +455,6 @@ const MigrateWardMapping = () => {
                   }
                 }}
               />
-            </Grid>
-            <Grid item xs={12} md={3}>
               <TextField
                 label="Tỉnh/Thành"
                 value={migrateWardById.city_name || ''}
@@ -461,8 +473,6 @@ const MigrateWardMapping = () => {
                   }
                 }}
               />
-            </Grid>
-            <Grid item xs={12} md={3}>
               <TextField
                 label="Phường/Xã"
                 value={migrateWardById.name || ''}
@@ -481,15 +491,12 @@ const MigrateWardMapping = () => {
                   }
                 }}
               />
-            </Grid>
-            <Grid item xs={12} md={3}>
               <TextField
                 label="Danh sách sáp nhập"
                 value={migrateWardById.merge_name || ''}
                 fullWidth
-                size="small"
                 multiline
-                rows={1}
+                size="small"
                 InputProps={{
                   readOnly: true,
                   sx: { backgroundColor: '#f5f5f5', color: '#666' }
@@ -504,7 +511,7 @@ const MigrateWardMapping = () => {
                 }}
                 title={migrateWardById.merge_name || ''}
               />
-            </Grid>
+            </Stack>
           </Grid>
         </CardContent>
       </Box>
@@ -595,9 +602,6 @@ const MigrateWardMapping = () => {
   };
 
   const renderMergeListSection = () => {
-    const defaultSx = { width: 150, background: 'white' };
-    const defaultSize = 'small';
-
     const columns = [
       { id: 'index', label: 'STT', minWidth: 50, align: 'center' },
       { label: 'Mã', id: 'id', minWidth: 100 },
@@ -646,7 +650,7 @@ const MigrateWardMapping = () => {
                     size="small"
                     onClick={() => onAddMapping(item)}
                     startIcon={<Add />}
-                    disabled={wardById?.id === 0}
+                    disabled={wardById?.id === 0 || wardIdInput === ''}
                     sx={{
                       backgroundColor: '#1976d2',
                       color: 'white',
@@ -670,70 +674,63 @@ const MigrateWardMapping = () => {
 
     return (
       <Box sx={{ overflow: 'auto' }} fullWidth>
-        <CardHeader
-          title="Danh sách Phường/Xã cũ sáp nhập"
-          action={
-            <Stack
-              direction="row"
-              spacing={1}
-              alignItems="center"
-              flexWrap="wrap"
-            >
-              <SelectFilter
-                label="Trạng thái"
-                value={watch('status')}
-                onChange={v => setValue('status', v)}
-                dataSource={statusFilter}
-                attribute={{ value: 'value', label: 'label' }}
-                sx={defaultSx}
-                size={defaultSize}
-              />
-
-              <ComboBox
-                labelAttribute="name"
-                valueAttribute="id"
-                options={cities}
-                label="Tỉnh/thành"
-                isOptionEqualToValue={(option, value) => option.id === value.id}
-                onChange={v => onCityChange(v)}
-                value={watch('city_id')}
-                sx={defaultSx}
-                size={defaultSize}
-              />
-
-              <ComboBox
-                labelAttribute="name"
-                valueAttribute="id"
-                options={districts}
-                label="Quận/huyện"
-                isOptionEqualToValue={(option, value) => option.id === value.id}
-                onChange={v => setValue('district_id', v)}
-                value={watch('district_id')}
-                sx={defaultSx}
-                size={defaultSize}
-              />
-
-              <TextField
-                label="Phường/Xã"
-                value={watch('keyword')}
-                onChange={e => setValue('keyword', e.target.value)}
-                size={defaultSize}
-                sx={{ width: 200 }}
-                onKeyPress={e => {
-                  if (e.key === 'Enter') {
-                    e.preventDefault();
-                    onSubmit(getValues());
-                  }
-                }}
-              />
-              <CustomButton
-                content="Tìm kiếm"
-                onClick={() => onSubmit(getValues())}
-                theme="buttonSearchSm"
-              />
-            </Stack>
-          }
-        />
+        <CardHeader title="Danh sách Phường/Xã cũ sáp nhập" />
+        <Stack
+          direction="row"
+          gap={2}
+          flexWrap="wrap"
+          sx={{ padding: '0px 16px', marginTop: '10px' }}
+        >
+          <SelectFilter
+            label="Trạng thái"
+            value={watch('status')}
+            onChange={v => setValue('status', v)}
+            dataSource={statusFilter}
+            attribute={{ value: 'value', label: 'label' }}
+            sx={!isMobile ? defaultSx : defaultMaxSx}
+            size={defaultSize}
+          />
+          <ComboBox
+            labelAttribute="name"
+            valueAttribute="id"
+            options={cities}
+            label="Tỉnh/thành"
+            isOptionEqualToValue={(option, value) => option.id === value.id}
+            onChange={v => onCityChange(v)}
+            value={watch('city_id')}
+            sx={!isMobile ? defaultSx : defaultMaxSx}
+            size={defaultSize}
+          />
+          <ComboBox
+            labelAttribute="name"
+            valueAttribute="id"
+            options={districts}
+            label="Quận/huyện"
+            isOptionEqualToValue={(option, value) => option.id === value.id}
+            onChange={v => setValue('district_id', v)}
+            value={watch('district_id')}
+            sx={!isMobile ? defaultSx : defaultMaxSx}
+            size={defaultSize}
+          />
+          <TextField
+            label="Phường/Xã"
+            value={watch('keyword')}
+            onChange={e => setValue('keyword', e.target.value)}
+            sx={!isMobile ? defaultSx : defaultMaxSx}
+            size={defaultSize}
+            onKeyPress={e => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                onSubmit(getValues());
+              }
+            }}
+          />
+          <CustomButton
+            content="Tìm kiếm"
+            onClick={() => onSubmit(getValues())}
+            theme="buttonSearchSm"
+          />
+        </Stack>
         <CardContent>
           <SimpleTable
             columns={columns}

@@ -16,6 +16,9 @@ export const wardAction = {
   cleanMessage: () => action(wardAction.CLEAN_MESSAGE, {}),
   CLEAR_ALL_MODIFY_WARD: 'WARD_CLEAR_ALL_MODIFY_WARD',
   clearAllModifyWard: () => action(wardAction.CLEAR_ALL_MODIFY_WARD),
+  CLEAR_ALL_MAPPING_WARD_MERGES: 'WARD_CLEAR_ALL_MAPPING_WARD_MERGES',
+  clearAllMappingWardMerges: () =>
+    action(wardAction.CLEAR_ALL_MAPPING_WARD_MERGES),
   getMigrateWardById: {
     ...createRequestTypes('WARD_GET_MIGRATE_WARD_BY_ID')
   },
