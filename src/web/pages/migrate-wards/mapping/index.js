@@ -357,7 +357,7 @@ const MigrateWardMapping = () => {
     setConfirmData({
       action: 'add',
       wardId: wardItem.id,
-      mergeId: getCurrentId(),
+      mergeId: migrateWardById?.ward_id,
       cityId: wardItem.city_id,
       oldWardName: wardItem.name || '',
       newWardName: migrateWardById?.name || '',
@@ -648,7 +648,7 @@ const MigrateWardMapping = () => {
                     size="small"
                     onClick={() => onAddMapping(item)}
                     startIcon={<Add />}
-                    disabled={wardById?.id === 0 || wardIdInput === ''}
+                    disabled={!isWardCreated}
                     sx={{
                       backgroundColor: '#1976d2',
                       color: 'white',
