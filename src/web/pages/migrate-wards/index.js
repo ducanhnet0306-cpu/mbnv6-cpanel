@@ -37,9 +37,9 @@ const formDefaultValues = {
 };
 
 const statuses = [
-  { label: 'Tất cả', value: 0 },
-  { label: 'Hoàn thành', value: 1 },
-  { label: 'Chưa hoàn thành', value: 2 }
+  { label: 'Tất cả', value: -1 },
+  { label: 'Chưa hoàn thành', value: 0 },
+  { label: 'Hoàn thành', value: 1 }
 ];
 
 const mergeTypes = [
