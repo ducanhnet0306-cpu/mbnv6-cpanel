@@ -66,8 +66,9 @@ function wardReducer(state = initialState, action) {
 
     case wardAction.getWard.FAILURE: {
       return {
-        ...initialState,
+        ...state,
         open: true,
+        wardById: { ...initialState.wardById },
         message: {
           type: MSG_TYPES.ERROR,
           content: error.message
@@ -288,6 +289,18 @@ function wardReducer(state = initialState, action) {
         modifyWard: { id: null, loading: false, message: { ...DEFAULT_MSG } }
       };
 
+    // Clear mapping wardMerges.
+    case wardAction.CLEAR_ALL_MAPPING_WARD_MERGES:
+      return {
+        ...state,
+        wardById: { ...initialState.wardById },
+        mappingWardMerges: {
+          id: null,
+          loading: false,
+          message: { ...DEFAULT_MSG }
+        }
+      };
+
     // DELETE.
     case wardAction.deleteWard.REQUEST: {
       return {
@@ -362,6 +375,13 @@ function wardReducer(state = initialState, action) {
             content: action.error?.message
           }
         }
+      };
+
+    // clear migrateWardById
+    case wardAction.CLEAR_GET_MIGRATE_WARD:
+      return {
+        ...state,
+        migrateWardById: initialState.migrateWardById
       };
 
     // CLEAN.

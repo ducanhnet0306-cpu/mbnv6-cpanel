@@ -14,6 +14,7 @@ import {
 import { Add, Remove } from '@mui/icons-material';
 import { useDispatch, useSelector } from 'react-redux';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
+import { useIsMobile } from 'hooks';
 import {
   CustomButton,
   BackdropLoading,
@@ -23,13 +24,15 @@ import {
   ComboBox
 } from 'components/common';
 import { parse, stringify } from 'query-string';
-import { useRouter } from 'next/router';
 import { toast } from 'react-toastify';
 import { useForm } from 'react-hook-form';
 import { cityAction, wardAction } from 'redux/actions';
 import Head from 'next/head';
 
 const defaultLimit = 100;
+const defaultSx = { width: 250, background: 'white' };
+const defaultSize = 'small';
+const defaultMaxSx = { width: '100%', maxWidth: 300, background: 'white' };
 
 const statusFilter = [
   { value: 0, label: 'Tất cả' },
@@ -51,7 +54,7 @@ let cities = [];
 
 const MigrateWardMapping = () => {
   const dispatch = useDispatch();
-  const router = useRouter();
+  const isMobile = useIsMobile();
 
   const {
     migrateWardById,
@@ -74,11 +77,27 @@ const MigrateWardMapping = () => {
   const [openAddWardModal, setOpenAddWardModal] = useState(false);
   const [openConfirmation, setOpenConfirmation] = useState(false);
   const [confirmData, setConfirmData] = useState(null);
+  const [isWardCreated, setIsWardCreated] = useState(false);
   const { setValue, getValues, watch, reset } = useForm({
     defaultValues
   });
 
-  const { id } = router.query;
+  // clear message
+  useEffect(() => {
+    return () => dispatch(wardAction.clearAllModifyWard());
+  }, []);
+
+  useEffect(() => {
+    return () => dispatch(wardAction.clearAllMappingWardMerges());
+  }, []);
+
+  useEffect(() => {
+    return () => dispatch(wardAction.clearGetList());
+  }, []);
+
+  useEffect(() => {
+    return () => dispatch(wardAction.clearGetMigrateWard());
+  }, []);
 
   useEffect(() => {
     if (!citiesConfigs) {
@@ -148,30 +167,25 @@ const MigrateWardMapping = () => {
       if (params.id) {
         fetchMigrateWardById(params.id);
       }
-    } else if (id) {
-      // Fallback về router.query.id nếu không có hash
-      fetchMigrateWardById(id);
     }
-  }, [id]);
+  }, []);
 
   // Load ward merges khi đã có migrateWardById
   useEffect(() => {
-    if (migrateWardById?.ward_id) {
-      let params = defaultValues;
-      if (location.hash) {
-        const hashParams = parse(location.hash, { parseNumbers: true });
-        params = { ...defaultValues, ...hashParams }; // Merge với defaultValues
-        reset(params);
-      }
-      onGetWardMerges(params, params.offset || 0, defaultLimit);
+    let params = defaultValues;
+    if (location.hash) {
+      params = { ...defaultValues };
+      reset(params);
     }
-  }, [migrateWardById?.ward_id]);
+    onGetWardMerges(params, params.offset || 0, defaultLimit);
+  }, []);
 
   // Auto-load ward info khi có migrateWardById.ward_id
   useEffect(() => {
-    if (migrateWardById?.ward_id && migrateWardById.ward_id > 0) {
+    if (migrateWardById.ward_id > 0) {
       setWardIdInput(migrateWardById.ward_id.toString());
       fetchWardById(migrateWardById.ward_id);
+      setIsWardCreated(true);
     }
   }, [migrateWardById?.ward_id]);
 
@@ -200,6 +214,7 @@ const MigrateWardMapping = () => {
             setWardIdInput(newWardId.toString());
             // Tự động load thông tin phường vừa tạo
             fetchWardById(newWardId);
+            setIsWardCreated(true);
           }
           setOpenAddWardModal(false);
         }
@@ -261,6 +276,8 @@ const MigrateWardMapping = () => {
       merge_id: migrateWardById.ward_id,
       ...values,
       keyword: values.keyword?.trim() || '',
+      city_id: values.city_id || 0,
+      district_id: values.district_id || 0,
       offset: +offset,
       limit
     };
@@ -271,9 +288,10 @@ const MigrateWardMapping = () => {
     }
   };
 
-  const addWardMapping = async (oldWardId, newWardId) => {
+  const addWardMapping = async (oldWardId, newWardId, cityId) => {
     const requestBody = {
       id: oldWardId,
+      city_id: cityId,
       merge_id: newWardId
     };
     dispatch(wardAction.mappingWardMerges.request(requestBody));
@@ -289,7 +307,6 @@ const MigrateWardMapping = () => {
 
   const createNewWard = async wardData => {
     try {
-      console.log(migrateWardById);
       dispatch(
         wardAction.addWard.request({
           ...wardData,
@@ -330,23 +347,42 @@ const MigrateWardMapping = () => {
     }, 500);
   };
 
-  const onAddMapping = wardId => {
-    if (!getWardById) {
-      toast.error('Vui lòng chọn Phường/Xã cũ');
+  const onAddMapping = wardItem => {
+    if (getWardById?.id === 0) {
+      toast.error('Vui lòng chọn hoặc thêm mới Phường/Xã cũ');
       return;
     }
-    setConfirmData({ action: 'add', wardId, mergeId: getCurrentId() });
+
+    setConfirmData({
+      action: 'add',
+      wardId: wardItem.id,
+      mergeId: migrateWardById?.ward_id,
+      cityId: wardItem.city_id,
+      oldWardName: wardItem.name || '',
+      newWardName: migrateWardById?.name || '',
+      cityName: migrateWardById?.city_name || ''
+    });
     setOpenConfirmation(true);
   };
 
-  const onRemoveMapping = wardId => {
-    setConfirmData({ action: 'remove', wardId });
+  const onRemoveMapping = wardItem => {
+    setConfirmData({
+      action: 'remove',
+      wardId: wardItem.id,
+      oldWardName: wardItem.name || '',
+      newWardName: migrateWardById?.name || '',
+      cityName: migrateWardById?.city_name || ''
+    });
     setOpenConfirmation(true);
   };
 
   const onConfirmAction = () => {
     if (confirmData.action === 'add') {
-      addWardMapping(confirmData.wardId, confirmData.mergeId);
+      addWardMapping(
+        confirmData.wardId,
+        confirmData.mergeId,
+        confirmData.cityId
+      );
     } else {
       removeWardMapping(confirmData.wardId);
     }
@@ -393,11 +429,16 @@ const MigrateWardMapping = () => {
       <Box sx={{ mb: 3 }} fullWidth>
         <CardHeader title="Thông tin Phường/Xã mới áp dụng từ 01/07/2025" />
         <CardContent>
-          <Grid container spacing={2}>
-            <Grid item xs={12} md={3}>
+          <Grid container spacing={2} columns={16} size={{ xs: 6, lg: 3 }}>
+            <Stack
+              direction="column"
+              width="100%"
+              spacing={2}
+              sx={{ padding: '0px 16px' }}
+            >
               <TextField
                 label="Mã"
-                value={migrateWardById.code || ''}
+                value={getCurrentId() || ''}
                 fullWidth
                 size="small"
                 InputProps={{
@@ -413,8 +454,6 @@ const MigrateWardMapping = () => {
                   }
                 }}
               />
-            </Grid>
-            <Grid item xs={12} md={3}>
               <TextField
                 label="Tỉnh/Thành"
                 value={migrateWardById.city_name || ''}
@@ -433,8 +472,6 @@ const MigrateWardMapping = () => {
                   }
                 }}
               />
-            </Grid>
-            <Grid item xs={12} md={3}>
               <TextField
                 label="Phường/Xã"
                 value={migrateWardById.name || ''}
@@ -453,15 +490,12 @@ const MigrateWardMapping = () => {
                   }
                 }}
               />
-            </Grid>
-            <Grid item xs={12} md={3}>
               <TextField
                 label="Danh sách sáp nhập"
                 value={migrateWardById.merge_name || ''}
                 fullWidth
-                size="small"
                 multiline
-                rows={1}
+                size="small"
                 InputProps={{
                   readOnly: true,
                   sx: { backgroundColor: '#f5f5f5', color: '#666' }
@@ -476,7 +510,7 @@ const MigrateWardMapping = () => {
                 }}
                 title={migrateWardById.merge_name || ''}
               />
-            </Grid>
+            </Stack>
           </Grid>
         </CardContent>
       </Box>
@@ -485,93 +519,89 @@ const MigrateWardMapping = () => {
 
   const renderOldWardSection = () => {
     const showAddNewButton =
-      migrateWardById?.ward_id === 0 || !migrateWardById?.ward_id;
+      (migrateWardById?.ward_id === 0 || !migrateWardById?.ward_id) &&
+      !isWardCreated;
 
-    // Kiểm tra xem có ward_id từ migrateWardById không để set readonly
     const isWardCodeReadonly =
-      migrateWardById?.ward_id && migrateWardById.ward_id > 0;
+      (migrateWardById?.ward_id && migrateWardById.ward_id > 0) ||
+      isWardCreated;
 
     return (
       <Box sx={{ mb: 3 }} fullWidth>
         <CardHeader title="Thông tin ánh xạ Phường/Xã cho hệ thống MBN" />
-        <CardContent>
+        <CardContent sx={{ padding: ' 0px 16px 16px' }}>
           <Typography variant="h6" gutterBottom>
             Phường/Xã cũ:
           </Typography>
-          <Grid container spacing={2} alignItems="center">
-            <Grid item xs={12} md={4}>
-              <TextField
-                label="Mã phường cũ"
-                size="small"
-                fullWidth
-                value={wardIdInput}
-                onChange={e => onWardIdChange(e.target.value)}
-                placeholder="Nhập ID Phường/Xã"
-                InputProps={{
-                  readOnly: isWardCodeReadonly,
-                  sx: isWardCodeReadonly
-                    ? {
-                        backgroundColor: '#f5f5f5',
+          <Stack alignItems="center" direction="row" gap={2} flexWrap="wrap">
+            <TextField
+              label="Mã phường cũ"
+              size="small"
+              fullWidth
+              value={wardIdInput}
+              onChange={e => onWardIdChange(e.target.value)}
+              placeholder="Nhập ID Phường/Xã"
+              InputProps={{
+                readOnly: isWardCodeReadonly,
+                sx: isWardCodeReadonly
+                  ? {
+                      backgroundColor: '#f5f5f5',
+                      color: '#666'
+                    }
+                  : {}
+              }}
+              sx={{
+                ...(!isMobile ? defaultSx : defaultMaxSx),
+                ...(isWardCodeReadonly
+                  ? {
+                      '& .MuiInputBase-root': {
+                        backgroundColor: '#f5f5f5'
+                      },
+                      '& .MuiInputBase-input': {
                         color: '#666'
                       }
-                    : {}
-                }}
-                sx={
-                  isWardCodeReadonly
-                    ? {
-                        '& .MuiInputBase-root': {
-                          backgroundColor: '#f5f5f5'
-                        },
-                        '& .MuiInputBase-input': {
-                          color: '#666'
-                        }
-                      }
-                    : {}
-                }
-              />
-            </Grid>
-            <Grid item xs={12} md={4}>
-              <TextField
-                label="Tên phường cũ"
-                value={getWardById?.name || ''}
-                size="small"
-                fullWidth
-                InputProps={{
-                  readOnly: true,
-                  sx: { backgroundColor: '#f5f5f5', color: '#666' }
-                }}
-                sx={{
+                    }
+                  : {})
+              }}
+            />
+            <TextField
+              label="Tên phường cũ"
+              value={getWardById?.name || ''}
+              size="small"
+              fullWidth
+              InputProps={{
+                readOnly: true,
+                sx: { backgroundColor: '#f5f5f5', color: '#666' }
+              }}
+              sx={{
+                ...(!isMobile ? defaultSx : defaultMaxSx),
+                ...{
                   '& .MuiInputBase-root': {
                     backgroundColor: '#f5f5f5'
                   },
                   '& .MuiInputBase-input': {
                     color: '#666'
                   }
-                }}
+                }
+              }}
+            />
+            {showAddNewButton && (
+              <CustomButton
+                content="Thêm mới"
+                onClick={() => setOpenAddWardModal(true)}
+                theme="buttonCreateSm"
               />
-            </Grid>
-            <Grid item xs={12} md={4}>
-              {showAddNewButton && (
-                <CustomButton
-                  content="Thêm mới"
-                  onClick={() => setOpenAddWardModal(true)}
-                  theme="buttonCreateSm"
-                />
-              )}
-            </Grid>
-          </Grid>
+            )}
+          </Stack>
         </CardContent>
       </Box>
     );
   };
 
   const renderMergeListSection = () => {
-    const defaultSx = { width: 150, background: 'white' };
-    const defaultSize = 'small';
-
     const columns = [
       { id: 'index', label: 'STT', minWidth: 50, align: 'center' },
-      { label: 'Mã', id: 'code', minWidth: 100 },
+      { label: 'Mã', id: 'id', minWidth: 100 },
       { label: 'Tên', id: 'name', minWidth: 200 },
       { label: 'Quận/Huyện', id: 'district_name', minWidth: 150 },
       { label: 'Tỉnh/Thành', id: 'city_name', minWidth: 150 },
@@ -584,7 +614,7 @@ const MigrateWardMapping = () => {
           const isMapped =
             item.parents &&
             item.parents.length > 0 &&
-            item.parents.includes(getCurrentId());
+            item.parents.includes(migrateWardById.ward_id);
 
           return (
             <Stack
@@ -598,7 +628,7 @@ const MigrateWardMapping = () => {
                   <CustomButton
                     content="Xóa"
                     size="small"
-                    onClick={() => onRemoveMapping(item.id)}
+                    onClick={() => onRemoveMapping(item)}
                     startIcon={<Remove />}
                     sx={{
                       backgroundColor: '#64b5f6',
@@ -609,18 +639,15 @@ const MigrateWardMapping = () => {
                       minWidth: 80
                     }}
                   />
-                  <span style={{ fontSize: '12px', color: '#666' }}>
-                    {item.parent_names || 'Đã ánh xạ'}
-                  </span>
                 </>
               ) : (
                 <>
                   <CustomButton
                     content="Thêm"
                     size="small"
-                    onClick={() => onAddMapping(item.id)}
+                    onClick={() => onAddMapping(item)}
                     startIcon={<Add />}
-                    disabled={!getWardById}
+                    disabled={!isWardCreated}
                     sx={{
                       backgroundColor: '#1976d2',
                       color: 'white',
@@ -644,70 +671,63 @@ const MigrateWardMapping = () => {
 
     return (
       <Box sx={{ overflow: 'auto' }} fullWidth>
-        <CardHeader
-          title="Danh sách Phường/Xã cũ sáp nhập"
-          action={
-            <Stack
-              direction="row"
-              spacing={1}
-              alignItems="center"
-              flexWrap="wrap"
-            >
-              <SelectFilter
-                label="Trạng thái"
-                value={watch('status')}
-                onChange={v => setValue('status', v)}
-                dataSource={statusFilter}
-                attribute={{ value: 'value', label: 'label' }}
-                sx={defaultSx}
-                size={defaultSize}
-              />
-
-              <ComboBox
-                labelAttribute="name"
-                valueAttribute="id"
-                options={cities}
-                label="Tỉnh/thành"
-                isOptionEqualToValue={(option, value) => option.id === value.id}
-                onChange={v => onCityChange(v)}
-                value={watch('city_id')}
-                sx={defaultSx}
-                size={defaultSize}
-              />
-
-              <ComboBox
-                labelAttribute="name"
-                valueAttribute="id"
-                options={districts}
-                label="Quận/huyện"
-                isOptionEqualToValue={(option, value) => option.id === value.id}
-                onChange={v => setValue('district_id', v)}
-                value={watch('district_id')}
-                sx={defaultSx}
-                size={defaultSize}
-              />
-
-              <TextField
-                label="Từ khóa phường"
-                value={watch('keyword')}
-                onChange={e => setValue('keyword', e.target.value)}
-                size={defaultSize}
-                sx={{ width: 200 }}
-                onKeyPress={e => {
-                  if (e.key === 'Enter') {
-                    e.preventDefault();
-                    onSubmit(getValues());
-                  }
-                }}
-              />
-              <CustomButton
-                content="Tìm kiếm"
-                onClick={() => onSubmit(getValues())}
-                theme="buttonSearchSm"
-              />
-            </Stack>
-          }
-        />
+        <CardHeader title="Danh sách Phường/Xã cũ sáp nhập" />
+        <Stack
+          direction="row"
+          gap={2}
+          flexWrap="wrap"
+          sx={{ padding: '0px 16px', marginTop: '10px' }}
+        >
+          <SelectFilter
+            label="Trạng thái"
+            value={watch('status')}
+            onChange={v => setValue('status', v)}
+            dataSource={statusFilter}
+            attribute={{ value: 'value', label: 'label' }}
+            sx={!isMobile ? defaultSx : defaultMaxSx}
+            size={defaultSize}
+          />
+          <ComboBox
+            labelAttribute="name"
+            valueAttribute="id"
+            options={cities}
+            label="Tỉnh/thành"
+            isOptionEqualToValue={(option, value) => option.id === value.id}
+            onChange={v => onCityChange(v)}
+            value={watch('city_id')}
+            sx={!isMobile ? defaultSx : defaultMaxSx}
+            size={defaultSize}
+          />
+          <ComboBox
+            labelAttribute="name"
+            valueAttribute="id"
+            options={districts}
+            label="Quận/huyện"
+            isOptionEqualToValue={(option, value) => option.id === value.id}
+            onChange={v => setValue('district_id', v)}
+            value={watch('district_id')}
+            sx={!isMobile ? defaultSx : defaultMaxSx}
+            size={defaultSize}
+          />
+          <TextField
+            label="Phường/Xã"
+            value={watch('keyword')}
+            onChange={e => setValue('keyword', e.target.value)}
+            sx={!isMobile ? defaultSx : defaultMaxSx}
+            size={defaultSize}
+            onKeyPress={e => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                onSubmit(getValues());
+              }
+            }}
+          />
+          <CustomButton
+            content="Tìm kiếm"
+            onClick={() => onSubmit(getValues())}
+            theme="buttonSearchSm"
+          />
+        </Stack>
         <CardContent>
           <SimpleTable
             columns={columns}
@@ -777,7 +797,7 @@ const MigrateWardMapping = () => {
     };
 
     const cityOptionsFromV2 = citiesV2
-      ? citiesV2.filter(city => city.id !== 0)
+      ? citiesV2.filter(city => city.parent_id === 0)
       : [];
 
     return (
@@ -799,7 +819,7 @@ const MigrateWardMapping = () => {
                 isOptionEqualToValue={(option, value) => option.id === value}
                 onChange={value => handleInputChange('city_id', value)}
                 value={newWardData.city_id}
-                required
+                inputProps={{ required: true }}
                 size="small"
                 fullWidth
               />
@@ -916,7 +936,7 @@ const MigrateWardMapping = () => {
         BreadcrumbRender={
           <BreadCrumb
             options={[
-              { label: 'Quản lý phường mới', href: '/migrate-wards' },
+              { label: 'Quản lý phường xã mới', uri: '/migrate-wards' },
               { label: 'Ánh xạ phường xã' }
             ]}
           />
@@ -939,8 +959,16 @@ const MigrateWardMapping = () => {
           }
           content={
             confirmData?.action === 'add'
-              ? 'Bạn chắc chắn muốn thêm ánh xạ?'
-              : 'Bạn chắc chắn muốn xóa ánh xạ?'
+              ? `Bạn có muốn sáp nhập phường ${
+                  confirmData?.oldWardName || 'N/A'
+                } vào phường ${
+                  confirmData?.newWardName || 'N/A'
+                } thuộc tỉnh thành ${confirmData?.cityName || 'N/A'}?`
+              : `Bạn có muốn xóa sáp nhập phường ${
+                  confirmData?.oldWardName || 'N/A'
+                } vào phường ${
+                  confirmData?.newWardName || 'N/A'
+                } thuộc tỉnh thành ${confirmData?.cityName || 'N/A'}?`
           }
           open={openConfirmation}
           data={confirmData}

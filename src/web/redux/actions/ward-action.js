@@ -16,6 +16,9 @@ export const wardAction = {
   cleanMessage: () => action(wardAction.CLEAN_MESSAGE, {}),
   CLEAR_ALL_MODIFY_WARD: 'WARD_CLEAR_ALL_MODIFY_WARD',
   clearAllModifyWard: () => action(wardAction.CLEAR_ALL_MODIFY_WARD),
+  CLEAR_ALL_MAPPING_WARD_MERGES: 'WARD_CLEAR_ALL_MAPPING_WARD_MERGES',
+  clearAllMappingWardMerges: () =>
+    action(wardAction.CLEAR_ALL_MAPPING_WARD_MERGES),
   getMigrateWardById: {
     ...createRequestTypes('WARD_GET_MIGRATE_WARD_BY_ID')
   },
@@ -30,6 +33,9 @@ export const wardAction = {
   },
   CLEAR_GET_LIST: PREFIX + 'CLEAR_GET_LIST',
   clearGetList: () => action(wardAction.CLEAR_GET_LIST),
+
+  CLEAR_GET_MIGRATE_WARD: PREFIX + 'CLEAR_GET_MIGRATE_WARD',
+  clearGetMigrateWard: () => action(wardAction.CLEAR_GET_MIGRATE_WARD),
 
   // Saga watchers.
   saga: {
