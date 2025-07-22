@@ -630,7 +630,7 @@ const MigrateWardMapping = () => {
           const isMapped =
             item.parents &&
             item.parents.length > 0 &&
-            item.parents.includes(migrateWardById.ward_id);
+            item.parents.includes(migrateWardById?.ward_id || getWardById?.id);
 
           return (
             <Stack
@@ -978,7 +978,7 @@ const MigrateWardMapping = () => {
                 } vào phường ${confirmData?.newWardName || 'N/A'} thuộc ${
                   confirmData?.cityName || 'N/A'
                 }?`
-              : `Bạn có muốn xóa sáp nhập phường ${
+              : `Bạn có muốn xóa sáp nhập ${
                   confirmData?.oldWardName || 'N/A'
                 } vào phường ${confirmData?.newWardName || 'N/A'} thuộc ${
                   confirmData?.cityName || 'N/A'
