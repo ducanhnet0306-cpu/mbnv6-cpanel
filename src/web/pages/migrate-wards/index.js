@@ -291,7 +291,7 @@ const MigrateWards = () => {
                   render={({ field }) => (
                     <TextField
                       {...field}
-                      label="Từ khóa (Phường/Xã)"
+                      label="Phường/Xã"
                       size={defaultSize}
                     />
                   )}
