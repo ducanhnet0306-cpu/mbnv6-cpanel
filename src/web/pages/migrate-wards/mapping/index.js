@@ -30,7 +30,7 @@ import { cityAction, wardAction } from 'redux/actions';
 import Head from 'next/head';
 
 const defaultLimit = 100;
-const defaultSx = { width: 250, background: 'white' };
+const defaultSx = { width: 300, background: 'white' };
 const defaultSize = 'small';
 const defaultMaxSx = { width: '100%', maxWidth: 300, background: 'white' };
 
@@ -99,6 +99,16 @@ const MigrateWardMapping = () => {
     return () => dispatch(wardAction.clearGetMigrateWard());
   }, []);
 
+  // Load data từ URL hash hoặc query khi component mount
+  useEffect(() => {
+    if (location.hash) {
+      const params = parse(location.hash, { parseNumbers: true });
+      if (params.id) {
+        fetchMigrateWardById(params.id);
+      }
+    }
+  }, []);
+
   useEffect(() => {
     if (!citiesConfigs) {
       dispatch(cityAction.getCitiesConfig.request());
@@ -160,25 +170,15 @@ const MigrateWardMapping = () => {
     }
   }, [citiesConfigs]);
 
-  // Load data từ URL hash hoặc query khi component mount
-  useEffect(() => {
-    if (location.hash) {
-      const params = parse(location.hash, { parseNumbers: true });
-      if (params.id) {
-        fetchMigrateWardById(params.id);
-      }
-    }
-  }, []);
-
   // Load ward merges khi đã có migrateWardById
   useEffect(() => {
     let params = defaultValues;
-    if (location.hash) {
-      params = { ...defaultValues };
+    if (location.hash && migrateWardById?.city_id > 0) {
+      params = { ...defaultValues, city_id: migrateWardById?.city_id };
       reset(params);
+      onGetWardMerges(params, params.offset || 0, defaultLimit);
     }
-    onGetWardMerges(params, params.offset || 0, defaultLimit);
-  }, []);
+  }, [migrateWardById?.city_id > 0]);
 
   // Auto-load ward info khi có migrateWardById.ward_id
   useEffect(() => {
@@ -531,11 +531,11 @@ const MigrateWardMapping = () => {
         <CardHeader title="Thông tin ánh xạ Phường/Xã cho hệ thống MBN" />
         <CardContent sx={{ padding: ' 0px 16px 16px' }}>
           <Typography variant="h6" gutterBottom>
-            Phường/Xã cũ:
+            Phường/Xã mới:
           </Typography>
           <Stack alignItems="center" direction="row" gap={2} flexWrap="wrap">
             <TextField
-              label="Mã phường cũ"
+              label="Mã phường"
               size="small"
               fullWidth
               value={wardIdInput}
@@ -565,7 +565,7 @@ const MigrateWardMapping = () => {
               }}
             />
             <TextField
-              label="Tên phường cũ"
+              label="Tên phường"
               value={getWardById?.name || ''}
               size="small"
               fullWidth
@@ -594,6 +594,8 @@ const MigrateWardMapping = () => {
             )}
           </Stack>
         </CardContent>
+        <CardHeader title="Danh sách phường/Xã cũ sáp nhập" />
+        {renderMergeListSection()}
       </Box>
     );
   };
@@ -670,8 +672,7 @@ const MigrateWardMapping = () => {
     ];
 
     return (
-      <Box sx={{ overflow: 'auto' }} fullWidth>
-        <CardHeader title="Danh sách Phường/Xã cũ sáp nhập" />
+      <>
         <Stack
           direction="row"
           gap={2}
@@ -694,7 +695,7 @@ const MigrateWardMapping = () => {
             label="Tỉnh/thành"
             isOptionEqualToValue={(option, value) => option.id === value.id}
             onChange={v => onCityChange(v)}
-            value={watch('city_id')}
+            value={migrateWardById.city_id || watch('city_id')}
             sx={!isMobile ? defaultSx : defaultMaxSx}
             size={defaultSize}
           />
@@ -739,7 +740,7 @@ const MigrateWardMapping = () => {
             onPageChange={onPageChange}
           />
         </CardContent>
-      </Box>
+      </>
     );
   };
 
@@ -947,7 +948,6 @@ const MigrateWardMapping = () => {
           <>
             {renderReadonlyInfo()}
             {renderOldWardSection()}
-            {renderMergeListSection()}
           </>
         )}
         {renderAddWardModal()}
@@ -959,16 +959,16 @@ const MigrateWardMapping = () => {
           }
           content={
             confirmData?.action === 'add'
-              ? `Bạn có muốn sáp nhập phường ${
+              ? `Bạn có muốn sáp nhập ${
                   confirmData?.oldWardName || 'N/A'
-                } vào phường ${
-                  confirmData?.newWardName || 'N/A'
-                } thuộc tỉnh thành ${confirmData?.cityName || 'N/A'}?`
-              : `Bạn có muốn xóa sáp nhập phường ${
+                } vào phường ${confirmData?.newWardName || 'N/A'} thuộc ${
+                  confirmData?.cityName || 'N/A'
+                }?`
+              : `Bạn có muốn xóa sáp phường ${
                   confirmData?.oldWardName || 'N/A'
-                } vào phường ${
-                  confirmData?.newWardName || 'N/A'
-                } thuộc tỉnh thành ${confirmData?.cityName || 'N/A'}?`
+                } vào phường ${confirmData?.newWardName || 'N/A'} thuộc ${
+                  confirmData?.cityName || 'N/A'
+                }?`
           }
           open={openConfirmation}
           data={confirmData}
