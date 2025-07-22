@@ -328,7 +328,6 @@ const MigrateWardMapping = () => {
           migrate_ward_id: getCurrentId()
         })
       );
-      fetchMigrateWardById(getCurrentId());
     } catch (error) {
       toast.error('Lỗi khi tạo Phường/Xã mới');
     }
