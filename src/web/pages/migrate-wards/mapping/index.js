@@ -99,6 +99,16 @@ const MigrateWardMapping = () => {
     return () => dispatch(wardAction.clearGetMigrateWard());
   }, []);
 
+  // Load data từ URL hash hoặc query khi component mount
+  useEffect(() => {
+    if (location.hash) {
+      const params = parse(location.hash, { parseNumbers: true });
+      if (params.id) {
+        fetchMigrateWardById(params.id);
+      }
+    }
+  }, []);
+
   useEffect(() => {
     if (!citiesConfigs) {
       dispatch(cityAction.getCitiesConfig.request());
@@ -160,25 +170,15 @@ const MigrateWardMapping = () => {
     }
   }, [citiesConfigs]);
 
-  // Load data từ URL hash hoặc query khi component mount
-  useEffect(() => {
-    if (location.hash) {
-      const params = parse(location.hash, { parseNumbers: true });
-      if (params.id) {
-        fetchMigrateWardById(params.id);
-      }
-    }
-  }, []);
-
   // Load ward merges khi đã có migrateWardById
   useEffect(() => {
     let params = defaultValues;
-    if (location.hash) {
-      params = { ...defaultValues };
+    if (location.hash && migrateWardById?.city_id > 0) {
+      params = { ...defaultValues, city_id: migrateWardById?.city_id };
       reset(params);
+      onGetWardMerges(params, params.offset || 0, defaultLimit);
     }
-    onGetWardMerges(params, params.offset || 0, defaultLimit);
-  }, []);
+  }, [migrateWardById?.city_id > 0]);
 
   // Auto-load ward info khi có migrateWardById.ward_id
   useEffect(() => {
@@ -695,7 +695,7 @@ const MigrateWardMapping = () => {
             label="Tỉnh/thành"
             isOptionEqualToValue={(option, value) => option.id === value.id}
             onChange={v => onCityChange(v)}
-            value={watch('city_id')}
+            value={migrateWardById.city_id || watch('city_id')}
             sx={!isMobile ? defaultSx : defaultMaxSx}
             size={defaultSize}
           />
@@ -959,12 +959,12 @@ const MigrateWardMapping = () => {
           }
           content={
             confirmData?.action === 'add'
-              ? `Bạn có muốn sáp nhập phường ${
+              ? `Bạn có muốn sáp nhập ${
                   confirmData?.oldWardName || 'N/A'
                 } vào phường ${confirmData?.newWardName || 'N/A'} thuộc ${
                   confirmData?.cityName || 'N/A'
                 }?`
-              : `Bạn có muốn xóa sáp nhập phường ${
+              : `Bạn có muốn xóa sáp phường ${
                   confirmData?.oldWardName || 'N/A'
                 } vào phường ${confirmData?.newWardName || 'N/A'} thuộc ${
                   confirmData?.cityName || 'N/A'

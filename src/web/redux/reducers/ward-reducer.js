@@ -15,7 +15,8 @@ export const initialState = {
     merge_name: '',
     ward_id: 0,
     old_ward_code: '',
-    old_ward_name: ''
+    old_ward_name: '',
+    city_id: 0
   },
   wardById: {
     id: 0,
