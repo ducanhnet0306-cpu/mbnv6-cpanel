@@ -176,10 +176,10 @@ const MigrateWardMapping = () => {
     if (location.hash && migrateWardById?.city_id > 0) {
       let cityId = migrateWardById?.city_id;
       if (cityId > 0) {
-        const districtIds = citiesConfigs[cityId]?.childs || [];
+        const districtIds = citiesConfigs?.[cityId]?.childs || [];
         let districts = [];
         districtIds.forEach(districtId => {
-          districts.push(citiesConfigs[districtId]);
+          districts.push(citiesConfigs?.[districtId]);
         });
         districts.unshift({ id: 0, name: 'Tất cả' });
         setValue('district_id', 0);
