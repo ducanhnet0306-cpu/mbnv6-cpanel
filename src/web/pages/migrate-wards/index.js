@@ -50,7 +50,7 @@ const mergeTypes = [
 ];
 
 const MigrateWards = () => {
-  const BC_data = [{ label: 'Quản lý phường mới' }];
+  const BC_data = [{ label: 'Quản lý phường xã mới' }];
   const router = useRouter();
   const dispatch = useDispatch();
   const { citiesV2 } = useSelector(state => state.city);
