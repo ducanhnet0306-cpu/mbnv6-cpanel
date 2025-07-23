@@ -99,16 +99,6 @@ const MigrateWardMapping = () => {
     return () => dispatch(wardAction.clearGetMigrateWard());
   }, []);
 
-  // Load data từ URL hash hoặc query khi component mount
-  useEffect(() => {
-    if (location.hash) {
-      const params = parse(location.hash, { parseNumbers: true });
-      if (params.id) {
-        fetchMigrateWardById(params.id);
-      }
-    }
-  }, []);
-
   useEffect(() => {
     if (!citiesConfigs) {
       dispatch(cityAction.getCitiesConfig.request());
@@ -170,11 +160,35 @@ const MigrateWardMapping = () => {
     }
   }, [citiesConfigs]);
 
+  // Load data từ URL hash hoặc query khi component mount
+  useEffect(() => {
+    if (location.hash) {
+      const params = parse(location.hash, { parseNumbers: true });
+      if (params.id) {
+        fetchMigrateWardById(params.id);
+      }
+    }
+  }, []);
+
   // Load ward merges khi đã có migrateWardById
   useEffect(() => {
     let params = defaultValues;
     if (location.hash && migrateWardById?.city_id > 0) {
-      params = { ...defaultValues, city_id: migrateWardById?.city_id };
+      let cityId = migrateWardById?.city_id;
+      if (cityId > 0) {
+        const districtIds = citiesConfigs[cityId]?.childs || [];
+        let districts = [];
+        districtIds.forEach(districtId => {
+          districts.push(citiesConfigs[districtId]);
+        });
+        districts.unshift({ id: 0, name: 'Tất cả' });
+        setValue('district_id', 0);
+        setDistricts(districts);
+      } else {
+        setDistricts([{ id: 0, name: 'Tất cả' }]);
+        setValue('district_id', 0);
+      }
+      params = { ...defaultValues, city_id: cityId };
       reset(params);
       onGetWardMerges(params, params.offset || 0, defaultLimit);
     }
@@ -356,7 +370,7 @@ const MigrateWardMapping = () => {
     setConfirmData({
       action: 'add',
       wardId: wardItem.id,
-      mergeId: migrateWardById?.ward_id,
+      mergeId: migrateWardById?.ward_id || getWardById?.id,
       cityId: wardItem.city_id,
       oldWardName: wardItem.name || '',
       newWardName: migrateWardById?.name || '',
@@ -616,7 +630,7 @@ const MigrateWardMapping = () => {
           const isMapped =
             item.parents &&
             item.parents.length > 0 &&
-            item.parents.includes(migrateWardById.ward_id);
+            item.parents.includes(migrateWardById?.ward_id || getWardById?.id);
 
           return (
             <Stack
@@ -695,7 +709,7 @@ const MigrateWardMapping = () => {
             label="Tỉnh/thành"
             isOptionEqualToValue={(option, value) => option.id === value.id}
             onChange={v => onCityChange(v)}
-            value={migrateWardById.city_id || watch('city_id')}
+            value={watch('city_id')}
             sx={!isMobile ? defaultSx : defaultMaxSx}
             size={defaultSize}
           />
@@ -964,7 +978,7 @@ const MigrateWardMapping = () => {
                 } vào phường ${confirmData?.newWardName || 'N/A'} thuộc ${
                   confirmData?.cityName || 'N/A'
                 }?`
-              : `Bạn có muốn xóa sáp phường ${
+              : `Bạn có muốn xóa sáp nhập ${
                   confirmData?.oldWardName || 'N/A'
                 } vào phường ${confirmData?.newWardName || 'N/A'} thuộc ${
                   confirmData?.cityName || 'N/A'
