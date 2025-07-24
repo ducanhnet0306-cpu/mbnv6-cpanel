@@ -375,20 +375,6 @@ const MigrateWardMapping = () => {
     }
   };
 
-  const friendlyUrl = name => {
-    if (!name) return '';
-    return name
-      .toLowerCase()
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .replace(/đ/g, 'd')
-      .replace(/Đ/g, 'D')
-      .replace(/[^a-z0-9\s-]/g, '')
-      .replace(/\s+/g, '-')
-      .replace(/-+/g, '-')
-      .trim();
-  };
-
   // ============== EVENT HANDLERS ==============
   const onPageChange = page => {
     let offset = (page - 1) * defaultLimit;
@@ -881,14 +867,10 @@ const MigrateWardMapping = () => {
     }, [openAddWardModal, migrateWardById]);
 
     const handleInputChange = (field, value) => {
-      setNewWardData(prev => {
-        const updated = { ...prev, [field]: value };
-        if (field === 'name' && !prev.code_url) {
-          updated.code_url = friendlyUrl(value);
-        }
-
-        return updated;
-      });
+      setNewWardData(prev => ({
+        ...prev,
+        [field]: value
+      }));
     };
 
     const handleCreateWard = async () => {
@@ -905,16 +887,11 @@ const MigrateWardMapping = () => {
         return;
       }
 
-      let finalCodeUrl = newWardData.code_url?.trim();
-      if (!finalCodeUrl) {
-        finalCodeUrl = friendlyUrl(newWardData.name);
-      }
-
       const wardDataToCreate = {
         city_id: newWardData.city_id,
         name: newWardData.name.trim(),
         code: newWardData.code.trim(),
-        code_url: finalCodeUrl,
+        code_url: newWardData.code_url?.trim(),
         iso_code: newWardData.code.trim(),
         postal_code: newWardData.code.trim(),
         enabled: true,
