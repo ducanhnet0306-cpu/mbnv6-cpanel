@@ -259,7 +259,8 @@ const MigrateWardMapping = () => {
 
   useEffect(() => {
     if (migrateWardById) {
-      setIsComplete(migrateWardById.status || false);
+      let isCompleted = migrateWardById.status == 1 ? true : false;
+      setIsComplete(isCompleted || false);
     }
   }, [migrateWardById]);
 
@@ -359,15 +360,14 @@ const MigrateWardMapping = () => {
   const updateCompleteStatus = async isComplete => {
     const currentId = getCurrentId();
     if (!currentId) return;
-
-    await fetchMigrateWardById(currentId);
-
     dispatch(
       wardAction.updateMigrateWardCompleted.request({
         id: currentId,
         is_completed: isComplete
       })
     );
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    fetchMigrateWardById(currentId);
   };
 
   // ============== EVENT HANDLERS ==============
@@ -473,6 +473,10 @@ const MigrateWardMapping = () => {
   };
 
   const handleCompleteChange = checked => {
+    if (getWardById?.id === 0) {
+      toast.error('Vui lòng thêm Phường/Xã mới trước khi thao tác Hoàn thành');
+      return;
+    }
     if (checked) {
       setOpenCompleteConfirmation(true);
     } else {
