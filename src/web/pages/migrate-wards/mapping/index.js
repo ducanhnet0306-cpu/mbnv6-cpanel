@@ -701,7 +701,18 @@ const MigrateWardMapping = () => {
           </Stack>
         </CardContent>
         <CardHeader title="Danh sách Phường/Xã cũ sáp nhập" />
-        {renderMergeListSection()}
+        {wardById.id == 0 ? (
+          <Typography
+            component="span"
+            sx={{ fontWeight: 'bold', color: 'red', padding: ' 0px 16px 16px' }}
+          >
+            {' '}
+            Cần thêm thông tin Phường/Xã mới trước khi thực hiện sáp nhập
+            Phường/Xã cũ
+          </Typography>
+        ) : (
+          renderMergeListSection()
+        )}
       </Box>
     );
   };
