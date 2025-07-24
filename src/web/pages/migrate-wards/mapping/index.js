@@ -62,7 +62,8 @@ const MigrateWardMapping = () => {
     getWardMerges,
     getTotalWardMerges,
     modifyWard,
-    mappingWardMerges
+    mappingWardMerges,
+    updateMigrateWardCompleted
   } = useSelector(state => state.ward);
 
   const {
@@ -100,6 +101,10 @@ const MigrateWardMapping = () => {
 
   useEffect(() => {
     return () => dispatch(wardAction.clearGetMigrateWard());
+  }, []);
+
+  useEffect(() => {
+    return () => dispatch(wardAction.clearUpdateMigrateWardCompleted());
   }, []);
 
   useEffect(() => {
@@ -254,9 +259,18 @@ const MigrateWardMapping = () => {
 
   useEffect(() => {
     if (migrateWardById) {
-      setIsComplete(migrateWardById.is_complete || false);
+      setIsComplete(migrateWardById.status || false);
     }
   }, [migrateWardById]);
+
+  useEffect(() => {
+    if (updateMigrateWardCompleted.message.content) {
+      const { content, type } = updateMigrateWardCompleted.message;
+      const onClose = () =>
+        dispatch(wardAction.clearUpdateMigrateWardCompleted());
+      toast(content, { type, onClose });
+    }
+  }, [updateMigrateWardCompleted.message]);
 
   // ============== API CALLS ==============
   const fetchMigrateWardById = async wardId => {
@@ -343,36 +357,17 @@ const MigrateWardMapping = () => {
   };
 
   const updateCompleteStatus = async isComplete => {
-    try {
-      const currentId = getCurrentId();
-      if (!currentId) return;
+    const currentId = getCurrentId();
+    if (!currentId) return;
 
-      const response = await fetch(
-        '/api/v1/wards/migrate-wards/check-complete',
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            id: currentId,
-            is_complete: isComplete
-          })
-        }
-      );
+    await fetchMigrateWardById(currentId);
 
-      if (response.ok) {
-        toast.success(
-          isComplete ? 'Đã đánh dấu hoàn thành' : 'Đã bỏ đánh dấu hoàn thành'
-        );
-      } else {
-        throw new Error('API call failed');
-      }
-    } catch (error) {
-      toast.error('Lỗi khi cập nhật trạng thái hoàn thành');
-      // Revert checkbox state on error
-      setIsComplete(!isComplete);
-    }
+    dispatch(
+      wardAction.updateMigrateWardCompleted.request({
+        id: currentId,
+        is_completed: isComplete
+      })
+    );
   };
 
   // ============== EVENT HANDLERS ==============
@@ -479,10 +474,8 @@ const MigrateWardMapping = () => {
 
   const handleCompleteChange = checked => {
     if (checked) {
-      // Hiển thị popup xác nhận khi user tích checkbox
       setOpenCompleteConfirmation(true);
     } else {
-      // Trực tiếp cập nhật khi bỏ tích
       setIsComplete(checked);
       updateCompleteStatus(checked);
     }
@@ -496,7 +489,6 @@ const MigrateWardMapping = () => {
 
   const onCancelComplete = () => {
     setOpenCompleteConfirmation(false);
-    // Không thay đổi trạng thái checkbox
   };
 
   // ============== RENDER FUNCTIONS ==============
@@ -532,24 +524,27 @@ const MigrateWardMapping = () => {
                   }
                 }}
               />
-              <TextField
-                label="Tỉnh/Thành"
-                value={migrateWardById.city_name || ''}
-                fullWidth
-                size="small"
-                InputProps={{
-                  readOnly: true,
-                  sx: { backgroundColor: '#f5f5f5', color: '#666' }
-                }}
-                sx={{
-                  '& .MuiInputBase-root': {
-                    backgroundColor: '#f5f5f5'
-                  },
-                  '& .MuiInputBase-input': {
-                    color: '#666'
-                  }
-                }}
-              />
+              {migrateWardById.city_name && (
+                <TextField
+                  label="Tỉnh/Thành"
+                  value={migrateWardById.city_name || ''}
+                  fullWidth
+                  size="small"
+                  InputProps={{
+                    readOnly: true,
+                    sx: { backgroundColor: '#f5f5f5', color: '#666' }
+                  }}
+                  sx={{
+                    '& .MuiInputBase-root': {
+                      backgroundColor: '#f5f5f5'
+                    },
+                    '& .MuiInputBase-input': {
+                      color: '#666'
+                    }
+                  }}
+                />
+              )}
+
               <TextField
                 label="Phường/Xã"
                 value={migrateWardById.name || ''}
@@ -752,7 +747,6 @@ const MigrateWardMapping = () => {
                     size="small"
                     onClick={() => onAddMapping(item)}
                     startIcon={<Add />}
-                    disabled={!isWardCreated}
                     sx={{
                       backgroundColor: '#1976d2',
                       color: 'white',

@@ -19,5 +19,8 @@ export const wardServices = {
   getWardMerges: p => usePrivateApi().get(`wards/merges?${stringify(p)}`),
   getTotalWardMerges: p =>
     usePrivateApi().get(`wards/merges/total?${stringify(p)}`),
-  mappingWardMerges: p => usePrivateApi().put(`wards/merges/${p.id}/mapping`, p)
+  mappingWardMerges: p =>
+    usePrivateApi().put(`wards/merges/${p.id}/mapping`, p),
+  updateMigrateWardCompleted: p =>
+    usePrivateApi().put(`wards/migrates/${p.id}/completed`, p)
 };
