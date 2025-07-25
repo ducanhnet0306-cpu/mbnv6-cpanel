@@ -241,6 +241,29 @@ const MigrateWardMapping = () => {
             // Tự động load thông tin phường vừa tạo
             fetchWardById(newWardId);
             setIsWardCreated(true);
+
+            let cityId = migrateWardById?.city_id;
+            if (cityId > 0) {
+              const districtIds = citiesConfigs?.[cityId]?.childs || [];
+              let districts = [];
+              districtIds.forEach(districtId => {
+                districts.push(citiesConfigs?.[districtId]);
+              });
+              districts.unshift({ id: 0, name: 'Tất cả' });
+              setValue('district_id', 0);
+              setDistricts(districts);
+            } else {
+              setDistricts([{ id: 0, name: 'Tất cả' }]);
+              setValue('district_id', 0);
+            }
+
+            var params = {
+              ...defaultValues,
+              city_id: cityId,
+              merge_id: newWardId
+            };
+            reset(params);
+            onGetWardMerges(params, 0, defaultLimit, false);
           }
           setOpenAddWardModal(false);
         }
@@ -278,7 +301,7 @@ const MigrateWardMapping = () => {
   }, [updateMigrateWardCompleted.message]);
 
   // ============== API CALLS ==============
-  const fetchMigrateWardById = async wardId => {
+  const fetchMigrateWardById = wardId => {
     setLoading(true);
     try {
       dispatch(wardAction.getMigrateWardById.request({ id: wardId }));
@@ -289,7 +312,7 @@ const MigrateWardMapping = () => {
     }
   };
 
-  const fetchWardById = async wardId => {
+  const fetchWardById = wardId => {
     const wardIdString = String(wardId || '').trim();
     if (!wardIdString) {
       setGetWardById(null);
@@ -330,7 +353,7 @@ const MigrateWardMapping = () => {
     }
   };
 
-  const addWardMapping = async (oldWardId, newWardId, cityId) => {
+  const addWardMapping = (oldWardId, newWardId, cityId) => {
     const requestBody = {
       id: oldWardId,
       city_id: cityId,
@@ -339,7 +362,7 @@ const MigrateWardMapping = () => {
     dispatch(wardAction.mappingWardMerges.request(requestBody));
   };
 
-  const removeWardMapping = async oldWardId => {
+  const removeWardMapping = oldWardId => {
     const requestBody = {
       id: oldWardId,
       merge_id: 0
@@ -347,7 +370,7 @@ const MigrateWardMapping = () => {
     dispatch(wardAction.mappingWardMerges.request(requestBody));
   };
 
-  const createNewWard = async wardData => {
+  const createNewWard = wardData => {
     try {
       dispatch(
         wardAction.addWard.request({
@@ -690,7 +713,7 @@ const MigrateWardMapping = () => {
           </Stack>
         </CardContent>
         <CardHeader title="Danh sách Phường/Xã cũ sáp nhập" />
-        {wardById.id == 0 ? (
+        {getWardById?.id == 0 || !isWardCreated ? (
           <Typography
             component="span"
             sx={{ fontWeight: 'bold', color: 'red', padding: ' 0px 16px 16px' }}
@@ -875,7 +898,7 @@ const MigrateWardMapping = () => {
       }));
     };
 
-    const handleCreateWard = async () => {
+    const handleCreateWard = () => {
       if (!newWardData.city_id || newWardData.city_id === 0) {
         toast.error('Vui lòng chọn Tỉnh/Thành');
         return;
