@@ -439,7 +439,15 @@ const Invoices = () => {
   const getServices = async () => {
     const { response, success } = await serviceServices.getServices();
     if (success) {
-      const updatedServices = [...response];
+      const updatedServices = [
+        ...response,
+        {
+          id: 6999,
+          name: 'Thanh toán giỏ hàng',
+          code: 'CART_PAYMENT',
+          site_id: 3
+        }
+      ];
       setServices(updatedServices);
     } else {
       toast.error(response.message || 'Không lấy được Danh sách mã dịch vụ');
