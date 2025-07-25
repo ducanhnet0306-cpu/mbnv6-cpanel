@@ -181,7 +181,11 @@ const MigrateWardMapping = () => {
   // Load ward merges khi đã có migrateWardById
   useEffect(() => {
     let params = defaultValues;
-    if (location.hash && migrateWardById?.city_id > 0) {
+    if (
+      location.hash &&
+      migrateWardById?.city_id > 0 &&
+      migrateWardById?.ward_id > 0
+    ) {
       let cityId = migrateWardById?.city_id;
       if (cityId > 0) {
         const districtIds = citiesConfigs?.[cityId]?.childs || [];
@@ -311,7 +315,7 @@ const MigrateWardMapping = () => {
     if (!currentId) return;
 
     const requestBody = {
-      merge_id: getWardById?.id,
+      merge_id: migrateWardById?.ward_id || getWardById?.id,
       ...values,
       keyword: values.keyword?.trim() || '',
       city_id: values.city_id || 0,
