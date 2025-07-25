@@ -31,6 +31,14 @@ export const wardAction = {
   mappingWardMerges: {
     ...createRequestTypes('WARD_MAPPING_WARD_MERGES')
   },
+  updateMigrateWardCompleted: {
+    ...createRequestTypes('WARD_UPDATE_MIGRATE_WARD_COMPLETED')
+  },
+  CLEAR_UPDATE_MIGRATE_WARD_COMPLETED:
+    PREFIX + 'CLEAR_UPDATE_MIGRATE_WARD_COMPLETED',
+  clearUpdateMigrateWardCompleted: () =>
+    action(wardAction.CLEAR_UPDATE_MIGRATE_WARD_COMPLETED),
+
   CLEAR_GET_LIST: PREFIX + 'CLEAR_GET_LIST',
   clearGetList: () => action(wardAction.CLEAR_GET_LIST),
 
@@ -51,7 +59,8 @@ export const wardAction = {
         saga.watchGetMigrateWardById,
         saga.watchGetWardMerges,
         saga.watchGetTotalWardMerges,
-        saga.watchMappingWardMerges
+        saga.watchMappingWardMerges,
+        saga.watchUpdateMigrateWardCompleted
       ];
 
       yield utilAction.watchAll(items);
@@ -108,6 +117,13 @@ export const wardAction = {
 
     *watchMappingWardMerges() {
       yield takeEvery(wardAction.mappingWardMerges.REQUEST, mappingWardMerges);
+    },
+
+    *watchUpdateMigrateWardCompleted() {
+      yield takeEvery(
+        wardAction.updateMigrateWardCompleted.REQUEST,
+        updateMigrateWardCompleted
+      );
     }
   }
 };
@@ -151,4 +167,9 @@ const getTotalWardMerges = utilAction.bind(
 const mappingWardMerges = utilAction.bind(
   wardAction.mappingWardMerges,
   wardServices.mappingWardMerges
+);
+
+const updateMigrateWardCompleted = utilAction.bind(
+  wardAction.updateMigrateWardCompleted,
+  wardServices.updateMigrateWardCompleted
 );

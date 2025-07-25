@@ -16,7 +16,8 @@ export const initialState = {
     ward_id: 0,
     old_ward_code: '',
     old_ward_name: '',
-    city_id: 0
+    city_id: 0,
+    status: 0
   },
   wardById: {
     id: 0,
@@ -41,7 +42,11 @@ export const initialState = {
   ward: { value: {}, _id: 0 },
   /** Item chung cho Add/Modify. */
   modifyWard: { id: undefined, loading: false, message: { ...DEFAULT_MSG } },
-  mappingWardMerges: { id: null, loading: false, message: { ...DEFAULT_MSG } }
+  mappingWardMerges: { id: null, loading: false, message: { ...DEFAULT_MSG } },
+  updateMigrateWardCompleted: {
+    loading: false,
+    message: { type: null, content: null }
+  }
 };
 
 function wardReducer(state = initialState, action) {
@@ -152,6 +157,7 @@ function wardReducer(state = initialState, action) {
     case wardAction.getMigrateWardById.REQUEST: {
       return {
         ...state,
+        migrateWardById: { ...state.migrateWardById },
         loading: true,
         message: null
       };
@@ -167,7 +173,7 @@ function wardReducer(state = initialState, action) {
 
     case wardAction.getMigrateWardById.FAILURE: {
       return {
-        ...initialState,
+        ...state,
         open: true,
         message: {
           type: MSG_TYPES.ERROR,
@@ -378,12 +384,54 @@ function wardReducer(state = initialState, action) {
         }
       };
 
+    // PUT updateMigrateWardCompleted
+    case wardAction.updateMigrateWardCompleted.REQUEST: {
+      return {
+        ...state,
+        updateMigrateWardCompleted: {
+          ...state.updateMigrateWardCompleted,
+          loading: true
+        }
+      };
+    }
+
+    case wardAction.updateMigrateWardCompleted.SUCCESS: {
+      return {
+        ...state,
+        updateMigrateWardCompleted: {
+          loading: false,
+          message: { type: 'success', content: response.message }
+        }
+      };
+    }
+
+    case wardAction.updateMigrateWardCompleted.FAILURE: {
+      return {
+        ...state,
+        updateMigrateWardCompleted: {
+          loading: false,
+          message: { type: 'error', content: error?.message }
+        }
+      };
+    }
+
     // clear migrateWardById
     case wardAction.CLEAR_GET_MIGRATE_WARD:
       return {
         ...state,
         migrateWardById: initialState.migrateWardById
       };
+
+    // clear updateMigrateWardCompleted
+    case wardAction.CLEAR_UPDATE_MIGRATE_WARD_COMPLETED: {
+      return {
+        ...state,
+        updateMigrateWardCompleted: {
+          ...state.updateMigrateWardCompleted,
+          message: { type: null, content: null }
+        }
+      };
+    }
 
     // CLEAN.
     case wardAction.CLEAN_MESSAGE: {
