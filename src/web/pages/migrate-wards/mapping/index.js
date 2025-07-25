@@ -311,7 +311,7 @@ const MigrateWardMapping = () => {
     if (!currentId) return;
 
     const requestBody = {
-      merge_id: migrateWardById.ward_id,
+      merge_id: getWardById?.id,
       ...values,
       keyword: values.keyword?.trim() || '',
       city_id: values.city_id || 0,
