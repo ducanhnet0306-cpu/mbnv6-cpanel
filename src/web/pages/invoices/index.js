@@ -130,6 +130,11 @@ const invoiceStatus = [
   }
 ];
 
+const SiteIds = [
+  { label: 'Muaban.net', value: 1 },
+  { label: 'Vieclam.net', value: 3 }
+];
+
 const onCopyCode = content => {
   copyToClipboard(content);
   toast.success(`Đã sao chép mã hóa đơn: "${content}"`);
@@ -275,6 +280,7 @@ const defaultValues = {
   manage_data: { manage_id: NaN },
   invoice_status: 0,
   service_id: 0,
+  site_id: 1,
   sort_type: 'default',
   order_asc: false,
   offset: 0
@@ -320,6 +326,7 @@ const Invoices = () => {
   const [useFilter, setUseFilter] = useState(false);
 
   const [services, setServices] = useState([]);
+  const [filteredServices, setFilteredServices] = useState([]);
 
   useEffect(() => {
     if (rangeDate !== undefined) {
@@ -413,10 +420,6 @@ const Invoices = () => {
     params.manage_by = params.manage_data.manage_id;
     if (params.manage_by == null) return;
     params.manage_type = params.manage_data.type;
-    // Set site_id dựa trên service_id
-    // 6999: Thanh toán giỏ hàng
-    params.site_id = [6999].includes(params.service_id) ? 3 : 1;
-    setValue('site_id', params.site_id);
 
     const keyword = params.keyword?.trim();
     router.push(
@@ -441,7 +444,8 @@ const Invoices = () => {
         {
           id: 6999,
           name: 'Thanh toán giỏ hàng',
-          code: 'CART_PAYMENT'
+          code: 'CART_PAYMENT',
+          site_id: 3
         }
       ];
       setServices(updatedServices);
@@ -449,6 +453,18 @@ const Invoices = () => {
       toast.error(response.message || 'Không lấy được Danh sách mã dịch vụ');
     }
   };
+
+  useEffect(() => {
+    if (watch('site_id')) {
+      const filtered = services.filter(
+        service => service.site_id === watch('site_id')
+      );
+      setFilteredServices(filtered);
+    } else {
+      setFilteredServices(services);
+    }
+    setValue('service_id', 0);
+  }, [watch('site_id')]);
 
   const onFilterInvoices = values => {
     fetchInvoices(values, 0, defaultLimit);
@@ -619,6 +635,22 @@ const Invoices = () => {
           spacing={{ xs: 1, sm: 2, md: 2 }}
           alignItems="center"
         >
+          <FormControl fullWidth sx={defaultWidth} size={defaultSize}>
+            <InputLabel id="site_id_label">Website</InputLabel>
+            <Controller
+              name="site_id"
+              control={control}
+              render={({ field }) => (
+                <Select {...field} labelId="site_id_label" label="Website">
+                  {SiteIds.map(item => (
+                    <MenuItem key={item.value} value={item.value}>
+                      {item.label}
+                    </MenuItem>
+                  ))}
+                </Select>
+              )}
+            />
+          </FormControl>
           <FormControl style={defaultWidth}>
             <InputLabel id="service_id_label">Dịch vụ</InputLabel>
             <Controller
@@ -635,7 +667,7 @@ const Invoices = () => {
                   <MenuItem key={0} value={0}>
                     Tất cả
                   </MenuItem>
-                  {services.map(item => (
+                  {filteredServices.map(item => (
                     <MenuItem key={item.id} value={item.id}>
                       {item.name}
                     </MenuItem>
