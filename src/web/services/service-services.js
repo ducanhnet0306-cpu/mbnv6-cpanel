@@ -6,6 +6,6 @@ const usePrivateApi = () => useApi(LISTING_API_URL, true);
 const usePublicApi = () => useApi(LISTING_API_URL, false);
 
 export const serviceServices = {
-  getServices: p => usePrivateApi().get(`services?${stringify(p)}`),
+  getServices: p => usePrivateApi().get(`services?${stringify(p)}&v=20250729`),
   getAllServices: () => usePrivateApi().get(`services`)
 };
