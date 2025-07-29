@@ -448,6 +448,11 @@ const Invoices = () => {
           site_id: 3
         }
       ];
+
+      const filtered = updatedServices.filter(
+        service => service.site_id === watch('site_id')
+      );
+      setFilteredServices(filtered);
       setServices(updatedServices);
     } else {
       toast.error(response.message || 'Không lấy được Danh sách mã dịch vụ');
@@ -464,7 +469,7 @@ const Invoices = () => {
       setFilteredServices(services);
     }
     setValue('service_id', 0);
-  }, [watch('site_id'), services]);
+  }, [watch('site_id')]);
 
   const onFilterInvoices = values => {
     fetchInvoices(values, 0, defaultLimit);
