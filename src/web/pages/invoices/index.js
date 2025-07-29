@@ -464,7 +464,7 @@ const Invoices = () => {
       setFilteredServices(services);
     }
     setValue('service_id', 0);
-  }, [watch('site_id')]);
+  }, [watch('site_id'), services]);
 
   const onFilterInvoices = values => {
     fetchInvoices(values, 0, defaultLimit);
