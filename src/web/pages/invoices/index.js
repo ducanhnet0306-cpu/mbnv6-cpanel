@@ -448,6 +448,11 @@ const Invoices = () => {
           site_id: 3
         }
       ];
+
+      const filtered = updatedServices.filter(
+        service => service.site_id === watch('site_id')
+      );
+      setFilteredServices(filtered);
       setServices(updatedServices);
     } else {
       toast.error(response.message || 'Không lấy được Danh sách mã dịch vụ');
