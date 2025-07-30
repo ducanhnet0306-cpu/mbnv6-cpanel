@@ -445,13 +445,39 @@ const MigrateWardMapping = () => {
       // Lấy thông tin city để lấy code
       const selectedCity = citiesV2?.find(city => city.id === cityId);
       if (!selectedCity || !selectedCity.code) return '';
-
       const cityCode = selectedCity.code;
-      // Dùng timestamp để tạo mã unique
-      const timestamp = Date.now();
-      const wardNumber = (timestamp % 99) + 1; // Lấy 2 chữ số cuối từ 01-99
-      const wardCode = `${cityCode}00${wardNumber.toString().padStart(2, '0')}`;
 
+      // Tìm tất cả các phường/xã thuộc tỉnh/thành này
+      const wardsInCity =
+        citiesV2?.filter(
+          item =>
+            item.parent_id === cityId &&
+            item.ward_code &&
+            item.ward_code.startsWith(cityCode + '00')
+        ) || [];
+
+      // Lấy mã phường cao nhất hiện có
+      let maxWardNumber = 0;
+      wardsInCity.forEach(ward => {
+        const wardCode = ward.ward_code;
+        // Kiểm tra format xx00yy
+        if (wardCode.length >= 6 && wardCode.startsWith(cityCode + '00')) {
+          const wardNumber = parseInt(wardCode.slice(-2)); // Lấy 2 số cuối
+          if (!isNaN(wardNumber) && wardNumber > maxWardNumber) {
+            maxWardNumber = wardNumber;
+          }
+        }
+      });
+
+      // Tăng lên 1 và đảm bảo không vượt quá 99
+      const nextWardNumber = maxWardNumber + 1;
+      if (nextWardNumber > 99) {
+        toast.error('Đã hết mã phường/xã cho tỉnh/thành này (tối đa 99)');
+        return '';
+      }
+      const wardCode = `${cityCode}00${nextWardNumber
+        .toString()
+        .padStart(2, '0')}`;
       return wardCode;
     } catch (error) {
       console.error('Tạo mã phường lỗi:', error);
@@ -723,7 +749,7 @@ const MigrateWardMapping = () => {
             item.parents &&
             item.parents.length > 0 &&
             item.parents.includes(migrateWardById?.ward_id || getWardById?.id);
-
+          if (item.id === getWardById?.id) return <></>;
           return (
             <Stack
               direction="row"
@@ -890,6 +916,19 @@ const MigrateWardMapping = () => {
       }
     };
 
+    const validateWardCode = (code, cityId) => {
+      if (!code || !cityId) return false;
+
+      const selectedCity = citiesV2?.find(city => city.id === cityId);
+      if (!selectedCity) return false;
+
+      const expectedPrefix = selectedCity.code + '00';
+      if (!code.startsWith(expectedPrefix)) return false;
+
+      const wardNumber = parseInt(code.slice(-2));
+      return !isNaN(wardNumber) && wardNumber >= 1 && wardNumber <= 99;
+    };
+
     const handleCreateWard = () => {
       if (!newWardData.city_id || newWardData.city_id === 0) {
         toast.error('Vui lòng chọn Tỉnh/Thành');
@@ -905,6 +944,21 @@ const MigrateWardMapping = () => {
         wardCode = generateWardCode(newWardData.city_id);
         if (!wardCode) {
           toast.error('Không thể tạo mã phường/xã');
+          return;
+        }
+      } else {
+        // Validate mã code nếu người dùng nhập thủ công
+        if (!validateWardCode(wardCode, newWardData.city_id)) {
+          toast.error(
+            'Mã code không đúng định dạng hoặc không phù hợp với tỉnh/thành đã chọn'
+          );
+          return;
+        }
+
+        // Kiểm tra trùng lặp
+        const existingWard = citiesV2?.find(ward => ward.code === wardCode);
+        if (existingWard) {
+          toast.error('Mã code đã tồn tại, vui lòng chọn mã khác');
           return;
         }
       }
