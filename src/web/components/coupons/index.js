@@ -431,28 +431,6 @@ const Coupon = ({ isAdd }) => {
               sx={defaultSx}
               disabled={!isAdd}
             >
-              <InputLabel id="site_id_label">Website</InputLabel>
-              <Controller
-                name="site_id"
-                control={control}
-                render={({ field }) => (
-                  <Select {...field} labelId="site_id_label" label="Website">
-                    {siteIds.map(item => (
-                      <MenuItem key={item.value} value={item.value}>
-                        {item.label}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                )}
-              />
-            </FormControl>
-
-            <FormControl
-              fullWidth
-              size={defaultSize}
-              sx={defaultSx}
-              disabled={!isAdd}
-            >
               <InputLabel id="reward_id_label">Chương trình thưởng</InputLabel>
               <Controller
                 name="reward_id"
@@ -500,6 +478,28 @@ const Coupon = ({ isAdd }) => {
                     {rewardRules.map(item => (
                       <MenuItem key={item.id} value={item.id}>
                         {item.name}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                )}
+              />
+            </FormControl>
+
+            <FormControl
+              fullWidth
+              size={defaultSize}
+              sx={defaultSx}
+              disabled={!isAdd}
+            >
+              <InputLabel id="site_id_label">Website</InputLabel>
+              <Controller
+                name="site_id"
+                control={control}
+                render={({ field }) => (
+                  <Select {...field} labelId="site_id_label" label="Website">
+                    {siteIds.map(item => (
+                      <MenuItem key={item.value} value={item.value}>
+                        {item.label}
                       </MenuItem>
                     ))}
                   </Select>
