@@ -17,7 +17,8 @@ export const initialState = {
     old_ward_code: '',
     old_ward_name: '',
     city_id: 0,
-    status: 0
+    status: 0,
+    ward_max_code: ''
   },
   wardById: {
     id: 0,
