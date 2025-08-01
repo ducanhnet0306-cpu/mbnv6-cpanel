@@ -76,8 +76,6 @@ const MigrateWardMapping = () => {
   const [wardIdInput, setWardIdInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [openAddWardModal, setOpenAddWardModal] = useState(false);
-  const [openConfirmation, setOpenConfirmation] = useState(false);
-  const [confirmData, setConfirmData] = useState(null);
   const [isWardCreated, setIsWardCreated] = useState(false);
   const [isComplete, setIsComplete] = useState(false);
   const [openCompleteConfirmation, setOpenCompleteConfirmation] =
@@ -431,46 +429,49 @@ const MigrateWardMapping = () => {
       return;
     }
 
-    setConfirmData({
-      action: 'add',
-      wardId: wardItem.id,
-      mergeId: migrateWardById?.ward_id || getWardById?.id,
-      cityId: wardItem.city_id,
-      oldWardName: wardItem.name || '',
-      newWardName: migrateWardById?.name || '',
-      cityName: migrateWardById?.city_name || ''
-    });
-    setOpenConfirmation(true);
+    addWardMapping(
+      wardItem.id,
+      migrateWardById?.ward_id || getWardById?.id,
+      wardItem.city_id
+    );
   };
 
   const onRemoveMapping = wardItem => {
-    setConfirmData({
-      action: 'remove',
-      wardId: wardItem.id,
-      oldWardName: wardItem.name || '',
-      newWardName: migrateWardById?.name || '',
-      cityName: migrateWardById?.city_name || ''
-    });
-    setOpenConfirmation(true);
+    removeWardMapping(wardItem.id);
   };
 
-  const onConfirmAction = () => {
-    if (confirmData.action === 'add') {
-      addWardMapping(
-        confirmData.wardId,
-        confirmData.mergeId,
-        confirmData.cityId
-      );
-    } else {
-      removeWardMapping(confirmData.wardId);
+  const generateWardCode = () => {
+    try {
+      const wardMaxCode = migrateWardById?.ward_max_code || '';
+
+      // Lấy 2 số cuối từ wardMaxCode
+      let currentWardNumber = 0;
+      if (wardMaxCode && wardMaxCode.length >= 2) {
+        currentWardNumber = parseInt(wardMaxCode.slice(-2)) || 0;
+      }
+
+      // Kiểm tra nếu 2 số cuối > 99 thì không tăng
+      if (currentWardNumber >= 99) {
+        toast.error('Đã hết mã phường/xã cho tỉnh/thành này (tối đa 99)');
+        return '';
+      }
+
+      // Tăng lên 1
+      const nextWardNumber = currentWardNumber + 1;
+
+      // Lấy 4 số đầu từ wardMaxCode (ví dụ: 3600 từ 360001)
+      const prefixCode = wardMaxCode.length >= 6 ? wardMaxCode.slice(0, 4) : '';
+
+      // Tạo mã mới với format xxxx + 2 số cuối
+      const wardCode = `${prefixCode}${nextWardNumber
+        .toString()
+        .padStart(2, '0')}`;
+
+      return wardCode;
+    } catch (error) {
+      toast.error('Lỗi khi tạo mã phường/xã');
+      return '';
     }
-    setOpenConfirmation(false);
-    setConfirmData(null);
-  };
-
-  const onCancelAction = () => {
-    setOpenConfirmation(false);
-    setConfirmData(null);
   };
 
   const onCityChange = cityId => {
@@ -640,10 +641,6 @@ const MigrateWardMapping = () => {
       (migrateWardById?.ward_id === 0 || !migrateWardById?.ward_id) &&
       !isWardCreated;
 
-    const isWardCodeReadonly =
-      (migrateWardById?.ward_id && migrateWardById.ward_id > 0) ||
-      isWardCreated;
-
     return (
       <Box sx={{ mb: 3 }} fullWidth>
         <CardHeader title="Thông tin ánh xạ Phường/Xã cho hệ thống MBN" />
@@ -658,28 +655,23 @@ const MigrateWardMapping = () => {
               fullWidth
               value={wardIdInput}
               onChange={e => onWardIdChange(e.target.value)}
-              placeholder="Nhập ID Phường/Xã"
               InputProps={{
-                readOnly: isWardCodeReadonly,
-                sx: isWardCodeReadonly
-                  ? {
-                      backgroundColor: '#f5f5f5',
-                      color: '#666'
-                    }
-                  : {}
+                readOnly: true,
+                sx: {
+                  backgroundColor: '#f5f5f5',
+                  color: '#666'
+                }
               }}
               sx={{
                 ...(!isMobile ? defaultSx : defaultMaxSx),
-                ...(isWardCodeReadonly
-                  ? {
-                      '& .MuiInputBase-root': {
-                        backgroundColor: '#f5f5f5'
-                      },
-                      '& .MuiInputBase-input': {
-                        color: '#666'
-                      }
-                    }
-                  : {})
+                ...{
+                  '& .MuiInputBase-root': {
+                    backgroundColor: '#f5f5f5'
+                  },
+                  '& .MuiInputBase-input': {
+                    color: '#666'
+                  }
+                }
               }}
             />
             <TextField
@@ -746,7 +738,7 @@ const MigrateWardMapping = () => {
             item.parents &&
             item.parents.length > 0 &&
             item.parents.includes(migrateWardById?.ward_id || getWardById?.id);
-
+          if (item.id === getWardById?.id) return <></>;
           return (
             <Stack
               direction="row"
@@ -879,15 +871,21 @@ const MigrateWardMapping = () => {
       code: '',
       code_url: ''
     });
+    const [isCodeAutoGenerated, setIsCodeAutoGenerated] = useState(false);
 
     useEffect(() => {
       if (openAddWardModal) {
-        setNewWardData({
-          city_id: migrateWardById?.city_id || 0,
-          name: migrateWardById?.name || '',
-          code: '',
-          code_url: ''
-        });
+        const generateCode = () => {
+          const generatedCode = generateWardCode();
+          setNewWardData({
+            city_id: migrateWardById?.city_id || 0,
+            name: migrateWardById?.name || '',
+            code: generatedCode,
+            code_url: ''
+          });
+          setIsCodeAutoGenerated(true);
+        };
+        generateCode();
       }
     }, [openAddWardModal, migrateWardById]);
 
@@ -896,6 +894,34 @@ const MigrateWardMapping = () => {
         ...prev,
         [field]: value
       }));
+
+      if (field === 'city_id' && isCodeAutoGenerated) {
+        const generateNewCode = () => {
+          const generatedCode = generateWardCode();
+          setNewWardData(prev => ({
+            ...prev,
+            code: generatedCode
+          }));
+        };
+        generateNewCode();
+      }
+
+      if (field === 'code') {
+        setIsCodeAutoGenerated(false);
+      }
+    };
+
+    const validateWardCode = (code, cityId) => {
+      if (!code || !cityId) return false;
+
+      const selectedCity = citiesV2?.find(city => city.id === cityId);
+      if (!selectedCity) return false;
+
+      const expectedPrefix = selectedCity.code + '00';
+      if (!code.startsWith(expectedPrefix)) return false;
+
+      const wardNumber = parseInt(code.slice(-2));
+      return !isNaN(wardNumber) && wardNumber >= 1 && wardNumber <= 99;
     };
 
     const handleCreateWard = () => {
@@ -907,18 +933,38 @@ const MigrateWardMapping = () => {
         toast.error('Vui lòng nhập tên phường');
         return;
       }
-      if (!newWardData.code?.trim()) {
-        toast.error('Vui lòng nhập mã phường');
-        return;
+
+      let wardCode = newWardData.code?.trim();
+      if (!wardCode) {
+        wardCode = generateWardCode();
+        if (!wardCode) {
+          toast.error('Không thể tạo mã phường/xã');
+          return;
+        }
+      } else {
+        // Validate mã code nếu người dùng nhập thủ công
+        if (!validateWardCode(wardCode, newWardData.city_id)) {
+          toast.error(
+            'Mã code không đúng định dạng hoặc không phù hợp với tỉnh/thành đã chọn'
+          );
+          return;
+        }
+
+        // Kiểm tra trùng lặp
+        const existingWard = citiesV2?.find(ward => ward.code === wardCode);
+        if (existingWard) {
+          toast.error('Mã code đã tồn tại, vui lòng chọn mã khác');
+          return;
+        }
       }
 
       const wardDataToCreate = {
         city_id: newWardData.city_id,
         name: newWardData.name.trim(),
-        code: newWardData.code.trim(),
+        code: wardCode,
         code_url: newWardData.code_url?.trim(),
-        iso_code: newWardData.code.trim(),
-        postal_code: newWardData.code.trim(),
+        iso_code: wardCode,
+        postal_code: wardCode,
         enabled: true,
         sort: 0
       };
@@ -974,7 +1020,6 @@ const MigrateWardMapping = () => {
                 onChange={e => handleInputChange('code', e.target.value)}
                 fullWidth
                 size="small"
-                required
                 placeholder="Nhập mã Phường/Xã"
               />
             </Grid>
@@ -1028,30 +1073,6 @@ const MigrateWardMapping = () => {
           </>
         )}
         {renderAddWardModal()}
-        <Confirmation
-          title={
-            confirmData?.action === 'add'
-              ? 'Xác nhận thêm ánh xạ'
-              : 'Xác nhận xóa ánh xạ'
-          }
-          content={
-            confirmData?.action === 'add'
-              ? `Bạn có muốn sáp nhập ${
-                  confirmData?.oldWardName || 'N/A'
-                } vào phường ${confirmData?.newWardName || 'N/A'} thuộc ${
-                  confirmData?.cityName || 'N/A'
-                }?`
-              : `Bạn có muốn xóa sáp nhập ${
-                  confirmData?.oldWardName || 'N/A'
-                } vào phường ${confirmData?.newWardName || 'N/A'} thuộc ${
-                  confirmData?.cityName || 'N/A'
-                }?`
-          }
-          open={openConfirmation}
-          data={confirmData}
-          onConfirm={onConfirmAction}
-          onCancel={onCancelAction}
-        />
       </Page>
       <Confirmation
         title="Kiểm tra hoàn tất ánh xạ"
