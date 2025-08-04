@@ -384,7 +384,7 @@ export default function PaygateBanks() {
     {
       id: 'code',
       label: 'Mã ngân hàng',
-      width: 120
+      width: 185
     },
     {
       id: 'bank_date',
@@ -453,6 +453,12 @@ export default function PaygateBanks() {
           </Typography>
         );
       }
+    },
+    {
+      id: 'created_display',
+      label: 'Ngày tạo',
+      minWidth: 150,
+      align: 'center'
     },
     {
       id: 'function',
