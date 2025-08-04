@@ -457,7 +457,7 @@ export default function PaygateBanks() {
     {
       id: 'created_display',
       label: 'Ngày tạo',
-      minWidth: 150,
+      width: 150,
       align: 'center'
     },
     {
