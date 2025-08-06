@@ -47,6 +47,11 @@ const collapseWitdh = ' 500px';
 
 const site_id = +(process.env.SITE_ID || 1);
 
+const siteIds = [
+  { label: 'Muaban.net', value: 1 },
+  { label: 'Vieclam.net', value: 3 }
+];
+
 const formDefaultValues = {
   site_id,
   user_id: 0,
@@ -473,6 +478,28 @@ const Coupon = ({ isAdd }) => {
                     {rewardRules.map(item => (
                       <MenuItem key={item.id} value={item.id}>
                         {item.name}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                )}
+              />
+            </FormControl>
+
+            <FormControl
+              fullWidth
+              size={defaultSize}
+              sx={defaultSx}
+              disabled={!isAdd}
+            >
+              <InputLabel id="site_id_label">Website</InputLabel>
+              <Controller
+                name="site_id"
+                control={control}
+                render={({ field }) => (
+                  <Select {...field} labelId="site_id_label" label="Website">
+                    {siteIds.map(item => (
+                      <MenuItem key={item.value} value={item.value}>
+                        {item.label}
                       </MenuItem>
                     ))}
                   </Select>
