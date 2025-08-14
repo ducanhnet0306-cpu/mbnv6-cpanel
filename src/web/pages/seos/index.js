@@ -313,7 +313,9 @@ const Seos = () => {
 
   const onWardChange = wardId => {
     setValue('ward_id', wardId);
-    setValue('refer_id', 0);
+    setValue('refer_id', wardId);
+    let referTypeId = refer_types?.find(r => r.code === 'ward')?.id;
+    setValue('refer_type_id', referTypeId);
   };
 
   const onChangeSite = siteId => {
@@ -890,29 +892,33 @@ const Seos = () => {
               size={defaultSize}
             />
 
-            <SelectFilter
-              label="Loại"
-              value={watch('refer_type_id')}
-              onChange={onReferTypeChange}
-              dataSource={[{ name: '', id: 0 }, ...refer_types]}
-              sx={!isMobile ? defaultSx : { width: '100%' }}
-              size={defaultSize}
-              attribute={{ label: 'name', value: 'id' }}
-            />
+            {watch('page_id') != 8 && (
+              <>
+                <SelectFilter
+                  label="Loại"
+                  value={watch('refer_type_id')}
+                  onChange={onReferTypeChange}
+                  dataSource={[{ name: '', id: 0 }, ...refer_types]}
+                  sx={!isMobile ? defaultSx : { width: '100%' }}
+                  size={defaultSize}
+                  attribute={{ label: 'name', value: 'id' }}
+                />
 
-            {settingFilter !== null && (
-              <ReferTypeFilter
-                filter={filter}
-                referTypeCode={referTypeCode}
-                settingFilter={settingFilter}
-                refer_types={refer_types}
-                hasDistrictId={districts.length === 0}
-                refer_id={watch('refer_id')}
-                onChange={handleChange('refer_id')}
-                categoryId={watch('category_id')}
-                params={paramsReferTypeFilter}
-                setParams={setParamsReferTypeFilter}
-              />
+                {settingFilter !== null && (
+                  <ReferTypeFilter
+                    filter={filter}
+                    referTypeCode={referTypeCode}
+                    settingFilter={settingFilter}
+                    refer_types={refer_types}
+                    hasDistrictId={districts.length === 0}
+                    refer_id={watch('refer_id')}
+                    onChange={handleChange('refer_id')}
+                    categoryId={watch('category_id')}
+                    params={paramsReferTypeFilter}
+                    setParams={setParamsReferTypeFilter}
+                  />
+                )}
+              </>
             )}
           </Stack>
 
