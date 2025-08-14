@@ -299,21 +299,12 @@ const Seo = () => {
 
   const handleWardsChange = event => {
     const wardId = event.target.value;
-    let referTypeCode = refer_types?.find(
-      r => r.id == input?.refer_type_id
-    )?.code;
-    if (referTypeCode !== 'brand' && referTypeCode !== 'model') {
-      setInput({
-        ...input,
-        ward_id: wardId,
-        refer_id: 0
-      });
-    } else {
-      setInput({
-        ...input,
-        ward_id: wardId
-      });
-    }
+    setInput({
+      ...input,
+      ward_id: wardId,
+      refer_id: wardId,
+      refer_type_id: refer_types?.find(r => r.code == 'ward')?.id
+    });
   };
 
   const handlePost = (e, offset) => {
@@ -950,60 +941,63 @@ const Seo = () => {
               </FormControl>
             </Stack>
           )}
-        <Stack direction="row" spacing={defaultSpacing} mb={2}>
-          <FormControl sx={!isMobile ? defaultSx : { width: '100%' }}>
-            <InputLabel id="refer_type_id">Loại</InputLabel>
-            <Select
-              labelId="refer_type_id"
-              label="Loại"
-              size={defaultSize}
-              MenuProps={MenuProps}
-              value={
-                input?.refer_type_id !== undefined && refer_types?.length > 0
-                  ? input.refer_type_id
-                  : 0
-              }
-              onChange={event => {
-                let refer_type_id = event.target.value;
-                setReferType(refer_type_id);
 
-                setInput({
-                  ...input,
-                  refer_type_id: refer_type_id,
-                  refer_id: 0
-                });
-                setParamsReferTypeFilter(defaultParamsReferTypeFilter);
-              }}
-            >
-              {refer_type_data.map(option => (
-                <MenuItem key={option.value} value={option.value}>
-                  {option.label}
-                </MenuItem>
-              ))}
-              {refer_types?.map(refer_type => (
-                <MenuItem key={refer_type.id} value={refer_type.id}>
-                  {refer_type.name}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
-          {settingFilter !== null && (
-            <ReferTypeFilter
-              filter={filter}
-              referTypeCode={
-                refer_types?.find(r => r.id == input?.refer_type_id)?.code
-              }
-              settingFilter={settingFilter}
-              refer_types={refer_types}
-              hasDistrictId={districts.length === 0}
-              refer_id={input?.refer_id !== undefined ? input.refer_id : 0}
-              onChange={handleChange('refer_id')}
-              categoryId={input?.category_id}
-              params={paramsReferTypeFilter}
-              setParams={setParamsReferTypeFilter}
-            />
-          )}
-        </Stack>
+        {input.page_id != 8 && (
+          <Stack direction="row" spacing={defaultSpacing} mb={2}>
+            <FormControl sx={!isMobile ? defaultSx : { width: '100%' }}>
+              <InputLabel id="refer_type_id">Loại</InputLabel>
+              <Select
+                labelId="refer_type_id"
+                label="Loại"
+                size={defaultSize}
+                MenuProps={MenuProps}
+                value={
+                  input?.refer_type_id !== undefined && refer_types?.length > 0
+                    ? input.refer_type_id
+                    : 0
+                }
+                onChange={event => {
+                  let refer_type_id = event.target.value;
+                  setReferType(refer_type_id);
+
+                  setInput({
+                    ...input,
+                    refer_type_id: refer_type_id,
+                    refer_id: 0
+                  });
+                  setParamsReferTypeFilter(defaultParamsReferTypeFilter);
+                }}
+              >
+                {refer_type_data.map(option => (
+                  <MenuItem key={option.value} value={option.value}>
+                    {option.label}
+                  </MenuItem>
+                ))}
+                {refer_types?.map(refer_type => (
+                  <MenuItem key={refer_type.id} value={refer_type.id}>
+                    {refer_type.name}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+            {settingFilter !== null && (
+              <ReferTypeFilter
+                filter={filter}
+                referTypeCode={
+                  refer_types?.find(r => r.id == input?.refer_type_id)?.code
+                }
+                settingFilter={settingFilter}
+                refer_types={refer_types}
+                hasDistrictId={districts.length === 0}
+                refer_id={input?.refer_id !== undefined ? input.refer_id : 0}
+                onChange={handleChange('refer_id')}
+                categoryId={input?.category_id}
+                params={paramsReferTypeFilter}
+                setParams={setParamsReferTypeFilter}
+              />
+            )}
+          </Stack>
+        )}
 
         {isMobile ? (
           <Stack
