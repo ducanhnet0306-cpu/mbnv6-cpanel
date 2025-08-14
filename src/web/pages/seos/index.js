@@ -36,8 +36,8 @@ import { MSG_TYPES } from 'utils';
 import SeoPopupInfo from 'components/seo/seo-popup-info';
 import AddSeoTag from 'components/seo/add-seo-tag';
 import { UrlConst } from 'resources';
-import FileDownloadIcon from '@mui/icons-material/FileDownload';
 import { downloadLink } from 'utils/download';
+import { wardServices } from 'services';
 
 const defaultSize = 'small';
 const defaultSpacing = 2;
@@ -112,6 +112,7 @@ const defaultValues = {
   category_id: 0,
   city_id: 0,
   district_id: 0,
+  ward_id: 0,
   refer_type_id: 0,
   refer_id: 0,
   seo_type_id: 0,
@@ -169,6 +170,7 @@ const Seos = () => {
   const { publish } = useSelector(state => state.seo);
 
   const [districts, setDistricts] = useState([]);
+  const [wards, setWards] = useState([]);
   const [referTypeCode, setReferTypeCode] = useState('');
   const [showDetail, setShowDetail] = useState(false);
   const [detailSeoId, setDetailSeoId] = useState(null);
@@ -306,6 +308,11 @@ const Seos = () => {
     }
 
     setValue('district_id', districtId);
+    setValue('refer_id', 0);
+  };
+
+  const onWardChange = wardId => {
+    setValue('ward_id', wardId);
     setValue('refer_id', 0);
   };
 
@@ -767,6 +774,22 @@ const Seos = () => {
     setValue('district_id', 0);
   };
 
+  const onCityChangeWithWard = async city_id => {
+    if (city_id > 0) {
+      const resp = await wardServices.getWardsByCityId({ cityId: city_id });
+
+      if (resp.success) {
+        setWards(resp.response);
+      } else {
+        toast.error(resp.response.message);
+      }
+    } else {
+      setWards([]);
+    }
+    setValue('city_id', city_id);
+    setValue('ward_id', 0);
+  };
+
   const onClickAdd = () => {
     let inputCompact = getValues();
 
@@ -912,7 +935,7 @@ const Seos = () => {
                   label="Tỉnh thành"
                   value={watch('city_id')}
                   onChange={onCityChange}
-                  dataSource={[{ name: '', id: 0 }, ...cities]}
+                  dataSource={[{ name: 'Tất cả', id: 0 }, ...cities]}
                   sx={!isMobile ? defaultSx : { width: '100%' }}
                   size={defaultSize}
                   attribute={{ label: 'name', value: 'id' }}
@@ -924,7 +947,8 @@ const Seos = () => {
                   label="Quận/Huyện"
                   value={watch('district_id')}
                   onChange={onDistrictsChange}
-                  dataSource={districts}
+                  dataSource={[{ name: 'Tất cả', id: 0 }, ...districts]}
+                  disabled={districts.length == 0}
                   sx={!isMobile ? defaultSx : { width: '100%' }}
                   size={defaultSize}
                   attribute={{ label: 'name', value: 'id' }}
@@ -932,6 +956,39 @@ const Seos = () => {
               )}
             </Stack>
           )}
+
+          {settingFilter !== null &&
+            settingFilter.has_city &&
+            settingFilter.has_ward &&
+            watch('page_id') == 8 && (
+              <Stack
+                direction={!isMobile ? 'row' : 'column'}
+                spacing={defaultSpacing}
+                mb={2}
+                sx={{ width: '100%' }}
+              >
+                <SelectFilter
+                  label="Tỉnh thành"
+                  value={watch('city_id')}
+                  onChange={onCityChangeWithWard}
+                  dataSource={[{ name: 'Tất cả', id: 0 }, ...cities]}
+                  sx={!isMobile ? defaultSx : { width: '100%' }}
+                  size={defaultSize}
+                  attribute={{ label: 'name', value: 'id' }}
+                />
+
+                <SelectFilter
+                  label="Phường xã"
+                  value={watch('ward_id')}
+                  onChange={onWardChange}
+                  disabled={wards.length == 0}
+                  dataSource={[{ name: 'Tất cả', id: 0 }, ...wards]}
+                  sx={!isMobile ? defaultSx : { width: '100%' }}
+                  size={defaultSize}
+                  attribute={{ label: 'name', value: 'id' }}
+                />
+              </Stack>
+            )}
 
           <Stack
             direction={isMobile ? 'row' : 'column'}
@@ -1008,29 +1065,24 @@ const Seos = () => {
               direction={!isMobile ? 'row' : 'column'}
               spacing={defaultSpacing}
             >
-              <Stack
-                direction="row"
-                spacing={defaultSpacing}
-                justifyContent="space-between"
-              >
-                <SelectFilter
-                  label="Loại từ khóa"
-                  value={watch('keyword_type')}
-                  onChange={v => setValue('keyword_type', v)}
-                  dataSource={keyword_types}
-                  sx={!isMobile ? defaultSx : { width: '100%' }}
+              <SelectFilter
+                label="Loại từ khóa"
+                value={watch('keyword_type')}
+                onChange={v => setValue('keyword_type', v)}
+                dataSource={keyword_types}
+                sx={!isMobile ? defaultSx : { width: '100%' }}
+                size={defaultSize}
+              />
+
+              <FormControl sx={!isMobile ? defaultSx : { width: '100%' }}>
+                <TextField
+                  label="Từ khóa"
                   size={defaultSize}
+                  value={watch('keyword')}
+                  onChange={handleChange('keyword')}
                 />
-
-                <FormControl sx={defaultSx}>
-                  <TextField
-                    label="Từ khóa"
-                    size={defaultSize}
-                    value={watch('keyword')}
-                    onChange={handleChange('keyword')}
-                  />
-                </FormControl>
-
+              </FormControl>
+              <Stack direction="row" gap={2}>
                 <CustomButton
                   content="Bộ lọc"
                   theme="buttonFilterSm"
