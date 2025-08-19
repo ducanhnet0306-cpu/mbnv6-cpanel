@@ -839,7 +839,6 @@ const Seo = () => {
 
         {settingFilter !== null &&
           settingFilter.has_city &&
-          settingFilter.has_ward &&
           input.page_id == 8 && (
             <Stack
               direction={!isMobile ? 'row' : 'column'}
@@ -911,34 +910,36 @@ const Seo = () => {
                 </Select>
               </FormControl>
 
-              <FormControl sx={!isMobile ? defaultSx : { width: '100%' }}>
-                <InputLabel id="ward">Phường xã</InputLabel>
-                <Select
-                  id="wardId"
-                  labelId="ward"
-                  label="Phường xã"
-                  size={defaultSize}
-                  MenuProps={MenuProps}
-                  disabled={wards.length === 0}
-                  value={
-                    input?.ward_id !== undefined && wards.length > 0
-                      ? input.ward_id
-                      : 0
-                  }
-                  onChange={handleWardsChange}
-                >
-                  {ward_data.map(option => (
-                    <MenuItem key={option.value} value={option.value}>
-                      {option.label}
-                    </MenuItem>
-                  ))}
-                  {wards.map(option => (
-                    <MenuItem key={option.id} value={option.id}>
-                      {option.name}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
+              {settingFilter.has_new_ward && (
+                <FormControl sx={!isMobile ? defaultSx : { width: '100%' }}>
+                  <InputLabel id="ward">Phường xã</InputLabel>
+                  <Select
+                    id="wardId"
+                    labelId="ward"
+                    label="Phường xã"
+                    size={defaultSize}
+                    MenuProps={MenuProps}
+                    disabled={wards.length === 0}
+                    value={
+                      input?.ward_id !== undefined && wards.length > 0
+                        ? input.ward_id
+                        : 0
+                    }
+                    onChange={handleWardsChange}
+                  >
+                    {ward_data.map(option => (
+                      <MenuItem key={option.value} value={option.value}>
+                        {option.label}
+                      </MenuItem>
+                    ))}
+                    {wards.map(option => (
+                      <MenuItem key={option.id} value={option.id}>
+                        {option.name}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+              )}
             </Stack>
           )}
 

@@ -965,7 +965,6 @@ const Seos = () => {
 
           {settingFilter !== null &&
             settingFilter.has_city &&
-            settingFilter.has_ward &&
             watch('page_id') == 8 && (
               <Stack
                 direction={!isMobile ? 'row' : 'column'}
@@ -982,17 +981,18 @@ const Seos = () => {
                   size={defaultSize}
                   attribute={{ label: 'name', value: 'id' }}
                 />
-
-                <SelectFilter
-                  label="Phường xã"
-                  value={watch('ward_id')}
-                  onChange={onWardChange}
-                  disabled={wards.length == 0}
-                  dataSource={[{ name: 'Tất cả', id: 0 }, ...wards]}
-                  sx={!isMobile ? defaultSx : { width: '100%' }}
-                  size={defaultSize}
-                  attribute={{ label: 'name', value: 'id' }}
-                />
+                {settingFilter.has_new_ward && (
+                  <SelectFilter
+                    label="Phường xã"
+                    value={watch('ward_id')}
+                    onChange={onWardChange}
+                    disabled={wards.length == 0}
+                    dataSource={[{ name: 'Tất cả', id: 0 }, ...wards]}
+                    sx={!isMobile ? defaultSx : { width: '100%' }}
+                    size={defaultSize}
+                    attribute={{ label: 'name', value: 'id' }}
+                  />
+                )}
               </Stack>
             )}
 
