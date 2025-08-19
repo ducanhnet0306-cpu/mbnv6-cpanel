@@ -34,6 +34,7 @@ import { useIsMobile } from 'hooks';
 import ReferTypeFilter from 'components/seo/refer-type-filter';
 import CategoryFilter from 'components/seo/category-filter';
 import { UrlConst } from 'resources';
+import { wardServices } from 'services';
 
 const ITEM_HEIGHT = 48;
 const ITEM_PADDING_TOP = 8;
@@ -98,6 +99,17 @@ const district_data = [
   }
 ];
 
+const ward_data = [
+  {
+    value: 0,
+    label: 'Tất cả'
+  },
+  {
+    value: -1,
+    label: 'Không có phường xã'
+  }
+];
+
 const refer_type_data = [
   {
     value: 0,
@@ -135,7 +147,8 @@ let defaultInput = {
   district_id: 0,
   refer_type_id: 0,
   refer_id: 0,
-  site_id: 1
+  site_id: 1,
+  ward_id: 0
 };
 
 const Seo = () => {
@@ -177,6 +190,7 @@ const Seo = () => {
   const { streetsByDistrictId } = useSelector(state => state.street);
   const { projects } = useSelector(state => state.project);
   const [districts, setDistricts] = useState([]);
+  const [wards, setWards] = useState([]);
   const [disable, setDisable] = useState(true);
 
   // Function
@@ -281,6 +295,16 @@ const Seo = () => {
         district_id: event.target.value
       });
     }
+  };
+
+  const handleWardsChange = event => {
+    const wardId = event.target.value;
+    setInput({
+      ...input,
+      ward_id: wardId,
+      refer_id: wardId,
+      refer_type_id: refer_types?.find(r => r.code == 'ward')?.id
+    });
   };
 
   const handlePost = (e, offset) => {
@@ -812,6 +836,113 @@ const Seo = () => {
             )}
           </Stack>
         )}
+
+        {settingFilter !== null &&
+          settingFilter.has_city &&
+          input.page_id == 8 && (
+            <Stack
+              direction={!isMobile ? 'row' : 'column'}
+              spacing={defaultSpacing}
+              mb={2}
+              sx={{ width: '100%' }}
+            >
+              <FormControl sx={!isMobile ? defaultSx : { width: '100%' }}>
+                <InputLabel id="city">Tỉnh thành</InputLabel>
+                <Select
+                  labelId="city"
+                  label="Tỉnh thành"
+                  size={defaultSize}
+                  MenuProps={MenuProps}
+                  value={
+                    input?.city_id !== undefined && cities.length > 0
+                      ? input.city_id
+                      : 0
+                  }
+                  onChange={async e => {
+                    const { value: city_id } = e.target;
+                    if (city_id > 0) {
+                      const resp = await wardServices.getWardsByCityId({
+                        cityId: city_id
+                      });
+
+                      if (resp.success) {
+                        setWards(resp.response);
+                      } else {
+                        toast.error(resp.response.message);
+                      }
+                    } else {
+                      setWards([]);
+                    }
+                    setFilter([]);
+                    let referTypeCode = refer_types?.find(
+                      r => r.id == input?.refer_type_id
+                    )?.code;
+                    if (
+                      referTypeCode !== 'brand' &&
+                      referTypeCode !== 'model'
+                    ) {
+                      // Trường hợp thay đổi city nếu không phải refer_type không phải brand hoặc model thì cập nhật lại refer_id = 0
+                      setInput({
+                        ...input,
+                        city_id: e.target.value,
+                        ward_id: 0,
+                        refer_id: 0
+                      });
+                    } else {
+                      setInput({
+                        ...input,
+                        city_id: e.target.value,
+                        ward_id: 0
+                      });
+                    }
+                  }}
+                >
+                  {city_data.map(option => (
+                    <MenuItem key={option.value} value={option.value}>
+                      {option.label}
+                    </MenuItem>
+                  ))}
+                  {cities.map(option => (
+                    <MenuItem key={option.id} value={option.id}>
+                      {option.name}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+
+              {settingFilter.has_new_ward && (
+                <FormControl sx={!isMobile ? defaultSx : { width: '100%' }}>
+                  <InputLabel id="ward">Phường xã</InputLabel>
+                  <Select
+                    id="wardId"
+                    labelId="ward"
+                    label="Phường xã"
+                    size={defaultSize}
+                    MenuProps={MenuProps}
+                    disabled={wards.length === 0}
+                    value={
+                      input?.ward_id !== undefined && wards.length > 0
+                        ? input.ward_id
+                        : 0
+                    }
+                    onChange={handleWardsChange}
+                  >
+                    {ward_data.map(option => (
+                      <MenuItem key={option.value} value={option.value}>
+                        {option.label}
+                      </MenuItem>
+                    ))}
+                    {wards.map(option => (
+                      <MenuItem key={option.id} value={option.id}>
+                        {option.name}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+              )}
+            </Stack>
+          )}
+
         <Stack direction="row" spacing={defaultSpacing} mb={2}>
           <FormControl sx={!isMobile ? defaultSx : { width: '100%' }}>
             <InputLabel id="refer_type_id">Loại</InputLabel>

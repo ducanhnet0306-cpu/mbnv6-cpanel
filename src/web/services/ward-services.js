@@ -11,6 +11,8 @@ export const wardServices = {
   editWard: p => usePrivateApi().put(`wards/${p.id}`, p),
   getWardsByDistrictId: p =>
     usePublicApi().get(`wards/${p.districtId}/by-parent`),
+  getWardsByCityId: p =>
+    usePublicApi().get(`wards/migrates/${p.cityId}/by-city`),
   getWard: p => usePublicApi().get(`wards/${p.id}`),
 
   getMigrateWards: p => usePrivateApi().post(`wards/migrates`, p),
