@@ -528,7 +528,7 @@ const Classified = ({ classifiedType = ClassifiedType.Common }) => {
     const isDelete = i?.is_cate_delete || false;
     if (isDelete) {
       toast.error(
-        'Không thể sửa/mua dịch vụ cho tin đăng thuộc nhóm ngành nghề/ loại bđs bị xoá'
+        'Không thể sửa/mua dịch vụ cho tin đăng thuộc nhóm ngành nghề/loại bđs bị xoá'
       );
     }
     return isDelete;

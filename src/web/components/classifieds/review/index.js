@@ -496,7 +496,7 @@ const ReviewClassified = () => {
   const isCheckCateDelete = useCallback(() => {
     if (isCateDelete) {
       toast.error(
-        'Không thể sửa/mua dịch vụ cho tin đăng thuộc nhóm ngành nghề/ loại bđs bị xoá'
+        'Không thể sửa/mua dịch vụ cho tin đăng thuộc nhóm ngành nghề/loại bđs bị xoá'
       );
     }
     return isCateDelete;
