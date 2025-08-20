@@ -36,7 +36,7 @@ const SeoTagSchema = yup
     category_id: yup
       .number()
       .typeError(resources.seoTag.seoTagCategoryIdIsRequired),
-    keyword: yup.string().required(resources.seoTag.keywordIsRequired),
+    keyword: yup.string(),
     name: yup.string().required(resources.seoTag.nameIsRequired)
   })
   .required();
