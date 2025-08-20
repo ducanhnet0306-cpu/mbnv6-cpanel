@@ -369,6 +369,9 @@ const ReviewClassified = () => {
 
   /** Tùy vào id của button mà có action tương ứng. */
   const onSubmit = async (data, e) => {
+    if (isCheckCateDelete()) {
+      return;
+    }
     const buttonId = e.nativeEvent?.submitter?.id;
     setLoadingButtons({ ...loadingButtons, [buttonId]: true });
 
@@ -484,6 +487,20 @@ const ReviewClassified = () => {
       setValue(name, '');
     }
   };
+
+  const isCateDelete = useMemo(
+    () => classified?.is_cate_delete || false,
+    [classified]
+  );
+
+  const isCheckCateDelete = useCallback(() => {
+    if (isCateDelete) {
+      toast.error(
+        'Không thể sửa/mua dịch vụ cho tin đăng thuộc nhóm ngành nghề/ loại bđs bị xoá'
+      );
+    }
+    return isCateDelete;
+  }, [classified]);
 
   // Render danh sách lỗi tin đăng.
   const renderClassifiedErrors = () => (
@@ -1519,11 +1536,18 @@ const ReviewClassified = () => {
                     color: '#212325'
                   }}
                   content={
-                    <Link href={`${MUABAN_URL}/dang-tin#id=${classified?.id}`}>
-                      <a target="_blank">Sửa tin</a>
-                    </Link>
+                    isCateDelete ? (
+                      'Sửa tin'
+                    ) : (
+                      <Link
+                        href={`${MUABAN_URL}/dang-tin#id=${classified?.id}`}
+                      >
+                        <a target="_blank">Sửa tin</a>
+                      </Link>
+                    )
                   }
                   disabled={disabledButton()}
+                  onClick={() => isCateDelete && isCheckCateDelete()}
                 />
 
                 <CustomButton

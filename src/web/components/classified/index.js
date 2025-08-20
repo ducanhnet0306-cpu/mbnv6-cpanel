@@ -524,6 +524,16 @@ const Classified = ({ classifiedType = ClassifiedType.Common }) => {
       ''
     );
 
+  const isCateDelete = i => {
+    const isDelete = i?.is_cate_delete || false;
+    if (isDelete) {
+      toast.error(
+        'Không thể sửa/mua dịch vụ cho tin đăng thuộc nhóm ngành nghề/ loại bđs bị xoá'
+      );
+    }
+    return isDelete;
+  };
+
   const defaultColumnData = [
     { label: 'STT', id: 'index', align: 'center', width: 10 },
     {
@@ -839,7 +849,10 @@ const Classified = ({ classifiedType = ClassifiedType.Common }) => {
               content={<span>Sửa tin</span>}
               sx={{ background: '#47B5FF' }}
               disabled={row.source_id === sourceIdVLN}
-              onClick={() => window.open(`${MUABAN_URL}/dang-tin#id=${id}`)}
+              onClick={() =>
+                !isCateDelete(row) &&
+                window.open(`${MUABAN_URL}/dang-tin#id=${id}`)
+              }
             />
 
             <CustomButton
@@ -847,6 +860,7 @@ const Classified = ({ classifiedType = ClassifiedType.Common }) => {
               content={<span>Mua dịch vụ</span>}
               disabled={row.source_id === sourceIdVLN}
               onClick={() =>
+                !isCateDelete(row) &&
                 window.open(
                   `${MUABAN_URL}/dang-tin#classified_id=${row.id}&is_buy_service=true`
                 )
@@ -1062,7 +1076,10 @@ const Classified = ({ classifiedType = ClassifiedType.Common }) => {
               content={<span>Sửa tin</span>}
               sx={{ background: '#47B5FF' }}
               disabled={row.source_id === sourceIdVLN}
-              onClick={() => window.open(`${MUABAN_URL}/dang-tin#id=${id}`)}
+              onClick={() =>
+                !isCateDelete(row) &&
+                window.open(`${MUABAN_URL}/dang-tin#id=${id}`)
+              }
             />
 
             <CustomButton
@@ -1070,6 +1087,7 @@ const Classified = ({ classifiedType = ClassifiedType.Common }) => {
               content={<span>Mua dịch vụ</span>}
               disabled={row.source_id === sourceIdVLN}
               onClick={() =>
+                !isCateDelete(row) &&
                 window.open(
                   `${MUABAN_URL}/dang-tin#classified_id=${row.id}&is_buy_service=true`
                 )
