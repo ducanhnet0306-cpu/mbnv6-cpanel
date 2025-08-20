@@ -27,7 +27,7 @@ export const seoServices = {
 
   getPageInitial: p =>
     usePrivateApi().get(
-      `seo/templates/page-initial?${stringify({ ...p, v: '20240617' })}`
+      `seo/templates/page-initial?${stringify({ ...p, v: '20250820' })}`
     ),
   publish: p => usePrivateApi().put(`seo/${p.id}/publish`, p),
   getSeoTags: p => usePrivateApi().get(`seo/seo-tags/${p.category_id}`),
