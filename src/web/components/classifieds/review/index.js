@@ -223,6 +223,8 @@ const ReviewClassified = () => {
     classifiedErrors
   } = useSelector(state => state.classified);
 
+  const { self } = useSelector(state => state.user);
+
   const [postingConfigs, setPostingConfigs] = useState(undefined);
   const [loadingButtons, setLoadingButtons] = useState({
     [buttonIds.save]: false,
@@ -240,6 +242,10 @@ const ReviewClassified = () => {
     () => router?.asPath?.includes(`type=${ClassifiedType.RecruitmentNews}`),
     [router]
   );
+
+  useEffect(() => {
+    console.log('self >>>', self);
+  }, [self]);
 
   const {
     control,
@@ -489,8 +495,8 @@ const ReviewClassified = () => {
   };
 
   const isCateDelete = useMemo(
-    () => classified?.is_cate_delete || false,
-    [classified]
+    () => (classified?.is_cate_delete && !self?.is_operator) || false,
+    [classified, self]
   );
 
   const isCheckCateDelete = useCallback(() => {
