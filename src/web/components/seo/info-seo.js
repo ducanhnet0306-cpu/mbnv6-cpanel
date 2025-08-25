@@ -53,14 +53,21 @@ export function InfoSeo({ mode, site_id }) {
   }
 
   function fetchDataLevel(code, args) {
-    const { value, has_ward, has_street, has_project, has_brand, has_model } =
-      args;
+    const {
+      value,
+      has_ward,
+      has_street,
+      has_project,
+      has_brand,
+      has_model,
+      has_new_ward
+    } = args;
 
     if (has_project && code === 'project') {
       dispatch(projectAction.getProject.request({ id: value }));
     } else if (has_street && code === 'street') {
       dispatch(streetAction.getStreet.request({ id: value }));
-    } else if (has_ward && code === 'ward') {
+    } else if ((has_ward || has_new_ward) && code === 'ward') {
       dispatch(wardAction.getWard.request({ id: value }));
     } else if (has_brand && code === 'brand') {
       dispatch(brandAction.getBrand.request({ id: value }));
@@ -179,7 +186,8 @@ export function InfoSeo({ mode, site_id }) {
         has_street,
         has_project,
         has_brand,
-        has_model
+        has_model,
+        has_new_ward
       } = currentSeoPage;
       if (has_category) {
         dispatch(seoAction.getCategoryConfig.request());
@@ -194,7 +202,8 @@ export function InfoSeo({ mode, site_id }) {
         has_street,
         has_project,
         has_brand,
-        has_model
+        has_model,
+        has_new_ward
       });
     }
   }, [currentSeoPage]);
