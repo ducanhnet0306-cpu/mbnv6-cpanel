@@ -223,8 +223,6 @@ const ReviewClassified = () => {
     classifiedErrors
   } = useSelector(state => state.classified);
 
-  const { self } = useSelector(state => state.user);
-
   const [postingConfigs, setPostingConfigs] = useState(undefined);
   const [loadingButtons, setLoadingButtons] = useState({
     [buttonIds.save]: false,
@@ -242,10 +240,6 @@ const ReviewClassified = () => {
     () => router?.asPath?.includes(`type=${ClassifiedType.RecruitmentNews}`),
     [router]
   );
-
-  useEffect(() => {
-    console.log('self >>>', self);
-  }, [self]);
 
   const {
     control,
@@ -375,9 +369,6 @@ const ReviewClassified = () => {
 
   /** Tùy vào id của button mà có action tương ứng. */
   const onSubmit = async (data, e) => {
-    if (isCheckCateDelete()) {
-      return;
-    }
     const buttonId = e.nativeEvent?.submitter?.id;
     setLoadingButtons({ ...loadingButtons, [buttonId]: true });
 
@@ -495,8 +486,8 @@ const ReviewClassified = () => {
   };
 
   const isCateDelete = useMemo(
-    () => (classified?.is_cate_delete && !self?.is_operator) || false,
-    [classified, self]
+    () => classified?.is_cate_delete || false,
+    [classified]
   );
 
   const isCheckCateDelete = useCallback(() => {
