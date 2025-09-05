@@ -114,8 +114,7 @@ const createSchema = user_id => {
       title: yup
         .string()
         .required('Thiếu thông tin Tiêu đề')
-        .min(minLength, `Tiêu đề phải từ ${minLength}-70 ký tự`)
-        .max(70, 'Tiêu đề không được vượt quá 70 ký tự'),
+        .min(minLength, `Tiêu đề phải từ ${minLength}-70 ký tự`),
 
       body: yup
         .string()
