@@ -106,25 +106,33 @@ const mainFields = [
 //** Danh sách các field sẽ hiển thị dưới dạng input text */
 const showTextFields = ['skills', 'benefits'];
 
-const schema = yup
-  .object({
-    title: yup
-      .string()
-      .required('Thiếu thông tin Tiêu đề')
-      .min(20, 'Tiêu đề phải từ 20-70 ký tự'),
-    body: yup
-      .string()
-      .required('Thiếu thông tin Nội dung')
-      .max(bodyMaxLength, 'Nội dung tối đa 2000 ký tự'),
-    // phone: yup
-    //   .string()
-    //   .matches(phone11Pattern, resources.common.phone11IsInvalidLength),
-    error_id: yup.number().when('process_state', {
-      is: process_state => process_state == CLASSIFIED_STATES.REJECTED,
-      then: s => s.moreThan(0, 'Thiếu thông báo lỗi')
+const createSchema = user_id => {
+  const minLength = user_id === 3211182 ? 10 : 20;
+
+  return yup
+    .object({
+      title: yup
+        .string()
+        .required('Thiếu thông tin Tiêu đề')
+        .min(minLength, `Tiêu đề phải từ ${minLength}-70 ký tự`)
+        .max(70, 'Tiêu đề không được vượt quá 70 ký tự'),
+
+      body: yup
+        .string()
+        .required('Thiếu thông tin Nội dung')
+        .max(bodyMaxLength, 'Nội dung tối đa 2000 ký tự'),
+
+      // phone: yup
+      //   .string()
+      //   .matches(phone11Pattern, resources.common.phone11)
+
+      error_id: yup.number().when('process_state', {
+        is: process_state => process_state == CLASSIFIED_STATES.REJECTED,
+        then: schema => schema.moreThan(0, 'Thiếu thông báo lỗi')
+      })
     })
-  })
-  .required();
+    .required();
+};
 
 const formDefaultValues = {
   id: 0,
@@ -240,6 +248,8 @@ const ReviewClassified = () => {
     () => router?.asPath?.includes(`type=${ClassifiedType.RecruitmentNews}`),
     [router]
   );
+
+  const schema = createSchema(classified?.user_id);
 
   const {
     control,
