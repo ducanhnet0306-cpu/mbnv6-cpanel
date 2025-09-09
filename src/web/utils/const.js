@@ -327,7 +327,8 @@ export const FilterKeys = {
   Categories: 'categories',
   SaleTaskStatistics: 'sale-task-statistics',
   ReportPayment: 'report-payment',
-  ReviewOrg: 'reiew-org'
+  ReviewOrg: 'reiew-org',
+  TaxInvoice: 'tax-invoice'
 };
 
 export const PromotionType = {
