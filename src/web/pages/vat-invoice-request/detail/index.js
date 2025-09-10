@@ -26,9 +26,11 @@ import { toast } from 'react-toastify';
 import { Controller, useForm } from 'react-hook-form';
 import { V2Page } from 'components/v2/layout';
 import { processStatusesUpdate } from '..';
-import { invoiceDataObject } from '../data';
+import { invoiceDataObject, LIST_INVOICE_DETAIL } from '../data';
 import { taxInvoicesServices } from 'services';
-import { MSG_TYPES } from 'utils';
+import { formatMoneyExactlyComma, MSG_TYPES, onlyNumeric } from 'utils';
+import V2Dialog from 'components/v2/common/dialog';
+import { AddTransaction, SendMailModal } from './modal';
 
 const BC = [
   { label: 'Yêu cầu xuất VAT', uri: '/vat-invoice-request' },
@@ -93,7 +95,8 @@ const InfoTaxInvoice = [
     field: 'cccd',
     is_disable: false,
     required: false,
-    width: '50%'
+    width: '50%',
+    type: 'number'
   },
   {
     label: 'Email nhận hóa đơn',
@@ -119,17 +122,20 @@ const InfoTaxInvoice = [
   },
   {
     label: 'Thuế xuất',
-    field: 'tax_rate_display',
+    field: 'tax_rate',
     is_disable: true,
     required: true,
-    width: '50%'
+    width: '50%',
+    isPercent: true
   },
   {
     label: 'Số tiền thuế',
-    field: 'tax_amount_display',
+    field: 'tax_amount',
     is_disable: false,
     required: true,
-    width: '50%'
+    width: '50%',
+    type: 'number',
+    isMoney: true
   }
 ];
 
@@ -151,8 +157,25 @@ const InfoInvoice = [
   },
   {
     label: 'Hình thức thanh toán',
-    field: 'payment_method',
+    field: 'payment_method_display',
     is_disable: true
+  }
+];
+
+export const columnDefault = [
+  { label: 'Mã giao dịch', id: 'code', minWidth: 50 },
+  {
+    label: 'Ngày phát sinh',
+    id: 'create_date',
+    align: 'left',
+    minWidth: 80
+  },
+  { label: 'Số tiền', id: 'amount', align: 'left', minWidth: 80 },
+  {
+    label: 'Hình thức thanh toán',
+    id: 'payment_method_display',
+    align: 'left',
+    minWidth: 80
   }
 ];
 
@@ -161,12 +184,17 @@ const MigrateWardMapping = () => {
   const isMobile = useIsMobile();
 
   const [loading, setLoading] = useState(false);
-  const [detail, setDetail] = useState(invoiceDataObject);
+  const [detail, setDetail] = useState({});
 
-  const [processStatusUpdate, setProcessStatusUpdate] = useState();
+  const [processStatusUpdate, setProcessStatusUpdate] = useState(null);
   const [confirmDeleTransaction, setConfirmDeleTransaction] = useState(false);
   const [transactionDelete, setTransactionDelete] = useState(null);
   const [idInvoice, setIdInvoice] = useState(0);
+
+  const [isOpenAddTransaction, setIsOpenAddTransaction] = useState(false);
+  const [listInvoiceDetail, setListInvoiceDetail] = useState([]);
+
+  const [isOpenSendMail, setIsOpenSendMail] = useState(false);
 
   const {
     setValue,
@@ -183,6 +211,8 @@ const MigrateWardMapping = () => {
 
   const { id } = parse(location.hash);
 
+  const hadExport = useMemo(() => false, [detail]);
+
   useEffect(() => {
     if (id) {
       setIdInvoice(id);
@@ -196,22 +226,39 @@ const MigrateWardMapping = () => {
     }
   }, [detail]);
 
+  /**
+   *
+   * @param {*} id
+   * Lấy thông tin chi tiết hóa đơn VAT
+   */
   const getDetailInvoice = async id => {
     const resp = await taxInvoicesServices.getDetailInvoice({
       id
     });
     if (resp.success) {
-      toast(resp.response?.message, { type: MSG_TYPES.SUCCESS });
+      setDetail(resp.response);
+    } else {
+      toast(resp.response?.message, { type: MSG_TYPES.ERROR });
+    }
+    setDetail(invoiceDataObject);
+  };
+
+  const onSubmit = async values => {
+    console.log('onSubmit >>', values);
+
+    if (!hadExport && !processStatusUpdate) {
+      toast('Bạn chưa chọn trạng thái', { type: MSG_TYPES.ERROR });
+      return;
+    }
+
+    const resp = await taxInvoicesServices.updateDetailInvoice();
+
+    if (resp.success) {
+      setDetail(resp.response);
     } else {
       toast(resp.response?.message, { type: MSG_TYPES.ERROR });
     }
   };
-
-  const onSubmit = async values => {
-    console.log('values >>', values);
-  };
-
-  const sendEmail = async () => {};
 
   // delete Transaction
   const onDeleteTransaction = item => {
@@ -238,6 +285,40 @@ const MigrateWardMapping = () => {
     setTransactionDelete(null);
     setConfirmDeleTransaction(false);
   };
+
+  const onChangeInput = (e, item, fieldOnChange) => {
+    e.preventDefault();
+    const value = e.target.value;
+    if (item?.type === 'number') {
+      const cleanValue = value.trim().replace(/\,/g, '');
+      if (cleanValue === '' || onlyNumeric.test(cleanValue)) {
+        fieldOnChange(cleanValue === '' ? '' : parseInt(cleanValue));
+      }
+    } else {
+      fieldOnChange(value);
+    }
+  };
+
+  const onOpenAddTransaction = async () => {
+    const resp = await taxInvoicesServices.getListInvoiceDetail({});
+
+    if (resp.success) {
+      setListInvoiceDetail(resp.response);
+      setIsOpenAddTransaction(true);
+    } else {
+      toast(resp.response?.message, { type: MSG_TYPES.ERROR });
+    }
+
+    setListInvoiceDetail(LIST_INVOICE_DETAIL);
+    setIsOpenAddTransaction(true);
+  };
+
+  // Thêm Giao dịch thành công
+  const addTransactionSuccess = async () => {
+    getDetailInvoice(idInvoice);
+    setIsOpenAddTransaction(false);
+  };
+  //
 
   const RenderInfo = ({ title, inputs, isExport = false }) => {
     return (
@@ -271,8 +352,8 @@ const MigrateWardMapping = () => {
               <CustomButton
                 content="Gửi email"
                 size="small"
-                onClick={sendEmail}
-                disabled={true}
+                onClick={() => setIsOpenSendMail(true)}
+                disabled={!hadExport}
                 sx={{
                   backgroundColor: 'rgba(0, 0, 0, 0.05)',
                   color: '#212325',
@@ -293,8 +374,9 @@ const MigrateWardMapping = () => {
           </Stack>
 
           <Stack gap={2} direction="row" flexWrap="wrap" width="100%">
-            {inputs.map(item => (
+            {inputs.map((item, index) => (
               <Stack
+                key={index}
                 direction="column"
                 gap="4px"
                 width={item?.width ? `calc(${item?.width} - 8px)` : `100%`}
@@ -336,15 +418,29 @@ const MigrateWardMapping = () => {
                     control={control}
                     render={({ field, fieldState: { error } }) => (
                       <TextField
+                        {...field}
                         disabled={item?.is_disable || false}
                         InputProps={{
                           readOnly: item?.is_disable || false
                         }}
+                        onChange={e => {
+                          onChangeInput(e, item, field.onChange);
+                        }}
+                        aria-invalid={item?.required ? !!error : false}
+                        value={(() => {
+                          if (item?.isMoney) {
+                            return formatMoneyExactlyComma(field.value);
+                          }
+                          if (item?.isPercent) {
+                            return `${field.value}%`;
+                          }
+                          return field.value || '';
+                        })()}
                         error={!!error}
                         helperText={error?.message}
                         label=""
                         size="small"
-                        {...field}
+                        autoComplete="off"
                         sx={{
                           '& .MuiInputBase-root': {
                             backgroundColor: item?.is_disable
@@ -363,7 +459,7 @@ const MigrateWardMapping = () => {
                               ? '#F4F3F6'
                               : 'transparent'
                           },
-                          // Additional error styling for focused state
+
                           '& .MuiInputBase-root.Mui-error.Mui-focused': {
                             '& .MuiOutlinedInput-notchedOutline': {
                               borderColor: '#d32f2f'
@@ -382,39 +478,26 @@ const MigrateWardMapping = () => {
     );
   };
 
-  const renderTransactionInfo = () => {
-    const columns = useMemo(() => [
-      { label: 'Mã giao dịch', id: 'code', minWidth: 50 },
-      {
-        label: 'Ngày phát sinh',
-        id: 'create_date',
-        align: 'left',
-        minWidth: 80
-      },
-      { label: 'Số tiền', id: 'amount', align: 'left', minWidth: 80 },
-      {
-        label: 'Hình thức thanh toán',
-        id: 'payment_type',
-        align: 'left',
-        minWidth: 80
-      },
-      {
-        id: 'commands',
-        label: 'Thao tác',
-        align: 'right',
-        render: item => {
-          return (
-            <IconButton
-              aria-label="delete"
-              onClick={() => onDeleteTransaction(item)}
-            >
-              <DeleteIcon />
-            </IconButton>
-          );
-        }
+  const columnsTransaction = [
+    ...columnDefault,
+    {
+      id: 'commands',
+      label: 'Thao tác',
+      align: 'right',
+      render: item => {
+        return (
+          <IconButton
+            aria-label="delete"
+            onClick={() => onDeleteTransaction(item)}
+          >
+            <DeleteIcon />
+          </IconButton>
+        );
       }
-    ]);
+    }
+  ];
 
+  const renderTransactionInfo = () => {
     return (
       <Box fullWidth align="left">
         <Stack
@@ -429,14 +512,18 @@ const MigrateWardMapping = () => {
           <Typography variant="h6" sx={{ fontWeight: 'bold' }}>
             Thông tin giao dịch
           </Typography>
-          <Button variant="text" startIcon={<AddIcon />}>
+          <Button
+            variant="text"
+            startIcon={<AddIcon />}
+            onClick={() => onOpenAddTransaction()}
+          >
             Thêm giao dịch
           </Button>
         </Stack>
 
         {detail?.transaction_invoices?.length > 0 && (
           <SimpleTable
-            columns={columns}
+            columns={columnsTransaction}
             rows={detail?.transaction_invoices}
             // page={curPage}
             // count={pageCount}
@@ -447,149 +534,6 @@ const MigrateWardMapping = () => {
             // onPageChange={pageChangeHandler}
           />
         )}
-      </Box>
-    );
-  };
-
-  const renderInvoiceInfor = () => {
-    return (
-      <Box fullWidth>
-        <CardHeader
-          title={
-            <Stack direction="row" gap={1}>
-              <Typography variant="h6" sx={{ fontWeight: 'bold' }}>
-                Thông tin hóa đơn
-              </Typography>
-              <Typography
-                sx={{
-                  backgroundColor: '#ECF6FE',
-                  color: '#0B74E5',
-                  padding: '4px 8px',
-                  borderRadius: '16px'
-                }}
-                align="center"
-              >
-                Chờ xuất
-              </Typography>
-            </Stack>
-          }
-        />
-        <CardContent>
-          <Stack direction="column" spacing={2} sx={{ padding: '0px 16px' }}>
-            <Typography
-              variant="subtitle1"
-              gutterBottom
-              sx={{ fontWeight: 'bold' }}
-            >
-              Mã hóa đơn
-            </Typography>
-            <TextField
-              label=""
-              value={''}
-              size="small"
-              fullWidth
-              InputProps={{
-                readOnly: true,
-                sx: { backgroundColor: '#f5f5f5', color: '#666' }
-              }}
-              sx={{
-                ...(!isMobile ? defaultSx : defaultMaxSx),
-                ...{
-                  '& .MuiInputBase-root': {
-                    backgroundColor: '#f5f5f5'
-                  },
-                  '& .MuiInputBase-input': {
-                    color: '#666'
-                  }
-                }
-              }}
-            />
-            <Typography
-              variant="subtitle1"
-              gutterBottom
-              sx={{ fontWeight: 'bold' }}
-            >
-              Mã tra cứu phát hành hóa đơn
-            </Typography>
-            <TextField
-              label=""
-              value={''}
-              size="small"
-              fullWidth
-              InputProps={{
-                readOnly: true,
-                sx: { backgroundColor: '#f5f5f5', color: '#666' }
-              }}
-              sx={{
-                ...(!isMobile ? defaultSx : defaultMaxSx),
-                ...{
-                  '& .MuiInputBase-root': {
-                    backgroundColor: '#f5f5f5'
-                  },
-                  '& .MuiInputBase-input': {
-                    color: '#666'
-                  }
-                }
-              }}
-            />
-            <Typography
-              variant="subtitle1"
-              gutterBottom
-              sx={{ fontWeight: 'bold' }}
-            >
-              Thời gian phát hành
-            </Typography>
-            <TextField
-              label=""
-              value={''}
-              size="small"
-              fullWidth
-              InputProps={{
-                readOnly: true,
-                sx: { backgroundColor: '#f5f5f5', color: '#666' }
-              }}
-              sx={{
-                ...(!isMobile ? defaultSx : defaultMaxSx),
-                ...{
-                  '& .MuiInputBase-root': {
-                    backgroundColor: '#f5f5f5'
-                  },
-                  '& .MuiInputBase-input': {
-                    color: '#666'
-                  }
-                }
-              }}
-            />
-            <Typography
-              variant="subtitle1"
-              gutterBottom
-              sx={{ fontWeight: 'bold' }}
-            >
-              Hình thức thanh toán
-            </Typography>
-            <TextField
-              label=""
-              value={''}
-              size="small"
-              fullWidth
-              InputProps={{
-                readOnly: true,
-                sx: { backgroundColor: '#f5f5f5', color: '#666' }
-              }}
-              sx={{
-                ...(!isMobile ? defaultSx : defaultMaxSx),
-                ...{
-                  '& .MuiInputBase-root': {
-                    backgroundColor: '#f5f5f5'
-                  },
-                  '& .MuiInputBase-input': {
-                    color: '#666'
-                  }
-                }
-              }}
-            />
-          </Stack>
-        </CardContent>
       </Box>
     );
   };
@@ -636,11 +580,12 @@ const MigrateWardMapping = () => {
       >
         <ComboBox
           options={processStatusesUpdate}
-          label="Trạng thái"
+          label={hadExport ? processStatusesUpdate[2].label : 'Trạng thái'}
           onChange={v => setProcessStatusUpdate(v)}
           value={processStatusUpdate}
           sx={{ width: 230, background: 'white' }}
           size={defaultSize}
+          disabled={hadExport}
         />
         <Stack
           direction="row"
@@ -689,6 +634,19 @@ const MigrateWardMapping = () => {
           onConfirm={() => onConfirmDeleteTransaction()}
           onCancel={() => onCancelDeleteTransaction()}
         />
+      )}
+
+      {isOpenAddTransaction && (
+        <AddTransaction
+          open={isOpenAddTransaction}
+          setModal={setIsOpenAddTransaction}
+          list={listInvoiceDetail}
+          onSuccess={addTransactionSuccess}
+        />
+      )}
+
+      {isOpenSendMail && (
+        <SendMailModal open={isOpenSendMail} setModal={setIsOpenSendMail} />
       )}
     </V2Page>
   );

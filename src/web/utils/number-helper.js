@@ -75,3 +75,10 @@ export const readSalary = money => {
 };
 
 const removeTrailDecimalZero = input => input.replace('.0', '');
+
+export const formatMoneyExactlyComma = value => {
+  if (!value || value === '') return '';
+  const number = typeof value === 'string' ? parseInt(value) : value;
+  if (isNaN(number)) return value;
+  return number.toLocaleString('en-US');
+};

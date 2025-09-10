@@ -18,7 +18,7 @@ import {
 import HorizontalRuleIcon from '@mui/icons-material/HorizontalRule';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
 import { useRouter } from 'next/router';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { taxInvoicesServices } from 'services';
 import { storage } from 'services/storage';
@@ -261,6 +261,27 @@ const VATInvoiceRequest = () => {
 
   const getStatusConfig = status =>
     processStatuses.find(i => i.value === status)?.label || '';
+
+  useEffect(() => {
+    console.log('itemSelected >>', itemSelected);
+  }, [itemSelected]);
+
+  useEffect(() => {
+    console.log('processStatusUpdate ', processStatusUpdate);
+  }, [processStatusUpdate]);
+
+  const onHandleUpdateStatus = async () => {
+    if (itemSelected?.length <= 0) {
+      toast('Bạn chưa chọn hóa đơn', { type: MSG_TYPES.ERROR });
+      return;
+    }
+
+    if (!processStatusUpdate) {
+      toast('Bạn chưa chọn trạng thái', { type: MSG_TYPES.ERROR });
+      return;
+    }
+  };
+
   // testing
   const columns = [
     {
@@ -341,8 +362,8 @@ const VATInvoiceRequest = () => {
       minWidth: 120
     },
     {
-      id: 'request_date_display',
-      label: 'Ngày yêu cầu',
+      id: 'invoice_code',
+      label: 'Mã hóa đơn',
       minWidth: 120
     },
     {
@@ -527,6 +548,7 @@ const VATInvoiceRequest = () => {
         <Button
           variant="contained"
           sx={{ width: 100, backgroundColor: '#D14200' }}
+          onClick={() => onHandleUpdateStatus()}
         >
           Lưu
         </Button>
