@@ -107,19 +107,21 @@ const mainFields = [
 const showTextFields = ['skills', 'benefits'];
 
 const createSchema = user_id => {
-  const minLength = user_id === 3211182 ? 10 : 20;
+  const minLengthTitle = user_id === 3211182 ? 10 : 20;
+  const minLengthBody = user_id === 3211182 ? 30 : 70;
 
   return yup
     .object({
       title: yup
         .string()
         .required('Thiếu thông tin Tiêu đề')
-        .min(minLength, `Tiêu đề phải từ ${minLength}-70 ký tự`),
+        .min(minLengthTitle, `Tiêu đề phải từ ${minLengthTitle}-70 ký tự`),
 
       body: yup
         .string()
         .required('Thiếu thông tin Nội dung')
-        .max(bodyMaxLength, 'Nội dung tối đa 2000 ký tự'),
+        .max(bodyMaxLength, 'Nội dung tối đa 2000 ký tự')
+        .min(minLengthBody, `Nội dung phải từ ${minLengthBody}-2000 ký tự`),
 
       // phone: yup
       //   .string()
