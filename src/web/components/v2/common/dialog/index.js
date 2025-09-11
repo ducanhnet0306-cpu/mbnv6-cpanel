@@ -127,7 +127,7 @@ V2Dialog.propTypes = {
   typeScroll: PropTypes.string,
   radius: PropTypes.string,
   /* DialogAction - style custom ex: {'justify-content': 'flex-start'} */
-  actionStyles: PropTypes.object,
+  actionStyles: PropTypes.string,
   renderAction: PropTypes.element,
   /* xs sm md lg xl */
   maxWidth: PropTypes.string,

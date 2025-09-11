@@ -25,10 +25,15 @@ import { parse } from 'query-string';
 import { toast } from 'react-toastify';
 import { Controller, useForm } from 'react-hook-form';
 import { V2Page } from 'components/v2/layout';
-import { processStatusesUpdate } from '..';
+import { processStatuses, processStatusesUpdate } from '..';
 import { invoiceDataObject, LIST_INVOICE_DETAIL } from '../data';
 import { taxInvoicesServices } from 'services';
-import { formatMoneyExactlyComma, MSG_TYPES, onlyNumeric } from 'utils';
+import {
+  CellTypes,
+  formatMoneyExactlyComma,
+  MSG_TYPES,
+  onlyNumeric
+} from 'utils';
 import V2Dialog from 'components/v2/common/dialog';
 import { AddTransaction, SendMailModal } from './modal';
 
@@ -51,6 +56,12 @@ const defaultValues = {
   limit: defaultLimit
 };
 
+const validationCCCD = () => ({
+  required: false,
+  validate: value =>
+    value.length === 0 || /^\d{12}$/.test(value) || 'CCCD không hợp lệ'
+});
+
 const InfoAccount = [
   {
     label: 'Mã tài khoản',
@@ -69,7 +80,8 @@ const InfoTaxInvoice = [
     label: 'Mã số thuế',
     field: 'tax_code',
     is_disable: false,
-    required: true
+    required: true,
+    max_length: 20
   },
   {
     label: 'Tên công ty',
@@ -96,7 +108,8 @@ const InfoTaxInvoice = [
     is_disable: false,
     required: false,
     width: '50%',
-    type: 'number'
+    type: 'number',
+    max_length: 12
   },
   {
     label: 'Email nhận hóa đơn',
@@ -122,7 +135,7 @@ const InfoTaxInvoice = [
   },
   {
     label: 'Thuế xuất',
-    field: 'tax_rate',
+    field: 'tax_rate_display',
     is_disable: true,
     required: true,
     width: '50%',
@@ -166,11 +179,18 @@ export const columnDefault = [
   { label: 'Mã giao dịch', id: 'code', minWidth: 50 },
   {
     label: 'Ngày phát sinh',
-    id: 'create_date',
+    id: 'tran_date',
     align: 'left',
-    minWidth: 80
+    minWidth: 80,
+    type: CellTypes.Date
   },
-  { label: 'Số tiền', id: 'amount', align: 'left', minWidth: 80 },
+  {
+    label: 'Số tiền',
+    id: 'amount',
+    align: 'left',
+    minWidth: 80,
+    type: CellTypes.Money
+  },
   {
     label: 'Hình thức thanh toán',
     id: 'payment_method_display',
@@ -192,6 +212,7 @@ const MigrateWardMapping = () => {
   const [idInvoice, setIdInvoice] = useState(0);
 
   const [isOpenAddTransaction, setIsOpenAddTransaction] = useState(false);
+  const [isLoadTransaction, setIsLoadTransaction] = useState(false);
   const [listInvoiceDetail, setListInvoiceDetail] = useState([]);
 
   const [isOpenSendMail, setIsOpenSendMail] = useState(false);
@@ -211,6 +232,9 @@ const MigrateWardMapping = () => {
 
   const { id } = parse(location.hash);
 
+  /**
+   * Hóa đơn đã phát hành
+   */
   const hadExport = useMemo(() => false, [detail]);
 
   useEffect(() => {
@@ -224,6 +248,13 @@ const MigrateWardMapping = () => {
     if (Object.keys(detail).length > 0) {
       reset({ ...detail });
     }
+  }, [detail]);
+
+  const getStatusInfoInvoice = useMemo(() => {
+    return (
+      processStatuses.find(i => i.value == detail?.process_status)?.label ||
+      'Chưa xác định'
+    );
   }, [detail]);
 
   /**
@@ -246,7 +277,11 @@ const MigrateWardMapping = () => {
   const onSubmit = async values => {
     console.log('onSubmit >>', values);
 
-    if (!hadExport && !processStatusUpdate) {
+    if (!hadExport) {
+      return;
+    }
+
+    if (!processStatusUpdate) {
       toast('Bạn chưa chọn trạng thái', { type: MSG_TYPES.ERROR });
       return;
     }
@@ -292,7 +327,7 @@ const MigrateWardMapping = () => {
     if (item?.type === 'number') {
       const cleanValue = value.trim().replace(/\,/g, '');
       if (cleanValue === '' || onlyNumeric.test(cleanValue)) {
-        fieldOnChange(cleanValue === '' ? '' : parseInt(cleanValue));
+        fieldOnChange(cleanValue);
       }
     } else {
       fieldOnChange(value);
@@ -300,6 +335,7 @@ const MigrateWardMapping = () => {
   };
 
   const onOpenAddTransaction = async () => {
+    setIsLoadTransaction(true);
     const resp = await taxInvoicesServices.getListInvoiceDetail({});
 
     if (resp.success) {
@@ -311,6 +347,7 @@ const MigrateWardMapping = () => {
 
     setListInvoiceDetail(LIST_INVOICE_DETAIL);
     setIsOpenAddTransaction(true);
+    setIsLoadTransaction(false);
   };
 
   // Thêm Giao dịch thành công
@@ -344,7 +381,7 @@ const MigrateWardMapping = () => {
                   }}
                   align="center"
                 >
-                  Chờ xuất
+                  {getStatusInfoInvoice}
                 </Typography>
               )}
             </Stack>
@@ -413,7 +450,20 @@ const MigrateWardMapping = () => {
                     rules={{
                       required: item?.required
                         ? `${item.label} là bắt buộc`
-                        : false
+                        : false,
+                      maxLength: item?.max_length
+                        ? {
+                            value: item.max_length,
+                            message: `${item.label} không được vượt quá ${item.max_length} ký tự`
+                          }
+                        : undefined,
+                      pattern:
+                        item.field === 'cccd'
+                          ? {
+                              value: /^\d{12}$/,
+                              message: 'CCCD không hợp lệ'
+                            }
+                          : undefined
                     }}
                     control={control}
                     render={({ field, fieldState: { error } }) => (
@@ -423,9 +473,13 @@ const MigrateWardMapping = () => {
                         InputProps={{
                           readOnly: item?.is_disable || false
                         }}
+                        inputProps={{
+                          maxLength: item?.max_length || undefined
+                        }}
                         onChange={e => {
                           onChangeInput(e, item, field.onChange);
                         }}
+                        onBlur={field.onBlur}
                         aria-invalid={item?.required ? !!error : false}
                         value={(() => {
                           if (item?.isMoney) {
@@ -489,6 +543,7 @@ const MigrateWardMapping = () => {
           <IconButton
             aria-label="delete"
             onClick={() => onDeleteTransaction(item)}
+            disabled={hadExport}
           >
             <DeleteIcon />
           </IconButton>
@@ -516,6 +571,7 @@ const MigrateWardMapping = () => {
             variant="text"
             startIcon={<AddIcon />}
             onClick={() => onOpenAddTransaction()}
+            disabled={hadExport || isLoadTransaction}
           >
             Thêm giao dịch
           </Button>

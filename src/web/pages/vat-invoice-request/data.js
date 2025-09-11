@@ -5,8 +5,8 @@ export const LIST_DATA = [
     tax_code: '23455',
     company_name: 'Công ty TNHH',
     buyer_name: 'John Smith',
-    amount_display: '1,250,000',
-    tax_amount_display: '125,000',
+    amount: '1,250,000',
+    tax_amount: '125,000',
     request_date_display: '04/03/2025',
     invoice_code: 123343,
     issue_date_display: '30/07/2025',
@@ -20,8 +20,8 @@ export const LIST_DATA = [
     company_name: 'Công ty TNHH Tiến Đạt',
     buyer_name:
       'Nguyễn Văn Bình Nguyễn Văn Bình Nguyễn Văn Bình Nguyễn Văn Bình Nguyễn Văn Bình Nguyễn Văn Bình Nguyễn Văn Bình',
-    amount_display: '1,000,000',
-    tax_amount_display: '100,000',
+    amount: '1,000,000',
+    tax_amount: '100,000',
     request_date_display: '05/03/2025',
     invoice_code: 123344,
     issue_date_display: '31/07/2025',
@@ -33,8 +33,8 @@ export const LIST_DATA = [
     tax_code: '34567',
     company_name: 'XYZ Technology Co., Ltd',
     buyer_name: 'Trần Thị Mai',
-    amount_display: '2,500,000',
-    tax_amount_display: '250,000',
+    amount: '2500000',
+    tax_amount: '250000',
     request_date_display: '06/03/2025',
     invoice_code: 123345,
     issue_date_display: '',
@@ -64,7 +64,7 @@ export const invoiceDataObject = {
   issued_code: 'TRA123456789', // Mã tra cứu phát hành hóa đơn
   issue_at_display: '15/03/2025', // Ngày phát hành
   payment_method_display: 'Mommo', // Hình thức thanh toán (1: Chuyển khoản, 2: Tiền mặt, 3: Thẻ)
-  process_status: 2, // Trạng thái (0: Chờ xử lý, 1: Đã phát hành, 2: Hoàn thành)
+  process_status: 3, // Trạng thái (0: Chờ xử lý, 1: Đã phát hành, 2: Hoàn thành)
 
   transaction_invoices: [
     {

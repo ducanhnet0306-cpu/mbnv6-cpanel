@@ -23,6 +23,7 @@ import { Controller, useForm } from 'react-hook-form';
 import { taxInvoicesServices } from 'services';
 import { storage } from 'services/storage';
 import {
+  CellTypes,
   DATE_RANGE_TYPES,
   dateOnlyFormat,
   FilterKeys,
@@ -63,7 +64,7 @@ const keywordTypes = [
   { label: 'Tên công ty', value: 6 }
 ];
 
-const processStatuses = [
+export const processStatuses = [
   { label: 'Tất cả', value: 0 },
   { label: 'Chờ xác nhận', value: 1 },
   { label: 'Đã xác nhận', value: 2 },
@@ -347,12 +348,12 @@ const VATInvoiceRequest = () => {
     },
 
     {
-      id: 'amount_display',
+      id: 'amount',
       label: 'Số tiền',
       minWidth: 120
     },
     {
-      id: 'tax_amount_display',
+      id: 'tax_amount',
       label: 'Thuế',
       width: 100
     },
