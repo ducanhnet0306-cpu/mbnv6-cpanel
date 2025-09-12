@@ -2,6 +2,7 @@ import { stringify } from 'query-string';
 import { useApi } from './api';
 
 const TAX_INVOICE_API_URL = process.env.MBNV6_API_URL + '/job/v1/';
+// const TAX_INVOICE_API_URL = process.env.MBNV6_API_URL + '/wallet/v1/cpanel/';
 const useTaxInvoicePrivateApi = () => useApi(TAX_INVOICE_API_URL, true);
 
 export const taxInvoicesServices = {
@@ -33,5 +34,14 @@ export const taxInvoicesServices = {
       'recruiters/org-audit/invalid-msg',
       p
     );
-  }
+  },
+
+  getStatisticsList: p =>
+    useTaxInvoicePrivateApi().get(
+      `tax-invoices/issued-tax-invoices?${stringify(p)}`
+    ),
+  getStatisticsTotal: p =>
+    useTaxInvoicePrivateApi().get(
+      `tax-invoices/issued-tax-invoices/total?${stringify(p)}`
+    )
 };

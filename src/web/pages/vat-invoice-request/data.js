@@ -247,3 +247,144 @@ export const LIST_INVOICE_DETAIL = [
     payment_method_display: 'ZaloPay'
   }
 ];
+
+export const STATISTICS_DATA = [
+  {
+    month_display: '01/2025',
+    payment_gateway: 1,
+    transaction_count: 12,
+    total_amount_display: '1.250.000'
+  },
+  {
+    month_display: '02/2025',
+    payment_gateway: 1,
+    transaction_count: 8,
+    total_amount_display: '750.000'
+  },
+  {
+    month_display: '03/2025',
+    payment_gateway: 2,
+    transaction_count: 15,
+    total_amount_display: '2.100.000'
+  },
+  {
+    month_display: '04/2025',
+    payment_gateway: 1,
+    transaction_count: 10,
+    total_amount_display: '950.000'
+  },
+  {
+    month_display: '05/2025',
+    payment_gateway: 1,
+    transaction_count: 6,
+    total_amount_display: '500.000'
+  },
+  {
+    month_display: '05/2025',
+    payment_gateway: 2,
+    transaction_count: 20,
+    total_amount_display: '3.200.000'
+  },
+  {
+    month_display: '06/2025',
+    payment_gateway: 3,
+    transaction_count: 5,
+    total_amount_display: '425.000'
+  },
+  {
+    month_display: '07/2025',
+    payment_gateway: 1,
+    transaction_count: 18,
+    total_amount_display: '1.800.000'
+  },
+  {
+    month_display: '08/2025',
+    payment_gateway: 2,
+    transaction_count: 14,
+    total_amount_display: '1.680.000'
+  },
+  {
+    month_display: '09/2025',
+    payment_gateway: 1,
+    transaction_count: 22,
+    total_amount_display: '2.750.000'
+  },
+  {
+    month_display: '01/2025',
+    payment_gateway: 1,
+    transaction_count: 12,
+    total_amount_display: '1.250.000'
+  },
+  {
+    month_display: '02/2025',
+    payment_gateway: 1,
+    transaction_count: 8,
+    total_amount_display: '750.000'
+  },
+  {
+    month_display: '03/2025',
+    payment_gateway: 2,
+    transaction_count: 15,
+    total_amount_display: '2.100.000'
+  },
+  {
+    month_display: '04/2025',
+    payment_gateway: 1,
+    transaction_count: 10,
+    total_amount_display: '950.000'
+  },
+  {
+    month_display: '05/2025',
+    payment_gateway: 1,
+    transaction_count: 6,
+    total_amount_display: '500.000'
+  },
+  {
+    month_display: '05/2025',
+    payment_gateway: 2,
+    transaction_count: 20,
+    total_amount_display: '3.200.000'
+  },
+  {
+    month_display: '06/2025',
+    payment_gateway: 3,
+    transaction_count: 5,
+    total_amount_display: '425.000'
+  },
+  {
+    month_display: '07/2025',
+    payment_gateway: 1,
+    transaction_count: 18,
+    total_amount_display: '1.800.000'
+  },
+  {
+    month_display: '08/2025',
+    payment_gateway: 2,
+    transaction_count: 14,
+    total_amount_display: '1.680.000'
+  },
+  {
+    month_display: '09/2025',
+    payment_gateway: 1,
+    transaction_count: 22,
+    total_amount_display: '2.750.000'
+  },
+  {
+    month_display: '06/2025',
+    payment_gateway: 3,
+    transaction_count: 5,
+    total_amount_display: '425.000'
+  },
+  {
+    month_display: '07/2025',
+    payment_gateway: 1,
+    transaction_count: 18,
+    total_amount_display: '1.800.000'
+  },
+  {
+    month_display: '08/2025',
+    payment_gateway: 2,
+    transaction_count: 14,
+    total_amount_display: '1.680.000'
+  }
+];
