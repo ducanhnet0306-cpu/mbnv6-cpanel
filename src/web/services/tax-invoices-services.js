@@ -7,16 +7,19 @@ const useTaxInvoicePrivateApi = () => useApi(TAX_INVOICE_API_URL, true);
 
 export const taxInvoicesServices = {
   getList: p =>
-    useTaxInvoicePrivateApi().get(`recruiters/org-audit?${stringify(p)}`),
+    useTaxInvoicePrivateApi().get(`tax-invoices/listing?${stringify(p)}`),
   getTotal: p =>
-    useTaxInvoicePrivateApi().get(`recruiters/org-audit/total?${stringify(p)}`),
+    useTaxInvoicePrivateApi().get(`tax-invoices/total?${stringify(p)}`),
+
   getDetailInvoice: p =>
-    useTaxInvoicePrivateApi().get(`recruiters/org-audit?${stringify(p)}`),
+    useTaxInvoicePrivateApi().get(`tax-invoices/detail?${stringify(p)}`),
   deleteTransaction: p =>
-    useTaxInvoicePrivateApi().delete(`recruiters/org-audit?${p.id}`),
+    useTaxInvoicePrivateApi().delete(`tax-invoices/trans/delete`, p),
 
   getListInvoiceDetail: p =>
-    useTaxInvoicePrivateApi().get(`recruiters/org-audit?${stringify(p)}`),
+    useTaxInvoicePrivateApi().get(
+      `tax-invoices/trans/allow-invoicing?${stringify(p)}`
+    ),
   addTransactions: p => {
     return useTaxInvoicePrivateApi().post(
       'recruiters/org-audit/invalid-msg',
@@ -30,10 +33,7 @@ export const taxInvoicesServices = {
     );
   },
   updateDetailInvoice: p => {
-    return useTaxInvoicePrivateApi().post(
-      'recruiters/org-audit/invalid-msg',
-      p
-    );
+    return useTaxInvoicePrivateApi().put('tax-invoices/confirm', p);
   },
 
   getStatisticsList: p =>

@@ -1,12 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import {
-  Stack,
-  Typography,
-  TextField,
-  CardContent,
-  CardHeader,
-  Button
-} from '@mui/material';
+import { Stack, Typography, TextField, Button } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
 import { useIsMobile } from 'hooks';
@@ -23,7 +16,7 @@ import {
 } from 'components/common';
 import { parse } from 'query-string';
 import { toast } from 'react-toastify';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useFormState } from 'react-hook-form';
 import { V2Page } from 'components/v2/layout';
 import { processStatuses, processStatusesUpdate } from '..';
 import { invoiceDataObject, LIST_INVOICE_DETAIL } from '../data';
@@ -36,6 +29,7 @@ import {
 } from 'utils';
 import V2Dialog from 'components/v2/common/dialog';
 import { AddTransaction, SendMailModal } from './modal';
+import { useRouter } from 'next/router';
 
 const BC = [
   { label: 'Yêu cầu xuất VAT', uri: '/vat-invoice-request' },
@@ -193,13 +187,14 @@ export const columnDefault = [
   },
   {
     label: 'Hình thức thanh toán',
-    id: 'payment_method_display',
+    id: 'bank_code',
     align: 'left',
     minWidth: 80
   }
 ];
 
 const MigrateWardMapping = () => {
+  const router = useRouter();
   const dispatch = useDispatch();
   const isMobile = useIsMobile();
 
@@ -225,28 +220,65 @@ const MigrateWardMapping = () => {
     control,
     handleSubmit,
     trigger,
-    formState: { errors }
+    formState: { errors, touchedFields, isDirty }
   } = useForm({
+    mode: 'onSubmit',
     defaultValues
   });
 
   const { id } = parse(location.hash);
+  const { self } = useSelector(state => state.user);
 
   /**
    * Hóa đơn đã phát hành
    */
-  const hadExport = useMemo(() => false, [detail]);
+  const hadExport = useMemo(
+    () => detail?.invoice_info?.status === processStatuses[3].value || false,
+    [detail]
+  );
+
+  // Admin, Operator, Wallet
+  const allowView = useMemo(() => self?.is_operator || self?.is_wallet, [self]);
+
+  // Wallet
+  // const allowHandle = useMemo(() => self?.is_wallet,[self]);
+  const allowHandle = useMemo(() => true, []);
 
   useEffect(() => {
-    if (id) {
+    if (self?.id && !allowView) {
+      messageNotification();
+      router.push(
+        {
+          pathname: '/vat-invoice-request'
+        },
+        undefined,
+        {
+          shallow: true
+        }
+      );
+    }
+  }, [self]);
+
+  useEffect(() => {
+    if (id && self?.id && allowView) {
       setIdInvoice(id);
       getDetailInvoice(id);
     }
-  }, [id]);
+  }, [id, self, allowView]);
 
   useEffect(() => {
-    if (Object.keys(detail).length > 0) {
-      reset({ ...detail });
+    if (Object.keys(detail)?.length > 0) {
+      const detailTemp = { ...detail };
+      delete detailTemp?.invoice_request_info;
+      delete detailTemp?.trans;
+      delete detailTemp?.invoice_info;
+      const params = {
+        ...detailTemp,
+        ...detail.invoice_request_info,
+        ...detail.invoice_info
+      };
+
+      reset({ ...params });
     }
   }, [detail]);
 
@@ -276,8 +308,14 @@ const MigrateWardMapping = () => {
 
   const onSubmit = async values => {
     console.log('onSubmit >>', values);
+    console.log('isDirty >>', isDirty);
 
-    if (!hadExport) {
+    if (!allowHandle) {
+      messageNotification();
+      return;
+    }
+
+    if (hadExport) {
       return;
     }
 
@@ -286,8 +324,31 @@ const MigrateWardMapping = () => {
       return;
     }
 
-    const resp = await taxInvoicesServices.updateDetailInvoice();
+    let params = {
+      is_tax_infor: false,
+      is_trans: false,
+      status: processStatusUpdate
+    };
 
+    if (isDirty) {
+      params = {
+        ...params,
+        is_tax_infor: true,
+        tax_infor: {
+          tax_code: values.tax_code,
+          company: values.company,
+          address: values.address,
+          email: values.email,
+          business_registration: values.business_registration,
+          buyer: values.buyer,
+          cccd: values.cccd,
+          invoice_purpose: values.invoice_purpose,
+          tax_amount: values.tax_amount
+        }
+      };
+    }
+
+    const resp = await taxInvoicesServices.updateDetailInvoice(params);
     if (resp.success) {
       setDetail(resp.response);
     } else {
@@ -304,9 +365,11 @@ const MigrateWardMapping = () => {
   const onConfirmDeleteTransaction = async () => {
     setLoading(true);
     const resp = await taxInvoicesServices.deleteTransaction({
+      tax_id: detail.id,
       id: transactionDelete.id
     });
     if (resp.success) {
+      await getDetailInvoice(idInvoice);
       toast(resp.response?.message, { type: MSG_TYPES.SUCCESS });
     } else {
       toast(resp.response?.message, { type: MSG_TYPES.ERROR });
@@ -322,6 +385,7 @@ const MigrateWardMapping = () => {
   };
 
   const onChangeInput = (e, item, fieldOnChange) => {
+    if (!fieldOnChange) return;
     e.preventDefault();
     const value = e.target.value;
     if (item?.type === 'number') {
@@ -336,12 +400,22 @@ const MigrateWardMapping = () => {
 
   const onOpenAddTransaction = async () => {
     setIsLoadTransaction(true);
-    const resp = await taxInvoicesServices.getListInvoiceDetail({});
+    const transactions = detail?.trans || [];
+    const params = {
+      exculde_ids: transactions.map(i => id),
+      account_id: detail.user_id,
+      tran_type_id: transactions[0].tran_type_id,
+      request_date: transactions[0].request_date,
+      tran_date: transactions[0].tran_date
+    };
+
+    const resp = await taxInvoicesServices.getListInvoiceDetail(params);
 
     if (resp.success) {
       setListInvoiceDetail(resp.response);
       setIsOpenAddTransaction(true);
     } else {
+      setListInvoiceDetail([]);
       toast(resp.response?.message, { type: MSG_TYPES.ERROR });
     }
 
@@ -352,14 +426,24 @@ const MigrateWardMapping = () => {
 
   // Thêm Giao dịch thành công
   const addTransactionSuccess = async () => {
-    getDetailInvoice(idInvoice);
+    await getDetailInvoice(idInvoice);
     setIsOpenAddTransaction(false);
   };
-  //
 
-  const RenderInfo = ({ title, inputs, isExport = false }) => {
+  const messageNotification = () => {
+    toast('Bạn không có quyền thực hiện thao tác này!', {
+      type: MSG_TYPES.ERROR
+    });
+    return;
+  };
+
+  useEffect(() => {
+    console.log('detail >>', detail);
+  }, [detail]);
+
+  const RenderInfo = ({ title, inputs, isExport = false, id }) => {
     return (
-      <Box fullWidth align="left" cssBox="padding: 24px;">
+      <Box key={id} fullWidth align="left" cssBox="padding: 24px;">
         <Stack gap={2}>
           <Stack
             direction="row"
@@ -441,6 +525,7 @@ const MigrateWardMapping = () => {
                         variant="outlined"
                         width={'100%'}
                         sx={{ background: 'white' }}
+                        onBlur={() => {}}
                       />
                     )}
                   />
@@ -479,7 +564,7 @@ const MigrateWardMapping = () => {
                         onChange={e => {
                           onChangeInput(e, item, field.onChange);
                         }}
-                        onBlur={field.onBlur}
+                        onBlur={() => {}}
                         aria-invalid={item?.required ? !!error : false}
                         value={(() => {
                           if (item?.isMoney) {
@@ -542,8 +627,8 @@ const MigrateWardMapping = () => {
         return (
           <IconButton
             aria-label="delete"
-            onClick={() => onDeleteTransaction(item)}
-            disabled={hadExport}
+            onClick={() => allowHandle && onDeleteTransaction(item)}
+            disabled={hadExport || !allowHandle}
           >
             <DeleteIcon />
           </IconButton>
@@ -571,24 +656,22 @@ const MigrateWardMapping = () => {
             variant="text"
             startIcon={<AddIcon />}
             onClick={() => onOpenAddTransaction()}
-            disabled={hadExport || isLoadTransaction}
+            disabled={hadExport || isLoadTransaction || !allowHandle}
           >
             Thêm giao dịch
           </Button>
         </Stack>
 
-        {detail?.transaction_invoices?.length > 0 && (
-          <SimpleTable
-            columns={columnsTransaction}
-            rows={detail?.transaction_invoices}
-            // page={curPage}
-            // count={pageCount}
-            // total={total}
-            page={0}
-            count={3}
-            total={30}
-            // onPageChange={pageChangeHandler}
-          />
+        {detail?.trans?.length > 0 && (
+          <Stack sx={{ maxHeight: '300px', overflow: 'auto' }}>
+            <SimpleTable
+              columns={columnsTransaction}
+              rows={detail?.trans}
+              page={0}
+              count={3}
+              total={30}
+            />
+          </Stack>
         )}
       </Box>
     );
@@ -601,16 +684,22 @@ const MigrateWardMapping = () => {
         {/* {migrateWardById && ( */}
         <form onSubmit={handleSubmit(onSubmit)} id="form-update">
           <Stack gap="6px" width={isMobile ? '100%' : '674px'}>
-            <RenderInfo title="Thông tin tài khoản" inputs={InfoAccount} />
+            <RenderInfo
+              title="Thông tin tài khoản"
+              inputs={InfoAccount}
+              id="info-user"
+            />
             <RenderInfo
               title="Thông tin yêu cầu xuất hóa đơn"
               inputs={InfoTaxInvoice}
+              key="info-vat"
             />
             {renderTransactionInfo()}
             <RenderInfo
               title="Thông tin hóa đơn"
               inputs={InfoInvoice}
               isExport={true}
+              key="info-invoice"
             />
           </Stack>
         </form>
@@ -697,7 +786,8 @@ const MigrateWardMapping = () => {
           open={isOpenAddTransaction}
           setModal={setIsOpenAddTransaction}
           list={listInvoiceDetail}
-          onSuccess={addTransactionSuccess}
+          onSuccess={() => addTransactionSuccess()}
+          detail={detail}
         />
       )}
 

@@ -4,7 +4,6 @@ import { columnDefault } from '.';
 import {
   Checkbox,
   FormControlLabel,
-  IconButton,
   Stack,
   TextField,
   Typography
@@ -15,7 +14,7 @@ import { toast } from 'react-toastify';
 import { MSG_TYPES } from 'utils';
 import { taxInvoicesServices } from 'services';
 
-export const AddTransaction = ({ open, setModal, list, onSuccess }) => {
+export const AddTransaction = ({ open, setModal, list, onSuccess, detail }) => {
   const [itemSelected, setItemSelected] = useState([]);
   const [loading, setLoading] = useState(false);
 
@@ -35,13 +34,20 @@ export const AddTransaction = ({ open, setModal, list, onSuccess }) => {
       return;
     }
     setLoading(true);
-    const resp = await taxInvoicesServices.addTransactions({});
+    const params = {
+      tax_id: itemSelected.map(i => +i.id),
+      status: detail?.invoice_info?.status,
+      is_tax_infor: false,
+      is_trans: true,
+      trans: [...detail.trans, ...itemSelected]
+    };
+
+    const resp = await taxInvoicesServices.updateDetailInvoice(params);
     if (resp.success) {
       onSuccess();
     } else {
       toast(resp.response?.message, { type: MSG_TYPES.ERROR });
     }
-    onSuccess();
     setLoading(false);
   };
 
@@ -75,6 +81,11 @@ export const AddTransaction = ({ open, setModal, list, onSuccess }) => {
     }
   ];
   const renderContent = () => {
+    if (list?.length <= 0) {
+      return (
+        <Typography variant="subtitle1">Không có giao dịch nào</Typography>
+      );
+    }
     return (
       <Box fullWidth align="center" cssBox={'padding: 0px;'}>
         <SimpleTable columns={columns} rows={list} />
@@ -90,7 +101,7 @@ export const AddTransaction = ({ open, setModal, list, onSuccess }) => {
       renderContent={renderContent()}
       width="640"
       height="445"
-      contentFooterButton="Xong"
+      contentFooterButton={list?.length > 0 ? 'Xong' : ''}
       onClick={() => onAdd()}
       actionStyles={`
         display: flex;

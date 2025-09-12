@@ -9,17 +9,17 @@ import { Box, BreadCrumb, Page } from 'components/layout/common';
 import { V2Page } from 'components/v2/layout';
 import { useIsMobile } from 'hooks';
 import { useRouter } from 'next/router';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { MSG_TYPES } from 'utils';
 import { parse, stringify } from 'query-string';
 import { toast } from 'react-toastify';
-import { STATISTICS_DATA } from 'pages/vat-invoice-request/data';
 import { taxInvoicesServices } from 'services';
 import {
   firstDayLastMonth,
   getCurrentYearMonths
 } from 'components/v2/common/date-filter/date';
+import { useSelector } from 'react-redux';
 
 const BC = [{ label: 'Thống kê xuất hóa đơn' }];
 
@@ -63,6 +63,10 @@ const VatInvoiceStatistics = () => {
     mode: 'onBlur',
     defaultValues: defaultValues
   });
+  const { self } = useSelector(state => state.user);
+
+  // Admin, Operator, Wallet
+  const allowView = useMemo(() => self?.is_operator || self?.is_wallet);
 
   useEffect(() => {
     fetDataLocationHash();
@@ -78,6 +82,12 @@ const VatInvoiceStatistics = () => {
   };
 
   const fetchData = async (data, offset, limit) => {
+    if (!allowView) {
+      toast('Bạn không có quyền thực hiện thao tác này!', {
+        type: MSG_TYPES.ERROR
+      });
+      return;
+    }
     setValue('offset', offset ?? 0);
     let params = {
       ...data,
@@ -137,13 +147,6 @@ const VatInvoiceStatistics = () => {
       toast(responseList.response?.message, { type: MSG_TYPES.ERROR });
       setListData({ items: [], total: 0 });
     }
-    setListData({
-      items: STATISTICS_DATA.map((item, index) => ({
-        ...item,
-        index: params.offset + index + 1
-      })),
-      total: STATISTICS_DATA.length
-    });
     setLoading(false);
   };
 

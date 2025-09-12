@@ -64,13 +64,46 @@ const keywordTypes = [
   { label: 'Tên công ty', value: 6 }
 ];
 
+/**
+ * Trạng thái để câp nhật Trạng thái xử lý
+ */
+export const processStatusesUpdate = [
+  { label: 'Xác nhận', value: 1 },
+  { label: 'Từ chối', value: 2 },
+  { label: 'Đã xuất hóa đơn', value: 3 },
+  { label: 'Đã xuất hóa đơn nháp', value: 4 }
+];
+
+/**
+ * Trạng thái xử lý
+ */
 export const processStatuses = [
   { label: 'Tất cả', value: 0 },
   { label: 'Chờ xác nhận', value: 1 },
-  { label: 'Đã xác nhận', value: 2 },
-  { label: 'Đã xuất HĐ', value: 3 },
-  { label: 'Không hỗ trợ', value: 4 },
-  { label: 'Đã xuất HĐ nháp', value: 5 }
+  {
+    label: 'Đã xác nhận',
+    value: 2,
+    //Xác nhận
+    processStatus: processStatusesUpdate[0].value
+  },
+  {
+    label: 'Đã xuất HĐ',
+    value: 3,
+    //Đã xuất hóa đơn
+    processStatus: processStatusesUpdate[2].value
+  },
+  {
+    label: 'Không hỗ trợ',
+    value: 4,
+    //Từ chối
+    processStatus: processStatusesUpdate[1].value
+  },
+  {
+    label: 'Đã xuất HĐ nháp',
+    value: 5,
+    //Đã xuất hóa đơn nháp
+    processStatus: processStatusesUpdate[3].value
+  }
 ];
 
 // còn điều chỉnh
@@ -81,13 +114,6 @@ const paymentMethods = [
   { label: 'Thẻ quốc tế', value: 3 },
   { label: 'ZaloPay', value: 4 },
   { label: 'ShopeePay', value: 5 }
-];
-
-export const processStatusesUpdate = [
-  { label: 'Xác nhận', value: 1 },
-  { label: 'Từ chối', value: 2 },
-  { label: 'Đã xuất hóa đơn', value: 3 },
-  { label: 'Đã xuất hóa đơn nháp', value: 4 }
 ];
 
 const dateTypes = [
@@ -110,7 +136,7 @@ const excludeDateTypes = [
 const defaultValues = {
   keyword_type: keywordTypes[0].value,
   keyword: '',
-  process_status: processStatuses[0].value,
+  status: processStatuses[0].value,
   payment_method: paymentMethods[0].value,
   date_type: dateTypes[0].value,
   offset: 0,
@@ -120,15 +146,16 @@ const defaultValues = {
   end_date: defaultDateRange.endDate
 };
 
+const getStatusFormProcessStatus = () => {};
+
 const VATInvoiceRequest = () => {
   const router = useRouter();
   const isMobile = useIsMobile();
   const [loading, setLoading] = useState(false);
   const [data, setData] = useState({ items: [], total: 0 });
-  const [transactionCount, setTransactionCount] = useState(0);
-  const [itemSelected, setItemSelected] = useState([]);
+  const [idsSelected, setIdsSelected] = useState([]);
   const [dateRange, setDateRange] = useState(defaultDateRange);
-  const [processStatusUpdate, setProcessStatusUpdate] = useState();
+  const [processStatusUpdate, setProcessStatusUpdate] = useState(null);
   const { control, reset, handleSubmit, watch, setValue, getValues } = useForm({
     mode: 'onBlur',
     defaultValues
@@ -137,6 +164,8 @@ const VATInvoiceRequest = () => {
 
   // Admin, Operator, Wallet
   const allowView = useMemo(() => self?.is_operator || self?.is_wallet);
+  // Wallet
+  const allowHandle = useMemo(() => self?.is_wallet);
 
   useEffect(() => {
     fetDataLocationHash();
@@ -151,6 +180,8 @@ const VATInvoiceRequest = () => {
   }, [dateRange]);
 
   const onSubmit = value => {
+    setIdsSelected([]);
+    setProcessStatusUpdate(null);
     fetchData(value, 0, defaultLimit);
   };
 
@@ -160,6 +191,12 @@ const VATInvoiceRequest = () => {
   };
 
   const fetchData = async (data, offset, limit) => {
+    if (!allowView) {
+      toast('Bạn không có quyền thực hiện thao tác này!', {
+        type: MSG_TYPES.ERROR
+      });
+      return;
+    }
     setValue('offset', offset ?? 0);
     let params = {
       ...data,
@@ -186,8 +223,8 @@ const VATInvoiceRequest = () => {
 
   /* Fetch data with location.hash*/
   const fetDataLocationHash = () => {
-    const storeParams = storage.getCache(FilterKeys.TaxInvoice);
-    // const paramsPath = parse(location.hash, { parseNumbers: true });
+    const storeParams = storage.getCache(FilterKeys.TaxInvoice) || {};
+
     const values = getValues();
     if (Object.entries(storeParams).length > 0) {
       const params = {
@@ -235,7 +272,6 @@ const VATInvoiceRequest = () => {
     }));
     setData({ total: LIST_DATA.length, items: listTemp });
 
-    // setData({ total: dataRespTotal.total, items: listTemp });
     setLoading(false);
   };
 
@@ -248,42 +284,50 @@ const VATInvoiceRequest = () => {
   };
 
   const handleChangeCheckbox = row => {
-    const isChecked = itemSelected.some(item => item.id === row.id); // Giả sử mỗi item có id duy nhất
-
+    const isChecked = idsSelected.find(i => i == row.id);
+    let idsCurrent = idsSelected;
     if (isChecked) {
-      const newItems = itemSelected.filter(item => item.id !== row.id);
-      setItemSelected(newItems);
-      setTransactionCount(prev => prev - 1);
+      idsCurrent = idsCurrent.filter(i => i !== row.id);
     } else {
-      setItemSelected([...itemSelected, row]);
-      setTransactionCount(prev => prev + 1);
+      idsCurrent = [...new Set([...idsCurrent, row.id])];
     }
+    setIdsSelected(idsCurrent);
   };
 
   const getStatusConfig = status =>
     processStatuses.find(i => i.value === status)?.label || '';
 
-  useEffect(() => {
-    console.log('itemSelected >>', itemSelected);
-  }, [itemSelected]);
-
-  useEffect(() => {
-    console.log('processStatusUpdate ', processStatusUpdate);
-  }, [processStatusUpdate]);
-
   const onHandleUpdateStatus = async () => {
-    if (itemSelected?.length <= 0) {
+    if (!allowHandle) {
+      toast('Bạn không có quyền thực hiện thao tác này!', {
+        type: MSG_TYPES.ERROR
+      });
+      return;
+    }
+    if (idsSelected?.length <= 0) {
       toast('Bạn chưa chọn hóa đơn', { type: MSG_TYPES.ERROR });
       return;
     }
-
     if (!processStatusUpdate) {
       toast('Bạn chưa chọn trạng thái', { type: MSG_TYPES.ERROR });
       return;
     }
+
+    const params = {
+      tax_id: idsSelected,
+      status: processStatuses.find(i => i.processStatus == processStatusUpdate)
+        .value
+    };
+    const resp = await taxInvoicesServices.updateDetailInvoice(params);
+
+    if (resp.success) {
+      toast(resp.response?.message, { type: MSG_TYPES.SUCCESS });
+      fetchData(getValues(), 0, defaultLimit);
+    } else {
+      toast(resp.response?.message, { type: MSG_TYPES.ERROR });
+    }
   };
 
-  // testing
   const columns = [
     {
       id: 'selection',
@@ -291,28 +335,24 @@ const VATInvoiceRequest = () => {
       align: 'left',
       width: 60,
       maxWidth: 60,
-      render: row =>
-        !row?.is_issued ? (
-          <FormControlLabel
-            sx={{
-              marginRight: '0'
-            }}
-            control={
-              <Checkbox
-                checked={itemSelected.some(item => item.id === row.id)}
-                onChange={() => handleChangeCheckbox(row)}
-                sx={{
-                  '&.Mui-checked': {
-                    color: '#D14200'
-                  }
-                }}
-              />
-            }
-            label=""
-          />
+      render: row => {
+        const isCheck = idsSelected.find(i => i == row.id) ? true : false;
+        return row?.status === processStatuses[3].value ? (
+          <Stack alignItems="center">
+            <HorizontalRuleIcon fontSize="small" sx={{ width: 20 }} />
+          </Stack>
         ) : (
-          <HorizontalRuleIcon fontSize="small" sx={{ width: 20 }} />
-        )
+          <Checkbox
+            checked={isCheck}
+            onChange={() => handleChangeCheckbox(row)}
+            sx={{
+              '&.Mui-checked': {
+                color: '#D14200'
+              }
+            }}
+          />
+        );
+      }
     },
     {
       id: 'index',
@@ -333,9 +373,9 @@ const VATInvoiceRequest = () => {
     {
       id: 'company_name',
       label: 'Tên công ty',
-      minWidth: 120,
-      maxWidth: 120,
-      width: 120,
+      minWidth: 140,
+      maxWidth: 140,
+      width: 140,
       render: row => <TextStyled>{row.company_name}</TextStyled>
     },
     {
@@ -348,12 +388,12 @@ const VATInvoiceRequest = () => {
     },
 
     {
-      id: 'amount',
+      id: 'amount_display',
       label: 'Số tiền',
       minWidth: 120
     },
     {
-      id: 'tax_amount',
+      id: 'tax_amount_display',
       label: 'Thuế',
       width: 100
     },
@@ -373,15 +413,15 @@ const VATInvoiceRequest = () => {
       minWidth: 120
     },
     {
-      id: 'process_status',
+      id: 'status',
       label: 'Trạng thái',
       minWidth: 160,
       maxWidth: 200,
       render: row => {
-        const statusConfig = getStatusConfig(row.process_status);
+        const statusConfig = getStatusConfig(row.status);
         return (
           <Stack alignItems="start">
-            {row.process_status ? (
+            {row.status ? (
               <Typography
                 sx={{
                   backgroundColor: '#ECF6FE',
@@ -389,8 +429,7 @@ const VATInvoiceRequest = () => {
                   padding: '4px 8px',
                   borderRadius: '16px'
                 }}
-                alignCenter
-                alignJustify
+                align="center"
               >
                 {statusConfig}
               </Typography>
@@ -446,8 +485,8 @@ const VATInvoiceRequest = () => {
 
             <SelectFilter
               label="Trạng thái xử lý"
-              value={watch('process_status')}
-              onChange={v => setValue('process_status', v)}
+              value={watch('status')}
+              onChange={v => setValue('status', v)}
               dataSource={processStatuses}
               {...inputConfig}
             />
@@ -494,8 +533,8 @@ const VATInvoiceRequest = () => {
         <BackdropLoading loading={loading} />
         {renderFilter()}
 
-        {data.items.length > 0 && (
-          <Box fullWidth cssBox={isMobile ? 'padding-bottom: 120px;' : ''} sx>
+        {data?.items?.length > 0 && (
+          <Box fullWidth cssBox={isMobile ? 'padding-bottom: 120px;' : ''}>
             <SimpleTable
               total={data.total}
               columns={columns}
@@ -534,7 +573,7 @@ const VATInvoiceRequest = () => {
           }}
         >
           <Typography variant="body1" sx={{ fontWeight: 'bold' }}>
-            Số giao dịch: {transactionCount}
+            Số giao dịch: {idsSelected?.length || 0}
           </Typography>
           <ComboBox
             options={processStatusesUpdate}
