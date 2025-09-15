@@ -26,7 +26,6 @@ import {
 import { useIsMobile } from 'hooks';
 import { toast } from 'react-toastify';
 import { stringify } from 'query-string';
-import { LIST_DATA } from './data';
 import styled from 'styled-components';
 import { V2Page } from 'components/v2/layout';
 import { useSelector } from 'react-redux';
@@ -257,12 +256,6 @@ const VATInvoiceRequest = () => {
       toast(responseList.response?.message, { type: MSG_TYPES.ERROR });
       setData({ items: [], total: 0 });
     }
-
-    const listTemp = LIST_DATA.map((item, index) => ({
-      ...item,
-      index: params.offset + index + 1
-    }));
-    setData({ total: LIST_DATA.length, items: listTemp });
 
     setLoading(false);
   };
