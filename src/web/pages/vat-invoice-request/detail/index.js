@@ -14,12 +14,11 @@ import {
   ComboBox,
   Textarea
 } from 'components/common';
-import { parse } from 'query-string';
+import { parse, stringify } from 'query-string';
 import { toast } from 'react-toastify';
 import { Controller, useForm, useFormState } from 'react-hook-form';
 import { V2Page } from 'components/v2/layout';
 import { processStatuses, processStatusesUpdate } from '..';
-import { invoiceDataObject, LIST_INVOICE_DETAIL } from '../data';
 import { taxInvoicesServices } from 'services';
 import {
   CellTypes,
@@ -27,7 +26,6 @@ import {
   MSG_TYPES,
   onlyNumeric
 } from 'utils';
-import V2Dialog from 'components/v2/common/dialog';
 import { AddTransaction, SendMailModal } from './modal';
 import { useRouter } from 'next/router';
 
@@ -42,19 +40,19 @@ const defaultSize = 'small';
 const defaultMaxSx = { width: '100%', background: 'white' };
 
 const defaultValues = {
-  status: 0,
-  city_id: 0,
-  district_id: 0,
-  keyword: '',
-  offset: 0,
-  limit: defaultLimit
+  user_id: '',
+  phone: '',
+  tax_code: '',
+  company_name: '',
+  company_address: '',
+  buyer_name: '',
+  cccd: '',
+  email: '',
+  business_registration: '',
+  invoice_purpose: '',
+  tax_rate_display: '',
+  tax_amount: ''
 };
-
-const validationCCCD = () => ({
-  required: false,
-  validate: value =>
-    value.length === 0 || /^\d{12}$/.test(value) || 'CCCD không hợp lệ'
-});
 
 const InfoAccount = [
   {
@@ -220,7 +218,7 @@ const MigrateWardMapping = () => {
     control,
     handleSubmit,
     trigger,
-    formState: { errors, touchedFields, isDirty }
+    formState: { isDirty }
   } = useForm({
     mode: 'onSubmit',
     defaultValues
@@ -241,8 +239,7 @@ const MigrateWardMapping = () => {
   const allowView = useMemo(() => self?.is_operator || self?.is_wallet, [self]);
 
   // Wallet
-  // const allowHandle = useMemo(() => self?.is_wallet,[self]);
-  const allowHandle = useMemo(() => true, []);
+  const allowHandle = useMemo(() => self?.is_wallet, [self]);
 
   useEffect(() => {
     if (self?.id && !allowView) {
@@ -260,11 +257,13 @@ const MigrateWardMapping = () => {
   }, [self]);
 
   useEffect(() => {
-    if (id && self?.id && allowView) {
-      setIdInvoice(id);
-      getDetailInvoice(id);
+    if (self?.id && allowView) {
+      if (id != idInvoice) {
+        setIdInvoice(id);
+        getDetailInvoice(id);
+      }
     }
-  }, [id, self, allowView]);
+  }, [self, allowView, id, idInvoice]);
 
   useEffect(() => {
     if (Object.keys(detail)?.length > 0) {
@@ -279,12 +278,13 @@ const MigrateWardMapping = () => {
       };
 
       reset({ ...params });
+      setProcessStatusUpdate(null);
     }
   }, [detail]);
 
   const getStatusInfoInvoice = useMemo(() => {
     return (
-      processStatuses.find(i => i.value == detail?.process_status)?.label ||
+      processStatuses.find(i => i.value == detail?.status)?.label ||
       'Chưa xác định'
     );
   }, [detail]);
@@ -303,13 +303,9 @@ const MigrateWardMapping = () => {
     } else {
       toast(resp.response?.message, { type: MSG_TYPES.ERROR });
     }
-    setDetail(invoiceDataObject);
   };
 
   const onSubmit = async values => {
-    console.log('onSubmit >>', values);
-    console.log('isDirty >>', isDirty);
-
     if (!allowHandle) {
       messageNotification();
       return;
@@ -336,11 +332,11 @@ const MigrateWardMapping = () => {
         is_tax_infor: true,
         tax_infor: {
           tax_code: values.tax_code,
-          company: values.company,
-          address: values.address,
+          company: values.company_name,
+          address: values.company_address,
           email: values.email,
           business_registration: values.business_registration,
-          buyer: values.buyer,
+          buyer: values.buyer_name,
           cccd: values.cccd,
           invoice_purpose: values.invoice_purpose,
           tax_amount: values.tax_amount
@@ -350,7 +346,8 @@ const MigrateWardMapping = () => {
 
     const resp = await taxInvoicesServices.updateDetailInvoice(params);
     if (resp.success) {
-      setDetail(resp.response);
+      toast(resp.response?.message, { type: MSG_TYPES.SUCCESS });
+      await getDetailInvoice(idInvoice);
     } else {
       toast(resp.response?.message, { type: MSG_TYPES.ERROR });
     }
@@ -384,17 +381,16 @@ const MigrateWardMapping = () => {
     setConfirmDeleTransaction(false);
   };
 
-  const onChangeInput = (e, item, fieldOnChange) => {
-    if (!fieldOnChange) return;
+  const onChangeInput = (e, item) => {
     e.preventDefault();
     const value = e.target.value;
     if (item?.type === 'number') {
       const cleanValue = value.trim().replace(/\,/g, '');
       if (cleanValue === '' || onlyNumeric.test(cleanValue)) {
-        fieldOnChange(cleanValue);
+        setValue(item.field, cleanValue);
       }
     } else {
-      fieldOnChange(value);
+      setValue(item.field, value);
     }
   };
 
@@ -419,7 +415,6 @@ const MigrateWardMapping = () => {
       toast(resp.response?.message, { type: MSG_TYPES.ERROR });
     }
 
-    setListInvoiceDetail(LIST_INVOICE_DETAIL);
     setIsOpenAddTransaction(true);
     setIsLoadTransaction(false);
   };
@@ -437,9 +432,28 @@ const MigrateWardMapping = () => {
     return;
   };
 
-  useEffect(() => {
-    console.log('detail >>', detail);
-  }, [detail]);
+  const getNextInvoice = async () => {
+    setLoading(true);
+    const resp = await taxInvoicesServices.getNextInvoiceDetail();
+    if (resp.success) {
+      setDetail(resp.response);
+    } else {
+      toast(resp.response?.message, { type: MSG_TYPES.ERROR });
+    }
+
+    router.push(
+      {
+        pathname: '/vat-invoice-request/detail',
+        hash: stringify({ id: 2222 })
+      },
+      undefined,
+      {
+        shallow: true
+      }
+    );
+    setIdInvoice(2222);
+    setLoading(false);
+  };
 
   const RenderInfo = ({ title, inputs, isExport = false, id }) => {
     return (
@@ -545,13 +559,20 @@ const MigrateWardMapping = () => {
                       pattern:
                         item.field === 'cccd'
                           ? {
-                              value: /^\d{12}$/,
+                              value: /^\d{9}$|^\d{12}$/,
                               message: 'CCCD không hợp lệ'
                             }
-                          : undefined
+                          : item?.field === 'email'
+                          ? {
+                              value:
+                                /^([a-zA-Z0-9_\-\.]+)@([a-zA-Z0-9_\-\.]+)\.([a-zA-Z]{2,5})$/,
+                              message: 'Địa chỉ email không hợp lệ'
+                            }
+                          : undefined,
+                      shouldUnregister: false
                     }}
                     control={control}
-                    render={({ field, fieldState: { error } }) => (
+                    render={({ field, fieldState: { error }, invalid }) => (
                       <TextField
                         {...field}
                         disabled={item?.is_disable || false}
@@ -562,9 +583,8 @@ const MigrateWardMapping = () => {
                           maxLength: item?.max_length || undefined
                         }}
                         onChange={e => {
-                          onChangeInput(e, item, field.onChange);
+                          onChangeInput(e, item);
                         }}
-                        onBlur={() => {}}
                         aria-invalid={item?.required ? !!error : false}
                         value={(() => {
                           if (item?.isMoney) {
@@ -655,7 +675,7 @@ const MigrateWardMapping = () => {
           <Button
             variant="text"
             startIcon={<AddIcon />}
-            onClick={() => onOpenAddTransaction()}
+            onClick={() => detail?.trans?.length > 0 && onOpenAddTransaction()}
             disabled={hadExport || isLoadTransaction || !allowHandle}
           >
             Thêm giao dịch
@@ -751,6 +771,7 @@ const MigrateWardMapping = () => {
                 backgroundColor: '#BB3C01FF'
               }
             }}
+            disabled={hadExport}
           >
             Lưu
           </Button>
@@ -764,6 +785,7 @@ const MigrateWardMapping = () => {
                 backgroundColor: '#0000002D' // Giữ nguyên màu khi hover
               }
             }}
+            onClick={getNextInvoice}
           >
             Kế tiếp
           </Button>
@@ -792,7 +814,11 @@ const MigrateWardMapping = () => {
       )}
 
       {isOpenSendMail && (
-        <SendMailModal open={isOpenSendMail} setModal={setIsOpenSendMail} />
+        <SendMailModal
+          open={isOpenSendMail}
+          setModal={setIsOpenSendMail}
+          detail={detail}
+        />
       )}
     </V2Page>
   );

@@ -1,11 +1,4 @@
-import {
-  Button,
-  Checkbox,
-  FormControlLabel,
-  Stack,
-  TextField,
-  Typography
-} from '@mui/material';
+import { Button, Checkbox, Stack, TextField, Typography } from '@mui/material';
 import {
   BackdropLoading,
   ComboBox,
@@ -23,7 +16,6 @@ import { Controller, useForm } from 'react-hook-form';
 import { taxInvoicesServices } from 'services';
 import { storage } from 'services/storage';
 import {
-  CellTypes,
   DATE_RANGE_TYPES,
   dateOnlyFormat,
   FilterKeys,
@@ -163,9 +155,9 @@ const VATInvoiceRequest = () => {
   const { self } = useSelector(state => state.user);
 
   // Admin, Operator, Wallet
-  const allowView = useMemo(() => self?.is_operator || self?.is_wallet);
+  const allowView = useMemo(() => self?.is_operator || self?.is_wallet, [self]);
   // Wallet
-  const allowHandle = useMemo(() => self?.is_wallet);
+  const allowHandle = useMemo(() => self?.is_wallet, [self]);
 
   useEffect(() => {
     fetDataLocationHash();
@@ -314,6 +306,8 @@ const VATInvoiceRequest = () => {
     }
 
     const params = {
+      is_tax_infor: false,
+      is_trans: false,
       tax_id: idsSelected,
       status: processStatuses.find(i => i.processStatus == processStatusUpdate)
         .value

@@ -117,7 +117,7 @@ export const AddTransaction = ({ open, setModal, list, onSuccess, detail }) => {
   );
 };
 
-export const SendMailModal = ({ open, setModal }) => {
+export const SendMailModal = ({ open, setModal, detail }) => {
   const [loading, setLoading] = useState(false);
   const [email, setEmail] = useState('');
   const [error, setError] = useState('');
@@ -128,7 +128,10 @@ export const SendMailModal = ({ open, setModal }) => {
       return;
     }
     setLoading(true);
-    const resp = await taxInvoicesServices.sendMail({});
+    const resp = await taxInvoicesServices.sendMail({
+      tax_id: detail.id,
+      email
+    });
     if (resp.success) {
       toast(resp.response?.message, { type: MSG_TYPES.SUCCESS });
     } else {

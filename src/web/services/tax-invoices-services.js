@@ -1,8 +1,7 @@
 import { stringify } from 'query-string';
 import { useApi } from './api';
 
-const TAX_INVOICE_API_URL = process.env.MBNV6_API_URL + '/job/v1/';
-// const TAX_INVOICE_API_URL = process.env.MBNV6_API_URL + '/wallet/v1/cpanel/';
+const TAX_INVOICE_API_URL = process.env.MBNV6_API_URL + '/wallet/v1/cpanel/';
 const useTaxInvoicePrivateApi = () => useApi(TAX_INVOICE_API_URL, true);
 
 export const taxInvoicesServices = {
@@ -12,7 +11,7 @@ export const taxInvoicesServices = {
     useTaxInvoicePrivateApi().get(`tax-invoices/total?${stringify(p)}`),
 
   getDetailInvoice: p =>
-    useTaxInvoicePrivateApi().get(`tax-invoices/detail?${stringify(p)}`),
+    useTaxInvoicePrivateApi().get(`tax-invoices/${p.id}/detail`),
   deleteTransaction: p =>
     useTaxInvoicePrivateApi().delete(`tax-invoices/trans/delete`, p),
 
@@ -20,17 +19,9 @@ export const taxInvoicesServices = {
     useTaxInvoicePrivateApi().get(
       `tax-invoices/trans/allow-invoicing?${stringify(p)}`
     ),
-  addTransactions: p => {
-    return useTaxInvoicePrivateApi().post(
-      'recruiters/org-audit/invalid-msg',
-      p
-    );
-  },
+
   sendMail: p => {
-    return useTaxInvoicePrivateApi().post(
-      'recruiters/org-audit/invalid-msg',
-      p
-    );
+    return useTaxInvoicePrivateApi().post('tax-invoices/send-email', p);
   },
   updateDetailInvoice: p => {
     return useTaxInvoicePrivateApi().put('tax-invoices/confirm', p);
@@ -43,5 +34,7 @@ export const taxInvoicesServices = {
   getStatisticsTotal: p =>
     useTaxInvoicePrivateApi().get(
       `tax-invoices/issued-tax-invoices/total?${stringify(p)}`
-    )
+    ),
+  getNextInvoiceDetail: p =>
+    useTaxInvoicePrivateApi().get(`tax-invoices/detail-next`)
 };
