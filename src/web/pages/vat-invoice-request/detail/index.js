@@ -43,9 +43,9 @@ const defaultValues = {
   user_id: '',
   phone: '',
   tax_code: '',
-  company_name: '',
-  company_address: '',
-  buyer_name: '',
+  company: '',
+  address: '',
+  buyer: '',
   cccd: '',
   email: '',
   business_registration: '',
@@ -77,19 +77,19 @@ const InfoTaxInvoice = [
   },
   {
     label: 'Tên công ty',
-    field: 'company_name',
+    field: 'company',
     is_disable: false,
     required: false
   },
   {
     label: 'Địa chỉ công ty',
-    field: 'company_address',
+    field: 'address',
     is_disable: false,
     required: false
   },
   {
     label: 'Tên người mua hàng',
-    field: 'buyer_name',
+    field: 'buyer',
     is_disable: false,
     required: false,
     width: '50%'
@@ -332,11 +332,11 @@ const MigrateWardMapping = () => {
         is_tax_infor: true,
         tax_infor: {
           tax_code: values.tax_code,
-          company: values.company_name,
-          address: values.company_address,
+          company: values.company,
+          address: values.address,
           email: values.email,
           business_registration: values.business_registration,
-          buyer: values.buyer_name,
+          buyer: values.buyer,
           cccd: values.cccd,
           invoice_purpose: values.invoice_purpose,
           tax_amount: values.tax_amount
