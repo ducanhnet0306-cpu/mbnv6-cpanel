@@ -643,12 +643,16 @@ const MigrateWardMapping = () => {
       id: 'commands',
       label: 'Thao tác',
       align: 'right',
-      render: item => {
+      render: (item, index) => {
         return (
           <IconButton
             aria-label="delete"
             onClick={() => allowHandle && onDeleteTransaction(item)}
-            disabled={hadExport || !allowHandle}
+            disabled={
+              hadExport ||
+              !allowHandle ||
+              (detail?.trans?.length === 1 && index == 0)
+            }
           >
             <DeleteIcon />
           </IconButton>
