@@ -22,6 +22,8 @@ import { processStatuses, processStatusesUpdate } from '..';
 import { taxInvoicesServices } from 'services';
 import {
   CellTypes,
+  defaultDateFormat,
+  formatDateTime,
   formatMoneyExactlyComma,
   MSG_TYPES,
   onlyNumeric
@@ -174,7 +176,9 @@ export const columnDefault = [
     id: 'tran_date',
     align: 'left',
     minWidth: 80,
-    type: CellTypes.Date
+    render: row => (
+      <div>{formatDateTime(row?.tran_date, defaultDateFormat)}</div>
+    )
   },
   {
     label: 'Số tiền',
@@ -400,8 +404,8 @@ const MigrateWardMapping = () => {
     const params = {
       exculde_ids: transactions.map(i => id),
       account_id: detail.user_id,
-      tran_type_id: transactions[0].tran_type_id,
-      request_date: transactions[0].request_date,
+      tran_type_id: detail?.tran_type_id,
+      request_date: detail?.request_date,
       tran_date: transactions[0].tran_date
     };
 
