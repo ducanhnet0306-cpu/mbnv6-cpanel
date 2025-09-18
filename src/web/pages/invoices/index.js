@@ -131,6 +131,7 @@ const invoiceStatus = [
 ];
 
 const SiteIds = [
+  { label: 'Tất cả', value: 0 },
   { label: 'Muaban.net', value: 1 },
   { label: 'Vieclam.net', value: 3 }
 ];
@@ -150,6 +151,16 @@ const renderCode = (row, callback) => (
     </IconButton>
   </Typography>
 );
+
+const handleUrlWebsite = item => {
+  const { service_id } = item;
+  const firstDigit = service_id.toString().charAt(0);
+  if (firstDigit === '7' || service_id === 6999) {
+    return <a>Vieclam.net</a>;
+  } else {
+    return <a>Muaban.net</a>;
+  }
+};
 
 const renderPaymentDate = row =>
   row.is_paid ? (
@@ -202,6 +213,12 @@ const columns = (paygates, onOpenDetail) => [
     id: 'code',
     minWidth: 70,
     render: row => renderCode(row, onOpenDetail)
+  },
+  {
+    id: 'site_id',
+    label: 'Website',
+    minWidth: 70,
+    render: item => handleUrlWebsite(item)
   },
   {
     label: 'Số tiền',
