@@ -152,10 +152,12 @@ const renderCode = (row, callback) => (
   </Typography>
 );
 
+// Define array services cho ViecLam.Net
+const VLN_SERVICES = [7001, 7002, 7004, 7008, 7016, 6999];
+
 const handleUrlWebsite = item => {
   const { service_id } = item;
-  const firstDigit = service_id.toString().charAt(0);
-  if (firstDigit === '7' || service_id === 6999) {
+  if (VLN_SERVICES.includes(service_id)) {
     return <a>Vieclam.net</a>;
   } else {
     return <a>Muaban.net</a>;
