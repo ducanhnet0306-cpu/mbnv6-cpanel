@@ -1,6 +1,6 @@
 import V2Dialog from 'components/v2/common/dialog';
 import React, { useState } from 'react';
-import { columnDefault } from '.';
+
 import {
   Checkbox,
   FormControlLabel,
@@ -11,8 +11,34 @@ import {
 import { Box } from 'components/layout/common';
 import { SimpleTable } from 'components/common';
 import { toast } from 'react-toastify';
-import { MSG_TYPES } from 'utils';
+import { CellTypes, defaultDateFormat, formatDateTime, MSG_TYPES } from 'utils';
 import { taxInvoicesServices } from 'services';
+
+const columnDefault = [
+  { label: 'Mã giao dịch', id: 'code', minWidth: 50 },
+  {
+    label: 'Ngày phát sinh',
+    id: 'tran_date',
+    align: 'left',
+    minWidth: 80,
+    render: row => (
+      <div>{formatDateTime(row?.tran_date, defaultDateFormat)}</div>
+    )
+  },
+  {
+    label: 'Số tiền',
+    id: 'amount',
+    align: 'left',
+    minWidth: 80,
+    type: CellTypes.Money
+  },
+  {
+    label: 'Cổng thanh toán',
+    id: 'bank_code',
+    align: 'left',
+    minWidth: 80
+  }
+];
 
 export const AddTransaction = ({ open, setModal, list, onSuccess, detail }) => {
   const [itemSelected, setItemSelected] = useState([]);

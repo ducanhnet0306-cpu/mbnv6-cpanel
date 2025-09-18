@@ -18,6 +18,7 @@ import { storage } from 'services/storage';
 import {
   DATE_RANGE_TYPES,
   dateOnlyFormat,
+  dateStatisticFormat,
   FilterKeys,
   formatDateTime,
   MSG_TYPES
@@ -29,7 +30,10 @@ import { stringify } from 'query-string';
 import styled from 'styled-components';
 import { V2Page } from 'components/v2/layout';
 import { useSelector } from 'react-redux';
+import FileDownloadIcon from '@mui/icons-material/FileDownload';
+import { downloadLink } from 'utils/download';
 
+const IDENTITY_API_URL = process.env.MBNV6_API_URL + '/identity/v1/';
 const BC = [{ label: 'Yêu cầu xuất VAT' }];
 
 const defaultSize = 'small';
@@ -137,8 +141,6 @@ const defaultValues = {
   end_date: defaultDateRange.endDate
 };
 
-const getStatusFormProcessStatus = () => {};
-
 const VATInvoiceRequest = () => {
   const router = useRouter();
   const isMobile = useIsMobile();
@@ -147,6 +149,7 @@ const VATInvoiceRequest = () => {
   const [idsSelected, setIdsSelected] = useState([]);
   const [dateRange, setDateRange] = useState(defaultDateRange);
   const [processStatusUpdate, setProcessStatusUpdate] = useState(null);
+  const [idsExport, setIdsExport] = useState([]);
   const { control, reset, handleSubmit, watch, setValue, getValues } = useForm({
     mode: 'onBlur',
     defaultValues
@@ -173,6 +176,7 @@ const VATInvoiceRequest = () => {
   const onSubmit = value => {
     setIdsSelected([]);
     setProcessStatusUpdate(null);
+    setIdsExport([]);
     fetchData(value, 0, defaultLimit);
   };
 
@@ -279,6 +283,17 @@ const VATInvoiceRequest = () => {
     setIdsSelected(idsCurrent);
   };
 
+  const handleCheckboxExport = row => {
+    const isChecked = idsExport.find(i => i == row.id);
+    let idsCurrent = idsExport;
+    if (isChecked) {
+      idsCurrent = idsCurrent.filter(i => i !== row.id);
+    } else {
+      idsCurrent = [...new Set([...idsCurrent, row.id])];
+    }
+    setIdsExport(idsCurrent);
+  };
+
   const getStatusConfig = status =>
     processStatuses.find(i => i.value === status)?.label || '';
 
@@ -313,6 +328,17 @@ const VATInvoiceRequest = () => {
     } else {
       toast(resp.response?.message, { type: MSG_TYPES.ERROR });
     }
+  };
+
+  const handleDownload = () => {
+    const params = {
+      ids: idsExport
+    };
+    const date = formatDateTime(new Date(), dateStatisticFormat);
+    downloadLink(
+      IDENTITY_API_URL + '/exports/tax-invoices/listing?' + stringify(params),
+      `Yêu cầu xuất VAT - ${date}` + '.xlsx'
+    );
   };
 
   const columns = [
@@ -358,20 +384,20 @@ const VATInvoiceRequest = () => {
       minWidth: 120
     },
     {
-      id: 'company_name',
+      id: 'company',
       label: 'Tên công ty',
       minWidth: 140,
       maxWidth: 140,
       width: 140,
-      render: row => <TextStyled>{row.company_name}</TextStyled>
+      render: row => <TextStyled>{row.company}</TextStyled>
     },
     {
-      id: 'buyer_name',
+      id: 'buyer',
       label: 'Người mua',
       minWidth: 120,
       maxWidth: 120,
       width: 120,
-      render: row => <TextStyled>{row.buyer_name}</TextStyled>
+      render: row => <TextStyled>{row.buyer}</TextStyled>
     },
 
     {
@@ -424,6 +450,27 @@ const VATInvoiceRequest = () => {
               <></>
             )}
           </Stack>
+        );
+      }
+    },
+    {
+      id: 'excel',
+      label: 'Xuất excel',
+      align: 'left',
+      width: 100,
+      maxWidth: 100,
+      render: row => {
+        const isCheck = idsExport.find(i => i == row.id) ? true : false;
+        return (
+          <Checkbox
+            checked={isCheck}
+            onChange={() => handleCheckboxExport(row)}
+            sx={{
+              '&.Mui-checked': {
+                color: '#D14200'
+              }
+            }}
+          />
         );
       }
     },
@@ -507,6 +554,13 @@ const VATInvoiceRequest = () => {
               content="Tìm kiếm"
               theme="buttonSearchSm"
               disabled={loading}
+            />
+
+            <CustomButton
+              width={70}
+              onClick={handleDownload}
+              disabled={idsExport.length <= 0}
+              content={<FileDownloadIcon />}
             />
           </Stack>
         </Stack>

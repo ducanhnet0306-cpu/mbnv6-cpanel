@@ -14,7 +14,7 @@ import { useForm } from 'react-hook-form';
 import { MSG_TYPES } from 'utils';
 import { parse, stringify } from 'query-string';
 import { toast } from 'react-toastify';
-import { taxInvoicesServices } from 'services';
+import { taxInvoicesServices, walletPaygateServices } from 'services';
 import {
   firstDayLastMonth,
   getCurrentYearMonths
@@ -28,18 +28,11 @@ const defaultSize = 'small';
 const defaultSx = { width: 250, background: 'white' };
 const defaultSxMax = { width: 300, background: 'white' };
 
-const paymentGateway = [
-  { label: 'Tất cả', value: 0 },
-  { label: 'Zalo MBN', value: 1 },
-  { label: 'Momo MBN', value: 2 },
-  { label: 'Zalo Mogi', value: 3 },
-  { label: 'Momo Mogi', value: 4 },
-  { label: 'ShopeePay', value: 5 },
-  { label: 'ACB', value: 5 },
-  { label: 'VCB', value: 6 },
-  { label: 'Tech', value: 7 },
-  { label: 'TM', value: 8 }
-];
+const paymentGateway = [{ label: 'Tất cả', value: 0 }];
+const PaygateId = {
+  bank: 6,
+  wallet: 8
+};
 const LastMount = () =>
   firstDayLastMonth.getFullYear() +
   '-0' +
@@ -50,7 +43,7 @@ const defaultValues = {
   offset: 0,
   limit: defaultLimit,
   month: LastMount(),
-  payment_gateway: paymentGateway[0].value
+  paygate_id: paymentGateway[0].value
 };
 
 const VatInvoiceStatistics = () => {
@@ -58,6 +51,7 @@ const VatInvoiceStatistics = () => {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [listData, setListData] = useState({ items: [], total: 0 });
+  const [paygates, setPaygates] = useState([]);
 
   const { reset, handleSubmit, watch, setValue, getValues } = useForm({
     mode: 'onBlur',
@@ -66,7 +60,10 @@ const VatInvoiceStatistics = () => {
   const { self } = useSelector(state => state.user);
 
   // Admin, Operator, Wallet
-  const allowView = useMemo(() => self?.is_operator || self?.is_wallet);
+  const allowView = useMemo(() => self?.is_operator || self?.is_wallet, [self]);
+  useEffect(() => {
+    getPaygates();
+  }, []);
 
   useEffect(() => {
     fetDataLocationHash();
@@ -155,6 +152,22 @@ const VatInvoiceStatistics = () => {
   const getTotal = async params =>
     await taxInvoicesServices.getStatisticsTotal(params);
 
+  const groupBy = (keys, array) =>
+    array
+      .filter(item => item.source_id === keys)
+      .map(i => ({ label: i.name, value: i.id }));
+
+  const getPaygates = async () => {
+    const { response, success } = await walletPaygateServices.getAllPaygates();
+
+    if (success && paygates.length <= 0) {
+      const groupByWallet = groupBy(PaygateId.wallet, response);
+      const groupByBank = groupBy(PaygateId.bank, response);
+      setPaygates([
+        ...new Set([...paymentGateway, ...groupByWallet, ...groupByBank])
+      ]);
+    }
+  };
   const renderFilter = () => {
     return (
       <Box fullWidth>
@@ -165,16 +178,16 @@ const VatInvoiceStatistics = () => {
               value={watch('month')}
               onChange={v => setValue('month', v)}
               dataSource={getCurrentYearMonths()}
-              sx={defaultSx}
+              sx={isMobile ? defaultSxMax : defaultSx}
               size={defaultSize}
               width={!isMobile ? defaultSx.width : defaultSxMax.maxWidth}
             />
             <SelectFilter
               label="Cổng thanh toán"
-              value={watch('payment_gateway')}
-              onChange={v => setValue('payment_gateway', v)}
-              dataSource={paymentGateway}
-              sx={defaultSx}
+              value={watch('paygate_id')}
+              onChange={v => setValue('paygate_id', v)}
+              dataSource={paygates}
+              sx={defaultSxMax}
               size={defaultSize}
               width={!isMobile ? defaultSx.width : defaultSxMax.maxWidth}
             />
@@ -191,9 +204,6 @@ const VatInvoiceStatistics = () => {
     );
   };
 
-  const getPaymentGateway = id =>
-    paymentGateway.find(i => i.value == id)?.label || '';
-
   const columns = [
     { id: 'index', label: 'STT', width: 150 },
     {
@@ -203,10 +213,9 @@ const VatInvoiceStatistics = () => {
       render: row => `Tháng ${row.month_display}`
     },
     {
-      id: 'payment_gateway',
+      id: 'paygate_name',
       label: 'Cổng thanh toán',
-      width: 300,
-      render: row => getPaymentGateway(row?.payment_gateway)
+      width: 300
     },
     {
       id: 'transaction_count',

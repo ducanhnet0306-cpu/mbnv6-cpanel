@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Stack, Typography, TextField, Button } from '@mui/material';
+import { Stack, Typography, Button } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
 import { useIsMobile } from 'hooks';
@@ -7,16 +7,14 @@ import IconButton from '@mui/material/IconButton';
 import DeleteIcon from '@mui/icons-material/Delete';
 import AddIcon from '@mui/icons-material/Add';
 import {
-  CustomButton,
   BackdropLoading,
   SimpleTable,
   Confirmation,
-  ComboBox,
-  Textarea
+  ComboBox
 } from 'components/common';
 import { parse, stringify } from 'query-string';
 import { toast } from 'react-toastify';
-import { Controller, useForm, useFormState } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { V2Page } from 'components/v2/layout';
 import { processStatuses, processStatusesUpdate } from '..';
 import { taxInvoicesServices } from 'services';
@@ -24,22 +22,20 @@ import {
   CellTypes,
   defaultDateFormat,
   formatDateTime,
-  formatMoneyExactlyComma,
   MSG_TYPES,
   onlyNumeric
 } from 'utils';
 import { AddTransaction, SendMailModal } from './modal';
 import { useRouter } from 'next/router';
 
+import RenderInfoInputs from './input';
+
 const BC = [
   { label: 'Yêu cầu xuất VAT', uri: '/vat-invoice-request' },
   { label: 'Chi tiết thông tin xuất hoá đơn' }
 ];
 
-const defaultLimit = 20;
-const defaultSx = { background: 'white' };
 const defaultSize = 'small';
-const defaultMaxSx = { width: '100%', background: 'white' };
 
 const defaultValues = {
   user_id: '',
@@ -53,7 +49,12 @@ const defaultValues = {
   business_registration: '',
   invoice_purpose: '',
   tax_rate_display: '',
-  tax_amount: ''
+  tax_amount: '',
+  issued_no: '',
+  issued_code: '',
+  issued_at: '',
+  payment_method: '',
+  url: ''
 };
 
 const InfoAccount = [
@@ -150,34 +151,40 @@ const InfoInvoice = [
   {
     label: 'Mã hóa đơn',
     field: 'issued_no',
-    is_disable: true
+    is_disable: false
   },
   {
     label: 'Mã tra cứu phát hành hóa đơn',
     field: 'issued_code',
-    is_disable: true
+    is_disable: false
   },
   {
     label: 'Thời gian phát hành',
-    field: 'issue_at_display',
-    is_disable: true
+    field: 'issued_at',
+    is_disable: false,
+    isDate: true
   },
   {
-    label: 'Hình thức thanh toán',
-    field: 'payment_method_display',
-    is_disable: true
+    label: 'Cổng thanh toán',
+    field: 'payment_method',
+    is_disable: false
+  },
+  {
+    label: 'Link tra cứu',
+    field: 'url',
+    is_disable: false
   }
 ];
 
-export const columnDefault = [
+const columnDefault = [
   { label: 'Mã giao dịch', id: 'code', minWidth: 50 },
   {
     label: 'Ngày phát sinh',
-    id: 'tran_date',
+    id: 'tran_date_parse',
     align: 'left',
     minWidth: 80,
     render: row => (
-      <div>{formatDateTime(row?.tran_date, defaultDateFormat)}</div>
+      <div>{formatDateTime(row?.tran_date_parse, defaultDateFormat)}</div>
     )
   },
   {
@@ -188,7 +195,7 @@ export const columnDefault = [
     type: CellTypes.Money
   },
   {
-    label: 'Hình thức thanh toán',
+    label: 'Cổng thanh toán',
     id: 'bank_code',
     align: 'left',
     minWidth: 80
@@ -222,7 +229,7 @@ const MigrateWardMapping = () => {
     control,
     handleSubmit,
     trigger,
-    formState: { isDirty }
+    formState: { isDirty, isSubmitting }
   } = useForm({
     mode: 'onSubmit',
     defaultValues
@@ -315,10 +322,6 @@ const MigrateWardMapping = () => {
       return;
     }
 
-    if (hadExport) {
-      return;
-    }
-
     if (!processStatusUpdate) {
       toast('Bạn chưa chọn trạng thái', { type: MSG_TYPES.ERROR });
       return;
@@ -327,23 +330,44 @@ const MigrateWardMapping = () => {
     let params = {
       is_tax_infor: false,
       is_trans: false,
+      is_invoice: false,
       status: processStatusUpdate
     };
 
-    if (isDirty) {
+    const taxInfor = {
+      tax_code: values.tax_code ?? '',
+      company: values.company ?? '',
+      address: values.address ?? '',
+      email: values.email ?? '',
+      business_registration: values.business_registration ?? '',
+      buyer: values.buyer ?? '',
+      cccd: values.cccd ?? '',
+      invoice_purpose: values.invoice_purpose ?? '',
+      tax_amount: values.tax_amount ?? ''
+    };
+
+    if (!isSameObject(taxInfor, 'tax_infor')) {
       params = {
         ...params,
         is_tax_infor: true,
-        tax_infor: {
-          tax_code: values.tax_code,
-          company: values.company,
-          address: values.address,
-          email: values.email,
-          business_registration: values.business_registration,
-          buyer: values.buyer,
-          cccd: values.cccd,
-          invoice_purpose: values.invoice_purpose,
-          tax_amount: values.tax_amount
+        tax_infor: { ...taxInfor }
+      };
+    }
+
+    const invoiceInfor = {
+      issued_no: values?.issued_no ?? '',
+      issued_code: values?.issued_code ?? '',
+      issued_at: values?.issued_at ?? '',
+      payment_method: values?.payment_method ?? '',
+      url: values?.url ?? ''
+    };
+
+    if (!isSameObject(invoiceInfor, 'invoice_infor')) {
+      params = {
+        ...params,
+        is_invoice: true,
+        invoice_infor: {
+          ...invoiceInfor
         }
       };
     }
@@ -386,7 +410,6 @@ const MigrateWardMapping = () => {
   };
 
   const onChangeInput = (e, item) => {
-    e.preventDefault();
     const value = e.target.value;
     if (item?.type === 'number') {
       const cleanValue = value.trim().replace(/\,/g, '');
@@ -406,7 +429,7 @@ const MigrateWardMapping = () => {
       account_id: detail.user_id,
       tran_type_id: detail?.tran_type_id,
       request_date: detail?.request_date,
-      tran_date: transactions[0].tran_date
+      tran_date: transactions[0].tran_date_parse
     };
 
     const resp = await taxInvoicesServices.getListInvoiceDetail(params);
@@ -459,186 +482,62 @@ const MigrateWardMapping = () => {
     setLoading(false);
   };
 
-  const RenderInfo = ({ title, inputs, isExport = false, id }) => {
-    return (
-      <Box key={id} fullWidth align="left" cssBox="padding: 24px;">
-        <Stack gap={2}>
-          <Stack
-            direction="row"
-            justifyContent="space-between"
-            alignItems="center"
-          >
-            <Stack direction="row" gap={1}>
-              <Typography variant="h6" sx={{ fontWeight: 'bold' }}>
-                {title}
-              </Typography>
+  const isSameObject = (object, type = '') => {
+    const { invoice_request_info, invoice_info } = detail;
 
-              {isExport && (
-                <Typography
-                  sx={{
-                    backgroundColor: '#ECF6FE',
-                    color: '#0B74E5',
-                    padding: '4px 8px',
-                    borderRadius: '16px'
-                  }}
-                  align="center"
-                >
-                  {getStatusInfoInvoice}
-                </Typography>
-              )}
-            </Stack>
-            {isExport && (
-              <CustomButton
-                content="Gửi email"
-                size="small"
-                onClick={() => setIsOpenSendMail(true)}
-                disabled={!hadExport}
-                sx={{
-                  backgroundColor: 'rgba(0, 0, 0, 0.05)',
-                  color: '#212325',
-                  fontWeight: '700',
-                  fontSize: '15px',
-                  '&:hover': {
-                    backgroundColor: 'rgba(0, 0, 0, 0.05)',
-                    boxShadow: 'none'
-                  },
-                  '&.Mui-disabled': {
-                    opacity: 0.9,
-                    backgroundColor: 'rgba(0, 0, 0, 0.05)',
-                    cursor: 'not-allowed'
-                  }
-                }}
-              />
-            )}
-          </Stack>
+    let detailObject = {};
 
-          <Stack gap={2} direction="row" flexWrap="wrap" width="100%">
-            {inputs.map((item, index) => (
-              <Stack
-                key={index}
-                direction="column"
-                gap="4px"
-                width={item?.width ? `calc(${item?.width} - 8px)` : `100%`}
-              >
-                <Typography
-                  variant="subtitle1"
-                  gutterBottom
-                  sx={{ fontWeight: 'bold' }}
-                >
-                  {item.label}{' '}
-                  {item?.required && (
-                    <span style={{ color: 'red' }} variant="body1">
-                      *
-                    </span>
-                  )}
-                </Typography>
-                {item?.type === 'textarea' ? (
-                  <Controller
-                    name={item.field}
-                    control={control}
-                    render={({ field }) => (
-                      <Textarea
-                        {...field}
-                        label=""
-                        variant="outlined"
-                        width={'100%'}
-                        sx={{ background: 'white' }}
-                        onBlur={() => {}}
-                      />
-                    )}
-                  />
-                ) : (
-                  <Controller
-                    name={item.field}
-                    rules={{
-                      required: item?.required
-                        ? `${item.label} là bắt buộc`
-                        : false,
-                      maxLength: item?.max_length
-                        ? {
-                            value: item.max_length,
-                            message: `${item.label} không được vượt quá ${item.max_length} ký tự`
-                          }
-                        : undefined,
-                      pattern:
-                        item.field === 'cccd'
-                          ? {
-                              value: /^\d{9}$|^\d{12}$/,
-                              message: 'CCCD không hợp lệ'
-                            }
-                          : item?.field === 'email'
-                          ? {
-                              value:
-                                /^([a-zA-Z0-9_\-\.]+)@([a-zA-Z0-9_\-\.]+)\.([a-zA-Z]{2,5})$/,
-                              message: 'Địa chỉ email không hợp lệ'
-                            }
-                          : undefined,
-                      shouldUnregister: false
-                    }}
-                    control={control}
-                    render={({ field, fieldState: { error }, invalid }) => (
-                      <TextField
-                        {...field}
-                        disabled={item?.is_disable || false}
-                        InputProps={{
-                          readOnly: item?.is_disable || false
-                        }}
-                        inputProps={{
-                          maxLength: item?.max_length || undefined
-                        }}
-                        onChange={e => {
-                          onChangeInput(e, item);
-                        }}
-                        aria-invalid={item?.required ? !!error : false}
-                        value={(() => {
-                          if (item?.isMoney) {
-                            return formatMoneyExactlyComma(field.value);
-                          }
-                          if (item?.isPercent) {
-                            return `${field.value}%`;
-                          }
-                          return field.value || '';
-                        })()}
-                        error={!!error}
-                        helperText={error?.message}
-                        label=""
-                        size="small"
-                        autoComplete="off"
-                        sx={{
-                          '& .MuiInputBase-root': {
-                            backgroundColor: item?.is_disable
-                              ? '#F4F3F6'
-                              : 'transparent',
+    if (type == 'invoice_infor') {
+      detailObject = {
+        issued_no: invoice_info?.issued_no ?? '',
+        issued_code: invoice_info?.issued_code ?? '',
+        issued_at: invoice_info?.issued_at ?? '',
+        payment_method: invoice_info?.payment_method ?? '',
+        url: invoice_info?.url ?? ''
+      };
+    }
+    if (type == 'tax_infor') {
+      detailObject = {
+        tax_code: invoice_request_info.tax_code ?? '',
+        company: invoice_request_info?.company ?? '',
+        address: invoice_request_info?.address ?? '',
+        email: invoice_request_info?.email ?? '',
+        business_registration:
+          invoice_request_info?.business_registration ?? '',
+        buyer: invoice_request_info?.buyer ?? '',
+        cccd: invoice_request_info?.cccd ?? '',
+        invoice_purpose: invoice_request_info?.invoice_purpose ?? '',
+        tax_amount: invoice_request_info?.tax_amount ?? ''
+      };
+    }
 
-                            '&.Mui-error': {
-                              '& .MuiOutlinedInput-notchedOutline': {
-                                borderColor: '#d32f2f',
-                                borderWidth: '2px'
-                              }
-                            }
-                          },
-                          '& .MuiInputBase-input': {
-                            backgroundColor: item?.is_disable
-                              ? '#F4F3F6'
-                              : 'transparent'
-                          },
+    return deepEqual(object, detailObject);
+  };
 
-                          '& .MuiInputBase-root.Mui-error.Mui-focused': {
-                            '& .MuiOutlinedInput-notchedOutline': {
-                              borderColor: '#d32f2f'
-                            }
-                          }
-                        }}
-                      />
-                    )}
-                  />
-                )}
-              </Stack>
-            ))}
-          </Stack>
-        </Stack>
-      </Box>
-    );
+  const deepEqual = (obj1, obj2) => {
+    if (obj1 === obj2) return true;
+
+    if (
+      typeof obj1 !== 'object' ||
+      obj1 === null ||
+      typeof obj2 !== 'object' ||
+      obj2 === null
+    ) {
+      return false;
+    }
+
+    const keys1 = Object.keys(obj1);
+    const keys2 = Object.keys(obj2);
+
+    if (keys1.length !== keys2.length) return false;
+
+    for (const key of keys1) {
+      if (!deepEqual(obj1[key], obj2[key])) {
+        return false;
+      }
+    }
+
+    return true;
   };
 
   const columnsTransaction = [
@@ -712,22 +611,39 @@ const MigrateWardMapping = () => {
         {/* {migrateWardById && ( */}
         <form onSubmit={handleSubmit(onSubmit)} id="form-update">
           <Stack gap="6px" width={isMobile ? '100%' : '674px'}>
-            <RenderInfo
+            <RenderInfoInputs
               title="Thông tin tài khoản"
               inputs={InfoAccount}
               id="info-user"
+              control={control}
+              onChangeInput={onChangeInput}
+              setIsOpenSendMail={setIsOpenSendMail}
+              hadExport={hadExport}
+              getStatusInfoInvoice={getStatusInfoInvoice}
             />
-            <RenderInfo
+            <RenderInfoInputs
               title="Thông tin yêu cầu xuất hóa đơn"
               inputs={InfoTaxInvoice}
               key="info-vat"
+              control={control}
+              onChangeInput={onChangeInput}
+              setIsOpenSendMail={setIsOpenSendMail}
+              hadExport={hadExport}
+              getStatusInfoInvoice={getStatusInfoInvoice}
             />
+
             {renderTransactionInfo()}
-            <RenderInfo
+
+            <RenderInfoInputs
               title="Thông tin hóa đơn"
               inputs={InfoInvoice}
               isExport={true}
               key="info-invoice"
+              control={control}
+              onChangeInput={onChangeInput}
+              setIsOpenSendMail={setIsOpenSendMail}
+              hadExport={hadExport}
+              getStatusInfoInvoice={getStatusInfoInvoice}
             />
           </Stack>
         </form>
@@ -779,7 +695,7 @@ const MigrateWardMapping = () => {
                 backgroundColor: '#BB3C01FF'
               }
             }}
-            disabled={hadExport}
+            disabled={isSubmitting}
           >
             Lưu
           </Button>
