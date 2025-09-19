@@ -15,7 +15,8 @@ const RenderInfoInputs = ({
   onChangeInput,
   setIsOpenSendMail,
   hadExport,
-  getStatusInfoInvoice
+  getStatusInfoInvoice,
+  isDisableAll = false
 }) => {
   return (
     <Box key={id} fullWidth align="left" sx={{ padding: '24px' }}>
@@ -73,152 +74,162 @@ const RenderInfoInputs = ({
 
         {/* Inputs Section */}
         <Stack gap={2} direction="row" flexWrap="wrap" width="100%">
-          {inputs.map((item, index) => (
-            <Stack
-              key={index}
-              direction="column"
-              gap="4px"
-              width={item?.width ? `calc(${item?.width} - 8px)` : `100%`}
-            >
-              <Typography
-                variant="subtitle1"
-                gutterBottom
-                sx={{ fontWeight: 'bold' }}
+          {inputs.map((item, index) => {
+            if (isDisableAll) {
+              item = {
+                ...item,
+                is_disable: true
+              };
+            }
+            return (
+              <Stack
+                key={index}
+                direction="column"
+                gap="4px"
+                width={item?.width ? `calc(${item?.width} - 8px)` : `100%`}
               >
-                {item.label}{' '}
-                {item?.required && <span style={{ color: 'red' }}>*</span>}
-              </Typography>
+                <Typography
+                  variant="subtitle1"
+                  gutterBottom
+                  sx={{ fontWeight: 'bold' }}
+                >
+                  {item.label}{' '}
+                  {item?.required && <span style={{ color: 'red' }}>*</span>}
+                </Typography>
 
-              {/* Textarea */}
-              {item?.type === 'textarea' ? (
-                <Controller
-                  name={item.field}
-                  control={control}
-                  render={({ field }) => (
-                    <Textarea
-                      {...field}
-                      key={item.field}
-                      label=""
-                      variant="outlined"
-                      width="100%"
-                      sx={{ background: 'white' }}
-                      onBlur={field.onBlur}
-                    />
-                  )}
-                />
-              ) : item?.isDate ? (
-                // Date Picker
-                <Controller
-                  control={control}
-                  name={item.field}
-                  render={({
-                    field: { onChange, value },
-                    fieldState: { error }
-                  }) => (
-                    <DatePicker
-                      label=""
-                      value={value || null}
-                      onChange={date => {
-                        onChange(date || null);
-                      }}
-                      inputFormat={defaultDateFormat}
-                      renderInput={params => (
-                        <TextField
-                          {...params}
-                          size="small"
-                          disabled={item?.is_disable || false}
-                          error={!!error}
-                          helperText={error?.message}
-                          onFocus={e => e.target.focus({ preventScroll: true })}
-                        />
-                      )}
-                    />
-                  )}
-                />
-              ) : (
-                // Normal TextField
-                <Controller
-                  name={item.field}
-                  rules={{
-                    required: item?.required
-                      ? `${item.label} là bắt buộc`
-                      : false,
-                    maxLength: item?.max_length
-                      ? {
-                          value: item.max_length,
-                          message: `${item.label} không được vượt quá ${item.max_length} ký tự`
-                        }
-                      : undefined,
-                    pattern:
-                      item.field === 'cccd'
+                {/* Textarea */}
+                {item?.type === 'textarea' ? (
+                  <Controller
+                    name={item.field}
+                    control={control}
+                    render={({ field }) => (
+                      <Textarea
+                        {...field}
+                        disabled={item?.is_disable || false}
+                        key={item.field}
+                        label=""
+                        variant="outlined"
+                        width="100%"
+                        sx={{ background: 'white' }}
+                        onBlur={field.onBlur}
+                      />
+                    )}
+                  />
+                ) : item?.isDate ? (
+                  // Date Picker
+                  <Controller
+                    control={control}
+                    name={item.field}
+                    render={({
+                      field: { onChange, value },
+                      fieldState: { error }
+                    }) => (
+                      <DatePicker
+                        label=""
+                        value={value || null}
+                        onChange={date => {
+                          onChange(date || null);
+                        }}
+                        inputFormat={defaultDateFormat}
+                        renderInput={params => (
+                          <TextField
+                            {...params}
+                            size="small"
+                            disabled={item?.is_disable || false}
+                            error={!!error}
+                            helperText={error?.message}
+                            onFocus={e =>
+                              e.target.focus({ preventScroll: true })
+                            }
+                          />
+                        )}
+                      />
+                    )}
+                  />
+                ) : (
+                  // Normal TextField
+                  <Controller
+                    name={item.field}
+                    rules={{
+                      required: item?.required
+                        ? `${item.label} là bắt buộc`
+                        : false,
+                      maxLength: item?.max_length
                         ? {
-                            value: /^\d{9}$|^\d{12}$/,
-                            message: 'CCCD không hợp lệ'
-                          }
-                        : item?.field === 'email'
-                        ? {
-                            value:
-                              /^([a-zA-Z0-9_\-\.]+)@([a-zA-Z0-9_\-\.]+)\.([a-zA-Z]{2,5})$/,
-                            message: 'Địa chỉ email không hợp lệ'
+                            value: item.max_length,
+                            message: `${item.label} không được vượt quá ${item.max_length} ký tự`
                           }
                         : undefined,
-                    shouldUnregister: false
-                  }}
-                  control={control}
-                  render={({ field, fieldState: { error } }) => (
-                    <TextField
-                      {...field}
-                      disabled={item?.is_disable || false}
-                      InputProps={{
-                        readOnly: item?.is_disable || false
-                      }}
-                      inputProps={{
-                        maxLength: item?.max_length || undefined
-                      }}
-                      onChange={e => {
-                        field.onChange(e.target.value);
-                        if (onChangeInput) onChangeInput(e, item);
-                      }}
-                      value={
-                        item?.isMoney
-                          ? formatMoneyExactlyComma(field.value)
-                          : field.value || ''
-                      }
-                      onBlur={field.onBlur}
-                      error={!!error}
-                      helperText={error?.message}
-                      label=""
-                      size="small"
-                      autoComplete="off"
-                      sx={{
-                        '& .MuiInputBase-root': {
-                          backgroundColor: item?.is_disable
-                            ? '#F4F3F6'
-                            : 'transparent',
-                          '&.Mui-error': {
+                      pattern:
+                        item.field === 'cccd'
+                          ? {
+                              value: /^\d{9}$|^\d{12}$/,
+                              message: 'CCCD không hợp lệ'
+                            }
+                          : item?.field === 'email'
+                          ? {
+                              value:
+                                /^([a-zA-Z0-9_\-\.]+)@([a-zA-Z0-9_\-\.]+)\.([a-zA-Z]{2,5})$/,
+                              message: 'Địa chỉ email không hợp lệ'
+                            }
+                          : undefined,
+                      shouldUnregister: false
+                    }}
+                    control={control}
+                    render={({ field, fieldState: { error } }) => (
+                      <TextField
+                        {...field}
+                        disabled={item?.is_disable || false}
+                        InputProps={{
+                          readOnly: item?.is_disable || false
+                        }}
+                        inputProps={{
+                          maxLength: item?.max_length || undefined
+                        }}
+                        onChange={e => {
+                          if (onChangeInput) onChangeInput(e, item);
+                        }}
+                        value={
+                          item?.isMoney
+                            ? formatMoneyExactlyComma(field.value)
+                            : field.value || ''
+                        }
+                        onBlur={field.onBlur}
+                        error={!!error}
+                        helperText={error?.message}
+                        label=""
+                        size="small"
+                        autoComplete="off"
+                        sx={{
+                          '& .MuiInputBase-root': {
+                            backgroundColor: item?.is_disable
+                              ? '#F4F3F6'
+                              : 'transparent',
+                            '&.Mui-error': {
+                              '& .MuiOutlinedInput-notchedOutline': {
+                                borderColor: '#d32f2f',
+                                borderWidth: '2px'
+                              }
+                            }
+                          },
+                          '& .MuiInputBase-input': {
+                            backgroundColor: item?.is_disable
+                              ? '#F4F3F6'
+                              : 'transparent'
+                          },
+                          '& .MuiInputBase-root.Mui-error.Mui-focused': {
                             '& .MuiOutlinedInput-notchedOutline': {
-                              borderColor: '#d32f2f',
-                              borderWidth: '2px'
+                              borderColor: '#d32f2f'
                             }
                           }
-                        },
-                        '& .MuiInputBase-input': {
-                          backgroundColor: item?.is_disable
-                            ? '#F4F3F6'
-                            : 'transparent'
-                        },
-                        '& .MuiInputBase-root.Mui-error.Mui-focused': {
-                          '& .MuiOutlinedInput-notchedOutline': {
-                            borderColor: '#d32f2f'
-                          }
-                        }
-                      }}
-                    />
-                  )}
-                />
-              )}
-            </Stack>
-          ))}
+                        }}
+                      />
+                    )}
+                  />
+                )}
+              </Stack>
+            );
+          })}
         </Stack>
       </Stack>
     </Box>

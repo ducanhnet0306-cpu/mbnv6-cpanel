@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Stack, Typography, Button } from '@mui/material';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
 import { useIsMobile } from 'hooks';
 import IconButton from '@mui/material/IconButton';
@@ -204,7 +204,7 @@ const columnDefault = [
 
 const MigrateWardMapping = () => {
   const router = useRouter();
-  const dispatch = useDispatch();
+
   const isMobile = useIsMobile();
 
   const [loading, setLoading] = useState(false);
@@ -634,6 +634,9 @@ const MigrateWardMapping = () => {
               setIsOpenSendMail={setIsOpenSendMail}
               hadExport={hadExport}
               getStatusInfoInvoice={getStatusInfoInvoice}
+              isDisableAll={
+                detail?.invoice_info?.status === processStatuses[3].value
+              }
             />
 
             {renderTransactionInfo()}
