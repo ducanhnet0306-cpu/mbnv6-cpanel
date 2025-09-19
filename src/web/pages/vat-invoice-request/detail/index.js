@@ -289,7 +289,11 @@ const MigrateWardMapping = () => {
       };
 
       reset({ ...params });
-      setProcessStatusUpdate(null);
+      setProcessStatusUpdate(
+        detail?.invoice_info?.status === processStatuses[3].value
+          ? processStatuses[3].value
+          : null
+      );
     }
   }, [detail]);
 
