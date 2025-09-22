@@ -146,7 +146,7 @@ const VATInvoiceRequest = () => {
   const isMobile = useIsMobile();
   const [loading, setLoading] = useState(false);
   const [data, setData] = useState({ items: [], total: 0 });
-  const [idsSelected, setIdsSelected] = useState([]);
+  const [itemSelected, setItemSelected] = useState([]);
   const [dateRange, setDateRange] = useState(defaultDateRange);
   const [processStatusUpdate, setProcessStatusUpdate] = useState(null);
   const [idsExport, setIdsExport] = useState([]);
@@ -174,7 +174,7 @@ const VATInvoiceRequest = () => {
   }, [dateRange]);
 
   const onSubmit = value => {
-    setIdsSelected([]);
+    setItemSelected([]);
     setProcessStatusUpdate(null);
     setIdsExport([]);
     fetchData(value, 0, defaultLimit);
@@ -273,14 +273,14 @@ const VATInvoiceRequest = () => {
   };
 
   const handleChangeCheckbox = row => {
-    const isChecked = idsSelected.find(i => i == row.id);
-    let idsCurrent = idsSelected;
+    const isChecked = itemSelected.find(i => i.id == row.id);
+    let itemCurrent = itemSelected;
     if (isChecked) {
-      idsCurrent = idsCurrent.filter(i => i !== row.id);
+      itemCurrent = itemCurrent.filter(i => i.id !== row.id);
     } else {
-      idsCurrent = [...new Set([...idsCurrent, row.id])];
+      itemCurrent = [...itemSelected, ...[row]];
     }
-    setIdsSelected(idsCurrent);
+    setItemSelected(itemCurrent);
   };
 
   const handleCheckboxExport = row => {
@@ -304,7 +304,7 @@ const VATInvoiceRequest = () => {
       });
       return;
     }
-    if (idsSelected?.length <= 0) {
+    if (itemSelected?.length <= 0) {
       toast('Bạn chưa chọn hóa đơn', { type: MSG_TYPES.ERROR });
       return;
     }
@@ -312,11 +312,11 @@ const VATInvoiceRequest = () => {
       toast('Bạn chưa chọn trạng thái', { type: MSG_TYPES.ERROR });
       return;
     }
-
+    const taxIds = itemSelected.map(i => i.ids).flat();
     const params = {
       is_tax_infor: false,
       is_trans: false,
-      tax_id: idsSelected,
+      tax_id: taxIds,
       status: processStatuses.find(i => i.processStatus == processStatusUpdate)
         .value
     };
@@ -349,7 +349,7 @@ const VATInvoiceRequest = () => {
       width: 60,
       maxWidth: 60,
       render: row => {
-        const isCheck = idsSelected.find(i => i == row.id) ? true : false;
+        const isCheck = itemSelected.find(i => i.id == row.id) ? true : false;
         return row?.status === processStatuses[3].value ? (
           <Stack alignItems="center">
             <HorizontalRuleIcon fontSize="small" sx={{ width: 20 }} />
@@ -614,7 +614,7 @@ const VATInvoiceRequest = () => {
           }}
         >
           <Typography variant="body1" sx={{ fontWeight: 'bold' }}>
-            Số giao dịch: {idsSelected?.length || 0}
+            Số giao dịch: {itemSelected?.length || 0}
           </Typography>
           <ComboBox
             options={processStatusesUpdate}
