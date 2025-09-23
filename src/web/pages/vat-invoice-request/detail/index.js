@@ -465,7 +465,9 @@ const MigrateWardMapping = () => {
 
   const getNextInvoice = async () => {
     setLoading(true);
-    const resp = await taxInvoicesServices.getNextInvoiceDetail();
+    const resp = await taxInvoicesServices.getNextInvoiceDetail({
+      id: idInvoice
+    });
     if (resp.success) {
       setDetail(resp.response);
     } else {

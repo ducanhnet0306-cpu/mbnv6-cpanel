@@ -36,5 +36,5 @@ export const taxInvoicesServices = {
       `tax-invoices/issued-tax-invoices/total?${stringify(p)}`
     ),
   getNextInvoiceDetail: p =>
-    useTaxInvoicePrivateApi().get(`tax-invoices/detail-next`)
+    useTaxInvoicePrivateApi().get(`tax-invoices/${p.id}/detail-next`)
 };
