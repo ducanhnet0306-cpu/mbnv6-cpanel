@@ -165,7 +165,7 @@ const InfoInvoice = [
     isDate: true
   },
   {
-    label: 'Cổng thanh toán',
+    label: 'Phương thức thanh toán',
     field: 'payment_method',
     is_disable: false
   },
@@ -469,22 +469,20 @@ const MigrateWardMapping = () => {
       id: idInvoice
     });
     if (resp.success) {
+      router.push(
+        {
+          pathname: '/vat-invoice-request/detail',
+          hash: stringify({ id: resp?.response?.id })
+        },
+        undefined,
+        {
+          shallow: true
+        }
+      );
       setDetail(resp.response);
     } else {
       toast(resp.response?.message, { type: MSG_TYPES.ERROR });
     }
-
-    router.push(
-      {
-        pathname: '/vat-invoice-request/detail',
-        hash: stringify({ id: 2222 })
-      },
-      undefined,
-      {
-        shallow: true
-      }
-    );
-    setIdInvoice(2222);
     setLoading(false);
   };
 
