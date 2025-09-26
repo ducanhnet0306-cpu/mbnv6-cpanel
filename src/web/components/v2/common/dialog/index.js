@@ -30,7 +30,9 @@ const V2Dialog = ({
   onClick,
   heightFooterButton,
   theme,
-  fullScreen
+  fullScreen,
+  height,
+  loadingButton
 }) => {
   const isMobile = useIsMobile();
 
@@ -77,6 +79,7 @@ const V2Dialog = ({
               onClick={onClick}
               height={heightFooterButton}
               theme={theme}
+              loading={loadingButton}
             />
           </div>
         ) : (
@@ -104,6 +107,7 @@ const V2Dialog = ({
       fullScreen={fullScreen}
       maxWidth={maxWidth}
       width={width}
+      height={height}
     >
       {/* DialogTitle */}
       {renderDialogTitle()}
@@ -123,7 +127,7 @@ V2Dialog.propTypes = {
   typeScroll: PropTypes.string,
   radius: PropTypes.string,
   /* DialogAction - style custom ex: {'justify-content': 'flex-start'} */
-  actionStyles: PropTypes.object,
+  actionStyles: PropTypes.string,
   renderAction: PropTypes.element,
   /* xs sm md lg xl */
   maxWidth: PropTypes.string,
@@ -142,7 +146,9 @@ V2Dialog.propTypes = {
   renderContent: PropTypes.element,
   onClick: PropTypes.func,
   heightFooterButton: PropTypes.number,
-  fullScreen: PropTypes.bool
+  fullScreen: PropTypes.bool,
+  height: PropTypes.string,
+  loadingButton: PropTypes.bool
 };
 
 V2Dialog.defaultProps = {
@@ -153,7 +159,8 @@ V2Dialog.defaultProps = {
   nonActionButton: false,
   onClick: () => void 0,
   heightFooterButton: 40,
-  fullScreen: false
+  fullScreen: false,
+  loadingButton: false
 };
 
 export default V2Dialog;
