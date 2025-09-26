@@ -152,7 +152,8 @@ const InfoInvoice = [
   {
     label: 'Mã hóa đơn',
     field: 'issued_no',
-    is_disable: false
+    is_disable: false,
+    type: 'number'
   },
   {
     label: 'Mã tra cứu phát hành hóa đơn',
@@ -362,7 +363,7 @@ const MigrateWardMapping = () => {
     }
 
     const invoiceInfor = {
-      issued_no: values?.issued_no ?? '',
+      issued_no: +values?.issued_no ?? '',
       issued_code: values?.issued_code ?? '',
       issued_at: values?.issued_at ?? '',
       payment_method: values?.payment_method ?? '',
