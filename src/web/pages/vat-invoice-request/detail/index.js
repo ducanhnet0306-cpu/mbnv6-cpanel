@@ -300,8 +300,8 @@ const MigrateWardMapping = () => {
 
   const getStatusInfoInvoice = useMemo(() => {
     return (
-      processStatuses.find(i => i.value == detail?.status)?.label ||
-      'Chưa xác định'
+      processStatuses.find(i => i.value == detail?.invoice_info?.status)
+        ?.label || 'Chưa xác định'
     );
   }, [detail]);
 
@@ -336,7 +336,9 @@ const MigrateWardMapping = () => {
       is_tax_infor: false,
       is_trans: false,
       is_invoice: false,
-      status: processStatusUpdate
+      status: processStatuses.find(i => i.processStatus == processStatusUpdate)
+        .value,
+      tax_id: [detail.id]
     };
 
     const taxInfor = {
