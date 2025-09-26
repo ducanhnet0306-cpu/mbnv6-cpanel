@@ -25,10 +25,11 @@ import {
   MSG_TYPES,
   onlyNumeric
 } from 'utils';
-import { AddTransaction, SendMailModal } from './modal';
+
 import { useRouter } from 'next/router';
 
 import RenderInfoInputs from './input';
+import { AddTransaction, SendMailModal } from 'components/vat/modal';
 
 const BC = [
   { label: 'Yêu cầu xuất VAT', uri: '/vat-invoice-request' },
