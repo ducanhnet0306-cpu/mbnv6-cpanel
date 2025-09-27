@@ -61,7 +61,7 @@ export const AddTransaction = ({ open, setModal, list, onSuccess, detail }) => {
     }
     setLoading(true);
     const params = {
-      tax_id: itemSelected.map(i => +i.id),
+      tax_id: detail.id,
       status: detail?.invoice_info?.status,
       is_tax_infor: false,
       is_trans: true,

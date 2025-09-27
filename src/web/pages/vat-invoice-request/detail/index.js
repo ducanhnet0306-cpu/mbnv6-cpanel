@@ -152,7 +152,8 @@ const InfoInvoice = [
   {
     label: 'Mã hóa đơn',
     field: 'issued_no',
-    is_disable: false
+    is_disable: false,
+    type: 'number'
   },
   {
     label: 'Mã tra cứu phát hành hóa đơn',
@@ -300,8 +301,8 @@ const MigrateWardMapping = () => {
 
   const getStatusInfoInvoice = useMemo(() => {
     return (
-      processStatuses.find(i => i.value == detail?.status)?.label ||
-      'Chưa xác định'
+      processStatuses.find(i => i.value == detail?.invoice_info?.status)
+        ?.label || 'Chưa xác định'
     );
   }, [detail]);
 
@@ -336,7 +337,9 @@ const MigrateWardMapping = () => {
       is_tax_infor: false,
       is_trans: false,
       is_invoice: false,
-      status: processStatusUpdate
+      status: processStatuses.find(i => i.processStatus == processStatusUpdate)
+        .value,
+      tax_id: [detail.id]
     };
 
     const taxInfor = {
@@ -360,7 +363,7 @@ const MigrateWardMapping = () => {
     }
 
     const invoiceInfor = {
-      issued_no: values?.issued_no ?? '',
+      issued_no: +values?.issued_no ?? '',
       issued_code: values?.issued_code ?? '',
       issued_at: values?.issued_at ?? '',
       payment_method: values?.payment_method ?? '',
