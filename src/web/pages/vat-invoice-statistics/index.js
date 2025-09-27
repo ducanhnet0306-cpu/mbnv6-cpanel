@@ -9,9 +9,9 @@ import { Box, BreadCrumb, Page } from 'components/layout/common';
 import { V2Page } from 'components/v2/layout';
 import { useIsMobile } from 'hooks';
 import { useRouter } from 'next/router';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { MSG_TYPES } from 'utils';
+import { formatDateTime, MSG_TYPES } from 'utils';
 import { parse, stringify } from 'query-string';
 import { toast } from 'react-toastify';
 import { taxInvoicesServices, walletPaygateServices } from 'services';
@@ -19,7 +19,6 @@ import {
   firstDayLastMonth,
   getCurrentYearMonths
 } from 'components/v2/common/date-filter/date';
-import { useSelector } from 'react-redux';
 
 const BC = [{ label: 'Thống kê xuất hóa đơn' }];
 
@@ -57,10 +56,7 @@ const VatInvoiceStatistics = () => {
     mode: 'onBlur',
     defaultValues: defaultValues
   });
-  const { self } = useSelector(state => state.user);
 
-  // Admin, Operator, Wallet
-  const allowView = useMemo(() => self?.is_operator || self?.is_wallet, [self]);
   useEffect(() => {
     getPaygates();
   }, []);
@@ -79,12 +75,6 @@ const VatInvoiceStatistics = () => {
   };
 
   const fetchData = async (data, offset, limit) => {
-    if (!allowView) {
-      toast('Bạn không có quyền thực hiện thao tác này!', {
-        type: MSG_TYPES.ERROR
-      });
-      return;
-    }
     setValue('offset', offset ?? 0);
     let params = {
       ...data,
@@ -210,7 +200,7 @@ const VatInvoiceStatistics = () => {
       id: 'month_display',
       label: 'Tháng',
       width: 300,
-      render: row => `Tháng ${row.month_display}`
+      render: row => `Tháng ${formatDateTime(row.issued_at, 'MM/yyyy')}`
     },
     {
       id: 'paygate_name',
