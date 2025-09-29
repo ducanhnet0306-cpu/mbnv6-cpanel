@@ -321,8 +321,10 @@ const VATInvoiceRequest = () => {
     };
     const date = formatDateTime(new Date(), dateStatisticFormat);
     downloadLink(
-      IDENTITY_API_URL + 'exports/tax-invoices/listing?' + stringify(params),
-      `Yêu cầu xuất VAT - ${date}` + '.xlsx'
+      IDENTITY_API_URL + 'exports/tax-invoices/listing',
+      `Yêu cầu xuất VAT - ${date}` + '.xlsx',
+      true,
+      params
     );
   };
 
