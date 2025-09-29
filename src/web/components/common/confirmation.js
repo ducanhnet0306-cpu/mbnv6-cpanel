@@ -34,12 +34,13 @@ const Confirmation = ({
   onCancel,
   data,
   okTitle,
-  cancelTitle
+  cancelTitle,
+  autoClose = true
 }) => {
   const contentOnlyString = typeof content === 'string';
 
   return (
-    <Dialog open={open} onClose={onCancel}>
+    <Dialog open={open} onClose={autoClose ? onCancel : () => void 0}>
       <DialogTitle>{title}</DialogTitle>
       <DialogContent dividers={!contentOnlyString}>
         {contentOnlyString ? (
