@@ -36,5 +36,10 @@ export const taxInvoicesServices = {
       `tax-invoices/issued-tax-invoices/total?${stringify(p)}`
     ),
   getNextInvoiceDetail: p =>
-    useTaxInvoicePrivateApi().get(`tax-invoices/${p.id}/detail-next`)
+    useTaxInvoicePrivateApi().get(`tax-invoices/${p.id}/detail-next`),
+
+  getVatInfoByUser: p =>
+    useTaxInvoicePrivateApi().get(`user-taxes/${p.user_id}/detail`),
+  updateVatInfoByUser: p =>
+    useTaxInvoicePrivateApi().put(`user-taxes/${p.user_id}`, p)
 };

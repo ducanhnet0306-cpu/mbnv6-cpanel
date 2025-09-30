@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Stack, Typography, Button } from '@mui/material';
-import { useSelector } from 'react-redux';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
 import { useIsMobile } from 'hooks';
 import IconButton from '@mui/material/IconButton';
@@ -231,14 +230,13 @@ const MigrateWardMapping = () => {
     control,
     handleSubmit,
     trigger,
-    formState: { isDirty, isSubmitting }
+    formState: { isSubmitting }
   } = useForm({
     mode: 'onSubmit',
     defaultValues
   });
 
   const { id } = parse(location.hash);
-  const { self } = useSelector(state => state.user);
 
   /**
    * Hóa đơn đã phát hành
@@ -248,35 +246,12 @@ const MigrateWardMapping = () => {
     [detail]
   );
 
-  // Admin, Operator, Wallet
-  const allowView = useMemo(() => self?.is_operator || self?.is_wallet, [self]);
-
-  // Wallet
-  const allowHandle = useMemo(() => self?.is_wallet, [self]);
-
   useEffect(() => {
-    if (self?.id && !allowView) {
-      messageNotification();
-      router.push(
-        {
-          pathname: '/vat-invoice-request'
-        },
-        undefined,
-        {
-          shallow: true
-        }
-      );
+    if (id != idInvoice) {
+      setIdInvoice(id);
+      getDetailInvoice(id);
     }
-  }, [self]);
-
-  useEffect(() => {
-    if (self?.id && allowView) {
-      if (id != idInvoice) {
-        setIdInvoice(id);
-        getDetailInvoice(id);
-      }
-    }
-  }, [self, allowView, id, idInvoice]);
+  }, [id, idInvoice]);
 
   useEffect(() => {
     if (Object.keys(detail)?.length > 0) {
@@ -323,11 +298,6 @@ const MigrateWardMapping = () => {
   };
 
   const onSubmit = async values => {
-    if (!allowHandle) {
-      messageNotification();
-      return;
-    }
-
     if (!processStatusUpdate) {
       toast('Bạn chưa chọn trạng thái', { type: MSG_TYPES.ERROR });
       return;
@@ -558,12 +528,8 @@ const MigrateWardMapping = () => {
         return (
           <IconButton
             aria-label="delete"
-            onClick={() => allowHandle && onDeleteTransaction(item)}
-            disabled={
-              hadExport ||
-              !allowHandle ||
-              (detail?.trans?.length === 1 && index == 0)
-            }
+            onClick={() => onDeleteTransaction(item)}
+            disabled={hadExport || (detail?.trans?.length === 1 && index == 0)}
           >
             <DeleteIcon />
           </IconButton>
@@ -591,7 +557,7 @@ const MigrateWardMapping = () => {
             variant="text"
             startIcon={<AddIcon />}
             onClick={() => detail?.trans?.length > 0 && onOpenAddTransaction()}
-            disabled={hadExport || isLoadTransaction || !allowHandle}
+            disabled={hadExport || isLoadTransaction}
           >
             Thêm giao dịch
           </Button>

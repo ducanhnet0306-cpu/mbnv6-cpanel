@@ -29,7 +29,7 @@ import { toast } from 'react-toastify';
 import { stringify } from 'query-string';
 import styled from 'styled-components';
 import { V2Page } from 'components/v2/layout';
-import { useSelector } from 'react-redux';
+
 import FileDownloadIcon from '@mui/icons-material/FileDownload';
 import { downloadLink } from 'utils/download';
 
@@ -154,12 +154,6 @@ const VATInvoiceRequest = () => {
     mode: 'onBlur',
     defaultValues
   });
-  const { self } = useSelector(state => state.user);
-
-  // Admin, Operator, Wallet
-  const allowView = useMemo(() => self?.is_operator || self?.is_wallet, [self]);
-  // Wallet
-  const allowHandle = useMemo(() => self?.is_wallet, [self]);
 
   useEffect(() => {
     fetDataLocationHash();
@@ -186,12 +180,6 @@ const VATInvoiceRequest = () => {
   };
 
   const fetchData = async (data, offset, limit) => {
-    if (!allowView) {
-      toast('Bạn không có quyền thực hiện thao tác này!', {
-        type: MSG_TYPES.ERROR
-      });
-      return;
-    }
     setValue('offset', offset ?? 0);
     let params = {
       ...data,
@@ -298,12 +286,6 @@ const VATInvoiceRequest = () => {
     processStatuses.find(i => i.value === status)?.label || '';
 
   const onHandleUpdateStatus = async () => {
-    if (!allowHandle) {
-      toast('Bạn không có quyền thực hiện thao tác này!', {
-        type: MSG_TYPES.ERROR
-      });
-      return;
-    }
     if (itemSelected?.length <= 0) {
       toast('Bạn chưa chọn hóa đơn', { type: MSG_TYPES.ERROR });
       return;
@@ -324,6 +306,9 @@ const VATInvoiceRequest = () => {
 
     if (resp.success) {
       toast(resp.response?.message, { type: MSG_TYPES.SUCCESS });
+      setItemSelected([]);
+      setProcessStatusUpdate(null);
+      setIdsExport([]);
       fetchData(getValues(), 0, defaultLimit);
     } else {
       toast(resp.response?.message, { type: MSG_TYPES.ERROR });
@@ -336,8 +321,10 @@ const VATInvoiceRequest = () => {
     };
     const date = formatDateTime(new Date(), dateStatisticFormat);
     downloadLink(
-      IDENTITY_API_URL + 'exports/tax-invoices/listing?' + stringify(params),
-      `Yêu cầu xuất VAT - ${date}` + '.xlsx'
+      IDENTITY_API_URL + 'exports/tax-invoices/listing',
+      `Yêu cầu xuất VAT - ${date}` + '.xlsx',
+      true,
+      params
     );
   };
 
