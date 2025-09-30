@@ -6,6 +6,13 @@ import { defaultDateFormat, formatMoneyExactlyComma } from 'utils';
 import { CustomButton, Textarea } from 'components/common';
 import { Box } from 'components/layout/common';
 
+const cssBoxWrapper = `
+  background: none;
+  border-radius: 0;
+  box-shadow:none;
+  margin-bottom: 0px !important;
+`;
+
 const RenderInfoInputs = ({
   title,
   inputs,
@@ -16,63 +23,70 @@ const RenderInfoInputs = ({
   setIsOpenSendMail,
   hadExport,
   getStatusInfoInvoice,
-  isDisableAll = false
+  isDisableAll = false,
+  onlyInput = false
 }) => {
   return (
-    <Box key={id} fullWidth align="left" sx={{ padding: '24px' }}>
+    <Box
+      key={id}
+      fullWidth
+      align="left"
+      sx={{ padding: '24px' }}
+      cssBox={onlyInput ? cssBoxWrapper : ''}
+    >
       <Stack gap={2}>
-        {/* Header Section */}
-        <Stack
-          direction="row"
-          justifyContent="space-between"
-          alignItems="center"
-        >
-          <Stack direction="row" gap={1}>
-            <Typography variant="h6" sx={{ fontWeight: 'bold' }}>
-              {title}
-            </Typography>
+        {onlyInput ? null : (
+          <Stack
+            direction="row"
+            justifyContent="space-between"
+            alignItems="center"
+          >
+            <Stack direction="row" gap={1}>
+              <Typography variant="h6" sx={{ fontWeight: 'bold' }}>
+                {title}
+              </Typography>
+
+              {isExport && (
+                <Typography
+                  sx={{
+                    backgroundColor: '#ECF6FE',
+                    color: '#0B74E5',
+                    padding: '4px 8px',
+                    borderRadius: '16px'
+                  }}
+                  align="center"
+                >
+                  {getStatusInfoInvoice}
+                </Typography>
+              )}
+            </Stack>
 
             {isExport && (
-              <Typography
+              <CustomButton
+                content="Gửi email"
+                size="small"
+                onClick={() => setIsOpenSendMail(true)}
+                disabled={!hadExport}
                 sx={{
-                  backgroundColor: '#ECF6FE',
-                  color: '#0B74E5',
-                  padding: '4px 8px',
-                  borderRadius: '16px'
+                  backgroundColor: 'rgba(0, 0, 0, 0.05)',
+                  color: '#212325',
+                  fontWeight: '700',
+                  fontSize: '15px',
+                  '&:hover': {
+                    backgroundColor: 'rgba(0, 0, 0, 0.05)',
+                    boxShadow: 'none'
+                  },
+                  '&.Mui-disabled': {
+                    opacity: 0.9,
+                    backgroundColor: 'rgba(0, 0, 0, 0.05)',
+                    cursor: 'not-allowed'
+                  }
                 }}
-                align="center"
-              >
-                {getStatusInfoInvoice}
-              </Typography>
+              />
             )}
           </Stack>
+        )}
 
-          {isExport && (
-            <CustomButton
-              content="Gửi email"
-              size="small"
-              onClick={() => setIsOpenSendMail(true)}
-              disabled={!hadExport}
-              sx={{
-                backgroundColor: 'rgba(0, 0, 0, 0.05)',
-                color: '#212325',
-                fontWeight: '700',
-                fontSize: '15px',
-                '&:hover': {
-                  backgroundColor: 'rgba(0, 0, 0, 0.05)',
-                  boxShadow: 'none'
-                },
-                '&.Mui-disabled': {
-                  opacity: 0.9,
-                  backgroundColor: 'rgba(0, 0, 0, 0.05)',
-                  cursor: 'not-allowed'
-                }
-              }}
-            />
-          )}
-        </Stack>
-
-        {/* Inputs Section */}
         <Stack gap={2} direction="row" flexWrap="wrap" width="100%">
           {inputs.map((item, index) => {
             if (isDisableAll) {
@@ -81,6 +95,14 @@ const RenderInfoInputs = ({
                 is_disable: true
               };
             }
+            const labelInput = onlyInput ? (
+              <Typography variant="subtitle1" gutterBottom>
+                {item.label}
+                {item?.required && <span style={{ color: 'red' }}>*</span>}
+              </Typography>
+            ) : (
+              ''
+            );
             return (
               <Stack
                 key={index}
@@ -88,14 +110,16 @@ const RenderInfoInputs = ({
                 gap="4px"
                 width={item?.width ? `calc(${item?.width} - 8px)` : `100%`}
               >
-                <Typography
-                  variant="subtitle1"
-                  gutterBottom
-                  sx={{ fontWeight: 'bold' }}
-                >
-                  {item.label}{' '}
-                  {item?.required && <span style={{ color: 'red' }}>*</span>}
-                </Typography>
+                {onlyInput ? null : (
+                  <Typography
+                    variant="subtitle1"
+                    gutterBottom
+                    sx={{ fontWeight: 'bold' }}
+                  >
+                    {item.label}{' '}
+                    {item?.required && <span style={{ color: 'red' }}>*</span>}
+                  </Typography>
+                )}
 
                 {/* Textarea */}
                 {item?.type === 'textarea' ? (
@@ -107,7 +131,7 @@ const RenderInfoInputs = ({
                         {...field}
                         disabled={item?.is_disable || false}
                         key={item.field}
-                        label=""
+                        label={labelInput}
                         variant="outlined"
                         width="100%"
                         sx={{ background: 'white' }}
@@ -125,7 +149,7 @@ const RenderInfoInputs = ({
                       fieldState: { error }
                     }) => (
                       <DatePicker
-                        label=""
+                        label={labelInput}
                         value={value || null}
                         onChange={date => {
                           onChange(date || null);
@@ -141,6 +165,7 @@ const RenderInfoInputs = ({
                             onFocus={e =>
                               e.target.focus({ preventScroll: true })
                             }
+                            sx={{ background: 'white' }}
                           />
                         )}
                       />
@@ -197,10 +222,11 @@ const RenderInfoInputs = ({
                         onBlur={field.onBlur}
                         error={!!error}
                         helperText={error?.message}
-                        label=""
+                        label={labelInput}
                         size="small"
                         autoComplete="off"
                         sx={{
+                          background: 'white',
                           '& .MuiInputBase-root': {
                             backgroundColor: item?.is_disable
                               ? '#F4F3F6'
@@ -220,6 +246,11 @@ const RenderInfoInputs = ({
                           '& .MuiInputBase-root.Mui-error.Mui-focused': {
                             '& .MuiOutlinedInput-notchedOutline': {
                               borderColor: '#d32f2f'
+                            }
+                          },
+                          '& .MuiInputLabel-root.Mui-required': {
+                            '& .MuiInputLabel-asterisk': {
+                              color: '#d32f2f'
                             }
                           }
                         }}
