@@ -394,6 +394,7 @@ const LoginInfo = () => {
       ...values
     });
     if (resp.success) {
+      toast(resp.response?.message, { type: MSG_TYPES.SUCCESS });
       getVatInfo(user.id);
     }
   };

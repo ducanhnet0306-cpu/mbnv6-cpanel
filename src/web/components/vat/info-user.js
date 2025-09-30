@@ -99,7 +99,7 @@ const InfoVatUser = ({ data, handleUpdate }) => {
     if (Object.keys(data || {}).length > 0) {
       reset({ ...data });
     }
-  }, []);
+  }, [data]);
 
   const onChangeInput = (e, item) => {
     const value = e.target.value;
