@@ -403,7 +403,7 @@ const MigrateWardMapping = () => {
     setIsLoadTransaction(true);
     const transactions = detail?.trans || [];
     const params = {
-      exculde_ids: transactions.map(i => id),
+      exculde_ids: transactions.map(i => i.id),
       account_id: detail.user_id,
       tran_type_id: detail?.tran_type_id,
       request_date: detail?.request_date,
