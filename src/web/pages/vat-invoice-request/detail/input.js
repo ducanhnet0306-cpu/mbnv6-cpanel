@@ -214,11 +214,7 @@ const RenderInfoInputs = ({
                         onChange={e => {
                           if (onChangeInput) onChangeInput(e, item);
                         }}
-                        value={
-                          item?.isMoney
-                            ? formatMoneyExactlyComma(field.value)
-                            : field.value || ''
-                        }
+                        value={field.value || ''}
                         onBlur={field.onBlur}
                         error={!!error}
                         helperText={error?.message}

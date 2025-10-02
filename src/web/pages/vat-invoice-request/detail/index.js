@@ -21,6 +21,7 @@ import {
   CellTypes,
   defaultDateFormat,
   formatDateTime,
+  formatMoneyExactlyComma,
   MSG_TYPES,
   onlyNumeric
 } from 'utils';
@@ -262,7 +263,10 @@ const MigrateWardMapping = () => {
       const params = {
         ...detailTemp,
         ...detail.invoice_request_info,
-        ...detail.invoice_info
+        ...detail.invoice_info,
+        tax_amount:
+          formatMoneyExactlyComma(detail?.invoice_request_info?.tax_amount) ||
+          ''
       };
 
       reset({ ...params });
@@ -297,6 +301,16 @@ const MigrateWardMapping = () => {
     }
   };
 
+  const formatMoneyToNumber = value => {
+    if (!value || value === '') return '';
+    const cleanValue = value
+      .toString()
+      .trim()
+      .replace(/\./g, '')
+      .replace(/,/g, '.');
+    return cleanValue;
+  };
+
   const onSubmit = async values => {
     if (!processStatusUpdate) {
       toast('Bạn chưa chọn trạng thái', { type: MSG_TYPES.ERROR });
@@ -321,7 +335,7 @@ const MigrateWardMapping = () => {
       buyer: values.buyer ?? '',
       cccd: values.cccd ?? '',
       invoice_purpose: values.invoice_purpose ?? '',
-      tax_amount: values.tax_amount ?? ''
+      tax_amount: +formatMoneyToNumber(values.tax_amount) ?? ''
     };
 
     if (!isSameObject(taxInfor, 'tax_infor')) {
@@ -389,10 +403,43 @@ const MigrateWardMapping = () => {
 
   const onChangeInput = (e, item) => {
     const value = e.target.value;
+
     if (item?.type === 'number') {
-      const cleanValue = value.trim().replace(/\,/g, '');
-      if (cleanValue === '' || onlyNumeric.test(cleanValue)) {
-        setValue(item.field, cleanValue);
+      if (item?.isMoney) {
+        if (value.trim() === '') {
+          setValue(item.field, '');
+          return;
+        }
+
+        if (value.split(',').length > 2) {
+          return;
+        }
+
+        if (value.endsWith(',')) {
+          setValue(item.field, value);
+          return;
+        }
+
+        const normalized = value.replace(/\./g, '').replace(',', '.');
+
+        if (/^\d*(\.\d{0,1})?$/.test(normalized)) {
+          const numericValue = parseFloat(normalized);
+
+          if (!isNaN(numericValue)) {
+            const formatted = numericValue.toLocaleString('de-DE', {
+              minimumFractionDigits: 0,
+              maximumFractionDigits: 3
+            });
+            setValue(item.field, formatted);
+          } else {
+            setValue(item.field, value);
+          }
+        }
+      } else {
+        const cleanValue = value.trim().replace(/\,/g, '');
+        if (cleanValue === '' || onlyNumeric.test(cleanValue)) {
+          setValue(item.field, cleanValue);
+        }
       }
     } else {
       setValue(item.field, value);
@@ -488,6 +535,9 @@ const MigrateWardMapping = () => {
         tax_amount: invoice_request_info?.tax_amount ?? ''
       };
     }
+    console.log('object >>', object);
+
+    console.log('detailObject >>', detailObject);
 
     return deepEqual(object, detailObject);
   };
@@ -696,7 +746,7 @@ const MigrateWardMapping = () => {
       {confirmDeleTransaction && (
         <Confirmation
           content={
-            <div>{`Bạn có chắc muốn xóa thông tin giao dịch, Mã giao dịch ${transactionDelete.id} ?`}</div>
+            <div>{`Bạn có chắc muốn xóa thông tin giao dịch, Mã giao dịch ${transactionDelete.code} ?`}</div>
           }
           open={confirmDeleTransaction}
           onConfirm={() => onConfirmDeleteTransaction()}
