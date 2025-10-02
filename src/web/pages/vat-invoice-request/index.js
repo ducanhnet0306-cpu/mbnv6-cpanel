@@ -562,14 +562,19 @@ const VATInvoiceRequest = () => {
         {renderFilter()}
 
         {data?.items?.length > 0 && (
-          <Box fullWidth cssBox={isMobile ? 'padding-bottom: 120px;' : ''}>
+          <Box
+            fullWidth
+            cssBox={
+              isMobile ? 'padding-bottom: 120px;' : 'padding-bottom: 50px;'
+            }
+          >
             <SimpleTable
               total={data.total}
               columns={columns}
               rows={data.items}
               page={1 + Math.floor(watch('offset') / defaultLimit)}
               count={Math.ceil(data.total / defaultLimit)}
-              onPageChange={onPageChange}
+              onPageChange={onPageChange()}
             />
           </Box>
         )}
