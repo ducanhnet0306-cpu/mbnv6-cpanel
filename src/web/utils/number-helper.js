@@ -78,7 +78,7 @@ const removeTrailDecimalZero = input => input.replace('.0', '');
 
 export const formatMoneyExactlyComma = value => {
   if (!value || value === '') return '';
-  const number = typeof value === 'string' ? parseInt(value) : value;
+  const number = typeof value === 'string' ? parseFloat(value) : value;
   if (isNaN(number)) return value;
-  return number.toLocaleString('en-US');
+  return number.toLocaleString('de-DE');
 };
