@@ -422,7 +422,7 @@ const MigrateWardMapping = () => {
 
         const normalized = value.replace(/\./g, '').replace(',', '.');
 
-        if (/^\d*(\.\d{0,1})?$/.test(normalized)) {
+        if (/^\d*(\.\d{0,2})?$/.test(normalized)) {
           const numericValue = parseFloat(normalized);
 
           if (!isNaN(numericValue)) {
@@ -535,9 +535,6 @@ const MigrateWardMapping = () => {
         tax_amount: invoice_request_info?.tax_amount ?? ''
       };
     }
-    console.log('object >>', object);
-
-    console.log('detailObject >>', detailObject);
 
     return deepEqual(object, detailObject);
   };
