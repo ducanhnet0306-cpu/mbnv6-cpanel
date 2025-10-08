@@ -9,6 +9,7 @@ export const WrapperDialog = styled(Dialog)`
   .MuiPaper-root {
     border-radius: ${props => props.radius || 16}px;
     min-width: ${props => props.width || 550}px;
+    max-height: ${props => (props?.height ? `${props.height}px` : 'auto')};
     ${device.down.md`
    min-width: 100%;
   `};
@@ -59,7 +60,6 @@ export const WrapperDialogActions = styled(DialogActions)`
   flex-direction: column;
   padding: ${props => (props.padding ? props.padding : '16px 16px 20px')};
   border-top: 1px solid #ecedef;
-  ${props => props.actionstyles && props.actionstyles}
 
   .button-content {
     width: 100%;
@@ -68,6 +68,7 @@ export const WrapperDialogActions = styled(DialogActions)`
     align-items: center;
     justify-content: center;
   }
+  ${props => props.actionstyles && props.actionstyles}
 `;
 
 export const WrapperDialogContent = styled(DialogContent)`

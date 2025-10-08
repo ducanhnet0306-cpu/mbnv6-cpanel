@@ -44,3 +44,27 @@ export const tomorrow = getAfterDate(1);
 export const sevenDaysAfter = getAfterDate(6);
 // Trước 30 ngày = (today - 29; today)
 export const thirtyDaysAfter = getAfterDate(29);
+
+const getMonthsOfYear = year => {
+  const months = [];
+  let yearData = year;
+  const currentMount = new Date().getMonth();
+  if (currentMount === 0) {
+    yearData = yearData - 1;
+  }
+  for (let month = 1; month <= 12; month++) {
+    const monthStr = month.toString().padStart(2, '0');
+    const value = `${yearData}-${monthStr}-01`;
+    const label = `${monthStr}/${yearData}`;
+    months.push({
+      value: value,
+      label: label
+    });
+  }
+  return months;
+};
+
+export const getCurrentYearMonths = () => {
+  const currentYear = new Date().getFullYear();
+  return getMonthsOfYear(currentYear);
+};

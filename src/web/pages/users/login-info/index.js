@@ -43,6 +43,8 @@ import * as yup from 'yup';
 import { BreadCrumb, Page } from 'components/layout/common';
 import CustomButton from 'components/common/custom-button';
 import { SimpleAlert } from 'components/common/simple-alert';
+import { taxInvoicesServices } from 'services';
+import InfoVatUser from 'components/vat/info-user';
 
 const defaultSpacing = 3;
 const defaultSx = { width: '100%', background: 'white' };
@@ -175,6 +177,7 @@ const LoginInfo = () => {
     const { id } = parse(location.hash, { parseNumbers: true });
     if (id) {
       dispatch(userAction.getById.request({ id }));
+      getVatInfo(id);
     }
     dispatch(userAction.getUserTypes.request());
   }, []);
@@ -228,6 +231,7 @@ const LoginInfo = () => {
 
   const [username, setUserName] = useState('');
   const [email, setEmail] = useState('');
+  const [vatInfo, setVatInfo] = useState({});
 
   useEffect(() => {
     return () => dispatch(userAction.clearMyState);
@@ -371,6 +375,29 @@ const LoginInfo = () => {
       }
     }
   }, [resultUpdateLockState]);
+
+  const getVatInfo = async id => {
+    const resp = await taxInvoicesServices.getVatInfoByUser({
+      user_id: id
+    });
+    if (resp.success) {
+      setVatInfo(resp.response);
+    } else {
+      setVatInfo({});
+    }
+  };
+
+  const handleUpdateVATInfo = async values => {
+    const { id } = parse(location.hash, { parseNumbers: true });
+    const resp = await taxInvoicesServices.updateVatInfoByUser({
+      user_id: id,
+      ...values
+    });
+    if (resp.success) {
+      toast(resp.response?.message, { type: MSG_TYPES.SUCCESS });
+      getVatInfo(user.id);
+    }
+  };
 
   return (
     <Page
@@ -655,6 +682,13 @@ const LoginInfo = () => {
               disabled
             />
           </CollapseListItem>
+        </CollapseList>
+
+        <CollapseList
+          title="Thông tin xuất hóa đơn GTGT"
+          maxWidth={collapseWidth}
+        >
+          <InfoVatUser data={vatInfo} handleUpdate={handleUpdateVATInfo} />
         </CollapseList>
 
         <CollapseList title="Thông tin cài đặt" maxWidth={collapseWidth}>

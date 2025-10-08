@@ -52,6 +52,8 @@ const Box = styled.div`
       : props.align === 'right'
       ? 'end'
       : 'center'};
+
+  ${props => (props.cssBox ? props.cssBox : null)}
 `;
 Box.propTypes = {
   fullWidth: PropTypes.bool,

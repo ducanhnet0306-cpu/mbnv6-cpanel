@@ -15,12 +15,13 @@ import {
   Stepper,
   TextField
 } from '@mui/material';
-import { CustomButton } from 'components/common';
+import { Confirmation, CustomButton } from 'components/common';
 import CustomStepLabel from 'components/common/custom-steplabel';
 import { BreadCrumb, Page } from 'components/layout/common';
 import { useIsMobile } from 'hooks';
 import useDialog from 'hooks/useDialog';
 import Head from 'next/head';
+import { processStatuses } from 'pages/vat-invoice-request';
 import { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
@@ -227,6 +228,11 @@ const refundTransactionSchema = yup
   .required();
 
 const account_is_warning = 'account_is_warning';
+/**
+ * 3: Đã xuất HĐ
+ * 5: Đã xuất hóa đơn nháp
+ */
+const processStatusesVAT = [3, 5];
 
 function RefundBox() {
   // Init.
@@ -259,6 +265,7 @@ function RefundBox() {
     amount: 0,
     bonus: 0
   });
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
   useEffect(() => {
     if (getTrantypesValid.message) {
@@ -272,6 +279,10 @@ function RefundBox() {
           ..._currentTran,
           trans_id: _currentTran.id
         });
+
+        if (processStatusesVAT.includes(_currentTran.status_tax)) {
+          setConfirmDelete(true);
+        }
       }
     }
   }, [getTrantypesValid.message]);
@@ -309,6 +320,30 @@ function RefundBox() {
   function onWarningOk() {
     onRefundOk(null, true);
     warningDialog.hide();
+  }
+  const onConfirmDeleteTransaction = async () => {
+    setConfirmDelete(false);
+  };
+
+  const onCancelDeleteTransaction = async () => {
+    dispatch(walletAction.resetState);
+    setConfirmDelete(false);
+  };
+
+  if (confirmDelete) {
+    return (
+      <Confirmation
+        content={
+          <div>{`Giao dịch đã được xuất hoá đơn. Bạn có chắc chắn muốn tiếp tục?`}</div>
+        }
+        open={confirmDelete}
+        onConfirm={() => onConfirmDeleteTransaction()}
+        onCancel={() => onCancelDeleteTransaction()}
+        okTitle="Tiếp tục"
+        cancelTitle="Hủy"
+        autoClose={false}
+      />
+    );
   }
 
   return (
