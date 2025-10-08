@@ -542,6 +542,135 @@ const Seo = () => {
       setInput({ ...input, page_id: seo_pages[0]?.id });
     }
   }, [seo_pages]);
+
+  const handleCityChange = async (cityId, hasWard = false) => {
+    setFilter([]);
+
+    const referTypeCode = refer_types?.find(
+      r => r.id == input?.refer_type_id
+    )?.code;
+    const shouldResetReferId =
+      referTypeCode !== 'brand' && referTypeCode !== 'model';
+
+    const baseInput = {
+      ...input,
+      city_id: cityId,
+      ...(shouldResetReferId && { refer_id: 0 })
+    };
+
+    if (hasWard) {
+      if (cityId > 0) {
+        const resp = await wardServices.getWardsByCityId({ cityId });
+        if (resp.success) {
+          setWards(resp.response);
+        } else {
+          toast.error(resp.response.message);
+        }
+      } else {
+        setWards([]);
+      }
+      setInput({ ...baseInput, ward_id: 0 });
+    } else {
+      if (cityId > 0) {
+        const districtIds = citiesConfigs[cityId].childs || [];
+        setDistricts(districtIds.map(id => citiesConfigs[id]));
+      } else {
+        setDistricts([]);
+      }
+      setInput({ ...baseInput, district_id: 0 });
+    }
+  };
+
+  // Component select tỉnh thành (reusable)
+  const CitySelect = ({ onChange }) => (
+    <FormControl sx={!isMobile ? defaultSx : { width: '100%' }}>
+      <InputLabel id="city">Tỉnh thành</InputLabel>
+      <Select
+        labelId="city"
+        label="Tỉnh thành"
+        size={defaultSize}
+        MenuProps={MenuProps}
+        value={
+          input?.city_id !== undefined && cities.length > 0 ? input.city_id : 0
+        }
+        onChange={onChange}
+      >
+        {city_data.map(option => (
+          <MenuItem key={option.value} value={option.value}>
+            {option.label}
+          </MenuItem>
+        ))}
+        {cities.map(option => (
+          <MenuItem key={option.id} value={option.id}>
+            {option.name}
+          </MenuItem>
+        ))}
+      </Select>
+    </FormControl>
+  );
+
+  // Component select quận/huyện
+  const DistrictSelect = () => (
+    <FormControl sx={!isMobile ? defaultSx : { width: '100%' }}>
+      <InputLabel id="district">Quận/Huyện</InputLabel>
+      <Select
+        id="districtId"
+        labelId="district"
+        label="Quận/Huyện"
+        size={defaultSize}
+        MenuProps={MenuProps}
+        disabled={districts.length === 0}
+        value={
+          input?.district_id !== undefined && districts.length > 0
+            ? input.district_id
+            : 0
+        }
+        onChange={handleDistrictsChange}
+      >
+        {district_data.map(option => (
+          <MenuItem key={option.value} value={option.value}>
+            {option.label}
+          </MenuItem>
+        ))}
+        {districts.map(option => (
+          <MenuItem key={option.id} value={option.id}>
+            {option.name}
+          </MenuItem>
+        ))}
+      </Select>
+    </FormControl>
+  );
+
+  // Component select phường xã
+  const WardSelect = () => (
+    <FormControl sx={!isMobile ? defaultSx : { width: '100%' }}>
+      <InputLabel id="ward">Phường xã</InputLabel>
+      <Select
+        id="wardId"
+        labelId="ward"
+        label="Phường xã"
+        size={defaultSize}
+        MenuProps={MenuProps}
+        disabled={wards.length === 0}
+        value={
+          input?.ward_id !== undefined && wards.length > 0 ? input.ward_id : 0
+        }
+        onChange={handleWardsChange}
+      >
+        {ward_data.map(option => (
+          <MenuItem key={option.value} value={option.value}>
+            {option.label}
+          </MenuItem>
+        ))}
+        {wards.map(option => (
+          <MenuItem key={option.id} value={option.id}>
+            {option.name}
+          </MenuItem>
+        ))}
+      </Select>
+    </FormControl>
+  );
+
   // Render
   const renderPage = item => {
     return (
@@ -743,206 +872,40 @@ const Seo = () => {
               isWidthMobile={isMobile}
             />
             {settingFilter !== null && settingFilter.has_city && (
-              <FormControl sx={!isMobile ? defaultSx : { width: '100%' }}>
-                <InputLabel id="city">Tỉnh thành</InputLabel>
-                <Select
-                  labelId="city"
-                  label="Tỉnh thành"
-                  size={defaultSize}
-                  MenuProps={MenuProps}
-                  value={
-                    input?.city_id !== undefined && cities.length > 0
-                      ? input.city_id
-                      : 0
-                  }
-                  onChange={e => {
-                    const { value: city_id } = e.target;
-                    if (city_id > 0) {
-                      const districtIds = citiesConfigs[city_id].childs || [];
-                      let districts = [];
-                      districtIds.forEach(districtId => {
-                        districts.push(citiesConfigs[districtId]);
-                      });
-                      setDistricts(districts);
-                    } else {
-                      setDistricts([]);
-                    }
-                    setFilter([]);
-                    let referTypeCode = refer_types?.find(
-                      r => r.id == input?.refer_type_id
-                    )?.code;
-                    if (
-                      referTypeCode !== 'brand' &&
-                      referTypeCode !== 'model'
-                    ) {
-                      // Trường hợp thay đổi city nếu không phải refer_type không phải brand hoặc model thì cập nhật lại refer_id = 0
-                      setInput({
-                        ...input,
-                        city_id: e.target.value,
-                        district_id: 0,
-                        refer_id: 0
-                      });
-                    } else {
-                      setInput({
-                        ...input,
-                        city_id: e.target.value,
-                        district_id: 0
-                      });
-                    }
-                  }}
-                >
-                  {city_data.map(option => (
-                    <MenuItem key={option.value} value={option.value}>
-                      {option.label}
-                    </MenuItem>
-                  ))}
-                  {cities.map(option => (
-                    <MenuItem key={option.id} value={option.id}>
-                      {option.name}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
-            )}
-
-            {settingFilter !== null && settingFilter.has_district && (
-              <FormControl sx={!isMobile ? defaultSx : { width: '100%' }}>
-                <InputLabel id="district">Quận/Huyện</InputLabel>
-                <Select
-                  id="districtId"
-                  labelId="district"
-                  label="Quận/Huyện"
-                  size={defaultSize}
-                  MenuProps={MenuProps}
-                  disabled={districts.length === 0}
-                  value={
-                    input?.district_id !== undefined && districts.length > 0
-                      ? input.district_id
-                      : 0
-                  }
-                  onChange={handleDistrictsChange}
-                >
-                  {district_data.map(option => (
-                    <MenuItem key={option.value} value={option.value}>
-                      {option.label}
-                    </MenuItem>
-                  ))}
-                  {districts.map(option => (
-                    <MenuItem key={option.id} value={option.id}>
-                      {option.name}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
+              <>
+                <CitySelect onChange={e => handleCityChange(e.target.value)} />
+                {settingFilter.has_district && <DistrictSelect />}
+              </>
             )}
           </Stack>
         )}
 
         {settingFilter !== null &&
-          settingFilter.has_city &&
-          input.page_id == 8 && (
+          settingFilter.code.includes('listing-level0') && (
             <Stack
               direction={!isMobile ? 'row' : 'column'}
               spacing={defaultSpacing}
               mb={2}
               sx={{ width: '100%' }}
             >
-              <FormControl sx={!isMobile ? defaultSx : { width: '100%' }}>
-                <InputLabel id="city">Tỉnh thành</InputLabel>
-                <Select
-                  labelId="city"
-                  label="Tỉnh thành"
-                  size={defaultSize}
-                  MenuProps={MenuProps}
-                  value={
-                    input?.city_id !== undefined && cities.length > 0
-                      ? input.city_id
-                      : 0
-                  }
-                  onChange={async e => {
-                    const { value: city_id } = e.target;
-                    if (city_id > 0) {
-                      const resp = await wardServices.getWardsByCityId({
-                        cityId: city_id
-                      });
-
-                      if (resp.success) {
-                        setWards(resp.response);
-                      } else {
-                        toast.error(resp.response.message);
-                      }
-                    } else {
-                      setWards([]);
-                    }
-                    setFilter([]);
-                    let referTypeCode = refer_types?.find(
-                      r => r.id == input?.refer_type_id
-                    )?.code;
-                    if (
-                      referTypeCode !== 'brand' &&
-                      referTypeCode !== 'model'
-                    ) {
-                      // Trường hợp thay đổi city nếu không phải refer_type không phải brand hoặc model thì cập nhật lại refer_id = 0
-                      setInput({
-                        ...input,
-                        city_id: e.target.value,
-                        ward_id: 0,
-                        refer_id: 0
-                      });
-                    } else {
-                      setInput({
-                        ...input,
-                        city_id: e.target.value,
-                        ward_id: 0
-                      });
-                    }
-                  }}
-                >
-                  {city_data.map(option => (
-                    <MenuItem key={option.value} value={option.value}>
-                      {option.label}
-                    </MenuItem>
-                  ))}
-                  {cities.map(option => (
-                    <MenuItem key={option.id} value={option.id}>
-                      {option.name}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
-
-              {settingFilter.has_new_ward && (
-                <FormControl sx={!isMobile ? defaultSx : { width: '100%' }}>
-                  <InputLabel id="ward">Phường xã</InputLabel>
-                  <Select
-                    id="wardId"
-                    labelId="ward"
-                    label="Phường xã"
-                    size={defaultSize}
-                    MenuProps={MenuProps}
-                    disabled={wards.length === 0}
-                    value={
-                      input?.ward_id !== undefined && wards.length > 0
-                        ? input.ward_id
-                        : 0
-                    }
-                    onChange={handleWardsChange}
-                  >
-                    {ward_data.map(option => (
-                      <MenuItem key={option.value} value={option.value}>
-                        {option.label}
-                      </MenuItem>
-                    ))}
-                    {wards.map(option => (
-                      <MenuItem key={option.id} value={option.id}>
-                        {option.name}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
-              )}
+              <CitySelect onChange={e => handleCityChange(e.target.value)} />
+              {settingFilter.has_district && <DistrictSelect />}
             </Stack>
           )}
+
+        {settingFilter !== null && settingFilter.has_new_ward && (
+          <Stack
+            direction={!isMobile ? 'row' : 'column'}
+            spacing={defaultSpacing}
+            mb={2}
+            sx={{ width: '100%' }}
+          >
+            <CitySelect
+              onChange={e => handleCityChange(e.target.value, true)}
+            />
+            {settingFilter.has_new_ward && <WardSelect />}
+          </Stack>
+        )}
 
         <Stack direction="row" spacing={defaultSpacing} mb={2}>
           <FormControl sx={!isMobile ? defaultSx : { width: '100%' }}>
