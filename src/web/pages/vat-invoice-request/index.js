@@ -294,7 +294,7 @@ const VATInvoiceRequest = () => {
       toast('Bạn chưa chọn trạng thái', { type: MSG_TYPES.ERROR });
       return;
     }
-    const taxIds = itemSelected.map(i => i.ids).flat();
+    const taxIds = itemSelected.map(i => i.id);
     const params = {
       is_tax_infor: false,
       is_trans: false,
