@@ -55,7 +55,8 @@ const defaultValues = {
   issued_code: '',
   issued_at: '',
   payment_method: '',
-  url: ''
+  url: '',
+  amount: ''
 };
 
 const InfoAccount = [
@@ -130,6 +131,14 @@ const InfoTaxInvoice = [
     type: 'textarea'
   },
   {
+    label: 'Tổng tiền tính thuế',
+    field: 'amount',
+    is_disable: false,
+    required: true,
+    type: 'number',
+    isMoney: true
+  },
+  {
     label: 'Thuế xuất',
     field: 'tax_rate_display',
     is_disable: true,
@@ -140,7 +149,7 @@ const InfoTaxInvoice = [
   {
     label: 'Số tiền thuế',
     field: 'tax_amount',
-    is_disable: false,
+    is_disable: true,
     required: true,
     width: '50%',
     type: 'number',
@@ -266,7 +275,9 @@ const MigrateWardMapping = () => {
         ...detail.invoice_info,
         tax_amount:
           formatMoneyExactlyComma(detail?.invoice_request_info?.tax_amount) ||
-          ''
+          '',
+        amount:
+          formatMoneyExactlyComma(detail?.invoice_request_info?.amount) || ''
       };
 
       reset({ ...params });
@@ -335,7 +346,8 @@ const MigrateWardMapping = () => {
       buyer: values.buyer ?? '',
       cccd: values.cccd ?? '',
       invoice_purpose: values.invoice_purpose ?? '',
-      tax_amount: +formatMoneyToNumber(values.tax_amount) ?? ''
+      tax_amount: +formatMoneyToNumber(values.tax_amount) ?? '',
+      amount: +formatMoneyToNumber(values.amount) ?? ''
     };
 
     if (!isSameObject(taxInfor, 'tax_infor')) {
@@ -532,7 +544,8 @@ const MigrateWardMapping = () => {
         buyer: invoice_request_info?.buyer ?? '',
         cccd: invoice_request_info?.cccd ?? '',
         invoice_purpose: invoice_request_info?.invoice_purpose ?? '',
-        tax_amount: invoice_request_info?.tax_amount ?? ''
+        tax_amount: invoice_request_info?.tax_amount ?? '',
+        amount: invoice_request_info?.amount ?? ''
       };
     }
 
