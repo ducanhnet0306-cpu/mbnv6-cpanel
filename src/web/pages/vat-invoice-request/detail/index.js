@@ -451,7 +451,7 @@ const MigrateWardMapping = () => {
     const transactions = detail?.trans || [];
     const params = {
       exculde_ids: transactions.map(i => i.id),
-      account_id: detail.user_id,
+      account_id: detail.account_id,
       tran_type_id: detail?.tran_type_id,
       request_date: detail?.request_date,
       tran_date: transactions[0].tran_date_parse
