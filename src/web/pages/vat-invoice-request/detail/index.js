@@ -191,11 +191,11 @@ const columnDefault = [
   { label: 'Mã giao dịch', id: 'code', minWidth: 50 },
   {
     label: 'Ngày phát sinh',
-    id: 'tran_date_parse',
+    id: 'tran_date',
     align: 'left',
     minWidth: 80,
     render: row => (
-      <div>{formatDateTime(row?.tran_date_parse, defaultDateFormat)}</div>
+      <div>{formatDateTime(row?.tran_date, defaultDateFormat)}</div>
     )
   },
   {
@@ -466,7 +466,7 @@ const MigrateWardMapping = () => {
       account_id: detail.account_id,
       tran_type_id: detail?.tran_type_id,
       request_date: detail?.request_date,
-      tran_date: transactions[0].tran_date_parse
+      tran_date: transactions[0].tran_date
     };
 
     const resp = await taxInvoicesServices.getListInvoiceDetail(params);
@@ -526,7 +526,7 @@ const MigrateWardMapping = () => {
 
     if (type == 'invoice_infor') {
       detailObject = {
-        issued_no: invoice_info?.issued_no ?? '',
+        issued_no: +invoice_info?.issued_no ?? '',
         issued_code: invoice_info?.issued_code ?? '',
         issued_at: invoice_info?.issued_at ?? '',
         payment_method: invoice_info?.payment_method ?? '',
