@@ -548,8 +548,6 @@ const MigrateWardMapping = () => {
         amount: invoice_request_info?.amount ?? ''
       };
     }
-    console.log('object , ', object);
-    console.log('detailObject , ', detailObject);
 
     return deepEqual(object, detailObject);
   };
