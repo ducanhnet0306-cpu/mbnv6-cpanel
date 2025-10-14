@@ -84,20 +84,23 @@ const InfoTaxInvoice = [
     label: 'Tên công ty',
     field: 'company',
     is_disable: false,
-    required: false
+    required: false,
+    max_length: 255
   },
   {
     label: 'Địa chỉ công ty',
     field: 'address',
     is_disable: false,
-    required: false
+    required: false,
+    max_length: 500
   },
   {
     label: 'Tên người mua hàng',
     field: 'buyer',
     is_disable: false,
     required: false,
-    width: '50%'
+    width: '50%',
+    max_length: 150
   },
   {
     label: 'CCCD',
@@ -113,14 +116,16 @@ const InfoTaxInvoice = [
     field: 'email',
     is_disable: false,
     required: false,
-    width: '50%'
+    width: '50%',
+    max_length: 150
   },
   {
     label: 'Mã số ĐVQHNS',
     field: 'business_registration',
     is_disable: false,
     required: false,
-    width: '50%'
+    width: '50%',
+    max_length: 7
   },
 
   {
@@ -128,7 +133,8 @@ const InfoTaxInvoice = [
     field: 'invoice_purpose',
     is_disable: false,
     required: false,
-    type: 'textarea'
+    type: 'textarea',
+    max_length: 500
   },
   {
     label: 'Tổng tiền tính thuế',
@@ -162,12 +168,14 @@ const InfoInvoice = [
     label: 'Mã hóa đơn',
     field: 'issued_no',
     is_disable: false,
-    type: 'number'
+    type: 'number',
+    max_length: 20
   },
   {
     label: 'Mã tra cứu phát hành hóa đơn',
     field: 'issued_code',
-    is_disable: false
+    is_disable: false,
+    max_length: 20
   },
   {
     label: 'Thời gian phát hành',
@@ -178,12 +186,14 @@ const InfoInvoice = [
   {
     label: 'Phương thức thanh toán',
     field: 'payment_method',
-    is_disable: false
+    is_disable: false,
+    max_length: 255
   },
   {
     label: 'Link tra cứu',
     field: 'url',
-    is_disable: false
+    is_disable: false,
+    max_length: 500
   }
 ];
 
