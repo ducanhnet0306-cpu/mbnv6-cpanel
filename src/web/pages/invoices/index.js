@@ -131,6 +131,7 @@ const invoiceStatus = [
 ];
 
 const SiteIds = [
+  { label: 'Tất cả', value: 0 },
   { label: 'Muaban.net', value: 1 },
   { label: 'Vieclam.net', value: 3 }
 ];
@@ -150,6 +151,18 @@ const renderCode = (row, callback) => (
     </IconButton>
   </Typography>
 );
+
+// Define array services cho ViecLam.Net
+const VLN_SERVICES = [7001, 7002, 7004, 7008, 7016, 6999];
+
+const handleUrlWebsite = item => {
+  const { service_id } = item;
+  if (VLN_SERVICES.includes(service_id)) {
+    return <a>Vieclam.net</a>;
+  } else {
+    return <a>Muaban.net</a>;
+  }
+};
 
 const renderPaymentDate = row =>
   row.is_paid ? (
@@ -202,6 +215,12 @@ const columns = (paygates, onOpenDetail) => [
     id: 'code',
     minWidth: 70,
     render: row => renderCode(row, onOpenDetail)
+  },
+  {
+    id: 'site_id',
+    label: 'Website',
+    minWidth: 70,
+    render: item => handleUrlWebsite(item)
   },
   {
     label: 'Số tiền',

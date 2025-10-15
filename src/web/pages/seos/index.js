@@ -89,6 +89,7 @@ const keyword_types = [
 
 const site_ids = [
   { value: 1, label: 'Muaban' },
+  { value: 2, label: 'Mogi' },
   { value: 3, label: 'Vieclam' }
 ];
 

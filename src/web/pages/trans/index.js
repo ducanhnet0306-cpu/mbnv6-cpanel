@@ -105,10 +105,19 @@ const renderTranType = tranTypeId => {
   return <>{getTranTypes(tranTypeId)}</>;
 };
 
+const handleUrlWebsite = item => {
+  const { site_id } = item;
+  const foundSite = websites.find(site => site.value === site_id);
+  return <a>{foundSite.label}</a>;
+};
+
 const defaultRangeDate = {
   error: false,
   ...getDateRange(DATE_RANGE_TYPES.WEEK_CURRENT)
 };
+
+websites.unshift({ value: 0, label: 'Tất cả' });
+websites.push({ value: 3, label: 'Vieclam.net' });
 
 const defaultValues = {
   code: '',
@@ -384,6 +393,12 @@ const GetTransactions = () => {
             </IconButton>
           </Stack>
         )
+      },
+      {
+        id: 'site_id',
+        label: 'Website',
+        minWidth: 70,
+        render: item => handleUrlWebsite(item)
       },
       {
         label: 'Số tiền',
