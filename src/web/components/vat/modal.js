@@ -34,7 +34,7 @@ const columnDefault = [
   },
   {
     label: 'Cổng thanh toán',
-    id: 'bank_code',
+    id: 'paygate_name',
     align: 'left',
     minWidth: 80
   }

@@ -1,6 +1,7 @@
 import { Stack } from '@mui/material';
 import {
   BackdropLoading,
+  ComboBox,
   CustomButton,
   SelectFilter,
   SimpleTable
@@ -172,11 +173,17 @@ const VatInvoiceStatistics = () => {
               size={defaultSize}
               width={!isMobile ? defaultSx.width : defaultSxMax.maxWidth}
             />
-            <SelectFilter
+
+            <ComboBox
+              options={paygates}
               label="Cổng thanh toán"
+              labelAttribute="label"
+              valueAttribute="value"
               value={watch('paygate_id')}
-              onChange={v => setValue('paygate_id', v)}
-              dataSource={paygates}
+              onChange={v => {
+                setValue('paygate_id', v || 0);
+              }}
+              isOptionEqualToValue={(option, value) => option.id === value.id}
               sx={defaultSxMax}
               size={defaultSize}
               width={!isMobile ? defaultSx.width : defaultSxMax.maxWidth}

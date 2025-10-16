@@ -130,6 +130,9 @@ const RenderInfoInputs = ({
                       <Textarea
                         {...field}
                         disabled={item?.is_disable || false}
+                        inputProps={{
+                          maxLength: item?.max_length || undefined
+                        }}
                         key={item.field}
                         label={labelInput}
                         variant="outlined"
