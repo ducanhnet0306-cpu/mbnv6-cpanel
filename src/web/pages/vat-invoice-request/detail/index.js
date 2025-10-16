@@ -444,7 +444,7 @@ const MigrateWardMapping = () => {
 
         const normalized = value.replace(/\./g, '').replace(',', '.');
 
-        if (/^\d*(\.\d{0,2})?$/.test(normalized)) {
+        if (/^\d*(\.\d{0,3})?$/.test(normalized)) {
           const numericValue = parseFloat(normalized);
 
           if (!isNaN(numericValue)) {
