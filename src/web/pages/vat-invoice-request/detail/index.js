@@ -29,7 +29,7 @@ import {
 import { useRouter } from 'next/router';
 
 import RenderInfoInputs from './input';
-import { AddTransaction, SendMailModal } from 'components/vat/modal';
+import { AddTransaction } from 'components/vat/modal';
 
 const BC = [
   { label: 'Yêu cầu xuất VAT', uri: '/vat-invoice-request' },
@@ -239,8 +239,6 @@ const MigrateWardMapping = () => {
   const [isOpenAddTransaction, setIsOpenAddTransaction] = useState(false);
   const [isLoadTransaction, setIsLoadTransaction] = useState(false);
   const [listInvoiceDetail, setListInvoiceDetail] = useState([]);
-
-  const [isOpenSendMail, setIsOpenSendMail] = useState(false);
 
   const {
     setValue,
@@ -661,8 +659,6 @@ const MigrateWardMapping = () => {
               id="info-user"
               control={control}
               onChangeInput={onChangeInput}
-              setIsOpenSendMail={setIsOpenSendMail}
-              hadExport={hadExport}
               getStatusInfoInvoice={getStatusInfoInvoice}
             />
             <RenderInfoInputs
@@ -671,8 +667,6 @@ const MigrateWardMapping = () => {
               key="info-vat"
               control={control}
               onChangeInput={onChangeInput}
-              setIsOpenSendMail={setIsOpenSendMail}
-              hadExport={hadExport}
               getStatusInfoInvoice={getStatusInfoInvoice}
               isDisableAll={
                 detail?.invoice_info?.status === processStatuses[3].value
@@ -688,8 +682,6 @@ const MigrateWardMapping = () => {
               key="info-invoice"
               control={control}
               onChangeInput={onChangeInput}
-              setIsOpenSendMail={setIsOpenSendMail}
-              hadExport={hadExport}
               getStatusInfoInvoice={getStatusInfoInvoice}
             />
           </Stack>
@@ -780,14 +772,6 @@ const MigrateWardMapping = () => {
           setModal={setIsOpenAddTransaction}
           list={listInvoiceDetail}
           onSuccess={() => addTransactionSuccess()}
-          detail={detail}
-        />
-      )}
-
-      {isOpenSendMail && (
-        <SendMailModal
-          open={isOpenSendMail}
-          setModal={setIsOpenSendMail}
           detail={detail}
         />
       )}

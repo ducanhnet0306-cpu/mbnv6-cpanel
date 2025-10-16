@@ -20,9 +20,9 @@ export const taxInvoicesServices = {
       `tax-invoices/trans/allow-invoicing?${stringify(p)}`
     ),
 
-  sendMail: p => {
-    return useTaxInvoicePrivateApi().post('tax-invoices/send-email', p);
-  },
+  // sendMail: p => {
+  //   return useTaxInvoicePrivateApi().post('tax-invoices/send-email', p);
+  // },
   updateDetailInvoice: p => {
     return useTaxInvoicePrivateApi().put('tax-invoices/confirm', p);
   },
