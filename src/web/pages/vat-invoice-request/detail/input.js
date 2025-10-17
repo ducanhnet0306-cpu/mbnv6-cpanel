@@ -20,8 +20,7 @@ const RenderInfoInputs = ({
   id,
   control,
   onChangeInput,
-  setIsOpenSendMail,
-  hadExport,
+
   getStatusInfoInvoice,
   isDisableAll = false,
   onlyInput = false
@@ -60,30 +59,6 @@ const RenderInfoInputs = ({
                 </Typography>
               )}
             </Stack>
-
-            {isExport && (
-              <CustomButton
-                content="Gửi email"
-                size="small"
-                onClick={() => setIsOpenSendMail(true)}
-                disabled={!hadExport}
-                sx={{
-                  backgroundColor: 'rgba(0, 0, 0, 0.05)',
-                  color: '#212325',
-                  fontWeight: '700',
-                  fontSize: '15px',
-                  '&:hover': {
-                    backgroundColor: 'rgba(0, 0, 0, 0.05)',
-                    boxShadow: 'none'
-                  },
-                  '&.Mui-disabled': {
-                    opacity: 0.9,
-                    backgroundColor: 'rgba(0, 0, 0, 0.05)',
-                    cursor: 'not-allowed'
-                  }
-                }}
-              />
-            )}
           </Stack>
         )}
 
