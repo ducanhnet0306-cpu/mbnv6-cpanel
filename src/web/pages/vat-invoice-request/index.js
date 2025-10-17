@@ -403,8 +403,8 @@ const VATInvoiceRequest = () => {
       minWidth: 120
     },
     {
-      id: 'invoice_code',
-      label: 'Mã hóa đơn',
+      id: 'issued_no',
+      label: 'Số hóa đơn',
       minWidth: 120
     },
     {

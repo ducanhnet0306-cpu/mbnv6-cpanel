@@ -165,7 +165,7 @@ const InfoTaxInvoice = [
 
 const InfoInvoice = [
   {
-    label: 'Mã hóa đơn',
+    label: 'Số hóa đơn',
     field: 'issued_no',
     is_disable: false,
     type: 'number',
