@@ -32,10 +32,10 @@ import {
   formatCurrency,
   formatDateTime,
   getTranTypes,
-  websites,
   defaultDateTimeFormat,
   parseHashLocation,
-  copyToClipboard
+  copyToClipboard,
+  websitesV2
 } from 'utils';
 import { toast } from 'react-toastify';
 import GetTransaction from './details';
@@ -107,7 +107,7 @@ const renderTranType = tranTypeId => {
 
 const handleUrlWebsite = item => {
   const { site_id } = item;
-  const foundSite = websites.find(site => site.value === site_id);
+  const foundSite = websitesV2.find(site => site.value === site_id);
   return <a>{foundSite.label}</a>;
 };
 
@@ -115,9 +115,6 @@ const defaultRangeDate = {
   error: false,
   ...getDateRange(DATE_RANGE_TYPES.WEEK_CURRENT)
 };
-
-websites.unshift({ value: 0, label: 'Tất cả' });
-websites.push({ value: 3, label: 'Vieclam.net' });
 
 const defaultValues = {
   code: '',
@@ -131,7 +128,7 @@ const defaultValues = {
   end_date: '',
   key_date: DATE_RANGE_TYPES.WEEK_CURRENT,
   manage_data: { manage_id: NaN },
-  site_id: websites[0].value
+  site_id: websitesV2[0].value
 };
 
 const GetTransactions = () => {
@@ -555,11 +552,11 @@ const GetTransactions = () => {
                   value={value}
                   onChange={onChange}
                   label="Site"
-                  defaultValue={websites[0].value}
+                  defaultValue={websitesV2[0].value}
                   error={!!errors.site_id}
                   helperText={errors.site_id ? errors.site_id?.message : ''}
                 >
-                  {websites.map(x => (
+                  {websitesV2.map(x => (
                     <MenuItem key={x.value} value={x.value}>
                       {x.label}
                     </MenuItem>
