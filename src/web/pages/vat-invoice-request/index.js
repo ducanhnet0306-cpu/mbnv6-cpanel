@@ -18,7 +18,6 @@ import { storage } from 'services/storage';
 import {
   DATE_RANGE_TYPES,
   dateOnlyFormat,
-  dateStatisticFormat,
   FilterKeys,
   formatDateTime,
   MSG_TYPES
@@ -29,9 +28,6 @@ import { toast } from 'react-toastify';
 import { stringify } from 'query-string';
 import styled from 'styled-components';
 import { V2Page } from 'components/v2/layout';
-
-import FileDownloadIcon from '@mui/icons-material/FileDownload';
-import { downloadLink } from 'utils/download';
 
 const IDENTITY_API_URL = process.env.MBNV6_API_URL + '/identity/v1/';
 const BC = [{ label: 'Yêu cầu xuất VAT' }];
@@ -61,12 +57,12 @@ const keywordTypes = [
 
 /**
  * Trạng thái để câp nhật Trạng thái xử lý
+ * allowCheck: value của Trạng thái xử lý=> được phép chọn checkbox
  */
 export const processStatusesUpdate = [
-  { label: 'Xác nhận', value: 1 },
-  { label: 'Từ chối', value: 2 },
-  { label: 'Đã xuất hóa đơn', value: 3 },
-  { label: 'Đã xuất hóa đơn nháp', value: 4 }
+  { label: 'Xác nhận', value: 1, allowCheck: [1] },
+  { label: 'Hủy xác nhận', value: 2, allowCheck: [2] },
+  { label: 'Hủy yêu cầu', value: 3 }
 ];
 
 /**
@@ -74,7 +70,12 @@ export const processStatusesUpdate = [
  */
 export const processStatuses = [
   { label: 'Tất cả', value: 0 },
-  { label: 'Chờ xác nhận', value: 1 },
+  {
+    label: 'Chờ xử lý',
+    value: 1,
+    //Hủy xác nhận
+    processStatus: processStatusesUpdate[1].value
+  },
   {
     label: 'Đã xác nhận',
     value: 2,
@@ -82,22 +83,14 @@ export const processStatuses = [
     processStatus: processStatusesUpdate[0].value
   },
   {
-    label: 'Đã xuất HĐ',
-    value: 3,
-    //Đã xuất hóa đơn
-    processStatus: processStatusesUpdate[2].value
+    label: 'Đã phát hành',
+    value: 3
   },
   {
-    label: 'Không hỗ trợ',
+    label: 'Hủy yêu cầu',
     value: 4,
-    //Từ chối
-    processStatus: processStatusesUpdate[1].value
-  },
-  {
-    label: 'Đã xuất HĐ nháp',
-    value: 5,
-    //Đã xuất hóa đơn nháp
-    processStatus: processStatusesUpdate[3].value
+    //Hủy yêu cầu
+    processStatus: processStatusesUpdate[2].value
   }
 ];
 
@@ -149,7 +142,7 @@ const VATInvoiceRequest = () => {
   const [itemSelected, setItemSelected] = useState([]);
   const [dateRange, setDateRange] = useState(defaultDateRange);
   const [processStatusUpdate, setProcessStatusUpdate] = useState(null);
-  const [idsExport, setIdsExport] = useState([]);
+
   const { control, reset, handleSubmit, watch, setValue, getValues } = useForm({
     mode: 'onBlur',
     defaultValues
@@ -170,7 +163,7 @@ const VATInvoiceRequest = () => {
   const onSubmit = value => {
     setItemSelected([]);
     setProcessStatusUpdate(null);
-    setIdsExport([]);
+
     fetchData(value, 0, defaultLimit);
   };
 
@@ -271,17 +264,6 @@ const VATInvoiceRequest = () => {
     setItemSelected(itemCurrent);
   };
 
-  const handleCheckboxExport = row => {
-    const isChecked = idsExport.find(i => i == row.id);
-    let idsCurrent = idsExport;
-    if (isChecked) {
-      idsCurrent = idsCurrent.filter(i => i !== row.id);
-    } else {
-      idsCurrent = [...new Set([...idsCurrent, row.id])];
-    }
-    setIdsExport(idsCurrent);
-  };
-
   const getStatusConfig = status =>
     processStatuses.find(i => i.value === status)?.label || '';
 
@@ -308,24 +290,11 @@ const VATInvoiceRequest = () => {
       toast(resp.response?.message, { type: MSG_TYPES.SUCCESS });
       setItemSelected([]);
       setProcessStatusUpdate(null);
-      setIdsExport([]);
+
       fetchData(getValues(), 0, defaultLimit);
     } else {
       toast(resp.response?.message, { type: MSG_TYPES.ERROR });
     }
-  };
-
-  const handleDownload = () => {
-    const params = {
-      ids: idsExport
-    };
-    const date = formatDateTime(new Date(), dateStatisticFormat);
-    downloadLink(
-      IDENTITY_API_URL + 'exports/tax-invoices/listing',
-      `Yêu cầu xuất VAT - ${date}` + '.xlsx',
-      true,
-      params
-    );
   };
 
   const columns = [
@@ -333,15 +302,40 @@ const VATInvoiceRequest = () => {
       id: 'selection',
       label: '',
       align: 'left',
-      width: 60,
-      maxWidth: 60,
+      width: 71,
+      maxWidth: 71,
       render: row => {
+        let isVisible = false;
+        if (processStatusUpdate) {
+          const statusSelected = processStatusesUpdate.find(
+            i => i.value == processStatusUpdate
+          );
+          const statusRow = processStatuses.find(i => i.value == row.status);
+
+          //Hủy yêu cầu
+          if (statusSelected?.value == statusRow?.processStatus) {
+            isVisible = row?.tran_cnt == 0;
+          } else {
+            if (statusSelected) {
+              isVisible = statusSelected?.allowCheck?.includes(row?.status);
+            }
+          }
+        }
+
+        if (
+          row?.status === processStatuses[3].value ||
+          !processStatusUpdate ||
+          !isVisible
+        ) {
+          return (
+            <Stack alignItems="center">
+              <HorizontalRuleIcon fontSize="small" sx={{ width: 20 }} />
+            </Stack>
+          );
+        }
+
         const isCheck = itemSelected.find(i => i.id == row.id) ? true : false;
-        return row?.status === processStatuses[3].value ? (
-          <Stack alignItems="center">
-            <HorizontalRuleIcon fontSize="small" sx={{ width: 20 }} />
-          </Stack>
-        ) : (
+        return (
           <Checkbox
             checked={isCheck}
             onChange={() => handleChangeCheckbox(row)}
@@ -421,7 +415,7 @@ const VATInvoiceRequest = () => {
         const statusConfig = getStatusConfig(row.status);
         return (
           <Stack alignItems="start">
-            {row.status ? (
+            {row.status && statusConfig ? (
               <Typography
                 sx={{
                   backgroundColor: '#ECF6FE',
@@ -440,27 +434,7 @@ const VATInvoiceRequest = () => {
         );
       }
     },
-    {
-      id: 'excel',
-      label: 'Xuất excel',
-      align: 'left',
-      width: 100,
-      maxWidth: 100,
-      render: row => {
-        const isCheck = idsExport.find(i => i == row.id) ? true : false;
-        return (
-          <Checkbox
-            checked={isCheck}
-            onChange={() => handleCheckboxExport(row)}
-            sx={{
-              '&.Mui-checked': {
-                color: '#D14200'
-              }
-            }}
-          />
-        );
-      }
-    },
+
     {
       id: 'fn',
       label: 'Thao tác',
@@ -542,13 +516,6 @@ const VATInvoiceRequest = () => {
               theme="buttonSearchSm"
               disabled={loading}
             />
-
-            <CustomButton
-              width={70}
-              onClick={handleDownload}
-              disabled={idsExport.length <= 0}
-              content={<FileDownloadIcon />}
-            />
           </Stack>
         </Stack>
       </form>
@@ -611,7 +578,10 @@ const VATInvoiceRequest = () => {
           <ComboBox
             options={processStatusesUpdate}
             label="Trạng thái"
-            onChange={v => setProcessStatusUpdate(v)}
+            onChange={v => {
+              setProcessStatusUpdate(v);
+              setItemSelected([]);
+            }}
             value={processStatusUpdate}
             sx={{ width: 230, background: 'white' }}
             size={defaultSize}
