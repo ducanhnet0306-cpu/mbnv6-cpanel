@@ -469,7 +469,7 @@ const Invoices = () => {
       ];
 
       const filtered = updatedServices.filter(
-        service => service.site_id === watch('site_id')
+        service => service.site_id === watch('site_id') || service.site_id === 1
       );
       setFilteredServices(filtered);
       setServices(updatedServices);
