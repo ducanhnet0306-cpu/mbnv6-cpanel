@@ -468,10 +468,14 @@ const Invoices = () => {
         }
       ];
 
-      const filtered = updatedServices.filter(
-        service => service.site_id === watch('site_id') || service.site_id === 1
-      );
-      setFilteredServices(filtered);
+      if (watch('site_id') > 0) {
+        const filtered = updatedServices.filter(
+          service => service.site_id === watch('site_id')
+        );
+        setFilteredServices(filtered);
+      } else {
+        setFilteredServices(updatedServices);
+      }
       setServices(updatedServices);
     } else {
       toast.error(response.message || 'Không lấy được Danh sách mã dịch vụ');
