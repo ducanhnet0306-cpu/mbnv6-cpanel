@@ -310,13 +310,14 @@ const VATInvoiceRequest = () => {
           const statusSelected = processStatusesUpdate.find(
             i => i.value == processStatusUpdate
           );
-          const statusRow = processStatuses.find(i => i.value == row.status);
-
+          const isTransEmpty = row?.tran_cnt == 0;
           //Hủy yêu cầu
-          if (statusSelected?.value == statusRow?.processStatus) {
-            isVisible = row?.tran_cnt == 0;
+          if (statusSelected.value == processStatusesUpdate[2].value) {
+            isVisible = isTransEmpty;
           } else {
-            isVisible = statusSelected?.allowCheck?.includes(row?.status);
+            isVisible =
+              !isTransEmpty &&
+              statusSelected?.allowCheck?.includes(row?.status);
           }
         }
 
