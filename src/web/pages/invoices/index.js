@@ -299,7 +299,7 @@ const defaultValues = {
   manage_data: { manage_id: NaN },
   invoice_status: 0,
   service_id: 0,
-  site_id: 1,
+  site_id: 0,
   sort_type: 'default',
   order_asc: false,
   offset: 0
