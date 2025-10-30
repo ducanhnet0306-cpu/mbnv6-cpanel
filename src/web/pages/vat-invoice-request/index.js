@@ -60,7 +60,7 @@ const keywordTypes = [
  * allowCheck: value của Trạng thái xử lý=> được phép chọn checkbox
  */
 export const processStatusesUpdate = [
-  { label: 'Xác nhận', value: 1, allowCheck: [1] },
+  { label: 'Xác nhận', value: 1, allowCheck: [1, 4] },
   { label: 'Hủy xác nhận', value: 2, allowCheck: [2] },
   { label: 'Hủy yêu cầu', value: 3 }
 ];
@@ -316,9 +316,7 @@ const VATInvoiceRequest = () => {
           if (statusSelected?.value == statusRow?.processStatus) {
             isVisible = row?.tran_cnt == 0;
           } else {
-            if (statusSelected) {
-              isVisible = statusSelected?.allowCheck?.includes(row?.status);
-            }
+            isVisible = statusSelected?.allowCheck?.includes(row?.status);
           }
         }
 
