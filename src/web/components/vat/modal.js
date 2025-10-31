@@ -135,3 +135,137 @@ export const AddTransaction = ({ open, setModal, list, onSuccess, detail }) => {
     />
   );
 };
+
+export const AddProduct = ({ open, setModal, list, onSuccess, detail }) => {
+  const [itemSelected, setItemSelected] = useState([]);
+  const [loading, setLoading] = useState(false);
+
+  const handleChangeCheckbox = row => {
+    const isChecked = itemSelected.some(item => item.id === row.id); // Giả sử mỗi item có id duy nhất
+    if (isChecked) {
+      const newItems = itemSelected.filter(item => item.id !== row.id);
+      setItemSelected(newItems);
+    } else {
+      setItemSelected([...itemSelected, row]);
+    }
+  };
+
+  const onAddProduct = async () => {
+    if (itemSelected?.length <= 0) {
+      toast('Bạn chưa chọn sản phẩm', { type: MSG_TYPES.ERROR });
+      return;
+    }
+    setLoading(true);
+    const params = {
+      tax_id: [detail.id],
+      status: detail?.invoice_info?.status,
+      is_tax_infor: false,
+      is_trans: false,
+      is_invoice: false,
+      is_products: true,
+      products: [...(detail.products || []), ...itemSelected]
+    };
+
+    const resp = await taxInvoicesServices.updateDetailInvoice(params);
+    if (resp.success) {
+      onSuccess();
+    } else {
+      toast(resp.response?.message, { type: MSG_TYPES.ERROR });
+    }
+    setLoading(false);
+  };
+
+  const columnsProduct = [
+    {
+      label: 'Mã',
+      id: 'code',
+      minWidth: 120,
+      width: 120
+    },
+    {
+      label: 'Tên',
+      id: 'name',
+      minWidth: 150,
+      maxWidth: 250,
+      width: 200
+    },
+    { label: 'Số lượng', id: 'quantity', minWidth: 100, width: 100 },
+    {
+      label: 'Đơn giá',
+      id: 'unit_price',
+      align: 'left',
+      minWidth: 150,
+      maxWidth: 200,
+      width: 150,
+      type: CellTypes.Money
+    },
+    {
+      label: 'Đơn vị tính',
+      id: 'unit_name',
+      minWidth: 150,
+      maxWidth: 200,
+      width: 150
+    },
+    {
+      id: 'selection',
+      label: 'Thêm',
+      align: 'center',
+      width: 60,
+      maxWidth: 60,
+      render: row => (
+        <FormControlLabel
+          sx={{
+            marginRight: '0'
+          }}
+          control={
+            <Checkbox
+              checked={itemSelected.some(item => item.id === row.id)}
+              onChange={() => handleChangeCheckbox(row)}
+              sx={{
+                '&.Mui-checked': {
+                  color: '#D14200'
+                }
+              }}
+            />
+          }
+          label=""
+        />
+      )
+    }
+  ];
+
+  const renderContent = () => {
+    if (list?.length <= 0) {
+      return <Typography variant="subtitle1">Không có sản phẩm nào</Typography>;
+    }
+    return (
+      <Box fullWidth align="center" cssBox={'padding: 0px;'}>
+        <SimpleTable columns={columnsProduct} rows={list} />
+      </Box>
+    );
+  };
+
+  return (
+    <V2Dialog
+      open={open}
+      setModal={setModal}
+      title="Chọn sản phẩm muốn thêm"
+      typeScroll={'paper'}
+      renderContent={renderContent()}
+      width="800"
+      height="445"
+      contentFooterButton={list?.length > 0 ? 'Thêm' : ''}
+      onClick={() => onAddProduct()}
+      actionStyles={`
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 16px 16px 24px;
+         .button-content {
+          width: 260px;
+         }
+        `}
+      loadingButton={loading}
+    />
+  );
+};
