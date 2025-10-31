@@ -483,7 +483,7 @@ const Invoices = () => {
   };
 
   useEffect(() => {
-    if (watch('site_id')) {
+    if (watch('site_id') > 0) {
       const filtered = services.filter(
         service => service.site_id === watch('site_id')
       );

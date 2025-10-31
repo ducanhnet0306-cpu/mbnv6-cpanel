@@ -692,6 +692,10 @@ const Seos = () => {
     );
   };
 
+  const getSiteLabel = value => {
+    return site_ids.find(item => item.value === value)?.label || 'Unknown';
+  };
+
   const rendercontent = item => {
     return (
       <Fragment>
@@ -700,6 +704,9 @@ const Seos = () => {
         <Typography variant="subtitle2">Tên: {item.name}</Typography>
         <Typography variant="subtitle2">
           Anchor text: {item.anchor_text}
+        </Typography>
+        <Typography variant="subtitle2">
+          Site: {getSiteLabel(item.site_id)}
         </Typography>
       </Fragment>
     );
@@ -720,7 +727,7 @@ const Seos = () => {
     },
     {
       id: 'url',
-      label: 'Url/Hash url/Tên/Anchor text',
+      label: 'Url/Hash url/Tên/Anchor text/Site',
       minWidth: 400,
       render: item => rendercontent(item)
     },
