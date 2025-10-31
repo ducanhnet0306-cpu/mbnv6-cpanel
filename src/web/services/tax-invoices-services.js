@@ -13,7 +13,7 @@ export const taxInvoicesServices = {
   getDetailInvoice: p =>
     useTaxInvoicePrivateApi().get(`tax-invoices/${p.id}/detail`),
   deleteTransaction: p =>
-    useTaxInvoicePrivateApi().delete(`tax-invoices/trans/delete`, p),
+    useTaxInvoicePrivateApi().delete(`tax-invoices/trans`, p),
 
   getListInvoiceDetail: p =>
     useTaxInvoicePrivateApi().get(
@@ -41,5 +41,12 @@ export const taxInvoicesServices = {
   getVatInfoByUser: p =>
     useTaxInvoicePrivateApi().get(`user-taxes/${p.user_id}/detail`),
   updateVatInfoByUser: p =>
-    useTaxInvoicePrivateApi().put(`user-taxes/${p.user_id}`, p)
+    useTaxInvoicePrivateApi().put(`user-taxes/${p.user_id}`, p),
+
+  getProducts: () => useTaxInvoicePrivateApi().get(`tax-invoices/tax_products`),
+
+  deleteProduct: p =>
+    useTaxInvoicePrivateApi().delete(`tax-invoices/product`, p),
+  releaseInvoice: p =>
+    useTaxInvoicePrivateApi().put(`tax-invoices/issue_tax_invoice`, p)
 };

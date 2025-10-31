@@ -89,6 +89,7 @@ import loyaltyStatisticReducer from './loyalty-statistic-reducer';
 import saleTaskStatisticsReducer from './sale-task-statistics-reducer';
 import reportPaymentReducer from './report-payment-reducer';
 import commonReducer from './common-reducer';
+import taxInvoiceReducer from './tax-invoices-reducer';
 
 const rootReducer = combineReducers({
   city: cityReducer,
@@ -180,7 +181,8 @@ const rootReducer = combineReducers({
   loyaltyStatistic: loyaltyStatisticReducer,
   saleTaskStatistics: saleTaskStatisticsReducer,
   reportPayment: reportPaymentReducer,
-  common: commonReducer
+  common: commonReducer,
+  taxInvoice: taxInvoiceReducer
 });
 
 export default rootReducer;
