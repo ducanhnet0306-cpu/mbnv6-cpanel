@@ -143,7 +143,6 @@ const InfoTaxInvoice = [
     label: 'Tiền trước thuế ',
     field: 'taxable_amount',
     is_disable: true,
-    required: false,
     type: 'number',
     isMoney: true,
     required: true
@@ -327,7 +326,10 @@ const MigrateWardMapping = () => {
           '',
         amount:
           formatMoneyExactlyComma(detail?.invoice_request_info?.amount) || '',
-        taxable_amount: formatMoneyExactlyComma(100000) || '',
+        taxable_amount:
+          formatMoneyExactlyComma(
+            detail?.invoice_request_info?.taxable_amount
+          ) || '',
         products: productsCustom
       };
 
