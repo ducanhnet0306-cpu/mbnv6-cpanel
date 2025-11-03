@@ -299,7 +299,7 @@ const defaultValues = {
   manage_data: { manage_id: NaN },
   invoice_status: 0,
   service_id: 0,
-  site_id: 1,
+  site_id: 0,
   sort_type: 'default',
   order_asc: false,
   offset: 0
@@ -468,10 +468,14 @@ const Invoices = () => {
         }
       ];
 
-      const filtered = updatedServices.filter(
-        service => service.site_id === watch('site_id')
-      );
-      setFilteredServices(filtered);
+      if (watch('site_id') > 0) {
+        const filtered = updatedServices.filter(
+          service => service.site_id === watch('site_id')
+        );
+        setFilteredServices(filtered);
+      } else {
+        setFilteredServices(updatedServices);
+      }
       setServices(updatedServices);
     } else {
       toast.error(response.message || 'Không lấy được Danh sách mã dịch vụ');
@@ -479,7 +483,7 @@ const Invoices = () => {
   };
 
   useEffect(() => {
-    if (watch('site_id')) {
+    if (watch('site_id') > 0) {
       const filtered = services.filter(
         service => service.site_id === watch('site_id')
       );

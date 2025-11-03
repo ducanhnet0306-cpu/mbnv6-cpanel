@@ -27,6 +27,13 @@ const defaultSx = { background: 'white' };
 
 const URL_PREFIX = '/tags/';
 const URL_VIECLAM_PREFIX = '/tag/';
+const URL_MOGI_PREFIX = '/tag/';
+
+const URL_PREFIX_MAP = {
+  1: URL_PREFIX,
+  2: URL_MOGI_PREFIX,
+  3: URL_VIECLAM_PREFIX
+};
 
 const URL_PATTERN = /^[^\/].*/;
 
@@ -41,6 +48,7 @@ const schema = yup
 
 const site_ids = [
   { value: 1, label: 'Muaban' },
+  { value: 2, label: 'Mogi' },
   { value: 3, label: 'Vieclam' }
 ];
 
@@ -109,14 +117,17 @@ const AddSeoTag = ({
   }, [message]);
 
   const onSubmit = values => {
-    const url =
-      (watch('site_id') === 3 ? URL_VIECLAM_PREFIX : URL_PREFIX) + values.url;
+    const url = getUrlPrefix(watch('site_id')) + values.url;
     dispatch(seoAction.addSeoTag.request({ ...values, url }));
+  };
+
+  const getUrlPrefix = siteId => {
+    return URL_PREFIX_MAP[siteId] || URL_PREFIX;
   };
 
   const getUrlHelperText = value => {
     if (value) {
-      var url = watch('site_id') === 3 ? URL_VIECLAM_PREFIX : URL_PREFIX;
+      var url = getUrlPrefix(watch('site_id'));
       return url + value + (errors.url?.message || '');
     }
 
@@ -198,9 +209,7 @@ const AddSeoTag = ({
                     InputProps={{
                       startAdornment: (
                         <InputAdornment position="start">
-                          {watch('site_id') === 3
-                            ? URL_VIECLAM_PREFIX
-                            : URL_PREFIX}
+                          {getUrlPrefix(watch('site_id'))}
                         </InputAdornment>
                       )
                     }}
