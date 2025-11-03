@@ -46,7 +46,7 @@ export const taxInvoicesServices = {
   getProducts: () => useTaxInvoicePrivateApi().get(`tax-invoices/tax_products`),
 
   deleteProduct: p =>
-    useTaxInvoicePrivateApi().delete(`tax-invoices/product`, p),
+    useTaxInvoicePrivateApi().delete(`tax-invoices/tax_products`, p),
   releaseInvoice: p =>
     useTaxInvoicePrivateApi().put(`tax-invoices/issue_tax_invoice`, p)
 };
