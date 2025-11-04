@@ -976,8 +976,8 @@ const MigrateWardMapping = () => {
             hadExport
               ? [{ ...processStatuses[3] }]
               : detail?.trans?.length <= 0
-              ? processStatusesUpdate.splice(-1, 1)
-              : processStatusesUpdate
+              ? [{ ...processStatusesUpdate[2] }]
+              : processStatusesUpdate.slice(0, 2)
           }
           label={hadExport ? processStatuses[3].label : 'Trạng thái'}
           onChange={v => setProcessStatusUpdate(v)}
