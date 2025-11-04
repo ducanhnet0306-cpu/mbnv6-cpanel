@@ -973,7 +973,11 @@ const MigrateWardMapping = () => {
       >
         <ComboBox
           options={
-            hadExport ? [{ ...processStatuses[3] }] : processStatusesUpdate
+            hadExport
+              ? [{ ...processStatuses[3] }]
+              : detail?.trans?.length <= 0
+              ? processStatusesUpdate.splice(-1, 1)
+              : processStatusesUpdate
           }
           label={hadExport ? processStatuses[3].label : 'Trạng thái'}
           onChange={v => setProcessStatusUpdate(v)}
