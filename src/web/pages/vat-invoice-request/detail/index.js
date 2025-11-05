@@ -346,7 +346,6 @@ const MigrateWardMapping = () => {
   const productCustomCheck = (list = []) => {
     let listCurrent = products?.list;
     if (listCurrent.length > 0) {
-      //set defaut
       if (list.length > 0) {
         listCurrent.map((i, index) => {
           if (list.at(index)) {
@@ -356,6 +355,7 @@ const MigrateWardMapping = () => {
           }
         });
       } else {
+        //set defaut
         listCurrent[0] = {
           ...listCurrent[0],
           quantity: 1,
@@ -394,7 +394,7 @@ const MigrateWardMapping = () => {
       id
     });
     if (resp.success) {
-      setDetail({ ...resp.response });
+      setDetail(resp.response);
     } else {
       toast(resp.response?.message, { type: MSG_TYPES.ERROR });
     }
