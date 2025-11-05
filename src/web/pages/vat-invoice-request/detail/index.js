@@ -27,7 +27,7 @@ import {
 } from 'utils';
 import { useRouter } from 'next/router';
 import RenderInfoInputs from './input';
-import { AddProduct, AddTransaction } from 'components/vat/modal';
+import { AddTransaction } from 'components/vat/modal';
 import { useDispatch, useSelector } from 'react-redux';
 import { taxInvoicesAction } from 'redux/actions';
 import { fieldsProduct, InputFieldProduct } from 'components/vat/input-product';
@@ -256,8 +256,6 @@ const MigrateWardMapping = () => {
   const [isOpenAddTransaction, setIsOpenAddTransaction] = useState(false);
   const [isLoadTransaction, setIsLoadTransaction] = useState(false);
   const [listInvoiceDetail, setListInvoiceDetail] = useState([]);
-
-  const [isOpenAddProduct, setIsOpenAddProduct] = useState(false);
 
   const [productDelete, setProductDelete] = useState(null);
   const [confirmDeleProduct, setConfirmDeleProduct] = useState(false);
@@ -708,12 +706,6 @@ const MigrateWardMapping = () => {
     return true;
   };
 
-  // Thêm Giao sản phẩm thành công
-  const addProductSuccess = async () => {
-    await getDetailInvoice(idInvoice);
-    setIsOpenAddProduct(false);
-  };
-
   // delete Transaction
   const onDeleteProduct = item => {
     const itemCurrent = watch('products').find(i => i.id === item.id);
@@ -1085,16 +1077,6 @@ const MigrateWardMapping = () => {
           setModal={setIsOpenAddTransaction}
           list={listInvoiceDetail}
           onSuccess={() => addTransactionSuccess()}
-          detail={detail}
-        />
-      )}
-
-      {isOpenAddProduct && !products.loading && (
-        <AddProduct
-          open={isOpenAddProduct}
-          setModal={setIsOpenAddProduct}
-          list={products?.list || []}
-          onSuccess={() => addProductSuccess()}
           detail={detail}
         />
       )}
