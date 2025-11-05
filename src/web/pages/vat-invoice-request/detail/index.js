@@ -470,7 +470,7 @@ const MigrateWardMapping = () => {
     } else {
       if (
         !deepEqualArray(detail?.products, productsInfo) ||
-        detail?.products.length != productsInfo.length
+        detail?.products?.length != productsInfo?.length
       ) {
         params = {
           ...params,
