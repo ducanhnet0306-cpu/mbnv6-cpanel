@@ -1,6 +1,7 @@
 import { cdnUrlUpload } from 'utils/cnd-path';
 import { useApi } from './api';
 import { stringify } from 'query-string';
+const version = process.env.NEXT_PUBLIC_VERSION;
 
 // const SEO_LOCAL_API_URL = process.env.SEO_URL + '/v1/seo/';
 // const usePrivateApiLocal = () => useApi(SEO_LOCAL_API_URL, true);
@@ -27,7 +28,7 @@ export const seoTemplateServices = {
 
   getPageInitial: p =>
     usePrivateApi().get(
-      `templates/page-initial?${stringify({ ...p, v: '20250820' })}`
+      `templates/page-initial?${stringify({ ...p, v: version })}`
     )
   // editSeo: p => {
   //   return new Promise(
