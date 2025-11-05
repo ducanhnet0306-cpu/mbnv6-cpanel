@@ -25,7 +25,7 @@ const RenderInfoInputs = ({
   getStatusInfoInvoice,
   isDisableAll = false,
   onlyInput = false,
-  renderTransaction
+  renderProducts
 }) => {
   return (
     <Box
@@ -167,7 +167,7 @@ const RenderInfoInputs = ({
         </Stack>
       </Stack>
 
-      {renderTransaction && renderTransaction()}
+      {renderProducts && renderProducts()}
     </Box>
   );
 };

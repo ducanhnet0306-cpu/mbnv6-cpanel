@@ -170,13 +170,12 @@ const InfoTaxInvoice = [
   {
     label: 'Tiền sau thuế',
     field: 'amount',
-    is_disable: false,
+    is_disable: true,
     required: true,
     type: 'number',
     isMoney: true,
     max_length: 150,
-    width: '40%',
-    isCalculator: true
+    width: '40%'
   }
 ];
 
@@ -297,6 +296,10 @@ const MigrateWardMapping = () => {
   );
 
   useEffect(() => {
+    getListProductDefault();
+  }, []);
+
+  useEffect(() => {
     if (id != idInvoice) {
       setIdInvoice(id);
       getDetailInvoice(id);
@@ -309,13 +312,8 @@ const MigrateWardMapping = () => {
       delete detailTemp?.invoice_request_info;
       delete detailTemp?.trans;
       delete detailTemp?.invoice_info;
-      const productsCustom =
-        detail?.products?.length > 0
-          ? detail?.products?.map(i => ({
-              ...i,
-              unit_price: formatMoneyExactlyComma(i?.unit_price) || ''
-            }))
-          : [];
+
+      const productsCustom = productCustomCheck(detail?.products);
 
       const params = {
         ...detailTemp,
@@ -342,12 +340,51 @@ const MigrateWardMapping = () => {
     }
   }, [detail]);
 
+  /**
+   *
+   * @param {*} list <0 set giá trị default: quantity: 1, unit_price: taxable_amount
+   * @returns
+   */
+  const productCustomCheck = (list = []) => {
+    let listCurrent = products?.list;
+    if (listCurrent.length > 0) {
+      //set defaut
+      if (list.length > 0) {
+        listCurrent.map((i, index) => {
+          if (list.at(index)) {
+            listCurrent[index] = {
+              ...list[index]
+            };
+          }
+        });
+      } else {
+        listCurrent[0] = {
+          ...listCurrent[0],
+          quantity: 1,
+          unit_price: detail?.invoice_request_info?.taxable_amount || 0
+        };
+      }
+    }
+    const productsCustom = listCurrent?.map(i => ({
+      ...i,
+      unit_price: formatMoneyExactlyComma(i?.unit_price) || ''
+    }));
+
+    return productsCustom;
+  };
+
   const getStatusInfoInvoice = useMemo(() => {
     return (
       processStatuses.find(i => i.value == detail?.invoice_info?.status)
         ?.label || 'Chưa xác định'
     );
   }, [detail]);
+
+  const getListProductDefault = () => {
+    if (products?.list?.length <= 0) {
+      dispatch(taxInvoicesAction.getProducts.request());
+    }
+  };
 
   /**
    *
@@ -359,7 +396,7 @@ const MigrateWardMapping = () => {
       id
     });
     if (resp.success) {
-      setDetail(resp.response);
+      setDetail({ ...resp.response });
     } else {
       toast(resp.response?.message, { type: MSG_TYPES.ERROR });
     }
@@ -391,7 +428,7 @@ const MigrateWardMapping = () => {
       tax_id: [detail.id]
     };
 
-    //Thông tin yêu cầu xuất hóa đơn
+    //Thông tin hóa đơn
     const taxInfor = {
       tax_code: values.tax_code ?? '',
       company: values.company ?? '',
@@ -417,18 +454,34 @@ const MigrateWardMapping = () => {
 
     //Thông tin sản phẩm
 
-    const productsInfo = values.products.map(i => ({
+    const productValues = values.products.filter(
+      i => i.unit_price && i.quantity
+    );
+
+    const productsInfo = productValues.map(i => ({
       ...i,
       unit_price: +formatMoneyToNumber(i.unit_price) ?? ''
     }));
 
-    if (!deepEqualArray(detail?.products, productsInfo)) {
+    if (detail?.products?.length <= 0) {
       params = {
         ...params,
         is_products: true,
         products: productsInfo
       };
+    } else {
+      if (
+        !deepEqualArray(detail?.products, productsInfo) ||
+        detail?.products.length != productsInfo.length
+      ) {
+        params = {
+          ...params,
+          is_products: true,
+          products: productsInfo
+        };
+      }
     }
+
     const resp = await taxInvoicesServices.updateDetailInvoice(params);
     if (resp.success) {
       toast(resp.response?.message, { type: MSG_TYPES.SUCCESS });
@@ -525,26 +578,18 @@ const MigrateWardMapping = () => {
    */
   const updateValuesCalculator = (item, valueLast) => {
     const values = getValues();
-    const { taxable_amount, tax_rate } = values;
-    //Trước thuế
-    const taxableAmountNum = +formatMoneyToNumber(taxable_amount);
-    //Thuế
-    const taxRateNum = +tax_rate;
+    const { amount } = values;
+    // Tiền sau thuế
+    const amountNum = +formatMoneyToNumber(amount);
     const valueLastNum = +formatMoneyToNumber(valueLast);
+
     switch (item.field) {
       // Thay đổi Thuế
       case 'tax_rate': {
-        const taxAmountNew = (taxableAmountNum * valueLastNum) / 100;
-        const amountNew = +taxableAmountNum + +taxAmountNew;
-        setValue('tax_amount', formatMoneyExactlyComma(taxAmountNew));
-        setValue('amount', formatMoneyExactlyComma(amountNew));
-        break;
-      }
-      // Thay đổi Tiền sau thuế
-      case 'amount': {
-        const taxableAmountNew = valueLastNum / (1 + taxRateNum / 100);
-        const taxAmountNew = valueLastNum - taxableAmountNew;
-        setValue('taxable_amount', formatMoneyExactlyComma(taxableAmountNew));
+        const taxableAmountNew = +amountNum / (1 + valueLastNum / 100);
+        const taxableAmountFloor = Math.round(taxableAmountNew);
+        const taxAmountNew = amountNum - taxableAmountFloor;
+        setValue('taxable_amount', formatMoneyExactlyComma(taxableAmountFloor));
         setValue('tax_amount', formatMoneyExactlyComma(taxAmountNew));
         break;
       }
@@ -661,13 +706,6 @@ const MigrateWardMapping = () => {
       }
     }
     return true;
-  };
-
-  const onAddProductSuccess = async () => {
-    if (products?.list?.length <= 0) {
-      dispatch(taxInvoicesAction.getProducts.request());
-    }
-    setIsOpenAddProduct(true);
   };
 
   // Thêm Giao sản phẩm thành công
@@ -820,11 +858,16 @@ const MigrateWardMapping = () => {
       minWidth: 100,
       width: 100,
       render: (row, index) => {
+        const disabled =
+          detail?.products?.length <= 0 && index == 0
+            ? true
+            : !detail?.products?.at(index);
+
         return (
           <IconButton
             aria-label="delete"
             onClick={() => onDeleteProduct(row)}
-            disabled={hadExport}
+            disabled={hadExport || disabled}
           >
             <DeleteIcon />
           </IconButton>
@@ -835,7 +878,7 @@ const MigrateWardMapping = () => {
 
   const renderTransactionInfo = () => {
     return (
-      <Box fullWidth align="left" cssBox="margin-top: 24px; padding: 10px;">
+      <Box fullWidth align="left">
         <Stack
           direction="row"
           spacing={2}
@@ -859,7 +902,7 @@ const MigrateWardMapping = () => {
         </Stack>
 
         {detail?.trans?.length > 0 && (
-          <Stack sx={{ maxHeight: '300px', overflow: 'auto' }}>
+          <Stack sx={{ overflow: 'auto' }}>
             <SimpleTable
               columns={columnsTransaction}
               rows={detail?.trans}
@@ -875,7 +918,7 @@ const MigrateWardMapping = () => {
 
   const renderProducts = () => {
     return (
-      <Box fullWidth align="left">
+      <Box fullWidth align="left" cssBox="margin-top: 24px; padding: 10px;">
         <Stack
           direction="row"
           spacing={2}
@@ -886,30 +929,18 @@ const MigrateWardMapping = () => {
           }}
         >
           <Typography variant="h6" sx={{ fontWeight: 'bold' }}>
-            Thêm sản phẩm
+            Thông tin sản phẩm
           </Typography>
-          <Button
-            variant="text"
-            onClick={onAddProductSuccess}
-            disabled={hadExport || products?.loading}
-          >
-            <AddIcon />
-          </Button>
         </Stack>
-
-        {detail?.products?.length > 0 ? (
-          <Stack sx={{ maxHeight: '300px', overflow: 'auto' }}>
-            <SimpleTable
-              columns={columnsProduct}
-              rows={detail?.products}
-              page={0}
-              count={3}
-              total={30}
-            />
-          </Stack>
-        ) : (
-          <Typography variant="subtitle1">Không có sản phẩm nào</Typography>
-        )}
+        <Stack sx={{ overflow: 'auto' }}>
+          <SimpleTable
+            columns={columnsProduct}
+            rows={watch('products')}
+            page={0}
+            count={3}
+            total={30}
+          />
+        </Stack>
       </Box>
     );
   };
@@ -930,16 +961,17 @@ const MigrateWardMapping = () => {
               getStatusInfoInvoice={getStatusInfoInvoice}
             />
             <RenderInfoInputs
-              title="Thông tin yêu cầu xuất hóa đơn"
+              title="Thông tin hóa đơn"
               inputs={InfoTaxInvoice}
               key="info-vat"
               control={control}
               onChangeInput={onChangeInput}
               getStatusInfoInvoice={getStatusInfoInvoice}
               isDisableAll={hadExport}
-              renderTransaction={renderTransactionInfo}
+              renderProducts={renderProducts}
             />
-            {renderProducts()}
+
+            {renderTransactionInfo()}
             <RenderInfoInputs
               title="Thông tin hóa đơn"
               inputs={InfoInvoice}
