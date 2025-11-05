@@ -348,7 +348,7 @@ const MigrateWardMapping = () => {
       let listCurrent = products?.list || [];
 
       if (listCurrent.length > 0) {
-        if (list.length > 0) {
+        if (list?.length > 0) {
           listCurrent = listCurrent.map((item, index) =>
             list[index] ? { ...list[index] } : item
           );
