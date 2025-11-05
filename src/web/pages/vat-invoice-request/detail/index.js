@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Stack, Typography, Button, TextField } from '@mui/material';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
 import { useIsMobile } from 'hooks';
@@ -336,40 +336,40 @@ const MigrateWardMapping = () => {
           : null
       );
     }
-  }, [detail]);
+  }, [detail, products]);
 
   /**
    *
    * @param {*} list <0 set giá trị default: quantity: 1, unit_price: taxable_amount
    * @returns
    */
-  const productCustomCheck = (list = []) => {
-    let listCurrent = products?.list;
-    if (listCurrent.length > 0) {
-      if (list.length > 0) {
-        listCurrent.map((i, index) => {
-          if (list.at(index)) {
-            listCurrent[index] = {
-              ...list[index]
-            };
-          }
-        });
-      } else {
-        //set defaut
-        listCurrent[0] = {
-          ...listCurrent[0],
-          quantity: 1,
-          unit_price: detail?.invoice_request_info?.taxable_amount || 0
-        };
-      }
-    }
-    const productsCustom = listCurrent?.map(i => ({
-      ...i,
-      unit_price: formatMoneyExactlyComma(i?.unit_price) || ''
-    }));
+  const productCustomCheck = useCallback(
+    list => {
+      let listCurrent = products?.list || [];
 
-    return productsCustom;
-  };
+      if (listCurrent.length > 0) {
+        if (list?.length > 0) {
+          listCurrent = listCurrent.map((item, index) =>
+            list[index] ? { ...list[index] } : item
+          );
+        } else {
+          listCurrent[0] = {
+            ...listCurrent[0],
+            quantity: 1,
+            unit_price: detail?.invoice_request_info?.taxable_amount || 0
+          };
+        }
+      }
+
+      const productsCustom = listCurrent?.map(i => ({
+        ...i,
+        unit_price: formatMoneyExactlyComma(i?.unit_price) || ''
+      }));
+
+      return productsCustom;
+    },
+    [detail, products]
+  );
 
   const getStatusInfoInvoice = useMemo(() => {
     return (
@@ -470,7 +470,7 @@ const MigrateWardMapping = () => {
     } else {
       if (
         !deepEqualArray(detail?.products, productsInfo) ||
-        detail?.products.length != productsInfo.length
+        detail?.products?.length != productsInfo?.length
       ) {
         params = {
           ...params,
