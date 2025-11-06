@@ -32,7 +32,7 @@ import {
   isDateValid,
   MSG_TYPES,
   RewardCouponLaterStatus,
-  websites
+  websitesV3
 } from 'utils';
 import { parse } from 'query-string';
 import {
@@ -94,7 +94,7 @@ const schema = yup
   .required();
 
 const formDefaultValues = {
-  site_id: websites[0].value,
+  site_id: websitesV3[0].value,
   name: '',
   rule_amounts: [],
   rule_invoice_types: [],
@@ -993,7 +993,7 @@ const RewardRule = ({ isAdd }) => {
                     label="Website"
                     disabled={!isAdd}
                   >
-                    {websites.map(item => (
+                    {websitesV3.map(item => (
                       <MenuItem key={item.value} value={item.value}>
                         {item.label}
                       </MenuItem>

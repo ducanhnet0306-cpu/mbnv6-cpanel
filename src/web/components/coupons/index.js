@@ -170,11 +170,14 @@ const Coupon = ({ isAdd }) => {
 
   // Thông tin chương trình thưởng, loại mã thưởng, quy định.
   useEffect(() => {
-    getRewards();
     getRewardTypes();
-    getRewardRules();
     getInvoiceTypes();
   }, []);
+
+  useEffect(() => {
+    getRewardsBySite();
+    getRewardRulesBySite();
+  }, [watch('site_id')]);
 
   // Lấy id từ route.
   useEffect(() => {
@@ -285,17 +288,6 @@ const Coupon = ({ isAdd }) => {
     }
   }, [watch('reward_rule_id'), rewardRules]);
 
-  const getRewardRules = async () => {
-    const { response, success } = await couponServices.getRewardRules();
-    if (unmounted === false) {
-      if (success) {
-        setRewardRules(response);
-      } else {
-        toast.error(response.message || 'Không lấy được thông tin Quy định');
-      }
-    }
-  };
-
   const getRewardTypes = async () => {
     const { response, success } = await couponServices.getRewardTypes();
     if (unmounted === false) {
@@ -309,14 +301,31 @@ const Coupon = ({ isAdd }) => {
     }
   };
 
-  const getRewards = async () => {
-    const { response, success } = await couponServices.getRewards();
+  const getRewardsBySite = async () => {
+    const params = { site_id: watch('site_id') };
+    const { response, success } = await couponServices.getRewardsBySite(params);
     if (unmounted === false) {
       if (success) {
         setRewards(response);
       } else {
         toast.error(
           response.message || 'Không lấy được thông tin Chương trình thưởng'
+        );
+      }
+    }
+  };
+
+  const getRewardRulesBySite = async () => {
+    const params = { site_id: watch('site_id') };
+    const { response, success } = await couponServices.getRewardRulesBySite(
+      params
+    );
+    if (unmounted === false) {
+      if (success) {
+        setRewardRules(response);
+      } else {
+        toast.error(
+          response.message || 'Không lấy được thông tin Quy tắc thưởng'
         );
       }
     }
@@ -362,7 +371,7 @@ const Coupon = ({ isAdd }) => {
     if (isAdd) {
       return !isDirty;
     } else {
-      return true; // getCouponError || (!getCouponError && !isDirty);
+      return true;
     }
   };
 
@@ -431,6 +440,28 @@ const Coupon = ({ isAdd }) => {
               sx={defaultSx}
               disabled={!isAdd}
             >
+              <InputLabel id="site_id_label">Website</InputLabel>
+              <Controller
+                name="site_id"
+                control={control}
+                render={({ field }) => (
+                  <Select {...field} labelId="site_id_label" label="Website">
+                    {siteIds.map(item => (
+                      <MenuItem key={item.value} value={item.value}>
+                        {item.label}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                )}
+              />
+            </FormControl>
+
+            <FormControl
+              fullWidth
+              size={defaultSize}
+              sx={defaultSx}
+              disabled={!isAdd}
+            >
               <InputLabel id="reward_id_label">Chương trình thưởng</InputLabel>
               <Controller
                 name="reward_id"
@@ -478,28 +509,6 @@ const Coupon = ({ isAdd }) => {
                     {rewardRules.map(item => (
                       <MenuItem key={item.id} value={item.id}>
                         {item.name}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                )}
-              />
-            </FormControl>
-
-            <FormControl
-              fullWidth
-              size={defaultSize}
-              sx={defaultSx}
-              disabled={!isAdd}
-            >
-              <InputLabel id="site_id_label">Website</InputLabel>
-              <Controller
-                name="site_id"
-                control={control}
-                render={({ field }) => (
-                  <Select {...field} labelId="site_id_label" label="Website">
-                    {siteIds.map(item => (
-                      <MenuItem key={item.value} value={item.value}>
-                        {item.label}
                       </MenuItem>
                     ))}
                   </Select>
