@@ -20,7 +20,7 @@ import { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
-import { rewardRuleAction } from 'redux/actions';
+import { categoryAction, rewardRuleAction } from 'redux/actions';
 import { resources } from 'resources';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
@@ -130,6 +130,7 @@ const RewardRule = ({ isAdd }) => {
   const dispatch = useDispatch();
 
   const { getCategoryConfig } = useSelector(state => state.seo);
+  const { getCategoriesByParentId } = useSelector(state => state.category);
 
   const {
     modifyRewardRule: { loading, message: modifyRewardRuleMessage },
@@ -201,8 +202,22 @@ const RewardRule = ({ isAdd }) => {
     getPaygates();
     getRewardTypes();
     getInvoiceTypes();
-    getServices();
   }, []);
+
+  useEffect(() => {
+    getServicesBySite();
+  }, [watch('site_id')]);
+
+  useEffect(() => {
+    setParentGroup([]);
+    setChildrenChoice([]);
+    setCategoryConfig({});
+    if (watch('site_id') !== 3) {
+      dispatch(seoAction.getCategoryConfig.request());
+    } else {
+      dispatch(categoryAction.getCategoriesByParentId.request({ id: 3 }));
+    }
+  }, [watch('site_id')]);
 
   // Reset form nếu lấy được data.
   useEffect(() => {
@@ -219,12 +234,18 @@ const RewardRule = ({ isAdd }) => {
     let categoryConfigTemp;
     let parentGroup = [];
     let childrenChoice = [];
-    if (getCategoryConfig?.result) {
-      categoryConfigTemp = getCategoryConfig.result;
-      delete categoryConfigTemp[Object.keys(categoryConfigTemp)[0]];
-      setCategoryConfig(categoryConfigTemp);
-      Object.entries(categoryConfigTemp).forEach(([key, value]) => {
-        if (value.parent == 0) {
+    const dataSource =
+      watch('site_id') === 3
+        ? getCategoriesByParentId?.results?.items
+        : getCategoryConfig.result;
+    if (dataSource) {
+      delete dataSource[Object.keys(dataSource)[0]];
+      setCategoryConfig(dataSource);
+      Object.entries(dataSource).forEach(([key, value]) => {
+        if (
+          value.parent == 0 ||
+          (watch('site_id') === 3 && value.parent_id === 3)
+        ) {
           parentGroup.push(value);
         }
         if (
@@ -234,10 +255,11 @@ const RewardRule = ({ isAdd }) => {
           childrenChoice.push(value);
         }
       });
+
       setParentGroup(parentGroup);
       setChildrenChoice(childrenChoice);
     }
-  }, [getCategoryConfig]);
+  }, [getCategoryConfig, getCategoriesByParentId, watch('site_id')]);
 
   // Thông báo lấy data.
   useEffect(() => {
@@ -324,10 +346,10 @@ const RewardRule = ({ isAdd }) => {
     }
   };
 
-  const getServices = async () => {
-    const paramGetService = { v: 20240402 };
-    const { response, success } = await serviceServices.getServices(
-      paramGetService
+  const getServicesBySite = async () => {
+    const params = { site_id: watch('site_id') };
+    const { response, success } = await serviceServices.getServicesBySite(
+      params
     );
     if (unmounted === false) {
       if (success) {

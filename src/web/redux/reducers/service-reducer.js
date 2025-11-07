@@ -1,5 +1,5 @@
 import { serviceAction } from 'redux/actions';
-import { DEFAULT_MSG, MSG_TYPES } from 'utils';
+import { DEFAULT_MSG } from 'utils';
 
 const initialState = {
   loading: false,
@@ -10,7 +10,8 @@ const initialState = {
     loading: false,
     message: { ...DEFAULT_MSG }
   },
-  allServices: []
+  allServices: [],
+  getServicesBySite: []
 };
 
 export default function serviceReducer(state = initialState, action) {
@@ -55,6 +56,25 @@ export default function serviceReducer(state = initialState, action) {
     case serviceAction.getAllServices.SUCCESS: {
       return { ...state, allServices: resp || [] };
     }
+
+    //get service by site
+    case serviceAction.getServicesBySite.REQUEST:
+      return {
+        ...state,
+        getServicesBySite: []
+      };
+
+    case serviceAction.getServicesBySite.SUCCESS:
+      return {
+        ...state,
+        getServicesBySite: resp
+      };
+
+    case serviceAction.getServicesBySite.FAILURE:
+      return {
+        ...state,
+        getServicesBySite: []
+      };
 
     // CLEAR MESSAGE.
     case serviceAction.CLEAR_GET_SERVICES_MESSAGE:
