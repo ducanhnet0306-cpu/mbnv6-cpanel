@@ -349,7 +349,7 @@ const GetTransactions = () => {
         vat: { ...resp.response }
       });
     } else {
-      setVatInfo({ item: {}, vat: {} });
+      setVatInfo({ item, vat: {} });
     }
     return { success: resp.success, response: result };
   };
