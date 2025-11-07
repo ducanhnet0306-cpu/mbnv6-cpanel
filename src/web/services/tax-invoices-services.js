@@ -2,7 +2,9 @@ import { stringify } from 'query-string';
 import { useApi } from './api';
 
 const TAX_INVOICE_API_URL = process.env.MBNV6_API_URL + '/wallet/v1/cpanel/';
+const WALLET_API_URL = process.env.MBNV6_API_URL + '/wallet/v1/';
 const useTaxInvoicePrivateApi = () => useApi(TAX_INVOICE_API_URL, true);
+const useWalletPrivateApi = () => useApi(WALLET_API_URL, true);
 
 export const taxInvoicesServices = {
   getList: p =>
@@ -48,5 +50,10 @@ export const taxInvoicesServices = {
   deleteProduct: p =>
     useTaxInvoicePrivateApi().delete(`tax-invoices/tax_products`, p),
   releaseInvoice: p =>
-    useTaxInvoicePrivateApi().put(`tax-invoices/issue_tax_invoice`, p)
+    useTaxInvoicePrivateApi().put(`tax-invoices/issue_tax_invoice`, p),
+  //trans
+  getVatByUser: p => useWalletPrivateApi().get(`user-taxes?${stringify(p)}`),
+  updateVatByUser: p => useWalletPrivateApi().put(`user-taxes`, p),
+  exportInvoicesVAT: p =>
+    useTaxInvoicePrivateApi().post(`tax-invoices/vat-export`, p)
 };

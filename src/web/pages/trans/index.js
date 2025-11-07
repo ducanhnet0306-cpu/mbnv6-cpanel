@@ -35,7 +35,8 @@ import {
   defaultDateTimeFormat,
   parseHashLocation,
   copyToClipboard,
-  websitesV2
+  websitesV2,
+  MSG_TYPES
 } from 'utils';
 import { toast } from 'react-toastify';
 import GetTransaction from './details';
@@ -47,6 +48,8 @@ import { useIsMobile } from 'hooks';
 import Head from 'next/head';
 import { thirtyDaysAgo } from 'components/common/date-filter/date';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
+import { taxInvoicesServices } from 'services';
+import { ModalInfoVATUser } from 'components/vat/modal';
 
 const defaultLimit = 20;
 
@@ -169,6 +172,8 @@ const GetTransactions = () => {
   const [rangeDate, setRangeDate] = useState(defaultRangeDate);
 
   const [paygates, setPaygates] = useState([]);
+  const [openVAT, setOpenVAT] = useState(false);
+  const [vatInfo, setVatInfo] = useState({ item: {}, vat: {} });
 
   // clear message getTransactions
   useEffect(() => {
@@ -323,6 +328,30 @@ const GetTransactions = () => {
   const onCopy = item => {
     copyToClipboard(item);
     toast.success('Copy thành công!');
+  };
+
+  const handleOpenVAT = async item => {
+    await getInfoVatByUser(item);
+    setOpenVAT(true);
+  };
+
+  // Lấy thông tin xuất hóa đơn
+  const getInfoVatByUser = async item => {
+    const { user_id } = item;
+    let result = {};
+    const resp = await taxInvoicesServices.getVatByUser({
+      request_user_id: user_id
+    });
+    if (resp.success) {
+      result = resp.response;
+      setVatInfo({
+        item,
+        vat: { ...resp.response }
+      });
+    } else {
+      setVatInfo({ item: {}, vat: {} });
+    }
+    return { success: resp.success, response: result };
   };
 
   const RenderPayment = ({ item }) => {
@@ -801,12 +830,26 @@ const GetTransactions = () => {
             `}
         renderContent={() =>
           openModal ? (
-            <GetTransaction isOpen={openModal} id={detailById} />
+            <GetTransaction
+              isOpen={openModal}
+              id={detailById}
+              handleOpenVAT={handleOpenVAT}
+            />
           ) : (
             <></>
           )
         }
       />
+
+      {openVAT && (
+        <ModalInfoVATUser
+          open={openVAT}
+          vatInfo={vatInfo}
+          setModal={setOpenVAT}
+          getInfoVatByUser={getInfoVatByUser}
+          setOpenModalDetail={setOpenModal}
+        />
+      )}
     </Page>
   );
 };

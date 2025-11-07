@@ -1,11 +1,13 @@
 import V2Dialog from 'components/v2/common/dialog';
 import React, { useState } from 'react';
-import { Checkbox, FormControlLabel, Typography } from '@mui/material';
+import { Checkbox, FormControlLabel, Stack, Typography } from '@mui/material';
 import { Box } from 'components/layout/common';
-import { SimpleTable } from 'components/common';
+import { CustomButton, SimpleTable } from 'components/common';
 import { toast } from 'react-toastify';
 import { CellTypes, defaultDateFormat, formatDateTime, MSG_TYPES } from 'utils';
 import { taxInvoicesServices } from 'services';
+import InfoVatUser from './info-user';
+import { deepEqualObject } from 'utils/object';
 
 const columnDefault = [
   { label: 'Mã giao dịch', id: 'code', minWidth: 50 },
@@ -132,6 +134,95 @@ export const AddTransaction = ({ open, setModal, list, onSuccess, detail }) => {
          }
         `}
       loadingButton={loading}
+    />
+  );
+};
+
+export const ModalInfoVATUser = ({
+  open,
+  vatInfo,
+  setModal,
+  getInfoVatByUser,
+  setOpenModalDetail
+}) => {
+  const [loading, setLoading] = useState();
+
+  const handleUpdateVATInfo = async values => {
+    setLoading(true);
+    const isDeepEqual = deepEqualObject(values, vatInfo?.vat);
+    const { item } = vatInfo;
+    //  Cập nhật thông tin
+    if (!isDeepEqual) {
+      const resp = await taxInvoicesServices.updateVatByUser({
+        request_user_id: item.user_id,
+        ...values
+      });
+      if (resp.success) {
+        const { success, response } = await getInfoVatByUser(item);
+        if (success) {
+          await exportVAT(response);
+        }
+      } else {
+        toast(resp.response?.message, { type: MSG_TYPES.ERROR });
+      }
+    } else {
+      await exportVAT(vatInfo.vat);
+    }
+    setLoading(false);
+  };
+
+  const exportVAT = async data => {
+    const params = {
+      user_tax_id: data.id,
+      trans_id: [vatInfo.item.id]
+    };
+    const resp = await taxInvoicesServices.exportInvoicesVAT(params);
+    if (resp.success) {
+      toast(resp.response?.message, { type: MSG_TYPES.SUCCESS });
+    } else {
+      toast(resp.response?.message, { type: MSG_TYPES.ERROR });
+    }
+    setModal(false);
+    setOpenModalDetail(false);
+  };
+
+  const renderContent = () => {
+    return (
+      <Box
+        fullWidth
+        align="center"
+        cssBox={'padding: 0px;border-radius:0px;box-shadow:none;'}
+      >
+        <InfoVatUser
+          data={vatInfo?.vat || {}}
+          handleUpdate={handleUpdateVATInfo}
+          nonAction={true}
+          form="vat-trans"
+        />
+      </Box>
+    );
+  };
+  return (
+    <V2Dialog
+      open={open}
+      setModal={setModal}
+      title="Thông tin xuất hóa đơn GTGT"
+      typeScroll={'paper'}
+      renderContent={renderContent()}
+      width="560"
+      height="530"
+      renderAction={
+        <Stack sx={{ width: '100%' }}>
+          <CustomButton
+            content="Xác nhận yêu cầu xuất hoá đơn"
+            type="submit"
+            form="vat-trans"
+            sx={{ width: '100%' }}
+            disabled={loading}
+          />
+        </Stack>
+      }
+      cssContent={`padding: 0 !important;`}
     />
   );
 };
