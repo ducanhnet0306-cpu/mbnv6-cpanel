@@ -32,7 +32,8 @@ const V2Dialog = ({
   theme,
   fullScreen,
   height,
-  loadingButton
+  loadingButton,
+  cssContent
 }) => {
   const isMobile = useIsMobile();
 
@@ -91,7 +92,7 @@ const V2Dialog = ({
 
   const renderDialogContent = () => {
     return (
-      <WrapperDialogContent padding={padding}>
+      <WrapperDialogContent padding={padding} cssContent={cssContent}>
         {renderContent}
       </WrapperDialogContent>
     );
@@ -148,7 +149,8 @@ V2Dialog.propTypes = {
   heightFooterButton: PropTypes.number,
   fullScreen: PropTypes.bool,
   height: PropTypes.string,
-  loadingButton: PropTypes.bool
+  loadingButton: PropTypes.bool,
+  cssContent: PropTypes.string
 };
 
 V2Dialog.defaultProps = {
@@ -160,7 +162,8 @@ V2Dialog.defaultProps = {
   onClick: () => void 0,
   heightFooterButton: 40,
   fullScreen: false,
-  loadingButton: false
+  loadingButton: false,
+  cssContent: ''
 };
 
 export default V2Dialog;

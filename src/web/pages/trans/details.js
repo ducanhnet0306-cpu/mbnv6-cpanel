@@ -1,5 +1,12 @@
 import { useEffect } from 'react';
-import { Paper, Stack, Table, TableContainer } from '@mui/material';
+import {
+  Paper,
+  Stack,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer
+} from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { MainContent } from 'components/layout/common';
 import { paygateAction, transAction } from 'redux/actions';
@@ -7,8 +14,12 @@ import { toast } from 'react-toastify';
 import { formatCurrency, formatDateTime } from 'utils';
 import { getTranTypes } from 'utils/util';
 import RowDetailTrans from 'components/trans/row-detail';
+import { CustomButton } from 'components/common';
 
-const GetTransaction = ({ isOpen = false, id = 0 }) => {
+//Chờ yêu cầu
+const InvoiceWaitingRequest = 7;
+
+const GetTransaction = ({ isOpen = false, id = 0, handleOpenVAT }) => {
   const dispatch = useDispatch();
 
   const {
@@ -138,6 +149,34 @@ const GetTransaction = ({ isOpen = false, id = 0 }) => {
                   <TableContainer component={Paper}>
                     <Table>
                       <RowDetailTrans items={creates} isBody={true} />
+                    </Table>
+                  </TableContainer>
+                </Stack>
+
+                <Stack>
+                  <TableContainer component={Paper}>
+                    <Table>
+                      <TableBody>
+                        <TableCell align="let" sx={{ verticalAlign: 'top' }}>
+                          Trạng thái xuất hóa đơn
+                        </TableCell>
+                        <TableCell align="right" sx={{ paddingLeft: '0px' }}>
+                          <Stack gap={2}>
+                            <span> {result?.invoice_status_display || ''}</span>
+                            <Stack alignItems="flex-end">
+                              <CustomButton
+                                content="Xuất hóa đơn"
+                                onClick={() => handleOpenVAT({ ...result })}
+                                sx={{ width: 115 }}
+                                disabled={
+                                  result?.invoice_status !=
+                                  InvoiceWaitingRequest
+                                }
+                              />
+                            </Stack>
+                          </Stack>
+                        </TableCell>
+                      </TableBody>
                     </Table>
                   </TableContainer>
                 </Stack>

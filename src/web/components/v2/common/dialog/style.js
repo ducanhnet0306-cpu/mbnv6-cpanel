@@ -75,4 +75,5 @@ export const WrapperDialogContent = styled(DialogContent)`
   padding: ${props => (props.padding ? props.padding : '16px 16px 20px')};
   padding-top: 16px !important;
   padding-bottom: 16px;
+  ${props => props.cssContent && props.cssContent}
 `;

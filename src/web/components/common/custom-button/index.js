@@ -17,7 +17,8 @@ function CustomButton({
   hidden,
   loading,
   minHeight,
-  endIcon
+  endIcon,
+  form
 }) {
   let { theme: buttonTheme, icon: themeIcon } = getButtonTheme(
     theme,
@@ -32,16 +33,36 @@ function CustomButton({
           {content}
         </LoadingButton>
       ) : (
-        <Button
-          sx={sx}
-          type={type}
-          onClick={onClick}
-          disabled={disabled}
-          style={hidden ? { display: 'none' } : { minHeight: minHeight }}
-          endIcon={endIcon}
-        >
-          {showOnlyStartIcon && themeIcon !== undefined ? themeIcon : content}
-        </Button>
+        <>
+          {form ? (
+            <Button
+              sx={sx}
+              type={type}
+              onClick={onClick}
+              disabled={disabled}
+              style={hidden ? { display: 'none' } : { minHeight: minHeight }}
+              endIcon={endIcon}
+              form={form}
+            >
+              {showOnlyStartIcon && themeIcon !== undefined
+                ? themeIcon
+                : content}
+            </Button>
+          ) : (
+            <Button
+              sx={sx}
+              type={type}
+              onClick={onClick}
+              disabled={disabled}
+              style={hidden ? { display: 'none' } : { minHeight: minHeight }}
+              endIcon={endIcon}
+            >
+              {showOnlyStartIcon && themeIcon !== undefined
+                ? themeIcon
+                : content}
+            </Button>
+          )}
+        </>
       )}
     </ThemeProvider>
   );
@@ -60,7 +81,8 @@ CustomButton.propTypes = {
   height: PropTypes.number,
   minHeight: PropTypes.number,
   hidden: PropTypes.bool,
-  loading: PropTypes.bool
+  loading: PropTypes.bool,
+  form: PropTypes.string
 };
 
 CustomButton.defaultProps = {
@@ -76,7 +98,8 @@ CustomButton.defaultProps = {
   height: 0,
   minHeight: 34,
   hidden: false,
-  loading: false
+  loading: false,
+  form: ''
 };
 export default CustomButton;
 

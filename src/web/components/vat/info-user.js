@@ -82,7 +82,7 @@ const defaultValues = {
   invoice_purpose: ''
 };
 
-const InfoVatUser = ({ data, handleUpdate }) => {
+const InfoVatUser = ({ data, handleUpdate, nonAction = false, form = '' }) => {
   const {
     setValue,
     getValues,
@@ -120,7 +120,7 @@ const InfoVatUser = ({ data, handleUpdate }) => {
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} id="vat-info">
+    <form onSubmit={handleSubmit(onSubmit)} id={form ? form : 'vat-info'}>
       <RenderInfoInputs
         title=""
         inputs={inputVat}
@@ -129,16 +129,17 @@ const InfoVatUser = ({ data, handleUpdate }) => {
         onChangeInput={onChangeInput}
         onlyInput={true}
       />
-
-      <Stack sx={{ padding: '0 16px 16px 16px' }}>
-        <CustomButton
-          content="Cập nhật"
-          type="submit"
-          form="vat-info"
-          sx={{ width: 115 }}
-          disabled={isSubmitting}
-        />
-      </Stack>
+      {!nonAction && (
+        <Stack sx={{ padding: '0 16px 16px 16px' }}>
+          <CustomButton
+            content="Cập nhật"
+            type="submit"
+            form="vat-info"
+            sx={{ width: 115 }}
+            disabled={isSubmitting}
+          />
+        </Stack>
+      )}
     </form>
   );
 };
