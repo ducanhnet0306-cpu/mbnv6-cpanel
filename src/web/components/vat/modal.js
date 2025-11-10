@@ -155,6 +155,7 @@ export const ModalInfoVATUser = ({
     if (!isDeepEqual) {
       const resp = await taxInvoicesServices.updateVatByUser({
         request_user_id: item.user_id,
+        phone: item.user_phone,
         ...values
       });
       if (resp.success) {
