@@ -264,19 +264,16 @@ const Coupon = ({ isAdd }) => {
 
   useEffect(() => {
     if (isAdd) {
-      const { expire_quantity, reward_rule_id } = watch();
-      const rewardRule = rewardRules.find(r => r.id === reward_rule_id);
+      const { expire_quantity } = watch();
 
       if (expire_quantity > 0) {
-        const start_date = rewardRule?.rule_created_from
-          ? new Date(rewardRule.rule_created_from)
-          : new Date();
+        const start_date = new Date();
         const expired_at = endOfDay(addDays(start_date, expire_quantity - 1));
 
         setValue('expired_at', expired_at);
       }
     }
-  }, [watch('expire_quantity'), watch('reward_rule_id'), rewardRules]);
+  }, [watch('expire_quantity'), rewardRules]);
 
   useEffect(() => {
     if (isAdd) {
