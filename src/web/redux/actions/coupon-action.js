@@ -8,6 +8,10 @@ export const couponAction = {
   getCoupons: { ...createRequestTypes('COUPON_GET_COUPONS') },
   getTotalCoupons: { ...createRequestTypes('COUPONS_GET_TOTAL_COUPONS') },
   getRewards: { ...createRequestTypes('COUPON_GET_REWARDS') },
+  getRewardsBySite: { ...createRequestTypes('REWARD_GET_REWARDS_BY_SITE') },
+  getRewardRulesBySite: {
+    ...createRequestTypes('REWARD_GET_REWARD_RULES_BY_SITE')
+  },
   getRewardTypes: { ...createRequestTypes('COUPON_GET_REWARDTYPES') },
   activeCoupon: { ...createRequestTypes('COUPON_ACTIVE') },
   getRewardRules: { ...createRequestTypes('COUPON_GET_REWARD_RULES') },
@@ -25,6 +29,8 @@ export const couponAction = {
         saga.watchGetCoupons,
         saga.watchGetTotalCoupons,
         saga.watchGetRewards,
+        saga.watchGetRewardsBySite,
+        saga.watchGetRewardRulesBySite,
         saga.watchGetRewardTypes,
         saga.watchActiveCoupon,
         saga.watchGetRewardRules,
@@ -46,6 +52,17 @@ export const couponAction = {
 
     *watchGetRewards() {
       yield takeEvery(couponAction.getRewards.REQUEST, getRewards);
+    },
+
+    *watchGetRewardsBySite() {
+      yield takeEvery(couponAction.getRewardsBySite.REQUEST, getRewardsBySite);
+    },
+
+    *watchGetRewardRulesBySite() {
+      yield takeEvery(
+        couponAction.getRewardRulesBySite.REQUEST,
+        getRewardRulesBySite
+      );
     },
 
     *watchGetRewardTypes() {
@@ -86,6 +103,16 @@ const getTotalCoupons = utilAction.bind(
 const getRewards = utilAction.bind(
   couponAction.getRewards,
   couponServices.getRewards
+);
+
+const getRewardsBySite = utilAction.bind(
+  couponAction.getRewardsBySite,
+  couponServices.getRewardsBySite
+);
+
+const getRewardRulesBySite = utilAction.bind(
+  couponAction.getRewardRulesBySite,
+  couponServices.getRewardRulesBySite
 );
 
 const getRewardTypes = utilAction.bind(

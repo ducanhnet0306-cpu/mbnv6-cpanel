@@ -7,6 +7,8 @@ const initialState = {
   getCoupons: { ...apiState },
   getTotalCoupons: { total: 0 },
   getRewards: { ...apiState, rewards: [] },
+  getRewardsBySite: [],
+  getRewardRulesBySite: [],
   getRewardTypes: { ...apiState },
   activeCoupon: { ...apiState },
   getRewardRules: { rewardRules: null, message: { ...DEFAULT_MSG } },
@@ -106,6 +108,44 @@ export default function couponReducer(state = initialState, action) {
         }
       };
     }
+
+    //get reward by site
+    case couponAction.getRewardsBySite.REQUEST:
+      return {
+        ...state,
+        getRewardsBySite: []
+      };
+
+    case couponAction.getRewardsBySite.SUCCESS:
+      return {
+        ...state,
+        getRewardsBySite: resp
+      };
+
+    case couponAction.getRewardsBySite.FAILURE:
+      return {
+        ...state,
+        getRewardsBySite: []
+      };
+
+    //get reward rule by site
+    case couponAction.getRewardRulesBySite.REQUEST:
+      return {
+        ...state,
+        getRewardRulesBySite: []
+      };
+
+    case couponAction.getRewardRulesBySite.SUCCESS:
+      return {
+        ...state,
+        getRewardRulesBySite: resp
+      };
+
+    case couponAction.getRewardRulesBySite.FAILURE:
+      return {
+        ...state,
+        getRewardRulesBySite: []
+      };
 
     // getRewardTypes
     case couponAction.getRewardTypes.REQUEST: {

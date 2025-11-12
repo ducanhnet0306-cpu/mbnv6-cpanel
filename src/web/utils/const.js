@@ -99,6 +99,12 @@ export const websitesV2 = [
   { value: 3, label: 'Vieclam.net' }
 ];
 
+export const websitesV3 = [
+  { label: 'Muaban.net', value: 1 },
+  { label: 'Mogi.vn', value: 2 },
+  { value: 3, label: 'Vieclam.net' }
+];
+
 export const Statuses = [
   { value: '0', label: 'Tất cả' },
   { value: '1', label: 'Hiệu lực' },

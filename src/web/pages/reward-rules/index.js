@@ -21,7 +21,7 @@ import {
 } from 'components/common';
 import {
   Statuses,
-  websites,
+  websitesV3,
   parseHashLocation,
   MSG_TYPES,
   CellTypes
@@ -39,7 +39,7 @@ const BC_data = [{ label: 'Danh sách quy tắc khuyến mãi' }];
 
 const formDefaultValues = {
   name: '',
-  site_id: websites[0].value,
+  site_id: websitesV3[0].value,
   status: 1
 };
 
@@ -279,7 +279,7 @@ const RewardRules = () => {
               <SelectFilter
                 sx={defaultSx}
                 size={defaultSize}
-                dataSource={websites}
+                dataSource={websitesV3}
                 label="Site"
                 onChange={v => setValue('site_id', v)}
                 value={watch('site_id')}
