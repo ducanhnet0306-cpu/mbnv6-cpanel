@@ -17,16 +17,12 @@ import {
 import { Controller, useForm } from 'react-hook-form';
 import { useRouter } from 'next/router';
 import { useSelector, useDispatch } from 'react-redux';
-import { rewardAction, rewardRuleAction } from 'redux/actions';
+import { rewardAction, couponAction } from 'redux/actions';
 import { parse } from 'query-string';
 import { toast } from 'react-toastify';
 import { DatePicker } from '@mui/lab';
-import {
-  MSG_TYPES,
-  isDateValid,
-  defaultDateFormat,
-  defaultDateMask
-} from 'utils';
+import { couponServices } from 'services';
+import { MSG_TYPES, defaultDateFormat, defaultDateMask } from 'utils';
 import { endOfDay, startOfDay } from 'date-fns';
 
 const defaultSize = 'small';
@@ -56,6 +52,8 @@ const Reward = ({ isAdd }) => {
     isAdd ? resources.reward.addPageTitle : resources.reward.updatePageTitle
   );
   const [getRewardError, setGetRewardError] = useState(false);
+  const [rewardRules, setRewardRules] = useState([]);
+  const [unmounted, setUnmounted] = useState(false);
 
   const [rangeDate, setRangeDate] = useState({
     error: false,
@@ -72,31 +70,29 @@ const Reward = ({ isAdd }) => {
     handleSubmit,
     reset,
     setValue,
-    getValues,
     watch,
-    formState: { errors, isDirty }
+    formState: { errors }
   } = useForm({
     defaultValues: formDefaultValues,
     mode: 'onBlur'
   });
 
-  const {
-    loading,
-    message: modifyRewardMessage,
-    id
-  } = useSelector(state => state.reward.modifyReward);
-
-  const {
-    getRewardRulesAll: { rewardRulesAll }
-  } = useSelector(state => state.rewardRule);
+  const { message: modifyRewardMessage } = useSelector(
+    state => state.reward.modifyReward
+  );
 
   const { reward, message: getRewardMessage } = useSelector(
     state => state.reward.getRewardById
   );
 
-  const GetRewardRules = () => {
-    dispatch(rewardRuleAction.getRewardRulesAll.request());
-  };
+  // Clear all when unmount.
+  useEffect(() => {
+    return () => {
+      setUnmounted(true);
+      dispatch(couponAction.clearAllModifyCoupon());
+      dispatch(rewardAction.clearAllModifyReward());
+    };
+  }, []);
 
   useEffect(() => {
     if (location.hash) {
@@ -113,8 +109,8 @@ const Reward = ({ isAdd }) => {
   }, []);
 
   useEffect(() => {
-    GetRewardRules();
-  }, []);
+    getRewardRulesBySite();
+  }, [watch('site_id')]);
 
   useEffect(() => {
     if (reward) {
@@ -157,6 +153,22 @@ const Reward = ({ isAdd }) => {
     setValue('start_date', rangeDate.beginDate);
     setValue('end_date', rangeDate.endDate);
   }, [rangeDate]);
+
+  const getRewardRulesBySite = async () => {
+    const params = { site_id: watch('site_id') };
+    const { response, success } = await couponServices.getRewardRulesBySite(
+      params
+    );
+    if (unmounted === false) {
+      if (success) {
+        setRewardRules(response);
+      } else {
+        toast.error(
+          response.message || 'Không lấy được thông tin Quy tắc thưởng'
+        );
+      }
+    }
+  };
 
   const onSubmit = data => {
     if (isAdd) {
@@ -293,11 +305,11 @@ const Reward = ({ isAdd }) => {
                     label="Quy tắc"
                     sx={defaultSx}
                     size={defaultSize}
-                    value={rewardRulesAll.length > 0 ? value : ''}
+                    value={rewardRules.length > 0 ? value : ''}
                     onChange={onChange}
                   >
                     <MenuItem key={0} value={0}></MenuItem>
-                    {rewardRulesAll.map(item => (
+                    {rewardRules.map(item => (
                       <MenuItem key={item.id} value={item.id}>
                         {item.name}
                       </MenuItem>
