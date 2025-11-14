@@ -263,6 +263,7 @@ const MigrateWardMapping = () => {
 
   const [openConfirmInvoice, setOpenConfirmInvoice] = useState(false);
   const [userId, setUserId] = useState('');
+  const [typeRelease, setTypeRelease] = useState('');
 
   const {
     setValue,
@@ -711,19 +712,35 @@ const MigrateWardMapping = () => {
     setConfirmDeleProduct(false);
   };
 
-  // Phát hành hóa đơn
-  const onConfirmInvoiced = async () => {
+  /**
+   *
+   * @param {*} type
+   * Phát hành hóa đơn
+   * type= 'preview': Xem trước thông tin phát hành
+   */
+  const onConfirmInvoiced = async (type = '') => {
     if (detail.user_id !== +userId) {
       toast('Mã tài khoản chưa đúng', { type: MSG_TYPES.ERROR });
       return;
     }
-    const resp = await taxInvoicesServices.releaseInvoice({
+
+    const params = {
       tax_id: detail.id,
       user_id_confirm: +userId
-    });
+    };
+    if (type == 'preview') {
+      params.preview = true;
+    }
+    const resp = await taxInvoicesServices.releaseInvoice(params);
     if (resp.success) {
-      await getDetailInvoice(idInvoice);
-      toast(resp.response?.message, { type: MSG_TYPES.SUCCESS });
+      if (type == 'preview') {
+        window.open(resp.response?.message, '_blank');
+      } else {
+        await getDetailInvoice(idInvoice);
+        toast(resp.response?.message, { type: MSG_TYPES.SUCCESS });
+      }
+      setUserId('');
+      setTypeRelease('');
       setOpenConfirmInvoice(false);
     } else {
       toast(resp.response?.message, { type: MSG_TYPES.ERROR });
@@ -1033,6 +1050,24 @@ const MigrateWardMapping = () => {
           >
             Kế tiếp
           </Button>
+
+          <Button
+            variant="contained"
+            disabled={isSubmitting}
+            onClick={() => {
+              setTypeRelease('preview');
+              setOpenConfirmInvoice(true);
+            }}
+            sx={{
+              width: 112,
+              backgroundColor: '#D14200',
+              '&:hover': {
+                backgroundColor: '#BB3C01FF'
+              }
+            }}
+          >
+            Xem trước
+          </Button>
         </Stack>
       </Stack>
 
@@ -1102,9 +1137,10 @@ const MigrateWardMapping = () => {
             </Stack>
           }
           open={openConfirmInvoice}
-          onConfirm={() => onConfirmInvoiced()}
+          onConfirm={() => onConfirmInvoiced(typeRelease)}
           onCancel={() => {
             setUserId('');
+            setTypeRelease('');
             setOpenConfirmInvoice(false);
           }}
         />
