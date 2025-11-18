@@ -874,7 +874,7 @@ const MigrateWardMapping = () => {
           }}
         >
           <Typography variant="h6" sx={{ fontWeight: 'bold' }}>
-            Thông tin giao dịch
+            Danh sách giao dịch
           </Typography>
           <Button
             variant="text"
@@ -914,7 +914,7 @@ const MigrateWardMapping = () => {
           }}
         >
           <Typography variant="h6" sx={{ fontWeight: 'bold' }}>
-            Thông tin sản phẩm
+            Chi tiết hóa đơn
           </Typography>
         </Stack>
         <Stack sx={{ overflow: 'auto' }}>
