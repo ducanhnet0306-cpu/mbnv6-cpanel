@@ -67,12 +67,26 @@ const InfoAccount = [
   {
     label: 'Mã tài khoản',
     field: 'user_id',
-    is_disable: true
+    is_disable: true,
+    width: '35%'
   },
   {
     label: 'Số điện thoại',
     field: 'phone',
-    is_disable: true
+    is_disable: true,
+    width: '65%'
+  },
+  {
+    label: 'Mã NVCS',
+    field: 'manage_id',
+    is_disable: true,
+    width: '35%'
+  },
+  {
+    label: 'NVCS',
+    field: 'user_name',
+    is_disable: true,
+    width: '65%'
   }
 ];
 
@@ -265,6 +279,8 @@ const MigrateWardMapping = () => {
   const [userId, setUserId] = useState('');
   const [typeRelease, setTypeRelease] = useState('');
 
+  const { compactCpanels } = useSelector(state => state.user);
+
   const {
     setValue,
     getValues,
@@ -339,6 +355,14 @@ const MigrateWardMapping = () => {
       );
     }
   }, [detail, products]);
+
+  useEffect(() => {
+    if (detail?.id && compactCpanels?.length > 0) {
+      const userName =
+        compactCpanels.find(i => i.id === detail?.manage_id)?.user_name || '';
+      setValue('user_name', userName);
+    }
+  }, [detail, compactCpanels]);
 
   /**
    *
