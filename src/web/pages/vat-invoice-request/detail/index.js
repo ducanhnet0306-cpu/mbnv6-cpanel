@@ -138,7 +138,7 @@ const InfoTaxInvoice = [
     max_length: 150
   },
   {
-    label: 'Mã số ĐVQHNS',
+    label: 'MSĐVCQHVNS',
     field: 'business_registration',
     is_disable: false,
     required: false,

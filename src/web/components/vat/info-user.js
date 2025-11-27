@@ -53,7 +53,7 @@ const inputVat = [
     max_length: 150
   },
   {
-    label: 'Mã số ĐVQHNS',
+    label: 'MSĐVCQHNVS',
     field: 'business_registration',
     is_disable: false,
     required: false,
