@@ -25,8 +25,7 @@ export const inputProduct = {
     label: '',
     field: fieldsProduct.name,
     is_disable: false,
-    required: false,
-    max_length: 500
+    required: false
   },
   [fieldsProduct.unit_name]: {
     label: '',
