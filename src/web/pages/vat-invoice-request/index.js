@@ -29,23 +29,13 @@ import { stringify } from 'query-string';
 import styled from 'styled-components';
 import { V2Page } from 'components/v2/layout';
 
-const IDENTITY_API_URL = process.env.MBNV6_API_URL + '/identity/v1/';
 const BC = [{ label: 'Yêu cầu xuất VAT' }];
-
 const defaultSize = 'small';
 const inputConfig = {
   sx: { width: '250px', background: 'white' },
   size: 'small'
 };
 const defaultLimit = 20;
-
-const TextStyled = styled.span`
-  overflow: hidden;
-  display: -webkit-box;
-  -webkit-line-clamp: 1;
-  -webkit-box-orient: vertical;
-`;
-
 const keywordTypes = [
   { label: 'Số điện thoại', value: 1 },
   { label: 'Mã giao dịch', value: 2 },
