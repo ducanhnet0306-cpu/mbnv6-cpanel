@@ -26,7 +26,6 @@ import {
 import { useIsMobile } from 'hooks';
 import { toast } from 'react-toastify';
 import { stringify } from 'query-string';
-import styled from 'styled-components';
 import { V2Page } from 'components/v2/layout';
 
 const BC = [{ label: 'Yêu cầu xuất VAT' }];
