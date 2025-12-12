@@ -359,27 +359,17 @@ const VATInvoiceRequest = () => {
       minWidth: 120
     },
     {
-      id: 'tax_code',
-      label: 'Mã số thuế',
-      minWidth: 120
+      id: 'sender_info',
+      label: 'Thông tin người gửi yêu cầu',
+      minWidth: 300,
+      render: row => (
+        <>
+          <div>Mã số thuế: {row.tax_code}</div>
+          <div>Tên công ty: {row.company}</div>
+          <div>Người mua: {row.buyer}</div>
+        </>
+      )
     },
-    {
-      id: 'company',
-      label: 'Tên công ty',
-      minWidth: 140,
-      maxWidth: 140,
-      width: 140,
-      render: row => <TextStyled>{row.company}</TextStyled>
-    },
-    {
-      id: 'buyer',
-      label: 'Người mua',
-      minWidth: 120,
-      maxWidth: 120,
-      width: 120,
-      render: row => <TextStyled>{row.buyer}</TextStyled>
-    },
-
     {
       id: 'amount_display',
       label: 'Số tiền',
@@ -396,14 +386,20 @@ const VATInvoiceRequest = () => {
       minWidth: 120
     },
     {
-      id: 'issued_no',
-      label: 'Số hóa đơn',
-      minWidth: 120
+      id: 'invoice_info',
+      label: 'Thông tin hóa đơn',
+      minWidth: 200,
+      render: row => (
+        <>
+          <div>Số hóa đơn: {row.issued_no}</div>
+          <div>Ngày phát hành: {row.issue_date_display}</div>
+        </>
+      )
     },
     {
-      id: 'issue_date_display',
-      label: 'Ngày phát hành',
-      minWidth: 120
+      id: 'paygate_name',
+      label: 'Cổng thanh toán',
+      minWidth: 144
     },
     {
       id: 'status',
@@ -433,7 +429,6 @@ const VATInvoiceRequest = () => {
         );
       }
     },
-
     {
       id: 'fn',
       label: 'Thao tác',
