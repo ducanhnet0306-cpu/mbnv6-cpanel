@@ -46,7 +46,7 @@ const keywordTypes = [
 
 /**
  * Trạng thái để câp nhật Trạng thái xử lý
- * allowCheck: value của Trạng thái xử lý=> được phép chọn checkbox
+ * allowCheck: value của Trạng thái xử lý => được phép chọn checkbox
  */
 export const processStatusesUpdate = [
   { label: 'Xác nhận', value: 1, allowCheck: [1, 4] },
