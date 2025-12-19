@@ -335,7 +335,8 @@ async function ProcessInvoice(site_id, invoiceList, userInfo) {
         invoice_amount: invoice.amount,
         invoice_code: invoice.code,
         invoice_id: invoice.id,
-        description: invoice.description
+        description: invoice.description,
+        service_id: invoice.service_id
       };
       const { response, success } = await paymentsStaffServices.paymentsStaff(
         params
