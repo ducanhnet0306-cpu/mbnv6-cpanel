@@ -695,11 +695,28 @@ const Invoices = () => {
                   <MenuItem key={0} value={0}>
                     Tất cả
                   </MenuItem>
-                  {filteredServices.map(item => (
-                    <MenuItem key={item.id} value={item.id}>
-                      {item.name}
-                    </MenuItem>
-                  ))}
+                  {filteredServices.map(item => {
+                    const prefix =
+                      item.site_id === 1 ? '(Muaban.net) ' : '(Vieclam.net) ';
+                    return (
+                      <MenuItem key={item.id} value={item.id}>
+                        {watch('site_id') === 0 ? (
+                          <Stack
+                            direction="row"
+                            gap={`4px`}
+                            alignItems="center"
+                          >
+                            <Typography fontSize={12} color={`#B1B3B5`}>
+                              {prefix}
+                            </Typography>
+                            <p>{item.name}</p>
+                          </Stack>
+                        ) : (
+                          <>{item.name}</>
+                        )}
+                      </MenuItem>
+                    );
+                  })}
                 </Select>
               )}
             />
