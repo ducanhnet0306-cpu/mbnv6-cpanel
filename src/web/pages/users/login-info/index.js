@@ -478,6 +478,28 @@ const LoginInfo = () => {
             </Stack>
           </CollapseListItem>
 
+          <Stack sx={{ paddingLeft: '16px' }}>
+            <FormControlLabel
+              label="Xác thực Email"
+              control={
+                <Checkbox
+                  checked={user.email_verified}
+                  disabled={user.email_verified}
+                  onChange={() => {
+                    if (user.email_verified || !user.email) {
+                      return;
+                    }
+                    changeEmailSubmit();
+                  }}
+                  sx={{
+                    '&.Mui-disabled': {
+                      color: '#1976d2'
+                    }
+                  }}
+                />
+              }
+            />
+          </Stack>
           <CollapseListItem>
             <Stack flexDirection="row" gap={1} sx={defaultSx}>
               <TextField
@@ -489,6 +511,7 @@ const LoginInfo = () => {
                 sx={defaultSx}
                 size={defaultSize}
               />
+
               {email != user.email && (
                 <CustomButton
                   content="Cập nhật"

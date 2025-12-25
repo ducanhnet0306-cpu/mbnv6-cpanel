@@ -153,7 +153,7 @@ const renderCode = (row, callback) => (
 );
 
 // Define array services cho ViecLam.Net
-const VLN_SERVICES = [7001, 7002, 7004, 7008, 7016, 6999];
+const VLN_SERVICES = [7001, 7002, 7004, 7008, 7016, 6999, 8001, 8002, 8004];
 
 const handleUrlWebsite = item => {
   const { service_id } = item;
@@ -695,11 +695,28 @@ const Invoices = () => {
                   <MenuItem key={0} value={0}>
                     Tất cả
                   </MenuItem>
-                  {filteredServices.map(item => (
-                    <MenuItem key={item.id} value={item.id}>
-                      {item.name}
-                    </MenuItem>
-                  ))}
+                  {filteredServices.map(item => {
+                    const prefix =
+                      item.site_id === 1 ? '(Muaban.net) ' : '(Vieclam.net) ';
+                    return (
+                      <MenuItem key={item.id} value={item.id}>
+                        {watch('site_id') === 0 ? (
+                          <Stack
+                            direction="row"
+                            gap={`4px`}
+                            alignItems="center"
+                          >
+                            <Typography fontSize={12} color={`#B1B3B5`}>
+                              {prefix}
+                            </Typography>
+                            <p>{item.name}</p>
+                          </Stack>
+                        ) : (
+                          <>{item.name}</>
+                        )}
+                      </MenuItem>
+                    );
+                  })}
                 </Select>
               )}
             />
