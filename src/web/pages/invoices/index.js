@@ -153,7 +153,7 @@ const renderCode = (row, callback) => (
 );
 
 // Define array services cho ViecLam.Net
-const VLN_SERVICES = [7001, 7002, 7004, 7008, 7016, 6999];
+const VLN_SERVICES = [7001, 7002, 7004, 7008, 7016, 6999, 8001, 8002, 8004];
 
 const handleUrlWebsite = item => {
   const { service_id } = item;
