@@ -92,6 +92,11 @@ export const websites = [
   { label: 'Mogi.vn', value: 2 }
 ];
 
+export const livetreamSources = [
+  { label: 'Tiktok', value: 1 },
+  { label: 'Facebook', value: 2 }
+];
+
 export const websitesV2 = [
   { value: 0, label: 'Tất cả' },
   { label: 'Muaban.net', value: 1 },

@@ -53,5 +53,8 @@ export const classifiedServices = {
   getClassifiedItems: p =>
     usePrivateApi().get(`cpanel/classifieds/classified-items?${stringify(p)}`),
   getClassifiedTotal: p =>
-    usePrivateApi().get(`cpanel/classifieds/classified-total?${stringify(p)}`)
+    usePrivateApi().get(`cpanel/classifieds/classified-total?${stringify(p)}`),
+
+  addClassifiedsLivestream: p =>
+    usePrivateApi().post(`classifieds/livestream/add`, p)
 };
