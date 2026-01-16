@@ -2,7 +2,6 @@ import { takeEvery } from 'redux-saga/effects';
 import { classifiedServices } from 'services';
 import { createRequestTypes } from './util-action';
 import { action, utilAction } from '.';
-import { CLASSIFIED_STATES } from 'utils';
 
 export const singleClassifiedActions = {
   CLEAN_MESSAGE: 'FUNCTION_CLEAN_MESSAGE'
