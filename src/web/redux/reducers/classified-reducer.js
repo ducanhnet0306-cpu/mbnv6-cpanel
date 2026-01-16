@@ -78,6 +78,10 @@ const initialState = {
   upHistories: {},
   getClassifiedsRecruitmentNews: {
     ...defaultListData
+  },
+  classifiedsLivestream: {
+    loading: false,
+    message: { ...DEFAULT_MSG }
   }
 };
 
@@ -707,6 +711,45 @@ function classifiedReducer(state = initialState, action) {
         loading: false
       };
     }
+
+    // POST (addClassfiedsLivestream)
+    case classifiedAction.addClassifiedsLivestream.REQUEST: {
+      return {
+        ...state,
+        classifiedsLivestream: {
+          message: { ...DEFAULT_MSG },
+          loading: true
+        }
+      };
+    }
+
+    case classifiedAction.addClassifiedsLivestream.SUCCESS: {
+      return {
+        ...state,
+        classifiedsLivestream: {
+          loading: false,
+          message: { type: MSG_TYPES.SUCCESS, content: response.message }
+        }
+      };
+    }
+
+    case classifiedAction.addClassifiedsLivestream.FAILURE:
+      return {
+        ...state,
+        classifiedsLivestream: {
+          loading: false,
+          message: { type: MSG_TYPES.ERROR, content: error?.message }
+        }
+      };
+
+    case classifiedAction.CLEAN_ADD_CLASSIFIEDS_LIVESTREAM:
+      return {
+        ...state,
+        classifiedsLivestream: {
+          ...state.classifiedsLivestream,
+          message: { ...DEFAULT_MSG }
+        }
+      };
 
     default:
       return state;

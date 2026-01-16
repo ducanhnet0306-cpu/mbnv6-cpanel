@@ -5,8 +5,9 @@ const LISTING_API_URL_DataMock =
   process.env.DataMock + '/v1/cpanel/classifieds/';
 const usePrivateApi2 = () => useApi(LISTING_API_URL_DataMock, true);
 const LISTING_API_URL = process.env.MBNV6_API_URL + '/listing/v1/';
-const usePublicApi = () => useApi(LISTING_API_URL, false);
+const JOB_API_URL = process.env.MBNV6_API_URL + '/job/v1/';
 const usePrivateApi = () => useApi(LISTING_API_URL, true);
+const useJobPrivateApi = () => useApi(JOB_API_URL, true);
 
 export const classifiedServices = {
   getClassifiedNotExpired: p =>
@@ -53,5 +54,8 @@ export const classifiedServices = {
   getClassifiedItems: p =>
     usePrivateApi().get(`cpanel/classifieds/classified-items?${stringify(p)}`),
   getClassifiedTotal: p =>
-    usePrivateApi().get(`cpanel/classifieds/classified-total?${stringify(p)}`)
+    usePrivateApi().get(`cpanel/classifieds/classified-total?${stringify(p)}`),
+
+  addClassifiedsLivestream: p =>
+    useJobPrivateApi().post(`classifieds/livestream/add`, p)
 };

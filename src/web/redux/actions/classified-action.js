@@ -92,6 +92,13 @@ export const classifiedAction = {
     ...createRequestTypes('CLASSIFIED_GET_CLASSIFIED_TOTAL')
   },
 
+  addClassifiedsLivestream: {
+    ...createRequestTypes('CLASSIFIED_ADD_CLASSIFIEDS_LIVESTREAM')
+  },
+  CLEAN_ADD_CLASSIFIEDS_LIVESTREAM: 'CLEAN_ADD_CLASSIFIEDS_LIVESTREAM',
+  cleanAddClassifiedsLivestream: () =>
+    action(classifiedAction.CLEAN_ADD_CLASSIFIEDS_LIVESTREAM),
+
   saga: {
     *watchAll() {
       const saga = classifiedAction.saga;
@@ -113,7 +120,8 @@ export const classifiedAction = {
         saga.watchGetUpHistories,
         saga.watchGetClassifiedsRecruitmentNews,
         saga.watchGetClassifiedItems,
-        saga.watchGetClassifiedTotal
+        saga.watchGetClassifiedTotal,
+        saga.watchAddClassifiedsLivestream
       ];
       yield utilAction.watchAll(items);
     },
@@ -218,6 +226,12 @@ export const classifiedAction = {
         classifiedAction.getClassifiedTotal.REQUEST,
         getClassifiedTotal
       );
+    },
+    *watchAddClassifiedsLivestream() {
+      yield takeEvery(
+        classifiedAction.addClassifiedsLivestream.REQUEST,
+        addClassifiedsLivestream
+      );
     }
   }
 };
@@ -308,4 +322,9 @@ const getClassifiedItems = utilAction.bind(
 const getClassifiedTotal = utilAction.bind(
   classifiedAction.getClassifiedTotal,
   classifiedServices.getClassifiedTotal
+);
+
+const addClassifiedsLivestream = utilAction.bind(
+  classifiedAction.addClassifiedsLivestream,
+  classifiedServices.addClassifiedsLivestream
 );
