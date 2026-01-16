@@ -728,7 +728,7 @@ function classifiedReducer(state = initialState, action) {
         ...state,
         classifiedsLivestream: {
           loading: false,
-          message: { type: MSG_TYPES.SUCCESS, content: response.message }
+          message: { type: MSG_TYPES.SUCCESS, content: resp.message }
         }
       };
     }
@@ -738,7 +738,7 @@ function classifiedReducer(state = initialState, action) {
         ...state,
         classifiedsLivestream: {
           loading: false,
-          message: { type: MSG_TYPES.ERROR, content: error?.message }
+          message: { type: MSG_TYPES.ERROR, content: action.error?.message }
         }
       };
 
