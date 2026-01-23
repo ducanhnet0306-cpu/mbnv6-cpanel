@@ -120,7 +120,8 @@ export const classified_source = [
   { value: 0, label: 'Nguồn đăng' },
   { value: 7, label: 'Mogi.vn' },
   { value: 9, label: 'Muaban.net' },
-  { value: 3, label: 'Vieclam.net' }
+  { value: 3, label: 'Vieclam.net' },
+  { value: 99, label: 'Group Facebook' }
 ];
 
 export const dateTypes = [
