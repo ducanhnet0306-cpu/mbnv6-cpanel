@@ -446,7 +446,6 @@ const ServiceHistory = () => {
   };
 
   const renderStatus = item => {
-    // id là classified_schedules.id.
     const { is_active } = item;
 
     return (
@@ -454,7 +453,7 @@ const ServiceHistory = () => {
         {is_active ? (
           <span
             style={{
-              backgroundColor: '#078959', // Màu xanh lá đậm
+              backgroundColor: '#078959',
               color: 'white',
               padding: '4px 12px',
               borderRadius: '16px',
