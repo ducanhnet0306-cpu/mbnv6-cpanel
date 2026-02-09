@@ -22,6 +22,7 @@ import UpHistoriesPopup from './up-histories-popup';
 const defaultSize = 'small';
 // Case: Việc làm
 const Jobs = 2;
+const JOB_RV = 9001;
 
 const ServiceHistory = () => {
   const dispatch = useDispatch();
@@ -365,6 +366,12 @@ const ServiceHistory = () => {
     { label: 'Tên dịch vụ', id: 'service_name', minWidth: 70 },
     { label: 'Mã hóa đơn', id: 'invoice_code', minWidth: 70 },
     {
+      label: 'Trạng thái',
+      id: 'is_active',
+      minWidth: 70,
+      render: item => renderStatus(item)
+    },
+    {
       label: 'Ngày thanh toán',
       id: 'payment_date',
       minWidth: 70,
@@ -410,8 +417,7 @@ const ServiceHistory = () => {
 
   const renderActions = item => {
     // id là classified_schedules.id.
-    const { id, is_expired } = item;
-
+    const { id, is_expired, service_id } = item;
     return (
       <>
         <Stack
@@ -420,16 +426,45 @@ const ServiceHistory = () => {
           alignItems="center"
           justifyContent="flex-end"
         >
-          <CustomButton content="Kích hoạt" onClick={() => onActive(id)} />
-          {!is_expired && (
+          {service_id !== JOB_RV && (
+            <CustomButton content="Kích hoạt" onClick={() => onActive(id)} />
+          )}
+
+          {!is_expired && service_id !== JOB_RV && (
             <CustomButton
               content="Chuyển"
               onClick={() => onClickTransferService(item)}
             />
           )}
 
-          <SimpleButtonGroup buttonGroup={buttonGroup(item)} />
+          {service_id !== JOB_RV && (
+            <SimpleButtonGroup buttonGroup={buttonGroup(item)} />
+          )}
         </Stack>
+      </>
+    );
+  };
+
+  const renderStatus = item => {
+    // id là classified_schedules.id.
+    const { is_active } = item;
+
+    return (
+      <>
+        {is_active ? (
+          <span
+            style={{
+              backgroundColor: '#078959', // Màu xanh lá đậm
+              color: 'white',
+              padding: '4px 12px',
+              borderRadius: '16px',
+              fontSize: '12px',
+              display: 'inline-block'
+            }}
+          >
+            Đang chạy
+          </span>
+        ) : null}
       </>
     );
   };
