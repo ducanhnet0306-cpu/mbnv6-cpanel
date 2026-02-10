@@ -13,7 +13,7 @@ import {
 } from 'components/common';
 import * as yup from 'yup';
 import {
-  websites,
+  websitesV3,
   MSG_TYPES,
   dateTypes,
   isDateValid,
@@ -194,7 +194,7 @@ const defaultRangeDate = {
 
 const defaultValues = {
   date_type: dateTypes[0].value,
-  site_id: websites[0].value,
+  site_id: websitesV3[0].value,
   start_date: defaultStartDate,
   end_date: new Date(),
   paygate_id: 0,
@@ -627,7 +627,7 @@ const PaygateTrans = () => {
                   size={defaultSize}
                   disabled={searchOnlyKeyword}
                 >
-                  {websites.map(option => (
+                  {websitesV3.map(option => (
                     <MenuItem key={option.value} value={option.value}>
                       {option.label}
                     </MenuItem>
