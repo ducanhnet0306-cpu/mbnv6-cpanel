@@ -1310,6 +1310,19 @@ function userReducer(state = initialState, action) {
         }
       };
 
+    // set loading
+    case userAction.SET_LOADING_SCREEN:
+      return {
+        ...state,
+        loading: true
+      };
+    // Clear loading
+    case userAction.CLEAR_LOADING_SCREEN:
+      return {
+        ...state,
+        loading: false
+      };
+
     default:
       return state;
   }

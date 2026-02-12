@@ -17,6 +17,7 @@ import {
   BackdropLoading,
   CollapseList,
   CollapseListItem,
+  Confirmation,
   SnackbarWrapper
 } from 'components/common';
 import ComboBox from 'components/common/combobox';
@@ -43,7 +44,7 @@ import * as yup from 'yup';
 import { BreadCrumb, Page } from 'components/layout/common';
 import CustomButton from 'components/common/custom-button';
 import { SimpleAlert } from 'components/common/simple-alert';
-import { taxInvoicesServices } from 'services';
+import { taxInvoicesServices, walletServices } from 'services';
 import InfoVatUser from 'components/vat/info-user';
 
 const defaultSpacing = 3;
@@ -99,7 +100,8 @@ const LoginInfo = () => {
     refesh,
     changeManage,
     getUserAccount,
-    updateLockState
+    updateLockState,
+    loading: loadingScreen
   } = useSelector(state => state.user);
 
   const { getById: getUserSetting, putById } = useSelector(
@@ -232,6 +234,7 @@ const LoginInfo = () => {
   const [username, setUserName] = useState('');
   const [email, setEmail] = useState('');
   const [vatInfo, setVatInfo] = useState({});
+  const [confirmAsync, setConfirmAsync] = useState(false);
 
   useEffect(() => {
     return () => dispatch(userAction.clearMyState);
@@ -399,6 +402,25 @@ const LoginInfo = () => {
     }
   };
 
+  const onConfirmAsync = async () => {
+    dispatch(userAction.setLoading());
+    const resp = await walletServices.asyncAccount({
+      site_id: 1,
+      account_user_id: user.id
+    });
+    if (resp.success) {
+      if (getById.user) {
+        dispatch(
+          userAction.getUserAccount.request({ user_id: getById.user.id })
+        );
+      }
+    } else {
+      toast(resp.response?.message, { type: MSG_TYPES.ERROR });
+    }
+    setConfirmAsync(false);
+    dispatch(userAction.clearLoading());
+  };
+
   return (
     <Page
       title="Chi tiết tài khoản"
@@ -411,6 +433,7 @@ const LoginInfo = () => {
       <BackdropLoading
         loading={
           getById.loading ||
+          loadingScreen ||
           (userSettingUpdating === null ? false : userSettingUpdating) ||
           updatingLockState
         }
@@ -577,6 +600,22 @@ const LoginInfo = () => {
         </CollapseList>
 
         <CollapseList title="Thông tin tài khoản" maxWidth={collapseWidth}>
+          <CollapseListItem>
+            <Stack
+              width="100%"
+              sx={{
+                justifyContent: 'flex-end',
+                alignItems: 'flex-end'
+              }}
+            >
+              <CustomButton
+                onClick={() => setConfirmAsync(true)}
+                content="Đồng bộ"
+                sx={{ width: 93, background: 'red' }}
+              />
+            </Stack>
+          </CollapseListItem>
+
           <CollapseListItem>
             <Stack direction="row" spacing={1} sx={defaultSx}>
               <TextField
@@ -918,6 +957,19 @@ const LoginInfo = () => {
         open={getById.forbidden}
         buttonTitle="Quay lại"
       />
+
+      {confirmAsync && (
+        <Confirmation
+          content={
+            <div>
+              <p>{`Bạn có muốn đồng bộ lại thông tin tài khoản?`}</p>
+            </div>
+          }
+          open={confirmAsync}
+          onConfirm={() => onConfirmAsync()}
+          onCancel={() => setConfirmAsync(false)}
+        />
+      )}
     </Page>
   );
 };
