@@ -14,5 +14,5 @@ export const walletServices = {
   getBalance: p =>
     usePrivateApi().get(`cpanel/accounts/balance?${stringify(p)}`),
   transferSite: p => usePrivateApi().post('trans/transfer-site', p),
-  asyncAccount: p => usePrivateApi().post('cpanel/accounts/remove-cache', p)
+  asyncAccount: p => usePrivateApi().post('cpanel/accounts/refresh-balance', p)
 };
