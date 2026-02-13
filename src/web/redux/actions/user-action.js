@@ -152,6 +152,11 @@ export const userAction = {
   clearMessageFilterUsers: () =>
     action(userAction.CLEAR_MESSAGE_USER_FILTER_USERS),
 
+  SET_LOADING_SCREEN: 'SET_LOADING_SCREEN',
+  setLoading: () => action(userAction.SET_LOADING_SCREEN),
+  CLEAR_LOADING_SCREEN: 'CLEAR_LOADING_SCREEN',
+  clearLoading: () => action(userAction.CLEAR_LOADING_SCREEN),
+
   saga: {
     *watchAll() {
       const saga = userAction.saga;
