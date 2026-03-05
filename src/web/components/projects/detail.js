@@ -3,6 +3,7 @@ import {
   Backdrop,
   Button,
   CircularProgress,
+  InputAdornment,
   Stack,
   TextField
 } from '@mui/material';
@@ -17,8 +18,11 @@ import { toast } from 'react-toastify';
 import { cityAction, projectAction, streetAction } from 'redux/actions';
 import * as yup from 'yup';
 import { useLocation } from './useLocation';
+import CloseIcon from '@mui/icons-material/Close';
 
 const minWidth = 400;
+const defaultSize = 'small';
+const defaultSx = { width: '100%', background: 'white' };
 
 const schema = yup
   .object()
@@ -28,7 +32,8 @@ const schema = yup
     price_display: yup.string(),
     listing_url: yup.string(),
     city_id: yup.number().min(1, 'Tỉnh thành không được bỏ trống'),
-    district_id: yup.number().min(1, 'Quận/Huyện không được bỏ trống')
+    district_id: yup.number().min(1, 'Quận/Huyện không được bỏ trống'),
+    description: yup.string().required('Giới thiệu không được bỏ trống')
   })
   .required();
 
@@ -38,7 +43,8 @@ const defaultValues = {
   city_id: '',
   district_id: '',
   price_display: '',
-  listing_url: ''
+  listing_url: '',
+  description: ''
 };
 
 export default function Detail({ isAdd }) {
@@ -223,6 +229,14 @@ export default function Detail({ isAdd }) {
     }
   }
 
+  const handleDeleteValue = (name, type) => {
+    if (type === 'number') {
+      setValue(name, 0);
+    } else {
+      setValue(name, '');
+    }
+  };
+
   const BC_data = [
     { uri: '/projects', label: 'Dự án' },
     { label: isAdd ? 'Thêm mới' : 'Chỉnh sửa' }
@@ -323,7 +337,7 @@ export default function Detail({ isAdd }) {
               />
             )}
           </Stack>
-          <Stack direction="row" gap={2} flexWrap="wrap" mb={8}>
+          <Stack direction="row" gap={2} flexWrap="wrap" mb={5}>
             <Controller
               name="price_display"
               control={control}
@@ -349,6 +363,41 @@ export default function Detail({ isAdd }) {
                   variant="outlined"
                   error={!!errors.listing_url}
                   helperText={errors.listing_url?.message}
+                />
+              )}
+            />
+          </Stack>
+          <Stack direction="row" gap={2} flexWrap="wrap" mb={5}>
+            <Controller
+              name="description"
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  multiline
+                  minRows={3}
+                  label={'Giới thiệu'}
+                  size={defaultSize}
+                  error={!!errors.body}
+                  helperText={errors.body?.message}
+                  sx={defaultSx}
+                  InputProps={{
+                    endAdornment: (
+                      <InputAdornment position="end">
+                        <CloseIcon
+                          sx={{
+                            cursor: 'pointer',
+                            position: 'absolute',
+                            top: '8.5px',
+                            right: '14px'
+                          }}
+                          onClick={() =>
+                            handleDeleteValue('description', 'text')
+                          }
+                        />
+                      </InputAdornment>
+                    )
+                  }}
                 />
               )}
             />
