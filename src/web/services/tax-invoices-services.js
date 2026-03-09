@@ -4,8 +4,6 @@ import { useApi } from './api';
 const TAX_INVOICE_API_URL = process.env.MBNV6_API_URL + '/wallet/v1/cpanel/';
 const WALLET_API_URL = process.env.MBNV6_API_URL + '/wallet/v1/';
 const useTaxInvoicePrivateApi = () => useApi(TAX_INVOICE_API_URL, true);
-const useTaxInvoicePrivateApi2 = () =>
-  useApi('https://localhost:44331/v1/cpanel/', false);
 const useWalletPrivateApi = () => useApi(WALLET_API_URL, true);
 
 export const taxInvoicesServices = {
@@ -32,11 +30,11 @@ export const taxInvoicesServices = {
   },
 
   getStatisticsList: p =>
-    useTaxInvoicePrivateApi2().get(
+    useTaxInvoicePrivateApi().get(
       `tax-invoices/issued-tax-invoices?${stringify(p)}`
     ),
   getStatisticsTotal: p =>
-    useTaxInvoicePrivateApi2().get(
+    useTaxInvoicePrivateApi().get(
       `tax-invoices/issued-tax-invoices/total?${stringify(p)}`
     ),
   getNextInvoiceDetail: p =>
