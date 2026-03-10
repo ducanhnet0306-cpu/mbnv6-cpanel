@@ -261,6 +261,7 @@ export default function Detail({ isAdd }) {
                   variant="outlined"
                   error={!!errors.code_url}
                   helperText={errors.code_url?.message}
+                  disabled
                 />
               )}
             />
@@ -275,6 +276,7 @@ export default function Detail({ isAdd }) {
                   variant="outlined"
                   error={!!errors.name}
                   helperText={errors.name?.message}
+                  disabled
                 />
               )}
             />
@@ -295,6 +297,7 @@ export default function Detail({ isAdd }) {
                   onChange={locationModule.onChangeCity}
                   error={!!errors.city_id}
                   helperText={errors.city_id?.message}
+                  disabled
                 />
               )}
             />
@@ -314,6 +317,7 @@ export default function Detail({ isAdd }) {
                     onChange={locationModule.onChangeDistrict}
                     error={!!errors.district_id}
                     helperText={errors.district_id?.message}
+                    disabled
                   />
                 )}
               />
@@ -332,6 +336,7 @@ export default function Detail({ isAdd }) {
                     valueAttribute="id"
                     value={locationModule.value.street_id}
                     onChange={locationModule.onChangeStreet}
+                    disabled
                   />
                 )}
               />
@@ -349,6 +354,7 @@ export default function Detail({ isAdd }) {
                   variant="outlined"
                   error={!!errors.price_display}
                   helperText={errors.price_display?.message}
+                  disabled
                 />
               )}
             />
@@ -363,6 +369,7 @@ export default function Detail({ isAdd }) {
                   variant="outlined"
                   error={!!errors.listing_url}
                   helperText={errors.listing_url?.message}
+                  disabled
                 />
               )}
             />
