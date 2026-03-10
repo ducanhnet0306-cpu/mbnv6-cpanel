@@ -3,30 +3,54 @@ import {
   BackdropLoading,
   ComboBox,
   CustomButton,
-  SelectFilter,
+  DateFilterForm,
+  getDateRange,
   SimpleTable
 } from 'components/common';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
 import { V2Page } from 'components/v2/layout';
 import { useIsMobile } from 'hooks';
 import { useRouter } from 'next/router';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { useForm } from 'react-hook-form';
-import { formatDateTime, MSG_TYPES } from 'utils';
+import {
+  formatDateTime,
+  MSG_TYPES,
+  DATE_RANGE_TYPES,
+  dateOnlyFormat,
+  FilterKeys,
+  dateTypes
+} from 'utils';
 import { parse, stringify } from 'query-string';
 import { toast } from 'react-toastify';
 import { taxInvoicesServices, walletPaygateServices } from 'services';
-import {
-  firstDayLastMonth,
-  getCurrentYearMonths
-} from 'components/v2/common/date-filter/date';
+import { firstDayLastMonth } from 'components/v2/common/date-filter/date';
+import FileDownloadIcon from '@mui/icons-material/FileDownload';
+import { downloadLink } from 'utils/download';
 
 const BC = [{ label: 'Thống kê xuất hóa đơn' }];
+const IDENTITY_API_URL = process.env.MBNV6_API_URL + '/identity/v1/';
+
+const defaultDateRange = {
+  error: false,
+  ...getDateRange(DATE_RANGE_TYPES.WEEK_CURRENT)
+};
+
+const excludeDateTypes = [
+  DATE_RANGE_TYPES.TOMORROW,
+  DATE_RANGE_TYPES.WEEK_AFTER,
+  DATE_RANGE_TYPES.SEVEN_DAYS_AFTER,
+  DATE_RANGE_TYPES.THIRTY_DAYS_AFTER
+];
 
 const defaultLimit = 20;
 const defaultSize = 'small';
 const defaultSx = { width: 250, background: 'white' };
 const defaultSxMax = { width: 300, background: 'white' };
+const inputConfig = {
+  sx: { width: '250px', background: 'white' },
+  size: 'small'
+};
 
 const paymentGateway = [{ label: 'Tất cả', value: 0 }];
 const PaygateId = {
@@ -43,7 +67,11 @@ const defaultValues = {
   offset: 0,
   limit: defaultLimit,
   month: LastMount(),
-  paygate_id: paymentGateway[0].value
+  paygate_id: paymentGateway[0].value,
+  date_type: dateTypes[0].value,
+  key_date: defaultDateRange.keyDate,
+  start_date: defaultDateRange.beginDate,
+  end_date: defaultDateRange.endDate
 };
 
 const VatInvoiceStatistics = () => {
@@ -52,11 +80,14 @@ const VatInvoiceStatistics = () => {
   const [loading, setLoading] = useState(false);
   const [listData, setListData] = useState({ items: [], total: 0 });
   const [paygates, setPaygates] = useState([]);
+  const [dateRange, setDateRange] = useState(defaultDateRange);
 
   const { reset, handleSubmit, watch, setValue, getValues } = useForm({
     mode: 'onBlur',
     defaultValues: defaultValues
   });
+
+  const currentParamsRef = useRef({});
 
   useEffect(() => {
     getPaygates();
@@ -65,6 +96,14 @@ const VatInvoiceStatistics = () => {
   useEffect(() => {
     fetDataLocationHash();
   }, []);
+
+  useEffect(() => {
+    if (Object.entries(dateRange)?.length > 0) {
+      setValue('key_date', dateRange.keyDate);
+      setValue('start_date', dateRange.beginDate);
+      setValue('end_date', dateRange.endDate);
+    }
+  }, [dateRange]);
 
   const onSubmit = value => {
     fetchData(value, 0, defaultLimit);
@@ -82,6 +121,7 @@ const VatInvoiceStatistics = () => {
       offset,
       limit
     };
+    currentParamsRef.current = params;
     pushToBrowser(params);
     await getStatisticsApi(params);
   };
@@ -99,6 +139,16 @@ const VatInvoiceStatistics = () => {
     );
   };
 
+  function handleDownload() {
+    const { start_date, end_date, paygate_id } = currentParamsRef.current || {};
+    downloadLink(
+      IDENTITY_API_URL +
+        'exports/tax-invoices/listing?' +
+        stringify({ start_date, end_date, paygate_id }),
+      'Thống kê xuất hóa đơn VAT.xlsx'
+    );
+  }
+
   /* Fetch data with location.hash*/
   const fetDataLocationHash = () => {
     const paramsPath = parse(location.hash, { parseNumbers: true });
@@ -110,6 +160,12 @@ const VatInvoiceStatistics = () => {
       };
       reset({ ...params });
       fetchData(params, paramsPath.offset, defaultLimit);
+      setDateRange({
+        ...defaultDateRange,
+        keyDate: paramsPath?.key_date,
+        beginDate: formatDateTime(paramsPath.start_date, dateOnlyFormat),
+        endDate: formatDateTime(paramsPath.end_date, dateOnlyFormat)
+      });
     } else {
       fetchData(values, 0, defaultLimit);
     }
@@ -117,7 +173,6 @@ const VatInvoiceStatistics = () => {
 
   const getStatisticsApi = async params => {
     setLoading(true);
-
     const [responseList, responseTotal] = await Promise.all([
       getListing(params),
       getTotal(params)
@@ -163,38 +218,53 @@ const VatInvoiceStatistics = () => {
     return (
       <Box fullWidth>
         <form onSubmit={handleSubmit(onSubmit)}>
-          <Stack gap={2} flexWrap="wrap" direction="row">
-            <SelectFilter
-              label="Thời gian"
-              value={watch('month')}
-              onChange={v => setValue('month', v)}
-              dataSource={getCurrentYearMonths()}
-              sx={isMobile ? defaultSxMax : defaultSx}
-              size={defaultSize}
-              width={!isMobile ? defaultSx.width : defaultSxMax.maxWidth}
-            />
+          <Stack gap={2} flexWrap="wrap" direction="column">
+            <Stack gap={2} flexWrap="wrap" direction="row">
+              {/* <SelectFilter
+                label="Thời gian"
+                value={watch('month')}
+                onChange={v => setValue('month', v)}
+                dataSource={getCurrentYearMonths()}
+                sx={isMobile ? defaultSxMax : defaultSx}
+                size={defaultSize}
+                width={!isMobile ? defaultSx.width : defaultSxMax.maxWidth}
+              />
+               */}
+              <DateFilterForm
+                value={dateRange}
+                onChange={setDateRange}
+                {...inputConfig.sx}
+                excludeOptions={excludeDateTypes}
+              />
 
-            <ComboBox
-              options={paygates}
-              label="Cổng thanh toán"
-              labelAttribute="label"
-              valueAttribute="value"
-              value={watch('paygate_id')}
-              onChange={v => {
-                setValue('paygate_id', v || 0);
-              }}
-              isOptionEqualToValue={(option, value) => option.id === value.id}
-              sx={defaultSxMax}
-              size={defaultSize}
-              width={!isMobile ? defaultSx.width : defaultSxMax.maxWidth}
-            />
+              <ComboBox
+                options={paygates}
+                label="Cổng thanh toán"
+                labelAttribute="label"
+                valueAttribute="value"
+                value={watch('paygate_id')}
+                onChange={v => {
+                  setValue('paygate_id', v || 0);
+                }}
+                isOptionEqualToValue={(option, value) => option.id === value.id}
+                sx={defaultSxMax}
+                size={defaultSize}
+                width={!isMobile ? defaultSx.width : defaultSxMax.maxWidth}
+              />
 
-            <CustomButton
-              type="submit"
-              content="Tìm kiếm"
-              theme="buttonSearchSm"
-              showOnlyStartIcon={isMobile}
-            />
+              <CustomButton
+                type="submit"
+                content="Tìm kiếm"
+                theme="buttonSearchSm"
+                showOnlyStartIcon={isMobile}
+              />
+              <CustomButton
+                width={70}
+                onClick={handleDownload}
+                disabled={!listData?.items.length > 0}
+                content={<FileDownloadIcon />}
+              />
+            </Stack>
           </Stack>
         </form>
       </Box>
