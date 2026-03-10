@@ -3,7 +3,6 @@ import {
   BackdropLoading,
   ComboBox,
   CustomButton,
-  SelectFilter,
   SimpleTable
 } from 'components/common';
 import { Box, BreadCrumb, Page } from 'components/layout/common';
@@ -23,12 +22,6 @@ const defaultSize = 'small';
 
 const BC_data = [{ label: 'Danh mục' }, { label: 'Location - Dự án' }];
 
-const projectStatuses = [
-  { label: 'Tất cả', value: 0 },
-  { label: 'Hiện', value: 1 },
-  { label: 'Ẩn', value: 2 }
-];
-
 export default function Listing() {
   const router = useRouter();
   const dispatch = useDispatch();
@@ -45,8 +38,7 @@ export default function Listing() {
   const [input, setInput] = useState({
     keyword: '',
     offset: 0,
-    limit,
-    status: 0
+    limit
   });
 
   // Filter Region
@@ -59,11 +51,15 @@ export default function Listing() {
 
   useEffect(() => {
     const dataFilter = JSON.parse(localStorage.getItem(FilterKeys.Projects));
+    let value = input;
     if (dataFilter) {
-      setInput({ ...input, ...dataFilter });
+      value = {
+        ...value,
+        ...dataFilter
+      };
+      setInput({ ...value });
       handleSearch(dataFilter);
     }
-
     return () => dispatch(projectAction.resetState);
   }, []);
 
@@ -181,24 +177,27 @@ export default function Listing() {
   }
 
   function handleSearch(data) {
+    let inputValues = input;
+    inputValues = {
+      ...inputValues,
+      keyword: data.keyword ?? input.keyword,
+      status: data.status ?? 1,
+      offset: data.offset ?? input.offset
+    };
     let buildParams = {
-      ...data,
+      ...inputValues,
       ...locationFilter.getValue()
     };
-
+    setInput({ ...inputValues });
     dispatch(projectAction.filterProjects.request(buildParams));
 
     localStorage.setItem(FilterKeys.Projects, JSON.stringify(buildParams));
     router.push('#' + stringify(buildParams), undefined, { shallow: true });
   }
 
-  function handleChangeDisplay(id, newValue) {
-    dispatch(projectAction.publishProject.request({ id, publish: newValue }));
-  }
-
   // define column of table
   const columns = [
-    { id: 'index', type: 'index', label: 'STT', minWidth: 70 },
+    { id: 'index', label: 'STT', minWidth: 70 },
     { id: 'name', label: 'Tên', minWidth: 340 },
     {
       id: 'function',
@@ -208,11 +207,6 @@ export default function Listing() {
       render: row => {
         return (
           <Stack spacing={2} direction="row" justifyContent="flex-end">
-            <CustomButton
-              content={row.publish ? 'Ẩn' : 'Hiện'}
-              onClick={() => handleChangeDisplay(row.id, !row.publish)}
-            />
-
             <CustomButton
               content="Chi tiết"
               onClick={() =>
@@ -224,6 +218,36 @@ export default function Listing() {
       }
     }
   ];
+
+  const renderTable = useMemo(() => {
+    let rows = [];
+    if (result?.items?.length > 0) {
+      rows = result.items.map((item, index) => ({
+        ...item,
+        index: input.offset + index + 1
+      }));
+    }
+    return (
+      <>
+        {result?.items?.length > 0 && (
+          <Box
+            fullWidth
+            isPadding={false}
+            style={{ marginBottom: -14, overflow: 'visible' }}
+          >
+            <SimpleTable
+              columns={columns}
+              rows={rows}
+              page={1 + Math.floor(input?.offset / limit)}
+              count={Math.ceil(result?.total / limit)}
+              onPageChange={handleChange('page')}
+              total={result?.total}
+            />
+          </Box>
+        )}
+      </>
+    );
+  }, [filterProjects, citiesConfigs]);
 
   return (
     <>
@@ -246,18 +270,8 @@ export default function Listing() {
               sx={defaultSx}
               label="Tên"
               variant="outlined"
-              onBlur={handleBlur}
+              onChange={handleBlur}
               value={input.keyword}
-              onChange={handleChange('keyword')}
-              size={defaultSize}
-            />
-
-            <SelectFilter
-              label="Trạng thái"
-              value={input.status}
-              onChange={handleChange('status')}
-              dataSource={projectStatuses}
-              sx={defaultSx}
               size={defaultSize}
             />
 
@@ -267,7 +281,7 @@ export default function Listing() {
               label="Tỉnh thành"
               labelAttribute="name"
               valueAttribute="id"
-              value={locationFilter.value.city_id}
+              value={locationFilter.value.city_id || 0}
               onChange={locationFilter.onChangeCity}
               size={defaultSize}
             />
@@ -303,24 +317,12 @@ export default function Listing() {
               onClick={() => handleSearch({ ...input, offset: 0 })}
               theme="buttonSearchSm"
               content="Tìm kiếm"
+              type="submit"
             />
           </Stack>
         </Box>
 
-        <Box
-          fullWidth
-          isPadding={false}
-          style={{ marginBottom: -14, overflow: 'visible' }}
-        >
-          <SimpleTable
-            columns={columns}
-            rows={result?.items}
-            page={1 + Math.floor(input?.offset / limit)}
-            count={Math.ceil(result?.total / limit)}
-            onPageChange={handleChange('page')}
-            total={result?.total}
-          />
-        </Box>
+        {renderTable}
       </Page>
     </>
   );
