@@ -2,7 +2,7 @@ import Head from 'next/head';
 import { resources } from 'resources';
 import { useState, useEffect } from 'react';
 import { BreadCrumb, Page } from 'components/layout/common';
-import { CustomButton } from 'components/common';
+import { CustomButton, MultiSelect } from 'components/common';
 import {
   FormControl,
   InputLabel,
@@ -42,6 +42,7 @@ const formDefaultValues = {
   start_date: '',
   end_date: '',
   reward_rule_id: 0,
+  reward_rule_ids: [],
   publish: false
 };
 
@@ -116,6 +117,9 @@ const Reward = ({ isAdd }) => {
     if (reward) {
       reset({
         ...reward,
+        reward_rule_ids: Array.isArray(reward.reward_rule_ids)
+          ? reward.reward_rule_ids
+          : [],
         start_date: new Date(reward.start_date),
         end_date: new Date(reward.end_date)
       });
@@ -318,6 +322,26 @@ const Reward = ({ isAdd }) => {
                 )}
               />
             </FormControl>
+
+            {watch('site_id') == 1 && (
+              <FormControl fullWidth sx={defaultSx} size={defaultSize}>
+                <InputLabel id="reward_rule_ids_label">
+                  Danh sách quy tắc được áp dụng
+                </InputLabel>
+                <Controller
+                  name="reward_rule_ids"
+                  control={control}
+                  render={({ field }) => (
+                    <MultiSelect
+                      {...field}
+                      labelId="reward_rule_ids_label"
+                      label="Danh sách quy tắc được áp dụng"
+                      data={rewardRules}
+                    />
+                  )}
+                />
+              </FormControl>
+            )}
 
             <Controller
               name="publish"
