@@ -402,6 +402,16 @@ const ServiceHistory = () => {
     setOpenDelete(false);
   };
 
+  const isRunningService = item => {
+    const now = new Date();
+    const start = item.start_date ? new Date(item.start_date) : null;
+    const end = item.end_date ? new Date(item.end_date) : null;
+
+    return (
+      start && end && start <= now && now <= end && item.service_id !== JOB_RV
+    );
+  };
+
   const columns = [
     {
       label: 'STT',
@@ -464,6 +474,8 @@ const ServiceHistory = () => {
   const renderActions = item => {
     // id là classified_schedules.id.
     const { id, is_expired, service_id } = item;
+    const isRunning = isRunningService(item);
+
     return (
       <>
         <Stack
@@ -472,7 +484,7 @@ const ServiceHistory = () => {
           alignItems="center"
           justifyContent="flex-end"
         >
-          {service_id !== JOB_RV && (
+          {service_id !== JOB_RV && !isRunning && !item.is_active && (
             <CustomButton content="Kích hoạt" onClick={() => onActive(id)} />
           )}
 
@@ -492,15 +504,8 @@ const ServiceHistory = () => {
   };
 
   const renderStatus = item => {
-    const { is_active, start_date, end_date } = item;
-
-    const now = new Date();
-
-    const start = start_date ? new Date(start_date) : null;
-    const end = end_date ? new Date(end_date) : null;
-
-    const isRunning =
-      start && end && start <= now && now <= end && item.service_id !== 9001;
+    const { is_active } = item;
+    const isRunning = isRunningService(item);
 
     return (
       <>
