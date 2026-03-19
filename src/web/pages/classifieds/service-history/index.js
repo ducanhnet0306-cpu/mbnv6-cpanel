@@ -154,7 +154,7 @@ const ServiceHistory = () => {
     }
 
     if (type === MSG_TYPES.SUCCESS) {
-      reloadServiceHistory();
+      reloadServiceHistory(page);
     }
   }, [update.message]);
 
@@ -287,12 +287,36 @@ const ServiceHistory = () => {
     setTransferItemError({ to_classified_id: '' });
   };
 
+  const mergeDateKeepTime = (newDate, oldDate) => {
+    if (!newDate || !oldDate) return newDate;
+
+    const merged = new Date(newDate);
+    merged.setHours(
+      oldDate.getHours(),
+      oldDate.getMinutes(),
+      oldDate.getSeconds(),
+      oldDate.getMilliseconds()
+    );
+
+    return merged;
+  };
+
   const onClickEdit = item => {
     let start_date = '';
+    let end_date = '';
+
     if (item.start_date) {
       start_date = new Date(item.start_date);
     }
-    setEditItem({ ...item, start_date });
+    if (item.end_date) {
+      end_date = new Date(item.end_date);
+    }
+
+    setEditItem({
+      ...item,
+      start_date,
+      end_date
+    });
     setOpenEdit(true);
   };
 
@@ -328,12 +352,26 @@ const ServiceHistory = () => {
     setEditItemError({});
   };
 
-  const onStartDateChange = start_date => {
-    let { end_date, days } = editItem;
-    if (start_date && isDateValid(start_date)) {
-      end_date = addDays(start_date, days);
+  const onStartDateChange = selectedDate => {
+    const { start_date: oldStartDate, end_date: oldEndDate, days } = editItem;
+
+    let newStartDate = selectedDate;
+    let newEndDate = oldEndDate;
+
+    if (selectedDate && isDateValid(selectedDate) && oldStartDate) {
+      newStartDate = mergeDateKeepTime(selectedDate, oldStartDate);
+      const calculatedEndDate = addDays(newStartDate, days);
+      newEndDate =
+        oldEndDate && isDateValid(oldEndDate)
+          ? mergeDateKeepTime(calculatedEndDate, oldEndDate)
+          : calculatedEndDate;
     }
-    setEditItem({ ...editItem, start_date, end_date });
+
+    setEditItem({
+      ...editItem,
+      start_date: newStartDate,
+      end_date: newEndDate
+    });
   };
 
   const onClickDelete = id => {
@@ -446,11 +484,19 @@ const ServiceHistory = () => {
   };
 
   const renderStatus = item => {
-    const { is_active } = item;
+    const { is_active, start_date, end_date } = item;
+
+    const now = new Date();
+
+    const start = start_date ? new Date(start_date) : null;
+    const end = end_date ? new Date(end_date) : null;
+
+    const isRunning =
+      start && end && start <= now && now <= end && item.service_id !== 9001;
 
     return (
       <>
-        {is_active ? (
+        {is_active || isRunning ? (
           <span
             style={{
               backgroundColor: '#078959',
@@ -573,9 +619,15 @@ const ServiceHistory = () => {
               value={editItem.start_date}
               onChange={onStartDateChange}
               inputFormat={defaultDateFormat}
+              disableOpenPicker={false}
               renderInput={props => (
                 <TextField
                   {...props}
+                  onClick={e => e.preventDefault()}
+                  inputProps={{
+                    ...props.inputProps,
+                    readOnly: true
+                  }}
                   error={!!editItemError?.start_date}
                   helperText={editItemError?.start_date}
                   size={defaultSize}
