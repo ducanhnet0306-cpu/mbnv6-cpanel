@@ -248,21 +248,26 @@ const ServiceHistory = () => {
 
   const onConfirmTransfer = () => {
     const { category_id, id } = parse(location.hash, { parseNumbers: true });
+
+    if (!transferItem.to_classified_id) {
+      setTransferItemError({
+        ...transferItemError,
+        to_classified_id: 'Thiếu thông tin Mã tin được chuyển'
+      });
+      return;
+    }
+
+    const ids = getIdsByCode(items, transferItem.code);
+
     if (category_id !== Jobs) {
-      if (transferItem.to_classified_id === '') {
-        setTransferItemError({
-          ...transferItemError,
-          to_classified_id: 'Thiếu thông tin Mã tin được chuyển'
-        });
-      } else {
-        dispatch(
-          classifiedScheduleAction.transferService.request(transferItem)
-        );
-        resetTransferItem();
-        setOpenTransfer(false);
-      }
+      dispatch(
+        classifiedScheduleAction.transferService.request({
+          from_classified_id: id,
+          to_classified_id: transferItem.to_classified_id,
+          ids: ids
+        })
+      );
     } else {
-      const ids = getIdsByCode(items, transferItem.code);
       dispatch(
         classifiedScheduleAction.transferServiceJob.request({
           from_classified_id: id,
@@ -271,6 +276,9 @@ const ServiceHistory = () => {
         })
       );
     }
+
+    resetTransferItem();
+    setOpenTransfer(false);
   };
 
   const getIdsByCode = (items, code) => {
@@ -528,6 +536,7 @@ const ServiceHistory = () => {
           restore.loading ||
           active.loading ||
           transferService.loading ||
+          transferServiceJob.loading ||
           update.loading ||
           deleteClassifiedSchedule.loading
         }
