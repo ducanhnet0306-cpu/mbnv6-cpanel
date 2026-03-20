@@ -9,7 +9,7 @@ export const classifiedScheduleServices = {
   activeClassifiedSchedule: p =>
     usePrivateApi().put(`classified-schedules/${p.id}/active`),
   transferService: p =>
-    usePrivateApi().put(`classified-schedules/${p.id}/service-transfer`, p),
+    usePrivateApi().put(`classified-schedules/service-transfer`, p),
   transferServiceJob: p =>
     usePrivateApi().put(`classified-schedules/job-service-transfer`, p),
   updateClassifiedSchedule: p =>
