@@ -38,16 +38,12 @@ const defaultSize = 'small';
 const defaultSx = { width: '100%', background: 'white' };
 const Key = process.env.KEY_MANAGE_TRANSFER;
 
-const TASK_OPTIONS = [
-  { value: 'mbn', label: 'Chuyển chăm sóc MBN' },
-  { value: 'mogi', label: 'Chuyển chăm sóc Mogi' },
-  { value: 'commission', label: 'Chuyển thụ hưởng' }
-];
+const TASK_OPTIONS = [{ value: 'mbn', label: 'Chuyển chăm sóc' }];
 
 const ManageTransfer = () => {
   const { compactCpanels } = useSelector(state => state.user);
   const { changeManageMulti } = useSelector(state => state.user);
-  const [taskType, setTaskType] = useState('');
+  const [taskType, setTaskType] = useState(TASK_OPTIONS[0].value);
   const [maxLimit, setMaxLimit] = useState('');
   const [fromUserId, setFromUserId] = useState(null);
   const [toUserIds, setToUserIds] = useState([]);
@@ -203,7 +199,7 @@ const ManageTransfer = () => {
   };
 
   const handleResetForm = useCallback(() => {
-    setTaskType('');
+    setTaskType(TASK_OPTIONS[0].value);
     setMaxLimit('');
     setFromUserId(null);
     setToUserIds([]);
