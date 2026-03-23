@@ -1,6 +1,6 @@
 import { MenuItem, Menu, Button } from '@mui/material/';
 import { useRouter } from 'next/router';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/dist/client/link';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import ExpandLessIcon from '@mui/icons-material/ExpandLess';
@@ -11,35 +11,28 @@ export default function SimpleButtonGroup({
   height,
   width,
   minWidth,
-  padding
+  padding,
+  menuWidth
 }) {
-  const [group, setGroup] = useState(undefined);
-  const [openExpand, setOpenExpand] = useState(false);
+  const [anchorEl, setAnchorEl] = useState(null);
+  const [openSubmenuIndex, setOpenSubmenuIndex] = useState(null);
 
-  useEffect(() => {
-    var buttonComponents = [];
-    buttonGroup.map((button, index) => {
-      if (button.isRouter !== undefined && button.isRouter === true) {
-        buttonComponents.push(
-          renderRouter(index, button.nameButton, button.path)
-        );
-      }
+  const open = Boolean(anchorEl);
 
-      if (button.isLink !== undefined && button.isLink === true) {
-        buttonComponents.push(
-          renderLink(index, button.nameButton, button.path)
-        );
-      }
+  const router = useRouter();
 
-      if (button.onClick && typeof button.onClick === 'function') {
-        buttonComponents.push(
-          renderNormal(index, button.nameButton, button.onClick)
-        );
-      }
-    });
+  const handleClick = event => {
+    setAnchorEl(event.currentTarget);
+  };
 
-    setGroup(buttonComponents);
-  }, [buttonGroup]);
+  const handleClose = () => {
+    setAnchorEl(null);
+    setOpenSubmenuIndex(null);
+  };
+
+  const toggleSubmenu = index => {
+    setOpenSubmenuIndex(prev => (prev === index ? null : index));
+  };
 
   const renderRouter = (index, name, path) => {
     return (
@@ -47,6 +40,7 @@ export default function SimpleButtonGroup({
         key={index}
         onClick={() => {
           router.push(path, null, { shallow: true });
+          handleClose();
         }}
         disableRipple
       >
@@ -59,30 +53,141 @@ export default function SimpleButtonGroup({
     return (
       <MenuItem disableRipple key={index}>
         <Link href={path}>
-          <a target="_blank">{name}</a>
+          <a target="_blank" onClick={handleClose}>
+            {name}
+          </a>
         </Link>
       </MenuItem>
     );
   };
 
   const renderNormal = (index, name, onClick) => (
-    <MenuItem key={index} onClick={onClick}>
+    <MenuItem
+      key={index}
+      onClick={() => {
+        onClick();
+        handleClose();
+      }}
+    >
       {name}
     </MenuItem>
   );
 
-  const [anchorEl, setAnchorEl] = useState(null);
-  const open = Boolean(anchorEl);
-  const handleClick = event => {
-    setOpenExpand(!open);
-    setAnchorEl(event.currentTarget);
-  };
-  const handleClose = () => {
-    setOpenExpand(!open);
-    setAnchorEl(null);
+  const renderSubmenu = (index, name, items) => (
+    <>
+      <MenuItem key={index} onClick={() => toggleSubmenu(index)} disableRipple>
+        <span
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            width: '100%'
+          }}
+        >
+          {name}
+          <ExpandMoreIcon
+            fontSize="large"
+            style={{
+              transform:
+                openSubmenuIndex === index ? 'rotate(180deg)' : 'rotate(0deg)',
+              transition: 'transform 150ms ease-in-out'
+            }}
+          />
+        </span>
+      </MenuItem>
+      {openSubmenuIndex === index &&
+        items.map((subItem, subIndex) => (
+          <div
+            key={`subitems-${index}-${subIndex} `}
+            style={{ backgroundColor: '#F1F2F3' }}
+          >
+            {renderSubItem(
+              { ...subItem, indent: true },
+              `${index}-${subIndex}`
+            )}
+          </div>
+        ))}
+    </>
+  );
+
+  const renderMenuItem = (button, index) => {
+    if (button.subItems && Array.isArray(button.subItems)) {
+      return renderSubmenu(index, button.nameButton, button.subItems);
+    }
+
+    if (button.isRouter) {
+      return renderRouter(index, button.nameButton, button.path);
+    }
+
+    if (button.isLink) {
+      return renderLink(index, button.nameButton, button.path);
+    }
+
+    if (button.onClick && typeof button.onClick === 'function') {
+      return renderNormal(index, button.nameButton, button.onClick);
+    }
+
+    return null;
   };
 
-  const router = useRouter();
+  const renderSubItem = (subItem, index) => {
+    const indentStyle = subItem.indent ? { paddingLeft: 24 } : {};
+
+    if (subItem.isRouter) {
+      return (
+        <MenuItem
+          key={`sub-${index}`}
+          onClick={() => {
+            router.push(subItem.path, null, { shallow: true });
+            handleClose();
+          }}
+          disableRipple
+          style={indentStyle}
+        >
+          {subItem.nameButton}
+        </MenuItem>
+      );
+    }
+
+    if (subItem.isLink) {
+      return (
+        <MenuItem key={`sub-${index}`} disableRipple style={indentStyle}>
+          <Link href={subItem.path}>
+            <a target="_blank" onClick={handleClose}>
+              {subItem.nameButton}
+            </a>
+          </Link>
+        </MenuItem>
+      );
+    }
+
+    if (subItem.onClick && typeof subItem.onClick === 'function') {
+      return (
+        <MenuItem
+          key={`sub-${index}`}
+          onClick={() => {
+            subItem.onClick();
+            handleClose();
+          }}
+          disableRipple
+          style={indentStyle}
+        >
+          {subItem.nameButton}
+        </MenuItem>
+      );
+    }
+
+    return (
+      <MenuItem
+        key={`sub-${index}`}
+        onClick={handleClose}
+        disableRipple
+        style={indentStyle}
+      >
+        {subItem.nameButton}
+      </MenuItem>
+    );
+  };
+
   return (
     <div>
       <Button
@@ -118,8 +223,13 @@ export default function SimpleButtonGroup({
         MenuListProps={{
           'aria-labelledby': 'button-group'
         }}
+        PaperProps={{
+          style: {
+            ...(menuWidth ? { width: menuWidth } : {})
+          }
+        }}
       >
-        {group}
+        {buttonGroup.map((button, index) => renderMenuItem(button, index))}
       </Menu>
     </div>
   );

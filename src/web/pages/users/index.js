@@ -108,6 +108,7 @@ const manageTypes = [
 ];
 
 const MUABAN_URL = process.env.MBNV6_FE_ROOT;
+const VIECLAM_URL = process.env.NEXT_PUBLIC_VIECLAM_URL;
 
 const defaultLimit = 20;
 const defaultPage = 0;
@@ -545,7 +546,25 @@ const Account = () => {
         buttons.push({
           nameButton: 'Đăng tin',
           isLink: true,
-          path: `${MUABAN_URL}/dang-tin#user_id=${row.id}`
+          path: `${MUABAN_URL}/dang-tin#user_id=${row.id}`,
+          subItems: [
+            {
+              nameButton: 'Đăng tin Muaban.net',
+              onClick: () =>
+                window.open(
+                  `${MUABAN_URL}/dang-tin#user_id=${row.id}`,
+                  '_blank'
+                )
+            },
+            {
+              nameButton: 'Đăng tin Vieclam.net',
+              onClick: () =>
+                window.open(
+                  `${VIECLAM_URL}/dang-tin#user_id=${row.id}`,
+                  '_blank'
+                )
+            }
+          ]
         });
       }
     } else {
@@ -604,6 +623,7 @@ const Account = () => {
 
         <SimpleButtonGroup
           buttonGroup={buttonGroup(row, setUserToChangeType)}
+          menuWidth={'277px'}
         />
       </Stack>
     );
