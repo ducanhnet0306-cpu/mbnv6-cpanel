@@ -66,6 +66,7 @@ import UploadFiles from './upload-files';
 import { ClassifiedType } from 'components/classified';
 
 const MUABAN_URL = process.env.MBNV6_FE_ROOT;
+const VIECLAM_URL = process.env.NEXT_PUBLIC_VIECLAM_URL;
 
 const defaultSize = 'small';
 const defaultSpacing = 2;
@@ -508,6 +509,44 @@ const ReviewClassified = () => {
       );
     }
     return isCateDelete;
+  }, [classified]);
+
+  const getSiteEditClassified = i => {
+    let url = `${MUABAN_URL}/dang-tin#id=${i.id}`;
+    let isError = false;
+    let errorMessage = '';
+    if (i?.category_id === 2) {
+      if (i?.subcategory_id === 3) {
+        url = `${VIECLAM_URL}/dang-tin#id=${i.id}`;
+      } else {
+        if (i.is_expired) {
+          isError = true;
+        }
+      }
+    }
+    return { url, isError, errorMessage };
+  };
+
+  const ContentButtonEdit = useMemo(() => {
+    const editClassified = getSiteEditClassified(classified);
+    return (
+      <>
+        {isCateDelete ? (
+          'Sửa tin'
+        ) : editClassified.isError ? (
+          <div
+            style={{}}
+            onClick={() => toast.error('Chuyên mục ngừng hoạt động')}
+          >
+            Sửa tin
+          </div>
+        ) : (
+          <Link href={editClassified.url}>
+            <a target="_blank">Sửa tin</a>
+          </Link>
+        )}
+      </>
+    );
   }, [classified]);
 
   // Render danh sách lỗi tin đăng.
@@ -1543,17 +1582,7 @@ const ReviewClassified = () => {
                     padding: '8px 16px',
                     color: '#212325'
                   }}
-                  content={
-                    isCateDelete ? (
-                      'Sửa tin'
-                    ) : (
-                      <Link
-                        href={`${MUABAN_URL}/dang-tin#id=${classified?.id}`}
-                      >
-                        <a target="_blank">Sửa tin</a>
-                      </Link>
-                    )
-                  }
+                  content={ContentButtonEdit}
                   disabled={disabledButton()}
                   onClick={() => isCateDelete && isCheckCateDelete()}
                 />

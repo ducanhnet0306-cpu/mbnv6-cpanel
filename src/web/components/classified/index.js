@@ -536,7 +536,7 @@ const Classified = ({ classifiedType = ClassifiedType.Common }) => {
   };
 
   const getSiteBuyService = i => {
-    let url = '';
+    let url = `${MUABAN_URL}/dang-tin#classified_id=${i.id}&is_buy_service=true`;
     let isError = false;
     if (i?.category_id === 2) {
       if (i?.subcategory_id === 3) {
@@ -545,8 +545,22 @@ const Classified = ({ classifiedType = ClassifiedType.Common }) => {
         toast.error('Chuyên mục ngừng hoạt động');
         isError = true;
       }
-    } else {
-      url = `${MBNV6_FE_ROOT}/dang-tin#classified_id=${i.id}&is_buy_service=true`;
+    }
+    return { url, isError };
+  };
+
+  const getSiteEditClassified = i => {
+    let url = `${MUABAN_URL}/dang-tin#id=${i.id}`;
+    let isError = false;
+    if (i?.category_id === 2) {
+      if (i?.subcategory_id === 3) {
+        url = `${VIECLAM_URL}/dang-tin#id=${i.id}`;
+      } else {
+        if (i.is_expired) {
+          toast.error('Chuyên mục ngừng hoạt động');
+          isError = true;
+        }
+      }
     }
     return { url, isError };
   };
@@ -865,11 +879,12 @@ const Classified = ({ classifiedType = ClassifiedType.Common }) => {
             <CustomButton
               content={<span>Sửa tin</span>}
               sx={{ background: '#47B5FF' }}
-              disabled={row.source_id === sourceIdVLN}
-              onClick={() =>
-                !isCateDelete(row) &&
-                window.open(`${MUABAN_URL}/dang-tin#id=${id}`)
-              }
+              onClick={() => {
+                if (!isCateDelete(row)) {
+                  const { url, isError } = getSiteEditClassified(row);
+                  !isError && window.open(url);
+                }
+              }}
             />
 
             <CustomButton
@@ -1091,11 +1106,12 @@ const Classified = ({ classifiedType = ClassifiedType.Common }) => {
             <CustomButton
               content={<span>Sửa tin</span>}
               sx={{ background: '#47B5FF' }}
-              disabled={row.source_id === sourceIdVLN}
-              onClick={() =>
-                !isCateDelete(row) &&
-                window.open(`${MUABAN_URL}/dang-tin#id=${id}`)
-              }
+              onClick={() => {
+                if (!isCateDelete(row)) {
+                  const { url, isError } = getSiteEditClassified(row);
+                  !isError && window.open(url);
+                }
+              }}
             />
 
             <CustomButton
