@@ -169,6 +169,7 @@ const service_type = [
 const defaultCity = [{ id: 0, code: 0, code_url: '', name: 'Tất cả' }];
 const defaultCompact = [{ id: 0, user_name: 'Tất cả' }];
 const MUABAN_URL = process.env.MBNV6_FE_ROOT;
+const VIECLAM_URL = process.env.NEXT_PUBLIC_VIECLAM_URL;
 
 const defaultValues = {
   process_state: process_state_type[0].value,
@@ -534,6 +535,36 @@ const Classified = ({ classifiedType = ClassifiedType.Common }) => {
     return isDelete;
   };
 
+  const getSiteBuyService = i => {
+    let url = `${MUABAN_URL}/dang-tin#classified_id=${i.id}&is_buy_service=true`;
+    let isError = false;
+    if (i?.category_id === 2) {
+      if (i?.subcategory_id === 3) {
+        url = `${VIECLAM_URL}/mua-dich-vu-v2#id=${i.id}`;
+      } else {
+        toast.error('Chuyên mục ngừng hoạt động');
+        isError = true;
+      }
+    }
+    return { url, isError };
+  };
+
+  const getSiteEditClassified = i => {
+    let url = `${MUABAN_URL}/dang-tin#id=${i.id}`;
+    let isError = false;
+    if (i?.category_id === 2) {
+      if (i?.subcategory_id === 3) {
+        url = `${VIECLAM_URL}/dang-tin#id=${i.id}`;
+      } else {
+        if (i.is_expired) {
+          toast.error('Chuyên mục ngừng hoạt động');
+          isError = true;
+        }
+      }
+    }
+    return { url, isError };
+  };
+
   const defaultColumnData = [
     { label: 'STT', id: 'index', align: 'center', width: 10 },
     {
@@ -848,23 +879,23 @@ const Classified = ({ classifiedType = ClassifiedType.Common }) => {
             <CustomButton
               content={<span>Sửa tin</span>}
               sx={{ background: '#47B5FF' }}
-              disabled={row.source_id === sourceIdVLN}
-              onClick={() =>
-                !isCateDelete(row) &&
-                window.open(`${MUABAN_URL}/dang-tin#id=${id}`)
-              }
+              onClick={() => {
+                if (!isCateDelete(row)) {
+                  const { url, isError } = getSiteEditClassified(row);
+                  !isError && window.open(url);
+                }
+              }}
             />
 
             <CustomButton
               sx={{ background: '#47B5FF' }}
               content={<span>Mua dịch vụ</span>}
-              disabled={row.source_id === sourceIdVLN}
-              onClick={() =>
-                !isCateDelete(row) &&
-                window.open(
-                  `${MUABAN_URL}/dang-tin#classified_id=${row.id}&is_buy_service=true`
-                )
-              }
+              onClick={() => {
+                if (!isCateDelete(row)) {
+                  const { url, isError } = getSiteBuyService(row);
+                  !isError && window.open(url);
+                }
+              }}
             />
 
             <SimpleButtonGroup
@@ -1075,23 +1106,23 @@ const Classified = ({ classifiedType = ClassifiedType.Common }) => {
             <CustomButton
               content={<span>Sửa tin</span>}
               sx={{ background: '#47B5FF' }}
-              disabled={row.source_id === sourceIdVLN}
-              onClick={() =>
-                !isCateDelete(row) &&
-                window.open(`${MUABAN_URL}/dang-tin#id=${id}`)
-              }
+              onClick={() => {
+                if (!isCateDelete(row)) {
+                  const { url, isError } = getSiteEditClassified(row);
+                  !isError && window.open(url);
+                }
+              }}
             />
 
             <CustomButton
               sx={{ background: '#47B5FF' }}
               content={<span>Mua dịch vụ</span>}
-              disabled={row.source_id === sourceIdVLN}
-              onClick={() =>
-                !isCateDelete(row) &&
-                window.open(
-                  `${MUABAN_URL}/dang-tin#classified_id=${row.id}&is_buy_service=true`
-                )
-              }
+              onClick={() => {
+                if (!isCateDelete(row)) {
+                  const { url, isError } = getSiteBuyService(row);
+                  !isError && window.open(url);
+                }
+              }}
             />
 
             <SimpleButtonGroup
