@@ -512,6 +512,9 @@ const ReviewClassified = () => {
   }, [classified]);
 
   const getSiteEditClassified = i => {
+    if (!i?.id) {
+      return { url: '', isError: true };
+    }
     let url = `${MUABAN_URL}/dang-tin#id=${i.id}`;
     let isError = false;
 
