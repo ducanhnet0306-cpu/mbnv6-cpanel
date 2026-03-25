@@ -514,7 +514,7 @@ const ReviewClassified = () => {
   const getSiteEditClassified = i => {
     let url = `${MUABAN_URL}/dang-tin#id=${i.id}`;
     let isError = false;
-    let errorMessage = '';
+
     if (i?.category_id === 2) {
       if (i?.subcategory_id === 3) {
         url = `${VIECLAM_URL}/dang-tin#id=${i.id}`;
@@ -524,7 +524,7 @@ const ReviewClassified = () => {
         }
       }
     }
-    return { url, isError, errorMessage };
+    return { url, isError };
   };
 
   const ContentButtonEdit = useMemo(() => {
