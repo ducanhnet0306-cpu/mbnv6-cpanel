@@ -556,7 +556,10 @@ const Classified = ({ classifiedType = ClassifiedType.Common }) => {
       if (i?.subcategory_id === 3) {
         url = `${VIECLAM_URL}/dang-tin#id=${i.id}`;
       } else {
-        if (i.is_expired) {
+        //publish + tin lỗi nhưng chưa hết hạn dịch vụ
+        if ((i.status_id === 555 || i.status_id === 556) && !i.is_expired) {
+          return { url, isError };
+        } else {
           toast.error('Chuyên mục ngừng hoạt động');
           isError = true;
         }
