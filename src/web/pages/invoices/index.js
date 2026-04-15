@@ -465,6 +465,12 @@ const Invoices = () => {
           name: 'Thanh toán giỏ hàng',
           code: 'CART_PAYMENT',
           site_id: 3
+        },
+        {
+          id: 6998,
+          name: 'Thanh toán giỏ MBN',
+          code: 'CART_PAYMENT_MBN',
+          site_id: 1
         }
       ];
 
