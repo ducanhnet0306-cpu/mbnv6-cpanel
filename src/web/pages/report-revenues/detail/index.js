@@ -46,6 +46,10 @@ const siteTypes = [
   {
     value: 2,
     label: 'Mogi'
+  },
+  {
+    value: 3,
+    label: 'Việc làm'
   }
 ];
 
@@ -225,6 +229,7 @@ const TotalsInfo2 = ({ result: totals }) => {
   const SITE_TYPE = [
     { value: 1, label: 'Muaban' },
     { value: 2, label: 'Mogi' },
+    { value: 3, label: 'Vieclam' },
     { value: 10, label: 'Tổng cộng' }
   ];
   const INFOCOLUMNSTOTALS = [
@@ -279,6 +284,15 @@ const TotalsInfo2 = ({ result: totals }) => {
           deposit: totals?.mogi_deposit || 0,
           undeposit: totals?.mogi_undeposit || 0,
           revenues_total: totals?.mogi_revenues_total || 0,
+          sx
+        };
+      } else if (x.value == 3) {
+        return {
+          id: x.value,
+          name: x.label,
+          deposit: totals?.vln_deposit || 0,
+          undeposit: totals?.vln_undeposit || 0,
+          revenues_total: totals?.vln_revenues_total || 0,
           sx
         };
       } else {
