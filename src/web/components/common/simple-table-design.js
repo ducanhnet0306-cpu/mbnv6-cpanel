@@ -1,6 +1,6 @@
 import { CheckBoxOutlineBlank } from '@mui/icons-material';
 import CheckIcon from '@mui/icons-material/Check';
-import { Stack, TablePagination } from '@mui/material';
+import { Stack, TablePagination, Typography } from '@mui/material';
 import Pagination from '@mui/material/Pagination';
 import { styled } from '@mui/material/styles';
 import { tableCellClasses } from '@mui/material/TableCell';
@@ -271,7 +271,9 @@ export default function SimpleTable({
   amountTotal,
   limit, // only for dynamicPage
   hasNext, // only for dynamicPage,
-  caption
+  caption,
+  loadMore = false,
+  data = {}
 }) {
   if (!rows || rows.length === 0) {
     return '';
@@ -326,7 +328,25 @@ export default function SimpleTable({
           <TableBody>{RenderRow(columns, rows)}</TableBody>
         </Table>
       </TableContainer>
-      {page >= 1 && Pagination ? Pagination : <div style={{ height: 8 }} />}
+      {page >= 1 && !loadMore && Pagination ? (
+        Pagination
+      ) : (
+        <div style={{ height: 8 }} />
+      )}
+
+      {loadMore && data?.meta?.has_more && (
+        <Stack
+          direction="row"
+          justifyContent="center"
+          alignItems="center"
+          padding={2}
+          sx={{ cursor: 'pointer' }}
+        >
+          <Typography onClick={onPageChange} variant="body1" color="primary">
+            Xem thêm
+          </Typography>
+        </Stack>
+      )}
     </div>
   );
 }

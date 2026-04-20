@@ -204,6 +204,14 @@ export const DATE_RANGE_TYPES = {
   THIRTY_DAYS_AFTER: '15'
 };
 
+export const DATE_RANGE_TYPES_V2 = {
+  FROM_TO: 'from_to',
+  TODAY: 'today',
+  YESTERDAY: 'yesterday',
+  SEVEN_DAYS: 'last_7_days',
+  THIRTY_DAYS: 'last_30_days'
+};
+
 export const PAYGATE_TRANSFER_STATUS = {
   /** 1 - Chưa nhận. */
   NOT_RECEIVED: 1,
@@ -347,7 +355,8 @@ export const FilterKeys = {
   SaleTaskStatistics: 'sale-task-statistics',
   ReportPayment: 'report-payment',
   ReviewOrg: 'reiew-org',
-  TaxInvoice: 'tax-invoice'
+  TaxInvoice: 'tax-invoice',
+  UserSegments: 'user-segments'
 };
 
 export const PromotionType = {
