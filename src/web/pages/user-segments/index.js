@@ -205,7 +205,7 @@ const UserSegments = () => {
         <CustomButton
           content="Chi tiết"
           sx={{ background: '#0096FF' }}
-          onClick={() => router.push(`/user-segments/detail#${row.id}`)}
+          onClick={() => router.push(`/user-segments/detail#id=${row.id}`)}
         />
       </Stack>
     );
