@@ -93,6 +93,7 @@ import {
   commonAction,
   taxInvoicesAction
 } from './actions';
+import { userSegmentAction } from './actions';
 
 es6promise.polyfill();
 
@@ -187,7 +188,8 @@ function* rootSaga() {
     call(saleTaskStatisticsAction.saga.watchAll),
     call(reportPaymentAction.saga.watchAll),
     call(commonAction.saga.watchAll),
-    call(taxInvoicesAction.saga.watchAll)
+    call(taxInvoicesAction.saga.watchAll),
+    call(userSegmentAction.saga.watchAll)
   ]);
 }
 
