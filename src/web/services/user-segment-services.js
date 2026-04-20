@@ -9,6 +9,5 @@ export const userSegmentServices = {
     getSegmentHistory: p => usePrivateApi().get(`user-segments/${p.id}/segment-history`),
     getTickets: p => usePrivateApi().get(`user-segments/${p.id}/tickets`),
     createTicket: p => usePrivateApi().post(`user-segments/${p.id}/tickets`, p),
-    updateTicket: p => usePrivateApi().patch(`user-segments/tickets/${p.ticketId}`, p),
-    deleteTicket: p => usePrivateApi().delete(`user-segments/tickets/${p.ticketId}`)
+    deleteTicket: p => usePrivateApi().patch(`/tickets/${p.ticketId}`, p),
 };

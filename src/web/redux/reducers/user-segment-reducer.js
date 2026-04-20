@@ -8,8 +8,6 @@ const initialState = {
     // POST /tickets — API tra {code: "success"|"error", message: "..."}
     createTicket: { loading: false, message: { ...DEFAULT_MSG } },
     // PATCH /tickets/{id} — API tra {code: "success"|"error", message: "..."}
-    updateTicket: { loading: false, message: { ...DEFAULT_MSG } },
-    // DELETE /tickets/{id} — API tra {code: "success"|"error", message: "..."}
     deleteTicket: { loading: false, message: { ...DEFAULT_MSG } }
 };
 
@@ -62,30 +60,6 @@ function userSegmentReducer(state = initialState, action) {
             };
         case seg.CLEAN_CREATE_TICKET:
             return { ...state, createTicket: { loading: false, message: { ...DEFAULT_MSG } } };
-
-        case seg.updateTicket.REQUEST:
-            return { ...state, updateTicket: { loading: true, message: { ...DEFAULT_MSG } } };
-        case seg.updateTicket.SUCCESS:
-            return {
-                ...state,
-                updateTicket: {
-                    loading: false,
-                    message: {
-                        type: resp.code === 'success' ? MSG_TYPES.SUCCESS : MSG_TYPES.ERROR,
-                        content: resp.message || 'Cap nhat ticket thanh cong'
-                    }
-                }
-            };
-        case seg.updateTicket.FAILURE:
-            return {
-                ...state,
-                updateTicket: {
-                    loading: false,
-                    message: { type: MSG_TYPES.ERROR, content: error.message || 'Cap nhat ticket that bai' }
-                }
-            };
-        case seg.CLEAN_UPDATE_TICKET:
-            return { ...state, updateTicket: { loading: false, message: { ...DEFAULT_MSG } } };
 
         case seg.deleteTicket.REQUEST:
             return { ...state, deleteTicket: { loading: true, message: { ...DEFAULT_MSG } } };
