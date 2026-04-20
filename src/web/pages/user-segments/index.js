@@ -69,9 +69,16 @@ const sortTypes = [
   { label: 'Ngày tạo', value: 'created_at' }
 ];
 
+const dateTypes = [
+  { label: 'Ngày tạo', value: 'created' },
+  { label: 'Ngày cập nhật', value: 'updated' },
+  { label: 'Ngày chăm sóc', value: 'contacted' }
+];
+
 const defaultValues = {
   keyword_type: keywordTypes[0].value,
   keyword: '',
+  date_type: dateTypes[0].value,
   date_preset: 'last_30_days',
   from_date: formatDateTime(thirtyDaysAgo, dateOnlyFormat),
   to_date: formatDateTime(new Date(), dateOnlyFormat),
@@ -320,7 +327,10 @@ const UserSegments = () => {
             label="Nhóm"
             value={watch('segments_ids')}
             onChange={v => setValue('segments_ids', v)}
-            dataSource={filters.segments}
+            dataSource={[
+              { id: 0, name: 'Tất cả' },
+              ...(filters.segments || [])
+            ]}
             attribute={{ value: 'id', label: 'name' }}
             sx={!isMobile ? defaultSxFilterInput : defaultSx}
             size={defaultSize}
@@ -330,11 +340,38 @@ const UserSegments = () => {
             label="Hạng"
             value={watch('loyalty_ids')}
             onChange={v => setValue('loyalty_ids', v)}
-            dataSource={filters.loyalties}
+            dataSource={[
+              { id: 0, name: 'Tất cả' },
+              ...(filters.loyalties || [])
+            ]}
             attribute={{ value: 'id', label: 'name' }}
             sx={!isMobile ? defaultSxFilterInput : defaultSx}
             size={defaultSize}
           />
+
+          <FormControl
+            sx={!isMobile ? defaultSxFilterInput : defaultSx}
+            size={defaultSize}
+          >
+            <InputLabel id="date_type_label">Loại thời gian</InputLabel>
+            <Controller
+              name="date_type"
+              control={control}
+              render={({ field }) => (
+                <Select
+                  {...field}
+                  labelId="date_type_label"
+                  label="Loại thời gian"
+                >
+                  {dateTypes.map(item => (
+                    <MenuItem key={item.value} value={item.value}>
+                      {item.label}
+                    </MenuItem>
+                  ))}
+                </Select>
+              )}
+            />
+          </FormControl>
 
           <FormControl>
             <DateFilterFormV2
