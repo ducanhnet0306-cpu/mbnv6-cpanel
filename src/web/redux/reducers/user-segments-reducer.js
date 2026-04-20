@@ -55,7 +55,7 @@ export default function userSegmentsReducer(state = initialState, action) {
       return {
         ...state,
         loading: false,
-        filters: { ...response }
+        filters: { ...response.items.data }
       };
 
     case userSegmentsAction.getUserSegmentsFilters.FAILURE:
