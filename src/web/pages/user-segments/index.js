@@ -75,9 +75,9 @@ const defaultValues = {
   date_preset: 'last_30_days',
   from_date: formatDateTime(thirtyDaysAgo, dateOnlyFormat),
   to_date: formatDateTime(new Date(), dateOnlyFormat),
-  segments_ids: [],
-  loyalty_ids: [],
-  manage_ids: [],
+  segments_ids: 0,
+  loyalty_ids: 0,
+  manage_ids: 0,
   sort_by: sortTypes[0].value,
   sort_order: 'asc',
   page_size: 20,
@@ -129,23 +129,9 @@ const UserSegments = () => {
   }, [message]);
 
   useEffect(() => {
-    const dataFromLocalStorage = JSON.parse(
-      localStorage.getItem(FilterKeys.UserSegments)
-    );
-
     const dataDefault = getValues();
 
-    if (dataFromLocalStorage) {
-      fetchData(dataFromLocalStorage);
-      setRangeDate({
-        keyDate: dataFromLocalStorage.date_preset,
-        beginDate: dataFromLocalStorage.from_date,
-        endDate: dataFromLocalStorage.to_date
-      });
-      reset({ ...dataFromLocalStorage });
-    } else {
-      fetchData(dataDefault);
-    }
+    fetchData(dataDefault);
   }, []);
 
   const handleCleanMessage = () => {
@@ -330,38 +316,24 @@ const UserSegments = () => {
           alignItems="center"
           mt={1}
         >
-          <Controller
-            name="segments_ids"
-            control={control}
-            render={({ field }) => (
-              <ComboBox
-                {...field}
-                options={filters.segments || []}
-                label="Nhóm"
-                isOptionEqualToValue={(option, value) => option.id === value.id}
-                onChange={v => setValue('segments_ids', v)}
-                value={watch('segments_ids')}
-                sx={!isMobile ? defaultSxFilterInput : defaultSx}
-                size={defaultSize}
-              />
-            )}
+          <SelectFilter
+            label="Nhóm"
+            value={watch('segments_ids')}
+            onChange={v => setValue('segments_ids', v)}
+            dataSource={filters.segments}
+            attribute={{ value: 'id', label: 'name' }}
+            sx={!isMobile ? defaultSxFilterInput : defaultSx}
+            size={defaultSize}
           />
 
-          <Controller
-            name="loyalty_ids"
-            control={control}
-            render={({ field }) => (
-              <ComboBox
-                {...field}
-                options={filters.loyalties || []}
-                label="Hạng"
-                isOptionEqualToValue={(option, value) => option.id === value.id}
-                onChange={v => setValue('loyalty_ids', v)}
-                value={watch('loyalty_ids')}
-                sx={!isMobile ? defaultSxFilterInput : defaultSx}
-                size={defaultSize}
-              />
-            )}
+          <SelectFilter
+            label="Hạng"
+            value={watch('loyalty_ids')}
+            onChange={v => setValue('loyalty_ids', v)}
+            dataSource={filters.loyalties}
+            attribute={{ value: 'id', label: 'name' }}
+            sx={!isMobile ? defaultSxFilterInput : defaultSx}
+            size={defaultSize}
           />
 
           <FormControl>
@@ -375,21 +347,14 @@ const UserSegments = () => {
             />
           </FormControl>
 
-          <Controller
-            name="manage_ids"
-            control={control}
-            render={({ field }) => (
-              <ComboBox
-                {...field}
-                options={filters.manages || []}
-                label="Nhân viên"
-                isOptionEqualToValue={(option, value) => option.id === value.id}
-                onChange={v => setValue('manage_ids', v)}
-                value={watch('manage_ids')}
-                sx={!isMobile ? defaultSxFilterInput : defaultSx}
-                size={defaultSize}
-              />
-            )}
+          <SelectFilter
+            label="Nhân viên"
+            value={watch('manage_ids')}
+            onChange={v => setValue('manage_ids', v)}
+            dataSource={filters.manages}
+            attribute={{ value: 'id', label: 'name' }}
+            sx={!isMobile ? defaultSxFilterInput : defaultSx}
+            size={defaultSize}
           />
 
           <SelectFilter
