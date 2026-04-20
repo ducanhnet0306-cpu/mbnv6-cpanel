@@ -32,7 +32,7 @@ export default function userSegmentsReducer(state = initialState, action) {
       return {
         ...state,
         loading: false,
-        segments: { ...response, data: dataList }
+        segments: { ...items, data: dataList }
       };
 
     case userSegmentsAction.getUserSegments.FAILURE:
