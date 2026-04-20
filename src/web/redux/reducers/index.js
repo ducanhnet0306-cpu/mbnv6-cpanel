@@ -90,7 +90,7 @@ import saleTaskStatisticsReducer from './sale-task-statistics-reducer';
 import reportPaymentReducer from './report-payment-reducer';
 import commonReducer from './common-reducer';
 import taxInvoiceReducer from './tax-invoices-reducer';
-import userSegmentReducer from './user-segment-reducer';
+import userSegmentsReducer from './user-segments-reducer';
 
 const rootReducer = combineReducers({
   city: cityReducer,
@@ -184,7 +184,7 @@ const rootReducer = combineReducers({
   reportPayment: reportPaymentReducer,
   common: commonReducer,
   taxInvoice: taxInvoiceReducer,
-  userSegment: userSegmentReducer
+  userSegments: userSegmentsReducer
 });
 
 export default rootReducer;

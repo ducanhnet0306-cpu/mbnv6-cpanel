@@ -95,7 +95,7 @@ export default function UserSegmentDetailPage() {
         getTickets,
         createTicket,
         deleteTicket = { loading: false, message: { type: null, content: '' } }
-    } = useSelector(state => state.userSegment);
+    } = useSelector(state => state.userSegments);
 
     const [segmentId, setSegmentId] = useState(null);
     const [activeTab, setActiveTab] = useState(0);
