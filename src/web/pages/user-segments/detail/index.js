@@ -27,7 +27,7 @@ import { parse } from 'query-string';
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
-import { userSegmentAction } from 'redux/actions';
+import { userSegmentsAction } from 'redux/actions';
 import { defaultDateFormat, formatCurrency, formatDateTime } from 'utils';
 
 const BC_data = [
@@ -105,9 +105,9 @@ export default function UserSegmentDetailPage() {
         const { id } = parse(location.hash, { parseNumbers: true });
         if (id) {
             setSegmentId(id);
-            dispatch(userSegmentAction.getDetail.request({ id }));
-            dispatch(userSegmentAction.getSegmentHistory.request({ id }));
-            dispatch(userSegmentAction.getTickets.request({ id }));
+            dispatch(userSegmentsAction.getDetail.request({ id }));
+            dispatch(userSegmentsAction.getSegmentHistory.request({ id }));
+            dispatch(userSegmentsAction.getTickets.request({ id }));
         }
     }, []);
 
@@ -115,9 +115,9 @@ export default function UserSegmentDetailPage() {
         if (createTicket.message?.content?.length > 0) {
             const { type, content } = createTicket.message;
             toast(content, { type });
-            dispatch(userSegmentAction.cleanCreateTicket());
+            dispatch(userSegmentsAction.cleanCreateTicket());
             if (type === 'success' && segmentId) {
-                dispatch(userSegmentAction.getTickets.request({ id: segmentId }));
+                dispatch(userSegmentsAction.getTickets.request({ id: segmentId }));
                 setForm({ ...defaultForm });
             }
         }
@@ -127,9 +127,9 @@ export default function UserSegmentDetailPage() {
         if (deleteTicket.message?.content?.length > 0) {
             const { type, content } = deleteTicket.message;
             toast(content, { type });
-            dispatch(userSegmentAction.cleanDeleteTicket());
+            dispatch(userSegmentsAction.cleanDeleteTicket());
             if (type === 'success' && segmentId) {
-                dispatch(userSegmentAction.getTickets.request({ id: segmentId }));
+                dispatch(userSegmentsAction.getTickets.request({ id: segmentId }));
             }
         }
     }, [deleteTicket.message]);
@@ -140,7 +140,7 @@ export default function UserSegmentDetailPage() {
 
     const handleDeleteTicket = ticketId => {
         if (!window.confirm('Xác nhận xóa ticket này?')) return;
-        dispatch(userSegmentAction.deleteTicket.request({ ticketId }));
+        dispatch(userSegmentsAction.deleteTicket.request({ ticketId }));
     };
 
     const handleSubmitTicket = () => {
@@ -152,7 +152,7 @@ export default function UserSegmentDetailPage() {
             toast('Nội dung chăm sóc không được để trống', { type: 'error' });
             return;
         }
-        dispatch(userSegmentAction.createTicket.request({ id: segmentId, ...form }));
+        dispatch(userSegmentsAction.createTicket.request({ id: segmentId, ...form }));
     };
 
     const detail = getDetail.detail;
@@ -498,4 +498,5 @@ export default function UserSegmentDetailPage() {
         </Page>
     );
 }
+
 

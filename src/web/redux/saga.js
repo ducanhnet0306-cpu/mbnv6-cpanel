@@ -94,7 +94,6 @@ import {
   taxInvoicesAction,
   userSegmentsAction
 } from './actions';
-import { userSegmentAction } from './actions';
 
 es6promise.polyfill();
 
