@@ -91,7 +91,8 @@ import {
   saleTaskStatisticsAction,
   reportPaymentAction,
   commonAction,
-  taxInvoicesAction
+  taxInvoicesAction,
+  userSegmentsAction
 } from './actions';
 import { userSegmentAction } from './actions';
 
@@ -189,7 +190,7 @@ function* rootSaga() {
     call(reportPaymentAction.saga.watchAll),
     call(commonAction.saga.watchAll),
     call(taxInvoicesAction.saga.watchAll),
-    call(userSegmentAction.saga.watchAll)
+    call(userSegmentsAction.saga.watchAll)
   ]);
 }
 

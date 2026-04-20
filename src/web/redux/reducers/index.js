@@ -1,4 +1,4 @@
-import { combineReducers } from 'redux';
+﻿import { combineReducers } from 'redux';
 import cityReducer from './city-reducer';
 import classifiedReducer from './classified-reducer';
 import depositReducer from './deposit-reducer';
@@ -90,7 +90,7 @@ import saleTaskStatisticsReducer from './sale-task-statistics-reducer';
 import reportPaymentReducer from './report-payment-reducer';
 import commonReducer from './common-reducer';
 import taxInvoiceReducer from './tax-invoices-reducer';
-import userSegmentsReducer from './user-segments-reducer';
+import userSegments from './user-segments-reducer';
 
 const rootReducer = combineReducers({
   city: cityReducer,
@@ -184,7 +184,9 @@ const rootReducer = combineReducers({
   reportPayment: reportPaymentReducer,
   common: commonReducer,
   taxInvoice: taxInvoiceReducer,
-  userSegments: userSegmentsReducer
+  userSegments: userSegments
 });
 
 export default rootReducer;
+
+

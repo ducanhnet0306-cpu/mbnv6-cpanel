@@ -138,7 +138,9 @@ export default function RenderCardMobile({
   total = 0,
   limit,
   hasNext,
-  dynamicPage
+  dynamicPage,
+  loadMore = false,
+  data = {}
 }) {
   if (!values || values.length === 0) {
     return '';
@@ -161,7 +163,24 @@ export default function RenderCardMobile({
     <>
       <CardContainer>{RenderValue(titles, values)}</CardContainer>
 
-      {page >= 1 && Pagination ? Pagination : <div style={{ height: 8 }} />}
+      {page >= 1 && !loadMore && Pagination ? (
+        Pagination
+      ) : (
+        <div style={{ height: 8 }} />
+      )}
+      {loadMore && data?.meta?.has_more && (
+        <Stack
+          direction="row"
+          justifyContent="center"
+          alignItems="center"
+          padding={2}
+          sx={{ cursor: 'pointer' }}
+        >
+          <Typography onClick={onPageChange} variant="body1" color="primary">
+            Xem thêm
+          </Typography>
+        </Stack>
+      )}
     </>
   );
 }
