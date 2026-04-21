@@ -64,27 +64,42 @@ export default function userSegmentsReducer(state = initialState, action) {
     case seg.getDetail.REQUEST:
       return { ...state, getDetail: { loading: true, detail: null } };
     case seg.getDetail.SUCCESS:
-      return { ...state, getDetail: { loading: false, detail: resp } };
+      return {
+        ...state,
+        getDetail: { loading: false, detail: resp.data || resp }
+      };
     case seg.getDetail.FAILURE:
       return { ...state, getDetail: { loading: false, detail: null } };
 
     case seg.getSegmentHistory.REQUEST:
       return { ...state, getSegmentHistory: { loading: true, data: [] } };
-    case seg.getSegmentHistory.SUCCESS:
+    case seg.getSegmentHistory.SUCCESS: {
+      const historyList = Array.isArray(resp)
+        ? resp
+        : Array.isArray(resp.data)
+        ? resp.data
+        : [];
       return {
         ...state,
-        getSegmentHistory: { loading: false, data: resp.data || [] }
+        getSegmentHistory: { loading: false, data: historyList }
       };
+    }
     case seg.getSegmentHistory.FAILURE:
       return { ...state, getSegmentHistory: { loading: false, data: [] } };
 
     case seg.getTickets.REQUEST:
       return { ...state, getTickets: { loading: true, data: [] } };
-    case seg.getTickets.SUCCESS:
+    case seg.getTickets.SUCCESS: {
+      const ticketList = Array.isArray(resp)
+        ? resp
+        : Array.isArray(resp.data)
+        ? resp.data
+        : [];
       return {
         ...state,
-        getTickets: { loading: false, data: resp.data || [] }
+        getTickets: { loading: false, data: ticketList }
       };
+    }
     case seg.getTickets.FAILURE:
       return { ...state, getTickets: { loading: false, data: [] } };
 
@@ -99,8 +114,8 @@ export default function userSegmentsReducer(state = initialState, action) {
         createTicket: {
           loading: false,
           message: {
-            type: resp.code === 'success' ? MSG_TYPES.SUCCESS : MSG_TYPES.ERROR,
-            content: resp.message || 'Tao ticket thanh cong'
+            type: MSG_TYPES.SUCCESS,
+            content: resp.message || 'Tạo ticket thành công'
           }
         }
       };
@@ -129,8 +144,8 @@ export default function userSegmentsReducer(state = initialState, action) {
         deleteTicket: {
           loading: false,
           message: {
-            type: resp.code === 'success' ? MSG_TYPES.SUCCESS : MSG_TYPES.ERROR,
-            content: resp.message || 'Xoa ticket thanh cong'
+            type: MSG_TYPES.SUCCESS,
+            content: resp.message || 'Xóa ticket thành công'
           }
         }
       };
