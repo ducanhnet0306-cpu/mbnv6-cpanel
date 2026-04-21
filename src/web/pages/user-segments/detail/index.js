@@ -47,10 +47,6 @@ const BC_data = [
   { label: 'Thông tin khách hàng' }
 ];
 
-const TICKET_TYPES = [];
-const TICKET_STATUSES = [];
-const TICKET_CHANNELS = [];
-
 const statusColors = {
   // legacy codes
   open: 'warning',
