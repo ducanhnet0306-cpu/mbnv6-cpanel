@@ -1,4 +1,4 @@
-import { combineReducers } from 'redux';
+﻿import { combineReducers } from 'redux';
 import cityReducer from './city-reducer';
 import classifiedReducer from './classified-reducer';
 import depositReducer from './deposit-reducer';
@@ -188,3 +188,5 @@ const rootReducer = combineReducers({
 });
 
 export default rootReducer;
+
+

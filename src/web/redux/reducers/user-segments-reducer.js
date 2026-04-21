@@ -1,21 +1,29 @@
-import { userSegmentsAction } from 'redux/actions/user-segments-action';
-import { DEFAULT_MSG, MSG_TYPES } from 'utils';
+﻿import { DEFAULT_MSG, MSG_TYPES } from 'utils';
+import { userSegmentsAction as seg } from 'redux/actions';
 
 export const initialState = {
-  segments: {
-    data: [],
-    meta: {}
-  },
+  // list page (development)
+  segments: { data: [], meta: {} },
   filters: {},
   loading: false,
-  message: { ...DEFAULT_MSG }
+  message: { ...DEFAULT_MSG },
+  // detail page (current branch)
+  getDetail: { loading: false, detail: null },
+  getSegmentHistory: { loading: false, data: [] },
+  getTickets: { loading: false, data: [] },
+  createTicket: { loading: false, message: { ...DEFAULT_MSG } },
+  deleteTicket: { loading: false, message: { ...DEFAULT_MSG } }
 };
 
 export default function userSegmentsReducer(state = initialState, action) {
   let { response, type, error } = action;
   let p = action.p;
+  const resp = response || {};
+  const err = error || { message: 'Co loi xay ra' };
+
   switch (type) {
-    case userSegmentsAction.getUserSegments.REQUEST:
+    // ── List ─────────────────────────────────────────────────────────────────
+    case seg.getUserSegments.REQUEST:
       return {
         ...state,
         loading: true,
@@ -23,45 +31,121 @@ export default function userSegmentsReducer(state = initialState, action) {
         message: { ...DEFAULT_MSG }
       };
 
-    case userSegmentsAction.getUserSegments.SUCCESS:
-      const { items } = response;
-      const dataList = items.data.map((data, index) => ({
+    case seg.getUserSegments.SUCCESS: {
+      const { data } = response;
+      const dataList = data.map((data, index) => ({
         ...data,
         index: p.offset + index + 1
       }));
       return {
         ...state,
         loading: false,
-        segments: { ...items, data: dataList }
+        segments: { ...response, data: dataList }
       };
+    }
 
-    case userSegmentsAction.getUserSegments.FAILURE:
+    case seg.getUserSegments.FAILURE:
       return {
         ...state,
         loading: false,
-        message: {
-          type: MSG_TYPES.ERROR,
-          content: error?.message
+        message: { type: MSG_TYPES.ERROR, content: error?.message }
+      };
+
+    case seg.getUserSegmentsFilters.REQUEST:
+      return { ...state, filters: {} };
+
+    case seg.getUserSegmentsFilters.SUCCESS:
+      return { ...state, loading: false, filters: { ...response.data } };
+
+    case seg.getUserSegmentsFilters.FAILURE:
+      return { ...state, loading: false };
+
+    // ── Detail ───────────────────────────────────────────────────────────────
+    case seg.getDetail.REQUEST:
+      return { ...state, getDetail: { loading: true, detail: null } };
+    case seg.getDetail.SUCCESS:
+      return { ...state, getDetail: { loading: false, detail: resp } };
+    case seg.getDetail.FAILURE:
+      return { ...state, getDetail: { loading: false, detail: null } };
+
+    case seg.getSegmentHistory.REQUEST:
+      return { ...state, getSegmentHistory: { loading: true, data: [] } };
+    case seg.getSegmentHistory.SUCCESS:
+      return {
+        ...state,
+        getSegmentHistory: { loading: false, data: resp.data || [] }
+      };
+    case seg.getSegmentHistory.FAILURE:
+      return { ...state, getSegmentHistory: { loading: false, data: [] } };
+
+    case seg.getTickets.REQUEST:
+      return { ...state, getTickets: { loading: true, data: [] } };
+    case seg.getTickets.SUCCESS:
+      return {
+        ...state,
+        getTickets: { loading: false, data: resp.data || [] }
+      };
+    case seg.getTickets.FAILURE:
+      return { ...state, getTickets: { loading: false, data: [] } };
+
+    case seg.createTicket.REQUEST:
+      return {
+        ...state,
+        createTicket: { loading: true, message: { ...DEFAULT_MSG } }
+      };
+    case seg.createTicket.SUCCESS:
+      return {
+        ...state,
+        createTicket: {
+          loading: false,
+          message: {
+            type: resp.code === 'success' ? MSG_TYPES.SUCCESS : MSG_TYPES.ERROR,
+            content: resp.message || 'Tao ticket thanh cong'
+          }
         }
       };
-
-    case userSegmentsAction.getUserSegmentsFilters.REQUEST:
+    case seg.createTicket.FAILURE:
       return {
         ...state,
-        filters: {}
+        createTicket: {
+          loading: false,
+          message: { type: MSG_TYPES.ERROR, content: err.message }
+        }
+      };
+    case seg.CLEAN_CREATE_TICKET:
+      return {
+        ...state,
+        createTicket: { loading: false, message: { ...DEFAULT_MSG } }
       };
 
-    case userSegmentsAction.getUserSegmentsFilters.SUCCESS:
+    case seg.deleteTicket.REQUEST:
       return {
         ...state,
-        loading: false,
-        filters: { ...response.items.data }
+        deleteTicket: { loading: true, message: { ...DEFAULT_MSG } }
       };
-
-    case userSegmentsAction.getUserSegmentsFilters.FAILURE:
+    case seg.deleteTicket.SUCCESS:
       return {
         ...state,
-        loading: false
+        deleteTicket: {
+          loading: false,
+          message: {
+            type: resp.code === 'success' ? MSG_TYPES.SUCCESS : MSG_TYPES.ERROR,
+            content: resp.message || 'Xoa ticket thanh cong'
+          }
+        }
+      };
+    case seg.deleteTicket.FAILURE:
+      return {
+        ...state,
+        deleteTicket: {
+          loading: false,
+          message: { type: MSG_TYPES.ERROR, content: err.message }
+        }
+      };
+    case seg.CLEAN_DELETE_TICKET:
+      return {
+        ...state,
+        deleteTicket: { loading: false, message: { ...DEFAULT_MSG } }
       };
 
     default:

@@ -62,12 +62,12 @@ app.prepare().then(() => {
       const callbackUrl = !dev
         ? callbackEndpoint
         : encodeURIComponent(
-            req.protocol +
-              '://' +
-              req.get('host') +
-              process.env.BASE_PATH +
-              '/login?action=openid'
-          );
+          req.protocol +
+          '://' +
+          req.get('host') +
+          process.env.BASE_PATH +
+          '/login?action=openid'
+        );
       const openUrl = `${process.env.OPENID_LOGIN_URL}${callbackUrl}`;
       const { returnUrl } = req.query;
       res.cookie('returnUrl', returnUrl, {
@@ -106,8 +106,7 @@ app.prepare().then(() => {
     devServer.listen(port, 'dev.muaban.net', function () {
       console.log(`the current env is ${process.env.NODE_ENV}`);
       console.log(
-        `> Ready on https://dev.muaban.net:${port}${
-          process.env.BASE_PATH || ''
+        `> Ready on https://dev.muaban.net:${port}${process.env.BASE_PATH || ''
         }`
       );
     });
@@ -116,7 +115,8 @@ app.prepare().then(() => {
       if (err) throw err;
       console.log(`the current env is ${process.env.NODE_ENV}`);
       console.log(
-        `> Ready on http://localhost:${port}${process.env.BASE_PATH || ''}`
+        `> Ready on https://dev.muaban.net:${port}${process.env.BASE_PATH || ''
+        }`
       );
     });
   }
