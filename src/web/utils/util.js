@@ -213,6 +213,20 @@ export const getServices = service_id => {
       return 'Tin thường';
     case 7004:
       return 'Tin hiển thị';
+
+    // Bổ sung các dịch vụ JOB
+    case 9001:
+      return 'Hiển thị';
+    case 9002:
+      return 'Tiết kiệm';
+    case 9004:
+      return 'Tiêu chuẩn';
+    case 9008:
+      return 'Chuyên nghiệp';
+    case 9016:
+      return 'Cao cấp';
+    case 9032:
+      return 'Nổi bật';
   }
 };
 

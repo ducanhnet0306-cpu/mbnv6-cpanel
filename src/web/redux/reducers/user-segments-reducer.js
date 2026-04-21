@@ -12,7 +12,8 @@ export const initialState = {
   getSegmentHistory: { loading: false, data: [] },
   getTickets: { loading: false, data: [] },
   createTicket: { loading: false, message: { ...DEFAULT_MSG } },
-  deleteTicket: { loading: false, message: { ...DEFAULT_MSG } }
+  deleteTicket: { loading: false, message: { ...DEFAULT_MSG } },
+  getTicketsConfigures: { loading: false, data: [] }
 };
 
 export default function userSegmentsReducer(state = initialState, action) {
@@ -148,6 +149,15 @@ export default function userSegmentsReducer(state = initialState, action) {
         deleteTicket: { loading: false, message: { ...DEFAULT_MSG } }
       };
 
+    case seg.getTicketsConfigures.REQUEST:
+      return { ...state, getTicketsConfigures: { loading: true, data: [] } };
+    case seg.getTicketsConfigures.SUCCESS:
+      return {
+        ...state,
+        getTicketsConfigures: { loading: false, data: resp || [] }
+      };
+    case seg.getTicketsConfigures.FAILURE:
+      return { ...state, getTicketsConfigures: { loading: false, data: [] } };
     default:
       return state;
   }
