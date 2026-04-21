@@ -207,23 +207,6 @@ const UserSegments = () => {
     }
   };
 
-  const renderButtonFunction = row => {
-    return (
-      <Stack
-        direction="row"
-        spacing={2}
-        alignItems="center"
-        justifyContent="center"
-      >
-        <CustomButton
-          content="Chi tiết"
-          sx={{ background: '#0096FF' }}
-          onClick={() => router.push(`/user-segments/detail#id=${row.id}`)}
-        />
-      </Stack>
-    );
-  };
-
   const columns = [
     {
       id: 'phone',
