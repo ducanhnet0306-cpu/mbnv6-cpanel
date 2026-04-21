@@ -154,6 +154,14 @@ const UserSegments = () => {
     if (resp?.success) {
       setSegmentsData(resp.response);
       localStorage.setItem(FilterKeys.UserSegments, JSON.stringify(params));
+      if (resp?.response?.data.length === 0) {
+        toast.error('Không tìm thấy dữ liệu');
+      }
+    } else {
+      toast.error(
+        resp?.error?.message ||
+          'Có lỗi xảy ra trong quá trình xử lý, vui lòng thử lại sau'
+      );
     }
   };
 
