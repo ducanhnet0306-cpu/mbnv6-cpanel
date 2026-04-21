@@ -1,7 +1,13 @@
 import React, { useState } from 'react';
 import { Typography, Box, Link, Stack, IconButton } from '@mui/material';
 import { SimpleTable, Truncate } from 'components/common';
-import { formatDateTime, getProcessState, getServices, getStatus } from 'utils';
+import {
+  copyToClipboard,
+  formatDateTime,
+  getProcessState,
+  getServices,
+  getStatus
+} from 'utils';
 import { ClassifiedType } from 'components/classified';
 import { useRouter } from 'next/router';
 import styled from 'styled-components';
@@ -9,6 +15,8 @@ import { device } from 'styles/break-points';
 import { useGetCityName, useGetUsernameById, useIsMobile } from 'hooks';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import { resources } from 'resources';
+import { userServices } from 'services';
+import { toast } from 'react-toastify';
 
 const TitleCategory = styled(Typography)`
   display: flex;
@@ -96,62 +104,61 @@ const ClassifiedHistoryTab = ({
     {
       id: 'content',
       label: 'Nội Dung',
-      minWidth: 400,
+      minWidth: 300,
+      width: 500,
       render: (row, index) => {
-        const [isShow, setIsShow] = useState(false);
-        function handleShow() {
-          setIsShow(!isShow);
-        }
         return (
           <>
-            <Link href={getClassifiedReviewUrl(row.id)}>
-              <a>
-                <Typography
-                  variant="h5"
-                  color="blue"
-                  sx={{ fontFamily: 'Times New Roman' }}
-                >
-                  {row.title}
-                </Typography>
-              </a>
-            </Link>
-            <TitleCategory
-              variant="subtitle1"
-              sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
-            >
-              <span>
-                Chuyên mục: {row.category_name} &gt; {row.subcategory_name}
-              </span>
-              {renderSourceName(row.source_name)}
-            </TitleCategory>
+            <Box sx={{ maxWidth: 800, overflow: 'hidden', py: 1 }}>
+              <Link href={getClassifiedReviewUrl(row.id)}>
+                <a>
+                  <Typography
+                    variant="h5"
+                    color="blue"
+                    sx={{ fontFamily: 'Times New Roman' }}
+                  >
+                    <Truncate line="2" data={row.title} />{' '}
+                  </Typography>
+                </a>
+              </Link>
+              <TitleCategory
+                variant="subtitle1"
+                sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
+              >
+                <span>
+                  Chuyên mục: {row.category_name} &gt; {row.subcategory_name}
+                </span>
+                {renderSourceName(row.source_name)}
+              </TitleCategory>
 
-            <Typography
-              variant="subtitle1"
-              sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
-            >
-              Khu vực: {getCityById(row.city_id)} &gt;{' '}
-              {getCityById(row.district_id)}
-            </Typography>
+              <Typography
+                variant="subtitle1"
+                sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
+              >
+                Khu vực: {getCityById(row.city_id)} &gt;{' '}
+                {getCityById(row.district_id)}
+              </Typography>
 
-            <Typography
-              variant="subtitle1"
-              sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
-            >
-              {row.content}
-            </Typography>
-            <Typography
-              variant="subtitle1"
-              color="gray"
-              sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
-            >
-              Giá: {row.price === 0 ? 'Thỏa thuận' : row.price_display}
-            </Typography>
-            <Typography
-              variant="subtitle1"
-              sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
-            >
-              <Truncate line="2" data={row.body} />
-            </Typography>
+              <Typography
+                variant="subtitle1"
+                sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
+              >
+                {row.content}
+              </Typography>
+              <Typography
+                variant="subtitle1"
+                color="gray"
+                sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
+              >
+                Giá: {row.price === 0 ? 'Thỏa thuận' : row.price_display}
+              </Typography>
+              <Typography
+                variant="subtitle1"
+                sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
+              >
+                <Truncate line="1" data={row.body} />
+              </Typography>
+            </Box>
           </>
         );
       }
