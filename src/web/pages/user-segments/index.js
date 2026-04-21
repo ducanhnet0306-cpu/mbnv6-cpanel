@@ -16,6 +16,7 @@ import {
   BackdropLoading,
   ComboBox,
   CustomButton,
+  MultiSelect,
   SelectFilter,
   SimpleTable
 } from 'components/common';
@@ -41,6 +42,7 @@ import { DateFilterFormV2 } from 'components/common/date-filter-v2';
 import { toast } from 'react-toastify';
 import { V2Box } from 'components/v2/layout';
 import RenderCardMobile from 'components/common/card-design';
+import { userSegmentsServices } from 'services';
 
 const defaultSize = 'small';
 const defaultSx = { width: 300, background: 'white' };
@@ -82,9 +84,9 @@ const defaultValues = {
   date_preset: 'last_30_days',
   from_date: formatDateTime(thirtyDaysAgo, dateOnlyFormat),
   to_date: formatDateTime(new Date(), dateOnlyFormat),
-  segments_ids: 0,
-  loyalty_ids: 0,
-  manage_ids: 0,
+  segments_ids: [],
+  loyalty_ids: [],
+  manage_ids: [],
   sort_by: sortTypes[0].value,
   sort_order: 'asc',
   page_size: 20,
@@ -94,7 +96,12 @@ const defaultValues = {
 const UserSegments = () => {
   const [openFilterModal, setOpenFilterModal] = useState(false);
   const [rangeDate, setRangeDate] = useState(defaultRangeDate);
+  const [segmentsData, setSegmentsData] = useState([]);
   const isMobile = useMediaQuery(`(max-width:${DeviceWidth.Mobile}px)`);
+
+  const { filters, segments, loading, message } = useSelector(
+    state => state.userSegments
+  );
 
   const {
     control,
@@ -110,10 +117,6 @@ const UserSegments = () => {
   });
   const dispatch = useDispatch();
   const router = useRouter();
-
-  const { filters, segments, loading, message } = useSelector(
-    state => state.userSegments
-  );
 
   useEffect(() => {
     if (rangeDate) {
@@ -145,9 +148,13 @@ const UserSegments = () => {
     dispatch(userSegmentsAction.clearAllUserSegments());
   };
 
-  const fetchData = params => {
-    dispatch(userSegmentsAction.getUserSegments.request(params));
-    localStorage.setItem(FilterKeys.UserSegments, JSON.stringify(params));
+  const fetchData = async params => {
+    const resp = await userSegmentsServices.getUserSegments(params);
+
+    if (resp?.success) {
+      setSegmentsData(resp.response);
+      localStorage.setItem(FilterKeys.UserSegments, JSON.stringify(params));
+    }
   };
 
   const onSubmit = params => {
@@ -185,13 +192,19 @@ const UserSegments = () => {
     }
   };
 
-  const onLoadMore = () => {
+  const onLoadMore = async () => {
     const params = getValues();
-    return v =>
-      fetchData({
-        ...params,
-        cursor: segments?.meta?.next_cursor || ''
-      });
+    const resp = await userSegmentsServices.getUserSegments({
+      ...params,
+      cursor: segmentsData?.meta?.next_cursor
+    });
+
+    if (resp?.success) {
+      setSegmentsData(prev => ({
+        ...resp.response,
+        data: [...(prev.data || []), ...(resp.response.data || [])]
+      }));
+    }
   };
 
   const renderButtonFunction = row => {
@@ -212,7 +225,21 @@ const UserSegments = () => {
   };
 
   const columns = [
-    { id: 'phone', label: 'SĐT', minWidth: 150 },
+    {
+      id: 'phone',
+      label: 'SĐT',
+      minWidth: 150,
+      render: row => (
+        <Typography
+          variant="body1"
+          color={'blue'}
+          style={{ textDecoration: 'underline', cursor: 'pointer' }}
+          onClick={() => router.push(`/user-segments/detail#id=${row.id}`)}
+        >
+          {row.phone}
+        </Typography>
+      )
+    },
     { id: 'full_name', label: 'Tên khách', minWidth: 150 },
     {
       id: 'group',
@@ -251,34 +278,34 @@ const UserSegments = () => {
       label: 'Điểm ưu tiên (P)',
       minWidth: 100,
       render: row => row?.scores?.p,
-      align: 'center'
+      align: 'right'
     },
     {
       id: 'e',
       label: 'Điểm tương tác (E)',
       minWidth: 100,
       render: row => row?.scores?.e,
-      align: 'center'
+      align: 'right'
     },
     {
       id: 'r',
       label: 'Điểm mua gần đây (R)',
       minWidth: 100,
       render: row => row?.scores?.r,
-      align: 'center'
+      align: 'right'
     },
     {
       id: 'f',
       label: 'Số lần mua (F)',
       minWidth: 100,
       render: row => row?.scores?.f,
-      align: 'center'
+      align: 'right'
     },
     {
       id: 'm',
       label: 'Số tiền',
       minWidth: 120,
-      align: 'center',
+      align: 'right',
       render: row => formatOnlyNumber(row?.scores?.m)
     },
     {
@@ -323,31 +350,45 @@ const UserSegments = () => {
           alignItems="center"
           mt={1}
         >
-          <SelectFilter
-            label="Nhóm"
-            value={watch('segments_ids')}
-            onChange={v => setValue('segments_ids', v)}
-            dataSource={[
-              { id: 0, name: 'Tất cả' },
-              ...(filters.segments || [])
-            ]}
-            attribute={{ value: 'id', label: 'name' }}
+          <FormControl
+            fullWidth
             sx={!isMobile ? defaultSxFilterInput : defaultSx}
             size={defaultSize}
-          />
+          >
+            <InputLabel id="group_label">Nhóm</InputLabel>
+            <Controller
+              name="segments_ids"
+              control={control}
+              render={({ field }) => (
+                <MultiSelect
+                  {...field}
+                  labelId="group_label"
+                  label="Nhóm"
+                  data={filters.segments}
+                />
+              )}
+            />
+          </FormControl>
 
-          <SelectFilter
-            label="Hạng"
-            value={watch('loyalty_ids')}
-            onChange={v => setValue('loyalty_ids', v)}
-            dataSource={[
-              { id: 0, name: 'Tất cả' },
-              ...(filters.loyalties || [])
-            ]}
-            attribute={{ value: 'id', label: 'name' }}
+          <FormControl
+            fullWidth
             sx={!isMobile ? defaultSxFilterInput : defaultSx}
             size={defaultSize}
-          />
+          >
+            <InputLabel id="loyalty_label">Hạng</InputLabel>
+            <Controller
+              name="loyalty_ids"
+              control={control}
+              render={({ field }) => (
+                <MultiSelect
+                  {...field}
+                  labelId="loyalty_label"
+                  label="Hạng"
+                  data={filters.loyalties}
+                />
+              )}
+            />
+          </FormControl>
 
           <FormControl
             sx={!isMobile ? defaultSxFilterInput : defaultSx}
@@ -384,15 +425,25 @@ const UserSegments = () => {
             />
           </FormControl>
 
-          <SelectFilter
-            label="Nhân viên"
-            value={watch('manage_ids')}
-            onChange={v => setValue('manage_ids', v)}
-            dataSource={filters.manages}
-            attribute={{ value: 'id', label: 'name' }}
+          <FormControl
+            fullWidth
             sx={!isMobile ? defaultSxFilterInput : defaultSx}
             size={defaultSize}
-          />
+          >
+            <InputLabel id="manage_label">Nhân viên</InputLabel>
+            <Controller
+              name="manage_ids"
+              control={control}
+              render={({ field }) => (
+                <MultiSelect
+                  {...field}
+                  labelId="manage_label"
+                  label="Nhân viên"
+                  data={filters.manages}
+                />
+              )}
+            />
+          </FormControl>
 
           <SelectFilter
             label="Sắp xếp"
@@ -537,20 +588,14 @@ const UserSegments = () => {
           </form>
         </Stack>
 
-        {segments?.data?.length > 0 && (
+        {segmentsData?.data?.length > 0 && (
           <>
             {isMobile ? (
               <RenderCardMobile
-                values={segments?.data}
-                titles={[
-                  ...columns,
-                  {
-                    id: 'button',
-                    render: row => renderButtonFunction(row)
-                  }
-                ]}
-                onPageChange={onLoadMore()}
-                data={segments}
+                values={segmentsData?.data}
+                titles={[...columns]}
+                onPageChange={onLoadMore}
+                data={segmentsData}
                 loadMore={true}
               />
             ) : (
@@ -563,22 +608,14 @@ const UserSegments = () => {
                       label: 'Stt',
                       minWidth: 30
                     },
-                    ...columns,
-                    {
-                      id: 'function',
-                      label: 'Thao tác',
-                      minWidth: 100,
-                      width: 100,
-                      align: 'right',
-                      render: row => renderButtonFunction(row)
-                    }
+                    ...columns
                   ]}
-                  rows={segments?.data}
-                  total={segments?.data?.length}
+                  rows={segmentsData?.data}
+                  total={segmentsData?.data?.length}
                   count={0}
                   page={0}
-                  onPageChange={onLoadMore()}
-                  data={segments}
+                  onPageChange={onLoadMore}
+                  data={segmentsData}
                   loadMore={true}
                 />
               </V2Box>
