@@ -68,13 +68,13 @@ const sortTypes = [
   { label: 'Số lần mua', value: 'f' },
   { label: 'Số tiền', value: 'm' },
   { label: 'Ngày chăm sóc', value: 'manage_at' },
-  { label: 'Ngày tạo', value: 'created_at' }
+  { label: 'Ngày tạo', value: 'created' }
 ];
 
 const dateTypes = [
   { label: 'Ngày tạo', value: 'created' },
   { label: 'Ngày cập nhật', value: 'updated' },
-  { label: 'Ngày chăm sóc', value: 'contacted' }
+  { label: 'Ngày chăm sóc', value: 'manage_at' }
 ];
 
 const defaultValues = {
