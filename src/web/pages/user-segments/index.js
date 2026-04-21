@@ -328,10 +328,10 @@ const UserSegments = () => {
       }
     },
     {
-      id: 'contacted_at',
+      id: 'manage_at',
       label: 'Ngày chăm sóc',
       minWidth: 120,
-      render: row => row?.contacted_at
+      render: row => row?.manage_at
     },
     {
       id: 'NVCS',
