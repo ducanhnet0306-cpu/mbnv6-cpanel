@@ -16,16 +16,20 @@ export const userSegmentsAction = {
   getDetail: { ...createRequestTypes('USER_SEGMENT_GET_DETAIL') },
   getSegmentHistory: { ...createRequestTypes('USER_SEGMENT_GET_HISTORY') },
   getTickets: { ...createRequestTypes('USER_SEGMENT_GET_TICKETS') },
+  getTicketDetail: { ...createRequestTypes('USER_SEGMENT_GET_TICKET_DETAIL') },
+  getTicketConfigures: {
+    ...createRequestTypes('USER_SEGMENT_GET_TICKET_CONFIGURES')
+  },
   createTicket: { ...createRequestTypes('USER_SEGMENT_CREATE_TICKET') },
   deleteTicket: { ...createRequestTypes('USER_SEGMENT_DELETE_TICKET') },
-  getTicketsConfigures: {
-    ...createRequestTypes('USER_SEGMENT_GET_TICKETS_CONFIGURES')
-  },
+  updateTicket: { ...createRequestTypes('USER_SEGMENT_UPDATE_TICKET') },
 
   CLEAN_CREATE_TICKET: 'USER_SEGMENT_CLEAN_CREATE_TICKET',
   cleanCreateTicket: () => action(userSegmentsAction.CLEAN_CREATE_TICKET, {}),
   CLEAN_DELETE_TICKET: 'USER_SEGMENT_CLEAN_DELETE_TICKET',
   cleanDeleteTicket: () => action(userSegmentsAction.CLEAN_DELETE_TICKET, {}),
+  CLEAN_UPDATE_TICKET: 'USER_SEGMENT_CLEAN_UPDATE_TICKET',
+  cleanUpdateTicket: () => action(userSegmentsAction.CLEAN_UPDATE_TICKET, {}),
 
   saga: {
     *watchAll() {
@@ -36,9 +40,11 @@ export const userSegmentsAction = {
         saga.watchGetDetail,
         saga.watchGetSegmentHistory,
         saga.watchGetTickets,
+        saga.watchGetTicketDetail,
+        saga.watchGetTicketConfigures,
         saga.watchCreateTicket,
         saga.watchDeleteTicket,
-        saga.watchGetTicketsConfigures
+        saga.watchUpdateTicket
       ];
       yield utilAction.watchAll(items);
     },
@@ -67,6 +73,18 @@ export const userSegmentsAction = {
     *watchGetTickets() {
       yield takeEvery(userSegmentsAction.getTickets.REQUEST, getTickets);
     },
+    *watchGetTicketDetail() {
+      yield takeEvery(
+        userSegmentsAction.getTicketDetail.REQUEST,
+        getTicketDetailSaga
+      );
+    },
+    *watchGetTicketConfigures() {
+      yield takeEvery(
+        userSegmentsAction.getTicketConfigures.REQUEST,
+        getTicketConfiguresSaga
+      );
+    },
     *watchCreateTicket() {
       yield takeEvery(userSegmentsAction.createTicket.REQUEST, createTicket);
     },
@@ -76,10 +94,10 @@ export const userSegmentsAction = {
         deleteTicketSaga
       );
     },
-    *watchGetTicketsConfigures() {
+    *watchUpdateTicket() {
       yield takeEvery(
-        userSegmentsAction.getTicketsConfigures.REQUEST,
-        getTicketsConfiguresSaga
+        userSegmentsAction.updateTicket.REQUEST,
+        updateTicketSaga
       );
     }
   }
@@ -105,6 +123,14 @@ const getTickets = utilAction.bind(
   userSegmentsAction.getTickets,
   userSegmentsServices.getTickets
 );
+const getTicketDetailSaga = utilAction.bind(
+  userSegmentsAction.getTicketDetail,
+  userSegmentsServices.getTicketDetail
+);
+const getTicketConfiguresSaga = utilAction.bind(
+  userSegmentsAction.getTicketConfigures,
+  userSegmentsServices.getTicketConfigures
+);
 const createTicket = utilAction.bind(
   userSegmentsAction.createTicket,
   userSegmentsServices.createTicket
@@ -113,7 +139,7 @@ const deleteTicketSaga = utilAction.bind(
   userSegmentsAction.deleteTicket,
   userSegmentsServices.deleteTicket
 );
-const getTicketsConfiguresSaga = utilAction.bind(
-  userSegmentsAction.getTicketsConfigures,
-  userSegmentsServices.getTicketsConfigures
+const updateTicketSaga = utilAction.bind(
+  userSegmentsAction.updateTicket,
+  userSegmentsServices.updateTicket
 );

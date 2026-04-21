@@ -3,8 +3,12 @@
   Button,
   Chip,
   CircularProgress,
+  Dialog,
+  DialogContent,
+  DialogTitle,
   Divider,
   FormControl,
+  IconButton,
   InputLabel,
   MenuItem,
   Select,
@@ -19,7 +23,7 @@
   TextField,
   Typography
 } from '@mui/material';
-import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
+import CloseIcon from '@mui/icons-material/Close';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { BackdropLoading } from 'components/common/backdrop-loading';
 import { BreadCrumb, Page } from 'components/layout/common';
@@ -27,48 +31,58 @@ import { parse } from 'query-string';
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
-import {
-  classifiedAction,
-  invoiceAction,
-  transAction,
-  userSegmentsAction
-} from 'redux/actions';
-import { formatCurrency } from 'utils';
-import ClassifiedHistoryTab from 'components/user-segments/classified-history-tab';
-import InvoiceHistoryTab from 'components/user-segments/invoice-history-tab';
-import TransactionHistoryTab from 'components/user-segments/transaction-history-tab';
+import { userSegmentsAction } from 'redux/actions';
+import { userSegmentsServices } from 'services';
 
 const BC_data = [
   { uri: '/user-segments', label: 'Danh sách khách hàng' },
   { label: 'Thông tin khách hàng' }
 ];
 
+const TICKET_TYPES = [];
+const TICKET_STATUSES = [];
+const TICKET_CHANNELS = [];
+
 const statusColors = {
+  // legacy codes
   open: 'warning',
   in_progress: 'info',
   close: 'success',
-  pending: 'error'
+  pending: 'error',
+  // API codes
+  new: 'warning',
+  processing: 'info',
+  closed: 'success',
+  resolved: 'success'
 };
 
-const statusLabels = {
-  open: 'Open',
-  in_progress: 'In Progress',
-  close: 'Close',
-  pending: 'Pending'
-};
+const ACTION_BUTTONS = [];
 
 const segmentColors = {
-  Champion: '#1976d2',
-  Loyal: '#388e3c',
-  Potential: '#f57c00',
-  'New/recent': '#7b1fa2',
-  'At risk': '#d32f2f'
+  // Champions
+  Champions: '#27AE60',
+  Champion: '#27AE60',
+  // Loyal
+  Loyal: '#2D6A9F',
+  // Potential
+  Potential: '#8E44AD',
+  // At Risk
+  'At Risk': '#E74C3C',
+  'At risk': '#E74C3C',
+  // New / Recent
+  'New/Recent': '#F39C12',
+  'New/recent': '#F39C12',
+  'New / Recent': '#F39C12',
+  // Lost
+  Lost: '#7F8C8D',
+  // Others
+  Others: '#95A5A6'
 };
 
 const defaultForm = {
-  type: 'cham_soc',
-  status: 'open',
-  channel: 'zalo',
+  ticket_type: '',
+  status: '',
+  channel: '',
   title: '',
   email: '',
   content: '',
@@ -81,22 +95,26 @@ export default function UserSegmentDetailPage() {
     getDetail,
     getSegmentHistory,
     getTickets,
-    getTicketsConfigures,
+    ticketConfigures = { loading: false, data: null },
     createTicket,
-    deleteTicket = { loading: false, message: { type: null, content: '' } }
+    deleteTicket = { loading: false, message: { type: null, content: '' } },
+    updateTicket = { loading: false, message: { type: null, content: '' } }
   } = useSelector(state => state.userSegments);
 
   const [segmentId, setSegmentId] = useState(null);
   const [activeTab, setActiveTab] = useState(0);
   const [form, setForm] = useState({ ...defaultForm });
-  const { self } = useSelector(state => state.user);
-  const {
-    getTransactions: { results: trans, loading: transLoading }
-  } = useSelector(state => state.trans);
-  const {
-    invoices: { items: invoices, loading: invoicesLoading }
-  } = useSelector(state => state.invoice);
-  const { getClassifieds } = useSelector(state => state.classified);
+  const [createAction, setCreateAction] = useState([]);
+  const [selectedTicket, setSelectedTicket] = useState(null);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [dialogStatus, setDialogStatus] = useState('open');
+  const [dialogAction, setDialogAction] = useState([]);
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+  const [pendingDeleteId, setPendingDeleteId] = useState(null);
+
+  useEffect(() => {
+    dispatch(userSegmentsAction.getTicketConfigures.request());
+  }, []);
 
   useEffect(() => {
     const { id } = parse(location.hash, { parseNumbers: true });
@@ -105,51 +123,23 @@ export default function UserSegmentDetailPage() {
       dispatch(userSegmentsAction.getDetail.request({ id }));
       dispatch(userSegmentsAction.getSegmentHistory.request({ id }));
       dispatch(userSegmentsAction.getTickets.request({ id }));
-      dispatch(userSegmentsAction.getTicketsConfigures.request());
-
-      const today = new Date().toISOString().split('T')[0];
-      const startDate = new Date();
-      startDate.setMonth(startDate.getMonth() - 3);
-
-      dispatch(
-        classifiedAction.getClassifieds.request({
-          keyword: id,
-          keyword_type: 'userId',
-          start_date: startDate.toISOString().split('T')[0],
-          end_date: today,
-          limit: 6,
-          offset: 0,
-          date_type: 'all'
-        })
-      );
-
-      dispatch(
-        transAction.getTransactions.request({
-          phone: detail?.phone,
-          manage_id: detail?.manage_id,
-          limit: 6,
-          offset: 0,
-          start_date: startDate.toISOString().split('T')[0],
-          end_date: today,
-          date_type: 'tran_date',
-          keyword_type: 'phone'
-        })
-      );
-
-      dispatch(
-        invoiceAction.getInvoices.request({
-          end_date: today,
-          start_date: startDate.toISOString().split('T')[0],
-          limit: 6,
-          offset: 0,
-          keyword_type: 'phone',
-          keyword: detail?.phone,
-          manage_id: detail?.manage_id,
-          date_type: 'created'
-        })
-      );
     }
-  }, [dispatch]);
+  }, []);
+
+  // Set form default values from config when config first loads
+  useEffect(() => {
+    const cfg = ticketConfigures.data;
+    if (!cfg) return;
+    const typeFirst = (cfg.ticket_type || [])[0]?.code || '';
+    const statusFirst = (cfg.status || [])[0]?.code || '';
+    const channelFirst = (cfg.channel || [])[0]?.code || '';
+    setForm(prev => ({
+      ...prev,
+      ticket_type: prev.ticket_type || typeFirst,
+      status: prev.status || statusFirst,
+      channel: prev.channel || channelFirst
+    }));
+  }, [ticketConfigures.data]);
 
   useEffect(() => {
     if (createTicket.message?.content?.length > 0) {
@@ -159,6 +149,7 @@ export default function UserSegmentDetailPage() {
       if (type === 'success' && segmentId) {
         dispatch(userSegmentsAction.getTickets.request({ id: segmentId }));
         setForm({ ...defaultForm });
+        setCreateAction([]);
       }
     }
   }, [createTicket.message]);
@@ -174,11 +165,56 @@ export default function UserSegmentDetailPage() {
     }
   }, [deleteTicket.message]);
 
-  const handleApplyHashtag = hashtagValue => {
-    setForm(prev => ({
-      ...prev,
-      content: prev.content ? `${prev.content}\n${hashtagValue}` : hashtagValue
-    }));
+  useEffect(() => {
+    if (updateTicket.message?.content?.length > 0) {
+      const { type, content } = updateTicket.message;
+      toast(content, { type });
+      dispatch(userSegmentsAction.cleanUpdateTicket());
+      if (type === 'success' && segmentId) {
+        dispatch(userSegmentsAction.getTickets.request({ id: segmentId }));
+        setDialogOpen(false);
+        setSelectedTicket(null);
+      }
+    }
+  }, [updateTicket.message]);
+
+  const handleOpenTicket = ticket => {
+    setSelectedTicket(ticket);
+    setDialogOpen(true);
+
+    // Set status ngay từ list data
+    const statuses = ticketConfigures.data?.status || [];
+    const matchedStatus = statuses.find(s => s.code === ticket.status);
+    setDialogStatus(
+      matchedStatus ? ticket.status : statuses[0]?.code || ticket.status
+    );
+
+    // Pre-select hashtags ngay từ list data (ticket.hashtags = [id1, id2])
+    const hashtagIds = Array.isArray(ticket.hashtags) ? ticket.hashtags : [];
+    const activeCodes = (ticketConfigures.data?.hashtags || [])
+      .filter(h => hashtagIds.includes(h.id))
+      .map(h => h.code);
+    setDialogAction(activeCodes);
+  };
+
+  const handleCloseDialog = () => {
+    setDialogOpen(false);
+    setSelectedTicket(null);
+  };
+
+  const handleUpdateTicket = () => {
+    const ticketId = selectedTicket?.id;
+    if (!ticketId) return;
+    const actionPayload = actionButtons
+      .filter(btn => dialogAction.includes(btn.key))
+      .map(btn => ({ id: btn.id, label: btn.label }));
+    dispatch(
+      userSegmentsAction.updateTicket.request({
+        ticketId,
+        status: dialogStatus,
+        hashtags: actionPayload
+      })
+    );
   };
 
   const handleFormChange = field => e => {
@@ -186,11 +222,29 @@ export default function UserSegmentDetailPage() {
   };
 
   const handleDeleteTicket = ticketId => {
-    if (!window.confirm('Xác nhận xóa ticket này?')) return;
-    dispatch(userSegmentsAction.deleteTicket.request({ ticketId }));
+    setPendingDeleteId(ticketId);
+    setDeleteConfirmOpen(true);
+  };
+
+  const handleConfirmDelete = () => {
+    if (!pendingDeleteId) return;
+    dispatch(
+      userSegmentsAction.deleteTicket.request({ ticketId: pendingDeleteId })
+    );
+    setDeleteConfirmOpen(false);
+    setPendingDeleteId(null);
+  };
+
+  const handleCancelDelete = () => {
+    setDeleteConfirmOpen(false);
+    setPendingDeleteId(null);
   };
 
   const handleSubmitTicket = () => {
+    if (!segmentId) {
+      toast('Không tìm thấy thông tin khách hàng', { type: 'error' });
+      return;
+    }
     if (!form.title?.trim()) {
       toast('Tiêu đề không được để trống', { type: 'error' });
       return;
@@ -200,10 +254,20 @@ export default function UserSegmentDetailPage() {
       return;
     }
     dispatch(
-      userSegmentsAction.createTicket.request({ id: segmentId, ...form })
+      userSegmentsAction.createTicket.request({
+        id: segmentId,
+        ...form,
+        ...(createAction.length > 0
+          ? {
+              hashtags: actionButtons
+                .filter(btn => createAction.includes(btn.key))
+                .map(btn => ({ id: btn.id, label: btn.label }))
+            }
+          : {})
+      })
     );
   };
-  const config = getTicketsConfigures?.data || {};
+
   const detail = getDetail.detail;
   const loading = getDetail.loading;
   const historyData = getSegmentHistory.data;
@@ -214,9 +278,34 @@ export default function UserSegmentDetailPage() {
   // month format API: "MM/yyyy" → "T4/2026" (bỏ leading zero)
   const formatMonth = month => {
     if (!month) return '';
-    const [m, year] = month.split('/');
+    const parts = month.split('/');
+    if (parts.length < 2 || !parts[1]) return month;
+    const [m, year] = parts;
     return `T${parseInt(m, 10)}/${year}`;
   };
+
+  // Derived config arrays from API
+  const cfg = ticketConfigures.data;
+  const ticketTypes = (cfg?.ticket_type || []).map(x => ({
+    label: x.name,
+    value: x.code
+  }));
+  const ticketStatuses = (cfg?.status || []).map(x => ({
+    label: x.name,
+    value: x.code
+  }));
+  const ticketChannels = (cfg?.channel || []).map(x => ({
+    label: x.name,
+    value: x.code
+  }));
+  const actionButtons = (cfg?.hashtags || []).map(x => ({
+    id: x.id,
+    key: x.code,
+    label: x.name
+  }));
+  const statusLabelMap = Object.fromEntries(
+    (cfg?.status || []).map(x => [x.code, x.name])
+  );
 
   return (
     <Page
@@ -224,252 +313,112 @@ export default function UserSegmentDetailPage() {
       BreadcrumbRender={<BreadCrumb options={BC_data} />}
     >
       <BackdropLoading loading={loading} />
-      <Stack sx={{ p: 2 }} gap={3}>
-        <Stack direction="row" gap={2} alignItems="flex-start">
-          {/* Left column – 40% */}
-          <Stack gap={2} sx={{ flex: '0 0 40%', minWidth: 0 }}>
-            {/* RFM Info */}
-            <Box
-              sx={{
-                bgcolor: '#fff',
-                borderRadius: 2,
-                p: 3,
-                border: '1px solid #e8e8e8'
-              }}
-            >
-              <Stack
-                direction="row"
-                justifyContent="space-between"
-                alignItems="center"
-                mb={2}
-              >
-                <Typography variant="h6" fontWeight={600}>
-                  Thông tin RFM
-                </Typography>
-                {detail?.segment?.name && (
-                  <Chip
-                    icon={
-                      <ArrowForwardIcon sx={{ fontSize: '16px !important' }} />
-                    }
-                    label={detail.segment.name}
-                    sx={{
-                      background:
-                        segmentColors[detail.segment.name] || '#1976d2',
-                      color: '#fff',
-                      fontWeight: 600,
-                      '& .MuiChip-icon': { color: '#fff' }
-                    }}
-                  />
-                )}
-              </Stack>
-              {loading ? (
-                <CircularProgress size={24} />
-              ) : detail ? (
-                <Box component="ul" sx={{ m: 0, pl: 2.5, listStyle: 'disc' }}>
-                  {[
-                    { label: 'Họ tên', value: detail.full_name },
-                    { label: 'SĐT', value: detail.phone },
-                    { label: 'Hạng', value: detail.loyalty?.name },
-                    {
-                      label: 'Nhóm dự kiến',
-                      value: detail.segment?.next_segment_name
-                    },
-                    { label: 'Điểm ưu tiên (P)', value: detail.scores?.p },
-                    { label: 'Điểm tương tác (E)', value: detail.scores?.e },
-                    { label: 'Điểm mua gần đây (R)', value: detail.scores?.r },
-                    { label: 'Số lần mua (F)', value: detail.scores?.f },
-                    {
-                      label: 'Số tiền',
-                      value: formatCurrency(detail.scores?.m || 0)
-                    },
-                    {
-                      label: 'Thanh toán',
-                      // API trả new_paid_at dạng "dd/MM/yyyy" → hiển thị trực tiếp
-                      value: `Lần cuối: ${
-                        detail.payment?.new_paid_at || '-'
-                      }; Số lần: ${
-                        detail.payment?.count
-                      }; Số tiền: ${formatCurrency(
-                        detail.payment?.amount || 0
-                      )}`
-                    }
-                  ].map(({ label, value }, i) => (
-                    <Box component="li" key={i} sx={{ mb: 0.25 }}>
-                      <Typography variant="body2">
-                        <b>{label}:</b> {value}
-                      </Typography>
-                    </Box>
-                  ))}
-                </Box>
-              ) : null}
-            </Box>
-
-            {/* Suggestions */}
-            <Box
-              sx={{
-                bgcolor: '#fff',
-                borderRadius: 2,
-                p: 3,
-                border: '1px solid #e8e8e8'
-              }}
-            >
-              <Typography variant="h6" fontWeight={600} mb={2}>
-                Gợi ý chăm sóc
-              </Typography>
-              {detail?.suggestions?.length > 0 ? (
-                <Stack gap={1.5}>
-                  {detail.suggestions.map((s, i) => (
-                    <Box
-                      key={i}
-                      sx={{
-                        border: '1px solid #e0e0e0',
-                        borderRadius: 1,
-                        p: 1.5
-                      }}
-                    >
-                      <Box
-                        component="ul"
-                        sx={{ m: 0, pl: 2.5, listStyle: 'disc' }}
-                      >
-                        {[
-                          { label: 'Bộ phận đảm nhận', value: s.owner },
-                          {
-                            label: 'Kênh chăm sóc',
-                            value: `${s.channel}${
-                              s.action ? ` - ${s.action}` : ''
-                            }`
-                          },
-                          { label: 'Hành động chính', value: s.note },
-                          { label: 'Tần suất', value: s.frequency }
-                        ].map(({ label, value }, j) => (
-                          <Box component="li" key={j} sx={{ mb: 0.25 }}>
-                            <Typography variant="body2">
-                              <b>{label}:</b> {value}
-                            </Typography>
-                          </Box>
-                        ))}
-                      </Box>
-                    </Box>
-                  ))}
-                </Stack>
-              ) : (
-                <Typography color="text.secondary">Không có gợi ý</Typography>
-              )}
-            </Box>
-
-            {/* Segment history */}
-            <Box
-              sx={{
-                bgcolor: '#fff',
-                borderRadius: 2,
-                p: 3,
-                border: '1px solid #e8e8e8'
-              }}
-            >
-              <Typography variant="h6" fontWeight={600} mb={2}>
-                Lịch sử thay đổi nhóm
-              </Typography>
-              <Table size="small">
-                <TableHead>
-                  <TableRow sx={{ background: '#1565c0' }}>
-                    <TableCell sx={{ color: '#fff', fontWeight: 600 }}>
-                      Tháng
-                    </TableCell>
-                    <TableCell sx={{ color: '#fff', fontWeight: 600 }}>
-                      Nhóm
-                    </TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {historyLoading ? (
-                    <TableRow>
-                      <TableCell colSpan={2} align="center">
-                        <CircularProgress size={20} />
-                      </TableCell>
-                    </TableRow>
-                  ) : historyData.length > 0 ? (
-                    historyData.map((row, i) => (
-                      <TableRow key={i}>
-                        <TableCell>{formatMonth(row.month)}</TableCell>
-                        <TableCell>{row.segment_name}</TableCell>
-                      </TableRow>
-                    ))
-                  ) : (
-                    <TableRow>
-                      <TableCell colSpan={2} align="center">
-                        Không có dữ liệu
-                      </TableCell>
-                    </TableRow>
-                  )}
-                </TableBody>
-              </Table>
-            </Box>
-
-            {/* Ticket history */}
-            <Box
-              sx={{
-                bgcolor: '#fff',
-                borderRadius: 2,
-                p: 3,
-                border: '1px solid #e8e8e8'
-              }}
-            >
-              <Typography variant="h6" fontWeight={600} mb={2}>
-                Lịch sử chăm sóc
-              </Typography>
-              <Stack gap={1}>
-                {ticketsLoading ? (
-                  <CircularProgress size={20} />
-                ) : ticketsData.length > 0 ? (
-                  ticketsData.map(ticket => (
-                    <Stack
-                      key={ticket.id}
-                      direction="row"
-                      alignItems="center"
-                      justifyContent="space-between"
-                      sx={{
-                        border: '1px solid #e0e0e0',
-                        borderRadius: 1,
-                        px: 2,
-                        py: 1
-                      }}
-                    >
-                      <Typography>
-                        {ticket.title} -{' '}
-                        {/* API trả created_at dạng "dd/MM/yyyy" → hiển thị trực tiếp */}
-                        {ticket.created_at || ''}
-                      </Typography>
-                      <Stack direction="row" gap={1} alignItems="center">
-                        <Chip
-                          label={statusLabels[ticket.status] || ticket.status}
-                          color={statusColors[ticket.status] || 'default'}
-                          size="small"
-                          sx={{
-                            borderRadius: '20px',
-                            fontWeight: 500,
-                            fontSize: 12
-                          }}
-                        />
-                        <DeleteIcon
-                          fontSize="small"
-                          sx={{ color: '#ef9a9a', cursor: 'pointer' }}
-                          onClick={() => handleDeleteTicket(ticket.id)}
-                        />
-                      </Stack>
-                    </Stack>
-                  ))
-                ) : (
-                  <Typography color="text.secondary">
-                    Không có lịch sử
-                  </Typography>
-                )}
-              </Stack>
-            </Box>
-          </Stack>
-          {/* Right column – Create ticket – 60% */}
+      <Stack
+        direction={{ xs: 'column', md: 'row' }}
+        gap={2}
+        alignItems="flex-start"
+        sx={{ p: 2, bgcolor: '#f0f2f5', minHeight: '100%' }}
+      >
+        {/* Left column – 40% */}
+        <Stack
+          gap={2}
+          sx={{
+            flex: { xs: '1 1 100%', md: '0 0 40%' },
+            minWidth: 0,
+            width: '100%'
+          }}
+        >
+          {/* RFM Info */}
           <Box
             sx={{
-              flex: '0 0 calc(60% - 16px)',
+              bgcolor: '#fff',
+              borderRadius: 2,
+              p: 3,
+              border: '1px solid #e8e8e8'
+            }}
+          >
+            <Stack
+              direction="row"
+              justifyContent="space-between"
+              alignItems="center"
+              mb={2}
+            >
+              <Typography variant="h6" fontWeight={600}>
+                Thông tin RFM
+              </Typography>
+              {detail?.segment?.name && (
+                <Stack
+                  direction="row"
+                  alignItems="center"
+                  gap={0.5}
+                  sx={{
+                    background: segmentColors[detail.segment.name] || '#1976d2',
+                    color: '#fff',
+                    fontWeight: 600,
+                    borderRadius: '16px',
+                    px: 1.5,
+                    py: 0.5,
+                    fontSize: 13
+                  }}
+                >
+                  {detail.segment.trend === 'up' && (
+                    <img
+                      alt="up"
+                      src="/images/icons/arrow-trending-up.svg"
+                      width={16}
+                      height={16}
+                      style={{
+                        display: 'block',
+                        filter: 'brightness(0) invert(1)'
+                      }}
+                    />
+                  )}
+                  {detail.segment.trend === 'down' && (
+                    <img
+                      alt="down"
+                      src="/images/icons/arrow-trending-down.svg"
+                      width={16}
+                      height={16}
+                      style={{
+                        display: 'block',
+                        filter: 'brightness(0) invert(1)'
+                      }}
+                    />
+                  )}
+                  {detail.segment.name}
+                </Stack>
+              )}
+            </Stack>
+            {loading ? (
+              <CircularProgress size={24} />
+            ) : detail ? (
+              <Box component="ul" sx={{ m: 0, pl: 2.5, listStyle: 'disc' }}>
+                {[
+                  { label: 'Họ tên', value: detail.full_name },
+                  { label: 'SĐT', value: detail.phone },
+                  { label: 'Hạng', value: detail.loyalty?.name },
+                  {
+                    label: 'Nhóm dự kiến',
+                    value: detail.segment?.next_segment?.name
+                  },
+                  { label: 'Điểm ưu tiên (P)', value: detail.scores?.p },
+                  { label: 'Điểm tương tác (E)', value: detail.scores?.e },
+                  { label: 'Điểm mua gần đây (R)', value: detail.scores?.r },
+                  { label: 'Số lần mua (F)', value: detail.scores?.f }
+                ].map(({ label, value }, i) => (
+                  <Box component="li" key={i} sx={{ mb: 0.25 }}>
+                    <Typography variant="body2">
+                      <b>{label}:</b> {value}
+                    </Typography>
+                  </Box>
+                ))}
+              </Box>
+            ) : null}
+          </Box>
+
+          {/* Suggestions */}
+          <Box
+            sx={{
               bgcolor: '#fff',
               borderRadius: 2,
               p: 3,
@@ -477,183 +426,616 @@ export default function UserSegmentDetailPage() {
             }}
           >
             <Typography variant="h6" fontWeight={600} mb={2}>
-              Tạo ticket
+              Gợi ý chăm sóc
             </Typography>
-            <Stack gap={2}>
-              <Stack direction="row" gap={1}>
-                <FormControl size="small" fullWidth>
-                  <InputLabel>Loại ticket</InputLabel>
-                  <Select
-                    value={form.type}
-                    label="Loại ticket"
-                    onChange={handleFormChange('type')}
+            {detail?.suggestions?.length > 0 ? (
+              <Stack gap={1.5}>
+                {detail.suggestions.map((s, i) => (
+                  <Box
+                    key={i}
+                    sx={{
+                      border: '1px solid #e0e0e0',
+                      borderRadius: 1,
+                      p: 1.5
+                    }}
                   >
-                    {(config.ticket_type || []).map(t => (
-                      <MenuItem key={t.id} value={t.code}>
-                        {t.name}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
-                <FormControl size="small" fullWidth>
-                  <InputLabel>Chọn trạng thái</InputLabel>
-                  <Select
-                    value={form.status}
-                    label="Chọn trạng thái"
-                    onChange={handleFormChange('status')}
-                  >
-                    {(config.status || []).map(s => (
-                      <MenuItem key={s.id} value={s.code}>
-                        {s.name}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
-                <FormControl size="small" fullWidth>
-                  <InputLabel>Kênh chăm sóc</InputLabel>
-                  <Select
-                    value={form.channel}
-                    label="Kênh chăm sóc"
-                    onChange={handleFormChange('channel')}
-                  >
-                    {(config.channel || []).map(c => (
-                      <MenuItem key={c.id} value={c.code}>
-                        {c.name}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
+                    <Box
+                      component="ul"
+                      sx={{ m: 0, pl: 2.5, listStyle: 'disc' }}
+                    >
+                      {[
+                        { label: 'Bộ phận đảm nhận', value: s.owner },
+                        {
+                          label: 'Kênh chăm sóc',
+                          value: `${s.channel}${
+                            s.action ? ` - ${s.action}` : ''
+                          }`
+                        },
+                        { label: 'Hành động chính', value: s.note },
+                        { label: 'Tần suất', value: s.frequency }
+                      ].map(({ label, value }, j) => (
+                        <Box component="li" key={j} sx={{ mb: 0.25 }}>
+                          <Typography variant="body2">
+                            <b>{label}:</b> {value}
+                          </Typography>
+                        </Box>
+                      ))}
+                    </Box>
+                  </Box>
+                ))}
               </Stack>
+            ) : (
+              <Typography color="text.secondary">Không có gợi ý</Typography>
+            )}
+          </Box>
 
-              <TextField
-                size="small"
-                label="Tiêu đề *"
-                value={form.title}
-                onChange={handleFormChange('title')}
-                fullWidth
-              />
+          {/* Segment history */}
+          <Box
+            sx={{
+              bgcolor: '#fff',
+              borderRadius: 2,
+              p: 3,
+              border: '1px solid #e8e8e8'
+            }}
+          >
+            <Typography variant="h6" fontWeight={600} mb={2}>
+              Lịch sử thay đổi nhóm
+            </Typography>
+            <Table size="small">
+              <TableHead>
+                <TableRow sx={{ background: '#1565c0' }}>
+                  <TableCell sx={{ color: '#fff', fontWeight: 600 }}>
+                    Tháng
+                  </TableCell>
+                  <TableCell sx={{ color: '#fff', fontWeight: 600 }}>
+                    Nhóm
+                  </TableCell>
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {historyLoading ? (
+                  <TableRow>
+                    <TableCell colSpan={2} align="center">
+                      <CircularProgress size={20} />
+                    </TableCell>
+                  </TableRow>
+                ) : historyData.length > 0 ? (
+                  historyData.map((row, i) => (
+                    <TableRow key={i}>
+                      <TableCell>{formatMonth(row.month)}</TableCell>
+                      <TableCell>{row.segment_name}</TableCell>
+                    </TableRow>
+                  ))
+                ) : (
+                  <TableRow>
+                    <TableCell colSpan={2} align="center">
+                      Không có dữ liệu
+                    </TableCell>
+                  </TableRow>
+                )}
+              </TableBody>
+            </Table>
+          </Box>
 
-              <TextField
-                size="small"
-                label="Email"
-                value={form.email}
-                onChange={handleFormChange('email')}
-                fullWidth
-              />
-
-              <TextField
-                size="small"
-                label="Nội dung chăm sóc *"
-                value={form.content}
-                onChange={handleFormChange('content')}
-                multiline
-                rows={4}
-                fullWidth
-              />
-
-              <TextField
-                size="small"
-                label="Ngày liên hệ tiếp theo"
-                value={form.next_contact_at}
-                onChange={handleFormChange('next_contact_at')}
-                placeholder="dd/MM/yyyy"
-                fullWidth
-              />
-
-              <Divider />
-
-              {/* HASHTAGS: Hiển thị dưới dạng các Chip mẫu */}
-              <Box>
-                <Stack direction="row" gap={1} flexWrap="wrap">
-                  {(config.hashtags || []).map(tag => (
-                    <Chip
-                      key={tag.id}
-                      label={tag.name}
-                      onClick={() => handleApplyHashtag(tag.value)}
-                      variant="outlined"
-                      clickable
-                      color="primary"
+          {/* Ticket history */}
+          <Box
+            sx={{
+              bgcolor: '#fff',
+              borderRadius: 2,
+              p: 3,
+              border: '1px solid #e8e8e8'
+            }}
+          >
+            <Typography variant="h6" fontWeight={600} mb={2}>
+              Lịch sử chăm sóc
+            </Typography>
+            <Stack gap={1}>
+              {ticketsLoading ? (
+                <CircularProgress size={20} />
+              ) : ticketsData.length > 0 ? (
+                ticketsData.map(ticket => (
+                  <Stack
+                    key={ticket.id}
+                    direction="row"
+                    alignItems="center"
+                    justifyContent="space-between"
+                    onClick={() => handleOpenTicket(ticket)}
+                    sx={{
+                      border: '1px solid #e0e0e0',
+                      borderRadius: 1,
+                      px: 2,
+                      py: 1,
+                      cursor: 'pointer',
+                      '&:hover': { bgcolor: '#f5f5f5' }
+                    }}
+                  >
+                    <Typography
                       sx={{
-                        borderRadius: '8px',
-                        height: '28px',
-                        fontSize: '0.8rem',
-                        bgcolor: 'rgba(25, 118, 210, 0.04)',
-                        '&:hover': {
-                          bgcolor: 'primary.main'
-                        }
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap',
+                        mr: 1
                       }}
-                    />
-                  ))}
-                </Stack>
-              </Box>
-
-              <Button
-                variant="contained"
-                color="primary"
-                onClick={handleSubmitTicket}
-                disabled={createTicket.loading}
-                sx={{ alignSelf: 'flex-end', px: 4 }}
-              >
-                {createTicket.loading ? <CircularProgress size={20} /> : 'Lưu'}
-              </Button>
+                    >
+                      {ticket.title} - {ticket.created_at || ''}
+                    </Typography>
+                    <Stack
+                      direction="row"
+                      gap={1}
+                      alignItems="center"
+                      flexShrink={0}
+                    >
+                      <Chip
+                        label={statusLabelMap[ticket.status] || ticket.status}
+                        color={statusColors[ticket.status] || 'default'}
+                        size="small"
+                        sx={{
+                          borderRadius: '20px',
+                          fontWeight: 500,
+                          fontSize: 12
+                        }}
+                      />
+                      <DeleteIcon
+                        fontSize="small"
+                        sx={{ color: '#9e9e9e', cursor: 'pointer' }}
+                        onClick={e => {
+                          e.stopPropagation();
+                          handleDeleteTicket(ticket.id);
+                        }}
+                      />
+                    </Stack>
+                  </Stack>
+                ))
+              ) : (
+                <Typography color="text.secondary">Không có lịch sử</Typography>
+              )}
             </Stack>
+          </Box>
+
+          {/* Tabs bottom */}
+          <Box
+            sx={{
+              bgcolor: '#fff',
+              borderRadius: 2,
+              border: '1px solid #e8e8e8'
+            }}
+          >
+            <Tabs
+              value={activeTab}
+              onChange={(_, v) => setActiveTab(v)}
+              sx={{ borderBottom: 1, borderColor: 'divider' }}
+            >
+              <Tab
+                label="Tổng quan"
+                sx={{ textTransform: 'none', fontSize: 14, fontWeight: 500 }}
+              />
+              <Tab
+                label="Lịch sử dịch vụ"
+                sx={{ textTransform: 'none', fontSize: 14, fontWeight: 500 }}
+              />
+              <Tab
+                label="Lịch sử thanh toán"
+                sx={{ textTransform: 'none', fontSize: 14, fontWeight: 500 }}
+              />
+            </Tabs>
+            <Box sx={{ p: 3 }}>
+              {activeTab === 0 && (
+                <>
+                  <Typography variant="body2" color="text.secondary" mb={1}>
+                    Thống kê những dịch vụ đã mua tháng trước
+                  </Typography>
+                  {detail?.services_summary ? (
+                    <Table size="small">
+                      <TableHead>
+                        <TableRow sx={{ background: '#1565c0' }}>
+                          <TableCell sx={{ color: '#fff' }}>
+                            Số tin đăng
+                          </TableCell>
+                          <TableCell sx={{ color: '#fff' }}>
+                            Dịch vụ đã mua
+                          </TableCell>
+                        </TableRow>
+                      </TableHead>
+                      <TableBody>
+                        <TableRow>
+                          <TableCell>{detail.services_summary.total}</TableCell>
+                          <TableCell>
+                            {detail.services_summary.items?.map((item, i) => (
+                              <div key={i}>{item}</div>
+                            ))}
+                          </TableCell>
+                        </TableRow>
+                      </TableBody>
+                    </Table>
+                  ) : (
+                    <Typography color="text.secondary">
+                      Không có dữ liệu
+                    </Typography>
+                  )}
+                </>
+              )}
+              {activeTab === 1 && (
+                <Typography color="text.secondary">Không có dữ liệu</Typography>
+              )}
+              {activeTab === 2 && (
+                <Typography color="text.secondary">Không có dữ liệu</Typography>
+              )}
+            </Box>
           </Box>
         </Stack>
 
-        {/*Tabs: Tổng hợp, Lịch sử tin đăng, Lịch sử hóa đơn, Lịch sử giao dịch*/}
+        {/* Right column – Create ticket – 60% */}
         <Box
           sx={{
+            flex: { xs: '1 1 100%', md: '0 0 calc(60% - 16px)' },
+            width: '100%',
             bgcolor: '#fff',
             borderRadius: 2,
-            overflow: 'hidden',
-            border: '1px solid #e0e0e0',
-            mt: 3,
-            mb: 5
+            p: 3,
+            border: '1px solid #e8e8e8'
           }}
         >
-          <Tabs
-            value={activeTab}
-            onChange={(_, v) => setActiveTab(v)}
-            sx={{
-              px: 2,
-              pt: 1,
-              borderBottom: 1,
-              borderColor: 'divider',
-              '& .MuiTab-root': {
-                textTransform: 'none',
-                fontWeight: 'bold',
-                minWidth: 100
-              }
-            }}
-          >
-            <Tab label="Tổng quan" />
-            <Tab label="Lịch sử tin đăng" />
-            <Tab label="Lịch sử hóa đơn" />
-            <Tab label="Lịch sử giao dịch" />
-          </Tabs>
+          <Typography variant="h6" fontWeight={600} mb={2}>
+            Tạo ticket
+          </Typography>
+          <Stack gap={2}>
+            <Stack
+              direction={{ xs: 'column', sm: 'row' }}
+              gap={{ xs: 2, sm: 1 }}
+            >
+              <FormControl size="small" fullWidth>
+                <InputLabel shrink>Loại ticket</InputLabel>
+                <Select
+                  value={form.ticket_type}
+                  label="Loại ticket"
+                  displayEmpty
+                  notched
+                  onChange={handleFormChange('ticket_type')}
+                  renderValue={v =>
+                    ticketTypes.find(x => x.value === v)?.label || ''
+                  }
+                >
+                  {ticketTypes.map(t => (
+                    <MenuItem key={t.value} value={t.value}>
+                      {t.label}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+              <FormControl size="small" fullWidth>
+                <InputLabel shrink>Chọn trạng thái</InputLabel>
+                <Select
+                  value={form.status}
+                  label="Chọn trạng thái"
+                  displayEmpty
+                  notched
+                  onChange={handleFormChange('status')}
+                  renderValue={v =>
+                    ticketStatuses.find(x => x.value === v)?.label || ''
+                  }
+                >
+                  {ticketStatuses.map(s => (
+                    <MenuItem key={s.value} value={s.value}>
+                      {s.label}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+              <FormControl size="small" fullWidth>
+                <InputLabel shrink>Kênh chăm sóc</InputLabel>
+                <Select
+                  value={form.channel}
+                  label="Kênh chăm sóc"
+                  displayEmpty
+                  notched
+                  onChange={handleFormChange('channel')}
+                  renderValue={v =>
+                    ticketChannels.find(x => x.value === v)?.label || ''
+                  }
+                >
+                  {ticketChannels.map(c => (
+                    <MenuItem key={c.value} value={c.value}>
+                      {c.label}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+            </Stack>
 
-          <Box sx={{ p: 3, minHeight: '300px' }}>
-            {activeTab === 0 && (
-              <Box sx={{ p: 3, textAlign: 'center' }}>Đang tổng hợp</Box>
-            )}
-            {activeTab === 1 && (
-              <ClassifiedHistoryTab
-                data={getClassifieds.items}
-                loading={getClassifieds.loading}
-              />
-            )}
-            {activeTab === 2 && (
-              <InvoiceHistoryTab items={invoices} loading={invoicesLoading} />
-            )}
-            {activeTab === 3 && (
-              <TransactionHistoryTab
-                items={trans?.items}
-                loading={transLoading}
-              />
-            )}
-          </Box>
+            <TextField
+              size="small"
+              label="Tiêu đề *"
+              value={form.title}
+              onChange={handleFormChange('title')}
+              fullWidth
+            />
+
+            <TextField
+              size="small"
+              label="Email"
+              value={form.email}
+              onChange={handleFormChange('email')}
+              fullWidth
+            />
+
+            <TextField
+              size="small"
+              label="Nội dung chăm sóc *"
+              value={form.content}
+              onChange={handleFormChange('content')}
+              multiline
+              rows={4}
+              fullWidth
+            />
+
+            <TextField
+              size="small"
+              label="Ngày liên hệ tiếp theo"
+              value={form.next_contact_at}
+              onChange={handleFormChange('next_contact_at')}
+              placeholder="dd/MM/yyyy"
+              fullWidth
+            />
+
+            <Divider />
+
+            <Stack
+              direction="row"
+              gap={1}
+              justifyContent="space-between"
+              flexWrap="wrap"
+            >
+              {actionButtons.map(({ id, key, label }) => (
+                <Button
+                  key={key}
+                  variant={
+                    createAction.includes(key) ? 'contained' : 'outlined'
+                  }
+                  size="small"
+                  onClick={() =>
+                    setCreateAction(prev =>
+                      prev.includes(key)
+                        ? prev.filter(k => k !== key)
+                        : [...prev, key]
+                    )
+                  }
+                  sx={{
+                    color: createAction.includes(key) ? '#fff' : '#9e9e9e',
+                    borderColor: createAction.includes(key)
+                      ? undefined
+                      : '#bdbdbd',
+                    '&:hover': {
+                      borderColor: createAction.includes(key)
+                        ? undefined
+                        : '#9e9e9e'
+                    }
+                  }}
+                >
+                  {label}
+                </Button>
+              ))}
+            </Stack>
+
+            <Button
+              variant="contained"
+              color="primary"
+              onClick={handleSubmitTicket}
+              disabled={createTicket.loading}
+              sx={{ alignSelf: 'flex-end', px: 4 }}
+            >
+              {createTicket.loading ? <CircularProgress size={20} /> : 'Lưu'}
+            </Button>
+          </Stack>
         </Box>
       </Stack>
+
+      {/* Ticket Detail Dialog */}
+      <Dialog
+        open={dialogOpen}
+        onClose={handleCloseDialog}
+        maxWidth="sm"
+        fullWidth
+      >
+        <DialogTitle
+          sx={{
+            textAlign: 'center',
+            fontWeight: 700,
+            borderBottom: 'none',
+            pb: 1
+          }}
+        >
+          Mô tả ticket
+          <IconButton
+            onClick={handleCloseDialog}
+            size="small"
+            sx={{ position: 'absolute', right: 12, top: 12 }}
+          >
+            <CloseIcon
+              sx={{ fontWeight: 900, strokeWidth: 2, color: '#000' }}
+            />
+          </IconButton>
+        </DialogTitle>
+        <DialogContent sx={{ borderTop: 'none' }}>
+          {selectedTicket && (
+            <>
+              {/* Header: ticket title + status chip */}
+              <Stack direction="row" alignItems="center" gap={1} mb={2}>
+                <Typography fontWeight={600}>{selectedTicket.title}</Typography>
+                <Chip
+                  label={
+                    statusLabelMap[selectedTicket.status] ||
+                    selectedTicket.status
+                  }
+                  color={statusColors[selectedTicket.status] || 'default'}
+                  size="small"
+                />
+              </Stack>
+
+              {/* Ticket info */}
+              <Stack gap={0.75}>
+                <Typography variant="body2">
+                  Loại ticket: {selectedTicket.ticket_type || '—'}
+                </Typography>
+                <Typography variant="body2">
+                  Kênh chăm sóc: {selectedTicket.channel || '—'}
+                </Typography>
+                <Typography variant="body2">
+                  Email: {selectedTicket.email || '—'}
+                </Typography>
+                <Typography variant="body2">
+                  Nội dung chăm sóc: {selectedTicket.content || '—'}
+                </Typography>
+              </Stack>
+
+              {/* Non-close: action buttons + status select + Lưu */}
+              {!['close', 'closed', 'resolved'].includes(
+                dialogStatus || selectedTicket?.status
+              ) && (
+                <>
+                  <Divider sx={{ my: 2 }} />
+                  <Stack direction="row" gap={1} flexWrap="wrap">
+                    {actionButtons.map(({ key, label }) => (
+                      <Button
+                        key={key}
+                        variant={
+                          dialogAction.includes(key) ? 'contained' : 'outlined'
+                        }
+                        size="small"
+                        onClick={() =>
+                          setDialogAction(prev =>
+                            prev.includes(key)
+                              ? prev.filter(k => k !== key)
+                              : [...prev, key]
+                          )
+                        }
+                        sx={{
+                          textTransform: 'none',
+                          color: dialogAction.includes(key)
+                            ? '#fff'
+                            : '#9e9e9e',
+                          borderColor: dialogAction.includes(key)
+                            ? undefined
+                            : '#bdbdbd',
+                          '&:hover': {
+                            borderColor: dialogAction.includes(key)
+                              ? undefined
+                              : '#9e9e9e'
+                          }
+                        }}
+                      >
+                        {label}
+                      </Button>
+                    ))}
+                  </Stack>
+                  <Stack
+                    direction="row"
+                    gap={1}
+                    justifyContent="flex-end"
+                    alignItems="center"
+                    mt={2}
+                  >
+                    <FormControl size="small" sx={{ minWidth: 130 }}>
+                      <Select
+                        value={dialogStatus || ticketStatuses[0]?.value || ''}
+                        displayEmpty
+                        onChange={e => setDialogStatus(e.target.value)}
+                        renderValue={v =>
+                          ticketStatuses.find(x => x.value === v)?.label ||
+                          ticketStatuses[0]?.label ||
+                          ''
+                        }
+                      >
+                        {ticketStatuses.map(s => (
+                          <MenuItem key={s.value} value={s.value}>
+                            {s.label}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    </FormControl>
+                    <Button
+                      variant="contained"
+                      color="primary"
+                      onClick={handleUpdateTicket}
+                      disabled={updateTicket.loading}
+                      sx={{ px: 3 }}
+                    >
+                      {updateTicket.loading ? (
+                        <CircularProgress size={20} color="inherit" />
+                      ) : (
+                        'Lưu'
+                      )}
+                    </Button>
+                  </Stack>
+                </>
+              )}
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete confirmation dialog */}
+      <Dialog
+        open={deleteConfirmOpen}
+        onClose={handleCancelDelete}
+        maxWidth="xs"
+        fullWidth
+      >
+        <DialogTitle
+          sx={{
+            textAlign: 'center',
+            fontWeight: 700,
+            borderBottom: 'none',
+            pb: 1
+          }}
+        >
+          Xoá ticket
+          <IconButton
+            onClick={handleCancelDelete}
+            size="small"
+            sx={{ position: 'absolute', right: 12, top: 12 }}
+          >
+            <CloseIcon
+              sx={{ fontWeight: 900, strokeWidth: 2, color: '#000' }}
+            />
+          </IconButton>
+        </DialogTitle>
+        <DialogContent sx={{ borderTop: 'none' }}>
+          <Typography align="center" sx={{ py: 1 }}>
+            Bạn muốn xoá ticket?
+          </Typography>
+        </DialogContent>
+        <Stack
+          direction="row"
+          gap={2}
+          justifyContent="center"
+          sx={{ px: 3, pb: 3 }}
+        >
+          <Button
+            variant="outlined"
+            onClick={handleCancelDelete}
+            sx={{ minWidth: 100, textTransform: 'none' }}
+          >
+            Huỷ
+          </Button>
+          <Button
+            variant="contained"
+            onClick={handleConfirmDelete}
+            disabled={deleteTicket.loading}
+            sx={{
+              minWidth: 100,
+              textTransform: 'none',
+              bgcolor: '#5c6bc0',
+              '&:hover': { bgcolor: '#3f51b5' }
+            }}
+          >
+            {deleteTicket.loading ? (
+              <CircularProgress size={20} color="inherit" />
+            ) : (
+              'Xoá'
+            )}
+          </Button>
+        </Stack>
+      </Dialog>
     </Page>
   );
 }
