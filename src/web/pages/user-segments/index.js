@@ -84,7 +84,7 @@ const defaultValues = {
   date_preset: 'last_30_days',
   from_date: formatDateTime(thirtyDaysAgo, dateOnlyFormat),
   to_date: formatDateTime(new Date(), dateOnlyFormat),
-  segments_ids: [],
+  segment_ids: [],
   loyalty_ids: [],
   manage_ids: [],
   sort_by: sortTypes[0].value,
@@ -348,7 +348,7 @@ const UserSegments = () => {
           >
             <InputLabel id="group_label">Nhóm</InputLabel>
             <Controller
-              name="segments_ids"
+              name="segment_ids"
               control={control}
               render={({ field }) => (
                 <MultiSelect
