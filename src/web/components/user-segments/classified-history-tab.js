@@ -8,6 +8,7 @@ import styled from 'styled-components';
 import { device } from 'styles/break-points';
 import { useGetCityName, useGetUsernameById, useIsMobile } from 'hooks';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
+import { resources } from 'resources';
 
 const TitleCategory = styled(Typography)`
   display: flex;
@@ -61,10 +62,7 @@ const ClassifiedHistoryTab = ({
       : item.user_id;
 
   const getClassifiedReviewUrl = id => {
-    let url = `${resources.page.reviewClassified}#id=${id}`;
-    if (classifiedType == ClassifiedType.RecruitmentNews) {
-      url = url + `&type=${classifiedType}`;
-    }
+    let url = `/${resources.page.reviewClassified}#id=${id}`;
     return url;
   };
 
