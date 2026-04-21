@@ -1,7 +1,6 @@
 const { createServer } = require('https');
 const fs = require('fs');
 
-require('dotenv').config({ path: './env.local.development', override: true });
 require('dotenv').config();
 // may config in .env or pass via command line params
 const port = parseInt(process.env.PORT, 10) || 443;
@@ -116,7 +115,8 @@ app.prepare().then(() => {
       if (err) throw err;
       console.log(`the current env is ${process.env.NODE_ENV}`);
       console.log(
-        `> Ready on http://localhost:${port}${process.env.BASE_PATH || ''}`
+        `> Ready on https://dev.muaban.net:${port}${process.env.BASE_PATH || ''
+        }`
       );
     });
   }
