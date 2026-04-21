@@ -108,14 +108,14 @@ export default function UserSegmentDetailPage() {
       dispatch(userSegmentsAction.getTicketsConfigures.request());
 
       const today = new Date().toISOString().split('T')[0];
-      const startDate = new Date().toISOString().split('T')[0];
+      const startDate = new Date();
       startDate.setMonth(startDate.getMonth() - 3);
 
       dispatch(
         classifiedAction.getClassifieds.request({
           keyword: id,
           keyword_type: 'userId',
-          start_date: startDate,
+          start_date: startDate.toISOString().split('T')[0],
           end_date: today,
           limit: 6,
           offset: 0,
@@ -126,10 +126,10 @@ export default function UserSegmentDetailPage() {
       dispatch(
         transAction.getTransactions.request({
           phone: detail?.phone,
-          //manage_id: detail?.manage_id,
+          manage_id: detail?.manage_id,
           limit: 6,
           offset: 0,
-          start_date: startDate,
+          start_date: startDate.toISOString().split('T')[0],
           end_date: today,
           date_type: 'tran_date',
           keyword_type: 'phone'
@@ -139,12 +139,12 @@ export default function UserSegmentDetailPage() {
       dispatch(
         invoiceAction.getInvoices.request({
           end_date: today,
-          start_date: startDate,
+          start_date: startDate.toISOString().split('T')[0],
           limit: 6,
           offset: 0,
           keyword_type: 'phone',
           keyword: detail?.phone,
-          manage_by: detail?.manage_id,
+          manage_id: detail?.manage_id,
           date_type: 'created'
         })
       );
