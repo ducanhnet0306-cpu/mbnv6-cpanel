@@ -11,8 +11,11 @@ export const initialState = {
   getDetail: { loading: false, detail: null },
   getSegmentHistory: { loading: false, data: [] },
   getTickets: { loading: false, data: [] },
+  getTicketDetail: { loading: false, data: null },
+  ticketConfigures: { loading: false, data: null },
   createTicket: { loading: false, message: { ...DEFAULT_MSG } },
-  deleteTicket: { loading: false, message: { ...DEFAULT_MSG } }
+  deleteTicket: { loading: false, message: { ...DEFAULT_MSG } },
+  updateTicket: { loading: false, message: { ...DEFAULT_MSG } }
 };
 
 export default function userSegmentsReducer(state = initialState, action) {
@@ -103,6 +106,36 @@ export default function userSegmentsReducer(state = initialState, action) {
     case seg.getTickets.FAILURE:
       return { ...state, getTickets: { loading: false, data: [] } };
 
+    case seg.getTicketDetail.REQUEST:
+      return { ...state, getTicketDetail: { loading: true, data: null } };
+    case seg.getTicketDetail.SUCCESS: {
+      const ticketData =
+        resp &&
+        resp.data &&
+        typeof resp.data === 'object' &&
+        !Array.isArray(resp.data)
+          ? resp.data
+          : resp && typeof resp === 'object' && !Array.isArray(resp)
+          ? resp
+          : null;
+      return {
+        ...state,
+        getTicketDetail: { loading: false, data: ticketData }
+      };
+    }
+    case seg.getTicketDetail.FAILURE:
+      return { ...state, getTicketDetail: { loading: false, data: null } };
+
+    case seg.getTicketConfigures.REQUEST:
+      return { ...state, ticketConfigures: { loading: true, data: null } };
+    case seg.getTicketConfigures.SUCCESS:
+      return {
+        ...state,
+        ticketConfigures: { loading: false, data: resp.data || resp }
+      };
+    case seg.getTicketConfigures.FAILURE:
+      return { ...state, ticketConfigures: { loading: false, data: null } };
+
     case seg.createTicket.REQUEST:
       return {
         ...state,
@@ -161,6 +194,36 @@ export default function userSegmentsReducer(state = initialState, action) {
       return {
         ...state,
         deleteTicket: { loading: false, message: { ...DEFAULT_MSG } }
+      };
+
+    case seg.updateTicket.REQUEST:
+      return {
+        ...state,
+        updateTicket: { loading: true, message: { ...DEFAULT_MSG } }
+      };
+    case seg.updateTicket.SUCCESS:
+      return {
+        ...state,
+        updateTicket: {
+          loading: false,
+          message: {
+            type: MSG_TYPES.SUCCESS,
+            content: resp.message || 'Cập nhật ticket thành công'
+          }
+        }
+      };
+    case seg.updateTicket.FAILURE:
+      return {
+        ...state,
+        updateTicket: {
+          loading: false,
+          message: { type: MSG_TYPES.ERROR, content: err.message }
+        }
+      };
+    case seg.CLEAN_UPDATE_TICKET:
+      return {
+        ...state,
+        updateTicket: { loading: false, message: { ...DEFAULT_MSG } }
       };
 
     default:

@@ -11,6 +11,8 @@ export const userSegmentsServices = {
   getSegmentHistory: p =>
     usePrivateApi().get(`usersegments/${p.id}/segment-history`),
   getTickets: p => usePrivateApi().get(`usersegments/${p.id}/tickets`),
+  getTicketDetail: p => usePrivateApi().get(`tickets/${p.ticketId}`),
+  getTicketConfigures: () => usePrivateApi().get(`tickets/configures`),
   createTicket: p => {
     const { id, ...body } = p;
     // rename ticket_type → type for API contract
@@ -22,5 +24,12 @@ export const userSegmentsServices = {
     });
   },
   deleteTicket: p =>
-    usePrivateApi().patch(`tickets/${p.ticketId}`, { status: 'close' })
+    usePrivateApi().patch(`tickets/${p.ticketId}`, {
+      status: 'close',
+      is_delete: true
+    }),
+  updateTicket: p => {
+    const { ticketId, status, hashtags } = p;
+    return usePrivateApi().patch(`tickets/${ticketId}`, { status, hashtags });
+  }
 };
