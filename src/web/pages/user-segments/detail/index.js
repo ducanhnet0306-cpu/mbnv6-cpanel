@@ -140,7 +140,7 @@ export default function UserSegmentDetailPage() {
 
   // Popup khi detail rỗng sau khi đã load xong
   useEffect(() => {
-    if (true) {
+    if (!getDetail.loading && segmentId && !getDetail.detail) {
       setNotFoundOpen(true);
       setCountdown(5);
     }
