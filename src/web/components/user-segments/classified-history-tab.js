@@ -104,8 +104,8 @@ const ClassifiedHistoryTab = ({
     {
       id: 'content',
       label: 'Nội Dung',
-      minWidth: 300,
-      width: 500,
+      minWidth: 500,
+      width: 800,
       render: (row, index) => {
         return (
           <>

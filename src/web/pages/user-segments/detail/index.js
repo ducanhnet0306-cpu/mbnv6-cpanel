@@ -882,7 +882,7 @@ export default function UserSegmentDetailPage() {
 
                   {/* Non-close: action buttons + status select + Lưu */}
                   {!['close', 'closed', 'resolved'].includes(
-                    dialogStatus || selectedTicket?.status
+                    selectedTicket?.status
                   ) && (
                     <>
                       <Divider sx={{ my: 2 }} />
