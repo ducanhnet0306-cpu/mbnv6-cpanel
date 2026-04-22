@@ -73,7 +73,6 @@ const defaultSpacing = 2;
 const defaultSx = { width: '100%', background: 'white' };
 
 const titleMaxLength = 70;
-const bodyMaxLength = 2000;
 const errorDetailMaxLength = 300;
 
 const refer_type_id = REFER_TYPES.CLASSIFIEDS;
@@ -121,8 +120,7 @@ const createSchema = user_id => {
       body: yup
         .string()
         .required('Thiếu thông tin Nội dung')
-        .max(bodyMaxLength, 'Nội dung tối đa 2000 ký tự')
-        .min(minLengthBody, `Nội dung phải từ ${minLengthBody}-2000 ký tự`),
+        .min(minLengthBody, `Nội dung phải từ ${minLengthBody} ký tự`),
 
       // phone: yup
       //   .string()
@@ -921,9 +919,8 @@ const ReviewClassified = () => {
                     multiline
                     minRows={3}
                     placeholder="Vui lòng nhập tiếng Việt có dấu"
-                    label={`Nội dung (${field.value.length}/${bodyMaxLength})`}
+                    label={`Nội dung (${field.value.length})`}
                     size={defaultSize}
-                    inputProps={{ maxLength: bodyMaxLength }}
                     error={!!errors.body}
                     helperText={errors.body?.message}
                     sx={defaultSx}
@@ -974,17 +971,9 @@ const ReviewClassified = () => {
                             parent_value={parent_value}
                             size={defaultSize}
                             sx={defaultSx}
-                            label={`${item.label} ${
-                              item?.is_max_length &&
-                              `(${field.value.length}/${item.max_length})`
-                            }  `}
+                            label={item.label}
                             error={!!errors?.[item.name]}
                             helperText={errors?.[item.name]?.message}
-                            inputProps={
-                              item?.is_max_length && {
-                                maxLength: item.max_length
-                              }
-                            }
                             InputProps={{
                               endAdornment: (
                                 <InputAdornment position="end">
