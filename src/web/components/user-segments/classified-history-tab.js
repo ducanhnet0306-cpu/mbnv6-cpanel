@@ -1,5 +1,12 @@
 import React, { useState } from 'react';
-import { Typography, Box, Link, Stack, IconButton } from '@mui/material';
+import {
+  Typography,
+  Box,
+  CircularProgress,
+  Link,
+  Stack,
+  IconButton
+} from '@mui/material';
 import { SimpleTable, Truncate } from 'components/common';
 import {
   copyToClipboard,
@@ -41,6 +48,7 @@ const JobType = 3;
 const ClassifiedHistoryTab = ({
   data,
   loading,
+  hideExpandBody = false,
   classifiedType = ClassifiedType.Common
 }) => {
   const [classified, setClassified] = useState(null);
@@ -156,7 +164,11 @@ const ClassifiedHistoryTab = ({
                 variant="subtitle1"
                 sx={{ fontFamily: 'Times New Roman', fontSize: 14 }}
               >
-                <Truncate line="1" data={row.body} />
+                <Truncate
+                  line="1"
+                  data={row.body}
+                  hideExpand={hideExpandBody}
+                />
               </Typography>
             </Box>
           </>
@@ -393,8 +405,13 @@ const ClassifiedHistoryTab = ({
   const columns = [...defaultColumnData];
 
   if (loading)
-    return <Box sx={{ p: 3, textAlign: 'center' }}>Đang tải dữ liệu...</Box>;
-  if (data.length === 0)
+    return (
+      <Box sx={{ p: 3, textAlign: 'center' }}>
+        <CircularProgress size={24} sx={{ mb: 1 }} />
+        <Box>Đang tải dữ liệu...</Box>
+      </Box>
+    );
+  if (!data?.length)
     return <Box sx={{ p: 3, textAlign: 'center' }}>Không có dữ liệu</Box>;
   return (
     <SimpleTable

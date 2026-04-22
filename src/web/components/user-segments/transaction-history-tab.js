@@ -1,4 +1,11 @@
-import { Box, IconButton, Modal, Stack, Typography } from '@mui/material';
+import {
+  Box,
+  CircularProgress,
+  IconButton,
+  Modal,
+  Stack,
+  Typography
+} from '@mui/material';
 import { SimpleTable } from 'components/common';
 import React, { useMemo, useState } from 'react';
 import {
@@ -194,12 +201,17 @@ const TransactionHistoryTab = ({ items, loading }) => {
     ];
   }, []);
 
+  if (loading)
+    return (
+      <Box sx={{ p: 3, textAlign: 'center' }}>
+        <CircularProgress size={24} sx={{ mb: 1 }} />
+        <Box>Đang tải dữ liệu...</Box>
+      </Box>
+    );
   if (!items?.length)
     return (
       <Box sx={{ p: 3, textAlign: 'center' }}>Không có giao dịch nào.</Box>
     );
-  if (loading)
-    return <Box sx={{ p: 3, textAlign: 'center' }}>Đang tải dữ liệu...</Box>;
   return (
     <>
       <SimpleTable columns={columns} rows={items?.slice(0, 6) || []} page={0} />
