@@ -37,7 +37,6 @@ import {
   transAction,
   userSegmentsAction
 } from 'redux/actions';
-import { userSegmentsServices } from 'services';
 import ClassifiedHistoryTab from 'components/user-segments/classified-history-tab';
 import TransactionHistoryTab from 'components/user-segments/transaction-history-tab';
 import InvoiceHistoryTab from 'components/user-segments/invoice-history-tab';
@@ -59,8 +58,6 @@ const statusColors = {
   closed: 'success',
   resolved: 'success'
 };
-
-const ACTION_BUTTONS = [];
 
 const segmentColors = {
   // Champions
@@ -265,7 +262,7 @@ export default function UserSegmentDetailPage() {
     if (!ticketId) return;
     const actionPayload = actionButtons
       .filter(btn => dialogAction.includes(btn.key))
-      .map(btn => ({ id: btn.id, label: btn.label }));
+      .map(btn => ({ id: btn.id, name: btn.name }));
     dispatch(
       userSegmentsAction.updateTicket.request({
         ticketId,
@@ -319,7 +316,7 @@ export default function UserSegmentDetailPage() {
           ? {
               hashtags: actionButtons
                 .filter(btn => createAction.includes(btn.key))
-                .map(btn => ({ id: btn.id, label: btn.label }))
+                .map(btn => ({ id: btn.id, name: btn.name }))
             }
           : {})
       })
@@ -359,7 +356,7 @@ export default function UserSegmentDetailPage() {
   const actionButtons = (cfg?.hashtags || []).map(x => ({
     id: x.id,
     key: x.code,
-    label: x.name
+    name: x.name
   }));
   const statusLabelMap = Object.fromEntries(
     (cfg?.status || []).map(x => [x.code, x.name])
@@ -775,7 +772,7 @@ export default function UserSegmentDetailPage() {
                 justifyContent="flex-start"
                 flexWrap="wrap"
               >
-                {actionButtons.map(({ id, key, label }) => (
+                {actionButtons.map(({ id, key, name }) => (
                   <Button
                     key={key}
                     variant={
@@ -803,7 +800,7 @@ export default function UserSegmentDetailPage() {
                       }
                     }}
                   >
-                    {label}
+                    {name}
                   </Button>
                 ))}
               </Stack>
@@ -887,7 +884,7 @@ export default function UserSegmentDetailPage() {
                     <>
                       <Divider sx={{ my: 2 }} />
                       <Stack direction="row" gap={1} flexWrap="wrap">
-                        {actionButtons.map(({ key, label }) => (
+                        {actionButtons.map(({ key, name }) => (
                           <Button
                             key={key}
                             variant={
@@ -918,7 +915,7 @@ export default function UserSegmentDetailPage() {
                               }
                             }}
                           >
-                            {label}
+                            {name}
                           </Button>
                         ))}
                       </Stack>
