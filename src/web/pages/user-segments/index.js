@@ -322,7 +322,7 @@ const UserSegments = () => {
       id: 'manage_at',
       label: 'Ngày chăm sóc',
       minWidth: 120,
-      render: row => row?.manage_at
+      render: row => row?.manage?.manage_at
     },
     {
       id: 'NVCS',
