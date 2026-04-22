@@ -295,6 +295,25 @@ export default function UserSegmentDetailPage() {
     setPendingDeleteId(null);
   };
 
+  const handleDateChange = e => {
+    const { value } = e.target;
+    const inputData = e.nativeEvent.data;
+    if (inputData === null) {
+      setForm(prev => ({ ...prev, next_contact_at: value }));
+      return;
+    }
+    let val = value.replace(/[^0-9/]/g, '');
+    if (val.length === 2 && !val.includes('/')) {
+      val += '/';
+    } else if (val.length === 5 && val.split('/').length === 2) {
+      val += '/';
+    }
+
+    if (val.length <= 10) {
+      setForm(prev => ({ ...prev, next_contact_at: val }));
+    }
+  };
+
   const handleSubmitTicket = () => {
     if (!segmentId) {
       toast('Không tìm thấy thông tin khách hàng', { type: 'error' });
@@ -308,10 +327,23 @@ export default function UserSegmentDetailPage() {
       toast('Nội dung chăm sóc không được để trống', { type: 'error' });
       return;
     }
+
+    let formattedDate = null;
+    if (form.next_contact_at) {
+      const parts = form.next_contact_at.split('/');
+      if (parts.length === 3) {
+        const [day, month, year] = parts;
+        formattedDate = `${year}-${month}-${day}`;
+      } else {
+        formattedDate = form.next_contact_at;
+      }
+    }
+
     dispatch(
       userSegmentsAction.createTicket.request({
         id: segmentId,
         ...form,
+        next_contact_at: formattedDate,
         ...(createAction.length > 0
           ? {
               hashtags: actionButtons
@@ -759,7 +791,7 @@ export default function UserSegmentDetailPage() {
                 size="small"
                 label="Ngày liên hệ tiếp theo"
                 value={form.next_contact_at}
-                onChange={handleFormChange('next_contact_at')}
+                onChange={handleDateChange}
                 placeholder="dd/MM/yyyy"
                 fullWidth
               />
