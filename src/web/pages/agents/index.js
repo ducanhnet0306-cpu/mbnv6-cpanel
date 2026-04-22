@@ -953,6 +953,7 @@ const Agent = () => {
                 theme="buttonCreateSm"
                 content="Thêm mới"
                 showOnlyStartIcon={isMobile}
+                hidden="true"
                 onClick={e => {
                   e.preventDefault();
                   router.push({
