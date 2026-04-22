@@ -115,7 +115,6 @@ export default function UserSegmentDetailPage() {
   const [dialogAction, setDialogAction] = useState([]);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [pendingDeleteId, setPendingDeleteId] = useState(null);
-  const { self } = useSelector(state => state.user);
   const {
     getTransactions: { results: trans, loading: transLoading }
   } = useSelector(state => state.trans);
@@ -148,11 +147,19 @@ export default function UserSegmentDetailPage() {
           date_type: 'all'
         })
       );
+    }
+  }, [dispatch]);
 
+  useEffect(() => {
+    if (getDetail.detail?.phone) {
+      const phone = getDetail.detail.phone;
+      const today = new Date().toISOString().split('T')[0];
+      const startDate = new Date();
+      startDate.setMonth(startDate.getMonth() - 3);
       dispatch(
         transAction.getTransactions.request({
-          phone: detail?.phone,
-          manage_id: detail?.manage_id,
+          phone: phone,
+          manage_id: getDetail.detail?.manage?.id,
           limit: 6,
           offset: 0,
           start_date: startDate.toISOString().split('T')[0],
@@ -169,13 +176,13 @@ export default function UserSegmentDetailPage() {
           limit: 6,
           offset: 0,
           keyword_type: 'phone',
-          keyword: detail?.phone,
-          manage_id: detail?.manage_id,
+          keyword: phone,
+          manage_by: getDetail.detail?.manage?.id,
           date_type: 'created'
         })
       );
     }
-  }, []);
+  }, [getDetail.detail?.phone, getDetail.detail?.manage?.id, dispatch]);
 
   // Set form default values from config when config first loads
   useEffect(() => {
