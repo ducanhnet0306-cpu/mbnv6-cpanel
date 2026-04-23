@@ -548,11 +548,11 @@ export default function UserSegmentDetailPage() {
                       valueColor:
                         segmentColors[detail.segment?.next_segment?.name]
                     },
-                    { label: 'Điểm ưu tiên (P)', value: detail.scores?.p },
-                    { label: 'Điểm tương tác (E)', value: detail.scores?.e },
-                    { label: 'Điểm mua gần đây (R)', value: detail.scores?.r },
-                    { label: 'Số lần mua (F)', value: detail.scores?.f },
-                    { label: 'Số tiền', value: detail.scores?.m },
+                    { label: 'Priority', value: detail.scores?.p },
+                    { label: 'Engage', value: detail.scores?.e },
+                    { label: 'Recency', value: detail.scores?.r },
+                    { label: 'Frequency', value: detail.scores?.f },
+                    { label: 'Monetary', value: detail.scores?.m },
                     {
                       label: 'Thanh toán',
                       value: `Lần cuối: ${
