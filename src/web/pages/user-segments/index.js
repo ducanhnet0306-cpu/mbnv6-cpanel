@@ -238,6 +238,7 @@ const UserSegments = () => {
       minWidth: 100,
       render: row => {
         const segment = row?.segment;
+        const nextSegmentName = segment?.next_segment?.name;
         return (
           <Stack spacing={0.5}>
             <Stack direction="row" justifyContent="space-between">
@@ -251,9 +252,9 @@ const UserSegments = () => {
               )}
             </Stack>
 
-            <Typography variant="caption">
-              ({segment?.next_segment?.name})
-            </Typography>
+            {nextSegmentName && (
+              <Typography variant="caption">({nextSegmentName})</Typography>
+            )}
           </Stack>
         );
       }
