@@ -266,38 +266,38 @@ const UserSegments = () => {
     },
     {
       id: 'p',
-      label: 'Điểm ưu tiên (P)',
+      label: 'Priority',
       minWidth: 100,
       render: row => row?.scores?.p,
       align: 'right'
     },
     {
       id: 'e',
-      label: 'Điểm tương tác (E)',
+      label: 'Engage',
       minWidth: 100,
       render: row => row?.scores?.e,
       align: 'right'
     },
     {
       id: 'r',
-      label: 'Điểm mua gần đây (R)',
+      label: 'Recency',
       minWidth: 100,
       render: row => row?.scores?.r,
       align: 'right'
     },
     {
       id: 'f',
-      label: 'Số lần mua (F)',
+      label: 'Frequency',
       minWidth: 100,
       render: row => row?.scores?.f,
       align: 'right'
     },
     {
       id: 'm',
-      label: 'Số tiền',
+      label: 'Monetary',
       minWidth: 120,
       align: 'right',
-      render: row => formatOnlyNumber(row?.scores?.m)
+      render: row => row?.scores?.m
     },
     {
       id: 'amount',

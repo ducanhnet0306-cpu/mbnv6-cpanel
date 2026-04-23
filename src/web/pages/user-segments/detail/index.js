@@ -42,6 +42,7 @@ import {
 import ClassifiedHistoryTab from 'components/user-segments/classified-history-tab';
 import TransactionHistoryTab from 'components/user-segments/transaction-history-tab';
 import InvoiceHistoryTab from 'components/user-segments/invoice-history-tab';
+import { formatOnlyNumber } from 'utils';
 
 const BC_data = [
   { uri: '/user-segments', label: 'Danh sách khách hàng' },
@@ -547,10 +548,19 @@ export default function UserSegmentDetailPage() {
                       valueColor:
                         segmentColors[detail.segment?.next_segment?.name]
                     },
-                    { label: 'Điểm ưu tiên (P)', value: detail.scores?.p },
-                    { label: 'Điểm tương tác (E)', value: detail.scores?.e },
-                    { label: 'Điểm mua gần đây (R)', value: detail.scores?.r },
-                    { label: 'Số lần mua (F)', value: detail.scores?.f }
+                    { label: 'Priority', value: detail.scores?.p },
+                    { label: 'Engage', value: detail.scores?.e },
+                    { label: 'Recency', value: detail.scores?.r },
+                    { label: 'Frequency', value: detail.scores?.f },
+                    { label: 'Monetary', value: detail.scores?.m },
+                    {
+                      label: 'Thanh toán',
+                      value: `Lần cuối: ${
+                        detail.payment?.new_paid_at || ' - '
+                      }; Số lần: ${detail.payment?.count || 0}; Số tiền: ${
+                        formatOnlyNumber(detail.payment?.amount) || 0
+                      }`
+                    }
                   ].map(({ label, value, valueColor }, i) => (
                     <Box component="li" key={i} sx={{ mb: 0.25 }}>
                       <Typography
