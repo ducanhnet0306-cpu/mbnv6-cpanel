@@ -88,7 +88,7 @@ const defaultValues = {
   loyalty_ids: [],
   manage_ids: [],
   sort_by: sortTypes[0].value,
-  sort_order: 'asc',
+  sort_order: 'desc',
   page_size: 20,
   cursor: ''
 };
