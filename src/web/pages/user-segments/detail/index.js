@@ -910,9 +910,9 @@ export default function UserSegmentDetailPage() {
                 fullWidth
               />
 
-              <Divider />
+              {/* <Divider /> */}
 
-              <Stack
+              {/* <Stack
                 direction="row"
                 gap={1}
                 justifyContent="flex-start"
@@ -949,7 +949,7 @@ export default function UserSegmentDetailPage() {
                     {name}
                   </Button>
                 ))}
-              </Stack>
+              </Stack> */}
 
               <Button
                 variant="contained"
@@ -1028,7 +1028,7 @@ export default function UserSegmentDetailPage() {
                     selectedTicket?.status
                   ) && (
                     <>
-                      <Divider sx={{ my: 2 }} />
+                      {/* <Divider sx={{ my: 2 }} />
                       <Stack direction="row" gap={1} flexWrap="wrap">
                         {actionButtons.map(({ key, name }) => (
                           <Button
@@ -1064,7 +1064,7 @@ export default function UserSegmentDetailPage() {
                             {name}
                           </Button>
                         ))}
-                      </Stack>
+                      </Stack> */}
                       <Stack
                         direction="row"
                         gap={1}
@@ -1204,30 +1204,30 @@ export default function UserSegmentDetailPage() {
               }
             }}
           >
-            <Tab label="Tổng quan" />
+            {/* <Tab label="Tổng quan" /> */}
             <Tab label="Lịch sử tin đăng" />
             <Tab label="Lịch sử hóa đơn" />
             <Tab label="Lịch sử giao dịch" />
           </Tabs>
 
           <Box sx={{ p: 3, minHeight: '300px' }}>
-            {activeTab === 0 && (
+            {/* {activeTab === 0 && (
               <Box sx={{ p: 3, textAlign: 'center' }}>Đang tổng hợp</Box>
-            )}
-            {activeTab === 1 && (
+            )} */}
+            {activeTab === 0 && (
               <ClassifiedHistoryTab
                 data={getClassifieds.items}
                 loading={!tabInitiatedRef.current[1] || getClassifieds.loading}
                 hideExpandBody
               />
             )}
-            {activeTab === 2 && (
+            {activeTab === 1 && (
               <InvoiceHistoryTab
                 items={invoices}
                 loading={!tabInitiatedRef.current[2] || invoicesLoading}
               />
             )}
-            {activeTab === 3 && (
+            {activeTab === 2 && (
               <TransactionHistoryTab
                 items={trans?.items}
                 loading={!tabInitiatedRef.current[3] || transLoading}

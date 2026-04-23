@@ -201,7 +201,7 @@ const TransactionHistoryTab = ({ items, loading }) => {
     ];
   }, []);
 
-  if (loading)
+  if (items?.length && loading)
     return (
       <Box sx={{ p: 3, textAlign: 'center' }}>
         <CircularProgress size={24} sx={{ mb: 1 }} />
