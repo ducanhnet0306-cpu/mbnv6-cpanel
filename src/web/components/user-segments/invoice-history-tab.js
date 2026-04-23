@@ -1,6 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { SimpleTable } from 'components/common';
-import { Box, IconButton, Link, Modal, Typography } from '@mui/material';
+import {
+  Box,
+  CircularProgress,
+  IconButton,
+  Link,
+  Modal,
+  Typography
+} from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { paygateAction } from 'redux/actions';
 import { BreadCrumb } from 'components/layout/common';
@@ -168,10 +175,15 @@ const InvoiceHistoryTab = ({ items, loading }) => {
     }
   ];
 
+  if (loading)
+    return (
+      <Box sx={{ p: 3, textAlign: 'center' }}>
+        <CircularProgress size={24} sx={{ mb: 1 }} />
+        <Box>Đang tải dữ liệu...</Box>
+      </Box>
+    );
   if (!items?.length)
     return <Box sx={{ p: 3, textAlign: 'center' }}>Không có hóa đơn nào.</Box>;
-  if (loading)
-    return <Box sx={{ p: 3, textAlign: 'center' }}>Đang tải dữ liệu...</Box>;
   return (
     <>
       <SimpleTable

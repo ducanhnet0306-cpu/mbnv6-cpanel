@@ -4,7 +4,7 @@ import { Button, Stack } from '@mui/material';
 import KeyboardDoubleArrowDownIcon from '@mui/icons-material/KeyboardDoubleArrowDown';
 import KeyboardDoubleArrowUpIcon from '@mui/icons-material/KeyboardDoubleArrowUp';
 
-export function Truncate({ line, data }) {
+export function Truncate({ line, data, hideExpand = false }) {
   const contentRef = useRef();
 
   const [isShow, setIsShow] = useState(false);
@@ -38,14 +38,16 @@ export function Truncate({ line, data }) {
       )}
 
       <Stack alignItems="center" justifyContent="center">
-        <Button color="primary" type="submit" onClick={handleShow}>
-          {isClamped &&
-            (isShow ? (
-              <KeyboardDoubleArrowUpIcon fontSize="large" />
-            ) : (
-              <KeyboardDoubleArrowDownIcon fontSize="large" />
-            ))}
-        </Button>
+        {!hideExpand && (
+          <Button color="primary" type="submit" onClick={handleShow}>
+            {isClamped &&
+              (isShow ? (
+                <KeyboardDoubleArrowUpIcon fontSize="large" />
+              ) : (
+                <KeyboardDoubleArrowDownIcon fontSize="large" />
+              ))}
+          </Button>
+        )}
       </Stack>
     </>
   );

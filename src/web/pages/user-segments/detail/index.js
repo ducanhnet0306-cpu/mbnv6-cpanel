@@ -25,11 +25,13 @@
 } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import DeleteIcon from '@mui/icons-material/Delete';
+import WarningAmberRoundedIcon from '@mui/icons-material/WarningAmberRounded';
 import { BackdropLoading } from 'components/common/backdrop-loading';
 import { BreadCrumb, Page } from 'components/layout/common';
 import { parse } from 'query-string';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
+import { useRouter } from 'next/router';
 import { toast } from 'react-toastify';
 import {
   classifiedAction,
@@ -37,7 +39,6 @@ import {
   transAction,
   userSegmentsAction
 } from 'redux/actions';
-import { userSegmentsServices } from 'services';
 import ClassifiedHistoryTab from 'components/user-segments/classified-history-tab';
 import TransactionHistoryTab from 'components/user-segments/transaction-history-tab';
 import InvoiceHistoryTab from 'components/user-segments/invoice-history-tab';
@@ -59,8 +60,6 @@ const statusColors = {
   closed: 'success',
   resolved: 'success'
 };
-
-const ACTION_BUTTONS = [];
 
 const segmentColors = {
   // Champions
@@ -115,7 +114,11 @@ export default function UserSegmentDetailPage() {
   const [dialogAction, setDialogAction] = useState([]);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [pendingDeleteId, setPendingDeleteId] = useState(null);
-  const { self } = useSelector(state => state.user);
+  const [notFoundOpen, setNotFoundOpen] = useState(false);
+  const [countdown, setCountdown] = useState(3);
+  const router = useRouter();
+  // tabInitiatedRef[N]=true means tab N has dispatched its API once (used as loading gate)
+  const tabInitiatedRef = useRef([true, false, false, false]);
   const {
     getTransactions: { results: trans, loading: transLoading }
   } = useSelector(state => state.trans);
@@ -132,50 +135,101 @@ export default function UserSegmentDetailPage() {
       dispatch(userSegmentsAction.getSegmentHistory.request({ id }));
       dispatch(userSegmentsAction.getTickets.request({ id }));
       dispatch(userSegmentsAction.getTicketConfigures.request());
-
-      const today = new Date().toISOString().split('T')[0];
-      const startDate = new Date();
-      startDate.setMonth(startDate.getMonth() - 3);
-
-      dispatch(
-        classifiedAction.getClassifieds.request({
-          keyword: id,
-          keyword_type: 'userId',
-          start_date: startDate.toISOString().split('T')[0],
-          end_date: today,
-          limit: 6,
-          offset: 0,
-          date_type: 'all'
-        })
-      );
-
-      dispatch(
-        transAction.getTransactions.request({
-          phone: detail?.phone,
-          manage_id: detail?.manage_id,
-          limit: 6,
-          offset: 0,
-          start_date: startDate.toISOString().split('T')[0],
-          end_date: today,
-          date_type: 'tran_date',
-          keyword_type: 'phone'
-        })
-      );
-
-      dispatch(
-        invoiceAction.getInvoices.request({
-          end_date: today,
-          start_date: startDate.toISOString().split('T')[0],
-          limit: 6,
-          offset: 0,
-          keyword_type: 'phone',
-          keyword: detail?.phone,
-          manage_id: detail?.manage_id,
-          date_type: 'created'
-        })
-      );
     }
-  }, []);
+  }, [dispatch]);
+
+  // Popup khi detail rỗng sau khi đã load xong
+  useEffect(() => {
+    if (!getDetail.loading && segmentId && !getDetail.detail) {
+      setNotFoundOpen(true);
+      setCountdown(5);
+    }
+  }, [getDetail.loading, getDetail.detail, segmentId]);
+
+  // Đếm ngược tự redirect
+  useEffect(() => {
+    if (!notFoundOpen) return;
+    if (countdown <= 0) {
+      router.push('/user-segments');
+      return;
+    }
+    const t = setTimeout(() => setCountdown(c => c - 1), 1000);
+    return () => clearTimeout(t);
+  }, [notFoundOpen, countdown]);
+
+  // Lazy-load tab 1: Lịch sử tin đăng
+  useEffect(() => {
+    if (activeTab !== 1 || tabInitiatedRef.current[1] || !segmentId) return;
+    tabInitiatedRef.current[1] = true;
+    const today = new Date().toISOString().split('T')[0];
+    const startDate = new Date();
+    startDate.setMonth(startDate.getMonth() - 3);
+    dispatch(
+      classifiedAction.getClassifieds.request({
+        keyword: segmentId,
+        keyword_type: 'userId',
+        start_date: startDate.toISOString().split('T')[0],
+        end_date: today,
+        limit: 6,
+        offset: 0,
+        date_type: 'all'
+      })
+    );
+  }, [activeTab, segmentId]);
+
+  // Lazy-load tab 2: Lịch sử hóa đơn
+  useEffect(() => {
+    if (
+      activeTab !== 2 ||
+      tabInitiatedRef.current[2] ||
+      !getDetail.detail?.phone
+    )
+      return;
+    tabInitiatedRef.current[2] = true;
+    const phone = getDetail.detail.phone;
+    const today = new Date().toISOString().split('T')[0];
+    const startDate = new Date();
+    startDate.setMonth(startDate.getMonth() - 3);
+    dispatch(
+      invoiceAction.getInvoices.request({
+        end_date: today,
+        start_date: startDate.toISOString().split('T')[0],
+        limit: 6,
+        offset: 0,
+        keyword_type: 'phone',
+        keyword: phone,
+        manage_by: getDetail.detail?.manage?.id,
+        date_type: 'created'
+      })
+    );
+  }, [activeTab, getDetail.detail?.phone, getDetail.detail?.manage?.id]);
+
+  // Lazy-load tab 3: Lịch sử giao dịch
+  useEffect(() => {
+    if (
+      activeTab !== 3 ||
+      tabInitiatedRef.current[3] ||
+      !getDetail.detail?.phone
+    )
+      return;
+    tabInitiatedRef.current[3] = true;
+    const phone = getDetail.detail.phone;
+    const today = new Date().toISOString().split('T')[0];
+    const startDate = new Date();
+    startDate.setMonth(startDate.getMonth() - 3);
+    dispatch(
+      transAction.getTransactions.request({
+        phone: phone,
+        manage_id: getDetail.detail?.manage?.id,
+        limit: 6,
+        offset: 0,
+        start_date: startDate.toISOString().split('T')[0],
+        end_date: today,
+        date_type: 'tran_date',
+        keyword_type: 'phone'
+      })
+    );
+  }, [activeTab, getDetail.detail?.phone, getDetail.detail?.manage?.id]);
 
   // Set form default values from config when config first loads
   useEffect(() => {
@@ -199,7 +253,13 @@ export default function UserSegmentDetailPage() {
       dispatch(userSegmentsAction.cleanCreateTicket());
       if (type === 'success' && segmentId) {
         dispatch(userSegmentsAction.getTickets.request({ id: segmentId }));
-        setForm({ ...defaultForm });
+        const cfg = ticketConfigures.data;
+        setForm({
+          ...defaultForm,
+          ticket_type: (cfg?.ticket_type || [])[0]?.code || '',
+          status: (cfg?.status || [])[0]?.code || '',
+          channel: (cfg?.channel || [])[0]?.code || ''
+        });
         setCreateAction([]);
       }
     }
@@ -258,7 +318,7 @@ export default function UserSegmentDetailPage() {
     if (!ticketId) return;
     const actionPayload = actionButtons
       .filter(btn => dialogAction.includes(btn.key))
-      .map(btn => ({ id: btn.id, label: btn.label }));
+      .map(btn => ({ id: btn.id, name: btn.name }));
     dispatch(
       userSegmentsAction.updateTicket.request({
         ticketId,
@@ -291,6 +351,25 @@ export default function UserSegmentDetailPage() {
     setPendingDeleteId(null);
   };
 
+  const handleDateChange = e => {
+    const { value } = e.target;
+    const inputData = e.nativeEvent.data;
+    if (inputData === null) {
+      setForm(prev => ({ ...prev, next_contact_at: value }));
+      return;
+    }
+    let val = value.replace(/[^0-9/]/g, '');
+    if (val.length === 2 && !val.includes('/')) {
+      val += '/';
+    } else if (val.length === 5 && val.split('/').length === 2) {
+      val += '/';
+    }
+
+    if (val.length <= 10) {
+      setForm(prev => ({ ...prev, next_contact_at: val }));
+    }
+  };
+
   const handleSubmitTicket = () => {
     if (!segmentId) {
       toast('Không tìm thấy thông tin khách hàng', { type: 'error' });
@@ -304,15 +383,28 @@ export default function UserSegmentDetailPage() {
       toast('Nội dung chăm sóc không được để trống', { type: 'error' });
       return;
     }
+
+    let formattedDate = null;
+    if (form.next_contact_at) {
+      const parts = form.next_contact_at.split('/');
+      if (parts.length === 3) {
+        const [day, month, year] = parts;
+        formattedDate = `${year}-${month}-${day}`;
+      } else {
+        formattedDate = form.next_contact_at;
+      }
+    }
+
     dispatch(
       userSegmentsAction.createTicket.request({
         id: segmentId,
         ...form,
+        next_contact_at: formattedDate,
         ...(createAction.length > 0
           ? {
               hashtags: actionButtons
                 .filter(btn => createAction.includes(btn.key))
-                .map(btn => ({ id: btn.id, label: btn.label }))
+                .map(btn => ({ id: btn.id, name: btn.name }))
             }
           : {})
       })
@@ -352,7 +444,7 @@ export default function UserSegmentDetailPage() {
   const actionButtons = (cfg?.hashtags || []).map(x => ({
     id: x.id,
     key: x.code,
-    label: x.name
+    name: x.name
   }));
   const statusLabelMap = Object.fromEntries(
     (cfg?.status || []).map(x => [x.code, x.name])
@@ -451,16 +543,43 @@ export default function UserSegmentDetailPage() {
                     { label: 'Hạng', value: detail.loyalty?.name },
                     {
                       label: 'Nhóm dự kiến',
-                      value: detail.segment?.next_segment?.name
+                      value: detail.segment?.next_segment?.name,
+                      valueColor:
+                        segmentColors[detail.segment?.next_segment?.name]
                     },
                     { label: 'Điểm ưu tiên (P)', value: detail.scores?.p },
                     { label: 'Điểm tương tác (E)', value: detail.scores?.e },
                     { label: 'Điểm mua gần đây (R)', value: detail.scores?.r },
                     { label: 'Số lần mua (F)', value: detail.scores?.f }
-                  ].map(({ label, value }, i) => (
+                  ].map(({ label, value, valueColor }, i) => (
                     <Box component="li" key={i} sx={{ mb: 0.25 }}>
-                      <Typography variant="body2">
-                        <b>{label}:</b> {value}
+                      <Typography
+                        variant="body2"
+                        component="span"
+                        sx={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: 0.75
+                        }}
+                      >
+                        <b>{label}:</b>
+                        {valueColor ? (
+                          <span
+                            style={{
+                              background: valueColor,
+                              color: '#fff',
+                              fontWeight: 600,
+                              borderRadius: '16px',
+                              padding: '2px 10px',
+                              fontSize: 12,
+                              display: 'inline-block'
+                            }}
+                          >
+                            {value}
+                          </span>
+                        ) : (
+                          value
+                        )}
                       </Typography>
                     </Box>
                   ))}
@@ -468,7 +587,7 @@ export default function UserSegmentDetailPage() {
               ) : null}
             </Box>
 
-            {/* Suggestions */}
+            {/* Gợi ý chăm sóc */}
             <Box
               sx={{
                 bgcolor: '#fff',
@@ -521,7 +640,7 @@ export default function UserSegmentDetailPage() {
               )}
             </Box>
 
-            {/* Segment history */}
+            {/* Lịch sử thay đổi nhóm */}
             <Box
               sx={{
                 bgcolor: '#fff',
@@ -539,7 +658,13 @@ export default function UserSegmentDetailPage() {
                     <TableCell sx={{ color: '#fff', fontWeight: 600 }}>
                       Tháng
                     </TableCell>
-                    <TableCell sx={{ color: '#fff', fontWeight: 600 }}>
+                    <TableCell
+                      sx={{
+                        color: '#fff',
+                        fontWeight: 600,
+                        textAlign: 'center'
+                      }}
+                    >
                       Nhóm
                     </TableCell>
                   </TableRow>
@@ -555,7 +680,22 @@ export default function UserSegmentDetailPage() {
                     historyData.map((row, i) => (
                       <TableRow key={i}>
                         <TableCell>{formatMonth(row.month)}</TableCell>
-                        <TableCell>{row.segment_name}</TableCell>
+                        <TableCell sx={{ textAlign: 'center' }}>
+                          <span
+                            style={{
+                              background:
+                                segmentColors[row.segment_name] || '#95A5A6',
+                              color: '#fff',
+                              fontWeight: 600,
+                              borderRadius: '16px',
+                              padding: '2px 10px',
+                              fontSize: 12,
+                              display: 'inline-block'
+                            }}
+                          >
+                            {row.segment_name}
+                          </span>
+                        </TableCell>
                       </TableRow>
                     ))
                   ) : (
@@ -569,7 +709,7 @@ export default function UserSegmentDetailPage() {
               </Table>
             </Box>
 
-            {/* Ticket history */}
+            {/* Lịch sử chăm sóc */}
             <Box
               sx={{
                 bgcolor: '#fff',
@@ -647,7 +787,7 @@ export default function UserSegmentDetailPage() {
             </Box>
           </Stack>
 
-          {/* Right column – Create ticket – 60% */}
+          {/* Tạo ticket */}
           <Box
             sx={{
               flex: { xs: '1 1 100%', md: '0 0 calc(60% - 16px)' },
@@ -755,7 +895,7 @@ export default function UserSegmentDetailPage() {
                 size="small"
                 label="Ngày liên hệ tiếp theo"
                 value={form.next_contact_at}
-                onChange={handleFormChange('next_contact_at')}
+                onChange={handleDateChange}
                 placeholder="dd/MM/yyyy"
                 fullWidth
               />
@@ -768,7 +908,7 @@ export default function UserSegmentDetailPage() {
                 justifyContent="flex-start"
                 flexWrap="wrap"
               >
-                {actionButtons.map(({ id, key, label }) => (
+                {actionButtons.map(({ id, key, name }) => (
                   <Button
                     key={key}
                     variant={
@@ -796,7 +936,7 @@ export default function UserSegmentDetailPage() {
                       }
                     }}
                   >
-                    {label}
+                    {name}
                   </Button>
                 ))}
               </Stack>
@@ -813,7 +953,7 @@ export default function UserSegmentDetailPage() {
             </Stack>
           </Box>
 
-          {/* Ticket Detail Dialog */}
+          {/* Chi tiết ticket */}
           <Dialog
             open={dialogOpen}
             onClose={handleCloseDialog}
@@ -875,12 +1015,12 @@ export default function UserSegmentDetailPage() {
 
                   {/* Non-close: action buttons + status select + Lưu */}
                   {!['close', 'closed', 'resolved'].includes(
-                    dialogStatus || selectedTicket?.status
+                    selectedTicket?.status
                   ) && (
                     <>
                       <Divider sx={{ my: 2 }} />
                       <Stack direction="row" gap={1} flexWrap="wrap">
-                        {actionButtons.map(({ key, label }) => (
+                        {actionButtons.map(({ key, name }) => (
                           <Button
                             key={key}
                             variant={
@@ -911,7 +1051,7 @@ export default function UserSegmentDetailPage() {
                               }
                             }}
                           >
-                            {label}
+                            {name}
                           </Button>
                         ))}
                       </Stack>
@@ -963,7 +1103,7 @@ export default function UserSegmentDetailPage() {
             </DialogContent>
           </Dialog>
 
-          {/* Delete confirmation dialog */}
+          {/* Xoá ticket */}
           <Dialog
             open={deleteConfirmOpen}
             onClose={handleCancelDelete}
@@ -1067,21 +1207,75 @@ export default function UserSegmentDetailPage() {
             {activeTab === 1 && (
               <ClassifiedHistoryTab
                 data={getClassifieds.items}
-                loading={getClassifieds.loading}
+                loading={!tabInitiatedRef.current[1] || getClassifieds.loading}
+                hideExpandBody
               />
             )}
             {activeTab === 2 && (
-              <InvoiceHistoryTab items={invoices} loading={invoicesLoading} />
+              <InvoiceHistoryTab
+                items={invoices}
+                loading={!tabInitiatedRef.current[2] || invoicesLoading}
+              />
             )}
             {activeTab === 3 && (
               <TransactionHistoryTab
                 items={trans?.items}
-                loading={transLoading}
+                loading={!tabInitiatedRef.current[3] || transLoading}
               />
             )}
           </Box>
         </Box>
       </Stack>
+
+      {/* Popup: dữ liệu không tồn tại */}
+      <Dialog
+        open={notFoundOpen}
+        maxWidth="xs"
+        fullWidth
+        disableEscapeKeyDown
+        PaperProps={{
+          sx: {
+            borderRadius: 3,
+            p: 3,
+            textAlign: 'center'
+          }
+        }}
+      >
+        <Stack spacing={2.5} alignItems="center">
+          <WarningAmberRoundedIcon
+            sx={{
+              fontSize: 50,
+              color: 'warning.main'
+            }}
+          />
+
+          <Box>
+            <Typography variant="h6" fontWeight={600}>
+              Không có quyền truy cập
+            </Typography>
+
+            <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+              Sẽ quay lại sau{' '}
+              <Box component="span" sx={{ fontWeight: 600 }}>
+                {countdown}s
+              </Box>
+            </Typography>
+          </Box>
+
+          <Button
+            variant="contained"
+            fullWidth
+            onClick={() => router.push('/user-segments')}
+            sx={{
+              borderRadius: 2,
+              textTransform: 'none',
+              fontWeight: 600
+            }}
+          >
+            Quay lại
+          </Button>
+        </Stack>
+      </Dialog>
     </Page>
   );
 }
