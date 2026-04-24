@@ -7,6 +7,13 @@ const usePrivateApi = () => useApi(IDENTITY_API_URL, true);
 export const userSegmentsServices = {
   getUserSegments: p => usePrivateApi().get(`usersegments?${stringify(p)}`),
   getUserSegmentsFilters: () => usePrivateApi().get(`usersegments/filters`),
+  getReportFilters: () => usePrivateApi().get(`usersegments/report-filters`),
+  getReportSegments: p =>
+    usePrivateApi().get(`usersegments/report-segments?${stringify(p)}`),
+  getReportSegmentTransition: p =>
+    usePrivateApi().get(
+      `usersegments/report-segment-transition?${stringify(p)}`
+    ),
   getDetail: p => usePrivateApi().get(`usersegments/${p.id}/detail`),
   getSegmentHistory: p =>
     usePrivateApi().get(`usersegments/${p.id}/segment-history`),
