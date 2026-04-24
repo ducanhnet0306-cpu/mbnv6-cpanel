@@ -93,6 +93,27 @@ const defaultValues = {
   cursor: ''
 };
 
+const segmentColors = {
+  // Champions
+  Champions: '#27AE60',
+  Champion: '#27AE60',
+  // Loyal
+  Loyal: '#2D6A9F',
+  // Potential
+  Potential: '#8E44AD',
+  // At Risk
+  'At Risk': '#E74C3C',
+  'At risk': '#E74C3C',
+  // New / Recent
+  'New/Recent': '#F39C12',
+  'New/recent': '#F39C12',
+  'New / Recent': '#F39C12',
+  // Lost
+  Lost: '#7F8C8D',
+  // Others
+  Others: '#95A5A6'
+};
+
 const UserSegments = () => {
   const [openFilterModal, setOpenFilterModal] = useState(false);
   const [rangeDate, setRangeDate] = useState(defaultRangeDate);
@@ -241,8 +262,15 @@ const UserSegments = () => {
         const nextSegmentName = segment?.next_segment?.name;
         return (
           <Stack spacing={0.5}>
-            <Stack direction="row" justifyContent="space-between">
-              <Typography>{segment?.name}</Typography>
+            <Stack direction="row" spacing={1} alignItems="center">
+              <Typography
+                backgroundColor={segmentColors[segment?.name] || '#ccc'}
+                color="#fff"
+                padding="2px 10px"
+                borderRadius="16px"
+              >
+                {segment?.name}
+              </Typography>
 
               {segment?.trend === 'up' && (
                 <img alt="up" src="/images/icons/arrow-trending-up.svg" />
