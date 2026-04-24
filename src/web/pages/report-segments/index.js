@@ -13,7 +13,6 @@ import { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
 import { userSegmentsServices } from 'services';
-import { formatOnlyNumber } from 'utils';
 
 const defaultSize = 'small';
 const defaultSx = { width: 250, background: 'white' };
@@ -139,24 +138,19 @@ const ReportSegments = () => {
       id: 'total_users',
       label: 'Khách hàng',
       minWidth: 130,
-      render: row =>
-        `${formatOnlyNumber(row?.total_users || 0)} (${
-          row?.user_percentage || '0%'
-        })`
+      render: row => `${row?.total_users ?? ''} (${row?.user_percentage ?? ''})`
     },
     {
       id: 'total_in',
       label: 'Vào',
-      minWidth: 90,
       align: 'right',
-      render: row => formatOnlyNumber(row?.total_in || 0)
+      render: row => row?.total_in
     },
     {
       id: 'total_out',
       label: 'Rời',
-      minWidth: 90,
       align: 'right',
-      render: row => formatOnlyNumber(row?.total_out || 0)
+      render: row => row?.total_out
     },
     {
       id: 'net_change',
@@ -164,19 +158,14 @@ const ReportSegments = () => {
       minWidth: 130,
       align: 'right',
       render: row =>
-        `${formatOnlyNumber(row?.net_change || 0)} (${
-          row?.change_percentage || '0%'
-        })`
+        `${row?.net_change ?? ''} (${row?.change_percentage ?? ''})`
     },
     {
       id: 'revenue',
       label: 'Doanh thu',
       minWidth: 160,
       align: 'right',
-      render: row =>
-        `${formatOnlyNumber(row?.revenue || 0)} (${
-          row?.revenue_percentage || '0%'
-        })`
+      render: row => `${row?.revenue ?? ''} (${row?.revenue_percentage ?? ''})`
     },
     {
       id: 'revenue_change',
@@ -184,51 +173,49 @@ const ReportSegments = () => {
       minWidth: 180,
       align: 'right',
       render: row =>
-        `${formatOnlyNumber(row?.revenue_change || 0)} (${
-          row?.revenue_change_percentage || '0%'
-        })`
+        `${row?.revenue_change ?? ''} (${row?.revenue_change_percentage ?? ''})`
     },
     {
       id: 'r',
       label: 'Recency',
       minWidth: 95,
       align: 'right',
-      render: row => row?.avg_scores?.r || 0
+      render: row => row?.avg_scores?.r
     },
     {
       id: 'f',
       label: 'Frequency',
       minWidth: 95,
       align: 'right',
-      render: row => row?.avg_scores?.f || 0
+      render: row => row?.avg_scores?.f
     },
     {
       id: 'p',
       label: 'Priority',
       minWidth: 95,
       align: 'right',
-      render: row => row?.avg_scores?.p || 0
+      render: row => row?.avg_scores?.p
     },
     {
       id: 'e',
       label: 'Engage',
       minWidth: 95,
       align: 'right',
-      render: row => row?.avg_scores?.e || 0
+      render: row => row?.avg_scores?.e
     },
     {
       id: 'm',
       label: 'Monetary',
       minWidth: 100,
       align: 'right',
-      render: row => row?.avg_scores?.m || 0
+      render: row => row?.avg_scores?.m
     },
     {
       id: 'avg_monetary',
       label: 'AVG M',
       minWidth: 120,
       align: 'right',
-      render: row => formatOnlyNumber(row?.avg_monetary || 0)
+      render: row => row?.avg_monetary
     },
     {
       id: 'manage_name',

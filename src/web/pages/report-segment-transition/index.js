@@ -1,4 +1,4 @@
-import { FormControl, InputLabel, Stack } from '@mui/material';
+import { FormControl, InputLabel, Stack, Typography } from '@mui/material';
 import {
   BackdropLoading,
   CustomButton,
@@ -14,7 +14,6 @@ import { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
 import { userSegmentsServices } from 'services';
-import { formatOnlyNumber } from 'utils';
 
 const defaultSize = 'small';
 const defaultSx = { width: 250, background: 'white' };
@@ -24,6 +23,20 @@ const defaultValues = {
   from_segment_id: '',
   to_segment_id: '',
   manage_id: ''
+};
+
+const colorSegments = {
+  Champions: '#27AE60',
+  Champion: '#27AE60',
+  Loyal: '#2D6A9F',
+  Potential: '#8E44AD',
+  'At Risk': '#E74C3C',
+  'At risk': '#E74C3C',
+  'New/Recent': '#F39C12',
+  'New/recent': '#F39C12',
+  'New / Recent': '#F39C12',
+  Lost: '#7F8C8D',
+  Others: '#95A5A6'
 };
 
 const ReportSegmentTransition = () => {
@@ -109,34 +122,61 @@ const ReportSegmentTransition = () => {
       id: 'from_segment',
       label: 'TỪ',
       minWidth: 150,
-      render: row => row?.from_segment?.name || ''
+      render: row => (
+        <Typography
+          sx={{
+            display: 'inline-block',
+            color: '#fff',
+            backgroundColor:
+              colorSegments[row?.from_segment?.name] || '#909090',
+            borderRadius: '16px',
+            px: 1.25,
+            py: 0.25
+          }}
+        >
+          {row?.from_segment?.name || ''}
+        </Typography>
+      )
     },
     {
       id: 'to_segment',
       label: 'ĐẾN',
       minWidth: 150,
-      render: row => row?.to_segment?.name || ''
+      render: row => (
+        <Typography
+          sx={{
+            display: 'inline-block',
+            color: '#fff',
+            backgroundColor: colorSegments[row?.to_segment?.name] || '#909090',
+            borderRadius: '16px',
+            px: 1.25,
+            py: 0.25
+          }}
+        >
+          {row?.to_segment?.name || ''}
+        </Typography>
+      )
     },
     {
       id: 'user_count',
       label: 'Số lượng',
       minWidth: 130,
       align: 'right',
-      render: row => formatOnlyNumber(row?.user_count || 0)
+      render: row => row?.user_count
     },
     {
       id: 'user_percentage',
       label: '%',
       minWidth: 100,
       align: 'right',
-      render: row => row?.user_percentage || '0%'
+      render: row => row?.user_percentage
     },
     {
       id: 'total_revenue',
       label: 'Doanh thu',
       minWidth: 160,
       align: 'right',
-      render: row => formatOnlyNumber(row?.total_revenue || 0)
+      render: row => row?.total_revenue
     },
     {
       id: 'manage_name',
