@@ -720,10 +720,6 @@ export default function UserSegmentDetailPage() {
                         <TableCell sx={{ textAlign: 'center' }}>
                           <span
                             style={{
-                              color: '#fff',
-                              fontWeight: 600,
-                              borderRadius: '16px',
-                              padding: '2px 10px',
                               fontSize: 12,
                               display: 'inline-block'
                             }}
