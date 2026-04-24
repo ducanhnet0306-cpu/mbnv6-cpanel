@@ -119,14 +119,16 @@ export default function UserSegmentDetailPage() {
   const [countdown, setCountdown] = useState(3);
   const router = useRouter();
   // tabInitiatedRef[N]=true means tab N has dispatched its API once (used as loading gate)
-  const tabInitiatedRef = useRef([true, false, false, false]);
+  const tabInitiatedRef = useRef([false, false, false]);
   const {
     getTransactions: { results: trans, loading: transLoading }
   } = useSelector(state => state.trans);
   const {
     invoices: { items: invoices, loading: invoicesLoading }
   } = useSelector(state => state.invoice);
-  const { getClassifieds } = useSelector(state => state.classified);
+  const { getClassifieds, loading: classifiedLoading } = useSelector(
+    state => state.classified
+  );
 
   useEffect(() => {
     const { id } = parse(location.hash, { parseNumbers: true });
@@ -160,8 +162,8 @@ export default function UserSegmentDetailPage() {
 
   // Lazy-load tab 1: Lịch sử tin đăng
   useEffect(() => {
-    if (activeTab !== 1 || tabInitiatedRef.current[1] || !segmentId) return;
-    tabInitiatedRef.current[1] = true;
+    if (activeTab !== 0 || tabInitiatedRef.current[0] || !segmentId) return;
+    tabInitiatedRef.current[0] = true;
     const today = new Date().toISOString().split('T')[0];
     const startDate = new Date();
     startDate.setMonth(startDate.getMonth() - 3);
@@ -181,12 +183,12 @@ export default function UserSegmentDetailPage() {
   // Lazy-load tab 2: Lịch sử hóa đơn
   useEffect(() => {
     if (
-      activeTab !== 2 ||
-      tabInitiatedRef.current[2] ||
+      activeTab !== 1 ||
+      tabInitiatedRef.current[1] ||
       !getDetail.detail?.phone
     )
       return;
-    tabInitiatedRef.current[2] = true;
+    tabInitiatedRef.current[1] = true;
     const phone = getDetail.detail.phone;
     const today = new Date().toISOString().split('T')[0];
     const startDate = new Date();
@@ -208,12 +210,12 @@ export default function UserSegmentDetailPage() {
   // Lazy-load tab 3: Lịch sử giao dịch
   useEffect(() => {
     if (
-      activeTab !== 3 ||
-      tabInitiatedRef.current[3] ||
+      activeTab !== 2 ||
+      tabInitiatedRef.current[2] ||
       !getDetail.detail?.phone
     )
       return;
-    tabInitiatedRef.current[3] = true;
+    tabInitiatedRef.current[2] = true;
     const phone = getDetail.detail.phone;
     const today = new Date().toISOString().split('T')[0];
     const startDate = new Date();
@@ -677,6 +679,15 @@ export default function UserSegmentDetailPage() {
                     >
                       Nhóm
                     </TableCell>
+                    <TableCell
+                      sx={{
+                        color: '#fff',
+                        fontWeight: 600,
+                        textAlign: 'center'
+                      }}
+                    >
+                      Mô tả
+                    </TableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
@@ -706,11 +717,25 @@ export default function UserSegmentDetailPage() {
                             {row.segment_name}
                           </span>
                         </TableCell>
+                        <TableCell sx={{ textAlign: 'center' }}>
+                          <span
+                            style={{
+                              color: '#fff',
+                              fontWeight: 600,
+                              borderRadius: '16px',
+                              padding: '2px 10px',
+                              fontSize: 12,
+                              display: 'inline-block'
+                            }}
+                          >
+                            {row.description}
+                          </span>
+                        </TableCell>
                       </TableRow>
                     ))
                   ) : (
                     <TableRow>
-                      <TableCell colSpan={2} align="center">
+                      <TableCell colSpan={3} align="center">
                         Không có dữ liệu
                       </TableCell>
                     </TableRow>
@@ -729,7 +754,7 @@ export default function UserSegmentDetailPage() {
               }}
             >
               <Typography variant="h6" fontWeight={600} mb={2}>
-                Lịch sử chăm sóc
+                Tickets
               </Typography>
               <Stack gap={1}>
                 {ticketsLoading ? (
@@ -885,14 +910,6 @@ export default function UserSegmentDetailPage() {
 
               <TextField
                 size="small"
-                label="Email"
-                value={form.email}
-                onChange={handleFormChange('email')}
-                fullWidth
-              />
-
-              <TextField
-                size="small"
                 label="Nội dung chăm sóc *"
                 value={form.content}
                 onChange={handleFormChange('content')}
@@ -910,9 +927,17 @@ export default function UserSegmentDetailPage() {
                 fullWidth
               />
 
-              <Divider />
+              <TextField
+                size="small"
+                label="Email"
+                value={form.email}
+                onChange={handleFormChange('email')}
+                fullWidth
+              />
 
-              <Stack
+              {/* <Divider /> */}
+
+              {/* <Stack
                 direction="row"
                 gap={1}
                 justifyContent="flex-start"
@@ -949,7 +974,7 @@ export default function UserSegmentDetailPage() {
                     {name}
                   </Button>
                 ))}
-              </Stack>
+              </Stack> */}
 
               <Button
                 variant="contained"
@@ -1028,7 +1053,7 @@ export default function UserSegmentDetailPage() {
                     selectedTicket?.status
                   ) && (
                     <>
-                      <Divider sx={{ my: 2 }} />
+                      {/* <Divider sx={{ my: 2 }} />
                       <Stack direction="row" gap={1} flexWrap="wrap">
                         {actionButtons.map(({ key, name }) => (
                           <Button
@@ -1064,7 +1089,7 @@ export default function UserSegmentDetailPage() {
                             {name}
                           </Button>
                         ))}
-                      </Stack>
+                      </Stack> */}
                       <Stack
                         direction="row"
                         gap={1}
@@ -1204,33 +1229,33 @@ export default function UserSegmentDetailPage() {
               }
             }}
           >
-            <Tab label="Tổng quan" />
-            <Tab label="Lịch sử tin đăng" />
-            <Tab label="Lịch sử hóa đơn" />
-            <Tab label="Lịch sử giao dịch" />
+            {/* <Tab label="Tổng quan" /> */}
+            <Tab label="Tin đăng" />
+            <Tab label="Hóa đơn" />
+            <Tab label="Giao dịch" />
           </Tabs>
 
           <Box sx={{ p: 3, minHeight: '300px' }}>
-            {activeTab === 0 && (
+            {/* {activeTab === 0 && (
               <Box sx={{ p: 3, textAlign: 'center' }}>Đang tổng hợp</Box>
-            )}
-            {activeTab === 1 && (
+            )} */}
+            {activeTab === 0 && (
               <ClassifiedHistoryTab
                 data={getClassifieds.items}
-                loading={!tabInitiatedRef.current[1] || getClassifieds.loading}
+                loading={!tabInitiatedRef.current[0] || classifiedLoading}
                 hideExpandBody
               />
             )}
-            {activeTab === 2 && (
+            {activeTab === 1 && (
               <InvoiceHistoryTab
                 items={invoices}
-                loading={!tabInitiatedRef.current[2] || invoicesLoading}
+                loading={!tabInitiatedRef.current[1] || invoicesLoading}
               />
             )}
-            {activeTab === 3 && (
+            {activeTab === 2 && (
               <TransactionHistoryTab
                 items={trans?.items}
-                loading={!tabInitiatedRef.current[3] || transLoading}
+                loading={!tabInitiatedRef.current[2] || transLoading}
               />
             )}
           </Box>

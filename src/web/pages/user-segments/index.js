@@ -88,7 +88,7 @@ const defaultValues = {
   loyalty_ids: [],
   manage_ids: [],
   sort_by: sortTypes[0].value,
-  sort_order: 'asc',
+  sort_order: 'desc',
   page_size: 20,
   cursor: ''
 };
@@ -238,6 +238,7 @@ const UserSegments = () => {
       minWidth: 100,
       render: row => {
         const segment = row?.segment;
+        const nextSegmentName = segment?.next_segment?.name;
         return (
           <Stack spacing={0.5}>
             <Stack direction="row" justifyContent="space-between">
@@ -251,9 +252,9 @@ const UserSegments = () => {
               )}
             </Stack>
 
-            <Typography variant="caption">
-              ({segment?.next_segment?.name})
-            </Typography>
+            {nextSegmentName && (
+              <Typography variant="caption">({nextSegmentName})</Typography>
+            )}
           </Stack>
         );
       }
