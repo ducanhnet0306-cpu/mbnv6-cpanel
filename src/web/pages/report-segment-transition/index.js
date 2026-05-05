@@ -6,6 +6,7 @@ import {
   SelectFilter,
   SimpleTable
 } from 'components/common';
+import RenderCardMobile from 'components/common/card-design';
 import { BreadCrumb, Page } from 'components/layout/common';
 import { V2Box } from 'components/v2/layout';
 import { useIsMobile } from 'hooks';
@@ -17,6 +18,7 @@ import { userSegmentsServices } from 'services';
 
 const defaultSize = 'small';
 const defaultSx = { width: 250, background: 'white' };
+const mobileFilterSx = { width: '100%', background: 'white' };
 
 const defaultValues = {
   ranking_ids: [],
@@ -49,9 +51,16 @@ const ReportSegmentTransition = () => {
   });
   const [rows, setRows] = useState([]);
 
-  const { control, handleSubmit, setValue } = useForm({
+  const { control, handleSubmit, reset, setValue } = useForm({
     defaultValues,
     mode: 'onBlur'
+  });
+
+  const getInitialFormValues = () => ({
+    ...defaultValues,
+    ranking_ids: filters.ranking_periods.length
+      ? [filters.ranking_periods[0].id]
+      : []
   });
 
   const buildParams = values => ({
@@ -109,6 +118,12 @@ const ReportSegmentTransition = () => {
 
   const onSubmit = values => {
     fetchData(values);
+  };
+
+  const onClearFilters = () => {
+    const initialValues = getInitialFormValues();
+    reset(initialValues);
+    fetchData(initialValues);
   };
 
   const columns = [
@@ -185,6 +200,50 @@ const ReportSegmentTransition = () => {
     }
   ];
 
+  const mobileTitles = [
+    {
+      id: 'from_segment',
+      label: 'Từ',
+      render: row => (
+        <Typography
+          sx={{
+            display: 'inline-block',
+            color: '#fff',
+            backgroundColor:
+              colorSegments[row?.from_segment?.name] || '#909090',
+            borderRadius: '16px',
+            px: 1.25,
+            py: 0.25
+          }}
+        >
+          {row?.from_segment?.name || ''}
+        </Typography>
+      )
+    },
+    {
+      id: 'to_segment',
+      label: 'Đến',
+      render: row => (
+        <Typography
+          sx={{
+            display: 'inline-block',
+            color: '#fff',
+            backgroundColor: colorSegments[row?.to_segment?.name] || '#909090',
+            borderRadius: '16px',
+            px: 1.25,
+            py: 0.25
+          }}
+        >
+          {row?.to_segment?.name || ''}
+        </Typography>
+      )
+    },
+    { id: 'user_count', label: 'Số lượng' },
+    { id: 'user_percentage', label: 'Tỷ lệ' },
+    { id: 'total_revenue', label: 'Doanh thu' },
+    { id: 'manage_name', label: 'NVCS' }
+  ];
+
   return (
     <>
       <Head>
@@ -207,7 +266,10 @@ const ReportSegmentTransition = () => {
             mb={1}
             alignItems={isMobile ? 'stretch' : 'center'}
           >
-            <FormControl sx={defaultSx} size={defaultSize}>
+            <FormControl
+              sx={isMobile ? mobileFilterSx : defaultSx}
+              size={defaultSize}
+            >
               <InputLabel id="ranking_ids_label">Đợt xếp hạng</InputLabel>
               <Controller
                 name="ranking_ids"
@@ -236,7 +298,7 @@ const ReportSegmentTransition = () => {
                   onChange={field.onChange}
                   dataSource={filters.segments}
                   attribute={{ value: 'id', label: 'name' }}
-                  sx={defaultSx}
+                  sx={isMobile ? mobileFilterSx : defaultSx}
                   size={defaultSize}
                 />
               )}
@@ -252,7 +314,7 @@ const ReportSegmentTransition = () => {
                   onChange={field.onChange}
                   dataSource={filters.segments}
                   attribute={{ value: 'id', label: 'name' }}
-                  sx={defaultSx}
+                  sx={isMobile ? mobileFilterSx : defaultSx}
                   size={defaultSize}
                 />
               )}
@@ -268,24 +330,44 @@ const ReportSegmentTransition = () => {
                   onChange={field.onChange}
                   dataSource={filters.manages}
                   attribute={{ value: 'id', label: 'name' }}
-                  sx={defaultSx}
+                  sx={isMobile ? mobileFilterSx : defaultSx}
                   size={defaultSize}
                 />
               )}
             />
 
-            <CustomButton
-              type="submit"
-              content="Tìm kiếm"
-              theme="buttonSearchSm"
-            />
+            <Stack
+              direction="row"
+              spacing={1}
+              sx={isMobile ? { width: '100%' } : undefined}
+            >
+              <CustomButton
+                type="submit"
+                content="Tìm kiếm"
+                theme="buttonSearchSm"
+                sx={isMobile ? { flex: 1 } : { width: 120 }}
+              />
+              <CustomButton
+                type="button"
+                content="Xóa lọc"
+                theme="buttonResetSm"
+                onClick={onClearFilters}
+                sx={isMobile ? { flex: 1 } : { width: 120 }}
+              />
+            </Stack>
           </Stack>
         </form>
 
         {rows.length > 0 && (
-          <V2Box fullWidth>
-            <SimpleTable columns={columns} rows={rows} />
-          </V2Box>
+          <>
+            {isMobile ? (
+              <RenderCardMobile values={rows} titles={mobileTitles} />
+            ) : (
+              <V2Box fullWidth>
+                <SimpleTable columns={columns} rows={rows} />
+              </V2Box>
+            )}
+          </>
         )}
       </Page>
     </>
