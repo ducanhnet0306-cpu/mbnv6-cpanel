@@ -1,4 +1,4 @@
-﻿import {
+import {
   Box,
   Button,
   Chip,
@@ -552,6 +552,7 @@ export default function UserSegmentDetailPage() {
                     },
                     { label: 'Priority', value: detail.scores?.p },
                     { label: 'Engage', value: detail.scores?.e },
+                    { label: 'RFM', value: detail.scores?.rfm },
                     { label: 'Recency', value: detail.scores?.r },
                     { label: 'Frequency', value: detail.scores?.f },
                     { label: 'Monetary', value: detail.scores?.m },

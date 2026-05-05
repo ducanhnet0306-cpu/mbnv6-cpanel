@@ -62,13 +62,19 @@ const defaultRangeDate = {
 };
 
 const sortTypes = [
-  { label: 'Mặc định', value: 'p' },
-  { label: 'Tương tác', value: 'e' },
-  { label: 'Mua gần đây', value: 'r' },
-  { label: 'Số lần mua', value: 'f' },
-  { label: 'Số tiền', value: 'm' },
+  { label: 'Priority', value: 'p' },
+  { label: 'Engage', value: 'e' },
+  { label: 'Recency', value: 'r' },
+  { label: 'Frequency', value: 'f' },
+  { label: 'Monetary', value: 'm' },
   { label: 'Ngày chăm sóc', value: 'manage_at' },
-  { label: 'Ngày tạo', value: 'created' }
+  { label: 'Ngày tạo', value: 'created' },
+  { label: 'Ngày cập nhật', value: 'updated' }
+];
+
+const sortOrders = [
+  { label: 'Giảm dần', value: 'desc' },
+  { label: 'Tăng dần', value: 'asc' }
 ];
 
 const dateTypes = [
@@ -308,6 +314,13 @@ const UserSegments = () => {
       align: 'right'
     },
     {
+      id: 'rfm',
+      label: 'RFM',
+      minWidth: 100,
+      render: row => row?.scores?.rfm,
+      align: 'right'
+    },
+    {
       id: 'r',
       label: 'Recency',
       minWidth: 100,
@@ -470,6 +483,14 @@ const UserSegments = () => {
             value={watch('sort_by')}
             onChange={v => setValue('sort_by', v)}
             dataSource={sortTypes}
+            sx={!isMobile ? defaultSxFilterInput : defaultSx}
+            size={defaultSize}
+          />
+          <SelectFilter
+            label="Loại sắp xếp"
+            value={watch('sort_order')}
+            onChange={v => setValue('sort_order', v)}
+            dataSource={sortOrders}
             sx={!isMobile ? defaultSxFilterInput : defaultSx}
             size={defaultSize}
           />
