@@ -20,7 +20,7 @@ const defaultSx = { width: 250, background: 'white' };
 const mobileFilterSx = { width: '100%', background: 'white' };
 
 const defaultValues = {
-  ranking_ids: [],
+  ranking_times: [],
   segment_ids: [],
   manage_ids: []
 };
@@ -56,13 +56,13 @@ const ReportSegments = () => {
 
   const getInitialFormValues = () => ({
     ...defaultValues,
-    ranking_ids: filters.ranking_periods.length
-      ? [filters.ranking_periods[0].id]
+    ranking_times: filters.ranking_periods.length
+      ? [filters.ranking_periods[0].code]
       : []
   });
 
   const buildParams = values => ({
-    ranking_ids: values.ranking_ids || [],
+    ranking_times: values.ranking_times || [],
     segment_ids: values.segment_ids || [],
     manage_ids: values.manage_ids || []
   });
@@ -79,13 +79,19 @@ const ReportSegments = () => {
 
     setFilters(nextFilters);
 
-    if (nextFilters.ranking_periods.length > 0) {
-      setValue('ranking_ids', [nextFilters.ranking_periods[0].id]);
-    }
+    const initialValues = {
+      ...defaultValues,
+      ranking_times: nextFilters.ranking_periods.length
+        ? [nextFilters.ranking_periods[0].code]
+        : []
+    };
+    setValue('ranking_times', initialValues.ranking_times);
 
     if (!reportFilterResp?.success) {
       toast.error('Không tải được bộ lọc');
     }
+
+    return initialValues;
   };
 
   const fetchData = async values => {
@@ -109,8 +115,12 @@ const ReportSegments = () => {
   };
 
   useEffect(() => {
-    fetchFilters();
-    fetchData(defaultValues);
+    const loadInitialData = async () => {
+      const initialValues = await fetchFilters();
+      fetchData(initialValues);
+    };
+
+    loadInitialData();
   }, []);
 
   const onSubmit = values => {
@@ -153,7 +163,7 @@ const ReportSegments = () => {
       id: 'total_users',
       label: 'Khách hàng',
       minWidth: 130,
-      render: row => `${row?.total_users ?? ''} (${row?.user_percentage ?? ''})`
+      render: row => `${row?.users ?? ''} (${row?.users_percent ?? ''})`
     },
     {
       id: 'total_in',
@@ -172,23 +182,21 @@ const ReportSegments = () => {
       label: 'KH thay đổi',
       minWidth: 130,
       align: 'right',
-      render: row =>
-        `${row?.net_change ?? ''} (${row?.change_percentage ?? ''})`
+      render: row => `${row?.net_change ?? ''} (${row?.change_percent ?? ''})`
     },
     {
-      id: 'revenue',
+      id: 'monetary',
       label: 'Doanh thu',
       minWidth: 160,
       align: 'right',
-      render: row => `${row?.revenue ?? ''} (${row?.revenue_percentage ?? ''})`
+      render: row => row?.monetary
     },
     {
-      id: 'revenue_change',
+      id: 'monetary_change',
       label: 'Doanh thu thay đổi',
       minWidth: 180,
       align: 'right',
-      render: row =>
-        `${row?.revenue_change ?? ''} (${row?.revenue_change_percentage ?? ''})`
+      render: row => row?.monetary_change
     },
     {
       id: 'r',
@@ -261,26 +269,24 @@ const ReportSegments = () => {
     {
       id: 'total_users',
       label: 'Khách hàng',
-      render: row => `${row?.total_users ?? ''} (${row?.user_percentage ?? ''})`
+      render: row => `${row?.users ?? ''} (${row?.users_percent ?? ''})`
     },
     { id: 'total_in', label: 'Vào' },
     { id: 'total_out', label: 'Rời' },
     {
       id: 'net_change',
       label: 'KH thay đổi',
-      render: row =>
-        `${row?.net_change ?? ''} (${row?.change_percentage ?? ''})`
+      render: row => `${row?.net_change ?? ''} (${row?.change_percent ?? ''})`
     },
     {
-      id: 'revenue',
+      id: 'monetary',
       label: 'Doanh thu',
-      render: row => `${row?.revenue ?? ''} (${row?.revenue_percentage ?? ''})`
+      render: row => row?.monetary
     },
     {
-      id: 'revenue_change',
+      id: 'monetary_change',
       label: 'Doanh thu thay đổi',
-      render: row =>
-        `${row?.revenue_change ?? ''} (${row?.revenue_change_percentage ?? ''})`
+      render: row => row?.monetary_change
     },
     { id: 'r', label: 'Recency', render: row => row?.avg_scores?.r },
     { id: 'f', label: 'Frequency', render: row => row?.avg_scores?.f },
@@ -315,16 +321,17 @@ const ReportSegments = () => {
               sx={isMobile ? mobileFilterSx : defaultSx}
               size={defaultSize}
             >
-              <InputLabel id="ranking_ids_label">Đợt xếp hạng</InputLabel>
+              <InputLabel id="ranking_times_label">Đợt xếp hạng</InputLabel>
               <Controller
-                name="ranking_ids"
+                name="ranking_times"
                 control={control}
                 render={({ field }) => (
                   <MultiSelect
                     {...field}
-                    labelId="ranking_ids_label"
+                    labelId="ranking_times_label"
                     label="Đợt xếp hạng"
                     data={filters.ranking_periods}
+                    valueKey="code"
                     clearable
                     scrollOnOverflow
                     removableValues
