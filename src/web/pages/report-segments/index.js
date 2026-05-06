@@ -3,6 +3,7 @@ import {
   BackdropLoading,
   CustomButton,
   MultiSelect,
+  SelectFilter,
   SimpleTable
 } from 'components/common';
 import RenderCardMobile from 'components/common/card-design';
@@ -20,7 +21,7 @@ const defaultSx = { width: 250, background: 'white' };
 const mobileFilterSx = { width: '100%', background: 'white' };
 
 const defaultValues = {
-  ranking_times: [],
+  ranking_time: '',
   segment_ids: [],
   manage_ids: []
 };
@@ -56,13 +57,13 @@ const ReportSegments = () => {
 
   const getInitialFormValues = () => ({
     ...defaultValues,
-    ranking_times: filters.ranking_periods.length
-      ? [filters.ranking_periods[0].code]
-      : []
+    ranking_time: filters.ranking_periods.length
+      ? filters.ranking_periods[0].code
+      : ''
   });
 
   const buildParams = values => ({
-    ranking_times: values.ranking_times || [],
+    ranking_time: values.ranking_time || undefined,
     segment_ids: values.segment_ids || [],
     manage_ids: values.manage_ids || []
   });
@@ -81,11 +82,11 @@ const ReportSegments = () => {
 
     const initialValues = {
       ...defaultValues,
-      ranking_times: nextFilters.ranking_periods.length
-        ? [nextFilters.ranking_periods[0].code]
-        : []
+      ranking_time: nextFilters.ranking_periods.length
+        ? nextFilters.ranking_periods[0].code
+        : ''
     };
-    setValue('ranking_times', initialValues.ranking_times);
+    setValue('ranking_time', initialValues.ranking_time);
 
     if (!reportFilterResp?.success) {
       toast.error('Không tải được bộ lọc');
@@ -160,7 +161,7 @@ const ReportSegments = () => {
       )
     },
     {
-      id: 'total_users',
+      id: 'users',
       label: 'Khách hàng',
       minWidth: 130,
       render: row => `${row?.users ?? ''} (${row?.users_percent ?? ''})`
@@ -267,7 +268,7 @@ const ReportSegments = () => {
       )
     },
     {
-      id: 'total_users',
+      id: 'users',
       label: 'Khách hàng',
       render: row => `${row?.users ?? ''} (${row?.users_percent ?? ''})`
     },
@@ -317,28 +318,20 @@ const ReportSegments = () => {
             mb={1}
             alignItems={isMobile ? 'stretch' : 'center'}
           >
-            <FormControl
-              sx={isMobile ? mobileFilterSx : defaultSx}
-              size={defaultSize}
-            >
-              <InputLabel id="ranking_times_label">Đợt xếp hạng</InputLabel>
-              <Controller
-                name="ranking_times"
-                control={control}
-                render={({ field }) => (
-                  <MultiSelect
-                    {...field}
-                    labelId="ranking_times_label"
-                    label="Đợt xếp hạng"
-                    data={filters.ranking_periods}
-                    valueKey="code"
-                    clearable
-                    scrollOnOverflow
-                    removableValues
-                  />
-                )}
-              />
-            </FormControl>
+            <Controller
+              name="ranking_time"
+              control={control}
+              render={({ field }) => (
+                <SelectFilter
+                  {...field}
+                  label="Đợt xếp hạng"
+                  dataSource={filters.ranking_periods}
+                  attribute={{ value: 'code', label: 'name' }}
+                  sx={isMobile ? mobileFilterSx : defaultSx}
+                  size={defaultSize}
+                />
+              )}
+            />
 
             <FormControl
               sx={isMobile ? mobileFilterSx : defaultSx}
