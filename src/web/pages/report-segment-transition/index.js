@@ -21,10 +21,10 @@ const defaultSx = { width: 250, background: 'white' };
 const mobileFilterSx = { width: '100%', background: 'white' };
 
 const defaultValues = {
-  ranking_ids: [],
-  from_segment_id: '',
-  to_segment_id: '',
-  manage_id: ''
+  ranking_time: '',
+  from_segment_ids: [],
+  to_segment_ids: [],
+  manage_ids: []
 };
 
 const colorSegments = {
@@ -58,16 +58,16 @@ const ReportSegmentTransition = () => {
 
   const getInitialFormValues = () => ({
     ...defaultValues,
-    ranking_ids: filters.ranking_periods.length
-      ? [filters.ranking_periods[0].id]
-      : []
+    ranking_time: filters.ranking_periods.length
+      ? filters.ranking_periods[0].code
+      : ''
   });
 
   const buildParams = values => ({
-    ranking_ids: values.ranking_ids || [],
-    from_segment_ids: values.from_segment_id ? [values.from_segment_id] : [],
-    to_segment_ids: values.to_segment_id ? [values.to_segment_id] : [],
-    manage_ids: values.manage_id ? [values.manage_id] : []
+    ranking_time: values.ranking_time || undefined,
+    from_segment_ids: values.from_segment_ids || [],
+    to_segment_ids: values.to_segment_ids || [],
+    manage_ids: values.manage_ids || []
   });
 
   const fetchFilters = async () => {
@@ -82,13 +82,19 @@ const ReportSegmentTransition = () => {
 
     setFilters(nextFilters);
 
-    if (nextFilters.ranking_periods.length > 0) {
-      setValue('ranking_ids', [nextFilters.ranking_periods[0].id]);
-    }
+    const initialValues = {
+      ...defaultValues,
+      ranking_time: nextFilters.ranking_periods.length
+        ? nextFilters.ranking_periods[0].code
+        : ''
+    };
+    setValue('ranking_time', initialValues.ranking_time);
 
     if (!reportFilterResp?.success) {
       toast.error('Không tải được bộ lọc');
     }
+
+    return initialValues;
   };
 
   const fetchData = async values => {
@@ -112,8 +118,12 @@ const ReportSegmentTransition = () => {
   };
 
   useEffect(() => {
-    fetchFilters();
-    fetchData(defaultValues);
+    const loadInitialData = async () => {
+      const initialValues = await fetchFilters();
+      fetchData(initialValues);
+    };
+
+    loadInitialData();
   }, []);
 
   const onSubmit = values => {
@@ -173,25 +183,21 @@ const ReportSegmentTransition = () => {
       )
     },
     {
-      id: 'user_count',
-      label: 'Số lượng',
-      minWidth: 130,
+      id: 'users',
+      label: 'Khách chuyển dịch',
+      minWidth: 160,
       align: 'right',
-      render: row => row?.user_count
+      render: row =>
+        `${row?.users ?? ''}${
+          row?.users_percent != null ? ` (${row.users_percent})` : ''
+        }`
     },
     {
-      id: 'user_percentage',
-      label: '%',
-      minWidth: 100,
-      align: 'right',
-      render: row => row?.user_percentage
-    },
-    {
-      id: 'total_revenue',
+      id: 'monetary',
       label: 'Doanh thu',
       minWidth: 160,
       align: 'right',
-      render: row => row?.total_revenue
+      render: row => row?.monetary
     },
     {
       id: 'manage_name',
@@ -238,9 +244,15 @@ const ReportSegmentTransition = () => {
         </Typography>
       )
     },
-    { id: 'user_count', label: 'Số lượng' },
-    { id: 'user_percentage', label: 'Tỷ lệ' },
-    { id: 'total_revenue', label: 'Doanh thu' },
+    {
+      id: 'users',
+      label: 'Khách chuyển dịch',
+      render: row =>
+        `${row?.users ?? ''}${
+          row?.users_percent != null ? ` (${row.users_percent})` : ''
+        }`
+    },
+    { id: 'monetary', label: 'Doanh thu' },
     { id: 'manage_name', label: 'NVCS' }
   ];
 
@@ -266,20 +278,35 @@ const ReportSegmentTransition = () => {
             mb={1}
             alignItems={isMobile ? 'stretch' : 'center'}
           >
+            <Controller
+              name="ranking_time"
+              control={control}
+              render={({ field }) => (
+                <SelectFilter
+                  {...field}
+                  label="Đợt xếp hạng"
+                  dataSource={filters.ranking_periods}
+                  attribute={{ value: 'code', label: 'name' }}
+                  sx={isMobile ? mobileFilterSx : defaultSx}
+                  size={defaultSize}
+                />
+              )}
+            />
+
             <FormControl
               sx={isMobile ? mobileFilterSx : defaultSx}
               size={defaultSize}
             >
-              <InputLabel id="ranking_ids_label">Đợt xếp hạng</InputLabel>
+              <InputLabel id="from_segment_ids_label">Từ nhóm</InputLabel>
               <Controller
-                name="ranking_ids"
+                name="from_segment_ids"
                 control={control}
                 render={({ field }) => (
                   <MultiSelect
                     {...field}
-                    labelId="ranking_ids_label"
-                    label="Đợt xếp hạng"
-                    data={filters.ranking_periods}
+                    labelId="from_segment_ids_label"
+                    label="Từ nhóm"
+                    data={filters.segments}
                     clearable
                     scrollOnOverflow
                     removableValues
@@ -288,53 +315,49 @@ const ReportSegmentTransition = () => {
               />
             </FormControl>
 
-            <Controller
-              name="from_segment_id"
-              control={control}
-              render={({ field }) => (
-                <SelectFilter
-                  label="Từ nhóm"
-                  value={field.value}
-                  onChange={field.onChange}
-                  dataSource={filters.segments}
-                  attribute={{ value: 'id', label: 'name' }}
-                  sx={isMobile ? mobileFilterSx : defaultSx}
-                  size={defaultSize}
-                />
-              )}
-            />
+            <FormControl
+              sx={isMobile ? mobileFilterSx : defaultSx}
+              size={defaultSize}
+            >
+              <InputLabel id="to_segment_ids_label">Đến nhóm</InputLabel>
+              <Controller
+                name="to_segment_ids"
+                control={control}
+                render={({ field }) => (
+                  <MultiSelect
+                    {...field}
+                    labelId="to_segment_ids_label"
+                    label="Đến nhóm"
+                    data={filters.segments}
+                    clearable
+                    scrollOnOverflow
+                    removableValues
+                  />
+                )}
+              />
+            </FormControl>
 
-            <Controller
-              name="to_segment_id"
-              control={control}
-              render={({ field }) => (
-                <SelectFilter
-                  label="Đến nhóm"
-                  value={field.value}
-                  onChange={field.onChange}
-                  dataSource={filters.segments}
-                  attribute={{ value: 'id', label: 'name' }}
-                  sx={isMobile ? mobileFilterSx : defaultSx}
-                  size={defaultSize}
-                />
-              )}
-            />
-
-            <Controller
-              name="manage_id"
-              control={control}
-              render={({ field }) => (
-                <SelectFilter
-                  label="Nhân viên"
-                  value={field.value}
-                  onChange={field.onChange}
-                  dataSource={filters.manages}
-                  attribute={{ value: 'id', label: 'name' }}
-                  sx={isMobile ? mobileFilterSx : defaultSx}
-                  size={defaultSize}
-                />
-              )}
-            />
+            <FormControl
+              sx={isMobile ? mobileFilterSx : defaultSx}
+              size={defaultSize}
+            >
+              <InputLabel id="manage_ids_label">Nhân viên</InputLabel>
+              <Controller
+                name="manage_ids"
+                control={control}
+                render={({ field }) => (
+                  <MultiSelect
+                    {...field}
+                    labelId="manage_ids_label"
+                    label="Nhân viên"
+                    data={filters.manages}
+                    clearable
+                    scrollOnOverflow
+                    removableValues
+                  />
+                )}
+              />
+            </FormControl>
 
             <Stack
               direction="row"
