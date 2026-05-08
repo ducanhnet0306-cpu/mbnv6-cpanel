@@ -200,20 +200,6 @@ const ReportSegments = () => {
       render: row => row?.monetary_change
     },
     {
-      id: 'r',
-      label: 'Recency',
-      minWidth: 95,
-      align: 'right',
-      render: row => row?.avg_scores?.r
-    },
-    {
-      id: 'f',
-      label: 'Frequency',
-      minWidth: 95,
-      align: 'right',
-      render: row => row?.avg_scores?.f
-    },
-    {
       id: 'p',
       label: 'Priority',
       minWidth: 95,
@@ -226,6 +212,20 @@ const ReportSegments = () => {
       minWidth: 95,
       align: 'right',
       render: row => row?.avg_scores?.e
+    },
+    {
+      id: 'r',
+      label: 'Recency',
+      minWidth: 95,
+      align: 'right',
+      render: row => row?.avg_scores?.r
+    },
+    {
+      id: 'f',
+      label: 'Frequency',
+      minWidth: 95,
+      align: 'right',
+      render: row => row?.avg_scores?.f
     },
     {
       id: 'm',
@@ -289,10 +289,10 @@ const ReportSegments = () => {
       label: 'Doanh thu thay đổi',
       render: row => row?.monetary_change
     },
-    { id: 'r', label: 'Recency', render: row => row?.avg_scores?.r },
-    { id: 'f', label: 'Frequency', render: row => row?.avg_scores?.f },
     { id: 'p', label: 'Priority', render: row => row?.avg_scores?.p },
     { id: 'e', label: 'Engage', render: row => row?.avg_scores?.e },
+    { id: 'r', label: 'Recency', render: row => row?.avg_scores?.r },
+    { id: 'f', label: 'Frequency', render: row => row?.avg_scores?.f },
     { id: 'm', label: 'Monetary', render: row => row?.avg_scores?.m },
     { id: 'avg_monetary', label: 'AVG M' },
     { id: 'manage_name', label: 'NVCS' }
